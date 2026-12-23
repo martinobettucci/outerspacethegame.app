@@ -206,3 +206,15 @@ terrain displacement, keep plain buildable sites and avoid displacing
 the hull, its sockets or moving parts. Evaluate the fit under moving
 light in the scene. The correlation check alone cannot establish
 whether a material looks right.
+
+## bridge-enamel
+
+Served from `game/packages/client/public/generated/bridge-enamel.webp` · built-in image generation, WebP quality 91.
+
+Generate a single square 1:1 seamless repeatable game texture. It is the albedo of an almost pristine charcoal-blue enamel aerospace equipment console on an old luxury spacecraft. Orthographic, tangent plane, exactly top-down, evenly exposed. One uninterrupted surface edge-to-edge. Realistic macro photography, quiet extremely fine satin powder-coated steel grain, aged blue-black gunmetal, subtle streaks, only occasional tiny hairline scratches, a little brass beneath some chips. The material must be subtle in the mid-dark tones, varied at millimetre scales, bright enough that the grain reads. No big features, NO seams, no screw, no words, no objects, no buttons, no lights, no emblems, no frame, no shapes, no shadow, no directional lighting or vignetting. Clean, dark, premium tactile material. For the panels around a phosphor CRT computer display. No display itself.
+
+## bridge-glass
+
+Served from `game/packages/client/public/generated/bridge-glass.webp` · built-in image generation, WebP quality 91.
+
+Create a 3:2 landscape realistic material plate for a game. A perfectly straight-on edge-to-edge close-up of unlit, very dark petrol-blue charcoal green smoked phosphor glass from the screen of an expensive late-1980s command console. The glass covers every single pixel. NO bezel, no edges, no frame, no seams or border, absolutely blank and dark. The effect is cinematic and subtle and tactile, a few very fine dust motes, just barely visible arc-shaped surface cleaning streaks and a smoky film of age. A trace of very soft warm reflected studio light coming from top left and a faint cold reflected light at the top right, rapidly fading into a mostly uniform dark screen, and a slight curvature like real CRT glass. Reflections should not depict any scene or objects. Sharp texture, premium nearly new screen. Do not draw any scan lines, bands, patterns, words, letters, labels, lights, grid, stars, graphics or device. A dark glass material reference for a physically grounded space opera.
