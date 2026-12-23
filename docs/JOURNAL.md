@@ -6101,3 +6101,14 @@ refroidissement, dépense de 4 T de minerai et retour du télescope de
 2 250 à 3 000 PV après reconnexion, au clavier et à la souris. Essai
 à ×240 en 2,4 minutes, reprise à ×400 en 1,6 minute avec cadrage
 manuel et alerte. Ces deux parcours ne prouvent pas le nouveau mix.
+
+### 2026-12-23 · Variations sonores, musique de situation et répartition
+
+Demande enregistrée de variantes par élément et situation, de musique
+procédurale suivant construction, commerce et guerre et de lumière de
+console associée. La composition dynamique assemble des passages
+originaux enregistrés. La couleur se règle indépendamment du son.
+Le responsable demande des relevés réguliers des deux budgets et une
+répartition adaptée à la réserve de chaque assistant. Les tâches
+indépendantes confiées à Claude augmentent quand celui-ci a davantage
+de marge. Les relevés personnels restent dans la conversation.

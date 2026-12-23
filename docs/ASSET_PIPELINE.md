@@ -300,3 +300,12 @@ pairs. Keep signed continuation files and raw takes private outside the
 published files. Record prompts, role text and edit boundaries. Avoid
 tone generation or dialogue at runtime. Never pass any player data to
 an external audio provider. Apply AUDIO_PLAN §§3, 8 and 9.
+
+### 10.8. Adaptive orchestration
+
+Direct original instrumental suites in Sound with differentiated
+industrial, trading, battle and recovery passages. Keep compatible
+rhythm and instrumentation. Prepare reusable edits and level-matched
+transitions, with loss-resistant fallback formats as in §10.7.
+The arrangement algorithm uses only these recordings. Never transmit
+game state, names or private data. See AUDIO_PLAN §10.

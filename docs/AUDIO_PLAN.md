@@ -374,3 +374,55 @@ stereo browser signal during a keyboard and mouse journey. Isolate
 effects, ambience, speech, a close-up, a retreat and a turn. Check
 muting, zero levels, reopening and accelerated time. Preserve concise
 recordings of the final game mix for the owner. See OVERHAUL §O6.11.
+
+## 10. Procedural score and variation
+
+Owner instruction, 23 December 2026. A factory accepting work, a live
+negotiation, an attack and the quiet that follows have their own music.
+The console can echo that change. Preserve the player's music level.
+Keep every transmission and audible command intelligible under load.
+
+### 10.1 Direction
+
+* Start in the existing local atmosphere. Order, construction, paid
+  assembly or repair bring in industrial motion. An open trading floor
+  introduces lighter interlocking phrases. Negotiation gains emphasis on
+  a confirmed transaction. A witnessed live engagement or a fresh local
+  attack takes precedence. Give the aftermath a distinct resolution.
+  Opening a historic report, reading an old log, selecting a ship or
+  looking at an intact defense post cannot start a war.
+* Use an original, **procedurally arranged** instrumental score. Author
+  compatible recorded passages for each situation and intensity. A live
+  director chooses the next passage, running length, timing, dynamics
+  and transition from player activity, recent history and an independent
+  variation seed. Vary the order without immediate repeats. Never simply
+  loop a short cue per tab. Ease into a different layer, leave room for
+  dialogue and preserve continuity across routine data refreshes.
+* Short-lived events survive a poll. Add hysteresis to prevent repeated
+  restarting across screens or a mass of orders. Hold a coherent musical
+  pace while the dev clock accelerates. Stop playback on mute or logout.
+  No musical, visual or random choice may affect simulation.
+
+### 10.2 Individual responses
+
+Several alternatives per element and situation. Keep each installation
+or machine recognizable. Change the transient, natural tuning, placement,
+timing or recording between uses. Avoid mechanical alternation and quick
+repetition. Use multiple authentic readings per radio function and
+distinct appropriate responses to selection and accepted orders.
+A readable refusal takes priority over decorative feedback. Limit
+the number and lifetime of sounds, leave a gap between replies, let an
+urgent cue duck the rest of the scene and recover smoothly. Preserve the
+last relevant order instead of queuing stale acknowledgements. Repeated
+focus, idle poll and zero movement do not retrigger a response.
+
+### 10.3 Accessible console
+
+Carry the same decision to instrument light, with a slow transition from
+the normal sea green to foundry gold, trading cyan or restrained red,
+then back to sea green. Preserve warning semantics, legibility, focus,
+manual CRT settings and stable camera colours. Do not recolour chart
+intelligence or the world. The player can leave the console at its
+default colour. Motion reduction gives an immediate, stable state. The
+mix desk identifies the current situation even with music muted.
+See DESIGN_SYSTEM_APP §14.20 and OVERHAUL §O6.12.

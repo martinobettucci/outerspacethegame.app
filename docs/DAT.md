@@ -699,3 +699,11 @@ gain and stereo panning before the ambience bus, interruption and mute
 before audible radio playback and one master dynamics stage. Do not add a
 simulation event or a network write for listener movement. Inaudible
 objects may be virtualized without losing phase. See AUDIO_PLAN §9.
+
+### 14.4. Local musical state
+
+A per-session director observes visible current activity and confirmed
+actions. Feed one local situation to both the instrument lights and
+the real-time arrangement. Use a separate variation generator, bounded
+history, overlap, voice priorities and a bypass. No dependency of the
+world, replays or game clock on an audio context. See AUDIO_PLAN §10.

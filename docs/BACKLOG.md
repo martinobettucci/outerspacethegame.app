@@ -34,8 +34,9 @@ and W/R rows remain the inventory for individual mechanics.
   camera, accessible selection, fleet and on-screen guidance. Also includes
   the ship indices, powered gate, works and long-session display checks in DESIGN_SYSTEM_APP §§14.5–14.7 and
   the instrument, encounter, individual source and radio response requirements
-  in [Audio Plan §§8–9](AUDIO_PLAN.md#9-acoustic-perspective-and-radio-responses)
-  and OVERHAUL §O6.11.
+  in [Audio Plan §§8–10](AUDIO_PLAN.md#9-acoustic-perspective-and-radio-responses)
+  including procedural music, variations and instrument light, and
+  OVERHAUL §§O6.11–O6.12.
   Follow the owner's consolidated direction and motion criteria in OVERHAUL
   §§O1.1–O1.2, ASSET_PIPELINE §10.6 and DESIGN_SYSTEM_APP §§14.14–14.16.
   See [Animation](ANIMATION.md) for miniatures, wildlife, aftermath and
@@ -66,7 +67,7 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O6"></a>
 - [~] **O6 — Qualification.** P0–P7, CLAUDE.md §§15–17, MANUAL_PLAN §7.
   Keep technical exercises and playthroughs with ordinary controls distinct.
-  Check the global simulation clock and balance as specified in OVERHAUL §§O6.2–O6.11.
+  Check the global simulation clock and balance as specified in OVERHAUL §§O6.2–O6.12.
 
 ## P0 — Préproduction
 

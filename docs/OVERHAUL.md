@@ -67,7 +67,10 @@ to player review. This document records requests, not a completion claim.
   machines, spaceflight and combat. Respect stored levels, mute and player
   control. Each building and unit has an ongoing sound identity and
   an order response. Bring nearby machines forward with zoom and let
-  distant ones recede, including turning the camera. See AUDIO_PLAN §§8–9.
+  distant ones recede, including turning the camera. Vary every element
+  by situation to avoid an overloaded mix. Arrange music procedurally
+  for construction, trade, war and recovery. Let console lighting follow
+  the action with an opt-out. See AUDIO_PLAN §§8–10.
 * Give every scene continuous, credible life according to O1.2. Feedback
   must be tied to the simulation. Apply the same standard to old screens
   and new mechanics.
@@ -76,6 +79,12 @@ to player review. This document records requests, not a completion claim.
   Opus 5.6 at high effort in goal mode for animation. Track the actual available
   allowances of both assistants regularly and use both budgets for
   independent work to keep either limit from stalling the project.
+  Regularly report both remaining percentages to the owner, comparing
+  matching weekly allowances and noting any separate short window.
+  In particular, dispatch more independent tasks to Claude when its
+  remaining share is higher, fewer when Codex has more left. Aim at a
+  similar consumption rate while protecting private project data and
+  using each service for useful work only.
   Persist every new owner instruction in this reference or in the linked
   chapter as it arrives, before implementation. Preserve the running
   context through handovers and interruptions. The integrating session
@@ -355,3 +364,13 @@ orders, transitions between stations, and a quiet microphone-free
 recording of the final output. Review representative clips and quantify
 relative channels, peak level, sustained energy and full mute. Keep
 the catalogue checks and synthetic mix tests separate from play.
+
+### O6.12 Dynamic music and headroom
+
+Listen through the keyboard and mouse journey from an idle colony to
+construction, negotiation, live conflict and resolution. Include an
+archive, rapid tab changes and a burst of repeated selections. Check
+alternative recordings or variations, uninterrupted playback across
+polls, no clipping under load, music and speech switches, tint opt-out,
+reduced motion, muted and absent devices. Measure the stereo browser
+mix separately from controller, media and signal tests.

@@ -985,3 +985,11 @@ clicks stable as the scene turns. Selection, operation and the command
 reply have distinct sounds. Use the familiar physical mixer for the
 new material and add an accessible radio speech switch. Keep all vital
 feedback readable on glass. See AUDIO_PLAN §9.
+
+### 14.20 · Action lighting and music
+
+Tint instrument lighting across the bridge, never critical indicators,
+scene content or text contrast. Give the mixer a physical lighting
+override, alongside speech and the current musical situation. Use a
+restrained transition without flashing, instant under reduced motion.
+Keep illumination useful with silent audio. See AUDIO_PLAN §10.
