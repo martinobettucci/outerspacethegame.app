@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-30 | docs/FIRST_HOUR.md §1–2 | docs/GAME_BOOK.md §0/4/19 | docs/DESIGN_GUIDE.md §17/19 | docs/DESIGN_SYSTEM_APP.md §14.30 | docs/MANUAL_PLAN.md §10.8 | docs/DAT.md §14.12 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 import * as T from 'three';
 import { rotary } from './rotary';
@@ -34,6 +35,21 @@ class Panel {
     const accent = new T.DirectionalLight(0xfde5c6, 0.82);
     accent.position.set(0, -2, 3);
     this.scene.add(key, rim, accent);
+  }
+  instrument(root:T.Object3D,canvas:HTMLCanvasElement) {
+    if(this.renderer.getContext().isContextLost())return false;
+    const target=canvas.getContext('2d');
+    if(!target)return false;
+    this.models.forEach(model=>{model.base.visible=model.moving.visible=false;});
+    this.scene.add(root);
+    try{
+      this.renderer.render(this.scene,this.camera);
+      target.clearRect(0,0,resolution,resolution);
+      target.drawImage(this.renderer.domElement,0,0);
+      return true;
+    }finally{
+      this.scene.remove(root);
+    }
   }
   draw(which: Mechanism, fraction: number, canvas: HTMLCanvasElement) {
     if (this.renderer.getContext().isContextLost()) return false;
@@ -84,7 +100,7 @@ class Panel {
 let panel: Panel | null | undefined;
 let users = 0;
 let idle = 0;
-export function mountPart(canvas: HTMLCanvasElement, part: Mechanism) {
+function acquire(canvas: HTMLCanvasElement) {
   clearTimeout(idle);
   users++;
   canvas.width = canvas.height = resolution;
@@ -93,6 +109,21 @@ export function mountPart(canvas: HTMLCanvasElement, part: Mechanism) {
   } catch {
     panel = null;
   }
+}
+function release(){
+  if (--users === 0)
+    idle = window.setTimeout(() => {
+      if (users) return;
+      panel?.dispose();
+      panel = undefined;
+    }, 6000);
+}
+export function displayInstrument(canvas:HTMLCanvasElement){
+  acquire(canvas);
+  return {draw:(root:T.Object3D)=>panel?.instrument(root,canvas)??false,unmount:release};
+}
+export function mountPart(canvas: HTMLCanvasElement, part: Mechanism) {
+  acquire(canvas);
   let frame = 0;
   let previous: number | undefined;
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -120,12 +151,7 @@ export function mountPart(canvas: HTMLCanvasElement, part: Mechanism) {
     },
     unmount() {
       cancelAnimationFrame(frame);
-      if (--users === 0)
-        idle = window.setTimeout(() => {
-          if (users) return;
-          panel?.dispose();
-          panel = undefined;
-        }, 6000);
+      release();
     },
   };
 }

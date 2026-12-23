@@ -1,4 +1,6 @@
+/** @spec docs/BACKLOG.md#O1-30 | docs/FIRST_HOUR.md §1–2 | docs/GAME_BOOK.md §0/4/19 | docs/DESIGN_GUIDE.md §17/19 | docs/DESIGN_SYSTEM_APP.md §14.30 | docs/MANUAL_PLAN.md §10.8 | docs/DAT.md §14.12 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.4 | docs/DESIGN_SYSTEM_APP.md §14.16 | docs/MANUAL_PLAN.md §4 */
+import {useRecord} from '../school/schoolBridge.tsx';
 import { shiftScope, type Census } from './shiftScope';
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P2 “Efficiency engine” and “Fungible storage”; docs/GAME_BOOK.md §10; docs/DESIGN_GUIDE.md §3.3b/§3.4. */
 /**
@@ -37,6 +39,7 @@ export function EfficiencyCurve({ u, label, record }: { u?: number; record?: Cen
     .join(' ');
   const baseline = H - PAD_BOTTOM;
   const areaPath = `${curvePath} L ${xFor(U_MAX).toFixed(1)} ${baseline} L ${xFor(0).toFixed(1)} ${baseline} Z`;
+  const report=useRecord();
   const liveU = Math.min(U_MAX, Math.max(0, u));
   const liveE = efficiency(liveU);
   const state = stats
@@ -53,7 +56,8 @@ export function EfficiencyCurve({ u, label, record }: { u?: number; record?: Cen
           : { label: 'BALANCING', tone: 'neutral' };
 
   return (
-    <figure className="ls-efficiency">
+    <figure className="ls-efficiency" tabIndex={0} onFocus={()=>report({type:'curve'})}
+      onPointerEnter={()=>report({type:'curve'})}>
       <figcaption className="ls-efficiency__header">
         <span className="ls-efficiency__title">{stats ? 'Shift efficiency' : t.planet.curveTitle}</span>
         <span className="ls-efficiency__state" data-tone={state.tone}>

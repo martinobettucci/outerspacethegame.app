@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-30 | docs/FIRST_HOUR.md §1–2 | docs/GAME_BOOK.md §0/4/19 | docs/DESIGN_GUIDE.md §17/19 | docs/DESIGN_SYSTEM_APP.md §14.30 | docs/MANUAL_PLAN.md §10.8 | docs/DAT.md §14.12 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P2.codex; docs/MANUAL_PLAN.md §2–§7. */
 /**
  * The Player Codex overlay (docs/MANUAL_PLAN.md §3). Reachable from every
@@ -17,11 +18,13 @@ import '../styles/codex.css';
 export function Codex({
   initialSection,
   planetId = null,
+  onWatch,
   onClose,
 }: {
   initialSection: CodexSectionId;
   /** Planète actuellement ouverte (chapitres contextuels — bâtiments). */
   planetId?: string | null;
+  onWatch?:()=>void;
   onClose: () => void;
 }) {
   const dialogRef = useDialogFocus(onClose);
@@ -95,6 +98,11 @@ export function Codex({
                 {s.title}
               </button>
             ))}
+            {onWatch&&<><button type="button" className="ls-codex-nav__item" aria-describedby="watch-instructions" onClick={onWatch}>
+              <span className="ls-codex-nav__icon" aria-hidden="true">H</span>
+              {c.watch}
+            </button>
+              <p id="watch-instructions" style={{fontSize:12,lineHeight:1.55,padding:'0 10px 12px',color:'var(--text-secondary)'}}>{c.watchHelp}</p></>}
           </nav>
 
           <article className="ls-codex-content" key={section.id}>

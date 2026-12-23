@@ -2,6 +2,15 @@
 
 ## [Non publié]
 
+### École de vol (2026-12-23)
+
+- La touche H et le Codex ouvrent le récepteur de formation. Tournez
+  la molette ou choisissez l’une des sept touches, en français ou en
+  anglais. Reprenez à tout moment un ordre en préparation.
+- Les témoins suivent vos observations réelles, de la première visite
+  au relevé de sonde. Chaque commandant conserve sa progression sur
+  cet appareil. La fiche de la planète se met à jour quand la sonde arrive.
+
 ### Veille, épaves et réserves de bord (2026-12-23)
 
 - Deux planètes proches ou deux épaves de même nom se distinguent à

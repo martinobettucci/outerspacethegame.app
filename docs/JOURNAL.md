@@ -6546,3 +6546,49 @@ réussi 54 tests sur 55. L’assertion restante attendait encore l’ancien
 texte du délai de treuil. L’essai isolé claim_refresh réussit en environ deux minutes
 après mise à jour de la sélection et de l’attente du libellé en jeu.
 La prochaine campagne complète doit confirmer cette reprise.
+
+### 2026-12-23 · École de vol O1.30
+
+La passerelle ouvre avec H ou depuis le Player Codex un récepteur
+français et anglais indépendant du journal d’actualités. Sept leçons
+dans l’ordre choisi. La molette 3D partage le moteur des boutons de
+bord. Les films du port et de la serre complètent les cinq planches
+animées sur le tube. La dernière version du port, son test et son
+rapport étaient écrits avant la terminaison du processus de rédaction
+avec le code 143. Les fichiers intégrés ont été relus et exécutés dans
+le projet. Le montage n’attribue aucune preuve technique au rédacteur.
+
+Le journal local est propre au pilote et à l’univers. Le travail de
+surface exige une activité effective. Le relevé détaillé nécessite une
+sonde en survol et une fiche ouverte. Un monde libre suffit pour cette
+leçon. Seul un monde habité directement visible crédite la rencontre.
+Le choix de langue, le côté de l’appareil, la relecture et les témoins
+survivent à une reconnexion. La fermeture ne donne aucun ordre au monde.
+
+Les captures ont fait corriger le recouvrement du rail et des rapports.
+Le récepteur privilégie le côté dégagé sans écraser la préférence. La
+revue a trouvé une fiche d’observation figée quand la sonde arrivait,
+une concurrence entre deux lectures d’effectif et un changement de
+vue pendant le choix d’un ordre. Le rapport suit désormais les sondes
+présentes. La dernière lecture valable confirme le nouvel effectif. Un
+placement ou un ciblage en cours se reprend en fermant ou en utilisant
+la commande de la leçon. L’aide du Codex est lisible au clavier.
+
+- academy-h. Types, 293 tests partagés, 132 serveur, 1 553 client et
+  construction réussis. L’avertissement de taille du paquet principal
+  demeure. Les films et l’instrument sont chargés à la demande.
+- graduate_3-1 à ×7200, 1,4 min. Deux comptes neufs, exploitation,
+  effectifs, courbe, emplacement du panneau, construction et envoi de la
+  sonde, lecture avant arrivée (L1) puis mise à jour spontanée du même
+  rapport (L4), sept témoins et reconnexion. graduate_4-1, 1,1 min,
+  1152 × 720 et mouvement réduit. L’observation reste incomplète
+  jusqu’à la lecture volontaire du rapport après le survol.
+- firstwatch_4-1, 45,3 s. Deux joueurs sur le même navigateur,
+  déplacements, raccourcis, réglage, traduction, carte ciblée,
+  construction effective et retour par le manuel. Film animé contrôlé
+  par deux images différentes. firstwatch_5-1, 40,5 s en petit format,
+  même parcours et comparaison exacte des deux images figées.
+- Les quatre derniers parcours démarrent sur des bases de développement
+  vides sans point d’entrée de test. Utilisation exclusive du clavier
+  et de la souris. L’extrait muet orrur-survey.mp4 conserve 44 s de jeu
+  à 25 images par seconde dans la galerie de travail locale.

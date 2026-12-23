@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-30 | docs/FIRST_HOUR.md §1–2 | docs/GAME_BOOK.md §0/4/19 | docs/DESIGN_GUIDE.md §17/19 | docs/DESIGN_SYSTEM_APP.md §14.30 | docs/MANUAL_PLAN.md §10.8 | docs/DAT.md §14.12 */
 /** @spec docs/BACKLOG.md#O2-16 | docs/FLIGHT.md §15 | docs/DESIGN_SYSTEM_APP.md §14.31 | docs/MANUAL_PLAN.md §10.9 | docs/OVERHAUL.md §O6.16 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/DESIGN_SYSTEM_APP.md §14.28 | docs/ANIMATION.md §2/§3 | docs/MANUAL_PLAN.md §10.6 | docs/OVERHAUL.md §O6.15 */
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §6 | docs/FLIGHT.md §8/§9 | docs/DAT.md §14.11 | docs/DESIGN_SYSTEM_APP.md §14.27 | docs/MANUAL_PLAN.md §10.5 */
@@ -47,6 +48,8 @@ export const codexEn = {
   subtitle: 'Field manual — how the galaxy actually works',
   tagline: 'Systems, not spoilers. The Codex explains the rules; the map is yours to discover.',
   navHeading: 'Chapters',
+  watch:'First watch · Flight school',
+  watchHelp:'Press H to tune the training receiver. Turn the knob with the mouse or arrow keys. You can visit the lessons in any order, in English or French. The receiver takes you to the controls. Orders still need your approval. Each pilot keeps a separate record on this device. Press Escape to return.',
   exactRuleToggle: 'Exact rule & formula',
   close: 'Close the Codex',
   open: 'Codex',

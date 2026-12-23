@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-30 | docs/FIRST_HOUR.md §1–2 | docs/GAME_BOOK.md §0/4/19 | docs/DESIGN_GUIDE.md §17/19 | docs/DESIGN_SYSTEM_APP.md §14.30 | docs/MANUAL_PLAN.md §10.8 | docs/DAT.md §14.12 */
 /** @spec docs/BACKLOG.md#O2-16 | docs/FLIGHT.md §15 | docs/DESIGN_SYSTEM_APP.md §14.31 | docs/MANUAL_PLAN.md §10.9 | docs/OVERHAUL.md §O6.16 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §12/§13 | docs/GAME_BOOK.md §6/22 | docs/DESIGN_GUIDE.md §3.5/8.8/10.4 | docs/DESIGN_SYSTEM_APP.md §14.13/14.28–14.29 | docs/MANUAL_PLAN.md §10.7 | docs/OVERHAUL.md §O6.16 */
 import {RecoveryWatch} from '../components/RecoveryWatch'
@@ -74,6 +75,7 @@ import {
 import { api, type ApiError, type DerelictView, type GalaxyBody, type JunkFieldView, type ShipView, type StargateView } from '../api.js';
 import type { PlanetIntel } from '@atg/shared';
 import { t } from '../i18n/en.js';
+import {usePendingOrder,useRecord} from '../school/schoolBridge.tsx';
 import { useAppState } from '../state.tsx';
 import { useAudio } from '../audio/useAudio.tsx';
 import type { SelectableKey } from '@atg/shared';
@@ -193,24 +195,30 @@ export function GalaxyMap() {
   },[selectedShip,gearSource?.id]);
   const aboardItems=Object.entries(guestHost?.crusader?.items??{}).filter(([,n])=>n>0)
     .map(([itemKey,count])=>({itemKey,count}));
-  const [intel, setIntel] = useState<
-    { kind: 'loading' } | { kind: 'error' } | { kind: 'ready'; data: PlanetIntel } | null
-  >(null);
-  useEffect(() => {
-    if (!selected || selected.owned || selected.bodyType !== 'planet') {
-      setIntel(null);
-      return;
-    }
-    let cancelled = false;
-    setIntel({ kind: 'loading' });
-    api
-      .bodyIntel(selected.id)
-      .then((r) => !cancelled && setIntel({ kind: 'ready', data: r.intel }))
-      .catch(() => !cancelled && setIntel({ kind: 'error' }));
-    return () => {
-      cancelled = true;
-    };
-  }, [selected]);
+  usePendingOrder(targeting?'course':null);
+  // Probe presence can change without altering a single chart entry.
+  // Never reuse a previous observer's report for the newly selected sky.
+  const sight=selected&&bodies?.find(b=>b.id===selected.id);
+  const inspecting=sight&&!sight.owned&&sight.bodyType==='planet'&&!sight.annihilated?sight.id:null;
+  const observers=inspecting?ships.filter(s=>s.hullCategory==='probe'&&s.status==='hovering'&&s.hoverBodyId===inspecting)
+    .map(s=>s.id).sort().join(','):'';
+  const surveyKey=inspecting?inspecting+'@'+observers:null;
+  const [report,setReport]=useState<({key:string}&({kind:'error'}|{kind:'ready';data:PlanetIntel}))|null>(null);
+  const intel=report?.key===surveyKey?report:surveyKey?{kind:'loading' as const}:null;
+  useEffect(()=>{
+    if(!surveyKey||!inspecting){setReport(null);return;}
+    let current=true;
+    setReport(null);
+    api.bodyIntel(inspecting)
+      .then(({intel:data})=>{if(current)setReport({kind:'ready',key:surveyKey,data});})
+      .catch(()=>{if(current)setReport({kind:'error',key:surveyKey});});
+    return ()=>{current=false;};
+  },[surveyKey,inspecting]);
+  const record=useRecord();
+  const reading=!targeting&&!error&&intel?.kind==='ready'&&intel.data.id===inspecting?intel.data:null;
+  useEffect(()=>{
+    if(bodies&&!error)record({type:'sky',bodies,ships,reading});
+  },[bodies,ships,reading,error,record]);
   // Halo télescope COSMÉTIQUE (décision 2026-07-20) : sélection d'un
   // monde possédé → lecture du détail (owner-only) → si télescope ACTIF,
   // halo + scanner rotatif au rayon du ciel de CE monde. Le brouillard

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-30 | docs/FIRST_HOUR.md §1–2 | docs/GAME_BOOK.md §0/4/19 | docs/DESIGN_GUIDE.md §17/19 | docs/DESIGN_SYSTEM_APP.md §14.30 | docs/MANUAL_PLAN.md §10.8 | docs/DAT.md §14.12 */
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3 | docs/BROADCAST.md §1–§7 | docs/SCHEMA.md §074 | docs/DAT.md §14.5 | docs/DESIGN_SYSTEM_APP.md §14.15/§14.21 | docs/MANUAL_PLAN.md §5/§10.1 | docs/OVERHAUL.md §O6.9 */
 import {Relay} from '../broadcast/Relay';
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
@@ -25,6 +26,7 @@ import {
   MessagesSquare,
   Flag,
   LogOut,
+  GraduationCap,
   BookOpen,
 } from 'lucide-react';
 import { type ReactNode, useLayoutEffect, useState } from 'react';
@@ -86,9 +88,18 @@ function RailButton({
   );
 }
 
+import type { Me } from '../api.js';
+import {Reports, useFlightSchool} from '../school/schoolBridge.tsx';
+
 export function GameShell() {
+  const {me}=useAppState();
+  return me?<CrewedBridge key={me.player.id} me={me}/>:null;
+}
+
+function CrewedBridge({me}:{me:Me}) {
   const {snapshot:{mood,prefs}}=useAudio()
-  const { me, view, setView, logout } = useAppState();
+  const { view, setView, logout } = useAppState();
+  const school=useFlightSchool(me,setView);
   const [codexSection, setCodexSection] = useState<CodexSectionId | null>(null);
   useLayoutEffect(()=>{
     function navigate(e:KeyboardEvent){
@@ -96,6 +107,7 @@ export function GameShell() {
         (e.target instanceof Element && e.target.closest('input,textarea,select,[contenteditable=true],[role=dialog]'))||
         document.querySelector('[aria-modal=true]'))return;
       switch(e.key.toLowerCase()){
+        case 'h':school.toggle();break;
         case '?':setCodexSection(defaultSectionFor(view.kind));break;
         case 'g':setView({kind:'galaxy'});break;
         case 'f':setView({kind:'galaxy',fleet:true});break;
@@ -111,8 +123,7 @@ export function GameShell() {
     }
     window.addEventListener('keydown',navigate);
     return ()=>window.removeEventListener('keydown',navigate);
-  },[me,setView,view]);
-  if (!me) return null;
+  },[me,setView,view,school.toggle]);
 
   const currentPlanet =
     view.kind === 'planet'
@@ -128,6 +139,7 @@ export function GameShell() {
           : view.kind === 'combat' ? t.nav.defense : (currentPlanet?.name ?? t.nav.planets);
 
   return (
+    <Reports value={school.record}>
     <div className="ls-shell" data-action={prefs.lighting?mood:undefined}>
       <a className="ls-skip-link" href="#ls-game-stage">
         Skip to game view
@@ -243,6 +255,13 @@ export function GameShell() {
 
         <div className="ls-command-rail__group ls-command-rail__group--codex">
           <RailButton
+            icon={<GraduationCap size={19}/>}
+            label={school.locale==='fr'?'Formation':'First watch'}
+            hotkey="H"
+            active={school.expanded}
+            onClick={school.toggle}
+          />
+          <RailButton
             icon={<BookOpen size={18} />}
             label={codexEn.open}
             hotkey="?"
@@ -268,13 +287,16 @@ export function GameShell() {
         )}
       </main>
 
+      {school.room}
       {codexSection !== null ? (
         <Codex
           initialSection={codexSection}
+          onWatch={()=>{setCodexSection(null);school.open();}}
           planetId={currentPlanet?.id ?? null}
           onClose={() => setCodexSection(null)}
         />
       ) : null}
     </div>
+    </Reports>
   );
 }

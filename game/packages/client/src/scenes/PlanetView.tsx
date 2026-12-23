@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-30 | docs/FIRST_HOUR.md §1–2 | docs/GAME_BOOK.md §0/4/19 | docs/DESIGN_GUIDE.md §17/19 | docs/DESIGN_SYSTEM_APP.md §14.30 | docs/MANUAL_PLAN.md §10.8 | docs/DAT.md §14.12 */
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
 import { YardDesk } from '../engineering/OrbitalInstruments';
 import { OrbitalNavigator } from '../engineering/OrbitalNavigator';
@@ -21,6 +22,8 @@ import { ColonyGrant } from '../components/ColonyGrant';
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §4–8 | docs/DESIGN_SYSTEM_APP.md §13/14.4 | docs/ASSET_PIPELINE.md §10.4 | docs/DAT.md §14.2 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P0.3 “Icon-first command deck”, §P2 “Isometric planet view”/“Building catalog”/“Industry” and §P2.pop; docs/GAME_BOOK.md §9/§10/§17/§18/§26; docs/DESIGN_GUIDE.md §3/§5/§6; docs/ASSET_PIPELINE.md §1–§3; docs/DESIGN_SYSTEM_APP.md §5/§5.1. */
 import { enablesMachining, ProgressLine, ProductionRow } from '../components/Machining';
+import {ShiftReadings} from '../school/shipLog.ts';
+import {usePendingOrder,useRecord} from '../school/schoolBridge.tsx';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ColonyBoard } from './ColonyBoard';
 import { ColonyTreaties } from '../diplomacy/EntryPoints';
@@ -55,7 +58,8 @@ import { ResourceInline, ResourceIcon, ResourceStockDeck } from '../components/I
 import '../styles/scenes.css';
 
 export function PlanetView({ planetId }: { planetId: string }) {
-  const { setView, me, refreshMe } = useAppState();
+  const report=useRecord();
+  const { view, setView, me, refreshMe } = useAppState();
   const [pilot, setPilot] = useState<{ yard?: string; world: string } | null>(null);
   const [loadHull, openYard] = useState<{ yard: string; world: string } | null>(null);
   useEffect(() => {
@@ -167,13 +171,14 @@ export function PlanetView({ planetId }: { planetId: string }) {
   const refreshGovCandidates = useCallback(() => {
     api
       .npcs()
-      .then((r) =>
+      .then((r) => {
+        report({type:'pilot',aboard:r.npcs.some(n=>n.role==='pilot'&&n.boundHostType==='ship'&&!!n.boundHostId)});
         setGovCandidates(
           r.npcs.filter((n) => !n.boundHostType && ['rare', 'epic', 'legendary'].includes(n.rarity)),
-        ),
-      )
+        );
+      })
       .catch(() => setGovCandidates([]));
-  }, []);
+  }, [report]);
   useEffect(() => refreshGovCandidates(), [refreshGovCandidates]);
   const [govPick, setGovPick] = useState('');
   const [govPreview, setGovPreview] = useState<Awaited<ReturnType<typeof api.previewGovernance>> | null>(
@@ -223,27 +228,30 @@ export function PlanetView({ planetId }: { planetId: string }) {
   selectedCardRef.current = selectedCard;
   const ordering = useRef(false);
 
-  const lastRead = useRef(0);
+  usePendingOrder(selectedCard?'placement':null);
+  const [shifts]=useState(()=>new ShiftReadings());
   const refresh = useCallback(async () => {
-    const read = ++lastRead.current;
+    const read = shifts.begin();
     try {
       const current = await api.planet(planetId);
-      if (lastRead.current !== read) return;
+      if (!shifts.current(read)) return;
       setPlanet(current);
       setError(null);
+      report({type:"surface",world:current});
+      shifts.take(read,current).forEach(report);
     } catch (err) {
-      if (lastRead.current !== read) return;
+      if (!shifts.current(read)) return;
       const e = err as ApiError;
       setError(e.error === 'forbidden' ? t.errors.forbidden : t.errors.generic);
     }
-  }, [planetId]);
+  }, [planetId,report,shifts]);
 
   useEffect(() => {
     void refresh();
     const interval = setInterval(() => void refresh(), 4_000);
     return () => {
       clearInterval(interval);
-      lastRead.current++;
+      shifts.begin();
     };
   }, [refresh]);
   const atmosphericDeadline = planet?.civil?.cycle?.dueAt;
@@ -314,6 +322,28 @@ export function PlanetView({ planetId }: { planetId: string }) {
     return () => clearTimeout(timeout);
   }, [notice]);
 
+  const guide=view.kind==='planet'&&view.planetId===planetId?view.guide:undefined;
+  useEffect(()=>{
+    if(!guide||!planet||error)return;
+    const site=planet.buildings.find(b=>b.key===guide)
+      ??(guide==='crew'?planet.buildings.find(b=>b.status==='active'&&b.workforceOptimal>0):undefined);
+    chooseSite(site?.id??null);
+    setSelectedCard(null);
+    const plan=guide==='crew'?'mine':guide;
+    // The free orbital platform builds on the first press. Guidance
+    // must focus its card without sending that command.
+    const dest=site?'.ls-building-panel button':guide==='curve'?'.planet-inspector .ls-efficiency':
+      guide==='home'?'#ls-game-stage':'[data-plan="'+plan+'"]';
+    requestAnimationFrame(()=>{
+      if(!document.getElementById('ls-game-stage'))return;
+      const element=document.querySelector<HTMLElement>(dest);
+      if(element){
+        element.focus({preventScroll:true});
+        element.scrollIntoView({block:'nearest',inline:'center',behavior:'instant'});
+      }else if(!site&&guide!=='curve'&&guide!=='home')setTechOpen(true);
+    });
+    setView({kind:'planet',planetId});
+  },[guide,planet,error,planetId,setView]);
   if (error) {
     return (
       <div role="alert" className="scene-state scene-state--error">
@@ -633,6 +663,7 @@ export function PlanetView({ planetId }: { planetId: string }) {
                   try {
                     await api.setBuildingSettings(planetId, b.id, settings);
                     setNotice(t.planet.settingsSaved);
+                    if(settings.workforce!==undefined)shifts.accept(b.id,b.workforce,settings.workforce);
                     await refresh();
                   } catch (err) {
                     setNotice((err as ApiError).message ?? t.errors.generic);
