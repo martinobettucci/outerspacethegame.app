@@ -245,6 +245,10 @@ eight paid pods, one Cargo L, its fitted rig and an actual radio morph.
 Both use the stars and deposits supplied by the normal generator.
 The test logs in at the home page and flies out and back, including
 an interruption, a reconnection in orbit, manual landing and unloading.
+Add `ATG_LOAD_LIMIT=1` during play to take the loaded-return
+preset, check the later flight budget and deliver 8 T instead of
+manually stopping at 2 T on the large hauler. Use `ATG_SMALL_VIEW=1`
+to exercise the compact bridge with reduced motion.
 
 ### Local campaign measurements
 

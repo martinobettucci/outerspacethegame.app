@@ -1,7 +1,10 @@
+/** @verifies docs/BACKLOG.md#O2-22 | docs/FLIGHT.md §19.1 | docs/GAME_BOOK.md §8/22/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/ANIMATION.md §5.2 | docs/DESIGN_SYSTEM_APP.md §14.37 | docs/MANUAL_PLAN.md §10.16 */
+/** @spec docs/BACKLOG.md#O2-22 | docs/FLIGHT.md §19.1 | docs/GAME_BOOK.md §8/22/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/ANIMATION.md §5.2 | docs/DESIGN_SYSTEM_APP.md §14.37 | docs/MANUAL_PLAN.md §10.16 */
 /** @verifies docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
 /** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
 import { expect, test, type Page, type Locator } from '@playwright/test';
 const reduced = process.env.ATG_SMALL_VIEW === '1';
+const limit = process.env.ATG_LOAD_LIMIT === '1';
 const heavy = process.env.ATG_RADIO_HOLD === '1';
 if (reduced)
   test.use({ contextOptions: { reducedMotion: 'reduce' }, viewport: { width: 1152, height: 720 } });
@@ -47,6 +50,7 @@ test('Winch crystals from orbit and unload a real hauler at home', async ({ page
     const review = page.getByRole('dialog', { name: 'Review course' });
     await expect(review).toBeVisible();
     if (frame === '01-approach') await expect(review).toContainText('Poison world');
+    if (frame === '10-return') await expect(review).toContainText('Arrival at ' + home);
     await expect(button('Launch', review)).toBeEnabled();
     await shot(frame);
     await button('Launch', review).click();
@@ -91,6 +95,20 @@ test('Winch crystals from orbit and unload a real hauler at home', async ({ page
   await shot('05-stowed');
   await button('Fill hold', deck).click();
   if (!heavy) await expect(slide).toHaveValue('3000');
+  const gauge = deck.getByRole('region', { name: 'Loaded return' });
+  await expect(gauge).toContainText('Home · ' + home);
+  if (heavy) {
+    await expect(gauge).toContainText('Shortfall');
+    await expect(slide).toHaveValue('24000');
+  }
+  if (limit) {
+    await gauge.hover();
+    await shot('05-limit');
+    await button(/Return limit/, gauge).click();
+    await expect(slide).toHaveValue(heavy ? '8000' : '3000');
+    await expect(gauge).toContainText('After arrival');
+    await shot('05-laden');
+  }
   await lower.click();
   await expect(raise).toBeEnabled();
   await button('Open hull', helm).first().click();
@@ -99,6 +117,18 @@ test('Winch crystals from orbit and unload a real hauler at home', async ({ page
   await expect(scene.first()).toBeVisible();
   await page.waitForTimeout(2050);
   await shot('06-extractor');
+  if (limit && heavy) {
+    await button('Rotate left', scene.first()).click();
+    const instrument = scene.first().getByRole('img', { name: /3D view/ });
+    await instrument.click();
+    await key('ArrowDown');
+    await key('ArrowLeft');
+    await key('+');
+    await shot('06-angle');
+    await key('Home');
+    await expect(instrument).toBeFocused();
+    await shot('06-bridge');
+  }
   await button('Close hull').click();
   await button('Log out').click();
   await auth();
@@ -108,12 +138,12 @@ test('Winch crystals from orbit and unload a real hauler at home', async ({ page
   await shot('07-resume');
   await expect(deck).toContainText(/Recovered 1,000 kg of/, { timeout: 40_000 });
   await shot('08-aboard');
-  if (heavy) {
+  if (heavy && !limit) {
     await expect(deck).toContainText(/Recovered 2,000 kg of/, { timeout: 40_000 });
     await raise.click();
     await expect(lower).toBeEnabled();
-  } else await expect(raise).toHaveCount(0, { timeout: 55_000 });
-  const tons = heavy ? 2 : 3;
+  } else await expect(raise).toHaveCount(0, { timeout: heavy ? 100_000 : 55_000 });
+  const tons = heavy ? (limit ? 8 : 2) : 3;
   await expect(deck).toContainText('In hold' + tons + ',000 kg');
   await shot('09-full');
   await plot(home, '10-return');

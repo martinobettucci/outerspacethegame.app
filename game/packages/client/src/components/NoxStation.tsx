@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O2-22 | docs/FLIGHT.md §19.1 | docs/GAME_BOOK.md §8/22/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/ANIMATION.md §5.2 | docs/DESIGN_SYSTEM_APP.md §14.37 | docs/MANUAL_PLAN.md §10.16 */
+import { returnGauge, MANOEUVRE_HOURS } from './returnGauge';
 /** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
 import { useEffect, useRef, useState } from 'react';
 import {
@@ -18,6 +20,7 @@ import './nox.css';
 
 interface Props {
   ship: ShipView;
+  bodies: import('../api').GalaxyBody[];
   refresh: () => Promise<void>;
   notice: (message: string) => void;
 }
@@ -47,7 +50,7 @@ function mass(t: number) {
   return t > 0 && t < 0.001 ? '<1 kg' : Math.round(t * 1000).toLocaleString('en-US') + ' kg';
 }
 
-export function NoxStation({ ship: s, refresh, notice }: Props) {
+export function NoxStation({ ship: s, refresh, notice, bodies }: Props) {
   const { kg, blocked, rate } = winchOptions(s);
   const [desired, set] = useState(Math.min(kg, NOX_PULL_T * 1000));
   const [pending, setPending] = useState(false);
@@ -60,6 +63,8 @@ export function NoxStation({ ship: s, refresh, notice }: Props) {
   const chosen = Math.min(kg, Math.max(1, desired));
   const target = work?.target ?? chosen / 1000;
   const received = work?.delivered ?? 0;
+  const gauge = returnGauge(s, bodies, target, now);
+  const signed = (n: number) => (n < 0 ? '−' : '+') + Math.abs(n).toFixed(2);
   const follow = deadline !== undefined && now >= deadline;
   useEffect(() => {
     synchronise.current = refresh;
@@ -187,6 +192,33 @@ export function NoxStation({ ship: s, refresh, notice }: Props) {
                 </button>
               </div>
             </>
+          )}
+          {gauge ? (
+            <section className="nox-caliper" aria-label="Loaded return" data-safe={gauge.predicted.ready}>
+              <div className="nox-line">
+                <b>Home · {gauge.name}</b>
+                <span>{gauge.pc.toFixed(2)} pc</span>
+              </div>
+              <div className="nox-line">
+                <span>{gauge.predicted.ready ? 'After arrival' : 'Shortfall'}</span>
+                <strong>
+                  {signed(gauge.predicted.fuel)} u
+                  {gauge.predicted.life !== null && ' · ' + signed(gauge.predicted.life) + ' d'}
+                </strong>
+              </div>
+              {!work && gauge.maxKg !== null && (
+                <button type="button" disabled={pending || !gauge.maxKg} onClick={() => set(gauge.maxKg!)}>
+                  {gauge.maxKg ? 'Return limit · ' + mass(gauge.maxKg) : 'No load with reserve'}
+                </button>
+              )}
+              <p>
+                {work
+                  ? 'Current order · normal thrust.'
+                  : 'Limit leaves ' + MANOEUVRE_HOURS + ' h in orbit. No berth reserved.'}
+              </p>
+            </section>
+          ) : (
+            <p>No stationary home in range of this chart. Plan a supply stop.</p>
           )}
           <button type="button" className="nox-handle" onClick={() => void send()} disabled={pending}>
             {pending ? 'Transmitting…' : work ? 'Raise winch' : 'Lower winch'}

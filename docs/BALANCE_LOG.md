@@ -1304,3 +1304,32 @@ the small unshielded ship is viable if the owner accepts abrasions
 and has a repairable port. An adapted industrial hauler still needs
 a supply plan. Its protected working time alone gives no range
 advantage.
+
+## Round 21. How much will get back to Zemi?
+
+O2.22, FLIGHT §19.1. Same port, deposit, pilot and ship fit as
+Round 20. These are isolated local histories. No test endpoint,
+injected stock, change of fuel, destination override or inspection
+of an undiscovered field in the controls.
+
+* Longshore, 24 containers, ×3600. The full-hold option showed
+  a deficit just under 26 u. The return preset selected 8 T.
+  This predicts the cost of the new payload, not the cost of the
+  empty outbound trip. At confirmation the indicated margin was
+  0.87 u. The pilot had working time in reserve. After the eight
+  six-hour cycles, the course review showed 80.19 u and a 79.35 u
+  departure charge. Its 0.84 u remaining is enough to get home,
+  even though a further round back to Aldoth is unaffordable.
+  0.65 u remained after approach and a manual landing. The ledger
+  of the source and port agreed to 8.0000 T. The radio fitting kept
+  the hull at 400 HP.
+* Small freighter, ×3100, reduced motion. All 3 T fit within the
+  proposed budget. The same read-only comparison confirmed exactly
+  3 T and 25.81 u after landing. The unshielded pilot took the
+  operational wear shown by the hull instruments.
+
+The preset is a budget, not an autopilot. The tank also pays for
+waiting between orders. Operating above this limit still makes
+sense for local exchange, a planned tanker or a different harbour.
+Retain the extra one-cycle allowance as a tuning parameter. No
+change to cost, stock, thrust, damage, survival or probabilities.

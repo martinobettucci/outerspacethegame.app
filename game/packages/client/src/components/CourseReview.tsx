@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-22 | docs/FLIGHT.md §19.1 | docs/GAME_BOOK.md §8/22/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/ANIMATION.md §5.2 | docs/DESIGN_SYSTEM_APP.md §14.37 | docs/MANUAL_PLAN.md §10.16 */
 /** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
 import {noxWearPerDay} from '@atg/shared'
 /** @spec docs/BACKLOG.md#O2-19 | docs/FLIGHT.md §17 | docs/GAME_BOOK.md §21/§22 | docs/ANIMATION.md §2 | docs/DESIGN_SYSTEM_APP.md §14.34 | docs/DAT.md §14.16 | docs/MANUAL_PLAN.md §10.13 */
@@ -319,7 +320,8 @@ export function CourseReview({
                       {Math.abs(estimate.fuelMargin).toFixed(2)} u
                     </strong>
                   </div>
-                  <p>Same load · normal thrust · {estimate.homeDays.toFixed(2)} d home</p>
+                  <p>Same load · normal thrust · {estimate.homeDays.toFixed(2)} d {body?.owned?'back to departure':'home'}</p>
+                  {body?.owned&&left>=0&&<p>Arrival at {body.name} · {left.toFixed(2)} u left. The return estimate includes a second leg back to the departure point.</p>}
                   {estimate.crewMargin != null && (
                     <p data-alert={estimate.crewMargin <= 0 || undefined}>
                       Crew margin · {estimate.crewMargin >= 0 ? '+' : ''}

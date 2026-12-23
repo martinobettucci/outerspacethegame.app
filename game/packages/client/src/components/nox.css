@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-22 | docs/FLIGHT.md §19.1 | docs/GAME_BOOK.md §8/22/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/ANIMATION.md §5.2 | docs/DESIGN_SYSTEM_APP.md §14.37 | docs/MANUAL_PLAN.md §10.16 */
 /** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
 .nox-console {
   display: grid;
@@ -112,4 +113,42 @@
 }
 .nox-console button:disabled {
   opacity: 0.68;
+}
+.nox-console .nox-caliper {
+  display: grid;
+  gap: 3px;
+  padding: 6px 7px;
+  box-shadow: var(--well);
+  border-radius: 4px;
+  background: var(--smoke);
+  border-left: 2px solid #68cabb;
+}
+.nox-caliper strong {
+  font-variant-numeric: tabular-nums;
+  color: #adeadb;
+}
+.nox-console .nox-caliper[data-safe='false'] {
+  border-left-color: #ffbf81;
+}
+.nox-console .nox-caliper[data-safe='false'] strong {
+  color: #ffd396;
+}
+.nox-console .nox-caliper button {
+  padding: 5px;
+  color: #ffe1a0;
+}
+.nox-console .nox-caliper p {
+  font-size: 11px;
+}
+
+/* The clouds fill the aperture continuously, behind both instrument bars. */
+.cmd-modal .cmd-hull-bay__visual .compact[data-extracting] canvas {
+  top: 0;
+  height: 100%;
+}
+.cmd-modal .cmd-hull-bay__visual .compact[data-extracting] .atg-turn {
+  background: var(--bezel);
+  box-shadow:
+    var(--raised),
+    0 4px 13px #000b;
 }

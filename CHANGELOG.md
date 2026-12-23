@@ -2,6 +2,15 @@
 
 ## [Non publié]
 
+### Réserve du treuil et vue sur Aldoth (2026-12-23)
+
+- Le treuil indique la marge de carburant et de vivres pour rentrer
+  avec la cargaison. Réglez le curseur sur la limite proposée pour
+  garder le temps d’une manœuvre. Le choix reste libre.
+- La carte de route sépare le reste à l’arrivée du prix d’un second
+  trajet. Dans la vue de coque, le treuil descend au-dessus des
+  nuages de la planète. La touche Début recadre la manœuvre.
+
 ### Cristaux de Nox en orbite (2026-12-23)
 
 - Survolez un monde toxique avec le collecteur de l’atelier. Dans

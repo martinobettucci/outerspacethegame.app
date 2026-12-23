@@ -6910,3 +6910,35 @@ The protected freighter had the room for 24 T but only enough
 propellant to come home with part of that. The actual return with
 2 T left 10.46 u. Declare a suggested loading limit derived from
 the hold, supplies and the idle time before committing the winch.
+
+## 2026-12-23 — O2.22 · The measured trip home
+
+The Nox winch now shows the name and distance of the nearest
+stationary home, the tank and crew margins with the order added and
+a conservative return preset. It follows actual slot boundaries,
+including cargo on board. The order can still exceed the suggested
+limit. Course review distinguishes a reachable arrival from the
+cost of another leg. The live Codex describes both readings.
+
+The working turntable now looks over a stratified, moving poison
+atmosphere. The first large view exposed a straight seam above the
+keys. Letting the atmosphere run behind the key bank and lifting
+the vessel corrected the compact framing. Home restores the working
+angle with free control of rotation and zoom.
+
+Local inputs from the landing page. Longshore at ×3600 took the
+8 T suggestion, reconnected mid-lift and delivered to Zemi in 5.7
+minutes. In the compact edition at ×3100 the small hauler returned
+with all 3 T in 3.0 minutes. Both restarted after an interrupted
+cycle, reopened the hold after another login and showed an empty hold.
+Source and destination quantities were compared separately in the
+local databases. See BALANCE_LOG Round 21.
+
+After correcting the framing, a second protected expedition took
+5.8 minutes. The operator rotated, pitched and zoomed in, then
+recovered the inspection view with Home. Keyboard focus stayed on
+the canvas. Confirmed 8 T at the destination, 8 T extracted and
+400 HP with 0.62 u remaining. The shared, server and client unit
+suites passed 1,036, 568 and 2,427 tests. Type checks and local
+build passed. The main bundle still exceeded the size recommendation
+at 2,594.68 kB before compression (848.70 kB gzip).

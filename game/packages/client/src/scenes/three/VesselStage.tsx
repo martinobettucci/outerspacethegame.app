@@ -1,5 +1,9 @@
+/** @spec docs/BACKLOG.md#O2-22 | docs/FLIGHT.md §19.1 | docs/GAME_BOOK.md §8/22/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/ANIMATION.md §5.2 | docs/DESIGN_SYSTEM_APP.md §14.37 | docs/MANUAL_PLAN.md §10.16 */
+import { hangingClouds } from './hangingClouds';
+import { seedOf } from './atelier';
+import { winchProgress } from '@atg/shared';
 /** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
-import {hangExtractor} from './ventral'
+import { hangExtractor } from './ventral';
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
 import { engineNoise } from '../../audio/locations';
 import { useAudio } from '../../audio/useAudio';
@@ -18,7 +22,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Move3d, RotateCcw, RotateCw, Scan, ZoomIn, ZoomOut } from 'lucide-react';
 import * as T from 'three';
 import type { HullAppearance } from './vessels';
-type DisplayShip = HullAppearance & DriveRecord & { name: string; noxWork?: import('@atg/shared').NoxWork|null };
+type DisplayShip = HullAppearance &
+  DriveRecord & { name: string; noxWork?: import('@atg/shared').NoxWork | null };
 import { lights, disposeTree, randomFrom, rad } from './atelier';
 import { buildVessel, hullSignature } from './vessels';
 import { SurfaceLibrary } from './surfaces';
@@ -56,6 +61,7 @@ function initialCamera(stock = false, carrier = false) {
   return { yaw: stock ? 0.68 : 2.136, pitch: stock ? 0.49 : 0.406, zoom: 1, auto: true };
 }
 type CameraState = ReturnType<typeof initialCamera>;
+const winchCamera = (): CameraState => ({ yaw: 1.04, pitch: 0.16, zoom: 0.95, auto: true });
 function bounded(s: CameraState) {
   s.pitch = T.MathUtils.clamp(s.pitch, -1.31, 1.31);
   s.zoom = T.MathUtils.clamp(s.zoom, 0.66, 2.25);
@@ -131,7 +137,9 @@ function Turntable({ object, compact = false }: { object: Subject; compact?: boo
   const subject = useRef<(entry: Subject) => void>(() => {});
   const [unavailable, setUnavailable] = useState(false);
   const [rotating, setRotating] = useState(true);
-  const signature = stock ? object.stockKey + ':' + portrait : hullSignature(object) + (object.noxWork?.id ?? '');
+  const signature = stock
+    ? object.stockKey + ':' + portrait
+    : hullSignature(object) + (object.noxWork?.id ?? '');
   const record = useRef<DisplayShip | null>(null);
   const { manager } = useAudio();
   useEffect(() => {
@@ -156,7 +164,9 @@ function Turntable({ object, compact = false }: { object: Subject; compact?: boo
     }
     const releaseCanvas = ownViewport(renderer);
     const scene = new T.Scene();
-    const camera = new T.PerspectiveCamera(32, 1, 1, 40);
+    const camera = new T.PerspectiveCamera(32, 1, 1, 84);
+    scene.add(camera);
+    let clouds: ReturnType<typeof hangingClouds> | undefined;
     const rig = lights(scene, true);
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = T.PCFSoftShadowMap;
@@ -193,7 +203,7 @@ function Turntable({ object, compact = false }: { object: Subject; compact?: boo
     scene.add(passing.root);
     let reading = -1;
     let vessel: T.Group | undefined;
-    let winch:ReturnType<typeof hangExtractor>;
+    let winch: ReturnType<typeof hangExtractor>;
     let relay: ReturnType<typeof gateModel> | undefined;
     const drive = new EngineLog();
     let lastListen = -Infinity;
@@ -277,9 +287,20 @@ function Turntable({ object, compact = false }: { object: Subject; compact?: boo
         vessel.position.y = 0.044 + 0.032 * Math.cos(seconds * 0.803);
         vessel.rotation.z = 0.013 * Math.sin(seconds * 0.822);
       }
-      if(winch){
-        vessel.position.y+=.49
-        winch(Date.now(),seconds,reduced.matches,record.current?.noxWork)
+      if (winch) {
+        vessel.position.y += 0.65;
+        const work = record.current?.noxWork;
+        const at = Date.now();
+        winch(at, seconds, reduced.matches, work);
+        if (work)
+          clouds?.sample(
+            seconds,
+            winchProgress(work, at),
+            reduced.matches,
+            camera.aspect,
+            camera.fov,
+            yaw,
+          );
       }
       specks.rotation.y = seconds * 0.0197;
       // Only part of a fitting cycle, not tied to polling or travel time.
@@ -330,8 +351,14 @@ function Turntable({ object, compact = false }: { object: Subject; compact?: boo
       }
       tickPlumes = cargo ? undefined : plumeClock(vessel);
       library.finish(vessel);
-      winch=hangExtractor(vessel,cargo?null:next.noxWork)
-      if(winch&&orbit.current.auto)orbit.current={yaw:1.04,pitch:.16,zoom:.95,auto:true};
+      clouds?.dispose();
+      clouds = undefined;
+      if (!cargo && next.noxWork) {
+        clouds = hangingClouds(seedOf(next.noxWork.world));
+        camera.add(clouds.root);
+      }
+      winch = hangExtractor(vessel, cargo ? null : next.noxWork);
+      if (winch && orbit.current.auto) orbit.current = winchCamera();
       scene.add(vessel);
       if (!cargo && next.status === 'transit' && orbit.current.auto) {
         // Keep the bell and its plume inside the frame in a travelling inspection.
@@ -357,6 +384,7 @@ function Turntable({ object, compact = false }: { object: Subject; compact?: boo
       visibility.disconnect();
       update.current = () => {};
       subject.current = () => {};
+      clouds?.dispose();
       disposeTree(scene);
       library.dispose();
       picture.dispose();
@@ -378,7 +406,9 @@ function Turntable({ object, compact = false }: { object: Subject; compact?: boo
   };
   const reset = () => {
     orbit.current = {
-      ...initialCamera(stock, !stock && object.hullCategory === 'combat' && object.hullSize === 'l'),
+      ...(!stock && object.noxWork
+        ? winchCamera()
+        : initialCamera(stock, !stock && object.hullCategory === 'combat' && object.hullSize === 'l')),
       auto: false,
     };
     setRotating(false);
@@ -402,6 +432,7 @@ function Turntable({ object, compact = false }: { object: Subject; compact?: boo
       data-hull-sprite={stock ? undefined : object.hullCategory + ':' + (object.hullSize ?? 'none')}
       data-stock={stock ? object.stockKey : undefined}
       data-space={outer || undefined}
+      data-extracting={(!stock && !!object.noxWork) || undefined}
     >
       {!compact && !unavailable && !stock && object.status && (
         <div className="drive-indicator">

@@ -115,7 +115,7 @@ and W/R rows remain the inventory for individual mechanics.
 - [x] O2.21 · Physical extraction at a poison world under FLIGHT §19, GAME_BOOK §§3,8,22,24,27, DESIGN_GUIDE §8.8, DAT §14.18, SCHEMA §080, ANIMATION §5.1, DESIGN_SYSTEM_APP §14.36 and MANUAL_PLAN §10.15.
 
 <a id="O2-22"></a>
-- [~] O2.22 · Projecting a loaded return under FLIGHT §19.1, ANIMATION §5.2, DESIGN_SYSTEM_APP §14.37 and MANUAL_PLAN §10.16.
+- [x] O2.22 · Projecting a loaded return under FLIGHT §19.1, ANIMATION §5.2, DESIGN_SYSTEM_APP §14.37 and MANUAL_PLAN §10.16.
 
 ## P0 — Préproduction
 

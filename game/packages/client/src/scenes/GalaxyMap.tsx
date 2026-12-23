@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-22 | docs/FLIGHT.md §19.1 | docs/GAME_BOOK.md §8/22/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/ANIMATION.md §5.2 | docs/DESIGN_SYSTEM_APP.md §14.37 | docs/MANUAL_PLAN.md §10.16 */
 /** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
 import {NoxStation} from '../components/NoxStation'
 import {Collector} from '../components/Collector';
@@ -2265,7 +2266,7 @@ export function GalaxyMap() {
           </ShipBank>
           <ShipBank title="Systems">
             {(selectedShip.noxSource||selectedShip.noxWork)&&
-              <NoxStation key={selectedShip.id+'-'+selectedShip.hoverBodyId} ship={selectedShip} notice={setNotice} refresh={refreshShips}/>}
+              <NoxStation key={selectedShip.id+'-'+selectedShip.hoverBodyId} bodies={bodies} ship={selectedShip} notice={setNotice} refresh={refreshShips}/>}
 
           {selectedShip.hullCategory==='probe'&&<FuelSelector ship={selectedShip}
             refresh={refreshShips} feedback={setNotice}/>}
