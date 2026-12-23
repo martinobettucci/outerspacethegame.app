@@ -6645,3 +6645,18 @@ La revue de la navigation relève cinq écarts à éprouver, dont un quai
 occupé par la navette elle-même et le fret affiché comme péage libre.
 Préciser le sens des conditions au retour et la durée de conservation
 visible du dernier reçu après arrêt. Aucun historique permanent ajouté.
+
+### 2026-12-23 · Vivres et peuplements, mesures comparées
+
+L’étude O6.18–19 garde les règles servies en l’état. Le stock de
+naissance universel manquerait de cellules ou de cultures pour quatre
+pilotes sur dix. À masse égale, le Forgé tiendrait 52,4 jours contre
+14 pour un humain. Étudier une réserve nominative, le maintien de la
+capacité en jours et un coût au convertisseur de secours.
+
+Après un transport de 200 colons, 132 peuvent travailler, ou 88 si les
+44 Forgés passent en veille. L’ordre de priorité a une incidence
+locale et le choix de la flotte peut masquer la pénurie alimentaire.
+BALANCE_LOG consigne les hypothèses, les 113 tests de calcul et la
+vérification du rapport hors ligne au clavier et à la souris. Aucun
+effet sur les sauvegardes. La décision sur le canon reste ouverte.

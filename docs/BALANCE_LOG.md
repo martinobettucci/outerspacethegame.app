@@ -1113,9 +1113,122 @@ departures and storage budgets for the comparison. Validate cold starts,
 replenishment, shared reserves, the first function lost and competition
 with commercial cargo. This is a counterfactual study.
 
+### Equal days and equal mass
+
+The experimental planner in shared/src/balance uses kilograms and the
+existing oxygen rate. It solves all inventories together. A 14-day
+Cargo S watch needs the following loads. The fourth row has one member
+of each people. Only the third column limits by weight alone.
+
+| Watch | kg for 14 days | Days at 288.4 kg per member | Temperate silicon kg/day |
+|---|---:|---:|---:|
+| Human | 288.4 | 14.00 | 0 with food_1 |
+| Forged | 77.0 | 52.44 | 1.25 |
+| Vess | 228.2 | 17.69 | 8 |
+| Three members | 593.6 | 20.41 | 9.25 |
+
+The last column counts silicon upstream using the actual temperate
+cell and food_3 recipes. It prices neither other inputs nor labor.
+Using weight alone would give a Forged pilot 3.75 times human endurance.
+Preserve the slots per crew-day at ordinary supply stops. The study also
+packs 2, 30 and 365 days. In a nine-day mixed watch, 7.5 kg of cells
+runs out after three days. An awake human and Vess can still eat for
+six more days. The question of minimum flight crew remains separate.
+The emergency converter saves 63 kg of silicon per Vess in nine days
+(9 rather than 72) at the price of ordinary rations and weight. It
+needs a cost or a duration limit before adoption.
+
+Spawn gives 2 T each of generic food, water and oxygen on board, and
+food_1 at home. If generic food counted only as regular and no converter
+were fitted, 30% of first pilots would lack charge, and another 10%
+would lack cultured meals immediately. Those are probabilities from
+the generator. Pack a sealed, non-commercial starter allowance of
+the existing 200 days for the actual first pilot. A comparison with
+one human, one Forged or one Vess lasts 200 days each with this
+conversion. Keep fuel, merchandise and the gate reserve out of it.
+No conversion or reserve debit has been made in the game.
+
 ## Round 18 — mixed colonies and production under blockade
 
 Compare assignment, inputs, work and migration at constant headcount.
 Keep the shortage scenario, parameters and series reproducible. Identify
 when the proposed incentives become dominant or make recovery impossible.
 See OVERHAUL §O6.19.
+
+### Reproducible scenario
+
+The original 500 residents comprise 220 humans (40/120/60), 110 adult
+Forged and 170 Vess (40/100/30). Proportionally moving 200 whole
+passengers yields 88 humans (16/48/24), 44 Forged and 68 Vess
+(16/40/12). There are 132 workers at full service or 88 with all
+chassis offline. The return preserves each group. The study compares
+daily age flows of 20/60/30 days against 40/100/30. With 100 children
+each, the human active population is higher on day 20 and the Vess on
+day 100. At 120 total residents, 60 human workers equal 120 robots
+at half service. Commissioning each new chassis provisionally requires
+12 kg of steel, 4 kg of silicon and five energy units. The workshop
+and aging rules here are test parameters. Real industry prices,
+housing, illness and an overhaul curve would still be needed.
+
+For the same mixed colony, assign 35 workers to one level-one refinery
+(70% of its 50 nominal jobs, the peak of the existing efficiency curve).
+The automatic queue uses the next group for vacancies. If only 22
+Forged are available, 13 Vess can complete the watch. This is one
+station and does not model all other demands on that same population.
+In the following 12-day trials the first day after reassignment costs
+10% for Forged and Vess, zero for humans. Maintained Forged gain 4%
+after the first day. Vess reduce input per unit of output by 6% after
+four days of steady work. Measure normalized output and inputs separately.
+
+| First group | Output, daily change | Output, steady | Inputs, steady |
+|---|---:|---:|---:|
+| Human | 12 | 12 | 12 |
+| Forged | 10.80 | 12.34 | 12.34 |
+| Vess | 10.80 | 11.90 | 11.42 |
+
+Charging all 44 active chassis 0.4 kg silicon each per day consumes
+211.2 kg in every full-service trial. The local bonus cannot be treated
+as overall profit. A real allocator must preserve the employees of
+existing essential services.
+
+### Sixteen-day stress
+
+A second world has 35 active members per community. The 10 children
+and 5 seniors per biological group count at 60%. On a temperate world
+the 44 weighted Vess therefore need 44 kg of meal culture per day,
+using 44 kg of silicon. Add 14 kg for 35 chassis and 12 kg for
+24 kg of fleet cells. One day is stocked in each lane. Local production
+is 35 kg/day. Imports supply 35 kg/day on days 1–4, zero on days 5–12,
+then 70 kg/day on days 13–16. Process current needs first. Shipments
+cannot unmake an existing buffer. Compare the same 210 kg deficit.
+Meal shortage is a measure of output, with no projected deaths.
+Refinery output uses the actual staffing curve, including its floor.
+
+| Order | Worker-days idle | Missing meals kg | Missing cells kg | Refinery-days lost |
+|---|---:|---:|---:|---:|
+| Equal fulfillment fractions | 105 | 132 | 72 | 2.361 |
+| Parts, meals, fleet | 0 | 138 | 144 | 0 |
+| Meals, fleet, parts | 210 | 54 | 144 | 5.188 |
+| Fleet, parts, meals | 0 | 210 | 0 | 0 |
+
+All four meet full needs through day 6, recover service on day 13,
+and restore one day in each lane on day 14. None protects all food.
+Before implementing, test a protected subsistence floor, a food
+substitution price and a warning showing the first affected service.
+A healthy production total can hide a serious food shortage.
+
+From game/, run `pnpm --filter @atg/shared exec vitest run src/balance`.
+After building shared, the following prints the standalone report.
+
+```sh
+node --input-type=module -e '
+import {colonyTrial,watchTrials} from "./packages/shared/dist/balance/compareWatches.js"
+import {rationReceiver} from "./packages/shared/dist/balance/rationReceiver.js"
+console.log(rationReceiver(["shared","parts","meals","fleet"].map(colonyTrial),watchTrials()))
+' > ravitaillement.html
+```
+
+All six study suites passed with 113 tests.
+The isolated report was also operated with Tab, arrow keys, End and
+mouse at 1366 and 360 pixels. The study is deliberately absent from
+the application entry point and database.
