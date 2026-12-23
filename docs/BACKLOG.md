@@ -36,11 +36,14 @@ and W/R rows remain the inventory for individual mechanics.
 - [ ] **O2 — Logistics and discovery.** P1–P4, W6, W9f, R3–R7, GB §§4–10,
   14–15, 18–22. Includes resolving the outstanding colony bootstrap.
 <a id="O3"></a>
-- [ ] **O3 — Diplomacy and exchange.** P4, GB §§5, 9, 11–13, 19, 23,
+- [~] **O3 — Diplomacy and exchange.** P4, GB §§5, 9, 11–13, 19, 23,
   DG §§4, 6, 11–12, 15, 18. Includes protection of transfers.
+  See [Diplomacy](DIPLOMACY.md) and [Exchange](EXCHANGE.md) for the controls,
+  transfer authority, coordination and refusal scenarios.
 <a id="O4"></a>
-- [ ] **O4 — Defense and conquest.** P1, P5, GB §§6, 11, 14–15, 19–22,
+- [~] **O4 — Defense and conquest.** P1, P5, GB §§6, 11, 14–15, 19–22,
   DG §§9–10, 18. Includes ground units, policy, reports and host fate.
+  [Combat](COMBAT.md) specifies protections before transfers and combat.
 <a id="O5"></a>
 - [ ] **O5 — Late game and optional services.** P6–P7, GB §§3, 6, 16, 19,
   25, DG §§13–14, 16–19. No real payment, chain broadcast or deployment

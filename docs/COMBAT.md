@@ -1,0 +1,244 @@
+# Defense and conquest · O4
+
+This chapter fixes the implementation contract for [O4](BACKLOG.md#O4),
+including the starter gate in P1 and P4. See [GAME_BOOK](GAME_BOOK.md)
+§§4, 6, 9, 11–15 and 19–25, [DESIGN_GUIDE](DESIGN_GUIDE.md) §§1, 2.2,
+4, 6–10, 11.3–5 and 18, [BALANCE_LOG](BALANCE_LOG.md) rounds 2–6, 8
+and 10, and [MASTER_PLAN](MASTER_PLAN.md) W3, W6 and W8. Balance numbers
+and the interpretations below are [TUNE]. This is a specification.
+Verification belongs to the project log.
+
+## 1. Ownership and protection
+
+Every starter, including a lucky additional starter, remembers its original
+owner and original 45-day binding. Extinction and a nova leave that
+provenance intact. During the bind, only the founder can resettle a surviving
+wild starter. Sale and conquest refuse a bound world. Evaluate the rule
+both at order time and at settlement. A starter cannot be conquered when
+it is its owner's only world, even after the bind. Starter provenance
+permanently excludes minting. Damage alone never moves title.
+
+For 14 real days after registration a new account's assets have a shield
+within 100 pc of the founding pocket's primary starter, boundary included.
+Primary means the starter at the original spawn position. Distance uses
+the current asset position, including flight interpolation. Leaving the
+radius exposes that asset. First hostile fire, initiating a boarding or
+an occupation, or an inter-account transfer permanently voids the
+account's shield. Changes of posture alone have no effect. Any transfer
+between players, including a non-fungible, affects both parties. The gross
+fungible amount received from other players may reach 100 T per UTC day
+until the account turns 14 days old, independent of losing its shield.
+Serialize receipts on the account and book both directions inside the
+trade transaction. A refused transfer consumes neither quota nor shield.
+Account age, binding and the UTC day use wall time, consistent with pods.
+All flight, combat, industry, impound and colony timers use TIME_SCALE.
+
+An unexpired colony grace blocks occupation and ground bombardment.
+A blockade remains possible. An earned sanctuary needs all permanent
+seats filled with diplomats on a medium or large planet, plus an active
+level-three diplomatic district. A parked Sovereign cannot earn it.
+Sanctuary forbids initiating hostilities on the ground and at authorized
+docks. Visiting combat hulls, including light craft, require an explicit
+grant. Hover stays ordinary space. A personal ship is always invulnerable.
+Warehoused ships stay in their balances until physically deployed.
+
+## 2. Contact and fire control
+
+The server projects exactly the visible ship contacts. A local scan can
+identify a hull, its position and owner. Telescope L1 adds heading, L2
+the destination estimate and L3 the manifested fit and cargo. L3 also
+attributes active star harvesting and junk dumping in scope. Omitted
+fields never travel over the wire. Personal ships, derelicts and stored
+vehicles are excluded from hostile contacts. A hail uses the same
+visibility rule. Planet L3 reports count powered, installed defenses.
+
+Orders operate on real ships. A combat hull can fire manually in range at
+a ship or the ground under it. A policy can hold, return fire, screen
+friends, intercept unknowns or intercept all visiting ships. A response
+can include a friend who fires first. Unarmed ships can request escape.
+Work out contacts from interpolated data at the crossing or arrival.
+Intersect free-flight segments with watch circles, including tangencies
+and segments starting inside one. A new posture must also cover approaching
+ships already in flight. A stale event, changed course, expired sighting
+or target that no longer qualifies is harmless. Instant gate traversal
+has no flight segment.
+
+The attack radius is 3 pc multiplied by the fitted OBS range factor.
+Base OBS gives ×1 accuracy and range. The two improvements give
+×1.2/1.4 accuracy and ×1.25/1.5 range. A small fighter needs friendly
+external OBS to avoid a ×0.6 damage penalty. Active planetary OBS covers
+5/8/12 pc by level and a Crusader covers 5 pc. A fitted armor tier adds
+0.15 mitigation up to 0.30. Use actual hull HP, engine, load, damage,
+fuel, crew and fit at the round boundary. Probes can die, never board or
+be boarded. Both parties to an anchored transfer have zero attack.
+
+The hull's stock battery and its two upgraded marks span the guide's
+published weapon endpoints. The middle mark interpolates them to keep
+both upgrades meaningful without exceeding the tested maximum.
+
+| Battery per weapon slot | Stock | First upgrade | Second upgrade |
+|---|---:|---:|---:|
+| Small against ships | 12 | 16 | 20 |
+| Small against ground | 10 | 13 | 16 |
+| Medium | 30 | 39 | 48 |
+| Large | 55 | 70 | 85 |
+
+Use the physical hull's battery count. Heavy weapons stay exclusive to
+large combat hulls. One battery group focuses on one legal target per
+round. Air-to-air fire hits ships, air-to-ground fire hits units or
+buildings. A Crusader remains in flight at all times, as fixed by W8.
+While hovering over an owned world it can refit directly from its local
+inventory, paying the same installation price and time as a stored hull.
+The operation prevents travel and cannot begin under siege.
+
+## 3. Rounds, escape and destruction
+
+An engagement persists the first hostile side, location, participants,
+focus and next deadline. Each 60 game seconds, read the living combatants
+once, choose targets stably, sum incoming shots, then apply every outcome.
+Damage is attack × (1 − target mitigation). Zero destroys. A lethal hit
+never cancels the victim's same-round shot. Retain all damage on survivors.
+Policies may focus fire or prioritize a dangerous or vulnerable contact.
+Deterministic ties use stable IDs. Automatic defense does not make the
+responder an initiator. Joining an existing fight cannot grant an extra
+shot or reset its clock. Reports show rounds, damage, losses, withdrawal,
+capture and cancellation only to the involved players.
+
+Leaving a fight requires a surviving hull with propulsion. A defender
+escapes after taking ceil(3 × aggressor effective speed / own effective
+speed) rounds, capped at 8. The aggressor must endure 20. Structures
+never disengage. No automatic escape against structures. Disengagement
+breaks the lock so the ship can leave, without teleportation or free fuel.
+Movement, refuge in a warehouse and voluntary docking cannot defeat the
+lock. Pending automatic responses stop when there is no legal target.
+
+Death consumes the ship and its bound crew. Kill linked fabrication,
+terminate anchors and harvest links, and return any surviving followers
+to independent flight. Building death kills its own occupants. Preserve
+the independent recruitment receipt when its NPC dies. A kill contributes
+15% of build mass and 15% of cargo mass to the existing junk cell at the
+actual site. One cell, decay, shielding, scoop limits and the recycling
+recipes remain common to dumped and combat debris. A path crossing a live
+field takes its hazard once per intersection, reduced by ballast shielding.
+Exposure to ordinary climate wear retains the existing nonlethal floor.
+
+## 4. Ground operations
+
+All six unit cards and fifteen variants come from the shared unit catalogue.
+Unlock each card once on a militarist world. Each active military district
+has a single production line. Its own level caps unit level. Apply the
+district's 48/24/12 game-hour interval divided by effective production,
+then the military interval factor ×1/0.85/0.75. Pay on order. Multiply
+base cost, attack and HP by 1/1.4/1.9 by level, rounding material costs
+up. A completed full line waits for space. Production never discards
+a unit or gives its owner a second queue.
+
+Stored vehicles use the same S/M/L balances as ships, with a free 2/2/0
+ground buffer. A heavy needs a warehouse from the outset. Installation
+is independent of production politics. A base installation or removal
+takes 6 game hours. A prepared warehouse reserve deploys directly in
+10/60/120 minutes by size. At most three transitions run concurrently.
+Reserve capacity before a timer begins. An active siege blocks install,
+uninstall, warehouse in/out, dock deployment and dwell eviction, and
+holds pending deployments until hostilities end. A nearby patrol alone
+cannot lock a world.
+
+The host provides 2 slots per tile plus 50% per active military district
+level. Level consumes 1/2/3 slots. Ground positions decorate the surface
+without occupying a tile. Installed units draw 0.2 cells per game day
+from their host, with daily service paid up front. An unfunded unit
+goes offline, keeps its slots and cannot screen a building. Recheck
+service at the next daily edge. Held reserves and freight consume nothing.
+Any active screen protects every building. Building HP by level is
+1,500/3,000/6,000. Only the heavy turret mitigates 30%.
+
+| Unit | Legal atmospheric targets | Multiplier |
+|---|---|---:|
+| Light and heavy turret | Hover | 1 |
+| Cannon | Hover within 1 pc | 1 |
+| Ground tank | Landed and force-landing | 1.5 |
+| Anti-air tank | Hover, landed and force-landing | 1.5 |
+| Combined tank | Hover, landed and force-landing | 1 |
+
+Vehicles travel as individually identified freight. Their sizes cost
+1/2/4 containers, resolving the generic single-item example in DG §7
+with the explicit vehicle rule in §6. All capacity checks include
+fungibles, gear and weighted vehicles. Unload only to an available
+matching balance. A purchased unit can be picked up by its own pilot.
+Permission to reinforce another world comes from that planet's alliance
+and installation policies. Only the guest controls its own unit. The
+host supplies slots and cells. Revoked access or a permitted eviction
+impounds an installed guest unit, which holds fire and keeps its upkeep
+and slots until automatic removal after 72 game hours off siege. Return
+it to available storage or dockside custody for local collection.
+
+## 5. Boarding and occupation
+
+A fueled, operational combat ship can seize a defenseless owned hull
+within 0.5 pc after 2 uninterrupted game hours. A crewed and fueled hull
+is immune. A target able to respond is ineligible. Losing proximity,
+ownership or eligibility during the hold prevents transfer. The survivor
+keeps cargo, fit, damage and bound occupants. Reset inherited hostile
+orders. The separate salvage procedure remains for derelicts.
+
+Conquest requires military authority through a governed active district,
+cleared garrison and orbital defenders, a forced landing and 24 game
+hours of control. The medium combat hull lands without a dock. The
+Crusader can provide covering fire but cannot land, by the later W8
+decision. Check protection and control again at settlement. Loss of
+the occupier, defense of the site or change of title cancels the hold.
+
+Before division, void outbound listings and restore offered goods to
+the site. System escrow, bid refunds, claims and liquidity liens survive.
+The occupier keeps 25% of each material balance in place. Move the
+remainder to the prior owner's local collection rights. For stored
+ground units and derived items, spend at most floor(25% of combined
+census value), in stable value and ID order. Keep the chosen articles
+intact and put the rest in local custody for their owners. Use the same
+census valuation as listing bonds. Installed units and warehoused
+spacecraft, including allied ones, pass intact. Population, buildings,
+deposits, historical counters and the single-use colony grant stay.
+Governors and living bound hosts transfer together with existing binds.
+Recompute rates and clear stale permissions after transfer.
+
+## 6. Persistence and rollout
+
+Apply additive migrations in numeric order before the worker or API.
+
+* **042** adds starter origin, persistent shield loss and per-day receipt
+  totals. Backfill extant known starters and preserve origin on later
+  updates. A world whose starter evidence was already erased before
+  migration cannot be reliably reconstructed from an ownerless row.
+  Update pod history to retain receipts across host death.
+* **060** adds unit cards, district queues, ground units with one
+  physical location, warehouse linkage, service and transition deadlines,
+  and weighted cargo occupancy. Existing inventories start with zero
+  ground freight.
+* **061** adds persistent orders, engagements, participants, operations,
+  report history, damage on buildings and attribution data. Delayed
+  events carry their relevant operation, generation or deadline. Replays
+  cannot award a second capture. Cleared engagements do not hold locks.
+
+Deploy the shared formulas, API, worker and client together. No new
+external service or secret. Revert by restoring the pre-update backup
+with matching binaries. Dropping populated gameplay tables would lose
+captive assets, damage and ownership evidence.
+
+## 7. Player controls and acceptance
+
+The cockpit gives direct access to contacts, engagement orders, active
+operations, garrison and after-action reports. Use the existing dark
+palette, keyboard controls, clock readouts, recognizable object art,
+physical cells and text status. Always name the target, explain locked
+actions, confirm destructive orders, preserve selection across refresh
+and display the server's actual refusal. The Player Codex teaches the
+visible controls and renders its numbers from shared formulas.
+
+| Proof | Coverage |
+|---|---|
+| Pure rules | Every hull and ground variant, contact geometry, fitted attack, OBS, atmospheric targets, simultaneous kills, speed and escape boundaries, capacity, census split, shield and sanctuary edges |
+| Development database | Original and lucky starter binding through extinction, competing transfers and refusals, protected contacts, stale events, in-flight interception, anchor immunity limits, siege, production and allied impound, crew and host fate, boarding and occupation, physical stock conservation |
+| Player journey | From the home screen with mouse and keyboard, inspect protection and scoped contacts, select a ship, issue and change policy, launch a real engagement, inspect reports, review ground reserves and costs, and open the relevant Codex. Exercise error, empty and loaded states, long labels, keyboard focus, reduced motion and both desktop sizes |
+
+Technical fixtures and direct refusal tests prove authority separately
+from the visual journey. A passing build alone supplies no gameplay proof.

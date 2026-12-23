@@ -55,6 +55,20 @@ aucun service déployé, aucun secret provisionné. Le site Jekyll historique
 | 39 | `game/packages/server/migrations/039_item_cargo.sql` | W6c-b1 : `ships.item_cargo` (fret d'items — 1 conteneur chacun, DG §7) | 031 | DROP COLUMN item_cargo |
 | 40 | `game/packages/server/migrations/040_building_work_orders.sql` | W7-bâtiments : CHECK de work_orders étendu à kind 'building' (usinage partiel du placement/levelup) | 032 | Recréer le CHECK sans 'building' |
 | 41 | `game/packages/server/migrations/041_colony_reform.sql` *(à créer avec le code)* | Réforme colonisation anti-soft-lock (GB §19.3, décision responsable 2026-07-24) : `bodies.free_colonizer_granted boolean NOT NULL DEFAULT false` (don unique du colonisateur gratuit, suit la propriété). Le reste de la réforme est code (spaceport jamais-masqué, recette colonisateur au spaceport, retrait terraform core) — pas de schéma. | 001 | `ALTER TABLE bodies DROP COLUMN free_colonizer_granted` |
+| 42 | 042, voir COMBAT §6 | Provenance pérenne, bouclier, cumul des réceptions, historique des capsules | 041 | Restaurer la sauvegarde avec les exécutables correspondants |
+| 43 | 043_diplomacy.sql | Factions, canaux, tables de médiation, partages et rapports | 042 | Conserver les accords et consentements |
+| 44 | 044_diplomacy_access.sql | Accès, restrictions, routes, réservations et origine des vols | 043 | Réconcilier les véhicules hébergés |
+| 50 | 050_exchange.sql | Exposition, offres, enchères, dépôts, créances et participations | 044 | Réconcilier les obligations selon EXCHANGE §6 |
+| 60 | 060, voir COMBAT §6 | Files militaires, véhicules terrestres, occupation du fret | 050 | Restaurer l'état cohérent des inventaires |
+| 61 | 061, voir COMBAT §6 | Affrontements, rapports, occupation et dégâts | 060 | Restaurer les titres et l'état des événements ensemble |
+
+**Lot O3–O4 en préparation.** Les numéros réservés entre les groupes ne
+désignent pas des migrations manquantes. Appliquer le lot complet sur une
+base de développement isolée, relancer le migrateur pour contrôler
+l'idempotence, puis démarrer les deux processus avec le même code. Aucune
+nouvelle clé. Préserver la sauvegarde, les inventaires et la file de travail
+lors d'un retour en arrière. Aucun lancement externe dans cette mission.
+
 
 ## Services à déployer (au premier déploiement)
 

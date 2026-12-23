@@ -1,0 +1,198 @@
+# Diplomacy · the Silence and the people beyond it
+
+O3 design contract, 2026-12-23. See [the backlog](BACKLOG.md#O3),
+[the canon](GAME_BOOK.md) §§4–6, 9, 11–14, 20–23 and
+[the mechanics guide](DESIGN_GUIDE.md) §§4, 5.1, 6, 8.6–8.7, 9, 15.
+Numbers marked [TUNE] require play verification. The game clock drives
+flight, maintenance, deployment and combat. Real time drives social limits
+and banner grace. Every change uses the authenticated Sovereign and the
+current state on the server. An open conversation confers no command rights.
+
+## 1. First contact
+
+A visible owned planet, a foreign hull under observation or a visible
+affiliation can receive a hail. A faction hail addresses the minter through
+a member's visible world. The server verifies visibility again at send
+time. It never issues a galaxy-wide player directory or reveals the
+minter's location. The target label records what was hailed. Only the
+recipient may answer or dismiss. One unanswered hail per sender and
+recipient keeps the signal usable. On answer the original canonical pair
+channel opens or reopens. Later answers reuse it. Silence, dismissal and
+membership in a group never create that pair. The channel survives political
+changes. Plain text messages have a 2,000-character limit and the latest
+100 appear in chronological order. A notice in the cockpit reports pending
+hails, including outside Comms.
+
+Each account gets 20 free hails per rolling real day and 2 standing
+shares [TUNE]. One planet view and one instrument can thus be shared on
+first contact. Each active diplomatic district level adds 10 hails and
+2 shares. Each extra Diplomat on a world adds the same, up to three
+governors on that world. The writer locks the sender to serialize quota
+checks. A reduction in capacity preserves existing agreements and blocks
+new ones until enough slots become free. Revocation is always possible.
+
+Neutral ground hosts independent mediation rooms. A Sovereign with
+Diplomatic governance opens a named room and invites contacts. A
+non-contact docked at the neutral world can also join a local table.
+Guests choose to join or leave. Only participants see the transcript.
+The host can remove a guest or close the table. The server rechecks the
+world's owner, diplomacy and exclusion policy on each use. A room cannot
+be used to create pair channels. A change of owner closes the old rooms.
+
+## 2. Banners and charters
+
+A proposed charter has an owner, an owned seat with active faction HQ,
+a name (3–40 characters), a short insignia (2–5 letters or digits), a
+crest and a plain-text charter up to 2,000 characters [TUNE]. The HQ
+assembles the founders while the existing ping-back network establishes
+their identities. The proposer invites contacts. Each participant consents
+personally and can withdraw. The owner ratifies after **at least three**
+distinct free founders have consented, counting the minter. Recheck the
+seat, funds, consents, membership and unique name and insignia while
+locked. Charge 500 fuel cells from the HQ world exactly once and establish
+one permanent, non-fungible database identity. No currency, external mint
+or remote debit is involved. Support for large groups must not dilute the
+minimum founding quorum.
+
+Only the minter names or removes moderators and edits the public charter.
+The owner and moderators can invite contacts, cancel invitations and
+exclude or readmit ordinary members. A moderator cannot demote, replace or
+ban the owner or a peer. A member can resign. The minter stays with their
+charter. A player belongs to at most one active faction. Invitations never
+override refusal, a ban or another membership. Losing the founding world
+does not transfer the faction to its buyer. The charter remains player lore
+with no parser for tribute, punishment or commands.
+
+Current membership appears alongside known players and planets. A
+departing or banned member leaves a visibly retired banner for 24 real hours
+[TUNE], replaced by any new membership. Grace is display only. All rights
+are recalculated on departure. A faction's internal channel permits only
+current members to post and read. Join, ban, leave and role transitions
+are atomic. Foreign observers can inspect the insignia and charter through
+visible worlds without receiving a private roster or a historical feed.
+
+## 3. Shared charts and reports
+
+Only a pair channel permits a standing grant. It belongs to its sender,
+recipient, world and kind. **Planet** adds that one world to the recipient's
+chart and exposes read-only strategic intel (tier 3 [TUNE]). **Telescope**
+adds just that active instrument's circle, including the source's
+scientific bonus. Use the same distances, cap, target filtering and
+projection as ordinary observations. Shared sources cannot be republished
+as the recipient's own equipment. Remove the authority on revocation,
+sale, extinction or conquest. A disconnected telescope stops contributing
+until active. Neither share discloses a private inventory, operational
+settings or owner controls. The recipient retains any separately earned
+knowledge. A planet grant plus active alliance permits a hovering visitor
+to browse public warehouse stock [DG §6]. A telescope alone does not.
+
+A Sovereign who has personally obtained deep sight can send a dated copy
+of the projected scan to a contact, or offer it for a positive quantity of
+one fungible resource at an owned world. A free copy needs no cargo.
+Offers reveal the target label, berth, time and price before payment. Only
+the recipient may buy. Lock and recheck the offer, port, seller, buyer,
+trade permission, docked buyer hull, free storage and local payment before
+moving buyer cargo into seller stock. Record any protected-asset transfer,
+then deliver the stored report once. Cancel or decline an unaccepted offer.
+No live rights attach to a delivered copy. Reopening a report shows what
+was known at that moment even after the sky changes. Record the original
+projection, never raw world rows, seeds or an unearned live tier.
+
+## 4. Gates, landing and allied facilities
+
+An ally is a current faction peer or an explicit whitelist entry for this
+world. The owner's blacklist or bilateral hostilities take precedence.
+The owner can name a contact, visitor or observed neighbour without
+exposing a global directory. Personal ships can fly or traverse to owned
+or allied planets. Only the owner's docked avatar lends a governing voice.
+The gate owner can make a route private to named contacts. Empty private
+lists are closed. Both current endpoint owners retain access. For every
+other ship the route checks admission before charging the posted toll
+from local cargo. No permit waives a toll.
+
+The owner chooses **self**, **friends** (allies), **neighbours** or
+**everyone** per spaceport. Existing explicit public ports remain open.
+Neighbour means a direct flight from a nearby planet, up to 260 pc
+[TUNE, the first telescope's reach]. Record the actual origin on launch.
+A waypoint, an interrupted course or a gate exit cannot invent a home.
+Several active ports contribute their most permissive rule. Neutral ground
+admits Cargo and Civil visitors without prior contact unless blacklisted.
+Personal craft retain their own/ally limit. Combat-S can land outside
+ports, subject to the sanctuary rule. Every visiting combat hull needs
+explicit owner clearance inside a sanctuary. Normal hull size, dwell and
+eviction apply. Owner reservations protect the smallest docks first.
+Additional allied reservations exclude ordinary visitors. Project
+availability for a prospective visitor using the same feasibility checks
+as admission, including pending outbound warehouse deployments.
+
+The owner configures repair service, guest parking and allied garrison
+access on each world. Guest parking also requires an active opted-in
+warehouse and a free slot of the exact size there. It never consumes the
+free planetary buffer. Ground and space vehicles count against the same
+balances. Entry releases crew to its owner. Only a ship's owner can crew
+or retrieve it. Departure remains possible after losing ally status, or
+after a local purchase, subject to a free dock, installation, escrow and
+siege guards. A parked craft cannot confer access to the host's other
+depot contents. Ship and ground ownership changes on conquest follow
+the separate plunder contract.
+
+War declared by either party or first hostile fire suspends mutual rights.
+Both parties must agree to restore peace. The right to negotiate survives.
+Any loss of alliance rechecks foreign installed units immediately. Ground
+combat owns the 72 game-hour impound, siege pause, return capacity and
+dockside escrow. A declination, truce or appeal cannot bypass those locks.
+
+## 5. Governance
+
+Use the effective governor list and the canonical intersection for unlocks.
+Count the owner's parked avatar as the existing temporary voice. Cap each
+archetype at three for stat benefits. Permanent-only sanctuary eligibility
+remains separate. These [TUNE] factors apply at one, two and three voices.
+Never multiply them by a character's stat roll.
+
+| Branch | Effect |
+|---|---|
+| Industrialist | Durations ×0.75 / 0.60 / 0.50. Instant retool once per 24 game hours. No increase to continuous batches. |
+| Civic | Illness decay ×2 / 2.5 / 3. Settler risk ×1/2 / 1/3 / 1/4 at each qualifying endpoint. Landing wear waived. |
+| Scientific | Intel at most one tier higher. Extra voices give 5% each off unlocks inside the 50% research cap. |
+| Diplomatic | Neutral ground and local tables, then +10 hails and +2 shares per extra voice. |
+| Mercantile | Innate hospitality subject to its mask. Daily market limit ×1 / 1.5 / 2. |
+| Militarist | Unit interval ×1 / 0.85 / 0.75. Production and conquest authority retain the military mask. |
+
+Landing wear is 1% of hull maximum per landing [TUNE] with a floor of
+one HP for this toll. The civic waiver is boolean. Personal craft remain
+invulnerable. Landing, repair and departure reconcile lazy rates at the
+event boundary.
+
+## 6. Interface, migration and evidence
+
+Comms keeps the two-pane hail and conversation flow. Keyboard tabs expose
+tables, banners, chart sharing and access policies. Use named gestures,
+visible consequences, readable seals, dated records and a local action
+to resolve each empty state. Edit one subject at a time. Confirm sensitive
+changes in context. A refusal keeps the draft intact. New controls on
+the chart and in the colony lead back to the same authority. The matching
+Player Codex uses live shared constants and reveals no hidden affiliation.
+
+After 042 apply **043_diplomacy.sql** for the faction identity, membership,
+consents, bans, hail targets, rooms, shares and reports. Apply
+**044_diplomacy_access.sql** for personal grants, hostility pairs, route
+permissions, facility preferences, launch provenance and nullable ship
+warehouse references. Both are additive. Preserve existing pair messages,
+stock and vehicle ownership. Ownership changes invalidate old local
+permissions at the database boundary. Apply ground combat and exchange
+migrations before starting the updated API and worker together. No new
+secrets or network service. Back up before rollout. Roll back the binaries
+together and preserve social data for recovery. Never drop live records
+to undo an application change.
+
+Use unit tests for quota arithmetic, governance stacks, neighbour and port
+eligibility, reservations, banner status and live Codex bindings. Use real
+development database tests for direct refusals, founding quorum, double
+ratification, role changes, revocation, stale ownership, visibility limits,
+locality, escrow, conservation, war and eviction. Use the real seed and
+home-screen login for keyboard and mouse journeys through first contact,
+message reply, invitations, sharing, rejection and withdrawal, policy
+edits, grants and a revisit after refresh. Inspect desktop and 1280 × 800
+captures with long names, no data, errors, focus and reduced motion.
+Technical fixtures do not qualify as a played journey.

@@ -312,3 +312,25 @@ re-seed). Once staging/production exist, each migration must ship its
 documented down-path or an explicit "irreversible" statement
 (`docs/PROD_MIGRATIONS.md`). Migration 025's specific non-lossless board-position
 rollback is documented in its own section above.
+
+## O3–O4 • planned after 041
+
+The protection record (042) is the prerequisite to all title movements.
+See [Combat §1 and §6](COMBAT.md). Original title and shield forfeiture
+survive a change in the current owner. Preserve recruitment history through
+host death. A single receipt ledger serializes new-account transfers.
+
+[Diplomacy §§1–6](DIPLOMACY.md) defines persistent membership, invitations,
+moderation, channels, shares and snapshots (043), then per-owner grants,
+reservations, parking references and departure provenance (044). Visibility
+of an asset cannot authorize another owner's commands. A sold world loses
+its former owner's permissions and retains permanent governors.
+
+[Exchange §§2–6](EXCHANGE.md) defines a physical display reference for
+movables, counterproposals, listings, neutral bid custody, collection rights
+and liquidity liens (050). Record the same quantity in only one location.
+Lock disputed assets and balances before a sale, return or seizure.
+[Combat §§3–6](COMBAT.md) adds physical ground-unit locations and weighted
+vehicle occupancy (060), then engagements, orders, delayed operations,
+damage and reports (061). Revalidate timers at settlement. A replay cannot
+pay, kill, transfer or plunder twice.

@@ -1,0 +1,185 @@
+# O3 · The planetary exchange
+
+Execution contract for [O3](BACKLOG.md#O3) and P4. See [Game Book](GAME_BOOK.md)
+§§9, 11–14, 19, [Design Guide](DESIGN_GUIDE.md) §§1, 3.3b, 3.5, 4.1, 5–7,
+11, 12, 18 and the owner's 25 July decision on manual item trade in
+[JOURNAL](JOURNAL.md). The screen contract also uses [Player Codex](MANUAL_PLAN.md)
+§§2, 5–6 and [the cockpit](DESIGN_SYSTEM_APP.md) §§5, 5.1, 7–9, 14.
+
+## 1. Scope and authority
+
+A Sovereign manages owned worlds remotely. Foreign business is local to an
+owned vessel on site. The board projects only owned, visited and claim-linked
+worlds. A former visitor with a claim sees its pickup point and their own
+property. Neither a system-wide order book nor a list of unrelated traders is
+published. Planet access, permission, cargo space, ownership and quantities
+are rechecked together in each server transaction. A ban or war stops new
+business. A guest with both ally status and a share may browse public
+warehouses from orbit. Actual barter needs the named ship still at the dock.
+The system honours existing obligations independently of later landing bans.
+
+Every transfer between players calls the shared protection authority in both
+directions. Positive tonnes count toward the new-account receive limit and
+title transfers also void the initial shield. Own transactions, refunds and
+collection of existing property do not create another receipt. A refused
+trade rolls back the payment, goods and protection change together. No sale
+can skip the original starter bind, inherited NPC bind, siege or ownership
+guards. The shield and receive rules are in [Design Guide](DESIGN_GUIDE.md) §18.
+
+## 2. A public warehouse is a choice
+
+The existing public fungible view still shows the physical planetary stock
+without production rates. Saleable gear, vehicles and ground units must be
+explicitly assigned to a particular active public warehouse. An owner moves
+individual objects between active warehouses and the private reserve, subject
+to the existing size and item balances. Legacy loose gear stays private until
+the owner puts it on display. A stored guest vehicle always belongs to its
+owner. Its host cannot advertise, sell or release it. Changing a warehouse to
+private hides its unlisted contents immediately. An owner can close or move
+offers before withdrawing the displayed inventory. Siege blocks physical
+warehouse movements.
+
+Manual purchase proposals pin a ship, a world and an exact pair of parcels.
+Either side can be a positive quantity of a resource or one portable piece of
+gear. A buyer may also request a visible stored vehicle or ground unit. A
+cargo item may be tendered for a different item or for goods. The world owner
+can accept, decline or return revised terms. A counter keeps the original
+expiry and awaits the other party. No automatic matcher, exchange rate, market
+slot, fee or custody applies. One open proposal per buyer, world and requested
+object, 20 creations per rolling 24 real hours and 48 real hours before expiry
+apply across both old and new entry points. Acceptance rechecks the exact
+offer, both parcels, dock, visibility, item capacity, vehicle slots and cargo
+including upgraded containers, partial tonnes and carried units. A refusal
+preserves the open offer for correction or withdrawal. The trade history
+identifies the resulting parcels without exposing the private inventory.
+
+## 3. Market terms and liquidity
+
+A market has one slot per active level. A slot can hold a directional fixed
+pair, a pool or a single sale. A fixed price is output tonnes per input tonne.
+A direct trade, best route or hover order uses the same direction, permission
+and volume rules. A fixed slot can be repriced once per real minute. The
+owner can stop a fixed pair, choose a slot, cap input over a day and over the
+life of the slot, and limit customers to specific known Sovereigns. Zero
+means uncapped. An empty customer list admits everyone with trade access.
+The recorded input is charged once per leg. Only daily limits benefit from
+the Mercantile multiplier times 1 + 0.5 per active commerce district level.
+The owner's casino increases the house leg by 5% relative per level. Pool
+fees and both legs of a route stay visible. A price bound for unattended
+orders compares the named pair with the latest census conversion, defaulting
+to parity before a snapshot. Pool spot never prices another system.
+
+Pool shares measure proportional entitlement to both current reserves,
+including accumulated LP fees. Old and newly seeded pools begin with one
+owner share. Adding x creates totalShares × x / reserveX shares and requires
+the matching amount of y. A withdrawal burns the indicated fraction of the
+caller's shares only. The final withdrawal frees the slot. The owner can
+enable or stop new visitor deposits. A deposit requires trade permission,
+a matching whitelist, a docked ship and both resources in the hold. A guest
+can withdraw into protected pickup at the same world even after losing
+landing rights. A pool survives conquest or sale with all its existing liens.
+Demolition distributes all residual reserves in proportion to the recorded
+owners. Entitlement follows its holder, independently of market ownership.
+
+## 4. Buy now and sealed bids
+
+Buy-now takes an available market slot. A sealed sale requires market level 2
+or higher and closes after 24, 48 or 72 game hours. A seller chooses the
+payment resource and a positive stop price or reserve. The listing consumes
+a non-refundable bond of 1% of the asset's census value, paid in local fuel
+cells. The bond uses the latest global pod-price ratios applied to the
+replacement recipe, with unmatched inputs at cell parity. A character is
+valued at one recruitment pod multiplied by rarity tier. Planetary appraisal
+uses its tiles, buildings and local stocks. These valuation conventions are
+[TUNE]. Buyers see the lot and price, never a private stock breakdown.
+A quoted bond must still match when submitted. Relisting the same asset
+requires 72 game hours after closure, including a withdrawal.
+
+A listing can cover one gear item, stored hull, stored ground unit, unassigned
+character or owned planet. Listing a hull requires empty cargo and passenger
+spaces, no pending installation or departure, and releases its crew before
+custody. Character binding is checked before releasing crew. A sale transfers
+the hull and its equipment in place. The buyer can deploy their purchase at
+that dock. Ground units likewise remain available locally to their owner.
+Gear leaves ordinary inventory under its original identifier. Unassigned
+characters cannot be hired out or installed while in custody. A closed sale
+either restores the asset to the seller or delivers it to the buyer once.
+
+Only another Sovereign may bid. The selected ship deposits the entire maximum
+into neutral escrow at the listing world. A bidder has one sealed maximum per
+sale. Raising it locks only the difference and cannot lower the amount.
+Neither the seller nor competing visitors see a maximum or the bidder list.
+A seller may withdraw an unbid listing. At expiry the highest qualifying
+maximum wins. Ties go to the earlier bid and then stable identifier. A sole
+bidder pays the reserve. Otherwise payment is the larger of reserve and
+105% of the runner-up, capped at the winner's maximum [TUNE] so the system
+can never debit an uncommitted quantity. The remaining escrow automatically
+becomes each bidder's personal refund at that port. Funds, refunds and any
+undelivered gear appear under Claims. An unfilled sale returns the parcel.
+A stale or prohibited settlement voids the sale and releases every deposit.
+Repeated settlement events are harmless.
+
+## 5. Planets and recovery
+
+A seller can list an eligible owned world through an owned market. A listing
+discloses tile count, surveyed deposits, installed governors and effective
+governance mask, including the effect of a parked personal ship. Governance
+is checked again before transfer so a permanent change cannot be slipped into
+a sealed sale. A listed world remains inhabited, operational and attackable.
+A change of owner or loss of the market voids affected listings. Movable
+seller assets are returned before plunder is evaluated. Governors and bound
+building personnel transfer with the world. Population, stock, infrastructure,
+installed defenses and the spent first-colonizer flag stay with it. Personal
+ships and visiting ships retain their owners. Prior permissions and manual
+offers lapse. A sale does not remove a pending restriction or renew a grant.
+The seller's proceeds remain theirs even when the market world itself sells.
+
+Claims are owner-only parcels, physically pinned to their originating world.
+An owned world can receive them into stock or item reserve. An owned vessel
+can collect at the dock or from orbit without a new landing grant. A
+fungible parcel can be collected in parts. After a successful pickup the
+remaining quantity is authoritative. Capacity failure loses nothing. If
+the world is annihilated, neutral escrow may be recovered on an owned world
+[TUNE] because no local pickup is then possible. Global census counts
+outstanding bids, uncollected fungible claims and physical pools once each.
+
+## 6. Implementation boundaries and rollout
+
+1. Apply migration 050 after starter provenance and diplomacy migrations,
+   in the same rollout as the ground-unit tables. Add nullable display
+   assignment to planet items and durable records for manual terms, sale
+   slots, sealed bids, claims, LP units and price timestamps. Existing
+   inventory, fixed pairs and pool amounts are preserved. Legacy pools
+   acquire their opening owner liens before any change of title.
+2. Ship the API and worker together. The authenticated exchange routes use
+   the current session, body and asset row locks and the same production
+   rebasing as other transfers. The worker handles the auction close event.
+   Conquest, extinction, building loss and owner changes call the custody
+   routines inside their existing transactions. Settlements that lose
+   authority roll back their effects before refunding.
+3. The Market rail keeps Census and Recruitment. Trading presents a port,
+   actual ships, displayed inventory, direct swaps, pool depth, market terms
+   and proposals. Auctions presents owned and available lots, time, bond,
+   seller disclosures and acquisition. Claims presents property awaiting
+   pickup and receipts. Forms name both assets, direction, capacity and
+   charges. Irreversible actions require explicit confirmation. Planet sales
+   require typing the visible world name. The Player Codex explains the
+   current controls with shared constants.
+4. To roll back, stop orders and the worker, reconcile active bids, listings,
+   liens and uncollected property, restore a verified matching backup or
+   explicitly unwind the records, then revert code and migration together.
+   Never discard an escrow table to close a position.
+
+## 7. Proof matrix
+
+- Pure rules cover price ties, reserve, bid cap, fee rounding, finite amounts,
+  proportional shares, day multipliers, warehouse and cargo boundaries.
+- Development PostgreSQL exercises authenticated denials, private inventory,
+  offer expiry, counters, physical settlement, simultaneous purchases,
+  escrow conservation, participant privacy, stale authority, replays,
+  withdrawal after access loss, conquest and transfer of a governed world.
+- The player proof begins at home. Enter with the keyboard and pointer,
+  build or visit a port, inspect prices, post terms, trade, bid, collect,
+  refresh and verify visible holdings. Check the Codex, declined actions,
+  empty inventories, focus return, reduced motion and both desktop sizes.
+  Record technical fixture cases separately from that player journey.

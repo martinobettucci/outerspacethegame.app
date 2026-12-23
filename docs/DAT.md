@@ -639,3 +639,15 @@ labels and timers aligned at every camera setting. Reconcile visual changes
 by identity so routine polling does not reset the view. Meshes, materials,
 generated textures, event listeners, render loops and observers have a scene
 lifetime. No new service, storage or permission is needed for rendering.
+
+## 13. Diplomacy, exchange and encounters (O3–O4)
+
+The API mounts the three feature routers on its existing authenticated
+pool. They call the same transactional rule services as the worker.
+Wire grants, protections, exact item identity and booking of receipts into
+the earlier flight, dock, crew, market and settlement paths too. The web
+client uses its existing authenticated call helper. Keep models, portraits
+and projected game information separate. Cross-feature operations lock and
+settle together. The authoritative design and validation boundaries are
+[DIPLOMACY](DIPLOMACY.md), [EXCHANGE](EXCHANGE.md), [COMBAT](COMBAT.md),
+[SCHEMA](SCHEMA.md) and [PROD_MIGRATIONS](PROD_MIGRATIONS.md).

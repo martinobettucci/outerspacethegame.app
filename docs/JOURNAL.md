@@ -5573,3 +5573,16 @@ and keyboard operation. Source review found that existing browser tests use
 instrumentation and direct reads. They cannot count as the owner's play
 proof. A separate campaign will begin at home and operate by keyboard and
 mouse. Preserve separate coverage for direct server refusals.
+
+## 2026-12-23 — Coordinated implementation of O3 and O4
+
+The owner explicitly superseded the previous single-writer rule. An
+in-workspace dispatch log and direct messages coordinate independent file
+owners for diplomacy, trade and combat with the 3D client and shared
+integration. One checkout and one owner of synchronization, database runs
+and browser evidence. In the new contracts starter origin precedes offers
+and capture. Neutral custody and guest property survive sales, grants end
+at transfer, and a hovering Crusader remains airborne. This preserves W8
+and assigns the forced landing to the medium combat hull. The numbers in
+DIPLOMACY, EXCHANGE and COMBAT are implementation choices where marked
+for tuning. No qualification is implied by the specification.
