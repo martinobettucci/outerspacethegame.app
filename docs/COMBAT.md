@@ -218,6 +218,10 @@ Apply additive migrations in numeric order before the worker or API.
   report history, damage on buildings and attribution data. Delayed
   events carry their relevant operation, generation or deadline. Replays
   cannot award a second capture. Cleared engagements do not hold locks.
+* **062** projects unit cards from the existing permanent tech unlocks.
+  The district and the research tree must recognize the same unlock,
+  including its planet DNA and prerequisites. Replace the empty
+  `unit_cards` table with a read-only view, refusing a populated table.
 
 Deploy the shared formulas, API, worker and client together. No new
 external service or secret. Revert by restoring the pre-update backup

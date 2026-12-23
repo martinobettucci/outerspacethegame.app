@@ -350,3 +350,11 @@ Fresh PostgreSQL 16 boot applied 47 files through 061. Immediate replay
 applied zero. Genuine seed created all three accounts, including two
 starters on the lucky account, and the neighbour's opening water offer.
 The separate upgrade from populated 041 and gameplay checks remain distinct.
+
+### 062. Unit card projection
+
+A review of the pre-existing unlock path showed that unit rights already
+have one authoritative owner in tech_unlocks. Replace the unpopulated 060
+card table by a projection of the same keys. Refuse migration if any rows
+would be lost. Upgrading the populated 041 development universe to 061
+retained all four original titles and three primary planets.
