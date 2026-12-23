@@ -5722,3 +5722,14 @@ The first ordinary Civic opening (index zero) achieved a channel by
 no price list because the initial census was still due at real startup.
 Use DAT §14.1 to start the queue at registration for historical careers.
 Keep the live recovery rule unchanged. Replay before drawing conclusions.
+
+## 2026-12-23 — O2 / O6 observed opening, cohort A
+
+Indices 0 through 2 at ×1 and ×3600 reached contact at day 0.25 and
+the Civil ship plus colonizer at day 48.5, 49 and 48.5 respectively.
+Two carriers traded at days 8.08542 and about 7.55885. The third lacked
+8 u for its loaded destination. At normal speed one colony succeeded by
+day 53.37311, one arrived with only 198 survivors and the third lacked
+the price of the next pod. The accelerated accounts all encountered
+the expected real-age refusal. Add separate prior registration history
+for elapsed-account testing (OVERHAUL §O6.3). Keep the fresh cohort.

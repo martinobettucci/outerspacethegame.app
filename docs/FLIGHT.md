@@ -106,3 +106,13 @@ only, the internal registration service accepts an independent clock as
 its third argument and passes that time to spawn. This keeps crew, title,
 account age, docking and stock clocks coherent in historical development
 scenarios. No age, level or progress override is exposed over HTTP.
+
+## 6. Voyage planning
+
+Always show the surviving settler threshold. For a conservative load,
+divide it by one minus the base trip risk and round up. Display the
+actual manifest, selectable ages and crew safety contribution alongside
+the estimate. A player can choose to send fewer and resupply at a later
+stage. Do not promise zero losses. A Civil transport may require a new
+trip if it cannot establish a colony. Preserve its resources on refusal.
+See OVERHAUL §O6.3 for historical development demonstrations.

@@ -104,3 +104,37 @@ neglected colonies, shipping and combat with weak and strong loadouts.
 Record seed, time base, preparation, result and tuning rationale. Include
 actual played evidence from the accelerated server. Keep regression
 simulations and played evidence distinct.
+
+### O6.3 Reproducible local labs
+
+The launcher exports a validated, finite, positive TIME_SCALE and a
+positive integer TICK_MS before any game process starts. Reuse an isolated
+development database per distinct speed by default. Keep the legacy atg
+database available by explicitly selecting its local URL. Never delete
+the Docker volume to switch speeds. Stop only the launcher’s children.
+Use a separate fresh database for experiments. Keep the worker cadence,
+game-second multiplier and physical meaning of a game day legible on
+startup. In play, a multiplier in the command ribbon opens the conversion
+for an hour, day and week, with a reminder about human time limits.
+Accessibility and focus return apply equally to this panel.
+
+Distinguish two tests of the first voyage.
+
+* A fresh account faces the original age gate even at high speed. Measure
+  the exact time to each milestone, including a refusal when a pilot
+  cannot be recruited.
+* Separately, prepare a returning player's account registered before the
+  opening of the sector. The fictional account has already waited the
+  ordinary pod minimum when its world spawns. The creation of its world,
+  crew, grants, stocks and local gameplay clocks all occur at the
+  beginning of observation. This is separate history, never an age
+  parameter accepted from a player or a change to the pod service.
+  Use only this named local case on an empty loopback proof database,
+  with the server test endpoints disabled. Verify that accelerated
+  campaigns can buy recruits through the real shop at the real price.
+
+For each voyage reserve enough travellers for the maximum ordinary
+accident risk rounded up. The minimum refers to survivors. Estimate a
+margin on screen and let the commander change it. Include a technical
+test where exactly the minimum departs and the ship needs relief when
+it arrives short. Record any replenishment or further choices separately.
