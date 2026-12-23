@@ -228,3 +228,15 @@ outstanding bids, uncollected fungible claims and physical pools once each.
   empty inventories, focus return, automatic order settings, their removal,
   reduced motion and both desktop sizes.
   Record technical fixture cases separately from that player journey.
+
+## 8. Inventory capacity on the ground
+
+Apply the existing DG §6 free ground reserve once per world, as in the
+vehicle ledger. Ten uninstalled items fit before constructing a warehouse.
+Each operational warehouse adds its own item capacity of 50 times its level
+(W6). Orders awaiting manufacture or disassembly space, deliveries and
+market receipts must use the same accounting. Keep crew, vehicle and
+fungible stores separate. A Crusader uses only its onboard stores.
+If a warehouse closes, retain the inventory and block further arrivals
+until space is available. The limit applies to receipts at the destination,
+including manual offers and auction pickup.

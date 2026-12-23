@@ -5706,3 +5706,10 @@ domain executor authoritative for automatic orders. Explain the price
 ceiling and loss of protection, including when a ship captain clears
 their rules. Add the scaled daily throughput display and verify automatic
 order input from the market (EXCHANGE §4–7).
+
+## 2026-12-23 — O2 / O3 free ground space
+
+The free item allowance in DG §6 existed in the shared vehicle catalogue
+but the W6 workshop counted only operational warehouses. Apply the ground
+reserve consistently (EXCHANGE §8). The difference matters when a new
+world first receives items. Preserve the orbital limit.
