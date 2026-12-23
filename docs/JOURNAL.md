@@ -5882,3 +5882,12 @@ ressources il faut aussi éviter que la planète paie une fraction de
 la ration puis que la coque paie la totalité. Le rythme de la fuite
 doit suivre le multiplicateur de la partie, y compris au terme d'un
 vol. Les constantes expérimentales restent dans le guide.
+
+## 2026-12-23 — O6, cohérence des échéances
+
+Le contrôle de la vitesse a détecté deux unités de temps différentes
+dans le même calcul de famine et une décroissance des débris restée en
+temps réel. Pour reproduire à vitesse accélérée les mêmes trajectoires,
+OVERHAUL §O6.5 précise l'unité des diviseurs, la priorité du tarissement
+des étoiles et l'identité à conserver quand plusieurs constructions
+homonymes se terminent pendant le même rattrapage.

@@ -153,3 +153,22 @@ against the original spending order. Test an early smelter, a second line
 where staffing and tiles permit, and trace production if required. Respect
 the existing prices, deadlines and workforce until evidence calls for
 a tuning change. Record the measured limits in the balance log.
+
+### O6.5 Clock boundaries
+
+- Use simulation days for both the rate and divisor of a depletion
+  deadline, including population losses at sea. Apply clock scale once
+  to exponential junk decay everywhere, including merges, sensor contact,
+  damage and recovery. Preserve the real anti-abuse limits of §O6.2.
+- A continuous edge becomes due on the first whole millisecond that
+  covers its duration. At stellar exhaustion the explosion has priority
+  over an extractor becoming full or being stopped. A delayed worker
+  must not let a vessel escape after the trigger, or cancel the nova.
+  Commands before the edge can still change or cancel extraction.
+  The same precision applies to completed refuelling and departure.
+- Installation on birth and the population alarm of each factory ship
+  refer to the identifier returned by its insertion. Concurrent and
+  catch-up births may have identical names and timestamps.
+- Exercise the same decisions at 1× and 3600×. Include a closed world,
+  a travelling population, debris, pending transfers, simultaneous births,
+  a delayed worker and a ship that crosses the star's depletion instant.
