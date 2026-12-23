@@ -204,3 +204,42 @@ scale. The live renderer and the offline portrait studio consume the same
 geometry and material library. Regenerate portraits with
 `node packages/e2e/render-art.mjs` from game/ against the local Vite
 development server. This asset build is separate from controls-only play.
+
+### 10.2. Hull families and inhabited plots
+
+Owner guidance, 2026-12-23. The owner's local historical drawings in
+`assets/old_artworks` establish the original silhouettes. Use the game
+sketches, particularly the separate component sheets, as visual direction.
+The illustrations, external studies, archived branding, source lists and
+other working files are private references. Keep them out of the web
+directory and Git. Build new geometry, decals and materials for ATG.
+
+* Small freighter — an asymmetric tug. The bridge and aerial sit beside
+  a single tall freight module with a forward door and lifting handles.
+  The compact engine housing and tank are independent units.
+* Medium — one long ochre pressure hull with a stepped armoured nose.
+  Two shoulder pylons carry outboard engine nacelles. The container rack
+  hangs underneath, with expansion downwards. Fuel hardware replaces the
+  stern cap. Armor follows the silhouette at the bow and shoulders.
+* Large — a broad white brow with a panoramic bridge across two long
+  hanging banks of corrugated containers. Twin industrial rails carry
+  articulated grapples. A rear crosshead carries four canted drives on
+  outriggers and a dorsal tank. Protect the banks with visible skirts,
+  uprights and armour as the hull advances.
+* Build one set of functional sockets per hull family. A new component
+  replaces or extends its own mounting. Other mounted equipment stays
+  still. Respect the current game's allowed slot types, levels, mounts
+  and capacities. The archival drawings do not prescribe game rules.
+  Keep key features at chart scale, with close-up inspection in the bay.
+* A home starts with a high illuminated gable, a satellite pod, path
+  and gathering place. It grows sideways under an asymmetric roof,
+  then gains a glazed atrium, porch, terrace and landscaping. Use the
+  courtyard crescent and linked pyramidal volumes as further motifs.
+  In each climate adapt the materials, silhouettes and local life,
+  including shade, vegetation, snow or water where appropriate. Carry
+  this principle through the industrial yards and civic structures.
+  Distinguish functions by shape and changing machinery.
+* Preserve warm windows, indigo ceramic, turquoise navigation glass,
+  amber freight paint and occasional saturated livery under realistic
+  illumination. Hangars, access stairs, guard rails, loading equipment,
+  paths, lamps, cables and gardens communicate scale at close range.

@@ -5612,3 +5612,12 @@ probe production limit and local-deposit weighting for the follow-on colony
 recipe. These are tuning choices. Test both successful orders and the
 refusals through the cockpit. The defence and access owners use the same
 crew and title checks.
+
+## 2026-12-23 — Original design studies
+
+The owner added an archive of visual directions. Inspection included
+the freighter silhouettes, both sets of separate overlay parts, the
+three climate and level studies, architectural sketches and the coastal
+skyline. ASSET_PIPELINE §10.2 takes the composition and modularity forward
+in original live geometry. The game rules and current title remain in
+force. The original source files stay local and untouched.
