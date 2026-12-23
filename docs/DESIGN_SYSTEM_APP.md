@@ -904,3 +904,15 @@ authorized position, never disclose an undiscovered contact, and avoid
 drawing the effect through a foreground planet. Indicate the position
 and the recovery action in text. The beacon neither extends salvage
 time nor grants a lock.
+
+### 14.14 · Living controls and worlds
+
+A road, civilian or works vehicle never consumes a click, occupies a parcel,
+creates a selectable unit or supplies an extra piece of intelligence. Keep
+the chosen parcel, cards, stocking points, route, alarms, target and hit
+zones legible as traffic passes. Ground activity is advisory. Explain
+its relation to actual production in the Codex. The briefing remains
+authoritative for times and fuel. Reduced motion freezes decorative
+traffic, wind, ambient drift and oscillation. Active flight still updates
+its location and visible status. In a lost graphics context, text and
+keyboard actions continue to convey the state of ships and works.

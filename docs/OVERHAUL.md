@@ -30,6 +30,88 @@ cash balance, scripted win or sandbox override in the player interface.
    share palette and iconography. Existing resource, outfit, research and
    management actions remain reachable.
 
+### O1.1 Owner direction · consolidated brief of 23 December 2026
+
+This is a full overhaul of the original game. The brief covers the mechanics,
+balance, interface, models, props, animation, lighting and sound throughout
+ordinary play. Retain the universe and the economic consequences of player
+actions. Restore missing paths with an intelligible way in and out. Treat
+the cinematic, high-budget 2027 quality target as an art direction subject
+to player review. This document records requests, not a completion claim.
+
+* Start from the old OSTG sketches, ships, architectural language and modular
+  accessories in `assets/old_artworks`. The archive contains original designs,
+  inspirational images and obsolete studies. Interpret the shapes in a common
+  industrial style. Verify rights before redistributing any source. Keep
+  equipment visible on the actual 3D models. See ASSET_PIPELINE §§10.1–10.3.
+* Use detailed, lit three-dimensional geometry and believable scale, colours,
+  exposure and materials. Image generation supplies original colour, normal
+  and height maps. Register and apply them to the geometry. Show real
+  highlights and relief as the camera moves. Avoid a cartoon or low-detail
+  handheld look.
+* Stage a space opera with the photographic lighting of a live galactic war
+  broadcast on a 1990s CRT. Use chromatic fringing, raster, interference,
+  bloom and intermittent transmission glitches sparingly. Preserve type
+  legibility, a switch to a clean feed and reduced motion.
+* Keep the semi-isometric 2.75D play plane. Let the player pan, approach,
+  orbit, raise and lower the angle and regain a useful heading. Perspective
+  in the inspection bay must not change distances, orders or targeting.
+* Keep compact, textured bridge instruments in the game palette. Animate
+  phosphor displays, indicator lamps, physical rotary controls, guarded
+  aircraft switches, levers and precision hi-fi faders. Model controls in
+  3D where useful. Support direct numeric values for fine work. Include
+  dialogs, error states, help, focus, selection, high traffic and return
+  paths in this treatment. Follow DESIGN_SYSTEM_APP §14.
+* Design and verify sound throughout the game. Cover switch actions, fader
+  travel, confirmations and refusals as well as inhabited environments,
+  machines, spaceflight and combat. Respect stored levels, mute and player
+  control. See AUDIO_PLAN §8.
+* Give every scene continuous, credible life according to O1.2. Feedback
+  must be tied to the simulation. Apply the same standard to old screens
+  and new mechanics.
+* Work unattended using the repository method. The owner authorizes concurrent
+  independent contributions with explicit coordination, prioritizing Claude
+  Opus 5.6 at high effort in goal mode for animation. Track the actual available
+  allowances of both assistants when assigning work. The integrating session
+  owns versioned edits, verifies contracts and publishes the designated branch.
+  Keep external design exercises independent of private files and credentials.
+* Use development profiles only. Test economic balance and accelerated journeys
+  with the global dev clock. Exercise every player path from home with mouse
+  and keyboard. Keep service history, simulations, fixtures and technical
+  tests distinct. Share actual in-game screenshots and motion clips at
+  milestones so the owner can steer. Report limitations and unfinished cases.
+
+### O1.2 Life on the surface and in orbit
+
+Waves run over water, break at the coast and change reflected light. Wind
+passes through trees in spatially coherent gusts. Trunks stay rooted while
+the upper branches flex. Where climate or terrain rules out forest or sea,
+use that place's own environmental cues. Keep weather moving in orbit.
+
+Connect developed parcels with visible roads and service spurs. Handle
+isolated sites, empty plots, edges and redevelopment. Small civilian
+vehicles, only a few pixels at settlement scale, follow those routes.
+Local machinery has a distinct working cycle. Show delivery, construction,
+extraction and industrial movement where the corresponding activity is
+actually present. Give equipment plausible motion, turns, pauses,
+running lights, and contact with the ground. Traffic reflects population,
+staffing, throughput and jobs. An inactive plant stops working. A dead
+world generates no civilian trips. A loaded world must remain readable.
+
+A ship awaiting orders keeps station with slight motion. On departure,
+hot metal and a white core precede thrust. Thrust produces a directed
+plume and the ship accelerates. Bank into a course, hold cruise, brake
+as the ship approaches, leave a hot engine visible on shutdown, then
+settle with residual inertia as it cools. Preserve this across polls and
+scene changes, including a flight already in progress. Do not copy
+thrust onto a docked passenger or parked exhibit. Spare the player
+engine flashes caused by UI refresh. Adapt short flights to the time
+actually available. Preserve server flight times and physical positions.
+Camera tracking, destination, intercepts and payment use the same actual
+course. Limit visual motion to the miniature and its display footprint.
+The experience of life applies to combat, recovery, production, changes
+of watch and moving control surfaces too.
+
 ## O2–O5. Mechanics
 
 Work in dependency order, one coherent slice at a time. Reconcile P0–P7
@@ -229,3 +311,18 @@ oxygen, water and food. At the end of the tour compare the holds,
 store, guests and workshop. For changes in reserves observed in flight,
 allow for actual elapsed game time and at most one public polling interval
 of uncertainty. Record the observed cost and delivery separately.
+
+### O6.9 Motion evidence
+
+Under the same camera and zoom, inspect real-time clips from the playable
+client. Include a quiet world and a staffed colony, a shoreline, occupied
+roads, moving equipment, atmospheric gusts, a building switching off or a
+job finishing, and departure through arrival including cooling. Exercise
+fresh load, a reconnect in flight and reduced motion. Verify origins
+stay attached, drifts remain bounded, hot phases occur in order, and
+inactive objects stop. Compare coverage, relative traffic, stable memory,
+frames and visibility at both supported desktop sizes. Keep visual
+sampling and synthetic time-unit checks separate from the played journey.
+The global clock governs decisions and durations. Presentation uses local
+seconds for small continuous gestures to prevent a test multiplier from
+turning a rotor, light or crowd into a strobe.

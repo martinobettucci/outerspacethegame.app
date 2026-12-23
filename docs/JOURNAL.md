@@ -6014,3 +6014,15 @@ dans les hangars. La dispersion interdit les passagers en migration.
 Conserver le bilan quotidien W8 même en cas de perte du dernier
 habitant, et prélever les réserves individuelles si le bord manque de
 vivres. Choix explicités dans FLIGHT §14.5.
+
+### 2026-12-23 · Direction de réalisation et animation de la vie quotidienne
+
+Le responsable demande d’inscrire toutes les précisions données pendant
+la refonte et de répartir davantage le travail selon les quotas constatés.
+OVERHAUL §§O1.1 et O1.2 rassemble ces décisions. Aux vagues, nuages et
+mouvements mécaniques déjà demandés s’ajoutent le vent dans les arbres,
+la circulation routière, les microvéhicules et engins proportionnels à
+l’activité réelle. En vol, distinguer la mise à blanc, la poussée,
+le freinage, l’inertie puis le refroidissement. Déléguer la conception
+des animations à Claude, vérifier les rendus et conserver les preuves
+de jeu séparées des essais techniques. Voir O6.9 pour les critères.

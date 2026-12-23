@@ -34,6 +34,8 @@ and W/R rows remain the inventory for individual mechanics.
   camera, accessible selection, fleet and on-screen guidance. Also includes
   the ship indices, powered gate, works and long-session display checks in DESIGN_SYSTEM_APP §§14.5–14.7 and
   the instrument and encounter sound pass in [Audio Plan §8](AUDIO_PLAN.md#8-bridge-and-encounter-sound).
+  Follow the owner's consolidated direction and motion criteria in OVERHAUL
+  §§O1.1–O1.2, ASSET_PIPELINE §10.6 and DESIGN_SYSTEM_APP §14.14.
 <a id="O2"></a>
 - [~] **O2 — Logistics and discovery.** P1–P4, W6, W9f, R3–R7, GB §§4–10,
   14–15, 18–22. See [Flight](FLIGHT.md) for crewing, rescue, discovery,
@@ -56,7 +58,7 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O6"></a>
 - [~] **O6 — Qualification.** P0–P7, CLAUDE.md §§15–17, MANUAL_PLAN §7.
   Keep technical exercises and playthroughs with ordinary controls distinct.
-  Check the global simulation clock and balance as specified in OVERHAUL §§O6.2–O6.8.
+  Check the global simulation clock and balance as specified in OVERHAUL §§O6.2–O6.9.
 
 ## P0 — Préproduction
 

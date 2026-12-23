@@ -277,3 +277,16 @@ with no disclosure of hidden resources or ownership. Preserve the
 computable atmosphere during loading and on decoding failure. In the
 chart reserve screen space for each orbital gate and visible ship.
 Projection offsets must not change picking, travel or scan distances.
+
+### 10.6. Occupied surfaces and propulsion
+
+Use batched road sections and real, small three-dimensional vehicles
+with emissive lamps. Reuse shared geometry and instancing where useful.
+Keep topography, paving and machinery in the same local coordinates.
+Prefer shared time uniforms and root-weighted vertex motion for forests.
+Use per-site seeds to avoid lockstep machines. Reset all renderer-owned
+resources on disposal. A change of load must not rebuild the camera or
+restart all phases. Reuse keyed hull and engine assemblies, including
+the visible nozzle core. Separate heat from thrust in the shader. Use
+an actual decaying suspension for the final settle and keep heat inside
+the nozzle when the plume is out. See OVERHAUL §§O1.2 and O6.9.
