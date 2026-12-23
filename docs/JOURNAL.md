@@ -6272,3 +6272,48 @@ un changement de mode de saisie. CIVIL_ENGINEERING §4, DAT §14.9 et
 DESIGN_SYSTEM_APP §14.24 explicitent les résultats à vérifier aux bornes
 et la reprise au clavier. Le second parcours de Sarim a observé le
 résultat à 24,426 s à ×3600, contre 28,077 s au premier passage.
+
+## 2026-12-23 — O5 / O6 · dépenses et évolution de Sarim
+
+Migration 076 appliquée sur des bases neuves et depuis 075 après
+sauvegarde privée du développement et vérification de la table des
+matières. Seconde exécution sans effet. Comptages maintenus sur atg
+pour 3 joueurs, 6 vaisseaux, 23 corps, 10 bâtiments et 10 événements.
+
+La première préparation de Sarim a manqué de carbone au jour 612,25.
+La stratégie suivante a conservé une réserve mais atteint l'horizon
+de 1 250 jours avant un dernier plein. Les carrières suivantes ont
+atteint le jour 1 280 par les services de jeu. Aucun apport de test
+ni âge de compte modifié. Les libellés historiques « gate » des phases
+utilisaient le même calendrier industriel. Le journal de la carrière
+indique désormais « civil ».
+
+Le contrôle au clavier et à la souris a révélé une perte de focus à
+l'annulation de recherche, corrigée puis retestée. Sur le deuxième monde
+de diagnostic, après la fin des achats mais en limite de préparation,
+le premier passage complet a observé le résultat à 28,077 s. La carrière
+suivante lancée sur base neuve a affiché le grade C à 24,426 s grâce
+à la relecture programmée. Une capture a aussi révélé une carte avec
+des lignes à zéro. La main distingue désormais le solde de chaque ligne.
+
+La revue a soulevé l'ordre des annulations tardives, le stock au verrou,
+l'occupation d'un monde, la remise et la reprise au clavier. Sur 44 essais
+SQL, six échecs reproduits avant correction. Les 44 passent après
+correction puis 63 sur les cinq suites à ×3600 avec extinction, gouvernance
+et combat au sol. Les seuils de vente et de démolition sont vérifiés une
+milliseconde avant, à échéance et une milliseconde après. Le paiement sur
+stock décroissant est refusé pour les deux voies. Aucune dépense partielle.
+Types, 281 tests partagés, 68 serveur et 751 client passent. Construction
+locale réussie, avertissement de taille du paquet client. Type serveur
+repassé après précision du journal de carrière.
+
+Parcours civil_4-1, nouveau monde à ×3600, Chromium 1280 × 800,
+sans instrumentation depuis l'accueil, 57,7 s et 15 images. Devis, refus
+de 101 T pour un solde de 100, annulation et retour au clavier, apport
+de 63 T, reprise, solde de 37 T et dernier colonisateur, construction,
+cycle, reprise sur le bouton de cadrage puis reconnexion en cours et
+après transformation. Résultat acquis observé à 24,619 s. Plafond de
+20 400 à 26 400, grade D à C, aucune deuxième commande proposée.
+Le transfert de planète à cette limite est vérifié séparément en SQL.
+Les tests techniques anciens sont en cours de remise en conformité,
+notamment ceux de la main au clavier. Ils ne sont pas déclarés validés.

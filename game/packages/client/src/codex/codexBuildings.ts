@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §1–3 | docs/GAME_BOOK.md §10/§18/§19.3 | docs/DESIGN_GUIDE.md §3.2/§5.1/§13 | docs/SCHEMA.md §076 | docs/DAT.md §14.8 | docs/DESIGN_SYSTEM_APP.md §14.23 | docs/MANUAL_PLAN.md §10.2 */
+import { TERRAFORM_HOURS, TERRAFORM_CORES } from '@atg/shared'
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P2.codex; docs/MANUAL_PLAN.md §2–§7. */
 /**
  * Codex — catalogue des TYPES de bâtiments (décision responsable
@@ -160,12 +162,12 @@ export const BUILDING_CODEX: Record<string, CodexBuildingEntry> = {
   terraformer: {
     role: 'Raises the world’s quality — once, permanently.',
     instances: 'single',
-    note: 'Its work is once-per-world; a second has nothing to do.',
+    note: `Open Review funding on a Civic world. Adjust each delivery, check the balance, then confirm. Include ${TERRAFORM_CORES} completed colonizers stored on that planet. The first payment fixes the research price. Keep the active terraformer under your control for ${TERRAFORM_HOURS} game hours after Begin cycle. An upgrade or demolition stops the cycle. Your population limit permanently rises by one grade, up to A, with no change to deposits. A world can benefit once.`,
   },
   artificial_planet_yard: {
     role: 'Endgame: constructs artificial worlds.',
     instances: 'single',
-    note: 'One yard per world.',
+    note: 'One yard per world. An Industrialist government can fund research over several deliveries. The first fixes the discounted bill. Confirmed payments are spent, stay on the planet if it changes hands and never cover construction.',
   },
 };
 

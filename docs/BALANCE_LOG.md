@@ -971,3 +971,34 @@ configurations and 2,088 rounds, with equal outcomes across ×1, ×60,
 heavy forces each won 18. Medium forces won none. Compare equal
 resource cost, sensors and fire concentration before moving hull
 numbers. This is a finding, not a claim of combat balance.
+
+## Round 13 — long industry on a Civic starter (2026-12-23)
+
+On the isolated Sarim history, development ×3600, the starter roll
+provided twelve tiles, medium size, temperate grade D, 14,225 T ore,
+10,420 T crystal and no local uranium deposit. The colony used common
+trace mining and four level-three storage depots by the end. Construction
+and contributions were paid under the same rules as online commands.
+
+- First colonizer from the colony programme and its active port on
+  day 165.90. Four further modules at 200 T ore and 100 T carbon each
+  were ready by day 216.40. The first four were paid into research.
+- The second harvest consumed one housing bill in the first run. The
+  next policy reserved 35 T carbon while farming and 159 T before the
+  heavy run. No balance constant changed.
+- Before last payment, at day 998.25 the project had received 1,900 T
+  heavy steel, 1,420 T fuel cells and 460 T local crystal. The final
+  placement reserve was not yet ready. At day 1,280, 3,148.15 of 3,400 T
+  were in stock, with 1,102 T heavy steel, 835 T cells and 295 T local
+  crystal. Remaining research and construction together cost 1,100 T,
+  830 T, 290 T and one colonizer. A second account did not contribute.
+- The same review and placement were exercised at the controls. From
+  20,400 to 26,400 residents of potential capacity is a 29.41% increase.
+  The clock step is one game day. The last two measured displays were
+  24.426 and 24.619 real seconds from confirmation, including worker
+  dispatch and reading the new grade.
+
+This is evidence of feasibility over one favorable roll. The time
+to research and resource cost on small worlds remain severe. Separate
+results for assistance, paid imports and a broader cohort are needed
+before changing the price or duration.

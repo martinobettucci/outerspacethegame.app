@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §4 | docs/DAT.md §14.9 | docs/DESIGN_SYSTEM_APP.md §14.24 | docs/MANUAL_PLAN.md §10.2 */
+import { settleClimate } from '../services/civilEngineering.js';
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10–10.1 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O3 | docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/EXCHANGE.md §1–§6 | docs/DIPLOMACY.md §1–§6 | docs/DAT.md §13 */
 import { voidExchangeAtPlanet } from '../services/exchange.js';
@@ -35,6 +37,7 @@ export async function extinguishPlanet(
   nowMs: number,
   opts: { countRemainingAsDeaths?: boolean } = {},
 ): Promise<ExtinctionResult> {
+  await settleClimate(client,snap.bodyId,nowMs);
   const counters = normalizeDemographicCounters(snap.demoCounters);
   if (opts.countRemainingAsDeaths ?? true) {
     counters.deaths.children += Math.max(0, snap.pyramid.children);

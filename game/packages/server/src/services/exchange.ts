@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §4 | docs/DAT.md §14.9 | docs/DESIGN_SYSTEM_APP.md §14.24 | docs/MANUAL_PLAN.md §10.2 */
+import { settleClimate } from '../services/civilEngineering.js';
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §3/§5/§9–10 | docs/COMBAT.md §9 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §5/§6 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1, §4–§6 | docs/DESIGN_GUIDE.md §6, §11.3, §11.4, §12, §18 */
 import {
@@ -244,6 +246,7 @@ export async function voidExchangeBuilding(c: pg.PoolClient, buildingId: string,
 async function transferWorld(c: pg.PoolClient, sale: Sale, buyer: string, nowMs: number) {
   const { listing, world } = sale;
   if (!world || world.owner_id !== listing.seller_id) unavailable('The world has changed hands.');
+  await settleClimate(c, world.id, nowMs);
   const actual = await worldLot(c, world, listing.seller_id, nowMs, true);
   const expected: ExchangeLot = listing.lot;
   const fields = ['tiles', 'deposits', 'governors', 'temporary', 'allowed', 'denied', 'permanentAllowed'] as const;
@@ -323,7 +326,7 @@ async function settle(
 export function buyOrBid(
   pool: pg.Pool, buyer: string,
   input: { listingId: string; shipId: string; action: 'buy' | 'bid'; amountT: number },
-  nowMs = Date.now(),
+  clock?: number,
 ) {
   return exchangeTransaction(pool, async (c) => {
     if (!validExchangeQuantity(input.amountT)) unavailable('Choose a valid price.');
@@ -333,7 +336,6 @@ export function buyOrBid(
     if (listing.seller_id === buyer) forbidden('You cannot buy your own property.');
     const auction = !!listing.ends_at;
     if (auction !== (input.action === 'bid')) unavailable('Check the type of sale.');
-    if (auction && ms(listing.ends_at) <= nowMs) unavailable('The bidding period has ended.');
     if (auction ? input.amountT < Number(listing.reserve_t) : input.amountT !== Number(listing.reserve_t)) {
       unavailable('Check the current asking price.');
     }
@@ -344,6 +346,8 @@ export function buyOrBid(
       'SELECT max_t FROM exchange_bids WHERE listing_id=$1 AND bidder_id=$2 FOR UPDATE',
       [listing.id, buyer],
     );
+    const nowMs=clock??Date.now();
+    if (auction && ms(listing.ends_at) <= nowMs) unavailable('The bidding period has ended.');
     const extra = input.amountT - Number(previous?.max_t ?? 0);
     if (extra <= 0) unavailable('A new maximum must exceed your current bid.');
     changeCargo(ship, listing.resource, -extra);

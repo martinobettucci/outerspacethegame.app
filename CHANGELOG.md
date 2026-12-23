@@ -2,6 +2,18 @@
 
 ## [Non publié]
 
+### Génie civil et climat (2026-12-23)
+
+- Les recherches du terraformeur et du chantier de planètes artificielles
+  acceptent des apports successifs. Le devis indique les réserves, le
+  prix, la remise et le solde de chaque ligne. Les apports restent acquis
+  à la planète si elle change de propriétaire.
+- Un gouvernement civique peut lancer un cycle sur une planète naturelle
+  habitée. La qualité augmente d'un cran une seule fois. La jauge de
+  traitement et le front de vapeur suivent l'avancement du chantier.
+- La main dégage les cartes voisines au clavier et retrouve le solde
+  après reconnexion. Le Codex précise le rôle des colonisateurs stockés.
+
 ### Télévision de bord (2026-12-23)
 
 - La touche N ouvre Relay. Trois présentateurs animés relaient les nouvelles

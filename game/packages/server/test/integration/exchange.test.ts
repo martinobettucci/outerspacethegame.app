@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §4 | docs/DAT.md §14.9 | docs/DESIGN_SYSTEM_APP.md §14.24 | docs/MANUAL_PLAN.md §10.2 */
 /** @verifies docs/BACKLOG.md#O3 | docs/EXCHANGE.md §3/§5/§9–10 | docs/COMBAT.md §9 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §5/§6 */
 /** @verifies docs/BACKLOG.md#O3 | docs/EXCHANGE.md §9 | docs/DESIGN_GUIDE.md §18 | docs/MANUAL_PLAN.md §6 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1–§6 | docs/DESIGN_GUIDE.md §6, §11, §18
@@ -426,6 +427,18 @@ describe('Public sales, sealed custody and title transfer', () => {
     expect(await canLaunchPurchase(pool, unit.id, second.id, port)).toBe(true);
   });
 
+  it.each([-1,0,1])('checks climate rights when selling a planet at expiry plus %i ms',async offset=>{
+    const {id:building}=await row(`INSERT INTO buildings(body_id,key,level,tile_index,status,workforce)
+      VALUES($1,'terraformer',1,2,'active',0) RETURNING id`,[port])
+    const due=new Date(Date.now()+60000)
+    await pool.query(`INSERT INTO terraform_cycles(body_id,building_id,owner_id,grade,started_at,due_at)
+       VALUES($1,$2,$3,'B',now(),$4)`,[port,building,owner.id,due])
+    const listing=await sale(port)
+    await buyOrBid(pool,first.id,{listingId:listing.id,shipId:first.ship,action:'buy',amountT:.5},due.getTime()+offset)
+    expect(await row('SELECT owner_id,quality,terraformed_at FROM bodies WHERE id=$1',[port]))
+      .toEqual({owner_id:first.id,quality:offset<0?'B':'A',terraformed_at:offset<0?null:due})
+    expect((await pool.query('SELECT FROM terraform_cycles WHERE body_id=$1',[port])).rows).toHaveLength(0)
+  })
   it('requires the world name, blocks starter sales, discloses the mask and transfers governors with population', async () => {
     const person = await row(
       `INSERT INTO npcs(owner_id,role,people,rarity,bound_host_type,bound_host_id)

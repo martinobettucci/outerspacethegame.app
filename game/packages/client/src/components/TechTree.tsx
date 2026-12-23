@@ -1,3 +1,7 @@
+/** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §1–3 | docs/GAME_BOOK.md §10/§18/§19.3 | docs/DESIGN_GUIDE.md §3.2/§5.1/§13 | docs/SCHEMA.md §076 | docs/DAT.md §14.8 | docs/DESIGN_SYSTEM_APP.md §14.23 | docs/MANUAL_PLAN.md §10.2 */
+import {isProgramme} from '@atg/shared'
+import {Ledger} from '../engineering/ResearchDelivery'
+import {projectData} from '../engineering/projects'
 /** @spec docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.6–§14.7 | docs/OVERHAUL.md §O6.7 | docs/MANUAL_PLAN.md §6 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.7 | docs/MASTER_PLAN.md §W7 | docs/COMBAT.md §6 | docs/DESIGN_GUIDE.md §5 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–8 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
@@ -154,6 +158,7 @@ function nodeState(planet: PlanetDetail, key: TechNodeKey): TechState {
   ) {
     return 'prereq-blocked';
   }
+  if(isProgramme(key))return projectData(planet,key).blocked?'resource-blocked':'unlockable';
   return canPay(planet, key) ? 'unlockable' : 'resource-blocked';
 }
 
@@ -231,8 +236,14 @@ export function TechTree({
 
   const submitUnlock = async () => {
     if (selectedState !== 'unlockable' || unlocking) return;
-    setUnlocking(selectedKey);
     setMessage(null);
+    // Keep the initiating button enabled while the delivery dialog
+    // captures focus. No request is sent until the user signs the bill.
+    if (isProgramme(selectedKey)) {
+      await onUnlock(selectedKey);
+      return;
+    }
+    setUnlocking(selectedKey);
     try {
       await onUnlock(selectedKey);
       setMessage(`${displayName(selectedKey)} unlock command accepted.`);
@@ -440,8 +451,10 @@ export function TechTree({
             <section className="tech-dossier__status" data-state={selectedState}>
               <StateGlyph state={selectedState} />
               <div>
-                <strong>{STATE_COPY[selectedState].title}</strong>
-                <p>{STATE_COPY[selectedState].description}</p>
+                {isProgramme(selectedKey)&&selectedState==='unlockable'?<><strong>Research contributions</strong>
+                <p>Choose the materials to spend now. You can pay in stages.</p></>:
+                isProgramme(selectedKey)&&selectedState==='resource-blocked'?<><strong>Climate limit</strong><p>No further improvement on this world.</p></>:
+                <><strong>{STATE_COPY[selectedState].title}</strong><p>{STATE_COPY[selectedState].description}</p></>}
               </div>
             </section>
 
@@ -491,7 +504,7 @@ export function TechTree({
               )}
             </section>
 
-            <section className="tech-dossier__section">
+            {isProgramme(selectedKey)?(selectedState!=='unlocked'&&<Ledger world={planet} node={selectedKey}/>):<section className="tech-dossier__section">
               <span className="tech-dossier__label">
                 Unlock Cost
                 {(planet.tech.researchCostFactor ?? 1) < 1 &&
@@ -513,7 +526,7 @@ export function TechTree({
                   );
                 })}
               </div>
-            </section>
+            </section>}
 
             {['spaceport','colony_program'].includes(selectedKey)&&<ColonyGrant quote={planet.colony}/>}
             {selectedNode.kind === 'building' && (
@@ -575,7 +588,7 @@ export function TechTree({
                 onClick={() => void submitUnlock()}
               >
                 <Sparkles size={15} aria-hidden />
-                {actionLabel(selectedState, unlocking === selectedKey)}
+                {isProgramme(selectedKey)&&selectedState==='unlockable'?'Review funding':isProgramme(selectedKey)&&selectedState==='resource-blocked'?'Climate limit':actionLabel(selectedState, unlocking === selectedKey)}
               </button>
             </div>
           </aside>

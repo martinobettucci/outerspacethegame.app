@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §1–3 | docs/GAME_BOOK.md §10/§18/§19.3 | docs/DESIGN_GUIDE.md §3.2/§5.1/§13 | docs/SCHEMA.md §076 | docs/DAT.md §14.8 | docs/DESIGN_SYSTEM_APP.md §14.23 | docs/MANUAL_PLAN.md §10.2 */
+
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
 import { acknowledge } from './audio/orders';
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17 | docs/MANUAL_PLAN.md §10 */
@@ -210,6 +212,7 @@ export interface AmmSlotRaw {
 }
 
 export interface PlanetDetail {
+  civil:import('@atg/shared').Engineering;
   repairBlocked?:boolean;
   carrierMigration: ReturnType<typeof import('@atg/shared').crusaderMigrants>;
   probes: import('@atg/shared').ProbeQuota;
@@ -221,7 +224,7 @@ export interface PlanetDetail {
   y: number;
   size: 's' | 'm' | 'l';
   climate: 'hot' | 'cold' | 'temperate' | 'poison';
-  quality: string;
+  quality: import('@atg/shared').Quality;
   tiles: number;
   isStarter: boolean;
   population: number;
@@ -430,6 +433,8 @@ export const api = {
       stargates: StargateView[];
     }>('GET', '/galaxy'),
   planet: (id: string) => call<PlanetDetail>('GET', `/planets/${id}`),
+  delivery:(id:string, proposal:import('@atg/shared').Delivery)=>call<{unlocked:boolean}>('POST',`/planets/${id}/research-delivery`,proposal),
+  commission:(id:string,buildingId:string,grade:import('@atg/shared').Quality)=>call<{dueAt:string}>('POST',`/planets/${id}/terraform`,{buildingId,grade}),
   unlock: (planetId: string, node: TechNodeKey) =>
     call<{ ok: true }>('POST', `/planets/${planetId}/unlock`, { node }),
   build: (

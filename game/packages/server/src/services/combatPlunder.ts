@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §4 | docs/DAT.md §14.9 | docs/DESIGN_SYSTEM_APP.md §14.24 | docs/MANUAL_PLAN.md §10.2 */
+import { settleClimate } from '../services/civilEngineering.js';
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §3/§5/§9–10 | docs/COMBAT.md §9 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §5/§6 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §1/§5 | docs/DESIGN_GUIDE.md §6/§10.3/§11.5 | docs/MANUAL_PLAN.md §6 */
 import { COMBAT, GEAR, censusValue, plunderSelection, unitBuildCost } from '@atg/shared';
@@ -109,6 +111,7 @@ async function transferHosts(c: pg.PoolClient, hold: Hold) {
 }
 
 export async function conquer(c: pg.PoolClient, hold: Hold, worldName: string, nowMs: number) {
+  await settleClimate(c,hold.body_id,nowMs);
   const { rows: guests } = await c.query(
     `SELECT owner_id FROM ground_units WHERE body_id=$1 AND status<>'escrow'
      UNION SELECT owner_id FROM ships WHERE docked_body_id=$1 AND status='warehoused'`,

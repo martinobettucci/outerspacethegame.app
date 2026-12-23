@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §4 | docs/DAT.md §14.9 | docs/DESIGN_SYSTEM_APP.md §14.24 | docs/MANUAL_PLAN.md §10.2 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P2 “Card hand v2” (chunk AO, fold final); docs/MASTER_PLAN.md §R1; docs/DESIGN_SYSTEM_APP.md §5. */
 /**
  * E2E — R1, contrat FINAL du fold de la main de cartes (BACKLOG l.90) :
@@ -96,6 +97,15 @@ test('fold : tranche 64 px au repos, dépliage au survol/clavier/sélection, red
   await page.emulateMedia({ reducedMotion: null });
 
   // --- Viewport plancher 1280×800 (DESIGN_SYSTEM_APP §7) ----------------------
+  // Return to rest before measuring the 64 px pitch. A card with
+  // keyboard focus has room for its whole face and all following spines.
+  await page.mouse.move(4,4);
+  await expect(cards.nth(0)).toBeFocused();
+  const active0=(await cards.nth(0).boundingBox())!
+  const next=(await cards.nth(1).boundingBox())!
+  expect(next.x).toBeGreaterThanOrEqual(active0.x+active0.width-1)
+  await page.keyboard.press('Shift+Tab');
+  await expect(cards.nth(0).locator('.ls-card-spine')).toHaveCSS('opacity','1');
   await page.setViewportSize({ width: 1280, height: 800 });
   await expect(dock).toBeVisible();
   const b0 = (await cards.nth(0).boundingBox())!;

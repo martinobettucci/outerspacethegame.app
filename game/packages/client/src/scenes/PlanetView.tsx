@@ -1,3 +1,8 @@
+/** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §1–3 | docs/GAME_BOOK.md §10/§18/§19.3 | docs/DESIGN_GUIDE.md §3.2/§5.1/§13 | docs/SCHEMA.md §076 | docs/DAT.md §14.8 | docs/DESIGN_SYSTEM_APP.md §14.23 | docs/MANUAL_PLAN.md §10.2 */
+import {isProgramme,type Programme} from '@atg/shared'
+import {ResearchDelivery} from '../engineering/ResearchDelivery'
+import {Atmosphere} from '../engineering/Atmosphere'
+import '../styles/engineering.css'
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10–10.1 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17–14.18 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17 | docs/MANUAL_PLAN.md §10 */
@@ -96,6 +101,7 @@ export function PlanetView({ planetId }: { planetId: string }) {
   }
   const [notice, setNotice] = useState<string | null>(null);
   const [statsOpen, setStatsOpen] = useState(false);
+  const [project,setProject]=useState<Programme|null>(null)
   const [techOpen, setTechOpen] = useState(false);
   const [hospSell, setHospSell] = useState('water');
   const [hospWant, setHospWant] = useState('ore');
@@ -231,6 +237,14 @@ export function PlanetView({ planetId }: { planetId: string }) {
       lastRead.current++;
     };
   }, [refresh]);
+  const atmosphericDeadline=planet?.civil?.cycle?.dueAt
+  useEffect(()=>{
+    if(!atmosphericDeadline)return
+    const ms=Date.parse(atmosphericDeadline)-Date.now()
+    if(!Number.isFinite(ms))return
+    const fallbacks=[340,1170].map(after=>setTimeout(()=>void refresh(),Math.max(0,ms)+after))
+    return ()=>{ for(const task of fallbacks)clearTimeout(task) }
+  },[atmosphericDeadline,refresh])
   const nextRepair =
     planet?.buildings.reduce(
       (next, b) => Math.min(next, b.condition?.repairDueAt ?? Infinity),
@@ -497,6 +511,7 @@ export function PlanetView({ planetId }: { planetId: string }) {
                 // par bâtiment ; c'était l'UI qui ne suivait pas.
                 key={b.id}
                 building={b}
+                civilTools={b.key==='terraformer'?<Atmosphere world={planet} site={b} scale={me?.timeScale??1} refresh={refresh} locate={()=>locate({id:b.id})}/>:undefined}
                 launchWorld={b.key === 'shipyard' ? planet : undefined}
                 climate={planet.climate}
                 partial={partial}
@@ -1328,6 +1343,7 @@ export function PlanetView({ planetId }: { planetId: string }) {
           setNotice(null);
           setSelectedBuildingId(null);
           if (action.kind === 'unlock') {
+            if(isProgramme(action.node)){setProject(action.node);return}
             try {
               await api.unlock(planetId, action.node);
               setNotice(t.planet.unlockSuccess);
@@ -1361,6 +1377,7 @@ export function PlanetView({ planetId }: { planetId: string }) {
           planet={planet}
           onClose={() => setTechOpen(false)}
           onUnlock={async (node) => {
+            if(isProgramme(node)){setProject(node);return}
             try {
               await api.unlock(planetId, node);
               setNotice(t.planet.unlockSuccess);
@@ -1372,6 +1389,11 @@ export function PlanetView({ planetId }: { planetId: string }) {
           }}
         />
       )}
+      {project&&<ResearchDelivery world={planet} node={project} key={planet.id+project}
+        close={()=>setProject(null)} complete={async(unlocked)=>{
+          setNotice(unlocked?t.planet.unlockSuccess:'Delivery recorded. Research is awaiting supplies.')
+          await refresh()
+        }}/>}
       {recipePickerFor && (
         <RecipePicker
           planet={planet}

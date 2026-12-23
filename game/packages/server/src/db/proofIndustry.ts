@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §1–3 | docs/GAME_BOOK.md §10/§18/§19.3 | docs/DESIGN_GUIDE.md §3.2/§5.1/§13 | docs/SCHEMA.md §076 | docs/DAT.md §14.8 | docs/DESIGN_SYSTEM_APP.md §14.23 | docs/MANUAL_PLAN.md §10.2 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/§O6.3/§O6.10 | docs/COMBAT.md §10–10.1 | docs/MANUAL_PLAN.md §7 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/§O6.6–§O6.7 | docs/MASTER_PLAN.md §W7 | docs/DESIGN_GUIDE.md §3/§5/§9.3/§17/§19 */
 /** @spec docs/BACKLOG.md#O3 | docs/BACKLOG.md#O6 | docs/DIPLOMACY.md §7–§8 | docs/OVERHAUL.md §O6.1/§O6.2 | docs/FLIGHT.md §5 | docs/DESIGN_GUIDE.md §3.2/§3.3/§3.4/§4/§5/§6/§19. */
@@ -212,7 +213,7 @@ function supervisedEvents(): Partial<Record<EventKind, EventHandler>> {
 export class Settlement {
   constructor(
     readonly pool: pg.Pool, readonly host: IndustryHost, readonly career: Profile,
-    readonly end: number,
+    readonly end: number, readonly logName: string = career,
   ) {}
   get opts() { return { nowMs: this.host.nowMs, timeScale: config.TIME_SCALE }; }
   get world() { return this.host.detail(); }
@@ -225,7 +226,7 @@ export class Settlement {
       'crystal_temperate', 'fuel_cells', 'food_1', 'food_3', 'water', 'oxygen', 'hydrogen',
     ];
     console.log(JSON.stringify({
-      career: this.career, phase, elapsedGameDays: +this.age.toFixed(2),
+      career: this.logName, phase, elapsedGameDays: +this.age.toFixed(2),
       residents: Math.floor(s.population), employed: s.workforceAssigned, available: s.workforceAssignable,
       birthsPerDay: +s.demographics.birthsPerDay.toFixed(2), housing: s.demographics.residentialLevel,
       maxResidents: s.popCap, illness: +s.illness.toFixed(3),
@@ -238,7 +239,7 @@ export class Settlement {
     const next = this.host.nowMs + ms;
     if (next > this.end) {
       await this.mark('history exhausted');
-      throw new Error(`Exceeded the ${this.career} preparation window at game day ${this.age.toFixed(2)}.`);
+      throw new Error(`Exceeded the ${this.logName} preparation window at game day ${this.age.toFixed(2)}.`);
     }
     await this.host.tick(next);
   }

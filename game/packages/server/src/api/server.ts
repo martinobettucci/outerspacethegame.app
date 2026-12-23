@@ -1,3 +1,6 @@
+/** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §1–3 | docs/GAME_BOOK.md §10/§18/§19.3 | docs/DESIGN_GUIDE.md §3.2/§5.1/§13 | docs/SCHEMA.md §076 | docs/DAT.md §14.8 | docs/DESIGN_SYSTEM_APP.md §14.23 | docs/MANUAL_PLAN.md §10.2 */
+import { commissionWorld } from '../services/civilEngineering.js';
+import { deliverResearch } from '../services/planets.js';
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3 | docs/BROADCAST.md §1–§7 | docs/SCHEMA.md §074 | docs/DAT.md §14.5 | docs/DESIGN_SYSTEM_APP.md §14.15/§14.21 | docs/MANUAL_PLAN.md §5/§10.1 | docs/OVERHAUL.md §O6.9 */
 import {visibleNews} from '../services/broadcast.js';
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17 | docs/MANUAL_PLAN.md §10 */
@@ -168,6 +171,17 @@ const loginSchema = z.object({
 const unlockSchema = z.object({
   node: z.enum(ALL_TECH_KEYS as [TechNodeKey, ...TechNodeKey[]]),
 });
+const projectAmount = z.number().int().min(0).max(Number.MAX_SAFE_INTEGER);
+const cargoLines = z.object({
+  steel: projectAmount, cells: projectAmount, crystal: projectAmount, cores: projectAmount,
+}).strict();
+const fundSchema = z.object({
+  node: z.enum(['terraformer','artificial_planet_yard']),
+  revision: projectAmount, total: cargoLines, delivery: cargoLines,
+}).strict();
+const climateSchema = z.object({
+  buildingId: z.string().uuid(), grade: z.enum(['A','B','C','D','E','F']),
+}).strict();
 const buildSchema = z.object({
   building: z.enum(ALL_BUILDING_KEYS as [BuildingKey, ...BuildingKey[]]),
   tileIndex: z.number().int().nullable(),
@@ -521,6 +535,32 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
           .status(COMMAND_HTTP[err.code])
           .send({ error: err.code, message: err.message });
       }
+      throw err;
+    }
+  });
+
+  app.post('/planets/:id/research-delivery', async (req,reply) => {
+    const player = await requirePlayer(req);
+    const params = z.object({id:z.string().uuid()}).safeParse(req.params);
+    const input = fundSchema.safeParse(req.body);
+    if(!params.success || !input.success)return reply.status(400).send({error:'invalid_input'});
+    try {
+      return await deliverResearch(deps.pool, player.id, params.data.id, input.data);
+    } catch (err) {
+      if(err instanceof CommandError)return reply.status(COMMAND_HTTP[err.code]).send({error:err.code,message:err.message});
+      throw err;
+    }
+  });
+
+  app.post('/planets/:id/terraform', async (req,reply) => {
+    const player = await requirePlayer(req);
+    const params = z.object({id:z.string().uuid()}).safeParse(req.params);
+    const input = climateSchema.safeParse(req.body);
+    if(!params.success || !input.success)return reply.status(400).send({error:'invalid_input'});
+    try {
+      return await commissionWorld(deps.pool,player.id,params.data.id,input.data.buildingId,input.data.grade);
+    } catch (err) {
+      if(err instanceof CommandError)return reply.status(COMMAND_HTTP[err.code]).send({error:err.code,message:err.message});
       throw err;
     }
   });

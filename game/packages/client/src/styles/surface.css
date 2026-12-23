@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §4 | docs/DAT.md §14.9 | docs/DESIGN_SYSTEM_APP.md §14.24 | docs/MANUAL_PLAN.md §10.2 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 .planet-scene {--panel:clamp(314px,24vw,380px)}
 .planet-scene .planet-stage::before{display:none}
@@ -447,3 +448,7 @@
  }
 }
 @keyframes fire-caution {to {filter:drop-shadow(0 0 6px #ff5f21);color:#ffc081}}
+/* Preserve the target positions of the open card and every card before it. */
+.planet-scene .ls-card-dock[data-fan=true] .ls-construction-card[data-spread=true]+.ls-construction-card{
+  margin-left:0;
+}

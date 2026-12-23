@@ -1,3 +1,7 @@
+/** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §4 | docs/DAT.md §14.9 | docs/DESIGN_SYSTEM_APP.md §14.24 | docs/MANUAL_PLAN.md §10.2 */
+/** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §1–3 | docs/GAME_BOOK.md §10/§18/§19.3 | docs/DESIGN_GUIDE.md §3.2/§5.1/§13 | docs/SCHEMA.md §076 | docs/DAT.md §14.8 | docs/DESIGN_SYSTEM_APP.md §14.23 | docs/MANUAL_PLAN.md §10.2 */
+import {engineering, fund, settleClimate} from './civilEngineering.js';
+import {isProgramme, type Delivery, type Engineering} from '@atg/shared';
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10–10.1 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.4 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
@@ -135,6 +139,7 @@ export async function governingArchetypes(
 const toMs = (d: Date | string) => new Date(d).getTime();
 
 export interface PlanetDetail {
+  civil: Engineering;
   carrierMigration: ReturnType<typeof crusaderMigrants>;
   id: string;
   name: string;
@@ -255,7 +260,7 @@ export async function planetDetail(
     await client.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
     const { rows } = await client.query(
       `SELECT id, name, x, y, seed, size, climate, quality, tiles, owner_id,
-              is_starter, population, illness, colonized_at, config
+              is_starter, population, illness, colonized_at, config, terraformed_at
        FROM bodies WHERE id = $1 AND body_type = 'planet'`,
       [bodyId],
     );
@@ -436,7 +441,9 @@ export async function planetDetail(
       };
     }
 
+    const researchCostFactor = await localResearchPrice(client, bodyId, archetypes);
     const detail:PlanetDetail={
+      civil: await engineering(client, body, researchCostFactor),
       id: body.id,
       name: body.name,
       x: body.x,
@@ -590,7 +597,7 @@ export async function planetDetail(
         unlocked: unlockRows.map((r) => r.node_key),
         maskAllowed: [...mask],
         governingArchetypes: archetypes,
-        researchCostFactor: await localResearchPrice(client, bodyId, archetypes),
+        researchCostFactor,
       },
     };
     await client.query('COMMIT');
@@ -660,9 +667,11 @@ export async function loadOwnedPlanet(
   tiles: number;
   population: number;
   config: unknown;
+  quality: Quality;
+  terraformed_at: Date | null;
 }> {
   const { rows } = await client.query(
-    `SELECT seed, climate, size, tiles, owner_id, population, config
+    `SELECT seed, climate, size, tiles, owner_id, population, config, quality, terraformed_at
      FROM bodies
      WHERE id = $1 AND body_type = 'planet' FOR UPDATE`,
     [bodyId],
@@ -793,8 +802,19 @@ export async function unlockNode(
   playerId: string,
   bodyId: string,
   nodeKey: TechNodeKey,
-  nowMs = Date.now(),
+  nowMs?: number,
 ): Promise<void> {
+  await settleResearch(pool, playerId, bodyId, nodeKey, nowMs);
+}
+
+export function deliverResearch(pool: pg.Pool, playerId: string, bodyId: string, offer: Delivery, at?: number) {
+  if(!isProgramme(offer.node)) throw new CommandError('not_available','Select a funding project.');
+  return settleResearch(pool,playerId,bodyId,offer.node,at,offer);
+}
+
+async function settleResearch(
+  pool:pg.Pool,playerId:string,bodyId:string,nodeKey:TechNodeKey,clock?:number,offer?:Delivery,
+): Promise<{unlocked:boolean}> {
   const node = TECH_NODES[nodeKey];
   if (!node) throw new CommandError('not_found', `Nœud inconnu : ${nodeKey}`);
   const client = await pool.connect();
@@ -833,7 +853,17 @@ export async function unlockNode(
       );
     }
     const discount = await localResearchPrice(client, bodyId, archetypes);
-    await payCost(client, bodyId, planet.climate, discountedUnlockCost(node.unlockCost, discount), nowMs);
+    const nowMs = clock ?? Date.now();
+    if(isProgramme(nodeKey)){
+      const complete = await fund(client,bodyId,planet,nodeKey,discount,nowMs,offer);
+      if(!complete){
+        await recomputePlanetRates(client,bodyId,nowMs);
+        await client.query('COMMIT');
+        return {unlocked:false};
+      }
+    } else {
+      await payCost(client, bodyId, planet.climate, discountedUnlockCost(node.unlockCost, discount), nowMs);
+    }
     await client.query(
       'INSERT INTO tech_unlocks (body_id, node_key) VALUES ($1, $2)',
       [bodyId, nodeKey],
@@ -846,6 +876,7 @@ export async function unlockNode(
     }
     await recomputePlanetRates(client, bodyId, nowMs);
     await client.query('COMMIT');
+    return {unlocked:true};
   } catch (err) {
     await client.query('ROLLBACK').catch(() => undefined);
     throw err;
@@ -1431,7 +1462,6 @@ export async function levelUpBuilding(
   buildingId: string,
   opts: { nowMs?: number; timeScale?: number } = {},
 ): Promise<{ completesAt: Date; newLevel: number }> {
-  const nowMs = opts.nowMs ?? Date.now();
   const timeScale = opts.timeScale ?? 1;
   const client = await pool.connect();
   try {
@@ -1443,6 +1473,8 @@ export async function levelUpBuilding(
       [buildingId, bodyId],
     );
     if (!rows[0]) throw new CommandError('not_found', 'Bâtiment inconnu');
+    const nowMs = opts.nowMs ?? Date.now();
+    if(rows[0].key==='terraformer')await settleClimate(client,bodyId,nowMs);
     if (rows[0].repair_due_at) throw new CommandError('not_available', 'Repairs are in progress.');
     if (rows[0].status !== 'active') {
       throw new CommandError('not_available', 'Le bâtiment doit être actif pour monter de niveau');
@@ -1542,7 +1574,6 @@ export async function demolishBuilding(
   buildingId: string,
   opts: { nowMs?: number; timeScale?: number } = {},
 ): Promise<{ completesAt: Date; refunded: ResourceBundle }> {
-  const nowMs = opts.nowMs ?? Date.now();
   const timeScale = opts.timeScale ?? 1;
   const client = await pool.connect();
   try {
@@ -1554,6 +1585,8 @@ export async function demolishBuilding(
       [buildingId, bodyId],
     );
     if (!rows[0]) throw new CommandError('not_found', 'Bâtiment inconnu');
+    const nowMs = opts.nowMs ?? Date.now();
+    if(rows[0].key==='terraformer')await settleClimate(client,bodyId,nowMs);
     if (rows[0].repair_due_at) throw new CommandError('not_available', 'Repairs are in progress.');
     if (rows[0].status === 'demolishing') {
       throw new CommandError('not_available', 'Démolition déjà en cours');

@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §1–3 | docs/GAME_BOOK.md §10/§18/§19.3 | docs/DESIGN_GUIDE.md §3.2/§5.1/§13 | docs/SCHEMA.md §076 | docs/DAT.md §14.8 | docs/DESIGN_SYSTEM_APP.md §14.23 | docs/MANUAL_PLAN.md §10.2 */
+
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10–10.1 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17–14.18 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.2 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
@@ -86,7 +88,7 @@ export function routeResources(recipe: string): string[] {
 }
 
 export function BuildingPanel({
-  building,climate='temperate',machining,partial=false,launchWorld,
+  building,climate='temperate',machining,partial=false,launchWorld,civilTools,
   colony,
   probes,
   openDefense,
@@ -118,6 +120,7 @@ export function BuildingPanel({
   climate?:PlanetDetail['climate'];
   machining?:MachiningOrder;
   partial?:boolean;
+  civilTools?:import('react').ReactNode;
   launchWorld?:LaunchWorld;
   colony?: PlanetDetail['colony'];
   probes?: PlanetDetail['probes'];
@@ -347,6 +350,7 @@ export function BuildingPanel({
 
       {building.condition&&<BuildingCondition key={building.condition.revision} site={building.condition}
         building={building} scale={scale} ore={ore} blocked={repairBlocked} onRepair={onRepair} onLocate={onLocate}/>}
+      {civilTools}
       {building.key==='spaceport'&&<ColonyGrant quote={colony}/>}
       {building.key==='probe_pad'&&probes&&<section className="colony-grant" aria-label="Probe assembly">
         <strong>Rolling probe quota <b>{probes.built} / {probes.capacity}</b></strong>

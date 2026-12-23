@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §4 | docs/DAT.md §14.9 | docs/DESIGN_SYSTEM_APP.md §14.24 | docs/MANUAL_PLAN.md §10.2 */
+import { settleClimate } from '../services/civilEngineering.js';
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.5 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
 import {formation,arriveInFormation} from '../sim/convoy.js';
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.7 | docs/MASTER_PLAN.md §W7 | docs/COMBAT.md §6 | docs/DESIGN_GUIDE.md §5 */
@@ -139,6 +141,7 @@ export async function destroyBuilding(c: pg.PoolClient, id: string, point: Vec2,
   const { rows } = await c.query('SELECT * FROM buildings WHERE id=$1 FOR UPDATE', [id]);
   const building = rows[0];
   if (!building) return;
+  if (building.key==='terraformer') await settleClimate(c,building.body_id,nowMs);
   if (['market','warehouse'].includes(building.key)) await voidExchangeBuilding(c, id, nowMs);
   await c.query("DELETE FROM npcs WHERE bound_host_type='building' AND bound_host_id=$1", [id]);
   await closeProductionAt(c,id);

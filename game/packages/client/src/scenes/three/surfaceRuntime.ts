@@ -1,3 +1,7 @@
+/** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §1–3 | docs/GAME_BOOK.md §10/§18/§19.3 | docs/DESIGN_GUIDE.md §3.2/§5.1/§13 | docs/SCHEMA.md §076 | docs/DAT.md §14.8 | docs/DESIGN_SYSTEM_APP.md §14.23 | docs/MANUAL_PLAN.md §10.2 */
+import {climateProgress} from '@atg/shared'
+import {weatherTower} from './weatherTower'
+import {scrubCloud} from './scrubCloud'
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10–10.1 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17–14.18 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O4 | docs/ANIMATION.md §1–§4 | docs/ASSET_PIPELINE.md §10.6 | docs/DESIGN_SYSTEM_APP.md §14.14 | docs/OVERHAUL.md §O6.9 | docs/MANUAL_PLAN.md §10 */
@@ -206,9 +210,11 @@ export function createSurface(mount: HTMLElement, planet: PlanetDetail, events: 
     for (const [i, b] of plan) {
       if (b.id === chosen) selected = i;
       const { load } = siteActivity(b, reading);
-      const active = b.status === 'active' && load === 0 ? 'idle' : b.status;
+      const cycle=reading.civil?.cycle?.buildingId===b.id?reading.civil.cycle:null;
+      changing ||= !!cycle;
+      const active = b.status === 'active' && !cycle && load === 0 ? 'idle' : b.status;
       changing ||= !!(b.condition?.repairDueAt || b.condition?.incidentAt);
-      const signature = [b.id, b.key, b.level, active, b.recipe, load > 0, b.condition?.revision].join(
+      const signature = [b.id, b.key, b.level, active, b.recipe, load > 0, b.condition?.revision,cycle?.dueAt].join(
         '/',
       );
       const current = structures.get(i);
@@ -228,12 +234,23 @@ export function createSurface(mount: HTMLElement, planet: PlanetDetail, events: 
         mesh.add(caisson());
       }
       const utility = utilitySignals(mesh, b, load > 0);
-      const step = condition
-        ? (t: number, utc: number) => {
-            utility(t);
-            condition(t, utc, events.speed(), movement.matches);
-          }
-        : utility;
+      const reactor=cycle?weatherTower(seed+i):null;
+      const front=cycle?scrubCloud(seed+i):null;
+      if(reactor&&front){
+        front.root.position.set(-mesh.position.x,0,-mesh.position.z);
+        front.root.traverse(o=>{o.raycast=()=>{}});
+        reactor.root.traverse(o=>{o.raycast=()=>{}});
+        mesh.add(reactor.root,front.root);
+      }
+      const step=(t:number,utc:number)=>{
+        utility(t);
+        condition?.(t,utc,events.speed(),movement.matches);
+        if(cycle&&reactor&&front){
+          const p=climateProgress(cycle,utc);
+          reactor.tick(t,p,movement.matches);
+          front.tick(t,p,movement.matches);
+        }
+      };
       mesh.traverse((obj) => {
         obj.userData.parcel = i;
       });

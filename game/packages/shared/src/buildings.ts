@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §1–3 | docs/GAME_BOOK.md §10/§18/§19.3 | docs/DESIGN_GUIDE.md §3.2/§5.1/§13 | docs/SCHEMA.md §076 | docs/DAT.md §14.8 | docs/DESIGN_SYSTEM_APP.md §14.23 | docs/MANUAL_PLAN.md §10.2 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §13 | docs/DESIGN_GUIDE.md §8.1 | docs/GAME_BOOK.md §12 | docs/MANUAL_PLAN.md §4 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P2 “Building catalog” and “Card hand”; docs/GAME_BOOK.md §9/§25; docs/DESIGN_GUIDE.md §5.1/§6. */
 /**
@@ -263,7 +264,7 @@ export const BUILDINGS: Record<BuildingKey, BuildingDef> = {
     usesTile: true,
     unlockCost: { ore: 30, silicon: 10 },
     effects:
-      'repair 5%/h ×1/2/4; L2+: crafts accessories & terraform cores (politics-free)',
+      'repairs hulls and crafts accessories at L2+ · colonizers are made at spaceports',
   }),
   market: def({
     key: 'market',
@@ -428,7 +429,7 @@ export const BUILDINGS: Record<BuildingKey, BuildingDef> = {
     politics: 'civic',
     usesTile: true,
     unlockCost: { steel_h: 2_000, fuel_cells: 1_500, crystal_any: 500 },
-    effects: '+1 quality grade, once per world (terraform cores required)',
+    effects: 'one permanent quality grade after commissioning · research consumes stored colonizers',
   }),
   artificial_planet_yard: def({
     key: 'artificial_planet_yard',

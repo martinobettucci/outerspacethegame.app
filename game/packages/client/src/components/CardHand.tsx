@@ -1,3 +1,7 @@
+/** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §4 | docs/DAT.md §14.9 | docs/DESIGN_SYSTEM_APP.md §14.24 | docs/MANUAL_PLAN.md §10.2 */
+/** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §1–3 | docs/GAME_BOOK.md §10/§18/§19.3 | docs/DESIGN_GUIDE.md §3.2/§5.1/§13 | docs/SCHEMA.md §076 | docs/DAT.md §14.8 | docs/DESIGN_SYSTEM_APP.md §14.23 | docs/MANUAL_PLAN.md §10.2 */
+import {isProgramme} from '@atg/shared'
+import {projectData} from '../engineering/projects'
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O2 | docs/DESIGN_SYSTEM_APP.md §14.8 | docs/DESIGN_GUIDE.md §3.2-v2/§3.4 | docs/GAME_BOOK.md §9/§10 | docs/MANUAL_PLAN.md §4 */
 /** @spec docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.6–§14.7 | docs/OVERHAUL.md §O6.7 | docs/MANUAL_PLAN.md §6 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.7 | docs/MASTER_PLAN.md §W7 | docs/COMBAT.md §6 | docs/DESIGN_GUIDE.md §5 */
@@ -11,7 +15,7 @@
  * L'UI n'est qu'une aide : chaque commande est re-vérifiée serveur.
  */
 import { enablesMachining } from './Machining';
-import { useMemo } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Hammer, FlaskConical, TriangleAlert } from 'lucide-react';
 import {
   BUILDINGS,MACHINING_STEPS,resolveCost,RESOURCES,CLIMATE_CRYSTAL,type ResourceId,
@@ -91,6 +95,12 @@ export function computeCardStates(planet: PlanetDetail): CardState[] {
           cost: unlockCost,
         };
       }
+      if(isProgramme(key)){
+        const {blocked,need}=projectData(planet,key)
+        const cost={steel_h:need.steel,fuel_cells:need.cells,crystal_any:need.crystal}
+        if(blocked)return {key,status:'blocked',unlocked:false,reason:'Climate limit reached',cost}
+        return {key,status:'unlockable',unlocked:false,cost}
+      }
       if (!enough(unlockCost)) {
         return { key, status: 'blocked', unlocked: false, reason: t.planet.tooExpensive, cost: unlockCost };
       }
@@ -127,6 +137,11 @@ export function CardHand({
   selectedCard: BuildingKey | null;
   onAction: (a: CardAction) => void;
 }) {
+  // A keyboard-raised card takes its full width so the neighbouring
+  // spines remain reachable. Keep that width through pointerdown/up to
+  // avoid moving a button out from under the pointer before the click.
+  const [unfolded,spread]=useState<BuildingKey|null>(null);
+  const pressing=useRef(false);
   const partial=enablesMachining(planet);
   const cards = useMemo(() => computeCardStates(planet), [planet]);
   // AO (directive responsable 2026-07-19) : la main est FILTRÉE — le
@@ -155,19 +170,30 @@ export function CardHand({
   );
 
   return (
-    <section aria-label={t.planet.cardHand} className="ls-card-dock" data-fan="true">
+    <section aria-label={t.planet.cardHand} className="ls-card-dock" data-fan="true"
+       onPointerDownCapture={()=>{pressing.current=true}}
+       onPointerUpCapture={()=>{pressing.current=false}}
+       onPointerCancel={()=>{pressing.current=false}}
+       onPointerLeave={()=>{pressing.current=false}}
+       onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))spread(null)}}
+       >
       {hand.length === 0 && (
         <p className="ls-card-dock-empty">{t.planet.cardHandEmpty}</p>
       )}
       {hand.map((card, i) => {
         const def = BUILDINGS[card.key];
         const isSelected = selectedCard === card.key;
+        const bill = !card.unlocked && isProgramme(card.key) ? projectData(planet,card.key) : null;
         return (
           <article
             key={card.key}
             title={card.reason ? `${card.reason} — ${def.effects}` : def.effects}
             tabIndex={0}
             aria-label={card.key.replace(/_/g,' ')+' · '+card.status}
+            data-plan={card.key}
+            data-spread={unfolded===card.key || isSelected || undefined}
+            onFocus={()=>{if(!pressing.current)spread(card.key)}}
+            onClickCapture={()=>spread(card.key)}
             data-state={card.status}
             onKeyDown={e=>{
               if(e.altKey||e.ctrlKey||e.metaKey)return;
@@ -196,7 +222,7 @@ export function CardHand({
               <img src={'/generated/models/building-'+card.key+'-1.webp'} width={48} height={48} alt="" draggable="false" />
               <span>{card.key.replace(/_/g, ' ')}</span>
             </span>
-            <div className="ls-card-body">
+            <div className="ls-card-body" data-bill={bill?true:undefined}>
               <strong className="ls-card-title">
                 {card.key.replace(/_/g, ' ')}
                 {def.politics && (
@@ -205,7 +231,12 @@ export function CardHand({
                   </span>
                 )}
               </strong>
-              <div className="ls-card-costs">{costChips(resolveCost(card.cost,planet.climate))}</div>
+              {bill?<div className="project-due">
+                {bill.lines.map(k=><div key={k}>
+                 <span>{k==='cores'&&bill.need[k]===1?'Colonizer':bill.labels[k]}</span>
+                 <b>{bill.need[k]===0?'Paid':bill.need[k]+(k==='cores'?'':' T')}</b>
+                </div>)}
+              </div>:<div className="ls-card-costs">{costChips(resolveCost(card.cost,planet.climate))}</div>}
             </div>
 
             <div className="ls-card-viewport" aria-hidden="true">
@@ -229,7 +260,7 @@ export function CardHand({
                   className="ls-button ls-button--violet ls-button--block"
                   onClick={() => onAction({ kind: 'unlock', node: card.key })}
                 >
-                  <FlaskConical size={12} aria-hidden /> {t.planet.unlockFirst}
+                  <FlaskConical size={12} aria-hidden /> {isProgramme(card.key)?'Review funding':t.planet.unlockFirst}
                 </button>
               )}
               {card.status === 'placeable' && (
