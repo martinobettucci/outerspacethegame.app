@@ -840,3 +840,16 @@ yard. On a confirmed traversal, light the source and the visible exit
 briefly on the chart. Never reveal a hidden gate, a permit list or an
 unseen world. Preserve the course and notice with motion reduced, and
 allow passage while video is unavailable.
+
+### 14.9 · Survey instruments on the star chart
+
+O1/O2. Preserve the selected local telescope halo and rotating sweep
+(GAME_BOOK §4, onboard optics included). Give the beam a fine head with
+a short phosphor decay and graduated range marks against the unlit sky.
+An abrupt upper edge across half the image can be mistaken for a light
+shaft. Taper the return over distance, keep the full boundary legible
+at overview scale, and keep the star hazard disc visually distinct from
+an instrument. A small instrument label reports the source and local
+radius, never an estimate of contacts or the combined view. The stopped
+beam in reduced motion still shows the radius. Keep all overlay effects
+independent from server discovery, selection and the flight plane.

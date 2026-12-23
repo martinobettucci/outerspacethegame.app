@@ -5961,3 +5961,10 @@ du prélèvement. Un rendez-vous exige une précision supérieure à celle
 du réticule à faible zoom. Donner accès aux coordonnées connues des
 coques à l’arrêt, épaves et débris pour une commande de vol ordinaire.
 Voir FLIGHT §13 et DESIGN_SYSTEM_APP §14.4.
+
+## 2026-12-23 — O1 et O2, rémanence du télescope
+
+En survol d’Umtam Beta, la tranche bleue franche du balayage se confond
+avec un jet stellaire. L’origine réelle est l’optique embarquée de la
+sonde, au même point de navigation. DESIGN_SYSTEM_APP §14.9 précise
+le rendu du trait et le rappel de l’échelle de lecture.
