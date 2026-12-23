@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–7 | docs/SCHEMA.md §078 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/DESIGN_SYSTEM_APP.md §14.30/14.33 | docs/MANUAL_PLAN.md §10.8/10.11 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
 /** @spec docs/BACKLOG.md#O3 | docs/BACKLOG.md §P4 | docs/EXCHANGE.md §3 | docs/GAME_BOOK.md §7 | docs/DESIGN_GUIDE.md §3.5, §11.2 */
 import {
@@ -29,6 +30,8 @@ export function setAutoTrade(
     if (!ship) missing('Unknown ship.');
     if (ship.owner_id !== player) forbidden('Ce vaisseau ne vous obéit pas');
     await assertShipUnlisted(c, ship.id);
+    if (rules.length && (await c.query('SELECT 1 FROM ship_programmes WHERE ship_id=$1',[ship.id])).rowCount)
+      unavailable('Stop this flight programme before arming another automatic buyer.');
     await c.query('UPDATE ships SET auto_trade=$2 WHERE id=$1', [ship.id, JSON.stringify(rules)]);
     await scheduleAutoTradeCheck(c, { ...ship, auto_trade: rules }, Date.now());
   });
@@ -72,7 +75,7 @@ function quoteForHold(
 export async function runAutoTrade(c: pg.PoolClient, ship: Row, nowMs: number): Promise<number> {
   if (!ship.owner_id || ship.status !== 'hovering' || !ship.hover_body_id) return 0;
   const rules: AutoTradeRule[] = ship.auto_trade ?? [];
-  if (!rules.length) return 0;
+  if (!rules.length || (await c.query('SELECT 1 FROM ship_programmes WHERE ship_id=$1',[ship.id])).rowCount) return 0;
   const { rows: [world] } = await c.query('SELECT * FROM bodies WHERE id=$1 FOR UPDATE', [ship.hover_body_id]);
   if (!world?.owner_id || world.owner_id === ship.owner_id || survivalOverdue(ship,nowMs)|| !await canUseTrade(c, world.id, ship.owner_id)) return 0;
   const prices = podPrices(await censusTotals(c));
@@ -127,7 +130,7 @@ export async function scheduleAutoTradeCheck(
   );
   if (ship.status !== 'hovering' || !ship.hover_body_id) return;
   const rules: AutoTradeRule[] = ship.auto_trade ?? [];
-  if (!rules.length) return;
+  if (!rules.length || (await client.query('SELECT 1 FROM ship_programmes WHERE ship_id=$1',[ship.id])).rowCount) return;
   const { rows: [world] } = await client.query('SELECT owner_id FROM bodies WHERE id=$1', [ship.hover_body_id]);
   if (!world?.owner_id || world.owner_id === ship.owner_id) return;
   let earliest = Infinity;

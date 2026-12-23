@@ -1,0 +1,603 @@
+/* @spec docs/BACKLOG.md#O2-15 | docs/FLEET_INSTRUCTIONS.md §1–3 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM.md §6–9 | docs/DESIGN_SYSTEM_APP.md §14.30 | docs/DAT.md §14.12 | docs/MANUAL_PLAN.md §10.8 */
+/* Condition rack: smoked glass modules in a dark metal frame.
+   Every rule is scoped under .condition-rack. */
+
+.condition-rack {
+  --rack-frame: #1b2325;
+  --rack-glass: #0d1415;
+  --rack-metal: #2a3538;
+  --rack-metal-lit: #354347;
+  --rack-edge: #43545a;
+  --rack-ink: #e3ebe6;
+  --rack-ink-soft: #a9bab5;
+  --rack-teal: #62d6c4;
+  --rack-amber: #f2b559;
+  --rack-fault: #ff9d88;
+  --rack-figures: ui-monospace, 'SF Mono', 'Cascadia Mono', 'DejaVu Sans Mono', monospace;
+  --rack-control: 28px;
+
+  box-sizing: border-box;
+  container-type: inline-size;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 10px;
+  border: 1px solid var(--rack-edge);
+  border-radius: 6px;
+  background: linear-gradient(#222c2f, var(--rack-frame) 48px);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.07);
+  color: var(--rack-ink);
+  color-scheme: dark;
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: start;
+}
+
+.condition-rack *,
+.condition-rack *::before,
+.condition-rack *::after {
+  box-sizing: border-box;
+}
+
+.condition-rack p,
+.condition-rack h3,
+.condition-rack ul {
+  margin: 0;
+  padding: 0;
+}
+
+.condition-rack svg {
+  flex: none;
+}
+
+.condition-rack .rack-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  border: 0;
+  white-space: nowrap;
+}
+
+/* Head ---------------------------------------------------------------------- */
+
+.condition-rack .rack-head {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2px 10px;
+  margin-bottom: 10px;
+}
+
+.condition-rack .rack-title {
+  color: var(--rack-ink);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 650;
+  letter-spacing: normal;
+  line-height: 1.3;
+  text-transform: none;
+}
+
+.condition-rack .rack-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--rack-ink-soft);
+  font-family: var(--rack-figures);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.condition-rack .rack-pips {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.condition-rack .rack-pips i {
+  width: 4px;
+  height: 10px;
+  border-radius: 1px;
+  background: #3a474b;
+}
+
+.condition-rack .rack-pips i[data-lit] {
+  background: var(--rack-ink-soft);
+}
+
+.condition-rack .rack-rule {
+  grid-column: 1 / -1;
+  color: var(--rack-ink-soft);
+  font-size: 12px;
+}
+
+/* Modules ------------------------------------------------------------------- */
+
+.condition-rack .rack-list {
+  display: grid;
+  gap: 5px;
+  list-style: none;
+}
+
+.condition-rack .rack-slot {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.condition-rack .rack-slot::marker {
+  content: none;
+}
+
+.condition-rack .rack-module {
+  position: relative;
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr) auto;
+  grid-template-areas:
+    'lamp name remove'
+    '. controls controls'
+    '. note note'
+    '. readout readout';
+  align-items: center;
+  column-gap: 8px;
+  padding: 5px 6px 7px 9px;
+  border: 1px solid #303e42;
+  border-radius: 4px;
+  background: linear-gradient(165deg, rgb(255 255 255 / 0.05), transparent 42%), var(--rack-glass);
+  box-shadow: inset 0 1px 4px rgb(0 0 0 / 0.55);
+}
+
+.condition-rack .rack-lamp {
+  grid-area: lamp;
+  width: 10px;
+  height: 10px;
+  border: 1px solid #5b6c70;
+  border-radius: 50%;
+  background: #202b2d;
+  transition: background-color 160ms ease-out;
+}
+
+.condition-rack [data-status='ok'] > .rack-lamp {
+  border-color: var(--rack-teal);
+  background: var(--rack-teal);
+  box-shadow: 0 0 6px rgb(98 214 196 / 0.45);
+}
+
+.condition-rack [data-status='blocked'] > .rack-lamp {
+  border-color: var(--rack-amber);
+  background: var(--rack-amber);
+  box-shadow: 0 0 6px rgb(242 181 89 / 0.45);
+}
+
+.condition-rack [data-status='unknown'] > .rack-lamp {
+  border: 2px solid var(--rack-ink-soft);
+}
+
+/* A square lamp separates an invalid rule from a condition that is not met. */
+.condition-rack [data-status='fault'] > .rack-lamp {
+  border-color: var(--rack-fault);
+  border-radius: 1px;
+  background: var(--rack-fault);
+}
+
+.condition-rack .rack-name {
+  grid-area: name;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  color: var(--rack-ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.condition-rack .rack-name svg {
+  color: var(--rack-ink-soft);
+}
+
+.condition-rack .rack-controls {
+  grid-area: controls;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  min-width: 0;
+  padding-top: 2px;
+}
+
+.condition-rack .rack-note {
+  grid-area: note;
+  padding-top: 5px;
+}
+
+/* Readout: the only surface that carries CRT scan lines. */
+.condition-rack .rack-readout {
+  grid-area: readout;
+  margin-top: 6px;
+  padding: 3px 7px;
+  border-radius: 2px;
+  background: repeating-linear-gradient(transparent 0 2px, rgb(0 0 0 / 0.22) 2px 3px), #142123;
+  color: var(--rack-ink-soft);
+  font-family: var(--rack-figures);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.condition-rack .rack-status {
+  margin-inline-end: 4px;
+  color: var(--rack-ink);
+  font-weight: 600;
+}
+
+.condition-rack [data-status='ok'] .rack-status {
+  color: var(--rack-teal);
+}
+
+.condition-rack [data-status='blocked'] .rack-status {
+  color: var(--rack-amber);
+}
+
+/* Hardware keys ------------------------------------------------------------- */
+
+.condition-rack button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: var(--rack-control);
+  margin: 0;
+  padding: 0 9px;
+  border: 1px solid var(--rack-edge);
+  border-radius: 3px;
+  background: linear-gradient(var(--rack-metal-lit), var(--rack-metal));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.09),
+    0 1px 1px rgb(0 0 0 / 0.5);
+  color: var(--rack-ink);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: normal;
+  line-height: 1.2;
+  text-transform: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    background-color 100ms ease-out,
+    transform 80ms ease-out;
+}
+
+.condition-rack button:hover:not(:disabled) {
+  border-color: #6b8087;
+  background: #3d4d52;
+}
+
+.condition-rack button:active:not(:disabled) {
+  box-shadow: inset 0 1px 3px rgb(0 0 0 / 0.6);
+  transform: translateY(1px);
+}
+
+.condition-rack button:disabled {
+  border-color: #344146;
+  background: transparent;
+  box-shadow: none;
+  color: #82938f;
+  cursor: not-allowed;
+}
+
+.condition-rack :is(button, input, select):focus-visible {
+  z-index: 1;
+  outline: 2px solid var(--rack-amber);
+  outline-offset: 1px;
+}
+
+.condition-rack .rack-remove {
+  grid-area: remove;
+  width: var(--rack-control);
+  padding: 0;
+}
+
+.condition-rack .rack-module .rack-remove:not(:hover, :active) {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  color: var(--rack-ink-soft);
+}
+
+/* Rocker -------------------------------------------------------------------- */
+
+.condition-rack .rack-rocker {
+  display: inline-flex;
+  min-width: 0;
+}
+
+.condition-rack .rack-rocker-key {
+  position: relative;
+  border-radius: 0;
+}
+
+.condition-rack .rack-rocker-key:not(:first-child) {
+  margin-inline-start: -1px;
+}
+
+.condition-rack .rack-rocker-key:first-child {
+  border-start-start-radius: 3px;
+  border-end-start-radius: 3px;
+}
+
+.condition-rack .rack-rocker-key:last-child {
+  border-start-end-radius: 3px;
+  border-end-end-radius: 3px;
+}
+
+.condition-rack .rack-rocker-key[aria-pressed='true'] {
+  background: #10191a;
+  box-shadow: inset 0 2px 4px rgb(0 0 0 / 0.7);
+  color: var(--rack-teal);
+  font-weight: 600;
+}
+
+/* Select -------------------------------------------------------------------- */
+
+.condition-rack .rack-select {
+  position: relative;
+  display: inline-flex;
+  flex: 1 1 110px;
+  align-items: center;
+  min-width: 0;
+  max-width: 220px;
+}
+
+.condition-rack .rack-select select {
+  appearance: none;
+  width: 100%;
+  min-width: 0;
+  min-height: var(--rack-control);
+  margin: 0;
+  padding: 0 26px 0 9px;
+  border: 1px solid var(--rack-edge);
+  border-radius: 3px;
+  background: #182224;
+  color: var(--rack-ink);
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.condition-rack .rack-select select:hover:not(:disabled) {
+  border-color: #6b8087;
+}
+
+.condition-rack .rack-select select[aria-invalid='true'] {
+  border-color: var(--rack-fault);
+}
+
+.condition-rack .rack-select option {
+  background: #182224;
+  color: var(--rack-ink);
+}
+
+.condition-rack .rack-select option:disabled {
+  color: #82938f;
+}
+
+.condition-rack .rack-select svg {
+  position: absolute;
+  inset-inline-end: 8px;
+  color: var(--rack-ink-soft);
+  pointer-events: none;
+}
+
+/* Amount -------------------------------------------------------------------- */
+
+.condition-rack .rack-amount {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 7px;
+  min-width: 0;
+}
+
+.condition-rack .rack-comparison,
+.condition-rack .rack-unit {
+  margin: 0;
+  color: var(--rack-ink-soft);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.condition-rack .rack-stepper {
+  display: inline-flex;
+  border: 1px solid var(--rack-edge);
+  border-radius: 3px;
+  background: #091011;
+}
+
+.condition-rack .rack-stepper[data-invalid] {
+  border-color: var(--rack-fault);
+}
+
+.condition-rack .rack-step {
+  width: 26px;
+  min-height: calc(var(--rack-control) - 2px);
+  padding: 0;
+  border-width: 0;
+  border-radius: 2px;
+}
+
+.condition-rack .rack-entry {
+  width: 9ch;
+  min-width: 0;
+  min-height: calc(var(--rack-control) - 2px);
+  margin: 0;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 1px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--rack-ink);
+  font-family: var(--rack-figures);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  text-align: end;
+}
+
+.condition-rack .rack-entry[inputmode='numeric'] {
+  width: 6ch;
+}
+
+.condition-rack :is(.rack-entry, .rack-select select):disabled {
+  color: #93a5a0;
+  cursor: not-allowed;
+  opacity: 1;
+}
+
+.condition-rack .rack-problem {
+  flex-basis: 100%;
+  color: var(--rack-fault);
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+/* Tray ---------------------------------------------------------------------- */
+
+.condition-rack .rack-toggle {
+  width: 100%;
+  min-height: 32px;
+  font-size: 13px;
+}
+
+.condition-rack .rack-list + .rack-toggle {
+  margin-top: 8px;
+}
+
+.condition-rack .rack-toggle svg {
+  transition: transform 120ms ease-out;
+}
+
+.condition-rack .rack-toggle[aria-expanded='true'] svg {
+  transform: rotate(45deg);
+}
+
+.condition-rack .rack-tray {
+  display: grid;
+  gap: 9px;
+  margin-top: 9px;
+}
+
+.condition-rack .rack-bank-title {
+  margin-bottom: 4px;
+  color: var(--rack-ink-soft);
+  font-size: 12px;
+}
+
+.condition-rack .rack-bank {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 86px), 1fr));
+  gap: 5px;
+}
+
+.condition-rack .rack-key {
+  position: relative;
+  justify-content: flex-start;
+  min-height: 30px;
+  padding: 0 7px;
+}
+
+.condition-rack .rack-key svg {
+  color: var(--rack-amber);
+}
+
+.condition-rack .rack-key:disabled {
+  border-style: dashed;
+}
+
+.condition-rack .rack-key:disabled svg {
+  color: inherit;
+}
+
+.condition-rack .rack-hint,
+.condition-rack .rack-draft {
+  color: var(--rack-ink-soft);
+  font-size: 12px;
+}
+
+.condition-rack .rack-draft {
+  margin-top: 9px;
+}
+
+/* Adaptation ---------------------------------------------------------------- */
+
+/* Single-value rules fit on one line as soon as the sidebar allows it. */
+@container (min-width: 400px) {
+  .condition-rack .rack-module:not([data-wide]) {
+    grid-template-columns: 10px minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      'lamp name controls remove'
+      '. note note note'
+      '. readout readout readout';
+    padding-block: 5px;
+  }
+
+  .condition-rack .rack-module:not([data-wide]) .rack-controls {
+    justify-content: flex-end;
+    max-width: 270px;
+    padding-top: 0;
+  }
+}
+
+@media (pointer: coarse) {
+  .condition-rack {
+    --rack-control: 40px;
+  }
+
+  .condition-rack .rack-step {
+    width: 38px;
+  }
+
+  .condition-rack .rack-key,
+  .condition-rack .rack-toggle {
+    min-height: 40px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .condition-rack *,
+  .condition-rack button:active:not(:disabled) {
+    transition: none;
+  }
+
+  .condition-rack button:active:not(:disabled) {
+    transform: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .condition-rack .rack-lamp,
+  .condition-rack .rack-pips i[data-lit] {
+    forced-color-adjust: none;
+  }
+
+  .condition-rack .rack-rocker-key[aria-pressed='true'] {
+    border-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+
+  .condition-rack button:disabled {
+    color: GrayText;
+  }
+}

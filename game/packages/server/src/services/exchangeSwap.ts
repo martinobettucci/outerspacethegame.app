@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–6 | docs/SCHEMA.md §078 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/DESIGN_SYSTEM_APP.md §14.30/14.33 | docs/MANUAL_PLAN.md §10.8/10.11 */
+import { manualService } from './flightCustody.js';
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §3/§5/§9–10 | docs/COMBAT.md §9 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §5/§6 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1, §3 | docs/DESIGN_GUIDE.md §3.5, §6, §11.1–§11.2, §18 */
 import {
@@ -6,7 +8,7 @@ import {
 } from '@atg/shared';
 import type pg from 'pg';
 import {
-  assertTradeAccess, changeCargo, exchangeTransaction, forbidden, insufficient, lockShip,
+  assertTradeAccess, changeCargo, forbidden, insufficient, lockShip,
   lockWorlds, marketModifiers, missing, moveStock, readStock, recordExchange, unavailable,
   writeHold, type Row,
 } from './exchangeBase.js';
@@ -113,38 +115,40 @@ async function marketAddress(c: pg.PoolClient, marketId: string): Promise<string
 export function executeSwap(
   pool: pg.Pool, player: string, input: SwapRequest, nowMs = Date.now(),
 ) {
-  return exchangeTransaction(pool, async (c) => {
-    if (!validExchangeQuantity(input.giveT)) unavailable('Choose a positive order size.');
-    const bodyId = input.action === 'route' ? input.bodyId : await marketAddress(c, input.marketId);
-    const world = (await lockWorlds(c, [bodyId])).get(bodyId)!;
-    if (!world.owner_id) unavailable('This port is no longer occupied.');
-    const { paths, dailyMultiplier } = await lockedPaths(c, world, player, nowMs);
-    const ship = await lockShip(c, bodyId, player, input.shipId);
-    await assertTradeAccess(c, bodyId, player);
-    let legs: ExchangeLeg[];
-    if (input.action === 'route') {
-      if (!isExchangeResource(input.give) || !isExchangeResource(input.get) || input.give === input.get) {
-        unavailable('Choose two different resources.');
-      }
-      legs = bestExchangeRoute(paths, input.give, input.get, input.giveT, dailyMultiplier);
-      if (!legs.length) unavailable(input.expected ? 'No executable route at this port.' : 'Aucune route exécutable');
-    } else {
-      legs = [direct(input, paths, dailyMultiplier)];
+  return manualService(pool, input.shipId, (c) => swapOnClient(c, player, input, nowMs));
+}
+
+export async function swapOnClient(c: pg.PoolClient, player: string, input: SwapRequest, nowMs: number) {
+  if (!validExchangeQuantity(input.giveT)) unavailable('Choose a positive order size.');
+  const bodyId = input.action === 'route' ? input.bodyId : await marketAddress(c, input.marketId);
+  const world = (await lockWorlds(c, [bodyId])).get(bodyId)!;
+  if (!world.owner_id) unavailable('This port is no longer occupied.');
+  const { paths, dailyMultiplier } = await lockedPaths(c, world, player, nowMs);
+  const ship = await lockShip(c, bodyId, player, input.shipId);
+  await assertTradeAccess(c, bodyId, player);
+  let legs: ExchangeLeg[];
+  if (input.action === 'route') {
+    if (!isExchangeResource(input.give) || !isExchangeResource(input.get) || input.give === input.get) {
+      unavailable('Choose two different resources.');
     }
-    const first = legs[0]!, last = legs.at(-1)!;
-    if (input.expected && (input.expected.give !== first.give || input.expected.get !== last.get ||
-        !Number.isFinite(input.expected.minimumT) || input.expected.minimumT > last.gotT)) {
-      unavailable('The price changed. Review the new quote before trading.');
-    }
-    await deliverSwap(c, world, ship, legs, nowMs);
-    return {
-      gaveT: first.gaveT, gotT: last.gotT, gotResource: last.get,
-      midResource: legs.length === 2 ? first.get : null as ResourceId | null,
-      lpFeeT: first.lpFeeT, houseFeeT: first.houseFeeT, spotAfter: first.pool?.spotAfter ?? 0,
-      legs: legs.map((l) => ({
-        buildingId: l.marketId, slotIndex: l.pair.index, give: l.give, gaveT: l.gaveT, got: l.get,
-        gotT: l.gotT, lpFeeT: l.lpFeeT, houseFeeT: l.houseFeeT,
-      })),
-    };
-  });
+    legs = bestExchangeRoute(paths, input.give, input.get, input.giveT, dailyMultiplier);
+    if (!legs.length) unavailable(input.expected ? 'No executable route at this port.' : 'Aucune route exécutable');
+  } else {
+    legs = [direct(input, paths, dailyMultiplier)];
+  }
+  const first = legs[0]!, last = legs.at(-1)!;
+  if (input.expected && (input.expected.give !== first.give || input.expected.get !== last.get ||
+      !Number.isFinite(input.expected.minimumT) || input.expected.minimumT > last.gotT)) {
+    unavailable('The price changed. Review the new quote before trading.');
+  }
+  await deliverSwap(c, world, ship, legs, nowMs);
+  return {
+    gaveT: first.gaveT, gotT: last.gotT, gotResource: last.get,
+    midResource: legs.length === 2 ? first.get : null as ResourceId | null,
+    lpFeeT: first.lpFeeT, houseFeeT: first.houseFeeT, spotAfter: first.pool?.spotAfter ?? 0,
+    legs: legs.map((l) => ({
+      buildingId: l.marketId, slotIndex: l.pair.index, give: l.give, gaveT: l.gaveT, got: l.get,
+      gotT: l.gotT, lpFeeT: l.lpFeeT, houseFeeT: l.houseFeeT,
+    })),
+  };
 }

@@ -2,6 +2,25 @@
 
 ## [Non publié]
 
+### Programmes de vol et ravitaillement (2026-12-23)
+
+- Dans la flotte, choisissez un vaisseau, prenez les commandes et ouvrez
+  le pupitre de programmation. Faites les trajets aller et retour d’une
+  navette, négociez une vente puis un achat, patrouillez, escortez ou
+  ravitaillez une coque compatible.
+- Avant signature, comparez le trajet aux réserves de carburant et de
+  survie. Réglez les seuils de départ, le stock à garder, le prix du
+  retour ou le montant maximal du péage. Une dispersion peut allonger
+  l’approche après une porte.
+- La bande continue à avancer en votre absence. En cas d’arrêt, le
+  pupitre indique la raison et propose de reprendre. Les reçus détaillent
+  la dernière rotation et les opérations nouvelles. Un arrêt confirmé
+  conserve leur lecture jusqu’à la fermeture du pupitre ou la prochaine
+  signature. Les vols déjà payés continuent.
+- Le Codex de bord décrit les cinq ordres, leur coût et les priorités
+  des interventions manuelles. Les repères de la carte permettent aussi
+  d’approcher un quai après une sortie de porte à très faible distance.
+
 ### École de vol (2026-12-23)
 
 - La touche H et le Codex ouvrent le récepteur de formation. Tournez

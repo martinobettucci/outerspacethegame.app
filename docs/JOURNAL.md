@@ -6668,3 +6668,50 @@ de M1 à M12 dans OBSERVATORY, les données privées de 079 et le contrat
 de lecture locale. Ne pas reconstituer des chiffres antérieurs à
 l’observation, convertir arbitrairement des matières en cellules ou
 exposer les données d’un autre empire au joueur.
+
+### 2026-12-23 · Ordres signés et pupitre de vol
+
+O2.15 et O2.17. Le serveur exécute chaque service avec la même
+transaction et les mêmes contrôles qu’une commande immédiate. La
+migration 078 garde une seule bande par coque, avec identité, révision,
+prochain réveil, étapes et justificatifs bornés. Les contrôles
+repassent à chaque départ après un chargement, dans le sens du trajet.
+L’alerte de survie et une commande manuelle acceptée ont la priorité.
+Une intervention refusée laisse la signature en place. Le paiement
+d’une porte protège cargaison et recettes. Aucun paiement ne remplace
+l’approche après dispersion.
+
+En développement, sauvegarde logique et vérification de la liste de
+restauration avant passage de 077 à 078, deuxième application sans
+changement des effectifs. Sur base isolée, 581 tests d’intégration
+à vitesse ordinaire, puis une preuve supplémentaire de parité du coût,
+de l’heure d’arrivée et du vol après arrêt. Les 35 contrôles ciblés à
+×1 et ×3600 incluent cette comparaison, la dernière place occupée, le
+transfert de propriété, la reprise après paiement, le péage
+fractionnaire, l’interception et l’alarme de survie. La campagne
+technique de 55 scénarios est passée avant les dernières corrections
+du pupitre. Le contrôle des types, 3 302 tests unitaires et la
+construction locale sont passés. La vérification du Codex inclut
+désormais les limites partagées. Le paquet principal reste volumineux,
+le pupitre se charge séparément.
+
+Parcours avec clavier et souris depuis la connexion, sans points
+d’accès de test. L’historique des colonies a été préparé séparément
+par les services de développement à ×3600. Sur Rysh, une soute de
+3 tonnes refuse 3,001 t. Une navette expédie du carbone et rapporte
+de l’eau. Deux marchés construits après remplacement de dépôts
+rachètent 1 t d’eau pour 0,5 t de cellules puis fournissent 1 t de
+carbone pour 0,25 t. Les 0,25 t restantes rentrent à Kepler Reach.
+Relecture après reconnexion, 14 reçus et deux approches payées.
+Les passages eux-mêmes étaient gratuits pour le propriétaire, les
+passages payants de tiers ont été vérifiés en intégration.
+
+À Ormir, le Warden nouvellement armé conserve 38 u après un transfert
+de 2 u puis escorte le premier cargo. La patrouille s’arrête au seuil
+de 100 %, reprend après ravitaillement et peut être arrêtée pendant
+le retour. L’avertissement de manque de vivres est légitime sur cette
+petite coque. Autre carrière, autre coque. L’Aldebaran M effectue avec
+trois personnes les deux étapes de 41,234 pc, 16,4938 u par étape,
+et revient à Ormir avec 57 u et son équipage. Contrôle du parcours
+entier sur 1152 × 720 avec mouvements réduits. Le README donne l’ordre
+des commandes de reproduction.

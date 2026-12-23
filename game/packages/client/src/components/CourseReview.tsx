@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–7 | docs/SCHEMA.md §078 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/DESIGN_SYSTEM_APP.md §14.30/14.33 | docs/MANUAL_PLAN.md §10.8/10.11 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §12/§13 | docs/GAME_BOOK.md §6/22 | docs/DESIGN_GUIDE.md §3.5/8.8/10.4 | docs/DESIGN_SYSTEM_APP.md §14.13/14.28–14.29 | docs/MANUAL_PLAN.md §10.7 | docs/OVERHAUL.md §O6.16 */
 import {pressure} from './recovery'
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §6 | docs/FLIGHT.md §8/§9 | docs/DAT.md §14.11 | docs/DESIGN_SYSTEM_APP.md §14.27 | docs/MANUAL_PLAN.md §10.5 */
@@ -59,6 +60,7 @@ export function CourseReview({
   fleet,
   target,
   expired,
+  activeGate=false,
   bodies,
   launch,
   back,
@@ -67,6 +69,7 @@ export function CourseReview({
   fleet: ShipView[];
   target: CourseTarget;
   expired?: boolean;
+  activeGate?:boolean;
   bodies: GalaxyBody[];
   launch: () => Promise<void>;
   back: () => void;
@@ -128,7 +131,7 @@ export function CourseReview({
     ? 'Wait for the carrier to deliver its passengers before leaving.'
     : expired || changedOrigin || changedTarget
       ? 'Contact lost or moved. Adjust the course to select a new position.'
-      : pc <= 1e-9 || (pc < 0.5 && !(ship.status === 'idle' && !ship.followShipId && body?.artificial))
+      : pc <= 1e-9 || (pc < 0.5 && !(ship.status === 'idle' && !ship.followShipId && (body?.artificial||activeGate)))
         ? 'Choose a more distant point.'
         : target.x < 0 || target.y < 0 || target.x >= UNIVERSE_SIZE_PC || target.y >= UNIVERSE_SIZE_PC
           ? 'Outside the navigable sector.'

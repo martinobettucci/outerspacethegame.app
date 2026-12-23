@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–6 | docs/SCHEMA.md §078 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/DESIGN_SYSTEM_APP.md §14.30/14.33 | docs/MANUAL_PLAN.md §10.8/10.11 */
+import { manualService } from './flightCustody.js';
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §6 | docs/FLIGHT.md §8/§9 | docs/DAT.md §14.11 | docs/DESIGN_SYSTEM_APP.md §14.27 | docs/MANUAL_PLAN.md §10.5 */
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3 | docs/BROADCAST.md §1–§7 | docs/SCHEMA.md §074 | docs/DAT.md §14.5 | docs/DESIGN_SYSTEM_APP.md §14.15/§14.21 | docs/MANUAL_PLAN.md §5/§10.1 | docs/OVERHAUL.md §O6.9 */
 import {chronicleGate, chroniclePrice} from './chronicle.js';
@@ -207,169 +209,171 @@ export async function traverseStargate(
   gateId: string,
   opts: { nowMs?: number; tickMs?: number } = {},
 ): Promise<{ x: number; y: number; scatterPc: number }> {
+  return manualService(pool, shipId, (client) => gateOnClient(client, playerId, shipId, gateId, opts));
+}
+
+export async function checkGateAccess(client:pg.PoolClient,playerId:string,gate:pg.QueryResultRow,at:string,destId:string){
+  if (await isExcluded(client, at, playerId) || await isExcluded(client, destId, playerId)) {
+    throw new CommandError('forbidden', 'One of the endpoint owners has closed access to you.');
+  }
+  if (gate.restricted && !(await client.query(
+    'SELECT 1 FROM gate_permits WHERE gate_id=$1 AND guest_id=$2', [gate.id, playerId],
+  )).rowCount) {
+    throw new CommandError('forbidden', 'This private route needs a permit from the gate owner.');
+  }
+}
+
+export async function gateOnClient(
+  client: pg.PoolClient,
+  playerId: string,
+  shipId: string,
+  gateId: string,
+  opts: { nowMs?: number; tickMs?: number } = {},
+): Promise<{ x: number; y: number; scatterPc: number }> {
   const nowMs = opts.nowMs ?? Date.now();
   const tickMs = Math.max(1, opts.tickMs ?? 500);
-  const client = await pool.connect();
-  try {
-    await client.query('BEGIN');
-    // Lock both endpoint worlds in a stable order before the hull and
-    // gate. A concurrent transfer cannot deliver the toll to a stale host.
-    const { rows: endpoints } = await client.query(
-      `SELECT b.id,b.owner_id,b.x,b.y,b.config FROM bodies b JOIN stargates g
-        ON b.id IN (g.a_body_id,g.b_body_id) WHERE g.id=$1 ORDER BY b.id FOR UPDATE OF b`,
-      [gateId],
-    );
-    const ship = await lockOwnedShip(client, playerId, shipId);
-    if (!['docked', 'hovering'].includes(ship.status)) {
-      throw new CommandError('not_available', 'On traverse depuis un endpoint');
-    }
-    const at = ship.docked_body_id ?? ship.hover_body_id;
-    const { rows: gates } = await client.query(
-      `SELECT * FROM stargates WHERE id = $1 AND status = 'active' FOR UPDATE`,
-      [gateId],
-    );
-    const gate = gates[0];
-    if (!gate) throw new CommandError('not_found', 'Gate inconnu ou en chantier');
-    if (at !== gate.a_body_id && at !== gate.b_body_id) {
-      throw new CommandError('not_available', 'Cette coque n\'est pas à un endpoint');
-    }
-    const entering = at === gate.a_body_id ? 'a_to_b' : 'b_to_a';
-    const destId = at === gate.a_body_id ? gate.b_body_id : gate.a_body_id;
-    const origin = endpoints.find((b) => b.id === at);
-    const destination = endpoints.find((b) => b.id === destId);
-    if (!origin?.owner_id || !destination?.owner_id ||
-        origin.config?.annihilated || destination.config?.annihilated) {
-      throw new CommandError('not_available', 'Both endpoints need a living host.');
-    }
-    const isStakeholder = endpoints.some((b) => b.owner_id === playerId);
-    if (!isStakeholder) {
-      if (await isExcluded(client, at, playerId) || await isExcluded(client, destId, playerId)) {
-        throw new CommandError('forbidden', 'One of the endpoint owners has closed access to you.');
-      }
-      if (gate.restricted && !(await client.query(
-        'SELECT 1 FROM gate_permits WHERE gate_id=$1 AND guest_id=$2', [gateId, playerId],
-      )).rowCount) {
-        throw new CommandError('forbidden', 'This private route needs a permit from the gate owner.');
-      }
-    }
-    if (ship.hull_category === 'personal' && destination.owner_id !== playerId &&
-        !await isPlanetAlly(client, destId, playerId)) {
-      throw new CommandError(
-        'forbidden', 'Le vaisseau personnel ne voyage que vers VOS mondes ou ceux de vos alliés.',
-      );
-    }
-    await requirePortMovement(client, ship, nowMs);
-    if (!ship.docked_body_id) await assertOffSiege(client, at);
-    await requireCrewForFlight(client, ship);
-    requireFlightStores(ship,nowMs);
-    const guests=await prepareConvoy(client,ship,nowMs,true);
-    // Capacité 1 vaisseau/tick/direction [TUNE].
-    const lastCol = entering === 'a_to_b' ? 'last_a_to_b' : 'last_b_to_a';
-    const last = gate[lastCol] ? new Date(gate[lastCol]).getTime() : 0;
-    if (nowMs - last < tickMs) {
-      throw new CommandError(
-        'not_available',
-        'Le gate recharge (1 vaisseau par tick et par direction)',
-      );
-    }
-    // Péage « hard gate » (canon) : non-propriétaires seulement [interp],
-    // payé depuis la SOUTE, encaissé au stock du monde d'ENTRÉE.
-    if (
-      !isStakeholder &&
-      gate.toll_resource &&
-      Number(gate.toll_amount) > 0
-    ) {
-      const cargo: Record<string, number> = { ...(ship.cargo ?? {}) };
-      const held = Number(cargo[gate.toll_resource] ?? 0);
-      // W9d stargate_caller : péage étranger réduit [TUNE].
-      const toll =
-        Number(gate.toll_amount) *
-        gateTollMult(Array.isArray(ship.accessories) ? ship.accessories : []);
-      if (held < toll - 1e-9) {
-        throw new CommandError(
-          'insufficient_resources',
-          `Péage impayable : ${toll} ${gate.toll_resource} exigés (hard gate)`,
-        );
-      }
-      await recordTradeTransfer(client, playerId, origin.owner_id, toll, nowMs);
-      if (held - toll < 1e-9) delete cargo[gate.toll_resource];
-      else cargo[gate.toll_resource] = held - toll;
-      ship.cargo = cargo;
-      await client.query(`UPDATE ships SET cargo = $2 WHERE id = $1`, [
-        shipId,
-        JSON.stringify(cargo),
-      ]);
-      const { rows: stockRows } = await client.query(
-        `SELECT amount_t, rate_t_per_day, as_of FROM planet_stock
-         WHERE body_id = $1 AND resource = $2 FOR UPDATE`,
-        [at, gate.toll_resource],
-      );
-      const current = stockRows[0]
-        ? evalLazy(
-            {
-              amount: stockRows[0].amount_t,
-              ratePerDay: stockRows[0].rate_t_per_day,
-              asOfMs: new Date(stockRows[0].as_of).getTime(),
-            },
-            nowMs,
-            config.TIME_SCALE,
-            { min: 0 },
-          )
-        : 0;
-      await client.query(
-        `INSERT INTO planet_stock (body_id, resource, amount_t, as_of)
-         VALUES ($1, $2, $3, to_timestamp($4 / 1000.0))
-         ON CONFLICT (body_id, resource)
-           DO UPDATE SET amount_t = $3, as_of = to_timestamp($4 / 1000.0)`,
-        [at, gate.toll_resource, current + toll, nowMs],
-      );
-    }
-    // Départ : récolte/réclamation abandonnées (on quitte la zone).
-    if (ship.harvesting_star_id) await releaseHarvest(client, ship, nowMs);
-    if (ship.claiming_target_id) await releaseClaim(client, ship);
-    // Sortie dispersée : U(0–15) pc, hash seedé (shipId, tick) — DG §9.3.
-    const tick = Math.floor(nowMs / tickMs);
-    const { dx, dy } = stargateExitOffset(shipId, tick);
-    const {x,y}=gateExitPoint({x:Number(destination.x),y:Number(destination.y)},{dx,dy});
-    await client.query(
-      `UPDATE stargates SET ${lastCol} = to_timestamp($2 / 1000.0)
-       WHERE id = $1`,
-      [gateId, nowMs],
-    );
-    await client.query(
-      `UPDATE ships SET status = 'idle', x = $2, y = $3,
-         docked_body_id = NULL, docked_at = NULL, hover_body_id = NULL,
-         harvesting_star_id = NULL, claiming_target_id = NULL, follow_ship_id = NULL
-       WHERE id = $1`,
-      [shipId, x, y],
-    );
-    await arriveInFormation(client,ship,guests,nowMs,{x,y});
-    await rebaseShipDrain(
-      client,
-      {
-        ...ship,
-        status: 'idle',
-        x,
-        y,
-        docked_body_id: null,
-        hover_body_id: null,
-        harvesting_star_id: null,
-        claiming_target_id: null,
-      },
-      nowMs,
-      'tank',
-    );
-    await recomputePlanetRates(client, at, nowMs);
-    const { contactAtRest } = await import('./combatWatch.js');
-    await contactAtRest(client, shipId, nowMs);
-    await client.query('COMMIT');
-    return { x, y, scatterPc: Math.hypot(dx, dy) };
-  } catch (err) {
-    await client.query('ROLLBACK').catch(() => undefined);
-    throw err;
-  } finally {
-    client.release();
+  // Lock both endpoint worlds in a stable order before the hull and
+  // gate. A concurrent transfer cannot deliver the toll to a stale host.
+  const { rows: endpoints } = await client.query(
+    `SELECT b.id,b.owner_id,b.x,b.y,b.config FROM bodies b JOIN stargates g
+      ON b.id IN (g.a_body_id,g.b_body_id) WHERE g.id=$1 ORDER BY b.id FOR UPDATE OF b`,
+    [gateId],
+  );
+  const ship = await lockOwnedShip(client, playerId, shipId);
+  if (!['docked', 'hovering'].includes(ship.status)) {
+    throw new CommandError('not_available', 'On traverse depuis un endpoint');
   }
+  const at = ship.docked_body_id ?? ship.hover_body_id;
+  const { rows: gates } = await client.query(
+    `SELECT * FROM stargates WHERE id = $1 AND status = 'active' FOR UPDATE`,
+    [gateId],
+  );
+  const gate = gates[0];
+  if (!gate) throw new CommandError('not_found', 'Gate inconnu ou en chantier');
+  if (at !== gate.a_body_id && at !== gate.b_body_id) {
+    throw new CommandError('not_available', 'Cette coque n\'est pas à un endpoint');
+  }
+  const entering = at === gate.a_body_id ? 'a_to_b' : 'b_to_a';
+  const destId = at === gate.a_body_id ? gate.b_body_id : gate.a_body_id;
+  const origin = endpoints.find((b) => b.id === at);
+  const destination = endpoints.find((b) => b.id === destId);
+  if (!origin?.owner_id || !destination?.owner_id ||
+      origin.config?.annihilated || destination.config?.annihilated) {
+    throw new CommandError('not_available', 'Both endpoints need a living host.');
+  }
+  const isStakeholder = endpoints.some((b) => b.owner_id === playerId);
+  if (!isStakeholder) await checkGateAccess(client, playerId, gate, at, destId);
+  if (ship.hull_category === 'personal' && destination.owner_id !== playerId &&
+      !await isPlanetAlly(client, destId, playerId)) {
+    throw new CommandError(
+      'forbidden', 'Le vaisseau personnel ne voyage que vers VOS mondes ou ceux de vos alliés.',
+    );
+  }
+  await requirePortMovement(client, ship, nowMs);
+  if (!ship.docked_body_id) await assertOffSiege(client, at);
+  await requireCrewForFlight(client, ship);
+  requireFlightStores(ship,nowMs);
+  const guests=await prepareConvoy(client,ship,nowMs,true);
+  // Capacité 1 vaisseau/tick/direction [TUNE].
+  const lastCol = entering === 'a_to_b' ? 'last_a_to_b' : 'last_b_to_a';
+  const last = gate[lastCol] ? new Date(gate[lastCol]).getTime() : 0;
+  if (nowMs - last < tickMs) {
+    throw new CommandError(
+      'not_available',
+      'Le gate recharge (1 vaisseau par tick et par direction)',
+    );
+  }
+  // Péage « hard gate » (canon) : non-propriétaires seulement [interp],
+  // payé depuis la SOUTE, encaissé au stock du monde d'ENTRÉE.
+  if (
+    !isStakeholder &&
+    gate.toll_resource &&
+    Number(gate.toll_amount) > 0
+  ) {
+    const cargo: Record<string, number> = { ...(ship.cargo ?? {}) };
+    const held = Number(cargo[gate.toll_resource] ?? 0);
+    // W9d stargate_caller : péage étranger réduit [TUNE].
+    const toll =
+      Number(gate.toll_amount) *
+      gateTollMult(Array.isArray(ship.accessories) ? ship.accessories : []);
+    if (held < toll - 1e-9) {
+      throw new CommandError(
+        'insufficient_resources',
+        `Péage impayable : ${toll} ${gate.toll_resource} exigés (hard gate)`,
+      );
+    }
+    await recordTradeTransfer(client, playerId, origin.owner_id, toll, nowMs);
+    if (held - toll < 1e-9) delete cargo[gate.toll_resource];
+    else cargo[gate.toll_resource] = held - toll;
+    ship.cargo = cargo;
+    await client.query(`UPDATE ships SET cargo = $2 WHERE id = $1`, [
+      shipId,
+      JSON.stringify(cargo),
+    ]);
+    const { rows: stockRows } = await client.query(
+      `SELECT amount_t, rate_t_per_day, as_of FROM planet_stock
+       WHERE body_id = $1 AND resource = $2 FOR UPDATE`,
+      [at, gate.toll_resource],
+    );
+    const current = stockRows[0]
+      ? evalLazy(
+          {
+            amount: stockRows[0].amount_t,
+            ratePerDay: stockRows[0].rate_t_per_day,
+            asOfMs: new Date(stockRows[0].as_of).getTime(),
+          },
+          nowMs,
+          config.TIME_SCALE,
+          { min: 0 },
+        )
+      : 0;
+    await client.query(
+      `INSERT INTO planet_stock (body_id, resource, amount_t, as_of)
+       VALUES ($1, $2, $3, to_timestamp($4 / 1000.0))
+       ON CONFLICT (body_id, resource)
+         DO UPDATE SET amount_t = $3, as_of = to_timestamp($4 / 1000.0)`,
+      [at, gate.toll_resource, current + toll, nowMs],
+    );
+  }
+  // Départ : récolte/réclamation abandonnées (on quitte la zone).
+  if (ship.harvesting_star_id) await releaseHarvest(client, ship, nowMs);
+  if (ship.claiming_target_id) await releaseClaim(client, ship);
+  // Sortie dispersée : U(0–15) pc, hash seedé (shipId, tick) — DG §9.3.
+  const tick = Math.floor(nowMs / tickMs);
+  const { dx, dy } = stargateExitOffset(shipId, tick);
+  const {x,y}=gateExitPoint({x:Number(destination.x),y:Number(destination.y)},{dx,dy});
+  await client.query(
+    `UPDATE stargates SET ${lastCol} = to_timestamp($2 / 1000.0)
+     WHERE id = $1`,
+    [gateId, nowMs],
+  );
+  await client.query(
+    `UPDATE ships SET status = 'idle', x = $2, y = $3,
+       docked_body_id = NULL, docked_at = NULL, hover_body_id = NULL,
+       harvesting_star_id = NULL, claiming_target_id = NULL, follow_ship_id = NULL
+     WHERE id = $1`,
+    [shipId, x, y],
+  );
+  await arriveInFormation(client,ship,guests,nowMs,{x,y});
+  await rebaseShipDrain(
+    client,
+    {
+      ...ship,
+      status: 'idle',
+      x,
+      y,
+      docked_body_id: null,
+      hover_body_id: null,
+      harvesting_star_id: null,
+      claiming_target_id: null,
+    },
+    nowMs,
+    'tank',
+  );
+  await recomputePlanetRates(client, at, nowMs);
+  const { contactAtRest } = await import('./combatWatch.js');
+  await contactAtRest(client, shipId, nowMs);
+  return { x, y, scatterPc: Math.hypot(dx, dy) };
 }
 
 /** Gates dont l'un des endpoints est VISIBLE du joueur (scopes standard). */

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–7 | docs/SCHEMA.md §078 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/DESIGN_SYSTEM_APP.md §14.30/14.33 | docs/MANUAL_PLAN.md §10.8/10.11 */
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §4–8 | docs/DESIGN_SYSTEM_APP.md §13/14.4 | docs/ASSET_PIPELINE.md §10.4 | docs/DAT.md §14.2 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 import {
@@ -56,11 +57,14 @@ type Props = {
   name: string;
   formatted?: string;
   testId?: string;
+  id?:string;
+  describedBy?:string;
+  onBlur?:()=>void;
 };
 
 /** A real range input owns focus and keyboard navigation. Direct manipulation
  * uses pointer capture so a fine adjustment can finish outside the panel. */
-export function Analog({ kind, min=0, max=100, step=1, value, disabled, onValue, name, formatted, testId }: Props) {
+export function Analog({ kind, min=0, max=100, step=1, value, disabled, onValue, name, formatted, testId, id, describedBy, onBlur }: Props) {
   const grip = useRef<Travel|null>(null);
   const dial = kind==='rotary';
   const vertical = kind==='vertical';
@@ -126,7 +130,7 @@ export function Analog({ kind, min=0, max=100, step=1, value, disabled, onValue,
   return (
     <span className={`hw-range hw-${kind}`} style={style}>
       <input type="range" min={min} max={max} value={value} step={step} disabled={disabled}
-        data-testid={testId} aria-label={name} aria-valuetext={formatted}
+        id={id} aria-describedby={describedBy} onBlur={onBlur} data-testid={testId} aria-label={name} aria-valuetext={formatted}
         aria-orientation={vertical?'vertical':'horizontal'}
         onChange={e=>adjust(Number(e.target.value))}
         onPointerDown={pointerDown} onPointerMove={pointerMove}

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–7 | docs/SCHEMA.md §078 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/DESIGN_SYSTEM_APP.md §14.30/14.33 | docs/MANUAL_PLAN.md §10.8/10.11 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/DESIGN_SYSTEM_APP.md §14.28 | docs/ANIMATION.md §2/§3 | docs/MANUAL_PLAN.md §10.6 | docs/OVERHAUL.md §O6.15 */
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §6 | docs/FLIGHT.md §8/§9 | docs/DAT.md §14.11 | docs/DESIGN_SYSTEM_APP.md §14.27 | docs/MANUAL_PLAN.md §10.5 */
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
@@ -345,6 +346,18 @@ function FlightBody() {
       <p>{copy.crew}</p>
       <p>{copy.bearings}</p>
       <p>{copy.order}</p>
+      <h3>{copy.programmes}</h3>
+      <p>{copy.programmeIntro}</p>
+      <p>{copy.shuttle}</p>
+      <p>{copy.circuit}</p>
+      <p>{copy.patrol}</p>
+      <p>{copy.checks}</p>
+      <p>{copy.stopped}</p>
+      <ul>
+        <li>{copy.programmeLimits} · {f.programmes.min}–{f.programmes.max}</li>
+        <li>{copy.programmeInterval} · {f.programmes.days}</li>
+        <li>{copy.programmeChecks} · {f.programmes.checks}</li>
+      </ul>
       <p>{copy.debris}</p>
       <p>{copy.recover}</p>
       <p>{copy.callsign}</p>

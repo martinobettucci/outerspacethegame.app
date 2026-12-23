@@ -199,6 +199,26 @@ separate output directory. Both visits begin at the login screen and
 operate the rendered game using the keyboard and mouse. The historical
 preparation is separate from the input-only playthrough.
 
+To exercise flight programmes, keep the same development database and
+TIME_SCALE=3600 for each sequence. Start a fresh database for the next
+row. Launch each file in the order shown, in a separate process, using
+the same proof configuration as above and a different output directory
+each time. Use ATG_SMALL_VIEW=1 on the final circuit and long watch to
+exercise 1152 × 720 with reduced motion.
+
+| Preparation stage | Files under packages/e2e/proof, in play order |
+|---|---|
+| orbital standing | orbital.play.ts, programme.play.ts, marketplace.play.ts, circuit.play.ts |
+| carrier | wing.play.ts, patrol.play.ts |
+| carrier, separate new career | longwatch.play.ts |
+
+The first route signs a two-way shuttle, establishes two markets in Rysh
+and settles a circuit through a gate. The wing shares fuel and escorts
+a cargo ship. The small patrol exercises a failed condition, a restart
+and Stop while underway. The medium patrol uses three people and should
+come home with all three. Let the server clock advance through the real
+waits. Existing careers continue to age when the server restarts.
+
 The comms E2E ("the Silence breaks") drives the seeded demo pair; the ping
 quota is 20/day per player. Use a fresh local test database for repeat runs.
 

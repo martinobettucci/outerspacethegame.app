@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–6 | docs/SCHEMA.md §078 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/DESIGN_SYSTEM_APP.md §14.30/14.33 | docs/MANUAL_PLAN.md §10.8/10.11 */
+import {leaveProgramme} from './flightCustody.js';
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §2–5/§9 | docs/FLIGHT.md §14 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §7 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§5 | docs/DESIGN_GUIDE.md §6/§9.2/§10 | docs/MANUAL_PLAN.md §6 */
 import {
@@ -273,7 +275,7 @@ export async function fireFromGround(
   });
 }
 
-async function changePolicy(
+export async function changePolicy(
   c: pg.PoolClient, playerId: string, order: Extract<CombatOrder, { action: 'policy' }>, nowMs: number,
 ) {
   const [ship] = await hullRows(c, 's.id=$1 AND s.owner_id=$2', [order.shipId, playerId], true);
@@ -306,7 +308,9 @@ export async function combatCommand(
   if (order.action === 'unit_unlock') return unlockNode(pool, playerId, order.bodyId, `unit_${order.key}`, nowMs);
   await combatTransaction(pool, async (c) => {
     switch (order.action) {
-      case 'policy': return changePolicy(c, playerId, order, nowMs);
+      case 'policy':
+        await changePolicy(c, playerId, order, nowMs);
+        return leaveProgramme(c, order.shipId);
       case 'attack': return engageShip(c, playerId, order.shipIds, order.targetId, nowMs);
       case 'raid': return raidWorld(c, playerId, order.shipIds, order.bodyId, nowMs, order.buildingId);
       case 'retreat': return retreat(c, playerId, order.shipId, nowMs);

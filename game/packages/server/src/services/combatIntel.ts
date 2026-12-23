@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–6 | docs/SCHEMA.md §078 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/DESIGN_SYSTEM_APP.md §14.30/14.33 | docs/MANUAL_PLAN.md §10.8/10.11 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §2–5/§9 | docs/FLIGHT.md §14 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §7 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.2–§O6.5 | docs/DAT.md §14 | docs/GAME_BOOK.md §15/§22 | docs/DESIGN_GUIDE.md §1/§3.2/§10.4 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §1/§2/§4/§7 | docs/DESIGN_GUIDE.md §6/§9.2/§10/§11.3 | docs/MANUAL_PLAN.md §6 */
@@ -323,4 +324,18 @@ export async function garrisonWorld(
   );
   result.structures = damaged.map((b) => ({ name: b.key, level: b.level, hp: b.combat_hp }));
   return result;
+}
+
+/** Bound a quiet departure by what a single working scope actually
+ * covers around this point. Never infer an empty sky past the rim. */
+export async function watchContacts(c:CombatReader,player:string,nowMs:number,origin:Vec2){
+  const scopes=await instruments(c,player,nowMs);
+  const scannedRadius=scopes.reduce((r,s)=>Math.max(r,s.radius-Math.hypot(s.x-origin.x,s.y-origin.y)),0);
+  if(scannedRadius<=0)return null;
+  let nearestContact:number|null=null;
+  for(const p of await scopedContacts(c,player,nowMs,scopes)){
+    const d=Math.hypot(p.x-origin.x,p.y-origin.y);
+    if(d<=scannedRadius&&(nearestContact===null||d<nearestContact))nearestContact=d;
+  }
+  return {scannedRadius,nearestContact};
 }

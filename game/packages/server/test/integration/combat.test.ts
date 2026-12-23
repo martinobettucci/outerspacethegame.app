@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–7 | docs/SCHEMA.md §078 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/DESIGN_SYSTEM_APP.md §14.30/14.33 | docs/MANUAL_PLAN.md §10.8/10.11 */
 /** @verifies docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§3/§7 | docs/DESIGN_GUIDE.md §2/§6/§9.2/§10/§18 | docs/MANUAL_PLAN.md §6 */
 import { randomUUID } from 'node:crypto';
 import type pg from 'pg';
@@ -216,9 +217,13 @@ describe('O4 · targeting, sensors and movement', () => {
       [ship, new Date(s.now), new Date(s.now + 10_000)],
     );
     await combatTransaction(pool, (c) => planCombatPath(c, ship, s.now));
-    await s.edge('combat_crossing', { ship });
+    const crossing = await s.edge('combat_crossing', { ship });
     const hp = (await s.row('SELECT hull_hp FROM ships WHERE id=$1', [ship]))?.hull_hp;
-    expect(hp).toBeCloseTo(HULLS.cargo_m.armorHp - 5, 2);
+    // At 20 T the unshielded hit would be 10 HP at launch. A field
+    // retains 90% per game day, including the fraction flown to its centre.
+    const ageDays = (crossing.dueAt.getTime() - s.now) * config.TIME_SCALE / 86_400_000;
+    expect(ageDays).toBeGreaterThan(0);
+    expect(hp).toBeCloseTo(HULLS.cargo_m.armorHp - 5 * .9 ** ageDays, 7);
     expect(await s.count("SELECT 1 FROM events WHERE kind='combat_crossing' AND payload->>'ship'=$1", [ship])).toBe(1);
   });
 

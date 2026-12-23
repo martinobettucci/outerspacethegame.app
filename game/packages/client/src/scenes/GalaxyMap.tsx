@@ -1,3 +1,7 @@
+/** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–7 | docs/SCHEMA.md §078 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/DESIGN_SYSTEM_APP.md §14.30/14.33 | docs/MANUAL_PLAN.md §10.8/10.11 */
+import {lazy as lazyPanel,Suspense as LoadingPanel} from 'react';
+import {useFlightBook} from '../programmes/useFlightBook';
+import {CassetteTape as TapeIcon} from 'lucide-react';
 /** @spec docs/BACKLOG.md#O1-30 | docs/FIRST_HOUR.md §1–2 | docs/GAME_BOOK.md §0/4/19 | docs/DESIGN_GUIDE.md §17/19 | docs/DESIGN_SYSTEM_APP.md §14.30 | docs/MANUAL_PLAN.md §10.8 | docs/DAT.md §14.12 */
 /** @spec docs/BACKLOG.md#O2-16 | docs/FLIGHT.md §15 | docs/DESIGN_SYSTEM_APP.md §14.31 | docs/MANUAL_PLAN.md §10.9 | docs/OVERHAUL.md §O6.16 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §12/§13 | docs/GAME_BOOK.md §6/22 | docs/DESIGN_GUIDE.md §3.5/8.8/10.4 | docs/DESIGN_SYSTEM_APP.md §14.13/14.28–14.29 | docs/MANUAL_PLAN.md §10.7 | docs/OVERHAUL.md §O6.16 */
@@ -92,6 +96,7 @@ import { BearingControls } from '../components/BearingControls';
 import { X, Crosshair } from 'lucide-react';
 import '../styles/scenes.css';
 
+const FlightDesk=lazyPanel(()=>import('../programmes/FlightDesk').then(m=>({default:m.FlightDesk})));
 export function GalaxyMap() {
   const { view, setView, refreshMe, me } = useAppState();
   const { manager: audio } = useAudio();
@@ -127,6 +132,12 @@ export function GalaxyMap() {
     else if (selectedShip) audio.playEffect(selectedShip.hullCategory==='probe'?'survey':'sovereign');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [audio, selectedShip?.id, selectedHullKey]);
+  const [deskId,openDesk]=useState<string|null>(null);
+  const flightBook=useFlightBook(me?.player.id,deskId!==null);
+  const signedFlight=flightBook.rows?.find(record=>record.shipId===selectedShip?.id);
+  useEffect(()=>{
+    if(deskId&&deskId!==selectedShip?.id)openDesk(null);
+  },[selectedShip?.id,deskId]);
   const [openHullId, setOpenHullId] = useState<string | null>(null);
   const [targeting, setTargeting] = useState<
     | { kind: 'ship'; shipId: string }
@@ -788,7 +799,9 @@ export function GalaxyMap() {
         </button>
       </div>
       <BearingControls name="Galaxy" turn={key=>sceneRef.current?.key(key)}/>
-      {course&&subject&&<CourseReview fleet={ships} ship={subject} target={course} bodies={bodies} expired={!validFix(contacts,course)}
+      {course&&subject&&<CourseReview fleet={ships} ship={subject} target={course} bodies={bodies}
+        activeGate={!!course.id&&stargates.some(g=>g.status==='active'&&(g.aBodyId===course.id||g.bBodyId===course.id))}
+        expired={!validFix(contacts,course)}
         back={()=>setCourse(null)} launch={()=>issueOrder(course)}/>}
       {targeting&&<>
         <Crosshair size={33} className="chart-sight" aria-hidden/>
@@ -962,6 +975,13 @@ export function GalaxyMap() {
                 </button>
               </div>
             )}
+            {['combat','civil','cargo'].includes(selectedShip.hullCategory)&&
+             <button type="button" className="flight-tape" aria-haspopup="dialog"
+               data-signal={signedFlight?.blocked?'held':signedFlight?'working':'off'}
+               onClick={()=>openDesk(selectedShip.id)}>
+               <TapeIcon size={16} aria-hidden/>Flight programmes
+               {signedFlight&&<small>{signedFlight.blocked?'Paused':signedFlight.phase}</small>}
+             </button>}
             <CrewBoard key={'crew-'+selectedShip.id} ship={selectedShip} fleet={ships} refresh={refreshShips}/>
           {selectedShip.anchoredProbeId && (
             <span style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
@@ -2673,6 +2693,11 @@ export function GalaxyMap() {
 
           </ShipBank>
         </ShipInstrument>
+        {deskId===selectedShip.id&&me&&<LoadingPanel fallback={<div role="status" className="tape-start">Reading flight programmes…</div>}>
+          <FlightDesk key={me.player.id+'-'+selectedShip.id} book={flightBook} ship={selectedShip} viewer={me.player.id}
+            fleet={ships} bodies={bodies} gates={stargates}
+            close={()=>{openDesk(null);void refreshShips();void flightBook.read();}} refresh={refreshShips}/>
+        </LoadingPanel>}
         {openHullId === selectedShip.id && (
           <ShipCommandDeck
             ship={selectedShip}

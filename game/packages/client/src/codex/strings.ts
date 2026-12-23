@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–7 | docs/SCHEMA.md §078 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/DESIGN_SYSTEM_APP.md §14.30/14.33 | docs/MANUAL_PLAN.md §10.8/10.11 */
 /** @spec docs/BACKLOG.md#O1-30 | docs/FIRST_HOUR.md §1–2 | docs/GAME_BOOK.md §0/4/19 | docs/DESIGN_GUIDE.md §17/19 | docs/DESIGN_SYSTEM_APP.md §14.30 | docs/MANUAL_PLAN.md §10.8 | docs/DAT.md §14.12 */
 /** @spec docs/BACKLOG.md#O2-16 | docs/FLIGHT.md §15 | docs/DESIGN_SYSTEM_APP.md §14.31 | docs/MANUAL_PLAN.md §10.9 | docs/OVERHAUL.md §O6.16 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/DESIGN_SYSTEM_APP.md §14.28 | docs/ANIMATION.md §2/§3 | docs/MANUAL_PLAN.md §10.6 | docs/OVERHAUL.md §O6.15 */
@@ -148,6 +149,16 @@ export const codexEn = {
 
   flight: {
     title: 'Flight & settlement',
+    programmes: 'Flight programmes',
+    programmeIntro: 'In Fleet, choose a crewed hull and Command ship, then Flight programmes. A ship keeps one signed programme. Check the crew, tank and stores before departure. Review the steps without paying. Edit returns to the draft. Sign programme puts the order on watch, even while you are away.',
+    shuttle: 'A supply shuttle needs two of your own worlds. Set the load and the stock to keep at home. Bring cargo back uses the same hold after delivery. The counter shows how many trips the present stores can cover. Production, consumption and traffic can change the result.',
+    circuit: 'For a trade circuit, set the least you will accept for your goods and the most you will pay for the return cargo in fuel cells per tonne. The purchase uses the proceeds of that sale. A price outside your limits pauses the order. The remaining cells return home with the goods. For a paid gate, carry both tolls separately. The display counts crossings still ahead. Loaded goods, purchases and proceeds are protected. Each crossing checks admission and the price again. Keep fuel for the approach after a scattered exit.',
+    patrol: 'Set a combat hull to patrol known stops in order and choose when to open fire. An independent escort pays its own way to the lead ship. In Refuel, pick a compatible ship and protect the donor’s reserve. The transfer cannot exceed the space in the receiving tank.',
+    checks: 'Departure checks can hold a departure for supplies, hull condition, a market quote, rights, tolls or nearby threats. After loading the return trip, landing checks refer to the home berth. A missing reading cannot clear a check. The endurance forecast assumes ordinary speed. Keep time for waiting and emergencies. A survival alarm can take control of your ship.',
+    stopped: 'The tape points to the next service. Open Current receipts for the accepted steps so far. Last circuit shows the previous loop, including sales, purchases and returned cells. After a confirmed stop you can still inspect the last receipts until you close the desk or sign another order. The endurance estimate allows for the longest approach from a gate exit. If the programme pauses, correct the cause and choose Resume. Stop asks for confirmation. A paid flight continues and settled trades stay settled. A manual course or cargo operation can replace the programme. Review the firing policy separately.',
+    programmeLimits: 'Patrol stops',
+    programmeInterval: 'Maximum interval in game days',
+    programmeChecks: 'Maximum departure checks',
     bearings: 'When contacts are close, their symbols shrink around their true positions. A fine line leads from a displaced name to its contact. Zoom in or use the contact index to pick a destination by name. Flight distance is measured from the centre of each contact.',
     recover: 'Select the beacon on the chart or in the contact index. Fit a claim rig in storage and retrieve the ship. Review approach shows the distance and cost before you sign. On arrival, use Systems and match the short code. Reviewed signal marks your intended hull. Each nearby wreck has a separate control. Hold position until it joins the fleet. Leaving early cancels the claim.',
     salvage: 'Fit a junk collector for loose fragments. Enter the same cell, stop, then use Collect junk in Systems. Check free space and the amount left in the field. The collector has a cooldown.',

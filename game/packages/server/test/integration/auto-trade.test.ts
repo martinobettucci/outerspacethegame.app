@@ -1,3 +1,5 @@
+/** @verifies docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–6 | docs/SCHEMA.md §078 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/DESIGN_SYSTEM_APP.md §14.30/14.33 | docs/MANUAL_PLAN.md §10.8/10.11 */
+import {config} from '../../src/config.js';
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–7 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §3, §5 | docs/DESIGN_GUIDE.md §11
@@ -35,7 +37,7 @@ let bob = '';
 let bobStarter = '';
 let marketId = '';
 
-const handlers = baseHandlers();
+const handlers = baseHandlers(config.TIME_SCALE);
 
 async function ship(id: string) {
   const { rows } = await pool.query(`SELECT * FROM ships WHERE id = $1`, [id]);
@@ -146,24 +148,42 @@ describe('rachat de provisions en survol étranger (canon « if food < 20 »)', 
     await setAutoTrade(pool, alice, cargo, [
       { resource: 'food_1', belowT: 0.05, buyT: 0.1 },
     ]);
-    const foodBefore = await stock(bobStarter, 'food_1');
-    const oreBefore = await stock(bobStarter, 'ore');
-    await relocateShipForTest(pool, alice, cargo, bobStarter);
-    const { processed } = await processDueEvents(pool, handlers);
+    const arrived = Date.now();
+    await relocateShipForTest(pool, alice, cargo, bobStarter,arrived);
+    const {rows:[wake]}=await pool.query(
+      "SELECT due_at FROM events WHERE kind='auto_trade_check' AND processed_at IS NULL AND payload->>'shipId'=$1",
+      [cargo]);
+    const nowMs=new Date(wake.due_at).getTime();
+    expect(nowMs-arrived).toBe(2);
+    // Compare both ledgers at the posted trade time. Food has continued
+    // to feed the port between the stock snapshot and the wake, even at ×3600.
+    const {rows:before}=await pool.query(
+      'SELECT resource,amount_t,rate_t_per_day,as_of FROM planet_stock WHERE body_id=$1',[bobStarter]);
+    const atWake=(key:string)=>{
+      const v=before.find(r=>r.resource===key);
+      if(!v)return 0;
+      const elapsed=Math.max(0,nowMs-new Date(v.as_of).getTime())*config.TIME_SCALE/86_400_000;
+      return Math.max(0,Number(v.amount_t)+elapsed*Number(v.rate_t_per_day));
+    };
+    const foodBefore=atWake('food_1'),oreBefore=atWake('ore');
+    const { processed, failed } = await processDueEvents(pool, handlers,{nowMs});
+    expect(failed).toBe(0);
     expect(processed).toBeGreaterThan(0);
     const s = await ship(cargo);
     // Cargo S, 1 pilote : capacité 0,14 T — l'achat vise 0,1 T mais est
     // borné par la capacité restante (0,14 − 0,02 = 0,12 ≥ 0,1) → 0,1.
     expect(Number(s.survival.food)).toBeCloseTo(0.12, 3);
     expect(Number(s.cargo.ore)).toBeCloseTo(2.9, 3);
-    expect(await stock(bobStarter, 'food_1')).toBeCloseTo(foodBefore - 0.1, 3);
-    expect(await stock(bobStarter, 'ore')).toBeCloseTo(oreBefore + 0.1, 3);
+    expect(await stock(bobStarter, 'food_1')).toBeCloseTo(foodBefore - 0.1, 7);
+    expect(await stock(bobStarter, 'ore')).toBeCloseTo(oreBefore + 0.1, 7);
     const { rows: trades } = await pool.query(
       `SELECT * FROM trades WHERE trader = $1 AND slot_index = 0 AND orbital`,
       [alice],
     );
     expect(trades.length).toBe(1);
     expect(trades[0].got_resource).toBe('food_1');
+    expect(new Date(trades[0].created_at).getTime()).toBe(nowMs);
+    expect(Number(trades[0].got_t)).toBeCloseTo(.1,9);
   });
 
   it('borne 3× au census à parité : un taux abusif est refusé (aucun achat)', async () => {

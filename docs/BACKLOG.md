@@ -81,17 +81,17 @@ and W/R rows remain the inventory for individual mechanics.
   Keep the two development campaigns separate under OVERHAUL §O6.13.
 
 <a id="O2-15"></a>
-- [~] O2.15 · Ship instructions and the policy clock under FLEET_INSTRUCTIONS §§1–3, GAME_BOOK §15, DESIGN_SYSTEM_APP §14.30, DAT §14.12, MANUAL_PLAN §10.8.
+- [x] O2.15 · Ship instructions and the policy clock under FLEET_INSTRUCTIONS §§1–3, GAME_BOOK §15, DESIGN_SYSTEM_APP §14.30, DAT §14.12, MANUAL_PLAN §10.8.
 <a id="O6-17"></a>
 - [~] O6.17 · Campaign indicators M1–M12 under OBSERVATORY §§1–4, SCHEMA §079, BALANCE_LOG, DESIGN_GUIDE §19 and DAT §§14.12,14.15.
 <a id="O1-30"></a>
-- [~] O1.30 · First-hour instruments under FIRST_HOUR §§1–2, DESIGN_GUIDE §17, DESIGN_SYSTEM_APP §14.30, MANUAL_PLAN §10.8 and DAT §14.12.
+- [x] O1.30 · First-hour instruments under FIRST_HOUR §§1–2, DESIGN_GUIDE §17, DESIGN_SYSTEM_APP §14.30, MANUAL_PLAN §10.8 and DAT §14.12.
 
 <a id="O2-16"></a>
-- [~] O2.16 · Recovery authority and disambiguation under FLIGHT §15, OVERHAUL §O6.16, DESIGN_SYSTEM_APP §14.31, MANUAL_PLAN §10.9.
+- [x] O2.16 · Recovery authority and disambiguation under FLIGHT §15, OVERHAUL §O6.16, DESIGN_SYSTEM_APP §14.31, MANUAL_PLAN §10.9.
 
 <a id="O2-17"></a>
-- [~] O2.17 · Signed strategies, intermediate gates, service receipts, wake and ownership under FLEET_INSTRUCTIONS §§4–8.1, GAME_BOOK §15, DESIGN_GUIDE §17, SCHEMA §078, DAT §14.14, DESIGN_SYSTEM_APP §14.33, MANUAL_PLAN §10.11.
+- [x] O2.17 · Signed strategies, intermediate gates, service receipts, wake and ownership under FLEET_INSTRUCTIONS §§4–8.1, GAME_BOOK §15, DESIGN_GUIDE §17, SCHEMA §078, DAT §14.14, DESIGN_SYSTEM_APP §14.33, MANUAL_PLAN §10.11.
 
 <a id="O6-18"></a>
 - [x] O6.18 · Proposed mixed-crew supply study under OVERHAUL §O6.18, GAME_BIBLE §3, GAME_BOOK §12, DESIGN_GUIDE §4.2 and BALANCE_LOG round 17.
