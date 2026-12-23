@@ -521,7 +521,13 @@ O2.18. GAME_BOOK §§21–22, EXCHANGE §§4–6, GAME_BOOK §16.
 The strict open blast radius at the instant of depletion also covers
 physical reserves. Determine the position of a stored ship from the
 planet hosting it, even for an ally and even if its own old coordinates
-are stale. An object exactly on the boundary stays safe. The personal
+are stale. An object exactly on the boundary stays safe. In particular the
+generator places its primary starter and small star exactly one blast
+radius apart. Treat their common founding geometry as exact at that
+point, including a ship there, even if converting their absolute
+coordinates to floating point moves the calculated distance by a
+rounding unit. Do not erode the radius by a fixed safety band or
+immunize any other planet, star or nearby point. The personal
 ship survives and remains able to travel. A planetary store, the
 occupants of a parked ship, attached staff on buildings and all
 unclaimed physical goods on display follow the fate of their hosts.

@@ -6745,3 +6745,13 @@ there was no visible shock and no personal account of the lost cargo
 ship. Add a private hazard receipt and one witnessed effect at a known
 contact. Include the numerical intake and the stop action on the same
 instrument. Preserve fog of war, reduced motion and effects gain.
+
+## 2026-12-23 — O2.18 · Precision of the founding point
+
+The former one-billionth-parsec blanket tolerance incorrectly spared a
+world and an independent ship 0.0000000005 pc inside. Removing it made
+the exact-radius axis test pass, then the existing harvested S-class
+test failed among 586 integration cases. A primary starter is laid out
+by angle at exactly one radius. Preserve that declared boundary for
+the generating pair without extending immunity to arbitrary points.
+Recheck both cases together.
