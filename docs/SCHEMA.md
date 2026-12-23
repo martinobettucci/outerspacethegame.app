@@ -369,3 +369,11 @@ For the coordinated change in FLIGHT §4, copy each paid legacy kit once
 to the existing ship cargo array. A per-world production history counts
 built probes independently of the current fleet and allows a quota check
 to lock the source world. Historical destroyed probes cannot be recreated.
+
+### 071. Physical item manifests
+
+For EXCHANGE §4.1 add three server-side JSONB fields on ships. Initialize
+item_cargo_ids to an array and crusader_item_ids and accessory_ids to
+objects. Cargo indexes match the portable cargo array. Queues hold repeated
+cargo copies on board. Attached accessories keep their planetary item ID
+until removal. Older hardware without IDs is identified on landing.

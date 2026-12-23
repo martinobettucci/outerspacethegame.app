@@ -5675,3 +5675,10 @@ A batch fixed before processing can also run a later event before an
 earlier event inserted by a completion. Resolve both hazards in DAT §14.
 COMBAT §8 specifies 3D encounters and report replay based only on contacts
 visible to the player. Preserve the numeric range scope.
+
+## 2026-12-23 — O3 inventory identity
+
+Preserve the unique ID of each article through cargo, installations,
+settlement and auctions. The cooldown follows the article regardless of
+the buyer or its container. Add 071 after 070, with a staged transition
+for legacy items without identifiers (EXCHANGE §4.1).

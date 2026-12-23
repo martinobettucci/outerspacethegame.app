@@ -119,6 +119,20 @@ undelivered gear appear under Claims. An unfilled sale returns the parcel.
 A stale or prohibited settlement voids the sale and releases every deposit.
 Repeated settlement events are harmless.
 
+### 4.1. Portable gear keeps its identity
+
+The relisting interval belongs to one physical object. Transferring title,
+carrying an object as freight, fitting and removing an accessory, passing it
+through a Crusader store or founding a colony with it leaves the interval
+intact. Repeated copies of the same model remain distinct. Loading and
+unloading use the first matching copy in manifest order. A proposal tenders
+the first matching item in the ship’s hold. The warehouse parcel remains
+pinned by its own identifier. A captured ship retains its manifest. A
+protected object recovered after plunder travels with its original
+identifier through Claims. The founding colonizer, a consumed non-removable
+upgrade, disassembled objects and hardware converted into wreck mass cease
+to be individual assets. Ordinary salvage yields materials.
+
 ## 5. Planets and recovery
 
 A seller can list an eligible owned world through an owned market. A listing
@@ -151,6 +165,15 @@ outstanding bids, uncollected fungible claims and physical pools once each.
    slots, sealed bids, claims, LP units and price timestamps. Existing
    inventory, fixed pairs and pool amounts are preserved. Legacy pools
    acquire their opening owner liens before any change of title.
+   Apply 071 before deploying any of the freight or fitting writers. It adds
+   three server-only JSONB sidecars to ships. The item_cargo_ids array follows
+   the order of item_cargo, crusader_item_ids holds one FIFO queue per gear
+   key and accessory_ids maps removable mounted accessories to their original
+   item IDs. Empty sidecars preserve legacy manifests. A legacy or freshly
+   fabricated onboard item without an identifier receives one on its first
+   delivery to a planetary warehouse. The server updates quantities and
+   identities under the same row locks. The cargo and inventory wire formats
+   stay compatible.
 2. Ship the API and worker together. The authenticated exchange routes use
    the current session, body and asset row locks and the same production
    rebasing as other transfers. The worker handles the auction close event.
@@ -178,6 +201,9 @@ outstanding bids, uncollected fungible claims and physical pools once each.
   offer expiry, counters, physical settlement, simultaneous purchases,
   escrow conservation, participant privacy, stale authority, replays,
   withdrawal after access loss, conquest and transfer of a governed world.
+  Check the same gear identifier after pickup, repeated-model freight,
+  barter, Crusader transfers and refit. Verify the original relisting clock
+  survives a round trip, while a separate copy can sell independently.
 - The player proof begins at home. Enter with the keyboard and pointer,
   build or visit a port, inspect prices, post terms, trade, bid, collect,
   refresh and verify visible holdings. Check the Codex, declined actions,

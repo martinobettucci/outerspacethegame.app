@@ -243,3 +243,16 @@ directory and Git. Build new geometry, decals and materials for ATG.
   amber freight paint and occasional saturated livery under realistic
   illumination. Hangars, access stairs, guard rails, loading equipment,
   paths, lamps, cables and gardens communicate scale at close range.
+
+### 10.3. Physical maps and registration
+
+Generate detail from the same material reference for diffuse colour,
+tangent-space normals (OpenGL) and scalar height. Verify scale, seam
+registration and the polarity of bevels under a moving light before
+acceptance. Treat height, normal, displacement and roughness as linear
+data. Keep coherent UVs on each model. Where corresponding scans differ
+by more than a texel, constrain the result against the measured slope
+of the base plate. Use sampled displacement only on surfaces tessellated
+to support it. Maintain the rigid silhouette of the hull and articulated
+parts. Use microrelief for fasteners and scoring. Verify bloom and detail
+both with a direct picture and through the CRT treatment.
