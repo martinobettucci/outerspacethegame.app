@@ -470,3 +470,37 @@ economic parity. In the proposed bridge, report the first lost function
 and the next habitable port before boarding or signing an itinerary.
 Keep current behavior until a canon change is decided. Record evidence
 in BALANCE_LOG round 17 and keep this calculation off all serving paths.
+
+### O6.19 Mixed colonies · proposed balance study
+
+On 23 December the owner extended the question to the whole population,
+including the way different communities work and what they produce.
+Track origins over time. A colony inherits the actual passengers sent.
+Do not reroll at founding, arrival, conquest or reload. Compare a world
+with the same number of workers, but a different migration history.
+
+Retain the age pyramid and weighted rations for biological communities,
+ambient oxygen on temperate worlds, all work open to everyone and the
+existing optimum staffing requirement per building. Study a longer Vess
+maturation period and longer working life together. Test a faster human
+reassignment, sustained production by maintained Forged teams and less
+waste by experienced Vess teams after steady service. A modifier applies
+to members actually employed at a station. Never grant a blanket planet
+bonus or make a specialist irreplaceable. The automatic roster should
+function without micromanagement. A future staffing panel could expose
+three priorities with an estimate of yield and demand before confirmation.
+
+Consider commissioning Forged at an equipped workshop for steel, silicon
+and energy, then wear, standby and overhaul. Do not feed a metal chassis
+or let an offline unit displace a worker. Charge actual maintenance for
+service. Keep idled residents in the census and in transport mass.
+Never convert a hull passenger into another people or duplicate a
+resident by splitting an age class.
+
+Compare equal population and equal active crews separately. Model a
+silicon blockade where production competes for maintenance parts, Vess
+meal culture and the fleet's fuel cells. Compare explicit priorities,
+the next lost service, output foregone and recovery when imports return.
+No direct access to shipped economics. Publish hypotheses separately
+from observations in BALANCE_LOG round 18. Do not infer a production
+rule from the experiment.

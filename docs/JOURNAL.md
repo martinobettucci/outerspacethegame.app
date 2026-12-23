@@ -6620,3 +6620,12 @@ silicium pour les Vess. Les rations restent universelles en partie pendant
 l’étude. Les coefficients expérimentaux et la mise en veille récupérable
 restent des propositions. Il faudra préserver le premier départ, la
 liberté des rôles et les contrats déjà payés.
+
+### 2026-12-23 · Colonies mixtes et rendement
+
+Le responsable étend la proposition aux populations planétaires. Étudier
+le peuplement par arrivées et croissance, la fabrication et la révision
+des Forgés, l’apprentissage et les conséquences d’un blocus de silicium.
+O6.19 préserve l’accès de tous à chaque métier, le besoin réel en personnel
+et la cohérence des migrations. Les différences de rendement sont à
+mesurer sur des effectifs comparables avant toute décision de canon.

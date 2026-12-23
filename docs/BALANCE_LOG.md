@@ -1112,3 +1112,10 @@ the proposed crew baskets in OVERHAUL §O6.18. Use the same complements,
 departures and storage budgets for the comparison. Validate cold starts,
 replenishment, shared reserves, the first function lost and competition
 with commercial cargo. This is a counterfactual study.
+
+## Round 18 — mixed colonies and production under blockade
+
+Compare assignment, inputs, work and migration at constant headcount.
+Keep the shortage scenario, parameters and series reproducible. Identify
+when the proposed incentives become dominant or make recovery impossible.
+See OVERHAUL §O6.19.
