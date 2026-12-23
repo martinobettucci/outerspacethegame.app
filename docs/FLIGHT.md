@@ -561,3 +561,21 @@ owned-world list after a loss. Never infer a blast from scope loss.
 A real flare can animate the star with three-dimensional plasma loops,
 using the visible class of fuel and the warning bit alone. Keep the
 warning readable in reduced motion and with fallback graphics.
+
+## 18. Confirmed Starfall
+
+O2.20. The affected commander receives a hazard report for a
+supernova that took one or more ships or worlds. Group one event
+per affected account, count that account’s assets only. Preserve the
+ordinary losses of attached personnel, equipment and visiting ships.
+A witnessed loss may be shown on the chart at the location of the
+previously visible sun. An unrelated survey change, fog-of-war loss
+or a stale report can never trigger a false stellar explosion.
+No broadcast of isolated losses or other accounts’ holdings.
+
+At the collector, show the vessel's own tank, current intake and wear,
+with a steady readable status in reduced motion. Provide explicit stop
+and restart, real results after a full tank and the last surviving
+hull after loss. Prevent duplicate requests and spurious success cues.
+Use a short sound for a confirmed local hazard with the current effects
+and silence policy. Keep every command available while it plays.

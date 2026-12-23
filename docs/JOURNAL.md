@@ -6736,3 +6736,12 @@ at the maximum continuous rate to flare. For the input-only playthrough
 build a fresh development history with a late-life sun at scenario
 creation, retaining the natural capacity, real rig and crew. No change
 to the rules for new stars, player campaigns or any running star.
+
+## 2026-12-23 — O2.20 · When a star goes dark
+
+During the first complete Starfall playthrough in a late-life local
+universe, the contact cleared correctly and the debris appeared but
+there was no visible shock and no personal account of the lost cargo
+ship. Add a private hazard receipt and one witnessed effect at a known
+contact. Include the numerical intake and the stop action on the same
+instrument. Preserve fog of war, reduced motion and effects gain.

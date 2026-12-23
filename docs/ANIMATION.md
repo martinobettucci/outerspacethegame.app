@@ -71,3 +71,16 @@ positions. Freeze ambient wind, wildlife, oscillation, flames, bloom
 pulses, camera rotation, scanning and interference. Continue conveying
 a ship’s present location, pending actions, phase and alarms. Verify
 stability across polls and after leaving and re-entering each screen.
+
+## 5. Stellar loss
+
+After a confirmed loss of a visible star, show its initial collapse
+and expansion into a textured transparent shell with hot knots of
+ejecta cooling into a thin residual cloud. Keep it anchored in world
+space through rotation and zoom. This brief response to an observed
+event cannot inflict gameplay damage or disclose the blast radius
+of an unseen star. No rapid pulses, full-screen flashes, repeated
+sound or replay when reopening the map. In reduced motion or fallback
+mode keep the readable report without the animated burst.
+An active collection rig has a small spectral trace and an explicit
+intake reading driven by the actual ship.

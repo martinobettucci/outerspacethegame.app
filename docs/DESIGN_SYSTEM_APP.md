@@ -1205,3 +1205,11 @@ Retain direct flight. Place the actual flare warning beside a selected
 sun and in the working-position preview. Avoid flashing. A reduced
 motion view keeps a stable pose. TAB, arrow keys and pointer cover the
 entire review without changing the course on focus.
+
+### 14.35. Collector head and loss notice
+
+O2.20. In the Systems bank group the collector with its current
+sun, stop command and compact CRT. Use numeric text beside the
+non-interactive trace. The departure control stays accessible. Give a
+confirmed loss priority over an obsolete intake notice. Keep the
+log accessible in Defense with no light-show requirement.

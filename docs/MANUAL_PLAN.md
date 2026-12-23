@@ -346,3 +346,8 @@ evacuation window.
 Document the course choice, the difference between hovering and a
 free-space harvesting station, the effect of working distance on heat,
 the matching tank and the separate stop order. Use the live distances.
+
+### 10.14. A missing sun
+
+Explain the live collection trace, tank headroom, interruption and
+where to read the confirmed loss. Scope loss alone proves nothing.

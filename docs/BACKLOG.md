@@ -99,6 +99,9 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O2-19"></a>
 - [~] O2.19 · Stellar working distance and warnings under FLIGHT §17, GAME_BOOK §22, DAT §14.16, ANIMATION §2, DESIGN_SYSTEM_APP §14.34 and MANUAL_PLAN §10.13.
 
+<a id="O2-20"></a>
+- [~] O2.20 · Confirmed Starfall under FLIGHT §18, GAME_BOOK §22, DAT §14.17, ANIMATION §5, DESIGN_SYSTEM_APP §14.35, AUDIO_PLAN §10 and MANUAL_PLAN §10.14.
+
 <a id="O6-18"></a>
 - [x] O6.18 · Proposed mixed-crew supply study under OVERHAUL §O6.18, GAME_BIBLE §3, GAME_BOOK §12, DESIGN_GUIDE §4.2 and BALANCE_LOG round 17.
 

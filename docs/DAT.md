@@ -884,3 +884,14 @@ other than its named local development proof database, change regular
 generation, expose the reserve, create a test endpoint or alter a
 player command. Run the existing scheduler. Show its use separately
 from any ordinary fresh-universe proof or economic comparison.
+
+### 14.17. Personal Starfall reports
+
+Use the existing private hazard ledger. Keep the star identifier
+as incident reference, with a stable title and personalized counts.
+Return recent authorized event identifiers with the viewer’s chart,
+never a global incident list or stellar stock. The first chart read
+is a baseline. A subsequent loss of a star contact with the same
+identifier and a new report triggers the local effect once. Cope with
+a stale read on either side of the change and skip replay on re-entry.
+The durable Defense receipt remains available.
