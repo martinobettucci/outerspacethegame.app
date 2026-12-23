@@ -1071,3 +1071,12 @@ Next to the current embark order, flag an imminent abandonment from
 the total, with an explicit confirmation covering loss of ownership
 and governors. Keep focus and Escape in the existing ship console.
 Show the same condition on reloading or changing the manifest.
+
+### 14.27. A contact moved while reviewing
+
+O2 / O5. The cost and plotted endpoint on the course dialog refer to
+the same position. If the chart updates either end for a mobile world,
+withdraw Launch and ask for another selection, including the keyboard
+route. Server refusal at the instant of departure keeps resources
+untouched, reports the reason, and refreshes the available positions.
+Never show incoming coordinates of a contact that has left sight.

@@ -6357,3 +6357,12 @@ avant de modifier la mécanique.
 Le cas limite 0,31 enfant + 0,69 adulte passe à 1,001 en un jour sans
 naissance. L'arrondi des parts doit conserver le total. La confirmation
 de départ s'applique au monde précis vérifié sous verrou.
+
+### 2026-12-23 · O2 et O5 · Vérification des coordonnées de vol
+
+La lecture croisée du vol et de la manœuvre a révélé quatre limites.
+Un identifiant de porte pouvait servir à viser un monde perdu de vue,
+un départ suivre une destination déplacée pendant la revue, une sortie
+de soute contourner la distance minimale et une porte disperser une
+flotte au-delà du bord. Contrats de position, de visibilité, de largage
+et de dispersion inscrits avant correction.

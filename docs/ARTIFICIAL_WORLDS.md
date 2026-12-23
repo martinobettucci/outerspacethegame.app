@@ -134,3 +134,27 @@ Quote the actual distance, burn, risk and time. No micro-jump from
 orbit or a berth. Show a missed fixed-coordinate approach in the
 flight briefing for mobile targets. A recovered wreck without a berth
 is idle in free space, with no residual world access.
+
+## 6. Holding the plotted position
+
+A gate relation or an old chart can remember an identifier. Neither grants
+perpetual tracking of a mobile endpoint. For a named artificial destination
+require present chart visibility, including genuine live sharing. A lost
+contact gets the same response as a missing body, before any cost, coordinate
+or other condition is returned. A fixed free-space point remains a legal
+order within the ordinary navigation limits.
+
+Bind the destination coordinates to the reviewed order and the departure
+coordinates to a reviewed berth. Check both again under the same ordered
+world locks used for launch. An order for a mobile destination or from a
+mobile berth cannot omit the corresponding reviewed position. A difference
+voids the order with no launch, detachment, fuel use or payment. A guest
+casting off from a moving carrier still departs at the carrier's true
+position as described in FLIGHT §9. The short approach applies only to
+a vessel already unbound in free space when the order begins.
+
+A scattered gate exit near a map boundary reflects the offending component
+of the sampled direction inward from the endpoint. Keep the sampled radius,
+the common position for passengers and the open upper edge of the galaxy.
+Test both edges, crossed departure and arrival, two browsers reviewing the
+same trip, a withdrawn share and an attached visitor.

@@ -782,3 +782,13 @@ Check receipts before position-dependent errors, serialize departures
 with world movement, and retain an increasing starting revision across
 completed hulls. See ARTIFICIAL_WORLDS §5. A ship recovered in space
 loses its obsolete hover link on seizure.
+
+### 14.11. Launch and gate endpoint positions
+
+O2 / O5. The public move endpoint accepts a reviewed departure point
+(`from`) and for an identified destination its corresponding chart point
+(`to`). Refuse an absent point on its mobile side. Resolve named worlds
+in stable id order before hulls. Recheck the berth, authority, sight,
+boundaries and distance before committing to a departure. Retain the
+special live release calculation for a guest aboard a flying ship. Gate
+dispersion stays within the valid half-open square even at an edge.

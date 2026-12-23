@@ -265,3 +265,10 @@ Show how the three age classes combine for the last resident.
 Warn before the final departure. Explain that the empty world can be
 settled again, including surviving buildings and learned technology.
 Preserve separate death and exodus histories.
+
+### 10.5. Mobile contacts
+
+Name the two moments at which a changing position matters, while reviewing
+a course and after departure. Explain that new orders require current sight
+of a mobile world. A gate can deliver the fleet near the updated position.
+Record this in the flight section as well as on the orbital page.
