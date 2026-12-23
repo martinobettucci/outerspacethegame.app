@@ -461,3 +461,34 @@ party after transfer of title or loss of the host. Check the last
 payment under a changed workforce, stopped and moving services,
 wear in and out of a field, loads competing with refits and guests
 present at, and after, depletion in development regression tests.
+
+### 14.5 · Escort and passage decisions
+
+For a transport carrying settlers, the trip ends over the selected
+planet. Prevent a mid-flight transfer into the void while a passenger
+manifest belongs to that leg. This applies to direct departure as well
+as separation. Unloaded guests retain their regular mid-flight release.
+Show all attached passenger manifests on the course review. Gate scatter
+is an open-space destination. No settler crossing. A craft inside the
+hangar travels as stowed cargo. Exterior escorts must detach and request
+their own slot under the one-ship-per-tick and toll rules. Synchronise
+the contents of the hangar on exit, even before a later launch.
+
+While attached, use the daily shipboard census under W8, including for
+guests present at the first census after boarding. Bill the carrier
+for whole guest rations and individual escort fuel only after residents.
+When a complete ration cannot be served, charge that day's deficit to
+the guest's own stores at its actual crew rate. If the guest cannot
+cover even one census it loses its crew at that census, subject to the
+same legacy oxygen and cryo rules. Empty crew positions do not eat.
+Charge a shorted escort its own idle fuel for that day. If even that
+is insufficient, leave it stranded at the convoy's true position and
+arm the ordinary distress clocks. An exhausted guest cannot clear
+an already due alarm by changing state. Keep residents, pilot stores,
+and provisions of stowed hulls separate. Tell the owner how the
+fallback works and when to stock or transfer.
+
+At inspection distance show the occupied side of the flying docks by
+default. Display whole counts adding up to the total aboard and the
+actual supply names and instalment amounts. Do not lose fractional
+people from the simulation or round a workshop debit to tenths.

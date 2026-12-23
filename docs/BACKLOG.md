@@ -38,7 +38,7 @@ and W/R rows remain the inventory for individual mechanics.
 - [~] **O2 — Logistics and discovery.** P1–P4, W6, W9f, R3–R7, GB §§4–10,
   14–15, 18–22. See [Flight](FLIGHT.md) for crewing, rescue, discovery,
   the colony bootstrap, return supplies (§10), the mass and fuel rules (§12),
-  rendezvous (§13), carrier supply, delivery and convoy risks (§§14–14.4).
+  rendezvous (§13), carrier supply, delivery, convoy risks and gate passage (§§14–14.5).
 <a id="O3"></a>
 - [~] **O3 — Diplomacy and exchange.** P4, GB §§5, 9, 11–13, 19, 23,
   DG §§4, 6, 11–12, 15, 18. Includes protection of transfers.

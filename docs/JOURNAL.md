@@ -6004,3 +6004,13 @@ Conserver les décimales du recensement et ne libérer que des postes
 entiers. Rejouer le même dernier paiement sans toucher à la partie.
 Étendre les règles existantes aux passagers, invités privés de stock
 et escorte exposée, y compris pendant une pose (FLIGHT §§14.3–14.4).
+
+## 2026-12-23 — O2, volant et escorte à l’échéance quotidienne
+
+Le premier convoi au clavier confirme l’amarrage, la sortie en espace
+libre et l’escorte après livraison. Une escorte vole à l'extérieur et
+paie sa propre traversée de portail. Les coques à l’intérieur restent
+dans les hangars. La dispersion interdit les passagers en migration.
+Conserver le bilan quotidien W8 même en cas de perte du dernier
+habitant, et prélever les réserves individuelles si le bord manque de
+vivres. Choix explicités dans FLIGHT §14.5.
