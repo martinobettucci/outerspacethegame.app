@@ -492,3 +492,25 @@ At inspection distance show the occupied side of the flying docks by
 default. Display whole counts adding up to the total aboard and the
 actual supply names and instalment amounts. Do not lose fractional
 people from the simulation or round a workshop debit to tenths.
+
+## 15. Recovery authority
+
+O2, O6. GAME_BOOK §§4, 6, 22. DESIGN_GUIDE §§3.5, 8.8, 10.4.
+An attempt may reference only a contact still visible to the acting
+player at command time. A disappeared contact, an unseen contact and
+an unknown identifier give the same refusal and no ranging information.
+Use the same observed area as the chart. Retain the selected wreck
+identifier on the approach and show the name and short code of every
+reachable wreck. Never silently substitute a nearer or newly arrived
+contact. Identification only encodes what the commander can see.
+The authorized claim still uses the full identifier, locked owner,
+equipment, status and radius. Recheck on completion.
+
+Prefer a working rescue vessel over one that first needs an intervention.
+A stopped, equipped ship already in range can use the appropriate
+recovery command. A distant ship needs a crew and the ability to depart.
+If no action is immediately available, direct the captain to the current
+obstacle. A cancelled line has no effect after its deadline. Exercise
+interruption and independent recoveries of named near-duplicates.
+Check the actual contents of the hold after reconnecting and the
+dimensions of each window used for proof.

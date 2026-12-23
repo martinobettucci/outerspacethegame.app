@@ -87,6 +87,9 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O1-30"></a>
 - [~] O1.30 · First-hour instruments under FIRST_HOUR §§1–2, DESIGN_GUIDE §17, DESIGN_SYSTEM_APP §14.30, MANUAL_PLAN §10.8 and DAT §14.12.
 
+<a id="O2-16"></a>
+- [~] O2.16 · Recovery authority and disambiguation under FLIGHT §15, OVERHAUL §O6.16, DESIGN_SYSTEM_APP §14.31, MANUAL_PLAN §10.9.
+
 ## P0 — Préproduction
 
 ### P0.1 Design canon

@@ -1143,3 +1143,12 @@ not steal focus from an active gesture or an order. Include a progress
 indicator, one useful next action, the current observation, an optical
 illustration where appropriate and a way to recall previous lessons.
 Respect reduced motion and keyboard use. See FIRST_HOUR §§1–2.
+
+### 14.31. Unambiguous salvage
+
+In a group of distressed contacts, list the observed call signs at
+the point of decision. Carry the reviewed signal through the flight.
+Use a visible mark to distinguish it and let the player choose an
+alternative explicitly. A vanished target must not move a pending
+activation to a different hull. Preserve keyboard access at compact
+width and provide a textual result with reduced motion.

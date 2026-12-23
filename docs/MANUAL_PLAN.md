@@ -296,3 +296,9 @@ use of the on-board observations. For automated circuits, explain the
 exact operations on board, which cargo can be spent, when a service can
 refuse, conditions for a missed stop and what happens to a paid leg if
 the programme stops. Keep manual controls discoverable.
+
+### 10.9. Confirmation on station
+
+Explain how to match the ship's short code to the distress receiver,
+find the recovered hull in Fleet, identify nearby alternatives and
+read the outcome of an interrupted claim.

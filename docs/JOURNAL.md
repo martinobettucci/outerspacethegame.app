@@ -6466,3 +6466,13 @@ de calcul, d’interface, de tests et de documentation sont répartis
 par contrat. Les observations ne doivent jamais rendre visibles des
 faits cachés par le brouillard de guerre. Les écritures transactionnelles
 auront leur propre spécification de schéma avant toute migration.
+
+### 2026-12-23 · Vérification de l’identité à la prise en charge
+
+La revue du trajet de récupération relève une distance communiquée pour
+une cible hors champ, une sélection automatique de la plus proche
+épave et des contrôles de tonnage et de largeur trop faibles. Ouverture
+de O2.16 pour vérifier la visibilité au moment de la commande,
+présenter les indicatifs disponibles et prouver le choix. Le second
+essai dit compact a réellement utilisé 1 366 × 840 et ne compte donc
+pas comme preuve du mode réduit.
