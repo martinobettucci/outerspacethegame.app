@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 /** @spec docs/BACKLOG.md#O2-22 | docs/FLIGHT.md §19.1 | docs/GAME_BOOK.md §8/22/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/ANIMATION.md §5.2 | docs/DESIGN_SYSTEM_APP.md §14.37 | docs/MANUAL_PLAN.md §10.16 */
 /** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
 import {noxWearPerDay} from '@atg/shared'
@@ -31,7 +32,9 @@ import {
   fleeAlarmFraction,
   UNIVERSE_SIZE_PC,
 } from '@atg/shared';
-import { api, type GalaxyBody, type ShipView } from '../api';
+import {PortClearance} from './PortClearance'
+import {dockForecast} from './dockForecast'
+import { api, type GalaxyBody, type ShipView, type PlanetDocks } from '../api';
 import { formatWallTime } from '../hooks/useGameClock';
 import { useAppState } from '../state';
 import { hullPortrait } from '../scenes/three/VesselStage';
@@ -62,6 +65,7 @@ export function flightReading(s: ShipView, bodies: GalaxyBody[], portStock = 0, 
 }
 
 export function CourseReview({
+  lang='en',
   ship,
   fleet,
   target:chosen,
@@ -71,6 +75,7 @@ export function CourseReview({
   launch,
   back,
 }: {
+  lang?:'en'|'fr';
   ship: ShipView;
   fleet: ShipView[];
   target: CourseTarget;
@@ -106,6 +111,24 @@ export function CourseReview({
   const port = bodies.find((b) => b.id === ship.dockedBodyId && b.owned && ship.tankU > 0);
   const [reservoir, setReservoir] = useState<number | null>(null);
   const [unknown, setUnknown] = useState(false);
+  const [berths,setBerths]=useState<{id:string,docks:PlanetDocks|null}>()
+  const [arrivals,setArrivals]=useState<{id:string,docks:PlanetDocks|null}>()
+  const arrival=body?.owned&&body.bodyType==='planet'&&body.climate!=='poison'?body.id:undefined
+  useEffect(()=>{
+    if(!arrival)return
+    let live=true
+    const refresh=async()=>{
+      try{
+        const p=await api.planet(arrival)
+        if(live)setArrivals({id:p.id,docks:p.docks})
+      }catch{if(live)setArrivals(undefined)}
+    }
+    void refresh()
+    const timer=setInterval(refresh,5000)
+    return ()=>{live=false;clearInterval(timer)}
+  },[arrival])
+  const berth=port&&berths?.id===port.id?dockForecast(ship,berths.docks,'departure'):null
+  const targetDock=arrival&&arrivals?.id===arrival?dockForecast(ship,arrivals.docks,'arrival'):null
   useEffect(() => {
     if (!port) return;
     let live = true;
@@ -114,11 +137,12 @@ export function CourseReview({
         .planet(port.id)
         .then((p) => {
           if (!live) return;
+          setBerths({id:p.id,docks:p.docks})
           setReservoir(p.stock['fuel_' + ship.fuelType]?.amount ?? 0);
           setUnknown(false);
         })
         .catch(() => {
-          if (live) setUnknown(true);
+          if (live){ setUnknown(true); setBerths(undefined) }
         });
     void load();
     const id = setInterval(load, 5000);
@@ -333,6 +357,20 @@ export function CourseReview({
             </div>
           )}
         </div>
+        {([berth,targetDock] as const).map(f=>{
+          if(!f)return null
+          const departure=f.role==='departure'
+          const where=(departure?port?.name:body?.name)??''
+          const fr=lang==='fr'
+          const title=departure?(fr?'Quai de retour':'Return dock'):(fr?'Quai d’arrivée':'Arrival dock')
+          const size=f.hull.toUpperCase()
+          const state=f.state==='too-small'?(fr?'Coque '+size+' · Astroport N'+f.minLevel+' minimum':'Hull '+size+' needs spaceport L'+f.minLevel+' or better'):
+            f.state==='full'?(fr?'Complet':'Compatible docks full'):(fr?'Gabarit compatible':'Fits current port')
+          return <details key={f.role} className="dock-observation" data-alert={f.state!=='ok'||undefined}>
+           <summary>{title} · {where} · {state}{f.state!=='ok'&&(fr?' · Prévoir le survol':'. Plan to hover.')}</summary>
+           <PortClearance destination={where} lang={lang} {...f}/>
+          </details>
+        })}
         {guests.length > 0 && (
           <p>
             Flying docks · {guests.length - escorts} berthed · {escorts} escorting

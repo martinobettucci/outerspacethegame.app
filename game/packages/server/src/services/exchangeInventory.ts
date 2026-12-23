@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 /** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
 import { display,stored } from '../observatory/clocks.js';
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1–§5 | docs/DESIGN_GUIDE.md §4.1, §6, §11.3–§12 */
@@ -220,7 +221,11 @@ export async function worldLot(
   if (lock) await assertWorldTransferable(c, world.id, nowMs);
   const title = await worldTitle(c, world.id);
   let blocked = titleRestriction(title, nowMs);
-  if (!blocked && (title?.worlds ?? 0) <= 1) blocked = 'Keep at least one inhabited world.';
+  if (!blocked && !world.awaiting_founders && !(await c.query(`SELECT 1 FROM bodies
+    WHERE owner_id=$1 AND body_type='planet' AND id<>$2 AND NOT awaiting_founders
+      AND population>=1-1e-9 AND climate IS DISTINCT FROM 'poison' LIMIT 1`,[seller,world.id])).rowCount) {
+    blocked = 'Keep at least one inhabited world.';
+  }
   if (world.owner_id !== seller) forbidden('Only the current owner can list a world.');
   if (bound || governors.some((g) => g.account_bound_until && ms(g.account_bound_until) > nowMs)) {
     blocked = 'A member of this government is still account-bound.';

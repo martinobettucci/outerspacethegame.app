@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 /** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
 /** @spec docs/BACKLOG.md#O2-20 | docs/FLIGHT.md §18 | docs/GAME_BOOK.md §21/§22 | docs/ANIMATION.md §5 | docs/DESIGN_SYSTEM_APP.md §14.35 | docs/DAT.md §14.17 | docs/MANUAL_PLAN.md §10.14 | docs/AUDIO_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O2-19 | docs/FLIGHT.md §17 | docs/GAME_BOOK.md §21/§22 | docs/ANIMATION.md §2 | docs/DESIGN_SYSTEM_APP.md §14.34 | docs/DAT.md §14.16 | docs/MANUAL_PLAN.md §10.13 */
@@ -72,6 +73,11 @@ try {
   }else if (career === 'evacuation') {
     const { seedEvacuation } = await import('./orbitalProof.js');
     await seedEvacuation(pool);
+  } else if (career === 'gate') {
+    const { seedGate } = await import('./gateProof.js');
+    const stage = process.argv[3] ?? 'link';
+    if (!['link', 'founders', 'short-pier'].includes(stage)) throw Error('Use link, founders or short-pier for the gate career.');
+    await seedGate(pool, false, false, stage!=='link',stage==='short-pier');
   } else if (career === 'carrier') {
     const { seedGate } = await import('./gateProof.js');
     await seedGate(pool, true);

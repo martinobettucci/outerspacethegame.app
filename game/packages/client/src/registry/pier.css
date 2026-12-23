@@ -1,0 +1,410 @@
+/* @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
+.pier {
+  --pier-abyss: #04141a;
+  --pier-hull: #0a2229;
+  --pier-groove: #020b0e;
+  --pier-edge: #2b5a61;
+  --pier-ink: #d9f5ee;
+  --pier-dim: #93b9b6;
+  --pier-glow: #74f7c9;
+  --pier-amber: #ffc46b;
+  --pier-red: #ff9c8f;
+
+  container: pier / inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.875rem;
+  box-sizing: border-box;
+  padding: 0.875rem;
+  border: 1px solid var(--pier-edge);
+  border-radius: 0.5rem;
+  background: radial-gradient(120% 60% at 50% 0%, #0d3037 0%, transparent 70%), var(--pier-abyss);
+  color: var(--pier-ink);
+  font-size: 0.875rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.pier *,
+.pier *::before,
+.pier *::after {
+  box-sizing: border-box;
+}
+
+.pier :where(h3, h4, p, dl, dd, ol, ul, fieldset, legend) {
+  margin: 0;
+  padding: 0;
+}
+
+.pier-title {
+  color: var(--pier-glow);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  text-shadow: 0 0 0.75em rgb(116 247 201 / 40%);
+}
+
+.pier-intro {
+  color: var(--pier-dim);
+}
+
+.pier-intro strong {
+  color: var(--pier-ink);
+}
+
+.pier-subtitle {
+  color: var(--pier-dim);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.pier-companions {
+  min-inline-size: 0;
+  border: 0;
+}
+
+.pier-companions > .pier-subtitle {
+  margin-block-end: 0.5rem;
+}
+
+.pier-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.5rem;
+  list-style: none;
+}
+
+/* Berths */
+
+.pier-berth {
+  position: relative;
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid var(--pier-edge);
+  border-radius: 0.375rem;
+  background: var(--pier-hull);
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease;
+}
+
+.pier-berth[data-aboard='true'] {
+  border-color: var(--pier-glow);
+  background: #0d2c31;
+}
+
+.pier-berth-head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-block-size: 2rem;
+}
+
+.pier-tag {
+  color: var(--pier-glow);
+  font-size: 0.8125rem;
+}
+
+.pier-hull {
+  min-inline-size: 0;
+}
+
+label.pier-hull {
+  flex: 1;
+  cursor: pointer;
+}
+
+/* The whole berth answers to its own label. */
+label.pier-hull::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+.pier-name {
+  font-weight: 600;
+}
+
+.pier-tail {
+  color: var(--pier-dim);
+  font-family: ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace;
+  font-size: 0.8125rem;
+}
+
+/* Engraved toggle, still a native checkbox */
+
+.pier-toggle {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  inline-size: 2.75em;
+  block-size: 1.5em;
+  margin: 0;
+  appearance: none;
+  border: 1px solid #5d8d92;
+  border-radius: 0.75em;
+  background: var(--pier-groove);
+  box-shadow:
+    inset 0 2px 4px rgb(0 0 0 / 80%),
+    0 1px 0 rgb(217 245 238 / 14%);
+  font-size: 1rem;
+  cursor: pointer;
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease;
+}
+
+.pier-toggle::before {
+  position: absolute;
+  inset-block: 0.1875em;
+  inset-inline-start: 0.1875em;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: linear-gradient(#b9d3d1, #678c8d);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 80%);
+  content: '';
+  transition:
+    transform 160ms ease,
+    background-color 160ms ease;
+}
+
+.pier-toggle:checked {
+  border-color: var(--pier-glow);
+  background: #0f5745;
+}
+
+.pier-toggle:checked::before {
+  background: var(--pier-glow);
+  box-shadow: 0 0 0.625em rgb(116 247 201 / 70%);
+  transform: translateX(1.25em);
+}
+
+/* Readings */
+
+.pier-cohorts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.pier-cell dt,
+.pier-reading dt {
+  color: var(--pier-dim);
+  font-size: 0.8125rem;
+}
+
+.pier-cell dd,
+.pier-reading dd {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.pier-tally {
+  display: grid;
+  gap: 0.625rem;
+  padding: 0.75rem;
+  border-radius: 0.375rem;
+  background: var(--pier-groove);
+  box-shadow:
+    inset 0 2px 8px rgb(0 0 0 / 70%),
+    0 1px 0 rgb(217 245 238 / 10%);
+}
+
+.pier-readings {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.25rem 1.5rem;
+}
+
+.pier-reading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 0.75rem;
+}
+
+.pier-reading dd {
+  color: var(--pier-glow);
+  text-align: end;
+}
+
+.pier-readings[data-short='true'] dd {
+  color: var(--pier-amber);
+}
+
+.pier-gauge {
+  block-size: 0.375rem;
+  overflow: hidden;
+  border-radius: 0.1875rem;
+  background: #12363c;
+}
+
+.pier-gauge::before {
+  display: block;
+  block-size: 100%;
+  background: var(--pier-glow);
+  content: '';
+  transform: scaleX(var(--pier-fill, 0));
+  transform-origin: left;
+  transition: transform 240ms ease;
+}
+
+.pier-gauge[data-short='true']::before {
+  background: var(--pier-amber);
+}
+
+/* Verdict and notices */
+
+.pier-verdict {
+  font-weight: 600;
+}
+
+.pier-verdict[data-state='ready'] {
+  color: var(--pier-glow);
+}
+
+.pier-verdict[data-state='short'],
+.pier-verdict[data-state='busy'] {
+  color: var(--pier-amber);
+}
+
+.pier-verdict[data-state='fault'],
+.pier-notice[data-notice='failed'] {
+  color: var(--pier-red);
+}
+
+/* Kept in the tree while empty so that screen readers hear it fill. */
+.pier-notice:empty {
+  margin-block-start: -0.875rem;
+}
+
+/* Review and actions */
+
+.pier-review {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid var(--pier-glow);
+  border-radius: 0.375rem;
+  background: #0b2d2e;
+  animation: pier-surface 180ms ease-out;
+}
+
+.pier-review-title {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.pier-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 0.75rem;
+}
+
+.pier-line-count {
+  font-variant-numeric: tabular-nums;
+}
+
+.pier-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.5rem;
+}
+
+.pier-button {
+  min-block-size: 2.75rem;
+  padding: 0.5rem 0.875rem;
+  border: 1px solid #5d8d92;
+  border-radius: 0.375rem;
+  background: var(--pier-hull);
+  color: var(--pier-ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 160ms ease;
+}
+
+.pier-button:hover {
+  background: #14383f;
+}
+
+.pier-button-go {
+  border-color: var(--pier-glow);
+  background: var(--pier-glow);
+  color: #03201a;
+}
+
+.pier-button-go:hover {
+  background: #a5ffdf;
+}
+
+.pier-button[aria-disabled='true'] {
+  border-color: var(--pier-edge);
+  background: var(--pier-hull);
+  color: var(--pier-dim);
+  cursor: not-allowed;
+}
+
+.pier :is(.pier-toggle, .pier-button, .pier-review, .pier-notice):focus-visible {
+  outline: 2px solid var(--pier-ink);
+  outline-offset: 3px;
+}
+
+@keyframes pier-surface {
+  from {
+    opacity: 0;
+    transform: translateY(0.375rem);
+  }
+}
+
+@container pier (min-width: 26rem) {
+  .pier-readings {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pier-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pier *,
+  .pier *::before,
+  .pier *::after {
+    animation: none;
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .pier-toggle {
+    inline-size: 1.25em;
+    block-size: 1.25em;
+    appearance: auto;
+  }
+
+  .pier-toggle::before {
+    content: none;
+  }
+
+  .pier-berth[data-aboard='true'] {
+    border-color: Highlight;
+  }
+
+  .pier-gauge {
+    border: 1px solid CanvasText;
+  }
+
+  .pier-gauge::before {
+    background: Highlight;
+    forced-color-adjust: none;
+  }
+
+  .pier-button[aria-disabled='true'] {
+    border-color: GrayText;
+    color: GrayText;
+  }
+}

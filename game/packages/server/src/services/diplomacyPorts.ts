@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 /** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §2–5/§9 | docs/FLIGHT.md §14 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §7 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
@@ -164,6 +165,8 @@ export async function checkBerth(
 ) {
   await assertShipFree(client, ship.id);
   await assertOffSiege(client, bodyId);
+  if((await client.query("SELECT 1 FROM bodies WHERE id=$1 AND climate='poison'",[bodyId])).rowCount)
+    throw new CommandError('not_available','Toxic atmosphere. Remain in orbit.');
   const { ports, visitor, admission } = await dockingBay(client, bodyId, ship.owner_id);
   const perks = await privilegesAt(client, bodyId, visitor.ownerId);
   if (!visitor.owner && !launching) {

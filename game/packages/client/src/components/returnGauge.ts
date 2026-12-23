@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 /** @spec docs/BACKLOG.md#O2-22 | docs/FLIGHT.md §19.1 | docs/GAME_BOOK.md §8/22/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/ANIMATION.md §5.2 | docs/DESIGN_SYSTEM_APP.md §14.37 | docs/MANUAL_PLAN.md §10.16 */
 import {
   NOX_MATERIAL,
@@ -14,7 +15,7 @@ import type { GalaxyBody, ShipView } from '../api';
 
 type Shelter = Pick<
   GalaxyBody,
-  'id' | 'name' | 'x' | 'y' | 'owned' | 'bodyType' | 'annihilated' | 'climate' | 'artificial'
+  'id' | 'name' | 'x' | 'y' | 'owned' | 'bodyType' | 'annihilated' | 'climate' | 'artificial' | 'awaitingFounders'
 >;
 type Rig = Pick<
   ShipView,
@@ -62,6 +63,7 @@ export function returnGauge(s: Rig, chart: readonly Shelter[], orderT: number, a
     if (
       !candidate.owned ||
       candidate.annihilated ||
+      candidate.awaitingFounders ||
       candidate.artificial ||
       candidate.bodyType !== 'planet' ||
       candidate.climate === 'poison' ||

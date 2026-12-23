@@ -6951,3 +6951,63 @@ list of results share an owner. The first occupation of an empty,
 landable title needs real passengers, their crossing and supplies.
 There is no transfer of real funds and no remote payment service.
 See the recorded interpretations in OPTIONAL_SERVICES §5.
+
+## 2026-12-23 — O5.5 · World charters and first residents
+
+R opens the development registry. A private quote expires on the
+real clock, independently of the sector. A guarded approval simulates
+payment locally. There are no provider calls, real funds, wallets,
+third-party events or remote endpoints. Preserve both the base draw
+and raised grade. Revalidate the player, universe, order, terms,
+currency, location and receipt. Place the whole set under the spawn
+lock. Restart the pending step after rollback. Migration 081 keeps
+each outcome and marks the waiting holdings. The player supplies
+the people and goods. No port, building, stock, technology, module
+or ship is supplied on receipt or first settlement. Retain the
+transport and its crew. Do not start a population clock while the
+site is waiting. The remaining ban on landing on poison worlds also
+covers automatic port operations.
+
+The registered player may inspect the original slip, probabilities,
+map and surface. Only currently entitled viewers can see the live
+projection. The single-read snapshot, owner controls, combined
+oxygen bill including ships, expiry date, strict POST query checks,
+cross-window refresh, older receipt retention and focus fixes follow
+the server and interface reviews. The forecast for a return to a
+spaceport now applies the actual admission calculation by hull size,
+including a port constructed after a larger grounded ship.
+Do not guarantee a later landing on the basis of present occupancy.
+
+Development observations. The main database was backed up at 080,
+migrated through 081 and rechecked with a no-op run. Counts for
+players, ships, bodies, buildings, events and bulletins stayed
+3, 6, 23, 10, 10 and 0. No preproduction or production application.
+Unit and compilation run title-bundle-b passed 1,329 shared, 645
+server and 3,004 client tests. The main Vite chunk remains large
+(854.50 kB gzip). Server title-db-all-a passed 612 tests at ×1,
+the subsequent grant audit passed the two focused suites (12 at
+×1), and title-critical-e passed 121 at ×3600. Round 22 documents
+distribution and passenger outcomes.
+
+Ordinary controls from the home page with test endpoints off.
+registry_2 and registry_7, ×3600, and registry_3, ×1 compact and
+reduced motion, exercised cancellation, an armed but unconfirmed
+quote, reconnect, five reviews, chart location, P and the archive.
+registry_6 used two open windows, one confirmed order and 25
+cancellations. After logout and login it reopened the earlier page,
+retained the original receipt through refresh and followed it with
+Shift+Tab and Enter. gate_14 returned to a paid medium berth after
+settling Saxa. gate_15 reproduced the forecast short berth and
+specific ordinary refusal, with no exception for another error.
+gate_16 delivered oxygen from the starting hauler to cold Thoke.
+All three checked the colony after reconnection. gate_17 also saw
+Numith change in an independent open survey. Its browser report
+passed, but the outer command returned 143. Repeat that observation
+during the next trip before relying on its launcher result.
+
+The registry uses the officer scene documented in ART_DIRECTION,
+a navigable orbital survey with physical sextant and small landing
+craft, the ship's passenger desk, a manually armed receipt, a
+reduced-motion path and a paper archive. The setting is optional,
+disabled outside the explicit local guard. The live Player Codex
+and README cover controls and local replay.

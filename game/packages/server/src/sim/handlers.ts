@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 /** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
 import {noxPull} from '../services/nox.js'
 /** @spec docs/BACKLOG.md#O2-20 | docs/FLIGHT.md §18 | docs/GAME_BOOK.md §21/§22 | docs/ANIMATION.md §5 | docs/DESIGN_SYSTEM_APP.md §14.35 | docs/DAT.md §14.17 | docs/MANUAL_PLAN.md §10.14 | docs/AUDIO_PLAN.md §10 */
@@ -874,7 +875,7 @@ export const popDaily: EventHandler = async (client, event) => {
   if (!bodyId) return;
   const nowMs = event.dueAt.getTime();
   const snap = await recomputePlanetRates(client, bodyId, nowMs);
-  if (!snap || !snap.ownerId) return;
+  if (!snap || !snap.ownerId || snap.awaitingFounders) return;
 
   const medicineSupplied = hasFullMedicineSupply(
     snap.rates.popConsumption.medicine,
@@ -1787,7 +1788,7 @@ export function survivalLow(timeScale: number): EventHandler {
     // A competing Nox pay-out may stop every ship at this seam.
     // Order world locks just like dispatchFlight, then recheck the ship.
     await client.query(`SELECT b.id FROM ships s JOIN bodies b ON b.id=s.hover_body_id OR b.id=(
-      SELECT h.id FROM bodies h WHERE h.owner_id=s.owner_id AND h.body_type='planet'
+      SELECT h.id FROM bodies h WHERE h.owner_id=s.owner_id AND h.body_type='planet' AND NOT h.awaiting_founders AND h.climate IS DISTINCT FROM 'poison'
       ORDER BY (h.x-s.x)^2+(h.y-s.y)^2,h.id LIMIT 1)
       WHERE s.id=$1 AND s.flee_armed AND s.nox_work IS NOT NULL ORDER BY b.id FOR UPDATE OF b`,[shipId])
     const { rows: ships } = await client.query(
@@ -1800,7 +1801,7 @@ export function survivalLow(timeScale: number): EventHandler {
     const nowMs = event.dueAt.getTime();
     const { rows: homes } = await client.query(
       `SELECT id, x, y FROM bodies
-       WHERE owner_id = $1 AND body_type = 'planet'
+       WHERE owner_id = $1 AND body_type = 'planet' AND NOT awaiting_founders AND climate IS DISTINCT FROM 'poison'
        ORDER BY (x - $2)^2 + (y - $3)^2,id LIMIT 1`,
       [ship.owner_id, ship.x, ship.y],
     );

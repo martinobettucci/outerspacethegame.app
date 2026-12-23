@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 /** @spec docs/BACKLOG.md#O1-30 | docs/FIRST_HOUR.md §1–2 | docs/GAME_BOOK.md §0/4/19 | docs/DESIGN_GUIDE.md §17/19 | docs/DESIGN_SYSTEM_APP.md §14.30 | docs/MANUAL_PLAN.md §10.8 | docs/DAT.md §14.12 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–7 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @spec docs/BACKLOG.md#O3 | docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/EXCHANGE.md §1–§6 | docs/DIPLOMACY.md §1–§6 | docs/DAT.md §13 */
@@ -14,6 +15,7 @@ import {
   useEffect,
   useMemo,
   useState,
+  useRef,
   type ReactNode,
 } from 'react';
 import { api, type Me } from './api.js';
@@ -21,6 +23,7 @@ import { api, type Me } from './api.js';
 export type View =
   | { kind: 'galaxy'; fleet?: boolean; shipId?: string; bodyId?: string }
   | { kind: 'planet'; planetId: string; guide?:'telescope'|'curve'|'farm'|'mine'|'home'|'probe_pad'|'crew' }
+  | { kind:'registry'; world?:string }
   | { kind: 'comms'; tab?: 'signals' | 'tables' | 'charters' | 'charts' | 'access'; bodyId?: string }
   | { kind: 'combat'; shipId?: string; bodyId?: string; tab?: 'contacts' | 'garrison' | 'reports' }
   | { kind: 'market'; tab?: 'recruit'; returnShipId?: string };
@@ -41,13 +44,18 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   const [authChecked, setAuthChecked] = useState(false);
   const [view, setView] = useState<View>({ kind: 'galaxy' });
 
+  const refreshVersion=useRef(0)
   const refreshMe = useCallback(async () => {
+    const version=++refreshVersion.current
     try {
-      setMe(await api.me());
-    } catch {
-      setMe(null);
+      const current=await api.me()
+      if(version===refreshVersion.current)setMe(current)
+    } catch (reason) {
+      // A dropped refresh does not establish that the account signed out.
+      // Keep the crew on their current screen unless authentication failed.
+      if (version===refreshVersion.current && (reason as {status?:number})?.status===401) setMe(null);
     } finally {
-      setAuthChecked(true);
+      if(version===refreshVersion.current)setAuthChecked(true);
     }
   }, []);
 
@@ -57,6 +65,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
 
   const logout = useCallback(async () => {
     await api.logout();
+    ++refreshVersion.current
     setMe(null);
     setView({ kind: 'galaxy' });
   }, []);

@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
+import {localRegistry,registerLocalRegistry} from './registry.js'
 /** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
 import {startWinch,stopWinch} from '../services/nox.js'
 /** @spec docs/BACKLOG.md#O2-20 | docs/FLIGHT.md §18 | docs/GAME_BOOK.md §21/§22 | docs/ANIMATION.md §5 | docs/DESIGN_SYSTEM_APP.md §14.35 | docs/DAT.md §14.17 | docs/MANUAL_PLAN.md §10.14 | docs/AUDIO_PLAN.md §10 */
@@ -467,7 +469,8 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
   app.get('/me', async (req) => {
     const player = await requirePlayer(req);
     const { rows } = await deps.pool.query(
-      `SELECT id, name FROM bodies WHERE owner_id = $1 ORDER BY created_at`,
+      `SELECT id, name, awaiting_founders AS "awaitingFounders", climate='poison' AS orbital
+         FROM bodies WHERE owner_id = $1 ORDER BY awaiting_founders, (starter_primary AND starter_owner_id=$1) DESC NULLS LAST, created_at,id`,
       [player.id],
     );
     return {
@@ -477,6 +480,7 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
         politics: player.politics,
       },
       planets: rows,
+      localRegistry:localRegistry(deps.config),
       timeScale: deps.config.TIME_SCALE,
     };
   });
@@ -1021,6 +1025,7 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
     }
   };
 
+  registerLocalRegistry(app,deps.config,deps.pool,requirePlayer,wrap)
   registerFlightProgrammes(app, deps.pool, requirePlayer, wrap);
   registerDiplomacy(app, deps.pool, requirePlayer, wrap);
   registerCombatRoutes(app, deps.pool, requirePlayer, wrap);

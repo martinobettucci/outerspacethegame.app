@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 /** @spec docs/BACKLOG.md#O1-30 | docs/FIRST_HOUR.md §1–2 | docs/GAME_BOOK.md §0/4/19 | docs/DESIGN_GUIDE.md §17/19 | docs/DESIGN_SYSTEM_APP.md §14.30 | docs/MANUAL_PLAN.md §10.8 | docs/DAT.md §14.12 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P2.codex; docs/MANUAL_PLAN.md §2–§7. */
 /**
@@ -17,11 +18,13 @@ import '../styles/codex.css';
 
 export function Codex({
   initialSection,
+  registry=false,
   planetId = null,
   onWatch,
   onClose,
 }: {
   initialSection: CodexSectionId;
+  registry?:boolean;
   /** Planète actuellement ouverte (chapitres contextuels — bâtiments). */
   planetId?: string | null;
   onWatch?:()=>void;
@@ -48,7 +51,7 @@ export function Codex({
     };
   }, []);
   const sections = CODEX_SECTIONS.filter(
-    (s) => s.requires !== 'crusader' || hasCrusader,
+    (s) => (s.requires !== 'crusader' || hasCrusader) && (s.id!=='registry'||registry),
   );
   const section = sections.find((s) => s.id === active) ?? sections[0]!;
 

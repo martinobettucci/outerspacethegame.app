@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 /** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
 import { workingWorld,display } from '../observatory/clocks.js';
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–4 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
@@ -64,6 +65,8 @@ export interface ProductionSnapshot {
   artificial:boolean;
   bodyId: string;
   ownerId: string | null;
+  awaitingFounders?:boolean;
+  hoverOxygenT?:number;
   size: PlanetSize;
   quality: Quality;
   climate: Climate;
@@ -120,7 +123,7 @@ export async function loadProductionSnapshot(
 ): Promise<ProductionSnapshot | null> {
   const lock = opts.forUpdate ? ' FOR UPDATE' : '';
   const { rows: bodyRows } = await client.query(
-    `SELECT id, owner_id, size, quality, climate, tiles, population,
+    `SELECT id, owner_id, size, quality, climate, tiles, population, awaiting_founders,
             pop_children, pop_seniors, illness, pop_as_of, clock_deadlines,
             demo_counters, unemp_over_days, colonized_at, config
      FROM bodies WHERE id = $1 AND body_type = 'planet'${lock}`,
@@ -328,7 +331,7 @@ export async function loadProductionSnapshot(
   // Un monde sauvage ne produit jamais, même s'il conserve bâtiments et
   // données industrielles après extinction (BD). La propriété est le verrou
   // physique ; G ne vaut que pour un monde habité/administré.
-  const planetMultiplier = body.owner_id ? governance.g : 0;
+  const planetMultiplier = body.owner_id && !body.awaiting_founders ? governance.g : 0;
 
   const rates = computeRates({
     artificial,
@@ -356,6 +359,8 @@ export async function loadProductionSnapshot(
   return {
     bodyId,
     ownerId: body.owner_id,
+    awaitingFounders:body.awaiting_founders,
+    hoverOxygenT:hoverSurvivalNeeds.oxygen,
     artificial,
     size,
     quality,

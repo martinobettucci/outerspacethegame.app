@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 /** @spec docs/BACKLOG.md#O2-22 | docs/FLIGHT.md §19.1 | docs/GAME_BOOK.md §8/22/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/ANIMATION.md §5.2 | docs/DESIGN_SYSTEM_APP.md §14.37 | docs/MANUAL_PLAN.md §10.16 */
 /** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
 /** @spec docs/BACKLOG.md#O2-18 | docs/FLIGHT.md §16 | docs/GAME_BOOK.md §16/§21/§22 | docs/EXCHANGE.md §4–6 | docs/OBSERVATORY.md §4 | docs/MANUAL_PLAN.md §10.12 */
@@ -16,6 +17,7 @@
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–3 | docs/DAT.md §14 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §1/§19 */
 /** @spec docs/BACKLOG.md#O3 | docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/EXCHANGE.md §1–§6 | docs/DIPLOMACY.md §1–§6 | docs/DAT.md §13 */
 
+import {RegisteredPlanets} from './registeredPlanets'
 import { ExchangeCodexSection } from './exchange';
 import { diplomacySection } from './diplomacy';
 import { combatChapter, OrbitalRefit, VehicleFreight } from './combat';
@@ -47,6 +49,7 @@ export type CodexSectionId =
   | 'flight'
   | 'cargo'
   | 'exchange'
+  | 'registry'
   | 'diplomacy'
   | 'combat'
   | 'gear'
@@ -545,6 +548,7 @@ export const CODEX_SECTIONS: CodexSection[] = [
   { id: 'cargo', title: c.cargo.title, icon: <Boxes size={16} />, Body: CargoBody },
   { id: 'gear', title: c.gear.title, icon: <Wrench size={16} />, Body: GearBody },
   ExchangeCodexSection,
+  RegisteredPlanets,
   diplomacySection,
   combatChapter,
   { id: 'audio', title: c.audio.title, icon: <Volume2 size={16} />, Body: AudioBody },
@@ -568,6 +572,7 @@ export function defaultSectionFor(kind: View['kind']): CodexSectionId {
       return 'deposits';
     case 'combat':
       return 'combat';
+    case 'registry':return 'registry';
     case 'market':
       return 'exchange';
     case 'galaxy':

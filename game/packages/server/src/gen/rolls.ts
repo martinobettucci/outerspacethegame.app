@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
+import {worldCharter,GRADE_TICKETS,POISON_CHANCE} from '@atg/shared'
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P2 “Universe gen”/“Pocket luck”; docs/GAME_BOOK.md §2/§3/§22; docs/DESIGN_GUIDE.md §2.1/§2.2b. */
 /**
  * Rolls de génération des corps célestes — DESIGN_GUIDE §2.1.
@@ -33,16 +35,9 @@ export const CLIMATE_WEIGHTS: [Climate, number][] = [
   ['temperate', 0.4],
   ['hot', 0.25],
   ['cold', 0.25],
-  ['poison', 0.1],
+  ['poison', POISON_CHANCE],
 ];
-export const QUALITY_WEIGHTS: [Quality, number][] = [
-  ['F', 0.4],
-  ['E', 0.25],
-  ['D', 0.16],
-  ['C', 0.1],
-  ['B', 0.06],
-  ['A', 0.03],
-];
+export const QUALITY_WEIGHTS: [Quality, number][] = Object.entries(GRADE_TICKETS).map(([grade,count])=>[grade as Quality,count/100]);
 /** Tuiles par classe (canon GB §3). */
 export const TILE_RANGES: Record<PlanetSize, [number, number]> = {
   s: [4, 8],
@@ -110,19 +105,25 @@ function rollDeposits(
 
 /** Roll complet d'une planète depuis son seed (DG §2.1). */
 export function rollPlanet(seed: string): PlanetRoll {
+  return rollCharterPlanet(seed,null).planet
+}
+
+/** One planet stream per location, even when the ordinary roll is clamped. */
+export function rollCharterPlanet(seed:string,minimum:worldCharter.MinimumGrade|null):{planet:PlanetRoll;drawnGrade:Quality}{
   const stream = new SeededStream(seed, 'planet-roll');
   const size = pick(stream, SIZE_WEIGHTS);
   const climate = pick(stream, CLIMATE_WEIGHTS);
-  const quality = pick(stream, QUALITY_WEIGHTS);
+  const drawnGrade = pick(stream, QUALITY_WEIGHTS);
+  const quality = worldCharter.raiseToMinimum(drawnGrade, minimum)
   const [lo, hi] = TILE_RANGES[size];
   const tiles = climate === 'poison' ? 0 : stream.int(lo, hi);
-  return {
+  return {drawnGrade,planet:{
     size,
     climate,
     quality,
     tiles,
     deposits: rollDeposits(stream, size, climate, quality),
-  };
+  }};
 }
 
 /**

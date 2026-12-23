@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 /** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
 /** @spec docs/BACKLOG.md#O2-20 | docs/FLIGHT.md §18 | docs/GAME_BOOK.md §21/§22 | docs/ANIMATION.md §5 | docs/DESIGN_SYSTEM_APP.md §14.35 | docs/DAT.md §14.17 | docs/MANUAL_PLAN.md §10.14 | docs/AUDIO_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–6 | docs/SCHEMA.md §078 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/DESIGN_SYSTEM_APP.md §14.30/14.33 | docs/MANUAL_PLAN.md §10.8/10.11 */
@@ -45,11 +46,12 @@ export async function call<T>(
   method: 'GET' | 'POST' | 'PATCH',
   path: string,
   body?: unknown,
+  viewer?:string,
 ): Promise<T> {
   const res = await fetch(`/api${path}`, {
     method,
     credentials: 'include',
-    headers: body ? { 'content-type': 'application/json' } : undefined,
+    headers: {...(body?{'content-type':'application/json'}:{}),...(viewer?{'x-atg-viewer':viewer}:{})},
     body: body ? JSON.stringify(body) : undefined,
   });
   if (!res.ok) {
@@ -78,7 +80,8 @@ import type {ItemTicket,HullTicket,MachiningOrder} from '@atg/shared';
 export interface Me {
   timeScale: number;
   player: { id: string; displayName: string; politics: Archetype };
-  planets: { id: string; name: string }[];
+  localRegistry?:boolean;
+  planets: { id: string; name: string; awaitingFounders?:boolean; orbital?:boolean }[];
 }
 
 export interface StargateView {
@@ -113,6 +116,7 @@ export interface JunkFieldView {
 }
 
 export interface GalaxyBody {
+  awaitingFounders?:boolean;
   banner?: import('@atg/shared').FactionBanner | null;
   ally?: boolean;
   shared?: boolean;
@@ -221,6 +225,8 @@ export interface AmmSlotRaw {
 }
 
 export interface PlanetDetail {
+  foundingStock?:{water:number;food:number;oxygen:number;orbitOxygen:number};
+  awaitingFounders?:boolean;
   civil:import('@atg/shared').Engineering;
   orbital?:import('@atg/shared').OrbitalDesk|null;
   repairBlocked?:boolean;

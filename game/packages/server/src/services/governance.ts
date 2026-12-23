@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3 | docs/BROADCAST.md §1–§7 | docs/SCHEMA.md §074 | docs/DAT.md §14.5 | docs/DESIGN_SYSTEM_APP.md §14.15/§14.21 | docs/MANUAL_PLAN.md §5/§10.1 | docs/OVERHAUL.md §O6.9 */
 import {chronicleGovernors} from './chronicle.js';
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P2 “Governance v1”; docs/GAME_BOOK.md §11/§21; docs/DESIGN_GUIDE.md §4.1. */
@@ -102,7 +103,7 @@ export async function installGovernor(
     await client.query('BEGIN');
     const { rows: bodies } = await client.query(
       `SELECT id, owner_id, size FROM bodies
-       WHERE id = $1 AND body_type = 'planet' FOR UPDATE`,
+       WHERE id = $1 AND body_type = 'planet' AND NOT awaiting_founders FOR UPDATE`,
       [bodyId],
     );
     const body = bodies[0];
@@ -190,7 +191,7 @@ export async function previewGovernance(
 ): Promise<GovernancePreview> {
   const { rows: bodies } = await pool.query(
     `SELECT id, owner_id, size FROM bodies
-     WHERE id = $1 AND body_type = 'planet'`,
+     WHERE id = $1 AND body_type = 'planet' AND NOT awaiting_founders`,
     [bodyId],
   );
   const body = bodies[0];

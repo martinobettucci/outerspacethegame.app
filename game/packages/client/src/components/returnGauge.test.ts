@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 /** @verifies docs/BACKLOG.md#O2-22 | docs/FLIGHT.md §19.1 | docs/GAME_BOOK.md §8/22/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/ANIMATION.md §5.2 | docs/DESIGN_SYSTEM_APP.md §14.37 | docs/MANUAL_PLAN.md §10.16 */
 import { describe, it, expect } from 'vitest';
 import { returnGauge, MANOEUVRE_HOURS } from './returnGauge';
@@ -79,6 +80,7 @@ describe('a winch return uses actual mass', () => {
     const bad = [
       { ...home, owned: false },
       { ...home, artificial: true },
+      { ...home, awaitingFounders: true },
       { ...home, annihilated: true },
       { ...home, climate: 'poison' },
       { ...home, id: 'aldoth' },

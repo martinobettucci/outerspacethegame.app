@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P4 “Docks”; docs/GAME_BOOK.md §9/§14; docs/DESIGN_GUIDE.md §5.1/§7/§8.6. */
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §4 | docs/DESIGN_GUIDE.md §6. */
 /**
@@ -67,6 +68,11 @@ function addCounts(a: DockCounts, b: DockCounts): DockCounts {
 export function fitsInDocks(hullSizes: readonly HullSize[], docks: DockCounts): boolean {
   const need = { s: 0, m: 0, l: 0 };
   for (const size of hullSizes) need[size]++;
+  return fitsDockCounts(need, docks);
+}
+
+/** Same admission rule for a live aggregate without an array per ship. */
+export function fitsDockCounts(need: Readonly<DockCounts>, docks: Readonly<DockCounts>): boolean {
   if (need.l > docks.l) return false;
   const lFree = docks.l - need.l;
   if (need.m > docks.m + lFree) return false;

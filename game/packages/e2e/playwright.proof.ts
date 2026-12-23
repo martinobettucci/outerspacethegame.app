@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/§O6.13 | docs/DAT.md §14.7 | CLAUDE.md §15/§16 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–O6.3 | docs/DAT.md §14 */
 /** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/§O6.2 | docs/DAT.md §14 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §1/§19 */
@@ -21,7 +22,7 @@ const server = {
   cwd: '../..', reuseExistingServer: false, timeout: 45_000,
   env: {
     DATABASE_URL: db.href, TIME_SCALE: String(scale), ATG_TEST_ENDPOINTS: '0',
-    ATG_PROOF: '1', TICK_MS: '250', API_PORT: '8082', ATG_API_PORT: '8082',
+    NODE_ENV:'development', ATG_LOCAL_REGISTRY:'1', ATG_PROOF: '1', TICK_MS: '250', API_PORT: '8082', ATG_API_PORT: '8082',
     CLIENT_ORIGIN: 'http://localhost:5183',
   },
 };

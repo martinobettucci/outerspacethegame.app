@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 /** @spec docs/BACKLOG.md#O2-22 | docs/FLIGHT.md §19.1 | docs/GAME_BOOK.md §8/22/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/ANIMATION.md §5.2 | docs/DESIGN_SYSTEM_APP.md §14.37 | docs/MANUAL_PLAN.md §10.16 */
 /** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
 import {NoxStation} from '../components/NoxStation'
@@ -101,7 +102,7 @@ import { X, Crosshair } from 'lucide-react';
 import '../styles/scenes.css';
 
 const FlightDesk=lazyPanel(()=>import('../programmes/FlightDesk').then(m=>({default:m.FlightDesk})));
-export function GalaxyMap() {
+export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
   const { view, setView, refreshMe, me } = useAppState();
   const { manager: audio } = useAudio();
   const mountRef = useRef<HTMLDivElement>(null);
@@ -196,6 +197,7 @@ export function GalaxyMap() {
   const servicing=carrier&&['idle','hovering'].includes(carrier.status)?carrier:undefined;
   const refitWorld=selectedShip?.crusader&&selectedShip.status==='hovering'
     ?bodies?.find(b=>b.owned&&b.id===selectedShip.hoverBodyId):undefined;
+  const hoveringAt=selectedShip?.status==='hovering'?bodies?.find(b=>b.id===selectedShip.hoverBodyId&&b.bodyType==='planet'):undefined;
   const homeDock=selectedShip&&['docked','warehoused'].includes(selectedShip.status)
     ?bodies?.find(b=>b.owned&&b.id===selectedShip.dockedBodyId):undefined;
   const gearSource=refitWorld??homeDock;
@@ -288,6 +290,7 @@ export function GalaxyMap() {
   const [watchLoss]=useState(createStarfallWatch)
   const ownedRef=useRef(me?.planets)
   ownedRef.current=me?.planets
+  const chartHoldings=me?.planets.map(p=>p.id+(p.awaitingFounders?'-open':'-settled')).join(',')
   const shipsRef = useRef<ShipView[]>([]);
   shipsRef.current = ships;
   const [plots,setPlots]=useState<Plot[]>([]);
@@ -489,7 +492,9 @@ export function GalaxyMap() {
           }
           setError(false);
           setSelected(prev=>prev?(r.bodies.find(b=>b.id===prev.id)??null):null);
-          if(ownedRef.current?.some(p=>!r.bodies.some(b=>b.id===p.id && b.owned)))void refreshMe();
+          const owned=r.bodies.filter(b=>b.owned)
+          const local=ownedRef.current
+          if(local&&(local.length!==owned.length||local.some(p=>!owned.some(b=>b.id===p.id&&!!p.awaitingFounders===!!b.awaitingFounders))))void refreshMe();
           setBodies((current) =>
             current && JSON.stringify(current) === JSON.stringify(r.bodies)
               ? current
@@ -540,7 +545,7 @@ export function GalaxyMap() {
       cancelled = true;
       clearInterval(interval);
     };
-  }, [refreshMe,chartRevision,watchLoss,audio]);
+  }, [refreshMe,chartRevision,chartHoldings,watchLoss,audio]);
 
   // Bind once per visible chart. Live survey, movement and ownership updates
   // preserve the same camera and do not recompile the star field every poll.
@@ -820,7 +825,7 @@ export function GalaxyMap() {
         </button>
       </div>
       <BearingControls name="Galaxy" turn={key=>sceneRef.current?.key(key)}/>
-      {course&&subject&&<CourseReview fleet={ships} ship={subject} target={course} bodies={bodies}
+      {course&&subject&&<CourseReview lang={lang} fleet={ships} ship={subject} target={course} bodies={bodies}
         activeGate={!!course.id&&stargates.some(g=>g.status==='active'&&(g.aBodyId===course.id||g.bBodyId===course.id))}
         expired={!validFix(contacts,course)}
         back={()=>setCourse(null)} launch={issueOrder}/>}
@@ -936,7 +941,7 @@ export function GalaxyMap() {
             onClick={() => chooseBody(body)}
           >
             <i aria-hidden/><span>{label.name}</span>
-            {label.owned&&<small aria-hidden>{body.isStarter?'HOME':'COLONY'}</small>}
+            {label.owned&&<small aria-hidden>{body.awaitingFounders?body.climate==='poison'?(lang==='fr'?'ORBITE':'ORBIT'):(lang==='fr'?'TITRE':'TITLE'):body.isStarter?'HOME':'COLONY'}</small>}
           </button>
         );
       })}
@@ -1013,8 +1018,9 @@ export function GalaxyMap() {
             <LifeSupport ship={selectedShip} refresh={refreshShips} feedback={setNotice}/>
           </ShipBank>
           <ShipBank title="Berth">
+          {hoveringAt?.climate==='poison'&&<small>Orbital operations only · Toxic atmosphere prevents landing.</small>}
           {selectedShip.status === 'hovering' && !selectedShip.noxWork && !selectedShip.crusader && selectedShip.hullCategory!=='probe' &&
-           bodies.some(b => b.id === selectedShip.hoverBodyId && b.ownerId && b.bodyType === 'planet') && (
+           hoveringAt?.ownerId && hoveringAt.climate!=='poison' && (
             <button
               type="button"
               onClick={() =>
@@ -1757,7 +1763,7 @@ export function GalaxyMap() {
           </ShipBank>
           <ShipBank title="Cabin">
           {selectedShip.hullCategory==='civil'&&(
-            <SettlementPanel key={selectedShip.id} ship={selectedShip} bodies={bodies} released={colonyReleased}
+            <SettlementPanel lang={lang} key={selectedShip.id} ship={selectedShip} bodies={bodies} fleet={ships} released={colonyReleased}
               refresh={refreshShips} feedback={setNotice}/>
           )}
           </ShipBank>
@@ -2961,12 +2967,14 @@ export function GalaxyMap() {
               )}
             </section>
           )}
-          {selected.owned&&<ProbeRack key={selected.id} bodyId={selected.id} ships={ships}
+          {selected.owned&&!selected.awaitingFounders&&<ProbeRack key={selected.id} bodyId={selected.id} ships={ships}
             refresh={refreshShips} feedback={setNotice} send={shipId=>{
               setTargeting({kind:'probe',planetId:selected.id,shipId});
               setNotice(t.galaxy.probeHint);
             }}/>}
-          {selected.owned && (
+          {selected.owned && selected.awaitingFounders&&me?.localRegistry&&<button type="button" className="chart-key chart-key--hot" onClick={()=>setView({kind:'registry',world:selected.id})}>
+             {selected.climate==='poison'?'Orbital title · Registry':'First settlement · Registry'}</button>}
+          {selected.owned && !selected.awaitingFounders && (
             <button
               type="button"
               className="chart-key chart-key--hot" onClick={() => setView({ kind: 'planet', planetId: selected.id })}
@@ -2987,7 +2995,7 @@ export function GalaxyMap() {
             </button>
           )}
           {!selected.owned && selected.bodyType === 'planet' && selected.ownerId && <DiplomacyCard key={selected.id} bodyId={selected.id} />}
-          {selected.owned && <button type="button" className="cmd-open-hull"
+          {selected.owned && !selected.awaitingFounders && <button type="button" className="cmd-open-hull"
             onClick={() => setView({kind:'combat', tab:'garrison', bodyId:selected.id})}>
             <ShieldIcon size={16} aria-hidden /> Manage garrison
           </button>}

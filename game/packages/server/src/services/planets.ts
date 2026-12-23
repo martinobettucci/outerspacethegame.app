@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 /** @spec docs/BACKLOG.md#O6-14 | docs/POP_V2_PLAN.md §BD.1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 k | docs/BALANCE_LOG.md Round 14 | docs/DESIGN_SYSTEM_APP.md §14.26 | docs/MANUAL_PLAN.md §10.4 */
 import { orbitalDesk } from './orbitalWorlds.js';
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–4 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
@@ -155,6 +156,8 @@ export interface PlanetDetail {
   quality: Quality;
   tiles: number;
   isStarter: boolean;
+  awaitingFounders:boolean;
+  foundingStock?:{water:number;food:number;oxygen:number;orbitOxygen:number};
   machining: Awaited<ReturnType<typeof listWorkOrders>>;
   probes: Awaited<ReturnType<typeof probeQuota>>;
   colony: Awaited<ReturnType<typeof colonyQuote>>;
@@ -266,7 +269,7 @@ export async function planetDetail(
     await client.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
     const { rows } = await client.query(
       `SELECT id, name, x, y, seed, size, climate, quality, tiles, owner_id,
-              is_starter, population, illness, colonized_at, config, terraformed_at
+              is_starter, population, illness, colonized_at, config, terraformed_at, awaiting_founders
        FROM bodies WHERE id = $1 AND body_type = 'planet'`,
       [bodyId],
     );
@@ -460,6 +463,11 @@ export async function planetDetail(
       quality: snap.quality,
       tiles: body.tiles,
       isStarter: body.is_starter,
+      awaitingFounders:body.awaiting_founders,
+      foundingStock:body.awaiting_founders?{
+        water:snap.stocks.water??0,oxygen:snap.stocks.oxygen??0,orbitOxygen:snap.hoverOxygenT??0,
+        food:FOOD_RESOURCES.reduce((sum,key)=>sum+(snap.stocks[key]??0),0)
+      }:undefined,
       population: snap.population,
       embarkable:boardingCapacity(snap.pyramid),
       carrierMigration:crusaderMigrants(snap.pyramid),
@@ -681,7 +689,7 @@ export async function loadOwnedPlanet(
   terraformed_at: Date | null;
 }> {
   const { rows } = await client.query(
-    `SELECT seed, x, y, climate, size, tiles, owner_id, population, config, quality, terraformed_at
+    `SELECT seed, x, y, climate, size, tiles, owner_id, population, config, quality, terraformed_at, awaiting_founders
      FROM bodies
      WHERE id = $1 AND body_type = 'planet' FOR UPDATE`,
     [bodyId],
@@ -690,6 +698,7 @@ export async function loadOwnedPlanet(
   if (rows[0].owner_id !== playerId) {
     throw new CommandError('forbidden', 'Cette planète ne vous appartient pas');
   }
+  if (rows[0].awaiting_founders) throw new CommandError('not_available', 'First disembark the founding residents aboard a Civil transport.');
   return rows[0];
 }
 

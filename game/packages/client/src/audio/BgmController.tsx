@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §4–8 | docs/DESIGN_SYSTEM_APP.md §13/14.4 | docs/ASSET_PIPELINE.md §10.4 | docs/DAT.md §14.2 */
 /** @spec docs/BACKLOG.md#O3 | docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/EXCHANGE.md §1–§6 | docs/DIPLOMACY.md §1–§6 | docs/DAT.md §13 */
@@ -22,13 +23,13 @@ export function BgmController(): null {
   }, [manager, me, view.kind, inBay]);
 
   useEffect(() => {
-    const context = !me ? VIEW_BGM.menu : VIEW_BGM[view.kind === 'combat' ? 'galaxy' : view.kind];
+    const context = !me ? VIEW_BGM.menu : VIEW_BGM[view.kind === 'combat' ? 'galaxy' : view.kind==='registry'?'market':view.kind];
     manager.setBgm(context);
   }, [manager, me, view.kind]);
 
   useEffect(() => {
     const source = {};
-    if (me && view.kind === 'market') manager.action.visible(source, 'trade');
+    if (me && (view.kind === 'market'||view.kind==='registry')) manager.action.visible(source, 'trade');
     return () => manager.action.visible(source, null);
   }, [manager, view.kind, !!me]);
   return null;

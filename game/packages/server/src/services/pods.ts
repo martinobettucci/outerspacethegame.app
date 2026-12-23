@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 /** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
 import { observe } from '../observatory/journal.js';
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P4 “Recruitment pods”; docs/GAME_BOOK.md §12/§13/§19; docs/DESIGN_GUIDE.md §11.4. */
@@ -168,7 +169,7 @@ export async function openPod(
 
     // Paiement physique depuis un monde possédé.
     const { rows: bodies } = await client.query(
-      `SELECT id FROM bodies WHERE id = $1 AND owner_id = $2 FOR UPDATE`,
+      `SELECT id FROM bodies WHERE id = $1 AND owner_id = $2 AND NOT awaiting_founders FOR UPDATE`,
       [input.planetId, playerId],
     );
     if (!bodies[0]) {

@@ -1,0 +1,405 @@
+/* @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
+/*
+ * PortClearance: every selector and custom property is scoped to
+ * .port-clearance. Nominal area: 290-500px wide, 100-150px high. The height has
+ * no hard maximum, so enlarged text makes the block grow instead of being cut.
+ */
+
+.port-clearance {
+  --pc-metal-high: #2b343b;
+  --pc-metal: #1c2227;
+  --pc-metal-low: #12171b;
+  --pc-edge: #56636d;
+  --pc-line: #95a3ad;
+  --pc-text: #edf2f5;
+  --pc-muted: #b4c0c8;
+  --pc-blue: #72c7ff;
+  --pc-orange: #ffa24d;
+  --pc-lamp-off: #0b0e10;
+  --pc-focus: #ffffff;
+  --pc-signal: var(--pc-orange);
+  --pc-header: max(18px, 1.125rem);
+
+  position: relative;
+  box-sizing: border-box;
+  container: port-clearance / inline-size;
+  inline-size: 100%;
+  min-inline-size: min(290px, 100%);
+  max-inline-size: 500px;
+  margin: 0;
+  padding: 0;
+  color: var(--pc-text);
+  color-scheme: dark;
+  font-size: max(11px, 0.6875rem);
+  line-height: 1.15;
+  text-align: start;
+}
+
+.port-clearance[data-state='ok'] {
+  --pc-signal: var(--pc-blue);
+}
+
+.port-clearance *,
+.port-clearance *::before,
+.port-clearance *::after {
+  box-sizing: border-box;
+}
+
+.port-clearance__frame {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: space-between;
+  gap: 3px 8px;
+  min-block-size: 100px;
+  padding: 5px 6px;
+  border: 1px solid var(--pc-edge);
+  border-radius: 4px;
+  background: linear-gradient(180deg, var(--pc-metal-high), var(--pc-metal) 24%, var(--pc-metal-low));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 12%),
+    inset 0 -1px 0 rgb(0 0 0 / 55%);
+}
+
+/* Header: role, world, state */
+
+.port-clearance__header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-inline-size: 0;
+  min-block-size: var(--pc-header);
+}
+
+.port-clearance__role {
+  flex: none;
+  color: var(--pc-muted);
+}
+
+.port-clearance__details {
+  flex: 1 1 0;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+}
+
+/* Stays a list item, which keeps the native disclosure marker. */
+.port-clearance__world {
+  display: list-item;
+  overflow: hidden;
+  margin: 0;
+  padding: 1px 2px;
+  border-radius: 2px;
+  font-size: max(12px, 0.75rem);
+  font-weight: 600;
+  list-style-position: inside;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.port-clearance__world:focus-visible,
+.port-clearance__panel:focus-visible {
+  outline: 2px solid var(--pc-focus);
+  outline-offset: 0;
+}
+
+.port-clearance__state {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+}
+
+.port-clearance__state-label {
+  color: var(--pc-signal);
+  font-weight: 700;
+}
+
+.port-clearance__lamps {
+  display: inline-flex;
+  gap: 3px;
+  padding: 2px;
+  border: 1px solid var(--pc-edge);
+  border-radius: 7px;
+  background: var(--pc-metal-low);
+}
+
+.port-clearance__lamp {
+  inline-size: 8px;
+  block-size: 8px;
+  border: 1px solid var(--pc-lamp-color);
+  border-radius: 50%;
+  background: var(--pc-lamp-off);
+}
+
+.port-clearance__lamp--blue {
+  --pc-lamp-color: var(--pc-blue);
+}
+
+.port-clearance__lamp--orange {
+  --pc-lamp-color: var(--pc-orange);
+}
+
+.port-clearance__lamp:not(.port-clearance__lamp--lit) {
+  border-color: var(--pc-edge);
+}
+
+.port-clearance__lamp--lit {
+  background: var(--pc-lamp-color);
+  box-shadow: 0 0 4px var(--pc-lamp-color);
+}
+
+/* Full name and reading notes, laid over the instrument below the header */
+
+.port-clearance__panel {
+  position: absolute;
+  z-index: 1;
+  inset-block: calc(var(--pc-header) + 8px) 4px;
+  inset-inline: 4px;
+  overflow: auto;
+  padding: 4px 6px;
+  border: 1px solid var(--pc-edge);
+  border-radius: 3px;
+  background: var(--pc-metal-low);
+}
+
+.port-clearance__panel p {
+  margin: 0 0 2px;
+}
+
+.port-clearance__panel .port-clearance__full-name {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+/* Docking rack */
+
+.port-clearance__rack {
+  display: block;
+  inline-size: 100%;
+  block-size: 42px;
+  border-radius: 2px;
+  background: var(--pc-metal-low);
+}
+
+.port-clearance__rack path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.port-clearance__rail {
+  fill: var(--pc-metal-high);
+  stroke: var(--pc-edge);
+  stroke-width: 0.6;
+}
+
+.port-clearance__rack .port-clearance__walls {
+  stroke: var(--pc-line);
+  stroke-width: 1;
+}
+
+.port-clearance__rack .port-clearance__stripes {
+  stroke: var(--pc-edge);
+  stroke-width: 1.2;
+}
+
+/* A dock size that has not been built is drawn as a dashed outline. */
+.port-clearance__rack [data-built='false'] .port-clearance__walls {
+  stroke-dasharray: 2 2.5;
+}
+
+.port-clearance__rack [data-required='true'] .port-clearance__walls {
+  stroke: var(--pc-text);
+  stroke-width: 1.6;
+}
+
+.port-clearance__rack [data-required='true'] .port-clearance__stripes {
+  stroke: var(--pc-orange);
+}
+
+.port-clearance__rack .port-clearance__hull {
+  stroke: var(--pc-signal);
+  stroke-width: 1.2;
+}
+
+.port-clearance:not([data-state='ok']) .port-clearance__hull {
+  stroke-dasharray: 3 2;
+}
+
+.port-clearance__rack .port-clearance__arrows {
+  stroke: var(--pc-text);
+  stroke-width: 0.9;
+}
+
+.port-clearance__bay-code {
+  fill: var(--pc-muted);
+  font-size: 8px;
+  font-weight: 600;
+}
+
+.port-clearance__rack [data-required='true'] .port-clearance__bay-code {
+  fill: var(--pc-text);
+}
+
+.port-clearance__beacon {
+  fill: var(--pc-lamp-off);
+  stroke: var(--pc-edge);
+  stroke-width: 0.5;
+}
+
+.port-clearance__beacon--blue.port-clearance__beacon--lit {
+  fill: var(--pc-blue);
+  stroke: var(--pc-blue);
+}
+
+.port-clearance__beacon--orange.port-clearance__beacon--lit {
+  fill: var(--pc-orange);
+  stroke: var(--pc-orange);
+}
+
+/* Counts */
+
+.port-clearance__table {
+  inline-size: 100%;
+  margin: 0;
+  border: 0;
+  border-collapse: collapse;
+  border-spacing: 0;
+  font-size: inherit;
+  font-variant-numeric: tabular-nums;
+  line-height: inherit;
+  table-layout: fixed;
+}
+
+.port-clearance__table th,
+.port-clearance__table td {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--pc-muted);
+  font-weight: 400;
+  text-align: center;
+  vertical-align: baseline;
+}
+
+.port-clearance__table th:first-child {
+  inline-size: 25%;
+  text-align: start;
+}
+
+.port-clearance__table [data-required='true'] {
+  color: var(--pc-text);
+  font-weight: 700;
+}
+
+.port-clearance__table [data-required='true'] .port-clearance__size {
+  text-decoration: underline;
+  text-underline-offset: 1px;
+}
+
+.port-clearance__verdict {
+  margin: 0;
+  color: var(--pc-text);
+  font-size: inherit;
+  line-height: inherit;
+  overflow-wrap: break-word;
+}
+
+.port-clearance__sr {
+  position: absolute;
+  overflow: hidden;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Wide instrument: drawing and counts side by side */
+
+@container port-clearance (inline-size >= 430px) {
+  .port-clearance__frame {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
+  }
+
+  .port-clearance__header,
+  .port-clearance__verdict {
+    grid-column: 1 / -1;
+  }
+
+  .port-clearance__table {
+    align-self: center;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .port-clearance {
+    --pc-metal-high: #101417;
+    --pc-metal: #080a0c;
+    --pc-metal-low: #000000;
+    --pc-edge: #c3cdd4;
+    --pc-line: #dce4e9;
+    --pc-muted: #ffffff;
+    --pc-text: #ffffff;
+  }
+}
+
+/*
+ * SVG paint and lamp backgrounds are not remapped usefully by the browser, so
+ * the palette itself switches to system colours. Lit and unlit lamps differ by
+ * fill, unbuilt docks and refused hulls by dashes.
+ */
+@media (forced-colors: active) {
+  .port-clearance {
+    --pc-metal-high: Canvas;
+    --pc-metal: Canvas;
+    --pc-metal-low: Canvas;
+    --pc-edge: CanvasText;
+    --pc-line: CanvasText;
+    --pc-text: CanvasText;
+    --pc-muted: CanvasText;
+    --pc-blue: CanvasText;
+    --pc-orange: CanvasText;
+    --pc-lamp-off: Canvas;
+    --pc-focus: Highlight;
+
+    color-scheme: light dark;
+  }
+
+  .port-clearance__frame {
+    background: Canvas;
+    box-shadow: none;
+  }
+
+  .port-clearance__rack,
+  .port-clearance__lamp {
+    forced-color-adjust: none;
+  }
+
+  .port-clearance__lamp--lit {
+    box-shadow: none;
+  }
+}
+
+.dock-observation {
+  background: var(--smoke);
+  box-shadow: var(--well);
+  border-radius: 4px;
+  padding: 3px 9px;
+  margin-block: 5px;
+  color: var(--light-blue);
+}
+.dock-observation summary {
+  font: 550 12px/1.5 var(--font-mono);
+  padding: 5px 0;
+  cursor: pointer;
+}
+.dock-observation summary:focus-visible {
+  outline: 2px solid #fff5b8;
+}
+.dock-observation .port-clearance {
+  margin: 4px 0 6px;
+}

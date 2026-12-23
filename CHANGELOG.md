@@ -2,6 +2,12 @@
 
 ## [Non publié]
 
+### Registre des planètes et première installation (2026-12-23)
+
+- Ouvrez le registre avec R. Le simulateur local propose des devis, un commutateur de confirmation, des archives et le relevé orbital de chaque titre. Aucun débit réel.
+- Une planète acquise reste vide jusqu’au premier débarquement. Livrez les vivres, réunissez les manifestes des transports civils à quai et vérifiez l’oxygène des passagers et des équipages en survol. Les mondes toxiques restent réservés aux opérations orbitales.
+- Le plan de vol examine les quais de départ et d’arrivée. Un vaisseau peut avoir assez de carburant pour le retour et devoir rester en orbite si le port est trop petit.
+
 ### Réserve du treuil et vue sur Aldoth (2026-12-23)
 
 - Le treuil indique la marge de carburant et de vivres pour rentrer

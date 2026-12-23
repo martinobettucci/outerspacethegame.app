@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P1 “Monorepo/app scaffolding”; docs/DAT.md §6; README.md §Environment variables. */
 /**
  * Configuration centralisée du serveur (CLAUDE.md §3 : configuration
@@ -19,6 +20,7 @@ if (existsSync(envFile)) {
 }
 
 const schema = z.object({
+  ATG_LOCAL_REGISTRY: z.string().optional().transform(value=>value==='1'),
   /** @spec docs/BACKLOG.md#O6 | docs/DIPLOMACY.md §8 */
   ATG_OPENING_INDEX: z.coerce.number().int().nonnegative().safe().default(0),
   DATABASE_URL: z

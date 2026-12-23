@@ -250,6 +250,35 @@ preset, check the later flight budget and deliver 8 T instead of
 manually stopping at 2 T on the large hauler. Use `ATG_SMALL_VIEW=1`
 to exercise the compact bridge with reduced motion.
 
+For the planetary registry use the local development profile with
+`ATG_LOCAL_REGISTRY=1`. The development script and the controls-only
+Playwright configuration already set it on the local server. It is
+off by default outside those launchers. The client must use the
+configured loopback origin. The quotes are fictional. No money or
+asset leaves the development universe.
+
+* Start with an empty migrated `atg_dev_proof_registry_1`, no career
+  preparation, `TIME_SCALE=3600` and `proof/registry.play.ts`. Repeat
+  on a fresh numbered database with `TIME_SCALE=1 ATG_SMALL_VIEW=1`.
+  Use another empty database with `proof/registerHistory.play.ts`
+  to follow a second window and exercise more than one archive page.
+* For an actual voyage, prepare a fresh `atg_dev_proof_gate_1` with
+  `gate founders`, then play `proof/landfall.play.ts`. Both use
+  `TIME_SCALE=3600`. Use `ATG_HOSTILE=1` for the two-ship oxygen
+  delivery, or `ATG_WATCH_SURVEY=1` for a second window on the
+  survey. Use a fresh career for each. To observe an intentional dock
+  refusal, use `gate short-pier` for preparation and
+  `ATG_SMALL_PORT=1 ATG_SMALL_VIEW=1` during play. The preparation
+  buys a port of insufficient size after the ship was built.
+  A journey requires a suitable climate and distance, so inspect
+  the receipts if there is no candidate in the first four batches.
+* For a private, read-only reconciliation of simulated charter grants
+  on the same local demonstration database, use
+  `pnpm --filter @atg/server exec tsx src/db/measureCampaign.ts grants`.
+  It compares complete orders with initial deposits and the economic
+  journal. A rejected audit exits with a failure. No awards produces
+  a distinct inconclusive verdict.
+
 ### Local campaign measurements
 
 Use a single speed for the lifetime of a named local demonstration. From

@@ -1,4 +1,9 @@
+/** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 /** @spec docs/BACKLOG.md#O6-14 | docs/POP_V2_PLAN.md §BD.1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 k | docs/BALANCE_LOG.md Round 14 | docs/DESIGN_SYSTEM_APP.md §14.26 | docs/MANUAL_PLAN.md §10.4 */
+import {lazy as loadTemplate,Suspense} from 'react'
+import {call} from '../api'
+import {weightedHeads,breathesFromStock,OXYGEN_PER_1000_PER_DAY} from '@atg/shared'
+const LandingBerths=loadTemplate(()=>import('../registry/LandingBerths').then(m=>({default:m.LandingBerths})))
 import { LastDeparture } from './LastDeparture';
 import { hasResidents } from '@atg/shared';
 import { useAppState } from '../state';
@@ -51,7 +56,7 @@ export function settlementReadout(body: GalaxyBody) {
         ? 'Scorched world — no settlement possible.'
         : reason === 'owned'
           ? body.owned
-            ? 'Your colony · transfers at an active port'
+            ? body.awaitingFounders ? 'Unoccupied title · land your first residents' : 'Your colony · transfers at an active port'
             : 'Inhabited · no settlement possible'
           : 'No planetary surface';
   return { ok, label };
@@ -87,20 +92,24 @@ export function PassageRisk({ count, risk }: { count: number; risk: number }) {
 }
 
 export function SettlementPanel({
+  lang='en',
   ship,
   bodies,
+  fleet,
   released,
   refresh,
   feedback,
 }: {
   ship: ShipView;
   bodies: GalaxyBody[];
+  fleet:ShipView[];
+  lang?:'en'|'fr';
   released: (id: string) => void;
   refresh: () => Promise<void>;
   feedback: (message: string) => void;
 }) {
   const [sailing, approve] = useState<{ world: string; crew: SettlerManifest } | null>(null);
-  const { refreshMe } = useAppState();
+  const { refreshMe,me } = useAppState();
   const [detail, setDetail] = useState<PlanetDetail | null>();
   const [draft, setDraft] = useState<Draft | null>(null);
   const [confirm, setConfirm] = useState(false);
@@ -222,13 +231,13 @@ export function SettlementPanel({
           </b>
         ))}
       </div>
-      {canFound ? (
+      {(world?.awaitingFounders||under?.awaitingFounders)?(<small>{lang==='fr'?'Premiers habitants · Aucun module requis':'First residents · No colonizer required'}</small>):canFound ? (
         <div className="passenger-coupling">
           <Indicator on={loaded} />
-          {loaded ? 'Colonizer aboard' : 'Colonizer required to settle'}
+          {loaded ? 'Colonizer aboard' : 'Colonizer required for wild worlds'}
         </div>
       ) : (
-        <small>Passenger transport · settlement requires Civil M or L.</small>
+        <small>Passenger transport · wild settlement requires Civil M or L.</small>
       )}
       {ship.status === 'colonizing' && ship.establishesAt ? (
         <OperationTimer label={t.galaxy.colonizing} completesAt={ship.establishesAt} />
@@ -237,13 +246,26 @@ export function SettlementPanel({
           {canFound && under && !wild && (
             <small data-alert={!under.owned}>{settlementReadout(under).label}</small>
           )}
-          {canFound && !wild && (
+          {canFound && !wild && !world?.awaitingFounders && (!world || portActive) && (
             <PassageRisk count={ship.settlers + (canLoad ? count : 0)} risk={ship.passengerRisk} />
           )}
           {port && (
             <>
               {world ? (
-                !portActive ? (
+                world.awaitingFounders&&me?.localRegistry ? ship.settlers>0?(
+                   <Suspense fallback={<small>Checking the landing party…</small>}>
+                   {world.foundingStock&&world.foundingStock.orbitOxygen>0&&<small>Reserved for orbit · {(world.foundingStock.orbitOxygen*1000).toFixed(2)} kg of oxygen per day</small>}
+                   <LandingBerths lang={lang} stock={world.foundingStock} world={world.name} minimum={COLONY_MIN_SETTLERS} main={ship.id}
+                     ships={fleet.filter(s=>s.hullCategory==='civil'&&s.status==='docked'&&s.dockedBodyId===world.id&&!s.followShipId&&s.settlers>0)}
+                     oxygenKg={breathesFromStock(world.climate)?Math.max(0,((world.foundingStock?.oxygen??0)-(world.foundingStock?.orbitOxygen??0))*1000):null}
+                     dailyOxygenPerHeadKg={OXYGEN_PER_1000_PER_DAY} weighted={weightedHeads} busy={busy}
+                     submit={hulls=>void command(async()=>{
+                       await call('POST','/registry/landfall',{bodyId:world.id,hulls},me.player.id)
+                       await refreshMe()
+                       setDetail(undefined)
+                     },(lang==='fr'?'Colonie fondée · ':'Colony founded · ')+world.name,true)}/>
+                   </Suspense>
+                ):<small>No passengers aboard. Land your founding party here.</small> : !portActive ? (
                   <small data-alert>Activate a spaceport to transfer passengers.</small>
                 ) : (
                   <>
@@ -372,7 +394,7 @@ export function SettlementPanel({
               ) : (
                 <small>{detail === null ? 'Berth data unavailable.' : 'Reading age groups…'}</small>
               )}
-              {canFound && !loaded && (
+              {canFound && !loaded && !world?.awaitingFounders && (world?.colony.stored||portActive) && (
                 <>
                   <button
                     type="button"

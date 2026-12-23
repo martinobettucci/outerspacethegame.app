@@ -1,0 +1,454 @@
+/* @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
+/* Charter-location odds console. Every selector is scoped to .orbital-probability. */
+
+.orbital-probability {
+  --op-navy-deep: #060d1c;
+  --op-navy: #0b1730;
+  --op-navy-raised: #14264a;
+  --op-edge-light: #35507f;
+  --op-edge-dark: #02060e;
+  --op-text: #e4f1ea;
+  --op-muted: #b0c5cc;
+  --op-lcd: #8ff2a6;
+  --op-remote: #7fb4e6;
+  --op-amber: #ffc355;
+  --op-ruler: #dbe6ff;
+  --op-thumb: 22px;
+
+  box-sizing: border-box;
+  container: orbital-probability / inline-size;
+  width: 100%;
+  min-width: 0;
+  max-width: 800px;
+  border: 1px solid var(--op-edge-light);
+  border-radius: 10px;
+  background:
+    radial-gradient(120% 90% at 12% 0%, rgb(48 82 140 / 38%), transparent 62%),
+    radial-gradient(90% 80% at 100% 100%, rgb(16 60 74 / 34%), transparent 66%),
+    linear-gradient(168deg, var(--op-navy), var(--op-navy-deep));
+  box-shadow:
+    inset 0 1px 0 rgb(150 185 240 / 22%),
+    inset 0 -2px 0 rgb(0 0 0 / 45%);
+  color: var(--op-text);
+  color-scheme: dark;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.orbital-probability *,
+.orbital-probability *::before,
+.orbital-probability *::after {
+  box-sizing: border-box;
+}
+
+.orbital-probability__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 12px;
+}
+
+.orbital-probability__body p,
+.orbital-probability__body dl,
+.orbital-probability__body dd,
+.orbital-probability__body figure {
+  margin: 0;
+}
+
+.orbital-probability__title {
+  margin: 0 0 2px;
+  color: var(--op-text);
+  font-size: 1.0625rem;
+  font-weight: 650;
+  line-height: 1.25;
+}
+
+.orbital-probability__subtitle {
+  color: var(--op-muted);
+}
+
+/* Chart */
+
+.orbital-probability__frame {
+  overflow: hidden;
+  border: 1px solid var(--op-edge-dark);
+  border-radius: 6px;
+  background:
+    repeating-linear-gradient(0deg, rgb(143 242 166 / 4%) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(90deg, rgb(143 242 166 / 3%) 0 1px, transparent 1px 4px),
+    linear-gradient(180deg, #071a1f, #050f18);
+  box-shadow:
+    inset 0 2px 6px rgb(0 0 0 / 60%),
+    0 1px 0 rgb(150 185 240 / 22%);
+}
+
+.orbital-probability__chart {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.orbital-probability__stop-near {
+  stop-color: var(--op-lcd);
+}
+
+.orbital-probability__stop-remote {
+  stop-color: var(--op-remote);
+}
+
+.orbital-probability__stop-halo {
+  stop-color: var(--op-amber);
+}
+
+.orbital-probability__hatch {
+  stroke: var(--op-remote);
+  stroke-width: 1.5;
+  opacity: 0.6;
+}
+
+.orbital-probability__curve {
+  fill: none;
+  stroke: var(--op-lcd);
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+.orbital-probability__baseline {
+  stroke: var(--op-muted);
+  stroke-width: 1;
+}
+
+.orbital-probability__tick-light {
+  stroke: #d3e4e6;
+  stroke-width: 1;
+}
+
+.orbital-probability__tick-shadow {
+  stroke: #000;
+  stroke-width: 1;
+}
+
+.orbital-probability__tick-label {
+  fill: var(--op-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.orbital-probability__crosshair {
+  fill: none;
+  stroke: var(--op-amber);
+  stroke-width: 1.5;
+}
+
+.orbital-probability__crosshair circle {
+  fill: var(--op-navy-deep);
+  stroke-width: 2;
+}
+
+.orbital-probability__cross-label {
+  fill: var(--op-amber);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+}
+
+.orbital-probability__ruler {
+  fill: none;
+  stroke: var(--op-ruler);
+  stroke-width: 2;
+}
+
+.orbital-probability__caption {
+  margin-top: 6px;
+  color: var(--op-muted);
+  font-size: 0.8125rem;
+  text-align: center;
+}
+
+/* Totals of the two shaded areas */
+
+.orbital-probability__shares {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.orbital-probability__share {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px 8px;
+  padding: 6px 10px;
+  border: 1px solid var(--op-edge-light);
+  border-radius: 6px;
+  background: rgb(5 12 26 / 60%);
+}
+
+.orbital-probability__share dt {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.orbital-probability__share dt::before {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border: 1px solid currentcolor;
+  border-radius: 3px;
+  content: '';
+}
+
+.orbital-probability__share--near dt::before {
+  background: var(--op-lcd);
+  color: var(--op-lcd);
+}
+
+.orbital-probability__share--remote dt::before {
+  background: repeating-linear-gradient(135deg, var(--op-remote) 0 2px, var(--op-navy-deep) 2px 5px);
+  color: var(--op-remote);
+}
+
+.orbital-probability__share dd {
+  font-size: 1.125rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+}
+
+.orbital-probability__share--near dd {
+  color: var(--op-lcd);
+}
+
+.orbital-probability__share--remote dd {
+  color: var(--op-remote);
+}
+
+/* Slider and quartile keys */
+
+.orbital-probability__control-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.orbital-probability__control-head label {
+  font-weight: 600;
+}
+
+.orbital-probability__value {
+  color: var(--op-amber);
+  font-size: 1.125rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+}
+
+.orbital-probability__slider {
+  --op-stop: calc(var(--op-thumb) / 2 + (100% - var(--op-thumb)) * var(--op-fraction));
+  --op-track: linear-gradient(90deg, var(--op-lcd) 0 var(--op-stop), #2c4468 var(--op-stop) 100%);
+
+  display: block;
+  width: 100%;
+  height: 32px;
+  margin: 0;
+  padding: 0;
+  border-radius: 6px;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.orbital-probability__slider::-webkit-slider-runnable-track {
+  height: 8px;
+  border: 1px solid #7f99bd;
+  border-radius: 4px;
+  background: var(--op-track);
+}
+
+.orbital-probability__slider::-moz-range-track {
+  height: 8px;
+  border: 1px solid #7f99bd;
+  border-radius: 4px;
+  background: var(--op-track);
+}
+
+.orbital-probability__slider::-webkit-slider-thumb {
+  width: var(--op-thumb);
+  height: var(--op-thumb);
+  margin-top: -8px;
+  border: 2px solid var(--op-edge-dark);
+  border-radius: 6px;
+  appearance: none;
+  background: linear-gradient(180deg, #ffe0a0, var(--op-amber) 55%, #d9952a);
+  box-shadow: 0 0 0 1px var(--op-amber);
+}
+
+.orbital-probability__slider::-moz-range-thumb {
+  width: var(--op-thumb);
+  height: var(--op-thumb);
+  border: 2px solid var(--op-edge-dark);
+  border-radius: 6px;
+  background: linear-gradient(180deg, #ffe0a0, var(--op-amber) 55%, #d9952a);
+  box-shadow: 0 0 0 1px var(--op-amber);
+}
+
+.orbital-probability__quartiles {
+  position: relative;
+  height: 42px;
+}
+
+/* Each key is centred under the matching thumb position. */
+.orbital-probability__quartile {
+  position: absolute;
+  top: 8px;
+  left: calc(var(--op-thumb) / 2 + (100% - var(--op-thumb)) * var(--op-fraction));
+  width: 50px;
+  height: 34px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid;
+  border-color: #6d8ab8 #3f5c8c #3f5c8c #6d8ab8;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #213a69, var(--op-navy-raised));
+  box-shadow:
+    inset 0 1px 0 rgb(200 220 255 / 26%),
+    0 2px 0 var(--op-edge-dark);
+  color: var(--op-text);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  transform: translateX(-50%);
+  transition:
+    background-color 120ms ease-out,
+    border-color 120ms ease-out;
+}
+
+.orbital-probability__quartile::before {
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  width: 2px;
+  height: 7px;
+  margin-left: -1px;
+  background: linear-gradient(90deg, #d3e4e6 50%, #000 50%);
+  content: '';
+}
+
+.orbital-probability__quartile:hover {
+  border-color: var(--op-text);
+}
+
+.orbital-probability__quartile[aria-pressed='true'] {
+  border-color: var(--op-amber);
+  background: #2f2610;
+  box-shadow: inset 0 2px 4px rgb(0 0 0 / 60%);
+  color: var(--op-amber);
+}
+
+.orbital-probability__slider:focus-visible,
+.orbital-probability__quartile:focus-visible {
+  outline: 3px solid var(--op-text);
+  outline-offset: 2px;
+}
+
+/* Explanations */
+
+.orbital-probability__reading {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.orbital-probability__facts {
+  display: grid;
+  gap: 8px 16px;
+  padding-top: 10px;
+  border-top: 1px solid var(--op-edge-light);
+}
+
+.orbital-probability__facts dt {
+  color: var(--op-lcd);
+  font-weight: 650;
+}
+
+.orbital-probability__facts dd {
+  color: var(--op-muted);
+}
+
+.orbital-probability__ship {
+  color: var(--op-ruler);
+  overflow-wrap: anywhere;
+}
+
+.orbital-probability__edge,
+.orbital-probability__simulated {
+  color: var(--op-muted);
+  font-size: 0.8125rem;
+}
+
+.orbital-probability__unavailable {
+  padding: 12px;
+  border: 1px solid var(--op-amber);
+  border-radius: 6px;
+  color: var(--op-amber);
+}
+
+.orbital-probability__sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The panel's own width matters here, not the width of the window. */
+@container orbital-probability (min-width: 560px) {
+  .orbital-probability__body {
+    gap: 14px;
+    padding: 18px;
+  }
+
+  .orbital-probability__facts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (pointer: coarse) {
+  .orbital-probability__slider {
+    height: 44px;
+  }
+
+  .orbital-probability__quartiles {
+    height: 52px;
+  }
+
+  .orbital-probability__quartile {
+    height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orbital-probability__quartile {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .orbital-probability__frame,
+  .orbital-probability__slider,
+  .orbital-probability__share dt::before {
+    forced-color-adjust: none;
+  }
+
+  .orbital-probability__quartile[aria-pressed='true'] {
+    border: 3px solid Highlight;
+  }
+
+  .orbital-probability__slider:focus-visible,
+  .orbital-probability__quartile:focus-visible {
+    outline-color: Highlight;
+  }
+}

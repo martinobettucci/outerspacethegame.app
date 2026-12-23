@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §6 | docs/FLIGHT.md §8/§9 | docs/DAT.md §14.11 | docs/DESIGN_SYSTEM_APP.md §14.27 | docs/MANUAL_PLAN.md §10.5 */
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–4 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O2 | docs/DESIGN_SYSTEM_APP.md §14.9 | docs/GAME_BOOK.md §4 | docs/MANUAL_PLAN.md §4 */
@@ -110,6 +111,7 @@ export interface VisibleBody {
   /** Étoile en flare (≤ 5 % du stock initial — GB §22). */
   flaring: boolean;
   /** Monde annihilé par supernova (cendre — jamais recolonisable). */
+  awaitingFounders:boolean;
   annihilated: boolean;
   artificial: boolean;
   /** W5 : rayon du champ climatique d'une étoile (pc), sinon null. */
@@ -130,6 +132,7 @@ export async function visibleBodies(
     ${sightScopes}
     SELECT DISTINCT ON (b.id)
            b.id, b.body_type, b.name, b.x, b.y, b.size, b.climate, b.quality,
+           b.awaiting_founders,
            b.owner_id, p.display_name AS owner_name, b.is_starter,
            to_jsonb(banner) AS banner, direct.id IS NOT NULL AS shared,
            b.owner_id <> $1 AND NOT COALESCE(permit.banned,false)
@@ -189,6 +192,7 @@ export async function visibleBodies(
           )
         : false,
     annihilated: !!r.annihilated,
+    awaitingFounders: r.owner_id === playerId && !!r.awaiting_founders,
     artificial: !!r.artificial,
     // W5 : le champ climatique est PUBLIC dès que l'étoile est visible
     // (comme le flare) — un rayon, jamais le stock.
@@ -212,6 +216,22 @@ export async function bodyIntel(
   nowMs: number,
   options: { ownSourcesOnly?: boolean } = {},
 ): Promise<PlanetIntel> {
+  // A transfer can occur between the rights check and the last query for
+  // defenses. Always project from a single revision, including reads from
+  // the public detail and port routes. Already transactional callers retain
+  // the transaction and locks they own.
+  if (!('release' in pool)) {
+    const client=await pool.connect()
+    try {
+      await client.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY')
+      const projection=await bodyIntel(client,playerId,bodyId,nowMs,options)
+      await client.query('COMMIT')
+      return projection
+    } catch (reason) {
+      await client.query('ROLLBACK')
+      throw reason
+    } finally {client.release()}
+  }
   const { rows: bodies } = await pool.query(
     `SELECT b.*, p.display_name AS owner_name
      FROM bodies b LEFT JOIN players p ON p.id = b.owner_id

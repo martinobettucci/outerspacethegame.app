@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 /** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/§O6.6–§O6.7 | docs/MASTER_PLAN.md §W7 | docs/DESIGN_GUIDE.md §3/§5/§9.3/§17/§19 */
@@ -33,7 +34,7 @@ import { visibleBodies } from '../services/world.js';
 const day = gameDaysToRealMs(1, config.TIME_SCALE);
 const days = (d: number) => Math.round(day * d);
 
-export async function seedGate(pool: pg.Pool, mobile = false,radio=false) {
+export async function seedGate(pool: pg.Pool, mobile = false,radio=false,founders=false,shortPier=false) {
   const end = Date.now();
   const history=radio?{...gatePlayer,email:'exchange-176@atg.local',displayName:'Portmaster'}:gatePlayer
   const host = await beginLocalCareer(pool, history, end, radio?615:mobile ? 590 : 920, 'returning-local');
@@ -70,7 +71,7 @@ export async function seedGate(pool: pg.Pool, mobile = false,radio=false) {
     await story.close((b) => b.key === 'residential');
     await story.build(['spaceport']);
     await story.settleLine();
-    await story.produce({ ore: 390, carbon: 42, steel_l: radio?840:678, uranium: 185, fuel_cells: 200 });
+    await story.produce({ ore: 390, carbon: 42, steel_l: radio?840:founders&&!shortPier?750:678, uranium: 185, fuel_cells: 200 });
     await story.mark('light phase two');
     await story.close((b) => b.recipe === 'extract:carbon');
     await story.build(['shipyard', 2]);
@@ -293,6 +294,11 @@ export async function seedGate(pool: pg.Pool, mobile = false,radio=false) {
         ['extract:silicon', 'extract:uranium'].includes(b.recipe ?? ''),
     );
     await story.build(['telescope'], ['spaceport']);
+    if(founders&&!shortPier){
+      await story.produce({ore:160})
+      await story.upgrade(b=>b.key==='spaceport')
+      await story.mark('medium return berth paid')
+    }
     const here = await story.world;
     const distance = (b: { x: number; y: number }) => Math.hypot(b.x - here.x, b.y - here.y);
     const target = (await visibleBodies(pool, playerId))
@@ -307,7 +313,7 @@ export async function seedGate(pool: pg.Pool, mobile = false,radio=false) {
         relay: here.tech.unlocked.includes('stargate_yard'),
       }),
     );
-    await loadItemCargo(pool, playerId, civil.id, COLONIZER_ITEM_KEY);
+    if (!founders) await loadItemCargo(pool, playerId, civil.id, COLONIZER_ITEM_KEY);
     for (let i = 0; i < MIN_CREW.m; i++) {
       const quotes = await podPricing(pool);
       const fee = quotes.prices.ore;
@@ -337,6 +343,7 @@ export async function seedGate(pool: pg.Pool, mobile = false,radio=false) {
     }
     if (!(await story.world).buildings.some((b) => b.key === 'residential'))
       await story.build(['residential']);
+    if(founders)await host.tick(end)
     const launch = await story.world;
     const passengers = minimumEmbarkation();
     if (launch.population < passengers + 100) throw Error('Reserve residents.');
@@ -350,6 +357,13 @@ export async function seedGate(pool: pg.Pool, mobile = false,radio=false) {
       story.opts,
     );
     await provisionShip(pool, playerId, civil.id, story.opts);
+    if(founders){
+      const ship=(await fleet(pool,playerId,host.nowMs)).find(v=>v.id===civil.id)
+      if(!ship||ship.crewCount<MIN_CREW.m||ship.settlers!==passengers||Object.keys(launch.clockDeadlines).length)throw Error('Missing settlers or voyage supplies.')
+      await story.mark('Invitation ready with a founding party')
+      console.log(JSON.stringify({name:ship.name,passengers,crew:ship.crewCount,from:launch.name,days:story.age,scale:config.TIME_SCALE}))
+      return
+    }
     const departure = await moveShip(pool, playerId, civil.id, { bodyId: target.id }, story.opts);
     await host.tick(+departure.arrivesAt);
     const landing = await colonizeShip(pool, playerId, civil.id, story.opts);

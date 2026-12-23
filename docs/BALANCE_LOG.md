@@ -1333,3 +1333,51 @@ waiting between orders. Operating above this limit still makes
 sense for local exchange, a planned tanker or a different harbour.
 Retain the extra one-cycle allowance as a tuning parameter. No
 change to cost, stock, thrust, damage, survival or probabilities.
+
+## Round 22. Distribution, injection and the first landing
+
+O5.5, OPTIONAL_SERVICES §5. Development only, no payment or external
+settlement. The local office issued real titles inside the isolated
+simulation. Docket numbering and real-time expiry are independent of
+the accelerated game clock.
+
+* Generate 1,000 whole packs of five, rotating through standard,
+  E, D and C in equal numbers. Among all 5,000 draws there are 148 A
+  and 318 B both before and after the requested floors. Lower grades
+  changed from 509 C, 830 D, 1,263 E, 1,932 F to 1,511 C, 1,440 D,
+  1,116 E, 467 F. The 5,028 candidate positions included 28 collisions
+  or rejections. Accepted distances had a 49.45 pc median and
+  105.23 pc 90th percentile. Retrying a blocked position preserved
+  the original grade, surface and deposit roll.
+* Nurin, simulated order, five worlds with a floor at C, ×3600.
+  Comparing each dossier, physical initial reserves and the private
+  journal in one read-only snapshot gives 309,199 T on each side.
+  Five promised, five delivered, one cancelled offer, zero residual.
+  A mined deposit still reconciles. Missing live deposits invalidate
+  the audit. After supernova, replay the original deterministic
+  climate, grade and deposit draw for the destroyed body and report
+  how many reconstructions were required. This read creates no stock.
+* Ormir sent 211 passengers and a three-person crew each time.
+  The first attempt reached Kamid (40.58 pc) but could only hover
+  over its own port on return. A level 1 port had been built after
+  the Civil M was already at rest. In a separate career Savoth
+  reproduced the level warning before both legs, the refused dock
+  and the survival of the ship in orbit. The baseline travelled
+  with one tonne each of water and cultured meals.
+* The upgraded home port at Ormir paid for level 2 before the trip
+  to Saxa. Ten passengers were lost, leaving 42 children, 109 active
+  residents and 50 seniors. The party used 0.1642 T/day each of food
+  and water at landing. The one-tonne loads therefore offered six
+  complete days at constant demand. Verified the docked Civil with
+  zero passengers, the new colony and no gifted spaceport.
+* Thoke, cold, 37.08 pc. None of the 211 settlers could disembark
+  with just water and food. The projected oxygen bill was 103.32 kg.
+  A second flight by the starting hauler delivered 1 T of oxygen,
+  1 T of water and 1 T of cultured meals. Nine whole oxygen days
+  became available. After landing and the Civil's return the saved
+  stock was 0.79392 T oxygen and 1.65654 T of each food and water.
+  Both hulls were docked. No resources were spawned for this test.
+
+The game-day bill changes with the cohorts. The gauges are projections
+from the current manifest and stores. Do not promise the same duration
+if another ship starts drawing on the site.

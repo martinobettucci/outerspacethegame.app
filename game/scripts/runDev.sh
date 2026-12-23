@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
 # @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.2–3 | docs/DAT.md §6/14 | README.md §Install & run — game.
 # Local development only. No database or container is removed at shutdown.
+# @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17
 set -euo pipefail
+export NODE_ENV="${NODE_ENV:-development}"
+export ATG_LOCAL_REGISTRY="${ATG_LOCAL_REGISTRY:-1}"
 cd "$(dirname "$0")/.."
 
 export TIME_SCALE="${TIME_SCALE:-3600}"
