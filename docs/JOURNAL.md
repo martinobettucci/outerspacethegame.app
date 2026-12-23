@@ -5845,3 +5845,13 @@ réussis sur l'arbre d'intégration. Parcours complémentaires au clavier et
 la soute, des fluides et de l'armure puis au transfert de fractions de
 tonne et à la reconnexion. Captures locales quay-1 et quay-2. Le studio
 de rendu ne compte pas comme un parcours en jeu.
+
+## 2026-12-23 — O2 et O6, limites du cycle de vol
+
+La revue des trajets identifie deux états qui peuvent immobiliser le jeu,
+une coque neuve sans accès au recrutement dans un port mobile et une
+épave localisée au départ. Le contrat de vol §9 précise la continuité de
+la position et des stocks, les égalités d'échéances, les sondes, le fret
+et la sécurité d'embarquement sur les coques du même commandant. Le
+protocole O6.4 compare l'ordre des achats et les dépendances industrielles
+sans changer les constantes ni l'âge minimal réel.

@@ -138,3 +138,18 @@ accident risk rounded up. The minimum refers to survivors. Estimate a
 margin on screen and let the commander change it. Include a technical
 test where exactly the minimum departs and the ship needs relief when
 it arrives short. Record any replenishment or further choices separately.
+
+### O6.4 Opening strategy comparison
+
+Keep the original single freighter trip and the two account histories
+as a control. Compare on matched seeds and speeds. Distinguish the share
+of the cohort that traded before day eight from elapsed time among the
+successful trips. Include the return range. For a second colony measure
+the date of effective ownership, the dates of the workshop steps, vessel,
+recruitment, refill and embarkation. Track the three fuels, oxygen and
+hydrogen at least at each decision. Keep unpayable bills visible. Compare
+refilling before recruitment and paying for recruits only out of surplus
+against the original spending order. Test an early smelter, a second line
+where staffing and tiles permit, and trace production if required. Respect
+the existing prices, deadlines and workforce until evidence calls for
+a tuning change. Record the measured limits in the balance log.

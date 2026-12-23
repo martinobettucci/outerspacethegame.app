@@ -176,3 +176,39 @@ depletion in the same order and preserve incumbent balances. Keep typed
 engines restricted to their grade. Cover mixed tanks and elapsed-time
 boundaries with integration tests, and exercise the controls, cancellations
 and a real launch using only player input.
+
+## 9. Arrival and carrier edge cases
+
+Loss of a vital supply at the exact instant of arrival is fatal. Compare
+the effective instants in the same game clock, to the millisecond. A
+late worker must produce the same result as a timely one. A stale alarm
+cannot kill a ship already resupplied in time. Freeze the wreck at the
+position and state reached at the lethal instant, including the fuel and
+provisions remaining after consumption. Reclaiming a wreck must preserve
+these balances. Keep hull damage under one HP when applying environmental
+wear with a nonlethal floor. For stars crossed in flight use the actual
+elapsed trip and intersected segment. A transport carrying settlers may
+only target a planet.
+
+A mobile shipyard is a berth for the commander's own attached hulls.
+While the host is stationary and operational, its commander may bind
+free recruits to those hulls. This includes the overflow escort born
+when all matching berths were occupied. Keep the host responsible for
+their provisions while attached. Check the carrier's identity, existing
+restrictions and movement locks for both ships. No hiring, transfer
+from another binding, or restoration of missing stores is implicit.
+Leaving the carrier (including a new course during its flight) starts at
+its actual position at that time. A guest cannot use stale coordinates
+to travel or transfer cargo.
+
+A probe receipt posted under lock cannot be ignored by the next lock
+holder just because the latter began the request earlier. Use the same
+time boundary for rolling availability and issuance. Test five orders,
+a reverse timestamp and expiry.
+
+In the home berth the supply shelf and manifest share the inspected
+object. A dose may complete a partial tonne of the same cargo. Include
+vehicles and discrete items. Display berth stock, amount aboard, total
+containers, fader and direct entry. Fit and All choose quantities before
+loading or unloading. Use the same commands and server checks as the
+chart. Expose no private stock to visitors.
