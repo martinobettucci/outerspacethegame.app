@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-5b | docs/OPTIONAL_SERVICES.md §5.4 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.39 | docs/MANUAL_PLAN.md §10.18 */
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 /** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
@@ -34,7 +35,7 @@ import { visibleBodies } from '../services/world.js';
 const day = gameDaysToRealMs(1, config.TIME_SCALE);
 const days = (d: number) => Math.round(day * d);
 
-export async function seedGate(pool: pg.Pool, mobile = false,radio=false,founders=false,shortPier=false) {
+export async function seedGate(pool: pg.Pool, mobile = false,radio=false,founders=false,shortPier=false,convoy=false) {
   const end = Date.now();
   const history=radio?{...gatePlayer,email:'exchange-176@atg.local',displayName:'Portmaster'}:gatePlayer
   const host = await beginLocalCareer(pool, history, end, radio?615:mobile ? 590 : 920, 'returning-local');
@@ -71,7 +72,7 @@ export async function seedGate(pool: pg.Pool, mobile = false,radio=false,founder
     await story.close((b) => b.key === 'residential');
     await story.build(['spaceport']);
     await story.settleLine();
-    await story.produce({ ore: 390, carbon: 42, steel_l: radio?840:founders&&!shortPier?750:678, uranium: 185, fuel_cells: 200 });
+    await story.produce({ ore: 390, carbon: 42, steel_l: convoy?880:radio?840:founders&&!shortPier?750:678, uranium: 185, fuel_cells: 200 });
     await story.mark('light phase two');
     await story.close((b) => b.recipe === 'extract:carbon');
     await story.build(['shipyard', 2]);
@@ -88,7 +89,9 @@ export async function seedGate(pool: pg.Pool, mobile = false,radio=false,founder
       await story.settleLine();
       const civil = (await fleet(pool, playerId, host.nowMs)).find((v) => v.name === 'Invitation');
       if (!civil) throw Error('Missed vessel.');
-      await refuelShip(pool, playerId, civil.id, story.opts);
+      // Allow for the launch fill of the large freighter. Divide
+      // the finite starter gas instead of filling the tender first.
+      await refuelShip(pool, playerId, civil.id, convoy?{...story.opts,units:15}:story.opts);
       await story.mark('civil hull and reserve ready');
     }
     await story.close((b) => b.key === 'spaceport');
@@ -299,6 +302,24 @@ export async function seedGate(pool: pg.Pool, mobile = false,radio=false,founder
       await story.upgrade(b=>b.key==='spaceport')
       await story.mark('medium return berth paid')
     }
+    if(convoy){
+      await story.produce({ore:320})
+      await story.upgrade(b=>b.key==='spaceport')
+      await story.build(['warehouse'])
+      await story.settleLine()
+      const pioneer=(await fleet(pool,playerId,host.nowMs)).find(v=>v.name==='First hauler')
+      if(!pioneer)throw Error('Missing first freight pilot')
+      await warehouseShip(pool,playerId,pioneer.id,story.opts)
+      const keel=await buildShip(pool,playerId,bodyId,{category:'cargo',size:'l',name:'Freightline'},story.opts)
+      await host.tick(+keel.completesAt)
+      const vessel=(await fleet(pool,playerId,host.nowMs)).find(v=>v.name==='Freightline')
+      if(!vessel)throw Error('Missing cargo production record')
+      if(vessel.status==='warehoused'){
+        const deck=await retrieveShip(pool,playerId,vessel.id,story.opts)
+        await host.tick(+deck.readyAt)
+      }
+      await story.mark('large approach and warehouse paid')
+    }
     const here = await story.world;
     const distance = (b: { x: number; y: number }) => Math.hypot(b.x - here.x, b.y - here.y);
     const target = (await visibleBodies(pool, playerId))
@@ -314,7 +335,8 @@ export async function seedGate(pool: pg.Pool, mobile = false,radio=false,founder
       }),
     );
     if (!founders) await loadItemCargo(pool, playerId, civil.id, COLONIZER_ITEM_KEY);
-    for (let i = 0; i < MIN_CREW.m; i++) {
+    const recruits=convoy?MIN_CREW.l+MIN_CREW.m-MIN_CREW.s:MIN_CREW.m
+    for (let i = 0; i < recruits; i++) {
       const quotes = await podPricing(pool);
       const fee = quotes.prices.ore;
       if (!Number.isFinite(fee)) throw Error('No price for native ore.');
@@ -330,6 +352,16 @@ export async function seedGate(pool: pg.Pool, mobile = false,radio=false,founder
     const roster = (await listNpcs(pool, playerId)).filter((n) => !n.boundHostId);
     for (const n of roster.slice(0, MIN_CREW.m))
       await assignCrew(pool, playerId, civil.id, n.id, story.opts);
+    if(convoy){
+      const vessel=(await fleet(pool,playerId,host.nowMs)).find(v=>v.name==='Freightline')
+      if(!vessel)throw Error('Missing cargo vessel')
+      for(const person of roster.slice(MIN_CREW.m,MIN_CREW.m+MIN_CREW.l))
+         await assignCrew(pool,playerId,vessel.id,person.id,story.opts)
+      await refuelShip(pool,playerId,vessel.id,story.opts)
+      await provisionShip(pool,playerId,vessel.id,story.opts)
+      await story.produce({ore:100})
+      await story.mark('Freightline provisioned')
+    }
     await story.mark('flight crew');
 
     // Leave only the travel and establishment interval for the second

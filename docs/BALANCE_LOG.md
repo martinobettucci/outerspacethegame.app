@@ -1381,3 +1381,36 @@ the accelerated game clock.
 The game-day bill changes with the cohorts. The gauges are projections
 from the current manifest and stores. Do not promise the same duration
 if another ship starts drawing on the site.
+
+## Round 23. The first workshop after landfall
+
+O5.5b. Use the actual amount needed by an unassisted world to
+choose a freighter. The example is a temperate first landing with
+an ordinary local research factor. The home port pays the normal
+bills to build Invitation (Civil M) and Freightline (Cargo L), a
+large port and a warehouse. Ten paid recruits plus the original
+freight pilot released at storage suffice for two full crews. No
+cargo is placed on either hull by the preparation.
+
+The first development attempt supplied Invitation first to its
+full tank of 100. The cargo ship drew the remaining 50 units at
+construction. Further refuelling failed with insufficient gas.
+With the same 150 initial units credit the first 25 to the Civil
+on construction, load another 15 and leave 110 for Freightline
+(100 at construction, then 10). Target a temperate ship-to-world
+leg shorter than 30 pc. This gives both ships a return margin
+even in the loaded forecast. Outbound travel includes the hold
+penalty. A typical 24.96 pc voyage, Dralav, showed 46.16 u for
+23 t in 24 spaces, leaving 63.84 u and a same-load return
+margin of 17.68 u. A half-depleted initial tank is not mandatory
+on every voyage. Plan capacity against distance.
+
+A mine was 15 t of ore to study and 8 t to install. A depot was
+10 t and 10 t. Keeping ore in the landed freighter still showed
+a full shortfall on the planet. Unloading 23 t made the mine
+researchable. Eight tonnes remained after research and zero after
+starting construction. Cash, knowledge and buildings are separate.
+Almim's mine opened at 34 workers and 4.99 t/day. In the first
+local sample the remaining water and food measured 0.62462 t each.
+A second cargo or local industry is essential. The ore journey
+tests construction, not a steady-state economy.

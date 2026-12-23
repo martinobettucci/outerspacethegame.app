@@ -1,7 +1,10 @@
+/** @verifies docs/BACKLOG.md#O5-5b | docs/OPTIONAL_SERVICES.md §5.4 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.39 | docs/MANUAL_PLAN.md §10.18 */
+/** @spec docs/BACKLOG.md#O5-5b | docs/OPTIONAL_SERVICES.md §5.4 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.39 | docs/MANUAL_PLAN.md §10.18 */
 /** @verifies docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 import { expect, test, type Locator } from '@playwright/test';
 
+const convoy = process.env.ATG_CONVOY === '1';
 const watch = process.env.ATG_WATCH_SURVEY === '1';
 const hostile = process.env.ATG_HOSTILE === '1';
 const narrow = process.env.ATG_SMALL_PORT === '1';
@@ -46,19 +49,29 @@ test('Deliver settlers and stores to a charter and bring the transport home', as
   await key('r');
   const office = page.getByRole('region', { name: 'Planetary registry' });
   const rows = office.locator('.rg-roll button');
-  let destination = '';
-  for (let turn = 0; turn < 4 && !destination; turn++) {
+  let destination = convoy ? (process.env.ATG_CONVOY_TARGET ?? '') : '';
+  if (destination) await button(destination, nav).click();
+  for (let turn = 0; turn < (convoy ? 12 : 4) && !destination; turn++) {
     if (turn) await button('New charter', office).click();
     await office.getByRole('radio', { name: '5 worlds' }).click();
     await button('Reserve this quote', office).click();
     await office.getByRole('switch', { name: 'Arm the purchase' }).click();
     await button('Confirm fictional purchase').click();
     await expect(rows).toHaveCount(5);
-    let best = 67;
+    let best = convoy ? 30 : 67;
     for (const row of await rows.all()) {
       const climate = await row.locator('span').innerText();
       if (hostile ? !['cold', 'hot'].includes(climate) : climate !== 'temperate') continue;
-      const range = Number.parseFloat(await row.locator('small').innerText());
+      let range = Number.parseFloat(await row.locator('small').innerText());
+      if (convoy) {
+        const world = await row.locator('strong').innerText();
+        await row.click();
+        const leg = office.getByText('Invitation → ' + world + ' ·');
+        await expect(leg).toBeVisible();
+        const match = (await leg.innerText()).match(/· ([0-9.]+) pc/);
+        if (!match) throw Error('Missing bearing from the port');
+        range = Number(match[1]);
+      }
       if (range < best) {
         best = range;
         destination = await row.locator('strong').innerText();
@@ -85,15 +98,15 @@ test('Deliver settlers and stores to a charter and bring the transport home', as
   let helm = page.getByRole('complementary', { name: /Invitation/i });
   const settlers = helm.getByRole('region', { name: 'Settlers' });
   let hold = helm.getByRole('region', { name: 'Cargo hold' });
-  const move = async (item: string, dir: 'Load' | 'Unload') => {
+  const move = async (item: string, dir: 'Load' | 'Unload', tons = 1) => {
     const sel = hold.getByRole('combobox', { name: 'Resource' });
     await sel.click();
     await page.keyboard.type(item);
     await key('Enter');
     await expect(sel).toHaveValue(item.replace(' ', '_'));
     await button(dir, hold).click();
-    if (dir === 'Load') await expect(hold).toContainText(item + ' · 1.0 T');
-    else await expect(hold).not.toContainText(item + ' · 1.0 T');
+    if (dir === 'Load') await expect(hold).toContainText(item + ' · ' + tons.toFixed(1) + ' T');
+    else await expect(hold).not.toContainText(item + ' · ' + tons.toFixed(1) + ' T');
   };
   const plot = async (name: string, frame: string) => {
     await button('Send ship', helm).click();
@@ -135,6 +148,33 @@ test('Deliver settlers and stores to a charter and bring the transport home', as
     }
     await expect(helm.locator('.helm-signal')).toContainText(/docked/i);
   };
+  const shipping = async (direction: 'Load' | 'Unload') => {
+    const roster = page.getByRole('complementary', { name: 'Fleet roster' });
+    await button(/Freightline/i, roster).click();
+    await button('Command ship').click();
+    helm = page.getByRole('complementary', { name: /Freightline/i });
+    hold = helm.getByRole('region', { name: 'Cargo hold' });
+    await expect(helm.locator('.helm-signal')).toContainText(/docked/i);
+    const field = hold.getByRole('spinbutton', { name: 'Tons' });
+    await field.click();
+    await key('Control+a');
+    await page.keyboard.type('23');
+    await move('ore', direction, 23);
+    if (direction === 'Load') {
+      await shot('01-ore');
+      await plot(destination, '01-delivery');
+      await expect(hold).toContainText('ore · 23.0 T');
+      await shot('01-berthed');
+    } else await expect(hold).toContainText('Hold empty');
+  };
+  if (convoy) {
+    await button('Fleet', nav).click();
+    await shipping('Load');
+    await button(destination, nav).click();
+    await button('Civil transport').click();
+    helm = page.getByRole('complementary', { name: /Invitation/i });
+    hold = helm.getByRole('region', { name: 'Cargo hold' });
+  }
   await expect(settlers).toContainText('211/800');
   await expect(hold).toContainText('Hold empty');
   await move('water', 'Load');
@@ -213,5 +253,65 @@ test('Deliver settlers and stores to a charter and bring the transport home', as
   await expect(button(/Tile .*spaceport/i, surface)).toHaveCount(0);
   await wait(2200);
   await shot('09-open');
+  if (convoy) {
+    const manifest = page.locator('.first-manifest');
+    const pick = manifest.getByRole('combobox', { name: 'First workshop' });
+    await expect(pick).toHaveValue('mine');
+    const row = manifest.getByRole('row').filter({ hasText: 'Ore' });
+    await expect(row.locator('td')).toHaveText(['0', '15', '8', '23 t']);
+    await pick.click();
+    await page.keyboard.type('Depot');
+    await key('Enter');
+    await expect(pick).toHaveValue('depot');
+    await expect(row.locator('td')).toHaveText(['0', '10', '10', '20 t']);
+    await shot('10-depot');
+    await key('Home');
+    await expect(pick).toHaveValue('mine');
+    await button('Technology DNA', manifest).click();
+    await expect(button('Close technology constellation')).toBeVisible();
+    await shot('11-dna');
+    await key('Escape');
+    await expect(button('Close technology constellation')).toHaveCount(0);
+    await button('Fleet', manifest).click();
+    await shipping('Unload');
+    await shot('12-offloaded');
+    await button(new RegExp(destination), nav).click();
+    await expect(surface).toBeVisible();
+    await expect(manifest).toHaveCount(0);
+    const hand = page.locator('.ls-card-dock');
+    const choose = async (name: string, action: string) => {
+      const card = hand.getByRole('article', { name: new RegExp('^' + name, 'i') }).first();
+      await card.hover({ position: { x: 16, y: 70 } });
+      await wait(330);
+      await shot('13-' + action);
+      await button(action, card).click();
+    };
+    await choose('mine', 'Unlock');
+    await expect(hand.getByRole('article', { name: /^mine · placeable/i })).toBeVisible({ timeout: 8000 });
+    await choose('mine', 'Place');
+    await button(/Extract ore/i, page.getByRole('dialog'))
+      .first()
+      .click();
+    const tile = button(/^Tile 1 —/i, surface);
+    const pressTile = async () => {
+      await tile.waitFor();
+      const box = (await tile.boundingBox())!;
+      await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    };
+    await pressTile();
+    await expect(tile).toHaveAttribute('data-occupied', 'true', { timeout: 14000 });
+    await shot('14-mine');
+    await button('Log out').click();
+    await login();
+    await button(new RegExp(destination), nav).click();
+    await expect(tile).toHaveAttribute('data-occupied', 'true');
+    await pressTile();
+    await shot('15-inspection');
+    const inspector = page.locator('.ls-building-panel');
+    await expect(inspector.locator('.ls-status-pill').first()).toHaveText('active', { timeout: 34000 });
+    await expect(inspector).toContainText(/Extracting ore/i);
+    await shot('16-active');
+  }
+
   expect(errors).toEqual([]);
 });

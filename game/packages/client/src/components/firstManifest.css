@@ -1,0 +1,387 @@
+/* @spec docs/BACKLOG.md#O5-5b | docs/OPTIONAL_SERVICES.md §5.4 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.39 | docs/MANUAL_PLAN.md §10.18 */
+/*
+ * Height budget (border-box): 158 = 2×2 border + 2×6 padding + 36 header + 4 gap + 102 body.
+ * Screen: 102 = 2×1 border + 22 column headers + 2×39 rows; further rows scroll.
+ */
+.first-manifest {
+  --fm-ink: #c4f7de;
+  --fm-label: #a9cde0;
+  --fm-amber: #ffd27a;
+  --fm-glass: #04151f;
+
+  container: first-manifest / inline-size;
+  display: grid;
+  grid-template: 36px 102px / minmax(140px, 22%) minmax(0, 1fr);
+  gap: 4px 8px;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 610px;
+  max-width: 1250px;
+  height: 158px;
+  min-height: 158px;
+  max-height: 158px;
+  margin: 0;
+  padding: 6px 8px;
+  overflow: hidden;
+  border: 2px solid;
+  border-color: #46688a #0a1a2d #071322 #3a5a7a;
+  border-radius: 6px;
+  background: linear-gradient(#102e4733, #0313219c), var(--bezel, #10263f);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 14%);
+  color: #eef4fa;
+  font:
+    13px/1.15 Inter,
+    sans-serif;
+  text-align: left;
+}
+
+.first-manifest *,
+.first-manifest *::before,
+.first-manifest *::after {
+  box-sizing: border-box;
+}
+
+/* Header */
+
+.first-manifest__header {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.first-manifest__led {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border: 1px solid #050d16;
+  border-radius: 50%;
+  background: #8296a8;
+}
+
+.first-manifest[data-state='short'] .first-manifest__led {
+  background: radial-gradient(circle at 35% 30%, #fff1cc, #ffb52e 55%, #a35f00);
+  box-shadow: 0 0 6px rgb(255 181 46 / 70%);
+  animation: first-manifest-led 2.8s ease-in-out infinite;
+}
+
+.first-manifest[data-state='ready'] .first-manifest__led {
+  background: radial-gradient(circle at 35% 30%, #e6fff1, #3fdc8c 55%, #0b6b3c);
+  box-shadow: 0 0 6px rgb(63 220 140 / 60%);
+}
+
+@keyframes first-manifest-led {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+.first-manifest__heading {
+  display: -webkit-box;
+  flex: 1;
+  min-width: 0;
+  max-height: 28px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: #fff3d1;
+  font: inherit;
+  font-weight: 700;
+  line-height: 14px;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.first-manifest__actions {
+  display: flex;
+  flex: none;
+  gap: 6px;
+  height: 34px;
+}
+
+.first-manifest__button {
+  min-width: 66px;
+  min-height: 34px;
+  height: 34px;
+  margin: 0;
+  padding: 0 10px;
+  border: 1px solid #050d16;
+  border-radius: 4px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.first-manifest__button--gold {
+  background: linear-gradient(#f8e9bf, #dfc078);
+  box-shadow:
+    inset 0 1px 0 #fffaf0,
+    0 2px 0 #6f5725;
+  color: #1f1a0c;
+}
+
+.first-manifest__button--teal {
+  background: linear-gradient(#1a7377, #105357);
+  box-shadow:
+    inset 0 1px 0 #63b6b6,
+    0 2px 0 #052c30;
+  color: #f4fffd;
+}
+
+.first-manifest__button:hover {
+  filter: brightness(1.07);
+}
+
+.first-manifest__button:active {
+  box-shadow: inset 0 2px 3px rgb(0 0 0 / 40%);
+  transform: translateY(2px);
+}
+
+/* Workshop */
+
+.first-manifest__workshop {
+  display: grid;
+  grid-template-rows: 66px 32px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  min-width: 0;
+}
+
+.first-manifest__miniature {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #050d16;
+  border-radius: 4px;
+  background: radial-gradient(ellipse at 50% 40%, #17405a, var(--fm-glass) 80%);
+  box-shadow: inset 0 0 10px rgb(0 0 0 / 55%);
+}
+
+.first-manifest__miniature img {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  object-fit: contain;
+}
+
+.first-manifest__select {
+  width: 100%;
+  min-width: 0;
+  height: 32px;
+  margin: 0;
+  padding: 0 4px;
+  overflow: hidden;
+  border: 1px solid #6f93b3;
+  border-radius: 4px;
+  background: #0a2236;
+  color: #eef4fa;
+  font: inherit;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.first-manifest__select option {
+  background: #0a2236;
+  color: #eef4fa;
+}
+
+.first-manifest__select:disabled {
+  color: #b9c7d4;
+  opacity: 1;
+}
+
+/* Phosphor screen */
+
+.first-manifest__screen {
+  position: relative;
+  min-width: 0;
+  height: 102px;
+  overflow: hidden;
+  border: 1px solid #050d16;
+  border-radius: 5px;
+  background: var(--fm-glass);
+  color: var(--fm-ink);
+}
+
+/* Glass reflection and faint scanlines, kept light enough to preserve contrast. */
+.first-manifest__screen::after {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  background:
+    linear-gradient(165deg, rgb(255 255 255 / 5%), transparent 38%),
+    repeating-linear-gradient(transparent 0 2px, rgb(0 0 0 / 12%) 2px 3px);
+  box-shadow: inset 0 0 12px rgb(0 0 0 / 45%);
+  content: '';
+  pointer-events: none;
+}
+
+.first-manifest__scroll {
+  height: 100%;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-color: #5f8fa8 #0a2434;
+  scrollbar-width: thin;
+}
+
+.first-manifest__table {
+  width: 100%;
+  margin: 0;
+  border: 0;
+  border-spacing: 0;
+  border-collapse: separate;
+  table-layout: fixed;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+
+.first-manifest__caption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.first-manifest__table th,
+.first-manifest__table td {
+  height: 39px;
+  padding: 0 6px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-weight: 400;
+  line-height: 1.15;
+  text-align: right;
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+}
+
+.first-manifest__table th:first-child {
+  text-align: left;
+}
+
+.first-manifest__table thead th {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  width: 17%;
+  height: 22px;
+  background: #0c2c40;
+  color: var(--fm-label);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+.first-manifest__table thead th:first-child {
+  width: 23%;
+}
+
+.first-manifest__table thead th:last-child {
+  width: 26%;
+  color: var(--fm-amber);
+}
+
+/* Inset shadows rather than borders, so that rows keep their exact height. */
+.first-manifest__table tbody tr + tr > * {
+  box-shadow: inset 0 1px 0 #1b4358;
+}
+
+.first-manifest__table tbody tr:only-child > * {
+  height: 78px;
+}
+
+.first-manifest__material {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-weight: 700;
+}
+
+.first-manifest__table .first-manifest__missing {
+  color: var(--fm-label);
+  font-weight: 700;
+}
+
+.first-manifest__table tr[data-need='some'] .first-manifest__missing,
+.first-manifest__table tr[data-need='only'] .first-manifest__missing {
+  background: rgb(255 210 122 / 9%);
+  color: var(--fm-amber);
+  font-size: 15px;
+}
+
+.first-manifest__table tr[data-need='only'] .first-manifest__missing {
+  font-size: 19px;
+  text-shadow: 0 0 7px rgb(255 190 80 / 45%);
+}
+
+.first-manifest__empty {
+  display: grid;
+  height: 100%;
+  margin: 0;
+  padding: 0 12px;
+  place-items: center;
+  text-align: center;
+}
+
+@container first-manifest (min-width: 850px) {
+  .first-manifest__heading {
+    font-size: 15px;
+  }
+
+  .first-manifest__table {
+    font-size: 15px;
+  }
+
+  .first-manifest__table thead th {
+    font-size: 12px;
+  }
+
+  .first-manifest__table tr[data-need='some'] .first-manifest__missing {
+    font-size: 18px;
+  }
+
+  .first-manifest__table tr[data-need='only'] .first-manifest__missing {
+    font-size: 26px;
+  }
+}
+
+/* Focus */
+
+.first-manifest__button:focus-visible,
+.first-manifest__select:focus-visible,
+.first-manifest__scroll:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 1px;
+}
+
+.first-manifest__scroll:focus-visible {
+  outline-offset: -2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .first-manifest[data-state='short'] .first-manifest__led {
+    animation: none;
+  }
+
+  .first-manifest__button:active {
+    transform: none;
+  }
+}

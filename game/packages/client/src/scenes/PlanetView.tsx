@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-5b | docs/OPTIONAL_SERVICES.md §5.4 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.39 | docs/MANUAL_PLAN.md §10.18 */
 /** @spec docs/BACKLOG.md#O1-30 | docs/FIRST_HOUR.md §1–2 | docs/GAME_BOOK.md §0/4/19 | docs/DESIGN_GUIDE.md §17/19 | docs/DESIGN_SYSTEM_APP.md §14.30 | docs/MANUAL_PLAN.md §10.8 | docs/DAT.md §14.12 */
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
 import { YardDesk } from '../engineering/OrbitalInstruments';
@@ -57,7 +58,7 @@ import { OperationTimer } from '../components/OperationTimer.tsx';
 import { ResourceInline, ResourceIcon, ResourceStockDeck } from '../components/InventoryVisuals.tsx';
 import '../styles/scenes.css';
 
-export function PlanetView({ planetId }: { planetId: string }) {
+export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'|'fr' }) {
   const report=useRecord();
   const { view, setView, me, refreshMe } = useAppState();
   const [pilot, setPilot] = useState<{ yard?: string; world: string } | null>(null);
@@ -1438,6 +1439,9 @@ export function PlanetView({ planetId }: { planetId: string }) {
       </div>
 
       <CardHand
+        lang={lang}
+        onResearch={()=>setTechOpen(true)}
+        onFleet={()=>setView({kind:'galaxy',fleet:true})}
         planet={planet}
         selectedCard={selectedCard?.building ?? null}
         onAction={async (action: CardAction) => {

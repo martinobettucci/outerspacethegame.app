@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5-5b | docs/OPTIONAL_SERVICES.md §5.4 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.39 | docs/MANUAL_PLAN.md §10.18 */
 /** @verifies docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.6–§14.7 | docs/OVERHAUL.md §O6.7 | docs/MANUAL_PLAN.md §6 */
 /** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.7 | docs/MASTER_PLAN.md §W7 | docs/COMBAT.md §6 | docs/DESIGN_GUIDE.md §5 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P2 “Card hand UI”/“Card hand v2”; docs/GAME_BOOK.md §17/§18; docs/DESIGN_SYSTEM_APP.md §5. */
@@ -13,7 +14,7 @@
 import { describe, expect, it } from 'vitest';
 import { BUILDINGS, type BuildingKey } from '@atg/shared';
 import type { PlanetDetail } from '../api.js';
-import { computeCardStates } from './CardHand.tsx';
+import { computeCardStates, firstFreight } from './CardHand.tsx';
 
 /** Planète minimale : on ne renseigne que ce que lit computeCardStates. */
 function planet(over: {
@@ -170,4 +171,69 @@ it('lets the operator start a paid unlock on credit only with an active L3 line 
   world.tech.unlocked = [];
   line.level = 3;
   expect(ticket().status).toBe('blocked');
+});
+
+describe('First freight on a bare settlement', () => {
+  const common: BuildingKey[] = ['depot', 'mine', 'market'];
+  const bare = () => planet({ available: common, maskAllowed: common, unlocked: [] });
+  it('keeps technology checks separate from the freight advisory', () => {
+    const p = bare();
+    expect(computeCardStates(p).filter(inHand)).toHaveLength(0);
+    expect(firstFreight(p).map((v) => v.id)).toEqual(['mine', 'depot']);
+    expect(firstFreight(p)[0]?.entries).toEqual([
+      { key: 'ore', label: 'Ore', research: 15, placement: 8, available: 0 },
+    ]);
+    expect(firstFreight(p)[1]?.entries).toEqual([
+      { key: 'ore', label: 'Ore', research: 10, placement: 10, available: 0 },
+    ]);
+  });
+  it('counts an unloaded parcel once and leaves ordinary purchase and placement up to the hand', () => {
+    const p = bare();
+    p.stock.ore = { amount: 4.7, ratePerDay: 0 };
+    p.tech.researchCostFactor = 0.9;
+    expect(firstFreight(p)[0]?.entries).toEqual([
+      { key: 'ore', label: 'Ore', research: 13.5, placement: 8, available: 4.7 },
+    ]);
+    p.stock.ore.amount = 21.5;
+    expect(firstFreight(p)).toEqual([]);
+    expect(computeCardStates(p).find((c) => c.key === 'mine')?.status).toBe('unlockable');
+    p.stock.ore.amount -= 13.5;
+    p.tech.unlocked = ['mine'];
+    expect(computeCardStates(p).find((c) => c.key === 'mine')?.status).toBe('placeable');
+  });
+  it('does not expose missing, masked, learned or prerequisite-blocked research or offer impossible construction', () => {
+    const p = bare();
+    p.tech.maskAllowed = ['mine', 'market'];
+    expect(firstFreight(p).map((x) => x.id)).toEqual(['mine']);
+    p.tech.available = ['market', 'depot'];
+    expect(firstFreight(p)).toEqual([]);
+    p.tech.available = ['mine'];
+    p.tech.unlocked = ['mine'];
+    expect(firstFreight(p)).toEqual([]);
+    p.tech.unlocked = [];
+    p.civil = { artificial: true } as NonNullable<PlanetDetail['civil']>;
+    expect(firstFreight(p)).toEqual([]);
+    const full = planet({
+      tiles: 1,
+      buildings: [{ key: 'depot', tileIndex: 0 }],
+      available: common,
+      maskAllowed: common,
+      unlocked: [],
+    });
+    expect(firstFreight(full)).toEqual([]);
+    expect(firstFreight({ ...bare(), tiles: 0 })).toEqual([]);
+  });
+  it('quotes the crystal that grows on this world', () => {
+    const p = planet({
+      available: ['fuelcell_plant'],
+      maskAllowed: ['fuelcell_plant'],
+      unlocked: ['refinery'],
+    });
+    p.climate = 'cold';
+    const [offer] = firstFreight(p);
+    expect(offer?.entries).toContainEqual(
+      expect.objectContaining({ key: 'crystal_cold', research: 20, placement: 10 }),
+    );
+    expect(offer?.entries.map((e) => e.key)).toEqual(['ore', 'steel_l', 'crystal_cold']);
+  });
 });

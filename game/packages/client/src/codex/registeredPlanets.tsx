@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-5b | docs/OPTIONAL_SERVICES.md §5.4 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.39 | docs/MANUAL_PLAN.md §10.18 */
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 import { BookKey } from 'lucide-react';
 import {
@@ -57,6 +58,12 @@ function Guidelines() {
         berth, review the combined manifest and disembark. Every selected passenger leaves their Civil
         ship. Ships and crews stay. You receive no new stores, buildings or technology. Later boarding and
         disembarkation require an active spaceport. The last resident leaving may end your title.
+      </p>
+      <p>
+        Plan the first workshop before you disembark. Compare the voyage with the water and food on the
+        surface. A freighter can land ahead of the passengers and wait with building supplies. The first
+        mine needs both research and construction materials. Unload them in the Hold at the destination.
+        The planet can only spend what has reached the ground.
       </p>
     </>
   );

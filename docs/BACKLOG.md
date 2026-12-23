@@ -120,7 +120,7 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O5-5"></a>
 - [x] O5.5 · World charters and first residents under OPTIONAL_SERVICES §§1–2,4–5, GAME_BOOK §§3,10,19, DESIGN_GUIDE §§2,16,19, OBSERVATORY §2, DAT §§14.13,14.19, SCHEMA §081, DESIGN_SYSTEM_APP §§14.32,14.38 and MANUAL_PLAN §10.17.
 <a id="O5-5b"></a>
-- [~] O5.5b · First freight and the first workshop on a bare settlement under OPTIONAL_SERVICES §5.4, DESIGN_SYSTEM_APP §14.39 and MANUAL_PLAN §10.18. Show the actual shortfall when construction has no actionable orders. Test delivery, research and placement via controls.
+- [x] O5.5b · First freight and the first workshop on a bare settlement under OPTIONAL_SERVICES §5.4, DESIGN_SYSTEM_APP §14.39 and MANUAL_PLAN §10.18. Show the actual shortfall when construction has no actionable orders. Test delivery, research and placement via controls.
 
 ## P0 — Préproduction
 

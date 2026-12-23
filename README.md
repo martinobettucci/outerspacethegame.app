@@ -272,6 +272,18 @@ asset leaves the development universe.
   buys a port of insufficient size after the ship was built.
   A journey requires a suitable climate and distance, so inspect
   the receipts if there is no candidate in the first four batches.
+* To play the first freight voyage, use `gate supply` for preparation,
+  then `ATG_CONVOY=1 ATG_WATCH_SURVEY=1` for `proof/landfall.play.ts`.
+  Use `TIME_SCALE=3600` for both. The developed planet pays for a
+  warehouse, a large port, a large cargo ship and its complement.
+  The two vessels split one starter fuel allowance. Look for an
+  unoccupied temperate target less than 30 pc from the ship, up to
+  twelve draws. To resume on a particular issued title before
+  departure also set `ATG_CONVOY_TARGET` to its printed name.
+  The pilot carries ore ahead of the passengers, switches between
+  the two workshop estimates, docks and unloads through Fleet,
+  pays for research and construction, signs in again and checks
+  the working mine.
 * For a private, read-only reconciliation of simulated charter grants
   on the same local demonstration database, use
   `pnpm --filter @atg/server exec tsx src/db/measureCampaign.ts grants`.

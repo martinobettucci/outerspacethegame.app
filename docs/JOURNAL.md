@@ -7022,3 +7022,35 @@ build costs together, without relaxing the owner's hand filter.
 Exercise a paid industrial career on a fresh development database.
 Include a second bridge observing occupation and a real delivery
 from the origin. No gift of ore or initial knowledge.
+
+### O5.5b · Entering production
+
+First freight uses the actual eligibility calculation for the
+construction hand. Technology DNA retains unavailable or costly
+cards. The rack instead gives a line-by-line freight estimate
+for eligible research which still needs stores. It includes local
+discounts, climate substitutions, regional restrictions and the
+whole placement cost. The first workshop can be selected with
+the keyboard. The crew can open Technology DNA and Fleet.
+
+Development only. gate supply uses a large, paid port, a warehouse,
+the starting pilot and ten additional paid crew members. See
+BALANCE_LOG round 23. The Dralav run identified two mistakes in the
+player proof. A keyboard step from Depot selected Probe pad, and
+the studio tried to click the tile's keyboard label under the
+canvas. Reached an actual first construction after correcting the
+selection and clicking the visible plot at its projected centre.
+Replayed the entire round trip from login with a second window
+following the claim live. Almim at 1152 × 720, reduced motion,
+×3600, took 3.2 minutes. Issuance, loading, checking berth and
+fuel, delivery, landing, second window, return, login, two
+bills, Technology DNA, Fleet, unloading, mine research and
+placement, re-login, active inspection all passed in one run.
+The player session had no test endpoints. A local recording is
+in captures/journal/almim.mp4. The typed unit and build command
+passed 1329 shared, 645 server, 3028 client checks. The browser
+bundle still warns about size, 856.72 kB gzip for the main file.
+Dravom at 1366 × 840 passed the same complete controls-only journey
+in 2.9 minutes at ×3600. The final observation reported 0.62302 t
+of water and the same amount of cultured food in the new colony.
+Invitation was back on Ormir and Freightline at the settlement.

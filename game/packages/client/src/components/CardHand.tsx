@@ -1,6 +1,8 @@
+/** @spec docs/BACKLOG.md#O5-5b | docs/OPTIONAL_SERVICES.md §5.4 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.39 | docs/MANUAL_PLAN.md §10.18 */
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
 /** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §4 | docs/DAT.md §14.9 | docs/DESIGN_SYSTEM_APP.md §14.24 | docs/MANUAL_PLAN.md §10.2 */
 /** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §1–3 | docs/GAME_BOOK.md §10/§18/§19.3 | docs/DESIGN_GUIDE.md §3.2/§5.1/§13 | docs/SCHEMA.md §076 | docs/DAT.md §14.8 | docs/DESIGN_SYSTEM_APP.md §14.23 | docs/MANUAL_PLAN.md §10.2 */
+import {FirstManifest} from './FirstManifest';
 import {isProgramme} from '@atg/shared'
 import {projectData} from '../engineering/projects'
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O2 | docs/DESIGN_SYSTEM_APP.md §14.8 | docs/DESIGN_GUIDE.md §3.2-v2/§3.4 | docs/GAME_BOOK.md §9/§10 | docs/MANUAL_PLAN.md §4 */
@@ -46,6 +48,7 @@ export interface CardState {
    */
   unlocked: boolean;
   reason?: string;
+  shortOnResearch?: boolean;
   cost: CostBundle;
 }
 
@@ -103,7 +106,7 @@ export function computeCardStates(planet: PlanetDetail): CardState[] {
         return {key,status:'unlockable',unlocked:false,cost}
       }
       if (!enough(unlockCost)) {
-        return { key, status: 'blocked', unlocked: false, reason: t.planet.tooExpensive, cost: unlockCost };
+        return { key, status: 'blocked', unlocked: false, reason: t.planet.tooExpensive, shortOnResearch:true, cost: unlockCost };
       }
       return { key, status: 'unlockable', unlocked: false, cost: unlockCost };
     }
@@ -129,11 +132,41 @@ export function computeCardStates(planet: PlanetDetail): CardState[] {
   });
 }
 
+/** The hand and the readout share the same political and DNA checks.
+ * Only material deficits cross over to the readout. */
+function legalSurface(planet: PlanetDetail, key: BuildingKey) {
+  return !planet.civil?.artificial||!['mine','crystal_extractor','terraformer'].includes(key);
+}
+
+export function firstFreight(planet: PlanetDetail, cards=computeCardStates(planet)) {
+ const used=new Set(planet.buildings.flatMap(b=>b.tileIndex===null?[]:[b.tileIndex]));
+ if(used.size>=planet.tiles)return [];
+ return cards.filter(({key, status, unlocked, shortOnResearch})=>{
+   const d=BUILDINGS[key];
+   return status==='blocked'&&!unlocked&&shortOnResearch&&legalSurface(planet,key)
+     && !isProgramme(key) && (!d.maxInstances||planet.buildings.filter(b=>b.key===key).length<d.maxInstances)
+ }).map(card=>{
+   const id=card.key;
+   const research=resolveCost(card.cost,planet.climate);
+   const construction=resolveCost(BUILDINGS[id].placementCost,planet.climate);
+   const materials=new Set([...Object.keys(research),...Object.keys(construction)] as ResourceId[]);
+   const entries=[...materials].map(key=>({
+     key, label:RESOURCES[key]?.name??key.replace(/_/g,' '),
+     research:research[key]??0,placement:construction[key]??0,available:planet.stock[key]?.amount??0
+   }));
+   return {id,label:id[0]!.toUpperCase()+id.slice(1).replace(/_/g,' '),image:'/generated/models/building-'+id+'-1.webp',entries};
+ }).sort((a,b)=>Number(b.id==='mine')-Number(a.id==='mine')||BUILDINGS[a.id].tier-BUILDINGS[b.id].tier);
+}
+
 export function CardHand({
+  onResearch, onFleet, lang,
   planet,
   selectedCard,
   onAction,
 }: {
+  onResearch:()=>void;
+  onFleet:()=>void;
+  lang:'en'|'fr';
   planet: PlanetDetail;
   selectedCard: BuildingKey | null;
   onAction: (a: CardAction) => void;
@@ -156,7 +189,7 @@ export function CardHand({
   const hand = useMemo(
     () =>
       cards
-        .filter(c=>!planet.civil?.artificial||!['mine','crystal_extractor','terraformer'].includes(c.key))
+        .filter(c=>legalSurface(planet,c.key))
         .filter(
           (c) =>
             c.status === 'placeable' ||
@@ -180,7 +213,7 @@ export function CardHand({
        onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))spread(null)}}
        >
       {hand.length === 0 && (
-        <p className="ls-card-dock-empty">{t.planet.cardHandEmpty}</p>
+        <FirstManifest objectives={firstFreight(planet,cards)} lang={lang} onResearch={onResearch} onFleet={onFleet}/>
       )}
       {hand.map((card, i) => {
         const def = BUILDINGS[card.key];

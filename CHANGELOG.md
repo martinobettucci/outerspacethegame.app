@@ -2,6 +2,11 @@
 
 ## [Non publié]
 
+### Premier ravitaillement (2026-12-24)
+
+- Quand le chantier ne propose encore aucune carte, un écran de fret détaille le stock, le coût de la recherche et celui de la pose. Il donne le tonnage à décharger pour chaque matériau. Les commandes du panneau ouvrent la recherche et la flotte.
+- Un nouveau parcours en développement accompagne le convoi depuis son port d’attache jusqu’à l’ouverture de la première mine. Le manuel embarqué explique la préparation du fret.
+
 ### Registre des planètes et première installation (2026-12-23)
 
 - Ouvrez le registre avec R. Le simulateur local propose des devis, un commutateur de confirmation, des archives et le relevé orbital de chaque titre. Aucun débit réel.
