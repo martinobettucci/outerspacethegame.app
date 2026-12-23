@@ -351,3 +351,11 @@ the matching tank and the separate stop order. Use the live distances.
 
 Explain the live collection trace, tank headroom, interruption and
 where to read the confirmed loss. Scope loss alone proves nothing.
+
+### 10.15. Nox
+
+O2.21. Describe where to bring the collector, which hold it uses,
+the separate radio protection, the duration per pull, manual stop
+and how to unload or use the resulting stock. Demonstrate the
+actual refinery input and output quantities using shared data.
+Do not reveal rolls, hidden deposits or other players' orders.

@@ -6828,3 +6828,13 @@ type checks passed again, 1,031 shared, 568 server and 2,314 client.
 The client built in 5.81 s. Four independent technical browser tests
 for census, gear, governance and harvesting passed in 2.7 min. Those
 tests use server fixtures. They are separate from the input-only runs.
+
+## 2026-12-23 — O2.21 · The missing source of Nox
+
+Trace from a toxic charter draw to its use in the fuel-cell plant.
+The generator gives the deposit, but the harvest command, exposure
+and counter never existed. Keep the body unbuildable. Reuse the
+harvest rig on a separate hanging winch and the existing radioactive
+protection. One tonne every six game hours is an initial tuning.
+Test it before treating its throughput as balanced. The paid charter
+can now follow an explicit non-buildable draw without rerolling it.

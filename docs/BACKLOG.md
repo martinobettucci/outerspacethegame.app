@@ -111,6 +111,9 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O5-4"></a>
 - [~] O5.4 · Charter and custodial service boundaries under OPTIONAL_SERVICES §§1–4, GAME_BOOK §§16,19, DESIGN_GUIDE §§14,16, DAT §14.13, OBSERVATORY §2, DESIGN_SYSTEM_APP §14.32 and MANUAL_PLAN §10.10.
 
+<a id="O2-21"></a>
+- [~] O2.21 · Physical extraction at a poison world under FLIGHT §19, GAME_BOOK §§3,8,22,24,27, DESIGN_GUIDE §8.8, DAT §14.18, SCHEMA §080, ANIMATION §5.1, DESIGN_SYSTEM_APP §14.36 and MANUAL_PLAN §10.15.
+
 ## P0 — Préproduction
 
 ### P0.1 Design canon

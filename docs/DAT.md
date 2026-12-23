@@ -895,3 +895,24 @@ is a baseline. A subsequent loss of a star contact with the same
 identifier and a new report triggers the local effect once. Cope with
 a stale read on either side of the change and skip replay on re-entry.
 The durable Defense receipt remains available.
+
+### 14.18. Nox extraction in orbit
+
+O2.21, FLIGHT §19, SCHEMA §080. Use a single private work order on
+the actual hull and one due event for each pull. Its run identity and
+due instant distinguish the first scheduled attempt from a stale one.
+Lock the hull and recheck position, command, live resources, time and
+physical stock inside the payment transaction. Competing crews share
+the same locked deposit. Decrement and hold credit agree exactly.
+Debit no ship twice on retries. Leave no ongoing rate or spendable
+order on a detached hull. Active exposure joins the ordinary hull
+clock and settles at withdrawal. A shortfall is never banked.
+
+The authenticated fleet projection exposes only that player's order,
+the named public contact and the review quantities. A new command
+chooses an amount. The explicit cancellation includes the current
+order identity. Return ordinary not-found or not-available responses
+for unrelated or changed contacts, without revealing deposit amounts.
+The worker uses the same global rate as the residence, flight and
+repair clocks. Include the existing Nox recipe and its real costs in
+the manual. This replaces the dormant clause in §12, item 18.

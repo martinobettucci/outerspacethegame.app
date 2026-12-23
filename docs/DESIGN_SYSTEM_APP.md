@@ -1213,3 +1213,12 @@ sun, stop command and compact CRT. Use numeric text beside the
 non-interactive trace. The departure control stays accessible. Give a
 confirmed loss priority over an obsolete intake notice. Keep the
 log accessible in Defense with no light-show requirement.
+
+### 14.36. Nox at the winch
+
+O2.21. Reuse the compact flight instrument for an extraction over a
+poison world. Keep the actual operation independent of 3D rendering.
+Use a legible material, tuning and exposure readout. A tactile slider
+sets the mass. Show progress with text and a mechanical instrument,
+announce a refusal and keep the stop control available by keyboard.
+Do not obscure the navigation and cargo tabs or require colour alone.

@@ -501,3 +501,13 @@ uses the sequence. Census observations use the actual census identity
 and include a population denominator from the same observation.
 No backfill of earlier economic events. Preserve the existing public
 census response. No table is an authority for game play.
+
+### 080. A poison-world winch
+
+O2.21, FLIGHT §19, DAT §14.18. Optional ships.nox_work records a
+single in-progress extraction. An opaque run, original world and
+commander, requested and delivered mass, pull start and due time are
+internal. Invalid work cannot move to another owner, location or
+convoy. No new resource, deposit or hull in this migration. Existing
+ships start idle. Use the existing event queue and finite deposit
+balances. Restore ship data and the event queue together.

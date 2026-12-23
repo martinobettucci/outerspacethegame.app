@@ -84,3 +84,14 @@ sound or replay when reopening the map. In reduced motion or fallback
 mode keep the readable report without the animated burst.
 An active collection rig has a small spectral trace and an explicit
 intake reading driven by the actual ship.
+
+### 5.1. Nox condenser
+
+O2.21, FLIGHT §19. Render the chemistry of the poison atmosphere
+with a thin solar rim, high clouds and muted sheet light. Use a
+real suspended sampler beneath the fitted hull, with a telescoping
+or jointed guide, cable, returning grains and a readable collection
+gauge. Synchronize its phase with the current six-hour pull.
+Respect motion reduction, keep the hull readable, suppress the
+effects in the absence of an active pull and free all GPU assets on
+exit. No unrequested synthetic voice.

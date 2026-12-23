@@ -585,3 +585,45 @@ and restart, real results after a full tank and the last surviving
 hull after loss. Prevent duplicate requests and spurious success cues.
 Use a short sound for a confirmed local hazard with the current effects
 and silence policy. Keep every command available while it plays.
+
+## 19. Winching Nox from a poison world
+
+O2.21. GAME_BOOK §§3,8,22,24,27, DESIGN_GUIDE §§2.1,3.3,8.8.
+A poison planet is an orbital resource, never an industrial tile.
+The workshop's existing harvest rig can also lower a shielded
+condenser through the clouds. A hull must be freely hovering over the
+actual planet with a live crew and working tank. Travelling through
+space, riding a carrier or standing on an unrelated world grants no
+access. Only the owner may operate that hull. Respect any exclusion
+at the body. There is no landing, new claim, hidden-stock reading,
+new concession, invented Nox balance or equipment grant.
+
+Select a quantity subject to actual available hold space. Include
+articles and special containers, any claim to that space and the
+passengers that count against capacity under existing rules. The
+first tuning is one tonne per six game hours, paid out after each
+complete pull. A final short pull still takes six hours. The last
+fraction left in a deposit is recoverable. Stop once the order is
+filled, the deposit is exhausted, operating authority or capacity is
+lost, the body burns, the crew perishes or the vessel leaves. A
+manual stop abandons the current uncompleted pull. A restart is
+new work. Keep what has actually arrived in the hold. Recheck
+exposure and eligibility on the server before paying any output.
+
+The winch does not generate fuel. Hovering, cargo mass, survival,
+combat and star fields continue to apply. During active extraction
+the poison adds the normal five percent maximum hull per game day
+unless the radio chemistry is present. Simply visiting a poison
+world has no such cost. Stop the pull before a voluntary course
+change, a morph, another operation or a flight programme. Involuntary
+movement and changes of allegiance always outrank the winch. Process
+completed deadlines on their effective game clock. Do not fast-forward
+an interruption to a free payout.
+
+Show the named source, remaining order, mass received, wear, deadline
+and a reachable stop while active, including after a reconnect.
+Announce only confirmed outcomes. Officers can take the Nox home,
+trade it or supply the existing Nox-to-cells recipe. Compare a stop,
+an unshielded and a radio-adapted visit, a late worker, a full hold,
+a shared last seam, an unqualified order and an ownership change.
+Use a real fitted flight from the normal home screen.
