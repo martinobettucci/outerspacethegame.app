@@ -391,3 +391,16 @@ cargo, anchoring and every affected transaction with the controls in
 the current Player Codex. Preserve the economy and authority assertions
 when bringing historical tests forward. A diagnostic pass during edits
 is not the final campaign on the synchronized tree.
+
+### O6.15 Close neighbours and aftermath
+
+The Kepler Reach return showed the neighbouring planet in front of the
+habitat. Reproduce the close pair and its gate with the ordinary chart.
+Select both by name and by pointer, try rotation, tilt, zoom and reset,
+then follow a berthed ship and inspect the underlying positions. Check
+that a destination can still be reviewed and cancelled. Include a small
+viewport and reduced motion. Verify the projection and collision rules
+over clustered and sparse fields, including off-screen, coincident,
+invisible and long-name cases. Verify the appearance of debris and a
+derelict after a real engagement, access and disappearance where possible.
+Record actual play separately from test fixtures.

@@ -6427,3 +6427,12 @@ boutons nommés. La reprise des 55 scénarios est en cours. Les preuves
 de service et les parcours joués sont consignés séparément. La dernière
 vérification de type, des 1 261 tests unitaires et de la construction
 passe également après le correctif de départ.
+
+## 2026-12-23 — O1 / O6 · Lisibilité à faible distance
+
+Au retour du vol orbital_16, Rysh recouvre une partie de Kepler Reach.
+Le contact reste accessible par l’index. La correction portera sur le
+rayon projeté, les étiquettes, la sélection et les silhouettes autour
+du quai. La taille des mondes dans la simulation et les distances ne
+changent pas. Les repères de débris et d’épave font partie du contrôle
+de lisibilité. Voir DESIGN_SYSTEM_APP §14.28 et OVERHAUL §O6.15.

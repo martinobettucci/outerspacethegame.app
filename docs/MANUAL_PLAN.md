@@ -272,3 +272,11 @@ Name the two moments at which a changing position matters, while reviewing
 a course and after departure. Explain that new orders require current sight
 of a mobile world. A gate can deliver the fleet near the updated position.
 Record this in the flight section as well as on the orbital page.
+
+### 10.6. Chart separation
+
+Explain the compressed silhouettes of neighbouring bodies on the chart,
+the purpose of the labelled leaders, how zoom and the contact index
+separate nearby destinations, and how to identify drifting debris and
+derelicts. Keep the distinction between the remaining cargo of a wreck
+and the collective junk field clear.

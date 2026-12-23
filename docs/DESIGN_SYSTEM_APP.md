@@ -1080,3 +1080,30 @@ withdraw Launch and ask for another selection, including the keyboard
 route. Server refusal at the instant of departure keeps resources
 untouched, reports the reason, and refreshes the available positions.
 Never show incoming coordinates of a contact that has left sight.
+
+### 14.28. Close neighbours on the chart
+
+A mobile habitat can lie just one parsec from another contact. Keep
+each known centre at its true projected position as the commander
+pans, tilts, rotates, follows and zooms. Reserve a narrow visual gap
+between projected discs by reducing their local symbolic radii together.
+Preserve isolated contacts. Avoid making a world vanish at a very
+low scale. At indistinguishable separations permit overlap of the
+minimum marks and pick the nearer centre. The contact index always
+exposes the full known set. Do not shift coordinates, flight orders,
+telescope circles or prices. Take no geometric input from hidden bodies.
+
+Use the same sizes for rendering, pointer hits, reticles, hazard lights,
+gate placement and orbiting miniatures. Keep a minimum pointer radius.
+Reserve unobscured label space in the current viewport, including the
+selected craft or contact panel and flight instruments. Short leader
+lines can connect projected centres to offset badges. Prioritize a
+selected object, then owned worlds. Keep keyboard focus stable and
+preserve the order of the accessible index. Long captions must fit
+while keeping the full accessible name.
+
+Draw a salvaged field from its surviving mass, a tumbling, beaconed
+hull for a known wreck and an energized link only at a known working
+gate. In reduced motion freeze the scenery without losing live changes
+in positions, availability, debris or ship losses. All aids must
+disappear with the corresponding contact.

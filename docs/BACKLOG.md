@@ -41,6 +41,8 @@ and W/R rows remain the inventory for individual mechanics.
   §§O1.1–O1.2, ASSET_PIPELINE §10.6 and DESIGN_SYSTEM_APP §§14.14–14.16.
   See [Animation](ANIMATION.md) for miniatures, wildlife, aftermath and
   [Broadcast](BROADCAST.md) for the retractable TV and the three newsreaders.
+  Include the close contacts and aftermath of DESIGN_SYSTEM_APP §14.28,
+  ANIMATION §§2–3, MANUAL_PLAN §10.6 and OVERHAUL §O6.15.
   Connect condition and incident effects to COMBAT §§9.1–10 and
   DESIGN_SYSTEM_APP §14.17. See SCHEMA §§072–074 for persistence.
 <a id="O2"></a>
