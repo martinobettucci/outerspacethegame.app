@@ -6051,3 +6051,13 @@ sa propre consigne et l’horodatage du dernier dégât doit survivre à la
 reconnexion. La réparation consomme du minerai et du temps de jeu. Le
 barème reste à mesurer. La télévision ne peut citer que des événements
 réels qu’un spectateur demeure autorisé à connaître.
+
+### 2026-12-23 · Migrations de développement 072 à 074
+
+Application sur une base isolée vierge et seconde exécution sans
+modification. Sur la base locale peuplée, création d’une sauvegarde
+PostgreSQL au format personnalisé et lecture du catalogue de restauration.
+Application des trois migrations, deuxième passage sans modification.
+Mêmes effectifs de part et d’autre, 3 comptes, 6 vaisseaux, 23 corps,
+10 bâtiments et 9 événements en attente. La lecture du catalogue ne
+constitue pas encore une restauration.
