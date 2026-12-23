@@ -6592,3 +6592,13 @@ la commande de la leçon. L’aide du Codex est lisible au clavier.
   vides sans point d’entrée de test. Utilisation exclusive du clavier
   et de la souris. L’extrait muet orrur-survey.mp4 conserve 44 s de jeu
   à 25 images par seconde dans la galerie de travail locale.
+
+### 2026-12-23 · Autorité et persistance des instructions de vol
+
+Précision de O2.15 par O2.17. Une coque accepte un seul programme
+signé, lié à son propriétaire. Les services ordinaires gardent la main
+sur les coûts et le déplacement. Une commande directe acceptée rend le
+contrôle au pilote. L’arrêt ne rembourse aucun trajet payé. Le soutien
+est borné au carburant compatible que deux coques du même joueur peuvent
+réellement échanger. Les paiements marchands sont exprimés en cellules
+de carburant physiques. Contrat de la migration 078 avant code.

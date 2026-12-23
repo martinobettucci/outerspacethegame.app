@@ -820,3 +820,23 @@ key, live Stripe call, on-chain transaction or deployment in this work.
 Apply authorization, receipt deduplication and all inventory effects
 together. Specify any new persistence before migration. See
 OPTIONAL_SERVICES §§1–4.
+
+### 14.14. Server-owned programmes
+
+The bridge reads its own programme roster and sends an explicitly
+reviewed signature for one hull. Use authenticated ship routes under
+/ships, with strict request types and the current issuance and step for
+continuations. Never expose a competitor's schedule through the hull,
+trade, intelligence or broadcast APIs. Keep unsubmitted edits local.
+
+Validate ownership and visibility before disclosing route data. Lock
+affected bodies in identity order, then participating hulls in identity
+order before changing the programme. Re-read all preconditions. Execute
+each ordinary service on the worker's existing client and clock. No
+nested transactions. Use a savepoint around the effect. Successful
+effects and the new state or next queue entry commit together. Only
+expected service errors become blocked orders. A database or programming
+failure must propagate and roll the worker back. A refused console action
+does not clear the programme. Arrival events precede observations at the
+same instant. The worker must handle a long offline interval with no
+browser open. See SCHEMA §078 and FLEET_INSTRUCTIONS §§4–6.

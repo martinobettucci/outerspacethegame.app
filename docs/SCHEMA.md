@@ -456,3 +456,24 @@ Keep a nonnegative orbital_revision on bodies, initially zero. After
 commissioning, advance it beyond the last delivery for the next new
 hull. Clear orbital_projects and orbital_courses on a nova even if
 the affected world persists as ash (ARTIFICIAL_WORLDS §5).
+
+### 078. Signed flight programmes
+
+FLEET_INSTRUCTIONS §§1–6. Keep one ship_programmes row per hull, keyed
+by ships.id, with a unique issuance UUID, player reference, validated
+strategy, approved endpoints and checks, phase, monotonically increasing
+wake number, nonnegative completed count, original anchor, period in
+integer game days, last departure slot, next wake or a blocking reason,
+and the last accepted step and time. The phase record contains the
+current receipt and the quantities attributable to this circuit, including
+the proceeds of a sale not yet exchanged. Constrain JSON shapes, dates,
+positive period and the waiting/blocked alternatives. Keep progress
+separate from the immutable signature. An owner index supports the bridge.
+
+A scheduled fleet_instruction uses the existing events queue, with ship,
+issuance and wake number. Validate all three and the due time. No public
+schedule. Remove the programme on hull deletion, loss, disposal into
+storage or change of owner. Previously queued wakes become ineligible.
+No inherited orders, historical backfill or new cargo. Restore events,
+hulls, bodies, stocks, trade pools and programmes together. Check on a
+clean development universe and on a populated 077, then replay migrations.

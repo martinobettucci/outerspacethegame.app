@@ -1161,3 +1161,16 @@ and claim management. Include status, quantities, original prices and
 final terms as selectable text. Keep a safe way back at each step. No
 hidden automatic confirmation or surprise purchase from a shortcut.
 Use existing rank colours and retain the actual grade letters.
+
+### 14.33. Flight desk
+
+A physical tape reader for the current hull shows the destination,
+authorised quantities and floor, cadence, current step and last successful
+operation. A steady textual reason accompanies a blocked indicator.
+Distinguish a draft, a review without payment, a signed programme, a paid
+flight in progress and a suspended programme. Clearly label local
+projections and show missing inputs. Put a named stop command within
+reach in every phase. Keep manual flight accessible. Never reserve a
+slot when browsing. Support Tab, arrows, Enter, Escape, reduced motion
+and a pointer. On a narrow desk, keep the current ship visible and
+the controls reachable by scrolling. See §14.30.

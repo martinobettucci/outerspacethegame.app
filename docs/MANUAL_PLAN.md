@@ -308,3 +308,12 @@ read the outcome of an interrupted claim.
 Explain placement risk, price floors and top-grade odds with live values.
 Cover the genuine exposures of a sealed asset, account age, packaging,
 custody and release. Spell out development simulation boundaries.
+
+### 10.11. Orders in progress
+
+Complete §10.8 with the supply loop, patrol, trade settlement and
+escorts. Indicate the authorisation, optional minimum to keep, period in
+game days, landing, approach after a gate, handling of sale proceeds,
+physical fuel limits, failure, manual takeover and stopping in transit.
+Distinguish standing market offers and the automatic ship programme.
+Bind limits and default amounts to shared game data.

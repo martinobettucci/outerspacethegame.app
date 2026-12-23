@@ -63,3 +63,96 @@ interception. Compare an automated flight with an ordinary order on the
 same ship state. Play through the command surfaces with a keyboard and
 mouse. Verify that progress continues during an absence and transfers
 survive reconnection exactly once.
+
+## 4. Signing and cancelling a flight programme
+
+O2.17. FLEET_INSTRUCTIONS §§1–3, GAME_BOOK §15, DESIGN_GUIDE §17.
+The single authoritative slot belongs to a physical hull. A request to
+sign contains a reviewed order, a known origin, reviewed endpoints,
+an optional set of checks and a period. Before committing the signature
+the server re-reads those bodies under lock, verifies that they are still
+known and match the accepted positions, checks the current pilot,
+craft and ports and refuses a second programme on the ship. A bare
+identifier cannot locate an unknown planet. The signed route records
+coordinates already known to its author. A new review is required to
+redirect it. An exit at a mobile world must be at the reviewed position.
+
+At each step apply the shared simulation clock at the event time.
+Check a unique programme identity and the expected step number, even
+after a stop and re-sign on the same hull. A first departure can be
+due now. Thereafter use the period from the original anchor. Never
+schedule the next full circuit before the last one ended and never
+grant two departures at one instant. A late worker processes earlier
+flights on their historical dates under the ordinary timeline order.
+
+Advance one service action under a savepoint. If an ordinary command
+refuses, roll back that attempt and keep the last committed load, sale,
+payment or transit. Block visibly, with the current step, reason and
+completed count. When the problem is solved the captain can resume the
+same step with fresh checks. Do not retry destructive or paid actions
+on a timeout without reconciling their receipt. A stale action or a
+stale resume does nothing. Stop remains available on every status,
+including transit. An already paid flight still reaches its accepted
+destination subject to ordinary losses and interruptions. A successful
+manual change to course, landing, gate passage or reserved cargo takes
+priority. A refused manual order leaves the automatic one in place.
+No equipment or cargo is recovered by stopping an order. Loss, change
+of owner and storage clear the slot. A recovered ship never resumes the
+former captain’s instructions.
+
+## 5. Service boundaries
+
+1. **Supply.** At an owned port load one designated cargo from real
+   stock, preserving a signed floor. Fly to a different owned world,
+   land and unload the amount taken. Optionally load the return
+   cargo under the same constraints. Fly, land, release only the
+   return amount. Existing unrelated goods stay aboard. A refusal to
+   unload leaves the cargo in the ship’s hold. Plan a repeat from the
+   original clock. Recheck guest status, hostility, siege, storage,
+   capacity, fuel, crew, damage, survival and the actual location at
+   the service that depends on each.
+2. **Trade.** Use a reviewed port and optional named gate. A gate
+   order verifies both ends, its current owner and admission terms, the
+   approved toll denomination and cap, and the actual cargo to pay with.
+   The signed load and the toll allowance are distinct. A dispersed
+   arrival requires an ordinary approach. A visitor needs the right to
+   land. At the exchange the outward commodity pays for fuel cells,
+   then the realised proceeds alone buy a different return load.
+   Prices are net cells per tonne. Confirm a minimum outward price and
+   maximum return price. Count fees, round conservatively and enforce
+   limits under lock. A blocked purchase must never sell again.
+   Return residual receipts with the new cargo. The refilling threshold
+   defaults to 30 percent at home. Preserve the ordinary departure
+   top-up rules. Never spend the rest of the hold through an independent
+   automatic purchase during a programme.
+3. **Patrol.** Review an ordered loop of two to six different visible
+   bodies. Transit and approach obey ordinary costs and survival.
+   Holding fire, responding to an attack, intercepting unknowns and
+   engaging hostiles use existing defence policies. No free damage.
+   Observe the signed cadence between completed circuits.
+4. **Escort and support.** The escort can protect an eligible friendly
+   leader under the existing combat policy. Attached flight is available
+   only through a permitted physical attachment. An independent wing
+   must pay for its own intercepts with ordinary flights. Do not tow,
+   reveal invisible targets or teleport a follower. Fleet support
+   transfers compatible fuel from an owned donor to an owned receiver
+   in range, bounded by the signed amount and retained reserve and the
+   recipient’s available capacity. Use the existing transfer service.
+   Never substitute the cargo hold for a ship's active fuel circuit.
+
+## 6. Review and closure
+
+Stacked departure checks may require reserves, stock, price, admission,
+toll, hull condition or a quiet approach. Show the unit and the actual
+reading when available. Missing or stale information cannot authorise
+an action. Do not close the escape route by requiring an outward
+condition to be true in order to stop. Use the actor’s own sight for
+contact checks. Keep policy effects subject to ordinary countermeasures.
+
+Exercise a return cargo, full store, price fallback, mid-order block,
+resume, manual takeover, interception, new ownership, missed mobile
+port, signed toll, stale target, overlapping wake, simultaneous edits
+and emergency diversion. Replay late deliveries at ordinary and accelerated
+scale. Test each family through the bridge from login, including cancelling
+an unsigned draft and a confirmed stop. Check that the independent
+survival alarm remains active with a programme.
