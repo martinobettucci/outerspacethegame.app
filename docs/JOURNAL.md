@@ -6043,3 +6043,11 @@ panneau général appliquait la courbe au remplissage de la planète.
 La simulation calcule le rendement par établissement et transmet déjà
 la moyenne pondérée. Séparer les trois mesures et rendre lisible aussi
 la phase du moteur, y compris si le joueur coupe les animations.
+
+### 2026-12-23 · Ordres simultanés et état du bâti
+
+Prévoir les migrations 072 à 074 avant le code. Une batterie doit garder
+sa propre consigne et l’horodatage du dernier dégât doit survivre à la
+reconnexion. La réparation consomme du minerai et du temps de jeu. Le
+barème reste à mesurer. La télévision ne peut citer que des événements
+réels qu’un spectateur demeure autorisé à connaître.

@@ -321,3 +321,49 @@ can observe and respond from the moving formation as permitted by its
 posture, never from a stale position at departure. A new owner receives
 the default defensive policy and none of the previous owner's delegated
 purchases. Preserve access to older private reports after the first page.
+
+### 9.1. Order lifetime
+
+Use a durable per-unit focus for each manually tasked defending battery
+and a separate flag for automatic ship attacks. Repeating a manual
+order replaces its former target without a new timer. A policy change
+to Hold clears outstanding ground orders for that battery. A deliberate
+order issued after Hold is an explicit exception for its own target
+only. A stale focus does not authorize reassignment. Apply the current
+rules of engagement to any alternative. An automatic opening against
+unknowns must still exclude newly identified contacts at the volley.
+An armed exterior escort can respond with its carrier under way. Keep a
+stowed guest out of independent fire and detection.
+
+## 10. Building condition and emergency work
+
+Keep military damage, loss of a site's workforce and depopulation
+distinct. Positive remaining integrity persists through transfer and
+resettlement. An upgrade adds the new armour but preserves every missing
+hit point. Fire is visual and never causes an unreported second hit.
+Show fresh flames, sparks and smoke for up to six game hours after the
+latest hit, fading into a scorched, derelict exterior. Preserve a mark
+on a depopulated or generated ruin even if it is undamaged. Present its
+history and actual worker count separately. Only an unowned settlement
+is inert as a whole. A surviving asset retains the services and capacity
+of its level under DESIGN_GUIDE §3.4. Never evict stored goods, interrupt
+a paid order or erase title from the end of a fire animation. At zero HP
+retain the current destruction and salvage rules.
+
+On the surface the owner can inspect damage, the remaining fire and the
+quote. Emergency repair is an explicit order on an active surviving
+installation outside a siege or occupation. The yard spends one tonne of
+ore per started 200 missing HP, plus one tonne per level to reclaim an
+abandoned installation, and takes two game hours [TUNE]. Show exact
+remaining time. Recheck the observed condition and stock at payment and
+reserve the work against duplicate spending. A new hit interrupts it
+without a refund. Never apply an old completion to a replacement, a
+deserted site, a new owner or a different incident. A valid completion
+restores the full current rating and clears scars. A paid repair never
+increases demolition salvage or grants free workers. Treat employment,
+production and repair as separate readings.
+
+Test a fresh hit, natural cooldown, inheritance after extinction or sale,
+loss of a repair, reload, insufficient stock, stale confirmation, a
+completed repair and zero HP. Compare the same boundaries at ordinary
+and accelerated speed. Keep gameplay evidence separate from SQL fixtures.

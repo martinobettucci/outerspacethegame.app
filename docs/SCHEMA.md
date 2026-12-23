@@ -377,3 +377,33 @@ item_cargo_ids to an array and crusader_item_ids and accessory_ids to
 objects. Cargo indexes match the portable cargo array. Queues hold repeated
 cargo copies on board. Attached accessories keep their planetary item ID
 until removal. Older hardware without IDs is identified on landing.
+
+### 072. Combat orders
+
+COMBAT §9.1. Add an automatic order flag to combat_participants and a
+combat_screen_orders table keyed by engagement and ground unit, tied to
+a live target. Delete orders with their engagement, battery or target.
+Preserve an unambiguously manual legacy focus from the currently pending
+round. Do not assign new unrestricted fire to an old automatic order.
+No change to the round, deadline, hit points or stores.
+
+### 073. Building condition
+
+COMBAT §10 and ANIMATION §3. Keep the existing combat_hp convention.
+Add nullable incident, abandonment and repair deadline timestamps and
+a monotonically increasing condition revision. Legacy damage of unknown
+age is cold. Mark abandoned sites on unowned worlds without inventing
+an attack. The completion event contains the site, payer, world and
+expected revision. Invalidate work on damage or transfer. Write no
+repair bill or new event during the migration.
+
+### 074. News service
+
+BROADCAST §§1–6. Persist news_events with an internal id, event kind and
+simulation time, and only the player, body, gate, faction, governor role
+and people, tariff, previous tariff and scheduled opening references
+necessary for that event. Never persist free-form user messages or
+coordinates in this journal. Produce stories in the transaction of the
+actual change. Index by scope and date. No fabricated announcements for
+old worlds. Authorize from current state on every read. No global
+sequence or hidden identifiers in a broadcast response.

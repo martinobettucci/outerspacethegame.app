@@ -64,6 +64,9 @@ aucun service déployé, aucun secret provisionné. Le site Jekyll historique
 | 62 | `062_unit_card_view.sql` | Projection des cartes militaires depuis tech_unlocks | 060 | Refuser si des cartes distinctes seraient perdues |
 | 70 | `070_flight.sql` | Matériel de colonie embarqué et historique de fabrication des sondes | 062 | Revenir à la sauvegarde, ne jamais repayer les kits |
 | 71 | `071_exchange_manifest.sql` | Identité des articles en soute ou montés, y compris à bord du Crusader | 070 | Sauvegarde avant bascule coordonnée, préserver les délais de revente |
+| 72 | `072_combat_orders.sql` | Ordre de tir explicite par unité et origine automatique des attaques | 061 | Préserver les salves et échéances avec la sauvegarde |
+| 73 | `073_structure_state.sql` | Incidents, abandon, révision et échéance de réparation | 072 | Restaurer simultanément réserves, sites et événements |
+| 74 | `074_news_events.sql` | Journal transactionnel de la télévision de bord | 073 | Restaurer la sauvegarde coordonnée sans publier le journal interne |
 
 **Lot O3–O4 vérifié sur base de développement vierge.** Les numéros réservés entre les groupes ne
 désignent pas des migrations manquantes. Appliquer le lot complet sur une

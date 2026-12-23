@@ -944,3 +944,13 @@ It neither grants fuel nor forecasts new damage. Docked cargo stays
 unpowered. Keep escorts in phase with their moving carrier. The
 reported location, remaining travel time and simulation remain authoritative.
 Keep the settings and the drive readable with reduced motion.
+
+### 14.17 · Damaged installation
+
+Expose actual remaining integrity and current state at the head of the
+building inspection, including a derelict, damaged, burning or repairing
+state as applicable. Show the quote, affordability, confirmation, and
+completion timer or reason for a refusal. Retain the normal controls
+of a surviving site according to COMBAT §10. In the 3D view anchor flame
+and smoke to the damaged structure and leave visible damage when cold.
+Respect reduced motion and preserve legibility when magnified.
