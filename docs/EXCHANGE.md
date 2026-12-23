@@ -59,8 +59,8 @@ A market has one slot per active level. A slot can hold a directional fixed
 pair, a pool or a single sale. A fixed price is output tonnes per input tonne.
 A direct trade, best route or hover order uses the same direction, permission
 and volume rules. A fixed slot can be repriced once per real minute. The
-owner can stop a fixed pair, choose a slot, cap input over a day and over the
-life of the slot, and limit customers to specific known Sovereigns. Zero
+owner can stop a fixed pair, choose a slot, cap input over the last game day
+and over the life of the slot, and limit customers to specific known Sovereigns. Zero
 means uncapped. An empty customer list admits everyone with trade access.
 The recorded input is charged once per leg. Only daily limits benefit from
 the Mercantile multiplier times 1 + 0.5 per active commerce district level.
@@ -68,6 +68,22 @@ The owner's casino increases the house leg by 5% relative per level. Pool
 fees and both legs of a route stay visible. A price bound for unattended
 orders compares the named pair with the latest census conversion, defaulting
 to parity before a snapshot. Pool spot never prices another system.
+
+The swap form plots actual net output at the chosen quantities against
+the starting marginal rate after fees. Both curves use the same path.
+For a route, the intermediate resource is fed directly to the second pool.
+Price impact is the percentage shortfall from that marginal-rate estimate,
+so price impact and the two explicit fees remain distinct. Show the values
+in text as well as on the graph. Suppress the chart for a missing quote.
+
+The vessel panel offers a signed editor for automatic orders. Only the
+vessel owner sees its rules. Each order names a resource, destination,
+threshold and target quantity. Explain which hold will pay, the price
+bound and protection consequence before arming a rule. The existing hover
+worker remains the sole executor. The owner can clear all rules. Auction
+durations and market throughput windows show their real duration at the
+deployment’s current simulation speed. Human deadlines and anti-abuse locks
+stay in wall time under [Overhaul](OVERHAUL.md) §O6.2.
 
 Pool shares measure proportional entitlement to both current reserves,
 including accumulated LP fees. Old and newly seeded pools begin with one
@@ -197,6 +213,8 @@ outstanding bids, uncollected fungible claims and physical pools once each.
 
 - Pure rules cover price ties, reserve, bid cap, fee rounding, finite amounts,
   proportional shares, day multipliers, warehouse and cargo boundaries.
+  Compare the quote plot with actual direct and two-step trades, including
+  a single charged leg per pool, zero quantity and a change of direction.
 - Development PostgreSQL exercises authenticated denials, private inventory,
   offer expiry, counters, physical settlement, simultaneous purchases,
   escrow conservation, participant privacy, stale authority, replays,
@@ -207,5 +225,6 @@ outstanding bids, uncollected fungible claims and physical pools once each.
 - The player proof begins at home. Enter with the keyboard and pointer,
   build or visit a port, inspect prices, post terms, trade, bid, collect,
   refresh and verify visible holdings. Check the Codex, declined actions,
-  empty inventories, focus return, reduced motion and both desktop sizes.
+  empty inventories, focus return, automatic order settings, their removal,
+  reduced motion and both desktop sizes.
   Record technical fixture cases separately from that player journey.

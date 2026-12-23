@@ -5698,3 +5698,11 @@ An earlier reserve enabled the next trial to reach day 345. This does
 not measure first colony timing. DIPLOMACY §8 specifies a separate
 reproducible opening benchmark with an independent neighbour and both
 real and accelerated simulation speeds. Include the crew barrier.
+
+## 2026-12-23 — O3 quotes and remote orders
+
+Show rate slippage, net amounts and fees separately. Keep the existing
+domain executor authoritative for automatic orders. Explain the price
+ceiling and loss of protection, including when a ship captain clears
+their rules. Add the scaled daily throughput display and verify automatic
+order input from the market (EXCHANGE §4–7).
