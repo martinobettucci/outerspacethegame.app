@@ -850,3 +850,10 @@ server verifies the current active pair and admission, accounts for
 stakeholder exemptions and settles both directions with the regular
 gate service. The ordinary and programmed course share the short
 endpoint approach rule in FLEET_INSTRUCTIONS §7.
+
+#### 14.14.2. Service receipts
+
+The accepted service and its receipt share a transaction and a wake
+number. Store the bounded log from SCHEMA §078.1 on the server. Usage
+is strictly read-only in a flight book response. Receipt text carries
+no spending authority. No public archive or simulated settlement.

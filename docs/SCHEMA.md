@@ -477,3 +477,11 @@ storage or change of owner. Previously queued wakes become ineligible.
 No inherited orders, historical backfill or new cargo. Restore events,
 hulls, bodies, stocks, trade pools and programmes together. Check on a
 clean development universe and on a populated 077, then replay migrations.
+
+#### 078.1. Bounded receipts in progress
+
+The existing progress JSON can carry a current and a previous list of
+accepted {index, at, action} entries. Each list has at most one entry per
+signed step. Absent lists mean no slips retained. Old rows remain valid.
+The list is private to the active programme owner and deleted with the
+programme. No schema migration or new table. See FLEET_INSTRUCTIONS §8.

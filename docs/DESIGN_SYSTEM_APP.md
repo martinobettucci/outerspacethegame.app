@@ -1183,3 +1183,11 @@ it before signing. Show the effective toll, who is exempt and the
 quantity to carry separately for two passages, then the post-exit
 approach. A stop on the far side must leave the paid crossing visible.
 See FLEET_INSTRUCTIONS §7.
+
+#### 14.33.2. Endurance and receipts
+
+Show a compact fuel and crew strip with a folding itinerary before
+signature. Separate drive units and parsecs. Highlight crew exhaustion
+before arrival independently of available fuel. A signed tape uses the
+actual service interval and offers a keyboard accessible record of this
+and the preceding loop under FLEET_INSTRUCTIONS §8.

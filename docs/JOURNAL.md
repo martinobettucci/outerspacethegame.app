@@ -6629,3 +6629,12 @@ des Forgés, l’apprentissage et les conséquences d’un blocus de silicium.
 O6.19 préserve l’accès de tous à chaque métier, le besoin réel en personnel
 et la cohérence des migrations. Les différences de rendement sont à
 mesurer sur des effectifs comparables avant toute décision de canon.
+
+### 2026-12-23 · Reçus de bord et franchissement
+
+Le premier parcours marchand de quatorze opérations à ×3600 valide le
+retour à Kepler Reach. Son dernier reçu porte sur le réservoir. Un
+commandant qui se reconnecte doit aussi pouvoir vérifier le débit, la
+vente, l’achat et le solde de la rotation précédente. Préciser le
+contrat du JSON 078 avant d’ajouter ces reçus. Corriger l’unité de
+distance et borner le dernier vol après dispersion.

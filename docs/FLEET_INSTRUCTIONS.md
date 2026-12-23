@@ -182,3 +182,29 @@ distance never allows a duplicate launch or charge.
 Check the same pair both ways, a changed price, a removed gate, a
 short dispersed arrival, a change of side and a protected consignment.
 A circuit can be reviewed and declined without paying a course or toll.
+
+## 8. Shipboard service log
+
+O2.17. A mission can complete several services within one browser refresh.
+Keep the actual receipts of the last completed loop and the paid part of
+the current loop. Each receipt records the step index, service time and
+issued description, in order. Never project a future receipt, charge
+again to rebuild one or silently fill in a missing historical step.
+A failed attempt changes the interlock. It must not add a receipt.
+A retry continues the same loop. Only the server writes the record.
+
+The bridge distinguishes these service slips from the cargo and credits
+available now. Make the sale, actual purchase, delivered remainder, paid
+tolls and flight fuel inspectable even when the last step was a refill.
+Display distances in parsecs, operating fuel in units and cargo in
+tonnes. For a direct gate pair explain the exit approach without
+reporting a zero fuel budget. The local reserve estimate includes the
+maximum approach distance after scatter and labels it. Show the largest
+commitment on ordinary drives, no speculative future supplies and no
+guarantee of arrival. Crew endurance is strict beyond arrival.
+A shortage is an advisory before signature. Service checks still apply.
+
+Test a complete crossing in each direction and reconcile the visible log
+with the actual settlements, including a reloaded session. Exercise
+retry, truncation to one completed loop, manual cancellation and the
+first new receipt on an older order.

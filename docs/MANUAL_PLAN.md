@@ -323,3 +323,9 @@ Bind limits and default amounts to shared game data.
 Show the route order, the current toll per direction, the exemption
 for a host and how to carry extra cargo for both passages. Explain
 dispersion and the subsequent paid approach. See FLEET_INSTRUCTIONS §7.
+
+#### 10.11.2. Slips and forecasts
+
+Teach the distinction between endurance before departure and the service
+log after payment, its retention and the authority of each actual
+receipt. Mention the maximum approach on the signed route.
