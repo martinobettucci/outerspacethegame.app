@@ -256,3 +256,11 @@ of the base plate. Use sampled displacement only on surfaces tessellated
 to support it. Maintain the rigid silhouette of the hull and articulated
 parts. Use microrelief for fasteners and scoring. Verify bloom and detail
 both with a direct picture and through the CRT treatment.
+
+### 10.4. Sound for the physical controls
+
+AUDIO_PLAN §8 supplements the original fal collection in §9. Produce
+original effects with Sound and document prompts and edits. The runtime
+uses the existing dual-codec layout with an additional `audio/effects/`
+directory. Private continuation data and raw masters stay outside the
+tracked game assets. Test for decoded silence, clipping and duplicates.

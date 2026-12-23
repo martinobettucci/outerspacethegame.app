@@ -175,3 +175,40 @@ Web Audio graph: `source → voiceGain → busGain → masterGain → destinatio
 - No positional/3D audio, no per-building volume-by-level curve (ambience is
   per-type presence, not per-level), no combat/impact SFX layer, no voice
   lines. These are future backlog units; the mix model leaves room for them.
+
+## 8. Bridge and encounter sound
+
+O1, owner request of 2026-12-23. Audit the existing 47 clips, playback
+logic and mix. Keep their three music beds and the reactive industrial
+ambience. Complete all hull and ground selection triggers across Fleet,
+Defense and the chart, including a distinct survey and Sovereign cue.
+This extends the first slice in §0 and §7. Use original sound design for
+the analog equipment. Aim for close, dry switch mechanisms and restrained
+electronic acknowledgement, with enough space for the score.
+
+* Map key presses, panel latches, on/off toggles, fader stops and rotary
+  detents to the real controls. A keyboard action and a pointer action
+  have the same sound. Rate-limit repeated gestures. Keep page focus,
+  typing, pointer hover, loading and automatic polling quiet.
+* Announce success or refusal only from a real response. First arrival of
+  a new hail, a docking latch, ship thrust, building acceptance and a real
+  salvo or impact should support the relevant visible action. Use modest
+  left/right positioning for encounters. Avoid repeated salvos from a
+  re-render and give silence priority when muted. No account data or
+  private events leave the game.
+* On the effects bus prepare short samples ahead of time, cap simultaneous
+  voices and protect the final mix from clipping. A decode failure must
+  leave the game responsive and use the alternative codec. Match §4 for
+  master, ambience, music and SFX. No sound before player interaction.
+  The mixer must open with keyboard and mouse, show live levels and allow
+  immediate mute. Use the mechanical controls of DESIGN_SYSTEM_APP §14.4.
+* New effects may use original Sound recordings, edited for tight attacks
+  and natural decay. Keep prompts and edit decisions with the asset
+  documentation. Ship only the two runtime formats in §3. No spoken lines
+  or sampled franchise material.
+* Verify every exported file with a decoder and inspect levels, duration
+  and unexpected silence. Exercise input, levels, transitions, persistence
+  and muted playback through the controls. Independently record the actual
+  browser output and verify non-silence for the relevant isolated buses,
+  muted silence and headroom. Keep measurement, subjective listening and
+  automated event checks distinct.

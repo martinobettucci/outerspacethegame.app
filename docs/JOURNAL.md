@@ -5757,3 +5757,11 @@ The owner wants real lit and moving instruments, including rotary dials,
 flight switches and levers. Reserve 3D for the moving mechanical parts.
 Keep labels, values, native controls and precise keyboard operation
 available even if graphics acceleration is lost (DESIGN_SYSTEM_APP §14.4).
+
+## 2026-12-23 — O1 sound engineering
+
+The owner requests a full sound check and convincing feedback from the
+bridge, with precise hi-fi faders. Preserve the existing soundtrack,
+industrial loops and selection clips pending measurement. Extend the
+soundscape with recorded control and action effects per AUDIO_PLAN §8.
+Verify rendered signal and silence independently of application events.

@@ -686,3 +686,11 @@ Only the local O6.1 runner selects historical evaluation. A career may
 only advance through elapsed instants. There is no API or client switch.
 Use the same clock for internal assignment of operators and all other
 benchmark actions. Preserve the 45 real days required for a pod purchase.
+
+### 14.2. Sound at the presentation boundary
+
+AUDIO_PLAN §8 extends the Web Audio graph in §1. Short bridge samples
+are decoded into memory once per audio engine. Route every transient
+through the effects bus and apply a final dynamics safety stage. Visual
+state and server orders are independent of playback and decode success.
+High simulation speed changes neither audio pitch nor UI response time.
