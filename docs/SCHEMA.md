@@ -397,6 +397,10 @@ an attack. The completion event contains the site, payer, world and
 expected revision. Invalidate work on damage or transfer. Write no
 repair bill or new event during the migration.
 
+COMBAT §10.1 uses buildings.config.upgradeTo only while a new promotion
+is being assembled. Keep level at the standing grade until the completion
+event consumes that field. No schema change for this JSON property.
+
 ### 074. News service
 
 BROADCAST §§1–6. Persist news_events with an internal id, event kind and

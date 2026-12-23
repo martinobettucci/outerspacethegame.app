@@ -6061,3 +6061,17 @@ Application des trois migrations, deuxième passage sans modification.
 Mêmes effectifs de part et d’autre, 3 comptes, 6 vaisseaux, 23 corps,
 10 bâtiments et 9 événements en attente. La lecture du catalogue ne
 constitue pas encore une restauration.
+
+### 2026-12-23 · Remise des blindages et instantané propriétaire
+
+La relecture O4 relève trois risques. Un chantier sans première tranche
+peut recevoir son blindage à la commande. Le propriétaire est contrôlé
+avant plusieurs lectures indépendantes. La date de traitement peut
+remplacer celle de l’extinction. Décisions dans COMBAT §10.1 et SCHEMA
+§073. OVERHAUL §O6.10 précise la séparation entre les carrières locales
+et le parcours aux commandes.
+
+La sauvegarde antérieure à 072 a aussi été restaurée avec arrêt sur
+erreur dans une base de développement isolée. Vérification des 3 comptes,
+6 vaisseaux, 23 corps, 10 bâtiments et 9 événements en attente, puis
+application des trois migrations à cette restauration.

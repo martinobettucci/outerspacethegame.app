@@ -954,3 +954,9 @@ completion timer or reason for a refusal. Retain the normal controls
 of a surviving site according to COMBAT §10. In the 3D view anchor flame
 and smoke to the damaged structure and leave visible damage when cold.
 Respect reduced motion and preserve legibility when magnified.
+
+Show the standing grade beside the target on a promotion in progress.
+Use an illuminated segmented meter for the surviving armour. Make the
+material debit and loss on interruption explicit before dispatching a
+repair crew. Keep the existing grade and current HP legible when work
+stalls.

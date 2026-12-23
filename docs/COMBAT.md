@@ -367,3 +367,18 @@ Test a fresh hit, natural cooldown, inheritance after extinction or sale,
 loss of a repair, reload, insufficient stock, stale confirmation, a
 completed repair and zero HP. Compare the same boundaries at ordinary
 and accelerated speed. Keep gameplay evidence separate from SQL fixtures.
+
+### 10.1 Armour at handover
+
+During an in-place upgrade keep the existing level and armour until the
+completion event. Display the target grade separately. A stopped line
+with zero paid instalments cannot add a single HP. Resolve damage at
+the old rating through construction, then add only the difference in
+armour after the full bill and assembly. Never chain a second promotion
+while constructing. Keep pre-existing jobs without a target marker at
+their recorded level. Preserve the existing rules for newly placed L1
+buildings. Production remains suspended during upgrades.
+
+Read ownership and all owner-only site details under the same consistent
+database snapshot, including conditions, supplies and order queues. Record
+abandonment at the simulated extinction edge even in a late catch-up.

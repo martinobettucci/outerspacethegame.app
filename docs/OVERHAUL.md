@@ -326,3 +326,15 @@ sampling and synthetic time-unit checks separate from the played journey.
 The global clock governs decisions and durations. Presentation uses local
 seconds for small continuous gestures to prevent a test multiplier from
 turning a rotor, light or crowd into a strobe.
+
+### O6.10 Multi-player surface incidents
+
+An isolated local history may advance multiple ordinary careers on the
+same clock. Admit new players by normal registration, consume inputs
+and time for all construction and travel. Advance past no decision due
+for another career. Use a real engagement to produce surviving damage,
+document the historical boundary, then sign in through the public entry
+page to inspect a hit, price and confirm a repair with mouse and keyboard.
+Confirm the condition after reloading the same career. If an attack has
+not yet started at the boundary, issue that order on the bridge.
+Keep direct SQL changes, including damage fixtures, out of this proof.
