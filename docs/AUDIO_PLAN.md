@@ -279,3 +279,36 @@ site count rises. Give an occupied flight deck and the loading bay their
 own perspective. These additional loops use the ambience bus and move
 with the active view. Keep the existing music mapping and verify that
 the industrial layer changes the sound when the first structure appears.
+
+### 8.3. Environment recordings
+
+Sound. Six stereo 16-second environmental recordings. Preserve the final
+14-second cyclic edit of each take with a two-second equal-power overlap.
+A quiet ending on the hot planet (2.1 s) meets the beginning under the
+crossfade. See `game/scripts/editEnvironments.mjs` for the precise filters.
+Playback uses `game/packages/client/public/audio/environment/`. As in §3,
+the tracked assets are the Ogg and MP3 files.
+
+#### temperate
+
+A continuous 16 second seamless ambient environmental recording for a premium live-action sci-fi strategy game. Alien river terrace on a lush, temperate planet. Soft wind in broad leaves, rich gentle moving water over pebbles, sparse distant birdlike trills and insect chatter high above the trees. Calm, intelligent, vivid alien biosphere. Listened to from a stationary observer. Realistic layered stereo field, natural detail at low volume, subtle motion and convincing sense of distance. Consistent level, no start or ending, no fade, loopable, match start and end. Environmental sound only. No dialogue, no voice, no music and no rhythm.
+
+#### cold
+
+A continuous 16 second seamless ambient environmental recording for a premium live-action sci-fi strategy game. A glacial shelf under two moons. A chilly airy wind skims granular ice, softly whistling over a ridge. Deep, subtle ice movement and a distant isolated glacier creak, snow hissing in the foreground. Sedate and stark. Listened to from a stationary observer. Realistic layered stereo field, natural detail at low volume, subtle motion and convincing sense of distance. Consistent level, no start or ending, no fade, loopable, match start and end. Environmental sound only. No dialogue, no voice, no music and no rhythm.
+
+#### hot
+
+A continuous 16 second seamless ambient environmental recording for a premium live-action sci-fi strategy game. Volcanic steppe on a scorching desert moon. A warm, dry wind buffs a broad granite ridge, carrying fine dust. Soft scattered grains of sand moving over stone, faint slow low rumbles of far-off volcanic activity and a very gentle geothermal hiss. Listened to from a stationary observer. Realistic layered stereo field, natural detail at low volume, subtle motion and convincing sense of distance. Consistent level, no start or ending, no fade, loopable, match start and end. Environmental sound only. No dialogue, no voice, no music and no rhythm.
+
+#### poison
+
+A continuous 16 second seamless ambient environmental recording for a premium live-action sci-fi strategy game. A sulfur delta beneath thick storm clouds on a beautiful but uninhabitable planet. Acidic mud slowly bubbles, thick liquid gurgling underfoot, dense damp wind around the banks and a very distant dull rolling rumble. Alive and quietly unsettling. Listened to from a stationary observer. Realistic layered stereo field, natural detail at low volume, subtle motion and convincing sense of distance. Consistent level, no start or ending, no fade, loopable, match start and end. Environmental sound only. No dialogue, no voice, no music and no rhythm.
+
+#### bridge
+
+A continuous 16 second seamless ambient environmental recording for a premium live-action sci-fi strategy game. Inside the large empty command bridge of a retro 1990s starship in orbit. Smooth low turbine hum, faint vintage electronics and the distant soft rush of ventilation through overhead ducts. Occasional very subtle low hull creaking. Comforting and unobtrusive. No beeps, no alerts. Listened to from a stationary observer. Realistic layered stereo field, natural detail at low volume, subtle motion and convincing sense of distance. Consistent level, no start or ending, no fade, loopable, match start and end. Environmental sound only. No dialogue, no voice, no music and no rhythm.
+
+#### hangar
+
+A continuous 16 second seamless ambient environmental recording for a premium live-action sci-fi strategy game. Inside an enormous enclosed orbital shipyard. A near constant discreet diesel-electric hum with pressurized air and distant hydraulic gantries, a couple of faint loose metal cable taps and cavernous short reflections. Realistic active shipping port, no voice, no alarms. Listened to from a stationary observer. Realistic layered stereo field, natural detail at low volume, subtle motion and convincing sense of distance. Consistent level, no start or ending, no fade, loopable, match start and end. Environmental sound only. No dialogue, no voice, no music and no rhythm.

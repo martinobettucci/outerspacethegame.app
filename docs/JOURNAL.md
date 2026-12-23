@@ -5773,3 +5773,15 @@ Sovereign, a Cargo-S, the picture control and the fader. Keyboard station
 change and a fresh planet had zero signal with music off. Add real control
 parity and environmental beds in AUDIO_PLAN §8.2. Do not populate an
 empty site with fictional machinery for the sake of the sound check.
+
+## 2026-12-23 — O1 original recordings and playback check
+
+Prepared 18 short effects and six continuous environments with Sound.
+Kept separate Vorbis and MP3 renditions for the browser. The offline
+decoder checked 142 files including the existing library. A Chromium
+keyboard and mouse run on a fresh development account isolated the
+game's output on a separate audio device. The previously missing Fleet
+shortcut and fresh surface measured −42 and −27.4 dBFS RMS. The speaker
+cut-off and both faders down produced digital silence. The recording
+peaked at −2.18 dBFS. These are measurements of rendered playback.
+Timbre and comfort still require listening by a person.
