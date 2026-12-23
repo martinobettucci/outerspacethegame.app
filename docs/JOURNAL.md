@@ -5689,3 +5689,12 @@ upgrade. Replaying migrations left all six manifests empty, matching the
 original holds. The populated 070 technical fixture retained seven ships
 and its three portable items, with no manufactured provenance. A separate
 new career applied all migrations from an empty database.
+
+## 2026-12-23 — O6.2 learning from the opening
+
+The new career rehearsals could fund advanced industry, but a first
+flight trial closed its gas line 2.96 T short of the hydrogen needed.
+An earlier reserve enabled the next trial to reach day 345. This does
+not measure first colony timing. DIPLOMACY §8 specifies a separate
+reproducible opening benchmark with an independent neighbour and both
+real and accelerated simulation speeds. Include the crew barrier.

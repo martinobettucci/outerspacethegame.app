@@ -252,3 +252,43 @@ sign and pay for a charter through the interface. Check moderation,
 membership loss, negotiation during war and consent to peace. Revisit
 after a refresh. Preserve screenshots and video separately from technical
 tests of the database and simulation.
+
+## 8. Solo opening benchmark
+
+Under [O6.2](OVERHAUL.md#o62-global-development-clock-and-balance)
+measure a fresh Civic start against [DG §19](DESIGN_GUIDE.md#19-balance-targets).
+Use the same isolated development safeguards as §7, with one fresh database
+per run. The opening programme uses one ordinary Civic Sovereign and one
+ordinary Mercantile neighbour. Use `opening-N@atg.local` and
+`outpost-N@atg.local` with the fictional local password in §7. N is
+`ATG_OPENING_INDEX`, a non-negative integer, zero when absent. Compare
+consecutive indices at `TIME_SCALE=1` and `TIME_SCALE=3600`. Keep every
+result, including unfavourable pocket geometry, natural bonus worlds,
+an unsuitable destination or a blocked launch. Demonstration accounts
+from §7 play no part here.
+
+Start the historical service clock equally far back in game time at both
+speeds. Advance it only through the usual event dispatcher. Keep the
+registration, anti-abuse and human communications rules. Issue a normal
+hail from the first paid telescope. Assume the neighbour answers as soon
+as it arrives. Send a starter hauler with a real cargo to the actual
+neighbour. Pay for available supplies at their posted hospitality price,
+using only an observed destination and a physically present ship. Record
+any obstacle and elapsed game time to first channel and exchange. Separate
+the elapsed simulation time from the actual wall-clock time of the
+database benchmark. A nearby sale with an instant reply is a lower bound
+on a live human encounter.
+
+Independently, use local resources to work towards the first settlement.
+The neighbour cannot fund construction, supply crew or move stock to the
+home world. Use lawful extraction, staffing, research, manufacture and
+construction. Try the free colonizer and Civil M route, using only
+available crew and settlers. Include the earliest lawful alternative if
+a required condition is absent. Measure readiness, actual service
+refusals and any unattempted steps separately. Record the observed gap
+against the 30–45 game day target, including the account-age rule on pod
+recruitment. Continue through useful industrial milestones beyond the
+target if necessary. Track stock, people, survival and job coverage during
+the journey. Any balance change requires a separate proposal, followed by
+a replay of the same scenarios. This is technical service evidence. The
+keyboard and mouse campaign runs separately.
