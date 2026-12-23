@@ -183,3 +183,24 @@ leave a recognizable model. Never bake text, action controls, quantities,
 fictional inventory or another ship into a background. Record any new image
 prompts and served files together. Keep the reference palette and legibility
 of §7 while permitting lighting, fog and self-shadowing on real volumes.
+
+### 10.1. Material and lighting acceptance
+
+The owner rejected the visual quality of the first untextured contact
+sheets. They were a blockout for coverage and silhouettes. Close views must
+show manufactured edges, layered panel lines, weathering, articulated
+parts, cables and structural detail appropriate to each class. Use separate
+glass, ceramics, machine parts, worn alloys, stone and emitters. Raking
+light should pick up changes in surface normals and roughness. Use a
+consistent scale for detail across neighbouring parts, mipmapped textures,
+image-based reflections, high dynamic range lighting, occlusion and shadows.
+Engines and windows need a light source, surface response and visible
+falloff. Use glow selectively, without tinting the whole image. Preserve
+performance on the chart through smaller distant models and batching.
+
+Check at full size in the lit hangar and the living colony, in motion,
+with and without reduced motion. Check the inventory separately at actual
+scale. The live renderer and the offline portrait studio consume the same
+geometry and material library. Regenerate portraits with
+`node packages/e2e/render-art.mjs` from game/ against the local Vite
+development server. This asset build is separate from controls-only play.

@@ -5586,3 +5586,11 @@ at transfer, and a hovering Crusader remains airborne. This preserves W8
 and assigns the forced landing to the medium combat hull. The numbers in
 DIPLOMACY, EXCHANGE and COMBAT are implementation choices where marked
 for tuning. No qualification is implied by the specification.
+
+## 2026-12-23 — Material quality review
+
+O1 first blockout rendered 238 equipment and construction views. Owner
+feedback calls for substantially higher fidelity in the models themselves.
+ASSET_PIPELINE §10.1 records the physical surface, light and in-game
+verification criteria. Retain the silhouettes as a distant level of detail
+where appropriate. Assess hero models by their live close-up rendering.

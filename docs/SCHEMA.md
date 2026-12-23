@@ -334,3 +334,19 @@ Lock disputed assets and balances before a sale, return or seizure.
 vehicle occupancy (060), then engagements, orders, delayed operations,
 damage and reports (061). Revalidate timers at settlement. A replay cannot
 pay, kill, transfer or plunder twice.
+
+### Applied in isolated development on 2026-12-23
+
+| Change | Scope |
+|---|---|
+| 042 | Original starter, protected receipts, primary designation, capsule history |
+| 043 | Charter and comms identities, role and consent, sharing and reports |
+| 044 | Ownership-scoped access, warehousing, departure, hostility and grants |
+| 050 | Named display, revised proposals, auctions, custody, claims and liens |
+| 060 | Ground orders, vehicle location, cargo count maintained in the database |
+| 061 | Engagements, operations, reports, patrol index, building damage |
+
+Fresh PostgreSQL 16 boot applied 47 files through 061. Immediate replay
+applied zero. Genuine seed created all three accounts, including two
+starters on the lucky account, and the neighbour's opening water offer.
+The separate upgrade from populated 041 and gameplay checks remain distinct.
