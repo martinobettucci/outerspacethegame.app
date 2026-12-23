@@ -145,3 +145,34 @@ temporarily puts the ground reserve over capacity. EXCHANGE §4.1 governs
 identities. The normal room checks apply to subsequent deposits. Seat only
 eligible governors, by descending rarity and then ascending persistent
 identity, up to the world's seat limit. The remaining crew become available.
+
+## 8. Course review and reserve selector
+
+A body picked by clicking, its label or the contact index opens the same
+course review. The free-space alternative uses the ground coordinate of the
+clicked point, or of the central reticle with Enter or Space. A drag and a
+cancel are inert. No inventory or mission changes until **Launch**. Escape
+from the review returns to the chart with the target cursor still active.
+Escape from the cursor restores the original inspector. The board remains
+readable after any camera adjustment.
+
+The review shows hull, distance, travel duration both in game days and wall
+time, tank capacity, usable fuel, the projected local refill and the
+prepaid burn. Include the effect of cargo, passive fittings, an active
+primer and gravity assist near a known star. Show the life support limit
+from the actual crew, food, water and purifier, and the survival alarm.
+Quote a powered range for the current load with DG §8.4 and preserve the
+owner's 95% red and 45% green fuel circles. Show crew endurance separately.
+Warn about fuel or stores, hostile contact and relevant course restrictions.
+Do not leak unknown stars, ambushes or undiscovered planets. Estimates use
+the current observations. The server checks rights, locks, position, fuel,
+gear and all other costs again when it receives the order.
+
+The local probe rack quotes every level available at an active pad, shows
+remaining rolling capacity and next slot time, and identifies the first
+ready probe in launch order. The fleet and chart must show actual probe
+reserves. Reorder all three fuel grades as one permutation, follow fuel
+depletion in the same order and preserve incumbent balances. Keep typed
+engines restricted to their grade. Cover mixed tanks and elapsed-time
+boundaries with integration tests, and exercise the controls, cancellations
+and a real launch using only player input.

@@ -5793,3 +5793,12 @@ decision. A reservation protects a vacant slot during the work. Test
 the effective owner, location and remaining storage again on return.
 Retain existing cargo refusal and salvage behavior. Do not turn a free
 settlement grant into an arbitrary mineral payout.
+
+## 2026-12-23 — O2, validation du cap et lisibilité des réserves
+
+Le premier essai au clavier et à la souris montre que la rotation conserve
+la cible. L'ordre de vol a besoin d'une étape visible avant d'engager les
+ressources. La fiche de cap s'ouvre par la carte, le réticule ou l'index.
+Elle distingue la durée du monde et celle du poste en mode accéléré.
+Les cercles de prudence demandés en juillet gardent leurs coefficients.
+Voir FLIGHT §8 pour les données observables, l'annulation et les preuves.
