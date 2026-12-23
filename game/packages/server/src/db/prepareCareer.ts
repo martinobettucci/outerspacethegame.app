@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O6-14 | docs/POP_V2_PLAN.md §BD.1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 k | docs/BALANCE_LOG.md Round 14 | docs/DESIGN_SYSTEM_APP.md §14.26 | docs/MANUAL_PLAN.md §10.4 */
+/** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
 /** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §1–3 | docs/GAME_BOOK.md §10/§18/§19.3 | docs/DESIGN_GUIDE.md §3.2/§5.1/§13 | docs/SCHEMA.md §076 | docs/DAT.md §14.8 | docs/DESIGN_SYSTEM_APP.md §14.23 | docs/MANUAL_PLAN.md §10.2 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/§O6.3/§O6.10 | docs/COMBAT.md §10–10.1 | docs/MANUAL_PLAN.md §7 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
@@ -24,6 +26,8 @@ if (
     'carrier',
     'damage',
     'civil',
+    'orbital',
+    'evacuation',
   ].includes(career) ||
   !['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname) ||
   !/^\/atg_dev_proof_[a-z0-9_]+$/.test(url.pathname) ||
@@ -41,11 +45,20 @@ try {
   if (rows[0].name !== url.pathname.slice(1)) throw Error('Unexpected database.');
   await runMigrations(pool);
   console.info(JSON.stringify({ career, scale: config.TIME_SCALE, database: rows[0].name }));
-  if (career === 'carrier') {
+  if (career === 'evacuation') {
+    const { seedEvacuation } = await import('./orbitalProof.js');
+    await seedEvacuation(pool);
+  } else if (career === 'carrier') {
     const { seedGate } = await import('./gateProof.js');
     await seedGate(pool, true);
   } else if (career === 'flight' || career === 'voyage') {
     await seedIndustry(pool, 'flight', Date.now(), career === 'voyage' ? 'returning-local' : 'fresh');
+  } else if (career === 'orbital') {
+    const { seedOrbital } = await import('./orbitalProof.js');
+    const stage = process.argv[3] ?? 'funding';
+    if (!['standing', 'funding'].includes(stage))
+      throw Error('Use funding or standing for the orbital career.');
+    await seedOrbital(pool, stage === 'standing');
   } else if (career === 'returning' || career === 'opening') {
     const { seedOpening, policies } = await import('./openingProof.js');
     const policy = policies.find((key) => key === (process.argv[3] ?? 'control'));

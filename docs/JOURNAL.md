@@ -6366,3 +6366,64 @@ un départ suivre une destination déplacée pendant la revue, une sortie
 de soute contourner la distance minimale et une porte disperser une
 flotte au-delà du bord. Contrats de position, de visibilité, de largage
 et de dispersion inscrits avant correction.
+
+## 2026-12-23 — O2 / O5 / O6 · Draxath, Rysh et les habitats
+
+Le chantier accepte les versements par ressource à prix et révision
+contrôlés. Les modules viennent du stock de matériel réel de la colonie.
+Le dernier versement lance le délai d'assemblage. Le déplacement engage
+les cellules en amont et respecte le couloir, y compris les routes
+réservées des autres habitats. Un rendez-vous manqué laisse le vaisseau
+dans l'espace avec son chargement. Le contrôle de visée vérifie aussi
+l'accès à la position et les coordonnées approuvées.
+
+La migration 077 a été appliquée sur des bases neuves et sur la base de
+développement sauvegardée en 076. Index de l'archive vérifié avant
+migration. Deuxième passage sans requête à appliquer. Les comptes des
+joueurs, coques, mondes, bâtiments, événements et dépêches restent
+respectivement à 3, 6, 23, 10, 10 et 0 sur la démonstration locale.
+
+Le contrôle de type, les tests unitaires (293 partagés, 68 serveur,
+900 client) et la construction passent. Avertissement de taille du
+fichier JavaScript principal. Les 29 cas d'intégration de visée,
+d'habitat et de porte passent à vitesse normale. Sur les 85 cas à ×3600,
+un test de décrochage du porte-vaisseaux forçait encore la durée du vol
+à ×1. Les 85 passent après alignement du test sur l'horloge globale.
+La suite d'intégration complète passe ensuite à ×1, 554 tests dans
+70 fichiers, 114,56 secondes.
+
+Les historiques de développement sont préparés hors navigateur en
+faisant avancer les services dans leur ordre normal. Pour le jeu,
+l’entrée se fait depuis l’accueil au clavier et à la souris. Les accès
+de test restent coupés. La partie orbital_13 a pris 24,8 minutes après
+l’ouverture du navigateur. Sur la côte de Rysh, essai d’une quantité
+excessive, annulation et retour du focus, livraison, attente des soixante
+jours, reconnexion, rejet d’une cible hors secteur, revue du manifeste,
+mise en service, rotation et inclinaison, devis à court de cellules,
+ordre de 0,25 pc, départ et suivi après reconnexion, arrivée, traversée
+de la porte, approche de la nouvelle position et appontage. Le contrôle
+final de la position et du stock passe à nouveau après reconnexion.
+Les 19 vues et l’extrait local kepler.mp4 gardent la trace du parcours.
+
+La reprise orbital_16 sur une coque proche de la livraison passe en
+58,6 secondes avec le dernier réglage des quais et le contrôle de
+position de part et d’autre du vol. Les deux marqueurs de mondes se
+chevauchent sur la carte à l’échelle initiale, point à reprendre en O1.
+
+Un premier embarquement évacuait bien 651 passagers et laissait deux
+lectures du quai sans droit. La sélection libère maintenant le contenu
+privé avant le retour de la carte. Après correction, evacuation_3 passe
+en 19,3 secondes, sans réponse 403. La reprise evacuation_4 sur une autre
+base neuve passe en 17,6 secondes avec le contrôle explicite du statut
+colonisable dans l’index. Clavier pour conserver un résident puis revenir
+au dernier, annuler, vérifier le retour du focus, confirmer et retrouver
+les passagers après reconnexion. Les seuils, comptages et jours sont
+consignés dans BALANCE_LOG, rounds 14 et 15.
+
+Les scénarios techniques du navigateur utilisent leur propre base.
+Après 25 succès sur 26 essais, le contrôle du télescope dépendait encore
+d'un pixel. Il repasse seul sur les quatre niveaux par l'index et les
+boutons nommés. La reprise des 55 scénarios est en cours. Les preuves
+de service et les parcours joués sont consignés séparément. La dernière
+vérification de type, des 1 261 tests unitaires et de la construction
+passe également après le correctif de départ.

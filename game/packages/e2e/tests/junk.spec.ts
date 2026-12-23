@@ -1,3 +1,5 @@
+import {evalJunkAmount} from '@atg/shared'
+/** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/§O6.13 | docs/DAT.md §14.7 | CLAUDE.md §15/§16 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P3 “Junk fields” and “Salvage claims”; docs/GAME_BOOK.md §6/§22; docs/DESIGN_GUIDE.md §8.8/§10.4. */
 /**
  * E2E — champs de junk (GB §22, DG §10.4) : collecteur monté à l'atelier
@@ -124,27 +126,30 @@ test('junk : larguer crée le champ, collecter le résorbe', async ({ page }) =>
     await expect(haulerPanel).toBeVisible({ timeout: 1_500 });
   }).toPass({ timeout: 30_000 });
   await haulerPanel.getByLabel('Dump tons').fill('2');
+  const {timeScale}=await page.request.get('/api/me').then(r=>r.json())
+  const beforeDump=Date.now()
   await haulerPanel.getByRole('button', { name: 'Dump' }).click();
+  const afterDump=Date.now()
   await expect(page.getByRole('status')).toContainText(
     'Cargo jettisoned — a junk field spreads here.',
   );
-  await expect(haulerPanel.getByText(/Junk field here — 2\.0 T/)).toBeVisible({
-    timeout: 15_000,
-  });
-  await expect(haulerPanel.getByText(/hazard −1\.0 HP\/day/)).toBeVisible();
-  await expect(
-    haulerPanel.getByText(/−1\.0 HP\/day · wearing — hostile environment/),
-  ).toBeVisible();
+  const debris=haulerPanel.getByText(/Junk field here/)
+  await expect(debris).toBeVisible({timeout:15000})
+  const [amount,rate]=((await debris.innerText()).match(/\d+\.\d+/g)??[]).map(Number)
+  expect(amount!).toBeGreaterThanOrEqual(evalJunkAmount(2,beforeDump,Date.now(),timeScale)-.05)
+  expect(amount!).toBeLessThanOrEqual(2)
+  expect(Math.abs(rate!-amount!/2)).toBeLessThanOrEqual(.076)
+  await expect(haulerPanel.getByText(/-1\.00 HP\/day · wearing/)).toBeVisible()
   await shot(page, 'jk-01-field-born-hazard');
 
   // 5. COLLECTE : le junk embarque, le champ se dissipe, l'usure cesse.
+  const beforeScoop=Date.now()
   await haulerPanel.getByRole('button', { name: 'Collect junk' }).click();
+  const afterScoop=Date.now()
   await expect(page.getByRole('status')).toContainText(
     'Scoop complete — junk aboard.',
   );
-  await expect(haulerPanel.getByText(/junk · 2\.0 T/)).toBeVisible({
-    timeout: 15_000,
-  });
+  await expect(haulerPanel.getByText(/junk · [12]\.\d+ T/i)).toBeVisible({timeout:15000})
   await expect(haulerPanel.getByText(/Junk field here/)).toHaveCount(0, {
     timeout: 15_000,
   });
@@ -156,7 +161,8 @@ test('junk : larguer crée le champ, collecter le résorbe', async ({ page }) =>
     }[];
   };
   const h = after.ships.find((s) => s.id === haulerId)!;
-  expect(h.cargo.junk).toBeCloseTo(2, 1);
+  expect(h.cargo.junk).toBeGreaterThanOrEqual(evalJunkAmount(2,beforeDump,afterScoop,timeScale)-1e-6)
+  expect(h.cargo.junk).toBeLessThanOrEqual(evalJunkAmount(2,afterDump,beforeScoop,timeScale)+1e-6)
   expect(h.hull.wearPerDay).toBe(0);
   const gal = (await page.request.get('/api/galaxy').then((r) => r.json())) as {
     junkFields: { x: number }[];

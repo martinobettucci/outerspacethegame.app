@@ -1,3 +1,5 @@
+/** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/§O6.13 | docs/DAT.md §14.7 | CLAUDE.md §15/§16 */
+/** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–3 | docs/DAT.md §14 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §1/§19 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P1 “Deterministic sim core”; docs/GAME_BOOK.md §15; docs/DESIGN_GUIDE.md §1. */
 /**
  * E2E — rattrapage hors-ligne (GB §15, DG §1) : le Souverain lance des
@@ -5,7 +7,7 @@
  * naval), SE DÉCONNECTE, et revient plus tard : tout a avancé SANS lui —
  * les ÉVÉNEMENTS (construction, chantier naval) ont été traités par le
  * worker (échelle ×7200), et le stock LAZY a suivi exactement
- * taux × Δt_réel (jours réels — zéro dérive, la matérialisation
+ * taux × Δt_jeu (horloge commune — zéro dérive, la matérialisation
  * n'introduit aucun saut). L'exactitude mathématique du rattrapage est
  * prouvée en intégration (colony-loop) ; ici, la preuve UTILISATEUR.
  */
@@ -49,6 +51,12 @@ test('hors-ligne : les travaux avancent, le stock lazy suit sans dérive', async
   for (const key of ['depot', 'mine', 'spaceport', 'shipyard']) {
     await board.unlockCard(key);
   }
+  // Keep the storage brake inactive during both staggered bills.
+  // The mining rate otherwise changes at every installment and cannot
+  // be bounded by two point observations.
+  await board.placeCard("depot",board.tilePx(3));
+  await board.placeCard("depot",board.tilePx(4));
+  await board.placeCard("depot",board.tilePx(5));
   // Mine d'abord (recette ore) — elle doit être ACTIVE avant le départ.
   const hand = page.getByRole('region', { name: 'Construction cards' });
   const mineCard = hand.getByRole('article').filter({ hasText: /^mine/ }).first();
@@ -102,11 +110,16 @@ test('hors-ligne : les travaux avancent, le stock lazy suit sans dérive', async
   await board.placeCard('spaceport', board.tilePx(2));
 
   // 2. État témoin PUIS déconnexion.
+  const {timeScale}=await page.request.get('/api/me').then(r=>r.json())
+  expect(timeScale).toBe(7200)
+  const beforeSent=Date.now()
   const before = (await page.request
     .get(`/api/planets/${planetId}`)
     .then((r) => r.json())) as {
+    storageU:number;
     stock: Record<string, { amount: number; ratePerDay: number }>;
   };
+  expect(before.storageU).toBeLessThan(.67)
   const oreBefore = before.stock.ore.amount;
   const oreRate = before.stock.ore.ratePerDay;
   expect(oreRate).toBeGreaterThan(0); // la mine extrait réellement
@@ -115,21 +128,14 @@ test('hors-ligne : les travaux avancent, le stock lazy suit sans dérive', async
   await page.getByRole('button', { name: 'Log out' }).click();
   await expect(page.getByLabel('E-mail')).toBeVisible();
 
-  // 3. Absence RÉELLE. Les événements courent à ×7200 ; le stock lazy,
-  // lui, court en jours réels (GB §15). Le débit dépend du gisement et du
-  // frein de stockage : calculer une absence qui garantit > 0,01 T évite
-  // qu'un débit légitimement < 9,6 T/j reste invisible après l'arrondi API.
-  const observableDeltaT = 0.012;
-  const offlineMs = Math.max(
-    120_000,
-    Math.ceil((observableDeltaT / oreRate) * 86_400_000),
-  );
-  expect(offlineMs).toBeLessThan(300_000);
-  await page.waitForTimeout(offlineMs);
+  // Two actual days of simulated production with no browser session.
+  // This also covers the longer of the two construction deadlines.
+  const offlineMs=Math.ceil(2*86_400_000/timeScale)
+  await page.waitForTimeout(offlineMs)
 
   // 4. Retour : tout a avancé sans nous.
   await page.getByLabel('E-mail').fill(email);
-  await page.getByLabel('Password').fill(E2E_PASSWORD);
+  await page.getByLabel('Password', { exact: true }).fill(E2E_PASSWORD);
   await page.getByRole('button', { name: 'Enter the Silence' }).click();
   await expect(rail).toBeVisible({ timeout: 10_000 });
   const tReturn = Date.now();
@@ -139,8 +145,10 @@ test('hors-ligne : les travaux avancent, le stock lazy suit sans dérive', async
     .get(`/api/planets/${planetId}`)
     .then((r) => r.json())) as {
     buildings: { key: string; status: string }[];
+    storageU:number;
     stock: Record<string, { amount: number; ratePerDay: number }>;
   };
+  const afterReceived=Date.now()
   expect(after.buildings.find((b) => b.key === 'spaceport')?.status).toBe(
     'active',
   );
@@ -149,16 +157,21 @@ test('hors-ligne : les travaux avancent, le stock lazy suit sans dérive', async
   };
   expect(fleet.ships.find((s) => s.name === keelName)?.status).toBe('docked');
 
-  // Stock lazy SANS dérive : amount ≈ témoin + taux × Δt_réel (jours).
-  // Tolérance : arrondi API 2 décimales + le rebase d'activation du
-  // spaceport a rejoué les bords (jamais la valeur).
-  const elapsedDays = (tReturn - tLogout) / 86_400_000;
-  const expected = oreBefore + oreRate * elapsedDays;
-  // « Ça a coulé » à la précision de l'API (2 décimales) ; le zéro-dérive
-  // est la borne |mesuré − projeté| — l'exactitude au 1e-9 près est
-  // prouvée en intégration (colony-loop, rattrapage hors-ligne).
-  expect(after.stock.ore.amount).toBeGreaterThan(oreBefore + 0.005);
-  expect(Math.abs(after.stock.ore.amount - expected)).toBeLessThan(0.05);
+  // Bound both server snapshots by their HTTP request intervals.
+  // Stocks truncate to 0.01 T. The rate rounds to 0.01 T per game day.
+  // The demographic tick moves the optimal workforce during the session.
+  // With fixed staff, bound the integrated output by the observed endpoints.
+  expect(after.storageU).toBeLessThan(.7)
+  const rLow=Math.min(oreRate,after.stock.ore.ratePerDay)
+  const rHigh=Math.max(oreRate,after.stock.ore.ratePerDay)
+  expect(rLow).toBeGreaterThan(0)
+  const minimum=(tReturn-tLogout)*timeScale/86_400_000
+  const maximum=(afterReceived-beforeSent)*timeScale/86_400_000
+  const gain=after.stock.ore.amount-oreBefore
+  expect(minimum).toBeGreaterThanOrEqual(2)
+  expect(gain).toBeGreaterThan(0.005)
+  expect(gain).toBeGreaterThanOrEqual((rLow-.005)*minimum-.01)
+  expect(gain).toBeLessThanOrEqual((rHigh+.005)*maximum+.01)
 
   await rail
     .getByRole('button')

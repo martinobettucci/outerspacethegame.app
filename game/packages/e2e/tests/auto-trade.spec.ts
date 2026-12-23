@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–9 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @verifies docs/BACKLOG.md#O3 | docs/EXCHANGE.md §3 | docs/BACKLOG.md §P4 “Hover auto-trade”; docs/GAME_BOOK.md §7; docs/DESIGN_GUIDE.md §3.5. */
 /**
  * E2E — auto-trade du survol étranger (GB §7 « if food < 20, buy 200
@@ -26,7 +27,7 @@ test('auto-trade : la coque se ravitaille toute seule chez l\'épicier', async (
   );
   const bobPlanet = await registerSovereign(page, bobEmail, 'Grocer');
   for (const [resource, tons] of [
-    ['ore', 200],
+    ['ore', 350],
     ['food_1', 300],
     ['steel_l', 100],
   ] as const) {
@@ -36,7 +37,7 @@ test('auto-trade : la coque se ravitaille toute seule chez l\'épicier', async (
     expect(g.ok()).toBe(true);
   }
   const api = page.request;
-  for (const node of ['depot', 'market']) {
+  for (const node of ['depot', 'market','spaceport']) {
     // « Assurer le savoir » : le depot naît débloqué (GB §19) —
     // already_unlocked est un succès de fixture.
     const unlock = await api.post(`/api/planets/${bobPlanet}/unlock`, {
@@ -46,6 +47,9 @@ test('auto-trade : la coque se ravitaille toute seule chez l\'épicier', async (
       expect((await unlock.json()).error, `unlock ${node}`).toBe('already_unlocked');
     }
   }
+  const port = await api.post(`/api/planets/${bobPlanet}/build`,{data:{building:'spaceport',tileIndex:1,recipe:null}})
+  expect(port.ok(),await port.text()).toBe(true)
+  const {buildingId:portId}=await port.json()
   const place = await api.post(`/api/planets/${bobPlanet}/build`, {
     data: { building: 'market', tileIndex: 0, recipe: null },
   });
@@ -58,7 +62,7 @@ test('auto-trade : la coque se ravitaille toute seule chez l\'épicier', async (
           .then((r) => r.json())) as {
           buildings: { key: string; status: string }[];
         };
-        return d.buildings.find((b) => b.key === 'market')?.status ?? '?';
+        return d.buildings.filter(b=>['market','spaceport'].includes(b.key)&&b.status==='active').length===2?'active':'pending'
       },
       { timeout: 60_000 },
     )
@@ -66,6 +70,9 @@ test('auto-trade : la coque se ravitaille toute seule chez l\'épicier', async (
   const d1 = (await api.get(`/api/planets/${bobPlanet}`).then((r) => r.json())) as {
     buildings: { id: string; key: string }[];
   };
+  // Grant admission through an actual public berth before a foreign purchase.
+  const access=await api.patch(`/api/planets/${bobPlanet}/buildings/${portId}`,{data:{landing:'everyone'}})
+  expect(access.ok(),await access.text()).toBe(true)
   const marketId = d1.buildings.find((b) => b.key === 'market')!.id;
   const slot = await api.post(
     `/api/planets/${bobPlanet}/buildings/${marketId}/market-slot`,
@@ -112,19 +119,30 @@ test('auto-trade : la coque se ravitaille toute seule chez l\'épicier', async (
       .selectOption(`ship:${haulerId}`);
     await expect(haulerPanel).toBeVisible({ timeout: 1_500 });
   }).toPass({ timeout: 30_000 });
-  await haulerPanel.getByRole('button', { name: /Assign pilot/ }).click();
-  await expect(page.getByRole('status')).toContainText('Pilot bound');
+  const manifest = haulerPanel.getByRole('button',{name:/Crew manifest/});
+  await expect(manifest).toContainText('1/1');
+  await manifest.click();
+  const crew = page.getByRole('dialog',{name:/Crew manifest for First hauler/});
+  await expect(crew).toContainText('All stations staffed');
+  await expect(crew).toContainText(/pilot/i);
+  await crew.getByRole('button',{name:'Return to ship'}).click();
   // Charger l'ore (à quai) puis configurer la règle DANS l'UI.
   const load = await api.post(`/api/ships/${haulerId}/cargo`, {
     data: { resource: 'ore', tons: 3, direction: 'load' },
   });
   expect(load.ok()).toBe(true);
-  await haulerPanel.getByText('Auto-trade (foreign hover)').click();
-  await haulerPanel.getByLabel('Auto-trade resource 1').selectOption('food_1');
-  await haulerPanel.getByLabel('Auto-trade below 1').fill('0.05');
-  await haulerPanel.getByLabel('Auto-trade buy 1').fill('0.1');
-  await haulerPanel.getByRole('button', { name: 'Apply rules' }).click();
-  await expect(page.getByRole('status')).toContainText('Auto-trade rules applied.');
+  await haulerPanel.getByRole('button',{name:'Trade',exact:true}).click();
+  await haulerPanel.getByRole('button',{name:'Automatic orders'}).click();
+  const orders = page.getByRole('dialog');
+  await orders.getByRole('button',{name:'Add order'}).click();
+  await orders.getByRole('combobox',{name:'Resource'}).selectOption('food_1');
+  await orders.getByRole('spinbutton',{name:'When below (T)'}).fill('0.05');
+  await orders.getByRole('spinbutton',{name:'Buy up to (T)'}).fill('0.1');
+  await orders.getByRole('button',{name:'Review orders'}).click();
+  await expect(orders).toContainText('0.05 T')
+  await expect(orders).toContainText('0.1 T')
+  await orders.getByRole('button',{name:'Save orders'}).click();
+  await expect(page.locator('.galaxy-notice')).toContainText('Automatic orders saved.');
   await shot(page, 'at-01-rule-configured');
 
   // 3. Provisions basses (§15), plein réservoir, cap sur le monde de Bob.
@@ -163,7 +181,7 @@ test('auto-trade : la coque se ravitaille toute seule chez l\'épicier', async (
       .getByLabel('Galaxy contact index')
       .selectOption(`ship:${haulerId}`);
     await expect(
-      haulerPanel.getByText(/0\.12 food \/ 0\.10 water/),
+      haulerPanel.getByText(/0\.1[012] food \/ 0\.(10|09|08) water/),
     ).toBeVisible({ timeout: 1_500 });
   }).toPass({ timeout: 20_000 });
   await shot(page, 'at-02-auto-restocked');

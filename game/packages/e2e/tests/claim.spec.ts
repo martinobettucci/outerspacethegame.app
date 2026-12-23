@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/§O6.13 | docs/DAT.md §14.7 | CLAUDE.md §15/§16 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P3 “Junk fields” and “Salvage claims”; docs/GAME_BOOK.md §6/§22; docs/DESIGN_GUIDE.md §8.8/§10.4. */
 /**
  * E2E — claim rig & salvage (GB §6 « no honor », DG §8.8) : une VRAIE
@@ -34,6 +35,9 @@ test('salvage : le cimetière est un marché — épave réclamée en 2 h', asyn
     ['steel_l', 200],
     ['gold', 20],
     ['fuel_cells', 60],
+    ['oxygen',5],
+    ['food_1',10],
+    ['water',10],
   ] as const) {
     const g = await page.request.post('/api/test/grant', {
       data: { planetId, resource, tons },
@@ -129,6 +133,8 @@ test('salvage : le cimetière est un marché — épave réclamée en 2 h', asyn
     data: { npcId: freePilot.id },
   });
   expect(ac.ok()).toBe(true);
+  const stores=await page.request.post(`/api/ships/${victimId}/provision`)
+  expect(stores.ok(),await stores.text()).toBe(true)
 
   const galaxy = (await page.request.get('/api/galaxy').then((r) => r.json())) as {
     bodies: { id: string; bodyType: string; ownerId: string | null; x: number; y: number }[];
@@ -224,6 +230,7 @@ test('salvage : le cimetière est un marché — épave réclamée en 2 h', asyn
       .selectOption(`ship:${haulerId}`);
     await expect(haulerPanel).toBeVisible({ timeout: 1_500 });
   }).toPass({ timeout: 30_000 });
+  await haulerPanel.getByRole('button',{name:'Systems',exact:true}).click();
   await haulerPanel
     .getByRole('button', { name: new RegExp(`Claim ${victimName}`) })
     .click();
@@ -242,6 +249,8 @@ test('salvage : le cimetière est un marché — épave réclamée en 2 h', asyn
       { timeout: 30_000 },
     )
     .toBe('idle');
+  const {ships}=await page.request.get('/api/fleet').then(r=>r.json())
+  expect(ships.find((s:{id:string})=>s.id===victimId).hoverBodyId).toBeNull()
   const g2 = (await page.request.get('/api/galaxy').then((r) => r.json())) as {
     derelicts: { id: string }[];
   };

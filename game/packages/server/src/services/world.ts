@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §6 | docs/FLIGHT.md §8/§9 | docs/DAT.md §14.11 | docs/DESIGN_SYSTEM_APP.md §14.27 | docs/MANUAL_PLAN.md §10.5 */
+/** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–4 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O2 | docs/DESIGN_SYSTEM_APP.md §14.9 | docs/GAME_BOOK.md §4 | docs/MANUAL_PLAN.md §4 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P3 “Galaxy map”/“Telescope intel”/“Sondes v3”; docs/GAME_BOOK.md §2/§4/§20; docs/DESIGN_GUIDE.md §2/§4.1; docs/MASTER_PLAN.md §W4. */
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §2–§3 | docs/DESIGN_GUIDE.md §4.1/§15 | docs/MANUAL_PLAN.md §5. */
@@ -109,6 +111,7 @@ export interface VisibleBody {
   flaring: boolean;
   /** Monde annihilé par supernova (cendre — jamais recolonisable). */
   annihilated: boolean;
+  artificial: boolean;
   /** W5 : rayon du champ climatique d'une étoile (pc), sinon null. */
   starFieldPc: number | null;
 }
@@ -120,7 +123,7 @@ export interface VisibleBody {
 export async function visibleBodies(
   pool: pg.Pool | pg.PoolClient,
   playerId: string,
-  options: { ownSourcesOnly?: boolean } = {},
+  options: { ownSourcesOnly?: boolean; bodyId?: string } = {},
 ): Promise<VisibleBody[]> {
   const { rows } = await pool.query(
     `
@@ -135,7 +138,8 @@ export async function visibleBodies(
            b.star_class, b.star_fuel_type, b.r_nova,
            b.star_fuel_stock, b.star_fuel_rate_u_per_day, b.star_fuel_as_of,
            b.star_fuel_initial,
-           (b.config->>'annihilated') IS NOT NULL AS annihilated
+           (b.config->>'annihilated') IS NOT NULL AS annihilated,
+           b.config @> '{"artificial":true}' AS artificial
     FROM bodies b
     LEFT JOIN players p ON p.id = b.owner_id
     LEFT JOIN faction_banners banner ON banner.player_id=b.owner_id
@@ -145,15 +149,15 @@ export async function visibleBodies(
                             AND war.player_b=GREATEST(b.owner_id,$1::uuid)
     LEFT JOIN active_planet_shares direct ON NOT $6::boolean AND direct.body_id=b.id
       AND direct.guest_id=$1 AND direct.kind='planet'
-    WHERE b.owner_id = $1 OR direct.id IS NOT NULL
+    WHERE ($7::uuid IS NULL OR b.id = $7) AND (b.owner_id = $1 OR direct.id IS NOT NULL
        OR EXISTS (
             SELECT 1 FROM scopes s
             WHERE (b.x - s.x)^2 + (b.y - s.y)^2 <= s.radius^2
-          )
+          ))
     ORDER BY b.id
     `,
     [playerId, BASE_SKY_PC, TELESCOPE_SCOPE_PC_PER_LEVEL, PROBE_SCAN_PC, SHIP_SCAN_PC,
-      !!options.ownSourcesOnly],
+      !!options.ownSourcesOnly,options.bodyId??null],
   );
   return rows.map((r) => ({
     id: r.id,
@@ -185,6 +189,7 @@ export async function visibleBodies(
           )
         : false,
     annihilated: !!r.annihilated,
+    artificial: !!r.artificial,
     // W5 : le champ climatique est PUBLIC dès que l'étoile est visible
     // (comme le flare) — un rayon, jamais le stock.
     starFieldPc:

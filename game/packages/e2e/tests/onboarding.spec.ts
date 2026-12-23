@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/§O6.13 | docs/DAT.md §14.7 | CLAUDE.md §15/§16 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P2 MVP and §P7 “User manual + onboarding”; docs/GAME_BOOK.md §19; docs/DESIGN_GUIDE.md §17; CLAUDE.md §15/§16. */
 /**
  * Onboarding anti-softlock (GB §19 « starter knowledge », chunk AN) :
@@ -72,7 +73,7 @@ test('premiers pas : mine posable sans unlock, bandeau guidant puis dissous', as
 
   // 5. Le programme colonial est expliqué (plus de carte muette) — la
   //    capture doit MONTRER la preuve (§16) : scroller la section au cadre.
-  const colonyDesc = page.getByText('A mid-game goal, not a building', {
+  const colonyDesc = page.getByText('Research this program to receive one portable colonizer', {
     exact: false,
   });
   await expect(colonyDesc).toBeVisible();

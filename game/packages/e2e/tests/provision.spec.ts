@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–9 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P3 “Survival clocks & derelicts”; docs/GAME_BOOK.md §6/§7; docs/DESIGN_GUIDE.md §3.5/§8.8. */
 /**
  * E2E — avitaillement de survie & survol nourri par le monde (GB §6/§7,
@@ -44,8 +45,13 @@ test('avitaillement : Provision remplit la coque, le survol possédé nourrit', 
       .selectOption(`ship:${haulerId}`);
     await expect(haulerPanel).toBeVisible({ timeout: 1_500 });
   }).toPass({ timeout: 30_000 });
-  await haulerPanel.getByRole('button', { name: /Assign pilot/ }).click();
-  await expect(page.getByRole('status')).toContainText('Pilot bound');
+  const manifest = haulerPanel.getByRole('button',{name:/Crew manifest/});
+  await expect(manifest).toContainText('1/1');
+  await manifest.click();
+  const crew = page.getByRole('dialog',{name:/Crew manifest for First hauler/});
+  await expect(crew).toContainText('All stations staffed');
+  await expect(crew).toContainText(/pilot/i);
+  await crew.getByRole('button',{name:'Return to ship'}).click();
 
   // Provisions quasi vides (§15) puis AVITAILLEMENT réel par l'UI.
   const sv = await page.request.post('/api/test/ship-survival', {
@@ -63,7 +69,7 @@ test('avitaillement : Provision remplit la coque, le survol possédé nourrit', 
   }).toPass({ timeout: 20_000 });
   await haulerPanel.getByRole('button', { name: 'Provision' }).click();
   await expect(page.getByRole('status')).toContainText(
-    'Provisions loaded — crew stores topped up.',
+    'Loaded · Food 0.11 T · Water 0.11 T · Oxygen',
   );
   await expect(gauge.getByText(/0\.14 food \/ 0\.14 water/)).toBeVisible({
     timeout: 10_000,

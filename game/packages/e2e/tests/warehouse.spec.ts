@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–9 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P3 “Vehicle warehouse” and §P4 “Manual channel”; docs/GAME_BOOK.md §9; docs/DESIGN_GUIDE.md §3.3b/§6. */
 /**
  * E2E — entrepôt de véhicules (GB §9, DG §6 round 6) : warehouse construit
@@ -75,8 +76,13 @@ test('entrepôt : warehouse → crew libéré → re-crew → balances → redé
       .selectOption(`ship:${haulerId}`);
     await expect(haulerPanel).toBeVisible({ timeout: 1_500 });
   }).toPass({ timeout: 30_000 });
-  await haulerPanel.getByRole('button', { name: /Assign pilot/ }).click();
-  await expect(page.getByRole('status')).toContainText('Pilot bound');
+  const manifest = haulerPanel.getByRole('button',{name:/Crew manifest/});
+  await expect(manifest).toContainText('1/1');
+  await manifest.click();
+  const crew = page.getByRole('dialog',{name:/Crew manifest for First hauler/});
+  await expect(crew).toContainText('All stations staffed');
+  await expect(crew).toContainText(/pilot/i);
+  await crew.getByRole('button',{name:'Return to ship'}).click();
 
   await haulerPanel.getByRole('button', { name: 'Warehouse' }).click();
   await expect(page.getByRole('status')).toContainText(
@@ -84,9 +90,10 @@ test('entrepôt : warehouse → crew libéré → re-crew → balances → redé
   );
   await expect(haulerPanel.getByText('warehoused', { exact: true })).toBeVisible();
   // L'équipage est LIBÉRÉ : le pilote libre réapparaît comme assignable.
-  await expect(
-    haulerPanel.getByRole('button', { name: /Assign pilot/ }),
-  ).toBeVisible();
+  await expect(manifest).toContainText('0/1');
+  await manifest.click();
+  const released = crew.getByRole('button',{name:/pilot/i});
+  await expect(released).toBeEnabled();
   await shot(page, 'wh-01-warehoused-crew-released');
   const afterStore = (await page.request
     .get(`/api/planets/${planetId}`)
@@ -100,8 +107,11 @@ test('entrepôt : warehouse → crew libéré → re-crew → balances → redé
   expect(afterStore.vehicles.stored).toEqual({ s: 1, m: 0, l: 0 });
 
   // 3. RE-CREW au warehouse (canon GB §12) — vraie commande UI.
-  await haulerPanel.getByRole('button', { name: /Assign pilot/ }).click();
-  await expect(page.getByRole('status')).toContainText('Pilot bound');
+  await released.click()
+  await crew.getByRole('button',{name:'Assign crew'}).click()
+  await expect(crew).toContainText('All stations staffed')
+  await crew.getByRole('button',{name:'Return to ship'}).click()
+  await expect(manifest).toContainText('1/1')
 
   // 4. Balances S/M/L affichées sur le bâtiment warehouse.
   await rail

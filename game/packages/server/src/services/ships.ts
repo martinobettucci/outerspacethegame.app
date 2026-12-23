@@ -1,3 +1,7 @@
+/** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §6 | docs/FLIGHT.md §8/§9 | docs/DAT.md §14.11 | docs/DESIGN_SYSTEM_APP.md §14.27 | docs/MANUAL_PLAN.md §10.5 */
+import {samePosition,type FlightDestination,type Plot} from '@atg/shared'
+import {visibleBodies} from './world.js'
+/** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.5 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
 import { onStationHp, prepareConvoy, wakeCarrier } from '../sim/convoy.js';
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §13 | docs/DESIGN_GUIDE.md §8.1 | docs/GAME_BOOK.md §12 | docs/MANUAL_PLAN.md §4 */
@@ -511,7 +515,7 @@ export async function moveShip(
   pool: pg.Pool,
   playerId: string,
   shipId: string,
-  dest: { bodyId: string } | { x: number; y: number },
+  dest: FlightDestination,
   opts: { nowMs?: number; timeScale?: number } = {},
 ): Promise<{ arrivesAt: Date; fuelBurned: number; distancePc: number }> {
   const nowMs = opts.nowMs ?? Date.now();
@@ -534,9 +538,21 @@ export async function moveShip(
  * The caller owns the transaction, including all side effects on refusal. */
 export async function dispatchFlight(
   client: pg.PoolClient, playerId: string, shipId: string,
-  dest: { bodyId: string } | { x: number; y: number },
+  dest: FlightDestination,
   nowMs: number, timeScale: number,
+  mode: 'console' | 'survival' = 'console',
 ): Promise<{ arrivesAt: Date; fuelBurned: number; distancePc: number }> {
+  // Use the same world -> hull order as a moving berth and gate access.
+  // Read only links belonging to this captain, then recheck under the hull lock.
+  const targetId='bodyId' in dest ? dest.bodyId.toLowerCase() : null
+  const {rows:worlds}=await client.query<Plot & {id:string; owner_id:string|null;body_type:string;mobile:boolean;origin:boolean}>(
+    `SELECT b.id,b.x,b.y,b.owner_id,b.body_type,
+            b.config @> '{"artificial":true}' AS mobile,
+            b.id=coalesce(h.docked_body_id,h.hover_body_id) AS origin
+     FROM ships h JOIN bodies b ON b.id=coalesce(h.docked_body_id,h.hover_body_id) OR b.id=$3::uuid
+     WHERE h.id=$1 AND h.owner_id=$2 ORDER BY b.id FOR UPDATE OF b`,[shipId,playerId,targetId])
+  const source=worlds.find(world=>world.origin)
+  const target=worlds.find(world=>world.id===targetId)
   const { rows } = await client.query(
     `SELECT * FROM ships WHERE id = $1 FOR UPDATE`,
     [shipId],
@@ -551,6 +567,18 @@ export async function dispatchFlight(
   }
   await assertShipFree(client, shipId);
   await assertShipUnlisted(client, shipId);
+  if ((source?.id??null)!==(ship.docked_body_id??ship.hover_body_id??null))
+    throw new CommandError('not_available','The berth changed. Review departure again.');
+  if (targetId && (!target || (target.mobile && !(await visibleBodies(client,playerId,{bodyId:targetId})).length)))
+    throw new CommandError('not_found','Corps céleste inconnu');
+  if (mode==='console'){
+    const to='bodyId' in dest?dest.to:undefined;
+    if(target && (to ? !samePosition(target,to) : target.mobile))
+      throw new CommandError('not_available','The destination moved. Select it again on the chart.');
+    if(!ship.follow_ship_id && (dest.from ? !samePosition(ship as Plot,dest.from) : source?.mobile))
+      throw new CommandError('not_available','The departure position changed. Review departure again.');
+  }
+  const inFreeSpace=ship.status==='idle'&&!ship.follow_ship_id&&!ship.docked_body_id&&!ship.hover_body_id;
   if (ship.docked_body_id) await assertOffSiege(client, ship.docked_body_id);
   await requireLaunchCrew(client, ship);
   requireFlightStores(ship,nowMs);
@@ -621,20 +649,18 @@ export async function dispatchFlight(
   let destX: number;
   let destY: number;
   let destBodyId: string | null = null;
+  let closeApproach=false;
   if ('bodyId' in dest) {
-    const { rows: bodies } = await client.query(
-      'SELECT id, x, y, owner_id, body_type FROM bodies WHERE id = $1',
-      [dest.bodyId],
-    );
-    if (!bodies[0]) throw new CommandError('not_found', 'Corps céleste inconnu');
-    if (carriesSettlers && bodies[0].body_type !== 'planet') {
+    if (!target) throw new CommandError('not_found','Corps céleste inconnu');
+    if (carriesSettlers && target.body_type !== 'planet') {
       throw new CommandError('not_available', 'A ship carrying settlers must travel to a planet.');
     }
-    destX = bodies[0].x;
-    destY = bodies[0].y;
-    destBodyId = bodies[0].id;
-    if (ship.hull_category === 'personal' && bodies[0].owner_id !== playerId &&
-        !(await isPlanetAlly(client, bodies[0].id, playerId))) {
+    closeApproach=inFreeSpace && target.mobile;
+    destX = target.x;
+    destY = target.y;
+    destBodyId = target.id;
+    if (ship.hull_category === 'personal' && target.owner_id !== playerId &&
+        !(await isPlanetAlly(client, target.id, playerId))) {
       // Canon §21 : le vaisseau personnel ne va que sur vos mondes (alliés P4).
       throw new CommandError('forbidden', 'The personal craft travels only to your own or allied worlds.');
     }
@@ -666,7 +692,7 @@ export async function dispatchFlight(
 
   const origin = shipPosition(ship, nowMs);
   const distance = Math.hypot(destX - origin.x, destY - origin.y);
-  if (distance < 0.5) {
+  if (distance <= 1e-9 || (distance < 0.5 && !closeApproach)) {
     throw new CommandError('not_available', 'Destination trop proche');
   }
 

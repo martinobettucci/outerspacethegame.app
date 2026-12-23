@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–3 | docs/DAT.md §14 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §1/§19 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P4 “Manual channel”; docs/GAME_BOOK.md §9; docs/DESIGN_GUIDE.md §6. */
 /**
  * E2E — canal manuel (GB §9, DG §6 round 7) : le vendeur rend un warehouse
@@ -169,7 +170,7 @@ test('canal manuel : public → browse à quai → offre → acceptation → fre
 
   // 5. VENDEUR : boîte de réception → accepter.
   await page.getByLabel('E-mail').fill(sellerEmail);
-  await page.getByLabel('Password').fill(E2E_PASSWORD);
+  await page.getByLabel('Password', { exact: true }).fill(E2E_PASSWORD);
   await page.getByRole('button', { name: 'Enter the Silence' }).click();
   await expect(rail).toBeVisible({ timeout: 10_000 });
   const waterBefore = await page.request
@@ -206,7 +207,7 @@ test('canal manuel : public → browse à quai → offre → acceptation → fre
 
   // 6. ACHETEUR : le fret est à bord (preuve de bout en bout).
   await page.getByLabel('E-mail').fill(buyerEmail);
-  await page.getByLabel('Password').fill(E2E_PASSWORD);
+  await page.getByLabel('Password', { exact: true }).fill(E2E_PASSWORD);
   await page.getByRole('button', { name: 'Enter the Silence' }).click();
   await expect(rail).toBeVisible({ timeout: 10_000 });
   await rail.getByRole('button', { name: 'Galaxy' }).click();

@@ -1,3 +1,7 @@
+/** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §6 | docs/FLIGHT.md §8/§9 | docs/DAT.md §14.11 | docs/DESIGN_SYSTEM_APP.md §14.27 | docs/MANUAL_PLAN.md §10.5 */
+/** @spec docs/BACKLOG.md#O6-14 | docs/POP_V2_PLAN.md §BD.1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 k | docs/BALANCE_LOG.md Round 14 | docs/DESIGN_SYSTEM_APP.md §14.26 | docs/MANUAL_PLAN.md §10.4 */
+import { advanceHabitat } from '../services/orbitalDrive.js';
+/** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
 /** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §1–3 | docs/GAME_BOOK.md §10/§18/§19.3 | docs/DESIGN_GUIDE.md §3.2/§5.1/§13 | docs/SCHEMA.md §076 | docs/DAT.md §14.8 | docs/DESIGN_SYSTEM_APP.md §14.23 | docs/MANUAL_PLAN.md §10.2 */
 import { finishClimate } from '../services/civilEngineering.js';
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3 | docs/BROADCAST.md §1–§7 | docs/SCHEMA.md §074 | docs/DAT.md §14.5 | docs/DESIGN_SYSTEM_APP.md §14.15/§14.21 | docs/MANUAL_PLAN.md §5/§10.1 | docs/OVERHAUL.md §O6.9 */
@@ -32,7 +36,7 @@ import { onExchangeClose, exchangeEscrowBundles, voidExchangeAtPlanet, voidExcha
  */
 import {
   allocateSettlerDeaths,
-  agingFlows,
+  agingFlows,hasResidents,settlePyramid,
   applyDeaths,
   breathesFromStock,
   BUILD_FUEL_FRACTION,
@@ -64,7 +68,7 @@ import {
   isAmmSlot,
   normalizeDemographicCounters,
   overcapDeathsPerDay,
-  popCap,
+  populationLimit,
   settlerLosses,
   settlerManifestTotal,
   settlerTripRisk,
@@ -859,7 +863,7 @@ export const popDaily: EventHandler = async (client, event) => {
     snap.rates.popConsumption.medicine,
     snap.rates.popNeeds.medicine,
   );
-  const cap = popCap(snap.size, snap.quality);
+  const cap = populationLimit(snap.size, snap.quality, snap.artificial);
 
   // 1. Vieillissement (jamais modulé — §3.2-v2 a/d).
   let pyr: Pyramid = { ...snap.pyramid };
@@ -981,11 +985,8 @@ export const popDaily: EventHandler = async (client, event) => {
     pyr = { children: 0, actives: 0, seniors: 0 };
   }
 
-  const round3 = (v: number) => Math.max(0, Math.round(v * 1000) / 1000);
-  const newPop = round3(pyr.children) + round3(pyr.actives) + round3(pyr.seniors);
-  if (newPop <= 0) {
-    // Oxygène, famine/maladie exacte ou reliquat sous le millième : une
-    // seule transition retire la propriété et ne replannifie pas demain.
+  const census=settlePyramid(pyr)
+  if(!hasResidents(pyr.children+pyr.actives+pyr.seniors)){
     await extinguishPlanet(
       client,
       { bodyId, pyramid: pyr, demoCounters: counters },
@@ -1000,9 +1001,9 @@ export const popDaily: EventHandler = async (client, event) => {
      WHERE id = $1`,
     [
       bodyId,
-      newPop,
-      round3(pyr.children),
-      round3(pyr.seniors),
+      census.population,
+      census.pyramid.children,
+      census.pyramid.seniors,
       newIllness,
       JSON.stringify(clocks),
       JSON.stringify(counters),
@@ -1182,6 +1183,15 @@ export const shipArrival: EventHandler = async (client, event) => {
     return;
   }
 
+  // A habitat may have moved during a fully paid flight. Missed
+  // approaches unload in free space without rights at a distant gate.
+  if(ship.dest_body_id && !(await client.query(
+    'SELECT FROM bodies WHERE id=$1 AND x=$2 AND y=$3 FOR SHARE',
+    [ship.dest_body_id,ship.dest_x,ship.dest_y],
+  )).rowCount){
+    ship.dest_body_id=null;
+    await client.query('UPDATE ships SET dest_body_id=NULL WHERE id=$1',[ship.id]);
+  }
   const followers=await formation(client,ship);
   await billPassengers(client,ship);
   for (const guest of followers) await billPassengers(client,{...guest,dest_body_id:ship.dest_body_id});
@@ -1352,7 +1362,7 @@ export const colonyEstablished: EventHandler = async (client, event) => {
 
   await chronicleColony(client,bodyId,ship.owner_id,nowMs);
   const unload = await convertExpedition(client, body, ship, crew, nowMs);
-  for (const [resource, tons] of Object.entries(COLONY_SEED_STOCK)) {
+  for (const [resource, tons] of Object.entries(body.config?.artificial ? {} : COLONY_SEED_STOCK)) {
     unload[resource] = (unload[resource] ?? 0) + Number(tons);
   }
   for (const [resource, tons] of Object.entries(unload)) {
@@ -1815,7 +1825,7 @@ export function survivalLow(timeScale: number): EventHandler {
     if (!home) return;
     await client.query('SAVEPOINT automatic_return');
     try {
-      await dispatchFlight(client, ship.owner_id, shipId, { bodyId: home.id }, nowMs, timeScale);
+      await dispatchFlight(client, ship.owner_id, shipId, { bodyId: home.id }, nowMs, timeScale, 'survival');
     } catch (error) {
       if (!(error instanceof CommandError)) throw error;
       // Refusing a route must not detach a harvester, spend fuel, damage
@@ -1954,6 +1964,9 @@ export const starSupernova: EventHandler = async (client, event) => {
   for (const w of worlds) {
     await voidExchangeAtPlanet(client, w.id, nowMs, { annihilated: true });
     await abandonGround(client, w.id, nowMs, true);
+    await client.query('DELETE FROM orbital_courses WHERE body_id=$1',[w.id]);
+    await client.query('DELETE FROM orbital_projects WHERE body_id=$1',[w.id]);
+    await client.query('DELETE FROM research_funds WHERE body_id=$1',[w.id]);
     await client.query(
       `UPDATE ships SET status='idle', docked_body_id=NULL, hover_body_id=NULL, docked_at=NULL
         WHERE hull_category='personal' AND (docked_body_id=$1 OR hover_body_id=$1)`, [w.id],
@@ -2082,7 +2095,7 @@ export const salvageClaimed: EventHandler = async (client, event) => {
   }
   const nowMs = event.dueAt.getTime();
   await client.query(
-    "UPDATE ships SET owner_id = $2, status = 'idle', auto_trade='[]' WHERE id = $1",
+    "UPDATE ships SET owner_id = $2, status = 'idle', hover_body_id=NULL,docked_body_id=NULL,docked_at=NULL, auto_trade='[]' WHERE id = $1",
     [targetId, claimer.owner_id],
   );
   await client.query('UPDATE ground_units SET owner_id=$2 WHERE ship_id=$1', [targetId, claimer.owner_id]);
@@ -2154,6 +2167,7 @@ export function baseHandlers(timeScale = 1): Record<string, EventHandler> {
     item_fabricated: itemFabricated,
     item_installed: itemInstalled,
     item_uninstalled: itemUninstalled,
+    orbital_step: advanceHabitat,
     terraform_complete: finishClimate,
     work_step: workStep,
     crusader_daily: crusaderDaily,

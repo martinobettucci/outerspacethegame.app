@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/§O6.13 | docs/DAT.md §14.7 | CLAUDE.md §15/§16 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P3 “Hovering”; docs/GAME_BOOK.md §7/§13; docs/DESIGN_GUIDE.md §3.5. */
 /**
  * E2E — drains de loitering, échouage & sauvetage (GB §7/§13, DG §3.5) :
@@ -39,6 +40,7 @@ test('drains de survol : la planète paie, le vide échoue, le tanker sauve', as
     ['steel_l', 200],
     ['silicon', 40],
     ['fuel_cells', 60],
+    ['oxygen',5],['food_1',10],['water',10],
   ] as const) {
     const g = await page.request.post('/api/test/grant', {
       data: { planetId, resource, tons },
@@ -97,6 +99,16 @@ test('drains de survol : la planète paie, le vide échoue, le tanker sauve', as
   const haulerId = haulerShip.id;
   // La ressource de RÉSERVOIR (fuel_cold/hot/gas) — PAS fuel_cells, qui
   // est un composant de chantier et matche aussi « fuel_ ».
+  const tenderId=fleetIds.ships.find(s=>s.name===tenderName)!.id
+  expect(fleetIds.ships.find(s=>s.id===tenderId)!.fuelType).toBe(haulerShip.fuelType)
+  const officer=await page.request.post('/api/test/grant-npc',{data:{role:'pilot',rarity:'common'}})
+  expect(officer.ok()).toBe(true)
+  const personnel=await page.request.get('/api/npcs').then(r=>r.json())
+  const pilot=personnel.npcs.find((n:{role:string;boundHostId:string|null})=>n.role==='pilot'&&!n.boundHostId)
+  const signed=await page.request.post(`/api/ships/${tenderId}/crew`,{data:{npcId:pilot.id}})
+  expect(signed.ok(),await signed.text()).toBe(true)
+  const stores=await page.request.post(`/api/ships/${tenderId}/provision`)
+  expect(stores.ok(),await stores.text()).toBe(true)
   const tankRes = `fuel_${haulerShip.fuelType}`;
   const me = (await page.request.get('/api/me').then((r) => r.json())) as {
     planets: { id: string; name: string }[];
@@ -105,8 +117,6 @@ test('drains de survol : la planète paie, le vide échoue, le tanker sauve', as
   // Le nom du starter existe AUSSI dans le rail : on scope à la scène.
   const label = galaxyLabel(page, starterName);
   await expect(label).toBeVisible({ timeout: 10_000 });
-  const lb = (await label.boundingBox())!;
-  const bodyPx = { x: lb.x + lb.width / 2, y: lb.y - 26 };
 
   // Sélection ROBUSTE par l'index de contacts (l'éventail pixel dérive
   // dès que le panneau ou la flotte change — leçon chunk AF).
@@ -138,106 +148,16 @@ test('drains de survol : la planète paie, le vide échoue, le tanker sauve', as
   await haulerPanel.getByRole('button', { name: 'Land', exact: true }).click();
   await expect(page.getByRole('status')).toContainText('Touchdown');
 
-  // 5. Vol vers le VIDE — le point de clic est CALCULÉ : projection
-  // affine (ancre = label du starter + un 2e corps) puis candidat à
-  // ≥ 45 px de TOUT corps connu ; la destination est ensuite vérifiée par
-  // l'API (aucun corps ciblé).
-  const galaxyBodies = (
-    (await page.request.get('/api/galaxy').then((r) => r.json())) as {
-      bodies: {
-        id: string;
-        name: string;
-        x: number;
-        y: number;
-        bodyType: string;
-        size: string | null;
-      }[];
-    }
-  ).bodies;
-  const starterBody = galaxyBodies.find((b) => b.id === planetId)!;
-  let scale = 3.56; // secours : 9 pc d'éventail ≈ 32 px au zoom par défaut
-  for (const other of galaxyBodies) {
-    if (other.id === planetId) continue;
-    const ol = galaxyLabel(page, other.name);
-    if (!(await ol.isVisible().catch(() => false))) continue;
-    const ob = await ol.boundingBox();
-    if (!ob) continue;
-    const dxPc = other.x - starterBody.x;
-    if (Math.abs(dxPc) < 5) continue;
-    scale = Math.abs((ob.x + ob.width / 2 - bodyPx.x) / dxPc);
-    break;
-  }
-  const project = (b: { x: number; y: number }) => ({
-    x: bodyPx.x + (b.x - starterBody.x) * scale,
-    y: bodyPx.y - (b.y - starterBody.y) * scale,
-  });
-  // Dégagement requis = rayon du SPRITE du corps (SPRITE_PC de GalaxyMap :
-  // étoile 44 pc, planètes s/m/l = 10/16/24 pc) × échelle + marge — le
-  // clic touche le mesh, pas le label.
-  const clearancePx = (b: { bodyType: string; size: string | null }) => {
-    const pc =
-      b.bodyType === 'star'
-        ? 44
-        : ({ s: 10, m: 16, l: 24 }[b.size ?? 'm'] ?? 16);
-    return (pc / 2) * scale + 16;
-  };
-  const candidates: { x: number; y: number }[] = [];
-  for (let r = 90; r <= 210; r += 40) {
-    for (let k = 0; k < 12; k++) {
-      const cand = {
-        x: bodyPx.x + r * Math.cos((k * Math.PI) / 6),
-        y: bodyPx.y + r * Math.sin((k * Math.PI) / 6),
-      };
-      if (cand.x < 320 || cand.y < 80 || cand.x > 1420 || cand.y > 860) continue;
-      if (
-        galaxyBodies.some((b) => {
-          const p = project(b);
-          return Math.hypot(p.x - cand.x, p.y - cand.y) < clearancePx(b);
-        })
-      ) {
-        continue;
-      }
-      candidates.push(cand);
-    }
-  }
-  expect(candidates.length, 'aucun point de vide dégagé trouvé').toBeGreaterThan(0);
-  let voidPx: { x: number; y: number } | null = null;
-  for (const cand of candidates.slice(0, 4)) {
-    await haulerPanel.getByRole('button', { name: 'Send ship' }).click();
-    await page.mouse.click(cand.x, cand.y);
-    // Vérification API : transit SANS corps ciblé = vide confirmé.
-    let dest: string | null | 'pending' = 'pending';
-    for (let i = 0; i < 20 && dest === 'pending'; i++) {
-      await page.waitForTimeout(400);
-      const f = (await page.request.get('/api/fleet').then((r) => r.json())) as {
-        ships: {
-          id: string;
-          status: string;
-          mission: { destBodyId: string | null } | null;
-        }[];
-      };
-      const h = f.ships.find((s) => s.id === haulerId)!;
-      if (h.status === 'transit') dest = h.mission?.destBodyId ?? null;
-    }
-    if (dest === null) {
-      voidPx = cand;
-      break;
-    }
-    // Corps touché par accident (projection imparfaite) : attendre
-    // l'arrivée puis retenter depuis le survol — l'état se re-fixe.
-    await expect
-      .poll(
-        async () => {
-          const f = (await page.request.get('/api/fleet').then((r) => r.json())) as {
-            ships: { id: string; status: string }[];
-          };
-          return f.ships.find((s) => s.id === haulerId)!.status;
-        },
-        { timeout: 60_000 },
-      )
-      .not.toBe('transit');
-  }
-  expect(voidPx, 'aucun clic de vide accepté').toBeTruthy();
+  // Target a fixed point with the keyboard. Review and approve it.
+  const launch=async()=>page.getByRole('button',{name:'Launch',exact:true}).click()
+  await haulerPanel.getByRole('button',{name:'Send ship'}).click()
+  await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('dialog',{name:'Review course'})).toContainText('Deep space')
+  await launch()
+  const fleetRow=async(id:string)=>(await page.request.get('/api/fleet').then(r=>r.json())).ships.find((s:{id:string})=>s.id===id)
+  await expect.poll(async()=>{const h=await fleetRow(haulerId);return h.status==='transit'&&h.mission?.destBodyId===null}).toBe(true)
   await expect
     .poll(
       async () => {
@@ -283,11 +203,6 @@ test('drains de survol : la planète paie, le vide échoue, le tanker sauve', as
 
   // 7. Sauvetage : le Tender vole sur la MÊME coordonnée (distance 0),
   // puis transfert de 20 u via l'UI.
-  const tenderId = (
-    (await page.request.get('/api/fleet').then((r) => r.json())) as {
-      ships: { id: string; name: string }[];
-    }
-  ).ships.find((s) => s.name === tenderName)!.id;
   const tenderPanel = page.getByRole('complementary', { name: tenderName });
   await expect(async () => {
     await page
@@ -296,7 +211,8 @@ test('drains de survol : la planète paie, le vide échoue, le tanker sauve', as
     await expect(tenderPanel).toBeVisible({ timeout: 1_500 });
   }).toPass({ timeout: 20_000 });
   await tenderPanel.getByRole('button', { name: 'Send ship' }).click();
-  await page.mouse.click(voidPx!.x, voidPx!.y);
+  await page.getByLabel('Choose destination').selectOption(`ship:${haulerId}`)
+  await launch()
   await expect(page.getByRole('status')).toContainText('Course plotted.', {
     timeout: 10_000,
   });
@@ -316,6 +232,7 @@ test('drains de survol : la planète paie, le vide échoue, le tanker sauve', as
   // dépendre de l'ordre de l'éventail graphique.
   await selectFleetShip(page, (ship) => ship.id === tenderId);
   await expect(tenderPanel).toBeVisible();
+  await tenderPanel.getByRole('button',{name:'Berth',exact:true}).click()
   const transfer = tenderPanel.getByRole('region', { name: 'Transfer fuel' });
   await transfer.getByLabel('To ship').selectOption({ label: 'First hauler' });
   await transfer.getByLabel('Units').fill('20');
@@ -342,6 +259,7 @@ test('drains de survol : la planète paie, le vide échoue, le tanker sauve', as
   // que projetée) : l'index de contacts, devenu « Choose destination » en
   // mode ciblage, trace la route au clavier — chemin robuste et accessible.
   await page.getByLabel('Choose destination').selectOption(`body:${planetId}`);
+  await launch()
   await expect(page.getByRole('status')).toContainText('Course plotted.', {
     timeout: 10_000,
   });
@@ -357,7 +275,7 @@ test('drains de survol : la planète paie, le vide échoue, le tanker sauve', as
     )
     .toBe('hovering');
   await expect(async () => {
-    await page.mouse.click(bodyPx.x - 24, bodyPx.y - 22);
+    await selectFleetShip(page, (ship) => ship.id === haulerId);
     await expect(haulerPanel).toBeVisible({ timeout: 1_500 });
   }).toPass({ timeout: 20_000 });
   await haulerPanel.getByRole('button', { name: 'Land', exact: true }).click();

@@ -1,3 +1,5 @@
+import { takeColonizer,transportCrew } from './lib.js'
+/** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/§O6.13 | docs/DAT.md §14.7 | CLAUDE.md §15/§16 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P3 “Stargates”; docs/GAME_BOOK.md §6; docs/DESIGN_GUIDE.md §9.3–§9.4. */
 /**
  * E2E — stargates (GB §6, DG §9.3–9.4) : le second monde vient d'une
@@ -39,6 +41,7 @@ test('stargate : chantier au yard, traversée instantanée dispersée', async ({
     ['crystal_temperate', 500],
     ['food_1', 200],
     ['water', 200],
+    ['oxygen', 40],
   ] as const) {
     const g = await page.request.post('/api/test/grant', {
       data: { planetId, resource, tons },
@@ -129,10 +132,7 @@ test('stargate : chantier au yard, traversée instantanée dispersée', async ({
     ships: { id: string; name: string }[];
   };
   const arkId = fleet0.ships.find((s) => s.name === `Ark ${runId}`)!.id;
-  const gn = await api.post('/api/test/grant-npc', {
-    data: { role: 'pilot', rarity: 'rare' },
-  });
-  expect(gn.ok()).toBe(true);
+  await transportCrew(page,arkId)
   // v2 : mûrir le starter (350 → 1 200) pour embarquer 300 settlers (§15).
   expect(
     (
@@ -141,12 +141,7 @@ test('stargate : chantier au yard, traversée instantanée dispersée', async ({
       })
     ).ok(),
   ).toBe(true);
-  const npcs = (await api.get('/api/npcs').then((r) => r.json())) as {
-    npcs: { id: string; role: string; boundHostId: string | null }[];
-  };
-  const pilot = npcs.npcs.find((n) => n.role === 'pilot' && !n.boundHostId)!;
-  expect((await api.post(`/api/ships/${arkId}/crew`, { data: { npcId: pilot.id } })).ok()).toBe(true);
-  expect((await api.post(`/api/ships/${arkId}/colony-kit`)).ok()).toBe(true);
+  await takeColonizer(page,arkId)
   expect(
     (
       await api.post(`/api/ships/${arkId}/settlers`, {
@@ -225,9 +220,7 @@ test('stargate : chantier au yard, traversée instantanée dispersée', async ({
   await expect(page.getByRole('status')).toContainText(
     'Gate under construction — the network grows.',
   );
-  await expect(gateSection.getByText(/building/)).toBeVisible({
-    timeout: 10_000,
-  });
+  await expect(gateSection).toContainText('Assembling frame',{timeout:10000})
   await shot(page, 'sg-01-gate-under-construction');
   await expect
     .poll(

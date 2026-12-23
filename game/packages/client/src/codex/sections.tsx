@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §6 | docs/FLIGHT.md §8/§9 | docs/DAT.md §14.11 | docs/DESIGN_SYSTEM_APP.md §14.27 | docs/MANUAL_PLAN.md §10.5 */
+/** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3 | docs/BROADCAST.md §1–§7 | docs/SCHEMA.md §074 | docs/DAT.md §14.5 | docs/DESIGN_SYSTEM_APP.md §14.15/§14.21 | docs/MANUAL_PLAN.md §5/§10.1 | docs/OVERHAUL.md §O6.9 */
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
@@ -28,6 +30,7 @@ import { codexEn as c } from './strings.ts';
 import { AgePyramidDiagram, DepositDepletionDiagram } from './diagrams.tsx';
 import { api, type PlanetDetail } from '../api.js';
 import { ColonyGrant } from '../components/ColonyGrant';
+import { HABITAT, populationLimit } from '@atg/shared';
 import { BUILDING_CODEX, CODEX_BUILDING_KEYS } from './codexBuildings.ts';
 
 export type CodexSectionId =
@@ -178,12 +181,77 @@ function EfficiencyBody() {
   );
 }
 
+function OrbitalManual({ yard }: { yard: boolean }) {
+  const h = HABITAT;
+  const limit = populationLimit(h.size, h.grade, true);
+  return (
+    <>
+      <h3>Living in orbit</h3>
+      {yard && (
+        <>
+          <p>
+            As an Industrialist, use Review funding in Technology for the artificial planet yard. Finish
+            research, place the yard, then select its tile. These are separate bills. Deliver the hull in
+            stages. Keep complete colonizers in local storage. Contributing the last material begins
+            assembly.
+          </p>
+          <p>
+            When the yard is ready, open Prepare deployment. Name the habitat. Turn Bearing and adjust
+            Distance or enter both coordinates. Review the passenger manifest and home reserves, then
+            choose Commission world. Keep an adult at each end and leave at least a day of food, water and
+            any required oxygen at home.
+          </p>
+        </>
+      )}
+      <p>
+        The new colony opens with a warehouse, a spaceport and a two-way gate to its parent. Bring supplies
+        through the gate. There is no native ore or crystal, even in trace amounts. A sealed deck has a
+        lower population ceiling. An enemy can capture it.
+      </p>
+      <p>
+        Set course spends local fuel cells. Check the target position and confirm the cost. Track course
+        shows your progress. Docked vessels travel with the colony. Hovering ships stay behind and incoming
+        flights still arrive at their original coordinates. A blockade or change of ownership can stop the
+        journey.
+      </p>
+      <ExactRule>
+        <ul className="ls-codex-facts">
+          {yard && (
+            <>
+              <Fact
+                label="Hull · heavy steel / cells / local crystal in tonnes"
+                value={[h.price.steel, h.price.cells, h.price.crystal].map(count).join(' / ')}
+              />
+              <Fact label="Whole colonizers" value={count(h.price.cores)} />
+              <Fact label="Assembly time in game days" value={count(h.buildingDays)} />
+              <Fact
+                label="Passengers / minimum staying home"
+                value={count(h.population) + ' / ' + count(h.leaveAtHome)}
+              />
+              <Fact
+                label="Food / water / fuel cells in tonnes"
+                value={[h.food, h.water, h.cells].map(count).join(' / ')}
+              />
+              <Fact label="Placement distance in pc" value={h.clearancePc + '–' + h.placementPc} />
+            </>
+          )}
+          <Fact label="Sealed population ceiling" value={count(limit)} />
+          <Fact label="Drive range per order in pc" value={h.minTripPc + '–' + h.maxTripPc} />
+          <Fact label="Clearance along the route in pc" value={count(h.clearancePc)} />
+          <Fact label="Speed in pc per game day" value={String(h.pcPerDay)} />
+          <Fact label="Fuel cells in tonnes per moving day" value={count(h.cellsPerDay)} />
+        </ul>
+      </ExactRule>
+    </>
+  );
+}
+
 function BuildingsBody({ planetId }: CodexBodyContext) {
   const [available, setAvailable] = useState<
     | { kind: 'none' }
     | { kind: 'loading' }
     | { kind: 'error' }
-    | { kind: 'ready'; keys: string[]; quote: PlanetDetail['colony'] }
+    | { kind: 'ready'; keys: string[]; quote: PlanetDetail['colony']; habitat: boolean; yard: boolean }
   >(planetId ? { kind: 'loading' } : { kind: 'none' });
   useEffect(() => {
     if (!planetId) {
@@ -194,7 +262,19 @@ function BuildingsBody({ planetId }: CodexBodyContext) {
     setAvailable({ kind: 'loading' });
     api
       .planet(planetId)
-      .then((d) => !cancelled && setAvailable({ kind: 'ready', keys: d.tech.available, quote: d.colony }))
+      .then(
+        (d) =>
+          !cancelled &&
+          setAvailable({
+            kind: 'ready',
+            keys: d.tech.available,
+            quote: d.colony,
+            habitat: !!d.civil?.artificial,
+            yard:
+              d.tech.available.includes('artificial_planet_yard') ||
+              d.buildings.some((b) => b.key === 'artificial_planet_yard'),
+          }),
+      )
       .catch(() => !cancelled && setAvailable({ kind: 'error' }));
     return () => {
       cancelled = true;
@@ -202,7 +282,13 @@ function BuildingsBody({ planetId }: CodexBodyContext) {
   }, [planetId]);
 
   const entries =
-    available.kind === 'ready' ? CODEX_BUILDING_KEYS.filter((k) => available.keys.includes(k)) : [];
+    available.kind === 'ready'
+      ? CODEX_BUILDING_KEYS.filter(
+          (k) =>
+            available.keys.includes(k) &&
+            (!available.habitat || !['mine', 'crystal_extractor', 'terraformer'].includes(k)),
+        )
+      : [];
   return (
     <>
       <p>{c.buildings.placement}</p>
@@ -216,6 +302,9 @@ function BuildingsBody({ planetId }: CodexBodyContext) {
           <p>{c.buildings.grant}</p>
           <ColonyGrant quote={available.quote} />
         </>
+      )}
+      {available.kind === 'ready' && (available.habitat || available.yard) && (
+        <OrbitalManual yard={available.yard} />
       )}
       <p>{c.buildings.context}</p>
       {available.kind === 'none' && <p className="ls-codex-warn">{c.buildings.noPlanet}</p>}
@@ -254,6 +343,7 @@ function FlightBody() {
       <p>{copy.first}</p>
       <p>{copy.crew}</p>
       <p>{copy.order}</p>
+      <p>{copy.mobile}</p>
       <p className="ls-codex-warn">{copy.supplies}</p>
       <p>{copy.pump}</p>
       <p>{copy.purchase}</p>
@@ -261,6 +351,7 @@ function FlightBody() {
       <p>{copy.meet}</p>
       <p>{copy.relays}</p>
       <p>{copy.plan}</p>
+      <p>{copy.departure}</p>
       <p>{copy.establish}</p>
       <ExactRule>
         <ul className="ls-codex-facts">

@@ -332,14 +332,14 @@
 .hw-range.hw-horizontal {height:44px;width:100%;min-width:105px;background:var(--smoke);box-shadow:var(--well);border-radius:5px}
 .hw-range.hw-vertical {width:58px;height:164px}
 .hw-rotary {width:70px;height:70px}
-:is(.ls-shell,.ls-modal-layer) .hw-switch>input[type=checkbox],:is(.ls-shell,.ls-modal-layer) .hw-range>input[type=range] {
+:is(.ls-shell,.ls-modal-layer,.project-volume) .hw-switch>input[type=checkbox],:is(.ls-shell,.ls-modal-layer,.project-volume) .hw-range>input[type=range] {
   position:absolute;display:block;inset:0;z-index:3;opacity:0;width:100%;max-width:none;min-width:0;
   height:100%;min-height:0;padding:0;margin:0;cursor:pointer;touch-action:none;
 }
-:is(.ls-shell,.ls-modal-layer) .hw-vertical>input[type=range] {writing-mode:vertical-lr;direction:rtl;cursor:ns-resize}
-:is(.ls-shell,.ls-modal-layer) .hw-horizontal>input[type=range] {cursor:ew-resize}
-:is(.ls-shell,.ls-modal-layer) .hw-rotary>input[type=range] {cursor:grab}
-:is(.ls-shell,.ls-modal-layer) .hw-rotary>input[type=range]:active {cursor:grabbing}
+:is(.ls-shell,.ls-modal-layer,.project-volume) .hw-vertical>input[type=range] {writing-mode:vertical-lr;direction:rtl;cursor:ns-resize}
+:is(.ls-shell,.ls-modal-layer,.project-volume) .hw-horizontal>input[type=range] {cursor:ew-resize}
+:is(.ls-shell,.ls-modal-layer,.project-volume) .hw-rotary>input[type=range] {cursor:grab}
+:is(.ls-shell,.ls-modal-layer,.project-volume) .hw-rotary>input[type=range]:active {cursor:grabbing}
 .hw-switch:has(>input:focus-visible),.hw-range:has(>input:focus-visible) {
   outline:2px solid #ffe595;outline-offset:1px;border-radius:5px
 }

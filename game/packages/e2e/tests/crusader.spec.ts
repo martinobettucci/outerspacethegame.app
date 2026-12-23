@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/§O6.13 | docs/DAT.md §14.7 | CLAUDE.md §15/§16 */
 /** @verifies This test file verifies: docs/MASTER_PLAN.md §W8 (W8e); JOURNAL 2026-07-22 (plan W8e persisté). */
 /**
  * E2E — W8e : le Crusader dans l'UI. Fixture déterministe (§15 :
@@ -36,11 +37,12 @@ test('Crusader : panneau de bord, fabrication, amarrage, installation, quille', 
     await page.getByLabel('Galaxy contact index').selectOption(`ship:${crusaderId}`);
     await expect(arkPanel).toBeVisible({ timeout: 1_500 });
   }).toPass({ timeout: 30_000 });
+  await arkPanel.getByRole('button',{name:'Systems',exact:true}).click()
   const cruSection = arkPanel.getByRole('region', {
     name: 'Crusader — flying colony',
   });
   await expect(cruSection).toBeVisible();
-  await expect(cruSection.getByText(/Aboard : 500/)).toBeVisible();
+  await expect(cruSection.getByText(/Aboard · 500/)).toBeVisible();
   await shot(page, 'cr-01-crusader-panel');
 
   await cruSection
@@ -76,6 +78,7 @@ test('Crusader : panneau de bord, fabrication, amarrage, installation, quille', 
     await page.getByLabel('Galaxy contact index').selectOption(`ship:${haulerId}`);
     await expect(haulerPanel).toBeVisible({ timeout: 1_500 });
   }).toPass({ timeout: 30_000 });
+  await haulerPanel.getByRole('button',{name:'Berth',exact:true}).click()
   await haulerPanel.getByRole('button', { name: 'Dock at Crusader' }).click();
   await expect(page.getByRole('status')).toContainText('Crusader order accepted');
 
@@ -113,6 +116,7 @@ test('Crusader : panneau de bord, fabrication, amarrage, installation, quille', 
     await page.getByLabel('Galaxy contact index').selectOption(`ship:${crusaderId}`);
     await expect(arkPanel).toBeVisible({ timeout: 1_500 });
   }).toPass({ timeout: 30_000 });
+  await arkPanel.getByRole('button',{name:'Systems',exact:true}).click()
   await arkPanel.getByLabel('Ship name').fill('Dinghy');
   await arkPanel.getByRole('button', { name: 'Lay the keel' }).click();
   await expect(page.getByRole('status')).toContainText('Crusader order accepted');

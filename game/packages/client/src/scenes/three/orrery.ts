@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
 import { engineNoise, project } from '../../audio/locations';
 import type { Emission } from '../../audio/listeningDesk';
@@ -221,6 +222,7 @@ export function createChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
       hosts.clear();
       worlds = bodies.map((b) => {
         const w = celestial(b, b.bodyType === 'planet' ? nearestSun(b, suns) : undefined, weather);
+        if(b.artificial)material.finish(w.root);
         scene.add(w.root);
         hosts.set(b.id, b);
         return w;

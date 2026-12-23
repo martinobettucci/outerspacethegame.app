@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/§O6.13 | docs/DAT.md §14.7 | CLAUDE.md §15/§16 */
 /** @verifies This test file verifies: docs/MASTER_PLAN.md §W6; docs/BACKLOG.md §P3 “Ship hulls”; docs/GAME_BOOK.md §14; docs/DESIGN_GUIDE.md §8.2/§8.8. */
 /**
  * E2E — W6 pipeline accessoires & upgrades-items (MASTER_PLAN W6,
@@ -74,9 +75,7 @@ test('items : fabriqué au workshop, entreposé, installé sur coque entreposée
   });
   await expect(gearSection).toBeVisible();
   await shot(page, 'gr-01-fabrication');
-  await gearSection
-    .locator('div', { hasText: /^advanced refueling system/ })
-    .getByRole('button', { name: 'Fabricate' })
+  await gearSection.getByRole('button',{name:'Fabricate advanced refueling system',exact:true})
     .click();
   await expect(page.getByRole('status')).toContainText('Fabrication started');
   await expect
@@ -124,8 +123,9 @@ test('items : fabriqué au workshop, entreposé, installé sur coque entreposée
       .selectOption(`ship:${haulerId}`);
     await expect(haulerPanel).toBeVisible({ timeout: 1_500 });
   }).toPass({ timeout: 30_000 });
+  await haulerPanel.getByRole('button',{name:'Hold',exact:true}).click()
   await haulerPanel
-    .getByLabel('Install item')
+    .getByLabel('Install item',{exact:true})
     .selectOption('advanced_refueling_system');
   await shot(page, 'gr-02-install-menu');
   await haulerPanel.getByRole('button', { name: 'Install item' }).click();

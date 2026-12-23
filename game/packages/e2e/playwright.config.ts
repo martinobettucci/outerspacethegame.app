@@ -1,4 +1,6 @@
+/** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/§O6.13 | docs/DAT.md §14.7 | CLAUDE.md §15/§16 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P1 “Monorepo/app scaffolding”; CLAUDE.md §15/§16; docs/DAT.md §6. */
+import { technicalWorker } from './global-setup.js';
 import { defineConfig } from '@playwright/test';
 import { existsSync } from 'node:fs';
 
@@ -14,7 +16,7 @@ const chromiumPath = ['/opt/pw-browsers/chromium', '/usr/bin/chromium'].find(
 
 export default defineConfig({
   testDir: './tests',
-  globalSetup: './global-setup.ts',
+  outputDir: './test-results/technical',
   fullyParallel: false,
   // Un seul navigateur : l'API + le tick worker avancent les récurrences de
   // TOUT l'univers dev accumulé à ×7200. Deux workers suffisaient avant la
@@ -31,28 +33,30 @@ export default defineConfig({
     baseURL: 'http://localhost:5173',
     viewport: { width: 1440, height: 900 },
     video: 'on',
+    actionTimeout: 18_000,
     ...(chromiumPath
       ? { launchOptions: { executablePath: chromiumPath } }
       : {}),
   },
   webServer: [
+    technicalWorker,
     {
       // TIME_SCALE + endpoints de test : instrumentation §15 (6 h → 3 s ;
       // grants déterministes pour les parcours coûteux type chantier naval).
       // API_PORT/ATG_API_PORT 8081 : 8080 peut être squatté par un
       // service étranger de la machine hôte (WSL réseau miroir).
       command:
-        'TIME_SCALE=7200 ATG_TEST_ENDPOINTS=1 API_PORT=8081 pnpm --filter @atg/server dev:api',
+        'TIME_SCALE=7200 ATG_TEST_ENDPOINTS=1 API_PORT=8081 pnpm --filter @atg/server exec tsx src/api/index.ts',
       cwd: '../..',
       url: 'http://localhost:8081/health',
       reuseExistingServer: false,
       timeout: 30_000,
     },
     {
-      command: 'ATG_API_PORT=8081 pnpm --filter @atg/client dev',
+      command: 'ATG_PROOF=1 ATG_API_PORT=8081 pnpm --filter @atg/client dev',
       cwd: '../..',
       url: 'http://localhost:5173',
-      reuseExistingServer: true,
+      reuseExistingServer: false,
       timeout: 30_000,
     },
   ],

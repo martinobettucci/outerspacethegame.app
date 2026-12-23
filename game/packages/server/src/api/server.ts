@@ -1,3 +1,8 @@
+/** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §6 | docs/FLIGHT.md §8/§9 | docs/DAT.md §14.11 | docs/DESIGN_SYSTEM_APP.md §14.27 | docs/MANUAL_PLAN.md §10.5 */
+/** @spec docs/BACKLOG.md#O6-14 | docs/POP_V2_PLAN.md §BD.1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 k | docs/BALANCE_LOG.md Round 14 | docs/DESIGN_SYSTEM_APP.md §14.26 | docs/MANUAL_PLAN.md §10.4 */
+import { deliverHabitat,launchHabitat } from '../services/orbitalWorlds.js';
+import { moveHabitat } from '../services/orbitalDrive.js';
+/** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–4 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
 /** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §1–3 | docs/GAME_BOOK.md §10/§18/§19.3 | docs/DESIGN_GUIDE.md §3.2/§5.1/§13 | docs/SCHEMA.md §076 | docs/DAT.md §14.8 | docs/DESIGN_SYSTEM_APP.md §14.23 | docs/MANUAL_PLAN.md §10.2 */
 import { commissionWorld } from '../services/civilEngineering.js';
 import { deliverResearch } from '../services/planets.js';
@@ -187,9 +192,10 @@ const buildSchema = z.object({
   tileIndex: z.number().int().nullable(),
   recipe: z.string().max(64).nullable().optional(),
 });
+const chartFix=z.object({x:z.number().finite(),y:z.number().finite()}).strict();
 const moveSchema = z.union([
-  z.object({ bodyId: z.string().uuid() }),
-  z.object({ x: z.number(), y: z.number() }),
+  z.object({ bodyId: z.string().uuid().transform(value=>value.toLowerCase()), from:chartFix.optional(),to:chartFix.optional() }).strict(),
+  chartFix.extend({from:chartFix.optional()}),
 ]);
 const probeSchema = z.object({ x: z.number(), y: z.number() });
 const pingSchema = z.object({ bodyId: z.string().uuid() });
@@ -312,6 +318,7 @@ const settlersSchema = z
     actives: z.number().int().min(0),
     seniors: z.number().int().min(0),
     direction: z.enum(['embark', 'disembark']),
+    abandon:z.string().uuid().optional(),
   })
   .refine((value) => value.children + value.actives + value.seniors > 0);
 const crewSchema = z.object({ npcId: z.string().uuid(), escortId: z.string().uuid().optional() });
@@ -551,6 +558,29 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
       throw err;
     }
   });
+
+  const orbitalCommand = <T>(path:string, schema:z.ZodType<T>, operation:(pool:typeof deps.pool,player:string,world:string,data:T)=>Promise<unknown>)=>{
+    app.post('/planets/:id/'+path, async(req,reply)=>{
+      const player=await requirePlayer(req)
+      const params=z.object({id:z.string().uuid()}).safeParse(req.params)
+      const input=schema.safeParse(req.body)
+      if(!params.success||!input.success)return reply.status(400).send({error:'invalid_input'})
+      try { return await operation(deps.pool,player.id,params.data.id,input.data) }
+      catch(err){
+        if(err instanceof CommandError)return reply.status(COMMAND_HTTP[err.code]).send({error:err.code,message:err.message})
+        throw err
+      }
+    })
+  }
+  const point=z.object({x:z.number().finite(),y:z.number().finite()}).strict()
+  orbitalCommand('orbital-delivery',fundSchema.omit({node:true}).extend({
+    id:z.string().uuid().nullable(),buildingId:z.string().uuid(),
+  }).strict(),deliverHabitat)
+  orbitalCommand('orbital-launch',point.extend({
+    id:z.string().uuid(),buildingId:z.string().uuid(),name:z.string().trim().min(1).max(32),
+    residents:z.object({children:projectAmount,actives:projectAmount,seniors:projectAmount}).strict()
+  }).strict(),launchHabitat)
+  orbitalCommand('orbital-course',point.extend({from:point,cells:z.number().finite().positive()}).strict(),moveHabitat)
 
   app.post('/planets/:id/terraform', async (req,reply) => {
     const player = await requirePlayer(req);

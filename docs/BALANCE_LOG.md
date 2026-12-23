@@ -1028,3 +1028,59 @@ The 0.014 senior, the measured 0.026/0.050/0.025 split and the 0.999
 cohort total all retained the owner. For 0.31 children and 0.69 active
 adults, no seniors and no housing, a single dated day of aging returned
 1.001. Apply POP_V2_PLAN BD.1.1 before interpreting the last departure.
+
+## Round 15 — the first artificial world (2026-12-23)
+
+The industrialist history of Draxath and Rysh uses a development
+registration old enough for the ordinary recruitment check. Sector
+speed ×3600 shortens simulation time. Account age is still measured in real time. The following checkpoints are one fresh service history,
+`orbital_13`. The selection of a large ore-rich neighbour is deliberate.
+No deposits, knowledge, people, materials or completed orders were
+granted by a test endpoint. This is a feasibility case with a prepared
+captain. A population estimate requires a larger sample.
+
+| Milestone | Game day from registration | Population on site |
+| --- | ---: | ---: |
+| Civil M equipped on the starter | 224.64 | 770.966 |
+| Rysh founded | 230.23 | 466 |
+| First mine online | 239.97 | 433.116 |
+| T4 gate research funded | 820.02 | 545.066 |
+| T5 licence in seven payments | 1,891.32 | 812.167 |
+| Active orbital yard | 2,765.32 | 568.314 |
+| Ten physical cores delivered | 3,234.13 | 468.567 |
+| All but the final shipment paid | 6,300.82 | 685.224 |
+| Reserves set aside for the next expedition | 6,452.20 | 714.715 |
+| End of historical preparation | 8,000 | 659.642 |
+
+In this trajectory materials and industrial scheduling dominate the
+sixty-day assembly itself. The span between the reserve and the end
+of preparation is a maintenance interval selected for reproduction. Deployment can
+begin as soon as the materials and crew are ready. A comparison should include assisted
+production and delivery from other worlds. Keep any tuning decision
+separate from this feasibility result.
+
+The last-census test uses the same opening without age adjustment or
+recruitment. At day 241 on Draxath the model measures 651.834 residents,
+with 73 children, 393 working adults and 185 seniors able to board.
+Those 651 departures leave 0.834 modelled residents. Day 244 did not
+require the same confirmation, so the endpoint of the development
+history is intentionally day 241.
+
+At the end of preparation Draxath was already unclaimed. The long
+industrial run on Rysh should therefore be considered a one-world
+finish. On this run a player paid the last 25 T of heavy steel, 15 T
+of cells and 8 T of crystal, let the full sixty days elapse and
+commissioned Kepler Reach with 46 children, 108 adults and 46 seniors.
+The later run `orbital_16` brought the hull near completion before login.
+The yard received the penultimate shipment at day 6,366.88 and held
+the reserves at day 6,506.26. The embarkation was 71, 97 and 32. Both
+colonies started with two buildings and 300 T in stores. Each spent
+100 T of cells to move 0.25 pc. There was still room for a working
+population and the next outbound load at the parent.
+
+The second path uses the same service rules with different timing.
+These histories do not yet measure the three-to-five-world refinery
+cost in M3. Retain the single-world bottleneck for comparison with
+interplanetary freight. The mobilization time after final payment was
+24 real minutes at ×3600. The pass through the new gate cost its
+owner zero and still required a short approach flight.

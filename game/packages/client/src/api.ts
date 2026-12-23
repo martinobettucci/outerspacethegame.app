@@ -1,3 +1,8 @@
+/** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §6 | docs/FLIGHT.md §8/§9 | docs/DAT.md §14.11 | docs/DESIGN_SYSTEM_APP.md §14.27 | docs/MANUAL_PLAN.md §10.5 */
+import type {FlightDestination} from '@atg/shared'
+/** @spec docs/BACKLOG.md#O6-14 | docs/POP_V2_PLAN.md §BD.1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 k | docs/BALANCE_LOG.md Round 14 | docs/DESIGN_SYSTEM_APP.md §14.26 | docs/MANUAL_PLAN.md §10.4 */
+/** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
+/** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
 /** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §1–3 | docs/GAME_BOOK.md §10/§18/§19.3 | docs/DESIGN_GUIDE.md §3.2/§5.1/§13 | docs/SCHEMA.md §076 | docs/DAT.md §14.8 | docs/DESIGN_SYSTEM_APP.md §14.23 | docs/MANUAL_PLAN.md §10.2 */
 
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
@@ -125,6 +130,7 @@ export interface GalaxyBody {
   flaring: boolean;
   /** Monde annihilé par supernova (cendre). */
   annihilated: boolean;
+  artificial?:boolean;
   /** W5 : rayon du champ climatique d'une étoile (pc), sinon null. */
   starFieldPc: number | null;
   owned: boolean;
@@ -213,6 +219,7 @@ export interface AmmSlotRaw {
 
 export interface PlanetDetail {
   civil:import('@atg/shared').Engineering;
+  orbital?:import('@atg/shared').OrbitalDesk|null;
   repairBlocked?:boolean;
   carrierMigration: ReturnType<typeof import('@atg/shared').crusaderMigrants>;
   probes: import('@atg/shared').ProbeQuota;
@@ -228,6 +235,7 @@ export interface PlanetDetail {
   tiles: number;
   isStarter: boolean;
   population: number;
+  embarkable?: import('@atg/shared').Pyramid;
   pyramid: { children: number; actives: number; seniors: number };
   clockDeadlines: Partial<Record<'water' | 'food', string>>;
   popCap: number;
@@ -433,6 +441,12 @@ export const api = {
       stargates: StargateView[];
     }>('GET', '/galaxy'),
   planet: (id: string) => call<PlanetDetail>('GET', `/planets/${id}`),
+  orbitalDelivery:(world:string,payload:import('@atg/shared').OrbitalContribution)=>
+   call<import('@atg/shared').HabitatProject>('POST','/planets/'+world+'/orbital-delivery',payload),
+  orbitalLaunch:(world:string,payload:import('@atg/shared').HabitatLaunch)=>
+   call<{habitatId:string;gateId:string}>('POST','/planets/'+world+'/orbital-launch',payload),
+  orbitalCourse:(world:string,payload:import('@atg/shared').BurnOrder)=>
+   call<import('@atg/shared').OrbitalCourse>('POST','/planets/'+world+'/orbital-course',payload),
   delivery:(id:string, proposal:import('@atg/shared').Delivery)=>call<{unlocked:boolean}>('POST',`/planets/${id}/research-delivery`,proposal),
   commission:(id:string,buildingId:string,grade:import('@atg/shared').Quality)=>call<{dueAt:string}>('POST',`/planets/${id}/terraform`,{buildingId,grade}),
   unlock: (planetId: string, node: TechNodeKey) =>
@@ -465,7 +479,7 @@ export const api = {
       `/planets/${planetId}/buildings/${buildingId}/demolish`,
     ),
   fleet: () => call<{ ships: ShipView[] }>('GET', '/fleet'),
-  moveShip: (shipId: string, dest: { bodyId: string } | { x: number; y: number }) =>
+  moveShip: (shipId: string, dest: FlightDestination) =>
     call<{ arrivesAt: string; fuelBurned: number; distancePc: number }>(
       'POST',
       `/ships/${shipId}/move`,
@@ -765,6 +779,7 @@ export const api = {
       actives: number;
       seniors: number;
       direction: 'embark' | 'disembark';
+      abandon?:string;
     },
   ) =>
     call<{

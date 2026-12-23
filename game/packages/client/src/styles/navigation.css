@@ -1,0 +1,281 @@
+/** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
+.orbit-bridge.project-ledger {
+  width: min(812px, calc(100vw - 42px));
+}
+.orbit-bridge :is(p, dl) {
+  margin: 0;
+}
+.orbit-bridge :is(header small, .orbit-side > small) {
+  letter-spacing: 0.1em;
+  color: var(--light-warm);
+}
+.orbit-module,
+.orbit-fix,
+.orbit-coords,
+.orbit-knobs,
+.orbit-inventory {
+  display: grid;
+  align-items: center;
+  gap: 12px;
+}
+.orbit-module {
+  grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
+  align-items: stretch;
+}
+.orbit-fix {
+  grid-template-columns: 1fr auto 1fr;
+  color: #9eb8be;
+  box-shadow: var(--well);
+  background: var(--smoke);
+  padding: 11px 14px;
+  border: 1px solid #6d8d9440;
+  border-radius: 6px;
+  margin: 12px 0;
+}
+.orbit-fix > span:last-child {
+  text-align: right;
+}
+.orbit-fix b,
+.orbit-inventory dd,
+.orbit-knobs strong,
+.orbital-stamp b,
+.orbital-kit b {
+  font:
+    500 13px/1.35 'JetBrains Mono',
+    monospace;
+  color: var(--light-blue);
+  text-shadow: var(--phosphor);
+  font-variant-numeric: tabular-nums;
+}
+.orbit-fix b {
+  white-space: nowrap;
+  margin-left: 0.4em;
+}
+.orbit-side,
+.orbital-works {
+  border-radius: 12px;
+  padding: 12px 14px;
+  background: linear-gradient(112deg, #061522c4, #020a12b3), var(--bezel);
+  border: 1px solid #89adba50;
+  box-shadow: var(--well);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.orbit-side {
+  justify-content: space-between;
+}
+.orbit-side > p,
+.orbital-works p,
+.orbit-grant {
+  color: #bed2d9;
+  font:
+    500 12px/1.35 Inter,
+    sans-serif;
+}
+.orbit-grant {
+  display: grid;
+  gap: 4px;
+  padding: 10px;
+  background: var(--smoke);
+  box-shadow: var(--well);
+}
+.orbit-grant strong,
+.orbit-name {
+  color: var(--light-warm);
+}
+.orbit-name {
+  display: grid;
+  gap: 5px;
+  font-weight: 600;
+}
+.orbital-works {
+  padding: 10px;
+  gap: 8px;
+  margin: 6px 0;
+}
+.orbital-works p {
+  margin: 0;
+}
+.orbital-works .project-btn {
+  justify-content: center;
+  min-height: 39px;
+}
+.orbital-stamp {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #c7d9de;
+  letter-spacing: 0.065em;
+  font:
+    600 11px/1.25 'JetBrains Mono',
+    monospace;
+  text-transform: uppercase;
+}
+.orbital-stamp b {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--light-warm);
+  text-shadow: var(--phosphor-amber);
+}
+.orbital-stamp > span,
+.orbit-trigger:before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 99px;
+  background: #d98a40;
+  box-shadow:
+    0 0 6px #eb8c3270,
+    0 0 0 2px #03080d;
+}
+.orbital-stamp > [data-lit='true'],
+.orbit-trigger[data-active='true']:before {
+  background: #a9ffe1;
+  box-shadow:
+    0 0 9px #60e7b5cf,
+    0 0 0 2px #03080d;
+}
+.orbit-display {
+  border-radius: 8px;
+  display: block;
+  margin: auto;
+  box-shadow:
+    var(--well),
+    0 0 0 3px #01070ab3,
+    0 0 0 4px #99b2b933;
+  max-width: 100%;
+  height: auto !important;
+  min-height: 0;
+}
+.orbit-display--sweep {
+  width: 256px;
+}
+.orbit-display--life {
+  width: 312px;
+}
+.orbit-display--fuel {
+  width: 360px;
+}
+.orbit-display--hull {
+  width: 100% !important;
+}
+.orbit-coords {
+  grid-template-columns: 1fr 1fr;
+}
+.orbit-coords label {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 5px;
+}
+.orbit-bridge input:not([type='range']) {
+  font:
+    500 12px/1.4 'JetBrains Mono',
+    monospace;
+  color: #c8fff3;
+  min-width: 0;
+  max-width: 100%;
+  border: 1px solid #6a9c9859;
+  border-radius: 5px;
+  background: var(--smoke);
+  box-shadow: var(--well);
+  padding: 8px;
+}
+.orbit-bridge input:focus-visible {
+  outline: 2px solid #fee0aa;
+  outline-offset: 2px;
+}
+.orbit-coords input {
+  appearance: textfield;
+}
+.orbit-coords input::-webkit-inner-spin-button {
+  appearance: none;
+}
+.orbit-knobs {
+  grid-template-columns: 116px minmax(0, 1fr);
+}
+.orbit-knobs > label {
+  font-size: 12px;
+  padding: 3px 0 1px;
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  gap: 4px;
+  justify-content: stretch;
+}
+.orbit-knobs > label strong {
+  text-align: right;
+  font-size: 12px;
+}
+.orbit-knobs > label > :last-child {
+  grid-column: 1/-1;
+  justify-self: center;
+}
+.orbit-knobs > label:last-child > :last-child {
+  width: 100%;
+  min-height: 36px;
+}
+.orbit-inventory {
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 5px 10px;
+  padding: 12px;
+  border-radius: 7px;
+  background: var(--smoke);
+  box-shadow: var(--well);
+  color: #c6d6d7;
+}
+.orbit-inventory dd {
+  text-align: right;
+  margin: 0;
+}
+.orbit-bridge .project-terms {
+  margin: 11px 0;
+}
+.orbital-kit {
+  display: grid;
+  gap: 6px;
+}
+.orbital-kit > div {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  font-size: 12px;
+}
+.orbital-kit b {
+  font-size: 12px;
+}
+.orbital-kit meter,
+.orbital-progress progress,
+.orbit-bridge progress {
+  grid-column: 1/-1;
+  display: block;
+  width: 100%;
+  height: 8px;
+  accent-color: #e4b770;
+}
+.orbital-progress {
+  font-size: 12px;
+  display: grid;
+  gap: 6px;
+}
+.orbit-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font:
+    600 12px Inter,
+    sans-serif;
+  color: var(--light-warm);
+  box-shadow: var(--raised);
+  background: var(--cap);
+  padding: 6px 10px;
+  border: 1px solid #80979b66;
+  border-radius: 5px;
+  cursor: pointer;
+}
+.orbit-trigger:hover {
+  filter: brightness(1.35);
+}

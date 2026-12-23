@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–9 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P3 “Star harvest & Starfall”; docs/GAME_BOOK.md §22; docs/DESIGN_GUIDE.md §8.8. */
 /**
  * E2E — récolte stellaire & Starfall (GB §22, DG §8.8) : rig monté à
@@ -78,8 +79,13 @@ test('récolte : rig, gradient, flare, supernova — la tragédie des communs', 
       .selectOption(`ship:${haulerId}`);
     await expect(haulerPanel).toBeVisible({ timeout: 1_500 });
   }).toPass({ timeout: 30_000 });
-  await haulerPanel.getByRole('button', { name: /Assign pilot/ }).click();
-  await expect(page.getByRole('status')).toContainText('Pilot bound');
+  const manifest = haulerPanel.getByRole('button',{name:/Crew manifest/});
+  await expect(manifest).toContainText('1/1');
+  await manifest.click();
+  const crew = page.getByRole('dialog',{name:/Crew manifest for First hauler/});
+  await expect(crew).toContainText('All stations staffed');
+  await expect(crew).toContainText(/pilot/i);
+  await crew.getByRole('button',{name:'Return to ship'}).click();
   // Erratum 2026-07-22 : le rig est un ACCESSOIRE — item granté (§15)
   // puis installé par les vraies commandes (entrepôt → install → quai).
   await installRigViaPipeline(page, planetId, haulerId, 'harvest_rig');

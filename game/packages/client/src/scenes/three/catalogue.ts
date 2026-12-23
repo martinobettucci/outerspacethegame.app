@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
+import {orbitalPlatform} from './orbitalPlatform'
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 import * as T from 'three';
 import {
@@ -56,6 +58,12 @@ export function modelCatalogue() {
  * sphere, which would waste a lot of pixels on the arms of long ships. */
 export async function createStudio(inspection = false) {
   const designs = modelCatalogue();
+  if(inspection) designs.set('inspection-habitat',()=>{
+    const habitat=orbitalPlatform(0xab1c77)
+    habitat.tick(4,.87,.78,true)
+    habitat.root.scale.setScalar(.3)
+    return habitat.root
+  })
   if (inspection)
     for (const key of ALL_HULL_KEYS)
       for (const grade of [2, 3]) {
@@ -109,8 +117,12 @@ export async function createStudio(inspection = false) {
       if (!(o instanceof T.Mesh)) return;
       const p = o.geometry.getAttribute('position');
       const toEye = new T.Matrix4().multiplyMatrices(camera.matrixWorldInverse, o.matrixWorld);
-      for (let i = 0; i < p.count; i++)
-        bounds.expandByPoint(pt.fromBufferAttribute(p, i).applyMatrix4(toEye));
+      const instance=new T.Matrix4(), local=new T.Matrix4()
+      for(let j=0;j<(o instanceof T.InstancedMesh?o.count:1);j++){
+        if(o instanceof T.InstancedMesh)o.getMatrixAt(j,instance)
+        local.multiplyMatrices(toEye,instance)
+        for(let i=0;i<p.count;i++)bounds.expandByPoint(pt.fromBufferAttribute(p,i).applyMatrix4(local))
+      }
     });
     const center = bounds.getCenter(new T.Vector3()),
       edge = bounds.getSize(new T.Vector3());

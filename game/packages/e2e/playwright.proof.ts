@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/§O6.13 | docs/DAT.md §14.7 | CLAUDE.md §15/§16 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–O6.3 | docs/DAT.md §14 */
 /** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/§O6.2 | docs/DAT.md §14 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §1/§19 */
 import { defineConfig } from '@playwright/test';
@@ -20,13 +21,14 @@ const server = {
   cwd: '../..', reuseExistingServer: false, timeout: 45_000,
   env: {
     DATABASE_URL: db.href, TIME_SCALE: String(scale), ATG_TEST_ENDPOINTS: '0',
-    ATG_PROOF: '1', TICK_MS: '250', API_PORT: '8081', ATG_API_PORT: '8081',
-    CLIENT_ORIGIN: 'http://localhost:5173',
+    ATG_PROOF: '1', TICK_MS: '250', API_PORT: '8082', ATG_API_PORT: '8082',
+    CLIENT_ORIGIN: 'http://localhost:5183',
   },
 };
 const executablePath = ['/opt/pw-browsers/chromium', '/usr/bin/chromium'].find(p => existsSync(p));
 
 export default defineConfig({
+  outputDir: './test-results/played',
   testDir: './proof',
   testMatch: '**/*.play.ts',
   workers: 1,
@@ -35,7 +37,7 @@ export default defineConfig({
   reporter: 'list',
   timeout: 300_000,
   use: {
-    baseURL: 'http://localhost:5173',
+    baseURL: 'http://localhost:5183',
     launchOptions: { executablePath, args: ['--enable-unsafe-swiftshader'] },
     viewport: { width: 1440, height: 900 },
     actionTimeout: 16_000,
@@ -45,10 +47,10 @@ export default defineConfig({
   },
   webServer: [
     { ...server, command: 'pnpm --filter @atg/server exec tsx src/api/index.ts',
-      url: 'http://localhost:8081/health' },
+      url: 'http://localhost:8082/health' },
     { ...server, command: 'pnpm --filter @atg/server exec tsx src/worker/index.ts',
       wait: { stdout: /"service":"tick-worker","msg":"démarrage"/ } },
-    { ...server, command: 'pnpm --filter @atg/client dev',
-      url: 'http://localhost:5173' },
+    { ...server, command: 'pnpm --filter @atg/client exec vite --port 5183',
+      url: 'http://localhost:5183' },
   ],
 });

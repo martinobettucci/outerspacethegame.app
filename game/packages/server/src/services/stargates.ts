@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §6 | docs/FLIGHT.md §8/§9 | docs/DAT.md §14.11 | docs/DESIGN_SYSTEM_APP.md §14.27 | docs/MANUAL_PLAN.md §10.5 */
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3 | docs/BROADCAST.md §1–§7 | docs/SCHEMA.md §074 | docs/DAT.md §14.5 | docs/DESIGN_SYSTEM_APP.md §14.15/§14.21 | docs/MANUAL_PLAN.md §5/§10.1 | docs/OVERHAUL.md §O6.9 */
 import {chronicleGate, chroniclePrice} from './chronicle.js';
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.5 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
@@ -19,6 +20,7 @@ import {
   STARGATE_COST,
   STARGATE_PROPOSAL_TTL_HOURS,
   STARGATE_SPLIT_COST,
+  gateExitPoint,
   stargateExitOffset,
 } from '@atg/shared';
 import type pg from 'pg';
@@ -328,8 +330,7 @@ export async function traverseStargate(
     // Sortie dispersée : U(0–15) pc, hash seedé (shipId, tick) — DG §9.3.
     const tick = Math.floor(nowMs / tickMs);
     const { dx, dy } = stargateExitOffset(shipId, tick);
-    const x = Number(destination.x) + dx;
-    const y = Number(destination.y) + dy;
+    const {x,y}=gateExitPoint({x:Number(destination.x),y:Number(destination.y)},{dx,dy});
     await client.query(
       `UPDATE stargates SET ${lastCol} = to_timestamp($2 / 1000.0)
        WHERE id = $1`,

@@ -1,8 +1,11 @@
+/** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
+import { YardDesk } from '../engineering/OrbitalInstruments';
+import { OrbitalNavigator } from '../engineering/OrbitalNavigator';
 /** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §1–3 | docs/GAME_BOOK.md §10/§18/§19.3 | docs/DESIGN_GUIDE.md §3.2/§5.1/§13 | docs/SCHEMA.md §076 | docs/DAT.md §14.8 | docs/DESIGN_SYSTEM_APP.md §14.23 | docs/MANUAL_PLAN.md §10.2 */
-import {isProgramme,type Programme} from '@atg/shared'
-import {ResearchDelivery} from '../engineering/ResearchDelivery'
-import {Atmosphere} from '../engineering/Atmosphere'
-import '../styles/engineering.css'
+import { isProgramme, type Programme } from '@atg/shared';
+import { ResearchDelivery } from '../engineering/ResearchDelivery';
+import { Atmosphere } from '../engineering/Atmosphere';
+import '../styles/engineering.css';
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10–10.1 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17–14.18 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17 | docs/MANUAL_PLAN.md §10 */
@@ -52,7 +55,13 @@ import { ResourceInline, ResourceIcon, ResourceStockDeck } from '../components/I
 import '../styles/scenes.css';
 
 export function PlanetView({ planetId }: { planetId: string }) {
-  const { setView, me } = useAppState();
+  const { setView, me, refreshMe } = useAppState();
+  const [pilot, setPilot] = useState<{ yard?: string; world: string } | null>(null);
+  const [loadHull, openYard] = useState<{ yard: string; world: string } | null>(null);
+  useEffect(() => {
+    setPilot(null);
+    openYard(null);
+  }, [planetId]);
   const [gateRevision, refreshGates] = useState(0);
   const { manager: audio } = useAudio();
   const [planet, setPlanet] = useState<PlanetDetail | null>(null);
@@ -101,7 +110,7 @@ export function PlanetView({ planetId }: { planetId: string }) {
   }
   const [notice, setNotice] = useState<string | null>(null);
   const [statsOpen, setStatsOpen] = useState(false);
-  const [project,setProject]=useState<Programme|null>(null)
+  const [project, setProject] = useState<Programme | null>(null);
   const [techOpen, setTechOpen] = useState(false);
   const [hospSell, setHospSell] = useState('water');
   const [hospWant, setHospWant] = useState('ore');
@@ -237,14 +246,37 @@ export function PlanetView({ planetId }: { planetId: string }) {
       lastRead.current++;
     };
   }, [refresh]);
-  const atmosphericDeadline=planet?.civil?.cycle?.dueAt
-  useEffect(()=>{
-    if(!atmosphericDeadline)return
-    const ms=Date.parse(atmosphericDeadline)-Date.now()
-    if(!Number.isFinite(ms))return
-    const fallbacks=[340,1170].map(after=>setTimeout(()=>void refresh(),Math.max(0,ms)+after))
-    return ()=>{ for(const task of fallbacks)clearTimeout(task) }
-  },[atmosphericDeadline,refresh])
+  const atmosphericDeadline = planet?.civil?.cycle?.dueAt;
+  useEffect(() => {
+    if (!atmosphericDeadline) return;
+    const ms = Date.parse(atmosphericDeadline) - Date.now();
+    if (!Number.isFinite(ms)) return;
+    const fallbacks = [340, 1170].map((after) =>
+      setTimeout(() => void refresh(), Math.max(0, ms) + after),
+    );
+    return () => {
+      for (const task of fallbacks) clearTimeout(task);
+    };
+  }, [atmosphericDeadline, refresh]);
+  const arrival = planet?.orbital?.course?.dueAt;
+  const ready = planet?.orbital?.hull.readyAt;
+  useEffect(() => {
+    const active = [arrival, ready].filter((d): d is string => !!d && Number.isFinite(Date.parse(d)));
+    if (!active.length) return;
+    const tasks = active.flatMap((d) =>
+      [220, 1030].map((after) =>
+        setTimeout(() => void refresh(), Math.max(0, Date.parse(d) - Date.now()) + after),
+      ),
+    );
+    const wake = () => {
+      if (!document.hidden) void refresh();
+    };
+    document.addEventListener('visibilitychange', wake);
+    return () => {
+      tasks.forEach(clearTimeout);
+      document.removeEventListener('visibilitychange', wake);
+    };
+  }, [arrival, ready, refresh]);
   const nextRepair =
     planet?.buildings.reduce(
       (next, b) => Math.min(next, b.condition?.repairDueAt ?? Infinity),
@@ -334,6 +366,7 @@ export function PlanetView({ planetId }: { planetId: string }) {
           <button
             type="button"
             onClick={() => setView({ kind: 'galaxy' })}
+            title={t.planet.backToGalaxy}
             aria-label={t.planet.backToGalaxy}
             style={{
               display: 'flex',
@@ -346,17 +379,30 @@ export function PlanetView({ planetId }: { planetId: string }) {
               fontSize: 13,
             }}
           >
-            <ArrowLeft size={14} aria-hidden /> {t.planet.backToGalaxy}
+            <ArrowLeft size={16} aria-hidden />{' '}
+            <span className="back-caption">{t.planet.backToGalaxy}</span>
           </button>
           <h2 title={planet.name} style={{ fontSize: 16 }}>
             {planet.name}
           </h2>
           <span style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
-            {planet.size.toUpperCase()} · {planet.climate} · {planet.quality} · {planet.tiles - usedTiles}{' '}
+            {planet.size.toUpperCase()} · {planet.civil?.artificial ? 'sealed' : planet.climate} ·{' '}
+            {planet.quality} · {planet.tiles - usedTiles}{' '}
             {planet.tiles - usedTiles === 1 ? 'free tile' : t.planet.tilesFree}
           </span>
+          {planet.civil?.artificial && planet.orbital && (
+            <button
+              type="button"
+              className="orbit-trigger"
+              onClick={() => setPilot({ world: planet.id })}
+              data-active={!!planet.orbital.course}
+            >
+              {planet.orbital.course ? 'Track course' : 'Set course'}
+            </button>
+          )}
           {planet.graceUntil && (
             <span
+              className="grace-plaque"
               title={t.planet.graceHint}
               style={{
                 background: 'var(--violet-700)',
@@ -511,7 +557,24 @@ export function PlanetView({ planetId }: { planetId: string }) {
                 // par bâtiment ; c'était l'UI qui ne suivait pas.
                 key={b.id}
                 building={b}
-                civilTools={b.key==='terraformer'?<Atmosphere world={planet} site={b} scale={me?.timeScale??1} refresh={refresh} locate={()=>locate({id:b.id})}/>:undefined}
+                civilTools={
+                  b.key === 'artificial_planet_yard' ? (
+                    <YardDesk
+                      world={planet}
+                      site={b.id}
+                      open={() => setPilot({ yard: b.id, world: planet.id })}
+                      deliver={() => openYard({ yard: b.id, world: planet.id })}
+                    />
+                  ) : b.key === 'terraformer' ? (
+                    <Atmosphere
+                      world={planet}
+                      site={b}
+                      scale={me?.timeScale ?? 1}
+                      refresh={refresh}
+                      locate={() => locate({ id: b.id })}
+                    />
+                  ) : undefined
+                }
                 launchWorld={b.key === 'shipyard' ? planet : undefined}
                 climate={planet.climate}
                 partial={partial}
@@ -743,41 +806,48 @@ export function PlanetView({ planetId }: { planetId: string }) {
             <ResourceStockDeck stock={planet.stock} />
           </div>
 
-          <div style={{ display: 'grid', gap: 4 }}>
-            <span style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 13 }}>
-              <Mountain size={14} color="var(--primary-300)" aria-hidden />
-              {t.planet.deposits}
-            </span>
-            <table style={{ fontSize: 12, borderSpacing: 0 }}>
-              <tbody>
-                {planet.deposits.map((d) => (
-                  <tr key={d.resource}>
-                    <td style={{ color: 'var(--text-secondary)', paddingRight: 10 }}>
-                      <ResourceInline resource={d.resource} size={22} />
-                    </td>
-                    <td style={{ fontFamily: 'var(--font-mono)', textAlign: 'right' }}>
-                      {Math.round(d.remainingT).toLocaleString('en-US')} T
-                    </td>
-                    <td
-                      style={{
-                        fontFamily: 'var(--font-mono)',
-                        textAlign: 'right',
-                        paddingLeft: 8,
-                        fontSize: 10,
-                        color: d.dryAt ? 'var(--warning-500)' : 'var(--text-disabled)',
-                      }}
-                    >
-                      {d.dryAt
-                        ? `${t.planet.dryOn} ${new Date(d.dryAt).toLocaleDateString('en-US')}`
-                        : d.ratePerDay < 0
-                          ? `${d.ratePerDay}${t.planet.perDay}`
-                          : ''}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          {planet.civil?.artificial ? (
+            <div className="orbit-grant">
+              <strong>Sealed decks</strong>Import materials by gate or freighter. No natural deposits or
+              trace extraction.
+            </div>
+          ) : (
+            <div style={{ display: 'grid', gap: 4 }}>
+              <span style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 13 }}>
+                <Mountain size={14} color="var(--primary-300)" aria-hidden />
+                {t.planet.deposits}
+              </span>
+              <table style={{ fontSize: 12, borderSpacing: 0 }}>
+                <tbody>
+                  {planet.deposits.map((d) => (
+                    <tr key={d.resource}>
+                      <td style={{ color: 'var(--text-secondary)', paddingRight: 10 }}>
+                        <ResourceInline resource={d.resource} size={22} />
+                      </td>
+                      <td style={{ fontFamily: 'var(--font-mono)', textAlign: 'right' }}>
+                        {Math.round(d.remainingT).toLocaleString('en-US')} T
+                      </td>
+                      <td
+                        style={{
+                          fontFamily: 'var(--font-mono)',
+                          textAlign: 'right',
+                          paddingLeft: 8,
+                          fontSize: 10,
+                          color: d.dryAt ? 'var(--warning-500)' : 'var(--text-disabled)',
+                        }}
+                      >
+                        {d.dryAt
+                          ? `${t.planet.dryOn} ${new Date(d.dryAt).toLocaleDateString('en-US')}`
+                          : d.ratePerDay < 0
+                            ? `${d.ratePerDay}${t.planet.perDay}`
+                            : ''}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
 
           {/* Keep the infrastructure register usable even when the pier is off-screen. */}
           <ColonyTreaties bodyId={planet.id} />
@@ -1343,7 +1413,10 @@ export function PlanetView({ planetId }: { planetId: string }) {
           setNotice(null);
           setSelectedBuildingId(null);
           if (action.kind === 'unlock') {
-            if(isProgramme(action.node)){setProject(action.node);return}
+            if (isProgramme(action.node)) {
+              setProject(action.node);
+              return;
+            }
             try {
               await api.unlock(planetId, action.node);
               setNotice(t.planet.unlockSuccess);
@@ -1371,13 +1444,53 @@ export function PlanetView({ planetId }: { planetId: string }) {
           }
         }}
       />
+      {loadHull?.world === planet.id && planet.orbital && (
+        <ResearchDelivery
+          world={planet}
+          hullSite={loadHull.yard}
+          key={planet.id + loadHull.yard}
+          node="artificial_planet_yard"
+          close={() => openYard(null)}
+          complete={async (building) => {
+            setNotice(
+              building
+                ? 'Full payment received. Assembly in progress.'
+                : 'Materials delivered to the orbital yard.',
+            );
+            refreshGear();
+            await refresh();
+          }}
+        />
+      )}
+      {pilot?.world === planet.id && planet.orbital && (
+        <OrbitalNavigator
+          key={planet.id}
+          world={planet}
+          scale={me?.timeScale ?? 1}
+          yard={pilot.yard}
+          close={() => setPilot(null)}
+          complete={async (id) => {
+            if (id) {
+              setPilot(null);
+              await refreshMe();
+              setView({ kind: 'planet', planetId: id });
+              return;
+            }
+            setNotice('Course accepted. Docked ships travel with this habitat.');
+            await refresh();
+          }}
+        />
+      )}
       {statsOpen && <PlanetStats planet={planet} onClose={() => setStatsOpen(false)} />}
       {techOpen && (
         <TechTree
           planet={planet}
           onClose={() => setTechOpen(false)}
           onUnlock={async (node) => {
-            if(isProgramme(node)){setProject(node);return}
+            if (isProgramme(node)) {
+              setProject(node);
+              return;
+            }
             try {
               await api.unlock(planetId, node);
               setNotice(t.planet.unlockSuccess);
@@ -1389,11 +1502,20 @@ export function PlanetView({ planetId }: { planetId: string }) {
           }}
         />
       )}
-      {project&&<ResearchDelivery world={planet} node={project} key={planet.id+project}
-        close={()=>setProject(null)} complete={async(unlocked)=>{
-          setNotice(unlocked?t.planet.unlockSuccess:'Delivery recorded. Research is awaiting supplies.')
-          await refresh()
-        }}/>}
+      {project && (
+        <ResearchDelivery
+          world={planet}
+          node={project}
+          key={planet.id + project}
+          close={() => setProject(null)}
+          complete={async (unlocked) => {
+            setNotice(
+              unlocked ? t.planet.unlockSuccess : 'Delivery recorded. Research is awaiting supplies.',
+            );
+            await refresh();
+          }}
+        />
+      )}
       {recipePickerFor && (
         <RecipePicker
           planet={planet}

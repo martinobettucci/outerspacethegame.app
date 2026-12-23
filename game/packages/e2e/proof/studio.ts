@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/§O6.13 | docs/DAT.md §14.7 | CLAUDE.md §15/§16 */
+/** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/§O6.13 | docs/DAT.md §14.7 | CLAUDE.md §15/§16 */
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
 /** @verifies docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
 /** A local Linux proof, opt in only. A single browser is routed into its
@@ -85,7 +87,7 @@ export async function studio(
     page.on('response', (r) => {
       if (r.url().includes('/audio/') && !r.ok() && r.status() !== 304) errors.push('Sound ' + r.status());
     });
-    await page.goto('http://localhost:5173/');
+    await page.goto('http://localhost:5183/');
     await run(page, async () => {
       if (recorder) throw Error('Capture already in progress');
       let stream: number | undefined;

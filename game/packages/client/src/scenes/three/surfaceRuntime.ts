@@ -1,7 +1,11 @@
+/** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
+import { orbitalPlatform, deckScale, padSpur, padCollar } from './orbitalPlatform';
+import { lattice } from './lattice';
+import { reactorHoist } from './reactorHoist';
 /** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §1–3 | docs/GAME_BOOK.md §10/§18/§19.3 | docs/DESIGN_GUIDE.md §3.2/§5.1/§13 | docs/SCHEMA.md §076 | docs/DAT.md §14.8 | docs/DESIGN_SYSTEM_APP.md §14.23 | docs/MANUAL_PLAN.md §10.2 */
-import {climateProgress} from '@atg/shared'
-import {weatherTower} from './weatherTower'
-import {scrubCloud} from './scrubCloud'
+import { climateProgress } from '@atg/shared';
+import { weatherTower } from './weatherTower';
+import { scrubCloud } from './scrubCloud';
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10–10.1 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17–14.18 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O4 | docs/ANIMATION.md §1–§4 | docs/ASSET_PIPELINE.md §10.6 | docs/DESIGN_SYSTEM_APP.md §14.14 | docs/OVERHAUL.md §O6.9 | docs/MANUAL_PLAN.md §10 */
@@ -74,8 +78,10 @@ export function createSurface(mount: HTMLElement, planet: PlanetDetail, events: 
   const grid = colonyGrid(tiles);
   const w = grid.cols / 2,
     d = grid.rows / 2;
+  const uniform = planet.civil?.artificial ? deckScale(grid.cols, grid.rows) : 1;
   const rig = new PlanCamera({
     ...surfaceLimits,
+    zoom: planet.civil?.artificial ? 0.77 / uniform : 1,
     minTilt: 22,
     maxTilt: 74,
     bounds: { minX: -w, maxX: w, minZ: -d, maxZ: d },
@@ -120,10 +126,29 @@ export function createSurface(mount: HTMLElement, planet: PlanetDetail, events: 
   rim.color.setHex(sky.ambient);
   rim.intensity = 1.84;
   fill.intensity = 0.93;
-  const water = ocean(climate);
-  scene.add(water.sea);
-  const skyfall = climate === 'temperate' ? pollen(seed) : weather(grid.cols, grid.rows, seed, climate);
-  scene.add(skyfall.root);
+  const platform = planet.civil?.artificial ? orbitalPlatform(seed, true) : null;
+  let demand = 0,
+    engines = 0,
+    heading = 0;
+  if (platform) {
+    platform.root.scale.setScalar(uniform);
+    scene.add(platform.root);
+    library.finish(platform.root);
+    sun.color.setHex(0xffefd7);
+    sun.intensity = 2.1;
+    rim.color.setHex(0x6889cd);
+    rim.intensity = 1.61;
+    fill.intensity = 0.76;
+    mount.dataset.surface = 'orbital';
+  }
+  const water = platform ? null : ocean(climate);
+  if (water) scene.add(water.sea);
+  const skyfall = platform
+    ? null
+    : climate === 'temperate'
+      ? pollen(seed)
+      : weather(grid.cols, grid.rows, seed, climate);
+  if (skyfall) scene.add(skyfall.root);
   const traffic = streetLife(scene, grid.sites, seed);
   const sites = grid.sites.map(({ x, z }) => surveySite(x, z));
   for (const s of sites) scene.add(s.frame);
@@ -144,19 +169,20 @@ export function createSurface(mount: HTMLElement, planet: PlanetDetail, events: 
     }
     terrain = coastline(grid, climate, seed, scans);
     scene.add(terrain.scenery);
-    water.chart(
+    water?.chart(
       Math.max(grid.cols, grid.rows) + 6.65,
       reliefField(grid, seed, scans?.ground.sample).height,
     );
     mount.dataset.surface = scans ? 'geology' : 'fallback';
     paint();
   };
-  void scanClimate(climate).then(onLoaded, (error) => {
-    if (!stopped) console.warn('Climate relief unavailable', error);
-    onLoaded();
-  });
+  if (!platform)
+    void scanClimate(climate).then(onLoaded, (error) => {
+      if (!stopped) console.warn('Climate relief unavailable', error);
+      onLoaded();
+    });
   const slow = setTimeout(() => {
-    if (stopped || terrain) return;
+    if (stopped || terrain || platform) return;
     standby = coastline(grid, climate, seed);
     scene.add(standby.scenery);
     paint();
@@ -180,6 +206,13 @@ export function createSurface(mount: HTMLElement, planet: PlanetDetail, events: 
   }
   function reconcile(reading: PlanetDetail, card: boolean, chosen: string | null) {
     traffic.reconcile(reading);
+    demand =
+      reading.population > 0
+        ? Math.min(1, 0.18 + (reading.workforceAssigned / Math.max(1, reading.workforceAssignable)) * 0.76)
+        : 0;
+    const leg = reading.orbital?.course;
+    engines = leg && !leg.interrupted ? 1 : 0;
+    if (leg) heading = Math.atan2(leg.y - leg.from.y, leg.x - leg.from.x);
     const buildings = reading.buildings;
     placing = card;
     const plan = new Map<number, PlanetBuilding>();
@@ -189,7 +222,7 @@ export function createSurface(mount: HTMLElement, planet: PlanetDetail, events: 
     const extra = buildings.filter((b) => b.tileIndex === null);
     extra.forEach((b, i) => plan.set(tiles + i, b));
     if (piers.length !== extra.length) {
-      piers = extra.map((_, i) => servicePier(grid, i));
+      piers = extra.map((_, i) => (platform ? padSpur(i, uniform) : servicePier(grid, i)));
       const bounds = { minX: -w, maxX: w, minZ: -d, maxZ: d };
       for (const p of piers) {
         bounds.minX = Math.min(bounds.minX, p.x);
@@ -210,13 +243,24 @@ export function createSurface(mount: HTMLElement, planet: PlanetDetail, events: 
     for (const [i, b] of plan) {
       if (b.id === chosen) selected = i;
       const { load } = siteActivity(b, reading);
-      const cycle=reading.civil?.cycle?.buildingId===b.id?reading.civil.cycle:null;
-      changing ||= !!cycle;
+      const cycle = reading.civil?.cycle?.buildingId === b.id ? reading.civil.cycle : null;
+      const hull =
+        b.key === 'artificial_planet_yard' && b.status === 'active' ? reading.orbital?.hull : null;
+      changing ||= !!cycle || !!hull?.startedAt;
       const active = b.status === 'active' && !cycle && load === 0 ? 'idle' : b.status;
       changing ||= !!(b.condition?.repairDueAt || b.condition?.incidentAt);
-      const signature = [b.id, b.key, b.level, active, b.recipe, load > 0, b.condition?.revision,cycle?.dueAt].join(
-        '/',
-      );
+      const signature = [
+        b.id,
+        b.key,
+        b.level,
+        active,
+        b.recipe,
+        load > 0,
+        b.condition?.revision,
+        cycle?.dueAt,
+        hull?.id,
+        hull?.readyAt,
+      ].join('/');
       const current = structures.get(i);
       if (current?.signature === signature) {
         current.building = b;
@@ -231,24 +275,44 @@ export function createSurface(mount: HTMLElement, planet: PlanetDetail, events: 
         const slot = piers[i - tiles]!;
         mesh.position.set(slot.x, 0.22, slot.z);
         mesh.scale.setScalar(0.78);
-        mesh.add(caisson());
+        mesh.add(platform ? padCollar(i - tiles, uniform) : caisson());
       }
       const utility = utilitySignals(mesh, b, load > 0);
-      const reactor=cycle?weatherTower(seed+i):null;
-      const front=cycle?scrubCloud(seed+i):null;
-      if(reactor&&front){
-        front.root.position.set(-mesh.position.x,0,-mesh.position.z);
-        front.root.traverse(o=>{o.raycast=()=>{}});
-        reactor.root.traverse(o=>{o.raycast=()=>{}});
-        mesh.add(reactor.root,front.root);
+      const reactor = cycle ? weatherTower(seed + i) : null;
+      const front = cycle ? scrubCloud(seed + i) : null;
+      if (reactor && front) {
+        front.root.position.set(-mesh.position.x, 0, -mesh.position.z);
+        front.root.traverse((o) => {
+          o.raycast = () => {};
+        });
+        reactor.root.traverse((o) => {
+          o.raycast = () => {};
+        });
+        mesh.add(reactor.root, front.root);
       }
-      const step=(t:number,utc:number)=>{
+      const jig = hull?.startedAt ? lattice(seed + i) : null;
+      const lift = hull?.startedAt ? reactorHoist(seed + i) : null;
+      if (jig && lift) {
+        const cradle = new T.Group();
+        cradle.add(jig.root, lift.root);
+        cradle.position.y = 0.95;
+        cradle.scale.setScalar(0.52);
+        mesh.add(cradle);
+      }
+      const step = (t: number, utc: number) => {
+        if (jig && lift && hull?.readyAt && hull.startedAt) {
+          const start = Date.parse(hull.startedAt),
+            duration = Math.max(1, Date.parse(hull.readyAt) - start);
+          const progress = Math.min(1, Math.max(0, (utc - start) / duration));
+          jig.tick(t, progress, movement.matches);
+          lift.tick(t, progress, movement.matches);
+        }
         utility(t);
-        condition?.(t,utc,events.speed(),movement.matches);
-        if(cycle&&reactor&&front){
-          const p=climateProgress(cycle,utc);
-          reactor.tick(t,p,movement.matches);
-          front.tick(t,p,movement.matches);
+        condition?.(t, utc, events.speed(), movement.matches);
+        if (cycle && reactor && front) {
+          const p = climateProgress(cycle, utc);
+          reactor.tick(t, p, movement.matches);
+          front.tick(t, p, movement.matches);
         }
       };
       mesh.traverse((obj) => {
@@ -273,8 +337,9 @@ export function createSurface(mount: HTMLElement, planet: PlanetDetail, events: 
     const t = movement.matches ? 0 : now * 0.001;
     const phase = Math.sin(t * 0.089) * 0.38;
     sun.position.set(2.4 + 5.7 * Math.sin(phase), 4.6 + 0.34 * Math.sin(phase), -8.42 * Math.cos(phase));
-    water.update(t, rig.camera, sun);
-    skyfall.tick(t, movement.matches);
+    water?.update(t, rig.camera, sun);
+    skyfall?.tick(t, movement.matches);
+    platform?.tick(t, demand, engines, movement.matches, heading);
     traffic.tick(t, movement.matches);
     (terrain ?? standby)?.sway?.tick(t, movement.matches);
     (terrain ?? standby)?.herd?.tick(t, movement.matches);

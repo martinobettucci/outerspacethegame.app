@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/§O6.13 | docs/DAT.md §14.7 | CLAUDE.md §15/§16 */
 /** @verifies This test file verifies: docs/MASTER_PLAN.md §W5; docs/BACKLOG.md §P3 “Hull wear & shields”; docs/GAME_BOOK.md §27; docs/DESIGN_GUIDE.md §8.7/§8.8. */
 /**
  * E2E — réparation d'atelier (DG §8.7) : coque endommagée (§15) à quai
@@ -62,12 +63,7 @@ test('réparation : l\'atelier rend 5 %/h et facture l\'acier', async ({
     ships: { id: string; name: string }[];
   };
   const haulerId = fleet.ships.find((s) => s.name === 'First hauler')!.id;
-  const dmg = await page.request.post('/api/test/ship-hull', {
-    data: { shipId: haulerId, hp: 40 },
-  });
-  expect(dmg.ok()).toBe(true);
-
-  await rail.getByRole('button', { name: 'Galaxy' }).click();
+await rail.getByRole('button', { name: 'Galaxy' }).click();
   await expect(page.getByTestId('galaxy-canvas')).toBeVisible();
   const haulerPanel = page.getByRole('complementary', { name: 'First hauler' });
   await expect(async () => {
@@ -76,11 +72,20 @@ test('réparation : l\'atelier rend 5 %/h et facture l\'acier', async ({
       .selectOption(`ship:${haulerId}`);
     await expect(haulerPanel).toBeVisible({ timeout: 1_500 });
   }).toPass({ timeout: 30_000 });
-  await expect(haulerPanel.getByText(/Hull — 40\.\d\/80 HP/)).toBeVisible();
-  await expect(
-    haulerPanel.getByText(/\+96\.0 HP\/day · under repair/),
-  ).toBeVisible();
-  await shot(page, 'rp-01-under-repair');
+  // A 40 HP deficit lasts five real seconds at ×7200. Start the
+  // measurement after navigation. Read the logical game rate at the
+  // same instant, then establish the actual hull and material deltas.
+  const metal=async()=>{
+    const d=await page.request.get(`/api/planets/${planetId}`).then(r=>r.json())
+    return d.stock.steel_l as {ratePerDay:number;amount:number}
+  }
+  const intact=await metal()
+  const dmg=await page.request.post('/api/test/ship-hull',{data:{shipId:haulerId,hp:40}})
+  expect(dmg.ok()).toBe(true)
+  expect((await metal()).ratePerDay).toBeCloseTo(-9.6,1)
+  await page.getByLabel('Galaxy contact index').selectOption(`ship:${haulerId}`)
+  const gauge=haulerPanel.getByRole('progressbar',{name:'Hull'})
+
 
   // Effets backend : HP qui remontent (temps réel) + acier facturé.
   const before = (await page.request.get('/api/fleet').then((r) => r.json())) as {
@@ -88,6 +93,12 @@ test('réparation : l\'atelier rend 5 %/h et facture l\'acier', async ({
   };
   const b = before.ships.find((s) => s.id === haulerId)!;
   expect(b.hull.wearPerDay).toBeCloseTo(-96, 2); // négatif = réparation
+  expect(b.hull.hp).toBeGreaterThanOrEqual(40)
+  expect(b.hull.hp).toBeLessThan(80)
+  await expect(haulerPanel.getByText(/\+96\.00 HP\/day · under repair/)).toBeVisible({timeout:4900})
+  expect(Number(await gauge.getAttribute('aria-valuenow'))).toBeGreaterThanOrEqual(40)
+  expect(Number(await gauge.getAttribute('aria-valuenow'))).toBeLessThan(80)
+  await shot(page, 'rp-01-under-repair')
   await expect
     .poll(
       async () => {
@@ -99,10 +110,8 @@ test('réparation : l\'atelier rend 5 %/h et facture l\'acier', async ({
       { timeout: 120_000 },
     )
     .toBeGreaterThan(b.hull.hp + 0.03);
-  const detail = (await page.request
-    .get(`/api/planets/${planetId}`)
-    .then((r) => r.json())) as {
-    stock: Record<string, { ratePerDay: number }>;
-  };
-  expect(detail.stock.steel_l.ratePerDay).toBeLessThan(-9);
+  await expect(gauge).toHaveAttribute('aria-valuenow','80',{timeout:14000})
+  const after=await metal()
+  expect(after.ratePerDay).toBe(0)
+  expect(intact.amount-after.amount).toBeCloseTo(4,1)
 });

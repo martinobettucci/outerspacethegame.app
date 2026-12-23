@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–9 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @verifies This test file verifies: docs/MASTER_PLAN.md §W1/§W3/§W4; docs/BACKLOG.md §P3 “Sondes L3 & multi-carburant”; docs/GAME_BOOK.md §4/§6/§14; docs/DESIGN_GUIDE.md §8.1–§8.3. */
 /**
  * E2E — W3 sondes L3 : ancrage & transfert (MASTER_PLAN W3, JOURNAL
@@ -85,19 +86,11 @@ test('ancrage tanker : une L3 ravitaille un cargo à l\'arrêt dans le vide', as
   expect(send.ok()).toBe(true);
   const probeId = ((await send.json()) as { probeId: string }).probeId;
 
-  // 3. Le hauler : pilote granté (§15), vol réel au même point → idle.
-  const gn = await page.request.post('/api/test/grant-npc', {
-    data: { role: 'pilot', rarity: 'common' },
-  });
-  expect(gn.ok()).toBe(true);
+  // 3. Le hauler : pilote du premier équipage, vol réel au même point → idle.
   const npcs = (await page.request.get('/api/npcs').then((r) => r.json())) as {
     npcs: { id: string; role: string; boundHostId: string | null }[];
   };
-  const pilot = npcs.npcs.find((n) => n.role === 'pilot' && !n.boundHostId)!;
-  const ac = await page.request.post(`/api/ships/${hauler.id}/crew`, {
-    data: { npcId: pilot.id },
-  });
-  expect(ac.ok()).toBe(true);
+  expect(npcs.npcs.filter((n) => n.role === 'pilot' && n.boundHostId === hauler.id)).toHaveLength(1);
   const mv = await page.request.post(`/api/ships/${hauler.id}/move`, {
     data: voidPoint,
   });
@@ -124,13 +117,14 @@ test('ancrage tanker : une L3 ravitaille un cargo à l\'arrêt dans le vide', as
 
   // 5. L'ANCRAGE dans l'UI : panneau sonde → cible → 40 u → transfert.
   await selectFleetShip(page, (s) => s.id === probeId);
+  await page.getByRole('group',{name:'Ship instruments'}).getByRole('button',{name:'Systems'}).click();
   const anchorSection = page.getByRole('region', { name: 'Tanker anchor (L3)' });
   await expect(anchorSection).toBeVisible();
   await shot(page, 'anc-01-anchor-form');
   await anchorSection.getByLabel('Anchor to').selectOption(hauler.id);
-  await anchorSection.getByLabel('Units').fill('40');
+  await anchorSection.getByLabel('Units',{exact:true}).fill('40');
   await anchorSection.getByRole('button', { name: 'Anchor & transfer' }).click();
-  await expect(page.getByRole('status')).toContainText('Anchored', {
+  await expect(page.locator('.galaxy-notice')).toContainText('Anchored', {
     timeout: 10_000,
   });
   await shot(page, 'anc-02-anchored');

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/§O6.13 | docs/DAT.md §14.7 | CLAUDE.md §15/§16 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P3 “Telescope intel”; docs/GAME_BOOK.md §4/§20; docs/DESIGN_GUIDE.md §4.1. */
 /**
  * E2E — intel par paliers (GB §20, DG §4.1) : un Souverain SCIENTIFIQUE
@@ -9,7 +10,7 @@
  * possédé, quality absente de /galaxy pour tout monde étranger.
  */
 import { expect, test } from '@playwright/test';
-import { boardHelpers, galaxyLabel, pickEmailByDna, registerSovereign, shot } from './lib.js';
+import { boardHelpers, pickEmailByDna, registerSovereign, shot } from './lib.js';
 
 const runId = Date.now().toString(36);
 
@@ -50,13 +51,8 @@ test('intel : la lunette monte, le monde sauvage se révèle palier par palier',
   await page.waitForTimeout(1500);
   const wildPanel = page.getByRole('complementary', { name: wild.name });
   const selectWild = async () => {
-    const label = galaxyLabel(page, wild.name);
-    await expect(label).toBeVisible({ timeout: 10_000 });
-    const lb = (await label.boundingBox())!;
-    await expect(async () => {
-      await page.mouse.click(lb.x + lb.width / 2, lb.y - 26);
-      await expect(wildPanel).toBeVisible({ timeout: 1_500 });
-    }).toPass({ timeout: 40_000 });
+    await page.getByLabel('Galaxy contact index').selectOption('body:'+wild.id)
+    await expect(wildPanel).toBeVisible()
   };
   await selectWild();
   await expect(wildPanel.getByText('Intel L1', { exact: true })).toBeVisible({
@@ -99,7 +95,7 @@ test('intel : la lunette monte, le monde sauvage se révèle palier par palier',
   await expect.poll(telescopeLevel, { timeout: 40_000 }).toBe(1);
 
   // Palier 2 : télescope L1 + oeil scientifique (personnel à quai).
-  await board.openPanel(telescopeTile, /^telescope$/i);
+  await board.openPanel(telescopeTile, /telescope · L1/i);
   await expect(board.panel).toContainText('Surface unit / telescope');
   await expect(
     page.getByRole('region', { name: 'Infrastructure' }).getByText(/telescope L1/),
@@ -136,7 +132,7 @@ test('intel : la lunette monte, le monde sauvage se révèle palier par palier',
     const tileIndex = detail.buildings.find(
       (building) => building.key === 'telescope',
     )!.tileIndex!;
-    await surface.openPanel(surface.tilePx(tileIndex), /^telescope$/i);
+    await surface.openPanel(surface.tilePx(tileIndex), new RegExp('telescope · L'+(target-1),'i'));
     await surface.panel
       .getByRole('button', { name: new RegExp(`Level up → L${target}`) })
       .click();

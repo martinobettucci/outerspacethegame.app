@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–9 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @verifies This test file verifies: docs/MASTER_PLAN.md §W5; docs/BACKLOG.md §P3 “Hull wear & shields”; docs/GAME_BOOK.md §27; docs/DESIGN_GUIDE.md §8.7/§8.8. */
 /**
  * E2E — W5 champs climatiques stellaires & coque morphique (GB §27,
@@ -60,24 +61,16 @@ test('champ stellaire : péage sans adaptation, morphose sur place, plus rien ap
   await page.waitForTimeout(600);
   await shot(page, 'sh-00-star-field');
 
-  // 3. Le hauler (pilote granté §15, fuel §15) vole DANS le champ, hors
+  // 3. Le hauler (pilote du premier équipage, fuel §15) vole DANS le champ, hors
   //    de la zone de flare (≤ 5 pc) : seule source = le champ.
   const fleet0 = (await page.request.get('/api/fleet').then((r) => r.json())) as {
     ships: { id: string; name: string }[];
   };
   const haulerId = fleet0.ships.find((s) => s.name === 'First hauler')!.id;
-  const gn = await page.request.post('/api/test/grant-npc', {
-    data: { role: 'pilot', rarity: 'common' },
-  });
-  expect(gn.ok()).toBe(true);
   const npcs = (await page.request.get('/api/npcs').then((r) => r.json())) as {
     npcs: { id: string; role: string; boundHostId: string | null }[];
   };
-  const pilot = npcs.npcs.find((n) => n.role === 'pilot' && !n.boundHostId)!;
-  const ac = await page.request.post(`/api/ships/${haulerId}/crew`, {
-    data: { npcId: pilot.id },
-  });
-  expect(ac.ok()).toBe(true);
+  expect(npcs.npcs.filter((n) => n.role === 'pilot' && n.boundHostId === haulerId)).toHaveLength(1);
   const inField = { x: star.x + star.starFieldPc! - 2, y: star.y };
   const mv = await page.request.post(`/api/ships/${haulerId}/move`, {
     data: inField,
@@ -110,12 +103,13 @@ test('champ stellaire : péage sans adaptation, morphose sur place, plus rien ap
     await expect(haulerPanel).toBeVisible({ timeout: 1_500 });
   }).toPass({ timeout: 30_000 });
   await expect(
-    haulerPanel.getByText(/−4\.0 HP\/day · wearing — hostile environment/),
+    haulerPanel.getByText(/-4\.00 HP\/day · wearing — hostile environment/),
   ).toBeVisible();
   await shot(page, 'sh-01-wearing-in-field');
 
   // 5. Morphose SUR PLACE (temps seul — pas d'atelier, pas de coût) ;
   //    la coque est immobilisée pendant la réécriture (moveShip refusé).
+  await haulerPanel.getByRole('button',{name:'Systems',exact:true}).click()
   await haulerPanel.getByRole('button', { name: morphLabel }).click();
   await expect(page.getByRole('status')).toContainText('Molecular rewrite');
   const blocked = await page.request.post(`/api/ships/${haulerId}/move`, {
@@ -154,7 +148,7 @@ test('champ stellaire : péage sans adaptation, morphose sur place, plus rien ap
     await page
       .getByLabel('Galaxy contact index')
       .selectOption(`ship:${haulerId}`);
-    await expect(haulerPanel.getByText(/Hull — /)).toBeVisible({
+    await expect(haulerPanel.getByRole('region',{name:'Hull'})).toBeVisible({
       timeout: 1_500,
     });
   }).toPass({ timeout: 30_000 });

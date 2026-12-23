@@ -1,3 +1,5 @@
+/** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/§O6.13 | docs/DAT.md §14.7 | CLAUDE.md §15/§16 */
+/** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–3 | docs/DAT.md §14 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §1/§19 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P2 MVP and §P7 “User manual + onboarding”; docs/GAME_BOOK.md §19; docs/DESIGN_GUIDE.md §17; CLAUDE.md §15/§16. */
 /**
@@ -11,8 +13,8 @@ import { expect, test, type Page } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 import {
   boardHelpers,
-  galaxyLabel,
   pickEmailByDna,
+  registerSovereign,
   revealCard,
   selectFleetShip,
 } from './lib.js';
@@ -37,10 +39,10 @@ test("écran d'accueil : l'état d'erreur d'identifiants est explicite", async (
   page,
 }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: /ATG/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Across the Galaxies', level:1 })).toBeVisible();
   await shot(page, '01-login');
   await page.getByLabel('E-mail').fill('ghost@test.local');
-  await page.getByLabel('Password').fill('mauvais-mot-de-passe');
+  await page.getByLabel('Password', { exact: true }).fill('mauvais-mot-de-passe');
   await page.getByRole('button', { name: 'Enter the Silence' }).click();
   await expect(page.getByRole('alert')).toContainText(
     'Unknown e-mail or wrong password.',
@@ -56,7 +58,7 @@ test('éveil d\'un Souverain : inscription → spawn → galaxie de la poche', a
     .getByRole('button', { name: 'No account? Awaken a new Sovereign' })
     .click();
   await page.getByLabel('E-mail').fill(email);
-  await page.getByLabel('Password').fill(password);
+  await page.getByLabel('Password', { exact: true }).fill(password);
   await page.getByLabel('Sovereign name').fill('E2E Sovereign');
   await page.getByLabel('Industrialist').check();
   await shot(page, '03-register');
@@ -81,7 +83,7 @@ test('vue planète : stats, courbe d\'efficacité, main filtrée et blocages exp
 }) => {
   await page.goto('/');
   await page.getByLabel('E-mail').fill(email);
-  await page.getByLabel('Password').fill(password);
+  await page.getByLabel('Password', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Enter the Silence' }).click();
   const rail = page.getByRole('navigation', { name: 'Main' });
   await rail
@@ -91,9 +93,9 @@ test('vue planète : stats, courbe d\'efficacité, main filtrée et blocages exp
     .click();
 
   await expect(page.getByTestId('planet-canvas')).toBeVisible();
-  await expect(page.getByText('Population')).toBeVisible();
+  await expect(page.getByText(/^Population\s*:/).first()).toBeVisible();
   await expect(
-    page.getByText('Efficiency — the tilted bell', { exact: false }),
+    page.getByRole('figure',{name:/^Shift efficiency/}),
   ).toBeVisible();
   // Contrat de la main (directive 2026-07-19, corrigée 2026-07-20) : la main
   // est FILTRÉE — le catalogue PRÉ-unlock (hors-ADN, masque, prérequis,
@@ -109,7 +111,7 @@ test('vue planète : stats, courbe d\'efficacité, main filtrée et blocages exp
   // Chaque carte visible porte SOIT une action (Place/Unlock), SOIT — si elle
   // est déverrouillée mais bloquée — sa raison visible ; jamais rien de muet.
   const actionButtons = await hand
-    .getByRole('button', { name: /Place|Unlock/ })
+    .getByRole('button', { name: /Place|Unlock|Review funding/ })
     .count();
   const blockedReasons = await hand.locator('.ls-card-blocked').count();
   expect(actionButtons + blockedReasons).toBe(cardCount);
@@ -129,7 +131,7 @@ test('unlock depot → pose sur une tuile → chantier visible → persistance',
 }) => {
   await page.goto('/');
   await page.getByLabel('E-mail').fill(email);
-  await page.getByLabel('Password').fill(password);
+  await page.getByLabel('Password', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Enter the Silence' }).click();
   const rail = page.getByRole('navigation', { name: 'Main' });
   await rail
@@ -178,7 +180,7 @@ test('boucle colonie : mine + recette → production réelle → réglages du b�
 }) => {
   await page.goto('/');
   await page.getByLabel('E-mail').fill(email);
-  await page.getByLabel('Password').fill(password);
+  await page.getByLabel('Password', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Enter the Silence' }).click();
   const rail = page.getByRole('navigation', { name: 'Main' });
   await rail
@@ -209,14 +211,9 @@ test('boucle colonie : mine + recette → production réelle → réglages du b�
   await expect(page.getByRole('status')).toContainText('Construction started.');
 
   // Chantier 3 s (TIME_SCALE) + tick worker 0,5 s + polling UI 4 s.
-  await expect(page.getByText(/ore/).first()).toBeVisible();
-  await expect(
-    page
-      .getByRole('table')
-      .filter({ hasText: 'ore' })
-      .getByText(/\+9\.\d\/day|\+10\.0\/day|\+8\.\d\/day/)
-      .first(),
-  ).toBeVisible({ timeout: 20_000 });
+  const oreCell = page.locator('.cmd-resource-cell').filter({ has:page.getByText('Ore',{exact:true}) })
+  await expect(oreCell.locator('em')).toHaveText(/^\+(?:[89](?:\.\d+)?|10)\/d$/, {timeout:25_000})
+  const fullOutput = parseFloat((await oreCell.locator('em').innerText()).slice(1))
   // Date de tarissement projetée (exigence UI, DG §3.3).
   await expect(page.getByText(/dry on/).first()).toBeVisible();
   await shot(page, '10-mine-active-rates');
@@ -230,16 +227,11 @@ test('boucle colonie : mine + recette → production réelle → réglages du b�
   await shot(page, '11-building-panel');
 
   // Réglage : cadence 50 % → le débit affiché baisse.
-  await panel.getByRole('slider').fill('50');
+  await panel.getByRole('slider',{name:'Run at'}).fill('50');
   await panel.getByRole('button', { name: 'Apply' }).click();
   await expect(page.getByRole('status')).toContainText('Settings applied.');
-  await expect(
-    page
-      .getByRole('table')
-      .filter({ hasText: 'ore' })
-      .getByText(/\+4\.\d\/day|\+5\.0\/day/)
-      .first(),
-  ).toBeVisible({ timeout: 10_000 });
+  await page.keyboard.press('Escape')
+  await expect.poll(async()=>parseFloat((await oreCell.locator('em').innerText()).slice(1)),{timeout:10000}).toBeCloseTo(fullOutput/2,0)
   await shot(page, '12-throttled-50pct');
 });
 
@@ -254,7 +246,7 @@ test('niveaux & démolition : mine L1→L2, page stats, démolition remboursée'
     .getByRole('button', { name: 'No account? Awaken a new Sovereign' })
     .click();
   await page.getByLabel('E-mail').fill(email2);
-  await page.getByLabel('Password').fill(password);
+  await page.getByLabel('Password', { exact: true }).fill(password);
   await page.getByLabel('Sovereign name').fill('E2E Leveler');
   await page.getByLabel('Industrialist').check();
   await page.getByRole('button', { name: 'Awaken' }).click();
@@ -334,7 +326,7 @@ test('mouvement : envoi d\'un vaisseau depuis la carte galaxie', async ({
   test.setTimeout(90_000);
   await page.goto('/');
   await page.getByLabel('E-mail').fill(email);
-  await page.getByLabel('Password').fill(password);
+  await page.getByLabel('Password', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Enter the Silence' }).click();
   await expect(page.getByTestId('galaxy-canvas')).toBeVisible();
   await page.waitForTimeout(1500); // sprites + flotte
@@ -351,7 +343,9 @@ test('mouvement : envoi d\'un vaisseau depuis la carte galaxie', async ({
     await sendBtn.click();
     await expect(page.getByText('Click a destination', { exact: false })).toBeVisible();
     await page.mouse.click(box.x + box.width / 2 + 180, box.y + box.height / 2 - 60);
-    await expect(page.getByRole('status')).toContainText('Course plotted.', {
+    const review=page.getByRole('dialog',{name:'Review course'})
+    await review.getByRole('button',{name:'Launch'}).click()
+    await expect(page.locator('.galaxy-notice')).toContainText('Course plotted.', {
       timeout: 10_000,
     });
   } else {
@@ -377,7 +371,7 @@ test('la Silence se brise : télescope → ping → ping-back → canal (GB §5)
   // → on saute ; hail déjà en attente → on répond quand même.
   await page.goto('/');
   await page.getByLabel('E-mail').fill('demo@atg.local');
-  await page.getByLabel('Password').fill('demo-password-1');
+  await page.getByLabel('Password', { exact: true }).fill('demo-password-1');
   await page.getByRole('button', { name: 'Enter the Silence' }).click();
   const rail = page.getByRole('navigation', { name: 'Main' });
   await rail
@@ -427,7 +421,7 @@ test('la Silence se brise : télescope → ping → ping-back → canal (GB §5)
       return current.buildings.find((building) => building.key === 'telescope')?.status;
     }, { timeout: 30_000 })
     .toBe('active');
-  await board.openPanel(board.tilePx(telescope!.tileIndex!), /^telescope$/i);
+  await board.openPanel(board.tilePx(telescope!.tileIndex!), /telescope · L1/i);
   await expect(board.panel).toContainText('Surface unit / telescope');
   await shot(page, '19-telescope-on-tile');
 
@@ -438,24 +432,21 @@ test('la Silence se brise : télescope → ping → ping-back → canal (GB §5)
   const galaxy = (await page.request
     .get('/api/galaxy')
     .then((r) => r.json())) as {
-    bodies: { name: string; ownerName: string | null; owned: boolean }[];
+    bodies: { id:string; name: string; ownerName: string | null; owned: boolean }[];
   };
   const neighborWorld = galaxy.bodies.find(
     (b) => b.ownerName === 'Sovereign Neighbor' && !b.owned,
   );
   expect(neighborWorld, 'le starter voisin doit être dans le scope').toBeTruthy();
-  // Le label projeté marque la position écran du corps (centre à −26 px).
-  const label = galaxyLabel(page, neighborWorld!.name);
-  await expect(label).toBeVisible({ timeout: 15_000 });
-  const lb = (await label.boundingBox())!;
-  await page.mouse.click(lb.x + lb.width / 2, lb.y - 26);
+  // Le contact peut être hors champ avec la caméra libre.
+  await page.getByLabel("Galaxy contact index").selectOption("body:"+neighborWorld!.id)
   const panel = page.getByRole('complementary', { name: neighborWorld!.name });
   await expect(panel.getByText('Sovereign Neighbor')).toBeVisible();
   await shot(page, '20-neighbor-in-scope');
 
   // Ping — premier geste du protocole. Rerun : un hail peut déjà attendre.
   await panel.getByRole('button', { name: 'Ping' }).click();
-  await expect(page.getByRole('status')).toContainText(
+  await expect(page.locator('.galaxy-notice')).toContainText(
     /Hail sent|Un hail attend déjà/,
     { timeout: 10_000 },
   );
@@ -469,7 +460,7 @@ test('la Silence se brise : télescope → ping → ping-back → canal (GB §5)
   const pageB = await ctxB.newPage();
   await pageB.goto('/');
   await pageB.getByLabel('E-mail').fill('neighbor@atg.local');
-  await pageB.getByLabel('Password').fill('demo-password-2');
+  await pageB.getByLabel('Password', { exact: true }).fill('demo-password-2');
   await pageB.getByRole('button', { name: 'Enter the Silence' }).click();
   await pageB
     .getByRole('navigation', { name: 'Main' })
@@ -523,7 +514,7 @@ test('fret : charger à quai → décoller → se reposer → décharger (GB §1
     .getByRole('button', { name: 'No account? Awaken a new Sovereign' })
     .click();
   await page.getByLabel('E-mail').fill(email3);
-  await page.getByLabel('Password').fill(password);
+  await page.getByLabel('Password', { exact: true }).fill(password);
   await page.getByLabel('Sovereign name').fill('E2E Hauler');
   await page.getByLabel('Industrialist').check();
   await page.getByRole('button', { name: 'Awaken' }).click();
@@ -542,7 +533,7 @@ test('fret : charger à quai → décoller → se reposer → décharger (GB §1
   await hold.getByLabel('Resource').selectOption('ore');
   await hold.getByLabel('Tons').fill('2');
   await hold.getByRole('button', { name: 'Load', exact: true }).click();
-  await expect(page.getByRole('status')).toContainText('Cargo transferred.');
+  await expect(page.locator('.galaxy-notice')).toContainText('Cargo transferred.');
   await expect(hold.getByText(/ore · 2\.0 T/)).toBeVisible();
   await expect(hold.getByText(/2\/3 containers/)).toBeVisible();
   await shot(page, '27-cargo-loaded');
@@ -550,19 +541,19 @@ test('fret : charger à quai → décoller → se reposer → décharger (GB §1
   // Décoller (survol du même monde) puis se reposer — l'atterrissage est
   // un acte explicite (GB §9), pas une conséquence de l'arrivée.
   await page.getByRole('button', { name: 'Undock', exact: true }).click();
-  await expect(page.getByRole('status')).toContainText('Airborne — hovering.');
+  await expect(page.locator('.galaxy-notice')).toContainText('Airborne — hovering.');
   const landBtn = page.getByRole('button', { name: 'Land', exact: true });
   await expect(landBtn).toBeVisible();
   await shot(page, '28-hovering-land-available');
   await landBtn.click();
-  await expect(page.getByRole('status')).toContainText('Touchdown.');
+  await expect(page.locator('.galaxy-notice')).toContainText('Touchdown.');
   await expect(page.getByRole('button', { name: 'Undock', exact: true })).toBeVisible();
 
   // Décharge tout : la soute se vide (le stock remonte côté serveur —
   // vérifié en intégration).
   await hold.getByLabel('Tons').fill('2');
   await hold.getByRole('button', { name: 'Unload', exact: true }).click();
-  await expect(page.getByRole('status')).toContainText('Cargo transferred.');
+  await expect(page.locator('.galaxy-notice')).toContainText('Cargo transferred.');
   await expect(hold.getByText('Hold empty')).toBeVisible();
   await shot(page, '29-cargo-unloaded');
 });
@@ -578,7 +569,7 @@ test('marché L1 taux fixe : poster une offre → échanger à quai (GB §9/§13
   const emailMkt = 'e2e-market@test.local';
   await page.goto('/');
   await page.getByLabel('E-mail').fill(emailMkt);
-  await page.getByLabel('Password').fill(password);
+  await page.getByLabel('Password', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Enter the Silence' }).click();
   // Attend un état déterministe : HUD (connu) OU alerte (premier passage).
   const rail = page.getByRole('navigation', { name: 'Main' });
@@ -590,7 +581,7 @@ test('marché L1 taux fixe : poster une offre → échanger à quai (GB §9/§13
       .getByRole('button', { name: 'No account? Awaken a new Sovereign' })
       .click();
     await page.getByLabel('E-mail').fill(emailMkt);
-    await page.getByLabel('Password').fill(password);
+    await page.getByLabel('Password', { exact: true }).fill(password);
     await page.getByLabel('Sovereign name').fill('E2E Marketeer');
     await page.getByLabel('Mercantile').check();
     await page.getByRole('button', { name: 'Awaken' }).click();
@@ -705,7 +696,7 @@ test('marché L1 taux fixe : poster une offre → échanger à quai (GB §9/§13
       await hold.getByLabel('Resource').selectOption(res);
       await hold.getByLabel('Tons').fill(tons);
       await hold.getByRole('button', { name: 'Unload', exact: true }).click();
-      await expect(page.getByRole('status')).toContainText('Cargo transferred.');
+      await expect(page.locator('.galaxy-notice')).toContainText('Cargo transferred.');
     }
   }
 
@@ -721,7 +712,7 @@ test('marché L1 taux fixe : poster une offre → échanger à quai (GB §9/§13
   await shot(page, '31-market-offers-docked');
   await offers.getByLabel(/Trade ore/).fill('1');
   await offers.getByRole('button', { name: 'Trade', exact: true }).click();
-  await expect(page.getByRole('status')).toContainText('Trade settled — goods moved.');
+  await expect(page.locator('.galaxy-notice')).toContainText('Trade settled — goods moved.');
   await expect(hold.getByText(/water · 0\.5 T/)).toBeVisible();
   await shot(page, '32-trade-settled');
 });
@@ -734,7 +725,7 @@ test('hospitalité du monde marchand : publier → acheter sur place (GB §9)', 
   // vend survie+carburant SANS bâtiment de marché.
   await page.goto('/');
   await page.getByLabel('E-mail').fill('e2e-market@test.local');
-  await page.getByLabel('Password').fill(password);
+  await page.getByLabel('Password', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Enter the Silence' }).click();
   const rail = page.getByRole('navigation', { name: 'Main' });
   await expect(rail).toBeVisible({ timeout: 10_000 });
@@ -757,8 +748,14 @@ test('hospitalité du monde marchand : publier → acheter sur place (GB §9)', 
   await expect(hosp.getByText(/water @ 2 ore\/T · floor 10 T/)).toBeVisible();
   await shot(page, '33-hospitality-published');
 
-  // Le visiteur (son propre cargo, sur place) voit l'offre et achète.
-  await rail.getByRole('button', { name: 'Galaxy' }).click();
+  // The host may not purchase hospitality from their own ship.
+  const owner=await page.request.get('/api/me').then(r=>r.json())
+  const hostId=owner.planets[0].id
+  await page.getByRole('button',{name:'Log out'}).click()
+  await expect(page.getByLabel('E-mail')).toBeVisible()
+  await registerSovereign(page,'hosp-'+runId+'@test.local','Spring Visitor')
+  const {ships}=await page.request.get('/api/fleet').then(r=>r.json())
+  const traveler=ships.find((s:{hullCategory:string})=>s.hullCategory==='cargo').id
   await expect(page.getByTestId('galaxy-canvas')).toBeVisible();
   await page.waitForTimeout(1500);
   const hold = page.getByRole('region', { name: 'Cargo hold' });
@@ -773,7 +770,7 @@ test('hospitalité du monde marchand : publier → acheter sur place (GB §9)', 
       await hold.getByLabel('Resource').selectOption(res);
       await hold.getByLabel('Tons').fill(tons);
       await hold.getByRole('button', { name: 'Unload', exact: true }).click();
-      await expect(page.getByRole('status')).toContainText('Cargo transferred.');
+      await expect(page.locator('.galaxy-notice')).toContainText('Cargo transferred.');
     }
   }
   await hold.getByLabel('Resource').selectOption('ore');
@@ -781,6 +778,14 @@ test('hospitalité du monde marchand : publier → acheter sur place (GB §9)', 
   await hold.getByRole('button', { name: 'Load', exact: true }).click();
   await expect(hold.getByText(/ore · 2\.0 T/)).toBeVisible();
 
+  // In this technical suite only, position the ship for a foreign purchase.
+  const full=await page.request.post('/api/test/ship-fuel',{data:{shipId:traveler,units:40}})
+  expect(full.ok()).toBe(true)
+  const visit=await page.request.post('/api/test/relocate-ship',{data:{shipId:traveler,bodyId:hostId}})
+  expect(visit.ok()).toBe(true)
+  await page.reload()
+  await expect(page.getByTestId('galaxy-canvas')).toBeVisible()
+  await selectFleetShip(page,ship=>ship.id===traveler)
   const hospOffers = page.getByRole('region', { name: 'Hospitality', exact: true });
   await expect(hospOffers).toBeVisible({ timeout: 10_000 });
   await expect(hospOffers.getByText(/2 T ore per tonne/i)).toBeVisible();
@@ -788,7 +793,7 @@ test('hospitalité du monde marchand : publier → acheter sur place (GB §9)', 
   await hospOffers.getByRole('spinbutton',{name:'Buy water'}).fill('0.5');
   await hospOffers.getByRole('button', { name: 'Buy', exact: true }).click();
   await page.getByRole('button', { name: 'Confirm purchase' }).click();
-  await expect(page.getByRole('status')).toContainText('Hospitality honored');
+  await expect(page.locator('.galaxy-notice')).toContainText('Hospitality honored');
   await expect(hold.getByText(/water · 0\.5 T/)).toBeVisible();
   await expect(hold.getByText(/ore · 1\.0 T/)).toBeVisible();
   await shot(page, '35-hospitality-honored');
@@ -810,7 +815,7 @@ test('chantier naval : poser la quille → le vaisseau rejoint la flotte (GB §1
   );
   await page.goto('/');
   await page.getByLabel('E-mail').fill(emailYard);
-  await page.getByLabel('Password').fill(password);
+  await page.getByLabel('Password', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Enter the Silence' }).click();
   const rail = page.getByRole('navigation', { name: 'Main' });
   await expect(rail.or(page.getByRole('alert')).first()).toBeVisible({
@@ -821,7 +826,7 @@ test('chantier naval : poser la quille → le vaisseau rejoint la flotte (GB §1
       .getByRole('button', { name: 'No account? Awaken a new Sovereign' })
       .click();
     await page.getByLabel('E-mail').fill(emailYard);
-    await page.getByLabel('Password').fill(password);
+    await page.getByLabel('Password', { exact: true }).fill(password);
     await page.getByLabel('Sovereign name').fill('E2E Shipwright');
     await page.getByLabel('Industrialist').check();
     await page.getByRole('button', { name: 'Awaken' }).click();

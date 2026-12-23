@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-14 | docs/POP_V2_PLAN.md §BD.1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 k | docs/BALANCE_LOG.md Round 14 | docs/DESIGN_SYSTEM_APP.md §14.26 | docs/MANUAL_PLAN.md §10.4 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–7 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @spec docs/BACKLOG.md#O3 | docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/EXCHANGE.md §1–§6 | docs/DIPLOMACY.md §1–§6 | docs/DAT.md §13 */
 import { canSettleStarter, assertOffSiege } from './combatRules.js';
@@ -11,7 +12,7 @@ import { validExpedition, expeditionCrew } from './settlement.js';
  * règlement à l'échéance sont matérialisés par les handlers.
  */
 import {
-  canColonizeBody,
+  canColonizeBody, hasResidents,
   canSettleWithHull,
   COLONY_ESTABLISH_HOURS,
   COLONY_MIN_SETTLERS,
@@ -63,7 +64,7 @@ export async function transferSettlers(
   pool: pg.Pool,
   playerId: string,
   shipId: string,
-  input: SettlerManifest & { direction: 'embark' | 'disembark' },
+  input: SettlerManifest & { direction: 'embark' | 'disembark'; abandon?:string },
   opts: { nowMs?: number } = {},
 ): Promise<{ settlers: number; manifest: SettlerManifest }> {
   const nowMs = opts.nowMs ?? Date.now();
@@ -142,6 +143,9 @@ export async function transferSettlers(
       };
       const remaining =
         remainingPyramid.children + remainingPyramid.actives + remainingPyramid.seniors;
+      const leaving=!hasResidents(remaining)
+      if(leaving ? input.abandon!==world.id : input.abandon!==undefined)
+        throw new CommandError('not_available','Review the population and confirm whether to abandon this world.')
       const counters = normalizeDemographicCounters(snap.demoCounters);
       counters.exodus.children += manifest.children;
       counters.exodus.actives += manifest.actives;
@@ -188,12 +192,12 @@ export async function transferSettlers(
           [world.id, activeFraction],
         );
       }
-      if (remaining <= 1e-9) {
+      if (leaving) {
         await extinguishPlanet(
           client,
           { bodyId: world.id, pyramid: remainingPyramid, demoCounters: counters },
           nowMs,
-          { countRemainingAsDeaths: false },
+          { countRemainingAsDeaths: remaining > 1e-9 },
         );
       } else {
         await recomputePlanetRates(client, world.id, nowMs);

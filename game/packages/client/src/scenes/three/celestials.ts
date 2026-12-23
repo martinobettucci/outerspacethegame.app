@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
+import {orbitalPlatform} from './orbitalPlatform'
 /** @spec docs/BACKLOG.md#O1 | docs/ASSET_PIPELINE.md §10.5 | docs/DESIGN_SYSTEM_APP.md §14.7–§14.8 | docs/DESIGN_GUIDE.md §3.2-v2 | docs/MANUAL_PLAN.md §4 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 import * as T from 'three';
@@ -52,6 +54,14 @@ export function celestial(
   root.position.set(b.x, 0, b.y);
   root.name = b.id;
   const radius = cartographicRadius(b);
+  if(b.artificial&&!b.annihilated){
+   const structure=orbitalPlatform(seedOf(b.id))
+   structure.root.scale.setScalar(radius/4.44)
+   root.add(structure.root)
+   return {root,radius,tick(_camera:T.Camera,t:number,_scale:number){
+     structure.tick(t,b.ownerId ? .72:0,0,t===0)
+   }}
+  }
   const seed = seedOf(b.bodyType + '@' + b.x + ',' + b.y) / 4294967296;
   const axial = (seed * 237.18) % 1;
   const time = { value: 0 },

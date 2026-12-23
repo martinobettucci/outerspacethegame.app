@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/§O6.3/§O6.10 | docs/COMBAT.md §10–10.1 | docs/MANUAL_PLAN.md §7 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/§O6.6–§O6.7 | docs/MASTER_PLAN.md §W7 | docs/DESIGN_GUIDE.md §3/§5/§9.3/§17/§19 */
@@ -62,7 +63,7 @@ export async function registerPlayer(
     const source = new URL(pool.options.connectionString ?? 'about:blank');
     if (!['localhost', '127.0.0.1', '[::1]'].includes(source.hostname) ||
         source.protocol !== 'postgres:' || source.search ||
-        !/^\/atg_dev_proof_(?:returning|voyage|gate|carrier|damage)_[a-z0-9_]+$/.test(source.pathname) ||
+        !/^\/atg_dev_proof_(?:returning|voyage|gate|carrier|damage|orbital)_[a-z0-9_]+$/.test(source.pathname) ||
         !input.email.endsWith('@atg.local') || nowMs > Date.now()) {
       throw new RegistrationError('invalid_input', 'Invalid local career.');
     }

@@ -1,3 +1,7 @@
+/** @spec docs/BACKLOG.md#O6-14 | docs/POP_V2_PLAN.md §BD.1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 k | docs/BALANCE_LOG.md Round 14 | docs/DESIGN_SYSTEM_APP.md §14.26 | docs/MANUAL_PLAN.md §10.4 */
+import { LastDeparture } from './LastDeparture';
+import { hasResidents } from '@atg/shared';
+import { useAppState } from '../state';
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–9 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 import { useState, useEffect, useRef } from 'react';
@@ -41,10 +45,15 @@ export function settlementReadout(body: GalaxyBody) {
   const { ok, reason } = canColonizeBody(body);
   const label = ok
     ? t.galaxy.wildColonizable
-    : reason === 'poison_unbuildable' ? t.galaxy.wildPoison
-    : reason === 'annihilated' ? 'Scorched world — no settlement possible.'
-    : reason === 'owned' ? (body.owned ? 'Your colony · transfers at an active port' : 'Inhabited · no settlement possible')
-    : 'No planetary surface';
+    : reason === 'poison_unbuildable'
+      ? t.galaxy.wildPoison
+      : reason === 'annihilated'
+        ? 'Scorched world — no settlement possible.'
+        : reason === 'owned'
+          ? body.owned
+            ? 'Your colony · transfers at an active port'
+            : 'Inhabited · no settlement possible'
+          : 'No planetary surface';
   return { ok, label };
 }
 
@@ -80,14 +89,18 @@ export function PassageRisk({ count, risk }: { count: number; risk: number }) {
 export function SettlementPanel({
   ship,
   bodies,
+  released,
   refresh,
   feedback,
 }: {
   ship: ShipView;
   bodies: GalaxyBody[];
+  released: (id: string) => void;
   refresh: () => Promise<void>;
   feedback: (message: string) => void;
 }) {
+  const [sailing, approve] = useState<{ world: string; crew: SettlerManifest } | null>(null);
+  const { refreshMe } = useAppState();
   const [detail, setDetail] = useState<PlanetDetail | null>();
   const [draft, setDraft] = useState<Draft | null>(null);
   const [confirm, setConfirm] = useState(false);
@@ -100,7 +113,7 @@ export function SettlementPanel({
   const canFound = canSettleWithHull({ category: ship.hullCategory, size: ship.hullSize });
   const loaded = hullCarriesColonizer(ship.itemCargo);
   const freeSeatCount = Math.max(0, ship.settlersPax - ship.settlers);
-  const available = world?.pyramid;
+  const available = world?.embarkable ?? world?.pyramid;
   const whole = available ? groups.reduce((n, k) => n + Math.floor(available[k]), 0) : 0;
   const max = Math.min(freeSeatCount, whole);
   const margin = minimumEmbarkation();
@@ -125,13 +138,22 @@ export function SettlementPanel({
     count <= freeSeatCount &&
     groups.every((k) => values[k] <= available[k]);
   const canLand = allowed && groups.every((k) => values[k] <= ship.settlerManifest[k]);
-  const remaining = world && canLoad ? Math.floor(world.population - count) : null;
+  const remaining = world && canLoad ? Math.floor(world.population - count + 1e-9) : null;
+  const leaving = !!world && canLoad && !hasResidents(world.population - count);
+  const unchanged =
+    !!sailing &&
+    leaving &&
+    world?.id === sailing.world &&
+    groups.every((k) => values[k] === sailing.crew[k]);
   const full = containersUsedTotal(ship.cargo, ship.itemCargo, ship.vehicleContainers) >= ship.containers;
   const ready = canFound && ship.crewCount >= duty(ship) && loaded && ship.settlers >= COLONY_MIN_SETTLERS;
   const wild = under && settlementReadout(under).ok;
 
   useEffect(() => {
-    if (!berth) return;
+    if (!berth) {
+      setDetail(undefined);
+      return;
+    }
     let active = true;
     api
       .planet(berth)
@@ -148,6 +170,7 @@ export function SettlementPanel({
 
   useEffect(() => {
     setDraft(null);
+    approve(null);
     setConfirm(false);
   }, [berth, ship.id, ship.hoverBodyId]);
   useEffect(() => {
@@ -211,7 +234,9 @@ export function SettlementPanel({
         <OperationTimer label={t.galaxy.colonizing} completesAt={ship.establishesAt} />
       ) : (
         <>
-          {canFound && under && !wild && <small data-alert={!under.owned}>{settlementReadout(under).label}</small>}
+          {canFound && under && !wild && (
+            <small data-alert={!under.owned}>{settlementReadout(under).label}</small>
+          )}
           {canFound && !wild && (
             <PassageRisk count={ship.settlers + (canLoad ? count : 0)} risk={ship.passengerRisk} />
           )}
@@ -274,15 +299,44 @@ export function SettlementPanel({
                         className="chart-key chart-key--hot"
                         disabled={busy || !canLoad}
                         onClick={() =>
-                          void command(
-                            () => api.transferSettlers(ship.id, { ...values, direction: 'embark' }),
-                            t.galaxy.settlersMoved,
-                            true,
-                          )
+                          leaving
+                            ? approve({ world: world.id, crew: values })
+                            : void command(
+                                () => api.transferSettlers(ship.id, { ...values, direction: 'embark' }),
+                                t.galaxy.settlersMoved,
+                                true,
+                              )
                         }
                       >
-                        {t.galaxy.embark}
+                        {leaving ? 'Review departure' : t.galaxy.embark}
                       </button>
+                      {sailing && (
+                        <LastDeparture
+                          name={world.name}
+                          crew={sailing.crew}
+                          busy={busy}
+                          valid={!!unchanged}
+                          cancel={() => approve(null)}
+                          confirm={() => {
+                            if (!unchanged) return;
+                            void command(
+                              async () => {
+                                await api.transferSettlers(ship.id, {
+                                  ...sailing.crew,
+                                  direction: 'embark',
+                                  abandon: sailing.world,
+                                });
+                                released(sailing.world);
+                                approve(null);
+                                await refreshMe();
+                              },
+                              'Colony abandoned. Passengers aboard.',
+                              true,
+                            ).finally(() => approve(null));
+                          }}
+                        />
+                      )}
+
                       <button
                         type="button"
                         className="chart-key"
@@ -305,7 +359,9 @@ export function SettlementPanel({
                     )}
                     {remaining !== null && remaining < 100 && (
                       <small data-alert>
-                        Very few residents would stay. Review jobs and reserves before departure.
+                        {leaving
+                          ? 'Final departure. This releases the world and kills stationed governors.'
+                          : 'Very few residents would stay. Review jobs and reserves before departure.'}
                       </small>
                     )}
                     {!canLoad && !canLand && valid && !ship.mixedOrigin && (

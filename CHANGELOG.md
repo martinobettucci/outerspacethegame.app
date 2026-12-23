@@ -2,6 +2,23 @@
 
 ## [Non publié]
 
+### Habitats orbitaux et dernier départ (2026-12-23)
+
+- Le chantier industriel reçoit les matériaux et les modules par
+  livraisons. Une fois la coque assemblée, le manifeste vérifie les
+  places, les provisions et les réserves laissées aux habitants.
+- Une colonie orbitale peut changer de position. Les vaisseaux à quai
+  suivent le déplacement, les vaisseaux en survol restent sur place.
+  La porte suit sa colonie. Les vols déjà payés conservent leur cap.
+- Un changement de position pendant la revue d’un vol appelle une
+  nouvelle confirmation. Les portes dispersent leur convoi dans les
+  limites de la carte, y compris au bord de l’univers.
+- Une fraction d’habitant ne peut plus maintenir indéfiniment une
+  colonie. Le dernier départ volontaire demande une confirmation
+  distincte. Les bâtiments et les connaissances peuvent être repris.
+- Le manuel de bord décrit les transferts de passagers, la navigation
+  orbitale et les conséquences d’un rendez-vous manqué.
+
 ### Génie civil et climat (2026-12-23)
 
 - Les recherches du terraformeur et du chantier de planètes artificielles

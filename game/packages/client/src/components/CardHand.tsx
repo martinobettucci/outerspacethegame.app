@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
 /** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §4 | docs/DAT.md §14.9 | docs/DESIGN_SYSTEM_APP.md §14.24 | docs/MANUAL_PLAN.md §10.2 */
 /** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §1–3 | docs/GAME_BOOK.md §10/§18/§19.3 | docs/DESIGN_GUIDE.md §3.2/§5.1/§13 | docs/SCHEMA.md §076 | docs/DAT.md §14.8 | docs/DESIGN_SYSTEM_APP.md §14.23 | docs/MANUAL_PLAN.md §10.2 */
 import {isProgramme} from '@atg/shared'
@@ -155,6 +156,7 @@ export function CardHand({
   const hand = useMemo(
     () =>
       cards
+        .filter(c=>!planet.civil?.artificial||!['mine','crystal_extractor','terraformer'].includes(c.key))
         .filter(
           (c) =>
             c.status === 'placeable' ||
@@ -166,7 +168,7 @@ export function CardHand({
             order[a.status] - order[b.status] ||
             BUILDINGS[a.key].tier - BUILDINGS[b.key].tier,
         ),
-    [cards],
+    [cards,planet.civil?.artificial],
   );
 
   return (

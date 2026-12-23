@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
 /** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §4 | docs/DAT.md §14.9 | docs/DESIGN_SYSTEM_APP.md §14.24 | docs/MANUAL_PLAN.md §10.2 */
 /** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §1–3 | docs/GAME_BOOK.md §10/§18/§19.3 | docs/DESIGN_GUIDE.md §3.2/§5.1/§13 | docs/SCHEMA.md §076 | docs/DAT.md §14.8 | docs/DESIGN_SYSTEM_APP.md §14.23 | docs/MANUAL_PLAN.md §10.2 */
 import { useState, useRef, useEffect } from 'react';
@@ -51,11 +52,13 @@ type Line = keyof Contributions;
 export function ResearchDelivery({
   world,
   node,
+  hullSite,
   close,
   complete,
 }: {
   world: PlanetDetail;
   node: Programme;
+  hullSite?: string;
   close: () => void;
   complete: (unlocked: boolean) => Promise<void>;
 }) {
@@ -80,7 +83,10 @@ export function ResearchDelivery({
       });
     };
   }, []);
-  const current = projectData(world, node);
+  const hull = hullSite ? world.orbital?.hull : undefined;
+  const current = projectData(world, node, hull);
+  const title = hullSite ? 'Habitat assembly' : programmeTitle(node);
+  const [reservation] = useState(hull?.id);
   const [quote] = useState(current);
   const { project, labels, lines, payable, need } = quote;
   const [values, set] = useState<Record<Line, string>>({
@@ -110,6 +116,11 @@ export function ResearchDelivery({
   };
   const ref = useDialogFocus(closeOrBack);
   const stale =
+    (!!hullSite &&
+      (!hull ||
+        !!hull.readyAt ||
+        reservation !== hull.id ||
+        !world.buildings.some((b) => b.id === hullSite && b.status === 'active'))) ||
     current.project.revision !== project.revision ||
     CIVIL_LINES.some((k) => current.project.total[k] !== project.total[k]);
   const invalid = lines.some(
@@ -123,9 +134,9 @@ export function ResearchDelivery({
   const next = reviewedPayment(project, proposal);
   const final = !!next && fullyFunded(next);
   const original = blueprint(node, 1).total;
-  const discount = Math.round((1 - project.total.steel / original.steel) * 100);
+  const discount = hullSite ? 0 : Math.round((1 - project.total.steel / original.steel) * 100);
   const reason =
-    stale || world.tech.unlocked.includes(node)
+    stale || (!hullSite && world.tech.unlocked.includes(node))
       ? 'The bill changed. Close and reopen for a fresh quote.'
       : current.blocked
         ? 'No environmental improvement is possible on this world.'
@@ -141,8 +152,19 @@ export function ResearchDelivery({
     lock(true);
     warn('');
     try {
-      const result = await api.delivery(world.id, proposal);
-      await complete(result.unlocked);
+      if (hullSite) {
+        const result = await api.orbitalDelivery(world.id, {
+          buildingId: hullSite,
+          id: reservation ?? null,
+          revision: project.revision,
+          total: project.total,
+          delivery,
+        });
+        await complete(!!result.readyAt);
+      } else {
+        const result = await api.delivery(world.id, proposal);
+        await complete(result.unlocked);
+      }
       close();
     } catch (e) {
       warn(e instanceof Error ? e.message : 'Delivery interrupted. Check the latest balance.');
@@ -157,15 +179,16 @@ export function ResearchDelivery({
         role="dialog"
         aria-modal="true"
         tabIndex={-1}
-        aria-label={'Research delivery · ' + programmeTitle(node)}
+        aria-label={(hullSite ? 'Yard delivery · ' : 'Research delivery · ') + title}
       >
         <header>
           <FlaskConical size={28} aria-hidden />
           <div>
             <small>
-              {world.name} · Research / {node === 'terraformer' ? 'Civic' : 'Industrialist'}
+              {world.name} · {hullSite ? 'Orbital yard' : 'Research'} /{' '}
+              {node === 'terraformer' ? 'Civic' : 'Industrialist'}
             </small>
-            <h2>{programmeTitle(node)}</h2>
+            <h2>{title}</h2>
           </div>
           <button
             className="project-btn"
@@ -269,13 +292,21 @@ export function ResearchDelivery({
         })}
         <div className="project-terms" aria-live="polite">
           <b>
-            {final ? 'This delivery unlocks the protocol.' : 'Part payment · the protocol stays locked.'}
+            {hullSite
+              ? final
+                ? 'This delivery starts assembly.'
+                : 'Part payment · the hull stays on hold.'
+              : final
+                ? 'This delivery unlocks the protocol.'
+                : 'Part payment · the protocol stays locked.'}
           </b>
           <span>
-            Goods are spent permanently on {world.name}. Research passes to its next owner. The building is
-            paid for separately.
+            Goods are spent permanently on {world.name}.{' '}
+            {hullSite
+              ? 'The hull stays here if the colony changes hands. Reserve supplies separately for departure.'
+              : 'Research passes to its next owner. The building is paid for separately.'}
           </span>
-          {node === 'terraformer' && (
+          {(hullSite || node === 'terraformer') && (
             <span>Only completed colonizers stored here count. Make more at the spaceport.</span>
           )}
           {(error || reason) && <span role="alert">{error || reason}</span>}

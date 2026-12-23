@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–3 | docs/DAT.md §14 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §1/§19 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P3 “Stargates”; docs/GAME_BOOK.md §6; docs/DESIGN_GUIDE.md §9.3–§9.4. */
 /**
  * E2E — consentement 50/50 des stargates (canon GB §6, DG §9.3), deux
@@ -133,7 +134,7 @@ test('consentement 50/50 : proposer, accepter, traverser co-payeur', async ({
 
   // 4. Bob : l'inbox de SON monde porte la proposition — ACCEPTER.
   await page.getByLabel('E-mail').fill(bobEmail);
-  await page.getByLabel('Password').fill(E2E_PASSWORD);
+  await page.getByLabel('Password', { exact: true }).fill(E2E_PASSWORD);
   await page.getByRole('button', { name: 'Enter the Silence' }).click();
   await expect(rail).toBeVisible({ timeout: 10_000 });
   await rail

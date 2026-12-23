@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O6-14 | docs/POP_V2_PLAN.md §BD.1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 k | docs/BALANCE_LOG.md Round 14 | docs/DESIGN_SYSTEM_APP.md §14.26 | docs/MANUAL_PLAN.md §10.4 */
+/** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §6 | docs/FLIGHT.md §8/§9 | docs/DAT.md §14.11 | docs/DESIGN_SYSTEM_APP.md §14.27 | docs/MANUAL_PLAN.md §10.5 */
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.4 | docs/DESIGN_SYSTEM_APP.md §14.16 | docs/MANUAL_PLAN.md §4 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §3/§5/§9–10 | docs/COMBAT.md §9 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §5/§6 */
@@ -244,7 +246,8 @@ export function GalaxyMap() {
   // survol — l'hospitalité ne demande pas de droit d'atterrissage).
   // A settlement also records a landing point. During conversion this
   // is a wild world, without a port, a trading partner or a warehouse.
-  const dockedAt = selectedShip?.status === 'docked' ? selectedShip.dockedBodyId : null;
+  const dockedAt = selectedShip?.status === 'docked' && bodies?.some(b=>b.id===selectedShip.dockedBodyId && b.ownerId)
+    ? selectedShip.dockedBodyId : null;
   const serviceable = (s: ShipView) => !s.followShipId ||
     ships.some(host=>host.id===s.followShipId && host.crusader && ['hovering','idle'].includes(host.status));
   const surveyId = dockedAt ?? (selectedShip?.status === 'hovering' ? selectedShip.hoverBodyId : null);
@@ -360,22 +363,37 @@ export function GalaxyMap() {
     const timer=setTimeout(()=>setNotice(null),8500);
     return ()=>clearTimeout(timer);
   },[notice,targeting]);
+  const [chartRevision,reloadPositions]=useState(0)
+  function colonyReleased(id:string) {
+    // Drop private stores and port services before refreshing the passenger
+    // manifest. The ordinary survey can be several seconds behind a sale.
+    setBodies(view=>view?.map(body=>body.id!==id?body:{
+      ...body,owned:false,ownerId:null,ownerName:null,banner:null,ally:false,shared:false,quality:null
+    })??null)
+    setMarkets([])
+    setInstallGearList([])
+    setSelected(current=>current?.id===id?null:current)
+    reloadPositions(n=>n+1)
+  }
   const submitting=useRef(false);
   const issueOrder=async (target:CourseTarget)=>{
-    if(!targeting||submitting.current||!validFix(contacts,target))return;
+    if(!targeting||!subject||submitting.current||!validFix(contacts,target))return;
     const coords={x:target.x,y:target.y};
+    const from={x:subject.x,y:subject.y};
+    const destination=target.id?{bodyId:target.id,from,to:coords}:{...coords,from};
     submitting.current=true;
     try{
+      const result=await api.moveShip(targeting.shipId,destination);
       if(targeting.kind==='ship'){
-        const result=await api.moveShip(targeting.shipId,target.id?{bodyId:target.id}:coords);
         setFreeFrom(null);
         setNotice(`${t.galaxy.departed} ${t.galaxy.eta} ${new Date(result.arrivesAt).toLocaleString('en-US')} · ${result.fuelBurned} u ${t.galaxy.fuelCost}`);
       }else{
-        const result=await api.moveShip(targeting.shipId,target.id?{bodyId:target.id}:coords);
+
         setNotice(`${t.galaxy.probeLaunched} ${t.galaxy.eta} ${new Date(result.arrivesAt).toLocaleString('en-US')}`);
       }
     }catch(error){
       const err=error as ApiError;
+      reloadPositions(n=>n+1);
       setNotice(`${t.galaxy.moveFailed} — ${err.message??err.error}`);
     }finally{
       submitting.current=false;
@@ -447,7 +465,7 @@ export function GalaxyMap() {
       cancelled = true;
       clearInterval(interval);
     };
-  }, [refreshMe]);
+  }, [refreshMe,chartRevision]);
 
   // Bind once per visible chart. Live survey, movement and ownership updates
   // preserve the same camera and do not recompile the star field every poll.
@@ -1277,7 +1295,7 @@ export function GalaxyMap() {
                     </button>
                   </div>
                 )}
-              {selectedShip.itemCargo.length > 0 &&
+              {selectedShip.itemCargo.length > 0 && homeDock &&
                 selectedShip.status === 'docked' && (
                   <button
                     type="button"
@@ -1624,7 +1642,7 @@ export function GalaxyMap() {
           </ShipBank>
           <ShipBank title="Cabin">
           {selectedShip.hullCategory==='civil'&&(
-            <SettlementPanel key={selectedShip.id} ship={selectedShip} bodies={bodies}
+            <SettlementPanel key={selectedShip.id} ship={selectedShip} bodies={bodies} released={colonyReleased}
               refresh={refreshShips} feedback={setNotice}/>
           )}
           </ShipBank>

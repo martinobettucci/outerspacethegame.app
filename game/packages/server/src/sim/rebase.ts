@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–4 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §12 | docs/DESIGN_GUIDE.md §8.1–8.4 | docs/OVERHAUL.md §O6.5 | docs/DAT.md §14 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/§O6.2 | docs/DAT.md §14 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §1/§19 */
@@ -21,7 +22,6 @@ import {
   isAmmSlot,
   medicineWeightedHeads,
   type PlanetSize,
-  popCap,
   type Quality,
   type Rarity,
   RARITY_TIER_INDEX,
@@ -59,6 +59,7 @@ interface HoverShip extends Record<string, unknown> {
 }
 
 export interface ProductionSnapshot {
+  artificial:boolean;
   bodyId: string;
   ownerId: string | null;
   size: PlanetSize;
@@ -119,7 +120,7 @@ export async function loadProductionSnapshot(
   const { rows: bodyRows } = await client.query(
     `SELECT id, owner_id, size, quality, climate, tiles, population,
             pop_children, pop_seniors, illness, pop_as_of, clock_deadlines,
-            demo_counters, unemp_over_days, colonized_at
+            demo_counters, unemp_over_days, colonized_at, config
      FROM bodies WHERE id = $1 AND body_type = 'planet'${lock}`,
     [bodyId],
   );
@@ -292,7 +293,7 @@ export async function loadProductionSnapshot(
     seniors: Number(body.pop_seniors ?? 0),
   };
   const climate = body.climate as Climate;
-  const cap = popCap(size, quality);
+  const artificial = body.config?.artificial===true;
   const storageCapT = BASE_STORAGE_ALLOWANCE_T[size] + depotBonus;
 
   // G — gouvernance (GB §11, DG §4.1, chunk W) : sous l'exigence de
@@ -328,6 +329,7 @@ export async function loadProductionSnapshot(
   const planetMultiplier = body.owner_id ? governance.g : 0;
 
   const rates = computeRates({
+    artificial,
     planetMultiplier,
     population,
     // v2 : rations de survie pondérées C/S ×0,6, médecine optionnelle avec
@@ -352,6 +354,7 @@ export async function loadProductionSnapshot(
   return {
     bodyId,
     ownerId: body.owner_id,
+    artificial,
     size,
     quality,
     climate,

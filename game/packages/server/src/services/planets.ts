@@ -1,3 +1,6 @@
+/** @spec docs/BACKLOG.md#O6-14 | docs/POP_V2_PLAN.md §BD.1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 k | docs/BALANCE_LOG.md Round 14 | docs/DESIGN_SYSTEM_APP.md §14.26 | docs/MANUAL_PLAN.md §10.4 */
+import { orbitalDesk } from './orbitalWorlds.js';
+/** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–4 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
 /** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §4 | docs/DAT.md §14.9 | docs/DESIGN_SYSTEM_APP.md §14.24 | docs/MANUAL_PLAN.md §10.2 */
 /** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §1–3 | docs/GAME_BOOK.md §10/§18/§19.3 | docs/DESIGN_GUIDE.md §3.2/§5.1/§13 | docs/SCHEMA.md §076 | docs/DAT.md §14.8 | docs/DESIGN_SYSTEM_APP.md §14.23 | docs/MANUAL_PLAN.md §10.2 */
 import {engineering, fund, settleClimate} from './civilEngineering.js';
@@ -51,7 +54,8 @@ import {
   type PlanetSize,
   planetTechAvailability,
   type PlanetTechAvailability,
-  popCap,
+  populationLimit, boardingCapacity,
+  type OrbitalDesk,
   type Quality,
   type RecipeId,
   recipeEngine,
@@ -140,6 +144,7 @@ const toMs = (d: Date | string) => new Date(d).getTime();
 
 export interface PlanetDetail {
   civil: Engineering;
+  orbital: OrbitalDesk | null;
   carrierMigration: ReturnType<typeof crusaderMigrants>;
   id: string;
   name: string;
@@ -154,6 +159,7 @@ export interface PlanetDetail {
   probes: Awaited<ReturnType<typeof probeQuota>>;
   colony: Awaited<ReturnType<typeof colonyQuote>>;
   population: number;
+  embarkable: ReturnType<typeof boardingCapacity>;
   /** Pyramide v2 (DG §3.2-v2 a) — population = total. */
   pyramid: { children: number; actives: number; seniors: number };
   /** Horloges de mort en cours (échéance ISO par famille de survie). */
@@ -419,7 +425,7 @@ export async function planetDetail(
       triadNudge = !hasFoodPair;
     }
 
-    const cap = popCap(snap.size, snap.quality);
+    const cap = populationLimit(snap.size, snap.quality, snap.artificial);
     // Les réserves AMM occupent le stockage physique (DG §3.3b).
     const storageUsed =
       Object.values(snap.stocks).reduce((s, v) => s + (v ?? 0), 0) +
@@ -444,6 +450,7 @@ export async function planetDetail(
     const researchCostFactor = await localResearchPrice(client, bodyId, archetypes);
     const detail:PlanetDetail={
       civil: await engineering(client, body, researchCostFactor),
+      orbital: snap.artificial||buildingRows.some(b=>b.key==='artificial_planet_yard') ? await orbitalDesk(client,snap) : null,
       id: body.id,
       name: body.name,
       x: body.x,
@@ -454,6 +461,7 @@ export async function planetDetail(
       tiles: body.tiles,
       isStarter: body.is_starter,
       population: snap.population,
+      embarkable:boardingCapacity(snap.pyramid),
       carrierMigration:crusaderMigrants(snap.pyramid),
       pyramid: {
         children: Math.round(snap.pyramid.children),
@@ -662,6 +670,8 @@ export async function loadOwnedPlanet(
   bodyId: string,
 ): Promise<{
   seed: string;
+  x:number;
+  y:number;
   climate: Climate;
   size: PlanetSize;
   tiles: number;
@@ -671,7 +681,7 @@ export async function loadOwnedPlanet(
   terraformed_at: Date | null;
 }> {
   const { rows } = await client.query(
-    `SELECT seed, climate, size, tiles, owner_id, population, config, quality, terraformed_at
+    `SELECT seed, x, y, climate, size, tiles, owner_id, population, config, quality, terraformed_at
      FROM bodies
      WHERE id = $1 AND body_type = 'planet' FOR UPDATE`,
     [bodyId],
@@ -907,6 +917,8 @@ async function validateRecipe(
     );
   }
   if (recipe.startsWith('extract:')) {
+    if ((await client.query("SELECT FROM bodies WHERE id=$1 AND config @> '{\"artificial\":true}'",[bodyId])).rowCount)
+      throw new CommandError('recipe_invalid','No deposits or trace extraction on an artificial world.');
     if (buildingKey !== 'mine' && buildingKey !== 'crystal_extractor') {
       throw new CommandError('recipe_invalid', 'Seuls mine et crystal_extractor extraient');
     }

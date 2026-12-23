@@ -1,0 +1,305 @@
+/** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
+import type pg from 'pg';
+import {
+  HABITAT,
+  blankHabitat,
+  fullyFunded,
+  reviewedPayment,
+  effectiveMask,
+  habitatManifest,
+  validDeployment,
+  normalizeDemographicCounters,
+  freeCorridor,
+  SeededStream,
+  type Plot,
+  type HabitatLaunch,
+  type HabitatProject,
+  type OrbitalDesk,
+  type OrbitalCourse,
+  type OrbitalContribution,
+  type Pyramid,
+} from '@atg/shared';
+import { config } from '../config.js';
+import { gameDaysToRealMs } from '../sim/lazy.js';
+import { loadProductionSnapshot, recomputePlanetRates, type ProductionSnapshot } from '../sim/rebase.js';
+import { CommandError, loadOwnedPlanet, governingArchetypes, payCost } from './planets.js';
+import { consumeModules } from './civilEngineering.js';
+import { chronicleColony, chronicleGate } from './chronicle.js';
+import { assertOffSiege } from './combatRules.js';
+
+type Client = pg.PoolClient;
+const denied = (reason: string) => new CommandError('not_available', reason);
+export async function orbitTransaction<T>(
+  pool: pg.Pool,
+  work: (c: Client) => Promise<T>,
+  spatial = false,
+) {
+  const c = await pool.connect();
+  try {
+    await c.query('BEGIN');
+    if (spatial) await lockOrbitalSpace(c);
+    const result = await work(c);
+    await c.query('COMMIT');
+    return result;
+  } catch (e) {
+    await c.query('ROLLBACK').catch(() => undefined);
+    throw e;
+  } finally {
+    c.release();
+  }
+}
+
+export async function lockOrbitalSpace(c: Client) {
+  await c.query('SELECT pg_advisory_xact_lock(7701, 7702)');
+}
+/** The public error deliberately omits the obstructing body's ID, bearing or course. */
+export async function assertClear(c: Client, a: Plot, b: Plot, except: string | null) {
+  const { rows } = await c.query(
+    `SELECT b.x,b.y,t.to_x,t.to_y FROM bodies b LEFT JOIN orbital_courses t ON t.body_id=b.id
+    WHERE b.id IS DISTINCT FROM $1::uuid
+    AND b.x BETWEEN $2 AND $3 AND b.y BETWEEN $4 AND $5`,
+    [
+      except,
+      Math.min(a.x, b.x) - HABITAT.maxTripPc - 1,
+      Math.max(a.x, b.x) + HABITAT.maxTripPc + 1,
+      Math.min(a.y, b.y) - HABITAT.maxTripPc - 1,
+      Math.max(a.y, b.y) + HABITAT.maxTripPc + 1,
+    ],
+  );
+  for (const row of rows) {
+    const origin = { x: row.x, y: row.y };
+    const end = row.to_x == null ? origin : { x: row.to_x, y: row.to_y };
+    if (!freeCorridor(a, b, origin, end))
+      throw denied('Insufficient orbital clearance. Select another coordinate.');
+  }
+}
+async function project(c: Client, world: string, lock = false): Promise<HabitatProject> {
+  const {
+    rows: [r],
+  } = await c.query('SELECT * FROM orbital_projects WHERE body_id=$1' + (lock ? ' FOR UPDATE' : ''), [
+    world,
+  ]);
+  if (!r) {
+    const {
+      rows: [current],
+    } = await c.query("SELECT config->>'orbital_revision' AS revision FROM bodies WHERE id=$1", [world]);
+    return { ...blankHabitat(), revision: Number(current?.revision ?? 0) };
+  }
+  return {
+    id: r.id,
+    revision: r.revision,
+    paid: { steel: r.paid_steel, cells: r.paid_cells, crystal: r.paid_crystal, cores: r.paid_cores },
+    total: { ...HABITAT.price },
+    startedAt: r.started_at?.toISOString() ?? null,
+    readyAt: r.ready_at?.toISOString() ?? null,
+  };
+}
+
+export function asCourse(r: pg.QueryResultRow): OrbitalCourse {
+  return {
+    from: { x: r.from_x, y: r.from_y },
+    x: r.to_x,
+    y: r.to_y,
+    cells: Number(r.cells),
+    startedAt: r.started_at.toISOString(),
+    dueAt: r.due_at.toISOString(),
+    steps: r.step_count,
+    done: r.done,
+    interrupted: r.interrupted,
+  };
+}
+export async function orbitalDesk(c: Client, s: ProductionSnapshot): Promise<OrbitalDesk> {
+  const hull = await project(c, s.bodyId);
+  const {
+    rows: [r],
+  } = await c.query('SELECT * FROM orbital_courses WHERE body_id=$1', [s.bodyId]);
+  return { hull, course: r ? asCourse(r) : null, cabins: habitatManifest(s.pyramid, s.stocks, s.climate) };
+}
+async function yard(c: Client, player: string, world: string, building: string) {
+  const planet = await loadOwnedPlanet(c, player, world);
+  if (!(planet.population > 0)) throw denied('No workers can report to the yard.');
+  await assertOffSiege(c, world);
+  const {
+    rows: [facility],
+  } = await c.query(
+    `SELECT b.id FROM buildings b
+ JOIN tech_unlocks t ON t.body_id=b.body_id AND t.node_key=b.key
+ WHERE b.id=$1 AND b.body_id=$2 AND b.key='artificial_planet_yard' AND b.status='active' FOR UPDATE OF b,t`,
+    [building, world],
+  );
+  if (!facility) throw denied('Activate a licensed orbital yard here.');
+  if (!effectiveMask(await governingArchetypes(c, world, player)).has('artificial_planet_yard'))
+    throw new CommandError('mask_denied', 'An Industrialist council is required to build a habitat.');
+  return { planet, hull: await project(c, world, true) };
+}
+
+export function deliverHabitat(
+  pool: pg.Pool,
+  player: string,
+  world: string,
+  offer: OrbitalContribution,
+  clock?: number,
+) {
+  return orbitTransaction(pool, async (c) => {
+    const { planet, hull } = await yard(c, player, world, offer.buildingId);
+    const next = reviewedPayment(hull, { ...offer, node: 'artificial_planet_yard' });
+    if (!next || offer.id !== hull.id || hull.readyAt)
+      throw denied('Review the current hull, its remaining balance and the delivery.');
+    const at = clock ?? Date.now();
+    const { steel, cells, crystal, cores } = offer.delivery;
+    await payCost(
+      c,
+      world,
+      planet.climate,
+      { steel_h: steel, fuel_cells: cells, crystal_any: crystal },
+      at,
+    );
+    await consumeModules(c, world, cores);
+    const built = fullyFunded(next);
+    const ready = built
+      ? new Date(at + Math.max(1, Math.ceil(gameDaysToRealMs(HABITAT.buildingDays, config.TIME_SCALE))))
+      : null;
+    await c.query(
+      `INSERT INTO orbital_projects
+   (body_id,revision,paid_steel,paid_cells,paid_crystal,paid_cores,started_at,ready_at)
+   VALUES ($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT(body_id) DO UPDATE SET
+   revision=excluded.revision, paid_steel=excluded.paid_steel, paid_cells=excluded.paid_cells,
+   paid_crystal=excluded.paid_crystal,paid_cores=excluded.paid_cores,
+   started_at=excluded.started_at, ready_at=excluded.ready_at`,
+      [
+        world,
+        next.revision,
+        next.paid.steel,
+        next.paid.cells,
+        next.paid.crystal,
+        next.paid.cores,
+        built ? new Date(at) : null,
+        ready,
+      ],
+    );
+    await recomputePlanetRates(c, world, at);
+    return project(c, world);
+  });
+}
+
+async function emigrate(c: Client, s: ProductionSnapshot, crew: Pyramid) {
+  const ledger = normalizeDemographicCounters(s.demoCounters);
+  for (const key of ['children', 'actives', 'seniors'] as const) ledger.exodus[key] += crew[key];
+  await c.query(
+    `UPDATE bodies SET population=population-$2,pop_children=pop_children-$3,
+     pop_seniors=pop_seniors-$4,demo_counters=$5 WHERE id=$1`,
+    [s.bodyId, HABITAT.population, crew.children, crew.seniors, ledger],
+  );
+  const { rows: work } = await c.query(
+    `SELECT id,workforce FROM buildings WHERE body_id=$1
+  AND workforce>0 ORDER BY workforce DESC,tile_index,id FOR UPDATE`,
+    [s.bodyId],
+  );
+  let shortage =
+    work.reduce((sum, b) => sum + b.workforce, 0) - Math.floor(s.pyramid.actives - crew.actives);
+  for (const b of work) {
+    if (shortage <= 0) break;
+    const cut = Math.min(shortage, b.workforce);
+    await c.query('UPDATE buildings SET workforce=workforce-$2 WHERE id=$1', [b.id, cut]);
+    shortage -= cut;
+  }
+}
+
+export function launchHabitat(
+  pool: pg.Pool,
+  player: string,
+  world: string,
+  proposal: HabitatLaunch,
+  clock?: number,
+) {
+  return orbitTransaction(
+    pool,
+    async (c) => {
+      const { planet, hull } = await yard(c, player, world, proposal.buildingId);
+      const name = proposal.name.trim();
+      if (!name || name.length > 32 || /[\p{Cc}\p{Cf}]/u.test(name))
+        throw denied('Use 1–32 printable characters for this name.');
+      if (!validDeployment(planet, proposal))
+        throw denied('Choose an empty coordinate within local construction range.');
+      const at = clock ?? Date.now(),
+        date = new Date(at);
+      if (!hull.id || hull.id !== proposal.id || !hull.readyAt || Date.parse(hull.readyAt) > at)
+        throw denied('This hull is not ready to deploy.');
+      await assertClear(c, proposal, proposal, null);
+      const s = await loadProductionSnapshot(c, world, at, { forUpdate: true });
+      if (!s) throw denied('The yard is no longer available.');
+      const { residents: r, supplies, issue } = habitatManifest(s.pyramid, s.stocks, s.climate);
+      if (issue) throw denied(issue);
+      if (
+        r.actives !== proposal.residents.actives ||
+        r.children !== proposal.residents.children ||
+        r.seniors !== proposal.residents.seniors
+      )
+        throw denied('The population has changed. Check the passenger list again.');
+      await payCost(c, world, planet.climate, supplies, at);
+      await emigrate(c, s, r);
+      const seed = planet.seed + ':orbital:' + hull.id;
+      const tiles = new SeededStream(seed, 'living-decks').int(8, 12);
+      const {
+        rows: [created],
+      } = await c.query(
+        `INSERT INTO bodies
+     (body_type,name,x,y,seed,size,climate,quality,tiles,owner_id,is_starter,colonized_at,
+      population,pop_children,pop_seniors,pop_as_of,created_at,free_colonizer_granted,config)
+      VALUES ('planet',$1,$2,$3,$4,$5,$6,$7,$8,$9,false,$10,$11,$12,$13,$10,$10,true,'{"artificial":true}') RETURNING id`,
+        [
+          name,
+          proposal.x,
+          proposal.y,
+          seed,
+          HABITAT.size,
+          HABITAT.climate,
+          HABITAT.grade,
+          tiles,
+          player,
+          date,
+          HABITAT.population,
+          r.children,
+          r.seniors,
+        ],
+      );
+      const habitatId: string = created.id;
+      await c.query(
+        `INSERT INTO buildings(body_id,key,level,tile_index,status,workforce,config,created_at)
+      VALUES ($1,'warehouse',1,0,'active',0,'{"investedPaid":{}}',$2),($1,'spaceport',1,1,'active',0,'{"investedPaid":{}}',$2)`,
+        [habitatId, date],
+      );
+      await c.query(
+        `INSERT INTO tech_unlocks(body_id,node_key,unlocked_at)
+      SELECT $1,unnest($2::text[]),$3`,
+        [habitatId, ['depot', 'spaceport', 'warehouse'], date],
+      );
+      for (const [key, amount] of Object.entries(supplies)) {
+        await c.query('INSERT INTO planet_stock(body_id,resource,amount_t,as_of) VALUES ($1,$2,$3,$4)', [
+          habitatId,
+          key,
+          amount,
+          date,
+        ]);
+      }
+      const {
+        rows: [gate],
+      } = await c.query(
+        `INSERT INTO stargates(a_body_id,b_body_id,owner_id,status,completes_at,created_at)
+      VALUES($1,$2,$3,'active',NULL,$4) RETURNING id`,
+        [world, habitatId, player, date],
+      );
+      await chronicleColony(c, habitatId, player, at);
+      await chronicleGate(c, gate.id, date);
+      await c.query(
+        "UPDATE bodies SET config=coalesce(config,'{}'::jsonb)||jsonb_build_object('orbital_revision',$2::int) WHERE id=$1",
+        [world, hull.revision + 1],
+      );
+      await c.query('DELETE FROM orbital_projects WHERE id=$1', [hull.id]);
+      await recomputePlanetRates(c, world, at);
+      await recomputePlanetRates(c, habitatId, at);
+      return { habitatId, gateId: gate.id as string };
+    },
+    true,
+  );
+}

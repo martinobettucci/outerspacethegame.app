@@ -166,6 +166,39 @@ pnpm test:e2e           # Playwright E2E (starts API + client; DB must be up)
 pnpm build              # build all packages
 ```
 
+The technical suite uses one browser worker, ports 5173/8081 and
+`packages/e2e/test-results/technical`. It owns its servers and uses development
+instrumentation. Stop the interactive server first. The separate keyboard
+and mouse project in `packages/e2e/playwright.proof.ts` uses ports 5183/8082
+and its own named local proof database with instrumentation disabled.
+Both projects start the simulation worker before opening a page. See
+docs/OVERHAUL.md §§O6.1 and O6.13.
+
+Two late-career visits can be reproduced locally. Create a different empty
+development database for each visit and point DATABASE_URL at it on
+localhost. Its name must start with `atg_dev_proof_`. The preparation
+applies migrations and builds real service history. Never use a shared
+game or the demo database here. Keep the same URL and speed for both
+consecutive commands.
+
+```bash
+export ATG_TEST_ENDPOINTS=0 TIME_SCALE=3600
+pnpm --filter @atg/server exec tsx src/db/prepareCareer.ts orbital
+pnpm --filter @atg/e2e exec playwright test --config playwright.proof.ts proof/orbital.play.ts --output=test-results/orbital
+```
+
+This starts with the purchase of the last materials. Sixty game days of
+assembly take 24 minutes at this speed. To inspect deployment and travel
+from an already funded hull, use `orbital standing` in the preparation
+command on a new database. The test discovers the assembly state on
+arrival. Leave the client on the same display while waiting for completion.
+
+For the last census on a different fresh database, use `TIME_SCALE=1`,
+the preparation argument `evacuation`, `proof/evacuation.play.ts` and a
+separate output directory. Both visits begin at the login screen and
+operate the rendered game using the keyboard and mouse. The historical
+preparation is separate from the input-only playthrough.
+
 The comms E2E ("the Silence breaks") drives the seeded demo pair; the ping
 quota is 20/day per player. Use a fresh local test database for repeat runs.
 

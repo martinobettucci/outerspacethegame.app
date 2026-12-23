@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–4 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P2 “Industry”/“Efficiency engine” and §P2.pop; docs/GAME_BOOK.md §9/§10; docs/DESIGN_GUIDE.md §3.2-v2/§3.3/§3.3b/§3.4/§6. */
 /**
@@ -63,6 +64,8 @@ export interface IndustryRate {
 }
 
 export interface RatesInput {
+  /** An orbital platform has neither ore nor trace extraction. */
+  artificial?:boolean;
   /** Gouvernance G ; 0 est le verrou explicite d'un monde sauvage. */
   planetMultiplier: number;
   /** Population totale (fallback de compatibilité des charges démographiques). */
@@ -163,7 +166,7 @@ export function computeRates(input: RatesInput): RatesResult {
       const resource = ind.recipe.slice('extract:'.length) as ResourceId;
       const hasDeposit = (input.deposits[resource] ?? 0) > EMPTY;
       const isTrace = !(resource in input.deposits);
-      if (!hasDeposit && !isTrace) {
+      if (input.artificial || (!hasDeposit && !isTrace)) {
         // Gisement existant mais à sec : à jamais (canon GB §3).
         flows.push({
           buildingId: ind.buildingId,

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-14 | docs/POP_V2_PLAN.md §BD.1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 k | docs/BALANCE_LOG.md Round 14 | docs/DESIGN_SYSTEM_APP.md §14.26 | docs/MANUAL_PLAN.md §10.4 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.2–§O6.5 | docs/DAT.md §14 | docs/GAME_BOOK.md §15/§22 | docs/DESIGN_GUIDE.md §1/§3.2/§10.4 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P2.pop; docs/POP_V2_PLAN.md §BA–§BD; docs/GAME_BOOK.md §10; docs/DESIGN_GUIDE.md §3.2-v2. */
 /**
@@ -372,3 +373,26 @@ export function unemploymentDeathsPerDay(tau: number, pop: number): number {
  * J+21, ~15 % de pertes de grâce — « la vie du colonisateur »).]
  */
 export const STARTER_POP = 350;
+
+/** A natural or sealed colony needs one whole person across all cohorts.
+ * Round-off at the integer boundary is smaller than the storage quantum. */
+export function hasResidents(total:number) {
+  return total>=1-1e-9
+}
+export function boardingCapacity(p:Pyramid):Pyramid{
+ const seats=(n:number)=>Math.max(0,Math.floor(n+1e-9))
+ return {children:seats(p.children),actives:seats(p.actives),seniors:seats(p.seniors)}
+}
+export function settlePyramid(p:Pyramid){
+ const keys=['children','actives','seniors'] as const
+ const ranked=keys.map((key,rank)=>{
+  const raw=Math.max(0,p[key])*1000, base=Math.floor(raw)
+  return {key,base,rank,remainder:raw-base}
+ })
+ const total=Math.round((Math.max(0,p.children)+Math.max(0,p.actives)+Math.max(0,p.seniors))*1000)
+ const left=total-ranked.reduce((n,x)=>n+x.base,0)
+ ranked.sort((a,b)=>Math.abs(a.remainder-b.remainder)<1e-9?a.rank-b.rank:b.remainder-a.remainder)
+ const result:Pyramid={children:0,actives:0,seniors:0}
+ for(const [i,x] of ranked.entries())result[x.key]=(x.base+Number(i<left))/1000
+ return {pyramid:result,population:total/1000}
+}

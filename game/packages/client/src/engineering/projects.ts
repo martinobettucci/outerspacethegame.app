@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
 /** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §1–3 | docs/GAME_BOOK.md §10/§18/§19.3 | docs/DESIGN_GUIDE.md §3.2/§5.1/§13 | docs/SCHEMA.md §076 | docs/DAT.md §14.8 | docs/DESIGN_SYSTEM_APP.md §14.23 | docs/MANUAL_PLAN.md §10.2 */
 import {
   CIVIL_LINES,
@@ -13,8 +14,12 @@ import {
 } from '@atg/shared';
 import type { PlanetDetail } from '../api';
 
-export function projectData(world: PlanetDetail, node: Programme) {
-  const project = world.civil.projects[node];
+export function projectData(
+  world: PlanetDetail,
+  node: Programme,
+  hull?: import('@atg/shared').HabitatProject,
+) {
+  const project = hull ?? world.civil.projects[node];
   const material: ResourceBundle = Object.fromEntries(
     Object.entries(world.stock).map(([id, line]) => [id, line.amount]),
   );

@@ -1,0 +1,211 @@
+/** @spec docs/BACKLOG.md#O6-14 | docs/POP_V2_PLAN.md §BD.1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 k | docs/BALANCE_LOG.md Round 14 | docs/DESIGN_SYSTEM_APP.md §14.26 | docs/MANUAL_PLAN.md §10.4 */
+import { census } from './census';
+import type { Pyramid } from '@atg/shared';
+/** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
+import { useEffect, useRef, useState } from 'react';
+import { HABITAT, CIVIL_LINES, type HabitatProject } from '@atg/shared';
+import type { PlanetDetail } from '../api';
+import { clearance } from './clearance';
+import { lifePanel } from './lifeline';
+import { drawTelegraph } from './telegraph';
+import { stationPlan } from './stationPlan';
+import { projectData } from './projects';
+
+export function chronometer(start: string | null, finish: string | null, now: number) {
+  const t0 = Date.parse(start ?? ''),
+    t1 = Date.parse(finish ?? '');
+  if (!Number.isFinite(t0) || !Number.isFinite(t1) || !(t1 > t0)) return 0;
+  return Math.min(1, Math.max(0, (now - t0) / (t1 - t0)));
+}
+
+export function remainingTime(ms: number) {
+  const total = Math.max(0, Math.ceil(ms / 1000));
+  const groups = [Math.floor(total / 3600) % 24, Math.floor(total / 60) % 60, total % 60];
+  return (
+    (total >= 86400 ? Math.floor(total / 86400) + 'd ' : '') +
+    groups.map((v) => String(v).padStart(2, '0')).join(':')
+  );
+}
+
+export function useClock(on: boolean) {
+  const [clock, set] = useState(Date.now);
+  useEffect(() => {
+    set(Date.now());
+    if (!on) return;
+    const id = setInterval(() => set(Date.now()), 240);
+    document.addEventListener('visibilitychange', wake);
+    function wake() {
+      set(Date.now());
+    }
+    return () => {
+      clearInterval(id);
+      document.removeEventListener('visibilitychange', wake);
+    };
+  }, [on]);
+  return clock;
+}
+
+type Exclusion = { x: number; z: number; radius: number };
+type Screen =
+  | { kind: 'evacuation'; crew: Pyramid }
+  | { kind: 'sweep'; dx: number; dy: number; range: number; near: Exclusion[] }
+  | { kind: 'life'; world: PlanetDetail }
+  | { kind: 'hull'; hull: HabitatProject }
+  | { kind: 'fuel'; available: number; required: number; progress: number | null };
+
+function supply(w: PlanetDetail, key: 'food' | 'water' | 'oxygen') {
+  const line = w.survivalForecasts[key];
+  if (!line || line.ratePerDay >= 0) return null;
+  return Math.max(0, line.amountT / -line.ratePerDay);
+}
+
+export function Instrument(input: Screen) {
+  const latest = useRef(input);
+  latest.current = input;
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const canvas = ref.current,
+      ctx = canvas?.getContext('2d');
+    if (!ctx || !canvas) return;
+    const mode = matchMedia('(prefers-reduced-motion: reduce)');
+    const shape = latest.current.kind;
+    const plan = shape === 'hull' ? stationPlan(ctx) : undefined;
+    if (!plan) {
+      const [w, h] =
+        shape === 'evacuation'
+          ? ([434, 118] as const)
+          : shape === 'sweep'
+            ? ([256, 136] as const)
+            : shape === 'life'
+              ? ([312, 108] as const)
+              : ([360, 76] as const);
+      canvas.width = w * 2;
+      canvas.height = h * 2;
+      ctx.setTransform(2, 0, 0, 2, 0, 0);
+    }
+    let frame = 0,
+      last = -Infinity;
+    function draw(stamp: number) {
+      if (!ctx) return;
+      frame = requestAnimationFrame(draw);
+      if (document.hidden || stamp - last < (mode.matches ? 200 : 50)) return;
+      last = stamp;
+      const t = stamp / 1000,
+        still = mode.matches;
+      const p = latest.current;
+      if (p.kind === 'hull') {
+        const h = p.hull;
+        plan?.tick(t, chronometer(h.startedAt, h.readyAt, Date.now()), still);
+      }
+      // Last sailing has no whole seats left on the planet in any age group.
+      if (p.kind === 'evacuation')
+        census(ctx, 434, 118, t, [0, 0, 0], [p.crew.children, p.crew.actives, p.crew.seniors], still);
+      if (p.kind === 'life')
+        lifePanel(
+          ctx,
+          312,
+          108,
+          t,
+          supply(p.world, 'food'),
+          supply(p.world, 'water'),
+          supply(p.world, 'oxygen'),
+          still,
+        );
+      if (p.kind === 'sweep') clearance(ctx, p.dx, p.dy, p.range, p.near, t, still);
+      if (p.kind === 'fuel')
+        drawTelegraph(ctx, 360, 76, still ? 0 : t, p.available, p.required, p.progress, still, true);
+    }
+    draw(performance.now());
+    return () => cancelAnimationFrame(frame);
+  }, [input.kind]);
+  return <canvas aria-hidden="true" className={'orbit-display orbit-display--' + input.kind} ref={ref} />;
+}
+export function YardDesk({
+  world,
+  site,
+  open,
+  deliver,
+}: {
+  world: PlanetDetail;
+  site: string;
+  open: () => void;
+  deliver: () => void;
+}) {
+  const hull = world.orbital?.hull;
+  const now = useClock(!!hull?.readyAt);
+  if (!hull) return null;
+  const { lines, labels, payable, blocked } = projectData(world, 'artificial_planet_yard', hull);
+  const wait = hull.readyAt ? Date.parse(hull.readyAt) - now : null;
+  const live = world.buildings.some((b) => b.id === site && b.status === 'active');
+  const permit = world.tech.maskAllowed.includes('artificial_planet_yard');
+  const help = !live
+    ? 'Waiting for an active yard.'
+    : !permit
+      ? 'An Industrialist council must authorize the yard.'
+      : wait === null
+        ? 'Only colonizers stored here count. Make more at the spaceport.'
+        : wait > 0
+          ? 'The hull will stay here until you commission it.'
+          : world.orbital?.cabins.issue;
+  return (
+    <section className="orbital-works" aria-label="Orbital yard">
+      <div className="orbital-stamp">
+        <span data-lit={!!hull.id} />
+        Hull assembly <b>{wait === null ? 'Funding' : wait > 0 ? remainingTime(wait) : 'Ready'}</b>
+      </div>
+      <Instrument kind="hull" hull={hull} />
+      {wait === null ? (
+        <div className="orbital-kit">
+          {lines.map((k) => (
+            <div key={k}>
+              <span>{labels[k]}</span>
+              <b>
+                {hull.paid[k].toLocaleString('en-US')} / {hull.total[k].toLocaleString('en-US')}
+              </b>
+              <meter
+                min={0}
+                value={hull.paid[k]}
+                max={hull.total[k]}
+                aria-label={labels[k] + ' delivered'}
+              />
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className="orbital-progress">
+          <progress
+            value={chronometer(hull.startedAt, hull.readyAt, now)}
+            max={1}
+            aria-label="Assembly progress"
+          />
+          <span>
+            {wait > 0 ? 'Ready' : 'Completed'} · {new Date(hull.readyAt!).toLocaleString('en-GB')}
+          </span>
+        </div>
+      )}
+      {help && <p>{help}</p>}
+      {wait === null ? (
+        <>
+          <p>{HABITAT.buildingDays} game days of assembly after full payment.</p>
+          <button
+            type="button"
+            className="project-btn"
+            disabled={!live || !permit || blocked}
+            onClick={deliver}
+          >
+            {CIVIL_LINES.some((k) => payable[k]) ? 'Deliver materials' : 'Inspect bill'}
+          </button>
+        </>
+      ) : (
+        <button
+          type="button"
+          className="project-btn"
+          disabled={!live || !permit || wait > 0}
+          onClick={open}
+        >
+          Prepare deployment
+        </button>
+      )}
+    </section>
+  );
+}

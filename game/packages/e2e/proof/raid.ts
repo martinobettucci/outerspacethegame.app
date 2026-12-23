@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/§O6.13 | docs/DAT.md §14.7 | CLAUDE.md §15/§16 */
+/** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/§O6.13 | docs/DAT.md §14.7 | CLAUDE.md §15/§16 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–O6.3 | docs/DAT.md §14 */
 /** @verifies docs/BACKLOG.md#O4 | docs/COMBAT.md §10–10.1 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17–14.18 | docs/MANUAL_PLAN.md §10 */
 /** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/§O6.3/§O6.10 | docs/COMBAT.md §10–10.1 | docs/MANUAL_PLAN.md §7 */
@@ -26,7 +28,7 @@ export async function conductRaid(
     p.on('console', (m) => {
       if (m.type() === 'error' && !m.text().includes('401 (Unauthorized)')) failures.push(m.text());
     });
-    if (p.url() === 'about:blank') await p.goto('http://localhost:5173/');
+    if (p.url() === 'about:blank') await p.goto('http://localhost:5183/');
     await p.getByLabel('E-mail', { exact: true }).click();
     await p.keyboard.type(email + '@atg.local');
     await p.keyboard.press('Tab');

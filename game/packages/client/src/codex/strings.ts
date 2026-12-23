@@ -1,3 +1,6 @@
+/** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §6 | docs/FLIGHT.md §8/§9 | docs/DAT.md §14.11 | docs/DESIGN_SYSTEM_APP.md §14.27 | docs/MANUAL_PLAN.md §10.5 */
+/** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
+/** @spec docs/BACKLOG.md#O6-14 | docs/POP_V2_PLAN.md §BD.1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 k | docs/BALANCE_LOG.md Round 14 | docs/DESIGN_SYSTEM_APP.md §14.26 | docs/MANUAL_PLAN.md §10.4 */
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3 | docs/BROADCAST.md §1–§7 | docs/SCHEMA.md §074 | docs/DAT.md §14.5 | docs/DESIGN_SYSTEM_APP.md §14.15/§14.21 | docs/MANUAL_PLAN.md §5/§10.1 | docs/OVERHAUL.md §O6.9 */
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.4 | docs/DESIGN_SYSTEM_APP.md §14.16 | docs/MANUAL_PLAN.md §4 */
@@ -81,7 +84,7 @@ export const codexEn = {
     clinic:
       'Illness is an index that climbs the more you exceed a world’s capacity, and an unmedicated population accumulates that pressure faster. A clinic is a separate defence: each level lowers the illness that actually reaches your citizens. Medical supply controls new pressure; the clinic reduces its lethal effect.',
     extinction:
-      'If a colony’s population ever reaches zero, the world goes extinct: it reverts to unclaimed wild space and the governor you installed there is lost. Its buildings, research, stockpiles and deposits all stay in place, though — an extinct world is abandoned, not destroyed, and it can be recolonised later.',
+      'When the three age groups together fall below one resident, a daily census or a final departure releases the world. You lose the colony and its governors die. Buildings, research, supplies and deposits stay for a new expedition. The cabin asks for confirmation before you take the last residents away.',
     exactIntro: 'The fixed schedules and rates:',
     exactAges: 'Age spans (children / actives / seniors), in game-days.',
     exactRation: 'Children and seniors each use this share of an active’s survival ration.',
@@ -128,7 +131,7 @@ export const codexEn = {
     context:
       'This chapter shows the building types available in THIS world’s tech DNA — as your horizons widen, so does the chapter.',
     partial:
-      'With an active level-3 industry, place or upgrade a building, order a hull or fabricate equipment without a deposit. Research still costs the full price up front. Open Active works to check the queue, paid steps and next payment. Each step needs every listed resource, including the crystal of the paying world. A shortage pauses work until supplies return. Losing the machining line pauses work until another can take over. Losing the actual yard or workshop cancels its builds. Demolition refunds a share of the investment already paid.',
+      'With an active level-3 industry, place or upgrade a building, order a hull or fabricate equipment without a deposit. Research is paid up front unless the project offers Review funding. Open Active works to check the queue, paid steps and next payment. Each step needs every listed resource, including the crystal of the paying world. A shortage pauses work until supplies return. Losing the machining line pauses work until another can take over. Losing the actual yard or workshop cancels its builds. Demolition refunds a share of the investment already paid.',
     warehouse:
       'Open a warehouse to see what is physically there. Fabricated items are grouped into engine, armour, fuel, observation, weapon, cargo and accessory bays; stored vehicles keep separate S, M and L vaults. Select a cell and drag the model to inspect it. Use the arrow keys to turn, plus and minus to zoom, and Home to reset the angle. The dossier lists the actions available to you. A portable colonizer travels as cargo and cannot be dismantled.',
     noPlanet: 'Open one of your worlds to browse the building types its tech DNA allows.',
@@ -155,9 +158,11 @@ export const codexEn = {
     pump: 'To carry a reserve, open the hull at your port and load canisters as freight. When stopped, choose Hold and use Supply line. Select this ship or another stopped ship of yours in reach. Match the fuel to its engine. Move the fader, enter a quantity or choose Fit, then pump. Only the amount transferred leaves your cargo.',
     purchase:
       'At a trading world, open Trade to see the local hospitality offers. Carry what the seller asks for in the hold. Set the quantity and flip Direct delivery to feed the tank or crew straight away. Otherwise you need cargo space. Choose Buy, check the destination and maximum cost, then confirm. A price increase cancels the order. The first successful transfer ends initial protection for both Sovereigns.',
+    departure: 'Check the number staying at home. If the remaining age groups total less than one person, Review departure shows who will board and what you will lose. Use Keep the colony to change your manifest. Departures and deaths are counted separately.',
     dailyRation: 'Food and water, tonnes of each per crew member per game day',
     dailyAir: 'Oxygen, tonnes per crew member per game day',
     lineDistance: 'Maximum distance between ships for a supply line, in pc',
+    mobile: 'Use a current chart contact to plot a route to a mobile world. Recheck the course if either berth moves during review. Once you launch, the crew flies to the coordinates you paid for. If the world has moved, you arrive in open space. Select the world again to close even a short gap. The gate follows its endpoint and disperses travellers nearby.',
     crewRequirement: 'Crew required on S / M / L',
     meet: 'Select Ready probe to send a particular instrument from the rack. A stopped probe near a fuel star can refill its spare capacity with Star scoop. Check the hull first. Confirming a fatal scoop loses the probe and all reserves.',
     relays: 'For a rescue, select the tanker in Fleet. Choose Command ship, Send ship, then find your stopped ship under Rendezvous in the destination list. You can also mark wrecks and debris. The course ends at those coordinates even if the contact moves. On arrival, use Systems to anchor, choose the recipient and check its engine type. Set the fader or type the amount to pump. Both ships remain exposed until you finish or cancel. Cancelling delivers the share already pumped.',

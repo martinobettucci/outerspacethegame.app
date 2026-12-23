@@ -452,3 +452,11 @@
 .planet-scene .ls-card-dock[data-fan=true] .ls-construction-card[data-spread=true]+.ls-construction-card{
   margin-left:0;
 }
+
+@media (max-width:1460px) {
+  .planet-scene .planet-plaque:has(.orbit-trigger) {gap:7px}
+  .planet-plaque:has(.orbit-trigger) .back-caption {display:none}
+  .planet-scene .planet-plaque:has(.orbit-trigger) h2 {max-width:24%;font-size:15px!important}
+  .planet-plaque:has(.orbit-trigger)>button:first-of-type {min-width:36px;justify-content:center}
+  .planet-plaque:has(.orbit-trigger) .grace-plaque{max-width:142px}
+}

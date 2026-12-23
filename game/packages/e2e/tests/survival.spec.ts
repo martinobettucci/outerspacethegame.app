@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–9 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P3 “Survival clocks & derelicts”; docs/GAME_BOOK.md §6/§7; docs/DESIGN_GUIDE.md §3.5/§8.8. */
 /**
  * E2E — horloges de survie (GB §6, DG §3.5) : le pilote embarque
@@ -37,9 +38,14 @@ test('survie : jauge, politique de fuite, expiration → derelict', async ({
     await expect(haulerPanel).toBeVisible({ timeout: 1_500 });
   }).toPass({ timeout: 30_000 });
 
-  // Pilote à bord (vraie commande UI) → jauge de survie visible.
-  await haulerPanel.getByRole('button', { name: /Assign pilot/ }).click();
-  await expect(page.getByRole('status')).toContainText('Pilot bound');
+  // Pilote de départ à bord (manifeste) → jauge de survie visible.
+  const manifest = haulerPanel.getByRole('button',{name:/Crew manifest/});
+  await expect(manifest).toContainText('1/1');
+  await manifest.click();
+  const crew = page.getByRole('dialog',{name:/Crew manifest for First hauler/});
+  await expect(crew).toContainText('All stations staffed');
+  await expect(crew).toContainText(/pilot/i);
+  await crew.getByRole('button',{name:'Return to ship'}).click();
   const sv = haulerPanel.getByRole('region', { name: 'Crew survival' });
   await expect(sv).toBeVisible();
   await expect(sv.getByText(/1 crew · 2\.00 food \/ 2\.00 water/)).toBeVisible();

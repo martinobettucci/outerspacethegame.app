@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O6-14 | docs/POP_V2_PLAN.md §BD.1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 k | docs/BALANCE_LOG.md Round 14 | docs/DESIGN_SYSTEM_APP.md §14.26 | docs/MANUAL_PLAN.md §10.4 */
+/** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
 /** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §1–3 | docs/GAME_BOOK.md §10/§18/§19.3 | docs/DESIGN_GUIDE.md §3.2/§5.1/§13 | docs/SCHEMA.md §076 | docs/DAT.md §14.8 | docs/DESIGN_SYSTEM_APP.md §14.23 | docs/MANUAL_PLAN.md §10.2 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/§O6.3/§O6.10 | docs/COMBAT.md §10–10.1 | docs/MANUAL_PLAN.md §7 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/§O6.6–§O6.7 | docs/MASTER_PLAN.md §W7 | docs/DESIGN_GUIDE.md §3/§5/§9.3/§17/§19 */
@@ -227,7 +229,7 @@ export class Settlement {
     ];
     console.log(JSON.stringify({
       career: this.logName, phase, elapsedGameDays: +this.age.toFixed(2),
-      residents: Math.floor(s.population), employed: s.workforceAssigned, available: s.workforceAssignable,
+      residents: Math.floor(s.population), modeled:s.population, embarkable:s.embarkable, employed: s.workforceAssigned, available: s.workforceAssignable,
       birthsPerDay: +s.demographics.birthsPerDay.toFixed(2), housing: s.demographics.residentialLevel,
       maxResidents: s.popCap, illness: +s.illness.toFixed(3),
       storageT: s.storageUsedT, capacityT: s.storageCapT,
@@ -531,7 +533,7 @@ export async function beginLocalCareer(
       }
       // A completion can schedule a stock or wear edge before another
       // already-pending event. Keep chronological order during catch-up.
-      const result = await processDueEvents(pool, supervisedEvents(), { nowMs: untilMs, batchSize: 1 });
+      const result = await processDueEvents(pool, supervisedEvents(), { nowMs: untilMs, batchSize: 48 });
       if (result.failed) throw new Error(`Unsettled events in ${career.displayName} history.`);
       clock = untilMs;
     },

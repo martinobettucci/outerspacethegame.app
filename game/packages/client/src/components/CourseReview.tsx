@@ -1,3 +1,6 @@
+/** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §6 | docs/FLIGHT.md §8/§9 | docs/DAT.md §14.11 | docs/DESIGN_SYSTEM_APP.md §14.27 | docs/MANUAL_PLAN.md §10.5 */
+import { samePosition } from '@atg/shared';
+/** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.5 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §13 | docs/DESIGN_GUIDE.md §8.1 | docs/GAME_BOOK.md §12 | docs/MANUAL_PLAN.md §4 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §12 | docs/DESIGN_GUIDE.md §8.1–8.4 | docs/OVERHAUL.md §O6.5 | docs/DAT.md §14 */
@@ -72,6 +75,9 @@ export function CourseReview({
     if (!busy) back();
   });
   const body = bodies.find((b) => b.id === target.id);
+  const [start] = useState(() => ({ x: ship.x, y: ship.y, host: ship.followShipId }));
+  const changedOrigin = start.host !== ship.followShipId || (!start.host && !samePosition(ship, start));
+  const changedTarget = !!target.id && (!body || !samePosition(target, body));
   const guests = fleet.filter((o) => o.followShipId === ship.id);
   const escorts = guests.filter((s) => s.status === 'hovering').length;
   const passengers = guests.filter((s) => s.settlers > 0);
@@ -117,9 +123,9 @@ export function CourseReview({
   const loading = !!port && reservoir === null && !unknown;
   const blocked = enRoute
     ? 'Wait for the carrier to deliver its passengers before leaving.'
-    : expired
+    : expired || changedOrigin || changedTarget
       ? 'Contact lost or moved. Adjust the course to select a new position.'
-      : pc < 0.5
+      : pc <= 1e-9 || (pc < 0.5 && !(ship.status === 'idle' && !ship.followShipId && body?.artificial))
         ? 'Choose a more distant point.'
         : target.x < 0 || target.y < 0 || target.x >= UNIVERSE_SIZE_PC || target.y >= UNIVERSE_SIZE_PC
           ? 'Outside the navigable sector.'
@@ -324,6 +330,12 @@ export function CourseReview({
         <p>Interception possible. Estimates exclude pickups, stasis and undiscovered fields.</p>
         {target.beacon && !expired && (
           <p className="course-fix">Fixed coordinates · No pursuit or automatic transfer on arrival.</p>
+        )}
+        {body?.artificial && (
+          <p className="course-fix">
+            Mobile habitat · Flight ends at the original fix. If the habitat moves, approach again before
+            docking or using its gate.
+          </p>
         )}
         {blocked && (
           <p role="status" data-alert>

@@ -307,3 +307,28 @@
     monospace;
   text-shadow: var(--phosphor-amber);
 }
+/** @spec docs/BACKLOG.md#O6-14 | docs/POP_V2_PLAN.md §BD.1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 k | docs/BALANCE_LOG.md Round 14 | docs/DESIGN_SYSTEM_APP.md §14.26 | docs/MANUAL_PLAN.md §10.4 */
+.departure-modal.project-ledger {
+  width: min(486px, 90vw);
+}
+.departure-modal header svg {
+  color: #ffb575;
+}
+.departure-modal .project-confirm {
+  color: #ffc49c;
+  border-color: #da8455;
+}
+.departure-modal .project-terms {
+  margin: 18px 0;
+}
+
+.departure-modal .orbit-display--evacuation {
+  width: 100%;
+  margin-top: 16px;
+  display: block;
+  aspect-ratio: 434/118;
+  height: auto;
+}
+.departure-modal .project-confirm .project-seal {
+  flex-shrink: 0;
+}

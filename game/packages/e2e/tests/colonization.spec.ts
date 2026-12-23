@@ -1,3 +1,5 @@
+import { takeColonizer,transportCrew } from './lib.js'
+/** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/§O6.13 | docs/DAT.md §14.7 | CLAUDE.md §15/§16 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P3 “Settlers & colonization”; docs/GAME_BOOK.md §12/§19; docs/DESIGN_GUIDE.md §3.2-v2/§12. */
 /**
  * E2E — colonisation (GB §19/§14/§12, DG §12/§3.2/§10.3) : le parcours
@@ -116,6 +118,8 @@ test('colonisation : de la première colonie à la deuxième planète', async ({
 
   // colony_program : un PROGRAMME (jamais masqué), déverrouillé depuis la
   // section Programs de la barre latérale.
+  await page.keyboard.press('Escape')
+  await expect(panel).toBeHidden()
   const programs = page.getByRole('region', { name: 'Programs' });
   await programs.scrollIntoViewIfNeeded();
   await expect(async () => {
@@ -124,7 +128,7 @@ test('colonisation : de la première colonie à la deuxième planète', async ({
       await btn.click().catch(() => undefined);
     }
     await expect(
-      programs.getByText(/Unlocked — colony fittings enabled/),
+      programs.getByText(/This world has issued its free colonizer/),
     ).toBeVisible({ timeout: 3_000 });
   }).toPass({ timeout: 30_000 });
 
@@ -154,7 +158,8 @@ test('colonisation : de la première colonie à la deuxième planète', async ({
     )
     .toBe('docked');
 
-  // 5. Panneau de l'Arche : pilote, kit, settlers.
+  // 5. Un équipage complet et un véritable module de colonisation.
+  await transportCrew(page)
   await rail.getByRole('button', { name: 'Galaxy' }).click();
   await expect(page.getByTestId('galaxy-canvas')).toBeVisible();
   await page.waitForTimeout(1500);
@@ -174,17 +179,28 @@ test('colonisation : de la première colonie à la deuxième planète', async ({
     await expect(arkPanel).toBeVisible({ timeout: 1_500 });
   }).toPass({ timeout: 40_000 });
 
-  await arkPanel.getByRole('button', { name: /Assign pilot/ }).click();
-  await expect(page.getByRole('status')).toContainText('Pilot bound to the hull');
-  await arkPanel.getByRole('button', { name: 'Fit colony kit' }).click();
-  await expect(page.getByRole('status')).toContainText('Colony kit fitted');
-  await expect(arkPanel.getByText('Colony kit', { exact: true })).toBeVisible();
+  await arkPanel.getByRole('button',{name:/Crew manifest/}).click()
+  const roster=page.getByRole('dialog',{name:/Crew manifest/})
+  for(let n=3;n>0;n--){
+    const candidates=roster.locator('.crew-list').getByRole('button')
+    await expect(candidates).toHaveCount(n)
+    await candidates.first().click()
+    await roster.getByRole('button',{name:'Assign crew'}).click()
+  }
+  await expect(roster).toContainText('All stations staffed')
+  await roster.getByRole('button',{name:'Return to ship'}).click()
+  await arkPanel.getByRole('button',{name:'Refuel',exact:true}).click()
+  await expect(page.locator('.galaxy-notice')).toContainText('Tank refueled.')
+  await arkPanel.getByRole('button',{name:'Provision',exact:true}).click()
+  await expect(page.locator('.galaxy-notice')).toContainText('Loaded · Food')
+  await arkPanel.getByRole('button',{name:'Load colonizer',exact:true}).click()
+  await expect(arkPanel.getByText('Colonizer aboard')).toBeVisible()
   await arkPanel.getByRole('spinbutton', { name: 'Settlers — Children' }).fill('60');
   await arkPanel.getByRole('spinbutton', { name: 'Settlers — Actives' }).fill('180');
   await arkPanel.getByRole('spinbutton', { name: 'Settlers — Seniors' }).fill('60');
   await arkPanel.getByRole('button', { name: 'Embark', exact: true }).click();
-  await expect(page.getByRole('status')).toContainText('Settlers transferred.');
-  await expect(arkPanel.getByText(/Settlers — 300\/800/)).toBeVisible();
+  await expect(page.locator('.galaxy-notice')).toContainText('Settlers transferred.')
+  await expect(arkPanel).toContainText('300/800')
   await expect(
     arkPanel.getByRole('group', {
       name: 'Manifest by age: C 60, A 180, S 60',
@@ -218,7 +234,8 @@ test('colonisation : de la première colonie à la deuxième planète', async ({
   await arkPanel.getByRole('button', { name: 'Send ship' }).click();
   // Sélecteur de destination (mode ciblage) : robuste au cadrage caméra.
   await page.getByLabel('Choose destination').selectOption(`body:${wild!.id}`);
-  await expect(page.getByRole('status')).toContainText('Course plotted.', {
+  await page.getByRole('dialog',{name:'Review course'}).getByRole('button',{name:'Launch'}).click()
+  await expect(page.locator('.galaxy-notice')).toContainText('Course plotted.', {
     timeout: 10_000,
   });
 
@@ -250,7 +267,8 @@ test('colonisation : de la première colonie à la deuxième planète', async ({
   }).toPass({ timeout: 40_000 });
   await shot(page, 'col-03-hovering-wild');
   await arkPanel.getByRole('button', { name: 'Colonize', exact: true }).click();
-  await expect(page.getByRole('status')).toContainText('Colony ship landed');
+  await page.getByRole('button',{name:'Confirm establishment'}).click()
+  await expect(page.getByText(/Establishing colony/).first()).toBeVisible()
   await expect(arkPanel.getByText(/Establishing colony/)).toBeVisible({
     timeout: 10_000,
   });
@@ -366,7 +384,19 @@ test('colonisation : de la première colonie à la deuxième planète', async ({
       { timeout: 40_000 },
     )
     .toBe('docked');
-  expect((await page.request.post(`/api/ships/${phoenixId}/colony-kit`)).ok()).toBe(true);
+  await transportCrew(page,phoenixId)
+  // The second voyage must pay for its own module. Use the actual
+  // survey-derived bill even when neither mineral is ore.
+  const home=await page.request.get(`/api/planets/${planetId}`).then(r=>r.json())
+  expect(home.colony.stored).toBe(0)
+  for(const [resource,tons] of Object.entries(home.colony.cost)){
+    const supply=await page.request.post('/api/test/grant',{data:{planetId,resource,tons}})
+    expect(supply.ok()).toBe(true)
+  }
+  const made=await page.request.post(`/api/planets/${planetId}/items`,{data:{itemKey:'colonizer'}})
+  expect(made.ok(),await made.text()).toBe(true)
+  await expect.poll(async()=>(await page.request.get(`/api/planets/${planetId}`).then(r=>r.json())).colony.stored,{timeout:45000}).toBe(1)
+  await takeColonizer(page,phoenixId)
   const secondManifest = { children: 40, actives: 120, seniors: 40 };
   const loaded = await page.request.post(`/api/ships/${phoenixId}/settlers`, {
     data: { ...secondManifest, direction: 'embark' },
@@ -404,7 +434,8 @@ test('colonisation : de la première colonie à la deuxième planète', async ({
   ).toBeVisible();
   await shot(page, 'col-06-extinct-recolonization-ready');
   await phoenixPanel.getByRole('button', { name: 'Colonize', exact: true }).click();
-  await expect(page.getByRole('status')).toContainText('Colony ship landed');
+  await page.getByRole('button',{name:'Confirm establishment'}).click()
+  await expect(page.getByText(/Establishing colony/).first()).toBeVisible()
   await expect
     .poll(
       async () => {

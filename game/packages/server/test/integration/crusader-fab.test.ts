@@ -1,3 +1,5 @@
+/** @verifies docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §6 | docs/FLIGHT.md §8/§9 | docs/DAT.md §14.11 | docs/DESIGN_SYSTEM_APP.md §14.27 | docs/MANUAL_PLAN.md §10.5 */
+import {config} from '../../src/config.js'
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–9 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @verifies This test file verifies: docs/MASTER_PLAN.md §W8 (W8e); JOURNAL 2026-07-22 (plan W8e persisté); docs/SCHEMA.md (migration 038). */
@@ -265,7 +267,7 @@ describe('Mobile berth continuity',()=>{
     await readyTestHull(pool,crusaderId);
     const t=Date.now();
     const x=Number(host.x),y=Number(host.y);
-    const { arrivesAt }=await moveShip(pool,owner,crusaderId,{x:x+24,y},{nowMs:t,timeScale:1});
+    const { arrivesAt }=await moveShip(pool,owner,crusaderId,{x:x+24,y},{nowMs:t,timeScale:config.TIME_SCALE});
     const middle=(t+arrivesAt.getTime())/2;
     const atSea=await fleet(pool,owner,middle);
     for(const id of [crusaderId,docked,overflow]){
@@ -275,7 +277,7 @@ describe('Mobile berth continuity',()=>{
     await expect(transferFuel(pool,owner,guestId,{toShipId:docked,units:1,nowMs:middle})).rejects.toThrow(/carrier to stop/);
     await undockFromCrusader(pool,owner,docked,{nowMs:middle});
     expect(Number((await ship(docked)).x)).toBeCloseTo(x+12,6);
-    await moveShip(pool,owner,overflow,{x:x+18,y},{nowMs:middle,timeScale:1});
+    await moveShip(pool,owner,overflow,{x:x+18,y},{nowMs:middle,timeScale:config.TIME_SCALE});
     const detached=await ship(overflow);
     expect(detached.follow_ship_id).toBeNull();
     expect(Number(detached.origin_x)).toBeCloseTo(x+12,6);

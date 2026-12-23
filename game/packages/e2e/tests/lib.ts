@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/§O6.13 | docs/DAT.md §14.7 | CLAUDE.md §15/§16 */
 /** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–3 | docs/DAT.md §14 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §1/§19 */
 /** @spec All declarations and algorithms in this file implement: CLAUDE.md §15/§16; docs/DAT.md §6. */
 /**
@@ -7,7 +8,7 @@
  * et poses vérifiées par l'ÉTAT de l'API — jamais par une notice.
  */
 import { expect, type Locator, type Page } from '@playwright/test';
-import { planetTechAvailability, SeededStream } from '@atg/shared';
+import { GEAR, planetTechAvailability, SeededStream } from '@atg/shared';
 import { mkdirSync } from 'node:fs';
 
 export const CAPTURES = new URL('../captures/', import.meta.url).pathname;
@@ -213,6 +214,25 @@ export async function boardHelpers(
     return d.buildings.some((b) => b.key === key);
   };
 
+  // A building on the near tile may occlude the ground behind it.
+  // Navigate the same surface targets as a keyboard player. Tests of
+  // picking and camera geometry still click their own ground coordinates.
+  const activateTile=async(tile:readonly [number,number])=>{
+    const i=Array.from({length:detail0.tiles},(_,index)=>tilePx(index))
+      .findIndex(([x,y])=>x===tile[0]&&y===tile[1])
+    if(i<0)throw Error('Tile does not belong to this board')
+    const point=page.getByRole('button',{name:new RegExp('^Tile '+(i+1)+' — ')})
+    await expect(point).toBeAttached({timeout:4000})
+    for(let n=0;n<124;n++){
+      if(await point.and(page.locator(':focus')).count()){
+        await page.keyboard.press('Enter')
+        return
+      }
+      await page.keyboard.press('Tab')
+    }
+    throw Error('Cannot reach map tile '+(i+1)+' by keyboard')
+  }
+
   // Pose vérifiée par l'ÉTAT (API), jamais par la notice : le texte
   // « Construction started. » persiste d'une pose à l'autre et un clic
   // tombé pendant la reconstruction du plateau passerait inaperçu.
@@ -228,7 +248,7 @@ export async function boardHelpers(
         if ((await btn.getAttribute('aria-pressed')) !== 'true') {
           await btn.click().catch(() => undefined);
         }
-        await page.mouse.click(tile[0], tile[1]);
+        await activateTile(tile);
         await page.waitForTimeout(400);
       }
       expect(await hasBuilding(key)).toBe(true);
@@ -237,7 +257,7 @@ export async function boardHelpers(
 
   const openPanel = async (tile: readonly [number, number], text: RegExp) => {
     await expect(async () => {
-      await page.mouse.click(tile[0], tile[1]);
+      await activateTile(tile);
       await expect(panel.getByText(text)).toBeVisible({ timeout: 2_000 });
     }).toPass({ timeout: 40_000 });
   };
@@ -257,6 +277,15 @@ export async function installRigViaPipeline(
   shipId: string,
   itemKey: string,
 ): Promise<void> {
+  const before=await page.request.get('/api/npcs').then(r=>r.json()) as {npcs:{id:string;boundHostId:string|null}[]}
+  const occupants=before.npcs.filter(n=>n.boundHostId===shipId)
+  const gear=GEAR[itemKey]
+  if(!gear)throw Error('Unknown fitting '+itemKey)
+  // Installation consumes real material in addition to the item.
+  for(const [resource,tons] of Object.entries(gear.installCost)){
+    const payment=await page.request.post('/api/test/grant',{data:{planetId,resource,tons}})
+    if(!payment.ok())throw Error('Installation stock: '+await payment.text())
+  }
   const g = await page.request.post('/api/test/grant-item', {
     data: { planetId, itemKey },
   });
@@ -297,6 +326,12 @@ export async function installRigViaPipeline(
       { timeout: 60_000 },
     )
     .toBe(true);
+  // Storage releases its crew. Restore the original operators before
+  // deployment, leaving an initially empty hull uncrewed.
+  for(const npc of occupants){
+    const boarded=await page.request.post(`/api/ships/${shipId}/crew`,{data:{npcId:npc.id}})
+    if(!boarded.ok())throw Error('Refit crew: '+await boarded.text())
+  }
   const ret = await page.request.post(`/api/ships/${shipId}/retrieve`);
   if (!ret.ok()) throw new Error(`retrieve: ${await ret.text()}`);
   await expect
@@ -310,4 +345,26 @@ export async function installRigViaPipeline(
       { timeout: 60_000 },
     )
     .toBe('docked');
+}
+
+/** Instrumented suite only. Supply three available specialist berths.
+ * The initial cargo pilot remains on the original ship. */
+export async function transportCrew(page:Page,shipId?:string){
+  for(const role of ['pilot','engineer','scientist']){
+    const hire=await page.request.post('/api/test/grant-npc',{data:{role,rarity:'rare'}})
+    expect(hire.ok(),await hire.text()).toBe(true)
+    if(shipId){
+      const {npcId}=await hire.json()
+      const assignment=await page.request.post(`/api/ships/${shipId}/crew`,{data:{npcId}})
+      expect(assignment.ok(),await assignment.text()).toBe(true)
+    }
+  }
+}
+
+export async function takeColonizer(page:Page,shipId:string){
+  const provisions=await page.request.post(`/api/ships/${shipId}/provision`)
+  expect(provisions.ok(),await provisions.text()).toBe(true)
+  const cargo=await page.request.post(`/api/ships/${shipId}/item-cargo`,{data:{itemKey:'colonizer',direction:'load'}})
+  expect(cargo.ok(),await cargo.text()).toBe(true)
+  expect((await cargo.json()).itemCargo).toContain('colonizer')
 }
