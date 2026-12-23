@@ -73,3 +73,136 @@ Use case: stylized-concept. A still frame from an original ambitious epic live-a
 Served from `game/packages/client/public/generated/erosion.webp` · built-in image generation, WebP quality 91.
 
 Create a game texture, square, extremely detailed PBR wear and tear mask for an aging industrial aviation hull. This is a technical map. Seamlessly tileable photographic grayscale macro close-up of unpainted metal with tiny chipped paint scratches, little abrasion patches, shallow pitted streaks and restrained white speckling on DARK graphite charcoal. Uniformly filled edge to edge, absolute flat orthographic scan, no perspective, no direction of lighting, no seams or large shapes, no corners or vignettes or borders. Aim for 87 percent of the surface at luma 25 to 48 out of 255, some stormy patches and speckle around 60 to 100 and only about 2 percent fine scratches and pockmarks in pale near-white. Uneven distributed wear clustered like realistic velvety patina on imperfect metal. Natural inclined delicate long and short score marks and tiny chips in abrasion clusters, extremely fine authentic surface grain. Strict grayscale. Do not draw any motifs, panels, bolts, logos, text, letters, symbols, rectangles, borders or objects. This whole square is one single flat material sample for use as a tiling channel map.
+
+## plating-normal
+
+Served from `game/packages/client/public/generated/plating-normal.webp` · built-in image generation, lossless WebP for linear data.
+
+Use case: precise asset texture conversion for a 3D game. Edit the attached square source material scan in place, keeping EXACT same texel positions, UVs and scale. Convert THIS input into a textbook tangent space PBR surface normal map, OpenGL convention (+Y up), mostly uniform #8080ff periwinkle blue with precise red, green, purple, magenta and cyan tangent-vector gradient shifts on small machined edges, beveled seams, tiny recessed scratches and vents. R and G channels encode signed horizontal and vertical normal components. Blue is the positive Z component. Flat faces MUST be #8080ff violet-blue. No black shadow, no white, no gray, no source albedo visible. The output is ONE square 1:1 texture map covering the entire frame; it must register with the entire reference edge to edge, preserve each tiny detail, joint and scratch at the identical location, no rotation, reposition, replacement, crop, mirroring, gridding, perspective, text, key, borders or lighting. Preserve tile continuity. This is data for the exact attached PBR material in a real renderer.
+
+## plating-height
+
+Served from `game/packages/client/public/generated/plating-height.webp` · built-in image generation, lossless WebP for linear data.
+
+Use case: precise asset texture conversion for a 3D game. Edit the attached square source material scan in place, keeping EXACT same texel positions, UVs and scale. Convert THIS input into a pure grayscale PBR height bump map (single channel displacement relief data). True elevation only. Flat outer panel faces 72% white, beveled edges with a very slim smooth falloff towards deep dark engraved panel seams. Bolts and small raised trim 82% white, large recesses and vent openings dark, pipes medium gray, fine irregular grain in midgray. No normals colors, no tint. The output is ONE square 1:1 texture map covering the entire frame; it must register with the entire reference edge to edge, preserve each tiny detail, joint and scratch at the identical location, no rotation, reposition, replacement, crop, mirroring, gridding, perspective, text, key, borders or lighting. Preserve tile continuity. This is data for the exact attached PBR material in a real renderer.
+
+## service-panels-normal
+
+Served from `game/packages/client/public/generated/service-panels-normal.webp` · built-in image generation, lossless WebP for linear data.
+
+Use case: precise asset texture conversion for a 3D game. Edit the attached square source material scan in place, keeping EXACT same texel positions, UVs and scale. Convert THIS input into a textbook tangent space PBR surface normal map, OpenGL convention (+Y up), mostly uniform #8080ff periwinkle blue with precise red, green, purple, magenta and cyan tangent-vector gradient shifts on small machined edges, beveled seams, tiny recessed scratches and vents. R and G channels encode signed horizontal and vertical normal components. Blue is the positive Z component. Flat faces MUST be #8080ff violet-blue. No black shadow, no white, no gray, no source albedo visible. The output is ONE square 1:1 texture map covering the entire frame; it must register with the entire reference edge to edge, preserve each tiny detail, joint and scratch at the identical location, no rotation, reposition, replacement, crop, mirroring, gridding, perspective, text, key, borders or lighting. Preserve tile continuity. This is data for the exact attached PBR material in a real renderer.
+
+## service-panels-height
+
+Served from `game/packages/client/public/generated/service-panels-height.webp` · built-in image generation, lossless WebP for linear data.
+
+Use case: precise asset texture conversion for a 3D game. Edit the attached square source material scan in place, keeping EXACT same texel positions, UVs and scale. Convert THIS input into a pure grayscale PBR height bump map (single channel displacement relief data). True elevation only. Flat outer panel faces 72% white, beveled edges with a very slim smooth falloff towards deep dark engraved panel seams. Bolts and small raised trim 82% white, large recesses and vent openings dark, pipes medium gray, fine irregular grain in midgray. No normals colors, no tint. The output is ONE square 1:1 texture map covering the entire frame; it must register with the entire reference edge to edge, preserve each tiny detail, joint and scratch at the identical location, no rotation, reposition, replacement, crop, mirroring, gridding, perspective, text, key, borders or lighting. Preserve tile continuity. This is data for the exact attached PBR material in a real renderer.
+
+## brushed-metal-normal
+
+Served from `game/packages/client/public/generated/brushed-metal-normal.webp` · built-in image generation, lossless WebP for linear data.
+
+Use case: precise asset texture conversion for a 3D game. Edit the attached square source material scan in place, keeping EXACT same texel positions, UVs and scale. Convert THIS input into a textbook tangent space PBR surface normal map, OpenGL convention (+Y up), mostly uniform #8080ff periwinkle blue with precise red, green, purple, magenta and cyan tangent-vector gradient shifts on small machined edges, beveled seams, tiny recessed scratches and vents. R and G channels encode signed horizontal and vertical normal components. Blue is the positive Z component. Flat faces MUST be #8080ff violet-blue. No black shadow, no white, no gray, no source albedo visible. The output is ONE square 1:1 texture map covering the entire frame; it must register with the entire reference edge to edge, preserve each tiny detail, joint and scratch at the identical location, no rotation, reposition, replacement, crop, mirroring, gridding, perspective, text, key, borders or lighting. Preserve tile continuity. This is data for the exact attached PBR material in a real renderer.
+
+## brushed-metal-height
+
+Served from `game/packages/client/public/generated/brushed-metal-height.webp` · built-in image generation, lossless WebP for linear data.
+
+Use case: precise asset texture conversion for a 3D game. Edit the attached square source material scan in place, keeping EXACT same texel positions, UVs and scale. Convert THIS input into a pure grayscale PBR height bump map (single channel displacement relief data). True elevation only. Flat outer panel faces 72% white, beveled edges with a very slim smooth falloff towards deep dark engraved panel seams. Bolts and small raised trim 82% white, large recesses and vent openings dark, pipes medium gray, fine irregular grain in midgray. No normals colors, no tint. The output is ONE square 1:1 texture map covering the entire frame; it must register with the entire reference edge to edge, preserve each tiny detail, joint and scratch at the identical location, no rotation, reposition, replacement, crop, mirroring, gridding, perspective, text, key, borders or lighting. Preserve tile continuity. This is data for the exact attached PBR material in a real renderer.
+
+## ground-temperate
+
+Served from `game/packages/client/public/generated/ground-temperate.webp` · built-in image generation, WebP quality 91.
+
+A high-end PBR terrain material scan as used by an award-winning realistic open world AAA video game. Purpose is diffuse albedo map of lush well drained deep olive green moss and soft creeping alien lichens on warm umber humus with streaks of damp soil, scattered quartz pebbles, tiny pale sun bleached tufts of grass, a few hints of rusty orange spores, emerald grassy meadows with irregular tiny vegetation patches, overall mid forest green. Very fine industry photogrammetry quality, clear read when close up, believable and natural, grounded saturated earth pigments, midtone exposure. Ultra-detailed 4 meter wide swatch of continuous terrain, perfectly orthographic vertical top-down satellite macro, neutral flat diffuse light without shadows or sky. SEAMLESS SQUARE TILE, 1:1, flowing uninterrupted across every boundary. Uninterrupted material edge to edge, unlit base color, no perspective, no buildings, no objects, no roads or structures, no vignetting or lighting gradients. Avoid distinct focal point or recognizable repeating features. No UI, no color chips, no frame, no divisions, no typography.
+
+## ground-cold
+
+Served from `game/packages/client/public/generated/ground-cold.webp` · built-in image generation, WebP quality 91.
+
+A high-end PBR terrain material scan as used by an award-winning realistic open world AAA video game. Purpose is diffuse albedo map of an offworld tundra of indigo grey slate with irregular thin broken crusts of weathered translucent storm blue glacier ice and small wind swept snowdrifts, delicate compressed sparkling white frost crystals, patches of frost worn steel-grey rock rubble and intricate dark geological fissures, patches of very pale cyan gas trapped under ice. Very fine industry photogrammetry quality, clear read when close up, believable and natural, grounded saturated earth pigments, midtone exposure. Ultra-detailed 4 meter wide swatch of continuous terrain, perfectly orthographic vertical top-down satellite macro, neutral flat diffuse light without shadows or sky. SEAMLESS SQUARE TILE, 1:1, flowing uninterrupted across every boundary. Uninterrupted material edge to edge, unlit base color, no perspective, no buildings, no objects, no roads or structures, no vignetting or lighting gradients. Avoid distinct focal point or recognizable repeating features. No UI, no color chips, no frame, no divisions, no typography.
+
+## ground-hot
+
+Served from `game/packages/client/public/generated/ground-hot.webp` · built-in image generation, WebP quality 91.
+
+A high-end PBR terrain material scan as used by an award-winning realistic open world AAA video game. Purpose is diffuse albedo map of sun baked rusty orange ochre clay and Martian sand, deep charcoal basalt striations and very small porous pumice stones freckled with burnt sienna volcanic rock, hairline lava filled fissures with a trace of molten golden warmth deep inside, recently cooling basalt sand and flat sand ripples following strong winds on a volcanic exoplanet. Overall copper terracotta climate.. Very fine industry photogrammetry quality, clear read when close up, believable and natural, grounded saturated earth pigments, midtone exposure. Ultra-detailed 4 meter wide swatch of continuous terrain, perfectly orthographic vertical top-down satellite macro, neutral flat diffuse light without shadows or sky. SEAMLESS SQUARE TILE, 1:1, flowing uninterrupted across every boundary. Uninterrupted material edge to edge, unlit base color, no perspective, no buildings, no objects, no roads or structures, no vignetting or lighting gradients. Avoid distinct focal point or recognizable repeating features. No UI, no color chips, no frame, no divisions, no typography.
+
+## ground-poison
+
+Served from `game/packages/client/public/generated/ground-poison.webp` · built-in image generation, WebP quality 91.
+
+A high-end PBR terrain material scan as used by an award-winning realistic open world AAA video game. Purpose is diffuse albedo map of alien sulfurous acidic salt crystals with sparse pale citron sulphur blooms on deep midnight violet purple shale and graphite stone mud. Weathered, subtle mint turquoise copper patina branching deposits, clustered lime green mineral efflorescence and tiny luminous algae filaments in wet channels. Overall rich dark plum, green and muted yellow. Realistic macro photography of a hostile and poisonous alien planet. Very fine industry photogrammetry quality, clear read when close up, believable and natural, grounded saturated earth pigments, midtone exposure. Ultra-detailed 4 meter wide swatch of continuous terrain, perfectly orthographic vertical top-down satellite macro, neutral flat diffuse light without shadows or sky. SEAMLESS SQUARE TILE, 1:1, flowing uninterrupted across every boundary. Uninterrupted material edge to edge, unlit base color, no perspective, no buildings, no objects, no roads or structures, no vignetting or lighting gradients. Avoid distinct focal point or recognizable repeating features. No UI, no color chips, no frame, no divisions, no typography.
+
+## ground-temperate-normal
+
+Served from `game/packages/client/public/generated/ground-temperate-normal.webp` · built-in image generation, lossless WebP for linear data.
+
+Edit the attached seamless terrain material scan in place, keeping EXACT same texel positions, UVs and scale. Convert THIS input into a textbook tangent space PBR surface normal map, OpenGL convention (+Y up), mostly uniform #8080ff periwinkle blue with precise red, green, purple, magenta and cyan tangent-vector gradient shifts on all the changes of surface altitude. R and G channels encode signed horizontal and vertical normal components. Blue is the positive Z component. Flat faces MUST be #8080ff violet-blue. No black shadow, no white, no gray, no source albedo visible. The output is ONE square 1:1 texture map covering the entire frame; it must register with the entire reference edge to edge, preserve each tiny detail at the identical location, no rotation, reposition, replacement, crop, mirroring, gridding, perspective, text, key, borders or lighting. Preserve tile continuity. This is data for the exact attached PBR material in a real renderer.
+
+## ground-temperate-height
+
+Served from `game/packages/client/public/generated/ground-temperate-height.webp` · built-in image generation, lossless WebP for linear data.
+
+Edit the attached seamless terrain material scan in place, keeping EXACT same texel positions, UVs and scale. Convert THIS input into a pure grayscale PBR height bump map (single channel displacement relief data). True elevation only. Average surface mid-gray, smooth low frequency variation, larger raised stone, mineral and vegetation shapes and gravel crests light grey, deep crevices dark. No normal colors, no tint. The output is ONE square 1:1 texture map covering the entire frame; it must register with the entire reference edge to edge, preserve each tiny detail at the identical location, no rotation, reposition, replacement, crop, mirroring, gridding, perspective, text, key, borders or lighting. Preserve tile continuity. This is data for the exact attached PBR material in a real renderer.
+
+## ground-cold-normal
+
+Served from `game/packages/client/public/generated/ground-cold-normal.webp` · built-in image generation, lossless WebP for linear data.
+
+Edit the attached seamless terrain material scan in place, keeping EXACT same texel positions, UVs and scale. Convert THIS input into a textbook tangent space PBR surface normal map, OpenGL convention (+Y up), mostly uniform #8080ff periwinkle blue with precise red, green, purple, magenta and cyan tangent-vector gradient shifts on all the changes of surface altitude. R and G channels encode signed horizontal and vertical normal components. Blue is the positive Z component. Flat faces MUST be #8080ff violet-blue. No black shadow, no white, no gray, no source albedo visible. The output is ONE square 1:1 texture map covering the entire frame; it must register with the entire reference edge to edge, preserve each tiny detail at the identical location, no rotation, reposition, replacement, crop, mirroring, gridding, perspective, text, key, borders or lighting. Preserve tile continuity. This is data for the exact attached PBR material in a real renderer.
+
+## ground-cold-height
+
+Served from `game/packages/client/public/generated/ground-cold-height.webp` · built-in image generation, lossless WebP for linear data.
+
+Edit the attached seamless terrain material scan in place, keeping EXACT same texel positions, UVs and scale. Convert THIS input into a pure grayscale PBR height bump map (single channel displacement relief data). True elevation only. Average surface mid-gray, smooth low frequency variation, larger raised stone, mineral and vegetation shapes and gravel crests light grey, deep crevices dark. No normal colors, no tint. The output is ONE square 1:1 texture map covering the entire frame; it must register with the entire reference edge to edge, preserve each tiny detail at the identical location, no rotation, reposition, replacement, crop, mirroring, gridding, perspective, text, key, borders or lighting. Preserve tile continuity. This is data for the exact attached PBR material in a real renderer.
+
+## ground-hot-normal
+
+Served from `game/packages/client/public/generated/ground-hot-normal.webp` · built-in image generation, lossless WebP for linear data.
+
+Edit the attached seamless terrain material scan in place, keeping EXACT same texel positions, UVs and scale. Convert THIS input into a textbook tangent space PBR surface normal map, OpenGL convention (+Y up), mostly uniform #8080ff periwinkle blue with precise red, green, purple, magenta and cyan tangent-vector gradient shifts on all the changes of surface altitude. R and G channels encode signed horizontal and vertical normal components. Blue is the positive Z component. Flat faces MUST be #8080ff violet-blue. No black shadow, no white, no gray, no source albedo visible. The output is ONE square 1:1 texture map covering the entire frame; it must register with the entire reference edge to edge, preserve each tiny detail at the identical location, no rotation, reposition, replacement, crop, mirroring, gridding, perspective, text, key, borders or lighting. Preserve tile continuity. This is data for the exact attached PBR material in a real renderer.
+
+## ground-hot-height
+
+Served from `game/packages/client/public/generated/ground-hot-height.webp` · built-in image generation, lossless WebP for linear data.
+
+Edit the attached seamless terrain material scan in place, keeping EXACT same texel positions, UVs and scale. Convert THIS input into a pure grayscale PBR height bump map (single channel displacement relief data). True elevation only. Average surface mid-gray, smooth low frequency variation, larger raised stone, mineral and vegetation shapes and gravel crests light grey, deep crevices dark. No normal colors, no tint. The output is ONE square 1:1 texture map covering the entire frame; it must register with the entire reference edge to edge, preserve each tiny detail at the identical location, no rotation, reposition, replacement, crop, mirroring, gridding, perspective, text, key, borders or lighting. Preserve tile continuity. This is data for the exact attached PBR material in a real renderer.
+
+## ground-poison-normal
+
+Served from `game/packages/client/public/generated/ground-poison-normal.webp` · built-in image generation, lossless WebP for linear data.
+
+Edit the attached seamless terrain material scan in place, keeping EXACT same texel positions, UVs and scale. Convert THIS input into a textbook tangent space PBR surface normal map, OpenGL convention (+Y up), mostly uniform #8080ff periwinkle blue with precise red, green, purple, magenta and cyan tangent-vector gradient shifts on all the changes of surface altitude. R and G channels encode signed horizontal and vertical normal components. Blue is the positive Z component. Flat faces MUST be #8080ff violet-blue. No black shadow, no white, no gray, no source albedo visible. The output is ONE square 1:1 texture map covering the entire frame; it must register with the entire reference edge to edge, preserve each tiny detail at the identical location, no rotation, reposition, replacement, crop, mirroring, gridding, perspective, text, key, borders or lighting. Preserve tile continuity. This is data for the exact attached PBR material in a real renderer.
+
+## ground-poison-height
+
+Served from `game/packages/client/public/generated/ground-poison-height.webp` · built-in image generation, lossless WebP for linear data.
+
+Edit the attached seamless terrain material scan in place, keeping EXACT same texel positions, UVs and scale. Convert THIS input into a pure grayscale PBR height bump map (single channel displacement relief data). True elevation only. Average surface mid-gray, smooth low frequency variation, larger raised stone, mineral and vegetation shapes and gravel crests light grey, deep crevices dark. No normal colors, no tint. The output is ONE square 1:1 texture map covering the entire frame; it must register with the entire reference edge to edge, preserve each tiny detail at the identical location, no rotation, reposition, replacement, crop, mirroring, gridding, perspective, text, key, borders or lighting. Preserve tile continuity. This is data for the exact attached PBR material in a real renderer.
+
+## Registration checks
+
+For each material, compare wrapped central differences of colour luminance
+and measured height with the signed tangent components, over displacements
+of ±6 samples on a 1024 × 1024 grid. The table gives offsets in **source**
+space, where +y is down. Keep the y-up tangent convention. Apply a local
+agreement check with measured slope to suppress misregistered edges.
+
+| Material | Height offset x,y | Normal offset x,y | Normal R,G polarity |
+| --- | --- | --- | --- |
+| Plating | 0,1 | 0,1 | +,+ |
+| Service panels | 0,0 | 0,2 | +,+ |
+| Brushed metal | 0,0 | 0,−1 | +,− |
+| Temperate | 0,1 | −1,3 | +,+ |
+| Cold | 0,0 | 0,3 | +,+ |
+| Hot | 0,1 | 0,−1 | −,− |
+| Poison | −1,1 | 0,3 | +,+ |
+
+In the hot climate the generated normals are a weak fit. Weight the
+height gradient more heavily there. Use height for the low frequency
+terrain displacement, keep plain buildable sites and avoid displacing
+the hull, its sockets or moving parts. Evaluate the fit under moving
+light in the scene. The correlation check alone cannot establish
+whether a material looks right.
