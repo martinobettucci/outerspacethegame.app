@@ -212,3 +212,70 @@ electronic acknowledgement, with enough space for the score.
   browser output and verify non-silence for the relevant isolated buses,
   muted silence and headroom. Keep measurement, subjective listening and
   automated event checks distinct.
+
+### 8.1. Original source log
+
+Sound, effects only. `game/scripts/editEffects.mjs` lists the cut-in and
+cut-out times (seconds), stereo high pass, fades and individual peak trims.
+The concentrated mechanical contacts permit real-time feedback without
+long tails. The fourth action window contains the cannon. The fifth
+contains an impact. The last window was silent apart from the extreme
+end, so the final rupture uses a dedicated recording. Preserve the
+private masters separately from the compressed runtime clips.
+
+#### consolefx (12 s)
+
+A professional game sound-effects library demo. A sequence of six independent, crisp foley sounds from a heavy analog starship flight console. Each sound has a fast precise attack, natural decay and an isolated quiet gap before the next sound. Close mic studio, dry clean silence between effects, no music, no voice, no hum or room tone. High fidelity tactile plastic and brushed metal. Retro hi-fi.
+
+* 0–2 s. A single short and soft plastic keyboard button tap.
+* 2–4 s. A firm low electromechanical push button, distinct press and rebound.
+* 4–6 s. A short, sharp metallic aircraft breaker toggle flipping up.
+* 6–8 s. The muted clunk of a heavy switch lever latching down.
+* 8–10 s. A short burst of quiet, closely spaced rotary encoder detent ticks.
+* 10–12 s. One short sliding ribbed fader with a delicate friction sound and a low stop.
+
+#### signals (12 s)
+
+A premium science fiction video game sound effects library reel. Six short retro electronic UI sounds from a futuristic 1990s command console. These are dry, focused analog gear speaker recordings with rich, pleasant midrange, gently softened transients. Each starts at the beginning of its 2-second window, shorter than 0.8 seconds and leaves silence. Separate, very clearly spaced individual sound effects, sharp immediate attacks, clean natural decays with silence between events, no leading sync tones, no speech, no music and no background sound.
+
+* 0–2 s. A brief warm, upward two-note electronic confirmation chirrup.
+* 2–4 s. A muted, very short descending raspy negative error double buzz.
+* 4–6 s. Incoming radio signal, light static then a soft high-low-high pager call.
+* 6–8 s. Soft relay thunk with a warm cathode monitor startup ping.
+* 8–10 s. Bright precise short radar blip followed by one faint echo.
+* 10–12 s. Low resounding sonar burst, short, like an enormous vessel being selected.
+
+#### actionfx (18 s)
+
+A premium science fiction video game sound effects library reel. Six discrete industrial space opera action sounds from the perspective of a spacecraft pilot inside a huge ship, physically grounded and punchy. A clean separate sound starts at the beginning of each three-second window and dies away to silence. Separate, very clearly spaced individual sound effects, sharp immediate attacks, clean natural decays with silence between events, no leading sync tones, no speech, no music and no background sound.
+
+* 0–3 s. Airlock locking, short pneumatic release and an emphatic chunky hard latch click.
+* 3–6 s. A small spacecraft engine surges up into a broad powerful jet exhaust whoosh and rushes away.
+* 6–9 s. Industrial assembly ending with a robotic servo motor and a heavy snap into place.
+* 9–12 s. One short sharp sci-fi pulse cannon shot, energy snap then corkscrew discharge trail.
+* 12–15 s. Single heavy ballistic impact on a metallic hull, clang, low muffled thud and falling fragments.
+* 15–18 s. A powerful cinematic low explosion, forceful abrupt bass hit followed by rumbling decay and metal debris.
+
+#### fracture (3.5 s)
+
+Single original realistic cinematic starship explosion sound effect. Very loud, close and immediate, a powerful shock of bass and a broken steel hull ripping apart, midrange crack with weight, splintering shards and a short muffled rolling thunder tail, a desperate action moment amid interstellar combat. 3.5 second isolated dry stereo effect with sharp attack near the start, debris ringing out in the last second and fading to silence. No speech, no music, no background ambience.
+
+With the development launcher active and music permitted, run
+`node scripts/checkAudio.mjs` and `node packages/e2e/audio-output.mjs`
+from `game/`. The Linux output check requires ffmpeg, Playwright Chromium
+and PulseAudio or the PipeWire Pulse server. It routes only a separate
+game browser into a temporary virtual output and only reads the stream
+from that process. It saves the interleaved stereo float signal at 48 kHz
+and its measurement windows under the ignored `e2e/captures/sound/`.
+
+### 8.2. Listening position
+
+The first digital recording exposed two silent controls. Station hotkeys
+must latch like their corresponding console keys. A fresh world has no
+buildings yet, so the existing industrial layer has no source. Give each
+of the four climates its own quiet environmental loop. Mix this space
+behind machinery, scaling the environment down as the distinct active
+site count rises. Give an occupied flight deck and the loading bay their
+own perspective. These additional loops use the ambience bus and move
+with the active view. Keep the existing music mapping and verify that
+the industrial layer changes the sound when the first structure appears.

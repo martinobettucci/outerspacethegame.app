@@ -5765,3 +5765,11 @@ bridge, with precise hi-fi faders. Preserve the existing soundtrack,
 industrial loops and selection clips pending measurement. Extend the
 soundscape with recorded control and action effects per AUDIO_PLAN §8.
 Verify rendered signal and silence independently of application events.
+
+## 2026-12-23 — O1 measured silence
+
+The isolated browser output verified music, the speaker cut-off, a
+Sovereign, a Cargo-S, the picture control and the fader. Keyboard station
+change and a fresh planet had zero signal with music off. Add real control
+parity and environmental beds in AUDIO_PLAN §8.2. Do not populate an
+empty site with fictional machinery for the sake of the sound check.
