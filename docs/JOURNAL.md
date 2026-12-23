@@ -7054,3 +7054,12 @@ Dravom at 1366 × 840 passed the same complete controls-only journey
 in 2.9 minutes at ×3600. The final observation reported 0.62302 t
 of water and the same amount of cultured food in the new colony.
 Invitation was back on Ormir and Freightline at the settlement.
+
+### O1.31 · The same pin on every destination
+
+Almim, 1152 × 720, reduced motion. The compact navigation rail
+shows ten entries including two globe icons and many pins. The
+full name was readable under focus through the accessibility tree
+and a pointer title. A sighted player must still hunt through
+every pin and scroll for the fleet. Identify a world directly and
+provide a searchable index without duplicating its authority.

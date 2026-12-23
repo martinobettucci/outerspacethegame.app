@@ -385,3 +385,10 @@ the one-time construction bill. Unlocking a node uses up material
 before the first placement. Ship stock counts only after unloading
 at the right berth. The forecast does not reserve anything. Avoid
 revealing other worlds, private inventories or undiscovered rolls.
+
+### 10.19. World index
+
+O1.31. Teach where to find all holdings including empty surfaces
+and orbital assets. Mention the primary world shortcut, the World
+index key, typing, filtering by the state of a planet, selecting
+and cancelling without changing the present view.

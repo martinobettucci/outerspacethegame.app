@@ -1264,3 +1264,34 @@ and direct buttons for Technology DNA and Fleet. Keep one selected
 order readable at 1152 × 720, with focus navigation, no automatic
 dispatch, no concealed use of unavailable building cards, no crawling
 text. Render actual miniatures and keep the surface available.
+
+### 14.40. Identifying a world in the command rail
+
+O1.31. On a compact display the Main rail currently reduces every
+owned, inhabited planet to the same globe and every unoccupied
+planet to the same pin. Keep the target wide enough to press,
+keep the planet name legible when it fits, supply a short unique
+caption otherwise, and expose the full name in both the native
+button and accessible name. The complete designation, orbital or
+surface status and primary world must be readable before leaving
+the current view. An icon alone cannot carry that distinction.
+
+A Worlds key opens an instrument listing the current player's
+holdings only. Use W from the bridge and an ordinary visible
+control, a real search field, a scrollable list with one target
+per world and a Close control. Typing in the field never navigates
+the bridge. Filter by name and state. Arrow keys, Enter, Escape,
+Tab and mouse must suffice. Return focus to the initiating
+control on cancellation, leave the chart in place. The selected
+item remains visible while moving. Keep the same first-planet
+shortcut, selection logic, camera and destinations as the rail.
+Use current holdings as a source of truth when an account, sale
+or settlement changes. No world name, history or preference may
+cross a sign-out. Localize the instrument in EN/FR.
+
+TEST. Zero, one and several dozen worlds, identical prefixes,
+different alphabet lengths, stale selection, motion reduction,
+modal conflicts, name beginning with a bridge hotkey, cancelled
+search, owned world, unoccupied world and orbital site. Verify
+the drawer and rail at normal and compact width. The rail must
+retain reachable non-world actions with a long list.
