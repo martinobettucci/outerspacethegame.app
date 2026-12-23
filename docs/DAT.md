@@ -28,16 +28,12 @@
 ## 2. Components
 
 - **Web client** — browser game, **desktop/tablet only (no mobile)**. React +
-  Vite. Two scenes: galaxy map (three.js star field, 2D navigation / 3D
-  styling) and planet interior (isometric 2D tile renderer + card hand —
-  **renderer: PixiJS v8, DECIDED and VALIDATED 2026-07-12** (JOURNAL session
-  30): the micro-prototype ran on the real planet view — animated GifSprite,
-  additive light-propagation halos, per-sprite WebGL bump filter). **Renderer
-  requirement:** a WebGL 2D lighting pass — every sprite ships with a bump
-  map and an emissive light map; sprite lights spread to the environment and
-  to nearby sprites (see `docs/ASSET_PIPELINE.md` §3; acceptance reference:
-  `docs/design/prototypes/06-layered-lighting-scene.png`). Sprites are
-  `base + transparent overlay` composites (upgrades, levels, climate, weather).
+  Vite. The map and colony use one orthographic three.js camera with
+  planar navigation, orbit and tilt. Inspect hulls in perspective. A
+  common material library carries the albedo, registered normals, relief
+  and emissive channels of each model. Scene geometry remains independent
+  of the DOM menus, projected hit targets and timer labels. See §12 and
+  ASSET_PIPELINE §10 for lighting and the retirement of the 2D prototype.
   Design system: `docs/DESIGN_SYSTEM_APP.md`; DOM contract:
   `docs/design/props/index.html`. Client is **never authoritative**; it
   renders lazily-evaluated server state and interpolates.
@@ -581,7 +577,7 @@ Staging/prod Compose files: not yet written (planned with first deploy).
 | Postgres authoritative, chain opt-in | The on-chain engine is why dev stalled; a tick sim can't run on-chain | NFT holders trust the server's deed registry (token = deed, not bunker) |
 | Lazy `(value, rate, t0)` evaluation | No per-entity per-tick writes; offline catch-up for free | Requires strict determinism discipline (no live RNG; seeded hashes only) |
 | Deterministic combat at arrival | No RNG = no save-scumming; risk is temporal | Stale intel must be a real UX (telescope levels) |
-| 2D iso renderer separate from three.js map | Right tool per scene; simpler sprites pipeline | Two rendering stacks to maintain |
+| Shared three.js renderer and materials | One camera model keeps the colony and chart accessible while rotating | Batch geometry and release GPU resources when switching screens |
 | System-held escrow (sole physicality exception) | Neutral escrow can't be griefed | One documented exception to the co-location rule |
 
 ## 9. Development data
@@ -609,11 +605,10 @@ Site (current): `bundle exec jekyll serve`. Game (from `game/`):
 
 ## 11. Known compromises
 
-- Isometric renderer = PixiJS v8, VALIDATED by the lighting micro-prototype
-  on the real planet view (animated GifSprite, additive light-propagation
-  halos from light maps, WebGL bump filter). v1 approximations: halos carry
-  the propagation (no global light field yet); bump relief subtle on flat
-  stub maps — retune when real art lands.
+- The archive of raster layers describes the initial 2D lighting prototype
+  (JOURNAL session 30). Runtime scenes use 3D meshes, a directional light
+  and local emitters. Printed inventory views are separate static renders
+  of the models. The client needs WebGL 2 for live views.
 - Game quantities use SQL NUMERIC parsed to JS doubles; determinism relies on
   identical float operations in the single V8 runtime shared by API/worker
   (documented in `game/packages/server/src/db/pool.ts`).
@@ -694,3 +689,13 @@ are decoded into memory once per audio engine. Route every transient
 through the effects bus and apply a final dynamics safety stage. Visual
 state and server orders are independent of playback and decode success.
 High simulation speed changes neither audio pitch nor UI response time.
+
+### 14.3. Acoustic coordinates
+
+Each active rendering surface submits its authorized sources with stable
+identifiers, projected location, work state and listener magnification.
+Resolve a bounded group of looping Web Audio voices locally. Use filtered
+gain and stereo panning before the ambience bus, interruption and mute
+before audible radio playback and one master dynamics stage. Do not add a
+simulation event or a network write for listener movement. Inaudible
+objects may be virtualized without losing phase. See AUDIO_PLAN §9.

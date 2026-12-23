@@ -290,3 +290,13 @@ restart all phases. Reuse keyed hull and engine assemblies, including
 the visible nozzle core. Separate heat from thrust in the shader. Use
 an actual decaying suspension for the final settle and keep heat inside
 the nozzle when the plume is out. See OVERHAUL §§O1.2 and O6.9.
+
+### 10.7. Local sound
+
+Retain existing loops and selection masters in the runtime catalogue.
+Use original Sound recordings for missing machines, localized work,
+response and broadcast cues. Deliver edited, normalized Ogg and MP3
+pairs. Keep signed continuation files and raw takes private outside the
+published files. Record prompts, role text and edit boundaries. Avoid
+tone generation or dialogue at runtime. Never pass any player data to
+an external audio provider. Apply AUDIO_PLAN §§3, 8 and 9.

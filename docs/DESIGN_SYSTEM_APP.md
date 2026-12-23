@@ -649,8 +649,7 @@ industrial, space-station texture, never generic stock loops.
   0.70. Rendered live from `@atg/shared` `AUDIO_BUS_DEFAULTS` — never hardcode.
 - **Three BGM contexts** cross-faded on screen change: `menu`, `galaxy`,
   `planet` (`comms`/`market` reuse `galaxy`).
-- **Building ambience** loops are summed per **distinct building type present**
-  on the planet, gain-normalized to avoid clipping.
+- **Building ambience** follows individual sources on the surface. See §14.19.
 - **Selection stinger** is a one-shot on `sfx`; a new selection interrupts the
   previous (StarCraft feel).
 - **Controls:** compact `AudioControls` in the `GameShell` ribbon — Lucide
@@ -977,3 +976,12 @@ At normal scale separate raised smoke and hot edges from ordinary lights.
 At close range show the damage on the building, the weld flashes and the
 sites returning to service. Keep the meter, quoted cost, focus return,
 appointment and work timer available without animation.
+
+### 14.19 · Spatial listening
+
+Use camera movement itself to listen to a site. Screen left and right
+should match the two channels at any bearing. Leave the score and key
+clicks stable as the scene turns. Selection, operation and the command
+reply have distinct sounds. Use the familiar physical mixer for the
+new material and add an accessible radio speech switch. Keep all vital
+feedback readable on glass. See AUDIO_PLAN §9.

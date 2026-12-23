@@ -224,3 +224,7 @@ Explain chart selection, fleet access, zoom, colony controls and navigation
 from the actual interface. Keep flight orders distinct from camera gestures
 and surface placement. Cover keyboard equivalents, status cues and the meaning
 of an empty or filtered list without revealing undiscovered content.
+
+Explain the moving sound field, an installation's activity and the
+meaning of the radio's acceptance signal. Cover the speech switch,
+effects, ambience and mute using the real sound controls. See AUDIO_PLAN §9.

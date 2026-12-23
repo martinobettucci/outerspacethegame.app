@@ -65,14 +65,20 @@ to player review. This document records requests, not a completion claim.
 * Design and verify sound throughout the game. Cover switch actions, fader
   travel, confirmations and refusals as well as inhabited environments,
   machines, spaceflight and combat. Respect stored levels, mute and player
-  control. See AUDIO_PLAN §8.
+  control. Each building and unit has an ongoing sound identity and
+  an order response. Bring nearby machines forward with zoom and let
+  distant ones recede, including turning the camera. See AUDIO_PLAN §§8–9.
 * Give every scene continuous, credible life according to O1.2. Feedback
   must be tied to the simulation. Apply the same standard to old screens
   and new mechanics.
 * Work unattended using the repository method. The owner authorizes concurrent
   independent contributions with explicit coordination, prioritizing Claude
   Opus 5.6 at high effort in goal mode for animation. Track the actual available
-  allowances of both assistants when assigning work. The integrating session
+  allowances of both assistants regularly and use both budgets for
+  independent work to keep either limit from stalling the project.
+  Persist every new owner instruction in this reference or in the linked
+  chapter as it arrives, before implementation. Preserve the running
+  context through handovers and interruptions. The integrating session
   owns versioned edits, verifies contracts and publishes the designated branch.
   Keep external design exercises independent of private files and credentials.
 * Use development profiles only. Test economic balance and accelerated journeys
@@ -338,3 +344,14 @@ page to inspect a hit, price and confirm a repair with mouse and keyboard.
 Confirm the condition after reloading the same career. If an attack has
 not yet started at the boundary, issue that order on the bridge.
 Keep direct SQL changes, including damage fixtures, out of this proof.
+
+### O6.11 Acoustic evidence
+
+Drive the real camera with keyboard and mouse from the public entry.
+Capture only the development browser's stereo output. Compare the same
+source left and right, centred, near and far, in service or stopped.
+Include changes of hull, ground unit and building, accepted and refused
+orders, transitions between stations, and a quiet microphone-free
+recording of the final output. Review representative clips and quantify
+relative channels, peak level, sustained energy and full mute. Keep
+the catalogue checks and synthetic mix tests separate from play.

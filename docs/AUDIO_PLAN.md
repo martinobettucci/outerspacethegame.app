@@ -312,3 +312,65 @@ A continuous 16 second seamless ambient environmental recording for a premium li
 #### hangar
 
 A continuous 16 second seamless ambient environmental recording for a premium live-action sci-fi strategy game. Inside an enormous enclosed orbital shipyard. A near constant discreet diesel-electric hum with pressurized air and distant hydraulic gantries, a couple of faint loose metal cable taps and cavernous short reflections. Realistic active shipping port, no voice, no alarms. Listened to from a stationary observer. Realistic layered stereo field, natural detail at low volume, subtle motion and convincing sense of distance. Consistent level, no start or ending, no fade, loopable, match start and end. Environmental sound only. No dialogue, no voice, no music and no rhythm.
+
+## 9. Acoustic perspective and radio responses
+
+Owner instruction, 23 December 2026. Cover **every building, ground unit
+and ship**, including survey probes and the Sovereign. Provide both a
+continuous sound identity and a response to commands. Moving the view
+toward an industrial site brings its machinery forward. Other sites
+recede. Keep the listener in the same world as the camera.
+
+### 9.1 Listening model
+
+This expands the first mix in §§4, 7 and 8.2. One location per installation
+replaces distinct-type averaging. Keep the 29 existing unique recordings.
+Never collapse two independent smelters to the same point. Use rendered
+projection for panning and the camera's focus, zoom and tilt to determine
+distance. A turn of the camera carries the source across the stereo field.
+Nearby sound regains treble, distant motion falls away. Use the same rule
+for piers, vessels on the chart and units framed in Defense. Never use a
+hidden entity, hidden plant state or an unobserved event as a cue.
+
+A stopped machine has a quiet standby state. Active industry follows
+effective output, service activity follows staffing and paid work follows
+its actual state. A derelict site without workers cannot sound like a
+busy mill. Hear a fire while it burns, a repair crew only while deployed.
+Give each ground family and hull its own loop. Account for a working
+engine, deceleration and idle. Inactive stored equipment has no live
+drive on the chart. The bay can monitor the selected machine at rest.
+Never sustain thrust after a ship changes state or leaves the scene.
+Climate, bridge, score and interface remain independent of positioning.
+
+Maintain a logical source per object. Mix up to eight dominant local
+voices with smooth changes of priority, favouring the point of interest
+and nearby activity. Normalize competing energy without flattening
+distance. Repeated polls must preserve sample position and stereo balance.
+Use deterministic offsets for duplicate loops. Keep sample buffers,
+active voices, transitions and device resources bounded. Dispose
+retired voices and owners. Silence outranks an in-progress decode.
+
+### 9.2 Acknowledgements
+
+Give each asset a brief recognizable selection and an appropriate
+response to an accepted order. Use the game's language. Use original
+recordings for this universe. Separate command confirmation from
+completion, acceptance from refusal and speech from machine noise.
+Do not imply a successful hit, a completed job or an available resource
+when the server accepted only the order. The player can suppress
+transmissions while retaining physical feedback. One speaker at a
+time. Keep rapid repeated clicks intelligible and avoid a backlog.
+A failed command, hover, keyboard focus, re-render or poll must never
+announce acceptance. Keep visible status and the controls usable with
+audio off, without a device and when a clip cannot be decoded.
+
+### 9.3 Evidence
+
+Validate the catalogue against all current building, ground and
+hull keys. Check clarity, quiet tails, intensity and loop joins.
+Test the gain, pan, sharpness, priority, fades, rapid selection,
+reversal, disposal and unavailable-device paths. Measure the actual
+stereo browser signal during a keyboard and mouse journey. Isolate
+effects, ambience, speech, a close-up, a retreat and a turn. Check
+muting, zero levels, reopening and accelerated time. Preserve concise
+recordings of the final game mix for the owner. See OVERHAUL §O6.11.

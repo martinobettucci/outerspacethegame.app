@@ -6083,3 +6083,21 @@ purement visuelle. À ×1 de zoom, la lueur à la base du télescope se
 confond avec les éclairages de la rue. Ajout du repérage et du gros plan
 à la demande dans DESIGN_SYSTEM_APP §14.18. Ne pas déplacer la caméra
 pendant une autre opération.
+
+### 2026-12-23 · Consignes du responsable et écoute locale
+
+Le responsable demande d’inscrire chaque ajout dès réception. La
+synthèse se trouve dans OVERHAUL §O1.1. Les chapitres ANIMATION,
+BROADCAST, COMBAT et AUDIO_PLAN précisent les critères contrôlables.
+Nouvelle exigence de sons persistants et de réponses aux ordres pour
+chaque bâtiment et unité. Spatialisation selon la visée, le zoom et la
+rotation, contrôlée jusque sur la sortie audio du navigateur.
+
+Parcours de dégâts déjà observés en développement. Deux carrières
+avancées par les commandes ordinaires de 345 jours sur une seule
+chronologie. Trajet de Velix à Ornev de 175,48 pc avec 70,19 unités
+de carburant. Depuis les deux pages d’accueil, frappes, sélection,
+refroidissement, dépense de 4 T de minerai et retour du télescope de
+2 250 à 3 000 PV après reconnexion, au clavier et à la souris. Essai
+à ×240 en 2,4 minutes, reprise à ×400 en 1,6 minute avec cadrage
+manuel et alerte. Ces deux parcours ne prouvent pas le nouveau mix.
