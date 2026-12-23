@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
+import {hangExtractor} from './ventral'
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
 import { engineNoise } from '../../audio/locations';
 import { useAudio } from '../../audio/useAudio';
@@ -16,7 +18,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Move3d, RotateCcw, RotateCw, Scan, ZoomIn, ZoomOut } from 'lucide-react';
 import * as T from 'three';
 import type { HullAppearance } from './vessels';
-type DisplayShip = HullAppearance & DriveRecord & { name: string };
+type DisplayShip = HullAppearance & DriveRecord & { name: string; noxWork?: import('@atg/shared').NoxWork|null };
 import { lights, disposeTree, randomFrom, rad } from './atelier';
 import { buildVessel, hullSignature } from './vessels';
 import { SurfaceLibrary } from './surfaces';
@@ -129,7 +131,7 @@ function Turntable({ object, compact = false }: { object: Subject; compact?: boo
   const subject = useRef<(entry: Subject) => void>(() => {});
   const [unavailable, setUnavailable] = useState(false);
   const [rotating, setRotating] = useState(true);
-  const signature = stock ? object.stockKey + ':' + portrait : hullSignature(object);
+  const signature = stock ? object.stockKey + ':' + portrait : hullSignature(object) + (object.noxWork?.id ?? '');
   const record = useRef<DisplayShip | null>(null);
   const { manager } = useAudio();
   useEffect(() => {
@@ -191,6 +193,7 @@ function Turntable({ object, compact = false }: { object: Subject; compact?: boo
     scene.add(passing.root);
     let reading = -1;
     let vessel: T.Group | undefined;
+    let winch:ReturnType<typeof hangExtractor>;
     let relay: ReturnType<typeof gateModel> | undefined;
     const drive = new EngineLog();
     let lastListen = -Infinity;
@@ -274,6 +277,10 @@ function Turntable({ object, compact = false }: { object: Subject; compact?: boo
         vessel.position.y = 0.044 + 0.032 * Math.cos(seconds * 0.803);
         vessel.rotation.z = 0.013 * Math.sin(seconds * 0.822);
       }
+      if(winch){
+        vessel.position.y+=.49
+        winch(Date.now(),seconds,reduced.matches,record.current?.noxWork)
+      }
       specks.rotation.y = seconds * 0.0197;
       // Only part of a fitting cycle, not tied to polling or travel time.
       vessel.userData.pose?.(seconds, reduced.matches ? 1 : (seconds - ignitionAt) / 3.45);
@@ -323,6 +330,8 @@ function Turntable({ object, compact = false }: { object: Subject; compact?: boo
       }
       tickPlumes = cargo ? undefined : plumeClock(vessel);
       library.finish(vessel);
+      winch=hangExtractor(vessel,cargo?null:next.noxWork)
+      if(winch&&orbit.current.auto)orbit.current={yaw:1.04,pitch:.16,zoom:.95,auto:true};
       scene.add(vessel);
       if (!cargo && next.status === 'transit' && orbit.current.auto) {
         // Keep the bell and its plume inside the frame in a travelling inspection.

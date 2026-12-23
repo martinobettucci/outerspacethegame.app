@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
 /** @spec docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.3–§14.5 | docs/OVERHAUL.md §O1 | docs/ASSET_PIPELINE.md §10 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–10 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
@@ -121,7 +122,11 @@ export function ShipInstrument({ship,contacts,fleet,hidden,tracking,toggleTracki
       })}
     </div>}
     <div className="helm-scroll" ref={scope} onScroll={sync}>{children}</div>
-    {['docked','hovering','idle'].includes(ship.status)&&
+    {ship.noxWork?
+      <button type="button" className="chart-key chart-key--hot chart-launch"
+        onClick={()=>{jump('Systems');scope.current?.querySelector<HTMLButtonElement>('.nox-handle')?.focus()}}>
+        <Hammer size={16} aria-hidden/> Show active winch
+      </button>:['docked','hovering','idle'].includes(ship.status)&&
       <button type="button" ref={aiming} className="chart-key chart-key--hot chart-launch" onClick={launch}>
         <Send size={16} aria-hidden /> {t.galaxy.sendShip}
       </button>}

@@ -2,6 +2,18 @@
 
 ## [Non publié]
 
+### Cristaux de Nox en orbite (2026-12-23)
+
+- Survolez un monde toxique avec le collecteur de l’atelier. Dans
+  Systems, choisissez le poids au curseur et descendez le treuil.
+  Chaque remontée alimente la soute. Le filon est partagé.
+- Le retour à vide et le retour chargé exigent des réserves différentes.
+  Prévoyez le carburant et surveillez l’usure. Un grand cargo peut
+  garder la coque métamorphe et l’adaptation radio en plus du treuil.
+- Au retour, atterrissez puis déchargez les cristaux au port. Le Codex
+  indique comment les transformer en cellules avec du silicium.
+
+
 ### Collecte solaire et fin de vie des étoiles (2026-12-23)
 
 - Choisissez la distance de travail avant le départ. Comparez la durée

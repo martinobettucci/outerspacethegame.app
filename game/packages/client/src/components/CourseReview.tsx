@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
+import {noxWearPerDay} from '@atg/shared'
 /** @spec docs/BACKLOG.md#O2-19 | docs/FLIGHT.md §17 | docs/GAME_BOOK.md §21/§22 | docs/ANIMATION.md §2 | docs/DESIGN_SYSTEM_APP.md §14.34 | docs/DAT.md §14.16 | docs/MANUAL_PLAN.md §10.13 */
 import {SolarApproach} from './SolarApproach';
 import {collectorFix,WORK_DEFAULT} from './solarFix';
@@ -254,6 +256,8 @@ export function CourseReview({
               </>
             )}
           </dl>
+          {source?.climate==='poison'&&!source.annihilated&&ship.harvestRig&&
+            <p className="course-fix">Poison world · Hover over {source.name} to use the Nox winch. {ship.shields.radio?'Radio shield online.':'While extracting, expect '+Number(noxWearPerDay(ship.hull.maxHp,false).toFixed(2))+' HP of toxic wear per day.'} Allow fuel for a heavier return.</p>}
           {leg.capacity > 0 && (
             <div className="course-engine">
               <dl>

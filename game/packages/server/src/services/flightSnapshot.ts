@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
 /** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–8.1 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/SCHEMA.md §078/078.1 */
 import { checkGateAccess } from './stargates.js';
 import type pg from 'pg';
@@ -133,7 +134,7 @@ export async function capable(ctx: FlightContext, p: FlightProgramme) {
   if (ship.follow_ship_id || !['docked', 'hovering', 'idle'].includes(ship.status))
     denied('An independent ship at rest is required.');
   if (ship.auto_trade?.length) denied('Switch off hovering purchases before reserving this hold.');
-  if (ship.claiming_target_id || ship.harvesting_star_id || ship.transfer_target_id)
+  if (ship.nox_work || ship.claiming_target_id || ship.harvesting_star_id || ship.transfer_target_id)
     denied('Release the current recovery, harvesting or transfer order first.');
   if (['personal', 'probe'].includes(ship.hull_category) || evalShipHull(ship, now).hp <= 0)
     denied('These orders require a crewed service hull.');

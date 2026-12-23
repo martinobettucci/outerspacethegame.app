@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
+import {makePoisonSky} from './poisonSky'
 /** @spec docs/BACKLOG.md#O2-19 | docs/FLIGHT.md §17 | docs/GAME_BOOK.md §21/§22 | docs/ANIMATION.md §2 | docs/DESIGN_SYSTEM_APP.md §14.34 | docs/DAT.md §14.16 | docs/MANUAL_PLAN.md §10.13 */
 import {prominence} from './prominence';
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
@@ -137,6 +139,11 @@ export function celestial(
   globe.rotation.z = (axial - 0.5) * 1.46;
   globe.rotation.x = 0.42 * ((seed * 19.1) % 1) - 0.13;
   root.add(globe);
+  const acid=climate===1?makePoisonSky(seedOf(b.id)):null
+  if(acid){
+    acid.group.scale.setScalar(radius)
+    root.add(acid.group)
+  }
   const glow = star
     ? new T.Mesh(
         new T.PlaneGeometry(radius * 5.8, radius * 5.8),
@@ -157,7 +164,11 @@ export function celestial(
   return {
     root,
     radius,
-    tick(camera: T.Camera, seconds: number, scale: number) {
+    tick(camera: T.Camera, seconds: number, scale: number,active=false) {
+      if(acid){
+        acid.group.visible=scale*radius>=7
+        if(acid.group.visible)acid.sample(seconds,active?1:0,seconds===0,key)
+      }
       flares?.tick(seconds,seconds===0,scale*radius);
       time.value = seconds;
       pixelRadius.value = scale * radius;

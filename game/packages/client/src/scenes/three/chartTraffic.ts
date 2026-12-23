@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
+import {hangExtractor} from './ventral'
 /** @spec docs/BACKLOG.md#O2-16 | docs/FLIGHT.md §15 | docs/DESIGN_SYSTEM_APP.md §14.31 | docs/MANUAL_PLAN.md §10.9 | docs/OVERHAUL.md §O6.16 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §12/§13 | docs/GAME_BOOK.md §6/22 | docs/DESIGN_GUIDE.md §3.5/8.8/10.4 | docs/DESIGN_SYSTEM_APP.md §14.13/14.28–14.29 | docs/MANUAL_PLAN.md §10.7 | docs/OVERHAUL.md §O6.16 */
 import { rescuePulse } from './rescuePulse';
@@ -188,7 +190,7 @@ export function navigationAids(
 }
 
 export function markerSignature(ship: ShipView) {
-  return hullSignature(ship) + JSON.stringify(ship.mission);
+  return hullSignature(ship) + JSON.stringify(ship.mission) + (ship.noxWork?.id ?? '');
 }
 
 export type Footprint = { x: number; y: number; r: number };
@@ -226,6 +228,7 @@ export function shipMarker(ship: ShipView, fine: boolean, engine = new EngineLog
     model = new T.Group(),
     hull = buildVessel(ship, fine, true);
   model.add(hull);
+  const winch=hangExtractor(hull,ship.noxWork)
   const jets = plumeClock(hull);
   const signature = markerSignature(ship) + fine;
   const m = ship.mission;
@@ -258,6 +261,7 @@ export function shipMarker(ship: ShipView, fine: boolean, engine = new EngineLog
     pose(s: ShipView, leader: ShipView | undefined, at: number, t: number, still: boolean) {
       const state = engine.sample(s, at, t, still, leader);
       jets(t, state);
+      winch?.(at,t,still,s.noxWork)
       hull.position.set(state.surge, state.rise, 0);
       hull.rotation.set(state.roll, state.yaw, state.pitch, 'YXZ');
       hull.userData.pose?.(t, 1);

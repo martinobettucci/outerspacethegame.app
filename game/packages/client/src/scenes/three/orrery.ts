@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
 /** @spec docs/BACKLOG.md#O2-20 | docs/FLIGHT.md §18 | docs/GAME_BOOK.md §21/§22 | docs/ANIMATION.md §5 | docs/DESIGN_SYSTEM_APP.md §14.35 | docs/DAT.md §14.17 | docs/MANUAL_PLAN.md §10.14 | docs/AUDIO_PLAN.md §10 */
 import {starfall} from './starfall';
 /** @spec docs/BACKLOG.md#O2-16 | docs/FLIGHT.md §15 | docs/DESIGN_SYSTEM_APP.md §14.31 | docs/MANUAL_PLAN.md §10.9 | docs/OVERHAUL.md §O6.16 */
@@ -236,6 +237,8 @@ export function createChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
     links: StargateView[],
     scale = 1,
   ) {
+    winching.clear()
+    for(const s of fleet)if(s.noxWork)winching.add(s.noxWork.world)
     recovery.update(fleet, dead, scale);
     const changed = bodies !== next;
     const stamp = links.map((g) => gateState(g, Date.now())).join();
@@ -341,6 +344,7 @@ export function createChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
     remnants.add({effect,at:performance.now()})
     invalidate()
   }
+  const winching=new Set<string>()
   let acousticAt = -Infinity;
   function render(now: number) {
     if (stopped) return;
@@ -357,7 +361,7 @@ export function createChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
     for(const remnant of remnants)if(!motion||!remnant.effect.tick(Math.max(0,(now-remnant.at)/1000)))retire(remnant)
     sky.tick(rig, seconds, renderer.getPixelRatio());
     for (const w of worlds)
-      w.tick(rig.camera, seconds, w.root.scale.x * rig.scale * renderer.getPixelRatio());
+      w.tick(rig.camera, seconds, w.root.scale.x * rig.scale * renderer.getPixelRatio(),winching.has(w.root.name));
     const sweep = scene.getObjectByName('tele-scan-sweep');
     if (sweep) sweep.rotation.z = seconds * 0.84;
     tickShips();

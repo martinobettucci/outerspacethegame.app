@@ -1,0 +1,203 @@
+/** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
+import { useEffect, useRef, useState } from 'react';
+import {
+  NOX_MATERIAL,
+  NOX_PULL_HOURS,
+  NOX_PULL_T,
+  noxWearPerDay,
+  roomForNox,
+  totalFuelUnits,
+  winchProgress,
+} from '@atg/shared';
+import { api, type ApiError, type ShipView } from '../api';
+import { formatWallTime, useGameClock } from '../hooks/useGameClock';
+import { paintAssay } from '../scenes/three/assay';
+import { Analog, Indicator } from './Hardware';
+import { Display } from './RecoveryWatch';
+import './nox.css';
+
+interface Props {
+  ship: ShipView;
+  refresh: () => Promise<void>;
+  notice: (message: string) => void;
+}
+export function winchOptions(s: ShipView) {
+  const room = roomForNox({
+    containers: s.containers,
+    cargo: s.cargo,
+    itemCargo: s.itemCargo,
+    vehicleContainers: s.vehicleContainers ?? 0,
+  });
+  const kg = Math.floor(room * 1000 + 1e-6);
+  const blocked =
+    !s.noxSource || s.status !== 'hovering' || s.followShipId
+      ? 'Hover independently above a poison planet.'
+      : !s.harvestRig
+        ? 'Fit a harvest rig at the workshop before leaving port.'
+        : s.morphingShield || s.claimingTargetId || s.transfer || s.anchoredProbeId || s.harvestingStarId
+          ? 'Finish the other operation before lowering the winch.'
+          : totalFuelUnits(s.fuel) <= 0
+            ? 'Refuel before lowering the winch.'
+            : kg < 1
+              ? 'No room for Nox. Unload the hold at a friendly port.'
+              : '';
+  return { kg, blocked, rate: noxWearPerDay(s.hull.maxHp, s.shields.radio) };
+}
+function mass(t: number) {
+  return t > 0 && t < 0.001 ? '<1 kg' : Math.round(t * 1000).toLocaleString('en-US') + ' kg';
+}
+
+export function NoxStation({ ship: s, refresh, notice }: Props) {
+  const { kg, blocked, rate } = winchOptions(s);
+  const [desired, set] = useState(Math.min(kg, NOX_PULL_T * 1000));
+  const [pending, setPending] = useState(false);
+  const lock = useRef(false),
+    synchronise = useRef(refresh);
+  const now = useGameClock();
+  const work = s.noxWork,
+    source = s.noxSource;
+  const deadline = work?.due;
+  const chosen = Math.min(kg, Math.max(1, desired));
+  const target = work?.target ?? chosen / 1000;
+  const received = work?.delivered ?? 0;
+  const follow = deadline !== undefined && now >= deadline;
+  useEffect(() => {
+    synchronise.current = refresh;
+  }, [refresh]);
+  // Catch a completed lift promptly, including a late simulation worker.
+  // Never infer that a lift succeeded from a timer alone.
+  useEffect(() => {
+    if (!deadline) return;
+    let done = false;
+    async function check() {
+      await synchronise.current();
+      if (!done) timer = window.setTimeout(check, 1500);
+    }
+    let timer = window.setTimeout(check, Math.max(50, Math.min(2147483000, deadline + 140 - Date.now())));
+    return () => {
+      done = true;
+      window.clearTimeout(timer);
+    };
+  }, [deadline]);
+  async function send() {
+    if (lock.current || (!work && (!source || blocked))) return;
+    lock.current = true;
+    setPending(true);
+    try {
+      if (work) {
+        const res = await api.raiseWinch(s.id, work.id);
+        notice('Winch stowed · ' + mass(res.delivered) + ' retained');
+      } else if (source) {
+        await api.lowerWinch(s.id, source.id, target);
+        notice('Winch deployed over ' + source.name);
+      }
+    } catch (e) {
+      const error = e as ApiError;
+      notice(error.message ?? error.error ?? 'Unable to reach the ship.');
+    } finally {
+      await refresh();
+      lock.current = false;
+      setPending(false);
+    }
+  }
+  return (
+    <section className="nox-console" aria-label="Nox extraction">
+      <header>
+        <span>
+          <Indicator on={!!work} /> Nox winch
+        </span>
+        <strong>{source?.name ?? 'Station'}</strong>
+      </header>
+      {(work || s.harvestRig) && (
+        <Display
+          height={68}
+          paint={(ctx, time, still) =>
+            paintAssay(ctx, 260, 68, {
+              seconds: time,
+              fraction: work ? winchProgress(work, Date.now()) : 0,
+              reduced: still,
+              running: !!work,
+              adapted: s.shields.radio,
+              delivered: received,
+              target,
+            })
+          }
+        />
+      )}
+      <div className="nox-line">
+        <span>In hold</span>
+        <b>{mass(s.cargo[NOX_MATERIAL] ?? 0)}</b>
+        <span>Free</span>
+        <b>{mass(kg / 1000)}</b>
+      </div>
+      <div className="nox-line">
+        <span>
+          {mass(NOX_PULL_T)} / {NOX_PULL_HOURS} h
+        </span>
+        <b data-alert={!s.shields.radio}>
+          {s.shields.radio ? 'Radio shield online' : 'Toxic wear −' + Number(rate.toFixed(2)) + ' HP/d'}
+        </b>
+      </div>
+      {!work && blocked ? (
+        <p>{blocked}</p>
+      ) : (
+        <>
+          {work ? (
+            <div className="nox-strip">
+              <strong>
+                Recovered {mass(received)} of {mass(target)}
+              </strong>
+              <span>
+                {follow
+                  ? 'Settling pull…'
+                  : 'Next pull in ' + formatWallTime(work.due - now) + ' · wall time'}
+              </span>
+              <progress max={1} value={winchProgress(work, now)} aria-label="Current pull" />
+            </div>
+          ) : (
+            <>
+              <div className="nox-line">
+                <span>Order mass</span>
+                <b>{mass(target)}</b>
+                <span>{NOX_PULL_HOURS * Math.ceil(target / NOX_PULL_T)} game h</span>
+              </div>
+              {kg > 1 && (
+                <Analog
+                  kind="horizontal"
+                  name="Nox order in kilograms"
+                  disabled={pending}
+                  min={1}
+                  max={kg}
+                  step={1}
+                  value={chosen}
+                  formatted={mass(target)}
+                  onValue={set}
+                />
+              )}
+              <div className="nox-row">
+                <button
+                  type="button"
+                  disabled={pending}
+                  onClick={() => set(Math.min(kg, NOX_PULL_T * 1000))}
+                >
+                  One pull
+                </button>
+                <button type="button" disabled={pending} onClick={() => set(kg)}>
+                  Fill hold
+                </button>
+              </div>
+            </>
+          )}
+          <button type="button" className="nox-handle" onClick={() => void send()} disabled={pending}>
+            {pending ? 'Transmitting…' : work ? 'Raise winch' : 'Lower winch'}
+          </button>
+          <p>
+            {work
+              ? 'Stopping loses the unfinished pull. Recovered Nox stays aboard.'
+              : 'Every pull takes the full cycle. Allow fuel for the return with a heavier hold.'}
+          </p>
+        </>
+      )}
+    </section>
+  );
+}

@@ -1262,3 +1262,45 @@ Do not change combat rewards, governor probabilities or premium
 quality on these sample sizes. The refinery line merits a second
 cohort with at least three established worlds and an audit of which
 bills bind before any change to the late-game bill.
+
+## Round 20 — what the Nox winch can bring home
+
+O2.21. FLIGHT §19. In development, the control is a cargo S with a
+single slot and the comparison is a cargo L with two. Two independent
+histories reach the same pocket of Zemi. No change to the rolls, the
+star or the deposits. The first workshop replaces the metamorphic
+hull with a rig. Removing the hull clears its adaptation. The later
+yard has enough heavy steel for a large hull. It physically needs an
+L3 berth to bring the fitted hull out of the warehouse. It also needs
+eight paid crew. The second fitting retains the original morph hull.
+
+- A whole tonne takes six game hours. One tonne on a bare hold with
+  80 HP costs one point of hull in the absence of other fields.
+  Cancelling halfway costs half a point for zero crystals. Exposure
+  stops when the seam runs out, including the other ships on site.
+  The ambient field and the workshop schedule are independent.
+- In the ×3,100 flight, the 54.41 pc outward leg took 13.60 fuel units.
+  The 3 T hold filled in three lifts after the short aborted one.
+  The full return needed 20.40 units. The resulting 25.7804 units at
+  the dock include the time spent in orbit. The 3 T appeared in
+  planetary stock. The ledger delta at the seam was −3 T.
+- The ×3,600 flight started with 150 u of matching fuel in a 400 u
+  tank. The outbound leg alone took 68.01 u. Radio adaptation kept
+  the hull at 400 HP through the aborted and two successful lifts.
+  Lifting all 24 T would have made the return impossible on this
+  tank. Even ignoring loitering, a full return would cost 102.02 u.
+  The captain stopped after 2 T for a homeward burn of 70.85 u. The ship
+  reached port with 10.4573 u. The site lost 2 T, Zemi gained 2 T.
+- A production cycle uses one Nox and one silicon for four fuel
+  cells. The first journey therefore supplies the rare input for 12
+  cells, worth twice the output of the same volume of Virid. Cells
+  cannot refill a hot engine directly. Do not equate gross cell
+  output with the fuel used in transit.
+
+The comparison isolates neither total yard cost nor fuel opportunity
+cost. These are engineering checks on two real voyages. No economy
+coefficient is retuned from these observations. For this short route,
+the small unshielded ship is viable if the owner accepts abrasions
+and has a repairable port. An adapted industrial hauler still needs
+a supply plan. Its protected working time alone gives no range
+advantage.

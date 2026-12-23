@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
+import {NoxStation} from '../components/NoxStation'
 import {Collector} from '../components/Collector';
 /** @spec docs/BACKLOG.md#O2-20 | docs/FLIGHT.md §18 | docs/GAME_BOOK.md §21/§22 | docs/ANIMATION.md §5 | docs/DESIGN_SYSTEM_APP.md §14.35 | docs/DAT.md §14.17 | docs/MANUAL_PLAN.md §10.14 | docs/AUDIO_PLAN.md §10 */
 import {createStarfallWatch} from '../components/starfallWatch';
@@ -1010,7 +1012,7 @@ export function GalaxyMap() {
             <LifeSupport ship={selectedShip} refresh={refreshShips} feedback={setNotice}/>
           </ShipBank>
           <ShipBank title="Berth">
-          {selectedShip.status === 'hovering' && !selectedShip.crusader && selectedShip.hullCategory!=='probe' &&
+          {selectedShip.status === 'hovering' && !selectedShip.noxWork && !selectedShip.crusader && selectedShip.hullCategory!=='probe' &&
            bodies.some(b => b.id === selectedShip.hoverBodyId && b.ownerId && b.bodyType === 'planet') && (
             <button
               type="button"
@@ -2262,6 +2264,9 @@ export function GalaxyMap() {
           )}
           </ShipBank>
           <ShipBank title="Systems">
+            {(selectedShip.noxSource||selectedShip.noxWork)&&
+              <NoxStation key={selectedShip.id+'-'+selectedShip.hoverBodyId} ship={selectedShip} notice={setNotice} refresh={refreshShips}/>}
+
           {selectedShip.hullCategory==='probe'&&<FuelSelector ship={selectedShip}
             refresh={refreshShips} feedback={setNotice}/>}
           {selectedShip.hullCategory==='probe'&&<ProbeService ship={selectedShip} bodies={bodies} fleet={ships} refresh={refreshShips} feedback={setNotice}/>}
@@ -2581,7 +2586,8 @@ export function GalaxyMap() {
               {t.galaxy.morphInProgress} → {selectedShip.morphingShield}
             </span>
           )}
-          {!selectedShip.morphingShield &&
+          {!selectedShip.morphingShield && !selectedShip.noxWork &&
+            selectedShip.accessories.includes('metamorphic_hull') &&
             ['docked', 'hovering', 'idle', 'stranded'].includes(
               selectedShip.status,
             ) &&

@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
+import {noxPull} from '../services/nox.js'
 /** @spec docs/BACKLOG.md#O2-20 | docs/FLIGHT.md §18 | docs/GAME_BOOK.md §21/§22 | docs/ANIMATION.md §5 | docs/DESIGN_SYSTEM_APP.md §14.35 | docs/DAT.md §14.17 | docs/MANUAL_PLAN.md §10.14 | docs/AUDIO_PLAN.md §10 */
 import {DamageList} from '../services/stellarReports.js'
 import {article} from '../observatory/materiel.js';
@@ -1275,6 +1277,8 @@ export const shipArrival: EventHandler = async (client, event) => {
 export const shipFuelOut: EventHandler = async (client, event) => {
   const shipId = String(event.payload.shipId ?? '');
   if (!shipId) return;
+  await client.query(`SELECT b.id FROM bodies b JOIN ships s ON b.id=s.hover_body_id
+    WHERE s.id=$1 AND s.nox_work IS NOT NULL FOR UPDATE OF b`,[shipId]);
   const nowMs = event.dueAt.getTime();
   const { rows } = await client.query(
     `SELECT * FROM ships WHERE id = $1 AND status IN ('hovering', 'idle') FOR UPDATE`,
@@ -1298,6 +1302,7 @@ export const shipFuelOut: EventHandler = async (client, event) => {
     await refreshOrbit(client,ship,nowMs);
     return;
   }
+  if(ship.nox_work)await rebaseShipHull(client,ship,nowMs)
   await client.query(
     `UPDATE ships SET status = 'stranded', fuel = $2,
         fuel_rate_u_per_day = 0, fuel_as_of = to_timestamp($3 / 1000.0)
@@ -1779,6 +1784,12 @@ export function survivalLow(timeScale: number): EventHandler {
   return async (client, event) => {
     const shipId = String(event.payload.shipId ?? '');
     if (!shipId) return;
+    // A competing Nox pay-out may stop every ship at this seam.
+    // Order world locks just like dispatchFlight, then recheck the ship.
+    await client.query(`SELECT b.id FROM ships s JOIN bodies b ON b.id=s.hover_body_id OR b.id=(
+      SELECT h.id FROM bodies h WHERE h.owner_id=s.owner_id AND h.body_type='planet'
+      ORDER BY (h.x-s.x)^2+(h.y-s.y)^2,h.id LIMIT 1)
+      WHERE s.id=$1 AND s.flee_armed AND s.nox_work IS NOT NULL ORDER BY b.id FOR UPDATE OF b`,[shipId])
     const { rows: ships } = await client.query(
       `SELECT * FROM ships WHERE id = $1 AND flee_armed
          AND status IN ('hovering', 'idle') FOR UPDATE`,
@@ -1790,7 +1801,7 @@ export function survivalLow(timeScale: number): EventHandler {
     const { rows: homes } = await client.query(
       `SELECT id, x, y FROM bodies
        WHERE owner_id = $1 AND body_type = 'planet'
-       ORDER BY (x - $2)^2 + (y - $3)^2 LIMIT 1`,
+       ORDER BY (x - $2)^2 + (y - $3)^2,id LIMIT 1`,
       [ship.owner_id, ship.x, ship.y],
     );
     const home = homes[0];
@@ -2158,6 +2169,7 @@ export function baseHandlers(timeScale = 1): Record<string, EventHandler> {
     // par défaut (tests d'intégration sans flee) un timeScale de 1.
     survival_low: survivalLow(timeScale),
     harvest_full: harvestFull,
+    nox_pull:noxPull,
     star_supernova: starSupernova,
     hull_repaired: hullRepaired,
     salvage_claimed: salvageClaimed,

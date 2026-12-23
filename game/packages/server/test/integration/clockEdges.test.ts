@@ -190,7 +190,9 @@ it('does not let a late command or rescheduled planetary service erase an oxygen
 });
 
 it('launches the armed return from the arrival point when the threshold passed in transit', async () => {
-  const base = await one('SELECT x,y FROM bodies WHERE id=$1', [home]);
+  // A lucky account owns several homes. Launch east from the
+  // easternmost one: all other refuges are necessarily farther away.
+  const base=await one("SELECT id,x,y FROM bodies WHERE owner_id=$1 AND body_type='planet' ORDER BY x DESC,id LIMIT 1",[owner]);
   const x = Number(base.x),
     y = Number(base.y);
   const id = await create(x, 60);
@@ -205,13 +207,13 @@ it('launches the armed return from the arrival point when the threshold passed i
   await processAt(due);
   const returning = await vessel(id);
   expect(returning.status).toBe('transit');
-  expect(returning.dest_body_id).toBe(home);
+  expect(returning.dest_body_id).toBe(base.id);
   expect(returning.departed_at.getTime()).toBe(due);
   expect(returning.arrives_at.getTime() - due).toBeCloseTo(day / 2, 1);
   await processAt(due + day / 2);
   const atHome = await vessel(id);
   expect(atHome.status).toBe('hovering');
-  expect(atHome.hover_body_id).toBe(home);
+  expect(atHome.hover_body_id).toBe(base.id);
   now = due + day / 2 + 1;
 });
 

@@ -6838,3 +6838,68 @@ harvest rig on a separate hanging winch and the existing radioactive
 protection. One tonne every six game hours is an initial tuning.
 Test it before treating its throughput as balanced. The paid charter
 can now follow an explicit non-buildable draw without rerolling it.
+
+## 2026-12-23 — O2.21 · A finite seam and an actual unloading
+
+Migration 080 stores the current pull on the ship. The ship, contact,
+rig, command identity and due date are checked together. The world
+is locked first. Each successful transfer debits one finite seam
+and credits the hold in the same transaction. The deposit pays no
+advance and cancellation does not claw back completed cargo. The
+fleet projection has no assay of the remaining underground reserve.
+An interrupted pull settles HP without moving material.
+
+Added a ventral cable and sampler in the two 3D views, reactive
+toxic cloud shells and a cutaway assay meter. Sampling follows server
+deadlines. The system can stow a winch without a 3D context. During
+the operation the primary flight command focuses the stop key.
+The spatial emitter speeds up with the drum, and accepted commands
+can signal a work order. The Player Codex explains the two slots,
+heat, radio, delivery and the live Nox recipe.
+
+The independent server review found five issues. Return on low
+stores may pre-empt the winch if the route succeeds. Stranding now
+settles its dose. A concurrent last lift closes every pull on that
+seam. World locks precede hull locks, including a contested voluntary
+launch. A connected fuel hose cannot coexist with an active extraction.
+The revised tests force both ends of those operations.
+
+Two unrelated assertions failed on the first serial sweep, 596/598.
+Gravity assist had inadvertently included the duration of another
+database transaction in the accelerated flight. Use a single shared
+departure timestamp and check the ×1.5 factor to one millisecond.
+An account may also have a closer second refuge. For a known exact
+12 pc return test fly east from the easternmost home. These changes
+keep the movement rules and the expected alarm time unchanged.
+
+Small-ship visits exercise the keyboard extremes and single kilogram,
+the interrupted pull, flight control interlock, reopening the hull,
+reconnecting while working, automatic stop on full, return flight,
+landing and the whole unloading. The first attempt exposed a missing
+warning outside the colony ship and the next attempted to unload
+without landing. The course now warns a fitted hauler. The pilot
+must issue Land. The large-ship history uses a paid L3 port, crew
+and workshop instead of trying to preserve a removed shield. See
+BALANCE_LOG round 20.
+
+The second serial sweep passed 598 checks. The third, with an extra
+Nox API contract, encountered a starter without workshop knowledge.
+That node has a 95% inclusion probability. Use the ordinary generation
+of the two test accounts for which the workshop is respectively
+available and absent. Keep the positive unlock and construction,
+the occupied slot and duplicate checks. Require the exact technical
+refusal on the other world as well. Direct API tests now also cover
+invalid fields, a spoofed mass, another owner's ship, missing ships,
+no session and a stale run. They are separate from real play.
+
+The 65 focused scenarios passed at ×3,600. Type checks, building
+the local client bundle and 4,003 unit tests passed (1,036 shared,
+568 server, 2,399 client) including 84 for the new three instruments.
+The client warns about its 2,575.66 kB main chunk. The four isolated
+technical browser scenarios for the Codex, equipment, solar harvest
+and shields passed in 3.1 minutes. No player endpoint shortcuts in
+the home-to-home proof, 3.2 minutes with the bare hull at ×3,100
+and 5.0 minutes with the radio hull at ×3,600. Both were played
+at 1440 × 900. Development databases only.
+The final serial integration run passed all 600 checks in 76 files
+at ×1 in 119.82 seconds.

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
 /** @spec docs/BACKLOG.md#O2-20 | docs/FLIGHT.md §18 | docs/GAME_BOOK.md §21/§22 | docs/ANIMATION.md §5 | docs/DESIGN_SYSTEM_APP.md §14.35 | docs/DAT.md §14.17 | docs/MANUAL_PLAN.md §10.14 | docs/AUDIO_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O2-19 | docs/FLIGHT.md §17 | docs/GAME_BOOK.md §21/§22 | docs/ANIMATION.md §2 | docs/DESIGN_SYSTEM_APP.md §14.34 | docs/DAT.md §14.16 | docs/MANUAL_PLAN.md §10.13 */
 /** @spec docs/BACKLOG.md#O2-16 | docs/FLIGHT.md §15 | docs/DESIGN_SYSTEM_APP.md §14.31 | docs/MANUAL_PLAN.md §10.9 | docs/OVERHAUL.md §O6.16 */
@@ -25,6 +26,7 @@ if (
     'salvage',
     'scrap',
     'twins',
+    'nox',
     'flare',
     'flight',
     'opening',
@@ -53,7 +55,14 @@ try {
   if (rows[0].name !== url.pathname.slice(1)) throw Error('Unexpected database.');
   await runMigrations(pool);
   console.info(JSON.stringify({ career, scale: config.TIME_SCALE, database: rows[0].name }));
-  if(career==='flare'){
+  if(career==='nox'){
+     const {seedFlare}=await import('./flareProof.js')
+     if(!['bare','radio'].includes(process.argv[3]??'bare'))throw Error('Use bare or radio')
+     if(process.argv[3]==='radio'){
+       const {seedGate}=await import('./gateProof.js')
+       await seedGate(pool,true,true)
+     } else await seedFlare(pool,false,true)
+  }else if(career==='flare'){
      const {seedFlare}=await import('./flareProof.js')
      if(!['depletion','full'].includes(process.argv[3]??'depletion'))throw Error('Use depletion or full')
      await seedFlare(pool,process.argv[3]==='full')

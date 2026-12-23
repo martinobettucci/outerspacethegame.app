@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
+import {winchProgress} from '@atg/shared'
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
 import { conditionAt, isActorSound, type ActorSound } from '@atg/shared';
 import type { PlanetDetail } from '../api';
@@ -52,6 +54,7 @@ export function localIndustry(
 }
 
 type Machine = {
+  noxWork?: import('@atg/shared').NoxWork|null;
   id?: string;
   hullCategory: string;
   hullSize?: string | null;
@@ -71,6 +74,7 @@ export function engineNoise(
   pos: { x: number; y: number },
   selected: boolean,
   monitor = false,
+  at = Date.now(),
 ) {
   const clip = hullSound(ship);
   if (
@@ -87,6 +91,13 @@ export function engineNoise(
   const sources: Emission[] = [
     { ...origin, id: ship.id, clip, power: level + 0.4 * burn.heat, rate: 0.9 + burn.heat * 0.2 },
   ];
+  if(ship.noxWork&&ship.status==='hovering'){
+    const progress=winchProgress(ship.noxWork,at)
+    // The operator hears the cable spool up, the slower cutting head
+    // and finally the drum under load. This is one spatial emitter.
+    const cable=Math.max(0,1-Math.min(progress,1-progress)*5)
+    sources.push({...origin,id:ship.id+'.nox',clip:'crystal_extractor',power:(monitor ? .44 : .29)+.12*cable,rate:.76+.25*cable})
+  }
   if (burn.thrust > 0.01)
     sources.push({
       ...origin,

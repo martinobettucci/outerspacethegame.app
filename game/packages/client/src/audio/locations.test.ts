@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
 /** @verifies docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
 import { describe, it, expect } from 'vitest';
 import {
@@ -115,6 +116,17 @@ describe('The heard scene follows the public view', () => {
     expect(burn({ phase: 'brake', heat: 1, brake: 0.6 })).toEqual(['cargo_s', 'coast']);
     expect(burn({ phase: 'hover' })).toEqual(['cargo_s']);
   });
+  it('the winch cues use the position of the moving vessel and die on release',()=>{
+    const order={id:'q',world:'w',started:5000,due:10000,target:2,delivered:1}
+    const sound=(at:number,running=true)=>engineNoise({...ship,status:'hovering',noxWork:running?order:null},
+     pose(),{x:-.43,y:.12},true,false,at)
+    const start=sound(5000).at(-1)
+    expect(start).toMatchObject({clip:'crystal_extractor',x:-.43,y:.12,selected:true})
+    expect(start!.rate!).toBeGreaterThan(sound(7500).at(-1)!.rate!)
+    expect(start).toEqual(sound(10000).at(-1))
+    expect(sound(7500,false)).toHaveLength(1)
+    expect(receipt('/ships/wing/nox',{action:'lower'})).toEqual({id:'wing',mood:'work'})
+  })
   it('gives a detail view priority and releases only the departing scene', () => {
     let n = 0;
     const desk = new ListeningDesk(() => n++);

@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
+import {noxWearPerDay} from '@atg/shared'
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.5 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §12 | docs/DESIGN_GUIDE.md §8.1–8.4 | docs/OVERHAUL.md §O6.5 | docs/DAT.md §14 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.2–§O6.5 | docs/DAT.md §14 | docs/GAME_BOOK.md §15/§22 | docs/DESIGN_GUIDE.md §1/§3.2/§10.4 */
@@ -439,13 +441,18 @@ export function evalShipHull(
 ): { hp: number; maxHp: number } {
   const maxHp = shipMaxHp(ship);
   if (maxHp <= 0) return { hp: 0, maxHp: 0 };
+  // Toxic wear accrues only inside the confirmed work interval. It
+  // stops at the deadline even if the worker has been interrupted.
+  const from=Math.max(Number(ship.nox_work?.started??0),ship.hull_as_of?new Date(ship.hull_as_of).getTime():0)
+  const exposure=ship.nox_work?Math.max(0,Math.min(nowMs,ship.nox_work.due)-from):0
+  const toxic=noxWearPerDay(maxHp,!!ship.shield_radio)*exposure*config.TIME_SCALE/86_400_000
   const amount = ship.hull_hp === null || ship.hull_hp === undefined
     ? maxHp
     : Number(ship.hull_hp);
   // Environmental wear stops at its floor. Combat may already have taken
   // a ship below it. Only a paid repair can restore those hit points.
   const floor = Math.min(HULL_WEAR_FLOOR_HP, maxHp, Math.max(0, amount));
-  if (!ship.hull_as_of) return { hp: Math.max(floor, Math.min(maxHp, amount)), maxHp };
+  if (!ship.hull_as_of) return { hp: Math.max(floor, Math.min(maxHp, amount-toxic)), maxHp };
   return {
     hp: Math.max(
       floor,
@@ -453,7 +460,7 @@ export function evalShipHull(
         maxHp,
         evalLazy(
           {
-            amount,
+            amount:amount-toxic,
             ratePerDay: Number(ship.hull_wear_hp_per_day ?? 0),
             asOfMs: new Date(ship.hull_as_of).getTime(),
           },

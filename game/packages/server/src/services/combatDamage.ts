@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
 import {hullLoss} from '../observatory/materiel.js';
 import {display,stored} from '../observatory/clocks.js';
 import {transition} from '../observatory/journal.js';
@@ -119,7 +120,7 @@ export async function destroyShip(c: pg.PoolClient, ship: ShipRow, point: Vec2, 
   await c.query(
     `DELETE FROM events WHERE processed_at IS NULL AND
        ((kind IN ('ship_arrival','ship_fuel_out','ship_retrieved','survival_low','survival_out',
-          'harvest_full','hull_repaired','dock_eviction','colony_established','salvage_claimed',
+          'harvest_full','nox_pull','hull_repaired','dock_eviction','colony_established','salvage_claimed',
           'shield_morph_complete','item_installed','item_uninstalled','conversion_edge',
           'auto_trade_check','crusader_daily','item_fabricated','ship_built')
          AND payload->>'shipId'=$1)

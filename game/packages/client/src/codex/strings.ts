@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
 /** @spec docs/BACKLOG.md#O2-20 | docs/FLIGHT.md §18 | docs/GAME_BOOK.md §21/§22 | docs/ANIMATION.md §5 | docs/DESIGN_SYSTEM_APP.md §14.35 | docs/DAT.md §14.17 | docs/MANUAL_PLAN.md §10.14 | docs/AUDIO_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O2-18 | docs/FLIGHT.md §16 | docs/GAME_BOOK.md §16/§21/§22 | docs/EXCHANGE.md §4–6 | docs/OBSERVATORY.md §4 | docs/MANUAL_PLAN.md §10.12 */
 /** @spec docs/BACKLOG.md#O2-19 | docs/FLIGHT.md §17 | docs/GAME_BOOK.md §21/§22 | docs/ANIMATION.md §2 | docs/DESIGN_SYSTEM_APP.md §14.34 | docs/DAT.md §14.16 | docs/MANUAL_PLAN.md §10.13 */
@@ -192,6 +193,13 @@ export const codexEn = {
     crewRequirement: 'Crew required on S / M / L',
     meet: 'Select Ready probe to send a particular instrument from the rack. A stopped probe near a fuel star can refill its spare capacity with Star scoop. Check the hull first. Confirming a fatal scoop loses the probe and all reserves.',
     relays: 'For a rescue, select the tanker in Fleet. Choose Command ship, Send ship, then find your stopped ship under Rendezvous in the destination list. You can also mark wrecks and debris. The course ends at those coordinates even if the contact moves. On arrival, use Systems to anchor, choose the recipient and check its engine type. Set the fader or type the amount to pump. Both ships remain exposed until you finish or cancel. Cancelling delivers the share already pumped.',
+    noxTitle:'Winching Nox from poison worlds',
+    nox:'Fit the Harvest rig in a warehouse and assign your crew. Plot a course to a poison planet. Hover independently and open Systems → Nox winch. Check the return fuel with a loaded hold. Move the mass slider in kilograms or choose One pull or Fill hold. Lower winch starts the first pull. Raise winch abandons an unfinished pull and keeps the crystals already aboard.',
+    hazard:'The radio adaptation stops toxic wear. Keep the metamorphic hull installed to retain the adaptation. A small freighter has room for only one accessory. Choose a large freighter to carry both. Toxic wear lasts only during the pull. Ordinary hazards, food, air, water and hovering costs continue.',
+    noxQuay:'A short final pull takes a whole cycle. Another ship can exhaust the seam first. Fly home, Land and Open hull. Unload the crystals for trade or select the Nox recipe at a refinery or fuel-cell plant.',
+    noxLimit:'Maximum per pull',
+    noxWear:'Unshielded hull per game day',
+    noxCells:'Cell production',
     rigTitle:'Working a star',
     rig:'Choose a ship fitted with a Harvest rig and a tank that accepts the star’s fuel. In Send ship, select the star. Turn on Collector approach and slide Working distance to preview collection and heat loss. Confirm Launch. Once stopped in open space choose Harvest. Direct flight leaves you in orbit, where you cannot lower the rig. On the Systems panel, the trace follows net intake. Read the ship’s tank beside it. Collection stops at a full tank. Choose Stop harvest to stow the rig sooner.',
     flare:'A flaring star can explode without further warning. Leave the blast radius. Heat protection and a safe working distance cannot save a ship from Starfall. The exact rim is safe. Open Defense, then Reports for a confirmed Starfall loss. Losing sight of a star alone does not establish its fate. Your personal ship survives.',

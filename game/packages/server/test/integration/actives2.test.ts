@@ -113,13 +113,16 @@ describe('W9e — stances de déplacement', () => {
     const slung = await shipAt(`v-sling-${run}`, ['gravity_sling'], starX + 6, starY);
     await setConversion(pool, owner, slung, { itemKey: 'gravity_sling', runPct: 100 }, FAST);
     const t0 = Date.now();
-    const rBare = await moveShip(pool, owner, bare, { x: starX + 6, y: starY + 340 }, FAST);
-    const rSlung = await moveShip(pool, owner, slung, { x: starX + 6, y: starY + 40 }, FAST);
+    // The two ships leave together. Database latency is not travel time.
+    const launch = { ...FAST, nowMs: t0 };
+    const rBare = await moveShip(pool, owner, bare, { x: starX + 6, y: starY + 340 }, launch);
+    const rSlung = await moveShip(pool, owner, slung, { x: starX + 6, y: starY + 40 }, launch);
     // Fenêtre : le nu part à +300 pc de l'étoile (hors fenêtre même s'il
     // avait la stance) — même distance (40 pc), le slung arrive ~×1,5 plus vite.
     const durBare = rBare.arrivesAt.getTime() - t0;
     const durSlung = rSlung.arrivesAt.getTime() - t0;
     expect(durSlung).toBeLessThan(durBare * 0.75);
+    expect(Math.abs(durSlung - durBare / 1.5)).toBeLessThanOrEqual(1);
     // Dégâts au départ : maxHp − 10 (plein → péage, plancher jamais atteint).
     const s = await ship(slung);
     const maxHp = HULLS.cargo_l.armorHp;

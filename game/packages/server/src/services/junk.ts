@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
 /** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
 import { observe } from '../observatory/journal.js';
 import {waitingCost} from '../observatory/business.js'
@@ -62,6 +63,7 @@ async function lockOwnedShip(
     throw new CommandError('forbidden', 'Ce vaisseau ne vous obéit pas');
   }
   await assertShipFree(client, shipId);
+  if(ship.nox_work)throw new CommandError('not_available','Raise the Nox winch first.');
   if (ship.follow_ship_id) throw new CommandError('not_available','Leave the carrier before working a debris field or wreck.');
   await assertShipUnlisted(client, shipId);
   if (ship.docked_body_id) await assertOffSiege(client, ship.docked_body_id);

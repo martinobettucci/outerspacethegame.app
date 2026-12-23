@@ -234,6 +234,18 @@ visible controls. The latter requires a returning account and can end
 without a qualified candidate. A skip for an unlucky draw provides no
 evidence of an appointment.
 
+For orbital extraction, use a fresh database such as
+`atg_dev_proof_nox_1`, preparation argument `nox`, TIME_SCALE=3100
+and `proof/nox.play.ts`. Preparation uses ordinary industry on Zemi,
+including the fitting of a small cargo ship. For the protected trip,
+use a separate fresh numbered Nox database, `nox radio` during
+preparation, TIME_SCALE=3600 and ATG_RADIO_HOLD=1 during play.
+This longer history uses an experienced account, an L3 yard and port,
+eight paid pods, one Cargo L, its fitted rig and an actual radio morph.
+Both use the stars and deposits supplied by the normal generator.
+The test logs in at the home page and flies out and back, including
+an interruption, a reconnection in orbit, manual landing and unloading.
+
 ### Local campaign measurements
 
 Use a single speed for the lifetime of a named local demonstration. From

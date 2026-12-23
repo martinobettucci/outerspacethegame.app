@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
 /** @verifies docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3 | docs/BROADCAST.md §1–§7 | docs/SCHEMA.md §074 | docs/DAT.md §14.5 | docs/DESIGN_SYSTEM_APP.md §14.15/§14.21 | docs/MANUAL_PLAN.md §5/§10.1 | docs/OVERHAUL.md §O6.9 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P1 “Observability baseline”; CLAUDE.md §15/§20; docs/DAT.md §4. */
 /**
@@ -13,7 +14,9 @@ import { buildServer } from '../../src/api/server.js';
 import { loadConfig } from '../../src/config.js';
 import { createTestPool } from './helpers.js';
 
-const run = randomUUID().slice(0, 8);
+// The workshop is masked on five per cent of starter worlds. Two real
+// seeds cover both branches consistently, including the hidden-node refusal.
+const run = 'winch-11';
 let pool: pg.Pool;
 let app: FastifyInstance;
 let cookieA = '';
@@ -53,6 +56,30 @@ beforeAll(async () => {
   const b = await register(`api-b-${run}@test.local`, 'militarist');
   cookieB = b.cookie;
   starterB = b.starterPlanetId;
+});
+
+it('Nox orders are personal, strictly typed and sealed by the current run', async () => {
+  const view = await app.inject({ method: 'GET', url: '/fleet', headers: { cookie: cookieA } });
+  const cargo = view.json().ships.find((s: {hullCategory:string}) => s.hullCategory==='cargo');
+  expect(cargo.noxWork).toBeNull();
+  const post = (payload: Record<string,unknown>, cookie=cookieA, id=cargo.id) =>
+    app.inject({method:'POST',url:'/ships/'+id+'/nox',headers:{cookie},payload});
+  const drop = {action:'lower',world:starterA,target:1};
+  const lift = {action:'raise',run:randomUUID()};
+  expect((await post(drop,'')).statusCode).toBe(401);
+  for(const order of [drop,lift]){
+    expect((await post(order,cookieB)).statusCode).toBe(404);
+    expect((await post(order,cookieA,randomUUID())).statusCode).toBe(404);
+    expect((await post(order,cookieA,'unknown')).statusCode).toBe(400);
+    expect((await post({...order,delivered:1})).statusCode).toBe(400);
+  }
+  for(const bad of [{...drop,target:0},{...drop,target:'1'},{...drop,world:'Z'},{...lift,run:'old'},{action:'credit'}])
+    expect((await post(bad)).statusCode).toBe(400);
+  const own=await post(drop);
+  expect(own.json().error).toBe('not_available');
+  expect((await post(lift)).json().error).toBe('not_available');
+  const current=(await pool.query('SELECT nox_work,cargo FROM ships WHERE id=$1',[cargo.id])).rows[0];
+  expect(current).toEqual({nox_work:null,cargo:cargo.cargo});
 });
 
 afterAll(async () => {
@@ -169,6 +196,16 @@ describe('planète : lecture et autorisations (CLAUDE.md §10)', () => {
 });
 
 describe('tech + construction (GB §18, DG §5/§6)', () => {
+  it('refuses a workshop absent from the second starter’s technology tree', async () => {
+    const hidden = await app.inject({
+      method: 'POST',
+      url: `/planets/${starterB}/unlock`,
+      payload: {node:'workshop'},
+      headers:{cookie:cookieB},
+    });
+    expect(hidden.statusCode).toBe(409);
+    expect(hidden.json().error).toBe('not_available');
+  });
   it('unlock workshop → build workshop : coût déduit, tuile occupée, chantier + événement', async () => {
     // Le depot naît débloqué (GB §19 savoir de départ) — le flux d'unlock
     // par l'API se prouve sur le workshop (T1, prérequis mine = savoir de

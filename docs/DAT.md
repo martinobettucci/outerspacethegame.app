@@ -389,12 +389,13 @@ Authoritative tables (details in `docs/DESIGN_GUIDE.md`):
    plus harvest-rig proximity damage below d_safe (no shield mitigates
    [TUNE-v1]). Lazy hull ledger (migration 016; NULL = pristine),
    rebased piggyback on every ship-state seam; floor 1 HP — a toll,
-   never a kill (destruction comes with combat P5). Three
-   workshop-L2 shields (15 steelL + 5 matching crystal; radio → nox
-   [interp]). Temperate worlds and buildings never require shields;
-   transit/warehoused/colonizing/derelict exempt [TUNE-v1].
-   Poison-harvest wear stays dormant until poison-deposit harvesting
-   exists (announced). **Workshop repair (chunk AH, DG §8.7):** docked
+   never a kill (destruction comes with combat P5). Under the W5
+   amendment to DESIGN_GUIDE §8.8 an installed metamorphic hull
+   supports one heat, cold or radio chemistry at a time. Removing
+   the accessory removes the adaptation. Temperate worlds and buildings
+   never require shields. Transit, warehoused, colonizing and derelict
+   hulls are exempt from the local climate [TUNE-v1].
+   The Nox winch exposes an unadapted hull during active pulls (§14.18). **Workshop repair (chunk AH, DG §8.7):** docked
    on an OWNED world with an active workshop, damaged hulls regain
    5% max-HP/hour × level mult (1/2/4, best workshop [TUNE-v1]);
    steel_l is billed to the planet stock at 0.1 T/HP [TUNE-v1]
@@ -915,4 +916,4 @@ order identity. Return ordinary not-found or not-available responses
 for unrelated or changed contacts, without revealing deposit amounts.
 The worker uses the same global rate as the residence, flight and
 repair clocks. Include the existing Nox recipe and its real costs in
-the manual. This replaces the dormant clause in §12, item 18.
+the manual. See also §12, item 18.

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §2–5/§9 | docs/FLIGHT.md §14 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §7 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
 import { requireLiveCrew } from './lifeSupport.js';
@@ -65,7 +66,7 @@ export async function requirePortMovement(
   await assertShipFree(client, ship.id);
   if (ship.docked_body_id) await assertOffSiege(client, ship.docked_body_id);
   await assertShipUnlisted(client, ship.id);
-  if (ship.installing_item || ship.morphing_shield || batchProcessRunning(ship, nowMs)) {
+  if (ship.nox_work || ship.installing_item || ship.morphing_shield || batchProcessRunning(ship, nowMs)) {
     throw new CommandError('not_available', 'Finish the work under way aboard this ship before moving it.');
   }
 }

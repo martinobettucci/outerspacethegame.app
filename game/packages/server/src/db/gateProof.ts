@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/§O6.6–§O6.7 | docs/MASTER_PLAN.md §W7 | docs/DESIGN_GUIDE.md §3/§5/§9.3/§17/§19 */
 /** Historical steps for a new dev-only Sovereign. All quantities are public
@@ -16,7 +17,7 @@ import { gameDaysToRealMs } from '../sim/lazy.js';
 import { beginLocalCareer, Settlement, gatePlayer } from './proofIndustry.js';
 import { retoolBuilding, unlockNode } from '../services/planets.js';
 import {
-  buildShip,
+  buildShip,morphShield,warehouseShip,retrieveShip,
   fleet,
   refuelShip,
   provisionShip,
@@ -25,16 +26,17 @@ import {
   moveShip,
 } from '../services/ships.js';
 import { openPod, podPricing } from '../services/pods.js';
-import { loadItemCargo } from '../services/gear.js';
+import { loadItemCargo, fabricateGear,installGear } from '../services/gear.js';
 import { transferSettlers, colonizeShip } from '../services/colonization.js';
 import { visibleBodies } from '../services/world.js';
 
 const day = gameDaysToRealMs(1, config.TIME_SCALE);
 const days = (d: number) => Math.round(day * d);
 
-export async function seedGate(pool: pg.Pool, mobile = false) {
+export async function seedGate(pool: pg.Pool, mobile = false,radio=false) {
   const end = Date.now();
-  const host = await beginLocalCareer(pool, gatePlayer, end, mobile ? 590 : 920, 'returning-local');
+  const history=radio?{...gatePlayer,email:'exchange-176@atg.local',displayName:'Portmaster'}:gatePlayer
+  const host = await beginLocalCareer(pool, history, end, radio?615:mobile ? 590 : 920, 'returning-local');
   const { playerId, bodyId } = host;
   const story = new Settlement(pool, host, 'gate', end);
   try {
@@ -68,7 +70,7 @@ export async function seedGate(pool: pg.Pool, mobile = false) {
     await story.close((b) => b.key === 'residential');
     await story.build(['spaceport']);
     await story.settleLine();
-    await story.produce({ ore: 390, carbon: 42, steel_l: 678, uranium: 185, fuel_cells: 200 });
+    await story.produce({ ore: 390, carbon: 42, steel_l: radio?840:678, uranium: 185, fuel_cells: 200 });
     await story.mark('light phase two');
     await story.close((b) => b.recipe === 'extract:carbon');
     await story.build(['shipyard', 2]);
@@ -102,7 +104,7 @@ export async function seedGate(pool: pg.Pool, mobile = false) {
     // Build the first train of cells. Store silicon for the next growing
     // season before the glassworks and their mines yield the terrain.
     const book = BUILDINGS.stargate_yard;
-    await story.produce({ ore: 120, crystal_temperate: 210, silicon: 212, fuel_cells: 505, uranium: 150 });
+    await story.produce({ ore: 120, crystal_temperate: 210, silicon: radio?295:212, fuel_cells: 505, uranium: 150 });
     await story.mark('fuel-cell reserve');
     await story.close(
       (b) =>
@@ -183,14 +185,51 @@ export async function seedGate(pool: pg.Pool, mobile = false) {
       }
       await story.produce({ ore: 180 });
       await story.mark('supply crew ready');
+      if(radio){
+        // A small freighter sheds its radio chemistry when stripping
+        // the morph hull for a winch. Build the first compatible size.
+        await story.produce({ore:275})
+        await story.upgrade(b=>b.key==='spaceport')
+        await story.produce({ore:310})
+        await story.upgrade(b=>b.key==='spaceport')
+        await story.produce({ore:310})
+        await story.close(b=>b.recipe==='extract:uranium'||b.recipe==='extract:oxygen'||b.key==='smelter')
+        await story.build(['workshop',2],['warehouse'],['telescope',2])
+        const rig=await fabricateGear(pool,playerId,bodyId,'harvest_rig',story.opts)
+        await host.tick(+rig.completesAt)
+        const job=await buildShip(pool,playerId,bodyId,{category:'cargo',size:'l',name:'Longshore'},story.opts)
+        await host.tick(+job.completesAt)
+        const ship=(await fleet(pool,playerId,host.nowMs)).find(v=>v.name==='Longshore')
+        if(!ship)throw Error('Missing production receipt for Longshore')
+        const id=ship.id
+        if(ship.status!=='warehoused')await warehouseShip(pool,playerId,id,story.opts)
+        const fit=await installGear(pool,playerId,id,'harvest_rig',story.opts)
+        await host.tick(+fit.completesAt)
+        const berth=await retrieveShip(pool,playerId,id,story.opts)
+        await host.tick(+berth.readyAt)
+        for(const npc of (await listNpcs(pool,playerId)).filter(n=>!n.boundHostId).slice(0,MIN_CREW.l))
+           await assignCrew(pool,playerId,id,npc.id,story.opts)
+        const shield=await morphShield(pool,playerId,id,'radio',story.opts)
+        await host.tick(+shield.completesAt)
+        await refuelShip(pool,playerId,id,story.opts)
+        await provisionShip(pool,playerId,id,story.opts)
+        await story.mark('Longshore radio crewed')
+      }
       while (host.nowMs < end) {
         const world = await story.world;
         await story.run(world, {}, 1);
         await story.pass(Math.min(days(3), end - host.nowMs));
       }
-      await story.mark('ready to build a carrier');
+      await story.mark(radio?'ready for a protected flight':'ready to build a carrier');
       const final = await story.world;
       const ships = await fleet(pool, playerId, end);
+      if(radio){
+         const ship=ships.find(v=>v.name==='Longshore')
+         if(!ship?.harvestRig||!ship.shields.radio||ship.crewCount<MIN_CREW.l)
+           throw Error('Longshore is not flightworthy')
+         console.log(JSON.stringify({name:ship.name,fuel:ship.fuel,shields:ship.shields,crew:ship.crewCount,hull:ship.hull}))
+         return
+      }
       if (
         ships.some((s) => s.crusader) ||
         ships.find((s) => s.id === transport.id)?.crewCount !== MIN_CREW.s ||

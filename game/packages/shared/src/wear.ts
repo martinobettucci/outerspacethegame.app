@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
 /** @spec All declarations and algorithms in this file implement: docs/MASTER_PLAN.md §W5; docs/BACKLOG.md §P3 “Hull wear & shields”; docs/GAME_BOOK.md §27; docs/DESIGN_GUIDE.md §8.7/§8.8. */
 /**
  * Usure de coque environnementale (GB §27 SETTLED round 4, DG §8.8) —
@@ -34,9 +35,7 @@ export const SHIELD_COST: Record<ShieldKind, Partial<Record<ResourceId, number>>
 export function shieldForClimate(climate: Climate | string | null): ShieldKind | null {
   if (climate === 'hot') return 'hot';
   if (climate === 'cold') return 'cold';
-  // Poison : l'usure ne frappe que la RÉCOLTE de gisement poison (DG §8.8),
-  // pas la simple présence — et cette récolte n'existe pas encore
-  // (0 tuile constructible) : dormant, annoncé.
+  // Poison exposure belongs to the active winch only. See noxWearPerDay.
   return null;
 }
 

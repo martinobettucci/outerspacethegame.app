@@ -1,3 +1,6 @@
+/** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
+import {noxWearPerDay,type NoxWork} from '@atg/shared'
+import {publicWork} from './nox.js'
 import {observe} from '../observatory/journal.js';
 /** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
 import { stored } from '../observatory/clocks.js';
@@ -126,6 +129,8 @@ export interface ShipView {
   harvestRig: boolean;
   /** Étoile en cours de récolte (id), sinon null. */
   harvestingStarId: string | null;
+  noxWork?:NoxWork|null;
+  noxSource?:{id:string,name:string}|null;
   /** Coque : HP évalués, max, usure/jour (GB §27 — péage, plancher 1). */
   hull: { hp: number; maxHp: number; wearPerDay: number };
   shields: { hot: boolean; cold: boolean; radio: boolean };
@@ -272,7 +277,7 @@ export async function fleet(
   // transaction ⇒ même timestamp, l'ordre du tas flippait après UPDATE et
   // déplaçait les marqueurs de l'éventail).
   const { rows } = await pool.query(
-    `SELECT * FROM ships WHERE owner_id = $1
+    `SELECT s.*,(SELECT name FROM bodies WHERE id=s.hover_body_id AND body_type='planet' AND climate='poison' AND (config->>'annihilated') IS DISTINCT FROM 'true') AS nox_name FROM ships s WHERE s.owner_id = $1
      ORDER BY CASE hull_category
         WHEN 'personal' THEN 0 WHEN 'cargo' THEN 1 WHEN 'civil' THEN 2
         WHEN 'combat' THEN 3 ELSE 4 END,
@@ -389,12 +394,14 @@ export async function fleet(
       probeLevel: Number(r.probe_level ?? 1),
       harvestRig: !!r.harvest_rig,
       harvestingStarId: r.harvesting_star_id ?? null,
+      noxWork:publicWork(r.nox_work),
+      noxSource:r.status==='hovering'&&r.nox_name?{id:r.hover_body_id,name:r.nox_name}:null,
       hull: (() => {
         const h = evalShipHull(r, nowMs);
         return {
           hp: Math.round(h.hp * 10) / 10,
           maxHp: h.maxHp,
-          wearPerDay: -Number(r.hull_wear_hp_per_day ?? 0),
+          wearPerDay: -Number(r.hull_wear_hp_per_day ?? 0)+(r.nox_work&&nowMs<r.nox_work.due?noxWearPerDay(h.maxHp,!!r.shield_radio):0),
         };
       })(),
       shields: {
@@ -612,6 +619,7 @@ export async function dispatchFlight(
     );
   }
   // W5 : coque immobilisée pendant sa MORPHOSE d'adaptation.
+  if (ship.nox_work && mode!=='survival') throw new CommandError('not_available','Raise the Nox winch first.');
   if (ship.morphing_shield) {
     throw new CommandError(
       'not_available',
@@ -1232,7 +1240,7 @@ export async function anchorTransferFuel(
       throw new CommandError('not_available', 'Seule une sonde L3 (tanker) peut s\'ancrer');
     }
     requireLiveProbe(probe,nowMs);
-    if(target.harvesting_star_id||target.follow_ship_id){
+    if(target.nox_work||target.harvesting_star_id||target.follow_ship_id){
       throw new CommandError('not_available','Stop stellar collection or release the receiving ship first.');
     }
     if (probe.status !== 'idle') {
@@ -1511,6 +1519,7 @@ export async function morphShield(
         `La morphose se fait à l'arrêt (${ship.status})`,
       );
     }
+    if (ship.nox_work) throw new CommandError('not_available','Raise the Nox winch first.');
     if (ship.morphing_shield) {
       throw new CommandError('not_available', 'Une morphose est déjà en cours');
     }
@@ -1576,7 +1585,7 @@ export async function dockAtCrusader(
     await requirePortMovement(client,guest,nowMs);
     await requirePortMovement(client,host,nowMs);
     await requireClearLines(client,[guest,host]);
-    if (guest.claiming_target_id || guest.harvesting_star_id) {
+    if (guest.nox_work || guest.claiming_target_id || guest.harvesting_star_id) {
       throw new CommandError('not_available','Stop the current operation before joining a carrier.');
     }
     await requireLaunchCrew(client, guest);
@@ -1678,7 +1687,7 @@ export async function hoverAtCrusader(
     await requirePortMovement(client,guest,nowMs);
     await requirePortMovement(client,host,nowMs);
     await requireClearLines(client,[guest,host]);
-    if (guest.claiming_target_id || guest.harvesting_star_id) {
+    if (guest.nox_work || guest.claiming_target_id || guest.harvesting_star_id) {
       throw new CommandError('not_available','Stop the current operation before joining a carrier.');
     }
     await requireLaunchCrew(client, guest);
@@ -2252,6 +2261,9 @@ export async function shareFuelOnClient(
     }
   }
   await requireClearLines(client,[from,to]);
+  if(from.nox_work||to.nox_work){
+    throw new CommandError('not_available','Raise the Nox winch before transferring fuel.');
+  }
   if(from.harvesting_star_id||to.harvesting_star_id){
     throw new CommandError('not_available','Stop stellar collection before transferring fuel.');
   }
@@ -2798,7 +2810,7 @@ async function moveFlyingFreight(
   }
   for(const participant of rows) {
     await requirePortMovement(client,participant,nowMs);
-    if(participant.claiming_target_id||participant.harvesting_star_id)
+    if(participant.nox_work||participant.claiming_target_id||participant.harvesting_star_id)
       throw new CommandError('not_available','Stop the current collection first.');
   }
   if(carrier.hover_body_id)await assertOffSiege(client,carrier.hover_body_id);
@@ -3151,7 +3163,7 @@ async function reliefPair(
   for (const ship of rows) {
     await requirePortMovement(client, ship, nowMs);
     if (ship.hover_body_id) await assertOffSiege(client, ship.hover_body_id);
-    if (ship.transfer_target_id || ship.claiming_target_id || ship.harvesting_star_id) {
+    if (ship.nox_work || ship.transfer_target_id || ship.claiming_target_id || ship.harvesting_star_id) {
       throw new CommandError('not_available', 'Stop the current operation before transferring crew.');
     }
   }
