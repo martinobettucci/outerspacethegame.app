@@ -5935,3 +5935,11 @@ une émigration. Garder les règles d’emploi du guide §3.2-v2. Intégrer le
 contrôle de passage aux écrans de bord et signaler la traversée confirmée
 avec les seules informations déjà visibles sur la carte. Voir
 DESIGN_SYSTEM_APP §14.8.
+
+## 2026-12-23 — O1, météo des mondes et lisibilité orbitale
+
+Sur la liaison Ormir–Draliv, deux planètes tempérées observées depuis
+la même étoile ont des calottes et des tons trop proches. La nouvelle
+carte de densité de nuages générée alimente les atmosphères locales et
+les ombres. Réserver aussi l’encombrement visuel des anneaux pour les
+coques à la sortie. Voir ASSET_PIPELINE §10.5 et ART_DIRECTION, cirrus.

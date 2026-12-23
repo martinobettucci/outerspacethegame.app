@@ -264,3 +264,16 @@ original effects with Sound and document prompts and edits. The runtime
 uses the existing dual-codec layout with an additional `audio/effects/`
 directory. Private continuation data and raw masters stay outside the
 tracked game assets. Test for decoded silence, clipping and duplicates.
+
+### 10.5. Orbital weather
+
+The chart uses the generated greyscale cirrus field as a linear opacity
+input. Sample it on each rotating sphere independently of its crust.
+Blend the field with local weather and projected cloud shadow, continuous
+across the texture boundary. Vary sea level, continental colour, ice,
+storm cover, axial tilt and spin within the visible climate. Keep stable
+geography across reloads. Derive variations from public identity only,
+with no disclosure of hidden resources or ownership. Preserve the
+computable atmosphere during loading and on decoding failure. In the
+chart reserve screen space for each orbital gate and visible ship.
+Projection offsets must not change picking, travel or scan distances.

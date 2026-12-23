@@ -253,3 +253,9 @@ colour gradient is 0.201 and 0.340, respectively. Prefer the measured
 height where tangent and central differences disagree. The leaf texture
 retains an alpha channel for the crowns and is applied to individual
 branches. Repeated specimens vary in angle, size and foliage colour.
+
+## cirrus
+
+Served from `game/packages/client/public/generated/cirrus.webp` · built-in image generation, lossless WebP for linear data.
+
+Create one original seamless square grayscale procedural TEXTURE of realistic satellite cloud systems, tileable along X and Y, edge to edge, for use as a scalar opacity map projected over rotating spherical planets. Flat full-frame orthorectified top-down orbital meteorology photogrammetry. Pure black background representing transparent cloud-free areas, 55% mostly black clear space in irregular voids. Fine silky, wind-sheared high-altitude white cirrus, a few scattered popcorn cumulus streets, narrow jet stream arcs, a detailed spiraling white cyclone centered near 70% x and 30% y radius 18%, a smaller opposing curl below left. Irregular broken wispy leading edges, intricate soft photographic cloud wisps as seen from deep orbit, pale to dark gray varying density with sparkles of white at the densest cores. Near the upper and lower boundaries fewer clouds. Evenly exposed neutral grayscale, no shadows. No continents, ground, oceans or geography, no Earth globe outline, no horizon, no sphere, no gradient background, no text, no stars, no borders, no interface. A technical raster cloud texture for use on real rendered geometry.
