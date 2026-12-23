@@ -5713,3 +5713,12 @@ The free item allowance in DG §6 existed in the shared vehicle catalogue
 but the W6 workshop counted only operational warehouses. Apply the ground
 reserve consistently (EXCHANGE §8). The difference matters when a new
 world first receives items. Preserve the orbital limit.
+
+## 2026-12-23 — O6.2 census in a measured career
+
+The first ordinary Civic opening (index zero) achieved a channel by
+0.25 d, first exchange at 8.08542 d and the hull plus colonizer at
+48.5 d. The historical account met the human age limit at 1×. It had
+no price list because the initial census was still due at real startup.
+Use DAT §14.1 to start the queue at registration for historical careers.
+Keep the live recovery rule unchanged. Replay before drawing conclusions.

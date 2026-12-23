@@ -671,3 +671,18 @@ limits work per transaction. An unhandled event must be diagnosed
 without starving unrelated due events. Error rollback leaves retryable
 state. Run the same mechanism for historical career preparation and
 live processing.
+
+### 14.1 Local observation time
+
+In live play a delayed census takes one current sample and schedules
+the next sample from the observation time. Do not invent past worldwide
+stock levels after an outage. A historical development career starts
+with an empty universe. Seed the first census event when that history
+starts. Evaluate the census at each due instant while advancing the
+ordinary queue in order, just as a continuously present worker would.
+The two modes share the same census handler, pricing and transaction.
+Use the normal deduplication to retire the initial migration event.
+Only the local O6.1 runner selects historical evaluation. A career may
+only advance through elapsed instants. There is no API or client switch.
+Use the same clock for internal assignment of operators and all other
+benchmark actions. Preserve the 45 real days required for a pod purchase.
