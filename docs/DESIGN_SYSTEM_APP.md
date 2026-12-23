@@ -1064,3 +1064,10 @@ ARTIFICIAL_WORLDS §5. Brief pilots on the fixed course of a rendezvous
 with a mobile habitat, including a short closing leg from free space.
 Retain the normal flight review. Explain loss of contact after a missed
 approach. A recovered ship in free space can be selected as a rendezvous.
+
+### 14.26. Last departure
+
+Next to the current embark order, flag an imminent abandonment from
+the total, with an explicit confirmation covering loss of ownership
+and governors. Keep focus and Escape in the existing ship console.
+Show the same condition on reloading or changing the manifest.

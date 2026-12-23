@@ -167,6 +167,8 @@ and W/R rows remain the inventory for individual mechanics.
 - [~] **Recruitment : refus « compte < 45 j » expliqué — COMMITÉ (f7acf87)** (directive responsable 2026-07-19) — éligibilité calculée serveur et exposée par le barème authentifié ; verrou persistant AVANT clic avec seuil + date ISO locale, action désactivée avec raison, refus POST toujours autoritatif et testé directement → GB §19; DG §11.4
 ### P2.pop — Population/emploi/exode v2 : MÉCANIQUE CENTRALE (brainstorm responsable 2026-07-19, JOURNAL du même jour — deux tours de Q/R actés)
 
+- [~] <a id="O6-14"></a> O6.14 · Dernier habitant (POP_V2_PLAN BD.1, DESIGN_GUIDE §3.2-v2 k, BALANCE_LOG Round 14). Détecter le dernier habitant sur le total, contrôler le départ, l'héritage et les horloges. Conserver la courbe de rendement. Couvrir les deux échelles et le Codex.
+
 > **Plan d'implémentation persisté : [`docs/POP_V2_PLAN.md`](POP_V2_PLAN.md)** — découpage chunks BA→BD (scope, statut, ordre), tenu à jour à chaque chunk.
 
 > **Séquence imposée par le responsable : spec chiffrée → simulations

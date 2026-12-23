@@ -199,3 +199,15 @@ self-contained:
 - **Net production per resource/day** — delivered and verified in BC.
 - **Recruitment** — show the « account < 45 days » lock and unlock date before
   interaction; keep the server-side refusal authoritative.
+
+## BD.1. Last resident (Round 14)
+
+DESIGN_GUIDE §3.2-v2 k defines P at the last resident. Test the actual
+milliperson rounding trap before the correction, the 0.999 and 1.000
+aggregate limits across three cohorts, total departure, residual after
+a partial departure, lost governor, trace mining and the first tick of
+a recolonized world. Keep the existing central transition usable for
+a demise, a last sailing and both kinds of world. Never let a sub-person
+own an industrial line indefinitely. Keep the accelerated test at the
+same logical time as the ordinary test. The age histogram and the
+census proofs must distinguish modeled people from employable adults.

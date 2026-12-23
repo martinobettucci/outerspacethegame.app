@@ -1002,3 +1002,21 @@ This is evidence of feasibility over one favorable roll. The time
 to research and resource cost on small worlds remain severe. Separate
 results for assistance, paid imports and a broader cohort are needed
 before changing the price or duration.
+
+## Round 14 — whole residents and an indefinitely occupied factory
+
+Development observation, ×3600, an earned L/A settlement. A second
+industrial push failed to provide the ore for housing. Day 1,426.82,
+465 displayed residents. Day 1,546.82, 59. Day 1,660.01, one.
+Day 1,718.01, none visible. The same owner still made 109 T of heavy
+steel over days 1,851.01 to 1,971.01. A read of the dev colony at a
+later checkpoint confirmed 0.101 modeled resident, including 0.026
+children and 0.025 seniors, with ownership retained. Rounding each
+class to three decimals can preserve this state indefinitely. The
+positive floor in E(u) then keeps production running. Exclude that
+history from the successful orbital campaign. Keeping 12 T each
+of carbon and ore before attempting to restore housing enabled a
+separate paid T5 licence with 516 displayed residents after 2,102.7
+days. This is a strategy comparison, with different recruitment and
+pyramid trajectories. Verify the correction at the single-person
+threshold independently.

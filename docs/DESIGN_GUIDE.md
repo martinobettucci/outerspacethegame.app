@@ -461,6 +461,18 @@ counters** are part of planetary intel at telescope **tier ≥ 3** [TUNE]
 buildings and tech unlocks preserved** — a recolonizer's bonus, owner);
 installed governors **die** (host-fate); colonization grace applies to
 the newcomer; population restarts at whatever the settlers bring.
+**Census precision [TUNE, Round 14]**. At the daily settlement or an
+embarkation, P for extinction means the number of whole residents in
+the sum of the three cohorts. Keep full internal precision up to this
+decision, with a tolerance of 10⁻⁹ around 1 to absorb floating point
+addition. Do not truncate individual cohorts. At or above one, keep
+the existing fractional cohorts and job eligibility. Below one, count
+the final fractional balance once as deaths in the corresponding
+classes and transition to zero. An emigrating person counts in
+exodus only. There is no separate change to the low staffing
+efficiency curve, rights, deposits, service rates or grace period.
+An already owned residual balance is resolved at its next daily tick.
+
 **Watch in simulation/P5**: siege → starvation → extinction →
 recolonization is a slow, plunder-free conquest path.
 

@@ -258,3 +258,10 @@ Read prices, travel rates and thresholds from shared rules.
 
 Cover the short paid approach after missing an orbital target and the
 absence of remote gate rights for a displaced ship or a recovered wreck.
+
+### 10.4. The last resident
+
+Show how the three age classes combine for the last resident.
+Warn before the final departure. Explain that the empty world can be
+settled again, including surviving buildings and learned technology.
+Preserve separate death and exodus histories.

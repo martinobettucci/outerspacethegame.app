@@ -6342,3 +6342,12 @@ numéro de révision propre au monde, même entre deux chantiers. Libérer
 les trajets après une nova et réévaluer les dommages locaux des coques
 emportées. La coque récupérée dans le vide perd aussi son ancien lien
 de survol. Une vérification d'espace vient après le reçu valide.
+
+### 2026-12-23 · O6.14 · Dernier habitant et départ
+
+La preuve à longue échéance sur Rysh révèle un reliquat possédé de
+0,101 habitant et de la production sans emploi. Round 14 isole la
+reproduction de l'essai économique admissible. Préciser le sens du
+zéro au recensement et au départ, garder le cumul des cohortes, le
+compteur des décès et les droits des repreneurs. Vérifier les bornes
+avant de modifier la mécanique.
