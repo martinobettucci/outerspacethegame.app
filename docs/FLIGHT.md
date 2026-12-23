@@ -514,3 +514,28 @@ obstacle. A cancelled line has no effect after its deadline. Exercise
 interruption and independent recoveries of named near-duplicates.
 Check the actual contents of the hold after reconnecting and the
 dimensions of each window used for proof.
+
+## 16. The warehouse in a supernova
+
+O2.18. GAME_BOOK §§21–22, EXCHANGE §§4–6, GAME_BOOK §16.
+The strict open blast radius at the instant of depletion also covers
+physical reserves. Determine the position of a stored ship from the
+planet hosting it, even for an ally and even if its own old coordinates
+are stale. An object exactly on the boundary stays safe. The personal
+ship survives and remains able to travel. A planetary store, the
+occupants of a parked ship, attached staff on buildings and all
+unclaimed physical goods on display follow the fate of their hosts.
+Keep the ordinary loss of the hull and its crew, breakup, cancellation
+and debris paths. A guest of a carrier shares the carrier's position.
+There is no second wreck for a second reference to the same loss.
+
+Settle interrupted sales first, including refunds. An item restored to
+the displayed inventory on that world is then lost. Existing settled
+claims in neutral custody retain their recovery rights on another
+owned world. No second trade, allocation, or auction on replay. A
+star's unknown reserve remains private, even in a warning or report.
+
+Test the blast with a neighbouring control, an allied stored ship,
+warehouse articles, staff, existing claims, an open listing and an
+invulnerable personal ship. Inspect the new Codex advice and a real
+flare or blast with keyboard and mouse in a local development universe.

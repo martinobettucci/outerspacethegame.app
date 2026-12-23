@@ -332,3 +332,11 @@ receipt. Mention the maximum approach on the signed route.
 
 Mention the last visible receipts after Stop, the closing of the desk,
 the remaining passages and the distinction between goods and toll funds.
+
+### 10.12. Flare warning
+
+Explain the evacuation of parked ships and physical stock in Starfall.
+Distinguish a withdrawn item and a settled neutral claim. Keep the
+personal ship and the exact boundary rule explicit. Never display
+private fuel reserves, undocumented time remaining or a guaranteed
+evacuation window.

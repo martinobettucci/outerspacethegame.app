@@ -6715,3 +6715,13 @@ trois personnes les deux étapes de 41,234 pc, 16,4938 u par étape,
 et revient à Ormir avec 57 u et son équipage. Contrôle du parcours
 entier sur 1152 × 720 avec mouvements réduits. Le README donne l’ordre
 des commandes de reproduction.
+
+## 2026-12-23 — O2.18 · Goods left inside the blast radius
+
+While tracing M5, M6 and M10, inspection revealed that the crossing
+segment filter deliberately skipped stored hulls but no subsequent
+world pass destroyed them. Display stock and individual employees
+could also outlive an annihilated host. Apply the existing strict
+radius to physical goods, including returned sale articles and allied
+hulls. Preserve personal immunity and the neutral claim exception.
+FLIGHT §16 and MANUAL_PLAN §10.12 precede the change.

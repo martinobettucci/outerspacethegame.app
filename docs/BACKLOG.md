@@ -93,6 +93,9 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O2-17"></a>
 - [x] O2.17 · Signed strategies, intermediate gates, service receipts, wake and ownership under FLEET_INSTRUCTIONS §§4–8.1, GAME_BOOK §15, DESIGN_GUIDE §17, SCHEMA §078, DAT §14.14, DESIGN_SYSTEM_APP §14.33, MANUAL_PLAN §10.11.
 
+<a id="O2-18"></a>
+- [~] O2.18 · Physical stores and people inside a supernova under FLIGHT §16, GAME_BOOK §§16,21–22, EXCHANGE §§4–6, OBSERVATORY §4 and MANUAL_PLAN §10.12.
+
 <a id="O6-18"></a>
 - [x] O6.18 · Proposed mixed-crew supply study under OVERHAUL §O6.18, GAME_BIBLE §3, GAME_BOOK §12, DESIGN_GUIDE §4.2 and BALANCE_LOG round 17.
 
