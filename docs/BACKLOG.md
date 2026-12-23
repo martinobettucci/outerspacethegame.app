@@ -49,8 +49,9 @@ and W/R rows remain the inventory for individual mechanics.
   25, DG §§13–14, 16–19. No real payment, chain broadcast or deployment
   during development.
 <a id="O6"></a>
-- [ ] **O6 — Qualification.** P0–P7, CLAUDE.md §§15–17, MANUAL_PLAN §7.
+- [~] **O6 — Qualification.** P0–P7, CLAUDE.md §§15–17, MANUAL_PLAN §7.
   Keep technical exercises and playthroughs with ordinary controls distinct.
+  Check the global simulation clock and balance as specified in OVERHAUL §O6.2.
 
 ## P0 — Préproduction
 

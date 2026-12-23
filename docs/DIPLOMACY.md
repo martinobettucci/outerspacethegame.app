@@ -210,3 +210,45 @@ message reply, invitations, sharing, rejection and withdrawal, policy
 edits, grants and a revisit after refresh. Inspect desktop and 1280 × 800
 captures with long names, no data, errors, focus and reduced motion.
 Technical fixtures do not qualify as a played journey.
+
+## 7. Local career demonstrations
+
+These are fictional accounts in four **separate, newly migrated localhost
+development databases** under [O6.1](OVERHAUL.md#o61-local-career-demonstrations).
+Use the standard development universe seed. The local sign-in password
+for this roster is `OrbitStage-47`. Keep the test endpoints disabled.
+Prepare one host first so the next ordinary starter is within the natural
+neighbour band. Reject a populated database, a non-loopback connection
+or any database without the `atg_dev_proof_` prefix.
+
+| Career | Display name | Fictional sign-in | Host | Required facilities |
+|---|---|---|---|---|
+| Diplomacy | Meridian | `embassy-1123@atg.local` | Kaxa | Telescope, port, warehouse, workshop, diplomatic district and faction HQ |
+| Diplomacy | Northwatch | `embassy-north@atg.local` | Nulath | New starter |
+| Diplomacy | Southwatch | `embassy-south@atg.local` | Vexam | New starter |
+| Combat | Battalion | `combat-1288@atg.local` | Velix | Telescope, port, warehouse, shipyard and military district |
+| Commerce | Portmaster | `exchange-176@atg.local` | Zemi | Port, warehouse, upgraded market and workshop |
+| Flight | Wayfinder | `flight-2628@atg.local` | Ornev | Port, shipyard, farm, waterworks and refinery |
+
+Select ordinary twelve-tile starters whose generated technology supports
+the intended careers. The preparation uses the registration clock from
+[Flight §5](FLIGHT.md#5-starter-viability), ordinary colony commands and
+the same scheduled events as live development play. Record the start and
+end of the simulated career. Keep the game clock monotonic. Mines pay for
+industry including trace resources, the smelter makes steel, the refinery
+makes cells and actual labour, food, water and storage constrain output.
+Unlock and build the facilities through the normal queues. Check final
+stocks and facilities through the owner view. Missing resources or
+failed commands must fail preparation visibly. There are no artificial
+stock, technology, role, access or crew grants. The preparation service
+has no public route.
+
+For the embassy start with a paid headquarters and enough saved fuel
+cells to ratify. Both other Sovereigns start without a channel, faction
+or special privileges. Start the played journey from home on each screen.
+Hail both worlds, answer, converse, convene a table, use the invitation
+and refusal controls, share and revoke charts, set a port policy, then
+sign and pay for a charter through the interface. Check moderation,
+membership loss, negotiation during war and consent to peace. Revisit
+after a refresh. Preserve screenshots and video separately from technical
+tests of the database and simulation.

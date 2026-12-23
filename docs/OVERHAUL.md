@@ -76,3 +76,31 @@ The original suite with development fixtures remains a separate regression
 suite. Cover the normal career, refusal cases, recovery and advanced
 situations, plus reduced motion and keyboard access. Always describe any
 gap between the two kinds of evidence.
+
+### O6.2 Global development clock and balance
+
+The owner requests accelerated local testing and balance checks. Preserve
+DG §1 and DAT §2.7. Use TIME_SCALE once for the whole deployment. Set it
+before migration, starting local careers, API and worker. Show the speed
+and translate simulated durations to wall time on screen. Use an isolated
+development database per speed to keep old events and continuous stocks
+on the same scale. The development launcher should accept an explicit
+positive factor from the shell and report the active scale. Do not expose
+clock overrides or test grants as player commands.
+
+Scale all simulation time, including probe quotas (a rolling game day),
+travel, mortal risks, supplies, manufacturing, markets, diplomacy effects,
+combat and deadlines. Keep personal sessions, human communications,
+account protections and anti-abuse limits measured in real time per DG §1.
+For age-gated play in isolated development use service-driven historical
+registration (§O6.1), never a client age override.
+
+Reproduce the existing balance anchors and compare economic progression
+at 1× and accelerated speed. Check that the same scheduled decisions give
+equivalent times and balances under scaling. Measure early bottlenecks
+across a range of ordinary worlds. Exercise the free expedition, sustainable
+staffing, trace mining, vacancies, food and water, full holds, shortages,
+neglected colonies, shipping and combat with weak and strong loadouts.
+Record seed, time base, preparation, result and tuning rationale. Include
+actual played evidence from the accelerated server. Keep regression
+simulations and played evidence distinct.

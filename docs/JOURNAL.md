@@ -5647,3 +5647,11 @@ with horizontal movement and controlled camera orbit and inclination
 (DESIGN_SYSTEM_APP §14.2). Keep 3D assets, cinematic lighting and the
 broadcast treatment. The access specification also records private
 gate slots, crew on purchased vessels and the research price ceiling.
+
+## 2026-12-23 — O6.2 accelerated play and balance
+
+The owner requests a global development clock and explicit balance testing.
+Cover action timers, lazy balances and daily events under the same factor.
+Compare fixed-speed runs on isolated stores and include both mechanical
+measurements and keyboard/mouse play. DIPLOMACY §7 records the dedicated
+demonstration roster, using real costs and production chains.
