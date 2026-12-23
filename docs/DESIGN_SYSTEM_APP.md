@@ -885,3 +885,22 @@ Crusader only. On short screens keep all parts reachable through the
 normal panel scroll. Show the mobile dock call sign and grade names,
 and identify the docked guest, escort and carrier supply sources in
 text even when rendering is unavailable.
+
+### 14.13 · Decisions at the bridge
+
+Keep one set of controls for automatic orders. At a ship, present the
+armed count and an indicator with the order switch. A click opens the
+same focus-contained order sheet as the port. Show signed rules,
+review, edit, return and disarm without losing the previous list when
+a dialog closes. Use the same physical keys, phosphor headings and
+quantities as the other buying operations. Denied stock never reads
+as an empty tank. Keep older intelligence and report pages keyboard
+reachable. Display the phase of a charter on the confirmation itself.
+
+On a dark, tumbling derelict, keep a localized amber rescue beacon with
+a narrow anamorphic streak. Give the observer enough time to read its
+two soft sweeps. Motion reduction gives a steady marker. Use the last
+authorized position, never disclose an undiscovered contact, and avoid
+drawing the effect through a foreground planet. Indicate the position
+and the recovery action in text. The beacon neither extends salvage
+time nor grants a lock.

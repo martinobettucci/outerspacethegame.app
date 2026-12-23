@@ -296,3 +296,28 @@ functions. Record conditions and outcomes, including mutual losses.
 Small tactical comparisons cannot establish economy-wide piracy returns,
 population retention or a universal win-share. Compare only what those
 measurements support against [DESIGN_GUIDE](DESIGN_GUIDE.md) §19.
+
+## 9. Persistent contacts and orders
+
+Evaluate an occupation against all qualifying defenders arriving within
+one parsec, including a flight to open coordinates, through the instant
+of resolution. The first loss of control interrupts it irrevocably.
+A forced landing uses no civilian berth. An authorized ordinary landing
+rechecks the garrison on contact. It can expose a ground target that
+was ineligible while aloft. Neither procedure repairs fractional armour.
+
+In a ground engagement keep one current manual target per commanded
+unit. Retargeting one battery leaves other orders, round number and
+scheduled time alone. Discard invalid weapon-target pairs before each
+volley. Recheck identification before an automatic unknown-only shot.
+A deliberate shot does not instruct a second battery to attack a known
+guest. Apply crew, range, presence and sanctuary tests at execution.
+
+Derive transit position and speed from the recorded route and actual
+flight duration, including launch assist. Use the same coordinates for
+sighting, range checks, disengagement and contact on arrival. A berthed
+hull cannot act as an independent flying patrol. An exterior escort
+can observe and respond from the moving formation as permitted by its
+posture, never from a stale position at departure. A new owner receives
+the default defensive policy and none of the previous owner's delegated
+purchases. Preserve access to older private reports after the first page.

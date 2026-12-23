@@ -276,3 +276,26 @@ decimal places on ordinary fuel gauges, retain enough precision for tiny
 amounts, and keep the exact order, limit, payment and ledger unaffected.
 Exercise two successive fills on one trip, including the first warning,
 an aborted order and the actual allowance after the first delivery.
+
+## 10. Handovers and delegated orders
+
+A vessel's instructions belong to its current owner. On purchase, boarding,
+claim or conquest clear automatic purchases and all standing missions,
+including their pending checks. Keep cargo, fittings, crew and reserve
+settlement under the applicable capture or sale rule. The combat defaults
+of migration 061 apply independently. On sale, the seller’s craft still
+in orbit switch to their own stores at the instant of transfer. Recompute
+the new owner's port rates for that instant. An authorized buyer can see
+the output stock of an accessible fixed pair. A restricted customer
+gets no stock reading from that pair. Listing the terms alone gives no
+entitlement to that amount.
+
+Use the same automatic order editor on the chart and at the trading port.
+Bind it to the inspected vessel. A signature always shows the ship, each
+delivery location, threshold, lot size, payment source, protection and
+price bound. Show a separate signature for clearing the last instruction.
+Back returns to the intact draft. Close discards the draft. Reloading
+returns only signed instructions. Keep a direct route from the chart for
+a vessel outside any trading port. No purchase takes place merely by
+opening or saving the editor. Verify addition, cancellation, persistence,
+removal and switching ships in a keyboard and mouse journey.

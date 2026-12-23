@@ -292,3 +292,26 @@ target if necessary. Track stock, people, survival and job coverage during
 the journey. Any balance change requires a separate proposal, followed by
 a replay of the same scenarios. This is technical service evidence. The
 keyboard and mouse campaign runs separately.
+
+## 9. Ratification and revocation
+
+An invitation, a charter signature and entry into a ratified faction
+have different effects. Require the phase seen by the signer for consent
+and withdrawal. A charter ratified during that review requires a fresh
+decision. Never turn a withdrawn signature into a resignation, even if a
+stale request is replayed. UUID spelling cannot distinguish contacts.
+Only a retired invitation can be replaced by an invitation. Banned,
+pending, signed and active relationships need their own transitions.
+
+Serialize room access with admission, bans, departure, embargoes and
+war. For a paid report serialize buyer and seller with declarations and
+the first hostile action, rechecking after any wait for its ship and
+before payment. If revocation completed first, return no message or
+paid reading, write no message, take no cargo and pay no one. If the
+sale completed first, the authorized copy remains the buyer’s.
+
+Keep each outstanding chart offer reachable regardless of the volume of
+newer messages or reports. Support stepping back through the signed-in
+observer’s archived copies and decisions, without duplicates on timestamp
+ties. Refresh the latest receipts separately from older history. Revoking
+a share still prevents future readings.
