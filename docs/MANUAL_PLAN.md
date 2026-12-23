@@ -238,3 +238,12 @@ In the bridge section explain N and the receiver key, channel selection,
 complete captions, pause, replay, closing and quiet tuning. Explain
 coverage, recency and the difference between a scheduled opening and a
 confirmed gate. Keep unrevealed locations and internal roles private.
+
+### 10.2 Advanced research and environment
+
+Include the ownership of nonrefundable contributions, the three types
+of material, stored colonizers, the distinction between an unlock and a
+build, and how to see what remains. Explain the Civic commissioning
+cycle, interruption, permanent one-grade change and population capacity
+without promising instant population or new deposits. Use the common
+constants and the player's current context.

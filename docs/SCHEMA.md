@@ -420,3 +420,20 @@ Only appointments can carry this key. Require the exact person on all new
 appointment writes. Do not assign subjects to legacy rows by inference.
 Leave pre-upgrade rows unchanged, invisible if unprovable. No change to
 the wire types. Check a populated 074, no-op replay and a fresh install.
+
+### 076. Funded projects and permanent environmental change
+
+CIVIL_ENGINEERING §§1–2. Store one balance per world and advanced node in
+research_funds with a fixed discounted total, separate paid quantities
+and a positive revision. The row represents only unfinished work.
+Forbid overpayment, negative or empty commitments. Completed knowledge
+lives in tech_unlocks as usual. Remove the balance on completion.
+
+Add terraformed_at to bodies. Default NULL. Never infer a historic
+operation from a grade. Store at most one temporary terraform_cycles
+order per world, referencing its active machine and author with the
+original grade, start and deadline. Foreign keys remove undeliverable
+orders. A loss of ownership or the machine ceasing active service also
+cancels the order. Only a matching order may finish. No changes to
+existing balances, grades or technology. Roll back with a coordinated
+snapshot including events.

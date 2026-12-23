@@ -6251,3 +6251,14 @@ depuis le pilote embarqué au départ. Le serveur historique surveillait
 aussi les modifications pendant le passage. OVERHAUL §O6.13 et DAT §14.7
 fixent avant intervention les ports, les sorties et les délais des deux
 configurations locales. Le serveur interactif habituel reste inchangé.
+
+## 2026-12-23 — O5 / O6 · génie civil
+
+CIVIL_ENGINEERING §§1–3, SCHEMA §076, DAT §14.8, DESIGN_SYSTEM_APP
+§14.23 et MANUAL_PLAN §10.2 spécifient le financement et la terraformation.
+La recherche seule demande 4 000 T avant remise et cinq colonisateurs.
+Un monde moyen offre 1 000 T de réserve hors dépôts. Les apports successifs
+consomment la quantité revue et le projet suit le monde. Le cycle proposé
+dure un jour de jeu après le paiement et la construction. Valeur à tester.
+Les populations et le climat du monde restent en place. Spécification
+uniquement à cette étape.

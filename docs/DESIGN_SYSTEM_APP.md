@@ -1010,3 +1010,22 @@ edition. Include newly arrived titles immediately even when paused. Move
 one index, wrap at either end and retain pause. The automatic programme
 can still alternate arrivals and unseen reports. Full copy keeps its
 own vertical scroll keys when focused.
+
+### 14.23 Civil engineering
+
+Both the technology panel and the construction hand must account for
+stored colony modules and partial research, with a clear way to inspect
+the bill. On the two advanced nodes open a proposal before any debit.
+Expose original cost, paid, local stock, applied discount, delivery,
+remaining balance, destination and final effect in plain text. Separate
+cancel and confirm. Return focus to the originating control. Explain
+when a prerequisite or a council blocks further funding.
+
+At the terraformer, render an engraved climate gauge with current and
+future grade and the two population ceilings. Never encode the state
+only by color or motion. Confirm the permanent one-grade step. Show
+elapsed progress in accelerated game time and time to completion. While
+the actual order is active, animate atmospheric processing at the
+corresponding 3D installation. Stop on cancellation and completion.
+Reduced motion retains a still instrument, progress, labels and action.
+Check overflow at 1280 × 800 and direct picture mode.

@@ -735,3 +735,18 @@ Set a 500 ms tick for its worker and keep the documented ×7200 scale.
 Use separate subdirectories of test-results so a run cannot erase proof
 from another database. OVERHAUL §O6.13 records the development ports.
 No change to the interactive development launcher or network defaults.
+
+### 14.8 Civil engineering
+
+CIVIL_ENGINEERING §§1–3. Return per-world outstanding balances, a
+specific delivery suggestion, commissioning state, old and new capacity,
+blockers and deadline only in the authenticated owner detail. No
+client-supplied player, cost, environment, new grade or duration. POST
+/planets/:id/research-delivery accepts an advanced node, revision,
+expected first totals and a bounded explicit material vector. Preserve
+ordinary full /unlock including the outstanding balance and physical
+items for these nodes. POST /planets/:id/terraform identifies the
+actual building and the expected current grade. Serialize on the body.
+An outstanding cycle owns a unique id. Dispatch terraform_complete on
+the global event clock. Recheck under lock and recalculate at due time.
+An old receipt or event can never refer to a replacement order.
