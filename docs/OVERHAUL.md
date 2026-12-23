@@ -374,3 +374,20 @@ alternative recordings or variations, uninterrupted playback across
 polls, no clipping under load, music and speech switches, tint opt-out,
 reduced motion, muted and absent devices. Measure the stereo browser
 mix separately from controller, media and signal tests.
+
+### O6.13 Local browser isolation
+
+Reserve loopback ports 5183 and 8082 for the keyboard and mouse career
+suite. Use a fresh browser, no server reuse, a dedicated development
+database, one worker and no test endpoints. The separate instrumented
+browser suite keeps ports 5173 and 8081, one worker and its own output
+directory. Its local accounts and fixture commands cannot enter a
+career capture. No profile outside development is permitted.
+
+A missing control fails a step in 18 seconds. Explicit waits for a
+specific simulation event or receipt keep the longer stated budget.
+Exercise registration, crew placement and release, proof of flight,
+cargo, anchoring and every affected transaction with the controls in
+the current Player Codex. Preserve the economy and authority assertions
+when bringing historical tests forward. A diagnostic pass during edits
+is not the final campaign on the synchronized tree.

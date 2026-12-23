@@ -70,6 +70,7 @@ and W/R rows remain the inventory for individual mechanics.
   Qualify Relay after connection waits, identical appointments and manual
   navigation of arrivals under BROADCAST §7.3 and SCHEMA §075.
   Check the global simulation clock and balance as specified in OVERHAUL §§O6.2–O6.12.
+  Keep the two development campaigns separate under OVERHAUL §O6.13.
 
 ## P0 — Préproduction
 

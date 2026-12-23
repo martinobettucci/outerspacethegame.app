@@ -6243,3 +6243,11 @@ Aucune déduction d'identité à partir des fonctions ou de l'espèce.
   4 faits de presse. La démo garde ses 3 joueurs, 6 coques, 23 corps,
   10 bâtiments et 10 événements. Seconde application à jour sur les deux.
   Aucun profil de préproduction ou de production lancé.
+
+## 2026-12-23 — O6.13 · isolation des parcours navigateur
+
+Une première sonde technique a attendu une commande de pilotage supprimée
+depuis le pilote embarqué au départ. Le serveur historique surveillait
+aussi les modifications pendant le passage. OVERHAUL §O6.13 et DAT §14.7
+fixent avant intervention les ports, les sorties et les délais des deux
+configurations locales. Le serveur interactif habituel reste inchangé.

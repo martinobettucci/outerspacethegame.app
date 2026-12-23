@@ -726,3 +726,12 @@ belonging to this player. An unbound or untraceable appointment cannot
 reach the feed. Date the live read after connection acquisition, and
 stamp the clock sent to the bridge after the read completes. The
 optional reference reading for tests never crosses the public endpoint.
+
+### 14.7 Local browser test processes
+
+Both runners must own the servers they start and refuse occupied ports.
+The technical runner starts the API and worker without file watching.
+Set a 500 ms tick for its worker and keep the documented ×7200 scale.
+Use separate subdirectories of test-results so a run cannot erase proof
+from another database. OVERHAUL §O6.13 records the development ports.
+No change to the interactive development launcher or network defaults.
