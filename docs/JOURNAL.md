@@ -6942,3 +6942,12 @@ the canvas. Confirmed 8 T at the destination, 8 T extracted and
 suites passed 1,036, 568 and 2,427 tests. Type checks and local
 build passed. The main bundle still exceeded the size recommendation
 at 2,594.68 kB before compression (848.70 kB gzip).
+
+## 2026-12-23 — O5.5 · A world without a starting grant
+
+Declare the first local development counter. A quoted price,
+a deliberate acknowledgement, a bounded generator and a durable
+list of results share an owner. The first occupation of an empty,
+landable title needs real passengers, their crossing and supplies.
+There is no transfer of real funds and no remote payment service.
+See the recorded interpretations in OPTIONAL_SERVICES §5.

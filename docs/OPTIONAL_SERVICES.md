@@ -82,3 +82,105 @@ with reconnect, an interrupted packing, conquest, physical hazard,
 release and an unavailable asset. Validate older and younger accounts
 and the 60-day boundary at independent game clock rates. Play all
 supported flows from the local front door with ordinary inputs.
+
+## 5. The local charter counter
+
+O5.5. Sections 1–2 and 4, GAME_BOOK §§3,10,19 and 22,
+DESIGN_GUIDE §§2.1,2.2,3.2-v2,16,19, OBSERVATORY §§1–4.
+
+### 5.1. Settlement of a title
+
+Development only. Register no route outside a verified local game
+environment. The in-game terminal uses the current fictional account.
+It has three distinct actions. Quote issues a short-lived unpaid
+docket. Cancel invalidates an unpaid docket. Confirm explicitly sends
+the simulated payment acknowledgement for the reviewed docket.
+Use the simulation clock for flight and planetary events, but give
+the player 15 real minutes to read a quote at any speed [TUNE].
+Keep the full outcome on the issuing account. An ended client, a
+double-click, a lost response and opening the same terminal in another
+tab cannot create another settlement. A new docket has to be deliberate.
+A balance mutation is possible only from a reviewed, unexpired, open
+docket under the expected terms. Show and check the exact price,
+currency, count and minimum. No account number, wallet, contact or
+payment detail enters this interface.
+
+New worlds use the ordinary planet stream once for size, climate,
+drawn quality and tiles and roll the resources at the effective
+grade. Keep the ordinary raw roll even when applying a minimum.
+A higher minimum cannot improve the chance of A or B. Do not retry
+a hostile climate, small radius, shortfall or grade. Reject geometry
+outside the universe or closer than five pc to another body, including
+earlier worlds of the same pack [TUNE]. Rejection only repeats the
+location draw. If the bounded search fails, nothing is issued. Include
+the new bodies, registration deposits and durable receipt together in
+one transaction. A charter has no special protection against stellar
+death, conquest or loss. There is no guarantee of a safe loading berth
+or even of a landable planet.
+
+### 5.2. First residents and climate
+
+The texts specify admission by title but do not grant the population,
+knowledge or the starter kit of a new account. Use a surveyed holding
+with a known proprietor and no industrial shift before first settlement
+[INTERPRETATION]. Ownership begins with the receipt. Show its coordinates
+and title immediately. It needs no occupation race or portable colony
+module. Deliver supplies by real freighter. Land a Civil with a full
+founding complement. Disembark at least the standard colonization
+minimum at once, with enough oxygen for at least one full game day
+on a hostile climate. Preserve the three age groups and transport risk
+exactly. Emergency first disembarkation at the new holding does not
+require an existing spaceport. The ship stays with the owner. Every
+later journey follows the normal port rules.
+
+Before settlement there is no population clock, food bill, industrial
+production, research, manufacture or service paid by non-existent
+colonists. Mark this pre-occupation state explicitly. Once settled the
+normal resident and extinction rules apply, including the loss of
+title when the last resident departs. A new owner never inherits a
+free second settlement, an account grant or a way to revive a lost
+deed by replay. A poison draw remains permanently orbital. It offers
+the ordinary accessible Nox seam, no exclusive resource guarantee,
+no tiles, berth or settlers. Present that exception before confirmation.
+Distinguish a holding from an inhabited world in the tactical display,
+crew return, economy and estimates.
+
+### 5.3. Limits and proofs
+
+Explain that a second title can end sole-world protection. Ordinary
+account, starter and occupation restrictions continue to apply.
+Count ownership of titles separately from the inhabited-world floor
+for voluntary sales. Never authorise the loss of the last inhabited
+planet at the counter because of a bare title. No unopened holding
+can serve as an automatic shelter. Stop every poison landing at
+the shared admission check, including automatic approaches.
+Only the surviving passengers that disembark count. At this
+first landing the commander may join the complete manifests of
+other docked Civil transports at the same berth [INTERPRETATION].
+Select them explicitly, see the three age totals and the combined
+requirement, and confirm as one operation. Recheck the participating
+hulls, owners, location, active orders and exact manifests under
+lock. A change to any manifest voids the combined request. A single
+survivor can thus reinforce a stranded party without a silent transfer
+from another ship. Do not retain the exception after occupation.
+Test the actual
+oxygen at the surface after elapsed consumption and other ships.
+Start the normal population and colony grace clocks upon first
+occupation, never upon delivery of an empty title.
+One unexpired unpaid docket at a time per account and universe.
+Limit the office to an explicitly local development build and local
+database. No remote acknowledgement path is introduced. Use the same
+fundamental price and grant checks on a client retry, and never
+expose an actual account's payment methods. The only history is local
+simulation data. Do not retain client payloads as receipts.
+
+TEST. Verify all eight prices, complete clamped distributions, location
+calibration, pack rejection, real expiry, ownership, replay and privacy.
+Check injection against the M1 tally in the same simulated day.
+Exercise hostile and toxic landfall rules, insufficient or lost
+passengers, real delivery, first habitation and subsequent ordinary
+transfers at both clock settings. Use a fresh game and ordinary input
+to cancel an order, change a minimum, inspect a statement, recover it
+after a new login and find a world in the chart. Demonstrate a first
+settlement with a real crew, population transport and supply voyage.
+No requirement to roll a particular grade on any single purchase.

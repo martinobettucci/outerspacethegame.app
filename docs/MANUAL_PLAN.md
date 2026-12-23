@@ -364,3 +364,15 @@ Do not reveal rolls, hidden deposits or other players' orders.
 O2.22. Show how to use the load limit, the extra reserve time, its
 assumptions and the way to confirm the final route with real cargo.
 Distinguish a homeward flight from the additional out-and-back test.
+
+### 10.17. First settlement from a charter
+
+Cover the optional development registry, the simulation mark and
+arming of a quoted order. Prices, grade probabilities and real
+expiry use the same rules as the service. State that the location
+and climate are uncertain even with a minimum quality. A purchased
+holding requires physical supplies and enough people from a Civil
+transport. Explain how to combine the survivors aboard several docked Civil
+transports and first landing without a built port, support for
+hostile climates, no terrestrial use on poison worlds, ordinary
+losses after settlement and where to find a prior receipt.

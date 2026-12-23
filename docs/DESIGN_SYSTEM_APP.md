@@ -1231,3 +1231,24 @@ a conservative load preset. The existing controls and all choices
 stay available with motion reduced, at narrow widths and without
 WebGL. Use the inspection view to show the condenser against the
 rotating edge of the actual planetary atmosphere.
+
+### 14.38. The survey office
+
+Put the local, simulated status in the masthead and in the final
+review. Prices carry a currency and an explicit pack count.
+Show all six grade probabilities as numbers and preserve their
+order on a small display. A separate deliberate arm and confirm
+sequence uses keyboard-accessible controls without any time-limited
+gesture. Screen readers can read the amount, remaining time and
+receipt. A cancelled review remains closed. A suspended session
+can retrieve the latest live docket after login.
+
+Let the surveyor inspect the actual worlds on a filed receipt.
+Show which titles still need residents and how to send a founding
+party. Show the participating vessels, their exact survivor counts
+and a combined manifest before moving any residents. A toxic holding offers orbital work and no landing action.
+Reach a result from the physical chart using keyboard or mouse.
+Use a dark console, enameled switches, lit print and the generated
+registry-office interior. Keep the written result usable when a
+3D context or a texture is unavailable. No motion is required to
+read a single value.

@@ -917,3 +917,37 @@ for unrelated or changed contacts, without revealing deposit amounts.
 The worker uses the same global rate as the residence, flight and
 repair clocks. Include the existing Nox recipe and its real costs in
 the manual. See also §12, item 18.
+
+### 14.19. Local world grants and first settlement
+
+O5.5, OPTIONAL_SERVICES §§1–2,4–5, SCHEMA §081. An opt-in,
+local-development-only service. Authenticate and pin every query
+to the current universe and player, never take the beneficiary from
+the client. Keep all endpoints off any nonlocal server. No secret,
+billing identity, balance of actual currency or external transaction
+is involved. Reject unknown inputs and cache nothing at the client
+boundary. Complete the physical world and all M1 economic effects
+under the same simulation lock and transaction used for other empire
+commands.
+
+Read the offer, current terms and the owner's active and latest dockets
+from the issuing service. Create an immutable quote from a typed request
+with an account-scoped request id. Only one open quote per owner in that
+universe. A repeated request can only retrieve its own existing result.
+The acknowledgement carries the docket id and reviewed terms including
+the currency and total for comparison. The simulated payment identity
+is bound to the reviewed docket. Expiry is strict at the real deadline.
+Return earlier outcomes even to a late valid replay. An economic or
+placement failure must leave no orphan worlds, survey, observations or
+receipt. Measure retries and effective vs ordinary grades without
+publishing hidden economic or positional information.
+
+Use normal generator streams and the server's canonical grade
+distribution. A successful confirmation is the atomic trigger for
+the pack. Log the ordinary grade and the grade purchased, rejecting
+manipulated orders independent of any client display. Fresh worlds
+do not inherit a starter clock or a second starter allowance. The physical
+uninhabited marker is cleared at the first qualifying disembarkation.
+Route the opening through the normal delivery and colonist-transfer
+locks and reuse ordinary population replanning. Preserve current
+server time through accelerated clocks and browser reconnects.

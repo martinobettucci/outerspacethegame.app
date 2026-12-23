@@ -511,3 +511,20 @@ internal. Invalid work cannot move to another owner, location or
 convoy. No new resource, deposit or hull in this migration. Existing
 ships start idle. Use the existing event queue and finite deposit
 balances. Restore ship data and the event queue together.
+
+### 081 — Local charter dockets and first occupation
+
+O5.5, OPTIONAL_SERVICES §5. A row in world_charters has its own UUID,
+an issuing player and an issuing universe, the original client intent,
+charge in cents and currency, count and quality minimum, creation
+and real expiration timestamps, final disposition and timestamp.
+A second intent with the same account and request id is a replay,
+never a new quote. A payment identity cannot pay two dockets.
+Only a settled docket carries a non-empty list of exactly the
+requested length. A receipt records the new public identities,
+coordinates, first climate, size and grades. It never includes a
+private catalogue of deposits or an undiscovered neighbour.
+The ordinary bodies table is authoritative after delivery. A body
+can identify its paid origin and whether first occupation has yet
+to occur. No historical planet starts with either marker. Deed
+history does not cascade a second world into existence.
