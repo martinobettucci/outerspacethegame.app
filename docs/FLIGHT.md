@@ -246,3 +246,47 @@ one-way expeditions, colonization and rendezvous plans. Include a
 keyboard and mouse round trip using legitimately acquired supplies.
 In the balance study distinguish reaching the neighbor from being
 able to afford and complete a return.
+
+## 11. Air, time and service
+
+O2, GB §§6–7 and 14, DG §§3.2, 3.5 and 8. Normal crew ships use sealed
+oxygen in free space. Charge the hostile habitat rate per awake adult.
+Scale all three provisions by the purifier, and all capacities by the
+larder. Use a single lazy clock in water tonnes and convert oxygen at
+the ratio of the two published rates. Express days, first depletion,
+remaining percentage and the return alarm in the limiting resource.
+Surplus from the starter grant remains available in full. Never
+truncate existing stock to a new capacity. Food grades are fungible in
+the galley and stored separately while still in cargo.
+
+- Protect existing voyages. A pre-existing, stocked, two-resource
+  manifest with no oxygen key keeps its old clock until its first
+  oxygen delivery. Identify it on the bridge. An explicit zero really
+  is empty. A newly built ship starts with empty tanks. A crew must
+  provision before independent travel. A new keel is safe while being
+  fitted and staffed at its berth. Do not arrange a death at the yard.
+- Provide for ships at an owned port, from accessible cargo or from
+  another of the owner's stationary ships within 1 pc, including a
+  stationed factory carrier. Preserve cargo grade, price and ownership.
+  Respect locks, exclusivity and any active factory or flight. A guest
+  draws host rations only while attached. On departure, reassess service
+  at the origin. Recalculate in both directions after a change of state.
+- At an owned world the resident population takes priority. Service
+  after that is all-or-nothing for all hovering crews, including air
+  from stock on hostile worlds. An incomplete ration remains ashore
+  and the crews consume their own stores. Likewise, only charge the
+  station for a fuel grade it can fully serve. Avoid debiting fractions
+  from the station and then full cost from the ship. Sleeping pilots
+  do not count as diners. Converting fuel preserves its active drain.
+- At or beyond the actual death deadline a delayed worker still owns
+  the event. Replenishment, movement, crew assignment, market orders,
+  a new service decision or a passenger transfer must never cancel it.
+  Current reserves and wear are settled at death. A dry tank without an
+  operating clock has no overdue event. Loss of propulsion does not
+  cancel survival. Trigger the homeward attempt at the current clock
+  speed. Re-evaluate the alarm on arrival if it fell due in transit.
+  No immediate repeat on a failed attempt or at the home berth.
+- The bridge must report air and a limiting reserve in game days,
+  including expected shortfalls, before committing to a course. Keep
+  one-way missions possible with positive reserves. Cover the three
+  clocks, stale and late edges, split payment and reloads in development.

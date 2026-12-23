@@ -5870,3 +5870,15 @@ suppose un transvasement et un avitaillement chez un marchand. FLIGHT §10
 précise comment payer ces deux manœuvres, conserver le carburant et
 expliquer le coût avant de partir. Les conditions de vente et la
 compatibilité des moteurs restent obligatoires.
+
+## 2026-12-23 — O2, l'air est une réserve de bord
+
+Le carnet du 19 juillet avait laissé la consommation d'oxygène en
+attente. Le bilan de vol a révélé que charger de l'air ne prolongeait
+jamais la vie de l'équipage. FLIGHT §11 reprend la ration d'un adulte
+en habitat fermé, conserve le stock des premiers transports et
+distingue les anciens manifestes des coques à sec. Avec trois
+ressources il faut aussi éviter que la planète paie une fraction de
+la ration puis que la coque paie la totalité. Le rythme de la fuite
+doit suivre le multiplicateur de la partie, y compris au terme d'un
+vol. Les constantes expérimentales restent dans le guide.

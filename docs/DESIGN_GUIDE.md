@@ -575,7 +575,12 @@ flows and projected survival-loss alarms.
 
 ### 3.5 Hovering
 Ships in orbit burn upkeep: `idle fuel 0.2 u/day × sizeMult(1/2/4)`, survival
-per crew member per day: 0.01 T food+water each [TUNE].
+per crew member per day: 0.01 T food and 0.01 T water plus the sealed
+habitat oxygen ration from §3.2 (0.0006 T) [TUNE]. The atmosphere of a
+temperate host covers oxygen when it supplies an entire orbital ration.
+Each reserve holds the same number of crew-days, at its own rate.
+For existing ships, empty yards, stasis, alarms, physical resupply,
+automatic return and carrier support see [Flight §§9–11](FLIGHT.md).
 - Over **own planet**: drained from planet stock (canon).
 - Over **foreign planet**: drained from ship stock; ship may run auto-trade
   policies against the local market (canon). **Default policy bounds:**
