@@ -420,3 +420,44 @@ the same migration and payment rules as the worker. The actual debit
 happens at delivery and can differ with the census, consumption and
 other orders. This estimate reserves no people, resources or berths.
 Mention that the carrier always starts in orbit and cannot land.
+
+### 14.3 · Delivery after fractional demography
+
+Use the actual fractional census, including the fractional demographic
+carry, at the planetary yard. Only whole people change residence. Leave
+the carry on the source world, debit no cohort beyond its available
+headcount and preserve the capped migration total. Where the ordinary
+proportional split would borrow an absent adult for rounding, use
+available children and seniors. Recalculate the workforce against the
+floor of the remaining working-age population. Reduce the largest
+shifts first in a stable order including sites still in progress. Never
+write a fractional worker. Apply the same estimate to the current
+census in the yard. A blocked last payment resumes with the normal
+worker after repair. Do not forgive, duplicate or edit the order.
+
+### 14.4 · Guests at risk
+
+The guest always travels with the actual trajectory of the carrier.
+Keep any changes of order or release subject to current locks. A
+docked guest is sheltered by the hull, an escort is exposed to its
+own stellar-field wear along the actual route, including a partial
+trip. Re-evaluate the stationary hazard on separation and arrival.
+Settlers still pay their route risk. Include the manifests in every
+validity check and bill them on the same origin and destination leg
+as an independent transport. No bypass through separation, a passage
+or a destination in the void.
+
+The colony's daily ledger continues to support guests where it can.
+Process the population first. Keep enforcing the individual life-support
+and fuel rules of §11 for guests if the colony cannot serve them,
+including after loss of the last resident. A host without residents
+or attached guests requires no daily wake-up. A new attachment restarts
+the necessary clocks. Take no double ration and do not resurrect an
+expired crew. Uncrewed shipyard deliveries await staffing safely.
+
+Lock the actual item and cargo balance against conflicting changes
+during a refit, including loss of a container. Do not debit the wrong
+party after transfer of title or loss of the host. Check the last
+payment under a changed workforce, stopped and moving services,
+wear in and out of a field, loads competing with refits and guests
+present at, and after, depletion in development regression tests.

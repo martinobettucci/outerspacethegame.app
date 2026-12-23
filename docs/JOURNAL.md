@@ -5995,3 +5995,12 @@ En commandant le Crusader à Ormir, la facture affichait les métaux et
 les cellules sans annoncer le départ des habitants et la perte de bras.
 Donner ce chiffrage avant la commande (FLIGHT §14.2, DESIGN_SYSTEM_APP
 §14.12), en distinguant le recensement actuel du futur débit du chantier.
+
+## 2026-12-23 — O2, reprise d’une livraison après recensement
+
+La partie de développement sur Ormir a révélé un blocage à 19/20.
+Le calcul ôtait 38,019 postes entiers au chantier après la migration.
+Conserver les décimales du recensement et ne libérer que des postes
+entiers. Rejouer le même dernier paiement sans toucher à la partie.
+Étendre les règles existantes aux passagers, invités privés de stock
+et escorte exposée, y compris pendant une pose (FLIGHT §§14.3–14.4).
