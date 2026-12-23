@@ -651,3 +651,23 @@ and projected game information separate. Cross-feature operations lock and
 settle together. The authoritative design and validation boundaries are
 [DIPLOMACY](DIPLOMACY.md), [EXCHANGE](EXCHANGE.md), [COMBAT](COMBAT.md),
 [SCHEMA](SCHEMA.md) and [PROD_MIGRATIONS](PROD_MIGRATIONS.md).
+
+## 14. Clock precision and service ordering (O6.2)
+
+The JavaScript Date and pg date decoder used for game commands carry
+integer milliseconds. Keep lazy threshold calculations continuous. When
+queuing a future threshold, round upward to the first represented instant
+at or after crossing. Never requeue the same threshold at or before the
+time just processed. A depleting family already at zero has no future
+zero crossing. Normalize an elapsed interval, event deadline and any
+matching guard in the same units. Keep the existing DG §1 scale.
+
+A completion can create events earlier than another already-due event.
+During catch-up, resolve the earliest due row, then consult the live
+queue again, including newly scheduled events and dropping cancelled
+ones. Preserve deterministic (due_at, id) order even across workers.
+Use an advisory transaction lock for the shared timeline. Batch size
+limits work per transaction. An unhandled event must be diagnosed
+without starving unrelated due events. Error rollback leaves retryable
+state. Run the same mechanism for historical career preparation and
+live processing.

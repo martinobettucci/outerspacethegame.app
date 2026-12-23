@@ -246,3 +246,53 @@ visible controls and renders its numbers from shared formulas.
 
 Technical fixtures and direct refusal tests prove authority separately
 from the visual journey. A passing build alone supplies no gameplay proof.
+
+## 8. Encounter view and balance proof
+
+The range scope is a measured chart. An adjacent encounter view stages
+the selected pair in an orthographic three.js scene. The separation on
+that stage is illustrative. The distance label and Scope retain real
+parsecs. Use the same multipart meshes, fittings, surface materials and
+lighting as the fleet and colony. Show actual fittings on owned ships
+and known fittings on strategic sightings only. Unknown probe grades
+use a common silhouette. At rest an available ship or unit can be
+inspected without a foreign contact. When a contact is present, offer
+its encounter view directly and retain a manual Scope selection.
+
+Honor the common camera convention. Use vertical Y, a horizontal X/Z
+plane and a +X bow, with bounded orbit, tilt, zoom, planar panning and
+reset. Provide pointer and keyboard controls, readable labels, a pause
+control, reduced motion and a static alternative. Polling and temporary
+loss of visibility preserve the player's angle. Hide the scene and stop
+animation work outside the visible panel. No visual effect can place an
+order, substitute for a range check or advance a timer.
+
+Animate a salvo only from an actual participant report. Store optional
+coarse appearance with the existing JSON hit record. Never include a
+foreign inventory, crew, fuel, player identifier, destination or precise
+position in a replay. Restrict recognition to the involved hull class
+and size, broad ground target, or the owner's own model. Use neutral
+markers for unknown silhouettes. Older reports without a visual record
+remain readable. Each replay labels the round and damage and renders
+travel, impact and recorded losses. A replay is illustrative and cannot
+alter the incident. Ground unit inspection distinguishes storage,
+deployment, operational and offline states. An idle weapon never fires
+for decoration.
+
+Use the development timing and history proof in [OVERHAUL](OVERHAUL.md)
+§§O6.1–O6.2. Battalion on Velix starts with an ordinary militarist career.
+Register a fictional neighbor as Vanguard at `combat-watch@atg.local`
+using the same local-only roster password as [DIPLOMACY](DIPLOMACY.md)
+§7. Reach the host by ordinary travel. Keep setup distinct from actions
+performed visibly from the home screen. Exercise orders, refusal, the
+confirmed engagement, inspection and actual rounds under the deployment
+clock. No extra player command, no privileged stock and no client timer
+override are needed.
+
+For balance, compare weak and strong equipment, observation support,
+crew, defenders and retreat over the same cohort at ordinary and
+accelerated speed. Use the shared simultaneous damage and escape
+functions. Record conditions and outcomes, including mutual losses.
+Small tactical comparisons cannot establish economy-wide piracy returns,
+population retention or a universal win-share. Compare only what those
+measurements support against [DESIGN_GUIDE](DESIGN_GUIDE.md) §19.

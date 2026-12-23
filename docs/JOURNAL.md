@@ -5666,3 +5666,12 @@ unaffected holds stayed empty. The receipt survived probe loss. The
 local demonstration snapshot had six ships and no paid fittings. All
 six holds were empty before and after the migration and replay. Older
 missions whose source cannot be established are outside the backfill.
+
+## 2026-12-23 — O4 staging and O6 clock precision
+
+A development career reproduced identical stock_edge dates with increasing
+event IDs. JavaScript Date truncation could trigger a crossing too early.
+A batch fixed before processing can also run a later event before an
+earlier event inserted by a completion. Resolve both hazards in DAT §14.
+COMBAT §8 specifies 3D encounters and report replay based only on contacts
+visible to the player. Preserve the numeric range scope.
