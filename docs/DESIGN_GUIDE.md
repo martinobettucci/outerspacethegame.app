@@ -747,7 +747,7 @@ and `market` tech nodes (`spaceport_M`, `shipyard_M/L`, `market_T2`) are the
 | Building | Tier | Politics | Effect L1 → L2 → L3 |
 |---|---|---|---|
 | telescope | T0 | — | scope +200 pc/level; **max 1 instance; exactly 1 tile** |
-| probe_pad | T0 | — | builds probes; 5/day/level cap; no tile |
+| probe_pad | T0 | — | builds probes, five starts/day per active pad across grades (§8.1-v3), no tile |
 | depot | T0 | — | +200/400/600 T **fungible** storage (caps = gameplay: see §3.3b) |
 | warehouse | T1 | — | vehicle+item reserve: **L1 = 2 L / 4 M / 6 S vehicles + 50 items**; L2 ×2, L3 ×3 [TUNE]; allied parking configurable per warehouse; contents consume NOTHING |
 | mine | T0 | — | basic extraction 10/20/40 T/day |

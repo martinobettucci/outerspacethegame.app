@@ -5943,3 +5943,11 @@ la même étoile ont des calottes et des tons trop proches. La nouvelle
 carte de densité de nuages générée alimente les atmosphères locales et
 les ombres. Réserver aussi l’encombrement visuel des anneaux pour les
 coques à la sortie. Voir ASSET_PIPELINE §10.5 et ART_DIRECTION, cirrus.
+
+## 2026-12-23 — O2, capacité de la rampe et niveau des sondes
+
+L’exercice orbital a mis en évidence une ancienne ligne du catalogue
+qui multipliait les cinq départs quotidiens par le niveau du bâtiment.
+Aligner la ligne sur DESIGN_GUIDE §8.1-v3 et FLIGHT §2. Chaque rampe
+active apporte cinq fabrications par jour glissant. Son niveau ouvre
+des appareils plus perfectionnés. Les deux paramètres restent séparés.
