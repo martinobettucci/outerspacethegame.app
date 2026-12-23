@@ -50,6 +50,8 @@ and W/R rows remain the inventory for individual mechanics.
   14–15, 18–22. See [Flight](FLIGHT.md) for crewing, rescue, discovery,
   the colony bootstrap, return supplies (§10), the mass and fuel rules (§12),
   rendezvous (§13), carrier supply, delivery, convoy risks and gate passage (§§14–14.5).
+  Include the recovery watch under DESIGN_SYSTEM_APP §§14.13, 14.28–14.29,
+  MANUAL_PLAN §10.7, OVERHAUL §O6.16 and the starter reserve in FLIGHT §12.
 <a id="O3"></a>
 - [~] **O3 — Diplomacy and exchange.** P4, GB §§5, 9, 11–13, 19, 23,
   DG §§4, 6, 11–12, 15, 18. Includes protection of transfers.

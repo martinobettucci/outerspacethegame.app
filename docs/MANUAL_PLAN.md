@@ -280,3 +280,11 @@ the purpose of the labelled leaders, how zoom and the contact index
 separate nearby destinations, and how to identify drifting debris and
 derelicts. Keep the distinction between the remaining cargo of a wreck
 and the collective junk field clear.
+
+### 10.7. On the recovery watch
+
+Identify the fittings for collecting fragments and taking custody of
+a derelict. State where they can be installed and what to do with an
+occupied accessory slot. Describe positioning, delays and flight after
+recovery. Explain the difference between the normal resupply target,
+the actual stores on board, and the threshold used by emergency return.

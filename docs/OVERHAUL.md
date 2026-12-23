@@ -404,3 +404,15 @@ over clustered and sparse fields, including off-screen, coincident,
 invisible and long-name cases. Verify the appearance of debris and a
 derelict after a real engagement, access and disappearance where possible.
 Record actual play separately from test fixtures.
+
+### O6.16 Recovery drill
+
+Play the approach to a real derelict and to debris from an ordinary cargo
+dump. Track both by name without the test endpoints. Confirm arrival,
+the need to remain on station, the fate of the equipment, ownership and
+the cargo after reconnection. Repeat through the backup chart where
+possible. Verify the starting hauler's unmodified supplies, alarm and
+crew loss against the effective clock at ×1 and accelerated speed.
+The equipment used by the local histories must have been paid,
+manufactured, installed from storage and retrieved through ordinary
+commands. No power to erase a crew or write a ship position is needed.

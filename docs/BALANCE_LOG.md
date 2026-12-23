@@ -1084,3 +1084,23 @@ cost in M3. Retain the single-world bottleneck for comparison with
 interplanetary freight. The mobilization time after final payment was
 24 real minutes at ×3600. The pass through the new gate cost its
 owner zero and still required a short approach flight.
+
+## Round 16 — starter provisions and recovery (2026-12-23)
+
+The first hauler at Zemi could still be reached by its pilot at day
+17.96 of the opening accident history. At the final stop the transaction
+had recorded 1.963044 T of food and the same amount of water. The remaining
+amount is evaluated lazily from that point. The starter grant is 2 T for
+each of the three stores. FLIGHT §12 protects the excess when the ordinary
+refill target is lower. The initial ration for one pilot lasts 200 days
+in open space before modifiers, with a 25% alarm on the normal fourteen
+days at 196.5 days. The excess does not increase fuel capacity. No change
+to the grant is implied by this observation.
+
+A fresh career let the freighter fly half of the 150.78 pc between the
+two homes, then wait with automatic return switched off. The home port
+continued its industrial development. The freighter jettisoned two of
+its three tonnes of ore on day 194 of its voyage. At day 207.5 the
+survey reported a derelict at 495900.117405, 492852.199950 and a 0.5 T
+field centred on the grid cell. This provides a natural recovery test
+without a special fuel, survival or teleport command.

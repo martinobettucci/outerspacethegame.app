@@ -1107,3 +1107,23 @@ hull for a known wreck and an energized link only at a known working
 gate. In reduced motion freeze the scenery without losing live changes
 in positions, availability, debris or ship losses. All aids must
 disappear with the corresponding contact.
+
+### 14.29. The recovery watch
+
+On choosing an authorized wreck or debris field in the index or on
+the chart, show its last observed coordinates, the identity and kind of
+signal, the local recovery condition and the nearest compatible ship in
+the player's fleet. Indicate the required hardware, distance, charges
+or remaining wait as applicable. A commander may open the ship controls
+and review the travel estimate through the ordinary course review. Never
+begin a flight or a claim by selecting a beacon. Do not retain the card
+after the signal leaves the survey. Keep different hulls with the same
+name distinguishable. Offer a way back with Escape.
+
+Give the derelict's amber lamp a restrained horizontal streak and a
+readable steady form in reduced motion. Show a recovery cable only for an
+active claim under observation. Align the cable ends to the miniatures,
+including in a tight berth. Preserve the same labels, silhouettes,
+selection and coordinates on the backup scope. Keep a plain text account
+of survival stocks, normal replenishment level and the low alarm,
+including the excess reserves issued to the first freighter.

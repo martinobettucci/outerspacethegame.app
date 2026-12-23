@@ -6436,3 +6436,13 @@ rayon projeté, les étiquettes, la sélection et les silhouettes autour
 du quai. La taille des mondes dans la simulation et les distances ne
 changent pas. Les repères de débris et d’épave font partie du contrôle
 de lisibilité. Voir DESIGN_SYSTEM_APP §14.28 et OVERHAUL §O6.15.
+
+## 2026-12-23 — O1 / O2 / O6 · Veille des épaves
+
+Le premier vol vers un cargo déserté s'est interrompu après le départ
+du récupérateur. L'index centrait la vue puis perdait le nom de la
+balise. Garder sa fiche tant qu'elle reste visible et proposer le devis
+habituel dans les limites du relevé. La fiche de la coque et le manuel
+expliciteront le surplus initial du premier cargo. Le versement de
+départ, le seuil d’alarme et les droits de récupération restent inchangés.
+Voir BALANCE_LOG 16, DESIGN_SYSTEM_APP §14.29 et OVERHAUL §O6.16.
