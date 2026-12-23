@@ -7089,3 +7089,18 @@ in the former and are byte-identical in the latter. No private filter
 or world remains on player switch. 59 focused and 5061 total unit
 tests passed with type checks and build. Main JS still warns at
 858.64 kB gzip. WorldIndex adds a lazy 6.12 kB JS and 2.89 kB CSS.
+
+### O5.6a · A building design that can actually travel
+
+The review of the inventory and the knowledge table confirms there
+is currently no transportable building card. A technology node is
+unique by planet and design. Selling that knowledge as if it were
+a physical item would conflict with GAME_BOOK §18. Treat the
+transferable version of a design as a separate single-use copy,
+paid from the port that holds the knowledge, transported, stored
+and traded under the ordinary item rules. This preserves the
+terrain seed, all technology restrictions and normal placement
+costs. Full base research materials and six game hours are provisional
+balance choices. Local services only. No new charge or external
+provider. The physical plan will also be the building-card subject
+of the next custody unit.

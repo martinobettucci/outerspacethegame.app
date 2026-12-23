@@ -210,3 +210,46 @@ shipping, research and place the first building. A new shipment can
 make the ordinary hand usable immediately. The simulation owns the
 cost, warehouse, workforce and clock. Do not create a building or
 change stock to illustrate a presentation.
+
+## 6. Transportable building plans
+
+O5.6a. GAME_BOOK §§9,16,18. [INTERPRETATION] A building card
+is a single-use physical copy of an existing local design. The
+origin retains permanent knowledge. Importing the copy pays the
+destination's research bill once, by consuming the copy instead
+of charging the same knowledge twice. There is no free placement.
+This gives construction cards the same custody and trade routes
+as an individual article without ever putting a whole planet's
+permanent tech node in a warehouse.
+
+* A commissioned, inhabited world with the knowledge and an active
+  spaceport may print a plan for an ordinary building. Use the
+  port's manufacturing controls and reserved capacity. [TUNE] Each
+  copy costs the full undiscounted research materials of its design
+  at the source climate and takes six game hours before normal
+  industrial adjustments. Keep staged production on applicable
+  worlds. Projects with separate funded research, habitat and
+  terraforming projects, units, upgrades and colony programmes
+  cannot use this route. Keep political and artificial restrictions.
+  A carrier is not a planet and cannot certify a local tech record.
+* The printed copy has a durable item identity in the ordinary
+  surface magazine. It can be stored, transported, sold, returned
+  or claimed like an article. A card costs one hold space, cannot
+  be fitted, and cannot be dismantled for a different climate's
+  resources. No charges for handing it to the next owner beyond
+  the ordinary commercial terms. A pending listing removes it
+  from use. All transfer and settlement rules remain in force.
+* On the destination's technology screen, make the standard
+  materials and the physical copy two distinct commands. Explicitly
+  offer an in-stock copy even when the local research bill could
+  not be paid. Check ownership, inhabited surface, tech DNA, mask,
+  prerequisite nodes, location and stock again at use. The normal
+  research path never consumes a plan. The card path never falls
+  back to local stock. Roll back item use on every failure, including
+  parallel attempts, and preserve the original item on refusal.
+  Research stays permanent. No free tech from reopening a view.
+* Include acquisition, first delivery, use, refusal, resale, duplicate
+  command and persistence proofs. Exercise a first workshop with a
+  printed plan and enough cargo only for placement. A separate
+  controls-only sale must deliver the corresponding physical design.
+  Keep receipts local. No on-chain transaction or real payment.

@@ -1295,3 +1295,21 @@ modal conflicts, name beginning with a bridge hotkey, cancelled
 search, owned world, unoccupied world and orbital site. Verify
 the drawer and rail at normal and compact width. The rail must
 retain reachable non-world actions with a long list.
+
+### 14.41. Printing and reading construction cards
+
+O5.6a. A compact, separate printing control at the active spaceport
+offers designs learned here. Select a building, inspect its live
+print bill and time and send one copy to production. Avoid inflating
+the regular fittings catalogue with a long row of identical controls.
+Show an actual 3D plan sleeve, an optical reader and a recognizable
+building miniature. Use a distinct matching miniature for each
+physical card in freight and commerce. The card has no fitting slot.
+
+In Technology DNA, show a separate explicit use control with the
+number in ground storage. Explain the destination, whether it can
+be studied now and what still remains to pay for placement. Preserve
+ordinary research access. Make the physical copy discoverable when
+the standard hand is empty. Refresh the card count after use. Support
+keyboard, mouse, compact layout and the motion preference. The visual
+instrument is optional when no 3D context can be opened.

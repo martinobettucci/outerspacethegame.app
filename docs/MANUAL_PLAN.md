@@ -392,3 +392,12 @@ O1.31. Teach where to find all holdings including empty surfaces
 and orbital assets. Mention the primary world shortcut, the World
 index key, typing, filtering by the state of a planet, selecting
 and cancelling without changing the present view.
+
+### 10.20. Building plans in freight
+
+O5.6a. Explain how to print a copy of a known local design at the
+spaceport, pay the source price, load the physical article, trade it,
+unload it at another planet and spend it in Technology DNA. Explain
+the restrictions for funded programmes and planetary eligibility,
+that one copy teaches once, and that placement remains payable.
+Distinguish a copy from construction cards in the regular hand.

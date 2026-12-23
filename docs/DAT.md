@@ -951,3 +951,23 @@ uninhabited marker is cleared at the first qualifying disembarkation.
 Route the opening through the normal delivery and colonist-transfer
 locks and reuse ordinary population replanning. Preserve current
 server time through accelerated clocks and browser reconnects.
+
+### 14.20. Single-use copies of planetary designs
+
+O5.6a. Represent the design as a freight-only catalogue item whose
+key maps one-to-one to an ordinary building definition. The source
+planet pays the normal resource bundle resolved in its climate.
+Keep the existing fabrication queue, manufacturing work orders,
+planet_items, item_cargo_ids and exchange claims as authorities.
+Do not duplicate a card as a separate balance in the API. A sealed
+item, an item under a sale order, a ticket still on the production
+line and an item in a hold cannot be used for research.
+
+The player may request one local blueprint instead of spending
+research stock. Require an authenticated explicit command with a
+known building node. Check eligibility exactly as for unlocking
+that node, reject special projects and consume one eligible local
+item under the same world lock and transaction as insertion of the
+unique knowledge row. Deduct no fungibles on redemption. Receipt
+replay cannot consume another item. Availability in a view is an
+estimate until the command. No new SQL representation is required.
