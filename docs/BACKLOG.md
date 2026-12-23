@@ -42,11 +42,12 @@ and W/R rows remain the inventory for individual mechanics.
 - [~] **O3 — Diplomacy and exchange.** P4, GB §§5, 9, 11–13, 19, 23,
   DG §§4, 6, 11–12, 15, 18. Includes protection of transfers.
   See [Diplomacy](DIPLOMACY.md) and [Exchange](EXCHANGE.md) for the controls,
-  transfer authority, coordination and refusal scenarios.
+  transfer authority, coordination, refusal scenarios and the pre-signature receipt (§9).
 <a id="O4"></a>
 - [~] **O4 — Defense and conquest.** P1, P5, GB §§6, 11, 14–15, 19–22,
   DG §§9–10, 18. Includes ground units, policy, reports and host fate.
   [Combat](COMBAT.md) specifies protections before transfers and combat.
+  Include shipyard and machining losses under OVERHAUL §O6.7.
 <a id="O5"></a>
 - [ ] **O5 — Late game and optional services.** P6–P7, GB §§3, 6, 16, 19,
   25, DG §§13–14, 16–19. No real payment, chain broadcast or deployment
@@ -54,7 +55,7 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O6"></a>
 - [~] **O6 — Qualification.** P0–P7, CLAUDE.md §§15–17, MANUAL_PLAN §7.
   Keep technical exercises and playthroughs with ordinary controls distinct.
-  Check the global simulation clock and balance as specified in OVERHAUL §§O6.2–O6.6.
+  Check the global simulation clock and balance as specified in OVERHAUL §§O6.2–O6.7.
 
 ## P0 — Préproduction
 

@@ -192,3 +192,29 @@ history, any older account registration and all remaining on-screen
 commands. Exercise yard commissioning, passage, destination selection,
 tolls and admission with visible controls. Keep the preparation independent
 of both the ordinary demo seed and the technical test API.
+
+### O6.7 Machining and combat losses
+
+An industrial L3, as defined in W7, enables twenty equal instalments.
+An order paid on a planet uses that planet's climate crystal under DG §5.
+Record real resource keys when scheduling a new order. Convert any older
+generic crystal key on the next step. Combine duplicate requirements,
+charge each instalment atomically and add only the actual payment to the
+building investment. Keep the payer and committed colour stable. The
+order timestamp is its command time. Use the same deterministic order
+for the queue shown on screen and the worker. Any duration shown before
+completion is conditional on queue position and resources.
+
+Distinguish the required host from a machining line. If a separate L3
+line is destroyed or demolished, retain the work and its payments.
+Reassign to an eligible active line or suspend until one is available.
+No further debits, ghost completions or lost building sites. An owner
+can still dismantle a suspended site. If the actual shipyard, workbench
+or target is lost, cancel its own builds, including any pending delivery.
+A production order placed after this change remembers the original yard.
+While upgrading or retooling it still exists. Do not infer a specific
+yard for legacy orders. Use actual paid mass, including partial work,
+for building debris. Retain the documented fallback for legacy buildings
+without an investment record. Exercise the missing component, payment
+resumption, interruption, recovery and idempotent final delivery in the
+development database and the W7 controls in a played career.

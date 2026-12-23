@@ -5904,3 +5904,14 @@ du plein en cas de retard du worker. La surcharge de blindage prévue
 au guide doit aussi être comptée pour les coques sans conteneur. Le
 contrat FLIGHT §12 et la qualification OVERHAUL §O6.6 détaillent les
 essais attendus, dont le passage à l'industrie lourde sans don de stock.
+
+## 2026-12-23 — O3, O4 et O6, signature et continuité industrielle
+
+À Orrur, la seconde facture annonçait à nouveau la fin d'une protection
+déjà perdue. Afficher l'effet de la première signature puis le solde de
+réception de l'acheteur, sans publier celui de son partenaire. La revue
+du chantier de porte montre aussi qu'un ordre W7 peut attendre un stock
+nommé `crystal_any` qui n'existe pas. Le paiement doit passer par le même
+cristal climatique que les commandes au comptant. La perte d'une usine
+d'appoint suspend ses paliers et permet leur reprise, la destruction du
+chantier porteur annule sa production. Voir EXCHANGE §9 et OVERHAUL §O6.7.

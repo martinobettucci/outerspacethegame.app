@@ -258,3 +258,21 @@ gain space before the deadline. Preserve W9a's final interpretation
 usual material return. Freight delivery never melts anything. A portable
 colonizer has no generic recovery basis because new worlds receive one
 and replacement costs vary. It cannot be dismantled for a fixed refund.
+
+## 9. Receipt before signature
+
+Whenever a player is about to confirm an immediate transfer to another
+Sovereign, show the consequences for any remaining initial protection.
+Consult only the signed-in player's current protection, receipt allowance
+and real UTC day. If that player has already traded, describe the
+remaining daily allowance instead of predicting a second loss. Do not
+disclose the other player's age, stock or remaining allowance. If the
+check fails, keep the general conditional warning. The transaction
+rechecks both accounts under lock. A displayed receipt is advisory.
+
+Both the chart and the trading port name the destination and units.
+Distinguish a projected balance from the confirmed quantity. Use two
+decimal places on ordinary fuel gauges, retain enough precision for tiny
+amounts, and keep the exact order, limit, payment and ledger unaffected.
+Exercise two successive fills on one trip, including the first warning,
+an aborted order and the actual allowance after the first delivery.
