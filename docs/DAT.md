@@ -872,3 +872,15 @@ measures only, with no route exposed to a player. Run only against an
 explicit local development or isolated test database. Record exclusions
 and duplicate conflicts. Repeatable-read reports may not mutate the
 simulation, move a clock, wake a service or infer unobserved values.
+
+### 14.16. A late-life sun in the local development campaign
+
+O2.19. In a separate fresh local proof universe the preparer may
+instantiate an old star at the start of the scenario with historical
+withdrawals already reflected in its remaining fuel. Keep the original
+capacity. Use a normal earned career for the rig, workforce, stocks
+and hull. The scenario cannot edit a running world, accept a database
+other than its named local development proof database, change regular
+generation, expose the reserve, create a test endpoint or alter a
+player command. Run the existing scheduler. Show its use separately
+from any ordinary fresh-universe proof or economic comparison.

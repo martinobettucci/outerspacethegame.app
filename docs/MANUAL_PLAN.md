@@ -340,3 +340,9 @@ Distinguish a withdrawn item and a settled neutral claim. Keep the
 personal ship and the exact boundary rule explicit. Never display
 private fuel reserves, undocumented time remaining or a guaranteed
 evacuation window.
+
+### 10.13. Collector approach
+
+Document the course choice, the difference between hovering and a
+free-space harvesting station, the effect of working distance on heat,
+the matching tank and the separate stop order. Use the live distances.

@@ -539,3 +539,25 @@ Test the blast with a neighbouring control, an allied stored ship,
 warehouse articles, staff, existing claims, an open listing and an
 invulnerable personal ship. Inspect the new Codex advice and a real
 flare or blast with keyboard and mouse in a local development universe.
+
+## 17. Working near the photosphere
+
+O2.19. A course to the star itself enters hover and cannot start
+a deep-space collection. A rig-equipped ship can explicitly choose
+a free-space working position in its course review. Suggest the safe
+heat distance on the near side of the star, derived from the ship's
+current position. Allow a deliberate closer or further approach in
+range with a precision slider, preview nominal yield, heat damage,
+engine compatibility and fuel use. A safe heat distance never implies
+protection against a blast. Keep normal star targeting, ordinary
+clearance, chart limits and explicit confirmation. Invalidate the
+working position if the star becomes unavailable before dispatch.
+Only an order issued at rest starts collecting. Stop or leave before
+the explosion to retain the ship, with ordinary depletion and wear.
+
+An open body contact tracks the latest authorized chart on each poll.
+When the contact disappears clear it, remove actions and refresh the
+owned-world list after a loss. Never infer a blast from scope loss.
+A real flare can animate the star with three-dimensional plasma loops,
+using the visible class of fuel and the warning bit alone. Keep the
+warning readable in reduced motion and with fallback graphics.

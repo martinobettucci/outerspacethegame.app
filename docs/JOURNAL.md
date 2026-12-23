@@ -6725,3 +6725,14 @@ could also outlive an annihilated host. Apply the existing strict
 radius to physical goods, including returned sale articles and allied
 hulls. Preserve personal immunity and the neutral claim exception.
 FLIGHT §16 and MANUAL_PLAN §10.12 precede the change.
+
+## 2026-12-23 — O2.19 · Collector approach and flare
+
+The ordinary body order ends in hover while extraction requires open
+space. Make a separate route to a selected radius available during review
+and follow the actual live contact when the chart refreshes. Even the
+smallest fresh starter star requires almost twenty thousand game days
+at the maximum continuous rate to flare. For the input-only playthrough
+build a fresh development history with a late-life sun at scenario
+creation, retaining the natural capacity, real rig and crew. No change
+to the rules for new stars, player campaigns or any running star.

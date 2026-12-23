@@ -1196,3 +1196,12 @@ Keep the closed tape's last receipts accessible for the lifetime of the
 desk or until a new signature. Present spare tonnes, unpaid crossings
 and protected goods separately. Include summary toggles in keyboard
 navigation and restore focus on return to the editor. See §8.1.
+
+### 14.34. Star approach
+
+O2.19. Use the existing course overlay and a graduated analogue
+slider. Make deep-space coordinates and subsequent Harvest explicit.
+Retain direct flight. Place the actual flare warning beside a selected
+sun and in the working-position preview. Avoid flashing. A reduced
+motion view keeps a stable pose. TAB, arrow keys and pointer cover the
+entire review without changing the course on focus.
