@@ -752,3 +752,42 @@ action or camera motion behind the control. Use short eased travel and
 steady illuminated surfaces, no strobing. Reduced motion snaps controls
 to their new position. If the graphics context fails, every setting must
 remain readable and operable with native input semantics.
+
+### 14.5. Chart stations
+
+The chart is the working surface for flight. Dock the selected craft's
+identity, current state, nearest port or carrier, and the course key on
+a compact, fixed instrument. A long name can wrap without moving the
+close key outside the viewport. Keep the ship, destination or reticle
+in the visible part of the chart. The commander can start a course from
+anywhere on the instrument.
+
+Provide a short, tactile index of the actual systems available to this
+ship. Include a primary flight section with hull inspection and crew,
+handling for cargo and passengers, station services, and machinery or
+field work as appropriate. Do not show a dead shortcut. Keep each action
+in a single place and separate dangerous work from routine service. Use
+small gauges and a clear visual indication of the active section. An
+index key scrolls to and focuses the corresponding controls. Normal
+scrolling, Tab, Shift+Tab, Enter and Escape must also work. A background
+survey preserves the command, typed quantities, scroll and selection.
+Switching ships clears proposals for the previous ship. Keyboard focus
+must return to the initiating control after cancelling a review.
+
+Replace the repeated default blue buttons with the same engraved caps,
+pilot lamps, analog instruments and inset glass as on the bridge.
+Communicate permission, charge, cargo occupancy and likely outcomes from
+real information. Warn when the selected world cannot receive settlers.
+A proposed route should show the fuel and survival margins for the return
+at the same load, without assuming free service. Show a shortfall before
+launch. A one-way mission remains possible. Use the same response for
+pointing, the contact index and the keyboard. Check at 1280 × 800 and at
+desktop width using a civilian ship, freighter, probe, carrier and the
+Sovereign.
+
+A gate is visibly assembled from an incomplete bridge through the
+unpowered ring to an active aperture. Match disabled or restricted
+passage to the actual permissions. Model the ring in 3D and give its
+interior an emissive, translucent effect when powered. Reduced motion
+freezes its wave fronts. Keep passage clickable with models or motion
+disabled.

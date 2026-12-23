@@ -5855,3 +5855,18 @@ la position et des stocks, les égalités d'échéances, les sondes, le fret
 et la sécurité d'embarquement sur les coques du même commandant. Le
 protocole O6.4 compare l'ordre des achats et les dépendances industrielles
 sans changer les constantes ni l'âge minimal réel.
+
+## 2026-12-23 — O1/O2/O6 · Instruments de route et voyage retour
+
+L'expédition de développement a révélé une consultation commerciale sur
+un monde en cours de peuplement et un manque d'information sur le climat
+de destination au moment du choix du cap. Le panneau de commande est
+également trop long pour retrouver facilement le lancement. Décision
+d'ergonomie consignée dans DESIGN_SYSTEM_APP §14.5.
+
+Les premiers échanges du relevé O6 à une tonne ont tous laissé un
+déficit de retour sur les distances observées. Le commentaire du DG §17
+suppose un transvasement et un avitaillement chez un marchand. FLIGHT §10
+précise comment payer ces deux manœuvres, conserver le carburant et
+expliquer le coût avant de partir. Les conditions de vente et la
+compatibilité des moteurs restent obligatoires.

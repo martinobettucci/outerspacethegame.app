@@ -212,3 +212,37 @@ vehicles and discrete items. Display berth stock, amount aboard, total
 containers, fader and direct entry. Fit and All choose quantities before
 loading or unloading. Use the same commands and server checks as the
 chart. Expose no private stock to visitors.
+
+## 10. Fuel for the return
+
+DG §§1, 8.3, 17. A canister in cargo is physical freight. A stopped
+commander can route it into their own matching engine tank, including
+when stranded. Consume exactly the amount selected, once, at 1 T per
+unit. Refuse an overfill, a substitution, another commander's fuel,
+or use during a locked operation. Depleted holdings disappear. An
+empty tank starts burning once service resumes. Keep the other clocks
+and local service rights intact. Provide the same physical supply path
+for food and water into a crew's reserves. Food uses its actual grade.
+Settler seed stores are sealed until establishment.
+
+A mercantile world can also transfer hospitality purchases directly to
+the visiting ship's matching reserves. Keep cargo delivery as the
+default. Quote a destination, available tonnes, unrounded payment,
+remaining capacity and resulting balance. Require the exact offered
+pair and a bound on the total price before delivering to the reserves.
+Respect the merchant's retained stock, permissions, locks, active
+governance and both daily transfer limits. Take payment from real cargo
+and write the trade once. Where the requested amount cannot be delivered
+in full, decline the transaction. Never blend fuel grades or accept a
+remote purchase. Preserve the ordinary market and automatic order
+channels, including their different access rules.
+
+For an outbound review, calculate the return trip at identical load
+and ordinary thrust. Do not assume the same field boost at the other
+end. A round trip estimate includes prepayment of the first leg.
+Show the shortfall even if the first leg is possible. Only show precise
+local prices and inventory once in contact at that port. Preserve
+one-way expeditions, colonization and rendezvous plans. Include a
+keyboard and mouse round trip using legitimately acquired supplies.
+In the balance study distinguish reaching the neighbor from being
+able to afford and complete a return.
