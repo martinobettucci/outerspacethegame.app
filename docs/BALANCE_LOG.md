@@ -1020,3 +1020,11 @@ separate paid T5 licence with 516 displayed residents after 2,102.7
 days. This is a strategy comparison, with different recruitment and
 pyramid trajectories. Verify the correction at the single-person
 threshold independently.
+
+### Reproduction before the last-resident correction
+
+All four new development integration cases failed before the patch.
+The 0.014 senior, the measured 0.026/0.050/0.025 split and the 0.999
+cohort total all retained the owner. For 0.31 children and 0.69 active
+adults, no seniors and no housing, a single dated day of aging returned
+1.001. Apply POP_V2_PLAN BD.1.1 before interpreting the last departure.

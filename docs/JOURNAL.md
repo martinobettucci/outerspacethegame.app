@@ -6351,3 +6351,9 @@ reproduction de l'essai économique admissible. Préciser le sens du
 zéro au recensement et au départ, garder le cumul des cohortes, le
 compteur des décès et les droits des repreneurs. Vérifier les bornes
 avant de modifier la mécanique.
+
+### 2026-12-23 · O6.14 · Conservation entre les cohortes
+
+Le cas limite 0,31 enfant + 0,69 adulte passe à 1,001 en un jour sans
+naissance. L'arrondi des parts doit conserver le total. La confirmation
+de départ s'applique au monde précis vérifié sous verrou.

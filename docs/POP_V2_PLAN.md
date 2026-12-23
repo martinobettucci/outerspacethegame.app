@@ -211,3 +211,15 @@ a demise, a last sailing and both kinds of world. Never let a sub-person
 own an industrial line indefinitely. Keep the accelerated test at the
 same logical time as the ordinary test. The age histogram and the
 census proofs must distinguish modeled people from employable adults.
+
+### BD.1.1. Conserving one daily total
+
+Round the modeled aggregate once to a milliperson. Distribute this
+integer number of thousandths by largest remainders among the
+three non-negative cohorts (children, actives, seniors in a tie).
+Class floors + residuals must equal the aggregate. Before precision
+reduction, decide loss of the last whole resident using BD.1. Expose
+whole seats by class for an embark offer separately from the age
+histogram. A last sailing needs an explicit confirmation for the
+specific world. A change to whether this is the last sailing voids
+the approval under lock.
