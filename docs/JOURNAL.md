@@ -5504,3 +5504,44 @@ même réponse : R7 (compteur du cap de sondes) et le gating staffing
 des non-industries (options A/B, exemples chiffrés). Le point 6
 (arbre ADN dédié des accessoires) a reçu « ça nécessite un update je
 crois » — inclination NOTÉE, périmètre à cadrer avant tout code.
+
+## 2026-12-23 — Adoption de la méthode « software factory » P2Enjoy (Claude Code et Codex)
+
+**Demande du responsable.** Importer et adapter à ce projet la méthode de
+`P2Enjoy/software-factory-base` (commit `886ba5a`), et instruire Codex de
+l'appliquer aussi dans ce dépôt. Unité : `docs/BACKLOG.md#P0.2-factory`.
+
+**Observations mesurées.**
+
+- Le `CLAUDE.md` du dépôt est une version antérieure du même document, avec
+  des ajouts locaux dans le corps et dans son dernier chapitre.
+- Le socle cite partout `docs/AUTOMATION.md`, qui n'est pas versionné sur
+  GitHub ; la version à jour existe dans le clone local du responsable.
+- Le `pre-commit` du socle exige `docs/BACKLOG.md#ancre`. Aucun des 313
+  fichiers de code du dépôt n'a ce format : ils citent `docs/BACKLOG.md §Unité`.
+- Le worker du socle est câblé sur `main`. Ici `main` a 180 commits de retard
+  et la règle locale interdit d'y travailler.
+- `docs/DESIGN_SYSTEM.md` contient le design system du jeu, alors que la méthode
+  réserve ce nom au socle global.
+
+**Décisions.**
+
+1. `CLAUDE.md` devient la copie exacte du socle. Tout ce qui est propre au jeu
+   va dans `CLAUDE_PROJECT.md`, chargé par `.claude/CLAUDE.md` pour Claude Code
+   et exigé par `AGENTS.md` pour Codex.
+2. Les gardes acceptent aussi la forme `docs/BACKLOG.md §Unité` et
+   `docs/MASTER_PLAN.md §Unité`. Réécrire 313 en-têtes n'apporterait aucune
+   trace supplémentaire. Un test est tracé par `@verifies` seul, comme
+   aujourd'hui. Les lockfiles générés sont exemptés.
+3. La branche du worker est la branche de session, jamais `main`.
+4. Le design system du jeu devient `docs/DESIGN_SYSTEM_APP.md`, numérotation
+   conservée ; toutes les références suivent. Il prime sur le socle pour les
+   écrans du jeu, par écarts nommés.
+5. La délégation bornée du socle remplace l'ancienne exception « simulations
+   d'équilibrage uniquement », qui reste permise.
+6. Les commits ne portent plus de signature d'assistant ; l'historique poussé
+   n'est pas réécrit.
+7. Ne sont pas importés : `formation/` et `.github/workflows/pages.yml`
+   (support de cours du socle et sa publication Pages), `LICENSE` (choisir la
+   licence du jeu revient au responsable), le `README.md` du socle.
+8. `docs/.routine` est fourni, mais aucune tâche planifiée n'est créée.

@@ -34,6 +34,8 @@
 ### P0.2 Standards & repository compliance (CLAUDE.md)
 - [x] Register CLAUDE.md + « Spécificités du projet » local block
 - [~] Reconcile repo to standards — README/CHANGELOG/DAT/BACKLOG written; verification pending owner review
+<a id="P0.2-factory"></a>
+- [~] **P0.2-factory — P2Enjoy software factory method (owner request 2026-12-23)** — import `P2Enjoy/software-factory-base` (`886ba5a`) and adapt it to this repository, for Claude Code **and** Codex. Scope: global `CLAUDE.md` + local `CLAUDE_PROJECT.md`; `AGENTS.md` + `.codex/` for Codex; `.claude/` roles; `docs/AUTOMATION.md`, `.githooks/`, `scripts/git-hooks/`, `tests/git-hooks/`; `docs/CloudWorker.md` + `docs/.routine`; twin design systems (`docs/DESIGN_SYSTEM.md` global, `docs/DESIGN_SYSTEM_APP.md` game); generic `.gitignore`. Decisions and exclusions: JOURNAL 2026-12-23. **DoD:** hook harness green including the local adaptations; every existing code file measured against the traceability guard; both CLIs shown to load the method; no broken design-system reference; comment-only edits proven by typecheck + unit tests. No player-visible change, so no Codex-manual gate and no E2E.
 - [ ] Reconcile legacy Jekyll site content with 2026 canon (whitepaper & economics pages contradict current design)
 
 ### P0.3 Art direction & design system
