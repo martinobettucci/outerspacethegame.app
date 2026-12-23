@@ -384,3 +384,24 @@ installation and departure. Exercise insufficient space, a stale link,
 ownership, two concurrent consignments and intervening combat in the
 development checks. No proof preparation may grant an assembled carrier,
 free crew or fabricated stock.
+
+### 14.1 · Shuttles and initial life support
+
+A guest has two distinct choices at a Crusader stopped over an owned,
+live planet. Ordinary separation continues to leave the craft in open
+space. Allow a shuttle to request release **into that planet’s orbit**
+so it can use the existing Land command on a subsequent order. A body
+name is a condition of the order. Recheck that exact body and actual
+position, carrier, crew, holds and locks on release. No automatic
+landing, free repair, waiver of port checks or release into a foreign
+system. A moving host has no planetary shuttle service. An unready
+guest still needs its life-support stores.
+
+At construction fill the 50 T food allocation from the same three food
+grades the colony and crews actually eat, starting with staple rations.
+Debit the exact grades from the birth world. Take only what is available
+and preserve the existing water and oxygen limits. The interface must
+show shortages and the quantity of each grade. An empty birth-world
+supply is a real risk. Keep the 25 percent population transfer and
+actual demand. Check that the host's queue also respects combat holds
+and public custody on submission (gear and hulls alike).

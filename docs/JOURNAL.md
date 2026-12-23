@@ -5977,3 +5977,14 @@ un quai planétaire. Les tests existants le garnissaient artificiellement.
 FLIGHT §14, OVERHAUL §O6.8 et DESIGN_SYSTEM_APP §14.10 raccordent les
 quais déjà prévus en W8 au fret physique et au dossier d’atelier, sans
 changer les barèmes de la coque ni ajouter de matière.
+
+## 2026-12-23 — O2, navettes et vivres du bord
+
+La libération dans le vide au-dessus d’une planète contraignait un
+ravitailleur à partir et à revenir avant le prochain chargement.
+Conserver ce choix et ajouter la mise en orbite explicite au-dessus
+du monde possédé, sans dispense d’atterrissage. La naissance ne
+prélevait que la ration simple alors que les trois recettes nourrissent
+les passagers. FLIGHT §14.1 conserve la masse totale et le grade de
+chaque prélèvement. Les feux des trois quais suivent l’occupation réelle
+selon DESIGN_SYSTEM_APP §14.11.

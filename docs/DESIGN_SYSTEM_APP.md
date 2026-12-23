@@ -864,3 +864,14 @@ product to its actual input bill and status. Reuse the fitting catalogue
 and existing tactile controls, avoid nested scrolling where practical.
 The local and mobile services must be distinguishable when docked above
 the very planet supplying the carrier.
+
+### 14.11 · Approaches to the flying dock
+
+At inspection distance show the three sets of flying berths on the
+Crusader using pressure doors, illuminated clamps and approach markings.
+Reflect actual occupied berths per hull size with amber lamps and mark
+free connectors in ice blue. The Helm also gives textual counts, the
+ship names and attached escorts independent of three-dimensional
+rendering. An escort consumes no docking slot. At a local owned orbit,
+distinguish the shuttle release to that world from separation into
+open space.
