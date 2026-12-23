@@ -8,7 +8,7 @@ import * as T from 'three';
  */
 export type Skin = 'ceramic' | 'service' | 'alloy' | 'glass' | 'mineral' | 'lamp';
 const maps = ['plating', 'service-panels', 'brushed-metal'] as const;
-type Pattern = (typeof maps)[number];
+type Pattern = (typeof maps)[number] | 'cliff-basalt';
 
 function tiling(tex: T.Texture, srgb = false) {
   tex.wrapS = tex.wrapT = T.RepeatWrapping;
@@ -28,6 +28,7 @@ type Scan = Uint8ClampedArray;
  * Red is +U. A scan can encode +V down despite requesting OpenGL. Correct
  * that before merging the measured slope into the normal. */
 const registration = {
+  'cliff-basalt': { heightY: 1, normalY: 0, center: [138, 129], vertical: -1 },
   plating: { heightY: 1, normalY: 1, center: [126, 128], vertical: 1 },
   'service-panels': { heightY: 0, normalY: 2, center: [127, 127], vertical: 1 },
   'brushed-metal': { heightY: 0, normalY: -1, center: [127, 131], vertical: -1 },
@@ -77,7 +78,10 @@ export function sampleMachining(data: Scan, n: number, kind: Pattern, bump?: Sca
       let dy =
         slope * (down - up + 0.35 * (height[((y + 3) % n) * n + x]! - height[((y + n - 3) % n) * n + x]!));
       if (tangent) {
-        const sample = ((i + offsetN + size) % size) * 4;
+        const sample =
+          kind === 'cliff-basalt'
+            ? (row + ((x + Math.round(n / 1024)) % n)) * 4
+            : ((i + offsetN + size) % size) * 4;
         const nz = Math.max(0.48, tangent[sample + 2]! / 127.5 - 1);
         const nx = (tangent[sample]! - reg.center[0]) / (127.5 * nz);
         const ny = ((tangent[sample + 1]! - reg.center[1]) * reg.vertical) / (127.5 * nz);
@@ -95,7 +99,10 @@ export function sampleMachining(data: Scan, n: number, kind: Pattern, bump?: Sca
       relief[k + 3] = 255;
       const concavity = (l + r + up + down) * 0.25 - height[i]!;
       const pit = Math.min(1, Math.abs(concavity) * 3.2);
-      const rough = (brushed ? 0.24 : light ? 0.35 : 0.43) + 0.24 * (1 - height[i]!) + 0.28 * pit;
+      const rough =
+        (kind === 'cliff-basalt' ? 0.64 : brushed ? 0.24 : light ? 0.35 : 0.43) +
+        0.24 * (1 - height[i]!) +
+        0.28 * pit;
       wear[k] = 255 - Math.min(104, Math.max(0, concavity) * 660);
       wear[k + 1] = Math.min(255, rough * 255);
       wear[k + 2] = 255 - pit * 96;
@@ -229,10 +236,13 @@ export class SurfaceLibrary {
   private probe = reflectionProbe();
   private scuffs?: T.Texture;
   readonly ready: Promise<void>;
+  private patterns: readonly Pattern[];
   constructor(
     private scene: T.Scene,
     private invalidate: () => void = () => {},
+    mineralSamples = false,
   ) {
+    this.patterns = mineralSamples ? [...maps, 'cliff-basalt'] : maps;
     scene.environment = this.probe;
     scene.environmentIntensity = 0.62;
     const scuffs = new T.TextureLoader()
@@ -250,7 +260,7 @@ export class SurfaceLibrary {
       });
     this.ready = Promise.all([
       scuffs,
-      ...maps.map(async (key) => {
+      ...this.patterns.map(async (key) => {
         const pack = await acquire(key).catch(() => undefined);
         if (!this.disposed && pack) this.plates.set(key, pack);
       }),
@@ -269,7 +279,13 @@ export class SurfaceLibrary {
       const mat = obj.material as T.MeshStandardMaterial;
       if (kind === 'lamp' || kind === 'glass') return;
       const pack = this.plates.get(
-        kind === 'service' ? 'service-panels' : kind === 'ceramic' ? 'plating' : 'brushed-metal',
+        kind === 'service'
+          ? 'service-panels'
+          : kind === 'ceramic'
+            ? 'plating'
+            : kind === 'mineral'
+              ? 'cliff-basalt'
+              : 'brushed-metal',
       );
       if (!pack || mat.map === pack.color) return;
       mat.map = pack.color;
@@ -315,7 +331,9 @@ export class SurfaceLibrary {
         };
       }
       mat.roughness = kind === 'alloy' ? 0.95 : 1.04;
-      mat.color.setScalar(kind === 'service' ? 3.55 : kind === 'ceramic' ? 1.19 : 1.87);
+      mat.color.setScalar(
+        kind === 'mineral' ? 6.94 : kind === 'service' ? 3.55 : kind === 'ceramic' ? 1.19 : 1.87,
+      );
       mat.needsUpdate = true;
     });
   }
@@ -325,7 +343,7 @@ export class SurfaceLibrary {
     this.scene.environment = null;
     this.probe.dispose();
     this.scuffs?.dispose();
-    for (const key of maps) release(key);
+    for (const key of this.patterns) release(key);
     this.plates.clear();
   }
 }

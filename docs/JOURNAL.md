@@ -5824,3 +5824,24 @@ débits, niveau supérieur, changement de recette, démolition confirmée
 puis réoccupation de la parcelle, par clavier et souris. Captures locales
 industry-1, industry-2 et promote-1. Le centre de traitement de l'eau à 15 % restitue
 1,5 t/j après reconnexion. La vérification complète du jeu reste ouverte.
+
+## 2026-12-23 — O1, conditionnement et portraits de l'atelier
+
+Rendu des ressources et équipements sur leurs supports, avec les mêmes
+matières que les coques et une surface minérale pour les roches. La
+géométrie des contenants distingue les fluides, les vivres, la pharmacie,
+les cellules et les classes de carburant. Le studio de développement
+réutilise ces volumes. Les images exportées ne contiennent ni texte
+d'interface, ni commande. Le raccord des écrans et de leur Player Codex
+reste dans le lot d'intégration.
+
+Rendu local par `node packages/e2e/render-art.mjs`, sur le serveur de
+développement. 87 bâtiments, 9 puits, 15 unités, 13 coques, 92 équipements
+et 31 ressources. Le test vérifie l'égalité des clés, les dimensions, le
+canal alpha, l'absence de doublon et les attributs numériques des maillages.
+Types du client et 46 contrôles ciblés du rendu, du fret et du Codex
+réussis sur l'arbre d'intégration. Parcours complémentaires au clavier et
+à la souris sur un compte créé à l'écran, de l'accueil à l'inspection de
+la soute, des fluides et de l'armure puis au transfert de fractions de
+tonne et à la reconnexion. Captures locales quay-1 et quay-2. Le studio
+de rendu ne compte pas comme un parcours en jeu.

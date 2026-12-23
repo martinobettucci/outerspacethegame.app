@@ -8,6 +8,9 @@
   côtier, de l’éclairage et de la caméra à projection commune. Les pièces
   articulées et les emplacements d’équipement partagent leur repère avec
   la coque ou le bâtiment qui les porte.
+- Ajout des équipements, des matières et de leurs conditionnements en volume.
+  Un atelier hors ligne produit les 247 portraits transparents du catalogue
+  à partir des modèles du moteur.
 
 ### Méthode « software factory » P2Enjoy pour Claude Code et Codex (2026-12-23)
 

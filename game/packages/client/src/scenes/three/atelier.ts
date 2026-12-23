@@ -172,7 +172,24 @@ export class Atelier {
     return this.part(g.scale(...scale), c, at, undefined, lit);
   }
   rock(c: number, at: XYZ, scale: XYZ, rot: XYZ, detail = 0) {
-    return this.part(new T.DodecahedronGeometry(1, detail).scale(...scale), c, at, rot, false, 'mineral');
+    const rock = new T.DodecahedronGeometry(1, detail);
+    if (detail > 1) {
+      // Fracture ridges are functions of direction. Duplicate points at
+      // dodecahedron face boundaries therefore stay welded after deformation.
+      const pos = rock.getAttribute('position');
+      const phase = at[0] * 113.62 + at[1] * 18.72 + at[2] * 30.9;
+      for (let i = 0; i < pos.count; i++) {
+        const x = pos.getX(i),
+          y = pos.getY(i),
+          z = pos.getZ(i);
+        const fold = Math.abs(Math.sin(x * 5.09 + z * 2.88 + y * 4.86 + phase));
+        const grit = Math.sin(25 * x + 6 * z - 13 * y) * Math.sin(17 * z + phase + 34 * y);
+        const b = 1.05 - 0.24 * fold + 0.086 * grit + 0.08 * Math.sin(6 * x + 8 * z + phase);
+        pos.setXYZ(i, x * b, y * b, z * b);
+      }
+      rock.computeVertexNormals();
+    }
+    return this.part(rock.scale(...scale), c, at, rot, false, 'mineral');
   }
   hoop(
     c: number,
