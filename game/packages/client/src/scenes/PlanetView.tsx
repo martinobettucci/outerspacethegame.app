@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10–10.1 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17–14.18 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.4 | docs/DESIGN_SYSTEM_APP.md §14.16 | docs/MANUAL_PLAN.md §4 */
@@ -53,22 +54,11 @@ export function PlanetView({ planetId }: { planetId: string }) {
   useSiteSound(planet, me?.timeScale ?? 1);
   const [closeUp, locate] = useState<{ id: string } | null>(null);
 
-  // @spec docs/AUDIO_PLAN.md §4 — industrial ambience follows the DISTINCT
-  // building types on the ground; cleared when leaving the planet view.
-  const ambienceSig = planet
-    ? Array.from(new Set(planet.buildings.filter((b) => b.tileIndex !== null).map((b) => b.key)))
-        .sort()
-        .join(',')
-    : '';
-  useEffect(() => {
-    audio.setAmbience(ambienceSig ? (ambienceSig.split(',') as BuildingKey[]) : []);
-  }, [audio, ambienceSig]);
   useEffect(() => {
     audio.setSpace(planet?.climate ?? null);
   }, [audio, planet?.climate]);
   useEffect(
     () => () => {
-      audio.setAmbience([]);
       audio.setSpace(null);
     },
     [audio],
@@ -98,7 +88,12 @@ export function PlanetView({ planetId }: { planetId: string }) {
     buildingId: string;
     key: BuildingKey;
   } | null>(null);
-  const [selectedBuildingId, setSelectedBuildingId] = useState<string | null>(null);
+  const [selectedBuildingId, chooseSite] = useState<string | null>(null);
+  function setSelectedBuildingId(id: string | null) {
+    const site = planet?.buildings.find((b) => b.id === id);
+    if (site) audio.respond(site.key, 'select', audio.listener.identify(site.id).pan);
+    chooseSite(id);
+  }
   const [notice, setNotice] = useState<string | null>(null);
   const [statsOpen, setStatsOpen] = useState(false);
   const [techOpen, setTechOpen] = useState(false);

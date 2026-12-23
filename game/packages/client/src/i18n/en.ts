@@ -142,7 +142,7 @@ export const t = {
     music: 'Music',
     ambience: 'Ambience',
     sfx: 'Effects',
-    hint: 'Music plays low under gameplay. Ambience follows the buildings on the planet; a sound plays when you select a unit.',
+    hint: 'Zoom in to hear a site. Turn the camera to move it across the stereo field. The score follows work, trade and battle.',
   },
   galaxy: {
     title: 'Known sky',

@@ -1,5 +1,5 @@
-/** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8.3 */
-/** @verifies docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §4–8 | docs/DESIGN_SYSTEM_APP.md §13/14.4 | docs/ASSET_PIPELINE.md §10.4 | docs/DAT.md §14.2 */
+/** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
+/** @verifies docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
 /** Decode both shipped formats and check samples, not only file headers.
  * Run from game/ with node scripts/checkAudio.mjs. Requires ffmpeg. */
 import { readdirSync } from 'node:fs';
@@ -13,9 +13,11 @@ const seen = new Map();
 const failures = [];
 const db = x => Math.round(200 * Math.log10(Math.max(1e-10, x))) / 10;
 const levels = [];
-for (const family of readdirSync(root).sort()) {
+const catalogue = {bgm: 3, ambience: 29, select: 15, effects: 18, environment: 6, program: 12, machine: 22};
+for (const [family,count] of Object.entries(catalogue)) {
   const files = readdirSync(join(root, family)).filter(name => /\.(ogg|mp3)$/.test(name));
   const names = new Set(files.map(x => x.slice(0, -4)));
+  if (names.size !== count || files.length !== count*2) failures.push(family + ' expected ' + count + ' pairs');
   for (const id of [...names].sort()) {
     const versions = [];
     for (const ext of ['ogg', 'mp3']) {
@@ -40,7 +42,7 @@ for (const family of readdirSync(root).sort()) {
       const seconds = data.length / 96000;
       levels.push({ file, seconds, rms: db(rms), peak: db(peak), overs: bad });
       if (!Number.isFinite(peak) || !Number.isFinite(rms) || db(rms) < -58 ||
-          seconds < ({ bgm: 25, ambience: 6, select: 0.1 }[family] ?? 0.012)) {
+          seconds < ({ bgm: 25, ambience: 6, select: 0.1, environment: 13.95, program: 23.95, machine: 7.95 }[family] ?? 0.012)) {
         failures.push(file + ' silent, invalid or truncated');
       }
       if (bad) failures.push(file + ' full-scale samples ' + bad);

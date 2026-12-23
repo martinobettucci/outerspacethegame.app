@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–O6.3 | docs/DAT.md §14 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
 /** @verifies docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
@@ -107,6 +108,29 @@ test('Operate ship controls and the physical mixer, then recover the stored sett
   await expect(music).toHaveValue('31');
   await key('Escape');
   await expect(button('Audio mixer')).toBeFocused();
+  await key('m');
+  await wait(2600);
+  await button('Audio mixer').click();
+  const reply = page.getByRole('checkbox', { name: 'Order reply' }),
+    lights = page.getByRole('checkbox', { name: 'Action lights' });
+  await expect(
+    page.getByText('Exchange', { exact: true }).filter({ visible: true }).first(),
+  ).toBeVisible();
+  await expect(page.locator('.atg-station')).toContainText('Exchange');
+  await expect(reply).toBeChecked();
+  await expect(lights).toBeChecked();
+  await shot('exchange');
+  await page.getByText('Action lights', { exact: true }).click();
+  await expect(lights).not.toBeChecked();
+  await wait(1750);
+  await shot('lighting-off');
+  await key('Shift+Tab');
+  await expect(reply).toBeFocused();
+  await key('Space');
+  await expect(reply).not.toBeChecked();
+  await key('Escape');
+  await key('f');
+  await page.getByLabel('Fleet telemetry').waitFor();
   await button('Mute audio').click();
   await button('Unmute audio').click();
   await button('CRT picture').click();
@@ -127,6 +151,13 @@ test('Operate ship controls and the physical mixer, then recover the stored sett
   await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible();
   await button('Audio mixer').click();
   await expect(music).toHaveValue('31');
+  await expect(lights).not.toBeChecked();
+  await expect(reply).not.toBeChecked();
+  await page.getByText('Order reply', { exact: true }).click();
+  await key('Tab');
+  await key('Space');
+  await expect(reply).toBeChecked();
+  await expect(lights).toBeChecked();
   await key('Escape');
   await expect(failures).toEqual([]);
 });

@@ -426,3 +426,153 @@ intelligence or the world. The player can leave the console at its
 default colour. Motion reduction gives an immediate, stable state. The
 mix desk identifies the current situation even with music muted.
 See DESIGN_SYSTEM_APP §14.20 and OVERHAUL §O6.12.
+
+### 10.4 Source takes and local edit
+
+The Sound catalogue adds four 72-second instrumental recordings, four
+multi-effect reels and six individual replacements. The source direction
+below records the intent. The times are the requested recording intervals,
+not a claim that the performer matched a particular key or tempo exactly.
+
+Use `node scripts/editLiveSound.mjs <private-master-folder>` from `game/`
+with FFmpeg. Each WAV uses the heading as its basename. The script keeps
+existing pairs. The game ships the resulting Ogg and MP3, never signed
+retrieval links. Each score chapter has three independent 24-second
+passages. The four chapters are work, trade, battle and release. The
+six single recordings replace the corresponding sections on the first
+effect reels. The `machines` table in the editor is the exact cut list.
+A one-off level scan sets constant gain before the cyclic edit. For
+each point source retain eight seconds after rotating the splice. At
+playback the local buffer cache repairs residual discontinuities
+independently for either decoded format. Leave musical timing intact.
+
+#### foundry · 72 s
+
+Original instrumental science fiction television space opera score. Three distinct but related chapters for work in a shipyard. Precise warm optimism and patient engineering. Layer interlocking felt piano, restrained violas and softly struck tuned metal over filtered bass and dry gated percussion. Broad ribbon of tape synth like light along a rising scaffold. Steady 80 BPM, 4/4, D minor colour. Each eight bar passage forms a complete arc with a soft suspended tail and a fresh downbeat for the next. Wide film mix, natural dynamics, high fidelity. Pure instrumental soundtrack, no vocals, no dialogue or scene effects.
+
+Genre direction · cinematic, orchestral, ambient electronic.
+
+* 0–24 s · Sparse brushed taps answer the syncopated keys as the foundry doors open.
+* 24–48 s · Interlocking strings and tiny metallic strikes build a calm feeling of industrious cooperation.
+* 48–72 s · A confident low horn answers the keys, fuller rhythm, the light of a vessel lifting away.
+
+#### exchange · 72 s
+
+Original instrumental science fiction television space opera score. Three distinct but related chapters for crossing a crowded orbital market. Light, conspiratorial and elegant. Muted electric marimba, pizzicato cello and brushed skins over a deep, wide vintage polysynth. A lyrical alto woodwind weaves luminous lines. Keep clear space for ambient detail. Steady 80 BPM, 4/4, D minor colour. Each eight bar passage forms a complete arc with a soft suspended tail and a fresh downbeat for the next. Wide film mix, natural dynamics, high fidelity. Pure instrumental soundtrack, no vocals, no dialogue or scene effects.
+
+Genre direction · cinematic, orchestral, ambient electronic.
+
+* 0–24 s · An alert plucked ostinato with an airy suspended chord and a shy reply.
+* 24–48 s · A nimble exchange between woody mallets and strings, a little doubt, a little danger.
+* 48–72 s · Syncopated confirmation, strings rounding off the pulse, a buoyant restrained flourish.
+
+#### siege · 72 s
+
+Original instrumental science fiction television space opera score. Three distinct but related chapters for a fleet under sustained attack. Grave, high stakes, restrained martial urgency. Bowed metallic harmonics, tense staccato violas and low pulse synth answered by distressed French horns and toms recorded in a large scoring stage. Leave room for orders. Steady 80 BPM, 4/4, D minor colour. Each eight bar passage forms a complete arc with a soft suspended tail and a fresh downbeat for the next. Wide film mix, natural dynamics, high fidelity. Pure instrumental soundtrack, no vocals, no dialogue or scene effects.
+
+Genre direction · cinematic, orchestral, ambient electronic.
+
+* 0–24 s · Uncertain low strings with military pulse, a rising alarm in the brass.
+* 24–48 s · Massed short cello accents in counter rhythm with horns and double time taiko.
+* 48–72 s · Maximum tension, widely separated drum impacts and a cold heroic soaring instrumental melody.
+
+#### release · 72 s
+
+Original instrumental science fiction television space opera score. Three distinct but related chapters for checking for survivors under a blue dawn. Solemn slow exhale. Atmospheric bowed glass, analog tape hiss very low, distant muted horn and floating bass clarinet, spacious intimate low chamber strings and felted piano. A long resolving breath after danger. Steady 80 BPM, 4/4, D minor colour. Each eight bar passage forms a complete arc with a soft suspended tail and a fresh downbeat for the next. Wide film mix, natural dynamics, high fidelity. Pure instrumental soundtrack, no vocals, no dialogue or scene effects.
+
+Genre direction · cinematic, orchestral, ambient electronic.
+
+* 0–24 s · A solitary echo of horns gives way to a high glass veil and whispered bass clarinet notes.
+* 24–48 s · Quiet question and answer between felt piano and cello, vulnerable, steady.
+* 48–72 s · A tender major lift, humble strings in close harmony and a gentle trailing return to stillness.
+
+#### batteries · 60 s
+
+A professional collection of distinct, isolated science fiction machine field recordings, separated by an abrupt change of source every ten seconds. All recorded from a fixed, nearby perspective in a dry environment. Analog film detail and well defined midrange, controlled bass, no music or speech. Each recording is steady, starts already active and ends with the same level and texture so it can play continuously. No fade-ins, starts or shutdowns. A single machine at a time.
+
+* 0–10 s · Deep breech pump, slow heavy reciprocating ram, hollow barrel resonance.
+* 10–20 s · Quick servo bearing turns with small brass selector ticks, intermittent light belt buzz.
+* 20–30 s · Weighty yaw drive with deep double clunks from its big tungsten loading ring.
+* 30–40 s · Irregular muffled diesel idle, soft caterpillar chatter and hot valve train.
+* 40–50 s · Fast-scanning radar whirr atop a compact fluttering turbine, narrow electronic chirp.
+* 50–60 s · Armored twin engine and phased crawler drive, occasional hydraulic hiss.
+
+#### cruisers · 50 s
+
+A professional collection of distinct, isolated science fiction machine field recordings, separated by an abrupt change of source every ten seconds. All recorded from a fixed, nearby perspective in a dry environment. Analog film detail and well defined midrange, controlled bass, no music or speech. Each recording is steady, starts already active and ends with the same level and texture so it can play continuously. No fade-ins, starts or shutdowns. A single machine at a time.
+
+* 0–10 s · Fighter nacelle, high strung miniature turbine revving very lightly.
+* 10–20 s · A medium warship, crisp intake howl against a pulsing hard-edged exhaust.
+* 20–30 s · Vast capital ship, grinding nuclear bass, resonant pressure vents, layered slow reactor.
+* 30–40 s · Futuristic luxury executive shuttle flying stealthily. Silky bright twin rotors and a fast magnetic spark.
+* 40–50 s · A remote survey probe. Tiny tracking motors click among gentle dry scanning electronics.
+
+#### ferries · 60 s
+
+A professional collection of distinct, isolated science fiction machine field recordings, separated by an abrupt change of source every ten seconds. All recorded from a fixed, nearby perspective in a dry environment. Analog film detail and well defined midrange, controlled bass, no music or speech. Each recording is steady, starts already active and ends with the same level and texture so it can play continuously. No fade-ins, starts or shutdowns. A single machine at a time.
+
+* 0–10 s · Light shuttle at constant idle. Breath-like pressure circulation under electric propeller wash.
+* 10–20 s · Large passenger vessel, stable turbine singing with a very soft vibrating window rattle.
+* 20–30 s · Hospital transport, low-octave cyclotron drone and measured life-support bellows.
+* 30–40 s · Small freighter drive, workmanlike rattly engine with a skipping tappet.
+* 40–50 s · A medium container barge. Clattering gimbal clips over a staggered pair of pneumatic drives.
+* 50–60 s · A huge superfreighter. Oceanic low-end wash interrupted by very slow groans of metal under load.
+
+#### works · 50 s
+
+A professional collection of distinct, isolated science fiction machine field recordings, separated by an abrupt change of source every ten seconds. All recorded from a fixed, nearby perspective in a dry environment. Analog film detail and well defined midrange, controlled bass, no music or speech. Each recording is steady, starts already active and ends with the same level and texture so it can play continuously. No fade-ins, starts or shutdowns. A single machine at a time.
+
+* 0–10 s · Localized jet of hot flames rushing through torn insulation, glowing pieces snapping irregularly.
+* 10–20 s · A close repair drone, whirring and sputtering spot welds and light ratchet sounds.
+* 20–30 s · Rhythmic heavy construction machinery, hoist squeak, muffled pneumatic pounding and steel cable winding.
+* 30–40 s · Angled reverse thrust, pressurized vent hiss against a droning flywheel.
+* 40–50 s · A spacecraft afterburner, constant roar, turbulent flutter and thin plasma sizzle cutting through.
+
+#### brake · 11 s
+
+Rapid depressurization through a warm ceramic engine nozzle on a giant aerospace vehicle. A broad close constant white airy hiss with faint, slowing bearings and deep resonance, a wash of air as a strong brake. Dry clean perspective. No mechanical chatter or music. Steady from the opening instant to the matching end. Continuous isolated loop, fixed point of view. High fidelity sound effect alone, no voice, music or fades.
+
+#### burner · 11 s
+
+Thunderous hot jet propulsion exhaust, impressive sustained blast with deep physical impact, very detailed supersonic upper hiss and a burbling thin-edged flame. Cinematic movie effect from a safe middle distance in open air. No starts, stops or rattling. Steady from the opening instant to the matching end. Continuous isolated loop, fixed point of view. High fidelity sound effect alone, no voice, music or fades.
+
+#### radar · 11 s
+
+Active military scanning radar dish whirring around its spindle some metres away. Brief ringing high electronic pings over a steadily turning precise gear, soft hiss. Very dry, close functional electronics scan in regular 3 second sweeps. Steady from the opening instant to the matching end. Continuous isolated loop, fixed point of view. High fidelity sound effect alone, no voice, music or fades.
+
+#### loader · 11 s
+
+Enormous industrial hydraulic weapon loader arm in a steel enclosure mashing steel slugs into the main breech. Powerful rhythmic hydraulic hisses, intermittent heavy clunks, metallic reverb. Steady from the opening instant to the matching end. Continuous isolated loop, fixed point of view. High fidelity sound effect alone, no voice, music or fades.
+
+#### passenger · 11 s
+
+A large science fiction passenger ferry onboard life support console running, hollow fluid pump pulsing in the hold, a gentle revolving electric motor and little softly resonant confirming blips. Near field monitor. Steady from the opening instant to the matching end. Continuous isolated loop, fixed point of view. High fidelity sound effect alone, no voice, music or fades.
+
+#### hybrid · 11 s
+
+A huge armoured combined ground and air defence vehicle at idle. A dark turbine drone with a little metal caterpillar vibration and a prominent smooth rising and falling hydraulic sweep. Close outside the cab, forceful hum without clicks. Steady from the opening instant to the matching end. Continuous isolated loop, fixed point of view. High fidelity sound effect alone, no voice, music or fades.
+
+### 10.5 Measurements in development
+
+Use `node scripts/checkAudio.mjs` to fully decode each format and compare
+duration, peak, energy and distinct PCM. Run
+`packages/server/node_modules/.bin/tsx scripts/measureSound.ts` with no
+arguments for the 51 Ogg loops and with `--mp3` for their alternate
+encodings. Resample to 48 kHz mono. Estimate discontinuities relative to
+the nearby slopes before and after the runtime repair, then compare all
+1,275 envelope pairs. Both checks are heuristics. Neither certifies
+mastering quality or artistic independence.
+
+The separate `stereo.play.ts` and `war.play.ts` journeys use an isolated
+stereo Chromium sink in local development on Linux. Only that browser's
+playback stream is recorded. Run the measurement command with its
+`signal` folder for a stereo meter and a match against the original
+passages. The meter estimates programme loudness and reconstructed peaks.
+Match confidence is a heuristic. Reject low values for source attribution.
+For the single telescope check, staffing is 7/10 with full working
+efficiency and 0.972 playback rate. Keep access to the mix and full
+instrumentation independent of a device being present.
+
+This delivery includes individual mechanical replies and visible status
+text. Spoken transmissions remain pending. A provider catalogue preview
+failed during casting. No speech recording or substitute was shipped.

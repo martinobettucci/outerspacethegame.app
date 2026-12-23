@@ -1,5 +1,6 @@
+/** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/DESIGN_GUIDE.md §6/§9.2/§10 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6/§14 | docs/MANUAL_PLAN.md §6 */
-import { useState } from 'react';
+import { useEffect,useState } from 'react';
 import { ArrowUpRight, Boxes, Factory, Globe2, Landmark, Orbit, Shield, ShieldAlert, Warehouse } from 'lucide-react';
 import {
   BUILDING_HP_BY_LEVEL, UNIT_INSTALL_CONCURRENCY, UNIT_UPKEEP_CELLS_PER_DAY, unitStats,
@@ -170,6 +171,11 @@ function GroundStationView({ world, ships, controls, latest }: {
   const [variant, setVariant] = useState<Variant>({
     key: world.cards.find((c) => c.unlocked)?.key ?? world.cards.find((c) => c.available)?.key ?? 'turret_light', level: 1,
   });
+  useEffect(()=>{
+    const key={}
+    manager.listener.register(key,new Map([...world.units,...freight].map(v=>[v.id,v.key])))
+    return ()=>manager.listener.clear(key)
+  },[world,ships,manager])
   const units = area === 'carried' ? freight : world.units;
   const unit = units.find((u) => u.id === picked) ?? units[0];
   const district = world.lines.find((line) => line.id === lineId) ?? world.lines[0];

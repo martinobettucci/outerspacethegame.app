@@ -1,3 +1,6 @@
+/** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
+import { useAudio } from '../audio/useAudio';
+import { localIndustry } from '../audio/locations';
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10–10.1 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17–14.18 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O1 | docs/OVERHAUL.md §O1.1–O1.2/§O6.9 | docs/ASSET_PIPELINE.md §10.6 | docs/DESIGN_SYSTEM_APP.md §14.14 | docs/GAME_BOOK.md §17/26 | docs/MANUAL_PLAN.md §10 */
@@ -35,6 +38,7 @@ export function ColonyBoard(props: BoardProps) {
   const { planet, card, selected } = props;
   const [pose, setPose] = useState<PlanView>({ x: 0, z: 0, zoom: 1, yaw: 45, tilt: 30 });
   const [positions, setPositions] = useState<Projected[]>([]);
+  const { manager } = useAudio();
   const [target, setTarget] = useState(-1);
   const [error, setError] = useState(false);
   const [cycle, restart] = useState(0);
@@ -90,6 +94,30 @@ export function ColonyBoard(props: BoardProps) {
   useEffect(() => {
     if (props.closeUp) surface.current?.inspect(props.closeUp.id);
   }, [props.closeUp]);
+  useEffect(() => {
+    const layer = mount.current;
+    if (!layer) return;
+    const { sources, working } = localIndustry(
+      planet,
+      positions,
+      layer.clientWidth,
+      layer.clientHeight,
+      selected,
+      Date.now(),
+      props.scale,
+    );
+    manager.listener.field(layer, sources, pose.zoom * 1.38);
+    manager.action.visible(layer, working ? 'work' : null);
+  }, [manager, planet, pose, positions, selected, props.scale]);
+  useEffect(() => {
+    const layer = mount.current;
+    return () => {
+      if (layer) {
+        manager.listener.clear(layer);
+        manager.action.visible(layer, null);
+      }
+    };
+  }, [manager]);
   useEffect(() => {
     if (!card) return;
     function exit(e: KeyboardEvent) {

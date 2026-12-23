@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §4–8 | docs/DESIGN_SYSTEM_APP.md §13/14.4 | docs/ASSET_PIPELINE.md §10.4 | docs/DAT.md §14.2 */
 /** @spec docs/BACKLOG.md#O3 | docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/EXCHANGE.md §1–§6 | docs/DIPLOMACY.md §1–§6 | docs/DAT.md §13 */
 /**
@@ -14,16 +15,21 @@ import { useAudio } from './useAudio.js';
 export function BgmController(): null {
   const { me, view } = useAppState();
   const { manager } = useAudio();
-  const inBay=view.kind==='galaxy' && !!view.fleet;
-  useEffect(()=>{
+  const inBay = view.kind === 'galaxy' && !!view.fleet;
+  useEffect(() => {
     // PlanetView owns the climate until the player leaves that scene.
-    if(view.kind!=='planet') manager.setSpace(me?(inBay?'hangar':'bridge'):null);
-  },[manager,me,view.kind,inBay]);
+    if (view.kind !== 'planet') manager.setSpace(me ? (inBay ? 'hangar' : 'bridge') : null);
+  }, [manager, me, view.kind, inBay]);
 
   useEffect(() => {
     const context = !me ? VIEW_BGM.menu : VIEW_BGM[view.kind === 'combat' ? 'galaxy' : view.kind];
     manager.setBgm(context);
   }, [manager, me, view.kind]);
 
+  useEffect(() => {
+    const source = {};
+    if (me && view.kind === 'market') manager.action.visible(source, 'trade');
+    return () => manager.action.visible(source, null);
+  }, [manager, view.kind, !!me]);
   return null;
 }

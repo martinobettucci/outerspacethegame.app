@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 
 /* Painted instrument chassis. Glass has no text baked into its surface. */
@@ -418,3 +419,37 @@
 
 a.ls-ribbon__brand{text-decoration:none;outline-offset:-4px}
 a.ls-ribbon__brand:hover strong{color:#fff7d9;text-shadow:var(--phosphor-amber)}
+/* The bulbs shine on the metal and the glass. Never filter the rendered
+   environment or critical information to indicate a musical state. */
+@property --panel-lamp { syntax:'<color>';inherits:true;initial-value:transparent }
+@property --dial-light { syntax:'<color>';inherits:true;initial-value:#95efe2 }
+.ls-shell {
+  transition:--panel-lamp 1.6s ease, --dial-light 1.6s ease;
+  --light-blue:var(--dial-light);
+}
+.ls-shell[data-action=work] {--panel-lamp:#efa33e3d;--dial-light:#ffda92}
+.ls-shell[data-action=trade] {--panel-lamp:#19c7fd36;--dial-light:#95e4ff}
+.ls-shell[data-action=battle] {--panel-lamp:#fb532d52;--dial-light:#ffc4ac}
+.ls-shell[data-action=release] {--panel-lamp:#838aec31;--dial-light:#b3cbff}
+.ls-shell:is([data-action]) {
+  --bezel:linear-gradient(115deg,var(--panel-lamp),transparent 80%),linear-gradient(172deg, #aac2d11a 0, #263d520e 31%, #060f1b8c 100%),url('/generated/bridge-enamel.webp') center / 676px, #1d2b38;
+  --smoke:var(--lines),linear-gradient(20deg,transparent 5%,var(--panel-lamp)),radial-gradient(ellipse at 48% 28%,#14657347,#02101887),url('/generated/bridge-glass.webp') center / cover, #061519;
+}
+.ls-shell .ls-ribbon__location:after{box-shadow:0 0 11px 2px var(--panel-lamp)}
+.ls-shell .ls-command-rail__heading:after{background:linear-gradient(100deg,var(--dial-light),transparent)}
+.ls-shell .ls-ribbon__location strong{color:var(--dial-light)}
+.ls-shell .ls-audio__panel{max-height:calc(100dvh - 78px);overflow-y:auto;overscroll-behavior:contain}
+.atg-receiver{grid-column:1/-1;display:grid;gap:8px;align-items:center}
+.atg-receiver canvas{display:block;width:100%;height:auto;border-radius:4px;box-shadow:var(--well)}
+.atg-aux{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.atg-aux label{
+ display:flex;align-items:center;gap:9px;color:#e3edf3;font-size:12px;
+ background:#0814218c;box-shadow:var(--well);padding:3px 7px;border-radius:4px;cursor:pointer
+}
+.atg-station{
+ padding:5px 10px;display:flex;align-items:center;justify-content:space-between;
+ border-radius:3px;color:#bad2db;box-shadow:var(--well);background:var(--smoke);
+ font:500 11px/19px var(--font-mono);text-transform:uppercase;letter-spacing:.13em
+}
+.atg-station strong{font:650 13px/18px var(--font-mono);color:var(--dial-light);text-shadow:var(--phosphor)}
+@media(prefers-reduced-motion:reduce){.ls-shell{transition:none}}

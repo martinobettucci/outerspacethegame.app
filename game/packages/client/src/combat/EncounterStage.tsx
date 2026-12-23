@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
+import { useAudio } from '../audio/useAudio'
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §2/§3/§4/§7/§8 | docs/OVERHAUL.md §O1 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6/§14 | docs/MANUAL_PLAN.md §6 */
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { BadgeAlert, Building2, Camera, Maximize, Minimize, Pause, Play, RotateCcw, Scan, ZoomIn, ZoomOut, type LucideIcon } from 'lucide-react';
@@ -30,6 +32,7 @@ function Caption({ actor, damage, lost }: { actor:Actor; damage?:number; lost?:b
 /** Expansion keeps the same canvas, GPU resources, camera and focus
  * target. Incoming reports may update the figures without reopening it. */
 export function EncounterStage({ shot, compact=false }: { shot:Encounter; compact?:boolean }) {
+  const {manager}=useAudio()
   const canvas=useRef<HTMLCanvasElement>(null);
   const runtime=useRef<ReturnType<typeof createEncounterStage>|null>(null);
   const [unavailable,fail]=useState(false);
@@ -41,7 +44,7 @@ export function EncounterStage({ shot, compact=false }: { shot:Encounter; compac
     if (unavailable) { enlarge(false);return; }
     if (!element) return;
     try {
-      runtime.current=createEncounterStage(element,()=>fail(true),pause);
+      runtime.current=createEncounterStage(element,()=>fail(true),pause,manager.listener);
     } catch { fail(true); }
     return ()=>{ runtime.current?.dispose(); runtime.current=null; };
   },[unavailable]);

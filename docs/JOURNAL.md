@@ -6141,3 +6141,46 @@ profil de préproduction ou de production.
   Les parcours n’épuisent ni les branches de l’univers ni la suite historique
   E2E. L’audio spatial, la régie musicale, la chaîne TV et le jeu avancé ont
   leurs propres jalons. Les unités restent ouvertes.
+
+## 2026-12-23 — O1 / O6.11–12 · sources locales et régie du son
+
+- À la demande du responsable, la caméra commande le niveau, la position
+  stéréo et le filtrage des installations et unités. Le mixeur sépare les
+  ordres, l'ambiance et la musique. Les indications du pupitre suivent la
+  situation et peuvent être désactivées. Le Player Codex décrit les réglages.
+- Son. Quatorze prises originales Sound, découpées en douze passages
+  instrumentaux et vingt-deux boucles supplémentaires. Les noms et les
+  intentions sont dans AUDIO_PLAN §10.4. Les deux formats de diffusion de
+  chaque prise restent dans le dépôt. Le scénario musical est assemblé
+  pendant le jeu à partir de ces passages. La seconde préécoute du catalogue
+  de voix a échoué. Le casting est interrompu. Les réponses actuelles sont
+  mécaniques et les annonces parlées restent à produire.
+- Les 210 fichiers passent le décodage, les niveaux, les durées, la
+  distinction et la vérification des deux formats. Sur les 51 boucles de
+  machines, la mesure locale signale initialement 34 raccords Ogg et 31 MP3.
+  Le traitement après décodage ramène les avertissements à zéro dans les deux
+  séries. Il reste 1 275 comparaisons par format, la similarité maximale
+  arrondie vaut 0,438 en Ogg et 0,389 en MP3. Ce sont des indices de contrôle.
+- Au clavier et à la souris depuis la page d'accueil, Chromium isolé en
+  développement. Les deux parcours stéréo à ×3 600 ont pris 2,2 min chacun.
+  À la seconde écoute, le gain estimé du signal de la parabole passe de
+  −16,8/−17,1 à −8,3/−7,8 dB du plan large au plan rapproché. Un panoramique
+  puis la rotation le font passer de −14,4/−19,6 à −20,5/−14,0 dB. Zéro et
+  sourdine ont coupé le signal. Crête estimée −3,2 dBTP sur le programme.
+- Ornev, deux profils ayant gagné leur flotte dans un historique local. Le raid
+  au clavier et à la souris à ×400 restitue le combat, le retour au calme et la
+  reprise des travaux. Après la perte de 750 PV, 57,683 s jusqu'au site froid
+  à partir de l'ordre. La réparation payée finit au bout de 18,278 s. Retour
+  à 3 000 PV confirmé après reconnexion. Crête estimée −3,8 dBTP. La prise
+  isole la lecture du navigateur du défenseur. Aucun micro ni mixage système.
+- Les trois parcours de reprise de l'univers développé passent, y compris
+  sans WebGL. Réglages, clavier et persistance passent sur un nouveau compte.
+  Les deux tests de rendu de défense en échec sans fournisseur ont retrouvé le
+  même contexte audio que le jeu. Compilation et tests de développement
+  repassés, 277 partagés, 68 serveur et 563 client dont 267 audio. La suite
+  historique d'intégration et les autres parcours continuent séparément.
+- Pilotage. Soldes hebdomadaires consultés directement aux deux interfaces
+  locales. À 12 h 44 à Paris, 46 % Codex, 93 % Claude et 83 % sur sa fenêtre
+  de cinq heures. Les lots de conception isolés comprennent le mixage, le
+  comportement des boucles, les instruments, les animations et le téléviseur.
+  Les versions génériques sont relues et intégrées dans le dépôt principal.

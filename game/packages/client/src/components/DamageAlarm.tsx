@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
+import { useAudio } from '../audio/useAudio'
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10–10.1 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17–14.18 | docs/MANUAL_PLAN.md §10 */
 import { conditionAt } from '@atg/shared';
 import { useEffect, useRef } from 'react';
@@ -25,6 +27,7 @@ export function warning(previous: PlanetDetail | null, current: PlanetDetail, no
   return delivered ? 'accept' : null;
 }
 export function useSiteSound(planet: PlanetDetail | null, scale: number) {
+  const {manager}=useAudio();
   const prev = useRef<PlanetDetail | null>(null);
   const silenceUntil = useRef(0);
   useEffect(() => {
@@ -33,11 +36,12 @@ export function useSiteSound(planet: PlanetDetail | null, scale: number) {
       const effect = warning(prev.current, planet, now, scale);
       if (effect === 'accept' || (effect === 'strike' && now >= silenceUntil.current)) {
         sound(effect);
+        if(effect==='strike')manager.action.pulse('battle');
         if (effect === 'strike') silenceUntil.current = now + 9500;
       }
     }
     prev.current = planet;
-  }, [planet, scale]);
+  }, [planet, scale, manager]);
 }
 
 export function DamageAlarm({

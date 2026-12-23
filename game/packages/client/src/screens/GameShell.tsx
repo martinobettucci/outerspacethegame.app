@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
+import {useAudio} from '../audio/useAudio'
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §4–8 | docs/DESIGN_SYSTEM_APP.md §13/14.4 | docs/ASSET_PIPELINE.md §10.4 | docs/DAT.md §14.2 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–3 | docs/DAT.md §14 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §1/§19 */
 /** @spec docs/BACKLOG.md#O3 | docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/EXCHANGE.md §1–§6 | docs/DIPLOMACY.md §1–§6 | docs/DAT.md §13 */
@@ -83,6 +85,7 @@ function RailButton({
 }
 
 export function GameShell() {
+  const {snapshot:{mood,prefs}}=useAudio()
   const { me, view, setView, logout } = useAppState();
   const [codexSection, setCodexSection] = useState<CodexSectionId | null>(null);
   useLayoutEffect(()=>{
@@ -123,7 +126,7 @@ export function GameShell() {
           : view.kind === 'combat' ? t.nav.defense : (currentPlanet?.name ?? t.nav.planets);
 
   return (
-    <div className="ls-shell">
+    <div className="ls-shell" data-action={prefs.lighting?mood:undefined}>
       <a className="ls-skip-link" href="#ls-game-stage">
         Skip to game view
       </a>

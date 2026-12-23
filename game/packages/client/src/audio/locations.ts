@@ -1,0 +1,107 @@
+/** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
+import { conditionAt, isActorSound, type ActorSound } from '@atg/shared';
+import type { PlanetDetail } from '../api';
+import { siteActivity } from '../scenes/three/siteActivity';
+import type { Projected } from '../scenes/three/surfaceRuntime';
+import type { Burn } from '../scenes/three/burn';
+import type { Emission } from './listeningDesk';
+
+export function project(p: { x: number; y: number }, w: number, h: number) {
+  return { x: (p.x * 2) / Math.max(1, w) - 1, y: (p.y * 2) / Math.max(1, h) - 1 };
+}
+export function localIndustry(
+  world: PlanetDetail,
+  pins: readonly Projected[],
+  width: number,
+  height: number,
+  selectedId: string | null,
+  ms: number,
+  scale: number,
+) {
+  const sources: Emission[] = [];
+  let working = world.machining?.some((o) => o.status === 'running') ?? false;
+  let pier = world.tiles;
+  for (const b of world.buildings) {
+    const pin = pins[b.tileIndex ?? pier++];
+    if (!pin) continue;
+    const location = project(pin, width, height);
+    const common = { ...location, selected: selectedId === b.id };
+    const activity = siteActivity(b, world);
+    const health = b.condition ? conditionAt(b.condition, ms, scale) : null;
+    const duty = activity.load;
+    const open = world.population > 0 && b.status === 'active' && !b.condition?.abandoned;
+    sources.push({
+      ...common,
+      id: b.id,
+      clip: b.key,
+      power: open ? (0.1 + 0.78 * duty) * (1 - 0.66 * (health?.severity ?? 0)) : 0,
+      rate: 0.86 + 0.16 * duty,
+    });
+    if (health?.hot) {
+      sources.push({ ...common, id: b.id + '.fire', clip: 'fire', power: Math.sqrt(health.hot) * 0.86 });
+    }
+    if ((health?.remainingMs ?? 0) > 0) {
+      sources.push({ ...common, id: b.id + '.crew', clip: 'repair', power: 0.84 });
+      working = true;
+    } else if (activity.use === 'works' && duty) {
+      sources.push({ ...common, id: b.id + '.build', clip: 'building', power: 0.64 * duty });
+      working = true;
+    }
+  }
+  return { sources, working };
+}
+
+type Machine = {
+  id?: string;
+  hullCategory: string;
+  hullSize?: string | null;
+  status?: string;
+  followShipId?: string | null;
+};
+export function hullSound(ship: Machine): ActorSound | undefined {
+  const clip =
+    ship.hullSize && ship.hullCategory !== 'probe' && ship.hullCategory !== 'personal'
+      ? ship.hullCategory + '_' + ship.hullSize
+      : ship.hullCategory;
+  return isActorSound(clip) ? clip : undefined;
+}
+export function engineNoise(
+  ship: Machine,
+  burn: Burn,
+  pos: { x: number; y: number },
+  selected: boolean,
+  monitor = false,
+) {
+  const clip = hullSound(ship);
+  if (
+    !clip ||
+    !ship.id ||
+    (!monitor &&
+      ((ship.status === 'docked' && ship.followShipId) ||
+        ship.status === 'warehoused' ||
+        ship.status === 'stranded'))
+  )
+    return [];
+  const level = monitor ? 0.49 : ship.status === 'docked' ? 0.16 : 0.29;
+  const origin = { ...pos, selected };
+  const sources: Emission[] = [
+    { ...origin, id: ship.id, clip, power: level + 0.4 * burn.heat, rate: 0.9 + burn.heat * 0.2 },
+  ];
+  if (burn.thrust > 0.01)
+    sources.push({
+      ...origin,
+      id: ship.id + '.thrust',
+      clip: 'hot',
+      power: burn.thrust * 0.54,
+      rate: 0.91 + 0.14 * burn.heat,
+    });
+  if (burn.brake > 0.01 || burn.phase === 'settle')
+    sources.push({
+      ...origin,
+      id: ship.id + '.brake',
+      clip: 'coast',
+      power: 0.57 * Math.max(burn.brake, burn.heat * 0.74),
+      rate: 0.76 + 0.28 * burn.heat,
+    });
+  return sources;
+}

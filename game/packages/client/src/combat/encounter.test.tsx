@@ -1,7 +1,10 @@
 /** @verifies docs/BACKLOG.md#O4 | docs/COMBAT.md §2/§3/§4/§7/§8 | docs/OVERHAUL.md §O1 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6/§14 | docs/MANUAL_PLAN.md §6 */
 /** @verifies docs/BACKLOG.md#O4 | docs/COMBAT.md §2/§3/§4/§8 | docs/DESIGN_SYSTEM_APP.md §5/§14 | docs/MANUAL_PLAN.md §6 */
 import * as T from 'three';
-import { renderToStaticMarkup as render } from 'react-dom/server';
+/** @verifies docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
+import type {ReactNode} from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { AudioProvider } from '../audio/useAudio';
 import { it, describe, expect } from 'vitest';
 import {
   combatStats,
@@ -115,6 +118,8 @@ const battery: GroundVehicle = {
   serviceAt: null,
   hp: 210,
 };
+
+const render = (element: ReactNode) => renderToStaticMarkup(<AudioProvider>{element}</AudioProvider>);
 
 describe('Encounter imagery and report disclosure', () => {
   it('omits uncertain loadouts and does not infer a nearby visitor from only a name', () => {

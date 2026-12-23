@@ -60,8 +60,16 @@ describe('AudioManager state machine (silent mode)', () => {
     const { mgr } = make();
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     mgr.setAmbience([
-      'mine', 'smelter', 'refinery', 'farm', 'waterworks', 'spaceport',
-      'shipyard', 'workshop', 'warehouse', 'depot', // 10 distinct
+      'mine',
+      'smelter',
+      'refinery',
+      'farm',
+      'waterworks',
+      'spaceport',
+      'shipyard',
+      'workshop',
+      'warehouse',
+      'depot', // 10 distinct
     ]);
     expect(mgr.snapshot().ambience.length).toBe(8);
     expect(warn).toHaveBeenCalled();
@@ -112,10 +120,7 @@ describe('AudioManager mixer + persistence (explicit actions only)', () => {
 
   it('reloads persisted prefs on construction', () => {
     const storage = fakeStorage();
-    storage.setItem(
-      AUDIO_PREFS_KEY,
-      JSON.stringify({ ...defaultAudioPrefs(), music: 0.1, muted: true }),
-    );
+    storage.setItem(AUDIO_PREFS_KEY, JSON.stringify({ ...defaultAudioPrefs(), music: 0.1, muted: true }));
     const mgr = new AudioManager({ ctxCtor: null, storage });
     expect(mgr.getPrefs().music).toBe(0.1);
     expect(mgr.getPrefs().muted).toBe(true);

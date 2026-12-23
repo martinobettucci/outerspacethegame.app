@@ -1,3 +1,6 @@
+/** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
+import type { ListeningDesk,Emission } from '../audio/listeningDesk'
+import {project,hullSound} from '../audio/locations'
 /** @spec docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.6–§14.7 | docs/OVERHAUL.md §O6.7 | docs/MANUAL_PLAN.md §6 */
 import {ownViewport} from '../scenes/three/viewport';
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §4–8 | docs/DESIGN_SYSTEM_APP.md §13/14.4 | docs/ASSET_PIPELINE.md §10.4 | docs/DAT.md §14.2 */
@@ -33,13 +36,13 @@ function sceneObjects(description: Encounter) {
     forward?.update(frame,outgoing,rightLost);
     reverse?.update(frame,incoming,leftLost);
   }
-  return { root, pose };
+  return { root, pose, stands:[left.stand,right?.stand] };
 }
 
 /** A local illustration clock is used only to replay a received shot.
  * Hiding the panel or slowing a frame never delays a server operation. */
 export function createEncounterStage(
-  canvas:HTMLCanvasElement, failed:()=>void, motionChanged:(paused:boolean)=>void,
+  canvas:HTMLCanvasElement, failed:()=>void, motionChanged:(paused:boolean)=>void, listener?:ListeningDesk,
 ) {
   const rig = new PlanCamera({
     yaw:47, tilt:26, minTilt:16, maxTilt:71, minZoom:.58, maxZoom:3.7,
@@ -80,6 +83,21 @@ export function createEncounterStage(
     try {
       cluster.pose(clock,age,reduced.matches&&paused,info.flash);
       backdrop.rotation.y=clock*.005;
+      // Only shown actors may be heard. Replays use their own one-shot
+      // effects, with no live cue, hidden engine detail or new alert.
+      const current=info
+      const points:Emission[]=[]
+      if(!current.historical)cluster.stands.forEach((stand,i)=>{
+        const actor=(i?current.right:current.left)?.figure
+        if(!stand||!actor||i&&(current.flash?.rightLost)||!i&&current.flash?.leftLost)return
+        const clip=actor.kind==='unit'?actor.key:actor.kind==='ship'?hullSound(actor.model):null
+        if(!clip)return
+        const p=stand.position
+        const point=project(rig.project(p.x,p.z,p.y),rig.width,rig.height)
+        const power=actor.kind==='unit'&&!actor.powered?.22:.6
+        points.push({...point,clip,power,selected:i===0,id:'scope'+i})
+      })
+      listener?.field(canvas,points,rig.view.zoom*2,9)
       picture.draw(scene,rig.camera);
     } catch { abort(); }
   }
@@ -160,6 +178,7 @@ export function createEncounterStage(
   const space=new ResizeObserver(size);
   const visible=new IntersectionObserver(([entry])=>{
     active=!!entry?.isIntersecting;
+    if(!active)listener?.clear(canvas);
     refresh();
   });
   space.observe(canvas);
@@ -169,6 +188,7 @@ export function createEncounterStage(
   reduced.addEventListener('change',preferenceChanged);
   document.addEventListener('visibilitychange',refresh);
   function dispose() {
+    listener?.clear(canvas);
     if (dead) return;
     dead=true;
     if (frame) cancelAnimationFrame(frame);

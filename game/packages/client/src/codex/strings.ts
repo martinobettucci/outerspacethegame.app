@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.4 | docs/DESIGN_SYSTEM_APP.md §14.16 | docs/MANUAL_PLAN.md §4 */
 /** @spec docs/BACKLOG.md#O1 | docs/OVERHAUL.md §O1.1–O1.2/§O6.9 | docs/ASSET_PIPELINE.md §10.6 | docs/DESIGN_SYSTEM_APP.md §14.14 | docs/GAME_BOOK.md §17/26 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.5 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
@@ -219,6 +220,9 @@ export const codexEn = {
   },
 
   audio: {
+    field: 'Ambience follows the camera. Centre a site and zoom in to hear its machinery. Pan or turn to move it between your speakers. Idle equipment is quieter. Crews, drive nozzles, repairs and a burning site each have a separate sound. The two needles show actual left and right output.',
+    score: 'The music develops with work in progress, trade and live combat. A quiet passage follows battle. The mixer names the current situation even with the music fader down. Action lights changes the illumination of the console. Switch it off to keep the usual colours.',
+    reply: 'Order reply adds a short response from the machine that received the order. The response confirms receipt. Check the work timer or the incident report for the outcome. Urgent alerts lower the mix for a moment.',
     analog:
       'Drag the ribbed handle along a slot to set a level. Hold Shift while dragging for fine control. Turn the zoom dial around its centre or click a graduation. For exact steps, focus the control and use the arrow keys. Home and End reach the limits. A lifted switch and a lit lamp indicate an active circuit.',
     bridge:
@@ -230,11 +234,11 @@ export const codexEn = {
     sounds:
       'The effects fader controls switches, acknowledgements, unit and vessel selection, hails, engines, cannon reports and impacts. A soft click means a control moved. A separate response means the order was accepted or refused. Check the on-screen response for its outcome.',
     buses:
-      'Master scales the whole mix. Music is the score behind each screen — kept deliberately low so it never covers the action. Ambience carries the flight deck or hangar sound. On a planet you can hear the local climate and each type of building on the ground. As industry expands the landscape grows quieter under the machinery. Effects are the short confirmations, like the sound a ship makes the instant you select it.',
+      'Master scales the whole mix. Music is the score behind each screen — kept deliberately low so it never covers the action. Ambience carries the flight deck or hangar sound. On a planet the climate recedes as an active installation comes forward. Effects are the short confirmations, like the sound a ship makes the instant you select it.',
     autoplay:
       'Sound waits for you: nothing plays until your first click or keypress, so a freshly opened tab stays silent until you act.',
     persistence:
-      'Your levels are remembered on this device only once you move a slider or mute — until then the defaults below apply, and audio never blocks anything you do.',
+      'Your levels and switches are saved on this device once you adjust them. The game remains playable with the sound off.',
     exactIntro: 'Default channel levels (0–100):',
     exactMaster: 'Master',
     exactMusic: 'Music (background level)',

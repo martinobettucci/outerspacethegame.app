@@ -1,5 +1,8 @@
 /** @verifies docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/MANUAL_PLAN.md §2/§6 | docs/DESIGN_SYSTEM_APP.md §5/§6/§14 */
-import { renderToStaticMarkup as render } from 'react-dom/server';
+/** @verifies docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
+import type {ReactNode} from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { AudioProvider } from '../audio/useAudio';
 import { describe, expect, it } from 'vitest';
 import {
   ALL_UNIT_KEYS, COMBAT, UNIT_INSTALL_CONCURRENCY, UNITS, combatStats, unitStats,
@@ -56,6 +59,8 @@ const world: GroundWorld = {
   occupied: 0, transitions: 0, units: [vehicle], cards: [card], lines: [line], structures: [],
   supplies: { ore: 500, steel_l: 500, steel_h: 500, fuel_cells: 500 }, visitors: [sight],
 };
+
+const render = (element: ReactNode) => renderToStaticMarkup(<AudioProvider>{element}</AudioProvider>);
 
 describe('Defense · contact instruments', () => {
   it('plots true positions, cycles coincident ships without omitting one and clips the outer boundary', () => {

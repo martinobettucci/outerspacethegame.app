@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §4–8 | docs/DESIGN_SYSTEM_APP.md §13/14.4 | docs/ASSET_PIPELINE.md §10.4 | docs/DAT.md §14.2 */
 /**
  * @spec Implements docs/BACKLOG.md §P0.3-audio “A — Audio layer”; docs/AUDIO_PLAN.md
@@ -57,6 +58,8 @@ export interface AudioPrefs {
   ambience: number;
   sfx: number;
   muted: boolean;
+  responses: boolean;
+  lighting: boolean;
 }
 export const AUDIO_PREFS_KEY = 'atg.audio';
 export function defaultAudioPrefs(): AudioPrefs {
@@ -66,6 +69,8 @@ export function defaultAudioPrefs(): AudioPrefs {
     ambience: AUDIO_BUS_DEFAULTS.ambience,
     sfx: AUDIO_BUS_DEFAULTS.sfx,
     muted: false,
+    responses: true,
+    lighting: true,
   };
 }
 
@@ -82,63 +87,71 @@ export const AUDIO_BGM: Record<BgmContext, string> = {
   planet: 'planet',
 };
 
-export const AUDIO_AMBIENCE = Object.fromEntries(
-  ALL_BUILDING_KEYS.map((k) => [k, k]),
-) as Record<BuildingKey, string>;
+export const AUDIO_AMBIENCE = Object.fromEntries(ALL_BUILDING_KEYS.map((k) => [k, k])) as Record<
+  BuildingKey,
+  string
+>;
 
 export const ALL_SELECTABLE_KEYS: readonly SelectableKey[] = [
   ...ALL_UNIT_KEYS,
   ...(ALL_HULL_KEYS as HullKey[]),
 ];
 
-export const AUDIO_SELECTION = Object.fromEntries(
-  ALL_SELECTABLE_KEYS.map((k) => [k, k]),
-) as Record<SelectableKey, string>;
+export const AUDIO_SELECTION = Object.fromEntries(ALL_SELECTABLE_KEYS.map((k) => [k, k])) as Record<
+  SelectableKey,
+  string
+>;
 
 /** Shipped codecs, in preference order (AUDIO_PLAN §3). */
 export const AUDIO_EXTENSIONS = ['ogg', 'mp3'] as const;
 export type AudioExt = (typeof AUDIO_EXTENSIONS)[number];
 export const AUDIO_BASE_PATH = '/audio';
 
-function sources(family: 'bgm' | 'ambience' | 'select' | 'effects' | 'environment', id: string): string[] {
+function sources(
+  family: 'bgm' | 'ambience' | 'select' | 'effects' | 'environment' | 'machine' | 'program',
+  id: string,
+): string[] {
   return AUDIO_EXTENSIONS.map((ext) => `${AUDIO_BASE_PATH}/${family}/${id}.${ext}`);
 }
 /** Per-recording trim and minimum retrigger interval. Values are applied
  * before the SFX fader. The clock used here is always real time. */
 export const AUDIO_EFFECTS = {
-  key:       { gain: .32, gapMs: 65 },
-  latch:     { gain: .39, gapMs: 85 },
-  on:        { gain: .45, gapMs: 85 },
-  off:       { gain: .45, gapMs: 85 },
-  detent:    { gain: .31, gapMs: 66 },
-  fader:     { gain: .19, gapMs: 100 },
-  accept:    { gain: .27, gapMs: 280 },
-  reject:    { gain: .23, gapMs: 460 },
-  hail:      { gain: .26, gapMs: 1400 },
-  power:     { gain: .46, gapMs: 300 },
-  survey:    { gain: .42, gapMs: 260 },
-  sovereign: { gain: .38, gapMs: 570 },
-  dock:      { gain: .46, gapMs: 420 },
-  thrust:    { gain: .4, gapMs: 1080 },
-  assembly:  { gain: .33, gapMs: 550 },
-  salvo:     { gain: .58, gapMs: 190 },
-  strike:    { gain: .54, gapMs: 315 },
-  rupture:   { gain: .51, gapMs: 790 },
+  key: { gain: 0.32, gapMs: 65 },
+  latch: { gain: 0.39, gapMs: 85 },
+  on: { gain: 0.45, gapMs: 85 },
+  off: { gain: 0.45, gapMs: 85 },
+  detent: { gain: 0.31, gapMs: 66 },
+  fader: { gain: 0.19, gapMs: 100 },
+  accept: { gain: 0.27, gapMs: 280 },
+  reject: { gain: 0.23, gapMs: 460 },
+  hail: { gain: 0.26, gapMs: 1400 },
+  power: { gain: 0.46, gapMs: 300 },
+  survey: { gain: 0.42, gapMs: 260 },
+  sovereign: { gain: 0.38, gapMs: 570 },
+  dock: { gain: 0.46, gapMs: 420 },
+  thrust: { gain: 0.4, gapMs: 1080 },
+  assembly: { gain: 0.33, gapMs: 550 },
+  salvo: { gain: 0.58, gapMs: 190 },
+  strike: { gain: 0.54, gapMs: 315 },
+  rupture: { gain: 0.51, gapMs: 790 },
 } as const;
 export type EffectKey = keyof typeof AUDIO_EFFECTS;
 export const ALL_EFFECT_KEYS = Object.keys(AUDIO_EFFECTS) as EffectKey[];
-export const effectSources = (key:EffectKey) => sources('effects',key);
+export const effectSources = (key: EffectKey) => sources('effects', key);
 
 export type ListeningSpace = import('./types.js').Climate | 'bridge' | 'hangar';
-export const ENVIRONMENT_TRIM:Record<ListeningSpace,number> = {
-  temperate:.58, cold:.56, hot:.56, poison:.54, bridge:.32, hangar:.42,
+export const ENVIRONMENT_TRIM: Record<ListeningSpace, number> = {
+  temperate: 0.58,
+  cold: 0.56,
+  hot: 0.56,
+  poison: 0.54,
+  bridge: 0.32,
+  hangar: 0.42,
 };
-export const environmentSources = (space:ListeningSpace) => sources('environment',space);
+export const environmentSources = (space: ListeningSpace) => sources('environment', space);
 export const bgmSources = (ctx: BgmContext): string[] => sources('bgm', AUDIO_BGM[ctx]);
-export const ambienceSources = (key: BuildingKey): string[] =>
-  sources('ambience', AUDIO_AMBIENCE[key]);
-export const selectionSources = (key: SelectableKey): string[] =>
-  sources('select', AUDIO_SELECTION[key]);
+export const ambienceSources = (key: BuildingKey): string[] => sources('ambience', AUDIO_AMBIENCE[key]);
+export const selectionSources = (key: SelectableKey): string[] => sources('select', AUDIO_SELECTION[key]);
 
 /**
  * Per-voice gain when several distinct building ambiences are summed on a
@@ -150,3 +163,41 @@ export const AMBIENCE_MAX_VOICES = 8;
 export function ambienceVoiceGain(distinctCount: number): number {
   return 1 / Math.sqrt(Math.max(1, distinctCount));
 }
+
+/** A recorded point source belongs to one installation or actor. */
+export type ActorSound = BuildingKey | SelectableKey | 'personal' | 'probe';
+export type DriveSound = 'fire' | 'repair' | 'building' | 'coast' | 'hot';
+export type MachineSound = ActorSound | DriveSound;
+export const MACHINE_LOOPS: readonly (SelectableKey | 'personal' | 'probe' | DriveSound)[] = [
+  ...ALL_SELECTABLE_KEYS,
+  'personal',
+  'probe',
+  'building',
+  'repair',
+  'fire',
+  'coast',
+  'hot',
+];
+export const ALL_ACTOR_SOUNDS: ReadonlySet<string> = new Set([
+  ...ALL_BUILDING_KEYS,
+  ...ALL_SELECTABLE_KEYS,
+  'personal',
+  'probe',
+]);
+export const isActorSound = (s: unknown): s is ActorSound =>
+  typeof s === 'string' && ALL_ACTOR_SOUNDS.has(s);
+export const isSiteSound = (s: MachineSound): s is BuildingKey => Object.hasOwn(AUDIO_AMBIENCE, s);
+export const machineSources = (id: MachineSound) =>
+  isSiteSound(id) ? ambienceSources(id) : sources('machine', id);
+export const PROGRAM_REELS = {
+  work: 'foundry',
+  trade: 'exchange',
+  battle: 'siege',
+  release: 'release',
+} as const;
+export type ProgramContext = keyof typeof PROGRAM_REELS;
+export const PROGRAM_COUNT = 3;
+export const programSources = (mode: ProgramContext, index: number) => {
+  if (!Number.isInteger(index) || index < 0 || index >= PROGRAM_COUNT) throw Error('Unknown passage');
+  return sources('program', PROGRAM_REELS[mode] + '-' + (index + 1));
+};

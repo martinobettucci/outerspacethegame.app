@@ -1,3 +1,6 @@
+/** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
+import { engineNoise, project } from '../../audio/locations';
+import type { Emission } from '../../audio/listeningDesk';
 /** @spec docs/BACKLOG.md#O1 | docs/OVERHAUL.md §O1.1–O1.2/§O6.9 | docs/ASSET_PIPELINE.md §10.6 | docs/DESIGN_SYSTEM_APP.md §14.14 | docs/GAME_BOOK.md §17/26 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.5 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
 /** @spec docs/BACKLOG.md#O1 | docs/ASSET_PIPELINE.md §10.5 | docs/DESIGN_SYSTEM_APP.md §14.7–§14.8 | docs/DESIGN_GUIDE.md §3.2-v2 | docs/MANUAL_PLAN.md §4 */
@@ -31,6 +34,7 @@ export interface ChartActions {
   update: (labels: ChartLabel[], pose: PlanView) => void;
   cancel: () => void;
   release: () => void;
+  listen?: (sources: Emission[], zoom: number) => void;
 }
 
 export function createChart(mount: HTMLElement, initial: GalaxyBody[], actions: ChartActions) {
@@ -271,6 +275,7 @@ export function createChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
     }
   }
 
+  let acousticAt = -Infinity;
   function render(now: number) {
     if (stopped) return;
     id = requestAnimationFrame(render);
@@ -289,7 +294,21 @@ export function createChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
     if (sweep) sweep.rotation.z = seconds * 0.84;
     tickShips();
     const at = Date.now();
-    for (const s of ships) markers.get(s.id)?.pose(s, formation.leaders.get(s.id), at, seconds, !motion);
+    const transmit = !!actions.listen && (!motion || now - acousticAt >= 75);
+    const points: Emission[] = [];
+    for (const ship of ships) {
+      const marker = markers.get(ship.id);
+      if (!marker) continue;
+      const burn = marker.pose(ship, formation.leaders.get(ship.id), at, seconds, !motion);
+      if (transmit) {
+        const location = project(marker.hit, rig.width, rig.height);
+        points.push(...engineNoise(ship, burn, location, active === ship.id));
+      }
+    }
+    if (transmit) {
+      acousticAt = now;
+      actions.listen?.(points, rig.view.zoom);
+    }
     advancePassage(now);
     picture.draw(scene, rig.camera, now);
   }

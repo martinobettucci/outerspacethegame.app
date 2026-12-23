@@ -1,3 +1,6 @@
+/** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
+import { engineNoise } from '../../audio/locations';
+import { useAudio } from '../../audio/useAudio';
 import { jetMeter } from './jetMeter';
 import { particles } from './particles';
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.4 | docs/DESIGN_SYSTEM_APP.md §14.16 | docs/MANUAL_PLAN.md §4 */
@@ -127,7 +130,8 @@ function Turntable({ object, compact = false }: { object: Subject; compact?: boo
   const [unavailable, setUnavailable] = useState(false);
   const [rotating, setRotating] = useState(true);
   const signature = stock ? object.stockKey + ':' + portrait : hullSignature(object);
-  const record = useRef<DriveRecord | null>(null);
+  const record = useRef<DisplayShip | null>(null);
+  const { manager } = useAudio();
   useEffect(() => {
     record.current = 'stockKey' in object ? null : object;
     update.current();
@@ -189,6 +193,8 @@ function Turntable({ object, compact = false }: { object: Subject; compact?: boo
     let vessel: T.Group | undefined;
     let relay: ReturnType<typeof gateModel> | undefined;
     const drive = new EngineLog();
+    let lastListen = -Infinity;
+    const layer = {};
     let ignitionAt = 0;
     let tickPlumes: ReturnType<typeof plumeClock> | undefined;
     let active = true,
@@ -233,6 +239,15 @@ function Turntable({ object, compact = false }: { object: Subject; compact?: boo
       specks.visible = !outside;
       passing.root.visible = outside;
       service.visible = !outside;
+      if (flight && record.current && (performance.now() - lastListen >= 75 || reduced.matches)) {
+        lastListen = performance.now();
+        manager.listener.field(
+          layer,
+          engineNoise(record.current, flight, { x: -Math.cos(yaw) * 0.29, y: 0 }, true, true),
+          zoom * 2.15,
+          10,
+        );
+      }
       if (flight) {
         passing.tick(seconds, flight.thrust, reduced.matches);
         const state = (Math.floor(flight.heat * 8) << 4) | Math.floor(flight.thrust * 8);
@@ -288,6 +303,7 @@ function Turntable({ object, compact = false }: { object: Subject; compact?: boo
     const space = new ResizeObserver(size);
     const visibility = new IntersectionObserver(([entry]) => {
       active = !!entry?.isIntersecting;
+      if (!active) manager.listener.clear(layer);
       resume();
     });
     space.observe(el);
@@ -322,6 +338,7 @@ function Turntable({ object, compact = false }: { object: Subject; compact?: boo
     document.addEventListener('visibilitychange', resume);
     resume();
     return () => {
+      manager.listener.clear(layer);
       dead = true;
       window.clearInterval(refreshPhase);
       cancelAnimationFrame(frame);

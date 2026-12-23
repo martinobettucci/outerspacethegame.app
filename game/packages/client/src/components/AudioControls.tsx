@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
+import { Receiver } from '../audio/Receiver';
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §4–8 | docs/DESIGN_SYSTEM_APP.md §13/14.4 | docs/ASSET_PIPELINE.md §10.4 | docs/DAT.md §14.2 */
 import { Analog, Indicator } from './Hardware';
 /**
@@ -63,7 +65,7 @@ export function AudioControls() {
           setOpen((v) => !v);
         }}
       >
-        <Indicator on={!muted && snapshot.prefs.master > 0}/>
+        <Indicator on={!muted && snapshot.prefs.master > 0} />
         {muted ? <VolumeX size={18} aria-hidden="true" /> : <Volume2 size={18} aria-hidden="true" />}
       </button>
 
@@ -83,15 +85,21 @@ export function AudioControls() {
 
       {open && (
         <div className="ls-audio__panel" id={panelId} role="group" aria-label={t.audio.open}>
-          <div className="hw-mixer-head">{t.audio.open}<span>{t.audio.fine}</span></div>
+          <div className="hw-mixer-head">
+            {t.audio.open}
+            <span>{t.audio.fine}</span>
+          </div>
+          <Receiver />
           {BUSES.map(({ bus, label }) => (
             <label className="ls-audio__row" key={bus}>
               <span className="ls-audio__row-label">{label}</span>
-              <Analog kind="vertical" name={label}
+              <Analog
+                kind="vertical"
+                name={label}
                 testId={`audio-slider-${bus}`}
-                formatted={Math.round(snapshot.prefs[bus] * 100)+'%'}
+                formatted={Math.round(snapshot.prefs[bus] * 100) + '%'}
                 value={Math.round(snapshot.prefs[bus] * 100)}
-                onValue={v => manager.setBusVolume(bus, v / 100)}
+                onValue={(v) => manager.setBusVolume(bus, v / 100)}
               />
               <span className="ls-audio__row-value">{Math.round(snapshot.prefs[bus] * 100)}</span>
             </label>

@@ -1,3 +1,10 @@
+/** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
+import { CueBag } from './cueBag';
+import { ActionState, ListeningDesk } from './listeningDesk';
+import { Score } from './score';
+import { SoundLibrary } from './soundLibrary';
+import { ResponseRack } from './responses';
+import type { CueEvent, Mood } from './cueDirector';
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §4–8 | docs/DESIGN_SYSTEM_APP.md §13/14.4 | docs/ASSET_PIPELINE.md §10.4 | docs/DAT.md §14.2 */
 /**
  * @spec Implements docs/BACKLOG.md §P0.3-audio “A — Audio layer”; docs/AUDIO_PLAN.md
@@ -16,18 +23,19 @@ import {
   AUDIO_BUS_DEFAULTS,
   AUDIO_CROSSFADE_MS,
   AUDIO_PREFS_KEY,
-  ambienceVoiceGain,
+  isActorSound,
+  type ActorSound,
   AMBIENCE_MAX_VOICES,
   bgmSources,
-  ambienceSources,
-  selectionSources,
   defaultAudioPrefs,
   type AudioBus,
   type AudioPrefs,
   type BgmContext,
   type BuildingKey,
   type SelectableKey,
-  type ListeningSpace, ENVIRONMENT_TRIM, environmentSources,
+  type ListeningSpace,
+  ENVIRONMENT_TRIM,
+  environmentSources,
 } from '@atg/shared';
 
 import type { EffectKey } from '@atg/shared';
@@ -37,6 +45,7 @@ type AudioContextCtor = typeof AudioContext;
 
 export interface AudioSnapshot {
   prefs: AudioPrefs;
+  mood: Mood;
   bgm: BgmContext | null;
   ambience: BuildingKey[];
   lastSelection: SelectableKey | null;
@@ -73,20 +82,40 @@ interface Voice {
 export class AudioManager {
   private prefs: AudioPrefs;
   private bgm: BgmContext | null = null;
-  private ambienceKeys: BuildingKey[] = [];
   private lastSelection: SelectableKey | null = null;
 
   private ctxCtor: AudioContextCtor | null;
   private ctx: AudioContext | null = null;
-  private rack: EffectRack|null=null;
+  private rack: EffectRack | null = null;
   private master: GainNode | null = null;
   private buses: Partial<Record<Exclude<AudioBus, 'master'>, GainNode>> = {};
 
   private bgmVoice: Voice | null = null;
   private room: ListeningSpace | null = null;
   private roomVoice: Voice | null = null;
-  private ambienceVoices = new Map<BuildingKey, Voice>();
-  private selectionVoice: Voice | null = null;
+  private seed = new CueBag(Date.now() + performance.now());
+  private bed: GainNode | null = null;
+  private score: Score | null = null;
+  private responses: ResponseRack | null = null;
+  private library: SoundLibrary | null = null;
+  private masterMeter?: [AnalyserNode, AnalyserNode];
+  private meterBlock = new Float32Array(2048);
+  private duckLanes: GainNode[] = [];
+  private duckEnd = 0;
+  private urgentUntil = 0;
+  private disposed = false;
+  private mood: Mood = 'idle';
+  readonly listener = new ListeningDesk(() => {
+    this.syncBackground();
+    this.emit();
+  });
+  readonly action = new ActionState((cue) => {
+    this.syncScore();
+    if (this.mood !== cue.mood) {
+      this.mood = cue.mood;
+      this.emit();
+    }
+  });
 
   private listeners = new Set<(s: AudioSnapshot) => void>();
   private storage: Storage | null;
@@ -115,6 +144,8 @@ export class AudioManager {
         ambience: clamp01(parsed.ambience ?? base.ambience),
         sfx: clamp01(parsed.sfx ?? base.sfx),
         muted: Boolean(parsed.muted ?? base.muted),
+        lighting: parsed.lighting !== false,
+        responses: parsed.responses !== false,
       };
     } catch {
       return base;
@@ -134,7 +165,8 @@ export class AudioManager {
     return {
       prefs: { ...this.prefs },
       bgm: this.bgm,
-      ambience: [...this.ambienceKeys],
+      ambience: [...this.listener.ambience],
+      mood: this.mood,
       lastSelection: this.lastSelection,
       ready: this.ctx?.state === 'running',
     };
@@ -154,12 +186,17 @@ export class AudioManager {
   // ---- gesture gate ----
   /** Resume the AudioContext after a user gesture, then (re)start current beds. */
   async resume(): Promise<void> {
-    if (!this.ctxCtor) {
+    if (!this.ctxCtor || this.disposed) {
       this.emit();
       return;
     }
     if (!this.ctx) {
-      try { this.buildGraph(); } catch { this.emit(); return; }
+      try {
+        this.buildGraph();
+      } catch {
+        this.emit();
+        return;
+      }
     }
     if (this.ctx && this.ctx.state !== 'running') {
       try {
@@ -168,8 +205,10 @@ export class AudioManager {
         /* ignore */
       }
     }
-    if (this.bgm && !this.bgmVoice) this.startBgm(this.bgm);
-    this.syncAmbienceVoices();
+    if (this.bgm && !this.bgmVoice && this.audible('music')) this.startBgm(this.bgm);
+    this.syncBackground();
+    this.listener.enable(this.audible('ambience'));
+    this.syncScore();
     this.emit();
   }
 
@@ -177,26 +216,109 @@ export class AudioManager {
     if (!this.ctxCtor) return;
     this.ctx = new this.ctxCtor();
     this.master = this.ctx.createGain();
-    const limiter=this.ctx.createDynamicsCompressor();
-    limiter.threshold.value=-5;
-    limiter.knee.value=4;
-    limiter.ratio.value=16;
-    limiter.attack.value=.002;
-    limiter.release.value=.15;
+    const limiter = this.ctx.createDynamicsCompressor();
+    limiter.threshold.value = -5;
+    limiter.knee.value = 4;
+    limiter.ratio.value = 16;
+    limiter.attack.value = 0.002;
+    limiter.release.value = 0.15;
     this.master.connect(limiter).connect(this.ctx.destination);
+    const ctx = this.ctx;
+    const splitter = ctx.createChannelSplitter(2);
+    limiter.connect(splitter);
+    this.masterMeter = [ctx.createAnalyser(), ctx.createAnalyser()];
+    this.masterMeter.forEach((meter, i) => {
+      meter.fftSize = this.meterBlock.length;
+      splitter.connect(meter, i, 0);
+    });
     for (const bus of ['music', 'ambience', 'sfx'] as const) {
-      const g = this.ctx.createGain();
-      g.connect(this.master);
+      const g = ctx.createGain();
+      if (bus === 'sfx') g.connect(this.master);
+      else {
+        const duck = ctx.createGain();
+        g.connect(duck).connect(this.master);
+        this.duckLanes.push(duck);
+      }
       this.buses[bus] = g;
     }
+    const music = this.buses.music!;
+    this.bed = ctx.createGain();
+    this.bed.connect(music);
+    this.library = new SoundLibrary(ctx);
+    this.responses = new ResponseRack(ctx, this.buses.sfx!, this.library, this.seed, (seconds) =>
+      this.duck(seconds, false),
+    );
+    this.listener.attach(ctx, this.buses.ambience!, this.library);
+    this.score = new Score(ctx, music, this.library, this.seed, (v, s) => {
+      if (this.bed) this.ramp(this.bed, v, s * 1000);
+    });
+    this.rack = new EffectRack(ctx, this.buses.sfx!, this.seed);
     this.applyGains();
-    this.rack=new EffectRack(this.ctx,this.buses.sfx!);
     void this.rack.prime();
   }
 
-  playEffect(key:EffectKey, pan=0) {
+  private duck(duration: number, urgent: boolean) {
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime;
+    if (urgent) {
+      this.responses?.stop();
+      this.urgentUntil = now + duration;
+    } else if (now < this.urgentUntil) return;
+    this.duckEnd = Math.max(this.duckEnd, now + duration);
+    for (const node of this.duckLanes) {
+      const gain = node.gain;
+      gain.cancelScheduledValues(now);
+      gain.setTargetAtTime(urgent ? 0.3 : 0.63, now, 0.016);
+      gain.setTargetAtTime(1, this.duckEnd, 0.18);
+    }
+  }
+  private audible(bus: AudioBus) {
+    return !this.disposed && !this.prefs.muted && this.prefs.master > 0 && this.prefs[bus] > 0;
+  }
+  stereoPeak(): [number, number] {
+    if (!this.masterMeter || this.ctx?.state !== 'running' || !this.audible('master')) return [-90, -90];
+    const read = (meter: AnalyserNode) => {
+      meter.getFloatTimeDomainData(this.meterBlock);
+      let peak = 1e-5;
+      for (const sample of this.meterBlock) peak = Math.max(peak, Math.abs(sample));
+      return 20 * Math.log10(peak);
+    };
+    return [read(this.masterMeter[0]), read(this.masterMeter[1])];
+  }
+  setOption(kind: 'responses' | 'lighting', on: boolean) {
+    this.prefs[kind] = on;
+    if (!on && kind === 'responses') this.responses?.stop();
+    this.savePrefs();
+    this.emit();
+  }
+  private syncScore() {
+    this.score?.update(
+      this.action.now,
+      this.audible('music') && !!this.bgm && this.bgm !== 'menu' && this.ctx?.state === 'running',
+    );
+  }
+  acknowledge(receipt: { id?: string; actor?: ActorSound; mood?: CueEvent }) {
+    if (receipt.mood) this.action.pulse(receipt.mood);
+    const { actor, pan } = this.listener.identify(receipt.id);
+    const voice = actor ?? receipt.actor;
+    if (voice) this.respond(voice, 'accept', pan);
+  }
+  respond(actor: ActorSound, kind: 'select' | 'accept', pan = 0) {
+    if (
+      !isActorSound(actor) ||
+      !this.ctx ||
+      this.ctx.currentTime < this.urgentUntil ||
+      !this.audible('sfx')
+    )
+      return;
+    if (kind === 'accept' && !this.prefs.responses) return;
+    void this.responses?.play(actor, kind, pan);
+  }
+
+  playEffect(key: EffectKey, pan = 0) {
     if (this.prefs.muted || !this.prefs.master || !this.prefs.sfx) return;
-    void this.rack?.play(key,pan);
+    if (key === 'reject' || key === 'rupture') this.duck(0.66, true);
+    void this.rack?.play(key, pan);
   }
 
   private applyGains(): void {
@@ -205,6 +327,20 @@ export class AudioManager {
     this.buses.music && (this.buses.music.gain.value = this.prefs.music);
     this.buses.ambience && (this.buses.ambience.gain.value = this.prefs.ambience);
     this.buses.sfx && (this.buses.sfx.gain.value = this.prefs.sfx);
+    if (!this.audible('sfx')) {
+      this.rack?.stop();
+      this.responses?.stop();
+    }
+    this.listener.enable(this.audible('ambience'));
+    if (!this.audible('ambience')) {
+      this.stopVoice(this.roomVoice);
+      this.roomVoice = null;
+    } else this.syncBackground();
+    if (!this.audible('music')) {
+      this.stopVoice(this.bgmVoice);
+      this.bgmVoice = null;
+    } else if (this.bgm && !this.bgmVoice) this.startBgm(this.bgm);
+    this.syncScore();
   }
 
   private makeVoice(sources: string[], bus: GainNode, loop: boolean, initialGain: number): Voice | null {
@@ -213,7 +349,7 @@ export class AudioManager {
     el.loop = loop;
     el.crossOrigin = 'anonymous';
     const preferred = pickSource(sources);
-    const fallback = sources.find(src => src !== preferred);
+    const fallback = sources.find((src) => src !== preferred);
     el.onerror = () => {
       el.onerror = null;
       if (!fallback || !this.ctx || this.ctx.state === 'closed') return;
@@ -255,15 +391,20 @@ export class AudioManager {
   setBgm(context: BgmContext | null): void {
     if (this.bgm === context) return;
     this.bgm = context;
-    if (context) this.startBgm(context);
+    if (!context || context === 'menu') {
+      this.action.pulse('reset');
+      this.responses?.stop();
+    }
+    if (context && this.audible('music')) this.startBgm(context);
     else this.stopBgm();
+    this.syncScore();
     this.emit();
   }
 
   private startBgm(context: BgmContext): void {
-    if (!this.ctx || !this.buses.music) return; // silent mode: state only
+    if (!this.ctx || !this.bed) return; // silent mode: state only
     const prev = this.bgmVoice;
-    const next = this.makeVoice(bgmSources(context), this.buses.music, true, 0);
+    const next = this.makeVoice(bgmSources(context), this.bed, true, 0);
     if (!next) return;
     this.bgmVoice = next;
     this.ramp(next.gain, 1, AUDIO_CROSSFADE_MS);
@@ -283,83 +424,51 @@ export class AudioManager {
   }
 
   /** Environmental bed is separate from the eight-site industrial budget. */
-  setSpace(space:ListeningSpace|null) {
-    if(space===this.room) return;
-    if(this.roomVoice) this.retire(this.roomVoice);
-    this.room=space;
-    this.roomVoice=null;
+  setSpace(space: ListeningSpace | null) {
+    if (space === this.room) return;
+    if (this.roomVoice) this.retire(this.roomVoice);
+    this.room = space;
+    this.roomVoice = null;
     this.syncBackground();
   }
 
-  private retire(voice:Voice) {
-    this.ramp(voice.gain,0,AUDIO_CROSSFADE_MS);
-    setTimeout(()=>this.stopVoice(voice),AUDIO_CROSSFADE_MS+60);
+  private retire(voice: Voice) {
+    this.ramp(voice.gain, 0, AUDIO_CROSSFADE_MS);
+    setTimeout(() => this.stopVoice(voice), AUDIO_CROSSFADE_MS + 60);
   }
 
   private syncBackground() {
-    if (!this.room || !this.ctx || !this.buses.ambience) return;
-    this.roomVoice ??= this.makeVoice(environmentSources(this.room),this.buses.ambience,true,0);
-    const level=ENVIRONMENT_TRIM[this.room]/Math.sqrt(1+.55*this.ambienceKeys.length);
-    if (this.roomVoice) this.ramp(this.roomVoice.gain,level,AUDIO_CROSSFADE_MS);
+    if (!this.room || !this.ctx || !this.buses.ambience || !this.audible('ambience')) return;
+    this.roomVoice ??= this.makeVoice(environmentSources(this.room), this.buses.ambience, true, 0);
+    const level = ENVIRONMENT_TRIM[this.room] / Math.sqrt(1 + 0.22 * this.listener.ambience.length);
+    if (this.roomVoice) this.ramp(this.roomVoice.gain, level, AUDIO_CROSSFADE_MS);
   }
 
-  // ---- ambience ----
-  /** Set the ambience to the distinct building types present on the ground. */
-  setAmbience(keys: BuildingKey[]): void {
-    const distinct = Array.from(new Set(keys));
-    // Documented performance safety: cap concurrent voices, keep the first N.
-    const capped = distinct.slice(0, AMBIENCE_MAX_VOICES);
-    if (capped.length < distinct.length) {
-      console.warn(
-        `[audio] ambience capped at ${AMBIENCE_MAX_VOICES} voices; dropped ${distinct.length - capped.length}`,
-      );
+  /** Readable state for low-fidelity renderers without camera positions. */
+  setAmbience(keys: BuildingKey[]) {
+    const types = [...new Set(keys)];
+    if (types.length > AMBIENCE_MAX_VOICES) console.warn('[audio] background source limit reached');
+    if (!keys.length) {
+      this.listener.clear(this);
+      return;
     }
-    this.ambienceKeys = capped;
-    this.syncAmbienceVoices();
-    this.emit();
+    this.listener.field(
+      this,
+      keys.map((clip, i) => ({ clip, id: 'flat-' + i, x: 0, y: 0, power: 0.45, selected: false })),
+      1,
+      -1,
+    );
   }
 
-  private syncAmbienceVoices(): void {
-    if (!this.ctx || !this.buses.ambience) return; // silent mode: state only
-    this.syncBackground();
-    const target = new Set(this.ambienceKeys);
-    // remove voices no longer present
-    for (const [key, voice] of this.ambienceVoices) {
-      if (!target.has(key)) {
-        this.retire(voice);
-        this.ambienceVoices.delete(key);
-      }
-    }
-    // add missing voices
-    const voiceGain = ambienceVoiceGain(this.ambienceKeys.length);
-    for (const key of this.ambienceKeys) {
-      if (!this.ambienceVoices.has(key)) {
-        const v = this.makeVoice(ambienceSources(key), this.buses.ambience, true, 0);
-        if (v) {
-          this.ambienceVoices.set(key, v);
-          this.ramp(v.gain, voiceGain, AUDIO_CROSSFADE_MS);
-        }
-      } else {
-        // re-normalize existing voice for the new count
-        this.ramp(this.ambienceVoices.get(key)!.gain, voiceGain, AUDIO_CROSSFADE_MS);
-      }
-    }
-  }
-
-  // ---- selection stinger (one-shot, interrupts previous) ----
   playSelection(key: SelectableKey): void {
     this.lastSelection = key;
-    if (this.ctx && this.buses.sfx) {
-      this.stopVoice(this.selectionVoice);
-      this.selectionVoice = this.makeVoice(selectionSources(key), this.buses.sfx, false, 1);
-    }
+    this.respond(key, 'select');
     this.emit();
   }
 
   // ---- mixer controls (explicit user actions → persist) ----
   setBusVolume(bus: AudioBus, value: number): void {
     this.prefs[bus] = clamp01(value);
-    if ((bus==='sfx'||bus==='master') && this.prefs[bus]===0) this.rack?.stop();
     this.applyGains();
     this.savePrefs();
     this.emit();
@@ -367,7 +476,6 @@ export class AudioManager {
 
   setMuted(muted: boolean): void {
     this.prefs.muted = muted;
-    if (muted) this.rack?.stop();
     this.applyGains();
     this.savePrefs();
     this.emit();
@@ -382,14 +490,19 @@ export class AudioManager {
   }
 
   dispose(): void {
+    this.disposed = true;
+    this.listener.dispose();
+    this.action.dispose();
+    this.library?.dispose();
+    this.score?.dispose();
+    this.responses?.stop();
     this.rack?.dispose();
-    this.rack=null;
+    this.rack = null;
     this.stopBgm();
     this.stopVoice(this.roomVoice);
-    this.roomVoice=null;
-    for (const v of this.ambienceVoices.values()) this.stopVoice(v);
-    this.ambienceVoices.clear();
-    this.stopVoice(this.selectionVoice);
+    this.roomVoice = null;
+    this.masterMeter = undefined;
+    this.duckLanes = [];
     this.listeners.clear();
     try {
       void this.ctx?.close();

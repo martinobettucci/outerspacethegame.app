@@ -2,6 +2,17 @@
 
 ## [Non publié]
 
+### Régie sonore et musique en jeu (2026-12-23)
+
+- Le zoom, les déplacements et l’orientation de la caméra modifient la
+  position et l’intensité des sons. Chaque installation et chaque famille
+  d’unités ont leur propre signature sonore.
+- Les sélections et les ordres varient. L’activité, la poussée, les dégâts et
+  les réparations changent les sons entendus sur place.
+- Les passages musicaux s’enchaînent selon les travaux, les échanges, les
+  combats et le retour au calme. Deux aiguilles suivent les canaux stéréo.
+  Deux interrupteurs règlent les réponses aux ordres et l’éclairage du bord.
+
 ### Passerelle, expéditions, échanges et conflits (2026-12-23)
 
 - Caméras orientables sur la carte et la planète, éclairage, mer et

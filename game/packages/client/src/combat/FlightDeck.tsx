@@ -1,5 +1,7 @@
+/** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
+import {hullSound} from '../audio/locations'
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/DESIGN_GUIDE.md §6/§9.2/§10 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6/§14 | docs/MANUAL_PLAN.md §6 */
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Anchor, ArrowUpRight, Camera, ChevronRight, Crosshair, Fuel, Gauge, Navigation, Radar,
   Search, Shield, ShieldAlert, SkipBack, SlidersHorizontal, Swords, Users, Wrench, X,
@@ -155,6 +157,23 @@ export function FlightDeck({ board, shipId, controls }: {
 }) {
   const { manager } = useAudio();
   const { view, setView } = useAppState();
+  const heard=useRef(board.latestSalvo?.id)
+  useEffect(()=>{
+    const salvo=board.latestSalvo
+    if(!salvo||salvo.id===heard.current)return
+    heard.current=salvo.id
+    if(!document.hidden&&Date.now()-salvo.eventAt<25000)manager.action.pulse('battle')
+  },[manager,board.latestSalvo])
+  useEffect(()=>{
+    const key={}
+    const cast=new Map<string,import('@atg/shared').ActorSound>()
+    for(const s of board.ships){
+      const actor=hullSound({hullCategory:s.category,hullSize:s.size})
+      if(actor)cast.set(s.id,actor)
+    }
+    manager.listener.register(key,cast)
+    return ()=>manager.listener.clear(key)
+  },[board.ships,manager])
   const ship = board.ships.find((s) => s.id === shipId) ?? board.ships[0];
   const [id, setId] = useState<string>();
   const [ground, openGround] = useState(false);
@@ -168,7 +187,7 @@ export function FlightDeck({ board, shipId, controls }: {
   function choose(candidate: CombatShip) {
     if (candidate.size && candidate.category !== 'personal' && candidate.category !== 'probe') {
       manager.playSelection(`${candidate.category}_${candidate.size}`);
-    }
+    }else if(candidate.category==='personal'||candidate.category==='probe')manager.respond(candidate.category,'select')
     if (view.kind === 'combat') setView({ ...view, shipId: candidate.id });
   }
   return <div className="def-grid">
