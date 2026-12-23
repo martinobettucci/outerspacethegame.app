@@ -6332,3 +6332,13 @@ quais et leur garnison. Les coques en survol restent sur place et
 un vol déjà payé conserve ses coordonnées. Vérifier les ordres
 concurrents et les interruptions à la date de chaque pas. Les choix
 d'amorçage et de portée restent à mesurer en jeu.
+
+## 2026-12-23 · O5 · Rapprochement et libération des emplacements
+
+Revue des cas limites du parcours. Le seuil de demi-parsec empêchait de
+rejoindre un habitat juste après son passage. Depuis le vide seulement,
+permettre le court trajet payé vers un habitat mobile. Conserver un
+numéro de révision propre au monde, même entre deux chantiers. Libérer
+les trajets après une nova et réévaluer les dommages locaux des coques
+emportées. La coque récupérée dans le vide perd aussi son ancien lien
+de survol. Une vérification d'espace vient après le reçu valide.

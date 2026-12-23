@@ -255,3 +255,6 @@ and provisions, placement, opening of the parent gate and dependence
 on imports. Explain the reduced ceiling, exposure to capture and
 what happens to docked, hovering and inbound craft on departure.
 Read prices, travel rates and thresholds from shared rules.
+
+Cover the short paid approach after missing an orbital target and the
+absence of remote gate rights for a displaced ship or a recovered wreck.

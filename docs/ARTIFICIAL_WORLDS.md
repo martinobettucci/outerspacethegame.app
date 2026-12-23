@@ -116,3 +116,21 @@ reconnection, placement, commissioning, inspection, a reviewed trip,
 a second look at the gate and a return to the moved world. Record
 earned preparation independently of play. Keep fixture-driven exercises
 and development input-only playthroughs distinct.
+
+## 5. Replaying a launch and closing the last gap
+
+Remember the next starting revision even after deployment clears the
+project. A successful old receipt must never become valid again.
+Verify author, yard, receipt and deadline before spatial reservations.
+Respect the universe bounds. Clear work and course reservations on
+annihilation even when the ash persists. Re-evaluate the hull's exposure
+to its new location after each displacement, retaining real dock repair.
+Dispatch from a world takes the world lock before the ship. Movement
+and departure should serialize without a deadlock.
+
+A spacecraft in free space can close a nonzero gap of less than 0.5 pc
+to an artificial target. Keep the existing minimum on other routes.
+Quote the actual distance, burn, risk and time. No micro-jump from
+orbit or a berth. Show a missed fixed-coordinate approach in the
+flight briefing for mobile targets. A recovered wreck without a berth
+is idle in free space, with no residual world access.

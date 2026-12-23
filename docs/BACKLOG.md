@@ -66,7 +66,7 @@ and W/R rows remain the inventory for individual mechanics.
   during development. Fund advanced research and complete terraforming
   under CIVIL_ENGINEERING §§1–4, SCHEMA §076, DAT §§14.8–14.9,
   DESIGN_SYSTEM_APP §§14.23–14.24 and MANUAL_PLAN §10.2.
-  Build and move artificial worlds under ARTIFICIAL_WORLDS §§1–4,
+  Build and move artificial worlds under ARTIFICIAL_WORLDS §§1–5, including missed approaches and recovery,
   SCHEMA §077, DAT §14.10, DESIGN_SYSTEM_APP §14.25 and MANUAL_PLAN §10.3.
 <a id="O6"></a>
 - [~] **O6 — Qualification.** P0–P7, CLAUDE.md §§15–17, MANUAL_PLAN §7.

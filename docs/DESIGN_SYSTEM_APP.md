@@ -1059,3 +1059,8 @@ drawings. Preserve the common plan camera, tile selection and building
 inspector. Leave out terrain, waves, herds and natural deposit choices.
 Use the same silhouette on the star chart. Retain the controls, status
 and selection paths when WebGL is unavailable.
+
+ARTIFICIAL_WORLDS §5. Brief pilots on the fixed course of a rendezvous
+with a mobile habitat, including a short closing leg from free space.
+Retain the normal flight review. Explain loss of contact after a missed
+approach. A recovered ship in free space can be selected as a rendezvous.

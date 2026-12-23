@@ -777,3 +777,8 @@ at the original deadline. Retry the same transition without double billing,
 stale world rights or duplicate events. Preserve the authoritative stored
 position for the rest of the simulation. No world-bearing links at an
 abandoned coordinate. No special test APIs on the play server.
+
+Check receipts before position-dependent errors, serialize departures
+with world movement, and retain an increasing starting revision across
+completed hulls. See ARTIFICIAL_WORLDS §5. A ship recovered in space
+loses its obsolete hover link on seizure.

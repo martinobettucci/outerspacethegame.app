@@ -451,3 +451,8 @@ spendable stocks. Return unburned propellant on interruption exactly once.
 Remove completed orders. No retroactive changes to planets or hulls.
 Restore worlds, events, hangars, gates and stocks from one backup. Verify
 replay on both a populated 076 and a fresh development database.
+
+Keep a nonnegative orbital_revision on bodies, initially zero. After
+commissioning, advance it beyond the last delivery for the next new
+hull. Clear orbital_projects and orbital_courses on a nova even if
+the affected world persists as ash (ARTIFICIAL_WORLDS §5).
