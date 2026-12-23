@@ -710,3 +710,25 @@ Keep aids, labels and hit areas aligned throughout rotation and zoom. Treat
 any drag as navigation only. Pause decorative movement in reduced motion,
 including inertial camera movement. Only the ship inspection stand can
 freely present a hull from underneath.
+
+### 14.3. Compact bridge instruments
+
+Owner direction of 2026-12-23. Treat the UI as the practical set of a
+retro space opera. Use the existing navy, indigo, amber, yellow and cyan.
+Give controls depth with softly worn enamel, seams, grooves, small luminous
+status lights, tinted phosphor glass and tactile keys. Use an original
+asymmetric shape language for station tabs and equipment strips. Leave
+negative space around the active view. Reserve the bright yellow key for
+the primary action. Group smaller controls by function with legible labels
+and keyboard equivalents. Show actual values on instruments. No decorative
+telemetry or ambiguous disabled hardware.
+
+Use compact spacing at the 1280 × 800 floor without shrinking text or
+targets below §6 and §8. Reduce redundant headings and preserve space
+for rotating a model or reading the chart. Indicate the selected control
+by silhouette and contrast in addition to colour. Keep focus rings and
+interactive states on top of the surface texture. Give illuminated glass
+a fine, stationary phosphor grain. Direct picture mode removes scanlines
+and optical glow. The underlying physical materials remain visible.
+Reduced motion still overrides all ambient motion. Check the console on
+both the desktop and tablet layouts and with a long pilot and ship name.

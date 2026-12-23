@@ -5743,3 +5743,10 @@ were also lost with the hull. Preserve private property and reuse the
 first free sites in FLIGHT §7. Respect inherited buildings on full worlds.
 The survival alarm currently bypasses the normal flight procedure. Share
 that procedure and roll back any rejected automatic order.
+
+## 2026-12-23 — O1 compact retro bridge
+
+The owner extends the space-opera art direction to the instrument panels.
+Use the game's colours on a denser, textured command surface with
+phosphor displays. DESIGN_SYSTEM_APP §14.3 preserves access and the
+direct picture alternative. Keep all interactive labels and numbers live.
