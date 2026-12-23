@@ -861,3 +861,14 @@ no spending authority. No public archive or simulated settlement.
 A confirmed stop identifies the exact wake. A desk can retain that
 read-only copy in memory until close or replacement. Never replay a
 deleted order. Use the shared manifest rule in the readout and at the gate.
+
+### 14.15. Development observations
+
+O6.17. OBSERVATORY §§1–4 and SCHEMA §079. Observe within accepted
+domain transactions using the effective action time. Keep closed and
+open histories in the local database. Use the same game-time conversion
+as the simulation. A server-side local reporting command emits aggregate
+measures only, with no route exposed to a player. Run only against an
+explicit local development or isolated test database. Record exclusions
+and duplicate conflicts. Repeatable-read reports may not mutate the
+simulation, move a clock, wake a service or infer unobserved values.

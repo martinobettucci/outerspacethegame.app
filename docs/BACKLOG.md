@@ -83,7 +83,7 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O2-15"></a>
 - [~] O2.15 · Ship instructions and the policy clock under FLEET_INSTRUCTIONS §§1–3, GAME_BOOK §15, DESIGN_SYSTEM_APP §14.30, DAT §14.12, MANUAL_PLAN §10.8.
 <a id="O6-17"></a>
-- [~] O6.17 · Campaign indicators M1–M12 under OBSERVATORY §§1–3, BALANCE_LOG, DESIGN_GUIDE §19 and DAT §14.12.
+- [~] O6.17 · Campaign indicators M1–M12 under OBSERVATORY §§1–4, SCHEMA §079, BALANCE_LOG, DESIGN_GUIDE §19 and DAT §§14.12,14.15.
 <a id="O1-30"></a>
 - [~] O1.30 · First-hour instruments under FIRST_HOUR §§1–2, DESIGN_GUIDE §17, DESIGN_SYSTEM_APP §14.30, MANUAL_PLAN §10.8 and DAT §14.12.
 

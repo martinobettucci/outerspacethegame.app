@@ -485,3 +485,19 @@ accepted {index, at, action} entries. Each list has at most one entry per
 signed step. Absent lists mean no slips retained. Old rows remain valid.
 The list is private to the active programme owner and deleted with the
 programme. No schema migration or new table. See FLEET_INSTRUCTIONS §8.
+
+### 079. Economic observations
+
+O6.17, OBSERVATORY §§1–4. A database-local observation origin has an
+opaque identity. Private observation facts have a sequence, unique
+semantic identity (stream and source key), effective timestamp, positive
+clock scale, kind and a JSON object of domain-specific observations.
+Index time windows and subject transitions. The journal must survive
+removal of a market, a sale, an individual or a body. There is no
+foreign key to an evictable subject. A repeated observation agrees or
+is a conflict. Never silently replace a divergent result. A state
+transition is unique within one subject's history. Same-tick ordering
+uses the sequence. Census observations use the actual census identity
+and include a population denominator from the same observation.
+No backfill of earlier economic events. Preserve the existing public
+census response. No table is an authority for game play.

@@ -6660,3 +6660,11 @@ locale et le choix de la flotte peut masquer la pénurie alimentaire.
 BALANCE_LOG consigne les hypothèses, les 113 tests de calcul et la
 vérification du rapport hors ligne au clavier et à la souris. Aucun
 effet sur les sauvegardes. La décision sur le canon reste ouverte.
+
+### 2026-12-23 · Observations économiques et fenêtre de mesure
+
+Avant toute collecte persistante, décrire la provenance et les périodes
+de M1 à M12 dans OBSERVATORY, les données privées de 079 et le contrat
+de lecture locale. Ne pas reconstituer des chiffres antérieurs à
+l’observation, convertir arbitrairement des matières en cellules ou
+exposer les données d’un autre empire au joueur.

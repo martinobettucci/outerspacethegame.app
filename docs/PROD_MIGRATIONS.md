@@ -71,6 +71,7 @@ aucun service déployé, aucun secret provisionné. Le site Jekyll historique
 | 76 | `076_civil_engineering.sql` | Financement des protocoles et cycle de terraformation | 075 | Restaurer ensemble les mondes, stocks, fonds, connaissances, équipements et événements |
 | 77 | `077_orbital_worlds.sql` | Financer et déplacer les habitats orbitaux | 076 | Restaurer ensemble les mondes, chantiers, stocks, portes, flottes et événements |
 | 78 | `078_flight_programmes.sql` | Programmer les manœuvres, les escales et les transferts autorisés | 077 | Restaurer ensemble les coques, mondes, stocks, marchés, programmes et événements |
+| 79 | `079_economic_observations.sql` | Journaliser les observations économiques à leur instant effectif | 078 | Restaurer ensemble les observations, les mesures en cours et leurs opérations sources |
 
 **Lot O3–O4 vérifié sur base de développement vierge.** Les numéros réservés entre les groupes ne
 désignent pas des migrations manquantes. Appliquer le lot complet sur une
