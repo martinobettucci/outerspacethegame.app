@@ -318,3 +318,27 @@ open space or orbit. An owned world paying the full bill exempts that
 probe's own reserves. Re-evaluate the payer after a scoop. Observe loss
 of the last HP on the last scoop and preserve all normal location rules.
 Use 1× and 3600× with worker delays across at least two compartments.
+
+## 13. Rendezvous and survey operations
+
+O2. At departure let a ship choose a point at the reported position
+of an owned, stopped hull in open space. Include idle and stranded
+hulls, exclude the initiating ship and hosted vessels. Also support
+charted wrecks and debris. The contact selector and the review display
+name, category or grade, coordinates and enough identity to distinguish
+similar hulls. Treat this as a fixed coordinate order, with the ordinary
+fuel, crew and travel rules. Do not follow a moving target, reveal hidden
+traffic, disclose unseen positions, or auto-start a transfer. Recheck
+eligibility on refreshed data before signing. An expired contact prompts
+the pilot to adjust. Selecting a known world from the survey rack must
+use the same destination binding as the main helm.
+
+Let the operator choose a particular waiting probe, see its identity,
+grade and reserve, and distinguish its local allowance from the highest
+available design. Describe the real cost of stellar refuelling and any
+terminal hull loss before execution. Show the applicable rate even for
+a very small daily draw. At anchor display the stopped recipient, fuel
+chemistry, available amount, room and duration. Permit exact keyboard
+entry and a tactile fader for the approved transfer. Preserve a clear
+route to partial cancellation. Apply the server limits at authorisation
+and settlement. Movements and transfers stay separate decisions.

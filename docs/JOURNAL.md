@@ -5951,3 +5951,13 @@ qui multipliait les cinq départs quotidiens par le niveau du bâtiment.
 Aligner la ligne sur DESIGN_GUIDE §8.1-v3 et FLIGHT §2. Chaque rampe
 active apporte cinq fabrications par jour glissant. Son niveau ouvre
 des appareils plus perfectionnés. Les deux paramètres restent séparés.
+
+## 2026-12-23 — O2, rendez-vous et coût des opérations de sonde
+
+Ornev a mis trois appareils en vol. Le choix au départ utilisait
+systématiquement le premier et le cadran arrondissait la consommation
+de la citerne à zéro. Exposer le choix de la sonde, la réserve et le coût
+du prélèvement. Un rendez-vous exige une précision supérieure à celle
+du réticule à faible zoom. Donner accès aux coordonnées connues des
+coques à l’arrêt, épaves et débris pour une commande de vol ordinaire.
+Voir FLIGHT §13 et DESIGN_SYSTEM_APP §14.4.
