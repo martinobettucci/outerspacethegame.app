@@ -1252,3 +1252,15 @@ Use a dark console, enameled switches, lit print and the generated
 registry-office interior. Keep the written result usable when a
 3D context or a texture is unavailable. No motion is required to
 read a single value.
+
+### 14.39. Empty construction rack
+
+O5.5b. Use the same dimensions, illumination and material as the
+existing construction tray. Give the player an explanation of the
+empty hand and a forecast for the first local construction job.
+Use a concise instrument with legible units, a selected objective,
+separate research and placement estimates, a total still to bring
+and direct buttons for Technology DNA and Fleet. Keep one selected
+order readable at 1152 × 720, with focus navigation, no automatic
+dispatch, no concealed use of unavailable building cards, no crawling
+text. Render actual miniatures and keep the surface available.

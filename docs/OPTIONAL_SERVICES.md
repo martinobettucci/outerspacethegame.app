@@ -184,3 +184,29 @@ to cancel an order, change a minimum, inspect a statement, recover it
 after a new login and find a world in the chart. Demonstrate a first
 settlement with a real crew, population transport and supply voyage.
 No requirement to roll a particular grade on any single purchase.
+
+### 5.4. The first workshop after settlement
+
+O5.5b. In the first inhabited colony the pilot must be able to
+understand a hand with no actionable construction. When the surface
+has tiles and the hand is empty, offer a compact supply readout in
+the empty rack. Respect the owner’s filter on construction cards.
+It stays a material forecast. Show a short list of valid objectives
+whose only unresolved condition is stock. Resolve technology DNA,
+political masks, paid knowledge, current prerequisites and artificial
+restrictions using the same eligibility as the normal hand. Deduct
+current stock once from the sum of discounted research and local
+placement cost. Expose both parts. Resolve climate-specific crystals.
+Never offer a blocked card for purchase or bypass the technology tree.
+The technology and fleet controls must remain accessible. Supply and
+research remain explicit orders. An empty newly settled world can
+wait for a convoy. The colony clock keeps running.
+
+TEST. No tiles, no permitted research, technology missing prerequisite,
+climate, partial stock, discounts, no second grant on re-entry. Revisit
+an inhabited world with no technology in actual play. Check the
+forecast and accessible controls, deliver the requested ore by normal
+shipping, research and place the first building. A new shipment can
+make the ordinary hand usable immediately. The simulation owns the
+cost, warehouse, workforce and clock. Do not create a building or
+change stock to illustrate a presentation.

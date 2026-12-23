@@ -7011,3 +7011,14 @@ craft, the ship's passenger desk, a manually armed receipt, a
 reduced-motion path and a paper archive. The setting is optional,
 disabled outside the explicit local guard. The live Player Codex
 and README cover controls and local replay.
+
+### O5.5b · First freight after landfall
+
+Thoke and Numith could be inhabited and reached again after the
+flight to Ormir. Both showed the generic empty construction hand.
+An uninformed pilot cannot tell whether there is a prerequisite,
+a shortage or just a delay after settling. Show the research and
+build costs together, without relaxing the owner's hand filter.
+Exercise a paid industrial career on a fresh development database.
+Include a second bridge observing occupation and a real delivery
+from the origin. No gift of ore or initial knowledge.

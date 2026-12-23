@@ -376,3 +376,12 @@ transport. Explain how to combine the survivors aboard several docked Civil
 transports and first landing without a built port, support for
 hostile climates, no terrestrial use on poison worlds, ordinary
 losses after settlement and where to find a prior receipt.
+
+### 10.18. Empty rack and supply voyage
+
+O5.5b. In the live planetary and registry chapters explain the first
+delivery after a bare settlement. Need for knowledge differs from
+the one-time construction bill. Unlocking a node uses up material
+before the first placement. Ship stock counts only after unloading
+at the right berth. The forecast does not reserve anything. Avoid
+revealing other worlds, private inventories or undiscovered rolls.
