@@ -732,3 +732,23 @@ a fine, stationary phosphor grain. Direct picture mode removes scanlines
 and optical glow. The underlying physical materials remain visible.
 Reduced motion still overrides all ambient motion. Check the console on
 both the desktop and tablet layouts and with a long pilot and ship name.
+
+### 14.4. Physical controls
+
+The owner requests animation, indicator lamps and tangible analog controls.
+Use rotary encoders for magnification and output where a compact dial fits,
+a bank of vertical faders for the mixer and guarded aircraft toggles for
+on/off functions. Let the moving parts use real 3D geometry where useful.
+Keep these instruments consistent across play, the ship command deck and
+settings. Do not spend one graphics context or an animation loop per control.
+
+A lamp signals a real state. A toggle changes angle and lights the active
+end. A fader slides along its calibrated slot. A dial follows an angular
+drag without jumping through a stop. Its pointer and tick marks agree
+with the visible numeric value. Preserve precise keyboard selection with
+arrows and endpoint keys, accessible names, disabled state, touch and
+pointer capture, accuracy on release and visible focus. No accidental
+action or camera motion behind the control. Use short eased travel and
+steady illuminated surfaces, no strobing. Reduced motion snaps controls
+to their new position. If the graphics context fails, every setting must
+remain readable and operable with native input semantics.

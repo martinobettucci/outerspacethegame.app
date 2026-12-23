@@ -5750,3 +5750,10 @@ The owner extends the space-opera art direction to the instrument panels.
 Use the game's colours on a denser, textured command surface with
 phosphor displays. DESIGN_SYSTEM_APP §14.3 preserves access and the
 direct picture alternative. Keep all interactive labels and numbers live.
+
+## 2026-12-23 — O1 mechanical controls
+
+The owner wants real lit and moving instruments, including rotary dials,
+flight switches and levers. Reserve 3D for the moving mechanical parts.
+Keep labels, values, native controls and precise keyboard operation
+available even if graphics acceleration is lost (DESIGN_SYSTEM_APP §14.4).
