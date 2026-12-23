@@ -5785,3 +5785,11 @@ shortcut and fresh surface measured −42 and −27.4 dBFS RMS. The speaker
 cut-off and both faders down produced digital silence. The recording
 peaked at −2.18 dBFS. These are measurements of rendered playback.
 Timbre and comfort still require listening by a person.
+
+## 2026-12-23 — O3 custody through refit
+
+EXCHANGE §8.1 resolves the old capacity wording with W9a's dated final
+decision. A reservation protects a vacant slot during the work. Test
+the effective owner, location and remaining storage again on return.
+Retain existing cargo refusal and salvage behavior. Do not turn a free
+settlement grant into an arbitrary mineral payout.

@@ -240,3 +240,21 @@ fungible stores separate. A Crusader uses only its onboard stores.
 If a warehouse closes, retain the inventory and block further arrivals
 until space is available. The limit applies to receipts at the destination,
 including manual offers and auction pickup.
+
+### 8.1. Returned hardware
+
+An uninstall order records its owner, ship and origin. Reserve a place
+when one is still free in the world's private storage or at the carrier.
+Include this reservation in incoming deliveries and manufacturing checks,
+including the time an operation spends waiting for the end of a siege.
+If the ship or host changes hands, or the refit location ceases to be
+valid, release the lock and leave the accessory mounted. The new owner
+cannot collect someone else's property or salvage by changing the host.
+
+At the deadline check effective room again, excluding the operation's
+own reservation. A closed warehouse can remove room and a full host may
+gain space before the deadline. Preserve W9a's final interpretation
+(JOURNAL, 2026-07-22). With no room left, dismantle the part with the
+usual material return. Freight delivery never melts anything. A portable
+colonizer has no generic recovery basis because new worlds receive one
+and replacement costs vary. It cannot be dismantled for a fixed refund.
