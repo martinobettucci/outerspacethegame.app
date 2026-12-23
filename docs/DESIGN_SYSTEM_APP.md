@@ -1002,3 +1002,11 @@ lower third, the complete transcript and the tuning indicators. The
 drawer lives below dialogs and leaves the main navigation accessible.
 Use the unsmoothed original presenter frames. Reduce movement, glass
 and audio independently. Never tint or occlude the actual report text.
+
+### 14.22 Manual tuning
+
+Relay's position and previous/next buttons refer to the same full, live
+edition. Include newly arrived titles immediately even when paused. Move
+one index, wrap at either end and retain pause. The automatic programme
+can still alternate arrivals and unseen reports. Full copy keeps its
+own vertical scroll keys when focused.

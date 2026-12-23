@@ -411,3 +411,12 @@ coordinates in this journal. Produce stories in the transaction of the
 actual change. Index by scope and date. No fabricated announcements for
 old worlds. Authorize from current state on every read. No global
 sequence or hidden identifiers in a broadcast response.
+
+### 075. Appointment identity
+
+BROADCAST §7.3. Add a private nullable official_id UUID to news_events,
+referencing npcs(id) with cascading delete. An index covers the reference.
+Only appointments can carry this key. Require the exact person on all new
+appointment writes. Do not assign subjects to legacy rows by inference.
+Leave pre-upgrade rows unchanged, invisible if unprovable. No change to
+the wire types. Check a populated 074, no-op replay and a fresh install.

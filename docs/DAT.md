@@ -717,3 +717,12 @@ The news feed contains no cursor over undisclosed events. Exclude
 other viewers' results from caches. Re-read only while the receiver is
 open. Use real timestamps for events and scaled intervals for ETAs.
 A write uses the transaction of the successful command or event.
+
+### 14.6 Appointment visibility
+
+Keep the private NPC reference on the write side following SCHEMA §075.
+The read snapshot requires that very NPC on the same planet, still
+belonging to this player. An unbound or untraceable appointment cannot
+reach the feed. Date the live read after connection acquisition, and
+stamp the clock sent to the bridge after the read completes. The
+optional reference reading for tests never crosses the public endpoint.

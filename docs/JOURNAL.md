@@ -6192,3 +6192,12 @@ précisent les trois présentateurs, l'accès aux titres, les commandes, les
 annulations, les révisions et le calendrier. Les annonces appartiennent à
 la transaction aboutie. Seule la lecture courante peut autoriser leur
 diffusion. Voix parlées en attente. Aucun bilan d'exécution à ce stade.
+
+## 2026-12-23 — O1 / O3 / O6 · identité des nominations et retard de diffusion
+
+La revue de Relay a relevé trois cas. Un homologue pouvait maintenir
+l'annonce d'un gouverneur ayant quitté son poste. L'attente d'une connexion
+pouvait retarder le compte à rebours. La commande Précédent ignorait les
+arrivées en pause. BROADCAST §7.3, SCHEMA §075, DAT §14.6 et
+DESIGN_SYSTEM_APP §14.22 précisent les corrections avant modification.
+Aucune déduction d'identité à partir des fonctions ou de l'espèce.

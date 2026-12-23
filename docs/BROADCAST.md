@@ -126,3 +126,17 @@ Stop effects, clock and reads on close. A refresh should replace the
 visible edition promptly even when paused. Discard old responses on
 close, loss of access and session change. Never leave revoked news on
 screen as a network-error fallback. No backfill on a dark channel.
+
+### 7.3 Identical appointments, timing and selection
+
+Two officials of the same role and people are independent appointments.
+Bind an announcement to its actual councillor internally. Remove it from
+broadcast as soon as the person leaves office, including when another
+matching person stays. Never expose a councillor identifier. Suppress
+any legacy appointment whose subject cannot be established.
+
+Collect the live edition inside one snapshot after acquiring a connection.
+Return server time at dispatch. A wait for the connection cannot extend
+an ETA. Preserve millisecond precision for timestamps in the wire format.
+Allow previous and next to traverse the complete current set in displayed
+order, also in pause. Keep the fair interleaving policy for automatic play.

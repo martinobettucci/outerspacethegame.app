@@ -67,6 +67,7 @@ aucun service déployé, aucun secret provisionné. Le site Jekyll historique
 | 72 | `072_combat_orders.sql` | Ordre de tir explicite par unité et origine automatique des attaques | 061 | Préserver les salves et échéances avec la sauvegarde |
 | 73 | `073_structure_state.sql` | Incidents, abandon, révision et échéance de réparation | 072 | Restaurer simultanément réserves, sites et événements |
 | 74 | `074_news_events.sql` | Journal transactionnel de la télévision de bord | 073 | Restaurer la sauvegarde coordonnée sans publier le journal interne |
+| 75 | `075_news_official.sql` | Lier les nominations à leur titulaire sans publier son identité interne | 074 | Restaurer le journal et les titulaires de la même sauvegarde |
 
 **Lot O3–O4 vérifié sur base de développement vierge.** Les numéros réservés entre les groupes ne
 désignent pas des migrations manquantes. Appliquer le lot complet sur une

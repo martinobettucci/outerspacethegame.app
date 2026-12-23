@@ -67,6 +67,8 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O6"></a>
 - [~] **O6 — Qualification.** P0–P7, CLAUDE.md §§15–17, MANUAL_PLAN §7.
   Keep technical exercises and playthroughs with ordinary controls distinct.
+  Qualify Relay after connection waits, identical appointments and manual
+  navigation of arrivals under BROADCAST §7.3 and SCHEMA §075.
   Check the global simulation clock and balance as specified in OVERHAUL §§O6.2–O6.12.
 
 ## P0 — Préproduction
