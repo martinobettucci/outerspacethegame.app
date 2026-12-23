@@ -1,0 +1,34 @@
+/** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/DESIGN_GUIDE.md §6/§9.2/§10 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6/§14 | docs/MANUAL_PLAN.md §6 */
+import { Box, Boxes, Crosshair, Heart, Shield, Target } from 'lucide-react';
+import { unitStats, type CombatReport, type GroundVehicle, type UnitKey } from '@atg/shared';
+import { EncounterStage } from './EncounterStage';
+import { inspectUnit } from './encounter';
+import { copy, format, targets } from './copy';
+import { Meter, Readout, UnitArt, UnitName } from './Instruments';
+
+export function UnitProfile({ kind, level, unit, latest }: {
+  kind: UnitKey; level: number; unit?:GroundVehicle; latest?:CombatReport;
+}) {
+  const hp=unit?.hp;
+  const stats = unitStats(kind, level);
+  return <div className="def-stack">
+    <div className="def-head">
+      <div className="def-subject">
+        <UnitArt kind={kind} level={level} size={44} />
+        <h3><UnitName kind={kind} level={level} /></h3>
+      </div>
+      <span className="def-kicker">{format.size(stats.size)}</span>
+    </div>
+    <EncounterStage compact shot={inspectUnit(kind,level,unit,latest)} />
+    <div className="def-stats def-dual">
+      <Readout label={copy.firepower} icon={Crosshair} tone="warm">{format.numeric(stats.attack)}</Readout>
+      <Readout label={copy.hp} icon={Heart} tone="cold">{hp === undefined
+        ? format.numeric(stats.hp) : format.integrity(hp,stats.hp)}</Readout>
+      <Readout label={copy.armorSlot} icon={Box}>{stats.slots}</Readout>
+      <Readout label={copy.containers} icon={Boxes}>{stats.containers}</Readout>
+      {stats.mitigation > 0 && <Readout label={copy.armor} icon={Shield}>{format.pct(stats.mitigation)}</Readout>}
+    </div>
+    {hp !== undefined && <Meter label={copy.health} current={hp} max={stats.hp} />}
+    <p className="def-hint"><Target size={16} aria-hidden />{targets[kind]}</p>
+  </div>;
+}

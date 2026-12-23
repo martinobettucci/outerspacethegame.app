@@ -1,3 +1,8 @@
+/** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §4–8 | docs/DESIGN_SYSTEM_APP.md §13/14.4 | docs/ASSET_PIPELINE.md §10.4 | docs/DAT.md §14.2 */
+/** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–3 | docs/DAT.md §14 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §1/§19 */
+/** @spec docs/BACKLOG.md#O3 | docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/EXCHANGE.md §1–§6 | docs/DIPLOMACY.md §1–§6 | docs/DAT.md §13 */
+
+/** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P1 “Monorepo/app scaffolding” and §P2.codex; docs/DAT.md §2/§4; docs/DESIGN_SYSTEM_APP.md §5. */
 /**
  * Coquille HUD (DESIGN_SYSTEM_APP §5) : barre supérieure (joueur, politique),
@@ -11,14 +16,14 @@ import {
   Globe2,
   LockKeyhole,
   Rocket,
+  ShieldCheck,
   Store,
   MessagesSquare,
   Flag,
   LogOut,
-  Satellite,
   BookOpen,
 } from 'lucide-react';
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useLayoutEffect, useState } from 'react';
 import { t } from '../i18n/en.js';
 import { useAppState } from '../state.tsx';
 import { GalaxyMap } from '../scenes/GalaxyMap.tsx';
@@ -26,8 +31,14 @@ import { PlanetView } from '../scenes/PlanetView.tsx';
 import { Codex } from '../codex/Codex.tsx';
 import { type CodexSectionId, defaultSectionFor } from '../codex/sections.tsx';
 import { codexEn } from '../codex/strings.ts';
+import { sound } from '../audio/effects';
+import { SimulationClock } from '../components/SimulationClock';
+import { HailIndicator } from '../diplomacy/EntryPoints';
+import { CombatScreen } from '../combat/CombatScreen';
 import { CommsScreen } from './CommsScreen.tsx';
 import { MarketScreen } from './MarketScreen.tsx';
+import { FleetScreen } from './FleetScreen';
+import { PictureControl } from '../components/PictureControl';
 import { AudioControls } from '../components/AudioControls.tsx';
 
 function RailButton({
@@ -35,12 +46,14 @@ function RailButton({
   label,
   active,
   disabledReason,
+  hotkey,
   onClick,
 }: {
   icon: ReactNode;
   label: string;
   active?: boolean;
   disabledReason?: string;
+  hotkey?: string;
   onClick?: () => void;
 }) {
   return (
@@ -49,7 +62,8 @@ function RailButton({
       type="button"
       onClick={onClick}
       disabled={!!disabledReason}
-      title={disabledReason ?? label}
+      title={disabledReason ?? (hotkey ? `${label}  [${hotkey}]` : label)}
+      aria-keyshortcuts={hotkey}
       aria-label={disabledReason ? `${label} — ${disabledReason}` : label}
       aria-current={active ? 'page' : undefined}
     >
@@ -59,6 +73,8 @@ function RailButton({
       <span className="ls-rail-button__label">{label}</span>
       {disabledReason ? (
         <LockKeyhole className="ls-rail-button__lock" size={12} aria-hidden="true" />
+      ) : hotkey ? (
+        <kbd aria-hidden="true">{hotkey}</kbd>
       ) : (
         <span className="ls-rail-button__signal" aria-hidden="true" />
       )}
@@ -69,6 +85,28 @@ function RailButton({
 export function GameShell() {
   const { me, view, setView, logout } = useAppState();
   const [codexSection, setCodexSection] = useState<CodexSectionId | null>(null);
+  useLayoutEffect(()=>{
+    function navigate(e:KeyboardEvent){
+      if(!me||e.defaultPrevented||e.metaKey||e.ctrlKey||e.altKey||e.repeat||
+        (e.target instanceof Element && e.target.closest('input,textarea,select,[contenteditable=true],[role=dialog]'))||
+        document.querySelector('[aria-modal=true]'))return;
+      switch(e.key.toLowerCase()){
+        case '?':setCodexSection(defaultSectionFor(view.kind));break;
+        case 'g':setView({kind:'galaxy'});break;
+        case 'f':setView({kind:'galaxy',fleet:true});break;
+        case 'm':setView({kind:'market'});break;
+        case 'c':setView({kind:'comms'});break;
+        case 'b':setView({kind:'comms',tab:'charters'});break;
+        case 'd':setView({kind:'combat'});break;
+        case 'p':if(me.planets[0])setView({kind:'planet',planetId:me.planets[0].id});break;
+        default:return;
+      }
+      sound('latch');
+      e.preventDefault();
+    }
+    window.addEventListener('keydown',navigate);
+    return ()=>window.removeEventListener('keydown',navigate);
+  },[me,setView,view]);
   if (!me) return null;
 
   const currentPlanet =
@@ -77,12 +115,12 @@ export function GameShell() {
       : null;
   const currentViewLabel =
     view.kind === 'galaxy'
-      ? t.nav.galaxy
+      ? view.fleet?t.nav.fleet:t.nav.galaxy
       : view.kind === 'market'
         ? t.nav.market
         : view.kind === 'comms'
-          ? t.nav.comms
-          : (currentPlanet?.name ?? t.nav.planets);
+          ? view.tab==='charters'?t.nav.factions:t.nav.comms
+          : view.kind === 'combat' ? t.nav.defense : (currentPlanet?.name ?? t.nav.planets);
 
   return (
     <div className="ls-shell">
@@ -91,18 +129,18 @@ export function GameShell() {
       </a>
 
       <header className="ls-ribbon">
-        <div className="ls-ribbon__brand" aria-label={t.appName}>
+        <a className="ls-ribbon__brand" href="/" aria-label="Reconnect to bridge" title={t.appName+' · Reconnect to bridge'}>
           <span className="ls-ribbon__brand-icon" aria-hidden="true">
-            <Satellite size={21} strokeWidth={1.5} />
+            <img src="/atg.svg" alt="" width={36} height={36} />
           </span>
           <span className="ls-ribbon__wordmark">
             <strong>ATG</strong>
             <span>ACROSS THE GALAXIES</span>
           </span>
-        </div>
+        </a>
 
         <div className="ls-ribbon__location" aria-label={currentViewLabel}>
-          <span>COMMAND</span>
+          <span>{t.nav.bridge}</span>
           <ChevronRight size={13} aria-hidden="true" />
           <strong>{currentViewLabel}</strong>
         </div>
@@ -117,6 +155,9 @@ export function GameShell() {
           </span>
         </div>
 
+        <SimulationClock speed={me.timeScale} />
+        <HailIndicator />
+        <PictureControl />
         <AudioControls />
 
         <button
@@ -136,16 +177,18 @@ export function GameShell() {
           <RailButton
             icon={<MapIcon size={18} />}
             label={t.nav.galaxy}
-            active={view.kind === 'galaxy'}
+            hotkey="G"
+            active={view.kind === 'galaxy' && !view.fleet}
             onClick={() => setView({ kind: 'galaxy' })}
           />
         </div>
 
         <div className="ls-command-rail__group ls-command-rail__group--worlds">
           <span className="ls-command-rail__heading">{t.nav.planets}</span>
-          {me.planets.map((p) => (
+          {me.planets.map((p,index) => (
             <RailButton
               key={p.id}
+              {...(index === 0 && {hotkey:'P'})}
               icon={<Globe2 size={18} />}
               label={p.name}
               active={view.kind === 'planet' && view.planetId === p.id}
@@ -158,24 +201,37 @@ export function GameShell() {
           <RailButton
             icon={<Rocket size={18} />}
             label={t.nav.fleet}
-            disabledReason={t.nav.comingP3}
+            hotkey="F"
+            active={view.kind === 'galaxy' && !!view.fleet}
+            onClick={()=>setView({kind:'galaxy',fleet:true})}
+          />
+          <RailButton
+            icon={<ShieldCheck size={18} />}
+            label={t.nav.defense}
+            hotkey="D"
+            active={view.kind === 'combat'}
+            onClick={() => setView({ kind: 'combat' })}
           />
           <RailButton
             icon={<Store size={18} />}
             label={t.nav.market}
+            hotkey="M"
             active={view.kind === 'market'}
             onClick={() => setView({ kind: 'market' })}
           />
           <RailButton
             icon={<MessagesSquare size={18} />}
             label={t.nav.comms}
-            active={view.kind === 'comms'}
+            hotkey="C"
+            active={view.kind === 'comms' && view.tab !== 'charters'}
             onClick={() => setView({ kind: 'comms' })}
           />
           <RailButton
             icon={<Flag size={18} />}
             label={t.nav.factions}
-            disabledReason={t.nav.comingP4}
+            hotkey="B"
+            active={view.kind === 'comms' && view.tab === 'charters'}
+            onClick={() => setView({ kind: 'comms', tab: 'charters' })}
           />
         </div>
 
@@ -183,26 +239,26 @@ export function GameShell() {
           <RailButton
             icon={<BookOpen size={18} />}
             label={codexEn.open}
+            hotkey="?"
             active={codexSection !== null}
             onClick={() => setCodexSection(defaultSectionFor(view.kind))}
           />
         </div>
 
-        <div className="ls-command-rail__footer" aria-hidden="true">
-          <span />
-          <p>DEEP LINK / STABLE</p>
-        </div>
+        <div className="bridge-vents" aria-hidden="true"/>
       </nav>
 
       <main id="ls-game-stage" className="ls-game-stage" tabIndex={-1}>
         {view.kind === 'galaxy' ? (
-          <GalaxyMap />
+          view.fleet ? <FleetScreen/> : <GalaxyMap />
         ) : view.kind === 'comms' ? (
-          <CommsScreen />
+          <CommsScreen initialTab={view.tab} bodyId={view.bodyId} />
+        ) : view.kind === 'combat' ? (
+          <CombatScreen />
         ) : view.kind === 'market' ? (
           <MarketScreen />
         ) : (
-          <PlanetView planetId={view.planetId} />
+          view.kind==='planet' && <PlanetView key={view.planetId} planetId={view.planetId} />
         )}
       </main>
 

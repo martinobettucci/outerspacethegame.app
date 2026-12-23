@@ -1,0 +1,239 @@
+/** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §2–4/§9 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §5 */
+/** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §3 | docs/DESIGN_GUIDE.md §3.3b/§4.1/§6/§15 | docs/MANUAL_PLAN.md §5. */
+import {
+  ALL_RESOURCE_IDS, INTEL_TIER_DEEP_SIGHT, validReportPrice,
+  type Charts, type PlanetIntel, type ResourceId, type ShareKind,
+} from '@atg/shared';
+import type pg from 'pg';
+import { loadProductionSnapshot, recomputePlanetRates } from '../sim/rebase.js';
+import { CommandError } from './planets.js';
+import {
+  BASE_SKY_PC, bodyIntel, PROBE_SCAN_PC, TELESCOPE_SCOPE_PC_PER_LEVEL,
+} from './world.js';
+import { diplomaticCommand, lockSovereigns, requireContact, requireWorld, signalBudget, type Db } from './diplomacyCore.js';
+import { canUseTrade, isExcluded } from './diplomacyAccess.js';
+import { assertOffSiege, assertShipFree, recordTradeTransfer } from './combatRules.js';
+import { assertShipUnlisted } from './exchangeInventory.js';
+
+export function grantChart(
+  pool: pg.Pool, actor: string, guestId: string, bodyId: string, kind: ShareKind,
+) {
+  return diplomaticCommand(pool, async (client) => {
+    await requireWorld(client, actor, bodyId);
+    await lockSovereigns(client, [actor]);
+    await requireContact(client, actor, guestId);
+    if (await isExcluded(client, bodyId, guestId)) {
+      throw new CommandError('forbidden', 'A ban or active hostilities prevent this grant.');
+    }
+    const { maxShares, shares } = await signalBudget(client, actor);
+    if (shares >= maxShares) {
+      throw new CommandError('not_available', 'No grant slots left. Revoke a share or expand a diplomatic district.');
+    }
+    let telescopeId: string | null = null;
+    if (kind === 'telescope') {
+      const instrument = await client.query(
+        "SELECT id FROM buildings WHERE body_id=$1 AND key='telescope' AND status='active' FOR SHARE",
+        [bodyId],
+      );
+      telescopeId = instrument.rows[0]?.id;
+      if (!telescopeId) throw new CommandError('not_available', 'This world has no active telescope.');
+    }
+    const { rows } = await client.query(
+      `INSERT INTO planet_shares(giver_id,guest_id,body_id,kind,telescope_id)
+       VALUES ($1,$2,$3,$4,$5) ON CONFLICT DO NOTHING RETURNING id`,
+      [actor, guestId, bodyId, kind, telescopeId],
+    );
+    if (!rows[0]) throw new CommandError('not_available', 'You already share this source with them.');
+    return { id: String(rows[0].id) };
+  });
+}
+
+export async function revokeChart(db: Db, actor: string, id: string) {
+  const { rowCount } = await db.query(
+    'DELETE FROM planet_shares WHERE id=$1 AND $2 IN (giver_id,guest_id)', [id, actor],
+  );
+  if (!rowCount) throw new CommandError('forbidden', 'Only participants can end this grant.');
+}
+
+export interface ScanTerms {
+  portId: string;
+  resource: ResourceId;
+  tons: number;
+}
+
+/** Only direct observation may be copied. A borrowed instrument grants no
+ * sublicense. Payment, if requested, will be physical at the chosen port. */
+export function offerReport(
+  pool: pg.Pool, actor: string, guestId: string, targetId: string, terms?: ScanTerms,
+) {
+  return diplomaticCommand(pool, async (client) => {
+    await requireContact(client, actor, guestId);
+    if (terms) {
+      if (!validReportPrice(terms.tons) || !ALL_RESOURCE_IDS.includes(terms.resource)) {
+        throw new CommandError('not_available', 'Choose a cargo resource and a positive amount with up to six decimals.');
+      }
+      await requireWorld(client, actor, terms.portId);
+      if (await isExcluded(client, terms.portId, guestId)) {
+        throw new CommandError('forbidden', 'This contact is barred from the payment world.');
+      }
+    }
+    const now = Date.now();
+    const report = await bodyIntel(client, actor, targetId, now, { ownSourcesOnly: true });
+    if (report.tier !== INTEL_TIER_DEEP_SIGHT) {
+      throw new CommandError('forbidden', 'A report requires your own deep sight.');
+    }
+    const { rows } = await client.query(
+      `INSERT INTO scan_reports(giver_id,guest_id,target_name,port_id,report,resource,tons,status,settled_at)
+        VALUES($1,$2,$3,$4,$5::jsonb,$6,$7,$8,CASE WHEN $8='delivered' THEN now() END)
+        RETURNING id`,
+      [actor, guestId, report.name, terms?.portId ?? null, JSON.stringify(report),
+        terms?.resource ?? null, terms?.tons ?? 0, terms ? 'offered' : 'delivered'],
+    );
+    return { id: String(rows[0].id) };
+  });
+}
+
+export function settleReport(
+  pool: pg.Pool, actor: string, reportId: string,
+  action: 'withdraw' | 'buy' | 'decline', shipId?: string,
+) {
+  return diplomaticCommand(pool, async (client) => {
+    const { rows: offers } = await client.query(
+      `SELECT port_id,giver_id FROM scan_reports WHERE id=$1 AND $2 IN (giver_id,guest_id)`,
+      [reportId, actor],
+    );
+    const portId = offers[0]?.port_id;
+    if (!portId) throw new CommandError('forbidden', 'No active offer for this contact.');
+    if (action === 'buy') {
+      await requireWorld(client, offers[0]!.giver_id, portId);
+      await assertOffSiege(client, portId);
+    }
+    const { rows } = await client.query(
+      "SELECT * FROM scan_reports WHERE id=$1 AND status='offered' FOR UPDATE", [reportId],
+    );
+    const offer = rows[0];
+    if (!offer) throw new CommandError('not_available', 'This report is no longer for sale.');
+    if (actor !== (action === 'withdraw' ? offer.giver_id : offer.guest_id)) {
+      throw new CommandError('forbidden', 'This offer belongs to the other party.');
+    }
+    if (action !== 'buy') {
+      await client.query('UPDATE scan_reports SET status=$2,settled_at=now() WHERE id=$1',
+        [reportId, action === 'withdraw' ? 'withdrawn' : 'declined']);
+      return;
+    }
+    if (!shipId) {
+      throw new CommandError('forbidden', 'Select your own ship docked at the payment world.');
+    }
+    const { rows: ships } = await client.query(
+      `SELECT id,cargo FROM ships WHERE id=$1 AND owner_id=$2 AND docked_body_id=$3
+          AND status='docked' AND hull_category IN ('cargo','civil') FOR UPDATE`,
+      [shipId, actor, portId],
+    );
+    if (!ships[0]) throw new CommandError('forbidden', 'A local Cargo or Civil hull must make the payment.');
+    await lockSovereigns(client,[offer.giver_id,actor]);
+    if(!await canUseTrade(client,portId,actor)) {
+      throw new CommandError('forbidden','Trade access to this payment world has been withdrawn.');
+    }
+    await assertShipFree(client, shipId);
+    await assertShipUnlisted(client, shipId);
+    const cargo = { ...ships[0].cargo };
+    const resource = offer.resource as ResourceId;
+    const tons = Number(offer.tons);
+    const held = Number(cargo[resource] ?? 0);
+    if (held < tons) throw new CommandError('insufficient_resources', 'The selected hold cannot meet this price.');
+    const now = Date.now();
+    const snap = await loadProductionSnapshot(client, portId, now, { forUpdate: true });
+    if (!snap || snap.ownerId !== offer.giver_id) throw new CommandError('forbidden', 'The payment port has changed hands.');
+    await recordTradeTransfer(client, actor, offer.giver_id, tons, now);
+    await recordTradeTransfer(client, offer.giver_id, actor, 0, now);
+    if (held === tons) delete cargo[resource];
+    else cargo[resource] = held - tons;
+    await client.query('UPDATE ships SET cargo=$2::jsonb WHERE id=$1', [shipId, JSON.stringify(cargo)]);
+    await client.query(
+      `INSERT INTO planet_stock(body_id,resource,amount_t,as_of) VALUES($1,$2,$3,$4)
+       ON CONFLICT(body_id,resource) DO UPDATE SET amount_t=excluded.amount_t,as_of=excluded.as_of`,
+      [portId, resource, (snap.stocks[resource] ?? 0) + tons, new Date(now)],
+    );
+    await client.query("UPDATE scan_reports SET status='delivered',settled_at=now() WHERE id=$1", [reportId]);
+    await recomputePlanetRates(client, portId, now);
+  });
+}
+
+/** Enumerate deep-sight subjects with a single bounded-authority query,
+ * including independent scan pulses but excluding borrowed telescopes. */
+async function reportSubjects(db: Db, actor: string) {
+  const { rows } = await db.query(
+    `WITH eyes AS (
+       SELECT w.x,w.y,$2::float + t.level*$3::float AS radius
+       FROM bodies w JOIN buildings t ON t.body_id=w.id AND t.key='telescope'
+          AND t.status='active' AND t.level=3
+       WHERE w.owner_id=$1 AND (
+          EXISTS (SELECT 1 FROM npcs n WHERE n.bound_host_type='planet'
+             AND n.bound_host_id=w.id AND n.role='scientist')
+          OR EXISTS (SELECT 1 FROM ships s JOIN players p ON p.id=s.owner_id
+              WHERE s.owner_id=$1 AND s.docked_body_id=w.id AND s.status='docked'
+                AND s.hull_category='personal' AND p.politics='scientific')
+       )
+       UNION ALL
+       SELECT x,y,$4::float FROM ships WHERE owner_id=$1 AND hull_category='probe'
+         AND status IN ('hovering','idle','docked','stranded')
+     )
+     SELECT b.id,b.name FROM bodies b WHERE b.body_type='planet' AND (
+         b.owner_id=$1 OR EXISTS(SELECT 1 FROM player_body_intel i
+            WHERE i.player_id=$1 AND i.body_id=b.id AND i.tier=$5)
+         OR EXISTS(SELECT 1 FROM eyes e WHERE (e.x-b.x)^2+(e.y-b.y)^2<=e.radius^2)
+       ) ORDER BY b.name,b.id`,
+    [actor, BASE_SKY_PC, TELESCOPE_SCOPE_PC_PER_LEVEL, PROBE_SCAN_PC, INTEL_TIER_DEEP_SIGHT],
+  );
+  return rows.map((r) => ({ id: r.id, name: r.name }));
+}
+
+export async function chartDesk(db: Db, playerId: string, before?:string): Promise<Charts> {
+  const { rows: sources } = await db.query(
+    `SELECT b.id,b.name,COALESCE(t.level,0) AS telescope FROM bodies b
+       LEFT JOIN buildings t ON t.body_id=b.id AND t.key='telescope' AND t.status='active'
+       WHERE b.owner_id=$1 ORDER BY b.name,b.id`, [playerId],
+  );
+  const { rows: grants } = await db.query(
+    `SELECT s.id,s.body_id,b.name,s.kind,s.giver_id=$1 AS outgoing,
+          a.id IS NOT NULL AS active,p.display_name AS other_name
+       FROM planet_shares s JOIN bodies b ON b.id=s.body_id
+       LEFT JOIN active_planet_shares a ON a.id=s.id
+       JOIN players p ON p.id=CASE WHEN s.giver_id=$1 THEN s.guest_id ELSE s.giver_id END
+       WHERE $1 IN (s.giver_id,s.guest_id) ORDER BY s.created_at DESC,s.id`,
+    [playerId],
+  );
+  const { rows: reports } = await db.query(
+    `SELECT r.id,r.giver_id=$1 AS outgoing,r.created_at,r.target_name,r.resource,r.tons,
+        p.display_name AS other_name,b.name AS port_name,
+        CASE WHEN r.giver_id=$1 OR r.status='delivered' THEN r.report END AS copy,
+        CASE WHEN r.guest_id=$1 AND r.status='offered' THEN (
+          SELECT jsonb_agg(jsonb_build_object('id',s.id,'name',s.name,
+              'held',COALESCE((s.cargo->>r.resource)::float,0)) ORDER BY s.name,s.id)
+            FROM ships s WHERE s.docked_body_id=r.port_id AND s.owner_id=$1 AND s.status='docked'
+              AND s.hull_category IN ('civil','cargo')
+        ) END AS ships,r.status
+       FROM scan_reports r LEFT JOIN bodies b ON b.id=r.port_id
+       JOIN players p ON p.id=CASE WHEN r.giver_id=$1 THEN r.guest_id ELSE r.giver_id END
+       WHERE $1 IN (r.giver_id,r.guest_id) AND r.status IN ('offered','delivered')
+         AND ($2::uuid IS NULL OR (r.created_at, r.id) < (
+          SELECT c.created_at,c.id FROM scan_reports c
+          WHERE c.id=$2 AND $1 IN (c.giver_id,c.guest_id)))
+       ORDER BY r.created_at DESC,r.id DESC LIMIT 26`, [playerId,before??null],
+  );
+  return {
+    sources: sources.map((r) => ({ id: r.id, name: r.name, telescope: Number(r.telescope) })),
+    grants: grants.map((r) => ({
+      id: r.id, kind: r.kind, worldId: r.body_id, worldName: r.name,
+      otherName: r.other_name, outgoing: r.outgoing, active: r.active,
+    })),
+    before: reports.length>25 ? reports[24]!.id : null,
+    reports: reports.slice(0,25).map((r) => ({
+      id: r.id, targetName: r.target_name, portName: r.port_name, otherName: r.other_name,
+      outgoing: r.outgoing, createdAt: new Date(r.created_at).toISOString(),
+      resource: r.resource, tons: Number(r.tons), report: r.copy as PlanetIntel | null,
+      ships: r.ships ?? [], offered: r.status === 'offered',
+    })),
+    candidates: await reportSubjects(db, playerId),
+  };
+}

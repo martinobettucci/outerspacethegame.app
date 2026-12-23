@@ -1,0 +1,81 @@
+/** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10–10.1 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17–14.18 | docs/MANUAL_PLAN.md §10 */
+import { conditionAt } from '@atg/shared';
+import { useEffect, useRef } from 'react';
+import { ScanLine, Wrench, Flame, TriangleAlert } from 'lucide-react';
+import type { PlanetBuilding, PlanetDetail } from '../api';
+import { useGameClock } from '../hooks/useGameClock';
+import { sound } from '../audio/effects';
+
+export function warning(previous: PlanetDetail | null, current: PlanetDetail, now: number, scale: number) {
+  if (previous?.id !== current.id) return null;
+  let delivered = false;
+  for (const building of current.buildings) {
+    const c = building.condition;
+    if (!c) continue;
+    const before = previous.buildings.find((o) => o.id === building.id)?.condition;
+    if (!before || before.revision >= c.revision) continue;
+    if (
+      c.incidentAt !== null &&
+      c.incidentAt !== (before.incidentAt ?? null) &&
+      conditionAt(c, now, scale).hot > 0
+    )
+      return 'strike';
+    if (before.repairDueAt !== null && c.repairOre === 0) delivered = true;
+  }
+  return delivered ? 'accept' : null;
+}
+export function useSiteSound(planet: PlanetDetail | null, scale: number) {
+  const prev = useRef<PlanetDetail | null>(null);
+  const silenceUntil = useRef(0);
+  useEffect(() => {
+    if (planet && !document.hidden) {
+      const now = Date.now();
+      const effect = warning(prev.current, planet, now, scale);
+      if (effect === 'accept' || (effect === 'strike' && now >= silenceUntil.current)) {
+        sound(effect);
+        if (effect === 'strike') silenceUntil.current = now + 9500;
+      }
+    }
+    prev.current = planet;
+  }, [planet, scale]);
+}
+
+export function DamageAlarm({
+  b,
+  scale,
+  onLocate,
+}: {
+  b: PlanetBuilding;
+  scale: number;
+  onLocate: () => void;
+}) {
+  const now = useGameClock(),
+    site = b.condition;
+  if (!site?.repairOre) return null;
+  const fire = conditionAt(site, now, scale).hot > 0;
+  const state =
+    site.repairDueAt !== null ? 'Repair' : fire ? 'Fire' : site.abandoned ? 'Abandoned' : 'Damage';
+  const Label = site.repairDueAt !== null ? Wrench : fire ? Flame : TriangleAlert;
+  const name = b.key.replaceAll('_', ' ');
+  const location = b.tileIndex === null ? 'Pier' : 'T' + (b.tileIndex + 1);
+  return (
+    <button
+      type="button"
+      className="site-alarm"
+      data-state={state}
+      onClick={onLocate}
+      aria-label={'Locate ' + name + ' · ' + location + ' · ' + state}
+    >
+      <Label size={17} aria-hidden />
+      <span>
+        <strong>
+          {location} / {name}
+        </strong>
+        <span>
+          {state} · {Math.ceil(site.hp).toLocaleString('en-US')} HP
+        </span>
+      </span>
+      <ScanLine size={17} aria-hidden />
+    </button>
+  );
+}

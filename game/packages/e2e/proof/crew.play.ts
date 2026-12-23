@@ -1,0 +1,78 @@
+/** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–O6.3 | docs/DAT.md §14 */
+/** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–7 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
+/** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–3 | docs/DAT.md §14 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §1/§19 */
+import { expect, test } from '@playwright/test';
+
+test.use({ viewport: { width: 1280, height: 800 } });
+test('Reassign the original pilot, visit Recruitment and return to the same ship', async ({
+  page,
+}, info) => {
+  const failures: string[] = [];
+  page.on('pageerror', (e) => failures.push(e.message));
+  page.on('console', (message) => {
+    if (message.type() === 'error' && !message.text().includes('401 (Unauthorized)'))
+      failures.push(message.text());
+  });
+  const button = (name: string) => page.getByRole('button', { name, exact: true });
+  const key = (value: string) => page.keyboard.press(value);
+  const shot = (name: string) =>
+    page.screenshot({ path: info.outputPath(name + '.jpeg'), type: 'jpeg', quality: 92 });
+  const nav = page.getByRole('navigation', { name: 'Main' });
+  const manifest = page.getByRole('button', { name: /Crew manifest/ });
+  await page.goto('/');
+  await button('No account? Awaken a new Sovereign').click();
+  await page.getByLabel('E-mail', { exact: true }).click();
+  await page.keyboard.type('watch-' + Date.now() + '@atg.local');
+  await key('Tab');
+  await page.keyboard.type('Watch-bridge-47');
+  await page.getByLabel('Sovereign name').click();
+  await page.keyboard.type('Oren');
+  await button('Awaken').click();
+  await expect(nav).toBeVisible();
+
+  await key('f');
+  await expect(manifest).toContainText('1/1');
+  await manifest.click();
+  const ready = page.getByText('All stations staffed');
+  await expect(ready).toBeVisible();
+  await shot('01-assigned');
+  await key('Escape');
+  await expect(manifest).toBeFocused();
+  await button('Command ship').click();
+  const deck = page.getByRole('complementary', { name: 'First hauler' });
+  await deck.getByRole('button', { name: 'Warehouse', exact: true }).click();
+  await expect(manifest).toContainText('0/1');
+  await manifest.click();
+  const dialog = page.getByRole('dialog', { name: /Crew manifest/ });
+  const pilot = dialog.getByRole('button', { name: /pilot/i });
+  await expect(pilot).toBeVisible();
+  await expect(button('Assign crew')).toBeDisabled();
+  await pilot.click();
+  const tag = await pilot.getByText(/^#[0-9A-F]{6}$/).innerText();
+  await shot('02-confirm');
+  await key('Tab');
+  await key('Tab');
+  await expect(button('Assign crew')).toBeFocused();
+  await key('Enter');
+  await expect(ready).toBeVisible();
+  await shot('03-on-duty');
+  await dialog.getByRole('button', { name: 'Recruitment' }).click();
+  await expect(button('Return to ship')).toBeVisible();
+  await expect(page.getByTestId('recruit-age-lock')).toBeVisible();
+  await shot('04-recruitment');
+  await button('Return to ship').click();
+  await expect(manifest).toContainText('1/1');
+  await shot('05-return');
+  await Promise.all([
+    page.waitForEvent('load'),
+    page.getByRole('link', { name: 'Reconnect to bridge' }).click(),
+  ]);
+  await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible();
+  await expect(nav).toBeVisible();
+  await key('f');
+  await manifest.click();
+  await expect(ready).toBeVisible();
+  await expect(dialog.getByText(tag, { exact: true })).toBeVisible();
+  await shot('06-after-reload');
+  expect(failures).toEqual([]);
+});

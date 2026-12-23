@@ -1,0 +1,29 @@
+/** @verifies docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.4 | docs/DESIGN_SYSTEM_APP.md §14.16 | docs/MANUAL_PLAN.md §4 */
+import { describe, it, expect } from 'vitest';
+import { shiftScope, type Census } from './shiftScope';
+const census: Census = {
+  workforceAssignable: 215,
+  planetEfficiency: 0.838,
+  buildings: [
+    { key: 'mine', id: 'a', tileIndex: 0, status: 'active', workforce: 35, workforceOptimal: 50 },
+    { key: 'residential', id: 'b', tileIndex: 1, status: 'active', workforce: 6, workforceOptimal: 20 },
+    { key: 'waterworks', id: 'c', tileIndex: 2, status: 'active', workforce: 0, workforceOptimal: 50 },
+    { key: 'farm', id: 'd', tileIndex: 3, status: 'constructing', workforce: 20, workforceOptimal: 50 },
+  ],
+};
+describe('Surface shift scope', () => {
+  it('plots staffed units and reports the server mean with construction reservations separate', () => {
+    const reading = shiftScope(census);
+    expect(reading.markers.map((v) => v.u)).toEqual([0.7, 0.3]);
+    expect(reading.markers[0]?.e).toBe(1);
+    expect(reading.label).toBe('84%');
+    expect(reading.jobs).toEqual('61 / 215');
+    expect(reading.description).toMatch(/mine · 1 at 70% staffing/);
+  });
+  it('does not present the default growth coefficient as active production', () => {
+    const reading = shiftScope({ ...census, buildings: census.buildings.slice(2) });
+    expect(reading.markers).toHaveLength(0);
+    expect(reading.label).toEqual('No active shifts');
+    expect(reading.assigned).toBe(20);
+  });
+});

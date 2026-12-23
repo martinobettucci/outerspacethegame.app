@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §4–8 | docs/DESIGN_SYSTEM_APP.md §13/14.4 | docs/ASSET_PIPELINE.md §10.4 | docs/DAT.md §14.2 */
 /**
  * @spec Implements docs/BACKLOG.md §P0.3-audio “A — Audio layer”; docs/AUDIO_PLAN.md
  * §4 (mix buses, background volume, ambience summing, one-shot selection),
@@ -26,7 +27,11 @@ import {
   type BgmContext,
   type BuildingKey,
   type SelectableKey,
+  type ListeningSpace, ENVIRONMENT_TRIM, environmentSources,
 } from '@atg/shared';
+
+import type { EffectKey } from '@atg/shared';
+import { EffectRack } from './effects';
 
 type AudioContextCtor = typeof AudioContext;
 
@@ -73,10 +78,13 @@ export class AudioManager {
 
   private ctxCtor: AudioContextCtor | null;
   private ctx: AudioContext | null = null;
+  private rack: EffectRack|null=null;
   private master: GainNode | null = null;
   private buses: Partial<Record<Exclude<AudioBus, 'master'>, GainNode>> = {};
 
   private bgmVoice: Voice | null = null;
+  private room: ListeningSpace | null = null;
+  private roomVoice: Voice | null = null;
   private ambienceVoices = new Map<BuildingKey, Voice>();
   private selectionVoice: Voice | null = null;
 
@@ -150,7 +158,9 @@ export class AudioManager {
       this.emit();
       return;
     }
-    if (!this.ctx) this.buildGraph();
+    if (!this.ctx) {
+      try { this.buildGraph(); } catch { this.emit(); return; }
+    }
     if (this.ctx && this.ctx.state !== 'running') {
       try {
         await this.ctx.resume();
@@ -158,7 +168,7 @@ export class AudioManager {
         /* ignore */
       }
     }
-    if (this.bgm) this.startBgm(this.bgm);
+    if (this.bgm && !this.bgmVoice) this.startBgm(this.bgm);
     this.syncAmbienceVoices();
     this.emit();
   }
@@ -167,13 +177,26 @@ export class AudioManager {
     if (!this.ctxCtor) return;
     this.ctx = new this.ctxCtor();
     this.master = this.ctx.createGain();
-    this.master.connect(this.ctx.destination);
+    const limiter=this.ctx.createDynamicsCompressor();
+    limiter.threshold.value=-5;
+    limiter.knee.value=4;
+    limiter.ratio.value=16;
+    limiter.attack.value=.002;
+    limiter.release.value=.15;
+    this.master.connect(limiter).connect(this.ctx.destination);
     for (const bus of ['music', 'ambience', 'sfx'] as const) {
       const g = this.ctx.createGain();
       g.connect(this.master);
       this.buses[bus] = g;
     }
     this.applyGains();
+    this.rack=new EffectRack(this.ctx,this.buses.sfx!);
+    void this.rack.prime();
+  }
+
+  playEffect(key:EffectKey, pan=0) {
+    if (this.prefs.muted || !this.prefs.master || !this.prefs.sfx) return;
+    void this.rack?.play(key,pan);
   }
 
   private applyGains(): void {
@@ -187,9 +210,17 @@ export class AudioManager {
   private makeVoice(sources: string[], bus: GainNode, loop: boolean, initialGain: number): Voice | null {
     if (!this.ctx) return null;
     const el = new Audio();
-    el.src = pickSource(sources);
     el.loop = loop;
     el.crossOrigin = 'anonymous';
+    const preferred = pickSource(sources);
+    const fallback = sources.find(src => src !== preferred);
+    el.onerror = () => {
+      el.onerror = null;
+      if (!fallback || !this.ctx || this.ctx.state === 'closed') return;
+      el.src = fallback;
+      void el.play().catch(() => undefined);
+    };
+    el.src = preferred;
     const src = this.ctx.createMediaElementSource(el);
     const gain = this.ctx.createGain();
     gain.gain.value = initialGain;
@@ -201,8 +232,10 @@ export class AudioManager {
   private stopVoice(v: Voice | null): void {
     if (!v) return;
     try {
+      v.el.onerror = null;
       v.el.pause();
-      v.el.src = '';
+      v.el.removeAttribute('src');
+      v.el.load();
       v.gain.disconnect();
       v.src.disconnect();
     } catch {
@@ -249,6 +282,27 @@ export class AudioManager {
     }
   }
 
+  /** Environmental bed is separate from the eight-site industrial budget. */
+  setSpace(space:ListeningSpace|null) {
+    if(space===this.room) return;
+    if(this.roomVoice) this.retire(this.roomVoice);
+    this.room=space;
+    this.roomVoice=null;
+    this.syncBackground();
+  }
+
+  private retire(voice:Voice) {
+    this.ramp(voice.gain,0,AUDIO_CROSSFADE_MS);
+    setTimeout(()=>this.stopVoice(voice),AUDIO_CROSSFADE_MS+60);
+  }
+
+  private syncBackground() {
+    if (!this.room || !this.ctx || !this.buses.ambience) return;
+    this.roomVoice ??= this.makeVoice(environmentSources(this.room),this.buses.ambience,true,0);
+    const level=ENVIRONMENT_TRIM[this.room]/Math.sqrt(1+.55*this.ambienceKeys.length);
+    if (this.roomVoice) this.ramp(this.roomVoice.gain,level,AUDIO_CROSSFADE_MS);
+  }
+
   // ---- ambience ----
   /** Set the ambience to the distinct building types present on the ground. */
   setAmbience(keys: BuildingKey[]): void {
@@ -267,11 +321,12 @@ export class AudioManager {
 
   private syncAmbienceVoices(): void {
     if (!this.ctx || !this.buses.ambience) return; // silent mode: state only
+    this.syncBackground();
     const target = new Set(this.ambienceKeys);
     // remove voices no longer present
     for (const [key, voice] of this.ambienceVoices) {
       if (!target.has(key)) {
-        this.stopVoice(voice);
+        this.retire(voice);
         this.ambienceVoices.delete(key);
       }
     }
@@ -304,6 +359,7 @@ export class AudioManager {
   // ---- mixer controls (explicit user actions → persist) ----
   setBusVolume(bus: AudioBus, value: number): void {
     this.prefs[bus] = clamp01(value);
+    if ((bus==='sfx'||bus==='master') && this.prefs[bus]===0) this.rack?.stop();
     this.applyGains();
     this.savePrefs();
     this.emit();
@@ -311,6 +367,7 @@ export class AudioManager {
 
   setMuted(muted: boolean): void {
     this.prefs.muted = muted;
+    if (muted) this.rack?.stop();
     this.applyGains();
     this.savePrefs();
     this.emit();
@@ -325,7 +382,11 @@ export class AudioManager {
   }
 
   dispose(): void {
+    this.rack?.dispose();
+    this.rack=null;
     this.stopBgm();
+    this.stopVoice(this.roomVoice);
+    this.roomVoice=null;
     for (const v of this.ambienceVoices.values()) this.stopVoice(v);
     this.ambienceVoices.clear();
     this.stopVoice(this.selectionVoice);

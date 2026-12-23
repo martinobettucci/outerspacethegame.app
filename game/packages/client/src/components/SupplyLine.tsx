@@ -1,0 +1,436 @@
+/** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §9 | docs/DESIGN_GUIDE.md §18 | docs/MANUAL_PLAN.md §6 */
+/** @spec docs/BACKLOG.md#O3 | docs/BACKLOG.md#O4 | docs/DIPLOMACY.md §1–7 | docs/EXCHANGE.md §1–8 | docs/COMBAT.md §1–8 */
+import { projectedBalance, TransferAdvice } from '../exchange/TransferAdvice';
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
+/** @spec docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.3–§14.5 | docs/OVERHAUL.md §O1 | docs/ASSET_PIPELINE.md §10 | docs/MANUAL_PLAN.md §10 */
+import { useState } from 'react';
+import { ArrowRight, Fuel, Truck } from 'lucide-react';
+import {
+  containersUsedTotal,
+  isExchangeResource,
+  validExchangeQuantity,
+  RESOURCES,
+  insideServiceRange,
+  reserveGauge,
+  SERVICE_POSITIONS,
+  innatePriceMult,
+  type ResourceId,
+} from '@atg/shared';
+import { api, type ApiError, type ShipView } from '../api';
+import { Analog, Indicator, Switch } from './Hardware';
+import { ResourceIcon } from './InventoryVisuals';
+import { useDialogFocus } from './useDialogFocus';
+import { createPortal } from 'react-dom';
+
+const precise = (n: number) => String(Number(n.toFixed(6)));
+const lower = (n: number) => Math.floor(n * 1e6) / 1e6;
+const canServe = (s: ShipView) =>
+  SERVICE_POSITIONS.includes(s.status) &&
+  !s.followShipId &&
+  !s.transfer &&
+  !s.anchoredProbeId &&
+  !s.morphingShield &&
+  !s.installingItem &&
+  !s.harvestingStarId &&
+  !s.claimingTargetId;
+const name = (id: ResourceId) => RESOURCES[id].name;
+type Receivable = NonNullable<ReturnType<typeof reserveGauge>>;
+type Completion = { ship: ShipView; refresh: () => Promise<void>; feedback: (s: string) => void };
+type Offers = Awaited<ReturnType<typeof api.innateOffers>>['offers'];
+
+function QuantityControl({
+  amount,
+  limit,
+  busy,
+  setAmount,
+  title,
+}: {
+  amount: string;
+  limit: number;
+  busy: boolean;
+  setAmount: (s: string) => void;
+  title: string;
+}) {
+  const max = lower(Math.max(0, limit));
+  const tons = Number(amount);
+  const step = Math.max(0.000001, 10 ** Math.floor(Math.log10(Math.max(0.000001, max) / 40)));
+  return (
+    <div className="line-strip">
+      <Analog
+        kind="horizontal"
+        disabled={busy || max <= 0}
+        min={0}
+        max={Math.max(step, max)}
+        step={step}
+        value={Number.isFinite(tons) ? Math.min(Math.max(0, tons), max) : 0}
+        formatted={precise(tons) + ' T'}
+        onValue={(v) => setAmount(precise(v))}
+        name={title + ' fader'}
+      />
+      <input
+        type="number"
+        step="any"
+        min={0}
+        aria-label={title}
+        value={amount}
+        disabled={busy}
+        onChange={(e) => setAmount(e.target.value)}
+      />
+      <button type="button" disabled={busy || !max} onClick={() => setAmount(precise(max))}>
+        Fit {precise(max)} T
+      </button>
+    </div>
+  );
+}
+
+function Receiving({ gauge, tons }: { gauge: Receivable; tons: number }) {
+  const after = gauge.amount + (validExchangeQuantity(tons) ? tons : 0);
+  const unit = gauge.slot === 'fuel' ? ' u' : ' T';
+  const pct = (n: number) => 100 * Math.min(1, n / Math.max(1e-9, gauge.capacity)) + '%';
+  return (
+    <div className="line-level" data-alarm={after > gauge.capacity + 1e-9}>
+      <span>
+        <span>
+          {projectedBalance(gauge.amount,gauge.slot==='fuel')}
+          {unit}
+        </span>
+        <ArrowRight size={14} aria-hidden />
+        <strong>
+          {projectedBalance(after,gauge.slot==='fuel')} / {precise(gauge.capacity)}
+          {unit}
+        </strong>
+      </span>
+      <div>
+        <i style={{ width: pct(after) }} />
+        <b style={{ width: pct(gauge.amount) }} />
+      </div>
+    </div>
+  );
+}
+
+export function SupplyLine({ ship, fleet, refresh, feedback }: Completion & { fleet: ShipView[] }) {
+  const [recipient, to] = useState(ship.id);
+  const [selected, choose] = useState<ResourceId>();
+  const [amount, adjust] = useState('1');
+  const [busy, wait] = useState(false);
+  const stopped = fleet.filter((s) => canServe(s) && insideServiceRange(s, ship));
+  const vessels = stopped
+    .map((v) => ({
+      vessel: v,
+      matches: Object.keys(ship.cargo)
+        .filter(isExchangeResource)
+        .filter((key) => ship.cargo[key]! > 0 && reserveGauge(v, key)),
+    }))
+    .filter((v) => v.matches.length);
+  if (!canServe(ship) || !vessels.length) return null;
+  const chosen =
+    vessels.find((v) => v.vessel.id === recipient) ?? (recipient === ship.id ? vessels[0] : undefined);
+  const dest = chosen?.vessel;
+  const match = chosen?.matches;
+  if (!dest || !match)
+    return (
+      <section className="line-desk">
+        <p>Recipient out of range.</p>
+        <button type="button" onClick={() => to(ship.id)}>
+          Check nearby ships
+        </button>
+      </section>
+    );
+  const key = selected && match.includes(selected) ? selected : match[0]!;
+  const gauge = reserveGauge(dest, key)!;
+  const limit = Math.min(ship.cargo[key]!, gauge.room);
+  const tons = Number(amount);
+  const valid = validExchangeQuantity(tons) && tons <= limit && limit > 0;
+  async function pump() {
+    if (busy || !valid || !dest) return;
+    wait(true);
+    try {
+      const result = await api.transferStores(ship.id, { shipId: dest.id, resource: key, tons });
+      feedback(
+        'Transfer complete · ' +
+          dest.name +
+          ' · ' +
+          precise(result.after) +
+          (result.slot === 'fuel' ? ' u ' : ' T ') +
+          result.slot,
+      );
+      await refresh();
+    } catch (error) {
+      feedback((error as ApiError).message ?? 'Line closed. Recheck the two ships.');
+    } finally {
+      wait(false);
+    }
+  }
+  return (
+    <section aria-label="Supply line" className="line-desk">
+      <strong>
+        <Fuel size={15} /> Supply line <Indicator on={valid} />
+      </strong>
+      <label>
+        Receiver
+        <select
+          value={dest.id}
+          disabled={busy}
+          onChange={(e) => {
+            to(e.target.value);
+            choose(undefined);
+            adjust('1');
+          }}
+        >
+          {vessels.map(({ vessel: v }) => (
+            <option key={v.id} value={v.id}>
+              {v.id === ship.id ? 'This ship · ' : ''}
+              {v.name}
+              {v.id !== ship.id ? ' · ' + Math.hypot(v.x - ship.x, v.y - ship.y).toFixed(2) + ' pc' : ''}
+            </option>
+          ))}
+        </select>
+      </label>
+      <div className="line-freight">
+        {match.map((res) => (
+          <button
+            type="button"
+            aria-pressed={key === res}
+            key={res}
+            disabled={busy}
+            onClick={() => {
+              choose(res);
+              adjust('1');
+            }}
+          >
+            <ResourceIcon resource={res} size={38} />
+            <span>
+              {name(res)}
+              <small>{precise(ship.cargo[res] ?? 0)} T</small>
+            </span>
+          </button>
+        ))}
+      </div>
+      <Receiving gauge={gauge} tons={tons} />
+      <QuantityControl
+        amount={amount}
+        setAmount={adjust}
+        limit={limit}
+        busy={busy}
+        title="Supply amount"
+      />
+      <button type="button" disabled={!valid || busy} className="chart-key chart-key--hot" onClick={pump}>
+        {busy
+          ? 'Pumping…'
+          : limit <= 0
+            ? 'Reservoir full'
+            : !valid
+              ? 'Adjust quantity'
+              : 'Pump into ' + gauge.slot + ' ' + (gauge.slot === 'fuel' ? 'tank' : 'stores')}
+      </button>
+    </section>
+  );
+}
+
+interface Quote {
+  resource: ResourceId;
+  tender: ResourceId;
+  price: number;
+  sellT: number;
+  buyT: number;
+  after: number;
+  stores: boolean;
+  fee: string;
+  slot?: string;
+}
+function SupplyInvoice({
+  quote,
+  ship,
+  busy,
+  back,
+  order,
+}: {
+  quote: Quote;
+  ship: ShipView;
+  busy: boolean;
+  back: () => void;
+  order: () => void;
+}) {
+  const ref = useDialogFocus(() => {
+    if (!busy) back();
+  });
+  const unit = quote.slot === 'fuel' ? ' u' : ' T';
+  return createPortal(
+    <div
+      className="crew-overlay"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget && !busy) back();
+      }}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        tabIndex={-1}
+        ref={ref}
+        className="course-slip line-review"
+        aria-label="Review supplies"
+      >
+        <header>
+          <div>
+            <span className="atg-kicker">Orbital hospitality</span>
+            <h2>Review supplies</h2>
+            <strong>{ship.name}</strong>
+          </div>
+          <ResourceIcon resource={quote.resource} size={86} />
+        </header>
+        <dl>
+          <dt>Destination</dt>
+          <dd>{quote.stores ? (quote.slot === 'fuel' ? 'Fuel tank' : 'Crew stores') : 'Cargo hold'}</dd>
+          <dt>Receive</dt>
+          <dd>
+            {quote.buyT} T · {name(quote.resource)}
+          </dd>
+          <dt>Unit price</dt>
+          <dd>
+            {quote.price} T · {name(quote.tender)}
+          </dd>
+          <dt>Pay at most</dt>
+          <dd>
+            {quote.fee} T · {name(quote.tender)}
+          </dd>
+          <dt>Estimated balance</dt>
+          <dd>
+            {projectedBalance(quote.after,quote.slot==='fuel')}
+            {unit}
+          </dd>
+        </dl>
+        <p>
+          Payment comes from the hold. A higher price cancels the order. The ship keeps using supplies
+          until delivery.
+        </p>
+        <p className="line-alert"><TransferAdvice /></p>
+        <footer>
+          <button type="button" disabled={busy} className="chart-key" onClick={back}>
+            Adjust quantity
+          </button>
+          <button type="button" disabled={busy} className="chart-key chart-key--hot" onClick={order}>
+            {busy ? 'Ordering…' : 'Confirm purchase'}
+          </button>
+        </footer>
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
+export function SupplyOrder({
+  ship,
+  offer,
+  world,
+  refresh,
+  feedback,
+}: Completion & { offer: Offers[number]; world: string }) {
+  const [amount, adjust] = useState('1');
+  const [direct, route] = useState(false);
+  const [draft, review] = useState<Quote>();
+  const [busy, wait] = useState(false);
+  const { sell, want, price, offerIndex, availableT } = offer;
+  if (!isExchangeResource(sell) || !isExchangeResource(want)) return null;
+  const gauge = reserveGauge(ship, sell);
+  const stores = direct && !!gauge;
+  const buyT = Number(amount);
+  const perTon = price * innatePriceMult(ship.accessories);
+  const sellT = buyT * price * innatePriceMult(ship.accessories);
+  const funds = ship.cargo[want] ?? 0;
+  const limit = Math.min(funds / perTon, availableT, stores ? gauge.room : Infinity);
+  const cargo = { ...ship.cargo, [want]: funds - sellT, [sell]: (ship.cargo[sell] ?? 0) + buyT };
+  const room =
+    stores || containersUsedTotal(cargo, ship.itemCargo, ship.vehicleContainers) <= ship.containers;
+  const canBuy = validExchangeQuantity(buyT) && buyT <= limit && sellT <= funds && room && canServe(ship);
+  const quote: Quote = {
+    resource: sell,
+    tender: want,
+    price: perTon,
+    buyT,
+    sellT,
+    after: stores ? gauge.amount + buyT : cargo[sell]!,
+    slot: stores ? gauge.slot : undefined,
+    stores,
+    fee: String(sellT),
+  };
+  async function order() {
+    if (!draft || busy) return;
+    wait(true);
+    try {
+      const result = await api.innateTrade(world, {
+        offerIndex,
+        shipId: ship.id,
+        buyT: draft.buyT,
+        stores: draft.stores,
+        expected: { sell: draft.resource, want: draft.tender, maxT: draft.sellT },
+      });
+      feedback(
+        'Hospitality honored · −' +
+          precise(result.paidT) +
+          ' T ' +
+          name(draft.tender) +
+          ' · +' +
+          precise(result.boughtT) +
+          ' T ' +
+          name(draft.resource),
+      );
+      await refresh();
+    } catch (error) {
+      feedback((error as ApiError).message ?? 'Supplier unavailable.');
+    } finally {
+      review(undefined);
+      wait(false);
+    }
+  }
+  return (
+    <div className="line-desk">
+      <strong>
+        <ResourceIcon resource={sell} size={36} />
+        {name(sell)} · {precise(availableT)} T on offer
+      </strong>
+      <span>
+        {precise(perTon)} T {name(want)} per tonne · {precise(funds)} T aboard
+      </span>
+      {gauge && (
+        <label className="line-route">
+          <Switch
+            checked={stores}
+            disabled={busy}
+            onChange={(e) => route(e.target.checked)}
+            aria-label={'Direct delivery · ' + name(sell)}
+          />
+          {stores ? (gauge.slot === 'fuel' ? 'Pump into tank' : 'Fill crew stores') : 'Deliver to hold'}
+        </label>
+      )}
+      {stores && <Receiving gauge={gauge} tons={buyT} />}
+      <QuantityControl
+        amount={amount}
+        setAmount={adjust}
+        limit={limit}
+        busy={busy}
+        title={'Buy ' + sell}
+      />
+      <button type="button" className="chart-key" disabled={!canBuy || busy} onClick={() => review(quote)}>
+        <Truck size={15} /> Buy
+      </button>
+      {(!room || !canBuy) && (
+        <span>
+          {!room
+            ? 'Insufficient cargo space.'
+            : limit === 0
+              ? 'Check payment and receiving capacity.'
+              : 'Check the quantity and ship status.'}
+        </span>
+      )}
+      {draft && (
+        <SupplyInvoice
+          ship={ship}
+          quote={draft}
+          busy={busy}
+          back={() => review(undefined)}
+          order={order}
+        />
+      )}
+    </div>
+  );
+}

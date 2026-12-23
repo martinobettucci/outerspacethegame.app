@@ -1,3 +1,5 @@
+/** @verifies docs/BACKLOG.md#O4 | docs/COMBAT.md §10–10.1 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17 | docs/MANUAL_PLAN.md §10 */
+/** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–3 | docs/DAT.md §14 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §1/§19 */
 /** @verifies This test file verifies: docs/MASTER_PLAN.md §W7 (reste : bâtiments en usinage partiel); JOURNAL 2026-07-22 (plan W7-bâtiments persisté); docs/SCHEMA.md (migration 040). */
 /**
  * Intégration W7-bâtiments — usinage partiel du PLACEMENT et de la
@@ -15,7 +17,7 @@ import { BUILDINGS } from '@atg/shared';
 import { processDueEvents } from '../../src/sim/events.js';
 import { baseHandlers } from '../../src/sim/handlers.js';
 import { registerPlayer } from '../../src/services/players.js';
-import { demolishBuilding, placeBuilding } from '../../src/services/planets.js';
+import { demolishBuilding, placeBuilding,levelUpBuilding,planetDetail } from '../../src/services/planets.js';
 import { createTestPool } from './helpers.js';
 
 let pool: pg.Pool;
@@ -52,8 +54,14 @@ async function setStock(resource: string, tons: number): Promise<void> {
 
 async function drainSteps(maxLoops = 80): Promise<void> {
   for (let i = 0; i < maxLoops; i++) {
-    await new Promise((r) => setTimeout(r, 40));
-    await processDueEvents(pool, handlers);
+    // Observe the next deadline, including submillisecond scaled orders,
+    // instead of sleeping through an unbounded number of retries.
+    const { rows: [edge] } = await pool.query(
+      `SELECT min(due_at) AS instant FROM events WHERE processed_at IS NULL
+         AND kind IN ('work_step', 'construction_complete')`,
+    );
+    if (!edge.instant) return;
+    await processDueEvents(pool, handlers, { nowMs: edge.instant.getTime() });
     const { rows } = await pool.query(
       `SELECT count(*)::int AS n FROM events
        WHERE processed_at IS NULL
@@ -141,7 +149,7 @@ describe('W7-bâtiments — usinage partiel', () => {
     );
     expect(b1[0].status).toBe('constructing');
     const paidSoFar = Number(b1[0].config.investedPaid?.[res] ?? 0);
-    expect(paidSoFar).toBeGreaterThan(0);
+    expect(paidSoFar).toBeCloseTo(cost[res]! * 5 / 20, 6);
     expect(paidSoFar).toBeLessThan(cost[res]!);
     const d = await demolishBuilding(pool, owner, starter, r.buildingId, FAST);
     // Remboursement : 50 % du DÉJÀ-payé uniquement (PATCH 10-4).
@@ -153,4 +161,24 @@ describe('W7-bâtiments — usinage partiel', () => {
     );
     expect(o2.length).toBe(0); // ordre annulé
   });
+it('withholds armour until all bills clear, including damage while stalled',async()=>{
+   const {rows:[site]}=await pool.query(
+     `INSERT INTO buildings(body_id,key,level,status,workforce,combat_hp,tile_index)
+        VALUES ($1,'depot',1,'active',0,100,3),($1,'depot',2,'active',0,NULL,4) RETURNING id`,[starter]);
+   const price=BUILDINGS.depot.levelUpCost[0]! as Record<string,number>;
+   for(const resource of Object.keys(price))await setStock(resource,0);
+   const detail=async()=> (await planetDetail(pool,owner,starter)).buildings.find(b=>b.id===site.id)!;
+   await levelUpBuilding(pool,owner,starter,site.id,FAST);
+   await drainSteps(5);
+   expect((await detail())).toMatchObject({level:1,upgradeTo:2,status:'constructing',condition:{maxHp:1500,hp:100}});
+   expect((await pool.query("SELECT steps_done FROM work_orders WHERE payload->>'buildingId'=$1",[site.id])).rows[0].steps_done).toBe(0);
+   await pool.query("UPDATE buildings SET combat_hp=80,incident_at=now(),condition_revision=condition_revision+1 WHERE id=$1",[site.id]);
+   for(const [resource,tons] of Object.entries(price))await setStock(resource,tons*0.955);
+   await drainSteps(23);
+   expect(await detail()).toMatchObject({level:1,upgradeTo:2,status:'constructing',condition:{hp:80}});
+   expect((await pool.query("SELECT steps_done FROM work_orders WHERE payload->>'buildingId'=$1",[site.id])).rows[0].steps_done).toBe(19);
+   for(const [resource,tons] of Object.entries(price))await setStock(resource,tons);
+   await drainSteps();
+   expect(await detail()).toMatchObject({level:2,upgradeTo:null,status:'active',condition:{hp:1580,maxHp:3000,repairOre:8}});
+ });
 });

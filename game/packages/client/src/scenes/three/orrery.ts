@@ -1,0 +1,405 @@
+/** @spec docs/BACKLOG.md#O1 | docs/OVERHAUL.md §O1.1–O1.2/§O6.9 | docs/ASSET_PIPELINE.md §10.6 | docs/DESIGN_SYSTEM_APP.md §14.14 | docs/GAME_BOOK.md §17/26 | docs/MANUAL_PLAN.md §10 */
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.5 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
+/** @spec docs/BACKLOG.md#O1 | docs/ASSET_PIPELINE.md §10.5 | docs/DESIGN_SYSTEM_APP.md §14.7–§14.8 | docs/DESIGN_GUIDE.md §3.2-v2 | docs/MANUAL_PLAN.md §4 */
+/** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O2 | docs/DESIGN_SYSTEM_APP.md §14.8 | docs/DESIGN_GUIDE.md §3.2-v2/§3.4 | docs/GAME_BOOK.md §9/§10 | docs/MANUAL_PLAN.md §4 */
+import { aperture } from './aperture';
+/** @spec docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.6–§14.7 | docs/OVERHAUL.md §O6.7 | docs/MANUAL_PLAN.md §6 */
+/** @spec docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.3–§14.5 | docs/OVERHAUL.md §O1 | docs/ASSET_PIPELINE.md §10 | docs/MANUAL_PLAN.md §10 */
+/** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
+import * as T from 'three';
+import type { GalaxyBody, DerelictView, JunkFieldView, ShipView, StargateView } from '../../api';
+import { celestial, nearestSun } from './celestials';
+import { gateState } from './gate';
+import {
+  stationLeaders,
+  interpolatedShip,
+  chartLabels,
+  frameHeight,
+  prepareChart,
+  type ChartLabel,
+} from './chartLayout';
+import { markerSignature, navigationAids, shipMarker, type Footprint } from './chartTraffic';
+import { deepSky } from './deepSky';
+import { disposeTree, lights } from './atelier';
+import { Picture } from './picture';
+import type { PlanView } from './orbit';
+import { SurfaceLibrary } from './surfaces';
+
+export type ChartPick = { x: number; y: number; body?: GalaxyBody; ship?: ShipView };
+export interface ChartActions {
+  pick: (what: ChartPick) => void;
+  update: (labels: ChartLabel[], pose: PlanView) => void;
+  cancel: () => void;
+  release: () => void;
+}
+
+export function createChart(mount: HTMLElement, initial: GalaxyBody[], actions: ChartActions) {
+  const scene = new T.Scene(),
+    rig = prepareChart(initial, mount.clientWidth / Math.max(1, mount.clientHeight));
+  const renderer = new T.WebGLRenderer({ powerPreference: 'high-performance' });
+  renderer.setClearColor(0x040713);
+  const surface = renderer.domElement;
+  surface.tabIndex = 0;
+  surface.setAttribute(
+    'aria-label',
+    'Interactive galaxy map. Arrows pan. Shift and arrows rotate or tilt. Plus and minus zoom. Home resets the view. Enter or Space selects the centre.',
+  );
+  mount.append(surface);
+  const pref = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let last = 0,
+    id = 0,
+    stopped = false,
+    dirty = true;
+  const invalidate = () => {
+    dirty = true;
+  };
+  const cloudsReady = { value: false };
+  const clouds = new T.TextureLoader().load(
+    '/generated/cirrus.webp',
+    () => {
+      if (!stopped) {
+        cloudsReady.value = true;
+        invalidate();
+      }
+    },
+    undefined,
+    () => {
+      /* Procedural weather remains available during an outage. */
+    },
+  );
+  clouds.wrapS = clouds.wrapT = T.MirroredRepeatWrapping;
+  clouds.userData.library = true;
+  const weather = { map: clouds, loaded: cloudsReady };
+  let passage: {
+    from: string;
+    to: string;
+    started: number;
+    effects: ReturnType<typeof aperture>[];
+  } | null = null;
+  function endPassage() {
+    if (!passage) return;
+    for (const effect of passage.effects) disposeTree(effect.mesh);
+    passage = null;
+  }
+  function transit(from: string, to: string) {
+    endPassage();
+    if (stopped || pref.matches || !aids.stationAt(from)) return;
+    const effects = [aperture(false)];
+    // The local button never supplies a position for an unseen exit.
+    if (aids.stationAt(to)) effects.push(aperture(true));
+    for (const effect of effects) scene.add(effect.mesh);
+    passage = { from, to, started: performance.now(), effects };
+    invalidate();
+  }
+  function advancePassage(now: number) {
+    if (!passage) return;
+    const { from, to, started, effects } = passage;
+    if (pref.matches || now - started > 1450) {
+      endPassage();
+      return;
+    }
+    let lit = false;
+    for (const [index, glow] of effects.entries()) {
+      const at = aids.stationAt(index === 0 ? from : to);
+      if (!at) {
+        glow.mesh.visible = false;
+        continue;
+      }
+      glow.mesh.position.copy(at);
+      glow.mesh.scale.setScalar(T.MathUtils.clamp(17 * rig.scale, 54, 232) / rig.scale);
+      if (glow.update((now - started) / 1000)) lit = true;
+    }
+    if (!lit) endPassage();
+  }
+  const picture = new Picture(
+    renderer,
+    { bloom: 0.28, exposure: 0.91, contact: 0, samples: 2 },
+    invalidate,
+  );
+  const material = new SurfaceLibrary(scene, invalidate);
+  const sky = deepSky(scene, invalidate);
+  const { sun, rim } = lights(scene);
+  sun.intensity = 2.19;
+  rim.intensity = 1.61;
+  let bodies: GalaxyBody[] = [],
+    ships: ShipView[] = [],
+    formation = stationLeaders([]),
+    junk: JunkFieldView[] = [],
+    wrecks: DerelictView[] = [],
+    gates: StargateView[] = [];
+  let aids = navigationAids([], [], [], []);
+  scene.add(aids);
+  let selected: string | null = null,
+    active: string | undefined,
+    targeting = false;
+  let tracking = false,
+    gateProgress = '';
+  let positionsDirty = true;
+  let lastCenter = { x: rig.view.x, z: rig.view.z };
+  function release() {
+    if (!tracking || targeting) return;
+    tracking = false;
+    actions.release();
+  }
+  function follow() {
+    if (!tracking || !active || targeting) return;
+    const vessel = ships.find((ship) => ship.id === active);
+    if (!vessel) return;
+    const course = formation.leaders.get(vessel.id) ?? vessel;
+    const p = interpolatedShip(course, Date.now());
+    if (p.x === rig.view.x && p.y === rig.view.z) return;
+    // Avoid rebuilding and publishing identical labels at the display
+    // refresh rate on long flights. Always align the final resting point.
+    if (course.mission && Math.hypot(p.x - rig.view.x, p.y - rig.view.z) * rig.scale < 0.45) return;
+    rig.focus(p.x, p.y);
+    layout();
+  }
+  const markers = new Map<string, ReturnType<typeof shipMarker>>();
+  let worlds: ReturnType<typeof celestial>[] = [];
+  const hosts = new Map<string, GalaxyBody>();
+  let obstacles: Footprint[] = [];
+  function layout() {
+    positionsDirty = true;
+    lastCenter = { x: rig.view.x, z: rig.view.z };
+    const labels = chartLabels(rig, bodies, selected);
+    actions.update(labels, { ...rig.view });
+    obstacles = worlds.map((w) => ({
+      ...rig.project(w.root.position.x, w.root.position.z),
+      r: w.radius * rig.scale,
+    }));
+    for (const label of labels)
+      obstacles.push({ x: label.x, y: label.y + label.lift + 14, r: label.owned ? 41 : 30 });
+    invalidate();
+  }
+  function frame(w: number, h: number) {
+    const shift = targeting
+      ? 0
+      : active
+        ? Math.min(206, Math.max(172, window.innerWidth * 0.13))
+        : selected
+          ? -162
+          : 0;
+    rig.resize(w, h, Math.min(w / 138, h / frameHeight), shift, 0);
+  }
+  function resize() {
+    const w = mount.clientWidth,
+      h = mount.clientHeight;
+    if (!w || !h) return;
+    const density = Math.min(window.devicePixelRatio, 1.65, Math.sqrt(4_000_000 / (w * h)));
+    renderer.setPixelRatio(density);
+    renderer.setSize(w, h);
+    frame(w, h);
+    layout();
+  }
+  function populate(
+    next: GalaxyBody[],
+    fleet: ShipView[],
+    scrap: JunkFieldView[],
+    dead: DerelictView[],
+    links: StargateView[],
+  ) {
+    const changed = bodies !== next;
+    const stamp = links.map((g) => gateState(g, Date.now())).join();
+    if (changed || junk !== scrap || wrecks !== dead || links !== gates || stamp !== gateProgress) {
+      gateProgress = stamp;
+      disposeTree(aids);
+      junk = scrap;
+      wrecks = dead;
+      gates = links;
+      aids = navigationAids(next, scrap, dead, links);
+      material.finish(aids);
+      scene.add(aids);
+    }
+    if (changed) {
+      for (const world of worlds) disposeTree(world.root);
+      bodies = next;
+      const suns = bodies.filter((b) => b.bodyType === 'star');
+      hosts.clear();
+      worlds = bodies.map((b) => {
+        const w = celestial(b, b.bodyType === 'planet' ? nearestSun(b, suns) : undefined, weather);
+        scene.add(w.root);
+        hosts.set(b.id, b);
+        return w;
+      });
+      layout();
+    }
+    positionsDirty = true;
+    formation = stationLeaders(fleet);
+    ships = formation.ordered;
+    const ids = new Set(fleet.map((s) => s.id));
+    for (const [id, m] of markers)
+      if (!ids.has(id)) {
+        disposeTree(m.root);
+        markers.delete(id);
+      }
+    for (const s of fleet) {
+      const old = markers.get(s.id);
+      const fine = fleet.length <= 8;
+      if (old?.signature === markerSignature(s) + fine) continue;
+      if (old) disposeTree(old.root);
+      const marker = shipMarker(s, fine, old?.engine);
+      scene.add(marker.root);
+      material.finish(marker.root);
+      markers.set(s.id, marker);
+    }
+    invalidate();
+  }
+
+  function tickShips() {
+    if (!positionsDirty && !ships.some((s) => s.mission)) return;
+    positionsDirty = false;
+    const at = Date.now(),
+      positions = new Map<string, number>(),
+      occupied = obstacles.slice();
+    aids.layOut(rig, occupied);
+    for (const s of ships) {
+      const leader = formation.leaders.get(s.id);
+      const course = leader ?? s;
+      const anchor = hosts.get(course.dockedBodyId ?? course.hoverBodyId ?? '');
+      const key = anchor?.id ?? course.x + '-' + course.y;
+      const i = positions.get(key) ?? 0;
+      positions.set(key, i + 1);
+      markers
+        .get(s.id)
+        ?.tick(rig, at, s, i, occupied, anchor, active, leader, leader && markers.get(leader.id)?.hit);
+      if (s.id === active && course.mission) {
+        const position = interpolatedShip(course, at);
+        for (const node of scene.children) {
+          if (node.name === 'reserve-orbit-' + s.id) node.position.set(position.x, 0.6, position.y);
+        }
+      }
+    }
+  }
+
+  function render(now: number) {
+    if (stopped) return;
+    id = requestAnimationFrame(render);
+    if (document.hidden || surface.hidden) return;
+    const motion = !pref.matches;
+    if (!dirty && now - last < (motion ? 1000 / 40 : ships.some((s) => s.mission) ? 250 : Infinity))
+      return;
+    follow();
+    dirty = false;
+    last = now;
+    const seconds = motion ? now * 0.001 : 0;
+    aids.animate(seconds);
+    sky.tick(rig, seconds, renderer.getPixelRatio());
+    for (const w of worlds) w.tick(rig.camera, seconds, rig.scale * renderer.getPixelRatio());
+    const sweep = scene.getObjectByName('tele-scan-sweep');
+    if (sweep) sweep.rotation.z = seconds * 0.84;
+    tickShips();
+    const at = Date.now();
+    for (const s of ships) markers.get(s.id)?.pose(s, formation.leaders.get(s.id), at, seconds, !motion);
+    advancePassage(now);
+    picture.draw(scene, rig.camera, now);
+  }
+  const motion = () => invalidate();
+  pref.addEventListener('change', motion);
+  const observer = new ResizeObserver(resize);
+  observer.observe(mount);
+
+  function pick(px: number, py: number) {
+    const at = rig.ground(px, py);
+    const result: ChartPick = { x: at.x, y: at.z };
+    let best = Infinity;
+    for (const [i, w] of worlds.entries()) {
+      const b = bodies[i]!;
+      const p = rig.project(b.x, b.y);
+      const d = Math.hypot(px - p.x, py - p.y);
+      if (d < best && d <= Math.max(10, w.radius * rig.scale)) {
+        best = d;
+        result.body = b;
+      }
+    }
+    if (!targeting) result.body ??= aids.contactAt(px, py);
+    if (!targeting && ships.length) {
+      // Hit-test the displayed frame. Pointer motion must not run a
+      // second layout, advance transit or shift a berth between frames.
+      best = Infinity;
+      for (const s of ships) {
+        const hit = markers.get(s.id)!.hit;
+        const d = Math.hypot(px - hit.x, py - hit.y);
+        if (d <= hit.r && d < best) {
+          best = d;
+          result.ship = s;
+        }
+      }
+    }
+    return result;
+  }
+  function manualLayout() {
+    if (rig.view.x !== lastCenter.x || rig.view.z !== lastCenter.z) release();
+    layout();
+  }
+  const detach = rig.attach(surface, manualLayout, {
+    select: (x, y) => actions.pick(pick(x, y)),
+    hover: (x, y) => {
+      const found = pick(x, y);
+      surface.style.cursor = targeting ? 'crosshair' : found.body || found.ship ? 'pointer' : 'grab';
+      surface.title = found.ship?.name ?? found.body?.name ?? '';
+    },
+    leave: () => {
+      surface.style.cursor = targeting ? 'crosshair' : '';
+    },
+  });
+  const keyboard = (e: KeyboardEvent) => {
+    if (e.ctrlKey || e.altKey || e.metaKey || e.defaultPrevented) return;
+    if (e.key === 'Escape') actions.cancel();
+    else if (e.key === 'Enter' || e.key === ' ') {
+      // A keyboard free-flight order uses the precise centre coordinate.
+      actions.pick(targeting ? { x: rig.view.x, y: rig.view.z } : pick(rig.width / 2, rig.height / 2));
+    } else return;
+    e.preventDefault();
+    e.stopPropagation();
+  };
+  surface.addEventListener('keydown', keyboard);
+  resize();
+  id = requestAnimationFrame(render);
+  return {
+    scene,
+    rig,
+    populate,
+    transit,
+    invalidate,
+    select(body: string | null, ship: string | undefined, aim: boolean, lock: boolean) {
+      tracking = lock;
+      selected = body;
+      active = ship;
+      targeting = aim;
+      frame(rig.width, rig.height);
+      follow();
+      surface.style.cursor = aim ? 'crosshair' : '';
+      if (aim && !document.querySelector('[aria-modal=true]')) surface.focus({ preventScroll: true });
+      layout();
+    },
+    focus(point: { x: number; y: number }) {
+      rig.focus(point.x, point.y);
+      layout();
+    },
+    key(name: string) {
+      rig.key(name);
+      manualLayout();
+    },
+    zoom(value: number) {
+      rig.set({ zoom: value });
+      layout();
+    },
+    dispose() {
+      stopped = true;
+      cancelAnimationFrame(id);
+      observer.disconnect();
+      pref.removeEventListener('change', motion);
+      surface.removeEventListener('keydown', keyboard);
+      detach();
+      endPassage();
+      clouds.dispose();
+      sky.dispose();
+      material.dispose();
+      picture.dispose();
+      disposeTree(scene);
+      renderer.dispose();
+      renderer.forceContextLoss();
+      surface.remove();
+    },
+  };
+}

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.2–§O6.5 | docs/DAT.md §14 | docs/GAME_BOOK.md §15/§22 | docs/DESIGN_GUIDE.md §1/§3.2/§10.4 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P2.pop; docs/POP_V2_PLAN.md §BA–§BD; docs/GAME_BOOK.md §10; docs/DESIGN_GUIDE.md §3.2-v2. */
 /**
  * Population & Employment v2 — règles PURES (DESIGN_GUIDE §3.2-v2,
@@ -209,14 +210,16 @@ export function effectiveIllness(
 }
 
 /** dI/jour v2 : parabole de sur-cap − décroissance (×2 sans couverture médicale). */
+/** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §5 | docs/DESIGN_GUIDE.md §3.2/§4.1. */
 export function illnessDeltaV2(
   overRatio: number,
   illness: number,
   medicineUnavailable: boolean,
+  decayMultiplier = 1,
 ): number {
   const o = Math.max(0, overRatio);
   const growth = OVERCAP_ILLNESS_COEF * o * o * (medicineUnavailable ? 2 : 1);
-  return growth - 0.05 * illness;
+  return growth - 0.05 * illness * decayMultiplier;
 }
 
 /** Morts de maladie par jour (indice APRÈS réduction clinique). */
@@ -253,8 +256,9 @@ export function clockDeathsPerDay(
   pop: number,
   nowMs: number,
   deadlineMs: number,
+  timeScale=1,
 ): number {
-  const leftDays = Math.max((deadlineMs - nowMs) / 86_400_000, 1e-6);
+  const leftDays = Math.max((deadlineMs - nowMs)*timeScale / 86_400_000, 1e-6);
   return pop / leftDays;
 }
 

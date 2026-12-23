@@ -1,0 +1,272 @@
+/** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §9 | docs/DESIGN_GUIDE.md §18 | docs/MANUAL_PLAN.md §6 */
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
+import { projectedBalance } from './TransferAdvice';
+import { Switch } from '../components/Hardware';
+/** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1–§6 | docs/DESIGN_GUIDE.md §6, §11, §18 | docs/DESIGN_SYSTEM.md §6–§9 | docs/DESIGN_SYSTEM_APP.md §5, §5.1, §7–§9, §14 | docs/MANUAL_PLAN.md §5–§6 */
+import { useState } from 'react';
+import { Fuel } from 'lucide-react';
+import {
+  reserveGauge,
+  INNATE_TRADABLE,
+  innatePriceMult,
+  validExchangeQuantity,
+  validateInnateOffer,
+  type ExchangeParcel,
+  type InnateOffer,
+  type ResourceId,
+} from '@atg/shared';
+import { api } from '../api';
+import {
+  Balance,
+  Details,
+  Empty,
+  Flow,
+  Form,
+  Heading,
+  Quantity,
+  Resource,
+  ResourceSelect,
+} from './controls';
+import { cargoProblem, packAfter, post, resourceName, tonnes, useDesk, type Selected } from './desk';
+import { exchangeText as t } from './en';
+
+type Supply = NonNullable<Selected['hospitality']>[number];
+const terms = (offers: Supply[]) =>
+  offers.map(({ sell, want, price, keepFloorT }) => ({ sell, want, price, keepFloorT }));
+
+function EditSupplies({ current, index }: { current: Supply[]; index?: number }) {
+  const { port, local, review } = useDesk();
+  const offer = index === undefined ? undefined : current[index];
+  const choices = INNATE_TRADABLE.filter((r) => !current.some((s, i) => s.sell === r && i !== index));
+  const [sell, setSell] = useState<ResourceId>(offer?.sell ?? choices[0]!);
+  const [want, setWant] = useState<ResourceId>(offer?.want ?? 'ore');
+  const [price, setPrice] = useState(String(offer?.price ?? 1));
+  const [floor, setFloor] = useState(String(offer?.keepFloorT ?? 0));
+  const next: InnateOffer = { sell, want, price: Number(price), keepFloorT: Number(floor) };
+  const changed = terms(current);
+  changed[index ?? changed.length] = next;
+  const reason = sell === want ? t.choosePair : validateInnateOffer(next) ? t.tooSmall : '';
+  return (
+    <Form
+      onSubmit={() =>
+        review({
+          title: t.host,
+          rows: [
+            [t.port, port.name],
+            [t.input, <Resource id={want} amount={next.price} />],
+            [t.payout, <Resource id={sell} amount={1} />],
+            [t.floor, tonnes(next.keepFloorT)],
+          ],
+          note: t.floorNote,
+          confirm: t.update,
+          done: t.hospitalityDone,
+          execute: () => api.setInnateOffers(port.id, changed),
+        })
+      }
+      reason={reason}
+      label={t.review}
+      footnote={t.floorNote}
+    >
+      <div className="ex-fields">
+        <ResourceSelect
+          label={t.payout}
+          value={sell}
+          choices={choices}
+          onChange={setSell}
+          stock={local.stock}
+        />
+        <ResourceSelect label={t.input} value={want} onChange={setWant} />
+        <Quantity label={t.floor} value={floor} min={0} onChange={setFloor} />
+        <Quantity label={t.costPer} value={price} onChange={setPrice} />
+      </div>
+      <Flow
+        origin={t.input}
+        destination={t.payout}
+        from={<Resource id={want} amount={next.price} />}
+        to={<Resource id={sell} amount={1} />}
+      />
+    </Form>
+  );
+}
+
+function BuySupplies({ supply, index }: { supply: Supply; index: number }) {
+  const { port, ship, review } = useDesk();
+  const [amount, setAmount] = useState('1');
+  const [direct, route] = useState(false);
+  const buyT = Number(amount);
+  const { sell, want, price, availableT } = supply;
+  const multiplier = innatePriceMult(ship?.hull.accessories ?? []);
+  const maxT = buyT * price * multiplier;
+  const give: ExchangeParcel = { kind: 'resource', key: want, tons: maxT };
+  const get: ExchangeParcel = { kind: 'resource', key: sell, tons: buyT };
+  const available = ship?.cargo[want] ?? 0;
+  const gauge = ship ? reserveGauge(ship.reserves, sell) : null;
+  const stores = direct && gauge != null;
+  const receipt = stores ? undefined : get;
+  const maxDelivery = Math.min(
+    availableT,
+    available / (price * multiplier),
+    stores ? gauge.room : Infinity,
+  );
+  const reason =
+    !validExchangeQuantity(buyT) || buyT > availableT || !Number.isFinite(maxT)
+      ? t.tooSmall
+      : stores && buyT > gauge.room
+        ? 'This transfer would overfill the reservoir.'
+        : cargoProblem(ship, give, receipt);
+  const after = ship ? packAfter(ship, give, receipt) : 0;
+  return (
+    <Form
+      label={t.review}
+      reason={reason}
+      onSubmit={() =>
+        review({
+          title: t.host,
+          transfer: true,
+          rows: [
+            [t.port, port.name],
+            [t.vessel, ship?.name],
+            [t.pay, <Resource id={want} amount={maxT} />],
+            [t.receive, <Resource id={sell} amount={buyT} />],
+            ['Destination', stores ? t.destinationNames[gauge.target] : t.destinationNames.cargo],
+            ['Price ceiling', String(maxT) + ' T ' + resourceName(want)],
+            [
+              'Estimated balance',
+              stores
+                ? projectedBalance(gauge.amount+buyT,gauge.slot==='fuel') + (gauge.slot === 'fuel' ? ' u' : ' T')
+                : tonnes((ship?.cargo[sell] ?? 0) + buyT),
+            ],
+            [t.capacity, `${after} / ${ship?.capacity}`],
+          ],
+          confirm: t.purchase,
+          done: t.filled,
+          execute: () =>
+            post('supply', {
+              bodyId: port.id,
+              shipId: ship?.id,
+              offerIndex: index,
+              buyT,
+              stores,
+              expected: { sell, want, maxT },
+            }),
+        })
+      }
+    >
+      {gauge && (
+        <label className="line-route">
+          <Switch
+            checked={stores}
+            onChange={(e) => route(e.target.checked)}
+            aria-label={'Direct delivery · ' + resourceName(sell)}
+          />
+          {stores ? t.destinationNames[gauge.target] : t.destinationNames.cargo}
+        </label>
+      )}
+      {stores && (
+        <Balance
+          label={t.destinationNames[gauge.target]}
+          used={gauge.amount + buyT}
+          max={gauge.capacity}
+        />
+      )}
+      <Quantity
+        label={`${t.receive} · ${resourceName(sell)} (T)`}
+        value={amount}
+        onChange={setAmount}
+        fill={Math.floor(maxDelivery * 1e6) / 1e6}
+        hint={`${t.available} · ${tonnes(availableT)} ${resourceName(sell)}`}
+      />
+      <Flow from={<Resource id={want} amount={maxT} />} to={<Resource id={sell} amount={buyT} />} />
+      <Details rows={[[t.availableHold, <Resource id={want} amount={available} />]]} />
+      {ship && <Balance label={t.capacity} used={after} max={ship.capacity} />}
+    </Form>
+  );
+}
+
+export function Hospitality() {
+  const { local, port, ship, open, review } = useDesk();
+  const offers = local.hospitality;
+  if (!offers) return <Empty icon={Fuel} title={t.host} message={t.hospitalityNote} />;
+  const price = port.own ? 1 : innatePriceMult(ship?.hull.accessories ?? []);
+  const remove = (index: number) => {
+    const original = offers[index]!;
+    review({
+      title: t.removeOffer,
+      rows: [
+        [t.port, port.name],
+        [t.payout, <Resource id={original.sell} amount={1} />],
+        [t.input, <Resource id={original.want} amount={original.price} />],
+      ],
+      dangerous: true,
+      confirm: t.removeOffer,
+      done: t.hospitalityDone,
+      execute: () => api.setInnateOffers(port.id, terms(offers.filter((_, i) => i !== index))),
+    });
+  };
+  return (
+    <>
+      <Heading
+        title={t.host}
+        icon={Fuel}
+        side={
+          port.own &&
+          offers.length < INNATE_TRADABLE.length && (
+            <button
+              type="button"
+              className="ex-action ex-primary"
+              onClick={() => open(t.supply, <EditSupplies current={offers} />)}
+            >
+              {t.supply}
+            </button>
+          )
+        }
+      >
+        {t.hospitalityNote}
+      </Heading>
+      {!offers.length && <p className="ex-hint">{t.noSupply}</p>}
+      <div className="ex-tiles">
+        {offers.map((offer, i) => (
+          <article className="ex-card" key={offer.sell}>
+            <Flow
+              from={<Resource id={offer.want} amount={offer.price * price} />}
+              to={<Resource id={offer.sell} amount={1} />}
+              origin={port.own ? t.input : t.pay}
+              destination={port.own ? t.payout : t.receive}
+            />
+            <Details
+              rows={[
+                [t.visitorOffer, tonnes(offer.availableT)],
+                [t.floor, tonnes(offer.keepFloorT)],
+              ]}
+            />
+            <div className="ex-actions">
+              {port.own ? (
+                <>
+                  <button
+                    type="button"
+                    className="ex-action"
+                    onClick={() => open(t.change, <EditSupplies current={offers} index={i} />)}
+                  >
+                    {t.change}
+                  </button>
+                  <button type="button" className="ex-action ex-critical" onClick={() => remove(i)}>
+                    {t.removeOffer}
+                  </button>
+                </>
+              ) : (
+                <button
+                  type="button"
+                  className="ex-action ex-primary"
+                  disabled={!ship?.capacity || !offer.availableT}
+                  onClick={() => open(t.purchase, <BuySupplies supply={offer} index={i} />)}
+                >
+                  {t.purchase}
+                </button>
+              )}
+            </div>
+          </article>
+        ))}
+      </div>
+    </>
+  );
+}

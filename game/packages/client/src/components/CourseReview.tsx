@@ -1,0 +1,354 @@
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.5 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §13 | docs/DESIGN_GUIDE.md §8.1 | docs/GAME_BOOK.md §12 | docs/MANUAL_PLAN.md §4 */
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §12 | docs/DESIGN_GUIDE.md §8.1–8.4 | docs/OVERHAUL.md §O6.5 | docs/DAT.md §14 */
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–9 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
+/** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
+import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { ArrowLeft, ArrowRight, Crosshair, Fuel, Orbit, Users } from 'lucide-react';
+import {
+  containersUsedTotal,
+  flightDrive,
+  fuelAndStores,
+  returnPassage,
+  GAME_DAY_SECONDS,
+  GRAVITY_SLING,
+  type InstalledUpgrades,
+  SURVIVAL_ALARM_FRACTION,
+  fleeAlarmFraction,
+  UNIVERSE_SIZE_PC,
+} from '@atg/shared';
+import { api, type GalaxyBody, type ShipView } from '../api';
+import { formatWallTime } from '../hooks/useGameClock';
+import { useAppState } from '../state';
+import { hullPortrait } from '../scenes/three/VesselStage';
+import { PassageRisk, settlementReadout } from './SettlementPanel';
+import { roundTripFuelSvg } from './fuelIndicator';
+import { duty } from './CrewBoard';
+import { useDialogFocus } from './useDialogFocus';
+
+import type { Beacon } from './Rendezvous';
+export type CourseTarget = { x: number; y: number; id?: string; beacon?: Beacon };
+
+export function flightReading(s: ShipView, bodies: GalaxyBody[], portStock = 0, now = Date.now()) {
+  const fit = {
+    hullCategory: s.hullCategory,
+    hullSize: s.hullSize,
+    containers: s.containers,
+    used: containersUsedTotal(s.cargo, s.itemCargo, s.vehicleContainers),
+    upgrades: s.upgrades as InstalledUpgrades,
+    accessories: s.accessories,
+    conversions: s.conversions,
+  };
+  const inRange = bodies.some(
+    (b) => b.bodyType === 'star' && Math.hypot(s.x - b.x, s.y - b.y) <= GRAVITY_SLING.windowPc,
+  );
+  const drive = flightDrive(fit, now, inRange);
+  if (!drive) return null;
+  return { ...drive, capacity: drive.tank, ...fuelAndStores(fit, drive, s, portStock) };
+}
+
+export function CourseReview({
+  ship,
+  fleet,
+  target,
+  expired,
+  bodies,
+  launch,
+  back,
+}: {
+  ship: ShipView;
+  fleet: ShipView[];
+  target: CourseTarget;
+  expired?: boolean;
+  bodies: GalaxyBody[];
+  launch: () => Promise<void>;
+  back: () => void;
+}) {
+  const [busy, setBusy] = useState(false);
+  const { me } = useAppState();
+  const focus = useDialogFocus(() => {
+    if (!busy) back();
+  });
+  const body = bodies.find((b) => b.id === target.id);
+  const guests = fleet.filter((o) => o.followShipId === ship.id);
+  const escorts = guests.filter((s) => s.status === 'hovering').length;
+  const passengers = guests.filter((s) => s.settlers > 0);
+  const loaded = ship.settlers > 0 || passengers.length > 0;
+  const enRoute =
+    ship.settlers > 0 &&
+    ship.followShipId &&
+    fleet.some((s) => s.id === ship.followShipId && s.status === 'transit');
+  const settlement = loaded && body ? settlementReadout(body) : null;
+  const port = bodies.find((b) => b.id === ship.dockedBodyId && b.owned && ship.tankU > 0);
+  const [reservoir, setReservoir] = useState<number | null>(null);
+  const [unknown, setUnknown] = useState(false);
+  useEffect(() => {
+    if (!port) return;
+    let live = true;
+    const load = () =>
+      api
+        .planet(port.id)
+        .then((p) => {
+          if (!live) return;
+          setReservoir(p.stock['fuel_' + ship.fuelType]?.amount ?? 0);
+          setUnknown(false);
+        })
+        .catch(() => {
+          if (live) setUnknown(true);
+        });
+    void load();
+    const id = setInterval(load, 5000);
+    return () => {
+      live = false;
+      clearInterval(id);
+    };
+  }, [port?.id, ship.fuelType]);
+  const leg = flightReading(ship, bodies, port ? (reservoir ?? 0) : 0);
+  if (!leg) return null;
+  const pc = Math.hypot(ship.x - target.x, ship.y - target.y);
+  const estimate = returnPassage(pc, leg);
+  const { outboundDays: duration, burn, arrivalFuel: left } = estimate;
+  const wall = (duration * GAME_DAY_SECONDS * 1000) / (me?.timeScale ?? 1);
+  const low = leg.crewDays !== null && leg.crewDays <= duration;
+  const coupled = ship.transfer || ship.anchoredProbeId;
+  const alarm = fleeAlarmFraction(ship.accessories, SURVIVAL_ALARM_FRACTION);
+  const loading = !!port && reservoir === null && !unknown;
+  const blocked = enRoute
+    ? 'Wait for the carrier to deliver its passengers before leaving.'
+    : expired
+      ? 'Contact lost or moved. Adjust the course to select a new position.'
+      : pc < 0.5
+        ? 'Choose a more distant point.'
+        : target.x < 0 || target.y < 0 || target.x >= UNIVERSE_SIZE_PC || target.y >= UNIVERSE_SIZE_PC
+          ? 'Outside the navigable sector.'
+          : ship.hullCategory === 'personal' && !body?.owned && !body?.ally
+            ? 'The Sovereign can visit only owned and allied worlds.'
+            : loaded && body?.bodyType !== 'planet'
+              ? 'Settlers require a planetary destination.'
+              : leg.crewDays === 0
+                ? 'Replenish food, water and oxygen before independent flight.'
+                : duty(ship) > ship.crewCount
+                  ? 'Fill the crew manifest before launch.'
+                  : coupled
+                    ? 'Disconnect the fuel line first.'
+                    : ship.installingItem || ship.morphingShield
+                      ? 'A refit is still in progress.'
+                      : !['docked', 'hovering', 'idle'].includes(ship.status)
+                        ? 'Waiting for clearance.'
+                        : loading
+                          ? 'Checking the local depot…'
+                          : !unknown && left < -1e-9
+                            ? 'Short by ' +
+                              (-left).toFixed(2) +
+                              ' u. Refuel or choose a closer destination.'
+                            : '';
+  return createPortal(
+    <div
+      className="crew-overlay"
+      onMouseDown={(e) => {
+        if (!busy && e.currentTarget === e.target) back();
+      }}
+    >
+      <div
+        role="dialog"
+        className="course-slip"
+        ref={focus}
+        tabIndex={-1}
+        aria-modal="true"
+        aria-labelledby="course-title"
+      >
+        <header>
+          <div>
+            <span className="atg-kicker">Navigation / Free flight</span>
+            <h2 id="course-title">Review course</h2>
+            <strong>
+              {ship.name} <ArrowRight size={14} /> {body?.name ?? target.beacon?.name ?? 'Deep space'}
+            </strong>
+          </div>
+          <img src={hullPortrait(ship)} width="137" height="88" alt="" />
+        </header>
+        <div className="course-console" data-powered={leg.capacity > 0}>
+          <dl>
+            <dt>
+              <Crosshair size={15} /> Target
+            </dt>
+            <dd>
+              {target.x.toFixed(2)} · {target.y.toFixed(2)} pc
+            </dd>
+            <dt>
+              <Orbit size={15} /> Distance
+            </dt>
+            <dd>{pc.toFixed(2)} pc</dd>
+            {settlement && (
+              <>
+                <dt>Settlement</dt>
+                <dd data-low={!settlement.ok && !body?.owned}>{settlement.label}</dd>
+              </>
+            )}
+            <dt>Speed · hold</dt>
+            <dd>
+              {leg.speed.toFixed(2)} pc/day · {Math.round(leg.hold * 100)}%
+            </dd>
+            {leg.armorWeight > 0 && (
+              <>
+                <dt>Armour · total load</dt>
+                <dd>
+                  +{Math.round(leg.armorWeight * 100)}% · {Math.round(leg.load * 100)}%
+                </dd>
+              </>
+            )}
+            <dt>Flight time</dt>
+            <dd>
+              {duration.toFixed(3)} d · {formatWallTime(wall)} real
+            </dd>
+            {leg.slingWear > 0 && (
+              <>
+                <dt>Gravity assist</dt>
+                <dd data-low>−{leg.slingWear.toFixed(2)} HP</dd>
+              </>
+            )}
+            {leg.crewDays !== null && (
+              <>
+                <dt>
+                  <Users size={15} /> Crew endurance
+                </dt>
+                <dd data-low={low}>
+                  {leg.crewDays.toFixed(2)} d · {leg.crewRange?.toFixed(1)} pc
+                </dd>
+                <dt>Food · water</dt>
+                <dd>
+                  {ship.survival.food.toFixed(2)} T · {ship.survival.water.toFixed(2)} T
+                </dd>
+                <dt>Oxygen</dt>
+                <dd>
+                  {ship.survival.oxygen == null
+                    ? 'Legacy manifest'
+                    : Number(ship.survival.oxygen.toPrecision(5)) + ' T'}
+                </dd>
+                <dt>Emergency return</dt>
+                <dd>{ship.fleeArmed ? 'Armed at ' + Math.round(alarm * 100) + '%' : 'Disarmed'}</dd>
+              </>
+            )}
+          </dl>
+          {leg.capacity > 0 && (
+            <div className="course-engine">
+              <dl>
+                {leg.capacity > 0 && (
+                  <>
+                    <dt>
+                      <Fuel size={15} /> Fuel at launch
+                    </dt>
+                    <dd>
+                      {leg.usable.toFixed(2)} / {leg.capacity} u
+                    </dd>
+                    {!!port && (
+                      <>
+                        <dt>Port refill</dt>
+                        <dd>
+                          {unknown
+                            ? 'Unknown'
+                            : loading
+                              ? 'Reading…'
+                              : '+' + leg.topUp.toFixed(2) + ' u ' + ship.fuelType}
+                        </dd>
+                      </>
+                    )}
+                    <dt>Launch burn</dt>
+                    <dd>{burn.toFixed(2)} u</dd>
+                    <dt>After launch</dt>
+                    <dd data-low={left < 0}>{Math.max(0, left).toFixed(2)} u</dd>
+                  </>
+                )}
+              </dl>
+              <div className="course-strip">
+                <div className="course-hardware">
+                  <img
+                    className="course-meter"
+                    src={
+                      'data:image/svg+xml;charset=utf-8,' +
+                      encodeURIComponent(
+                        roundTripFuelSvg({
+                          available: leg.usable,
+                          capacity: leg.capacity,
+                          outbound: burn,
+                          inbound: burn,
+                          width: 340,
+                        }),
+                      )
+                    }
+                    alt="Two-leg fuel estimate. The white stop marks fuel at departure. Red segments need more fuel."
+                  />
+                  <div className="course-route" data-low={!estimate.returnReady}>
+                    <span>
+                      {estimate.returnReady
+                        ? 'Return covered'
+                        : left < -1e-9
+                          ? 'Out of range'
+                          : 'Return shortfall'}
+                    </span>
+                    <strong>
+                      {estimate.fuelMargin < -1e-9 ? '−' : '+'}
+                      {Math.abs(estimate.fuelMargin).toFixed(2)} u
+                    </strong>
+                  </div>
+                  <p>Same load · normal thrust · {estimate.homeDays.toFixed(2)} d home</p>
+                  {estimate.crewMargin != null && (
+                    <p data-alert={estimate.crewMargin <= 0 || undefined}>
+                      Crew margin · {estimate.crewMargin >= 0 ? '+' : ''}
+                      {estimate.crewMargin.toFixed(2)} d · {leg.limiting} limits range
+                    </p>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+        {guests.length > 0 && (
+          <p>
+            Flying docks · {guests.length - escorts} berthed · {escorts} escorting
+            {escorts > 0 && ' · Only escorts share exposure to stellar fields.'}
+          </p>
+        )}
+        {passengers.map((s) => (
+          <div key={s.id}>
+            <strong>
+              {s.name} · {s.status === 'docked' ? 'Berthed' : 'Escort'}
+            </strong>
+            <PassageRisk count={s.settlers} risk={s.passengerRisk} />
+          </div>
+        ))}
+        {ship.settlers > 0 && <PassageRisk count={ship.settlers} risk={ship.passengerRisk} />}
+        {low && <p data-alert>Provisions do not cover the planned flight. Resupply before departure.</p>}
+        <p>Interception possible. Estimates exclude pickups, stasis and undiscovered fields.</p>
+        {target.beacon && !expired && (
+          <p className="course-fix">Fixed coordinates · No pursuit or automatic transfer on arrival.</p>
+        )}
+        {blocked && (
+          <p role="status" data-alert>
+            {blocked}
+          </p>
+        )}
+        <footer>
+          <button type="button" className="chart-key" disabled={busy} onClick={back}>
+            <ArrowLeft size={16} /> Adjust course
+          </button>
+          <button
+            type="button"
+            className="chart-key chart-key--hot"
+            disabled={busy || !!blocked}
+            onClick={() => {
+              if (busy || blocked) return;
+              setBusy(true);
+              void launch();
+            }}
+          >
+            {busy ? 'Transmitting…' : 'Launch'} <ArrowRight size={16} />
+          </button>
+        </footer>
+      </div>
+    </div>,
+    document.body,
+  );
+}

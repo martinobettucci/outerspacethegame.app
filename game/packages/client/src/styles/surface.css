@@ -1,0 +1,449 @@
+/** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
+.planet-scene {--panel:clamp(314px,24vw,380px)}
+.planet-scene .planet-stage::before{display:none}
+.planet-scene .planet-stage::after{
+  box-shadow:inset 0 0 32px #000b;
+  background:linear-gradient(to bottom,#0106184a,#08112500 28%,#071b2800 75%,#02081782);
+}
+.planet-scene .planet-canvas,.planet-scene .planet-tile-keyboard-layer{right:var(--panel)}
+.planet-canvas canvas{display:block;touch-action:none;cursor:grab}
+.planet-canvas canvas:active{cursor:grabbing!important}
+.planet-canvas canvas:focus-visible{outline:2px solid #ffc965;outline-offset:-3px}
+.planet-scene .planet-plaque{
+  inset:10px calc(var(--panel) + 10px) auto 10px;
+  min-height:46px;max-width:none;gap:10px;
+  align-items:center;
+  padding:4px 8px!important;
+  background:var(--bezel)!important;
+  border:none!important;border-radius:6px!important;
+  box-shadow:var(--raised);
+}
+.planet-scene :is(.planet-plaque,.planet-inspector)::before{display:none}
+.planet-plaque :is(h2,h2+span){color:var(--light-blue)!important;text-shadow:var(--phosphor)}
+.planet-plaque h2{max-width:16%;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;letter-spacing:.025em}
+.planet-plaque >span[title]{font-family:var(--font-mono);padding:4px 9px!important;border-radius:3px!important;
+  color:#e4caff!important;background:var(--smoke)!important;box-shadow:var(--well);line-height:1.28}
+.planet-scene .planet-plaque button{
+  background:var(--cap)!important;border:0!important;box-shadow:var(--raised);
+  padding:5px 10px!important;justify-content:center;min-height:44px;
+  border-radius:4px!important;line-height:1.17!important;letter-spacing:.018em;cursor:pointer;
+}
+.planet-plaque button svg{flex-shrink:0}
+.planet-plaque button:nth-last-child(2){margin-left:auto}
+.planet-scene .planet-plaque button:hover,.surface-zoom button:hover{color:var(--light-warm)!important;filter:brightness(1.13)}
+.planet-scene .planet-plaque button:active,.surface-zoom button:active{transform:translateY(1px);box-shadow:var(--well)}
+.planet-scene .planet-inspector{
+  width:var(--panel);top:0;bottom:0;right:0;
+  background:var(--smoke)!important;box-shadow:var(--well),inset 2px 0 #7097b076!important;
+  border-radius:0!important;padding:13px!important;border:4px solid #132331!important;
+  scrollbar-color:#446473 #051120;
+}
+.planet-inspector .dip-treaties{padding:10px}
+.planet-inspector .dip-treaties .dip-card__tools{gap:4px}
+.planet-inspector .dip-treaties .dip-card__tools button{padding:4px;flex:1}
+.surface-console{
+  position:absolute;bottom:12px;left:12px;z-index:9;
+  display:flex;gap:10px;align-items:center;
+  background:var(--bezel);padding:3px 9px;border-radius:7px;box-shadow:var(--raised);
+}
+.surface-zoom{display:flex;align-items:center;gap:4px}
+.surface-zoom .hw-rotary{width:63px;height:63px}
+.surface-zoom button,.planet-placement-hint button{display:grid;place-items:center;
+  width:44px;height:44px;cursor:pointer;background:var(--cap);border-radius:4px;box-shadow:var(--raised);
+  color:var(--light-blue);border:0}
+.surface-console .bearing-controls{position:static;background:none;box-shadow:none;padding:0}
+.surface-console .bearing-controls button{width:44px;height:44px}
+.surface-bearing{
+  border-radius:4px;display:grid;justify-items:center;gap:3px;
+  background:var(--smoke);box-shadow:var(--well);padding:6px 10px;
+  font:11px/1.26 var(--font-mono);color:var(--light-blue);text-shadow:var(--phosphor);
+}
+.surface-bearing strong{font-size:13px;color:var(--light-warm);text-shadow:var(--phosphor-amber)}
+.surface-plot,.planet-scene :is(.planet-placement-hint,.planet-notice) {
+  position:absolute;top:auto;bottom:93px;left:12px;display:flex;align-items:center;
+  transform:none;gap:10px;z-index:8;pointer-events:none;
+  padding:7px 12px;border:1px solid #ffc96577;border-radius:4px;
+  color:var(--light-warm);background:var(--smoke);box-shadow:var(--well);
+  font:12px/1.42 var(--font-body);letter-spacing:0;
+  max-width:calc(100% - var(--panel) - 24px);width:max-content;margin:0;
+}
+.planet-placement-hint button{pointer-events:auto;font:12px var(--font-mono)}
+.surface-plot{
+  left:auto;right:calc(var(--panel) + 12px);bottom:17px;border-color:#79dcd070;
+  font:11px/1.3 var(--font-mono);color:#e2f1ff;display:grid;
+  min-height:53px;padding:6px 11px;gap:0;text-transform:capitalize;
+}
+.surface-plot b{color:var(--light-blue);text-transform:uppercase;letter-spacing:.13em;text-shadow:var(--phosphor)}
+.planet-scene .planet-active-works{top:73px;left:12px;max-height:151px;box-shadow:var(--raised);
+  background:var(--bezel);border:0;border-radius:4px;width:232px}
+.planet-active-works .planet-active-works__list{max-height:112px;overflow:auto}
+.planet-scene .planet-world-operation{width:max-content;max-width:115px;filter:drop-shadow(0 1px 5px #000c)}
+.surface-fallback{position:absolute;inset:100px var(--panel) 90px 20px;overflow:auto;z-index:7}
+.surface-fallback button{min-height:48px;color:var(--light-blue);background:var(--cap)}
+@media(max-width:1359px) {
+  .planet-scene .planet-plaque{gap:7px}
+  .planet-scene .planet-plaque button{padding:4px 8px!important}
+}
+
+/* Keep the tactical plane clear of the keys. The camera takes the last
+   section of the construction rack, aligned with the status strip. */
+.planet-scene{--rack:194px}
+.planet-scene .planet-stage{overflow:visible}
+.planet-tile-keyboard-layer{overflow:clip}
+.planet-scene .surface-console{
+  left:auto;right:0;bottom:calc(0px - var(--rack));width:var(--panel);height:var(--rack);
+  display:grid;grid-template-columns:auto minmax(0,1fr);justify-items:center;align-content:center;
+  gap:8px;padding:8px 12px;border-radius:0;box-shadow:inset 2px 2px #c5e1f31f,inset 0 0 0 6px #03091091;
+}
+.surface-console::before,.surface-console::after{content:'';position:absolute;top:16px;width:7px;height:7px;
+  background:linear-gradient(47deg,#3b4755 40%,#000 42% 60%,#223449 62%);border-radius:50%;box-shadow:0 1px #91a1ac80,0 -1px 2px #000}
+.surface-console::before{left:16px}
+.surface-console::after{right:16px}
+.surface-code{grid-column:1/-1;font:11px var(--font-mono);text-transform:uppercase;
+  letter-spacing:.19em;color:#9eb8cd}
+.surface-console .surface-zoom{align-self:center;gap:3px}
+.surface-console .surface-bearing{
+  width:100%;height:58px;align-content:center;
+  grid-area:2/2;white-space:nowrap;font-size:10px;padding:4px;
+}
+.surface-bearing b{font-size:11px;font-weight:400}
+.surface-bearing strong{font-size:16px}
+.surface-console .bearing-controls{grid-column:1/-1;gap:9px;justify-content:center}
+.surface-console .bearing-controls button{width:46px;height:46px}
+.planet-scene :is(.planet-placement-hint,.planet-notice){animation:none;bottom:16px;left:14px;max-width:min(515px,calc(100% - var(--panel) - 232px))}
+.planet-scene .surface-plot{max-width:216px}
+.planet-scene .ls-card-dock[data-fan=true]{
+  --card-width:291px;--card-spine:64px;
+  margin-right:var(--panel);height:var(--rack);min-height:var(--rack);align-items:flex-end;
+  padding:15px 16px 9px;gap:0;box-shadow:inset 0 12px 9px -10px #000f;
+  border-top:4px solid #060a10;background:linear-gradient(#05081378,#0006),var(--bezel);
+}
+.planet-scene .ls-card-dock::before{content:none}
+.planet-scene .ls-card-dock[data-fan] .ls-construction-card{
+  grid-template-rows:minmax(0,1fr) 49px;
+  grid-template-columns:113px 1fr;
+  height:159px;min-height:159px;padding:5px 8px;gap:4px 8px;
+  width:var(--card-width);flex-basis:var(--card-width);
+  border:1px solid #52677b;border-top:3px solid #6daea5;
+  border-radius:10px 6px 6px 6px;
+  background:var(--bezel);
+  box-shadow:inset 0 0 0 3px #01081766,-6px 0 8px #03080e82,0 6px 8px #04091579;
+  transform:none;
+}
+.planet-scene .ls-card-dock .ls-construction-card[data-state=unlockable]{border-top-color:#a998db}
+.planet-scene .ls-card-dock .ls-construction-card[data-state=blocked]{border-top-color:#ce995a}
+.planet-scene .ls-card-dock[data-fan] .ls-construction-card:is(:hover,:focus-within,[data-selected=true]){
+  transform:translateY(-8px);border-color:#f6cb75;
+  box-shadow:inset 0 0 9px #f7bd4b2b,0 1px 3px #040916,0 7px 10px #000b,-5px 0 8px #03080eab;
+}
+.planet-scene .ls-card-dock[data-fan] .ls-construction-card:not(:last-child) .ls-card-spine{
+  grid-template-rows:54px auto;align-content:start;
+  background:linear-gradient(90deg,#758b9b41,#0001 21%,#1522323d 77%,#02091649),var(--bezel);
+  box-shadow:inset 0 -7px 10px #03102242;
+}
+.planet-scene .ls-card-dock[data-fan] .ls-card-spine::after{
+  position:absolute;content:'';width:5px;height:5px;border-radius:100%;
+  bottom:10px;left:11px;
+  background:#91ffe4;box-shadow:0 0 4px #28dbc1,0 0 7px #28dbc1;
+}
+.planet-scene .ls-card-dock .ls-construction-card[data-state=unlockable] .ls-card-spine::after{background:#ccb8ff;box-shadow:0 0 6px #996af5}
+.planet-scene .ls-card-dock .ls-construction-card[data-state=blocked] .ls-card-spine::after{background:#ffbc5f;box-shadow:0 0 6px #ffbc5f}
+.planet-scene .ls-card-dock[data-fan] .ls-construction-card:not(:last-child) .ls-card-spine>span{
+  writing-mode:vertical-rl;max-height:91px;line-height:1.24;
+  letter-spacing:.035em;font-weight:500;white-space:normal;
+  text-align:center;font-size:11px;overflow-wrap:normal;
+}
+.planet-scene .ls-card-body{grid-area:1/2;gap:6px;min-width:0;padding:4px 0;align-content:center}
+.planet-scene .ls-card-title{color:#d7e7fa;font-size:12px;line-height:1.21;overflow-wrap:anywhere}
+.planet-scene .ls-card-title .ls-card-politics{color:#cdbdfa;font-size:10px}
+.planet-scene .ls-card-costs{gap:4px}
+.planet-scene .ls-cost-chip{color:#ffdc95;border-radius:3px;font-size:10px;line-height:1.22;background:var(--smoke);padding:3px 5px}
+.planet-scene .ls-cost-chip span{color:#d0dce5}
+.planet-scene .ls-card-viewport{
+  grid-area:1/1;min-width:0;min-height:0;
+  grid-template-rows:minmax(0,1fr) 21px;grid-template-columns:minmax(0,1fr);
+  border:none;background:var(--smoke);box-shadow:var(--well);border-radius:4px;
+}
+.planet-scene .ls-card-viewport .ls-card-tier{
+  position:static;color:var(--light-blue);text-shadow:var(--phosphor);
+  background:none;border:none;padding:0;letter-spacing:0;font-size:10px
+}
+.planet-scene .ls-card-viewport .ls-card-art{min-width:0;min-height:0;padding:1px 2px 0;object-fit:contain}
+.planet-scene .ls-card-action-zone{grid-area:2/1/3/3;border:0;min-height:0;padding:0 0 3px}
+.planet-scene .ls-card-action-zone .ls-button{
+  min-height:44px;background:var(--cap);color:var(--light-blue);border-radius:4px;
+  box-shadow:var(--raised);font-size:12px;letter-spacing:.04em;
+}
+.planet-scene .ls-card-action-zone .ls-button--violet{color:#dfceff}
+.planet-scene .ls-card-action-zone .ls-button:is([aria-pressed=true],:hover,:focus-visible){
+  background:linear-gradient(#ffe69e,#ffb64f);color:#16150f;box-shadow:var(--raised),0 0 8px #ffc2433f;
+}
+.planet-scene .ls-card-blocked{font-size:11px;color:#ffcc87}
+
+.planet-scene .planet-inspector[hidden]{display:none}
+.planet-scene .ls-building-panel{
+  position:absolute;z-index:16;inset:0 0 0 auto;max-height:none;width:var(--panel);
+  border:none;border-radius:0;padding:0 11px 14px;gap:10px;
+  background:var(--bezel);box-shadow:inset 2px 0 #49647d, -4px 0 14px #0006;align-content:start;
+  grid-template-columns:minmax(0,1fr);scroll-padding-top:104px;
+}
+.planet-scene .ls-building-panel>.ls-inspector-header{
+  position:sticky;z-index:2;top:0;
+  background:var(--bezel);margin:0 -10px;padding:10px 8px;align-items:center;
+  grid-template-columns:58px minmax(0,1fr) 44px;gap:9px;
+  box-shadow:inset 0 1px #cee8ff40,0 3px 5px #0007;
+}
+.ls-building-panel .surface-elevation{width:58px;height:68px;object-fit:contain;background:var(--smoke);box-shadow:var(--well);border-radius:4px}
+.ls-building-panel .ls-inspector-header .ls-icon-button{
+  width:44px;height:44px;box-shadow:var(--raised);background:var(--cap);border-radius:4px
+}
+.ls-building-panel .ls-inspector-heading{min-width:0}
+.ls-building-panel .ls-inspector-heading .ls-panel-kicker{font-size:10px;color:#bed3e4;letter-spacing:.04em}
+.ls-building-panel .ls-inspector-heading .ls-panel-title{color:var(--light-warm);text-shadow:var(--phosphor-amber);font-size:14px}
+.ls-building-panel :is(.ls-section,.ls-operation-timer,.cmd-level-cost),.colony-grant{
+  min-width:0;padding:10px;border:none;border-radius:4px;background:var(--smoke);box-shadow:var(--well);
+}
+.planet-scene .ls-building-panel .ls-button,.planet-inspector button{
+  min-height:44px;box-shadow:var(--raised);background:var(--cap)!important;border-radius:4px!important;
+  color:var(--light-blue)!important;padding:6px 9px!important;cursor:pointer;white-space:normal;
+}
+.planet-inspector button:disabled,.ls-building-panel .ls-button:disabled{opacity:.64;cursor:default}
+.planet-scene .ls-building-panel button:not(:disabled):hover,.planet-inspector button:not(:disabled):hover{
+  filter:brightness(1.16);color:var(--light-warm)!important
+}
+.planet-scene .ls-building-panel .ls-button--danger{color:#ffa984!important}
+.planet-scene .ls-building-panel .ls-button--danger[data-confirm=true]{background:linear-gradient(#8e3017,#5a1110)!important;color:#ffdec4!important}
+.planet-scene .ls-building-panel :is(.ls-input,select),.planet-inspector :is(input,select){
+  border-radius:3px;background-color:#07121d;color:#b9ffef;box-shadow:var(--well);min-height:40px;
+  font:12px var(--font-mono)
+}
+.planet-scene .ls-building-panel .ls-section-heading{font-size:11px;color:var(--light-blue);text-shadow:var(--phosphor);letter-spacing:.07em}
+.ls-building-panel :is(.ls-field,.cmd-fabrication-catalog,.cmd-fabrication-recipe,.cmd-fabrication-recipe__copy){min-width:0}
+.planet-scene .ls-building-panel .cmd-fabrication-recipe{display:grid;grid-template-columns:70px minmax(0,1fr)}
+.planet-scene .ls-building-panel .cmd-fabrication-recipe .ls-button{grid-column:1/-1}
+.planet-scene .ls-building-panel .cmd-fabrication-recipe .cmd-cell{width:70px}
+.colony-grant{display:grid;gap:8px;font-size:12px;line-height:1.43;color:#c9dce6}
+.colony-grant strong{color:var(--light-blue);display:flex;align-items:center;gap:6px}
+.colony-grant p{margin:0;font-size:12px;line-height:1.46}
+.colony-grant b{margin-left:auto;font:14px var(--font-mono);color:var(--light-warm)}
+.planet-scene .planet-plaque h2{flex:0 0 auto;max-width:16%}
+.planet-scene .planet-plaque .planet-tech-trigger{letter-spacing:0;padding-inline:6px!important}
+.planet-scene .ls-card-dock[data-fan] .ls-card-art{height:100%;width:100%}
+.planet-scene .ls-card-dock[data-fan] .ls-construction-card:focus-within:not(:hover):not([data-selected=true]):has(+.ls-construction-card:hover){
+  z-index:5;
+}
+.planet-scene .ls-card-dock[data-fan] .ls-construction-card[data-selected=true]:not(:focus-within):not(:hover):has(~.ls-construction-card:is(:hover,:focus-within)){
+  z-index:5;
+}
+.planet-scene .ls-card-dock .ls-card-spine{pointer-events:none}
+.planet-scene .planet-plaque h2+span{font-size:11px!important;line-height:1.32}
+@media(min-width:1359px){
+  .planet-scene .planet-plaque h2{max-width:18%}
+}
+
+.planet-scene .ls-card-dock[data-fan] .ls-construction-card{isolation:isolate}
+.planet-scene .ls-building-panel .ls-operation-timer{grid-template-columns:10px minmax(0,1fr)}
+.planet-scene .ls-building-panel .ls-operation-timer__deadline{
+  grid-column:2;justify-self:start;align-self:start;margin-top:-3px;color:#abbaCE;font-size:10px
+}
+.planet-scene .ls-building-panel .ls-operation-timer__label{font-size:10px;overflow:visible;text-overflow:clip;white-space:normal}
+.planet-scene .planet-world-operation .ls-operation-timer__label,
+.planet-scene .planet-active-works .ls-operation-timer__deadline{display:none}
+.planet-scene .planet-active-works>.planet-active-works__list{max-height:106px;overflow:auto}
+.planet-scene .planet-active-works .ls-operation-timer{padding:5px 8px}
+.planet-scene .planet-active-works .ls-operation-timer__label{font-size:10px}
+
+/* Pair the curve with its readings. Keep the two actions within reach
+   without covering active timers when the viewport is 1280 × 800. */
+.planet-scene .ls-building-panel{gap:7px;scrollbar-color:#456d7d #0b1521}
+.planet-scene .ls-production-route{grid-template-columns:1fr auto;align-items:center;padding:5px 10px;gap:3px}
+.planet-scene .ls-production-route strong{grid-column:1/-1}
+.planet-scene .ls-production-route__icons{justify-self:end}
+.planet-scene .ls-limiting-line{padding:5px 9px;border-radius:4px}
+.planet-scene .production-tuning{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.production-tuning>:not(button){grid-column:1/-1}
+.production-tuning .ls-section-heading span{margin-left:auto;color:var(--light-warm);font:10px var(--font-mono)}
+.production-tuning .ls-efficiency{grid-template-columns:minmax(0,1fr) 77px;gap:5px}
+.production-tuning .ls-efficiency__header{grid-column:1/-1}
+.production-tuning .ls-efficiency__readout{grid-template-columns:1fr;gap:4px}
+.production-tuning .ls-efficiency__metric{padding:5px 7px;border-radius:3px}
+.production-tuning .ls-efficiency__metric span{color:#abc5d4}
+.production-tuning .ls-efficiency__metric strong{color:var(--light-blue);text-shadow:var(--phosphor)}
+.production-tuning .ls-efficiency__plot{align-self:center;min-height:0;border-radius:3px}
+.production-tuning .production-workforce{display:grid;grid-template-columns:minmax(0,1fr) 82px;align-items:center}
+.production-tuning .production-workforce small{display:block;font:10px/1.3 var(--font-mono);text-transform:none;letter-spacing:normal;color:#a6c4d6}
+.production-tuning .production-workforce input{box-sizing:border-box;min-width:0;width:100%}
+.planet-scene .ls-building-panel .production-tuning button[data-preview=true]{
+  background:linear-gradient(#ffdf94,#f4a949)!important;color:#1c1c18!important;text-shadow:none;
+}
+.planet-scene .ls-building-panel .production-tuning button[data-preview=true]:hover{color:#151c20!important}
+/** @spec docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.6–§14.7 | docs/OVERHAUL.md §O6.7 | docs/MANUAL_PLAN.md §6 */
+.work-rate,.work-meter{
+  color:var(--light-blue);font:600 11px/1.35 "JetBrains Mono",monospace;text-shadow:var(--phosphor);
+  background:var(--smoke);border-radius:4px;padding:7px 9px;box-shadow:var(--well);
+}
+.work-meter{display:grid;width:100%;min-width:0;gap:4px;box-sizing:border-box;text-align:left}
+.work-meter strong{color:#e0e6ea;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:capitalize}
+.work-meter__panel{display:flex;justify-content:space-between;align-items:center;gap:8px;white-space:nowrap}
+.work-meter__panel b{font-variant-numeric:tabular-nums}
+.work-meter__strip{height:5px;display:block;background:rgba(77,117,127,.35);mask-image:repeating-linear-gradient(90deg,black 0 4%,transparent 4% 5%)}
+.work-meter__strip>span{display:block;height:100%;background:currentColor}
+.work-meter[data-state="queued"]{color:#c1b2f6}
+.work-meter[data-state="starved"],.work-meter[data-state="no_line"]{color:var(--light-warm);text-shadow:var(--phosphor-amber)}
+.work-meter[data-details]{gap:7px;padding:10px 12px}
+.work-meter[data-details] small{font-size:11px;white-space:normal;line-height:1.4}
+.work-meter .cmd-cost{display:flex;flex-flow:column;align-items:stretch}
+.work-meter .cmd-cost__token{display:grid;grid-template-columns:20px auto 1fr}
+.work-meter .cmd-cost__token strong{text-align:right}
+.planet-world-operation .work-meter{min-width:125px;font-size:10px}
+.cmd-item-tile .work-meter{font-size:10px;padding:4px;gap:2px}
+.cmd-item-tile .work-meter__panel{flex-wrap:wrap;gap:2px}
+.ls-queue-item:has(.work-meter){display:grid;grid-template-columns:100%;gap:5px}
+.ls-building-panel .yard-network{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;box-shadow:var(--well);
+  background:var(--smoke);padding:10px;border-radius:4px;color:#c3d6df;font-size:12px}
+.ls-building-panel .yard-network select{width:100%;min-width:0}
+.ls-building-panel .yard-network .cmd-cost{display:flex;flex-wrap:wrap}
+.ls-building-panel .yard-network .ls-button{min-height:44px}
+.planet-active-works__list>button:has(.work-meter){width:100%;display:flex;align-items:center;min-height:47px}
+/** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O2 | docs/DESIGN_SYSTEM_APP.md §14.8 | docs/DESIGN_GUIDE.md §3.2-v2/§3.4 | docs/GAME_BOOK.md §9/§10 | docs/MANUAL_PLAN.md §4 */
+.service-shift {
+  background:var(--smoke);
+  box-shadow:var(--well);
+  border-radius:4px;
+  margin-bottom:4px;
+}
+.service-shift>summary{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  background:var(--cap);
+  box-shadow:var(--raised);
+  padding:0 10px;
+  min-height:38px;
+  color:var(--light-blue);
+  font:600 12px var(--font-mono);
+  text-shadow:var(--phosphor);
+  cursor:pointer;
+  border-radius:4px;
+}
+.service-shift summary::-webkit-details-marker{display:none}
+.service-shift summary:after{content:'+';font-size:16px}
+.service-shift[open] summary:after{content:'−'}
+.service-shift summary b{margin-left:auto;color:#e5f4f7}
+.service-shift[data-warn=true] summary,.service-employment [data-low=true]{
+  color:var(--light-warm);text-shadow:var(--phosphor-amber)
+}
+.service-shift>div{display:grid;gap:7px;padding:10px;min-width:0}
+.service-shift .ls-field {display:flex;flex-direction:row;align-items:center;justify-content:space-between}
+.service-shift input.ls-input{width:93px;margin:0}
+.service-shift small{font:12px/1.45 var(--font-body);color:#abccdb}
+.service-employment{display:grid;grid-template-columns:1fr auto;gap:4px;font:12px/1.35 var(--font-mono);color:#bcdae7;margin:0}
+.service-employment strong{text-align:right;color:var(--light-blue)}
+.service-shift footer{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.service-shift footer button{font-size:12px;min-height:38px}
+.service-shift footer button:last-child:enabled{color:var(--light-warm)}
+/** @spec docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.6–§14.7 | docs/OVERHAUL.md §O6.7 | docs/MANUAL_PLAN.md §6 */
+/* The auxiliary terminal reserves room for the live queue and its
+   status strip. A stale analog control must never compete for focus. */
+.planet-scene:has(.surface-fallback) .planet-tile-keyboard-layer{display:none}
+.planet-scene .surface-fallback{
+  inset:72px calc(var(--panel) + 10px) 57px 12px;
+  padding:12px;
+  border-radius:5px;
+  gap:8px;
+  background:var(--smoke);
+  box-shadow:var(--well);
+  grid-template-columns:repeat(auto-fit,minmax(158px,1fr));
+  scrollbar-color:#446473 #051120;
+}
+.planet-scene:has(.planet-active-works) .surface-fallback{left:254px}
+.planet-scene .surface-fallback p{font:12px/1.5 var(--font-mono);margin:3px 4px 8px}
+.planet-scene .surface-fallback button{
+  display:flex;align-items:center;text-align:left;gap:7px;min-height:62px;
+  border:0;border-radius:4px;padding:4px 7px;background:var(--cap);box-shadow:var(--raised);
+  cursor:pointer;font:500 12px/1.38 var(--font-mono);color:#e4fffc;
+}
+.planet-scene .surface-fallback button:enabled:hover,
+.planet-scene .surface-fallback button[aria-pressed=true]{color:var(--light-warm);box-shadow:var(--well),inset 0 0 0 1px var(--light-warm)}
+.planet-scene .surface-fallback button:disabled{box-shadow:var(--well);color:#accbd8;cursor:default}
+.surface-fallback img{width:53px;height:53px;object-fit:contain}
+.surface-fallback i{width:18px;height:18px;border:1px dotted currentColor;transform:rotate(45deg);margin:0 12px}
+.surface-console :is(.auxiliary-reading,.chart-key){grid-column:1/-1;width:90%}
+.surface-console .auxiliary-reading{
+  padding:10px 13px;color:var(--light-blue);text-shadow:var(--phosphor);font:13px/1.45 var(--font-mono);
+  box-shadow:var(--well);background:var(--smoke)
+}
+
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.2 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
+.yard-scope{display:grid;gap:6px;min-width:0;background:var(--smoke);box-shadow:var(--well);border-radius:5px;border:1px solid #2e5056;padding:7px 9px;color:#cbe1df;font-size:12px;line-height:1.5}
+.yard-scope>div:first-child{display:grid;gap:6px;grid-template-columns:37% 1fr;align-items:center}
+.yard-scope>div:first-child>div{display:grid;gap:3px;letter-spacing:-.02em}
+.yard-scope img{width:100%;height:auto;max-height:88px;object-fit:contain;filter:drop-shadow(0 4px 5px #000b)}
+.yard-scope strong,.yard-tanks{font:600 11px/1.53 var(--font-mono);color:var(--light-blue);text-transform:uppercase;overflow-wrap:anywhere;text-shadow:var(--phosphor)}
+.yard-scope p{margin:0}
+.yard-scope b,.yard-tanks [data-short=true] strong{color:var(--light-warm);text-shadow:var(--phosphor-amber)}
+.yard-tanks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding-top:5px;text-align:center;border-top:1px solid #365754}
+.yard-tanks span{display:grid;color:#a6bbc9;text-shadow:none}
+/** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17 | docs/MANUAL_PLAN.md §10 */
+.building-condition {
+  display:grid; gap:4px;
+  padding:7px 10px 6px;
+  background:var(--smoke);
+  box-shadow:var(--well);
+  border-radius:5px;
+  border:1px solid #263d43;
+  font:500 11px/1.35 var(--font-mono);
+  color:#c8dfdb;
+  font-variant-numeric:tabular-nums;
+}
+.building-condition header,.condition-signal,.condition-actions{
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:4px;
+}
+.building-condition header {
+  color:var(--light-blue);
+  text-shadow:var(--phosphor);
+  font-size:11px;
+  text-transform:uppercase;
+  letter-spacing:.06em;
+}
+.building-condition[data-worn=true] header {color:var(--light-warm);text-shadow:var(--phosphor-amber)}
+.building-condition[data-work=true] header {color:#dae8ff}
+.building-condition [data-heat=hot] {color:#ffb087}
+.building-condition img {display:block;width:100%;height:auto;max-height:34px;object-fit:fill}
+.building-condition[data-worn=false] {gap:0;grid-template-columns:1fr minmax(72px,31%);align-items:center}
+.building-condition[data-worn=false] header {justify-content:start;gap:7px;letter-spacing:0;font-size:10px}
+.building-condition[data-worn=false] img {max-height:19px;min-height:14px}
+.building-condition p {margin:3px 0 5px;color:var(--light-warm);font:500 12px/1.4 var(--font-mono)}
+.condition-actions button{flex:1}
+.building-condition .ls-button {font:600 11px/1.3 var(--font-mono);padding:6px;min-height:32px}
+.condition-actions button:last-child{flex:1.55;color:var(--light-warm)}
+/** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10–10.1 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17–14.18 | docs/MANUAL_PLAN.md §10 */
+.planet-active-works__list>button.site-alarm {
+  display:flex;
+  align-items:center;
+  gap:9px;
+  padding:6px 9px;
+  background:var(--smoke);
+  box-shadow:var(--well);
+  color:var(--light-warm);
+  min-height:46px;
+  font:500 11px/1.45 var(--font-mono);
+  border-radius:4px;
+  border-left:2px solid currentColor
+}
+.planet-active-works__list button.site-alarm>span {display:grid; flex:1;text-transform:capitalize}
+.planet-active-works__list button.site-alarm strong {font-weight:550;color:#e3e8ed}
+.planet-active-works__list button.site-alarm[data-state=Fire] {color:#ffa370;text-shadow:var(--phosphor-amber)}
+.planet-active-works__list button.site-alarm[data-state=Repair] {color:var(--light-blue)}
+.planet-active-works__list button.site-alarm:hover {box-shadow:inset 0 0 0 1px currentColor}
+.building-condition .site-zoom {background:var(--cap);color:var(--light-blue)}
+@media(prefers-reduced-motion:no-preference){
+ .planet-active-works__list button.site-alarm[data-state=Fire]>svg:first-child{
+  animation:fire-caution 2.1s ease-in-out infinite alternate
+ }
+}
+@keyframes fire-caution {to {filter:drop-shadow(0 0 6px #ff5f21);color:#ffc081}}

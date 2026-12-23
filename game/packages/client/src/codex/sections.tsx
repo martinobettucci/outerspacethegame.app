@@ -1,3 +1,14 @@
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §13 | docs/DESIGN_GUIDE.md §8.1 | docs/GAME_BOOK.md §12 | docs/MANUAL_PLAN.md §4 */
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–8 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
+/** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
+/** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–3 | docs/DAT.md §14 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §1/§19 */
+/** @spec docs/BACKLOG.md#O3 | docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/EXCHANGE.md §1–§6 | docs/DIPLOMACY.md §1–§6 | docs/DAT.md §13 */
+
+import { ExchangeCodexSection } from './exchange';
+import { diplomacySection } from './diplomacy';
+import { combatChapter, OrbitalRefit, VehicleFreight } from './combat';
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P0.3 “Icon-first command deck”/§P2.codex; docs/MANUAL_PLAN.md §2–§7; docs/DESIGN_SYSTEM_APP.md §5.1. */
 /**
  * Codex chapter registry — spoiler-free "systems only" content
@@ -6,14 +17,15 @@
  * formulae for optimisers. First slice: three chapters.
  */
 import { useEffect, useState, type ReactNode } from 'react';
-import { Boxes, Building2, Gauge, Pickaxe, Rocket, Users, Volume2, Wrench } from 'lucide-react';
+import { Orbit, Boxes, Building2, Gauge, Pickaxe, Rocket, Users, Volume2, Wrench } from 'lucide-react';
 import { AUDIO_BUS_DEFAULTS } from '@atg/shared';
 import { EfficiencyCurve } from '../components/EfficiencyCurve.tsx';
 import type { View } from '../state.tsx';
 import { CODEX_FACTS, count, days, pct, perDay } from './facts.ts';
 import { codexEn as c } from './strings.ts';
 import { AgePyramidDiagram, DepositDepletionDiagram } from './diagrams.tsx';
-import { api } from '../api.js';
+import { api, type PlanetDetail } from '../api.js';
+import { ColonyGrant } from '../components/ColonyGrant';
 import { BUILDING_CODEX, CODEX_BUILDING_KEYS } from './codexBuildings.ts';
 
 export type CodexSectionId =
@@ -21,7 +33,11 @@ export type CodexSectionId =
   | 'population'
   | 'efficiency'
   | 'buildings'
+  | 'flight'
   | 'cargo'
+  | 'exchange'
+  | 'diplomacy'
+  | 'combat'
   | 'gear'
   | 'audio'
   | 'crusader';
@@ -44,7 +60,13 @@ export interface CodexSection {
 /** Reusable "Exact rule & formula" disclosure (native <details>, keyboard-safe). */
 function ExactRule({ children }: { children: ReactNode }) {
   return (
-    <details className="ls-codex-exact">
+    <details
+      className="ls-codex-exact"
+      onToggle={(event) => {
+        const section = event.currentTarget;
+        if (section.open) section.scrollIntoView({ block: 'nearest' });
+      }}
+    >
       <summary>{c.exactRuleToggle}</summary>
       <div className="ls-codex-exact__body">{children}</div>
     </details>
@@ -131,6 +153,8 @@ function EfficiencyBody() {
   return (
     <>
       <p>{c.efficiency.lead}</p>
+      <p>{c.efficiency.controls}</p>
+      <p>{c.efficiency.example}</p>
       <p>{c.efficiency.drift}</p>
       <p className="ls-codex-warn">{c.efficiency.unemployment}</p>
       <p>{c.efficiency.storage}</p>
@@ -152,10 +176,12 @@ function EfficiencyBody() {
   );
 }
 
-
 function BuildingsBody({ planetId }: CodexBodyContext) {
   const [available, setAvailable] = useState<
-    { kind: 'none' } | { kind: 'loading' } | { kind: 'error' } | { kind: 'ready'; keys: string[] }
+    | { kind: 'none' }
+    | { kind: 'loading' }
+    | { kind: 'error' }
+    | { kind: 'ready'; keys: string[]; quote: PlanetDetail['colony'] }
   >(planetId ? { kind: 'loading' } : { kind: 'none' });
   useEffect(() => {
     if (!planetId) {
@@ -166,11 +192,7 @@ function BuildingsBody({ planetId }: CodexBodyContext) {
     setAvailable({ kind: 'loading' });
     api
       .planet(planetId)
-      .then(
-        (d) =>
-          !cancelled &&
-          setAvailable({ kind: 'ready', keys: d.tech.available }),
-      )
+      .then((d) => !cancelled && setAvailable({ kind: 'ready', keys: d.tech.available, quote: d.colony }))
       .catch(() => !cancelled && setAvailable({ kind: 'error' }));
     return () => {
       cancelled = true;
@@ -178,21 +200,24 @@ function BuildingsBody({ planetId }: CodexBodyContext) {
   }, [planetId]);
 
   const entries =
-    available.kind === 'ready'
-      ? CODEX_BUILDING_KEYS.filter((k) => available.keys.includes(k))
-      : [];
+    available.kind === 'ready' ? CODEX_BUILDING_KEYS.filter((k) => available.keys.includes(k)) : [];
   return (
     <>
+      <p>{c.buildings.placement}</p>
+      <p>{c.buildings.optics}</p>
+      <p>{c.buildings.gas}</p>
       <p>{c.buildings.lead}</p>
       <p>{c.buildings.partial}</p>
       <p>{c.buildings.warehouse}</p>
+      {available.kind === 'ready' && available.keys.includes('spaceport') && available.quote && (
+        <>
+          <p>{c.buildings.grant}</p>
+          <ColonyGrant quote={available.quote} />
+        </>
+      )}
       <p>{c.buildings.context}</p>
-      {available.kind === 'none' && (
-        <p className="ls-codex-warn">{c.buildings.noPlanet}</p>
-      )}
-      {available.kind === 'error' && (
-        <p className="ls-codex-warn">{c.buildings.loadError}</p>
-      )}
+      {available.kind === 'none' && <p className="ls-codex-warn">{c.buildings.noPlanet}</p>}
+      {available.kind === 'error' && <p className="ls-codex-warn">{c.buildings.loadError}</p>}
       {available.kind === 'ready' && (
         <>
           <p className="ls-codex-caption">
@@ -204,13 +229,8 @@ function BuildingsBody({ planetId }: CodexBodyContext) {
               return (
                 <li className="ls-codex-fact" key={key}>
                   <span>
-                    <strong style={{ textTransform: 'capitalize' }}>
-                      {key.replace(/_/g, ' ')}
-                    </strong>{' '}
-                    ·{' '}
-                    {e.instances === 'single'
-                      ? c.buildings.single
-                      : c.buildings.multiple}
+                    <strong style={{ textTransform: 'capitalize' }}>{key.replace(/_/g, ' ')}</strong> ·{' '}
+                    {e.instances === 'single' ? c.buildings.single : c.buildings.multiple}
                     <br />
                     {e.role} {e.note}
                   </span>
@@ -224,24 +244,63 @@ function BuildingsBody({ planetId }: CodexBodyContext) {
   );
 }
 
+function FlightBody() {
+  const f = CODEX_FACTS.flight;
+  const copy = c.flight;
+  return (
+    <>
+      <p>{copy.first}</p>
+      <p>{copy.crew}</p>
+      <p>{copy.order}</p>
+      <p className="ls-codex-warn">{copy.supplies}</p>
+      <p>{copy.pump}</p>
+      <p>{copy.purchase}</p>
+      <p>{copy.probes}</p>
+      <p>{copy.meet}</p>
+      <p>{copy.relays}</p>
+      <p>{copy.plan}</p>
+      <p>{copy.establish}</p>
+      <ExactRule>
+        <ul className="ls-codex-facts">
+          <Fact label={copy.crewRequirement} value={[f.crew.s, f.crew.m, f.crew.l].join(' / ')} />
+          <Fact label={copy.dailyRation} value={String(f.dailyRation)} />
+          <Fact label={copy.dailyAir} value={String(f.dailyAir)} />
+          <Fact label={copy.lineDistance} value={String(f.lineDistance)} />
+          <Fact label={copy.production} value={count(f.padSlots)} />
+          <Fact label={copy.scoopDistance} value={count(f.scoopDistance)} />
+          <Fact label={copy.scoopCost} value={count(f.scoopCost)} />
+          <Fact label={copy.tankerDistance} value={count(f.tankerDistance)} />
+          <Fact label={copy.flow} value={count(f.flow)} />
+          <Fact label={copy.settlers} value={count(f.minSettlers)} />
+          <Fact label={copy.risk} value={pct(f.crossingRisk)} />
+          <Fact label={copy.cautious} value={count(f.prudentParty)} />
+          <Fact label={copy.duration} value={count(f.settleHours)} />
+          <Fact label={copy.protection} value={days(f.grace)} />
+        </ul>
+      </ExactRule>
+    </>
+  );
+}
+
 function CargoBody() {
   const f = CODEX_FACTS;
   return (
     <>
       <p>{c.cargo.lead}</p>
+      <p>{c.cargo.clock}</p>
+      <p>{c.cargo.quay}</p>
       <p>{c.cargo.fungible}</p>
       <p>{c.cargo.items}</p>
+      <VehicleFreight />
       <p>{c.cargo.capacity}</p>
       <p className="ls-codex-warn">{c.cargo.weight}</p>
       <ExactRule>
         <p>{c.cargo.exactIntro}</p>
         <ul className="ls-codex-facts">
+          <Fact label={c.cargo.clockFact} value={String(f.daySeconds)} />
           <Fact label={c.cargo.exactContainer} value="1 T of one resource, or 1 item" />
           <Fact label={c.cargo.exactCeil} value="round up to a full container" />
-          <Fact
-            label={c.cargo.exactUpgrade}
-            value={f.cargoUpgradeMult.map((m) => `×${m}`).join(' / ')}
-          />
+          <Fact label={c.cargo.exactUpgrade} value={f.cargoUpgradeMult.map((m) => `×${m}`).join(' / ')} />
           <Fact label={c.cargo.exactSpeed} value={`−${pct(f.cargoLoadSpeedPenalty)}`} />
           <Fact label={c.cargo.exactBurn} value={`+${pct(f.cargoLoadBurnPenalty)}`} />
         </ul>
@@ -255,6 +314,7 @@ function GearBody() {
   return (
     <>
       <p>{c.gear.lead}</p>
+      <p>{c.gear.preview}</p>
       <p>{c.gear.fabrication}</p>
       <p>{c.gear.management}</p>
       <p>{c.gear.classes}</p>
@@ -266,14 +326,8 @@ function GearBody() {
         <ul className="ls-codex-facts">
           <Fact label={c.gear.exactUninstall} value={`${f.gearUninstallHours} h`} />
           <Fact label={c.gear.exactRefund} value={pct(f.gearRefundFraction)} />
-          <Fact
-            label={c.gear.exactEnhanced}
-            value={`L${f.gearEnhancedFabricatorLevel}`}
-          />
-          <Fact
-            label={c.gear.exactEnhancedRate}
-            value={`×${f.gearEnhancedRateMult}`}
-          />
+          <Fact label={c.gear.exactEnhanced} value={`L${f.gearEnhancedFabricatorLevel}`} />
+          <Fact label={c.gear.exactEnhancedRate} value={`×${f.gearEnhancedRateMult}`} />
           <Fact label={c.gear.exactStep} value={pct(f.gearRunPctStep / 100)} />
         </ul>
       </ExactRule>
@@ -288,17 +342,17 @@ function CrusaderBody() {
       <p>{c.crusader.lead}</p>
       <p className="ls-codex-warn">{c.crusader.breath}</p>
       <p>{c.crusader.docks}</p>
+      <p>{c.crusader.supply}</p>
       <p>{c.crusader.fabrication}</p>
+      <p>{c.crusader.fitting}</p>
+      <OrbitalRefit />
       <p>{c.crusader.noMarkets}</p>
       <ExactRule>
         <p>{c.crusader.exactIntro}</p>
         <ul className="ls-codex-facts">
           <Fact label={c.crusader.exactPop} value={count(f.crusaderPopCap)} />
           <Fact label={c.crusader.exactStock} value={`${count(f.crusaderStockCapT)} T`} />
-          <Fact
-            label={c.crusader.exactMigration}
-            value={pct(f.crusaderMigrationFraction)}
-          />
+          <Fact label={c.crusader.exactMigration} value={pct(f.crusaderMigrationFraction)} />
           <Fact label={c.crusader.exactJobs} value={count(f.crusaderFixedJobs)} />
           <Fact
             label={c.crusader.exactDocks}
@@ -316,8 +370,12 @@ function AudioBody() {
   const lvl = (v: number) => String(Math.round(v * 100));
   return (
     <>
+      <p>{c.audio.bridge}</p>
+      <p>{c.audio.signal}</p>
+      <p>{c.audio.analog}</p>
       <p>{c.audio.lead}</p>
       <p>{c.audio.buses}</p>
+      <p>{c.audio.sounds}</p>
       <p>{c.audio.autoplay}</p>
       <p>{c.audio.persistence}</p>
       <ExactRule>
@@ -338,10 +396,20 @@ export const CODEX_SECTIONS: CodexSection[] = [
   { id: 'population', title: c.population.title, icon: <Users size={16} />, Body: PopulationBody },
   { id: 'efficiency', title: c.efficiency.title, icon: <Gauge size={16} />, Body: EfficiencyBody },
   { id: 'buildings', title: c.buildings.title, icon: <Building2 size={16} />, Body: BuildingsBody },
+  { id: 'flight', title: c.flight.title, icon: <Orbit size={16} />, Body: FlightBody },
   { id: 'cargo', title: c.cargo.title, icon: <Boxes size={16} />, Body: CargoBody },
   { id: 'gear', title: c.gear.title, icon: <Wrench size={16} />, Body: GearBody },
+  ExchangeCodexSection,
+  diplomacySection,
+  combatChapter,
   { id: 'audio', title: c.audio.title, icon: <Volume2 size={16} />, Body: AudioBody },
-  { id: 'crusader', title: c.crusader.title, icon: <Rocket size={16} />, Body: CrusaderBody, requires: 'crusader' },
+  {
+    id: 'crusader',
+    title: c.crusader.title,
+    icon: <Rocket size={16} />,
+    Body: CrusaderBody,
+    requires: 'crusader',
+  },
 ];
 
 /**
@@ -353,11 +421,14 @@ export function defaultSectionFor(kind: View['kind']): CodexSectionId {
   switch (kind) {
     case 'planet':
       return 'deposits';
+    case 'combat':
+      return 'combat';
     case 'market':
-      return 'efficiency';
+      return 'exchange';
     case 'galaxy':
       return 'cargo';
     case 'comms':
+      return 'diplomacy';
     default:
       return 'deposits';
   }

@@ -1,0 +1,117 @@
+/** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/DESIGN_GUIDE.md §6/§9.2/§10 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6/§14 | docs/MANUAL_PLAN.md §6 */
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { type CombatOrder, type CombatReport } from '@atg/shared';
+import { api, call, type ApiError } from '../api';
+import { copy, success } from './copy';
+
+type Refit = { action: 'install' | 'remove'; shipId: string; key: string };
+export type DefenseOrder = CombatOrder | Refit;
+export interface PendingOrder {
+  order: DefenseOrder;
+  heading: string;
+  target: string;
+  detail: string;
+}
+export interface Controls {
+  busy: boolean;
+  send: (action: DefenseOrder) => void;
+  confirm: (request: PendingOrder) => void;
+}
+
+function refusal(error: unknown) {
+  const err = error as ApiError;
+  if (!err?.status) return copy.unavailable;
+  if (err.error === 'insufficient_resources') return copy.needStock;
+  if (err.error === 'mask_denied') return copy.noPolitics;
+  return err.message || copy.refused;
+}
+
+/** One active read per projection. Late responses from a previous world
+ * or a previous order cannot replace the selection that followed it. */
+export function useDefenseFeed<T>(path: string | null, revision: number, interval: number) {
+  const [snapshot, setSnapshot] = useState<{ path: string; value: T; revision: number }>();
+  const [problem, setProblem] = useState<{ path: string; message: string }>();
+  useEffect(() => {
+    if (!path) return;
+    let active = true;
+    let timer: number | undefined;
+    let reading = false;
+    async function read() {
+      if (!path || !active || reading || document.hidden) return;
+      reading = true;
+      window.clearTimeout(timer);
+      try {
+        const value = await call<T>('GET', path);
+        if (!active) return;
+        setSnapshot({ path, value, revision });
+        setProblem(undefined);
+      } catch (error) {
+        if (active) {
+          setProblem({ path, message: refusal(error) });
+          if ([401,403,404].includes((error as ApiError)?.status)) setSnapshot(undefined);
+        }
+      } finally {
+        reading = false;
+        if (active && interval > 0) timer = window.setTimeout(read, interval);
+      }
+    }
+    function visible() {
+      if (document.hidden) window.clearTimeout(timer);
+      else void read();
+    }
+    void read();
+    document.addEventListener('visibilitychange', visible);
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+      document.removeEventListener('visibilitychange', visible);
+    };
+  }, [path, revision, interval]);
+  return {
+    value: snapshot && snapshot.path === path ? snapshot.value : null,
+    error: problem && problem.path === path ? problem.message : null,
+    stale: !snapshot || snapshot.path !== path || snapshot.revision !== revision || problem?.path === path,
+  };
+}
+
+export function useDefenseOrders() {
+  const [revision, setRevision] = useState(0);
+  const [pending, confirm] = useState<PendingOrder | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState<{ message: string; refused: boolean } | null>(null);
+  const inFlight = useRef(false);
+  const reload = useCallback(() => setRevision((n) => n + 1), []);
+  const clear = useCallback(() => setNotice(null), []);
+  useEffect(() => {
+    if (!notice || notice.refused) return;
+    const timeout = window.setTimeout(clear, 6000);
+    return () => window.clearTimeout(timeout);
+  }, [notice,clear]);
+  async function send(order: DefenseOrder) {
+    if (inFlight.current) return;
+    inFlight.current = true;
+    setBusy(true);
+    clear();
+    confirm(null);
+    try {
+      if (order.action === 'install') await api.installItem(order.shipId, order.key);
+      else if (order.action === 'remove') await api.uninstallItem(order.shipId, order.key);
+      else await call('POST', '/combat/orders', order);
+      setNotice({ message: success[order.action], refused: false });
+    } catch (error) {
+      setNotice({ message: refusal(error), refused: true });
+    } finally {
+      inFlight.current = false;
+      setBusy(false);
+      reload();
+    }
+  }
+  return { revision, pending, notice, clear, reload, confirm, send, busy };
+}
+
+export function mergeReports(fresh: CombatReport[], previous: CombatReport[]) {
+  const latest = new Map(previous.map((report) => [report.id, report]));
+  for (const report of fresh) latest.set(report.id, report);
+  return [...latest.values()].sort((a,b) => b.eventAt - a.eventAt ||
+    b.id.length - a.id.length || b.id.localeCompare(a.id));
+}

@@ -1,0 +1,159 @@
+/** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §3/§5/§9–10 | docs/COMBAT.md §9 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §5/§6 */
+/** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §9 | docs/DESIGN_GUIDE.md §18 | docs/MANUAL_PLAN.md §6 */
+/** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1–§6 | docs/DESIGN_GUIDE.md §6, §11, §18 | docs/DESIGN_SYSTEM.md §6–§9 | docs/DESIGN_SYSTEM_APP.md §5, §5.1, §7–§9, §14 | docs/MANUAL_PLAN.md §5–§6 */
+import {
+  useCallback, useEffect, useRef, useState, type ReactNode,
+} from 'react';
+import { BadgeCheck, CircleAlert, RadioTower, X } from 'lucide-react';
+import type { ExchangeBoard } from '@atg/shared';
+import { call } from '../api';
+import { useAppState } from '../state';
+import { Empty } from './controls';
+import { DeskContext, type ClaimPanel, type Decision, type Desk, type MarketPage,
+  type SalePanel, type TradePanel } from './desk';
+import { exchangeText as t } from './en';
+import { ExchangeDialog, type Overlay } from './ExchangeDialog';
+import { Port } from './Port';
+import { Trading } from './Trading';
+import { Auctions } from './Auctions';
+import { Claims } from './Claims';
+import './exchange.css';
+
+interface Props {
+  page: MarketPage;
+  onPage: (page: MarketPage) => void;
+}
+
+/** Each operation uses an immutable quote while its dialog is open.
+ * A late poll or a previous port response can never replace the active selection. */
+export function ExchangeDeck({ page, onPage }: Props) {
+  const { me, setView, refreshMe } = useAppState();
+  const [board, setBoard] = useState<ExchangeBoard>();
+  const [portId, setPortId] = useState<string>();
+  const [shipId, setShipId] = useState<string>();
+  const [tradePanel, setTradePanel] = useState<TradePanel>('pairs');
+  const [salePanel, setSalePanel] = useState<SalePanel>('live');
+  const [claimPanel, setClaimPanel] = useState<ClaimPanel>('collect');
+  const [displaySlot, setSlot] = useState<Desk['displaySlot']>();
+  const [overlay, setOverlay] = useState<Overlay>();
+  const [status, setStatus] = useState('');
+  const [failed, setFailed] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+  const [nowMs, setNow] = useState(() => Date.now());
+  const clockOffset = useRef(0);
+  const active = useRef(0);
+  const root = useRef<HTMLDivElement>(null);
+  const modal = useRef(false);
+
+  const refresh = useCallback(async (silent = false) => {
+    if (modal.current) return;
+    const token = ++active.current;
+    if (!silent) setRefreshing(true);
+    try {
+      const address = portId ? `/exchange?bodyId=${encodeURIComponent(portId)}` : '/exchange';
+      const next = await call<ExchangeBoard>('GET', address);
+      if (token !== active.current || modal.current) return;
+      if (portId && !next.selected) {
+        setShipId(undefined);
+        setPortId(undefined);
+        return;
+      }
+      clockOffset.current = Date.parse(next.serverTime) - Date.now();
+      setNow(Date.parse(next.serverTime));
+      setFailed(false);
+      setBoard(next);
+    } catch {
+      if (token === active.current) setFailed(true);
+    } finally {
+      if (token === active.current) setRefreshing(false);
+    }
+  }, [portId]);
+
+  useEffect(() => {
+    void refresh();
+    const timer = window.setInterval(() => {
+      if (!document.hidden && !modal.current) void refresh(true);
+    }, 15_000);
+    const focus = () => { if (!document.hidden && !modal.current) void refresh(true); };
+    document.addEventListener('visibilitychange', focus);
+    return () => { ++active.current; window.clearInterval(timer); document.removeEventListener('visibilitychange', focus); };
+  }, [refresh]);
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now() + clockOffset.current), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+  const visit = (id: string) => {
+    if (board?.selected?.bodyId === id) return;
+    ++active.current;
+    setBoard(undefined);
+    setPortId(id);
+    setSlot(undefined);
+    setShipId(undefined);
+    setFailed(false);
+    setStatus('');
+  };
+  const top = () => root.current?.closest('.market-screen')?.scrollTo({ top: 0 });
+  const trade: Desk['trade'] = (panel) => { setTradePanel(panel); onPage('trading'); top(); };
+  const sales: Desk['sales'] = (panel, slot) => { setSlot(slot); setSalePanel(panel); onPage('auctions'); top(); };
+  const claims: Desk['claims'] = (panel) => { setClaimPanel(panel); onPage('claims'); top(); };
+  const open = (title: string, body: ReactNode) => {
+    modal.current = true;
+    setOverlay({ title, body });
+    setStatus('');
+  };
+  const review = (decision: Decision) => {
+    modal.current = true;
+    setOverlay((prior) => ({ ...(prior ?? { title: decision.title }), decision }));
+    setStatus('');
+  };
+  const close = () => { setOverlay(undefined); modal.current = false; };
+  const complete = (decision: Decision) => {
+    close();
+    setStatus(decision.done);
+    void refresh();
+    decision.after?.();
+    if (decision.worldName || decision.transfer) void refreshMe();
+    top();
+  };
+
+  if (!board) return <div className="ex-deck ex-stack" ref={root}>
+    {failed ? <Empty icon={RadioTower} title={t.error} message={t.portHelp}>
+      <button className="ex-action" type="button" onClick={() => void refresh()}>{t.retry}</button>
+    </Empty> : <p role="status" className="ex-loading">{t.loading}</p>}
+  </div>;
+  const local = board.selected;
+  const port = board.ports.find((p) => p.id === local?.bodyId);
+  if (!local || !port) return <div className="ex-deck ex-stack" ref={root}>
+    <Empty title={t.noPort} message={t.noPortHelp} icon={RadioTower}>
+      <button type="button" className="ex-action" onClick={() => setView({ kind: 'galaxy', fleet: true })}>
+        {t.fleet}
+      </button>
+    </Empty>
+  </div>;
+  const ship = port.ships.find((s) => s.id === shipId) ??
+    port.ships.find((s) => s.docked && s.capacity > 0) ??
+    port.ships.find((s) => s.capacity > 0) ?? port.ships[0];
+
+  return <DeskContext.Provider value={{
+    account: me?.player.id ?? '', board, local, port, ship, nowMs, open, review, visit, trade, sales, claims, displaySlot,
+  }}>
+    <div className="ex-deck" ref={root}>
+      {(failed || status) && <div className={failed ? 'ex-status ex-error' : 'ex-status'} role={failed ? 'alert' : 'status'}>
+        {failed ? <CircleAlert aria-hidden size={19} /> : <BadgeCheck aria-hidden size={19} />}
+        <span>{failed ? t.stalled : status}</span>
+        {failed && <button type="button" className="ex-action" onClick={() => void refresh()}>{t.retry}</button>}
+        {!failed && <button type="button" className="ex-icon" aria-label={t.close} onClick={() => setStatus('')}>
+          <X size={17} aria-hidden />
+        </button>}
+      </div>}
+      <div className="ex-grid">
+        <Port chooseShip={setShipId} refresh={() => void refresh()} refreshing={refreshing} />
+        {page === 'trading' && <Trading panel={tradePanel} />}
+        {page === 'auctions' && <Auctions panel={salePanel} />}
+        {page === 'claims' && <Claims panel={claimPanel} />}
+      </div>
+      {overlay && <ExchangeDialog overlay={overlay} close={close} complete={complete}
+        back={() => setOverlay({ ...overlay, decision: undefined })} />}
+    </div>
+  </DeskContext.Provider>;
+}

@@ -1,3 +1,8 @@
+/** @spec docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.6–§14.7 | docs/OVERHAUL.md §O6.7 | docs/MANUAL_PLAN.md §6 */
+/** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.7 | docs/MASTER_PLAN.md §W7 | docs/COMBAT.md §6 | docs/DESIGN_GUIDE.md §5 */
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–8 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
+import { ColonyGrant } from './ColonyGrant';
+/** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §5 | docs/DESIGN_GUIDE.md §5.1 | docs/DESIGN_SYSTEM.md §6 | docs/DESIGN_SYSTEM_APP.md §5 | docs/MANUAL_PLAN.md §5. */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P2 “Tech tree runtime”; docs/GAME_BOOK.md §18; docs/DESIGN_GUIDE.md §5. */
 import { useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -15,8 +20,9 @@ import {
   X,
 } from 'lucide-react';
 import {
-  ALL_TECH_KEYS,
+  ALL_TECH_KEYS,CLIMATE_CRYSTAL,RESOURCES,type ResourceId,
   BUILDINGS,
+  discountedUnlockCost,
   TECH_NODES,
   UNITS,
   type TechNodeKey,
@@ -85,7 +91,7 @@ const STATE_COPY: Record<
   },
 };
 
-const NUMBER = new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 });
+const NUMBER = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
 
 function displayName(key: TechNodeKey): string {
   return key
@@ -124,7 +130,7 @@ const CHILDREN_BY_KEY = new Map<TechNodeKey, TechNodeKey[]>(
 );
 
 function resolvedResource(resource: string, planet: PlanetDetail): string {
-  return resource === 'crystal_any' ? `crystal_${planet.climate}` : resource;
+  return resource === 'crystal_any' ? CLIMATE_CRYSTAL[planet.climate] : resource;
 }
 
 function ownedResource(planet: PlanetDetail, resource: string): number {
@@ -132,7 +138,7 @@ function ownedResource(planet: PlanetDetail, resource: string): number {
 }
 
 function canPay(planet: PlanetDetail, node: TechNodeKey): boolean {
-  return Object.entries(TECH_NODES[node].unlockCost).every(
+  return Object.entries(discountedUnlockCost(TECH_NODES[node].unlockCost, planet.tech.researchCostFactor)).every(
     ([resource, amount]) => ownedResource(planet, resource) >= (amount ?? 0),
   );
 }
@@ -172,7 +178,7 @@ function nodeDescription(key: TechNodeKey): string {
   if (node.kind === 'unit_card') {
     return UNITS[key.replace(/^unit_/, '') as UnitKey].notes;
   }
-  return 'Authorizes colony fittings and the establishment of a new inhabited world.';
+  return 'An active spaceport issues a free colonizer once this world completes the program. Load it into a Civil M or L with settlers and provisions.';
 }
 
 function actionLabel(state: TechState, unlocking: boolean): string {
@@ -486,9 +492,13 @@ export function TechTree({
             </section>
 
             <section className="tech-dossier__section">
-              <span className="tech-dossier__label">Unlock Cost</span>
+              <span className="tech-dossier__label">
+                Unlock Cost
+                {(planet.tech.researchCostFactor ?? 1) < 1 &&
+                  ` · ${NUMBER.format(100 * (1 - (planet.tech.researchCostFactor ?? 1)))}% saved`}
+              </span>
               <div className="tech-dossier__costs">
-                {Object.entries(selectedNode.unlockCost).map(([resource, amount]) => {
+                {Object.entries(discountedUnlockCost(selectedNode.unlockCost, planet.tech.researchCostFactor)).map(([resource, amount]) => {
                   const owned = ownedResource(planet, resource);
                   const required = amount ?? 0;
                   const enough = owned >= required;
@@ -505,6 +515,7 @@ export function TechTree({
               </div>
             </section>
 
+            {['spaceport','colony_program'].includes(selectedKey)&&<ColonyGrant quote={planet.colony}/>}
             {selectedNode.kind === 'building' && (
               <section className="tech-dossier__section">
                 <span className="tech-dossier__label">After Unlock</span>
@@ -513,7 +524,7 @@ export function TechTree({
                     <dt>Placement cost</dt>
                     <dd>
                       {Object.entries(BUILDINGS[selectedKey as keyof typeof BUILDINGS].placementCost)
-                        .map(([resource, amount]) => `${amount} ${resource.replace(/_/g, ' ')}`)
+                        .map(([resource, amount]) => `${amount} ${resource==='crystal_any'?RESOURCES[resolvedResource(resource,planet) as ResourceId]?.name:resource.replace(/_/g,' ')}`)
                         .join(' · ')}
                     </dd>
                   </div>

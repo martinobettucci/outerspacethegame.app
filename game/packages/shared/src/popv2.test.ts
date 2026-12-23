@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.2–§O6.5 | docs/DAT.md §14 | docs/GAME_BOOK.md §15/§22 | docs/DESIGN_GUIDE.md §1/§3.2/§10.4 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P2.pop; docs/POP_V2_PLAN.md §BA–§BD; docs/GAME_BOOK.md §10; docs/DESIGN_GUIDE.md §3.2-v2. */
 /**
  * Population v2 — règles pures (DG §3.2-v2, Round 9 / guide v0.10).
@@ -203,4 +204,19 @@ describe('emploi universel (§e, chunk BB)', () => {
     expect(unemploymentDeathsPerDay(0.07, 1000)).toBe(0);
     expect(unemploymentDeathsPerDay(0.57, 1000)).toBeCloseTo(0.02 * 0.5 * 1000, 9);
   });
+});
+
+it('charges one day of the same shortage for each elapsed game day aboard and on land',()=>{
+  for(const timeScale of [1,60,3600,24000]){
+    const day=86400000/timeScale;
+    for(const duration of [3,10]){
+      let n=3000;
+      for(let elapsed=0;elapsed<duration;elapsed++){
+        const d=clockDeathsPerDay(n,day*elapsed,day*duration,timeScale);
+        expect(d).toBeCloseTo(3000/duration,9);
+        n-=d;
+      }
+      expect(n).toBeCloseTo(0,9);
+    }
+  }
 });

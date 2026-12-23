@@ -1,3 +1,7 @@
+/** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
+/** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–7 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
+/** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §3, §5 | docs/DESIGN_GUIDE.md §11
+ * @verifies docs/BACKLOG.md#O3 | docs/EXCHANGE.md §3, §5, §7 | docs/DESIGN_GUIDE.md §11 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P4 “Hover auto-trade”; docs/GAME_BOOK.md §7; docs/DESIGN_GUIDE.md §3.5. */
 /**
  * Intégration auto-trade du survol étranger (GB §7, DG §3.5) sur vraie
@@ -15,7 +19,6 @@ import { registerPlayer } from '../../src/services/players.js';
 import { setAutoTrade } from '../../src/services/hoverTrade.js';
 import { setMarketSlot } from '../../src/services/market.js';
 import {
-  assignCrew,
   relocateShipForTest,
   setShipFuelForTest,
   setShipSurvivalForTest,
@@ -67,7 +70,8 @@ beforeAll(async () => {
   cargo = a.spawn.cargoShipId;
   bob = b.playerId;
   bobStarter = b.spawn.starterPlanetId;
-  await assignCrew(pool, alice, cargo, a.spawn.pilotNpcId);
+  const { rows: [pilot] } = await pool.query('SELECT bound_host_id FROM npcs WHERE id=$1', [a.spawn.pilotNpcId]);
+  expect(pilot.bound_host_id).toBe(cargo);
   // L'épicerie de Bob : marché ACTIF qui VEND food_1 contre ore (1:1) et
   // du stock food_1 à revendre.
   const { rows: m } = await pool.query<{ id: string }>(
@@ -84,8 +88,8 @@ beforeAll(async () => {
     [bobStarter],
   );
   await setMarketSlot(pool, bob, bobStarter, marketId, 0, {
-    give: 'food_1',
-    get: 'ore',
+    give: 'ore',
+    get: 'food_1',
     rate: 1,
     dailyLimitT: 0,
     absoluteLimitT: 0,
@@ -116,6 +120,21 @@ describe('règles (§10, validation)', () => {
 });
 
 describe('rachat de provisions en survol étranger (canon « if food < 20 »)', () => {
+  it('refuses a rule at an unauthorized market with no landing, contact or alliance',async()=>{
+    await setShipFuelForTest(pool,alice,cargo,{units:30});
+    await setShipSurvivalForTest(pool,alice,cargo,{foodT:.02,waterT:.1});
+    await pool.query(`UPDATE ships SET cargo='{"ore":3}' WHERE id=$1`,[cargo]);
+    await setAutoTrade(pool,alice,cargo,[{resource:'food_1',belowT:.05,buyT:.1}]);
+    await relocateShipForTest(pool,alice,cargo,bobStarter);
+    const {failed}=await processDueEvents(pool,handlers,{nowMs:Date.now()+10});
+    expect(failed).toBe(0);
+    expect((await ship(cargo)).cargo.ore).toBe(3);
+    expect((await pool.query('SELECT id FROM trades WHERE trader=$1',[alice])).rows).toHaveLength(0);
+    await pool.query(
+      `INSERT INTO buildings(body_id,key,level,tile_index,status,workforce,config)
+       VALUES($1,'spaceport',1,1,'active',0,'{"landing":"everyone"}')`,[bobStarter]);
+  });
+
   it('sous le seuil : le check immédiat rachète — provisions ↑, soute ore ↓, stock du monde ajusté, trade journalisé', async () => {
     // Provisions basses + contrepartie en soute, puis survol du monde de
     // Bob (relocate §15 arme l'auto-trade comme les vraies entrées).
@@ -140,14 +159,14 @@ describe('rachat de provisions en survol étranger (canon « if food < 20 »)', 
     expect(await stock(bobStarter, 'food_1')).toBeCloseTo(foodBefore - 0.1, 3);
     expect(await stock(bobStarter, 'ore')).toBeCloseTo(oreBefore + 0.1, 3);
     const { rows: trades } = await pool.query(
-      `SELECT * FROM trades WHERE trader = $1 AND slot_index = -3`,
+      `SELECT * FROM trades WHERE trader = $1 AND slot_index = 0 AND orbital`,
       [alice],
     );
     expect(trades.length).toBe(1);
     expect(trades[0].got_resource).toBe('food_1');
   });
 
-  it('borne 3:1 : un taux abusif est refusé (aucun achat)', async () => {
+  it('borne 3× au census à parité : un taux abusif est refusé (aucun achat)', async () => {
     // Bob re-price : 1 food_1 contre 4 ore (rate 0,25 → coût 4/T > 3).
     await pool.query(
       `UPDATE buildings SET config = jsonb_set(config, '{slots,0,rate}', '0.25')
@@ -157,11 +176,21 @@ describe('rachat de provisions en survol étranger (canon « if food < 20 »)', 
     await setShipSurvivalForTest(pool, alice, cargo, { foodT: 0.01, waterT: 0.1 });
     const client = await pool.connect();
     try {
+      // The worker calls the order and its settlement savepoint inside one transaction.
+      await client.query('BEGIN');
       const { runAutoTrade } = await import('../../src/services/hoverTrade.js');
+      // Snapshots survive the test helper's planet reset. Fix a 1:1 benchmark locally
+      // so a stock imbalance inherited from an earlier suite cannot authorize a 4:1 price.
+      await client.query(
+        `INSERT INTO census_snapshots(taken_at,totals)
+         SELECT greatest(now(),max(taken_at)+interval '1 millisecond'),
+                '{"ore":{"totalT":100},"food_1":{"totalT":100}}'::jsonb FROM census_snapshots`,
+      );
       const s = await ship(cargo);
       const n = await runAutoTrade(client, s, Date.now());
       expect(n).toBe(0);
     } finally {
+      await client.query('ROLLBACK');
       client.release();
     }
     expect(Number((await ship(cargo)).survival.food)).toBeCloseTo(0.01, 3);
@@ -176,10 +205,13 @@ describe('rachat de provisions en survol étranger (canon « if food < 20 »)', 
     await pool.query(`UPDATE ships SET cargo = '{}' WHERE id = $1`, [cargo]);
     const client = await pool.connect();
     try {
+      // The worker calls the order and its settlement savepoint inside one transaction.
+      await client.query('BEGIN');
       const { runAutoTrade } = await import('../../src/services/hoverTrade.js');
       const n = await runAutoTrade(client, await ship(cargo), Date.now());
       expect(n).toBe(0);
     } finally {
+      await client.query('ROLLBACK');
       client.release();
     }
   });
@@ -187,6 +219,8 @@ describe('rachat de provisions en survol étranger (canon « if food < 20 »)', 
   it('monde POSSÉDÉ ou sans marché : no-op structurel', async () => {
     const client = await pool.connect();
     try {
+      // The worker calls the order and its settlement savepoint inside one transaction.
+      await client.query('BEGIN');
       const { runAutoTrade } = await import('../../src/services/hoverTrade.js');
       // Sur SON propre starter (relocate) : le canon réserve l'auto-trade
       // au survol d'AUTRUI.
@@ -202,6 +236,7 @@ describe('rachat de provisions en survol étranger (canon « if food < 20 »)', 
       const n = await runAutoTrade(client, await ship(cargo), Date.now());
       expect(n).toBe(0);
     } finally {
+      await client.query('ROLLBACK');
       client.release();
     }
   });

@@ -1,3 +1,5 @@
+/** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
+/** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–7 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @verifies This test file verifies: docs/GEAR_CATALOG.md §2–§3; docs/MASTER_PLAN.md §W9e (partie 2); JOURNAL 2026-07-22. */
 /**
  * Intégration W9e (partie 2 — actifs couplés au déplacement/temps) :
@@ -19,7 +21,7 @@ import { registerPlayer } from '../../src/services/players.js';
 import { setConversion } from '../../src/services/conversions.js';
 import { moveShip } from '../../src/services/ships.js';
 import { bodyIntel } from '../../src/services/world.js';
-import { createTestPool } from './helpers.js';
+import { createTestPool, readyTestHull } from './helpers.js';
 
 let pool: pg.Pool;
 const run = randomUUID().slice(0, 8);
@@ -60,6 +62,7 @@ async function shipAt(
       JSON.stringify(extra.cargo ?? {}),
     ],
   );
+  await readyTestHull(pool, rows[0]!.id);
   return rows[0]!.id;
 }
 
@@ -216,14 +219,6 @@ describe('W9e — jump_primer et kedge_winch', () => {
 describe('W9e — cryostase et scan profond', () => {
   it('cryo L1 : stase = survie GELÉE + coque immobilisée ; réveil en 10 min', async () => {
     const pod = await shipAt(`v-cryo-${run}`, ['cryo_stasis_pod'], starX + 420, starY + 40);
-    const { rows: npc } = await pool.query(
-      `SELECT id FROM npcs WHERE owner_id = $1 AND role = 'pilot' LIMIT 1`,
-      [owner],
-    );
-    await pool.query(
-      `UPDATE npcs SET bound_host_type = 'ship', bound_host_id = $2 WHERE id = $1`,
-      [npc[0].id, pod],
-    );
     await pool.query(
       `UPDATE ships SET survival = '{"food": 1, "water": 1}' WHERE id = $1`,
       [pod],

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–5 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P2 “Industry”; docs/GAME_BOOK.md §9; docs/DESIGN_GUIDE.md §3.3/§5.1/§6. */
 /**
  * Recettes d'industrie (fongibles) et items dérivés (non fongibles) —
@@ -162,8 +163,7 @@ export type ItemKey =
   | 'scanner'
   | 'shield_hot'
   | 'shield_cold'
-  | 'shield_radio'
-  | 'terraform_core';
+  | 'shield_radio';
 
 export interface ItemDef {
   key: ItemKey;
@@ -235,13 +235,6 @@ export const ITEMS: Record<ItemKey, ItemDef> = {
     effects:
       'negates poison-harvest / black-hole / flare-zone hull wear (radiation shielding)',
   },
-  terraform_core: {
-    key: 'terraform_core',
-    producer: 'workshop',
-    producerMinLevel: 2,
-    cost: { steel_h: 10, crystal_any: 5, fuel_cells: 50 },
-    effects: 'colony fitting & terraformer consumable (politics-free, DG §6)',
-  },
 };
 
 export const ALL_ITEM_KEYS = Object.keys(ITEMS) as ItemKey[];
@@ -249,15 +242,9 @@ export const ALL_ITEM_KEYS = Object.keys(ITEMS) as ItemKey[];
 /** Usure environnementale sans bouclier : 5 % des HP max/jour. [TUNE] DG §8.8 */
 export const CLIMATE_WEAR_RATIO_PER_DAY = 0.05;
 
-/** Fitting colonie : 1 terraform core + 400 cells + 150 steelL. [TUNE] DG §12 */
-export const COLONY_FITTING_COST: CostBundle = {
-  fuel_cells: 400,
-  steel_l: 150,
-};
-export const COLONY_FITTING_CORES = 1;
 export const COLONY_MIN_SETTLERS = 200;
 /**
- * Provisions d'amorçage du kit colonial. [TUNE] Oxygène ajouté au chunk
+ * Provisions d'amorçage du colonisateur. [TUNE] Oxygène ajouté au chunk
  * BA (DG §3.2-v2 b/i) : sur un climat hostile la population respire AU
  * STOCK et l'épuisement est une mort INSTANTANÉE — coloniser hot/cold
  * sans bouteilles serait un suicide immédiat.

@@ -1,3 +1,7 @@
+/** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
+/** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–7 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–7 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
+import { MIN_CREW, type HullSize } from '@atg/shared';
 /** @verifies This test file verifies: CLAUDE.md §15; docs/DAT.md §6. */
 /**
  * Base de test dédiée (atg_test) sur la MÊME instance Postgres locale que
@@ -34,4 +38,35 @@ export async function createTestPool(): Promise<pg.Pool> {
   // démarre sur un univers vierge.
   await pool.query('TRUNCATE events, npcs, ships, bodies, players CASCADE');
   return pool;
+}
+
+/** Synthetic hulls inserted by service tests need a real complement to
+ * reach flight. Never substitute this for the player's recruitment flow.
+ * Fire-control, navigation and risk modifiers remain neutral. */
+export async function staffTestHull(pool: pg.Pool, id: string, vacantSeats = 0) {
+  const { rows: [vessel] } = await pool.query(
+    "SELECT owner_id,hull_size,hull_category FROM ships WHERE id=$1", [id],
+  );
+  if (!vessel || ['probe', 'personal'].includes(vessel.hull_category)) {
+    throw new Error('Expected a crewed hull');
+  }
+  const count = MIN_CREW[vessel.hull_size as HullSize] - vacantSeats;
+  const { rows } = await pool.query<{ id: string }>(
+    `INSERT INTO npcs(owner_id,people,role,rarity,bound_host_type,bound_host_id,stat_rolls)
+       SELECT $1,'human','engineer','common','ship',$2,'{}'
+         FROM generate_series(1,$3::int) RETURNING id`, [vessel.owner_id, id, count],
+  );
+  return rows.map(row => row.id);
+}
+
+/** Synthetic free-space fixtures only. Do not mask an explicit dry tank,
+ * a partial, legacy or in-service manifest. Flight tests with a real
+ * port must use provisionShip instead. */
+export async function readyTestHull(pool: pg.Pool,id:string) {
+  const {rowCount}=await pool.query(
+    `UPDATE ships SET survival='{"food":4,"water":4,"oxygen":0.24}'
+       WHERE id=$1 AND survival='{}' AND survival_rate_t_per_day=0`,[id],
+  );
+  if(!rowCount)throw new Error('Specify an empty synthetic hull or stock it explicitly.');
+  return staffTestHull(pool,id);
 }

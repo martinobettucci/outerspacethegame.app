@@ -1,5 +1,9 @@
+/** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O4 | docs/ANIMATION.md §1–§4 | docs/ASSET_PIPELINE.md §10.6 | docs/DESIGN_SYSTEM_APP.md §14.14 | docs/OVERHAUL.md §O6.9 | docs/MANUAL_PLAN.md §10 */
+import { wildlife } from './wildlife';
+/** @spec docs/BACKLOG.md#O1 | docs/OVERHAUL.md §O1.1–O1.2/§O6.9 | docs/ASSET_PIPELINE.md §10.6 | docs/DESIGN_SYSTEM_APP.md §14.14 | docs/GAME_BOOK.md §17/26 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 import * as T from 'three';
+import { animateCanopy } from './animateCanopy';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { randomFrom, TAU } from './atelier';
 import {
@@ -307,12 +311,22 @@ function plants(climate: Climate, field: Elevation, grid: Field, seed: number, a
     mesh.receiveShadow = mesh.castShadow = true;
     biome.add(mesh);
   }
-  return biome;
+  const sway =
+    wet || cold || toxic
+      ? animateCanopy(trees, stems ?? undefined, seed, wet ? 1.32 : cold ? 1.15 : 0.66)
+      : undefined;
+  return { biome, sway };
 }
 
 export function coastline(grid: Field, climate: Climate, seed: number, atlas?: Topography) {
   const field = reliefField(grid, seed, atlas?.ground.sample);
   const scenery = new T.Group();
-  scenery.add(landscape(grid, climate, seed, field, atlas), plants(climate, field, grid, seed, atlas));
-  return scenery;
+  const { biome, sway } = plants(climate, field, grid, seed, atlas);
+  scenery.add(landscape(grid, climate, seed, field, atlas), biome);
+  const herd =
+    climate === 'temperate' || climate === 'cold'
+      ? wildlife(seed, field, grid.cols, grid.rows, climate === 'cold')
+      : undefined;
+  if (herd) scenery.add(herd.root);
+  return { scenery, sway, herd };
 }

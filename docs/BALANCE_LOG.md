@@ -918,3 +918,56 @@ v1** (GEAR_CATALOG.md is the authoritative table). Verification: shared
 210/210, actives/actives2 integration 13/13 re-run on the patched
 constant (assertions read the constants — they adapt), serial sweep
 368/368 pre-patch.
+
+## Round 12 — earned openings, protected stores and voyage risk (2026-12-23)
+
+**Protocol**. PostgreSQL in isolated development databases, service actions
+and simulated event times. Run the same 12 address indices (0 through 11)
+at ×1 and ×3600 using the returning-account campaign in
+`packages/server/src/db/prepareCareer.ts`. Its eligibility date represents
+a player who has waited 45 real days. This is separate from fresh sign-up.
+It never accelerates a real account's seniority. Preserve 211 berths for
+a 200-person settlement, since transit losses can invalidate a smaller
+expedition. Initial three fresh careers had all failed the real-age check
+at ×3600. One original 200-person departure arrived with 198.
+
+**Paired observations**. Both multipliers gave 9 first trades in 12 runs
+and 5 second settlements. Successful second settlements took 51.97 to
+54.45 game days. The two sets of five times agreed within 0.00004 game
+day. Five expeditions could not pay the offered recruitment price
+(two oxygen, two fuel gas, one hydrogen). Two more could not afford the
+Civil M launch. The 30–45 day solo target in DESIGN_GUIDE §19 remains
+open. These measurements are policy outcomes, not a population-wide
+probability of success.
+
+**Three matched starts (0, 3, 6)**. At ×3600 all first trades succeeded.
+Runs use identical start indices, different ordering constraints and
+an observation horizon of 60 days.
+
+| Policy | Settlements | Day range for successes |
+| --- | ---: | --- |
+| Reserve launch fuel before optional spending | 3/3 | 53.95–55.08 |
+| Run a smelter ahead of the third mine level | 3/3 | 55.52–58.58 |
+| Start two smelters early | 0/3 | — |
+| One smelter with stock control | 3/3 | 55.52–56.58 |
+| Add a second after housing | 3/3 | 54.27–59.95 |
+
+Housing competed with both early smelters for carbon. Stock and
+procurement timing matter. Avoid adding free starting equipment on
+the evidence of that ordering alone. Compare a larger paired sample
+and any change to a tunable constant separately.
+
+**Return margin**. Carrying a tonne in the starting hold reduces range.
+On the input-only route between Nuvon and Orrur, a first shipment
+of 1 T across 178.65 pc cost 52.11 units. Buying 20 then 30 units for
+0.4 T then 0.6 T at the destination made the 44.66-unit return possible.
+13.1 units remained at home. No emergency grant. The offer protected
+70 T, 30 T above that floor remained for sale. A route without a
+willing fuel seller can still fail.
+
+**Combat comparison**. The reproducible shared sweep covers 648
+configurations and 2,088 rounds, with equal outcomes across ×1, ×60,
+×600 and ×3600. In the 36 equal-pilot matches (24 pilots), light and
+heavy forces each won 18. Medium forces won none. Compare equal
+resource cost, sensors and fire concentration before moving hull
+numbers. This is a finding, not a claim of combat balance.

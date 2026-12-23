@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.4 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
 /** @spec All declarations and algorithms in this file implement: docs/MASTER_PLAN.md §W8; docs/GAME_BOOK.md §14; docs/DESIGN_GUIDE.md §8. */
 /**
  * W8 — le CRUSADER, petite planète volante (MASTER_PLAN W8, décisions
@@ -63,8 +64,13 @@ export function crusaderMigrants(
   const pop = source.children + source.actives + source.seniors;
   const total = Math.min(Math.floor(pop * fraction), cap);
   if (pop <= 0 || total <= 0) return { children: 0, actives: 0, seniors: 0, total: 0 };
-  const children = Math.floor((source.children / pop) * total);
-  const seniors = Math.floor((source.seniors / pop) * total);
-  const actives = total - children - seniors;
+  let children = Math.floor((source.children / pop) * total);
+  let seniors = Math.floor((source.seniors / pop) * total);
+  // Demographic carry stays on the ground. The two remainders normally
+  // round to whole adults. On a very old world there may be none left.
+  const actives = Math.min(Math.floor(source.actives), total - children - seniors);
+  const additional = Math.min(Math.floor(source.children) - children, total - actives - children - seniors);
+  children += additional;
+  seniors += total - children - seniors - actives;
   return { children, actives, seniors, total };
 }

@@ -5,6 +5,9 @@ import { defineConfig } from 'vite';
 export default defineConfig({
   plugins: [react()],
   server: {
+    // @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1
+    // A recorded career must not reset when a source file changes.
+    ...(process.env.ATG_PROOF === '1' ? { hmr: false as const, watch: null } : {}),
     port: 5173,
     strictPort: true,
     proxy: {

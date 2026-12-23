@@ -1,0 +1,157 @@
+/** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §4 | docs/DESIGN_GUIDE.md §6/§10.1 | docs/MANUAL_PLAN.md §6 */
+import {
+  COMBAT, containersUsedTotal, effectiveContainers, FREE_GROUND_BUFFER, GARRISON_SLOTS_PER_TILE,
+  HULLS, VEHICLE_CARGO_CONTAINERS, vehicleCapacity, WAREHOUSE_L1_CAPACITY, WAREHOUSE_LEVEL_MULT,
+  type GroundVehicle, type VehicleSize, type HullCategory, type HullSize,
+} from '@atg/shared';
+import type pg from 'pg';
+import { type CombatReader, combatMs, assertOffSiege, assertShipFree } from './combatRules.js';
+import { visitorRule } from './diplomacyAccess.js';
+import { CommandError } from './planets.js';
+
+/** Null addresses the unbuilt buffer. Omitting the last argument counts
+ * all balances. Installing and withdrawing reserve their physical home
+ * until completion, closing double-booking across ships and vehicles. */
+export async function storedGroundCount(
+  c: CombatReader, bodyId: string, size: VehicleSize, warehouseId?: string | null,
+) {
+  const { rows } = await c.query(
+    `SELECT count(*)::int AS n FROM ground_units WHERE body_id=$1 AND size=$2
+        AND status IN ('stored','installing','returning')
+        AND ($3::boolean OR warehouse_id IS NOT DISTINCT FROM $4::uuid)`,
+    [bodyId, size, warehouseId === undefined, warehouseId ?? null],
+  );
+  return Number(rows[0]?.n ?? 0);
+}
+
+type Balances = Record<VehicleSize, number>;
+
+export async function groundBalances(c: CombatReader, bodyId: string) {
+  const { rows: warehouses } = await c.query(
+    `SELECT id,level FROM buildings WHERE body_id=$1 AND key='warehouse' AND status='active'
+       ORDER BY level DESC,tile_index,id`, [bodyId],
+  );
+  const { rows: counts } = await c.query(
+    `SELECT warehouse_id,size,count(*)::int AS n FROM (
+         SELECT warehouse_id,size FROM ground_units WHERE body_id=$1 AND status IN ('stored','installing','returning')
+         UNION ALL SELECT warehouse_id,hull_size FROM ships WHERE docked_body_id=$1 AND status='warehoused'
+       ) reserved WHERE size IN ('s','m','l') GROUP BY warehouse_id,size`, [bodyId],
+  );
+  const stored: Balances = { s: 0, m: 0, l: 0 };
+  const perStore = new Map<string | null, Balances>();
+  for (const row of counts) {
+    const size = row.size as VehicleSize;
+    const store = perStore.get(row.warehouse_id) ?? { s: 0, m: 0, l: 0 };
+    store[size] += row.n;
+    stored[size] += row.n;
+    perStore.set(row.warehouse_id, store);
+  }
+  const capacity = vehicleCapacity(warehouses.map((w) => w.level));
+  return { stored, capacity, perStore, warehouses };
+}
+
+export async function freeGroundPosition(
+  c: CombatReader, bodyId: string, size: VehicleSize, allowBuffer = true,
+): Promise<{ id: string | null } | undefined> {
+  const { capacity, stored, perStore, warehouses } = await groundBalances(c, bodyId);
+  if (stored[size] >= capacity[size]) return;
+  for (const w of warehouses) {
+    const places = WAREHOUSE_L1_CAPACITY[size] * (WAREHOUSE_LEVEL_MULT[w.level - 1] ?? 0);
+    if ((perStore.get(w.id)?.[size] ?? 0) < places) return { id: w.id };
+  }
+  if (allowBuffer && (perStore.get(null)?.[size] ?? 0) < FREE_GROUND_BUFFER[size]) return { id: null };
+}
+
+export async function groundSlots(c: CombatReader, bodyId: string) {
+  const { rows } = await c.query(
+    `SELECT b.tiles,
+       (SELECT coalesce(sum(level),0)::int FROM buildings d WHERE d.body_id=b.id
+          AND d.key='military_district' AND d.status='active') AS districts,
+       (SELECT coalesce(sum(level),0)::int FROM ground_units u WHERE u.body_id=b.id
+          AND u.status IN ('installing','installed','returning','impounded')) AS occupied,
+       (SELECT count(*)::int FROM ground_units t WHERE t.body_id=b.id
+          AND t.status IN ('installing','returning')) AS transitions
+      FROM bodies b WHERE b.id=$1`, [bodyId],
+  );
+  const row = rows[0];
+  return {
+    slots: Math.floor(row.tiles * GARRISON_SLOTS_PER_TILE * (1 + COMBAT.districtSlotsPerLevel * row.districts)),
+    occupied: Number(row.occupied), transitions: Number(row.transitions),
+  };
+}
+
+export function asGroundVehicle(row: pg.QueryResultRow, playerId: string): GroundVehicle {
+  return {
+    id: row.id, name: row.display_name, own: row.owner_id === playerId,
+    key: row.unit_key, level: row.level, hp: row.hp, size: row.size,
+    status: row.status, powered: row.powered,
+    transitionAt: row.transition_at ? combatMs(row.transition_at) : null,
+    serviceAt: row.service_at ? combatMs(row.service_at) : null,
+    warehouse: !!row.warehouse_id,
+    posture: row.posture, priority: row.priority,
+    ...(row.ship_id && { carrierId: row.ship_id }),
+  };
+}
+
+export function holdBalance(row: pg.QueryResultRow) {
+  const hull = HULLS[`${row.hull_category}_${row.hull_size}` as `${HullCategory}_${HullSize}`];
+  return {
+    containers: effectiveContainers(hull?.containers ?? 0, row.accessories ?? []),
+    used: containersUsedTotal(row.cargo ?? {}, row.item_cargo ?? [], Number(row.vehicle_containers ?? 0)),
+  };
+}
+
+export async function moveUnitFreight(
+  c: pg.PoolClient, playerId: string, bodyId: string, unitId: string, shipId: string,
+  direction: 'load' | 'unload',
+) {
+  const { rows: bodies } = await c.query(
+    "SELECT owner_id FROM bodies WHERE id=$1 AND body_type='planet' FOR UPDATE", [bodyId],
+  );
+  const { rows: ships } = await c.query(
+    `SELECT * FROM ships WHERE id=$1 AND owner_id=$2 AND docked_body_id=$3 AND status='docked'
+       AND hull_category IN ('cargo','civil','combat') FOR UPDATE`, [shipId, playerId, bodyId],
+  );
+  const ship = ships[0];
+  if (!ship || !bodies[0]) throw new CommandError('not_found', 'Dock a carrier with cargo space here.');
+  const { rows } = await c.query(
+    'SELECT * FROM ground_units WHERE id=$1 AND owner_id=$2 FOR UPDATE', [unitId, playerId],
+  );
+  const unit = rows[0];
+  if (!unit) throw new CommandError('not_found', 'That vehicle is no longer yours.');
+  await assertOffSiege(c, bodyId);
+  await assertShipFree(c, shipId);
+  const { assertUnitUnlisted, assertShipUnlisted } = await import('./exchange.js');
+  await assertShipUnlisted(c, shipId);
+  await assertUnitUnlisted(c, unitId);
+  if (direction === 'load') {
+    if (unit.body_id !== bodyId || !['stored','escrow'].includes(unit.status)) {
+      throw new CommandError('not_available', 'Only a reserve or a unit awaiting collection here can embark.');
+    }
+    // The carrier is actually docked and both it and this unlisted unit
+    // belong to the same player. This covers purchases and collection
+    // after eviction. A revoked guest cannot deliver new reserves.
+    const { containers, used } = holdBalance(ship);
+    if (used + VEHICLE_CARGO_CONTAINERS[unit.size as VehicleSize] > containers) {
+      throw new CommandError('not_available', 'This carrier has too few empty containers for that vehicle.');
+    }
+    await c.query(
+      `UPDATE ground_units SET status='cargo',ship_id=$2,body_id=NULL,warehouse_id=NULL,
+          powered=false,service_at=NULL,transition_at=NULL WHERE id=$1`, [unitId, shipId],
+    );
+  } else {
+    if (unit.status !== 'cargo' || unit.ship_id !== shipId) {
+      throw new CommandError('not_available', 'That vehicle is not aboard this carrier.');
+    }
+    const privileges = await visitorRule(c, bodyId, playerId);
+    if (!privileges.owner && !privileges.garrison && !privileges.parking) {
+      throw new CommandError('forbidden', 'This world does not accept your reserves.');
+    }
+    const place = await freeGroundPosition(c, bodyId, unit.size, privileges.owner);
+    if (!place) throw new CommandError('not_available', 'There is no matching storage space here.');
+    await c.query(
+      `UPDATE ground_units SET status='stored',ship_id=NULL,body_id=$2,warehouse_id=$3 WHERE id=$1`,
+      [unitId, bodyId, place.id],
+    );
+  }
+}

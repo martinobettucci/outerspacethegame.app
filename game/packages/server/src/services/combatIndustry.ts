@@ -1,0 +1,202 @@
+/** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §4 | docs/DESIGN_GUIDE.md §6/§10.1 | docs/MANUAL_PLAN.md §6 */
+import {
+  ALL_UNIT_KEYS, efficiency, effectiveMask, governancePrivileges, ITEM_PRODUCTION_HOURS_BY_FOUNDRY_LEVEL,
+  jobsOptimal, planetTechAvailability, TECH_NODES, UNIT_PRODUCTION_HOURS_BY_DISTRICT_LEVEL,
+  UNITS, unitBuildCost, unitStats,
+  type GroundCard, type GroundLine, type UnitKey, type PlanetSize,
+} from '@atg/shared';
+import type pg from 'pg';
+import { enqueue, type GameEvent } from '../sim/events.js';
+import { recomputePlanetRates } from '../sim/rebase.js';
+import { CommandError, governingArchetypes, payCost } from './planets.js';
+import { governanceOf } from './governance.js';
+import { combatMs, type CombatReader, gameHoursMs, isUnderSiege } from './combatRules.js';
+import { reportCombat } from './combatReports.js';
+import { freeGroundPosition } from './combatStorage.js';
+
+export interface MilitaryWorld {
+  id: string;
+  owner_id: string;
+  size: PlanetSize;
+  population: number;
+}
+
+export async function districtAuthority(c: CombatReader, body: MilitaryWorld) {
+  const policies = await governingArchetypes(c, body.id, body.owner_id);
+  const capabilities = governancePrivileges(policies);
+  const government = await governanceOf(c, body.id, body.size, body.owner_id);
+  return {
+    military: effectiveMask(policies).has('military_district'),
+    interval: capabilities.militaryInterval,
+    governed: government.fullyGoverned,
+    g: government.g,
+  };
+}
+
+export async function hasMilitaryAuthority(c: CombatReader, playerId: string): Promise<boolean> {
+  const { rows } = await c.query(
+    `SELECT b.id,b.owner_id,b.size,b.population FROM bodies b
+       WHERE b.owner_id=$1 AND b.body_type='planet' AND EXISTS (
+         SELECT 1 FROM buildings d WHERE d.body_id=b.id AND d.key='military_district'
+           AND d.status='active') ORDER BY b.id`, [playerId],
+  );
+  for (const body of rows) {
+    const authority = await districtAuthority(c, body);
+    if (authority.military && authority.governed) return true;
+  }
+  return false;
+}
+
+type District = {
+  key: 'weapon_foundry' | 'military_district';
+  level: 1 | 2 | 3;
+  workforce: number;
+  run_pct: number;
+};
+
+export function districtClock(
+  building: District, population: number, authority: Awaited<ReturnType<typeof districtAuthority>>,
+) {
+  const optimal = jobsOptimal(building.key, building.level, population);
+  const hours = (building.key === 'weapon_foundry'
+    ? ITEM_PRODUCTION_HOURS_BY_FOUNDRY_LEVEL
+    : UNIT_PRODUCTION_HOURS_BY_DISTRICT_LEVEL)[building.level - 1]!;
+  const rate = authority.military && building.workforce > 0 && optimal > 0
+    ? efficiency(building.workforce / optimal) * authority.g * (building.run_pct / 100)
+    : 0;
+  return { optimal, durationMs: rate > 0 ? gameHoursMs(hours * authority.interval / rate) : null };
+}
+
+export async function unitCards(
+  c: CombatReader, body: { id: string; seed: string; config?: { bonus?: { rhoEff?: number } } },
+): Promise<GroundCard[]> {
+  const { rows } = await c.query('SELECT node_key FROM tech_unlocks WHERE body_id=$1', [body.id]);
+  const unlocked = new Set(rows.map((row) => row.node_key));
+  const availability = planetTechAvailability(
+    body.seed, Math.min(1, Math.max(0, body.config?.bonus?.rhoEff ?? 0)),
+  );
+  return ALL_UNIT_KEYS.map((key) => {
+    const card = TECH_NODES[`unit_${key}`];
+    return {
+      key, unlocked: unlocked.has(card.key), available: availability.available.has(card.key),
+      missing: card.prerequisites.filter((node) => !unlocked.has(node)),
+    };
+  });
+}
+
+export async function unitLines(
+  c: CombatReader, body: MilitaryWorld, authority: Awaited<ReturnType<typeof districtAuthority>>,
+): Promise<GroundLine[]> {
+  const { rows } = await c.query(
+    `SELECT id,key,level,workforce,run_pct FROM buildings WHERE body_id=$1 AND key='military_district'
+       AND status='active' ORDER BY tile_index,id`, [body.id],
+  );
+  const { rows: jobs } = await c.query(
+    `SELECT * FROM unit_queue WHERE district_id=ANY($1::uuid[]) ORDER BY id`,
+    [rows.map((d) => d.id)],
+  );
+  return rows.map((d) => ({
+    id: d.id, level: d.level, workforce: d.workforce, runPct: d.run_pct,
+    ...districtClock(d, Number(body.population), authority),
+    jobs: jobs.filter((q) => q.district_id === d.id).map((q) => ({
+      id: String(q.id), key: q.unit_key, level: q.level, durationMs: Number(q.duration_ms),
+      readyAt: q.ready_at ? combatMs(q.ready_at) : null, blocked: q.blocked,
+    })),
+  }));
+}
+
+/** At most one clock per district, enforced independently by the partial
+ * unique index on ready_at. Paid work behind it has no active deadline. */
+async function startNext(c: pg.PoolClient, districtId: string, nowMs: number) {
+  const { rows } = await c.query(
+    'SELECT * FROM unit_queue WHERE district_id=$1 ORDER BY id LIMIT 1 FOR UPDATE', [districtId],
+  );
+  const head = rows[0];
+  if (!head || head.ready_at) return;
+  const ready = nowMs + Number(head.duration_ms);
+  await c.query('UPDATE unit_queue SET ready_at=$2 WHERE id=$1', [head.id, new Date(ready)]);
+  await enqueue(c, 'combat_ground', new Date(ready), { phase: 'build', queue: String(head.id), ready });
+}
+
+export async function orderUnit(
+  c: pg.PoolClient, playerId: string, bodyId: string, districtId: string,
+  key: UnitKey, level: number, nowMs: number,
+) {
+  const { rows } = await c.query(
+    `SELECT id,owner_id,size,climate,population FROM bodies WHERE id=$1 AND owner_id=$2
+      AND body_type='planet' FOR UPDATE`, [bodyId, playerId],
+  );
+  const body = rows[0];
+  if (!body) throw new CommandError('not_found', 'No production authority on this world.');
+  if (!ALL_UNIT_KEYS.includes(key) || !Number.isInteger(level) || level < 1 || level > UNITS[key].levels) {
+    throw new CommandError('not_available', 'This variant does not exist.');
+  }
+  const authority = await districtAuthority(c, body);
+  if (!authority.military) throw new CommandError('mask_denied', 'Military production requires militarist government.');
+  const { rows: districts } = await c.query(
+    `SELECT id,key,level,workforce,run_pct FROM buildings
+       WHERE id=$1 AND body_id=$2 AND key='military_district' AND status='active' FOR UPDATE`,
+    [districtId, bodyId],
+  );
+  const district = districts[0];
+  if (!district || district.level < level) {
+    throw new CommandError('not_available', 'Choose an active military district of sufficient level.');
+  }
+  const { rows: unlocked } = await c.query(
+    'SELECT 1 FROM unit_cards WHERE body_id=$1 AND unit_key=$2', [bodyId, key],
+  );
+  if (!unlocked.length) throw new CommandError('not_unlocked', 'Unlock this unit card on the host world first.');
+  if (UNITS[key].size === 'l') {
+    const { rows: stores } = await c.query(
+      "SELECT 1 FROM buildings WHERE body_id=$1 AND key='warehouse' AND status='active'", [bodyId],
+    );
+    if (!stores.length) throw new CommandError('not_available', 'A large vehicle needs an active warehouse.');
+  }
+  const { durationMs } = districtClock(district, Number(body.population), authority);
+  if (!durationMs) throw new CommandError('workforce_invalid', 'Staff the district and raise its production rate.');
+  await payCost(c, bodyId, body.climate, unitBuildCost(key, level), nowMs);
+  await c.query(
+    'INSERT INTO unit_queue(district_id,unit_key,level,duration_ms) VALUES ($1,$2,$3,$4)',
+    [districtId, key, level, durationMs],
+  );
+  await startNext(c, districtId, nowMs);
+  await recomputePlanetRates(c, bodyId, nowMs);
+}
+
+/** The retry is a watchdog for capacity changes outside the unit module,
+ * e.g. completion of a warehouse during server downtime. The original
+ * paid job and its finished-at time stay intact. */
+export async function completeUnit(c: pg.PoolClient, event: GameEvent) {
+  const queue = String(event.payload.queue ?? '');
+  if (!/^\d+$/.test(queue)) return;
+  const { rows } = await c.query(
+    `SELECT b.id AS body_id,b.owner_id,b.name,d.status,d.id AS district_id,q.*
+       FROM unit_queue q JOIN buildings d ON d.id=q.district_id
+       JOIN bodies b ON b.id=d.body_id WHERE q.id=$1 FOR UPDATE OF b,d,q`, [queue],
+  );
+  const q = rows[0];
+  const nowMs = event.dueAt.getTime();
+  if (!q?.ready_at || combatMs(q.ready_at) !== Number(event.payload.ready) || combatMs(q.ready_at) > nowMs) return;
+  if (!q.owner_id) return;
+  const stats = unitStats(q.unit_key, Number(q.level));
+  const place = q.status === 'active' && !(await isUnderSiege(c, q.body_id))
+    ? await freeGroundPosition(c, q.body_id, stats.size) : undefined;
+  if (!place) {
+    await c.query('UPDATE unit_queue SET blocked=true WHERE id=$1', [queue]);
+    const next = new Date(nowMs + gameHoursMs(1));
+    await enqueue(c, 'combat_ground', next, event.payload);
+    return;
+  }
+  const { rows: units } = await c.query(
+    `INSERT INTO ground_units(body_id,owner_id,warehouse_id,unit_key,level,hp,created_at)
+      VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING id`,
+    [q.body_id, q.owner_id, place.id, q.unit_key, q.level, stats.hp, new Date(nowMs)],
+  );
+  await c.query('DELETE FROM unit_queue WHERE id=$1', [queue]);
+  await startNext(c, q.district_id, nowMs);
+  await reportCombat(c, [q.owner_id], {
+    incident: units[0]!.id, when: nowMs, kind: 'ground',
+    title: `Reserve ready · ${q.name}`,
+    detail: `${q.unit_key.replaceAll('_', ' ')} L${q.level} entered ${place.id ? 'warehouse storage' : 'the ground buffer'}.`,
+  });
+}

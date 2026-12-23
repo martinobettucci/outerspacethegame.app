@@ -1,3 +1,6 @@
+/** @verifies docs/BACKLOG.md#O4 | docs/COMBAT.md §10–10.1 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17 | docs/MANUAL_PLAN.md §10 */
+/** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
+/** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–7 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P2.pop “Extinction”; docs/GAME_BOOK.md §10; docs/DESIGN_GUIDE.md §3.2-v2(k). */
 /**
  * Intégration BD sur vraie PostgreSQL : embarquement C/A/S sans garde morale
@@ -14,7 +17,7 @@ import { undockShip } from '../../src/services/ships.js';
 import { processDueEvents } from '../../src/sim/events.js';
 import { baseHandlers } from '../../src/sim/handlers.js';
 import { recomputePlanetRates } from '../../src/sim/rebase.js';
-import { createTestPool } from './helpers.js';
+import { createTestPool, readyTestHull } from './helpers.js';
 
 let pool: pg.Pool;
 const run = randomUUID().slice(0, 8);
@@ -38,6 +41,9 @@ describe('extinction → monde sauvage → recolonisation (GB §10)', () => {
     });
     const bodyId = account.spawn.starterPlanetId;
 
+    const { rows: [original] } = await pool.query(
+      'SELECT account_bound_until FROM bodies WHERE id=$1', [bodyId],
+    );
     const { rows: depositsBefore } = await pool.query(
       `SELECT id, resource FROM deposits WHERE body_id = $1 ORDER BY id`,
       [bodyId],
@@ -78,13 +84,14 @@ describe('extinction → monde sauvage → recolonisation (GB §10)', () => {
     const { rows: ark } = await pool.query<{ id: string }>(
       `INSERT INTO ships
          (owner_id, hull_category, hull_size, name, x, y, status,
-          docked_body_id, docked_at, fuel, colony_kit)
+          docked_body_id, docked_at, fuel, item_cargo)
        SELECT $1, 'civil', 'm', 'Phoenix Ark', x, y, 'docked', id, now(),
-              '{"cold":100}', true
+              '{"cold":100}', '["colonizer"]'
          FROM bodies WHERE id = $2
        RETURNING id`,
       [account.playerId, bodyId],
     );
+    await readyTestHull(pool, ark[0]!.id);
     await pool.query(
       `UPDATE planet_stock SET amount_t = 0 WHERE body_id = $1`,
       [bodyId],
@@ -108,6 +115,7 @@ describe('extinction → monde sauvage → recolonisation (GB §10)', () => {
       [bodyId],
     );
 
+    await pool.query("UPDATE buildings SET combat_hp=2478,incident_at=now() WHERE body_id=$1 AND key='mine'",[bodyId]);
     const moved = await transferSettlers(pool, account.playerId, ark[0]!.id, {
       children: 60,
       actives: 180,
@@ -121,15 +129,16 @@ describe('extinction → monde sauvage → recolonisation (GB §10)', () => {
 
     const { rows: extinctRows } = await pool.query(
       `SELECT owner_id, is_starter, account_bound_until, colonized_at,
-              population, pop_children, pop_seniors, illness,
+              population, pop_children, pop_seniors, illness, pop_as_of,
               unemp_over_days, clock_deadlines, demo_counters, config
          FROM bodies WHERE id = $1`,
       [bodyId],
     );
     const extinct = extinctRows[0];
     expect(extinct.owner_id).toBeNull();
-    expect(extinct.is_starter).toBe(false);
-    expect(extinct.account_bound_until).toBeNull();
+    expect(extinct.is_starter).toBe(true);
+    expect(extinct.account_bound_until).toEqual(original.account_bound_until);
+    expect(extinct.account_bound_until.getTime()).toBeGreaterThan(Date.now());
     expect(extinct.colonized_at).toBeNull();
     expect(Number(extinct.population)).toBe(0);
     expect(Number(extinct.pop_children)).toBe(0);
@@ -145,9 +154,10 @@ describe('extinction → monde sauvage → recolonisation (GB §10)', () => {
     expect(extinct.config.innateOffers).toBeUndefined();
 
     const { rows: keptBuildings } = await pool.query(
-      `SELECT id, workforce FROM buildings WHERE id = ANY($1::uuid[]) ORDER BY id`,
+      `SELECT id, workforce,abandoned_at FROM buildings WHERE id = ANY($1::uuid[]) ORDER BY id`,
       [inheritedBuildings.map((building) => building.id)],
     );
+    expect(keptBuildings.every(b=>b.abandoned_at?.getTime()===extinct.pop_as_of.getTime())).toBe(true);
     expect(keptBuildings.map((building) => building.id).sort()).toEqual(
       inheritedBuildings.map((building) => building.id).sort(),
     );
@@ -206,6 +216,10 @@ describe('extinction → monde sauvage → recolonisation (GB §10)', () => {
     });
 
     const detail = await planetDetail(pool, account.playerId, bodyId);
+    expect(detail.buildings.filter(b => b.key === 'spaceport')).toHaveLength(1);
+    expect(detail.buildings.filter(b => b.key === 'depot')).toHaveLength(1);
+    expect(detail.buildings.find(b=>b.key==='mine')?.condition).toMatchObject({abandoned:true,hp:2478,repairOre:5});
+    expect(detail.buildings.find(b=>b.key==='depot')?.condition.abandoned).toBe(false);
     expect(detail.population).toBe(300);
     expect(detail.pyramid).toEqual({ children: 60, actives: 180, seniors: 60 });
     expect(detail.colonizedAt).toBeTruthy();

@@ -1,8 +1,10 @@
+/** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17 | docs/MANUAL_PLAN.md §10 */
+/** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/§O6.2 | docs/DAT.md §14 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §1/§19 */
+/** @spec docs/BACKLOG.md#O3 | docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/EXCHANGE.md §1–§6 | docs/DIPLOMACY.md §1–§6 | docs/DAT.md §13 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P1 “Deterministic sim core”; docs/GAME_BOOK.md §15; docs/DESIGN_GUIDE.md §1; docs/DAT.md §2/§4. */
 /**
  * File d'événements de simulation — DESIGN_GUIDE §1.
- * Le worker réclame les événements échus (FOR UPDATE SKIP LOCKED : sûr
- * même avec plusieurs workers), exécute le handler DANS la transaction de
+ * Le worker prend le verrou de chronologie, relit la prochaine échéance, exécute le handler DANS la transaction de
  * réclamation, puis marque processed_at. Idempotence : chaque handler doit
  * tolérer un état déjà avancé (reprise sur crash = at-least-once).
  */
@@ -39,6 +41,13 @@ export type EventKind =
   | 'conversion_edge'
   | 'work_step'
   | 'crusader_daily'
+  | 'exchange_close'
+  | 'combat_round'
+  | 'structure_mended'
+  | 'combat_contact'
+  | 'combat_operation'
+  | 'combat_ground'
+  | 'combat_crossing'
   | 'noop';
 
 export interface GameEvent {
@@ -66,89 +75,70 @@ export async function enqueue(
   return rows[0]!.id;
 }
 
-/**
- * Traite un lot d'événements échus. Retourne le nombre traité.
- * Chaque événement est réclamé et traité dans SA PROPRE transaction :
- * un handler défaillant ne bloque pas la file (l'événement fautif est
- * marqué en échec via un payload d'erreur et re-planifié n'est PAS
- * silencieux — il reste non traité et sera revu ; l'erreur est loggée).
- */
+/** Advance the queue to one fixed horizon. Read it again after every
+ * command. A handler can cancel or schedule work before the previous next
+ * row, especially when catching up several days at high speed. */
 export async function processDueEvents(
   pool: pg.Pool,
   handlers: Partial<Record<EventKind, EventHandler>>,
   opts: { batchSize?: number; nowMs?: number } = {},
 ): Promise<{ processed: number; failed: number }> {
-  const batchSize = opts.batchSize ?? 100;
+  const size = opts.batchSize ?? 100;
+  if (!Number.isSafeInteger(size) || size <= 0) throw new RangeError('Invalid event batch size');
+  const horizon = new Date(opts.nowMs ?? Date.now());
+  const unhandled: string[] = [];
   let processed = 0;
-  let failed = 0;
-
-  // Boucle jusqu'à épuisement des événements échus (rattrapage).
   let exhausted = false;
   while (!exhausted) {
     const client = await pool.connect();
     try {
-      let batchCount = 0;
-      let batchProcessed = 0;
-      try {
-        await client.query('BEGIN');
-        const { rows } = await client.query(
+      await client.query('BEGIN');
+      // Serialize the timeline while allowing other work on the database.
+      // Commands in a second worker see the committed head at each batch.
+      await client.query('SELECT pg_advisory_xact_lock(727002)');
+      for (let n = 0; n < size; n++) {
+        const { rows: [row] } = await client.query(
           `SELECT id, due_at, kind, payload FROM events
-           WHERE processed_at IS NULL AND due_at <= $1
-           ORDER BY due_at, id
-           LIMIT $2
-           FOR UPDATE SKIP LOCKED`,
-          [opts.nowMs ? new Date(opts.nowMs) : new Date(), batchSize],
+            WHERE processed_at IS NULL AND due_at <= $1
+              AND id <> ALL($2::bigint[])
+            ORDER BY due_at, id LIMIT 1 FOR UPDATE`,
+          [horizon, unhandled],
         );
-        batchCount = rows.length;
-        for (const row of rows) {
-          const event: GameEvent = {
-            id: String(row.id),
-            dueAt: row.due_at,
-            kind: row.kind,
-            payload: row.payload ?? {},
-          };
-          const handler = handlers[event.kind];
-          if (!handler) {
-            // Événement inconnu : erreur visible, jamais avalée (§18).
-            console.error(
-              JSON.stringify({
-                level: 'error',
-                service: 'tick-worker',
-                msg: 'handler manquant',
-                kind: event.kind,
-                eventId: event.id,
-              }),
-            );
-            failed++;
-            continue; // reste non traité, revu au prochain passage
-          }
-          try {
-            await handler(client, event);
-            await client.query(
-              'UPDATE events SET processed_at = now() WHERE id = $1',
-              [event.id],
-            );
-            processed++;
-            batchProcessed++;
-          } catch (err) {
-            // Échec d'un handler : on annule tout le lot (transaction)
-            // et on remonte — pas de demi-état.
-            throw new Error(
-              `Handler ${event.kind} en échec sur l'événement ${event.id} : ${String(err)}`,
-            );
-          }
+        if (!row) {
+          exhausted = true;
+          break;
         }
-        await client.query('COMMIT');
-      } catch (err) {
-        await client.query('ROLLBACK').catch(() => undefined);
-        throw err;
+        const event: GameEvent = {
+          id: String(row.id), dueAt: row.due_at,
+          kind: row.kind, payload: row.payload ?? {},
+        };
+        const handler = Object.hasOwn(handlers, event.kind) ? handlers[event.kind] : undefined;
+        if (!handler) {
+          console.error(JSON.stringify({
+            level: 'error', service: 'tick-worker', msg: 'handler manquant',
+            kind: event.kind, eventId: event.id,
+          }));
+          unhandled.push(event.id);
+          continue;
+        }
+        try {
+          await handler(client, event);
+          await client.query('UPDATE events SET processed_at = now() WHERE id = $1', [event.id]);
+          processed++;
+        } catch (reason) {
+          throw new Error(
+            `Handler ${event.kind} en échec sur l'événement ${event.id} : ${String(reason)}`,
+            { cause: reason },
+          );
+        }
       }
-      // Fin de rattrapage — ou lot entièrement en échec (handlers
-      // manquants) : ne pas boucler sur les mêmes événements fautifs.
-      if (batchCount < batchSize || batchProcessed === 0) exhausted = true;
+      await client.query('COMMIT');
+    } catch (reason) {
+      await client.query('ROLLBACK').catch(() => undefined);
+      throw reason;
     } finally {
       client.release();
     }
   }
-  return { processed, failed };
+  return { processed, failed: unhandled.length };
 }

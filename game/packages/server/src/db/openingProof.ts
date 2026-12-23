@@ -1,0 +1,692 @@
+/** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–4 | docs/FLIGHT.md §5/§6 | docs/DESIGN_GUIDE.md §17/§19 */
+/** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/§O6.2 | docs/DIPLOMACY.md §8 | docs/FLIGHT.md §1/§3/§5 | docs/DESIGN_GUIDE.md §1/§3/§4/§6/§8/§11/§12/§19. */
+/**
+ * Measured start, no mature host. Run with the isolated development
+ * career launcher, one fresh database for each speed and sequence index.
+ * A refused launch is evidence and is never repaired by a stock grant.
+ */
+import type pg from 'pg';
+import {
+  BUILDINGS,
+  TECH_NODES,
+  RECIPES,
+  HULLS,
+  COLONIZER_ITEM_KEY,
+  COLONY_MIN_SETTLERS,
+  COLONY_ESTABLISH_HOURS,
+  SETTLER_TRIP_RISK_BASE,
+  MIN_CREW,
+  loadFracPenalty,
+  minimumEmbarkation,
+  type BuildingKey,
+  type CostBundle,
+  type ResourceBundle,
+  type ResourceId,
+  type TechNodeKey,
+} from '@atg/shared';
+import { config } from '../config.js';
+import { gameDaysToRealMs } from '../sim/lazy.js';
+import { registerPlayer, type RegisterResult } from '../services/players.js';
+import { visibleBodies, type VisibleBody } from '../services/world.js';
+import { listComms, pingBack, sendPing } from '../services/comms.js';
+import { executeInnateTrade, listInnateOffers, setInnateOffers } from '../services/market.js';
+import {
+  CommandError,
+  demolishBuilding,
+  levelUpBuilding,
+  placeBuilding,
+  setBuildingSettings,
+  unlockNode,
+  type PlanetDetail,
+} from '../services/planets.js';
+import {
+  assignCrew,
+  buildShip,
+  fleet,
+  listNpcs,
+  moveShip,
+  provisionShip,
+  refuelShip,
+  transferCargo,
+} from '../services/ships.js';
+import { colonizeShip, transferSettlers } from '../services/colonization.js';
+import { openPod, podEligibility, podPricing } from '../services/pods.js';
+import { loadItemCargo } from '../services/gear.js';
+import {
+  beginLocalCareer,
+  industryShifts,
+  LOCAL_CAREER_PASSWORD,
+  type IndustryHost,
+} from './proofIndustry.js';
+
+const scale = config.TIME_SCALE;
+const dayMs = gameDaysToRealMs(1, scale);
+const endDay = 100;
+const fixed = (n: number) => Number(n.toFixed(5));
+const distance = (world: PlanetDetail, b: VisibleBody) => Math.hypot(world.x - b.x, world.y - b.y);
+type Site = PlanetDetail['buildings'][number];
+type Ordered = [BuildingKey, string?];
+const hull = HULLS.civil_m;
+const colonyHull = 'First Passage';
+
+function add(...invoices: CostBundle[]) {
+  const debt: ResourceBundle = {};
+  for (const invoice of invoices)
+    for (const [k, n] of Object.entries(invoice)) {
+      const key = k === 'crystal_any' ? 'crystal_temperate' : (k as ResourceId);
+      debt[key] = (debt[key] ?? 0) + n;
+    }
+  return debt;
+}
+const fee = (key: BuildingKey) => add(TECH_NODES[key].unlockCost, BUILDINGS[key].placementCost);
+const holds = (s: PlanetDetail, r: string) => s.stock[r]?.amount ?? 0;
+const covers = (s: PlanetDetail, bill: ResourceBundle) =>
+  Object.entries(bill).every(([key, n]) => holds(s, key) >= n);
+
+interface Milestones {
+  contactDays?: number;
+  firstTradeDays?: number;
+  firstTradePc?: number;
+  firstTradeReturnDeficit?: number;
+  colonyLaunchDays?: number;
+  replacementShifts?: number;
+  firstTradeBlocked?: string;
+  colonyHardwareDays?: number;
+  colonyCrewMissing?: number;
+  secondWorldDays?: number;
+  colonyBlocked?: string;
+}
+
+export const policies = ['control', 'reserve', 'early', 'dual', 'paired', 'steady'] as const;
+type Policy = (typeof policies)[number];
+
+class Shortfall extends Error {}
+
+/** A single sequential decision log. Reading a discovery does not grant
+ * the destination. Each departure or purchase goes through its service. */
+class Opening {
+  private readonly stats: Milestones = {};
+  private readonly waypoints = [1, 3, 7, 8, 15, 30, 45, 60, 75, 90];
+  private saleAt?: number;
+  private destination?: VisibleBody;
+  private housing = false;
+  private readonly started = Date.now();
+
+  constructor(
+    private readonly pool: pg.Pool,
+    private readonly owner: IndustryHost,
+    private readonly merchant: RegisterResult,
+    private readonly index: number,
+    private readonly policy: Policy,
+  ) {}
+
+  get opts() {
+    return { nowMs: this.owner.nowMs, timeScale: scale };
+  }
+  get day() {
+    return (this.owner.nowMs - this.owner.registeredAtMs) / dayMs;
+  }
+
+  private line(phase: string, extra: Record<string, unknown> = {}) {
+    console.info(
+      JSON.stringify({
+        career: 'opening',
+        index: this.index,
+        policy: this.policy,
+        scale,
+        phase,
+        elapsedGameDays: fixed(this.day),
+        elapsedRealSecondsAtScale: fixed((this.owner.nowMs - this.owner.registeredAtMs) / 1000),
+        ...extra,
+      }),
+    );
+  }
+
+  private async measure(phase: string) {
+    const world = await this.owner.detail();
+    const stock: Record<string, number> = {};
+    for (const key of [
+      'ore',
+      'carbon',
+      'silicon',
+      'steel_l',
+      'uranium',
+      'lithium',
+      'crystal_temperate',
+      'fuel_cells',
+      'fuel_hot',
+      'fuel_cold',
+      'fuel_gas',
+      'oxygen',
+      'hydrogen',
+      'water',
+      'food_1',
+    ])
+      stock[key] = fixed(holds(world, key));
+    this.line(phase, {
+      residents: world.population,
+      workers: world.workforceAssigned,
+      available: world.workforceAssignable,
+      unemployment: fixed(world.demographics.unemploymentRate),
+      housing: world.demographics.residentialLevel,
+      birthsPerDay: fixed(world.demographics.birthsPerDay),
+      capacityT: world.storageCapT,
+      storedT: fixed(world.storageUsedT),
+      stock,
+      mortalityClocks: Object.keys(world.clockDeadlines),
+      active: world.buildings
+        .filter((b) => b.status === 'active')
+        .map((b) => [b.recipe ?? b.key, b.level, b.workforce, b.runPct])
+        .sort(),
+    });
+  }
+
+  private async next(untilMs: number) {
+    const limit = this.owner.registeredAtMs + Math.round(dayMs * endDay);
+    if (untilMs > limit) throw new Shortfall('The observation period ended before the planned launch.');
+    while (this.owner.nowMs < untilMs) {
+      const checkpoint =
+        this.owner.registeredAtMs + Math.round((this.waypoints[0] ?? Number.POSITIVE_INFINITY) * dayMs);
+      const next = Math.min(untilMs, this.saleAt ?? Number.POSITIVE_INFINITY, checkpoint);
+      await this.owner.tick(next);
+      if (next === this.saleAt) {
+        this.saleAt = undefined;
+        await this.trade();
+      }
+      if (next === checkpoint) {
+        this.waypoints.shift();
+        await this.measure('checkpoint');
+      }
+    }
+  }
+
+  private async queue(...orders: Ordered[]) {
+    const world = await this.owner.detail();
+    const free = Array.from({ length: world.tiles }, (_v, i) => i).filter((slot) =>
+      world.buildings.every((s) => s.tileIndex !== slot),
+    );
+    const { playerId, bodyId, nowMs } = this.owner;
+    const known = new Set(world.tech.unlocked);
+    let at = nowMs;
+    for (const [key, recipe] of orders) {
+      if (!known.has(key)) {
+        await unlockNode(this.pool, playerId, bodyId, key, nowMs);
+        known.add(key);
+      }
+      const tile = free.shift();
+      if (tile === undefined) throw new Shortfall(`No free tile for ${key}.`);
+      const { completesAt } = await placeBuilding(this.pool, playerId, bodyId, key, tile, {
+        ...this.opts,
+        recipe,
+      });
+      at = Math.max(at, completesAt.getTime());
+    }
+    await this.next(at);
+  }
+  private async close(matches: (s: Site) => boolean) {
+    const world = await this.owner.detail();
+    const { playerId, bodyId } = this.owner;
+    let at = this.owner.nowMs;
+    for (const s of world.buildings.filter(matches)) {
+      const { completesAt } = await demolishBuilding(this.pool, playerId, bodyId, s.id, this.opts);
+      at = Math.max(at, completesAt.getTime());
+    }
+    await this.next(at);
+  }
+  private async expandOre() {
+    const world = await this.owner.detail();
+    const ore = world.buildings.find((b) => b.recipe === 'extract:ore')!;
+    const op = await levelUpBuilding(this.pool, this.owner.playerId, this.owner.bodyId, ore.id, this.opts);
+    await this.next(op.completesAt.getTime());
+  }
+
+  private async hail() {
+    const { playerId, spawn } = this.owner;
+    const world = await this.owner.detail();
+    const seen = await visibleBodies(this.pool, playerId);
+    this.destination = seen
+      .filter((b) => b.bodyType === 'planet' && !b.ownerId && b.climate === 'temperate' && !b.annihilated)
+      .sort((a, b) => distance(world, a) - distance(world, b))[0];
+    const port = seen.find((b) => b.id === this.merchant.spawn.starterPlanetId);
+    if (!port) {
+      this.stats.firstTradeBlocked = 'The paid instrument cannot see the outpost.';
+      this.line('no contact', { reason: this.stats.firstTradeBlocked });
+      return;
+    }
+    const hail = await sendPing(this.pool, playerId, port.id);
+    const answer = await pingBack(this.pool, this.merchant.playerId, hail.pingId);
+    if (!(await listComms(this.pool, playerId)).channels.some((c) => c.id === answer.channelId)) {
+      throw new Error('The reply failed to establish a channel.');
+    }
+    this.stats.contactDays = fixed(this.day);
+    const pc = distance(world, port);
+    this.stats.firstTradePc = fixed(pc);
+    const cargo = HULLS.cargo_s;
+    const load = loadFracPenalty(1, cargo.containers, ['metamorphic_hull']);
+    this.line('returned hail', {
+      destination: port.name,
+      pc: fixed(pc),
+      loadedFuel: fixed(pc * cargo.burnUPerPc * load.burnMult),
+      tank: cargo.tankU,
+      loadedDays: fixed(pc / (cargo.speedPcPerDay * load.speedMult)),
+      wild: this.destination?.name ?? null,
+      wildPc: this.destination ? fixed(distance(world, this.destination)) : null,
+    });
+
+    await setInnateOffers(this.pool, this.merchant.playerId, port.id, [
+      { sell: 'water', want: 'ore', price: 1, keepFloorT: 10 },
+    ]);
+    await refuelShip(this.pool, playerId, spawn.cargoShipId, this.opts);
+    await transferCargo(
+      this.pool,
+      playerId,
+      spawn.cargoShipId,
+      { resource: 'ore', tons: 1, direction: 'load' },
+      this.opts,
+    );
+    try {
+      const flight = await moveShip(
+        this.pool,
+        playerId,
+        spawn.cargoShipId,
+        { bodyId: port.id },
+        this.opts,
+      );
+      this.saleAt = flight.arrivesAt.getTime();
+      this.line('first freight departure', { fuel: fixed(flight.fuelBurned) });
+    } catch (reason) {
+      if (!(reason instanceof CommandError)) throw reason;
+      this.stats.firstTradeBlocked = reason.message;
+      this.line('first freight refusal', { code: reason.code, reason: reason.message });
+    }
+  }
+
+  private async trade() {
+    const { playerId, spawn, nowMs } = this.owner;
+    const body = this.merchant.spawn.starterPlanetId;
+    try {
+      const offers = await listInnateOffers(this.pool, playerId, body, nowMs);
+      const offer = offers.find((o) => o.sell === 'water' && o.want === 'ore');
+      if (!offer) throw new Error('No hospitality order at the quoted destination.');
+      const result = await executeInnateTrade(
+        this.pool,
+        playerId,
+        body,
+        offer.offerIndex,
+        spawn.cargoShipId,
+        1,
+        {
+          nowMs,
+          expected: { sell: offer.sell, want: offer.want, maxT: 1 },
+        },
+      );
+      const ship = (await fleet(this.pool, playerId, nowMs)).find((s) => s.id === spawn.cargoShipId);
+      if (
+        !ship ||
+        ship.hoverBodyId !== body ||
+        (ship.cargo.water ?? 0) !== result.boughtT ||
+        (ship.cargo.ore ?? 0) !== 0
+      )
+        throw new Error('Physical cargo did not settle.');
+      this.stats.firstTradeDays = fixed(this.day);
+      const remaining = ship.fuel[ship.fuelType] ?? 0;
+      const journey = loadFracPenalty(1, ship.containers, ship.accessories);
+      const returnCost = (this.stats.firstTradePc ?? 0) * HULLS.cargo_s.burnUPerPc * journey.burnMult;
+      this.stats.firstTradeReturnDeficit = fixed(Math.max(0, returnCost - remaining));
+      this.line('first physical exchange', {
+        ...result,
+        remainingFuel: fixed(remaining),
+        returnCost: fixed(returnCost),
+        returnDeficit: this.stats.firstTradeReturnDeficit,
+      });
+    } catch (reason) {
+      if (!(reason instanceof CommandError)) throw reason;
+      this.stats.firstTradeBlocked = reason.message;
+      this.line('first exchange refusal', { code: reason.code, reason: reason.message });
+    }
+  }
+
+  /** Reserve only material we still intend to spend. A recipe that is
+   * not built yet needs a small initial inventory for the first shift. */
+  private async staff(world: PlanetDetail, debt: ResourceBundle, length: number) {
+    const goals = { ...debt };
+    const produces = (recipe: string) =>
+      world.buildings.some((s) => s.status === 'active' && s.recipe === recipe);
+    const steady = this.policy === 'steady' || this.policy === 'paired';
+    if (steady && produces('steel_l')) {
+      // Retain a small reserve of input materials ahead of foundry orders.
+      // Draw on it for by-products only after protecting the current bill.
+      goals.ore = (goals.ore ?? 0) + 25;
+      goals.carbon = (goals.carbon ?? 0) + 10;
+    }
+    if (!produces('steel_l')) {
+      const initial = Math.min(60, goals.steel_l ?? 0);
+      goals.carbon = (goals.carbon ?? 0) + initial * RECIPES.steel_l.inputs.carbon!;
+      delete goals.steel_l;
+    }
+    if (!produces('cells_from_temperate')) {
+      const batches = (goals.fuel_cells ?? 0) / RECIPES.cells_from_temperate.outputs.fuel_cells!;
+      goals.silicon = (goals.silicon ?? 0) + batches * RECIPES.cells_from_temperate.inputs.silicon!;
+      delete goals.fuel_cells;
+    }
+    const { days, plan } = industryShifts(world, goals, length);
+    if (steady) {
+      const furnaces = plan.filter((job) => job.site.recipe === 'steel_l');
+      const duty = Math.max(
+        0,
+        Math.min(
+          100,
+          Math.floor(((holds(world, 'ore') - 5) * 50) / Math.max(1, furnaces.length * 10 * days)),
+          Math.floor((holds(world, 'carbon') * 100) / Math.max(1, furnaces.length * 10 * days)),
+        ),
+      );
+      for (const row of furnaces) row.runPct = Math.min(row.runPct, duty);
+    }
+    for (const { site, workforce, runPct } of plan) {
+      if (workforce === site.workforce && runPct === site.runPct) continue;
+      await setBuildingSettings(
+        this.pool,
+        this.owner.playerId,
+        this.owner.bodyId,
+        site.id,
+        { workforce, runPct },
+        this.owner.nowMs,
+      );
+    }
+    return days;
+  }
+
+  private async save(bill: ResourceBundle, later: ResourceBundle = {}) {
+    const total = add(bill, later);
+    for (;;) {
+      const world = await this.owner.detail();
+      if (Object.keys(world.clockDeadlines).length)
+        throw new Shortfall('The home world has exhausted its supplies.');
+      if (world.storageU >= 1) throw new Shortfall('Full storage halted production.');
+      if (covers(world, bill)) {
+        await this.staff(world, total, 1);
+        return;
+      }
+      const days = await this.staff(world, total, 1);
+      await this.next(this.owner.nowMs + Math.round(days * dayMs));
+    }
+  }
+
+  private async research(key: TechNodeKey) {
+    await unlockNode(this.pool, this.owner.playerId, this.owner.bodyId, key, this.owner.nowMs);
+  }
+
+  private async produce() {
+    const sector = await this.owner.detail();
+    this.housing = sector.tech.available.includes('residential');
+    const housingFee = this.housing ? fee('residential') : {};
+    const industry = add(fee('crystal_extractor'), fee('refinery'));
+    const expansion = add(TECH_NODES.colony_program.unlockCost, hull.buildCost);
+    const portAndYard = add(fee('spaceport'), fee('shipyard'));
+    const dual = this.policy === 'dual' || this.policy === 'paired';
+    const early = this.policy === 'early' || this.policy === 'dual';
+    const second = dual ? BUILDINGS.smelter.placementCost : {};
+    const later = add(portAndYard, expansion);
+    const rest = add(fee('smelter'), housingFee, industry, later, second);
+    const [ore2, ore3] = BUILDINGS.mine.levelUpCost;
+    this.line('pocket', {
+      planet: sector.name,
+      size: sector.size,
+      quality: sector.quality,
+      tiles: sector.tiles,
+      governance: sector.governance.g,
+      residential: this.housing,
+      starterCount: this.owner.spawn.starterPlanetIds.length,
+      deposits: sector.deposits.map((d) => d.resource).sort(),
+      directBillAfterMines: add(rest, ore2, ore3),
+    });
+    await this.measure('registered');
+    await this.queue(
+      ['telescope'],
+      ['mine', 'extract:ore'],
+      ['mine', 'extract:carbon'],
+      ['mine', 'extract:uranium'],
+      ['mine', 'extract:lithium'],
+      ['mine', 'extract:silicon'],
+    );
+    await this.hail();
+    await this.save(ore2, add(ore3, rest));
+    await this.expandOre();
+    if (early) {
+      await this.save(fee('smelter'), add(ore3, housingFee, industry, later, second));
+      await this.queue(['smelter', 'steel_l']);
+      await this.measure('light steel online');
+    }
+    await this.save(ore3, early ? add(housingFee, industry, later, second) : rest);
+    await this.expandOre();
+    await this.measure('maximum ore grade');
+
+    if (!early) {
+      await this.save(fee('smelter'), add(housingFee, industry, later));
+      await this.queue(['smelter', 'steel_l']);
+    }
+    if (dual) await this.save(second, add(housingFee, industry, later));
+    await this.close((s) => s.recipe === 'extract:uranium');
+    if (this.policy === 'dual') {
+      await this.queue(['smelter', 'steel_l']);
+      await this.measure('twin foundries');
+    } else if (!early) await this.measure('light steel online');
+    if (this.housing) {
+      await this.save(housingFee, add(industry, later, this.policy === 'paired' ? second : {}));
+      await this.queue(['residential']);
+    }
+    if (this.policy === 'paired') {
+      await this.save(second, add(industry, later));
+      await this.queue(['smelter', 'steel_l']);
+      await this.measure('twin foundries after housing');
+    }
+    await this.save(industry, later);
+    await this.close((s) => s.recipe === 'extract:lithium');
+    await this.queue(
+      ['crystal_extractor', 'extract:crystal_temperate'],
+      ['refinery', 'cells_from_temperate'],
+    );
+    await this.measure('refinery online');
+    await this.save(fee('spaceport'), add(fee('shipyard'), expansion));
+    await this.queue(['spaceport']);
+    await this.measure('first spaceport');
+    await this.save(fee('shipyard'), expansion);
+    if (dual) {
+      // The second foundry borrows a tile from the yard. Finish the
+      // cell order before retiring the silicon mine on a small world.
+      const here = await this.owner.detail();
+      if (here.buildings.filter((b) => b.tileIndex !== null).length >= here.tiles) {
+        await this.save({ fuel_cells: expansion.fuel_cells }, { ...expansion, fuel_cells: 0 });
+        await this.close((s) => s.recipe === 'extract:silicon');
+      }
+    }
+    await this.queue(['shipyard']);
+    await this.measure('first shipyard');
+    await this.save(hull.buildCost, TECH_NODES.colony_program.unlockCost);
+    const { playerId, bodyId } = this.owner;
+    const build = await buildShip(
+      this.pool,
+      playerId,
+      bodyId,
+      { category: 'civil', size: 'm', name: colonyHull },
+      this.opts,
+    );
+    this.line('Civil M ordered', { cost: build.cost });
+    await this.next(build.completesAt.getTime());
+    await this.save(TECH_NODES.colony_program.unlockCost);
+    await this.research('colony_program');
+    const ready = await this.owner.detail();
+    if (!ready.colony.issued || !ready.colony.stored)
+      throw new Error('The free colonizer was not issued.');
+    await this.staff(ready, {}, 1);
+    await this.measure('free colonizer issued');
+  }
+
+  private async launch() {
+    this.stats.colonyHardwareDays = fixed(this.day);
+    const { playerId, bodyId, nowMs } = this.owner;
+    const ship = (await fleet(this.pool, playerId, nowMs)).find((v) => v.name === colonyHull);
+    if (!ship) throw new Error('The paid Civil M is missing.');
+    const eligible = await podEligibility(this.pool, playerId, nowMs);
+    const required = MIN_CREW.m;
+    const crew = (await listNpcs(this.pool, playerId)).filter((v) => !v.boundHostId);
+    this.stats.colonyCrewMissing = Math.max(0, required - crew.length - ship.crewCount);
+    this.line('launch assessment', {
+      crew: ship.crewCount,
+      free: crew.length,
+      required,
+      eligible: eligible.eligible,
+      settlers: COLONY_MIN_SETTLERS,
+      target: this.destination?.name ?? null,
+      settlementDays: COLONY_ESTABLISH_HOURS / 24,
+      unmodifiedRisk: SETTLER_TRIP_RISK_BASE,
+    });
+    await loadItemCargo(this.pool, playerId, ship.id, COLONIZER_ITEM_KEY);
+    if (!eligible.eligible && this.stats.colonyCrewMissing > 0) {
+      // Ask the real service rather than inferring a denial from the display.
+      await openPod(
+        this.pool,
+        playerId,
+        { planetId: bodyId, resource: 'ore' },
+        { universeSeed: config.UNIVERSE_SEED, nowMs },
+      );
+      throw new Error('The recruitment age check and the shop disagree.');
+    }
+    const prepaid = this.policy !== 'control';
+    if (prepaid) {
+      this.line('reserve crossing fuel', await refuelShip(this.pool, playerId, ship.id, this.opts));
+      await this.measure('fuel secured');
+    }
+    const missing = this.stats.colonyCrewMissing;
+    for (let i = 0; i < missing; ) {
+      const pricing = await podPricing(this.pool);
+      const detail = await this.owner.detail();
+      const resource = (Object.keys(pricing.prices) as ResourceId[])
+        .filter((r) => !r.startsWith('food_') && r !== 'water' && r !== 'fuel_cells')
+        .sort((a, b) => holds(detail, b) / pricing.prices[b] - holds(detail, a) / pricing.prices[a])[0]!;
+      if (prepaid && holds(detail, resource) < pricing.prices[resource]) {
+        // Spend a real shift on accessible material. The next offer uses
+        // the next actual census, including the cost of any prior hire.
+        if (detail.storageU >= 1 || Object.keys(detail.clockDeadlines).length)
+          throw new Shortfall('Refusing to starve the home world for a recruit.');
+        this.line('recruitment shortfall', {
+          resource,
+          price: pricing.prices[resource],
+          available: holds(detail, resource),
+        });
+        const duration = await this.staff(
+          detail,
+          { ore: holds(detail, 'ore') + 40, crystal_temperate: holds(detail, 'crystal_temperate') + 8 },
+          0.5,
+        );
+        this.stats.replacementShifts = (this.stats.replacementShifts ?? 0) + 1;
+        await this.next(this.owner.nowMs + Math.round(duration * dayMs));
+        continue;
+      }
+      const pod = await openPod(
+        this.pool,
+        playerId,
+        { planetId: bodyId, resource },
+        { universeSeed: config.UNIVERSE_SEED, nowMs: this.owner.nowMs },
+      );
+      i++;
+      this.stats.colonyCrewMissing = missing - i;
+      this.line('paid recruitment', { cost: pod.paid, role: pod.npc.role });
+    }
+    for (const npc of (await listNpcs(this.pool, playerId))
+      .filter((n) => !n.boundHostId)
+      .slice(0, required - ship.crewCount)) {
+      await assignCrew(this.pool, playerId, ship.id, npc.id, this.opts);
+    }
+    this.stats.colonyCrewMissing = 0;
+    if (!this.destination) throw new Shortfall('There is no observed temperate wild planet.');
+    const { pyramid, population } = await this.owner.detail();
+    const travellers = minimumEmbarkation();
+    if (population < travellers + 100) {
+      throw new Shortfall('Fewer than 100 residents would remain at home.');
+    }
+    const children = Math.floor((travellers * pyramid.children) / population);
+    const seniors = Math.floor((travellers * pyramid.seniors) / population);
+    await transferSettlers(
+      this.pool,
+      playerId,
+      ship.id,
+      {
+        direction: 'embark',
+        children,
+        seniors,
+        actives: travellers - children - seniors,
+      },
+      this.opts,
+    );
+    if (!prepaid) await refuelShip(this.pool, playerId, ship.id, this.opts);
+    await provisionShip(this.pool, playerId, ship.id, this.opts);
+    const flight = await moveShip(
+      this.pool,
+      playerId,
+      ship.id,
+      { bodyId: this.destination.id },
+      this.opts,
+    );
+    this.stats.colonyLaunchDays = fixed(this.day);
+    this.line('settlers departed', { fuel: flight.fuelBurned, travellers });
+    await this.next(flight.arrivesAt.getTime());
+    const settlement = await colonizeShip(this.pool, playerId, ship.id, this.opts);
+    await this.next(settlement.completesAt.getTime());
+    const acquired = (await visibleBodies(this.pool, playerId)).find((w) => w.id === settlement.bodyId);
+    if (acquired?.ownerId !== playerId)
+      throw new Shortfall('The expedition did not establish the colony.');
+    this.stats.secondWorldDays = fixed(this.day);
+    this.line('second world', { name: acquired.name });
+  }
+
+  async run() {
+    try {
+      await this.produce();
+      await this.launch();
+    } catch (reason) {
+      if (!(reason instanceof CommandError || reason instanceof Shortfall)) throw reason;
+      this.stats.colonyBlocked = reason.message;
+      this.line('milestone blocked', {
+        reason: reason.message,
+        code: reason instanceof CommandError ? reason.code : 'planning',
+      });
+    }
+    if (this.day < 45) await this.next(this.owner.registeredAtMs + Math.round(45 * dayMs));
+    await this.measure('observation ends');
+    this.line('result', { ...this.stats, durationMs: Date.now() - this.started });
+  }
+}
+
+export async function seedOpening(
+  pool: pg.Pool,
+  history: 'fresh' | 'returning-local' = 'fresh',
+  policy: Policy = 'control',
+) {
+  const index = config.ATG_OPENING_INDEX;
+  const owner = await beginLocalCareer(
+    pool,
+    {
+      email: `opening-${index}@atg.local`,
+      displayName: 'Pathfinder',
+      politics: 'civic',
+    },
+    Date.now(),
+    endDay,
+    history,
+  );
+  const merchant = await registerPlayer(
+    pool,
+    {
+      email: `outpost-${index}@atg.local`,
+      displayName: 'Waypoint',
+      politics: 'mercantile',
+      password: LOCAL_CAREER_PASSWORD,
+      universeSeed: config.UNIVERSE_SEED,
+      luckPepper: config.LUCK_PEPPER,
+    },
+    owner.registeredAtMs,
+    history,
+  );
+  await new Opening(pool, owner, merchant, index, policy).run();
+}

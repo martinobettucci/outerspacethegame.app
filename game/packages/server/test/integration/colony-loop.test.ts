@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1 | docs/BACKLOG.md#O2 | docs/DESIGN_SYSTEM_APP.md §14.8 | docs/DESIGN_GUIDE.md §3.2-v2/§3.4 | docs/GAME_BOOK.md §9/§10 | docs/MANUAL_PLAN.md §4 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P2 “Industry”/“Population sim v2”/“Efficiency engine”; docs/GAME_BOOK.md §9/§10; docs/DESIGN_GUIDE.md §3.2-v2/§3.3/§3.4/§6. */
 /**
  * Intégration : la boucle colonie vivante (DG §3.2/§3.3/§6) sur vraie
@@ -13,7 +14,7 @@ import { enqueue, processDueEvents } from '../../src/sim/events.js';
 import { baseHandlers } from '../../src/sim/handlers.js';
 import { recomputePlanetRates } from '../../src/sim/rebase.js';
 import { registerPlayer } from '../../src/services/players.js';
-import { placeBuilding, setBuildingSettings } from '../../src/services/planets.js';
+import { placeBuilding, setBuildingSettings, planetDetail } from '../../src/services/planets.js';
 import { createTestPool } from './helpers.js';
 
 const DAY = 86_400_000;
@@ -39,6 +40,33 @@ async function stockRow(bodyId: string, resource: string) {
 }
 
 describe('boucle colonie', () => {
+  it('lets a stretched colony open its port and reduce overlapping service shifts without adding workers', async () => {
+    const { playerId, spawn } = await registerPlayer(pool, {
+      email: `loop-crew-${run}@test.local`,
+      password: 'motdepasse-solide-1', displayName: 'Quay', politics: 'industrialist',
+      universeSeed: `loop-crew-${run}`,
+    });
+    const body = spawn.starterPlanetId;
+    const { rows } = await pool.query(
+      `INSERT INTO buildings(body_id, key, level, tile_index, status, workforce, config)
+         VALUES ($1,'spaceport',1,0,'active',200,'{}'), ($1,'shipyard',1,1,'active',200,'{}')
+         RETURNING key, id`,[body]);
+    const port = rows.find(row=>row.key==='spaceport').id;
+    const yard = rows.find(row=>row.key==='shipyard').id;
+    const shift=(id:string,n:number)=>setBuildingSettings(pool,playerId,body,id,{workforce:n});
+    await setBuildingSettings(pool,playerId,body,port,{landing:'self'});
+    await shift(port,180);
+    await expect(shift(port,181)).rejects.toMatchObject({code:'workforce_invalid'});
+    await shift(yard,0);
+    await shift(port,1);
+    await shift(yard,4);
+    const detail=await planetDetail(pool,playerId,body);
+    expect(detail.workforceAssigned).toBe(5);
+    expect(detail.buildings.find(b=>b.id===port)?.landing).toBe('self');
+    await expect(shift(port,detail.workforceAssignable-3)).rejects.toMatchObject({code:'workforce_invalid'});
+    await shift(port,detail.workforceAssignable-4);
+  });
+
   it('mine construite → activée par événement → l\'ore coule et le gisement se vide', async () => {
     const t0 = Date.now();
     const { playerId, spawn } = await registerPlayer(pool, {

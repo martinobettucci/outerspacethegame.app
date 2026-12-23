@@ -1,4 +1,4 @@
-/** @verifies This test file verifies: docs/BACKLOG.md §P4 “Global census”; docs/GAME_BOOK.md §13; docs/DESIGN_GUIDE.md §11.5. */
+/** @verifies docs/BACKLOG.md#O3 | docs/EXCHANGE.md §6 | docs/BACKLOG.md §P4 “Global census”; docs/GAME_BOOK.md §13; docs/DESIGN_GUIDE.md §11.5. */
 /**
  * E2E — census global (GB §13, DG §11.5) : l'écran Market/Census publie
  * des totaux GLOBAUX par ressource, exhaustifs (catalogue entier, zéros
@@ -27,9 +27,10 @@ test('census : totaux globaux publiés, rafraîchis, jamais ventilés', async ({
   const rail = page.getByRole('navigation', { name: 'Main' });
   await rail.getByRole('button', { name: 'Market', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Market' })).toBeVisible();
-  // Onglets Trading/Auctions désactivés AVEC la raison.
-  await expect(page.getByRole('button', { name: /Trading —/ })).toBeDisabled();
-  await expect(page.getByRole('button', { name: /Auctions —/ })).toBeDisabled();
+  // The market keeps Census as the default. All exchange services are available from the same rail.
+  for (const name of ['Trading', 'Auctions', 'Claims']) {
+    await expect(page.getByRole('button', { name, exact: true })).toBeEnabled();
+  }
 
   // 2. La table apparaît (le worker produit un snapshot ≤ ~4 s) —
   // catalogue EXHAUSTIF : une ligne par ressource.

@@ -1,0 +1,210 @@
+import { Switch } from '../components/Hardware';
+/** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
+/** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/DESIGN_GUIDE.md §6/§9.2/§10 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6/§14 | docs/MANUAL_PLAN.md §6 */
+import { useState } from 'react';
+import { Crosshair, Globe2, Info, Orbit, Radar, Shield, Swords, Target } from 'lucide-react';
+import {
+  COMBAT, combatDistance, type CombatBoard, type CombatShip, type RaidWorld, type ShipContact,
+} from '@atg/shared';
+import { ResourceInline } from '../components/InventoryVisuals';
+import { ShipHail } from '../diplomacy/EntryPoints.js';
+import { copy, format } from './copy';
+import { HullArt, Inactive, Meter, Readout, State, UnitArt, UnitName } from './Instruments';
+import { GearLabel, gearKeys } from './Refit';
+import { commandLock, contactLocks, strikeCandidates } from './tactics';
+import type { Controls } from './useDefense';
+
+export function ContactManifest({ contact }: { contact: ShipContact }) {
+  const cargo = contact.manifest;
+  const items = cargo && [...cargo.items, ...cargo.accessories, ...gearKeys(cargo.upgrades)];
+  const stock = cargo && Object.entries(cargo.cargo).filter(([,n]) => n > 0);
+  return <div className="def-stack">
+    <div className="def-stats def-dual">
+      <Readout label={copy.contactIntel}>{format.stationGrade(contact.tier)}</Readout>
+      <Readout label={copy.telemetry}>{format.position(contact)}</Readout>
+      {contact.heading !== undefined && <Readout label={copy.flight}>
+        {contact.heading ? format.degree(contact.heading) : copy.noHeading}
+      </Readout>}
+      {contact.destination && <Readout label={copy.destination}>
+        {format.position(contact.destination)}
+      </Readout>}
+    </div>
+    {cargo && items && stock ? <>
+      <Readout label={copy.integrity} tone={cargo.hp < cargo.maxHp / 3 ? 'risk' : 'cold'}>
+        {format.integrity(cargo.hp, cargo.maxHp)}
+      </Readout>
+      <Meter label={copy.integrity} current={cargo.hp} max={cargo.maxHp} />
+      {cargo.harvesting && <p className="def-hint">{copy.harvesting}</p>}
+      <details className="def-fold">
+        <summary>{copy.manifest}</summary>
+        <div className="def-stack">
+          {!items.length && !stock.length && !cargo.units.length && <p className="def-hint">{copy.emptyHold}</p>}
+          {stock.map(([resource, amount]) =>
+            <ResourceInline key={resource} resource={resource} amount={amount} suffix=" T" size={30} />)}
+          {cargo.units.map(({ key, level }, i) => <div key={i} className="def-token">
+            <UnitArt kind={key} level={level} size={44} /><UnitName kind={key} level={level} />
+          </div>)}
+          {cargo.items.map((key,i) => <GearLabel key={i} itemKey={key} />)}
+          {(cargo.accessories.length > 0 || !!gearKeys(cargo.upgrades).length) && <h4>{copy.shipFit}</h4>}
+          {[...cargo.accessories,...gearKeys(cargo.upgrades)].map((key,i) => <GearLabel key={key+i} itemKey={key} installed />)}
+        </div>
+      </details>
+    </> : <p className="def-hint"><Info size={15} aria-hidden />{copy.manifestUnknown}</p>}
+  </div>;
+}
+
+function Group({ lead, others, included, setIncluded }: {
+  lead: CombatShip; others: CombatShip[]; included: Set<string>; setIncluded: (ids: Set<string>) => void;
+}) {
+  if (!others.length) return null;
+  const size = others.filter((s) => included.has(s.id)).length + 1;
+  return <details className="def-fold">
+    <summary>{copy.group} · {format.selected(size)}</summary>
+    <div className="def-stack">
+      <small>{format.lead(lead.name)}</small>
+      {others.map((s) => <label key={s.id} className="def-check">
+        <Switch checked={included.has(s.id)} onChange={(e) => {
+          const next = new Set(included);
+          if (e.target.checked) next.add(s.id);
+          else next.delete(s.id);
+          setIncluded(next);
+        }} />
+        <HullArt ship={s} size={42} />{s.name}
+      </label>)}
+    </div>
+  </details>;
+}
+
+function useGroup(fleet: CombatShip[], ship: CombatShip, target: RaidWorld | ShipContact) {
+  const [included, setIncluded] = useState(new Set<string>());
+  const others = strikeCandidates(fleet, ship, target);
+  const ships = [ship, ...others.filter((s) => included.has(s.id))];
+  return {
+    shipIds: ships.map((s) => s.id), names: ships.map((s) => s.name).join(', '),
+    menu: <Group lead={ship} others={others} included={included} setIncluded={setIncluded} />,
+  };
+}
+
+function EngageContact({ board, ship, contact, controls }: {
+  board: CombatBoard; ship: CombatShip; contact: ShipContact; controls: Controls;
+}) {
+  const { fire, board: lock } = contactLocks(ship, contact);
+  const { shipIds, names, menu } = useGroup(board.ships, ship, contact);
+  const target = contact.name + ' · ' + contact.ownerName;
+  return <div className="def-stack">
+    {!fire && menu}
+    <div className="def-actions">
+      <button type="button" className="def-btn def-danger" disabled={controls.busy || !!fire}
+        onClick={() => controls.confirm({ heading: copy.engage, target: names + ' → ' + target,
+          detail: copy.attackCost + ' ' + format.pulse(board.timeScale), order: { action: 'attack', shipIds, targetId: contact.id } })}>
+        <Crosshair size={17} aria-hidden />{copy.engage}
+      </button>
+      <button type="button" className="def-btn" disabled={controls.busy || !!lock}
+        onClick={() => controls.confirm({ heading: copy.board, target: ship.name + ' → ' + target,
+          detail: copy.boardCost + ' ' + format.physical(COMBAT.boardingHours,board.timeScale),
+          order: { action: 'board', shipId: ship.id, targetId: contact.id } })}>
+        <Orbit size={17} aria-hidden />{copy.board}
+      </button>
+    </div>
+    <Inactive reason={fire} />
+    {!fire && <Inactive reason={lock} />}
+  </div>;
+}
+
+function SiegeOrders({ planet, board, ship, controls }: {
+  planet: RaidWorld; board: CombatBoard; ship: CombatShip; controls: Controls;
+}) {
+  const [focus, setFocus] = useState('');
+  const chosen = planet.buildings?.find((b) => b.id === focus);
+  const { shipIds, names, menu } = useGroup(board.ships, ship, planet);
+  const reason = commandLock(ship) ?? planet.raidLock;
+  const lock = reason ?? planet.occupyLock ?? (ship.size !== 'm' ? copy.mediumOnly
+    : !board.militaryAuthority ? copy.authority : null);
+  const target = planet.name + ' · ' + planet.ownerName;
+  return <div className="def-stack">
+    <div className="def-subject">
+      <Globe2 size={37} aria-hidden />
+      <div><h3>{planet.name}</h3><span>{planet.ownerName}</span></div>
+    </div>
+    <div className="def-card">
+      <h3 className="def-kicker"><Target size={17} aria-hidden />{copy.raid}</h3>
+      <p className="def-hint">{copy.surfaceRule}</p>
+      {!!planet.buildings?.length && <label className="def-field">
+        {copy.selectBuilding}
+        <select value={chosen?.id ?? ''} onChange={(e) => setFocus(e.target.value)}>
+          <option value="">{copy.noBuildingFocus}</option>
+          {planet.buildings.map((b, n) => <option value={b.id} key={b.id}>
+            {format.ordinal(n + 1)} · {format.grade(format.titleCase(b.key), b.level)}
+          </option>)}
+        </select>
+      </label>}
+      {!reason && menu}
+      <button type="button" className="def-btn def-danger" disabled={!!reason || controls.busy}
+        onClick={() => controls.confirm({ heading: copy.raid, target: names + ' → ' + target
+          + (chosen ? ' · ' + format.grade(format.titleCase(chosen.key),chosen.level) : ''),
+          detail: copy.raidCost + ' ' + copy.startsWar + ' ' + format.pulse(board.timeScale),
+          order: { action: 'raid', shipIds, bodyId: planet.id, ...(chosen && { buildingId: chosen.id }) } })}>
+        <Crosshair size={17} aria-hidden />{copy.raid}
+      </button>
+      <Inactive reason={reason} />
+    </div>
+    <div className="def-card">
+      <h3 className="def-kicker"><Globe2 size={17} aria-hidden />{copy.occupy}</h3>
+      <p className="def-hint">{copy.conquestRule}</p>
+      <button type="button" className="def-btn def-danger" disabled={!!lock || controls.busy}
+        onClick={() => controls.confirm({ heading: copy.occupy, target: ship.name + ' → ' + target,
+          detail: copy.occupationCost + ' ' + copy.startsWar + ' ' + format.physical(COMBAT.occupationHours,board.timeScale),
+          order: { action: 'occupy', shipId: ship.id, bodyId: planet.id } })}>
+        <Swords size={17} aria-hidden />{copy.occupy}
+      </button>
+      <Inactive reason={lock} />
+    </div>
+  </div>;
+}
+
+export function TargetPanel({ board, ship, contacts, selected, select, ground, openGround, controls }: {
+  board: CombatBoard; ship?: CombatShip; contacts: ShipContact[]; selected?: ShipContact;
+  select: (id: string) => void; ground: boolean; openGround: (value: boolean) => void; controls: Controls;
+}) {
+  const planet = ship?.status === 'hovering' && board.targets.find((p) => p.id === ship?.bodyId);
+  return <section className="def-lane def-right" aria-label={copy.signal}>
+    <div className="def-pills def-toggle" role="group" aria-label={copy.signal}>
+      <button type="button" className="def-btn" aria-pressed={!ground} onClick={() => openGround(false)}>
+        <Radar size={17} aria-hidden />{copy.ships} <b>{contacts.length}</b>
+      </button>
+      <button type="button" className="def-btn" aria-pressed={ground} onClick={() => openGround(true)}>
+        <Globe2 size={17} aria-hidden />{copy.ground}{planet && <b>1</b>}
+      </button>
+    </div>
+    {ground ? ship && planet
+      ? <SiegeOrders key={ship.id + planet.id} board={board} ship={ship} planet={planet} controls={controls} />
+      : <State title={copy.noPlanet} icon={Globe2}>{copy.noPlanetHint}</State>
+      : <>
+        {contacts.length ? <div className="def-index" role="group" aria-label={copy.detected}>
+          {contacts.map((c) => <button key={c.id} type="button" className="def-choice"
+            aria-pressed={selected?.id === c.id} onClick={() => select(c.id)}>
+            <HullArt ship={c} size={52} />
+            <span className="def-ident"><strong>{c.name}</strong>
+              <small>{c.ownerName}</small></span>
+            <span className="def-end">{c.protected && <Shield size={15} aria-label={copy.protected} />}
+              {ship && format.distance(combatDistance(ship,c))}</span>
+          </button>)}
+        </div> : <State title={copy.noContacts} icon={Radar}>{copy.noContactsHint}</State>}
+        {selected ? <>
+          <div className="def-subject">
+            <HullArt ship={selected} size={74} />
+            <div><h3>{selected.name}</h3><span>{selected.ownerName}</span>
+              <small>{format.hull(selected)} · {format.titleCase(selected.status)}</small></div>
+          </div>
+          <ShipHail shipId={selected.id} />
+          {ship && <EngageContact key={selected.id + ship.id} board={board} ship={ship}
+            contact={selected} controls={controls} />}
+          <ContactManifest contact={selected} />
+        </> : !!contacts.length && <State title={copy.noTarget} icon={Target}>{copy.sightLost}</State>}
+      </>}
+    {board.dumping.length > 0 && <details className="def-fold">
+      <summary>{copy.dump} · {board.dumping.length}</summary>
+      {board.dumping.map((field,i) => <Readout key={i} label={field.ownerName}>{format.position(field)}</Readout>)}
+    </details>}
+  </section>;
+}

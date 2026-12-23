@@ -1,0 +1,61 @@
+/** @spec docs/BACKLOG.md#O1 | docs/OVERHAUL.md §O1.1–O1.2/§O6.9 | docs/ASSET_PIPELINE.md §10.6 | docs/DESIGN_SYSTEM_APP.md §14.14 | docs/GAME_BOOK.md §17/26 | docs/MANUAL_PLAN.md §10 */
+import { BUILDINGS, type MachiningOrder } from '@atg/shared';
+import type { PlanetBuilding, PlanetDetail } from '../../api';
+import type { Point, Site } from './streetTypes';
+
+const unit = (v: number) => (Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : 0);
+type Telemetry = Pick<
+  PlanetDetail,
+  'population' | 'planetEfficiency' | 'popCap' | 'machining' | 'buildings'
+>;
+
+/** Authority comes from the current colony reading. Both a job and its
+ * material line may be working, but an unpaid site never animates. */
+export function siteActivity(b: PlanetBuilding, planet: Telemetry): Pick<Site, 'load' | 'use'> {
+  const running = (o: MachiningOrder) => o.status === 'running';
+  const work = planet.machining ?? [];
+  const labour = b.workforceU ?? (b.workforceOptimal > 0 ? b.workforce / b.workforceOptimal : 1);
+  const staffing = planet.population > 0 ? unit(labour) : 0;
+  if (b.status !== 'active') {
+    const bill = work.find((o) => o.kind === 'building' && o.targetId === b.id);
+    const paid = bill ? running(bill) : b.completesAt !== null;
+    return { use: 'works', load: paid && planet.population > 0 ? 1 : 0 };
+  }
+  if (b.key === 'residential')
+    return {
+      use: 'residential',
+      load: planet.population <= 0 ? 0 : Math.sqrt(unit(planet.population / Math.max(1, planet.popCap))),
+    };
+  const machining = work.some((o) => running(o) && (o.hostId === b.id || o.factoryId === b.id));
+  const baseline = BUILDINGS[b.key].batchesPerDayByLevel?.[b.level - 1];
+  if (baseline || b.recipe || machining) {
+    const throughput = unit((b.effBatchesPerDay ?? 0) / (baseline ?? 1));
+    return {
+      use: 'industry',
+      load:
+        planet.population <= 0
+          ? 0
+          : Math.max(machining ? 1 : 0, b.runPct > 0 && staffing > 0 ? Math.sqrt(throughput) : 0),
+    };
+  }
+  return { use: 'service', load: unit(staffing * unit(planet.planetEfficiency)) };
+}
+
+export function inhabitedLots(planet: Telemetry, layout: readonly Point[]): Site[] {
+  const sites: Site[] = [];
+  for (const b of planet.buildings) {
+    if (b.tileIndex === null) continue;
+    const plot = layout[b.tileIndex];
+    if (!plot) continue;
+    const { use, load } = siteActivity(b, planet);
+    // Resolve traffic at eighths of capacity. Avoid restarting every stream
+    // because of the fractional change of a single worker between two polls.
+    sites.push({
+      ...plot,
+      id: b.tileIndex,
+      use,
+      load: load > 0 ? Math.max(0.125, Math.round(load * 8) / 8) : 0,
+    });
+  }
+  return sites.sort((a, b) => a.id - b.id);
+}

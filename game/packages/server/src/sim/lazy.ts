@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/§O6.2 | docs/DAT.md §14 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §1/§19 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P1 “Deterministic sim core” / “Unified game clock”; docs/GAME_BOOK.md §15; docs/DESIGN_GUIDE.md §1. */
 /**
  * Évaluation paresseuse (value, rate, t0) — DESIGN_GUIDE §1.
@@ -89,4 +90,10 @@ export function rebase(
     ratePerDay: newRatePerDay,
     asOfMs: atMs,
   };
+}
+
+/** SQL deadlines are observed at integer milliseconds. An early read can
+ * rediscover the same un-crossed edge forever, or miss a depletion entirely. */
+export function crossingTime(instantMs: number, asOfMs: number): Date {
+  return new Date(Math.max(Math.ceil(instantMs), Math.floor(asOfMs) + 1));
 }

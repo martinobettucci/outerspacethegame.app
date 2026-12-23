@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.2–§O6.5 | docs/DAT.md §14 | docs/GAME_BOOK.md §15/§22 | docs/DESIGN_GUIDE.md §1/§3.2/§10.4 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P3 “Junk fields” and “Salvage claims”; docs/GAME_BOOK.md §6/§22; docs/DESIGN_GUIDE.md §8.8/§10.4. */
 /** Champs de junk (GB §22, DG §10.4) — cellule, décroissance, hasard. */
 import { describe, expect, it } from 'vitest';
@@ -54,4 +55,13 @@ describe('claim rig (GB §6, DG §8.8) — constantes [TUNE]', () => {
     expect(CLAIM_HOURS).toBe(2);
     expect(CLAIM_RADIUS_PC).toBe(1);
   });
+});
+
+it('merges and continuously decays by game days regardless of clock speed',()=>{
+  for(const speed of [1,60,3600,24000]){
+    const day=86_400_000/speed;
+    const remainder=evalJunkAmount(100,0,day,speed);
+    expect(remainder).toBeCloseTo(90,10);
+    expect(evalJunkAmount(remainder+10,day,day*1.5,speed)).toBeCloseTo(100*Math.sqrt(.9),10);
+  }
 });

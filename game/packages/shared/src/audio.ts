@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §4–8 | docs/DESIGN_SYSTEM_APP.md §13/14.4 | docs/ASSET_PIPELINE.md §10.4 | docs/DAT.md §14.2 */
 /**
  * @spec Implements docs/BACKLOG.md §P0.3-audio “A — Audio layer”; docs/AUDIO_PLAN.md
  * §0–§5; docs/DESIGN_SYSTEM_APP.md §13 Audio; docs/ASSET_PIPELINE.md §9; docs/DAT.md §2
@@ -99,9 +100,40 @@ export const AUDIO_EXTENSIONS = ['ogg', 'mp3'] as const;
 export type AudioExt = (typeof AUDIO_EXTENSIONS)[number];
 export const AUDIO_BASE_PATH = '/audio';
 
-function sources(family: 'bgm' | 'ambience' | 'select', id: string): string[] {
+function sources(family: 'bgm' | 'ambience' | 'select' | 'effects' | 'environment', id: string): string[] {
   return AUDIO_EXTENSIONS.map((ext) => `${AUDIO_BASE_PATH}/${family}/${id}.${ext}`);
 }
+/** Per-recording trim and minimum retrigger interval. Values are applied
+ * before the SFX fader. The clock used here is always real time. */
+export const AUDIO_EFFECTS = {
+  key:       { gain: .32, gapMs: 65 },
+  latch:     { gain: .39, gapMs: 85 },
+  on:        { gain: .45, gapMs: 85 },
+  off:       { gain: .45, gapMs: 85 },
+  detent:    { gain: .31, gapMs: 66 },
+  fader:     { gain: .19, gapMs: 100 },
+  accept:    { gain: .27, gapMs: 280 },
+  reject:    { gain: .23, gapMs: 460 },
+  hail:      { gain: .26, gapMs: 1400 },
+  power:     { gain: .46, gapMs: 300 },
+  survey:    { gain: .42, gapMs: 260 },
+  sovereign: { gain: .38, gapMs: 570 },
+  dock:      { gain: .46, gapMs: 420 },
+  thrust:    { gain: .4, gapMs: 1080 },
+  assembly:  { gain: .33, gapMs: 550 },
+  salvo:     { gain: .58, gapMs: 190 },
+  strike:    { gain: .54, gapMs: 315 },
+  rupture:   { gain: .51, gapMs: 790 },
+} as const;
+export type EffectKey = keyof typeof AUDIO_EFFECTS;
+export const ALL_EFFECT_KEYS = Object.keys(AUDIO_EFFECTS) as EffectKey[];
+export const effectSources = (key:EffectKey) => sources('effects',key);
+
+export type ListeningSpace = import('./types.js').Climate | 'bridge' | 'hangar';
+export const ENVIRONMENT_TRIM:Record<ListeningSpace,number> = {
+  temperate:.58, cold:.56, hot:.56, poison:.54, bridge:.32, hangar:.42,
+};
+export const environmentSources = (space:ListeningSpace) => sources('environment',space);
 export const bgmSources = (ctx: BgmContext): string[] => sources('bgm', AUDIO_BGM[ctx]);
 export const ambienceSources = (key: BuildingKey): string[] =>
   sources('ambience', AUDIO_AMBIENCE[key]);

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–5 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P2 “Building catalog” and “Card hand”; docs/GAME_BOOK.md §9/§25; docs/DESIGN_GUIDE.md §5.1/§6. */
 /**
  * Tests de complétude du catalogue (règle de complétude CLAUDE.md) :
@@ -101,9 +102,9 @@ describe('complétude des catalogues (GB §24/§25, DG §5.1/§8.1/§10.1)', () 
     expect(HULLS.combat_l.nickname).toBe('crusader');
   });
 
-  it('16 recettes fongibles + 9 items dérivés', () => {
+  it('16 recettes fongibles + 8 items dérivés, colonisateur géré par GEAR', () => {
     expect(ALL_RECIPE_IDS).toHaveLength(16);
-    expect(ALL_ITEM_KEYS).toHaveLength(9);
+    expect(ALL_ITEM_KEYS).toHaveLength(8);
     // Nox → 4 cellules, les autres cristaux → 2 (DG §6).
     expect(RECIPES.cells_from_nox.outputs.fuel_cells).toBe(4);
     expect(RECIPES.cells_from_temperate.outputs.fuel_cells).toBe(2);

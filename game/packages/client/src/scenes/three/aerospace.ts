@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.1 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.11 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 import { Atelier, paint as p, TAU, randomFrom, seedOf, type XYZ } from './atelier';
 
@@ -329,10 +330,11 @@ export function buildBattleship(a: Atelier, engine: Thruster) {
       [-0.56, -0.11, 0.107, 0.079, s * 1.0],
     ]);
     a.box(p.joint, [-1.236, -0.044, s * 1.207], [0.652, 0.171, 0.09]);
-    for (let i = 0; i < 9; i++) {
-      a.box(iron, [-1.53 + i * 0.073, -0.044, s * 1.251], [0.016, 0.163, 0.023], [0, 0, -0.27]);
-      a.lamp(i % 3 ? p.blue : p.amber, [-1.53 + i * 0.073, -0.108, s * 1.27], [0.028, 0.009, 0.006]);
-    }
+    if (s < 0)
+      for (let i = 0; i < 9; i++) {
+        a.box(iron, [-1.53 + i * 0.073, -0.044, s * 1.251], [0.016, 0.163, 0.023], [0, 0, -0.27]);
+        a.lamp(i % 3 ? p.blue : p.amber, [-1.53 + i * 0.073, -0.108, s * 1.27], [0.028, 0.009, 0.006]);
+      }
     for (let i = 0; i < 2; i++) a.box(iron, [-1.225, -0.13 + i * 0.184, s * 1.215], [0.779, 0.027, 0.15]);
     for (let i = 0; i < 2; i++) {
       const j = i * 0.253;
@@ -691,33 +693,5 @@ export function buildCourier(a: Atelier, engine: Thruster) {
       [0.104, 0.056, 0.073],
       [t, 0, 0],
     );
-  }
-}
-
-/** Instrument booms and attitude thrusters distinguish the three probes. */
-export function dressProbe(a: Atelier, level: number) {
-  for (let i = 0; i < 3; i++)
-    a.hoop(i === 1 ? p.carbon : p.steel, [-0.611 + i * 0.41, 0, 0], 0.356, 0.033, roll);
-  for (let i = 0; i < 12; i++) {
-    const t = (TAU * i) / 12;
-    const at = (x: number, r: number): XYZ => [x, r * Math.sin(t), r * Math.cos(t)];
-    a.beam(p.frost, at(1.02, 0.629), at(1.396, 0.042), 0.011, 0.007);
-    a.beam(p.steel, at(0.628, 0.13), at(0.969, 0.718), 0.013, 0.018);
-    a.beam(i % 2 ? p.steel : copper, at(-0.59, 0.333), at(0.488, 0.351), 0.022, 0.025);
-  }
-  a.hoop(iron, [0.994, 0, 0], 0.72, 0.026, roll);
-  a.hoop(p.brass, [1.009, 0, 0], 0.395, 0.018, roll);
-  mast(a, -0.2, 0.29, 0, 0.66);
-  for (const s of signs) {
-    a.beam(copper, [0, 0, s * 0.341], [0.46, -0.08, s * 1.97], 0.024, 0.019);
-    a.beam(copper, [0, 0, s * 0.341], [-0.46, -0.08, s * 1.97], 0.024, 0.019);
-    for (let k = 0; k < 8; k++) a.box(p.steel, [0, 0.042, (0.642 + k * 0.218) * s], [1.283, 0.009, 0.009]);
-    if (level > 1) {
-      a.beam(p.steel, [-0.448, -0.164, s * 0.25], [-1.06, -0.356, s * 0.75], 0.064, 0.027);
-      a.ball(p.frost, [-1.06, -0.356, s * 0.75], [0.117, 0.117, 0.117]);
-      a.lamp(s === 1 ? p.red : p.blue, [-1.08, -0.32, s * 0.842], [0.049, 0.016, 0.081]);
-      if (level === 3)
-        for (let k = 0; k < 3; k++) a.hoop(p.steel, [-0.849 + k * 0.27, 0, s * 0.411], 0.181, 0.021, roll);
-    }
   }
 }

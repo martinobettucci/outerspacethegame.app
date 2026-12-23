@@ -1,0 +1,304 @@
+/** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §2–5/§9 | docs/FLIGHT.md §14 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §7 */
+/** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §4–§6 | docs/DESIGN_GUIDE.md §6/§9.4/§10.1 | docs/MANUAL_PLAN.md §6 */
+import {
+  COMBAT, UNIT_DEPLOY_MINUTES, UNIT_INSTALL_CONCURRENCY, UNIT_INSTALL_HOURS,
+  UNIT_UPKEEP_CELLS_PER_DAY, unitStats,
+  type CombatPriority, type GroundPosture, type VehicleSize,
+} from '@atg/shared';
+import type pg from 'pg';
+import { config } from '../config.js';
+import { enqueue, type GameEvent } from '../sim/events.js';
+import { evalLazy } from '../sim/lazy.js';
+import { recomputePlanetRates } from '../sim/rebase.js';
+import { CommandError } from './planets.js';
+import { mayInstallAlly } from './diplomacyAccess.js';
+import { assertOffSiege, combatMs, deferSiegeEvent, gameHoursMs, isUnderSiege } from './combatRules.js';
+import { freeGroundPosition, groundSlots } from './combatStorage.js';
+import { completeUnit } from './combatIndustry.js';
+import { reportCombat } from './combatReports.js';
+export { storedGroundCount } from './combatStorage.js';
+
+type GroundRow = pg.QueryResultRow;
+
+async function unitAt(c: pg.PoolClient, bodyId: string, unitId: string) {
+  const { rows } = await c.query(
+    `SELECT u.*,b.owner_id AS host,b.name AS world FROM ground_units u JOIN bodies b ON b.id=u.body_id
+       WHERE b.id=$1 AND u.id=$2 AND b.owner_id IS NOT NULL FOR UPDATE OF b,u`,
+    [bodyId, unitId],
+  );
+  return rows[0];
+}
+
+async function changeClock(
+  c: pg.PoolClient, unitId: string, ready: number, phase: 'service' | 'deploy' | 'impound',
+) {
+  await enqueue(c, 'combat_ground', new Date(ready), { phase, unitId, ready });
+}
+
+async function payGroundService(c: pg.PoolClient, unit: GroundRow, nowMs: number) {
+  const { rows } = await c.query(
+    `SELECT * FROM planet_stock WHERE body_id=$1 AND resource='fuel_cells' FOR UPDATE`, [unit.body_id],
+  );
+  const stock = rows[0];
+  const cells = stock ? evalLazy({
+    amount: stock.amount_t, ratePerDay: stock.rate_t_per_day, asOfMs: combatMs(stock.as_of),
+  }, nowMs, config.TIME_SCALE, { min: 0 }) : 0;
+  const paid = cells + 1e-9 >= UNIT_UPKEEP_CELLS_PER_DAY;
+  if (paid) {
+    await c.query(
+      `UPDATE planet_stock SET amount_t=$2,as_of=greatest(as_of,$3)
+        WHERE body_id=$1 AND resource='fuel_cells'`,
+      [unit.body_id, Math.max(0, cells - UNIT_UPKEEP_CELLS_PER_DAY), new Date(nowMs)],
+    );
+    await recomputePlanetRates(c, unit.body_id, nowMs);
+  }
+  const next = nowMs + gameHoursMs(24);
+  await c.query('UPDATE ground_units SET powered=$2,service_at=$3 WHERE id=$1',
+    [unit.id, paid, new Date(next)]);
+  await changeClock(c, unit.id, next, 'service');
+  if (paid && !unit.powered && unit.status !== 'impounded') {
+    const { contestOccupation } = await import('./combatOperations.js');
+    await contestOccupation(c, unit.body_id, nowMs);
+  }
+  if (paid !== !!unit.powered || unit.status === 'installing') {
+    await reportCombat(c, [unit.owner_id, unit.host], {
+      incident: unit.id, when: nowMs, kind: 'ground',
+      title: `${unit.world} · ${paid ? 'screen online' : 'cells depleted'}`,
+      detail: `${unit.unit_key.replaceAll('_', ' ')} L${unit.level} ${paid
+        ? 'received its daily service.' : 'has no power. Supply cells before the next daily service.'}`,
+    });
+  }
+}
+
+async function impound(
+  c: pg.PoolClient, unit: GroundRow, nowMs: number,
+) {
+  // A siege at revocation locks the weapon immediately. Start the entire
+  // off-siege delay at the first free edge, never at the earlier ban.
+  const siege = await isUnderSiege(c, unit.body_id);
+  const due = siege ? null : nowMs + gameHoursMs(COMBAT.impoundHours);
+  await c.query(
+    `UPDATE ground_units SET status='impounded',transition_at=$2,warehouse_id=NULL,posture='hold'
+       WHERE id=$1`, [unit.id, due === null ? null : new Date(due)],
+  );
+  await changeClock(c, unit.id, due ?? nowMs, 'impound');
+  await reportCombat(c, [unit.owner_id, unit.host], {
+    incident: unit.id, when: nowMs, kind: 'ground',
+    title: `Guest reserve impounded · ${unit.world}`,
+    detail: `Fire control disabled. Removal after ${COMBAT.impoundHours} game hours off siege.`,
+  });
+}
+
+/** The world lock serializes sieges. Exclude the whole period from each
+ * outstanding guest hold, even when it ends before any removal was due.
+ * A guest banned during combat earned no time before the ceasefire.
+ * Older scheduled edges compare the saved deadline and harmlessly expire. */
+export async function restartImpounds(
+  c:pg.PoolClient,bodyId:string,startedMs:number,nowMs:number,
+) {
+  const { rows }=await c.query(
+    `SELECT id,transition_at FROM ground_units WHERE body_id=$1 AND status='impounded'
+       AND (transition_at IS NULL OR transition_at>$2) ORDER BY id FOR UPDATE`,
+    [bodyId,new Date(startedMs)],
+  );
+  for (const unit of rows) {
+    const remaining = unit.transition_at ? combatMs(unit.transition_at)-startedMs : gameHoursMs(COMBAT.impoundHours);
+    const due=nowMs+remaining;
+    await c.query('UPDATE ground_units SET transition_at=$2 WHERE id=$1',[unit.id,new Date(due)]);
+    await changeClock(c,unit.id,due,'impound');
+  }
+}
+
+/** Diplomacy calls this from the same transaction that revoked access.
+ * No newly hostile allied unit gets a round of free fire. */
+export async function refreshAllyUnits(c: pg.PoolClient, nowMs = Date.now()) {
+  const { rows } = await c.query(
+    `SELECT u.*,b.owner_id AS host,b.name AS world FROM ground_units u JOIN bodies b ON b.id=u.body_id
+       WHERE u.owner_id<>b.owner_id AND u.status IN ('installing','installed','returning')
+       ORDER BY u.body_id,u.id FOR UPDATE OF u`,
+  );
+  for (const unit of rows) {
+    if (await mayInstallAlly(c, unit.body_id, unit.owner_id)) continue;
+    if (unit.status === 'installing') {
+      await c.query(
+        "UPDATE ground_units SET status='stored',transition_at=NULL,posture='hold' WHERE id=$1", [unit.id],
+      );
+      continue;
+    }
+    await impound(c, unit, nowMs);
+  }
+}
+
+export async function changeUnit(
+  c: pg.PoolClient, playerId: string, bodyId: string, unitId: string,
+  direction: 'install' | 'withdraw' | 'evict', nowMs: number,
+) {
+  const unit = await unitAt(c, bodyId, unitId);
+  if (!unit || (direction === 'evict' ? unit.host !== playerId : unit.owner_id !== playerId)) {
+    throw new CommandError('not_found', 'No matching vehicle under your command here.');
+  }
+  await assertOffSiege(c, bodyId);
+  if (direction === 'evict') {
+    if (unit.owner_id === playerId || unit.status !== 'installed') {
+      throw new CommandError('forbidden', 'Only an installed guest unit can be evicted.');
+    }
+    await impound(c, unit, nowMs);
+    return;
+  }
+  const { assertUnitUnlisted } = await import('./exchange.js');
+  await assertUnitUnlisted(c, unitId);
+  const permission = unit.host === playerId || await mayInstallAlly(c, bodyId, playerId);
+  if (!permission) throw new CommandError('forbidden', 'The host has not granted garrison rights.');
+  const slots = await groundSlots(c, bodyId);
+  if (slots.transitions >= UNIT_INSTALL_CONCURRENCY) {
+    throw new CommandError('not_available', 'All deployment teams are busy.');
+  }
+  let hours = UNIT_INSTALL_HOURS;
+  if (direction === 'install') {
+    if (unit.status !== 'stored') throw new CommandError('not_available', 'Choose a stored unit to deploy.');
+    if (slots.occupied + unitStats(unit.unit_key, unit.level).slots > slots.slots) {
+      throw new CommandError('not_available', 'There are too few garrison slots for this level.');
+    }
+    if (unit.warehouse_id) hours = UNIT_DEPLOY_MINUTES[unit.size as VehicleSize] / 60;
+    await c.query(
+      "UPDATE ground_units SET status='installing',transition_at=$2 WHERE id=$1",
+      [unit.id, new Date(nowMs + gameHoursMs(hours))],
+    );
+  } else {
+    if (unit.status !== 'installed') throw new CommandError('not_available', 'Choose an installed unit to withdraw.');
+    const place = await freeGroundPosition(c, bodyId, unit.size, unit.host === playerId);
+    if (!place) throw new CommandError('not_available', 'A matching storage balance must be free before withdrawal.');
+    await c.query(
+      "UPDATE ground_units SET status='returning',transition_at=$2,warehouse_id=$3 WHERE id=$1",
+      [unit.id, new Date(nowMs + gameHoursMs(hours)), place.id],
+    );
+  }
+  await changeClock(c, unitId, nowMs + gameHoursMs(hours), 'deploy');
+}
+
+export async function groundPolicy(
+  c: pg.PoolClient, playerId: string, bodyId: string, unitId: string,
+  posture: GroundPosture, priority: CombatPriority, nowMs: number,
+) {
+  const unit = await unitAt(c, bodyId, unitId);
+  if (!unit || unit.owner_id !== playerId || unit.status !== 'installed') {
+    throw new CommandError('not_available', 'Only your own installed units accept orders.');
+  }
+  if (unit.host !== playerId && !(await mayInstallAlly(c, bodyId, playerId))) {
+    throw new CommandError('forbidden', 'Garrison rights have expired.');
+  }
+  await c.query('UPDATE ground_units SET posture=$2,priority=$3 WHERE id=$1', [unitId, posture, priority]);
+  if(posture==='hold') await c.query('DELETE FROM combat_screen_orders WHERE unit_id=$1',[unitId]);
+  if (unit.powered && (posture === 'unknown' || posture === 'all')) {
+    const { watchGarrison } = await import('./combatWatch.js');
+    await watchGarrison(c, bodyId, nowMs);
+  }
+}
+
+async function finishWithdrawal(c: pg.PoolClient, unit: GroundRow, nowMs: number) {
+  // Remove a reservation before choosing the final balance. Damage to a
+  // warehouse during the wait must never silently discard the vehicle.
+  await c.query(
+    `UPDATE ground_units SET status='escrow',warehouse_id=NULL,transition_at=NULL,
+        powered=false,service_at=NULL WHERE id=$1`, [unit.id],
+  );
+  const place = await freeGroundPosition(c, unit.body_id, unit.size, unit.host === unit.owner_id);
+  if (place) {
+    await c.query("UPDATE ground_units SET status='stored',warehouse_id=$2 WHERE id=$1", [unit.id, place.id]);
+  }
+  await reportCombat(c, [unit.owner_id, unit.host], {
+    incident: unit.id, when: nowMs, kind: 'ground', title: `Withdrawal · ${unit.world}`,
+    detail: place ? 'Vehicle returned to local storage.' : 'Storage full. Dock a carrier to collect this vehicle.',
+  });
+}
+
+export async function onGroundEdge(c: pg.PoolClient, event: GameEvent) {
+  if (event.payload.phase === 'build') return completeUnit(c, event);
+  const unitId = String(event.payload.unitId ?? '');
+  const nowMs = event.dueAt.getTime();
+  if (!unitId) return;
+  const { rows } = await c.query('SELECT body_id FROM ground_units WHERE id=$1', [unitId]);
+  if (!rows[0]?.body_id) return;
+  const unit = await unitAt(c, rows[0].body_id, unitId);
+  if (!unit) return;
+  const ready = Number(event.payload.ready);
+  if (event.payload.phase === 'service') {
+    if (!unit.service_at || combatMs(unit.service_at) !== ready || nowMs < ready
+        || !['installed','returning','impounded'].includes(unit.status)) return;
+    await payGroundService(c, unit, nowMs);
+    if (unit.status === 'installed' && !unit.powered && ['unknown','all'].includes(unit.posture)) {
+      const { watchGarrison } = await import('./combatWatch.js');
+      await watchGarrison(c, unit.body_id, nowMs);
+    }
+    return;
+  }
+  if (event.payload.phase === 'impound' && unit.status === 'impounded' && !unit.transition_at) {
+    if (await deferSiegeEvent(c, event, unit.body_id)) return;
+    const due = nowMs + gameHoursMs(COMBAT.impoundHours);
+    await c.query('UPDATE ground_units SET transition_at=$2 WHERE id=$1', [unit.id, new Date(due)]);
+    await changeClock(c, unit.id, due, 'impound');
+    return;
+  }
+  if (!unit.transition_at || combatMs(unit.transition_at) !== ready || nowMs < ready) return;
+  if (await deferSiegeEvent(c, event, unit.body_id)) return;
+  if (event.payload.phase === 'impound' && unit.status === 'impounded') {
+    return finishWithdrawal(c, unit, nowMs);
+  }
+  if (event.payload.phase !== 'deploy') return;
+  if (unit.status === 'returning') return finishWithdrawal(c, unit, nowMs);
+  if (unit.status !== 'installing') return;
+  if (unit.host !== unit.owner_id && !(await mayInstallAlly(c, unit.body_id, unit.owner_id))) {
+    await c.query("UPDATE ground_units SET status='stored',transition_at=NULL WHERE id=$1", [unit.id]);
+    return;
+  }
+  const slots = await groundSlots(c, unit.body_id);
+  if (slots.occupied > slots.slots) {
+    await c.query("UPDATE ground_units SET status='stored',transition_at=NULL WHERE id=$1", [unit.id]);
+    await reportCombat(c, [unit.owner_id], {
+      incident: unit.id, when: nowMs, kind: 'cancel',
+      title: `Deployment canceled · ${unit.world}`, detail: 'Garrison capacity fell. The vehicle remains in reserve.',
+    });
+    return;
+  }
+  await c.query(
+    "UPDATE ground_units SET status='installed',transition_at=NULL,warehouse_id=NULL WHERE id=$1", [unit.id],
+  );
+  await payGroundService(c, unit, nowMs);
+  if (['unknown','all'].includes(unit.posture)) {
+    const { watchGarrison } = await import('./combatWatch.js');
+    await watchGarrison(c, unit.body_id, nowMs);
+  }
+}
+
+/** Extinction leaves inert local collection rights. A stellar explosion
+ * consumes the site and its goods. No forgotten timer can rearm a ruin. */
+export async function abandonGround(
+  c: pg.PoolClient, bodyId: string, nowMs: number, annihilated: boolean,
+) {
+  const { rows: owners } = await c.query(
+    `SELECT owner_id FROM ground_units WHERE body_id=$1
+     UNION SELECT owner_id FROM combat_operations WHERE body_id=$1
+     UNION SELECT defender_id FROM combat_operations WHERE body_id=$1
+     UNION SELECT initiator_id FROM combat_engagements WHERE body_id=$1
+     UNION SELECT defender_id FROM combat_engagements WHERE body_id=$1`, [bodyId],
+  );
+  if (!annihilated) {
+    await c.query(
+      `UPDATE ships SET status='hovering',docked_body_id=NULL,hover_body_id=$1
+         WHERE id IN (SELECT actor_id FROM combat_operations WHERE body_id=$1)
+           AND status='docked' AND docked_body_id=$1`, [bodyId],
+    );
+  }
+  await c.query('DELETE FROM combat_operations WHERE body_id=$1', [bodyId]);
+  await c.query('DELETE FROM combat_engagements WHERE body_id=$1', [bodyId]);
+  await c.query('DELETE FROM unit_queue WHERE district_id IN (SELECT id FROM buildings WHERE body_id=$1)', [bodyId]);
+  if (annihilated) await c.query('DELETE FROM ground_units WHERE body_id=$1', [bodyId]);
+  else await c.query(
+    `UPDATE ground_units SET status='escrow',warehouse_id=NULL,powered=false,service_at=NULL,
+       transition_at=NULL,posture='hold' WHERE body_id=$1`, [bodyId],
+  );
+  await reportCombat(c, owners.map((o) => o.owner_id), {
+    incident: bodyId, when: nowMs, kind: 'cancel', title: 'Ground command lost',
+    detail: annihilated ? 'The blast destroyed the entire garrison.' : 'The colony fell silent. All local weapons are offline.',
+  });
+}

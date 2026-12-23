@@ -39,7 +39,7 @@ first (#P2Enjoy — not a "gamified Ponzi").
 - **Site:** Jekyll (Ruby), deployed historically on `gh-pages`.
 - **Game (in construction, `game/`):** PostgreSQL 16 (authoritative, in
   Docker) · TypeScript/Node 22 — Fastify API + tick worker · React + Vite
-  client (three.js star field; PixiJS v8 isometric planet renderer) ·
+  client (three.js chart, colony, encounter and vessel scenes) ·
   Playwright E2E. Opt-in NFT bridge (Polygon PoS, contracts in the sibling
   `.blockchain` repo) and Stripe fiat purchases come in later phases. See
   `docs/DAT.md`.
@@ -110,9 +110,26 @@ pnpm runDev        # builds @atg/shared, then DB container + migrations +
                    # second = 1 game-hour) so actions settle in seconds; the
                    # whole simulation is scaled, not just build timers.
                    # Override with e.g. TIME_SCALE=1 pnpm runDev.
-pnpm resetDb       # recreate + migrate + seed the dev database
+pnpm resetDb       # DESTRUCTIVE. Removes the entire local PostgreSQL volume and all careers.
 pnpm stopDev       # stop the dev database container
 ```
+
+The launcher uses a separate database for each clock speed. For example,
+`TIME_SCALE=1 ./runDev` and `TIME_SCALE=3600 ./runDev` from the repository
+root resume `atg_dev_clock_1` and `atg_dev_clock_3600` respectively.
+The ribbon shows the server multiplier. Click it for real-time equivalents.
+At ×3600 an hour takes a second and a day takes 24 seconds. Supplies,
+industry, journeys and the daily population simulation continue between
+logins. Session expiry, account age and limits on messages use wall time.
+`TICK_MS` controls how often the worker checks the queue.
+
+Stop the launcher with Ctrl-C before changing speeds. To resume an older
+development save, export its local `DATABASE_URL` in the shell before
+launch (database `atg` or `atg_dev_…` on loopback) and use the speed it
+was created with. The launcher leaves the PostgreSQL volume in place.
+`pnpm resetDb` **deletes every database in that local Docker volume**,
+including careers at other speeds, and reseeds the configured database.
+Keep backups you need. Changing speed never requires a reset.
 
 Running individual services by hand (`pnpm --filter @atg/server dev:api`,
 `seed`, …) requires `pnpm --filter @atg/shared build` once after cloning:
@@ -150,7 +167,7 @@ pnpm build              # build all packages
 ```
 
 The comms E2E ("the Silence breaks") drives the seeded demo pair; the ping
-quota is 20/day per player, so after ~20 same-day reruns run `pnpm resetDb`.
+quota is 20/day per player. Use a fresh local test database for repeat runs.
 
 ## Asset generation (climate soils)
 
@@ -226,7 +243,7 @@ phases are implemented.
 ├── game/                # THE GAME (pnpm monorepo, P1 in progress)
 │   ├── packages/shared/     # shared types, constants, design data
 │   ├── packages/server/     # Fastify API + tick worker + SQL migrations
-│   ├── packages/client/     # React + Vite (three.js galaxy, Pixi planet)
+│   ├── packages/client/     # React + Vite (three.js, shared planar camera)
 │   ├── packages/e2e/        # Playwright E2E + visual captures
 │   └── docker-compose.dev.yml, scripts/, .env.example
 ├── _config.yml, _layouts, _includes, _posts, _economics, _mechanics

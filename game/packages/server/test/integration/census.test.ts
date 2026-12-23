@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §3, §5 | docs/DESIGN_GUIDE.md §11
+ * @verifies docs/BACKLOG.md#O3 | docs/EXCHANGE.md §3, §5, §7 | docs/DESIGN_GUIDE.md §11 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P4 “Global census”; docs/GAME_BOOK.md §13; docs/DESIGN_GUIDE.md §11.5. */
 /**
  * Intégration : census global (GB §13, DG §11.5) sur vraie base —
@@ -121,7 +123,7 @@ describe('census_run (DG §11.5)', () => {
     expect(gold.shipCargoT - baseGold.shipCargoT).toBeCloseTo(7, 6);
     expect(gold.totalT - baseGold.totalT).toBeCloseTo(19, 1);
     lastGoldTotal = Number(gold.totalT);
-    expect(snaps[0].meta.sources).toEqual(['planet_stock', 'ship_cargo', 'amm_pools']);
+    expect(snaps[0].meta.sources).toEqual(['planet_stock', 'ship_cargo', 'amm_pools', 'exchange_escrow']);
     expect(snaps[0].meta.shipCount).toBeGreaterThanOrEqual(1);
 
     const { rows: pending } = await pool.query(

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–7 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P3 “Survival clocks & derelicts”; docs/GAME_BOOK.md §6/§7; docs/DESIGN_GUIDE.md §3.5/§8.8. */
 /**
  * Intégration horloges de survie (GB §6, DG §3.5) : drain armé selon le
@@ -10,7 +11,6 @@ import type pg from 'pg';
 import { randomUUID } from 'node:crypto';
 import { registerPlayer } from '../../src/services/players.js';
 import {
-  assignCrew,
   fleet,
   relocateShipForTest,
   setFleePolicy,
@@ -64,12 +64,8 @@ beforeAll(async () => {
   ownerStarter = a.spawn.starterPlanetId;
   cargo = a.spawn.cargoShipId;
   other = b.playerId;
-  // Le pilote de départ embarque (équipage = 1) — vraie commande.
-  const { rows: npcs } = await pool.query(
-    `SELECT id FROM npcs WHERE owner_id = $1 AND role = 'pilot' LIMIT 1`,
-    [owner],
-  );
-  await assignCrew(pool, owner, cargo, npcs[0].id);
+  const { rows: [pilot] } = await pool.query('SELECT bound_host_id FROM npcs WHERE id=$1', [a.spawn.pilotNpcId]);
+  expect(pilot.bound_host_id).toBe(cargo);
 });
 
 afterAll(async () => {

@@ -1,3 +1,6 @@
+/** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.4 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
+/** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
+/** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–7 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @verifies This test file verifies: docs/MASTER_PLAN.md §W8 (W8a+W8b) ; docs/GAME_BOOK.md §14 (amendé 2026-07-21) ; docs/DESIGN_GUIDE.md §8.1. */
 /**
  * Intégration W8a : naissance du CRUSADER (MASTER_PLAN W8, JOURNAL
@@ -14,8 +17,8 @@ import { CRUSADER } from '@atg/shared';
 import { processDueEvents } from '../../src/sim/events.js';
 import { baseHandlers } from '../../src/sim/handlers.js';
 import { registerPlayer } from '../../src/services/players.js';
-import { buildShip, dockAtCrusader, fleet, hoverAtCrusader, landShip, moveShip, undockFromCrusader, warehouseShip } from '../../src/services/ships.js';
-import { createTestPool } from './helpers.js';
+import { provisionShip,buildShip, dockAtCrusader, fleet, hoverAtCrusader, landShip, moveShip, undockFromCrusader, warehouseShip } from '../../src/services/ships.js';
+import { createTestPool, staffTestHull } from './helpers.js';
 
 let pool: pg.Pool;
 const run = randomUUID().slice(0, 8);
@@ -66,7 +69,9 @@ beforeAll(async () => {
     ['steel_l', 400],
     ['fuel_cells', 400],
     ['oxygen', 300],
-    ['food_1', 200],
+    ['food_1', 7.25],
+    ['food_2', 17],
+    ['food_3', 175.75],
     ['water', 200],
     ['fuel_cold', 300],
     ['fuel_hot', 300],
@@ -88,6 +93,10 @@ afterAll(async () => {
 
 describe('W8a — naissance du Crusader', () => {
   it('naît EN SURVOL avec 25 % de la population source (proportions d\'âges) et l\'oxygène au stock', async () => {
+    // The population clock has accumulated a fractional working-age
+    // cohort, and a full shift needs a whole-person reduction at launch.
+    await pool.query("UPDATE bodies SET population=371.24,pop_children=100.15,pop_seniors=169.77 WHERE id=$1",[starter]);
+    await pool.query("UPDATE buildings SET workforce=96 WHERE body_id=$1 AND key='shipyard'",[starter]);
     const before = await planetPop();
     expect(before.population).toBeGreaterThan(0);
     const { rows: oxyBefore } = await pool.query(
@@ -106,6 +115,7 @@ describe('W8a — naissance du Crusader', () => {
     const cru = ships.find((s) => s.name === 'Le Croisé')!;
     expect(cru).toBeTruthy();
     crusaderId = cru.id;
+    await staffTestHull(pool, crusaderId);
     // JAMAIS à quai : né en survol de son monde.
     expect(cru.status).toBe('hovering');
     expect(cru.hoverBodyId).toBe(starter);
@@ -118,14 +128,23 @@ describe('W8a — naissance du Crusader', () => {
     const pop = row.crusader_pop;
     expect(pop.children + pop.actives + pop.seniors).toBe(expectedTotal);
     const after = await planetPop();
-    expect(before.population - after.population).toBe(expectedTotal);
-    expect(before.children - after.children).toBe(pop.children);
-    expect(before.seniors - after.seniors).toBe(pop.seniors);
+    expect(before.population - after.population).toBeCloseTo(expectedTotal,7);
+    const shifts=await pool.query("SELECT workforce FROM buildings WHERE body_id=$1 AND key='shipyard'",[starter]);
+    expect(shifts.rows[0].workforce).toBe(Math.floor(after.population-after.children-after.seniors));
+    expect(before.children - after.children).toBeCloseTo(pop.children,7);
+    expect(before.seniors - after.seniors).toBeCloseTo(pop.seniors,7);
     // Oxygène d'amorçage puisé au stock (on respire AU STOCK à bord).
     expect(Number(row.crusader_stock.oxygen)).toBeCloseTo(
       CRUSADER.birthStock.oxygen!,
       3,
     );
+    const { rows: pantry } = await pool.query(
+      "SELECT resource,amount_t FROM planet_stock WHERE body_id=$1 AND resource LIKE 'food_%' ORDER BY resource", [starter],
+    );
+    expect(row.crusader_stock.food_1).toBeCloseTo(7.25,3);
+    expect(row.crusader_stock.food_2).toBeCloseTo(17,3);
+    expect(row.crusader_stock.food_3).toBeCloseTo(CRUSADER.birthStock.food_1!-24.25,3);
+    expect(pantry.map(r=>Number(r.amount_t))).toEqual([0,0,200-CRUSADER.birthStock.food_1!]);
     const { rows: oxyAfter } = await pool.query(
       `SELECT amount_t FROM planet_stock WHERE body_id = $1 AND resource = 'oxygen'`,
       [starter],
@@ -151,6 +170,9 @@ describe('W8a — naissance du Crusader', () => {
       `SELECT x, y FROM bodies WHERE id = $1`,
       [starter],
     );
+    await expect(moveShip(pool,owner,crusaderId,{x:10,y:15},FAST)).rejects.toThrow(/Replenish/);
+    const loaded=await provisionShip(pool,owner,crusaderId);
+    expect(loaded.loadedOxygen).toBeGreaterThan(0);
     const r = await moveShip(
       pool,
       owner,

@@ -1,0 +1,334 @@
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
+/** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1–§6 | docs/DESIGN_GUIDE.md §3.3b, §6, §7, §11, §18 */
+import {
+  HULLS, containersUsedTotal, effectiveContainers, exchangeDailyMultiplier, exchangeHouseFeeBp,
+  governancePrivileges, isExchangeResource, planetItemCapacity,
+  type ExchangeHull, type ExchangeShip, type HullCategory, type HullSize, type ResourceBundle, type ResourceId,
+} from '@atg/shared';
+import type pg from 'pg';
+import { config } from '../config.js';
+import { shipFuelState,projectReserves } from '../sim/shipDrain.js';
+import { evalLazy } from '../sim/lazy.js';
+import { recomputePlanetRates } from '../sim/rebase.js';
+import { assertOffSiege, recordTradeTransfer } from './combatRules.js';
+import { itemReservations } from './itemStorage.js';
+import { cargoItemIds } from './exchangeManifest.js';
+import { canUseTrade } from './diplomacyAccess.js';
+import { CommandError, governingArchetypes } from './planets.js';
+
+export type Reader = pg.Pool | pg.PoolClient;
+export type Row = pg.QueryResultRow;
+export const ms = (date: Date | string) => new Date(date).getTime();
+export const iso = (date: Date | string | number) => new Date(date).toISOString();
+
+export function unavailable(message: string): never {
+  throw new CommandError('not_available', message);
+}
+
+export function forbidden(message: string): never {
+  throw new CommandError('forbidden', message);
+}
+
+export function missing(message: string): never {
+  throw new CommandError('not_found', message);
+}
+
+export function insufficient(message: string): never {
+  throw new CommandError('insufficient_resources', message);
+}
+
+export async function exchangeTransaction<T>(
+  pool: pg.Pool,
+  operation: (c: pg.PoolClient) => Promise<T>,
+  readOnly = false,
+): Promise<T> {
+  const c = await pool.connect();
+  try {
+    await c.query(readOnly ? 'BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY' : 'BEGIN');
+    const result = await operation(c);
+    await c.query('COMMIT');
+    return result;
+  } catch (error) {
+    await c.query('ROLLBACK');
+    throw error;
+  } finally {
+    c.release();
+  }
+}
+
+/** World before market and cargo. Planet deals may touch two worlds. */
+export async function lockWorlds(c: pg.PoolClient, ids: string[]): Promise<Map<string, Row>> {
+  const { rows } = await c.query(
+    `SELECT * FROM bodies WHERE id = ANY($1::uuid[]) AND body_type='planet'
+     ORDER BY id FOR UPDATE`, [ids],
+  );
+  if (rows.length !== new Set(ids).size) missing('Unknown trading post.');
+  return new Map(rows.map((row) => [row.id as string, row]));
+}
+
+export async function ownWorld(c: pg.PoolClient, bodyId: string, playerId: string): Promise<Row> {
+  const world = (await lockWorlds(c, [bodyId])).get(bodyId)!;
+  if (world.owner_id !== playerId) forbidden('Only the owner can manage this port.');
+  return world;
+}
+
+export async function assertTradeAccess(c: Reader, bodyId: string, playerId: string) {
+  if (!(await canUseTrade(c, bodyId, playerId))) {
+    forbidden('Request trade access from the port owner.');
+  }
+}
+
+/** Charge only the two real participants. A route's intermediate leg stays in the market. */
+export async function recordExchange(
+  c: pg.PoolClient, visitorId: string, hostId: string, gaveT: number, gotT: number, nowMs: number,
+) {
+  if (!hostId) unavailable('This port is no longer occupied.');
+  if (visitorId === hostId) return;
+  const transfers = [
+    { from: visitorId, to: hostId, tons: gaveT },
+    { from: hostId, to: visitorId, tons: gotT },
+  ].sort((a, b) => a.to.localeCompare(b.to));
+  for (const { from, to, tons } of transfers) await recordTradeTransfer(c, from, to, tons, nowMs);
+}
+
+/** Refusing an unattended order must not roll back unrelated events in the tick batch. */
+export async function tryExchange<T>(
+  c: pg.PoolClient, operation: () => Promise<T>,
+): Promise<{ ok: true; value: T } | { ok: false; error: CommandError }> {
+  await c.query('SAVEPOINT exchange_settle');
+  try {
+    const value = await operation();
+    await c.query('RELEASE SAVEPOINT exchange_settle');
+    return { ok: true, value };
+  } catch (error) {
+    await c.query('ROLLBACK TO SAVEPOINT exchange_settle');
+    await c.query('RELEASE SAVEPOINT exchange_settle');
+    if (error instanceof CommandError) return { ok: false, error };
+    throw error;
+  }
+}
+
+export function holdCapacity(ship: Row) {
+  const hull = HULLS[`${ship.hull_category}_${ship.hull_size}` as `${HullCategory}_${HullSize}`];
+  return effectiveContainers(hull?.containers ?? 0, ship.accessories ?? []);
+}
+
+export function hullView(ship: Row): ExchangeHull {
+  return {
+    hullCategory: ship.hull_category, hullSize: ship.hull_size, engineType: ship.engine_type ?? null,
+    probeLevel: Number(ship.probe_level ?? 1), upgrades: ship.upgrades ?? {}, accessories: ship.accessories ?? [],
+  };
+}
+
+export function shipView(ship: Row,nowMs=Date.now()): ExchangeShip {
+  return {
+    id: ship.id,
+    name: ship.name, hull: hullView(ship),
+    key: `${ship.hull_category}_${ship.hull_size}`,
+    docked: ship.status === 'docked',
+    autoTrade: ship.auto_trade ?? [],
+    tankFuel: shipFuelState(ship).type,
+    reserves:projectReserves(ship,Number(ship.crew_count??0),nowMs),
+    cargo: ship.cargo ?? {},
+    items: ship.item_cargo ?? [],
+    capacity: holdCapacity(ship),
+    occupied: containersUsedTotal(ship.cargo ?? {}, ship.item_cargo, ship.vehicle_containers),
+  };
+}
+
+export async function lockShip(
+  c: pg.PoolClient, bodyId: string, playerId: string, shipId: string, allowOrbit = false,
+): Promise<Row> {
+  const { rows: [ship] } = await c.query('SELECT * FROM ships WHERE id=$1 FOR UPDATE', [shipId]);
+  if (!ship || ship.owner_id !== playerId) forbidden('Choose one of your own vessels.');
+  if (!((ship.status === 'docked' && ship.docked_body_id === bodyId) ||
+      (allowOrbit && ship.status === 'hovering' && ship.hover_body_id === bodyId))) {
+    unavailable(allowOrbit ? 'Bring a vessel to the pickup world.' : 'Dock the designated ship here first.');
+  }
+  return ship;
+}
+
+export function changeCargo(ship: Row, resource: string, delta: number): void {
+  if (!isExchangeResource(resource) || !Number.isFinite(delta)) unavailable('Invalid cargo.');
+  const available = Number(ship.cargo?.[resource] ?? 0);
+  const next = available + delta;
+  if (next < 0) insufficient('The selected hold cannot cover this payment.');
+  if (!Number.isFinite(next) || (delta !== 0 && next === available)) unavailable('Choose a different amount.');
+  ship.cargo = { ...ship.cargo, [resource]: next };
+  if (next === 0) delete ship.cargo[resource];
+}
+
+/** Check the final pack, so paying out of the hold can free a box for the purchase. */
+export async function writeHold(c: pg.PoolClient, ship: Row): Promise<void> {
+  const { occupied, capacity } = shipView(ship);
+  if (occupied > capacity) unavailable(`Clear space in the hold. This trade needs ${occupied} of ${capacity} containers.`);
+  await c.query(
+    'UPDATE ships SET cargo=$2, item_cargo=$3, item_cargo_ids=$4 WHERE id=$1',
+    [ship.id, JSON.stringify(ship.cargo ?? {}), JSON.stringify(ship.item_cargo ?? []),
+      JSON.stringify(cargoItemIds(ship))],
+  );
+}
+
+export async function readStock(c: Reader, bodyId: string, nowMs: number, lock = false): Promise<ResourceBundle> {
+  const { rows } = await c.query(
+    `SELECT resource,amount_t,rate_t_per_day,as_of FROM planet_stock
+     WHERE body_id=$1 ORDER BY resource ${lock ? 'FOR UPDATE' : ''}`, [bodyId],
+  );
+  const stock: ResourceBundle = {};
+  for (const row of rows) {
+    const id = String(row.resource);
+    if (!isExchangeResource(id)) continue;
+    stock[id] = evalLazy({
+      amount: Number(row.amount_t), ratePerDay: Number(row.rate_t_per_day), asOfMs: ms(row.as_of),
+    }, nowMs, config.TIME_SCALE, { min: 0 });
+  }
+  return stock;
+}
+
+export async function moveStock(
+  c: pg.PoolClient, bodyId: string, delta: ResourceBundle, nowMs: number,
+): Promise<void> {
+  const stock = await readStock(c, bodyId, nowMs, true);
+  for (const [resource, tonnes] of Object.entries(delta)) {
+    if (!isExchangeResource(resource) || !Number.isFinite(tonnes)) unavailable('Invalid amount.');
+    const before = stock[resource] ?? 0;
+    const after = before + tonnes;
+    if (after < 0) insufficient('The port has insufficient stock for that order.');
+    if (!Number.isFinite(after) || (tonnes !== 0 && after === before)) unavailable('Choose a different amount.');
+    await c.query(
+      `INSERT INTO planet_stock(body_id,resource,amount_t,as_of) VALUES ($1,$2,$3,$4)
+       ON CONFLICT(body_id,resource) DO UPDATE SET amount_t=EXCLUDED.amount_t,as_of=EXCLUDED.as_of`,
+      [bodyId, resource, after, new Date(nowMs)],
+    );
+  }
+  await recomputePlanetRates(c, bodyId, nowMs);
+}
+
+/** Ordinary gear operations and manual offers share the same total storage limit. */
+export async function putGear(
+  c: pg.PoolClient, bodyId: string, key: string, id?: string,
+): Promise<void> {
+  await assertOffSiege(c, bodyId);
+  const { rows: levels } = await c.query(
+    "SELECT level FROM buildings WHERE body_id=$1 AND key='warehouse' AND status='active'", [bodyId],
+  );
+  const reserved = await itemReservations(c, bodyId);
+  if (reserved >= planetItemCapacity(levels.map((r) => Number(r.level)))) {
+    unavailable('Make room for another item in the ground reserve or build a warehouse.');
+  }
+  await c.query(
+    'INSERT INTO planet_items(id,body_id,item_key) VALUES (COALESCE($1::uuid,gen_random_uuid()),$2,$3)',
+    [id ?? null, bodyId, key],
+  );
+}
+
+export async function marketModifiers(c: Reader, bodyId: string, ownerId: string) {
+  const { rows: [districts] } = await c.query(
+    `SELECT COALESCE(max(level) FILTER (WHERE key='casino'),0) AS casino,
+            COALESCE(max(level) FILTER (WHERE key='commerce_district'),0) AS commerce
+     FROM buildings WHERE body_id=$1 AND status='active' AND key IN ('casino','commerce_district')`,
+    [bodyId],
+  );
+  const powers = governancePrivileges(await governingArchetypes(c, bodyId, ownerId));
+  return {
+    dailyMultiplier: exchangeDailyMultiplier(powers.mercantileLimit, Number(districts.commerce)),
+    houseBp: exchangeHouseFeeBp(Number(districts.casino)),
+  };
+}
+
+export async function exchangeEscrowBundles(c: Reader): Promise<ResourceBundle[]> {
+  const { rows } = await c.query(
+    `SELECT resource,sum(tons) AS amount FROM (
+       SELECT resource, tons FROM exchange_claims WHERE collected_at IS NULL AND resource IS NOT NULL
+       UNION ALL
+       SELECT l.resource, b.max_t FROM exchange_bids b JOIN exchange_listings l ON l.id=b.listing_id
+       WHERE l.status='open'
+     ) AS custody GROUP BY resource`,
+  );
+  return rows.map((row) => ({ [row.resource]: Number(row.amount) }));
+}
+
+export async function censusTotals(c: Reader): Promise<ResourceBundle> {
+  const { rows: [snapshot] } = await c.query(
+    'SELECT totals FROM census_snapshots ORDER BY taken_at DESC,id DESC LIMIT 1',
+  );
+  const stock: ResourceBundle = {};
+  for (const [key, bucket] of Object.entries(snapshot?.totals ?? {})) {
+    if (isExchangeResource(key)) stock[key] = Number((bucket as { totalT?: number }).totalT ?? 0);
+  }
+  return stock;
+}
+
+export async function grantExchangeClaim(
+  c: pg.PoolClient, bodyId: string, playerId: string,
+  parcel: { resource: string; tons: number } | { itemKey: string; itemId?: string },
+  reason: string, nowMs: number,
+): Promise<void> {
+  if ('tons' in parcel) {
+    if (!isExchangeResource(parcel.resource) || !Number.isFinite(parcel.tons) || parcel.tons <= 0) {
+      unavailable('Invalid collection parcel.');
+    }
+    await c.query(
+      `INSERT INTO exchange_claims(body_id,player_id,reason,resource,tons,created_at)
+       VALUES ($1,$2,$3,$4,$5,$6)`,
+      [bodyId, playerId, reason, parcel.resource, parcel.tons, new Date(nowMs)],
+    );
+  } else {
+    await c.query(
+      `INSERT INTO exchange_claims(body_id,player_id,reason,item_key,item_id,created_at)
+       VALUES ($1,$2,$3,$4,$5,$6)`,
+      [bodyId, playerId, reason, parcel.itemKey, parcel.itemId ?? null, new Date(nowMs)],
+    );
+  }
+}
+
+export function collectExchangeClaim(
+  pool: pg.Pool, playerId: string,
+  input: { claimId: string; shipId?: string; targetBodyId?: string; tons?: number },
+  nowMs = Date.now(),
+) {
+  return exchangeTransaction(pool, async (c) => {
+    const { rows: [location] } = await c.query(
+      'SELECT body_id FROM exchange_claims WHERE id=$1 AND player_id=$2 AND collected_at IS NULL',
+      [input.claimId, playerId],
+    );
+    if (!location) missing('That parcel is no longer awaiting collection.');
+    const target = input.targetBodyId ?? location.body_id;
+    const worlds = await lockWorlds(c, [location.body_id, target]);
+    const source = worlds.get(location.body_id)!;
+    if (target !== location.body_id && !source.config?.annihilated) {
+      forbidden('Collect this parcel at its original port.');
+    }
+    const { rows: [claim] } = await c.query(
+      'SELECT * FROM exchange_claims WHERE id=$1 AND player_id=$2 AND collected_at IS NULL FOR UPDATE',
+      [input.claimId, playerId],
+    );
+    if (!claim) missing('That parcel is no longer awaiting collection.');
+    const quantity = input.tons ?? Number(claim.tons);
+    if (claim.resource && (!Number.isFinite(quantity) || quantity <= 0 || quantity > Number(claim.tons))) {
+      unavailable('Choose a positive amount within the parcel balance.');
+    }
+    if (claim.item_key && input.tons !== undefined) unavailable('A piece of gear is collected whole.');
+    if (input.shipId) {
+      if (target !== source.id || source.config?.annihilated) unavailable('Select a surviving home port.');
+      const vessel = await lockShip(c, source.id, playerId, input.shipId, true);
+      if (claim.item_key) {
+        vessel.item_cargo_ids = [...cargoItemIds(vessel), claim.item_id ?? null];
+        vessel.item_cargo = [...(vessel.item_cargo ?? []), claim.item_key];
+      } else changeCargo(vessel, claim.resource, quantity);
+      await writeHold(c, vessel);
+    } else {
+      if (worlds.get(target)?.owner_id !== playerId) forbidden('Use your vessel to collect at this port.');
+      if (claim.item_key) await putGear(c, target, claim.item_key, claim.item_id ?? undefined);
+      else await moveStock(c, target, { [claim.resource]: quantity }, nowMs);
+    }
+    const remaining = claim.item_key ? 0 : Number(claim.tons) - quantity;
+    if (remaining > 0) {
+      if (remaining === Number(claim.tons)) unavailable('Choose a larger amount.');
+      await c.query('UPDATE exchange_claims SET tons=$2 WHERE id=$1', [claim.id, remaining]);
+    } else {
+      await c.query('UPDATE exchange_claims SET collected_at=$2 WHERE id=$1', [claim.id, new Date(nowMs)]);
+    }
+    return { remaining };
+  });
+}

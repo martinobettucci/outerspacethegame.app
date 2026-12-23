@@ -1,33 +1,25 @@
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–7 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
+/** @spec docs/BACKLOG.md#O3 | docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/EXCHANGE.md §1–§6 | docs/DIPLOMACY.md §1–§6 | docs/DAT.md §13 */
+import { canSettleStarter, assertOffSiege } from './combatRules.js';
+import { validExpedition, expeditionCrew } from './settlement.js';
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P3 “Settlers & colonization”; docs/GAME_BOOK.md §12/§19; docs/DESIGN_GUIDE.md §3.2-v2/§12. */
 /**
  * Colonisation — GB §19/§14/§12, DG §12/§3.2/§10.3.
  *
- * Le chemin canon complet : équiper une coque Civil M/L du fitting colonie
- * (colony_program déverrouillé + workshop L2 actif sur le monde d'équipe-
- * ment, coût = 1 terraform core + 400 cells + 150 steelL [TUNE]) →
- * embarquer ≥ 200 settlers (spaceport actif requis pour manipuler de la
- * population — DG §3.2) et le stock d'amorçage (30 food + 30 water) →
- * voler vers un monde SAUVAGE non-poison → coloniser : 72 h d'établisse-
- * ment, puis la coque est CONSOMMÉE (depot L1 + spaceport L1), les
- * settlers deviennent la population, l'équipage se re-lie à la planète
- * comme gouverneur [TUNE interp, JOURNAL]. Le péage de trajet des
- * settlers est déterministe (accumulateur fractionnaire par route —
- * handler d'arrivée).
+ * Le Civil M/L embarque un colonisateur portable et le manifeste.
+ * Le stock initial accompagne cet item. Les risques de voyage et le
+ * règlement à l'échéance sont matérialisés par les handlers.
  */
 import {
   canColonizeBody,
-  canFitColonyKit,
+  canSettleWithHull,
   COLONY_ESTABLISH_HOURS,
-  COLONY_FITTING_CORES,
-  COLONY_FITTING_COST,
   COLONY_MIN_SETTLERS,
-  COLONY_SEED_STOCK,
   hullCarriesColonizer,
   HULLS,
-  ITEMS,
   normalizeDemographicCounters,
+  paxMult,
   settlerManifestTotal,
-  type CostBundle,
   type HullCategory,
   type HullSize,
   type SettlerManifest,
@@ -37,25 +29,8 @@ import { enqueue } from '../sim/events.js';
 import { extinguishPlanet } from '../sim/extinction.js';
 import { recomputePlanetRates } from '../sim/rebase.js';
 import { rebaseShipDrain } from '../sim/shipDrain.js';
-import { CommandError, payCost } from './planets.js';
-
-/** Verrouille un vaisseau possédé (patron ships.ts). */
-async function lockShip(
-  client: pg.PoolClient,
-  playerId: string,
-  shipId: string,
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-): Promise<Record<string, any>> {
-  const { rows } = await client.query(`SELECT * FROM ships WHERE id = $1 FOR UPDATE`, [
-    shipId,
-  ]);
-  const ship = rows[0];
-  if (!ship) throw new CommandError('not_found', 'Vaisseau inconnu');
-  if (ship.owner_id !== playerId) {
-    throw new CommandError('forbidden', 'Ce vaisseau ne vous obéit pas');
-  }
-  return ship;
-}
+import { CommandError } from './planets.js';
+import { lockStationedShip, requirePortMovement } from './diplomacyPorts.js';
 
 /** Le monde à quai, possédé par le joueur (FOR UPDATE). */
 async function lockDockedOwnedWorld(
@@ -76,86 +51,6 @@ async function lockDockedOwnedWorld(
     throw new CommandError('forbidden', 'Ce monde ne vous appartient pas');
   }
   return rows[0];
-}
-
-/**
- * Équipe le fitting colonie : Civil M/L à quai d'un monde possédé ayant
- * colony_program déverrouillé ET un workshop L2+ actif (le core est un
- * consommable du workshop — v1 paie son coût matière directement, le
- * substrat d'items n'existant pas encore [gap annoncé]).
- *
- * DÉPRÉCIÉ par la réforme 2026-07-24 (GB §19.3) : le colonisateur est
- * désormais un ITEM fabriqué au spaceport (premier offert). Ce chemin est
- * conservé transitoirement — `colonizeShip` accepte encore le booléen — et
- * sera retiré avec le nettoyage client/E2E (backlog « Réforme colonisation »).
- */
-export async function fitColonyKit(
-  pool: pg.Pool,
-  playerId: string,
-  shipId: string,
-  opts: { nowMs?: number } = {},
-): Promise<{ cost: CostBundle }> {
-  const nowMs = opts.nowMs ?? Date.now();
-  const client = await pool.connect();
-  try {
-    await client.query('BEGIN');
-    const ship = await lockShip(client, playerId, shipId);
-    if (!canFitColonyKit({ category: ship.hull_category, size: ship.hull_size })) {
-      throw new CommandError(
-        'not_available',
-        'Le fitting colonie exige une coque Civil M ou L (DG §8.6)',
-      );
-    }
-    if (ship.colony_kit) {
-      throw new CommandError('not_available', 'Cette coque est déjà équipée');
-    }
-    const world = await lockDockedOwnedWorld(client, playerId, ship);
-    const { rows: unlocked } = await client.query(
-      `SELECT 1 FROM tech_unlocks WHERE body_id = $1 AND node_key = 'colony_program'`,
-      [world.id],
-    );
-    if (!unlocked[0]) {
-      throw new CommandError(
-        'not_unlocked',
-        'Le programme colonial doit être déverrouillé sur ce monde',
-      );
-    }
-    const { rows: shop } = await client.query(
-      `SELECT 1 FROM buildings
-       WHERE body_id = $1 AND key = 'workshop' AND status = 'active' AND level >= $2`,
-      [world.id, ITEMS.terraform_core.producerMinLevel],
-    );
-    if (!shop[0]) {
-      throw new CommandError(
-        'not_available',
-        'Un workshop L2 actif est requis pour produire le terraform core',
-      );
-    }
-    // Coût total : le core (×1) + le fitting + les PROVISIONS d'amorçage.
-    // [TUNE interp, JOURNAL] : le canon exige 30 food + 30 water (DG §12)
-    // mais la soute d'un Civil M (2 conteneurs, DG §7) ne peut pas les
-    // porter — le kit colonie embarque donc ses provisions en cales
-    // dédiées, payées ici et déchargées à l'établissement.
-    const cost: CostBundle = { ...COLONY_FITTING_COST };
-    for (const [res, qty] of Object.entries(ITEMS.terraform_core.cost)) {
-      cost[res as keyof CostBundle] =
-        (cost[res as keyof CostBundle] ?? 0) + (qty as number) * COLONY_FITTING_CORES;
-    }
-    for (const [res, qty] of Object.entries(COLONY_SEED_STOCK)) {
-      cost[res as keyof CostBundle] =
-        (cost[res as keyof CostBundle] ?? 0) + (qty as number);
-    }
-    await payCost(client, world.id, world.climate, cost, nowMs);
-    await client.query(`UPDATE ships SET colony_kit = true WHERE id = $1`, [shipId]);
-    await recomputePlanetRates(client, world.id, nowMs);
-    await client.query('COMMIT');
-    return { cost };
-  } catch (err) {
-    await client.query('ROLLBACK').catch(() => undefined);
-    throw err;
-  } finally {
-    client.release();
-  }
 }
 
 /**
@@ -189,7 +84,8 @@ export async function transferSettlers(
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
-    const ship = await lockShip(client, playerId, shipId);
+    const ship = await lockStationedShip(client, playerId, shipId);
+    await requirePortMovement(client, ship, nowMs);
     if (ship.hull_category !== 'civil') {
       throw new CommandError(
         'not_available',
@@ -216,7 +112,7 @@ export async function transferSettlers(
     if (input.direction === 'embark') {
       const hull =
         HULLS[`${ship.hull_category}_${ship.hull_size}` as `${HullCategory}_${HullSize}`];
-      const pax = hull?.pax ?? 0;
+      const pax = Math.floor((hull?.pax ?? 0) * paxMult(ship.accessories ?? []));
       if (ship.settlers + count > pax) {
         throw new CommandError(
           'not_available',
@@ -376,17 +272,15 @@ export async function colonizeShip(
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
-    const ship = await lockShip(client, playerId, shipId);
+    const ship = await lockStationedShip(client, playerId, shipId);
+    await requirePortMovement(client, ship, nowMs);
     if (ship.status !== 'hovering' || !ship.hover_body_id) {
       throw new CommandError('not_available', 'Il faut survoler le monde à coloniser');
     }
-    if (!canFitColonyKit({ category: ship.hull_category, size: ship.hull_size })) {
+    if (!canSettleWithHull({ category: ship.hull_category, size: ship.hull_size })) {
       throw new CommandError('not_available', 'Coque inapte à la colonisation (Civil M/L)');
     }
-    // Réforme 2026-07-24 (GB §19.3) : coloniser exige un COLONISATEUR en soute
-    // (item fabriqué au spaceport, premier offert). Le booléen `colony_kit`
-    // reste accepté transitoirement (chemin déprécié — retrait au nettoyage).
-    if (!hullCarriesColonizer(ship.item_cargo) && !ship.colony_kit) {
+    if (!hullCarriesColonizer(ship.item_cargo)) {
       throw new CommandError(
         'not_available',
         'Un colonisateur doit être chargé en soute (fabriqué au spaceport, le premier est offert — GB §19.3)',
@@ -398,14 +292,28 @@ export async function colonizeShip(
         `Au moins ${COLONY_MIN_SETTLERS} settlers requis (${ship.settlers} à bord)`,
       );
     }
-    // Les provisions d'amorçage (30 food + 30 water) voyagent DANS le kit
-    // (payées au fitting — voir fitColonyKit) : rien à vérifier en soute.
+    if (!validExpedition(ship)) {
+      throw new CommandError('not_available', 'Check the number of seats and age groups before founding a colony.');
+    }
+    if (!await expeditionCrew(client, ship)) {
+      throw new CommandError('not_available', 'Assign a full crew before founding a colony.');
+    }
+    const { rows: attached } = await client.query(
+      'SELECT 1 FROM ships WHERE transfer_target_id = $1 LIMIT 1', [ship.id],
+    );
+    if (ship.transfer_target_id || attached.length || ship.claiming_target_id || ship.harvesting_star_id) {
+      throw new CommandError('not_available', 'Finish the current operation before founding a colony.');
+    }
+    await assertOffSiege(client, ship.hover_body_id);
     const { rows: bodies } = await client.query(
       `SELECT * FROM bodies WHERE id = $1 FOR UPDATE`,
       [ship.hover_body_id],
     );
     const body = bodies[0];
     if (!body) throw new CommandError('not_found', 'Monde inconnu');
+    if (!(await canSettleStarter(client, body.id, playerId, nowMs))) {
+      throw new CommandError('forbidden', 'Only the founding account can resettle this protected world.');
+    }
     const eligible = canColonizeBody({
       bodyType: body.body_type,
       ownerId: body.owner_id,
@@ -437,18 +345,20 @@ export async function colonizeShip(
     const completesAt = new Date(
       nowMs + (COLONY_ESTABLISH_HOURS * 3600 * 1000) / timeScale,
     );
-    // La coque se pose (droit sauvage du fitting colonie — GB §14/DG §8.6) ;
-    // le drain de survol se désarme (statut colonizing exempt, GB §7).
+    // Le colonisateur autorise l'atterrissage sur un monde libre.
+    // Le drain de survol se désarme (statut colonizing exempt, GB §7).
     await client.query(
       `UPDATE ships SET status = 'colonizing', docked_body_id = $2,
-         hover_body_id = NULL WHERE id = $1`,
-      [shipId, body.id],
+         hover_body_id = NULL, docked_at = to_timestamp($3 / 1000.0) WHERE id = $1`,
+      [shipId, body.id, nowMs],
     );
-    await rebaseShipDrain(client, ship, nowMs, 'none');
+    const landed = { ...ship, status: 'colonizing', docked_body_id: body.id, hover_body_id: null };
+    await rebaseShipDrain(client, landed, nowMs, 'none');
     await enqueue(client, 'colony_established', completesAt, {
       shipId,
       bodyId: body.id,
       playerId,
+      startedAt: nowMs,
     });
     await client.query('COMMIT');
     return { completesAt, bodyId: body.id };

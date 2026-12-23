@@ -1,0 +1,51 @@
+/** @verifies docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/MANUAL_PLAN.md §2/§6 | docs/DESIGN_SYSTEM_APP.md §5/§6/§14 */
+import { renderToStaticMarkup as render } from 'react-dom/server';
+import { describe, expect, it } from 'vitest';
+import {
+  COLONY_GRACE_DAYS, COMBAT, FREE_GROUND_BUFFER, GARRISON_SLOTS_BY_LEVEL, GARRISON_SLOTS_PER_TILE,
+  HULLS, MIN_CREW, UNIT_DEPLOY_MINUTES, UNIT_INSTALL_CONCURRENCY, UNIT_INSTALL_HOURS,
+  UNIT_LEVEL_MULT, UNIT_PRODUCTION_HOURS_BY_DISTRICT_LEVEL, UNIT_UPKEEP_CELLS_PER_DAY,
+  UPGRADE_EFFECTS, VEHICLE_CARGO_CONTAINERS,
+} from '@atg/shared';
+import { CODEX_FACTS } from './facts';
+import { CombatBody, OrbitalRefit, VehicleFreight, combatChapter } from './combat';
+import { codexEn } from './strings';
+
+describe('Codex · Defense & conquest', () => {
+  it('only uses authoritative numbers for the four disclosures', () => {
+    const facts = CODEX_FACTS.combat;
+    expect(facts.rules).toBe(COMBAT);
+    expect(facts.graceDays).toBe(COLONY_GRACE_DAYS);
+    expect(facts.minimumCrew).toBe(MIN_CREW);
+    expect(facts.batteries).toEqual([HULLS.combat_s,HULLS.combat_m,HULLS.combat_l].map((h) => h.slots.weapon));
+    expect(facts.sensors).toBe(UPGRADE_EFFECTS.obs);
+    expect(facts.slotUse).toBe(GARRISON_SLOTS_BY_LEVEL);
+    expect(facts.garrisonPerTile).toBe(GARRISON_SLOTS_PER_TILE);
+    expect(facts.service).toBe(UNIT_UPKEEP_CELLS_PER_DAY);
+    expect(facts.deploymentHours).toBe(UNIT_INSTALL_HOURS);
+    expect(facts.warehouseMinutes).toBe(UNIT_DEPLOY_MINUTES);
+    expect(facts.simultaneous).toBe(UNIT_INSTALL_CONCURRENCY);
+    expect(facts.buildHours).toBe(UNIT_PRODUCTION_HOURS_BY_DISTRICT_LEVEL);
+    expect(facts.unitScale).toBe(UNIT_LEVEL_MULT);
+    expect(facts.reserve).toBe(FREE_GROUND_BUFFER);
+    expect(facts.vehicles).toBe(VEHICLE_CARGO_CONTAINERS);
+  });
+
+  it('teaches commands without displaying private locations or a gated capability', () => {
+    const html = render(<CombatBody />);
+    expect(combatChapter.id).toBe('combat');
+    expect(combatChapter.title).toBe(codexEn.combat.title);
+    expect(html.match(/<details/g)).toHaveLength(4);
+    expect(html).toContain(codexEn.combat.hold(COMBAT.boardingPc,COMBAT.boardingHours));
+    expect(html).toContain(codexEn.combat.pocket(COMBAT.shieldPc,COMBAT.shieldDays));
+    expect(html).toContain(codexEn.combat.escapeFormula(COMBAT.escapeRatio,COMBAT.escapeCap));
+    expect(html).toContain(codexEn.combat.tons(COMBAT.receiptLimitT));
+    expect(html).toContain('Expand encounter');
+    expect(html).toContain('Replay salvo');
+    expect(html).toContain('real time at the current clock speed');
+    expect(html).not.toMatch(/Crusader|Orbital refit|@atg|Velix|Battalion|Vanguard/i);
+    expect(render(<OrbitalRefit />)).toContain('Orbital refit');
+    const slots = VEHICLE_CARGO_CONTAINERS;
+    expect(render(<VehicleFreight />)).toContain([slots.s,slots.m,slots.l].join(' / '));
+  });
+});

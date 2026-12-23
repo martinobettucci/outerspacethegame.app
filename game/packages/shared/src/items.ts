@@ -1,4 +1,4 @@
-/** @spec All declarations and algorithms in this file implement: docs/MASTER_PLAN.md §W6; docs/BACKLOG.md §P3 “Ship hulls”; docs/GAME_BOOK.md §14; docs/DESIGN_GUIDE.md §8.2/§8.8. */
+/** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §2/§4 | All declarations and algorithms in this file implement: docs/MASTER_PLAN.md §W6; docs/BACKLOG.md §P3 “Ship hulls”; docs/GAME_BOOK.md §14; docs/DESIGN_GUIDE.md §8.2/§8.8. */
 /**
  * ITEMS non-fongibles (W6, MASTER_PLAN — décisions responsable
  * 2026-07-21) : accessoires et upgrades fabriqués comme des OBJETS
@@ -12,6 +12,7 @@
  * bâtiment HÔTE est disponible dans l'ADN de la planète — l'arbre ADN
  * dédié des accessoires reste un approfondissement listé au MASTER_PLAN.
  */
+import { FREE_GROUND_BUFFER } from './units.js';
 import type { BuildingKey } from './buildings.js';
 import type { CostBundle } from './resources.js';
 
@@ -34,7 +35,7 @@ export interface GearDef {
   installCost: CostBundle;
   /** Immobilisation d'installation (h-jeu, coque entreposée). [TUNE] */
   installHours: number;
-  /** Effet dormant (combat P5) — fabricable mais sans effet, annoncé. */
+  /** Available for equipment whose effect has not been enabled yet. */
   dormant?: boolean;
   /**
    * Item de FRET consommable, jamais installé sur un slot (le colonisateur) :
@@ -265,10 +266,11 @@ export const GEAR: Record<string, GearDef> = {
   armor_l3: upgrade('armor', 3, 'shipyard', { steel_h: 80 }, 'Hull ×1.6.'),
   fuel_l2: upgrade('fuel', 2, 'shipyard', { steel_l: 30, silicon: 10 }, 'Tank ×1.5.'),
   fuel_l3: upgrade('fuel', 3, 'shipyard', { steel_h: 45, silicon: 20 }, 'Tank ×2.0.'),
-  obs_l2: upgrade('obs', 2, 'shipyard', { silicon: 40, gold: 10 }, 'Targeting (dormant until combat).', true),
-  obs_l3: upgrade('obs', 3, 'shipyard', { silicon: 80, gold: 25 }, 'Targeting (dormant until combat).', true),
-  weapon_l2: upgrade('weapon', 2, 'weapon_foundry', { steel_l: 60, fuel_cells: 15 }, 'Weapons (dormant until combat).', true),
-  weapon_l3: upgrade('weapon', 3, 'weapon_foundry', { steel_h: 90, fuel_cells: 40 }, 'Weapons (dormant until combat).', true),
+  // @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §2 | docs/DESIGN_GUIDE.md §8.2/§10.1
+  obs_l2: upgrade('obs', 2, 'shipyard', { silicon: 40, gold: 10 }, 'Extends interception range and improves targeting.'),
+  obs_l3: upgrade('obs', 3, 'shipyard', { silicon: 80, gold: 25 }, 'Maximum interception range and targeting accuracy.'),
+  weapon_l2: upgrade('weapon', 2, 'weapon_foundry', { steel_l: 60, fuel_cells: 15 }, 'Stronger anti-ship and ground batteries.'),
+  weapon_l3: upgrade('weapon', 3, 'weapon_foundry', { steel_h: 90, fuel_cells: 40 }, 'Maximum power for every battery on this hull.'),
 };
 
 // Grades ENHANCED des actifs W9b (le catalogue passif W9d ajoutera les
@@ -297,7 +299,12 @@ export const UNINSTALL_HOURS = 6;
  *  [TUNE-v1 interp annoncée] */
 export const DISASSEMBLE_REFUND_FRACTION = 0.5;
 
-/** Capacité d'ITEMS d'un monde : Σ 50 × mult par warehouse ACTIF
+/** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §8 | docs/DESIGN_GUIDE.md §6 */
+export function planetItemCapacity(warehouseLevels: number[]): number {
+  return FREE_GROUND_BUFFER.items + itemCapacity(warehouseLevels);
+}
+
+/** Capacité d'ITEMS des seuls entrepôts : Σ 50 × mult par warehouse ACTIF
  * (chunk AD — réveillée par W6). */
 export function itemCapacity(warehouseLevels: number[]): number {
   let cap = 0;
@@ -347,14 +354,15 @@ export function canFitGear(
   upgrades: Record<string, number> | null | undefined,
   slots: Record<string, number>,
 ): { ok: boolean; reason: string | null } {
+  if (def.freightOnly) return { ok: false, reason: 'Cargo only' };
   const family = def.slot as ItemSlot;
   const cap = slots[family] ?? 0;
-  if (cap <= 0) return { ok: false, reason: `aucun slot ${family}` };
+  if (cap <= 0) return { ok: false, reason: `No ${family} slot` };
   const usage = slotFamilyUsage(accessories, upgrades);
   const replacing = def.kind === 'upgrade' && !!(upgrades ?? {})[family];
   const needed = replacing ? 0 : 1;
   if (usage[family] + needed > cap) {
-    return { ok: false, reason: `slots ${family} pleins (${usage[family]}/${cap})` };
+    return { ok: false, reason: `${family} slots full (${usage[family]}/${cap})` };
   }
   return { ok: true, reason: null };
 }

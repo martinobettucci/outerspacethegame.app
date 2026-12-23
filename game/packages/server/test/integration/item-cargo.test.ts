@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O3 | docs/EXCHANGE.md §4.1/8 | docs/DESIGN_GUIDE.md §6 | docs/MASTER_PLAN.md §W9a */
 /** @verifies This test file verifies: docs/MASTER_PLAN.md §W6 (reste b — acheminement d'items); JOURNAL 2026-07-22 (plan W6c-b persisté); docs/SCHEMA.md (migration 039). */
 /**
  * Intégration W6c-b1 — acheminement d'ITEMS par cargo : charge à quai
@@ -37,7 +38,7 @@ beforeAll(async () => {
   });
   owner = a.playerId;
   starter = a.spawn.starterPlanetId;
-  // Warehouse actif (balance 50) + 2 items en balance (fixture §15).
+  // Warehouse actif (balance 50 + 10) + 2 items en balance (fixture §15).
   await pool.query(
     `INSERT INTO buildings (body_id, key, level, tile_index, status, workforce)
      VALUES ($1, 'warehouse', 1, 0, 'active', 0)`,
@@ -102,10 +103,10 @@ describe('W6c-b1 — fret d\'items', () => {
   });
 
   it('décharge : l\'item retourne à la balance ; balance PLEINE → refus (jamais désassemblé)', async () => {
-    // Remplit la balance à 50 (49 lignes de bourrage + heat_recycler déjà là).
+    // Remplit la balance à 60 (59 lignes de bourrage + heat_recycler déjà là).
     await pool.query(
       `INSERT INTO planet_items (body_id, item_key)
-       SELECT $1, 'hull_patch_kit' FROM generate_series(1, 49)`,
+       SELECT $1, 'hull_patch_kit' FROM generate_series(1, 59)`,
       [starter],
     );
     await expect(

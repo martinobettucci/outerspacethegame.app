@@ -1,0 +1,156 @@
+/** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §2–5/§9 | docs/FLIGHT.md §14 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §7 */
+/** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§3/§5 | docs/DESIGN_GUIDE.md §6/§8–§10 | docs/MANUAL_PLAN.md §6 */
+import {
+  COMBAT, GAME_DAY_SECONDS, combatDistance, combatStats, MIN_CREW,
+  type AtmosphericTarget, type BattleFit, type Combatant, type HullSize, type Vec2,
+} from '@atg/shared';
+import { cryoStasisActive, evalShipFuel, evalShipFuelTotal, evalShipHull, type ShipRow } from '../sim/shipDrain.js';
+import { batchProcessRunning } from './conversions.js';
+import { type CombatReader, isSanctuary, shieldCovers, shieldsFor } from './combatRules.js';
+import { isPlanetAlly, isPlayerAlly, visitorRules } from './diplomacyAccess.js';
+import { holdBalance } from './combatStorage.js';
+import { config } from '../config.js';
+import { shipPosition } from './ships.js';
+
+export const READY_STATES = ['idle','hovering'];
+export const EXPOSED_HULL = `s.owner_id IS NOT NULL AND s.hull_category <> 'personal'
+  AND s.status NOT IN ('warehoused','derelict') AND (s.follow_ship_id IS NULL OR s.status<>'docked')`;
+
+/** Include the operational dependencies in the hull read, rather than
+ * deciding eligibility from the fleet panel (which may already be stale).
+ * The predicate is always module-owned SQL with separate bound values. */
+export async function hullRows(
+  c: CombatReader, predicate: string, values: unknown[], lock = false,
+): Promise<ShipRow[]> {
+  const { rows } = await c.query(
+    `SELECT s.*,p.display_name,
+       (SELECT count(*)::int FROM npcs n WHERE n.bound_host_type='ship' AND n.bound_host_id=s.id) AS crew,
+       (s.transfer_target_id IS NOT NULL OR EXISTS (SELECT 1 FROM ships a WHERE a.transfer_target_id=s.id)) AS anchored,
+       o.id AS operation_id,o.kind AS operation_kind,
+       part.engagement_id,part.automatic_order,part.side,part.focus_ship_id,part.retreat,part.joined_round,
+       e.mode,e.next_at,e.round_no,e.body_id AS battle_world,
+       CASE WHEN leader.id IS NOT NULL THEN json_build_object(
+         'status',leader.status,'hover_body_id',leader.hover_body_id,'x',leader.x,'y',leader.y,'origin_x',leader.origin_x,'origin_y',leader.origin_y,
+         'dest_x',leader.dest_x,'dest_y',leader.dest_y,'departed_at',leader.departed_at,'arrives_at',leader.arrives_at)
+       END AS leader
+      FROM ships s LEFT JOIN players p ON p.id=s.owner_id
+      LEFT JOIN ships leader ON leader.id=s.follow_ship_id
+      LEFT JOIN combat_operations o ON o.actor_id=s.id AND NOT o.interrupted
+      LEFT JOIN combat_participants part ON part.ship_id=s.id
+      LEFT JOIN combat_engagements e ON e.id=part.engagement_id
+     WHERE ${predicate} ORDER BY s.id${lock ? ' FOR UPDATE OF s' : ''}`, values,
+  );
+  return rows;
+}
+
+export function hullPoint(row: ShipRow, nowMs: number): Vec2 {
+  return shipPosition((row.leader ?? row) as Parameters<typeof shipPosition>[0], nowMs);
+}
+
+export function exposed(row: ShipRow | undefined): row is ShipRow {
+  return !!row?.owner_id && row.hull_category !== 'personal' && !['derelict','warehoused'].includes(row.status)
+    && !(row.follow_ship_id && row.status==='docked');
+}
+
+export function atmosphericState(ship: ShipRow, bodyId: string): AtmosphericTarget {
+  if (ship.status === 'hovering' && (ship.leader??ship).status==='hovering'
+      && (ship.leader??ship).hover_body_id === bodyId) return 'hover';
+  if (ship.status === 'docked' && ship.docked_body_id === bodyId) {
+    return ship.operation_kind === 'occupy' ? 'landing' : 'landed';
+  }
+  return 'space';
+}
+
+async function supportFor(c: CombatReader, rows: ShipRow[], nowMs: number) {
+  const needy = rows.filter((s) => s.hull_category === 'combat' && s.hull_size === 's');
+  const supported = new Set<string>();
+  if (!needy.length) return supported;
+  const points = needy.map((s) => hullPoint(s, nowMs));
+  const { rows: supports } = await c.query(
+    `WITH points AS (SELECT * FROM unnest($1::float8[],$2::float8[]) AS p(x,y))
+     SELECT b.id,b.x,b.y,b.owner_id,max(d.level)::int AS level FROM buildings d JOIN bodies b ON b.id=d.body_id
+       WHERE d.key='obs_station' AND d.status='active' AND b.owner_id IS NOT NULL
+         AND EXISTS (SELECT 1 FROM points v WHERE (b.x-v.x)^2+(b.y-v.y)^2 <= $3::float8^2)
+       GROUP BY b.id
+     UNION ALL SELECT s.id,s.x,s.y,s.owner_id,0 FROM ships s
+       WHERE s.hull_category='combat' AND s.hull_size='l' AND s.owner_id IS NOT NULL
+         AND s.status IN ('idle','hovering') AND s.installing_item IS NULL
+         AND EXISTS (SELECT 1 FROM points v WHERE (s.x-v.x)^2+(s.y-v.y)^2 <= $4::float8^2)`,
+    [points.map((p) => p.x), points.map((p) => p.y), Math.max(...COMBAT.stationRadiiPc), COMBAT.flagshipRadiusPc],
+  );
+  for (const [i, hull] of needy.entries()) {
+    for (const station of supports) {
+      const radius = station.level ? COMBAT.stationRadiiPc[station.level - 1]! : COMBAT.flagshipRadiusPc;
+      if (combatDistance(points[i]!, station) > radius) continue;
+      const friendly = station.owner_id === hull.owner_id || (station.level
+        ? await isPlanetAlly(c, station.id, hull.owner_id)
+        : await isPlayerAlly(c, station.owner_id, hull.owner_id));
+      if (friendly) { supported.add(hull.id); break; }
+    }
+  }
+  return supported;
+}
+
+export async function sanctuaryDock(c: CombatReader, row: ShipRow): Promise<boolean> {
+  if (row.status !== 'docked' || !row.docked_body_id || row.operation_kind === 'occupy') return false;
+  if (!(await isSanctuary(c, row.docked_body_id))) return false;
+  const rule = (await visitorRules(c, row.docked_body_id, [row.owner_id])).get(row.owner_id);
+  return !!rule && (rule.owner || (!rule.excluded && (row.hull_category !== 'combat' || rule.combat)));
+}
+
+/** Launch assist and load are already reflected in the scheduled ETA. */
+export function recordedSpeed(ship: ShipRow) {
+  const route=ship.leader??ship;
+  if(route.status!=='transit'||!route.arrives_at||!route.departed_at) return undefined;
+  const ms=new Date(route.arrives_at).getTime()-new Date(route.departed_at).getTime();
+  const pc=Math.hypot(route.dest_x-route.origin_x,route.dest_y-route.origin_y);
+  return ms>0 && Number.isFinite(pc) ? pc*GAME_DAY_SECONDS*1000/(ms*config.TIME_SCALE) : undefined;
+}
+
+export async function fighters(c: CombatReader, rows: ShipRow[], nowMs: number) {
+  const support = await supportFor(c, rows, nowMs);
+  const shields = await shieldsFor(c, rows.map((r) => r.owner_id).filter(Boolean));
+  const result = [];
+  for (const ship of rows) {
+    const position = hullPoint(ship, nowMs);
+    const { containers, used } = holdBalance(ship);
+    const inTransit = (ship.leader?.status ?? ship.status) === 'transit';
+    const fuel = ship.hull_category === 'probe'
+      ? evalShipFuelTotal(ship, nowMs) : evalShipFuel(ship, nowMs).units;
+    const occupied = !!ship.installing_item || !!ship.operation_id || !!batchProcessRunning(ship, nowMs)
+      || cryoStasisActive(ship, nowMs);
+    const fit: BattleFit = {
+      category: ship.hull_category, size: ship.hull_size, crew: Number(ship.crew), fuel,
+      upgrades: ship.upgrades ?? {}, anchored: !!ship.anchored, externalObs: support.has(ship.id),
+      occupied: occupied || !['idle','hovering','transit'].includes(ship.status),
+      cargoUsed: used, cargoCapacity: containers, accessories: ship.accessories ?? [],
+      flightSpeed: recordedSpeed(ship),
+    };
+    const stats = combatStats(fit);
+    const { hp, maxHp } = evalShipHull(ship, nowMs);
+    const actor: Combatant = {
+      id: ship.id, name: ship.name, hp, mitigation: stats.mitigation, threat: stats.air,
+    };
+    const mobile = (!ship.hull_size || fit.crew >= MIN_CREW[ship.hull_size as HullSize])
+      && !fit.anchored && !occupied && !ship.follow_ship_id
+      && ['idle','hovering','transit','docked'].includes(ship.status)
+      && (fuel > 0 || inTransit);
+    result.push({
+      ...actor, row: ship, position, fit, maxHp, stats, occupied, mobile, containers, used,
+      protected: !exposed(ship) || shieldCovers(shields.get(ship.owner_id), position, nowMs)
+        || await sanctuaryDock(c, ship),
+    });
+  }
+  return result;
+}
+
+export type Fighter = Awaited<ReturnType<typeof fighters>>[number];
+
+export function inReach(ship: Fighter, target: Vec2) {
+  return combatDistance(ship.position, target) <= ship.stats.rangePc + 1e-8;
+}
+
+export function readyForOrder(ship: Fighter) {
+  return ship.stats.canFire && READY_STATES.includes(ship.row.status)
+    && ship.row.leader?.status !== 'transit' && ship.hp > 0;
+}

@@ -1,15 +1,12 @@
-/** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P4 “Markets”/“Merchant-planet innate trading”/“Recruitment pods”/“Global census”; docs/GAME_BOOK.md §9/§12/§13; docs/DESIGN_GUIDE.md §11.1–§11.5. */
-/**
- * Écran Market — v1 : onglet Census (GB §13, DG §11.5). Totaux GLOBAUX
- * par ressource, catalogue EXHAUSTIF (zéros affichés), regroupés par
- * tier ; les onglets Trading/Auctions restent désactivés AVEC la raison
- * (pattern du rail). États chargement/erreur/vide explicites.
- */
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–7 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
+/** @spec docs/BACKLOG.md#O3 | docs/BACKLOG.md §P4 | docs/EXCHANGE.md §1–§6 | docs/GAME_BOOK.md §9/§12/§13 | docs/DESIGN_GUIDE.md §11.1–§11.5 | docs/DESIGN_SYSTEM.md §6–§9 | docs/DESIGN_SYSTEM_APP.md §5/§5.1/§7–§9/§14 | docs/MANUAL_PLAN.md §5–§6 */
 import {
+  ArrowLeftRight,
   BarChart3,
   Database,
   Gavel,
   LockKeyhole,
+  PackageCheck,
   PackageOpen,
   ScanLine,
   Sparkles,
@@ -17,12 +14,26 @@ import {
   UserPlus,
   Users,
 } from 'lucide-react';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ALL_RESOURCE_IDS, RESOURCES, type ResourceTier } from '@atg/shared';
 import { api, type ApiError } from '../api.js';
 import { t } from '../i18n/en.js';
 import { useAppState } from '../state.tsx';
 import '../styles/operations.css';
+import { CrewPortrait } from '../components/CrewPortrait';
+import { ResourceIcon } from '../components/InventoryVisuals';
+import { ExchangeDeck } from '../exchange/ExchangeDeck';
+import { exchangeText as copy } from '../exchange/en';
+import type { MarketPage } from '../exchange/desk';
+
+type Section = 'census' | 'recruit' | MarketPage;
+const services = [
+  { id: 'census', title: t.market.censusTab, icon: BarChart3 },
+  { id: 'recruit', title: t.market.recruitTab, icon: UserPlus },
+  { id: 'trading', title: t.market.tradingTab, icon: ArrowLeftRight },
+  { id: 'auctions', title: t.market.auctionsTab, icon: Gavel },
+  { id: 'claims', title: copy.claims, icon: PackageCheck },
+] as const;
 
 const TIER_ORDER: ResourceTier[] = ['basic', 'crystal', 'refined', 'propulsion', 'salvage'];
 
@@ -44,8 +55,11 @@ const RARITY_COLOR: Record<string, string> = {
 };
 
 export function MarketScreen() {
-  const { me } = useAppState();
-  const [tab, setTab] = useState<'census' | 'recruit'>('census');
+  const { me, view, setView } = useAppState();
+  const from = view.kind === 'market' ? view.returnShipId : undefined;
+  const [tab, setTab] = useState<Section>(view.kind === 'market' && view.tab || 'census');
+  const [opening, setOpening] = useState(false);
+  const surface = useRef<HTMLDivElement>(null);
   const [state, setState] = useState<CensusState>({ kind: 'loading' });
   const [prices, setPrices] = useState<Record<string, number> | null>(null);
   const [eligibility, setEligibility] = useState<
@@ -84,6 +98,7 @@ export function MarketScreen() {
   }, []);
 
   useEffect(() => {
+    surface.current?.scrollTo({ top: 0 });
     if (tab === 'recruit') refreshRecruit();
   }, [tab, refreshRecruit]);
 
@@ -96,6 +111,7 @@ export function MarketScreen() {
   }, []);
 
   useEffect(() => {
+    if (tab !== 'census') return;
     load();
     const interval = setInterval(() => {
       // Rafraîchissement discret : on ne repasse pas par « loading ».
@@ -107,78 +123,46 @@ export function MarketScreen() {
         .catch(() => undefined);
     }, 5_000);
     return () => clearInterval(interval);
-  }, [load]);
+  }, [load, tab]);
 
   return (
-    <div className="operations-page market-screen">
+    <div ref={surface} className="operations-page market-screen">
       <header className="market-hero ops-panel">
         <div className="market-hero__environment" aria-hidden="true">
-          <span className="market-hero__planet" />
-          <span className="market-hero__orbit market-hero__orbit--near" />
-          <span className="market-hero__orbit market-hero__orbit--far" />
-          <span className="market-hero__station" />
-          <span className="market-hero__lane market-hero__lane--one" />
-          <span className="market-hero__lane market-hero__lane--two" />
+          <img alt="" src="/generated/exchange.webp" decoding="async" />
         </div>
         <div className="market-hero__title">
           <span className="ops-icon-well ops-icon-well--accent">
             <Store size={24} aria-hidden />
           </span>
-          <h1>{t.market.title}</h1>
-        </div>
-        <div className="market-hero__telemetry" aria-hidden="true">
-          <span><Database size={15} /></span>
-          <i />
-          <i />
-          <i />
-          <span><ScanLine size={15} /></span>
+          <div>
+            <span className="ex-kicker">{copy.network}</span>
+            <h1>{t.market.title}</h1>
+          </div>
         </div>
       </header>
 
-      <nav aria-label={t.market.title} className="ops-tabs market-tabs">
-        <button
-          type="button"
-          onClick={() => setTab('census')}
-          aria-current={tab === 'census' ? 'page' : undefined}
-          className="ops-tab"
-          data-active={tab === 'census' || undefined}
-        >
-          <BarChart3 size={16} aria-hidden />
-          {t.market.censusTab}
-        </button>
-        <button
-          type="button"
-          onClick={() => setTab('recruit')}
-          aria-current={tab === 'recruit' ? 'page' : undefined}
-          className="ops-tab"
-          data-active={tab === 'recruit' || undefined}
-        >
-          <UserPlus size={16} aria-hidden />
-          {t.market.recruitTab}
-        </button>
-        <button
-          type="button"
-          disabled
-          title={t.nav.comingTrading}
-          aria-label={`${t.market.tradingTab} — ${t.nav.comingTrading}`}
-          className="ops-tab"
-        >
-          <ScanLine size={15} aria-hidden />
-          {t.market.tradingTab}
-        </button>
-        <button
-          type="button"
-          disabled
-          title={t.nav.comingAuctions}
-          aria-label={`${t.market.auctionsTab} — ${t.nav.comingAuctions}`}
-          className="ops-tab"
-        >
-          <Gavel size={15} aria-hidden />
-          {t.market.auctionsTab}
-        </button>
+      <nav aria-label={t.market.title} className="ops-tabs market-tabs" onKeyDown={(event) => {
+        const tabs = Array.from(event.currentTarget.querySelectorAll('button'));
+        const index = tabs.indexOf(event.target as HTMLButtonElement);
+        const next = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1
+          : event.key === 'ArrowLeft' ? (index + tabs.length - 1) % tabs.length
+            : event.key === 'ArrowRight' ? (index + 1) % tabs.length : null;
+        if (index < 0 || next === null) return;
+        event.preventDefault();
+        event.stopPropagation();
+        tabs[next]?.focus();
+        setTab(services[next]!.id);
+      }}>
+        {services.map(({ id, title, icon: Glyph }) => (
+          <button key={id} type="button" className="ops-tab" onClick={() => setTab(id)}
+            aria-current={tab === id ? 'page' : undefined} data-active={tab === id || undefined}>
+            <Glyph size={17} aria-hidden />{title}
+          </button>
+        ))}
       </nav>
 
-      {notice && (
+      {tab === 'recruit' && notice && (
         <p role="status" aria-live="polite" className="ops-notice">
           <Sparkles size={15} aria-hidden />
           <span>{notice}</span>
@@ -186,6 +170,7 @@ export function MarketScreen() {
       )}
 
       <div className="market-content">
+        {tab !== 'census' && tab !== 'recruit' && <ExchangeDeck page={tab} onPage={setTab} />}
         {tab === 'recruit' && (
           <section aria-label={t.market.recruitTab} className="recruit-workspace">
             <div className="recruit-intro ops-panel">
@@ -198,6 +183,8 @@ export function MarketScreen() {
                   <p>{t.market.recruitHint}</p>
                 </div>
               </div>
+              {from && <button type="button" className="ops-button"
+                onClick={()=>setView({kind:'galaxy',fleet:true,shipId:from})}>Return to ship</button>}
               <div className="pod-visual" aria-hidden="true">
                 <span className="pod-visual__ring pod-visual__ring--outer" />
                 <span className="pod-visual__ring pod-visual__ring--inner" />
@@ -258,7 +245,7 @@ export function MarketScreen() {
                   <button
                     type="button"
                     className="ops-button ops-button--historic recruit-open"
-                    disabled={eligibility?.eligible === false}
+                    disabled={opening || !me?.planets.length || eligibility?.eligible === false}
                     aria-describedby={
                       eligibility?.eligible === false
                         ? 'recruit-age-lock'
@@ -271,7 +258,8 @@ export function MarketScreen() {
                     }
                     onClick={() => {
                       const planetId = fromPlanet || me?.planets[0]?.id;
-                      if (!planetId) return;
+                      if (!planetId || opening) return;
+                      setOpening(true);
                       api
                         .openPod({ planetId, resource: payWith })
                         .then((r) => {
@@ -290,7 +278,8 @@ export function MarketScreen() {
                           setNotice(
                             `${t.market.recruitRefused} — ${err.message ?? err.error}`,
                           ),
-                        );
+                        )
+                        .finally(() => setOpening(false));
                     }}
                   >
                     <PackageOpen size={17} aria-hidden />
@@ -303,7 +292,7 @@ export function MarketScreen() {
             {lastOpened && (
               <article aria-label={lastOpened.role} className="pod-reveal ops-panel">
                 <div className="pod-reveal__portrait" aria-hidden="true">
-                  <span><UserPlus size={34} /></span>
+                  <CrewPortrait {...lastOpened} size={104} />
                 </div>
                 <div className="pod-reveal__body">
                   <div className="pod-reveal__heading">
@@ -340,9 +329,7 @@ export function MarketScreen() {
                 <div className="roster-grid">
                   {roster.map((n) => (
                     <article key={n.id} className="roster-card">
-                      <span className="roster-card__mark" aria-hidden="true">
-                        <UserPlus size={16} />
-                      </span>
+                      <span aria-hidden="true"><CrewPortrait {...n} size={58} /></span>
                       <div className="roster-card__copy">
                         <strong>{n.role}</strong>
                         <span>
@@ -432,7 +419,7 @@ export function MarketScreen() {
                       (id) => (
                         <tr key={id} data-tier={tier}>
                           <th scope="row">
-                            <span className="resource-sigil" aria-hidden="true" />
+                            <span className="ex-census-icon" aria-hidden="true"><ResourceIcon resource={id} size={29} /></span>
                             {RESOURCES[id].name}
                           </th>
                           <td><span className="tier-chip">{tier}</span></td>

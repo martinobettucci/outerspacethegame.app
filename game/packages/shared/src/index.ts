@@ -1,3 +1,8 @@
+/** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17 | docs/MANUAL_PLAN.md §10 */
+/** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.7 | docs/MASTER_PLAN.md §W7 | docs/COMBAT.md §6 | docs/DESIGN_GUIDE.md §5 */
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–8 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
+/** @spec docs/BACKLOG.md#O3 | docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/EXCHANGE.md §1–§6 | docs/DIPLOMACY.md §1–§6 | docs/DAT.md §13 */
 /** @spec All declarations and algorithms in this file implement: docs/DAT.md §2 “Shared package”; docs/BACKLOG.md §P1 “Monorepo/app scaffolding”. */
 export * from './constants.js';
 export * from './types.js';
@@ -11,6 +16,7 @@ export * from './crusader.js';
 export * from './items.js';
 export * from './passives.js';
 export * from './ships.js';
+export * from './flight.js';
 export * from './recipes.js';
 export * from './techtree.js';
 export * from './market.js';
@@ -26,5 +32,11 @@ export * from './wear.js';
 export * from './junk.js';
 export * from './stargates.js';
 export * from './autoTrade.js';
+export * from './reserves.js';
 export * from './popv2.js';
 export * from './audio.js';
+export * from './diplomacy.js';
+export * from './exchange.js';
+export * from './combat.js';
+export * from './machining.js';
+export * from './structures.js';

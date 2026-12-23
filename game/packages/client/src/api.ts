@@ -1,4 +1,14 @@
-/** @spec All declarations and algorithms in this file implement: docs/DAT.md §2/§4/§5; docs/BACKLOG.md §P1–§P4. */
+/** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17 | docs/MANUAL_PLAN.md §10 */
+/** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §3/§5/§9–10 | docs/COMBAT.md §9 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §5/§6 */
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.4 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §13 | docs/DESIGN_GUIDE.md §8.1 | docs/GAME_BOOK.md §12 | docs/MANUAL_PLAN.md §4 */
+/** @spec docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.6–§14.7 | docs/OVERHAUL.md §O6.7 | docs/MANUAL_PLAN.md §6 */
+/** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.7 | docs/MASTER_PLAN.md §W7 | docs/COMBAT.md §6 | docs/DESIGN_GUIDE.md §5 */
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
+/** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §4–8 | docs/DESIGN_SYSTEM_APP.md §13/14.4 | docs/ASSET_PIPELINE.md §10.4 | docs/DAT.md §14.2 */
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–5 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
+/** @spec docs/BACKLOG.md#O3 | docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/EXCHANGE.md §1–§6 | docs/DIPLOMACY.md §1–§6 | docs/DAT.md §13 */
+/** @spec All declarations and algorithms in this file implement: docs/DAT.md §2/§4/§5; docs/BACKLOG.md §P1–§P4 | docs/BACKLOG.md#O3 | docs/DAT.md §13. */
 /**
  * Client API — toutes les requêtes passent par /api (proxy Vite en dev).
  * Les erreurs serveur sont typées et remontées aux écrans (états d'erreur
@@ -17,7 +27,9 @@ export interface ApiError {
   message?: string;
 }
 
-async function call<T>(
+import { orderCue, sound } from './audio/effects';
+
+export async function call<T>(
   method: 'GET' | 'POST' | 'PATCH',
   path: string,
   body?: unknown,
@@ -40,17 +52,29 @@ async function call<T>(
       error: payload.error ?? `http_${res.status}`,
       message: payload.message,
     };
+    const cue = method !== 'GET' && orderCue(path,false);
+    if (cue) sound(cue);
     throw err;
   }
-  return (await res.json()) as T;
+  const value = (await res.json()) as T;
+  const cue = method !== 'GET' && orderCue(path,true);
+  if (cue) sound(cue);
+  return value;
 }
 
+import type {ItemTicket,HullTicket,MachiningOrder} from '@atg/shared';
 export interface Me {
+  timeScale: number;
   player: { id: string; displayName: string; politics: Archetype };
   planets: { id: string; name: string }[];
 }
 
 export interface StargateView {
+  startedAt?:string|null;
+  completesAt?:string|null;
+  restricted?: boolean;
+  admitted?: boolean;
+  stakeholder?: boolean;
   id: string;
   aBodyId: string;
   bBodyId: string;
@@ -77,6 +101,9 @@ export interface JunkFieldView {
 }
 
 export interface GalaxyBody {
+  banner?: import('@atg/shared').FactionBanner | null;
+  ally?: boolean;
+  shared?: boolean;
   id: string;
   bodyType: 'planet' | 'star' | 'black_hole';
   name: string;
@@ -100,6 +127,8 @@ export interface GalaxyBody {
 }
 
 export interface PlanetBuilding {
+  condition?:import('@atg/shared').StructureCondition;
+  upgradeTo?:number|null;
   id: string;
   key: BuildingKey;
   level: number;
@@ -113,7 +142,7 @@ export interface PlanetBuilding {
   workforceOptimal: number;
   workforceU: number | null;
   limiting: string | null;
-  landing: 'self' | 'everyone' | null;
+  landing: 'self' | 'friends' | 'neighbours' | 'everyone' | null;
   dwellHours: number | null;
   reservedForSelf: number | null;
   visibility: 'public' | 'private' | null;
@@ -179,6 +208,11 @@ export interface AmmSlotRaw {
 }
 
 export interface PlanetDetail {
+  repairBlocked?:boolean;
+  carrierMigration: ReturnType<typeof import('@atg/shared').crusaderMigrants>;
+  probes: import('@atg/shared').ProbeQuota;
+  colony: { issued: boolean; stored: number; port: boolean; researched: boolean;
+    cost: import('@atg/shared').ResourceBundle };
   id: string;
   name: string;
   x: number;
@@ -238,8 +272,10 @@ export interface PlanetDetail {
     dryAt: string | null;
   }[];
   buildings: PlanetBuilding[];
+  machining?:MachiningOrder[];
   docks: PlanetDocks | null;
   /** Entrepôt de véhicules (GB §9) : balances par taille, séparées. */
+  groundUnits?: { id: string; key: import('@atg/shared').UnitKey; level: number; powered: boolean }[];
   vehicles: {
     capacity: { s: number; m: number; l: number };
     stored: { s: number; m: number; l: number };
@@ -265,6 +301,7 @@ export interface PlanetDetail {
     unlocked: TechNodeKey[];
     maskAllowed: TechNodeKey[];
     governingArchetypes: Archetype[];
+    researchCostFactor?: number;
   };
 }
 
@@ -283,11 +320,12 @@ export interface ShipView {
   settlers: number;
   settlerManifest: { children: number; actives: number; seniors: number };
   settlersPax: number;
-  colonyKit: boolean;
+  passengerRisk: number;
+  mixedOrigin: boolean;
   establishesAt: string | null;
   /** Redéploiement warehouse→quai en cours (ISO), sinon null. */
   retrievesAt: string | null;
-  autoTrade: { resource: string; belowT: number; buyT: number }[];
+  autoTrade: import('@atg/shared').AutoTradeRule[];
   probeLevel: number;
   harvestRig: boolean;
   harvestingStarId: string | null;
@@ -318,11 +356,14 @@ export interface ShipView {
   installCompletesAt: string | null;
   /** W6c-b1 : items en soute (un conteneur chacun). */
   itemCargo: string[];
+  vehicleContainers?: number;
   /** W8c/d : hôte suivi (amarrage ou escorte d'un Crusader). */
   followShipId: string | null;
   /** W8e : fiche de bord du Crusader (null pour les autres coques). */
   crusader: {
+    docks:Record<'s'|'m'|'l',number>;
     stock: Record<string, number>;
+    orders: MachiningOrder[];
     items: Record<string, number>;
     pop: { children: number; actives: number; seniors: number } | null;
   } | null;
@@ -330,10 +371,12 @@ export interface ShipView {
   claimRig: boolean;
   claimingTargetId: string | null;
   claimsAt: string | null;
-  /** Réservoir évalué à la lecture (mono-type v1). */
+  /** Current draw order, including empty probe tanks. */
+  fuelOrder: string[];
   fuel: Record<string, number>;
   fuelType: string;
-  /** W2 : moteur figé au build (null : sonde/personnelle). */
+  yardId?:string;
+      /** W2 : moteur figé au build (null : sonde/personnelle). */
   engineType: string | null;
   /** W3 : transfert ancré en cours (sonde donneuse). */
   transfer: {
@@ -347,7 +390,7 @@ export interface ShipView {
   fuelRatePerDay: number;
   fuelAsOf: string | null;
   tankU: number;
-  survival: { food: number; water: number; ratePerDay: number };
+  survival: { food: number; water: number; oxygen:number|null; ratePerDay: number };
   crewCount: number;
   fleeArmed: boolean;
   mission: {
@@ -398,6 +441,12 @@ export const api = {
       `/planets/${planetId}/build`,
       { building, tileIndex, recipe },
     ),
+  repairSite: (planetId:string,buildingId:string,revision:number,ore:number)=>
+    call<{revision:number;dueAt:string;paidOre:number}>(
+      'POST',
+      `/planets/${planetId}/buildings/${buildingId}/repair`,
+      {revision,ore},
+    ),
   levelUp: (planetId: string, buildingId: string) =>
     call<{ newLevel: number; completesAt: string }>(
       'POST',
@@ -416,20 +465,23 @@ export const api = {
       dest,
     ),
   /** Construit une sonde — elle reste en SURVOL du monde (2026-07-20). */
-  buildProbe: (planetId: string) =>
-    call<{ probeId: string }>('POST', `/planets/${planetId}/probes`),
+  probeFuelOrder:(id:string,order:string[])=>call<{ok:true}>('POST',`/ships/${id}/fuel-order`,{order}),
+  buildProbe: (planetId: string, level?: import('@atg/shared').ProbeLevel) =>
+    call<{ probeId: string; level: import('@atg/shared').ProbeLevel }>(
+      'POST', `/planets/${planetId}/probes`, level ? { level } : undefined,
+    ),
   /** Scoop stellaire d'une sonde (plein contre 10 HP de coque). */
-  scoopProbe: (shipId: string) =>
+  scoopProbe: (shipId: string, acceptLoss = false) =>
     call<{ destroyed: boolean; hp: number; fuelUnits: number }>(
       'POST',
-      `/ships/${shipId}/scoop`,
+      `/ships/${shipId}/scoop`, { acceptLoss },
     ),
   /** W6 : items d'un monde (inventaire + fabrications en cours). */
   planetItems: (planetId: string) =>
     call<{
       items: { itemKey: string; count: number }[];
       capacity: number;
-      fabricating: { itemKey: string; completesAt: string }[];
+      fabricating: ItemTicket[];
     }>('GET', `/planets/${planetId}/items`),
   /** W6 : fabrique un item non-fongible (bâtiment hôte actif). */
   fabricateItem: (planetId: string, itemKey: string) =>
@@ -468,8 +520,8 @@ export const api = {
     call<{ hovering: true }>('POST', `/ships/${shipId}/hover-crusader`, {
       crusaderId,
     }),
-  undockCrusader: (shipId: string) =>
-    call<{ status: string }>('POST', `/ships/${shipId}/undock-crusader`, {}),
+  undockCrusader: (shipId: string,orbit?:{crusaderId:string;orbitBodyId:string}) =>
+    call<{ status: string }>('POST', `/ships/${shipId}/undock-crusader`, orbit??{}),
   /** W8e : fabrication d'un item À BORD du Crusader (usinage d'office). */
   fabricateAboard: (crusaderId: string, itemKey: string) =>
     call<{ completesAt: string }>('POST', `/ships/${crusaderId}/fabricate`, {
@@ -538,7 +590,7 @@ export const api = {
     call<{ readyAt: string }>('POST', `/ships/${shipId}/retrieve`),
   transferCargo: (
     shipId: string,
-    input: { resource: string; tons: number; direction: 'load' | 'unload' },
+    input: { resource: string; tons: number; direction: 'load' | 'unload'; carrierId?:string },
   ) =>
     call<{ cargo: Record<string, number> }>(
       'POST',
@@ -661,7 +713,8 @@ export const api = {
     }>('GET', `/bodies/${bodyId}/innate-offers`),
   innateTrade: (
     bodyId: string,
-    input: { offerIndex: number; shipId: string; buyT: number },
+    input: { offerIndex: number; shipId: string; buyT: number; stores?:boolean;
+      expected:{sell:string;want:string;maxT:number} },
   ) =>
     call<{ boughtT: number; paidT: number; paidResource: string }>(
       'POST',
@@ -696,10 +749,8 @@ export const api = {
         accountBoundUntil: string | null;
       }[];
     }>('GET', '/npcs'),
-  assignCrew: (shipId: string, npcId: string) =>
-    call<{ ok: true }>('POST', `/ships/${shipId}/crew`, { npcId }),
-  fitColonyKit: (shipId: string) =>
-    call<{ cost: Record<string, number> }>('POST', `/ships/${shipId}/colony-kit`),
+  assignCrew: (shipId: string, npcId: string, escortId?: string) =>
+    call<{ ok: true }>('POST', `/ships/${shipId}/crew`, { npcId, escortId }),
   transferSettlers: (
     shipId: string,
     input: {
@@ -823,8 +874,12 @@ export const api = {
     ),
   stopHarvest: (shipId: string) =>
     call<{ ok: boolean }>('POST', `/ships/${shipId}/harvest/stop`),
+  transferStores:(id:string,input:{shipId:string;resource:string;tons:number})=>
+    call<{after:number;capacity:number;slot:string;remaining:number}>('POST','/ships/'+id+'/stores',input),
   provision: (shipId: string) =>
     call<{
+      loadedOxygen:number;
+      oxygen:number|null;
       loadedFood: number;
       loadedWater: number;
       food: number;
@@ -844,7 +899,7 @@ export const api = {
     ),
   shipBuilds: (planetId: string) =>
     call<{
-      builds: { category: string; size: string; name: string; completesAt: string }[];
+      builds: HullTicket[];
     }>('GET', `/planets/${planetId}/ship-builds`),
   comms: () =>
     call<{
@@ -869,7 +924,7 @@ export const api = {
     settings: {
       workforce?: number;
       runPct?: number;
-      landing?: 'self' | 'everyone';
+      landing?: 'self' | 'friends' | 'neighbours' | 'everyone';
       dwellHours?: number;
       reservedForSelf?: number;
       visibility?: 'public' | 'private';

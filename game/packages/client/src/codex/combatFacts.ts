@@ -1,0 +1,25 @@
+/** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/MANUAL_PLAN.md §1–§7 | docs/DESIGN_SYSTEM.md §6 | docs/DESIGN_SYSTEM_APP.md §5/§6/§14 */
+import {
+  COLONY_GRACE_DAYS, COMBAT, FREE_GROUND_BUFFER, GARRISON_SLOTS_BY_LEVEL, GARRISON_SLOTS_PER_TILE,
+  HULLS, MIN_CREW, UNIT_DEPLOY_MINUTES, UNIT_INSTALL_CONCURRENCY, UNIT_INSTALL_HOURS,
+  UNIT_LEVEL_MULT, UNIT_PRODUCTION_HOURS_BY_DISTRICT_LEVEL, UNIT_UPKEEP_CELLS_PER_DAY,
+  UPGRADE_EFFECTS, VEHICLE_CARGO_CONTAINERS,
+} from '@atg/shared';
+
+export const combatFacts = {
+  rules: COMBAT,
+  graceDays: COLONY_GRACE_DAYS,
+  sensors: UPGRADE_EFFECTS.obs,
+  minimumCrew: MIN_CREW,
+  batteries: [HULLS.combat_s,HULLS.combat_m,HULLS.combat_l].map((h) => h.slots.weapon),
+  garrisonPerTile: GARRISON_SLOTS_PER_TILE,
+  slotUse: GARRISON_SLOTS_BY_LEVEL,
+  service: UNIT_UPKEEP_CELLS_PER_DAY,
+  deploymentHours: UNIT_INSTALL_HOURS,
+  warehouseMinutes: UNIT_DEPLOY_MINUTES,
+  simultaneous: UNIT_INSTALL_CONCURRENCY,
+  buildHours: UNIT_PRODUCTION_HOURS_BY_DISTRICT_LEVEL,
+  unitScale: UNIT_LEVEL_MULT,
+  vehicles: VEHICLE_CARGO_CONTAINERS,
+  reserve: FREE_GROUND_BUFFER,
+} as const;

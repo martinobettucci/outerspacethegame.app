@@ -1,4 +1,7 @@
-/** @verifies This test file verifies: docs/MASTER_PLAN.md §W6; docs/BACKLOG.md §P3 “Ship hulls”; docs/GAME_BOOK.md §14; docs/DESIGN_GUIDE.md §8.2/§8.8. */
+/** @verifies docs/BACKLOG.md#O3 | docs/EXCHANGE.md §8 | docs/DESIGN_GUIDE.md §6 */
+import { FREE_GROUND_BUFFER } from './units.js';
+import { planetItemCapacity } from './items.js';
+/** @verifies docs/BACKLOG.md#O4 | docs/COMBAT.md §2/§4 | This test file verifies: docs/MASTER_PLAN.md §W6; docs/BACKLOG.md §P3 “Ship hulls”; docs/GAME_BOOK.md §14; docs/DESIGN_GUIDE.md §8.2/§8.8. */
 /**
  * W6 — catalogue d'items non-fongibles : exhaustivité (règle de
  * complétude), multiplicateurs DG §8.2, capacité d'items AD réveillée.
@@ -91,9 +94,10 @@ describe('W6 — catalogue ITEMS', () => {
     for (const res of Object.keys(colonizer.fabricationCost)) {
       expect(BASIC_RESOURCES).toContain(res);
     }
-    // Dormants annoncés : obs/weapon (combat P5).
-    expect(GEAR.obs_l2!.dormant).toBe(true);
-    expect(GEAR.weapon_l3!.dormant).toBe(true);
+    // @verifies docs/BACKLOG.md#O4 | docs/COMBAT.md §2 | docs/DESIGN_GUIDE.md §8.2
+    for (const key of ['obs_l2', 'obs_l3', 'weapon_l2', 'weapon_l3']) {
+      expect(GEAR[key]!.dormant).toBe(false);
+    }
     expect(GEAR.advanced_refueling_system!.dormant).toBeUndefined();
   });
 
@@ -111,6 +115,8 @@ describe('W6 — catalogue ITEMS', () => {
 
   it('capacité d\'items (AD réveillé) : 50 × mult(1/2/3) par warehouse actif', () => {
     expect(itemCapacity([])).toBe(0);
+    expect(planetItemCapacity([])).toBe(FREE_GROUND_BUFFER.items);
+    expect(planetItemCapacity([1, 3])).toBe(FREE_GROUND_BUFFER.items + 200);
     expect(itemCapacity([1])).toBe(50);
     expect(itemCapacity([2, 3])).toBe(100 + 150);
   });

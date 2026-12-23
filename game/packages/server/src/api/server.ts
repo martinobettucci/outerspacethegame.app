@@ -1,3 +1,15 @@
+/** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17 | docs/MANUAL_PLAN.md §10 */
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.1 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.11 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §13 | docs/DESIGN_GUIDE.md §8.1 | docs/GAME_BOOK.md §12 | docs/MANUAL_PLAN.md §4 */
+/** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.7 | docs/MASTER_PLAN.md §W7 | docs/COMBAT.md §6 | docs/DESIGN_GUIDE.md §5 */
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
+import { orderSiteRepair } from '../services/structureRepair.js';
+import { transferStores } from '../services/lifeSupport.js';
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–5 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
+/** @spec docs/BACKLOG.md#O3 | docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/EXCHANGE.md §1–§6 | docs/DIPLOMACY.md §1–§6 | docs/DAT.md §13 */
+import { registerCombatRoutes } from './combat.js';
+import { registerDiplomacy } from './diplomacy.js';
+import { registerExchangeRoutes } from './exchange.js';
 /** @spec All declarations and algorithms in this file implement: docs/DAT.md §2/§4/§5; docs/BACKLOG.md §P1–§P4. */
 import { STABLE_PYRAMID } from '@atg/shared';
 import { setAutoTrade } from '../services/hoverTrade.js';
@@ -88,7 +100,6 @@ import {
 } from '../services/ships.js';
 import {
   colonizeShip,
-  fitColonyKit,
   transferSettlers,
 } from '../services/colonization.js';
 import { latestCensus } from '../services/census.js';
@@ -170,7 +181,7 @@ const messageSchema = z.object({ body: z.string().min(1).max(2000) });
 const settingsSchema = z.object({
   workforce: z.number().int().min(0).optional(),
   runPct: z.number().int().min(0).max(100).optional(),
-  landing: z.enum(['self', 'everyone']).optional(),
+  landing: z.enum(['self', 'friends', 'neighbours', 'everyone']).optional(),
   // Bornes métier re-vérifiées dans le service (source : @atg/shared).
   dwellHours: z.number().int().optional(),
   reservedForSelf: z.number().int().optional(),
@@ -196,6 +207,7 @@ const governorPreviewSchema = z.object({
   npcIds: z.array(z.string().uuid()).min(1).max(3),
 });
 const cargoSchema = z.object({
+  carrierId:z.string().uuid().transform(id=>id.toLowerCase()).optional(),
   resource: z.string().min(1),
   tons: z.number().positive(),
   direction: z.enum(['load', 'unload']),
@@ -260,12 +272,18 @@ const innateOffersSchema = z.object({
     )
     .max(8),
 });
+const supplyLineSchema=z.object({
+  shipId:z.string().uuid(),resource:z.string().min(1),tons:z.number().finite().positive(),
+}).strict();
 const innateTradeSchema = z.object({
+  stores:z.boolean().optional(),
+  expected:z.object({sell:z.string().min(1),want:z.string().min(1),maxT:z.number().finite().positive()}).strict().optional(),
   offerIndex: z.number().int().min(0).max(7),
   shipId: z.string().uuid(),
   buyT: z.number().positive(),
 });
 const buildShipSchema = z.object({
+  yardId:z.string().uuid().optional(),
   category: z.enum(['combat', 'cargo', 'civil']),
   size: z.enum(['s', 'm', 'l']),
   name: z.string().min(2).max(40),
@@ -280,7 +298,7 @@ const settlersSchema = z
     direction: z.enum(['embark', 'disembark']),
   })
   .refine((value) => value.children + value.actives + value.seniors > 0);
-const crewSchema = z.object({ npcId: z.string().uuid() });
+const crewSchema = z.object({ npcId: z.string().uuid(), escortId: z.string().uuid().optional() });
 const refuelSchema = z.object({ units: z.number().positive().optional() });
 const podOpenSchema = z.object({
   planetId: z.string().uuid(),
@@ -430,6 +448,7 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
         politics: player.politics,
       },
       planets: rows,
+      timeScale: deps.config.TIME_SCALE,
     };
   });
 
@@ -523,6 +542,20 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
     }
   });
 
+  app.post('/planets/:id/buildings/:buildingId/repair', async (req,reply)=>{
+    const player=await requirePlayer(req);
+    const params=z.object({id:z.string().uuid(),buildingId:z.string().uuid()}).safeParse(req.params);
+    const quote=z.object({revision:z.number().int().nonnegative(),ore:z.number().int().positive()}).strict().safeParse(req.body);
+    if(!params.success || !quote.success)return reply.status(400).send({error:'invalid_input'});
+    const {id,buildingId}=params.data;
+    try {
+      return await orderSiteRepair(deps.pool,player.id,id,buildingId,quote.data);
+    } catch (err) {
+      if(err instanceof CommandError)return reply.status(COMMAND_HTTP[err.code]).send({error:err.code,message:err.message});
+      throw err;
+    }
+  });
+
   app.post('/planets/:id/buildings/:buildingId/levelup', async (req, reply) => {
     const player = await requirePlayer(req);
     const { id, buildingId } = req.params as { id: string; buildingId: string };
@@ -597,9 +630,11 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
   app.post('/planets/:id/probes', async (req, reply) => {
     const player = await requirePlayer(req);
     const { id } = req.params as { id: string };
+    const probe = z.object({ level: z.union([z.literal(1), z.literal(2), z.literal(3)]).optional() }).strict()
+      .safeParse(req.body ?? {});
+    if (!probe.success) return reply.status(400).send({ error: 'invalid_input' });
     try {
-      const r = await buildProbe(deps.pool, player.id, id);
-      return { probeId: r.probeId };
+      return await buildProbe(deps.pool, player.id, id, probe.data);
     } catch (err) {
       if (err instanceof CommandError) {
         return reply
@@ -637,7 +672,8 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
     const player = await requirePlayer(req);
     const { id } = req.params as { id: string };
     try {
-      return await scoopProbeFuel(deps.pool, player.id, id);
+      const acceptLoss = (req.body as { acceptLoss?: unknown } | undefined)?.acceptLoss === true;
+      return await scoopProbeFuel(deps.pool, player.id, id, { acceptLoss });
     } catch (err) {
       if (err instanceof CommandError) {
         return reply
@@ -706,7 +742,10 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
   app.post('/ships/:id/undock-crusader', async (req, reply) => {
     const player = await requirePlayer(req);
     const { id } = req.params as { id: string };
-    return wrap(reply, () => undockFromCrusader(deps.pool, player.id, id));
+    const uuid = z.string().uuid().transform(value=>value.toLowerCase());
+    const parsed=z.union([z.object({crusaderId:uuid,orbitBodyId:uuid}).strict(), z.object({}).strict()]).safeParse(req.body??{});
+    if (!parsed.success) return reply.status(400).send({error:'invalid_body'});
+    return wrap(reply, () => undockFromCrusader(deps.pool, player.id, id, parsed.data));
   });
 
   // W8e : fabrication À BORD du Crusader (items — usinage partiel
@@ -890,6 +929,10 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
       throw err;
     }
   };
+
+  registerDiplomacy(app, deps.pool, requirePlayer, wrap);
+  registerCombatRoutes(app, deps.pool, requirePlayer, wrap);
+  registerExchangeRoutes(app, deps.pool, requirePlayer, wrap);
 
   app.get('/comms', async (req) => {
     const player = await requirePlayer(req);
@@ -1475,6 +1518,14 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
     );
   });
 
+  app.post('/ships/:id/stores',async(req,reply)=>{
+    const player=await requirePlayer(req);
+    const parsed=supplyLineSchema.safeParse(req.body);
+    const id=z.string().uuid().safeParse((req.params as {id:string}).id);
+    if(!parsed.success||!id.success)return reply.status(400).send({error:'invalid_input'});
+    return wrap(reply,()=>transferStores(deps.pool,player.id,id.data,parsed.data));
+  });
+
   app.post('/ships/:id/provision', async (req, reply) => {
     const player = await requirePlayer(req);
     const { id } = req.params as { id: string };
@@ -1553,15 +1604,10 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
     const parsed = crewSchema.safeParse(req.body);
     if (!parsed.success) return reply.status(400).send({ error: 'invalid_input' });
     return wrap(reply, async () => {
-      await assignCrew(deps.pool, player.id, id, parsed.data.npcId);
+      await assignCrew(deps.pool, player.id, id, parsed.data.npcId,
+        parsed.data.escortId ? { escortId: parsed.data.escortId } : {});
       return { ok: true };
     });
-  });
-
-  app.post('/ships/:id/colony-kit', async (req, reply) => {
-    const player = await requirePlayer(req);
-    const { id } = req.params as { id: string };
-    return wrap(reply, () => fitColonyKit(deps.pool, player.id, id));
   });
 
   app.post('/ships/:id/settlers', async (req, reply) => {
@@ -1642,6 +1688,7 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
         parsed.data.offerIndex,
         parsed.data.shipId,
         parsed.data.buyT,
+        {stores:parsed.data.stores,expected:parsed.data.expected},
       ),
     );
   });

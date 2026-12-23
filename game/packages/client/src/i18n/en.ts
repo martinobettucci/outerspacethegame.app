@@ -1,14 +1,27 @@
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §13 | docs/DESIGN_GUIDE.md §8.1 | docs/GAME_BOOK.md §12 | docs/MANUAL_PLAN.md §4 */
+/** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
+/** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–3 | docs/DAT.md §14 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §1/§19 */
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–5 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P7 “Accessibility pass + i18n”; CLAUDE.md §23. */
 /**
  * Textes de l'interface, centralisés (CLAUDE.md §23) — langue par défaut :
  * anglais (continuité des documents de conception) ; le français arrive avec
  * la fondation i18n (backlog P7).
  */
-import type { Archetype } from '@atg/shared';
+import { PROBE, FUEL_TRANSFER_RADIUS_PC, type Archetype } from '@atg/shared';
 
 export const t = {
   appName: 'ATG — Across The Galaxies',
   tagline: 'Explore, harvest and conquer: fuel your ambitions.',
+  simulationClock: {
+    title: 'Simulation clock',
+    close: 'Close simulation clock',
+    description: 'Travel, production and supplies keep running while you are away. Here is how long each interval takes in real time.',
+    hour: 'One game hour',
+    day: 'One game day',
+    week: 'One game week',
+    exception: 'Account age, session expiry and messaging limits follow real time at every speed.',
+  },
   status: {
     checkingServer: 'Contacting the game server…',
     serverDown:
@@ -50,7 +63,7 @@ export const t = {
     totalT: 'Total (T)',
     recruitTab: 'Recruitment',
     recruitHint:
-      'Pods are a resource sink: pay in any resource, priced against the global census. One NPC per pod — rarity, role and stats are rolled at opening.',
+      'Choose a colony and a resource to pay for a pod. The census sets the price. Each pod introduces one recruit with a role, rarity and personal skills.',
     recruitPayWith: 'Pay with',
     recruitFrom: 'From world',
     recruitOpen: 'Open pod',
@@ -106,6 +119,7 @@ export const t = {
     },
   } as Record<Archetype, { motto: string; body: string }>,
   nav: {
+    bridge: 'Bridge',
     galaxy: 'Galaxy',
     planets: 'Planets',
     fleet: 'Fleet',
@@ -113,12 +127,13 @@ export const t = {
     comms: 'Comms',
     factions: 'Factions',
     comingP3: 'Arrives with phase P3 (movement & telescopes)',
-    comingP4: 'Arrives with phase P4 (multiplayer & economy)',
+    defense: 'Defense',
     comingAuctions: 'Auctions arrive with the escrow chunk (P4)',
     comingTrading: 'Cross-player trading arrives with phase P4',
     logout: 'Log out',
   },
   audio: {
+    fine: 'Shift + drag for fine control',
     open: 'Audio mixer',
     mute: 'Mute audio',
     unmute: 'Unmute audio',
@@ -151,16 +166,16 @@ export const t = {
     ping: 'Ping',
     pingSent: 'Hail sent. Whether they answer is the whole history of diplomacy.',
     land: 'Land',
-    colonyKit: 'Colony kit',
-    fitColonyKit: 'Fit colony kit',
-    kitFitted: 'Colony kit fitted — provisions loaded.',
+    colonizer: 'Colonizer',
+    loadColonizer: 'Load colonizer',
+    colonizerLoaded: 'Colonizer secured in the hold.',
     settlersLabel: 'Settlers',
     settlersManifest: 'Manifest by age',
     embark: 'Embark',
     disembark: 'Disembark',
     settlersMoved: 'Settlers transferred.',
     assignPilot: 'Assign pilot',
-    pilotAssigned: 'Pilot bound to the hull — permanently (GB §12).',
+    pilotAssigned: 'Pilot aboard. Store the ship in a warehouse to release the crew.',
     colonize: 'Colonize',
     colonizeStarted: 'Colony ship landed — establishment under way.',
     colonizing: 'Establishing colony',
@@ -173,7 +188,6 @@ export const t = {
     survivalStores: 'stores',
     survivalDraining: 'draining while the crew lives aboard',
     survivalIdle: 'host feeds the crew',
-    fleeArmed: 'Auto-flee home armed (25% alarm)',
     fleeDisarmed: 'Auto-flee DISARMED — the clock runs to the end',
     fleeToggleArm: 'Arm auto-flee',
     fleeToggleDisarm: 'Disarm auto-flee',
@@ -224,7 +238,7 @@ export const t = {
     wreck: 'Ownerless wreck',
     autoTradeTitle: 'Auto-trade (foreign hover)',
     autoTradeHint:
-      'If a reserve drops below the threshold, buy best-effort at the local market — refuses rates worse than 3:1.',
+      'Buy from the first eligible fixed price or pool in foreign orbit. The ceiling is three times the current census conversion. A successful transfer ends initial protection.',
     autoTradeApplied: 'Auto-trade rules applied.',
     autoTradeRefused: 'Auto-trade refused',
     autoTradeApply: 'Apply rules',
@@ -252,10 +266,9 @@ export const t = {
     harvesting: 'harvesting starlight',
     flaring: 'FLARING — the star is nearly spent. Evacuate.',
     annihilatedWorld: 'Annihilated — ash of a supernova.',
-    provisioned: 'Provisions loaded — crew stores topped up.',
     provisionRefused: 'Provisioning refused',
     refueled: 'Tank refueled.',
-    scoopStar: 'Star scoop (hull −10 HP)',
+    scoopStar: `Star scoop (hull −${PROBE.scoopHullDamage} HP)`,
     scooped: 'Tank filled from starlight — the hull groans',
     scoopDestroyed: 'The hull gave way — probe lost to the star.',
     scoopRefused: 'Star scoop refused',
@@ -305,12 +318,12 @@ export const t = {
     anchorTarget: 'Anchor to',
     anchorUnits: 'Units',
     anchorDo: 'Anchor & transfer',
-    anchorStarted: 'Anchored — fuel is flowing (slow, both hulls held).',
+    anchorStarted: 'Anchored · transfer authorised',
     anchorRefused: 'Anchor refused',
     anchorInProgress: 'Anchored transfer under way',
     anchorCancel: 'Cancel transfer (keeps what was pumped)',
     anchorCancelled: 'Transfer cancelled — pro-rata settled.',
-    anchorNoTargets: 'No stopped hull of yours within 1 pc.',
+    anchorNoTargets: `No compatible stopped ship within ${FUEL_TRANSFER_RADIUS_PC} pc. Choose a fleet rendezvous in open space.`,
     anchoredNote: 'A tanker probe is anchored to this hull.',
     refuelRefused: 'Refuel refused',
     transferFuelTitle: 'Transfer fuel',
@@ -348,8 +361,6 @@ export const t = {
     marketRefused: 'Trade refused',
     marketStock: 'stock',
     hospitalityTitle: 'Hospitality',
-    hospitalityBuy: 'Buy',
-    hospitalityBought: 'Hospitality honored — hold replenished.',
     hospitalityAvailable: 'on offer',
     warehouseTitle: 'Public warehouse',
     warehouseEmpty: 'Bare shelves.',
@@ -408,7 +419,7 @@ export const t = {
     backToGalaxy: 'Back to galaxy',
     selectCardHint: 'Select a card, then click a free tile to build.',
     firstStepsHint:
-      'First steps — place a Mine on a deposit first: it is your only income of build materials. Then a Depot (storage), Waterworks and a Farm (your colonists eat food and drink water daily). Telescope, probe pad, depot and mine start already unlocked here — you only pay placement.',
+      'First steps — place a Mine on a deposit first. Then add a Depot, Waterworks and a Farm.',
     unlockFirst: 'Unlock',
     place: 'Place',
     locked: 'Locked',
@@ -587,8 +598,8 @@ export const t = {
     programs: 'Programs',
     programColony: 'colony program',
     programColonyDesc:
-      'A mid-game goal, not a building: unlocking it lets a workshop L2 here fit a Civil M/L ship as a colony ship (settlers aboard, terraform core, provisions) to claim an uninhabited world.',
-    programUnlocked: 'Unlocked — colony fittings enabled here.',
+      'Research this program to receive one portable colonizer at an active spaceport. Load it aboard a Civil M or L with settlers and provisions to found a colony.',
+    programUnlocked: 'Researched on this world.',
     infrastructure: 'Infrastructure',
     infrastructureNone: 'None yet — only probe pads need no tile.',
     yardTitle: 'Shipyard — lay a keel',

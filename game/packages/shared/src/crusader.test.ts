@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.4 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
 /** @verifies This test file verifies: docs/MASTER_PLAN.md §W8; docs/GAME_BOOK.md §14; docs/DESIGN_GUIDE.md §8. */
 /** W8 — Crusader : ventilation des migrants (proportions d'âges, cap). */
 import { describe, expect, it } from 'vitest';
@@ -25,4 +26,28 @@ describe('W8 — crusaderMigrants', () => {
     expect(isCrusader('combat', 'm')).toBe(false);
     expect(isCrusader('cargo', 'l')).toBe(false);
   });
+});
+
+it('leaves fractional census carry ashore and never borrows a missing adult', () => {
+  for (const children of [0, 0.5, 1.3, 17.625, 160])
+    for (const actives of [0, 0.35, 1, 16.125, 694.817])
+      for (const seniors of [0.02, 0.625, 4.646, 55, 12000]) {
+        const m = crusaderMigrants({ children, actives, seniors });
+        expect(m.total).toBe(
+          Math.min(
+            CRUSADER.popCap,
+            Math.floor((children + actives + seniors) * CRUSADER.migrationFraction),
+          ),
+        );
+        expect(m.children + m.seniors + m.actives).toBe(m.total);
+        for (const [count, max] of [
+          [m.children, children],
+          [m.actives, actives],
+          [m.seniors, seniors],
+        ] as const) {
+          expect(Number.isInteger(count)).toBe(true);
+          expect(count).toBeGreaterThanOrEqual(0);
+          expect(count).toBeLessThanOrEqual(max);
+        }
+      }
 });

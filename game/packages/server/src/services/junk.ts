@@ -1,3 +1,9 @@
+/** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.2–§O6.5 | docs/DAT.md §14 | docs/GAME_BOOK.md §15/§22 | docs/DESIGN_GUIDE.md §1/§3.2/§10.4 */
+import {config} from '../config.js';
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–9 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
+import { assertShipFree, assertOffSiege } from './combatRules.js';
+import { assertShipUnlisted } from './exchange.js';
+/** @spec docs/BACKLOG.md#O3 | docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/EXCHANGE.md §1–§6 | docs/DIPLOMACY.md §1–§6 | docs/DAT.md §13 */
 /**
  * Champs de junk (GB §22, DG §10.4) — larguer, fusionner, décroître,
  * collecter. Le junk est une ARME de déni de zone (dégâts de présence via
@@ -7,6 +13,7 @@
  * Collecte : UN scoop de 30 T par 24 h-jeu [TUNE-v1, discrétisation
  * annoncée du « 30 T/day »] dans la limite des conteneurs libres.
  */
+import { registerDebris } from './combatWatch.js';
 import {
   claimTimeMult,
   junkScoopMult,
@@ -50,6 +57,10 @@ async function lockOwnedShip(
   if (ship.owner_id !== playerId) {
     throw new CommandError('forbidden', 'Ce vaisseau ne vous obéit pas');
   }
+  await assertShipFree(client, shipId);
+  if (ship.follow_ship_id) throw new CommandError('not_available','Leave the carrier before working a debris field or wreck.');
+  await assertShipUnlisted(client, shipId);
+  if (ship.docked_body_id) await assertOffSiege(client, ship.docked_body_id);
   return ship;
 }
 
@@ -77,7 +88,7 @@ export async function depositJunkAt(
     const current = evalJunkAmount(
       Number(rows[0].amount_t),
       new Date(rows[0].as_of).getTime(),
-      nowMs,
+      nowMs,config.TIME_SCALE,
     );
     await client.query(
       `UPDATE junk_fields SET amount_t = $2, as_of = to_timestamp($3 / 1000.0)
@@ -85,9 +96,9 @@ export async function depositJunkAt(
       [rows[0].id, current + tons, nowMs],
     );
   } else {
-    await client.query(
+    const { rows: inserted } = await client.query(
       `INSERT INTO junk_fields (cell_x, cell_y, x, y, amount_t, as_of, created_by)
-       VALUES ($1, $2, $3, $4, $5, to_timestamp($6 / 1000.0), $7)`,
+       VALUES ($1, $2, $3, $4, $5, to_timestamp($6 / 1000.0), $7) RETURNING id,x,y`,
       [
         cellX,
         cellY,
@@ -98,6 +109,8 @@ export async function depositJunkAt(
         createdBy,
       ],
     );
+    const debris = inserted[0];
+    await registerDebris(client, { id: debris.id, x: Number(debris.x), y: Number(debris.y) }, nowMs);
   }
 }
 
@@ -247,7 +260,7 @@ export async function collectJunk(
       ? evalJunkAmount(
           Number(field.amount_t),
           new Date(field.as_of).getTime(),
-          nowMs,
+          nowMs,config.TIME_SCALE,
         )
       : 0;
     if (available <= JUNK_FIELD_EPSILON_T) {
@@ -259,7 +272,7 @@ export async function collectJunk(
     const freeT = Math.max(
       0,
       (hull?.containers ?? 0) -
-        containersUsedTotal(cargo as Partial<Record<ResourceId, number>>, ship.item_cargo),
+        containersUsedTotal(cargo as Partial<Record<ResourceId, number>>, ship.item_cargo, Number(ship.vehicle_containers ?? 0)),
     );
     // W9d ore_hopper : scoop de junk élargi [TUNE].
     const scoop = Math.min(
@@ -385,6 +398,8 @@ export async function releaseClaim(
   );
 }
 
+import { sightScopes } from './world.js';
+
 /** Épaves SANS propriétaire visibles d'un joueur (mêmes scopes). */
 export async function visibleDerelicts(
   pool: pg.Pool,
@@ -395,22 +410,7 @@ export async function visibleDerelicts(
 > {
   const { rows } = await pool.query(
     `
-    WITH scopes AS (
-      SELECT b.x, b.y,
-             $2::float + COALESCE((
-               SELECT max($3::float * t.level)
-               FROM buildings t
-               WHERE t.body_id = b.id AND t.key = 'telescope'
-                 AND t.status = 'active'
-             ), 0) AS radius
-      FROM bodies b
-      WHERE b.owner_id = $1
-      UNION ALL
-      SELECT s.x, s.y,
-             CASE WHEN s.hull_category = 'probe' THEN $4::float ELSE $5::float END
-      FROM ships s
-      WHERE s.owner_id = $1 AND s.status IN ('hovering', 'idle', 'docked', 'stranded')
-    )
+    ${sightScopes}
     SELECT d.id, d.x, d.y, d.name, d.hull_category, d.hull_size
     FROM ships d
     WHERE d.owner_id IS NULL AND d.status = 'derelict'
@@ -425,6 +425,7 @@ export async function visibleDerelicts(
       scopes.telescopePcPerLevel,
       scopes.probePc,
       scopes.shipPc,
+      false,
     ],
   );
   return rows.map((r) => ({
@@ -446,22 +447,7 @@ export async function visibleJunkFields(
 ): Promise<{ id: string; x: number; y: number; amountT: number }[]> {
   const { rows } = await pool.query(
     `
-    WITH scopes AS (
-      SELECT b.x, b.y,
-             $2::float + COALESCE((
-               SELECT max($3::float * t.level)
-               FROM buildings t
-               WHERE t.body_id = b.id AND t.key = 'telescope'
-                 AND t.status = 'active'
-             ), 0) AS radius
-      FROM bodies b
-      WHERE b.owner_id = $1
-      UNION ALL
-      SELECT s.x, s.y,
-             CASE WHEN s.hull_category = 'probe' THEN $4::float ELSE $5::float END
-      FROM ships s
-      WHERE s.owner_id = $1 AND s.status IN ('hovering', 'idle', 'docked', 'stranded')
-    )
+    ${sightScopes}
     SELECT j.id, j.x, j.y, j.amount_t, j.as_of
     FROM junk_fields j
     WHERE EXISTS (
@@ -475,6 +461,7 @@ export async function visibleJunkFields(
       scopes.telescopePcPerLevel,
       scopes.probePc,
       scopes.shipPc,
+      false,
     ],
   );
   return rows
@@ -484,7 +471,7 @@ export async function visibleJunkFields(
       y: Number(r.y),
       amountT:
         Math.round(
-          evalJunkAmount(Number(r.amount_t), new Date(r.as_of).getTime(), nowMs) * 10,
+          evalJunkAmount(Number(r.amount_t), new Date(r.as_of).getTime(), nowMs,config.TIME_SCALE) * 10,
         ) / 10,
     }))
     .filter((f) => f.amountT > JUNK_FIELD_EPSILON_T);

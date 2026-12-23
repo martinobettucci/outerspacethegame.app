@@ -1,0 +1,219 @@
+/** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–O6.3 | docs/DAT.md §14 */
+/** @verifies docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
+/** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–9 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
+/** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–3 | docs/DAT.md §14 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §1/§19 */
+import { expect, test, type Locator, type Page } from '@playwright/test';
+
+test.use({ viewport: { width: 1440, height: 900 } });
+
+test('Research, crew, embark and convert a transport into a surviving second colony', async ({
+  page,
+}, info) => {
+  const failures: string[] = [];
+  page.on('pageerror', (e) => failures.push(e.message));
+  page.on('console', (message) => {
+    if (message.type() === 'error' && !message.text().includes('401 (Unauthorized)'))
+      failures.push(message.location().url + ' ' + message.text());
+  });
+  const button = (name: string | RegExp, root: Page | Locator = page) =>
+    root.getByRole('button', { name, exact: typeof name === 'string' });
+  const key = (value: string) => page.keyboard.press(value);
+  const wait = (ms: number) => page.waitForTimeout(ms);
+  const shot = (name: string) =>
+    page.screenshot({ path: info.outputPath(name + '.jpeg'), type: 'jpeg', quality: 92 });
+  const enter = async (label: string, value: string) => {
+    await page.getByLabel(label, { exact: true }).click();
+    await key('Control+a');
+    await page.keyboard.type(value);
+  };
+
+  test.setTimeout(500_000);
+  await page.goto('/');
+  await enter('E-mail', 'flight-2628@atg.local');
+  await key('Tab');
+  await page.keyboard.type('OrbitStage-47');
+  await key('Enter');
+  const nav = page.getByRole('navigation', { name: 'Main' });
+  await expect(nav).toBeVisible();
+  const contacts = page.locator('.galaxy-label[data-body=planet]:not(.galaxy-label--owned)');
+  await expect(contacts.first()).toBeVisible();
+  await shot('01-home');
+  let planet = '',
+    poison = '';
+  for (const target of await contacts.allTextContents()) {
+    const name = target.trim();
+    await button('Inspect ' + name).click();
+    const file = page.getByRole('complementary', { name, exact: true });
+    await expect(file).toBeVisible();
+    if ((await file.innerText()).includes('Wild world — colonizable')) planet = name;
+    if ((await file.innerText()).includes('Poison world')) poison = name;
+    await shot('01-scan-' + name);
+    await button('Close contact', file).click();
+  }
+  expect(planet).not.toBe('');
+  const pick = async (field: Locator, name: string, id = name) => {
+    await field.click();
+    await page.keyboard.type(name);
+    await key('Enter');
+    await expect(field).toHaveValue(id);
+  };
+  const reach = async (item: Locator) => {
+    for (let i = 0; i < 80; i++) {
+      if (await item.and(page.locator(':focus')).count()) return;
+      await key('Tab');
+    }
+    await expect(item).toBeFocused();
+  };
+  const desktop = page.getByTestId('planet-canvas');
+  const surface = page.getByRole('group', { name: 'Planet surface tiles' });
+  const dock = button(/Tile .*shipyard/i, surface);
+  const plan = page.getByRole('region', { name: 'Programs' });
+  const assay = page.getByRole('region', { name: 'Shipyard — lay a keel' });
+  await nav.getByRole('button').nth(1).click();
+  await dock.waitFor();
+  await wait(2500);
+  await shot('02-old-port');
+  if (await button('Unlock colony program', plan).isVisible()) {
+    await button('Unlock colony program', plan).click();
+  }
+  await expect(plan).toContainText('This world has issued its free colonizer.');
+  await expect(plan).toContainText('Colonizers in stock 1');
+  await shot('03-charter');
+  await desktop.locator('canvas').click();
+  await key('Escape');
+  await reach(dock);
+  await key('Enter');
+  await pick(assay.getByLabel('Category'), 'civil');
+  await pick(assay.getByLabel('Size'), 'm');
+  await enter('Ship name', 'Calyptra');
+  await shot('04-keel');
+  await button('Lay the keel', assay).click();
+  await expect(assay).toContainText(/Under construction|Calyptra/);
+  await shot('05-build');
+  await key('Escape');
+  await button('Market', nav).click();
+  await button('Recruitment').click();
+  const people = page.getByRole('region', { name: 'Your characters' }).getByRole('article');
+  const credits = page.getByRole('combobox', { name: 'Pay with' });
+  await expect(credits).toBeVisible();
+  await expect(page.getByTestId('recruit-age-lock')).toHaveCount(0);
+  for (const [i, what] of ['ore', 'ore', 'carbon'].entries()) {
+    await pick(credits, what);
+    await button(/^Open pod/).click();
+    await expect(people).toHaveCount(i + 2, { timeout: 8500 });
+    await expect(page.getByRole('status')).toContainText('Pod opened');
+    await shot('06-paid-' + String(i));
+  }
+  await button('Fleet', nav).click();
+  const boat = button(/Calyptra/);
+  await expect(boat).toBeVisible({ timeout: 56000 });
+  await boat.click();
+  await shot('07-vessel');
+  await button(/Crew manifest/).click();
+  const crew = page.getByRole('dialog', { name: /Crew manifest.*Calyptra/ });
+  const ready = crew.locator('.crew-list').getByRole('button');
+  for (let i = 3; i > 0; i--) {
+    await expect(ready).toHaveCount(i);
+    await ready.first().click();
+    await button('Assign crew', crew).click();
+    await expect(ready).toHaveCount(i - 1);
+  }
+  await expect(crew).toContainText('All stations staffed');
+  await shot('08-crewed');
+  await key('Escape');
+  await button('Command ship').click();
+  const ship = page.getByRole('complementary', { name: 'Calyptra' });
+  const settlers = ship.getByRole('region', { name: 'Settlers' });
+  const notice = page.locator('.galaxy-notice');
+  await button('Refuel', ship).click();
+  await expect(notice).toContainText('Tank refueled.');
+  await button('Provision', ship).click();
+  await expect(notice).toContainText('Loaded · Food');
+  await button('Load colonizer', settlers).click();
+  await expect(settlers).toContainText('Colonizer aboard');
+  await expect(settlers).toContainText('Board · 211');
+  await button(/^Open hull/, ship).click();
+  const hull = page.getByRole('dialog', { name: /Open hull/ });
+  const supplies = hull.getByRole('region', { name: 'Supplies ashore' });
+  await button(/^Ore\b/i, supplies)
+    .first()
+    .click();
+  const transfer = hull.getByRole('region', { name: 'Quayside transfer' });
+  await expect(button('Load 1 T', transfer)).toBeEnabled();
+  await button('Load 1 T', transfer).click();
+  await expect(transfer.getByRole('status')).toContainText('Loaded');
+  await expect(hull).toContainText('2/2 containers');
+  await shot('08-supplies');
+  await button('Close hull').click();
+  const passengerFader = settlers.getByRole('slider', { name: 'People to embark' });
+  await passengerFader.click();
+  await key('Home');
+  for (let i = 0; i < 20; i++) await key('ArrowRight');
+  await expect(settlers).toContainText('Board · 20');
+  await shot('09-adjust');
+  await button('Plan 211', settlers).click();
+  await expect(settlers).toContainText('Board · 211');
+  await shot('10-manifest');
+  await button('Embark', settlers).click();
+  await expect(settlers).toContainText('211/800');
+  await button('All aboard', settlers).click();
+  await button('Disembark', settlers).click();
+  await expect(settlers).toContainText('0/800');
+  await button('Plan 211', settlers).click();
+  await button('Embark', settlers).click();
+  await expect(settlers).toContainText('211/800');
+  await shot('11-passengers');
+  await button('Send ship', ship).click();
+  const review = page.getByRole('dialog', { name: 'Review course' });
+  if (poison) {
+    await button('Target ' + poison).click();
+    await expect(review).toContainText('Poison world');
+    await shot('11-hazard');
+    await key('Escape');
+  }
+  await button('Target ' + planet).click();
+  await expect(review).toContainText('Wild world — colonizable');
+  await expect(review).toContainText('Required at arrival');
+  await expect(button('Launch', review)).toBeEnabled();
+  await shot('12-voyage');
+  await button('Launch', review).click();
+  await expect(notice).toContainText('Course plotted.');
+  await shot('13-flight');
+  await expect(button('Colonize', settlers)).toBeEnabled({ timeout: 140000 });
+  await expect(settlers).toContainText('Required at arrival');
+  await button('Colonize', settlers).click();
+  await expect(settlers).toContainText('This consumes the ship');
+  await shot('14-settle');
+  await button('Keep ship', settlers).click();
+  await expect(button('Confirm establishment')).toHaveCount(0);
+  await button('Colonize', settlers).click();
+  await button('Confirm establishment', settlers).click();
+  await expect(settlers).toContainText('Establishing colony');
+  await shot('15-establishing');
+  const colony = button(new RegExp(planet, 'i'), nav);
+  await expect(colony).toBeVisible({ timeout: 140000 });
+  await expect(ship).toHaveCount(0);
+  await colony.click();
+  await expect(page.getByText(/Colony grace until/)).toBeVisible();
+  await expect(button(/Tile .*spaceport/i, surface)).toBeAttached();
+  await expect(button(/Tile .*depot/i, surface)).toBeAttached();
+  const ore = page.locator('.cmd-resource-cell').filter({ hasText: /^Ore/ });
+  await expect(ore).toContainText('1 T');
+  await wait(2700);
+  await shot('16-planet');
+  await Promise.all([
+    page.waitForEvent('load'),
+    page.getByRole('link', { name: 'Reconnect to bridge' }).click(),
+  ]);
+  await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible();
+  await colony.click();
+  await expect(page.getByText(/Colony grace until/)).toBeVisible();
+  await expect(button(/Tile .*spaceport/i, surface)).toBeAttached();
+  await expect(ore).toContainText('1 T');
+  await wait(1800);
+  await shot('17-inherited');
+  await button('Fleet', nav).click();
+  await expect(button(/First hauler/i)).toBeVisible();
+  await expect(boat).toHaveCount(0);
+  await expect(failures).toEqual([]);
+});

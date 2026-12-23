@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §3, §5 | docs/DESIGN_GUIDE.md §11
+ * @verifies docs/BACKLOG.md#O3 | docs/EXCHANGE.md §3, §5, §7 | docs/DESIGN_GUIDE.md §11 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P4 “Global census”; docs/GAME_BOOK.md §13; docs/DESIGN_GUIDE.md §11.5. */
 /**
  * Unit : agrégation du census (DG §11.5) — sommes exactes, évaluation
@@ -22,9 +24,9 @@ describe('aggregateCensus (DG §11.5)', () => {
       [{ ore: 10 }, { ore: 5, steel_l: 2.5 }],
       now,
     );
-    expect(totals.ore).toEqual({ totalT: 165, planetStockT: 150, shipCargoT: 15, ammPoolT: 0 });
+    expect(totals.ore).toEqual({ totalT: 165, planetStockT: 150, shipCargoT: 15, ammPoolT: 0, escrowT: 0 });
     expect(totals.water.totalT).toBe(30);
-    expect(totals.steel_l).toEqual({ totalT: 2.5, planetStockT: 0, shipCargoT: 2.5, ammPoolT: 0 });
+    expect(totals.steel_l).toEqual({ totalT: 2.5, planetStockT: 0, shipCargoT: 2.5, ammPoolT: 0, escrowT: 0 });
   });
 
   it('évalue les stocks LAZY au nowMs (amount + rate × Δjours)', () => {
@@ -62,11 +64,16 @@ describe('aggregateCensus (DG §11.5)', () => {
     ).toBe(1);
   });
 
+  it('counts reserves and neutral escrow once each', () => {
+    const totals = aggregateCensus([], [{ ore: 5 }], 0, [{ ore: 8 }], [{ ore: 2 }, { ore: 4 }]);
+    expect(totals.ore).toEqual({ totalT: 19, planetStockT: 0, shipCargoT: 5, ammPoolT: 8, escrowT: 6 });
+  });
+
   it('univers vide : TOUT le catalogue présent à 0 (exhaustivité)', () => {
     const totals = aggregateCensus([], [], 0);
     expect(Object.keys(totals).sort()).toEqual([...ALL_RESOURCE_IDS].sort());
     for (const id of ALL_RESOURCE_IDS) {
-      expect(totals[id]).toEqual({ totalT: 0, planetStockT: 0, shipCargoT: 0, ammPoolT: 0 });
+      expect(totals[id]).toEqual({ totalT: 0, planetStockT: 0, shipCargoT: 0, ammPoolT: 0, escrowT: 0 });
     }
   });
 });

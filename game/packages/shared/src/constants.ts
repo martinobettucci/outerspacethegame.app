@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O2 | docs/DESIGN_SYSTEM_APP.md §14.9 | docs/GAME_BOOK.md §4 | docs/MANUAL_PLAN.md §4 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P1 “Deterministic sim core”; docs/DESIGN_GUIDE.md §0/§1. */
 /**
  * Constantes globales du jeu — docs/DESIGN_GUIDE.md §0 (v0.9.2).
@@ -27,3 +28,7 @@ export const BODY_DENSITY = {
 
 /** Index spatial : taille de maille du grid hash, en pc. [TUNE] DG §9.2 */
 export const SPATIAL_GRID_CELL_PC = 64;
+
+/** Local sensor footprint of one optical instrument. */
+export const BASE_SKY_PC = 60;
+export const TELESCOPE_SCOPE_PC_PER_LEVEL = 200;

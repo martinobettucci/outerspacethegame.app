@@ -1,4 +1,4 @@
-/** @verifies This test file verifies: docs/BACKLOG.md §P3 “Telescope intel”; docs/GAME_BOOK.md §4/§20; docs/DESIGN_GUIDE.md §4.1. */
+/** @verifies docs/BACKLOG.md#O4 | docs/COMBAT.md §2/§4 | This test file verifies: docs/BACKLOG.md §P3 “Telescope intel”; docs/GAME_BOOK.md §4/§20; docs/DESIGN_GUIDE.md §4.1. */
 /**
  * Intel par paliers (GB §20, DG §4.1/§11.3) : calcul du palier (bonus
  * scientifique plafonné, sonde sur site, visibilité seule), projection
@@ -33,8 +33,10 @@ const FULL: PlanetIntelFull = {
   innateOffers: [{ sell: 'water', want: 'ore', price: 2 }],
   buildings: [
     { key: 'depot', level: 1, status: 'active' },
-    { key: 'turret', level: 2, status: 'active' },
+    { key: 'warehouse', level: 2, status: 'active' },
   ],
+  // @verifies docs/BACKLOG.md#O4 | docs/COMBAT.md §2/§4
+  defenseCount: 1,
   demographicHistory: {
     deaths: { children: 3, actives: 5, seniors: 7 },
     exodus: { children: 11, actives: 13, seniors: 17 },

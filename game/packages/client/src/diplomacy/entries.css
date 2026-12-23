@@ -1,0 +1,126 @@
+/** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §1–§6 | docs/DESIGN_GUIDE.md §4/§6/§15 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6 | docs/MANUAL_PLAN.md §5. */
+.dip-card, .dip-hail {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-2);
+  color: var(--text-secondary);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.dip-card {
+  background:
+    linear-gradient(116deg, color-mix(in srgb, var(--violet-700) 25%, transparent), transparent 70%),
+    var(--bg-raised);
+  border: 1px solid var(--stroke-subtle);
+  border-radius: var(--radius-card);
+  padding: var(--space-3);
+}
+.dip-card__line, .dip-card__tools, .dip-banner, .dip-card .dip-clear {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.dip-card__line {
+  flex-wrap: wrap;
+  color: var(--text-primary);
+  font-weight: 650;
+}
+.dip-card .dip-clear {
+  color: var(--success-500);
+  margin-left: auto;
+  font-size: 12px;
+}
+.dip-card :is(p, dl, dt, dd) { margin: 0; }
+.dip-card dl {
+  border-block: 1px solid var(--stroke-subtle);
+  padding-block: 4px;
+}
+.dip-card dl div {
+  display: flex;
+  gap: var(--space-2);
+  justify-content: space-between;
+  padding-block: 3px;
+  align-items: baseline;
+}
+.dip-card dd { color: var(--text-primary); text-align: right; }
+.dip-card__tools { flex-wrap: wrap; }
+.dip-card__tools button { flex: 1 1 auto; }
+.dip-card .dip-barred, .dip-hail [data-error] { color: var(--warning-400); }
+.dip-card details[open] {
+  display: block;
+  background: var(--bg-base);
+  padding-inline: var(--space-2);
+  border-radius: var(--radius-button);
+}
+.dip-card details :is(.dip-charter-copy,.dip-hail) { padding-bottom: var(--space-2); }
+.dip-card summary { cursor: pointer; min-height: 36px; line-height: 36px; }
+.dip-card summary svg { vertical-align: middle; }
+.dip-charter-copy { white-space: pre-wrap; overflow-wrap: anywhere; }
+.dip-card button, .dip-hail button, button.dip-indicator {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: var(--bg-overlay);
+  color: var(--text-primary);
+  border: 1px solid var(--stroke-strong);
+  border-radius: var(--radius-button);
+  padding: 6px 10px;
+  font: 600 13px/1.35 var(--font-body);
+}
+:is(.dip-hail,.dip-card) button:not(:disabled):hover,
+button.dip-indicator:hover {
+  border-color: var(--primary-300);
+  box-shadow: var(--glow-primary);
+}
+.dip-hail button:disabled { color: var(--text-secondary); background: var(--bg-base); }
+button.dip-indicator {
+  width: auto;
+  min-width: 40px;
+  flex: none;
+  padding-inline: 8px;
+  color: var(--primary-300);
+  background: var(--surface-glass-soft);
+}
+button.dip-indicator > span[aria-live]:empty { display: none; }
+button.dip-indicator[data-live] {
+  box-shadow: var(--glow-accent);
+  color: var(--accent-300);
+  border-color: color-mix(in srgb, var(--accent-400) 60%, var(--stroke-subtle));
+}
+.dip-seal {
+  flex: none;
+  color: var(--accent-200);
+  filter: drop-shadow(0 1px 5px color-mix(in srgb, currentColor 24%, transparent));
+}
+.dip-seal:is([data-die=orbit],[data-die=comet]) { color: var(--primary-300); }
+.dip-seal:is([data-die=wing],[data-die=eclipse]) {
+  color: color-mix(in srgb, var(--violet-500), var(--text-primary) 64%);
+}
+.dip-banner {
+  display: inline-flex;
+  overflow-wrap: anywhere;
+  color: var(--text-primary);
+  font-size: 13px;
+  line-height: 1.4;
+}
+.dip-banner > span { min-width: 0; }
+.dip-banner strong {
+  color: var(--accent-200);
+  font: 700 12px var(--font-display);
+  letter-spacing: .07em;
+}
+.dip-banner[data-retired] :is(strong,svg,small) { color: var(--text-secondary); }
+.dip-banner[data-retired] small { display: block; font-size: 12px; }
+.dip-indicator .dip-banner[data-retired] small { display: inline; }
+@media (max-width: 1280px) {
+  .dip-indicator .dip-banner > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}

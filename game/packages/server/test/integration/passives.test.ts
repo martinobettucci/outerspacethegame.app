@@ -1,3 +1,5 @@
+/** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
+/** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–7 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @verifies This test file verifies: docs/GEAR_CATALOG.md §1; docs/MASTER_PLAN.md §W9d; JOURNAL 2026-07-22. */
 /**
  * Intégration W9d : les effets PASSIFS câblés sur vraie base — drains
@@ -19,7 +21,7 @@ import { HULLS, starFieldRadiusPc } from '@atg/shared';
 import { registerPlayer } from '../../src/services/players.js';
 import { fleet, moveShip, setShipFuelForTest } from '../../src/services/ships.js';
 import { visibleBodies } from '../../src/services/world.js';
-import { createTestPool } from './helpers.js';
+import { createTestPool, readyTestHull } from './helpers.js';
 
 let pool: pg.Pool;
 const run = randomUUID().slice(0, 8);
@@ -58,6 +60,7 @@ async function shipWith(
       JSON.stringify(extra.cargo ?? {}),
     ],
   );
+  await readyTestHull(pool, rows[0]!.id);
   return rows[0]!.id;
 }
 
@@ -125,14 +128,6 @@ describe('W9d — drains et usure', () => {
 describe('W9d — survie', () => {
   it('bilge_purifier : drain ×0,75 ; cryo_larder : capacité ×1,5 (alarme décalée)', async () => {
     const purified = await shipWith(`p-pure-${run}`, ['bilge_purifier']);
-    const { rows: npc } = await pool.query(
-      `SELECT id FROM npcs WHERE owner_id = $1 AND role = 'pilot' LIMIT 1`,
-      [owner],
-    );
-    await pool.query(
-      `UPDATE npcs SET bound_host_type = 'ship', bound_host_id = $2 WHERE id = $1`,
-      [npc[0].id, purified],
-    );
     await pool.query(
       `UPDATE ships SET survival = '{"food": 0.1, "water": 0.1}' WHERE id = $1`,
       [purified],

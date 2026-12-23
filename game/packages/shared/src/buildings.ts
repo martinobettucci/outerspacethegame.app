@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §13 | docs/DESIGN_GUIDE.md §8.1 | docs/GAME_BOOK.md §12 | docs/MANUAL_PLAN.md §4 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P2 “Building catalog” and “Card hand”; docs/GAME_BOOK.md §9/§25; docs/DESIGN_GUIDE.md §5.1/§6. */
 /**
  * Catalogue des bâtiments — DESIGN_GUIDE §5/§5.1/§6 (v0.10), COMPLET (29).
@@ -144,7 +145,7 @@ export const BUILDINGS: Record<BuildingKey, BuildingDef> = {
     politics: null,
     usesTile: false,
     unlockCost: { ore: 15, carbon: 10 },
-    effects: 'builds probes; cap 5/day/level; no tile',
+    effects: 'builds probes, daily quota per active pad, no tile',
   }),
   depot: def({
     key: 'depot',

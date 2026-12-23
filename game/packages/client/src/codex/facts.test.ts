@@ -1,3 +1,7 @@
+/** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §13 | docs/DESIGN_GUIDE.md §8.1 | docs/GAME_BOOK.md §12 | docs/MANUAL_PLAN.md §4 */
+/** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
+/** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–8 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
+/** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–3 | docs/DAT.md §14 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §1/§19 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P2.codex; docs/MANUAL_PLAN.md §2–§7. */
 /**
  * Anti-drift guard (docs/MANUAL_PLAN.md §2 / §7): every Codex fact must equal
@@ -9,6 +13,18 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
+  SERVICE_DISTANCE_PC,
+  HOVER_SURVIVAL_T_PER_CREW_PER_DAY,
+  CREW_OXYGEN_PER_DAY,
+  GAME_DAY_SECONDS,
+  PROBE,
+  FUEL_TRANSFER_RADIUS_PC,
+  MIN_CREW,
+  COLONY_MIN_SETTLERS,
+  SETTLER_TRIP_RISK_BASE,
+  COLONY_ESTABLISH_HOURS,
+  COLONY_GRACE_DAYS,
+  minimumEmbarkation,
   TRACE_MINING_T_PER_DAY,
   EFFICIENCY_FLOOR,
   EFFICIENCY_MU,
@@ -42,6 +58,28 @@ import {
 import { CODEX_FACTS, count, days, pct, perDay } from './facts.ts';
 
 describe('CODEX_FACTS binds live @atg/shared constants (anti-drift)', () => {
+  it('simulation clock', () => {
+    expect(CODEX_FACTS.daySeconds).toBe(GAME_DAY_SECONDS);
+  });
+
+  it('crew, exploration and settlement', () => {
+    expect(CODEX_FACTS.flight).toEqual({
+      crew: MIN_CREW,
+      padSlots: PROBE.buildCapPerDayPerPad,
+      scoopDistance: PROBE.scoopRangePc,
+      scoopCost: PROBE.scoopHullDamage,
+      tankerDistance: FUEL_TRANSFER_RADIUS_PC,
+      flow: PROBE.transferUPerHour,
+      minSettlers: COLONY_MIN_SETTLERS,
+      crossingRisk: SETTLER_TRIP_RISK_BASE,
+      settleHours: COLONY_ESTABLISH_HOURS,
+      grace: COLONY_GRACE_DAYS,
+      lineDistance: SERVICE_DISTANCE_PC,
+      dailyRation: HOVER_SURVIVAL_T_PER_CREW_PER_DAY,
+      dailyAir: CREW_OXYGEN_PER_DAY,
+      prudentParty: minimumEmbarkation(),
+    });
+  });
   it('deposits & mining', () => {
     expect(CODEX_FACTS.traceRatePerDay).toBe(TRACE_MINING_T_PER_DAY);
   });
@@ -58,14 +96,10 @@ describe('CODEX_FACTS binds live @atg/shared constants (anti-drift)', () => {
     expect(CODEX_FACTS.childDays).toBe(CHILD_DAYS);
     expect(CODEX_FACTS.activeDays).toBe(ACTIVE_DAYS);
     expect(CODEX_FACTS.seniorDays).toBe(SENIOR_DAYS);
-    expect(CODEX_FACTS.natalityMaxPerActivePerDay).toBe(
-      Math.max(...NATALITY_BY_RESIDENTIAL),
-    );
+    expect(CODEX_FACTS.natalityMaxPerActivePerDay).toBe(Math.max(...NATALITY_BY_RESIDENTIAL));
     expect(CODEX_FACTS.inactiveRation).toBe(RATION_CS);
     expect(CODEX_FACTS.oxygenPer1000PerDay).toBe(OXYGEN_PER_1000_PER_DAY);
-    expect(CODEX_FACTS.medicineNeedPer1000PerDay).toBe(
-      POP_NEEDS_PER_1000_PER_DAY.medicine,
-    );
+    expect(CODEX_FACTS.medicineNeedPer1000PerDay).toBe(POP_NEEDS_PER_1000_PER_DAY.medicine);
     expect(CODEX_FACTS.medicineAgeWeights).toEqual(MEDICINE_AGE_WEIGHTS);
     expect(CODEX_FACTS.waterClockDays).toBe(CLOCK_DAYS.water);
     expect(CODEX_FACTS.foodClockDays).toBe(CLOCK_DAYS.food);

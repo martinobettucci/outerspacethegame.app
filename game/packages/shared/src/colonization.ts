@@ -1,20 +1,28 @@
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–9 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P3 “Settlers & colonization”; docs/GAME_BOOK.md §12/§19; docs/DESIGN_GUIDE.md §3.2-v2/§12. */
 /**
  * Colonisation — règles pures (GB §19/§14/§12/§3, DG §12/§3.2/§10.3).
  *
- * Canon : coloniser un monde inhabité exige un vaisseau Civil M/L équipé
- * du fitting colonie (le fitting donne le droit d'atterrir sauvage — DG
- * §8.6), ≥ 200 settlers embarqués et le stock d'amorçage ; 72 h
+ * Une coque Civil M/L transporte un colonisateur et au moins 200
+ * personnes sur un monde libre et habitable. Après 72 heures
  * d'établissement ; « the ship is spent ». Le trajet des settlers paie un
  * péage DÉTERMINISTE (accumulateur fractionnaire par route persistante —
  * « no free sub-20 cohorts », DG §3.2). Les colonies fraîches portent une
  * grâce de 14 jours (pas de conquête ni d'a2g — DG §10.3).
  */
+import { BASIC_RESOURCES, type BasicResource, type ResourceBundle } from './resources.js';
+import { COLONY_MIN_SETTLERS } from './recipes.js';
 import type { Pyramid } from './popv2.js';
 import type { HullCategory, HullSize } from './types.js';
 
 /** Risque de trajet de base : 5 % [TUNE, DG §3.2]. */
 export const SETTLER_TRIP_RISK_BASE = 0.05;
+
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §6
+ * Maximal route carry can push the next loss up by one passenger. */
+export function minimumEmbarkation(risk = SETTLER_TRIP_RISK_BASE): number {
+  return Math.ceil(COLONY_MIN_SETTLERS / (1 - Math.min(SETTLER_TRIP_RISK_BASE, Math.max(0, risk))));
+}
 
 /** Grâce d'une colonie fraîche : 14 jours [TUNE, DG §10.3]. */
 export const COLONY_GRACE_DAYS = 14;
@@ -49,8 +57,7 @@ export function settlerLosses(
 ): { deaths: number; carryOut: number } {
   // Quantifié à 1e-9 : un péage DÉTERMINISTE ne dépend pas de la poussière
   // binaire (300 × 0,03 = 8,999999… en IEEE 754 → 9 morts, pas 8).
-  const expected =
-    Math.round((settlers * Math.max(0, risk) + Math.max(0, carryIn)) * 1e9) / 1e9;
+  const expected = Math.round((settlers * Math.max(0, risk) + Math.max(0, carryIn)) * 1e9) / 1e9;
   const deaths = Math.min(settlers, Math.floor(expected));
   return { deaths, carryOut: Math.max(0, expected - deaths) };
 }
@@ -68,10 +75,13 @@ export function settlerManifestTotal(manifest: SettlerManifest): number {
  * totalement déterministe et conserve exactement le nombre de morts.
  * [TUNE-v1 interp, POP_V2_PLAN chunk BD]
  */
-export function allocateSettlerDeaths(
-  manifest: SettlerManifest,
-  deaths: number,
-): SettlerManifest {
+export function allocateSettlerDeaths(manifest: SettlerManifest, deaths: number): SettlerManifest {
+  return apportionResidents(manifest, deaths);
+}
+
+/** Split a whole headcount in the source age proportions. The exact
+ * allocation is useful both at embarkation and when applying a loss. */
+export function apportionResidents(manifest: SettlerManifest, headcount: number): SettlerManifest {
   const keys = ['children', 'actives', 'seniors'] as const;
   const clean: SettlerManifest = {
     children: Math.max(0, Math.floor(manifest.children)),
@@ -79,7 +89,7 @@ export function allocateSettlerDeaths(
     seniors: Math.max(0, Math.floor(manifest.seniors)),
   };
   const total = settlerManifestTotal(clean);
-  const target = Math.min(total, Math.max(0, Math.floor(deaths)));
+  const target = Math.min(total, Math.max(0, Math.floor(headcount)));
   if (target === 0 || total === 0) {
     return { children: 0, actives: 0, seniors: 0 };
   }
@@ -89,25 +99,35 @@ export function allocateSettlerDeaths(
     return {
       key,
       index,
-      deaths: Math.floor(exact),
+      quantity: Math.floor(exact),
       remainder: exact - Math.floor(exact),
     };
   });
-  let left = target - shares.reduce((sum, share) => sum + share.deaths, 0);
-  for (const share of shares
-    .slice()
-    .sort((a, b) => b.remainder - a.remainder || a.index - b.index)) {
-    if (left > 0 && share.deaths < clean[share.key]) {
-      share.deaths += 1;
+  let left = target - shares.reduce((sum, share) => sum + share.quantity, 0);
+  for (const share of shares.slice().sort((a, b) => b.remainder - a.remainder || a.index - b.index)) {
+    if (left > 0 && share.quantity < clean[share.key]) {
+      share.quantity += 1;
       left -= 1;
     }
   }
 
   return {
-    children: shares.find((share) => share.key === 'children')!.deaths,
-    actives: shares.find((share) => share.key === 'actives')!.deaths,
-    seniors: shares.find((share) => share.key === 'seniors')!.deaths,
+    children: shares.find((share) => share.key === 'children')!.quantity,
+    actives: shares.find((share) => share.key === 'actives')!.quantity,
+    seniors: shares.find((share) => share.key === 'seniors')!.quantity,
   };
+}
+
+/**
+ * Bound a single ordinary crossing before any local safety discount.
+ * A carried fraction is strictly below one, including on a reused route.
+ */
+export function arrivalMargin(passengers: number, pilotRisk = SETTLER_TRIP_RISK_BASE) {
+  const count = Math.max(0, Math.floor(passengers));
+  const risk = Math.max(0, Math.min(SETTLER_TRIP_RISK_BASE, pilotRisk));
+  const low = Math.max(0, count - settlerLosses(count, risk, 0.999999999).deaths);
+  const target = minimumEmbarkation();
+  return { low, risk, target, safe: low >= COLONY_MIN_SETTLERS, pilotTarget: minimumEmbarkation(risk) };
 }
 
 /**
@@ -122,11 +142,7 @@ export function colonyGraceUntilMs(colonizedAtMs: number, timeScale = 1): number
   return colonizedAtMs + (COLONY_GRACE_DAYS * 24 * 3600 * 1000) / scale;
 }
 
-export function isInColonyGrace(
-  colonizedAtMs: number,
-  nowMs: number,
-  timeScale = 1,
-): boolean {
+export function isInColonyGrace(colonizedAtMs: number, nowMs: number, timeScale = 1): boolean {
   return nowMs < colonyGraceUntilMs(colonizedAtMs, timeScale);
 }
 
@@ -148,7 +164,7 @@ export function canColonizeBody(body: {
 }
 
 /** La coque peut-elle porter/utiliser un colonisateur ? (DG §8.6 : Civil M/L.) */
-export function canFitColonyKit(ship: {
+export function canSettleWithHull(ship: {
   category: HullCategory | string;
   size: HullSize | string | null;
 }): boolean {
@@ -157,15 +173,24 @@ export function canFitColonyKit(ship: {
 
 /**
  * Clé de l'item colonisateur (réforme anti-soft-lock 2026-07-24, GB §19.3).
- * Le colonisateur remplace le booléen `colony_kit` : coloniser exige que la
- * coque PORTE un colonisateur en soute (`item_cargo`), fabriqué au spaceport L1
- * ou reçu gratuitement (le premier par monde).
+ * Le premier est offert par monde. Transporter cet item depuis le
+ * spaceport jusqu'au monde d'arrivée pour permettre la fondation.
  */
 export const COLONIZER_ITEM_KEY = 'colonizer';
 
 /** La soute d'une coque contient-elle au moins un colonisateur ? */
-export function hullCarriesColonizer(
-  itemCargo: readonly string[] | null | undefined,
-): boolean {
+export function hullCarriesColonizer(itemCargo: readonly string[] | null | undefined): boolean {
   return Array.isArray(itemCargo) && itemCargo.includes(COLONIZER_ITEM_KEY);
+}
+
+/** Stable throughout mining and resale. Empty deposits count by original size.
+ * Ties use catalogue order, falling back only when fewer than two exist. */
+export function colonizerCost(initial: Readonly<ResourceBundle>): ResourceBundle {
+  const local: BasicResource[] = BASIC_RESOURCES.filter((key) => (initial[key] ?? 0) > 0).sort(
+    (a, b) => initial[b]! - initial[a]!,
+  );
+  for (const key of ['ore', 'silicon'] as const) {
+    if (!local.includes(key)) local.push(key);
+  }
+  return { [local[0]!]: 200, [local[1]!]: 100 };
 }

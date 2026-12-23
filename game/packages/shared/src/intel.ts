@@ -1,4 +1,4 @@
-/** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P3 “Telescope intel”; docs/GAME_BOOK.md §4/§20; docs/DESIGN_GUIDE.md §4.1. */
+/** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §2/§4 | All declarations and algorithms in this file implement: docs/BACKLOG.md §P3 “Telescope intel”; docs/GAME_BOOK.md §4/§20; docs/DESIGN_GUIDE.md §4.1. */
 /**
  * Intel planétaire par paliers (GB §20 « depending on telescope level »,
  * DG §4.1/§5/§11.3) — règles PURES.
@@ -33,12 +33,6 @@ export const INTEL_TIER_DEEP_SIGHT = 4 as const;
 export const DEEP_SIGHT_BONUS_TIERS = 1;
 /** Chiffres significatifs de l'estimation de population. [TUNE-GAP] */
 export const POP_ESTIMATE_SIG_FIGS = 2;
-/**
- * Clefs de bâtiments comptées comme DÉFENSES au palier 3. Vide tant que
- * le catalogue n'a pas de tourelles (chunk combat) — le contrat d'intel
- * est prêt, le compte vaut 0 aujourd'hui. [TUNE-GAP]
- */
-export const DEFENSE_BUILDING_KEYS: readonly string[] = ['turret'];
 
 export interface IntelSource {
   /** Niveau du meilleur télescope ACTIF du monde source couvrant. */
@@ -93,6 +87,8 @@ export interface PlanetIntelFull {
   marketPairs: { give: string; get: string }[];
   innateOffers: { sell: string; want: string; price: number }[];
   buildings: { key: string; level: number; status: string }[];
+  /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §2/§4 — powered units, independent of tiles. */
+  defenseCount?: number;
   demographicHistory: DemographicCounters;
   quality: string | null;
   deposits: {
@@ -169,9 +165,7 @@ export function projectPlanetIntel(tier: IntelTier, full: PlanetIntelFull): Plan
   }
   if (tier >= INTEL_TIER_STRATEGIC) {
     out.buildings = full.buildings;
-    out.defenseCount = full.buildings.filter((b) =>
-      DEFENSE_BUILDING_KEYS.includes(b.key),
-    ).length;
+    out.defenseCount = full.defenseCount ?? 0;
     out.depositsPresent = full.deposits.map((d) => d.resource);
     out.demographicHistory = full.demographicHistory;
   }

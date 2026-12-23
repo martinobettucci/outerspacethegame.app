@@ -1,3 +1,5 @@
+/** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
+/** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–7 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @verifies This test file verifies: docs/MASTER_PLAN.md §W5; docs/BACKLOG.md §P3 “Hull wear & shields”; docs/GAME_BOOK.md §27; docs/DESIGN_GUIDE.md §8.7/§8.8. */
 /**
  * Intégration W5 : champs climatiques stellaires (MASTER_PLAN W5,
@@ -13,10 +15,11 @@ import type pg from 'pg';
 import { randomUUID } from 'node:crypto';
 import { HULLS, segmentCircleCrossingPc, shieldForStarField, starFieldRadiusPc } from '@atg/shared';
 import { processDueEvents } from '../../src/sim/events.js';
+import { config } from '../../src/config.js';
 import { baseHandlers } from '../../src/sim/handlers.js';
 import { registerPlayer } from '../../src/services/players.js';
 import { moveShip, setShipFuelForTest } from '../../src/services/ships.js';
-import { createTestPool } from './helpers.js';
+import { createTestPool, readyTestHull } from './helpers.js';
 
 let pool: pg.Pool;
 const run = randomUUID().slice(0, 8);
@@ -28,7 +31,7 @@ let starY = 0;
 let fieldRadius = 0;
 let fieldShield: string | null = null;
 
-const FAST = { timeScale: 1_000_000 };
+const CLOCK={timeScale:config.TIME_SCALE};
 
 async function ship(id: string) {
   const { rows } = await pool.query(`SELECT * FROM ships WHERE id = $1`, [id]);
@@ -48,17 +51,17 @@ async function newShipAt(
              $5, $6, $7) RETURNING id`,
     [owner, name, x, y, !!shields.hot, !!shields.cold, !!shields.radio],
   );
+  await readyTestHull(pool, rows[0]!.id);
   return rows[0]!.id;
 }
 
 async function waitArrived(shipId: string): Promise<void> {
-  for (let i = 0; i < 80; i++) {
-    await new Promise((res) => setTimeout(res, 60));
-    await processDueEvents(pool, baseHandlers());
-    const { rows } = await pool.query(`SELECT status FROM ships WHERE id = $1`, [shipId]);
-    if (rows[0].status !== 'transit') return;
-  }
-  throw new Error('arrivée jamais traitée');
+  const vessel=await ship(shipId);
+  expect(vessel.status).toBe('transit');
+  const nowMs=new Date(vessel.arrives_at).getTime();
+  const result=await processDueEvents(pool,baseHandlers(config.TIME_SCALE),{nowMs});
+  expect(result.failed).toBe(0);
+  expect((await ship(shipId)).status).toBe('idle');
 }
 
 beforeAll(async () => {
@@ -116,7 +119,7 @@ describe('W5 — champs climatiques stellaires (0,5 × r_nova)', () => {
     const bx2 = starX + (fieldRadius + 10);
     const runner = await newShipAt(`fld-runner-${run}`, ax, starY);
     const before = Number((await ship(runner)).hull_hp ?? 80) || 80;
-    await moveShip(pool, owner, runner, { x: bx2, y: starY }, FAST);
+    await moveShip(pool, owner, runner, { x: bx2, y: starY }, CLOCK);
     await waitArrived(runner);
     const after = await ship(runner);
     const crossing = segmentCircleCrossingPc(
@@ -137,7 +140,7 @@ describe('W5 — champs climatiques stellaires (0,5 × r_nova)', () => {
     const cladRunner = await newShipAt(`fld-cladrun-${run}`, ax, starY, {
       [fieldShield as 'hot']: true,
     });
-    await moveShip(pool, owner, cladRunner, { x: bx2, y: starY }, FAST);
+    await moveShip(pool, owner, cladRunner, { x: bx2, y: starY }, CLOCK);
     await waitArrived(cladRunner);
     expect(Number((await ship(cladRunner)).hull_hp ?? 80) || 80).toBeCloseTo(80, 1);
   });
@@ -153,7 +156,7 @@ describe('W5 — champs climatiques stellaires (0,5 × r_nova)', () => {
       owner,
       husk,
       { x: starX + fieldRadius + 10, y: starY },
-      FAST,
+      CLOCK,
     );
     await waitArrived(husk);
     expect(Number((await ship(husk)).hull_hp)).toBe(1);

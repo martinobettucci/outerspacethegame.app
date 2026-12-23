@@ -1,0 +1,202 @@
+/** @verifies docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/MANUAL_PLAN.md §2/§6 | docs/DESIGN_SYSTEM_APP.md §5/§6/§14 */
+import { renderToStaticMarkup as render } from 'react-dom/server';
+import { describe, expect, it } from 'vitest';
+import {
+  ALL_UNIT_KEYS, COMBAT, UNIT_INSTALL_CONCURRENCY, UNITS, combatStats, unitStats,
+  type CombatBoard, type CombatReport, type CombatShip, type GroundCard,
+  type GroundLine, type GroundVehicle, type GroundWorld, type ShipContact,
+} from '@atg/shared';
+import { AccountDefense, Confirmation, HullArt } from './Instruments';
+import { ReportDetail } from './CombatReports';
+import { ShipReadings, ShipRoster } from './FlightDeck';
+import { ProductionOrder, productionCost, productionReason } from './Production';
+import { Refit } from './Refit';
+import { Scope } from './Scope';
+import { StandingOrders } from './StandingOrders';
+import { ContactManifest, TargetPanel } from './TargetPanel';
+import { deploymentReason, freightReason } from './VehicleCommands';
+import { copy, format, unitNames } from './copy';
+import { commandLock, contactLocks, cycleGroup, firingBand, scopeGroups, strikeCandidates } from './tactics';
+import { mergeReports } from './useDefense';
+
+const noop = () => undefined;
+const controls = { busy: false, send: noop, confirm: noop };
+const site = { x: 10, y: 0 };
+const ops: CombatShip = {
+  ...site, id: 'alpha', name: 'Albatross', category: 'combat', size: 's',
+  status: 'idle', protected: false, hp: 43.33, maxHp: 60, fuel: 20, crew: 1,
+  anchored: false, occupied: false, upgrades: {}, accessories: [], bodyId: null,
+  containers: 0, used: 0, freight: [], installing: null, posture: 'respond', priority: 'focus',
+  retaliate: true, evade: false,
+  stats: combatStats({ category: 'combat', size: 's', crew: 1, fuel: 20, upgrades: {},
+    externalObs: false, anchored: false }),
+};
+const sight: ShipContact = {
+  ...site, id: 'omega', ownerName: 'Visitor', name: 'Icarus', category: 'cargo',
+  size: 'm', status: 'hovering', protected: false, tier: 0,
+};
+const board: CombatBoard = {
+  nowMs: 200, timeScale: 100, shieldUntil: 100, shieldVoided: false, primary: site,
+  receivedToday: 0, militaryAuthority: false, ships: [ops], contacts: [sight], worlds: [],
+  targets: [], operations: [], dumping: [],
+};
+const vehicle: GroundVehicle = {
+  id: 'ion', name: 'Sovereign', own: true, key: 'turret_light', level: 1, size: 's',
+  hp: 150, status: 'stored', powered: false, transitionAt: null, serviceAt: null,
+  warehouse: true, posture: 'respond', priority: 'focus',
+};
+const line: GroundLine = {
+  id: 'line', workforce: 10, optimal: 10, runPct: 100, level: 1, durationMs: 36000, jobs: [],
+};
+const card: GroundCard = { key: 'turret_light', unlocked: true, available: true, missing: [] };
+const world: GroundWorld = {
+  ...site, id: 'ground', name: 'Cradle', own: true, siege: false, nowMs: 100, timeScale: 100,
+  canInstall: true, sanctuary: false, military: true, bindUntil: null, graceUntil: null,
+  capacity: { s: 8, m: 6, l: 2 }, stored: { s: 1, m: 0, l: 0 }, slots: 24,
+  occupied: 0, transitions: 0, units: [vehicle], cards: [card], lines: [line], structures: [],
+  supplies: { ore: 500, steel_l: 500, steel_h: 500, fuel_cells: 500 }, visitors: [sight],
+};
+
+describe('Defense · contact instruments', () => {
+  it('plots true positions, cycles coincident ships without omitting one and clips the outer boundary', () => {
+    const next = { ...sight, id: 'next', x: site.x + 0.02 };
+    const edge = { ...sight, id: 'edge', x: site.x + COMBAT.baseRadiusPc };
+    const far = { ...edge, id: 'far', x: edge.x + 0.01 };
+    const contacts = [sight,next,edge,far];
+    const groups = scopeGroups(ops,contacts,COMBAT.baseRadiusPc);
+    expect(groups).toHaveLength(2);
+    expect(groups[1]).toMatchObject({ x: 1, y: 0 });
+    expect(cycleGroup(groups[0]!)).toBe(sight);
+    expect(cycleGroup(groups[0]!,sight.id)).toBe(next);
+    expect(cycleGroup(groups[0]!,next.id)).toBe(sight);
+    const markup = render(<Scope ship={ops} contacts={contacts} selected={sight} select={noop} />);
+    expect(markup).toContain('aria-label="' + copy.radar + '"');
+    expect(markup).toContain('aria-pressed="true"');
+    expect(markup).toContain('Cycle contacts');
+    expect(markup).toContain('hull-combat_s.webp');
+    expect(markup).toContain('3 / 4');
+  });
+
+  it('keeps projected contact data distinct between local, movement and strategic grades', () => {
+    const low = render(<ContactManifest contact={sight} />);
+    expect(low).not.toContain(copy.destination);
+    expect(low).not.toContain(copy.flight);
+    expect(low).not.toContain(copy.harvesting);
+    const high = render(<ContactManifest contact={{ ...sight, tier: 3, heading: site, destination: site,
+      manifest: { cargo: { ore: 7 }, items: ['harvest_rig'], accessories: ['trim_vanes'], upgrades: { obs: 3 },
+        hp: 7.5, maxHp: 60, harvesting: true, units: [{ key: 'tank_ground', level: 2 }] } }} />);
+    for (const token of [copy.destination, copy.flight, copy.harvesting, 'gear-obs_l3.webp', 'unit-tank_ground-2.webp',
+      'resource-ore.webp', 'gear-trim_vanes.webp', 'gear-harvest_rig.webp', '7.5 / 60 HP']) expect(high).toContain(token);
+    expect(render(<HullArt ship={{ ...sight, category: 'probe', size: null, probeLevel: 3 }} />)).toContain('hull-probe_3.webp');
+  });
+
+  it('shows ship condition, unsupported fire, shield status and hails while explicitly locking a protected target', () => {
+    const selected = { ...sight, protected: true };
+    const markup = render(<TargetPanel board={board} ship={ops} selected={selected} contacts={[selected]}
+      select={noop} ground={false} openGround={noop} controls={controls} />);
+    expect(markup).toContain('hull-cargo_m.webp');
+    expect(markup).toContain(copy.protectedTarget);
+    expect(markup).toContain('Hail ship');
+    expect(markup.match(/disabled=""/g)).toHaveLength(2);
+    expect(render(<ShipReadings ship={ops} />)).toContain(copy.fighterPenalty);
+    expect(render(<AccountDefense board={board} />)).toContain(copy.shieldExpired);
+    const roster = render(<ShipRoster ships={[ops]} selected={ops} choose={noop} />);
+    expect(roster).toContain('role="meter"');
+    expect(roster).toContain('aria-valuenow="43.33"');
+  });
+
+  it('restricts operational groups and distinguishes contact and boarding reach without inferring hidden fuel', () => {
+    expect(contactLocks(ops,sight)).toMatchObject({ fire: null, board: null });
+    expect(contactLocks(ops,{ ...sight, x: site.x + 1 }).board).toBe(copy.boardRange);
+    expect(contactLocks(ops,{ ...sight, category: 'probe' }).board).toBe(copy.boardImpossible);
+    expect(contactLocks(ops,{ ...sight, status: 'transit' }).board).toBe(copy.noBoard);
+    expect(contactLocks(ops,{ ...sight, x: 100 }).fire).toBe(copy.outOfRange);
+    expect(commandLock({ ...ops, crew: 0 })).toBe(format.resupply(1));
+    expect(commandLock({ ...ops, anchored: true })).toBe(copy.anchored);
+    const helper = { ...ops, id: 'partner', status: 'hovering', bodyId: world.id };
+    const team = [ops,helper,{ ...helper,id: 'out', x: 300 }, { ...helper,id: 'dock',status: 'docked' }];
+    expect(strikeCandidates(team, ops, sight)).toEqual([helper]);
+    expect(strikeCandidates(team, ops, { ...world, ownerName: 'Guest', raidLock: null, occupyLock: null })).toEqual([helper]);
+  });
+
+  it('reserves offensive orders for armed hulls and warns about irreversible confirmation', () => {
+    const noncombat = render(<StandingOrders subject={{ ship: { ...ops, category: 'cargo' } }} controls={controls} />);
+    expect(noncombat).toContain(copy.automatic);
+    expect(noncombat).not.toContain(copy.returnFire);
+    expect(render(<StandingOrders subject={{ ship: ops }} controls={controls} />)).toContain(copy.returnFire);
+    const dialog = render(<Confirmation cancel={noop} accept={noop} pending={{
+      target: 'Icarus', heading: copy.engage, detail: copy.attackCost, order: { action: 'attack', shipIds: [], targetId: 'target' },
+    }} />);
+    expect(dialog).toContain('role="dialog"');
+    expect(dialog).toContain('aria-modal="true"');
+    expect(dialog).toContain(copy.attackCost);
+    expect(dialog).toContain(copy.cancel);
+  });
+
+  it('mounts the hovering large-hull controls with compatible stock and no passenger freight', () => {
+    const vessel: CombatShip = { ...ops, size: 'l', status: 'hovering', accessories: ['trim_vanes'],
+      refit: { bodyId: world.id, name: world.name, items: [{ key: 'weapon_l3', count: 2 }, { key: 'colonizer', count: 1 }] } };
+    const result = render(<Refit ship={vessel} controls={controls} siege={false} />);
+    expect(result).toContain(copy.refit);
+    expect(result).toContain('gear-weapon_l3.webp');
+    expect(result).toContain('gear-trim_vanes.webp');
+    expect(result).not.toContain('gear-colonizer.webp');
+    expect(render(<Refit ship={vessel} controls={controls} siege />)).toContain(copy.siegeHint);
+  });
+});
+
+describe('Defense · garrison', () => {
+  it('renders every real variant from the same inventory and uses its unlock price before its build price', () => {
+    for (const key of ALL_UNIT_KEYS) {
+      const current = { ...card, key };
+      for (let level = 1; level <= UNITS[key].levels; level++) {
+        const panel = render(<ProductionOrder world={{ ...world, cards: [current] }} variant={{ key, level }}
+          district={{ ...line,level: 3 }} choose={noop} controls={controls} />);
+        expect(panel).toContain('unit-' + key + '-' + level + '.webp');
+        expect(panel).toContain(unitNames[key]);
+        expect(panel).toContain(copy.build);
+        expect(productionCost({ ...current, unlocked: false }, level)).toEqual(UNITS[key].cardUnlockCost);
+        expect(productionReason(world,current,level,{ ...line, level: 3 })).toEqual(null);
+      }
+    }
+  });
+
+  it('distinguishes locks before committing a cost', () => {
+    expect(productionReason(world, { ...card, unlocked: false, available: false },1)).toBe(copy.noTech);
+    expect(productionReason({ ...world, military: false },card,1,line)).toBe(copy.noPolitics);
+    expect(productionReason(world,card,1)).toBe(copy.noDistrict);
+    expect(productionReason(world,card,2,line)).toBe(copy.levelBlocked);
+    expect(productionReason(world,card,1,{ ...line,durationMs:null })).toBe(copy.noStaff);
+    expect(productionReason({ ...world, supplies: {} },card,1,line)).toBe(copy.needStock);
+    expect(productionReason({ ...world,capacity:{ ...world.capacity,l:0 } },
+      { ...card, key:'cannon' },1,line)).toBe(copy.needSpace);
+  });
+
+  it('checks deployment capacity, siege, host and weighted freight', () => {
+    expect(deploymentReason({ ...world, siege:true },vehicle)).toBe(copy.siegeHint);
+    expect(deploymentReason({ ...world, occupied:world.slots },vehicle)).toBe(copy.needSlots);
+    expect(deploymentReason({ ...world, transitions:UNIT_INSTALL_CONCURRENCY },vehicle)).toBe(copy.noTeam);
+    expect(deploymentReason({ ...world, canInstall:false },vehicle)).toBe(copy.noRights);
+    const heavy: GroundVehicle = { ...vehicle, key:'cannon',size:'l' };
+    const n = unitStats(heavy.key,heavy.level).containers;
+    expect(freightReason(world,heavy,{ ...ops, containers:n })).toBeNull();
+    expect(freightReason(world,heavy,{ ...ops, containers:n, used:1 })).toBe(copy.noContainers);
+    expect(freightReason(world,{ ...heavy, status:'cargo' })).toBe(copy.noCarriers);
+    expect(firingBand(world,vehicle)).toEqual([sight]);
+    expect(firingBand(world,{ ...vehicle,key:'tank_ground' })).toEqual([]);
+  });
+});
+
+describe('Defense · reports', () => {
+  it('merges page boundaries without losing chronology or showing duplicate damage', () => {
+    const event: CombatReport = { id:'10', incident:'one', eventAt:100, kind:'round', title:'Intercept',
+      detail:'Hull hit', round: 2, hits:[{ source:'Alpha',target:'Omega',damage:7.25 }] };
+    const events = mergeReports([event],[{ ...event,id:'9',round:1 },{ ...event, title:'Obsolete' }]);
+    expect(events.map((e) => e.id)).toEqual(['10','9']);
+    const panel = render(<ReportDetail report={events[0]!} entries={events} choose={noop} />);
+    expect(panel).not.toContain('Obsolete');
+    expect(panel).toContain('7.25 HP');
+    expect(panel).toContain(copy.previous);
+    expect(panel).toContain('Omega');
+  });
+});

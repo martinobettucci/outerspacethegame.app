@@ -1,6 +1,8 @@
+/** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/§O6.2 | docs/DAT.md §14 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §1/§19 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P1 “Deterministic sim core” / “Unified game clock”; docs/GAME_BOOK.md §15; docs/DESIGN_GUIDE.md §1. */
 import { describe, expect, it } from 'vitest';
 import {
+  crossingTime,
   evalLazy,
   gameDaysToRealMs,
   rebase,
@@ -102,4 +104,21 @@ describe('horloge de jeu unifiée — TIME_SCALE accélère la simulation (DG §
     const dep = { amount: 10, ratePerDay: -5, asOfMs: 0 };
     expect(whenReaches(dep, 0, 3600)).toBeCloseTo(gameDaysToRealMs(2, 3600), 6);
   });
+});
+
+describe('Quantification des échéances (DAT §14)', () => {
+  for (const rate of [1, 60, 1440, 3600, 7200, 86400]) {
+    it(`ne déclenche jamais un franchissement trop tôt à ×${rate}`, () => {
+      const now = 1_772_411_260_970;
+      const stock = { amount: 0.075314, ratePerDay: -13.6, asOfMs: now };
+      const threshold = whenReaches(stock, 0, rate)!;
+      const due = crossingTime(threshold, now).getTime();
+      expect(due).toBeGreaterThan(now);
+      expect(due).toBeGreaterThanOrEqual(threshold);
+      expect(due - threshold).toBeLessThan(1);
+      expect(evalLazy(stock, due, rate, { min: 0 })).toBe(0);
+      expect(evalLazy(stock, due - 1, rate)).toBeGreaterThan(0);
+      expect(crossingTime(now, now).getTime()).toBe(now + 1);
+    });
+  }
 });

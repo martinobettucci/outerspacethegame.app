@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §12 | docs/DESIGN_GUIDE.md §8.1–8.4 | docs/OVERHAUL.md §O6.5 | docs/DAT.md §14 */
+/** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.2–§O6.5 | docs/DAT.md §14 | docs/GAME_BOOK.md §15/§22 | docs/DESIGN_GUIDE.md §1/§3.2/§10.4 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P3 “Star harvest & Starfall”; docs/GAME_BOOK.md §22; docs/DESIGN_GUIDE.md §8.8. */
 /**
  * Récolte stellaire (GB §22, DG §8.8) — le rig s'équipe à l'atelier, la
@@ -14,7 +16,7 @@
  */
 import {
   harvestYieldPerDay,
-  hoverIdleFuelUPerDay,
+  effectiveTankU,
   HULLS,
   type HullCategory,
   type HullSize,
@@ -22,9 +24,9 @@ import {
 import type pg from 'pg';
 import { enqueue } from '../sim/events.js';
 import { config } from '../config.js';
-import { evalLazy, whenReaches } from '../sim/lazy.js';
+import { crossingTime, evalLazy, whenReaches } from '../sim/lazy.js';
 import { CommandError } from './planets.js';
-import { evalShipFuel, rebaseShipDrain, rebaseShipHull, type ShipRow } from '../sim/shipDrain.js';
+import { shipFuelState, hoverFuelDue, evalShipFuel, rebaseShipDrain, rebaseShipHull, type ShipRow } from '../sim/shipDrain.js';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Row = Record<string, any>;
@@ -75,6 +77,9 @@ export async function settleStarHarvest(
   deltaRatePerDay: number,
 ): Promise<void> {
   const stock = evalStarFuel(star, nowMs);
+  // A new order, full tank or loss of the extractor cannot unspend the
+  // last unit or erase an overdue explosion.
+  if(stock<=0&&Number(star.star_fuel_rate_u_per_day)<0&&deltaRatePerDay!==0)return;
   const rate = Number(star.star_fuel_rate_u_per_day ?? 0) + deltaRatePerDay;
   const clamped = Math.abs(rate) < 1e-9 ? 0 : rate;
   await client.query(
@@ -92,7 +97,7 @@ export async function settleStarHarvest(
   if (clamped < 0) {
     const at = whenReaches({ amount: stock, ratePerDay: clamped, asOfMs: nowMs }, 0, config.TIME_SCALE);
     if (at !== null) {
-      await enqueue(client, 'star_supernova', new Date(at), { bodyId: star.id });
+      await enqueue(client, 'star_supernova', crossingTime(at,nowMs), { bodyId: star.id });
     }
   }
 }
@@ -124,6 +129,9 @@ export async function startHarvest(
         'La récolte se fait immobile dans le vide (statut idle)',
       );
     }
+    if(ship.follow_ship_id||ship.transfer_target_id||(
+      await client.query('SELECT 1 FROM ships WHERE transfer_target_id=$1 LIMIT 1',[ship.id])
+    ).rowCount)throw new CommandError('not_available','Disconnect the fuel line first.');
     if (ship.harvesting_star_id) {
       throw new CommandError('not_available', 'Récolte déjà en cours');
     }
@@ -146,7 +154,7 @@ export async function startHarvest(
       );
     }
     const netPerDay =
-      yieldPerDay - hoverIdleFuelUPerDay(ship.hull_category, ship.hull_size);
+      yieldPerDay - await hoverFuelDue(client,ship);
     if (netPerDay <= 0) {
       throw new CommandError(
         'not_available',
@@ -181,7 +189,7 @@ export async function startHarvest(
       config.TIME_SCALE,
     );
     if (fullAt !== null) {
-      await enqueue(client, 'harvest_full', new Date(fullAt), { shipId });
+      await enqueue(client, 'harvest_full', crossingTime(fullAt,nowMs), { shipId });
     }
     // Étoile : Σ rendements BRUTS (le drawdown ignore l'entretien).
     await settleStarHarvest(client, star, nowMs, -yieldPerDay);
@@ -237,9 +245,39 @@ export async function releaseHarvest(
   client: pg.PoolClient,
   ship: ShipRow,
   nowMs: number,
+  cause:'command'|'event'='command',
 ): Promise<void> {
   const starId = ship.harvesting_star_id as string | null;
   if (!starId) return;
+  const { rows: stars } = await client.query(
+    `SELECT * FROM bodies WHERE id = $1 AND body_type = 'star' FOR UPDATE`,
+    [starId],
+  );
+  // A command may beat the worker to a tank that became full earlier.
+  // Stop billing the star at the same millisecond as harvest_full. Resume
+  // idle drain from there, including the intervening unattended interval.
+  const asOfMs=new Date(ship.fuel_as_of).getTime();
+  const fullAt=whenReaches({
+    amount:shipFuelState(ship).units, ratePerDay:Number(ship.fuel_rate_u_per_day),asOfMs,
+  },shipTankU(ship),config.TIME_SCALE);
+  const endMs=fullAt==null?nowMs:Math.min(nowMs,crossingTime(fullAt,asOfMs).getTime());
+  const star=stars[0];
+  const yieldDue=star?harvestYieldPerDay(Math.hypot(ship.x-star.x,ship.y-star.y)):0;
+  // Another rig may already have joined or left after this crossing.
+  // Preserve its later anchor and correct only this rig's overrun.
+  const lastMs=star?.star_fuel_as_of?new Date(star.star_fuel_as_of).getTime():endMs;
+  const starMs=Math.max(endMs,lastMs);
+  if(star&&lastMs>endMs){
+    star.star_fuel_stock=evalLazy({
+      amount:Number(star.star_fuel_stock),ratePerDay:yieldDue,asOfMs:endMs,
+    },lastMs,config.TIME_SCALE);
+  }
+  if(star&&evalStarFuel(star,starMs)<=0&&Number(star.star_fuel_rate_u_per_day)<0){
+    if(cause==='event')return;
+    throw new CommandError('not_available','Awaiting telemetry. The scoop cannot disengage.');
+  }
+  const available=evalShipFuel(ship,endMs).units;
+  const bounded=Math.min(available,shipTankU(ship));
   await client.query(
     `DELETE FROM events
      WHERE processed_at IS NULL AND kind = 'harvest_full'
@@ -255,25 +293,16 @@ export async function releaseHarvest(
   await rebaseShipDrain(
     client,
     { ...ship, harvesting_star_id: null },
-    nowMs,
-    'tank',
+    endMs,
+    'tank',{setUnits:bounded},
   );
-  const { rows: stars } = await client.query(
-    `SELECT * FROM bodies WHERE id = $1 AND body_type = 'star' FOR UPDATE`,
-    [starId],
-  );
-  if (stars[0]) {
-    const d = Math.hypot(ship.x - stars[0].x, ship.y - stars[0].y);
-    await settleStarHarvest(client, stars[0], nowMs, harvestYieldPerDay(d));
-  }
+  if (star) await settleStarHarvest(client,star,starMs,yieldDue);
 }
 
 /** Capacité de réservoir de la coque (u). */
 function shipTankU(ship: Row): number {
-  return (
-    HULLS[`${ship.hull_category}_${ship.hull_size}` as `${HullCategory}_${HullSize}`]
-      ?.tankU ?? 0
-  );
+  const hull=HULLS[`${ship.hull_category}_${ship.hull_size}` as `${HullCategory}_${HullSize}`];
+  return effectiveTankU(hull?.tankU??0,ship.upgrades);
 }
 
 /** Instrumentation §15 : fixe le stock d'une étoile (bords replanifiés). */

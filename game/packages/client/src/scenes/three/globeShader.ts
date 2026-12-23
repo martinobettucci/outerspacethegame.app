@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1 | docs/ASSET_PIPELINE.md §10.5 | docs/DESIGN_SYSTEM_APP.md §14.7–§14.8 | docs/DESIGN_GUIDE.md §3.2-v2 | docs/MANUAL_PLAN.md §4 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 /** The projected radius determines which octaves are visible. The derivative
  * of the height field supplies slope normals, ice and local cloud shadows. */
@@ -13,6 +14,8 @@ uniform float seed;
 uniform float pixelRadius;
 uniform int climate;
 uniform bool settled;
+uniform sampler2D cirrus;
+uniform bool hasCirrus;
 
 const vec3 SUN = vec3(2.42, 2.35, 2.22);
 
@@ -92,7 +95,19 @@ float clouds(vec3 p, float w) {
     f *= 2.03;
     a *= 0.5;
   }
-  return smoothstep(pCloudThr, pCloudThr + 0.30, s);
+  // Three planes keep the weather continuous through the poles. The
+  // mirrored edges, changing latitude and individually seeded shear hide
+  // the repeat even when a planet fills the viewport.
+  float low = smoothstep(pCloudThr, pCloudThr + 0.30, s);
+  if(!hasCirrus) return low;
+  vec3 axes = p * p; axes *= axes;
+  axes /= dot(axes,vec3(1.0));
+  vec3 uvw = p * (0.50 + gRnd.x * 0.30) + gRnd.zxy + gMorph*0.17;
+  uvw.xz += 0.032 * sin(uvw.yy * vec2(5.,7.) + gRnd.yz * 6.28);
+  vec3 high = vec3(texture2D(cirrus, uvw.zy).r,texture2D(cirrus, uvw.xz).r,texture2D(cirrus, uvw.xy).r);
+  float veil = smoothstep(0.008,0.82,dot(high,axes));
+  float rim = climate==1 ? .84 : climate==2 ? .18 : .58+.25*gRnd.z;
+  return 1.0-(1.0-low*rim)*(1.0-veil*(climate==2?.25:.92));
 }
 
 void setClimate() {
@@ -101,12 +116,12 @@ void setClimate() {
   pIceBlock = 0.95;
   cGlac = vec3(0.34, 0.58, 0.68);
   if (climate == 0) {
-    pSea = 0.06 + 0.22 * (r.x - 0.5); pIceLat = 0.84 + 0.08 * (r.y - 0.5);
-    pCloudThr = 0.49 + 0.06 * (r.z - 0.5); pThick = 0.020;
-    cDeep  = mix(vec3(0.006, 0.055, 0.050), vec3(0.006, 0.040, 0.060), r.y);
-    cShal  = vec3(0.030, 0.270, 0.235);
-    cLandA = mix(vec3(0.035, 0.095, 0.028), vec3(0.085, 0.105, 0.030), r.x);
-    cLandB = vec3(0.33, 0.24, 0.13);
+    pSea = 0.01 + 0.76 * (r.x - 0.5); pIceLat = 1.01 + 0.24 * (r.y - 0.5);
+    pCloudThr = 0.57 + 0.28 * (r.z - 0.5); pThick = 0.020;
+    cDeep  = mix(vec3(0.004, 0.065, 0.062), vec3(0.003, 0.014, 0.076), r.y);
+    cShal  = mix(vec3(0.020, 0.33, 0.21),vec3(.035,.156,.31),r.y);
+    cLandA = mix(vec3(0.014, 0.072, 0.031), vec3(0.109, 0.155, 0.052), r.z);
+    cLandB = mix(vec3(.095,.116,.039),vec3(.38,.213,.088),r.y);
     cRock  = vec3(0.17, 0.14, 0.11);
     cSnow  = vec3(0.86, 0.90, 0.94);
     cCloud = vec3(0.87, 0.87, 0.88);
@@ -164,7 +179,7 @@ void main() {
   gRnd = fract(seed * vec3(91.7, 47.3, 143.1) + vec3(0.17, 0.61, 0.37));
   gOff = 64.0 * fract(seed * vec3(97.31, 57.73, 33.17) + vec3(0.13, 0.51, 0.79));
 
-  float ph = time * (6.28318531 / 7200.0);
+  float ph = time * (6.28318531 / 5100.0) * (0.7+0.7*gRnd.y);
   gRot = vec2(cos(ph * 5.0), sin(ph * 5.0));
   gMorph = 0.30 * vec3(sin(ph * 9.0), cos(ph * 7.0), sin(ph * 13.0 + 1.0));
   setClimate();
@@ -208,7 +223,7 @@ void main() {
   vec3 water = mix(cDeep, cShal, exp(-11.0 * max(-e, 0.0)));
   vec3 alb = mix(water, ground, land);
 
-  float cold = lat + 0.5 * up * land + 0.22 * fine + 0.06 * wv.x;
+  float cold = lat + (climate==0?.24:.5) * up * land + 0.22 * fine + 0.06 * wv.x;
   float ice = smoothstep(pIceLat - 0.03 - w, pIceLat + 0.05 + w, cold);
   float blueIce = sat(0.65 * crack + 1.6 * ice * (1.0 - ice)
                       + 0.30 * (1.0 - smoothstep(-0.15, 0.0, e)) * pHasSea);

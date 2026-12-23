@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/§O6.2 | docs/DAT.md §14 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §1/§19 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P1 “Deterministic sim core”; docs/GAME_BOOK.md §15; docs/DESIGN_GUIDE.md §1. */
 /**
  * Intégration file d'événements : vraie base locale, vraies migrations
@@ -141,6 +142,24 @@ describe("file d'événements (DG §1)", () => {
       [ids],
     );
     expect(rows[0].n).toBe(20);
+  });
+
+  it("insère un événement intermédiaire et respecte l'annulation en cours de rattrapage", async () => {
+    const start = Date.now() - 3_000;
+    const seen: string[] = [];
+    await enqueue(pool, 'noop', new Date(start), { name: 'first' });
+    const removed = await enqueue(pool, 'noop', new Date(start + 500), { name: 'cancelled' });
+    await enqueue(pool, 'noop', new Date(start + 700), { name: 'third' });
+    const result = await processDueEvents(pool, {
+      noop: async (client, event) => {
+        seen.push(String(event.payload.name));
+        if (event.payload.name !== 'first') return;
+        await client.query('DELETE FROM events WHERE id=$1', [removed]);
+        await enqueue(client, 'noop', new Date(start + 100), { name: 'second' });
+      },
+    }, { nowMs: start + 800, batchSize: 10 });
+    expect(result).toEqual({ processed: 3, failed: 0 });
+    expect(seen).toEqual(['first', 'second', 'third']);
   });
 
   it('un kind sans handler reste en file et est signalé en échec', async () => {

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 /* @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P2 “Stats planète”/“Building catalog”; docs/DESIGN_SYSTEM_APP.md §5–§8. */
 /*
  * Luminous Silence — reusable planet-management surfaces.
@@ -709,6 +710,7 @@
   inset: 0 auto 0 0;
   display: grid;
   width: var(--card-spine);
+  grid-template-rows: 54px 1fr;
   place-items: center;
   overflow: hidden;
   color: var(--text-primary);
@@ -721,8 +723,12 @@
   transition: opacity 110ms ease;
 }
 
+.ls-card-dock[data-fan='true'] .ls-construction-card:not(:last-child) .ls-card-spine > img {
+  margin-top: 6px;
+  filter: drop-shadow(0 4px 7px #02050895);
+}
 .ls-card-dock[data-fan='true'] .ls-construction-card:not(:last-child) .ls-card-spine > span {
-  max-height: 205px;
+  max-height: 160px;
   overflow: hidden;
   font-family: var(--font-mono);
   font-size: 10px;
@@ -820,9 +826,9 @@
   z-index: 1;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  object-position: center 42%;
-  image-rendering: pixelated;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 6px #000c);
+  padding: 5px 8px;
   transition: transform 240ms ease, opacity 170ms ease, filter 170ms ease;
 }
 

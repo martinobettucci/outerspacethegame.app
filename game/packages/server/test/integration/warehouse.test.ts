@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–7 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P3 “Vehicle warehouse” and §P4 “Manual channel”; docs/GAME_BOOK.md §9; docs/DESIGN_GUIDE.md §3.3b/§6. */
 /**
  * Intégration entrepôt de véhicules (GB §9, DG §6 round 6) sur vraie base :
@@ -91,8 +92,7 @@ beforeAll(async () => {
   pilotId = a.spawn.pilotNpcId;
   other = b.playerId;
   otherStarter = b.spawn.starterPlanetId;
-  // Le pilote embarque sur le hauler (vraie commande, à quai).
-  await assignCrew(pool, owner, cargo, pilotId);
+  expect((await npc(pilotId)).bound_host_id).toBe(cargo);
 });
 
 afterAll(async () => {

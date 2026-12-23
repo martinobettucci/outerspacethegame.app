@@ -1,4 +1,6 @@
+/** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O2 | docs/DESIGN_SYSTEM_APP.md §14.9 | docs/GAME_BOOK.md §4 | docs/MANUAL_PLAN.md §4 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P3 “Galaxy map”/“Telescope intel”/“Sondes v3”; docs/GAME_BOOK.md §2/§4/§20; docs/DESIGN_GUIDE.md §2/§4.1; docs/MASTER_PLAN.md §W4. */
+/** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §2–§3 | docs/DESIGN_GUIDE.md §4.1/§15 | docs/MANUAL_PLAN.md §5. */
 /**
  * Visibilité & brouillard de guerre — GAMEBOOK §4.
  * Scope = union des cercles par planète possédée :
@@ -12,9 +14,12 @@ import {
   starFieldRadiusPc,
   surveyIntelCap,
   normalizeDemographicCounters,
+  BASE_SKY_PC, TELESCOPE_SCOPE_PC_PER_LEVEL,
   planetTechAvailability,
   projectPlanetIntel,
   starIsFlaring,
+  INTEL_TIER_STRATEGIC,
+  type FactionBanner,
   type IntelTier,
   type PlanetIntel,
 } from '@atg/shared';
@@ -23,47 +28,17 @@ import type pg from 'pg';
 import { config } from '../config.js';
 import { evalLazy, whenReaches } from '../sim/lazy.js';
 import { CommandError, governingArchetypes } from './planets.js';
+import { asBanner } from './diplomacyCore.js';
 
-export const BASE_SKY_PC = 60;
-export const TELESCOPE_SCOPE_PC_PER_LEVEL = 200;
+export { BASE_SKY_PC, TELESCOPE_SCOPE_PC_PER_LEVEL };
 /** Rayon de scan d'une sonde arrivée / d'un vaisseau (pc). [TUNE-GAP] */
 export const PROBE_SCAN_PC = 60;
 export const SHIP_SCAN_PC = 20;
 
-export interface VisibleBody {
-  id: string;
-  bodyType: 'planet' | 'star' | 'black_hole';
-  name: string;
-  x: number;
-  y: number;
-  size: string | null;
-  climate: string | null;
-  quality: string | null;
-  ownerId: string | null;
-  ownerName: string | null;
-  isStarter: boolean;
-  starClass: string | null;
-  starFuelType: string | null;
-  owned: boolean;
-  /** Étoile en flare (≤ 5 % du stock initial — GB §22). */
-  flaring: boolean;
-  /** Monde annihilé par supernova (cendre — jamais recolonisable). */
-  annihilated: boolean;
-  /** W5 : rayon du champ climatique d'une étoile (pc), sinon null. */
-  starFieldPc: number | null;
-}
-
-/**
- * Corps visibles par un joueur. Les champs cachés (stock d'étoile…) ne
- * sortent JAMAIS d'ici ; le détail par paliers vit dans bodyIntel (chunk Q).
- */
-export async function visibleBodies(
-  pool: pg.Pool,
-  playerId: string,
-): Promise<VisibleBody[]> {
-  const { rows } = await pool.query(
-    `
-    WITH scopes AS (
+/** Single sight footprint for planets, nearby hazards, wrecks and gates.
+ * The sixth parameter excludes borrowed optics when licensing a report.
+ * A direct world share is handled separately, it never projects a radius. */
+export const sightScopes = `WITH scopes AS (
       SELECT b.x, b.y,
              $2::float + COALESCE((
                SELECT max($3::float * t.level)
@@ -73,6 +48,11 @@ export async function visibleBodies(
              ), 0) AS radius
       FROM bodies b
       WHERE b.owner_id = $1
+      UNION ALL
+      SELECT b.x,b.y,$2::float + $3::float * t.level
+        FROM active_planet_shares sh JOIN bodies b ON b.id=sh.body_id
+        JOIN buildings t ON t.id=sh.telescope_id
+       WHERE NOT $6::boolean AND sh.guest_id=$1 AND sh.kind='telescope'
       UNION ALL
       -- Sondes et vaisseaux hors transit : vision locale (GB §4 —
       -- « on découvre en y allant ou par sonde »). W4 (2026-07-21) :
@@ -105,24 +85,75 @@ export async function visibleBodies(
       WHERE s.owner_id = $1 AND s.status = 'transit'
         AND s.hull_category = 'probe' AND COALESCE(s.probe_level, 1) >= 2
         AND s.departed_at IS NOT NULL AND s.arrives_at IS NOT NULL
-    )
+    )`;
+
+export interface VisibleBody {
+  id: string;
+  bodyType: 'planet' | 'star' | 'black_hole';
+  name: string;
+  x: number;
+  y: number;
+  size: string | null;
+  climate: string | null;
+  quality: string | null;
+  ownerId: string | null;
+  ownerName: string | null;
+  isStarter: boolean;
+  starClass: string | null;
+  starFuelType: string | null;
+  owned: boolean;
+  banner: FactionBanner | null;
+  ally: boolean;
+  shared: boolean;
+  /** Étoile en flare (≤ 5 % du stock initial — GB §22). */
+  flaring: boolean;
+  /** Monde annihilé par supernova (cendre — jamais recolonisable). */
+  annihilated: boolean;
+  /** W5 : rayon du champ climatique d'une étoile (pc), sinon null. */
+  starFieldPc: number | null;
+}
+
+/**
+ * Corps visibles par un joueur. Les champs cachés (stock d'étoile…) ne
+ * sortent JAMAIS d'ici ; le détail par paliers vit dans bodyIntel (chunk Q).
+ */
+export async function visibleBodies(
+  pool: pg.Pool | pg.PoolClient,
+  playerId: string,
+  options: { ownSourcesOnly?: boolean } = {},
+): Promise<VisibleBody[]> {
+  const { rows } = await pool.query(
+    `
+    ${sightScopes}
     SELECT DISTINCT ON (b.id)
            b.id, b.body_type, b.name, b.x, b.y, b.size, b.climate, b.quality,
            b.owner_id, p.display_name AS owner_name, b.is_starter,
+           to_jsonb(banner) AS banner, direct.id IS NOT NULL AS shared,
+           b.owner_id <> $1 AND NOT COALESCE(permit.banned,false)
+             AND war.player_a IS NULL AND (COALESCE(permit.ally,false)
+               OR (banner.retired_until IS NULL AND banner.id=mine.id)) AS ally,
            b.star_class, b.star_fuel_type, b.r_nova,
            b.star_fuel_stock, b.star_fuel_rate_u_per_day, b.star_fuel_as_of,
            b.star_fuel_initial,
            (b.config->>'annihilated') IS NOT NULL AS annihilated
     FROM bodies b
     LEFT JOIN players p ON p.id = b.owner_id
-    WHERE b.owner_id = $1
+    LEFT JOIN faction_banners banner ON banner.player_id=b.owner_id
+    LEFT JOIN faction_banners mine ON mine.player_id=$1 AND mine.retired_until IS NULL
+    LEFT JOIN planet_permits permit ON permit.body_id=b.id AND permit.guest_id=$1
+    LEFT JOIN hostilities war ON war.player_a=LEAST(b.owner_id,$1::uuid)
+                            AND war.player_b=GREATEST(b.owner_id,$1::uuid)
+    LEFT JOIN active_planet_shares direct ON NOT $6::boolean AND direct.body_id=b.id
+      AND direct.guest_id=$1 AND direct.kind='planet'
+    WHERE b.owner_id = $1 OR direct.id IS NOT NULL
        OR EXISTS (
             SELECT 1 FROM scopes s
             WHERE (b.x - s.x)^2 + (b.y - s.y)^2 <= s.radius^2
           )
     ORDER BY b.id
     `,
-    [playerId, BASE_SKY_PC, TELESCOPE_SCOPE_PC_PER_LEVEL, PROBE_SCAN_PC, SHIP_SCAN_PC],
+    [playerId, BASE_SKY_PC, TELESCOPE_SCOPE_PC_PER_LEVEL, PROBE_SCAN_PC, SHIP_SCAN_PC,
+      !!options.ownSourcesOnly],
   );
   return rows.map((r) => ({
     id: r.id,
@@ -138,6 +169,9 @@ export async function visibleBodies(
     quality: r.owner_id === playerId ? r.quality : null,
     ownerId: r.owner_id,
     ownerName: r.owner_name,
+    banner: asBanner(r.banner),
+    ally: !!r.ally,
+    shared: !!r.shared,
     isStarter: r.is_starter,
     starClass: r.star_class,
     starFuelType: r.star_fuel_type,
@@ -167,10 +201,11 @@ export async function visibleBodies(
  * recettes, workforce, config) n'est jamais de l'intel, même à L4.
  */
 export async function bodyIntel(
-  pool: pg.Pool,
+  pool: pg.Pool | pg.PoolClient,
   playerId: string,
   bodyId: string,
   nowMs: number,
+  options: { ownSourcesOnly?: boolean } = {},
 ): Promise<PlanetIntel> {
   const { rows: bodies } = await pool.query(
     `SELECT b.*, p.display_name AS owner_name
@@ -193,7 +228,7 @@ export async function bodyIntel(
   // apporte son MEILLEUR télescope actif ([TUNE-GAP] indice = meilleur
   // instrument) et son caractère scientifique (gouvernance).
   const { rows: sourceRows } = await pool.query(
-    `SELECT w.id,
+    `SELECT w.id,w.owner_id,
             (SELECT max(t.level) FROM buildings t
              WHERE t.body_id = w.id AND t.key = 'telescope'
                AND t.status = 'active') AS best_level,
@@ -202,8 +237,12 @@ export async function bodyIntel(
              WHERE t.body_id = w.id AND t.key = 'telescope'
                AND t.status = 'active'), 0) AS radius,
             sqrt((w.x - $5::float)^2 + (w.y - $6::float)^2) AS distance
-     FROM bodies w WHERE w.owner_id = $1 AND w.id <> $2`,
-    [playerId, bodyId, BASE_SKY_PC, TELESCOPE_SCOPE_PC_PER_LEVEL, body.x, body.y],
+     FROM bodies w WHERE (w.owner_id = $1 AND w.id <> $2)
+       OR (NOT $7::boolean AND EXISTS (
+         SELECT 1 FROM active_planet_shares s WHERE s.guest_id=$1
+           AND s.body_id=w.id AND s.kind='telescope'))`,
+    [playerId, bodyId, BASE_SKY_PC, TELESCOPE_SCOPE_PC_PER_LEVEL, body.x, body.y,
+      !!options.ownSourcesOnly],
   );
   const sources: { telescopeLevel: 1 | 2 | 3; scientificSource: boolean }[] = [];
   let visible = false;
@@ -212,7 +251,7 @@ export async function bodyIntel(
     visible = true;
     const level = Number(w.best_level ?? 0);
     if (level >= 1) {
-      const archetypes = await governingArchetypes(pool, w.id, playerId);
+      const archetypes = await governingArchetypes(pool, w.id, w.owner_id);
       sources.push({
         telescopeLevel: Math.min(3, level) as 1 | 2 | 3,
         scientificSource: archetypes.includes('scientific'),
@@ -222,13 +261,18 @@ export async function bodyIntel(
   // Présence propre : vaisseau à portée de scan ⇒ visible ; sonde à
   // portée ⇒ deep sight [TUNE-GAP].
   const { rows: presenceRows } = await pool.query(
-    `SELECT hull_category, accessories FROM ships
+    `SELECT hull_category, accessories, probe_level,
+            (x - $2::float)^2 + (y - $3::float)^2 <= $4::float^2 AS on_site FROM ships
      WHERE owner_id = $1 AND status IN ('hovering', 'idle', 'docked', 'stranded')
        AND (x - $2::float)^2 + (y - $3::float)^2 <=
-           (CASE WHEN hull_category = 'probe' THEN $4::float ELSE $5::float END)^2`,
-    [playerId, body.x, body.y, PROBE_SCAN_PC, SHIP_SCAN_PC],
+           (CASE WHEN hull_category = 'probe' AND COALESCE(probe_level,1) >= 2 THEN $6::float
+                 WHEN hull_category = 'probe' THEN $4::float
+                 WHEN accessories @> '["signal_mirror_enhanced"]'::jsonb THEN 100
+                 WHEN accessories @> '["signal_mirror"]'::jsonb THEN 60
+                 ELSE $5::float END)^2`,
+    [playerId, body.x, body.y, PROBE_SCAN_PC, SHIP_SCAN_PC, BASE_SKY_PC + TELESCOPE_SCOPE_PC_PER_LEVEL],
   );
-  const probeOnSite = presenceRows.some((r) => r.hull_category === 'probe');
+  const probeOnSite = presenceRows.some((r) => r.hull_category === 'probe' && r.on_site);
   // W9d survey_suite : +1 palier d'intel en présence, plafonné L2/L3.
   const surveyCap = presenceRows.reduce((cap, r) => {
     const c = surveyIntelCap(Array.isArray(r.accessories) ? r.accessories : []);
@@ -240,9 +284,12 @@ export async function bodyIntel(
   // W9e deep_scan_pulse : un instantané PERSISTÉ fixe un PLANCHER de
   // palier (v1 : la connaissance acquise ne se périme pas — annoncé).
   const { rows: snapshotRows } = await pool.query(
-    `SELECT tier FROM player_body_intel
-     WHERE player_id = $1 AND body_id = $2`,
-    [playerId, bodyId],
+    `SELECT GREATEST(
+       COALESCE((SELECT tier FROM player_body_intel WHERE player_id=$1 AND body_id=$2),0),
+       CASE WHEN NOT $3::boolean AND EXISTS (SELECT 1 FROM active_planet_shares
+         WHERE guest_id=$1 AND body_id=$2 AND kind='planet') THEN $4::int ELSE 0 END
+     ) AS tier`,
+    [playerId, bodyId, !!options.ownSourcesOnly, INTEL_TIER_STRATEGIC],
   );
   const snapshotFloor = Number(snapshotRows[0]?.tier ?? 0);
   const tier =
@@ -324,6 +371,12 @@ export async function bodyIntel(
     };
   });
   const availability = planetTechAvailability(body.seed);
+  const defenseCount = tier >= INTEL_TIER_STRATEGIC
+    ? (await pool.query(
+        `SELECT count(*)::int AS n FROM ground_units WHERE body_id=$1 AND status='installed' AND powered`,
+        [bodyId],
+      )).rows[0]?.n ?? 0
+    : 0;
 
   return projectPlanetIntel(tier as IntelTier, {
     id: body.id,
@@ -340,6 +393,7 @@ export async function bodyIntel(
     tilesUsed: buildingRows.filter((b) => b.tile_index !== null).length,
     population: Number(body.population ?? 0),
     spaceportOpen,
+    defenseCount,
     marketPairs,
     innateOffers,
     buildings: buildingRows.map((b) => ({

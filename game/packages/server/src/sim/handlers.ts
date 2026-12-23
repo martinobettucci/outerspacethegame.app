@@ -1,3 +1,26 @@
+/** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10–10.1 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17 | docs/MANUAL_PLAN.md §10 */
+/** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §2–5/§9 | docs/FLIGHT.md §14 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §7 */
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.5 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
+import { armourAt } from '@atg/shared';
+import {serveGuests,leaveWreck} from './guestLedger.js';
+import {formation,arriveInFormation,wakeCarrier} from './convoy.js';
+/** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.7 | docs/MASTER_PLAN.md §W7 | docs/COMBAT.md §6 | docs/DESIGN_GUIDE.md §5 */
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §12 | docs/DESIGN_GUIDE.md §8.1–8.4 | docs/OVERHAUL.md §O6.5 | docs/DAT.md §14 */
+/** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.2–§O6.5 | docs/DAT.md §14 | docs/GAME_BOOK.md §15/§22 | docs/DESIGN_GUIDE.md §1/§3.2/§10.4 */
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
+/** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–3 | docs/DAT.md §14 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §1/§19 */
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–9 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
+import { canSettleStarter, deferSiegeEvent, shipBusy } from '../services/combatRules.js';
+import { convertExpedition, expeditionCrew, validExpedition } from '../services/settlement.js';
+import { destroyShip,separateHull } from '../services/combatDamage.js';
+import { abandonGround } from '../services/combatGround.js';
+import { contactAtRest, planCombatPath } from '../services/combatWatch.js';
+import { combatHandlers } from './combat.js';
+/** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §4.1/8.1 | docs/MASTER_PLAN.md §W9a */
+import { carrierItemSpace, groundItemSpace } from '../services/itemStorage.js';
+import { addStoredItem } from '../services/exchangeManifest.js';
+import { onExchangeClose, exchangeEscrowBundles, voidExchangeAtPlanet, voidExchangeBuilding } from '../services/exchange.js';
+/** @spec docs/BACKLOG.md#O3 | docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/EXCHANGE.md §1–§6 | docs/DIPLOMACY.md §1–§6 | docs/DAT.md §13 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P1 “Deterministic sim core” and implemented §P2–§P4 event-backed units; docs/MASTER_PLAN.md §W8; docs/GAME_BOOK.md §10/§15; docs/DESIGN_GUIDE.md §1/§3.2-v2. */
 /**
  * Handlers d'événements de simulation. Chaque handler est idempotent
@@ -13,6 +36,7 @@ import {
   CLAIM_RADIUS_PC,
   CLOCK_DAYS,
   clockDeathsPerDay,
+  canColonizeBody,
   COLONY_SEED_STOCK,
   FOOD_RESOURCES,
   CRUSADER,
@@ -20,29 +44,20 @@ import {
   crusaderMigrants,
   isCrusader,
   DISASSEMBLE_REFUND_FRACTION,
-  itemCapacity,
   GROWTH_EFF_NEUTRAL,
   growthModulator,
   NATALITY_BY_RESIDENTIAL,
   OXYGEN_PER_1000_PER_DAY,
   POP_NEEDS_PER_1000_PER_DAY,
   weightedHeads,
-  hoverIdleFuelUPerDay,
+  survivalDrainMult,
   GEAR,
-  engineSpeedMult,
   hasFullMedicineSupply,
-  HULL_WEAR_FLOOR_HP,
-  HULL_WEAR_FRACTION_PER_DAY,
   HULLS,
   illnessDeathsPerDay,
-  PROBE,
-  segmentCircleCrossingPc,
   SHIELD_KINDS,
-  shieldForStarField,
-  starFieldRadiusPc,
   illnessDeltaV2,
   isAmmSlot,
-  JUNK_CARCASS_T,
   normalizeDemographicCounters,
   overcapDeathsPerDay,
   popCap,
@@ -61,19 +76,21 @@ import {
 import type pg from 'pg';
 import { config } from '../config.js';
 import { aggregateCensus } from './census.js';
-import { enqueue, type EventHandler } from './events.js';
-import { gameDaysToRealMs, whenReaches } from './lazy.js';
+import { enqueue, type EventHandler, type GameEvent } from './events.js';
+import { crossingTime,gameDaysToRealMs, whenReaches } from './lazy.js';
 import { recomputePlanetRates } from './rebase.js';
 import { populationIndicators } from './population.js';
 import { extinguishPlanet } from './extinction.js';
 import { evalStarFuel, releaseHarvest } from '../services/harvest.js';
-import { depositJunkAt } from '../services/junk.js';
 import { runAutoTrade, scheduleAutoTradeCheck } from '../services/hoverTrade.js';
-import { settleAnchorTransfer, shipPosition } from '../services/ships.js';
+import { CommandError } from '../services/planets.js';
+import { dispatchFlight, settleAnchorTransfer, shipPosition } from '../services/ships.js';
 import { maybeGrantFreeColonizer } from '../services/planets.js';
 import { settleConversion } from '../services/conversions.js';
-import { payStep, payStepAboard, WORK_ORDER_RETRY_HOURS } from '../services/workOrders.js';
-import { evalShipFuel, evalShipHull, evalShipSurvival, rebaseShipDrain, rebaseShipHull, rebaseShipSurvival, shipMaxHp } from './shipDrain.js';
+import { pickL3Factory,orderMaterials,payStep, payStepAboard, WORK_ORDER_RETRY_HOURS } from '../services/workOrders.js';
+import {refreshOrbit} from '../services/lifeSupport.js';
+import { evaluatedSlots, shipFuelState,selectFuelReserve, hoverFuelDue, storeSnapshot, cryoStasisActive } from './shipDrain.js';
+import { evalShipFuel, evalShipSurvival, survivalDeadline, transitHullHp, rebaseShipDrain, rebaseShipHull, rebaseShipSurvival } from './shipDrain.js';
 
 /**
  * construction_complete { buildingId } — active un bâtiment échu puis
@@ -86,14 +103,23 @@ export const constructionComplete: EventHandler = async (client, event) => {
   // 20 arrondis de palier et peut différer de quelques ms de
   // l'indicatif completes_at.
   const { rows } = await client.query(
-    `UPDATE buildings
-       SET status = 'active', completes_at = NULL
-     WHERE id = $1 AND status = 'constructing'
+    `SELECT body_id,key,level,config->>'upgradeTo' AS next_level FROM buildings
+     WHERE id=$1 AND status='constructing'
        AND completes_at <= $2::timestamptz + interval '1 second'
-     RETURNING body_id, key`,
-    [buildingId, event.dueAt],
+       AND NOT EXISTS (SELECT 1 FROM work_orders w WHERE w.kind='building'
+                       AND w.payload->>'buildingId'=$1::uuid::text)
+     FOR UPDATE`,
+    [buildingId,event.dueAt],
   );
   if (rows[0]) {
+    const current=Number(rows[0].level);
+    const target=Number(rows[0].next_level)===current+1?current+1:current;
+    // Keep every HP lost in construction. NULL still means full armour.
+    await client.query(
+      `UPDATE buildings SET status='active',completes_at=NULL,level=$2,combat_hp=combat_hp+$3,
+         config=coalesce(config,'{}'::jsonb)-'upgradeTo',
+         condition_revision=condition_revision+CASE WHEN level=$2 THEN 0 ELSE 1 END
+       WHERE id=$1`,[buildingId,target,armourAt(target)-armourAt(current)]);
     await recomputePlanetRates(client, rows[0].body_id, event.dueAt.getTime());
     // Réforme colonisation 2026-07-24 (GB §19.3) : un spaceport qui s'active
     // peut compléter la condition du colonisateur offert (si colony_program est
@@ -189,6 +215,12 @@ export const shieldMorphComplete: EventHandler = async (client, event) => {
   }
 };
 
+async function producerExists(c:pg.PoolClient,p:Record<string,unknown>,bodyId:string){
+  if(!p.hostId)return true; // Pre-contract order or a mobile factory.
+  const {rowCount}=await c.query("SELECT 1 FROM buildings WHERE id=$1 AND body_id=$2 AND status<>'demolishing' FOR SHARE",[p.hostId,bodyId]);
+  return !!rowCount;
+}
+
 /**
  * item_fabricated { bodyId, itemKey } — fin de fabrication (W6) : la
  * ligne non-fongible naît en entrepôt. Exactement-une-fois par la
@@ -203,10 +235,10 @@ export const itemFabricated: EventHandler = async (client, event) => {
   const shipId = String(event.payload.shipId ?? '');
   if (!bodyId && shipId) {
     const { rows } = await client.query(
-      `SELECT crusader_items FROM ships WHERE id = $1 FOR UPDATE`,
+      `SELECT crusader_items,owner_id FROM ships WHERE id = $1 FOR UPDATE`,
       [shipId],
     );
-    if (!rows[0]) return;
+    if (!rows[0]?.owner_id || (event.payload.playerId && event.payload.playerId !== rows[0].owner_id)) return;
     const items = {
       ...((rows[0].crusader_items ?? {}) as Record<string, number>),
     };
@@ -217,7 +249,7 @@ export const itemFabricated: EventHandler = async (client, event) => {
     ]);
     return;
   }
-  if (!bodyId) return;
+  if (!bodyId||!await producerExists(client,event.payload,bodyId)) return;
   await client.query(
     `INSERT INTO planet_items (body_id, item_key) VALUES ($1, $2)`,
     [bodyId, itemKey],
@@ -246,6 +278,7 @@ export const itemInstalled: EventHandler = async (client, event) => {
   );
   const ship = rows[0];
   if (!ship) return;
+  if (await deferSiegeEvent(client, event, ship.docked_body_id ?? ship.hover_body_id ?? null)) return;
   if (def.kind === 'accessory') {
     const accessories: string[] = Array.isArray(ship.accessories)
       ? ship.accessories
@@ -287,8 +320,9 @@ export const itemInstalled: EventHandler = async (client, event) => {
  */
 export const workStep: EventHandler = async (client, event) => {
   const orderId = String(event.payload.orderId ?? '');
-  const stepMs = Number(event.payload.stepMs ?? 0);
-  if (!orderId || !stepMs) return;
+  const interval = Number(event.payload.stepMs);
+  if (!orderId || !Number.isFinite(interval) || interval <= 0) return;
+  const stepMs = Math.ceil(interval);
   const { rows } = await client.query(
     `SELECT * FROM work_orders WHERE id = $1 FOR UPDATE`,
     [orderId],
@@ -296,6 +330,24 @@ export const workStep: EventHandler = async (client, event) => {
   const order = rows[0];
   if (!order) return;
   const nowMs = event.dueAt.getTime();
+  if (event.payload.afterStep!=null && Number(event.payload.afterStep)!==Number(order.steps_done))return;
+  if(order.body_id){
+    // W7 predates the concrete stock key. Repair old unpaid orders in the
+    // same transaction as the first successful debit or retry.
+    if('crystal_any' in order.cost){
+      order.cost=await orderMaterials(client,order.body_id,order.cost);
+      await client.query('UPDATE work_orders SET cost=$2 WHERE id=$1',[orderId,order.cost]);
+    }
+    if(!order.factory_building_id){
+      const line=await pickL3Factory(client,order.body_id);
+      if(!line){
+        await enqueue(client,'work_step',new Date(nowMs+stepMs),{orderId,stepMs,afterStep:Number(order.steps_done)});
+        return;
+      }
+      await client.query('UPDATE work_orders SET factory_building_id=$2 WHERE id=$1',[orderId,line]);
+      order.factory_building_id=line;
+    }
+  }
   // FIFO par usine : un ordre plus ancien inachevé de la même usine
   // passe d'abord — ce palier se replanifie derrière lui.
   // W8e : à BORD (ship_id), FIFO strict par Crusader [interp annoncée].
@@ -303,15 +355,15 @@ export const workStep: EventHandler = async (client, event) => {
     const { rows: elder } = await client.query(
       order.ship_id
         ? `SELECT 1 FROM work_orders
-           WHERE ship_id = $1 AND created_at < $2 LIMIT 1`
+           WHERE ship_id = $1 AND (created_at,id) < (SELECT created_at,id FROM work_orders WHERE id=$2) LIMIT 1`
         : `SELECT 1 FROM work_orders
-           WHERE factory_building_id = $1 AND created_at < $2 LIMIT 1`,
-      [order.ship_id ?? order.factory_building_id, order.created_at],
+           WHERE factory_building_id = $1 AND (created_at,id) < (SELECT created_at,id FROM work_orders WHERE id=$2) LIMIT 1`,
+      [order.ship_id ?? order.factory_building_id, order.id],
     );
     if (elder[0]) {
       await enqueue(client, 'work_step', new Date(nowMs + stepMs), {
         orderId,
-        stepMs,
+        stepMs, afterStep:Number(order.steps_done),
       });
       return;
     }
@@ -341,7 +393,7 @@ export const workStep: EventHandler = async (client, event) => {
     );
     await enqueue(client, 'work_step', new Date(nowMs + stepMs), {
       orderId,
-      stepMs,
+      stepMs, afterStep:Number(order.steps_done),
     });
     return;
   }
@@ -369,7 +421,7 @@ export const workStep: EventHandler = async (client, event) => {
       for (const [resource, total] of Object.entries(
         order.cost as Record<string, number>,
       )) {
-        invested[resource] = (invested[resource] ?? 0) + (total as number) / 20;
+        invested[resource] = (invested[resource] ?? 0) + (total as number) / Number(order.steps_total);
       }
       config.investedPaid = invested;
       await client.query(`UPDATE buildings SET config = $2 WHERE id = $1`, [
@@ -397,7 +449,7 @@ export const workStep: EventHandler = async (client, event) => {
   );
   await enqueue(client, 'work_step', new Date(nowMs + stepMs), {
     orderId,
-    stepMs,
+    stepMs, afterStep:done,
   });
 };
 
@@ -435,37 +487,9 @@ export const crusaderDaily: EventHandler = async (client, event) => {
   const clocks = { ...((popState.clock_deadlines ?? {}) as Record<string, number>) };
   const stock = { ...((ship.crusader_stock ?? {}) as Record<string, number>) };
   const popBefore = pyr.children + pyr.actives + pyr.seniors;
-  if (popBefore <= 1e-9) return; // bord éteint : l'horloge s'arrête
-
-  // 1. Consommation du jour sur le STOCK de bord — les ÉQUIPAGES des
-  //    coques amarrées mangent « comme au sol » sur l'hôte (W8c).
-  const { rows: guests } = await client.query(
-    `SELECT count(n.id)::int AS crew
-     FROM ships g
-     LEFT JOIN npcs n ON n.bound_host_type = 'ship' AND n.bound_host_id = g.id
-     WHERE g.follow_ship_id = $1 AND g.status IN ('docked', 'hovering')`,
-    [shipId],
-  );
-  const guestCrew = Number(guests[0]?.crew ?? 0);
-  // W8d : le bord paie aussi le SURVOL de son escorte — déduction
-  // quotidienne fuel_<moteur> par suiveur (partielle si le stock
-  // manque [TUNE-v1 annoncé]).
-  const { rows: escorts } = await client.query(
-    `SELECT engine_type, hull_category, hull_size, probe_level FROM ships
-     WHERE follow_ship_id = $1 AND status = 'hovering'`,
-    [shipId],
-  );
-  for (const e of escorts) {
-    const perDay = hoverIdleFuelUPerDay(
-      e.hull_category,
-      e.hull_size,
-      Number(e.probe_level ?? 1),
-    );
-    const res = `fuel_${e.engine_type ?? 'cold'}`;
-    const have = Math.max(0, Number(stock[res] ?? 0));
-    stock[res] = Math.max(0, have - perDay);
-  }
-  const heads = weightedHeads(pyr) + guestCrew;
+  // Resident clocks run first. A ship with no residents may still carry
+  // a staffed guest or an escort. Recheck their own stores every day.
+  const heads = weightedHeads(pyr);
   const per1000 = heads / 1_000;
   const needs = {
     food: POP_NEEDS_PER_1000_PER_DAY.food * per1000,
@@ -491,6 +515,14 @@ export const crusaderDaily: EventHandler = async (client, event) => {
     oxygen: takeFamily(['oxygen'], needs.oxygen),
   };
 
+  const stillAttached=await serveGuests(client,event,ship,stock);
+  const tomorrow=()=>enqueue(client,'crusader_daily',
+    crossingTime(nowMs+gameDaysToRealMs(1,config.TIME_SCALE),nowMs),{shipId});
+  if(popBefore<=1e-9){
+    await client.query('UPDATE ships SET crusader_stock=$2 WHERE id=$1',[shipId,stock]);
+    if(stillAttached)await tomorrow();
+    return;
+  }
   // 2. Oxygène à sec : mort INSTANTANÉE de tout le bord (on respire AU
   //    STOCK — même canon que les climats hostiles).
   if (needs.oxygen > 1e-9 && served.oxygen < needs.oxygen - 1e-9) {
@@ -508,7 +540,8 @@ export const crusaderDaily: EventHandler = async (client, event) => {
         JSON.stringify(stock),
       ],
     );
-    return; // plus personne : l'horloge quotidienne s'arrête
+    if(stillAttached)await tomorrow();
+    return;
   }
 
   // 3. Horloges eau/vivres (linéaires à échéance : eau 3 j, vivres 10 j).
@@ -521,7 +554,7 @@ export const crusaderDaily: EventHandler = async (client, event) => {
       }
       clockDeaths += Math.min(
         popBefore,
-        clockDeathsPerDay(popBefore, nowMs, Number(clocks[family])),
+        clockDeathsPerDay(popBefore, nowMs, Number(clocks[family]),config.TIME_SCALE),
       );
     } else if (clocks[family]) {
       delete clocks[family]; // ravitaillé : l'horloge se lève
@@ -591,12 +624,7 @@ export const crusaderDaily: EventHandler = async (client, event) => {
       JSON.stringify(stock),
     ],
   );
-  // 7. Demain, même heure (tant que le bord vit).
-  if (pyr.children + pyr.actives + pyr.seniors > 1e-9) {
-    await enqueue(client, 'crusader_daily', new Date(nowMs + gameDaysToRealMs(1, config.TIME_SCALE)), {
-      shipId,
-    });
-  }
+  if (stillAttached||pyr.children+pyr.actives+pyr.seniors>1e-9)await tomorrow();
 };
 
 
@@ -622,6 +650,30 @@ export const itemUninstalled: EventHandler = async (client, event) => {
   );
   const ship = rows[0];
   if (!ship) return;
+  if (await deferSiegeEvent(client, event, ship.docked_body_id ?? ship.hover_body_id ?? null)) return;
+  const world = ship.status === 'warehoused' ? ship.docked_body_id
+    : isCrusader(ship.hull_category, ship.hull_size) && ship.status === 'hovering'
+      ? ship.hover_body_id : null;
+  const carrier = ship.status === 'docked' && !ship.docked_body_id ? ship.follow_ship_id : null;
+  const host = world
+    ? (await client.query('SELECT id,owner_id FROM bodies WHERE id=$1 FOR UPDATE', [world])).rows[0]
+    : carrier ? (await client.query(
+        'SELECT id,owner_id,crusader_infra,crusader_items,crusader_item_ids,crusader_stock FROM ships WHERE id=$1 FOR UPDATE',
+        [carrier],
+      )).rows[0] : null;
+  const payload = event.payload;
+  // Old events have no owner and carrier fields. Even then, the ship
+  // and its current host must have the same valid owner.
+  if (!ship.owner_id || host?.owner_id !== ship.owner_id || (carrier && !host.crusader_infra) ||
+      (payload.playerId && payload.playerId !== ship.owner_id) ||
+      (payload.bodyId && payload.bodyId !== world) ||
+      (payload.carrierId && payload.carrierId !== carrier) ||
+      !ship.accessories?.includes(itemKey)) {
+    await client.query(
+      'UPDATE ships SET installing_item=NULL,install_started_at=NULL WHERE id=$1', [shipId],
+    );
+    return;
+  }
   const accessories: string[] = (Array.isArray(ship.accessories)
     ? ship.accessories
     : []).filter((a: string) => a !== itemKey);
@@ -632,81 +684,55 @@ export const itemUninstalled: EventHandler = async (client, event) => {
   };
   const clearFlag = rigFlags[itemKey];
   const clearShields = itemKey === 'metamorphic_hull';
+  // @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §4.1. Preserve this copy across refit.
+  const itemId = ship.accessory_ids?.[itemKey] ?? null;
   await client.query(
-    `UPDATE ships SET accessories = $2,
+    `UPDATE ships SET accessories = $2, accessory_ids = accessory_ids - $3::text,
         installing_item = NULL, install_started_at = NULL
         ${clearFlag ? `, ${clearFlag} = false` : ''}
         ${clearShields ? ', shield_hot = false, shield_cold = false, shield_radio = false, morphing_shield = NULL, morph_started_at = NULL' : ''}
      WHERE id = $1`,
-    [shipId, JSON.stringify(accessories)],
+    [shipId, JSON.stringify(accessories), itemKey],
   );
-  // W8e : coque AMARRÉE à un Crusader — l'item retourne à la balance
-  // de BORD (450 [TUNE]) ; pleine → désassemblage sur place, 50 % du
-  // coût rendu au STOCK DE BORD [même interp que le monde].
-  if (!ship.docked_body_id && ship.follow_ship_id) {
-    const { rows: hostRows } = await client.query(
-      `SELECT crusader_items, crusader_stock, crusader_infra FROM ships
-       WHERE id = $1 FOR UPDATE`,
-      [ship.follow_ship_id],
-    );
-    const host = hostRows[0];
-    if (host?.crusader_infra) {
-      const items = {
-        ...((host.crusader_items ?? {}) as Record<string, number>),
-      };
-      const stored = Object.values(items).reduce((n, c) => n + c, 0);
-      const cap = itemCapacity(CRUSADER.infra.warehouses as unknown as number[]);
-      if (stored < cap) {
-        items[itemKey] = (items[itemKey] ?? 0) + 1;
-        await client.query(
-          `UPDATE ships SET crusader_items = $2 WHERE id = $1`,
-          [ship.follow_ship_id, JSON.stringify(items)],
-        );
-      } else {
-        const stock = {
-          ...((host.crusader_stock ?? {}) as Record<string, number>),
-        };
-        for (const [resource, amount] of Object.entries(def.fabricationCost)) {
-          stock[resource] =
-            (stock[resource] ?? 0) +
-            (amount as number) * DISASSEMBLE_REFUND_FRACTION;
-        }
-        await client.query(
-          `UPDATE ships SET crusader_stock = $2 WHERE id = $1`,
-          [ship.follow_ship_id, JSON.stringify(stock)],
-        );
-      }
-    }
-  }
-  if (ship.docked_body_id) {
-    // Balance pleine (ou aucun warehouse) : DÉSASSEMBLAGE sur place —
-    // 50 % du coût de fabrication rendu au stock [interp annoncée].
-    const { rows: wh } = await client.query(
-      `SELECT level FROM buildings
-       WHERE body_id = $1 AND key = 'warehouse' AND status = 'active'`,
-      [ship.docked_body_id],
-    );
-    const cap = itemCapacity(wh.map((w) => Number(w.level)));
-    const { rows: stored } = await client.query(
-      `SELECT count(*)::int AS n FROM planet_items WHERE body_id = $1`,
-      [ship.docked_body_id],
-    );
-    if (stored[0].n < cap) {
+  // W9a. Recheck remaining room at the same instant at which the part
+  // leaves the hull. Another pending order still owns its reserved slot.
+  if (carrier) {
+    const { available } = await carrierItemSpace(client, host, event.id);
+    if (available) {
+      const items = { ...host.crusader_items };
+      items[itemKey] = (items[itemKey] ?? 0) + 1;
       await client.query(
-        `INSERT INTO planet_items (body_id, item_key) VALUES ($1, $2)`,
-        [ship.docked_body_id, itemKey],
+        'UPDATE ships SET crusader_items=$2, crusader_item_ids=$3 WHERE id=$1',
+        [carrier, items, addStoredItem(host, itemKey, itemId)],
       );
     } else {
+      const stock = { ...host.crusader_stock };
       for (const [resource, amount] of Object.entries(def.fabricationCost)) {
-        const back = (amount as number) * DISASSEMBLE_REFUND_FRACTION;
+        stock[resource] = (stock[resource] ?? 0) + Number(amount) * DISASSEMBLE_REFUND_FRACTION;
+      }
+      await client.query('UPDATE ships SET crusader_stock=$2 WHERE id=$1', [carrier, stock]);
+    }
+  } else {
+    const { available } = await groundItemSpace(client, world, event.id);
+    if (available) {
+      await client.query(
+        'INSERT INTO planet_items(body_id,item_key,id) VALUES ($1,$2,COALESCE($3::uuid,gen_random_uuid()))',
+        [world, itemKey, itemId],
+      );
+    } else {
+      // Materialize the old flow before crediting salvage.
+      await recomputePlanetRates(client, world, event.dueAt.getTime());
+      for (const [resource, amount] of Object.entries(def.fabricationCost)) {
+        const back = Number(amount) * DISASSEMBLE_REFUND_FRACTION;
         await client.query(
           `INSERT INTO planet_stock (body_id, resource, amount_t, as_of)
            VALUES ($1, $2, $3, $4)
            ON CONFLICT (body_id, resource)
            DO UPDATE SET amount_t = planet_stock.amount_t + $3, as_of = $4`,
-          [ship.docked_body_id, resource, back, event.dueAt],
+          [world, resource, back, event.dueAt],
         );
       }
+      await recomputePlanetRates(client, world, event.dueAt.getTime());
     }
   }
   if (clearShields) {
@@ -740,6 +766,14 @@ export const conversionEdge =
 export const demolitionComplete: EventHandler = async (client, event) => {
   const buildingId = String(event.payload.buildingId ?? '');
   if (!buildingId) return;
+  const { rows: target } = await client.query(
+    "SELECT body_id,key FROM buildings WHERE id=$1 AND status='demolishing' FOR UPDATE",
+    [buildingId],
+  );
+  if (!target[0] || await deferSiegeEvent(client, event, target[0].body_id)) return;
+  if (['warehouse','market'].includes(target[0].key)) {
+    await voidExchangeBuilding(client, buildingId, event.dueAt.getTime());
+  }
   const { rows } = await client.query(
     `DELETE FROM buildings WHERE id = $1 AND status = 'demolishing'
      RETURNING body_id`,
@@ -808,6 +842,8 @@ function addProportionalDeaths(
  * échéance fixe (eau 3 j / vivres 10 j ; oxygène = instantané, traité
  * aussi au bord de stock). Puis rebase et replanification.
  */
+import { privilegesAt as localPrivileges } from '../services/diplomacyCore.js';
+import { armVisitorEviction, deferPortMovement } from '../services/diplomacyPorts.js';
 export const popDaily: EventHandler = async (client, event) => {
   const bodyId = String(event.payload.bodyId ?? '');
   if (!bodyId) return;
@@ -872,11 +908,12 @@ export const popDaily: EventHandler = async (client, event) => {
   // 3. Maladie v2 (parabole de sur-cap, clinique) + morts.
   const popNow = pyr.children + pyr.actives + pyr.seniors;
   const over = popNow / cap - 1;
+  const { illnessDecay } = await localPrivileges(client, bodyId, snap.ownerId);
   const newIllness = Math.min(
     1,
     Math.max(
       0,
-      snap.illness + illnessDeltaV2(over, snap.illness, !medicineSupplied),
+      snap.illness + illnessDeltaV2(over, snap.illness, !medicineSupplied, illnessDecay),
     ),
   );
   const parabDeaths =
@@ -917,7 +954,7 @@ export const popDaily: EventHandler = async (client, event) => {
         const pop = pyr.children + pyr.actives + pyr.seniors;
         const d = Math.min(
           pop,
-          clockDeathsPerDay(pop, nowMs, new Date(clocks[family]!).getTime()),
+          clockDeathsPerDay(pop, nowMs, new Date(clocks[family]!).getTime(),config.TIME_SCALE),
         );
         addProportionalDeaths(counters, pyr, d);
         pyr = applyDeaths(pyr, d);
@@ -1033,25 +1070,9 @@ export const popClock: EventHandler = async (client, event) => {
   }
 };
 
-/**
- * ship_arrival { shipId } — fin de segment : position à destination,
- * survol si corps visé, sinon à l'arrêt dans le vide. Idempotent.
- */
-export const shipArrival: EventHandler = async (client, event) => {
-  const shipId = String(event.payload.shipId ?? '');
-  if (!shipId) return;
-  // Verrou d'abord : le péage settlers et l'atterrissage de mission doivent
-  // se décider sur l'état réel (idempotent : le WHERE status='transit'
-  // vaut garde de rejeu).
-  const { rows: ships } = await client.query(
-    `SELECT * FROM ships WHERE id = $1 AND status = 'transit'
-       AND arrives_at <= $2 FOR UPDATE`,
-    [shipId, event.dueAt],
-  );
-  const ship = ships[0];
-  if (!ship) return;
-
-  // Péage de trajet des settlers (DG §3.2) : déterministe, par ROUTE
+async function billPassengers(client:pg.PoolClient,ship:pg.QueryResultRow){
+ const shipId=ship.id;
+   // Péage de trajet des settlers (DG §3.2) : déterministe, par ROUTE
   // persistante (origine, destination) — l'accumulateur fractionnaire
   // garantit « no free sub-20 cohorts ». Appliqué à l'arrivée sur une
   // planète, quel que soit son propriétaire.
@@ -1079,7 +1100,9 @@ export const shipArrival: EventHandler = async (client, event) => {
       );
       const { deaths, carryOut } = settlerLosses(
         ship.settlers,
-        settlerTripRisk(reductions),
+        settlerTripRisk(reductions) *
+          (await localPrivileges(client, ship.settlers_origin_body_id)).settlerRisk *
+          (await localPrivileges(client, ship.dest_body_id)).settlerRisk,
         Number(routes[0].loss_carry),
       );
       if (deaths > 0) {
@@ -1127,77 +1150,52 @@ export const shipArrival: EventHandler = async (client, event) => {
     }
   }
 
-  // W5 : traversée des CHAMPS climatiques stellaires (0,5 × r_nova) —
-  // dégâts réglés AU BORD : longueur d'intersection du segment avec
-  // chaque champ non blindé, jours = longueur/vitesse, 5 % HP max/jour,
-  // PLANCHER 1 HP (un péage, jamais une mort — GB §27).
-  if (ship.origin_x !== null && ship.dest_x !== null) {
-    const ox = Number(ship.origin_x);
-    const oy = Number(ship.origin_y);
-    const dxx = Number(ship.dest_x);
-    const dyy = Number(ship.dest_y);
-    const speed =
-      (ship.hull_category === 'probe'
-        ? PROBE.speedPcPerDay
-        : (HULLS[
-            `${ship.hull_category}_${ship.hull_size}` as keyof typeof HULLS
-          ]?.speedPcPerDay ?? 0)) * engineSpeedMult(ship.upgrades);
-    if (speed > 0) {
-      const pad = 51; // ≥ champ L ≈ 50,4 pc
-      const { rows: fieldStars } = await client.query(
-        `SELECT x, y, star_fuel_type, r_nova FROM bodies
-         WHERE body_type = 'star' AND star_fuel_type IS NOT NULL
-           AND x BETWEEN LEAST($1::float8, $3::float8) - $5::float8
-                     AND GREATEST($1::float8, $3::float8) + $5::float8
-           AND y BETWEEN LEAST($2::float8, $4::float8) - $5::float8
-                     AND GREATEST($2::float8, $4::float8) + $5::float8`,
-        [ox, oy, dxx, dyy, pad],
-      );
-      let crossingDays = 0;
-      for (const s of fieldStars) {
-        const kind = shieldForStarField(s.star_fuel_type);
-        if (!kind || ship[`shield_${kind}`]) continue;
-        const radius = starFieldRadiusPc(Number(s.r_nova ?? 0));
-        if (radius <= 0) continue;
-        crossingDays +=
-          segmentCircleCrossingPc(ox, oy, dxx, dyy, Number(s.x), Number(s.y), radius) /
-          speed;
-      }
-      if (crossingDays > 0) {
-        const maxHp = shipMaxHp(ship);
-        const { hp } = evalShipHull(ship, event.dueAt.getTime());
-        const toll = HULL_WEAR_FRACTION_PER_DAY * maxHp * crossingDays;
-        const newHp = Math.max(Math.min(HULL_WEAR_FLOOR_HP, maxHp), hp - toll);
-        await client.query(
-          `UPDATE ships SET hull_hp = $2, hull_as_of = to_timestamp($3 / 1000.0)
-           WHERE id = $1`,
-          [shipId, newHp, event.dueAt.getTime()],
-        );
-        ship.hull_hp = newHp;
-      }
-    }
+}
+
+/**
+ * ship_arrival { shipId } — fin de segment : position à destination,
+ * survol si corps visé, sinon à l'arrêt dans le vide. Idempotent.
+ */
+export const shipArrival: EventHandler = async (client, event) => {
+  const shipId = String(event.payload.shipId ?? '');
+  if (!shipId) return;
+  // Verrou d'abord : le péage settlers et l'atterrissage de mission doivent
+  // se décider sur l'état réel (idempotent : le WHERE status='transit'
+  // vaut garde de rejeu).
+  const { rows: ships } = await client.query(
+    `SELECT * FROM ships WHERE id = $1 AND status = 'transit'
+       AND arrives_at <= $2 FOR UPDATE`,
+    [shipId, event.dueAt],
+  );
+  const ship = ships[0];
+  if (!ship) return;
+
+  // A rebase may have inserted survival_out after the arrival row.
+  // Never let queue insertion order feed an expired crew at the quay.
+  const death = survivalDeadline(ship);
+  if (death && death <= event.dueAt) {
+    await survivalOut(client, { ...event, kind: 'survival_out', dueAt: death });
+    return;
   }
 
+  const followers=await formation(client,ship);
+  await billPassengers(client,ship);
+  for (const guest of followers) await billPassengers(client,{...guest,dest_body_id:ship.dest_body_id});
+
+  const arrivedHp = await transitHullHp(client, ship, event.dueAt.getTime(),
+    {x: Number(ship.dest_x), y: Number(ship.dest_y)});
   await client.query(
     `UPDATE ships
        SET x = dest_x, y = dest_y,
+           hull_hp = $3, hull_as_of = $2, hull_wear_hp_per_day = 0,
            status = CASE WHEN dest_body_id IS NULL THEN 'idle' ELSE 'hovering' END,
            hover_body_id = dest_body_id,
            origin_x = NULL, origin_y = NULL, dest_x = NULL, dest_y = NULL,
            departed_at = NULL, arrives_at = NULL, dest_body_id = NULL
      WHERE id = $1 AND status = 'transit' AND arrives_at <= $2`,
-    [shipId, event.dueAt],
+    [shipId, event.dueAt, arrivedHp],
   );
-  // W8c/W8d : ce qui est AMARRÉ au bord voyage avec lui — position
-  // synchronisée à l'arrivée (no-op pour toute coque sans invités).
-  await client.query(
-    `UPDATE ships g
-        SET x = s.x, y = s.y
-       FROM ships s
-      WHERE s.id = $1 AND g.follow_ship_id = s.id
-        AND g.status IN ('docked', 'hovering')`,
-    [shipId],
-  );
+  await arriveInFormation(client,ship,followers,event.dueAt.getTime(),{x:ship.dest_x,y:ship.dest_y});
 
   // Armement du drain de loitering (GB §7) : survol de SON monde ⇒ le
   // rebase planétaire décide (stock ou réservoir) ; survol étranger/
@@ -1211,6 +1209,8 @@ export const shipArrival: EventHandler = async (client, event) => {
   );
   const landed = landedRows[0];
   if (!landed) return;
+  await contactAtRest(client, shipId, nowMs);
+  for(const escort of followers) if(escort.status==='hovering') await contactAtRest(client,escort.id,nowMs);
   if (landed.status === 'hovering' && landed.hover_body_id) {
     const { rows: over } = await client.query(
       `SELECT owner_id FROM bodies WHERE id = $1`,
@@ -1222,7 +1222,7 @@ export const shipArrival: EventHandler = async (client, event) => {
     }
   }
   if (landed.status === 'hovering' || landed.status === 'idle') {
-    await rebaseShipDrain(client, landed, nowMs, 'tank');
+    await rebaseShipDrain(client, landed, nowMs, 'tank',{checkLowNow:true});
     // Survol étranger : l'auto-trade s'arme (GB §7) — check immédiat si
     // un seuil est déjà franchi, sinon au whenReaches.
     const { rows: armed } = await client.query(
@@ -1244,37 +1244,25 @@ export const shipFuelOut: EventHandler = async (client, event) => {
   if (!shipId) return;
   const nowMs = event.dueAt.getTime();
   const { rows } = await client.query(
-    `SELECT id, hull_category, hull_size, status, fuel,
-            fuel_rate_u_per_day, fuel_as_of
-     FROM ships WHERE id = $1 AND status IN ('hovering', 'idle') FOR UPDATE`,
+    `SELECT * FROM ships WHERE id = $1 AND status IN ('hovering', 'idle') FOR UPDATE`,
     [shipId],
   );
   const ship = rows[0];
   if (!ship) return;
-  const { type, units } = evalShipFuel(ship, nowMs);
-  if (units > 1e-9) return; // périmé : un refuel a replanifié le bord
-  // W1 multi-fuel : le slot ACTIF est à sec mais un AUTRE type reste ?
-  // → bascule (rebase re-choisit le slot actif et replanifie le bord).
-  const slots = (ship.fuel ?? {}) as Record<string, number>;
-  const hasOther = Object.entries(slots).some(
-    ([t, u]) => t !== type && (u ?? 0) > 1e-9,
-  );
-  if (hasOther) {
-    await client.query(
-      `UPDATE ships SET fuel = $2 WHERE id = $1`,
-      [shipId, JSON.stringify({ ...slots, [type]: 0 })],
-    );
-    const { rows: fresh } = await client.query(
-      `SELECT * FROM ships WHERE id = $1`,
-      [shipId],
-    );
-    if (fresh[0]) await rebaseShipDrain(client, fresh[0], nowMs, 'tank');
+  const {type}=shipFuelState(ship);
+  const slots=evaluatedSlots(ship,nowMs);
+  if((slots[type]??0)>1e-9||Number(ship.fuel_rate_u_per_day)>=0)return;
+  // Charge the full interval once, then start the next nonempty reserve.
+  if (!ship.engine_type && Object.values(slots).some(u=>u>1e-9)) {
+    await selectFuelReserve(client,ship,ship.fuel_order??[],nowMs);
+    await refreshOrbit(client,ship,nowMs);
     return;
   }
   if (ship.hull_category === 'probe') {
     // Sondes v3 (2026-07-20) : à sec, la sonde est PERDUE — « gone »,
     // pas d'échouage récupérable (annoncé).
     await client.query(`DELETE FROM ships WHERE id = $1`, [shipId]);
+    await refreshOrbit(client,ship,nowMs);
     return;
   }
   await client.query(
@@ -1283,6 +1271,8 @@ export const shipFuelOut: EventHandler = async (client, event) => {
      WHERE id = $1`,
     [shipId, JSON.stringify({ [type]: 0 }), nowMs],
   );
+  await rebaseShipSurvival(client,{...ship,status:'stranded'},nowMs);
+  if(ship.hover_body_id)await recomputePlanetRates(client,ship.hover_body_id,nowMs);
 };
 
 /**
@@ -1309,14 +1299,23 @@ export const colonyEstablished: EventHandler = async (client, event) => {
     [shipId],
   );
   const ship = ships[0];
-  if (!body || !ship) return; // rejeu ou vaisseau disparu : idempotent
-
-  if (body.owner_id) {
+  if (!body || !ship || ship.docked_body_id !== bodyId) return;
+  if (event.payload.startedAt !== undefined &&
+      new Date(ship.docked_at).getTime() !== event.payload.startedAt) return;
+  if (await deferPortMovement(client, event, ship)) return;
+  const crew = await expeditionCrew(client, ship);
+  const target = canColonizeBody({
+    bodyType: body.body_type, ownerId: body.owner_id, climate: body.climate,
+    annihilated: Boolean(body.config?.annihilated),
+  });
+  if (!target.ok || !ship.owner_id || ship.owner_id !== event.payload.playerId ||
+      !crew || !validExpedition(ship) ||
+      !(await canSettleStarter(client, bodyId, ship.owner_id, nowMs))) {
     // Course perdue (défensif — la réservation transactionnelle l'empêche
     // normalement) : la coque repasse en survol, rien n'est consommé.
     await client.query(
       `UPDATE ships SET status = 'hovering', hover_body_id = $2,
-         docked_body_id = NULL WHERE id = $1`,
+         docked_body_id = NULL, docked_at = NULL WHERE id = $1`,
       [shipId, bodyId],
     );
     // Survol d'un monde d'autrui : le réservoir paie (GB §7).
@@ -1347,41 +1346,9 @@ export const colonyEstablished: EventHandler = async (client, event) => {
     ],
   );
 
-  // Conversion de coque : depot + spaceport L1 actifs — « the ship is
-  // spent » (DG §12.3) ; la spaceport_S du guide = spaceport L1 du
-  // catalogue [TUNE interp].
-  const converted: [string, number][] = [
-    ['depot', 0],
-    ['spaceport', 1],
-  ];
-  for (const [key, tile] of converted) {
-    if (tile < body.tiles && BUILDINGS[key as keyof typeof BUILDINGS]) {
-      await client.query(
-        `INSERT INTO buildings (body_id, key, level, tile_index, status,
-            workforce, config)
-         VALUES ($1, $2, 1, $3, 'active', 0, $4::jsonb)
-         ON CONFLICT DO NOTHING`,
-        // Kit de colonisation « offert » (coque dépensée) : investedPaid = {}
-        // → non remboursable à la démolition (PATCH 10-4).
-        [bodyId, key, tile, JSON.stringify({ investedPaid: {} })],
-      );
-    }
-  }
-
-  // Déchargement intégral : provisions d'amorçage (30 food + 30 water + 20 O2
-  // — un amorçage OFFERT que porte le colonisateur, réforme 2026-07-24 : plus
-  // aucun fitting ne les fait payer [TUNE interp]) + cargo (T) + reliquat de
-  // carburant (1 u = 1 T, réservoir ÉVALUÉ — le drain de survol a pu l'entamer
-  // avant le colonize). Le colonisateur en soute est consommé avec la coque
-  // (« the ship is spent ») : la coque étant supprimée, rien à retirer.
-  const cargo: Record<string, number> = ship.cargo ?? {};
-  const tank = evalShipFuel(ship, nowMs);
-  const unload: Record<string, number> = { ...cargo };
-  for (const [res, qty] of Object.entries(COLONY_SEED_STOCK)) {
-    unload[res] = (unload[res] ?? 0) + (qty as number);
-  }
-  if (tank.units > 0) {
-    unload[`fuel_${tank.type}`] = (unload[`fuel_${tank.type}`] ?? 0) + tank.units;
+  const unload = await convertExpedition(client, body, ship, crew, nowMs);
+  for (const [resource, tons] of Object.entries(COLONY_SEED_STOCK)) {
+    unload[resource] = (unload[resource] ?? 0) + Number(tons);
   }
   for (const [resource, tons] of Object.entries(unload)) {
     if (tons <= 0) continue;
@@ -1395,22 +1362,6 @@ export const colonyEstablished: EventHandler = async (client, event) => {
     );
   }
 
-  // L'équipage partage le sort de la coque… en survivant mieux qu'elle.
-  // [TUNE interp amendé, chunk W] : gouverneur de la colonie SEULEMENT si
-  // grade gouverneur (rareté ≥ rare) — sinon un pilote common squatterait
-  // À JAMAIS le siège unique d'un monde moyen (l'installation est
-  // permanente, GB §11). Les autres redeviennent NON hébergés (roster).
-  await client.query(
-    `UPDATE npcs SET bound_host_type = 'planet', bound_host_id = $2
-     WHERE bound_host_type = 'ship' AND bound_host_id = $1
-       AND rarity IN ('rare', 'epic', 'legendary')`,
-    [shipId, bodyId],
-  );
-  await client.query(
-    `UPDATE npcs SET bound_host_type = NULL, bound_host_id = NULL
-     WHERE bound_host_type = 'ship' AND bound_host_id = $1`,
-    [shipId],
-  );
   await client.query(`DELETE FROM ships WHERE id = $1`, [shipId]);
 
   // Rebase : taux, bords de stockage, pop_daily de la nouvelle colonie.
@@ -1441,7 +1392,7 @@ export const shipBuilt: EventHandler = async (client, event) => {
       [aboardId],
     );
     const host = hostRows[0];
-    if (!host || !host.crusader_infra) return;
+    if (!host?.owner_id || !host.crusader_infra || (p.playerId && p.playerId !== host.owner_id)) return;
     const fuelType = String(p.engine ?? host.engine_type ?? 'cold');
     const hull =
       HULLS[`${String(p.category)}_${String(p.size)}` as keyof typeof HULLS];
@@ -1466,20 +1417,21 @@ export const shipBuilt: EventHandler = async (client, event) => {
     );
     const dockFree =
       used[0].n < (docks[String(p.size) as 's' | 'm' | 'l'] ?? 0);
-    await client.query(
+    const pos=shipPosition(host,event.dueAt.getTime());
+    const { rows: born } = await client.query(
       `INSERT INTO ships (owner_id, hull_category, hull_size, name, x, y,
                           status, docked_body_id, hover_body_id,
                           follow_ship_id, fuel, cargo, engine_type,
-                          accessories)
+                          accessories, survival)
        VALUES ($1, $2, $3, $4, $5, $6, $7, NULL, NULL, $8, $9, '{}', $10,
-               '["metamorphic_hull"]'::jsonb)`,
+               '["metamorphic_hull"]'::jsonb, '{"food":0,"water":0,"oxygen":0}') RETURNING *`,
       [
         host.owner_id,
         String(p.category),
         String(p.size),
         String(p.name),
-        host.x,
-        host.y,
+        pos.x,
+        pos.y,
         dockFree ? 'docked' : 'hovering',
         aboardId,
         JSON.stringify({ [fuelType]: birthUnits }),
@@ -1487,13 +1439,8 @@ export const shipBuilt: EventHandler = async (client, event) => {
       ],
     );
     // À bord : réservoir gelé / survie servie par l'hôte (patron W8c/d).
-    const { rows: born } = await client.query(
-      `SELECT * FROM ships
-       WHERE owner_id = $1 AND name = $2 AND follow_ship_id = $3
-       ORDER BY created_at DESC LIMIT 1`,
-      [host.owner_id, String(p.name), aboardId],
-    );
     if (born[0]) {
+      await wakeCarrier(client,host.id,event.dueAt.getTime());
       await rebaseShipDrain(client, born[0], event.dueAt.getTime(), 'none', {
         survivalServed: true,
       });
@@ -1501,7 +1448,7 @@ export const shipBuilt: EventHandler = async (client, event) => {
     return;
   }
   const planetId = String(p.planetId ?? '');
-  if (!planetId) return;
+  if (!planetId||!await producerExists(client,p,planetId))return;
   const { rows: planet } = await client.query(
     `SELECT x, y, owner_id FROM bodies WHERE id = $1`,
     [planetId],
@@ -1590,11 +1537,12 @@ export const shipBuilt: EventHandler = async (client, event) => {
       // Staff source : si les actifs restants ne couvrent plus les
       // postes, on dégarnit les bâtiments (du plus grand effectif au
       // plus petit) [interp annoncée].
-      const remainingActives = pyramid.actives - m.actives;
+      // Workforce is integral even after a fractional day of demography.
+      const remainingActives = Math.max(0, Math.floor(pyramid.actives - m.actives));
       const { rows: staffed } = await client.query(
         `SELECT id, workforce FROM buildings
          WHERE body_id = $1 AND workforce > 0
-         ORDER BY workforce DESC`,
+         ORDER BY workforce DESC, tile_index, id FOR UPDATE`,
         [planetId],
       );
       let assigned = staffed.reduce((s, b) => s + Number(b.workforce), 0);
@@ -1611,7 +1559,11 @@ export const shipBuilt: EventHandler = async (client, event) => {
     // Amorçage du stock de bord (oxygène d'abord — on respire AU STOCK).
     crusaderStock = {};
     const nowMs = event.dueAt.getTime();
-    for (const [resource, want] of Object.entries(CRUSADER.birthStock)) {
+    let unfilledFood = CRUSADER.birthStock.food_1!;
+    for (const resource of ['oxygen','water',...FOOD_RESOURCES]) {
+      const meal = resource!=='oxygen' && resource!=='water';
+      const want = meal ? unfilledFood : CRUSADER.birthStock[resource]!;
+      if (want<=0) continue;
       const { rows: stockRows } = await client.query(
         `SELECT amount_t, rate_t_per_day, as_of FROM planet_stock
          WHERE body_id = $1 AND resource = $2 FOR UPDATE`,
@@ -1626,17 +1578,20 @@ export const shipBuilt: EventHandler = async (client, event) => {
            WHERE body_id = $1 AND resource = $2`,
           [planetId, resource, available - take, nowMs],
         );
+        if (meal) unfilledFood -= take;
         crusaderStock[resource] = take;
       }
     }
   }
-  await client.query(
+  const {rows:[created]}=await client.query(
     `INSERT INTO ships (owner_id, hull_category, hull_size, name, x, y,
                         status, docked_body_id, docked_at, hover_body_id,
                         fuel, cargo, engine_type,
-                        crusader_pop, crusader_stock, crusader_infra)
+                        crusader_pop, crusader_stock, crusader_infra, survival, accessories,
+                        created_at, fuel_as_of, survival_as_of, hull_as_of)
      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, '{}', $12,
-             $13, $14, $15)`,
+             $13, $14, $15, '{"food":0,"water":0,"oxygen":0}', '["metamorphic_hull"]',$16,$16,$16,$16)
+     RETURNING id`,
     [
       // Le vaisseau appartient au PROPRIÉTAIRE ACTUEL du monde (une
       // conquête pendant le chantier capture la production — GB §9,
@@ -1655,41 +1610,15 @@ export const shipBuilt: EventHandler = async (client, event) => {
       fuelType,
       crusaderPop ? JSON.stringify(crusaderPop) : null,
       crusaderStock ? JSON.stringify(crusaderStock) : null,
-      crusader ? JSON.stringify(CRUSADER.infra) : null,
+      crusader ? JSON.stringify(CRUSADER.infra) : null, event.dueAt,
     ],
   );
-  // W9a : la coque MÉTAMORPHOSE est un accessoire installé D'OFFICE,
-  // sans surcoût (le joueur peut le démonter pour arbitrer ses slots).
-  await client.query(
-    `UPDATE ships SET accessories = '["metamorphic_hull"]'::jsonb
-     WHERE owner_id = $1 AND name = $2 AND created_at >= $3
-       AND accessories = '[]'::jsonb`,
-    [
-      planet[0].owner_id ?? String(p.playerId),
-      String(p.name),
-      new Date(event.dueAt.getTime() - 5_000),
-    ],
-  );
-  // Un Crusader naît en survol de SON monde : le rebase planétaire
-  // arme les drains (stock servi) et met à jour la pop — et sa fiche
-  // pop v2 de bord démarre (W8b : crusader_daily quotidien).
-  if (crusader) {
-    await recomputePlanetRates(client, planetId, event.dueAt.getTime());
-    const { rows: born } = await client.query(
-      `SELECT id FROM ships
-       WHERE owner_id = $1 AND hull_category = 'combat' AND hull_size = 'l'
-       ORDER BY created_at DESC LIMIT 1`,
-      [planet[0].owner_id ?? String(p.playerId)],
-    );
-    if (born[0]) {
-      await enqueue(
-        client,
-        'crusader_daily',
-        new Date(event.dueAt.getTime() + gameDaysToRealMs(1, config.TIME_SCALE)),
-        { shipId: born[0].id },
-      );
-    }
-  }
+  // Bind the daily alarm to the keel just delivered, even when names
+  // and timestamps collide during catch-up. Settle the birth fuel now.
+  await recomputePlanetRates(client, planetId, event.dueAt.getTime());
+  if(crusader)await enqueue(client,'crusader_daily',
+    crossingTime(event.dueAt.getTime()+gameDaysToRealMs(1,config.TIME_SCALE),event.dueAt.getTime()),
+    {shipId:created.id});
 };
 
 /** Évalue paresseusement une ligne de stock (helper local naissance). */
@@ -1720,20 +1649,18 @@ export const dockEviction: EventHandler = async (client, event) => {
   const bodyId = String(event.payload.bodyId ?? '');
   const landedAtMs = Number(event.payload.landedAtMs ?? 0);
   if (!shipId || !bodyId || !landedAtMs) return;
+  const { rows: bodies } = await client.query(
+    `SELECT owner_id FROM bodies WHERE id=$1 FOR UPDATE`, [bodyId],
+  );
+  if (!bodies[0]) return;
   const { rows: ships } = await client.query(
     `SELECT * FROM ships
-     WHERE id = $1 AND status = 'docked' AND docked_body_id = $2
-       AND docked_at = to_timestamp($3 / 1000.0)
-     FOR UPDATE`,
-    [shipId, bodyId, landedAtMs],
+     WHERE id=$1 AND status='docked' AND docked_body_id=$2 AND docked_at=$3
+     FOR UPDATE`, [shipId, bodyId, new Date(landedAtMs)],
   );
   const ship = ships[0];
-  if (!ship) return; // reparti, revenu (nouvel horodatage) ou détruit
-  const { rows: bodies } = await client.query(
-    `SELECT owner_id FROM bodies WHERE id = $1`,
-    [bodyId],
-  );
-  if (!bodies[0] || bodies[0].owner_id === ship.owner_id) return;
+  if (!ship || bodies[0].owner_id === ship.owner_id) return;
+  if (await deferPortMovement(client, event, ship)) return;
   await client.query(
     `UPDATE ships SET status = 'hovering', hover_body_id = $2,
        docked_body_id = NULL, docked_at = NULL
@@ -1747,6 +1674,9 @@ export const dockEviction: EventHandler = async (client, event) => {
     nowMs,
     'tank',
   );
+  if (bodies[0].owner_id) await recomputePlanetRates(client, bodyId, nowMs);
+  const { contactAtRest } = await import('../services/combatWatch.js');
+  await contactAtRest(client, shipId, nowMs);
 };
 
 /**
@@ -1758,9 +1688,12 @@ export const dockEviction: EventHandler = async (client, event) => {
  * la cadence reprend. Exactement-une-fois structurel : INSERT du snapshot
  * et processed_at commitent dans la même transaction.
  */
-export function censusRun(intervalMs: number): EventHandler {
+export function censusRun(
+  intervalMs: number,
+  observationTime: (event: GameEvent) => number = () => Date.now(),
+): EventHandler {
   return async (client, event) => {
-    const nowMs = Date.now();
+    const nowMs = observationTime(event);
     const { rows: stockRows } = await client.query(
       `SELECT resource, amount_t, rate_t_per_day, as_of FROM planet_stock`,
     );
@@ -1768,10 +1701,10 @@ export function censusRun(intervalMs: number): EventHandler {
     const { rows: bodyCount } = await client.query(
       `SELECT count(DISTINCT body_id)::int AS n FROM planet_stock`,
     );
-    // Réserves AMM des marchés ACTIFS : « aggregation over planet stocks +
+    // Réserves AMM physiques de tous les marchés : « aggregation over planet stocks +
     // cargo + pools + escrow » (DG §11.5) — agrégées comme des paniers plats.
     const { rows: poolRows } = await client.query(
-      `SELECT config FROM buildings WHERE key = 'market' AND status = 'active'`,
+      `SELECT config FROM buildings WHERE key = 'market'`,
     );
     const poolBundles: Record<string, number>[] = [];
     for (const r of poolRows) {
@@ -1794,6 +1727,7 @@ export function censusRun(intervalMs: number): EventHandler {
       shipRows.map((r) => r.cargo ?? {}),
       nowMs,
       poolBundles,
+      await exchangeEscrowBundles(client),
     );
     await client.query(
       `INSERT INTO census_snapshots (taken_at, totals, meta)
@@ -1802,7 +1736,7 @@ export function censusRun(intervalMs: number): EventHandler {
         nowMs,
         JSON.stringify(totals),
         JSON.stringify({
-          sources: ['planet_stock', 'ship_cargo', 'amm_pools'],
+          sources: ['planet_stock', 'ship_cargo', 'amm_pools', 'exchange_escrow'],
           bodyCount: bodyCount[0].n,
           shipCount: shipRows.length,
         }),
@@ -1839,28 +1773,12 @@ export const survivalOut: EventHandler = async (client, event) => {
   );
   const ship = ships[0];
   if (!ship) return;
-  const nowMs = event.dueAt.getTime();
-  const sv = evalShipSurvival(ship, nowMs);
-  if (Math.min(sv.food, sv.water) > 1e-9) return; // rebasé entre-temps
-  // Host-fate : l'équipage meurt avec la coque.
-  await client.query(
-    `DELETE FROM npcs WHERE bound_host_type = 'ship' AND bound_host_id = $1`,
-    [shipId],
-  );
-  await client.query(
-    `UPDATE ships SET status = 'derelict', owner_id = NULL,
-        fuel_rate_u_per_day = 0, survival_rate_t_per_day = 0,
-        survival_as_of = to_timestamp($2 / 1000.0),
-        hover_body_id = hover_body_id, docked_body_id = NULL
-     WHERE id = $1`,
-    [shipId, nowMs],
-  );
-  await client.query(
-    `DELETE FROM events WHERE processed_at IS NULL
-       AND kind IN ('survival_low', 'ship_fuel_out')
-       AND payload->>'shipId' = $1`,
-    [shipId],
-  );
+  const dead = survivalDeadline(ship);
+  if (!dead || dead > event.dueAt) return;
+  const nowMs = dead.getTime();
+  const point = shipPosition(ship, nowMs);
+  const hp = await transitHullHp(client, ship, nowMs, point);
+  await leaveWreck(client,event,ship,dead,point,hp);
 };
 
 /**
@@ -1880,14 +1798,8 @@ export function survivalLow(timeScale: number): EventHandler {
       [shipId],
     );
     const ship = ships[0];
-    if (!ship) return;
+    if (!ship || await shipBusy(client, shipId)) return;
     const nowMs = event.dueAt.getTime();
-    const hull =
-      HULLS[`${ship.hull_category}_${ship.hull_size}` as keyof typeof HULLS];
-    if (!hull || hull.speedPcPerDay <= 0) return;
-    const stats = { speed: hull.speedPcPerDay, burnPerPc: hull.burnUPerPc };
-    const tank = evalShipFuel(ship, nowMs);
-    const range = stats.burnPerPc > 0 ? tank.units / stats.burnPerPc : Infinity;
     const { rows: homes } = await client.query(
       `SELECT id, x, y FROM bodies
        WHERE owner_id = $1 AND body_type = 'planet'
@@ -1896,62 +1808,53 @@ export function survivalLow(timeScale: number): EventHandler {
     );
     const home = homes[0];
     if (!home) return;
-    const distance = Math.hypot(home.x - ship.x, home.y - ship.y);
-    if (distance < 0.5 || distance > range + 1e-9) return; // hors de portée : l'horloge court
-    const needed = distance * stats.burnPerPc;
-    const travelDays = distance / stats.speed;
-    const arrivesAt = new Date(nowMs + (travelDays * 86_400_000) / timeScale);
-    await client.query(
-      `UPDATE ships SET status = 'transit', docked_body_id = NULL,
-          hover_body_id = NULL, docked_at = NULL,
-          origin_x = $2, origin_y = $3, dest_x = $4, dest_y = $5,
-          dest_body_id = $6, departed_at = to_timestamp($7 / 1000.0),
-          arrives_at = $8,
-          fuel = $9, fuel_rate_u_per_day = 0,
-          fuel_as_of = to_timestamp($7 / 1000.0)
-       WHERE id = $1`,
-      [
-        shipId,
-        ship.x,
-        ship.y,
-        home.x,
-        home.y,
-        home.id,
-        nowMs,
-        arrivesAt,
-        JSON.stringify({ [tank.type]: tank.units - needed }),
-      ],
-    );
-    await enqueue(client, 'ship_arrival', arrivesAt, { shipId });
-    // La survie continue de courir en transit : rebase sur le nouvel état.
-    await rebaseShipSurvival(client, { ...ship, status: 'transit' }, nowMs);
+    await client.query('SAVEPOINT automatic_return');
+    try {
+      await dispatchFlight(client, ship.owner_id, shipId, { bodyId: home.id }, nowMs, timeScale);
+    } catch (error) {
+      if (!(error instanceof CommandError)) throw error;
+      // Refusing a route must not detach a harvester, spend fuel, damage
+      // the ship or remove the real deadline that is still pending.
+      await client.query('ROLLBACK TO SAVEPOINT automatic_return');
+    }
+    await client.query('RELEASE SAVEPOINT automatic_return');
   };
 }
 
-/**
- * ship_retrieved { shipId } — fin du redéploiement warehouse→espace
- * (DG §6) : la coque repasse À QUAI. Le dock libre a été vérifié au
- * LANCEMENT ; un dock repris entre-temps tolère l'overfill [annoncé,
- * même esprit que ship_built]. Idempotent (garde d'état).
- */
+/** Complete a reserved deployment. The owner and berth must still
+ * match. Older queued orders supply only the hull id, so use their current
+ * berth. Siege deferrals preserve the order and dock reservation. */
 export const shipRetrieved: EventHandler = async (client, event) => {
   const shipId = String(event.payload.shipId ?? '');
   if (!shipId) return;
+  const bodyId = event.payload.bodyId ?? (await client.query(
+    "SELECT docked_body_id FROM ships WHERE id=$1 AND status='warehoused'", [shipId],
+  )).rows[0]?.docked_body_id;
+  if (!bodyId) return;
+  const { rows: bodies } = await client.query(
+    'SELECT owner_id FROM bodies WHERE id=$1 FOR UPDATE', [bodyId],
+  );
+  if (!bodies[0]) return;
   const { rows } = await client.query(
-    `UPDATE ships SET status = 'docked', docked_at = to_timestamp($2 / 1000.0)
-     WHERE id = $1 AND status = 'warehoused'
-     RETURNING id`,
-    [shipId, event.dueAt.getTime()],
+    "SELECT * FROM ships WHERE id=$1 AND status='warehoused' AND docked_body_id=$2 FOR UPDATE",
+    [shipId, bodyId],
   );
-  if (!rows[0]) return;
-  // Drains & usure cohérents au re-quai (un monde chaud use dès le sol).
-  const { rows: full } = await client.query(
-    `SELECT * FROM ships WHERE id = $1`,
-    [shipId],
+  const ship = rows[0];
+  if (!ship || (event.payload.ownerId && event.payload.ownerId !== ship.owner_id)) return;
+  if (await deferPortMovement(client, event, ship)) return;
+  const nowMs = event.dueAt.getTime();
+  const { rows: docked } = await client.query(
+    "UPDATE ships SET status='docked', docked_at=$2 WHERE id=$1 RETURNING *", [shipId, event.dueAt],
   );
-  if (full[0]) {
-    await rebaseShipDrain(client, full[0], event.dueAt.getTime(), 'none');
+  await rebaseShipDrain(client, docked[0], nowMs, 'none');
+  if (bodies[0].owner_id) {
+    if (bodies[0].owner_id !== ship.owner_id) {
+      await armVisitorEviction(client, docked[0], String(bodyId), nowMs);
+    }
+    await recomputePlanetRates(client, String(bodyId), nowMs);
   }
+  const { contactAtRest } = await import('../services/combatWatch.js');
+  await contactAtRest(client, shipId, nowMs);
 };
 
 /**
@@ -1969,7 +1872,7 @@ export const harvestFull: EventHandler = async (client, event) => {
     [shipId],
   );
   if (!rows[0]) return;
-  await releaseHarvest(client, rows[0], event.dueAt.getTime());
+  await releaseHarvest(client, rows[0], event.dueAt.getTime(),'event');
 };
 
 /**
@@ -1992,7 +1895,7 @@ export const starSupernova: EventHandler = async (client, event) => {
   const star = stars[0];
   if (!star) return;
   const remaining = evalStarFuel(star, nowMs);
-  if (remaining > 1e-9) {
+  if (remaining > 0) {
     // Pas encore à sec (course replanifiée, ou résidu d'arrondi du due_at
     // — un bord à quelques ms près laisse ~1e-8 u) : REPLANIFIER, jamais
     // périmer en silence — une supernova n'est pas annulable par un
@@ -2005,7 +1908,7 @@ export const starSupernova: EventHandler = async (client, event) => {
         config.TIME_SCALE,
       );
       if (at !== null) {
-        await enqueue(client, 'star_supernova', new Date(Math.ceil(at) + 2), {
+        await enqueue(client, 'star_supernova', crossingTime(at,nowMs), {
           bodyId,
         });
       }
@@ -2014,44 +1917,25 @@ export const starSupernova: EventHandler = async (client, event) => {
   }
   const rNova = Number(star.r_nova ?? 0);
 
-  // 1. Coques dans le rayon — position INTERPOLÉE pour les transits.
-  const { rows: ships } = await client.query(
-    `SELECT * FROM ships
-     WHERE status <> 'warehoused'
-       AND (sqrt(power(x - $1, 2) + power(y - $2, 2)) < $3
-        OR (status = 'transit' AND (
-          sqrt(power(origin_x - $1, 2) + power(origin_y - $2, 2)) < $3 OR
-          sqrt(power(dest_x - $1, 2) + power(dest_y - $2, 2)) < $3)))
-     FOR UPDATE`,
-    [star.x, star.y, rNova],
+  // A crossing segment may have both endpoints outside the blast.
+  // Choose candidates by its bounding box, then test the interpolated
+  // position at the actual instant. A guest shares its parent's point.
+  const {rows:ships}=await client.query(
+    `WITH exposed AS (
+       SELECT id FROM ships WHERE follow_ship_id IS NULL AND
+          ((abs(x-$1)<$3 AND abs(y-$2)<$3) OR
+           (status='transit' AND least(origin_x,dest_x)<$1+$3 AND greatest(origin_x,dest_x)>$1-$3
+            AND least(origin_y,dest_y)<$2+$3 AND greatest(origin_y,dest_y)>$2-$3))
+     )
+     SELECT s.* FROM ships s JOIN exposed e ON e.id=coalesce(s.follow_ship_id,s.id)
+       WHERE s.status<>'warehoused' AND s.hull_category<>'personal'
+       ORDER BY s.follow_ship_id NULLS LAST,s.id FOR UPDATE OF s`,[star.x,star.y,rNova],
   );
+  const points=new Map(ships.map(s=>[s.id,shipPosition(s,nowMs)]));
   for (const ship of ships) {
-    const pos = shipPosition(ship, nowMs);
-    if (Math.hypot(pos.x - star.x, pos.y - star.y) >= rNova - 1e-9) continue;
-    if (ship.status === 'warehoused') continue; // à l'abri sous terre [interp]
-    await client.query(
-      `DELETE FROM npcs WHERE bound_host_type = 'ship' AND bound_host_id = $1`,
-      [ship.id],
-    );
-    await client.query(
-      `DELETE FROM events WHERE processed_at IS NULL
-         AND payload->>'shipId' = $1`,
-      [ship.id],
-    );
-    await client.query(`DELETE FROM ships WHERE id = $1`, [ship.id]);
-    // « Destroyed ships become space junk » (GB §22) : carcasse [TUNE-v1]
-    // + fret répandu, fusionnés dans la cellule de la position réelle.
-    const cargoT = Object.values(
-      (ship.cargo ?? {}) as Record<string, number>,
-    ).reduce((t, v) => t + Number(v ?? 0), 0);
-    await depositJunkAt(
-      client,
-      pos.x,
-      pos.y,
-      (JUNK_CARCASS_T[ship.hull_size as string] ?? 10) + cargoT,
-      nowMs,
-      ship.owner_id ?? null,
-    );
+    const pos=points.get(ship.follow_ship_id)??points.get(ship.id)!;
+    if(Math.hypot(pos.x-star.x,pos.y-star.y)>=rNova-1e-9)continue;
+    await destroyShip(client,ship,pos,nowMs,'nova');
   }
 
   // 2. Mondes dans le rayon : annihilés (cendre — jamais recolonisable).
@@ -2063,6 +1947,12 @@ export const starSupernova: EventHandler = async (client, event) => {
     [star.x, star.y, rNova],
   );
   for (const w of worlds) {
+    await voidExchangeAtPlanet(client, w.id, nowMs, { annihilated: true });
+    await abandonGround(client, w.id, nowMs, true);
+    await client.query(
+      `UPDATE ships SET status='idle', docked_body_id=NULL, hover_body_id=NULL, docked_at=NULL
+        WHERE hull_category='personal' AND (docked_body_id=$1 OR hover_body_id=$1)`, [w.id],
+    );
     await client.query(`DELETE FROM buildings WHERE body_id = $1`, [w.id]);
     await client.query(`DELETE FROM planet_stock WHERE body_id = $1`, [w.id]);
     await client.query(`DELETE FROM deposits WHERE body_id = $1`, [w.id]);
@@ -2077,8 +1967,7 @@ export const starSupernova: EventHandler = async (client, event) => {
     await client.query(
       `UPDATE bodies
           SET owner_id = NULL,
-              is_starter = false,
-              account_bound_until = NULL,
+              account_bound_until = CASE WHEN is_starter THEN account_bound_until ELSE NULL END,
               colonized_at = NULL,
               population = 0,
               pop_children = 0,
@@ -2188,9 +2077,10 @@ export const salvageClaimed: EventHandler = async (client, event) => {
   }
   const nowMs = event.dueAt.getTime();
   await client.query(
-    `UPDATE ships SET owner_id = $2, status = 'idle' WHERE id = $1`,
+    "UPDATE ships SET owner_id = $2, status = 'idle', auto_trade='[]' WHERE id = $1",
     [targetId, claimer.owner_id],
   );
+  await client.query('UPDATE ground_units SET owner_id=$2 WHERE ship_id=$1', [targetId, claimer.owner_id]);
   // Coque récupérée : drains cohérents (réservoir/survie/usure à l'idle).
   const { rows: full } = await client.query(
     `SELECT * FROM ships WHERE id = $1`,
@@ -2233,11 +2123,13 @@ export const autoTradeCheck: EventHandler = async (client, event) => {
     `SELECT * FROM ships WHERE id = $1`,
     [shipId],
   );
-  if (fresh[0]) await scheduleAutoTradeCheck(client, fresh[0], nowMs);
+  if (fresh[0]) await scheduleAutoTradeCheck(client, fresh[0], nowMs, true);
 };
 
 export function baseHandlers(timeScale = 1): Record<string, EventHandler> {
   return {
+    ...combatHandlers,
+    exchange_close: onExchangeClose,
     conversion_edge: conversionEdge(timeScale),
     construction_complete: constructionComplete,
     demolition_complete: demolitionComplete,
@@ -2262,7 +2154,7 @@ export function baseHandlers(timeScale = 1): Record<string, EventHandler> {
     survival_out: survivalOut,
     // survival_low exige timeScale : injecté par le worker (survivalLow) ;
     // par défaut (tests d'intégration sans flee) un timeScale de 1.
-    survival_low: survivalLow(1),
+    survival_low: survivalLow(timeScale),
     harvest_full: harvestFull,
     star_supernova: starSupernova,
     hull_repaired: hullRepaired,

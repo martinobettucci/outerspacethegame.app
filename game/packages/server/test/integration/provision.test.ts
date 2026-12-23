@@ -1,3 +1,5 @@
+/** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
+/** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–7 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P3 “Survival clocks & derelicts”; docs/GAME_BOOK.md §6/§7; docs/DESIGN_GUIDE.md §3.5/§8.8. */
 /**
  * Intégration avitaillement & chemin stock-planète de la survie (GB §6/§7,
@@ -15,7 +17,6 @@ import type pg from 'pg';
 import { randomUUID } from 'node:crypto';
 import { registerPlayer } from '../../src/services/players.js';
 import {
-  assignCrew,
   provisionShip,
   relocateShipForTest,
   setShipSurvivalForTest,
@@ -94,7 +95,8 @@ beforeAll(async () => {
   cargo = a.spawn.cargoShipId;
   other = b.playerId;
   otherStarter = b.spawn.starterPlanetId;
-  await assignCrew(pool, owner, cargo, a.spawn.pilotNpcId);
+  const { rows: [pilot] } = await pool.query('SELECT bound_host_id FROM npcs WHERE id=$1', [a.spawn.pilotNpcId]);
+  expect(pilot.bound_host_id).toBe(cargo);
   // Vivres planétaires généreux : la POPULATION mange aussi (priorité
   // canon) — le surplus sert l'équipage en survol.
   await setStock(ownerStarter, 'food_1', 500);
@@ -223,12 +225,10 @@ describe('avitaillement (provisionShip)', () => {
     await recompute(ownerStarter);
   });
 
-  it('§10 : autrui n\'avitaille pas MA coque (refusé dès le monde)', async () => {
-    // La garde MONDE frappe la première (même ordre que refuel) : le monde
-    // sous MA coque n'appartient pas à l'appelant → forbidden.
-    await expect(provisionShip(pool, other, cargo)).rejects.toThrow(
-      /vos mondes seulement/,
-    );
+  it('§10 : autrui n\'avitaille pas MA coque (vérification du propriétaire avant le port)', async () => {
+    const before=(await pool.query('SELECT survival FROM ships WHERE id=$1',[cargo])).rows[0].survival;
+    await expect(provisionShip(pool, other, cargo)).rejects.toMatchObject({code:'forbidden'});
+    expect((await pool.query('SELECT survival FROM ships WHERE id=$1',[cargo])).rows[0].survival).toEqual(before);
   });
 
   it('§10 : jamais depuis le monde d\'AUTRUI', async () => {

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–9 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P3 “Settlers & colonization”; docs/GAME_BOOK.md §12/§19; docs/DESIGN_GUIDE.md §3.2-v2/§12. */
 /**
  * Unitaires colonisation (chunk N) — DG §3.2 (péage déterministe,
@@ -7,10 +8,14 @@
 import { describe, expect, it } from 'vitest';
 import {
   allocateSettlerDeaths,
+  apportionResidents,
+  arrivalMargin,
+  minimumEmbarkation,
   canColonizeBody,
-  canFitColonyKit,
+  canSettleWithHull,
   colonyGraceUntilMs,
   COLONIZER_ITEM_KEY,
+  colonizerCost,
   hullCarriesColonizer,
   isInColonyGrace,
   SETTLER_TRIP_RISK_BASE,
@@ -18,6 +23,40 @@ import {
   settlerLosses,
   settlerTripRisk,
 } from './colonization.js';
+
+describe('manifest and pilot before a first colony', () => {
+  it('keeps the normal margin even when a pilot reduces the expected loss', () => {
+    expect(minimumEmbarkation()).toBe(211);
+    expect(arrivalMargin(200)).toMatchObject({ low: 190, safe: false });
+    expect(arrivalMargin(211)).toMatchObject({ low: 200, safe: true });
+    expect(arrivalMargin(210)).toMatchObject({ low: 199, safe: false });
+    expect(arrivalMargin(200, 0)).toEqual({
+      low: 200,
+      safe: true,
+      pilotTarget: 200,
+      risk: 0,
+      target: 211,
+    });
+    expect(arrivalMargin(207, 0.03)).toMatchObject({ low: 200, safe: true, pilotTarget: 207 });
+    for (let i = 0; i <= 500; i++) {
+      const risk = i / 10000;
+      const n = minimumEmbarkation(risk);
+      expect(arrivalMargin(n, risk).low).toBeGreaterThanOrEqual(200);
+      expect(arrivalMargin(n - 1, risk).low).toBeLessThan(200);
+    }
+  });
+  it('limits each group to whole people on the departure world', () => {
+    const pyramid = { children: 13.9, actives: 296.05, seniors: 18.8 };
+    for (let n = 0; n < 340; n++) {
+      const result = apportionResidents(pyramid, n);
+      expect(settlerManifestTotal(result)).toBe(Math.min(n, 327));
+      for (const key of ['children', 'actives', 'seniors'] as const) {
+        expect(result[key]).toBeLessThanOrEqual(pyramid[key]);
+        expect(Number.isInteger(result[key])).toBe(true);
+      }
+    }
+  });
+});
 
 describe('hullCarriesColonizer (réforme anti-soft-lock 2026-07-24, GB §19.3)', () => {
   it('détecte un colonisateur en soute, sinon refuse', () => {
@@ -40,7 +79,7 @@ describe('settlerTripRisk (DG §3.2)', () => {
 });
 
 describe('settlerLosses — « no free sub-20 cohorts » (accumulateur par route)', () => {
-  it('cohorte sous le seuil : 0 mort mais le report S\'ACCUMULE', () => {
+  it("cohorte sous le seuil : 0 mort mais le report S'ACCUMULE", () => {
     const first = settlerLosses(10, 0.05, 0);
     expect(first.deaths).toBe(0);
     expect(first.carryOut).toBeCloseTo(0.5, 10);
@@ -62,21 +101,27 @@ describe('settlerLosses — « no free sub-20 cohorts » (accumulateur par route
 
 describe('allocateSettlerDeaths — manifeste C/A/S déterministe (BD)', () => {
   it('ventile au plus fort reste avec départage C→A→S', () => {
-    const deaths = allocateSettlerDeaths(
-      { children: 60, actives: 180, seniors: 60 },
-      9,
-    );
+    const deaths = allocateSettlerDeaths({ children: 60, actives: 180, seniors: 60 }, 9);
     expect(deaths).toEqual({ children: 2, actives: 5, seniors: 2 });
     expect(settlerManifestTotal(deaths)).toBe(9);
   });
 
   it('conserve les bornes pour zéro et un péage supérieur au total', () => {
-    expect(allocateSettlerDeaths({ children: 0, actives: 0, seniors: 0 }, 4))
-      .toEqual({ children: 0, actives: 0, seniors: 0 });
-    expect(allocateSettlerDeaths({ children: 1, actives: 2, seniors: 0 }, 99))
-      .toEqual({ children: 1, actives: 2, seniors: 0 });
-    expect(allocateSettlerDeaths({ children: 1, actives: 1, seniors: 1 }, 1))
-      .toEqual({ children: 1, actives: 0, seniors: 0 });
+    expect(allocateSettlerDeaths({ children: 0, actives: 0, seniors: 0 }, 4)).toEqual({
+      children: 0,
+      actives: 0,
+      seniors: 0,
+    });
+    expect(allocateSettlerDeaths({ children: 1, actives: 2, seniors: 0 }, 99)).toEqual({
+      children: 1,
+      actives: 2,
+      seniors: 0,
+    });
+    expect(allocateSettlerDeaths({ children: 1, actives: 1, seniors: 1 }, 1)).toEqual({
+      children: 1,
+      actives: 0,
+      seniors: 0,
+    });
   });
 });
 
@@ -123,9 +168,24 @@ describe('éligibilités pures', () => {
   });
 
   it('coque : Civil M/L uniquement (DG §8.6)', () => {
-    expect(canFitColonyKit({ category: 'civil', size: 'm' })).toBe(true);
-    expect(canFitColonyKit({ category: 'civil', size: 'l' })).toBe(true);
-    expect(canFitColonyKit({ category: 'civil', size: 's' })).toBe(false);
-    expect(canFitColonyKit({ category: 'cargo', size: 'm' })).toBe(false);
+    expect(canSettleWithHull({ category: 'civil', size: 'm' })).toBe(true);
+    expect(canSettleWithHull({ category: 'civil', size: 'l' })).toBe(true);
+    expect(canSettleWithHull({ category: 'civil', size: 's' })).toBe(false);
+    expect(canSettleWithHull({ category: 'cargo', size: 'm' })).toBe(false);
+  });
+});
+
+describe('Settler equipment deposit quote', () => {
+  it('uses the largest two local basic deposits, in stable order at equal size', () => {
+    expect(colonizerCost({ silicon: 12, uranium: 100, carbon: 12, crystal_nox: 9999 })).toEqual({
+      uranium: 200,
+      carbon: 100,
+    });
+    expect(colonizerCost({ ore: 1, silicon: 5 })).toEqual({ silicon: 200, ore: 100 });
+  });
+  it('falls back to distinct materials for one vein, no veins or unusable quantities', () => {
+    expect(colonizerCost({})).toEqual({ ore: 200, silicon: 100 });
+    expect(colonizerCost({ ore: 10 })).toEqual({ ore: 200, silicon: 100 });
+    expect(colonizerCost({ oxygen: 3, uranium: 0, carbon: -3 })).toEqual({ oxygen: 200, ore: 100 });
   });
 });

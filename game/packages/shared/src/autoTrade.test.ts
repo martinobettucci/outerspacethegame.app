@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P4 “Hover auto-trade”; docs/GAME_BOOK.md §7; docs/DESIGN_GUIDE.md §3.5. */
 /** Auto-trade du survol (GB §7, DG §3.5) — destinations, validation. */
 import { describe, expect, it } from 'vitest';
@@ -18,6 +19,7 @@ describe('autoTradeDestination — tank / provisions / soute', () => {
     expect(autoTradeDestination('food_1', 'cold')).toBe('survival_food');
     expect(autoTradeDestination('food_3', 'gas')).toBe('survival_food');
     expect(autoTradeDestination('water', 'cold')).toBe('survival_water');
+    expect(autoTradeDestination('oxygen','gas')).toBe('survival_oxygen');
     expect(autoTradeDestination('ore', 'cold')).toBe('cargo');
   });
 });

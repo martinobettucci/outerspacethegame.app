@@ -1,3 +1,5 @@
+/** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §13 | docs/DESIGN_GUIDE.md §8.1 | docs/GAME_BOOK.md §12 | docs/MANUAL_PLAN.md §4 */
+/** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–7 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P3 “Ship hulls”, “Free flight”, and “Hovering”; docs/GAME_BOOK.md §6/§7/§14/§21; docs/DESIGN_GUIDE.md §7–§9. */
 /**
  * Intégration : vol libre & sondes (GB §6/§14/§21, DG §8) sur vraie base.
@@ -278,7 +280,8 @@ describe('sondes & vision (GB §4, DG §8.1 — refonte 2026-07-20)', () => {
     expect(first.hp).toBeGreaterThan(50 - 10 - 2);
     // 3 scoops de plus → 10 HP ; le 5e fait céder la coque : PERDUE.
     for (let i = 0; i < 3; i++) await scoopProbeFuel(pool, playerId, probeId);
-    const last = await scoopProbeFuel(pool, playerId, probeId);
+    await expect(scoopProbeFuel(pool, playerId, probeId)).rejects.toThrow(/Confirm loss/);
+    const last = await scoopProbeFuel(pool, playerId, probeId, { acceptLoss:true });
     expect(last.destroyed).toBe(true);
     const { rows: gone } = await pool.query(
       `SELECT 1 FROM ships WHERE id = $1`,
@@ -288,11 +291,9 @@ describe('sondes & vision (GB §4, DG §8.1 — refonte 2026-07-20)', () => {
   });
 
   it('ordre FIFO du send, cap de production 5/j/pad, aucune limite de flotte', async () => {
-    // Cap 5/j compté sur les sondes VIVANTES nées aujourd'hui [TUNE-v1
-    // annoncé : une sonde détruite « rembourse » son slot du jour]. Ici :
-    // 3 construites (dont W1), 1 détruite au scoop → 3 de plus = 5.
+    // Three receipts remain on the pad, even after one probe was lost.
     const builtIds: string[] = [];
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < 2; i++) {
       builtIds.push((await buildProbe(pool, playerId, starterId)).probeId);
     }
     await expect(buildProbe(pool, playerId, starterId)).rejects.toMatchObject({

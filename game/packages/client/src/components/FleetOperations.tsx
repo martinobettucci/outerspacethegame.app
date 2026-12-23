@@ -1,3 +1,6 @@
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–8 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
+/** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
+import { useState } from 'react';
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P3 “Ship hulls”, “Free flight”, and “Hovering”; docs/GAME_BOOK.md §6/§7/§14/§21; docs/DESIGN_GUIDE.md §7–§9. */
 import { Navigation, Orbit, Rocket } from 'lucide-react';
 import type { GalaxyBody, ShipView } from '../api.js';
@@ -35,6 +38,7 @@ export function FleetOperations({
   onSelect: (ship: ShipView) => void;
 }) {
   const now = useGameClock();
+  const [expanded,setExpanded]=useState(false);
   const active = ships
     .filter((ship) => dueAt(ship) !== null)
     .sort(
@@ -46,15 +50,14 @@ export function FleetOperations({
 
   return (
     <section className="fleet-operations" aria-label="Active fleet operations">
-      <header className="fleet-operations__header">
-        <span>
-          <Navigation size={13} aria-hidden /> Fleet telemetry
-        </span>
-        <strong>{active.length} active</strong>
-      </header>
+      <button className="fleet-telemetry-key" type="button" aria-expanded={expanded}
+        aria-label={expanded?'Collapse fleet telemetry':'Expand fleet telemetry'}
+        onClick={()=>setExpanded(on=>!on)}>
+        <Navigation size={14} aria-hidden/><strong>{active.length}</strong><span>active</span>
+      </button>
 
       <div className="fleet-operations__list">
-        {active.slice(0, 4).map((ship) => {
+        {(expanded?active:active.slice(0,1)).map((ship) => {
           const mission = ship.mission;
           const destination = mission
             ? mission.destBodyId

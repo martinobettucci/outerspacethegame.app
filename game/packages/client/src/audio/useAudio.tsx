@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §4–8 | docs/DESIGN_SYSTEM_APP.md §13/14.4 | docs/ASSET_PIPELINE.md §10.4 | docs/DAT.md §14.2 */
 /**
  * @spec Implements docs/BACKLOG.md §P0.3-audio “A — Audio layer”; docs/AUDIO_PLAN.md
  * §5 (autoplay-gesture gate, controls, persistence). React binding around
@@ -15,6 +16,8 @@ import {
   type ReactNode,
 } from 'react';
 import { AudioManager, type AudioSnapshot } from './audioManager.js';
+
+import { hearSignals } from './effects';
 
 interface AudioApi {
   manager: AudioManager;
@@ -41,6 +44,26 @@ export function AudioProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const unsub = manager.subscribe(setSnapshot);
+    const unbind=hearSignals((key,pan)=>manager.playEffect(key,pan));
+    const keyPress=(event:MouseEvent)=>{
+      const target=event.target;
+      if (!(target instanceof Element)) return;
+      const button=target.closest('button');
+      if (!button || button.disabled) return;
+      if (button.classList.contains('atg-signal')) manager.playEffect('power');
+      else if (button.hasAttribute('data-testid') && button.dataset.testid==='audio-mute') {
+        manager.playEffect('on');
+      } else if (button.classList.contains('ls-rail-button') || button.hasAttribute('aria-expanded')) {
+        manager.playEffect('latch');
+      } else manager.playEffect('key');
+    };
+    const contact=(event:Event)=>{
+      const target=event.target;
+      if (!(target instanceof HTMLInputElement)||target.disabled) return;
+      if (target.type==='checkbox') manager.playEffect(target.checked?'on':'off');
+    };
+    window.addEventListener('click',keyPress);
+    window.addEventListener('change',contact);
     // Deterministic E2E hook (§15): read live audio state from the page.
     window.__atgAudio = { snapshot: () => manager.snapshot(), manager };
 
@@ -55,6 +78,9 @@ export function AudioProvider({ children }: { children: ReactNode }) {
 
     return () => {
       unsub();
+      unbind();
+      window.removeEventListener('click',keyPress);
+      window.removeEventListener('change',contact);
       window.removeEventListener('pointerdown', onGesture);
       window.removeEventListener('keydown', onGesture);
       delete window.__atgAudio;

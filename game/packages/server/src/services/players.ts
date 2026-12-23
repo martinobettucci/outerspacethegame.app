@@ -1,3 +1,7 @@
+/** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/§O6.3/§O6.10 | docs/COMBAT.md §10–10.1 | docs/MANUAL_PLAN.md §7 */
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
+/** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/§O6.6–§O6.7 | docs/MASTER_PLAN.md §W7 | docs/DESIGN_GUIDE.md §3/§5/§9.3/§17/§19 */
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–5 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P1 “Auth + account lifecycle”; docs/GAME_BOOK.md §19; docs/DAT.md §5. */
 /**
  * Cycle de vie des comptes — inscription = création du joueur + spawn du
@@ -8,7 +12,7 @@
  * démonstration passent par le vrai flux applicatif (CLAUDE.md §8).
  */
 import type pg from 'pg';
-import type { Archetype } from '@atg/shared';
+import { GAME_DAY_SECONDS, POD_MIN_ACCOUNT_AGE_DAYS, type Archetype } from '@atg/shared';
 import { SpawnSaturationError, spawnStarterSystem, type SpawnResult } from '../gen/spawn.js';
 import { hashPassword } from './passwords.js';
 
@@ -47,7 +51,23 @@ export class RegistrationError extends Error {
 export async function registerPlayer(
   pool: pg.Pool,
   input: RegisterInput,
+  nowMs = Date.now(),
+  history: 'fresh' | 'returning-local' = 'fresh',
 ): Promise<RegisterResult> {
+  // @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.3
+  // Only an isolated historical demonstration can separate registration
+  // from sector entry. No public register input can select this path.
+  let joinedAt = nowMs;
+  if (history === 'returning-local') {
+    const source = new URL(pool.options.connectionString ?? 'about:blank');
+    if (!['localhost', '127.0.0.1', '[::1]'].includes(source.hostname) ||
+        source.protocol !== 'postgres:' || source.search ||
+        !/^\/atg_dev_proof_(?:returning|voyage|gate|carrier|damage)_[a-z0-9_]+$/.test(source.pathname) ||
+        !input.email.endsWith('@atg.local') || nowMs > Date.now()) {
+      throw new RegistrationError('invalid_input', 'Invalid local career.');
+    }
+    joinedAt -= POD_MIN_ACCOUNT_AGE_DAYS * GAME_DAY_SECONDS * 1000;
+  }
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(input.email)) {
     throw new RegistrationError('invalid_input', 'E-mail invalide');
   }
@@ -73,18 +93,20 @@ export async function registerPlayer(
       throw new RegistrationError('email_taken', 'E-mail déjà utilisé');
     }
     const { rows } = await client.query<{ id: string }>(
-      `INSERT INTO players (email, password_hash, display_name, politics)
-       VALUES ($1, $2, $3, $4) RETURNING id`,
+      `INSERT INTO players (email, password_hash, display_name, politics, created_at)
+       VALUES ($1, $2, $3, $4, $5) RETURNING id`,
       [
         input.email.toLowerCase(),
         passwordHash,
         input.displayName.trim(),
         input.politics,
+        new Date(joinedAt),
       ],
     );
     const playerId = rows[0]!.id;
     const spawn = await spawnStarterSystem(client, {
       playerId,
+      nowMs,
       playerKey: input.email.toLowerCase(),
       universeSeed: input.universeSeed,
       luckPepper: input.luckPepper ?? FALLBACK_LUCK_PEPPER,

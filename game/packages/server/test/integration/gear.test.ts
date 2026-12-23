@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O3 | docs/EXCHANGE.md §4.1/8 | docs/DESIGN_GUIDE.md §6 | docs/MASTER_PLAN.md §W9a */
 /** @verifies This test file verifies: docs/MASTER_PLAN.md §W6; docs/BACKLOG.md §P3 “Ship hulls”; docs/GAME_BOOK.md §14; docs/DESIGN_GUIDE.md §8.2/§8.8. */
 /**
  * Intégration W6 : pipeline accessoires & upgrades-items (MASTER_PLAN
@@ -113,10 +114,17 @@ afterAll(async () => {
 });
 
 describe('W6 — fabrication d\'items (balance AD réveillée)', () => {
-  it('sans warehouse actif : capacité 0, refus explicite', async () => {
+  it('ten slots without a warehouse and no extra manufacturing when full', async () => {
+    const inv = await listPlanetGear(pool, owner, starter);
+    expect(inv.capacity).toBe(10);
+    await pool.query(
+      "INSERT INTO planet_items(body_id,item_key) SELECT $1,'hull_patch_kit' FROM generate_series(1,10)",
+      [starter],
+    );
     await expect(
       fabricateGear(pool, owner, starter, 'advanced_refueling_system', FAST),
     ).rejects.toMatchObject({ code: 'not_available' });
+    await pool.query("DELETE FROM planet_items WHERE body_id=$1 AND item_key='hull_patch_kit'", [starter]);
   });
 
   it('bâtiment hôte absent : refus (weapon_foundry pour les armes)', async () => {
@@ -150,7 +158,7 @@ describe('W6 — fabrication d\'items (balance AD réveillée)', () => {
     expect(Number(before[0].amount_t) - Number(after[0].amount_t)).toBeCloseTo(30, 3);
     await drainGear();
     const inv = await listPlanetGear(pool, owner, starter);
-    expect(inv.capacity).toBe(50);
+    expect(inv.capacity).toBe(60);
     expect(inv.items).toEqual([{ itemKey: 'advanced_refueling_system', count: 1 }]);
   });
 });

@@ -1,4 +1,5 @@
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P4 “Docks”; docs/GAME_BOOK.md §9/§14; docs/DESIGN_GUIDE.md §5.1/§7/§8.6. */
+/** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §4 | docs/DESIGN_GUIDE.md §6. */
 /**
  * Docks de spaceport (GB §9/§14, DG §5.1/§8.6) — règles PURES.
  *
@@ -12,7 +13,7 @@
  *
  * Séjour au sol (anti-DoS, DG round 7) : dwell max configurable par le
  * propriétaire (défaut 24 h [TUNE]), éviction auto vers le survol
- * (hors-siège — le siège n'existe pas encore, annoncé).
+ * hors siège.
  *
  * [TUNE-v1 interp, JOURNAL] : les docks réservés sont soustraits du pool
  * VISITEURS en commençant par les plus petits (S avant M avant L) —
@@ -77,20 +78,30 @@ export function fitsInDocks(hullSizes: readonly HullSize[], docks: DockCounts): 
 export interface DockedHull {
   size: HullSize;
   isOwner: boolean;
+  isAlly?: boolean;
 }
 
 export interface SpaceportDockConfig {
   level: number;
   reservedForSelf: number;
+  reservedForAllies?: number;
+}
+
+function subtractReserved(docks: DockCounts, n: number): DockCounts {
+  const available = { ...docks };
+  for (const size of SIZE_ORDER) {
+    const take = Math.min(available[size], n);
+    available[size] -= take;
+    n -= take;
+  }
+  return available;
 }
 
 /**
  * Un atterrissage entre-t-il ? Les docks réservés sont retirés du pool
  * visiteurs (plus petits d'abord) ; le propriétaire utilise TOUT.
- * Vérification en deux temps : (1) l'ensemble {occupants + entrant} tient
- * dans le total ; (2) les coques VISITEUSES seules tiennent dans le pool
- * non réservé (les coques du propriétaire absorbent les docks réservés
- * en priorité — c'est leur raison d'être).
+ * Three nested pools. Owner can use all, allies cannot take the owner's
+ * reserve, others respect both. A new reservation never evicts a hull.
  */
 export function canAcceptLanding(
   spaceports: readonly SpaceportDockConfig[],
@@ -99,25 +110,25 @@ export function canAcceptLanding(
 ): { ok: boolean; total: DockCounts; visitorPool: DockCounts } {
   let total: DockCounts = { s: 0, m: 0, l: 0 };
   let reserved = 0;
+  let allied = 0;
   for (const sp of spaceports) {
     total = addCounts(total, spaceportDocks(sp.level));
     reserved += Math.max(
       0,
       Math.min(DOCK_RESERVED_SELF_MAX, Math.floor(sp.reservedForSelf)),
     );
+    allied += Math.max(0, Math.min(DOCK_RESERVED_SELF_MAX,
+      Math.floor(sp.reservedForAllies ?? 0)));
   }
-  const visitorPool: DockCounts = { ...total };
-  let toReserve = reserved;
-  for (const size of SIZE_ORDER) {
-    const take = Math.min(visitorPool[size], toReserve);
-    visitorPool[size] -= take;
-    toReserve -= take;
-  }
+  const allyPool = subtractReserved(total, reserved);
+  const visitorPool = subtractReserved(allyPool, allied);
   const everyone = [...docked, incoming];
   const okTotal = fitsInDocks(everyone.map((h) => h.size), total);
   const visitors = everyone.filter((h) => !h.isOwner).map((h) => h.size);
-  const okVisitors = fitsInDocks(visitors, visitorPool);
-  return { ok: okTotal && okVisitors, total, visitorPool };
+  const others = everyone.filter((h) => !h.isOwner && !h.isAlly).map((h) => h.size);
+  const okAllies = incoming.isOwner || fitsInDocks(visitors, allyPool);
+  const okVisitors = incoming.isOwner || incoming.isAlly || fitsInDocks(others, visitorPool);
+  return { ok: okTotal && okAllies && !!okVisitors, total, visitorPool };
 }
 
 // ————— Entrepôt de véhicules (GB §9, DG §6 round 6) —————

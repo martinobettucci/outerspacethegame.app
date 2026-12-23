@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/§O6.2 | docs/DAT.md §14 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §1/§19 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P1 “Deterministic sim core”; docs/GAME_BOOK.md §15; docs/DESIGN_GUIDE.md §1. */
 import { useSyncExternalStore } from 'react';
 
@@ -126,4 +127,18 @@ export function describeRemaining(
     display,
     accessible: `${accessibleParts.join(', ')} remaining`,
   };
+}
+
+/** Concise physical duration of an order once the server scale is applied. */
+export function formatWallTime(ms: number): string {
+  if (!Number.isFinite(ms)) return '—';
+  if (ms <= 0) return '0 s';
+  if (ms < 1000) return Math.ceil(ms) + ' ms';
+  const s = Math.ceil(ms / 1000);
+  if (s < 60) return s + ' s';
+  const m = Math.floor(s / 60);
+  if (m < 60) return m + ' min' + (s % 60 ? ' ' + s % 60 + ' s' : '');
+  const h = Math.floor(m / 60);
+  if (h < 24) return h + ' h' + (m % 60 ? ' ' + m % 60 + ' min' : '');
+  return Math.floor(h / 24) + ' d' + (h % 24 ? ' ' + h % 24 + ' h' : '');
 }

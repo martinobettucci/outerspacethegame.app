@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.6–§14.7 | docs/OVERHAUL.md §O6.7 | docs/MANUAL_PLAN.md §6 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 import * as T from 'three';
 
@@ -148,6 +149,13 @@ async function loadRelief(kind: Pattern): Promise<Relief> {
   return pack;
 }
 
+/** Share decoded image data. Each view owns its GPU texture listeners.
+ * A pooled Texture would keep every departed WebGLRenderer alive until
+ * the last view closed the entire library. */
+export function localRelief(pack: Relief): Relief {
+  return { color: pack.color.clone(), normal: pack.normal.clone(), orm: pack.orm.clone() };
+}
+
 /** One CPU conversion for all concurrent views, including a flight bay
  * opened above the chart. Dispose after a short remount grace period. */
 type Entry = { promise: Promise<Relief>; users: number; timer?: ReturnType<typeof setTimeout> };
@@ -262,7 +270,7 @@ export class SurfaceLibrary {
       scuffs,
       ...this.patterns.map(async (key) => {
         const pack = await acquire(key).catch(() => undefined);
-        if (!this.disposed && pack) this.plates.set(key, pack);
+        if (!this.disposed && pack) this.plates.set(key, localRelief(pack));
       }),
     ]).then(() => {
       if (!this.disposed) {
@@ -344,6 +352,7 @@ export class SurfaceLibrary {
     this.probe.dispose();
     this.scuffs?.dispose();
     for (const key of this.patterns) release(key);
+    for (const entry of this.plates.values()) for (const map of Object.values(entry)) map.dispose();
     this.plates.clear();
   }
 }

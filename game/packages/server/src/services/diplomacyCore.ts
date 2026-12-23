@@ -1,0 +1,128 @@
+/** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §1–§5 | docs/DESIGN_GUIDE.md §4.1/§5.1/§15. */
+import {
+  GOVERNANCE_PRIVILEGE_CAP, HAIL_WINDOW_REAL_HOURS, diplomaticAllowance, governancePrivileges,
+  type FactionBanner, type SignalDesk,
+} from '@atg/shared';
+import type pg from 'pg';
+import { CommandError, governingArchetypes } from './planets.js';
+
+export type Db = pg.Pool | pg.PoolClient;
+
+/** A single writer transaction. All service calls below use this same
+ * connection, never another pool connection with a different snapshot. */
+export async function diplomaticCommand<T>(
+  pool: pg.Pool,
+  execute: (client: pg.PoolClient) => Promise<T>,
+): Promise<T> {
+  const client = await pool.connect();
+  let failedRollback = false;
+  try {
+    await client.query('BEGIN');
+    const result = await execute(client);
+    await client.query('COMMIT');
+    return result;
+  } catch (error) {
+    try {
+      await client.query('ROLLBACK');
+    } catch {
+      failedRollback = true;
+    }
+    throw error;
+  } finally {
+    client.release(failedRollback);
+  }
+}
+
+export function asBanner(row: pg.QueryResultRow | undefined): FactionBanner | null {
+  if (!row?.id) return null;
+  return {
+    id: row.id,
+    name: row.name,
+    tag: row.tag,
+    crest: row.crest,
+    retiredUntil: row.retired_until ? new Date(row.retired_until).toISOString() : null,
+  };
+}
+
+export async function currentBanner(db: Db, playerId: string): Promise<FactionBanner | null> {
+  const { rows } = await db.query('SELECT * FROM faction_banners WHERE player_id = $1', [playerId]);
+  return asBanner(rows[0]);
+}
+
+export async function lockSovereigns(client: pg.PoolClient, ids: string[]): Promise<void> {
+  const { rowCount } = await client.query(
+    'SELECT id FROM players WHERE id = ANY($1::uuid[]) ORDER BY id FOR UPDATE',
+    [ids],
+  );
+  if (rowCount !== new Set(ids).size) throw new CommandError('not_found', 'No such Sovereign.');
+}
+
+export async function requireWorld(client: pg.PoolClient, playerId: string, bodyId: string) {
+  const { rows } = await client.query(
+    "SELECT id, owner_id, name, climate FROM bodies WHERE id=$1 AND body_type='planet' FOR UPDATE",
+    [bodyId],
+  );
+  const world = rows[0];
+  if (!world || world.owner_id !== playerId) {
+    throw new CommandError('forbidden', 'Only the current ruler may issue orders here.');
+  }
+  return world;
+}
+
+export async function hasContact(db: Db, a: string, b: string): Promise<boolean> {
+  if (a === b) return false;
+  const { rows } = await db.query(
+    `SELECT 1 FROM channels WHERE player_a=LEAST($1::uuid,$2::uuid)
+       AND player_b=GREATEST($1::uuid,$2::uuid)`,
+    [a, b],
+  );
+  return !!rows[0];
+}
+
+export async function requireContact(db: Db, a: string, b: string) {
+  if (!(await hasContact(db, a, b))) {
+    throw new CommandError('forbidden', 'Establish a direct channel by exchanging hails first.');
+  }
+}
+
+export function cleanText(value: string, min: number, max: number, subject: string) {
+  const text = value.normalize('NFC').trim();
+  if (text.length < min || text.length > max || text.includes('\u0000')) {
+    throw new CommandError('not_available', `${subject} must contain ${min}–${max} characters.`);
+  }
+  return text;
+}
+
+export async function signalBudget(db: Db, playerId: string): Promise<SignalDesk['allowance']> {
+  const { rows } = await db.query(
+    `WITH voices AS (
+        SELECT b.id,
+          COALESCE((SELECT max(d.level) FROM buildings d WHERE d.body_id=b.id
+            AND d.status='active' AND d.key='diplomatic_district'),0) AS district,
+          (SELECT count(*) FROM npcs n WHERE n.bound_host_type='planet'
+             AND n.bound_host_id=b.id AND n.role='diplomat') +
+          (EXISTS (SELECT 1 FROM ships s JOIN players p ON p.id=s.owner_id
+             WHERE s.docked_body_id=b.id AND s.status='docked' AND s.hull_category='personal'
+               AND s.owner_id=b.owner_id AND p.politics='diplomatic'))::int AS speakers
+        FROM bodies b WHERE b.owner_id=$1
+      )
+      SELECT COALESCE(sum(district),0)::int AS levels,
+        COALESCE(sum(GREATEST(0, LEAST($2::int, speakers)-1)),0)::int AS extras,
+        (SELECT count(*)::int FROM pings WHERE from_player=$1
+           AND created_at > now() - $3::int * interval '1 hour') AS pings,
+        (SELECT count(*)::int FROM planet_shares WHERE giver_id=$1) +
+        (SELECT count(*)::int FROM gate_permits gp JOIN stargates g ON g.id=gp.gate_id
+           WHERE g.owner_id=$1 AND g.restricted) AS shares FROM voices`,
+    [playerId, GOVERNANCE_PRIVILEGE_CAP, HAIL_WINDOW_REAL_HOURS],
+  );
+  const r = rows[0]!;
+  return { ...diplomaticAllowance(r.levels, r.extras), pings: r.pings, shares: r.shares };
+}
+
+export async function privilegesAt(db: Db, bodyId: string, ownerId?: string | null) {
+  if (ownerId === undefined) {
+    const { rows } = await db.query('SELECT owner_id FROM bodies WHERE id=$1', [bodyId]);
+    ownerId = rows[0]?.owner_id;
+  }
+  return governancePrivileges(ownerId ? await governingArchetypes(db, bodyId, ownerId) : []);
+}

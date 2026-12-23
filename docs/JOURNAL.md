@@ -6112,3 +6112,32 @@ Le responsable demande des relevés réguliers des deux budgets et une
 répartition adaptée à la réserve de chaque assistant. Les tâches
 indépendantes confiées à Claude augmentent quand celui-ci a davantage
 de marge. Les relevés personnels restent dans la conversation.
+
+### 2026-12-23 · Passerelle, économie, frontières et surface jouables
+
+Intégration des unités O1 à O4 et de leurs parcours O6. Les chapitres
+du Player Codex couvrent la caméra, le pupitre, la flotte, le ravitaillement,
+les colonies, les places de marché, les chartes, les engagements et la
+remise en état. Les migrations précédentes ont été éprouvées en local sur
+base vide et peuplée, puis par restauration et nouvelle application. Aucun
+profil de préproduction ou de production.
+
+- Contrôle TypeScript, 277 tests partagés, 68 tests unitaires serveur,
+  309 tests client et compilation réussis. Base de test isolée, 66 fichiers
+  et 504 tests d’intégration en 92,01 s. Nouvelle exécution ciblée des
+  réparations, ordres, défenses au sol et extinctions à ×3 600, 22 réussites.
+- Entrées par l’accueil, au clavier et à la souris, sans point d’entrée de
+  test. Comptes neufs pour les instruments, la caméra, l’équipage, les
+  marchandises, le vol et le négoce de ravitaillement. Historiques obtenus
+  par les services du jeu pour les expéditions, l’industrie, les sondes,
+  le transporteur, la porte, les chartes, les ventes, les batailles et
+  la réparation. Voir OVERHAUL §O6 et BALANCE_LOG, campagne 12.
+- Auparavant, le dernier paiement pouvait rester coincé au palier 19 sur
+  20. Les opérations traitent maintenant la limite exacte. L’interception
+  d’une escorte, la survie à bord et le transfert de matériel ont des tests
+  de régression. L’activité de la surface suit le travail effectif.
+- Les suites techniques utilisent parfois des dispositifs de test ou des
+  jeux de données préparés. Elles ne comptent pas comme des parties jouées.
+  Les parcours n’épuisent ni les branches de l’univers ni la suite historique
+  E2E. L’audio spatial, la régie musicale, la chaîne TV et le jeu avancé ont
+  leurs propres jalons. Les unités restent ouvertes.

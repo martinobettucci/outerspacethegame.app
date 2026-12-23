@@ -1,0 +1,326 @@
+/** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §2–5/§9 | docs/FLIGHT.md §14 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §7 */
+/** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.2–§O6.5 | docs/DAT.md §14 | docs/GAME_BOOK.md §15/§22 | docs/DESIGN_GUIDE.md §1/§3.2/§10.4 */
+/** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §1/§2/§4/§7 | docs/DESIGN_GUIDE.md §6/§9.2/§10/§11.3 | docs/MANUAL_PLAN.md §6 */
+import {
+  colonyGraceUntilMs, combatDistance, evalJunkAmount, JUNK_FIELD_EPSILON_T, shieldDeadlineMs, shipScanPc,
+  type CombatBoard, type CombatOperation, type CombatShip, type DefenseWorld, type GroundWorld,
+  type RaidWorld, type ShipContact, type Vec2,
+} from '@atg/shared';
+import { config } from '../config.js';
+import { evalLazy } from '../sim/lazy.js';
+import { evalShipHull } from '../sim/shipDrain.js';
+import {
+  BASE_SKY_PC, PROBE_SCAN_PC, SHIP_SCAN_PC, TELESCOPE_SCOPE_PC_PER_LEVEL,
+} from './world.js';
+import { CommandError } from './planets.js';
+import {
+  combatMs, type CombatReader, groundRestriction, isSanctuary,
+  receivedToday, shieldCovers, shieldsFor,
+} from './combatRules.js';
+import { EXPOSED_HULL, fighters, hullPoint, hullRows, sanctuaryDock } from './combatHulls.js';
+import { asGroundVehicle, groundBalances, groundSlots } from './combatStorage.js';
+import { districtAuthority, hasMilitaryAuthority, unitCards, unitLines } from './combatIndustry.js';
+import { visitorRule } from './diplomacyAccess.js';
+import { recentSalvo } from './combatReports.js';
+
+type Scope = Vec2 & { radius: number; level: ShipContact['tier'] };
+
+/** A direct share of the planet is not a share of its telescope.
+ * A local scanner never promotes a visitor to an L3 manifest. */
+async function instruments(c: CombatReader, playerId: string, nowMs: number): Promise<Scope[]> {
+  const { rows } = await c.query(
+    `SELECT b.x,b.y,coalesce(max(t.level),0)::int AS level FROM bodies b LEFT JOIN buildings t
+         ON b.id=t.body_id AND t.key='telescope' AND t.status='active'
+       WHERE b.owner_id=$1 AND b.body_type='planet' GROUP BY b.id
+     UNION ALL SELECT b.x,b.y,t.level FROM active_planet_shares sh
+       JOIN bodies b ON b.id=sh.body_id JOIN buildings t ON t.id=sh.telescope_id
+       WHERE sh.guest_id=$1 AND sh.kind='telescope'`, [playerId],
+  );
+  const scopes: Scope[] = rows.map((s) => ({
+    x: s.x, y: s.y, radius: BASE_SKY_PC + TELESCOPE_SCOPE_PC_PER_LEVEL * s.level, level: s.level,
+  }));
+  const ships=await hullRows(c,`s.owner_id=$1
+    AND (s.follow_ship_id IS NULL OR s.status<>'docked')
+    AND (s.status IN ('hovering','idle','docked','stranded')
+          OR (s.status='transit' AND s.hull_category='probe' AND s.probe_level>=2))`,[playerId]);
+  for (const row of ships) {
+    const probe = row.hull_category === 'probe';
+    const level = probe && row.probe_level >= 2 ? 1 : 0;
+    scopes.push({
+      ...hullPoint(row, nowMs), level,
+      radius: probe ? level ? BASE_SKY_PC + TELESCOPE_SCOPE_PC_PER_LEVEL : PROBE_SCAN_PC
+        : shipScanPc(row.accessories ?? [], SHIP_SCAN_PC),
+    });
+  }
+  return scopes;
+}
+
+function contactTier(scopes: Scope[], position: Vec2) {
+  let best: ShipContact['tier'] | undefined;
+  for (const scope of scopes) {
+    if (combatDistance(scope, position) <= scope.radius && (best === undefined || scope.level > best)) {
+      best = scope.level;
+    }
+  }
+  return best;
+}
+
+export async function visibleShipOwner(
+  c: CombatReader, playerId: string, shipId: string, nowMs = Date.now(),
+): Promise<string | null> {
+  const [ship] = await hullRows(c, `${EXPOSED_HULL} AND s.owner_id<>$1 AND s.id=$2`, [playerId, shipId]);
+  if (!ship) return null;
+  const tier = contactTier(await instruments(c, playerId, nowMs), hullPoint(ship, nowMs));
+  return tier === undefined ? null : ship.owner_id;
+}
+
+async function scopedContacts(
+  c: CombatReader, playerId: string, nowMs: number, scopes: Scope[], bodyId?: string,
+): Promise<ShipContact[]> {
+  if (!scopes.length) return [];
+  // Bound stationary candidates by instrument and indexed grid. A route
+  // can begin far outside a scope, so always interpolate moving candidates.
+  const rows = await hullRows(c,
+    `${EXPOSED_HULL} AND s.owner_id<>$1
+     AND ($2::uuid IS NULL OR s.docked_body_id=$2 OR s.hover_body_id=$2 OR (s.status='hovering' AND leader.status='hovering' AND leader.hover_body_id=$2))
+     AND (s.status='transit' OR s.follow_ship_id IS NOT NULL OR EXISTS (
+       SELECT 1 FROM unnest($3::float8[],$4::float8[],$5::float8[]) AS v(x,y,r)
+        WHERE floor(s.x/64) BETWEEN floor((v.x-v.r)/64) AND floor((v.x+v.r)/64)
+          AND floor(s.y/64) BETWEEN floor((v.y-v.r)/64) AND floor((v.y+v.r)/64)
+          AND (s.x-v.x)^2+(s.y-v.y)^2 <= v.r^2))`,
+    [playerId, bodyId ?? null, scopes.map((s) => s.x), scopes.map((s) => s.y), scopes.map((s) => s.radius)],
+  );
+  const visible = rows.flatMap((row) => {
+    const point = hullPoint(row, nowMs);
+    const tier = contactTier(scopes, point);
+    return tier === undefined ? [] : [{ row, point, tier }];
+  });
+  const shields = await shieldsFor(c, visible.map(({ row }) => row.owner_id));
+  const { rows: units } = await c.query(
+    'SELECT ship_id,unit_key,level FROM ground_units WHERE ship_id=ANY($1::uuid[]) ORDER BY id',
+    [visible.filter((v) => v.tier === 3).map((v) => v.row.id)],
+  );
+  const contacts: ShipContact[] = [];
+  for (const { row, point, tier } of visible) {
+    const ship: ShipContact = {
+      id: row.id, name: row.name, category: row.hull_category, size: row.hull_size, status: row.status,
+      ...(row.hull_category === 'probe' && tier === 3 && { probeLevel: Number(row.probe_level ?? 1) }),
+      ...point, ownerName: row.display_name, tier,
+      protected: shieldCovers(shields.get(row.owner_id), point, nowMs) || await sanctuaryDock(c, row),
+    };
+    const flight = row.leader ?? row;
+    const dx = flight.dest_x - point.x;
+    const dy = flight.dest_y - point.y;
+    const distance = Math.hypot(dx, dy);
+    const enRoute = flight.status === 'transit' && distance > 0;
+    if (tier >= 1) ship.heading = enRoute ? { x: dx / distance, y: dy / distance } : null;
+    if (tier >= 2) ship.destination = enRoute ? { x: Math.round(flight.dest_x), y: Math.round(flight.dest_y) } : null;
+    if (tier >= 3) {
+      ship.manifest = {
+        cargo: row.cargo ?? {}, items: row.item_cargo ?? [], accessories: row.accessories ?? [],
+        units: units.filter((u) => u.ship_id === row.id).map((u) => ({ key: u.unit_key, level: u.level })),
+        upgrades: row.upgrades ?? {}, engineType: row.engine_type ?? undefined,
+        harvesting: !!row.harvesting_star_id, ...evalShipHull(row, nowMs),
+      };
+    }
+    contacts.push(ship);
+  }
+  return contacts;
+}
+
+async function visibleDumps(c: CombatReader, scopes: Scope[], nowMs: number): Promise<CombatBoard['dumping']> {
+  const strategic = scopes.filter((s) => s.level === 3);
+  if (!strategic.length) return [];
+  const { rows } = await c.query(
+    `SELECT j.x,j.y,j.amount_t,j.as_of,p.display_name FROM junk_fields j JOIN players p ON p.id=j.created_by
+      WHERE EXISTS (SELECT 1 FROM unnest($1::float8[],$2::float8[],$3::float8[]) AS v(x,y,r)
+        WHERE (j.x-v.x)^2+(j.y-v.y)^2 <= v.r^2) ORDER BY j.id`,
+    [strategic.map((s) => s.x), strategic.map((s) => s.y), strategic.map((s) => s.radius)],
+  );
+  return rows.filter((j) => evalJunkAmount(j.amount_t, combatMs(j.as_of), nowMs,config.TIME_SCALE) > JUNK_FIELD_EPSILON_T)
+    .map((j) => ({ x: j.x, y: j.y, ownerName: j.display_name }));
+}
+
+async function operations(c: CombatReader, playerId: string): Promise<CombatOperation[]> {
+  const { rows } = await c.query(
+    `SELECT o.*,s.name AS actor,coalesce(t.name,b.name) AS target FROM combat_operations o
+       JOIN ships s ON s.id=o.actor_id LEFT JOIN ships t ON t.id=o.target_id
+       LEFT JOIN bodies b ON b.id=o.body_id WHERE o.owner_id=$1 OR o.defender_id=$1
+       ORDER BY o.due_at,o.id`, [playerId],
+  );
+  return rows.map((o) => ({
+    id: o.id, own: o.owner_id === playerId, kind: o.kind, actorId: o.actor_id, actorName: o.actor,
+    targetName: o.target, dueAt: combatMs(o.due_at), interrupted: o.interrupted,
+  }));
+}
+
+async function ownFleet(c: CombatReader, playerId: string, nowMs: number): Promise<CombatShip[]> {
+  const rows = await hullRows(c, "s.owner_id=$1 AND s.hull_category<>'personal'", [playerId]);
+  const { rows: units } = await c.query(
+    `SELECT u.*,p.display_name FROM ground_units u JOIN players p ON p.id=u.owner_id
+       WHERE u.ship_id=ANY($1::uuid[]) ORDER BY u.id`, [rows.map((r) => r.id)],
+  );
+  const { rows: engagements } = await c.query(
+    `SELECT part.ship_id,coalesce(t.name,b.name) AS target
+       FROM combat_participants part JOIN combat_engagements e ON e.id=part.engagement_id
+       LEFT JOIN ships t ON t.id=part.focus_ship_id LEFT JOIN bodies b ON b.id=e.body_id
+       WHERE part.ship_id=ANY($1::uuid[])`, [rows.map((s) => s.id)],
+  );
+  const ships: CombatShip[] = [];
+  const { rows: refits } = rows.some((s) => s.installing_item) ? await c.query(
+    `SELECT payload->>'shipId' AS ship_id, due_at FROM events WHERE processed_at IS NULL
+        AND kind IN ('item_installed','item_uninstalled') AND payload->>'shipId'=ANY($1::text[])`,
+    [rows.filter((s) => s.installing_item).map((s) => s.id)],
+  ) : { rows: [] };
+  for (const f of await fighters(c, rows, nowMs)) {
+    const s = f.row;
+    const view: CombatShip = {
+      id: s.id, name: s.name, category: s.hull_category, size: s.hull_size, ...f.position,
+      ...(s.hull_category === 'probe' && { probeLevel: Number(s.probe_level ?? 1) }),
+      status: s.status, protected: f.protected, hp: f.hp, maxHp: f.maxHp, crew: f.fit.crew,
+      fuel: f.fit.fuel, stats: f.stats, anchored: f.fit.anchored, occupied: f.occupied,
+      posture: s.combat_posture, priority: s.combat_priority, retaliate: s.combat_retaliate, evade: s.combat_evade,
+      bodyId: s.docked_body_id ?? s.hover_body_id ?? null,
+      engineType: s.engine_type ?? undefined, upgrades: f.fit.upgrades,
+      accessories: s.accessories ?? [], installing: s.installing_item ?? null,
+      containers: f.containers, used: f.used,
+      freight: units.filter((u) => u.ship_id === s.id).map((u) => asGroundVehicle(u, playerId)),
+    };
+    const refit = refits.find((order) => order.ship_id === s.id);
+    if (refit) view.refitReadyAt = combatMs(refit.due_at);
+    if (s.engagement_id) view.engagement = {
+      mode: s.mode, side: s.side, round: s.round_no, joined: s.joined_round, nextAt: combatMs(s.next_at),
+      retreating: s.retreat, target: engagements.find((e) => e.ship_id === s.id)?.target ?? '',
+    };
+    if (s.hull_category === 'combat' && s.hull_size === 'l' && s.status === 'hovering' && s.hover_body_id) {
+      const { rows: inventory } = await c.query(
+        `SELECT b.name,i.item_key,count(i.id)::int AS n FROM bodies b LEFT JOIN planet_items i ON i.body_id=b.id
+          WHERE b.id=$1 AND b.owner_id=$2 AND b.body_type='planet' GROUP BY b.id,i.item_key ORDER BY i.item_key`,
+        [s.hover_body_id, playerId],
+      );
+      if (inventory.length) view.refit = {
+        bodyId: s.hover_body_id, name: inventory[0].name,
+        items: inventory.filter((i) => i.item_key).map((i) => ({ key: i.item_key, count: i.n })),
+      };
+    }
+    ships.push(view);
+  }
+  return ships.sort((a, b) => Number(b.category === 'combat') - Number(a.category === 'combat')
+    || a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
+}
+
+async function managedWorlds(c: CombatReader, playerId: string): Promise<DefenseWorld[]> {
+  const { rows } = await c.query(
+    `SELECT b.id,b.name,b.x,b.y,b.owner_id,
+         EXISTS (SELECT 1 FROM combat_engagements ce WHERE ce.body_id=b.id) AS siege
+       FROM bodies b WHERE b.body_type='planet' AND (
+         b.owner_id=$1 OR EXISTS (SELECT 1 FROM ground_units u WHERE u.body_id=b.id AND u.owner_id=$1)
+           OR EXISTS (SELECT 1 FROM ships s WHERE s.docked_body_id=b.id AND s.status='docked' AND s.owner_id=$1))
+       ORDER BY (b.owner_id=$1) DESC NULLS LAST,b.name,b.id`, [playerId],
+  );
+  return rows.map((r) => ({
+    id: r.id, name: r.name, x: r.x, y: r.y, own: r.owner_id === playerId, siege: r.siege,
+  }));
+}
+
+async function raidTargets(
+  c: CombatReader, playerId: string, nowMs: number, scopes: Scope[],
+): Promise<RaidWorld[]> {
+  const { rows } = await c.query(
+    `SELECT b.id,b.owner_id,b.x,b.y,b.name,p.display_name FROM bodies b JOIN players p ON p.id=b.owner_id
+       WHERE b.owner_id<>$1 AND b.body_type='planet' AND EXISTS (
+         SELECT 1 FROM ships s WHERE s.hover_body_id=b.id AND s.status='hovering'
+            AND s.owner_id=$1 AND s.hull_category='combat') ORDER BY b.name,b.id`, [playerId],
+  );
+  const shields = await shieldsFor(c, rows.map((b) => b.owner_id));
+  const targets: RaidWorld[] = [];
+  for (const row of rows) {
+    const accountShield = shieldCovers(shields.get(row.owner_id), row, nowMs);
+    const raidLock = accountShield ? 'This colony is under account protection.'
+      : await groundRestriction(c, row.id, nowMs, false);
+    const target: RaidWorld = {
+      id: row.id, name: row.name, ownerName: row.display_name, x: row.x, y: row.y, raidLock,
+      occupyLock: raidLock ?? await groundRestriction(c, row.id, nowMs, true),
+    };
+    if (contactTier(scopes, row) === 3) {
+      const { rows: buildings } = await c.query(
+        'SELECT id,key,level FROM buildings WHERE body_id=$1 ORDER BY tile_index,id', [row.id],
+      );
+      target.buildings = buildings.map((b) => ({ id: b.id, key: b.key, level: b.level }));
+    }
+    targets.push(target);
+  }
+  return targets;
+}
+
+export async function visibleBuilding(
+  c: CombatReader, playerId: string, bodyId: string, buildingId: string, nowMs: number,
+) {
+  return (await raidTargets(c, playerId, nowMs, await instruments(c, playerId, nowMs)))
+    .some((world) => world.id === bodyId && world.buildings?.some((building) => building.id === buildingId));
+}
+
+export async function combatBoard(c: CombatReader, playerId: string, nowMs = Date.now()): Promise<CombatBoard> {
+  const scopes = await instruments(c, playerId, nowMs);
+  const shield = (await shieldsFor(c, [playerId])).get(playerId);
+  if (!shield) throw new CommandError('not_found', 'No active Sovereign.');
+  return {
+    nowMs, timeScale: config.TIME_SCALE, shieldUntil: shieldDeadlineMs(shield.createdMs),
+    primary: shield.primary, shieldVoided: shield.voided,
+    receivedToday: await receivedToday(c, playerId, nowMs),
+    militaryAuthority: await hasMilitaryAuthority(c, playerId),
+    ships: await ownFleet(c, playerId, nowMs), contacts: await scopedContacts(c, playerId, nowMs, scopes),
+    worlds: await managedWorlds(c, playerId), targets: await raidTargets(c, playerId, nowMs, scopes),
+    operations: await operations(c, playerId), dumping: await visibleDumps(c, scopes, nowMs),
+    latestSalvo: await recentSalvo(c, playerId, nowMs),
+  };
+}
+
+export async function garrisonWorld(
+  c: CombatReader, playerId: string, bodyId: string, nowMs = Date.now(),
+): Promise<GroundWorld> {
+  const world = (await managedWorlds(c, playerId)).find((candidate) => candidate.id === bodyId);
+  if (!world) throw new CommandError('not_found', 'No local garrison or docked carrier here.');
+  const { rows } = await c.query(
+    "SELECT * FROM bodies WHERE id=$1 AND body_type='planet'", [bodyId],
+  );
+  const body = rows[0];
+  if (!body) throw new CommandError('not_found', 'World unavailable.');
+  const privileges = await visitorRule(c, bodyId, playerId);
+  const canInstall = privileges.owner || privileges.garrison;
+  const visibleStorage = canInstall || privileges.parking;
+  const { rows: units } = await c.query(
+    `SELECT u.*,p.display_name FROM ground_units u JOIN players p ON p.id=u.owner_id
+        WHERE u.body_id=$1 AND (u.owner_id=$2 OR ($3 AND u.status<>'escrow'))
+        ORDER BY u.created_at,u.id`, [bodyId, playerId, world.own],
+  );
+  const balances = await groundBalances(c, bodyId);
+  const supplies: Record<string, number> = {};
+  const result: GroundWorld = {
+    ...world, nowMs, timeScale: config.TIME_SCALE, canInstall, sanctuary: await isSanctuary(c, bodyId),
+    military: false, bindUntil: null, graceUntil: null,
+    capacity: visibleStorage ? balances.capacity : { s: 0, m: 0, l: 0 },
+    stored: visibleStorage ? balances.stored : { s: 0, m: 0, l: 0 },
+    ...(canInstall ? await groundSlots(c, bodyId) : { slots: 0, occupied: 0, transitions: 0 }),
+    units: units.map((u) => asGroundVehicle(u, playerId)), cards: [], lines: [], structures: [], supplies,
+    visitors: canInstall ? await scopedContacts(c, playerId, nowMs, await instruments(c, playerId, nowMs), bodyId) : [],
+  };
+  if (!world.own) return result;
+  result.bindUntil = body.account_bound_until ? combatMs(body.account_bound_until) : null;
+  result.graceUntil = body.colonized_at ? colonyGraceUntilMs(combatMs(body.colonized_at), config.TIME_SCALE) : null;
+  const authority = await districtAuthority(c, body);
+  result.military = authority.military;
+  result.cards = await unitCards(c, body);
+  result.lines = await unitLines(c, body, authority);
+  const { rows: stock } = await c.query('SELECT * FROM planet_stock WHERE body_id=$1', [bodyId]);
+  for (const item of stock) {
+    supplies[item.resource] = evalLazy({
+      amount: item.amount_t, ratePerDay: item.rate_t_per_day, asOfMs: combatMs(item.as_of),
+    }, nowMs, config.TIME_SCALE, { min: 0 });
+  }
+  const { rows: damaged } = await c.query(
+    'SELECT key,level,combat_hp FROM buildings WHERE body_id=$1 AND combat_hp IS NOT NULL ORDER BY tile_index,id', [bodyId],
+  );
+  result.structures = damaged.map((b) => ({ name: b.key, level: b.level, hp: b.combat_hp }));
+  return result;
+}

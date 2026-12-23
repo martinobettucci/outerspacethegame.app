@@ -1,0 +1,60 @@
+/** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1–§6 | docs/DESIGN_GUIDE.md §3.5, §6, §11, §18 | docs/MANUAL_PLAN.md §1–§6 | docs/DESIGN_SYSTEM.md §6–§9 | docs/DESIGN_SYSTEM_APP.md §5/§5.1/§7/§9 */
+/** @verifies docs/BACKLOG.md#O3 | docs/EXCHANGE.md §3–§7 | docs/MANUAL_PLAN.md §2/§6 | docs/DESIGN_GUIDE.md §11.1–§11.5 */
+import { renderToStaticMarkup } from 'react-dom/server';
+import { describe, expect, it } from 'vitest';
+import * as shared from '@atg/shared';
+import { ExchangeCodexSection, exampleSale } from './exchange';
+import { codexEn as c } from './strings';
+
+describe('Market Codex', () => {
+  const section = renderToStaticMarkup(<ExchangeCodexSection.Body />);
+  const label = c.exchange.facts;
+  it('displays the live commerce, protection, production and auction constants', () => {
+    const rows = new Map(Array.from(section.matchAll(
+      /<li class="ls-codex-fact"><span>([^<]+)<\/span><strong>([^<]+)<\/strong><\/li>/g,
+    ), (match) => [match[1], match[2]]));
+    const pct = (n: number) => `${Math.round(100 * n)}%`;
+    expect(Object.fromEntries(rows)).toEqual({
+      [label.shield]: `${shared.COMBAT.receiptLimitT} T`,
+      [label.age]: `${shared.COMBAT.shieldDays} real days`,
+      [label.starter]: `${shared.COMBAT.starterBindDays} real days`,
+      [label.slots]: Object.values(shared.MARKET_SLOTS_BY_LEVEL).join(' / '),
+      [label.reprice]: `${shared.REPRICE_MIN_INTERVAL_MS / 1000} real seconds`,
+      [label.proposal]: String(shared.MANUAL_OFFER_PER_ITEM_MAX),
+      [label.daily]: String(shared.MANUAL_OFFER_DAILY_MAX),
+      [label.expiry]: `${shared.MANUAL_OFFER_TTL_HOURS} real hours`,
+      [label.minimum]: `${shared.AMM_MIN_RESERVE_T} T`,
+      [label.provider]: `${shared.AMM_FEE_LP_BP} / ${shared.AMM_FEE_LP_BP_L3} bp`,
+      [label.house]: `${shared.AMM_FEE_HOUSE_BP} bp`,
+      [label.casino]: pct(shared.CASINO_HOUSE_BONUS),
+      [label.district]: pct(shared.COMMERCE_DAILY_BONUS),
+      [label.hover]: String(shared.MAX_AUTO_TRADE_RULES),
+      [label.ceiling]: `×${shared.AUTO_TRADE_MAX_COST_PER_T}`,
+      [label.bond]: pct(shared.AUCTION_BOND_RATE),
+      [label.upgrade]: `L${shared.AUCTION_MARKET_LEVEL}`,
+      [label.duration]: `${shared.AUCTION_HOURS.join(' / ')} game hours`,
+      [label.bump]: pct(shared.AUCTION_SECOND_PRICE_BUMP),
+      [label.relist]: `${shared.AUCTION_RELIST_HOURS} game hours`,
+      [label.pod]: `${shared.POD_MIN_ACCOUNT_AGE_DAYS} real days`,
+      [label.opens]: String(shared.POD_DAILY_CAP),
+      [label.lock]: `${shared.POD_NPC_ACCOUNT_BIND_DAYS} real days`,
+      [label.trim]: pct(shared.POD_TRIM_FRACTION),
+      [label.base]: `${shared.POD_PRICE_BASE_T} / ${shared.POD_PRICE_FLOOR_T} T`,
+      [label.exponent]: String(shared.POD_PRICE_EXPONENT),
+    });
+  });
+  it('keeps actionable prose visible and the exact values behind a native disclosure', () => {
+    expect(ExchangeCodexSection.id).toBe('exchange');
+    expect(section).toContain(c.exchange.claims);
+    expect(section).toContain(c.exchange.barter);
+    expect(section).toContain('class="ls-codex-exact"><summary>Exact rule &amp; formula</summary>');
+    expect(section).toContain(`min="${shared.EXCHANGE_MIN_T}" max="${shared.EXCHANGE_MAX_T}"`);
+  });
+  it('prices a local example using the same settlement and capped refund as the market', () => {
+    expect(exampleSale(1, 10, 4)).toMatchObject({ earlier: true, price: '4.2', unused: '5.8' });
+    expect(exampleSale(1, 4, 4)).toMatchObject({ earlier: true, price: '4', unused: '0' });
+    expect(exampleSale(1, 4, 4.1)).toMatchObject({ earlier: false, price: '4.1', unused: '0' });
+    expect(exampleSale(5, 6, 4)).toBeNull();
+    expect(exampleSale(NaN, 5, 4)).toBeNull();
+  });
+});

@@ -1,0 +1,195 @@
+/** @spec docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.6–§14.7 | docs/OVERHAUL.md §O6.7 | docs/MANUAL_PLAN.md §6 */
+import {ownViewport} from '../scenes/three/viewport';
+/** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §4–8 | docs/DESIGN_SYSTEM_APP.md §13/14.4 | docs/ASSET_PIPELINE.md §10.4 | docs/DAT.md §14.2 */
+/** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §2/§3/§4/§7/§8 | docs/OVERHAUL.md §O1 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6/§14 | docs/MANUAL_PLAN.md §6 */
+import * as T from 'three';
+import { sound } from '../audio/effects';
+import { lights, disposeTree, paint as alloy } from '../scenes/three/atelier';
+import { SurfaceLibrary } from '../scenes/three/surfaces';
+import { Picture } from '../scenes/three/picture';
+import { PlanCamera } from '../scenes/three/orbit';
+import { appearanceKey, exchangeFrame, BURST_END, IMPACT_AT, type Encounter } from './encounter';
+import { assembleActor, starlight } from './encounterActors';
+import { batteryPath } from './encounterFire';
+
+function sceneObjects(description: Encounter) {
+  const root = new T.Group();
+  const left = assembleActor(description.left,-1,!!description.right);
+  root.add(left.stand);
+  const right = description.right ? assembleActor(description.right,1,true) : undefined;
+  if (right) root.add(right.stand);
+  const forward = right && batteryPath(left.muzzle,right.bow,alloy.blue,923);
+  const reverse = right && batteryPath(right.muzzle,left.bow,alloy.amber,596);
+  if (forward && reverse) root.add(forward.root,reverse.root);
+
+  function pose(clock:number, age:number, still:boolean, flash:Encounter['flash']) {
+    const frame = exchangeFrame(age);
+    const outgoing = (flash?.damage ?? 0)>0;
+    const incoming = (flash?.counter ?? 0)>0;
+    const leftLost = !!flash?.leftLost;
+    const rightLost = !!flash?.rightLost;
+    left.pose(clock,outgoing?frame.recoil:0,incoming?frame.blast:0,leftLost&&frame.after>.17,still);
+    right?.pose(clock,incoming?frame.recoil:0,outgoing?frame.blast:0,rightLost&&frame.after>.17,still);
+    forward?.update(frame,outgoing,rightLost);
+    reverse?.update(frame,incoming,leftLost);
+  }
+  return { root, pose };
+}
+
+/** A local illustration clock is used only to replay a received shot.
+ * Hiding the panel or slowing a frame never delays a server operation. */
+export function createEncounterStage(
+  canvas:HTMLCanvasElement, failed:()=>void, motionChanged:(paused:boolean)=>void,
+) {
+  const rig = new PlanCamera({
+    yaw:47, tilt:26, minTilt:16, maxTilt:71, minZoom:.58, maxZoom:3.7,
+    bounds:{minX:-4,maxX:4,minZ:-4,maxZ:4},
+  });
+  const renderer = new T.WebGLRenderer({canvas,alpha:true,antialias:false,powerPreference:'high-performance'});
+  const releaseCanvas=ownViewport(renderer);
+    renderer.shadowMap.enabled=true;
+  renderer.shadowMap.type=T.PCFSoftShadowMap;
+  const scene=new T.Scene();
+  const light=lights(scene,true);
+  light.sun.position.set(-4.3,5.1,-1.84);
+  light.sun.intensity=4.62;
+  light.sun.shadow.normalBias=.004;
+  light.sun.shadow.mapSize.set(1024,1024);
+  light.rim.position.set(.78,1.9,4);
+  light.rim.intensity=2.14;
+  const fill = new T.DirectionalLight(0xffc28d,.85);
+  fill.position.set(.98,-2,1.43);
+  const service = new T.PointLight(0xffcd94,3.8,5.5,1.45);
+  service.position.set(-.86,1.69,1.67);
+  const backdrop = starlight();
+  scene.add(fill,service,backdrop);
+
+  let info:Encounter|undefined;
+  let cluster:ReturnType<typeof sceneObjects>|undefined;
+  let signature='';
+  let clock=0, age=BURST_END, frame=0, last=0;
+  let active=false, dead=false;
+  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+  let paused=reduced.matches;
+  motionChanged(paused);
+  const picture=new Picture(renderer,{exposure:1.04,bloom:.39,samples:2},paint);
+  const surfaces=new SurfaceLibrary(scene,paint);
+  surfaces.ready.catch(paint);
+  function paint() {
+    if (!active||dead||!cluster||!info||document.hidden||!canvas.clientWidth) return;
+    try {
+      cluster.pose(clock,age,reduced.matches&&paused,info.flash);
+      backdrop.rotation.y=clock*.005;
+      picture.draw(scene,rig.camera);
+    } catch { abort(); }
+  }
+  function size() {
+    if (!active||dead||!info) return;
+    const width=canvas.clientWidth, height=canvas.clientHeight;
+    if (!width || !height) return;
+    const density=Math.min(1.75,window.devicePixelRatio,1760/width);
+    if (renderer.getPixelRatio()!==density) renderer.setPixelRatio(density);
+    renderer.setSize(width,height,false);
+    const pair=!!info.right;
+    const unit=info.left.figure.kind!=='ship';
+    const scale=Math.min(width/(pair?10.35:unit?4.1:5.7),height/(pair?5.2:unit?3.9:4.25));
+    rig.resize(width,height,scale);
+    paint();
+  }
+  function update(next:Encounter) {
+    if (dead) return;
+    const key=appearanceKey(next);
+    const replaced=signature!==key;
+    const received=next.flash?.stamp!==info?.flash?.stamp;
+    if (!replaced && !received) return;
+    if (replaced) {
+      if (cluster) disposeTree(cluster.root);
+      cluster=sceneObjects(next);
+      signature=key;
+      surfaces.finish(cluster.root);
+      scene.add(cluster.root);
+    }
+    info=next;
+    age=next.flash?(paused?IMPACT_AT+.06:0):BURST_END;
+    if (replaced) size();
+    else paint();
+  }
+  function animate(now:number) {
+    frame=0;
+    if (dead||!active||document.hidden||paused) return;
+    if (now-last>=1000/36) {
+      const dt=Math.max(0,Math.min(.125,(now-last)/1000));
+      last=now;
+      clock+=dt;
+      const before=age;
+      age=Math.min(BURST_END,age+dt);
+      if (info?.flash) {
+        const {damage,counter,rightLost,leftLost}=info.flash;
+        const side=damage===counter?0:damage>counter?1:-1;
+        if(before===0 && (damage>0 || counter>0)) sound('salvo',-.38*side);
+        if(before<IMPACT_AT && age>=IMPACT_AT && (damage>0 || counter>0)) {
+          sound(leftLost || rightLost ? 'rupture' : 'strike',.39*side);
+        }
+      }
+      paint();
+    }
+    if (!dead) frame=requestAnimationFrame(animate);
+  }
+  function refresh() {
+    if (frame) cancelAnimationFrame(frame);
+    frame=0;
+    if (dead||!active||document.hidden) return;
+    last=performance.now();
+    size();
+    if (!paused) frame=requestAnimationFrame(animate);
+  }
+  function pause(stop:boolean) {
+    paused=stop;
+    motionChanged(stop);
+    refresh();
+  }
+  function replay() {
+    if (!info?.flash) return;
+    age=0;
+    pause(false);
+  }
+  function preferenceChanged() {
+    if (reduced.matches && info?.flash) age=IMPACT_AT+.06;
+    pause(reduced.matches);
+  }
+  const space=new ResizeObserver(size);
+  const visible=new IntersectionObserver(([entry])=>{
+    active=!!entry?.isIntersecting;
+    refresh();
+  });
+  space.observe(canvas);
+  visible.observe(canvas);
+  const detach=rig.attach(canvas,paint,{wheel:false});
+  canvas.addEventListener('webglcontextlost',abort);
+  reduced.addEventListener('change',preferenceChanged);
+  document.addEventListener('visibilitychange',refresh);
+  function dispose() {
+    if (dead) return;
+    dead=true;
+    if (frame) cancelAnimationFrame(frame);
+    detach();
+    visible.disconnect();
+    space.disconnect();
+    reduced.removeEventListener('change',preferenceChanged);
+    document.removeEventListener('visibilitychange',refresh);
+    canvas.removeEventListener('webglcontextlost',abort);
+    disposeTree(scene);
+    surfaces.dispose();
+    picture.dispose();
+    releaseCanvas();
+  }
+  function abort() {
+    if (dead) return;
+    dispose();
+    failed();
+  }
+  return {
+    update, replay, pause, dispose,
+    key:(command:string)=>{ rig.key(command); paint(); },
+  };
+}

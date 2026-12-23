@@ -1,0 +1,61 @@
+/** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/§O6.3/§O6.10 | docs/COMBAT.md §10–10.1 | docs/MANUAL_PLAN.md §7 */
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
+/** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/§O6.6–§O6.7 | docs/MASTER_PLAN.md §W7 | docs/DESIGN_GUIDE.md §3/§5/§9.3/§17/§19 */
+/** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–4 | docs/FLIGHT.md §5/§6 | docs/DESIGN_GUIDE.md §17/§19 */
+/** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/§O6.2 | docs/DIPLOMACY.md §7 | docs/DAT.md §6 */
+import { config } from '../config.js';
+import { createPool } from './pool.js';
+import { runMigrations } from './migrate.js';
+import { seedIndustry } from './proofIndustry.js';
+
+const career = process.argv[2] ?? '';
+const url = new URL(config.DATABASE_URL);
+if (
+  ![
+    'diplomacy',
+    'commerce',
+    'combat',
+    'flight',
+    'opening',
+    'returning',
+    'voyage',
+    'gate',
+    'carrier',
+    'damage',
+  ].includes(career) ||
+  !['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname) ||
+  !/^\/atg_dev_proof_[a-z0-9_]+$/.test(url.pathname) ||
+  url.protocol !== 'postgres:' ||
+  url.search ||
+  config.ATG_TEST_ENDPOINTS
+) {
+  throw Error(
+    'Use a named local demonstration with a fresh atg_dev_proof_ database and no test endpoints.',
+  );
+}
+const pool = createPool();
+try {
+  const { rows } = await pool.query('SELECT current_database() AS name');
+  if (rows[0].name !== url.pathname.slice(1)) throw Error('Unexpected database.');
+  await runMigrations(pool);
+  console.info(JSON.stringify({ career, scale: config.TIME_SCALE, database: rows[0].name }));
+  if (career === 'carrier') {
+    const { seedGate } = await import('./gateProof.js');
+    await seedGate(pool, true);
+  } else if (career === 'flight' || career === 'voyage') {
+    await seedIndustry(pool, 'flight', Date.now(), career === 'voyage' ? 'returning-local' : 'fresh');
+  } else if (career === 'returning' || career === 'opening') {
+    const { seedOpening, policies } = await import('./openingProof.js');
+    const policy = policies.find((key) => key === (process.argv[3] ?? 'control'));
+    if (!policy) throw Error('Use an opening policy from ' + policies.join(', '));
+    await seedOpening(pool, career === 'returning' ? 'returning-local' : 'fresh', policy);
+  } else {
+    const { ['seed' + career[0]!.toUpperCase() + career.slice(1)]: seed } = await import(
+      './' + career + 'Proof.js'
+    );
+    await seed(pool);
+  }
+  console.info(JSON.stringify({ career, prepared: true }));
+} finally {
+  await pool.end();
+}

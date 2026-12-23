@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–7 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P3 “Star harvest & Starfall”; docs/GAME_BOOK.md §22; docs/DESIGN_GUIDE.md §8.8. */
 /**
  * Intégration récolte stellaire (GB §22, DG §8.8) sur vraie base : rig
@@ -20,7 +21,7 @@ import {
   startHarvest,
   stopHarvest,
 } from '../../src/services/harvest.js';
-import { assignCrew, moveShip } from '../../src/services/ships.js';
+import { moveShip } from '../../src/services/ships.js';
 import { visibleBodies } from '../../src/services/world.js';
 import { processDueEvents } from '../../src/sim/events.js';
 import { baseHandlers } from '../../src/sim/handlers.js';
@@ -86,7 +87,8 @@ beforeAll(async () => {
   starX = Number(st.x);
   starY = Number(st.y);
   starType = String(st.star_fuel_type);
-  await assignCrew(pool, owner, cargo, a.spawn.pilotNpcId);
+  const { rows: [pilot] } = await pool.query('SELECT bound_host_id FROM npcs WHERE id=$1', [a.spawn.pilotNpcId]);
+  expect(pilot.bound_host_id).toBe(cargo);
   // Atelier + matériaux du rig sur le starter (vraie commande de fitting).
   await pool.query(
     `INSERT INTO buildings (body_id, key, level, tile_index, status, workforce)

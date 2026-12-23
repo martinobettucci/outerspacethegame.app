@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O2 | docs/DESIGN_SYSTEM_APP.md §14.9 | docs/GAME_BOOK.md §4 | docs/MANUAL_PLAN.md §4 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P2 “Universe gen” and §P3 “Galaxy map”/“Telescope intel”; docs/GAME_BOOK.md §2/§4/§6/§22; docs/DESIGN_GUIDE.md §2/§9; docs/MASTER_PLAN.md §W4. */
 /**
  * Superpositions COSMÉTIQUES de la carte galaxie (décisions responsable
@@ -12,9 +13,9 @@
  *   aller-retour (0,45 × autonomie).
  */
 
-/** Miroir de world.ts (BASE_SKY_PC) — cosmétique seulement. [TUNE-GAP] */
-export const HALO_BASE_SKY_PC = 60;
-export const HALO_PC_PER_LEVEL = 200;
+import { BASE_SKY_PC, TELESCOPE_SCOPE_PC_PER_LEVEL } from '@atg/shared';
+export const HALO_BASE_SKY_PC = BASE_SKY_PC;
+export const HALO_PC_PER_LEVEL = TELESCOPE_SCOPE_PC_PER_LEVEL;
 
 /** Rayon du halo télescope pour un niveau de télescope ACTIF (1–3). */
 export function telescopeHaloRadiusPc(level: number): number {

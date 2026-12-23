@@ -1,0 +1,93 @@
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §13 | docs/DESIGN_GUIDE.md §8.1 | docs/GAME_BOOK.md §12 | docs/MANUAL_PLAN.md §4 */
+import { FUEL_TRANSFER_RADIUS_PC, MAX_ANCHORED_PROBES, PROBE, totalFuelUnits } from '@atg/shared';
+import type { DerelictView, GalaxyBody, JunkFieldView, ShipView } from '../api';
+
+export type Beacon = { id: string; kind: 'ship' | 'wreck' | 'junk'; name: string };
+export type Fix = { x: number; y: number; beacon: Beacon };
+
+export const identity = (s: ShipView) =>
+  s.name +
+  (s.hullCategory === 'probe'
+    ? ' L' + s.probeLevel
+    : ' · ' + s.hullCategory + (s.hullSize ? ' ' + s.hullSize.toUpperCase() : '')) +
+  ' · ' +
+  s.id.slice(0, 6);
+export const position = (fix: Fix) => fix.x.toFixed(2) + ' · ' + fix.y.toFixed(2) + ' pc';
+export const openSpace = (s: ShipView) =>
+  !s.dockedBodyId && !s.hoverBodyId && !s.followShipId && ['idle', 'stranded'].includes(s.status);
+
+export function rendezvous(
+  ships: ShipView[],
+  wrecks: DerelictView[],
+  debris: JunkFieldView[],
+  sourceId: string,
+): Fix[] {
+  const result: Fix[] = [];
+  for (const s of ships)
+    if (s.id !== sourceId && openSpace(s))
+      result.push({ x: s.x, y: s.y, beacon: { kind: 'ship', id: s.id, name: identity(s) } });
+  for (const w of wrecks)
+    result.push({
+      x: w.x,
+      y: w.y,
+      beacon: { kind: 'wreck', id: w.id, name: w.name + ' · wreck · ' + w.id.slice(0, 6) },
+    });
+  for (const d of debris)
+    result.push({
+      x: d.x,
+      y: d.y,
+      beacon: {
+        kind: 'junk',
+        id: d.id,
+        name: 'Debris · ' + d.amountT.toFixed(1) + ' T · ' + d.id.slice(0, 6),
+      },
+    });
+  return result;
+}
+
+export function validFix(fixes: Fix[], target: { x: number; y: number; beacon?: Beacon }) {
+  const b = target.beacon;
+  return (
+    !b ||
+    fixes.some(
+      (f) => f.beacon.id === b.id && f.beacon.kind === b.kind && f.x === target.x && f.y === target.y,
+    )
+  );
+}
+
+export function starWithinRange(ship: ShipView, bodies: GalaxyBody[]) {
+  let nearest: GalaxyBody | undefined;
+  let distance = Infinity;
+  for (const body of bodies) {
+    if (body.bodyType !== 'star' || !body.starFuelType || body.annihilated) continue;
+    const d = Math.hypot(body.x - ship.x, body.y - ship.y);
+    if (d <= PROBE.scoopRangePc && (d < distance || (d === distance && nearest && body.id < nearest.id))) {
+      nearest = body;
+      distance = d;
+    }
+  }
+  return nearest;
+}
+
+export function receivers(probe: ShipView, fleet: ShipView[]) {
+  return fleet.filter(
+    (s) =>
+      s.id !== probe.id &&
+      openSpace(s) &&
+      !s.harvestingStarId &&
+      !['personal', 'probe'].includes(s.hullCategory) &&
+      s.tankU > 0 &&
+      Math.hypot(probe.x - s.x, probe.y - s.y) <= FUEL_TRANSFER_RADIUS_PC + 1e-9,
+  );
+}
+
+export function transferPlan(probe: ShipView, receiver: ShipView, fleet: ShipView[]) {
+  const fuel = receiver.engineType ?? receiver.fuelType;
+  const available = Math.max(0, probe.fuel[fuel] ?? 0);
+  const room = Math.max(0, receiver.tankU - totalFuelUnits(receiver.fuel));
+  const links = fleet.filter((s) => s.transfer?.targetId === receiver.id).length;
+  const busy =
+    links >= (receiver.accessories.includes('advanced_refueling_system') ? 2 : MAX_ANCHORED_PROBES);
+  const limit = busy ? 0 : Math.min(room, available);
+  return { fuel, available, room, limit, busy };
+}

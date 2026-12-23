@@ -1,3 +1,6 @@
+/** @verifies docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.3–§14.5 | docs/OVERHAUL.md §O1 | docs/ASSET_PIPELINE.md §10 | docs/MANUAL_PLAN.md §10 */
+/** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
+/** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–7 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P3 “Stargates”; docs/GAME_BOOK.md §6; docs/DESIGN_GUIDE.md §9.3–§9.4. */
 /**
  * Intégration stargates (GB §6, DG §9.3–9.4) sur vraie base : chantier au
@@ -15,12 +18,13 @@ import { randomUUID } from 'node:crypto';
 import { registerPlayer } from '../../src/services/players.js';
 import {
   buildStargate,
+  visibleStargates,
   setStargateToll,
   traverseStargate,
 } from '../../src/services/stargates.js';
 import { enqueue, processDueEvents } from '../../src/sim/events.js';
 import { baseHandlers } from '../../src/sim/handlers.js';
-import { createTestPool } from './helpers.js';
+import { createTestPool, readyTestHull } from './helpers.js';
 
 let pool: pg.Pool;
 const run = randomUUID().slice(0, 8);
@@ -128,14 +132,18 @@ describe('chantier : yard, coût, endpoints, paire, concurrence (§10)', () => {
   });
 
   it('coût payé (250 cells + 400 steelH + 100 cristal du climat)', async () => {
+    const nowMs=Date.now();
     const { gateId, completesAt } = await buildStargate(
       pool,
       owner,
       ownerStarter,
       secondId,
-      { timeScale: 3_600_000 }, // 48 h ≈ 48 ms
+      { timeScale: 3_600_000, nowMs }, // 48 h ≈ 48 ms
     );
     expect(gateId).toBeTruthy();
+    const [frame]=await visibleStargates(pool,owner,{baseSkyPc:60,telescopePcPerLevel:200,probePc:60,shipPc:60});
+    expect(frame).toMatchObject({id:gateId,status:'building',
+      startedAt:new Date(nowMs).toISOString(),completesAt:completesAt.toISOString()});
     expect(completesAt.getTime()).toBeGreaterThan(Date.now() - 1000);
     expect(await stock(ownerStarter, 'fuel_cells')).toBeCloseTo(550, 3);
     expect(await stock(ownerStarter, 'steel_h')).toBeCloseTo(800, 3);
@@ -221,6 +229,7 @@ describe('traversée : instantanée, dispersée, capacité, péage hard', () => 
       [other, `sg-guest-${run}`, ownerStarter],
     );
     const guest = rows[0]!.id;
+    await readyTestHull(pool, guest);
     await expect(
       traverseStargate(pool, other, guest, gateId),
     ).rejects.toThrow(/Péage impayable/);

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P1 “Auth + account lifecycle”; docs/GAME_BOOK.md §19; docs/DAT.md §5. */
 import { useState, type FormEvent } from 'react';
 import {
@@ -7,16 +8,17 @@ import {
   Handshake,
   Landmark,
   LoaderCircle,
-  LogIn,
-  Orbit,
+  ChevronRight,
+  Eye, EyeOff,
   Rocket,
-  Satellite,
   Shield,
   type LucideIcon,
 } from 'lucide-react';
 import { ARCHETYPES, type Archetype } from '@atg/shared';
 import { api, type ApiError } from '../api.js';
 import { t } from '../i18n/en.js';
+import { PictureControl } from '../components/PictureControl';
+import { WakeSky } from '../scenes/three/WakeSky';
 import { useAppState } from '../state.tsx';
 
 const ARCHETYPE_ICONS: Record<Archetype, LucideIcon> = {
@@ -32,6 +34,7 @@ export function LoginScreen() {
   const { refreshMe } = useAppState();
   const [mode, setMode] = useState<'login' | 'register'>('login');
   const [email, setEmail] = useState('');
+  const [visible, setVisible]=useState(false);
   const [password, setPassword] = useState('');
   const [displayName, setDisplayName] = useState('');
   const [politics, setPolitics] = useState<Archetype>('industrialist');
@@ -45,6 +48,7 @@ export function LoginScreen() {
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
+    if(busy)return;
     setBusy(true);
     setError(null);
     try {
@@ -69,50 +73,18 @@ export function LoginScreen() {
   return (
     <main className={`ls-auth ls-auth--${mode}`}>
       <div className="ls-auth__ambience" aria-hidden="true">
-        <img
-          className="ls-auth__vista"
-          src="/generated/command-vista.webp"
-          alt=""
-          width={1672}
-          height={941}
-          decoding="sync"
-          loading="eager"
-          fetchPriority="high"
-          draggable={false}
-        />
-        <div className="ls-auth__stars ls-auth__stars--near" />
-        <div className="ls-auth__stars ls-auth__stars--far" />
-        <div className="ls-auth__nebula" />
-        <div className="ls-auth__orbit ls-auth__orbit--outer" />
-        <div className="ls-auth__orbit ls-auth__orbit--inner" />
-        <div className="ls-auth__planet">
-          <span className="ls-auth__planet-glow" />
-          <span className="ls-auth__planet-shade" />
-        </div>
-        <div className="ls-auth__vessel">
-          <Rocket size={32} strokeWidth={1.25} />
-          <span />
-        </div>
+        <WakeSky />
       </div>
-
-      <section className="ls-auth__story" aria-hidden="true">
-        <div className="ls-auth__story-mark">
-          <Orbit size={18} strokeWidth={1.5} />
-          <span>OUTERSPACE / COMMAND</span>
-        </div>
-        <p className="ls-auth__coordinates">ORBITAL RELAY · 07 / 34.82 PC</p>
-        <h2>
-          THE LUMINOUS
-          <span>SILENCE</span>
-        </h2>
-        <p>{t.tagline}</p>
-        <div className="ls-auth__signal-line">
-          <span />
-          <span />
-          <span />
-        </div>
+      <div className="wake-broadcast">
+        <span><img src="/atg.svg" width="46" height="46" alt="" /> ATG</span>
+        <span aria-hidden="true" className="wake-rule" />
+        <PictureControl />
+      </div>
+      <section className="ls-auth__story" aria-label="Across the Galaxies">
+        <p className="wake-episode"><i /> The Luminous Silence</p>
+        <h1>Across the <span>Galaxies</span></h1>
+        <p className="wake-line">One world. A silent sky. Who will answer your first signal?</p>
       </section>
-
       <section className="ls-auth__deck">
         <div className="ls-auth__deck-edge" aria-hidden="true" />
         <form
@@ -122,21 +94,12 @@ export function LoginScreen() {
           aria-busy={busy}
         >
           <header className="ls-auth-form__header">
-            <span className="ls-auth-form__emblem" aria-hidden="true">
-              {mode === 'login' ? (
-                <Satellite size={27} strokeWidth={1.5} />
-              ) : (
-                <Rocket size={27} strokeWidth={1.5} />
-              )}
+            <span className="wake-frequency" aria-hidden="true">
+              {Array.from({length:18},(_,i)=><i key={i} style={{height:5+Math.round(Math.abs(Math.cos(i*1.173)*Math.sin(i*.39))*19)}}/>)}
             </span>
-            <div>
-              <p>{mode === 'login' ? t.auth.login : t.auth.register}</p>
-              <h1>{t.appName}</h1>
-            </div>
+            <h2>{mode === 'login' ? 'Welcome back' : t.auth.register}</h2>
+            <p>{mode==='login'?'Log in to resume command of your worlds.':'Your first world and crew are waiting.'}</p>
           </header>
-
-          <p className="ls-auth-form__tagline">{t.tagline}</p>
-
           <div className="ls-auth-form__fields">
             <label className="ls-auth-field">
               <span>{t.auth.email}</span>
@@ -151,13 +114,19 @@ export function LoginScreen() {
             <label className="ls-auth-field">
               <span>{t.auth.password}</span>
               <input
-                type="password"
+                type={visible?'text':'password'}
+                aria-label={t.auth.password}
+                placeholder={mode==='register'?'10 characters minimum':undefined}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
                 minLength={mode === 'register' ? 10 : 1}
                 required
               />
+              <button type="button" className="wake-eye"
+                onClick={()=>setVisible(v=>!v)} aria-label={visible?'Hide password':'Show password'}>
+                {visible?<EyeOff size={17} />:<Eye size={17} />}
+              </button>
             </label>
 
             {mode === 'register' && (
@@ -232,7 +201,7 @@ export function LoginScreen() {
               {busy ? (
                 <LoaderCircle className="ls-spin" size={17} aria-hidden="true" />
               ) : mode === 'login' ? (
-                <LogIn size={17} aria-hidden="true" />
+                <ChevronRight size={17} aria-hidden="true" />
               ) : (
                 <Rocket size={17} aria-hidden="true" />
               )}
@@ -245,6 +214,7 @@ export function LoginScreen() {
               onClick={() => {
                 setMode(mode === 'login' ? 'register' : 'login');
                 setError(null);
+                setVisible(false);
               }}
             >
               {mode === 'login' ? t.auth.switchToRegister : t.auth.switchToLogin}

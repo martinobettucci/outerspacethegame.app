@@ -1,0 +1,155 @@
+/** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10–10.1 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17–14.18 | docs/MANUAL_PLAN.md §10 */
+/** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17 | docs/MANUAL_PLAN.md §10 */
+import { useState, useRef, useMemo, useEffect } from 'react';
+import { conditionAt, EMERGENCY_HOURS, type StructureCondition } from '@atg/shared';
+import { panelHealth } from '../scenes/three/panelHealth';
+import { useGameClock, formatWallTime } from '../hooks/useGameClock';
+import { OperationTimer } from './OperationTimer';
+import type { PlanetBuilding } from '../api';
+
+type Props = {
+  site: StructureCondition;
+  building: PlanetBuilding;
+  scale: number;
+  ore: number;
+  blocked: boolean;
+  onLocate: () => void;
+  onRepair: (revision: number, ore: number) => Promise<void>;
+};
+
+function TimeStrip({ site, scale }: { site: StructureCondition; scale: number }) {
+  const { fireMs } = conditionAt(site, useGameClock(), scale);
+  if (site.repairDueAt !== null) {
+    return (
+      <OperationTimer label="Site repair" completesAt={new Date(site.repairDueAt).toISOString()} compact />
+    );
+  }
+  if (fireMs > 0) return <span data-heat="hot">Fire · cools in {formatWallTime(fireMs)}</span>;
+  return <span>{site.hp < site.maxHp ? 'Scorched' : 'Intact'}</span>;
+}
+
+export function BuildingCondition({ building, site, scale, ore, blocked, onLocate, onRepair }: Props) {
+  const [armed, setArmed] = useState(false);
+  const [sending, setSending] = useState(false);
+  const cancel = useRef<HTMLButtonElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
+  const restoring = site.repairDueAt !== null;
+  const needsWork = site.repairOre > 0;
+  const art = useMemo(
+    () => panelHealth(site.hp / site.maxHp, restoring),
+    [site.hp, site.maxHp, restoring],
+  );
+  const reason = blocked
+    ? 'Locked during siege or occupation'
+    : building.status !== 'active'
+      ? 'Wait for an active site'
+      : ore < site.repairOre
+        ? 'Need ' + Math.ceil((site.repairOre - ore) * 100) / 100 + ' T more ore'
+        : null;
+  const leave = () => {
+    setArmed(false);
+    requestAnimationFrame(() => button.current?.focus({ preventScroll: true }));
+  };
+  useEffect(() => {
+    if (!armed) return;
+    cancel.current?.focus();
+    const esc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        leave();
+      }
+    };
+    window.addEventListener('keydown', esc, true);
+    return () => window.removeEventListener('keydown', esc, true);
+  }, [armed]);
+  return (
+    <section
+      className="building-condition"
+      aria-label="Site condition"
+      data-worn={needsWork}
+      data-work={restoring}
+    >
+      <header>
+        <span>Integrity</span>
+        <strong>
+          {site.hp.toLocaleString('en-US', { maximumFractionDigits: 2 })} /{' '}
+          {site.maxHp.toLocaleString('en-US')} HP
+        </strong>
+      </header>
+      <img alt="" src={art} width="248" height="32" />
+      {needsWork && (
+        <>
+          <div className="condition-signal">
+            <TimeStrip site={site} scale={scale} />
+            {site.abandoned && <span>Abandoned site</span>}
+          </div>
+          <button type="button" className="ls-button site-zoom" onClick={onLocate}>
+            Inspect damage up close
+          </button>
+          <div className="condition-signal">
+            <span>Crew assigned</span>
+            <strong>{building.workforce}</strong>
+          </div>
+          {!restoring && (
+            <>
+              <div className="condition-signal">
+                <span>
+                  {site.abandoned ? 'Reclaim & repair' : 'Repair'} · {site.repairOre} T ore
+                </span>
+                <span>
+                  {EMERGENCY_HOURS} game h
+                  {scale !== 1 ? ' · ' + formatWallTime((EMERGENCY_HOURS * 3600000) / scale) : ''}
+                </span>
+              </div>
+              {reason && <p role="status">{reason}</p>}
+              {armed ? (
+                <div role="group" aria-label="Confirm site repair">
+                  <p>New damage or a change of owner cancels the work. Ore already spent is lost.</p>
+                  <div className="condition-actions">
+                    <button
+                      type="button"
+                      className="ls-button"
+                      ref={cancel}
+                      disabled={sending}
+                      onClick={leave}
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="button"
+                      className="ls-button"
+                      disabled={sending || !!reason}
+                      onClick={async () => {
+                        if (sending || reason) return;
+                        setSending(true);
+                        try {
+                          await onRepair(site.revision, site.repairOre);
+                        } finally {
+                          setSending(false);
+                          setArmed(false);
+                        }
+                      }}
+                    >
+                      Spend {site.repairOre} T ore
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  className="ls-button"
+                  ref={button}
+                  disabled={!!reason || sending}
+                  onClick={() => setArmed(true)}
+                >
+                  Review repair
+                </button>
+              )}
+            </>
+          )}
+        </>
+      )}
+    </section>
+  );
+}

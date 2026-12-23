@@ -1,3 +1,12 @@
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §13 | docs/DESIGN_GUIDE.md §8.1 | docs/GAME_BOOK.md §12 | docs/MANUAL_PLAN.md §4 */
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–8 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
+/** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–3 | docs/DAT.md §14 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §1/§19 */
+/** @spec docs/BACKLOG.md#O3 | docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/EXCHANGE.md §1–§6 | docs/DIPLOMACY.md §1–§6 | docs/DAT.md §13 */
+
+import { EXCHANGE_FACTS } from './exchangeFacts';
+import { diplomacyFacts } from './diplomacyFacts';
+import { combatFacts } from './combatFacts';
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P2.codex; docs/MANUAL_PLAN.md §2–§7. */
 /**
  * Codex facts — the ONLY numeric surface of the player manual.
@@ -12,6 +21,15 @@
  * any future regression that replaces an import with a hardcoded value.
  */
 import {
+  GAME_DAY_SECONDS,
+  PROBE,
+  FUEL_TRANSFER_RADIUS_PC,
+  MIN_CREW,
+  COLONY_MIN_SETTLERS,
+  SETTLER_TRIP_RISK_BASE,
+  COLONY_ESTABLISH_HOURS,
+  COLONY_GRACE_DAYS,
+  minimumEmbarkation,
   TRACE_MINING_T_PER_DAY,
   EFFICIENCY_FLOOR,
   EFFICIENCY_MU,
@@ -38,6 +56,9 @@ import {
   LOAD_SPEED_PENALTY,
   LOAD_BURN_PENALTY,
   UPGRADE_EFFECTS,
+  SERVICE_DISTANCE_PC,
+  HOVER_SURVIVAL_T_PER_CREW_PER_DAY,
+  CREW_OXYGEN_PER_DAY,
   CRUSADER,
   crusaderDocks,
   itemCapacity,
@@ -45,6 +66,26 @@ import {
 
 /** Live values, pulled from the shared canon. No literals — see contract above. */
 export const CODEX_FACTS = {
+  daySeconds: GAME_DAY_SECONDS,
+  flight: {
+    crew: MIN_CREW,
+    lineDistance: SERVICE_DISTANCE_PC,
+    dailyRation: HOVER_SURVIVAL_T_PER_CREW_PER_DAY,
+    dailyAir: CREW_OXYGEN_PER_DAY,
+    padSlots: PROBE.buildCapPerDayPerPad,
+    scoopDistance: PROBE.scoopRangePc,
+    scoopCost: PROBE.scoopHullDamage,
+    tankerDistance: FUEL_TRANSFER_RADIUS_PC,
+    flow: PROBE.transferUPerHour,
+    minSettlers: COLONY_MIN_SETTLERS,
+    crossingRisk: SETTLER_TRIP_RISK_BASE,
+    settleHours: COLONY_ESTABLISH_HOURS,
+    grace: COLONY_GRACE_DAYS,
+    prudentParty: minimumEmbarkation(),
+  },
+  combat: combatFacts,
+  diplomacy: diplomacyFacts,
+  exchange: EXCHANGE_FACTS,
   // Deposits & mining
   traceRatePerDay: TRACE_MINING_T_PER_DAY,
   // Efficiency & employment

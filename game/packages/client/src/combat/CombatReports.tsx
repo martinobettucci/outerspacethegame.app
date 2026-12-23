@@ -1,0 +1,151 @@
+/** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/DESIGN_GUIDE.md §6/§9.2/§10 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6/§14 | docs/MANUAL_PLAN.md §6 */
+import { useEffect, useRef, useState } from 'react';
+import { ArrowDown, ArrowLeft, ArrowRight, Camera, Clock3, FileText, Radar, ShieldAlert, Swords } from 'lucide-react';
+import type { CombatBoard, CombatReport } from '@atg/shared';
+import { call } from '../api';
+import { copy, format } from './copy';
+import { EncounterStage } from './EncounterStage';
+import { replayEncounter } from './encounter';
+import { Operation, Readout, State } from './Instruments';
+import { mergeReports, useDefenseFeed, type Controls } from './useDefense';
+
+const pageSize = 40;
+
+export function ReportDetail({ report, entries, choose }: {
+  report: CombatReport; entries: CombatReport[]; choose: (id: string) => void;
+}) {
+  const events = entries.filter((entry) => entry.incident === report.incident);
+  const [picked,inspect]=useState<{ report:string; index:number }>();
+  const hitIndex = picked?.report===report.id ? picked.index : report.hits.findIndex((hit)=>!!hit.replay);
+  const shot=replayEncounter(report,hitIndex);
+  const position = events.findIndex((entry)=>entry.id===report.id);
+  const salvo = (entry:CombatReport)=>entry.kind==='round'||(entry.kind==='lost'&&entry.round!=null);
+  const earlier = events.slice(position+1).find(salvo);
+  const later = events.slice(0,position).reverse().find(salvo);
+  const strongest = Math.max(1,...report.hits.map((hit) => hit.damage));
+  const total = report.hits.reduce((n, hit) => n + hit.damage, 0);
+  return <section className="def-lane def-cockpit" aria-label={copy.reportDetail}>
+    <div className="def-head">
+      <span className="def-kicker">
+        <FileText size={17} aria-hidden />{format.titleCase(report.kind)}
+      </span>
+      <time dateTime={new Date(report.eventAt).toISOString()}>{format.date(report.eventAt)}</time>
+    </div>
+    <h2>{report.title}</h2>
+    <p>{report.detail}</p>
+    {!!report.hits.length && <>
+      <div className="def-stats def-dual">
+        <Readout label={copy.impact} icon={Swords} tone="warm">{format.numeric(total)} {copy.hp}</Readout>
+        <Readout label={copy.round} icon={Clock3}>{report.round ?? '—'}</Readout>
+      </div>
+      {shot && <EncounterStage shot={shot} />}
+      <table className="def-report">
+        <caption>{copy.damage}</caption>
+        <thead><tr><th>{copy.firedBy}</th><th>{copy.firedOn}</th><th>{copy.impact}</th>
+          {shot && <th className="def-view-cell">{copy.shot}</th>}
+        </tr></thead>
+        <tbody>
+          {report.hits.map((hit, i) => <tr key={i}>
+            <td>{hit.source}</td><td>{hit.target}</td>
+            <td><span className="def-hit">{format.numeric(hit.damage)} {copy.hp}
+              <i style={{ width: (100 * hit.damage / strongest) + '%' }} /></span></td>
+            {shot && <td className="def-view-cell">{hit.replay &&
+              <button type="button" className="def-btn def-icon" aria-label={format.shot(i,hit.source,hit.target)}
+                aria-pressed={i===hitIndex} title={copy.project} onClick={()=>inspect({report:report.id,index:i})}>
+                <Camera size={17} aria-hidden />
+              </button>}</td>}
+          </tr>)}
+        </tbody>
+      </table>
+    </>}
+    {events.length > 1 && <>
+      <div className="def-actions">
+        <button type="button" className="def-btn" disabled={!earlier}
+          onClick={() => { if (earlier) choose(earlier.id); }}>
+          <ArrowLeft size={17} aria-hidden />{copy.previous}
+        </button>
+        <button type="button" className="def-btn" disabled={!later}
+          onClick={() => { if (later) choose(later.id); }}>
+          {copy.next}<ArrowRight size={17} aria-hidden />
+        </button>
+      </div>
+      <details className="def-fold">
+        <summary>{copy.events} · {events.length}</summary>
+        <div className="def-stack">
+          {events.map((event) => <button key={event.id} type="button" className="def-choice"
+            aria-pressed={report.id === event.id} onClick={() => choose(event.id)}>
+            <span className="def-ident"><strong>{event.title}</strong><small>{format.date(event.eventAt)}</small></span>
+          </button>)}
+        </div>
+      </details>
+    </>}
+  </section>;
+}
+
+export function CombatReports({ board, revision, retry, controls }: {
+  board: CombatBoard; revision: number; retry: () => void; controls: Controls;
+}) {
+  const feed = useDefenseFeed<CombatReport[]>('/combat/reports', revision, 4500);
+  const [entries, setEntries] = useState<CombatReport[]>([]);
+  const [focus, choose] = useState<string>();
+  const [ended, setEnded] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const fetching = useRef(false);
+  useEffect(() => {
+    if (!feed.value) return;
+    const incoming = feed.value;
+    setEntries((old) => mergeReports(incoming, old));
+    if (incoming.length < pageSize) setEnded(true);
+  }, [feed.value]);
+  const selected = entries.find((item) => item.id === focus) ?? entries[0];
+  const last = entries.at(-1);
+  async function older() {
+    if (fetching.current || !last) return;
+    fetching.current = true;
+    setBusy(true);
+    setFailed(false);
+    try {
+      const page = await call<CombatReport[]>('GET', '/combat/reports?before=' + last.id);
+      setEntries((items) => mergeReports(page, items));
+      if (page.length < pageSize) setEnded(true);
+    } catch {
+      setFailed(true);
+    } finally {
+      fetching.current = false;
+      setBusy(false);
+    }
+  }
+  return <div className="def-grid def-reports">
+    <section className="def-lane def-roster" aria-label={copy.history}>
+      <h2 className="def-kicker"><FileText size={17} aria-hidden />{copy.logs} <b>{entries.length}</b></h2>
+      {feed.error && <div className="def-stack" role="alert">
+        <p data-risk>{feed.error}</p>
+        <button type="button" className="def-btn" onClick={retry}>{copy.retry}</button>
+      </div>}
+      {entries.map((report) => {
+        const threat = report.kind === 'lost' || report.kind === 'hazard';
+        const Icon = threat ? ShieldAlert : report.kind === 'round' ? Swords : FileText;
+        return <button key={report.id} type="button" className="def-choice" data-risk={threat || undefined}
+          aria-pressed={report.id === selected?.id} onClick={() => choose(report.id)}>
+          <Icon aria-hidden size={21} />
+          <span className="def-ident"><strong>{report.title}</strong><small>{format.date(report.eventAt)}</small></span>
+        </button>;
+      })}
+      {failed && <p role="alert" data-risk>{copy.unavailable}</p>}
+      {!ended && !!last && <button type="button" disabled={busy} className="def-btn" onClick={older}>
+        <ArrowDown size={16} aria-hidden />{busy ? copy.loading : failed ? copy.retry : copy.older}
+      </button>}
+    </section>
+    {selected ? <ReportDetail report={selected} entries={entries} choose={choose} />
+      : <section className="def-lane def-cockpit">
+        <State title={feed.error ?? (feed.value ? copy.absentReports : copy.loading)} icon={FileText}>{copy.reportHint}</State>
+      </section>}
+    <section className="def-lane def-right" aria-label={copy.activity}>
+      <h2 className="def-kicker"><Radar size={17} aria-hidden />{copy.activity} <b>{board.operations.length}</b></h2>
+      {board.operations.map((hold) => <Operation key={hold.id} hold={hold} controls={controls} />)}
+      {!board.operations.length && <State icon={Radar} title={copy.noOperations} />}
+      <p className="def-hint">{copy.reportsNote}</p>
+    </section>
+  </div>;
+}

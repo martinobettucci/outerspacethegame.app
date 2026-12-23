@@ -1,7 +1,7 @@
 {
   "name": "@atg/client",
   "version": "0.1.0",
-  "description": "ATG — client web (React + Vite ; carte galaxie three.js, vue planète isométrique PixiJS)",
+  "description": "ATG — client web React, Vite et three.js, carte et colonies en projection isométrique",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -16,7 +16,6 @@
     "@fontsource/orbitron": "^5.1.0",
     "@fontsource-variable/inter": "^5.1.0",
     "lucide-react": "^0.469.0",
-    "pixi.js": "^8.6.0",
     "react": "^18.3.0",
     "react-dom": "^18.3.0",
     "three": "^0.171.0"

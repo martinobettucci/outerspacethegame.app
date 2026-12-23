@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.2–§O6.5 | docs/DAT.md §14 | docs/GAME_BOOK.md §15/§22 | docs/DESIGN_GUIDE.md §1/§3.2/§10.4 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P3 “Junk fields” and “Salvage claims”; docs/GAME_BOOK.md §6/§22; docs/DESIGN_GUIDE.md §8.8/§10.4. */
 /**
  * Champs de junk (GB §22, DG §10.4) — règles PURES.
@@ -49,9 +50,10 @@ export function evalJunkAmount(
   amountT: number,
   asOfMs: number,
   nowMs: number,
+  timeScale=1,
 ): number {
   if (amountT <= 0) return 0;
-  const days = Math.max(0, nowMs - asOfMs) / 86_400_000;
+  const days = Math.max(0, nowMs - asOfMs)*timeScale / 86_400_000;
   return amountT * Math.pow(JUNK_DECAY_KEEP_PER_DAY, days);
 }
 

@@ -1,4 +1,4 @@
-/** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P5 “Ground defense”; docs/GAME_BOOK.md §25; docs/DESIGN_GUIDE.md §10.1. */
+/** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §4 | docs/GAME_BOOK.md §25 | docs/DESIGN_GUIDE.md §10.1 | docs/MANUAL_PLAN.md §6 */
 /**
  * Catalogue des unités sol — DESIGN_GUIDE §10.1 (v0 COMPLET, 6 types).
  * Tous les chiffres [TUNE]. L2/L3 ≈ ×1.4 / ×1.9 de la ligne L1.
@@ -136,6 +136,31 @@ export const UNITS: Record<UnitKey, UnitDef> = {
 };
 
 export const ALL_UNIT_KEYS = Object.keys(UNITS) as UnitKey[];
+
+/** Level validation belongs at the catalogue boundary, including trade pricing. */
+export function unitStats(key: UnitKey, level: number) {
+  const definition = UNITS[key];
+  if (!ALL_UNIT_KEYS.includes(key) || !Number.isInteger(level) || level < 1 || level > definition.levels) {
+    throw new RangeError('Unknown ground unit or level');
+  }
+  const scale = UNIT_LEVEL_MULT[level - 1]!;
+  return {
+    hp: Math.round(definition.hpL1 * scale),
+    attack: Math.round(definition.atkL1 * scale),
+    mitigation: definition.mitigation,
+    size: definition.size,
+    slots: GARRISON_SLOTS_BY_LEVEL[level - 1]!,
+    containers: VEHICLE_CARGO_CONTAINERS[definition.size],
+    scale,
+  };
+}
+
+export function unitBuildCost(key: UnitKey, level: number): CostBundle {
+  const { scale } = unitStats(key, level);
+  return Object.fromEntries(
+    Object.entries(UNITS[key].costL1).map(([resource, tons]) => [resource, Math.ceil(tons * scale)]),
+  );
+}
 
 /** Tampon sol libre sans warehouse : 2 M + 2 S + 10 items, AUCUN slot L. [TUNE] */
 export const FREE_GROUND_BUFFER = { m: 2, s: 2, items: 10, l: 0 } as const;

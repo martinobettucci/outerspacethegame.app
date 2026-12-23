@@ -1,288 +1,112 @@
-/** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P4 “Ping/ping-back”; docs/GAME_BOOK.md §4/§5; docs/DESIGN_GUIDE.md §15. */
-/**
- * Comms — le protocole de la Silence (GB §5, GAME_BIBLE §1) : hails
- * entrants (ping-back = l'événement historique), canaux, chat.
- */
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
-import {
-  Activity,
-  Antenna,
-  CircleDot,
-  MessagesSquare,
-  Radio,
-  Reply,
-  Satellite,
-  Send,
-  Signal,
-} from 'lucide-react';
-import { api, type ApiError } from '../api.js';
-import { t } from '../i18n/en.js';
+/** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §1–§6 | docs/DESIGN_GUIDE.md §4/§6/§15 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6 | docs/MANUAL_PLAN.md §5. */
+/** @spec docs/BACKLOG.md §P4 “Ping/ping-back” | docs/GAME_BOOK.md §4/§5 */
+import { useRef, useState, type KeyboardEvent } from 'react';
+import { Antenna, Flag, KeyRound, Map as MapIcon, MessagesSquare, RefreshCw } from 'lucide-react';
+import { HAIL_WINDOW_REAL_HOURS, type CommunicationTab, type SignalDesk } from '@atg/shared';
+import { useAppState } from '../state.tsx';
+import { Council, requestUpdate, useFeed, useOrders, type Selection } from '../diplomacy/orders.js';
+import { DecisionDialog, Delayed, Notice, Waiting } from '../diplomacy/Pieces.js';
+import { Access } from '../diplomacy/Access.js';
+import { Charters } from '../diplomacy/Charters.js';
+import { Charts } from '../diplomacy/Charts.js';
+import { Signals } from '../diplomacy/Signals.js';
+import { Tables } from '../diplomacy/Tables.js';
 import '../styles/operations.css';
+import '../diplomacy/entries.css';
+import '../diplomacy/diplomacy.css';
 
-type Comms = Awaited<ReturnType<typeof api.comms>>;
-type Message = Awaited<ReturnType<typeof api.messages>>['messages'][number];
+const tabs = [
+  { id: 'signals', title: 'Signals', Icon: Antenna },
+  { id: 'tables', title: 'Tables', Icon: MessagesSquare },
+  { id: 'charters', title: 'Factions', Icon: Flag },
+  { id: 'charts', title: 'Charts', Icon: MapIcon },
+  { id: 'access', title: 'Access', Icon: KeyRound },
+] as const;
 
-export function CommsScreen() {
-  const [comms, setComms] = useState<Comms | null>(null);
-  const [channelId, setChannelId] = useState<string | null>(null);
-  const [messages, setMessages] = useState<Message[]>([]);
-  const [draft, setDraft] = useState('');
-  const [notice, setNotice] = useState<string | null>(null);
-  const bottomRef = useRef<HTMLDivElement>(null);
+interface Props {
+  initialTab?: CommunicationTab;
+  bodyId?: string;
+}
 
-  const refresh = useCallback(async () => {
-    try {
-      const c = await api.comms();
-      setComms(c);
-      setChannelId((cur) => cur ?? c.channels[0]?.id ?? null);
-    } catch {
-      /* la barre d'état du shell couvre l'API down */
+export function CommsScreen({ initialTab, bodyId }: Props) {
+  const { view, setView } = useAppState();
+  const active = initialTab ?? (view.kind === 'comms' ? view.tab : undefined) ?? 'signals';
+  const [selection, select] = useState<Selection>({});
+  const [drafts] = useState(() => new Map<string, string>());
+  const bar = useRef<HTMLDivElement>(null);
+  const desk = useFeed<SignalDesk>('/comms', 4_000);
+  const { data } = desk;
+  const { issue, run, busy, decision, notice, clearNotice } = useOrders();
+
+  function navigate(tab: CommunicationTab, next: Selection = {}) {
+    select(next);
+    setView({ kind: 'comms', tab, bodyId: next.bodyId ?? bodyId });
+    if (tab !== active) {
+      clearNotice();
+      bar.current?.querySelector<HTMLButtonElement>(`#dip-tab-${tab}`)?.focus();
     }
-  }, []);
-
-  useEffect(() => {
-    void refresh();
-    const i = setInterval(() => void refresh(), 4_000);
-    return () => clearInterval(i);
-  }, [refresh]);
-
-  useEffect(() => {
-    if (!channelId) return;
-    let cancelled = false;
-    const load = () =>
-      api
-        .messages(channelId)
-        .then((r) => !cancelled && setMessages(r.messages))
-        .catch(() => undefined);
-    load();
-    const i = setInterval(load, 3_000);
-    return () => {
-      cancelled = true;
-      clearInterval(i);
-    };
-  }, [channelId]);
-
-  useEffect(() => {
-    bottomRef.current?.scrollIntoView({ block: 'end' });
-  }, [messages.length]);
-
-  const send = async (e: FormEvent) => {
-    e.preventDefault();
-    if (!channelId || !draft.trim()) return;
-    try {
-      await api.postMessage(channelId, draft);
-      setDraft('');
-      setMessages((await api.messages(channelId)).messages);
-    } catch (err) {
-      setNotice((err as ApiError).message ?? t.errors.generic);
-    }
-  };
-
-  if (!comms) {
-    return (
-      <div className="operations-page comms-loading">
-        <div className="ops-state ops-panel">
-          <span className="ops-loader" aria-hidden="true" />
-          <p>{t.status.loading}</p>
-        </div>
-      </div>
-    );
   }
 
-  const isEmpty =
-    comms.incoming.length === 0 &&
-    comms.channels.length === 0 &&
-    comms.outgoing.length === 0;
-  const selectedChannel = comms.channels.find((channel) => channel.id === channelId);
+  function switchTab(e: KeyboardEvent, index: number) {
+    const next = e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 :
+      e.key === 'ArrowLeft' ? (index + tabs.length - 1) % tabs.length :
+      e.key === 'ArrowRight' ? (index + 1) % tabs.length : null;
+    if (next === null) return;
+    e.preventDefault();
+    navigate(tabs[next]!.id);
+  }
 
   return (
-    <div className="operations-page comms-screen">
-      <aside className="comms-rail" aria-label={t.comms.title}>
-        <header className="comms-rail__header">
-          <div className="comms-title">
-            <span className="ops-icon-well ops-icon-well--accent">
-              <Satellite size={21} aria-hidden />
-            </span>
-            <h2>{t.comms.title}</h2>
-          </div>
-          <div className="signal-scope signal-scope--small" aria-hidden="true">
-            <span className="signal-scope__orbit signal-scope__orbit--one" />
-            <span className="signal-scope__orbit signal-scope__orbit--two" />
-            <span className="signal-scope__sweep" />
-            <span className="signal-scope__contact" />
-            <Radio size={16} />
-          </div>
-        </header>
-
-        {isEmpty && (
-          <div className="comms-silence-card">
-            <Activity size={17} aria-hidden />
-            <p>{t.comms.empty}</p>
-          </div>
-        )}
-
-        {comms.incoming.length > 0 && (
-          <section aria-label={t.comms.incoming} className="comms-rail__section">
-            <h3>
-              <Signal size={14} aria-hidden />
-              {t.comms.incoming}
-            </h3>
-            <div className="hail-list">
-              {comms.incoming.map((p) => (
-                <article key={p.id} className="hail-card">
-                  <span className="hail-card__beacon" aria-hidden="true">
-                    <span />
-                    <Antenna size={17} />
-                  </span>
-                  <div className="hail-card__source">
-                    <strong>{p.fromName}</strong>
-                    <span>{p.bodyName}</span>
-                  </div>
-                  <button
-                    type="button"
-                    className="ops-button ops-button--historic hail-card__action"
-                    onClick={async () => {
-                      try {
-                        const r = await api.pingBack(p.id);
-                        setNotice(t.comms.channelOpened);
-                        setChannelId(r.channelId);
-                        await refresh();
-                      } catch (err) {
-                        setNotice((err as ApiError).message ?? t.errors.generic);
-                      }
-                    }}
-                  >
-                    <Reply size={14} aria-hidden />
-                    {t.comms.pingBack}
-                  </button>
-                </article>
-              ))}
-            </div>
-          </section>
-        )}
-
-        {comms.channels.length > 0 && (
-          <section aria-label={t.comms.channels} className="comms-rail__section">
-            <h3>
-              <MessagesSquare size={14} aria-hidden />
-              {t.comms.channels}
-            </h3>
-            <div className="channel-list">
-              {comms.channels.map((c) => (
-                <button
-                  key={c.id}
-                  type="button"
-                  onClick={() => setChannelId(c.id)}
-                  aria-pressed={channelId === c.id}
-                  className="channel-button"
-                  data-active={channelId === c.id || undefined}
-                >
-                  <span className="channel-button__signal" aria-hidden="true">
-                    <CircleDot size={15} />
-                  </span>
-                  <span>{c.withName}</span>
-                  <Signal size={14} aria-hidden />
-                </button>
-              ))}
-            </div>
-          </section>
-        )}
-
-        {comms.outgoing.length > 0 && (
-          <section aria-label={t.comms.outgoing} className="comms-rail__section">
-            <h3>
-              <Antenna size={14} aria-hidden />
-              {t.comms.outgoing}
-            </h3>
-            <div className="outgoing-list">
-              {comms.outgoing.slice(0, 5).map((p) => (
-                <span key={p.id} className="outgoing-item">
-                  <i aria-hidden="true" />
-                  <span>{p.bodyName}</span>
-                  <em>{p.status}</em>
-                </span>
-              ))}
-            </div>
-          </section>
-        )}
-      </aside>
-
-      <main className="comms-workspace">
-        <header className="conversation-header">
-          <div className="conversation-header__identity">
-            <span className="ops-section-icon">
-              <MessagesSquare size={18} aria-hidden />
-            </span>
-            <div>
-              <span>{t.comms.channels}</span>
-              <strong>{selectedChannel?.withName ?? t.comms.noChannel}</strong>
-            </div>
-          </div>
-          <div className="conversation-header__signal" aria-hidden="true">
-            <span />
-            <span />
-            <span />
-            <Signal size={16} />
-          </div>
-        </header>
-
-        <div className="message-stage">
-          <div className="message-stage__atmosphere" aria-hidden="true">
-            <span className="message-stage__planet" />
-            <span className="message-stage__beam" />
-          </div>
-          {!channelId && (
-            <div className="silence-state">
-              <div className="signal-scope" aria-hidden="true">
-                <span className="signal-scope__orbit signal-scope__orbit--one" />
-                <span className="signal-scope__orbit signal-scope__orbit--two" />
-                <span className="signal-scope__sweep" />
-                <Radio size={27} />
-              </div>
-              <p>{t.comms.noChannel}</p>
-            </div>
-          )}
-          <div className="message-list">
-            {messages.map((m) => (
-              <div
-                key={m.id}
-                className={`message-bubble ${m.mine ? 'message-bubble--mine' : 'message-bubble--theirs'}`}
-              >
-                {!m.mine && <strong>{m.authorName}</strong>}
-                <span>{m.body}</span>
-              </div>
-            ))}
-            <div ref={bottomRef} />
-          </div>
-        </div>
-
-        {channelId && (
-          <form onSubmit={send} className="message-composer">
-            <span className="message-composer__antenna" aria-hidden="true">
-              <Antenna size={18} />
-            </span>
-            <input
-              aria-label={t.comms.messagePlaceholder}
-              placeholder={t.comms.messagePlaceholder}
-              value={draft}
-              onChange={(e) => setDraft(e.target.value)}
-              name="message"
-              autoComplete="off"
-            />
-            <button type="submit" className="ops-button message-composer__send">
-              <Send size={16} aria-hidden />
-              {t.comms.send}
+    <div className="operations-page dip-screen">
+      <header className="dip-top">
+        <div className="dip-tabs" role="tablist" aria-label="Communications" ref={bar}>
+          {tabs.map(({ id, title, Icon }, index) => (
+            <button type="button" className="dip-tab" id={`dip-tab-${id}`} key={id}
+              role="tab" aria-selected={active === id} aria-controls="dip-panel"
+              tabIndex={active === id ? 0 : -1} onClick={() => navigate(id)}
+              onKeyDown={(e) => switchTab(e, index)}>
+              <Icon size={16} aria-hidden /> {title}
+              {id === 'signals' && !!data?.incoming.length &&
+                <span className="dip-count" aria-label={`${data.incoming.length} incoming hails`}>
+                  {data.incoming.length}
+                </span>}
             </button>
-          </form>
+          ))}
+        </div>
+        {data && (
+          <dl className="dip-usage" aria-label="Diplomatic allowance">
+            <div title={`Hails sent during the last ${HAIL_WINDOW_REAL_HOURS} real hours`}>
+              <dt>Hails · {HAIL_WINDOW_REAL_HOURS} h</dt>
+              <dd>{data.allowance.pings}/{data.allowance.maxPings}</dd>
+            </div>
+            <div title="Standing grants for planets, telescopes and private routes">
+              <dt>Grants</dt>
+              <dd>{data.allowance.shares}/{data.allowance.maxShares}</dd>
+            </div>
+          </dl>
         )}
+        <button type="button" className="dip-icon" aria-label="Refresh communications"
+          title="Refresh communications" disabled={busy} onClick={requestUpdate}>
+          <RefreshCw size={16} aria-hidden />
+        </button>
+      </header>
 
-        {notice && (
-          <p role="status" aria-live="polite" className="ops-notice comms-notice">
-            <Radio size={14} aria-hidden />
-            <span>{notice}</span>
-          </p>
-        )}
-      </main>
+      {notice && <Notice message={notice} dismiss={clearNotice} />}
+      {data && <Delayed retry={desk.retry} error={desk.error} />}
+      <div className="comms-screen dip-body" role="tabpanel" id="dip-panel"
+        aria-labelledby={`dip-tab-${active}`} aria-busy={busy}>
+        {!data ? <Waiting retry={desk.retry} error={desk.error} /> :
+          <Council.Provider value={{
+            ...selection, bodyId: bodyId ?? selection.bodyId, navigate, drafts,
+            issue, run, busy, channels: data.channels, allowance: data.allowance,
+          }}>
+            {active === 'signals' ? <Signals desk={data} /> :
+              active === 'tables' ? <Tables /> :
+              active === 'charters' ? <Charters /> :
+              active === 'charts' ? <Charts /> : <Access />}
+          </Council.Provider>}
+      </div>
+      {decision && <DecisionDialog decision={decision} />}
     </div>
   );
 }

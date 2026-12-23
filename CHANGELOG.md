@@ -2,6 +2,22 @@
 
 ## [Non publié]
 
+### Passerelle, expéditions, échanges et conflits (2026-12-23)
+
+- Caméras orientables sur la carte et la planète, éclairage, mer et
+  météo, végétation, faune, trafic et chantiers. Les moteurs passent
+  de la chauffe à la poussée, puis ralentissent à l’arrivée.
+- Instruments de bord, leviers, curseurs de précision, écran cathodique
+  réglable et sons de console. Feuille de route, réserve de retour,
+  équipages, fret, colonies, sondes et atelier du transporteur.
+- Commerce entre joueurs, accès aux ports, marchés et offres, chartes,
+  renseignements, portes et péages. Combat spatial et terrestre,
+  ordres permanents, historique, dégâts, incendies et réparations.
+- Manuel embarqué à jour pour ces parcours. Essais de développement avec
+  horloge globale, enregistrements clavier et souris et comparaison de
+  campagnes. Les objectifs de délai de colonisation et d’équilibrage
+  des coques moyennes restent à examiner.
+
 ### Univers en trois dimensions (2026-12-23)
 
 - Ajout des modèles 3D des bâtiments, des coques et des unités, du relief

@@ -1,45 +1,75 @@
 #!/usr/bin/env bash
-# @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P1 “Monorepo/app scaffolding”; docs/DAT.md §6/§10; README.md §Install & run — game.
-# ATG — lancement de l'environnement de développement complet (CLAUDE.md §3/§14) :
-# base Postgres (conteneur), migrations, seed, API, tick worker, client Vite.
+# @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.2–3 | docs/DAT.md §6/14 | README.md §Install & run — game.
+# Local development only. No database or container is removed at shutdown.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-echo "[runDev] Build du paquet partagé (@atg/shared → dist/)…"
-# Indispensable sur un clone FRAIS : les exports de @atg/shared pointent
-# sur dist/ — sans build préalable, seed/API/worker/client échouent en
-# ERR_MODULE_NOT_FOUND (quel que soit Node ; observé « from scratch »).
-pnpm --filter @atg/shared build
-
-echo "[runDev] Démarrage de la base (docker compose)…"
-docker compose -f docker-compose.dev.yml up -d db --wait
-
-echo "[runDev] Migrations…"
-pnpm --filter @atg/server migrate
-
-echo "[runDev] Seed (idempotent)…"
-pnpm --filter @atg/server seed
-
-# Instance dev : horloge de jeu ACCÉLÉRÉE (DG §1 « TIME_SCALE », JOURNAL
-# 2026-07-24). En développement, les actions doivent se régler en secondes au
-# lieu de plusieurs heures de jeu, sinon on ne peut pas tester. TIME_SCALE
-# (game-secondes par seconde réelle) accélère TOUTE la simulation de façon
-# cohérente — minuteries d'action, économie continue (evalLazy) ET cadence
-# quotidienne (population, horloges de mort). TICK_MS cadence le worker pour
-# qu'il matérialise les échéances sous ~1 s (aligné sur l'horloge client).
-# Défaut dev : 3600 (1 s réelle = 1 h-jeu ; jour de jeu = 24 s). Surchargeable
-# depuis l'environnement du shell — ex. `TIME_SCALE=1 pnpm runDev` pour la
-# vitesse canonique de production. La prod garde TIME_SCALE=1 (jamais runDev).
-# NB : après un changement d'échelle sur une base déjà simulée, `pnpm resetDb`
-# repart d'un état propre (les horodatages réels antérieurs précèdent le
-# changement).
 export TIME_SCALE="${TIME_SCALE:-3600}"
 export TICK_MS="${TICK_MS:-1000}"
-echo "[runDev] Horloge dev : TIME_SCALE=${TIME_SCALE} (1 s réelle = ${TIME_SCALE} s-jeu), worker TICK_MS=${TICK_MS} ms."
 
-echo "[runDev] Lancement API + worker + client (Ctrl-C pour tout arrêter)…"
-trap 'kill 0' INT TERM
+# Canonicalize equivalent scales (3600, 3600.0, 3.6e3). The name returned
+# by Node never contains shell metacharacters, a password or an SQL quote.
+clock_db="$(node --input-type=module <<'JS'
+const { TIME_SCALE, TICK_MS, DATABASE_URL } = process.env;
+const s = Number(TIME_SCALE), tick = Number(TICK_MS);
+if (!Number.isFinite(s) || s <= 0 || !Number.isSafeInteger(tick) || tick <= 0) {
+  console.error('[runDev] TIME_SCALE doit être positif et fini, TICK_MS entier positif.');
+  process.exit(1);
+}
+if (DATABASE_URL) {
+  const url = new URL(DATABASE_URL);
+  if (!['postgres:', 'postgresql:'].includes(url.protocol) ||
+      !['localhost', '127.0.0.1', '[::1]'].includes(url.hostname) ||
+      !/^\/atg(?:_dev_[a-z0-9_]+)?$/.test(url.pathname) || url.search || url.hash) {
+    console.error('[runDev] Une base locale atg ou atg_dev_ est nécessaire.');
+    process.exit(1);
+  }
+  console.log(url.pathname.slice(1));
+} else {
+  console.log('atg_dev_clock_' + String(s).replace('.', '_').replace('-', 'm').replace('+', 'p'));
+}
+JS
+)"
+printf '[runDev] Horloge ×%s, un jour de jeu en %s s, réveil toutes les %s ms, base %s.\n' \
+  "$TIME_SCALE" "$(node -p '86400 / Number(process.env.TIME_SCALE)')" "$TICK_MS" "$clock_db"
+
+echo "[runDev] Construction des règles partagées…"
+pnpm --filter @atg/shared build
+echo "[runDev] Démarrage de PostgreSQL local…"
+docker compose -f docker-compose.dev.yml up -d db --wait
+
+if [[ -z "${DATABASE_URL:-}" ]]; then
+  db=(docker compose -f docker-compose.dev.yml exec -T db)
+  found="$("${db[@]}" psql -U atg -d atg -Atq -c "SELECT 1 FROM pg_database WHERE datname='$clock_db'")"
+  if [[ "$found" != 1 ]]; then
+    "${db[@]}" createdb -U atg "$clock_db"
+  fi
+  export DATABASE_URL="postgres://atg:atg@localhost:55432/$clock_db"
+fi
+
+echo "[runDev] Migrations et comptes de démonstration…"
+pnpm --filter @atg/server migrate
+pnpm --filter @atg/server seed
+
+# One process group for each dev service, never signal the caller's group.
+set -m
+children=()
+stop_dev_services() {
+  trap - EXIT INT TERM
+  local pid
+  for pid in "${children[@]}"; do
+    kill -TERM -- "-$pid" 2>/dev/null || true
+  done
+  wait || true
+}
+trap stop_dev_services EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+echo "[runDev] API + worker + client (Ctrl-C pour arrêter les trois)…"
 pnpm --filter @atg/server dev:api &
+children+=("$!")
 pnpm --filter @atg/server dev:worker &
+children+=("$!")
 pnpm --filter @atg/client dev &
-wait
+children+=("$!")
+wait -n

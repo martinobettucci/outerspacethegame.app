@@ -1,0 +1,169 @@
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §13 | docs/DESIGN_GUIDE.md §8.1 | docs/GAME_BOOK.md §12 | docs/MANUAL_PLAN.md §4 */
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
+/** @spec docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.3–§14.5 | docs/OVERHAUL.md §O1 | docs/ASSET_PIPELINE.md §10 | docs/MANUAL_PLAN.md §10 */
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–10 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
+import { useState } from 'react';
+import { Fuel, Shield, Users } from 'lucide-react';
+import {
+  limitingReserve,
+  survivalDrainTPerDay,
+  survivalDrainMult,
+  totalFuelUnits,
+  fleeAlarmFraction,
+  SURVIVAL_ALARM_FRACTION,
+} from '@atg/shared';
+import { api, type ApiError, type ShipView, type GalaxyBody } from '../api';
+import { t } from '../i18n/en';
+import { Lever } from './Hardware';
+
+export function Meters({ ship: s, bodies }: { ship: ShipView; bodies: GalaxyBody[] }) {
+  const tank = totalFuelUnits(s.fuel),
+    fuelRate = s.fuelRatePerDay;
+  const { hp, maxHp, wearPerDay } = s.hull;
+  const fed = s.status === 'hovering' && bodies.some((b) => b.owned && b.id === s.hoverBodyId);
+  const fuelName = s.hullCategory === 'probe' ? 'mixed' : s.fuelType;
+  const readout = (label: string, n: number, max: number, unit: string, rate: number, hint: string) => {
+    const pct = Math.min(100, Math.max(0, (100 * n) / max));
+    return (
+      <section className="helm-gauge" key={label} aria-label={label} data-warning={pct < 25}>
+        <strong>
+          {label === t.galaxy.fuelTitle ? (
+            <Fuel size={14} aria-hidden />
+          ) : (
+            <Shield size={14} aria-hidden />
+          )}
+          {label}{' '}
+          <span>
+            {n.toFixed(1)}/{max} {unit}
+          </span>
+        </strong>
+        <div
+          role="progressbar"
+          aria-label={label}
+          aria-valuemin={0}
+          aria-valuemax={max}
+          aria-valuenow={Math.min(max, Math.max(0, n))}
+        >
+          <div style={{ width: pct + '%' }} />
+        </div>
+        {(rate !== 0 || hint) && (
+          <span data-earning={rate > 0}>
+            {rate !== 0 &&
+              (rate > 0 ? '+' : '') +
+                (Math.abs(rate) < 0.01
+                  ? rate.toPrecision(2)
+                  : rate.toFixed(label === t.galaxy.fuelTitle && Math.abs(rate) >= 0.1 ? 1 : 2)) +
+                ' '}
+            {hint}
+          </span>
+        )}
+      </section>
+    );
+  };
+  return (
+    <>
+      {s.tankU > 0 &&
+        readout(
+          t.galaxy.fuelTitle,
+          tank,
+          s.tankU,
+          'u ' + fuelName,
+          fuelRate,
+          fuelRate > 0
+            ? t.galaxy.fuelPerDay + ' · ' + t.galaxy.harvesting
+            : fuelRate < 0
+              ? t.galaxy.fuelPerDay
+              : fed
+                ? t.galaxy.fuelServedByPlanet
+                : '',
+        )}
+      {maxHp > 0 &&
+        readout(
+          t.galaxy.hullTitle,
+          hp,
+          maxHp,
+          'HP',
+          -wearPerDay,
+          wearPerDay > 0
+            ? 'HP/day · ' + t.galaxy.hullWearing
+            : wearPerDay < 0
+              ? 'HP/day · ' + t.galaxy.hullRepairing
+              : '',
+        )}
+    </>
+  );
+}
+
+export function LifeSupport({
+  ship,
+  refresh,
+  feedback,
+}: {
+  ship: ShipView;
+  refresh: () => Promise<void>;
+  feedback: (message: string) => void;
+}) {
+  const [busy, wait] = useState(false);
+  if (!ship.crewCount) return null;
+  const { food, water, oxygen, ratePerDay } = ship.survival;
+  const { amount, resource } = limitingReserve(ship.survival);
+  const perDay =
+    survivalDrainTPerDay(ship.hullCategory, 'transit', ship.crewCount) *
+    survivalDrainMult(ship.accessories);
+  const armed = ship.fleeArmed;
+  const threshold = Math.round(100 * fleeAlarmFraction(ship.accessories, SURVIVAL_ALARM_FRACTION));
+  const command = armed ? t.galaxy.fleeToggleDisarm : t.galaxy.fleeToggleArm;
+  const served = ship.followShipId || ship.dockedBodyId || ship.hoverBodyId;
+  async function toggle() {
+    if (busy) return;
+    wait(true);
+    try {
+      await api.setFleePolicy(ship.id, !armed);
+      feedback(t.galaxy.fleeUpdated);
+      await refresh();
+    } catch (cause) {
+      const err = cause as ApiError;
+      feedback(err.message ?? t.errors.generic);
+    } finally {
+      wait(false);
+    }
+  }
+  return (
+    <section className="helm-life" aria-label={t.galaxy.survivalTitle}>
+      <strong>
+        <Users size={14} aria-hidden />
+        {t.galaxy.survivalTitle}
+      </strong>
+      <p>
+        {ship.crewCount} crew · {food.toFixed(2)} food / {water.toFixed(2)} water T
+      </p>
+      <p className="helm-air" data-empty={amount <= 0}>
+        <span>{oxygen == null ? 'Legacy air' : 'O₂ ' + Number(oxygen.toPrecision(4)) + ' T'}</span>
+        {perDay > 0 && (
+          <b title={'Normal flight · limited by ' + resource}>
+            {amount <= 0 ? 'Refill ' + resource : (amount / perDay).toFixed(1) + ' d · ' + resource}
+          </b>
+        )}
+      </p>
+      <span>
+        {ratePerDay < 0
+          ? ratePerDay.toFixed(2) + ' T/d · ' + t.galaxy.survivalDraining
+          : served
+            ? t.galaxy.survivalIdle
+            : 'Stores on standby'}
+      </span>
+      <button
+        type="button"
+        className="helm-toggle"
+        disabled={busy}
+        onClick={toggle}
+        aria-label={command}
+        title={command}
+        aria-pressed={armed}
+      >
+        <Lever on={armed} />
+        <span>{armed ? 'Auto-flee home armed (' + threshold + '% alarm)' : t.galaxy.fleeDisarmed}</span>
+      </button>
+    </section>
+  );
+}

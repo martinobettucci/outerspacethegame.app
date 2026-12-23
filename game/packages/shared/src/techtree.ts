@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–5 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P2 “Tech tree runtime”; docs/GAME_BOOK.md §18; docs/DESIGN_GUIDE.md §5. */
 /**
  * Arbre technologique — GAMEBOOK §18, DESIGN_GUIDE §5 (v0.9.2).
@@ -48,6 +49,11 @@ const b = (key: BuildingKey, prerequisites: readonly TechNodeKey[]): TechNodeDef
   neverMasked: ['telescope', 'probe_pad', 'depot', 'mine', 'spaceport'].includes(key),
   unlockCost: BUILDINGS[key].unlockCost,
 });
+
+/** A missing starter production line is made researchable after normal pruning. */
+export const STARTER_INDUSTRY: readonly BuildingKey[] = [
+  'farm', 'waterworks', 'smelter', 'crystal_extractor', 'refinery', 'warehouse', 'shipyard',
+];
 
 /**
  * Nœuds jamais-masqués QUI gardent AUSSI un plafond de profondeur L3 garanti
@@ -242,6 +248,15 @@ export function planetTechAvailability(
         maxLevel.delete(key);
         changed = true;
       }
+    }
+  }
+  // Match the generator's natural planet kind before any player-supplied
+  // suffix. A wild world with ":starter:" in its founder's email stays wild.
+  if (/:(starter|wild|bonus):/.exec(seed)?.[1] === 'starter') {
+    for (const key of STARTER_INDUSTRY) {
+      if (kept.has(key)) continue;
+      kept.add(key);
+      maxLevel.set(key, 1);
     }
   }
   return { available: kept, maxLevel };

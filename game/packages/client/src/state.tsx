@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–7 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
+/** @spec docs/BACKLOG.md#O3 | docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/EXCHANGE.md §1–§6 | docs/DIPLOMACY.md §1–§6 | docs/DAT.md §13 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P1 “Monorepo/app scaffolding” and §P2.codex; docs/DAT.md §2/§4; docs/DESIGN_SYSTEM_APP.md §5. */
 /**
  * État applicatif minimal : session joueur + vue courante.
@@ -16,10 +18,11 @@ import {
 import { api, type Me } from './api.js';
 
 export type View =
-  | { kind: 'galaxy' }
+  | { kind: 'galaxy'; fleet?: boolean; shipId?: string; bodyId?: string }
   | { kind: 'planet'; planetId: string }
-  | { kind: 'comms' }
-  | { kind: 'market' };
+  | { kind: 'comms'; tab?: 'signals' | 'tables' | 'charters' | 'charts' | 'access'; bodyId?: string }
+  | { kind: 'combat'; shipId?: string; bodyId?: string; tab?: 'contacts' | 'garrison' | 'reports' }
+  | { kind: 'market'; tab?: 'recruit'; returnShipId?: string };
 
 interface AppState {
   me: Me | null;

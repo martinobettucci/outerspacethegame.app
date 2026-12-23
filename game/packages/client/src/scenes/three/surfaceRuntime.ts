@@ -1,8 +1,15 @@
+/** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10–10.1 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17–14.18 | docs/MANUAL_PLAN.md §10 */
+/** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17 | docs/MANUAL_PLAN.md §10 */
+/** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O4 | docs/ANIMATION.md §1–§4 | docs/ASSET_PIPELINE.md §10.6 | docs/DESIGN_SYSTEM_APP.md §14.14 | docs/OVERHAUL.md §O6.9 | docs/MANUAL_PLAN.md §10 */
+/** @spec docs/BACKLOG.md#O1 | docs/OVERHAUL.md §O1.1–O1.2/§O6.9 | docs/ASSET_PIPELINE.md §10.6 | docs/DESIGN_SYSTEM_APP.md §14.14 | docs/GAME_BOOK.md §17/26 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
+import { dressCondition } from './dressCondition';
 import * as T from 'three';
 import type { PlanetBuilding, PlanetDetail } from '../../api';
 import { Atelier, paint as enamel, disposeTree, lights, seedOf } from './atelier';
 import { buildStructure } from './colonyModels';
+import { streetLife } from './streetLife';
+import { siteActivity } from './siteActivity';
 import { coastline } from './landscape';
 import { ocean } from './ocean';
 import { PlanCamera, type PlanView } from './orbit';
@@ -15,13 +22,15 @@ import {
   disposeClimate,
   reliefField,
 } from './planetRelief';
-import { surveySite, utilitySignals, weather } from './surfaceSignals';
+import { surveySite, utilitySignals, pollen } from './surfaceSignals';
+import { weather } from './weather';
 import { SurfaceLibrary } from './surfaces';
 
 export type Projected = { x: number; y: number; top: number };
 export const initialScale = 148 / Math.SQRT2;
 export const surfaceLimits = { minZoom: 0.5, maxZoom: 4.5 };
 type Events = {
+  speed: () => number;
   aim: (index: number) => void;
   pick: (index: number) => void;
   view: (pins: Projected[], pose: PlanView) => void;
@@ -47,7 +56,12 @@ function caisson() {
     }
   return frame.finish('Marine pilings');
 }
-type Placed = { mesh: T.Group; signature: string; step: (time: number) => void; building: PlanetBuilding };
+type Placed = {
+  mesh: T.Group;
+  signature: string;
+  step: (time: number, utc: number) => void;
+  building: PlanetBuilding;
+};
 export function createSurface(mount: HTMLElement, planet: PlanetDetail, events: Events) {
   const { climate, tiles } = planet,
     seed = seedOf(planet.id);
@@ -74,6 +88,7 @@ export function createSurface(mount: HTMLElement, planet: PlanetDetail, events: 
   );
   mount.append(surface);
   const movement = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let changing = false;
   let stopped = false,
     dirty = true,
     last = 0,
@@ -103,23 +118,28 @@ export function createSurface(mount: HTMLElement, planet: PlanetDetail, events: 
   fill.intensity = 0.93;
   const water = ocean(climate);
   scene.add(water.sea);
-  const skyfall = weather(climate, seed);
-  scene.add(skyfall.points);
+  const skyfall = climate === 'temperate' ? pollen(seed) : weather(grid.cols, grid.rows, seed, climate);
+  scene.add(skyfall.root);
+  const traffic = streetLife(scene, grid.sites, seed);
   const sites = grid.sites.map(({ x, z }) => surveySite(x, z));
   for (const s of sites) scene.add(s.frame);
   const structures = new Map<number, Placed>();
   let hover = -1,
     placing = false,
     selected = -1;
-  let terrain: T.Group | undefined, standby: T.Group | undefined;
+  let terrain: ReturnType<typeof coastline> | undefined, standby: ReturnType<typeof coastline> | undefined;
   const onLoaded = (scans?: Awaited<ReturnType<typeof scanClimate>>) => {
     if (stopped) {
       disposeClimate(scans);
       return;
     }
-    if (standby) disposeTree(standby);
+    if (standby) {
+      standby.sway?.dispose();
+      disposeTree(standby.scenery);
+      standby = undefined;
+    }
     terrain = coastline(grid, climate, seed, scans);
-    scene.add(terrain);
+    scene.add(terrain.scenery);
     water.chart(
       Math.max(grid.cols, grid.rows) + 6.65,
       reliefField(grid, seed, scans?.ground.sample).height,
@@ -134,7 +154,7 @@ export function createSurface(mount: HTMLElement, planet: PlanetDetail, events: 
   const slow = setTimeout(() => {
     if (stopped || terrain) return;
     standby = coastline(grid, climate, seed);
-    scene.add(standby);
+    scene.add(standby.scenery);
     paint();
   }, 1200);
   let piers: { x: number; z: number }[] = [];
@@ -154,7 +174,9 @@ export function createSurface(mount: HTMLElement, planet: PlanetDetail, events: 
     rig.resize(width, height, initialScale, 0, -20);
     layout();
   }
-  function reconcile(buildings: PlanetBuilding[], card: boolean, chosen: string | null) {
+  function reconcile(reading: PlanetDetail, card: boolean, chosen: string | null) {
+    traffic.reconcile(reading);
+    const buildings = reading.buildings;
     placing = card;
     const plan = new Map<number, PlanetBuilding>();
     for (const b of buildings) if (b.tileIndex !== null) plan.set(b.tileIndex, b);
@@ -174,6 +196,7 @@ export function createSurface(mount: HTMLElement, planet: PlanetDetail, events: 
       rig.bounds = bounds;
       layout();
     }
+    changing = false;
     selected = -1;
     for (const [index, s] of structures)
       if (!plan.has(index)) {
@@ -182,8 +205,12 @@ export function createSurface(mount: HTMLElement, planet: PlanetDetail, events: 
       }
     for (const [i, b] of plan) {
       if (b.id === chosen) selected = i;
-      const active = b.status === 'active' && b.runPct <= 0 ? 'idle' : b.status;
-      const signature = [b.id, b.key, b.level, active, b.recipe].join('/');
+      const { load } = siteActivity(b, reading);
+      const active = b.status === 'active' && load === 0 ? 'idle' : b.status;
+      changing ||= !!(b.condition?.repairDueAt || b.condition?.incidentAt);
+      const signature = [b.id, b.key, b.level, active, b.recipe, load > 0, b.condition?.revision].join(
+        '/',
+      );
       const current = structures.get(i);
       if (current?.signature === signature) {
         current.building = b;
@@ -191,6 +218,7 @@ export function createSurface(mount: HTMLElement, planet: PlanetDetail, events: 
       }
       if (current) disposeTree(current.mesh);
       const mesh = buildStructure(b.key, b.level, climate, active, b.recipe);
+      const condition = dressCondition(mesh, b);
       const pos = grid.sites[i];
       if (pos) mesh.position.set(pos.x, 0, pos.z);
       else {
@@ -199,7 +227,13 @@ export function createSurface(mount: HTMLElement, planet: PlanetDetail, events: 
         mesh.scale.setScalar(0.78);
         mesh.add(caisson());
       }
-      const step = utilitySignals(mesh, b);
+      const utility = utilitySignals(mesh, b, load > 0);
+      const step = condition
+        ? (t: number, utc: number) => {
+            utility(t);
+            condition(t, utc, events.speed(), movement.matches);
+          }
+        : utility;
       mesh.traverse((obj) => {
         obj.userData.parcel = i;
       });
@@ -212,15 +246,23 @@ export function createSurface(mount: HTMLElement, planet: PlanetDetail, events: 
   function render(now: number) {
     if (stopped) return;
     frame = requestAnimationFrame(render);
-    if (document.hidden || (!dirty && (movement.matches || now - last < 1000 / 35))) return;
+    if (
+      document.hidden ||
+      (!dirty && (movement.matches ? !changing || now - last < 500 : now - last < 1000 / 35))
+    )
+      return;
     dirty = false;
     last = now;
     const t = movement.matches ? 0 : now * 0.001;
     const phase = Math.sin(t * 0.089) * 0.38;
     sun.position.set(2.4 + 5.7 * Math.sin(phase), 4.6 + 0.34 * Math.sin(phase), -8.42 * Math.cos(phase));
     water.update(t, rig.camera, sun);
-    skyfall.tick(t);
-    for (const s of structures.values()) s.step(t);
+    skyfall.tick(t, movement.matches);
+    traffic.tick(t, movement.matches);
+    (terrain ?? standby)?.sway?.tick(t, movement.matches);
+    (terrain ?? standby)?.herd?.tick(t, movement.matches);
+    const utc = Date.now();
+    for (const s of structures.values()) s.step(t, utc);
     sites.forEach((site, i) => site.paint(!structures.has(i), i === hover || i === selected, placing, t));
     picture.draw(scene, rig.camera, now);
   }
@@ -283,6 +325,17 @@ export function createSurface(mount: HTMLElement, planet: PlanetDetail, events: 
   frame = requestAnimationFrame(render);
   return {
     reconcile,
+    inspect(id: string) {
+      for (const { mesh, building } of structures.values()) {
+        if (building.id !== id) continue;
+        const { x, z } = mesh.position;
+        // Face the scar on the service wall. Keep the rig controls live.
+        rig.set({ x, z, zoom: 2.55, tilt: 38, yaw: 25 });
+        rig.pan(0, rig.height * 0.095);
+        layout();
+        break;
+      }
+    },
     focus,
     aim,
     key(command: string) {
@@ -300,6 +353,8 @@ export function createSurface(mount: HTMLElement, planet: PlanetDetail, events: 
       movement.removeEventListener('change', paint);
       resizeObserver.disconnect();
       detach();
+      terrain?.sway?.dispose();
+      standby?.sway?.dispose();
       picture.dispose();
       library.dispose();
       disposeTree(scene);

@@ -1,3 +1,7 @@
+/** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10–10.1 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17 | docs/MANUAL_PLAN.md §10 */
+/** @spec docs/BACKLOG.md#O3 | docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/EXCHANGE.md §1–§6 | docs/DIPLOMACY.md §1–§6 | docs/DAT.md §13 */
+import { voidExchangeAtPlanet } from '../services/exchange.js';
+import { abandonGround } from '../services/combatGround.js';
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P2.pop “Extinction”; docs/GAME_BOOK.md §10; docs/DESIGN_GUIDE.md §3.2-v2(k). */
 /**
  * Transition canonique d'extinction (GB §10, DG §3.2-v2 k, chunk BD).
@@ -38,6 +42,8 @@ export async function extinguishPlanet(
     counters.deaths.seniors += Math.max(0, snap.pyramid.seniors);
   }
 
+  await voidExchangeAtPlanet(client, snap.bodyId, nowMs);
+  await abandonGround(client, snap.bodyId, nowMs, false);
   const { rows: governors } = await client.query(
     `DELETE FROM npcs
      WHERE bound_host_type = 'planet' AND bound_host_id = $1
@@ -49,11 +55,14 @@ export async function extinguishPlanet(
      WHERE body_id = $1 AND workforce <> 0`,
     [snap.bodyId],
   );
+  // Backfill the actual simulated edge before the ownership trigger fires.
+  await client.query(
+    `UPDATE buildings SET abandoned_at=$2
+      WHERE body_id=$1 AND abandoned_at IS NULL`,[snap.bodyId,new Date(nowMs)]);
   await client.query(
     `UPDATE bodies
         SET owner_id = NULL,
-            is_starter = false,
-            account_bound_until = NULL,
+            account_bound_until = CASE WHEN is_starter THEN account_bound_until ELSE NULL END,
             colonized_at = NULL,
             population = 0,
             pop_children = 0,

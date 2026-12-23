@@ -1,3 +1,5 @@
+/** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
+/** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–9 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @verifies This test file verifies: docs/MASTER_PLAN.md §W8 (W8e); JOURNAL 2026-07-22 (plan W8e persisté); docs/SCHEMA.md (migration 038). */
 /**
  * Intégration W8e — fabrication À BORD du Crusader : ADN complet (tout
@@ -17,8 +19,8 @@ import { processDueEvents } from '../../src/sim/events.js';
 import { baseHandlers } from '../../src/sim/handlers.js';
 import { registerPlayer } from '../../src/services/players.js';
 import { fabricateGearAboard, installGear, uninstallGear } from '../../src/services/gear.js';
-import { buildShipAboard, dockAtCrusader, undockFromCrusader } from '../../src/services/ships.js';
-import { createTestPool } from './helpers.js';
+import { provisionShip,assignCrew, fleet, transferFuel, moveShip, buildShipAboard, dockAtCrusader, undockFromCrusader } from '../../src/services/ships.js';
+import { createTestPool, staffTestHull, readyTestHull } from './helpers.js';
 
 let pool: pg.Pool;
 const run = randomUUID().slice(0, 8);
@@ -70,7 +72,7 @@ beforeAll(async () => {
         crusader_infra, cargo)
      VALUES ($1, 'combat', 'l', 'Ark', $2, $3, 'idle',
         '{"cold": 400}', 'cold',
-        '{"steel_l": 400, "silicon": 100, "gold": 40, "fuel_cells": 60, "fuel_cold": 120}',
+        '{"steel_l": 400, "silicon": 100, "gold": 40, "fuel_cells": 60, "fuel_cold": 120,"food_1":10,"water":10,"oxygen":10}',
         '{"children": 100, "actives": 300, "seniors": 100}',
         '{"residential": 3, "factoriesL3": true}', '{}')
      RETURNING id`,
@@ -86,6 +88,7 @@ beforeAll(async () => {
     [owner, x, y],
   );
   guestId = g[0]!.id;
+  await staffTestHull(pool, guestId);
 });
 
 afterAll(async () => {
@@ -210,5 +213,72 @@ describe('W8e — coque construite à bord', () => {
     expect(
       fuelBefore - Number(after.crusader_stock.fuel_cold ?? 0),
     ).toBeCloseTo(HULLS.cargo_s.tankU * 0.25, 6);
+  });
+});
+
+describe('Mobile berth continuity',()=>{
+  let docked:string, overflow:string;
+  const recruit=async()=>String((await pool.query(
+    "INSERT INTO npcs(owner_id,people,role,rarity) VALUES($1,'human','pilot','common') RETURNING id",[owner],
+  )).rows[0].id);
+  it('can staff a new hull at either berth; a duplicate vessel name does not select the wrong ship',async()=>{
+    const first=(await pool.query("SELECT * FROM ships WHERE follow_ship_id=$1 AND name='Lighter'",[crusaderId])).rows[0];
+    docked=first.id;
+    const free=await recruit();
+    await assignCrew(pool,owner,docked,free);
+    await expect(undockFromCrusader(pool,owner,docked)).rejects.toThrow(/Replenish/);
+    const stockBefore=(await ship(crusaderId)).crusader_stock;
+    const supplies=await provisionShip(pool,owner,docked);
+    const stockAfter=(await ship(crusaderId)).crusader_stock;
+    expect(supplies.oxygen).toBeGreaterThan(0);
+    expect(stockBefore.oxygen-stockAfter.oxygen).toBeCloseTo(supplies.loadedOxygen,8);
+    expect(stockBefore.food_1-stockAfter.food_1).toBeCloseTo(supplies.loadedFood,8);
+    expect(stockBefore.water-stockAfter.water).toBeCloseTo(supplies.loadedWater,8);
+    await expect(assignCrew(pool,owner,docked,await recruit())).rejects.toThrow(/occupied/);
+    const host=await ship(crusaderId);
+    await pool.query(
+      `INSERT INTO ships(owner_id,hull_category,hull_size,name,x,y,status,follow_ship_id)
+         SELECT $1,'cargo','s','Standby', $2, $3, 'docked',$4 FROM generate_series(1,4)`,
+      [owner,host.x,host.y,crusaderId],
+    );
+    await pool.query("UPDATE ships SET fuel_as_of=$2 WHERE id=$1",[docked,new Date(1000)]);
+    await buildShipAboard(pool,owner,crusaderId,{category:'cargo',size:'s',name:'Lighter',engine:'cold'},FAST);
+    await drainWork();
+    const pair=(await pool.query("SELECT * FROM ships WHERE follow_ship_id=$1 AND name='Lighter'",[crusaderId])).rows;
+    expect(pair).toHaveLength(2);
+    const escort=pair.find(row=>row.id!==docked);
+    expect(escort.status).toBe('hovering');
+    overflow=escort.id;
+    expect((await ship(docked)).fuel_as_of.getTime()).toBe(1000);
+    await expect(assignCrew(pool,owner,overflow,free)).rejects.toThrow(/permanente/);
+    await pool.query(`UPDATE ships SET survival='{"food":1,"water":1}' WHERE id=$1`,[overflow]);
+    await assignCrew(pool,owner,overflow,await recruit());
+    await transferFuel(pool,owner,docked,{toShipId:overflow,units:1});
+    const served=await ship(overflow);
+    expect(Number(served.survival_rate_t_per_day)).toBe(0);
+    expect(Number(served.fuel_rate_u_per_day)).toBe(0);
+    expect(served.survival.food).toBe(1);
+  });
+
+  it('uses the moving host coordinates for detached ships; no cargo transfer or new appointment at the old berth',async()=>{
+    const host=await ship(crusaderId);
+    await readyTestHull(pool,crusaderId);
+    const t=Date.now();
+    const x=Number(host.x),y=Number(host.y);
+    const { arrivesAt }=await moveShip(pool,owner,crusaderId,{x:x+24,y},{nowMs:t,timeScale:1});
+    const middle=(t+arrivesAt.getTime())/2;
+    const atSea=await fleet(pool,owner,middle);
+    for(const id of [crusaderId,docked,overflow]){
+      expect(atSea.find(s=>s.id===id)!.x).toBeCloseTo(x+12,6);
+    }
+    await expect(assignCrew(pool,owner,overflow,await recruit(),{nowMs:middle})).rejects.toThrow(/carrier to stop/);
+    await expect(transferFuel(pool,owner,guestId,{toShipId:docked,units:1,nowMs:middle})).rejects.toThrow(/carrier to stop/);
+    await undockFromCrusader(pool,owner,docked,{nowMs:middle});
+    expect(Number((await ship(docked)).x)).toBeCloseTo(x+12,6);
+    await moveShip(pool,owner,overflow,{x:x+18,y},{nowMs:middle,timeScale:1});
+    const detached=await ship(overflow);
+    expect(detached.follow_ship_id).toBeNull();
+    expect(Number(detached.origin_x)).toBeCloseTo(x+12,6);
+    expect(Number(detached.survival_rate_t_per_day)).toBeCloseTo(-.01,6);
   });
 });

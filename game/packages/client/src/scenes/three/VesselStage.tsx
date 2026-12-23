@@ -1,0 +1,467 @@
+import { jetMeter } from './jetMeter';
+import { particles } from './particles';
+/** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.4 | docs/DESIGN_SYSTEM_APP.md §14.16 | docs/MANUAL_PLAN.md §4 */
+/** @spec docs/BACKLOG.md#O1 | docs/OVERHAUL.md §O1.1–O1.2/§O6.9 | docs/ASSET_PIPELINE.md §10.6 | docs/DESIGN_SYSTEM_APP.md §14.14 | docs/GAME_BOOK.md §17/26 | docs/MANUAL_PLAN.md §10 */
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.4 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
+/** @spec docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.6–§14.7 | docs/OVERHAUL.md §O6.7 | docs/MANUAL_PLAN.md §6 */
+import { ownViewport } from './viewport';
+/** @spec docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.6–§14.7 | docs/OVERHAUL.md §O6.7 | docs/MANUAL_PLAN.md §6 */
+/** @spec docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.3–§14.5 | docs/OVERHAUL.md §O1 | docs/ASSET_PIPELINE.md §10 | docs/MANUAL_PLAN.md §10 */
+import { gateCaption, gateModel, type GateState } from './gate';
+/** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
+import { useEffect, useRef, useState } from 'react';
+import { Move3d, RotateCcw, RotateCw, Scan, ZoomIn, ZoomOut } from 'lucide-react';
+import * as T from 'three';
+import type { HullAppearance } from './vessels';
+type DisplayShip = HullAppearance & DriveRecord & { name: string };
+import { lights, disposeTree, randomFrom, rad } from './atelier';
+import { buildVessel, hullSignature } from './vessels';
+import { SurfaceLibrary } from './surfaces';
+import { plumeClock, EngineLog, type DriveRecord } from './exhaust';
+import { Picture } from './picture';
+import { buildSupply, buildGear } from './props';
+import { GEAR, RESOURCES, type ResourceId } from '@atg/shared';
+
+type Specimen = { stockKey: string; name: string; resource: boolean; gate?: GateState };
+type Subject = DisplayShip | Specimen;
+
+function stockSculpture(entry: Specimen) {
+  const piece = entry.resource ? buildSupply(entry.stockKey as ResourceId) : buildGear(entry.stockKey);
+  const pivot = new T.Group();
+  const box = new T.Box3().setFromObject(piece, true);
+  const size = box.getSize(new T.Vector3());
+  piece.position.sub(box.getCenter(new T.Vector3()));
+  pivot.add(piece);
+  pivot.scale.setScalar(2.94 / Math.max(0.15, size.x, size.y, size.z));
+  return pivot;
+}
+
+export function hullPortrait(ship: Pick<DisplayShip, 'hullCategory' | 'hullSize' | 'probeLevel'>) {
+  const suffix =
+    ship.hullCategory === 'probe'
+      ? '_' + Math.max(1, ship.probeLevel || 1)
+      : ship.hullSize
+        ? '_' + ship.hullSize
+        : '';
+  return '/generated/models/hull-' + ship.hullCategory + suffix + '.webp';
+}
+
+function initialCamera(stock = false, carrier = false) {
+  if (carrier) return { yaw: 0.73, pitch: 0.425, zoom: 0.95, auto: true };
+  return { yaw: stock ? 0.68 : 2.136, pitch: stock ? 0.49 : 0.406, zoom: 1, auto: true };
+}
+type CameraState = ReturnType<typeof initialCamera>;
+function bounded(s: CameraState) {
+  s.pitch = T.MathUtils.clamp(s.pitch, -1.31, 1.31);
+  s.zoom = T.MathUtils.clamp(s.zoom, 0.66, 2.25);
+}
+
+/** One live turntable, including glass, engine banks, grade and fitted
+ * equipment. Polling navigational state does not reset a chosen angle. */
+export function VesselStage({
+  ship,
+  compact = false,
+  leader,
+}: {
+  ship: DisplayShip;
+  compact?: boolean;
+  leader?: DriveRecord;
+}) {
+  const subject =
+    ship.status === 'hovering' &&
+    ship.followShipId &&
+    ship.followShipId === leader?.id &&
+    leader?.status === 'transit'
+      ? { ...ship, status: leader.status, mission: leader.mission }
+      : ship;
+  return <Turntable object={subject} compact={compact} />;
+}
+
+/** An inventory object is inspected in the same lit bay as the hull.
+ * Remount only when changing between inventory and hull, keeping the
+ * viewing angle selected by the player across comparable objects. */
+export function ObjectStage({
+  stockKey,
+  name,
+  resource = false,
+}: {
+  stockKey: string;
+  name: string;
+  resource?: boolean;
+}) {
+  if (!(resource ? Object.hasOwn(RESOURCES, stockKey) : Object.hasOwn(GEAR, stockKey))) return null;
+  return <Turntable object={{ stockKey, name, resource }} />;
+}
+
+export function GateStage({ mode }: { mode: GateState }) {
+  return (
+    <Turntable
+      compact
+      object={{
+        stockKey: 'gate-' + mode,
+        gate: mode,
+        resource: false,
+        name: gateCaption[mode] + ' · Stargate',
+      }}
+    />
+  );
+}
+
+function Turntable({ object, compact = false }: { object: Subject; compact?: boolean }) {
+  const stock = 'stockKey' in object;
+  const portrait =
+    stock && object.gate
+      ? '/generated/models/building-stargate_yard-3.webp'
+      : stock
+        ? '/generated/models/' + (object.resource ? 'resource-' : 'gear-') + object.stockKey + '.webp'
+        : hullPortrait(object);
+  const outer =
+    !stock && !!object.status && ['idle', 'hovering', 'stranded', 'transit'].includes(object.status);
+  const meter = useRef<HTMLImageElement>(null);
+  const indicator = useRef<HTMLSpanElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const orbit = useRef(initialCamera(stock));
+  const drag = useRef<{ id: number; x: number; y: number } | null>(null);
+  const update = useRef<() => void>(() => {});
+  const subject = useRef<(entry: Subject) => void>(() => {});
+  const [unavailable, setUnavailable] = useState(false);
+  const [rotating, setRotating] = useState(true);
+  const signature = stock ? object.stockKey + ':' + portrait : hullSignature(object);
+  const record = useRef<DriveRecord | null>(null);
+  useEffect(() => {
+    record.current = 'stockKey' in object ? null : object;
+    update.current();
+  }, [object]);
+  useEffect(() => {
+    const el = canvas.current;
+    if (!el) return;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let renderer: T.WebGLRenderer;
+    try {
+      renderer = new T.WebGLRenderer({
+        canvas: el,
+        alpha: true,
+        antialias: false,
+        powerPreference: 'high-performance',
+      });
+    } catch {
+      setUnavailable(true);
+      return;
+    }
+    const releaseCanvas = ownViewport(renderer);
+    const scene = new T.Scene();
+    const camera = new T.PerspectiveCamera(32, 1, 1, 40);
+    const rig = lights(scene, true);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = T.PCFSoftShadowMap;
+    rig.sun.position.set(-4.3, 4.2, -1.2);
+    rig.sun.intensity = 4.86;
+    rig.rim.position.set(0.66, 2, 4.4);
+    rig.rim.intensity = 1.8;
+    rig.sun.shadow.normalBias = 0.004;
+    rig.sun.shadow.mapSize.set(1024, 1024);
+    const fill = new T.DirectionalLight(0xffc28d, 0.85);
+    fill.position.set(1, -2, 1.4);
+    const thruster = new T.PointLight(0x59deff, 1.1, 2.78, 1.34);
+    thruster.position.set(-2.39, 0.14, 0.12);
+    const service = new T.PointLight(0xffcb8d, 2.36, 4.9, 1.74);
+    scene.add(fill, service, thruster);
+    const rand = randomFrom(316);
+    const dust = new T.BufferGeometry();
+    const coords = new Float32Array(105 * 3);
+    for (let i = 0; i < coords.length; i++) coords[i] = (rand() - 0.5) * 8.5;
+    dust.setAttribute('position', new T.BufferAttribute(coords, 3));
+    const specks = new T.Points(
+      dust,
+      new T.PointsMaterial({
+        color: 0xffe6bc,
+        size: 0.014,
+        transparent: true,
+        opacity: 0.27,
+        depthWrite: false,
+        blending: T.AdditiveBlending,
+      }),
+    );
+    scene.add(specks);
+    const passing = particles(1321);
+    scene.add(passing.root);
+    let reading = -1;
+    let vessel: T.Group | undefined;
+    let relay: ReturnType<typeof gateModel> | undefined;
+    const drive = new EngineLog();
+    let ignitionAt = 0;
+    let tickPlumes: ReturnType<typeof plumeClock> | undefined;
+    let active = true,
+      dead = false,
+      frame = 0,
+      last = 0,
+      seconds = 0;
+    const picture = new Picture(renderer, { exposure: 1.04, bloom: 0.426, samples: 4 }, paint);
+    const library = new SurfaceLibrary(scene, paint, stock);
+    library.ready.catch(() => {
+      if (!dead) paint();
+    });
+    function size() {
+      if (!el?.clientHeight || !el.clientWidth || dead) return;
+      const w = el.clientWidth,
+        h = el.clientHeight;
+      renderer.setPixelRatio(Math.min(1.75, window.devicePixelRatio, 1680 / w));
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      paint();
+    }
+    function paint() {
+      if (!active || !vessel || dead || !el?.clientWidth) return;
+      const params = orbit.current;
+      const { pitch, yaw, zoom } = params;
+      const fovHalf = rad(camera.fov * 0.5);
+      const distance =
+        Math.max(
+          (stock ? 2.36 : 3.21) / (camera.aspect * Math.tan(fovHalf)),
+          (stock ? 2.35 : 2.054) / Math.tan(fovHalf),
+        ) / zoom;
+      camera.position
+        .set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch))
+        .multiplyScalar(Math.max(3.21, distance));
+      camera.lookAt(0, 0, 0);
+      service.position.set(Math.sin(seconds * 0.652) * 2.65, -0.88, 1.97);
+      const flight = record.current && drive.sample(record.current, Date.now(), seconds, reduced.matches);
+      const outside =
+        !!record.current?.status &&
+        ['idle', 'hovering', 'stranded', 'transit'].includes(record.current.status);
+      specks.visible = !outside;
+      passing.root.visible = outside;
+      service.visible = !outside;
+      if (flight) {
+        passing.tick(seconds, flight.thrust, reduced.matches);
+        const state = (Math.floor(flight.heat * 8) << 4) | Math.floor(flight.thrust * 8);
+        if (meter.current && reading !== state) {
+          meter.current.src = jetMeter(flight.heat, flight.thrust);
+          reading = state;
+        }
+        if (indicator.current) {
+          const caption =
+            flight.phase === 'settle'
+              ? 'Cooling'
+              : flight.phase === 'cold' && record.current?.status === 'stranded'
+                ? 'Adrift'
+                : flight.phase;
+          if (indicator.current.textContent !== caption) indicator.current.textContent = caption;
+        }
+        thruster.intensity = 2.14 * flight.heat + 2.64 * flight.thrust;
+        vessel.position.x = flight.surge;
+        vessel.position.y = 0.044 + flight.rise;
+        vessel.rotation.set(flight.roll, flight.yaw, flight.pitch, 'YXZ');
+        tickPlumes?.(reduced.matches ? 0 : seconds, flight);
+      } else {
+        thruster.intensity = 0;
+        vessel.position.y = 0.044 + 0.032 * Math.cos(seconds * 0.803);
+        vessel.rotation.z = 0.013 * Math.sin(seconds * 0.822);
+      }
+      specks.rotation.y = seconds * 0.0197;
+      // Only part of a fitting cycle, not tied to polling or travel time.
+      vessel.userData.pose?.(seconds, reduced.matches ? 1 : (seconds - ignitionAt) / 3.45);
+      relay?.tick(seconds, reduced.matches ? 1 : Math.min(1, (seconds - ignitionAt) / 1.4));
+      picture.draw(scene, camera);
+    }
+    function animate(now: number) {
+      if (frame) cancelAnimationFrame(frame);
+      if (!active || dead || document.hidden) return;
+      if (reduced.matches || now - last >= 1000 / 40) {
+        const dt = Math.min(0.09, (now - last) / 1000);
+        if (!reduced.matches) {
+          seconds += dt;
+          if (orbit.current.auto) orbit.current.yaw -= dt * 0.088;
+        }
+        last = now;
+        paint();
+      }
+      if (!reduced.matches) frame = requestAnimationFrame(animate);
+    }
+    // Reduced motion still shows the current phase if the player leaves
+    // this panel open between two telemetry updates.
+    const refreshPhase = window.setInterval(() => {
+      if (reduced.matches && record.current && !document.hidden) paint();
+    }, 500);
+    const resume = () => animate(performance.now());
+    const space = new ResizeObserver(size);
+    const visibility = new IntersectionObserver(([entry]) => {
+      active = !!entry?.isIntersecting;
+      resume();
+    });
+    space.observe(el);
+    visibility.observe(el);
+    update.current = paint;
+    subject.current = (next) => {
+      if (vessel) disposeTree(vessel);
+      const cargo = 'stockKey' in next;
+      relay = cargo && next.gate ? gateModel(next.gate) : undefined;
+      ignitionAt = seconds;
+      vessel = relay?.model ?? (cargo ? stockSculpture(next) : buildVessel(next, true, true));
+      if (relay) vessel.scale.setScalar(3.54);
+      if (!cargo && next.hullCategory === 'probe') vessel.scale.setScalar(1.38);
+      if (!cargo && next.hullCategory === 'combat' && next.hullSize === 'l') {
+        vessel.scale.setScalar(0.888);
+        if (orbit.current.auto) orbit.current = initialCamera(false, true);
+      }
+      tickPlumes = cargo ? undefined : plumeClock(vessel);
+      library.finish(vessel);
+      scene.add(vessel);
+      if (!cargo && next.status === 'transit' && orbit.current.auto) {
+        // Keep the bell and its plume inside the frame in a travelling inspection.
+        orbit.current = { yaw: -0.92, pitch: 0.384, zoom: 0.9, auto: true };
+      }
+      if (!cargo)
+        thruster.color.set(
+          next.engineType === 'hot' ? 0xff8a4c : next.engineType === 'gas' ? 0xc295ff : 0x74d9ff,
+        );
+      size();
+    };
+    reduced.addEventListener('change', resume);
+    document.addEventListener('visibilitychange', resume);
+    resume();
+    return () => {
+      dead = true;
+      window.clearInterval(refreshPhase);
+      cancelAnimationFrame(frame);
+      reduced.removeEventListener('change', resume);
+      document.removeEventListener('visibilitychange', resume);
+      space.disconnect();
+      visibility.disconnect();
+      update.current = () => {};
+      subject.current = () => {};
+      disposeTree(scene);
+      library.dispose();
+      picture.dispose();
+      releaseCanvas();
+    };
+  }, []);
+  useEffect(() => {
+    subject.current(object);
+  }, [signature]);
+  const move = (dx = 0, dy = 0, dz = 0) => {
+    const state = orbit.current;
+    state.auto = false;
+    setRotating(false);
+    state.yaw += dx;
+    state.pitch += dy;
+    state.zoom += dz;
+    bounded(state);
+    update.current();
+  };
+  const reset = () => {
+    orbit.current = {
+      ...initialCamera(stock, !stock && object.hullCategory === 'combat' && object.hullSize === 'l'),
+      auto: false,
+    };
+    setRotating(false);
+    update.current();
+  };
+  const keys: Record<string, () => void> = {
+    ArrowLeft: () => move(-0.23),
+    ArrowRight: () => move(0.23),
+    ArrowUp: () => move(0, 0.154),
+    ArrowDown: () => move(0, -0.154),
+    '+': () => move(0, 0, 0.17),
+    '=': () => move(0, 0, 0.17),
+    '-': () => move(0, 0, -0.17),
+    '0': reset,
+    Home: reset,
+  };
+  return (
+    <section
+      className={'atg-vessel-stage' + (compact ? ' compact' : '') + (stock ? ' stock-turntable' : '')}
+      aria-label={stock && object.gate ? 'Gate model' : stock ? 'Object inspection' : 'Hull inspection'}
+      data-hull-sprite={stock ? undefined : object.hullCategory + ':' + (object.hullSize ?? 'none')}
+      data-stock={stock ? object.stockKey : undefined}
+      data-space={outer || undefined}
+    >
+      {!compact && !unavailable && !stock && object.status && (
+        <div className="drive-indicator">
+          <img ref={meter} width={120} height={62} alt="" aria-hidden="true" />
+          <small>
+            <b>HEAT</b> <b>THRUST</b>
+          </small>
+          <div>
+            Drive <span ref={indicator} />
+          </div>
+        </div>
+      )}
+      {unavailable ? (
+        <img src={portrait} alt={object.name} />
+      ) : (
+        <canvas
+          ref={canvas}
+          role="img"
+          aria-label={
+            '3D view of ' +
+            object.name +
+            '. Drag or use arrow keys to turn, plus and minus to zoom. Home resets.'
+          }
+          tabIndex={0}
+          onDoubleClick={reset}
+          onKeyDown={(e) => {
+            const action = keys[e.key];
+            if (action) {
+              e.preventDefault();
+              e.stopPropagation();
+              action();
+            }
+          }}
+          onPointerDown={(e) => {
+            if (e.button !== 0) return;
+            e.currentTarget.setPointerCapture(e.pointerId);
+            drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY };
+            move();
+          }}
+          onPointerMove={(e) => {
+            const prev = drag.current;
+            if (!prev || prev.id !== e.pointerId) return;
+            move((prev.x - e.clientX) * 0.009, (e.clientY - prev.y) * 0.009);
+            prev.x = e.clientX;
+            prev.y = e.clientY;
+          }}
+          onLostPointerCapture={() => {
+            drag.current = null;
+          }}
+        />
+      )}
+      {!unavailable && (
+        <div className="atg-turn" role="group" aria-label="Viewing angle">
+          <button type="button" aria-label="Rotate left" onClick={() => move(-0.54)}>
+            <RotateCcw />
+          </button>
+          <button type="button" aria-label="Rotate right" onClick={() => move(0.54)}>
+            <RotateCw />
+          </button>
+          <button type="button" aria-label="Zoom out" onClick={() => move(0, 0, -0.2)}>
+            <ZoomOut />
+          </button>
+          <button type="button" aria-label="Zoom in" onClick={() => move(0, 0, 0.2)}>
+            <ZoomIn />
+          </button>
+          <button
+            type="button"
+            aria-label={stock ? 'Reset object view' : 'Reset ship view'}
+            onClick={reset}
+          >
+            <Scan />
+          </button>
+          <button
+            className="atg-auto-spin"
+            type="button"
+            aria-label="Auto rotate"
+            aria-pressed={rotating}
+            onClick={() => {
+              orbit.current.auto = !orbit.current.auto;
+              setRotating(orbit.current.auto);
+            }}
+          >
+            <Move3d />
+          </button>
+        </div>
+      )}
+    </section>
+  );
+}

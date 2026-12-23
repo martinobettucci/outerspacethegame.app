@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P4 “Hover auto-trade”; docs/GAME_BOOK.md §7; docs/DESIGN_GUIDE.md §3.5. */
 /**
  * Auto-trade du survol étranger (GB §7, DG §3.5) — règles PURES.
@@ -31,11 +32,11 @@ export interface AutoTradeRule {
   buyT: number;
 }
 
-export type AutoTradeDestination = 'tank' | 'survival_food' | 'survival_water' | 'cargo';
+export type AutoTradeDestination = 'tank' | 'survival_food' | 'survival_water' | 'survival_oxygen' | 'cargo';
 
 /**
  * Réservoir de DESTINATION d'une ressource rachetée : le carburant du
- * type du réservoir va au TANK, les familles food/water vont aux
+ * type du réservoir va au TANK, les familles food/water/oxygen vont aux
  * PROVISIONS de survie (1 T = 1 T [TUNE-v1]), le reste en SOUTE.
  */
 export function autoTradeDestination(
@@ -47,6 +48,7 @@ export function autoTradeDestination(
     return 'survival_food';
   }
   if (resource === 'water') return 'survival_water';
+  if (resource === 'oxygen') return 'survival_oxygen';
   return 'cargo';
 }
 

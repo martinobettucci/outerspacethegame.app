@@ -1,3 +1,5 @@
+/** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
+/** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–7 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @verifies This test file verifies: docs/MASTER_PLAN.md §W9b; JOURNAL 2026-07-22 (taxonomie définitive : continus mobiles/gourmands, batch immobiles/efficaces). */
 /**
  * Intégration W9b (taxonomie définitive) : ÉLECTROLYSE CONTINUE (eau
@@ -15,7 +17,7 @@ import { registerPlayer } from '../../src/services/players.js';
 import { setConversion } from '../../src/services/conversions.js';
 import { fabricateGear } from '../../src/services/gear.js';
 import { moveShip } from '../../src/services/ships.js';
-import { createTestPool } from './helpers.js';
+import { createTestPool, readyTestHull } from './helpers.js';
 
 let pool: pg.Pool;
 const run = randomUUID().slice(0, 8);
@@ -66,6 +68,7 @@ beforeAll(async () => {
     [owner, starter],
   );
   bigId = rows[0]!.id;
+  await readyTestHull(pool, bigId);
 });
 
 afterAll(async () => {

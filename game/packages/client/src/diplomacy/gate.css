@@ -1,0 +1,62 @@
+/* @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §4 | docs/DESIGN_SYSTEM.md §6 | docs/DESIGN_SYSTEM_APP.md §5 | docs/MANUAL_PLAN.md §5. */
+.gate-passage {
+  min-width: 0;
+  display: grid;
+  gap: var(--space-2);
+  padding-block: var(--space-2);
+  border-block: 1px solid var(--stroke-subtle);
+}
+.gate-passage__header, .gate-passage button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.gate-passage__header {
+  flex-wrap: wrap;
+  color: var(--primary-300);
+  font-weight: 650;
+}
+.gate-passage__header span {
+  margin-left: auto;
+  font: 12px var(--font-mono);
+  color: var(--text-secondary);
+}
+.gate-passage button {
+  background: linear-gradient(115deg, var(--primary-700), var(--bg-raised));
+  border: 1px solid var(--primary-500);
+  border-radius: var(--radius-button);
+  min-height: 48px;
+  padding: var(--space-2) var(--space-3);
+  text-align: left;
+  color: var(--text-primary);
+}
+.gate-passage button span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.gate-passage button :is(strong,small) { display: block; }
+.gate-passage button small {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+.gate-passage button:enabled:hover {
+  cursor: pointer;
+  border-color: var(--primary-300);
+  box-shadow: var(--glow-primary);
+}
+.gate-passage button:disabled {
+  background: var(--bg-raised);
+  border-color: var(--stroke-subtle);
+  color: var(--text-secondary);
+  cursor: not-allowed;
+}
+.gate-passage button:focus-visible {
+  outline: 2px solid var(--accent-400);
+  outline-offset: 2px;
+}
+.gate-passage p {
+  margin: 0;
+  color: var(--warning-400);
+  font-size: 12px;
+}

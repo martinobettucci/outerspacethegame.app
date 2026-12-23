@@ -1,32 +1,38 @@
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.5 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
+import { onStationHp, prepareConvoy, wakeCarrier } from '../sim/convoy.js';
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §13 | docs/DESIGN_GUIDE.md §8.1 | docs/GAME_BOOK.md §12 | docs/MANUAL_PLAN.md §4 */
+/** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.7 | docs/MASTER_PLAN.md §W7 | docs/COMBAT.md §6 | docs/DESIGN_GUIDE.md §5 */
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §12 | docs/DESIGN_GUIDE.md §8.1–8.4 | docs/OVERHAUL.md §O6.5 | docs/DAT.md §14 */
+/** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.2–§O6.5 | docs/DAT.md §14 | docs/GAME_BOOK.md §15/§22 | docs/DESIGN_GUIDE.md §1/§3.2/§10.4 */
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
+import { requireLiveProbe,requireLiveCrew,requireFlightStores,refreshOrbit } from './lifeSupport.js';
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–9 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
+import { evaluatedSlots,selectFuelReserve } from '../sim/shipDrain.js';
+import { assertShipFree, assertOffSiege } from './combatRules.js';
+import { assertShipUnlisted } from './exchange.js';
+import { isPlanetAlly } from './diplomacyAccess.js';
+import { releaseDockRates } from './diplomacyPorts.js';
+import { planCombatPath, contactAtRest } from './combatWatch.js';
+/** @spec docs/BACKLOG.md#O3 | docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/EXCHANGE.md §1–§6 | docs/DIPLOMACY.md §1–§6 | docs/DAT.md §13 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P3 “Ship hulls”/“Free flight”/“Hovering”/“Sondes L3”/“Vehicle warehouse”/“Survival clocks”; docs/MASTER_PLAN.md §W1–§W6; docs/GAME_BOOK.md §6/§7/§14/§21; docs/DESIGN_GUIDE.md §3.5/§7–§9. */
 /**
  * Flotte & vol libre — GB §6/§14/§21, DG §8/§9.1.
  *
- * v1 (documentée, JOURNAL session 30) :
- * - segment droit origine→destination, position interpolée à la lecture ;
- * - carburant : type unique par vaisseau (celui de l'étoile natale),
- *   efficacité matrice = 1.0 [TUNE-v1], PRÉ-BRÛLAGE au départ (pas encore
- *   de panne sèche en vol — les horloges de mort arrivent avec P3 complet) ;
- * - auto-chargement du réservoir depuis le stock de la planète au départ
- *   d'un monde possédé ;
- * - vaisseau personnel : destinations = mondes POSSÉDÉS uniquement (canon
- *   §21 ; alliés en P4) ; sondes : toute coordonnée, sans carburant.
+ * Free flight prepays the route through the current drive, draw order
+ * and port stock. Crew endurance continues to run during transit.
  */
 import {
+  CLAIM_RADIUS_PC,
   ALL_RESOURCE_IDS,
   BUILD_FUEL_FRACTION,
   effectiveTankU,
-  engineSpeedMult,
+  flightDrive, settlerTripRisk,
   isCrusader,
-  dwellMult,
   effectiveContainers,
-  loadFracPenalty,
   paxMult,
   retrieveTimeMult,
-  survivalCapacityMult,
-  travelBurnMult,
-  crusaderDocks,
-  CONVERSIONS,
+  survivalCapacityMult, OXYGEN_RATION_RATIO,
+  crusaderDocks, CRUSADER, type MachiningOrder,
   ENGINE_TYPES,
   FUEL_ORDER_DEFAULT,
   GRAVITY_SLING,
@@ -35,23 +41,17 @@ import {
   starFieldRadiusPc,
   totalFuelUnits,
   buildableSizes,
-  canAcceptLanding,
-  canLand,
   containersUsed,
   containersUsedTotal,
-  DOCK_DWELL_HOURS_DEFAULT,
-  DOCK_RESERVED_SELF_DEFAULT,
-  fitsVehicleSlot,
   FOOD_RESOURCES,
   FUEL_TRANSFER_RADIUS_PC,
   GAME_DAY_SECONDS,
   type HullCategory,
   HULLS,
   type HullSize,
-  type LandingPolicy,
   MAX_ANCHORED_PROBES,
-  occupiesDock,
   PROBE,
+  probeBuildCost,
   type ResourceId,
   SHIELD_KINDS,
   SHIELD_MORPH_HOURS,
@@ -61,18 +61,19 @@ import {
   shipBuildCost,
   survivalCapacityT,
   UNIVERSE_SIZE_PC,
-  vehicleCapacity,
 } from '@atg/shared';
 import type pg from 'pg';
 import { enqueue } from '../sim/events.js';
+import { probeQuota } from './flightIndustry.js';
 import { config } from '../config.js';
-import { evalLazy } from '../sim/lazy.js';
+import { evalLazy, crossingTime } from '../sim/lazy.js';
 import { loadProductionSnapshot, recomputePlanetRates } from '../sim/rebase.js';
 import { evalShipFuel, evalShipHull, evalShipSurvival, rebaseShipDrain, rebaseShipSurvival, type ShipRow } from '../sim/shipDrain.js';
 import { releaseHarvest } from './harvest.js';
 import { releaseClaim } from './junk.js';
 import { armAutoTradeOnHover } from './hoverTrade.js';
-import { createWorkOrder, hasL3Factory, pickL3Factory } from './workOrders.js';
+import { type HullTicket } from '@atg/shared';
+import { carrierWorkOrders,listWorkOrders,createWorkOrder, hasL3Factory, pickL3Factory } from './workOrders.js';
 import { batchProcessRunning } from './conversions.js';
 import { CommandError } from './planets.js';
 
@@ -91,7 +92,8 @@ export interface ShipView {
   settlers: number;
   settlerManifest: { children: number; actives: number; seniors: number };
   settlersPax: number;
-  colonyKit: boolean;
+  passengerRisk: number;
+  mixedOrigin: boolean;
   establishesAt: string | null;
   /** Redéploiement warehouse→quai en cours : ISO de fin, sinon null. */
   retrievesAt: string | null;
@@ -99,11 +101,14 @@ export interface ShipView {
   autoTrade: { resource: string; belowT: number; buyT: number }[];
   /** W6c-b1 : items en soute (un conteneur chacun). */
   itemCargo: string[];
+  vehicleContainers: number;
   /** W8c/d : hôte suivi (amarrage ou escorte d'un Crusader). */
   followShipId: string | null;
   /** W8e : fiche de bord du Crusader (null pour les autres coques). */
   crusader: {
+    docks: Record<HullSize,number>;
     stock: Record<string, number>;
+    orders: MachiningOrder[];
     items: Record<string, number>;
     pop: { children: number; actives: number; seniors: number } | null;
   } | null;
@@ -133,7 +138,8 @@ export interface ShipView {
   /** Épave en cours de réclamation (id) + échéance ISO, sinon null. */
   claimingTargetId: string | null;
   claimsAt: string | null;
-  /** Réservoir ÉVALUÉ à la lecture (mono-type v1). */
+  /** All active and standby fuels in draw order. */
+  fuelOrder:string[];
   fuel: Record<string, number>;
   fuelType: string;
   /** W2 : moteur FIGÉ au build (null : sonde multicarburant/personnelle). */
@@ -151,7 +157,7 @@ export interface ShipView {
   fuelAsOf: string | null;
   tankU: number;
   /** Provisions de survie ÉVALUÉES (food/water T), équipage et politique. */
-  survival: { food: number; water: number; ratePerDay: number };
+  survival: { food: number; water: number; oxygen:number|null; ratePerDay: number };
   crewCount: number;
   fleeArmed: boolean;
   mission: {
@@ -200,6 +206,53 @@ export function shipPosition(
   };
 }
 
+/** Validate the carrier against the locked passenger row. A ship's stored x,y
+ * are only its last berth. Use the actual carrier trajectory while attached.
+ * Taking on people or moving fuel requires a stationary service platform. */
+async function carrierFor(
+  client: pg.PoolClient, guest: pg.QueryResultRow, nowMs: number, serving: boolean,
+) {
+  const { rows:[host] } = await client.query('SELECT * FROM ships WHERE id=$1 FOR UPDATE', [guest.follow_ship_id]);
+  if (!host || !guest.owner_id || host.owner_id!==guest.owner_id ||
+      !isCrusader(host.hull_category,host.hull_size) || !host.crusader_infra || host.follow_ship_id ||
+      !['docked','hovering'].includes(guest.status) || guest.docked_body_id || guest.hover_body_id) {
+    throw new CommandError('not_available','No matching mobile berth. Check your fleet.');
+  }
+  await requirePortMovement(client,host,nowMs);
+  if (host.hover_body_id) await assertOffSiege(client,host.hover_body_id);
+  if (serving && !['hovering','idle'].includes(host.status)) {
+    throw new CommandError('not_available','Wait for the carrier to stop and resume service.');
+  }
+  if (serving && (host.harvesting_star_id || host.claiming_target_id)) {
+    throw new CommandError('not_available','The carrier is busy.');
+  }
+  await requireClearLines(client,[guest,host]);
+  return host;
+}
+
+async function requireClearLines(client: pg.PoolClient, vessels: pg.QueryResultRow[]) {
+  const { rowCount } = await client.query(
+    'SELECT 1 FROM ships WHERE transfer_target_id=ANY($1::uuid[]) LIMIT 1',[vessels.map(s=>s.id)],
+  );
+  if (rowCount || vessels.some(s=>s.transfer_target_id)) {
+    throw new CommandError('not_available','Disconnect the fuel line first.');
+  }
+}
+
+async function dropFromCarrier(
+  client: pg.PoolClient, guest: pg.QueryResultRow, nowMs: number,
+) {
+  const host=await carrierFor(client,guest,nowMs,false);
+  if(host.status==='transit'&&guest.settlers>0)throw new CommandError('not_available','Settle the passenger route before leaving the convoy.');
+  const position=shipPosition(host,nowMs);
+  const hp=await onStationHp(client,guest,host,nowMs,position);
+  const { rows:[released] }=await client.query(
+    `UPDATE ships SET status='idle',follow_ship_id=NULL,docked_at=NULL,x=$2,y=$3,hull_hp=$4,hull_wear_hp_per_day=0,hull_as_of=$5 WHERE id=$1 RETURNING *`,
+    [guest.id,position.x,position.y,hp,new Date(nowMs)],
+  );
+  return released;
+}
+
 export async function fleet(
   pool: pg.Pool,
   playerId: string,
@@ -217,6 +270,13 @@ export async function fleet(
        created_at, id`,
     [playerId],
   );
+  const occupancy = new Map<string, Record<HullSize,number>>();
+  for (const guest of rows) {
+    if (!guest.follow_ship_id || guest.status!=='docked') continue;
+    const berths=occupancy.get(guest.follow_ship_id)??{s:0,m:0,l:0};
+    berths[guest.hull_size as HullSize]++;
+    occupancy.set(guest.follow_ship_id,berths);
+  }
   // Comptes à rebours d'établissement des coques en 'colonizing'.
   const { rows: establishing } = await pool.query(
     `SELECT payload->>'shipId' AS ship_id, due_at FROM events
@@ -251,7 +311,7 @@ export async function fleet(
   // W6 : échéances des installations d'items (bords non traités).
   const { rows: installing } = await pool.query(
     `SELECT payload->>'shipId' AS ship_id, due_at FROM events
-     WHERE kind = 'item_installed' AND processed_at IS NULL`,
+     WHERE kind IN ('item_installed','item_uninstalled') AND processed_at IS NULL`,
   );
   const installEndsBy = new Map(
     installing.map((e) => [e.ship_id, new Date(e.due_at).toISOString()]),
@@ -271,12 +331,17 @@ export async function fleet(
       .map((r) => [String(r.transfer_target_id), String(r.id)]),
   );
   const { rows: crewCounts } = await pool.query(
-    `SELECT bound_host_id AS ship_id, count(*)::int AS crew FROM npcs
-     WHERE bound_host_type = 'ship' GROUP BY bound_host_id`,
+    `SELECT bound_host_id AS ship_id,count(*)::int AS crew,
+       array_agg(COALESCE((stat_rolls->>'settler_risk_reduction')::float8,0))
+         FILTER(WHERE role='pilot') AS reductions
+     FROM npcs WHERE bound_host_type='ship' AND bound_host_id=ANY($1::uuid[]) GROUP BY bound_host_id`,
+    [rows.map(r=>r.id)],
   );
-  const crewBy = new Map(crewCounts.map((c) => [c.ship_id, Number(c.crew)]));
+  const crewBy = new Map(crewCounts.map((c)=>[c.ship_id,c]));
+  const positions = new Map(rows.map(row=>[row.id, shipPosition(row,nowMs)]));
+  const orders=await carrierWorkOrders(pool,playerId,rows.filter(r=>r.crusader_infra).map(r=>r.id));
   return rows.map((r) => {
-    const pos = shipPosition(r, nowMs);
+    const pos = positions.get(r.follow_ship_id) ?? positions.get(r.id)!;
     const tank = evalShipFuel(r, nowMs);
     return {
       id: r.id,
@@ -305,7 +370,6 @@ export async function fleet(
         ]?.pax ?? 0) *
           paxMult(Array.isArray(r.accessories) ? r.accessories : []),
       ),
-      colonyKit: !!r.colony_kit,
       establishesAt: establishesBy.get(r.id) ?? null,
       retrievesAt: retrievesBy.get(r.id) ?? null,
       autoTrade: (r.auto_trade ?? []) as {
@@ -340,23 +404,16 @@ export async function fleet(
       claimRig: !!r.claim_rig,
       claimingTargetId: r.claiming_target_id ?? null,
       claimsAt: claimsBy.get(r.id) ?? null,
-      survival: (() => {
-        const sv = evalShipSurvival(r, nowMs);
-        return {
-          food: Math.floor(sv.food * 1000) / 1000,
-          water: Math.floor(sv.water * 1000) / 1000,
-          ratePerDay: sv.ratePerDay,
-        };
-      })(),
-      crewCount: crewBy.get(r.id) ?? 0,
+      survival: evalShipSurvival(r,nowMs),
+      crewCount: Number(crewBy.get(r.id)?.crew ?? 0),
+      passengerRisk: settlerTripRisk(crewBy.get(r.id)?.reductions ?? []),
+      mixedOrigin: r.settlers > 0 && !!r.docked_body_id && r.settlers_origin_body_id !== r.docked_body_id,
       fleeArmed: !!r.flee_armed,
-      fuel: (() => {
-        // W1 : tous les slots, l'actif évalué lazy.
-        const slots = { ...((r.fuel ?? {}) as Record<string, number>) };
-        slots[tank.type] = tank.units;
-        return slots;
-      })(),
+      fuel: evaluatedSlots(r,nowMs),
       fuelType: tank.type,
+      fuelOrder:r.hull_category==='probe'
+        ?[...new Set<string>([...(r.fuel_order??[]),...FUEL_ORDER_DEFAULT])]
+        :[tank.type],
       engineType: r.engine_type ?? null,
       transfer: r.transfer_target_id
         ? {
@@ -370,7 +427,7 @@ export async function fleet(
       fuelRatePerDay: Number(r.fuel_rate_u_per_day ?? 0),
       fuelAsOf: r.fuel_as_of ? new Date(r.fuel_as_of).toISOString() : null,
       tankU:
-        r.hull_category === 'probe' || r.hull_category === 'personal'
+        r.hull_category === 'probe' ? PROBE.tankU : r.hull_category === 'personal'
           ? 0
           : effectiveTankU(
               HULLS[
@@ -378,11 +435,14 @@ export async function fleet(
               ]?.tankU ?? 0,
               r.upgrades,
             ),
+      vehicleContainers: Number(r.vehicle_containers ?? 0),
       itemCargo: Array.isArray(r.item_cargo) ? (r.item_cargo as string[]) : [],
       followShipId: r.follow_ship_id ?? null,
       // W8e : fiche de bord du Crusader (stock, balance d'items, pop).
       crusader: r.crusader_infra
         ? {
+            docks:occupancy.get(r.id)??{s:0,m:0,l:0},
+            orders:orders.get(r.id)??[],
             stock: (r.crusader_stock ?? {}) as Record<string, number>,
             items: (r.crusader_items ?? {}) as Record<string, number>,
             pop: r.crusader_pop
@@ -423,36 +483,6 @@ function hullContainers(category: string, size: string | null): number {
   return hull?.containers ?? 0;
 }
 
-/** Stats de déplacement d'une coque (v1 : loadFrac 0, matrice 1.0). */
-function hullStats(category: string, size: string | null): {
-  speed: number;
-  burnPerPc: number;
-  tank: number;
-} {
-  if (category === 'probe') {
-    // Sondes v3 (2026-07-20) : carburant RÉEL — plus de scout infini.
-    return {
-      speed: PROBE.speedPcPerDay,
-      burnPerPc: PROBE.burnUPerPc,
-      tank: PROBE.tankU,
-    };
-  }
-  if (category === 'personal') {
-    // Invulnérable, ne consomme rien (canon §21) ; vitesse d'un Civil-S.
-    return { speed: HULLS.civil_s.speedPcPerDay, burnPerPc: 0, tank: 0 };
-  }
-  const hull = HULLS[`${category}_${size}` as `${HullCategory}_${HullSize}`];
-  if (!hull) throw new CommandError('not_found', 'Coque inconnue');
-  return {
-    speed: hull.speedPcPerDay,
-    burnPerPc: hull.burnUPerPc,
-    tank: hull.tankU,
-  };
-}
-
-/**
- * Lance un vol libre vers un corps ou une coordonnée (GB §6).
- */
 /** W9e ram_scoop — longueur (pc) du segment [A,B] traversant le disque
  *  de centre C rayon r (géométrie pure, testée via l'intégration). */
 function segCircleIntersectionPc(
@@ -489,397 +519,371 @@ export async function moveShip(
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
-    const { rows } = await client.query(
-      `SELECT * FROM ships WHERE id = $1 FOR UPDATE`,
-      [shipId],
-    );
-    const ship = rows[0];
-    if (!ship) throw new CommandError('not_found', 'Vaisseau inconnu');
-    if (ship.owner_id !== playerId) {
-      throw new CommandError('forbidden', 'Ce vaisseau ne vous obéit pas');
-    }
-    if (!['docked', 'hovering', 'idle'].includes(ship.status)) {
-      throw new CommandError('not_available', `Vaisseau indisponible (${ship.status})`);
-    }
-    // W8c/W8d : partir du bord ou de l'escorte = appareillage direct.
-    if (ship.follow_ship_id && ['docked', 'hovering'].includes(ship.status)) {
-      await client.query(
-        `UPDATE ships SET follow_ship_id = NULL WHERE id = $1`,
-        [shipId],
-      );
-      ship.follow_ship_id = null;
-    }
-    // W9-batch : un procédé BATCH immobilise la coque jusqu'au terme.
-    // W9e : EXCEPTION cryo L2 (enhanced) — l'AUTOPILOTE cryostatique
-    // voyage en stase (équipage gelé, irréveillable).
-    const runningBatch = batchProcessRunning(ship, nowMs);
-    if (runningBatch && runningBatch !== 'cryo_stasis_pod_enhanced') {
-      throw new CommandError(
-        'not_available',
-        `Procédé batch en cours (${runningBatch.replace(/_/g, ' ')}) — la coque est immobilisée`,
-      );
-    }
-    // W8e : un chantier d'item (installation/démontage à bord d'un
-    // Crusader — au sol la coque est entreposée, déjà immobile).
-    if (ship.installing_item) {
-      throw new CommandError(
-        'not_available',
-        'Chantier d\'équipement en cours — la coque est immobilisée',
-      );
-    }
-    // W5 : coque immobilisée pendant sa MORPHOSE d'adaptation.
-    if (ship.morphing_shield) {
-      throw new CommandError(
-        'not_available',
-        'Morphose de coque en cours — la réécriture moléculaire immobilise',
-      );
-    }
-    // W3 : une coque ENGAGÉE dans un transfert ancré ne bouge pas — ni
-    // la sonde donneuse, ni le receveur (annuler d'abord).
-    if (ship.transfer_target_id) {
-      throw new CommandError(
-        'not_available',
-        'Transfert ancré en cours — annulez-le avant de partir',
-      );
-    }
-    const { rows: anchored } = await client.query(
-      `SELECT 1 FROM ships WHERE transfer_target_id = $1 LIMIT 1`,
-      [shipId],
-    );
-    if (anchored[0]) {
-      throw new CommandError(
-        'not_available',
-        'Une sonde est ancrée à cette coque — annulez le transfert d\'abord',
-      );
-    }
-    // Départ = fin de récolte (le gréement se replie — GB §22) : réservoir
-    // matérialisé, l'étoile récupère ce rendement.
-    if (ship.harvesting_star_id) {
-      await releaseHarvest(client, ship, nowMs);
-      ship.harvesting_star_id = null;
-    }
-    // Départ = réclamation abandonnée (la proximité canon est rompue).
-    if (ship.claiming_target_id) {
-      await releaseClaim(client, ship);
-      ship.claiming_target_id = null;
-    }
-
-    // Résolution de la destination.
-    let destX: number;
-    let destY: number;
-    let destBodyId: string | null = null;
-    if ('bodyId' in dest) {
-      const { rows: bodies } = await client.query(
-        'SELECT id, x, y, owner_id FROM bodies WHERE id = $1',
-        [dest.bodyId],
-      );
-      if (!bodies[0]) throw new CommandError('not_found', 'Corps céleste inconnu');
-      destX = bodies[0].x;
-      destY = bodies[0].y;
-      destBodyId = bodies[0].id;
-      if (ship.hull_category === 'personal' && bodies[0].owner_id !== playerId) {
-        // Canon §21 : le vaisseau personnel ne va que sur vos mondes (alliés P4).
-        throw new CommandError('forbidden', 'Le vaisseau personnel ne rejoint que vos mondes');
-      }
-    } else {
-      if (ship.hull_category === 'personal') {
-        throw new CommandError('forbidden', 'Le vaisseau personnel ne rejoint que vos mondes');
-      }
-      if ((ship.settlers ?? 0) > 0) {
-        // v1 [décision annoncée] : des settlers à bord imposent une
-        // destination planétaire — pas de cohorte abandonnée dans le vide.
-        throw new CommandError(
-          'not_available',
-          'Des settlers à bord : visez une planète, pas le vide',
-        );
-      }
-      destX = dest.x;
-      destY = dest.y;
-      if (
-        !Number.isFinite(destX) ||
-        !Number.isFinite(destY) ||
-        destX < 0 ||
-        destY < 0 ||
-        destX >= UNIVERSE_SIZE_PC ||
-        destY >= UNIVERSE_SIZE_PC
-      ) {
-        throw new CommandError('not_available', 'Coordonnées hors de l\'univers');
-      }
-    }
-
-    const origin = shipPosition(ship, nowMs);
-    const distance = Math.hypot(destX - origin.x, destY - origin.y);
-    if (distance < 0.5) {
-      throw new CommandError('not_available', 'Destination trop proche');
-    }
-
-    const baseStats = hullStats(ship.hull_category, ship.hull_size);
-    const moveAccessories: string[] = Array.isArray(ship.accessories)
-      ? ship.accessories
-      : [];
-    // W9d : pénalité de CHARGE (DG §8.2, loadFrac) atténuée par
-    // trim_vanes ; course_optimizer réduit le burn de trajet [TUNE].
-    const load = loadFracPenalty(
-      containersUsedTotal((ship.cargo ?? {}) as Record<string, number>, ship.item_cargo),
-      effectiveContainers(
-        hullContainers(ship.hull_category, ship.hull_size),
-        moveAccessories,
-      ),
-      moveAccessories,
-    );
-    // W6 : les upgrades-items s'appliquent — vitesse moteur, réservoir.
-    const stats = {
-      speed: baseStats.speed * engineSpeedMult(ship.upgrades) * load.speedMult,
-      burnPerPc:
-        baseStats.burnPerPc * load.burnMult * travelBurnMult(moveAccessories),
-      tank: effectiveTankU(baseStats.tank, ship.upgrades),
-    };
-    // W9e — stances et boosts de déplacement (conversions du bord).
-    const moveConvs = (ship.conversions ?? {}) as Record<
-      string,
-      { runPct?: number; boostUntilMs?: number }
-    >;
-    let extraWearHp = 0;
-    // jump_primer : boost ×1,5 tant que la charge libérée court.
-    const primerState =
-      moveConvs.jump_primer_enhanced ?? moveConvs.jump_primer;
-    const primerDef = CONVERSIONS.jump_primer;
-    if (
-      primerState?.boostUntilMs &&
-      primerState.boostUntilMs > nowMs &&
-      primerDef?.mode === 'batch' &&
-      primerDef.charge
-    ) {
-      stats.speed *= primerDef.charge.boostSpeedMult;
-    }
-    // gravity_sling : départ ≤ windowPc d'une étoile — vitesse
-    // ×(1 + runPct/200) CONTRE des dégâts de coque ∝ runPct.
-    const slingKey = moveAccessories.includes('gravity_sling_enhanced')
-      ? 'gravity_sling_enhanced'
-      : 'gravity_sling';
-    const slingPct = moveConvs[slingKey]?.runPct ?? 0;
-    if (slingPct > 0) {
-      const { rows: nearStar } = await client.query(
-        `SELECT 1 FROM bodies WHERE body_type = 'star'
-           AND (x - $1::float)^2 + (y - $2::float)^2 <= $3::float^2
-         LIMIT 1`,
-        [origin.x, origin.y, GRAVITY_SLING.windowPc],
-      );
-      if (nearStar[0]) {
-        stats.speed *= 1 + slingPct / 200;
-        extraWearHp +=
-          GRAVITY_SLING.damageHpAt100 *
-          (slingPct / 100) *
-          (slingKey.endsWith('_enhanced')
-            ? GRAVITY_SLING.damageMultEnhanced
-            : 1);
-      }
-    }
-    // W9e ram_scoop : STANCE — la traversée des champs stellaires du
-    // TYPE MOTEUR récolte du carburant ∝ runPct contre une usure de
-    // traversée (réglée AU DÉPART, comme le pré-brûlage — interp
-    // annoncée, JOURNAL).
-    let scoopFuel = 0;
-    const scoopKey = moveAccessories.includes('ram_scoop_enhanced')
-      ? 'ram_scoop_enhanced'
-      : 'ram_scoop';
-    const scoopPct = moveConvs[scoopKey]?.runPct ?? 0;
-    if (scoopPct > 0 && ship.engine_type) {
-      const maxField = 51; // ≥ starFieldRadiusPc max (cf. shipDrain)
-      const { rows: fieldStars } = await client.query(
-        `SELECT x, y, r_nova FROM bodies
-         WHERE body_type = 'star' AND star_fuel_type = $1
-           AND x BETWEEN $2::float AND $3::float
-           AND y BETWEEN $4::float AND $5::float`,
-        [
-          ship.engine_type,
-          Math.min(origin.x, destX) - maxField,
-          Math.max(origin.x, destX) + maxField,
-          Math.min(origin.y, destY) - maxField,
-          Math.max(origin.y, destY) + maxField,
-        ],
-      );
-      let pcInField = 0;
-      for (const s of fieldStars) {
-        const r = starFieldRadiusPc(Number(s.r_nova ?? 0));
-        if (r <= 0) continue;
-        pcInField += segCircleIntersectionPc(
-          origin.x, origin.y, destX, destY,
-          Number(s.x), Number(s.y), r,
-        );
-      }
-      if (pcInField > 0) {
-        scoopFuel = pcInField * RAM_SCOOP.fuelUPerPcAt100 * (scoopPct / 100);
-        extraWearHp +=
-          pcInField *
-          RAM_SCOOP.wearHpPerPc *
-          (scoopKey.endsWith('_enhanced')
-            ? RAM_SCOOP.wearMultEnhanced
-            : RAM_SCOOP.wearMult);
-      }
-    }
-    // W9e sling/scoop : les dégâts de manœuvre s'appliquent au départ
-    // (plancher canon 1 HP — un péage, jamais une mort).
-    if (extraWearHp > 0) {
-      const hull = evalShipHull(ship as ShipRow, nowMs);
-      if (hull.maxHp > 0) {
-        const newHp = Math.max(1, hull.hp - extraWearHp);
-        ship.hull_hp = newHp;
-        ship.hull_as_of = new Date(nowMs).toISOString();
-        await client.query(
-          `UPDATE ships SET hull_hp = $2,
-              hull_as_of = to_timestamp($3 / 1000.0)
-           WHERE id = $1`,
-          [shipId, newHp, nowMs],
-        );
-      }
-    }
-    let fuelBurned = 0;
-    let stockMutatedBodyId: string | null = null;
-    if (stats.burnPerPc > 0) {
-      const needed = distance * stats.burnPerPc; // matrice 1.0 [TUNE-v1]
-      // Réservoir ÉVALUÉ : le drain de loitering a pu l'entamer. W1 :
-      // multi-fuel — le slot actif est évalué lazy, les autres statiques,
-      // le pré-brûlage tire dans l'ORDRE configuré de la sonde.
-      const tank = evalShipFuel(ship, nowMs);
-      const fuelType = tank.type;
-      const fuelObj: Record<string, number> = {
-        ...((ship.fuel ?? {}) as Record<string, number>),
-        [fuelType]: tank.units,
-      };
-      // W2 : une coque à moteur TYPÉ ne vole que sur SON carburant — un
-      // résidu d'un autre type (héritage) ne finance pas le trajet.
-      const typedEngine = !!ship.engine_type;
-      let inTank = typedEngine ? (fuelObj[fuelType] ?? 0) : totalFuelUnits(fuelObj);
-      // Auto-chargement au départ d'un monde possédé (v1 documentée) :
-      // PLEIN réservoir — charger juste le trajet échouerait la coque dès
-      // l'arrivée (le loitering consomme, GB §7).
-      if (inTank < stats.tank && ship.docked_body_id) {
-        const { rows: owned } = await client.query(
-          'SELECT 1 FROM bodies WHERE id = $1 AND owner_id = $2',
-          [ship.docked_body_id, playerId],
-        );
-        if (owned[0]) {
-          const resource = `fuel_${fuelType}`;
-          const { rows: stockRows } = await client.query(
-            `SELECT amount_t, rate_t_per_day, as_of FROM planet_stock
-             WHERE body_id = $1 AND resource = $2 FOR UPDATE`,
-            [ship.docked_body_id, resource],
-          );
-          const available = stockRows[0]
-            ? evalLazy(
-                {
-                  amount: stockRows[0].amount_t,
-                  ratePerDay: stockRows[0].rate_t_per_day,
-                  asOfMs: toMs(stockRows[0].as_of),
-                },
-                nowMs,
-                config.TIME_SCALE,
-                { min: 0 },
-              )
-            : 0;
-          const load = Math.min(stats.tank - inTank, available);
-          if (load > 0) {
-            await client.query(
-              `UPDATE planet_stock SET amount_t = $3, as_of = to_timestamp($4 / 1000.0)
-               WHERE body_id = $1 AND resource = $2`,
-              [ship.docked_body_id, resource, available - load, nowMs],
-            );
-            inTank += load;
-            // W1 : créditer le SLOT (le tirage ordonné lit fuelObj).
-            fuelObj[fuelType] = (fuelObj[fuelType] ?? 0) + load;
-            stockMutatedBodyId = ship.docked_body_id;
-          }
-        }
-      }
-      if (inTank + 1e-9 < needed) {
-        throw new CommandError(
-          'insufficient_resources',
-          `Carburant insuffisant : ${Math.floor(inTank)}/${Math.ceil(needed)} u (${fuelType})`,
-        );
-      }
-      fuelBurned = needed;
-      // Tirage ORDONNÉ à travers les slots (multi-fuel W1) — une coque
-      // mono-type n'a qu'un slot, comportement inchangé.
-      let toBurn = needed;
-      const order = typedEngine
-        ? [fuelType] // W2 : moteur figé, un seul slot légitime
-        : [
-            fuelType,
-            ...FUEL_ORDER_DEFAULT.filter((t) => t !== fuelType),
-            ...Object.keys(fuelObj).filter(
-              (t) => t !== fuelType && !FUEL_ORDER_DEFAULT.includes(t as never),
-            ),
-          ];
-      for (const t of order) {
-        if (toBurn <= 1e-9) break;
-        const take = Math.min(fuelObj[t] ?? 0, toBurn);
-        if (take > 0) {
-          fuelObj[t] = (fuelObj[t] ?? 0) - take;
-          toBurn -= take;
-        }
-      }
-      // W9e ram_scoop : la récolte de traversée se crédite APRÈS le
-      // pré-brûlage, bornée au réservoir (l'excédent est perdu).
-      if (scoopFuel > 0) {
-        fuelObj[fuelType] = Math.min(
-          stats.tank,
-          (fuelObj[fuelType] ?? 0) + scoopFuel,
-        );
-      }
-      // Transit : drain désarmé (le vol paie en pré-brûlage, pas en taux).
-      await client.query(
-        `UPDATE ships SET fuel = $2, fuel_rate_u_per_day = 0,
-            fuel_as_of = to_timestamp($3 / 1000.0)
-         WHERE id = $1`,
-        [shipId, JSON.stringify(fuelObj), nowMs],
-      );
-    }
-
-    const travelDays = distance / stats.speed;
-    const arrivesAt = new Date(
-      nowMs + (travelDays * GAME_DAY_SECONDS * 1000) / timeScale,
-    );
-    const wasHoverOwnBodyId = ship.status === 'hovering' ? ship.hover_body_id : null;
-    await client.query(
-      `UPDATE ships SET status = 'transit', docked_body_id = NULL,
-         hover_body_id = NULL, docked_at = NULL,
-         origin_x = $2, origin_y = $3, dest_x = $4, dest_y = $5,
-         dest_body_id = $6, departed_at = to_timestamp($7 / 1000.0),
-         arrives_at = $8
-       WHERE id = $1`,
-      [shipId, origin.x, origin.y, destX, destY, destBodyId, nowMs, arrivesAt],
-    );
-    await enqueue(client, 'ship_arrival', arrivesAt, { shipId });
-    // Le départ désarme le drain de loitering : purge du bord obsolète, et
-    // rebase des mondes dont le stock ou la charge de survol a changé
-    // (auto-chargement, fin d'un survol possédé servi par la planète).
-    await client.query(
-      `DELETE FROM events WHERE processed_at IS NULL
-         AND kind = 'ship_fuel_out' AND payload->>'shipId' = $1`,
-      [shipId],
-    );
-    const toRebase = new Set(
-      [stockMutatedBodyId, wasHoverOwnBodyId].filter((v): v is string => !!v),
-    );
-    for (const bodyId of toRebase) {
-      const { rows: owned } = await client.query(
-        `SELECT 1 FROM bodies WHERE id = $1 AND owner_id = $2`,
-        [bodyId, playerId],
-      );
-      if (owned[0]) await recomputePlanetRates(client, bodyId, nowMs);
-    }
-    // Horloge de survie : l'équipage mange AUSSI en transit (GB §6 — le
-    // vol a une horloge de mort ; le fuel, lui, est pré-brûlé v1).
-    await rebaseShipSurvival(client, { ...ship, status: 'transit' }, nowMs);
+    const result = await dispatchFlight(client, playerId, shipId, dest, nowMs, timeScale);
     await client.query('COMMIT');
-    return { arrivesAt, fuelBurned, distancePc: distance };
+    return result;
   } catch (err) {
     await client.query('ROLLBACK').catch(() => undefined);
     throw err;
   } finally {
     client.release();
   }
+}
+
+/** One order path for the console and for the autonomous survival alarm.
+ * The caller owns the transaction, including all side effects on refusal. */
+export async function dispatchFlight(
+  client: pg.PoolClient, playerId: string, shipId: string,
+  dest: { bodyId: string } | { x: number; y: number },
+  nowMs: number, timeScale: number,
+): Promise<{ arrivesAt: Date; fuelBurned: number; distancePc: number }> {
+  const { rows } = await client.query(
+    `SELECT * FROM ships WHERE id = $1 FOR UPDATE`,
+    [shipId],
+  );
+  const ship = rows[0];
+  if (!ship) throw new CommandError('not_found', 'Vaisseau inconnu');
+  if (ship.owner_id !== playerId) {
+    throw new CommandError('forbidden', 'Ce vaisseau ne vous obéit pas');
+  }
+  if (!['docked', 'hovering', 'idle'].includes(ship.status)) {
+    throw new CommandError('not_available', `Vaisseau indisponible (${ship.status})`);
+  }
+  await assertShipFree(client, shipId);
+  await assertShipUnlisted(client, shipId);
+  if (ship.docked_body_id) await assertOffSiege(client, ship.docked_body_id);
+  await requireLaunchCrew(client, ship);
+  requireFlightStores(ship,nowMs);
+  // W8c/W8d : partir du bord ou de l'escorte = appareillage direct.
+  if (ship.follow_ship_id) {
+    Object.assign(ship, await dropFromCarrier(client, ship, nowMs));
+  }
+  // W9-batch : un procédé BATCH immobilise la coque jusqu'au terme.
+  // W9e : EXCEPTION cryo L2 (enhanced) — l'AUTOPILOTE cryostatique
+  // voyage en stase (équipage gelé, irréveillable).
+  const runningBatch = batchProcessRunning(ship, nowMs);
+  if (runningBatch && runningBatch !== 'cryo_stasis_pod_enhanced') {
+    throw new CommandError(
+      'not_available',
+      `Procédé batch en cours (${runningBatch.replace(/_/g, ' ')}) — la coque est immobilisée`,
+    );
+  }
+  // W8e : un chantier d'item (installation/démontage à bord d'un
+  // Crusader — au sol la coque est entreposée, déjà immobile).
+  if (ship.installing_item) {
+    throw new CommandError(
+      'not_available',
+      'Chantier d\'équipement en cours — la coque est immobilisée',
+    );
+  }
+  // W5 : coque immobilisée pendant sa MORPHOSE d'adaptation.
+  if (ship.morphing_shield) {
+    throw new CommandError(
+      'not_available',
+      'Morphose de coque en cours — la réécriture moléculaire immobilise',
+    );
+  }
+  // W3 : une coque ENGAGÉE dans un transfert ancré ne bouge pas — ni
+  // la sonde donneuse, ni le receveur (annuler d'abord).
+  if (ship.transfer_target_id) {
+    throw new CommandError(
+      'not_available',
+      'Transfert ancré en cours — annulez-le avant de partir',
+    );
+  }
+  const { rows: anchored } = await client.query(
+    `SELECT 1 FROM ships WHERE transfer_target_id = $1 LIMIT 1`,
+    [shipId],
+  );
+  if (anchored[0]) {
+    throw new CommandError(
+      'not_available',
+      'Une sonde est ancrée à cette coque — annulez le transfert d\'abord',
+    );
+  }
+  // Départ = fin de récolte (le gréement se replie — GB §22) : réservoir
+  // matérialisé, l'étoile récupère ce rendement.
+  if (ship.harvesting_star_id) {
+    await releaseHarvest(client, ship, nowMs);
+    // Harvest may have stopped at a capacity edge well before this order.
+    Object.assign(ship,(await client.query('SELECT * FROM ships WHERE id=$1 FOR UPDATE',[ship.id])).rows[0]);
+    requireFlightStores(ship,nowMs);
+  }
+  // Départ = réclamation abandonnée (la proximité canon est rompue).
+  if (ship.claiming_target_id) {
+    await releaseClaim(client, ship);
+    ship.claiming_target_id = null;
+  }
+
+  const followers=await prepareConvoy(client,ship,nowMs);
+  const carriesSettlers=ship.settlers>0||followers.some(g=>g.settlers>0);
+  // Résolution de la destination.
+  let destX: number;
+  let destY: number;
+  let destBodyId: string | null = null;
+  if ('bodyId' in dest) {
+    const { rows: bodies } = await client.query(
+      'SELECT id, x, y, owner_id, body_type FROM bodies WHERE id = $1',
+      [dest.bodyId],
+    );
+    if (!bodies[0]) throw new CommandError('not_found', 'Corps céleste inconnu');
+    if (carriesSettlers && bodies[0].body_type !== 'planet') {
+      throw new CommandError('not_available', 'A ship carrying settlers must travel to a planet.');
+    }
+    destX = bodies[0].x;
+    destY = bodies[0].y;
+    destBodyId = bodies[0].id;
+    if (ship.hull_category === 'personal' && bodies[0].owner_id !== playerId &&
+        !(await isPlanetAlly(client, bodies[0].id, playerId))) {
+      // Canon §21 : le vaisseau personnel ne va que sur vos mondes (alliés P4).
+      throw new CommandError('forbidden', 'The personal craft travels only to your own or allied worlds.');
+    }
+  } else {
+    if (ship.hull_category === 'personal') {
+      throw new CommandError('forbidden', 'The personal craft travels only to your own or allied worlds.');
+    }
+    if (carriesSettlers) {
+      // v1 [décision annoncée] : des settlers à bord imposent une
+      // destination planétaire — pas de cohorte abandonnée dans le vide.
+      throw new CommandError(
+        'not_available',
+        'Des settlers à bord : visez une planète, pas le vide',
+      );
+    }
+    destX = dest.x;
+    destY = dest.y;
+    if (
+      !Number.isFinite(destX) ||
+      !Number.isFinite(destY) ||
+      destX < 0 ||
+      destY < 0 ||
+      destX >= UNIVERSE_SIZE_PC ||
+      destY >= UNIVERSE_SIZE_PC
+    ) {
+      throw new CommandError('not_available', 'Coordonnées hors de l\'univers');
+    }
+  }
+
+  const origin = shipPosition(ship, nowMs);
+  const distance = Math.hypot(destX - origin.x, destY - origin.y);
+  if (distance < 0.5) {
+    throw new CommandError('not_available', 'Destination trop proche');
+  }
+
+  const moveAccessories: string[]=Array.isArray(ship.accessories)?ship.accessories:[];
+  const moveConvs = (ship.conversions??{}) as Record<string,{runPct?:number;boostUntilMs?:number}>;
+  const slingKey=moveAccessories.includes('gravity_sling_enhanced')?'gravity_sling_enhanced':'gravity_sling';
+  let inStarWindow=false;
+  if((moveConvs[slingKey]?.runPct??0)>0){
+    const {rows}=await client.query(
+      `SELECT 1 FROM bodies WHERE body_type='star'
+         AND (x-$1::float)^2 + (y-$2::float)^2 <= $3::float^2 LIMIT 1`,
+      [origin.x,origin.y,GRAVITY_SLING.windowPc],
+    );
+    inStarWindow=rows.length>0;
+  }
+  const stats=flightDrive({
+    hullCategory:ship.hull_category,hullSize:ship.hull_size,upgrades:ship.upgrades??{},
+    used:containersUsedTotal(ship.cargo??{},ship.item_cargo,Number(ship.vehicle_containers??0)),
+    containers:effectiveContainers(hullContainers(ship.hull_category,ship.hull_size),moveAccessories),
+    accessories:moveAccessories,conversions:moveConvs,
+  },nowMs,inStarWindow);
+  if(!stats)throw new CommandError('not_found','Unknown airframe.');
+  let extraWearHp=stats.slingWear;
+  // W9e ram_scoop : STANCE — la traversée des champs stellaires du
+  // TYPE MOTEUR récolte du carburant ∝ runPct contre une usure de
+  // traversée (réglée AU DÉPART, comme le pré-brûlage — interp
+  // annoncée, JOURNAL).
+  let scoopFuel = 0;
+  const scoopKey = moveAccessories.includes('ram_scoop_enhanced')
+    ? 'ram_scoop_enhanced'
+    : 'ram_scoop';
+  const scoopPct = moveConvs[scoopKey]?.runPct ?? 0;
+  if (scoopPct > 0 && ship.engine_type) {
+    const maxField = 51; // ≥ starFieldRadiusPc max (cf. shipDrain)
+    const { rows: fieldStars } = await client.query(
+      `SELECT x, y, r_nova FROM bodies
+       WHERE body_type = 'star' AND star_fuel_type = $1
+         AND x BETWEEN $2::float AND $3::float
+         AND y BETWEEN $4::float AND $5::float`,
+      [
+        ship.engine_type,
+        Math.min(origin.x, destX) - maxField,
+        Math.max(origin.x, destX) + maxField,
+        Math.min(origin.y, destY) - maxField,
+        Math.max(origin.y, destY) + maxField,
+      ],
+    );
+    let pcInField = 0;
+    for (const s of fieldStars) {
+      const r = starFieldRadiusPc(Number(s.r_nova ?? 0));
+      if (r <= 0) continue;
+      pcInField += segCircleIntersectionPc(
+        origin.x, origin.y, destX, destY,
+        Number(s.x), Number(s.y), r,
+      );
+    }
+    if (pcInField > 0) {
+      scoopFuel = pcInField * RAM_SCOOP.fuelUPerPcAt100 * (scoopPct / 100);
+      extraWearHp +=
+        pcInField *
+        RAM_SCOOP.wearHpPerPc *
+        (scoopKey.endsWith('_enhanced')
+          ? RAM_SCOOP.wearMultEnhanced
+          : RAM_SCOOP.wearMult);
+    }
+  }
+  // W9e sling/scoop : les dégâts de manœuvre s'appliquent au départ
+  // (plancher canon 1 HP — un péage, jamais une mort).
+  if (extraWearHp > 0) {
+    const hull = evalShipHull(ship as ShipRow, nowMs);
+    if (hull.maxHp > 0) {
+      const newHp = Math.max(Math.min(1, hull.hp), hull.hp - extraWearHp);
+      ship.hull_hp = newHp;
+      ship.hull_as_of = new Date(nowMs).toISOString();
+      await client.query(
+        `UPDATE ships SET hull_hp = $2,
+            hull_as_of = to_timestamp($3 / 1000.0)
+         WHERE id = $1`,
+        [shipId, newHp, nowMs],
+      );
+    }
+  }
+  let fuelBurned = 0;
+  if (stats.burnPerPc > 0) {
+    const needed = distance * stats.burnPerPc; // matrice 1.0 [TUNE-v1]
+    const fuelObj=evaluatedSlots(ship,nowMs);
+    const fuelType=evalShipFuel(ship,nowMs).type;
+    // W2 : une coque à moteur TYPÉ ne vole que sur SON carburant — un
+    // résidu d'un autre type (héritage) ne finance pas le trajet.
+    const typedEngine = !!ship.engine_type;
+    let inTank = typedEngine ? (fuelObj[fuelType] ?? 0) : totalFuelUnits(fuelObj);
+    // Auto-chargement au départ d'un monde possédé (v1 documentée) :
+    // PLEIN réservoir — charger juste le trajet échouerait la coque dès
+    // l'arrivée (le loitering consomme, GB §7).
+    if (inTank < stats.tank && ship.docked_body_id) {
+      const { rows: owned } = await client.query(
+        'SELECT 1 FROM bodies WHERE id = $1 AND owner_id = $2',
+        [ship.docked_body_id, playerId],
+      );
+      if (owned[0]) {
+        const resource = `fuel_${fuelType}`;
+        const { rows: stockRows } = await client.query(
+          `SELECT amount_t, rate_t_per_day, as_of FROM planet_stock
+           WHERE body_id = $1 AND resource = $2 FOR UPDATE`,
+          [ship.docked_body_id, resource],
+        );
+        const available = stockRows[0]
+          ? evalLazy(
+              {
+                amount: stockRows[0].amount_t,
+                ratePerDay: stockRows[0].rate_t_per_day,
+                asOfMs: toMs(stockRows[0].as_of),
+              },
+              nowMs,
+              config.TIME_SCALE,
+              { min: 0 },
+            )
+          : 0;
+        const load = Math.min(stats.tank - inTank, available);
+        if (load > 0) {
+          await client.query(
+            `UPDATE planet_stock SET amount_t = $3, as_of = to_timestamp($4 / 1000.0)
+             WHERE body_id = $1 AND resource = $2`,
+            [ship.docked_body_id, resource, available - load, nowMs],
+          );
+          inTank += load;
+          // W1 : créditer le SLOT (le tirage ordonné lit fuelObj).
+          fuelObj[fuelType] = (fuelObj[fuelType] ?? 0) + load;
+
+        }
+      }
+    }
+    if (inTank + 1e-9 < needed) {
+      throw new CommandError(
+        'insufficient_resources',
+        `Carburant insuffisant : ${Math.floor(inTank)}/${Math.ceil(needed)} u (${fuelType})`,
+      );
+    }
+    fuelBurned = needed;
+    // Tirage ORDONNÉ à travers les slots (multi-fuel W1) — une coque
+    // mono-type n'a qu'un slot, comportement inchangé.
+    let toBurn = needed;
+    const order = typedEngine
+      ? [fuelType] // W2 : moteur figé, un seul slot légitime
+      : [
+          fuelType,
+          ...new Set<string>([
+            ...((ship.fuel_order ?? []) as string[]),
+            ...FUEL_ORDER_DEFAULT,
+          ].filter((t) => t !== fuelType)),
+          ...Object.keys(fuelObj).filter(
+            (t) => t !== fuelType && !FUEL_ORDER_DEFAULT.includes(t as never),
+          ),
+        ];
+    for (const t of order) {
+      if (toBurn <= 1e-9) break;
+      const take = Math.min(fuelObj[t] ?? 0, toBurn);
+      if (take > 0) {
+        fuelObj[t] = (fuelObj[t] ?? 0) - take;
+        toBurn -= take;
+      }
+    }
+    // W9e ram_scoop : la récolte de traversée se crédite APRÈS le
+    // pré-brûlage, bornée au réservoir (l'excédent est perdu).
+    if (scoopFuel > 0) {
+      fuelObj[fuelType] = Math.min(
+        stats.tank,
+        (fuelObj[fuelType] ?? 0) + scoopFuel,
+      );
+    }
+    // Transit : drain désarmé (le vol paie en pré-brûlage, pas en taux).
+    await client.query(
+      `UPDATE ships SET fuel = $2, fuel_rate_u_per_day = 0,
+          fuel_as_of = to_timestamp($3 / 1000.0)
+       WHERE id = $1`,
+      [shipId, JSON.stringify(fuelObj), nowMs],
+    );
+  }
+
+  const travelDays = distance / stats.speed;
+  const arrivesAt = crossingTime(nowMs + (travelDays * GAME_DAY_SECONDS * 1000) / timeScale, nowMs);
+  const wasHoverOwnBodyId = ship.status === 'hovering' ? ship.hover_body_id : null;
+  await client.query(
+    `UPDATE ships SET status = 'transit', docked_body_id = NULL,
+       hover_body_id = NULL, docked_at = NULL,
+       origin_x = $2, origin_y = $3, dest_x = $4, dest_y = $5,
+       dest_body_id = $6, departed_at = to_timestamp($7 / 1000.0),
+       arrives_at = $8
+     WHERE id = $1`,
+    [shipId, origin.x, origin.y, destX, destY, destBodyId, nowMs, arrivesAt],
+  );
+  await releaseDockRates(client, ship, nowMs);
+  await planCombatPath(client, shipId, nowMs);
+  // Le départ désarme le drain de loitering : purge du bord obsolète, et
+  // rebase des mondes dont le stock ou la charge de survol a changé
+  // (auto-chargement, fin d'un survol possédé servi par la planète).
+  await client.query(
+    `DELETE FROM events WHERE processed_at IS NULL
+       AND kind = 'ship_fuel_out' AND payload->>'shipId' = $1`,
+    [shipId],
+  );
+  const toRebase = new Set(
+    [wasHoverOwnBodyId].filter((v): v is string => !!v),
+  );
+  for (const bodyId of toRebase) {
+    const { rows: owned } = await client.query(
+      `SELECT 1 FROM bodies WHERE id = $1 AND owner_id = $2`,
+      [bodyId, playerId],
+    );
+    if (owned[0]) await recomputePlanetRates(client, bodyId, nowMs);
+  }
+  // Horloge de survie : l'équipage mange AUSSI en transit (GB §6 — le
+  // vol a une horloge de mort ; le fuel, lui, est pré-brûlé v1).
+  const moving = { ...ship, status: 'transit' };
+  await rebaseShipSurvival(client, moving, nowMs);
+  await enqueue(client, 'ship_arrival', arrivesAt, { shipId });
+  return { arrivesAt, fuelBurned, distancePc: distance };
 }
 
 /** Cap de sondes : 5/jour/pad actif [TUNE, DG §8.1]. */
@@ -895,7 +899,7 @@ export async function buildProbe(
   pool: pg.Pool,
   playerId: string,
   planetId: string,
-  opts: { nowMs?: number; level?: 1 | 2 | 3 } = {},
+  opts: { nowMs?: number; level?: 1 | 2 | 3; timeScale?: number } = {},
 ): Promise<{ probeId: string; level: 1 | 2 | 3 }> {
   const nowMs = opts.nowMs ?? Date.now();
   const client = await pool.connect();
@@ -910,50 +914,17 @@ export async function buildProbe(
     if (planet[0].owner_id !== playerId) {
       throw new CommandError('forbidden', 'Cette planète ne vous appartient pas');
     }
-    const { rows: pads } = await client.query(
-      `SELECT count(*)::int AS n, COALESCE(max(level), 0)::int AS max_level
-       FROM buildings
-       WHERE body_id = $1 AND key = 'probe_pad' AND status = 'active'`,
-      [planetId],
-    );
-    if (pads[0].n === 0) {
-      throw new CommandError('not_available', 'Aucun probe_pad actif ici');
+    await assertOffSiege(client, planetId);
+    const quota = await probeQuota(client, planetId, nowMs, opts.timeScale);
+    if (!quota.maxLevel) throw new CommandError('not_available', 'Build or activate a probe pad here.');
+    const level = opts.level ?? quota.maxLevel;
+    if (![1, 2, 3].includes(level) || level > quota.maxLevel) {
+      throw new CommandError('not_available', `Probe level ${level} needs a level ${level} pad.`);
     }
-    // Niveaux de sonde (2026-07-20 ; W3 2026-07-21 : L3 tanker) : le
-    // NIVEAU du pad gate le niveau constructible [TUNE-v1 interp].
-    // Défaut = meilleur permis.
-    const level: 1 | 2 | 3 =
-      opts.level ?? (Math.min(pads[0].max_level, 3) as 1 | 2 | 3);
-    if (level > pads[0].max_level) {
-      throw new CommandError(
-        'not_available',
-        level === 3
-          ? 'Une sonde L3 (tanker) exige un probe_pad L3'
-          : 'Une sonde L2 (télescope de bord) exige un probe_pad L2+',
-      );
+    if (quota.built >= quota.capacity) {
+      throw new CommandError('not_available', 'All probe slots are in use for this game day.');
     }
-    const { rows: today } = await client.query(
-      `SELECT count(*)::int AS n FROM ships
-       WHERE owner_id = $1 AND hull_category = 'probe'
-         AND created_at > now() - interval '1 day'`,
-      [playerId],
-    );
-    if (today[0].n >= PROBE.buildCapPerDayPerPad * pads[0].n) {
-      throw new CommandError('not_available', 'Cap de sondes du jour atteint');
-    }
-    // Coût payé sur le stock planétaire (mêmes règles que les bâtiments).
-    const totalCost: Record<string, number> = { ...PROBE.buildCost };
-    if (level >= 2) {
-      for (const [res, qty] of Object.entries(PROBE.l2Surcost)) {
-        totalCost[res] = (totalCost[res] ?? 0) + (qty as number);
-      }
-    }
-    // W3 : L3 = L2 + tanker, le surcoût s'EMPILE. [TUNE]
-    if (level >= 3) {
-      for (const [res, qty] of Object.entries(PROBE.l3Surcost)) {
-        totalCost[res] = (totalCost[res] ?? 0) + (qty as number);
-      }
-    }
+    const totalCost = probeBuildCost(level);
     for (const [resource, amount] of Object.entries(totalCost)) {
       const { rows: stockRows } = await client.query(
         `SELECT amount_t, rate_t_per_day, as_of FROM planet_stock
@@ -1024,8 +995,8 @@ export async function buildProbe(
     // rebase planétaire arme son drain (monde possédé = le stock paie).
     const { rows: created } = await client.query<{ id: string }>(
       `INSERT INTO ships (owner_id, hull_category, name, x, y, status,
-                          hover_body_id, probe_level, fuel)
-       VALUES ($1, 'probe', 'Probe', $2, $3, 'hovering', $4, $5, $6)
+                          hover_body_id, probe_level, fuel, created_at)
+       VALUES ($1, 'probe', 'Probe', $2, $3, 'hovering', $4, $5, $6, $7)
        RETURNING id`,
       [
         playerId,
@@ -1034,8 +1005,11 @@ export async function buildProbe(
         planetId,
         level,
         JSON.stringify({ [fuelType]: birthUnits }),
+        new Date(nowMs),
       ],
     );
+    await client.query('INSERT INTO probe_builds(probe_id, body_id, built_at) VALUES($1,$2,$3)',
+      [created[0]!.id, planetId, new Date(nowMs)]);
     await recomputePlanetRates(client, planetId, nowMs);
     await client.query('COMMIT');
     return { probeId: created[0]!.id, level };
@@ -1055,28 +1029,26 @@ export async function setProbeFuelOrder(
   playerId: string,
   probeId: string,
   order: string[],
+  nowMs=Date.now(),
 ): Promise<void> {
-  const valid = order.every((t) =>
-    (FUEL_ORDER_DEFAULT as readonly string[]).includes(t),
-  );
-  if (!valid || order.length === 0 || new Set(order).size !== order.length) {
-    throw new CommandError('not_available', 'Ordre de carburant invalide');
+  const valid=order.every(t=>(FUEL_ORDER_DEFAULT as readonly string[]).includes(t));
+  if(!valid||order.length!==FUEL_ORDER_DEFAULT.length||new Set(order).size!==order.length){
+    throw new CommandError('not_available','Set the draw order with each fuel exactly once.');
   }
-  const { rows } = await pool.query(
-    `SELECT owner_id, hull_category FROM ships WHERE id = $1`,
-    [probeId],
-  );
-  if (!rows[0]) throw new CommandError('not_found', 'Sonde inconnue');
-  if (rows[0].owner_id !== playerId) {
-    throw new CommandError('forbidden', 'Cette sonde ne vous obéit pas');
-  }
-  if (rows[0].hull_category !== 'probe') {
-    throw new CommandError('not_available', 'Ordre multi-fuel : sondes seulement');
-  }
-  await pool.query(`UPDATE ships SET fuel_order = $2 WHERE id = $1`, [
-    probeId,
-    JSON.stringify(order),
-  ]);
+  const client=await pool.connect();
+  try{
+    await client.query('BEGIN');
+    const ship=await lockOwnedShip(client,playerId,probeId);
+    if(ship.hull_category!=='probe')throw new CommandError('not_available','Only probes carry mixed reserves.');
+    if(ship.transfer_target_id)throw new CommandError('not_available','Complete or cancel the anchor transfer first.');
+    requireLiveProbe(ship,nowMs);
+    await selectFuelReserve(client,ship,order,nowMs);
+    await refreshOrbit(client,ship,nowMs);
+    await client.query('COMMIT');
+  }catch(error){
+    await client.query('ROLLBACK').catch(()=>undefined);
+    throw error;
+  }finally{client.release();}
 }
 
 /**
@@ -1089,7 +1061,7 @@ export async function scoopProbeFuel(
   pool: pg.Pool,
   playerId: string,
   probeId: string,
-  opts: { nowMs?: number } = {},
+  opts: { nowMs?: number; acceptLoss?: boolean } = {},
 ): Promise<{ destroyed: boolean; hp: number; fuelUnits: number }> {
   const nowMs = opts.nowMs ?? Date.now();
   const client = await pool.connect();
@@ -1104,18 +1076,21 @@ export async function scoopProbeFuel(
     if (probe.owner_id !== playerId) {
       throw new CommandError('forbidden', 'Cette sonde ne vous obéit pas');
     }
+    await assertShipFree(client, probeId);
     if (probe.hull_category !== 'probe') {
       throw new CommandError('not_available', 'Seule une sonde peut scooper une étoile');
     }
     if (!['hovering', 'idle'].includes(probe.status)) {
       throw new CommandError('not_available', 'La sonde doit être à l’arrêt (survol/idle)');
     }
+    requireLiveProbe(probe,nowMs);
+    await requireClearLines(client,[probe]);
     const pos = shipPosition(probe, nowMs);
     const { rows: stars } = await client.query(
       `SELECT id, star_fuel_type FROM bodies
        WHERE body_type = 'star' AND star_fuel_type IS NOT NULL
          AND (x - $1)^2 + (y - $2)^2 <= $3^2
-       ORDER BY (x - $1)^2 + (y - $2)^2 LIMIT 1`,
+       ORDER BY (x - $1)^2 + (y - $2)^2, id LIMIT 1`,
       [pos.x, pos.y, PROBE.scoopRangePc],
     );
     if (!stars[0]) {
@@ -1127,16 +1102,19 @@ export async function scoopProbeFuel(
     const { hp } = evalShipHull(probe, nowMs);
     const newHp = hp - PROBE.scoopHullDamage;
     if (newHp <= 0) {
+      // A ship near its limit can cross the loss threshold after the last poll.
+      if (opts.acceptLoss !== true) {
+        throw new CommandError('not_available', 'Insufficient hull. Confirm loss of the probe before scooping.');
+      }
       // Le scoop de trop : la coque cède, la sonde est perdue.
       await client.query(`DELETE FROM ships WHERE id = $1`, [probeId]);
+      await refreshOrbit(client,probe,nowMs);
       await client.query('COMMIT');
       return { destroyed: true, hp: 0, fuelUnits: 0 };
     }
     // W1 multi-fuel : le scoop remplit le SLOT du type de l'étoile
     // jusqu'à la capacité restante — les autres slots sont préservés.
-    const slots = { ...((probe.fuel ?? {}) as Record<string, number>) };
-    const evalActive = evalShipFuel(probe, nowMs);
-    slots[evalActive.type] = evalActive.units;
+    const slots = evaluatedSlots(probe,nowMs);
     const others = totalFuelUnits(slots) - (slots[stars[0].star_fuel_type] ?? 0);
     slots[stars[0].star_fuel_type] = Math.max(0, PROBE.tankU - others);
     await client.query(
@@ -1151,7 +1129,7 @@ export async function scoopProbeFuel(
       `SELECT * FROM ships WHERE id = $1`,
       [probeId],
     );
-    if (fresh[0] && fresh[0].status === 'hovering') {
+    if (fresh[0] && !(await refreshOrbit(client,fresh[0],nowMs))) {
       await rebaseShipDrain(client, fresh[0], nowMs, 'tank');
     }
     await client.query('COMMIT');
@@ -1202,8 +1180,14 @@ export async function anchorTransferFuel(
     if (probe.owner_id !== playerId || target.owner_id !== playerId) {
       throw new CommandError('forbidden', 'v1 : transfert entre VOS coques seulement');
     }
+    await assertShipFree(client, probe.id);
+    await assertShipFree(client, target.id);
     if (probe.hull_category !== 'probe' || Number(probe.probe_level ?? 1) < 3) {
       throw new CommandError('not_available', 'Seule une sonde L3 (tanker) peut s\'ancrer');
+    }
+    requireLiveProbe(probe,nowMs);
+    if(target.harvesting_star_id||target.follow_ship_id){
+      throw new CommandError('not_available','Stop stellar collection or release the receiving ship first.');
     }
     if (probe.status !== 'idle') {
       throw new CommandError(
@@ -1256,9 +1240,7 @@ export async function anchorTransferFuel(
     // Type donné = MOTEUR du receveur (W2) ; les coques héritées non
     // typées retombent sur leur slot actif (annoncé).
     const fuelType = String(target.engine_type ?? evalShipFuel(target, nowMs).type);
-    const probeTank = evalShipFuel(probe, nowMs);
-    const probeSlots = { ...((probe.fuel ?? {}) as Record<string, number>) };
-    probeSlots[probeTank.type] = probeTank.units;
+    const probeSlots = evaluatedSlots(probe,nowMs);
     const donorAvail = Math.max(0, probeSlots[fuelType] ?? 0);
     if (donorAvail <= 1e-9) {
       throw new CommandError(
@@ -1280,7 +1262,7 @@ export async function anchorTransferFuel(
     // refait les min au bord (le drain de la sonde court pendant le pompage).
     const unitsPlanned = Math.min(opts.units, donorAvail, capLeft);
     const gameHours = unitsPlanned / PROBE.transferUPerHour;
-    const endsAt = new Date(nowMs + (gameHours * 3_600_000) / timeScale);
+    const endsAt = crossingTime(nowMs + (gameHours * 3_600_000) / timeScale,nowMs);
     await client.query(
       `UPDATE ships
          SET transfer_target_id = $2, transfer_fuel_type = $3,
@@ -1346,10 +1328,8 @@ export async function settleAnchorTransfer(
     return { moved: 0, fuelType };
   }
   // Donneur : slots évalués (le drain de survol/idle a couru pendant le
-  // pompage — le slot actif est lazy, les autres statiques).
-  const probeTank = evalShipFuel(probe as ShipRowLike, nowMs);
-  const probeSlots = { ...((probe.fuel ?? {}) as Record<string, number>) };
-  probeSlots[probeTank.type] = probeTank.units;
+  // pompage — règlement de tous les compartiments dans leur ordre).
+  const probeSlots = evaluatedSlots(probe,nowMs);
   const donorAvail = Math.max(0, probeSlots[fuelType] ?? 0);
   const targetTankU = effectiveTankU(
     HULLS[`${target.hull_category}_${target.hull_size}` as `${HullCategory}_${HullSize}`]
@@ -1393,10 +1373,6 @@ export async function settleAnchorTransfer(
   }
   return { moved, fuelType };
 }
-
-/** Ligne ships minimale pour evalShipFuel (idiome ShipRow non typé). */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type ShipRowLike = Record<string, any>;
 
 /**
  * W3 — annulation d'un transfert ancré par le propriétaire : règlement
@@ -1550,6 +1526,14 @@ export async function dockAtCrusader(
     if (guest.owner_id !== playerId || host.owner_id !== playerId) {
       throw new CommandError('forbidden', 'v1 : amarrage entre VOS coques seulement');
     }
+    if (guest.follow_ship_id) throw new CommandError('not_available','Leave the carrier first.');
+    await requirePortMovement(client,guest,nowMs);
+    await requirePortMovement(client,host,nowMs);
+    await requireClearLines(client,[guest,host]);
+    if (guest.claiming_target_id || guest.harvesting_star_id) {
+      throw new CommandError('not_available','Stop the current operation before joining a carrier.');
+    }
+    await requireLaunchCrew(client, guest);
     if (!isCrusader(host.hull_category, host.hull_size) || !host.crusader_infra) {
       throw new CommandError('not_available', 'La cible n\'est pas un Crusader');
     }
@@ -1597,6 +1581,8 @@ export async function dockAtCrusader(
     // À bord : réservoir GELÉ, équipage nourri par l'hôte.
     const { rows: fresh } = await client.query(`SELECT * FROM ships WHERE id = $1`, [shipId]);
     await rebaseShipDrain(client, fresh[0], nowMs, 'none', { survivalServed: true });
+    await wakeCarrier(client,host.id,nowMs);
+    await refreshOrbit(client,guest,nowMs);
     await client.query('COMMIT');
     return { docked: true };
   } catch (err) {
@@ -1641,6 +1627,14 @@ export async function hoverAtCrusader(
     if (guest.owner_id !== playerId || host.owner_id !== playerId) {
       throw new CommandError('forbidden', 'v1 : escorte entre VOS coques seulement');
     }
+    if (guest.follow_ship_id) throw new CommandError('not_available','Leave the carrier first.');
+    await requirePortMovement(client,guest,nowMs);
+    await requirePortMovement(client,host,nowMs);
+    await requireClearLines(client,[guest,host]);
+    if (guest.claiming_target_id || guest.harvesting_star_id) {
+      throw new CommandError('not_available','Stop the current operation before joining a carrier.');
+    }
+    await requireLaunchCrew(client, guest);
     if (!isCrusader(host.hull_category, host.hull_size) || !host.crusader_infra) {
       throw new CommandError('not_available', "La cible n'est pas un Crusader");
     }
@@ -1670,6 +1664,9 @@ export async function hoverAtCrusader(
     );
     const { rows: fresh } = await client.query(`SELECT * FROM ships WHERE id = $1`, [shipId]);
     await rebaseShipDrain(client, fresh[0], nowMs, 'none', { survivalServed: true });
+    await wakeCarrier(client,host.id,nowMs);
+    await refreshOrbit(client,guest,nowMs);
+    await contactAtRest(client, shipId, nowMs);
     await client.query('COMMIT');
     return { hovering: true };
   } catch (err) {
@@ -1680,37 +1677,58 @@ export async function hoverAtCrusader(
   }
 }
 
-/** W8c — appareillage depuis le Crusader : la coque repart à l'arrêt à
- * sa position (le vol libre existant fait le reste). */
+/** Ordinary separation follows the host even in flight. Orbital release
+ * instead reserves a specific stationary carrier and its current home.
+ * Take the world first, then both hull locks in deterministic order. */
 export async function undockFromCrusader(
   pool: pg.Pool,
   playerId: string,
   shipId: string,
-  opts: { nowMs?: number } = {},
+  opts: { nowMs?: number; orbitBodyId?: string; crusaderId?: string } = {},
 ): Promise<{ status: string }> {
   const nowMs = opts.nowMs ?? Date.now();
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
+    if (!!opts.orbitBodyId !== !!opts.crusaderId) {
+      throw new CommandError('not_available', 'Specify both the carrier and its world.');
+    }
+    const body = opts.orbitBodyId ? (await client.query(
+      "SELECT id,owner_id,x,y FROM bodies WHERE id=$1 AND body_type='planet' AND NOT (coalesce(config,'{}'::jsonb) @> '{\"annihilated\":true}'::jsonb) FOR UPDATE",
+      [opts.orbitBodyId],
+    )).rows[0] : null;
+    if (opts.crusaderId) {
+      await client.query('SELECT id FROM ships WHERE id=ANY($1::uuid[]) ORDER BY id FOR UPDATE',[[shipId,opts.crusaderId]]);
+    }
     const ship = await lockOwnedShip(client, playerId, shipId);
     if (!ship.follow_ship_id || !['docked', 'hovering'].includes(ship.status)) {
-      throw new CommandError('not_available', "Cette coque n'est ni amarrée ni en escorte d'un Crusader");
+      throw new CommandError('not_available', 'This ship has no carrier.');
     }
-    // W8e : un chantier d'équipement de bord immobilise jusqu'au terme.
-    if (ship.installing_item) {
-      throw new CommandError(
-        'not_available',
-        'Chantier d\'équipement en cours — restez amarré jusqu\'au terme',
+    await requireLaunchCrew(client, ship);
+    await requirePortMovement(client,ship,nowMs);
+    requireFlightStores(ship,nowMs);
+    if (opts.orbitBodyId) {
+      if (!body || body.owner_id !== playerId || ship.follow_ship_id !== opts.crusaderId) {
+        throw new CommandError('not_available', 'Check the carrier and its home orbit.');
+      }
+      const host=await carrierFor(client,ship,nowMs,true);
+      if (host.status !== 'hovering' || host.hover_body_id !== body.id ||
+          host.x !== body.x || host.y !== body.y) {
+        throw new CommandError('not_available', 'The carrier is no longer in that orbit.');
+      }
+      await client.query(
+        `UPDATE ships SET status='hovering',follow_ship_id=NULL,docked_at=NULL,
+          hover_body_id=$2,x=$3,y=$4 WHERE id=$1`,
+        [shipId,body.id,body.x,body.y],
       );
+      await recomputePlanetRates(client,body.id,nowMs);
+    } else {
+      const fresh=await dropFromCarrier(client,ship,nowMs);
+      await rebaseShipDrain(client, fresh, nowMs, 'tank');
     }
-    await client.query(
-      `UPDATE ships SET status = 'idle', follow_ship_id = NULL WHERE id = $1`,
-      [shipId],
-    );
-    const { rows: fresh } = await client.query(`SELECT * FROM ships WHERE id = $1`, [shipId]);
-    await rebaseShipDrain(client, fresh[0], nowMs, 'tank');
+    await contactAtRest(client, shipId, nowMs);
     await client.query('COMMIT');
-    return { status: 'idle' };
+    return { status: opts.orbitBodyId ? 'hovering' : 'idle' };
   } catch (err) {
     await client.query('ROLLBACK').catch(() => undefined);
     throw err;
@@ -1765,24 +1783,22 @@ async function lockOwnedShip(
   if (ship.owner_id !== playerId) {
     throw new CommandError('forbidden', 'Ce vaisseau ne vous obéit pas');
   }
+  await assertShipFree(client, shipId);
+  await assertShipUnlisted(client, shipId);
+  if (ship.docked_body_id) await assertOffSiege(client, ship.docked_body_id);
   return ship;
 }
 
-/**
- * Atterrir (GB §9) : acte explicite depuis le survol d'un monde. v1 :
- * monde étranger = spaceport ACTIF avec politique `everyone` ; monde
- * sauvage = personne pour vous accueillir. Docks (DG §5.1/§8.6) : dès
- * qu'un spaceport actif existe, la capacité S/M/L s'applique à TOUS
- * (propriétaire compris) — exemptions canon : personnel, Combat-S ;
- * les docks réservés « pour soi » sont retirés du pool visiteurs.
- * Exception bootstrap [TUNE-v1, JOURNAL] : SON monde SANS spaceport
- * actif accueille toujours (le canon strict bloquerait le début de
- * partie : le starter naît sans bâtiment).
- * Un VISITEUR reçoit une éviction de séjour (dwell, défaut 24 h [TUNE]) ;
- * l'usure d'atterrissage (DG §8.6) attend le suivi d'armure — gap documenté.
- * Verrou corps AVANT vaisseau (convention anti-deadlock, DAT §8) : les
- * atterrissages concurrents sur un même monde se sérialisent sur le corps.
- */
+/** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §4–§5 | docs/DESIGN_GUIDE.md §6/§8.5–§8.7. */
+import { MIN_CREW } from '@atg/shared';
+import {
+  checkBerth, completeLanding, lockStationedShip, requireCrewForFlight as requireLaunchCrew,
+  requirePortMovement, requireVesselAccess, selectWarehouse,
+} from './diplomacyPorts.js';
+import { privilegesAt as portPrivileges, requireWorld as requireHomePort } from './diplomacyCore.js';
+
+/** Body → ship lock order serializes competing landings on the last dock.
+ * Use current foreign policy, reserves, landing wear and visitor dwell. */
 export async function landShip(
   pool: pg.Pool,
   playerId: string,
@@ -1828,116 +1844,8 @@ export async function landShip(
     if (ship.status !== 'hovering' || ship.hover_body_id !== body.id) {
       throw new CommandError('not_available', 'Aucun monde sous la coque');
     }
-    const owned = body.owner_id === playerId;
-    const { rows: ports } = await client.query(
-      `SELECT level, config FROM buildings
-       WHERE body_id = $1 AND key = 'spaceport' AND status = 'active'`,
-      [body.id],
-    );
-    const hasActiveSpaceport = ports.length > 0;
-    // Plusieurs spaceports : la politique la plus permissive prévaut.
-    const policy: LandingPolicy = ports.some(
-      (p) => p.config?.landing === 'everyone',
-    )
-      ? 'everyone'
-      : 'self';
-    // Combat-S : « se pose n'importe où, sans dock » (GB §14) — ignore la
-    // politique d'atterrissage et l'absence d'infrastructure [interp
-    // annoncée, JOURNAL ; le sanctuaire/siège arbitrera en P5].
-    const landsAnywhere =
-      ship.hull_category === 'combat' && ship.hull_size === 's';
-    if (!owned && !landsAnywhere) {
-      if (!body.owner_id) {
-        // Monde sauvage : pas d'infrastructure d'accueil (la coque colonie
-        // passe par la commande colonize, GB §19).
-        throw new CommandError('not_available', 'Monde sauvage : rien pour vous accueillir');
-      }
-      if (!canLand({ owned, hasActiveSpaceport, policy })) {
-        throw new CommandError(
-          'forbidden',
-          hasActiveSpaceport
-            ? 'Le spaceport ne vous accepte pas (politique d\'atterrissage)'
-            : 'Aucun spaceport actif ne vous accueille ici',
-        );
-      }
-    }
-
-    // Capacité de dock (DG §5.1) — seulement si la coque occupe un dock et
-    // qu'un spaceport actif existe (sinon : exception bootstrap sur SON
-    // monde, déjà refusé ailleurs).
-    const occupies = occupiesDock(ship.hull_category, ship.hull_size);
-    if (occupies && hasActiveSpaceport) {
-      const spConfigs = ports.map((p) => ({
-        level: Number(p.level),
-        reservedForSelf: Number(
-          p.config?.reservedForSelf ?? DOCK_RESERVED_SELF_DEFAULT,
-        ),
-      }));
-      const { rows: occupants } = await client.query(
-        `SELECT hull_category, hull_size, owner_id FROM ships
-         WHERE docked_body_id = $1 AND status = 'docked'`,
-        [body.id],
-      );
-      const docked = occupants
-        .filter((o) => occupiesDock(o.hull_category, o.hull_size))
-        .map((o) => ({
-          size: o.hull_size as HullSize,
-          isOwner: o.owner_id === body.owner_id,
-        }));
-      const verdict = canAcceptLanding(spConfigs, docked, {
-        size: ship.hull_size as HullSize,
-        isOwner: ship.owner_id === body.owner_id,
-      });
-      if (!verdict.ok) {
-        const size = String(ship.hull_size).toUpperCase();
-        const cap =
-          ship.hull_size === 'l'
-            ? verdict.total.l
-            : ship.hull_size === 'm'
-              ? verdict.total.m + verdict.total.l
-              : verdict.total.s + verdict.total.m + verdict.total.l;
-        throw new CommandError(
-          'not_available',
-          cap === 0
-            ? `Aucun dock ${size} ici (niveau de spaceport insuffisant)`
-            : `Docks saturés : aucun dock libre pour une coque ${size}`,
-        );
-      }
-    }
-
-    await client.query(
-      `UPDATE ships SET status = 'docked', docked_body_id = $2,
-         hover_body_id = NULL, docked_at = to_timestamp($3 / 1000.0)
-       WHERE id = $1`,
-      [shipId, body.id, nowMs],
-    );
-    // Visiteur sur un monde POSSÉDÉ par autrui : séjour au sol borné
-    // (anti-DoS) — pour TOUTE coque, dock ou pas [TUNE-v1 interp, JOURNAL :
-    // sinon un Combat-S exempt camperait à quai sans payer le survol]. Le
-    // dwell le plus généreux des spaceports actifs prévaut (cohérent avec
-    // la politique la plus permissive) ; sans spaceport, défaut canon.
-    if (!owned && body.owner_id) {
-      // W9d docking_clamps : le visiteur équipé séjourne ×2/×3 [TUNE].
-      const dwellHours =
-        (ports.length
-          ? Math.max(
-              ...ports.map((p) =>
-                Number(p.config?.dwellHours ?? DOCK_DWELL_HOURS_DEFAULT),
-              ),
-            )
-          : DOCK_DWELL_HOURS_DEFAULT) *
-        dwellMult(Array.isArray(ship.accessories) ? ship.accessories : []);
-      await enqueue(
-        client,
-        'dock_eviction',
-        new Date(nowMs + (dwellHours * 3600 * 1000) / timeScale),
-        { shipId, bodyId: body.id, landedAtMs: nowMs },
-      );
-    }
-    // À quai : drain désarmé (réservoir matérialisé, taux 0, bord purgé) ;
-    // sur SON monde, rebase — la planète cesse de payer le survol.
-    await rebaseShipDrain(client, ship, nowMs, 'none');
-    if (owned) await recomputePlanetRates(client, body.id, nowMs);
+    await requirePortMovement(client, ship, nowMs);
+    await completeLanding(client, ship, body.id, nowMs, timeScale);
     await client.query('COMMIT');
     return { bodyId: body.id };
   } catch (err) {
@@ -1957,40 +1865,34 @@ export async function undockShip(
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
-    const ship = await lockOwnedShip(client, playerId, shipId);
+    const ship = await lockStationedShip(client, playerId, shipId);
     if (ship.status !== 'docked' || !ship.docked_body_id) {
       throw new CommandError('not_available', 'Le vaisseau n\'est pas à quai');
     }
+    const nowMs = Date.now();
+    await requirePortMovement(client, ship, nowMs);
+    await requireLaunchCrew(client, ship);
     await client.query(
       `UPDATE ships SET status = 'hovering', hover_body_id = docked_body_id,
          docked_body_id = NULL, docked_at = NULL
        WHERE id = $1`,
       [shipId],
     );
-    // Armer le drain de loitering (GB §7) : sur SON monde le rebase
-    // planétaire décide (stock ou réservoir) ; ailleurs le réservoir paie.
-    const nowMs = Date.now();
     const { rows: over } = await client.query(
-      `SELECT owner_id FROM bodies WHERE id = $1`,
-      [ship.docked_body_id],
+      `SELECT owner_id FROM bodies WHERE id = $1`, [ship.docked_body_id],
     );
-    if (over[0]?.owner_id === playerId) {
-      await recomputePlanetRates(client, ship.docked_body_id, nowMs);
-    } else {
-      await rebaseShipDrain(
-        client,
-        {
-          ...ship,
-          status: 'hovering',
-          hover_body_id: ship.docked_body_id,
-          docked_body_id: null,
-        },
-        nowMs,
-        'tank',
-      );
-      // Survol (étranger inclus) : l'auto-trade s'arme (GB §7).
+    // The host no longer pays for dockside repairs. At home the same
+    // rebase chooses whether hover fuel comes from local stock or tanks.
+    if (over[0]?.owner_id) await recomputePlanetRates(client, ship.docked_body_id, nowMs);
+    if (over[0]?.owner_id !== playerId) {
+      requireFlightStores(ship,nowMs);
+      await rebaseShipDrain(client, {
+        ...ship, status: 'hovering', hover_body_id: ship.docked_body_id, docked_body_id: null,
+      }, nowMs, 'tank');
       await armAutoTradeOnHover(client, shipId, nowMs);
     }
+    const { contactAtRest } = await import('./combatWatch.js');
+    await contactAtRest(client, shipId, nowMs);
     await client.query('COMMIT');
     return { bodyId: ship.docked_body_id };
   } catch (err) {
@@ -2040,6 +1942,7 @@ export async function refuelShip(
       );
     }
     const ship = await lockOwnedShip(client, playerId, shipId);
+    requireLiveCrew(ship,nowMs);
     if (
       (ship.docked_body_id ?? ship.hover_body_id) !== sourceBodyId ||
       !['docked', 'hovering', 'stranded'].includes(ship.status)
@@ -2127,37 +2030,24 @@ export async function provisionShip(
   playerId: string,
   shipId: string,
   opts: { nowMs?: number } = {},
-): Promise<{ loadedFood: number; loadedWater: number; food: number; water: number }> {
+): Promise<{ loadedFood: number; loadedWater: number; loadedOxygen:number; food: number; water: number; oxygen:number|null }> {
   const nowMs = opts.nowMs ?? Date.now();
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
-    const { rows: pre } = await client.query(
-      `SELECT docked_body_id, hover_body_id FROM ships WHERE id = $1`,
-      [shipId],
-    );
-    if (!pre[0]) throw new CommandError('not_found', 'Vaisseau inconnu');
-    const sourceBodyId = pre[0].docked_body_id ?? pre[0].hover_body_id;
-    if (!sourceBodyId) {
-      throw new CommandError('not_available', 'Aucun monde sous la coque');
+    const ship=await lockStationedShip(client,playerId,shipId);
+    await requirePortMovement(client,ship,nowMs);
+    await requireClearLines(client,[ship]);
+    const host=ship.follow_ship_id?await carrierFor(client,ship,nowMs,true):null;
+    const sourceBodyId=ship.docked_body_id??ship.hover_body_id;
+    if(!host){
+      if(!sourceBodyId)throw new CommandError('not_available','Aucun monde sous la coque');
+      const {rows:[world]}=await client.query('SELECT owner_id FROM bodies WHERE id=$1 FOR UPDATE',[sourceBodyId]);
+      if(world?.owner_id!==playerId)throw new CommandError('forbidden','Avitaillement sur vos mondes seulement (v1)');
+      if(!['docked','hovering','stranded'].includes(ship.status))
+        throw new CommandError('not_available',`Vaisseau indisponible (${ship.status})`);
     }
-    const { rows: bodies } = await client.query(
-      `SELECT id, owner_id FROM bodies WHERE id = $1 FOR UPDATE`,
-      [sourceBodyId],
-    );
-    if (!bodies[0] || bodies[0].owner_id !== playerId) {
-      throw new CommandError(
-        'forbidden',
-        'Avitaillement sur vos mondes seulement (v1)',
-      );
-    }
-    const ship = await lockOwnedShip(client, playerId, shipId);
-    if (
-      (ship.docked_body_id ?? ship.hover_body_id) !== sourceBodyId ||
-      !['docked', 'hovering', 'stranded'].includes(ship.status)
-    ) {
-      throw new CommandError('not_available', `Vaisseau indisponible (${ship.status})`);
-    }
+    const mobileStock={...host?.crusader_stock};
     if (ship.hull_category === 'probe' || ship.hull_category === 'personal') {
       throw new CommandError('not_available', 'Cette coque n\'embarque pas de vivres');
     }
@@ -2179,7 +2069,8 @@ export async function provisionShip(
     const sv = evalShipSurvival(ship, nowMs);
     const wantFood = Math.max(0, capPerRes - sv.food);
     const wantWater = Math.max(0, capPerRes - sv.water);
-    if (wantFood <= 1e-9 && wantWater <= 1e-9) {
+    const wantAir=Math.max(0,capPerRes*OXYGEN_RATION_RATIO-(sv.oxygen??0));
+    if (wantFood <= 1e-9 && wantWater <= 1e-9 && wantAir<=1e-9) {
       throw new CommandError('not_available', 'Provisions déjà pleines');
     }
     // Prélèvement par FAMILLE (mêmes familles que la survie au sol),
@@ -2191,6 +2082,14 @@ export async function provisionShip(
       let drawn = 0;
       for (const resource of family) {
         if (drawn >= want - 1e-9) break;
+        if(host){
+          const take=Math.min(want-drawn,Math.max(0,Number(mobileStock[resource]??0)));
+          if(take>0){
+            mobileStock[resource]-=take;
+            drawn+=take;
+          }
+          continue;
+        }
         const { rows: stockRows } = await client.query(
           `SELECT amount_t, rate_t_per_day, as_of FROM planet_stock
            WHERE body_id = $1 AND resource = $2 FOR UPDATE`,
@@ -2220,23 +2119,26 @@ export async function provisionShip(
     };
     const loadedFood = await drawFamily(FOOD_RESOURCES, wantFood);
     const loadedWater = await drawFamily(['water'], wantWater);
-    if (loadedFood <= 1e-9 && loadedWater <= 1e-9) {
+    const loadedOxygen=await drawFamily(['oxygen'],wantAir);
+    if (loadedFood <= 1e-9 && loadedWater <= 1e-9 && loadedOxygen<=1e-9) {
       throw new CommandError(
         'insufficient_resources',
-        'Ni vivres ni eau dans le stock de ce monde',
+        'No suitable provisions remain at this port.',
       );
     }
     // Provisions écrites figées ; le rebase planétaire qui suit décide du
     // vrai taux (servi par le stock en survol, ou horloge armée).
-    await rebaseShipSurvival(client, ship, nowMs, {
+    const delivered=await rebaseShipSurvival(client, ship, nowMs, {
+      setOxygenT:loadedOxygen>0?(sv.oxygen??0)+loadedOxygen:undefined,
       setFoodT: sv.food + loadedFood,
       setWaterT: sv.water + loadedWater,
     });
-    await recomputePlanetRates(client, sourceBodyId, nowMs);
+    if(host)await client.query('UPDATE ships SET crusader_stock=$2 WHERE id=$1',[host.id,mobileStock]);
+    else await recomputePlanetRates(client, sourceBodyId, nowMs);
     await client.query('COMMIT');
     return {
       loadedFood,
-      loadedWater,
+      loadedWater,loadedOxygen,oxygen:delivered.oxygen,
       food: sv.food + loadedFood,
       water: sv.water + loadedWater,
     };
@@ -2282,12 +2184,22 @@ export async function transferFuel(
       throw new CommandError('forbidden', 'v1 : transfert entre VOS coques seulement');
     }
     for (const s of [from, to]) {
+      await assertShipFree(client, s.id);
+      if (s.follow_ship_id) {
+        const leader=await carrierFor(client,s,nowMs,true);
+        Object.assign(s,shipPosition(leader,nowMs));
+      }
+      if (s.docked_body_id) await assertOffSiege(client, s.docked_body_id);
       if (!['docked', 'hovering', 'idle', 'stranded'].includes(s.status)) {
         throw new CommandError('not_available', `Vaisseau indisponible (${s.status})`);
       }
       if (s.hull_category === 'probe' || s.hull_category === 'personal') {
         throw new CommandError('not_available', 'Cette coque n\'a pas de réservoir');
       }
+    }
+    await requireClearLines(client,[from,to]);
+    if(from.harvesting_star_id||to.harvesting_star_id){
+      throw new CommandError('not_available','Stop stellar collection before transferring fuel.');
     }
     const fromTank = evalShipFuel(from, nowMs);
     const toTank = evalShipFuel(to, nowMs);
@@ -2353,13 +2265,13 @@ export async function transferFuel(
         if (overOwn) ownHoverBodies.add(hoverBodyId);
       }
       const target =
-        !overOwn && (status === 'hovering' || status === 'idle') ? 'tank' : 'none';
+        !shipRow.follow_ship_id && !overOwn && (status === 'hovering' || status === 'idle') ? 'tank' : 'none';
       await rebaseShipDrain(
         client,
         shipRow as Parameters<typeof rebaseShipDrain>[1],
         nowMs,
         target,
-        { setUnits: units },
+        { setUnits: units, survivalServed: Boolean(shipRow.follow_ship_id) },
       );
     };
     await applyDrain(from, from.status, fromTank.units - take);
@@ -2463,26 +2375,19 @@ export async function setShipFuelForTest(
  * l'atterrissage, lui, reste le VRAI chemin (politique + docks). L'état
  * simulé reste cohérent : drain de survol armé sur le réservoir.
  */
-/**
- * Entrepose une coque À QUAI sur SON monde (GB §9, DG §6 round 6) :
- * balances de véhicules par taille (Σ warehouses actifs × mult(niveau) +
- * tampon au sol 2M/2S — jamais de L sans warehouse), zéro consommation en
- * entrepôt, et LIBÉRATION de l'équipage — le seul point de sortie du lien
- * permanent (GB §12) : les PNJ retournent à la main du joueur. Exclusions
- * [interp annoncée, JOURNAL] : personnal (le Souverain ne se remise pas),
- * probe (jamais à quai au sens dock).
- */
+/** Store the hull on its owner's world or in a receiving allied
+ * warehouse. Storage frees crew and stops all ship drains. */
 export async function warehouseShip(
   pool: pg.Pool,
   playerId: string,
   shipId: string,
-  opts: { nowMs?: number } = {},
+  opts: { nowMs?: number; warehouseId?: string } = {},
 ): Promise<{ bodyId: string; crewReleased: number }> {
   const nowMs = opts.nowMs ?? Date.now();
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
-    const ship = await lockOwnedShip(client, playerId, shipId);
+    const ship = await lockStationedShip(client, playerId, shipId);
     // W8 : le CRUSADER ne s'entrepose pas (il ne touche jamais le sol).
     if (isCrusader(ship.hull_category, ship.hull_size)) {
       throw new CommandError('not_available', 'Le Crusader ne se pose jamais');
@@ -2493,41 +2398,10 @@ export async function warehouseShip(
     if (ship.status !== 'docked' || !ship.docked_body_id) {
       throw new CommandError('not_available', 'On remise depuis le quai');
     }
-    const { rows: owned } = await client.query(
-      `SELECT 1 FROM bodies WHERE id = $1 AND owner_id = $2 FOR UPDATE`,
-      [ship.docked_body_id, playerId],
+    await requirePortMovement(client, ship, nowMs);
+    const { warehouseId, guest } = await selectWarehouse(
+      client, ship.docked_body_id, playerId, ship.hull_size, opts.warehouseId,
     );
-    if (!owned[0]) {
-      throw new CommandError(
-        'forbidden',
-        'On remise sur SES mondes (parking allié : P4)',
-      );
-    }
-    const { rows: whRows } = await client.query(
-      `SELECT level FROM buildings
-       WHERE body_id = $1 AND key = 'warehouse' AND status = 'active'`,
-      [ship.docked_body_id],
-    );
-    const capacity = vehicleCapacity(whRows.map((w) => Number(w.level)));
-    const { rows: storedRows } = await client.query(
-      `SELECT hull_size, count(*)::int AS n FROM ships
-       WHERE docked_body_id = $1 AND status = 'warehoused'
-       GROUP BY hull_size`,
-      [ship.docked_body_id],
-    );
-    const stored = { s: 0, m: 0, l: 0 };
-    for (const r of storedRows) {
-      stored[r.hull_size as 's' | 'm' | 'l'] = Number(r.n);
-    }
-    const size = ship.hull_size as 's' | 'm' | 'l';
-    if (!fitsVehicleSlot(size, stored, capacity)) {
-      throw new CommandError(
-        'not_available',
-        capacity[size] === 0
-          ? 'Aucune balance L ici — le lourd exige un warehouse actif'
-          : `Balances ${size.toUpperCase()} pleines (${stored[size]}/${capacity[size]})`,
-      );
-    }
     // Libération d'équipage — le SEUL point de sortie du lien (GB §12).
     const { rows: released } = await client.query(
       `UPDATE npcs SET bound_host_type = NULL, bound_host_id = NULL
@@ -2536,11 +2410,12 @@ export async function warehouseShip(
       [shipId],
     );
     await client.query(
-      `UPDATE ships SET status = 'warehoused', docked_at = NULL WHERE id = $1`,
-      [shipId],
+      `UPDATE ships SET status='warehoused', docked_at=NULL,
+         warehouse_id=$2, guest_parked=$3 WHERE id=$1`,
+      [shipId, warehouseId, guest],
     );
-    // Zéro consommation (canon) : drains désarmés, équipage déjà parti.
     await rebaseShipDrain(client, { ...ship, status: 'warehoused' }, nowMs, 'none');
+    await recomputePlanetRates(client, ship.docked_body_id, nowMs);
     await client.query('COMMIT');
     return { bodyId: ship.docked_body_id, crewReleased: released.length };
   } catch (err) {
@@ -2568,7 +2443,7 @@ export async function retrieveShip(
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
-    const ship = await lockOwnedShip(client, playerId, shipId);
+    const ship = await lockStationedShip(client, playerId, shipId);
     if (ship.status !== 'warehoused' || !ship.docked_body_id) {
       throw new CommandError('not_available', "Cette coque n'est pas en entrepôt");
     }
@@ -2587,53 +2462,15 @@ export async function retrieveShip(
     if (pendingRows[0]) {
       throw new CommandError('not_available', 'Redéploiement déjà en cours');
     }
-    // Dock libre exigé (canon « needs a free dock ») — même règle que
-    // l'atterrissage ; sans spaceport actif : exception bootstrap sur SON
-    // monde (cohérent avec landShip).
-    const { rows: bodyRows } = await client.query(
-      `SELECT owner_id FROM bodies WHERE id = $1 FOR UPDATE`,
-      [ship.docked_body_id],
-    );
-    const { rows: ports } = await client.query(
-      `SELECT level, config FROM buildings
-       WHERE body_id = $1 AND key = 'spaceport' AND status = 'active'`,
-      [ship.docked_body_id],
-    );
-    if (occupiesDock(ship.hull_category, ship.hull_size) && ports.length > 0) {
-      const spConfigs = ports.map((p) => ({
-        level: Number(p.level),
-        reservedForSelf: Number(
-          p.config?.reservedForSelf ?? DOCK_RESERVED_SELF_DEFAULT,
-        ),
-      }));
-      const { rows: occupants } = await client.query(
-        `SELECT hull_category, hull_size, owner_id FROM ships
-         WHERE docked_body_id = $1 AND status = 'docked'`,
-        [ship.docked_body_id],
-      );
-      const docked = occupants
-        .filter((o) => occupiesDock(o.hull_category, o.hull_size))
-        .map((o) => ({
-          size: o.hull_size as HullSize,
-          isOwner: o.owner_id === bodyRows[0]?.owner_id,
-        }));
-      const verdict = canAcceptLanding(spConfigs, docked, {
-        size: ship.hull_size as HullSize,
-        isOwner: ship.owner_id === bodyRows[0]?.owner_id,
-      });
-      if (!verdict.ok) {
-        throw new CommandError(
-          'not_available',
-          'Aucun dock libre pour le redéploiement',
-        );
-      }
-    }
+    await requireVesselAccess(client, playerId, ship);
+    const berth = await checkBerth(client, ship.docked_body_id, ship, true);
+    if (!berth.visitor.owner) await requireLaunchCrew(client, ship);
     // W9d mooring_winch : redéploiement accéléré [TUNE].
     const hours =
       (SHIP_RETRIEVE_HOURS[ship.hull_size as 's' | 'm' | 'l'] ?? 1) *
       retrieveTimeMult(Array.isArray(ship.accessories) ? ship.accessories : []);
     const readyAt = new Date(nowMs + (hours * 3_600_000) / timeScale);
-    await enqueue(client, 'ship_retrieved', readyAt, { shipId });
+    await enqueue(client, 'ship_retrieved', readyAt, { shipId, bodyId: ship.docked_body_id, ownerId: playerId });
     await client.query('COMMIT');
     return { readyAt };
   } catch (err) {
@@ -2754,7 +2591,7 @@ export async function transferCargo(
   pool: pg.Pool,
   playerId: string,
   shipId: string,
-  input: { resource: string; tons: number; direction: 'load' | 'unload' },
+  input: { resource: string; tons: number; direction: 'load' | 'unload'; carrierId?:string },
   opts: { nowMs?: number } = {},
 ): Promise<{ cargo: Record<string, number> }> {
   const nowMs = opts.nowMs ?? Date.now();
@@ -2769,10 +2606,16 @@ export async function transferCargo(
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
+    if(input.carrierId!==undefined){
+      const response=await moveFlyingFreight(client,playerId,shipId.toLowerCase(),input.carrierId.toLowerCase(),resource,tons,direction,nowMs);
+      await client.query('COMMIT');
+      return response;
+    }
     const ship = await lockOwnedShip(client, playerId, shipId);
     if (ship.status !== 'docked' || !ship.docked_body_id) {
       throw new CommandError('not_available', 'Le fret se manutentionne à quai');
     }
+    await requirePortMovement(client,ship,nowMs);
     const bodyId = ship.docked_body_id as string;
     const { rows: owned } = await client.query(
       `SELECT 1 FROM bodies WHERE id = $1 AND owner_id = $2`,
@@ -2792,10 +2635,10 @@ export async function transferCargo(
         Array.isArray(ship.accessories) ? ship.accessories : [],
       );
       const next = { ...cargo, [resource]: (cargo[resource] ?? 0) + tons };
-      if (containersUsedTotal(next, ship.item_cargo) > capacity) {
+      if (containersUsedTotal(next, ship.item_cargo, Number(ship.vehicle_containers ?? 0)) > capacity) {
         throw new CommandError(
           'not_available',
-          `Conteneurs insuffisants (${containersUsedTotal(next, ship.item_cargo)}/${capacity})`,
+          `Conteneurs insuffisants (${containersUsedTotal(next, ship.item_cargo, Number(ship.vehicle_containers ?? 0))}/${capacity})`,
         );
       }
       const { rows: stockRows } = await client.query(
@@ -2884,6 +2727,56 @@ export async function transferCargo(
  * ÉQUIPAGE : l'enforcement MIN_CREW est DIFFÉRÉ (annoncé — cohérent avec
  * les vaisseaux du spawn ; arrive avec le lifecycle NPC, backlog P4).
  */
+/** A mobile berth belongs to a particular hull. Stale orders cannot
+ * silently reroute to a surface store after docking somewhere else. */
+async function moveFlyingFreight(
+  client: pg.PoolClient, owner:string, shipId:string, carrierId:string, resource:string,
+  tons:number, direction:'load'|'unload', nowMs:number,
+): Promise<{ cargo: Record<string,number> }> {
+  // Lock the pair in the same order as docking and escort commands.
+  const {rows}=await client.query(
+    'SELECT * FROM ships WHERE id=ANY($1::uuid[]) ORDER BY id FOR UPDATE',
+    [[shipId,carrierId]],
+  );
+  const ship=rows.find(s=>s.id===shipId);
+  const carrier=rows.find(s=>s.id===carrierId);
+  if(!ship||!carrier)throw new CommandError('not_found','This berth no longer exists.');
+  if(ship.owner_id!==owner||carrier.owner_id!==owner)throw new CommandError('forbidden','Both ships must belong to you.');
+  if (!isCrusader(carrier.hull_category,carrier.hull_size)||!carrier.crusader_infra||carrier.follow_ship_id||
+      !['idle','hovering'].includes(carrier.status)) {
+    throw new CommandError('not_available','Wait for the flying colony to stop.');
+  }
+  if(ship!==carrier && (ship.follow_ship_id!==carrier.id||ship.status!=='docked'||ship.docked_body_id||ship.hover_body_id)){
+    throw new CommandError('not_available','Moor the ship at the selected flying dock first.');
+  }
+  for(const participant of rows) {
+    await requirePortMovement(client,participant,nowMs);
+    if(participant.claiming_target_id||participant.harvesting_star_id)
+      throw new CommandError('not_available','Stop the current collection first.');
+  }
+  if(carrier.hover_body_id)await assertOffSiege(client,carrier.hover_body_id);
+  await requireClearLines(client,rows);
+  const stock:Record<string,number>={...(carrier.crusader_stock??{})};
+  const cargo:Record<string,number>={...(ship.cargo??{})};
+  const [source,dest]=direction==='load'?[stock,cargo]:[cargo,stock];
+  const have=source[resource]??0;
+  if(have<=0||tons>have+1e-9)throw new CommandError('insufficient_resources','Insufficient goods at the selected berth.');
+  const moved=Math.min(have,tons);
+  if(moved >= have)delete source[resource];
+  else source[resource]=have-moved;
+  dest[resource]=(dest[resource]??0)+moved;
+  if(direction==='load'){
+    const capacity=effectiveContainers(hullContainers(ship.hull_category, ship.hull_size),ship.accessories??[]);
+    if(containersUsedTotal(cargo,ship.item_cargo,Number(ship.vehicle_containers??0))>capacity)
+      throw new CommandError('not_available','Not enough empty containers in the selected hold.');
+  }else if(Object.values(stock).reduce((a,b)=>a+b,0)>CRUSADER.stockCapT+1e-9){
+    throw new CommandError('not_available','Insufficient storage space on the flying colony.');
+  }
+  await client.query('UPDATE ships SET crusader_stock=$2 WHERE id=$1',[carrier.id,stock]);
+  await client.query('UPDATE ships SET cargo=$2 WHERE id=$1',[ship.id,cargo]);
+  return {cargo};
+}
+
 /**
  * W8e — construction À BORD du Crusader : ADN COMPLET (chantier réputé
  * L3 outillé TOUT moteur d'office), usinage partiel D'OFFICE (paliers
@@ -2940,6 +2833,8 @@ export async function buildShipAboard(
     if (!isCrusader(host.hull_category, host.hull_size) || !host.crusader_infra) {
       throw new CommandError('not_available', 'Seul un Crusader construit à bord');
     }
+    await assertShipFree(client,crusaderId);
+    await assertShipUnlisted(client,crusaderId);
     const engine = input.engine ?? String(host.engine_type ?? 'cold');
     const cost = shipBuildCost(hull, 3);
     const r = await createWorkOrder(client, {
@@ -2978,7 +2873,7 @@ export async function buildShip(
   pool: pg.Pool,
   playerId: string,
   planetId: string,
-  input: { category: string; size: string; name: string; engine?: string },
+  input: { category: string; size: string; name: string; engine?: string;yardId?:string },
   opts: { nowMs?: number; timeScale?: number } = {},
 ): Promise<{ completesAt: Date; cost: Record<string, number>; engine: string }> {
   const nowMs = opts.nowMs ?? Date.now();
@@ -3023,10 +2918,11 @@ export async function buildShip(
     const natalType = String(natal[0]?.star_fuel_type ?? 'cold');
     const engine = input.engine ?? natalType;
     const { rows: yards } = await client.query(
-      `SELECT level, recipe FROM buildings
-       WHERE body_id = $1 AND key = 'shipyard' AND status = 'active'
-       ORDER BY level DESC`,
-      [planetId],
+      `SELECT id,level,recipe FROM buildings
+       WHERE body_id=$1 AND key='shipyard' AND status='active'
+       AND ($2::uuid IS NULL OR id=$2)
+       ORDER BY level DESC,id FOR SHARE`,
+      [planetId,input.yardId??null],
     );
     if (!yards[0]) {
       throw new CommandError('not_available', 'Aucun chantier naval actif ici');
@@ -3040,6 +2936,7 @@ export async function buildShip(
         `Aucun chantier outillé moteur ${engine} ici — rééquipez un chantier (retool)`,
       );
     }
+    const hostId=tooled[0].id;
     const level = tooled[0].level as 1 | 2 | 3;
     if (!buildableSizes(level).includes(hull.size)) {
       throw new CommandError(
@@ -3048,6 +2945,8 @@ export async function buildShip(
       );
     }
     const cost = shipBuildCost(hull, level);
+    const buildHours = SHIP_BUILD_HOURS[hull.size] *
+      (await portPrivileges(client, planetId, playerId)).industrialDuration;
     // W7 : une industrie L3 active bascule la commande en USINAGE
     // PARTIEL (20 paliers de 5 %, rien d'avance) — sinon chemin
     // historique (paiement à la commande).
@@ -3058,7 +2957,7 @@ export async function buildShip(
         factoryBuildingId: factoryId!,
         kind: 'ship',
         payload: {
-          planetId,
+          planetId,hostId,
           playerId,
           category: input.category,
           size: input.size,
@@ -3066,7 +2965,7 @@ export async function buildShip(
           engine,
         },
         cost: cost as Record<string, number>,
-        totalHours: SHIP_BUILD_HOURS[hull.size],
+        totalHours: buildHours,
         nowMs,
         timeScale,
       });
@@ -3104,10 +3003,10 @@ export async function buildShip(
       );
     }
     const completesAt = new Date(
-      nowMs + (SHIP_BUILD_HOURS[hull.size] * 3600 * 1000) / timeScale,
+      nowMs + (buildHours * 3600 * 1000) / timeScale,
     );
     await enqueue(client, 'ship_built', completesAt, {
-      planetId,
+      planetId,hostId,
       playerId,
       category: input.category,
       size: input.size,
@@ -3126,36 +3025,23 @@ export async function buildShip(
 
 /** Chantiers en cours d'une planète (événements ship_built non traités). */
 export async function pendingShipBuilds(
-  pool: pg.Pool,
-  playerId: string,
-  planetId: string,
-): Promise<{ category: string; size: string; name: string; completesAt: string }[]> {
+  pool: pg.Pool,playerId:string,planetId:string,
+): Promise<HullTicket[]> {
   const { rows } = await pool.query(
-    `SELECT e.payload, e.due_at FROM events e
+    `SELECT e.id,e.payload,e.due_at FROM events e
      WHERE e.kind = 'ship_built' AND e.processed_at IS NULL
        AND e.payload->>'planetId' = $1 AND e.payload->>'playerId' = $2
-     ORDER BY e.due_at`,
+     ORDER BY e.due_at,e.id`,
     [planetId, playerId],
   );
-  const builds = rows.map((r) => ({
-    category: String(r.payload.category),
-    size: String(r.payload.size),
-    name: String(r.payload.name),
-    completesAt: new Date(r.due_at).toISOString(),
+  const builds:HullTicket[] = rows.map(r=>({
+    id:String(r.id),hostId:r.payload.hostId??null,category:r.payload.category,size:r.payload.size,
+    name:r.payload.name,completesAt:new Date(r.due_at).toISOString(),order:null,
   }));
-  // W7 : ordres d'usinage partiel en cours (paliers visibles).
-  const { rows: orders } = await pool.query(
-    `SELECT payload, steps_done, status, created_at FROM work_orders
-     WHERE body_id = $1 AND kind = 'ship' AND payload->>'playerId' = $2
-     ORDER BY created_at`,
-    [planetId, playerId],
-  );
-  for (const o of orders) {
-    builds.push({
-      category: String(o.payload.category),
-      size: String(o.payload.size),
-      name: `${String(o.payload.name)} (${o.steps_done}/20${o.status === 'starved' ? ' starved' : ''})`,
-      completesAt: new Date(o.created_at).toISOString(),
+  for (const order of await listWorkOrders(pool,planetId,playerId)) {
+    if(order.kind==='ship')builds.push({
+      id:order.id,hostId:order.hostId,category:order.category!,size:order.size!,name:order.name,
+      completesAt:null,order,
     });
   }
   return builds;
@@ -3197,44 +3083,81 @@ export async function listNpcs(
   }));
 }
 
-/**
- * Lie un NPC pilote à un vaisseau — liaison PERMANENTE (canon GB §12 :
- * « binding is permanent and shares the host's fate » ; la seule sortie
- * est l'entrepôt, chunk warehouse). v1 : rôle pilot, 1 membre max.
- */
+/** The transfer concerns an unbound recruit. The escort keeps its crew.
+ * Lock the pair in a stable order even if both ships request relief. */
+async function reliefPair(
+  client: pg.PoolClient, playerId: string, shipId: string, escortId: string, nowMs: number,
+): Promise<pg.QueryResultRow> {
+  const { rows } = await client.query(
+    'SELECT * FROM ships WHERE id=ANY($1::uuid[]) ORDER BY id FOR UPDATE', [[shipId, escortId]],
+  );
+  const target = rows.find(row => row.id === shipId.toLowerCase());
+  const escort = rows.find(row => row.id === escortId.toLowerCase());
+  if (!target || !escort || target.owner_id !== playerId || escort.owner_id !== playerId) {
+    throw new CommandError('forbidden', 'You must command both ships.');
+  }
+  if (target.id === escort.id || !['hovering', 'idle', 'stranded'].includes(target.status) ||
+      !['hovering', 'idle'].includes(escort.status) || escort.hull_category === 'probe' ||
+      target.follow_ship_id || escort.follow_ship_id || target.docked_body_id || escort.docked_body_id) {
+    throw new CommandError('not_available', 'Relief requires two independent stationary ships in space.');
+  }
+  for (const ship of rows) {
+    await requirePortMovement(client, ship, nowMs);
+    if (ship.hover_body_id) await assertOffSiege(client, ship.hover_body_id);
+    if (ship.transfer_target_id || ship.claiming_target_id || ship.harvesting_star_id) {
+      throw new CommandError('not_available', 'Stop the current operation before transferring crew.');
+    }
+  }
+  const { rows: attached } = await client.query(
+    'SELECT 1 FROM ships WHERE transfer_target_id=ANY($1::uuid[]) LIMIT 1', [[shipId, escortId]],
+  );
+  if (attached.length) throw new CommandError('not_available', 'Disconnect the fuel line first.');
+  await requireLaunchCrew(client, escort);
+  const a = shipPosition(target, nowMs);
+  const b = shipPosition(escort, nowMs);
+  if (Math.hypot(a.x - b.x, a.y - b.y) > CLAIM_RADIUS_PC) {
+    throw new CommandError('not_available', `Move the escort within ${CLAIM_RADIUS_PC} pc.`);
+  }
+  return target;
+}
+
+/** Bind any free operator. Only storage can release permanent crew.
+ * A Crusader must recruit above its owner's world since it cannot land. */
 export async function assignCrew(
   pool: pg.Pool,
   playerId: string,
   shipId: string,
   npcId: string,
+  opts: { nowMs?: number; escortId?: string } = {},
 ): Promise<void> {
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
-    const { rows: ships } = await client.query(
-      `SELECT * FROM ships WHERE id = $1 FOR UPDATE`,
-      [shipId],
-    );
-    const ship = ships[0];
-    if (!ship) throw new CommandError('not_found', 'Vaisseau inconnu');
-    if (ship.owner_id !== playerId) {
-      throw new CommandError('forbidden', 'Ce vaisseau ne vous obéit pas');
-    }
+    const nowMs = opts.nowMs ?? Date.now();
+    const ship = opts.escortId
+      ? await reliefPair(client, playerId, shipId, opts.escortId, nowMs)
+      : await lockStationedShip(client, playerId, shipId);
     if (ship.hull_category === 'probe') {
       throw new CommandError('not_available', 'Une sonde est sans équipage (canon)');
     }
-    if (
-      !['docked', 'warehoused'].includes(ship.status) ||
-      !ship.docked_body_id
-    ) {
-      throw new CommandError('not_available', 'L\'équipage embarque à quai');
+    if (ship.hull_category === 'personal') {
+      throw new CommandError('not_available', 'The Sovereign occupies the personal craft.');
     }
-    const { rows: owned } = await client.query(
-      `SELECT 1 FROM bodies WHERE id = $1 AND owner_id = $2`,
-      [ship.docked_body_id, playerId],
-    );
-    if (!owned[0]) {
-      throw new CommandError('forbidden', 'L\'équipage embarque sur vos mondes');
+    if (!opts.escortId) {
+      await requirePortMovement(client, ship, nowMs);
+      await requireClearLines(client,[ship]);
+      if (ship.follow_ship_id) {
+        await carrierFor(client,ship,nowMs,true);
+      } else if (isCrusader(ship.hull_category, ship.hull_size)
+          && ship.status === 'hovering' && ship.hover_body_id) {
+        await requireHomePort(client, playerId, ship.hover_body_id);
+        await requireVesselAccess(client, playerId, { ...ship, docked_body_id: ship.hover_body_id });
+      } else {
+        if (!['docked', 'warehoused'].includes(ship.status) || !ship.docked_body_id) {
+          throw new CommandError('not_available', 'L\'équipage embarque à quai');
+        }
+        await requireVesselAccess(client, playerId, ship);
+      }
     }
     const { rows: npcs } = await client.query(
       `SELECT * FROM npcs WHERE id = $1 FOR UPDATE`,
@@ -3251,28 +3174,29 @@ export async function assignCrew(
         'Liaison permanente : ce personnage est déjà lié (GB §12)',
       );
     }
-    if (npc.role !== 'pilot') {
-      throw new CommandError('not_available', 'v1 : seul un pilote embarque');
-    }
     const { rows: crew } = await client.query(
       `SELECT count(*)::int AS n FROM npcs
        WHERE bound_host_type = 'ship' AND bound_host_id = $1`,
       [shipId],
     );
-    if (crew[0].n >= 1) {
-      throw new CommandError('not_available', 'v1 : un seul membre d\'équipage');
+    const berths = MIN_CREW[ship.hull_size as HullSize];
+    if (!berths || crew[0].n >= berths) {
+      throw new CommandError('not_available', 'Every crew berth is occupied.');
     }
     await client.query(
       `UPDATE npcs SET bound_host_type = 'ship', bound_host_id = $2 WHERE id = $1`,
       [npcId, shipId],
     );
-    // L'équipage vient de changer : l'horloge de survie se rebase.
-  const { rows: shipNow } = await client.query(
-    `SELECT * FROM ships WHERE id = $1`,
-    [shipId],
-  );
-  if (shipNow[0]) await rebaseShipSurvival(client, shipNow[0], Date.now());
-  await client.query('COMMIT');
+    // Materialize the old crew's rate before starting the new rate. A
+    // friendly world can then take over survival in this transaction.
+    await rebaseShipSurvival(client, ship, nowMs,{survivalServed: Boolean(ship.follow_ship_id)});
+    if (ship.hover_body_id && ship.status === 'hovering') {
+      const { rows: worlds } = await client.query(
+        'SELECT 1 FROM bodies WHERE id=$1 AND owner_id=$2', [ship.hover_body_id, playerId],
+      );
+      if (worlds[0]) await recomputePlanetRates(client, ship.hover_body_id, nowMs);
+    }
+    await client.query('COMMIT');
   } catch (err) {
     await client.query('ROLLBACK').catch(() => undefined);
     throw err;

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P2 “Industry”/“Efficiency engine” and §P2.pop; docs/GAME_BOOK.md §9/§10; docs/DESIGN_GUIDE.md §3.2-v2/§3.3/§3.3b/§3.4/§6. */
 /**
  * Cœur de production — DG §3.3/§3.3b/§3.4/§6, GB §9/§10.
@@ -96,7 +97,7 @@ export interface RatesInput {
    * Besoins de SURVIE des équipages du propriétaire en survol (GB §7,
    * DG §3.5 — 0.01 T/j/tête sur les familles food et water).
    */
-  hoverSurvivalNeeds?: { food: number; water: number };
+  hoverSurvivalNeeds?: { food: number; water: number; oxygen?:number };
   /** Acier de RÉPARATION des coques à quai (DG §8.7) — T/jour. */
   repairSteelNeeds?: number;
 }
@@ -114,7 +115,7 @@ export interface RatesResult {
   /** Drain de loitering SERVI par le stock, par fuel_x (T/jour). */
   hoverConsumption: Partial<Record<ResourceId, number>>;
   /** Survie d'équipage en survol SERVIE par le stock (T/jour). */
-  hoverSurvivalConsumption: { food: number; water: number };
+  hoverSurvivalConsumption: { food: number; water: number; oxygen:number };
   /** Acier de réparation SERVI par le stock (T/jour). */
   repairSteelConsumption: number;
   /** Utilisation du stockage total au moment du calcul. */
@@ -351,17 +352,30 @@ export function computeRates(input: RatesInput): RatesResult {
   const hoverConsumption: Partial<Record<ResourceId, number>> = {};
   for (const [res, need] of Object.entries(input.hoverFuelNeeds ?? {})) {
     if ((need ?? 0) <= EMPTY) continue;
-    hoverConsumption[res as ResourceId] = consumeFamily(
-      [res as ResourceId],
-      need as number,
-    );
+    const fuel=res as ResourceId;
+    const before=stockRates[fuel]??0;
+    const taken=consumeFamily([fuel],need as number);
+    const enough=taken>=(need??0)-1e-9;
+    if(!enough)stockRates[fuel]=before;
+    hoverConsumption[fuel]=enough?taken:0;
   }
   // Survie des équipages en survol (GB §7) : APRÈS la population (priorité
   // canon), mêmes familles que la survie au sol.
+  const beforeRations={...stockRates};
   const hoverSurvivalConsumption = {
     food: consumeFamily(FOOD_RESOURCES, input.hoverSurvivalNeeds?.food ?? 0),
     water: consumeFamily(['water'], input.hoverSurvivalNeeds?.water ?? 0),
+    oxygen: consumeFamily(['oxygen'],input.hoverSurvivalNeeds?.oxygen??0),
   };
+  if((['food','water','oxygen'] as const).some(key=>
+    hoverSurvivalConsumption[key]+1e-9<(input.hoverSurvivalNeeds?.[key]??0))){
+    Object.assign(hoverSurvivalConsumption,{food:0,water:0,oxygen:0});
+    for(const key of [...FOOD_RESOURCES,'water','oxygen'] as const){
+      const prev=beforeRations[key];
+      if(prev===undefined)delete stockRates[key];
+      else stockRates[key]=prev;
+    }
+  }
   // Acier de réparation des coques à quai (DG §8.7) — même règle.
   // W9g : payable en steel LÉGER OU LOURD (léger d'abord ; le lourd
   // couvre le manque au barème dense 0,05 T/HP). La consommation est

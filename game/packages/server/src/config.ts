@@ -19,6 +19,8 @@ if (existsSync(envFile)) {
 }
 
 const schema = z.object({
+  /** @spec docs/BACKLOG.md#O6 | docs/DIPLOMACY.md §8 */
+  ATG_OPENING_INDEX: z.coerce.number().int().nonnegative().safe().default(0),
   DATABASE_URL: z
     .string()
     .url()

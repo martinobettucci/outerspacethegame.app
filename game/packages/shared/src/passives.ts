@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §12 | docs/DESIGN_GUIDE.md §8.1–8.4 | docs/OVERHAUL.md §O6.5 | docs/DAT.md §14 */
+import { UPGRADE_EFFECTS } from './ships.js';
 /** @spec All declarations and algorithms in this file implement: docs/GEAR_CATALOG.md §1; JOURNAL 2026-07-22 (« go pour tout »). */
 /**
  * W9d — effets des accessoires PASSIFS (chiffres [TUNE] jusqu'au tour
@@ -7,10 +9,7 @@
  * la fabrication).
  */
 
-function grade(
-  accessories: readonly string[],
-  key: string,
-): 0 | 1 | 2 {
+function grade(accessories: readonly string[], key: string): 0 | 1 | 2 {
   if (accessories.includes(`${key}_enhanced`)) return 2;
   if (accessories.includes(key)) return 1;
   return 0;
@@ -108,10 +107,7 @@ export function solarSailFreeHoverPc(accessories: readonly string[]): number {
 }
 
 /** escape_thrusters : fraction d'alarme d'auto-fuite (base 0,25). */
-export function fleeAlarmFraction(
-  accessories: readonly string[],
-  baseFraction: number,
-): number {
+export function fleeAlarmFraction(accessories: readonly string[], baseFraction: number): number {
   return [baseFraction, 0.4, 0.5][grade(accessories, 'escape_thrusters')]!;
 }
 
@@ -126,30 +122,29 @@ export const LOAD_BURN_PENALTY = 0.5;
 
 /**
  * Pénalité de CHARGE (DG §8.2 — livrée avec W9d) : loadFrac =
- * conteneurs utilisés / conteneurs. speedEff = v×(1 − 0,15×f×mult),
+ * conteneurs utilisés / conteneurs + surcharge de blindage. speedEff = v×(1 − 0,15×f×mult),
  * burnEff = b×(1 + 0,5×f×mult) — trim_vanes divise la pénalité.
  */
 export function loadFracPenalty(
   usedContainers: number,
   totalContainers: number,
   accessories: readonly string[],
-): { speedMult: number; burnMult: number; loadFrac: number } {
-  const f =
-    totalContainers > 0
-      ? Math.min(1, Math.max(0, usedContainers / totalContainers))
-      : 0;
+  armor?: number,
+): { speedMult: number; burnMult: number; loadFrac: number; hold: number; weight: number } {
+  const hold = totalContainers > 0 ? Math.min(1, Math.max(0, usedContainers / totalContainers)) : 0;
+  const weight = UPGRADE_EFFECTS.armor.weightAdd[(armor ?? 1) - 2] ?? 0;
+  const f = hold + weight;
   const mult = loadPenaltyMult(accessories);
   return {
     loadFrac: f,
+    hold,
+    weight,
     speedMult: 1 - LOAD_SPEED_PENALTY * f * mult,
     burnMult: 1 + LOAD_BURN_PENALTY * f * mult,
   };
 }
 
 /** W9d cargo_netting : conteneurs EFFECTIFS d'une coque. */
-export function effectiveContainers(
-  baseContainers: number,
-  accessories: readonly string[],
-): number {
+export function effectiveContainers(baseContainers: number, accessories: readonly string[]): number {
   return baseContainers + containerBonus(accessories);
 }

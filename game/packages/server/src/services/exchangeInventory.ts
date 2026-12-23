@@ -1,0 +1,345 @@
+/** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1–§5 | docs/DESIGN_GUIDE.md §4.1, §6, §11.3–§12 */
+import {
+  ALL_TECH_KEYS, AUCTION_RELIST_HOURS, BUILDINGS, FREE_GROUND_BUFFER, GEAR, HULLS,
+  RARITY_TIER_INDEX, ROLE_TO_ARCHETYPE, WAREHOUSE_L1_CAPACITY, WAREHOUSE_LEVEL_MULT,
+  censusValue, effectiveMask, exchangeDeadline, listingBond, podPrices, totalFuelUnits, unitBuildCost,
+  type Archetype, type BuildingKey, type CostBundle, type ExchangeAsset, type ExchangeAssetKind,
+  type ExchangeLot, type HullCategory, type HullSize, type NpcRole, type ResourceBundle,
+  type UnitKey, type VehicleSize,
+} from '@atg/shared';
+import type pg from 'pg';
+import { config } from '../config.js';
+import { assertOffSiege, assertWorldTransferable, titleRestriction, worldTitle } from './combatRules.js';
+import {
+  censusTotals, exchangeTransaction, forbidden, hullView, iso, missing, ms, ownWorld, unavailable,
+  type Reader, type Row,
+} from './exchangeBase.js';
+
+async function assertUnlisted(c: Reader, kind: ExchangeAssetKind, assetId: string) {
+  const { rowCount } = await c.query(
+    "SELECT 1 FROM exchange_listings WHERE asset_kind=$1 AND asset_id=$2 AND status='open'",
+    [kind, assetId],
+  );
+  if (rowCount) unavailable('This asset is committed to a sale. Withdraw the listing first.');
+}
+
+export const assertShipUnlisted = (c: Reader, shipId: string) => assertUnlisted(c, 'ship', shipId);
+export const assertUnitUnlisted = (c: Reader, unitId: string) => assertUnlisted(c, 'unit', unitId);
+
+export async function assertWarehouseClosable(c: Reader, warehouseId: string) {
+  const { rowCount } = await c.query(
+    "SELECT 1 FROM exchange_listings WHERE warehouse_id=$1 AND status='open'", [warehouseId],
+  );
+  if (rowCount) unavailable('Withdraw the displayed listings before closing this warehouse.');
+}
+
+/** Requires a title transfer at this world, in addition to the launcher's owner check. */
+export async function canLaunchPurchase(c: Reader, id: string, playerId: string, bodyId: string) {
+  const { rowCount } = await c.query(
+    `SELECT 1 FROM exchange_listings
+     WHERE status='sold' AND asset_id=$1 AND winner_id=$2 AND body_id=$3
+     UNION ALL SELECT 1 FROM trades WHERE slot_index=-2 AND trader=$2 AND body_id=$3
+       AND got_resource IN ('ship:'||($1::uuid)::text, 'unit:'||($1::uuid)::text) LIMIT 1`,
+    [id, playerId, bodyId],
+  );
+  return !!rowCount;
+}
+
+export async function activeWarehouses(c: Reader, bodyId: string) {
+  const { rows } = await c.query(
+    `SELECT id,level,tile_index,COALESCE(config->>'visibility'='public',false) AS public
+     FROM buildings WHERE body_id=$1 AND key='warehouse' AND status='active'
+     ORDER BY tile_index,id`, [bodyId],
+  );
+  return rows.map((r) => ({
+    id: String(r.id), level: Number(r.level), public: Boolean(r.public),
+    name: `Warehouse ${Number(r.tile_index) + 1} · L${r.level}`,
+  }));
+}
+
+/** A visitor only sees display stock. A stored guest hull never belongs to the host. */
+export async function warehouseAssets(
+  c: pg.PoolClient, world: Row, viewer: string, nowMs: number, lock = false,
+): Promise<ExchangeAsset[]> {
+  const own = viewer === world.owner_id;
+  const args = [world.id, world.owner_id];
+  const rooms = await activeWarehouses(c, world.id);
+  const open = new Set(rooms.filter((w) => w.public).map((w) => w.id));
+  const lockSql = lock ? ' FOR UPDATE' : '';
+  const { rows: items } = await c.query(
+    `SELECT * FROM planet_items WHERE body_id=$1 ORDER BY item_key,id${lockSql}`, [world.id],
+  );
+  const { rows: ships } = await c.query(
+    `SELECT s.*,
+       EXISTS (SELECT 1 FROM events e WHERE e.kind='ship_retrieved' AND e.processed_at IS NULL
+               AND e.payload->>'shipId'=s.id::text) AS launching,
+       (SELECT count(*)::int FROM npcs n WHERE n.bound_host_type='ship' AND n.bound_host_id=s.id) AS crew,
+       (SELECT max(n.account_bound_until) FROM npcs n
+          WHERE n.bound_host_type='ship' AND n.bound_host_id=s.id) AS bound_until
+     FROM ships s WHERE s.docked_body_id=$1 AND s.owner_id=$2 AND s.status='warehoused'
+       AND s.hull_category IN ('cargo','civil','combat') AND s.crusader_stock IS NULL
+     ORDER BY s.name,s.id${lockSql}`, args,
+  );
+  const { rows: units } = await c.query(
+    `SELECT * FROM ground_units WHERE body_id=$1 AND owner_id=$2 AND status='stored'
+     ORDER BY unit_key,level,id${lockSql}`, args,
+  );
+  const assets: ExchangeAsset[] = [];
+  function add(row: Row, lot: ExchangeLot, blocked: string | null = null) {
+    const visible = open.has(row.warehouse_id);
+    if (!own && (!visible || blocked)) return;
+    assets.push({
+      ...lot, public: visible, warehouseId: row.warehouse_id,
+      blocked: blocked ?? (visible ? null : 'Move this reserve to an active public warehouse.'),
+      bond: 0, relistAt: null,
+    });
+  }
+  for (const item of items) {
+    if (!Object.hasOwn(GEAR, item.item_key)) continue;
+    add(item, { kind: 'item', id: item.id, key: item.item_key, name: item.item_key.replaceAll('_', ' ') });
+  }
+  for (const ship of ships) {
+    const key = `${ship.hull_category}_${ship.hull_size}` as `${HullCategory}_${HullSize}`;
+    const equipment = [...(ship.accessories ?? [])] as string[];
+    for (const [family, level] of Object.entries(ship.upgrades ?? {})) {
+      if (Number(level) > 1) equipment.push(`${family}_l${level}`);
+    }
+    const blocked = ship.launching || ship.installing_item || ship.morphing_shield
+      ? 'Wait for the current operation to finish.'
+      : (ship.settlers > 0 || ship.vehicle_containers > 0 || ship.item_cargo?.length ||
+          Object.values(ship.cargo ?? {}).some((n) => Number(n) > 0))
+        ? 'Unload the hold and disembark settlers before sale.'
+        : ship.bound_until && ms(ship.bound_until) > nowMs
+          ? 'A crew member is still account-bound.'
+          : null;
+    add(ship, {
+      kind: 'ship', id: ship.id, key, name: ship.name, size: ship.hull_size,
+      crew: ship.crew, hull: hullView(ship), hp: ship.hull_hp ?? HULLS[key]?.armorHp,
+      fuel: totalFuelUnits(ship.fuel ?? {}), equipment,
+    }, blocked);
+  }
+  for (const u of units) {
+    add(u, { kind: 'unit', id: u.id, key: u.unit_key, name: u.unit_key.replaceAll('_', ' '),
+      size: u.size, hp: Number(u.hp), level: Number(u.level) });
+  }
+  if (!assets.length) return assets;
+  const { rows: listed } = await c.query(
+    "SELECT asset_id FROM exchange_listings WHERE body_id=$1 AND status='open'", [world.id],
+  );
+  const taken = new Set(listed.map((r) => r.asset_id));
+  return assets.filter((a) => !taken.has(a.id));
+}
+
+async function ensureRoom(
+  c: pg.PoolClient, bodyId: string, warehouseId: string | null, level: number, size: VehicleSize | 'items',
+) {
+  const cap = warehouseId
+    ? WAREHOUSE_L1_CAPACITY[size] * (WAREHOUSE_LEVEL_MULT[level - 1] ?? 0)
+    : FREE_GROUND_BUFFER[size];
+  const { rows: [used] } = size === 'items'
+    ? await c.query(
+      `SELECT ((SELECT count(*) FROM planet_items WHERE body_id=$1
+           AND warehouse_id IS NOT DISTINCT FROM $2::uuid) +
+        (SELECT count(*) FROM exchange_listings WHERE body_id=$1 AND status='open'
+           AND asset_kind='item' AND warehouse_id IS NOT DISTINCT FROM $2::uuid))::int AS n`, [bodyId, warehouseId],
+    )
+    : await c.query(
+      `SELECT (
+        (SELECT count(*) FROM ships WHERE docked_body_id=$1 AND status='warehoused'
+          AND warehouse_id IS NOT DISTINCT FROM $2::uuid AND hull_size=$3) +
+        (SELECT count(*) FROM ground_units WHERE body_id=$1 AND status IN ('stored','installing','returning')
+          AND warehouse_id IS NOT DISTINCT FROM $2::uuid AND size=$3)
+       )::int AS n`, [bodyId, warehouseId, size],
+    );
+  if (Number(used.n) >= cap) unavailable('There is no matching space in the selected reserve.');
+}
+
+export function assignDisplay(
+  pool: pg.Pool, playerId: string,
+  input: { bodyId: string; kind: 'ship' | 'unit' | 'item'; assetId: string; warehouseId: string | null },
+  nowMs = Date.now(),
+) {
+  return exchangeTransaction(pool, async (c) => {
+    const world = await ownWorld(c, input.bodyId, playerId);
+    await assertOffSiege(c, world.id);
+    const rooms = await activeWarehouses(c, world.id);
+    const dest = rooms.find((w) => w.id === input.warehouseId);
+    if (input.warehouseId && !dest) forbidden('Choose an active warehouse on this world.');
+    const assets = await warehouseAssets(c, world, playerId, nowMs, true);
+    const asset = assets.find((a) => a.id === input.assetId && a.kind === input.kind);
+    if (!asset) missing('The object is no longer in this reserve.');
+    if (asset.warehouseId === input.warehouseId) unavailable('This object is already there.');
+    await ensureRoom(c, world.id, input.warehouseId, dest?.level ?? 0, asset.size ?? 'items');
+    const table = input.kind === 'item' ? 'planet_items' : input.kind === 'unit' ? 'ground_units' : 'ships';
+    await c.query(`UPDATE ${table} SET warehouse_id=$2 WHERE id=$1`, [input.assetId, input.warehouseId]);
+    return { public: dest?.public ?? false };
+  });
+}
+
+/** Only unassigned personnel may enter escrow. Crew cannot be used to launder a bind. */
+export async function releaseSaleCrew(c: pg.PoolClient, shipId: string, seller: string, nowMs: number) {
+  const { rows } = await c.query(
+    "SELECT * FROM npcs WHERE bound_host_type='ship' AND bound_host_id=$1 ORDER BY id FOR UPDATE",
+    [shipId],
+  );
+  if (rows.some((r) => r.owner_id !== seller || (r.account_bound_until && ms(r.account_bound_until) > nowMs))) {
+    forbidden('A crew member is still account-bound.');
+  }
+  await c.query(
+    `UPDATE npcs SET bound_host_type=NULL,bound_host_id=NULL
+     WHERE bound_host_type='ship' AND bound_host_id=$1`, [shipId],
+  );
+}
+
+export async function worldLot(
+  c: pg.PoolClient, world: Row, seller: string, nowMs: number, lock = false,
+): Promise<ExchangeAsset> {
+  const { rows: governors } = await c.query(
+    `SELECT role,account_bound_until FROM npcs
+     WHERE bound_host_type='planet' AND bound_host_id=$1 ORDER BY id${lock ? ' FOR UPDATE' : ''}`, [world.id],
+  );
+  const { rows: [temp] } = await c.query(
+    `SELECT p.politics FROM ships s JOIN players p ON p.id=s.owner_id
+     WHERE s.owner_id=$1 AND s.hull_category='personal' AND s.status='docked' AND s.docked_body_id=$2`,
+    [seller, world.id],
+  );
+  const { rows: deposits } = await c.query(
+    'SELECT resource FROM deposits WHERE body_id=$1 ORDER BY resource', [world.id],
+  );
+  const permanent: Archetype[] = governors.map((g) => ROLE_TO_ARCHETYPE[g.role as NpcRole]);
+  const effective = effectiveMask(temp ? [...permanent, temp.politics] : permanent);
+  const { rows: [bound] } = await c.query(
+    `SELECT 1 FROM npcs n JOIN buildings b ON b.id=n.bound_host_id
+     WHERE b.body_id=$1 AND n.bound_host_type='building' AND n.account_bound_until>$2 LIMIT 1`,
+    [world.id, new Date(nowMs)],
+  );
+  if (lock) await assertWorldTransferable(c, world.id, nowMs);
+  const title = await worldTitle(c, world.id);
+  let blocked = titleRestriction(title, nowMs);
+  if (!blocked && (title?.worlds ?? 0) <= 1) blocked = 'Keep at least one inhabited world.';
+  if (world.owner_id !== seller) forbidden('Only the current owner can list a world.');
+  if (bound || governors.some((g) => g.account_bound_until && ms(g.account_bound_until) > nowMs)) {
+    blocked = 'A member of this government is still account-bound.';
+  }
+  if (world.account_bound_until && ms(world.account_bound_until) > nowMs) {
+    blocked = 'This planet is still account-bound.';
+  }
+  if (lock && blocked) forbidden(blocked);
+  return {
+    id: world.id, name: world.name, kind: 'planet', key: world.climate, size: world.size,
+    bond: 0, relistAt: null, blocked,
+    planet: {
+      tiles: Number(world.tiles), deposits: deposits.map((r) => r.resource),
+      governors: permanent, temporary: temp?.politics ?? null,
+      allowed: [...effective], denied: ALL_TECH_KEYS.filter((key) => !effective.has(key)),
+      permanentAllowed: [...effectiveMask(permanent)],
+    },
+  };
+}
+
+function itemAppraisal(key: string, totals: ResourceBundle) {
+  return censusValue(GEAR[key]?.fabricationCost ?? {}, totals);
+}
+
+async function appraise(c: pg.PoolClient, asset: ExchangeAsset, totals: ResourceBundle): Promise<number> {
+  switch (asset.kind) {
+    case 'item': return itemAppraisal(asset.key, totals);
+    case 'unit': return censusValue(unitBuildCost(asset.key as UnitKey, asset.level!), totals);
+    case 'ship': {
+      const hull = HULLS[asset.key as keyof typeof HULLS];
+      return censusValue(hull.buildCost, totals) + (asset.equipment ?? []).reduce(
+        (sum, key) => sum + itemAppraisal(key, totals), 0);
+    }
+    case 'npc': return podPrices(totals).fuel_cells * RARITY_TIER_INDEX[asset.npc!.rarity];
+    case 'planet': {
+      const { rows: buildings } = await c.query(
+        'SELECT key,level FROM buildings WHERE body_id=$1 ORDER BY id', [asset.id],
+      );
+      const { rows: stocks } = await c.query(
+        'SELECT resource,amount_t FROM planet_stock WHERE body_id=$1 ORDER BY resource', [asset.id],
+      );
+      const costs: CostBundle[] = [Object.fromEntries(stocks.map((row) =>
+        [row.resource, Math.max(0, Number(row.amount_t))]))];
+      for (const row of buildings) {
+        const definition = BUILDINGS[row.key as BuildingKey];
+        if (definition) costs.push(definition.placementCost, ...definition.levelUpCost.slice(0, row.level - 1));
+      }
+      return costs.reduce((sum, cost) => sum + censusValue(cost, totals), asset.planet!.tiles);
+    }
+  }
+}
+
+export async function saleAssets(
+  c: pg.PoolClient, world: Row, ownerId: string, nowMs: number,
+  selected?: { kind: ExchangeAssetKind; assetId: string },
+): Promise<ExchangeAsset[]> {
+  const assets: ExchangeAsset[] = [];
+  if (!selected || ['item','ship','unit'].includes(selected.kind)) {
+    assets.push(...await warehouseAssets(c, world, ownerId, nowMs, !!selected));
+  }
+  if (!selected || selected.kind === 'npc') {
+    const { rows } = await c.query(
+      `SELECT * FROM npcs WHERE owner_id=$1 AND bound_host_type IS NULL ORDER BY id${selected ? ' FOR UPDATE' : ''}`,
+      [ownerId],
+    );
+    for (const row of rows) {
+      assets.push({
+        kind: 'npc', key: row.role, id: row.id, name: row.role, bond: 0, relistAt: null,
+        blocked: row.account_bound_until && ms(row.account_bound_until) > nowMs
+          ? 'This character is still account-bound.' : null,
+        npc: { role: row.role, people: row.people, rarity: row.rarity, rolls: row.stat_rolls },
+      });
+    }
+  }
+  if (!selected || selected.kind === 'planet') {
+    const { rows } = await c.query(
+      `SELECT * FROM bodies WHERE owner_id=$1 AND body_type='planet'
+       AND ($2::uuid IS NULL OR id=$2) ORDER BY id`, [ownerId, selected?.assetId ?? null],
+    );
+    for (const row of rows) assets.push(await worldLot(c, row, ownerId, nowMs, !!selected));
+  }
+  const visible = assets.filter((a) => !selected || (a.kind === selected.kind && a.id === selected.assetId));
+  if (!visible.length) return [];
+  const { rows: previous } = await c.query(
+    `SELECT asset_id,bool_or(status='open') AS listed,max(closed_at) AS closed_at
+     FROM exchange_listings WHERE asset_id=ANY($1::uuid[]) GROUP BY asset_id`,
+    [visible.map((a) => a.id)],
+  );
+  const history = new Map(previous.map((r) => [r.asset_id, r]));
+  const totals = await censusTotals(c);
+  const available: ExchangeAsset[] = [];
+  for (const asset of visible) {
+    const prior = history.get(asset.id);
+    if (prior?.listed) continue;
+    const relist = prior?.closed_at
+      ? exchangeDeadline(ms(prior.closed_at), AUCTION_RELIST_HOURS, config.TIME_SCALE) : 0;
+    asset.relistAt = relist > nowMs ? iso(relist) : null;
+    asset.bond = listingBond(await appraise(c, asset, totals));
+    available.push(asset);
+  }
+  return available;
+}
+
+/** A title changes in its actual berth. Release crew before the hull changes hands. */
+export async function transferStoredVehicle(
+  c: pg.PoolClient, bodyId: string, kind: 'unit' | 'ship', assetId: string,
+  seller: string, buyer: string, nowMs: number,
+) {
+  await assertOffSiege(c, bodyId);
+  if (kind === 'ship') {
+    await releaseSaleCrew(c, assetId, seller, nowMs);
+    const { rowCount } = await c.query(
+      `UPDATE ships SET owner_id=$4,auto_trade='[]',follow_ship_id=NULL
+       WHERE id=$1 AND docked_body_id=$2 AND owner_id=$3 AND status='warehoused'`,
+      [assetId, bodyId, seller, buyer],
+    );
+    if (!rowCount) unavailable('That vessel is no longer in storage.');
+  } else {
+    const { rowCount } = await c.query(
+      `UPDATE ground_units SET owner_id=$4,posture='respond',priority='focus'
+       WHERE id=$1 AND body_id=$2 AND owner_id=$3 AND status='stored'`,
+      [assetId, bodyId, seller, buyer],
+    );
+    if (!rowCount) unavailable('That unit is no longer in storage.');
+  }
+}

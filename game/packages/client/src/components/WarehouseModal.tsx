@@ -1,9 +1,16 @@
+import { TicketFooter } from './Machining';
+import type {ItemTicket} from '@atg/shared';
+/** @spec docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.6–§14.7 | docs/OVERHAUL.md §O6.7 | docs/MANUAL_PLAN.md §6 */
+/** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.7 | docs/MASTER_PLAN.md §W7 | docs/COMBAT.md §6 | docs/DESIGN_GUIDE.md §5 */
+/** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P0.3 “Icon-first command deck” and §P2 “Warehouse”; docs/GAME_BOOK.md §9; docs/DESIGN_GUIDE.md §6; docs/DESIGN_SYSTEM_APP.md §5.1/§8/§9. */
 import { useMemo, useState } from 'react';
 import { Boxes, Rocket, Trash2, Warehouse, X } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import { GEAR, type ItemSlot } from '@atg/shared';
-import type { PlanetDocks } from '../api.js';
+import { ObjectStage } from '../scenes/three/VesselStage';
+import { COLONIZER_ITEM_KEY } from '@atg/shared';
+import type { PlanetDetail,PlanetDocks } from '../api.js';
 import { EmptyGridCell, ItemTile, ResourceCost, displayKey } from './InventoryVisuals.tsx';
 import { useDialogFocus } from './useDialogFocus.ts';
 import '../styles/command-deck.css';
@@ -20,6 +27,7 @@ const SLOT_FAMILIES: readonly ItemSlot[] = [
 
 export function WarehouseModal({
   warehouseLevel,
+  colony,
   items,
   capacity,
   fabricating,
@@ -29,9 +37,10 @@ export function WarehouseModal({
   onClose,
 }: {
   warehouseLevel: number;
+  colony?:PlanetDetail['colony'];
   items: { itemKey: string; count: number }[];
   capacity: number;
-  fabricating: { itemKey: string; completesAt: string }[];
+  fabricating: ItemTicket[];
   vehicles: {
     capacity: Record<'s' | 'm' | 'l', number>;
     stored: Record<'s' | 'm' | 'l', number>;
@@ -40,11 +49,16 @@ export function WarehouseModal({
   onDisassemble?: (itemKey: string) => Promise<void> | void;
   onClose: () => void;
 }) {
-  const dialogRef = useDialogFocus(onClose);
+  const dialogRef = useDialogFocus(()=>{
+    if(confirmTrash)setConfirmTrash(false);
+    else if(selectedItem)setSelectedItem(null);
+    else onClose();
+  });
   const [selectedItem, setSelectedItem] = useState<string | null>(items[0]?.itemKey ?? null);
   const [confirmTrash, setConfirmTrash] = useState(false);
   const used = items.reduce((sum, item) => sum + item.count, 0);
-  const selected = selectedItem ? GEAR[selectedItem] : null;
+  const held=items.find(item=>item.itemKey===selectedItem);
+  const selected = selectedItem && held ? GEAR[selectedItem] : null;
   const itemsByFamily = useMemo(
     () =>
       Object.fromEntries(
@@ -133,12 +147,12 @@ export function WarehouseModal({
                   <strong>{fabricating.length} active</strong>
                 </header>
                 <div className="cmd-cell-grid cmd-cell-grid--queue">
-                  {fabricating.map((item, index) => (
+                  {fabricating.map((item) => (
                     <ItemTile
-                      key={`${item.itemKey}:${item.completesAt}:${index}`}
+                      key={item.id}
                       itemKey={item.itemKey}
                       state="fabricating"
-                      footer={<small className="cmd-item-eta">ETA {new Date(item.completesAt).toLocaleTimeString('en-US')}</small>}
+                      footer={<TicketFooter ticket={item}/>}
                     />
                   ))}
                 </div>
@@ -184,20 +198,22 @@ export function WarehouseModal({
             <span className="ls-panel-kicker">Selected object</span>
             {selectedItem && selected ? (
               <>
-                <ItemTile itemKey={selectedItem} count={items.find((item) => item.itemKey === selectedItem)?.count} />
-                <h3>{displayKey(selectedItem)}</h3>
+                <ObjectStage name={displayKey(selectedItem)} stockKey={selectedItem}/>
+                <h3>{displayKey(selectedItem)} × {held?.count}</h3>
                 <dl>
                   <div><dt>Class</dt><dd>{selected.kind}</dd></div>
                   <div><dt>Slot family</dt><dd>{selected.slot}</dd></div>
                   <div><dt>Fabricator</dt><dd>{displayKey(selected.fabricator)}</dd></div>
-                  <div><dt>Install time</dt><dd>{selected.installHours} h</dd></div>
+                  {selected.freightOnly?<div><dt>Use</dt><dd>Freight</dd></div>:
+                  <div><dt>Install time</dt><dd>{selected.installHours} h</dd></div>}
                 </dl>
                 <p>{selected.note}</p>
                 <div>
                   <small>Fabrication matter</small>
-                  <ResourceCost cost={selected.fabricationCost} size={21} />
+                  {selectedItem===COLONIZER_ITEM_KEY&&!colony?<p>Consult the spaceport on the producing world.</p>:
+                  <ResourceCost cost={selectedItem===COLONIZER_ITEM_KEY&&colony?colony.cost:selected.fabricationCost} size={21}/>}
                 </div>
-                {onDisassemble && (
+                {onDisassemble && selectedItem!==COLONIZER_ITEM_KEY && (
                   <button
                     type="button"
                     className="ls-button ls-button--danger ls-button--block"

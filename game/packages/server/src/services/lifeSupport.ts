@@ -1,0 +1,158 @@
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §12 | docs/DESIGN_GUIDE.md §8.1–8.4 | docs/OVERHAUL.md §O6.5 | docs/DAT.md §14 */
+import {
+  insideServiceRange,
+  reserveGauge,
+  isExchangeResource,
+  validExchangeQuantity,
+  SERVICE_POSITIONS,
+  type ResourceId,
+} from '@atg/shared';
+import { spentProbe,projectReserves, rebaseShipDrain, rebaseShipSurvival, setTankBalance } from '../sim/shipDrain.js';
+import { requirePortMovement } from './diplomacyPorts.js';
+import { assertOffSiege } from './combatRules.js';
+import { exchangeTransaction, changeCargo } from './exchangeBase.js';
+import { armAutoTradeOnHover } from './hoverTrade.js';
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
+import { limitingReserve } from '@atg/shared';
+import type pg from 'pg';
+import { evalShipSurvival, survivalOverdue, type ShipRow } from '../sim/shipDrain.js';
+import { recomputePlanetRates } from '../sim/rebase.js';
+import { CommandError } from './planets.js';
+
+/** Check under the ship lock, before any mutation or cancellation. */
+export function requireLiveCrew(ship: ShipRow, nowMs: number) {
+  if (survivalOverdue(ship, nowMs)) {
+    throw new CommandError('not_available', 'Life support expired. Wait for the distress report.');
+  }
+}
+export function requireLiveProbe(ship: ShipRow, nowMs: number) {
+  if(spentProbe(ship,nowMs)) throw new CommandError('not_available','The probe has exhausted all reserves.');
+}
+
+export function requireFlightStores(ship: ShipRow, nowMs: number) {
+  requireLiveProbe(ship,nowMs);
+  if (ship.hull_category === 'personal' || ship.hull_category === 'probe') return;
+  requireLiveCrew(ship, nowMs);
+  const stores = evalShipSurvival(ship, nowMs);
+  if (limitingReserve(stores).amount <= 0)
+    throw new CommandError('not_available', 'Replenish food, water and oxygen before independent flight.');
+}
+
+/** After a berth, stasis or service change, update the original host too. */
+export async function refreshOrbit(client: pg.PoolClient, ship: ShipRow, nowMs: number) {
+  if (!ship.hover_body_id || ship.follow_ship_id || ship.status!=='hovering') return false;
+  const { rows } = await client.query('SELECT owner_id FROM bodies WHERE id=$1 FOR UPDATE', [
+    ship.hover_body_id,
+  ]);
+  if (!ship.owner_id || rows[0]?.owner_id !== ship.owner_id) return false;
+  await recomputePlanetRates(client, ship.hover_body_id, nowMs);
+  return true;
+}
+
+/** The ship row is locked before checking the line, including an incoming
+ * probe anchor. The market does not get to bypass locks on the receiver. */
+export async function requireSupplyLine(c: pg.PoolClient, ship: ShipRow, nowMs: number) {
+  await requirePortMovement(c, ship, nowMs);
+  if (
+    !SERVICE_POSITIONS.includes(ship.status) ||
+    ship.harvesting_star_id ||
+    ship.claiming_target_id ||
+    ship.transfer_target_id ||
+    ship.follow_ship_id ||
+    (await c.query('SELECT 1 FROM ships WHERE transfer_target_id=$1 LIMIT 1', [ship.id])).rowCount
+  )
+    throw new CommandError('not_available', 'Stop the ship and release its lines before resupply.');
+  if (ship.hover_body_id) await assertOffSiege(c, ship.hover_body_id);
+}
+
+/** Deliver a paid, exact amount inside the caller's transaction. No
+ * automatic substitutions. A stranded recipient restarts the idle drain. */
+export async function fillReserve(
+  c: pg.PoolClient,
+  ship: ShipRow,
+  resource: ResourceId,
+  amount: number,
+  nowMs: number,
+) {
+  await requireSupplyLine(c, ship, nowMs);
+  const {
+    rows: [staff],
+  } = await c.query(
+    "SELECT count(*)::int AS crew FROM npcs WHERE bound_host_type='ship' AND bound_host_id=$1",
+    [ship.id],
+  );
+  const gauge = reserveGauge(projectReserves(ship, staff.crew, nowMs), resource);
+  if (!gauge) throw new CommandError('not_available', 'No compatible reservoir aboard.');
+  if (
+    !validExchangeQuantity(amount) ||
+    amount > gauge.room + 1e-12 ||
+    gauge.amount + amount === gauge.amount
+  )
+    throw new CommandError('not_available', 'This transfer does not fit the receiving tank.');
+  const next = gauge.amount + amount;
+  if (gauge.slot === 'fuel') {
+    if (ship.status === 'stranded') {
+      ship.status = ship.hover_body_id ? 'hovering' : 'idle';
+      await c.query('UPDATE ships SET status=$2 WHERE id=$1', [ship.id, ship.status]);
+      await rebaseShipDrain(c, ship, nowMs, 'tank', { setUnits: next });
+    } else {
+      await setTankBalance(c, ship, nowMs, next);
+    }
+  } else {
+    await rebaseShipSurvival(c, ship, nowMs, {
+      setFoodT: gauge.slot === 'food' ? next : undefined,
+      setWaterT: gauge.slot === 'water' ? next : undefined,
+      setOxygenT: gauge.slot === 'oxygen' ? next : undefined,
+    });
+  }
+  await refreshOrbit(c, ship, nowMs);
+  if (ship.status === 'hovering' && ship.hover_body_id) await armAutoTradeOnHover(c, ship.id, nowMs);
+  return { slot: gauge.slot, after: next, capacity: gauge.capacity };
+}
+
+/** Move freight aboard this ship or a stopped friendly recipient. Body
+ * locks precede ordered hull locks. Recheck both locations after waiting. */
+export async function transferStores(
+  pool: pg.Pool,
+  owner: string,
+  fromId: string,
+  input: { shipId: string; resource: string; tons: number },
+  nowMs = Date.now(),
+) {
+  if (!isExchangeResource(input.resource) || !validExchangeQuantity(input.tons))
+    throw new CommandError('not_available', 'Choose a cargo resource and a positive amount.');
+  const resource = input.resource;
+  return exchangeTransaction(pool, async (c) => {
+    const ids = [...new Set([fromId.toLowerCase(), input.shipId.toLowerCase()])].sort();
+    const { rows: locations } = await c.query(
+      `
+      SELECT DISTINCT coalesce(docked_body_id,hover_body_id) AS berth FROM ships
+       WHERE owner_id=$1 AND id=ANY($2::uuid[])`,
+      [owner, ids],
+    );
+    const berths = locations.map((l) => l.berth).filter(Boolean);
+    if (berths.length)
+      await c.query('SELECT id FROM bodies WHERE id=ANY($1::uuid[]) ORDER BY id FOR UPDATE', [berths]);
+    const { rows: ships } = await c.query(
+      'SELECT * FROM ships WHERE owner_id=$1 AND id=ANY($2::uuid[]) ORDER BY id FOR UPDATE',
+      [owner, ids],
+    );
+    const source = ships.find((s) => s.id === fromId.toLowerCase());
+    const receiver = ships.find((s) => s.id === input.shipId.toLowerCase());
+    if (!source || !receiver) throw new CommandError('forbidden', 'Both vessels must belong to you.');
+    if (
+      ships.some(
+        (s) =>
+          (s.docked_body_id || s.hover_body_id) && !berths.includes(s.docked_body_id ?? s.hover_body_id),
+      )
+    )
+      throw new CommandError('not_available', 'Berth changed. Recheck the two ships.');
+    if (source !== receiver) await requireSupplyLine(c, source, nowMs);
+    if (!insideServiceRange(source, receiver))
+      throw new CommandError('not_available', 'Move the ships within one parsec.');
+    changeCargo(source, resource, -input.tons);
+    const delivered = await fillReserve(c, receiver, resource, input.tons, nowMs);
+    await c.query('UPDATE ships SET cargo=$2 WHERE id=$1', [source.id, source.cargo]);
+    return { ...delivered, remaining: source.cargo[resource] ?? 0 };
+  });
+}

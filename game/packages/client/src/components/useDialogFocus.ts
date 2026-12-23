@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P2.codex; CLAUDE.md §22; docs/DESIGN_SYSTEM_APP.md §6/§8. */
 import { useEffect, useRef } from 'react';
 
@@ -22,12 +23,13 @@ export function useDialogFocus(onDismiss: () => void) {
     const previous = document.activeElement as HTMLElement | null;
     const focusable = () =>
       [...dialog.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
-        (element) => !element.hasAttribute('hidden'),
+        (element) => !element.hasAttribute('hidden') && element.getClientRects().length > 0,
       );
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.preventDefault();
+        event.stopPropagation();
         dismissRef.current();
         return;
       }

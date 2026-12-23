@@ -1,0 +1,123 @@
+/** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1–§6 | docs/DESIGN_GUIDE.md §3.5, §6, §11, §18 | docs/MANUAL_PLAN.md §1–§6 | docs/DESIGN_SYSTEM.md §6–§9 | docs/DESIGN_SYSTEM_APP.md §5/§5.1/§7/§9 */
+import { useState } from 'react';
+import { Scale } from 'lucide-react';
+import { clearSealedSale, validExchangeQuantity } from '@atg/shared';
+import { CODEX_FACTS, pct } from './facts';
+import { codexEn as c } from './strings';
+import './exchange.css';
+
+const f = CODEX_FACTS.exchange;
+const text = c.exchange;
+const u = text.units;
+const labels = text.facts;
+const time = (n: number) => `${n} ${u.days}`;
+
+const rules: [string, string | number][] = [
+  [labels.shield, `${f.receiptLimitT} ${u.tonnes}`],
+  [labels.age, time(f.protectionDays)],
+  [labels.starter, time(f.starterBindDays)],
+  [labels.slots, Object.values(f.slots).join(' / ')],
+  [labels.reprice, `${f.priceIntervalMs / 1000} ${u.seconds}`],
+  [labels.proposal, f.proposalPerItem],
+  [labels.daily, f.proposalDaily],
+  [labels.expiry, `${f.proposalHours} ${u.hours}`],
+  [labels.minimum, `${f.seedMinimumT} ${u.tonnes}`],
+  [labels.provider, `${f.providerBp} / ${f.upgradedProviderBp} ${u.bp}`],
+  [labels.house, `${f.houseBp} ${u.bp}`],
+  [labels.casino, pct(f.casinoBonus)],
+  [labels.district, pct(f.commerceBonus)],
+  [labels.hover, f.hoverRules],
+  [labels.ceiling, `×${f.hoverMultiplier}`],
+  [labels.bond, pct(f.bondRate)],
+  [labels.upgrade, `L${f.biddingLevel}`],
+  [labels.duration, `${f.biddingHours.join(' / ')} ${u.duration}`],
+  [labels.bump, pct(f.secondBump)],
+  [labels.relist, `${f.relistHours} ${u.duration}`],
+  [labels.pod, time(f.podAgeDays)],
+  [labels.opens, f.podDaily],
+  [labels.lock, time(f.podBindDays)],
+  [labels.trim, pct(f.podTrim)],
+  [labels.base, `${f.podBaseT} / ${f.podFloorT} ${u.tonnes}`],
+  [labels.exponent, f.podExponent],
+];
+
+const fmt = new Intl.NumberFormat('en-US', { maximumFractionDigits: 8 });
+export function exampleSale(reserveT: number, early: number, late: number) {
+  if (![reserveT, early, late].every(validExchangeQuantity) || Math.min(early, late) < reserveT) return null;
+  const result = clearSealedSale(reserveT, [
+    { playerId: 'earlier', maxT: early, placedAtMs: 0 },
+    { playerId: 'later', maxT: late, placedAtMs: 1 },
+  ]);
+  const unused = result.refunds.find((r) => r.playerId === result.winnerId)?.tons ?? 0;
+  return { earlier: result.winnerId === 'earlier', price: fmt.format(result.priceT), unused: fmt.format(unused) };
+}
+
+/** A local calculation only. No account data or privileged market book is read. */
+function SealedCalculator() {
+  const [values, setValues] = useState(['', '', '']);
+  const result = exampleSale(Number(values[0]), Number(values[1]), Number(values[2]));
+  return <fieldset className="ls-book-sale">
+    <legend>{text.exampleTitle}</legend>
+    <p>{text.exampleLead}</p>
+    <div>{[text.reserve, text.earlier, text.later].map((label, index) => <label key={label}>
+      <span>{label}</span>
+      <input type="number" step="any" min={f.minOrderT} max={f.maxOrderT} inputMode="decimal" autoComplete="off"
+        value={values[index]} onChange={(e) => {
+          const value = e.target.value;
+          setValues((prior) => prior.map((v, i) => i === index ? value : v));
+        }} />
+    </label>)}</div>
+    <output aria-live="polite">
+      {result ? <>
+        <strong>{result.earlier ? text.first : text.second}</strong>
+        <span>{text.price} · {result.price} {u.tonnes}</span>
+        <span>{text.unused} · {result.unused} {u.tonnes}</span>
+      </> : values.every(Boolean) && text.invalid}
+    </output>
+  </fieldset>;
+}
+
+function ExchangeBody() {
+  return <div className="ls-book-exchange">
+    <p>{text.lead}</p>
+    <p className="ls-codex-warn">{text.protection}</p>
+    <h4>{text.trading}</h4>
+    <p>{text.pairs}</p>
+    <p>{text.terms}</p>
+    <p>{text.pools}</p>
+    <p>{text.shares}</p>
+    <h4>{text.stocks}</h4>
+    <p>{text.hospitality}</p>
+    <p>{text.hover}</p>
+    <p>{text.warehouse}</p>
+    <p>{text.barter}</p>
+    <h4>{text.selling}</h4>
+    <p>{text.listing}</p>
+    <p>{text.world}</p>
+    <p>{text.auction}</p>
+    <p>{text.pricing}</p>
+    <SealedCalculator />
+    <h4>{text.pickup}</h4>
+    <p>{text.claims}</p>
+    <p>{text.vehicles}</p>
+    <h4>{text.census}</h4>
+    <p>{text.pods}</p>
+    <details className="ls-codex-exact">
+      <summary>{c.exactRuleToggle}</summary>
+      <div className="ls-codex-exact__body">
+        <p>{labels.poolRule}</p>
+        <p>{labels.appraisal}</p>
+        <p>{labels.podRule}</p>
+        <ul className="ls-codex-facts">
+          {rules.map(([label, value]) => <li className="ls-codex-fact" key={label}>
+            <span>{label}</span><strong>{value}</strong>
+          </li>)}
+        </ul>
+      </div>
+    </details>
+  </div>;
+}
+
+export const ExchangeCodexSection = {
+  id: 'exchange', title: text.title, icon: <Scale size={16} aria-hidden />, Body: ExchangeBody,
+} as const;

@@ -1,3 +1,6 @@
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §12 | docs/DESIGN_GUIDE.md §8.1–8.4 | docs/OVERHAUL.md §O6.5 | docs/DAT.md §14 */
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
+/** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/§O6.2 | docs/DAT.md §14 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §1/§19 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P2 “Industry”/“Efficiency engine” and §P2.pop; docs/GAME_BOOK.md §9/§10; docs/DESIGN_GUIDE.md §3.2-v2/§3.3/§3.3b/§3.4/§6. */
 /**
  * Rebase d'une planète : matérialise stocks & gisements, recalcule les
@@ -14,7 +17,7 @@ import {
   efficiency,
   GAME_DAY_SECONDS,
   governanceMultiplier,
-  hoverIdleFuelUPerDay,
+  OXYGEN_RATION_RATIO,
   isAmmSlot,
   medicineWeightedHeads,
   type PlanetSize,
@@ -25,20 +28,19 @@ import {
   REPAIR_STEEL_T_PER_HP,
   repairHpPerDay,
   type ResourceId,
-  survivalDrainTPerDay,
   weightedHeads,
 } from '@atg/shared';
 import type pg from 'pg';
 import { config } from '../config.js';
 import { enqueue } from './events.js';
-import { evalLazy, gameDaysToRealMs, whenReaches } from './lazy.js';
+import { crossingTime, evalLazy, gameDaysToRealMs, whenReaches } from './lazy.js';
 import {
   computeRates,
   STORAGE_EDGE_FRACTIONS,
   type IndustryState,
   type RatesResult,
 } from './production.js';
-import { evalShipHull, rebaseShipDrain, shipFuelState } from './shipDrain.js';
+import { evalShipHull, rebaseShipDrain, evalShipFuel, spentProbe, shipRation, hoverFuelDue, survivalOverdue } from './shipDrain.js';
 
 /** Coque du propriétaire en survol — candidate au drain planétaire (GB §7).
  * Ligne `ships` COMPLÈTE : le rebase en cascade touche aussi la SURVIE —
@@ -184,7 +186,7 @@ export async function loadProductionSnapshot(
   // en survol paient leur propre réservoir (jamais le stock d'ici).
   const hoverShips: HoverShip[] = [];
   const hoverFuelNeeds: Partial<Record<ResourceId, number>> = {};
-  const hoverSurvivalNeeds = { food: 0, water: 0 };
+  const hoverSurvivalNeeds = { food: 0, water: 0, oxygen:0 };
   if (body.owner_id) {
     const { rows: shipRows } = await client.query(
       `SELECT * FROM ships
@@ -202,55 +204,53 @@ export async function loadProductionSnapshot(
       : { rows: [] };
     const crewBy = new Map(crewRows.map((c) => [c.ship_id, Number(c.crew)]));
     for (const s of shipRows) {
-      const needPerDay = hoverIdleFuelUPerDay(
-        s.hull_category,
-        s.hull_size,
-        Number(s.probe_level ?? 1),
-      );
-      const crew = crewBy.get(s.id) ?? 0;
-      // Besoin de survie du survol (GB §7 / DG §3.5) — calculé comme si la
-      // planète ne servait PAS (c'est le besoin brut à servir).
-      const survivalNeedPerDay = survivalDrainTPerDay(
-        s.hull_category,
-        'hovering',
-        crew,
-        { planetServes: false },
-      );
-      if (needPerDay <= 0 && survivalNeedPerDay <= 0) continue;
-      const resource = `fuel_${shipFuelState(s).type}` as ResourceId;
+      if(survivalOverdue(s,nowMs)||spentProbe(s,nowMs))continue;
+      const needPerDay=await hoverFuelDue(client,s);
+      const crew=crewBy.get(s.id)??0;
+      const survivalNeedPerDay=shipRation(s,crew,nowMs);
+      // Even if stasis reduces both bills to zero, clear any old charge.
+      const resource = `fuel_${evalShipFuel(s,nowMs).type}` as ResourceId;
       hoverShips.push({ ...s, resource, needPerDay, crew, survivalNeedPerDay });
       if (needPerDay > 0) {
         hoverFuelNeeds[resource] = (hoverFuelNeeds[resource] ?? 0) + needPerDay;
       }
       hoverSurvivalNeeds.food += survivalNeedPerDay;
       hoverSurvivalNeeds.water += survivalNeedPerDay;
+      if(s.survival?.oxygen!=null&&breathesFromStock(body.climate)){
+        hoverSurvivalNeeds.oxygen+=survivalNeedPerDay*OXYGEN_RATION_RATIO;
+      }
     }
   }
 
-  // Réparation d'atelier (DG §8.7) : les coques du PROPRIÉTAIRE à quai,
-  // endommagées, sur un monde à workshop ACTIF — le MEILLEUR niveau sert
-  // [TUNE-v1]. L'acier est prélevé au stock (proportionnel aux HP rendus).
+  // @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §4 | docs/DESIGN_GUIDE.md §8.7.
+  // The host pays steel for every permitted repair, at its best active
+  // workshop. Revocation and shutdown stop billing and settle accrued HP.
   const repairShips: ProductionSnapshot['repairShips'] = [];
   let repairSteelNeeds = 0;
   if (body.owner_id) {
     const bestWorkshop = buildingRows
       .filter((b) => b.key === 'workshop' && b.status === 'active')
       .reduce((best, b) => Math.max(best, Number(b.level)), 0);
-    if (bestWorkshop > 0) {
-      const { rows: dockedRows } = await client.query(
-        `SELECT * FROM ships
-         WHERE docked_body_id = $1 AND owner_id = $2 AND status = 'docked'
-         ORDER BY id${lock}`,
-        [bodyId, body.owner_id],
-      );
-      for (const r of dockedRows) {
-        const { hp, maxHp } = evalShipHull(r, nowMs);
-        if (maxHp <= 0 || hp >= maxHp - 1e-9) continue;
-        const rate = repairHpPerDay(maxHp, bestWorkshop);
-        if (rate <= 0) continue;
-        repairShips.push({ ...r, repairHpPerDay: rate });
-        repairSteelNeeds += rate * REPAIR_STEEL_T_PER_HP;
-      }
+    const { rows: dockedRows } = await client.query(
+      `SELECT * FROM ships
+       WHERE docked_body_id=$1 AND status='docked'
+         AND ($2::int > 0 OR hull_wear_hp_per_day > 0)
+       ORDER BY id${lock}`,
+      [bodyId, bestWorkshop],
+    );
+    const guests = dockedRows.map((r) => r.owner_id).filter((id) => id && id !== body.owner_id);
+    const rules = guests.length
+      ? await (await import('../services/diplomacyAccess.js')).visitorRules(client, bodyId, guests)
+      : null;
+    for (const r of dockedRows) {
+      const { hp, maxHp } = evalShipHull(r, nowMs);
+      if (maxHp <= 0) continue;
+      const allowed = r.owner_id === body.owner_id || rules?.get(r.owner_id)?.canRepair;
+      const rate = allowed && bestWorkshop > 0 && hp < maxHp - 1e-9
+        ? repairHpPerDay(maxHp, bestWorkshop) : 0;
+      if (rate <= 0 && Number(r.hull_wear_hp_per_day) <= 0) continue;
+      repairShips.push({ ...r, repairHpPerDay: rate });
+      repairSteelNeeds += rate * REPAIR_STEEL_T_PER_HP;
     }
   }
 
@@ -438,7 +438,7 @@ export async function recomputePlanetRates(
     hoverNeedByRes[s.resource] = (hoverNeedByRes[s.resource] ?? 0) + s.needPerDay;
     survivalNeedTotal += s.survivalNeedPerDay;
   }
-  // Survie : tout-ou-rien par FAMILLE (food ET water couvertes ensemble)
+  // Survie : tout-ou-rien par FAMILLE (les trois réserves sont solidaires)
   // [TUNE-v1, JOURNAL chunk AE] — même granularité que le fuel par type.
   const survivalServed =
     survivalNeedTotal <= 1e-9 ||
@@ -485,7 +485,7 @@ export async function recomputePlanetRates(
   // Bords à la baisse : un stock atteint 0.
   for (const res of resources) {
     const rate = snap.rates.stockRates[res] ?? 0;
-    if (rate < -1e-9) {
+    if (rate < -1e-9 && (snap.stocks[res] ?? 0) > 0) {
       const at = whenReaches(
         { amount: snap.stocks[res] ?? 0, ratePerDay: rate, asOfMs: nowMs },
         0,
@@ -519,7 +519,7 @@ export async function recomputePlanetRates(
     }
   }
   if (earliestStockEdge !== null) {
-    await enqueue(client, 'stock_edge', new Date(earliestStockEdge), { bodyId });
+    await enqueue(client, 'stock_edge', crossingTime(earliestStockEdge, nowMs), { bodyId });
   }
 
   // Gisement le plus proche du tarissement.
@@ -538,7 +538,7 @@ export async function recomputePlanetRates(
     }
   }
   if (earliestDry) {
-    await enqueue(client, 'deposit_dry', new Date(earliestDry.at), {
+    await enqueue(client, 'deposit_dry', crossingTime(earliestDry.at, nowMs), {
       bodyId,
       resource: earliestDry.resource,
     });

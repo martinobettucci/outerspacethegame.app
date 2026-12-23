@@ -1,4 +1,4 @@
-/** @verifies This test file verifies: docs/BACKLOG.md §P4 “Hover auto-trade”; docs/GAME_BOOK.md §7; docs/DESIGN_GUIDE.md §3.5. */
+/** @verifies docs/BACKLOG.md#O3 | docs/EXCHANGE.md §3 | docs/BACKLOG.md §P4 “Hover auto-trade”; docs/GAME_BOOK.md §7; docs/DESIGN_GUIDE.md §3.5. */
 /**
  * E2E — auto-trade du survol étranger (GB §7 « if food < 20, buy 200
  * best effort », DG §3.5) : Bob tient l'épicerie (marché fixe food_1
@@ -72,8 +72,9 @@ test('auto-trade : la coque se ravitaille toute seule chez l\'épicier', async (
     {
       data: {
         slotIndex: 0,
-        give: 'food_1',
-        get: 'ore',
+        // As in the manual quote, give and get use the visitor's perspective.
+        give: 'ore',
+        get: 'food_1',
         rate: 1,
         dailyLimitT: 0,
         absoluteLimitT: 0,

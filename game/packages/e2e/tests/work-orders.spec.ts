@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.7 | docs/MASTER_PLAN.md §W7 | docs/COMBAT.md §6 | docs/DESIGN_GUIDE.md §5 */
 /** @verifies This test file verifies: docs/MASTER_PLAN.md §W7; docs/GAME_BOOK.md §9; docs/DESIGN_GUIDE.md §6. */
 /**
  * E2E — W7 usinage partiel des usines L3 (MASTER_PLAN W7, 2026-07-21) :
@@ -119,9 +120,9 @@ test('usinage partiel : rien d\'avance, paliers visibles, l\'item naît', async 
         const inv = (await page.request
           .get(`/api/planets/${planetId}/items`)
           .then((r) => r.json())) as {
-          fabricating: { itemKey: string }[];
+          fabricating: { itemKey: string;completesAt:string|null;order?:{stepsDone:number;stepsTotal:number} }[];
         };
-        return inv.fabricating.some((f) => /\(\d+\/20/.test(f.itemKey));
+        return inv.fabricating.some((f)=>f.itemKey==='advanced_refueling_system'&&f.completesAt===null&&f.order?.stepsTotal===20&&f.order.stepsDone<20);
       },
       { timeout: 30_000 },
     )

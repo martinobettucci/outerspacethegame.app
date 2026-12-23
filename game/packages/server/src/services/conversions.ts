@@ -1,3 +1,9 @@
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
+import { requireLiveCrew,refreshOrbit } from './lifeSupport.js';
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–9 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
+import { assertShipFree, assertOffSiege } from './combatRules.js';
+import { assertShipUnlisted } from './exchange.js';
+/** @spec docs/BACKLOG.md#O3 | docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/EXCHANGE.md §1–§6 | docs/DIPLOMACY.md §1–§6 | docs/DAT.md §13 */
 /** @spec All declarations and algorithms in this file implement: docs/MASTER_PLAN.md §W9b; JOURNAL 2026-07-22 (taxonomie DÉFINITIVE : continus mobiles/gourmands, batch immobiles/efficaces). */
 /**
  * W9b — ACTIFS de conversion (taxonomie définitive 2026-07-22) :
@@ -30,7 +36,7 @@ import { SHIP_SCAN_PC } from './world.js';
 import {
   evalShipFuel,
   evalShipHull,
-  rebaseShipDrain,
+  setTankBalance, rebaseShipHull,
   rebaseShipSurvival,
   type ShipRow,
 } from '../sim/shipDrain.js';
@@ -118,7 +124,7 @@ export async function settleConversion(
     const containers = hullContainers(ship);
     for (const [res, tons] of Object.entries(def.output)) {
       if (res === 'fuel' || res === 'hp_pct') continue;
-      const free = Math.max(0, containers - containersUsedTotal(cargo, ship.item_cargo));
+      const free = Math.max(0, containers - containersUsedTotal(cargo, ship.item_cargo, Number(ship.vehicle_containers ?? 0)));
       const take = Math.min(tons as number, free);
       if (take > 0) cargo[res] = (cargo[res] ?? 0) + take;
     }
@@ -136,10 +142,7 @@ export async function settleConversion(
         ship.upgrades,
       );
       const newUnits = Math.min(cap, tank.units + fuelOut);
-      await rebaseShipDrain(client, ship as ShipRow, nowMs, 'none', {
-        setUnits: newUnits,
-      });
-      ship.fuel = { ...(ship.fuel ?? {}), [tank.type]: newUnits };
+      await setTankBalance(client,ship,nowMs,newUnits);
     }
     // W9e hull_patch_kit : sortie `hp_pct` = % des HP MAX réparés,
     // bornés au plein (l'excédent est perdu — kit symbolique).
@@ -150,7 +153,7 @@ export async function settleConversion(
         const newHp = Math.min(hull.maxHp, hull.hp + (hpOut / 100) * hull.maxHp);
         ship.hull_hp = newHp;
         ship.hull_as_of = new Date(nowMs).toISOString();
-        await rebaseShipDrain(client, ship as ShipRow, nowMs, 'none', {});
+        await rebaseShipHull(client,ship,nowMs,{repairHpPerDay:Math.max(0,Number(ship.hull_wear_hp_per_day??0))});
       }
     }
     // W9e jump_primer : au terme de la CHARGE, le boost s'arme (durée =
@@ -231,6 +234,7 @@ export async function settleConversion(
     // RÉARME (le gel est levé).
     if (def.stasis) {
       await rebaseShipSurvival(client, ship as ShipRow, nowMs, {});
+      await refreshOrbit(client,ship,nowMs);
     }
     return null;
   }
@@ -295,7 +299,7 @@ export async function settleConversion(
     for (const [res, perRef] of Object.entries(output)) {
       if (res === 'fuel' || res === 'hp_pct') continue;
       const want = refT * (perRef as number);
-      const free = Math.max(0, containers - containersUsedTotal(cargo, ship.item_cargo));
+      const free = Math.max(0, containers - containersUsedTotal(cargo, ship.item_cargo, Number(ship.vehicle_containers ?? 0)));
       const take = Math.min(want, free);
       if (take > 0) cargo[res] = (cargo[res] ?? 0) + take;
     }
@@ -317,10 +321,8 @@ export async function settleConversion(
       ship.id,
       JSON.stringify(cargo),
     ]);
-    await rebaseShipDrain(client, ship as ShipRow, nowMs, 'none', {
-      setUnits: newUnits,
-    });
-    ship.fuel = { ...(ship.fuel ?? {}), [tank.type]: newUnits };
+    await setTankBalance(client,ship,nowMs,newUnits);
+    if(hull)await rebaseShipHull(client,ship,nowMs,{repairHpPerDay:Math.max(0,Number(ship.hull_wear_hp_per_day??0))});
   }
   if (starved) state.runPct = 0;
   state.startedAtMs = nowMs;
@@ -446,6 +448,13 @@ export async function setConversion(
     if (ship.owner_id !== playerId) {
       throw new CommandError('forbidden', 'Ce vaisseau ne vous obéit pas');
     }
+    requireLiveCrew(ship,nowMs);
+    await assertShipFree(client, shipId);
+    if (ship.follow_ship_id && input.runPct > 0 && def.mode==='batch' && (def.scanSnapshotTier || def.kedge)) {
+      throw new CommandError('not_available','Leave the carrier before using a position-dependent module.');
+    }
+    await assertShipUnlisted(client, shipId);
+    if (ship.docked_body_id) await assertOffSiege(client, ship.docked_body_id);
     const accessories: string[] = Array.isArray(ship.accessories)
       ? ship.accessories
       : [];
@@ -556,10 +565,7 @@ export async function setConversion(
           const tank = evalShipFuel(ship, nowMs);
           if (tank.units < 1) {
             extra.boost = true;
-            await rebaseShipDrain(client, ship as ShipRow, nowMs, 'none', {
-              setUnits: 0,
-            });
-            ship.fuel = { ...(ship.fuel ?? {}), [tank.type]: 0 };
+            await setTankBalance(client,ship,nowMs,0);
           }
         }
         if (def.scanSnapshotTier) {
@@ -632,6 +638,7 @@ export async function setConversion(
     // immédiatement sur le taux de survie.
     if (def.mode === 'batch' && def.stasis) {
       await rebaseShipSurvival(client, ship as ShipRow, nowMs, {});
+      await refreshOrbit(client,ship,nowMs);
     }
     if (def.mode === 'continuous') {
       await client.query(

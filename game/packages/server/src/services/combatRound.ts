@@ -1,0 +1,283 @@
+/** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17 | docs/MANUAL_PLAN.md §10 */
+/** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §2–5/§9 | docs/FLIGHT.md §14 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §7 */
+/** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §2–§5 | docs/DESIGN_GUIDE.md §6/§9.2/§10 | docs/MANUAL_PLAN.md §6 */
+import {
+  COMBAT, combatDistance, escapeRound, groundFire, simultaneousVolley, unitStats,
+  type Combatant, type FireOrder, type Vec2,
+} from '@atg/shared';
+import type pg from 'pg';
+import type { GameEvent } from '../sim/events.js';
+import { damageHull, destroyBuilding, destroyShip, destroyUnit } from './combatDamage.js';
+import { restartImpounds } from './combatGround.js';
+import { atmosphericState, exposed, fighters, hullRows, inReach, type Fighter } from './combatHulls.js';
+import { combatMs, groundRestriction, isSanctuary, shieldCovers, shieldsFor } from './combatRules.js';
+import { roundMs, scheduleRound, identifies } from './combatOrders.js';
+import { projectSalvo, reportCombat, type SalvoSubject } from './combatReports.js';
+
+type Row = pg.QueryResultRow;
+type Screen = Combatant & { row: Row; protected: boolean };
+
+interface Battlefield {
+  position: Vec2;
+  owner: string;
+  units: Screen[];
+  objective: Combatant | null;
+}
+
+async function defendingSite(
+  c: pg.PoolClient, battle: Row, nowMs: number,
+): Promise<Battlefield | null> {
+  const { rows } = await c.query(
+    "SELECT id,owner_id,x,y FROM bodies WHERE id=$1 AND body_type='planet' FOR UPDATE", [battle.body_id],
+  );
+  const site = rows[0];
+  if (!site?.owner_id) return null;
+  if (battle.mode === 'raid') {
+    if (site.owner_id !== battle.defender_id || await groundRestriction(c, site.id, nowMs, false)) return null;
+    if (shieldCovers((await shieldsFor(c,[site.owner_id])).get(site.owner_id), site, nowMs)) return null;
+  } else if (await isSanctuary(c, site.id)) return null;
+  const { rows: active } = await c.query(
+    `SELECT * FROM ground_units WHERE body_id=$1 AND status IN ('installed','returning') AND powered
+       ORDER BY id FOR UPDATE`, [site.id],
+  );
+  const shields = await shieldsFor(c, active.map((u) => u.owner_id));
+  const units: Screen[] = active.map((u) => {
+    const stats = unitStats(u.unit_key, u.level);
+    return {
+      id: u.id, name: `${u.unit_key.replaceAll('_', ' ')} L${u.level}`, hp: u.hp,
+      threat: stats.attack, mitigation: stats.mitigation, row: u,
+      protected: shieldCovers(shields.get(u.owner_id), site, nowMs),
+    };
+  });
+  let objective: Combatant | null = null;
+  if (battle.focus_building_id) {
+    const { rows: buildings } = await c.query(
+      'SELECT id,key,level,combat_hp FROM buildings WHERE body_id=$1 AND id=$2 FOR UPDATE',
+      [site.id, battle.focus_building_id],
+    );
+    const b = buildings[0];
+    if (b) objective = {
+      id: b.id, name: `${b.key.replaceAll('_', ' ')} L${b.level}`,
+      hp: b.combat_hp ?? COMBAT.buildingHp[b.level - 1], threat: 0, mitigation: 0,
+    };
+  }
+  return { position: { x: site.x, y: site.y }, owner: site.owner_id, units, objective };
+}
+
+function duty(ship: Fighter): boolean {
+  return ship.stats.canFire && (ship.row.side === 'attack'
+    || (ship.row.combat_retaliate && ship.row.combat_posture !== 'hold'));
+}
+
+async function shots(
+  c:pg.PoolClient,battle: Row, fleet: Fighter[], ground: Battlefield | null,
+): Promise<FireOrder[]> {
+  const orders: FireOrder[] = [];
+  const screen=battle.mode==='screen';
+  const manual=new Map<string,string>();
+  if(screen){
+    const {rows}=await c.query('SELECT unit_id,target_id FROM combat_screen_orders WHERE engagement_id=$1',[battle.id]);
+    for(const entry of rows)manual.set(entry.unit_id,entry.target_id);
+  }
+  const contacts = new Map<string,boolean>();
+  async function unknown(owner:string,peer:string,site?:string){
+    const key=owner+'/'+peer+'/'+(site??'');
+    if(!contacts.has(key))contacts.set(key,await identifies(c,owner,peer,site));
+    return !contacts.get(key);
+  }
+  for (const ship of fleet) {
+    if (!duty(ship)) continue;
+    const source = ship;
+    const priority = ship.row.combat_priority;
+    const firesAtSite = (battle.mode === 'raid' && ship.row.side === 'attack') || battle.mode === 'screen';
+    if (firesAtSite && ground) {
+      if (atmosphericState(ship.row, battle.body_id) !== 'hover' || !inReach(ship, ground.position)) continue;
+      const candidates = ground.units.length
+        ? ground.units.filter((u) => !u.protected && u.row.owner_id !== ship.row.owner_id)
+        : battle.mode === 'raid' && ground.objective ? [ground.objective] : [];
+      orders.push({
+        source, priority, focusId: screen?
+          ground.units.find(u=>manual.get(u.id)===ship.id)?.id:battle.focus_building_id,
+        candidates: candidates.map((target) => ({ target, power: ship.stats.ground })),
+      });
+    } else {
+      let enemies = fleet.filter((other) => other.row.side !== ship.row.side && !other.protected
+        && other.row.owner_id !== ship.row.owner_id && inReach(ship, other.position));
+      if(ship.row.automatic_order) {
+        if(!['all','unknown'].includes(ship.row.combat_posture))continue;
+        if(ship.row.combat_posture==='unknown'){
+          const valid=[];
+          for(const target of enemies){
+            if(await unknown(ship.row.owner_id,target.row.owner_id,ship.row.hover_body_id))valid.push(target);
+          }
+          enemies=valid;
+        }
+      }
+      orders.push({
+        source, priority, focusId: ship.row.focus_ship_id,
+        candidates: enemies.map((target) => ({ target, power: ship.stats.air })),
+      });
+    }
+  }
+  if (ground) {
+    for (const unit of ground.units) {
+      const u = unit.row;
+      // A manual fire order is scoped to its commander. Reinforcing
+      // guests cannot silently commit the host's whole garrison to a war.
+      const selected=manual.get(u.id);
+      if(screen && (u.owner_id!==battle.initiator_id || u.status!=='installed'))continue;
+      if(!screen && u.posture==='hold')continue;
+      const candidates=[];
+      for(const target of fleet){
+        if(target.row.owner_id===ground.owner || target.row.owner_id===u.owner_id || target.protected
+         || target.row.side!==(screen?'defense':'attack'))continue;
+        if(screen && target.id!==selected){
+          if(u.posture==='unknown'){
+            if(!await unknown(u.owner_id,target.row.owner_id,battle.body_id))continue;
+          }else if(u.posture!=='all')continue;
+        }
+        const power=groundFire(u.unit_key,u.level,atmosphericState(target.row,battle.body_id),
+          combatDistance(ground.position,target.position));
+        if(power>0)candidates.push({target,power});
+      }
+      const manualFire=candidates.some(t=>t.target.id===selected);
+      if(selected&&!manualFire){
+        await c.query('DELETE FROM combat_screen_orders WHERE engagement_id=$1 AND unit_id=$2',[battle.id,u.id]);
+      }
+      if(candidates.length) orders.push({
+        source:unit, priority:manualFire?'focus':u.priority,focusId:manualFire?selected:undefined,candidates,
+      });
+    }
+  }
+  return orders;
+}
+
+async function withdraw(
+  c: pg.PoolClient, battle: Row, survivors: Fighter[], round: number, when: number,
+  involved: Set<string>,
+): Promise<Set<string>> {
+  const leaving = new Set<string>();
+  if (battle.mode !== 'duel') return leaving;
+  for (const ship of survivors) {
+    const initiating = ship.row.side === 'attack';
+    const requested = ship.row.retreat || (!initiating && ship.row.combat_evade);
+    if (!requested || !ship.mobile) continue;
+    const pursuers = survivors.filter((other) => other.row.side !== ship.row.side && inReach(other, ship.position));
+    if (!pursuers.length) continue;
+    const speed = Math.max(...pursuers.map((enemy) => enemy.stats.speed));
+    const lock = escapeRound(initiating, speed, ship.stats.speed);
+    if (round - Number(ship.row.joined_round) < lock) continue;
+    leaving.add(ship.id);
+    await c.query('DELETE FROM combat_participants WHERE ship_id=$1 AND engagement_id=$2', [ship.id, battle.id]);
+    await reportCombat(c, involved, {
+      incident: battle.id, when, kind: 'escape', round, title: `Disengaged · ${ship.name}`,
+      detail: `Released after ${round - Number(ship.row.joined_round)} rounds in contact.`,
+    });
+  }
+  return leaving;
+}
+
+async function finish(
+  c: pg.PoolClient, battle: Row, owners: Set<string>, when: number, round: number, reason: string,
+) {
+  await c.query('DELETE FROM combat_engagements WHERE id=$1', [battle.id]);
+  if (battle.body_id) await restartImpounds(c,battle.body_id,combatMs(battle.started_at),when);
+  await reportCombat(c, owners, {
+    incident: battle.id, when, kind: round ? 'victory' : 'cancel', round,
+    title: battle.mode === 'duel' ? 'Contact ended' : 'Siege lifted', detail: reason,
+  });
+}
+
+/** Only an edge for the exact persisted round can apply a volley.
+ * All choices, including the last shot of a destroyed ship or gun, are
+ * made before the first write. Locks apply to the participant rows too. */
+export async function onRound(c: pg.PoolClient, event: GameEvent) {
+  const when = event.dueAt.getTime();
+  const { rows } = await c.query(
+    'SELECT * FROM combat_engagements WHERE id=$1 FOR UPDATE', [event.payload.id],
+  );
+  const battle = rows[0];
+  const round = Number(event.payload.round);
+  if (!battle || combatMs(battle.next_at) !== when || battle.round_no + 1 !== round) return;
+  const { rows: participants } = await c.query(
+    'SELECT ship_id FROM combat_participants WHERE engagement_id=$1 ORDER BY ship_id FOR UPDATE', [battle.id],
+  );
+  const hulls = await hullRows(c, 's.id=ANY($1::uuid[])', [participants.map((p) => p.ship_id)], true);
+  const ships = await fighters(c, hulls.filter(exposed), when);
+  const ground = battle.body_id ? await defendingSite(c, battle, when) : null;
+  const owners = new Set<string>([battle.initiator_id, battle.defender_id, ...ships.map((s) => s.row.owner_id)]);
+  if (ground) {
+    owners.add(ground.owner);
+    for (const unit of ground.units) owners.add(unit.row.owner_id);
+  }
+  if (battle.body_id && !ground) {
+    return finish(c, battle, owners, when, round - 1, 'The world or its protection changed.');
+  }
+  const fleet = ships.filter((s) => !s.protected);
+  const orders=await shots(c,battle,fleet,ground);
+  const { hits, impacts, pairs } = simultaneousVolley(orders);
+  if (!hits.length) return finish(c, battle, owners, when, round - 1, 'No legal target remains in range.');
+  const destroyed = new Set<string>();
+  const subjects = new Map<string, SalvoSubject>();
+  for (const ship of fleet) subjects.set(ship.id, {
+    name: ship.name, owner: ship.row.owner_id,
+    shape: { kind:'ship', category:ship.fit.category, size:ship.fit.size },
+  });
+  if (ground) {
+    if (ground.objective) subjects.set(ground.objective.id, {
+      name:ground.objective.name, owner:ground.owner, shape:{ kind:'structure' },
+    });
+    for (const unit of ground.units) subjects.set(unit.id, {
+      name:unit.name, owner:unit.row.owner_id,
+      shape:{ kind:'unit', key:unit.row.unit_key, level:unit.row.level },
+    });
+  }
+  for (const impact of impacts) {
+    const ship = fleet.find((s) => s.id === impact.id);
+    const unit = ground?.units.find((u) => u.id === impact.id);
+    const structure = ground?.objective?.id === impact.id ? ground.objective : null;
+    const object = ship ?? unit ?? structure;
+    if (!object) continue;
+    if (impact.hp > 0) {
+      if (ship) await damageHull(c, ship.id, impact.hp, when);
+      else if (unit) await c.query('UPDATE ground_units SET hp=$2 WHERE id=$1', [impact.id, impact.hp]);
+      else await c.query(
+        `UPDATE buildings SET combat_hp=$2,incident_at=$3,condition_revision=condition_revision+1,
+           repair_due_at=NULL WHERE id=$1`, [impact.id, impact.hp,new Date(when)],
+      );
+      continue;
+    }
+    destroyed.add(impact.id);
+    if (ship) await destroyShip(c, ship.row, ship.position, when);
+    else if (unit && ground) await destroyUnit(c, unit.id, ground.position, when);
+    else if (structure && ground) await destroyBuilding(c, structure.id, ground.position, when);
+  }
+  const total = impacts.reduce((n, hit) => n + hit.damage, 0);
+  for (const recipient of owners) {
+    const view = projectSalvo(recipient, ground?.owner, subjects, hits, pairs, destroyed);
+    await reportCombat(c, [recipient], {
+      incident: battle.id, when, kind: destroyed.size ? 'lost' : 'round', round,
+      title: destroyed.size ? `Destroyed · ${view.losses.join(', ')}` : `Volley ${round}`,
+      detail: `${hits.length} hit${hits.length === 1 ? '' : 's'} · ${total.toFixed(1)} HP of fire`,
+      hits: view.hits,
+    });
+  }
+  const survivors = fleet.filter((s) => !destroyed.has(s.id));
+  const leaving = await withdraw(c, battle, survivors, round, when, owners);
+  const active = survivors.filter((s) => !leaving.has(s.id));
+  const attack = active.some((s) => s.row.side === 'attack');
+  const defense = active.some((s) => s.row.side === 'defense');
+  const screen = ground?.units.some((u) => !destroyed.has(u.id) &&
+    (battle.mode === 'raid' || u.row.owner_id === battle.initiator_id));
+  const building = ground?.objective && !destroyed.has(ground.objective.id);
+  const ongoing = battle.mode === 'duel' ? attack && defense : battle.mode === 'raid'
+    ? attack && (screen || building) : screen && defense;
+  if (!ongoing) {
+    return finish(c, battle, owners, when, round,
+      leaving.size ? 'Surviving ships broke contact.' : 'The firing objective has ended.');
+  }
+  const due = when + roundMs();
+  await c.query('UPDATE combat_engagements SET round_no=$2,next_at=$3 WHERE id=$1',
+    [battle.id, round, new Date(due)]);
+  await scheduleRound(c, battle.id, round + 1, due);
+}

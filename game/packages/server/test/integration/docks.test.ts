@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P4 “Docks”; docs/GAME_BOOK.md §9/§14; docs/DESIGN_GUIDE.md §5.1/§7/§8.6. */
 /**
  * Intégration docks de spaceport (GB §9/§14, DG §5.1/§8.6) sur vraie base :
@@ -234,7 +235,7 @@ describe('éviction de séjour (dwell) — anti-DoS DG §8.6', () => {
     const t0 = Date.now();
     await hoverAt(visitorCargo, hostStarter);
     await pool.query(
-      `UPDATE ships SET fuel = '{"cold": 10}', fuel_rate_u_per_day = 0,
+      `UPDATE ships SET fuel = jsonb_build_object(COALESCE(engine_type,'cold'),10), fuel_rate_u_per_day = 0,
          fuel_as_of = to_timestamp($2 / 1000.0)
        WHERE id = $1`,
       [visitorCargo, t0],

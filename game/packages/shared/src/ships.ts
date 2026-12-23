@@ -1,9 +1,13 @@
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–5 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
+/** @spec docs/BACKLOG.md#O3 | docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/EXCHANGE.md §1–§6 | docs/DIPLOMACY.md §1–§6 | docs/DAT.md §13 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P3 “Ship hulls”/“Free flight”/“Hovering”/“Sondes L3”; docs/MASTER_PLAN.md §W1–§W6; docs/GAME_BOOK.md §6/§7/§14/§21; docs/DESIGN_GUIDE.md §3.5/§7–§9. */
 /**
  * Coques et modules — DESIGN_GUIDE §8 (v0.9.2). COMPLET :
  * 9 coques (Combat/Cargo/Civil × S/M/L) + vaisseau personnel + sonde.
  * Tous les chiffres [TUNE].
  */
+import { OXYGEN_PER_1000_PER_DAY } from './popv2.js';
 import type { CostBundle } from './resources.js';
 import type { HullCategory, HullSize, StarFuelType } from './types.js';
 
@@ -313,8 +317,9 @@ export function containersUsed(cargo: Record<string, number>): number {
 export function containersUsedTotal(
   cargo: Record<string, number>,
   itemCargo: readonly string[] | null | undefined,
+  vehicleContainers = 0,
 ): number {
-  return containersUsed(cargo) + (itemCargo?.length ?? 0);
+  return containersUsed(cargo) + (itemCargo?.length ?? 0) + vehicleContainers;
 }
 
 /**
@@ -379,20 +384,34 @@ export function derivedRangePc(
 /** Conso à l'arrêt en survol : 0.2 u/jour × sizeMult {1,2,4}. [TUNE] DG §3.5 */
 export const HOVER_IDLE_FUEL_U_PER_DAY = 0.2;
 export const HOVER_SIZE_MULT: Record<HullSize, number> = { s: 1, m: 2, l: 4 };
-/**
- * Survie en survol : 0.01 T food + 0.01 T water / membre d'équipage / jour.
- * [TUNE-GAP] Exportée mais INERTE en v1 : aucun équipage embarqué en base
- * (0.01 × 0 = 0) — s'active avec le chunk lifecycle NPC/équipages.
- */
+/** Daily food and water per awake crew member in tonnes. */
 export const HOVER_SURVIVAL_T_PER_CREW_PER_DAY = 0.01;
 
 /** Alarme de survie (DG §3.5) : à 25 % restants de la capacité de la
  * coque, auto-flee-home ARMÉE par défaut (anti-extorsion). [TUNE] */
 export const SURVIVAL_ALARM_FRACTION = 0.25;
 
-/** Ressources de survie suivies par l'horloge (l'oxygène attend son
- * système de recyclage [TUNE-GAP] — il embarque mais ne draine pas v1). */
-export const SURVIVAL_CLOCK_RESOURCES = ['food', 'water'] as const;
+export const SURVIVAL_CLOCK_RESOURCES = ['food','water','oxygen'] as const;
+export type LifeReserve=typeof SURVIVAL_CLOCK_RESOURCES[number];
+export type Stores={food:number;water:number;oxygen?:number|null};
+export const CREW_OXYGEN_PER_DAY = OXYGEN_PER_1000_PER_DAY / 1000;
+export const OXYGEN_RATION_RATIO = CREW_OXYGEN_PER_DAY / HOVER_SURVIVAL_T_PER_CREW_PER_DAY;
+
+export function rationRatio(key:LifeReserve) {
+  return key==='oxygen'?OXYGEN_RATION_RATIO:1;
+}
+
+/** Limiting reserve, expressed in the common clock's water tonnes.
+ * A missing air slot is a legacy two-reserve vessel. Zero is binding. */
+export function limitingReserve(stores:Stores) {
+  let resource:LifeReserve=stores.food<=stores.water?'food':'water';
+  let amount=Math.min(stores.food,stores.water);
+  if(stores.oxygen!=null && stores.oxygen/OXYGEN_RATION_RATIO < amount) {
+    resource='oxygen';
+    amount=stores.oxygen/OXYGEN_RATION_RATIO;
+  }
+  return {resource,amount:Math.max(0,amount)};
+}
 
 /**
  * Capacité de provisions de la coque PAR ressource de survie (T) :
@@ -481,3 +500,21 @@ export function shipDrainTarget(input: {
  * un tour d'équilibrage avant d'être considérée fiable.
  */
 export const FUEL_TRANSFER_RADIUS_PC = 1;
+
+export type ProbeLevel = 1 | 2 | 3;
+export interface ProbeQuota {
+  built: number;
+  capacity: number;
+  nextAt: string | null;
+  maxLevel: 0 | ProbeLevel;
+}
+
+export function probeBuildCost(level: ProbeLevel): CostBundle {
+  const result: CostBundle = { ...PROBE.buildCost };
+  for (const cost of [PROBE.l2Surcost, PROBE.l3Surcost].slice(0, level - 1)) {
+    for (const resource of Object.keys(cost) as (keyof CostBundle)[]) {
+      result[resource] = (result[resource] ?? 0) + (cost[resource] ?? 0);
+    }
+  }
+  return result;
+}

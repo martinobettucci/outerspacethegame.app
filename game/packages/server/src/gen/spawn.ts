@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17 | docs/MANUAL_PLAN.md §10 */
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–5 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P1 “Seed contract” and §P2 “Starter spawn”/“Pocket luck”; docs/GAME_BOOK.md §19/§22; docs/DESIGN_GUIDE.md §2.2/§2.2b. */
 /**
  * Spawn nouveau joueur — la poche de Fermi (DESIGN_GUIDE §2.2 + §2.2b).
@@ -406,9 +408,9 @@ export async function spawnStarterSystem(
     const { rows: pRows } = await client.query<{ id: string }>(
       `INSERT INTO bodies (body_type, name, x, y, seed, size, climate, quality,
           tiles, owner_id, is_starter, account_bound_until, colonized_at,
-          population, pop_children, pop_seniors, pop_as_of)
+          population, pop_children, pop_seniors, pop_as_of, created_at)
        VALUES ('planet', $1, $2, $3, $4, $5, $6, $7, $8, $9, true, $10,
-          to_timestamp($11 / 1000.0), $12, $13, $14, to_timestamp($11 / 1000.0))
+          to_timestamp($11 / 1000.0), $12, $13, $14, to_timestamp($11 / 1000.0), to_timestamp($11 / 1000.0))
        RETURNING id`,
       [
         rollName(starterSeed, 'planet'),
@@ -510,17 +512,18 @@ export async function spawnStarterSystem(
 
   // 4. Vaisseaux : personnel (invulnérable, GB §21) + Cargo-S de départ.
   const { rows: psRows } = await client.query<{ id: string }>(
-    `INSERT INTO ships (owner_id, hull_category, name, x, y, status, docked_body_id, docked_at)
-     VALUES ($1, 'personal', 'Sovereign anchor', $2, $3, 'docked', $4, now())
+    `INSERT INTO ships (owner_id, hull_category, name, x, y, status, docked_body_id,
+        docked_at, created_at, fuel_as_of, survival_as_of, hull_as_of)
+     VALUES ($1, 'personal', 'Sovereign anchor', $2, $3, 'docked', $4, $5, $5, $5, $5, $5)
      RETURNING id`,
-    [opts.playerId, center.x, center.y, starterPlanetId],
+    [opts.playerId, center.x, center.y, starterPlanetId, new Date(now)],
   );
   const { rows: csRows } = await client.query<{ id: string }>(
     `INSERT INTO ships (owner_id, hull_category, hull_size, name, x, y,
         status, docked_body_id, docked_at, fuel, survival, engine_type,
-        accessories)
-     VALUES ($1, 'cargo', 's', 'First hauler', $2, $3, 'docked', $4, now(), $5, $6, $7,
-        '["metamorphic_hull"]'::jsonb)
+        accessories, created_at, fuel_as_of, survival_as_of, hull_as_of)
+     VALUES ($1, 'cargo', 's', 'First hauler', $2, $3, 'docked', $4, $8, $5, $6, $7,
+        '["metamorphic_hull"]'::jsonb, $8, $8, $8, $8)
      RETURNING id`,
     [
       opts.playerId,
@@ -532,6 +535,7 @@ export async function spawnStarterSystem(
       // W2 : moteur figé au build — le hauler de départ naît accordé à
       // son étoile natale.
       star.fuelType,
+      new Date(now),
     ],
   );
 
@@ -543,9 +547,11 @@ export async function spawnStarterSystem(
   const people: People = PEOPLES[npcStream.weighted([0.6, 0.3, 0.1])]!;
   const statRoll = 0.04 * npcStream.uniform(0.5, 1.5); // baseline commun ×U(0.5,1.5)
   const { rows: npcRows } = await client.query<{ id: string }>(
-    `INSERT INTO npcs (owner_id, people, role, rarity, stat_rolls)
-     VALUES ($1, $2, 'pilot', 'common', $3) RETURNING id`,
-    [opts.playerId, people, JSON.stringify({ settler_risk_reduction: statRoll })],
+    `INSERT INTO npcs (owner_id, people, role, rarity, stat_rolls,
+        bound_host_type, bound_host_id, created_at)
+     VALUES ($1, $2, 'pilot', 'common', $3, 'ship', $4, $5) RETURNING id`,
+    [opts.playerId, people, JSON.stringify({ settler_risk_reduction: statRoll }),
+      csRows[0]!.id, new Date(now)],
   );
 
   // 6. §2.2b — la frontière latente : 1–3 mondes bonus lointains, hors de
@@ -625,12 +631,12 @@ export async function spawnStarterSystem(
     for (const ruin of rollRuins(bonusSeed, rho, bonus.tiles)) {
       await client.query(
         `INSERT INTO buildings (body_id, key, level, tile_index, status,
-            workforce, config)
-         VALUES ($1, $2, $3, $4, 'active', 0, $5::jsonb)`,
+            workforce, config, abandoned_at)
+         VALUES ($1, $2, $3, $4, 'active', 0, $5::jsonb, $6)`,
         // investedPaid = {} : personne n'a payé cette ruine — la démolition
         // ne remboursera RIEN (PATCH 10-4).
         [bonusId, ruin.key, ruin.level, ruin.tileIndex,
-         JSON.stringify({ investedPaid: {} })],
+         JSON.stringify({ investedPaid: {} }),new Date(now)],
       );
     }
 

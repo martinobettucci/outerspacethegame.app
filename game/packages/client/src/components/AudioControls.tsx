@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §4–8 | docs/DESIGN_SYSTEM_APP.md §13/14.4 | docs/ASSET_PIPELINE.md §10.4 | docs/DAT.md §14.2 */
+import { Analog, Indicator } from './Hardware';
 /**
  * @spec Implements docs/BACKLOG.md §P0.3-audio “A — Audio layer”; docs/AUDIO_PLAN.md
  * §5 (mute + per-bus sliders, keyboard-accessible, persisted); docs/DESIGN_SYSTEM_APP.md
@@ -23,6 +25,7 @@ export function AudioControls() {
   const { manager, snapshot } = useAudio();
   const [open, setOpen] = useState(false);
   const panelId = useId();
+  const openButton = useRef<HTMLButtonElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const muted = snapshot.prefs.muted;
 
@@ -32,7 +35,10 @@ export function AudioControls() {
       if (rootRef.current && !rootRef.current.contains(e.target as Node)) setOpen(false);
     };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false);
+      if (e.key === 'Escape') {
+        setOpen(false);
+        openButton.current?.focus();
+      }
     };
     window.addEventListener('pointerdown', onDown);
     window.addEventListener('keydown', onKey);
@@ -57,10 +63,12 @@ export function AudioControls() {
           setOpen((v) => !v);
         }}
       >
+        <Indicator on={!muted && snapshot.prefs.master > 0}/>
         {muted ? <VolumeX size={18} aria-hidden="true" /> : <Volume2 size={18} aria-hidden="true" />}
       </button>
 
       <button
+        ref={openButton}
         type="button"
         className="ls-audio__more"
         aria-label={t.audio.open}
@@ -75,17 +83,15 @@ export function AudioControls() {
 
       {open && (
         <div className="ls-audio__panel" id={panelId} role="group" aria-label={t.audio.open}>
+          <div className="hw-mixer-head">{t.audio.open}<span>{t.audio.fine}</span></div>
           {BUSES.map(({ bus, label }) => (
             <label className="ls-audio__row" key={bus}>
               <span className="ls-audio__row-label">{label}</span>
-              <input
-                className="ls-audio__slider"
-                type="range"
-                min={0}
-                max={100}
+              <Analog kind="vertical" name={label}
+                testId={`audio-slider-${bus}`}
+                formatted={Math.round(snapshot.prefs[bus] * 100)+'%'}
                 value={Math.round(snapshot.prefs[bus] * 100)}
-                data-testid={`audio-slider-${bus}`}
-                onChange={(e) => manager.setBusVolume(bus, Number(e.target.value) / 100)}
+                onValue={v => manager.setBusVolume(bus, v / 100)}
               />
               <span className="ls-audio__row-value">{Math.round(snapshot.prefs[bus] * 100)}</span>
             </label>

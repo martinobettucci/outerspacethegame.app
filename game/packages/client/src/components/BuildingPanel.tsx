@@ -1,10 +1,27 @@
+/** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10–10.1 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17–14.18 | docs/MANUAL_PLAN.md §10 */
+/** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17 | docs/MANUAL_PLAN.md §10 */
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.2 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
+import { BuildingCondition } from './BuildingCondition';
+import {YardReadout,type LaunchWorld} from './YardReadout';
+/** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O2 | docs/DESIGN_SYSTEM_APP.md §14.8 | docs/DESIGN_GUIDE.md §3.2-v2/§3.4 | docs/GAME_BOOK.md §9/§10 | docs/MANUAL_PLAN.md §4 */
+import {ServiceShift,shiftBudget} from './ServiceShift';
+/** @spec docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.6–§14.7 | docs/OVERHAUL.md §O6.7 | docs/MANUAL_PLAN.md §6 */
+/** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.7 | docs/MASTER_PLAN.md §W7 | docs/COMBAT.md §6 | docs/DESIGN_GUIDE.md §5 */
+/** @spec docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.3–§14.5 | docs/OVERHAUL.md §O1 | docs/ASSET_PIPELINE.md §10 | docs/MANUAL_PLAN.md §10 */
+import { GateScope } from "./GateScope";
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–8 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
+import { ColonyGrant } from './ColonyGrant';
+import type { PlanetDetail } from '../api';
+import { Analog } from './Hardware';
+/** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
+/** @spec docs/BACKLOG.md#O3 | docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/EXCHANGE.md §1–§6 | docs/DIPLOMACY.md §1–§6 | docs/DAT.md §13 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P0.3 “Icon-first command deck”, §P2 “Building catalog”/“Industry” and §P4 “Markets”/“Docks”/“Manual channel”; docs/MASTER_PLAN.md §W2/§W6/§W7; docs/GAME_BOOK.md §9/§13/§14/§25; docs/DESIGN_GUIDE.md §5.1/§6/§8/§11; docs/DESIGN_SYSTEM_APP.md §5.1. */
 /**
  * Building command inspector. Every simulation control and payload remains
  * unchanged; the presentation groups them into readable instrument modules
  * with the unit's efficiency and limiting factor kept in the foreground.
  */
-import { useState } from 'react';
+import { useState,useRef,useEffect } from 'react';
 import {
   AlertTriangle,
   Anchor,
@@ -16,7 +33,8 @@ import {
   X,
 } from 'lucide-react';
 import {
-  ALL_RESOURCE_IDS,
+  ALL_RESOURCE_IDS,RESOURCES,STARGATE_COST,STARGATE_SPLIT_COST,resolveCost,
+  type ItemTicket,type HullTicket,type MachiningOrder,
   ammLpFeeBp,
   buildableSizes,
   BUILDINGS,
@@ -40,6 +58,7 @@ import {
   ResourceIcon,
   ResourceInline,
 } from './InventoryVisuals.tsx';
+import {Installments,ProgressLine,ProductionRow,TicketFooter} from './Machining';
 import { OperationTimer } from './OperationTimer.tsx';
 import { WarehouseModal } from './WarehouseModal.tsx';
 import '../styles/planet-panels.css';
@@ -67,7 +86,11 @@ export function routeResources(recipe: string): string[] {
 }
 
 export function BuildingPanel({
-  building,
+  building,climate='temperate',machining,partial=false,launchWorld,
+  colony,
+  probes,
+  openDefense,
+  openChart,
   docks,
   vehicles,
   stargateContext,
@@ -86,11 +109,20 @@ export function BuildingPanel({
   gearInventory,
   shipBuilds,
   onRetool,
+  scale,ore,repairBlocked,onRepair,onLocate,
   onLevelUp,
   onDemolish,
   onClose,
 }: {
   building: PlanetBuilding;
+  climate?:PlanetDetail['climate'];
+  machining?:MachiningOrder;
+  partial?:boolean;
+  launchWorld?:LaunchWorld;
+  colony?: PlanetDetail['colony'];
+  probes?: PlanetDetail['probes'];
+  openDefense?: ()=>void;
+  openChart?: ()=>void;
   /** Résumé planète des docks (spaceports actifs) — null si aucun. */
   docks?: PlanetDocks | null;
   /** Balances de véhicules de la planète (GB §9) — entrepôt + tampon. */
@@ -101,11 +133,16 @@ export function BuildingPanel({
     myPlanets: { id: string; name: string }[];
     foreignPlanets: { id: string; name: string; ownerName: string | null }[];
     onPropose: (destId: string) => void;
+    ownerId?:string;
     gates: {
+      ownerId?:string;
       id: string;
       aBodyId: string;
       bBodyId: string;
       status: string;
+      startedAt?:string|null;
+      completesAt?:string|null;
+      admitted?:boolean;
       tollResource: string | null;
       tollAmount: number;
     }[];
@@ -121,7 +158,7 @@ export function BuildingPanel({
   onApply: (settings: {
     workforce?: number;
     runPct?: number;
-    landing?: 'self' | 'everyone';
+    landing?: 'self' | 'friends' | 'neighbours' | 'everyone';
     dwellHours?: number;
     reservedForSelf?: number;
     visibility?: 'public' | 'private';
@@ -149,6 +186,7 @@ export function BuildingPanel({
     category: 'combat' | 'cargo' | 'civil';
     size: 's' | 'm' | 'l';
     name: string;
+    yardId:string;
     /** W2 : moteur de CE chantier (outillage courant). */
     engine?: 'cold' | 'hot' | 'gas';
   }) => void;
@@ -161,20 +199,36 @@ export function BuildingPanel({
   gearInventory?: {
     items: { itemKey: string; count: number }[];
     capacity: number;
-    fabricating: { itemKey: string; completesAt: string }[];
+    fabricating: ItemTicket[];
   } | null;
-  shipBuilds?: {
-    name: string;
-    category: string;
-    size: string;
-    completesAt: string;
-  }[];
+  shipBuilds?:HullTicket[];
   /** Ouvre le sélecteur de recette en mode retool (industries actives). */
   onRetool?: () => void;
+  scale:number; ore:number; repairBlocked:boolean;
+  onLocate:()=>void;
+  onRepair:(revision:number,ore:number)=>Promise<void>;
   onLevelUp: () => void;
   onDemolish: () => void;
   onClose: () => void;
 }) {
+  const dismiss=useRef(onClose);
+  const closeButton=useRef<HTMLButtonElement>(null);
+  dismiss.current=onClose;
+  useEffect(()=>{
+    const before=document.activeElement as HTMLElement|null;
+    closeButton.current?.focus({preventScroll:true});
+    function esc(event:KeyboardEvent){
+      if(event.key==='Escape'&&!event.defaultPrevented&&!document.querySelector('[aria-modal=true]')){
+        event.preventDefault();
+        dismiss.current();
+      }
+    }
+    window.addEventListener('keydown',esc);
+    return ()=>{
+      window.removeEventListener('keydown',esc);
+      if(before?.isConnected)before.focus({preventScroll:true});
+    };
+  },[building.id]);
   const [workforce, setWorkforce] = useState(building.workforce);
   const [runPct, setRunPct] = useState(building.runPct);
   const [confirmDemolish, setConfirmDemolish] = useState(false);
@@ -210,16 +264,26 @@ export function BuildingPanel({
   const [yardEngineSel, setYardEngineSel] = useState<'cold' | 'hot' | 'gas'>(
     yardEngine ?? 'cold',
   );
+  const [endpoint,setEndpoint]=useState('');
+  const [partner,setPartner]=useState('');
+  const freeGateLines=building.level-(stargateContext?.gates.filter(g=>g.status==='building').length??0);
+  const links=new Set(stargateContext?.gates.flatMap(g=>[g.aBodyId,g.bBodyId]));
+  const gateTargets=stargateContext?.myPlanets.filter(p=>p.id!==stargateContext.bodyId&&!links.has(p.id))??[];
+  const guestTargets=stargateContext?.foreignPlanets.filter(p=>!links.has(p.id))??[];
   const def = BUILDINGS[building.key];
   const isIndustry = !!def.batchesPerDayByLevel;
+  const {limit:crewLimit}=shiftBudget(building.workforce,workforceAssigned,workforceAssignable);
+  const illegalShift=!Number.isSafeInteger(workforce)||workforce<0||workforce>crewLimit;
   const levelCap = Math.min(3, maxLevelBySeed);
   const canLevelUp =
-    building.status === 'active' && building.level < levelCap;
+    building.status === 'active' && !building.condition?.repairDueAt && building.level < levelCap;
   const levelUpCost =
     building.level < 3
-      ? def.levelUpCost[(building.level - 1) as 0 | 1]
+      ? resolveCost(def.levelUpCost[(building.level - 1) as 0 | 1]!,climate)
       : null;
 
+  const well=building.key==='mine'&&building.recipe?.match(/^extract:(oxygen|hydrogen|deuterium)$/);
+  const design=well?'well-'+well[1]:'building-'+building.key;
   const limitingText = building.limiting
     ? building.limiting.startsWith('input:')
       ? `${t.planet.inputStarved} ${building.limiting.slice(6).replace('_', ' ')}`
@@ -239,9 +303,10 @@ export function BuildingPanel({
       className="ls-command-panel ls-building-panel"
     >
       <header className="ls-inspector-header">
+        <img className="surface-elevation" src={'/generated/models/'+design+'-'+building.level+'.webp'} alt=""/>
         <div className="ls-inspector-heading">
           <span className="ls-panel-kicker">
-            Surface unit / {building.key.replace(/_/g, ' ')} · L{building.level}
+            Surface unit / {building.key.replace(/_/g, ' ')} · L{building.level}{building.upgradeTo?' → L'+building.upgradeTo:''}
           </span>
           <h3 className="ls-panel-title cmd-building-title">
             <span>{building.key.replace(/_/g, ' ')}</span>
@@ -272,6 +337,7 @@ export function BuildingPanel({
         <button
           type="button"
           className="ls-icon-button"
+          ref={closeButton}
           onClick={onClose}
           aria-label={t.planet.cancel}
         >
@@ -279,7 +345,19 @@ export function BuildingPanel({
         </button>
       </header>
 
-      {building.completesAt && building.status !== 'active' && (
+      {building.condition&&<BuildingCondition key={building.condition.revision} site={building.condition}
+        building={building} scale={scale} ore={ore} blocked={repairBlocked} onRepair={onRepair} onLocate={onLocate}/>}
+      {building.key==='spaceport'&&<ColonyGrant quote={colony}/>}
+      {building.key==='probe_pad'&&probes&&<section className="colony-grant" aria-label="Probe assembly">
+        <strong>Rolling probe quota <b>{probes.built} / {probes.capacity}</b></strong>
+        <p>Available level {probes.maxLevel} · last game day</p>
+        {probes.nextAt&&<OperationTimer label="Next opening" completesAt={probes.nextAt} compact/>}
+      </section>}
+      {openDefense&&['warehouse','military_district','weapon_foundry'].includes(building.key)&&
+        <button className="ls-button" type="button" onClick={openDefense}>Open garrison</button>}
+      {openChart&&['probe_pad','spaceport','telescope'].includes(building.key)&&
+        <button className="ls-button" type="button" onClick={openChart}>Open orbital chart</button>}
+      {machining?<ProgressLine order={machining} details/>:building.completesAt && building.status !== 'active' && (
         <OperationTimer
           completesAt={building.completesAt}
           label={
@@ -315,7 +393,12 @@ export function BuildingPanel({
         </p>
       )}
 
-      {limitingText && (
+      {!isIndustry&&building.status==='active'&&
+        <ServiceShift current={building.workforce} optimal={building.workforceOptimal}
+         assigned={workforceAssigned} adults={workforceAssignable} value={workforce}
+         edit={setWorkforce} commit={()=>onApply({workforce})} warning={building.limiting==='understaffed'?limitingText||undefined:undefined}/>
+      }
+      {isIndustry&&limitingText && (
         <p className="ls-limiting-line" data-tone={limitingTone}>
           <AlertTriangle size={13} aria-hidden />
           {building.limiting?.startsWith('input:') ? (
@@ -362,11 +445,13 @@ export function BuildingPanel({
               value={building.landing}
               onChange={(event) =>
                 onApply({
-                  landing: event.target.value as 'self' | 'everyone',
+                  landing: event.target.value as 'self' | 'friends' | 'neighbours' | 'everyone',
                 })
               }
             >
               <option value="self">{t.planet.landingSelf}</option>
+              <option value="friends">Friends (allies)</option>
+              <option value="neighbours">Neighbours (direct flight)</option>
               <option value="everyone">{t.planet.landingEveryone}</option>
             </select>
           </label>
@@ -463,6 +548,7 @@ export function BuildingPanel({
       {warehouseOpen && building.key === 'warehouse' && (
         <WarehouseModal
           warehouseLevel={building.level}
+          colony={colony}
           items={gearInventory?.items ?? []}
           capacity={gearInventory?.capacity ?? 0}
           fabricating={gearInventory?.fabricating ?? []}
@@ -479,6 +565,7 @@ export function BuildingPanel({
             <Orbit size={14} aria-hidden /> {t.planet.stargateTitle}
           </div>
           <p className="ls-section-subtitle">{t.planet.stargateHint}</p>
+          <GateScope at={stargateContext.bodyId} name={stargateContext.bodyName} routes={stargateContext.gates}/>
           {stargateContext.gates.map((gate) => (
             <div key={gate.id} className="ls-mono-line" style={{ display: 'grid', gap: 4 }}>
               <span>
@@ -490,7 +577,7 @@ export function BuildingPanel({
                   ? ` · ${t.galaxy.gateToll} ${gate.tollAmount} ${gate.tollResource.replace('_', ' ')}`
                   : ''}
               </span>
-              {gate.status === 'active' && (
+              {building.status==='active'&&gate.status==='active'&&gate.ownerId===stargateContext.ownerId && (
                 <form
                   style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}
                   onSubmit={(event) => {
@@ -498,17 +585,13 @@ export function BuildingPanel({
                     const data = new FormData(event.currentTarget);
                     const res = String(data.get('tollRes') ?? '');
                     const amount = Number(data.get('tollAmount') ?? 0);
-                    stargateContext.onSetToll(gate.id, res || null, amount);
+                    stargateContext.onSetToll(gate.id, res && amount>0?res:null, res?amount:0);
                   }}
                 >
-                  <input
-                    aria-label={t.planet.stargateTollLabel}
-                    name="tollRes"
-                    defaultValue={gate.tollResource ?? ''}
-                    placeholder="resource"
-                    className="ls-select"
-                    style={{ maxWidth: 110 }}
-                  />
+                  <select aria-label={t.planet.stargateTollLabel} name="tollRes" defaultValue={gate.tollResource??''} className="ls-select" style={{maxWidth:141}}>
+                    <option value="">Free passage</option>
+                    {ALL_RESOURCE_IDS.map(r=><option key={r} value={r}>{RESOURCES[r].name}</option>)}
+                  </select>
                   <input
                     aria-label="Toll amount"
                     name="tollAmount"
@@ -526,63 +609,47 @@ export function BuildingPanel({
               )}
             </div>
           ))}
-          <form
-            style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}
-            onSubmit={(event) => {
-              event.preventDefault();
-              const data = new FormData(event.currentTarget);
-              const dest = String(data.get('gateDest') ?? '');
-              if (dest) stargateContext.onBuild(dest);
-            }}
-          >
-            <label className="ls-field" style={{ flex: 1 }}>
-              <span>{t.planet.stargateDest}</span>
-              <select name="gateDest" className="ls-select" defaultValue="">
-                <option value="" disabled>
-                  —
-                </option>
-                {stargateContext.myPlanets
-                  .filter((pl) => pl.id !== stargateContext.bodyId)
-                  .map((pl) => (
-                    <option key={pl.id} value={pl.id}>
-                      {pl.name}
-                    </option>
-                  ))}
-              </select>
-            </label>
-            <button type="submit" className="ls-button">
-              {t.planet.stargateBuild}
-            </button>
-          </form>
-          {stargateContext.foreignPlanets.length > 0 && (
-            <form
-              style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}
-              onSubmit={(event) => {
+          {building.status!=='active'?
+            <p className="work-rate">Routing controls come online when this yard is active.</p>:
+            <>
+            {freeGateLines<=0?<p className="work-rate">All launch lines are occupied.</p>:
+            <>
+              {gateTargets.length===0?
+                <p className="ls-section-subtitle">{stargateContext.myPlanets.length<2?'Settle another world or invite a foreign partner.':'All your current destinations have a link.'}</p>:
+                <form className="yard-network" onSubmit={(event)=>{
+                  event.preventDefault();
+                  if(gateTargets.some(p=>p.id===endpoint))stargateContext.onBuild(endpoint);
+                }}>
+                  <label className="ls-field">
+                    <span>{t.planet.stargateDest}</span>
+                    <select name="gateDest" className="ls-select" required value={gateTargets.some(p=>p.id===endpoint)?endpoint:''}
+                      onChange={event=>setEndpoint(event.target.value)}>
+                      <option value="" disabled>Choose destination</option>
+                      {gateTargets.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}
+                    </select>
+                  </label>
+                  <ResourceCost cost={resolveCost(STARGATE_COST,climate)} size={19}/>
+                  <button type="submit" className="ls-button" disabled={!gateTargets.some(p=>p.id===endpoint)}>
+                    {t.planet.stargateBuild}
+                  </button>
+                </form>}
+              {guestTargets.length>0&&<form className="yard-network" onSubmit={event=>{
                 event.preventDefault();
-                const data = new FormData(event.currentTarget);
-                const dest = String(data.get('gatePropose') ?? '');
-                if (dest) stargateContext.onPropose(dest);
-              }}
-            >
-              <label className="ls-field" style={{ flex: 1 }}>
-                <span>{t.planet.stargateProposeDest}</span>
-                <select name="gatePropose" className="ls-select" defaultValue="">
-                  <option value="" disabled>
-                    —
-                  </option>
-                  {stargateContext.foreignPlanets.map((pl) => (
-                    <option key={pl.id} value={pl.id}>
-                      {pl.name}
-                      {pl.ownerName ? ` — ${pl.ownerName}` : ''}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <button type="submit" className="ls-button">
-                {t.planet.stargatePropose}
-              </button>
-            </form>
-          )}
+                if(guestTargets.some(p=>p.id===partner))stargateContext.onPropose(partner);
+              }}>
+                <label className="ls-field">
+                  <span>{t.planet.stargateProposeDest}</span>
+                  <select name="gatePropose" className="ls-select" required value={guestTargets.some(p=>p.id===partner)?partner:''} onChange={event=>setPartner(event.target.value)}>
+                    <option value="" disabled>Choose partner</option>
+                    {guestTargets.map(p=><option key={p.id} value={p.id}>{p.name}{p.ownerName?' · '+p.ownerName:''}</option>)}
+                  </select>
+                </label>
+                <span>Each side pays its local share on acceptance.</span>
+                <ResourceCost cost={resolveCost(STARGATE_SPLIT_COST,climate)} size={19}/>
+                <button type="submit" className="ls-button" disabled={!guestTargets.some(p=>p.id===partner)}>{t.planet.stargatePropose}</button>
+              </form>}
+            </>}
+            </>}
         </section>
       )}
 
@@ -597,12 +664,13 @@ export function BuildingPanel({
               Configure a hull and commit its build cost to this yard.
             </p>
 
+            {partial&&<Installments/>}
             {shipBuilds && shipBuilds.length > 0 && (
               <div className="ls-queue">
                 <span className="ls-panel-kicker">{t.planet.yardPending}</span>
                 {shipBuilds.map((build) => (
                   <div
-                    key={`${build.name}-${build.completesAt}`}
+                    key={build.id}
                     className="ls-queue-item"
                   >
                     <span className="ls-queue-item__identity">
@@ -611,12 +679,7 @@ export function BuildingPanel({
                         {build.category} {build.size.toUpperCase()}
                       </span>
                     </span>
-                    <OperationTimer
-                      completesAt={build.completesAt}
-                      label="Hull assembly"
-                      tone="violet"
-                      compact
-                    />
+                    <ProductionRow ticket={build} label="Hull assembly" details/>
                   </div>
                 ))}
               </div>
@@ -681,7 +744,7 @@ export function BuildingPanel({
               </span>
             </div>
             <p className="ls-section-subtitle">{t.planet.yardEngineHint}</p>
-            {onRetoolRecipe && (
+            {onRetoolRecipe && !building.condition?.repairDueAt && (
               <div className="ls-inline-fields">
                 <label className="ls-field">
                   <span>{t.planet.yardRetool}</span>
@@ -713,6 +776,7 @@ export function BuildingPanel({
               </div>
             )}
 
+            <YardReadout world={launchWorld} category={yardCategory} size={yardSize}/>
             <ResourceCost
               cost={shipBuildCost(
                 HULLS[
@@ -737,6 +801,7 @@ export function BuildingPanel({
               className="ls-button ls-button--block"
               onClick={() =>
                 onBuildShip({
+                  yardId:building.id,
                   category: yardCategory,
                   size: yardSize,
                   name: yardName,
@@ -752,7 +817,7 @@ export function BuildingPanel({
         )}
 
       {/* W6 : fabrication d'items non-fongibles (bâtiment hôte). */}
-      {['workshop', 'shipyard', 'weapon_foundry'].includes(building.key) &&
+      {['workshop', 'shipyard', 'weapon_foundry','spaceport'].includes(building.key) &&
         building.status === 'active' &&
         onFabricate && (
           <section aria-label={t.planet.gearTitle} className="ls-section">
@@ -789,16 +854,12 @@ export function BuildingPanel({
                   <strong>{gearInventory.fabricating.length}</strong>
                 </header>
                 <div className="cmd-cell-grid">
-                  {gearInventory.fabricating.map((item, index) => (
+                  {gearInventory.fabricating.map((item) => (
                     <ItemTile
-                      key={`${item.itemKey}:${item.completesAt}:${index}`}
+                      key={item.id}
                       itemKey={item.itemKey}
                       state="fabricating"
-                      footer={
-                        <small className="cmd-item-eta">
-                          ETA {new Date(item.completesAt).toLocaleTimeString('en-US')}
-                        </small>
-                      }
+                      footer={<TicketFooter ticket={item}/>}
                     />
                   ))}
                 </div>
@@ -813,11 +874,14 @@ export function BuildingPanel({
                     <div className="cmd-fabrication-recipe__copy">
                       <strong>{d.key.replace(/_/g, ' ')}</strong>
                       <small>{d.slot} · {d.fabricationHours} h{d.dormant ? ' · dormant' : ''}</small>
-                      <ResourceCost cost={d.fabricationCost} size={22} />
+                      <ResourceCost cost={d.key==='colonizer'&&colony?colony.cost:d.fabricationCost} size={22} />
+                      {d.key==='colonizer'&&!colony?.researched&&<small>Colony program required</small>}
                     </div>
                   <button
                     type="button"
                     className="ls-button"
+                    disabled={d.key==='colonizer'&&!colony?.researched}
+                    aria-label={'Fabricate '+d.key.replace(/_/g,' ')}
                     onClick={() => onFabricate(d.key)}
                   >
                     {t.planet.gearFabricate}
@@ -1110,25 +1174,28 @@ export function BuildingPanel({
         )}
 
       {isIndustry && (
-        <section className="ls-section">
+        <section className="ls-section production-tuning">
           <div className="ls-section-heading">
             <Gauge size={14} aria-hidden /> Production tuning
+            {(workforce !== building.workforce || runPct !== building.runPct) && <span>Preview</span>}
           </div>
           {building.workforceU !== null && (
             <EfficiencyCurve
-              u={building.workforceU}
+              u={workforce !== building.workforce && building.workforceOptimal > 0
+                ? workforce/building.workforceOptimal : building.workforceU}
               label={building.key.replace(/_/g, ' ')}
             />
           )}
-          <label className="ls-field">
+          <label className="ls-field production-workforce">
             <span>
-              {t.planet.workforce} ({workforceAssigned}/
-              {workforceAssignable} assigned planet-wide)
+              {t.planet.workforce} <small>({workforceAssigned}/
+              {workforceAssignable} assigned planet-wide)</small>
             </span>
             <input
               className="ls-input"
               type="number"
               min={0}
+              max={crewLimit} aria-invalid={illegalShift}
               value={workforce}
               onChange={(event) =>
                 setWorkforce(Math.max(0, Number(event.target.value)))
@@ -1139,24 +1206,19 @@ export function BuildingPanel({
             <span>
               {t.planet.runPct} {runPct}%
             </span>
-            <input
-              className="ls-range"
-              type="range"
-              min={0}
-              max={100}
-              step={5}
-              value={runPct}
-              onChange={(event) => setRunPct(Number(event.target.value))}
-            />
+            {illegalShift&&<small role="alert">Choose up to {crewLimit} whole workers.</small>}
+            <Analog kind="horizontal" name={t.planet.runPct} value={runPct}
+              step={5} formatted={runPct+'%'} onValue={setRunPct}/>
           </label>
           <button
             type="button"
             className="ls-button ls-button--block"
-            onClick={() => onApply({ workforce, runPct })}
+            data-preview={workforce !== building.workforce || runPct !== building.runPct}
+            disabled={illegalShift} onClick={() => onApply({ workforce, runPct })}
           >
             {t.planet.apply}
           </button>
-          {building.status === 'active' && onRetool && (
+          {building.status === 'active' && onRetool && !building.condition?.repairDueAt && (
             <button
               type="button"
               className="ls-button ls-button--violet ls-button--block"
@@ -1171,6 +1233,7 @@ export function BuildingPanel({
       {canLevelUp && levelUpCost && (
         <div className="cmd-level-cost">
           <span>Level-up matter</span>
+          {partial&&<Installments/>}
           <ResourceCost cost={levelUpCost} size={22} />
         </div>
       )}
@@ -1204,7 +1267,7 @@ export function BuildingPanel({
             if (confirmDemolish) onDemolish();
             else setConfirmDemolish(true);
           }}
-          disabled={building.status === 'demolishing'}
+          disabled={building.status === 'demolishing'||!!building.condition?.repairDueAt}
         >
           <Trash2 size={13} aria-hidden />
           {confirmDemolish ? t.planet.demolishConfirm : t.planet.demolish}

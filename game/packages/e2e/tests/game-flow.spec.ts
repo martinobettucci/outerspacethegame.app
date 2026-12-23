@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P2 MVP and §P7 “User manual + onboarding”; docs/GAME_BOOK.md §19; docs/DESIGN_GUIDE.md §17; CLAUDE.md §15/§16. */
 /**
  * E2E — parcours complet du chunk D (CLAUDE.md §15/§16) :
@@ -782,10 +783,11 @@ test('hospitalité du monde marchand : publier → acheter sur place (GB §9)', 
 
   const hospOffers = page.getByRole('region', { name: 'Hospitality', exact: true });
   await expect(hospOffers).toBeVisible({ timeout: 10_000 });
-  await expect(hospOffers.getByText(/water @ 2 ore\/T/)).toBeVisible();
+  await expect(hospOffers.getByText(/2 T ore per tonne/i)).toBeVisible();
   await shot(page, '34-hospitality-offers-on-site');
-  await hospOffers.getByLabel(/Buy water/).fill('0.5');
+  await hospOffers.getByRole('spinbutton',{name:'Buy water'}).fill('0.5');
   await hospOffers.getByRole('button', { name: 'Buy', exact: true }).click();
+  await page.getByRole('button', { name: 'Confirm purchase' }).click();
   await expect(page.getByRole('status')).toContainText('Hospitality honored');
   await expect(hold.getByText(/water · 0\.5 T/)).toBeVisible();
   await expect(hold.getByText(/ore · 1\.0 T/)).toBeVisible();

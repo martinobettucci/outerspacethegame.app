@@ -1,3 +1,5 @@
+/** @verifies docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.6–§14.7 | docs/OVERHAUL.md §O6.7 | docs/MANUAL_PLAN.md §6 */
+/** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.7 | docs/MASTER_PLAN.md §W7 | docs/COMBAT.md §6 | docs/DESIGN_GUIDE.md §5 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P2 “Card hand UI”/“Card hand v2”; docs/GAME_BOOK.md §17/§18; docs/DESIGN_SYSTEM_APP.md §5. */
 /**
  * Régression « probe invisible » (2026-07-20) : une carte DÉVERROUILLÉE mais
@@ -46,9 +48,7 @@ function planet(over: {
 
 /** Le filtre de la main, tel qu'appliqué par le composant CardHand. */
 const inHand = (c: { status: string; unlocked: boolean }) =>
-  c.status === 'placeable' ||
-  c.status === 'unlockable' ||
-  (c.status === 'blocked' && c.unlocked);
+  c.status === 'placeable' || c.status === 'unlockable' || (c.status === 'blocked' && c.unlocked);
 
 describe('computeCardStates — probe déverrouillée mais bloquée', () => {
   const KEY: BuildingKey = 'probe_pad';
@@ -143,4 +143,31 @@ describe('computeCardStates — blocages POST-unlock à tuile', () => {
     });
     expect(inHand(maxed)).toBe(true);
   });
+});
+
+it('lets the operator start a paid unlock on credit only with an active L3 line and an open tile', () => {
+  const key = 'stargate_yard';
+  const world = planet({
+    available: [key],
+    unlocked: [key],
+    maskAllowed: [key],
+    tiles: 2,
+    buildings: [{ key: 'smelter', tileIndex: 0 }],
+  });
+  const ticket = () => computeCardStates(world).find((c) => c.key === key)!;
+  const line = world.buildings[0]!;
+  line.level = 3;
+  line.status = 'active';
+  expect(ticket().status).toBe('placeable');
+  world.tiles = 1;
+  expect(ticket().status).toBe('blocked');
+  world.tiles = 2;
+  line.status = 'retooling';
+  expect(ticket().status).toBe('blocked');
+  line.status = 'active';
+  line.level = 2;
+  expect(ticket().status).toBe('blocked');
+  world.tech.unlocked = [];
+  line.level = 3;
+  expect(ticket().status).toBe('blocked');
 });

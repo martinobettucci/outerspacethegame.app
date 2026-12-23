@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.4 | docs/DESIGN_SYSTEM_APP.md §14.16 | docs/MANUAL_PLAN.md §4 */
+import { shiftScope, type Census } from './shiftScope';
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P2 “Efficiency engine” and “Fungible storage”; docs/GAME_BOOK.md §10; docs/DESIGN_GUIDE.md §3.3b/§3.4. */
 /**
  * The signature tilted-bell instrument (GB §10, DESIGN_SYSTEM_APP §5).
@@ -17,16 +19,11 @@ const PAD_BOTTOM = 25;
 const U_MAX = 1.4;
 
 const xFor = (u: number) => PAD_X + (u / U_MAX) * (W - 2 * PAD_X);
-const yFor = (e: number) =>
-  H - PAD_BOTTOM - e * (H - PAD_TOP - PAD_BOTTOM);
+const yFor = (e: number) => H - PAD_BOTTOM - e * (H - PAD_TOP - PAD_BOTTOM);
 
-export function EfficiencyCurve({
-  u,
-  label,
-}: {
-  u: number;
-  label: string;
-}) {
+export function EfficiencyCurve({ u, label, record }: { u?: number; record?: Census; label: string }) {
+  const stats = record && shiftScope(record);
+  u = u ?? 0;
   const id = useId().replace(/:/g, '');
   const samples: { u: number; e: number; x: number; y: number }[] = [];
   for (let i = 0; i <= 120; i++) {
@@ -36,16 +33,18 @@ export function EfficiencyCurve({
   }
 
   const curvePath = samples
-    .map((point, index) =>
-      `${index === 0 ? 'M' : 'L'} ${point.x.toFixed(1)} ${point.y.toFixed(1)}`,
-    )
+    .map((point, index) => `${index === 0 ? 'M' : 'L'} ${point.x.toFixed(1)} ${point.y.toFixed(1)}`)
     .join(' ');
   const baseline = H - PAD_BOTTOM;
   const areaPath = `${curvePath} L ${xFor(U_MAX).toFixed(1)} ${baseline} L ${xFor(0).toFixed(1)} ${baseline} Z`;
   const liveU = Math.min(U_MAX, Math.max(0, u));
   const liveE = efficiency(liveU);
-  const state =
-    liveU > 1
+  const state = stats
+    ? {
+        label: stats.markers.length ? stats.markers.length + ' ONLINE' : 'OFFLINE',
+        tone: stats.markers.length ? 'neutral' : 'warning',
+      }
+    : liveU > 1
       ? { label: 'OVERLOAD', tone: 'danger' }
       : Math.abs(liveU - EFFICIENCY_MU) <= 0.1 && liveE >= 0.85
         ? { label: 'SWEET SPOT', tone: 'success' }
@@ -56,9 +55,7 @@ export function EfficiencyCurve({
   return (
     <figure className="ls-efficiency">
       <figcaption className="ls-efficiency__header">
-        <span className="ls-efficiency__title">
-          {t.planet.curveTitle}
-        </span>
+        <span className="ls-efficiency__title">{stats ? 'Shift efficiency' : t.planet.curveTitle}</span>
         <span className="ls-efficiency__state" data-tone={state.tone}>
           {state.label}
         </span>
@@ -69,7 +66,11 @@ export function EfficiencyCurve({
         height={H}
         viewBox={`0 0 ${W} ${H}`}
         role="img"
-        aria-label={`${label}: utilization ${(u * 100).toFixed(0)}%, efficiency ${(liveE * 100).toFixed(0)}%`}
+        aria-label={
+          stats
+            ? stats.description
+            : `${label}: utilization ${(u * 100).toFixed(0)}%, efficiency ${(liveE * 100).toFixed(0)}%`
+        }
       >
         <defs>
           <linearGradient id={`${id}-curve`} x1="0" y1="0" x2="1" y2="0">
@@ -147,43 +148,72 @@ export function EfficiencyCurve({
           strokeLinejoin="round"
         />
 
-        <line
-          x1={xFor(liveU)}
-          y1={PAD_TOP}
-          x2={xFor(liveU)}
-          y2={baseline}
-          stroke="var(--primary-300)"
-          strokeWidth="1"
-          strokeDasharray="3 3"
-          opacity=".78"
-        />
-        <circle
-          cx={xFor(liveU)}
-          cy={yFor(liveE)}
-          r="8"
-          fill={
-            state.tone === 'success'
-              ? 'rgba(47,181,68,.20)'
-              : state.tone === 'danger'
-                ? 'rgba(242,65,65,.22)'
-                : 'rgba(217,207,74,.20)'
-          }
-          filter={`url(#${id}-glow)`}
-        />
-        <circle
-          cx={xFor(liveU)}
-          cy={yFor(liveE)}
-          r="4.5"
-          fill={
-            state.tone === 'success'
-              ? 'var(--success-500)'
-              : state.tone === 'danger'
-                ? 'var(--danger-500)'
-                : 'var(--accent-400)'
-          }
-          stroke="#060810"
-          strokeWidth="1.5"
-        />
+        {stats ? (
+          stats.markers.map((m) => {
+            const x = xFor(Math.min(m.u, U_MAX)),
+              y = yFor(m.e);
+            const tone = m.u > 1 ? '#ef7a67' : m.e >= 0.85 ? '#91fadd' : '#eec577';
+            return (
+              <g key={m.id}>
+                <title>
+                  {m.name} · {m.workers} assigned · {Math.round(100 * m.u)}% staffing ·{' '}
+                  {Math.round(m.e * 100)}% efficiency
+                </title>
+                <line
+                  x1={x}
+                  y1={y}
+                  x2={x}
+                  y2={baseline}
+                  stroke={tone}
+                  opacity=".35"
+                  strokeDasharray="2 3"
+                />
+                <circle cx={x} cy={y} r={8} fill={tone} opacity=".25" filter={`url(#${id}-glow)`} />
+                <circle cx={x} cy={y} r={4.1} fill={tone} stroke="#060810" strokeWidth={1.3} />
+              </g>
+            );
+          })
+        ) : (
+          <>
+            <line
+              x1={xFor(liveU)}
+              y1={PAD_TOP}
+              x2={xFor(liveU)}
+              y2={baseline}
+              stroke="var(--primary-300)"
+              strokeWidth="1"
+              strokeDasharray="3 3"
+              opacity=".78"
+            />
+            <circle
+              cx={xFor(liveU)}
+              cy={yFor(liveE)}
+              r="8"
+              fill={
+                state.tone === 'success'
+                  ? 'rgba(47,181,68,.20)'
+                  : state.tone === 'danger'
+                    ? 'rgba(242,65,65,.22)'
+                    : 'rgba(217,207,74,.20)'
+              }
+              filter={`url(#${id}-glow)`}
+            />
+            <circle
+              cx={xFor(liveU)}
+              cy={yFor(liveE)}
+              r="4.5"
+              fill={
+                state.tone === 'success'
+                  ? 'var(--success-500)'
+                  : state.tone === 'danger'
+                    ? 'var(--danger-500)'
+                    : 'var(--accent-400)'
+              }
+              stroke="#060810"
+              strokeWidth="1.5"
+            />
+          </>
+        )}
 
         {[
           { u: 0, label: '0' },
@@ -206,12 +236,18 @@ export function EfficiencyCurve({
       </svg>
       <div className="ls-efficiency__readout" aria-hidden="true">
         <span className="ls-efficiency__metric">
-          <span>Utilization</span>
-          <strong>u = {(u * 100).toFixed(0)}%</strong>
+          <span>{stats ? 'Assigned' : 'Staffing'}</span>
+          <strong>{stats ? stats.jobs : 'u = ' + (u * 100).toFixed(0) + '%'}</strong>
         </span>
         <span className="ls-efficiency__metric">
-          <span>Efficiency</span>
-          <strong>E = {(liveE * 100).toFixed(0)}%</strong>
+          <span>{stats ? 'Weighted mean' : 'Efficiency'}</span>
+          <strong>
+            {stats
+              ? stats.average === null
+                ? '—'
+                : stats.label
+              : 'E = ' + (liveE * 100).toFixed(0) + '%'}
+          </strong>
         </span>
       </div>
     </figure>

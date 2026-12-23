@@ -1,0 +1,143 @@
+/** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §3/§5/§9–10 | docs/COMBAT.md §9 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §5/§6 */
+/** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §1/§5 | docs/DESIGN_GUIDE.md §6/§10.3/§11.5 | docs/MANUAL_PLAN.md §6 */
+import { COMBAT, GEAR, censusValue, plunderSelection, unitBuildCost } from '@atg/shared';
+import type pg from 'pg';
+import { config } from '../config.js';
+import { evalLazy } from '../sim/lazy.js';
+import { recomputePlanetRates } from '../sim/rebase.js';
+import { rebaseShipDrain } from '../sim/shipDrain.js';
+import { censusTotals } from './exchangeBase.js';
+import { grantExchangeClaim, voidExchangeAtPlanet } from './exchange.js';
+import { combatMs } from './combatRules.js';
+import { reportCombat } from './combatReports.js';
+
+type Hold = pg.QueryResultRow;
+
+async function plunderStock(c: pg.PoolClient, hold: Hold, nowMs: number) {
+  const { rows } = await c.query(
+    'SELECT * FROM planet_stock WHERE body_id=$1 ORDER BY resource FOR UPDATE', [hold.body_id],
+  );
+  let keptT = 0;
+  let returnedT = 0;
+  for (const stock of rows) {
+    const total = evalLazy({
+      amount: Number(stock.amount_t), ratePerDay: Number(stock.rate_t_per_day), asOfMs: combatMs(stock.as_of),
+    }, nowMs, config.TIME_SCALE, { min: 0 });
+    const kept = total * COMBAT.plunderFraction;
+    const returned = total - kept;
+    keptT += kept;
+    returnedT += returned;
+    await c.query(
+      `UPDATE planet_stock SET amount_t=$3,as_of=$4 WHERE body_id=$1 AND resource=$2`,
+      [hold.body_id, stock.resource, kept, new Date(nowMs)],
+    );
+    if (returned > 0) {
+      await grantExchangeClaim(c, hold.body_id, hold.defender_id,
+        { resource: stock.resource, tons: returned }, 'plunder', nowMs);
+    }
+  }
+  return { keptT, returnedT };
+}
+
+/** Warehoused units and articles share one census budget. In particular
+ * splitting a store into many nearly identical items gives no extra floor.
+ * Escrow and withdrawn assets never enter a later invader's selection. */
+async function plunderReserves(c: pg.PoolClient, hold: Hold, nowMs: number) {
+  const { rows: items } = await c.query(
+    'SELECT * FROM planet_items WHERE body_id=$1 ORDER BY id FOR UPDATE', [hold.body_id],
+  );
+  const { rows: units } = await c.query(
+    `SELECT * FROM ground_units WHERE body_id=$1 AND status IN ('stored','installing')
+       ORDER BY id FOR UPDATE`, [hold.body_id],
+  );
+  const totals = await censusTotals(c);
+  const seized = plunderSelection([
+    ...items.map((item) => ({
+      id: item.id, value: censusValue(GEAR[item.item_key]?.fabricationCost ?? {}, totals),
+    })),
+    ...units.map((unit) => ({
+      id: unit.id, value: censusValue(unitBuildCost(unit.unit_key, unit.level), totals),
+    })),
+  ]);
+  for (const item of items) {
+    if (seized.has(item.id)) continue;
+    await c.query('DELETE FROM planet_items WHERE id=$1', [item.id]);
+    await grantExchangeClaim(c, hold.body_id, hold.defender_id,
+      { itemKey: item.item_key, itemId: item.id }, 'plunder', nowMs);
+  }
+  for (const unit of units) {
+    const taken = seized.has(unit.id);
+    await c.query(
+      `UPDATE ground_units SET owner_id=$2,status=$3,warehouse_id=$4,
+         transition_at=NULL,posture='respond',priority='focus' WHERE id=$1`,
+      [unit.id, taken ? hold.owner_id : unit.owner_id, taken ? 'stored' : 'escrow',
+        taken ? unit.warehouse_id : null],
+    );
+  }
+  return { seized: seized.size, protected: items.length + units.length - seized.size };
+}
+
+async function transferHosts(c: pg.PoolClient, hold: Hold) {
+  const bodyId = hold.body_id;
+  const winner = hold.owner_id;
+  const { rows: stored } = await c.query(
+    `SELECT id,owner_id FROM ships WHERE docked_body_id=$1 AND status='warehoused'
+        AND hull_category<>'personal' ORDER BY id FOR UPDATE`, [bodyId],
+  );
+  const ids = stored.map((s) => s.id);
+  await c.query(
+    `DELETE FROM events WHERE kind IN ('ship_retrieved','auto_trade_check') AND processed_at IS NULL
+       AND payload->>'shipId'=ANY($1::text[])`, [ids],
+  );
+  await c.query(
+    `UPDATE ships SET owner_id=$1,guest_parked=false,auto_trade='[]'::jsonb WHERE id=ANY($2::uuid[])`, [winner, ids],
+  );
+  // Host attachments transfer with their existing personal binding and
+  // rarity, including visiting crews aboard captured reserve spacecraft.
+  await c.query(
+    `UPDATE npcs SET owner_id=$1 WHERE
+          (bound_host_type='planet' AND bound_host_id=$2)
+       OR (bound_host_type='building' AND bound_host_id IN (SELECT id FROM buildings WHERE body_id=$2))
+       OR (bound_host_type='ship' AND bound_host_id=ANY($3::uuid[]))`, [winner, bodyId, ids],
+  );
+  await c.query(
+    `UPDATE ground_units SET owner_id=$2,status='installed',posture='respond',priority='focus',
+       transition_at=NULL,warehouse_id=NULL WHERE body_id=$1 AND status IN ('installed','returning','impounded')`,
+    [bodyId, winner],
+  );
+  return stored.length;
+}
+
+export async function conquer(c: pg.PoolClient, hold: Hold, worldName: string, nowMs: number) {
+  const { rows: guests } = await c.query(
+    `SELECT owner_id FROM ground_units WHERE body_id=$1 AND status<>'escrow'
+     UNION SELECT owner_id FROM ships WHERE docked_body_id=$1 AND status='warehoused'`,
+    [hold.body_id],
+  );
+  await voidExchangeAtPlanet(c, hold.body_id, nowMs, { nextOwner: hold.owner_id });
+  const stock = await plunderStock(c, hold, nowMs);
+  const articles = await plunderReserves(c, hold, nowMs);
+  const captured = await transferHosts(c, hold);
+  // Preserve demographics, colony grants, starter origin, technology,
+  // deposits and production queues. Diplomacy revokes the old mandates.
+  await c.query(
+    `UPDATE bodies SET owner_id=$2,config=coalesce(config,'{}'::jsonb)-'innateOffers'
+       WHERE id=$1 AND owner_id=$3`, [hold.body_id, hold.owner_id, hold.defender_id],
+  );
+  const { rows: displaced } = await c.query(
+    `SELECT * FROM ships WHERE owner_id=$1 AND hover_body_id=$2 AND status='hovering'
+       ORDER BY id FOR UPDATE`, [hold.defender_id, hold.body_id],
+  );
+  for (const ship of displaced) await rebaseShipDrain(c, ship, nowMs, 'tank');
+  await recomputePlanetRates(c, hold.body_id, nowMs);
+  await reportCombat(c, [hold.owner_id, hold.defender_id], {
+    incident: hold.id, when: nowMs, kind: 'occupy', title: `Control transferred · ${worldName}`,
+    detail: `${stock.keptT.toFixed(2)} T, ${articles.seized} articles and ${captured} reserve hulls captured. `
+      + `${stock.returnedT.toFixed(2)} T and ${articles.protected} articles held for local collection.`,
+  });
+  const visitors = guests.map((g) => g.owner_id).filter((id) => ![hold.owner_id, hold.defender_id].includes(id));
+  await reportCombat(c, visitors, {
+    incident: hold.id, when: nowMs, kind: 'occupy', title: `Host world lost · ${worldName}`,
+    detail: 'Deployed units and reserve hulls changed hands. Check Defense for surviving collection rights.',
+  });
+}

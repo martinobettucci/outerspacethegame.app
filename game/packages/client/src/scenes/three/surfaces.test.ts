@@ -1,7 +1,9 @@
+/** @verifies docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.6–§14.7 | docs/OVERHAUL.md §O6.7 | docs/MANUAL_PLAN.md §6 */
 /** @verifies docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 
 import { describe, expect, it } from 'vitest';
-import { sampleMachining } from './surfaces';
+import { Texture } from 'three';
+import { localRelief, sampleMachining } from './surfaces';
 
 const n = 16;
 const rgba = (r: number, g: number, b: number) => {
@@ -59,4 +61,29 @@ describe('Tangent space material assembly', () => {
     expect(fallback.relief[0]).toBeGreaterThan(128);
     expect(fallback.relief[3]).toBe(255);
   });
+});
+
+it('releases the local GPU bindings without dropping another view or its CPU pixels', () => {
+  const base = { color: new Texture(), normal: new Texture(), orm: new Texture() };
+  base.normal.userData.library = true;
+  const chart = localRelief(base),
+    prior = localRelief(base);
+  expect(prior.normal.userData.library).toBe(true);
+  for (const key of ['color', 'normal', 'orm'] as const) {
+    const old = prior[key],
+      live = chart[key],
+      cpu = base[key];
+    expect(old.source).toBe(live.source);
+    expect(old.source).toBe(cpu.source);
+    expect(old).not.toBe(live);
+    expect(live).not.toBe(cpu);
+    const released: string[] = [];
+    old.addEventListener('dispose', () => released.push('hangar'));
+    cpu.addEventListener('dispose', () => released.push('source'));
+    live.addEventListener('dispose', () => released.push('chart'));
+    old.dispose();
+    expect(released).toEqual(['hangar']);
+    live.dispose();
+    expect(released).toEqual(['hangar', 'chart']);
+  }
 });

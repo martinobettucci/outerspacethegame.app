@@ -1,0 +1,210 @@
+/** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/DESIGN_GUIDE.md §6/§9/§10 | docs/MANUAL_PLAN.md §6 */
+import type { Armament, CombatHit, CombatHull, CombatMode, CombatPosture, CombatPriority, CombatSide, GroundPosture } from './combat.js';
+import type { BuildingKey } from './buildings.js';
+import type { TechNodeKey } from './techtree.js';
+import type { InstalledUpgrades } from './items.js';
+import type { UnitKey } from './units.js';
+import type { HullSize, Vec2, VehicleSize } from './types.js';
+
+/** The foreign contact projection is intentionally smaller than the
+ * commander's own ship record. Higher-resolution attributes are omitted
+ * entirely outside their instrument's footprint. */
+export interface HullIdentity extends Vec2 {
+  id: string;
+  name: string;
+  category: CombatHull;
+  size: HullSize | null;
+  probeLevel?: number;
+  status: string;
+  protected: boolean;
+}
+
+export interface ShipContact extends HullIdentity {
+  ownerName: string;
+  tier: 0 | 1 | 2 | 3;
+  heading?: Vec2 | null;
+  destination?: Vec2 | null;
+  manifest?: {
+    cargo: Record<string, number>;
+    items: string[];
+    units: Array<{ key: UnitKey; level: number }>;
+    accessories: string[];
+    upgrades: InstalledUpgrades;
+    hp: number;
+    maxHp: number;
+    harvesting: boolean;
+    engineType?: string;
+  };
+}
+
+export interface CombatPolicy {
+  posture: CombatPosture;
+  priority: CombatPriority;
+  retaliate: boolean;
+  evade: boolean;
+}
+
+export interface CombatShip extends HullIdentity, CombatPolicy {
+  engineType?: string;
+  hp: number;
+  maxHp: number;
+  fuel: number;
+  crew: number;
+  stats: Armament;
+  anchored: boolean;
+  occupied: boolean;
+  bodyId: string | null;
+  upgrades: InstalledUpgrades;
+  accessories: string[];
+  containers: number;
+  used: number;
+  freight: GroundVehicle[];
+  installing: string | null;
+  refitReadyAt?: number;
+  refit?: { bodyId: string; name: string; items: Array<{ key: string; count: number }> };
+  engagement?: {
+    mode: CombatMode;
+    side: CombatSide;
+    round: number;
+    joined: number;
+    nextAt: number;
+    retreating: boolean;
+    target: string;
+  };
+}
+
+export interface CombatOperation {
+  id: string;
+  own: boolean;
+  kind: 'occupy' | 'board';
+  actorId: string;
+  actorName: string;
+  targetName: string;
+  dueAt: number;
+  interrupted: boolean;
+}
+
+export interface DefenseWorld extends Vec2 {
+  id: string;
+  name: string;
+  own: boolean;
+  siege: boolean;
+}
+
+export interface RaidWorld extends Vec2 {
+  id: string;
+  name: string;
+  ownerName: string;
+  raidLock: string | null;
+  occupyLock: string | null;
+  buildings?: Array<{ id: string; key: BuildingKey; level: number }>;
+}
+
+export interface CombatBoard {
+  nowMs: number;
+  timeScale: number;
+  shieldUntil: number;
+  shieldVoided: boolean;
+  primary: Vec2 | null;
+  receivedToday: number;
+  militaryAuthority: boolean;
+  ships: CombatShip[];
+  contacts: ShipContact[];
+  worlds: DefenseWorld[];
+  targets: RaidWorld[];
+  operations: CombatOperation[];
+  latestSalvo?: CombatReport;
+  dumping: Array<Vec2 & { ownerName: string }>;
+}
+
+export type UnitState = 'stored' | 'cargo' | 'installing' | 'installed' | 'returning' | 'impounded' | 'escrow';
+
+export interface GroundVehicle {
+  id: string;
+  name: string;
+  own: boolean;
+  key: UnitKey;
+  level: number;
+  hp: number;
+  size: VehicleSize;
+  status: UnitState;
+  powered: boolean;
+  transitionAt: number | null;
+  serviceAt: number | null;
+  warehouse: boolean;
+  posture: GroundPosture;
+  priority: CombatPriority;
+  carrierId?: string;
+}
+
+export interface GroundLine {
+  id: string;
+  level: number;
+  workforce: number;
+  optimal: number;
+  runPct: number;
+  durationMs: number | null;
+  jobs: Array<{
+    id: string;
+    key: UnitKey;
+    level: number;
+    readyAt: number | null;
+    durationMs: number;
+    blocked: boolean;
+  }>;
+}
+
+export interface GroundCard {
+  key: UnitKey;
+  unlocked: boolean;
+  available: boolean;
+  missing: TechNodeKey[];
+}
+
+export interface GroundWorld extends DefenseWorld {
+  nowMs: number;
+  timeScale: number;
+  canInstall: boolean;
+  sanctuary: boolean;
+  military: boolean;
+  bindUntil: number | null;
+  graceUntil: number | null;
+  capacity: Record<VehicleSize, number>;
+  stored: Record<VehicleSize, number>;
+  slots: number;
+  occupied: number;
+  transitions: number;
+  units: GroundVehicle[];
+  cards: GroundCard[];
+  lines: GroundLine[];
+  structures: Array<{ name: BuildingKey; level: number; hp: number }>;
+  supplies: Record<string, number>;
+  visitors: ShipContact[];
+}
+
+export type ReportKind = 'contact' | 'round' | 'lost' | 'escape' | 'victory' | 'board' | 'occupy' | 'ground' | 'cancel' | 'hazard';
+export interface CombatReport {
+  id: string;
+  incident: string;
+  eventAt: number;
+  kind: ReportKind;
+  title: string;
+  detail: string;
+  round: number | null;
+  hits: CombatHit[];
+}
+
+export type CombatOrder =
+  | ({ action: 'policy'; shipId: string } & CombatPolicy)
+  | { action: 'attack'; shipIds: string[]; targetId: string }
+  | { action: 'raid'; shipIds: string[]; bodyId: string; buildingId?: string }
+  | { action: 'retreat'; shipId: string }
+  | { action: 'board'; shipId: string; targetId: string }
+  | { action: 'occupy'; shipId: string; bodyId: string }
+  | { action: 'cancel'; operationId: string }
+  | { action: 'unit_unlock'; bodyId: string; key: UnitKey }
+  | { action: 'unit_build'; bodyId: string; districtId: string; key: UnitKey; level: number }
+  | { action: 'unit_change'; bodyId: string; unitId: string; direction: 'install' | 'withdraw' | 'evict' }
+  | { action: 'unit_policy'; bodyId: string; unitId: string; posture: GroundPosture; priority: CombatPriority }
+  | { action: 'unit_transfer'; bodyId: string; unitId: string; shipId: string; direction: 'load' | 'unload' }
+  | { action: 'unit_fire'; bodyId: string; unitId: string; targetId: string };

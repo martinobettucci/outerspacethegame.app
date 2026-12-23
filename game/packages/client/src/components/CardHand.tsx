@@ -1,3 +1,8 @@
+/** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O2 | docs/DESIGN_SYSTEM_APP.md §14.8 | docs/DESIGN_GUIDE.md §3.2-v2/§3.4 | docs/GAME_BOOK.md §9/§10 | docs/MANUAL_PLAN.md §4 */
+/** @spec docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.6–§14.7 | docs/OVERHAUL.md §O6.7 | docs/MANUAL_PLAN.md §6 */
+/** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.7 | docs/MASTER_PLAN.md §W7 | docs/COMBAT.md §6 | docs/DESIGN_GUIDE.md §5 */
+/** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §5 | docs/DESIGN_GUIDE.md §5.1 | docs/DESIGN_SYSTEM.md §6 | docs/DESIGN_SYSTEM_APP.md §5 | docs/MANUAL_PLAN.md §5. */
+/** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P2 “Card hand UI”/“Card hand v2”; docs/GAME_BOOK.md §17/§18; docs/DESIGN_SYSTEM_APP.md §5. */
 /**
  * La main de cartes de construction (GB §17, DESIGN_SYSTEM_APP §5) :
@@ -5,10 +10,12 @@
  * états désactivés AVEC raison (jamais un simple grisé muet).
  * L'UI n'est qu'une aide : chaque commande est re-vérifiée serveur.
  */
+import { enablesMachining } from './Machining';
 import { useMemo } from 'react';
 import { Hammer, FlaskConical, TriangleAlert } from 'lucide-react';
 import {
-  BUILDINGS,
+  BUILDINGS,MACHINING_STEPS,resolveCost,RESOURCES,CLIMATE_CRYSTAL,type ResourceId,
+  discountedUnlockCost,
   TECH_NODES,
   type BuildingKey,
   type CostBundle,
@@ -16,7 +23,6 @@ import {
 } from '@atg/shared';
 import type { PlanetDetail } from '../api.js';
 import { t } from '../i18n/en.js';
-import { cardArt, spriteUrl } from '../scenes/assets.ts';
 import '../styles/planet-panels.css';
 
 export type CardAction =
@@ -43,7 +49,7 @@ function costChips(cost: CostBundle) {
     <span key={res} className="ls-cost-chip">
       {qty}
       <span>
-        {res === 'crystal_any' ? 'crystal' : res.replace('_', ' ')}
+        {RESOURCES[res as ResourceId]?.name??res.replace(/_/g, ' ')}
       </span>
     </span>
   ));
@@ -60,18 +66,19 @@ export function computeCardStates(planet: PlanetDetail): CardState[] {
 
   const enough = (cost: CostBundle) =>
     Object.entries(cost).every(([res, qty]) => {
-      const key = res === 'crystal_any' ? `crystal_${planet.climate}` : res;
+      const key = res === 'crystal_any' ? CLIMATE_CRYSTAL[planet.climate] : res;
       return (planet.stock[key]?.amount ?? 0) >= (qty ?? 0);
     });
 
   return (Object.keys(BUILDINGS) as BuildingKey[]).map((key) => {
     const def = BUILDINGS[key];
     const node = TECH_NODES[key];
+    const unlockCost = discountedUnlockCost(def.unlockCost, planet.tech.researchCostFactor);
     if (!available.has(key)) {
-      return { key, status: 'blocked', unlocked: false, reason: t.planet.notInDna, cost: def.unlockCost };
+      return { key, status: 'blocked', unlocked: false, reason: t.planet.notInDna, cost: unlockCost };
     }
     if (!mask.has(key)) {
-      return { key, status: 'blocked', unlocked: false, reason: t.planet.maskDenied, cost: def.unlockCost };
+      return { key, status: 'blocked', unlocked: false, reason: t.planet.maskDenied, cost: unlockCost };
     }
     if (!unlocked.has(key)) {
       const missing = node.prerequisites.find((p) => !unlocked.has(p));
@@ -81,13 +88,13 @@ export function computeCardStates(planet: PlanetDetail): CardState[] {
           status: 'blocked',
           unlocked: false,
           reason: `${t.planet.needPrereq} : ${missing}`,
-          cost: def.unlockCost,
+          cost: unlockCost,
         };
       }
-      if (!enough(def.unlockCost)) {
-        return { key, status: 'blocked', unlocked: false, reason: t.planet.tooExpensive, cost: def.unlockCost };
+      if (!enough(unlockCost)) {
+        return { key, status: 'blocked', unlocked: false, reason: t.planet.tooExpensive, cost: unlockCost };
       }
-      return { key, status: 'unlockable', unlocked: false, cost: def.unlockCost };
+      return { key, status: 'unlockable', unlocked: false, cost: unlockCost };
     }
     // Déverrouillée → plaçable ? Les blocages ci-dessous sont POST-unlock :
     // la carte reste dans la main (unlocked: true), désactivée avec sa raison.
@@ -104,7 +111,7 @@ export function computeCardStates(planet: PlanetDetail): CardState[] {
     if (def.usesTile && freeTiles <= 0) {
       return { key, status: 'blocked', unlocked: true, reason: t.planet.noFreeTile, cost: def.placementCost };
     }
-    if (!enough(def.placementCost)) {
+    if (!enablesMachining(planet)&&!enough(def.placementCost)) {
       return { key, status: 'blocked', unlocked: true, reason: t.planet.tooExpensive, cost: def.placementCost };
     }
     return { key, status: 'placeable', unlocked: true, cost: def.placementCost };
@@ -120,6 +127,7 @@ export function CardHand({
   selectedCard: BuildingKey | null;
   onAction: (a: CardAction) => void;
 }) {
+  const partial=enablesMachining(planet);
   const cards = useMemo(() => computeCardStates(planet), [planet]);
   // AO (directive responsable 2026-07-19) : la main est FILTRÉE — le
   // catalogue PRÉ-unlock (hors-ADN, masque, prérequis, unlock trop cher)
@@ -159,12 +167,33 @@ export function CardHand({
             key={card.key}
             title={card.reason ? `${card.reason} — ${def.effects}` : def.effects}
             tabIndex={0}
+            aria-label={card.key.replace(/_/g,' ')+' · '+card.status}
+            data-state={card.status}
+            onKeyDown={e=>{
+              if(e.altKey||e.ctrlKey||e.metaKey)return;
+              const el=e.currentTarget;
+              if(e.key==='ArrowRight'||e.key==='ArrowLeft'||e.key==='Home'||e.key==='End'){
+                const next=e.key==='Home'?el.parentElement?.firstElementChild:
+                  e.key==='End'?el.parentElement?.lastElementChild:
+                  e.key==='ArrowLeft'?el.previousElementSibling:el.nextElementSibling;
+                if(next instanceof HTMLElement){
+                  e.preventDefault();
+                  next.focus({preventScroll:true});
+                  next.scrollIntoView({block:'nearest',inline:'nearest'});
+                }
+              } else if((e.key==='Enter'||e.key===' ')&&e.target===el){
+                e.preventDefault();
+                if(card.status==='unlockable')onAction({kind:'unlock',node:card.key});
+                else if(card.status==='placeable')onAction({kind:'select-place',building:card.key});
+              }
+            }}
             className="ls-construction-card"
             style={{ '--card-i': i } as React.CSSProperties}
             data-selected={isSelected ? 'true' : 'false'}
             data-blocked={card.status === 'blocked' ? 'true' : undefined}
           >
             <span className="ls-card-spine" aria-hidden="true">
+              <img src={'/generated/models/building-'+card.key+'-1.webp'} width={48} height={48} alt="" draggable="false" />
               <span>{card.key.replace(/_/g, ' ')}</span>
             </span>
             <div className="ls-card-body">
@@ -176,19 +205,20 @@ export function CardHand({
                   </span>
                 )}
               </strong>
-              <div className="ls-card-costs">{costChips(card.cost)}</div>
+              <div className="ls-card-costs">{costChips(resolveCost(card.cost,planet.climate))}</div>
             </div>
 
             <div className="ls-card-viewport" aria-hidden="true">
               <img
                 className="ls-card-art"
-                src={spriteUrl(cardArt(card.key))}
+                src={'/generated/models/building-'+card.key+'-1.webp'}
+                draggable="false"
                 alt=""
-                width={512}
-                height={512}
+                width={400}
+                height={400}
               />
               <span className="ls-card-tier">
-                T{def.tier} · {card.status}
+                T{def.tier} · {partial&&card.status==='placeable'?MACHINING_STEPS+' payments':card.status}
               </span>
             </div>
 

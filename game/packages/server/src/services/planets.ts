@@ -1,3 +1,14 @@
+/** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10–10.1 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17 | docs/MANUAL_PLAN.md §10 */
+/** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17 | docs/MANUAL_PLAN.md §10 */
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.4 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
+import {crusaderMigrants, siteQuote,type StructureCondition} from '@atg/shared';
+/** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O2 | docs/DESIGN_SYSTEM_APP.md §14.8 | docs/DESIGN_GUIDE.md §3.2-v2/§3.4 | docs/GAME_BOOK.md §9/§10 | docs/MANUAL_PLAN.md §4 */
+/** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.7 | docs/MASTER_PLAN.md §W7 | docs/COMBAT.md §6 | docs/DESIGN_GUIDE.md §5 */
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–5 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
+import { probeQuota, colonyQuote } from './flightIndustry.js';
+import { assertOffSiege } from './combatRules.js';
+import { assertWarehouseClosable, voidExchangeBuilding } from './exchange.js';
+/** @spec docs/BACKLOG.md#O3 | docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/EXCHANGE.md §1–§6 | docs/DIPLOMACY.md §1–§6 | docs/DAT.md §13 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P2 “Tech tree runtime”/“Building catalog”/“Industry”; docs/GAME_BOOK.md §9/§10/§18; docs/DESIGN_GUIDE.md §3/§5/§6. */
 /**
  * Lecture & commandes planète — GB §9/§18, DG §5/§6.
@@ -57,7 +68,7 @@ import { BASE_SKY_PC, TELESCOPE_SCOPE_PC_PER_LEVEL } from './world.js';
 import { config } from '../config.js';
 import { evalLazy, whenReaches } from '../sim/lazy.js';
 import { enqueue } from '../sim/events.js';
-import { createWorkOrder, hasL3Factory, pickL3Factory } from './workOrders.js';
+import { closeProductionAt,listWorkOrders,createWorkOrder, hasL3Factory, pickL3Factory } from './workOrders.js';
 // Cycle planets↔governance assumé : governance n'emprunte que
 // CommandError (liaison vive, usage différé) — sûr en ESM.
 import { governanceOf } from './governance.js';
@@ -124,6 +135,7 @@ export async function governingArchetypes(
 const toMs = (d: Date | string) => new Date(d).getTime();
 
 export interface PlanetDetail {
+  carrierMigration: ReturnType<typeof crusaderMigrants>;
   id: string;
   name: string;
   x: number;
@@ -133,6 +145,9 @@ export interface PlanetDetail {
   quality: Quality;
   tiles: number;
   isStarter: boolean;
+  machining: Awaited<ReturnType<typeof listWorkOrders>>;
+  probes: Awaited<ReturnType<typeof probeQuota>>;
+  colony: Awaited<ReturnType<typeof colonyQuote>>;
   population: number;
   /** Pyramide v2 (DG §3.2-v2 a) — population = total. */
   pyramid: { children: number; actives: number; seniors: number };
@@ -145,6 +160,7 @@ export interface PlanetDetail {
   /** Projections serveur des stocks de survie (oxygen null en tempéré). */
   survivalForecasts: Record<SurvivalFamily, SurvivalForecast | null>;
   planetEfficiency: number;
+  repairBlocked: boolean;
   storageUsedT: number;
   storageCapT: number;
   storageU: number;
@@ -160,6 +176,8 @@ export interface PlanetDetail {
   }[];
   buildings: {
     id: string;
+    condition: StructureCondition;
+    upgradeTo:number|null;
     key: BuildingKey;
     level: number;
     tileIndex: number | null;
@@ -172,7 +190,7 @@ export interface PlanetDetail {
     workforceOptimal: number;
     workforceU: number | null;
     limiting: string | null;
-    landing: 'self' | 'everyone' | null;
+    landing: LandingMode | null;
     dwellHours: number | null;
     reservedForSelf: number | null;
     visibility: 'public' | 'private' | null;
@@ -193,6 +211,7 @@ export interface PlanetDetail {
   /** Entrepôt de véhicules (GB §9) : balances par taille — Σ warehouses
    * actifs × mult(niveau) + tampon au sol 2M/2S (jamais de L sans
    * warehouse). Détail propriétaire uniquement (comme le reste). */
+  groundUnits: { id: string; key: import('@atg/shared').UnitKey; level: number; powered: boolean }[];
   vehicles: {
     capacity: { s: number; m: number; l: number };
     stored: { s: number; m: number; l: number };
@@ -220,6 +239,7 @@ export interface PlanetDetail {
     unlocked: TechNodeKey[];
     maskAllowed: TechNodeKey[];
     governingArchetypes: Archetype[];
+    researchCostFactor: number;
   };
 }
 
@@ -231,6 +251,8 @@ export async function planetDetail(
 ): Promise<PlanetDetail> {
   const client = await pool.connect();
   try {
+    // Authorize and project exactly one revision, even if ownership changes mid-read.
+    await client.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
     const { rows } = await client.query(
       `SELECT id, name, x, y, seed, size, climate, quality, tiles, owner_id,
               is_starter, population, illness, colonized_at, config
@@ -252,7 +274,7 @@ export async function planetDetail(
 
     const { rows: buildingRows } = await client.query(
       `SELECT id, key, level, tile_index, status, completes_at, recipe,
-              workforce, run_pct, config
+              workforce, run_pct, config,combat_hp,incident_at,abandoned_at,repair_due_at,condition_revision
        FROM buildings WHERE body_id = $1 ORDER BY created_at, id`,
       [bodyId],
     );
@@ -296,8 +318,9 @@ export async function planetDetail(
         );
       }
       const { rows: dockedRows } = await client.query(
-        `SELECT hull_category, hull_size, owner_id FROM ships
-         WHERE docked_body_id = $1 AND status = 'docked'`,
+        `SELECT hull_category, hull_size, owner_id FROM ships s
+         WHERE docked_body_id = $1 AND status = 'docked'
+         AND NOT EXISTS(SELECT 1 FROM combat_operations o WHERE o.actor_id=s.id AND o.kind='occupy' AND NOT o.interrupted)`,
         [bodyId],
       );
       const occ = dockedRows.filter((o) =>
@@ -328,9 +351,16 @@ export async function planetDetail(
         .map((b) => Number(b.level)),
     );
     const { rows: warehousedRows } = await client.query(
-      `SELECT hull_size, count(*)::int AS n FROM ships
-       WHERE docked_body_id = $1 AND status = 'warehoused'
-       GROUP BY hull_size`,
+      `SELECT hull_size, count(*)::int AS n FROM (
+         SELECT hull_size FROM ships WHERE docked_body_id = $1 AND status = 'warehoused'
+         UNION ALL
+         SELECT size FROM ground_units WHERE body_id = $1 AND status IN ('stored','installing','returning')
+       ) AS vehicles GROUP BY hull_size`,
+      [bodyId],
+    );
+    const { rows: groundUnits } = await client.query(
+      `SELECT id, unit_key AS key, level, powered FROM ground_units
+       WHERE body_id = $1 AND status IN ('installed','impounded','returning') ORDER BY id`,
       [bodyId],
     );
     const vehiclesStored = { s: 0, m: 0, l: 0 };
@@ -406,7 +436,7 @@ export async function planetDetail(
       };
     }
 
-    return {
+    const detail:PlanetDetail={
       id: body.id,
       name: body.name,
       x: body.x,
@@ -417,6 +447,7 @@ export async function planetDetail(
       tiles: body.tiles,
       isStarter: body.is_starter,
       population: snap.population,
+      carrierMigration:crusaderMigrants(snap.pyramid),
       pyramid: {
         children: Math.round(snap.pyramid.children),
         actives: Math.round(snap.pyramid.actives),
@@ -429,6 +460,11 @@ export async function planetDetail(
       survivalForecasts: survival,
       // v2 : Ē staff-pondéré des bâtiments actifs (E_planet supprimé).
       planetEfficiency: demographics.meanEfficiency,
+      repairBlocked: buildingRows.some((b)=>b.combat_hp!==null||b.abandoned_at!==null) && !!(await client.query(
+        `SELECT 1 WHERE EXISTS(SELECT 1 FROM combat_engagements WHERE body_id=$1)
+           OR EXISTS(SELECT 1 FROM combat_operations WHERE kind='occupy' AND body_id=$1 AND NOT interrupted)`,
+        [bodyId],
+      )).rowCount,
       storageUsedT: Math.round(storageUsed * 100) / 100,
       storageCapT: snap.storageCapT,
       storageU: Math.round(snap.rates.storageU * 1000) / 1000,
@@ -452,8 +488,12 @@ export async function planetDetail(
             ).toISOString()
           : null,
       stock,
+      machining: await listWorkOrders(client,bodyId),
+      probes: await probeQuota(client, bodyId, nowMs),
+      colony: await colonyQuote(client, bodyId, snap.depositInitial),
       triadNudge,
       docks,
+      groundUnits,
       vehicles: { capacity: vehicleCap, stored: vehiclesStored },
       governance: await governanceOf(client, bodyId, snap.size, playerId),
       deposits: Object.entries(snap.deposits)
@@ -491,6 +531,14 @@ export async function planetDetail(
           id: b.id,
           key: b.key,
           level: b.level,
+          upgradeTo:b.status==='constructing'?b.config?.upgradeTo??null:null,
+          condition: {
+            ...siteQuote(b.level,b.combat_hp,b.abandoned_at!==null),
+            revision:b.condition_revision,
+            abandoned:b.abandoned_at!==null,
+            incidentAt:b.incident_at===null?null:toMs(b.incident_at),
+            repairDueAt:b.repair_due_at===null?null:toMs(b.repair_due_at),
+          },
           tileIndex: b.tile_index,
           status: b.status,
           completesAt: b.completes_at
@@ -512,12 +560,7 @@ export async function planetDetail(
                 ? 'understaffed'
                 : 'ok'
               : null,
-          landing:
-            b.key === 'spaceport'
-              ? b.config?.landing === 'everyone'
-                ? ('everyone' as const)
-                : ('self' as const)
-              : null,
+          landing: b.key === 'spaceport' ? b.config?.landing ?? 'self' : null,
           dwellHours:
             b.key === 'spaceport'
               ? Number(b.config?.dwellHours ?? DOCK_DWELL_HOURS_DEFAULT)
@@ -547,8 +590,14 @@ export async function planetDetail(
         unlocked: unlockRows.map((r) => r.node_key),
         maskAllowed: [...mask],
         governingArchetypes: archetypes,
+        researchCostFactor: await localResearchPrice(client, bodyId, archetypes),
       },
     };
+    await client.query('COMMIT');
+    return detail;
+  } catch(error) {
+    await client.query('ROLLBACK').catch(()=>undefined);
+    throw error;
   } finally {
     client.release();
   }
@@ -600,7 +649,7 @@ export async function payCost(
   }
 }
 
-async function loadOwnedPlanet(
+export async function loadOwnedPlanet(
   client: pg.PoolClient,
   playerId: string,
   bodyId: string,
@@ -718,6 +767,26 @@ export async function maybeGrantFreeColonizer(
   return true;
 }
 
+/** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §5 | docs/DESIGN_GUIDE.md §4.1/§5.1. */
+import {
+  discountedUnlockCost, governancePrivileges, LANDING_MODES, type LandingMode,
+  RARITY_TIER_INDEX, type Rarity, researchCostFactor, SCIENTIST_DISCOUNT_PER_TIER,
+} from '@atg/shared';
+
+async function localResearchPrice(client: pg.PoolClient, bodyId: string, archetypes: Archetype[]) {
+  const { rows } = await client.query(
+    `SELECT (SELECT max(level) FROM buildings
+        WHERE body_id=$1 AND status='active' AND key='research_center') AS centre,
+      ARRAY(SELECT rarity FROM npcs WHERE role='scientist'
+        AND bound_host_type='planet' AND bound_host_id=$1) AS scientists`,
+    [bodyId],
+  );
+  const bestTier = Math.max(0,
+    ...rows[0]!.scientists.map((r: Rarity) => RARITY_TIER_INDEX[r] ?? 0));
+  return researchCostFactor(archetypes, Number(rows[0]!.centre ?? 0),
+    bestTier * SCIENTIST_DISCOUNT_PER_TIER);
+}
+
 /** Déverrouille un nœud tech (une fois par planète) — GB §18 phase 1. */
 export async function unlockNode(
   pool: pg.Pool,
@@ -763,7 +832,8 @@ export async function unlockNode(
         'Le masque de gouvernance de cette planète interdit ce nœud',
       );
     }
-    await payCost(client, bodyId, planet.climate, node.unlockCost, nowMs);
+    const discount = await localResearchPrice(client, bodyId, archetypes);
+    await payCost(client, bodyId, planet.climate, discountedUnlockCost(node.unlockCost, discount), nowMs);
     await client.query(
       'INSERT INTO tech_unlocks (body_id, node_key) VALUES ($1, $2)',
       [bodyId, nodeKey],
@@ -955,8 +1025,8 @@ export async function placeBuilding(
     if (!partial) {
       await payCost(client, bodyId, planet.climate, def.placementCost, nowMs);
     }
-    const buildMs =
-      (BUILD_HOURS_BY_LEVEL[0] * 3_600_000) / Math.max(timeScale, 1e-9);
+    const hours = BUILD_HOURS_BY_LEVEL[0] * governancePrivileges(archetypes).industrialDuration;
+    const buildMs = (hours * 3_600_000) / Math.max(timeScale, 1e-9);
     const completesAt = new Date(nowMs + buildMs);
     const { rows: created } = await client.query<{ id: string }>(
       `INSERT INTO buildings (body_id, key, level, tile_index, status,
@@ -967,7 +1037,7 @@ export async function placeBuilding(
       // 10-4) : la démolition ne rembourse que là-dessus. Les ruines de
       // spawn et les bâtiments du kit de colonisation enregistrent {}.
       [bodyId, buildingKey, tileIndex, completesAt, recipe, workforce,
-       JSON.stringify({ investedPaid: partial ? {} : def.placementCost })],
+       JSON.stringify({ investedPaid: partial ? {} : resolveCost(def.placementCost,planet.climate) })],
     );
     if (partial) {
       const factoryId = await pickL3Factory(client, bodyId);
@@ -977,7 +1047,7 @@ export async function placeBuilding(
         kind: 'building',
         payload: { buildingId: created[0]!.id },
         cost: def.placementCost as Record<string, number>,
-        totalHours: BUILD_HOURS_BY_LEVEL[0]!,
+        totalHours: hours,
         nowMs,
         timeScale,
       });
@@ -1022,11 +1092,12 @@ export async function retoolBuilding(
     await client.query('BEGIN');
     await loadOwnedPlanet(client, playerId, bodyId);
     const { rows } = await client.query(
-      `SELECT id, key, level, status, recipe, config FROM buildings
+      `SELECT id, key, level, status, recipe, config, repair_due_at FROM buildings
        WHERE id = $1 AND body_id = $2 FOR UPDATE`,
       [buildingId, bodyId],
     );
     const b = rows[0];
+    if (b?.repair_due_at) throw new CommandError('not_available', 'Repairs are in progress.');
     if (!b) throw new CommandError('not_found', 'Bâtiment inconnu');
     const def = BUILDINGS[b.key as BuildingKey];
     // W2 : le CHANTIER NAVAL s'outille pour un type moteur via le même
@@ -1060,12 +1131,11 @@ export async function retoolBuilding(
 
     // Chemin instantané : gouvernance TOUTE Industrialist, fenêtre libre.
     const archetypes = await governingArchetypes(client, bodyId, playerId);
-    const allIndustrialist =
-      archetypes.length > 0 && archetypes.every((a) => a === 'industrialist');
+    const { instantRetool, industrialDuration } = governancePrivileges(archetypes);
     const windowMs =
       (INSTANT_RETOOL_WINDOW_HOURS * 3_600_000) / timeScale;
     const lastInstantMs = Number(b.config?.lastInstantRetoolMs ?? 0);
-    if (allIndustrialist && nowMs - lastInstantMs >= windowMs) {
+    if (instantRetool && nowMs - lastInstantMs >= windowMs) {
       await client.query(
         `UPDATE buildings
            SET recipe = $2,
@@ -1079,7 +1149,7 @@ export async function retoolBuilding(
     }
 
     const completesAt = new Date(
-      nowMs + (RETOOL_HOURS * 3_600_000) / timeScale,
+      nowMs + (RETOOL_HOURS * industrialDuration * 3_600_000) / timeScale,
     );
     await client.query(
       `UPDATE buildings
@@ -1120,14 +1190,13 @@ export async function setBuildingSettings(
     await client.query('BEGIN');
     const planet = await loadOwnedPlanet(client, playerId, bodyId);
     const { rows } = await client.query(
-      `SELECT id, key, workforce, run_pct FROM buildings
+      `SELECT id, key, level, config, workforce, run_pct FROM buildings
        WHERE id = $1 AND body_id = $2 FOR UPDATE`,
       [buildingId, bodyId],
     );
     if (!rows[0]) throw new CommandError('not_found', 'Bâtiment inconnu');
 
-    // Politique d'atterrissage (GB §9) — réservée au spaceport, v1
-    // self|everyone (friends/neighbours avec les factions, P4).
+    // Same four admission policies here and in the Comms access dossier.
     if (settings.landing !== undefined) {
       if (rows[0].key !== 'spaceport') {
         throw new CommandError(
@@ -1135,7 +1204,7 @@ export async function setBuildingSettings(
           'La politique d\'atterrissage se règle sur un spaceport',
         );
       }
-      if (!['self', 'everyone'].includes(settings.landing)) {
+      if (!LANDING_MODES.includes(settings.landing as LandingMode)) {
         throw new CommandError('workforce_invalid', 'Politique inconnue');
       }
       await client.query(
@@ -1158,6 +1227,7 @@ export async function setBuildingSettings(
       if (!['public', 'private'].includes(settings.visibility)) {
         throw new CommandError('workforce_invalid', 'Visibilité inconnue');
       }
+      if (settings.visibility === 'private') await assertWarehouseClosable(client, buildingId);
       await client.query(
         `UPDATE buildings
            SET config = config || jsonb_build_object('visibility', $2::text)
@@ -1203,7 +1273,8 @@ export async function setBuildingSettings(
       if (
         !Number.isInteger(settings.reservedForSelf) ||
         settings.reservedForSelf < 0 ||
-        settings.reservedForSelf > DOCK_RESERVED_SELF_MAX
+        settings.reservedForSelf > DOCK_RESERVED_SELF_MAX ||
+        settings.reservedForSelf + Number(rows[0].config?.reservedForAllies ?? 0) > rows[0].level * 2
       ) {
         throw new CommandError(
           'workforce_invalid',
@@ -1247,10 +1318,12 @@ export async function setBuildingSettings(
           Number(pyrRow[0]?.pop_seniors ?? 0),
       ),
     );
-    if (wf[0].assigned + workforce > assignable) {
+    // A departing cohort can leave several existing shifts over budget.
+    // Always permit reductions and unrelated port or trade settings.
+    if (workforce > rows[0].workforce && wf[0].assigned + workforce > assignable) {
       throw new CommandError(
         'workforce_invalid',
-        `Workforce assignable dépassée (${wf[0].assigned + workforce}/${assignable} — actifs seulement)`,
+        `Only ${Math.max(0, assignable - wf[0].assigned)} adults are available for this shift.`,
       );
     }
     await client.query(
@@ -1365,11 +1438,12 @@ export async function levelUpBuilding(
     await client.query('BEGIN');
     const planet = await loadOwnedPlanet(client, playerId, bodyId);
     const { rows } = await client.query(
-      `SELECT id, key, level, status, config FROM buildings
+      `SELECT id, key, level, status, config, repair_due_at FROM buildings
        WHERE id = $1 AND body_id = $2 FOR UPDATE`,
       [buildingId, bodyId],
     );
     if (!rows[0]) throw new CommandError('not_found', 'Bâtiment inconnu');
+    if (rows[0].repair_due_at) throw new CommandError('not_available', 'Repairs are in progress.');
     if (rows[0].status !== 'active') {
       throw new CommandError('not_available', 'Le bâtiment doit être actif pour monter de niveau');
     }
@@ -1396,8 +1470,8 @@ export async function levelUpBuilding(
     }
     // Politique de niveau (ex. market L2+ Mercantile) : intersection —
     // TOUS les archétypes gouvernants doivent la porter.
+    const archetypes = await governingArchetypes(client, bodyId, playerId);
     if (def.politicsFromLevel && targetLevel >= def.politicsFromLevel.level) {
-      const archetypes = await governingArchetypes(client, bodyId, playerId);
       const required = def.politicsFromLevel.archetype;
       if (archetypes.length === 0 || !archetypes.every((a) => a === required)) {
         throw new CommandError(
@@ -1414,19 +1488,20 @@ export async function levelUpBuilding(
     if (!partial) {
       await payCost(client, bodyId, planet.climate, stepCost, nowMs);
     }
-    const buildMs =
-      (BUILD_HOURS_BY_LEVEL[targetLevel - 1]! * 3_600_000) /
-      Math.max(timeScale, 1e-9);
+    const hours = BUILD_HOURS_BY_LEVEL[targetLevel - 1]! *
+      governancePrivileges(archetypes).industrialDuration;
+    const buildMs = (hours * 3_600_000) / Math.max(timeScale, 1e-9);
     const completesAt = new Date(nowMs + buildMs);
     // Montée EN PLACE : la production s'interrompt pendant le chantier
     // [TUNE interp — JOURNAL session 30]. On CUMULE le palier payé dans
     // config.investedPaid (PATCH 10-4) : la démolition rembourse ce cumul.
     const prevPaid = readInvestedPaid(rows[0].config);
-    const newPaid = partial ? prevPaid : addBundles(prevPaid, stepCost);
+    const newPaid = partial ? prevPaid : addBundles(prevPaid, resolveCost(stepCost,planet.climate));
     await client.query(
-      `UPDATE buildings SET level = $2, status = 'constructing',
-         completes_at = $3,
-         config = jsonb_set(coalesce(config, '{}'::jsonb), '{investedPaid}', $4::jsonb)
+      `UPDATE buildings SET status = 'constructing', completes_at = $3,
+         condition_revision = condition_revision + 1,
+         config = coalesce(config, '{}'::jsonb) ||
+                 jsonb_build_object('upgradeTo',$2::int,'investedPaid',$4::jsonb)
        WHERE id = $1`,
       [buildingId, targetLevel, completesAt, JSON.stringify(newPaid)],
     );
@@ -1438,7 +1513,7 @@ export async function levelUpBuilding(
         kind: 'building',
         payload: { buildingId },
         cost: stepCost as Record<string, number>,
-        totalHours: BUILD_HOURS_BY_LEVEL[targetLevel - 1]!,
+        totalHours: hours,
         nowMs,
         timeScale,
       });
@@ -1474,15 +1549,31 @@ export async function demolishBuilding(
     await client.query('BEGIN');
     const planet = await loadOwnedPlanet(client, playerId, bodyId);
     const { rows } = await client.query(
-      `SELECT id, key, level, status, config FROM buildings
+      `SELECT id, key, level, status, config, repair_due_at FROM buildings
        WHERE id = $1 AND body_id = $2 FOR UPDATE`,
       [buildingId, bodyId],
     );
     if (!rows[0]) throw new CommandError('not_found', 'Bâtiment inconnu');
+    if (rows[0].repair_due_at) throw new CommandError('not_available', 'Repairs are in progress.');
     if (rows[0].status === 'demolishing') {
       throw new CommandError('not_available', 'Démolition déjà en cours');
     }
     const def = BUILDINGS[rows[0].key as BuildingKey];
+    await assertOffSiege(client, bodyId);
+    if (def.key === 'warehouse' || def.key === 'market') {
+      await voidExchangeBuilding(client, buildingId, nowMs);
+    }
+    if (def.key === 'warehouse' || def.key === 'military_district') {
+      const { rows: pending } = await client.query(
+        `SELECT 1 FROM ground_units WHERE warehouse_id=$1 AND status IN ('installing','returning')
+         UNION ALL SELECT 1 FROM unit_queue WHERE district_id=$1
+         UNION ALL SELECT 1 FROM ships s WHERE warehouse_id=$1 AND
+          (installing_item IS NOT NULL OR EXISTS (SELECT 1 FROM events e WHERE e.kind='ship_retrieved'
+           AND e.processed_at IS NULL AND e.payload->>'shipId'=s.id::text)) LIMIT 1`,
+        [buildingId],
+      );
+      if (pending.length) throw new CommandError('not_available', 'Finish assembly, refitting or deployment here before demolition.');
+    }
     // PATCH 10-4 : rembourse 50 % de l'investi RÉELLEMENT PAYÉ (config), pas
     // du coût théorique. Ruines héritées / kit de colonisation (investedPaid
     // = {}) → 0. Repli sur le coût théorique UNIQUEMENT pour les bâtiments
@@ -1511,11 +1602,7 @@ export async function demolishBuilding(
     // W7-bâtiments : un ordre d'usinage en cours meurt avec le chantier
     // (les paliers DÉJÀ payés sont dans investedPaid → remboursés à 50 %
     // ci-dessus ; les paliers non payés ne le seront jamais).
-    await client.query(
-      `DELETE FROM work_orders
-       WHERE kind = 'building' AND payload->>'buildingId' = $1`,
-      [buildingId],
-    );
+    await closeProductionAt(client,buildingId);
     await enqueue(client, 'demolition_complete', completesAt, { buildingId });
     await recomputePlanetRates(client, bodyId, nowMs);
     await client.query('COMMIT');

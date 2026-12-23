@@ -1,0 +1,296 @@
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.5 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
+/** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O2 | docs/DESIGN_SYSTEM_APP.md §14.8 | docs/DESIGN_GUIDE.md §3.2-v2/§3.4 | docs/GAME_BOOK.md §9/§10 | docs/MANUAL_PLAN.md §4 */
+/** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
+/** @spec docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.6–§14.7 | docs/OVERHAUL.md §O6.7 | docs/MANUAL_PLAN.md §6 */
+import { Scene } from 'three';
+import type { GalaxyBody, DerelictView, JunkFieldView, ShipView, StargateView } from '../../api';
+import { cartographicRadius } from './celestials';
+import { stationLeaders, prepareChart, frameHeight, interpolatedShip, chartLabels } from './chartLayout';
+import { berth, type Footprint } from './chartTraffic';
+import type { ChartActions, ChartPick } from './orrery';
+
+/** Secondary phosphor display for a failed or unavailable GPU. It uses
+ * exactly the same plane, known contacts, bearings and target authority. */
+export function signalChart(mount: HTMLElement, initial: GalaxyBody[], actions: ChartActions) {
+  const scene = new Scene(),
+    rig = prepareChart(initial, mount.clientWidth / Math.max(1, mount.clientHeight));
+  const screen = document.createElement('canvas');
+  screen.tabIndex = 0;
+  screen.setAttribute(
+    'aria-label',
+    'Interactive galaxy map. Backup display. Arrows pan. Shift and arrows rotate or tilt. Plus and minus zoom. Home resets the view. Enter or Space selects the centre.',
+  );
+  mount.append(screen);
+  const c = screen.getContext('2d');
+  let contacts = initial,
+    ships: ShipView[] = [],
+    formation = stationLeaders([]),
+    scrap: JunkFieldView[] = [],
+    wrecks: DerelictView[] = [],
+    gates: StargateView[] = [];
+  let active: string | undefined,
+    selected: string | null = null,
+    tracking = false,
+    targeting = false;
+  const marks = new Map<ShipView, Footprint>();
+  let last = { x: rig.view.x, z: rig.view.z };
+  function draw() {
+    const at = Date.now();
+    const followed = active && tracking && !targeting && ships.find((v) => v.id === active);
+    if (followed) {
+      const xy = interpolatedShip(formation.leaders.get(followed.id) ?? followed, at);
+      rig.focus(xy.x, xy.y);
+    }
+    last = { x: rig.view.x, z: rig.view.z };
+    const labels = chartLabels(rig, contacts, selected);
+    actions.update(labels, { ...rig.view });
+    if (!c) return;
+    const project = (b: { x: number; y: number }) => rig.project(b.x, b.y);
+    const byId = new Map(contacts.map((b) => [b.id, b]));
+    const circle = (x: number, y: number, r: number, color: string) => {
+      c.strokeStyle = color;
+      c.beginPath();
+      c.arc(x, y, r, 0, Math.PI * 2);
+      c.stroke();
+    };
+    const link = (a: { x: number; y: number }, b: { x: number; y: number }) => {
+      c.beginPath();
+      c.moveTo(a.x, a.y);
+      c.lineTo(b.x, b.y);
+      c.stroke();
+    };
+    const wash = c.createRadialGradient(
+      rig.width * 0.52,
+      rig.height * 0.45,
+      0,
+      rig.width * 0.52,
+      rig.height * 0.45,
+      rig.width * 0.7,
+    );
+    wash.addColorStop(0, '#0c313a');
+    wash.addColorStop(1, '#02101b');
+    c.fillStyle = wash;
+    c.fillRect(0, 0, rig.width, rig.height);
+    c.lineWidth = 0.8;
+    c.strokeStyle = '#123440';
+    const spacing = 10 * Math.pow(2, Math.round(Math.log2(80 / (10 * rig.scale))));
+    const span = Math.ceil((Math.hypot(rig.width, rig.height) * 3) / (spacing * rig.scale));
+    const x0 = spacing * Math.floor(rig.view.x / spacing);
+    const z0 = spacing * Math.floor(rig.view.z / spacing);
+    const far = span * spacing;
+    for (let i = -span; i <= span; i++) {
+      const x = x0 + i * spacing,
+        z = z0 + i * spacing;
+      link(rig.project(x, z0 - far), rig.project(x, z0 + far));
+      link(rig.project(x0 - far, z), rig.project(x0 + far, z));
+    }
+    for (const g of gates) {
+      const a = byId.get(g.aBodyId),
+        b = byId.get(g.bBodyId);
+      if (!a || !b) continue;
+      c.strokeStyle = g.status === 'active' ? '#65d6d6' : '#ab7547';
+      c.setLineDash([6, 6]);
+      link(project(a), project(b));
+      c.setLineDash([]);
+    }
+    for (const s of [...scrap, ...wrecks]) {
+      const p = project(s);
+      circle(p.x, p.y, 5, '#c59f75');
+    }
+    const occupied: Footprint[] = [];
+    for (const b of contacts) {
+      const p = project(b),
+        r = Math.max(2, cartographicRadius(b) * rig.scale);
+      occupied.push({ ...p, r });
+      if (p.x < -r || p.x > rig.width + r || p.y < -r || p.y > rig.height + r) continue;
+      const star = b.bodyType === 'star';
+      const hue = star ? '#ffca73' : b.owned ? '#79fadd' : '#7ca2bf';
+      const shader = c.createRadialGradient(p.x - r * 0.23, p.y - r * 0.35, 0, p.x, p.y, r);
+      shader.addColorStop(0, hue + '70');
+      shader.addColorStop(1, star ? '#673e16' : '#081728');
+      c.beginPath();
+      c.arc(p.x, p.y, r, 0, 2 * Math.PI);
+      c.fillStyle = shader;
+      c.fill();
+      circle(p.x, p.y, r, hue);
+      if (r > 18) {
+        // Bright side of the azimuth and altitude grid, projected onto
+        // a real hemisphere. No heat maps or hidden resources on standby.
+        c.save();
+        c.translate(p.x, p.y);
+        c.rotate(-0.27);
+        c.strokeStyle = hue + '9e';
+        c.lineWidth = 0.85;
+        for (let l = -4; l <= 4; l++) {
+          c.beginPath();
+          c.ellipse(
+            0,
+            0,
+            r * Math.max(0.003, Math.abs(Math.sin(l * 0.3))),
+            r,
+            0,
+            l > 0 ? -Math.PI / 2 : Math.PI / 2,
+            l > 0 ? Math.PI / 2 : 1.5 * Math.PI,
+          );
+          c.stroke();
+          const y = r * Math.sin(l * 0.29);
+          const edge = Math.sqrt(Math.max(0, r * r - y * y));
+          c.beginPath();
+          c.moveTo(-edge, y);
+          c.lineTo(edge, y);
+          c.stroke();
+        }
+        c.restore();
+        circle(p.x, p.y, r + 4, hue + '5e');
+        c.strokeStyle = hue;
+        c.lineWidth = 1.2;
+        for (let i = 0; i < 36; i++) {
+          const a = (Math.PI * 2 * i) / 36,
+            dx = Math.cos(a),
+            dy = Math.sin(a);
+          const n = r + (i % 3 ? 7 : 11);
+          link({ x: p.x + (r + 4) * dx, y: p.y + (r + 4) * dy }, { x: p.x + n * dx, y: p.y + n * dy });
+        }
+      }
+    }
+    marks.clear();
+    const counts = new Map<string, number>();
+    for (const s of ships) {
+      const leader = formation.leaders.get(s.id);
+      const flagship = leader && marks.get(leader);
+      const displayed = project(interpolatedShip(leader ?? s, at)),
+        anchor = byId.get(s.dockedBodyId ?? s.hoverBodyId ?? '');
+      const key = anchor?.id ?? s.x + '-' + s.y,
+        slot = counts.get(key) ?? 0;
+      counts.set(key, slot + 1);
+      const p = flagship
+        ? berth(flagship, flagship.r, 10, slot, occupied)
+        : anchor && !s.mission
+          ? berth(displayed, cartographicRadius(anchor) * rig.scale, 10, slot, occupied)
+          : displayed;
+      const footprint = { ...p, r: 12 };
+      occupied.push(footprint);
+      marks.set(s, footprint);
+      c.fillStyle = s.id === active ? '#ffcd85' : '#baf4ec';
+      if (s.mission) {
+        c.strokeStyle = '#e2b569';
+        link(p, rig.project(s.mission.destX, s.mission.destY));
+      }
+      c.beginPath();
+      c.moveTo(p.x + 8, p.y);
+      c.lineTo(p.x - 6, p.y - 5);
+      c.lineTo(p.x - 3, p.y);
+      c.lineTo(p.x - 6, p.y + 5);
+      c.closePath();
+      c.fill();
+      if (s.id === active) circle(p.x, p.y, 14, '#ffc466');
+    }
+  }
+  function pick(px: number, py: number) {
+    const point = rig.ground(px, py);
+    const hit: ChartPick = { x: point.x, y: point.z };
+    let best = Infinity;
+    if (!targeting)
+      for (const [ship, m] of marks) {
+        const d = Math.hypot(m.x - px, m.y - py);
+        if (d < best && d <= m.r) {
+          hit.ship = ship;
+          best = d;
+        }
+      }
+    if (!hit.ship)
+      for (const b of contacts) {
+        const p = rig.project(b.x, b.y),
+          d = Math.hypot(p.x - px, p.y - py);
+        if (d < best && d <= Math.max(10, cartographicRadius(b) * rig.scale)) {
+          hit.body = b;
+          best = d;
+        }
+      }
+    return hit;
+  }
+  function changed() {
+    if (tracking && !targeting && (rig.view.x !== last.x || rig.view.z !== last.z)) {
+      tracking = false;
+      actions.release();
+    }
+    draw();
+  }
+  function resize() {
+    const w = mount.clientWidth,
+      h = mount.clientHeight;
+    if (w < 1 || h < 1) return;
+    const ratio = Math.min(1.75, window.devicePixelRatio);
+    screen.width = Math.round(w * ratio);
+    screen.height = Math.round(h * ratio);
+    screen.style.width = w + 'px';
+    screen.style.height = h + 'px';
+    c?.setTransform(ratio, 0, 0, ratio, 0, 0);
+    rig.resize(
+      w,
+      h,
+      Math.min(w / 138, h / frameHeight),
+      targeting ? 0 : active ? 178 : selected ? -162 : 0,
+    );
+    draw();
+  }
+  const input = (e: KeyboardEvent) => {
+    if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === 'Escape') actions.cancel();
+    else if (e.key === 'Enter' || e.key === ' ')
+      actions.pick(targeting ? { x: rig.view.x, y: rig.view.z } : pick(rig.width / 2, rig.height / 2));
+    else return;
+    e.preventDefault();
+    e.stopPropagation();
+  };
+  const detach = rig.attach(screen, changed, { select: (x, y) => actions.pick(pick(x, y)) });
+  const watch = new ResizeObserver(resize);
+  watch.observe(mount);
+  resize();
+  const interval = setInterval(() => {
+    if (!document.hidden && ships.some((s) => s.mission)) draw();
+  }, 250);
+  screen.addEventListener('keydown', input);
+  return {
+    scene,
+    rig,
+    populate(b: GalaxyBody[], s: ShipView[], j: JunkFieldView[], d: DerelictView[], g: StargateView[]) {
+      contacts = b;
+      formation = stationLeaders(s);
+      ships = formation.ordered;
+      scrap = j;
+      wrecks = d;
+      gates = g;
+      draw();
+    },
+    invalidate: draw,
+    transit: draw,
+    select(body: string | null, ship: string | undefined, aim: boolean, lock: boolean) {
+      active = ship;
+      selected = body;
+      targeting = aim;
+      tracking = lock;
+      if (targeting && !document.querySelector('[aria-modal=true]')) screen.focus({ preventScroll: true });
+      resize();
+    },
+    focus(point: { x: number; y: number }) {
+      rig.focus(point.x, point.y);
+      draw();
+    },
+    key(name: string) {
+      rig.key(name);
+      changed();
+    },
+    zoom(value: number) {
+      rig.set({ zoom: value });
+      draw();
+    },
+    dispose() {
+      detach();
+      watch.disconnect();
+      clearInterval(interval);
+      screen.removeEventListener('keydown', input);
+      screen.remove();
+    },
+  };
+}

@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.4 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
+/** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P0.3 “Icon-first command deck”; docs/GAME_BOOK.md §8/§9/§26; docs/DESIGN_GUIDE.md §6–§8.8; docs/DESIGN_SYSTEM_APP.md §5.1/§9. */
 import type { CSSProperties, ReactNode } from 'react';
 import {
@@ -19,7 +21,6 @@ import {
   type ItemSlot,
   type ResourceTier,
 } from '@atg/shared';
-import { resourceArt, spriteUrl } from '../scenes/assets.ts';
 import '../styles/command-deck.css';
 
 const TIER_ORDER: readonly ResourceTier[] = [
@@ -40,41 +41,9 @@ const SLOT_ICON: Record<ItemSlot, LucideIcon> = {
   accessory: Wrench,
 };
 
+const PAYMENT = new Intl.NumberFormat('en-US', { maximumFractionDigits: 6 });
 const NUMBER = new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 });
 
-const RESOURCE_GLYPHS: Partial<Record<keyof typeof RESOURCES, string>> = {
-  oxygen: 'O₂',
-  carbon: 'C',
-  hydrogen: 'H',
-  ore: 'OR',
-  lithium: 'Li',
-  sulfur: 'S',
-  gold: 'Au',
-  uranium: 'U',
-  deuterium: 'D',
-  aluminium: 'Al',
-  phosphor: 'P',
-  silicon: 'Si',
-  crystal_hot: 'IH',
-  crystal_cold: 'GC',
-  crystal_temperate: 'VC',
-  crystal_nox: 'NC',
-  steel_l: 'SL',
-  steel_h: 'SH',
-  water: 'H₂O',
-  heavy_water: 'D₂O',
-  food_1: 'F1',
-  food_2: 'F2',
-  food_3: 'F3',
-  med_1: 'M1',
-  med_2: 'M2',
-  med_3: 'M3',
-  fuel_cells: 'FC',
-  fuel_cold: 'CF',
-  fuel_hot: 'HF',
-  fuel_gas: 'GF',
-  junk: 'J',
-};
 
 export function displayKey(key: string): string {
   return key.replace(/_/g, ' ');
@@ -100,17 +69,10 @@ export function ResourceIcon({
       role="img"
       aria-label={name}
     >
-      <img
-        src={spriteUrl(resourceArt(resource))}
-        alt=""
-        aria-hidden="true"
-        width={size}
-        height={size}
-        loading="lazy"
-      />
-      <strong aria-hidden="true">
-        {RESOURCE_GLYPHS[resource as keyof typeof RESOURCES] ?? resource.slice(0, 2).toUpperCase()}
-      </strong>
+      {definition ? (
+        <img src={'/generated/models/resource-'+resource+'.webp'} alt=""
+          width={size} height={size} loading="lazy" decoding="async" />
+      ) : <strong aria-hidden="true">{resource.slice(0,2).toUpperCase()}</strong>}
     </span>
   );
 }
@@ -157,7 +119,7 @@ export function ResourceCost({
             <ResourceIcon resource={resource} size={size} />
           )}
           <span>{resource === 'crystal_any' ? 'Climate crystal' : (RESOURCES[resource as keyof typeof RESOURCES]?.name ?? displayKey(resource))}</span>
-          <strong>{NUMBER.format(amount as number)}</strong>
+          <strong>{PAYMENT.format(amount as number)}</strong>
         </span>
       ))}
     </span>
@@ -194,11 +156,15 @@ export function ItemIcon({
       data-state={state}
       style={{ '--item-icon-size': `${size}px` } as CSSProperties}
       role="img"
-      aria-label={`${displayKey(itemKey)}${enhanced ? ', enhanced' : ''}, ${state}`}
+      aria-label={`${displayKey(itemKey.replace(/_enhanced$/, ''))}${enhanced ? ', enhanced' : ''}, ${state}`}
     >
-      <SlotIcon size={Math.max(15, Math.round(size * 0.38))} aria-hidden />
-      <strong aria-hidden="true">{initials(itemKey)}</strong>
-      <small aria-hidden="true">STUB</small>
+      {definition ? (
+        <img src={'/generated/models/gear-'+itemKey+'.webp'} alt="" width={size}
+          height={size} loading="lazy" decoding="async" />
+      ) : <>
+        <SlotIcon size={Math.max(15, Math.round(size * .38))} aria-hidden />
+        <strong aria-hidden="true">{initials(itemKey)}</strong>
+      </>}
       {enhanced && <i aria-hidden="true">E</i>}
     </span>
   );

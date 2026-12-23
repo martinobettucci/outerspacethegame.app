@@ -1,6 +1,11 @@
+/** @spec docs/BACKLOG.md#O1 | docs/OVERHAUL.md §O1.1–O1.2/§O6.9 | docs/ASSET_PIPELINE.md §10.6 | docs/DESIGN_SYSTEM_APP.md §14.14 | docs/GAME_BOOK.md §17/26 | docs/MANUAL_PLAN.md §10 */
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.1 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.11 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
+import { addCollars } from './collars';
+/** @spec docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.6–§14.7 | docs/OVERHAUL.md §O6.7 | docs/MANUAL_PLAN.md §6 */
+import { buildTracker } from './tracker';
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 import * as T from 'three';
-import { buildBattleship, buildLiner, buildCourier, buildFighter, dressProbe } from './aerospace';
+import { buildBattleship, buildLiner, buildCourier, buildFighter } from './aerospace';
 import { buildFreighter, addRegistry } from './freighters';
 import { exhaust } from './exhaust';
 import { addFittings } from './outfitting';
@@ -13,6 +18,7 @@ export type HullAppearance = {
   accessories?: readonly string[];
   engineType?: string | null;
   probeLevel?: number;
+  crusader?: { docks: Record<'s' | 'm' | 'l', number> } | null;
   status?: string;
 };
 
@@ -22,17 +28,43 @@ export function hullSignature(ship: HullAppearance) {
     ship.hullSize,
     ship.engineType,
     ship.probeLevel,
+    ship.crusader?.docks,
     ship.upgrades,
     ship.accessories,
   ]);
 }
 
-function drive(a: Atelier, x: number, y: number, z: number, r: number, plasma: number, fine: boolean) {
+function drive(
+  a: Atelier,
+  x: number,
+  y: number,
+  z: number,
+  r: number,
+  plasma: number,
+  fine: boolean,
+  live: boolean,
+) {
   const aft: XYZ = [x, y, z];
   a.beam(p.slate, [x + 3.2 * r, y, z], aft, r * 0.82, r, false, 12);
   a.beam(p.joint, aft, [x - r * 0.18, y, z], r * 0.85, r * 0.93, false, 12);
-  a.beam(plasma, [x - r * 0.18, y, z], [x - r * 0.25, y, z], r * 0.74, r * 0.74, true, 12);
-  a.beam(p.ice, [x - r * 0.25, y, z], [x - r * 0.34, y, z], r * 0.44, r * 0.42, true, 10);
+  a.beam(
+    live ? p.joint : plasma,
+    [x - r * 0.18, y, z],
+    [x - r * 0.25, y, z],
+    r * 0.74,
+    r * 0.74,
+    !live,
+    12,
+  );
+  a.beam(
+    live ? p.carbon : p.ice,
+    [x - r * 0.25, y, z],
+    [x - r * 0.34, y, z],
+    r * 0.44,
+    r * 0.42,
+    !live,
+    10,
+  );
   if (!fine) return;
   for (let i = 0; i < 18; i++) {
     const theta = (i * Math.PI) / 9;
@@ -84,9 +116,23 @@ export function buildVessel(ship: HullAppearance, fine = true, live = false) {
   const a = new Atelier(fine ? 28 : 8, 0.83);
   const c = cat === 'combat' ? p.terra : cat === 'cargo' ? p.ochre : cat === 'civil' ? p.mint : p.amber;
   const plasma = ship.engineType === 'hot' ? p.amber : ship.engineType === 'gas' ? p.plasma : p.blue;
+  if (cat === 'probe' && fine) {
+    const grade = ship.probeLevel === 3 ? 3 : ship.probeLevel === 2 ? 2 : 1;
+    const tracker = buildTracker(grade);
+    const nozzle = grade === 1 ? 0.036 : grade === 2 ? 0.083 : 0.09;
+    const offset = grade === 1 ? -0.6 : grade === 2 ? -0.725 : -0.825;
+    const location: XYZ = [offset, 0, 0];
+    if (live) tracker.add(exhaust(location, nozzle, plasma, 0, true));
+    else {
+      const glow = halo(plasma, nozzle * 4, 0.43);
+      glow.position.set(...location);
+      tracker.add(glow);
+    }
+    return tracker;
+  }
   const engines: { point: XYZ; r: number }[] = [];
   const engine = (x: number, y: number, z: number, r: number) => {
-    drive(a, x, y, z, r, plasma, fine);
+    drive(a, x, y, z, r, plasma, fine, live);
     engines.push({ point: [x - r * 0.346, y, z], r });
   };
   if (fine && cat === 'combat' && rank === 3) {
@@ -112,13 +158,10 @@ export function buildVessel(ship: HullAppearance, fine = true, live = false) {
         const z = s * (0.87 + 0.53 * j);
         a.box(p.frost, [0, 0, z], [1.36, 0.065, 0.51]);
         a.box(p.cobalt, [0, 0, z], [1.28, 0.071, 0.46]);
-        if (fine)
-          for (let k = 0; k < 6; k++) a.box(p.ice, [-0.5 + 0.2 * k, 0.038, z], [0.009, 0.008, 0.45]);
       }
       if (level === 3) a.beam(p.terra, [-0.95, 0, 0.4 * s], [-0.25, 0, 0.4 * s], 0.18);
     }
     if (level > 1) engine(-0.98, 0, 0, 0.21);
-    if (fine) dressProbe(a, level);
   } else if (cat === 'personal') {
     a.hull(p.pearl, [
       [-1.4, 0, 0.14, 0.56],
@@ -274,10 +317,14 @@ export function buildVessel(ship: HullAppearance, fine = true, live = false) {
     }
   const result = a.finish(cat + '-' + (size ?? ''));
   addFittings(result, ship, fine);
+  if (fine && cat === 'combat' && rank === 3) result.add(addCollars(ship.crusader?.docks));
   if (fine && cat === 'cargo') addRegistry(result, rank);
-  if (fine)
+  if (fine || live)
     for (const { point, r } of engines) {
-      if (live) result.add(exhaust(point, r, plasma, (point[2] + point[1]) * 13.73));
+      if (live) {
+        result.add(exhaust(point, r, plasma, (point[2] + point[1]) * 13.73, fine));
+        continue;
+      }
       const glow = halo(plasma, 4.36 * r, 0.49);
       glow.position.set(...point);
       result.add(glow);
