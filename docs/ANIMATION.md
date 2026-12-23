@@ -95,3 +95,10 @@ gauge. Synchronize its phase with the current six-hour pull.
 Respect motion reduction, keep the hull readable, suppress the
 effects in the absence of an active pull and free all GPU assets on
 exit. No unrequested synthetic voice.
+
+### 5.2. Canopy over the seam
+O2.22. Place the visible limb beyond the actual cargo vessel in the
+inspection view. Use a spherical cloud surface. Preserve the stars
+above it, cargo silhouette and actual sampler. Freeze cloud movement
+and remove peripheral motion for reduced motion. Release the model
+and materials on panel changes.

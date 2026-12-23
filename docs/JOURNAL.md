@@ -6903,3 +6903,10 @@ and 5.0 minutes with the radio hull at ×3,600. Both were played
 at 1440 × 900. Development databases only.
 The final serial integration run passed all 600 checks in 76 files
 at ×1 in 119.82 seconds.
+
+## 2026-12-23 — O2.22 · A tank is smaller than the hold
+
+The protected freighter had the room for 24 T but only enough
+propellant to come home with part of that. The actual return with
+2 T left 10.46 u. Declare a suggested loading limit derived from
+the hold, supplies and the idle time before committing the winch.

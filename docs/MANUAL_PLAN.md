@@ -359,3 +359,8 @@ the separate radio protection, the duration per pull, manual stop
 and how to unload or use the resulting stock. Demonstrate the
 actual refinery input and output quantities using shared data.
 Do not reveal rolls, hidden deposits or other players' orders.
+
+### 10.16. Range of a Nox return
+O2.22. Show how to use the load limit, the extra reserve time, its
+assumptions and the way to confirm the final route with real cargo.
+Distinguish a homeward flight from the additional out-and-back test.

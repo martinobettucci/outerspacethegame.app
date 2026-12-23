@@ -1222,3 +1222,12 @@ Use a legible material, tuning and exposure readout. A tactile slider
 sets the mass. Show progress with text and a mechanical instrument,
 announce a refusal and keep the stop control available by keyboard.
 Do not obscure the navigation and cargo tabs or require colour alone.
+
+### 14.37. Hauling reserve
+O2.22. The Nox controls accept the suggested mass as an explicit
+command on the slider. Name the nearest shelter and show remaining
+fuel and life support in text including a clear shortfall. Provide
+a conservative load preset. The existing controls and all choices
+stay available with motion reduced, at narrow widths and without
+WebGL. Use the inspection view to show the condenser against the
+rotating edge of the actual planetary atmosphere.

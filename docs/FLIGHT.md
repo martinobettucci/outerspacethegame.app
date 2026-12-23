@@ -627,3 +627,35 @@ trade it or supply the existing Nox-to-cells recipe. Compare a stop,
 an unshielded and a radio-adapted visit, a late worker, a full hold,
 a shared last seam, an unqualified order and an ownership change.
 Use a real fitted flight from the normal home screen.
+
+### 19.1. Return limit on the winch
+
+O2.22. A hauler that can lift a mass might still lack fuel to
+bring it home. Give the winch a reachable first estimate based on
+the actual nearest owned, stationary, surviving world other than
+the source, excluding poison worlds, artificial platforms, and
+any contact for which the captain cannot establish ownership.
+A captain remains free to fly to an ally, arrange a tanker or use
+a different payload. Do not prohibit a pull for the sake of this
+estimate or assume that a dock is available.
+
+Use entirely ordinary thrust and the current engine, accessories,
+cargo, containers and crew reserves. A fraction in a partly filled
+Nox container must not add another slot. A new container counts
+against mass just as it does in the normal departure estimate.
+Charge the remaining pull time and all later cycles against the
+idle tank and the shortest supply. Show both margins and warn if
+either is exhausted. For a shortcut include one additional lift
+interval of fuel and stores for manoeuvring. Pick the largest whole
+kilogram that fits. Do not let a computed limit change a confirmed
+order, auto-stop the winch, promise an actual landing, guarantee
+undiscovered hazards, promise remaining deposit stock or include
+a speculative acceleration. If a ship is returning to an owned world,
+distinguish the fuel left on arrival there from the separate cost
+of a second leg back to the departure point.
+
+Use the actual attachment's view over the planet. Show the chemical
+limb on that view as a curved, moving atmosphere lit by the sun.
+Physical orders stay in the standard controls. Test a reduced
+motion view and a disarmed ship, the large cargo, missing refuge,
+clock changes, marginal mass, fuel, stores and stale contact.
