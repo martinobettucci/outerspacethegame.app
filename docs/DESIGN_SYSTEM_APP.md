@@ -993,3 +993,12 @@ scene content or text contrast. Give the mixer a physical lighting
 override, alongside speech and the current musical situation. Use a
 restrained transition without flashing, instant under reduced motion.
 Keep illumination useful with silent audio. See AUDIO_PLAN §10.
+
+### 14.21 · Relay tuning
+
+Follow §14.15 and BROADCAST §7. Use the N key from the main stations,
+three presets and a channel drum. Separate the studio glass, the
+lower third, the complete transcript and the tuning indicators. The
+drawer lives below dialogs and leaves the main navigation accessible.
+Use the unsmoothed original presenter frames. Reduce movement, glass
+and audio independently. Never tint or occlude the actual report text.

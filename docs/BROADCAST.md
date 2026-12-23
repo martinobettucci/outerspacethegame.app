@@ -67,3 +67,62 @@ with keyboard and pointer, tune to all three presenters, pause, replay,
 close, reconnect and revisit after a real event. Inspect motion, clipping,
 quiet mode, focus, sound, older headlines, names and the empty state.
 The receiver must stay off unless the player opens it.
+
+## 7. Relay desk and service contract
+
+Relay is a news service in the authenticated console. Tune channel 1 for
+Elias Venn (Human), 2 for Sable Nine (Forged), 3 for Iri Vaal (Vess).
+These are the identities of the original studio presenters, never
+names assigned to governors. Each host reads the same authorized
+edition. Keep the chosen channel and local quiet setting for this
+viewer. Do not retain stories or play an audio source on disk for this
+viewer. Show each complete text on request, including in reduced motion
+and without any audio device. The initial studio release uses captioned
+animated presenters, a tuning signal and a mechanical local mute.
+Spoken voice casting is pending (AUDIO_PLAN §10.5).
+
+### 7.1 Live read
+
+Authenticated `GET /news` returns the server reading time, time scale
+and at most 32 authorized items in reverse event order, with an opaque
+story id as a stable tiebreaker. An item has a real event time, kind and
+only its required display fields. The endpoint must not be cached.
+Filter before limiting. Use one read-only repeatable snapshot of the
+same sight footprint as the chart, including current permitted shares.
+No historical intelligence or paid reports can confer access.
+
+* Entry into service of a settlement is the completed expedition, with
+  the current founder and foundation time both matching the story.
+  Starting a reservation is insufficient. Neither the race of the
+  Sovereign nor that of one passenger describes a population.
+* Permanent governors appointed from a colony ship and by a local
+  order are internal to the owner. Name the recorded people and role.
+  Omit a governor whose service has ended, and any predecessor's cabinet.
+* Only ratified charters go on air. Admission requires current active
+  membership or a currently visible world flying this active banner.
+  The public bulletin gives the charter name and insignia. Drafts,
+  signatories and a retired identity alone cannot provide access.
+* Both ends of a gate must be presently visible and occupied. Link
+  construction and toll orders identify the recorded controller only
+  while still sovereign at an end. The other end can be named without
+  claiming its present owner built the gate. Retire a construction
+  estimate on activation. If the date passes before the worker confirms,
+  describe commissioning as pending. Report only the latest material
+  toll revision per route. Distinguish new, adjusted, restored and waived
+  tolls, with resource and base price where applicable. A posted price is
+  not a personal quote, access permit or statement about a player's
+  exemption. Suppress repeated equivalent amounts and superseded terms.
+* A news write belongs to the transaction earning the event. Abort or
+  refuse without a visible trace. Never reconstruct old events by guessing
+  from an existing building, an NPC, the current flag or a deadline.
+
+### 7.2 Tuning and accessibility
+
+The TV key or N opens the receiver. Give it three tactile presets, a
+visible tuned-channel indicator, previous, next, pause, replay, complete
+copy, local sound and close controls. Escape returns focus to the TV key.
+Do not steal typed shortcuts. Leave game navigation active elsewhere.
+Stop effects, clock and reads on close. A refresh should replace the
+visible edition promptly even when paused. Discard old responses on
+close, loss of access and session change. Never leave revoked news on
+screen as a network-error fallback. No backfill on a dark channel.

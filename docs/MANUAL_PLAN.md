@@ -231,3 +231,10 @@ effects, ambience and mute using the real sound controls. See AUDIO_PLAN §9.
 
 Explain the music director, radio priority and optional action lighting,
 including how to retain normal phosphor colours. See AUDIO_PLAN §10.
+
+### 10.1 Relay
+
+In the bridge section explain N and the receiver key, channel selection,
+complete captions, pause, replay, closing and quiet tuning. Explain
+coverage, recency and the difference between a scheduled opening and a
+confirmed gate. Keep unrevealed locations and internal roles private.

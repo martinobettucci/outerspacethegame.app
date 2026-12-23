@@ -6184,3 +6184,11 @@ profil de préproduction ou de production.
   de cinq heures. Les lots de conception isolés comprennent le mixage, le
   comportement des boucles, les instruments, les animations et le téléviseur.
   Les versions génériques sont relues et intégrées dans le dépôt principal.
+
+## 2026-12-23 — O1 / O3 / O6 · contrat de la chaîne Relay
+
+BROADCAST §7, DESIGN_SYSTEM_APP §14.21, DAT §14.5 et MANUAL_PLAN §10.1
+précisent les trois présentateurs, l'accès aux titres, les commandes, les
+annulations, les révisions et le calendrier. Les annonces appartiennent à
+la transaction aboutie. Seule la lecture courante peut autoriser leur
+diffusion. Voix parlées en attente. Aucun bilan d'exécution à ce stade.

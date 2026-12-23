@@ -707,3 +707,13 @@ actions. Feed one local situation to both the instrument lights and
 the real-time arrangement. Use a separate variation generator, bounded
 history, overlap, voice priorities and a bypass. No dependency of the
 world, replays or game clock on an audio context. See AUDIO_PLAN §10.
+
+### 14.5 Relay snapshot
+
+BROADCAST §7 governs the read model for 074. A single read-only
+repeatable transaction resolves current scopes, owners, memberships,
+gate validity and visible editions for the authenticated viewer.
+The news feed contains no cursor over undisclosed events. Exclude
+other viewers' results from caches. Re-read only while the receiver is
+open. Use real timestamps for events and scaled intervals for ETAs.
+A write uses the transaction of the successful command or event.
