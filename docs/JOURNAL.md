@@ -7104,3 +7104,16 @@ costs. Full base research materials and six game hours are provisional
 balance choices. Local services only. No new charge or external
 provider. The physical plan will also be the building-card subject
 of the next custody unit.
+
+### O6 · Sharing the remaining implementation work
+
+The owner renewed the delegation instruction on 24 December,
+00:44 Paris time. The weekly readings at 00:40 were 13% remaining
+for Codex and 76% remaining for Claude, with 27% in its current
+five-hour window. A first set of four writers is responsible for
+a keyboard editor, a 3D focus target and the two halves of the
+notification log. A second set of four has separate briefs for
+persistence, private history, command isolation and incident
+selection on the coming local custody system. These are isolated
+drafts. No tracked code or migration of that unit is authorized
+until the corresponding specification is committed.

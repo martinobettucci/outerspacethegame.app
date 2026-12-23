@@ -98,6 +98,14 @@ to player review. This document records requests, not a completion claim.
   file contract and task without credentials. Verify the actual writes,
   review the delivered files, run the checks and promote accepted work.
   Preserve local permissions and any other author's files.
+  On 24 December (Paris time) the owner requested a larger share of
+  production work for Claude even with other modules in progress. At
+  13% weekly capacity left on Codex and 76% on Claude, prioritize
+  complete independent server operations, UI components, animations
+  and their test packages in parallel. Monitor the shorter window
+  too. Preserve enough integration time for real play, code review
+  and corrections. Rebalance using live readings, never an assumed
+  equivalence between a token, a request and a subscription percent.
   Persist every new owner instruction in this reference or in the linked
   chapter as it arrives, before implementation. Preserve the running
   context through handovers and interruptions. The integrating session
