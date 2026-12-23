@@ -93,6 +93,9 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O2-17"></a>
 - [~] O2.17 · Signed strategies, intermediate gates, wake and ownership under FLEET_INSTRUCTIONS §§4–7, GAME_BOOK §15, DESIGN_GUIDE §17, SCHEMA §078, DAT §14.14, DESIGN_SYSTEM_APP §14.33, MANUAL_PLAN §10.11.
 
+<a id="O6-18"></a>
+- [~] O6.18 · Proposed mixed-crew supply study under OVERHAUL §O6.18, GAME_BIBLE §3, GAME_BOOK §12, DESIGN_GUIDE §4.2 and BALANCE_LOG round 17.
+
 <a id="O5-4"></a>
 - [~] O5.4 · Charter and custodial service boundaries under OPTIONAL_SERVICES §§1–4, GAME_BOOK §§16,19, DESIGN_GUIDE §§14,16, DAT §14.13, OBSERVATORY §2, DESIGN_SYSTEM_APP §14.32 and MANUAL_PLAN §10.10.
 

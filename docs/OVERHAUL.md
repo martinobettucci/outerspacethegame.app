@@ -429,3 +429,44 @@ crew loss against the effective clock at ×1 and accelerated speed.
 The equipment used by the local histories must have been paid,
 manufactured, installed from storage and retrieved through ordinary
 commands. No power to erase a crew or write a ship position is needed.
+
+### O6.18 Crew diets and mixed watches · proposed balance study
+
+On 23 December the owner asked which supplies humans, Forged and Vess
+should consume aboard ship, both for immersion and for strategy. The
+setting in GAME_BIBLE §3 says the Forged never eat. The present rules
+(GAME_BOOK §12, DESIGN_GUIDE §4.2) make people cosmetic. This experiment
+measures a proposal. It leaves access to every role, rarity, policy,
+career and hull intact. No change to a live crew, public rule, settlement
+or save follows from running the experiment.
+
+For the first comparison, use the per-person game-day costs below.
+These are hypotheses for comparison, in tonnes, before fittings.
+
+| Watch | Water | Oxygen | Food | Other |
+|---|---:|---:|---|---|
+| Human | 0.010 | 0.0006 | 0.010, any | — |
+| Forged | 0.003 coolant | — | — | 0.0025 fuel cells |
+| Vess | 0.008 | 0.0003 | 0.008 cultured | — |
+| Vess emergency adapter | 0.008 | 0.0003 | 0.010 ordinary | 0.001 silicon |
+
+A Vess normally eats the existing farm culture made with silicon.
+Preserve those meals for Vess ahead of human consumption. Compare with
+an emergency adapter using ordinary food and silicon. Forged draw from a
+dedicated cell reserve, distinct from the drive tank, paid tolls, cargo
+and commercial receipts. Consider shore charging and recoverable standby
+when empty. A sleeping specialist would cease to confer bonuses. A flight
+still needs its minimum active complement. Losing a specialist alone
+should not strand a staffed vessel. Test before deciding whether spare
+cells can be moved manually between a commercial hold and this reserve.
+
+Show why an all-Forged launch on a fresh world can fail before the first
+refinery. Compare nominal, short and long journeys, mixed crews,
+one-person hulls, shortages, interactions with trade budgets and the age
+of the home industry. Include the first limiting supply per group,
+cost in goods and any stranded start. Compare equal reserve mass and
+equal days of provisions separately. Do not equate different tonnes to
+economic parity. In the proposed bridge, report the first lost function
+and the next habitable port before boarding or signing an itinerary.
+Keep current behavior until a canon change is decided. Record evidence
+in BALANCE_LOG round 17 and keep this calculation off all serving paths.

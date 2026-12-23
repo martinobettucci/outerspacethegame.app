@@ -6610,3 +6610,13 @@ directement les deux ports nous exonère toujours. O2.17 précise avant
 code la possibilité d’un couple d’escales intermédiaires, le péage
 réel dans les deux sens et l’approche après une dispersion inférieure
 à la distance usuelle d’un vol. Le même ordre manuel reste utilisable.
+
+### 2026-12-23 · Vivres des trois peuples
+
+Le responsable demande une proposition pour les équipages mixtes. Les
+Forgés ne mangent pas dans la bible du jeu. L’unité O6.18 mesure une
+option avec cellules et refroidissement pour les Forgés et cultures au
+silicium pour les Vess. Les rations restent universelles en partie pendant
+l’étude. Les coefficients expérimentaux et la mise en veille récupérable
+restent des propositions. Il faudra préserver le premier départ, la
+liberté des rôles et les contrats déjà payés.

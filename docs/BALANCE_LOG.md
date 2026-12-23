@@ -1104,3 +1104,11 @@ its three tonnes of ore on day 194 of its voyage. At day 207.5 the
 survey reported a derelict at 495900.117405, 492852.199950 and a 0.5 T
 field centred on the grid cell. This provides a natural recovery test
 without a special fuel, survival or teleport command.
+
+## Round 17 — crew supply proposal
+
+O6.18 compares the existing universal food, oxygen and water reserve with
+the proposed crew baskets in OVERHAUL §O6.18. Use the same complements,
+departures and storage budgets for the comparison. Validate cold starts,
+replenishment, shared reserves, the first function lost and competition
+with commercial cargo. This is a counterfactual study.
