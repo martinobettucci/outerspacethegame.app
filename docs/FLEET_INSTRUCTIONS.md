@@ -208,3 +208,23 @@ Test a complete crossing in each direction and reconcile the visible log
 with the actual settlements, including a reloaded session. Exercise
 retry, truncation to one completed loop, manual cancellation and the
 first new receipt on an older order.
+
+### 8.1. Return checks and closing the book
+
+O2.17. Price only the crossings still ahead in the currently displayed
+loop. Call on the same protected-cargo rule at the gate and in the
+review. Prior to sale the loaded parcel is not spare cargo. After
+sale the realised cells and, after purchase, the acquired parcel stay
+protected until individually delivered. On a cart waiting for a future
+loop show the full two passages again. Do not promise future income.
+After a return load the shuttle's landing and storage conditions apply
+to the home berth. Use the actual direction, including when a previous
+approach just filled the sole available berth.
+
+When the commander stops a signed tape, keep its final receipts open
+to inspection in this desk until it closes or a new order is signed.
+Clearly mark the order stopped. No further service, cancellation of
+the paid flight or permanent personal archive is implied. A changing
+leader distance does not constitute a name change. Tab and Shift+Tab
+visit the receipt controls. Escape from unsigned review returns
+keyboard focus to the editor. A second Escape closes the desk.

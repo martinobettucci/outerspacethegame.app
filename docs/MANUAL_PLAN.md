@@ -329,3 +329,6 @@ dispersion and the subsequent paid approach. See FLEET_INSTRUCTIONS §7.
 Teach the distinction between endurance before departure and the service
 log after payment, its retention and the authority of each actual
 receipt. Mention the maximum approach on the signed route.
+
+Mention the last visible receipts after Stop, the closing of the desk,
+the remaining passages and the distinction between goods and toll funds.

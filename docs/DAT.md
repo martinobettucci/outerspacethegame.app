@@ -857,3 +857,7 @@ The accepted service and its receipt share a transaction and a wake
 number. Store the bounded log from SCHEMA §078.1 on the server. Usage
 is strictly read-only in a flight book response. Receipt text carries
 no spending authority. No public archive or simulated settlement.
+
+A confirmed stop identifies the exact wake. A desk can retain that
+read-only copy in memory until close or replacement. Never replay a
+deleted order. Use the shared manifest rule in the readout and at the gate.

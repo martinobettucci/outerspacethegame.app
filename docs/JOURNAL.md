@@ -6638,3 +6638,10 @@ commandant qui se reconnecte doit aussi pouvoir vérifier le débit, la
 vente, l’achat et le solde de la rotation précédente. Préciser le
 contrat du JSON 078 avant d’ajouter ces reçus. Corriger l’unité de
 distance et borner le dernier vol après dispersion.
+
+### 2026-12-23 · Relecture de la bande signée
+
+La revue de la navigation relève cinq écarts à éprouver, dont un quai
+occupé par la navette elle-même et le fret affiché comme péage libre.
+Préciser le sens des conditions au retour et la durée de conservation
+visible du dernier reçu après arrêt. Aucun historique permanent ajouté.

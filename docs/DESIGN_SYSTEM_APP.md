@@ -1191,3 +1191,8 @@ signature. Separate drive units and parsecs. Highlight crew exhaustion
 before arrival independently of available fuel. A signed tape uses the
 actual service interval and offers a keyboard accessible record of this
 and the preceding loop under FLEET_INSTRUCTIONS §8.
+
+Keep the closed tape's last receipts accessible for the lifetime of the
+desk or until a new signature. Present spare tonnes, unpaid crossings
+and protected goods separately. Include summary toggles in keyboard
+navigation and restore focus on return to the editor. See §8.1.
