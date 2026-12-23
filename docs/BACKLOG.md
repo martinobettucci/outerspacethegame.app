@@ -90,6 +90,9 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O2-16"></a>
 - [~] O2.16 · Recovery authority and disambiguation under FLIGHT §15, OVERHAUL §O6.16, DESIGN_SYSTEM_APP §14.31, MANUAL_PLAN §10.9.
 
+<a id="O5-4"></a>
+- [~] O5.4 · Charter and custodial service boundaries under OPTIONAL_SERVICES §§1–4, GAME_BOOK §§16,19, DESIGN_GUIDE §§14,16, DAT §14.13, OBSERVATORY §2, DESIGN_SYSTEM_APP §14.32 and MANUAL_PLAN §10.10.
+
 ## P0 — Préproduction
 
 ### P0.1 Design canon
@@ -306,10 +309,10 @@ and W/R rows remain the inventory for individual mechanics.
 
 ## P6 — Monétisation & pont NFT
 
-- [ ] Stripe: €2.99/€9.99×5, premium floors clamp (A/B jamais), spawn-near-buyer, webhook→generator → GB §19; DG §16/§2.2
-- [ ] NFT bridge: warehouse-only freeze, packing 48 h (damage-only cancel), custodial mode (attackable, deed rewrite), burn-to-minter 60 d, account locks, relayer Polygon (contrats .blockchain moins GameEngine) → GB §16; DG §14
-- [ ] Mintable set complet (planets/ships/NPCs/derived/cards/units) + starter never-mintable → GB §16; DG §14
-- [ ] Supply monitor fiat→deposits vs cells-inflation target → DG §16/§19; BALANCE_LOG M1
+- [~] Stripe: €2.99/€9.99×5, premium floors clamp (A/B jamais), spawn-near-buyer, webhook→generator → GB §19; DG §16/§2.2
+- [~] NFT bridge: warehouse-only freeze, packing 48 h (damage-only cancel), custodial mode (attackable, deed rewrite), burn-to-minter 60 d, account locks, relayer Polygon (contrats .blockchain moins GameEngine) → GB §16; DG §14
+- [~] Mintable set complet (planets/ships/NPCs/derived/cards/units) + starter never-mintable → GB §16; DG §14
+- [~] Supply monitor fiat→deposits vs cells-inflation target → DG §16/§19; BALANCE_LOG M1
 
 ## P7 — Endgame & préparation lancement
 

@@ -302,3 +302,9 @@ the programme stops. Keep manual controls discoverable.
 Explain how to match the ship's short code to the distress receiver,
 find the recovered hull in Fleet, identify nearby alternatives and
 read the outcome of an interrupted claim.
+
+### 10.10. Optional services
+
+Explain placement risk, price floors and top-grade odds with live values.
+Cover the genuine exposures of a sealed asset, account age, packaging,
+custody and release. Spell out development simulation boundaries.

@@ -1152,3 +1152,12 @@ Use a visible mark to distinguish it and let the player choose an
 alternative explicitly. A vanished target must not move a pending
 activation to a different hull. Preserve keyboard access at compact
 width and provide a textual result with reduced motion.
+
+### 14.32. Registry and charter
+
+An optional side desk in the same dark enamel and phosphor vocabulary.
+Show a clear simulation indicator throughout local checkout, statement
+and claim management. Include status, quantities, original prices and
+final terms as selectable text. Keep a safe way back at each step. No
+hidden automatic confirmation or surprise purchase from a shortcut.
+Use existing rank colours and retain the actual grade letters.

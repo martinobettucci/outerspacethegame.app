@@ -6485,3 +6485,12 @@ restreint. Création directe observée du premier module d’indicatifs.
 Les missions suivantes disposent chacune d’un répertoire neuf et de
 fichiers nommés. La revue et les opérations sur les sources suivies
 restent centralisées. Aucun réglage de sécurité du projet n’a été modifié.
+
+### 2026-12-23 · Contrat des services facultatifs
+
+Ouverture de O5.4 sur les seuls adaptateurs de développement, sans
+service financier ni interaction de chaîne réelle. Deux interprétations
+sont explicites pour les essais. Le supplément de qualité s’applique
+par planète, et la fenêtre de retour réservé au créateur du titre
+commence lors de sa création. Le stockage et les mutations du monde
+exigent un contrat complémentaire avant migration.

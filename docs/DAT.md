@@ -809,3 +809,14 @@ operates on the server. Keep acquisition of facts separate from pure
 reduction, explicitly mark missing or censored series and prevent
 double-counting by event identity. SQL storage changes require a
 migration contract. See FLEET_INSTRUCTIONS, FIRST_HOUR and OBSERVATORY.
+
+### 14.13. Local service boundaries
+
+Keep generators, price and receipt decisions, claim state and clocks
+testable independently of the transport. Restrict fictional payment and
+certificate inputs at the server boundary to a development profile,
+an explicitly local connection and an authenticated owner. No service
+key, live Stripe call, on-chain transaction or deployment in this work.
+Apply authorization, receipt deduplication and all inventory effects
+together. Specify any new persistence before migration. See
+OPTIONAL_SERVICES §§1–4.
