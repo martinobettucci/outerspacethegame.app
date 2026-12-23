@@ -5733,3 +5733,13 @@ day 53.37311, one arrived with only 198 survivors and the third lacked
 the price of the next pod. The accelerated accounts all encountered
 the expected real-age refusal. Add separate prior registration history
 for elapsed-account testing (OVERHAUL §O6.3). Keep the fresh cohort.
+
+## 2026-12-23 — O2 continuity on inherited worlds
+
+A direct check of the settlement event found that an occupied site could
+silently consume a converted module while other sites stood empty. A
+cargo carrier's additional colonizers, equipment and armoured vehicles
+were also lost with the hull. Preserve private property and reuse the
+first free sites in FLIGHT §7. Respect inherited buildings on full worlds.
+The survival alarm currently bypasses the normal flight procedure. Share
+that procedure and roll back any rejected automatic order.

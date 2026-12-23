@@ -116,3 +116,32 @@ the estimate. A player can choose to send fewer and resupply at a later
 stage. Do not promise zero losses. A Civil transport may require a new
 trip if it cannot establish a colony. Preserve its resources on refusal.
 See OVERHAUL §O6.3 for historical development demonstrations.
+
+## 7. Physical continuity during flight and settlement
+
+A return ordered by the survival alarm is a real flight. Apply the same
+crew, fuel, capacity, hold weight, work locks, current position, risk,
+workshop and intercept rules as for a manual departure. If refused, leave
+the ship and its pending death deadline alone. A running transfer of
+anchored fuel also blocks relief. A recruit uses an independent crewed
+ship belonging to their commander as an escort in open space. A probe
+cannot escort them. A Sovereign in their own craft can. At a berth check
+the normal host access rules.
+
+Resolve a settlement only for the recorded commander and target. Recheck
+the minimum crew and headcount, the actual age manifest, the Civil seats
+and the portable colonizer. A lost reservation leaves the whole load on
+the ship. A prior or replayed event cannot consume a later expedition.
+Never replace an existing building. Install the two converted modules
+on empty tiles, reserving existing active equivalents. Prefer the
+spaceport when only one tile is free [TUNE]. Inherited structures take
+precedence even on a full planet. Preserve existing knowledge and grant
+the same initial T0 knowledge as a new settlement. The new port still
+requires its technology for further construction.
+
+Return loose cargo, removable equipment, shipboard rations and vehicles
+to private storage on the new world. Allow unloading even when settlement
+temporarily puts the ground reserve over capacity. EXCHANGE §4.1 governs
+identities. The normal room checks apply to subsequent deposits. Seat only
+eligible governors, by descending rarity and then ascending persistent
+identity, up to the world's seat limit. The remaining crew become available.
