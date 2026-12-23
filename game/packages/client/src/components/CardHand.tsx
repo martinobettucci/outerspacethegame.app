@@ -1,6 +1,6 @@
-/** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P2 “Card hand UI”/“Card hand v2”; docs/GAME_BOOK.md §17/§18; docs/DESIGN_SYSTEM.md §5. */
+/** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P2 “Card hand UI”/“Card hand v2”; docs/GAME_BOOK.md §17/§18; docs/DESIGN_SYSTEM_APP.md §5. */
 /**
- * La main de cartes de construction (GB §17, DESIGN_SYSTEM §5) :
+ * La main de cartes de construction (GB §17, DESIGN_SYSTEM_APP §5) :
  * ancrée en bas, art des cartes + chips de coût + badge de politique,
  * états désactivés AVEC raison (jamais un simple grisé muet).
  * L'UI n'est qu'une aide : chaque commande est re-vérifiée serveur.

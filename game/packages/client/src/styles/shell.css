@@ -1,4 +1,4 @@
-/* @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P1 “Monorepo/app scaffolding”; docs/DESIGN_SYSTEM.md §2–§8. */
+/* @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P1 “Monorepo/app scaffolding”; docs/DESIGN_SYSTEM_APP.md §2–§8. */
 /*
  * Luminous Silence — shell/auth presentation only.
  * All selectors are prefixed to keep the gameplay scenes mechanically isolated.
@@ -1694,7 +1694,7 @@
   }
 }
 
-/* @spec docs/BACKLOG.md §P0.3-audio; docs/DESIGN_SYSTEM.md §13 Audio / §6 states /
+/* @spec docs/BACKLOG.md §P0.3-audio; docs/DESIGN_SYSTEM_APP.md §13 Audio / §6 states /
    §8 accessibility. Compact ribbon mixer (mute toggle + popover sliders). */
 .ls-audio {
   position: relative;

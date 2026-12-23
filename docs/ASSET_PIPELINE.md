@@ -145,8 +145,8 @@ copy-pasteable into any future client as the DOM contract.
 Feeding the **actual prop HTML** (structure + CSS) inside the gpt-image-2
 prompt produces far more faithful renders than prose alone. Loop:
 prop HTML → gpt-image-2 render → vision review vs tokens → amend
-DESIGN_SYSTEM/prompts → regenerate. Renders live in
-`docs/design/prototypes/`; findings in `DESIGN_SYSTEM.md` §11.
+DESIGN_SYSTEM_APP/prompts → regenerate. Renders live in
+`docs/design/prototypes/`; findings in `DESIGN_SYSTEM_APP.md` §11.
 
 ## 8. Platform
 

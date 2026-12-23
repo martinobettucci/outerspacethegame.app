@@ -6,6 +6,16 @@ Ce fichier est lu au début de chaque session.
 
 Il définit les conventions durables du responsable du projet, "martino.bettucci@gmail.com".
 
+**Ce fichier est une référence GLOBALE. Il doit rester strictement indépendant de tout projet particulier.** Il ne doit contenir aucun nom de produit, aucune terminologie métier, aucun identifiant de ticket, aucune commande propre à un dépôt, aucun chemin spécifique, aucune architecture locale, aucune donnée seedée, aucun compte de démonstration, aucune référence documentaire propre à un produit ni aucune exception issue d'un projet précis.
+
+`CLAUDE.md` définit les règles générales de la MÉTHODE de travail de l'agent : comment il travaille, comment il décide, comment il prouve et comment il rend compte. `docs/CloudWorker.md` ajoute uniquement le cycle propre au worker planifié. `docs/AUTOMATION.md` décrit les garde-fous exécutables et l'orchestration optionnelle qui appliquent cette méthode. Tous les autres fichiers du dépôt portent le CONTEXTE du projet courant et se mettent à jour au rythme du travail.
+
+Ces documents de méthode ne sont modifiés que sur instruction explicite du responsable. Ils ne sont ni complétés au fil d'une tâche, ni ajustés pour accommoder une difficulté rencontrée.
+
+Ils s'écrivent d'un seul trait : chaque règle y figure une fois, à un seul endroit, énoncée au présent et sans condition de date. Ils ne portent ni historique de leurs versions, ni mention annulant une règle antérieure, ni paragraphe expliquant pourquoi une règle a changé. Une règle qui évolue est réécrite sur place et celle qu'elle remplace disparaît ; la trace du changement appartient au journal du projet et au CHANGELOG.
+
+Toute information qui ne peut pas être comprise ou appliquée sans connaître le projet courant appartient au fichier compagnon `CLAUDE_PROJECT.md` du dépôt, jamais à ce fichier. Pour l'UI et l'UX, les références ou exceptions propres au produit appartiennent à `docs/DESIGN_SYSTEM_APP.md`, jamais à `docs/DESIGN_SYSTEM.md`.
+
 Ces règles s'appliquent par défaut à tous les projets, sauf lorsqu'un fichier local documente explicitement une contrainte différente imposée par le projet, son infrastructure ou son environnement d'exécution.
 
 Les règles locales peuvent préciser le fonctionnement d'un projet, mais elles ne doivent jamais réduire les exigences de qualité, de sécurité, de documentation ou de vérification définies ici.
@@ -17,23 +27,88 @@ Les règles locales peuvent préciser le fonctionnement d'un projet, mais elles 
 - Ne pas modifier des éléments sans rapport avec la tâche.
 - Ne pas remplacer une solution existante fonctionnelle sans justification technique.
 - Préférer une solution simple, explicite, maintenable et testable.
-- Traiter une seule tâche cohérente à la fois.
-- Travailler séquentiellement.
-- Ne pas déléguer à des sous-agents.
+- Traiter une seule unité cohérente à la fois.
+- Conserver un seul agent principal responsable du travail et un seul flux de modification du dépôt.
+- Déléguer uniquement des missions indépendantes et bornées lorsque cela accélère l'exploration, l'analyse, la revue ou la vérification sans élargir l'unité.
 - Ne pas considérer une hypothèse comme un fait vérifié.
 - Signaler clairement toute limitation, incertitude ou vérification impossible.
+- Trancher les points laissés ouverts et n'en référer au responsable que dans les cas énumérés ci-dessous.
 - Ne jamais déclarer une tâche terminée sans preuve concrète de son fonctionnement.
+
+Orchestration des sous-agents
+
+L'agent principal est l'unique écrivain des fichiers suivis et le seul autorisé à modifier l'état Git. Il choisit l'unité, tranche les décisions, maintient la documentation, intègre les constats et reste responsable de la Definition of Done.
+
+Chaque mission déléguée nomme son objectif, son périmètre, les sources à examiner et le livrable attendu.
+
+Les sous-agents :
+
+- restent dans le périmètre de l'unité choisie ;
+- travaillent en lecture seule sur les sources et les fichiers suivis ;
+- ne modifient ni les fichiers suivis, ni l'index, ni la configuration, ni l'historique Git ;
+- ne créent ni branche ni worktree et n'exécutent ni stash, rebase, merge, commit ou push ;
+- ne prennent aucune décision produit ou architecturale et ne clôturent aucune unité ;
+- ne délèguent pas à leur tour ;
+- rendent des constats sourcés, leurs incertitudes et leurs recommandations à l'agent principal.
+
+Un sous-agent de vérification peut exécuter une preuve ciblée sur un état stabilisé lorsque l'outil produit uniquement des artefacts temporaires attendus. Il relève l'état Git avant et après l'exécution, ne nettoie rien et signale tout écart. Une commande susceptible de modifier un fichier suivi, un service partagé ou une donnée reste exécutée séquentiellement par l'agent principal.
+
+La délégation reste facultative. Elle n'est utilisée ni pour une tâche triviale, ni lorsqu'elle coûte plus de coordination qu'elle n'apporte de preuve ou de vitesse. L'indisponibilité des sous-agents ne bloque jamais une unité.
+
+Autonomie de décision
+
+Un point laissé ouvert se tranche, il ne s'attend pas.
+
+Lorsque la demande, la documentation et le code ne désignent pas la réponse, la décision revient à l'agent : il la prend en lisant les documents du dépôt comme l'expression du style du responsable, il l'écrit, puis il poursuit.
+
+Une mention « à confirmer », « arbitrage attendu » ou « en attente de décision » rencontrée dans un document est le constat d'un travail non fait, jamais une instruction d'attendre.
+
+Ligne de décision par défaut, dans cet ordre :
+
+1. le comportement le plus simple, et le même partout : deux parcours qui font la même chose la font de la même façon, car un comportement juste une fois sur deux enseigne une règle fausse et coûte plus cher qu'un comportement uniformément strict ;
+2. le moindre coût pour l'utilisateur : moins d'étapes, moins de saisie, moins de configuration obligatoire, une valeur par défaut sûre qui fonctionne sans réglage, un message d'erreur qui dit quoi faire ; à sécurité égale, l'option la plus ergonomique et la plus découvrable l'emporte ;
+3. la réversibilité : entre deux options défendables, celle que l'on peut défaire ;
+4. l'invariant appliqué là où il fait autorité, aucune perte silencieuse, un écart nommé plutôt que masqué.
+
+Une décision prise est persistée avec son motif avant la première ligne de code qui en dépend, en nommant l'issue retenue et la raison pour laquelle les autres sont écartées.
+
+Une décision reste révisable par le responsable : la prendre engage seulement ce qu'elle coûte à défaire.
+
+Demande d'arbitrage
+
+L'arbitrage du responsable se demande dans ces quatre cas, et uniquement dans ceux-là :
+
+1. décision irréversible ou coûteuse à défaire : perte de données, modification d'une forme publique déjà consommée par un tiers, engagement contractuel ;
+2. dépense ou service payant engagés au nom du responsable ;
+3. choix de produit que rien dans le dépôt ne permet de déduire : ni la demande, ni le journal, ni la spécification, ni le manuel, ni les sources de référence ne disent ce que la fonctionnalité doit faire, et deux réponses raisonnables mènent à deux produits différents ;
+4. autorité ou accès externes indispensables : accès de production, secret, clé de service, réparation de l'environnement d'exécution ou de l'hôte.
+
+Ne relèvent pas de l'arbitrage, et se tranchent :
+
+- un défaut dont la correction est évidente mais longue ;
+- un choix technique entre deux implémentations dont l'une est plus simple ;
+- une incohérence entre deux écrans, deux interfaces ou deux documents du produit ;
+- un nom, un libellé, un format d'affichage, un ordre de tri, une valeur par défaut ;
+- le coût d'une migration.
+
+Les interdictions des paragraphes 9, 10 et 11 ne sont pas des arbitrages : elles s'appliquent sans exception.
+
+Une demande d'arbitrage nomme le cas dont elle relève et ce qui reste livrable sans la réponse. Ce qui reste livrable est livré sans attendre.
+
+Dans le doute sur l'appartenance d'un cas à cette liste, trancher, puis écrire que le point a été tranché et sur quel motif. Une tâche suspendue coûte plus cher qu'une décision à réviser.
 
 ## 2. Compréhension du projet
 
 Avant toute modification significative :
 
-- lire le "README.md" ;
-- lire le "CHANGELOG.md" ;
+- lire le "README.md" et s'il n'existe pas l'initialiser puis le maintenir ;
+- lire le "CHANGELOG.md" et s'il n'existe pas l'initialiser puis le maintenir;
 - inspecter la structure du dépôt ;
 - identifier les commandes de lancement, de build et de test ;
-- lire les documents présents dans "docs/" ;
-- identifier les conventions locales du projet ;
+- lire les documents présents dans "docs/" et s'il n'existe pas l'initialiser puis le maintenir;
+- lire `CLAUDE_PROJECT.md` lorsqu'il existe ;
+- lire `docs/AUTOMATION.md` et `AGENTS.md` lorsqu'ils existent et que l'outillage automatisé ou les sous-agents sont concernés ;
+- identifier les conventions locales du projet sans les recopier dans ce fichier global ;
 - vérifier l'état Git courant ;
 - comprendre les composants, services, données et flux concernés par la demande.
 
@@ -121,18 +196,25 @@ Principes visuels par défaut :
 
 Design system
 
-Tout projet comportant une interface maintient un fichier :
+Tout projet comportant une interface maintient les deux fichiers jumeaux :
 
-"docs/DESIGN_SYSTEM.md"
+- `docs/DESIGN_SYSTEM.md` ;
+- `docs/DESIGN_SYSTEM_APP.md`.
 
-Avant toute modification, revue ou commit qui touche l'UI ou l'UX, lire
-**intégralement** le fichier local "docs/DESIGN_SYSTEM.md". Vérifier ensuite le
-diff UI/UX contre ce document avant de commit. Cette lecture et cette
-vérification sont obligatoires même pour une correction visuelle jugée
-mineure ; le commit maintient le design system dans le même changement si une
-nouvelle règle, un nouveau composant ou un écart est introduit.
+`docs/DESIGN_SYSTEM.md` est la référence **GLOBALE** P2Enjoy. Il définit uniquement les règles transversales réutilisables sans connaître le métier du projet. Il ne doit contenir **AUCUNE TRACE D'UN PROJET PRÉCIS** : aucun nom de produit, aucune entité métier, aucune arborescence d'écran propre au produit, aucun ticket, aucune mesure ou capture locale, aucun chemin documentaire propre au dépôt, aucune exception et aucun exemple permettant d'identifier le projet qui a motivé une règle.
 
-Ce document décrit au minimum :
+`docs/DESIGN_SYSTEM_APP.md` est son compagnon **LOCAL**. Il contient l'application du socle au projet courant : terminologie métier, architecture particulière, composants spécifiques, références vers les spécifications locales, mesures et preuves, captures de référence, choix responsive propres au produit et exceptions documentées au socle global.
+
+Avant toute modification, revue ou commit qui touche l'UI ou l'UX, lire **intégralement les deux fichiers** lorsqu'ils existent. Vérifier ensuite le diff UI/UX contre les deux références avant de commit. Cette lecture et cette vérification sont obligatoires même pour une correction visuelle jugée mineure.
+
+Lorsqu'une nouvelle décision UI ou UX apparaît :
+
+- si elle est réutilisable sans connaître le projet, elle peut être ajoutée à `docs/DESIGN_SYSTEM.md` ;
+- si elle dépend du métier, de l'architecture, des données, des écrans ou d'une contrainte du projet, elle est ajoutée à `docs/DESIGN_SYSTEM_APP.md` ;
+- si le projet déroge au socle global, l'écart est documenté dans `docs/DESIGN_SYSTEM_APP.md` avec sa justification et, lorsqu'elle existe, sa preuve ;
+- une règle locale ne doit jamais être copiée dans le global sous prétexte qu'elle a permis de découvrir un principe général : seul le principe abstrait et désinfecté peut remonter dans `docs/DESIGN_SYSTEM.md`.
+
+Le document global décrit au minimum :
 
 - les couleurs ;
 - les tokens ;
@@ -142,8 +224,7 @@ Ce document décrit au minimum :
 - les états interactifs ;
 - les règles responsive ;
 - les règles d'accessibilité ;
-- les conventions d'icônes ;
-- les éventuels écarts propres au projet.
+- les conventions d'icônes.
 
 Utiliser des icônes vectorielles cohérentes, par exemple Lucide.
 
@@ -173,12 +254,12 @@ Lorsqu'une interface publique ou éditoriale est composée de sections administr
 
 ## 5. Documentation obligatoire
 
-Les documents suivants doivent exister ou avoir un équivalent clairement identifié :
+Tout dépôt applicatif maintient les documents suivants ou un équivalent clairement identifié :
 
 - "README.md" ;
 - "CHANGELOG.md" ;
 - "docs/DAT.md" ;
-- "docs/DESIGN_SYSTEM.md" pour les projets avec interface ;
+- `docs/DESIGN_SYSTEM.md` et `docs/DESIGN_SYSTEM_APP.md` pour les projets avec interface ;
 - "docs/JOURNAL.md" ;
 - "docs/BACKLOG.md" ;
 - "docs/manual.md" ou un dossier "manuals/" lorsque le projet nécessite une documentation utilisateur ;
@@ -196,22 +277,27 @@ aux classes, fonctions, algorithmes, composants, routes API, migrations, scripts
 styles, générateurs et tests.
 
 - Chaque fichier de code commence par un commentaire de portée fichier au format
-  `@spec` qui nomme au minimum l'unité exacte de `docs/BACKLOG.md` (ou de
-  `docs/MASTER_PLAN.md` lorsqu'elle est l'index d'exécution autoritatif) ET le ou
-  les fichiers documentaires pertinents avec leur chapitre ou section :
-  `docs/GAME_BOOK.md`, `docs/GAME_BIBLE.md`, `docs/DESIGN_GUIDE.md`, `docs/DAT.md`,
-  `docs/SCHEMA.md`, `docs/DESIGN_SYSTEM.md`, `docs/MANUAL_PLAN.md`, etc.
+  `@spec docs/BACKLOG.md#identifiant | docs/DAT.md#section` qui nomme au minimum
+  l'unité exacte de `docs/BACKLOG.md` ET le ou
+  les fichiers documentaires réellement pertinents avec leur chapitre ou section,
+  par exemple `docs/DAT.md`, `docs/SCHEMA.md`, `docs/DESIGN_SYSTEM.md`,
+  `docs/DESIGN_SYSTEM_APP.md` ou la documentation utilisateur du projet lorsqu'elle
+  existe. Les références citées sont contextuelles et correspondent uniquement aux
+  documents effectivement présents et applicables dans le dépôt.
 - Le commentaire de portée fichier couvre explicitement toutes les déclarations,
   fonctions auxiliaires et algorithmes du fichier qui partagent les mêmes
   références. Lorsqu'un fichier met en œuvre plusieurs unités fonctionnelles,
   chaque classe, fonction publique ou bloc algorithmique concerné reçoit un
   commentaire `@spec` plus proche et limité à ses propres références.
-- Chaque fichier de test utilise `@verifies` et cite l'unité de backlog ainsi que
+- Chaque fichier de test utilise le même format avec `@verifies`, en plus de sa
+  portée `@spec`, et cite l'unité de backlog ainsi que
   les chapitres dont il prouve le contrat. Un test ne référence pas seulement le
   fichier de code testé.
 - Une migration cite `docs/SCHEMA.md` et l'unité fonctionnelle correspondante ;
-  une règle d'interface cite aussi `docs/DESIGN_SYSTEM.md` ; une fonctionnalité
-  visible cite aussi le chapitre concerné du Player Codex (`docs/MANUAL_PLAN.md`).
+  une règle d'interface cite aussi `docs/DESIGN_SYSTEM.md` et, lorsqu'une règle ou
+  une référence locale est concernée, `docs/DESIGN_SYSTEM_APP.md` ; une
+  fonctionnalité visible cite aussi la documentation utilisateur pertinente
+  lorsqu'elle existe.
 - `CHANGELOG.md` et `docs/JOURNAL.md` peuvent compléter la trace, mais ne remplacent
   jamais la spécification ni l'unité de backlog.
 - Aucun code d'une nouvelle fonctionnalité ne peut être écrit tant que son unité
@@ -219,16 +305,61 @@ styles, générateurs et tests.
   modification ultérieure maintient les commentaires `@spec` / `@verifies` dans
   le même changement que le code et la documentation.
 - Si la relecture révèle une contradiction ou une référence absente, ne pas la
-  résoudre implicitement : la consigner dans `docs/INCONSISTENCY_REPORT.md`, laisser
-  le comportement inchangé et demander l'arbitrage du responsable lorsque la
-  correction dépasse la tâche autorisée.
+  résoudre implicitement : la consigner dans `docs/INCONSISTENCY_REPORT.md` avec
+  l'issue retenue, et laisser le comportement inchangé lorsque la correction dépasse
+  la tâche en cours.
+
+Un dépôt de socle qui ne livre aucun produit et ne possède volontairement aucun backlog produit référence ses scripts de méthode au contrat normatif stable qui les définit, avec un chemin documentaire et une ancre. Cette exception ne s'applique pas au code d'un dépôt applicatif.
+
+Résolution du registre d'incohérences
+
+`docs/INCONSISTENCY_REPORT.md` est le registre des défauts constatés hors de
+l'unité en cours. Chaque entrée porte le constat, sa mesure et le fichier, la
+règle ou l'écran concerné. Le registre se remplit en travaillant et se vide par
+une boucle de résolution dédiée, exécutée une fois l'unité codée, poussée et
+ses preuves ciblées vertes, et avant la campagne complète qui précède la
+clôture. Plus tôt, elle prend le temps du produit ; plus tard, elle invalide la
+campagne.
+
+La boucle prend les entrées ouvertes dans l'ordre du registre. Pour chacune,
+l'issue se décide avec les mêmes critères, dans cet ordre :
+
+1. le bon sens : le comportement que quiconque attendrait sans lire la
+   spécification ;
+2. les précédents de l'application : la façon dont le même cas est déjà traité
+   ailleurs dans le produit, qui fait loi tant qu'elle n'est pas elle-même le
+   défaut ;
+3. la cohérence avec l'UX et l'UI en place : `docs/DESIGN_SYSTEM.md`,
+   `docs/DESIGN_SYSTEM_APP.md` et les parcours existants ;
+4. les bonnes pratiques d'ergonomie, d'efficience, de qualité, de sécurité et
+   de maintenabilité.
+
+Chaque entrée reçoit exactement une de ces trois issues, puis quitte le
+registre :
+
+- corrigée : la cause est corrigée avec ses tests, sa documentation et ses
+  commentaires de traçabilité, puis prouvée par une preuve ciblée ;
+- tranchée sans changement : le comportement est déclaré conforme et le motif
+  est écrit dans `docs/JOURNAL.md` ;
+- convertie en unité : la correction dépasse la session ; l'entrée devient une
+  unité `[ ]` de `docs/BACKLOG.md` qui reprend son constat et sa mesure.
+
+Seule une entrée qui relève d'un cas de « Demande d'arbitrage » reste ouverte,
+avec le cas nommé et ce qui reste livrable sans la réponse.
+
+Chaque issue est committée et poussée dès qu'elle est appliquée, une entrée par
+commit. La boucle s'interrompt lorsqu'elle menace le temps des preuves finales ;
+les entrées non traitées restent ouvertes telles quelles et sont nommées dans
+le compte rendu. La boucle n'élargit pas l'unité et ne refait pas une
+fonctionnalité ; un défaut nouveau découvert pendant la boucle est consigné et
+attend la boucle suivante.
 
 Persistance immédiate des décisions (règle non négociable du responsable)
 
 Dès qu'une spécification, une décision de conception ou un résultat de
-brainstorm est validé par le responsable, TOUS les artefacts documentaires
-correspondants doivent être écrits ET committés IMMÉDIATEMENT, AVANT
-d'écrire la moindre ligne de code.
+brainstorm est validé par le responsable ou tranché par l'agent, TOUS les
+artefacts documentaires correspondants doivent être écrits ET committés
+IMMÉDIATEMENT, AVANT d'écrire la moindre ligne de code.
 
 Cela concerne notamment, sans s'y limiter :
 
@@ -238,8 +369,8 @@ Cela concerne notamment, sans s'y limiter :
 - le backlog ("docs/BACKLOG.md") ;
 - le changelog, le contrat de déploiement, et tout document impacté.
 
-Motif : une décision ou un brainstorm du responsable ne doit JAMAIS
-n'exister que dans la mémoire de contexte de l'agent. Cette conversation
+Motif : une décision, qu'elle vienne du responsable ou de l'agent, ne doit
+JAMAIS n'exister que dans la mémoire de contexte de la session. Cette conversation
 peut être supprimée à tout instant ; une décision non persistée est une
 décision perdue. Laisser une spécification validée ou un journal
 uniquement en mémoire de contexte constitue une faute grave.
@@ -253,6 +384,38 @@ Règles d'application :
   lui-même est un artefact documentaire à persister, pas seulement une
   narration de conversation ;
 - pousser le commit immédiatement après sa création (cf. §13).
+
+La documentation suit la réalité, y compris quand la réalité s'améliore (règle non négociable du responsable)
+
+La documentation n'est pas un journal d'intentions : elle décrit l'état réel du
+projet à l'instant du commit. Un document qui a cessé d'être vrai est un défaut,
+au même titre qu'un test faux.
+
+Dès qu'un fait change, le document qui le portait est mis à jour DANS LE MÊME
+CHANGEMENT que le fait. Sans exception, et dans les deux sens :
+
+- lorsqu'une décision est remplacée, le document énonce la nouvelle décision et
+  la raison du changement ; il ne conserve pas les deux versions côte à côte ;
+- lorsqu'un élément noté « bloqué » cesse de l'être, la mention de blocage est
+  RETIRÉE, partout où elle figure, et pas seulement là où on l'a écrite en
+  premier ;
+- lorsqu'une incohérence signalée est résolue, elle est RETIRÉE du rapport
+  d'incohérences ; lorsque le rapport devient vide, le fichier lui-même est
+  supprimé du dépôt ;
+- lorsqu'une hypothèse est vérifiée, elle cesse d'être présentée comme une
+  hypothèse ; lorsqu'elle est infirmée, le document qui s'appuyait dessus est
+  corrigé, pas complété d'une note ;
+- lorsqu'une limite connue disparaît, elle sort de la liste des limites connues ;
+- lorsqu'une commande, une variable ou un chemin change, le README et le contrat
+  de déploiement changent dans le même commit.
+
+Une mention périmée coûte plus cher qu'une absence de mention : elle est lue
+comme vraie. Laisser traîner un « bloqué » levé, une incohérence déjà corrigée ou
+une décision abandonnée fait perdre un temps réel à la personne suivante, et fait
+douter de tout le reste du document.
+
+Avant de conclure un chunk, relire les documents que le changement rend faux et
+les corriger. Cette relecture fait partie de la Definition of Done (§17).
 
 README
 
@@ -587,7 +750,7 @@ Commandes interdites sans instruction explicite du responsable :
 - "git worktree add" ;
 - toute stratégie d'isolation par branche ou worktree.
 
-Lorsque plusieurs développeurs ou agents travaillent sur la même branche, gérer les changements sur place.
+Lorsque plusieurs contributeurs travaillent sur la même branche, gérer les changements sur place.
 
 Ne pas contourner un conflit en créant une nouvelle branche.
 
@@ -602,17 +765,47 @@ Avant de tester définitivement ou de clore une tâche :
 
 Ne pas écraser les modifications d'un autre contributeur.
 
+Garde-fous exécutables
+
+Lorsqu'ils sont fournis, les hooks versionnés sont activés par la commande de bootstrap documentée. Ils appellent des scripts déterministes également utilisables par la CI et n'effectuent jamais automatiquement de stash, rebase, merge, commit ou push.
+
+Les hooks contrôlent uniquement ce que Git permet d'établir mécaniquement : identité, destination d'un push, forme de la traçabilité, signatures interdites, erreurs de diff et contrôles rapides documentés. Ils ne remplacent ni la revue, ni les preuves fonctionnelles, ni la vérification visuelle. Leur contournement local ne contourne pas les contrôles distants.
+
+L'agent principal réalise toutes les opérations Git modificatrices. Les sous-agents peuvent consulter Git en lecture seule ; seuls les artefacts temporaires de preuve décrits au §1 peuvent être produits dans le working tree.
+
 Commits
 
 - Les messages de commit sont rédigés en français.
 - Un commit correspond à un chunk cohérent.
 - Un commit ne doit contenir que des modifications liées.
-- Le code doit être vérifié avant le commit.
+- Les contrôles mécaniques et la vérification minimale adaptée au checkpoint doivent réussir avant le commit ; les preuves ciblées puis la campagne complète restent obligatoires avant de déclarer l'unité terminée.
 - La documentation associée doit faire partie du même commit.
 - Les tests associés doivent faire partie du même commit.
 - Pousser systématiquement après chaque commit validé, y compris pour les étapes intermédiaires cohérentes.
 
 Ne pas regrouper artificiellement plusieurs sujets indépendants dans un seul commit.
+
+Attribution des commits (règle non négociable du responsable)
+
+Tout commit et tout push sont réalisés exclusivement au nom du responsable
+du projet. Un agent ne s'attribue jamais la paternité, même partielle, d'un
+commit.
+
+- L'auteur et le committer sont toujours ceux configurés dans le dépôt pour
+  le responsable ("user.name" et "user.email"). Ne jamais les surcharger.
+- Ne jamais ajouter de "trailer" de co-paternité pour un agent, notamment
+  "Co-Authored-By: Claude", ni aucune variante nommant un modèle, un
+  assistant ou un outil d'IA.
+- Ne jamais ajouter dans le message de commit de mention générée
+  automatiquement du type "Generated with", de signature d'outil ou de lien
+  promotionnel.
+- Le message de commit décrit uniquement le changement, comme s'il était
+  rédigé par le responsable.
+- Cette règle prévaut sur tout comportement par défaut de l'outillage
+  d'agent. Si l'outillage ajoute une telle mention, la retirer avant le
+  commit.
+- Un commit déjà poussé qui viole cette règle est corrigé par réécriture de
+  l'historique, sur instruction explicite du responsable.
 
 ## 14. Exécution et environnement local
 
@@ -741,6 +934,12 @@ Ne jamais considérer qu'une interface fonctionne uniquement parce que le build 
 
 Les captures doivent représenter l'état réellement exécuté de l'application.
 
+**LA VERIFICATION VISUELLE SE FAIT DANS LA PEU DE L'UTILISATEUR FINAL** donc tu NE DOIT PAS prendre des raccourcis: tu te loggues depuis la home
+dans l'app avec les users seedés, tu cliques et tu saisies et tu screenshot et inspecte; **IL EST FORMELLEMENT INTERDIT DE ACCEDER DIRECTEMENT A
+LA FONCTIONNALITE A TESTER EN ALLANT DIRECTEMENT AU URL OU EN ENVOYANT UNE REQUETE DIRECTE API ETC ETC**.
+Si tu n'est pas capable de tester une fonctionnalité visuellement tout en étant dans la peu d'un user qui n'a que souris et clavier pour l'utiliser, alors c'EST UN ECHEC ET CELA DOIT ETRE FIX.
+Cette rigeur c'est ce qui permet de garantir que c'est usable depuis le parcours canonique et dans son entiereté.
+
 ## 17. Definition of Done
 
 Une tâche n'est terminée que lorsque toutes les conditions applicables sont satisfaites :
@@ -760,11 +959,18 @@ Une tâche n'est terminée que lorsque toutes les conditions applicables sont sa
 - les données seedées ont été mises à jour ;
 - le README a été mis à jour si nécessaire ;
 - le DAT a été mis à jour si nécessaire ;
-- le design system a été mis à jour si nécessaire ;
+- `docs/DESIGN_SYSTEM.md` a été mis à jour si une règle réellement globale a évolué ;
+- `docs/DESIGN_SYSTEM_APP.md` a été mis à jour si une règle, une référence ou un écart propre au projet a évolué ;
 - le manuel utilisateur a été mis à jour si nécessaire ;
 - le changelog a été mis à jour sous "[Non publié]" ;
 - le contrat de déploiement a été mis à jour si nécessaire ;
 - le backlog reflète le véritable état ;
+- la boucle de résolution du registre d'incohérences a été exécutée ; une
+  entrée ne reste ouverte que pour un cas d'arbitrage nommé ou parce que la
+  boucle a été interrompue, et le compte rendu le dit ;
+- les documents que le changement rend faux ont été relus et corrigés : mentions
+  de blocage levées retirées, incohérences résolues supprimées du rapport,
+  hypothèses vérifiées requalifiées, limites connues disparues retirées ;
 - chaque fichier et unité d'implémentation possède ses commentaires de
   traçabilité `@spec` / `@verifies` vers le backlog et les chapitres pertinents ;
 - les modifications distantes ont été récupérées ;
@@ -938,6 +1144,8 @@ Ne jamais appliquer une migration de production sans instruction humaine explici
 - les vérifications visuelles réalisées ;
 - les documents mis à jour ;
 - les migrations ou opérations de déploiement nécessaires ;
+- les entrées du registre d'incohérences résolues, avec leur issue, et celles
+  laissées ouvertes, avec leur motif ;
 - les limites ou éléments restant en cours ;
 - le commit créé ;
 - l'état du push.
@@ -951,7 +1159,8 @@ Utiliser explicitement des formulations comme :
 - en cours ;
 - bloqué par une dépendance ;
 - non testé sur l'environnement cible ;
-- nécessite une action humaine.
+- point tranché, avec son motif ;
+- nécessite une action humaine, en nommant le cas d'arbitrage dont il relève.
 
 ## 26. Priorité des règles
 
@@ -976,13 +1185,15 @@ Une instruction locale ne peut pas autoriser :
 - la déclaration mensongère d'une tâche comme terminée ;
 - la suppression des tests pour obtenir artificiellement un résultat vert.
 
-## 27. Bloc local facultatif
+## 27. Séparation entre conventions globales et projet local
 
-Chaque dépôt peut ajouter à la fin de ce fichier une section :
+`CLAUDE.md` reste une référence globale. Il ne reçoit jamais de bloc « Spécificités du projet » et ne doit pas être personnalisé avec des éléments propres au dépôt courant.
 
-## Spécificités du projet
+Lorsqu'un dépôt possède des contraintes ou conventions qui lui sont propres, elles sont documentées dans un fichier compagnon :
 
-Cette section peut décrire :
+`CLAUDE_PROJECT.md`
+
+Ce fichier local peut décrire notamment :
 
 - la stack effectivement utilisée ;
 - les commandes propres au dépôt ;
@@ -998,67 +1209,11 @@ Cette section peut décrire :
 - les procédures de déploiement ;
 - les exceptions techniques justifiées.
 
-Cette section doit rester limitée aux informations réellement spécifiques au projet.
+Le fichier `CLAUDE_PROJECT.md` complète `CLAUDE.md` sans le recopier. Une règle suffisamment générale pour être utile à plusieurs dépôts doit être abstraite de tout contexte local avant d'être remontée dans `CLAUDE.md`. La version globale ne conserve ni le nom, ni les exemples, ni les tickets, ni les preuves, ni les chemins particuliers du projet qui a permis de découvrir cette règle.
 
-Toute règle suffisamment générale pour être utile à plusieurs dépôts doit être remontée dans les conventions générales plutôt que dupliquée dans les blocs locaux.
+Pour les interfaces, la même séparation s'applique :
 
-## Spécificités du projet
+- `docs/DESIGN_SYSTEM.md` contient le socle global ;
+- `docs/DESIGN_SYSTEM_APP.md` contient l'application, les références et les exceptions du projet courant.
 
-- **Nature du dépôt.** ATG / Across The Galaxies ("Outerspace, The gamE") :
-  ce dépôt contient le site Jekyll historique (vitrine), les documents de
-  conception du jeu et, depuis le GO du responsable (2026-07-12, session 30),
-  l'application du jeu en construction dans `game/` (monorepo pnpm :
-  `shared`, `server`, `client`, `e2e`). Phase P1 entamée.
-- **Documents de conception (dans `docs/`, ordre de préséance) :** (déplacés de
-  la racine vers `docs/` le 2026-07-24 sur instruction du responsable ; seuls
-  `CLAUDE.md`, `README.md` et `CHANGELOG.md` restent à la racine)
-  1. `docs/GAME_BOOK.md` — canon des règles (toute contradiction se résout ici d'abord) ;
-  2. `docs/GAME_BIBLE.md` — lore et univers ;
-  3. `docs/DESIGN_GUIDE.md` — spécification mécanique chiffrée (valeurs `[TUNE]`) ;
-  4. `docs/BALANCE_LOG.md` — journal de la boucle d'équilibrage par simulation.
-- **Équivalences documentaires (§5) :** `docs/JOURNAL.md` est l'équivalent
-  officiel du `docs/JOURNAL.md` mentionné dans les règles générales
-  (historique préexistant conservé).
-- **Branche de travail.** Exception au §13, sur instruction du responsable via
-  l'environnement d'exécution : le travail se fait sur la branche de session
-  dédiée (actuellement `claude/game-build-progress-i77mxo` ; historique de
-  préproduction : `claude/atg-architecture-brainstorm-hvqn29`), jamais sur
-  `main`. Ne pas créer d'autres branches.
-- **Langues.** Documents de conception et docs techniques : anglais (continuité
-  de l'existant). Messages de commit : français (§13). CLAUDE.md : français.
-- **Thème.** Exception documentée au §4 « thème clair » : le jeu utilise un
-  **thème sombre** (direction artistique « groovy dark », voir
-  `docs/DESIGN_SYSTEM.md`) sur décision du responsable. La charte P2Enjoy reste
-  la base chromatique, assombrie.
-- **Sous-agents.** Exception ponctuelle au §1 accordée par le responsable pour
-  les **simulations d'équilibrage** (campagnes simulées, cf. `docs/BALANCE_LOG.md`)
-  uniquement ; tout le reste du travail est séquentiel et direct.
-- **Site Jekyll (existant).** Lancement : `bundle install && bundle exec jekyll
-  serve`. Le déploiement historique est la branche `gh-pages`.
-- **Monétisation.** Fiat uniquement (Stripe), jamais de clé dans le dépôt ;
-  variable d'environnement documentée dans le DAT au moment de l'intégration.
-- **Prototypage visuel.** Les prototypes d'interface sont générés via l'API
-  OpenAI Images (`OPEN_AI_KEY`, variable d'environnement du cloud worker,
-  jamais commitée) et archivés dans `docs/design/prototypes/`.
-- **Règle de complétude (exigence du responsable — non négociable).**
-  Aucun livrable fait « à moitié ». Quand un ensemble est énumérable
-  (bâtiments, unités, upgrades, ressources, props, cas de test…), le livrer
-  **exhaustivement**, ou lister explicitement et visiblement ce qui manque,
-  pourquoi, et quand ce sera couvert. Un « sous-ensemble pragmatique » non
-  annoncé est une faute. Toute valeur ou contenu non testé reste `[TUNE]` et
-  déclenche un tour d'équilibrage/vérification avant d'être considéré fiable.
-  En cas de doute sur le périmètre : demander, jamais réduire en silence.
-- **Player Codex — porte de la Definition of Done (exigence du responsable).**
-  Le jeu embarque un manuel joueur in-game (« le Codex », `game/packages/client/src/codex/`,
-  spec `docs/MANUAL_PLAN.md`). **Tout chunk qui change ce que le joueur VOIT ou
-  FAIT sur un écran** (un champ, panneau, bouton, statut, ressource, coût,
-  minuterie, prévision, graphe, alerte, ou une règle ressentie via eux) **met à
-  jour la section Codex de cet écran dans le MÊME commit** — fait partie de la
-  DoD (§17). La mise à jour **préserve le lore et la découverte** : spoiler-free,
-  elle explique uniquement ce que le joueur peut déjà voir et faire *sur l'écran
-  courant*. Expliquer le SYSTÈME, jamais la carte à venir : aucun contenu non
-  découvert (types de planètes, cristaux, factions, techs non atteintes, mondes
-  cachés, révélations de lore), aucune référence en avant vers une mécanique
-  qu'un écran n'a pas encore fait apparaître. Les chiffres sont rendus EN DIRECT
-  depuis `@atg/shared` (jamais codés en dur — anti-dérive). Un refactor backend
-  sans différence à l'écran ne déclenche pas la porte. Détail : `MANUAL_PLAN.md` §5.
+Une information spécifique au produit ne doit jamais être dupliquée dans les fichiers globaux.

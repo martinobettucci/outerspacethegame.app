@@ -27,8 +27,12 @@ first (#P2Enjoy — not a "gamified Ponzi").
 | `docs/JOURNAL.md` | Chronological decision log |
 | `docs/BACKLOG.md` | Full project backlog with verification statuses |
 | `docs/DAT.md` | Technical architecture dossier (target architecture) |
-| `docs/DESIGN_SYSTEM.md` | UI design system (dark "groovy" direction, P2Enjoy palette) |
-| `CLAUDE.md` | Working conventions (in French) + project specifics |
+| `docs/DESIGN_SYSTEM_APP.md` | UI design system (dark "groovy" direction, P2Enjoy palette) |
+| `docs/DESIGN_SYSTEM.md` | Global P2Enjoy UI reference (imported, never edited for the game) |
+| `CLAUDE.md` | Global engineering method (in French, imported as is) |
+| `CLAUDE_PROJECT.md` | Rules specific to this repository |
+| `AGENTS.md` | Entry point for Codex, same method |
+| `docs/AUTOMATION.md` | Git guards and bounded subagents |
 
 ## Stack
 
@@ -44,6 +48,26 @@ first (#P2Enjoy — not a "gamified Ponzi").
 
 - Site: Ruby ≥ 3.0, Bundler.
 - Game: Node ≥ 22, pnpm ≥ 10, Docker + Compose.
+
+## Development method (Claude Code and Codex)
+
+The repository follows the P2Enjoy
+[software factory](https://github.com/P2Enjoy/software-factory-base) method,
+adapted in `CLAUDE_PROJECT.md`: specify, persist, implement, prove, resolve the
+inconsistency register, run the full campaign. It applies to every agent. Claude
+Code starts from `CLAUDE.md`, Codex from `AGENTS.md`.
+
+Enable the Git guards once per clone, after setting your identity locally:
+
+```bash
+git config --local user.name "<name>"
+git config --local user.email "<email>"
+scripts/git-hooks/install     # traceability, identity, secrets, messages
+tests/git-hooks/test-hooks    # self-test of the guards (a few seconds)
+```
+
+`docs/CloudWorker.md` and `docs/.routine` describe an optional scheduled worker.
+No scheduled task is active.
 
 ## Install & run — site
 
@@ -178,7 +202,10 @@ phases are implemented.
 ## Repository structure
 
 ```
-├── CLAUDE.md            # working conventions + project specifics (stays at root)
+├── CLAUDE.md / CLAUDE_PROJECT.md  # global method / rules of this repository
+├── AGENTS.md            # Codex entry point
+├── .claude/ .codex/     # the four bounded subagent roles, for each tool
+├── .githooks/ scripts/git-hooks/ tests/git-hooks/  # Git guards and their tests
 ├── README.md / CHANGELOG.md   # stay at root by convention
 ├── runDev / runStaging / runProd  # root launch scripts (dev boots the game;
 │                                  # staging/prod are honest stubs until built)
@@ -192,7 +219,9 @@ phases are implemented.
 │   ├── INCONSISTENCY_REPORT.md # tracked spec/code contradictions
 │   ├── DAT.md           # architecture dossier
 │   ├── BACKLOG.md       # full backlog
-│   ├── DESIGN_SYSTEM.md # UI design system
+│   ├── DESIGN_SYSTEM.md     # global P2Enjoy UI reference
+│   ├── DESIGN_SYSTEM_APP.md # game UI design system
+│   ├── AUTOMATION.md, CloudWorker.md  # guards, scheduled worker cycle
 │   └── design/prototypes/  # generated UI prototypes (art direction)
 ├── game/                # THE GAME (pnpm monorepo, P1 in progress)
 │   ├── packages/shared/     # shared types, constants, design data

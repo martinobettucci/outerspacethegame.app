@@ -1,4 +1,4 @@
-/** @verifies This test file verifies: docs/BACKLOG.md §P2 “Card hand v2” (chunk AO, fold final); docs/MASTER_PLAN.md §R1; docs/DESIGN_SYSTEM.md §5. */
+/** @verifies This test file verifies: docs/BACKLOG.md §P2 “Card hand v2” (chunk AO, fold final); docs/MASTER_PLAN.md §R1; docs/DESIGN_SYSTEM_APP.md §5. */
 /**
  * E2E — R1, contrat FINAL du fold de la main de cartes (BACKLOG l.90) :
  * chaque carte non finale n'expose au repos qu'une TRANCHE NOMMÉE de
@@ -95,7 +95,7 @@ test('fold : tranche 64 px au repos, dépliage au survol/clavier/sélection, red
   await expect(midCard).toHaveCSS('transition-property', 'none');
   await page.emulateMedia({ reducedMotion: null });
 
-  // --- Viewport plancher 1280×800 (DESIGN_SYSTEM §7) ----------------------
+  // --- Viewport plancher 1280×800 (DESIGN_SYSTEM_APP §7) ----------------------
   await page.setViewportSize({ width: 1280, height: 800 });
   await expect(dock).toBeVisible();
   const b0 = (await cards.nth(0).boundingBox())!;

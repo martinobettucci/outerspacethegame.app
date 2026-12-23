@@ -1,6 +1,6 @@
 /**
  * @spec Implements docs/BACKLOG.md §P0.3-audio “A — Audio layer”; docs/AUDIO_PLAN.md
- * §5 (mute + per-bus sliders, keyboard-accessible, persisted); docs/DESIGN_SYSTEM.md
+ * §5 (mute + per-bus sliders, keyboard-accessible, persisted); docs/DESIGN_SYSTEM_APP.md
  * §13 Audio + §6/§8 (interactive states, accessibility) + §9 (Lucide, no emoji).
  * Compact mixer in the GameShell ribbon: a mute toggle that opens a popover of
  * master/music/ambience/sfx sliders. Levels are read from the live AudioManager

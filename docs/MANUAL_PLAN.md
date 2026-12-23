@@ -77,7 +77,7 @@ Content authoring surface (client): `src/codex/` — a typed section registry
   affordances and a keyboard shortcut are deferred with the P7 backfill.
 - **Presentation:** a dialog overlay using the existing `useDialogFocus`
   (focus trap + Escape + focus return, §22 a11y). Two-pane: section nav +
-  content; scrolls internally; responsive (desktop/tablet, §7 of DESIGN_SYSTEM).
+  content; scrolls internally; responsive (desktop/tablet, §7 of DESIGN_SYSTEM_APP).
 - **Contextual deep-link:** PlanetView maps to deposits, Market to
   efficiency, and GalaxyMap to the "Cargo & the hold" chapter (the map is where
   holds are loaded/unloaded and where the load penalty is felt on every course).
@@ -98,8 +98,8 @@ Content authoring surface (client): `src/codex/` — a typed section registry
 - **Layered depth:** each section leads with plain language; an expandable
   "Exact rule & formula" block reveals the numbers/curve for min-maxers. Newcomer
   and optimizer served by the same entry.
-- **Design system:** DESIGN_SYSTEM.md tokens, Lucide icons, groovy-dark theme,
-  **no emoji-as-icon** (§4). New component documented in DESIGN_SYSTEM §5 and DAT.
+- **Design system:** DESIGN_SYSTEM_APP.md tokens, Lucide icons, groovy-dark theme,
+  **no emoji-as-icon** (§4). New component documented in DESIGN_SYSTEM_APP §5 and DAT.
 
 ## 4. Illustrations (maintained, not rotting)
 

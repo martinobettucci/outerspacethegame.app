@@ -1,0 +1,117 @@
+# CLAUDE_PROJECT.md
+
+Compagnon local de `CLAUDE.md`. `CLAUDE.md` est la copie du socle P2Enjoy et ne
+reçoit rien de propre au jeu ; tout ce qui est propre à ce dépôt est ici. Ce
+fichier s'applique à tout agent, Claude Code comme Codex. En cas de conflit,
+l'ordre de `CLAUDE.md` §26 s'applique : une règle locale documentée précise ou
+restreint la méthode, sans jamais réduire la sécurité ni les preuves.
+
+## Le projet
+
+- **Nature du dépôt.** ATG / Across The Galaxies ("Outerspace, The gamE") :
+  ce dépôt contient le site Jekyll historique (vitrine), les documents de
+  conception du jeu et, depuis le GO du responsable (2026-07-12, session 30),
+  l'application du jeu en construction dans `game/` (monorepo pnpm :
+  `shared`, `server`, `client`, `e2e`). Phase P1 entamée.
+- **Documents de conception (dans `docs/`, ordre de préséance) :** (déplacés de
+  la racine vers `docs/` le 2026-07-24 sur instruction du responsable ; seuls
+  `CLAUDE.md`, `CLAUDE_PROJECT.md`, `AGENTS.md`, `README.md` et
+  `CHANGELOG.md` restent à la racine)
+  1. `docs/GAME_BOOK.md` — canon des règles (toute contradiction se résout ici d'abord) ;
+  2. `docs/GAME_BIBLE.md` — lore et univers ;
+  3. `docs/DESIGN_GUIDE.md` — spécification mécanique chiffrée (valeurs `[TUNE]`) ;
+  4. `docs/BALANCE_LOG.md` — journal de la boucle d'équilibrage par simulation.
+- **Langues.** Documents de conception et docs techniques : anglais (continuité
+  de l'existant). Messages de commit : français (§13). `CLAUDE.md`,
+  `CLAUDE_PROJECT.md` et les documents de méthode : français.
+- **Thème.** Exception documentée au §4 « thème clair » : le jeu utilise un
+  **thème sombre** (direction artistique « groovy dark », voir
+  `docs/DESIGN_SYSTEM_APP.md`) sur décision du responsable. La charte P2Enjoy reste
+  la base chromatique, assombrie.
+- **Site Jekyll (existant).** Lancement : `bundle install && bundle exec jekyll
+  serve`. Le déploiement historique est la branche `gh-pages`.
+- **Monétisation.** Fiat uniquement (Stripe), jamais de clé dans le dépôt ;
+  variable d'environnement documentée dans le DAT au moment de l'intégration.
+- **Prototypage visuel.** Les prototypes d'interface sont générés via l'API
+  OpenAI Images (`OPEN_AI_KEY`, variable d'environnement du cloud worker,
+  jamais commitée) et archivés dans `docs/design/prototypes/`.
+
+## Méthode : adaptations locales
+
+- **Origine.** Méthode importée de `P2Enjoy/software-factory-base`, commit
+  `886ba5a`. Copies exactes : `CLAUDE.md`, `docs/DESIGN_SYSTEM.md`. Copies
+  adaptées : `AGENTS.md`, `docs/AUTOMATION.md`, `docs/CloudWorker.md`,
+  `docs/.routine`, les hooks et leurs tests. Lors d'une mise à jour depuis le
+  socle, reporter ces adaptations.
+- **Branche de travail.** Exception au §13, sur instruction du responsable : le
+  travail se fait sur la branche de session `claude/game-build-progress-i77mxo`,
+  jamais sur `main`. Ne pas créer d'autres branches. Changer de branche de
+  session impose de remplacer ce nom partout où il figure :
+  `git grep -l claude/game-build-progress-i77mxo -- CLAUDE_PROJECT.md AGENTS.md docs/AUTOMATION.md docs/CloudWorker.md docs/.routine scripts`.
+- **Traçabilité (précise le §5).** `docs/BACKLOG.md` et `docs/MASTER_PLAN.md`,
+  index d'exécution, portent tous deux des unités. L'en-tête cite l'unité sous
+  la forme `docs/BACKLOG.md#ancre` ou `docs/BACKLOG.md §Unité` (idem
+  `docs/MASTER_PLAN.md`), puis les chapitres pertinents : `docs/GAME_BOOK.md`,
+  `docs/GAME_BIBLE.md`, `docs/DESIGN_GUIDE.md`, `docs/DAT.md`, `docs/SCHEMA.md`,
+  `docs/DESIGN_SYSTEM_APP.md`, `docs/MANUAL_PLAN.md`. Un fichier de test porte
+  `@verifies` ; `@spec` y est facultatif. Une fonctionnalité visible cite aussi
+  le chapitre concerné du Codex du jeu (`docs/MANUAL_PLAN.md`).
+- **Design system.** `docs/DESIGN_SYSTEM_APP.md` décrit l'interface du jeu et
+  prime sur `docs/DESIGN_SYSTEM.md` pour ses écrans.
+- **Sous-agents.** Délégation bornée selon `CLAUDE.md` §1 et
+  `docs/AUTOMATION.md` §6. Les campagnes simulées d'équilibrage
+  (`docs/BALANCE_LOG.md`) peuvent aussi leur être confiées.
+- **Registre d'incohérences.** Une entrée est ouverte tant que son `Status`
+  n'est pas `resolved` ; il n'y a pas de section « Ouverts ».
+- **« Codex » a deux sens.** Codex, l'agent d'OpenAI, lit `AGENTS.md`. Le
+  « Player Codex » est le manuel du joueur embarqué dans le jeu.
+
+## Commandes et worker planifié
+
+Les commandes font foi dans `README.md`. Correspondance pour
+`docs/CloudWorker.md`, depuis la racine du dépôt :
+
+| Étape | Commande |
+|---|---|
+| Hooks | `scripts/git-hooks/install` (session), `scripts/git-hooks/install --worker` (worker) |
+| Dépendances | `cd game && pnpm install --frozen-lockfile` |
+| Pile, migrations et seed | `./runDev` (le seed est inclus) |
+| Base seule | `cd game && pnpm runDev:db` |
+| Réinitialisation et seed | `cd game && pnpm resetDb` |
+| Tests unitaires | `cd game && pnpm --filter @atg/shared --filter @atg/client --filter @atg/server test` (`pnpm test` lance aussi les E2E, IR-012) |
+| Types, build | `cd game && pnpm typecheck`, `pnpm build` |
+| Intégration et API | `cd game && pnpm test:integration` |
+| E2E | `cd game && pnpm test:e2e` (démarre son API sur 8081 et le client sur 5173) |
+| Hooks de la méthode | `tests/git-hooks/test-hooks` |
+| Arrêt de la base | `cd game && pnpm stopDev` |
+
+- Node ≥ 22 suffit : l'installation de Node 24 (§2.1 bis) n'est pas requise.
+- Il n'existe ni harnais `verify-*.sh`, ni port 4173, ni E2E de messagerie : le
+  §2.1 ter ne s'applique pas. Playwright trouve seul `/opt/pw-browsers/chromium`.
+- Les captures E2E vont dans `game/packages/e2e/captures/`, non versionné.
+- Aucune tâche planifiée n'est active. La créer est une décision du responsable.
+
+## Exigences du responsable
+
+- **Règle de complétude (exigence du responsable — non négociable).**
+  Aucun livrable fait « à moitié ». Quand un ensemble est énumérable
+  (bâtiments, unités, upgrades, ressources, props, cas de test…), le livrer
+  **exhaustivement**, ou lister explicitement et visiblement ce qui manque,
+  pourquoi, et quand ce sera couvert. Un « sous-ensemble pragmatique » non
+  annoncé est une faute. Toute valeur ou contenu non testé reste `[TUNE]` et
+  déclenche un tour d'équilibrage/vérification avant d'être considéré fiable.
+  En cas de doute sur le périmètre : demander, jamais réduire en silence.
+- **Player Codex — porte de la Definition of Done (exigence du responsable).**
+  Le jeu embarque un manuel joueur in-game (« le Codex », `game/packages/client/src/codex/`,
+  spec `docs/MANUAL_PLAN.md`). **Tout chunk qui change ce que le joueur VOIT ou
+  FAIT sur un écran** (un champ, panneau, bouton, statut, ressource, coût,
+  minuterie, prévision, graphe, alerte, ou une règle ressentie via eux) **met à
+  jour la section Codex de cet écran dans le MÊME commit** — fait partie de la
+  DoD (§17). La mise à jour **préserve le lore et la découverte** : spoiler-free,
+  elle explique uniquement ce que le joueur peut déjà voir et faire *sur l'écran
+  courant*. Expliquer le SYSTÈME, jamais la carte à venir : aucun contenu non
+  découvert (types de planètes, cristaux, factions, techs non atteintes, mondes
+  cachés, révélations de lore), aucune référence en avant vers une mécanique
+  qu'un écran n'a pas encore fait apparaître. Les chiffres sont rendus EN DIRECT
+  depuis `@atg/shared` (jamais codés en dur — anti-dérive). Un refactor backend
+  sans différence à l'écran ne déclenche pas la porte. Détail : `MANUAL_PLAN.md` §5.

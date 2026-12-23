@@ -38,7 +38,7 @@
   to nearby sprites (see `docs/ASSET_PIPELINE.md` §3; acceptance reference:
   `docs/design/prototypes/06-layered-lighting-scene.png`). Sprites are
   `base + transparent overlay` composites (upgrades, levels, climate, weather).
-  Design system: `docs/DESIGN_SYSTEM.md`; DOM contract:
+  Design system: `docs/DESIGN_SYSTEM_APP.md`; DOM contract:
   `docs/design/props/index.html`. Client is **never authoritative**; it
   renders lazily-evaluated server state and interpolates.
 - **Audio subsystem (client-only)** — Web Audio graph

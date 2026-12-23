@@ -1,4 +1,4 @@
-/** @spec All declarations and algorithms in this file implement: CLAUDE.md §15/§16; docs/DAT.md §6. */
+/** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P1 “Monorepo/app scaffolding”; CLAUDE.md §15/§16; docs/DAT.md §6. */
 import { defineConfig } from '@playwright/test';
 import { existsSync } from 'node:fs';
 
@@ -6,7 +6,7 @@ import { existsSync } from 'node:fs';
  * E2E ATG. Prérequis : base Postgres de dev démarrée (pnpm runDev:db),
  * migrations appliquées. Playwright démarre lui-même l'API et le client.
  *
- * Viewport 1440×900 : desktop, dans la cible ≥1280×800 (DESIGN_SYSTEM §7).
+ * Viewport 1440×900 : desktop, dans la cible ≥1280×800 (DESIGN_SYSTEM_APP §7).
  */
 const chromiumPath = ['/opt/pw-browsers/chromium', '/usr/bin/chromium'].find(
   (p) => existsSync(p),

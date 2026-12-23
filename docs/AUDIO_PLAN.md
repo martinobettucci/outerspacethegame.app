@@ -167,7 +167,7 @@ Web Audio graph: `source → voiceGain → busGain → masterGain → destinatio
       selection fired.
 - [ ] Codex: an "Audio" section explaining the on-screen controls (spoiler-free,
       live numbers from shared).
-- [ ] Docs kept in sync: this file, DESIGN_SYSTEM §Audio, DAT, ASSET_PIPELINE
+- [ ] Docs kept in sync: this file, DESIGN_SYSTEM_APP §Audio, DAT, ASSET_PIPELINE
       §Audio, CHANGELOG, JOURNAL; IR-008 marked resolved.
 
 ## 7. Non-goals (first slice)

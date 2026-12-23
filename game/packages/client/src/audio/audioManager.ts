@@ -2,7 +2,7 @@
  * @spec Implements docs/BACKLOG.md §P0.3-audio “A — Audio layer”; docs/AUDIO_PLAN.md
  * §4 (mix buses, background volume, ambience summing, one-shot selection),
  * §5 (autoplay-gesture gate, mute, localStorage persistence); docs/DAT.md §2
- * “Audio subsystem”; docs/DESIGN_SYSTEM.md §13. The building/unit/context→clip
+ * “Audio subsystem”; docs/DESIGN_SYSTEM_APP.md §13. The building/unit/context→clip
  * mapping and default levels come from @atg/shared (anti-drift); this file owns
  * only the runtime Web Audio graph and the state machine.
  *

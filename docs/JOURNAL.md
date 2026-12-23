@@ -629,7 +629,7 @@ finalizing. Still preproduction — no app code.
   docs/DAT.md (target architecture: Postgres-authoritative, tick worker,
   relayer, Stripe; flows, data model, trade-offs, recovery),
   docs/BACKLOG.md (full scope P0→P7 with honest statuses).
-- **docs/DESIGN_SYSTEM.md written as DRAFT [~]:** groovy-dark tokens derived
+- **docs/DESIGN_SYSTEM_APP.md written as DRAFT [~]:** groovy-dark tokens derived
   from the P2Enjoy chart (bg #060810/#0D0D0D, violet ramp, yellow #D9CF4A as
   signature accent), Orbitron/Inter/JetBrains Mono, components (card hand,
   efficiency-curve widget, governance preview), a11y & responsive rules,
@@ -669,7 +669,7 @@ variable du cloud worker s'appelle `OPEN_AI_KEY` (et non `OPENAI_API_KEY`).
   reproduire) : aucun « CREDITS » (pas de monnaie, GAMEBOOK §13) ; aucun
   « END TURN » (temps réel à ticks) ; planètes en sprites ; ancrage palette
   sur #111A30 + profondeur violette.
-- `docs/DESIGN_SYSTEM.md` → **FINAL v1** (§11 = revue des prototypes) ;
+- `docs/DESIGN_SYSTEM_APP.md` → **FINAL v1** (§11 = revue des prototypes) ;
   backlog P0.3 mis à jour ; variable corrigée dans CLAUDE.md et README.
 
 ### Verifications
@@ -709,8 +709,8 @@ variable du cloud worker s'appelle `OPEN_AI_KEY` (et non `OPENAI_API_KEY`).
 - **Itération HTML→gpt-image-2 validée** : 05-card-html-render (fidélité
   quasi parfaite au prop) et 06-layered-lighting-scene (référence
   d'acceptation du rendu lumière/calques). Méthode officialisée
-  (ASSET_PIPELINE §7, DESIGN_SYSTEM §11).
-- DAT (exigence moteur lumière), DESIGN_SYSTEM (§7 plateformes, §9 renvoi
+  (ASSET_PIPELINE §7, DESIGN_SYSTEM_APP §11).
+- DAT (exigence moteur lumière), DESIGN_SYSTEM_APP (§7 plateformes, §9 renvoi
   pipeline, §11 round 2), BACKLOG P0.3, CHANGELOG mis à jour.
 
 ### Vérifications
@@ -2386,7 +2386,7 @@ limitation notée au chunk X (aucun canal d'images).
 
 **Décisions.**
 - Pipeline `scripts/genSoil.mjs` : prompts par climat (style « top-down
-  seamless, painterly sci-fi, dark moody » aligné DESIGN_SYSTEM), taille
+  seamless, painterly sci-fi, dark moody » aligné DESIGN_SYSTEM_APP), taille
   1024², qualité medium ; repli gpt-image-1 si le modèle demandé
   n'existe pas sur le compte (gpt-image-2 a répondu directement) ;
   archive PNG pleine dans docs/design/prototypes (convention), asset
@@ -5187,7 +5187,7 @@ base dev. LE PROGRAMME W7 EST CLOS (MASTER_PLAN → [x]).
 
 Le responsable juge les écrans de gestion actuels trop textuels, en
 particulier le panneau vaisseau. Décision persistée AVANT code dans
-`docs/DESIGN_SYSTEM.md` v1.1 (§5.1) et `docs/BACKLOG.md` P0.3 :
+`docs/DESIGN_SYSTEM_APP.md` v1.1 (§5.1) et `docs/BACKLOG.md` P0.3 :
 
 - toutes les ressources d'un stock sont visibles avec leur icône et leur
   quantité (zéro compris), avec une variante compacte 14–16 px dans le ledger
@@ -5232,7 +5232,7 @@ Correction de direction pendant la revue : l'image de baie générée ne doit
 JAMAIS simuler l'UI ni le vaisseau. La plaque finale est un hangar physique
 VIDE, sans menus, texte, cases ou silhouette, avec un berceau éclairé à
 gauche. `shipSprite(hullCategory, hullSize)` est restauré comme couche live
-séparée au-dessus. Ce contrat est ajouté à DESIGN_SYSTEM §5.1 : rails,
+séparée au-dessus. Ce contrat est ajouté à DESIGN_SYSTEM_APP §5.1 : rails,
 pinces et éclairage peuvent être peints ; slots, cargo, compteurs et
 sélection restent de vrais contrôles DOM.
 
@@ -5545,3 +5545,13 @@ l'appliquer aussi dans ce dépôt. Unité : `docs/BACKLOG.md#P0.2-factory`.
    (support de cours du socle et sa publication Pages), `LICENSE` (choisir la
    licence du jeu revient au responsable), le `README.md` du socle.
 8. `docs/.routine` est fourni, mais aucune tâche planifiée n'est créée.
+
+**Vérifications.** Gardes 53/53 ; types verts ; tests unitaires 328/328
+(shared 219, client 48, server 61) sur une copie isolée du dépôt. Chargement
+constaté dans Codex et dans Claude Code. Non exécutés, car seuls des
+commentaires changent dans le code : intégration, E2E, captures, build.
+Constats étrangers consignés : IR-011 (14 fichiers sans unité) et IR-012
+(`pnpm test` lance aussi les E2E).
+
+**Reprise.** À la prochaine unité produit, exécuter la boucle de résolution du
+registre (`CLAUDE.md` §5) : IR-008, déjà résolue, est à retirer.

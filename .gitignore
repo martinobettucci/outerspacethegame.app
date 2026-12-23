@@ -1,13 +1,258 @@
-*.bak
-tmp
-/projects
+# =============================================================================
+# Generic .gitignore for Python, C/C++, Node.js and Deno
+# =============================================================================
 
-# Secrets locaux — ne jamais commiter
+# -----------------------------------------------------------------------------
+# OS / editor temporary files
+# -----------------------------------------------------------------------------
+.DS_Store
+Thumbs.db
+Desktop.ini
+*~
+*.swp
+*.swo
+*.bak
+*.tmp
+
+# -----------------------------------------------------------------------------
+# Logs / runtime files
+# -----------------------------------------------------------------------------
+*.log
+*.pid
+*.pid.lock
+*.seed
+*.stackdump
+
+# =============================================================================
+# Shared build / generated output
+# =============================================================================
+[Bb]uild/
+build-*/
+dist/
+out/
+.tmp/
+tmp/
+temp/
+.cache/
+
+# =============================================================================
+# Python
+# =============================================================================
+
+# Bytecode / interpreter cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Native extensions
+*.pyd
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+__pypackages__/
+
+# Packaging
+.eggs/
+*.egg
+*.egg-info/
+pip-wheel-metadata/
+wheels/
+
+# Tests / coverage
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+.tox/
+.nox/
+
+# Linters / type checkers
+.mypy_cache/
+.pyre/
+.pytype/
+.ruff_cache/
+.dmypy.json
+dmypy.json
+
+# Jupyter / Cython
+.ipynb_checkpoints/
+cython_debug/
+
+# =============================================================================
+# C / C++
+# =============================================================================
+
+# Dependency / object files
+*.d
+*.o
+*.obj
+*.lo
+*.slo
+
+# Precompiled headers
+*.gch
+*.pch
+
+# Static libraries
+*.a
+*.lib
+*.la
+*.lai
+
+# Shared libraries
+*.so
+*.so.*
+*.dylib
+*.dll
+
+# Executables / application bundles
+*.exe
+*.out
+*.app
+
+# Linker / debugger artifacts
+*.ilk
+*.pdb
+*.dwo
+*.dwp
+*.su
+
+# GCC / Clang profiling and coverage
+*.gcda
+*.gcno
+*.gcov
+*.profraw
+*.profdata
+
+# CMake
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+install_manifest.txt
+CTestTestfile.cmake
+compile_commands.json
+CMakeUserPresets.json
+_deps/
+cmake-build-*/
+
+# Ninja
+.ninja_deps
+.ninja_log
+build.ninja
+rules.ninja
+
+# Meson
+meson-private/
+meson-logs/
+meson-info/
+
+# Autotools generated state
+.deps/
+.libs/
+autom4te.cache/
+
+# Package managers
+vcpkg_installed/
+
+# CTest
+Testing/
+
+# =============================================================================
+# Node.js
+# =============================================================================
+
+# Dependencies
+node_modules/
+
+# Native addons
+*.node
+
+# Package-manager caches
+.npm/
+.pnpm-store/
+.yarn/unplugged/
+.yarn/build-state.yml
+.yarn/install-state.gz
+
+# Package-manager logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# TypeScript incremental state
+*.tsbuildinfo
+
+# Tool / framework caches and generated output
+.parcel-cache/
+.turbo/
+.vite/
+.next/
+.nuxt/
+.svelte-kit/
+.angular/
+.cache-loader/
+.eslintcache
+.stylelintcache
+.nyc_output/
+lib-cov/
+
+# =============================================================================
+# Deno
+# =============================================================================
+
+# Local DENO_DIR when configured inside the repository
+.deno/
+
+# Common local Deno build / coverage output
+.deno-build/
+coverage/
+
+# Keep these versioned when used:
+# deno.json
+# deno.jsonc
+# deno.lock
+# vendor/
+
+# =============================================================================
+# Local environment / secrets
+# =============================================================================
 .env
 .env.*
 !.env.example
-__pycache__/
-*.pyc
+!.env.sample
+!.env.template
+
+# =============================================================================
+# Intentionally NOT ignored
+# =============================================================================
+# Makefile
+# CMakeLists.txt
+# CMakePresets.json
+# package.json
+# package-lock.json
+# pnpm-lock.yaml
+# yarn.lock
+# deno.json
+# deno.jsonc
+# deno.lock
+# pyproject.toml
+# poetry.lock
+# uv.lock
+# requirements*.txt
+
+# =============================================================================
+# Spécifique au projet (CLAUDE_PROJECT.md)
+# =============================================================================
+/projects
 
 # Audio pipeline: the shipped ogg/mp3 (client/public/audio) are tracked; raw
 # WAVs are not archived (regenerate via genAudio.mjs). Only the transient

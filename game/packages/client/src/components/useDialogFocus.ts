@@ -1,4 +1,4 @@
-/** @spec All declarations and algorithms in this file implement: CLAUDE.md §22; docs/DESIGN_SYSTEM.md §6/§8. */
+/** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P2.codex; CLAUDE.md §22; docs/DESIGN_SYSTEM_APP.md §6/§8. */
 import { useEffect, useRef } from 'react';
 
 const FOCUSABLE = [

@@ -1,4 +1,4 @@
-/* @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P0.3 “Icon-first command deck”; docs/DESIGN_SYSTEM.md §2–§9, especially §5.1. */
+/* @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P0.3 “Icon-first command deck”; docs/DESIGN_SYSTEM_APP.md §2–§9, especially §5.1. */
 
 .cmd-resource-icon {
   --resource-icon-size: 32px;

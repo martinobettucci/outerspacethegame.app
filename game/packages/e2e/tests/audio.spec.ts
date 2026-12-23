@@ -1,7 +1,7 @@
 /** @verifies docs/BACKLOG.md §P0.3-audio “A — Audio layer”; docs/AUDIO_PLAN.md
  * §0 (screen→BGM, ambience-per-building, ship-selection stinger), §4 (buses),
  * §5 (mute + per-bus sliders + localStorage persistence, autoplay gesture);
- * docs/DESIGN_SYSTEM.md §13. Deterministic via the in-page `window.__atgAudio`
+ * docs/DESIGN_SYSTEM_APP.md §13. Deterministic via the in-page `window.__atgAudio`
  * hook — asserts audio STATE without needing real playback in CI. */
 import { expect, test } from '@playwright/test';
 import { registerSovereign, selectFleetShip, shot } from './lib.js';

@@ -1,6 +1,6 @@
 /**
  * @spec Implements docs/BACKLOG.md §P0.3-audio “A — Audio layer”; docs/AUDIO_PLAN.md
- * §0–§5; docs/DESIGN_SYSTEM.md §13 Audio; docs/ASSET_PIPELINE.md §9; docs/DAT.md §2
+ * §0–§5; docs/DESIGN_SYSTEM_APP.md §13 Audio; docs/ASSET_PIPELINE.md §9; docs/DAT.md §2
  * “Audio subsystem”. Single source of truth (anti-drift): the mapping of every
  * building/unit/hull/screen to its audio clip id, the default mix-bus levels,
  * and the ambience summing law all live here — never hardcoded in the client,
@@ -38,7 +38,7 @@ export const VIEW_BGM: Record<ViewKind, BgmContext> = {
 /**
  * Mix buses and their default gains (0..1). `music` sits low on purpose — the
  * “background volume” the owner asked for; BGM never competes with SFX
- * (AUDIO_PLAN §4, DESIGN_SYSTEM §13).
+ * (AUDIO_PLAN §4, DESIGN_SYSTEM_APP §13).
  */
 export const AUDIO_BUS_DEFAULTS = {
   master: 1,

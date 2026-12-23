@@ -1,6 +1,6 @@
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P2 “Efficiency engine” and “Fungible storage”; docs/GAME_BOOK.md §10; docs/DESIGN_GUIDE.md §3.3b/§3.4. */
 /**
- * The signature tilted-bell instrument (GB §10, DESIGN_SYSTEM §5).
+ * The signature tilted-bell instrument (GB §10, DESIGN_SYSTEM_APP §5).
  * Numeric equivalents remain exposed while the plot reads like a live
  * command-deck scope: sweet spot, overload envelope and current position.
  */

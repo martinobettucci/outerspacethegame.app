@@ -2,6 +2,19 @@
 
 ## [Non publié]
 
+### Méthode « software factory » P2Enjoy pour Claude Code et Codex (2026-12-23)
+
+- `CLAUDE.md` devient la copie exacte du socle ; les règles du jeu passent dans
+  `CLAUDE_PROJECT.md`. `AGENTS.md` et `.codex/` imposent la même méthode à Codex.
+- Gardes Git versionnées (`scripts/git-hooks/install`) : traçabilité, identité,
+  secrets, messages sans signature d'assistant. Elles acceptent la forme
+  `docs/BACKLOG.md §Unité` du dépôt.
+- Quatre rôles de sous-agents bornés, pour les deux outils.
+- Le design system du jeu devient `docs/DESIGN_SYSTEM_APP.md` ;
+  `docs/DESIGN_SYSTEM.md` est désormais le socle global. Références mises à jour
+  dans le code et les documents, sans changement d'interface.
+- `docs/CloudWorker.md` et `docs/.routine` fournis ; aucune tâche planifiée créée.
+
 ### Réforme colonisation anti-soft-lock — cœur backend LIVRÉ (2026-07-24)
 
 - **Implémentation du spec persisté plus tôt (GB §19.3).** (1) Le `spaceport`
@@ -70,7 +83,7 @@
   allow/deny + privilèges innés), sans spoiler de contenu non découvert.
 - **UI.** Nouveau composant `.ls-archetype-detail` (thème par `data-archetype`,
   bordure gauche colorée, `aria-live="polite"`) — documenté dans
-  [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md).
+  [`docs/DESIGN_SYSTEM_APP.md`](docs/DESIGN_SYSTEM_APP.md).
 - **Tests.** [`LoginScreen.archetypes.test.ts`](game/packages/client/src/screens/LoginScreen.archetypes.test.ts)
   vérifie l'exhaustivité (les six politiques ont libellé + devise + corps non
   vides). Typecheck OK, 48 tests verts, build OK, vérif visuelle Playwright
@@ -131,7 +144,7 @@
 - **Documents écrits AVANT tout code** (CLAUDE.md §5) :
   [`docs/AUDIO_PLAN.md`](docs/AUDIO_PLAN.md) (contrat complet), unité de backlog
   §P0.3-audio, entrée [`docs/JOURNAL.md`](docs/JOURNAL.md), section
-  [DESIGN_SYSTEM §13 Audio](docs/DESIGN_SYSTEM.md), composant DAT « Audio
+  [DESIGN_SYSTEM_APP §13 Audio](docs/DESIGN_SYSTEM_APP.md), composant DAT « Audio
   subsystem », [ASSET_PIPELINE §9](docs/ASSET_PIPELINE.md), note Codex Audio
   ([MANUAL_PLAN](docs/MANUAL_PLAN.md)). **`INCONSISTENCY_REPORT.md` §IR-008
   marqué résolu** (les scripts `assets/tunes/*.sh` ont enfin une spec produit).
@@ -213,7 +226,7 @@
   issue de la génération d'image intégrée montre seulement un hangar vide et
   son berceau ; le sprite
   live `category + size` reste une couche séparée au premier plan.
-- Codex et `docs/DESIGN_SYSTEM.md` §5.1 alignés ; `CLAUDE.md` impose la lecture
+- Codex et `docs/DESIGN_SYSTEM_APP.md` §5.1 alignés ; `CLAUDE.md` impose la lecture
   complète de la charte avant toute modification ou commit UI/UX.
 - Preuves : typecheck client vert ; 24/24 tests client ; build Vite vert ;
   revue Playwright réelle à 1440×900, console 0 erreur après authentification,
@@ -953,7 +966,7 @@
   Première tranche validée : coquille de livraison + 3 mécaniques
   (gisements/minage de trace, population v2, efficacité/emploi). Documents
   impactés committés avant code : MANUAL_PLAN.md, BACKLOG (§P2.codex + garde-fou
-  DoD permanent), DAT (composant Codex), DESIGN_SYSTEM (§5). Le défaut
+  DoD permanent), DAT (composant Codex), DESIGN_SYSTEM_APP (§5). Le défaut
   d'intégrité documentaire relevé au passage est désormais corrigé : tous les
   chemins vivants pointent vers le vrai fichier `docs/GAME_BOOK.md` (les anciens
   messages de commit restent naturellement immuables).
@@ -1757,7 +1770,7 @@
 
 - Enregistrement de `CLAUDE.md` (conventions de travail + spécificités projet).
 - Mise en conformité documentaire : `README.md`, `CHANGELOG.md`, `docs/DAT.md`,
-  `docs/BACKLOG.md`, `docs/DESIGN_SYSTEM.md`.
+  `docs/BACKLOG.md`, `docs/DESIGN_SYSTEM_APP.md`.
 - Corpus de conception complet : `docs/GAME_BOOK.md` (canon des règles),
   `docs/GAME_BIBLE.md` (lore), `docs/DESIGN_GUIDE.md` v0.3 (spécification mécanique
   chiffrée), `docs/BALANCE_LOG.md` (boucle d'équilibrage par simulation, 3 tours,

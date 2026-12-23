@@ -118,7 +118,7 @@ test('Codex : ouvrable depuis chaque écran, deep-link contextuel, 3 chapitres, 
   ).toBeVisible();
   await shot(page, 'codex-05-from-planet');
 
-  // --- Minimum supported viewport (DESIGN_SYSTEM §7) --------------------
+  // --- Minimum supported viewport (DESIGN_SYSTEM_APP §7) --------------------
   // The Codex must remain wholly inside the 1280×800 desktop/tablet floor.
   await page.setViewportSize({ width: 1280, height: 800 });
   const shell = page.getByRole('dialog').locator('.ls-codex-shell');
