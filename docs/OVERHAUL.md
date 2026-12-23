@@ -85,6 +85,13 @@ to player review. This document records requests, not a completion claim.
   remaining share is higher, fewer when Codex has more left. Aim at a
   similar consumption rate while protecting private project data and
   using each service for useful work only.
+  The owner reiterated the writing mandate on 23 December. Assign
+  complete production modules, their tests and documentation to the
+  better-provisioned assistant. Give each author an explicit contract,
+  a private working directory and exclusive files. Coordinate through
+  the integration lead. Count written contributions when reviewed and
+  incorporated, separately from submitted material. Keep the principal
+  session responsible for tracked changes, acceptance and Git operations.
   Persist every new owner instruction in this reference or in the linked
   chapter as it arrives, before implementation. Preserve the running
   context through handovers and interruptions. The integrating session

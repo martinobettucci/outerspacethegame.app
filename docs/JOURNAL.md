@@ -6446,3 +6446,14 @@ habituel dans les limites du relevé. La fiche de la coque et le manuel
 expliciteront le surplus initial du premier cargo. Le versement de
 départ, le seuil d’alarme et les droits de récupération restent inchangés.
 Voir BALANCE_LOG 16, DESIGN_SYSTEM_APP §14.29 et OVERHAUL §O6.16.
+
+## 2026-12-23 — Répartition du travail de rédaction
+
+Le responsable souhaite une part plus importante de développement
+effectif par Claude. Confier des fichiers entiers avec leurs tests et
+notes de fonctionnement, puis mesurer ce qui entre réellement dans le
+jeu. Le premier lot porte sur les durées des réserves. Les lots suivants
+concernent les stratégies de vol, la mesure de l'économie et la première
+heure. Conserver les contrats, les vérifications et les limites de
+diffusion des données du dépôt. Le point de coordination recense les
+fichiers et distingue rédaction, intégration et preuve.
