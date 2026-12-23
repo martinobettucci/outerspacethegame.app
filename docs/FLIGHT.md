@@ -405,3 +405,18 @@ show shortages and the quantity of each grade. An empty birth-world
 supply is a real risk. Keep the 25 percent population transfer and
 actual demand. Check that the host's queue also respects combat holds
 and public custody on submission (gear and hulls alike).
+
+### 14.2 · Launch estimate in the planetary yard
+
+Before the commander lays a keel, show the selected class in the
+catalogue and how many pilots and crew it needs, its unmodified speed,
+cargo slots and nominal construction time. Distinguish partial machining
+from a guaranteed delivery date. A Combat L order needs a special launch
+estimate next to its bill, visible without opening another screen. Include
+the share and cap, estimated people and workers leaving, the populations
+remaining and the initial food, water and oxygen available now versus
+the targets. Expose a shortfall even if the build can be placed. Use
+the same migration and payment rules as the worker. The actual debit
+happens at delivery and can differ with the census, consumption and
+other orders. This estimate reserves no people, resources or berths.
+Mention that the carrier always starts in orbit and cannot land.

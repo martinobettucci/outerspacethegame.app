@@ -5988,3 +5988,10 @@ prélevait que la ration simple alors que les trois recettes nourrissent
 les passagers. FLIGHT §14.1 conserve la masse totale et le grade de
 chaque prélèvement. Les feux des trois quais suivent l’occupation réelle
 selon DESIGN_SYSTEM_APP §14.11.
+
+## 2026-12-23 — O2, prix humain des coques
+
+En commandant le Crusader à Ormir, la facture affichait les métaux et
+les cellules sans annoncer le départ des habitants et la perte de bras.
+Donner ce chiffrage avant la commande (FLIGHT §14.2, DESIGN_SYSTEM_APP
+§14.12), en distinguant le recensement actuel du futur débit du chantier.

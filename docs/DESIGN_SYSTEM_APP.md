@@ -875,3 +875,13 @@ ship names and attached escorts independent of three-dimensional
 rendering. An escort consumes no docking slot. At a local owned orbit,
 distinguish the shuttle release to that world from separation into
 open space.
+
+### 14.12 · Hull selection
+
+Use the ship from the actual catalogue in the yard. Keep the class and
+work, pilot and hold requirements beside the image in a compact phosphor
+readout. Attach the colony transfer forecast of FLIGHT §14.2 to the
+Crusader only. On short screens keep all parts reachable through the
+normal panel scroll. Show the mobile dock call sign and grade names,
+and identify the docked guest, escort and carrier supply sources in
+text even when rendering is unavailable.
