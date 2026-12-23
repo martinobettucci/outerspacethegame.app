@@ -6035,3 +6035,11 @@ faune locale de quelques pixels. Conserver un inventaire proposé de ces
 gestes dans ANIMATION. BROADCAST décrit une chaîne de nouvelles escamotable
 qui annonce des faits de l’univers avec trois présentateurs animés, un
 par peuple. L’antenne respecte le Silence et les droits du spectateur.
+
+### 2026-12-23 · Lecture des cadrans en jeu
+
+La comparaison sur Ormir a mis en évidence une ambiguïté réelle. Le
+panneau général appliquait la courbe au remplissage de la planète.
+La simulation calcule le rendement par établissement et transmet déjà
+la moyenne pondérée. Séparer les trois mesures et rendre lisible aussi
+la phase du moteur, y compris si le joueur coupe les animations.

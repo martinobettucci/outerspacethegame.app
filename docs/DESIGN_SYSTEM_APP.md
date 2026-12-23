@@ -926,3 +926,21 @@ or folding the receiver preserves the current station. It must not
 occlude its own controls or trap a hidden keyboard focus. No native
 video controls or out-of-world browser chrome. Interrupt channel
 effects during reduced motion. Follow BROADCAST §§1–6.
+
+### 14.16 · Visible activity and drive readings
+
+On the planet separate occupancy (residents and capacity) from employment
+(workers assigned, including reservations, and assignable adults). The
+tilted bell of DESIGN_GUIDE §3.4 applies to individual establishments. The
+overview plots the operating shifts with a marker per staffed site and
+reports the server's workforce-weighted mean efficiency. Mark the absence
+of working shifts explicitly. Preview individual changes with a single
+marker when inspecting a building. Do not substitute population density
+for staffing. Use readable equivalents for a non-visual reader.
+
+In flight inspection, use the known mission times to show the drive
+phase. An indication of heat or thrust describes the visual effect.
+It neither grants fuel nor forecasts new damage. Docked cargo stays
+unpowered. Keep escorts in phase with their moving carrier. The
+reported location, remaining travel time and simulation remain authoritative.
+Keep the settings and the drive readable with reduced motion.

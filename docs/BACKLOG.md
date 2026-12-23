@@ -35,7 +35,7 @@ and W/R rows remain the inventory for individual mechanics.
   the ship indices, powered gate, works and long-session display checks in DESIGN_SYSTEM_APP §§14.5–14.7 and
   the instrument and encounter sound pass in [Audio Plan §8](AUDIO_PLAN.md#8-bridge-and-encounter-sound).
   Follow the owner's consolidated direction and motion criteria in OVERHAUL
-  §§O1.1–O1.2, ASSET_PIPELINE §10.6 and DESIGN_SYSTEM_APP §§14.14–14.15.
+  §§O1.1–O1.2, ASSET_PIPELINE §10.6 and DESIGN_SYSTEM_APP §§14.14–14.16.
   See [Animation](ANIMATION.md) for miniatures, wildlife, aftermath and
   [Broadcast](BROADCAST.md) for the retractable TV and the three newsreaders.
 <a id="O2"></a>
