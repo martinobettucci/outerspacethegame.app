@@ -1,0 +1,80 @@
+# Flight, relief and settlement
+
+O2 execution contract for GAME_BOOK §§4–10, 12, 14–15, 18–22,
+DESIGN_GUIDE §§1, 2, 3, 5–9, 12, 18 and MASTER_PLAN W1–W9, R3–R7.
+The later colony reform and the always-orbiting Crusader take precedence.
+The game world and server-visible positions remain authoritative.
+
+## 1. Embarkation
+
+A piloted hull carries a complement of one, three or eight people for S,
+M and L. The minimum is also the number of seats [TUNE]. All professions
+can fill a seat. The pilot alone contributes their settler safety roll.
+The Sovereign commands the personal craft in person. Probes are autonomous.
+The free Cargo-S appears with a pilot ready for the first voyage. Preserve
+existing bindings, allow an unbound original pilot at the same starter to
+be assigned through the normal controls. Show crew and a way to recruit
+before asking for an order that requires them.
+
+Require crew for departures, gates and colonization, including an automatic
+flight. A ship docked without its complement remains safe at berth.
+Assignments use the owner's available people and capacity, subject to
+rights at ports, warehouses and a Crusader's own world while hovering. A
+warehouse is the only voluntary unbinding point. A recovered wreck without
+a crew needs an expedition. Within 1 pc an operational crewed friendly
+hull can escort an unbound recruit aboard the owner's stationary ship
+[TUNE]. Do not move an already bound character to provide relief. Stop
+all crew movement during combat, siege or transfer locks. Any change in
+crew count rebases provisions before the new ratio takes effect.
+
+## 2. Departure and discovery
+
+On the chart and in the fleet, show the current fit, total fuel, ordered
+probe reserves, hull, time, occupied containers including ground vehicles,
+and food and water when crewed. Let the player configure the burn order
+using all three distinct fuel types, choose a real body or a free course,
+and see the consequences before launch. The reference circle measures
+fuel with current load and the overlap with crew endurance. A camera
+gesture cannot issue a flight. Wrecks, debris and a choice of eligible
+gates remain explorable with pointer or keyboard.
+
+Keep the five builds per pad per day as a production limit, independent
+of a probe's subsequent fate. Record the producing world at construction.
+Anchor transfers preserve the W3 fuel contract. Rebase local workshop,
+hover and survival clocks at departure, arrival, depletion, rescue and
+changes in the host, including foreign repair customers. Combat reads
+the same position and flight clocks. Gates do not draw a crossing segment.
+
+## 3. Colony program
+
+A working spaceport and the colony program issue exactly one free portable
+colonizer per planet. Preserve this history through demolition, extinction,
+sale and capture. Display eligibility, issuance and stock on the spaceport
+and in the tech tree. For later fabrication keep 300 T total in basic
+resources. Choose the most abundant two local basic deposits, using
+stable catalogue order to break ties. Use ore and silicon as fallback,
+excluding duplicates. Quote 200 T of the first and 100 T of the second
+[TUNE]. Persist no client quote as authority.
+
+Retire the old fitting endpoint, core recipe and kit flag. Migrate
+previously paid kits to portable cargo once. Do not silently discard goods
+in a full hold. An overfull legacy hold can unload. A Civil M/L carries a
+colonizer and the settler manifest to a habitable wild world. Check the
+origin binding and mission eligibility at ordering and after the 72 game
+hours of establishment. Consume a single colonizer on success. Retain
+standing structures, equipment, physical cargo, deposits, stock and the
+spent grant flag. The grace period is 14 game days. Explain the spaceport
+and new-world next steps through the Player Codex.
+
+## 4. Rollout and proof
+
+Migration 070 converts old kits and records probe production. The API and
+worker switch together after the migration. Retain the previous snapshot
+for recovery, since removing the ledger would lose usage and converting
+another time would duplicate freight. No service credentials are involved.
+Test empty and upgraded development databases, quotas after loss, ordering,
+anti-laundering, late races, right-of-way changes and conservation.
+Use home-to-chart playthroughs with keyboard and mouse for preparation,
+dispatch, discovery, failure, return, warehousing, recruitment, display of
+the manufacturing quote and settlement. Include accelerated real events
+and refresh. Keep technical fixtures separate from those playthroughs.

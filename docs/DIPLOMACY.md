@@ -91,8 +91,9 @@ of the projected scan to a contact, or offer it for a positive quantity of
 one fungible resource at an owned world. A free copy needs no cargo.
 Offers reveal the target label, berth, time and price before payment. Only
 the recipient may buy. Lock and recheck the offer, port, seller, buyer,
-trade permission, docked buyer hull, free storage and local payment before
-moving buyer cargo into seller stock. Record any protected-asset transfer,
+trade permission, docked buyer hull, local stock and payment before moving
+buyer cargo into seller stock. Deliveries may overfill storage, which
+brakes production under DG §3.3b. Record any protected-asset transfer,
 then deliver the stored report once. Cancel or decline an unaccepted offer.
 No live rights attach to a delivered copy. Reopening a report shows what
 was known at that moment even after the sky changes. Record the original

@@ -5602,3 +5602,13 @@ realistic color and depth seen through a nineties tube television.
 DESIGN_SYSTEM_APP §14.1 implements this on the picture. Keep information
 and controls crisp and allow a direct signal. Motion preferences suppress
 interference, including during screen changes.
+
+## 2026-12-23 — O2 flight and colony decisions
+
+Complete crew requirements and portable settlement under FLIGHT §§1–4.
+Any profession can fill a seat. Reserve the Civil pilot's risk benefit for
+an actual pilot. Protect rescue without freeing bound crew. Choose a strict
+probe production limit and local-deposit weighting for the follow-on colony
+recipe. These are tuning choices. Test both successful orders and the
+refusals through the cockpit. The defence and access owners use the same
+crew and title checks.

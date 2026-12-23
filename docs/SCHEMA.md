@@ -362,3 +362,10 @@ retained all four original titles and three primary planets.
 062 applied successfully on the upgraded local universe. A second
 migration pass was empty. Existing research cards remain authoritative
 through the projection.
+
+### 070. Flight programme
+
+For the coordinated change in FLIGHT §4, copy each paid legacy kit once
+to the existing ship cargo array. A per-world production history counts
+built probes independently of the current fleet and allows a quota check
+to lock the source world. Historical destroyed probes cannot be recreated.

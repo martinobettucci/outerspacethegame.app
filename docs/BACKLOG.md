@@ -33,8 +33,8 @@ and W/R rows remain the inventory for individual mechanics.
   Fermi pocket, planetary terrain, all building and hull models, prop art,
   camera, accessible selection, fleet and on-screen guidance.
 <a id="O2"></a>
-- [ ] **O2 — Logistics and discovery.** P1–P4, W6, W9f, R3–R7, GB §§4–10,
-  14–15, 18–22. Includes resolving the outstanding colony bootstrap.
+- [~] **O2 — Logistics and discovery.** P1–P4, W6, W9f, R3–R7, GB §§4–10,
+  14–15, 18–22. See [Flight](FLIGHT.md) for crewing, rescue, discovery and the colony bootstrap.
 <a id="O3"></a>
 - [~] **O3 — Diplomacy and exchange.** P4, GB §§5, 9, 11–13, 19, 23,
   DG §§4, 6, 11–12, 15, 18. Includes protection of transfers.
