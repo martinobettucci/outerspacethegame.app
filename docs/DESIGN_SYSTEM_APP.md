@@ -696,3 +696,17 @@ reduced motion taking precedence over animated interference. Keep the
 reference look coherent from the home screen and map to colony and
 hangar. A captured play session should be readable while the camera
 moves, at 1280 × 800 and at normal desktop resolution.
+
+### 14.2. Strategic camera
+
+Owner direction of 2026-12-23. Keep the pseudo-isometric 2.75D playfield.
+The models, relief, light and atmosphere are three-dimensional. Navigation,
+destination choice, distances, tiles and orders stay on the original plane.
+Use an orthographic tactical camera that starts obliquely above the board.
+Pan along the plane, turn around the target, tilt within readable limits
+and zoom without flying beneath the terrain or into deep space. Support both
+dragging and explicit buttons, keyboard equivalents and a single reset.
+Keep aids, labels and hit areas aligned throughout rotation and zoom. Treat
+any drag as navigation only. Pause decorative movement in reduced motion,
+including inertial camera movement. Only the ship inspection stand can
+freely present a hull from underneath.

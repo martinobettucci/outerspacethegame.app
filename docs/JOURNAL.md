@@ -5639,3 +5639,11 @@ tuning decision and verify the lower bound across seeds. Keep existing
 knowledge, grants and non-starter DNA unchanged. OVERHAUL §O6.1 separates
 historical service-driven preparation in dedicated development worlds
 from actual keyboard and mouse runs.
+
+## 2026-12-23 — O1 camera and O3 access
+
+The owner clarified that the strategic view stays pseudo-isometric,
+with horizontal movement and controlled camera orbit and inclination
+(DESIGN_SYSTEM_APP §14.2). Keep 3D assets, cinematic lighting and the
+broadcast treatment. The access specification also records private
+gate slots, crew on purchased vessels and the research price ceiling.

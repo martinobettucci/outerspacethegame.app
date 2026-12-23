@@ -30,6 +30,8 @@ first contact. Each active diplomatic district level adds 10 hails and
 governors on that world. The writer locks the sender to serialize quota
 checks. A reduction in capacity preserves existing agreements and blocks
 new ones until enough slots become free. Revocation is always possible.
+Each named guest pass on a private gate uses one of those same slots
+(DG §5.1). Opening a route releases the private passes for reuse.
 
 Neutral ground hosts independent mediation rooms. A Sovereign with
 Diplomatic governance opens a named room and invites contacts. A
@@ -133,7 +135,11 @@ free planetary buffer. Ground and space vehicles count against the same
 balances. Entry releases crew to its owner. Only a ship's owner can crew
 or retrieve it. Departure remains possible after losing ally status, or
 after a local purchase, subject to a free dock, installation, escrow and
-siege guards. A parked craft cannot confer access to the host's other
+siege guards. Complete the crew while in the foreign warehouse before
+requesting deployment (see [flight](FLIGHT.md)). A seller's crew stays
+with the seller. A buyer can assign their own free operators on site
+even after a ban or war. At home the dock can also receive an uncrewed
+craft. A parked craft cannot confer access to the host's other
 depot contents. Ship and ground ownership changes on conquest follow
 the separate plunder contract.
 
@@ -164,6 +170,13 @@ Landing wear is 1% of hull maximum per landing [TUNE] with a floor of
 one HP for this toll. The civic waiver is boolean. Personal craft remain
 invulnerable. Landing, repair and departure reconcile lazy rates at the
 event boundary.
+
+Research applies the strongest active centre (10% per level) and best
+installed scientist (5% per rarity tier), multiplying their remaining
+prices by the extra Scientific governor factor. Cap the total reduction
+at 50% and round the resource cost up once to the stock ledger's 0.01 T.
+Use that same bundle for affordability, preview and payment. Placement
+and operating costs remain unchanged.
 
 ## 6. Interface, migration and evidence
 
