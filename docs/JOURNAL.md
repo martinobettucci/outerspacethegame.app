@@ -6476,3 +6476,12 @@ de O2.16 pour vérifier la visibilité au moment de la commande,
 présenter les indicatifs disponibles et prouver le choix. Le second
 essai dit compact a réellement utilisé 1 366 × 840 et ne compte donc
 pas comme preuve du mode réduit.
+
+### 2026-12-23 · Écriture directe des partenaires dans le projet
+
+Le responsable a doté Claude d’un espace d’écriture ignoré sous
+.tmp/claude. La permission locale est passée explicitement au processus
+restreint. Création directe observée du premier module d’indicatifs.
+Les missions suivantes disposent chacune d’un répertoire neuf et de
+fichiers nommés. La revue et les opérations sur les sources suivies
+restent centralisées. Aucun réglage de sécurité du projet n’a été modifié.

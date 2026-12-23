@@ -92,6 +92,12 @@ to player review. This document records requests, not a completion claim.
   the integration lead. Count written contributions when reviewed and
   incorporated, separately from submitted material. Keep the principal
   session responsible for tracked changes, acceptance and Git operations.
+  The owner made direct writing available on 23 December. Use exclusive
+  new directories within the configured .tmp/claude area of this project
+  for Claude's authored source, tests and documentation. Transmit the
+  file contract and task without credentials. Verify the actual writes,
+  review the delivered files, run the checks and promote accepted work.
+  Preserve local permissions and any other author's files.
   Persist every new owner instruction in this reference or in the linked
   chapter as it arrives, before implementation. Preserve the running
   context through handovers and interruptions. The integrating session
