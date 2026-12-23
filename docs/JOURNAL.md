@@ -5968,3 +5968,12 @@ En survol d’Umtam Beta, la tranche bleue franche du balayage se confond
 avec un jet stellaire. L’origine réelle est l’optique embarquée de la
 sonde, au même point de navigation. DESIGN_SYSTEM_APP §14.9 précise
 le rendu du trait et le rappel de l’échelle de lecture.
+
+## 2026-12-23 — O2 et O6, fret des quais volants
+
+Le stock du Crusader reçoit des vivres et de l’oxygène à sa naissance.
+L’usinage s’y sert en acier mais les transferts de matières exigeaient
+un quai planétaire. Les tests existants le garnissaient artificiellement.
+FLIGHT §14, OVERHAUL §O6.8 et DESIGN_SYSTEM_APP §14.10 raccordent les
+quais déjà prévus en W8 au fret physique et au dossier d’atelier, sans
+changer les barèmes de la coque ni ajouter de matière.

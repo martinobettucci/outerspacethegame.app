@@ -218,3 +218,14 @@ for building debris. Retain the documented fallback for legacy buildings
 without an investment record. Exercise the missing component, payment
 resumption, interruption, recovery and idempotent final delivery in the
 development database and the W7 controls in a played career.
+
+### O6.8 · Flying stores
+
+Use the same earned industrial career as the gate test or stop at the
+earlier point where the first Combat L bill is funded. Preserve the local
+age contract and play through construction in the browser. Account for
+the original allocation of a quarter of the population and actual starter
+oxygen, water and food. At the end of the tour compare the holds,
+store, guests and workshop. For changes in reserves observed in flight,
+allow for actual elapsed game time and at most one public polling interval
+of uncertainty. Record the observed cost and delivery separately.

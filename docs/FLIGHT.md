@@ -342,3 +342,45 @@ chemistry, available amount, room and duration. Permit exact keyboard
 entry and a tactile fader for the approved transfer. Preserve a clear
 route to partial cancellation. Apply the server limits at authorisation
 and settlement. Movements and transfers stay separate decisions.
+
+## 14. Supplying the flying colony
+
+O2, MASTER_PLAN W8 and W9. Preserve the fixed Combat L shape, birth,
+non-landing rule, stock and population caps. A flying dock is a working
+freight berth. A ship docked **to its own Crusader** can load a fungible
+good from the carrier store or unload one into it. Escorting is not
+docking. At a stop, the Crusader itself can shift goods between its four
+normal containers and its own stores, e.g. to feed a fitted repair bay.
+The two holdings, engine tank, crew supplies, item balance and planetary
+warehouse remain distinct. Access to the surface still requires a cargo
+run. No free cargo, credit, planetary stock connection or new market.
+
+Bind a transfer to the named carrier and hull. In one transaction check
+both owners, the current mooring, stationary status, combat, claim, line,
+siege and listing restrictions applicable to the participants. Respect
+the existing fractional-tonne and occupied-container rules including
+vehicles, fittings and items. Apply the 800 T store limit to the sum of
+all commodities. Never silently truncate, switch hosts or turn a stale
+order into a planetary trade. A full or legacy over-capacity store can
+still supply a withdrawal. The normal carrier consumption and next
+machining step read the updated stock. Do not lose or mint goods on a
+refused order, concurrent loads, cancellation or release of the berth.
+
+Show every already entitled operation. Over an owned world the carrier
+can change its own fittings using that world's inventory and eligible
+workshops as defined by W6/W9. Docked guests fit from their carrier.
+Present the connected inventory, free tonnage and the name of the
+other end before confirmation. Filter impossible onboard products
+(including another flying colony or a colonizer). Keep the carrier's
+own FIFO visible with its current instalment, next bill and supply
+condition. Keep ownership-gated information in the flying colony
+chapter of the Codex. The diagram of three mobile ports, the occupancy
+ledger and the racks report actual attachments and holdings.
+
+Prove the supply loop with ordinary controls. From a local industry with
+a level-three yard, build the flying colony, find it in orbit, move actual
+goods via a ship, verify the hold, workshop balance, a finished item,
+installation and departure. Exercise insufficient space, a stale link,
+ownership, two concurrent consignments and intervening combat in the
+development checks. No proof preparation may grant an assembled carrier,
+free crew or fabricated stock.

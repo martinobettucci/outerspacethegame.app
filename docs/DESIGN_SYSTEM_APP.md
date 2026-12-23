@@ -853,3 +853,14 @@ an instrument. A small instrument label reports the source and local
 radius, never an estimate of contacts or the combined view. The stopped
 beam in reduced motion still shows the radius. Keep all overlay effects
 independent from server discovery, selection and the flight plane.
+
+### 14.10 · Flying port
+
+O1/O2. Open the carrier's service panel from the ship in orbit. Reuse
+the cargo cutaway and fader for bonded freight, naming the carrier.
+Give the dock a compact berth board for each hull size, with occupied
+and free positions, escorts, stores and people. Relate each queued
+product to its actual input bill and status. Reuse the fitting catalogue
+and existing tactile controls, avoid nested scrolling where practical.
+The local and mobile services must be distinguishable when docked above
+the very planet supplying the carrier.
