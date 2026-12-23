@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
+import { openingSalvo } from '../observatory/materiel.js';
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §2–5/§9 | docs/FLIGHT.md §14 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §7 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §2–§5 | docs/DESIGN_GUIDE.md §6/§9.2/§10 | docs/MANUAL_PLAN.md §6 */
@@ -217,6 +219,7 @@ export async function onRound(c: pg.PoolClient, event: GameEvent) {
   const orders=await shots(c,battle,fleet,ground);
   const { hits, impacts, pairs } = simultaneousVolley(orders);
   if (!hits.length) return finish(c, battle, owners, when, round - 1, 'No legal target remains in range.');
+  if(round===1 && ground && battle.mode==='raid')await openingSalvo(c,when,battle.id,fleet,ground.units)
   const destroyed = new Set<string>();
   const subjects = new Map<string, SalvoSubject>();
   for (const ship of fleet) subjects.set(ship.id, {
@@ -248,7 +251,14 @@ export async function onRound(c: pg.PoolClient, event: GameEvent) {
       continue;
     }
     destroyed.add(impact.id);
-    if (ship) await destroyShip(c, ship.row, ship.position, when);
+    if(ship){
+      // Never award a combined kill or the defender's counter-fire to one pirate.
+      const sources=pairs.flatMap((p,i)=>p.targetId===impact.id && (hits[i]?.damage??0)>0?[p.sourceId]:[])
+      const attacker=sources.length===1?fleet.find(f=>f.id===sources[0]&&f.row.side==='attack'):null
+      const aggressor=attacker&&attacker.row.owner_id&&attacker.row.owner_id!==ship.row.owner_id&&ship.row.owner_id&&ship.row.side==='defense'?
+        {ship:attacker.id,owner:attacker.row.owner_id}:undefined
+      await destroyShip(c,ship.row,ship.position,when,'combat',aggressor)
+    }
     else if (unit && ground) await destroyUnit(c, unit.id, ground.position, when);
     else if (structure && ground) await destroyBuilding(c, structure.id, ground.position, when);
   }

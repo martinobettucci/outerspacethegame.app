@@ -219,6 +219,42 @@ and Stop while underway. The medium patrol uses three people and should
 come home with all three. Let the server clock advance through the real
 waits. Existing careers continue to age when the server restarts.
 
+For a solar approach and evacuation, use a fresh local database named
+`atg_dev_proof_flare_1`, preparation argument `flare`, TIME_SCALE=2400
+and `proof/flare.play.ts`. Preparation represents an old commercial
+settlement beside an already depleted star. It changes that one opening
+stock before the first visit, with no change to the collector rules.
+To observe a full tank instead, use a second fresh numbered flare database,
+`flare full` for preparation and ATG_SOLAR_END=full during play.
+ATG_SMALL_VIEW=1 exercises the small console. An active clock at ×2600
+lets the player watch the automatic stop, sign out, then inspect the same
+ship. Use `voyage` on an independent numbered voyage database at ×2400
+and `proof/mandate.play.ts` to recruit and appoint a governor through the
+visible controls. The latter requires a returning account and can end
+without a qualified candidate. A skip for an unlucky draw provides no
+evidence of an appointment.
+
+### Local campaign measurements
+
+Use a single speed for the lifetime of a named local demonstration. From
+`game` with that database still selected, test endpoints disabled and
+PostgreSQL on loopback port 55432, choose a reporting window.
+
+```sh
+pnpm --filter @atg/server exec tsx src/db/measureCampaign.ts all
+pnpm --filter @atg/server exec tsx src/db/measureCampaign.ts census
+```
+
+The first query covers the history through the current instant. The second
+requires two actual stock counts, and uses the earliest and latest. For a
+specific interval pass two UTC Unix timestamps in integer milliseconds
+instead of the keyword. All three read the same private journal without
+applying migrations, advancing the universe, paying a bill or changing a
+save. Output is JSON. Exact large integer counts use decimal strings.
+The installation time may fall after historical preparation. A partial
+window does not establish that all older events were recorded. Consult
+[the observatory](docs/OBSERVATORY.md) for exclusions and missing rates.
+
 The comms E2E ("the Silence breaks") drives the seeded demo pair; the ping
 quota is 20/day per player. Use a fresh local test database for repeat runs.
 

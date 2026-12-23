@@ -1,4 +1,7 @@
+/** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
+import { observe } from '../observatory/journal.js';
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3 | docs/BROADCAST.md §1–§7.3 | docs/SCHEMA.md §074–075 | docs/DAT.md §14.5–14.6 | docs/DESIGN_SYSTEM_APP.md §14.15/§14.21–14.22 | docs/MANUAL_PLAN.md §5/§10.1 | docs/OVERHAUL.md §O6.9 */
+import {ROLE_TO_ARCHETYPE,type NpcRole} from '@atg/shared';
 import type pg from 'pg';
 /** All writes execute in the transaction of the successful command.
  * Do not broadcast proposed, unpaid, future or historical actions. */
@@ -16,13 +19,16 @@ export async function chronicleGovernors(
   at: number,
 ) {
   if (!officers.length) return;
-  await c.query(
+  const {rows:appointments}=await c.query(
     `INSERT INTO news_events(kind,occurred_at,actor_id,body_id,official_role,official_people,official_id)
  SELECT 'governor',$1,n.owner_id,n.bound_host_id,n.role,n.people,n.id
  FROM npcs n JOIN bodies b ON b.id=n.bound_host_id AND b.owner_id=n.owner_id
- WHERE n.id=ANY($2::uuid[]) AND n.bound_host_type='planet' AND n.bound_host_id=$3`,
+ WHERE n.id=ANY($2::uuid[]) AND n.bound_host_type='planet' AND n.bound_host_id=$3 RETURNING id,official_role`,
     [new Date(at), officers, bodyId],
   );
+  for(const entry of appointments){
+    await observe(c,'personnel','governor:'+entry.id,at,{kind:'appointment',archetype:ROLE_TO_ARCHETYPE[entry.official_role as NpcRole]})
+  }
 }
 export async function chronicleCharter(c: pg.PoolClient, id: string) {
   await c.query(

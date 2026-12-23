@@ -1,3 +1,6 @@
+/** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
+import { display,stored } from '../observatory/clocks.js';
+import { transition,observe } from '../observatory/journal.js';
 /** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §4 | docs/DAT.md §14.9 | docs/DESIGN_SYSTEM_APP.md §14.24 | docs/MANUAL_PLAN.md §10.2 */
 import { settleClimate } from '../services/civilEngineering.js';
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §3/§5/§9–10 | docs/COMBAT.md §9 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §5/§6 */
@@ -103,6 +106,8 @@ export function createSale(pool: pg.Pool, seller: string, input: CreateSale, now
       [port.id, market.id, input.slotIndex, seller, lot.warehouseId ?? null, lot.kind, lot.id,
         JSON.stringify(lot), input.resource, input.reserveT, bond, new Date(nowMs), ends],
     );
+    await transition(c,'escrow',listing.id,nowMs,{active:true,kind:lot.kind,asset:lot.id})
+    if(lot.kind==='item')await display(c,port.id,nowMs)
     if (ends) await enqueue(c, 'exchange_close', ends, { listingId: listing.id });
     return { id: String(listing.id), bond, endsAt: ends ? iso(ends) : null };
   });
@@ -157,8 +162,21 @@ async function refund(
   }, 'refund', nowMs);
 }
 
+async function finishSale(c:pg.PoolClient,listing:Row,at:number,
+    outcome:'sold'|'withdrawn'|'unsold'|'void', paid:number|null,beforePlunder=false) {
+   await transition(c,'escrow',listing.id,at,{active:false,kind:listing.asset_kind,asset:listing.asset_id,outcome,beforePlunder})
+   if(listing.asset_kind==='item')await display(c,listing.body_id,at)
+   if(outcome==='sold'){
+      await observe(c,'settlement',listing.id,at,{kind:listing.asset_kind,method:listing.ends_at?'auction':'fixed',paid,resource:listing.resource})
+   }
+   if(listing.ends_at){
+     const bids=await readBids(c,listing.id)
+     await observe(c,'auction',listing.id,at,{outcome,reserve:Number(listing.reserve_t),paid,resource:listing.resource,bidders:bids.length})
+   }
+}
+
 async function returnListing(
-  c: pg.PoolClient, listing: Row, status: 'void' | 'withdrawn' | 'unsold', reason: string, nowMs: number,
+  c: pg.PoolClient, listing: Row, status: 'void' | 'withdrawn' | 'unsold', reason: string, nowMs: number, beforePlunder=false,
 ) {
   const { rowCount } = await c.query(
     `UPDATE exchange_listings SET status=$2,closed_at=$3,reason=$4
@@ -175,6 +193,7 @@ async function returnListing(
   } else if (lot.kind === 'npc') {
     await c.query('UPDATE npcs SET owner_id=$2 WHERE id=$1 AND owner_id IS NULL', [lot.id, listing.seller_id]);
   }
+  await finishSale(c,listing,nowMs,status,null,beforePlunder)
   for (const bid of await readBids(c, listing.id)) await refund(c, listing, bid.playerId, bid.maxT, nowMs);
 }
 
@@ -213,13 +232,13 @@ async function clearPortInstructions(c: pg.PoolClient, bodyId: string, nextOwner
 /** Called inside the combat, extinction or supernova transaction, before changing ownership. */
 export async function voidExchangeAtPlanet(
   c: pg.PoolClient, bodyId: string, nowMs: number,
-  options: { annihilated?: boolean; nextOwner?: string } = {},
+  options: { annihilated?: boolean; nextOwner?: string; plunder?:boolean } = {},
 ) {
   const { rows } = await c.query(
     `SELECT * FROM exchange_listings WHERE status='open' AND
        (body_id=$1 OR (asset_kind='planet' AND asset_id=$1)) ORDER BY id FOR UPDATE`, [bodyId],
   );
-  for (const row of rows) await returnListing(c, row, 'void', 'The world changed hands or was lost.', nowMs);
+  for (const row of rows) await returnListing(c, row, 'void', 'The world changed hands or was lost.', nowMs, Boolean(options.plunder && row.body_id===bodyId));
   await c.query(
     `UPDATE manual_offers SET status='cancelled',resolved_at=$2
      WHERE body_id=$1 AND status='open'`, [bodyId, new Date(nowMs)],
@@ -281,6 +300,7 @@ async function transferWorld(c: pg.PoolClient, sale: Sale, buyer: string, nowMs:
        ORDER BY id FOR UPDATE`, [world.id, listing.seller_id],
   );
   for (const ship of displaced) await rebaseShipDrain(c, ship, nowMs, 'tank');
+  await stored(c,nowMs,{world:world.id})
   await recomputePlanetRates(c, world.id, nowMs);
 }
 
@@ -318,6 +338,7 @@ async function settle(
       await transferWorld(c, sale, buyer, nowMs);
       break;
   }
+  await finishSale(c,listing,nowMs,'sold',priceT)
   await grantExchangeClaim(c, port.id, listing.seller_id, {
     resource: listing.resource, tons: priceT,
   }, 'proceeds', nowMs);

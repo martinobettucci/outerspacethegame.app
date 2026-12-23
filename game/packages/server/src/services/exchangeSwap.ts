@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
+import { bargain } from '../observatory/business.js';
 /** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–6 | docs/SCHEMA.md §078 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/DESIGN_SYSTEM_APP.md §14.30/14.33 | docs/MANUAL_PLAN.md §10.8/10.11 */
 import { manualService } from './flightCustody.js';
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §3/§5/§9–10 | docs/COMBAT.md §9 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §5/§6 */
@@ -93,13 +95,15 @@ export async function deliverSwap(
       delta[leg.give] = leg.gaveT;
       delta[leg.get] = -leg.gotT;
     }
-    await c.query(
+    const {rows:[sale]} = await c.query(
       `INSERT INTO trades(market_building_id,body_id,trader,slot_index,gave_resource,gave_t,
                           got_resource,got_t,created_at,orbital)
-       VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
+       VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING id`,
       [leg.marketId, world.id, ship.owner_id, leg.pair.index, leg.give, leg.gaveT,
         leg.get, leg.gotT, new Date(nowMs), orbital],
     );
+    await bargain(c,nowMs,{id:String(sale.id),trader:ship.owner_id,owner:world.owner_id,world:world.id,ship:ship.id,channel:leg.pool?'liquidity_pool':'posted',
+   give:leg.give,take:leg.get,given:leg.gaveT,taken:leg.gotT,fee:leg.pool?leg.houseFeeT:0});
   }
   await writeHold(c, ship);
   await recordExchange(c, ship.owner_id, world.owner_id, first.gaveT, last.gotT, nowMs);

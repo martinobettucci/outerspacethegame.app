@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-18 | docs/FLIGHT.md §16 | docs/GAME_BOOK.md §16/§21/§22 | docs/EXCHANGE.md §4–6 | docs/OBSERVATORY.md §4 | docs/MANUAL_PLAN.md §10.12 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–7 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P3 “Star harvest & Starfall”; docs/GAME_BOOK.md §22; docs/DESIGN_GUIDE.md §8.8. */
 /**
@@ -272,6 +273,9 @@ describe('flare ≤ 5 % : la seule jauge de l\'univers', () => {
 
 describe('supernova : annihilation stricte, host-fate, cendre', () => {
   it('S-class : victimes DANS le rayon détruites, starter À R_nova SAUF, étoile disparue', async () => {
+    const {rows:[rim]}=await pool.query(
+      "INSERT INTO ships(owner_id,hull_category,hull_size,name,x,y,status) SELECT $1,'cargo','s','At rest',x,y,'idle' FROM bodies WHERE id=$2 RETURNING id",
+      [owner,ownerStarter])
     // Victime : coque avec équipage à 1 pc de l'étoile.
     const { rows: victimRows } = await pool.query<{ id: string }>(
       `INSERT INTO ships (owner_id, hull_category, hull_size, name, x, y,
@@ -320,6 +324,7 @@ describe('supernova : annihilation stricte, host-fate, cendre', () => {
     expect(starterRows[0].owner_id).toBe(owner);
     expect(Number(starterRows[0].population)).toBeGreaterThan(0);
     expect(starterRows[0].ann).toBeNull();
+    expect(await ship(rim.id)).toBeDefined();
     // Classe S : l'étoile ne laisse RIEN (canon) — déjà vérifié par la
     // boucle de Starfall ci-dessus (exploded).
   });

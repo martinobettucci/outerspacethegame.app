@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
+import { observe } from '../observatory/journal.js';
 /** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–6 | docs/SCHEMA.md §078 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/DESIGN_SYSTEM_APP.md §14.30/14.33 | docs/MANUAL_PLAN.md §10.8/10.11 */
 import { manualService } from './flightCustody.js';
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §6 | docs/FLIGHT.md §8/§9 | docs/DAT.md §14.11 | docs/DESIGN_SYSTEM_APP.md §14.27 | docs/MANUAL_PLAN.md §10.5 */
@@ -272,6 +274,7 @@ export async function gateOnClient(
   await requirePortMovement(client, ship, nowMs);
   if (!ship.docked_body_id) await assertOffSiege(client, at);
   await requireCrewForFlight(client, ship);
+  await observe(client,'voyage',null,nowMs,{kind:'gate',from:at,to:destId,ship:ship.id,owner:playerId})
   requireFlightStores(ship,nowMs);
   const guests=await prepareConvoy(client,ship,nowMs,true);
   // Capacité 1 vaisseau/tick/direction [TUNE].
@@ -303,6 +306,7 @@ export async function gateOnClient(
       );
     }
     await recordTradeTransfer(client, playerId, origin.owner_id, toll, nowMs);
+    await observe(client,'toll',null,nowMs,{world:at,ship:ship.id,trader:playerId,owner:origin.owner_id,gate:gate.id,resource:gate.toll_resource,amount:toll});
     if (held - toll < 1e-9) delete cargo[gate.toll_resource];
     else cargo[gate.toll_resource] = held - toll;
     ship.cargo = cargo;

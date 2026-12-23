@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
+/** @verifies docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–7 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–7 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
@@ -36,7 +38,7 @@ export async function createTestPool(): Promise<pg.Pool> {
   await runMigrations(pool);
   // Isolation entre fichiers de test (exécution sérielle) : chaque fichier
   // démarre sur un univers vierge.
-  await pool.query('TRUNCATE events, npcs, ships, bodies, players CASCADE');
+  await pool.query('TRUNCATE economic_observations, observation_intervals, events, npcs, ships, bodies, players CASCADE');
   return pool;
 }
 

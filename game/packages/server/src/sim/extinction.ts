@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
+import { loseOfficers } from '../observatory/business.js';
 /** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §4 | docs/DAT.md §14.9 | docs/DESIGN_SYSTEM_APP.md §14.24 | docs/MANUAL_PLAN.md §10.2 */
 import { settleClimate } from '../services/civilEngineering.js';
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10–10.1 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17 | docs/MANUAL_PLAN.md §10 */
@@ -47,12 +49,7 @@ export async function extinguishPlanet(
 
   await voidExchangeAtPlanet(client, snap.bodyId, nowMs);
   await abandonGround(client, snap.bodyId, nowMs, false);
-  const { rows: governors } = await client.query(
-    `DELETE FROM npcs
-     WHERE bound_host_type = 'planet' AND bound_host_id = $1
-     RETURNING id`,
-    [snap.bodyId],
-  );
+  const governors=await loseOfficers(client,nowMs,'planet',snap.bodyId,'extinction');
   await client.query(
     `UPDATE buildings SET workforce = 0
      WHERE body_id = $1 AND workforce <> 0`,

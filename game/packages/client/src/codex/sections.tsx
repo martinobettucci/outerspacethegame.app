@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O2-18 | docs/FLIGHT.md §16 | docs/GAME_BOOK.md §16/§21/§22 | docs/EXCHANGE.md §4–6 | docs/OBSERVATORY.md §4 | docs/MANUAL_PLAN.md §10.12 */
+/** @spec docs/BACKLOG.md#O2-19 | docs/FLIGHT.md §17 | docs/GAME_BOOK.md §21/§22 | docs/ANIMATION.md §2 | docs/DESIGN_SYSTEM_APP.md §14.34 | docs/DAT.md §14.16 | docs/MANUAL_PLAN.md §10.13 */
 /** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–7 | docs/SCHEMA.md §078 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/DESIGN_SYSTEM_APP.md §14.30/14.33 | docs/MANUAL_PLAN.md §10.8/10.11 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/DESIGN_SYSTEM_APP.md §14.28 | docs/ANIMATION.md §2/§3 | docs/MANUAL_PLAN.md §10.6 | docs/OVERHAUL.md §O6.15 */
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §6 | docs/FLIGHT.md §8/§9 | docs/DAT.md §14.11 | docs/DESIGN_SYSTEM_APP.md §14.27 | docs/MANUAL_PLAN.md §10.5 */
@@ -376,6 +378,10 @@ function FlightBody() {
       <p>{copy.purchase}</p>
       <p>{copy.probes}</p>
       <p>{copy.meet}</p>
+      <h4>{copy.rigTitle}</h4>
+      <p>{copy.rig}</p>
+      <p className="ls-codex-warn">{copy.flare}</p>
+      <p>{copy.stores}</p>
       <p>{copy.relays}</p>
       <p>{copy.plan}</p>
       <p>{copy.departure}</p>
@@ -387,6 +393,8 @@ function FlightBody() {
           <Fact label={copy.dailyAir} value={String(f.dailyAir)} />
           <Fact label={copy.lineDistance} value={String(f.lineDistance)} />
           <Fact label={copy.production} value={count(f.padSlots)} />
+          <Fact label={copy.safeDistance} value={count(f.heat)} />
+          <Fact label={copy.workRange} value={count(f.workRange)} />
           <Fact label={copy.scoopDistance} value={count(f.scoopDistance)} />
           <Fact label={copy.scoopCost} value={count(f.scoopCost)} />
           <Fact label={copy.tankerDistance} value={count(f.tankerDistance)} />

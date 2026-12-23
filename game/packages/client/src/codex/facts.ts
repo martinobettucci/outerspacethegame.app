@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O2-18 | docs/FLIGHT.md §16 | docs/GAME_BOOK.md §16/§21/§22 | docs/EXCHANGE.md §4–6 | docs/OBSERVATORY.md §4 | docs/MANUAL_PLAN.md §10.12 */
+/** @spec docs/BACKLOG.md#O2-19 | docs/FLIGHT.md §17 | docs/GAME_BOOK.md §21/§22 | docs/ANIMATION.md §2 | docs/DESIGN_SYSTEM_APP.md §14.34 | docs/DAT.md §14.16 | docs/MANUAL_PLAN.md §10.13 */
 /** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–7 | docs/SCHEMA.md §078 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/DESIGN_SYSTEM_APP.md §14.30/14.33 | docs/MANUAL_PLAN.md §10.8/10.11 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §12/§13 | docs/GAME_BOOK.md §6/22 | docs/DESIGN_GUIDE.md §3.5/8.8/10.4 | docs/DESIGN_SYSTEM_APP.md §14.13/14.28–14.29 | docs/MANUAL_PLAN.md §10.7 | docs/OVERHAUL.md §O6.16 */
 import {MAX_PROGRAMME_POINTS, MIN_PROGRAMME_POINTS, MAX_PROGRAMME_DAYS, safetyChecks} from "@atg/shared";
@@ -26,6 +28,7 @@ import { combatFacts } from './combatFacts';
  */
 import {
   GAME_DAY_SECONDS,
+  HARVEST_D_SAFE_PC,HARVEST_D_MAX_PC,
   PROBE,
   FUEL_TRANSFER_RADIUS_PC,
   MIN_CREW,
@@ -80,6 +83,7 @@ export const CODEX_FACTS = {
     dailyAir: CREW_OXYGEN_PER_DAY,
     padSlots: PROBE.buildCapPerDayPerPad,
     scoopDistance: PROBE.scoopRangePc,
+    heat:HARVEST_D_SAFE_PC,workRange:HARVEST_D_MAX_PC,
     scoopCost: PROBE.scoopHullDamage,
     tankerDistance: FUEL_TRANSFER_RADIUS_PC,
     flow: PROBE.transferUPerHour,

@@ -1,3 +1,8 @@
+/** @verifies docs/BACKLOG.md#O2-20 | docs/FLIGHT.md §18 | docs/GAME_BOOK.md §21/§22 | docs/ANIMATION.md §5 | docs/DESIGN_SYSTEM_APP.md §14.35 | docs/DAT.md §14.17 | docs/MANUAL_PLAN.md §10.14 | docs/AUDIO_PLAN.md §10 */
+import {starfallReports} from '../../src/services/stellarReports.js';
+/** @verifies docs/BACKLOG.md#O2-18 | docs/FLIGHT.md §16 | docs/GAME_BOOK.md §16/§21/§22 | docs/EXCHANGE.md §4–6 | docs/OBSERVATORY.md §4 | docs/MANUAL_PLAN.md §10.12 */
+/** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
+/** @verifies docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
 /** @verifies docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §4 | docs/DAT.md §14.9 | docs/DESIGN_SYSTEM_APP.md §14.24 | docs/MANUAL_PLAN.md §10.2 */
 /** @verifies docs/BACKLOG.md#O3 | docs/EXCHANGE.md §3/§5/§9–10 | docs/COMBAT.md §9 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §5/§6 */
 /** @verifies docs/BACKLOG.md#O3 | docs/EXCHANGE.md §9 | docs/DESIGN_GUIDE.md §18 | docs/MANUAL_PLAN.md §6 */
@@ -10,7 +15,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import {
   AUCTION_HOURS, REPRICE_MIN_INTERVAL_MS, FREE_GROUND_BUFFER, planetItemCapacity, type ExchangeAsset, type ExchangeClaim,
 } from '@atg/shared';
-import { itemInstalled, itemUninstalled } from '../../src/sim/handlers.js';
+import { starSupernova, itemInstalled, itemUninstalled } from '../../src/sim/handlers.js';
 import { installGear, loadItemCargo, unloadItemCargo, uninstallGear } from '../../src/services/gear.js';
 import { buildServer } from '../../src/api/server.js';
 import { gameDaysToRealMs } from '../../src/sim/lazy.js';
@@ -836,3 +841,70 @@ describe('The relisting interval follows a physical item', () => {
       .toEqual({ id: original, item_key: key });
   });
 });
+
+describe('Physical stores inside a supernova',()=>{
+ it('uses the host position, returns bids, consumes the displayed article and leaves neutral claims intact on replay',async()=>{
+   const before=await row("SELECT x,y FROM bodies WHERE id=$1",[owner.home])
+   // The existing fixture ports share coordinates, move just this one.
+   const x=Number(before.x), y=Number(before.y)
+   await pool.query('UPDATE bodies SET x=$2,y=$3 WHERE id=$1',[port,x,y+39])
+   const {id:star}=await row(`INSERT INTO bodies(body_type,name,x,y,seed,star_class,star_fuel_type,
+    star_fuel_stock,star_fuel_initial,star_fuel_rate_u_per_day,star_fuel_as_of,r_nova)
+    VALUES('star',$1,$2,$3,$4,'s','gas',0,2000,-1,now(),40) RETURNING id`,['Faint '+run,x,y+40,randomUUID()])
+   const inner=x+40-5e-10
+   expect(inner-x).toBeLessThan(40)
+   const rim=await row(`INSERT INTO bodies(body_type,name,x,y,seed,size,climate,quality,tiles)
+    VALUES ('planet',$1,$2,$3,$4,'s','cold','E',8) RETURNING id`,['Edge '+run,inner,y+40,randomUUID()])
+   const exposed=await row(`INSERT INTO ships(owner_id,hull_category,hull_size,name,x,y,status)
+    VALUES ($1,'cargo','s','Inside',$2,$3,'idle') RETURNING id`,[first.id,inner,y+40])
+   const outside=await row(`INSERT INTO ships(owner_id,hull_category,hull_size,name,x,y,status)
+    VALUES ($1,'cargo','s','Boundary',$2,$3,'idle') RETURNING id`,[first.id,x+40,y+40])
+   const guest=await row(`INSERT INTO ships(owner_id,hull_category,hull_size,name,x,y,status,docked_body_id,
+    warehouse_id,guest_parked,accessories,upgrades,item_cargo) VALUES
+    ($1,'cargo','s','Gull',$2,$3,'warehoused',$4,$5,true,'["harvest_rig"]','{"weapon":2}','["claim_rig"]') RETURNING id`,[second.id,x-12,y,port,store])
+   const safe=await row(`INSERT INTO ships(owner_id,hull_category,hull_size,name,x,y,status,docked_body_id)
+    VALUES($1,'cargo','s','Ice',$2,$3,'warehoused',$4) RETURNING id`,[owner.id,x,y+39,owner.home])
+   await pool.query("INSERT INTO planet_permits(body_id,guest_id,ally) VALUES($1,$2,true) ON CONFLICT(body_id,guest_id) DO UPDATE SET ally=true",[port,second.id])
+   const avatar=await row("UPDATE ships SET status='docked',docked_body_id=$2,hover_body_id=NULL,x=$3,y=$4 WHERE owner_id=$1 AND hull_category='personal' RETURNING id",[owner.id,port,x,y+39])
+   const people=await pool.query(`INSERT INTO npcs(owner_id,role,people,rarity,bound_host_type,bound_host_id)
+    VALUES($1,'pilot','human','common','ship',$2),($3,'engineer','vess','rare','building',$4) RETURNING id`,[second.id,guest.id,owner.id,store])
+   const spare=await item('weapon_l2'),held=await item('claim_rig')
+   const settled=await sale(spare)
+   await buy(first,settled.id)
+   const {id:listingId}=await sale(held,true,1)
+   await bid(second,listingId,1)
+   const parcel=await row("SELECT id FROM exchange_claims WHERE body_id=$1 AND item_id=$2 AND player_id=$3",[port,spare,first.id])
+   expect(parcel.id).toBeTruthy()
+   const at=new Date()
+   const fire=()=>exchangeTransaction(pool,c=>starSupernova(c,{kind:'star_supernova',id:randomUUID(),payload:{bodyId:star},dueAt:at}))
+   await fire()
+   await fire()
+   expect((await starfallReports(pool,second.id)).filter(i=>i===star)).toHaveLength(1)
+   const damage=await row("SELECT detail FROM combat_reports WHERE player_id=$1 AND kind='hazard' AND incident_id=$2",[second.id,star])
+   expect(damage.detail).toContain('2 ships lost')
+   expect(damage.detail).not.toContain('1 world')
+   expect((await row("SELECT detail FROM combat_reports WHERE player_id=$1 AND incident_id=$2",[owner.id,star])).detail).toContain('1 world lost')
+   expect(await row('SELECT id FROM ships WHERE id=$1',[guest.id])).toBeUndefined()
+   expect((await row('SELECT config FROM bodies WHERE id=$1',[rim.id])).config.annihilated).toBe(true)
+   expect(await row('SELECT id FROM ships WHERE id=$1',[exposed.id])).toBeUndefined()
+   expect(await row('SELECT id FROM ships WHERE id=$1',[outside.id])).toBeTruthy()
+   expect(await row('SELECT docked_body_id FROM ships WHERE id=$1',[safe.id])).toMatchObject({docked_body_id:owner.home})
+   expect(await row('SELECT status,docked_body_id FROM ships WHERE id=$1',[avatar.id])).toMatchObject({status:'idle',docked_body_id:null})
+   expect(await row('SELECT id FROM npcs WHERE id=ANY($1::uuid[])',[people.rows.map(p=>p.id)])).toBeUndefined()
+   expect(await row('SELECT id FROM planet_items WHERE body_id=$1',[port])).toBeUndefined()
+   expect((await row("SELECT evidence FROM economic_observations WHERE stream='settlement' AND source_key=$1",[settled.id])).evidence)
+     .toEqual({kind:'item',method:'fixed',paid:0.5,resource:'ore'})
+   expect(await row("SELECT source_key FROM economic_observations WHERE stream='auction' AND source_key=$1",[settled.id])).toBeUndefined()
+   expect((await row('SELECT config FROM bodies WHERE id=$1',[port])).config.annihilated).toBe(true)
+   expect((await row('SELECT owner_id FROM bodies WHERE id=$1',[owner.home])).owner_id).toBe(owner.id)
+   expect(await row("SELECT status FROM exchange_listings WHERE id=$1",[listingId])).toMatchObject({status:'void'})
+   const tickets=await pool.query("SELECT tons FROM exchange_claims WHERE body_id=$1 AND player_id=$2 AND reason='refund'",[port,second.id])
+   expect(tickets.rows).toEqual([{tons:1}])
+   await collectExchangeClaim(pool,first.id,{claimId:parcel.id,targetBodyId:first.home})
+   expect(await row('SELECT body_id FROM planet_items WHERE id=$1',[spare])).toMatchObject({body_id:first.home})
+   const losses=await pool.query("SELECT evidence->>'key' AS gear FROM economic_observations WHERE stream='gear' AND source_key LIKE $1 ORDER BY gear",['destroyed:hull:'+guest.id+':%'])
+   expect(losses.rows.map(r=>r.gear)).toEqual(['claim_rig','harvest_rig','weapon_l2'])
+   expect(await row("SELECT evidence->>'cause' AS cause FROM economic_observations WHERE stream='gear' AND source_key=$1",['destroyed:planet:'+held])).toMatchObject({cause:'nova'})
+   expect(await row("SELECT evidence->>'outcome' AS outcome FROM economic_observations WHERE stream='auction' AND source_key=$1",[listingId])).toMatchObject({outcome:'void'})
+ })
+})

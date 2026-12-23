@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O2-20 | docs/FLIGHT.md §18 | docs/GAME_BOOK.md §21/§22 | docs/ANIMATION.md §5 | docs/DESIGN_SYSTEM_APP.md §14.35 | docs/DAT.md §14.17 | docs/MANUAL_PLAN.md §10.14 | docs/AUDIO_PLAN.md §10 */
+import {starfall} from './starfall';
 /** @spec docs/BACKLOG.md#O2-16 | docs/FLIGHT.md §15 | docs/DESIGN_SYSTEM_APP.md §14.31 | docs/MANUAL_PLAN.md §10.9 | docs/OVERHAUL.md §O6.16 */
 import { hitSignal, type Plot } from './signalBerths';
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §12/§13 | docs/GAME_BOOK.md §6/22 | docs/DESIGN_GUIDE.md §3.5/8.8/10.4 | docs/DESIGN_SYSTEM_APP.md §14.13/14.28–14.29 | docs/MANUAL_PLAN.md §10.7 | docs/OVERHAUL.md §O6.16 */
@@ -32,7 +34,7 @@ import {
 } from './chartLayout';
 import { markerSignature, navigationAids, shipMarker, type Footprint } from './chartTraffic';
 import { deepSky } from './deepSky';
-import { disposeTree, lights } from './atelier';
+import { disposeTree, lights, seedOf } from './atelier';
 import { Picture } from './picture';
 import type { PlanView } from './orbit';
 import { SurfaceLibrary } from './surfaces';
@@ -321,6 +323,24 @@ export function createChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
     }
   }
 
+  type Remnant={effect:ReturnType<typeof starfall>,at:number}
+  const remnants=new Set<Remnant>()
+  const retire=(remnant:Remnant)=>{
+    scene.remove(remnant.effect.root)
+    remnant.effect.dispose()
+    remnants.delete(remnant)
+  }
+  function nova(sun:GalaxyBody) {
+    if(stopped||pref.matches||sun.bodyType!=='star')return
+    const effect=starfall(seedOf(sun.id)/4294967296,
+      sun.starFuelType==='hot'||sun.starFuelType==='cold'?sun.starFuelType:'gas')
+    const extent=screenRadius.get(sun.id)
+    effect.root.scale.setScalar(extent!==undefined ? extent/rig.scale : 14)
+    effect.root.position.set(sun.x,.01,sun.y)
+    scene.add(effect.root)
+    remnants.add({effect,at:performance.now()})
+    invalidate()
+  }
   let acousticAt = -Infinity;
   function render(now: number) {
     if (stopped) return;
@@ -334,6 +354,7 @@ export function createChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
     last = now;
     const seconds = motion ? now * 0.001 : 0;
     aids.animate(seconds, !motion);
+    for(const remnant of remnants)if(!motion||!remnant.effect.tick(Math.max(0,(now-remnant.at)/1000)))retire(remnant)
     sky.tick(rig, seconds, renderer.getPixelRatio());
     for (const w of worlds)
       w.tick(rig.camera, seconds, w.root.scale.x * rig.scale * renderer.getPixelRatio());
@@ -434,7 +455,7 @@ export function createChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
     scene,
     rig,
     populate,
-    transit,
+    transit,nova,
     scoop(ship: string, field: JunkFieldView) {
       if (!pref.matches) {
         recovery.scoop(ship, field, Date.now());
@@ -473,6 +494,7 @@ export function createChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
       surface.removeEventListener('keydown', keyboard);
       detach();
       endPassage();
+      for(const effect of remnants)retire(effect)
       clouds.dispose();
       sky.dispose();
       material.dispose();

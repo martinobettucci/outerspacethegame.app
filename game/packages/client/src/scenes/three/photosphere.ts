@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-19 | docs/FLIGHT.md §17 | docs/GAME_BOOK.md §21/§22 | docs/ANIMATION.md §2 | docs/DESIGN_SYSTEM_APP.md §14.34 | docs/DAT.md §14.16 | docs/MANUAL_PLAN.md §10.13 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 /** Coherent convection at four cell scales. Integrate in HDR, before
  * the lens bloom, to keep umbrae visible beside prominences. */
@@ -33,11 +34,17 @@ void main(){
   float surface=.55+smoothstep(-.4,1.7,cells);
   float limb=.42+.61*pow(mu,.38);
   float filaments=lane(f+big)*.53+lane(r+k)*.39;
-  float power=max(.12,surface*limb-.38*spots);
-  power*=.83+.28*filaments+.8*flare;
-  vec3 c=tint*(1.09+filaments)*power;
-  c+=mix(tint,vec3(1.),.8)*.36*pow(power,4.);
-  c*=1.-.79*spots*spots;
+  // Keep the entire surface inside the film curve during a flare.
+  // Brightness follows rare turbulent knots. The corona carries the warning.
+  float magnetic=clamp(.19+.62*filaments+.21*lane(big+r),.0,1.);
+  float plate=clamp(cells*.61+.2*r+.12*k,.0,1.);
+  float granule=mix(.22,1.,smoothstep(.0,1.,plate));
+  float power=max(.10,surface*limb-.34*spots);
+  power*=.83+.18*filaments+.14*flare;
+  float hot=pow(clamp(.45*magnetic+.53*granule+.09*flare,.0,1.),3.);
+  vec3 c=tint*(.61+.62*granule+magnetic*.45)*power;
+  c+=mix(tint,vec3(1.),.66)*(.19+.73*hot)*power*power;
+  c*=1.-.91*spots*spots;
   gl_FragColor=vec4(c,1.);
 }`;
 

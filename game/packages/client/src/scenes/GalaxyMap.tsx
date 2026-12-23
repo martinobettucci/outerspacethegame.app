@@ -1,3 +1,7 @@
+import {Collector} from '../components/Collector';
+/** @spec docs/BACKLOG.md#O2-20 | docs/FLIGHT.md §18 | docs/GAME_BOOK.md §21/§22 | docs/ANIMATION.md §5 | docs/DESIGN_SYSTEM_APP.md §14.35 | docs/DAT.md §14.17 | docs/MANUAL_PLAN.md §10.14 | docs/AUDIO_PLAN.md §10 */
+import {createStarfallWatch} from '../components/starfallWatch';
+/** @spec docs/BACKLOG.md#O2-19 | docs/FLIGHT.md §17 | docs/GAME_BOOK.md §21/§22 | docs/ANIMATION.md §2 | docs/DESIGN_SYSTEM_APP.md §14.34 | docs/DAT.md §14.16 | docs/MANUAL_PLAN.md §10.13 */
 /** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–7 | docs/SCHEMA.md §078 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/DESIGN_SYSTEM_APP.md §14.30/14.33 | docs/MANUAL_PLAN.md §10.8/10.11 */
 import {lazy as lazyPanel,Suspense as LoadingPanel} from 'react';
 import {useFlightBook} from '../programmes/useFlightBook';
@@ -68,9 +72,6 @@ import {
   ALL_RESOURCE_IDS,
   containersUsedTotal,
   FUEL_TRANSFER_RADIUS_PC,
-  HARVEST_D_MAX_PC,
-  harvestYieldPerDay,
-  hoverIdleFuelUPerDay,
 } from '@atg/shared';
 import {
   shipRangeRadiiPc,
@@ -281,6 +282,9 @@ export function GalaxyMap() {
       cancelled = true;
     };
   }, [selected, selectedShip?.id,selectedShip?.x,selectedShip?.y,selectedShip?.hullCategory,selectedShip?.status,selectedShip?.probeLevel]);
+  const [watchLoss]=useState(createStarfallWatch)
+  const ownedRef=useRef(me?.planets)
+  ownedRef.current=me?.planets
   const shipsRef = useRef<ShipView[]>([]);
   shipsRef.current = ships;
   const [plots,setPlots]=useState<Plot[]>([]);
@@ -464,12 +468,25 @@ export function GalaxyMap() {
 
   useEffect(() => {
     let cancelled = false;
+    let chartRead=0,displayed=0,fleetShown=0
     const load = () => {
+      const generation=++chartRead
       api
         .galaxy()
         .then((r) => {
-          if (cancelled) return;
+          if (cancelled||generation<displayed) return;
+          displayed=generation;
+          const witnessed=watchLoss(r.bodies,r.starfall??[])
+          if(witnessed.length){
+            setNotice('Starfall · '+witnessed.map(s=>s.name).join(' / ')+' · Loss recorded in Defense › Reports.')
+            if(!document.hidden){
+              for(const sun of witnessed)sceneRef.current?.nova(sun)
+              audio.playEffect('rupture')
+            }
+          }
           setError(false);
+          setSelected(prev=>prev?(r.bodies.find(b=>b.id===prev.id)??null):null);
+          if(ownedRef.current?.some(p=>!r.bodies.some(b=>b.id===p.id && b.owned)))void refreshMe();
           setBodies((current) =>
             current && JSON.stringify(current) === JSON.stringify(r.bodies)
               ? current
@@ -491,11 +508,12 @@ export function GalaxyMap() {
               : (r.stargates ?? []),
           );
         })
-        .catch(() => !cancelled && setError(true));
+        .catch(() => !cancelled && generation>displayed && setError(true));
       api
         .fleet()
         .then((r) => {
-          if (cancelled) return;
+          if (cancelled||generation<fleetShown) return;
+          fleetShown=generation;
           // Une coque « colonizing » qui disparaît vient d'être convertie
           // en colonie : le rail (me.planets) doit l'apprendre.
           const established = shipsRef.current.some(
@@ -519,7 +537,7 @@ export function GalaxyMap() {
       cancelled = true;
       clearInterval(interval);
     };
-  }, [refreshMe,chartRevision]);
+  }, [refreshMe,chartRevision,watchLoss,audio]);
 
   // Bind once per visible chart. Live survey, movement and ownership updates
   // preserve the same camera and do not recompile the star field every poll.
@@ -802,7 +820,7 @@ export function GalaxyMap() {
       {course&&subject&&<CourseReview fleet={ships} ship={subject} target={course} bodies={bodies}
         activeGate={!!course.id&&stargates.some(g=>g.status==='active'&&(g.aBodyId===course.id||g.bBodyId===course.id))}
         expired={!validFix(contacts,course)}
-        back={()=>setCourse(null)} launch={()=>issueOrder(course)}/>}
+        back={()=>setCourse(null)} launch={issueOrder}/>}
       {targeting&&<>
         <Crosshair size={33} className="chart-sight" aria-hidden/>
         <button type="button" className="chart-abort" onClick={closeContact}><X size={15} aria-hidden/>Cancel course · Esc</button>
@@ -2302,59 +2320,8 @@ export function GalaxyMap() {
               </div>
             );
           })()}
-          {selectedShip.status === 'idle' &&
-            selectedShip.harvestRig &&
-            !selectedShip.harvestingStarId &&
-            (() => {
-              const near = bodies
-                .filter((b) => b.bodyType === 'star')
-                .map((b) => ({
-                  b,
-                  d: Math.hypot(b.x - selectedShip.x, b.y - selectedShip.y),
-                }))
-                .filter(({ d }) => d < HARVEST_D_MAX_PC)
-                .sort((a, z) => a.d - z.d)[0];
-              if (!near) return null;
-              const preview =
-                harvestYieldPerDay(near.d) -
-                hoverIdleFuelUPerDay(
-                  selectedShip.hullCategory,
-                  selectedShip.hullSize,
-                );
-              return (
-                <button
-                  type="button"
-                  onClick={() =>
-                    api
-                      .startHarvest(selectedShip.id, near.b.id)
-                      .then(() => {
-                        setNotice(t.galaxy.harvestStarted);
-                        void refreshShips();
-                      })
-                      .catch((err: ApiError) =>
-                        setNotice(
-                          `${t.galaxy.harvestRefused} — ${err.message ?? err.error}`,
-                        ),
-                      )
-                  }
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 8,
-                    justifyContent: 'center',
-                    background: 'var(--success-500)',
-                    color: '#0D0D0D',
-                    border: 'none',
-                    borderRadius: 'var(--radius-button)',
-                    padding: '8px 12px',
-                    cursor: 'pointer',
-                  }}
-                >
-                  <Sun size={14} aria-hidden /> {t.galaxy.harvest} {near.b.name} (
-                  {preview > 0 ? `+${preview.toFixed(1)}` : '—'} u/day)
-                </button>
-              );
-            })()}
+          {(selectedShip.harvestRig || selectedShip.harvestingStarId)&&
+            <Collector key={selectedShip.id} ship={selectedShip} bodies={bodies} notice={setNotice} refresh={refreshShips}/>}
           {['hovering', 'idle'].includes(selectedShip.status) &&
             !selectedShip.followShipId && selectedShip.claimRig &&
             !selectedShip.claimingTargetId &&
@@ -2407,36 +2374,7 @@ export function GalaxyMap() {
               {new Date(selectedShip.claimsAt).toLocaleTimeString('en-US')}
             </p>
           )}
-          {selectedShip.harvestingStarId && (
-            <button
-              type="button"
-              onClick={() =>
-                api
-                  .stopHarvest(selectedShip.id)
-                  .then(() => {
-                    setNotice(t.galaxy.harvestStopped);
-                    void refreshShips();
-                  })
-                  .catch((err: ApiError) =>
-                    setNotice(`${t.errors.generic} ${err.message ?? ''}`),
-                  )
-              }
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 8,
-                justifyContent: 'center',
-                background: 'var(--bg-overlay)',
-                color: 'var(--text-primary)',
-                border: '1px solid var(--stroke-subtle)',
-                borderRadius: 'var(--radius-button)',
-                padding: '8px 12px',
-                cursor: 'pointer',
-              }}
-            >
-              <Sun size={14} aria-hidden /> {t.galaxy.harvestStop}
-            </button>
-          )}
+
           {/* W9b : actifs de conversion des accessoires montés. */}
           {selectedShip.accessories
             .filter((a) => conversionOf(a))

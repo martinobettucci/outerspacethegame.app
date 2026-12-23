@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O2-19 | docs/FLIGHT.md §17 | docs/GAME_BOOK.md §21/§22 | docs/ANIMATION.md §2 | docs/DESIGN_SYSTEM_APP.md §14.34 | docs/DAT.md §14.16 | docs/MANUAL_PLAN.md §10.13 */
+import {prominence} from './prominence';
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
 import {orbitalPlatform} from './orbitalPlatform'
 /** @spec docs/BACKLOG.md#O1 | docs/ASSET_PIPELINE.md §10.5 | docs/DESIGN_SYSTEM_APP.md §14.7–§14.8 | docs/DESIGN_GUIDE.md §3.2-v2 | docs/MANUAL_PLAN.md §4 */
@@ -149,11 +151,14 @@ export function celestial(
       )
     : null;
   if (glow) root.add(glow);
+  const flares=star&&b.flaring?prominence(seed,b.starFuelType==='hot'||b.starFuelType==='cold'?b.starFuelType:'gas'):null;
+  if(flares){flares.root.scale.setScalar(radius);root.add(flares.root);}
   const inv = new T.Quaternion();
   return {
     root,
     radius,
     tick(camera: T.Camera, seconds: number, scale: number) {
+      flares?.tick(seconds,seconds===0,scale*radius);
       time.value = seconds;
       pixelRadius.value = scale * radius;
       glow?.quaternion.copy(camera.quaternion);

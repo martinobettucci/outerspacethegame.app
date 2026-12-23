@@ -1,3 +1,8 @@
+import {hullLoss} from '../observatory/materiel.js';
+import {display,stored} from '../observatory/clocks.js';
+import {transition} from '../observatory/journal.js';
+/** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
+import { loseOfficers } from '../observatory/business.js';
 /** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §4 | docs/DAT.md §14.9 | docs/DESIGN_SYSTEM_APP.md §14.24 | docs/MANUAL_PLAN.md §10.2 */
 import { settleClimate } from '../services/civilEngineering.js';
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.5 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
@@ -91,7 +96,7 @@ export async function damageHull(c: pg.PoolClient, shipId: string, remaining: nu
   );
 }
 
-export async function destroyShip(c: pg.PoolClient, ship: ShipRow, point: Vec2, nowMs: number,cause:'combat'|'nova'='combat') {
+export async function destroyShip(c: pg.PoolClient, ship: ShipRow, point: Vec2, nowMs: number,cause:'combat'|'nova'='combat',aggressor?:{ship:string,owner:string}) {
   if (ship.hull_category === 'personal') return;
   const { rows: stillHere } = await c.query('SELECT id FROM ships WHERE id=$1 FOR UPDATE', [ship.id]);
   if (!stillHere.length) return;
@@ -108,8 +113,9 @@ export async function destroyShip(c: pg.PoolClient, ship: ShipRow, point: Vec2, 
       detail: `${ship.name} was destroyed during the operation.`,
     });
   }
+  await hullLoss(c,ship,nowMs,cause)
   await separateHull(c, ship, point, nowMs);
-  await c.query("DELETE FROM npcs WHERE bound_host_type='ship' AND bound_host_id=$1", [ship.id]);
+  await loseOfficers(c,nowMs,'ship',ship.id,cause);
   await c.query(
     `DELETE FROM events WHERE processed_at IS NULL AND
        ((kind IN ('ship_arrival','ship_fuel_out','ship_retrieved','survival_low','survival_out',
@@ -123,8 +129,9 @@ export async function destroyShip(c: pg.PoolClient, ship: ShipRow, point: Vec2, 
   );
   // Freight, participants, holds, manual offers and onboard work orders
   // share this hull's lifetime through their DELETE CASCADE foreign keys.
+  if(ship.status==='warehoused')await transition(c,'storage',ship.id,nowMs,{active:false})
   await c.query('DELETE FROM ships WHERE id=$1', [ship.id]);
-  await depositJunkAt(c, point.x, point.y, debris, nowMs, cause==='nova'?ship.owner_id??null:null);
+  await depositJunkAt(c, point.x, point.y, debris, nowMs, cause==='nova'?ship.owner_id??null:null,aggressor);
   const supportWorld = ship.docked_body_id ?? ship.hover_body_id;
   if (supportWorld) await recomputePlanetRates(c, supportWorld, nowMs);
 }
@@ -143,10 +150,11 @@ export async function destroyBuilding(c: pg.PoolClient, id: string, point: Vec2,
   if (!building) return;
   if (building.key==='terraformer') await settleClimate(c,building.body_id,nowMs);
   if (['market','warehouse'].includes(building.key)) await voidExchangeBuilding(c, id, nowMs);
-  await c.query("DELETE FROM npcs WHERE bound_host_type='building' AND bound_host_id=$1", [id]);
+  await loseOfficers(c,nowMs,'building',id,'building');
   await closeProductionAt(c,id);
   await c.query("DELETE FROM events WHERE processed_at IS NULL AND kind='demolition_complete' AND payload->>'buildingId'=$1",[id]);
   await c.query('DELETE FROM buildings WHERE id=$1', [id]);
+  if(building.key==='warehouse'){await display(c,building.body_id,nowMs);await stored(c,nowMs,{world:building.body_id})}
   const definition = BUILDINGS[building.key as BuildingKey];
   let mass = physicalMass(definition?.placementCost);
   for (let level = 2; level <= building.level; level++) mass += physicalMass(definition?.levelUpCost[level - 2]);

@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O2-20 | docs/FLIGHT.md §18 | docs/GAME_BOOK.md §21/§22 | docs/ANIMATION.md §5 | docs/DESIGN_SYSTEM_APP.md §14.35 | docs/DAT.md §14.17 | docs/MANUAL_PLAN.md §10.14 | docs/AUDIO_PLAN.md §10 */
+import {starfallReports} from '../services/stellarReports.js'
 /** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–7 | docs/SCHEMA.md §078 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/DESIGN_SYSTEM_APP.md §14.30/14.33 | docs/MANUAL_PLAN.md §10.8/10.11 */
 import {registerFlightProgrammes} from './programmes.js';
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §6 | docs/FLIGHT.md §8/§9 | docs/DAT.md §14.11 | docs/DESIGN_SYSTEM_APP.md §14.27 | docs/MANUAL_PLAN.md §10.5 */
@@ -488,10 +490,12 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
     return visibleNews(deps.pool, player.id, deps.config.TIME_SCALE);
   });
 
-  app.get('/galaxy', async (req) => {
+  app.get('/galaxy', async (req,reply) => {
+    reply.header('Cache-Control','private, no-store');
     const player = await requirePlayer(req);
     return {
       bodies: await visibleBodies(deps.pool, player.id),
+      starfall:await starfallReports(deps.pool,player.id),
       junkFields: await visibleJunkFields(deps.pool, player.id, {
         baseSkyPc: BASE_SKY_PC,
         telescopePcPerLevel: TELESCOPE_SCOPE_PC_PER_LEVEL,

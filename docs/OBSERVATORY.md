@@ -115,3 +115,60 @@ opening-cohort experiments from the universe's historical observations.
 Exercise the intake, privacy constraints and output through an actual
 trade, production, storage interval, combat and government events as
 well as service-level tests.
+
+## 5. Reading a development report
+
+Revision 079.1 uses game milliseconds and a half-open observation
+window. Only the closing census may occupy the upper bound. The
+private command is described in README. In a historical demonstration
+the first recorded game date can precede the installation time. The
+duration and raw counts describe the available sample. Whole-window
+personnel and equipment estimates then explicitly have a coverage gap.
+A window beginning at installation can include a settling event even
+if it refers to an asset created earlier.
+
+1. M1 uses pools, escrow, warehouses, planetary and ship stores, with
+   residents from the same census query. Never interpolate a missing
+   count or divide by a zero starting ratio.
+2. M2 compares directed approaches with observed settlements. Use the
+   latest independent, direct exchange against fuel cells strictly
+   before departure. Use median rates for simultaneous prints. The
+   survival locker pools food types, so use the last observed direct
+   food rate for mixed rations. Costs include the amounts given in
+   trade, each tank actually drawn, transit rations and witnessed
+   loitering through the last receipt. Exclude an interruption to the
+   waiting clocks, an unpriced article, a mixed role, a change of
+   control, a missing destination or the absence of a comparable route.
+   A gate breaks the approach. A confirmed sole aggressor collecting
+   its own single-source wreck may count the recovery. Mixing wrecks
+   cannot assign all the junk to that aggressor. A confirmed attack
+   without a recovery can count as zero on the next departure. A
+   boarding with an unpriced captured ship is not a measured profit.
+   This is the observed contribution from an approach, before fixed
+   costs. It cannot establish the return on a fleet without observations
+   of both roles in the same corridors.
+3. M3 sums concurrent refinery time only during actual work on a
+   habitat. Distinguish that sum from elapsed construction time and
+   from the union of active periods. The cohort uses empire size at
+   launch. Earlier instalments establish the origin of a project, but
+   do not count as deliveries made in a later window.
+4. M4 keeps prices from fixed settlements separately. Count only sold
+   timed lots with one distinct bidder in the reserve-rate denominator.
+5. M5 uses eligible article-time on display or held for a sale. Record
+   time outside the observed eligible interval and the disposition at
+   closure. Distinguish restitution before a plunder draw from a refund.
+6. M6 distinguishes all fittings, weapon-foundry output, voluntary
+   dismantling and physical losses. M7 takes the first committed force
+   at an engagement, including fitted equipment with known build costs
+   and actual defending units. The basis on both sides is replacement
+   value at known exchange rates in millionths of a fuel-cell tonne.
+   Keep raids without a fortified line separate.
+7. M8 values commissions, margins and the materials of six heavy
+   turrets separately. The owner’s receipts require exchange rates
+   available before that transaction. Never expose a port identifier.
+8. M9 counts openings, deaths and appointments separately. M10
+   integrates allied custody over physically occupied ship-time.
+   M11 groups both sides of actual trades and removes individual
+   identifiers before grouping articles. M12 uses appointments, not
+   the current set of governors. A majority of one appointment is
+   observable and provides no evidence of a stable preference.

@@ -1,3 +1,6 @@
+/** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
+import { observe } from '../observatory/journal.js';
+import {waitingCost} from '../observatory/business.js'
 /** @spec docs/BACKLOG.md#O2-16 | docs/FLIGHT.md §15 | docs/DESIGN_SYSTEM_APP.md §14.31 | docs/MANUAL_PLAN.md §10.9 | docs/OVERHAUL.md §O6.16 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.2–§O6.5 | docs/DAT.md §14 | docs/GAME_BOOK.md §15/§22 | docs/DESIGN_GUIDE.md §1/§3.2/§10.4 */
 import {config} from '../config.js';
@@ -77,6 +80,7 @@ export async function depositJunkAt(
   tons: number,
   nowMs: number,
   createdBy: string | null,
+  source?:{ship:string,owner:string}|null,
 ): Promise<void> {
   if (tons <= 0) return;
   const cellX = junkCellOf(x);
@@ -96,6 +100,8 @@ export async function depositJunkAt(
        WHERE id = $1`,
       [rows[0].id, current + tons, nowMs],
     );
+    await observe(client,'piracy',null,nowMs,{kind:'merge',field:rows[0].id})
+    if(source)await observe(client,'piracy',null,nowMs,{kind:'unresolved',...source})
   } else {
     const { rows: inserted } = await client.query(
       `INSERT INTO junk_fields (cell_x, cell_y, x, y, amount_t, as_of, created_by)
@@ -111,6 +117,7 @@ export async function depositJunkAt(
       ],
     );
     const debris = inserted[0];
+    if(source)await observe(client,'piracy','wreck:'+debris.id,nowMs,{kind:'wreck',field:debris.id,...source,wait:await waitingCost(client,source.ship,nowMs)})
     await registerDebris(client, { id: debris.id, x: Number(debris.x), y: Number(debris.y) }, nowMs);
   }
 }
@@ -286,6 +293,7 @@ export async function collectJunk(
       throw new CommandError('not_available', 'Soute pleine — aucun conteneur libre');
     }
     cargo.junk = Number(cargo.junk ?? 0) + scoop;
+    await observe(client,'piracy',null,nowMs,{kind:'recovered',wait:await waitingCost(client,shipId,nowMs),field:field.id,ship:shipId,owner:playerId,collected:{junk:scoop}})
     await client.query(
       `UPDATE ships SET cargo = $2, last_junk_scoop = to_timestamp($3 / 1000.0)
        WHERE id = $1`,

@@ -1,3 +1,6 @@
+import {observe} from '../observatory/journal.js';
+/** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
+import { stored,display } from '../observatory/clocks.js';
 /** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §4 | docs/DAT.md §14.9 | docs/DESIGN_SYSTEM_APP.md §14.24 | docs/MANUAL_PLAN.md §10.2 */
 import { settleClimate } from '../services/civilEngineering.js';
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §3/§5/§9–10 | docs/COMBAT.md §9 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §5/§6 */
@@ -19,6 +22,7 @@ async function plunderStock(c: pg.PoolClient, hold: Hold, nowMs: number) {
   const { rows } = await c.query(
     'SELECT * FROM planet_stock WHERE body_id=$1 ORDER BY resource FOR UPDATE', [hold.body_id],
   );
+  const retained:Record<string,number>={}
   let keptT = 0;
   let returnedT = 0;
   for (const stock of rows) {
@@ -27,6 +31,7 @@ async function plunderStock(c: pg.PoolClient, hold: Hold, nowMs: number) {
     }, nowMs, config.TIME_SCALE, { min: 0 });
     const kept = total * COMBAT.plunderFraction;
     const returned = total - kept;
+    if(kept>0)retained[stock.resource]=kept
     keptT += kept;
     returnedT += returned;
     await c.query(
@@ -38,7 +43,7 @@ async function plunderStock(c: pg.PoolClient, hold: Hold, nowMs: number) {
         { resource: stock.resource, tons: returned }, 'plunder', nowMs);
     }
   }
-  return { keptT, returnedT };
+  return { keptT, returnedT,retained };
 }
 
 /** Warehoused units and articles share one census budget. In particular
@@ -117,10 +122,12 @@ export async function conquer(c: pg.PoolClient, hold: Hold, worldName: string, n
      UNION SELECT owner_id FROM ships WHERE docked_body_id=$1 AND status='warehoused'`,
     [hold.body_id],
   );
-  await voidExchangeAtPlanet(c, hold.body_id, nowMs, { nextOwner: hold.owner_id });
+  await voidExchangeAtPlanet(c, hold.body_id, nowMs, { nextOwner: hold.owner_id, plunder:true });
   const stock = await plunderStock(c, hold, nowMs);
   const articles = await plunderReserves(c, hold, nowMs);
   const captured = await transferHosts(c, hold);
+  await observe(c,'piracy','award:'+hold.id,nowMs,{kind:'conquest',operation:hold.id,ship:hold.actor_id,world:hold.body_id,
+    owner:hold.owner_id,collected:stock.retained,items:articles.seized,hulls:captured})
   // Preserve demographics, colony grants, starter origin, technology,
   // deposits and production queues. Diplomacy revokes the old mandates.
   await c.query(
@@ -132,6 +139,8 @@ export async function conquer(c: pg.PoolClient, hold: Hold, worldName: string, n
        ORDER BY id FOR UPDATE`, [hold.defender_id, hold.body_id],
   );
   for (const ship of displaced) await rebaseShipDrain(c, ship, nowMs, 'tank');
+  await stored(c,nowMs,{world:hold.body_id})
+  await display(c,hold.body_id,nowMs)
   await recomputePlanetRates(c, hold.body_id, nowMs);
   await reportCombat(c, [hold.owner_id, hold.defender_id], {
     incident: hold.id, when: nowMs, kind: 'occupy', title: `Control transferred · ${worldName}`,

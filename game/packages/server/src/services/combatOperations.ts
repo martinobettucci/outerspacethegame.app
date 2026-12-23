@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
+import { observe } from '../observatory/journal.js';
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §2–5/§9 | docs/FLIGHT.md §14 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §7 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §1/§3/§5 | docs/DESIGN_GUIDE.md §6/§9.2/§10.3 | docs/MANUAL_PLAN.md §6 */
 import {
@@ -199,6 +201,7 @@ export async function operationOrder(c: pg.PoolClient, playerId: string, order: 
   );
   const id = rows[0].id;
   await enqueue(c, 'combat_operation', new Date(due), { id });
+  await observe(c,'piracy','start:'+id,nowMs,{kind:'order',action:order.action,ship:actor.id,owner:playerId,operation:id,world:bodyId})
   await reportCombat(c, [playerId, defender], {
     incident: id, when: nowMs, kind: order.action,
     title: `${targetId ? 'Boarding' : 'Force landing'} · ${destination}`,
@@ -213,6 +216,8 @@ async function boardShip(c: pg.PoolClient, hold: Hold, target: Fighter, nowMs: n
        WHERE id=$1 AND owner_id=$3 RETURNING *`, [target.id, hold.owner_id, hold.defender_id],
   );
   if (!rows[0]) throw new CommandError('not_available', 'Ownership changed.');
+  await observe(c,'piracy','award:'+hold.id,nowMs,{kind:'capture',operation:hold.id,ship:hold.actor_id,owner:hold.owner_id,
+    collected:target.row.cargo??{},items:(target.row.item_cargo??[]).length,unit:target.row.hull_category})
   await c.query("UPDATE npcs SET owner_id=$2 WHERE bound_host_type='ship' AND bound_host_id=$1",
     [target.id, hold.owner_id]);
   await c.query(

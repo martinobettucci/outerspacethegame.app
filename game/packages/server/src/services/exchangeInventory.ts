@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
+import { display,stored } from '../observatory/clocks.js';
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1–§5 | docs/DESIGN_GUIDE.md §4.1, §6, §11.3–§12 */
 import {
   ALL_TECH_KEYS, AUCTION_RELIST_HOURS, BUILDINGS, FREE_GROUND_BUFFER, GEAR, HULLS,
@@ -172,6 +174,8 @@ export function assignDisplay(
     await ensureRoom(c, world.id, input.warehouseId, dest?.level ?? 0, asset.size ?? 'items');
     const table = input.kind === 'item' ? 'planet_items' : input.kind === 'unit' ? 'ground_units' : 'ships';
     await c.query(`UPDATE ${table} SET warehouse_id=$2 WHERE id=$1`, [input.assetId, input.warehouseId]);
+    if(input.kind==='item')await display(c,world.id,nowMs)
+    if(input.kind==='ship')await stored(c,nowMs,{vessel:input.assetId})
     return { public: dest?.public ?? false };
   });
 }
@@ -334,6 +338,7 @@ export async function transferStoredVehicle(
       [assetId, bodyId, seller, buyer],
     );
     if (!rowCount) unavailable('That vessel is no longer in storage.');
+    await stored(c,nowMs,{vessel:assetId})
   } else {
     const { rowCount } = await c.query(
       `UPDATE ground_units SET owner_id=$4,posture='respond',priority='focus'

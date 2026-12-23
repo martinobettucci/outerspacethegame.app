@@ -1,3 +1,6 @@
+/** @spec docs/BACKLOG.md#O2-19 | docs/FLIGHT.md §17 | docs/GAME_BOOK.md §21/§22 | docs/ANIMATION.md §2 | docs/DESIGN_SYSTEM_APP.md §14.34 | docs/DAT.md §14.16 | docs/MANUAL_PLAN.md §10.13 */
+import {SolarApproach} from './SolarApproach';
+import {collectorFix,WORK_DEFAULT} from './solarFix';
 /** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–7 | docs/SCHEMA.md §078 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/DESIGN_SYSTEM_APP.md §14.30/14.33 | docs/MANUAL_PLAN.md §10.8/10.11 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §12/§13 | docs/GAME_BOOK.md §6/22 | docs/DESIGN_GUIDE.md §3.5/8.8/10.4 | docs/DESIGN_SYSTEM_APP.md §14.13/14.28–14.29 | docs/MANUAL_PLAN.md §10.7 | docs/OVERHAUL.md §O6.16 */
 import {pressure} from './recovery'
@@ -58,7 +61,7 @@ export function flightReading(s: ShipView, bodies: GalaxyBody[], portStock = 0, 
 export function CourseReview({
   ship,
   fleet,
-  target,
+  target:chosen,
   expired,
   activeGate=false,
   bodies,
@@ -71,7 +74,7 @@ export function CourseReview({
   expired?: boolean;
   activeGate?:boolean;
   bodies: GalaxyBody[];
-  launch: () => Promise<void>;
+  launch: (target:CourseTarget) => Promise<void>;
   back: () => void;
 }) {
   const [busy, setBusy] = useState(false);
@@ -79,10 +82,15 @@ export function CourseReview({
   const focus = useDialogFocus(() => {
     if (!busy) back();
   });
-  const body = bodies.find((b) => b.id === target.id);
+  const source=bodies.find(b=>b.id===chosen.id)
+  const [radius,setRadius]=useState<number>(WORK_DEFAULT)
+  const [working,setWorking]=useState(false)
+  const star=source?.bodyType==='star' && ship.harvestRig?source:null
+  const target:CourseTarget=working && star?collectorFix(ship,star,radius):chosen
+  const body=target.id?source:undefined
   const [start] = useState(() => ({ x: ship.x, y: ship.y, host: ship.followShipId }));
   const changedOrigin = start.host !== ship.followShipId || (!start.host && !samePosition(ship, start));
-  const changedTarget = !!target.id && (!body || !samePosition(target, body));
+  const changedTarget = !!chosen.id && (!source || !samePosition(chosen, source) || (working&&!star));
   const guests = fleet.filter((o) => o.followShipId === ship.id);
   const escorts = guests.filter((s) => s.status === 'hovering').length;
   const passengers = guests.filter((s) => s.settlers > 0);
@@ -181,6 +189,7 @@ export function CourseReview({
           </div>
           <img src={hullPortrait(ship)} width="137" height="88" alt="" />
         </header>
+        {star && <SolarApproach star={star} ship={ship} working={working} busy={busy} radius={radius} onMode={setWorking} onSet={setRadius}/>}
         <div className="course-console" data-powered={leg.capacity > 0}>
           <dl>
             <dt>
@@ -360,7 +369,7 @@ export function CourseReview({
             onClick={() => {
               if (busy || blocked) return;
               setBusy(true);
-              void launch();
+              void launch(target);
             }}
           >
             {busy ? 'Transmitting…' : 'Launch'} <ArrowRight size={16} />

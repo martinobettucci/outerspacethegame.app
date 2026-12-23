@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
+import { bargain } from '../observatory/business.js';
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §3/§5/§9–10 | docs/COMBAT.md §9 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §5/§6 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
 import { fillReserve, requireSupplyLine } from './lifeSupport.js';
@@ -290,12 +292,14 @@ export function executeInnateTrade(
     await writeHold(c, ship);
     await recordExchange(c, player, world.owner_id, paidT, buyT, nowMs);
     await moveStock(c, bodyId, { [offer.want]: paidT, [offer.sell]: -buyT }, nowMs);
-    await c.query(
+    const {rows:[sale]} = await c.query(
       `INSERT INTO trades(market_building_id,body_id,trader,slot_index,gave_resource,gave_t,
                            got_resource,got_t,created_at)
-       VALUES(NULL,$1,$2,-1,$3,$4,$5,$6,$7)`,
+       VALUES(NULL,$1,$2,-1,$3,$4,$5,$6,$7) RETURNING id`,
       [bodyId, player, offer.want, paidT, offer.sell, buyT, new Date(nowMs)],
     );
+    await bargain(c,nowMs,{id:String(sale.id),trader:player,owner:world.owner_id,world:bodyId,ship:ship.id,channel:'innate_hospitality',
+   give:offer.want,take:offer.sell,given:paidT,taken:buyT,fee:0});
     return { boughtT: buyT, paidT, paidResource: offer.want as ResourceId,...(delivery?{delivery}:{}) };
   });
 }

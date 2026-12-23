@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
+import { loseOfficers } from '../observatory/business.js';
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.5 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
 import type pg from 'pg';
 import {
@@ -41,7 +43,7 @@ export async function leaveWreck(
   // Subsequent recovery must not resurrect the leg or the resources
   // already spent. Other typed tanks and any spare oxygen stay aboard.
   await separateHull(client, ship, point, nowMs);
-  await client.query(`DELETE FROM npcs WHERE bound_host_type = 'ship' AND bound_host_id = $1`, [shipId]);
+  await loseOfficers(client,nowMs,'ship',shipId,'life_support');
   await client.query(
     `UPDATE ships SET status='derelict',owner_id=NULL,auto_trade='[]',
         x=$3,y=$4,origin_x=NULL,origin_y=NULL,dest_x=NULL,dest_y=NULL,

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1–§6 | docs/DESIGN_GUIDE.md §3.3b, §6, §7, §11, §18 */
 import {
@@ -236,15 +237,14 @@ export async function marketModifiers(c: Reader, bodyId: string, ownerId: string
   };
 }
 
-export async function exchangeEscrowBundles(c: Reader): Promise<ResourceBundle[]> {
-  const { rows } = await c.query(
-    `SELECT resource,sum(tons) AS amount FROM (
+export const ESCROW_BUNDLES_SQL=`SELECT resource,sum(tons) AS amount FROM (
        SELECT resource, tons FROM exchange_claims WHERE collected_at IS NULL AND resource IS NOT NULL
        UNION ALL
        SELECT l.resource, b.max_t FROM exchange_bids b JOIN exchange_listings l ON l.id=b.listing_id
        WHERE l.status='open'
-     ) AS custody GROUP BY resource`,
-  );
+     ) AS custody GROUP BY resource`;
+export async function exchangeEscrowBundles(c: Reader): Promise<ResourceBundle[]> {
+  const { rows } = await c.query(ESCROW_BUNDLES_SQL);
   return rows.map((row) => ({ [row.resource]: Number(row.amount) }));
 }
 

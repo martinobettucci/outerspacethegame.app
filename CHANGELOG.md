@@ -2,6 +2,20 @@
 
 ## [Non publié]
 
+### Collecte solaire et fin de vie des étoiles (2026-12-23)
+
+- Choisissez la distance de travail avant le départ. Comparez la durée
+  de vol, l’usure de la coque et le débit que le réservoir peut recevoir.
+  Le collecteur s’arrête à plein. Vous pouvez aussi le rentrer en vol
+  stationnaire pour quitter la zone.
+- Le contact stellaire signale les éruptions. Si votre flotte ou votre
+  colonie subit une perte dans la zone, le rapport de Défense conserve
+  le bilan personnel. Le mode mouvement réduit garde le bilan à l’écran.
+- Un entrepôt détruit emporte les coques qui y sont réellement garées,
+  y compris les invitées. Les remboursements et les biens déjà acquis
+  restent disponibles au guichet des créances. La navette personnelle
+  survit et peut repartir.
+
 ### Programmes de vol et ravitaillement (2026-12-23)
 
 - Dans la flotte, choisissez un vaisseau, prenez les commandes et ouvrez

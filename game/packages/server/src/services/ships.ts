@@ -1,3 +1,6 @@
+import {observe} from '../observatory/journal.js';
+/** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
+import { stored } from '../observatory/clocks.js';
 /** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–7 | docs/SCHEMA.md §078 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/DESIGN_SYSTEM_APP.md §14.30/14.33 | docs/MANUAL_PLAN.md §10.8/10.11 */
 import { manualService, leaveProgramme } from './flightCustody.js';
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §6 | docs/FLIGHT.md §8/§9 | docs/DAT.md §14.11 | docs/DESIGN_SYSTEM_APP.md §14.27 | docs/MANUAL_PLAN.md §10.5 */
@@ -783,6 +786,7 @@ export async function dispatchFlight(
       );
     }
   }
+  const expenses:Record<string,number>={}
   let fuelBurned = 0;
   if (stats.burnPerPc > 0) {
     const needed = distance * stats.burnPerPc; // matrice 1.0 [TUNE-v1]
@@ -861,6 +865,7 @@ export async function dispatchFlight(
       const take = Math.min(fuelObj[t] ?? 0, toBurn);
       if (take > 0) {
         fuelObj[t] = (fuelObj[t] ?? 0) - take;
+        expenses['fuel_'+t]=(expenses['fuel_'+t]??0)+take;
         toBurn -= take;
       }
     }
@@ -916,8 +921,13 @@ export async function dispatchFlight(
   // Horloge de survie : l'équipage mange AUSSI en transit (GB §6 — le
   // vol a une horloge de mort ; le fuel, lui, est pré-brûlé v1).
   const moving = { ...ship, status: 'transit' };
-  await rebaseShipSurvival(client, moving, nowMs);
-  await enqueue(client, 'ship_arrival', arrivesAt, { shipId });
+  const stores=await rebaseShipSurvival(client, moving, nowMs);
+  const receipt=await enqueue(client, 'ship_arrival', arrivesAt, { shipId });
+  if(!['personal','probe'].includes(ship.hull_category)){
+   await observe(client,'voyage','depart:'+receipt,nowMs,{kind:'depart',ship:shipId,owner:playerId,trip:String(receipt),
+    from:ship.docked_body_id??ship.hover_body_id??null,to:destBodyId,
+    spent:expenses,stores,escorts:followers.length})
+  }
   if (mode === 'survival') await leaveProgramme(client, shipId);
   return { arrivesAt, fuelBurned, distancePc: distance };
 }
@@ -2451,6 +2461,7 @@ export async function warehouseShip(
          warehouse_id=$2, guest_parked=$3 WHERE id=$1`,
       [shipId, warehouseId, guest],
     );
+    await stored(client,nowMs,{vessel:shipId})
     await rebaseShipDrain(client, { ...ship, status: 'warehoused' }, nowMs, 'none');
     await recomputePlanetRates(client, ship.docked_body_id, nowMs);
     await client.query('COMMIT');

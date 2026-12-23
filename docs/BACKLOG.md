@@ -83,7 +83,7 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O2-15"></a>
 - [x] O2.15 · Ship instructions and the policy clock under FLEET_INSTRUCTIONS §§1–3, GAME_BOOK §15, DESIGN_SYSTEM_APP §14.30, DAT §14.12, MANUAL_PLAN §10.8.
 <a id="O6-17"></a>
-- [~] O6.17 · Campaign indicators M1–M12 under OBSERVATORY §§1–4, SCHEMA §079, BALANCE_LOG, DESIGN_GUIDE §19 and DAT §§14.12,14.15.
+- [x] O6.17 · Campaign indicators M1–M12 under OBSERVATORY §§1–4, SCHEMA §079, BALANCE_LOG, DESIGN_GUIDE §19 and DAT §§14.12,14.15.
 <a id="O1-30"></a>
 - [x] O1.30 · First-hour instruments under FIRST_HOUR §§1–2, DESIGN_GUIDE §17, DESIGN_SYSTEM_APP §14.30, MANUAL_PLAN §10.8 and DAT §14.12.
 
@@ -94,13 +94,13 @@ and W/R rows remain the inventory for individual mechanics.
 - [x] O2.17 · Signed strategies, intermediate gates, service receipts, wake and ownership under FLEET_INSTRUCTIONS §§4–8.1, GAME_BOOK §15, DESIGN_GUIDE §17, SCHEMA §078, DAT §14.14, DESIGN_SYSTEM_APP §14.33, MANUAL_PLAN §10.11.
 
 <a id="O2-18"></a>
-- [~] O2.18 · Physical stores and people inside a supernova under FLIGHT §16, GAME_BOOK §§16,21–22, EXCHANGE §§4–6, OBSERVATORY §4 and MANUAL_PLAN §10.12.
+- [x] O2.18 · Physical stores and people inside a supernova under FLIGHT §16, GAME_BOOK §§16,21–22, EXCHANGE §§4–6, OBSERVATORY §4 and MANUAL_PLAN §10.12.
 
 <a id="O2-19"></a>
-- [~] O2.19 · Stellar working distance and warnings under FLIGHT §17, GAME_BOOK §22, DAT §14.16, ANIMATION §2, DESIGN_SYSTEM_APP §14.34 and MANUAL_PLAN §10.13.
+- [x] O2.19 · Stellar working distance and warnings under FLIGHT §17, GAME_BOOK §22, DAT §14.16, ANIMATION §2, DESIGN_SYSTEM_APP §14.34 and MANUAL_PLAN §10.13.
 
 <a id="O2-20"></a>
-- [~] O2.20 · Confirmed Starfall under FLIGHT §18, GAME_BOOK §22, DAT §14.17, ANIMATION §5, DESIGN_SYSTEM_APP §14.35, AUDIO_PLAN §10 and MANUAL_PLAN §10.14.
+- [x] O2.20 · Confirmed Starfall under FLIGHT §18, GAME_BOOK §22, DAT §14.17, ANIMATION §5, DESIGN_SYSTEM_APP §14.35, AUDIO_PLAN §10 and MANUAL_PLAN §10.14.
 
 <a id="O6-18"></a>
 - [x] O6.18 · Proposed mixed-crew supply study under OVERHAUL §O6.18, GAME_BIBLE §3, GAME_BOOK §12, DESIGN_GUIDE §4.2 and BALANCE_LOG round 17.

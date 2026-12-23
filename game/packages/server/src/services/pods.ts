@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
+import { observe } from '../observatory/journal.js';
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P4 “Recruitment pods”; docs/GAME_BOOK.md §12/§13/§19; docs/DESIGN_GUIDE.md §11.4. */
 /**
  * Pods de recrutement (GB §12/§13, DG §11.4) — le puits de ressources
@@ -232,6 +234,7 @@ export async function openPod(
        VALUES ($1, $2, $3, $4, to_timestamp($5 / 1000.0))`,
       [playerId, resource, price, npcRows[0].id, nowMs],
     );
+    await observe(client,'personnel','pod:'+npcRows[0].id,nowMs,{kind:'pod',resource,tons:price});
     await client.query('COMMIT');
     return {
       npc: {

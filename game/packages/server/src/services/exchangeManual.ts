@@ -1,3 +1,6 @@
+import {display} from '../observatory/clocks.js';
+/** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
+import { bargain } from '../observatory/business.js';
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1–§2/§4.1 | docs/GAME_BOOK.md §9 | docs/DESIGN_GUIDE.md §6 */
 import {
   EXCHANGE_MAX_RECENT, GEAR, MANUAL_OFFER_DAILY_MAX, canOpenOffer,
@@ -190,6 +193,7 @@ async function settleProposal(
       'DELETE FROM planet_items WHERE id=$1 AND body_id=$2 AND item_key=$3', [get.id, world.id, get.key],
     );
     if (!rowCount) unavailable('The displayed gear is no longer here.');
+    await display(c,world.id,nowMs)
     ids.push(get.id ?? null);
     ship.item_cargo = [...(ship.item_cargo ?? []), get.key];
   } else {
@@ -201,12 +205,14 @@ async function settleProposal(
   if (Object.keys(delta).length) await moveStock(c, world.id, delta, nowMs);
   await writeHold(c, ship);
   await recordExchange(c, offer.buyer_id, world.owner_id, weight(give), weight(get), nowMs);
-  await c.query(
+  const {rows:[sale]} = await c.query(
     `INSERT INTO trades(market_building_id,body_id,trader,slot_index,gave_resource,gave_t,
                          got_resource,got_t,created_at)
-     VALUES(NULL,$1,$2,-2,$3,$4,$5,$6,$7)`,
+     VALUES(NULL,$1,$2,-2,$3,$4,$5,$6,$7) RETURNING id`,
     [world.id, offer.buyer_id, identity(give), amount(give), identity(get), amount(get), new Date(nowMs)],
   );
+    await bargain(c,nowMs,{id:String(sale.id),trader:offer.buyer_id,owner:world.owner_id,world:world.id,ship:ship.id,channel:'manual',
+   give:identity(give),take:identity(get),given:amount(give),taken:amount(get),fee:0});
 }
 
 export async function answerProposal(

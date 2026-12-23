@@ -1232,3 +1232,33 @@ All six study suites passed with 113 tests.
 The isolated report was also operated with Tab, arrow keys, End and
 mouse at 1366 and 360 pixels. The study is deliberately absent from
 the application entry point and database.
+
+## Round 19 — the first longitudinal campaign readings
+
+Development, 2026-12-23. Local reader 079.1, one database per career.
+The historical stage in these demonstrations precedes installation
+of the observer. Therefore the following are measurements of the
+recorded samples, without a population-wide coverage claim.
+
+| Sample | Observation | Interpretation |
+|---|---|---|
+| M1, Ryne Alpha, ×2400 | 1,371 census readings. From 350 residents and no fuel cells to 714.132 and 123.2447013918 cell tonnes | No finite relative change from zero. The public census still contains no private sources. |
+| M2, M8, Zemi, ×1440 | One directed approach with a service stop. Seven hub receipts, seven missing independent conversion bases | Exclude the interrupted approach. No priced net income, piracy ratio or estimate of turret recovery time follows from this visit. |
+| M3, Rysh, ×3600 | 24 paid deliveries. One habitat launched after 5,253.00675 days, including 1,840.875 operating refinery-days | 0.35044 active refineries on average. Two worlds at launch fall outside the 3–5 group. Actual production time greatly exceeds the 100–200 hypothesis, even without counting the final wait as refinery work. |
+| M4, M5, Zemi | One fixed sale at 0.5 ore and one successful, single-bidder auction at its reserve. Two closed listings. 1.0123333 escrow days out of 2.8912333 article-days for three physical articles | 35.014% in escrow. An earlier visit measured 34.825%. The market is a small example with a player-set closing time. Do not extrapolate its rates. |
+| M6, physical stores | A private integration scenario lost three distinct attached or carried fittings and a displayed article exactly once. Voluntary dismantling is separate | A forced integration loss verifies classification. It does not measure market turnover. |
+| M7, ground assault, ×400 | One unfortified assault, 25 hits. Three personnel losses, two openings in the recorded history | No defender expenditure ratio can be inferred for a fortification. The real repair after reconnect restores the target. |
+| M9, M12, Ornev, ×2400 | In the post-installation window two paid pods and one permanent appointment. One Mercantile out of one | A majority in one visit does not establish a dominant archetype. The same appointment appeared in the broadcast. |
+| M10, Ryne Alpha | 0.791667 occupied ship-days, none on allied berths | The zero share has one ship in its denominator. A separate PostgreSQL test changes status in a clipped window, yielding exactly 10/29. |
+| M11, Zemi | Seven signed trades grouped into six lines with known units, both sides present | Do not merge the fixed sale or the auction into the barter count. |
+
+An artificial matched route in the pure calculator has 10 versus
+4 cell tonnes per day, giving 2.5. Adding an uncollected wreck, a
+day of observed loitering and an unmeasurable delay yields 8/2 versus
+7/3, hence 12/7. The unmeasurable delay drops out explicitly. This
+tests arithmetic only. The live M2 ratio remains unmeasured.
+
+Do not change combat rewards, governor probabilities or premium
+quality on these sample sizes. The refinery line merits a second
+cohort with at least three established worlds and an audit of which
+bills bind before any change to the late-game bill.

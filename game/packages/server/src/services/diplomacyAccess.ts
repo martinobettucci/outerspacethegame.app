@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
+import { stored } from '../observatory/clocks.js';
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §2–4/§9 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §3–§5 | docs/DESIGN_GUIDE.md §4.1/§6/§8.6/§9.4. */
 import type pg from 'pg';
@@ -138,6 +140,7 @@ export async function refreshDiplomaticRights(
 ) {
   const { refreshAllyUnits } = await import('./combatGround.js');
   await refreshAllyUnits(client, nowMs);
+  await stored(client,nowMs,{players})
   const { rows } = await client.query(
     `SELECT DISTINCT b.id FROM bodies b JOIN ships s ON s.docked_body_id=b.id
         WHERE s.status='docked' AND s.owner_id <> b.owner_id

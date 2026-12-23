@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
+import { transition } from '../observatory/journal.js';
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
 import type pg from 'pg';
 import {
@@ -178,7 +180,9 @@ export function deliverHabitat(
       ],
     );
     await recomputePlanetRates(c, world, at);
-    return project(c, world);
+    const updated=await project(c,world);
+    if(updated.id)await transition(c,'assembly',updated.id,at,{active:true,empire:player,world,revision:next.revision,delivery:{steel,cells,crystal,cores},initial:!hull.id})
+    return updated;
   });
 }
 
@@ -295,6 +299,7 @@ export function launchHabitat(
         "UPDATE bodies SET config=coalesce(config,'{}'::jsonb)||jsonb_build_object('orbital_revision',$2::int) WHERE id=$1",
         [world, hull.revision + 1],
       );
+      await transition(c,'assembly',hull.id,at,{active:false,deployed:true,empire:player,world})
       await c.query('DELETE FROM orbital_projects WHERE id=$1', [hull.id]);
       await recomputePlanetRates(c, world, at);
       await recomputePlanetRates(c, habitatId, at);

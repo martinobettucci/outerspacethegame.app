@@ -1,3 +1,13 @@
+/** @spec docs/BACKLOG.md#O2-20 | docs/FLIGHT.md §18 | docs/GAME_BOOK.md §21/§22 | docs/ANIMATION.md §5 | docs/DESIGN_SYSTEM_APP.md §14.35 | docs/DAT.md §14.17 | docs/MANUAL_PLAN.md §10.14 | docs/AUDIO_PLAN.md §10 */
+import {DamageList} from '../services/stellarReports.js'
+import {article} from '../observatory/materiel.js';
+/** @spec docs/BACKLOG.md#O2-18 | docs/FLIGHT.md §16 | docs/GAME_BOOK.md §16/§21/§22 | docs/EXCHANGE.md §4–6 | docs/OBSERVATORY.md §4 | docs/MANUAL_PLAN.md §10.12 */
+import {evacuateStores,foundingBoundary} from '../services/stellarLoss.js';
+import {stored} from '../observatory/clocks.js';
+import {observe,transition} from '../observatory/journal.js';
+/** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
+import { loseOfficers } from '../observatory/business.js';
+import {collectCensus} from '../observatory/census.js';
 /** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–7 | docs/SCHEMA.md §078 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/DESIGN_SYSTEM_APP.md §14.30/14.33 | docs/MANUAL_PLAN.md §10.8/10.11 */
 import {fleetInstruction} from '../services/flightProgrammes.js';
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §6 | docs/FLIGHT.md §8/§9 | docs/DAT.md §14.11 | docs/DESIGN_SYSTEM_APP.md §14.27 | docs/MANUAL_PLAN.md §10.5 */
@@ -29,7 +39,7 @@ import { combatHandlers } from './combat.js';
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §4.1/8.1 | docs/MASTER_PLAN.md §W9a */
 import { carrierItemSpace, groundItemSpace } from '../services/itemStorage.js';
 import { addStoredItem } from '../services/exchangeManifest.js';
-import { onExchangeClose, exchangeEscrowBundles, voidExchangeAtPlanet, voidExchangeBuilding } from '../services/exchange.js';
+import { onExchangeClose, voidExchangeAtPlanet, voidExchangeBuilding } from '../services/exchange.js';
 /** @spec docs/BACKLOG.md#O3 | docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/EXCHANGE.md §1–§6 | docs/DIPLOMACY.md §1–§6 | docs/DAT.md §13 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P1 “Deterministic sim core” and implemented §P2–§P4 event-backed units; docs/MASTER_PLAN.md §W8; docs/GAME_BOOK.md §10/§15; docs/DESIGN_GUIDE.md §1/§3.2-v2. */
 /**
@@ -67,7 +77,6 @@ import {
   illnessDeathsPerDay,
   SHIELD_KINDS,
   illnessDeltaV2,
-  isAmmSlot,
   normalizeDemographicCounters,
   overcapDeathsPerDay,
   populationLimit,
@@ -85,7 +94,6 @@ import {
 } from '@atg/shared';
 import type pg from 'pg';
 import { config } from '../config.js';
-import { aggregateCensus } from './census.js';
 import { enqueue, type EventHandler, type GameEvent } from './events.js';
 import { crossingTime,gameDaysToRealMs, whenReaches } from './lazy.js';
 import { recomputePlanetRates } from './rebase.js';
@@ -252,6 +260,7 @@ export const itemFabricated: EventHandler = async (client, event) => {
     const items = {
       ...((rows[0].crusader_items ?? {}) as Record<string, number>),
     };
+    await article(client,event.dueAt.getTime(),event.id,'produced',itemKey)
     items[itemKey] = (items[itemKey] ?? 0) + 1;
     await client.query(`UPDATE ships SET crusader_items = $2 WHERE id = $1`, [
       shipId,
@@ -260,6 +269,7 @@ export const itemFabricated: EventHandler = async (client, event) => {
     return;
   }
   if (!bodyId||!await producerExists(client,event.payload,bodyId)) return;
+  await article(client,event.dueAt.getTime(),event.id,'produced',itemKey)
   await client.query(
     `INSERT INTO planet_items (body_id, item_key) VALUES ($1, $2)`,
     [bodyId, itemKey],
@@ -312,6 +322,8 @@ export const itemInstalled: EventHandler = async (client, event) => {
     );
   } else {
     const upgrades = { ...(ship.upgrades ?? {}) } as Record<string, number>;
+    const removed=upgrades[def.slot]
+    if(removed!==undefined && removed>=2)await article(client,event.dueAt.getTime(),'replacement:'+event.id,'dismantled',def.slot+'_l'+removed,1,'replacement')
     upgrades[def.slot] = def.level ?? 2;
     await client.query(
       `UPDATE ships SET upgrades = $2,
@@ -790,6 +802,7 @@ export const demolitionComplete: EventHandler = async (client, event) => {
     [buildingId],
   );
   if (rows[0]) {
+    if(target[0].key==='warehouse')await stored(client,event.dueAt.getTime(),{world:rows[0].body_id})
     await recomputePlanetRates(client, rows[0].body_id, event.dueAt.getTime());
   }
 };
@@ -1212,6 +1225,10 @@ export const shipArrival: EventHandler = async (client, event) => {
     [shipId, event.dueAt, arrivedHp],
   );
   await arriveInFormation(client,ship,followers,event.dueAt.getTime(),{x:ship.dest_x,y:ship.dest_y});
+  if(!['personal','probe'].includes(ship.hull_category)){
+   await observe(client,'voyage','arrive:'+event.id,event.dueAt.getTime(),{kind:'arrive',ship:shipId,owner:ship.owner_id,
+      trip:String(event.id),to:ship.dest_body_id??null,stores:evalShipSurvival(ship,event.dueAt.getTime())})
+  }
 
   // Armement du drain de loitering (GB §7) : survol de SON monde ⇒ le
   // rebase planétaire décide (stock ou réservoir) ; survol étranger/
@@ -1711,54 +1728,7 @@ export function censusRun(
 ): EventHandler {
   return async (client, event) => {
     const nowMs = observationTime(event);
-    const { rows: stockRows } = await client.query(
-      `SELECT resource, amount_t, rate_t_per_day, as_of FROM planet_stock`,
-    );
-    const { rows: shipRows } = await client.query(`SELECT cargo FROM ships`);
-    const { rows: bodyCount } = await client.query(
-      `SELECT count(DISTINCT body_id)::int AS n FROM planet_stock`,
-    );
-    // Réserves AMM physiques de tous les marchés : « aggregation over planet stocks +
-    // cargo + pools + escrow » (DG §11.5) — agrégées comme des paniers plats.
-    const { rows: poolRows } = await client.query(
-      `SELECT config FROM buildings WHERE key = 'market'`,
-    );
-    const poolBundles: Record<string, number>[] = [];
-    for (const r of poolRows) {
-      const slots = Array.isArray(r.config?.slots) ? r.config.slots : [];
-      for (const slot of slots) {
-        if (!isAmmSlot(slot)) continue;
-        poolBundles.push({
-          [slot.pool.x]: slot.pool.rx,
-          [slot.pool.y]: slot.pool.ry,
-        });
-      }
-    }
-    const totals = aggregateCensus(
-      stockRows.map((r) => ({
-        resource: r.resource,
-        amountT: Number(r.amount_t),
-        ratePerDayT: Number(r.rate_t_per_day),
-        asOfMs: new Date(r.as_of).getTime(),
-      })),
-      shipRows.map((r) => r.cargo ?? {}),
-      nowMs,
-      poolBundles,
-      await exchangeEscrowBundles(client),
-    );
-    await client.query(
-      `INSERT INTO census_snapshots (taken_at, totals, meta)
-       VALUES (to_timestamp($1 / 1000.0), $2, $3)`,
-      [
-        nowMs,
-        JSON.stringify(totals),
-        JSON.stringify({
-          sources: ['planet_stock', 'ship_cargo', 'amm_pools', 'exchange_escrow'],
-          bodyCount: bodyCount[0].n,
-          shipCount: shipRows.length,
-        }),
-      ],
-    );
+    await collectCensus(client,nowMs);
     // Dédoublonnage + replanification (patron pop_daily).
     await client.query(
       `DELETE FROM events WHERE processed_at IS NULL AND kind = 'census_run'
@@ -1863,6 +1833,7 @@ export const shipRetrieved: EventHandler = async (client, event) => {
   const { rows: docked } = await client.query(
     "UPDATE ships SET status='docked', docked_at=$2 WHERE id=$1 RETURNING *", [shipId, event.dueAt],
   );
+  await transition(client,'storage',shipId,nowMs,{active:false})
   await rebaseShipDrain(client, docked[0], nowMs, 'none');
   if (bodies[0].owner_id) {
     if (bodies[0].owner_id !== ship.owner_id) {
@@ -1933,14 +1904,17 @@ export const starSupernova: EventHandler = async (client, event) => {
     return;
   }
   const rNova = Number(star.r_nova ?? 0);
+  const losses=new DamageList(bodyId)
+  const rim=await foundingBoundary(client,star)
 
   // A crossing segment may have both endpoints outside the blast.
   // Choose candidates by its bounding box, then test the interpolated
   // position at the actual instant. A guest shares its parent's point.
   const {rows:ships}=await client.query(
     `WITH exposed AS (
-       SELECT id FROM ships WHERE follow_ship_id IS NULL AND
-          ((abs(x-$1)<$3 AND abs(y-$2)<$3) OR
+       SELECT id FROM ships WHERE follow_ship_id IS NULL
+          AND NOT (docked_body_id IS NOT NULL AND status IN ('warehoused','docked'))
+          AND ((abs(x-$1)<$3 AND abs(y-$2)<$3) OR
            (status='transit' AND least(origin_x,dest_x)<$1+$3 AND greatest(origin_x,dest_x)>$1-$3
             AND least(origin_y,dest_y)<$2+$3 AND greatest(origin_y,dest_y)>$2-$3))
      )
@@ -1951,20 +1925,25 @@ export const starSupernova: EventHandler = async (client, event) => {
   const points=new Map(ships.map(s=>[s.id,shipPosition(s,nowMs)]));
   for (const ship of ships) {
     const pos=points.get(ship.follow_ship_id)??points.get(ship.id)!;
-    if(Math.hypot(pos.x-star.x,pos.y-star.y)>=rNova-1e-9)continue;
+    if(rim&&pos.x===rim.x&&pos.y===rim.y)continue;
+    if(Math.hypot(pos.x-star.x,pos.y-star.y)>=rNova)continue;
+    losses.add(ship.owner_id,'ships')
     await destroyShip(client,ship,pos,nowMs,'nova');
   }
 
   // 2. Mondes dans le rayon : annihilés (cendre — jamais recolonisable).
   const { rows: worlds } = await client.query(
-    `SELECT id FROM bodies
+    `SELECT id,x,y,owner_id FROM bodies
      WHERE body_type = 'planet'
-       AND sqrt(power(x - $1, 2) + power(y - $2, 2)) < $3 - 1e-9
+       AND sqrt(power(x - $1, 2) + power(y - $2, 2)) < $3
      FOR UPDATE`,
     [star.x, star.y, rNova],
   );
   for (const w of worlds) {
+    if(rim?.id===w.id)continue
     await voidExchangeAtPlanet(client, w.id, nowMs, { annihilated: true });
+    losses.add(w.owner_id,'worlds')
+    await evacuateStores(client,{id:w.id,x:w.x,y:w.y},nowMs,losses)
     await abandonGround(client, w.id, nowMs, true);
     await client.query('DELETE FROM orbital_courses WHERE body_id=$1',[w.id]);
     await client.query('DELETE FROM orbital_projects WHERE body_id=$1',[w.id]);
@@ -1976,10 +1955,7 @@ export const starSupernova: EventHandler = async (client, event) => {
     await client.query(`DELETE FROM buildings WHERE body_id = $1`, [w.id]);
     await client.query(`DELETE FROM planet_stock WHERE body_id = $1`, [w.id]);
     await client.query(`DELETE FROM deposits WHERE body_id = $1`, [w.id]);
-    await client.query(
-      `DELETE FROM npcs WHERE bound_host_type = 'planet' AND bound_host_id = $1`,
-      [w.id],
-    );
+    await loseOfficers(client,nowMs,'planet',w.id,'nova');
     await client.query(
       `DELETE FROM events WHERE processed_at IS NULL AND payload->>'bodyId' = $1`,
       [w.id],
@@ -2022,6 +1998,8 @@ export const starSupernova: EventHandler = async (client, event) => {
       );
     }
   }
+
+  await losses.issue(client,nowMs)
 
   // 3. L'étoile elle-même : L → trou noir ; S/M → plus rien (canon).
   await client.query(
