@@ -156,3 +156,29 @@ and emergency diversion. Replay late deliveries at ordinary and accelerated
 scale. Test each family through the bridge from login, including cancelling
 an unsigned draft and a confirmed stop. Check that the independent
 survival alarm remains active with a programme.
+
+## 7. Intermediate gates and final approach
+
+O2.17. FLEET_INSTRUCTIONS §5, FLIGHT §14, GAME_BOOK §§9 and 15.
+A circuit may select a gate on the direct pair, or an intermediate
+pair with explicit entry and exit, independent of the two ports.
+The captain reviews all distinct positions and the direction, as well
+as the denomination and maximum paid at each crossing. Return uses the
+same pair in reverse. The ship must fly to the entry, traverse, then
+approach the exit body from the actual dispersed position. Continue
+under ordinary power to the trading port if different. A captain who
+hosts either end pays nothing under ordinary gate policy. A foreign
+crossing charges real cargo taken aboard before signing. Protect the
+outward consignment, the actual return purchase and its remaining
+receipts. Insufficient separate toll funds stop the action before passage.
+
+Some dispersed exits are closer to a fixed endpoint than the normal
+minimum distance for a free-space flight. Allow a paid approach from
+an independent idle hull to a charted, active endpoint at positive
+distance. Apply the same exception to a manual flight. Keep the
+minimum for arbitrary positions and ordinary fixed worlds. Zero
+distance never allows a duplicate launch or charge.
+
+Check the same pair both ways, a changed price, a removed gate, a
+short dispersed arrival, a change of side and a protected consignment.
+A circuit can be reviewed and declined without paying a course or toll.

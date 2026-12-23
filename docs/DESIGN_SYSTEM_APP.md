@@ -1174,3 +1174,12 @@ reach in every phase. Keep manual flight accessible. Never reserve a
 slot when browsing. Support Tab, arrows, Enter, Escape, reduced motion
 and a pointer. On a narrow desk, keep the current ship visible and
 the controls reachable by scrolling. See §14.30.
+
+#### 14.33.1. Via a gate
+
+Show direct power and named gates separately. An intermediate gate
+shows its two charted endpoints in the selected order. Allow reversing
+it before signing. Show the effective toll, who is exempt and the
+quantity to carry separately for two passages, then the post-exit
+approach. A stop on the far side must leave the paid crossing visible.
+See FLEET_INSTRUCTIONS §7.

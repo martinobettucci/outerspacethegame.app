@@ -317,3 +317,9 @@ game days, landing, approach after a gate, handling of sale proceeds,
 physical fuel limits, failure, manual takeover and stopping in transit.
 Distinguish standing market offers and the automatic ship programme.
 Bind limits and default amounts to shared game data.
+
+#### 10.11.1. Intermediate passage
+
+Show the route order, the current toll per direction, the exemption
+for a host and how to carry extra cargo for both passages. Explain
+dispersion and the subsequent paid approach. See FLEET_INSTRUCTIONS §7.

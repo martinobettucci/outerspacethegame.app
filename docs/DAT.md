@@ -840,3 +840,13 @@ failure must propagate and roll the worker back. A refused console action
 does not clear the programme. Arrival events precede observations at the
 same instant. The worker must handle a long offline interval with no
 browser open. See SCHEMA §078 and FLEET_INSTRUCTIONS §§4–6.
+
+#### 14.14.1. Intermediate passage
+
+An optional pair of reviewed points can specify gate entry and exit.
+Both must be present together. Treat them as part of the signed
+route for visibility, position checks and ordered locking. The
+server verifies the current active pair and admission, accounts for
+stakeholder exemptions and settles both directions with the regular
+gate service. The ordinary and programmed course share the short
+endpoint approach rule in FLEET_INSTRUCTIONS §7.

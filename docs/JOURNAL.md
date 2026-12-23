@@ -6602,3 +6602,11 @@ contrôle au pilote. L’arrêt ne rembourse aucun trajet payé. Le soutien
 est borné au carburant compatible que deux coques du même joueur peuvent
 réellement échanger. Les paiements marchands sont exprimés en cellules
 de carburant physiques. Contrat de la migration 078 avant code.
+
+### 2026-12-23 · Péage et escale intermédiaire
+
+Le port de départ d’un circuit est à nous, donc une porte reliant
+directement les deux ports nous exonère toujours. O2.17 précise avant
+code la possibilité d’un couple d’escales intermédiaires, le péage
+réel dans les deux sens et l’approche après une dispersion inférieure
+à la distance usuelle d’un vol. Le même ordre manuel reste utilisable.

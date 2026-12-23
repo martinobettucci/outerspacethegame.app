@@ -91,7 +91,7 @@ and W/R rows remain the inventory for individual mechanics.
 - [~] O2.16 · Recovery authority and disambiguation under FLIGHT §15, OVERHAUL §O6.16, DESIGN_SYSTEM_APP §14.31, MANUAL_PLAN §10.9.
 
 <a id="O2-17"></a>
-- [~] O2.17 · Signed strategies, wake and ownership under FLEET_INSTRUCTIONS §§4–6, GAME_BOOK §15, DESIGN_GUIDE §17, SCHEMA §078, DAT §14.14, DESIGN_SYSTEM_APP §14.33, MANUAL_PLAN §10.11.
+- [~] O2.17 · Signed strategies, intermediate gates, wake and ownership under FLEET_INSTRUCTIONS §§4–7, GAME_BOOK §15, DESIGN_GUIDE §17, SCHEMA §078, DAT §14.14, DESIGN_SYSTEM_APP §14.33, MANUAL_PLAN §10.11.
 
 <a id="O5-4"></a>
 - [~] O5.4 · Charter and custodial service boundaries under OPTIONAL_SERVICES §§1–4, GAME_BOOK §§16,19, DESIGN_GUIDE §§14,16, DAT §14.13, OBSERVATORY §2, DESIGN_SYSTEM_APP §14.32 and MANUAL_PLAN §10.10.
