@@ -218,3 +218,38 @@ Generate a single square 1:1 seamless repeatable game texture. It is the albedo 
 Served from `game/packages/client/public/generated/bridge-glass.webp` · built-in image generation, WebP quality 91.
 
 Create a 3:2 landscape realistic material plate for a game. A perfectly straight-on edge-to-edge close-up of unlit, very dark petrol-blue charcoal green smoked phosphor glass from the screen of an expensive late-1980s command console. The glass covers every single pixel. NO bezel, no edges, no frame, no seams or border, absolutely blank and dark. The effect is cinematic and subtle and tactile, a few very fine dust motes, just barely visible arc-shaped surface cleaning streaks and a smoky film of age. A trace of very soft warm reflected studio light coming from top left and a faint cold reflected light at the top right, rapidly fading into a mostly uniform dark screen, and a slight curvature like real CRT glass. Reflections should not depict any scene or objects. Sharp texture, premium nearly new screen. Do not draw any scan lines, bands, patterns, words, letters, labels, lights, grid, stars, graphics or device. A dark glass material reference for a physically grounded space opera.
+
+## cliff-basalt
+
+Served from `game/packages/client/public/generated/cliff-basalt.webp` · built-in image generation, WebP quality 91.
+
+Create one square, seamless, tileable PBR diffuse albedo game texture. Ultra photographic realistic photogrammetry, vertical outcrop of dark layered columnar weathered volcanic basalt, eroded by a cold ocean. Fine broken grey, muted purple slate, silvery quartz, dull pewter to smoky charcoal browns on the stone, slightly rusty in the fissures, micro-detail of actual rough rock, geological realism. View straight on PERPENDICULAR to the rough VERTICAL rock face (as though a survey drone photographs the stone surface), about 12 meters across. Angular tilted strata, deep diagonal fractures, strata thicknesses 20 to 70 centimetres, some larger slabs. Plausible rhythm, irregular and complex. Entire canvas FULL of dark gritty bare basalt cliff texture, all four edges are seamlessly wrapping stone. Mid-low albedo but broad diffuse overcast light, no directional shadows. No ground, no horizon, no scene, no water, no trees or plants or moss, no ambient occlusion or lighting gradient or lens effect or vignette, not a render of a sphere. No text. For a premium cinematic three-dimensional isometric live action space opera game.
+
+## cedar-bough
+
+Served from `game/packages/client/public/generated/cedar-bough.webp` · built-in image generation, WebP quality 91.
+
+A single asset on a TRANSPARENT background with crisp silhouettes and cutouts exactly around the needles. Full square 1:1 canvas. Straight down photographic scan of one big tapering, irregular, slightly forked FLAT horizontal bough of a natural living western red cedar tree, with lots of fine individual sub-branches, dusky green and deep bluish green fern-like fronds and tiny tips of gold green, subtle tender young shoots. A wide, irregular lacy fan occupying 92 percent of the square canvas, whole silhouette in view with a sliver of empty fully transparent margin around. The broken wooden attachment starts at the BOTTOM CENTRE and branches upwards and out with dense lush foliage. Very short visible part of stem. Point of the bough at the top centre. Photographic, not illustration. Neutral flat overcast natural lighting, no glow, no cast shadows, no highlights. Purpose is a high-detail diffuse and opacity texture to be applied on mesh branch clusters of realistic 3D conifer trees for a cinematic AAA strategy game. Only ONE bough, absolutely no background whatsoever, no tree, no bark trunk, no labels.
+
+## cliff-basalt-normal
+
+Served from `game/packages/client/public/generated/cliff-basalt-normal.webp` · built-in image generation, lossless WebP for linear data.
+
+Edit the attached seamless terrain material scan in place, keeping EXACT same texel positions, UVs and scale. Convert THIS input into a textbook tangent space PBR surface normal map, OpenGL convention (+Y up), mostly uniform #8080ff periwinkle blue with precise red, green, purple, magenta and cyan tangent-vector gradient shifts on all the changes of surface altitude. R and G channels encode signed horizontal and vertical normal components. Blue is the positive Z component. Flat faces MUST be #8080ff violet-blue. No black shadow, no white, no gray, no source albedo visible. The output is ONE square 1:1 texture map covering the entire frame; it must register with the entire reference edge to edge, preserve each tiny detail at the identical location, no rotation, reposition, replacement, crop, mirroring, gridding, perspective, text, key, borders or lighting. Preserve tile continuity. This is data for the exact attached PBR material in a real renderer.
+
+## cliff-basalt-height
+
+Served from `game/packages/client/public/generated/cliff-basalt-height.webp` · built-in image generation, lossless WebP for linear data.
+
+Edit the attached seamless terrain material scan in place, keeping EXACT same texel positions, UVs and scale. Convert THIS input into a pure grayscale PBR height bump map (single channel displacement relief data). True elevation only. Average surface mid-gray, smooth low frequency variation, larger fractured stone strata, mineral veins and crests light grey, deep crevices dark. No normal colors, no tint. The output is ONE square 1:1 texture map covering the entire frame; it must register with the entire reference edge to edge, preserve each tiny detail at the identical location, no rotation, reposition, replacement, crop, mirroring, gridding, perspective, text, key, borders or lighting. Preserve tile continuity. This is data for the exact attached PBR material in a real renderer.
+
+## Coastline and cover
+
+Additional O1 material, measured on the same 1024 × 1024 sampling grid.
+Basalt height offsets are (0, 1). The normal offset is (1, 0), with red
+positive and green negative relative to the height gradient. Recenter
+the two channels on 138 and 129. The absolute correlation with the
+colour gradient is 0.201 and 0.340, respectively. Prefer the measured
+height where tangent and central differences disagree. The leaf texture
+retains an alpha channel for the crowns and is applied to individual
+branches. Repeated specimens vary in angle, size and foliage colour.
