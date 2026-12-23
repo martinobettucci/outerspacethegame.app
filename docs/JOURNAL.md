@@ -5682,3 +5682,10 @@ Preserve the unique ID of each article through cargo, installations,
 settlement and auctions. The cooldown follows the article regardless of
 the buyer or its container. Add 071 after 070, with a staged transition
 for legacy items without identifiers (EXCHANGE §4.1).
+
+Development checks for 071 used two fixtures. Saved a local PostgreSQL
+dump of the six-ship demonstration and checked its catalogue before the
+upgrade. Replaying migrations left all six manifests empty, matching the
+original holds. The populated 070 technical fixture retained seven ships
+and its three portable items, with no manufactured provenance. A separate
+new career applied all migrations from an empty database.
