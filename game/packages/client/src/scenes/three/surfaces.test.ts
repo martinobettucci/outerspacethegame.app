@@ -1,0 +1,62 @@
+/** @verifies docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
+
+import { describe, expect, it } from 'vitest';
+import { sampleMachining } from './surfaces';
+
+const n = 16;
+const rgba = (r: number, g: number, b: number) => {
+  const values = new Uint8ClampedArray(n * n * 4);
+  for (let i = 0; i < values.length; i += 4) values.set([r, g, b, 255], i);
+  return values;
+};
+const plate = rgba(218, 218, 218);
+const level = rgba(174, 174, 174);
+
+describe('Tangent space material assembly', () => {
+  it('preserves flat areas and keeps unpainted data out of colour transforms', () => {
+    const tangent = rgba(126, 128, 248);
+    const { relief, wear } = sampleMachining(plate, n, 'plating', level, tangent);
+    expect([...relief.slice(0, 4)]).toEqual([128, 128, 255, 255]);
+    expect(wear[0]).toBe(255);
+    expect(wear[2]).toBe(255);
+    expect(wear[1]).toBeGreaterThan(0);
+    expect(wear[1]).toBeLessThan(255);
+  });
+  it('wraps relief around both edges and adds occlusion inside a recess', () => {
+    const height = level.slice();
+    height.set([52, 52, 52, 255]);
+    const { relief, wear } = sampleMachining(plate, n, 'plating', height);
+    expect(relief[4]).toBeLessThan(128);
+    expect(relief[(n - 1) * 4]).toBeGreaterThan(128);
+    expect(relief[n * 4 + 1]).toBeGreaterThan(128);
+    expect(relief[n * (n - 1) * 4 + 1]).toBeLessThan(128);
+    expect(wear[0]).toBeLessThan(wear[4]!);
+    expect(wear[1]).toBeGreaterThan(wear[5]!);
+  });
+  it('honours the normal image and reverses the brushing scan vertical channel', () => {
+    const tangent = rgba(168, 173, 237);
+    const brushed = sampleMachining(plate, n, 'brushed-metal', level, tangent);
+    expect(brushed.relief[0]).toBeGreaterThan(128);
+    expect(brushed.relief[1]).toBeLessThan(128);
+    const ceramic = sampleMachining(plate, n, 'plating', level, tangent);
+    expect(ceramic.relief[1]).toBeGreaterThan(128);
+  });
+  it('does not invert a measured bevel when a scanned edge drifts', () => {
+    const height = level.slice();
+    height.set([0, 0, 0, 255], 4);
+    const { relief } = sampleMachining(plate, n, 'service-panels', height, rgba(0, 127, 254));
+    expect(relief[0]).toBeGreaterThan(128);
+    expect(relief[8]).toBeLessThan(128);
+    for (let i = 0; i < relief.length; i += 4) {
+      const length = Math.hypot(relief[i]! - 128, relief[i + 1]! - 128, relief[i + 2]! - 128);
+      expect(Math.abs(length - 127)).toBeLessThan(1);
+    }
+  });
+  it('keeps the original plate usable if one or both detail files are missing', () => {
+    const paint = plate.slice();
+    paint.set([0, 0, 0, 255], 4);
+    const fallback = sampleMachining(paint, n, 'plating');
+    expect(fallback.relief[0]).toBeGreaterThan(128);
+    expect(fallback.relief[3]).toBe(255);
+  });
+});

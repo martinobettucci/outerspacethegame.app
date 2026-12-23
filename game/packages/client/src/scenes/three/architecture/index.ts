@@ -1,0 +1,73 @@
+/** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
+import type { BuildingKey } from '@atg/shared';
+import type { Atelier } from '../atelier';
+import { build as residential } from './residential';
+import { build as smelter } from './smelter';
+import { build as obsStation } from './obsStation';
+import { build as farm } from './farm';
+import { build as spaceport } from './spaceport';
+import { build as clinic } from './clinic';
+import { build as waterworks } from './waterworks';
+import { build as refinery } from './refinery';
+import { build as depot } from './depot';
+import { build as shipyard } from './shipyard';
+import { build as market } from './market';
+import { build as diplomaticDistrict } from './diplomaticDistrict';
+import { build as mine } from './mine';
+import { build as crystalExtractor } from './crystalExtractor';
+import { build as warehouse } from './warehouse';
+import { build as probePad } from './probePad';
+import { build as researchCenter } from './researchCenter';
+import { build as lab } from './lab';
+import { build as terraformer } from './terraformer';
+import { build as militaryDistrict } from './militaryDistrict';
+import { build as workshop } from './workshop';
+import { build as fuelcellPlant } from './fuelcellPlant';
+import { build as weaponFoundry } from './weaponFoundry';
+import { build as factionHq } from './factionHq';
+import { build as casino } from './casino';
+import { build as telescope, buildRotor as telescopeRotor } from './telescope';
+import { build as commerceDistrict } from './commerceDistrict';
+import { build as stargateYard, buildRotor as stargateYardRotor } from './stargateYard';
+import {
+  build as artificialPlanetYard,
+  buildRotor as artificialPlanetYardRotor,
+} from './artificialPlanetYard';
+
+type Plan = (level: number, a: Atelier) => void;
+export const architecture: Record<BuildingKey, Plan> = {
+  residential,
+  smelter,
+  obs_station: obsStation,
+  farm,
+  spaceport,
+  clinic,
+  waterworks,
+  refinery,
+  depot,
+  shipyard,
+  market,
+  diplomatic_district: diplomaticDistrict,
+  mine,
+  crystal_extractor: crystalExtractor,
+  warehouse,
+  probe_pad: probePad,
+  research_center: researchCenter,
+  lab,
+  terraformer,
+  military_district: militaryDistrict,
+  workshop,
+  fuelcell_plant: fuelcellPlant,
+  weapon_foundry: weaponFoundry,
+  faction_hq: factionHq,
+  casino,
+  telescope,
+  commerce_district: commerceDistrict,
+  stargate_yard: stargateYard,
+  artificial_planet_yard: artificialPlanetYard,
+};
+export const drives: Partial<Record<BuildingKey, Plan>> = {
+  telescope: telescopeRotor,
+  stargate_yard: stargateYardRotor,
+  artificial_planet_yard: artificialPlanetYardRotor,
+};

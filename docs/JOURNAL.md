@@ -5802,3 +5802,25 @@ ressources. La fiche de cap s'ouvre par la carte, le réticule ou l'index.
 Elle distingue la durée du monde et celle du poste en mode accéléré.
 Les cercles de prudence demandés en juillet gardent leurs coefficients.
 Voir FLIGHT §8 pour les données observables, l'annulation et les preuves.
+
+## 2026-12-23 — O1, géométrie des mondes et de la flotte
+
+Socle interne du rendu Three.js, séparé du raccord aux écrans et de leur
+manuel. Les références anciennes restent hors de l'arbre servi. Les lots
+sont des volumes éclairés, avec des objets mobiles distincts pour les
+antennes, couronnes et canons. Les recettes gazeuses commandent une
+batterie de réservoirs. Les mines solides reprennent la teinte extraite.
+Les rampes de sondes prennent place sur des appontements indépendants.
+Un essai au format minimal a révélé une occultation derrière le bandeau.
+Le nouveau calcul de rive garde la première rampe visible. Le test vérifie
+aussi l'absence de recouvrement sur soixante positions par taille étudiée.
+
+Preuves de développement sur l'arbre d'intégration de travail, à rejouer
+après raccord. Types du client et 42 contrôles des scènes et du Codex
+réussis. Sur des comptes neufs à vitesse ×2400, départ à l'accueil,
+recherche de deux industries, création de neuf bâtiments et d'une rampe,
+modification des effectifs et des vitesses, reconnexion, contrôle des
+débits, niveau supérieur, changement de recette, démolition confirmée
+puis réoccupation de la parcelle, par clavier et souris. Captures locales
+industry-1, industry-2 et promote-1. Le centre de traitement de l'eau à 15 % restitue
+1,5 t/j après reconnexion. La vérification complète du jeu reste ouverte.

@@ -1,0 +1,296 @@
+/** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
+import * as T from 'three';
+import { build as buildDryMine } from './architecture/mine';
+import { build as buildGasWell } from './architecture/gasworks';
+import { architecture, drives } from './architecture';
+import type { BuildingKey, UnitKey } from '@atg/shared';
+import { Atelier, paint as p, TAU, type XYZ } from './atelier';
+
+const sides = [-1, 1];
+const horizontal: XYZ = [Math.PI / 2, 0, 0];
+const around = (
+  n: number,
+  radius: number,
+  act: (x: number, z: number, angle: number, i: number) => void,
+) => {
+  for (let i = 0; i < n; i++) {
+    const angle = (TAU * i) / n;
+    act(Math.sin(angle) * radius, Math.cos(angle) * radius, angle, i);
+  }
+};
+
+function beacon(a: Atelier, x: number, y: number, z: number, h = 0.18) {
+  a.beam(p.frost, [x, y, z], [x, y + h, z], 0.011, 0.005);
+  a.ball(p.red, [x, y + h, z], [0.017, 0.017, 0.017], true);
+}
+
+function pad(a: Atelier, accent: number, level: number) {
+  a.box(p.carbon, [0, 0.034, 0], [0.845, 0.059, 0.845]);
+  a.box(p.slate, [0, 0.062, 0], [0.79, 0.019, 0.79]);
+  a.box(p.joint, [0, 0.076, 0], [0.68, 0.016, 0.68]);
+  for (const s of sides)
+    for (const t of sides) {
+      a.box(p.steel, [s * 0.365, 0.053, t * 0.365], [0.139, 0.094, 0.139]);
+      a.lamp(accent, [s * 0.396, 0.104, t * 0.365], [0.024, 0.012, 0.102]);
+      a.box(p.frost, [s * 0.36, 0.075, t * 0.23], [0.08, 0.031, 0.13]);
+    }
+  for (let i = 0; i < level; i++)
+    a.lamp(p.amber, [-0.068 + i * 0.07, 0.062, 0.425], [0.048, 0.025, 0.014]);
+}
+
+/** Service pipe, heat shields, weather shelters and foundation lights are
+ * attached outside the operational volume, clear of rotating equipment. */
+function shelter(a: Atelier, climate: string) {
+  for (const s of sides) {
+    for (let i = 0; i < 5; i++) {
+      const x = -0.242 + i * 0.121;
+      a.box(p.steel, [x, 0.036, s * 0.421], [0.097, 0.037, 0.011]);
+      a.box(p.joint, [x, 0.036, s * 0.428], [0.081, 0.018, 0.004]);
+    }
+    const c = climate === 'hot' ? p.brass : climate === 'poison' ? p.mint : p.frost;
+    a.beam(p.carbon, [s * 0.426, 0.059, -0.32], [s * 0.426, 0.059, 0.32], 0.013);
+    for (let i = 0; i < 5; i++)
+      a.drum(c, [s * 0.426, 0.059, -0.3 + 0.15 * i], 0.016, 0.016, 0.016, 8, horizontal);
+    for (const t of sides) {
+      const x = s * 0.367,
+        z = t * 0.36;
+      if (climate === 'hot') {
+        a.beam(p.slate, [x, 0.105, z], [x, 0.219, z], 0.007);
+        const angle: XYZ = [0.16 * t, 0, -0.38 * s];
+        a.box(p.cobalt, [x, 0.223, z], [0.169, 0.012, 0.14], angle);
+        for (let i = -1; i <= 1; i++)
+          a.box(p.glass, [x + 0.041 * i, 0.232 - 0.016 * i * s, z], [0.037, 0.005, 0.135], angle);
+      } else if (climate === 'cold') {
+        a.box(p.pearl, [x, 0.108, z], [0.092, 0.018, 0.123]);
+        for (let j = 0; j < 4; j++)
+          a.drum(0x9abdd1, [s * (0.33 + j * 0.014), 0.078, t * 0.433], 0.0004, 0.05 + j * 0.006, 0.006, 5);
+      } else if (climate === 'poison') {
+        a.drum(p.slate, [x, 0.128, z], 0.047, 0.062, 0.025, 8);
+        a.drum(p.ochre, [x, 0.155, z], 0.022, 0.034, 0.023);
+        a.drum(p.steel, [x, 0.182, z], 0.033, 0.026, 0.014, 8);
+        a.ball(p.lime, [x, 0.199, z], [0.007, 0.008, 0.007], true);
+      } else {
+        a.beam(p.slate, [x, 0.099, z], [x, 0.145, z], 0.006, 0.003);
+        a.box(p.frost, [x, 0.146, z], [0.024, 0.008, 0.011]);
+        a.lamp(p.amber, [x, 0.141, z], [0.022, 0.003, 0.009]);
+      }
+    }
+  }
+}
+
+export function buildStructure(
+  key: BuildingKey,
+  level = 1,
+  climate = 'temperate',
+  status = 'active',
+  recipe?: string | null,
+) {
+  const a = new Atelier(16, 3.55, climate),
+    rotor = new Atelier(16, 3.55, climate);
+  const accent =
+    status === 'demolishing'
+      ? p.red
+      : status !== 'active'
+        ? p.amber
+        : level === 3
+          ? p.plasma
+          : level === 2
+            ? p.mint
+            : p.blue;
+  pad(a, accent, level);
+  if (key === 'mine' && recipe?.startsWith('extract:')) {
+    const resource = recipe.slice(8);
+    if (['hydrogen', 'oxygen', 'deuterium'].includes(resource)) buildGasWell(level, a, resource);
+    else buildDryMine(level, a, resource);
+  } else architecture[key](level, a);
+  drives[key]?.(level, rotor);
+  const speed = key === 'stargate_yard' ? 0.31 : key === 'telescope' ? 0.17 : 0.26;
+  const pivot: XYZ = [0, key === 'stargate_yard' ? 0.5 : 0, 0];
+  shelter(a, climate);
+  if (status === 'constructing' || status === 'demolishing' || status === 'retooling') {
+    for (const s of sides)
+      for (const t of sides) {
+        a.box(p.ochre, [0.403 * s, 0.426, 0.403 * t], [0.031, 0.752, 0.031]);
+        a.beam(accent, [0.403 * s, 0.168, 0.403 * t], [0.403 * s, 0.754, -0.403 * t], 0.009, 0.009, true);
+        a.beam(p.steel, [0.403 * s, 0.754, 0.403 * t], [-0.403 * s, 0.754, 0.403 * t], 0.02);
+      }
+  }
+  const model = a.finish(key + '-L' + level);
+  const mobile = rotor.finish('pivot');
+  if (mobile.children.length) {
+    for (const part of mobile.children) part.position.y -= pivot[1];
+    mobile.position.set(...pivot);
+    mobile.userData.angularSpeed = status === 'active' ? speed : 0;
+    mobile.userData.axis = key === 'stargate_yard' ? 'z' : 'y';
+    model.add(mobile);
+  }
+  if (status !== 'active')
+    model.traverse((m) => {
+      if (m instanceof T.Mesh && m.name === 'lamps')
+        m.material.color.setScalar(status === 'idle' ? 0.29 : 1.04);
+    });
+  return model;
+}
+
+/** Deployable batteries and tracked vehicles have no building footprint. */
+export function buildUnit(key: UnitKey, level: number) {
+  const a = new Atelier(16, 3.8),
+    cupola = new Atelier(16, 3.8),
+    launcher = new Atelier(16, 3.8);
+  const tank = key.startsWith('tank'),
+    heavy = key === 'turret_heavy',
+    orbital = key === 'cannon';
+  const air = key === 'tank_antiair',
+    dual = key === 'tank_combined';
+  const color = dual ? 0xb28449 : air ? 0x58728a : orbital ? 0xccc6b6 : heavy ? 0xa35036 : 0x728078;
+  const trim = level === 3 ? p.ochre : level === 2 ? p.frost : p.steel;
+  if (tank) {
+    // Separate drive plates, raised idlers and return links.
+    for (const s of sides) {
+      a.box(p.joint, [0, 0.111, s * 0.237], [0.822, 0.189, 0.151]);
+      for (let j = 0; j < 7; j++) {
+        const x = -0.348 + j * 0.116,
+          y = j === 0 || j === 6 ? 0.119 : 0.083;
+        a.drum(p.carbon, [x, y, s * 0.237], 0.078, 0.154, 0.078, 16, horizontal);
+        a.drum(p.steel, [x, y, s * 0.311], 0.057, 0.012, 0.05, 12, horizontal);
+        a.drum(color, [x, y, s * 0.32], 0.023, 0.013, 0.021, 8, horizontal);
+      }
+      for (let i = 0; i < 16; i++) {
+        const x = -0.377 + 0.05 * i;
+        a.box(p.slate, [x, 0.211, s * 0.237], [0.043, 0.021, 0.164]);
+        if (i > 0 && i < 15) a.box(p.slate, [x, 0.01, s * 0.237], [0.043, 0.021, 0.164]);
+      }
+      for (let j = 0; j < 6; j++) {
+        const x = -0.339 + j * 0.134;
+        a.box(color, [x, 0.25, s * 0.249], [0.127, 0.059, 0.172]);
+        a.box(j === 1 ? trim : color, [x, 0.201, s * 0.327], [0.121, 0.091, 0.028], [0.14 * s, 0, 0]);
+        if (level >= 2)
+          a.box(j === 1 ? trim : p.slate, [x, 0.174, s * 0.346], [0.092, 0.047, 0.021], [0.2 * s, 0, 0]);
+      }
+      a.box(p.carbon, [0.394, 0.242, s * 0.226], [0.069, 0.061, 0.099]);
+      a.lamp(p.ice, [0.43, 0.246, s * 0.226], [0.009, 0.028, 0.068]);
+      a.lamp(p.red, [-0.417, 0.237, s * 0.225], [0.011, 0.023, 0.052]);
+      a.drum(p.steel, [-0.418, 0.183, s * 0.121], 0.038, 0.117, 0.037, 16, [0, 0, Math.PI / 2]);
+      a.drum(p.joint, [-0.48, 0.183, s * 0.121], 0.028, 0.01, 0.028, 16, [0, 0, Math.PI / 2]);
+    }
+    a.hull(color, [
+      [-0.415, 0.19, 0.09, 0.19],
+      [-0.26, 0.196, 0.12, 0.233],
+      [0.176, 0.19, 0.126, 0.23],
+      [0.464, 0.152, 0.04, 0.196],
+    ]);
+    for (let i = 0; i < 7; i++)
+      a.box(p.joint, [-0.369 + 0.02 * i, 0.305, 0], [0.012, 0.013, 0.275], [0, 0, -0.22]);
+    a.box(p.glass, [0.301, 0.258, 0], [0.074, 0.042, 0.192], [0, 0, -0.25]);
+    a.box(trim, [0.284, 0.284, 0], [0.1, 0.015, 0.213], [0, 0, -0.25]);
+  } else {
+    a.drum(p.joint, [0, 0.044, 0], 0.415, 0.079, 0.394, 12);
+    a.drum(p.slate, [0, 0.154, 0], 0.386, 0.205, 0.251, 12);
+    a.hoop(p.ochre, [0, 0.096, 0], 0.393, 0.014);
+    around(6, 0.377, (x, z, theta, i) => {
+      a.beam(p.carbon, [x, 0.065, z], [x * 0.45, 0.297, z * 0.45], 0.048, 0.041);
+      a.box(color, [x, 0.105, z], [0.142, 0.177, 0.125], [-0.325, theta, 0]);
+      a.box(trim, [x, 0.194, z], [0.112, 0.022, 0.097], [0, theta, 0]);
+      a.beam(p.steel, [x, 0.185, z], [x * 0.65, 0.261, z * 0.65], 0.024);
+      a.lamp(i % 2 ? p.amber : p.ice, [x * 1.17, 0.094, z * 1.17], [0.065, 0.017, 0.031], [0, theta, 0]);
+      if (heavy || orbital) {
+        a.beam(p.carbon, [x * 0.79, 0.101, z * 0.79], [x * 1.235, 0.046, z * 1.235], 0.067, 0.057);
+        a.drum(p.slate, [x * 1.24, 0.037, z * 1.24], 0.065, 0.055, 0.052, 8);
+      }
+    });
+    a.drum(p.carbon, [0, 0.257, 0], 0.263, 0.059, 0.236, 16);
+    around(12, 0.259, (x, z, t) => a.box(p.steel, [x, 0.257, z], [0.073, 0.04, 0.025], [0, t, 0]));
+  }
+  const height = tank ? 0.304 : 0.284;
+  a.drum(p.joint, [0, height, 0], 0.22, 0.024, 0.218, 24);
+  cupola.drum(p.carbon, [0, 0.026, 0], 0.209, 0.057, 0.207, 24);
+  cupola.hoop(trim, [0, 0.045, 0], 0.205, 0.008);
+  cupola.hull(color, [
+    [-0.269, 0.128, 0.071, 0.139],
+    [-0.16, 0.144, 0.101, 0.21],
+    [0.058, 0.132, 0.096, 0.226],
+    [0.197, 0.115, 0.056, 0.141],
+  ]);
+  for (const s of sides) {
+    cupola.box(p.slate, [-0.034, 0.137, 0.203 * s], [0.246, 0.112, 0.054], [0.11 * s, 0, 0]);
+    cupola.drum(trim, [0.083, 0.144, 0.222 * s], 0.065, 0.046, 0.065, 16, horizontal);
+    cupola.drum(p.joint, [0.083, 0.144, 0.248 * s], 0.04, 0.012, 0.04, 12, horizontal);
+    cupola.drum(color, [0.083, 0.144, 0.258 * s], 0.03, 0.012, 0.026, 8, horizontal);
+    cupola.lamp(p.amber, [-0.178, 0.157, 0.211 * s], [0.044, 0.021, 0.009]);
+    if (air || dual || orbital) {
+      const tilt: XYZ = [0, 0, air ? 0.39 : 0.22];
+      cupola.box(p.carbon, [-0.113, 0.216, s * 0.223], [0.25, 0.105, 0.099], tilt);
+      cupola.box(color, [-0.122, 0.259, s * 0.223], [0.237, 0.03, 0.111], tilt);
+      for (const d of sides)
+        cupola.beam(
+          p.slate,
+          [-0.19, 0.203, s * 0.223 + d * 0.024],
+          [0.021, 0.247, s * 0.223 + d * 0.024],
+          0.022,
+        );
+    }
+    if (level > 1)
+      for (let j = 0; j < level; j++)
+        cupola.box(trim, [-0.166 + j * 0.043, 0.11, s * 0.235], [0.032, 0.094, 0.03], [0, 0, -0.25]);
+  }
+  cupola.drum(p.joint, [-0.09, 0.244, 0], 0.102, 0.024, 0.105, 16);
+  cupola.drum(color, [-0.09, 0.263, 0], 0.094, 0.019, 0.082, 16);
+  cupola.box(p.carbon, [-0.063, 0.296, 0.026], [0.093, 0.049, 0.107]);
+  cupola.lamp(p.blue, [-0.014, 0.297, 0.026], [0.008, 0.022, 0.078]);
+  beacon(cupola, -0.207, 0.184, -0.09, 0.2);
+  if (air || dual || orbital) {
+    cupola.beam(p.steel, [-0.173, 0.21, 0.091], [-0.173, 0.386, 0.091], 0.016);
+    cupola.box(p.glass, [-0.171, 0.38, 0.091], [0.048, 0.089, 0.224], [0, 0, -0.39]);
+    for (let i = 0; i < 3; i++)
+      cupola.lamp(p.ice, [-0.15, 0.374, 0.019 + 0.026 * i], [0.012, 0.029, 0.009], [0, 0, -0.39]);
+  }
+  const length = orbital ? 0.8 : air ? 0.52 : tank ? 0.68 : heavy ? 0.57 : 0.48;
+  const count = air ? 2 : heavy && level === 2 ? 2 : dual ? 2 : 1;
+  for (let i = 0; i < count; i++) {
+    const z = (i - (count - 1) / 2) * 0.154;
+    const gauge =
+      (heavy ? 0.059 : orbital ? 0.069 : air ? 0.028 : dual && i ? 0.026 : 0.038) + 0.003 * level;
+    const pipe = (c: number, from: number, to: number, r: number, end = r, lit = false) =>
+      launcher.beam(c, [length * from, 0, z], [length * to, 0, z], gauge * r, gauge * end, lit, 14);
+    pipe(p.joint, 0, 1, 0.95, 0.76);
+    pipe(p.steel, 0, 0.33, 1.22, 1);
+    pipe(color, 0.068, 0.37, 1.45, 1.23);
+    pipe(p.steel, 0.37, 0.45, 1.11);
+    for (let j = 0; j < 4 + level; j++) {
+      const n = 0.458 + 0.055 * j;
+      pipe(j === 0 ? trim : p.carbon, n, n + 0.032, 1.074);
+    }
+    if (orbital || level > 1)
+      for (const d of sides) {
+        launcher.box(
+          trim,
+          [length * 0.58, d * gauge * 0.79, z],
+          [length * 0.41, gauge * 0.62, gauge * 0.73],
+        );
+        launcher.lamp(
+          orbital ? p.plasma : p.blue,
+          [length * 0.58, d * gauge * 1.105, z],
+          [length * 0.39, 0.006, gauge * 0.31],
+        );
+      }
+    pipe(p.steel, 0.788, 0.886, 0.84);
+    pipe(trim, 0.878, 0.904, 1.03);
+    pipe(p.carbon, 0.903, 0.989, 1.12, 1.05);
+    pipe(p.steel, 0.99, 1.01, 1.034);
+    pipe(p.black, 1.011, 1.014, 0.777);
+    pipe(orbital ? p.plasma : p.amber, 1.014, 1.016, 0.36, 0.36, true);
+  }
+  const model = a.finish(key + '-L' + level);
+  const turret = cupola.finish('turret');
+  turret.position.y = height;
+  const barrel = launcher.finish('barrel');
+  barrel.position.set(0.085, 0.144, 0);
+  barrel.rotation.z = orbital ? 1.06 : air ? 0.74 : key === 'tank_ground' ? 0.108 : 0.41;
+  const tip = new T.Object3D();
+  tip.position.set(length * 1.016, 0, 0);
+  tip.name = 'muzzle';
+  barrel.add(tip);
+  turret.add(barrel);
+  model.add(turret);
+  return model;
+}

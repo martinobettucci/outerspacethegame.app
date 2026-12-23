@@ -1,0 +1,319 @@
+/** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
+import * as T from 'three';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import { paintSurface, type Skin } from './surfaces';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+
+export const paint = {
+  pearl: 0xdad7c7,
+  frost: 0xa5abb2,
+  steel: 0x68737d,
+  slate: 0x47535e,
+  carbon: 0x2a3138,
+  joint: 0x181b20,
+  black: 0x0d1117,
+  glass: 0x1b5b68,
+  cobalt: 0x325d8c,
+  ochre: 0xd9872f,
+  terra: 0xb14028,
+  mint: 0x338c83,
+  amber: 0xffc258,
+  blue: 0x59deff,
+  plasma: 0xa981ff,
+  red: 0xff4c36,
+  lime: 0xa6f046,
+  ice: 0xd1ffff,
+  brass: 0xb48b53,
+  white: 0xffffff,
+} as const;
+export type XYZ = [number, number, number];
+export const TAU = Math.PI * 2;
+export const rad = (deg: number) => (deg * Math.PI) / 180;
+export function seedOf(s: string) {
+  let n = 5381;
+  for (const c of s) n = (Math.imul(n, 33) ^ c.charCodeAt(0)) >>> 0;
+  return n;
+}
+export function randomFrom(seed: number) {
+  return () => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+}
+
+function surface(color: number, lit: boolean): Skin {
+  if (lit) return 'lamp';
+  switch (color) {
+    case paint.glass:
+      return 'glass';
+    case paint.carbon:
+    case paint.joint:
+    case paint.slate:
+      return 'service';
+    case paint.steel:
+    case paint.brass:
+    case paint.black:
+      return 'alloy';
+    default:
+      return 'ceramic';
+  }
+}
+
+/** Box projection chooses a plane per triangle in the object's local frame.
+ * This keeps physical panel size fixed across sweeps, chamfers and caps. */
+function projectMetal(g: T.BufferGeometry, density: number) {
+  const pos = g.getAttribute('position'),
+    norm = g.getAttribute('normal');
+  const uv = new Float32Array(pos.count * 2);
+  for (let i = 0; i < pos.count; i += 3) {
+    const x = Math.abs(norm.getX(i) + norm.getX(i + 1) + norm.getX(i + 2));
+    const y = Math.abs(norm.getY(i) + norm.getY(i + 1) + norm.getY(i + 2));
+    const z = Math.abs(norm.getZ(i) + norm.getZ(i + 1) + norm.getZ(i + 2));
+    for (let j = i; j < i + 3; j++) {
+      const u = x >= y && x >= z ? pos.getZ(j) : pos.getX(j);
+      const v = y > x && y >= z ? pos.getZ(j) : pos.getY(j);
+      uv[2 * j] = 0.143 + u * density;
+      uv[2 * j + 1] = 0.347 + v * density;
+    }
+  }
+  g.setAttribute('uv', new T.BufferAttribute(uv, 2));
+}
+
+/** Batch by finish within each rigid assembly. A moving part has its own pivot. */
+export class Atelier {
+  private batches = new Map<Skin, T.BufferGeometry[]>();
+  constructor(
+    readonly sides = 16,
+    readonly density = 1.65,
+    private climate?: string,
+  ) {}
+  private part(
+    geometry: T.BufferGeometry,
+    color: number,
+    at: XYZ,
+    rotation?: XYZ,
+    lit = false,
+    finish?: Skin,
+  ) {
+    const g = geometry.index ? geometry.toNonIndexed() : geometry;
+    if (g !== geometry) geometry.dispose();
+    if (rotation) g.applyMatrix4(new T.Matrix4().makeRotationFromEuler(new T.Euler(...rotation)));
+    g.translate(...at);
+    g.deleteAttribute('uv');
+    if (!g.getAttribute('normal')) g.computeVertexNormals();
+    const p = g.getAttribute('position');
+    const rgb = new Float32Array(p.count * 3);
+    const c = new T.Color(color);
+    if (this.climate) {
+      // Preserve a painted surface's identity when going from sun to shade.
+      // No random per-frame noise: every pane keeps its own light temperature.
+      const hash = Math.abs(Math.sin(at[0] * 190.73 + at[1] * 460.06 + at[2] * 213.47) * 983.51) % 1;
+      const normal = g.getAttribute('normal');
+      const frost = this.climate === 'cold',
+        dry = this.climate === 'hot';
+      const dust = new T.Color(
+        frost ? 0xd4eafa : dry ? 0xb7784d : this.climate === 'poison' ? 0x65563c : 0x594e42,
+      );
+      if (lit) {
+        const window = color === paint.amber || color === paint.ice;
+        c.multiplyScalar(window ? 0.09 + 0.78 * hash ** 1.4 : 0.62 + 0.31 * hash);
+        if (window) {
+          c.g *= 0.6 + 0.43 * hash;
+          c.b *= 0.67 + hash;
+        }
+      } else {
+        const gray = c.getRGB(new T.Color());
+        c.lerp(new T.Color().setScalar((gray.r + gray.g + gray.b) / 3), 0.115);
+        c.multiplyScalar(0.83 + 0.17 * hash);
+      }
+      const vertex = new T.Color();
+      for (let i = 0; i < p.count; i++) {
+        const y = p.getY(i),
+          up = Math.max(0, normal.getY(i));
+        const grit = (1 - Math.min(1, Math.max(0, y - 0.045) * 7)) * 0.21;
+        const cover = frost ? up ** 3 * (0.36 + hash * 0.36) : up * (dry ? 0.17 : 0.028);
+        vertex.copy(c);
+        if (!lit) vertex.lerp(dust, Math.min(0.83, cover + grit)).multiplyScalar(1 - grit * 2);
+        vertex.toArray(rgb, i * 3);
+      }
+    } else for (let i = 0; i < p.count; i++) c.toArray(rgb, i * 3);
+    g.setAttribute('color', new T.BufferAttribute(rgb, 3));
+    const skin = finish ?? surface(color, lit);
+    const parts = this.batches.get(skin) ?? [];
+    parts.push(g);
+    this.batches.set(skin, parts);
+    return this;
+  }
+  box(c: number, at: XYZ, size: XYZ, rot?: XYZ, lit = false) {
+    const short = Math.min(...size);
+    const geometry =
+      !lit && this.sides >= 14 && short > 0.023 && Math.max(...size) > 0.094
+        ? new RoundedBoxGeometry(...size, 1, Math.min(short * 0.105, 0.018 / this.density))
+        : new T.BoxGeometry(...size);
+    return this.part(geometry, c, at, rot, lit);
+  }
+  lamp(c: number, at: XYZ, size: XYZ, rot?: XYZ) {
+    return this.box(c, at, size, rot, true);
+  }
+  drum(
+    c: number,
+    at: XYZ,
+    radius: number,
+    height: number,
+    top = radius,
+    sides = this.sides,
+    rot?: XYZ,
+    lit = false,
+  ) {
+    return this.part(new T.CylinderGeometry(top, radius, height, sides), c, at, rot, lit);
+  }
+  ball(c: number, at: XYZ, scale: XYZ, lit = false, half = false) {
+    const g = new T.SphereGeometry(1, this.sides, this.sides / 2, 0, TAU, 0, half ? Math.PI / 2 : Math.PI);
+    return this.part(g.scale(...scale), c, at, undefined, lit);
+  }
+  rock(c: number, at: XYZ, scale: XYZ, rot: XYZ, detail = 0) {
+    return this.part(new T.DodecahedronGeometry(1, detail).scale(...scale), c, at, rot, false, 'mineral');
+  }
+  hoop(
+    c: number,
+    at: XYZ,
+    radius: number,
+    tube: number,
+    rot: XYZ = [Math.PI / 2, 0, 0],
+    lit = false,
+    arc = TAU,
+  ) {
+    return this.part(new T.TorusGeometry(radius, tube, 6, this.sides * 2, arc), c, at, rot, lit);
+  }
+  beam(c: number, from: XYZ, to: XYZ, radius: number, tip = radius, lit = false, sides = 6) {
+    const a = new T.Vector3(...from),
+      b = new T.Vector3(...to);
+    const delta = b.clone().sub(a);
+    const g = new T.CylinderGeometry(tip, radius, delta.length(), sides);
+    g.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), delta.normalize()));
+    return this.part(g, c, a.lerp(b, 0.5).toArray(), undefined, lit);
+  }
+  /** Convex octagonal cross sections along X [x, centreY, halfHeight, halfBeam, offsetZ]. */
+  hull(c: number, sections: [number, number, number, number, number?][], lit = false) {
+    const xyz: number[] = [];
+    const spans = sections.map(([x, y, h, w, z = 0]) =>
+      [
+        [1, 0.61],
+        [0.53, 1],
+        [-0.55, 1],
+        [-1, 0.54],
+        [-1, -0.54],
+        [-0.55, -1],
+        [0.53, -1],
+        [1, -0.61],
+      ].map(([a, b]) => [x, y + a! * h, z + b! * w] as XYZ),
+    );
+    for (let r = 1; r < spans.length; r++) {
+      const start = spans[r - 1]!,
+        end = spans[r]!;
+      for (let i = 0; i < 8; i++) {
+        const j = (i + 1) % 8;
+        xyz.push(...start[i]!, ...start[j]!, ...end[i]!, ...end[i]!, ...start[j]!, ...end[j]!);
+      }
+    }
+    const a = spans[0]!,
+      b = spans.at(-1)!;
+    for (let i = 1; i < 7; i++)
+      xyz.push(...a[0]!, ...a[i + 1]!, ...a[i]!, ...b[0]!, ...b[i]!, ...b[i + 1]!);
+    const g = new T.BufferGeometry();
+    g.setAttribute('position', new T.Float32BufferAttribute(xyz, 3));
+    return this.part(g, c, [0, 0, 0], undefined, lit);
+  }
+  finish(name: string) {
+    const group = new T.Group();
+    group.name = name;
+    this.batches.forEach((batch, skin) => {
+      const emissive = skin === 'lamp';
+      if (!batch.length) return;
+      const merged = mergeGeometries(batch);
+      if (!emissive && this.sides >= 12)
+        projectMetal(merged, this.density * (skin === 'service' ? 1.25 : 1));
+      batch.forEach((g) => g.dispose());
+      batch.length = 0;
+      const mat = emissive
+        ? new T.MeshBasicMaterial({ vertexColors: true, toneMapped: false })
+        : new T.MeshStandardMaterial({ vertexColors: true, metalness: 0.23, roughness: 0.55 });
+      const mesh = new T.Mesh(merged, mat);
+      mesh.name = emissive ? 'lamps' : 'shell-' + skin;
+      if (this.sides >= 12) paintSurface(mesh, skin);
+      mesh.receiveShadow = mesh.castShadow = !emissive;
+      group.add(mesh);
+    });
+    return group;
+  }
+}
+
+export function lights(scene: T.Scene, shadows = false) {
+  const sun = new T.DirectionalLight(0xffdfad, 3.65);
+  sun.position.set(4.5, 5, -2.4);
+  sun.castShadow = shadows;
+  if (shadows) {
+    sun.shadow.mapSize.set(2048, 2048);
+    Object.assign(sun.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: 0.1, far: 20 });
+    sun.shadow.normalBias = 0.008;
+    sun.shadow.bias = -0.0004;
+    sun.shadow.camera.updateProjectionMatrix();
+  }
+  const rim = new T.DirectionalLight(0x8bcaff, 2.75);
+  rim.position.set(-4, 1, 0.95);
+  const fill = new T.HemisphereLight(0xd0e6ff, 0xb08a78, 0.68);
+  scene.add(sun, rim, fill);
+  return { sun, rim, fill };
+}
+
+export function disposeTree(root: T.Object3D) {
+  const materials = new Set<T.Material>(),
+    geometries = new Set<T.BufferGeometry>(),
+    textures = new Set<T.Texture>();
+  root.traverse((obj) => {
+    if (obj instanceof T.Light && 'shadow' in obj) (obj.shadow as T.LightShadow)?.dispose();
+    if (obj instanceof T.InstancedMesh) obj.dispose();
+    if ('geometry' in obj && !(obj instanceof T.Sprite)) geometries.add((obj as T.Mesh).geometry);
+    if ('material' in obj) {
+      const m = (obj as T.Mesh).material;
+      for (const item of Array.isArray(m) ? m : [m]) materials.add(item);
+    }
+  });
+  for (const m of materials) {
+    for (const field of Object.values(m)) if (field instanceof T.Texture) textures.add(field);
+    if (m instanceof T.ShaderMaterial) {
+      for (const u of Object.values(m.uniforms)) if (u.value instanceof T.Texture) textures.add(u.value);
+    }
+    m.dispose();
+  }
+  geometries.forEach((g) => g.dispose());
+  textures.forEach((t) => {
+    if (!t.userData.library) t.dispose();
+  });
+  root.removeFromParent();
+}
+
+export function halo(color: number, size: number, opacity: number) {
+  const data = new Uint8Array(64 * 64 * 4);
+  for (let i = 0; i < 4096; i++) {
+    const r = Math.hypot((i % 64) - 31.5, (i >> 6) - 31.5) / 32;
+    const alpha = Math.pow(Math.max(0, 1 - r), 2.6);
+    data.set([255, 255, 255, Math.round(255 * alpha)], i * 4);
+  }
+  const map = new T.DataTexture(data, 64, 64);
+  map.magFilter = map.minFilter = T.LinearFilter;
+  map.needsUpdate = true;
+  const sprite = new T.Sprite(
+    new T.SpriteMaterial({
+      map,
+      color,
+      transparent: true,
+      opacity,
+      depthWrite: false,
+      blending: T.AdditiveBlending,
+    }),
+  );
+  sprite.scale.set(size, size, 1);
+  sprite.name = 'radiance';
+  return sprite;
+}

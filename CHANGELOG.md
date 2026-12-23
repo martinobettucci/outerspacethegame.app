@@ -2,6 +2,13 @@
 
 ## [Non publié]
 
+### Univers en trois dimensions (2026-12-23)
+
+- Ajout des modèles 3D des bâtiments, des coques et des unités, du relief
+  côtier, de l’éclairage et de la caméra à projection commune. Les pièces
+  articulées et les emplacements d’équipement partagent leur repère avec
+  la coque ou le bâtiment qui les porte.
+
 ### Méthode « software factory » P2Enjoy pour Claude Code et Codex (2026-12-23)
 
 - `CLAUDE.md` devient la copie exacte du socle ; les règles du jeu passent dans
