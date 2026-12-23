@@ -5655,3 +5655,14 @@ Cover action timers, lazy balances and daily events under the same factor.
 Compare fixed-speed runs on isolated stores and include both mechanical
 measurements and keyboard/mouse play. DIPLOMACY §7 records the dedicated
 demonstration roster, using real costs and production chains.
+
+## 2026-12-23 — O2 migration 070
+
+Checked a fresh development database through 070, idempotent seed and
+migration replay. On the separate populated 061 technical database a
+paid fitting alongside an existing colonizer and harvest rig yielded
+two colonizers and the rig after both migrations and replay. Existing
+unaffected holds stayed empty. The receipt survived probe loss. The
+local demonstration snapshot had six ships and no paid fittings. All
+six holds were empty before and after the migration and replay. Older
+missions whose source cannot be established are outside the backfill.
