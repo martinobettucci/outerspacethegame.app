@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3 | docs/BROADCAST.md §1–§7 | docs/SCHEMA.md §074 | docs/DAT.md §14.5 | docs/DESIGN_SYSTEM_APP.md §14.15/§14.21 | docs/MANUAL_PLAN.md §5/§10.1 | docs/OVERHAUL.md §O6.9 */
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
 import { CueBag } from './cueBag';
 import { ActionState, ListeningDesk } from './listeningDesk';
@@ -87,6 +88,15 @@ export class AudioManager {
   private ctxCtor: AudioContextCtor | null;
   private ctx: AudioContext | null = null;
   private rack: EffectRack | null = null;
+  private tuning?: EffectRack
+  /** Independent of alarms and orders, so a folded receiver can cancel
+   * its own clicks, including a pending decode, without muting the game. */
+  tune(key:'power'|'detent'|'latch'|'hail'|null){
+     if(!key){ this.tuning?.stop();return }
+     if(!this.ctx||!this.buses.sfx||!this.audible('sfx')||this.ctx.currentTime<this.urgentUntil)return
+     this.tuning??=new EffectRack(this.ctx,this.buses.sfx,this.seed)
+     void this.tuning.play(key,.16)
+  }
   private master: GainNode | null = null;
   private buses: Partial<Record<Exclude<AudioBus, 'master'>, GainNode>> = {};
 
@@ -329,6 +339,7 @@ export class AudioManager {
     this.buses.sfx && (this.buses.sfx.gain.value = this.prefs.sfx);
     if (!this.audible('sfx')) {
       this.rack?.stop();
+      this.tuning?.stop()
       this.responses?.stop();
     }
     this.listener.enable(this.audible('ambience'));
@@ -496,6 +507,7 @@ export class AudioManager {
     this.library?.dispose();
     this.score?.dispose();
     this.responses?.stop();
+    this.tuning?.dispose();
     this.rack?.dispose();
     this.rack = null;
     this.stopBgm();

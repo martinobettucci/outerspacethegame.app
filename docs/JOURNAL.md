@@ -6201,3 +6201,45 @@ pouvait retarder le compte à rebours. La commande Précédent ignorait les
 arrivées en pause. BROADCAST §7.3, SCHEMA §075, DAT §14.6 et
 DESIGN_SYSTEM_APP §14.22 précisent les corrections avant modification.
 Aucune déduction d'identité à partir des fonctions ou de l'espèce.
+
+## 2026-12-23 — O1 / O3 / O6 · émission de Relay
+
+- Émetteur transactionnel, réception authentifiée, trois présentateurs
+  originaux, six poses par personne, sélection, légendes, texte complet,
+  contrôle local du son, compte à rebours, mode direct et mouvement réduit.
+  Le Player Codex couvre les commandes. Les annonces restent sous-titrées
+  sans piste parlée en attendant le casting (AUDIO_PLAN §10).
+- Parcours sans instrumentation à partir de la page d'accueil et de comptes
+  locaux ayant développé les deux mondes en 920 jours simulés. À ×2400,
+  33,9 s de contrôle de la télévision et du signal audio numérique isolé.
+  Les trois présentateurs sont apparus. Mesures avant allumage et en sourdine
+  à −140 dBFS, allumage à −21,3 dBFS et changement à −18,8 dBFS. Capture du
+  changement de côté, pause, reprise, mode direct et reconnexion.
+- Deuxième partie ×2400 à 1280 × 800. Fabrication du chantier, liaison
+  Ormir–Draliv, phase de construction remplacée même en pause, annonce du
+  tarif de 0,5 T de minerai, traversée et reconnexion. 1,7 min.
+  En parallèle de la qualification technique, une nouvelle partie ×1
+  sans titre a montré une mire d'attente et les boutons inactifs. Deux
+  captures du tube en veille séparées de 1,55 s sont identiques avec
+  réduction des effets dans le contexte du navigateur. Les deux premiers
+  essais n'avaient pas activé l'option au bon niveau.
+- Un essai technique séparé a bloqué la réception. La mire remplace
+  immédiatement le texte en pause sur échec de lecture, la réception reprend
+  puis la fermeture arrête les lectures. Correction de la cible ambiguë du
+  mot de passe dans le harnais. Les essais de panne ne comptent pas comme
+  jeu ordinaire. Le premier passage des autres scénarios historiques a
+  révélé des préconditions de pilote dépassées, campagne encore en cours.
+- Revue. Reproduction des deux bulletins pour un seul titulaire restant et
+  du retard de 68 ms sur une lecture bloquée. L'identifiant reste privé et
+  le service date la réponse après lecture. La sélection manuelle parcourt
+  les arrivées en pause dans l'ordre imprimé. 23 tests de séquencement
+  et 41 scénarios SQL/API de diffusion, gouvernance, autorisation et
+  colonisation passent ensuite. Les parcours en jeu ci-dessus précèdent
+  cette dernière révision. Typage, compilation et 1 027 tests unitaires
+  (277 partagés, 68 serveur, 682 client) passent après révision.
+- Migration 075 sur base vierge et relecture sans changement. Sauvegardes
+  locales avant application à deux mondes de dev. La partie de portail
+  conserve son joueur, 2 coques, 10 corps, 15 bâtiments, 5 431 événements et
+  4 faits de presse. La démo garde ses 3 joueurs, 6 coques, 23 corps,
+  10 bâtiments et 10 événements. Seconde application à jour sur les deux.
+  Aucun profil de préproduction ou de production lancé.

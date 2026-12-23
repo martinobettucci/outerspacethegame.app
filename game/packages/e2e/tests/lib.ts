@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–3 | docs/DAT.md §14 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §1/§19 */
 /** @spec All declarations and algorithms in this file implement: CLAUDE.md §15/§16; docs/DAT.md §6. */
 /**
  * Aides E2E partagées (§15) : choix d'e-mail par ADN de compte (seed pur
@@ -125,7 +126,7 @@ export async function registerSovereign(
     .getByRole('button', { name: 'No account? Awaken a new Sovereign' })
     .click();
   await page.getByLabel('E-mail').fill(email);
-  await page.getByLabel('Password').fill(E2E_PASSWORD);
+  await page.getByLabel('Password', { exact: true }).fill(E2E_PASSWORD);
   await page.getByLabel('Sovereign name').fill(displayName);
   await page.getByLabel(politics).check();
   await page.getByRole('button', { name: 'Awaken' }).click();

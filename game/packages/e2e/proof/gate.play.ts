@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3 | docs/BROADCAST.md §1–§7 | docs/SCHEMA.md §074 | docs/DAT.md §14.5 | docs/DESIGN_SYSTEM_APP.md §14.15/§14.21 | docs/MANUAL_PLAN.md §5/§10.1 | docs/OVERHAUL.md §O6.9 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–O6.3 | docs/DAT.md §14 */
 /** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.7 | docs/MASTER_PLAN.md §W7 | docs/COMBAT.md §6 | docs/DESIGN_GUIDE.md §5 */
 /** @verifies docs/BACKLOG.md#O1 | docs/BACKLOG.md#O2 | docs/DESIGN_SYSTEM_APP.md §14.8 | docs/DESIGN_GUIDE.md §3.2-v2/§3.4 | docs/GAME_BOOK.md §9/§10 | docs/MANUAL_PLAN.md §4 */
@@ -7,7 +8,7 @@
 /** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–3 | docs/DAT.md §14 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §1/§19 */
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
-test.use({ viewport: { width: 1500, height: 900 } });
+test.use({ viewport: { width: 1280, height: 800 } });
 
 test('Build a paid yard and an interplanetary link, set a toll and cross the aperture', async ({
   page,
@@ -112,11 +113,40 @@ test('Build a paid yard and an interplanetary link, set a toll and cross the ape
   await button('Inspect gate', scope).click();
   await wait(3000);
   await shot('06-assembly');
+  // A paused estimate must disappear on confirmed activation. No reload.
+  const tv = page.getByRole('region', { name: 'Relay news receiver' });
+  const picture = tv.locator('.relay-tube');
+  await key('n');
+  await expect(tv).toContainText('Gate under construction');
+  await key('2');
+  await expect(tv).toContainText('Sable Nine');
+  await expect(picture).toHaveAttribute('data-reception', 'studio');
+  await button('Full report', tv).click();
+  await expect(tv).toContainText(/Ormir.*Draliv/);
+  await expect(button('Resume bulletin', tv)).toBeVisible();
+  await button('Move receiver', tv).click();
+  await expect(tv).toContainText('Est.');
+  await shot('06b-countdown');
+  const box = await tv.boundingBox();
+  expect(box!.y + box!.height).toBeLessThanOrEqual(800);
+  await expect(button('Next bulletin', tv)).toBeEnabled();
+  await key('ArrowDown');
+  await expect(tv).toContainText('Colony established');
+  await key('ArrowUp');
+  await expect(tv).toContainText('Gate under construction');
   await expect(scope).toContainText('Charging coils', { timeout: 85000 });
   await wait(2000);
   await shot('07-charge');
   await expect(scope).toContainText('Passage online', { timeout: 40000 });
   await wait(1750);
+  await expect(tv).not.toContainText('Gate under construction', { timeout: 12000 });
+  await expect(button('Resume bulletin', tv)).toBeVisible();
+  if (!(await tv.getByText('Gate online', { exact: true }).isVisible()))
+    await button('Next bulletin', tv).click();
+  await expect(tv).toContainText('Gate online');
+  await shot('08a-retired');
+  await key('Escape');
+  await expect(button('News TV')).toBeFocused();
   await shot('08-online');
 
   await button('Close gate view', scope).click();
@@ -136,6 +166,17 @@ test('Build a paid yard and an interplanetary link, set a toll and cross the ape
   await expect(page.locator('.galaxy-label--owned').first()).toBeVisible();
   await wait(2900);
   await shot('10-orbit');
+  await button('News TV').click();
+  await expect(tv).toContainText('Gate toll posted');
+  await key('3');
+  await expect(tv).toContainText('Iri Vaal');
+  await expect(picture).toHaveAttribute('data-reception', 'studio');
+  await button('Full report', tv).click();
+  await expect(tv).toContainText(/0\.5 T of Ore/i);
+  await shot('10b-posted');
+  await expect(tv).toContainText('1 / 3');
+  await key('Escape');
+  await expect(tv).toHaveCount(0);
   await key('f');
   await button(/Sovereign/, page.getByRole('complementary', { name: 'Fleet roster' })).click();
   await button('Command ship').click();
@@ -161,6 +202,10 @@ test('Build a paid yard and an interplanetary link, set a toll and cross the ape
   await expect(routes).toContainText('toll 0.5 ore');
   await expect(scope).toContainText('Passage online');
   await shot('13-saved');
+  await button('News TV').click();
+  await expect(button(/Channel 3/, tv)).toHaveAttribute('aria-pressed', 'true');
+  await expect(tv).toContainText('Gate toll posted');
+  await button('Close TV', tv).click();
   await key('Escape');
   await pressTile(button(/Tile \d+ — shipyard L3/i));
   await expect(openShift).toContainText(revised + ' crew');

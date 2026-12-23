@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3 | docs/BROADCAST.md §1–§7 | docs/SCHEMA.md §074 | docs/DAT.md §14.5 | docs/DESIGN_SYSTEM_APP.md §14.15/§14.21 | docs/MANUAL_PLAN.md §5/§10.1 | docs/OVERHAUL.md §O6.9 */
+import {chronicleCharter} from './chronicle.js';
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §2–4/§9 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §2 | docs/GAME_BOOK.md §23 | docs/DESIGN_GUIDE.md §5.1/§15 | docs/MANUAL_PLAN.md §5. */
 import {
@@ -116,6 +118,7 @@ async function ratify(client: pg.PoolClient, faction: pg.QueryResultRow) {
     throw error;
   }
   await client.query('UPDATE factions SET minted_at=now() WHERE id=$1', [faction.id]);
+  await chronicleCharter(client, faction.id);
   await client.query(
     `UPDATE faction_members SET role=CASE WHEN player_id=$2 THEN 'owner' ELSE 'member' END,
       changed_at=now(),retired_until=NULL WHERE faction_id=$1 AND role='founder'`,

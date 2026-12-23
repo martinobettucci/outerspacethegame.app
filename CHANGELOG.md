@@ -2,6 +2,17 @@
 
 ## [Non publié]
 
+### Télévision de bord (2026-12-23)
+
+- La touche N ouvre Relay. Trois présentateurs animés relaient les nouvelles
+  des mondes visibles. La télévision affiche les nominations de votre
+  gouvernement, les fondations, les chartes, les nouvelles portes et les
+  modifications de péage.
+- Déplacez le téléviseur, changez de chaîne, remontez les bulletins ou
+  affichez le texte en entier. La touche Échap replie le poste. La chaîne
+  et sa commande sonore sont mémorisées pour chaque joueur sur l’appareil.
+  La présentation est sous-titrée, sans narration parlée à ce stade.
+
 ### Régie sonore et musique en jeu (2026-12-23)
 
 - Le zoom, les déplacements et l’orientation de la caméra modifient la

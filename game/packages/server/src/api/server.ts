@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3 | docs/BROADCAST.md §1–§7 | docs/SCHEMA.md §074 | docs/DAT.md §14.5 | docs/DESIGN_SYSTEM_APP.md §14.15/§14.21 | docs/MANUAL_PLAN.md §5/§10.1 | docs/OVERHAUL.md §O6.9 */
+import {visibleNews} from '../services/broadcast.js';
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.1 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.11 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §13 | docs/DESIGN_GUIDE.md §8.1 | docs/GAME_BOOK.md §12 | docs/MANUAL_PLAN.md §4 */
@@ -450,6 +452,17 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
       planets: rows,
       timeScale: deps.config.TIME_SCALE,
     };
+  });
+
+  app.get('/news', async (req, reply) => {
+    reply.header('Cache-Control', 'private, no-store');
+    const player = await requirePlayer(req);
+    // Another tab may have replaced the session cookie mid-programme.
+    const expected = req.headers['x-atg-viewer'];
+    if (expected !== undefined && expected !== player.id) {
+      return reply.code(403).send({ error: 'session_changed' });
+    }
+    return visibleNews(deps.pool, player.id, deps.config.TIME_SCALE);
   });
 
   app.get('/galaxy', async (req) => {

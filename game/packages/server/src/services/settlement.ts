@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3 | docs/BROADCAST.md §1–§7 | docs/SCHEMA.md §074 | docs/DAT.md §14.5 | docs/DESIGN_SYSTEM_APP.md §14.15/§14.21 | docs/MANUAL_PLAN.md §5/§10.1 | docs/OVERHAUL.md §O6.9 */
+import {chronicleGovernors} from './chronicle.js';
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–7 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §4.1 | docs/SCHEMA.md §071_exchange_manifest */
@@ -89,6 +91,7 @@ export async function convertExpedition(client:pg.PoolClient,body:Row,ship:Row,c
       "UPDATE npcs SET bound_host_type='planet',bound_host_id=$1 WHERE id=ANY($2::uuid[])",
       [body.id,governors.map(n=>n.id)],
     );
+    await chronicleGovernors(client,body.id,governors.map(n=>n.id),nowMs);
   }
   await client.query(
     `UPDATE npcs SET bound_host_type=NULL,bound_host_id=NULL

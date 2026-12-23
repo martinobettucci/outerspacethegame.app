@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3 | docs/BROADCAST.md §1–§7 | docs/SCHEMA.md §074 | docs/DAT.md §14.5 | docs/DESIGN_SYSTEM_APP.md §14.15/§14.21 | docs/MANUAL_PLAN.md §5/§10.1 | docs/OVERHAUL.md §O6.9 */
+import {chronicleColony, chronicleGate} from '../services/chronicle.js';
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10–10.1 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §2–5/§9 | docs/FLIGHT.md §14 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §7 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.5 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
@@ -1346,6 +1348,7 @@ export const colonyEstablished: EventHandler = async (client, event) => {
     ],
   );
 
+  await chronicleColony(client,bodyId,ship.owner_id,nowMs);
   const unload = await convertExpedition(client, body, ship, crew, nowMs);
   for (const [resource, tons] of Object.entries(COLONY_SEED_STOCK)) {
     unload[resource] = (unload[resource] ?? 0) + Number(tons);
@@ -2095,11 +2098,12 @@ export const salvageClaimed: EventHandler = async (client, event) => {
 export const stargateBuilt: EventHandler = async (client, event) => {
   const gateId = String(event.payload.gateId ?? '');
   if (!gateId) return;
-  await client.query(
+  const opened = await client.query(
     `UPDATE stargates SET status = 'active', completes_at = NULL
      WHERE id = $1 AND status = 'building' AND completes_at <= $2`,
     [gateId, event.dueAt],
   );
+  if(opened.rowCount)await chronicleGate(client,gateId,event.dueAt);
 };
 
 /**

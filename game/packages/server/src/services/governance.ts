@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3 | docs/BROADCAST.md §1–§7 | docs/SCHEMA.md §074 | docs/DAT.md §14.5 | docs/DESIGN_SYSTEM_APP.md §14.15/§14.21 | docs/MANUAL_PLAN.md §5/§10.1 | docs/OVERHAUL.md §O6.9 */
+import {chronicleGovernors} from './chronicle.js';
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P2 “Governance v1”; docs/GAME_BOOK.md §11/§21; docs/DESIGN_GUIDE.md §4.1. */
 /**
  * Gouvernance v1 (GB §11/§21, DG §4.1) — installation PERMANENTE de
@@ -153,6 +155,7 @@ export async function installGovernor(
        WHERE id = $1`,
       [npcId, bodyId],
     );
+    await chronicleGovernors(client, bodyId, [npcId], nowMs);
     await recomputePlanetRates(client, bodyId, nowMs);
     const view = await governanceOf(client, bodyId, size, playerId);
     await client.query('COMMIT');

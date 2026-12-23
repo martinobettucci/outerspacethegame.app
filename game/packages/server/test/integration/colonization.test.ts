@@ -1,3 +1,5 @@
+/** @verifies docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3 | docs/BROADCAST.md §1–§7 | docs/SCHEMA.md §074 | docs/DAT.md §14.5 | docs/DESIGN_SYSTEM_APP.md §14.15/§14.21 | docs/MANUAL_PLAN.md §5/§10.1 | docs/OVERHAUL.md §O6.9 */
+import {visibleNews} from '../../src/services/broadcast.js';
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–7 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P3 “Settlers & colonization”; docs/GAME_BOOK.md §12/§19; docs/DESIGN_GUIDE.md §3.2-v2/§12. */
@@ -353,6 +355,7 @@ describe('établissement (DG §12.3, GB §19)', () => {
   it('colonise : 72 h d\'établissement, anti-course, puis LA colonie', async () => {
     const { bodyId } = await colonizeShip(pool, owner, colonyShip, FAST);
     expect(bodyId).toBe(wildId);
+    expect((await visibleNews(pool,owner,1)).items).toHaveLength(0);
     const spent=await ship(colonyShip);
     expect(spent.status).toBe('colonizing');
     expect(spent.survival.oxygen).toBeGreaterThan(0);
@@ -380,6 +383,8 @@ describe('établissement (DG §12.3, GB §19)', () => {
     expect(detail.pyramid).toEqual({ children: 58, actives: 175, seniors: 58 });
     expect(detail.colonizedAt).toBeTruthy();
     expect(detail.graceUntil).toBeTruthy();
+    const opening = await visibleNews(pool, owner, 1, Date.now()+86400000);
+    expect(opening.items).toMatchObject([{ kind:'settled', world:detail.name }]);
     const keys = await pool.query("SELECT node_key FROM tech_unlocks WHERE body_id=$1", [wildId]);
     expect(keys.rows.map(n => n.node_key)).toEqual(expect.arrayContaining([...STARTER_PRE_UNLOCKED]));
     expect((await pool.query('SELECT id FROM planet_items WHERE id=$1', [giftId])).rowCount).toBe(0);

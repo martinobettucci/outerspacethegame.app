@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3 | docs/BROADCAST.md §1–§7 | docs/SCHEMA.md §074 | docs/DAT.md §14.5 | docs/DESIGN_SYSTEM_APP.md §14.15/§14.21 | docs/MANUAL_PLAN.md §5/§10.1 | docs/OVERHAUL.md §O6.9 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P1 “Observability baseline”; CLAUDE.md §15/§20; docs/DAT.md §4. */
 /**
  * Intégration API : inscription/login/session, lecture galaxie/planète,
@@ -83,10 +84,28 @@ describe('auth', () => {
   });
 
   it('les routes de jeu exigent la session (401 sans cookie)', async () => {
-    for (const url of ['/me', '/galaxy', `/planets/${starterA}`]) {
+    for (const url of ['/me', '/news', '/galaxy', `/planets/${starterA}`]) {
       const res = await app.inject({ method: 'GET', url });
       expect(res.statusCode, url).toBe(401);
     }
+  });
+});
+
+describe('Relay · session binding', () => {
+  it('prevents a second login in another tab from substituting a private edition', async () => {
+    const me = await app.inject({ method: 'GET', url: '/me', headers: { cookie: cookieA } });
+    const viewer = me.json().player.id;
+    expect(viewer).toBeTruthy();
+    const read = (cookie: string) =>
+      app.inject({ method: 'GET', url: '/news', headers: { cookie, 'x-atg-viewer': viewer } });
+    const own = await read(cookieA);
+    expect(own.statusCode).toBe(200);
+    expect(own.headers['cache-control']).toBe('private, no-store');
+    expect(own.json()).toMatchObject({ items: [], timeScale: config.TIME_SCALE });
+    const changed = await read(cookieB);
+    expect(changed.statusCode).toBe(403);
+    expect(changed.headers['cache-control']).toBe('private, no-store');
+    expect(changed.json()).toEqual({ error: 'session_changed' });
   });
 });
 
@@ -225,9 +244,7 @@ describe('tech + construction (GB §18, DG §5/§6)', () => {
         headers: { cookie: cookieA },
       })
     ).json();
-    const telescope = detail.buildings.find(
-      (building: { key: string }) => building.key === 'telescope',
-    );
+    const telescope = detail.buildings.find((building: { key: string }) => building.key === 'telescope');
     expect(telescope.tileIndex).toBe(1);
 
     const duplicate = await app.inject({
@@ -301,9 +318,7 @@ describe('tech + construction (GB §18, DG §5/§6)', () => {
     // Refusé : soit absent de l'ADN du seed (409), soit interdit par le
     // masque (403) — jamais accepté.
     expect([403, 409]).toContain(res.statusCode);
-    expect(['mask_denied', 'not_available', 'prereq_missing']).toContain(
-      res.json().error,
-    );
+    expect(['mask_denied', 'not_available', 'prereq_missing']).toContain(res.json().error);
   });
 
   it("un joueur ne construit pas chez l'autre (403 par requête directe)", async () => {
@@ -316,7 +331,7 @@ describe('tech + construction (GB §18, DG §5/§6)', () => {
     expect(res.statusCode).toBe(403);
   });
 
-  it('ressources insuffisantes → 409 explicite, rien n\'est débité', async () => {
+  it("ressources insuffisantes → 409 explicite, rien n'est débité", async () => {
     // stargate_yard coûte 1 000 steelH — impossible au départ.
     // (telescope naît débloqué — le 200 du flux d'unlock se prouve sur farm.)
     const res = await app.inject({
@@ -335,9 +350,7 @@ describe('tech + construction (GB §18, DG §5/§6)', () => {
     });
     if (fail.statusCode !== 200) {
       expect([409]).toContain(fail.statusCode);
-      expect(['insufficient_resources', 'prereq_missing', 'not_available']).toContain(
-        fail.json().error,
-      );
+      expect(['insufficient_resources', 'prereq_missing', 'not_available']).toContain(fail.json().error);
     }
   });
 });

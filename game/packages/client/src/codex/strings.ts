@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3 | docs/BROADCAST.md §1–§7 | docs/SCHEMA.md §074 | docs/DAT.md §14.5 | docs/DESIGN_SYSTEM_APP.md §14.15/§14.21 | docs/MANUAL_PLAN.md §5/§10.1 | docs/OVERHAUL.md §O6.9 */
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.4 | docs/DESIGN_SYSTEM_APP.md §14.16 | docs/MANUAL_PLAN.md §4 */
 /** @spec docs/BACKLOG.md#O1 | docs/OVERHAUL.md §O1.1–O1.2/§O6.9 | docs/ASSET_PIPELINE.md §10.6 | docs/DESIGN_SYSTEM_APP.md §14.14 | docs/GAME_BOOK.md §17/26 | docs/MANUAL_PLAN.md §10 */
@@ -220,6 +221,8 @@ export const codexEn = {
   },
 
   audio: {
+    relay:'Press N or the TV key to unfold Relay. Tune with 1, 2 or 3 for Elias Venn, Sable Nine or Iri Vaal. Use the station dial or its left and right arrows to change the channel. The three anchors cover the same known sector. Select Hold to pause, use Up and Down for the previous or next report, rewind to start over, or press Text to read the entire story. The TV sound key silences tuning without muting the game. The small arrow beside the station name moves the set across the bridge. Escape folds it away.',
+    editions:'Only confirmed events within your current coverage appear. Both gate endpoints must be visible. A projected opening needs confirmation. Check tolls and entry permissions on the chart before you leave. A governor appointment is private to the ruling Sovereign. Access changes can withdraw an item even on hold.',
     field: 'Ambience follows the camera. Centre a site and zoom in to hear its machinery. Pan or turn to move it between your speakers. Idle equipment is quieter. Crews, drive nozzles, repairs and a burning site each have a separate sound. The two needles show actual left and right output.',
     score: 'The music develops with work in progress, trade and live combat. A quiet passage follows battle. The mixer names the current situation even with the music fader down. Action lights changes the illumination of the console. Switch it off to keep the usual colours.',
     reply: 'Order reply adds a short response from the machine that received the order. The response confirms receipt. Check the work timer or the incident report for the outcome. Urgent alerts lower the mix for a moment.',

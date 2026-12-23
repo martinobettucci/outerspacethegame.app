@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3 | docs/BROADCAST.md §1–§7 | docs/SCHEMA.md §074 | docs/DAT.md §14.5 | docs/DESIGN_SYSTEM_APP.md §14.15/§14.21 | docs/MANUAL_PLAN.md §5/§10.1 | docs/OVERHAUL.md §O6.9 */
+import {chronicleGate, chroniclePrice} from './chronicle.js';
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.5 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
 import {prepareConvoy, arriveInFormation} from '../sim/convoy.js';
 /** @spec docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.3–§14.5 | docs/OVERHAUL.md §O1 | docs/ASSET_PIPELINE.md §10 | docs/MANUAL_PLAN.md §10 */
@@ -131,6 +133,7 @@ export async function buildStargate(
        VALUES ($1, $2, $3, 'building', $4, $5) RETURNING id`,
       [yardBodyId, destBodyId, playerId, completesAt,new Date(nowMs)],
     );
+    await chronicleGate(client,created[0]!.id);
     await enqueue(client, 'stargate_built', completesAt, {
       gateId: created[0]!.id,
     });
@@ -179,6 +182,7 @@ export async function setStargateToll(
       `UPDATE stargates SET toll_resource = $2, toll_amount = $3 WHERE id = $1`,
       [gateId, input.resource, input.amount],
     );
+    await chroniclePrice(client,rows[0],input);
     await client.query('COMMIT');
   } catch (err) {
     await client.query('ROLLBACK').catch(() => undefined);
@@ -629,6 +633,7 @@ export async function respondStargateProposal(
        VALUES ($1, $2, $3, 'building', $4, $5) RETURNING id`,
       [prop.from_body_id, prop.to_body_id, prop.proposer_id, completesAt,new Date(nowMs)],
     );
+    await chronicleGate(client,created[0]!.id);
     await enqueue(client, 'stargate_built', completesAt, {
       gateId: created[0]!.id,
     });

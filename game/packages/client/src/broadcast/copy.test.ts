@@ -1,0 +1,63 @@
+/** @verifies docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3 | docs/BROADCAST.md §1–§7 | docs/SCHEMA.md §074 | docs/DAT.md §14.5 | docs/DESIGN_SYSTEM_APP.md §14.15/§14.21 | docs/MANUAL_PLAN.md §5/§10.1 | docs/OVERHAUL.md §O6.9 */
+import { describe, it, expect } from 'vitest';
+import type { Bulletin } from '@atg/shared';
+import { PEOPLES } from '@atg/shared';
+import { HOSTS, eta, bulletinCopy, prepareCopy } from './copy';
+
+const head = { id: 'a7044a19', at: 3200 };
+const route = { ...head, origin: 'Xyra', end: 'Grey', controller: 'Kai' };
+describe('Authorized news copy', () => {
+  it('has a station for every people', () => {
+    expect(HOSTS.map((h) => h.people)).toEqual(PEOPLES);
+    expect(new Set(HOSTS.map((h) => h.name)).size).toBe(PEOPLES.length);
+  });
+  it('uses the post and the actual people without assigning one officer to a whole colony', () => {
+    const story = bulletinCopy({
+      ...head,
+      kind: 'governor',
+      role: 'merchant',
+      people: 'forged',
+      world: 'Tamar',
+    });
+    expect(story.story).toContain('Forged merchant');
+    const settled = bulletinCopy({ ...head, kind: 'settled', founder: 'Phase', world: 'Tamar' });
+    expect(settled.story).not.toContain('Forged');
+    expect(settled.story).toContain('Phase');
+  });
+  it('makes no activation or personal passage promise on a date or historical price', () => {
+    expect(eta(3600000, 0, 1)).toContain('1h');
+    expect(eta(72000, 0, 3600)).toContain('3d');
+    expect(eta(72000, 73000, 3600)).toBe('Awaiting activation');
+    const card = bulletinCopy({ ...route, kind: 'gate_planned', due: 0 });
+    expect(card.story).toContain('awaiting confirmation');
+    expect(bulletinCopy({ ...route, kind: 'toll', price: null, change: 'waived' }).story).toContain(
+      'restrictions',
+    );
+    const price = bulletinCopy({
+      ...route,
+      kind: 'toll',
+      price: { resource: 'ore', amount: 0.005 },
+      change: 'restored',
+    });
+    expect(price.story).toContain('0.005 T');
+    expect(price.story).toContain('restored');
+  });
+  it('keeps the full authorized story available at any playback speed', () => {
+    const event: Bulletin = {
+      ...head,
+      kind: 'charter',
+      tag: 'GOLD',
+      name: 'Very-A-Long-Interstellar-Charter-Name',
+    };
+    const { duration, cues, story, caption } = prepareCopy(event, (s) => s.length * 8.4);
+    expect(
+      cues
+        .flatMap((c) => c.lines)
+        .join('')
+        .replace(/\s/g, ''),
+    ).toBe(story.replace(/\s/g, ''));
+    expect(caption(duration)).toEqual(cues.at(-1)?.lines);
+    expect(cues[0]?.start).toBe(0);
+    expect(duration).toBeGreaterThanOrEqual(8);
+  });
+});
