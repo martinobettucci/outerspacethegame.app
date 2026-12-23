@@ -87,7 +87,7 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O1-30"></a>
 - [x] O1.30 · First-hour instruments under FIRST_HOUR §§1–2, DESIGN_GUIDE §17, DESIGN_SYSTEM_APP §14.30, MANUAL_PLAN §10.8 and DAT §14.12.
 <a id="O1-31"></a>
-- [~] O1.31 · Call up the correct planet from the rail or world index under DESIGN_SYSTEM_APP §14.40 and MANUAL_PLAN §10.19. Compare long holdings and compact input.
+- [x] O1.31 · Call up the correct planet from the rail or world index under DESIGN_SYSTEM_APP §14.40 and MANUAL_PLAN §10.19. Compare long holdings and compact input.
 
 <a id="O2-16"></a>
 - [x] O2.16 · Recovery authority and disambiguation under FLIGHT §15, OVERHAUL §O6.16, DESIGN_SYSTEM_APP §14.31, MANUAL_PLAN §10.9.

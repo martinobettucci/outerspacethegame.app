@@ -2,6 +2,10 @@
 
 ## [Non publié]
 
+### Index des mondes (2026-12-24)
+
+- La touche W ouvre la liste des mondes contrôlés, avec recherche et filtre par état. La sélection pilote un astrolabe 3D. Sur les petites passerelles, chaque touche de planète porte un nom court distinct. P conserve son accès à la première planète.
+
 ### Premier ravitaillement (2026-12-24)
 
 - Quand le chantier ne propose encore aucune carte, un écran de fret détaille le stock, le coût de la recherche et celui de la pose. Il donne le tonnage à décharger pour chaque matériau. Les commandes du panneau ouvrent la recherche et la flotte.

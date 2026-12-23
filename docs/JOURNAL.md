@@ -7063,3 +7063,29 @@ full name was readable under focus through the accessibility tree
 and a pointer title. A sighted player must still hunt through
 every pin and scroll for the fleet. Identify a world directly and
 provide a searchable index without duplicating its authority.
+
+### O1.31 · Unambiguous destinations
+
+A new W command opens the English or French World index. The orbital
+dial follows selection with an orbit, an hourglass or a colony marker.
+The small mechanical dial reuses the panel renderer and the lesson
+playback loop. Pause in hidden tabs and respect reduced motion. Short
+rail captions derive from the complete set of holdings. The index
+retains full names, filtering and keyboard controls and uses only the
+current player's hold list. The chapter Flight & settlement now covers
+the keyboard paths. The index and its nonessential geometry load on
+demand. A small display no longer needs a series of undifferentiated
+pins.
+
+Development only. Initial 25.4 s trial, 46 worlds, identified a
+flex-layout collision with compact labels. Corrected the grid.
+Fresh signups through the front door, two accounts each time. The
+full 26-world flow used real input to issue five packs, scroll,
+filter, open an orbital site and a potential settlement, return
+to the primary world, reach the fleet, change language in the flight
+school and change player. Both clean, 30.8 s at ×1 1366 × 840 and
+37.2 s at ×3600 1152 × 720 reduced. Frames 850 ms apart differ
+in the former and are byte-identical in the latter. No private filter
+or world remains on player switch. 59 focused and 5061 total unit
+tests passed with type checks and build. Main JS still warns at
+858.64 kB gzip. WorldIndex adds a lazy 6.12 kB JS and 2.89 kB CSS.

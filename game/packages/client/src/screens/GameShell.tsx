@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-31 | docs/GAME_BOOK.md §3/17 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
 /** @spec docs/BACKLOG.md#O5-5b | docs/OPTIONAL_SERVICES.md §5.4 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.39 | docs/MANUAL_PLAN.md §10.18 */
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 /** @spec docs/BACKLOG.md#O1-30 | docs/FIRST_HOUR.md §1–2 | docs/GAME_BOOK.md §0/4/19 | docs/DESIGN_GUIDE.md §17/19 | docs/DESIGN_SYSTEM_APP.md §14.30 | docs/MANUAL_PLAN.md §10.8 | docs/DAT.md §14.12 */
@@ -17,7 +18,12 @@ import {useAudio} from '../audio/useAudio'
  * l'explication), zone de scène.
  */
 import {lazy as loadScreen,Suspense as StationWait} from 'react'
-import {BookKey,Satellite,MapPin} from 'lucide-react'
+import {BookKey,Satellite,MapPin,Orbit} from 'lucide-react'
+import {useMemo} from 'react'
+import {railTags} from '../directory/railTags'
+import {worldCopy} from '../directory/worldCopy'
+import '../directory/worldRail.css'
+const WorldIndex=loadScreen(()=>import('../directory/WorldIndex'))
 const RegistryScreen=loadScreen(()=>import('../registry/RegistryRoom'))
 import {
   ChevronRight,
@@ -57,6 +63,7 @@ function RailButton({
   label,
   active,
   disabledReason,
+  smallName,
   hotkey,
   onClick,
 }: {
@@ -64,6 +71,7 @@ function RailButton({
   label: string;
   active?: boolean;
   disabledReason?: string;
+  smallName?: string;
   hotkey?: string;
   onClick?: () => void;
 }) {
@@ -82,6 +90,7 @@ function RailButton({
         {icon}
       </span>
       <span className="ls-rail-button__label">{label}</span>
+      {smallName&&<b aria-hidden="true" dir="auto" className="world-mark">{smallName}</b>}
       {disabledReason ? (
         <LockKeyhole className="ls-rail-button__lock" size={12} aria-hidden="true" />
       ) : hotkey ? (
@@ -106,13 +115,17 @@ function CrewedBridge({me}:{me:Me}) {
   const { view, setView, logout } = useAppState();
   const openWorld=(p:Me['planets'][number])=>setView(p.awaitingFounders&&me.localRegistry?{kind:'registry',world:p.id}:p.orbital?{kind:'galaxy',bodyId:p.id}:{kind:'planet',planetId:p.id})
   const school=useFlightSchool(me,setView);
+  const [directory, showDirectory]=useState(false)
+  const tags=useMemo(()=>railTags(me.planets),[me.planets])
+  const activeWorld=view.kind==='planet'?view.planetId:view.kind==='registry'?view.world:view.kind==='galaxy'&&!view.fleet?view.bodyId:undefined
   const [codexSection, setCodexSection] = useState<CodexSectionId | null>(null);
   useLayoutEffect(()=>{
     function navigate(e:KeyboardEvent){
-      if(!me||e.defaultPrevented||e.metaKey||e.ctrlKey||e.altKey||e.repeat||
+      if(!me||directory||e.isComposing||e.defaultPrevented||e.metaKey||e.ctrlKey||e.altKey||e.repeat||
         (e.target instanceof Element && e.target.closest('input,textarea,select,[contenteditable=true],[role=dialog]'))||
         document.querySelector('[aria-modal=true]'))return;
       switch(e.key.toLowerCase()){
+        case 'w':showDirectory(true);break;
         case 'h':school.toggle();break;
         case '?':setCodexSection(defaultSectionFor(view.kind));break;
         case 'g':setView({kind:'galaxy'});break;
@@ -130,7 +143,7 @@ function CrewedBridge({me}:{me:Me}) {
     }
     window.addEventListener('keydown',navigate);
     return ()=>window.removeEventListener('keydown',navigate);
-  },[me,setView,view,school.toggle]);
+  },[me,setView,view,school.toggle,directory]);
 
   const currentPlanet =
     view.kind === 'planet'
@@ -210,17 +223,21 @@ function CrewedBridge({me}:{me:Me}) {
         </div>
 
         <div className="ls-command-rail__group ls-command-rail__group--worlds">
-          <span className="ls-command-rail__heading">{t.nav.planets}</span>
+          <RailButton icon={<Orbit size={19}/>} label={worldCopy[school.locale].open} hotkey="W"
+            onClick={()=>showDirectory(true)} />
+          <div className="world-ports" role="group" aria-label={t.nav.planets}>
           {me.planets.map((p,index) => (
             <RailButton
               key={p.id}
               {...(index === 0 && {hotkey:'P'})}
               icon={p.awaitingFounders?p.orbital?<Satellite size={18}/>:<MapPin size={18}/>:<Globe2 size={18} />}
               label={p.name}
-              active={view.kind === 'planet' && view.planetId === p.id}
+              smallName={tags.get(p.id)}
+              active={activeWorld===p.id}
               onClick={()=>openWorld(p)}
             />
           ))}
+          </div>
         </div>
 
         <div className="ls-command-rail__group ls-command-rail__group--network">
@@ -300,6 +317,10 @@ function CrewedBridge({me}:{me:Me}) {
         )}
       </main>
 
+      {directory&&<StationWait fallback={<p role="status" className="wd-loading">{worldCopy[school.locale].title}…</p>}>
+        <WorldIndex worlds={me.planets} language={school.locale} current={activeWorld}
+          close={()=>showDirectory(false)} choose={openWorld}/>
+      </StationWait>}
       {school.room}
       {codexSection !== null ? (
         <Codex

@@ -1,0 +1,229 @@
+/** @spec docs/BACKLOG.md#O1-31 | docs/GAME_BOOK.md §3/17 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
+.wd-shell {
+  width: min(920px, 95vw);
+  max-width: 96vw;
+  height: min(608px, 94vh);
+  max-height: 96vh;
+  border: 1px solid #6f8796;
+  border-radius: 11px 22px 10px 11px;
+  padding: 12px 13px 10px;
+  color: #d4ede8;
+  box-shadow:
+    inset 0 2px 2px #d2e8ff40,
+    inset 0 -7px 8px #08161e77,
+    0 16px 70px #000b;
+  background: linear-gradient(130deg, #20425880, #081c2e9c), var(--bezel, #162939);
+  overflow: auto;
+  position: fixed;
+  margin: auto;
+}
+.wd-shell[open] {
+  display: grid;
+  grid-template-rows: 48px minmax(280px, 1fr) auto;
+  gap: 12px;
+}
+.wd-shell::backdrop {
+  background: radial-gradient(ellipse at 56% 45%, #01122078, #02080ed6);
+}
+.wd-shell > header {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  min-width: 0;
+  background: var(--smoke, #061925);
+  box-shadow: var(--well);
+  padding: 3px 4px 3px 18px;
+  border-radius: 5px 13px 5px 5px;
+}
+.wd-shell > header > b {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #e7bc84;
+  font: 600 12px var(--font-mono, monospace);
+}
+.wd-shell > header > h2 {
+  margin: 0;
+  padding: 0 12px;
+  border-left: 1px solid #78b9d354;
+  font:
+    700 19px/1.3 Orbitron,
+    sans-serif;
+  color: #9cf2e4;
+  text-shadow: var(--phosphor);
+}
+.wd-dismiss {
+  display: grid;
+  place-items: center;
+  height: 40px;
+  width: 50px;
+  margin-left: auto;
+  border: 1px solid #05121a;
+  border-radius: 4px 12px 4px 4px;
+  background: var(--cap);
+  box-shadow: var(--raised);
+  color: #e4f6ff;
+}
+.wd-dismiss:hover {
+  color: #ffd18b;
+}
+.wd-dismiss:focus-visible {
+  outline: 2px solid #ffeea4;
+  outline-offset: 3px;
+}
+.wd-dismiss:active {
+  transform: translateY(1px);
+  box-shadow: var(--well);
+}
+.wd-console {
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(164px, 1fr) minmax(0, 636px);
+  gap: 14px;
+  align-items: stretch;
+}
+.wd-scope {
+  min-height: 0;
+  display: grid;
+  gap: 9px;
+  min-width: 0;
+  grid-template-rows: auto minmax(66px, 1fr) auto auto;
+  padding: 12px;
+  background: linear-gradient(120deg, #06151b77, #18354711), var(--bezel, #122738);
+  border: 1px solid #040a14;
+  border-radius: 6px;
+  box-shadow: var(--well);
+  --wd-rim: #90ebd9;
+}
+.wd-scope[data-circuit='awaiting'] {
+  --wd-rim: #ffd78a;
+}
+.wd-scope[data-circuit='orbit'] {
+  --wd-rim: #bfb5fc;
+}
+.wd-scope[data-circuit='none'] {
+  --wd-rim: #a2b3c4;
+}
+.wd-legend,
+.wd-home {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 8px 11px;
+  background: var(--smoke, #051921);
+  border-radius: 4px;
+  box-shadow: var(--well);
+  font: 500 12px/1.3 var(--font-mono, monospace);
+  color: #c3d6e0;
+}
+.wd-legend > b {
+  font-size: 23px;
+  color: #beffef;
+}
+.wd-view {
+  display: grid;
+  place-items: center;
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  background: radial-gradient(
+    closest-side,
+    #0f34474a 47%,
+    #041b256b 84%,
+    #637b7b55 86%,
+    #08182280 89%,
+    transparent 99%
+  );
+}
+.wd-view canvas {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  position: absolute;
+  inset: 0;
+}
+.wd-view svg {
+  height: 60%;
+  width: 60%;
+  color: var(--wd-rim);
+}
+.wd-view canvas:not([hidden]) + svg {
+  display: none;
+}
+.wd-trace {
+  display: grid;
+  gap: 7px;
+  min-height: 77px;
+  align-content: center;
+  background: var(--smoke, #061d25);
+  color: var(--wd-rim);
+  padding: 10px 12px;
+  border-radius: 3px;
+  border-top: 2px solid currentColor;
+  box-shadow: var(--well);
+  font: 500 13px/1.4 var(--font-mono, monospace);
+}
+.wd-trace strong {
+  font:
+    650 21px/1.18 Inter,
+    sans-serif;
+  overflow-wrap: anywhere;
+}
+.wd-home b {
+  width: 100%;
+  overflow-wrap: anywhere;
+  color: #f6cb90;
+  font-size: 15px;
+}
+.wd-home kbd {
+  padding: 1px 5px;
+  border: 1px solid #5f7386;
+  border-radius: 3px;
+}
+.wd-tube {
+  display: grid;
+  min-height: 0;
+  min-width: 0;
+  align-items: stretch;
+  grid-template-rows: minmax(0, 1fr);
+}
+.wd-shell > footer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 27px;
+  font-size: 13px;
+  color: #d4e5e9;
+  padding: 0 3px;
+}
+.wd-shell > footer i {
+  width: 38px;
+  height: 7px;
+  flex-shrink: 0;
+  background: repeating-linear-gradient(90deg, #81ccbc 0 4px, #051822 4px 6px);
+  box-shadow: 0 0 6px #9aeadd63;
+}
+@media (max-width: 760px) {
+  .wd-console {
+    grid-template-columns: 1fr;
+  }
+  .wd-scope,
+  .wd-shell > header > b {
+    display: none;
+  }
+}
+@media (max-height: 585px) {
+  .wd-home {
+    display: none;
+  }
+  .wd-scope {
+    grid-template-rows: auto 1fr auto;
+  }
+  .wd-shell[open] {
+    gap: 7px;
+  }
+}
