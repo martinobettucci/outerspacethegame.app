@@ -6075,3 +6075,11 @@ La sauvegarde antérieure à 072 a aussi été restaurée avec arrêt sur
 erreur dans une base de développement isolée. Vérification des 3 comptes,
 6 vaisseaux, 23 corps, 10 bâtiments et 9 événements en attente, puis
 application des trois migrations à cette restauration.
+
+### 2026-12-23 · Localiser un incident depuis la surface
+
+Le premier assaut joué de Velix sur Ornev montre la limite d’une alerte
+purement visuelle. À ×1 de zoom, la lueur à la base du télescope se
+confond avec les éclairages de la rue. Ajout du repérage et du gros plan
+à la demande dans DESIGN_SYSTEM_APP §14.18. Ne pas déplacer la caméra
+pendant une autre opération.

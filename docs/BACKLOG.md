@@ -56,7 +56,7 @@ and W/R rows remain the inventory for individual mechanics.
   DG §§9–10, 18. Includes ground units, policy, reports and host fate.
   [Combat](COMBAT.md) specifies protections before transfers and combat.
   Include shipyard and machining losses under OVERHAUL §O6.7 and the damage
-  and recovery cycle under ANIMATION §3, COMBAT §§10–10.1 and OVERHAUL §O6.10.
+  and recovery cycle under ANIMATION §3, COMBAT §§10–10.1, DESIGN_SYSTEM_APP §14.18 and OVERHAUL §O6.10.
 <a id="O5"></a>
 - [ ] **O5 — Late game and optional services.** P6–P7, GB §§3, 6, 16, 19,
   25, DG §§13–14, 16–19. No real payment, chain broadcast or deployment

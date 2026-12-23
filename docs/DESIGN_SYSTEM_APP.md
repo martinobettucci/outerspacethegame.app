@@ -960,3 +960,20 @@ Use an illuminated segmented meter for the surviving armour. Make the
 material debit and loss on interruption explicit before dispatching a
 repair crew. Keep the existing grade and current HP legible when work
 stalls.
+
+### 14.18 · Surface watch
+
+A wounded building should be easy to find even when another roof obscures
+the impact. Add an accessible, short watch list for damaged and abandoned
+installations to the works rack. Show the name, tile, HP and a visual state.
+Keep actual paid work and a call for attention distinct. Selecting a
+warning opens the inspector. Offer a deliberate close-up of this site
+without stealing the camera on a poll or on a new attack. Keep the
+existing way back to the full view. Use a short electronic warning for a
+fresh hit observed while on the surface, and acknowledge recovery without
+repeating historical hits, rapid salvos or poll updates.
+
+At normal scale separate raised smoke and hot edges from ordinary lights.
+At close range show the damage on the building, the weld flashes and the
+sites returning to service. Keep the meter, quoted cost, focus return,
+appointment and work timer available without animation.
