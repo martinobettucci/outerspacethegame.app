@@ -55,3 +55,24 @@ settled effects are outside the development proof.
 * Track gaps, tuning, and proof results as work advances. Reconcile the
   inconsistency register, sync the designated branch and rerun hooks, unit,
   type, build, integration and browser campaigns before declaring completion.
+
+### O6.1 Local career demonstrations
+
+Keep the three documented home accounts available as before. In a separate
+fresh localhost development database per career, run normal registrations
+and ordinary player commands and settle elapsed events to prepare longer
+histories. No account data carries over between these databases. Require a
+loopback development URL and the dedicated `atg_dev_proof_` prefix for the
+history builder. Use fictional addresses ending in `@atg.local`. Include
+the career, roster and elapsed time with each proof. Distinguish the
+preparation from what the player demonstrated on screen.
+
+Use a separate Playwright project in game/packages/e2e/proof, with its own
+config, **test endpoints disabled**, and one worker. Start at the root and
+use only visible interactions. Preserve video and diagnostic frames. Do
+not populate hidden data in the browser, replay requests, inject script,
+advance clocks, jump screens, or use shortcuts intended only for testing.
+The original suite with development fixtures remains a separate regression
+suite. Cover the normal career, refusal cases, recovery and advanced
+situations, plus reduced motion and keyboard access. Always describe any
+gap between the two kinds of evidence.

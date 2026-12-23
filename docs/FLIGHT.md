@@ -78,3 +78,31 @@ Use home-to-chart playthroughs with keyboard and mouse for preparation,
 dispatch, discovery, failure, return, warehousing, recruitment, display of
 the manufacturing quote and settlement. Include accelerated real events
 and refresh. Keep technical fixtures separate from those playthroughs.
+
+## 5. Starter viability
+
+Checks against the legal recipes uncovered a second dependency on the
+world's random tech tree. The spaceport consumes light steel. The colony
+programme and a Civil M also require fuel cells. A world missing its
+smelter, crystal extractor, refinery or shipyard cannot make the voyage
+alone. A missing waterworks or farm can kill its population before there
+is a trading network. Uranium and lithium have a legal trace-mining path,
+even without a deposit. Do not grant ore, cells or artificial deposits.
+
+For natural starter seeds only, restore missing farm, waterworks, smelter,
+crystal extractor, refinery, warehouse and shipyard **at L1** after the
+regular seed roll and dependency pruning [TUNE]. Keep all previously
+available grades, unlock prices, placement, spaceport depth and individual
+planet differences. No free technology is unlocked by this rule. Reserve
+the deployment berth of a newly built M colony ship for its initial
+departure from its own construction site even on an L1 port. Normal
+visitor sizes, crew barriers and subsequent docking limits still apply.
+The initial owner can prepare a manned expedition over time. A working
+mine on a trace resource remains a way to fund the programme.
+
+The free pilot now starts aboard. Registration on the public player
+route continues to use the current time. For reproducible demonstrations
+only, the internal registration service accepts an independent clock as
+its third argument and passes that time to spawn. This keeps crew, title,
+account age, docking and stock clocks coherent in historical development
+scenarios. No age, level or progress override is exposed over HTTP.

@@ -105,7 +105,9 @@ for anyone with scope on it [TUNE]. (The only gauge the universe ever gives.)
    **≥1 star ≤ 40 pc**, **≥2 uninhabited planets ≤ 60 pc**, and **≥1 active
    player asset within 150–240 pc** [TUNE] — inside a stock Cargo-S's fuel
    range, so the guaranteed neighbor is always physically reachable.
-2. Generate the **starter planet**: temperate, quality D–F, small or medium,
+2. Guarantee a research path on starter seeds through the L1 survival,
+   steel, cell and transport chain, preserving prices and the other seed
+   rolls (FLIGHT §5, [TUNE], 2026-12-23). Generate the **starter planet**: temperate, quality D–F, small or medium,
    **≥10 tiles** [TUNE — overrides the size roll; the full T1 chain must
    fit], guaranteed deposits **{ore, carbon, hydrogen, oxygen, silicon,
    climate crystal, and one of lithium|gold}** [TUNE], and the **starter

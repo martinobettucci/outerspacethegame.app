@@ -5629,3 +5629,13 @@ The first asset delivery adds five 1672 × 941 backgrounds, three
 material maps. Checked the generated art visually, then checked WebP
 decoding and dimensions with ffprobe. ART_DIRECTION records each original
 prompt and runtime path. Live staging and client verification follow.
+
+## 2026-12-23 — O2 starter viability and O6 career evidence
+
+Inspection of the starter resource graph found that trace mining covers
+uranium and lithium. Missing upstream buildings can still prevent the
+first free settler ship. Apply FLIGHT §5 as an explicit starter-only
+tuning decision and verify the lower bound across seeds. Keep existing
+knowledge, grants and non-starter DNA unchanged. OVERHAUL §O6.1 separates
+historical service-driven preparation in dedicated development worlds
+from actual keyboard and mouse runs.
