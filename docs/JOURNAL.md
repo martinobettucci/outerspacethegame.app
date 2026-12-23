@@ -5925,3 +5925,13 @@ la commande au chantier choisi. Les textures d'une scène fermée peuvent
 aussi retenir les contextes graphiques d'une longue session. Séparer
 sources et objets graphiques, puis éprouver les changements répétés de
 poste et le mode de secours. Voir DESIGN_SYSTEM_APP §§14.6–14.7.
+
+## 2026-12-23 — O1, O2, O6, les équipes de service et le passage
+
+La mise en route du chantier d’Ormir a révélé une alerte de personnel
+inutilisable. Les services emploient des actifs au même titre que les
+usines. Donner accès aux affectations depuis chaque site, même après
+une émigration. Garder les règles d’emploi du guide §3.2-v2. Intégrer le
+contrôle de passage aux écrans de bord et signaler la traversée confirmée
+avec les seules informations déjà visibles sur la carte. Voir
+DESIGN_SYSTEM_APP §14.8.

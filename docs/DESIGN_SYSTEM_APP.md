@@ -822,3 +822,21 @@ reduction. Test the technical failure separately from the playthrough.
 Differentiate the survey probe, telescope grade and tanker by the actual
 optics, articulated panels, tanks and transfer lines. A selected probe's
 observation equipment must be legible in the hangar and in its portrait.
+
+### 14.8. Shifts and gate passage
+
+O1, O2, O6. All active sites employ residents (DESIGN_GUIDE §3.2-v2 e).
+Let the player act on a staffing warning at that same site. Show space
+for new workers, a local optimal point and the effect on employment.
+Keep service staffing compact. Only factories have recipe and throttle
+controls. Limit staffing to available adults, with a way to reduce an
+overcommitted shift when a cohort leaves the planet. An unchanged
+setting must not block an unrelated port or market policy. Service
+staffing counts for employment without a new production bonus.
+
+Use the names and units of the material catalogue even on narrow price
+cards. Fit gate controls into the same instrument panel as the ship and
+yard. On a confirmed traversal, light the source and the visible exit
+briefly on the chart. Never reveal a hidden gate, a permit list or an
+unseen world. Preserve the course and notice with motion reduced, and
+allow passage while video is unavailable.
