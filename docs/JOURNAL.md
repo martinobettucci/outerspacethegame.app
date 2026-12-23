@@ -6317,3 +6317,18 @@ après transformation. Résultat acquis observé à 24,619 s. Plafond de
 Le transfert de planète à cette limite est vérifié séparément en SQL.
 Les tests techniques anciens sont en cours de remise en conformité,
 notamment ceux de la main au clavier. Ils ne sont pas déclarés validés.
+
+## 2026-12-23 · O5 · Habitats mobiles
+
+Les chantiers orbitaux sont financés par livraisons. Une planète ne
+peut pas réunir la facture dans un seul entrepôt. Un châssis terminé
+attend sa mise en service. Les 200 habitants, les vivres, l'eau et
+le carburant proviennent du monde constructeur. Le joueur choisit
+l'emplacement libre dans son rayon d'observation naturel. Les secteurs
+habitables sont tempérés et le plafond M/C vaut 21 120. Aucun minerai
+de trace, aucune production de cristal et aucune dotation à la reprise.
+Une porte intégrée relie les deux mondes. Le mouvement emporte les
+quais et leur garnison. Les coques en survol restent sur place et
+un vol déjà payé conserve ses coordonnées. Vérifier les ordres
+concurrents et les interruptions à la date de chaque pas. Les choix
+d'amorçage et de portée restent à mesurer en jeu.

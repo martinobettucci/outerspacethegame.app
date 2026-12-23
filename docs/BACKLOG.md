@@ -66,6 +66,8 @@ and W/R rows remain the inventory for individual mechanics.
   during development. Fund advanced research and complete terraforming
   under CIVIL_ENGINEERING §§1–4, SCHEMA §076, DAT §§14.8–14.9,
   DESIGN_SYSTEM_APP §§14.23–14.24 and MANUAL_PLAN §10.2.
+  Build and move artificial worlds under ARTIFICIAL_WORLDS §§1–4,
+  SCHEMA §077, DAT §14.10, DESIGN_SYSTEM_APP §14.25 and MANUAL_PLAN §10.3.
 <a id="O6"></a>
 - [~] **O6 — Qualification.** P0–P7, CLAUDE.md §§15–17, MANUAL_PLAN §7.
   Keep technical exercises and playthroughs with ordinary controls distinct.
@@ -295,7 +297,7 @@ and W/R rows remain the inventory for individual mechanics.
 
 ## P7 — Endgame & préparation lancement
 
-- [ ] Artificial planets: yard T5, coûts, mobilité 0.5 pc/day + 200 cells/day, integral moving Stargate, no deposits, planet-like combat → GB §3/§6/§25; DG §13
+- [~] Artificial planets: yard T5, coûts, mobilité 0.5 pc/day + 200 cells/day, integral moving Stargate, no deposits, planet-like combat → GB §3/§6/§25; DG §13
 - [~] Terraformer (+1 qualité, une fois) ; shipyard L3 / heavy tiers → GB §25; DG §5.1
 - [ ] Balance monitors M1–M12 instrumentés en métriques live → BALANCE_LOG
 - [ ] User manual + onboarding « first hour » → GB §19; DG §17; CLAUDE.md §7 — **in-app manual moved to P2.codex (Player Codex, pulled forward 2026-07-20)**; remains here: the first-hour onboarding flow + Codex content backfill (sections 4–10 of MANUAL_PLAN.md §6) + secondary `?` affordances/keyboard shortcut

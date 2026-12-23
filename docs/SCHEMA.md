@@ -437,3 +437,17 @@ orders. A loss of ownership or the machine ceasing active service also
 cancels the order. Only a matching order may finish. No changes to
 existing balances, grades or technology. Roll back with a coordinated
 snapshot including events.
+
+### 077. Fabricated worlds and courses
+
+ARTIFICIAL_WORLDS §§1–3. One orbital_projects row per parent world
+with a unique receipt, paid totals within the fixed bill, positive
+revision and paired timestamps on completed funding. Preserve it until
+commissioning or world destruction. Mark artificial planets in bodies.config.
+Do not infer the origin of existing bodies. One orbital_courses row per
+moving world, unique order, issuer, route, cost, start, deadline,
+step count and processed count. Reserve the unburned balance outside
+spendable stocks. Return unburned propellant on interruption exactly once.
+Remove completed orders. No retroactive changes to planets or hulls.
+Restore worlds, events, hangars, gates and stocks from one backup. Verify
+replay on both a populated 076 and a fresh development database.

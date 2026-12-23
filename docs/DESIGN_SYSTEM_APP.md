@@ -1041,3 +1041,21 @@ any negotiated figures. On cancellation return to the same control and
 on final payment retain keyboard access to the resulting command or
 the selected technology. Show one accurate end reading at the active
 terraformer and after reconnection.
+
+### 14.25. Orbital construction desk and artificial skies
+
+ARTIFICIAL_WORLDS §§1–4. Reuse the civil ledger for staged funding. Keep the
+T5 protocol, local building and orbital hull visibly distinct. A lit assembly
+clock follows invested work and time. A deliberate review gives name, exact
+position, movement of residents and supplies, speed, fuel, duration or
+the specific missing condition. No automatic purchase or departure.
+Keep Escape, focus recovery, keyboard numeric entry and reduced motion.
+Expose the course from the owner's planet view with the exact current
+position and a fuel reading. Revisit after a change of focus or connection.
+The receiver uses the bridge's glass, engraved keys and amber lamps.
+Render the habitat in actual 3D. A circular deck, three arms, industrial
+substructure, transit, lighting and radiators evoke the modular orbital
+drawings. Preserve the common plan camera, tile selection and building
+inspector. Leave out terrain, waves, herds and natural deposit choices.
+Use the same silhouette on the star chart. Retain the controls, status
+and selection paths when WebGL is unavailable.

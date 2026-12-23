@@ -761,3 +761,19 @@ the scheduled worker. Leave the now harmless scheduled event to follow
 normal queue processing. The interruption trigger remains a backstop
 for a future order. Preserve the first-payment valuation when checks
 involve multiple connections.
+
+### 14.10. Orbital construction and movement
+
+ARTIFICIAL_WORLDS §§1–4 and SCHEMA §077. Separate authenticated owner
+commands for funding, deployment and departure. Derive cost and ownership
+server side. Reuse shared funding checks. Issue an opaque receipt and
+monotonic revision per hull. Consume it once after the deadline.
+Owner-only detailed projections. Derive the new world seed on the server.
+Apply the common location and course checks inside a transaction, use one
+transaction-scoped advisory lock for competing spatial reservations, lock
+the parent before dependent assets and read effective time after waits.
+The chronological worker owns movement, with a matching course and step
+at the original deadline. Retry the same transition without double billing,
+stale world rights or duplicate events. Preserve the authoritative stored
+position for the rest of the simulation. No world-bearing links at an
+abandoned coordinate. No special test APIs on the play server.

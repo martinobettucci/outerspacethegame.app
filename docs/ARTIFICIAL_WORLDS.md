@@ -1,0 +1,118 @@
+# Artificial worlds
+
+O5, GAME_BOOK §§3, 6, 9–11, 25–26, DESIGN_GUIDE §§3, 9, 13,
+CIVIL_ENGINEERING §§1–4, FLIGHT §§13–14 and ANIMATION §§1–4.
+
+## 1. Build the hull
+
+Retain the price and the Industrialist chain of DG §13. The local T5
+protocol is distinct from placing a yard and from financing its first
+habitat. A living world, an active artificial planet yard, local
+knowledge and an Industrialist council are needed for every delivery
+and for commissioning. Allow one hull per world. Like the climate
+protocol a delivery consumes a player-confirmed nonempty subset of
+the remaining bill. Use whole tonnes of heavy steel (15,000), cells
+(8,000) and the local crystal denomination (2,000), plus ten physical
+colony modules in the local warehouse as the derived cores. This fixed
+industrial bill receives no research discount. No oversized warehouse,
+free credit, warehoused ship cargo or virtual cores. Prices and the
+agreed revision cross the wire. Reject stale or repeated payments.
+
+The final instalment starts **60 game days** of assembly. The hull is
+an invested project of the parent world, accessible to its successor
+after sale or conquest. Losing power, a yard or the required government
+blocks further payments and deployment. Materials already in orbit
+remain, including a completed hull. Destruction of the world loses them.
+Read the absolute due instant at any later visit. A completed hull
+can wait indefinitely for its crew and supplies. There is no population
+in transit and no extra charge before explicit commissioning. The player
+may select a free position at that time. A second commission cannot reuse
+the same receipt.
+
+## 2. Establish the habitat
+
+For this release the owned construction area is the parent's own
+unaided observation disc. Select any unoccupied coordinate within it,
+at least one parsec from any other body [TUNE]. Only actual bodies
+constrain the space, including stars, other stations and black holes.
+A position check reveals no additional map data. Recheck under lock.
+Use a bounded, printable, trimmed name. No duplicate world grant.
+
+Move 200 whole residents proportionately by age from the source,
+including at least one active adult. Retain at least 200 residents and
+a working adult there. Respect the available whole counts in each
+cohort and keep demographic fractions at home. Record the departure.
+Reduce local job assignments to available workers after migration.
+At the same instant, require and transfer exactly 50 T of food (consume
+and move the actual tier, low first), 50 T of water and 200 T of cells
+[TUNE]. Use stock free of market reservations. Leave at least one day
+of basic provisions at the parent, including air in hostile conditions.
+Present the cohort, aggregate bill and any shortfalls before the order.
+There are no generated natural materials. One ordinary operating L1
+spaceport and L1 warehouse are included in the shell with their local
+knowledge, no recoverable material grants and no free colonizer award.
+Use the normal world employment grace and consumption clock.
+
+The habitat is a genuine colonized M/C planet. Enclosed temperate
+living decks provide breathing air. Eight through twelve seeded tiles.
+Population ceiling 0.8 of M/C (21,120 including all ages) for both
+projection and daily illness. No deposits, traces, climate crystal
+production or terraforming, even on recapture and recolonization.
+No mining or climate crystal extractor placement or recipes. Any
+inherited extraction line stays dry. The temperate crystal denomination
+can still be imported for construction. An expedition taking over a
+deserted shell brings only goods it actually carried. Do not materialize
+colony seed stock there. Retain physical stocks, abandoned buildings,
+damage, defense and ownership rules. The built-in Stargate opens with
+the habitat, connected to the yard world without a second gate bill.
+Ordinary gate toll, access, capacity, control and visibility rules apply.
+Announce genuine settlement and opening only to authorized observers.
+
+## 3. Course and custody
+
+An owner may set a straight course between 0.1 and 10 pc [TUNE],
+within unaided sight. The start and end coordinates, duration,
+distance and fuel are reviewed together. Reserve the entire route
+from spendable local stock on acceptance at **0.5 pc per game day**
+and **200 T of fuel cells per moving day**. Quantize cost upward
+to the microtonne, without an extra increment on an exact boundary.
+No refund on arrival. Reject infeasible or overlapping courses.
+Clearance applies over the segment. Serialize course changes and
+deployment so that two new routes cannot claim the same space.
+Reserve a one-parsec clearance around other bodies and the remaining
+segments of other habitats. Never disclose a hidden destination.
+
+Persist each 1/20 pc at most (2.4 game hours) in chronological order.
+Show the intended line and the current leg on instruments, with final
+movement and consumption tied to the same scaled clock. Check identity,
+revision and timing before each step. A siege, active forced occupation,
+boarding, loss of government control through ownership change or
+a new obstacle stops motion. The world keeps unused propellant.
+No teleportation after reconquest. A stopped world can receive a new
+order. Prevent movement escaping an active operation. Transfer every
+docked hull including visitors, stored hulls and redeliveries without
+resetting the dock clock. Carry any attached craft and the garrison.
+Independent hovering or stranded craft stay at their physical position.
+Detach their world link when contact breaks and restore real supply
+and hazard rates. Recompute the world at the change of position.
+The moving gate's live endpoint follows the body.
+
+A previously ordered flight flies to its paid coordinates. A missed
+meeting ends in free space, without landing rights, free fuel, a remote
+gate, a colony or fabricated contact. Keep passengers and the ordinary
+survival and transit accounting. A future dispatch must be possible.
+Fixed destinations keep normal behavior. An observer learns only
+positions allowed by normal visibility rules.
+
+## 4. Proof
+
+Exercise progress, exact and invalid receipts, competing payments and
+commissions, a lost or rebuilt yard, interrupted trips, starvation,
+repopulation, normal and fabricated M/C, legacy recipes, same-tick
+arrivals, custody and an actual traversal at the shifted endpoint.
+Compare slow and accelerated clocks, including overdue events. Use
+ordinary keyboard and mouse controls from the home screen for payment,
+reconnection, placement, commissioning, inspection, a reviewed trip,
+a second look at the gate and a return to the moved world. Record
+earned preparation independently of play. Keep fixture-driven exercises
+and development input-only playthroughs distinct.

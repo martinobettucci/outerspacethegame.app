@@ -247,3 +247,11 @@ build, and how to see what remains. Explain the Civic commissioning
 cycle, interruption, permanent one-grade change and population capacity
 without promising instant population or new deposits. Use the common
 constants and the player's current context.
+
+### 10.3. The artificial planet
+
+Teach the protocol, yard, four costs, instalments, delay, final crew
+and provisions, placement, opening of the parent gate and dependence
+on imports. Explain the reduced ceiling, exposure to capture and
+what happens to docked, hovering and inbound craft on departure.
+Read prices, travel rates and thresholds from shared rules.
