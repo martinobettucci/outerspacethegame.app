@@ -916,3 +916,13 @@ authoritative for times and fuel. Reduced motion freezes decorative
 traffic, wind, ambient drift and oscillation. Active flight still updates
 its location and visible status. In a lost graphics context, text and
 keyboard actions continue to convey the state of ships and works.
+
+### 14.15 · Retractable news receiver
+
+Reserve a recognizable TV key alongside the bridge utilities. Use
+a small inset glass display, a deep frame, illuminated station ID,
+physical tuning controls and a human-readable news strip. Opening
+or folding the receiver preserves the current station. It must not
+occlude its own controls or trap a hidden keyboard focus. No native
+video controls or out-of-world browser chrome. Interrupt channel
+effects during reduced motion. Follow BROADCAST §§1–6.

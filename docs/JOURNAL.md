@@ -6026,3 +6026,12 @@ l’activité réelle. En vol, distinguer la mise à blanc, la poussée,
 le freinage, l’inertie puis le refroidissement. Déléguer la conception
 des animations à Claude, vérifier les rendus et conserver les preuves
 de jeu séparées des essais techniques. Voir O6.9 pour les critères.
+
+### 2026-12-23 · Faune, séquelles des attaques et chaîne d’information
+
+Le responsable souhaite voir les tirs, les dégâts et l’incendie d’un
+bâtiment, puis son état délaissé faute de réparation. Animer aussi une
+faune locale de quelques pixels. Conserver un inventaire proposé de ces
+gestes dans ANIMATION. BROADCAST décrit une chaîne de nouvelles escamotable
+qui annonce des faits de l’univers avec trois présentateurs animés, un
+par peuple. L’antenne respecte le Silence et les droits du spectateur.

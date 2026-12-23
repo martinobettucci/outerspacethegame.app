@@ -35,7 +35,9 @@ and W/R rows remain the inventory for individual mechanics.
   the ship indices, powered gate, works and long-session display checks in DESIGN_SYSTEM_APP §§14.5–14.7 and
   the instrument and encounter sound pass in [Audio Plan §8](AUDIO_PLAN.md#8-bridge-and-encounter-sound).
   Follow the owner's consolidated direction and motion criteria in OVERHAUL
-  §§O1.1–O1.2, ASSET_PIPELINE §10.6 and DESIGN_SYSTEM_APP §14.14.
+  §§O1.1–O1.2, ASSET_PIPELINE §10.6 and DESIGN_SYSTEM_APP §§14.14–14.15.
+  See [Animation](ANIMATION.md) for miniatures, wildlife, aftermath and
+  [Broadcast](BROADCAST.md) for the retractable TV and the three newsreaders.
 <a id="O2"></a>
 - [~] **O2 — Logistics and discovery.** P1–P4, W6, W9f, R3–R7, GB §§4–10,
   14–15, 18–22. See [Flight](FLIGHT.md) for crewing, rescue, discovery,
@@ -46,11 +48,13 @@ and W/R rows remain the inventory for individual mechanics.
   DG §§4, 6, 11–12, 15, 18. Includes protection of transfers.
   See [Diplomacy](DIPLOMACY.md) and [Exchange](EXCHANGE.md) for the controls,
   transfer authority, coordination, refusal scenarios and the pre-signature receipt (§9).
+  Enforce the observer and event rules in BROADCAST §§3–4.
 <a id="O4"></a>
 - [~] **O4 — Defense and conquest.** P1, P5, GB §§6, 11, 14–15, 19–22,
   DG §§9–10, 18. Includes ground units, policy, reports and host fate.
   [Combat](COMBAT.md) specifies protections before transfers and combat.
-  Include shipyard and machining losses under OVERHAUL §O6.7.
+  Include shipyard and machining losses under OVERHAUL §O6.7 and the damage
+  and recovery cycle under ANIMATION §3.
 <a id="O5"></a>
 - [ ] **O5 — Late game and optional services.** P6–P7, GB §§3, 6, 16, 19,
   25, DG §§13–14, 16–19. No real payment, chain broadcast or deployment

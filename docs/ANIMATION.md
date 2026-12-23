@@ -1,0 +1,73 @@
+# Animation direction · O1 / O4 / O6
+
+This register records the owner's requested direction of 23 December and
+suggests additional gestures for each scene. It describes desired behaviour.
+The verification log records which gestures have actually been observed.
+See [OVERHAUL §§O1.1–O1.2 and O6.9](OVERHAUL.md) and
+[ASSET_PIPELINE §10.6](ASSET_PIPELINE.md).
+
+## 1. Surface
+
+| Subject | Condition | Motion to show |
+| --- | --- | --- |
+| Ocean, bays, ice | Water present | Intersecting long swell and ripples, moving specular glints, translucent shallows and foam that follows the shore |
+| Forest | Rooted growth | Wind travels through trees by location. Trunk bends before branch tips, shadows follow foliage |
+| Wildlife | Suitable free terrain | A few tiny indigenous animals graze, look up, amble, gather and change direction. Occasional groups of flying animals glide and flap, with shadows near land. Preserve relative scale and avoid roads, structures and open water for land animals |
+| Hot or toxic ground | Climate | Dust, rising convection, floating spores or glowing mineral motes. No displaced snow or terrestrial animals on a hostile site |
+| Roads | Developed sites | Paved connectors, approaching lights, small local vehicles with braking and turn radii. Respond to employment, production and activity |
+| Mine and refinery | Actual output | Transfer carriage, changing hopper load, working indicators and exhaust at a producing smelter. Machinery rests when a line is starved |
+| Works and demolition | Paid or scheduled job | Crane boom, winch, moving hook, inspection lights and timed lift. Reverse or take equipment away on removal |
+| Civil life | Residents present | Warm occupied windows, service buses, elevators, illuminated platforms and passenger drops |
+| Science and logistics | Running facilities | Pivoting dishes, antenna sweeps, pad deployment, launch gantries, warehouse pickers, traffic at the port |
+| Surface links | New berth or gate | Power relays before ignition, then a short optical shock at crossing. Distinguish assembly, charge and online state |
+
+## 2. Flight
+
+* Cold engines at a berth, small inertial motions at a hover, a white-hot
+  nozzle before the visible jet, acceleration, course corrections, braking,
+  glowing shutdown, settling and gradual cooling. Stowed ships stay passive.
+* Heat is distinct from thrust. Vary timing slightly between engines and hulls.
+  A moving escort keeps the correct offset and heading. A ship awaiting a
+  decision never appears to have committed to a course.
+* Signal lights and rotating mechanisms continue on a close inspection.
+  Show probe deployment, solar panels, moving dish, link alignment, transfer
+  light on a fuel line, then a physical disconnect. Carrier collars follow
+  occupancy. Salvage reports follow real wrecks, beacons and salvage equipment.
+* Slow planetary rotation, haze, high cloud, orbital weather, moving star
+  surface and corona, lensing, telescope sweep, approach cues and real
+  deployment stages. Show a flare or field hazard only when authorized.
+
+## 3. Combat, damage and recovery
+
+Separate anticipation, fire, travel, impact and aftermath. Turrets aim
+before discharge, recoil and settle. A hit shows shield stress or metal
+spall appropriate to the target, exhaust failure, a short glow and a
+readable integrity change. Show hazards and losses in the replay at the
+correct time. Reuse true bearings and visibility. At low scale prioritize
+shape, direction and colour over individual particles.
+
+Damage to a building must be visible after combat. Start a localized fire
+and hot smoke when damage is fresh. Let the glow cool into an abandoned
+or damaged shell if the owner leaves the site unrepaired. Use durable
+damage and incident times to recover the right phase on reconnect or
+resettlement of a deserted planet. Keep abandonment by depopulation
+distinct from combat. A surviving installation retains only the condition
+actually recorded. A demolished structure never reappears as an operating
+building. Match repair, replacement, workforce, production and occupation
+to the gameplay rules before drawing their effects. A smoke sprite is
+never evidence that a combatant or job exists.
+
+## 4. Bridge and broadcasts
+
+Animate the actual moving instruments, including the hi-fi fader,
+rotating dial, aircraft lever and guard, status lamps, keyed interlocks
+and pressure gauges. Confirmations should settle under the mouse, restore
+focus and synchronize their sound. Include changing radar returns,
+scrollable history, thermal noise, brief channel acquisition and an
+in-universe newsreader. See [BROADCAST](BROADCAST.md).
+
+With reduced motion, keep status, subtitles, headings and physical slider
+positions. Freeze ambient wind, wildlife, oscillation, flames, bloom
+pulses, camera rotation, scanning and interference. Continue conveying
+a ship’s present location, pending actions, phase and alarms. Verify
+stability across polls and after leaving and re-entering each screen.
