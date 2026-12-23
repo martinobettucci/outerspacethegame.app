@@ -6262,3 +6262,13 @@ consomment la quantité revue et le projet suit le monde. Le cycle proposé
 dure un jour de jeu après le paiement et la construction. Valeur à tester.
 Les populations et le climat du monde restent en place. Spécification
 uniquement à cette étape.
+
+## 2026-12-23 — O5 / O6 · échéances simultanées
+
+Les revues ont relevé une annulation possible juste après échéance,
+une date prise avant un verrou et le prix brut absent en cas de remise.
+Le passage navigateur a aussi révélé un recouvrement entre cartes après
+un changement de mode de saisie. CIVIL_ENGINEERING §4, DAT §14.9 et
+DESIGN_SYSTEM_APP §14.24 explicitent les résultats à vérifier aux bornes
+et la reprise au clavier. Le second parcours de Sarim a observé le
+résultat à 24,426 s à ×3600, contre 28,077 s au premier passage.

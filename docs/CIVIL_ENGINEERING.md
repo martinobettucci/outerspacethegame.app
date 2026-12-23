@@ -87,3 +87,22 @@ cancelling, approving a specific payment, finishing research, building
 or using the terraformer, reading the flight of the gauge, reloading
 and inspecting the new grade and capacity. Distinguish career preparation
 from play at the controls and keep all fixture changes out of that play.
+
+## 4. Competing deadlines
+
+Under the planet lock, an interruption strictly before the due instant
+cancels the order. At or after that instant settle the due cycle on its
+own date first, in the same transaction. Enforce this boundary at a
+transfer, destruction, upgrade or demolition even if the worker has
+not reached the due order yet. A replay of that order then has no
+effect. A subsequent nova still removes the world. The activation and
+completion clocks are independent of SQL connection wait time.
+Sample the live time after taking the required locks. Historical
+decisions and simulation events use their explicit effective time.
+
+Validate immediate and partial payments with a declining stock while
+one connection waits for another. Both check the amount available at
+collection. Show the base bill, discount and agreed total in each
+discounted review. After commissioning, refresh near the due instant
+and keep the simulation event authoritative. Keep the final reading
+visible through reconnection.

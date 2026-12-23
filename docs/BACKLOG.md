@@ -64,8 +64,8 @@ and W/R rows remain the inventory for individual mechanics.
 - [~] **O5 — Late game and optional services.** P6–P7, GB §§3, 6, 16, 19,
   25, DG §§13–14, 16–19. No real payment, chain broadcast or deployment
   during development. Fund advanced research and complete terraforming
-  under CIVIL_ENGINEERING §§1–3, SCHEMA §076, DAT §14.8,
-  DESIGN_SYSTEM_APP §14.23 and MANUAL_PLAN §10.2.
+  under CIVIL_ENGINEERING §§1–4, SCHEMA §076, DAT §§14.8–14.9,
+  DESIGN_SYSTEM_APP §§14.23–14.24 and MANUAL_PLAN §10.2.
 <a id="O6"></a>
 - [~] **O6 — Qualification.** P0–P7, CLAUDE.md §§15–17, MANUAL_PLAN §7.
   Keep technical exercises and playthroughs with ordinary controls distinct.

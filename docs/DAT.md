@@ -750,3 +750,14 @@ actual building and the expected current grade. Serialize on the body.
 An outstanding cycle owns a unique id. Dispatch terraform_complete on
 the global event clock. Recheck under lock and recalculate at due time.
 An old receipt or event can never refer to a replacement order.
+
+### 14.9 Environmental settlement
+
+A world-changing transaction that holds the world lock checks for a
+mature environmental order before mutating the site or the owner.
+Compare the stored receipt against the effective command or event time.
+Consume the receipt and recompute once using the same operation as
+the scheduled worker. Leave the now harmless scheduled event to follow
+normal queue processing. The interruption trigger remains a backstop
+for a future order. Preserve the first-payment valuation when checks
+involve multiple connections.

@@ -1029,3 +1029,15 @@ the actual order is active, animate atmospheric processing at the
 corresponding 3D installation. Stop on cancellation and completion.
 Reduced motion retains a still instrument, progress, labels and action.
 Check overflow at 1280 × 800 and direct picture mode.
+
+### 14.24 Pointer and keyboard handoff
+
+The 64 px card spine is a target on return from keyboard navigation.
+Keep the expanded card and its operation legible while allowing another
+spine to be reached without a stray click. Expose one remaining bill
+per advanced card, omitting no required colonizers and naming a fully
+paid line. Its approval surface shows the undiscounted values alongside
+any negotiated figures. On cancellation return to the same control and
+on final payment retain keyboard access to the resulting command or
+the selected technology. Show one accurate end reading at the active
+terraformer and after reconnection.
