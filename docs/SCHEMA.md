@@ -358,3 +358,7 @@ have one authoritative owner in tech_unlocks. Replace the unpopulated 060
 card table by a projection of the same keys. Refuse migration if any rows
 would be lost. Upgrading the populated 041 development universe to 061
 retained all four original titles and three primary planets.
+
+062 applied successfully on the upgraded local universe. A second
+migration pass was empty. Existing research cards remain authoritative
+through the projection.
