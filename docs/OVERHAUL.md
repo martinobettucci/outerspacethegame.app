@@ -172,3 +172,23 @@ a tuning change. Record the measured limits in the balance log.
 - Exercise the same decisions at 1× and 3600×. Include a closed world,
   a travelling population, debris, pending transfers, simultaneous births,
   a delayed worker and a ship that crosses the star's depletion instant.
+
+### O6.6 Trade and deep industry
+
+Use two new Sovereigns on a migrated, otherwise empty local development
+universe. Operate both from their home pages. Include politics selection,
+a telescope, publication with a stock floor, payment in ore, a refused
+cargo destination, direct delivery to tanks from both chart and market,
+a cancelled review, reconnection, return and both parties' balances.
+Follow the selected hull on the chart. A manual pan releases the camera
+until the track key or a fresh command. Verify this during a real survey.
+
+For an advanced yard use the isolation and historical commands of O6.1.
+Choose a public development seed with the technologies on offer. Schedule
+paid works, shift workers between actual recipes, respect capacity and
+produce heavy steel from local mining, including traces. Account for
+consumption and all colonization costs. Distinguish the elapsed industrial
+history, any older account registration and all remaining on-screen
+commands. Exercise yard commissioning, passage, destination selection,
+tolls and admission with visible controls. Keep the preparation independent
+of both the ordinary demo seed and the technical test API.

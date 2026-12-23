@@ -5891,3 +5891,16 @@ temps réel. Pour reproduire à vitesse accélérée les mêmes trajectoires,
 OVERHAUL §O6.5 précise l'unité des diviseurs, la priorité du tarissement
 des étoiles et l'identité à conserver quand plusieurs constructions
 homonymes se terminent pendant le même rattrapage.
+
+## 2026-12-23 — O2 et O6, autonomie réelle et chantiers
+
+Le premier aller-retour joué à ×7 200 entre deux comptes créés devant
+l'écran a payé 50 tonnes de carburant avec une tonne de minerai. Les
+deux écrans d'achat doivent rappeler la perte de protection. L'arrivée
+sur la carte doit garder le vaisseau en vue sauf déplacement volontaire.
+La revue des sondes signale des reprises de consommation manquantes
+après collecte, des conflits entre pompes et un risque de surestimation
+du plein en cas de retard du worker. La surcharge de blindage prévue
+au guide doit aussi être comptée pour les coques sans conteneur. Le
+contrat FLIGHT §12 et la qualification OVERHAUL §O6.6 détaillent les
+essais attendus, dont le passage à l'industrie lourde sans don de stock.

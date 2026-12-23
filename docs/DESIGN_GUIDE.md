@@ -954,8 +954,9 @@ pumps the receiver-engine's fuel at **20 u/game-hour** [TUNE], settled at
 the edge (cancel = pro-rata); probe→probe forbidden; 1 anchored probe per
 receiver (2 with the advanced-refueling accessory, W6); anchored pair =
 valid target, attack 0 (P5 hook). No cargo, no survival clock, no hijack
-value. Build cap 5/day/pad counts LIVING probes born today [TUNE-v1 quirk].
-The exploration bootstrap.
+value. Each active pad permits five starts per rolling game day. Orders
+issued by that world occupy the shared quota even if their probes have
+left the system or been lost. See FLIGHT §§2, 9 and 12.
 
 ### 8.2 Upgrade effects (level 1 / level 2) [TUNE]
 - Engine: speed ×1.15 / ×1.30; carries the fuel-tuning (§8.3)

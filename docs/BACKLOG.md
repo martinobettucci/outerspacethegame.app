@@ -37,7 +37,7 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O2"></a>
 - [~] **O2 — Logistics and discovery.** P1–P4, W6, W9f, R3–R7, GB §§4–10,
   14–15, 18–22. See [Flight](FLIGHT.md) for crewing, rescue, discovery,
-  the colony bootstrap and return supplies (§10).
+  the colony bootstrap, return supplies (§10) and the mass and fuel rules (§12).
 <a id="O3"></a>
 - [~] **O3 — Diplomacy and exchange.** P4, GB §§5, 9, 11–13, 19, 23,
   DG §§4, 6, 11–12, 15, 18. Includes protection of transfers.
@@ -54,7 +54,7 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O6"></a>
 - [~] **O6 — Qualification.** P0–P7, CLAUDE.md §§15–17, MANUAL_PLAN §7.
   Keep technical exercises and playthroughs with ordinary controls distinct.
-  Check the global simulation clock and balance as specified in OVERHAUL §O6.2.
+  Check the global simulation clock and balance as specified in OVERHAUL §§O6.2–O6.6.
 
 ## P0 — Préproduction
 

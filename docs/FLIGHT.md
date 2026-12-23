@@ -290,3 +290,31 @@ the galley and stored separately while still in cargo.
   including expected shortfalls, before committing to a course. Keep
   one-way missions possible with positive reserves. Cover the three
   clocks, stale and late edges, split payment and reloads in development.
+
+## 12. Mass, tanks and service boundaries
+
+Follow DG §§8.1–8.4. The cargo fraction counts full or partial containers,
+ground units and boxed gear, up to 100%. Add the current armour upgrade's
+weight even to an empty ship, including a combat hull with no holds. A
+loaded and armoured ship can therefore exceed 100% effective load. Apply
+the existing load modifiers once after the sum. Show the difference
+between filled containers and total weight. Use this same speed and burn
+for flight orders, range, the return estimate, interceptions, retreat and
+actual exposure. A departure in progress retains its recorded ETA.
+
+Fuel drawn from a star must stop at physical capacity, even before a late
+worker handles the full event. Leaving harvest settles the three stocks,
+releases the star and reads the new balance before any preburn. A pump,
+cargo hose and star collector cannot draw or fill the same tank at once.
+Reject either order when already committed. Keep completed or cancelled
+transfers, collected quantities and subsequent idle charges consistent.
+
+For a probe, settle depletion in the old fuel order before changing it,
+filling, scooping, starting a transfer or leaving. Consume any excess time
+from the following reserves. A terminal dry probe cannot be rescued after
+the deadline by changing its order, including when a worker is delayed.
+An unserved probe draws the appropriate loitering amount per game day in
+open space or orbit. An owned world paying the full bill exempts that
+probe's own reserves. Re-evaluate the payer after a scoop. Observe loss
+of the last HP on the last scoop and preserve all normal location rules.
+Use 1× and 3600× with worker delays across at least two compartments.
