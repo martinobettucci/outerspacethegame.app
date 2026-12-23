@@ -288,3 +288,11 @@ a derelict. State where they can be installed and what to do with an
 occupied accessory slot. Describe positioning, delays and flight after
 recovery. Explain the difference between the normal resupply target,
 the actual stores on board, and the threshold used by emergency return.
+
+### 10.8. Flight programmes and first watch
+
+Provide access to the first watch from the manual and describe the
+use of the on-board observations. For automated circuits, explain the
+exact operations on board, which cargo can be spent, when a service can
+refuse, conditions for a missed stop and what happens to a paid leg if
+the programme stops. Keep manual controls discoverable.

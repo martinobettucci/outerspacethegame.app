@@ -80,6 +80,13 @@ and W/R rows remain the inventory for individual mechanics.
   Check the global simulation clock and balance as specified in OVERHAUL §§O6.2–O6.12.
   Keep the two development campaigns separate under OVERHAUL §O6.13.
 
+<a id="O2-15"></a>
+- [~] O2.15 · Ship instructions and the policy clock under FLEET_INSTRUCTIONS §§1–3, GAME_BOOK §15, DESIGN_SYSTEM_APP §14.30, DAT §14.12, MANUAL_PLAN §10.8.
+<a id="O6-17"></a>
+- [~] O6.17 · Campaign indicators M1–M12 under OBSERVATORY §§1–3, BALANCE_LOG, DESIGN_GUIDE §19 and DAT §14.12.
+<a id="O1-30"></a>
+- [~] O1.30 · First-hour instruments under FIRST_HOUR §§1–2, DESIGN_GUIDE §17, DESIGN_SYSTEM_APP §14.30, MANUAL_PLAN §10.8 and DAT §14.12.
+
 ## P0 — Préproduction
 
 ### P0.1 Design canon
@@ -145,7 +152,7 @@ and W/R rows remain the inventory for individual mechanics.
 - [x] Deterministic sim core: tick 60 s, event queue, lazy (value, rate, t0) evaluation, seeded-hash generation-RNG, offline catch-up → GB §15; DG §1 — file d'événements (SKIP LOCKED, idempotence, concurrence testée), evalLazy/whenReaches/rebase, SeededStream (34 tests shared + 15 server) ; rattrapage hors-ligne prouvé en intégration (zéro dérive) ; preuve E2E de bout en bout LIVRÉE (chunk AC, offline-catchup.spec.ts)
 - [ ] Unified game clock — `TIME_SCALE` accelerates the WHOLE simulation (dev/test) → GB §15; DG §1 — objectif : une seule échelle accélère minuteries d'action (déjà OK), économie continue `evalLazy`/`whenReaches`/`rebase` (LACUNE : temps réel non scalé) ET cadence quotidienne `pop_daily`/`crusader_daily`/`pop_clock`/grâce colonie 14 j (LACUNE : `nowMs + 86_400_000` brut). Approche : mise à l'échelle de l'écoulé, horodatages stockés en ms RÉELLES inchangés, `timeScale=1` ⇒ comportement identique (rétro-compat par construction, prod inchangée). Instance dev : `TIME_SCALE=3600` (1 s réelle = 1 h-jeu) + `TICK_MS=1000` via `runDev.sh`. DoD : test unitaire `lazy` (écoulé ×scale, `whenReaches` renvoie l'instant réel divisé), audit grep (aucun appel non-test sans `timeScale`), test d'intégration `pop_daily` (cadence divisée), typecheck+build, vérif fonctionnelle instance dev (action en secondes + stock qui bouge). Décision responsable 2026-07-24 (JOURNAL). — voir aussi §P1 « Deterministic sim core »
 - [ ] Spatial index (grid hash) + segment-circle interception solver → GB §2/§6; DG §9.2
-- [ ] Policy/instruction engine core (declarative rulesets + evaluator; manual-first override; stackable conditions; predefined strategy library) → GB §15; DG §9.2/§3.5
+- [~] Policy/instruction engine core (declarative rulesets + evaluator; manual-first override; stackable conditions; predefined strategy library) → GB §15; DG §9.2/§3.5
 - [~] Auth + account lifecycle (starter spawn, account-bind 45 d, new-account combat shield + voids, receive-cap) → GB §19; DG §2.2/§18 — registerPlayer + spawn + bind 45 j + sessions/login/logout API (cookie httpOnly, hash de jeton) FAITS et testés (intégration + E2E) ; écran d'éveil : panneau d'explication par politique (survol/focus/sélection, `archetypeDescriptions` DG §4.1, test d'exhaustivité) LIVRÉ 2026-07-24, vérif visuelle desktop OK ; restent : bouclier combat 14 j + voids, receive-cap (avec le combat P5)
 - [~] Seed contract: starter-system generator = reproducible dev seed demonstrating every P2 feature → GB §19; DG §2.2; CLAUDE.md §8 — seed = vrai flux registerPlayer, 2 comptes démo (voisin garanti 150–240 pc vérifié : 159,6 pc), idempotent ; la couverture « every P2 feature » suivra les livraisons P2
 - [ ] Observability baseline (structured logs, health/readiness, correlation ids; no secrets) → CLAUDE.md §20
@@ -305,8 +312,8 @@ and W/R rows remain the inventory for individual mechanics.
 
 - [~] Artificial planets: yard T5, coûts, mobilité 0.5 pc/day + 200 cells/day, integral moving Stargate, no deposits, planet-like combat → GB §3/§6/§25; DG §13
 - [~] Terraformer (+1 qualité, une fois) ; shipyard L3 / heavy tiers → GB §25; DG §5.1
-- [ ] Balance monitors M1–M12 instrumentés en métriques live → BALANCE_LOG
-- [ ] User manual + onboarding « first hour » → GB §19; DG §17; CLAUDE.md §7 — **in-app manual moved to P2.codex (Player Codex, pulled forward 2026-07-20)**; remains here: the first-hour onboarding flow + Codex content backfill (sections 4–10 of MANUAL_PLAN.md §6) + secondary `?` affordances/keyboard shortcut
+- [~] Balance monitors M1–M12 instrumentés en métriques live → BALANCE_LOG
+- [~] User manual + onboarding « first hour » → GB §19; DG §17; CLAUDE.md §7 — **in-app manual moved to P2.codex (Player Codex, pulled forward 2026-07-20)**; remains here: the first-hour onboarding flow + Codex content backfill (sections 4–10 of MANUAL_PLAN.md §6) + secondary `?` affordances/keyboard shortcut
 - [ ] Accessibility pass + i18n foundation (EN/FR) → DESIGN_SYSTEM_APP §8; CLAUDE.md §22/§23
 - [ ] Staging + PROD_MIGRATIONS baseline + deployment rehearsal → CLAUDE.md §12
 

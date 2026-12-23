@@ -6457,3 +6457,12 @@ concernent les stratégies de vol, la mesure de l'économie et la première
 heure. Conserver les contrats, les vérifications et les limites de
 diffusion des données du dépôt. Le point de coordination recense les
 fichiers et distingue rédaction, intégration et preuve.
+
+## 2026-12-23 — O2.15 / O6.17 / O1.30 · Lots indépendants
+
+Ouverture des unités pour les instructions de flotte, les observations
+économiques et l’accompagnement des premières commandes. Les fichiers
+de calcul, d’interface, de tests et de documentation sont répartis
+par contrat. Les observations ne doivent jamais rendre visibles des
+faits cachés par le brouillard de guerre. Les écritures transactionnelles
+auront leur propre spécification de schéma avant toute migration.

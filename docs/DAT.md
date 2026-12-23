@@ -792,3 +792,20 @@ in stable id order before hulls. Recheck the berth, authority, sight,
 boundaries and distance before committing to a departure. Retain the
 special live release calculation for a guest aboard a flying ship. Gate
 dispersion stays within the valid half-open square even at an edge.
+
+### 14.12. Instructions, guided opening and observations
+
+The fleet scheduler translates a signed strategy into the next permitted
+action against its current phase. Execute a single service effect on
+the existing transaction, with event time, row locking and a revision
+guard. No evaluation of user code. The policy clock, checks, forecasts
+and event summaries are pure TypeScript with no database or rendering
+dependency. The database and simulation retain authority. Any new
+persistence requires a separate data contract before implementation.
+
+First-watch progress combines visible facts with a versioned per-account
+browser record. It confers no authority. The economic observation layer
+operates on the server. Keep acquisition of facts separate from pure
+reduction, explicitly mark missing or censored series and prevent
+double-counting by event identity. SQL storage changes require a
+migration contract. See FLEET_INSTRUCTIONS, FIRST_HOUR and OBSERVATORY.

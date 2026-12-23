@@ -1127,3 +1127,19 @@ including in a tight berth. Preserve the same labels, silhouettes,
 selection and coordinates on the backup scope. Keep a plain text account
 of survival stocks, normal replenishment level and the low alarm,
 including the excess reserves issued to the first freighter.
+
+### 14.30. The flight programme and the first watch
+
+Use a distinct physical reader for the active flight programme. The
+current step, its guard, the last accepted action and any blocked step
+must be readable without decoding an animation. Preserve a clear
+distinction between an edited draft, a signed order and an order that
+is actually running. Show quantities, destinations and costs before
+signing. Stopping a programme must remain accessible while blocked.
+
+The first watch appears on demand as a small training receiver.
+Protect the map, keep the keys reachable when space is scarce and do
+not steal focus from an active gesture or an order. Include a progress
+indicator, one useful next action, the current observation, an optical
+illustration where appropriate and a way to recall previous lessons.
+Respect reduced motion and keyboard use. See FIRST_HOUR §§1–2.
