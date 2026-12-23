@@ -5621,3 +5621,11 @@ three climate and level studies, architectural sketches and the coastal
 skyline. ASSET_PIPELINE §10.2 takes the composition and modularity forward
 in original live geometry. The game rules and current title remain in
 force. The original source files stay local and untouched.
+
+## 2026-12-23 — O1 material and environment library
+
+The first asset delivery adds five 1672 × 941 backgrounds, three
+1536 × 1024 portrait sheets (six roles each) and four 1254 × 1254
+material maps. Checked the generated art visually, then checked WebP
+decoding and dimensions with ffprobe. ART_DIRECTION records each original
+prompt and runtime path. Live staging and client verification follow.
