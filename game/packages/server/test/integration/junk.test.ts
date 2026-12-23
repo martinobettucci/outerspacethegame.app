@@ -1,3 +1,6 @@
+/** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §12/§13 | docs/GAME_BOOK.md §6/22 | docs/DESIGN_GUIDE.md §3.5/8.8/10.4 | docs/DESIGN_SYSTEM_APP.md §14.13/14.28–14.29 | docs/MANUAL_PLAN.md §10.7 | docs/OVERHAUL.md §O6.16 */
+import {config} from "../../src/config.js";
+import {gameDaysToRealMs} from "../../src/sim/lazy.js";
 /** @verifies This test file verifies: docs/BACKLOG.md §P3 “Junk fields” and “Salvage claims”; docs/GAME_BOOK.md §6/§22; docs/DESIGN_GUIDE.md §8.8/§10.4. */
 /**
  * Intégration champs de junk (GB §22, DG §10.4) sur vraie base : largage
@@ -138,12 +141,14 @@ describe('largage : zone starter, quota, fusion, décroissance', () => {
   });
 
   it('fusion par cellule + décroissance MATÉRIALISÉE (0,9^j) à l\'apport', async () => {
+    const nowMs=Date.now();
+    const before=new Date(nowMs - Math.round(gameDaysToRealMs(1,config.TIME_SCALE)));
     await pool.query(
-      `UPDATE junk_fields SET as_of = now() - interval '1 day'
+      `UPDATE junk_fields SET as_of = $3
        WHERE cell_x = $1 AND cell_y = $2`,
-      [Math.floor(farX / 0.5), Math.floor(farY / 0.5)],
+      [Math.floor(farX / 0.5), Math.floor(farY / 0.5),before],
     );
-    await dumpCargo(pool, owner, cargo, { resource: 'ore', tons: 2 });
+    await dumpCargo(pool, owner, cargo, { resource: 'ore', tons: 2 }, {nowMs});
     const f = await fieldAtCell(farX, farY);
     // 3 × 0,9 + 2 = 4,7 T.
     expect(Number(f.amount_t)).toBeCloseTo(4.7, 3);

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/§O6.13 | docs/DAT.md §14.7 | CLAUDE.md §15/§16 */
 /** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.7 | docs/MASTER_PLAN.md §W7 | docs/COMBAT.md §6 | docs/DESIGN_GUIDE.md §5 */
 /** @verifies This test file verifies: docs/MASTER_PLAN.md §W7; docs/GAME_BOOK.md §9; docs/DESIGN_GUIDE.md §6. */
 /**
@@ -57,15 +58,14 @@ test('usinage partiel : rien d\'avance, paliers visibles, l\'item naît', async 
   const hand = page.getByRole('region', { name: 'Construction cards' });
   const mineCard = hand.getByRole('article').filter({ hasText: /^mine/ }).first();
   await revealCard(mineCard);
-  await mineCard.getByRole('button', { name: 'Place' }).click();
+  const place=mineCard.getByRole('button',{name:'Place'})
+  await expect(place).toBeVisible()
+  await place.press('Enter')
   const dialog = page.getByRole('dialog');
   await expect(dialog).toBeVisible();
   await dialog.getByRole('button', { name: /Extract ore/ }).click();
-  const [tx, ty] = board.tilePx(0);
-  await expect(async () => {
-    await page.mouse.click(tx, ty);
-    expect(await board.hasBuilding('mine')).toBe(true);
-  }).toPass({ timeout: 40_000 });
+  await board.activateTile(board.tilePx(0))
+  await expect.poll(()=>board.hasBuilding('mine'),{timeout:40_000}).toBe(true)
   const buildingState = async (key: string) => {
     const d = (await page.request
       .get(`/api/planets/${planetId}`)

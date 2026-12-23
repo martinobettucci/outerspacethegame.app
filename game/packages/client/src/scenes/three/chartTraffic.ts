@@ -1,3 +1,7 @@
+/** @spec docs/BACKLOG.md#O2-16 | docs/FLIGHT.md §15 | docs/DESIGN_SYSTEM_APP.md §14.31 | docs/MANUAL_PLAN.md §10.9 | docs/OVERHAUL.md §O6.16 */
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §12/§13 | docs/GAME_BOOK.md §6/22 | docs/DESIGN_GUIDE.md §3.5/8.8/10.4 | docs/DESIGN_SYSTEM_APP.md §14.13/14.28–14.29 | docs/MANUAL_PLAN.md §10.7 | docs/OVERHAUL.md §O6.16 */
+import { rescuePulse } from './rescuePulse';
+/** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/DESIGN_SYSTEM_APP.md §14.28 | docs/ANIMATION.md §2/§3 | docs/MANUAL_PLAN.md §10.6 | docs/OVERHAUL.md §O6.15 */
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
 /** @spec docs/BACKLOG.md#O1 | docs/OVERHAUL.md §O1.1–O1.2/§O6.9 | docs/ASSET_PIPELINE.md §10.6 | docs/DESIGN_SYSTEM_APP.md §14.14 | docs/GAME_BOOK.md §17/26 | docs/MANUAL_PLAN.md §10 */
 import { plumeClock, EngineLog } from './exhaust';
@@ -9,9 +13,12 @@ import { gateState, gateModel } from './gate';
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 import * as T from 'three';
 import type { GalaxyBody, DerelictView, JunkFieldView, ShipView, StargateView } from '../../api';
-import { Atelier, paint as p, randomFrom, seedOf, TAU, type XYZ } from './atelier';
+import { paint as p, seedOf, TAU } from './atelier';
+import { driftWreckage } from './driftWreckage';
+import { locator } from './blackBox';
 import { buildVessel, hullSignature } from './vessels';
 import { cartographicRadius } from './celestials';
+import type { Plot } from './signalBerths';
 import { interpolatedShip } from './chartLayout';
 import type { PlanCamera } from './orbit';
 
@@ -42,36 +49,58 @@ export function navigationAids(
   gates: StargateView[],
 ) {
   const group = new T.Group();
+  const lost = new Map<string, { hull: T.Group; flare: T.Group; marker: T.Group }>();
+  const scraps = new Map<string, T.Group>();
+  const ties = new Map<string, T.Vector3>();
+  const cues: Array<(seconds: number, still: boolean) => void> = [];
   for (const field of junk) {
-    const a = new Atelier(8, 0.36),
-      rand = randomFrom(seedOf(field.id));
-    const total = T.MathUtils.clamp(Math.ceil(Math.sqrt(field.amountT) * 3.1), 8, 42);
-    for (let i = 0; i < total; i++) {
-      const d = Math.sqrt(rand()) * 6,
-        theta = rand() * TAU,
-        r = 0.19 + rand() * 0.45;
-      const at: XYZ = [d * Math.cos(theta), rand() - 0.5, d * Math.sin(theta)];
-      if (i % 3 === 0) a.rock(p.steel, at, [r, r * 0.68, r * 0.84], [rand(), theta, rand()]);
-      else a.box(i % 2 ? p.brass : p.slate, at, [r * 2, r * 0.33, r * 1.6], [rand(), theta, rand()]);
-    }
-    const parts = a.finish('scrap-' + field.id);
-    parts.position.set(field.x, 0, field.y);
-    group.add(parts);
+    if (!(field.amountT > 0)) continue;
+    const debris = driftWreckage(seedOf(field.id), field.amountT);
+    debris.root.name = 'scrap-' + field.id;
+    debris.root.position.set(field.x, 0, field.y);
+    scraps.set(field.id, debris.root);
+    ties.set(field.id, debris.root.position);
+    group.add(debris.root);
+    cues.push(debris.tick);
   }
   for (const w of wrecks) {
+    const seed = seedOf(w.id);
     const dead = buildVessel(w, false);
     dead.traverse((mesh) => {
       if (!(mesh instanceof T.Mesh)) return;
-      if (mesh.userData.skin === 'lamp') mesh.visible = false;
-      else mesh.material.color.multiplyScalar(0.32);
+      if (mesh.name === 'lamps' || mesh.userData.skin === 'lamp') mesh.visible = false;
+      else if (mesh.material.color) mesh.material.color.multiplyScalar(0.32);
     });
+    dead.name = 'wreck-' + w.id;
     dead.position.set(w.x, 1, w.y);
-    dead.rotation.set(1.47, seedOf(w.id) % 10, 0.8);
     dead.scale.setScalar(1.65);
-    const beacon = new Atelier(8);
-    beacon.lamp(p.red, [0, 1.3, 0], [0.21, 0.23, 0.21]);
-    dead.add(beacon.finish('distress'));
-    group.add(dead);
+    const beacon = locator(seed);
+    // Keep the receiver alongside the dark vessel, independent of the
+    // hull's slow roll. The contact remains at its actual position.
+    beacon.root.name = 'receiver-' + w.id;
+    beacon.root.position.set(w.x, 2.1, w.y + 2.55);
+    beacon.root.scale.setScalar(2.1);
+    const pulse = rescuePulse(seed);
+    pulse.root.name = 'distress-' + w.id;
+    pulse.root.position.copy(beacon.root.position);
+    pulse.root.position.y += 0.38;
+    pulse.root.scale.setScalar(4.5);
+    lost.set(w.id, { hull: dead, flare: pulse.root, marker: beacon.root });
+    ties.set(w.id, dead.position);
+    group.add(dead, beacon.root, pulse.root);
+    const drift = 0.036 + (seed % 19) * 0.001;
+    const pose = (seconds: number, still: boolean) => {
+      const time = still ? 0 : seconds;
+      dead.rotation.set(
+        1.47 + 0.18 * Math.sin(time * 0.084 + (seed % 9)),
+        (seed % 10) + time * drift,
+        0.8 - time * drift * 0.64,
+      );
+      beacon.tick(seconds, still);
+      pulse.tick(seconds, still);
+    };
+    pose(0, true);
+    cues.push(pose);
   }
   // No track until the observer knows both worlds. With several routes
   // at one port the open, usable one takes priority on the large chart.
@@ -95,14 +124,46 @@ export function navigationAids(
   return Object.assign(group, {
     // At map scale the rings are symbols. Place them in the same screen
     // packing pass as the berthed ships so tilt never hides the aperture.
-    layOut(rig: PlanCamera, occupied: Footprint[]) {
+    ties,
+    layOut(
+      rig: PlanCamera,
+      occupied: Footprint[],
+      sizes: ReadonlyMap<string, number>,
+      plots: readonly Plot[],
+    ) {
+      // The visible marker, pick circle and tow point share the same berth.
+      for (const p of plots) {
+        const lift = p.kind === 'wreck' ? 1 : 0;
+        const world = rig.ground(p.x, p.y, lift);
+        const radius = p.r / rig.scale;
+        if (p.kind === 'wreck') {
+          const wreck = lost.get(p.id);
+          if (!wreck) continue;
+          const { hull, flare, marker } = wreck;
+          hull.position.set(world.x, lift, world.z);
+          hull.scale.setScalar(radius * 0.5);
+          const light = rig.ground(p.x + 0.62 * p.r, p.y - 0.58 * p.r, lift + 0.35 * radius);
+          marker.position.set(light.x, lift + 0.35 * radius, light.z);
+          marker.scale.setScalar(radius * 0.5);
+          flare.position.copy(marker.position);
+          flare.position.y += radius * 0.1;
+          flare.scale.setScalar(radius * 1.12);
+        } else {
+          const field = scraps.get(p.id);
+          if (!field) continue;
+          field.position.set(world.x, 0, world.z);
+          field.scale.setScalar(radius / 3);
+        }
+        occupied.push(p);
+      }
       for (const post of relays) {
         const { body, hit, r, model } = post;
-        const diameter = T.MathUtils.clamp(1.09 * r * rig.scale, 26, 135);
+        const orbit = sizes?.get(body.id) ?? r * rig.scale;
+        const diameter = T.MathUtils.clamp(1.09 * orbit, 26, 135);
         const point = rig.project(body.x, body.y);
         const gap = 0.53 * diameter;
-        Object.assign(hit, berth(point, r * rig.scale, gap, 3, occupied), { r: gap });
-        const lift = 0.75 * r;
+        Object.assign(hit, berth(point, orbit, gap, 3, occupied), { r: gap });
+        const lift = (0.75 * orbit) / rig.scale;
         const q = rig.ground(hit.x, hit.y, lift);
         model.scale.setScalar(diameter / rig.scale);
         model.position.set(q.x, lift, q.z);
@@ -119,7 +180,8 @@ export function navigationAids(
     contactAt(x: number, y: number) {
       return relays.find(({ hit }) => Math.hypot(hit.x - x, hit.y - y) < hit.r)?.body;
     },
-    animate(seconds: number) {
+    animate(seconds: number, still = seconds === 0) {
+      for (const tick of cues) tick(seconds, still);
       for (const entry of relays) entry.tick(seconds);
     },
   });
@@ -190,6 +252,7 @@ export function shipMarker(ship: ShipView, fine: boolean, engine = new EngineLog
   return {
     root,
     signature,
+    anchor: model.position,
     hit,
     engine,
     pose(s: ShipView, leader: ShipView | undefined, at: number, t: number, still: boolean) {
@@ -210,6 +273,7 @@ export function shipMarker(ship: ShipView, fine: boolean, engine = new EngineLog
       active?: string,
       leader?: ShipView,
       flagship?: Footprint,
+      anchorRadius?: number,
     ) {
       const onMap = interpolatedShip(leader ?? s, now);
       const center = rig.project(onMap.x, onMap.y);
@@ -246,7 +310,7 @@ export function shipMarker(ship: ShipView, fine: boolean, engine = new EngineLog
         // contact. Preserve the true track and expose the model just beyond.
         if (anchor || index > 0 || conflicts.length) {
           const halo = anchor
-            ? cartographicRadius(anchor) * rig.scale
+            ? (anchorRadius ?? cartographicRadius(anchor) * rig.scale)
             : Math.max(3, ...conflicts.map((f) => f.r - Math.hypot(center.x - f.x, center.y - f.y)));
           Object.assign(center, berth(center, halo, hit.r, index, occupied));
         }

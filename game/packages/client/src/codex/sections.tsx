@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/DESIGN_SYSTEM_APP.md §14.28 | docs/ANIMATION.md §2/§3 | docs/MANUAL_PLAN.md §10.6 | docs/OVERHAUL.md §O6.15 */
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §6 | docs/FLIGHT.md §8/§9 | docs/DAT.md §14.11 | docs/DESIGN_SYSTEM_APP.md §14.27 | docs/MANUAL_PLAN.md §10.5 */
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3 | docs/BROADCAST.md §1–§7 | docs/SCHEMA.md §074 | docs/DAT.md §14.5 | docs/DESIGN_SYSTEM_APP.md §14.15/§14.21 | docs/MANUAL_PLAN.md §5/§10.1 | docs/OVERHAUL.md §O6.9 */
@@ -342,7 +343,20 @@ function FlightBody() {
     <>
       <p>{copy.first}</p>
       <p>{copy.crew}</p>
+      <p>{copy.bearings}</p>
       <p>{copy.order}</p>
+      <p>{copy.debris}</p>
+      <p>{copy.recover}</p>
+      <p>{copy.callsign}</p>
+      <p>{copy.salvage}</p>
+      <ul>
+        <li>{copy.near} · {f.rescue.radius} pc</li>
+        <li>{copy.claimDuration} · {f.rescue.hours} h</li>
+        <li>{copy.cell} · {f.rescue.cell} pc</li>
+        <li>{copy.limit} · {f.rescue.tonnes} T</li>
+        <li>{copy.wait} · {f.rescue.cooldown} h</li>
+      </ul>
+      <p>{copy.endurance}</p>
       <p>{copy.mobile}</p>
       <p className="ls-codex-warn">{copy.supplies}</p>
       <p>{copy.pump}</p>

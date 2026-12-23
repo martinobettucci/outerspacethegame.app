@@ -1,3 +1,6 @@
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §12/§13 | docs/GAME_BOOK.md §6/22 | docs/DESIGN_GUIDE.md §3.5/8.8/10.4 | docs/DESIGN_SYSTEM_APP.md §14.13/14.28–14.29 | docs/MANUAL_PLAN.md §10.7 | docs/OVERHAUL.md §O6.16 */
+import {pressure} from './recovery'
+import {Scope} from './RecoveryWatch'
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §13 | docs/DESIGN_GUIDE.md §8.1 | docs/GAME_BOOK.md §12 | docs/MANUAL_PLAN.md §4 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
 /** @spec docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.3–§14.5 | docs/OVERHAUL.md §O1 | docs/ASSET_PIPELINE.md §10 | docs/MANUAL_PLAN.md §10 */
@@ -107,6 +110,7 @@ export function LifeSupport({
   if (!ship.crewCount) return null;
   const { food, water, oxygen, ratePerDay } = ship.survival;
   const { amount, resource } = limitingReserve(ship.survival);
+  const rack=pressure(ship)
   const perDay =
     survivalDrainTPerDay(ship.hullCategory, 'transit', ship.crewCount) *
     survivalDrainMult(ship.accessories);
@@ -134,6 +138,7 @@ export function LifeSupport({
         <Users size={14} aria-hidden />
         {t.galaxy.survivalTitle}
       </strong>
+      {rack&&<Scope rack={rack}/>}
       <p>
         {ship.crewCount} crew · {food.toFixed(2)} food / {water.toFixed(2)} water T
       </p>
@@ -145,6 +150,7 @@ export function LifeSupport({
           </b>
         )}
       </p>
+      {rack&&<p className="watch-reference">Refill target · {+rack.nominal.toFixed(2)} d{rack.extra>.005?' · +'+(+rack.extra.toFixed(2))+' d in reserve':''}{armed?' · return at '+(+rack.alarm.toFixed(2))+' d':''}</p>}
       <span>
         {ratePerDay < 0
           ? ratePerDay.toFixed(2) + ' T/d · ' + t.galaxy.survivalDraining

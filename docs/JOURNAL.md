@@ -6494,3 +6494,55 @@ sont explicites pour les essais. Le supplément de qualité s’applique
 par planète, et la fenêtre de retour réservé au créateur du titre
 commence lors de sa création. Le stockage et les mutations du monde
 exigent un contrat complémentaire avant migration.
+
+### 2026-12-23 · Passerelle, ravitaillement et reprise des épaves
+
+Les rayons projetés déterminent l’écartement apparent de mondes très
+proches. Les cartouches évitent les disques, les commandes et les autres
+cartouches. Un trait relie chaque signal décalé à sa position physique.
+La sélection 3D et la carte de secours partagent les mêmes repères.
+Le système conserve les coordonnées réelles pour le calcul des vols.
+
+Le premier chargement de vivres et d’eau peut dépasser la cible du
+ravitailleur. L’instrument distingue réserve, cible, alarme et échéance
+de survie. L’essai par création ordinaire, appareillage et retour du
+simulateur confirme l’alarme à J196,5 puis la perte à J200 avec 1,88 t
+d’oxygène. L’audit compare le calendrier à celui déduit des stocks.
+
+Après revue des droits, les épaves hors de vue disparaissent du relevé.
+La vigie distingue les cargos armés et disponibles. Le signal choisi
+reste visible dans la révision du vol. À l’arrivée, la passerelle
+indique la distance de chaque prise et permet de changer de cible.
+Chaque décision utilise l’identité complète. Le préfixe distinctif
+facilite la lecture, la recherche en flotte et la reconnexion.
+Les effets du treuil attendent la confirmation du serveur.
+
+Preuves de développement par clavier et souris, comptes et carrières
+distincts. Les histoires préparées par le simulateur ne comptent pas
+comme jeu à l’écran. Aucun point d’entrée de test pendant ces parties.
+
+- orbital_16-4 en 1440 × 900 et orbital_16-6 en 1152 × 720, mouvements
+  réduits pour le second. Deux centres et deux portes, commandes de
+  rotation et de zoom, portée de 10,25 pc, annulation et retour.
+- salvage_7-1 et salvage_8-1, puis salvage_9-1 en format compact.
+  Approche de 75,39 pc, treuil, reconnexion, une tonne de minerai
+  conservée et aucun pilote récupéré.
+- scrap_2-1 en format compact et scrap_4-1 après correction du retour
+  par Échap, collecte au milieu du trajet après perte réelle du pilote.
+- twins_7-1 à ×3600, deux signaux homonymes séparés de 0,55 pc.
+  Clic direct sur chaque repère, déplacement jusqu’au premier, treuil
+  sur le second, maintien du premier et recherche de la prise par
+  indicatif après reconnexion. La version intermédiaire déplaçait la
+  carte sous le second clic. Une deuxième régression neutralisait
+  l’annulation par Échap. Les deux corrections ont été rejouées.
+
+Contrôles techniques séparés. watch-sweep à ×1, 556 tests d’intégration
+dans 71 fichiers. beacon-h à ×3600, 49 contrôles ciblés. watch-full-h,
+contrôle de types et construction réussis, 293 tests partagés,
+132 serveur, 1 404 client, y compris les modules en préparation du
+canal d’apprentissage, encore isolés. Le parcours technique des travaux
+a retrouvé l’activation clavier d’une tuile. La campagne fourteenth a
+réussi 54 tests sur 55. L’assertion restante attendait encore l’ancien
+texte du délai de treuil. L’essai isolé claim_refresh réussit en environ deux minutes
+après mise à jour de la sélection et de l’attente du libellé en jeu.
+La prochaine campagne complète doit confirmer cette reprise.

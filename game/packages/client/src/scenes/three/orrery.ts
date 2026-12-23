@@ -1,3 +1,7 @@
+/** @spec docs/BACKLOG.md#O2-16 | docs/FLIGHT.md §15 | docs/DESIGN_SYSTEM_APP.md §14.31 | docs/MANUAL_PLAN.md §10.9 | docs/OVERHAUL.md §O6.16 */
+import { hitSignal, type Plot } from './signalBerths';
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §12/§13 | docs/GAME_BOOK.md §6/22 | docs/DESIGN_GUIDE.md §3.5/8.8/10.4 | docs/DESIGN_SYSTEM_APP.md §14.13/14.28–14.29 | docs/MANUAL_PLAN.md §10.7 | docs/OVERHAUL.md §O6.16 */
+/** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/DESIGN_SYSTEM_APP.md §14.28 | docs/ANIMATION.md §2/§3 | docs/MANUAL_PLAN.md §10.6 | docs/OVERHAUL.md §O6.15 */
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
 import { engineNoise, project } from '../../audio/locations';
@@ -6,6 +10,7 @@ import type { Emission } from '../../audio/listeningDesk';
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.5 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
 /** @spec docs/BACKLOG.md#O1 | docs/ASSET_PIPELINE.md §10.5 | docs/DESIGN_SYSTEM_APP.md §14.7–§14.8 | docs/DESIGN_GUIDE.md §3.2-v2 | docs/MANUAL_PLAN.md §4 */
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O2 | docs/DESIGN_SYSTEM_APP.md §14.8 | docs/DESIGN_GUIDE.md §3.2-v2/§3.4 | docs/GAME_BOOK.md §9/§10 | docs/MANUAL_PLAN.md §4 */
+import { recoveryLines } from './recoveryLines';
 import { aperture } from './aperture';
 /** @spec docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.6–§14.7 | docs/OVERHAUL.md §O6.7 | docs/MANUAL_PLAN.md §6 */
 /** @spec docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.3–§14.5 | docs/OVERHAUL.md §O1 | docs/ASSET_PIPELINE.md §10 | docs/MANUAL_PLAN.md §10 */
@@ -17,6 +22,9 @@ import { gateState } from './gate';
 import {
   stationLeaders,
   interpolatedShip,
+  chartFootprints,
+  chartPanels,
+  recoveryPlots,
   chartLabels,
   frameHeight,
   prepareChart,
@@ -29,10 +37,16 @@ import { Picture } from './picture';
 import type { PlanView } from './orbit';
 import { SurfaceLibrary } from './surfaces';
 
-export type ChartPick = { x: number; y: number; body?: GalaxyBody; ship?: ShipView };
+export type ChartPick = {
+  x: number;
+  y: number;
+  body?: GalaxyBody;
+  ship?: ShipView;
+  signal?: import('../../components/recovery').Signal;
+};
 export interface ChartActions {
   pick: (what: ChartPick) => void;
-  update: (labels: ChartLabel[], pose: PlanView) => void;
+  update: (labels: ChartLabel[], pose: PlanView, plots: Plot[]) => void;
   cancel: () => void;
   release: () => void;
   listen?: (sources: Emission[], zoom: number) => void;
@@ -132,6 +146,7 @@ export function createChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
     junk: JunkFieldView[] = [],
     wrecks: DerelictView[] = [],
     gates: StargateView[] = [];
+  const recovery = recoveryLines(scene);
   let aids = navigationAids([], [], [], []);
   scene.add(aids);
   let selected: string | null = null,
@@ -163,17 +178,32 @@ export function createChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
   let worlds: ReturnType<typeof celestial>[] = [];
   const hosts = new Map<string, GalaxyBody>();
   let obstacles: Footprint[] = [];
+  let plots: Plot[] = [];
+  const screenRadius = new Map<string, number>();
+
   function layout() {
     positionsDirty = true;
     lastCenter = { x: rig.view.x, z: rig.view.z };
-    const labels = chartLabels(rig, bodies, selected);
-    actions.update(labels, { ...rig.view });
-    obstacles = worlds.map((w) => ({
-      ...rig.project(w.root.position.x, w.root.position.z),
-      r: w.radius * rig.scale,
-    }));
-    for (const label of labels)
-      obstacles.push({ x: label.x, y: label.y + label.lift + 14, r: label.owned ? 41 : 30 });
+    const discs = chartFootprints(rig, bodies);
+    screenRadius.clear();
+    for (const [i, d] of discs.entries()) {
+      const w = worlds[i]!;
+      screenRadius.set(d.id, d.r);
+      w.root.scale.setScalar(d.r / Math.max(1e-8, rig.scale * w.radius));
+    }
+    const panels = chartPanels(mount);
+    const labels = chartLabels(rig, bodies, selected, discs, panels);
+    obstacles = [...discs];
+    for (const label of labels) {
+      const y = label.y + label.lift + 11;
+      // Thin overlapping capsules reserve the full width of a name.
+      const half = Math.max(0, label.captionWidth / 2 - 12);
+      const steps = Math.max(1, Math.ceil(half / 10));
+      for (let j = 0; j <= steps; j++)
+        obstacles.push({ x: label.captionX + half * ((j * 2) / steps - 1), y, r: 13 });
+    }
+    plots = recoveryPlots(rig, wrecks, junk, obstacles, selected);
+    actions.update(labels, { ...rig.view }, plots);
     invalidate();
   }
   function frame(w: number, h: number) {
@@ -202,10 +232,13 @@ export function createChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
     scrap: JunkFieldView[],
     dead: DerelictView[],
     links: StargateView[],
+    scale = 1,
   ) {
+    recovery.update(fleet, dead, scale);
     const changed = bodies !== next;
     const stamp = links.map((g) => gateState(g, Date.now())).join();
-    if (changed || junk !== scrap || wrecks !== dead || links !== gates || stamp !== gateProgress) {
+    const lightsChanged = junk !== scrap || wrecks !== dead;
+    if (changed || lightsChanged || links !== gates || stamp !== gateProgress) {
       gateProgress = stamp;
       disposeTree(aids);
       junk = scrap;
@@ -222,13 +255,13 @@ export function createChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
       hosts.clear();
       worlds = bodies.map((b) => {
         const w = celestial(b, b.bodyType === 'planet' ? nearestSun(b, suns) : undefined, weather);
-        if(b.artificial)material.finish(w.root);
+        if (b.artificial) material.finish(w.root);
         scene.add(w.root);
         hosts.set(b.id, b);
         return w;
       });
-      layout();
     }
+    if (changed || lightsChanged) layout();
     positionsDirty = true;
     formation = stationLeaders(fleet);
     ships = formation.ordered;
@@ -257,7 +290,7 @@ export function createChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
     const at = Date.now(),
       positions = new Map<string, number>(),
       occupied = obstacles.slice();
-    aids.layOut(rig, occupied);
+    aids.layOut(rig, occupied, screenRadius, plots);
     for (const s of ships) {
       const leader = formation.leaders.get(s.id);
       const course = leader ?? s;
@@ -267,7 +300,18 @@ export function createChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
       positions.set(key, i + 1);
       markers
         .get(s.id)
-        ?.tick(rig, at, s, i, occupied, anchor, active, leader, leader && markers.get(leader.id)?.hit);
+        ?.tick(
+          rig,
+          at,
+          s,
+          i,
+          occupied,
+          anchor,
+          active,
+          leader,
+          leader && markers.get(leader.id)?.hit,
+          anchor ? screenRadius.get(anchor.id) : undefined,
+        );
       if (s.id === active && course.mission) {
         const position = interpolatedShip(course, at);
         for (const node of scene.children) {
@@ -289,13 +333,15 @@ export function createChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
     dirty = false;
     last = now;
     const seconds = motion ? now * 0.001 : 0;
-    aids.animate(seconds);
+    aids.animate(seconds, !motion);
     sky.tick(rig, seconds, renderer.getPixelRatio());
-    for (const w of worlds) w.tick(rig.camera, seconds, rig.scale * renderer.getPixelRatio());
+    for (const w of worlds)
+      w.tick(rig.camera, seconds, w.root.scale.x * rig.scale * renderer.getPixelRatio());
     const sweep = scene.getObjectByName('tele-scan-sweep');
     if (sweep) sweep.rotation.z = seconds * 0.84;
     tickShips();
     const at = Date.now();
+    recovery.tick(markers, at, seconds, !motion, aids.ties);
     const transmit = !!actions.listen && (!motion || now - acousticAt >= 75);
     const points: Emission[] = [];
     for (const ship of ships) {
@@ -327,7 +373,7 @@ export function createChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
       const b = bodies[i]!;
       const p = rig.project(b.x, b.y);
       const d = Math.hypot(px - p.x, py - p.y);
-      if (d < best && d <= Math.max(10, w.radius * rig.scale)) {
+      if (d < best && d <= Math.max(10, w.radius * w.root.scale.x * rig.scale)) {
         best = d;
         result.body = b;
       }
@@ -346,6 +392,7 @@ export function createChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
         }
       }
     }
+    if (!result.body && !result.ship) result.signal = hitSignal(plots, px, py);
     return result;
   }
   function manualLayout() {
@@ -356,8 +403,15 @@ export function createChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
     select: (x, y) => actions.pick(pick(x, y)),
     hover: (x, y) => {
       const found = pick(x, y);
-      surface.style.cursor = targeting ? 'crosshair' : found.body || found.ship ? 'pointer' : 'grab';
-      surface.title = found.ship?.name ?? found.body?.name ?? '';
+      surface.style.cursor = targeting
+        ? 'crosshair'
+        : found.body || found.ship || found.signal
+          ? 'pointer'
+          : 'grab';
+      surface.title =
+        found.ship?.name ??
+        found.body?.name ??
+        (found.signal?.kind === 'junk' ? 'Debris' : found.signal ? 'Distress beacon' : '');
     },
     leave: () => {
       surface.style.cursor = targeting ? 'crosshair' : '';
@@ -381,6 +435,12 @@ export function createChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
     rig,
     populate,
     transit,
+    scoop(ship: string, field: JunkFieldView) {
+      if (!pref.matches) {
+        recovery.scoop(ship, field, Date.now());
+        invalidate();
+      }
+    },
     invalidate,
     select(body: string | null, ship: string | undefined, aim: boolean, lock: boolean) {
       tracking = lock;

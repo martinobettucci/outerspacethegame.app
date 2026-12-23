@@ -1,9 +1,12 @@
+/** @spec docs/BACKLOG.md#O2-16 | docs/FLIGHT.md §15 | docs/DESIGN_SYSTEM_APP.md §14.31 | docs/MANUAL_PLAN.md §10.9 | docs/OVERHAUL.md §O6.16 */
+import {callSigns} from '../components/callSigns';
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §12/§13 | docs/GAME_BOOK.md §6/22 | docs/DESIGN_GUIDE.md §3.5/8.8/10.4 | docs/DESIGN_SYSTEM_APP.md §14.13/14.28–14.29 | docs/MANUAL_PLAN.md §10.7 | docs/OVERHAUL.md §O6.16 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.4 | docs/DESIGN_SYSTEM_APP.md §14.16 | docs/MANUAL_PLAN.md §4 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–8 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §4–8 | docs/DESIGN_SYSTEM_APP.md §13/14.4 | docs/ASSET_PIPELINE.md §10.4 | docs/DAT.md §14.2 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, Box, Fuel, Orbit, Users, Shield, Focus, RadioTower } from 'lucide-react';
 import { CrewBoard, duty } from '../components/CrewBoard';
 import { containersUsedTotal, totalFuelUnits } from '@atg/shared';
@@ -46,7 +49,9 @@ export function FleetScreen() {
     const timer=setInterval(fetchShips,5000);
     return ()=>{active=false;clearInterval(timer);};
   },[attempt]);
-  const hits=(roster??[]).filter(s=>[s.name,s.status,title(s)].join(' ').toLowerCase().includes(query.toLowerCase().trim()));
+  const codes=useMemo(()=>callSigns((roster??[]).map(s=>s.id)),[roster]);
+  const manifest=(s:ShipView)=>title(s)+(roster?.some(other=>other.id!==s.id&&other.name===s.name)?' · '+codes.get(s.id):'');
+  const hits=(roster??[]).filter(s=>[s.name,s.status,title(s),s.id.replaceAll('-','')].join(' ').toLowerCase().includes(query.toLowerCase().trim()));
   const current=hits.find(s=>s.id===picked)??hits.find(s=>s.hullCategory!=='personal')??hits[0];
   const home=me?.planets.find(p=>p.id===(current?.dockedBodyId??current?.hoverBodyId));
   const crew=current?duty(current):0;
@@ -69,7 +74,7 @@ export function FleetScreen() {
           <img alt="" src={hullPortrait(s)} />
           <span>
             <strong>{s.name}</strong>
-            <small>{title(s)}</small>
+            <small>{manifest(s)}</small>
             <em data-warning={s.status==='stranded'||duty(s)>s.crewCount}>{displayKey(s.status)}</em>
           </span>
         </button>)}
@@ -79,7 +84,7 @@ export function FleetScreen() {
     {current&&<section className="atg-vessel" aria-label="Fleet telemetry">
       <header className="atg-fleet-heading">
         <div>
-          <span className="atg-kicker">{title(current)}  /  {current.status}</span>
+          <span className="atg-kicker">{manifest(current)}  /  {current.status}</span>
           <h2>{current.name}</h2>
         </div>
         <div className="atg-signal-position">

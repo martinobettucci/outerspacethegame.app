@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O2-16 | docs/FLIGHT.md §15 | docs/DESIGN_SYSTEM_APP.md §14.31 | docs/MANUAL_PLAN.md §10.9 | docs/OVERHAUL.md §O6.16 */
+/** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/DESIGN_SYSTEM_APP.md §14.28 | docs/ANIMATION.md §2/§3 | docs/MANUAL_PLAN.md §10.6 | docs/OVERHAUL.md §O6.15 */
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §6 | docs/FLIGHT.md §8/§9 | docs/DAT.md §14.11 | docs/DESIGN_SYSTEM_APP.md §14.27 | docs/MANUAL_PLAN.md §10.5 */
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
 /** @spec docs/BACKLOG.md#O6-14 | docs/POP_V2_PLAN.md §BD.1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 k | docs/BALANCE_LOG.md Round 14 | docs/DESIGN_SYSTEM_APP.md §14.26 | docs/MANUAL_PLAN.md §10.4 */
@@ -143,6 +145,13 @@ export const codexEn = {
 
   flight: {
     title: 'Flight & settlement',
+    bearings: 'When contacts are close, their symbols shrink around their true positions. A fine line leads from a displaced name to its contact. Zoom in or use the contact index to pick a destination by name. Flight distance is measured from the centre of each contact.',
+    recover: 'Select the beacon on the chart or in the contact index. Fit a claim rig in storage and retrieve the ship. Review approach shows the distance and cost before you sign. On arrival, use Systems and match the short code. Reviewed signal marks your intended hull. Each nearby wreck has a separate control. Hold position until it joins the fleet. Leaving early cancels the claim.',
+    salvage: 'Fit a junk collector for loose fragments. Enter the same cell, stop, then use Collect junk in Systems. Check free space and the amount left in the field. The collector has a cooldown.',
+    callsign: 'Use the short code on a distress beacon to find the recovered ship in Fleet, even if it shares a name. Inspect its hold, crew and fuel before planning another trip. A recovered ship brings its surviving cargo and supplies. It may have no crew or fuel.',
+    endurance: 'The fill marks compare stores with the normal refill target. Starting stores can exceed it. The gauge reads >999 above its percentage scale. Use the days beside it to plan your return. Oxygen is counted by the number of rations it can support.',
+    near: 'Maximum claim range', claimDuration: 'Basic claim time',cell: 'Debris cell width',limit: 'Standard scoop',wait: 'Collector cooldown',
+    debris: 'A cluster of tumbling fragments marks a debris field. Its mass can damage a ship. A dark hull with an amber beacon is a derelict. Inspect it before committing a ship to a recovery attempt. When beacons overlap, a dotted line connects each displaced marker to the exact recovery point.',
     first:
       'Before placing a build order, check the shipyard readout for crew, hold, speed and base duration. Open Fleet to inspect a hull. Your new starter freighter launches with its pilot at the controls. Your personal craft answers to you. Check Crew manifest before ordering a departure. Other professions can occupy seats. The pilot contributes to passenger safety.',
     crew: 'Assign an available recruit at a permitted berth or from a warehouse. A stopped Crusader can also receive recruits for its docked ships and escorts. A vessel leaving during flight starts at the carrier’s current position. Return a ship to a warehouse to release its crew. Stranded in open space? Bring an independent, crewed escort close to your stopped hull and use the manifest to ferry a recruit aboard. An unmanned scout cannot do this.',

@@ -145,6 +145,7 @@ export interface BoardHelpers {
   hand: ReturnType<Page['getByRole']>;
   panel: ReturnType<Page['getByRole']>;
   unlockCard: (key: string) => Promise<void>;
+  activateTile: (tile:readonly [number,number])=>Promise<void>;
   placeCard: (key: string, tile: readonly [number, number]) => Promise<void>;
   openPanel: (tile: readonly [number, number], text: RegExp) => Promise<void>;
   hasBuilding: (key: string) => Promise<boolean>;
@@ -262,7 +263,7 @@ export async function boardHelpers(
     }).toPass({ timeout: 40_000 });
   };
 
-  return { tilePx, hand, panel, unlockCard, placeCard, openPanel, hasBuilding };
+  return { tilePx, hand, panel, unlockCard, placeCard, openPanel, hasBuilding, activateTile };
 }
 
 /**

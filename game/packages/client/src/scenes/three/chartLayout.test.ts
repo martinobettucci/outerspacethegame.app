@@ -1,8 +1,16 @@
+/** @verifies docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/DESIGN_SYSTEM_APP.md §14.28 | docs/ANIMATION.md §2/§3 | docs/MANUAL_PLAN.md §10.6 | docs/OVERHAUL.md §O6.15 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.5 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
 /** @verifies docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 import { describe, it, expect } from 'vitest';
 import type { ShipView, GalaxyBody } from '../../api';
-import { stationLeaders, chartLabels, frameHeight, interpolatedShip, prepareChart } from './chartLayout';
+import {
+  chartFootprints,
+  stationLeaders,
+  chartLabels,
+  frameHeight,
+  interpolatedShip,
+  prepareChart,
+} from './chartLayout';
 import { berth } from './chartTraffic';
 
 const world = (key: string, x: number, y: number, owned = false): GalaxyBody => ({
@@ -105,4 +113,56 @@ it('places a manifest behind its moving leader even between polls, without inven
   expect(interpolatedShip(leaders.get(guest.id)!, 600)).toEqual({ x: 9, y: 6 });
   expect(guest.mission).toBeNull();
   expect(stationLeaders([guest]).leaders.size).toBe(0);
+});
+describe('Close contacts under the helm', () => {
+  const pair = [
+    world('Rysh', 511812.1429597, 488122.1267364, true),
+    { ...world('Kepler Reach', 511822.3929597, 488122.1267364, true), artificial: true },
+  ];
+  it('leaves centres exact and both planets clear through changes in perspective', () => {
+    for (const tilt of [24, 43, 78]) {
+      const rig = prepareChart(pair, 1.7);
+      rig.resize(1237, 790, 8);
+      for (let yaw = 0; yaw < 360; yaw += 7) {
+        for (const zoom of [1, 1.55, 2]) {
+          rig.set({ yaw, tilt, zoom });
+          const [p, q] = chartFootprints(rig, pair);
+          for (const [i, d] of [p, q].entries()) {
+            const b = pair[i]!;
+            expect(d).toMatchObject(rig.project(b.x, b.y));
+          }
+          expect(Math.hypot(p!.x - q!.x, p!.y - q!.y)).toBeGreaterThan(p!.r + q!.r + 8.99);
+          const badges = chartLabels(rig, pair, pair[0]!.id);
+          expect(badges).toHaveLength(2);
+        }
+      }
+    }
+  });
+  it('avoids the actual helm and preserves the full accessible contact name', () => {
+    const long = 'Kepler Reach Far Hinterland — Upper Dock / 陸地';
+    const contacts = [{ ...pair[0]!, name: long }, pair[1]!];
+    const rig = prepareChart(contacts, 1.65);
+    rig.resize(941, 664, 6);
+    rig.focus(contacts[0]!.x, contacts[0]!.y);
+    const panel = { x: 0, y: 0, w: 455, h: 655 };
+    const labels = chartLabels(rig, contacts, contacts[0]!.id, undefined, [panel]);
+    expect(labels).toHaveLength(2);
+    expect(labels[0]?.name).toBe(long);
+    for (const l of labels) {
+      expect(l.captionX - l.captionWidth * 0.5).toBeGreaterThanOrEqual(panel.w);
+      expect(l.captionX + l.captionWidth * 0.5).toBeLessThan(941);
+    }
+    expect(labels.some((b) => !!b.leader)).toBe(true);
+  });
+  it('leaves isolated symbols alone and suppresses offscreen badges', () => {
+    const near = pair[0]!;
+    const rig = prepareChart([near], 1.7);
+    rig.resize(1120, 680, 8);
+    const contacts = [near, world('Outside', near.x + 59000, near.y)];
+    expect(chartFootprints(rig, contacts)[0]?.r).toBeCloseTo(6.1 * rig.scale);
+    expect(chartLabels(rig, contacts, null).map((l) => l.id)).toEqual([near.id]);
+    const [a, b] = chartFootprints(rig, [near, { ...near, id: 'same place' }]);
+    expect(a!.r).toBe(1.5);
+    expect(b!.r).toBe(a!.r);
+  });
 });

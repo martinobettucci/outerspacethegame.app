@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §12/§13 | docs/GAME_BOOK.md §6/22 | docs/DESIGN_GUIDE.md §3.5/8.8/10.4 | docs/DESIGN_SYSTEM_APP.md §14.13/14.28–14.29 | docs/MANUAL_PLAN.md §10.7 | docs/OVERHAUL.md §O6.16 */
+import {pressure} from './recovery'
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §6 | docs/FLIGHT.md §8/§9 | docs/DAT.md §14.11 | docs/DESIGN_SYSTEM_APP.md §14.27 | docs/MANUAL_PLAN.md §10.5 */
 import { samePosition } from '@atg/shared';
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
@@ -117,6 +119,7 @@ export function CourseReview({
   const estimate = returnPassage(pc, leg);
   const { outboundDays: duration, burn, arrivalFuel: left } = estimate;
   const wall = (duration * GAME_DAY_SECONDS * 1000) / (me?.timeScale ?? 1);
+  const stores=pressure(ship)
   const low = leg.crewDays !== null && leg.crewDays <= duration;
   const coupled = ship.transfer || ship.anchoredProbeId;
   const alarm = fleeAlarmFraction(ship.accessories, SURVIVAL_ALARM_FRACTION);
@@ -233,8 +236,9 @@ export function CourseReview({
                     ? 'Legacy manifest'
                     : Number(ship.survival.oxygen.toPrecision(5)) + ' T'}
                 </dd>
+                {stores&&<><dt>Normal refill</dt><dd>{+stores.nominal.toFixed(2)} d{stores.extra>.005?' · +'+(+stores.extra.toFixed(2))+' d extra':''}</dd></>}
                 <dt>Emergency return</dt>
-                <dd>{ship.fleeArmed ? 'Armed at ' + Math.round(alarm * 100) + '%' : 'Disarmed'}</dd>
+                <dd>{ship.fleeArmed ? 'Armed at ' + Math.round(alarm * 100) + '%'+(stores?' · '+(+stores.alarm.toFixed(2))+' d':'') : 'Disarmed'}</dd>
               </>
             )}
           </dl>

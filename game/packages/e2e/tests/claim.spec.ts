@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-16 | docs/FLIGHT.md §15 | docs/DESIGN_SYSTEM_APP.md §14.31 | docs/MANUAL_PLAN.md §10.9 | docs/OVERHAUL.md §O6.16 */
 /** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/§O6.13 | docs/DAT.md §14.7 | CLAUDE.md §15/§16 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P3 “Junk fields” and “Salvage claims”; docs/GAME_BOOK.md §6/§22; docs/DESIGN_GUIDE.md §8.8/§10.4. */
 /**
@@ -232,10 +233,10 @@ test('salvage : le cimetière est un marché — épave réclamée en 2 h', asyn
   }).toPass({ timeout: 30_000 });
   await haulerPanel.getByRole('button',{name:'Systems',exact:true}).click();
   await haulerPanel
-    .getByRole('button', { name: new RegExp(`Claim ${victimName}`) })
+    .getByRole('button', { name: new RegExp(`Claim ${victimName} .*${victimId.slice(0,6)}`,'i') })
     .click();
   await expect(page.getByRole('status')).toContainText(
-    'Claim under way — hold position for two hours.',
+    'Claim under way — hold position · 2 h',
   );
   await shot(page, 'cl-01-claim-under-way');
   await expect

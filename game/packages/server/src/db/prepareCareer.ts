@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O2-16 | docs/FLIGHT.md §15 | docs/DESIGN_SYSTEM_APP.md §14.31 | docs/MANUAL_PLAN.md §10.9 | docs/OVERHAUL.md §O6.16 */
+/** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/DESIGN_SYSTEM_APP.md §14.28 | docs/ANIMATION.md §2/§3 | docs/MANUAL_PLAN.md §10.6 | docs/OVERHAUL.md §O6.15 */
 /** @spec docs/BACKLOG.md#O6-14 | docs/POP_V2_PLAN.md §BD.1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 k | docs/BALANCE_LOG.md Round 14 | docs/DESIGN_SYSTEM_APP.md §14.26 | docs/MANUAL_PLAN.md §10.4 */
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
 /** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §1–3 | docs/GAME_BOOK.md §10/§18/§19.3 | docs/DESIGN_GUIDE.md §3.2/§5.1/§13 | docs/SCHEMA.md §076 | docs/DAT.md §14.8 | docs/DESIGN_SYSTEM_APP.md §14.23 | docs/MANUAL_PLAN.md §10.2 */
@@ -18,6 +20,9 @@ if (
     'diplomacy',
     'commerce',
     'combat',
+    'salvage',
+    'scrap',
+    'twins',
     'flight',
     'opening',
     'returning',
@@ -45,7 +50,10 @@ try {
   if (rows[0].name !== url.pathname.slice(1)) throw Error('Unexpected database.');
   await runMigrations(pool);
   console.info(JSON.stringify({ career, scale: config.TIME_SCALE, database: rows[0].name }));
-  if (career === 'evacuation') {
+  if(career==='salvage'||career==='scrap'||career==='twins'){
+     const {seedRecovery}=await import('./recoveryProof.js')
+     await seedRecovery(pool,career==='scrap',career==='twins')
+  }else if (career === 'evacuation') {
     const { seedEvacuation } = await import('./orbitalProof.js');
     await seedEvacuation(pool);
   } else if (career === 'carrier') {

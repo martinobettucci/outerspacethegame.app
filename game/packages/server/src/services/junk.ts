@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-16 | docs/FLIGHT.md §15 | docs/DESIGN_SYSTEM_APP.md §14.31 | docs/MANUAL_PLAN.md §10.9 | docs/OVERHAUL.md §O6.16 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.2–§O6.5 | docs/DAT.md §14 | docs/GAME_BOOK.md §15/§22 | docs/DESIGN_GUIDE.md §1/§3.2/§10.4 */
 import {config} from '../config.js';
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–9 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
@@ -338,8 +339,13 @@ export async function startClaim(
       throw new CommandError('not_available', 'Réclamation déjà en cours');
     }
     const { rows: targets } = await client.query(
-      `SELECT * FROM ships WHERE id = $1 FOR UPDATE`,
-      [targetId],
+      `${sightScopes}
+        SELECT d.id,d.x,d.y,d.owner_id,d.status FROM ships d
+        WHERE d.id=$7 AND d.owner_id IS NULL AND d.status='derelict'
+          AND EXISTS (SELECT 1 FROM scopes s
+              WHERE (d.x-s.x)^2 + (d.y-s.y)^2 <= s.radius^2)
+        FOR UPDATE OF d`,
+      [playerId,BASE_SKY_PC,TELESCOPE_SCOPE_PC_PER_LEVEL,PROBE_SCAN_PC,SHIP_SCAN_PC,false,targetId],
     );
     const target = targets[0];
     if (!target || target.owner_id !== null || target.status !== 'derelict') {
@@ -398,7 +404,7 @@ export async function releaseClaim(
   );
 }
 
-import { sightScopes } from './world.js';
+import { sightScopes, BASE_SKY_PC, TELESCOPE_SCOPE_PC_PER_LEVEL, PROBE_SCAN_PC, SHIP_SCAN_PC } from './world.js';
 
 /** Épaves SANS propriétaire visibles d'un joueur (mêmes scopes). */
 export async function visibleDerelicts(

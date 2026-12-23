@@ -1,3 +1,10 @@
+/** @spec docs/BACKLOG.md#O2-16 | docs/FLIGHT.md §15 | docs/DESIGN_SYSTEM_APP.md §14.31 | docs/MANUAL_PLAN.md §10.9 | docs/OVERHAUL.md §O6.16 */
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §12/§13 | docs/GAME_BOOK.md §6/22 | docs/DESIGN_GUIDE.md §3.5/8.8/10.4 | docs/DESIGN_SYSTEM_APP.md §14.13/14.28–14.29 | docs/MANUAL_PLAN.md §10.7 | docs/OVERHAUL.md §O6.16 */
+import type { DerelictView, JunkFieldView } from '../../api';
+/** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/DESIGN_SYSTEM_APP.md §14.28 | docs/ANIMATION.md §2/§3 | docs/MANUAL_PLAN.md §10.6 | docs/OVERHAUL.md §O6.15 */
+import { signalBerths, type Disc } from './signalBerths';
+import { projectedRadii } from './projectedRadii';
+import { BADGE_HEIGHT, placeBadges, leaderSegment, type Segment, type PanelRect } from './placeBadges';
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.5 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 import type { GalaxyBody, ShipView } from '../../api';
@@ -92,33 +99,124 @@ export type ChartLabel = {
   radius: number;
   owned: boolean;
   lift: number;
+  captionX: number;
+  captionWidth: number;
+  leader: Segment | null;
 };
 
-/** Label positions are in CSS pixels. When zoomed far out the contact index
- * still contains every contact, even those which cannot be labelled. */
-export function chartLabels(rig: PlanCamera, bodies: GalaxyBody[], active: string | null) {
-  const result: ChartLabel[] = [];
-  const weight = (b: GalaxyBody) => (b.id === active ? 4 : b.owned ? 3 : b.bodyType === 'star' ? 2 : 1);
-  const ordered = [...bodies].sort((a, b) => weight(b) - weight(a));
-  for (const b of ordered) {
-    const p = rig.project(b.x, b.y),
-      radius = cartographicRadius(b) * rig.scale;
-    if (p.x < -radius || p.y < -radius || p.x > rig.width + radius || p.y > rig.height + radius) continue;
-    const width = b.name.length * 4.2 + (b.owned ? 43 : 23);
-    const clear = (lift: number) => {
-      const top = p.y + lift;
-      if (top < 5 || top > rig.height - 33 || p.x < width || p.x + width > rig.width) return false;
-      if (top < 80 && p.x - width < 223) return false;
-      if (top > rig.height - 134 && (p.x - width < 526 || p.x + width > rig.width - 254)) return false;
-      return !result.some(
-        (l) =>
-          Math.abs(p.x - l.x) < width + l.name.length * 4 + (l.owned ? 43 : 22) &&
-          Math.abs(top - l.y - l.lift) < 34,
-      );
+/** Perspective affects the space between projected centres. Reduce the
+ * visible footprint without changing the map's physical coordinate system. */
+export function chartFootprints(rig: PlanCamera, bodies: GalaxyBody[]) {
+  const candidates = bodies.map((b) => ({
+    id: b.id,
+    ...rig.project(b.x, b.y),
+    r: cartographicRadius(b) * rig.scale,
+  }));
+  // Include a complete neighbouring ring so a globe can start to separate
+  // before crossing the edge. Never include a contact absent from the survey.
+  const halo = rig.scale * 60 + 32;
+  const close = candidates.filter(
+    (b) => b.x >= -halo && b.x < rig.width + halo && b.y >= -halo && b.y < rig.height + halo,
+  );
+  const sizes = projectedRadii(close, 9);
+  for (const point of candidates) point.r = sizes.get(point.id) ?? point.r;
+  return candidates;
+}
+
+/** Positions are in CSS pixels. The index preserves contacts at every
+ * scale, even those which cannot be labelled. The pointer target and
+ * the ring always remain on the contact, independently of its caption. */
+export function chartLabels(
+  rig: PlanCamera,
+  bodies: GalaxyBody[],
+  active: string | null,
+  points = chartFootprints(rig, bodies),
+  panels: readonly PanelRect[] = [],
+) {
+  const byId = new Map<string, (typeof contacts)[number]>();
+  const contacts = points.map((point, i) => {
+    const body = bodies[i]!;
+    const width = Math.min(
+      228,
+      Math.max(61, Array.from(body.name).length * 8.15 + (body.owned ? 99 : 41)),
+    );
+    return {
+      ...point,
+      body,
+      labelWidth: Math.ceil(width) + 8,
+      priority: body.id === active ? 3 : body.owned ? 1 : body.bodyType === 'star' ? 0 : -1,
     };
-    const lift = [radius + 10, -radius - 40].find(clear);
-    if (lift === undefined) continue;
-    result.push({ ...p, radius, lift, id: b.id, owned: b.owned, name: b.name });
+  });
+  for (const contact of contacts) byId.set(contact.id, contact);
+  const result: ChartLabel[] = [];
+  const buttons = placeBadges(rig.width, rig.height, contacts, [], panels);
+  for (const badge of buttons) {
+    const b = byId.get(badge.id)!;
+    const captionX = badge.x + b.labelWidth * 0.5;
+    const offCentre = Math.abs(captionX - b.x) > 4;
+    result.push({
+      id: b.id,
+      name: b.body.name,
+      x: b.x,
+      y: b.y,
+      owned: b.body.owned,
+      radius: b.r,
+      lift: badge.y - b.y + (BADGE_HEIGHT - 22) * 0.5,
+      captionX,
+      captionWidth: b.labelWidth - 8,
+      leader: badge.leader || offCentre ? leaderSegment(b, badge) : null,
+    });
   }
   return result;
+}
+
+export function chartPanels(mount: HTMLElement) {
+  const container = mount.parentElement;
+  if (!container) return [];
+  const chart = mount.getBoundingClientRect();
+  const panels = container.querySelectorAll<HTMLElement>(
+    '.galaxy-scene__readout,.galaxy-panel,.galaxy-zoom,.bearing-controls,.galaxy-contact-index,.chart-abort',
+  );
+  return Array.from(panels)
+    .map((x) => x.getBoundingClientRect())
+    .filter((r) => r.width > 0 && r.height > 0)
+    .map((r) => ({
+      x: r.left - chart.left - 6,
+      y: r.top - chart.top - 6,
+      w: r.width + 12,
+      h: r.height + 12,
+    }));
+}
+
+/** Only contact symbols can offset their position. Survey coordinates, body
+ * discs, sight sources and course quotes always retain the original point. */
+export function recoveryPlots(
+  rig: PlanCamera,
+  wrecks: readonly DerelictView[],
+  scrap: readonly JunkFieldView[],
+  obstacles: readonly Disc[],
+  preferred: string | null,
+) {
+  return signalBerths(
+    [
+      ...wrecks.map((w) => ({
+        ...rig.project(w.x, w.y),
+        r: Math.max(16, Math.min(42, rig.scale * 3.3)),
+        kind: 'wreck' as const,
+        id: w.id,
+      })),
+      ...scrap
+        .filter((s) => s.amountT > 0)
+        .map((f) => ({
+          ...rig.project(f.x, f.y),
+          r: Math.max(12, Math.min(34, rig.scale * 3)),
+          kind: 'junk' as const,
+          id: f.id,
+        })),
+    ],
+    obstacles,
+    rig.width,
+    rig.height,
+    preferred,
+  );
 }

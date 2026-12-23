@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-16 | docs/FLIGHT.md §15 | docs/DESIGN_SYSTEM_APP.md §14.31 | docs/MANUAL_PLAN.md §10.9 | docs/OVERHAUL.md §O6.16 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P3 “Junk fields” and “Salvage claims”; docs/GAME_BOOK.md §6/§22; docs/DESIGN_GUIDE.md §8.8/§10.4. */
 /**
  * Intégration claim rig & salvage (GB §6 « no honor », DG §8.8) sur vraie
@@ -15,6 +16,7 @@ import { registerPlayer } from '../../src/services/players.js';
 import {  startClaim } from '../../src/services/junk.js';
 import { fleet, moveShip, setShipFuelForTest } from '../../src/services/ships.js';
 import { processDueEvents } from '../../src/sim/events.js';
+import {config} from '../../src/config.js';
 import { baseHandlers } from '../../src/sim/handlers.js';
 import { createTestPool } from './helpers.js';
 
@@ -27,7 +29,7 @@ let other = '';
 let farX = 0;
 let farY = 0;
 
-const handlers = baseHandlers();
+const handlers = baseHandlers(config.TIME_SCALE);
 
 async function ship(id: string) {
   const { rows } = await pool.query(`SELECT * FROM ships WHERE id = $1`, [id]);
@@ -134,6 +136,20 @@ describe('gardes de réclamation', () => {
   });
 });
 
+it('ne distingue pas un signal perdu, une coque possédée et une référence absente',async()=>{
+   const wreck=await newWreck(farX+2500,farY);
+   await idleAt(cargo,farX+2505,farY);
+   await expect(startClaim(pool,owner,cargo,wreck)).rejects.toThrow(/Trop loin/);
+   await idleAt(cargo,farX,farY);
+   const refused=async(id:string)=>startClaim(pool,owner,cargo,id).then(()=>{throw Error('accepted')},
+     (error)=>({message:error.message,code:error.code}));
+   const missing=await refused(randomUUID());
+   expect(missing.code).toBe('not_available');
+   expect(await refused(wreck)).toEqual(missing);
+   expect((await ship(cargo)).claiming_target_id).toBeNull();
+   expect((await ship(wreck)).owner_id).toBeNull();
+ });
+
 describe('réclamation complète et annulations', () => {
   it('2 h de proximité tenues : l\'épave avec fuel devient MA coque idle', async () => {
     const wreck = await newWreck(farX, farY);
@@ -172,8 +188,9 @@ describe('réclamation complète et annulations', () => {
     const wreck = await newWreck(farX + 20, farY);
     await idleAt(cargo, farX + 20.5, farY);
     await setShipFuelForTest(pool, owner, cargo, { units: 30 });
-    await startClaim(pool, owner, cargo, wreck, { timeScale: 1 });
-    await moveShip(pool, owner, cargo, { x: farX + 40, y: farY });
+    const when={timeScale:config.TIME_SCALE, nowMs:Date.now()};
+    const {claimsAt}=await startClaim(pool, owner, cargo, wreck, when);
+    await moveShip(pool, owner, cargo, { x: farX + 40, y: farY },{...when,nowMs:when.nowMs+1});
     const s = await ship(cargo);
     expect(s.claiming_target_id).toBeNull();
     const { rows: ev } = await pool.query(
@@ -182,6 +199,9 @@ describe('réclamation complète et annulations', () => {
       [cargo],
     );
     expect(ev).toEqual([]);
+    const run=await processDueEvents(pool,handlers,{nowMs:claimsAt.getTime()+1});
+    expect(run.failed).toBe(0);
+    expect((await ship(wreck)).owner_id).toBeNull();
     // Fixture repliée : retour à l'arrêt près du starter.
     await pool.query(
       `DELETE FROM events WHERE processed_at IS NULL AND payload->>'shipId' = $1`,

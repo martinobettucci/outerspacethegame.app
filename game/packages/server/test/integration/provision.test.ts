@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §12/§13 | docs/GAME_BOOK.md §6/22 | docs/DESIGN_GUIDE.md §3.5/8.8/10.4 | docs/DESIGN_SYSTEM_APP.md §14.13/14.28–14.29 | docs/MANUAL_PLAN.md §10.7 | docs/OVERHAUL.md §O6.16 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–7 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P3 “Survival clocks & derelicts”; docs/GAME_BOOK.md §6/§7; docs/DESIGN_GUIDE.md §3.5/§8.8. */
@@ -23,6 +24,7 @@ import {
 } from '../../src/services/ships.js';
 import { recomputePlanetRates } from '../../src/sim/rebase.js';
 import { enqueue, processDueEvents } from '../../src/sim/events.js';
+import {config} from '../../src/config.js';
 import { baseHandlers } from '../../src/sim/handlers.js';
 import { createTestPool } from './helpers.js';
 
@@ -59,11 +61,11 @@ async function stockOf(bodyId: string, resource: string): Promise<number> {
   return rows[0] ? Number(rows[0].amount_t) : 0;
 }
 
-async function recompute(bodyId: string) {
+async function recompute(bodyId: string, nowMs=Date.now()) {
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
-    const snap = await recomputePlanetRates(client, bodyId, Date.now());
+    const snap = await recomputePlanetRates(client, bodyId, nowMs);
     await client.query('COMMIT');
     return snap;
   } catch (err) {
@@ -135,11 +137,15 @@ describe('survol de SON monde : le stock planétaire nourrit (GB §7)', () => {
     expect(rows).toEqual([]);
   });
 
+  // This case covers a same-instant handover. Even a millisecond
+  // spent working between two real queries costs food at high speed.
+  let handover:number;
   it('monde à sec (familles vides, aucun arrivage) : la coque paie', async () => {
     for (const res of ['food_1', 'food_2', 'food_3', 'water']) {
       await setStock(ownerStarter, res, 0);
     }
-    await recompute(ownerStarter);
+    handover=Date.now();
+    await recompute(ownerStarter,handover);
     const s = await ship(cargo);
     expect(Number(s.survival_rate_t_per_day)).toBeLessThan(0);
     // Les provisions ne sont PAS touchées par la bascule elle-même.
@@ -149,7 +155,7 @@ describe('survol de SON monde : le stock planétaire nourrit (GB §7)', () => {
   it('re-serve : le stock revient, l\'horloge se désarme, bords purgés', async () => {
     await setStock(ownerStarter, 'food_1', 500);
     await setStock(ownerStarter, 'water', 500);
-    await recompute(ownerStarter);
+    await recompute(ownerStarter,handover);
     const s = await ship(cargo);
     expect(Number(s.survival_rate_t_per_day)).toBe(0);
     const { rows } = await pool.query(
@@ -192,8 +198,14 @@ describe('survol de SON monde : le stock planétaire nourrit (GB §7)', () => {
 describe('avitaillement (provisionShip)', () => {
   it('remplit food ET water à la capacité de coque depuis le stock', async () => {
     // Cargo S : 14 crew-days × 0.01 × 1 équipage = 0.14 T par ressource.
-    const foodBefore = await stockOf(ownerStarter, 'food_1');
-    const res = await provisionShip(pool, owner, cargo);
+    // Compare both entries of the transfer at one simulation instant.
+    // The persistent stock row is a lazy snapshot, not its present value.
+    const {rows:[store]}=await pool.query(
+      "SELECT amount_t, rate_t_per_day, as_of FROM planet_stock WHERE body_id=$1 AND resource='food_1'",[ownerStarter]);
+    const nowMs=Date.now();
+    const days=(nowMs-new Date(store.as_of).getTime())*config.TIME_SCALE/86_400_000;
+    const foodBefore=Number(store.amount_t)+Math.max(days,0)*Number(store.rate_t_per_day);
+    const res = await provisionShip(pool, owner, cargo,{nowMs});
     expect(res.loadedFood).toBeCloseTo(0.04, 6);
     expect(res.loadedWater).toBeCloseTo(0.04, 6);
     expect(res.food).toBeCloseTo(0.14, 6);

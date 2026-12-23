@@ -1,10 +1,14 @@
+/** @spec docs/BACKLOG.md#O2-16 | docs/FLIGHT.md §15 | docs/DESIGN_SYSTEM_APP.md §14.31 | docs/MANUAL_PLAN.md §10.9 | docs/OVERHAUL.md §O6.16 */
+import { hitSignal, type Plot } from './signalBerths';
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §12/§13 | docs/GAME_BOOK.md §6/22 | docs/DESIGN_GUIDE.md §3.5/8.8/10.4 | docs/DESIGN_SYSTEM_APP.md §14.13/14.28–14.29 | docs/MANUAL_PLAN.md §10.7 | docs/OVERHAUL.md §O6.16 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.5 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O2 | docs/DESIGN_SYSTEM_APP.md §14.8 | docs/DESIGN_GUIDE.md §3.2-v2/§3.4 | docs/GAME_BOOK.md §9/§10 | docs/MANUAL_PLAN.md §4 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.6–§14.7 | docs/OVERHAUL.md §O6.7 | docs/MANUAL_PLAN.md §6 */
 import { Scene } from 'three';
 import type { GalaxyBody, DerelictView, JunkFieldView, ShipView, StargateView } from '../../api';
-import { cartographicRadius } from './celestials';
+import { chartFootprints, chartPanels, recoveryPlots } from './chartLayout';
+
 import { stationLeaders, prepareChart, frameHeight, interpolatedShip, chartLabels } from './chartLayout';
 import { berth, type Footprint } from './chartTraffic';
 import type { ChartActions, ChartPick } from './orrery';
@@ -12,6 +16,7 @@ import type { ChartActions, ChartPick } from './orrery';
 /** Secondary phosphor display for a failed or unavailable GPU. It uses
  * exactly the same plane, known contacts, bearings and target authority. */
 export function signalChart(mount: HTMLElement, initial: GalaxyBody[], actions: ChartActions) {
+  const radii = new Map<string, number>();
   const scene = new Scene(),
     rig = prepareChart(initial, mount.clientWidth / Math.max(1, mount.clientHeight));
   const screen = document.createElement('canvas');
@@ -32,6 +37,7 @@ export function signalChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
     selected: string | null = null,
     tracking = false,
     targeting = false;
+  let plots: Plot[] = [];
   const marks = new Map<ShipView, Footprint>();
   let last = { x: rig.view.x, z: rig.view.z };
   function draw() {
@@ -42,8 +48,12 @@ export function signalChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
       rig.focus(xy.x, xy.y);
     }
     last = { x: rig.view.x, z: rig.view.z };
-    const labels = chartLabels(rig, contacts, selected);
-    actions.update(labels, { ...rig.view });
+    const discs = chartFootprints(rig, contacts);
+    radii.clear();
+    for (const disc of discs) radii.set(disc.id, disc.r);
+    const labels = chartLabels(rig, contacts, selected, discs, chartPanels(mount));
+    plots = recoveryPlots(rig, wrecks, scrap, discs, selected);
+    actions.update(labels, { ...rig.view }, plots);
     if (!c) return;
     const project = (b: { x: number; y: number }) => rig.project(b.x, b.y);
     const byId = new Map(contacts.map((b) => [b.id, b]));
@@ -93,14 +103,18 @@ export function signalChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
       link(project(a), project(b));
       c.setLineDash([]);
     }
-    for (const s of [...scrap, ...wrecks]) {
-      const p = project(s);
-      circle(p.x, p.y, 5, '#c59f75');
+    for (const p of plots) {
+      const lost = p.kind === 'wreck';
+      circle(p.x, p.y, lost ? 9 : 5, lost ? '#ffc677' : '#c59f75');
+      if (lost) {
+        c.strokeStyle = '#ffae57';
+        link({ x: p.x - 16, y: p.y }, { x: p.x + 16, y: p.y });
+      }
     }
-    const occupied: Footprint[] = [];
+    const occupied: Footprint[] = [...plots];
     for (const b of contacts) {
       const p = project(b),
-        r = Math.max(2, cartographicRadius(b) * rig.scale);
+        r = Math.max(2, radii.get(b.id) ?? 0);
       occupied.push({ ...p, r });
       if (p.x < -r || p.x > rig.width + r || p.y < -r || p.y > rig.height + r) continue;
       const star = b.bodyType === 'star';
@@ -166,7 +180,7 @@ export function signalChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
       const p = flagship
         ? berth(flagship, flagship.r, 10, slot, occupied)
         : anchor && !s.mission
-          ? berth(displayed, cartographicRadius(anchor) * rig.scale, 10, slot, occupied)
+          ? berth(displayed, radii.get(anchor.id) ?? 0, 10, slot, occupied)
           : displayed;
       const footprint = { ...p, r: 12 };
       occupied.push(footprint);
@@ -202,11 +216,12 @@ export function signalChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
       for (const b of contacts) {
         const p = rig.project(b.x, b.y),
           d = Math.hypot(p.x - px, p.y - py);
-        if (d < best && d <= Math.max(10, cartographicRadius(b) * rig.scale)) {
+        if (d < best && d <= Math.max(10, radii.get(b.id) ?? 0)) {
           hit.body = b;
           best = d;
         }
       }
+    if (!hit.body && !hit.ship) hit.signal = hitSignal(plots, px, py);
     return hit;
   }
   function changed() {
@@ -265,6 +280,7 @@ export function signalChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
     },
     invalidate: draw,
     transit: draw,
+    scoop: draw,
     select(body: string | null, ship: string | undefined, aim: boolean, lock: boolean) {
       active = ship;
       selected = body;

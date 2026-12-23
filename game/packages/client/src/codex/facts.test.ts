@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §12/§13 | docs/GAME_BOOK.md §6/22 | docs/DESIGN_GUIDE.md §3.5/8.8/10.4 | docs/DESIGN_SYSTEM_APP.md §14.13/14.28–14.29 | docs/MANUAL_PLAN.md §10.7 | docs/OVERHAUL.md §O6.16 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §13 | docs/DESIGN_GUIDE.md §8.1 | docs/GAME_BOOK.md §12 | docs/MANUAL_PLAN.md §4 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–8 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
@@ -22,6 +23,7 @@ import {
   MIN_CREW,
   COLONY_MIN_SETTLERS,
   SETTLER_TRIP_RISK_BASE,
+  CLAIM_HOURS, CLAIM_RADIUS_PC, JUNK_CELL_PC, JUNK_SCOOP_T, JUNK_SCOOP_COOLDOWN_HOURS,
   COLONY_ESTABLISH_HOURS,
   COLONY_GRACE_DAYS,
   minimumEmbarkation,
@@ -74,6 +76,7 @@ describe('CODEX_FACTS binds live @atg/shared constants (anti-drift)', () => {
       crossingRisk: SETTLER_TRIP_RISK_BASE,
       settleHours: COLONY_ESTABLISH_HOURS,
       grace: COLONY_GRACE_DAYS,
+      rescue:{radius:CLAIM_RADIUS_PC,hours:CLAIM_HOURS,cell:JUNK_CELL_PC,tonnes:JUNK_SCOOP_T,cooldown:JUNK_SCOOP_COOLDOWN_HOURS},
       lineDistance: SERVICE_DISTANCE_PC,
       dailyRation: HOVER_SURVIVAL_T_PER_CREW_PER_DAY,
       dailyAir: CREW_OXYGEN_PER_DAY,

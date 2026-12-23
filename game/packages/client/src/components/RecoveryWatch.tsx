@@ -1,0 +1,232 @@
+/** @spec docs/BACKLOG.md#O2-16 | docs/FLIGHT.md §15 | docs/DESIGN_SYSTEM_APP.md §14.31 | docs/MANUAL_PLAN.md §10.9 | docs/OVERHAUL.md §O6.16 */
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §12/§13 | docs/GAME_BOOK.md §6/22 | docs/DESIGN_GUIDE.md §3.5/8.8/10.4 | docs/DESIGN_SYSTEM_APP.md §14.13/14.28–14.29 | docs/MANUAL_PLAN.md §10.7 | docs/OVERHAUL.md §O6.16 */
+import { useEffect, useRef } from 'react';
+import { Anchor, Radio, Settings2, X } from 'lucide-react';
+import {
+  CLAIM_HOURS,
+  CLAIM_RADIUS_PC,
+  claimTimeMult,
+  JUNK_CELL_PC,
+  JUNK_HAZARD_HP_PER_T_PER_DAY,
+} from '@atg/shared';
+import type { ShipView } from '../api';
+import { identity } from './Rendezvous';
+import { recoveryCraft, type RecoveryMark, sameCell } from './recovery';
+import type { JunkFieldView } from '../api';
+import { search } from './search';
+import { despatch } from './despatch';
+import type { pressure } from './recovery';
+
+export function Scope({ rack }: { rack: NonNullable<ReturnType<typeof pressure>> }) {
+  return (
+    <Display
+      height={66}
+      paint={(ctx, t, reduced) =>
+        despatch(ctx, 250, 66, rack.food, rack.water, rack.air, rack.days, rack.threshold, t, reduced)
+      }
+    />
+  );
+}
+function Display({
+  height,
+  paint,
+}: {
+  height: number;
+  paint: (c: CanvasRenderingContext2D, t: number, still: boolean) => void;
+}) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  const render = useRef(paint);
+  useEffect(() => {
+    render.current = paint;
+  }, [paint]);
+  useEffect(() => {
+    const tube = ref.current;
+    const c = tube?.getContext('2d');
+    if (!tube || !c) return;
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const width = tube.width / 2;
+    let id = 0,
+      visible = true,
+      last = -Infinity;
+    function draw(now: number) {
+      if (!c || !visible || document.hidden) return;
+      if (now - last > 64) {
+        c.setTransform(2, 0, 0, 2, 0, 0);
+        c.clearRect(0, 0, width, height);
+        c.save();
+        render.current(c, motion.matches ? 0 : now / 1000, motion.matches);
+        c.restore();
+        last = now;
+      }
+      if (!motion.matches) id = requestAnimationFrame(draw);
+    }
+    function wake() {
+      cancelAnimationFrame(id);
+      last = -Infinity;
+      draw(performance.now());
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = !!entry?.isIntersecting;
+      wake();
+    });
+    observer.observe(tube);
+    motion.addEventListener('change', wake);
+    document.addEventListener('visibilitychange', wake);
+    wake();
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(id);
+      motion.removeEventListener('change', wake);
+      document.removeEventListener('visibilitychange', wake);
+    };
+  }, [height]);
+  useEffect(() => {
+    const tube = ref.current;
+    if (!tube || !window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const ctx = tube.getContext('2d');
+    if (ctx) {
+      ctx.save();
+      ctx.setTransform(2, 0, 0, 2, 0, 0);
+      ctx.clearRect(0, 0, tube.width / 2, height);
+      paint(ctx, 0, true);
+      ctx.restore();
+    }
+  }, [height, paint]);
+  return (
+    <canvas
+      aria-hidden
+      className="watch-tube"
+      ref={ref}
+      width={height === 66 ? 500 : 520}
+      height={height * 2}
+    />
+  );
+}
+
+export function RecoveryWatch({
+  codes,
+  mark,
+  fleet,
+  scrap,
+  close,
+  select,
+}: {
+  codes:ReadonlyMap<string,string>;
+  mark: RecoveryMark;
+  fleet: ShipView[];
+  scrap: JunkFieldView[];
+  close: () => void;
+  select: (ship: ShipView, approach: boolean) => void;
+}) {
+  const craft = recoveryCraft(mark, fleet);
+  const rescue = mark.kind === 'wreck';
+  const amount = rescue ? (scrap.find((f) => sameCell(f, mark.point))?.amountT ?? 0) : mark.point.amountT;
+  const closeRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    closeRef.current?.focus({ preventScroll: true });
+  }, [mark.id]);
+  useEffect(() => {
+    const exit = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !e.defaultPrevented && !document.querySelector('[aria-modal=true]')) {
+        e.preventDefault();
+        close();
+      }
+    };
+    window.addEventListener('keydown', exit);
+    return () => window.removeEventListener('keydown', exit);
+  }, [close]);
+  const signal = codes.get(mark.id);
+  const hours = CLAIM_HOURS * claimTimeMult(craft?.ship.accessories ?? []);
+  return (
+    <aside className="galaxy-panel galaxy-panel--body recovery-watch" aria-label="Recovery watch">
+      <header>
+        <Radio aria-hidden size={18} />
+        <h2>{rescue ? 'Distress beacon' : 'Debris field'}</h2>
+        <button className="chart-close" aria-label="Close recovery watch" onClick={close} ref={closeRef}>
+          <X size={15} aria-hidden />
+        </button>
+      </header>
+      <div className="watch-ident">
+        <b>{rescue ? mark.point.name : 'Drifting metal'}</b>
+        <span>
+          {rescue ? mark.point.hullCategory + ' ' + (mark.point.hullSize ?? '') : 'CELL'} · {signal}
+        </span>
+      </div>
+      {craft && (
+        <Display
+          height={88}
+          paint={(ctx, t, still) => search(ctx, 260, 88, craft.bearing, craft.distance, amount, t, still)}
+        />
+      )}
+      <dl>
+        <dt>Position</dt>
+        <dd>
+          {mark.point.x.toFixed(2)} · {mark.point.y.toFixed(2)} pc
+        </dd>
+        {amount > 0 && (
+          <>
+            <dt>Fragments</dt>
+            <dd>
+              {amount.toLocaleString('en-US', { maximumFractionDigits: 2 })} T · −
+              {+(amount * JUNK_HAZARD_HP_PER_T_PER_DAY).toFixed(3)} HP/d
+            </dd>
+          </>
+        )}
+        <dt>Equipment</dt>
+        <dd>{rescue ? 'Claim rig' : 'Junk collector'}</dd>
+        {craft && (
+          <>
+            <dt>Range</dt>
+            <dd>{craft.distance.toFixed(2)} pc</dd>
+          </>
+        )}
+      </dl>
+      <p>
+        {rescue
+          ? 'Hold within ' +
+            CLAIM_RADIUS_PC +
+            ' pc for ' +
+            hours +
+            ' game hours. A recovered hull needs a crew.'
+          : 'Stop in the same ' +
+            JUNK_CELL_PC +
+            ' pc cell. Make room in your hold for the recovered metal.'}
+      </p>
+      {!craft ? (
+        <p>
+          Fit a {rescue ? 'claim rig' : 'junk collector'} to a ship in storage, then retrieve it to port.
+        </p>
+      ) : (
+        <>
+          <div className="watch-craft">
+            <b>{craft.here ? 'On station' : 'Recovery ship'}</b>
+            <span>{identity(craft.ship,codes)}</span>
+          </div>
+          {!craft.available && (
+            <p>
+              {craft.ship.status === 'stranded'
+                ? 'Refuel the ship before working the site.'
+                : craft.here
+                  ? 'Undock to work the site.'
+                  : 'Assign a crew before departure.'}
+            </p>
+          )}
+          {craft.ship.claimingTargetId && <p>Claim in progress · hold position</p>}
+          {!craft.here &&
+            craft.ship.status !== 'stranded' &&
+            craft.ship.crewCount > 0 &&
+            !craft.ship.claimingTargetId && (
+              <button className="chart-key chart-key--hot" onClick={() => select(craft.ship, true)}>
+                <Anchor aria-hidden size={16} />
+                Review approach
+              </button>
+            )}
+          <button className="chart-key" onClick={() => select(craft.ship, false)}>
+            <Settings2 size={16} aria-hidden />
+            Command recovery ship
+          </button>
+        </>
+      )}
+    </aside>
+  );
+}

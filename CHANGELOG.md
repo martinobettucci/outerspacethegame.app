@@ -2,6 +2,15 @@
 
 ## [Non publié]
 
+### Veille, épaves et réserves de bord (2026-12-23)
+
+- Deux planètes proches ou deux épaves de même nom se distinguent à
+  l’écran. Un indicatif relie le signal au vaisseau repris dans la flotte.
+- La vigie permet de préparer une approche, d’inspecter les candidats
+  à portée et de suivre le treuil ou le collecteur en activité.
+- La passerelle indique combien de temps les réserves permettent
+  de tenir, y compris le surplus embarqué au premier départ.
+
 ### Habitats orbitaux et dernier départ (2026-12-23)
 
 - Le chantier industriel reçoit les matériaux et les modules par

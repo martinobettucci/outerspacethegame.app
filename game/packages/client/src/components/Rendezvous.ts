@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-16 | docs/FLIGHT.md §15 | docs/DESIGN_SYSTEM_APP.md §14.31 | docs/MANUAL_PLAN.md §10.9 | docs/OVERHAUL.md §O6.16 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §13 | docs/DESIGN_GUIDE.md §8.1 | docs/GAME_BOOK.md §12 | docs/MANUAL_PLAN.md §4 */
 import { FUEL_TRANSFER_RADIUS_PC, MAX_ANCHORED_PROBES, PROBE, totalFuelUnits } from '@atg/shared';
 import type { DerelictView, GalaxyBody, JunkFieldView, ShipView } from '../api';
@@ -5,13 +6,13 @@ import type { DerelictView, GalaxyBody, JunkFieldView, ShipView } from '../api';
 export type Beacon = { id: string; kind: 'ship' | 'wreck' | 'junk'; name: string };
 export type Fix = { x: number; y: number; beacon: Beacon };
 
-export const identity = (s: ShipView) =>
+export const identity = (s: ShipView, codes?: ReadonlyMap<string,string>) =>
   s.name +
   (s.hullCategory === 'probe'
     ? ' L' + s.probeLevel
     : ' · ' + s.hullCategory + (s.hullSize ? ' ' + s.hullSize.toUpperCase() : '')) +
   ' · ' +
-  s.id.slice(0, 6);
+  (codes?.get(s.id)??s.id.slice(0, 6));
 export const position = (fix: Fix) => fix.x.toFixed(2) + ' · ' + fix.y.toFixed(2) + ' pc';
 export const openSpace = (s: ShipView) =>
   !s.dockedBodyId && !s.hoverBodyId && !s.followShipId && ['idle', 'stranded'].includes(s.status);
@@ -21,16 +22,17 @@ export function rendezvous(
   wrecks: DerelictView[],
   debris: JunkFieldView[],
   sourceId: string,
+  codes?: ReadonlyMap<string,string>,
 ): Fix[] {
   const result: Fix[] = [];
   for (const s of ships)
     if (s.id !== sourceId && openSpace(s))
-      result.push({ x: s.x, y: s.y, beacon: { kind: 'ship', id: s.id, name: identity(s) } });
+      result.push({ x: s.x, y: s.y, beacon: { kind: 'ship', id: s.id, name: identity(s,codes) } });
   for (const w of wrecks)
     result.push({
       x: w.x,
       y: w.y,
-      beacon: { kind: 'wreck', id: w.id, name: w.name + ' · wreck · ' + w.id.slice(0, 6) },
+      beacon: { kind: 'wreck', id: w.id, name: w.name + ' · wreck · ' + (codes?.get(w.id)??w.id.slice(0, 6)) },
     });
   for (const d of debris)
     result.push({
@@ -39,7 +41,7 @@ export function rendezvous(
       beacon: {
         kind: 'junk',
         id: d.id,
-        name: 'Debris · ' + d.amountT.toFixed(1) + ' T · ' + d.id.slice(0, 6),
+        name: 'Debris · ' + d.amountT.toFixed(1) + ' T · ' + (codes?.get(d.id)??d.id.slice(0, 6)),
       },
     });
   return result;

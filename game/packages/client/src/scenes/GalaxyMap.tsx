@@ -1,3 +1,9 @@
+/** @spec docs/BACKLOG.md#O2-16 | docs/FLIGHT.md §15 | docs/DESIGN_SYSTEM_APP.md §14.31 | docs/MANUAL_PLAN.md §10.9 | docs/OVERHAUL.md §O6.16 */
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §12/§13 | docs/GAME_BOOK.md §6/22 | docs/DESIGN_GUIDE.md §3.5/8.8/10.4 | docs/DESIGN_SYSTEM_APP.md §14.13/14.28–14.29 | docs/MANUAL_PLAN.md §10.7 | docs/OVERHAUL.md §O6.16 */
+import {RecoveryWatch} from '../components/RecoveryWatch'
+import { JUNK_HAZARD_HP_PER_T_PER_DAY,claimTimeMult,CLAIM_HOURS } from '@atg/shared'
+import {recoveryMark,recoveryChoices,sameCell,type Signal} from '../components/recovery'
+/** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/DESIGN_SYSTEM_APP.md §14.28 | docs/ANIMATION.md §2/§3 | docs/MANUAL_PLAN.md §10.6 | docs/OVERHAUL.md §O6.15 */
 /** @spec docs/BACKLOG.md#O6-14 | docs/POP_V2_PLAN.md §BD.1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 k | docs/BALANCE_LOG.md Round 14 | docs/DESIGN_SYSTEM_APP.md §14.26 | docs/MANUAL_PLAN.md §10.4 */
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §6 | docs/FLIGHT.md §8/§9 | docs/DAT.md §14.11 | docs/DESIGN_SYSTEM_APP.md §14.27 | docs/MANUAL_PLAN.md §10.5 */
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
@@ -31,7 +37,8 @@ import { DiplomacyCard } from '../diplomacy/EntryPoints';
 /** @spec docs/BACKLOG.md#O3 | docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/EXCHANGE.md §1–§6 | docs/DIPLOMACY.md §1–§6 | docs/DAT.md §13 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P0.3 “Icon-first command deck”, §P2 “Universe gen”, §P3 “Galaxy map”/“Free flight”/“Telescope intel”/“Junk fields”/“Stargates”, and §P4 “Ping/ping-back”/“Manual channel”; docs/MASTER_PLAN.md §W4/§W5; docs/GAME_BOOK.md §2/§4–§7/§13/§22; docs/DESIGN_GUIDE.md §2/§4.1/§7–§10.4; docs/DESIGN_SYSTEM_APP.md §5.1. */
 /** Project only visible contacts. All orders remain on the navigation plane. */
-import { useEffect, useRef, useState } from 'react';
+import {callSigns} from '../components/callSigns';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import {
   Globe2,
@@ -75,6 +82,7 @@ import { OperationTimer } from '../components/OperationTimer.tsx';
 import { GatePassage } from '../diplomacy/GatePassage.tsx';
 import { ShipCommandDeck } from '../components/ShipCommandDeck.tsx';
 import { signalChart } from './three/signalChart';
+import type {Plot} from './three/signalBerths';
 import { createChart, type ChartActions } from './three/orrery';
 import { type ChartLabel, chartZoom } from './three/chartLayout';
 import type { PlanView } from './three/orbit';
@@ -83,7 +91,7 @@ import { X, Crosshair } from 'lucide-react';
 import '../styles/scenes.css';
 
 export function GalaxyMap() {
-  const { view, setView, refreshMe } = useAppState();
+  const { view, setView, refreshMe, me } = useAppState();
   const { manager: audio } = useAudio();
   const mountRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<ReturnType<typeof createChart> | null>(null);
@@ -102,6 +110,7 @@ export function GalaxyMap() {
   const [backup,setBackup]=useState(false);
   const [selected, setSelected] = useState<GalaxyBody | null>(null);
   const [ships, setShips] = useState<ShipView[]>([]);
+  const codes=useMemo(()=>callSigns([...ships,...derelicts,...junkFields].map(s=>s.id)),[ships,derelicts,junkFields]);
   const [selectedShip, setSelectedShip] = useState<ShipView | null>(null);
 
   // Stable ids prevent selection sounds on a polling refresh.
@@ -124,6 +133,22 @@ export function GalaxyMap() {
   >(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [freeFrom,setFreeFrom]=useState<string|null>(null);
+  const [watch,tune]=useState<Signal|null>(null)
+  const [approaches,setApproaches]=useState<Record<string,string|undefined>>({})
+  const signal=selectedShip||selected||targeting||error?null:recoveryMark(watch,derelicts,junkFields)
+  const directory=useRef<HTMLSelectElement>(null)
+  useEffect(()=>{
+    if(watch&&!signal)tune(null)
+  },[watch,signal])
+  function openSignal(s:Signal){
+    const fix=recoveryMark(s,derelicts,junkFields)
+    if(!fix||error)return
+    setSelected(null)
+    setSelectedShip(null)
+    sceneRef.current?.focus(fix.point)
+    tune(s)
+  }
+
   const tracking=!!selectedShip&&selectedShip.id!==freeFrom;
   useEffect(()=>{
     if(!selectedShip||selectedShip.id!==freeFrom)setFreeFrom(null);
@@ -239,6 +264,7 @@ export function GalaxyMap() {
   }, [selected, selectedShip?.id,selectedShip?.x,selectedShip?.y,selectedShip?.hullCategory,selectedShip?.status,selectedShip?.probeLevel]);
   const shipsRef = useRef<ShipView[]>([]);
   shipsRef.current = ships;
+  const [plots,setPlots]=useState<Plot[]>([]);
   const [labels,setLabels]=useState<ChartLabel[]>([]);
   const [pose,setPose]=useState<PlanView|null>(null);
 
@@ -354,7 +380,7 @@ export function GalaxyMap() {
 
   const [course,setCourse]=useState<CourseTarget|null>(null);
   const subject=ships.find(s=>s.id===targeting?.shipId);
-  const contacts=subject?rendezvous(ships,derelicts,junkFields,subject.id):[];
+  const contacts=subject?rendezvous(ships,derelicts,junkFields,subject.id,codes):[];
   useEffect(()=>{
     if(targeting&&!subject){setTargeting(null);setCourse(null);setNotice('Selected vessel lost.');}
   },[subject,targeting]);
@@ -364,6 +390,14 @@ export function GalaxyMap() {
     return ()=>clearTimeout(timer);
   },[notice,targeting]);
   const [chartRevision,reloadPositions]=useState(0)
+  const [awaitingHull,expectHull]=useState<string|null>(null)
+  useEffect(()=>{
+    if(!awaitingHull||!ships.some(s=>s.id===awaitingHull))return
+    const code=codes.get(awaitingHull)
+    expectHull(null)
+    setNotice(t.galaxy.claimComplete+' · '+code)
+    reloadPositions(n=>n+1)
+  },[awaitingHull,ships,codes,t.galaxy.claimComplete])
   function colonyReleased(id:string) {
     // Drop private stores and port services before refreshing the passenger
     // manifest. The ordinary survey can be several seconds behind a sale.
@@ -386,6 +420,7 @@ export function GalaxyMap() {
       const result=await api.moveShip(targeting.shipId,destination);
       if(targeting.kind==='ship'){
         setFreeFrom(null);
+        setApproaches(current=>({...current,[subject.id]:target.beacon?.kind==='wreck'?target.beacon.id:undefined}));
         setNotice(`${t.galaxy.departed} ${t.galaxy.eta} ${new Date(result.arrivesAt).toLocaleString('en-US')} · ${result.fuelBurned} u ${t.galaxy.fuelCost}`);
       }else{
 
@@ -472,6 +507,7 @@ export function GalaxyMap() {
   const visible=!!bodies;
   const handlers=useRef<ChartActions|null>(null);
   const closeContact=()=>{
+    if(signal){tune(null);directory.current?.focus({preventScroll:true});return}
     if(targeting){setCourse(null);setTargeting(null);setNotice(null);return;}
     setSelected(null);
     setSelectedShip(null);
@@ -479,16 +515,19 @@ export function GalaxyMap() {
   handlers.current={
     pick(what) {
       if(targeting){
-        setCourse(what.body??what);
+        const contact=what.signal&&contacts.find(c=>c.beacon.id===what.signal?.id&&c.beacon.kind===what.signal?.kind)
+        setCourse(contact??what.body??{x:what.x,y:what.y});
       }else if(what.ship){
         setSelected(null);
         setSelectedShip(what.ship);
       }else if(what.body)chooseBody(what.body);
+      else if(what.signal)openSignal(what.signal);
       else closeContact();
     },
     release:()=>setFreeFrom(selectedShip?.id??null),
     cancel:closeContact,
-    update(next,pose){
+    update(next,pose,plots){
+      setPlots(plots);
       setLabels(next);
       setPose(pose);
       setZoomLevel(pose.zoom);
@@ -502,7 +541,7 @@ export function GalaxyMap() {
       listen:(points,zoom)=>audio.listener.field(mount,points,zoom),
       cancel:()=>handlers.current?.cancel(),
       release:()=>handlers.current?.release(),
-      update:(labels,pose)=>handlers.current?.update(labels,pose),
+      update:(labels,pose,plots)=>handlers.current?.update(labels,pose,plots),
     };
     let main:ReturnType<typeof createChart>|undefined;
     let standby:ReturnType<typeof signalChart>|undefined;
@@ -544,11 +583,13 @@ export function GalaxyMap() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   },[visible,gpuCycle]);
   useEffect(()=>{
-    if(bodies)sceneRef.current?.populate(bodies,ships,junkFields,derelicts,stargates);
-  },[visible,gpuCycle,backup,bodies,ships,junkFields,derelicts,stargates]);
+    if(bodies)sceneRef.current?.populate(bodies,ships,junkFields,derelicts,stargates,me?.timeScale??1);
+  },[visible,gpuCycle,backup,bodies,ships,junkFields,derelicts,stargates,me?.timeScale]);
   useEffect(()=>{
+    // A selected world reserves room for its information column.
+    // The recovery watch overlays the map, so keep its bearing steady.
     if(!course)sceneRef.current?.select(selected?.id??null,selectedShip?.id,!!targeting,tracking);
-  },[visible,gpuCycle,backup,selected?.id,selectedShip?.id,targeting,course,tracking]);
+  },[visible,gpuCycle,backup,selected?.id,signal?.id,selectedShip?.id,targeting,course,tracking]);
 
   // Jump from the live roster or a diplomatic report once the target exists.
   useEffect(()=>{
@@ -748,6 +789,7 @@ export function GalaxyMap() {
       <label className="galaxy-contact-index">
         <span>{targeting ? 'Choose destination' : 'Contact index'}</span>
         <select
+          ref={directory}
           aria-label={targeting ? 'Choose destination' : 'Galaxy contact index'}
           value={
             targeting
@@ -756,7 +798,7 @@ export function GalaxyMap() {
                 ? `ship:${selectedShip.id}`
                 : selected
                   ? `body:${selected.id}`
-                  : ''
+                  : signal?signal.kind+':'+signal.id:''
           }
           onChange={(event) => {
             const [kind, id] = event.target.value.split(':');
@@ -766,20 +808,15 @@ export function GalaxyMap() {
             } else if (targeting) {
               const contact=contacts.find(p=>p.beacon.kind===kind&&p.beacon.id===id);
               if(contact)setCourse(contact);
-            } else if (kind === 'wreck') {
-              const wreck=derelicts.find(w=>w.id===id);
-              if(wreck)sceneRef.current?.focus(wreck);
-              // Radar d'épaves : l'option localise (les coordonnées sont
-              // dans le libellé du panneau vaisseau le plus proche) — la
-              // réclamation se fait DEPUIS une coque à ≤ 1 pc.
-              setSelected(null);
-              setSelectedShip(null);
+            } else if ((kind === 'wreck'||kind==='junk')&&id) {
+              openSignal({kind,id})
             } else if (kind === 'ship' && !targeting) {
               setSelected(null);
               const ship=ships.find(candidate=>candidate.id===id);
               if(ship)sceneRef.current?.focus(ship);
               setSelectedShip(ship??null);
             } else if (!event.target.value && !targeting) {
+              tune(null)
               setSelected(null);
               setSelectedShip(null);
             }
@@ -802,23 +839,37 @@ export function GalaxyMap() {
             <optgroup label="Wrecks">
               {derelicts.map((wreck) => (
                 <option key={wreck.id} value={`wreck:${wreck.id}`}>
-                  {wreck.name} († {wreck.hullCategory} {wreck.hullSize ?? ''})
+                  {wreck.name} († {wreck.hullCategory} {wreck.hullSize ?? ''}) · {codes.get(wreck.id)}
                 </option>
               ))}
             </optgroup>
           )}
+          {!targeting && junkFields.length>0&&<optgroup label="Debris fields">
+            {junkFields.map(f=><option key={f.id} value={'junk:'+f.id}>Debris · {f.amountT.toFixed(2)} T · {codes.get(f.id)}</option>)}
+          </optgroup>}
           {!targeting && ships.length > 0 && (
             <optgroup label="Fleet">
               {ships.map((ship) => (
                 <option key={ship.id} value={`ship:${ship.id}`}>
-                  {ship.hullCategory==='probe'?identity(ship):ship.name}
+                  {ship.hullCategory==='probe'||ships.some(o=>o.id!==ship.id&&o.name===ship.name)?identity(ship,codes):ship.name}
                 </option>
               ))}
             </optgroup>
           )}
         </select>
       </label>
-      {/* Labels projetés */}
+      <svg className="chart-leaders" aria-hidden="true" focusable="false">
+        {labels.map(l=>l.leader&&<line key={l.id} {...l.leader} data-lit={l.id===selected?.id?'selected':l.owned?'owned':undefined}/>)}
+        {plots.filter(p=>Math.hypot(p.originX-p.x,p.originY-p.y)>4).map(p=>
+          <g key={p.id} className="chart-signal-leader">
+            <line x1={p.originX} y1={p.originY} x2={p.x} y2={p.y}/>
+            <circle cx={p.originX} cy={p.originY} r={1.85}/>
+          </g>)}
+      </svg>
+      {plots.filter(p=>codes.has(p.id)).map(p=>
+        <span key={p.id} role="img" aria-label={(p.kind==='wreck'?'Wreck ':'Debris ')+codes.get(p.id)}
+          className={'chart-signal'+(p.id===signal?.id?' chart-signal--on':'')}
+          style={{left:p.x,top:p.y,width:2*p.r,height:2*p.r}}/>)}
       {labels.filter(l=>l.owned||l.id===selected?.id).map(l=>
         <span key={l.id} aria-hidden className={'chart-reticle'+(selected?.id===l.id?' chart-reticle--on':'')}
           style={{left:l.x,top:l.y,width:l.radius*2+18,height:l.radius*2+18}}/>)}
@@ -833,7 +884,8 @@ export function GalaxyMap() {
               selected?.id === label.id ? ' galaxy-label--selected' : ''
             }`}
             style={{
-              left: label.x,
+              left: label.captionX,
+              width:label.captionWidth,
               top: label.y+label.lift,
             }}
             data-body={body.bodyType}
@@ -841,7 +893,7 @@ export function GalaxyMap() {
             aria-pressed={!targeting && selected?.id === label.id}
             onClick={() => chooseBody(body)}
           >
-            <i aria-hidden/>{label.name}
+            <i aria-hidden/><span>{label.name}</span>
             {label.owned&&<small aria-hidden>{body.isStarter?'HOME':'COLONY'}</small>}
           </button>
         );
@@ -851,6 +903,20 @@ export function GalaxyMap() {
           {notice}
         </p>
       )}
+      {signal&&<RecoveryWatch codes={codes} mark={signal} fleet={ships} scrap={junkFields} close={closeContact}
+        select={(ship,approach)=>{
+          const target=rendezvous(ships,derelicts,junkFields,ship.id,codes).find(o=>o.beacon.kind===signal.kind&&o.beacon.id===signal.id)
+          if(!target)return
+          tune(null)
+          if(!approach&&signal.kind==='wreck')setApproaches(current=>({...current,[ship.id]:signal.id}))
+          setSelectedShip(ship)
+          sceneRef.current?.focus(ship)
+          if(approach){
+             setTargeting({kind:'ship',shipId:ship.id})
+             setNotice(t.galaxy.sendHint)
+             setCourse(target)
+          }
+        }}/>}
       <FleetOperations
         ships={ships}
         bodies={bodies}
@@ -2154,12 +2220,7 @@ export function GalaxyMap() {
             refresh={refreshShips} feedback={setNotice}/>}
           {selectedShip.hullCategory==='probe'&&<ProbeService ship={selectedShip} bodies={bodies} fleet={ships} refresh={refreshShips} feedback={setNotice}/>}
           {(() => {
-            const cellOf = (v: number) => Math.floor(v / 0.5);
-            const field = junkFields.find(
-              (f) =>
-                cellOf(f.x) === cellOf(selectedShip.x) &&
-                cellOf(f.y) === cellOf(selectedShip.y),
-            );
+            const field = junkFields.find(f=>sameCell(f,selectedShip));
             if (selectedShip.followShipId || !field || !['hovering', 'idle', 'stranded'].includes(selectedShip.status))
               return null;
             return (
@@ -2174,16 +2235,19 @@ export function GalaxyMap() {
                 }}
               >
                 <span style={{ color: 'var(--warning-400, #D9CF4A)' }}>
-                  {t.galaxy.junkFieldHere} — {field.amountT.toFixed(1)} T ·{' '}
-                  {t.galaxy.junkHazard} −{(field.amountT * 0.5).toFixed(1)} HP/day
+                  {t.galaxy.junkFieldHere} — {field.amountT.toFixed(2)} T ·{' '}
+                  {t.galaxy.junkHazard} −{(field.amountT * JUNK_HAZARD_HP_PER_T_PER_DAY).toFixed(2)} HP/day
                 </span>
-                {selectedShip.junkCollector && (
+                {selectedShip.junkCollector && selectedShip.status==='stranded' && <p>{t.galaxy.strandedHint}</p>}
+                {selectedShip.junkCollector && selectedShip.status!=='stranded' && (
                   <button
                     type="button"
                     onClick={() =>
                       api
                         .collectJunk(selectedShip.id)
                         .then(() => {
+                          sceneRef.current?.scoop(selectedShip.id,field);
+                          reloadPositions(n=>n+1);
                           setNotice(t.galaxy.junkCollected);
                           void refreshShips();
                         })
@@ -2266,23 +2330,15 @@ export function GalaxyMap() {
           {['hovering', 'idle'].includes(selectedShip.status) &&
             !selectedShip.followShipId && selectedShip.claimRig &&
             !selectedShip.claimingTargetId &&
-            (() => {
-              const near = derelicts
-                .map((w) => ({
-                  w,
-                  d: Math.hypot(w.x - selectedShip.x, w.y - selectedShip.y),
-                }))
-                .filter(({ d }) => d <= 1)
-                .sort((a, z) => a.d - z.d)[0];
-              if (!near) return null;
-              return (
-                <button
+            recoveryChoices(derelicts,selectedShip,approaches[selectedShip.id]??null).map(near=>(
+                <button key={near.w.id}
                   type="button"
                   onClick={() =>
                     api
                       .claim(selectedShip.id, near.w.id)
                       .then(() => {
-                        setNotice(t.galaxy.claimStarted);
+                        expectHull(near.w.id);
+                        setNotice(t.galaxy.claimStarted+' · '+CLAIM_HOURS*claimTimeMult(selectedShip.accessories)+' h');
                         void refreshShips();
                       })
                       .catch((err: ApiError) =>
@@ -2304,10 +2360,12 @@ export function GalaxyMap() {
                     cursor: 'pointer',
                   }}
                 >
-                  <Anchor size={14} aria-hidden /> {t.galaxy.claim} {near.w.name}
+                  <Anchor size={14} aria-hidden />
+                  <span>{t.galaxy.claim} {near.w.name} · {codes.get(near.w.id)}
+                    <small style={{display:'block'}}>{near.reviewed?'Reviewed signal · ':''}{near.d.toFixed(2)} pc</small>
+                  </span>
                 </button>
-              );
-            })()}
+              ))}
           {selectedShip.claimingTargetId && selectedShip.claimsAt && (
             <p
               style={{
