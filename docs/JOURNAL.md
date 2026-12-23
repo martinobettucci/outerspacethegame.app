@@ -5915,3 +5915,13 @@ nommé `crystal_any` qui n'existe pas. Le paiement doit passer par le même
 cristal climatique que les commandes au comptant. La perte d'une usine
 d'appoint suspend ses paliers et permet leur reprise, la destruction du
 chantier porteur annule sa production. Voir EXCHANGE §9 et OVERHAUL §O6.7.
+
+## 2026-12-23 — O1, O6, écrans d'atelier et durée de session
+
+Le sélecteur de cartes exigeait le prix total alors que les usines de
+niveau 3 offrent un paiement par paliers. Conserver la règle côté
+commande, montrer la position réelle et la cause d'attente et rattacher
+la commande au chantier choisi. Les textures d'une scène fermée peuvent
+aussi retenir les contextes graphiques d'une longue session. Séparer
+sources et objets graphiques, puis éprouver les changements répétés de
+poste et le mode de secours. Voir DESIGN_SYSTEM_APP §§14.6–14.7.

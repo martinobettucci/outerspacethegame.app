@@ -32,7 +32,7 @@ and W/R rows remain the inventory for individual mechanics.
   ASSET_PIPELINE §10, DESIGN_SYSTEM_APP §14, MANUAL_PLAN §§3–6. Includes the
   Fermi pocket, planetary terrain, all building and hull models, prop art,
   camera, accessible selection, fleet and on-screen guidance. Also includes
-  the ship indices and powered gate in DESIGN_SYSTEM_APP §14.5 and
+  the ship indices, powered gate, works and long-session display checks in DESIGN_SYSTEM_APP §§14.5–14.7 and
   the instrument and encounter sound pass in [Audio Plan §8](AUDIO_PLAN.md#8-bridge-and-encounter-sound).
 <a id="O2"></a>
 - [~] **O2 — Logistics and discovery.** P1–P4, W6, W9f, R3–R7, GB §§4–10,

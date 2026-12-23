@@ -791,3 +791,34 @@ passage to the actual permissions. Model the ring in 3D and give its
 interior an emissive, translucent effect when powered. Reduced motion
 freezes its wave fronts. Keep passage clickable with models or motion
 disabled.
+
+### 14.6. Works and material controls
+
+On planets with L3 machining, distinguish immediate research and placement
+or upgrades in instalments. A funded unlock stays usable when a placement
+would require more than the stock on hand. Show the real local crystal.
+Name the next payment, paid steps, total steps, waiting reason and place
+in line. Use the actual target and host in the active works list, shipyard
+and equipment views. Keep names and part IDs intact. Suppress stale
+countdowns while material is missing. Give access to the affected
+building from the list with a single ordinary control. Selecting a
+particular shipyard commits to that yard, the selected engine and the
+price for its level. Do not silently substitute a different yard.
+
+A gate under construction may be viewed. Only the completed installation
+offers orders. Keep the selected endpoint visible with clear guidance
+when no eligible destination exists. Refresh the instrument after a gate
+command. Allow scroll and focus in the compact viewport.
+
+### 14.7. Repeated use of 3D instruments
+
+Keep data visible and the chart, contact list and colony operable when
+graphics are lost. Preserve the player's account, selection and ordinary
+commands on a rendering failure. A restored display should rebuild fresh
+graphics without a reload. Share source images and CPU conversions.
+Release each view's GPU resources, render loops and listeners on closing.
+Check repeated transitions, including rapid equipment changes and motion
+reduction. Test the technical failure separately from the playthrough.
+Differentiate the survey probe, telescope grade and tanker by the actual
+optics, articulated panels, tanks and transfer lines. A selected probe's
+observation equipment must be legible in the hangar and in its portrait.
