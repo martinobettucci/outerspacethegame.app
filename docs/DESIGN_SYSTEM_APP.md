@@ -678,3 +678,21 @@ surface, telemetry on selection and labelled reset controls. Camera gestures
 never issue orders. Reduced motion stops ambient rotations, drift and
 decorative pulses without changing data, flight times or placement feedback.
 Use a playable control list if graphics initialization fails.
+
+### 14.1. Broadcast picture
+
+Owner direction of 2026-12-23. Render a live-action space opera as seen
+on a well-kept 1990s CRT. Use restrained realistic hues, warm rays,
+near-black ink shadows, amber navigation lights, colored reflections,
+motion and falloff. The scene itself supplies scale and spectacle. The
+display adds very fine scan lines and phosphor grain, subtle fringe at
+bright edges, curved corners, glow, an occasional locking signal or
+interference at a real transition. No sustained flashes. Preserve the
+central composition. Cursor, text, controls, focus rings, critical
+intel and resource figures remain outside the optical treatment.
+
+Expose a persistent picture control for direct and CRT signal, with
+reduced motion taking precedence over animated interference. Keep the
+reference look coherent from the home screen and map to colony and
+hangar. A captured play session should be readable while the camera
+moves, at 1280 × 800 and at normal desktop resolution.

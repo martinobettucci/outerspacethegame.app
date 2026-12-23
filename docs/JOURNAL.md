@@ -5594,3 +5594,11 @@ feedback calls for substantially higher fidelity in the models themselves.
 ASSET_PIPELINE §10.1 records the physical surface, light and in-game
 verification criteria. Retain the silhouettes as a distant level of detail
 where appropriate. Assess hero models by their live close-up rendering.
+
+## 2026-12-23 — Space opera and CRT
+
+The owner describes the desired look as a live-action space opera with
+realistic color and depth seen through a nineties tube television.
+DESIGN_SYSTEM_APP §14.1 implements this on the picture. Keep information
+and controls crisp and allow a direct signal. Motion preferences suppress
+interference, including during screen changes.
