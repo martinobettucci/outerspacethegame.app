@@ -629,3 +629,13 @@ Site (current): `bundle exec jekyll serve`. Game (from `game/`):
   (body, hovering ship) pair: PostgreSQL aborts one side, the
   at-least-once event queue replays, the API surfaces a retryable
   error. Accepted for v1; revisit if observed in telemetry.
+
+## 12. 3D client target (O1)
+
+Use the three.js dependency already present in the chart for both scenes.
+Rendering owns cameras, meshes, visual time and their cleanup. Server views
+own game facts. A projection shared with focus controls keeps tile centres,
+labels and timers aligned at every camera setting. Reconcile visual changes
+by identity so routine polling does not reset the view. Meshes, materials,
+generated textures, event listeners, render loops and observers have a scene
+lifetime. No new service, storage or permission is needed for rendering.

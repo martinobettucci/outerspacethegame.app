@@ -171,3 +171,15 @@ decision 2026-07-24); re-run the generator to rebuild any clip.
   (anti-drift), not the filenames alone. No raw WAV is kept.
 - **Enumerable coverage:** one loop per `BuildingKey` (29), one stinger per
   unit/hull (15), three BGM contexts — verified by a shared completeness test.
+
+## 10. Live geometry (O1)
+
+The owner's 2026-12-23 direction supersedes the sprite-only runtime in §§1–7.
+Keep the historic prop sheet and paths as an archive and interchange reference.
+Active game scenes use 3D geometry with material and equipment layers. Shared
+catalogue keys identify hulls, fittings, structures, levels, resources and
+units across the scene, hand, hold and storage. A missing raster skin must
+leave a recognizable model. Never bake text, action controls, quantities,
+fictional inventory or another ship into a background. Record any new image
+prompts and served files together. Keep the reference palette and legibility
+of §7 while permitting lighting, fog and self-shadowing on real volumes.

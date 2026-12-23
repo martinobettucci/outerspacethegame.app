@@ -5555,3 +5555,21 @@ Constats étrangers consignés : IR-011 (14 fichiers sans unité) et IR-012
 
 **Reprise.** À la prochaine unité produit, exécuter la boucle de résolution du
 registre (`CLAUDE.md` §5) : IR-008, déjà résolue, est à retirer.
+
+## 2026-12-23 — Owner mandate for the complete 3D game
+
+The overhaul spans the game backlog. Execution and proof order are persisted
+in OVERHAUL.md and BACKLOG O1–O6. The current branch was clean at 154196b.
+The standard guards passed 53 checks. Local development uses the locked pnpm
+10.33.0 via a project-local Corepack shim and the existing PostgreSQL 16 image.
+The fresh development database migrated and a second seed verified all three
+demo accounts at 350. No scheduled worker or deployment.
+
+For O1 the new 3D request takes precedence over the earlier sprite-only
+direction. Reuse three.js and the planet's exact default projection to keep
+existing placements predictable. Retain the planar game rules and server fog
+because changing either would change play. Keep real DOM controls for focus
+and keyboard operation. Source review found that existing browser tests use
+instrumentation and direct reads. They cannot count as the owner's play
+proof. A separate campaign will begin at home and operate by keyboard and
+mouse. Preserve separate coverage for direct server refusals.

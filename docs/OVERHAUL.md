@@ -1,0 +1,57 @@
+# Across The Galaxies · execution and acceptance
+
+Owner directive of 2026-12-23. Preserve the existing persistent universe,
+the Silence, scarcity, physical goods and real-time clocks. The new mandate
+changes the presentation to full 3D. A parsec remains the same distance and
+neither depth nor a camera move grants intel. The game has no turn button,
+cash balance, scripted win or sandbox override in the player interface.
+
+## O1. Universe
+
+1. Establish a visual baseline from the home screen. Retain the single
+   server-authoritative game. Render planets with relief, atmospheric limb,
+   rotation and climate identity, stars with photosphere and corona, wrecks,
+   ships, flight paths and hazards with correct selection. Keep the range and
+   telescope information legible. Preserve camera context across polls.
+2. Replace the colony sprite board with an orthographic three.js diorama.
+   The initial projection maps a square to a 148 × 74 diamond with its
+   original centre and row order. Orbit, zoom and reset keep tile controls
+   and timers on the projected centres. Clicking, tabbing and pressing Enter
+   select the same tile. Construction, upgrades and removal remain real orders.
+3. Use a catalogue of original multipart models. Cover each building and
+   tier, climate, hull, unit and fitted module family. Reuse models for
+   inventory and card illustrations. Include useful industrial motions,
+   clear status lighting, contact shadows, atmospheric depth, terrain
+   detail, emissive sources and an explicit reduced-motion path. The
+   opened hull must reflect its actual equipment.
+4. Give the Sovereign an identifiable entry screen, consistent cockpit,
+   accessible fleet navigation, chart and colony controls, contextual
+   guidance, clear refusals, empty states and readable inventory. Surfaces
+   share palette and iconography. Existing resource, outfit, research and
+   management actions remain reachable.
+
+## O2–O5. Mechanics
+
+Work in dependency order, one coherent slice at a time. Reconcile P0–P7
+with actual code and the owner's later W/R decisions. Persist numerical
+choices and schema changes before implementation. Retain the backlog entries
+for every residual. Starter provenance and ownership restrictions precede
+trade and conquest. Resolve ally access before allied operations. Resolve
+engagements and ground defense before occupation. Develop optional integrations
+only against local/test boundaries. Real account, financial and externally
+settled effects are outside the development proof.
+
+## O6. Proof
+
+* Dedicated component or rule tests and real development database tests
+  including direct refusals for every new authority boundary.
+* Run the game from the home screen in Playwright. Log in or awaken, navigate
+  with mouse and keyboard only, use visible controls, and check visible
+  results. No injected state, API calls, test grants, DOM events or deep
+  links in this proof. Technical test fixtures exercise separate invariants.
+* Inspect real JPEGs and motion recordings from the game at desktop and the
+  supported 1280 × 800 floor. Include failed input, long names, reduced motion,
+  keyboard focus, motion, persistence across refresh and modal access.
+* Track gaps, tuning, and proof results as work advances. Reconcile the
+  inconsistency register, sync the designated branch and rerun hooks, unit,
+  type, build, integration and browser campaigns before declaring completion.

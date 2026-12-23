@@ -21,7 +21,35 @@
 
 ---
 
-## P0 — Préproduction (current phase)
+## O — Across The Galaxies overhaul (owner directive 2026-12-23)
+
+The execution order, acceptance and evidence boundary are in
+[OVERHAUL.md](OVERHAUL.md). This index tracks cross-cutting work. The P0–P7
+and W/R rows remain the inventory for individual mechanics.
+
+<a id="O1"></a>
+- [~] **O1 — Playable 3D universe and controls.** GB §§2, 17, 26, DAT §2,
+  ASSET_PIPELINE §10, DESIGN_SYSTEM_APP §14, MANUAL_PLAN §§3–6. Includes the
+  Fermi pocket, planetary terrain, all building and hull models, prop art,
+  camera, accessible selection, fleet and on-screen guidance.
+<a id="O2"></a>
+- [ ] **O2 — Logistics and discovery.** P1–P4, W6, W9f, R3–R7, GB §§4–10,
+  14–15, 18–22. Includes resolving the outstanding colony bootstrap.
+<a id="O3"></a>
+- [ ] **O3 — Diplomacy and exchange.** P4, GB §§5, 9, 11–13, 19, 23,
+  DG §§4, 6, 11–12, 15, 18. Includes protection of transfers.
+<a id="O4"></a>
+- [ ] **O4 — Defense and conquest.** P1, P5, GB §§6, 11, 14–15, 19–22,
+  DG §§9–10, 18. Includes ground units, policy, reports and host fate.
+<a id="O5"></a>
+- [ ] **O5 — Late game and optional services.** P6–P7, GB §§3, 6, 16, 19,
+  25, DG §§13–14, 16–19. No real payment, chain broadcast or deployment
+  during development.
+<a id="O6"></a>
+- [ ] **O6 — Qualification.** P0–P7, CLAUDE.md §§15–17, MANUAL_PLAN §7.
+  Keep technical exercises and playthroughs with ordinary controls distinct.
+
+## P0 — Préproduction
 
 ### P0.1 Design canon
 - [x] docs/GAME_BOOK.md — reconciled rule canon (27 sections; conflicts resolved)

@@ -25,10 +25,9 @@ shaded darker (documented exception to the light-theme default, CLAUDE.md §4
 - **Dark but colourful**: space is near-black with violet depth; life
   (planets, ships, UI accents) is saturated and warm. Darkness is the canvas,
   never the mood.
-- **2D sprites over 3D environments**: hand-crafted sprites (ships, buildings,
-  planets) composited over 3D scenes — the galaxy map is a real three.js
-  star field (2D navigation, 3D "flat" depth styling); the planet view is
-  isometric 3D-feel built from 2D tiles.
+- **3D environments and objects**: ships, buildings and planets carry physical
+  detail and light. The galaxy chart keeps its navigable plane. The colony
+  opens at an isometric angle. See §14 for the current rendering contract.
 - **Old-school soul**: readable silhouettes, limited palettes per asset,
   visible upgrade overlays bolted on hulls (modular sprite composition,
   GAMEBOOK §26). No photorealism, no generic AI-theme gloss — intentional
@@ -582,7 +581,7 @@ All four prototypes observed with vision against §1–§9. Verdict: **the
 groovy-dark direction is validated** — deep violet-black space, dark blue
 panels, yellow signature accent, dense-but-readable management UI all land.
 
-**Confirmed & adopted:**
+**Prototype findings (the 2D medium is superseded by §14):**
 - **Pixel-sprite treatment is THE identity** (02/03/04 shine): iso planet
   chunks floating in violet space, pixel buildings with crystal scatter and
   glowing yellow fuel cells, pixel character portraits. Adopt pixel-sprite
@@ -662,3 +661,20 @@ industrial, space-station texture, never generic stock loops.
 - **Persistence (CLAUDE.md §11):** volumes + mute persist in `localStorage`
   under `atg.audio` **only after** an explicit slider/mute action; defaults
   apply otherwise; audio never blocks a feature.
+
+## 14. The living chart (O1, 2026-12-23)
+
+The owner now requests full 3D. This replaces the 2D medium specified in
+the original prototype notes and §5, including the sprite in the opened
+hangar. Preserve the silhouettes, dark indigo, vibrant climate colours, warm
+signal yellow, three type families and physical equipment cells. Light the
+world behind the instruments. Use a distinct cold rim for orientation,
+point lights at work sites and warm cabin windows for scale. Keep text sharp
+on stable backgrounds. No bright fog behind captions or false controls in art.
+
+Keep the HUD quiet until there is something to inspect. Preserve the
+accessible contact list, readable body labels, focus equivalents for the
+surface, telemetry on selection and labelled reset controls. Camera gestures
+never issue orders. Reduced motion stops ambient rotations, drift and
+decorative pulses without changing data, flight times or placement feedback.
+Use a playable control list if graphics initialization fails.

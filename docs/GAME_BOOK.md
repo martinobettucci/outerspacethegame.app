@@ -565,12 +565,13 @@ object*: **an entity + a declarative ruleset + a tick evaluator.**
 
 ## 17. Rendering
 
-- **Galaxy map:** three.js star field (3D-styled, 2D navigation).
-- **Planet interior:** isometric 2D tile view + a **card hand** at the bottom.
+- **Galaxy map:** true 3D bodies, ships and star field in three.js. Navigation
+  and intersection use the same planar coordinates as §2.
+- **Planet interior:** 3D terrain and structures seen through a rotatable
+  isometric camera with a **card hand** at the bottom.
   Card types: **constructions** (mines, refineries, commerce, industry,
   residential…) and **NPCs** (pilot, starfighter, diplomat, engineer, merchant…).
-  A 2D iso renderer (e.g. Pixi/canvas) is likely simpler than three.js here.
-  **(OPEN — engine choice.)**
+  The player can also select a surface tile with the keyboard.
 
 ---
 
@@ -917,7 +918,6 @@ to build:**
 
 **C. Build/tooling choices:**
 - **Server language** for the tick worker (client is JS/TS).
-- Isometric planet **renderer** choice (§17).
 
 ---
 
