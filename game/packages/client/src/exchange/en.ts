@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §9 | docs/DESIGN_GUIDE.md §18 | docs/MANUAL_PLAN.md §6 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1–§6 | docs/DESIGN_GUIDE.md §6, §11, §18 | docs/DESIGN_SYSTEM.md §6–§9 | docs/DESIGN_SYSTEM_APP.md §5, §5.1, §7–§9, §14 | docs/MANUAL_PLAN.md §5–§6 */
@@ -26,6 +27,10 @@ export const exchangeText = {
   units: 'Open garrison',
   cargo: 'Cargo',
   gear: 'Gear',
+  buildingPlan: 'Building plan',
+  planName: (building:string)=>`${building} plan`,
+  planDetails: 'Single use · One cargo space',
+  planPickup: 'Collect the plan in Claims at this port. Unload the copy at an eligible colony, then use it in Technology DNA. Placement costs extra.',
   exchangeLocation: 'Port and vessel',
   inspection: 'Vessel inspection',
   cargoDone: 'Hold updated.',
@@ -261,7 +266,7 @@ export const exchangeText = {
   search: 'Filter inventory',
   showAll: 'All assets',
   asset: 'Asset',
-  assetTypes: { item: 'Gear', ship: 'Vessel', unit: 'Ground unit', planet: 'Planet', npc: 'Character' },
+  assetTypes: { item: 'Gear and plans', ship: 'Vessel', unit: 'Ground unit', planet: 'Planet', npc: 'Character' },
   equipment: 'Equipment',
   condition: 'Hull integrity',
   fuel: 'Fuel',

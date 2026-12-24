@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 /** @spec docs/BACKLOG.md#O2-22 | docs/FLIGHT.md §19.1 | docs/GAME_BOOK.md §8/22/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/ANIMATION.md §5.2 | docs/DESIGN_SYSTEM_APP.md §14.37 | docs/MANUAL_PLAN.md §10.16 */
 /** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
@@ -76,6 +77,7 @@ import {
   ALL_RESOURCE_IDS,
   containersUsedTotal,
   FUEL_TRANSFER_RADIUS_PC,
+  GEAR,
 } from '@atg/shared';
 import {
   shipRangeRadiiPc,
@@ -192,6 +194,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
     { itemKey: string; count: number }[]
   >([]);
   const [installSel, setInstallSel] = useState('');
+  const fittings=installGearList.filter(({itemKey})=>GEAR[itemKey]&&!GEAR[itemKey].freightOnly)
   const guestHost=selectedShip?.followShipId&&selectedShip.status==='docked'?ships.find(s=>s.id===selectedShip.followShipId&&s.crusader):undefined;
   const carrier=guestHost??(selectedShip?.crusader?selectedShip:undefined);
   const servicing=carrier&&['idle','hovering'].includes(carrier.status)?carrier:undefined;
@@ -1654,7 +1657,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                     {t.galaxy.gearInstalling} —{' '}
                     {selectedShip.installingItem.replace(/_/g, ' ')}
                   </span>
-                ) : installGearList.length > 0 ? (
+                ) : fittings.length > 0 ? (
                   <div style={{ display: 'grid', gap: 6 }}>
                     <label style={{ display: 'grid', gap: 2, fontSize: 12 }}>
                       <span>{t.galaxy.gearInstall}</span>
@@ -1671,7 +1674,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                         }}
                       >
                         <option value="">—</option>
-                        {installGearList.map((i) => (
+                        {fittings.map((i) => (
                           <option key={i.itemKey} value={i.itemKey}>
                             {i.itemKey.replace(/_/g, ' ')} ×{i.count}
                           </option>
@@ -1680,7 +1683,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                     </label>
                     <button
                       type="button"
-                      disabled={!installSel}
+                      disabled={!fittings.some(i=>i.itemKey===installSel)}
                       onClick={() =>
                         api
                           .installItem(selectedShip.id, installSel)

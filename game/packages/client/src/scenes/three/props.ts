@@ -1,5 +1,7 @@
+/** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
-import { GEAR, RESOURCES, type ResourceId } from '@atg/shared';
+import { makePlanToken } from './planToken';
+import { PLAN_DESIGNS, BUILDINGS, GEAR, RESOURCES, type ResourceId } from '@atg/shared';
 import { Atelier, paint as p, randomFrom, seedOf, type XYZ } from './atelier';
 
 import { build as canister } from './fixtures/canisters';
@@ -367,10 +369,15 @@ const handling: Record<string, number> = { cargo_netting: 0, haggler_matrix: 1, 
 /** A bolted installation sled for each module. Radars, coils, winches, tanks
  * and armor all have different interfaces. Gold rails indicate enhanced stock. */
 export function buildGear(key: string) {
-  const a = new Atelier(24, 0.71),
-    gear = GEAR[key];
+  const gear = GEAR[key];
   if (!gear) throw new Error('Unknown equipment: ' + key);
-  const k = key.replace(/_enhanced$/, ''),
+  if (gear.design)
+    return makePlanToken(
+      PLAN_DESIGNS.findIndex((k) => k === gear.design),
+      BUILDINGS[gear.design].tier,
+    );
+  const a = new Atelier(24, 0.71),
+    k = key.replace(/_enhanced$/, ''),
     enhanced = key !== k;
   const grade = k.endsWith('_l3') ? 3 : k.endsWith('_l2') ? 2 : 1;
   cradle(a, enhanced);

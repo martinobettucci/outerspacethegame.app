@@ -1,7 +1,8 @@
+/** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1–§6 | docs/DESIGN_GUIDE.md §6, §11, §18 | docs/DESIGN_SYSTEM.md §6–§9 | docs/DESIGN_SYSTEM_APP.md §5, §5.1, §7–§9, §14 | docs/MANUAL_PLAN.md §5–§6 */
 import { useId, type FormEvent, type ReactNode } from 'react';
 import { ArrowRight, ChevronRight, CircleAlert, type LucideIcon } from 'lucide-react';
-import { ALL_RESOURCE_IDS, EXCHANGE_MAX_T, EXCHANGE_MIN_T, type ExchangeLot,
+import { GEAR, ALL_RESOURCE_IDS, EXCHANGE_MAX_T, EXCHANGE_MIN_T, type ExchangeLot,
   type ExchangeParcel, type ResourceBundle, type ResourceId } from '@atg/shared';
 import { ItemIcon, ResourceIcon } from '../components/InventoryVisuals';
 import { CrewPortrait } from '../components/CrewPortrait';
@@ -172,7 +173,7 @@ export function deliveryHelp(lot: ExchangeLot, seller = false) {
     case 'planet': return t.inherited;
     case 'ship': return seller ? t.releaseCrew : t.foreignCrew;
     case 'unit': return t.unitPickup;
-    case 'item': return t.gearPickup;
+    case 'item': return GEAR[lot.key]?.design ? t.planPickup : t.gearPickup;
     case 'npc': return t.npcDelivery;
   }
 }
@@ -204,7 +205,7 @@ export function LotArt({ lot, size = 66 }: { lot: ExchangeLot; size?: number }) 
 }
 
 export function LotLabel({ lot }: { lot: ExchangeLot }) {
-  const meta = [t.assetTypes[lot.kind], lot.size?.toUpperCase(), lot.level && `L${lot.level}`,
+  const meta = [lot.kind === 'item' && GEAR[lot.key]?.design ? t.planDetails : t.assetTypes[lot.kind], lot.size?.toUpperCase(), lot.level && `L${lot.level}`,
     lot.npc?.rarity && pretty(lot.npc.rarity), lot.npc?.people && pretty(lot.npc.people),
     lot.kind === 'ship' && pretty(lot.key.split('_')[0]!), lot.hp !== undefined && `${number(lot.hp)} HP`];
   return <div className="ex-lot-title">

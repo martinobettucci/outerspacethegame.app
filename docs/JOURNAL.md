@@ -7117,3 +7117,48 @@ persistence, private history, command isolation and incident
 selection on the coming local custody system. These are isolated
 drafts. No tracked code or migration of that unit is authorized
 until the corresponding specification is committed.
+
+### O5.6a · Learning, freight and the second sale
+
+Twenty-seven designs have a physical freight representation, an
+individually rendered model, a port print and an explicit ground
+reader. The first workshop estimate counts a copy only when that
+planet can learn the node. Asset screens filter freight from
+mounting actions. The market spells out the one-slot, single-use
+rule. The Codex separates creation, sale, acquisition and placement.
+The full price is a balance assumption. See BALANCE_LOG round 24.
+
+The first live run produced an active mine on Ummith but reported
+a React 18 focus warning. Correct the confirmation ref before
+acceptance. On a separate review, move admission time under the
+world and port locks and project inventory on a single repeatable
+read. Verify the wait behind a real commissioning transaction and
+an actual delivery during a magazine read. Force an eligible tech
+tree in the isolated programme test to avoid a different rejection
+depending on the world seed.
+
+In isolated development, ×3600, the Orshm voyage passed in 3.6
+minutes and Nuxa in 3.1 minutes with reduced motion and a compact
+viewport. Both used the press, 8 T of ore and a separately paid
+passenger voyage. Each received the ground copy and spent it just
+once. After reconnect, private inspection finds one permanent mine
+node and one active mine on each destination, 10 and 2 T/day
+respectively. Both on-ground ore accounts have zero remaining
+at the start of extraction. The issuing planet retains the design.
+No copy remains at either end. Improve the inspection by framing
+the selected technology node and explaining that only the materials
+alternative still needs ore.
+
+Two independent commerce journeys at ×1440, each in 2.4 minutes,
+passed in two browser contexts. Make the plan before opening the
+exchange, display the individual design, pay a bond, transfer,
+observe safe retention in Claims while full, collect, barter the
+same item back and verify the actual relisting delay. The second
+pass includes the amended description. Technical tests exercise
+the identities separately. 59 integration checks passed at
+×3600 including staged work and repair-kit alternatives. The
+full unit run passed 5,288 cases with type checks and build.
+Main JS is 868.54 kB gzip and still triggers the bundle warning.
+A third complete voyage to Drarur passed in 3.5 minutes at ×3600
+after the framing correction, including the selected mine in view,
+the shortfall distinct from the copy and the confirmation by name.

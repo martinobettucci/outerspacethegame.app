@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
 /** @verifies docs/BACKLOG.md#O2-20 | docs/FLIGHT.md §18 | docs/GAME_BOOK.md §21/§22 | docs/ANIMATION.md §5 | docs/DESIGN_SYSTEM_APP.md §14.35 | docs/DAT.md §14.17 | docs/MANUAL_PLAN.md §10.14 | docs/AUDIO_PLAN.md §10 */
 import {starfallReports} from '../../src/services/stellarReports.js';
 /** @verifies docs/BACKLOG.md#O2-18 | docs/FLIGHT.md §16 | docs/GAME_BOOK.md §16/§21/§22 | docs/EXCHANGE.md §4–6 | docs/OBSERVATORY.md §4 | docs/MANUAL_PLAN.md §10.12 */
@@ -759,8 +760,8 @@ describe('The relisting interval follows a physical item', () => {
     expect((await passenger(owner.ship)).item_cargo_ids).toEqual([]);
   });
 
-  it('preserves both IDs on an item-for-item barter after a buy-now pickup and a failed pickup', async () => {
-    const original = await item('junk_collector');
+  it.each(['junk_collector','plan_mine'])('preserves both IDs on an item-for-item barter after a buy-now pickup and a failed pickup of %s', async (sold) => {
+    const original = await item(sold);
     const next = await item('claim_rig');
     const saleId = (await sale(original)).id;
     await buy(first, saleId);
@@ -770,12 +771,12 @@ describe('The relisting interval follows a physical item', () => {
     expect((await passenger(first.ship)).item_cargo_ids).toEqual([]);
     await manifest(first, { ore: 2 });
     await pick();
-    expect(await passenger(first.ship)).toMatchObject({ item_cargo: ['junk_collector'], item_cargo_ids: [original] });
+    expect(await passenger(first.ship)).toMatchObject({ item_cargo: [sold], item_cargo_ids: [original] });
     const deck = (await board(first)).ports.find((p) => p.id === port)!;
     expect(JSON.stringify(deck.ships)).not.toContain(original);
     const proposal = await postProposal(pool, first.id, {
       bodyId: port, shipId: first.ship,
-      get: { kind: 'item', id: next, key: 'claim_rig' }, give: { kind: 'item', key: 'junk_collector' },
+      get: { kind: 'item', id: next, key: 'claim_rig' }, give: { kind: 'item', key: sold },
     });
     await answerProposal(pool, owner.id, { id: proposal.id, revision: 0, action: 'accept' });
     expect(await passenger(first.ship)).toMatchObject({ item_cargo: ['claim_rig'], item_cargo_ids: [next] });

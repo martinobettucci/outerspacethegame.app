@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
 /** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §1–3 | docs/GAME_BOOK.md §10/§18/§19.3 | docs/DESIGN_GUIDE.md §3.2/§5.1/§13 | docs/SCHEMA.md §076 | docs/DAT.md §14.8 | docs/DESIGN_SYSTEM_APP.md §14.23 | docs/MANUAL_PLAN.md §10.2 */
 
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10–10.1 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17–14.18 | docs/MANUAL_PLAN.md §10 */
@@ -90,6 +91,7 @@ export function routeResources(recipe: string): string[] {
 export function BuildingPanel({
   building,climate='temperate',machining,partial=false,launchWorld,civilTools,
   colony,
+  printDesk,
   probes,
   openDefense,
   openChart,
@@ -123,6 +125,7 @@ export function BuildingPanel({
   civilTools?:import('react').ReactNode;
   launchWorld?:LaunchWorld;
   colony?: PlanetDetail['colony'];
+  printDesk?: import('react').ReactNode;
   probes?: PlanetDetail['probes'];
   openDefense?: ()=>void;
   openChart?: ()=>void;
@@ -869,9 +872,10 @@ export function BuildingPanel({
                 </div>
               </div>
             )}
+            {printDesk}
             <div className="cmd-fabrication-catalog">
               {Object.values(GEAR)
-                .filter((d) => d.fabricator === building.key)
+                .filter((d) => !d.design&&d.fabricator === building.key)
                 .map((d) => (
                   <article key={d.key} className="cmd-fabrication-recipe">
                     <ItemTile itemKey={d.key} />

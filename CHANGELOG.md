@@ -2,6 +2,12 @@
 
 ## [Non publié]
 
+### Plans imprimés (2026-12-24)
+
+- Le port sait imprimer 27 plans physiques. La presse montre le bâtiment et son coût de copie. Emportez un exemplaire en soute ou vendez-le à un autre joueur. Le lecteur de la destination enseigne le plan et laisse le chantier à payer.
+- Le premier chantier déduit la recherche si une copie utilisable est déjà sur place. L’arbre technologique indique le prix des matériaux et l’alternative par plan. La sélection se recadre dans la carte.
+- La fabrication attend la disponibilité effective de son atelier. Le magasin affiche une seule situation cohérente au passage entre la file de travail et le stock.
+
 ### Index des mondes (2026-12-24)
 
 - La touche W ouvre la liste des mondes contrôlés, avec recherche et filtre par état. La sélection pilote un astrolabe 3D. Sur les petites passerelles, chaque touche de planète porte un nom court distinct. P conserve son accès à la première planète.

@@ -124,7 +124,7 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O5-5b"></a>
 - [x] O5.5b · First freight and the first workshop on a bare settlement under OPTIONAL_SERVICES §5.4, DESIGN_SYSTEM_APP §14.39 and MANUAL_PLAN §10.18. Show the actual shortfall when construction has no actionable orders. Test delivery, research and placement via controls.
 <a id="O5-6a"></a>
-- [~] O5.6a · Single-use physical building designs. GAME_BOOK §§9/16/18, DESIGN_GUIDE §14, OPTIONAL_SERVICES §6, DAT §14.20, DESIGN_SYSTEM_APP §14.41 and MANUAL_PLAN §10.20. Verify printing, an actual shipment and sale, research, preservation of identity and permanent knowledge.
+- [x] O5.6a · Single-use physical building designs. GAME_BOOK §§9/16/18, DESIGN_GUIDE §14, OPTIONAL_SERVICES §6, DAT §14.20, DESIGN_SYSTEM_APP §14.41 and MANUAL_PLAN §10.20. Verify printing, an actual shipment and sale, research, preservation of identity and permanent knowledge.
 
 ## P0 — Préproduction
 

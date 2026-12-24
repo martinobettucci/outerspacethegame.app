@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
 /** @verifies docs/BACKLOG.md#O5-5b | docs/OPTIONAL_SERVICES.md §5.4 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.39 | docs/MANUAL_PLAN.md §10.18 */
 /** @verifies docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.6–§14.7 | docs/OVERHAUL.md §O6.7 | docs/MANUAL_PLAN.md §6 */
 /** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.7 | docs/MASTER_PLAN.md §W7 | docs/COMBAT.md §6 | docs/DESIGN_GUIDE.md §5 */
@@ -186,6 +187,26 @@ describe('First freight on a bare settlement', () => {
     expect(firstFreight(p)[1]?.entries).toEqual([
       { key: 'ore', label: 'Ore', research: 10, placement: 10, available: 0 },
     ]);
+  });
+  it('reserves one ground plan for learning without hiding the placement bill or changing stock', () => {
+    const p = bare();
+    p.stock.ore = { amount: 8, ratePerDay: 0 };
+    p.tech.plans = { mine: 1, market: 1 };
+    const before = JSON.stringify(p);
+    expect(firstFreight(p)[0]).toMatchObject({
+      id: 'mine',
+      printed: true,
+      entries: [{ key: 'ore', label: 'Ore', research: 0, placement: 8, available: 8 }],
+    });
+    expect(firstFreight(p).find((x) => x.id === 'market')).toBeUndefined();
+    expect(firstFreight(p)[1]?.entries[0]?.research).toBe(10);
+    expect(computeCardStates(p).find((c) => c.key === 'mine')?.status).toBe('blocked');
+    expect(JSON.stringify(p)).toBe(before);
+    p.tech.plans = { mine: 0 };
+    expect(firstFreight(p)[0]?.entries[0]?.research).toBe(15);
+    p.tech.plans = { mine: 1 };
+    p.tech.maskAllowed = ['depot'];
+    expect(firstFreight(p).map((x) => x.id)).toEqual(['depot']);
   });
   it('counts an unloaded parcel once and leaves ordinary purchase and placement up to the hand', () => {
     const p = bare();

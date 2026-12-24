@@ -1,3 +1,5 @@
+import {countedPlans,readPlan} from './plans.js'
+/** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 /** @spec docs/BACKLOG.md#O6-14 | docs/POP_V2_PLAN.md §BD.1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 k | docs/BALANCE_LOG.md Round 14 | docs/DESIGN_SYSTEM_APP.md §14.26 | docs/MANUAL_PLAN.md §10.4 */
 import { orbitalDesk } from './orbitalWorlds.js';
@@ -248,6 +250,7 @@ export interface PlanetDetail {
   colonizedAt: string | null;
   graceUntil: string | null;
   tech: {
+    plans:Partial<Record<BuildingKey,number>>;
     available: TechNodeKey[];
     maxLevel: Record<string, number>;
     unlocked: TechNodeKey[];
@@ -608,6 +611,7 @@ export async function planetDetail(
         };
       }),
       tech: {
+        plans:await countedPlans(client,bodyId),
         available: [...availability.available],
         maxLevel: Object.fromEntries(availability.maxLevel),
         unlocked: unlockRows.map((r) => r.node_key),
@@ -826,13 +830,17 @@ export async function unlockNode(
   await settleResearch(pool, playerId, bodyId, nodeKey, nowMs);
 }
 
+export function useBuildingPlan(pool:pg.Pool,playerId:string,bodyId:string,node:TechNodeKey,clock?:number){
+  return settleResearch(pool,playerId,bodyId,node,clock,undefined,true)
+}
+
 export function deliverResearch(pool: pg.Pool, playerId: string, bodyId: string, offer: Delivery, at?: number) {
   if(!isProgramme(offer.node)) throw new CommandError('not_available','Select a funding project.');
   return settleResearch(pool,playerId,bodyId,offer.node,at,offer);
 }
 
 async function settleResearch(
-  pool:pg.Pool,playerId:string,bodyId:string,nodeKey:TechNodeKey,clock?:number,offer?:Delivery,
+  pool:pg.Pool,playerId:string,bodyId:string,nodeKey:TechNodeKey,clock?:number,offer?:Delivery,fromPlan=false,
 ): Promise<{unlocked:boolean}> {
   const node = TECH_NODES[nodeKey];
   if (!node) throw new CommandError('not_found', `Nœud inconnu : ${nodeKey}`);
@@ -873,7 +881,9 @@ async function settleResearch(
     }
     const discount = await localResearchPrice(client, bodyId, archetypes);
     const nowMs = clock ?? Date.now();
-    if(isProgramme(nodeKey)){
+    if(fromPlan){
+      await readPlan(client,bodyId,nodeKey,nowMs)
+    }else if(isProgramme(nodeKey)){
       const complete = await fund(client,bodyId,planet,nodeKey,discount,nowMs,offer);
       if(!complete){
         await recomputePlanetRates(client,bodyId,nowMs);

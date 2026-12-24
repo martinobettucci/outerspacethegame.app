@@ -1,3 +1,6 @@
+import {authorizePrint} from './plans.js'
+import {resolveCost} from '@atg/shared'
+/** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
 import {article} from '../observatory/materiel.js';
 /** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
 import { display } from '../observatory/clocks.js';
@@ -153,7 +156,6 @@ export async function fabricateGear(
   itemKey: string,
   opts: { nowMs?: number; timeScale?: number } = {},
 ): Promise<{ completesAt: Date }> {
-  const nowMs = opts.nowMs ?? Date.now();
   const timeScale = Math.max(opts.timeScale ?? 1, 1e-9);
   const def = GEAR[itemKey];
   if (!def) throw new CommandError('not_found', 'Item inconnu');
@@ -161,7 +163,7 @@ export async function fabricateGear(
   try {
     await client.query('BEGIN');
     const { rows: planet } = await client.query(
-      `SELECT id, owner_id, size, population FROM bodies
+      `SELECT id, owner_id, size, population, climate FROM bodies
        WHERE id = $1 AND body_type = 'planet' FOR UPDATE`,
       [planetId],
     );
@@ -170,11 +172,13 @@ export async function fabricateGear(
       throw new CommandError('forbidden', 'Cette planète ne vous appartient pas');
     }
     await assertOffSiege(client, planetId);
+    if(def.design) await authorizePrint(client,planetId,playerId,def.design)
     const program = itemKey === COLONIZER_ITEM_KEY ? await colonyQuote(client, planetId) : null;
     if (program && !program.researched) {
       throw new CommandError('not_unlocked', 'Research the colony program before manufacturing a colonizer.');
     }
-    const cost = (program?.cost ?? def.fabricationCost) as Record<string, number>;
+    const cost = (program?.cost ?? (def.design
+      ? resolveCost(def.fabricationCost,planet[0].climate) : def.fabricationCost)) as Record<string,number>;
     const minLevel = def.fabricatorMinLevel ?? 1;
     const { rows: host } = await client.query(
       `SELECT id,key,level,workforce,run_pct FROM buildings
@@ -195,6 +199,9 @@ export async function fabricateGear(
         `Item storage full (${reserved}/${cap}). Build or upgrade a warehouse.`,
       );
     }
+    // Admission follows both physical locks. Waiting for a port to
+    // finish commissioning cannot grant production time on that port.
+    const nowMs = opts.nowMs ?? Date.now();
     const hostId = host[0].id;
     const privileges = governancePrivileges(await governingArchetypes(client, planetId, playerId));
     let hours = def.fabricationHours * privileges.industrialDuration;
@@ -268,6 +275,7 @@ export async function fabricateGearAboard(
   const timeScale = Math.max(opts.timeScale ?? 1, 1e-9);
   const def = GEAR[itemKey];
   if (!def) throw new CommandError('not_found', 'Item inconnu');
+    if(def.design)throw new CommandError('not_available','A planetary spaceport must certify this design.')
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
@@ -488,45 +496,53 @@ export async function listPlanetGear(
   capacity: number;
   fabricating: ItemTicket[];
 }> {
-  const { rows: planet } = await pool.query(
-    `SELECT owner_id FROM bodies WHERE id = $1 AND body_type = 'planet'`,
-    [planetId],
-  );
-  if (!planet[0]) throw new CommandError('not_found', 'Planète inconnue');
-  if (planet[0].owner_id !== playerId) {
-    throw new CommandError('forbidden', 'Cette planète ne vous appartient pas');
-  }
-  const { rows: items } = await pool.query(
-    `SELECT item_key, count(*)::int AS n FROM planet_items
-     WHERE body_id = $1 GROUP BY item_key ORDER BY item_key`,
-    [planetId],
-  );
-  const { rows: wh } = await pool.query(
-    `SELECT level FROM buildings
-     WHERE body_id = $1 AND key = 'warehouse' AND status = 'active'`,
-    [planetId],
-  );
-  const { rows: fab } = await pool.query(
-    `SELECT id,payload->>'hostId' AS host_id,payload->>'itemKey' AS item_key, due_at FROM events
-     WHERE kind = 'item_fabricated' AND processed_at IS NULL
-       AND payload->>'bodyId' = $1
-     ORDER BY due_at`,
-    [planetId],
-  );
-  const fabricating: ItemTicket[] = fab.map(r=>({
-    id:String(r.id),hostId:r.host_id,itemKey:r.item_key,
-    completesAt:new Date(r.due_at).toISOString(),order:null,
-  }));
-  for(const order of await listWorkOrders(pool,planetId,playerId)){
-    if(order.kind==='item')fabricating.push({
-      id:order.id,hostId:order.hostId,itemKey:order.name,completesAt:null,order,
-    });
-  }
-  return {
-    items: items.map((r) => ({ itemKey: r.item_key, count: r.n })),
-    capacity: planetItemCapacity(wh.map((w) => Number(w.level))),
-    fabricating,
-  };
+  const c = await pool.connect();
+  try {
+    await c.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
+    const { rows: planet } = await c.query(
+      `SELECT owner_id FROM bodies WHERE id = $1 AND body_type = 'planet'`,
+      [planetId],
+    );
+    if (!planet[0]) throw new CommandError('not_found', 'Planète inconnue');
+    if (planet[0].owner_id !== playerId) {
+      throw new CommandError('forbidden', 'Cette planète ne vous appartient pas');
+    }
+    const { rows: items } = await c.query(
+      `SELECT item_key, count(*)::int AS n FROM planet_items
+       WHERE body_id = $1 GROUP BY item_key ORDER BY item_key`,
+      [planetId],
+    );
+    const { rows: wh } = await c.query(
+      `SELECT level FROM buildings
+       WHERE body_id = $1 AND key = 'warehouse' AND status = 'active'`,
+      [planetId],
+    );
+    const { rows: fab } = await c.query(
+      `SELECT id,payload->>'hostId' AS host_id,payload->>'itemKey' AS item_key, due_at FROM events
+       WHERE kind = 'item_fabricated' AND processed_at IS NULL
+         AND payload->>'bodyId' = $1
+       ORDER BY due_at`,
+      [planetId],
+    );
+    const fabricating: ItemTicket[] = fab.map(r=>({
+      id:String(r.id),hostId:r.host_id,itemKey:r.item_key,
+      completesAt:new Date(r.due_at).toISOString(),order:null,
+    }));
+    for(const order of await listWorkOrders(c,planetId,playerId)){
+      if(order.kind==='item')fabricating.push({
+        id:order.id,hostId:order.hostId,itemKey:order.name,completesAt:null,order,
+      });
+    }
+    await c.query('COMMIT');
+    return {
+      items: items.map((r) => ({ itemKey: r.item_key, count: r.n })),
+      capacity: planetItemCapacity(wh.map((w) => Number(w.level))),
+      fabricating,
+    };
+  } catch (error) {
+    await c.query('ROLLBACK').catch(()=>undefined);
+    throw error;
+  } finally { c.release(); }
 }
 
 /**
@@ -857,6 +873,7 @@ export async function disassembleGear(
       throw new CommandError('forbidden', 'Cette planète ne vous appartient pas');
     }
     await assertOffSiege(client, planetId);
+    if(def.design)throw new CommandError('not_available','A printed plan can only be studied or shipped.')
     if (itemKey === COLONIZER_ITEM_KEY) {
       throw new CommandError('not_available', 'A sealed colony module cannot be dismantled.');
     }

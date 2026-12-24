@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
 /** @spec docs/BACKLOG.md#O5-5b | docs/OPTIONAL_SERVICES.md §5.4 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.39 | docs/MANUAL_PLAN.md §10.18 */
 /** @spec docs/BACKLOG.md#O1-30 | docs/FIRST_HOUR.md §1–2 | docs/GAME_BOOK.md §0/4/19 | docs/DESIGN_GUIDE.md §17/19 | docs/DESIGN_SYSTEM_APP.md §14.30 | docs/MANUAL_PLAN.md §10.8 | docs/DAT.md §14.12 */
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
@@ -25,7 +26,8 @@ import { ColonyGrant } from '../components/ColonyGrant';
 import { enablesMachining, ProgressLine, ProductionRow } from '../components/Machining';
 import {ShiftReadings} from '../school/shipLog.ts';
 import {usePendingOrder,useRecord} from '../school/schoolBridge.tsx';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { lazy,Suspense,useCallback, useEffect, useRef, useState } from 'react';
+const SpaceportPress=lazy(()=>import('../plans/SpaceportPress'))
 import { ColonyBoard } from './ColonyBoard';
 import { ColonyTreaties } from '../diplomacy/EntryPoints';
 import {
@@ -612,6 +614,16 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                 machining={machining.get(b.id)}
                 probes={planet.probes}
                 colony={planet.colony}
+                printDesk={b.key==='spaceport'&&<Suspense fallback={<p role="status">…</p>}>
+                  <SpaceportPress planet={planet} lang={lang}
+                    printing={!!gearInventory?.fabricating.some(ticket=>ticket.hostId===b.id&&ticket.itemKey.startsWith('plan_'))}
+                    order={async key=>{
+                      await api.fabricateItem(planetId,key)
+                      setNotice(t.planet.gearStarted)
+                      refreshGear()
+                      await refresh()
+                    }}/>
+                </Suspense>}
                 openDefense={() => setView({ kind: 'combat', bodyId: planet.id, tab: 'garrison' })}
                 openChart={() => setView({ kind: 'galaxy', bodyId: planet.id })}
                 docks={planet.docks}
@@ -1520,6 +1532,13 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
       {techOpen && (
         <TechTree
           planet={planet}
+          lang={lang}
+          readPlan={async node=>{
+            await api.usePlan(planetId,node)
+            setNotice(t.planet.unlockSuccess)
+            refreshGear()
+            await refresh()
+          }}
           onClose={() => setTechOpen(false)}
           onUnlock={async (node) => {
             if (isProgramme(node)) {

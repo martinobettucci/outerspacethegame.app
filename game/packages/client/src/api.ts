@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 /** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
 /** @spec docs/BACKLOG.md#O2-20 | docs/FLIGHT.md §18 | docs/GAME_BOOK.md §21/§22 | docs/ANIMATION.md §5 | docs/DESIGN_SYSTEM_APP.md §14.35 | docs/DAT.md §14.17 | docs/MANUAL_PLAN.md §10.14 | docs/AUDIO_PLAN.md §10 */
@@ -318,6 +319,7 @@ export interface PlanetDetail {
     fullyGoverned: boolean;
   };
   tech: {
+    plans?:Partial<Record<BuildingKey,number>>;
     available: TechNodeKey[];
     maxLevel: Record<string, number>;
     unlocked: TechNodeKey[];
@@ -461,6 +463,7 @@ export const api = {
    call<import('@atg/shared').OrbitalCourse>('POST','/planets/'+world+'/orbital-course',payload),
   delivery:(id:string, proposal:import('@atg/shared').Delivery)=>call<{unlocked:boolean}>('POST',`/planets/${id}/research-delivery`,proposal),
   commission:(id:string,buildingId:string,grade:import('@atg/shared').Quality)=>call<{dueAt:string}>('POST',`/planets/${id}/terraform`,{buildingId,grade}),
+  usePlan: (planetId:string,node:TechNodeKey)=>call<{ok:true}>('POST',`/planets/${planetId}/unlock`,{node,usePlan:true}),
   unlock: (planetId: string, node: TechNodeKey) =>
     call<{ ok: true }>('POST', `/planets/${planetId}/unlock`, { node }),
   build: (

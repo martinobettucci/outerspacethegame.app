@@ -1,3 +1,9 @@
+/** @verifies docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
+/** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
+import { printMine } from './printMine';
+const planTrade = process.env.ATG_PLAN_TRADE === '1';
+const purchaseLabel = planTrade ? 'Mine plan' : 'Hull patch kit';
+const purchaseKey = planTrade ? 'plan_mine' : 'hull_patch_kit';
 /** @verifies docs/BACKLOG.md#O3 | docs/EXCHANGE.md §3/§5/§9–10 | docs/COMBAT.md §9 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §5/§6 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1–§7 | docs/OVERHAUL.md §O6.1
  * @verifies docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1–§7 | docs/MANUAL_PLAN.md §5/§6 | docs/DESIGN_SYSTEM_APP.md §5/§7/§9 | docs/OVERHAUL.md §O6.1/§O6.2 */
@@ -40,12 +46,13 @@ async function choose(field: Locator, key: string, value: string) {
   await expect(field).toHaveValue(value);
 }
 
-async function login(page: Page, address: string) {
+async function login(page: Page, address: string, pressProof?: TestInfo) {
   await page.goto('/');
   await enter(page.getByLabel('E-mail', { exact: true }), address);
   await enter(page.getByLabel('Password', { exact: true }), 'OrbitStage-47');
   await click(page, 'Enter the Silence');
   await expect(rail(page)).toBeVisible({ timeout: 25_000 });
+  if (pressProof) await printMine(page, pressProof);
   await click(rail(page), 'Market');
   await expect(heading(page, 'Market')).toBeVisible();
 }
@@ -129,7 +136,7 @@ async function visit(guest: Page, proof: TestInfo) {
   await tab(guest, 'Pairs').press('ArrowRight');
   await expect(tab(guest, 'Warehouse')).toBeFocused();
   await expect(heading(guest, 'No public warehouse here')).toBeVisible();
-  await expect(text(panel(guest), 'Hull patch kit')).toHaveCount(0);
+  await expect(text(panel(guest), purchaseLabel)).toHaveCount(0);
   await shot(guest, proof, '04-private-warehouse');
   await main(guest, 'Claims').click();
   await expect(heading(guest, 'No parcels awaiting pickup')).toBeVisible();
@@ -244,7 +251,7 @@ async function barter(host: Page, guest: Page, proof: TestInfo) {
   await tab(host, 'Warehouse').click();
   await click(host, 'Open to visitors');
   await sign(host, 'Open to visitors', 'Display updated.');
-  for (const name of ['Junk collector', 'Mooring winch', 'Hull patch kit']) await display(host, name);
+  for (const name of ['Junk collector', 'Mooring winch', purchaseLabel]) await display(host, name);
   await shot(host, proof, '10-individual-display');
   await refresh(guest);
   await tab(guest, 'Warehouse').click();
@@ -303,18 +310,22 @@ async function list(host: Page, item: string, value: string, timed = false) {
 }
 
 async function purchase(host: Page, guest: Page, proof: TestInfo) {
-  await list(host, 'Hull patch kit', '0.5');
+  await list(host, purchaseLabel, '0.5');
   await refresh(guest);
   await main(guest, 'Auctions').click();
-  await click(card(guest, 'Hull patch kit'), 'Buy now');
+  if (planTrade) {
+    await expect(card(guest, purchaseLabel)).toContainText('Single use · One cargo space');
+    await shot(guest, proof, '11-plan-listing');
+  }
+  await click(card(guest, purchaseLabel), 'Buy now');
   await order(guest, 'Review purchase', 'Buy now', 'Purchase settled.');
   await expect(text(port(guest), '1.5 T')).toBeVisible();
-  await click(card(guest, 'Hull patch kit'), 'Collect');
+  await click(card(guest, purchaseLabel), 'Collect');
   await expect(button(dialog(guest), 'Review collection')).toBeDisabled();
   await expect(dialog(guest).getByRole('status')).toContainText('no room for this delivery');
   await shot(guest, proof, '12-protected-pickup');
   await guest.keyboard.press('Escape');
-  await expect(card(guest, 'Hull patch kit')).toBeVisible();
+  await expect(card(guest, purchaseLabel)).toBeVisible();
   await refresh(host);
   await main(host, 'Claims').click();
   await collect(host, 'Sale proceeds', '0.25');
@@ -348,8 +359,9 @@ async function seal(host: Page, guest: Page, proof: TestInfo) {
   await shot(host, proof, '15-committed-sale');
   await guest.bringToFront();
   await main(guest, 'Claims').click();
-  await collect(guest, 'Hull patch kit');
-  await expect(text(port(guest), 'Hull patch kit')).toBeVisible();
+  await collect(guest, purchaseLabel);
+  await expect(text(port(guest), purchaseLabel)).toBeVisible();
+  if (planTrade) await shot(guest, proof, '15-plan-hold');
 }
 
 async function returnForOre(host: Page, guest: Page, key: string, label: string) {
@@ -388,14 +400,14 @@ async function tradeDuringSale(host: Page, guest: Page, proof: TestInfo) {
   await sign(guest, 'Confirm swap', 'Swap settled.');
   await expect(text(port(guest), 'Carbon')).toBeVisible();
   await expect(text(port(guest), 'Ore')).toHaveCount(0);
-  await returnForOre(host, guest, 'hull_patch_kit', 'Hull patch kit');
+  await returnForOre(host, guest, purchaseKey, purchaseLabel);
   await host.bringToFront();
   await tab(host, 'Warehouse').click();
-  await display(host, 'Hull patch kit');
+  await display(host, purchaseLabel);
   await main(host, 'Auctions').click();
   await tab(host, 'Sell an asset').click();
-  await expect(button(card(host, 'Hull patch kit'), 'List an asset')).toBeDisabled();
-  await expect(card(host, 'Hull patch kit')).toContainText('Relisting opens');
+  await expect(button(card(host, purchaseLabel), 'List an asset')).toBeDisabled();
+  await expect(card(host, purchaseLabel)).toContainText('Relisting opens');
   await shot(host, proof, '17-same-item-cooldown');
   await returnForOre(host, guest, 'junk_collector', 'Junk collector');
   await expect(text(port(guest), '0.5 T')).toBeVisible();
@@ -476,7 +488,7 @@ test('Zemi trades with a freighter and settles the auction under its original te
     });
   }
   try {
-    await login(host, 'exchange-176@atg.local');
+    await login(host, 'exchange-176@atg.local', planTrade ? proof : undefined);
     await readRules(host, proof);
     await login(guest, 'freight-87@atg.local');
     await visit(guest, proof);

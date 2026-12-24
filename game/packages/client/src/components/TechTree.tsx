@@ -1,14 +1,17 @@
+import { PlanReader } from '../plans/PlanReader';
+import { currentPlan, pressCopy, acceptsSurface, type PlanLanguage } from '../plans/designs';
+/** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
 /** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §1–3 | docs/GAME_BOOK.md §10/§18/§19.3 | docs/DESIGN_GUIDE.md §3.2/§5.1/§13 | docs/SCHEMA.md §076 | docs/DAT.md §14.8 | docs/DESIGN_SYSTEM_APP.md §14.23 | docs/MANUAL_PLAN.md §10.2 */
-import {isProgramme} from '@atg/shared'
-import {Ledger} from '../engineering/ResearchDelivery'
-import {projectData} from '../engineering/projects'
+import { isProgramme } from '@atg/shared';
+import { Ledger } from '../engineering/ResearchDelivery';
+import { projectData } from '../engineering/projects';
 /** @spec docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.6–§14.7 | docs/OVERHAUL.md §O6.7 | docs/MANUAL_PLAN.md §6 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.7 | docs/MASTER_PLAN.md §W7 | docs/COMBAT.md §6 | docs/DESIGN_GUIDE.md §5 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–8 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 import { ColonyGrant } from './ColonyGrant';
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §5 | docs/DESIGN_GUIDE.md §5.1 | docs/DESIGN_SYSTEM.md §6 | docs/DESIGN_SYSTEM_APP.md §5 | docs/MANUAL_PLAN.md §5. */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P2 “Tech tree runtime”; docs/GAME_BOOK.md §18; docs/DESIGN_GUIDE.md §5. */
-import { useMemo, useState } from 'react';
+import { useEffect, useRef, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   Ban,
@@ -24,7 +27,10 @@ import {
   X,
 } from 'lucide-react';
 import {
-  ALL_TECH_KEYS,CLIMATE_CRYSTAL,RESOURCES,type ResourceId,
+  ALL_TECH_KEYS,
+  CLIMATE_CRYSTAL,
+  RESOURCES,
+  type ResourceId,
   BUILDINGS,
   discountedUnlockCost,
   TECH_NODES,
@@ -59,10 +65,7 @@ const GRAPH_PAD_TOP = 64;
 const GRAPH_PAD_BOTTOM = 18;
 const TIER_COUNT = 6;
 
-const STATE_COPY: Record<
-  TechState,
-  { short: string; title: string; description: string }
-> = {
+const STATE_COPY: Record<TechState, { short: string; title: string; description: string }> = {
   unlocked: {
     short: 'Unlocked',
     title: 'Permanent Knowledge',
@@ -86,12 +89,12 @@ const STATE_COPY: Record<
   'governance-blocked': {
     short: 'Governance',
     title: 'Governance Conflict',
-    description: 'This world\'s effective political mask denies the protocol.',
+    description: "This world's effective political mask denies the protocol.",
   },
   'dna-absent': {
     short: 'No DNA',
     title: 'Absent From World DNA',
-    description: 'This branch does not exist in this planet\'s deterministic technology DNA.',
+    description: "This branch does not exist in this planet's deterministic technology DNA.",
   },
 };
 
@@ -142,23 +145,19 @@ function ownedResource(planet: PlanetDetail, resource: string): number {
 }
 
 function canPay(planet: PlanetDetail, node: TechNodeKey): boolean {
-  return Object.entries(discountedUnlockCost(TECH_NODES[node].unlockCost, planet.tech.researchCostFactor)).every(
-    ([resource, amount]) => ownedResource(planet, resource) >= (amount ?? 0),
-  );
+  return Object.entries(
+    discountedUnlockCost(TECH_NODES[node].unlockCost, planet.tech.researchCostFactor),
+  ).every(([resource, amount]) => ownedResource(planet, resource) >= (amount ?? 0));
 }
 
 function nodeState(planet: PlanetDetail, key: TechNodeKey): TechState {
   if (!planet.tech.available.includes(key)) return 'dna-absent';
   if (planet.tech.unlocked.includes(key)) return 'unlocked';
   if (!planet.tech.maskAllowed.includes(key)) return 'governance-blocked';
-  if (
-    TECH_NODES[key].prerequisites.some(
-      (prerequisite) => !planet.tech.unlocked.includes(prerequisite),
-    )
-  ) {
+  if (TECH_NODES[key].prerequisites.some((prerequisite) => !planet.tech.unlocked.includes(prerequisite))) {
     return 'prereq-blocked';
   }
-  if(isProgramme(key))return projectData(planet,key).blocked?'resource-blocked':'unlockable';
+  if (isProgramme(key)) return projectData(planet, key).blocked ? 'resource-blocked' : 'unlockable';
   return canPay(planet, key) ? 'unlockable' : 'resource-blocked';
 }
 
@@ -198,11 +197,15 @@ function actionLabel(state: TechState, unlocking: boolean): string {
 
 export function TechTree({
   planet,
+  lang = 'en',
+  readPlan,
   onUnlock,
   onClose,
 }: {
   planet: PlanetDetail;
   onUnlock: (node: TechNodeKey) => Promise<void> | void;
+  lang?: PlanLanguage;
+  readPlan?: (node: TechNodeKey) => Promise<void>;
   onClose: () => void;
 }) {
   const dialogRef = useDialogFocus(onClose);
@@ -212,6 +215,10 @@ export function TechTree({
   );
   const [selectedKey, setSelectedKey] = useState<TechNodeKey>(() => {
     return (
+      ALL_TECH_KEYS.find(
+        (key) =>
+          !!currentPlan(planet, key) && ['unlockable', 'resource-blocked'].includes(states.get(key) ?? ''),
+      ) ??
       ALL_TECH_KEYS.find((key) => states.get(key) === 'unlockable') ??
       planet.tech.unlocked.at(-1) ??
       planet.tech.available[0] ??
@@ -221,6 +228,20 @@ export function TechTree({
   const [unlocking, setUnlocking] = useState<TechNodeKey | null>(null);
   const [message, setMessage] = useState<string | null>(null);
 
+  const copy = pressCopy[lang];
+  const selectedPlan = currentPlan(planet, selectedKey);
+  const mapView = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    // Scroll only the map. A jump to a paid design must not move
+    // the operator's focus from the reader or shift the whole window.
+    const view = mapView.current;
+    const pos = POSITION_BY_KEY.get(selectedKey);
+    if (!view || !pos) return;
+    if (pos.y < view.scrollTop || pos.y + NODE_HEIGHT > view.scrollTop + view.clientHeight)
+      view.scrollTop = pos.y - (view.clientHeight - NODE_HEIGHT) / 2;
+    if (pos.x < view.scrollLeft || pos.x + NODE_WIDTH > view.scrollLeft + view.clientWidth)
+      view.scrollLeft = pos.x - (view.clientWidth - NODE_WIDTH) / 2;
+  }, [selectedKey]);
   const selectedNode = TECH_NODES[selectedKey];
   const selectedState = states.get(selectedKey) ?? 'dna-absent';
   const selectedChildren = CHILDREN_BY_KEY.get(selectedKey) ?? [];
@@ -229,9 +250,7 @@ export function TechTree({
     ...selectedNode.prerequisites,
     ...selectedChildren,
   ]);
-  const unlockedCount = ALL_TECH_KEYS.filter(
-    (key) => states.get(key) === 'unlocked',
-  ).length;
+  const unlockedCount = ALL_TECH_KEYS.filter((key) => states.get(key) === 'unlocked').length;
   const dnaCount = planet.tech.available.length;
 
   const submitUnlock = async () => {
@@ -251,7 +270,7 @@ export function TechTree({
       setMessage(
         error instanceof Error
           ? error.message
-          : 'The unlock command was refused. Review this world\'s requirements.',
+          : "The unlock command was refused. Review this world's requirements.",
       );
     } finally {
       setUnlocking(null);
@@ -276,9 +295,7 @@ export function TechTree({
             <div>
               <span className="tech-tree-eyebrow">Research Vault / {planet.name}</span>
               <h2 id="tech-tree-title">Technology Constellation</h2>
-              <p>
-                A deterministic map of this world’s knowledge, politics and unrealized branches.
-              </p>
+              <p>A deterministic map of this world’s knowledge, politics and unrealized branches.</p>
             </div>
           </div>
 
@@ -324,11 +341,8 @@ export function TechTree({
               </ul>
             </div>
 
-            <div className="tech-tree-map__viewport">
-              <div
-                className="tech-tree-canvas"
-                style={{ width: GRAPH_WIDTH, height: GRAPH_HEIGHT }}
-              >
+            <div ref={mapView} className="tech-tree-map__viewport">
+              <div className="tech-tree-canvas" style={{ width: GRAPH_WIDTH, height: GRAPH_HEIGHT }}>
                 {Array.from({ length: TIER_COUNT }, (_, tier) => {
                   const x = POSITION_BY_KEY.get(
                     ALL_TECH_KEYS.find((key) => TECH_NODES[key].tier === tier)!,
@@ -380,8 +394,7 @@ export function TechTree({
                       const endX = child.x;
                       const endY = child.y + NODE_HEIGHT / 2;
                       const bend = Math.max(28, (endX - startX) * 0.46);
-                      const isRelated =
-                        selectedKey === childKey || selectedKey === parentKey;
+                      const isRelated = selectedKey === childKey || selectedKey === parentKey;
                       const isEnergized = planet.tech.unlocked.includes(parentKey);
                       return (
                         <path
@@ -414,7 +427,7 @@ export function TechTree({
                         setMessage(null);
                       }}
                       aria-pressed={selectedKey === key}
-                      aria-label={`${displayName(key)}, tier ${node.tier}, ${STATE_COPY[state].short}`}
+                      aria-label={`${displayName(key)}, tier ${node.tier}, ${currentPlan(planet, key) ? copy.available : STATE_COPY[state].short}`}
                     >
                       <span className="tech-tree-node__glyph" aria-hidden="true">
                         <NodeGlyph kind={node.kind} />
@@ -422,7 +435,8 @@ export function TechTree({
                       <span className="tech-tree-node__copy">
                         <strong>{displayName(key)}</strong>
                         <span>
-                          T{node.tier} · {STATE_COPY[state].short}
+                          T{node.tier} ·{' '}
+                          {currentPlan(planet, key) ? copy.available : STATE_COPY[state].short}
                         </span>
                       </span>
                       <span className="tech-tree-node__state" aria-hidden="true">
@@ -448,13 +462,57 @@ export function TechTree({
               </div>
             </header>
 
+            {selectedPlan && readPlan && (
+              <PlanReader
+                language={lang}
+                key={selectedKey}
+                {...selectedPlan}
+                title={displayName(selectedKey)}
+                reason={
+                  !acceptsSurface(planet, selectedPlan.design)
+                    ? copy.invalid
+                    : unlocking
+                      ? copy.working
+                      : selectedState === 'unlockable' || selectedState === 'resource-blocked'
+                        ? undefined
+                        : STATE_COPY[selectedState].description
+                }
+                onRead={async () => {
+                  setUnlocking(selectedKey);
+                  setMessage(null);
+                  try {
+                    await readPlan(selectedKey);
+                    setMessage(displayName(selectedKey) + ' · ' + STATE_COPY.unlocked.title);
+                  } finally {
+                    setUnlocking(null);
+                  }
+                }}
+              />
+            )}
             <section className="tech-dossier__status" data-state={selectedState}>
               <StateGlyph state={selectedState} />
               <div>
-                {isProgramme(selectedKey)&&selectedState==='unlockable'?<><strong>Research contributions</strong>
-                <p>Choose the materials to spend now. You can pay in stages.</p></>:
-                isProgramme(selectedKey)&&selectedState==='resource-blocked'?<><strong>Climate limit</strong><p>No further improvement on this world.</p></>:
-                <><strong>{STATE_COPY[selectedState].title}</strong><p>{STATE_COPY[selectedState].description}</p></>}
+                {selectedPlan && selectedState === 'resource-blocked' ? (
+                  <>
+                    <strong>{copy.stockOnly}</strong>
+                    <p>{copy.alternative}</p>
+                  </>
+                ) : isProgramme(selectedKey) && selectedState === 'unlockable' ? (
+                  <>
+                    <strong>Research contributions</strong>
+                    <p>Choose the materials to spend now. You can pay in stages.</p>
+                  </>
+                ) : isProgramme(selectedKey) && selectedState === 'resource-blocked' ? (
+                  <>
+                    <strong>Climate limit</strong>
+                    <p>No further improvement on this world.</p>
+                  </>
+                ) : (
+                  <>
+                    <strong>{STATE_COPY[selectedState].title}</strong>
+                    <p>{STATE_COPY[selectedState].description}</p>
+                  </>
+                )}
               </div>
             </section>
 
@@ -495,7 +553,11 @@ export function TechTree({
                           setMessage(null);
                         }}
                       >
-                        {satisfied ? <Check size={12} aria-hidden /> : <LockKeyhole size={12} aria-hidden />}
+                        {satisfied ? (
+                          <Check size={12} aria-hidden />
+                        ) : (
+                          <LockKeyhole size={12} aria-hidden />
+                        )}
                         <span>{displayName(key)}</span>
                       </button>
                     );
@@ -504,31 +566,39 @@ export function TechTree({
               )}
             </section>
 
-            {isProgramme(selectedKey)?(selectedState!=='unlocked'&&<Ledger world={planet} node={selectedKey}/>):<section className="tech-dossier__section">
-              <span className="tech-dossier__label">
-                Unlock Cost
-                {(planet.tech.researchCostFactor ?? 1) < 1 &&
-                  ` · ${NUMBER.format(100 * (1 - (planet.tech.researchCostFactor ?? 1)))}% saved`}
-              </span>
-              <div className="tech-dossier__costs">
-                {Object.entries(discountedUnlockCost(selectedNode.unlockCost, planet.tech.researchCostFactor)).map(([resource, amount]) => {
-                  const owned = ownedResource(planet, resource);
-                  const required = amount ?? 0;
-                  const enough = owned >= required;
-                  return (
-                    <div key={resource} data-enough={enough || undefined}>
-                      <span>{resolvedResource(resource, planet).replace(/_/g, ' ')}</span>
-                      <strong>
-                        {NUMBER.format(owned)} / {NUMBER.format(required)}
-                      </strong>
-                      {enough ? <Check size={12} aria-hidden /> : <Coins size={12} aria-hidden />}
-                    </div>
-                  );
-                })}
-              </div>
-            </section>}
+            {isProgramme(selectedKey) ? (
+              selectedState !== 'unlocked' && <Ledger world={planet} node={selectedKey} />
+            ) : (
+              <section className="tech-dossier__section">
+                <span className="tech-dossier__label">
+                  Unlock Cost
+                  {(planet.tech.researchCostFactor ?? 1) < 1 &&
+                    ` · ${NUMBER.format(100 * (1 - (planet.tech.researchCostFactor ?? 1)))}% saved`}
+                </span>
+                <div className="tech-dossier__costs">
+                  {Object.entries(
+                    discountedUnlockCost(selectedNode.unlockCost, planet.tech.researchCostFactor),
+                  ).map(([resource, amount]) => {
+                    const owned = ownedResource(planet, resource);
+                    const required = amount ?? 0;
+                    const enough = owned >= required;
+                    return (
+                      <div key={resource} data-enough={enough || undefined}>
+                        <span>{resolvedResource(resource, planet).replace(/_/g, ' ')}</span>
+                        <strong>
+                          {NUMBER.format(owned)} / {NUMBER.format(required)}
+                        </strong>
+                        {enough ? <Check size={12} aria-hidden /> : <Coins size={12} aria-hidden />}
+                      </div>
+                    );
+                  })}
+                </div>
+              </section>
+            )}
 
-            {['spaceport','colony_program'].includes(selectedKey)&&<ColonyGrant quote={planet.colony}/>}
+            {['spaceport', 'colony_program'].includes(selectedKey) && (
+              <ColonyGrant quote={planet.colony} />
+            )}
             {selectedNode.kind === 'building' && (
               <section className="tech-dossier__section">
                 <span className="tech-dossier__label">After Unlock</span>
@@ -537,7 +607,10 @@ export function TechTree({
                     <dt>Placement cost</dt>
                     <dd>
                       {Object.entries(BUILDINGS[selectedKey as keyof typeof BUILDINGS].placementCost)
-                        .map(([resource, amount]) => `${amount} ${resource==='crystal_any'?RESOURCES[resolvedResource(resource,planet) as ResourceId]?.name:resource.replace(/_/g,' ')}`)
+                        .map(
+                          ([resource, amount]) =>
+                            `${amount} ${resource === 'crystal_any' ? RESOURCES[resolvedResource(resource, planet) as ResourceId]?.name : resource.replace(/_/g, ' ')}`,
+                        )
                         .join(' · ')}
                     </dd>
                   </div>
@@ -588,7 +661,15 @@ export function TechTree({
                 onClick={() => void submitUnlock()}
               >
                 <Sparkles size={15} aria-hidden />
-                {isProgramme(selectedKey)&&selectedState==='unlockable'?'Review funding':isProgramme(selectedKey)&&selectedState==='resource-blocked'?'Climate limit':actionLabel(selectedState, unlocking === selectedKey)}
+                {selectedPlan && selectedState === 'resource-blocked'
+                  ? copy.short
+                  : selectedPlan && selectedState === 'unlockable' && unlocking !== selectedKey
+                    ? copy.stockOnly
+                    : isProgramme(selectedKey) && selectedState === 'unlockable'
+                      ? 'Review funding'
+                      : isProgramme(selectedKey) && selectedState === 'resource-blocked'
+                        ? 'Climate limit'
+                        : actionLabel(selectedState, unlocking === selectedKey)}
               </button>
             </div>
           </aside>

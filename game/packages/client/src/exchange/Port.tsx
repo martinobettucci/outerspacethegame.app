@@ -1,8 +1,9 @@
+/** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §3/§5/§9–10 | docs/COMBAT.md §9 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §5/§6 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1–§6 | docs/DESIGN_GUIDE.md §6, §11, §18 | docs/DESIGN_SYSTEM.md §6–§9 | docs/DESIGN_SYSTEM_APP.md §5, §5.1, §7–§9, §14 | docs/MANUAL_PLAN.md §5–§6 */
 import { useState } from 'react';
 import { ArrowDownUp, Boxes, ListChecks, ChevronRight, CircleDot, Crosshair, Orbit, RefreshCw, Ship, Warehouse } from 'lucide-react';
-import { ALL_RESOURCE_IDS, validExchangeQuantity, type ExchangeParcel, type ExchangeShip,
+import { GEAR, ALL_RESOURCE_IDS, validExchangeQuantity, type ExchangeParcel, type ExchangeShip,
   type ResourceId } from '@atg/shared';
 import { api } from '../api';
 import { ItemIcon, ResourceIcon } from '../components/InventoryVisuals';
@@ -72,7 +73,7 @@ function HoldTransfer({ ship }: { ship: ExchangeShip }) {
           <select value={active} onChange={(e) => setSelection(e.target.value)}>
             {resources.map((r) => <option key={r} value={r}>{resourceName(r)} · {tonnes(source[r]!)}</option>)}
             {[...new Set(items)].map((item) =>
-              <option key={item} value={`item/${item}`}>{pretty(item)} · {t.gear}</option>)}
+              <option key={item} value={`item/${item}`}>{pretty(item)} · {GEAR[item]?.design?t.buildingPlan:t.gear}</option>)}
           </select>
         </span>
       </label>

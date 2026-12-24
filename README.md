@@ -284,6 +284,17 @@ asset leaves the development universe.
   the two workshop estimates, docks and unloads through Fleet,
   pays for research and construction, signs in again and checks
   the working mine.
+* For a first settlement using a printed design, prepare another
+ fresh `gate supply` proof. Keep the convoy settings above and add
+ `ATG_PRINT_PLAN=1` to the `landfall.play.ts` run. The player
+ prints one mine design at the port, loads it with 8 T of ore,
+ confirms the study in Technology DNA after delivery and pays for
+ placement. For the sale and return, use a fresh `commerce` opening
+ at ×1440 with `ATG_PLAN_TRADE=1` on `commerce.play.ts`. This replaces
+ the first buy-now repair kit with a freshly printed plan. The
+ ordinary two-player settlement, pickup, resale lock and relog
+ checks remain. No proof flag changes prices, authorizes a surface
+ or creates a finished item.
 * For a private, read-only reconciliation of simulated charter grants
   on the same local demonstration database, use
   `pnpm --filter @atg/server exec tsx src/db/measureCampaign.ts grants`.

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
 import { TicketFooter } from './Machining';
 import type {ItemTicket} from '@atg/shared';
 /** @spec docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.6–§14.7 | docs/OVERHAUL.md §O6.7 | docs/MANUAL_PLAN.md §6 */
@@ -201,7 +202,7 @@ export function WarehouseModal({
                 <ObjectStage name={displayKey(selectedItem)} stockKey={selectedItem}/>
                 <h3>{displayKey(selectedItem)} × {held?.count}</h3>
                 <dl>
-                  <div><dt>Class</dt><dd>{selected.kind}</dd></div>
+                  <div><dt>Class</dt><dd>{selected.design?'Building plan':selected.kind}</dd></div>
                   <div><dt>Slot family</dt><dd>{selected.slot}</dd></div>
                   <div><dt>Fabricator</dt><dd>{displayKey(selected.fabricator)}</dd></div>
                   {selected.freightOnly?<div><dt>Use</dt><dd>Freight</dd></div>:
@@ -213,7 +214,7 @@ export function WarehouseModal({
                   {selectedItem===COLONIZER_ITEM_KEY&&!colony?<p>Consult the spaceport on the producing world.</p>:
                   <ResourceCost cost={selectedItem===COLONIZER_ITEM_KEY&&colony?colony.cost:selected.fabricationCost} size={21}/>}
                 </div>
-                {onDisassemble && selectedItem!==COLONIZER_ITEM_KEY && (
+                {onDisassemble && !selected.design && selectedItem!==COLONIZER_ITEM_KEY && (
                   <button
                     type="button"
                     className="ls-button ls-button--danger ls-button--block"

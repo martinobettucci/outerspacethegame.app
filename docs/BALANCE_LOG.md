@@ -1414,3 +1414,36 @@ Almim's mine opened at 34 workers and 4.99 t/day. In the first
 local sample the remaining water and food measured 0.62462 t each.
 A second cargo or local industry is essential. The ore journey
 tests construction, not a steady-state economy.
+
+### Round 24 · One plan or a second load of ore
+
+O5.6a, OPTIONAL_SERVICES §6. Keep the 15 T print charge equal to
+the mine's full research bill. At both ×1 and ×3600, the production
+table, actual container function and analytical comparison agree.
+On an empty, eligible surface, ordinary research and placement use
+23 ore spaces. A source paying 15 still needs 8 at the destination,
+plus one space for the copy. This frees 14 spaces. There is no
+creation of raw material or saleable scrap.
+
+| Standard hold | Ore alone | One design and 8 T | Loads saved |
+| --- | ---: | ---: | ---: |
+| Cargo S · 3 spaces | 8 | 3 | 5 |
+| Cargo M · 6 spaces | 4 | 2 | 2 |
+| Cargo L · 24 spaces | 1 | 1 | 0 |
+
+These are lower bounds on outbound loads with no other cargo, not
+promises of a viable route. Each ship still needs range, food,
+water, oxygen and pilot cover. The analytical model includes a
+separate configurable cost per trip. This table uses only its slot
+and ore totals. The capacity examples with alternative tonnage
+and printing discount in the sensitivity suite are hypothetical.
+The live port charges the full bill. A scientific discount at
+the receiving colony can make local payment cheaper.
+
+The result changes with the destination's inventory. With 23 T
+on hand, local acquisition uses no trip. Two prior live L deliveries
+paid for 23 T in a single outbound journey. The new Orshm and
+Nuxa deliveries used the same hull and just nine spaces. Neither
+needed a second ore debit for the research. Keep one slot per
+design for now. Consider the relative advantage on extremely
+long, low-capacity routes when testing convoy logistics.

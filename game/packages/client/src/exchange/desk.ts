@@ -1,6 +1,7 @@
+/** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1–§6 | docs/DESIGN_GUIDE.md §6, §11, §18 | docs/DESIGN_SYSTEM.md §6–§9 | docs/DESIGN_SYSTEM_APP.md §5, §5.1, §7–§9, §14 | docs/MANUAL_PLAN.md §5–§6 */
 import { createContext, useContext, type ReactNode } from 'react';
-import { RESOURCES, containersUsedTotal, exchangeDeadline, type ExchangeBoard, type ExchangeParcel, type ExchangePort,
+import { GEAR, RESOURCES, containersUsedTotal, exchangeDeadline, type ExchangeBoard, type ExchangeParcel, type ExchangePort,
   type ExchangeShip, type ResourceId } from '@atg/shared';
 import { call } from '../api';
 import { exchangeText as t } from './en';
@@ -59,7 +60,11 @@ export const number = (n: number) => !Number.isFinite(n) ? '—'
   : n !== 0 && Math.abs(n) < 0.000001 ? n.toExponential(3) : decimal.format(n);
 export const tonnes = (n: number) => `${number(n)} T`;
 export const date = (value: string) => instant.format(new Date(value));
-export const pretty = (key: string) => key.replaceAll('_', ' ').replace(/^./, (c) => c.toUpperCase());
+const label = (key: string) => key.replaceAll('_', ' ').replace(/^./, (c) => c.toUpperCase());
+export const pretty = (key: string) => {
+  const design=GEAR[key]?.design;
+  return design ? t.planName(label(design)) : label(key);
+};
 export const resourceName = (key: string) => RESOURCES[key as ResourceId]?.name ?? pretty(key);
 export function parcelName(parcel: ExchangeParcel) {
   if (parcel.kind === 'resource') return `${tonnes(parcel.tons)} ${resourceName(parcel.key)}`;

@@ -1,4 +1,6 @@
+/** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
 /** @spec docs/BACKLOG.md#O5-5b | docs/OPTIONAL_SERVICES.md §5.4 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.39 | docs/MANUAL_PLAN.md §10.18 */
+import { pressCopy } from '../plans/designs';
 import { useId, useState } from 'react';
 import './firstManifest.css';
 
@@ -16,6 +18,7 @@ export interface ManifestEntry {
 }
 
 export interface ManifestObjective {
+  readonly printed?: boolean;
   readonly id: string;
   readonly label: string;
   /** URL of the building miniature. */
@@ -241,7 +244,7 @@ export function FirstManifest({ lang, objectives, onResearch, onFleet }: FirstMa
       <header className="first-manifest__header">
         <span className="first-manifest__led" aria-hidden="true" />
         <h2 id={headingId} className="first-manifest__heading">
-          {text.heading[state]}
+          {selected?.printed ? pressCopy[lang].study : text.heading[state]}
         </h2>
         <ManifestActions lang={lang} onResearch={onResearch} onFleet={onFleet} />
       </header>

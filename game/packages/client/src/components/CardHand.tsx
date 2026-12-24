@@ -1,7 +1,9 @@
+/** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
 /** @spec docs/BACKLOG.md#O5-5b | docs/OPTIONAL_SERVICES.md §5.4 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.39 | docs/MANUAL_PLAN.md §10.18 */
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
 /** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §4 | docs/DAT.md §14.9 | docs/DESIGN_SYSTEM_APP.md §14.24 | docs/MANUAL_PLAN.md §10.2 */
 /** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §1–3 | docs/GAME_BOOK.md §10/§18/§19.3 | docs/DESIGN_GUIDE.md §3.2/§5.1/§13 | docs/SCHEMA.md §076 | docs/DAT.md §14.8 | docs/DESIGN_SYSTEM_APP.md §14.23 | docs/MANUAL_PLAN.md §10.2 */
+import {acceptsSurface} from '../plans/designs'
 import {FirstManifest} from './FirstManifest';
 import {isProgramme} from '@atg/shared'
 import {projectData} from '../engineering/projects'
@@ -135,7 +137,7 @@ export function computeCardStates(planet: PlanetDetail): CardState[] {
 /** The hand and the readout share the same political and DNA checks.
  * Only material deficits cross over to the readout. */
 function legalSurface(planet: PlanetDetail, key: BuildingKey) {
-  return !planet.civil?.artificial||!['mine','crystal_extractor','terraformer'].includes(key);
+  return acceptsSurface(planet,key)
 }
 
 export function firstFreight(planet: PlanetDetail, cards=computeCardStates(planet)) {
@@ -147,14 +149,15 @@ export function firstFreight(planet: PlanetDetail, cards=computeCardStates(plane
      && !isProgramme(key) && (!d.maxInstances||planet.buildings.filter(b=>b.key===key).length<d.maxInstances)
  }).map(card=>{
    const id=card.key;
-   const research=resolveCost(card.cost,planet.climate);
+   const printed=(planet.tech.plans?.[id]??0)>0
+   const research=resolveCost(printed?{}:card.cost,planet.climate);
    const construction=resolveCost(BUILDINGS[id].placementCost,planet.climate);
    const materials=new Set([...Object.keys(research),...Object.keys(construction)] as ResourceId[]);
    const entries=[...materials].map(key=>({
      key, label:RESOURCES[key]?.name??key.replace(/_/g,' '),
      research:research[key]??0,placement:construction[key]??0,available:planet.stock[key]?.amount??0
    }));
-   return {id,label:id[0]!.toUpperCase()+id.slice(1).replace(/_/g,' '),image:'/generated/models/building-'+id+'-1.webp',entries};
+   return {id,printed,label:id[0]!.toUpperCase()+id.slice(1).replace(/_/g,' '),image:'/generated/models/building-'+id+'-1.webp',entries};
  }).sort((a,b)=>Number(b.id==='mine')-Number(a.id==='mine')||BUILDINGS[a.id].tier-BUILDINGS[b.id].tier);
 }
 

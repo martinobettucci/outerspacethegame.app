@@ -1,3 +1,7 @@
+/** @verifies docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
+/** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
+import { printMine } from './printMine';
+const printed = process.env.ATG_PRINT_PLAN === '1';
 /** @verifies docs/BACKLOG.md#O5-5b | docs/OPTIONAL_SERVICES.md §5.4 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.39 | docs/MANUAL_PLAN.md §10.18 */
 /** @spec docs/BACKLOG.md#O5-5b | docs/OPTIONAL_SERVICES.md §5.4 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.39 | docs/MANUAL_PLAN.md §10.18 */
 /** @verifies docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
@@ -46,6 +50,7 @@ test('Deliver settlers and stores to a charter and bring the transport home', as
   };
   await page.goto('/');
   await login();
+  if (printed) await printMine(page, info);
   await key('r');
   const office = page.getByRole('region', { name: 'Planetary registry' });
   const rows = office.locator('.rg-roll button');
@@ -155,15 +160,30 @@ test('Deliver settlers and stores to a charter and bring the transport home', as
     helm = page.getByRole('complementary', { name: /Freightline/i });
     hold = helm.getByRole('region', { name: 'Cargo hold' });
     await expect(helm.locator('.helm-signal')).toContainText(/docked/i);
+    if (printed) {
+      if (direction === 'Load') {
+        const items = hold.getByRole('combobox', { name: 'Load item' });
+        await items.click();
+        await page.keyboard.type('plan mine');
+        await key('Enter');
+        await expect(items).toHaveValue('plan_mine');
+        await button('Load item', hold).click();
+        await expect(hold).toContainText(/Item hold\s*:\s*plan mine/);
+      } else {
+        await expect(hold).toContainText(/Item hold\s*:\s*plan mine/);
+        await button('Unload first item', hold).click();
+        await expect(hold).not.toContainText('Item hold');
+      }
+    }
     const field = hold.getByRole('spinbutton', { name: 'Tons' });
     await field.click();
     await key('Control+a');
-    await page.keyboard.type('23');
-    await move('ore', direction, 23);
+    await page.keyboard.type(printed ? '8' : '23');
+    await move('ore', direction, printed ? 8 : 23);
     if (direction === 'Load') {
       await shot('01-ore');
       await plot(destination, '01-delivery');
-      await expect(hold).toContainText('ore · 23.0 T');
+      await expect(hold).toContainText(printed ? 'ore · 8.0 T' : 'ore · 23.0 T');
       await shot('01-berthed');
     } else await expect(hold).toContainText('Hold empty');
   };
@@ -277,6 +297,29 @@ test('Deliver settlers and stores to a charter and bring the transport home', as
     await shot('12-offloaded');
     await button(new RegExp(destination), nav).click();
     await expect(surface).toBeVisible();
+    if (printed) {
+      await expect(manifest).toContainText('Printed plan');
+      await expect(row.locator('td')).toHaveText(['8', '0', '8', '0 t']);
+      await shot('12-orbit-copy');
+      await button('Technology DNA', manifest).click();
+      const reader = page.locator('.plan-reader');
+      const selected = page.locator('.tech-tree-node[data-selected]');
+      await expect(selected).toBeInViewport({ ratio: 0.96 });
+      await expect(selected).toHaveAccessibleName(/Mine, tier 0, Plan held/i);
+      await expect(page.locator('.tech-dossier__status')).toContainText('Research with materials');
+      const review = button('Review plan', reader);
+      await review.click();
+      await expect(button('Use one plan', reader)).toBeVisible();
+      await key('Escape');
+      await expect(review).toBeVisible();
+      await review.click();
+      await button('Use one plan', reader).hover();
+      await shot('12-read');
+      await button('Use one plan', reader).click();
+      await expect(reader).toHaveCount(0);
+      await shot('12-learned');
+      await button('Close technology constellation').click();
+    }
     await expect(manifest).toHaveCount(0);
     const hand = page.locator('.ls-card-dock');
     const choose = async (name: string, action: string) => {
@@ -286,7 +329,7 @@ test('Deliver settlers and stores to a charter and bring the transport home', as
       await shot('13-' + action);
       await button(action, card).click();
     };
-    await choose('mine', 'Unlock');
+    if (!printed) await choose('mine', 'Unlock');
     await expect(hand.getByRole('article', { name: /^mine · placeable/i })).toBeVisible({ timeout: 8000 });
     await choose('mine', 'Place');
     await button(/Extract ore/i, page.getByRole('dialog'))

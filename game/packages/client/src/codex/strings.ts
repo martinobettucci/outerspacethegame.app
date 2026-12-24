@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
 /** @spec docs/BACKLOG.md#O1-31 | docs/GAME_BOOK.md §3/17 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
 /** @spec docs/BACKLOG.md#O5-5b | docs/OPTIONAL_SERVICES.md §5.4 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.39 | docs/MANUAL_PLAN.md §10.18 */
 /** @spec docs/BACKLOG.md#O2-22 | docs/FLIGHT.md §19.1 | docs/GAME_BOOK.md §8/22/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/ANIMATION.md §5.2 | docs/DESIGN_SYSTEM_APP.md §14.37 | docs/MANUAL_PLAN.md §10.16 */
@@ -133,6 +134,8 @@ export const codexEn = {
   },
   buildings: {
     title: 'Buildings',
+    press: (hours:number) => `To teach a design elsewhere, select an active spaceport and open Plan press. Choose a building known on this world. Review the materials and print one copy. The port pays the full research bill in its own local materials. Base printing time is ${hours} game hours. Check the manufacturing queue before loading. A printed plan takes one cargo space. It cannot be installed or dismantled.`,
+    reader: 'Unload the plan at the new world. Choose the matching node in Technology DNA. Review plan lets you spend one local copy instead of paying for ordinary research. Check the building name, then choose Use one plan. The design stays learned on both worlds. You still need materials and a free site to place it from your hand. Normal research leaves the plan untouched. Check political access, local terrain and prerequisites before shipment. Projects funded in stages through Review funding need their own research.',
     placement:
       'On an empty rack, select a first workshop to see the research and placement bills. Missing shows how much you still need to unload after counting local stock once. The estimate reserves nothing. Open Technology DNA for prerequisites or Fleet to choose a cargo ship. An affordable design enters the rack. Browse the rack with the pointer or the left and right arrow keys. Unlock a design, choose Place, select a production recipe when asked, then click a free parcel. You can also Tab across parcels and press Enter. Escape puts the card away. A probe pad gets its own service pier on the shore and leaves every plot available.',
     optics:

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
 /** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §2/§4 | All declarations and algorithms in this file implement: docs/MASTER_PLAN.md §W6; docs/BACKLOG.md §P3 “Ship hulls”; docs/GAME_BOOK.md §14; docs/DESIGN_GUIDE.md §8.2/§8.8. */
 /**
@@ -14,7 +15,8 @@
  * dédié des accessoires reste un approfondissement listé au MASTER_PLAN.
  */
 import { FREE_GROUND_BUFFER } from './units.js';
-import type { BuildingKey } from './buildings.js';
+import {BUILDINGS, type BuildingKey} from './buildings.js';
+import { isProgramme } from './civil.js';
 import type { CostBundle } from './resources.js';
 
 export type ItemSlot = 'accessory' | 'engine' | 'armor' | 'obs' | 'weapon' | 'fuel' | 'cargo';
@@ -44,6 +46,8 @@ export interface GearDef {
    * est refusé. Réforme colonisation anti-soft-lock (2026-07-24, GB §19.3).
    */
   freightOnly?: boolean;
+  /** Single-use plan issued from this learned node. */
+  design?: BuildingKey;
   note: string;
 }
 
@@ -91,7 +95,27 @@ function enhanced(base: GearDef): GearDef {
   };
 }
 
+export const PLAN_PRINT_HOURS=6
+export const PLAN_DESIGNS=(Object.keys(BUILDINGS) as BuildingKey[]).filter(key=>!isProgramme(key))
+export const planStockKey=(building:BuildingKey)=>'plan_'+building
+
+/** A print becomes an individual freight article when its fabrication
+ * completes. A research entry itself never leaves the originating world. */
+const transferableDesigns:Record<string,GearDef>=Object.fromEntries(
+  PLAN_DESIGNS.map(design=>{
+    const key=planStockKey(design)
+    const plate:GearDef={
+      key, design, kind:'accessory',slot:'cargo',fabricator:'spaceport',
+      freightOnly:true, fabricationCost:BUILDINGS[design].unlockCost,
+      fabricationHours:PLAN_PRINT_HOURS,installCost:{},installHours:0,
+      note:'One use in Technology DNA on an eligible world. Pay for construction separately.',
+    }
+    return [key,plate]
+  })
+)
+
 export const GEAR: Record<string, GearDef> = {
+  ...transferableDesigns,
   /**
    * Colonisateur (réforme anti-soft-lock, décision responsable 2026-07-24,
    * GB §19.3 / DG §6/§12) : l'item « terraform core » enfin réalisé. Fabriqué
