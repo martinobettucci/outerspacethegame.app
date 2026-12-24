@@ -7404,3 +7404,30 @@ but its owner can only see the status, position and world.
 Show the time to the next check on the owner's existing roster.
 Do not leak other accounts' berth data or infer eviction from the
 host's current port settings.
+
+### O1.32 · In the light of the assembly hall
+
+Lifted the inspection model above a separate mechanical plinth.
+The register, preview and full view share the same identifier.
+Geometry comes from the actual level and fit. The optical window
+adds a three-axis bearing, elevation and optical scale readout,
+local shadows, coloured fill light, HDR, an animated instrument
+ring and a physical fader. Dispose of the renderer on close.
+A fallback uses the actual family and level's catalogue picture.
+
+In an early pass the instrument failed to show the turret's level.
+The bearing strip now includes that level. The first deck also
+reflected too much light. Reduced that reflection, moved the
+resting aim lower to include the ring and repeated both trials.
+Mouse drag and wheel, cursor keys, Home, plus, minus, zoom fader
+to 300 percent and one step down, Escape and Close all exercised.
+The same records and actions were visible on return. A normal
+1,366 by 840 trial took 27.4 seconds. At 1,152 by 720 reduced
+motion gave identical frames between inputs (22.8 seconds). A
+third run with WebGL disabled showed the stills and no inert
+zoom controls (9.7 seconds). The film from the normal run has
+19.76 seconds at 25 frames per second, with 227 distinct frames.
+
+Sixteen register test files passed 596 checks. The combined
+workspace including the O2.23 watch passed type checks and build
+with 1,919 shared, 1,252 server and 3,822 client tests.

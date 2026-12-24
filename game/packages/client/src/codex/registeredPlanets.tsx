@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-32 | docs/GAME_BOOK.md §17 | docs/DESIGN_SYSTEM_APP.md §14.44 | docs/MANUAL_PLAN.md §10.23 | docs/OPTIONAL_SERVICES.md §7.4 | docs/ASSET_PIPELINE.md §10 */
 /** @spec docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
 /** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
 /** @spec docs/BACKLOG.md#O5-5b | docs/OPTIONAL_SERVICES.md §5.4 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.39 | docs/MANUAL_PLAN.md §10.18 */
@@ -98,6 +99,10 @@ function Guidelines() {
         its hold empty, passengers disembarked and orders stopped. Storing releases the crew.
         A vehicle under seal still uses a place. Its fittings, tank, life support and any
         existing damage go with it. Use Inspect seal from Fleet or Defense to return to the record.
+        On the record, choose Inspect to bring the model onto the table. Drag or use
+        the arrows to turn and tilt. Use the wheel, the fader or the plus and minus
+        keys to zoom. Home resets the view. Escape returns to the same record.
+        The flat preview is available without 3D. Neither view changes the order.
       </p>
       <p>
         Personnel lists officers without a post. Their contracts stay with the account.
@@ -109,7 +114,9 @@ function Guidelines() {
         vehicles. A personal handover also needs a visit to one of the owner's ports.
         Open Fleet and pick the warehoused ship by its serial. Use Crew manifest to
         assign the pilot, then Command ship and Retrieve. The new owner needs a
-        spare dock and the usual launch time. In Defense, choose Garrison and
+        spare dock and the usual launch time. While Redeploying is shown the vessel
+        remains in storage. Once Docked, check the guest time before leaving it in port.
+        In Defense, choose Garrison and
         the host world. Select the reserved unit and Load it into your docked carrier.
         Check Carriers to see the loaded vehicle. Owning a unit does not grant deployment
         rights at the visitor's port.

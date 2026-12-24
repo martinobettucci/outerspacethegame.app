@@ -1,0 +1,285 @@
+/** @spec docs/BACKLOG.md#O1-32 | docs/GAME_BOOK.md §17 | docs/DESIGN_SYSTEM_APP.md §14.44 | docs/MANUAL_PLAN.md §10.23 | docs/OPTIONAL_SERVICES.md §7.4 | docs/ASSET_PIPELINE.md §10 */
+.oi-curtain {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  z-index: 14000;
+  background: #02070cd8;
+  backdrop-filter: blur(4px);
+  color: #e4f4f6;
+  overscroll-behavior: contain;
+}
+.oi-shell {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 8px;
+  isolation: isolate;
+  width: min(1080px, 96vw);
+  height: min(880px, 94dvh);
+  font:
+    500 14px/1.3 Inter,
+    sans-serif;
+  box-sizing: border-box;
+  padding: 12px;
+  border-radius: 13px;
+  border: 1px solid #718b8e;
+  background: var(--bezel, #173c47);
+  box-shadow:
+    0 10px 60px #000b,
+    inset 0 2px #c9ecec47,
+    inset 0 -3px #01101c;
+}
+.oi-shell header,
+.oi-shell footer,
+.oi-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.oi-shell header {
+  padding: 1px 5px;
+}
+.oi-shell h2,
+.oi-shell header b,
+.oi-shell p {
+  margin: 0;
+}
+.oi-shell h2 {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  color: #b8f5ec;
+  font:
+    700 clamp(12px, 1.3vw, 16px) / 1.2 Orbitron,
+    sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.055em;
+}
+.oi-shell header b {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+  color: #ffdc91;
+}
+.oi-shell code,
+.oi-locator,
+.oi-shell kbd,
+.oi-shell output {
+  color: #adebe5;
+  font:
+    600 12px/1.3 'JetBrains Mono',
+    monospace;
+  text-shadow: 0 0 7px #3fcac67a;
+}
+.oi-shell kbd {
+  font-size: 10px;
+  border: 1px solid #769096;
+  padding: 1px 4px;
+  margin-left: 4px;
+  border-radius: 3px;
+}
+.oi-shell .ls-button,
+.oi-open {
+  background: var(--cap, #1e3a49);
+  color: #e3f6f7;
+  border: 1px solid #59707b;
+  border-radius: 5px;
+  cursor: pointer;
+  min-height: 33px;
+  padding: 4px 11px;
+  box-shadow: var(--raised);
+  font-family: inherit;
+  font-weight: 650;
+}
+.oi-shell button:hover,
+.oi-trigger:hover .oi-open {
+  border-color: #a1e5d7;
+  color: #9beede;
+  filter: brightness(1.16);
+}
+.oi-shell button:focus-visible,
+.oi-trigger:focus-visible .oi-open,
+.oi-optic:focus-visible,
+.oi-shell input:focus-visible {
+  outline: 2px solid #ffca7b;
+  outline-offset: 2px;
+}
+.oi-optic {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border: 2px solid #020a10;
+  border-radius: 7px;
+  box-shadow:
+    0 1px #91bec088,
+    inset 0 6px 21px #001017;
+  touch-action: none;
+  cursor: grab;
+  background:
+    radial-gradient(ellipse at 48% 68%, #33516177, #061523c0 59%, #02070df2 100%),
+    url('/generated/drydock.webp') center 53% / cover;
+}
+.oi-optic:active {
+  cursor: grabbing;
+}
+.oi-optic > canvas,
+.oi-optic > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+.oi-optic > img {
+  margin: auto;
+  max-width: 70%;
+}
+.oi-locator {
+  position: absolute;
+  inset: auto 50% 7% auto;
+  transform: translateX(50%);
+  white-space: nowrap;
+  pointer-events: none;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: #ffda8a;
+  padding: 3px 9px;
+  border-radius: 3px;
+  border: 1px solid #d59d5569;
+  background: #071218d9;
+}
+.oi-shell footer {
+  flex-direction: column;
+  gap: 3px;
+}
+.oi-controls {
+  justify-content: center;
+  flex-wrap: wrap;
+  width: 100%;
+  gap: 6px;
+}
+.oi-controls .ls-button {
+  min-width: 39px;
+  font-size: 17px;
+}
+.oi-controls .ls-button:last-of-type {
+  font-size: 13px;
+}
+.oi-controls .hw-horizontal {
+  flex: 1 1 124px;
+  max-width: 260px;
+}
+.oi-shell output {
+  min-width: 136px;
+  padding: 6px 9px;
+  background: var(--smoke, #06151b);
+  text-align: center;
+  box-shadow: var(--well);
+  border-radius: 4px;
+}
+.oi-shell footer p {
+  font-size: 12px;
+  color: #d0e3e7;
+  text-align: center;
+}
+.oi-trigger,
+.oi-trigger:hover,
+.oi-trigger:active {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  background: none;
+  color: inherit;
+  box-shadow: none;
+  padding: 0;
+  border: 0;
+  cursor: zoom-in;
+}
+.oi-thumb {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: 100%;
+  justify-content: center;
+  align-items: center;
+  flex: 0 1 44%;
+  gap: 12px;
+}
+.magazine-room .ccx-sheet:has(.cr-subject) .cr-stage .oi-thumb .magazine-port.cr-model {
+  width: min(100%, 276px);
+  max-width: 100%;
+  cursor: zoom-in;
+}
+.oi-open {
+  font-size: 12px;
+  line-height: 1.45;
+  letter-spacing: 0.02em;
+  max-width: 98%;
+  padding: 5px 10px;
+  color: #abf2e7;
+}
+.oi-thumb .oi-open::before {
+  content: '⛶';
+  font-size: 16px;
+  margin-right: 6px;
+}
+@media (max-width: 720px), (max-height: 590px) {
+  .oi-shell {
+    width: 98vw;
+    height: 98dvh;
+    gap: 5px;
+    padding: 7px;
+  }
+  .oi-shell header {
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .oi-shell h2 {
+    letter-spacing: 0;
+  }
+  .oi-shell .ls-button {
+    padding: 3px 7px;
+    min-height: 29px;
+    min-width: 33px;
+  }
+  .oi-locator {
+    font-size: 10px;
+  }
+  .oi-shell footer p {
+    font-size: 11px;
+  }
+  .oi-controls {
+    gap: 4px;
+  }
+}
+@media (max-width: 460px) {
+  .oi-shell header b {
+    order: 1;
+    flex: 0 1 100%;
+    font-size: 12px;
+  }
+  .oi-shell header code {
+    flex: 1;
+    text-align: right;
+    font-size: 10px;
+  }
+  .oi-shell kbd {
+    display: none;
+  }
+}
+@media (forced-colors: active) {
+  .oi-trigger:focus-visible .oi-open,
+  .oi-shell button:focus-visible,
+  .oi-optic:focus-visible {
+    outline-color: Highlight;
+  }
+}

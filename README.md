@@ -321,6 +321,11 @@ asset leaves the development universe.
   collect the turret, assign the transferred pilot to the right one
   of two identically named ships, order retrieval and sign back in
   while retrieval is pending. No wallet or special endpoint is used.
+* On the prepared `gate reserves` sector use `proof/table.play.ts`
+  with `TIME_SCALE=3600` to take the cargo ship and turret to the
+  full inspection table. It also works after the release journey.
+  Repeat with `ATG_SMALL_VIEW=1` and add `ATG_VIEW_OFF=1` for the
+  graphics fallback pass. Browser inputs leave the register unchanged.
 * For a private, read-only reconciliation of simulated charter grants
   on the same local demonstration database, use
   `pnpm --filter @atg/server exec tsx src/db/measureCampaign.ts grants`.

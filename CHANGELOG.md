@@ -2,6 +2,15 @@
 
 ## [Non publié]
 
+### Table d'inspection des réserves (24 décembre 2026)
+
+- Dans le registre, ouvrir le viseur sur la coque ou le véhicule
+  sélectionné, voir ses équipements et son niveau, tourner la table
+  et grossir les détails jusqu'à 300 %. Origine rétablit le cadrage.
+  Échap ramène au même dossier.
+- L'écran compact conserve le curseur et les touches. Un aperçu
+  fixe garde le nom et le numéro du bien sans accélération graphique.
+
 ### Les réserves de Velix (24 décembre 2026)
 
 - Au registre local, inspectez la coque entreposée avec ses équipements,

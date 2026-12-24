@@ -1,11 +1,15 @@
+/** @spec docs/BACKLOG.md#O1-32 | docs/GAME_BOOK.md §17 | docs/DESIGN_SYSTEM_APP.md §14.44 | docs/MANUAL_PLAN.md §10.23 | docs/OPTIONAL_SERVICES.md §7.4 | docs/ASSET_PIPELINE.md §10 */
 /** @spec docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState, lazy, Suspense } from 'react';
+import { exhibit } from './inspectionOrbit';
+import './inspectionTable.css';
+const InspectionTable = lazy(async () => ({
+  default: (await import('./InspectionTable')).InspectionTable,
+}));
 import { Box3, Group, Vector3 } from 'three';
-import { HULLS, type UnitKey, type NpcRole } from '@atg/shared';
+import { HULLS, type NpcRole } from '@atg/shared';
 import { displayInstrument } from '../scenes/three/panelHardware';
 import { disposeTree } from '../scenes/three/atelier';
-import { buildUnit } from '../scenes/three/colonyModels';
-import { buildVessel } from '../scenes/three/vessels';
 import { filmLoop } from '../components/filmLoop';
 import { CrewPortrait } from '../components/CrewPortrait';
 import { makeServiceTrack } from './serviceTrack';
@@ -15,7 +19,7 @@ import { PersonnelPass } from './PersonnelPass';
 import { VehicleReadout } from './VehicleReadout';
 import { SealClocks } from './SealClocks';
 import type { Lang } from './CustodyCounter';
-import { cause, serial, type MobileCard } from './useCustody';
+import { cause, type MobileCard } from './useCustody';
 
 const ranks = ['common', 'uncommon', 'rare', 'epic', 'legendary'];
 const french: Record<string, string> = {
@@ -71,7 +75,24 @@ function DutyBadge({ unit, grade }: { unit: MobileCard; grade: number }) {
   return <canvas aria-hidden="true" className="cr-pin" ref={screen} />;
 }
 
-function VehicleModel({ unit, now }: { unit: MobileCard; now: number }) {
+function VehicleModel({
+  unit,
+  now,
+  lang,
+  serialCode,
+}: {
+  unit: MobileCard;
+  now: number;
+  lang: Lang;
+  serialCode: string;
+}) {
+  const [watch, open] = useState(false);
+  const name = unit.kind === 'ship' ? unit.label : text(unit.key, lang) + ' · L' + unit.vehicle!.level;
+  const inspect = lang === 'fr' ? 'Inspecter' : 'Inspect';
+  const still =
+    '/generated/models/' +
+    (unit.kind === 'unit' ? 'unit-' + unit.key + '-' + unit.vehicle!.level : 'hull-' + unit.key) +
+    '.webp';
   const screen = useRef<HTMLCanvasElement>(null);
   const r = unit.receipt,
     v = unit.vehicle!;
@@ -85,33 +106,12 @@ function VehicleModel({ unit, now }: { unit: MobileCard; now: number }) {
     const el = screen.current;
     if (!el) return;
     const seed = parseInt(unit.id.slice(0, 6), 16) || 19;
-    const hull = HULLS[unit.key as keyof typeof HULLS];
-    const model =
-      unit.kind === 'unit'
-        ? buildUnit(unit.key as UnitKey, v.level)
-        : buildVessel({
-            hullCategory: hull.category,
-            hullSize: hull.size,
-            upgrades: v.upgrades,
-            accessories: v.accessories,
-            status: 'warehoused',
-          });
-    const bounds = new Box3().setFromObject(model, true);
-    const size = bounds.getSize(new Vector3());
-    const factor = 2 / Math.max(0.001, size.x, size.z);
-    const body = new Group();
-    body.add(model);
-    model.position.sub(bounds.getCenter(new Vector3()));
-    body.scale.setScalar(factor);
+    const { body, size } = exhibit(unit);
     const machine = unit.kind === 'unit';
-    if (machine) body.position.y = size.y * factor * 0.5;
+    if (machine) body.position.y = size.y * 0.5;
     const table = machine
       ? makeServiceTrack(2, seed)
-      : makeVesselBed(
-          Math.max(1, factor * size.x),
-          Math.max(1, factor * size.z, factor * size.y * 2),
-          seed,
-        );
+      : makeVesselBed(Math.max(1, size.x), Math.max(1, size.z, size.y * 2), seed);
     const room = new Group();
     room.add(body, table.root);
     const root = new Group();
@@ -124,9 +124,13 @@ function VehicleModel({ unit, now }: { unit: MobileCard; now: number }) {
     const extent = new Box3().setFromObject(room, true).getSize(new Vector3());
     const scale = 2.29 / Math.max(1, extent.x, extent.z, extent.y);
     root.scale.setScalar(scale);
-    if (machine) root.position.y = -Math.min(0.4, scale * size.y * factor * 0.38);
+    // The full-size projector shows the free model. In miniature, keep
+    // the gantry but bring it close enough to expose the plating.
+    if (!machine) root.scale.multiplyScalar(1.12);
+    if (machine) root.position.y = -Math.min(0.4, scale * size.y * 0.38);
     const display = displayInstrument(el);
     const stop = filmLoop((seconds, reduced) => {
+      if (el.parentElement?.parentElement?.ariaExpanded === 'true') return;
       if ('animate' in table) table.animate(seconds, elapsed.current, phase, reduced);
       else
         table.pose(
@@ -145,21 +149,47 @@ function VehicleModel({ unit, now }: { unit: MobileCard; now: number }) {
       display.unmount();
     };
   }, [unit.id, appearance, unit.key, unit.kind, phase]);
-  const fallback = unit.kind === 'unit' ? 'unit-' + unit.key + '-' + v.level : 'hull-' + unit.key;
   return (
-    <div className="magazine-port cr-model" aria-hidden="true">
-      <canvas ref={screen} />
-      <img src={'/generated/models/' + fallback + '.webp'} alt="" />
+    <div className="oi-thumb">
+      <button
+        type="button"
+        className="oi-trigger"
+        aria-label={inspect + ' ' + name}
+        aria-haspopup="dialog"
+        aria-expanded={watch}
+        onClick={() => open(true)}
+      >
+        <span className="magazine-port cr-model" aria-hidden="true">
+          <canvas ref={screen} />
+          <img src={still} alt="" />
+        </span>
+        <span className="oi-open">{inspect}</span>
+      </button>
+      {watch && (
+        <Suspense fallback={<span role="status">{lang === 'fr' ? 'Ouverture…' : 'Opening…'}</span>}>
+          <InspectionTable
+            unit={unit}
+            name={name}
+            selected={serialCode}
+            now={now}
+            lang={lang}
+            still={still}
+            close={() => open(false)}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }
 
 export function ReserveStage({
+  serialCode,
   unit,
   lang,
   now,
   scale,
 }: {
+  serialCode: string;
   unit: MobileCard;
   lang: Lang;
   now: number;
@@ -178,7 +208,7 @@ export function ReserveStage({
           <PersonnelPass
             subject={{
               id: unit.id,
-              displayName: text(p.role, lang) + ' · ' + serial(unit.id).slice(0, 4),
+              displayName: text(p.role, lang) + ' · ' + serialCode,
               owner: true,
               species: p.people,
               level: grade,
@@ -198,7 +228,7 @@ export function ReserveStage({
       )}
       {v && (
         <div className="magazine-stage cr-stage">
-          <VehicleModel unit={unit} now={now} />
+          <VehicleModel serialCode={serialCode} key={unit.id} unit={unit} now={now} lang={lang} />
           <VehicleReadout
             lang={lang}
             {...v}

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-32 | docs/GAME_BOOK.md §17 | docs/DESIGN_SYSTEM_APP.md §14.44 | docs/MANUAL_PLAN.md §10.23 | docs/OPTIONAL_SERVICES.md §7.4 | docs/ASSET_PIPELINE.md §10 */
 /** @spec docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
 /** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
 import { useEffect, useRef, useState } from 'react';
@@ -223,6 +224,7 @@ export default function CustodyRoom({ world, subject, drawerKey, lang, openHelp 
             renderStage={(item) =>
               drawer !== 'goods' ? (
                 <ReserveStage
+                  serialCode={item.serial ?? item.id.replaceAll('-', '').slice(0, 8).toUpperCase()}
                   unit={stock.reserves.find((g) => g.id === item.id && g.kind === drawer)!}
                   now={now}
                   scale={me!.timeScale}
