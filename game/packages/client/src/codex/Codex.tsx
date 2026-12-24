@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-2 | O3.2d | docs/BOURSE.md §§1–6, 9 | docs/BROADCAST.md §7 | docs/DESIGN_SYSTEM_APP.md §§8, 14.21 | docs/MANUAL_PLAN.md §§2, 5 */
 /** @spec docs/BACKLOG.md#O1-36 | docs/OVERHAUL.md §O1.36 | docs/DESIGN_SYSTEM_APP.md §14.50 | docs/MANUAL_PLAN.md §1/6/10.28 */
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 /** @spec docs/BACKLOG.md#O1-30 | docs/FIRST_HOUR.md §1–2 | docs/GAME_BOOK.md §0/4/19 | docs/DESIGN_GUIDE.md §17/19 | docs/DESIGN_SYSTEM_APP.md §14.30 | docs/MANUAL_PLAN.md §10.8 | docs/DAT.md §14.12 */
@@ -249,11 +250,11 @@ export function Codex({
             aria-label={name}
           >
             <div className="hb-inscription" lang={lang}>
-              <b>{fr ? 'ARTICLE EN ANGLAIS' : 'ENGLISH'}</b>
+              <b>{fr ? (section.translated ? 'FRANÇAIS' : 'ARTICLE EN ANGLAIS') : 'ENGLISH'}</b>
               <p>{plate.body}</p>
             </div>
-            <h3 className="ls-codex-content__title">{section.title}</h3>
-            <section.Body planetId={planetId} />
+            <h3 className="ls-codex-content__title">{section.translated ? name : section.title}</h3>
+            <section.Body planetId={planetId} lang={lang} />
           </article>
         </div>
         <footer className="hb-guide">

@@ -1008,7 +1008,8 @@ Keep illumination useful with silent audio. See AUDIO_PLAN §10.
 ### 14.21 · Relay tuning
 
 Follow §14.15 and BROADCAST §7. Use the N key from the main stations,
-three presets and a channel drum. Separate the studio glass, the
+three news presets, a fourth for the Galactic Exchange and a channel drum
+that turns through the news alone. Separate the studio glass, the
 lower third, the complete transcript and the tuning indicators. The
 drawer lives below dialogs and leaves the main navigation accessible.
 Use the unsmoothed original presenter frames. Reduce movement, glass

@@ -118,7 +118,8 @@ No historical intelligence or paid reports can confer access.
 
 ### 7.2 Tuning and accessibility
 
-The TV key or N opens the receiver. Give it three tactile presets, a
+The TV key or N opens the receiver. Give it three tactile news
+presets, a fourth one for the Galactic Exchange (BOURSE §9), a
 visible tuned-channel indicator, previous, next, pause, replay, complete
 copy, local sound and close controls. Escape returns focus to the TV key.
 Do not steal typed shortcuts. Leave game navigation active elsewhere.

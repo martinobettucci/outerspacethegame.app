@@ -4,6 +4,9 @@
 
 - **Campagne d’intégration aux deux horloges.** Les 799 tests passent à ×1 et
   à ×3600. Les suites comptent désormais en temps de jeu.
+- **O3.2d · Canal 4, la Bourse galactique.** Carnet, comparaison des places,
+  reçu avant signature, ordres, positions, dépôts, manifeste et offres de
+  transport, en anglais et en français. Chapitre du Player Codex.
 - **Matériaux.** Six jeux de textures couleur, relief et hauteur sur la vraie
   géométrie : conteneurs, façades, tuyères, tarmac, blindages et routes.
   Portraits de l’inventaire régénérés.

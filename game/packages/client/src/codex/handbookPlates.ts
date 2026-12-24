@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-2 | O3.2d | docs/BOURSE.md §§1–6, 9 | docs/BROADCAST.md §7 | docs/DESIGN_SYSTEM_APP.md §§8, 14.21 | docs/MANUAL_PLAN.md §§2, 5 */
 /** @spec docs/BACKLOG.md#O6-27 | docs/BACKLOG.md §P2 “Fungible storage” and “Efficiency engine” | docs/DESIGN_GUIDE.md §3.3b/§3.4 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §5/§8/§14.3 | docs/MANUAL_PLAN.md §5/§6 */
 /** @spec docs/BACKLOG.md#O1-36 | docs/OVERHAUL.md §O1.36 | docs/DESIGN_SYSTEM_APP.md §14.50 | docs/MANUAL_PLAN.md §1/6/10.28 */
 /**
@@ -25,6 +26,7 @@ export const HANDBOOK_PLATE_IDS = [
   'gear',
   'diplomacy',
   'exchange',
+  'bourse',
   'combat',
   'audio',
   'crusader',
@@ -305,7 +307,7 @@ export const HANDBOOK_PLATES: Readonly<Record<HandbookPlateId, LocalizedHandbook
       title: 'Halle marchande',
       body: 'Consultez les offres du marché et les conditions de retrait des marchandises après une transaction.',
       terms: [
-        'bourse',
+        'troc',
         'échanges',
         'commerce',
         'marché',
@@ -313,6 +315,18 @@ export const HANDBOOK_PLATES: Readonly<Record<HandbookPlateId, LocalizedHandbook
         'achat',
         'vente',
       ],
+    },
+  },
+  bourse: {
+    en: {
+      title: 'Galactic Exchange',
+      body: 'Compare places on the television, read the order book and follow sealed freight to its destination.',
+      terms: ['bourse', 'relay', 'television', 'order book', 'depth', 'titles', 'netting', 'manifest', 'bond', 'convoy'],
+    },
+    fr: {
+      title: 'Bourse galactique',
+      body: 'Comparez les places du téléviseur, consultez le carnet des ordres et suivez les colis scellés à destination.',
+      terms: ['bourse', 'relais', 'télévision', 'carnet', 'profondeur', 'titres', 'compensation', 'manifeste', 'caution', 'convoi'],
     },
   },
   combat: {

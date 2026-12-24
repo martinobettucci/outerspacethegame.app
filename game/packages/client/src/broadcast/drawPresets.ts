@@ -1,14 +1,15 @@
+/** @spec docs/BACKLOG.md#O3-2 | O3.2d | docs/BOURSE.md §§1–6, 9 | docs/BROADCAST.md §7 | docs/DESIGN_SYSTEM_APP.md §§8, 14.21 | docs/MANUAL_PLAN.md §§2, 5 */
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3 | docs/BROADCAST.md §1–§7 | docs/SCHEMA.md §074 | docs/DAT.md §14.5 | docs/DESIGN_SYSTEM_APP.md §14.15/§14.21 | docs/MANUAL_PLAN.md §5/§10.1 | docs/OVERHAUL.md §O6.9 */
 // drawPresets.ts
 type Point = readonly [x: number, y: number];
 type Stop = readonly [offset: number, color: string];
-type Digit = 1 | 2 | 3;
+type Digit = 1 | 2 | 3 | 4;
 type Ctx = CanvasRenderingContext2D;
 
-const WIDTH = 132;
+const DIGITS: readonly Digit[] = [1, 2, 3, 4];
+const CELL = 44;
+export const PRESET_WIDTH = CELL * DIGITS.length;
 const HEIGHT = 42;
-const CELL = WIDTH / 3;
-const DIGITS: readonly Digit[] = [1, 2, 3];
 const GOLD: readonly Stop[] = [
   [0, '#6e4a12'],
   [0.5, '#b98a35'],
@@ -65,9 +66,14 @@ function strokeDigit(ctx: Ctx, digit: Digit, offset: Point, width: number, color
     ctx.arc(0, -3.3, 4.2, 1.05 * Math.PI, 3 * Math.PI - 2 * Math.atan(10.8 / 4.2));
     ctx.lineTo(-4.2, 7.5);
     ctx.lineTo(4.2, 7.5);
-  } else {
+  } else if (digit === 3) {
     ctx.arc(0, -3.9, 3.6, 1.15 * Math.PI, 2.5 * Math.PI);
     ctx.arc(0, 3.6, 3.9, 1.5 * Math.PI, 2.85 * Math.PI);
+  } else {
+    ctx.moveTo(2.4, 7.5);
+    ctx.lineTo(2.4, -7.5);
+    ctx.lineTo(-5, 2.2);
+    ctx.lineTo(5.1, 2.2);
   }
   ctx.lineWidth = width;
   ctx.strokeStyle = color;
@@ -178,7 +184,7 @@ function drawKey(ctx: Ctx, digit: Digit, active: boolean, held: boolean, hover: 
   ctx.restore();
 }
 
-/** Draws the 132x42 bank. Key arguments are 1..3; 0 means none. */
+/** Draws the full 176x42 bank. Key arguments are 1..4; 0 means none. */
 export function drawPresets(
   ctx: CanvasRenderingContext2D,
   active: number,
@@ -194,7 +200,7 @@ export function drawPresets(
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
   ctx.fillStyle = '#08090b';
-  ctx.fillRect(0, 0, WIDTH, HEIGHT);
+  ctx.fillRect(0, 0, PRESET_WIDTH, HEIGHT);
   for (const digit of DIGITS) {
     ctx.save();
     ctx.translate((digit - 1) * CELL, 0);

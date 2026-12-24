@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O3-2 | O3.2d | docs/BOURSE.md §§1–6, 9 | docs/BROADCAST.md §7 | docs/DESIGN_SYSTEM_APP.md §§8, 14.21 | docs/MANUAL_PLAN.md §§2, 5 */
 /** @verifies docs/BACKLOG.md#O1-36 | docs/OVERHAUL.md §O1.36 | docs/DESIGN_SYSTEM_APP.md §14.50 | docs/MANUAL_PLAN.md §1/6/10.28 */
 import { describe, expect, it } from 'vitest';
 
@@ -58,6 +59,7 @@ describe('coverage', () => {
       'gear',
       'diplomacy',
       'exchange',
+      'bourse',
       'combat',
       'audio',
       'crusader',

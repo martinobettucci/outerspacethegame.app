@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O3-2 | O3.2d | docs/BOURSE.md §§1–6, 9 | docs/BROADCAST.md §7 | docs/DESIGN_SYSTEM_APP.md §§8, 14.21 | docs/MANUAL_PLAN.md §§2, 5 */
 /** @verifies docs/BACKLOG.md#O6-31 | docs/DAT.md §2/§14 | docs/DESIGN_SYSTEM_APP.md §5/§8 | CLAUDE.md §21/22 */
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, relative, resolve } from 'node:path';
@@ -44,6 +45,7 @@ const stations = [
   'scenes/PlanetView.tsx',
   'screens/FleetScreen.tsx',
   'screens/MarketScreen.tsx',
+  'bourse/Channel.tsx',
   'screens/CommsScreen.tsx',
   'combat/CombatScreen.tsx',
   'codex/Codex.tsx',
@@ -90,7 +92,7 @@ describe('bridge cascade', () => {
   it('already holds every sheet of the frame and of the stations it opens', () => {
     const { files } = closure(
       'screens/GameShell.tsx', 'scenes/GalaxyMap.tsx', 'scenes/PlanetView.tsx', 'screens/FleetScreen.tsx',
-      'screens/MarketScreen.tsx', 'screens/CommsScreen.tsx', 'combat/CombatScreen.tsx',
+      'screens/MarketScreen.tsx', 'screens/CommsScreen.tsx', 'combat/CombatScreen.tsx', 'bourse/Channel.tsx',
     );
     const own = ['stations/stationGate.css'];
     expect([...files].filter(isSheet).filter((sheet) => !cascade.includes(sheet) && !own.includes(sheet))).toEqual([]);

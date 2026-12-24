@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-2 | O3.2d | docs/BOURSE.md §§1–6, 9 | docs/BACKLOG.md#O1-37 | docs/AUDIO_PLAN.md §11 | docs/BROADCAST.md §7 | docs/DESIGN_SYSTEM_APP.md §§8, 14.21 | docs/MANUAL_PLAN.md §§2, 5 */
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3-2 | docs/AUDIO_PLAN.md §3/8–10 | docs/BROADCAST.md §5/7 | docs/BOURSE.md §5/9 | docs/ASSET_PIPELINE.md §10.4/10.7 | docs/MANUAL_PLAN.md §10/10.1 */
 /** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
 import {useReducedMotion} from '../access/useReducedMotion';
@@ -24,7 +25,11 @@ import { lampBridge } from './lampBridge';
 import { tapeDrive } from './tapeDrive';
 import { locator } from './locator';
 import { keycap } from './keycap';
-import { drawPresets } from './drawPresets';
+import { drawPresets, PRESET_WIDTH } from './drawPresets';
+import { StationGate } from '../stations/StationGate';
+import { createStation } from '../stations/station';
+import { relayCopy as exchangeCopy } from '../bourse/relayCopy';
+import type { Language } from '../bourse/market';
 import { receiverNoise } from './receiverNoise';
 import { stationID } from './stationID';
 import { protectiveGlass } from './protectiveGlass';
@@ -58,6 +63,7 @@ function Layer<T extends unknown[]>({
     if (c) {
       c.setTransform(scale, 0, 0, scale, 0, 0);
       app.current = factory(c);
+      c.canvas.toggleAttribute('data-painted', true);
     }
     return () => {
       app.current = null;
@@ -86,18 +92,46 @@ const caps = (c: Context) => ({
   tick: (selected: number, down: number, hover: number) => drawPresets(c, selected, down, hover),
 });
 const rest = readNews('', 63);
+const exchangeChannel = createStation('bourse', () =>
+  import('../bourse/Channel').then((module) => module.BourseChannel),
+);
 type Dial = { channel: number; quiet: boolean };
 const localKey = (viewer: string) => 'atg.relay.' + viewer;
 function restore(viewer: string): Dial {
   try {
     const v = JSON.parse(localStorage.getItem(localKey(viewer)) ?? '{}');
-    return { channel: [1, 2, 3].includes(v.channel) ? v.channel : 1, quiet: v.quiet === true };
+    return { channel: [1, 2, 3, 4].includes(v.channel) ? v.channel : 1, quiet: v.quiet === true };
   } catch {
     return { channel: 1, quiet: false };
   }
 }
 
-export function Relay({ viewer, shortcuts=true }: { viewer: string; shortcuts?:boolean }) {
+function Presets({ dial, lang, tune }: { dial: Dial; lang: Language; tune: (n: number) => void }) {
+  const [held, setHeld] = useState(0);
+  const [hover, point] = useState(0);
+  const labels = HOSTS.map((host, i) => 'Channel ' + (i + 1) + ' · ' + host.name + ' · ' + audience[host.people]);
+  labels.push(exchangeCopy[lang].preset);
+  return (
+    <div className="relay-buttons" role="group" aria-label={exchangeCopy[lang].presets} style={{ width: PRESET_WIDTH }}>
+      <Layer factory={caps} args={[dial.channel, held, hover]} w={PRESET_WIDTH} h={42} scale={2} />
+      {labels.map((label, index) => {
+        const number = index + 1;
+        return <button type="button" key={number} aria-label={label} title={label}
+          aria-keyshortcuts={String(number)} aria-pressed={number === dial.channel}
+          onClick={() => tune(number)}
+          onPointerDown={() => setHeld(number)} onPointerUp={() => setHeld(0)}
+          onPointerCancel={() => setHeld(0)} onPointerEnter={() => point(number)}
+          onPointerLeave={() => { point(0); setHeld(0); }}>
+          <span aria-hidden>{number}</span>
+        </button>;
+      })}
+    </div>
+  );
+}
+
+export function Relay({ viewer, shortcuts = true, lang, guide }: {
+  viewer: string; shortcuts?: boolean; lang: Language; guide: () => void;
+}) {
   const [dial, setDial] = useState(() => restore(viewer));
   const [open, setOpen] = useState(false);
   const [down, hold] = useState(false);
@@ -111,6 +145,13 @@ export function Relay({ viewer, shortcuts=true }: { viewer: string; shortcuts?:b
       /* optional per-viewer preference */
     }
   };
+  // The original drum still wraps around the three newsreaders. The fourth
+  // preset switches programmes, unmounting the other feed and all its timers.
+  function tune(n: number) {
+    if (n === dial.channel) return;
+    if (!dial.quiet) manager.tune('detent', n);
+    update({ ...dial, channel: n });
+  }
   function close() {
     setOpen(false);
     manager.tune(null);
@@ -131,7 +172,8 @@ export function Relay({ viewer, shortcuts=true }: { viewer: string; shortcuts?:b
         e.ctrlKey ||
         e.altKey ||
         e.repeat ||
-        document.querySelector('[aria-modal=true]')
+        e.isComposing ||
+        document.querySelector('[aria-modal=true],dialog[open]')
       )
         return;
       if (
@@ -140,7 +182,13 @@ export function Relay({ viewer, shortcuts=true }: { viewer: string; shortcuts?:b
       )
         return;
       const key = e.key.toLowerCase();
-      if (key === 'n' && shortcuts && !e.isComposing) toggle();
+      const target = e.target instanceof Element ? e.target : null;
+      const receiver = open && !e.shiftKey && target?.closest('#relay-receiver');
+      if (receiver && key === '4') tune(4);
+      else if (receiver && dial.channel === 4 && /^[123]$/.test(key)) tune(Number(key));
+      else if (receiver && dial.channel === 4 && target?.closest('.relay-buttons') &&
+               (key === 'arrowleft' || key === 'arrowright')) tune(key === 'arrowleft' ? 3 : 1);
+      else if (key === 'n' && shortcuts) toggle();
       else if (open && key === 'escape' && !document.querySelector('.ls-audio__panel')) close();
       else return;
       e.preventDefault();
@@ -175,7 +223,22 @@ export function Relay({ viewer, shortcuts=true }: { viewer: string; shortcuts?:b
         <Layer factory={press} args={[open, down]} w={34} h={34} scale={2} />
         <span>TV</span>
       </button>
-      {open && <Receiver viewer={viewer} dial={dial} update={update} close={close} />}
+      {open && (dial.channel === 4 ? (
+        <StationGate station={exchangeChannel} lang={lang} close={close} fallback={
+          <aside id="relay-receiver" className="relay-set" lang={lang} aria-label={exchangeCopy[lang].title}>
+            <p role="status">{exchangeCopy[lang].loading}</p>
+            <button type="button" onClick={close}>{exchangeCopy[lang].close}</button>
+          </aside>
+        }>
+          {(BourseChannel) => <BourseChannel key={viewer} viewer={viewer} lang={lang} close={close} guide={guide}
+            presets={<Presets dial={dial} lang={lang} tune={tune} />}
+            sound={<button type="button" className="b4-icon" aria-label={exchangeCopy[lang].sound}
+              title={exchangeCopy[lang].sound} aria-pressed={!dial.quiet} onClick={() => {
+                update({ ...dial, quiet: !dial.quiet });
+                manager.tune(dial.quiet ? 'power' : null, dial.channel);
+              }}>{dial.quiet ? <VolumeX aria-hidden /> : <Volume2 aria-hidden />}</button>} />}
+        </StationGate>
+      ) : <Receiver viewer={viewer} dial={dial} update={update} close={close} lang={lang} exchange={() => tune(4)} />)}
     </div>
   );
 }
@@ -328,11 +391,15 @@ function Script({ program: p }: { program: Programme }) {
   );
 }
 function Receiver({
+  lang,
+  exchange,
   viewer,
   dial,
   update,
   close,
 }: {
+  lang: Language;
+  exchange: () => void;
   viewer: string;
   dial: Dial;
   update: (v: Dial) => void;
@@ -344,8 +411,6 @@ function Receiver({
   const paused = view.paused && !!current;
   const quiet=useReducedMotion();
   const preset = useMemo(() => tuningDrum(dial.channel,quiet), [dial.channel,quiet]);
-  const [held, setHeld] = useState(0),
-    [hover, point] = useState(0);
   const [side, setSide] = useState<'left' | 'right'>('right');
   const focus = useRef<HTMLButtonElement>(null);
   const received = useRef('');
@@ -395,7 +460,7 @@ function Receiver({
       className="relay-set"
       data-edge={side}
       onKeyDown={(e) => {
-        if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+        if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.nativeEvent.isComposing) return;
         const key = e.key;
         if (
           e.target instanceof HTMLElement &&
@@ -447,27 +512,7 @@ function Receiver({
         >
           <img alt="" src={preset} width="146" height="55" />
         </button>
-        <div className="relay-buttons" role="group" aria-label="Channel presets">
-          <Layer factory={caps} args={[dial.channel, held, hover]} w={132} h={42} scale={2} />
-          {HOSTS.map((host, i) => (
-            <button
-              type="button"
-              key={host.people}
-              aria-label={'Channel ' + (i + 1) + ' · ' + host.name + ' · ' + audience[host.people]}
-              title={i + 1 + ' · ' + host.name + ' · ' + audience[host.people]}
-              aria-pressed={i + 1 === dial.channel}
-              onClick={() => channel(i + 1)}
-              onPointerDown={() => setHeld(i + 1)}
-              onPointerUp={() => setHeld(0)}
-              onPointerCancel={() => setHeld(0)}
-              onPointerEnter={() => point(i + 1)}
-              onPointerLeave={() => {
-                point(0);
-                setHeld(0);
-              }}
-            />
-          ))}
-        </div>
+        <Presets dial={dial} lang={lang} tune={n => n === 4 ? exchange() : channel(n)} />
         <button
           type="button"
           title={dial.quiet ? 'Enable TV sound' : 'Mute TV sound'}
@@ -557,8 +602,8 @@ function Receiver({
         </button>
       </div>
       <span className="relay-mark">
-        <CassetteTape size={11} /> RLY • 03<span>1–3 TUNE</span>
-        <span>ESC FOLD</span>
+        <CassetteTape size={11} /> RLY • {HOSTS[dial.channel - 1]!.channel}<span>1–3 {exchangeCopy[lang].news} · {exchangeCopy[lang].tune}</span>
+        <span>{exchangeCopy[lang].fold}</span>
       </span>
     </aside>
   );

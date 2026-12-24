@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-2 | O3.2d | docs/BOURSE.md §§1–6, 9 | docs/BROADCAST.md §7 | docs/DESIGN_SYSTEM_APP.md §§8, 14.21 | docs/MANUAL_PLAN.md §§2, 5 */
 /** @spec docs/BACKLOG.md#O6-31 | docs/DAT.md §14.30 | docs/DESIGN_SYSTEM_APP.md §5/§8 */
 /** @spec docs/BACKLOG.md §P1 “Monorepo/app scaffolding” | docs/DAT.md §2/§14 | docs/DESIGN_SYSTEM_APP.md §5/§8 | CLAUDE.md §21/22 */
 import '../styles/bridgeCascade';
@@ -219,7 +220,8 @@ function CrewedBridge({me}:{me:Me}) {
 
         <SimulationClock lang={lang} speed={me.timeScale} />
         <HailIndicator />
-        <Relay key={me.player.id} viewer={me.player.id} shortcuts={allow.hotkeys}/>
+        <Relay key={me.player.id} viewer={me.player.id} shortcuts={allow.hotkeys}
+          lang={lang} guide={() => setCodexSection('bourse')} />
         <PictureControl />
         <AudioControls />
         <button type="button" className="ots-open" aria-label={instrument(lang,'access')} title={instrument(lang,'access')} aria-haspopup="dialog" aria-keyshortcuts={bridgeHotkey('access')} aria-expanded={settings} onClick={()=>adjust(true)}><Settings2 size={19} aria-hidden="true"/></button>

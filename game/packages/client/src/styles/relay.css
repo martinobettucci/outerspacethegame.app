@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-2 | O3.2d | docs/BOURSE.md §§1–6, 9 | docs/BROADCAST.md §7 | docs/DESIGN_SYSTEM_APP.md §§8, 14.21 | docs/MANUAL_PLAN.md §§2, 5 */
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3 | docs/BROADCAST.md §1–§7 | docs/SCHEMA.md §074 | docs/DAT.md §14.5 | docs/DESIGN_SYSTEM_APP.md §14.15/§14.21 | docs/MANUAL_PLAN.md §5/§10.1 | docs/OVERHAUL.md §O6.9 */
 .relay-unit{flex:none;display:flex;align-items:center;color:#e3e7d8;font:500 13px "JetBrains Mono",monospace}
 .relay-unit button{color:#e2ebf0;background:var(--cap);display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;margin:0;
@@ -54,13 +55,23 @@
 .relay-transcript span{display:block}
 .relay-lines[data-copy=full] .relay-transcript{padding-right:5px;max-height:105px;scrollbar-color:#86c1ad #05101a}
 .relay-a11y{position:absolute;clip-path:inset(50%);white-space:nowrap;overflow:hidden;width:1px;height:1px}
-.relay-preset{display:flex;gap:10px;justify-content:space-between}
+.relay-preset{display:flex;gap:8px;justify-content:space-between}
 .relay-preset .relay-drum{padding:0;width:146px;height:55px;display:block;background:transparent;overflow:hidden}
 .relay-drum img{display:block}
-.relay-buttons{position:relative;display:flex;align-items:center;width:132px;height:42px}
+.relay-buttons{position:relative;display:flex;align-items:center;flex:none;height:42px}
 .relay-buttons canvas{position:absolute;pointer-events:none}
 .relay-buttons button{width:44px;height:42px;background:transparent;box-shadow:none;padding:0;z-index:1}
-.relay-sound{height:40px;width:69px}
+.relay-buttons button span{font:700 1rem var(--font-mono)}
+.relay-buttons canvas[data-painted] ~ button span{display:none}
+.relay-buttons canvas:not([data-painted]) ~ button{border:1px solid currentColor}
+.relay-buttons canvas:not([data-painted]) ~ button[aria-pressed=true]{text-decoration:underline}
+@media (forced-colors:active){
+ .relay-buttons canvas{display:none}
+ .relay-buttons canvas[data-painted] ~ button span{display:inline}
+ .relay-buttons button{border:1px solid ButtonText}
+ .relay-buttons button[aria-pressed=true]{outline:2px solid Highlight;outline-offset:-4px}
+}
+.relay-preset .relay-sound{height:44px;width:44px;flex-direction:column;gap:0;font-size:12px}
 .relay-transport{background:#091319c9;box-shadow:var(--well);padding:4px 6px;border-radius:5px;gap:12px}
 .relay-deck,.relay-meters{display:grid;align-content:center;justify-items:center;gap:3px}
 .relay-deck{position:relative;height:66px}

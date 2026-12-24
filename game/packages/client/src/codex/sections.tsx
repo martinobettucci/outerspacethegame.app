@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-2 | O3.2d | docs/BOURSE.md §§1–6, 9 | docs/BROADCAST.md §7 | docs/DESIGN_SYSTEM_APP.md §§8, 14.21 | docs/MANUAL_PLAN.md §§2, 5 */
 /** @spec docs/BACKLOG.md#O6-27 | docs/BACKLOG.md §P2 “Fungible storage” and “Efficiency engine” | docs/DESIGN_GUIDE.md §3.3b/§3.4 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §5/§8/§14.3 | docs/MANUAL_PLAN.md §5/§6 */
 /** @spec docs/BACKLOG.md#O1-36 | docs/OVERHAUL.md §O1.36 | docs/DESIGN_SYSTEM_APP.md §14.50 | docs/MANUAL_PLAN.md §1/6/10.28 */
 /** @spec docs/BACKLOG.md#O1-35 | docs/OVERHAUL.md §O1.35 | docs/GAME_BOOK.md §6/14/17 | docs/FLIGHT.md §11/12/19.2 | docs/ANIMATION.md §5.4 | docs/DESIGN_SYSTEM_APP.md §14.49 | docs/MANUAL_PLAN.md §10.27 */
@@ -26,6 +27,7 @@ import {PLAN_PRINT_HOURS} from '@atg/shared'
 
 import {RegisteredPlanets} from './registeredPlanets'
 import { ExchangeCodexSection } from './exchange';
+import { bourseChapter } from './bourse';
 import { diplomacySection } from './diplomacy';
 import { combatChapter, OrbitalRefit, VehicleFreight } from './combat';
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P0.3 “Icon-first command deck”/§P2.codex; docs/MANUAL_PLAN.md §2–§7; docs/DESIGN_SYSTEM_APP.md §5.1. */
@@ -52,6 +54,7 @@ import { BUILDING_CODEX, CODEX_BUILDING_KEYS } from './codexBuildings.ts';
 
 /** Contexte de rendu d'un chapitre (planète actuellement ouverte). */
 export interface CodexBodyContext {
+  lang?: 'en' | 'fr';
   planetId: string | null;
 }
 
@@ -60,6 +63,7 @@ export interface CodexSection {
   title: string;
   icon: ReactNode;
   Body: (ctx: CodexBodyContext) => ReactNode;
+  translated?: boolean;
   /** Spoiler-free (MANUAL_PLAN §1/§6) : chapitre GATÉ sur une capacité
    *  déjà découverte par CE joueur (l'écran existe pour lui). */
   requires?: 'crusader';
@@ -556,6 +560,7 @@ export const CODEX_SECTIONS: CodexSection[] = [
   { id: 'cargo', title: c.cargo.title, icon: <Boxes size={16} />, Body: CargoBody },
   { id: 'gear', title: c.gear.title, icon: <Wrench size={16} />, Body: GearBody },
   ExchangeCodexSection,
+  bourseChapter,
   RegisteredPlanets,
   diplomacySection,
   combatChapter,
