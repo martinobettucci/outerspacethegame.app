@@ -177,6 +177,9 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O4-1"></a>
 - [x] O4.1 · Read condition and operations separately on a colony, including keyboard, mouse, reduced movement and the static board. IR-013, OVERHAUL §O4.1, COMBAT §10, ANIMATION §6, DESIGN_SYSTEM_APP §14.51 and MANUAL_PLAN §10.29.
 
+<a id="O6-25"></a>
+- [~] O6.25 · Reliable simulation, signal handling, limited operator diagnostics, command correlation and spatial indices. OVERHAUL §O6.25, DAT §14.28.
+
 ## P0 — Préproduction
 
 ### P0.1 Design canon

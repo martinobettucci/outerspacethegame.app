@@ -8036,3 +8036,14 @@ l’intégration aux différents modes et les contrôles du parcours.
   9 533 tests unitaires (1 919, 1 807, 5 807) et construction réussie.
   Avertissement de taille inchangé pour le lot principal du client
   (2 703,21 ko, 890,17 ko après compression).
+
+### 2026-12-24 · O6.25 · Arrêt et suivi de la simulation
+
+Le moteur installe ses écouteurs de signaux après la boucle qui devrait
+les utiliser. À la suite d’une interruption de la preuve de secours,
+le contrôle des processus a également montré ce qui reste à fermer
+lorsqu’un lanceur de tests s’arrête brutalement. Les deux problèmes
+sont distincts. Fixer la durée de vie du moteur, la déclaration de
+disponibilité, la protection de la chronologie et les données de
+diagnostic admissibles. Vérifier le contrat des index de patrouille.
+Spécification préalable, sans changement du jeu à cette étape.

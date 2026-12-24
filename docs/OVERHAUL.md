@@ -671,3 +671,19 @@ Exercise ordinary pointer and keyboard focus in real raids, including
 cooling, a paid repair across reconnection, completion, limited motion
 and a fallback board. Keep the handheld layout readable. Test edge
 times on the simulation clock separately from these played visits.
+
+### O6.25. Reliable local simulation and bounded diagnostics
+
+P1. Protect an ongoing transaction across a stop request. Verify the
+consumer against real PostgreSQL and ordinary development signals.
+Retain real clock goals and the order in DAT §14. Correct the worker,
+backlog and schema wording on serial event processing. Make failures
+observable to operators without recording player actions or request
+contents. Include the spatial index contract in the regression suite.
+
+Check normal and accelerated delivery, two consumers, an unknown event,
+a failed handler, one or more stop requests while idle and while draining,
+shutdown during startup and restart. Demonstrate correlation and content
+filtering with synthetic markers. A new diagnostic must never alter a
+player balance or require a debug route. Run the existing server tests
+and browser infrastructure on local development only.

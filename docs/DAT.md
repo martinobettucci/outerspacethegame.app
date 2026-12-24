@@ -1168,3 +1168,35 @@ Verify URL handling without initiating connections. Run the entire
 integration command with no competing fixture writer. Keep technical
 browser campaigns and the ordinary control runs on separate databases
 and ports per §§14.7 and 14.26.
+
+### 14.28. Simulation lifetime and service records
+
+P1, O6.25, CLAUDE.md §20. Install stop handlers before the first database
+operation in the simulation. Serialize census repair under the event
+timeline lock and publish readiness only after its transaction commits.
+Two simultaneous starts cannot each insert a missing recurrence. Keep a
+single horizon per pass. Check for shutdown at transaction boundaries
+during catch-up, without aborting an active transaction. Commit the batch
+in progress, start no new batch, interrupt idle or retry waits, and
+close the pool once. A signal received during startup or repeated during
+teardown must follow the same path. Report bounded counts, a stop
+reason and failures. Repeated transient faults use a capped backoff.
+Never drop a failed job or manufacture a successful result.
+
+Use server-issued opaque request identifiers. Return one on HTTP
+responses. Link a queue insertion to the current request or its parent
+event using only the generated identifier and decimal event keys.
+A queued identifier indicates that the insert returned, not that its
+surrounding transaction committed. Report the identifier on consumer
+failure and report aggregate processing only after commit. Never emit
+a raw error, stack, path, query value, header, address, payload or
+connection string. Use static route names, result classes and elapsed
+times. Preserve public command refusal codes and their actionable
+messages. An unexpected server fault gets a generic response and
+correlation identifier. Protect malformed input and unmatched routes
+in the same way. Keep health and readiness probes independent.
+
+Patrol and contact queries must use the shared grid width and match
+the expressions in migration 061. Verify boundaries, including negative
+coordinates, index definitions and exact intersection after preselection.
+Changing that width later also requires updating the indexes.
