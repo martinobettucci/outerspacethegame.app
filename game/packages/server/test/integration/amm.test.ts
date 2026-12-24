@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O6-28 | docs/DAT.md §14.29 | docs/DESIGN_GUIDE.md §1 | CLAUDE.md §15 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P4 “Markets” and “Cells-star routing”; docs/GAME_BOOK.md §13; docs/DESIGN_GUIDE.md §11.2. */
 /**
  * Intégration pools AMM (GB §13, DG §11.2) sur vraie base : seed = prix
@@ -26,7 +27,7 @@ import {
 } from '../../src/services/market.js';
 import { processDueEvents } from '../../src/sim/events.js';
 import { baseHandlers, censusRun } from '../../src/sim/handlers.js';
-import { createTestPool } from './helpers.js';
+import { carriedTo, createTestPool, stockRecord } from './helpers.js';
 
 let pool: pg.Pool;
 const run = randomUUID().slice(0, 8);
@@ -37,14 +38,6 @@ let visitorCargo = '';
 let marketId = '';
 
 const handlers = { ...baseHandlers(), census_run: censusRun(3_000) };
-
-async function stockOf(bodyId: string, resource: string): Promise<number> {
-  const { rows } = await pool.query(
-    `SELECT amount_t FROM planet_stock WHERE body_id = $1 AND resource = $2`,
-    [bodyId, resource],
-  );
-  return rows[0] ? Number(rows[0].amount_t) : 0;
-}
 
 /** Réserves EXACTES du slot (le view arrondit — on lit la config). */
 async function poolOf(slotIndex: number): Promise<{ rx: number; ry: number }> {
@@ -181,9 +174,11 @@ describe('seed (le ratio du dépôt EST le prix ; physique ; §10)', () => {
   });
 
   it('seed 100 ore / 50 water : stock déduit, spot 0,5, stockage INCHANGÉ (les réserves comptent)', async () => {
-    const oreBefore = await stockOf(ownerStarter, 'ore');
-    const waterBefore = await stockOf(ownerStarter, 'water');
-    const usedBefore = (await planetDetail(pool, owner, ownerStarter)).storageUsedT;
+    const oreBefore = await stockRecord(pool, ownerStarter, 'ore');
+    const waterBefore = await stockRecord(pool, ownerStarter, 'water');
+    // One date for the deposit and both readings: residents keep eating.
+    const at = Date.now();
+    const usedBefore = (await planetDetail(pool, owner, ownerStarter, at)).storageUsedT;
 
     await seedAmmPool(pool, owner, ownerStarter, marketId, 0, {
       x: 'ore',
@@ -193,16 +188,18 @@ describe('seed (le ratio du dépôt EST le prix ; physique ; §10)', () => {
       dailyLimitT: 0,
       absoluteLimitT: 0,
       whitelist: [],
-    });
-    expect(await stockOf(ownerStarter, 'ore')).toBeCloseTo(oreBefore - 100, 5);
-    expect(await stockOf(ownerStarter, 'water')).toBeCloseTo(waterBefore - 50, 2);
+    }, { nowMs: at });
+    const oreAfter = await stockRecord(pool, ownerStarter, 'ore');
+    const waterAfter = await stockRecord(pool, ownerStarter, 'water');
+    expect(oreAfter.amount).toBeCloseTo(carriedTo(oreBefore, oreAfter) - 100, 6);
+    expect(waterAfter.amount).toBeCloseTo(carriedTo(waterBefore, waterAfter) - 50, 6);
 
     const markets = await listMarkets(pool, owner, ownerStarter);
     const slot = markets[0]!.slots.find((s) => s.slotIndex === 0)!;
     expect(slot).toMatchObject({ mode: 'amm', x: 'ore', y: 'water', spot: 0.5 });
 
     // DG §3.3b : stock → pool est neutre pour le stockage occupé.
-    const usedAfter = (await planetDetail(pool, owner, ownerStarter)).storageUsedT;
+    const usedAfter = (await planetDetail(pool, owner, ownerStarter, at)).storageUsedT;
     expect(usedAfter).toBeCloseTo(usedBefore, 1);
   });
 
@@ -242,7 +239,7 @@ describe('échange à produit constant (frais 25 bp LP + 25 bp maison)', () => {
     ]);
     const { rx, ry } = await poolOf(0);
     const expected = ammQuote(rx, ry, 3, AMM_FEE_LP_BP, AMM_FEE_HOUSE_BP);
-    const oreStockBefore = await stockOf(ownerStarter, 'ore');
+    const oreStockBefore = await stockRecord(pool, ownerStarter, 'ore');
 
     const r = await executeAmmTrade(
       pool,
@@ -264,9 +261,10 @@ describe('échange à produit constant (frais 25 bp LP + 25 bp maison)', () => {
     // k a crû (la jambe LP rémunère la liquidité dans la réserve).
     expect(after.rx * after.ry).toBeGreaterThan(rx * ry);
     // Commission maison au stock planétaire.
-    expect(await stockOf(ownerStarter, 'ore')).toBeCloseTo(
-      oreStockBefore + expected.houseFeeT,
-      5,
+    const oreStockAfter = await stockRecord(pool, ownerStarter, 'ore');
+    expect(oreStockAfter.amount).toBeCloseTo(
+      carriedTo(oreStockBefore, oreStockAfter) + expected.houseFeeT,
+      6,
     );
     const { rows: ship } = await pool.query(
       `SELECT cargo FROM ships WHERE id = $1`,
@@ -375,7 +373,7 @@ describe('liquidité (v1 propriétaire ; proportionnelle ; retrait libère)', ()
     ).rejects.toMatchObject({ code: 'forbidden' });
     const before = await poolOf(0);
     const spotBefore = before.ry / before.rx;
-    const oreBefore = await stockOf(ownerStarter, 'ore');
+    const oreBefore = await stockRecord(pool, ownerStarter, 'ore');
     await ammLiquidity(pool, owner, ownerStarter, marketId, 0, {
       action: 'add',
       tonsX: 10,
@@ -383,22 +381,22 @@ describe('liquidité (v1 propriétaire ; proportionnelle ; retrait libère)', ()
     const after = await poolOf(0);
     expect(after.rx).toBeCloseTo(before.rx + 10, 9);
     expect(after.ry / after.rx).toBeCloseTo(spotBefore, 9);
-    expect(await stockOf(ownerStarter, 'ore')).toBeCloseTo(oreBefore - 10, 5);
+    const oreAfter = await stockRecord(pool, ownerStarter, 'ore');
+    expect(oreAfter.amount).toBeCloseTo(carriedTo(oreBefore, oreAfter) - 10, 6);
   });
 
   it('remove 100 % : réserves au stock, slot LIBÉRÉ et re-seedable', async () => {
     const before = await poolOf(0);
-    const oreBefore = await stockOf(ownerStarter, 'ore');
-    const waterBefore = await stockOf(ownerStarter, 'water');
+    const oreBefore = await stockRecord(pool, ownerStarter, 'ore');
+    const waterBefore = await stockRecord(pool, ownerStarter, 'water');
     await ammLiquidity(pool, owner, ownerStarter, marketId, 0, {
       action: 'remove',
       pct: 100,
     });
-    expect(await stockOf(ownerStarter, 'ore')).toBeCloseTo(oreBefore + before.rx, 2);
-    expect(await stockOf(ownerStarter, 'water')).toBeCloseTo(
-      waterBefore + before.ry,
-      2,
-    );
+    const oreAfter = await stockRecord(pool, ownerStarter, 'ore');
+    const waterAfter = await stockRecord(pool, ownerStarter, 'water');
+    expect(oreAfter.amount).toBeCloseTo(carriedTo(oreBefore, oreAfter) + before.rx, 6);
+    expect(waterAfter.amount).toBeCloseTo(carriedTo(waterBefore, waterAfter) + before.ry, 6);
     const markets = await listMarkets(pool, owner, ownerStarter);
     expect(
       markets[0]!.slots.find((s) => s.slotIndex === 0 && 'mode' in s),
@@ -419,7 +417,7 @@ describe('census : les réserves des pools comptent (DG §11.5)', () => {
   it('stock → pool est NEUTRE dans les totaux du census', async () => {
     await pool.query(`DELETE FROM events WHERE kind = 'census_run'`);
     await pool.query(
-      `INSERT INTO events (due_at, kind, payload) VALUES (now(), 'census_run', '{}')`,
+      `INSERT INTO events (due_at, kind, payload) VALUES (now() - interval '1 second', 'census_run', '{}')`,
     );
     await processDueEvents(pool, handlers);
     const before = await latestCensusTotals();
@@ -441,7 +439,7 @@ describe('census : les réserves des pools comptent (DG §11.5)', () => {
     });
     await pool.query(`DELETE FROM events WHERE kind = 'census_run'`);
     await pool.query(
-      `INSERT INTO events (due_at, kind, payload) VALUES (now(), 'census_run', '{}')`,
+      `INSERT INTO events (due_at, kind, payload) VALUES (now() - interval '1 second', 'census_run', '{}')`,
     );
     await processDueEvents(pool, handlers);
     const after = await latestCensusTotals();

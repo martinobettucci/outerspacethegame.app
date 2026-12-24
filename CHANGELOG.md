@@ -2,6 +2,8 @@
 
 ## [Non publié]
 
+- **Campagne d’intégration aux deux horloges.** Les 799 tests passent à ×1 et
+  à ×3600. Les suites comptent désormais en temps de jeu.
 - **Matériaux.** Six jeux de textures couleur, relief et hauteur sur la vraie
   géométrie : conteneurs, façades, tuyères, tarmac, blindages et routes.
   Portraits de l’inventaire régénérés.

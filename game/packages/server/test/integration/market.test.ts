@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O6-28 | docs/DAT.md §14.29 | docs/DESIGN_GUIDE.md §1 | CLAUDE.md §15 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P4 “Markets” and “Merchant-planet innate trading”; docs/GAME_BOOK.md §9/§13; docs/DESIGN_GUIDE.md §11.1–§11.2. */
 /**
  * Intégration : marché L1 taux fixe (GB §9/§13, DG §11.1) sur vraie base —
@@ -15,7 +16,7 @@ import {
   listMarkets,
   setMarketSlot,
 } from '../../src/services/market.js';
-import { createTestPool } from './helpers.js';
+import { carriedTo, createTestPool, stockRecord } from './helpers.js';
 
 let pool: pg.Pool;
 const run = randomUUID().slice(0, 8);
@@ -34,14 +35,6 @@ const SLOT: SlotInput = {
   absoluteLimitT: 0,
   whitelist: [],
 };
-
-async function stockOf(bodyId: string, resource: string): Promise<number> {
-  const { rows } = await pool.query(
-    `SELECT amount_t FROM planet_stock WHERE body_id = $1 AND resource = $2`,
-    [bodyId, resource],
-  );
-  return rows[0] ? Number(rows[0].amount_t) : 0;
-}
 
 beforeAll(async () => {
   pool = await createTestPool();
@@ -140,8 +133,8 @@ describe('consultation & échange (physicalité GB §13)', () => {
   });
 
   it('échange : 2 T d\'ore → 1 T d\'eau ; les deux côtés bougent physiquement', async () => {
-    const oreBefore = await stockOf(ownerStarter, 'ore');
-    const waterBefore = await stockOf(ownerStarter, 'water');
+    const oreBefore = await stockRecord(pool, ownerStarter, 'ore');
+    const waterBefore = await stockRecord(pool, ownerStarter, 'water');
     const r = await executeTrade(pool, trader, marketId, 0, traderCargo, 2);
     expect(r.gotT).toBeCloseTo(1, 9);
     expect(r.gotResource).toBe('water');
@@ -149,8 +142,10 @@ describe('consultation & échange (physicalité GB §13)', () => {
       traderCargo,
     ]);
     expect(rows[0].cargo).toEqual({ ore: 1, water: 1 });
-    expect(await stockOf(ownerStarter, 'ore')).toBeCloseTo(oreBefore + 2, 4);
-    expect(await stockOf(ownerStarter, 'water')).toBeCloseTo(waterBefore - 1, 4);
+    const oreAfter = await stockRecord(pool, ownerStarter, 'ore');
+    const waterAfter = await stockRecord(pool, ownerStarter, 'water');
+    expect(oreAfter.amount).toBeCloseTo(carriedTo(oreBefore, oreAfter) + 2, 6);
+    expect(waterAfter.amount).toBeCloseTo(carriedTo(waterBefore, waterAfter) - 1, 6);
     const { rows: journal } = await pool.query(
       `SELECT * FROM trades WHERE market_building_id = $1`,
       [marketId],

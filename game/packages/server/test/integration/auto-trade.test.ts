@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O6-28 | docs/DAT.md §14.29 | docs/DESIGN_GUIDE.md §1 | CLAUDE.md §15 */
 /** @verifies docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–6 | docs/SCHEMA.md §078 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/DESIGN_SYSTEM_APP.md §14.30/14.33 | docs/MANUAL_PLAN.md §10.8/10.11 */
 import {config} from '../../src/config.js';
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
@@ -166,6 +167,9 @@ describe('rachat de provisions en survol étranger (canon « if food < 20 »)', 
       return Math.max(0,Number(v.amount_t)+elapsed*Number(v.rate_t_per_day));
     };
     const foodBefore=atWake('food_1'),oreBefore=atWake('ore');
+    // The pilot has eaten since the ration was set. The arrival settled that meal.
+    const aboard=Number((await ship(cargo)).survival.food);
+    expect(aboard).toBeLessThanOrEqual(0.02);
     // The purchase bound follows the latest census. Fix parity for this trade,
     // since an earlier suite can leave a census that refuses it.
     const { rows: [parity] } = await pool.query(
@@ -179,7 +183,7 @@ describe('rachat de provisions en survol étranger (canon « if food < 20 »)', 
     const s = await ship(cargo);
     // Cargo S, 1 pilote : capacité 0,14 T — l'achat vise 0,1 T mais est
     // borné par la capacité restante (0,14 − 0,02 = 0,12 ≥ 0,1) → 0,1.
-    expect(Number(s.survival.food)).toBeCloseTo(0.12, 3);
+    expect(Number(s.survival.food)).toBeCloseTo(aboard + 0.1, 3);
     expect(Number(s.cargo.ore)).toBeCloseTo(2.9, 3);
     expect(await stock(bobStarter, 'food_1')).toBeCloseTo(foodBefore - 0.1, 7);
     expect(await stock(bobStarter, 'ore')).toBeCloseTo(oreBefore + 0.1, 7);

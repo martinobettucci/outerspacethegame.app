@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O6-28 | docs/DAT.md §14.29 | docs/DESIGN_GUIDE.md §1 | CLAUDE.md §15 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P2 “Building catalog” and “Card hand”; docs/GAME_BOOK.md §9/§25; docs/DESIGN_GUIDE.md §5.1/§6. */
 /**
  * Intégration : montée de niveau & démolition (GB §18, DG §5.1/§6) sur
@@ -17,7 +18,7 @@ import {
   placeBuilding,
   setBuildingSettings,
 } from '../../src/services/planets.js';
-import { createTestPool } from './helpers.js';
+import { carriedTo, createTestPool, stockRecord } from './helpers.js';
 
 let pool: pg.Pool;
 const run = randomUUID().slice(0, 8);
@@ -224,18 +225,13 @@ describe('démolition (DG §6)', () => {
       [planetId],
     );
     const depotId = dep[0].id;
-    const { rows: before } = await pool.query(
-      `SELECT amount_t FROM planet_stock WHERE body_id = $1 AND resource = 'ore'`,
-      [planetId],
-    );
+    const before = await stockRecord(pool, planetId, 'ore');
 
     const { refunded } = await demolishBuilding(pool, playerId, planetId, depotId, FAST);
     expect(refunded.ore).toBe(5);
-    const { rows: after } = await pool.query(
-      `SELECT amount_t FROM planet_stock WHERE body_id = $1 AND resource = 'ore'`,
-      [planetId],
-    );
-    expect(Number(after[0].amount_t)).toBeCloseTo(Number(before[0].amount_t) + 5, 1);
+    // The mine digs between both reads: carry the first one to the refund.
+    const after = await stockRecord(pool, planetId, 'ore');
+    expect(after.amount).toBeCloseTo(carriedTo(before, after) + 5, 6);
     expect((await building(depotId)).status).toBe('demolishing');
     await expect(
       demolishBuilding(pool, playerId, planetId, depotId, FAST),

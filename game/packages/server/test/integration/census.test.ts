@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O6-28 | docs/DAT.md §14.29 | docs/DESIGN_GUIDE.md §1 | CLAUDE.md §15 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §3, §5 | docs/DESIGN_GUIDE.md §11
  * @verifies docs/BACKLOG.md#O3 | docs/EXCHANGE.md §3, §5, §7 | docs/DESIGN_GUIDE.md §11 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P4 “Global census”; docs/GAME_BOOK.md §13; docs/DESIGN_GUIDE.md §11.5. */
@@ -12,11 +13,11 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type pg from 'pg';
 import type { FastifyInstance } from 'fastify';
 import { randomUUID } from 'node:crypto';
-import { GAME_DAY_SECONDS } from '@atg/shared';
 import { buildServer } from '../../src/api/server.js';
-import { loadConfig } from '../../src/config.js';
+import { config, loadConfig } from '../../src/config.js';
 import { processDueEvents } from '../../src/sim/events.js';
 import { baseHandlers, censusRun } from '../../src/sim/handlers.js';
+import { evalLazy, gameDaysToRealMs } from '../../src/sim/lazy.js';
 import { registerPlayer } from '../../src/services/players.js';
 import { createTestPool } from './helpers.js';
 
@@ -86,7 +87,7 @@ describe('census_run (DG §11.5)', () => {
     }) as { planetStockT: number; shipCargoT: number; totalT: number };
     // État contrôlé : une ligne de stock avec un TAUX et un as_of passé
     // (le delta lazy doit compter), plus une soute en transit.
-    const dayAgo = Date.now() - GAME_DAY_SECONDS * 1000;
+    const dayAgo = Date.now() - gameDaysToRealMs(1, config.TIME_SCALE);
     await pool.query(
       `INSERT INTO planet_stock (body_id, resource, amount_t, rate_t_per_day, as_of)
        VALUES ($1, 'gold', 10, 2, to_timestamp($2 / 1000.0))
@@ -119,9 +120,13 @@ describe('census_run (DG §11.5)', () => {
     expect(snaps.length).toBe(1);
     const gold = snaps[0].totals.gold;
     // DELTA vs baseline : 10 + 2 T/j × 1 j (lazy) + 7 en soute = 19.
-    expect(gold.planetStockT - baseGold.planetStockT).toBeCloseTo(12, 1);
+    // A fast clock also shows the flow up to the exact date of the count.
+    const stockT = evalLazy({ amount: 10, ratePerDay: 2, asOfMs: dayAgo },
+      new Date(snaps[0].taken_at).getTime(), config.TIME_SCALE);
+    expect(stockT).toBeGreaterThanOrEqual(12);
+    expect(gold.planetStockT - baseGold.planetStockT).toBeCloseTo(stockT, 1);
     expect(gold.shipCargoT - baseGold.shipCargoT).toBeCloseTo(7, 6);
-    expect(gold.totalT - baseGold.totalT).toBeCloseTo(19, 1);
+    expect(gold.totalT - baseGold.totalT).toBeCloseTo(stockT + 7, 1);
     lastGoldTotal = Number(gold.totalT);
     expect(snaps[0].meta.sources).toEqual(['planet_stock', 'ship_cargo', 'amm_pools', 'exchange_escrow']);
     expect(snaps[0].meta.shipCount).toBeGreaterThanOrEqual(1);

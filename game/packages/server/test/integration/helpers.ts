@@ -1,3 +1,5 @@
+/** @verifies docs/BACKLOG.md#O6-28 | docs/DAT.md §14.29 | docs/DESIGN_GUIDE.md §1 | CLAUDE.md §15 */
+/** @spec docs/BACKLOG.md#O6-28 | docs/DAT.md §14.29 | docs/DESIGN_GUIDE.md §1 | CLAUDE.md §15 */
 /** @verifies docs/BACKLOG.md#O6-24 | docs/DAT.md §14.27 | CLAUDE.md §15 */
 /** @spec docs/BACKLOG.md#O6-24 | docs/DAT.md §14.27 | CLAUDE.md §15 */
 /** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
@@ -13,9 +15,10 @@ import { MIN_CREW, type HullSize } from '@atg/shared';
  * l'univers de démonstration seedé de la base `atg`.
  */
 import type pg from 'pg';
-import { loadConfig } from '../../src/config.js';
+import { config, loadConfig } from '../../src/config.js';
 import { runMigrations } from '../../src/db/migrate.js';
 import { createPool } from '../../src/db/pool.js';
+import { evalLazy, type LazyQuantity } from '../../src/sim/lazy.js';
 import { afterAll } from 'vitest';
 import { reserveFixtures } from './reservation.js';
 
@@ -76,4 +79,22 @@ export async function readyTestHull(pool: pg.Pool,id:string) {
   );
   if(!rowCount)throw new Error('Specify an empty synthetic hull or stock it explicitly.');
   return staffTestHull(pool,id);
+}
+
+/** A stored amount with its flow and date, as the server reads them.
+ * A missing row is an empty reserve. */
+export async function stockRecord(pool: pg.Pool, bodyId: string, resource: string): Promise<LazyQuantity> {
+  const { rows: [row] } = await pool.query(
+    'SELECT amount_t, rate_t_per_day, as_of FROM planet_stock WHERE body_id=$1 AND resource=$2',
+    [bodyId, resource],
+  );
+  if (!row) return { amount: 0, ratePerDay: 0, asOfMs: 0 };
+  return { amount: Number(row.amount_t), ratePerDay: Number(row.rate_t_per_day), asOfMs: new Date(row.as_of).getTime() };
+}
+
+/** What `before` holds on the date `after` was written, without any command.
+ * Residents drink and mines dig between two reads, faster on a fast clock,
+ * so an exact movement is the difference with this amount. */
+export function carriedTo(before: LazyQuantity, after: LazyQuantity): number {
+  return evalLazy(before, after.asOfMs, config.TIME_SCALE, { min: 0 });
 }

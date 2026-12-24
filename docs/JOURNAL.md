@@ -8318,3 +8318,12 @@ Six matériaux distincts la remplacent. Dimensions, triangles et instances ne
 changent pas dans 329 cas comparés. Coût mesuré sur une colonie de neuf
 bâtiments : 225 appels de rendu au lieu de 202, 8,2 Mo de textures chargées
 à la demande. Mesures faites en rendu logiciel, pas sur une carte graphique.
+
+### 2026-12-24 · Sort des équipages
+
+L’audit P4–P7 a relevé deux règles contraires. Le jeu garde son comportement
+actuel : un vaisseau en panne sèche garde son équipage tant qu’il a des
+vivres, et une expédition fondatrice débarque son équipage avec les colons.
+Un membre d’équipage ne s’affecte ni à un bâtiment ni à une ressource. Aucun
+écran ne l’a jamais proposé, et les postes d’un bâtiment reviennent aux
+habitants.

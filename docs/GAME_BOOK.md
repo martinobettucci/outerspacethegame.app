@@ -260,8 +260,8 @@ directly (minutes to a few hours).
 
 **Warehouse exceptions (canon):** a vehicle in a warehouse is the ONLY state
 where (a) it can be **frozen for NFT export**, and (b) **its crew can
-disembark and return to the player's hand** — everywhere else, binding holds
-(§12).
+disembark and return to the player's hand** — binding holds elsewhere,
+apart from a founding expedition (§12).
 
 **Construction vs. minting — two different acts:**
 - **Constructing a building** = pay its resource cost from resources available on
@@ -410,12 +410,14 @@ spec → simulated balance → code.)*
     trips** (§19);
   - as a **governor** → enable **safer landing & leaving**, both for you and for
     your planet's visitors.
-- **Binding is permanent and shares the host's fate — with ONE exception.**
-  Once an NPC is installed on a resource, building, planet or ship, it is
-  attached to it. If the building explodes or the ship is destroyed or
-  stranded, the NPC dies with its host. **Exception (canon): while a vehicle
-  is stored in a warehouse, its crew may disembark and return to the player's
-  hand** — the warehouse is the only place a crew ever steps off alive.
+- **Binding is permanent and shares the host's fate — with TWO exceptions.**
+  An NPC is installed on a ship, a vehicle or a planet, never on a building
+  or a resource. If the ship is destroyed, the NPC dies with it. A ship
+  without fuel keeps its crew alive until its rations run out (§6).
+  **Warehouse (canon): while a vehicle is stored there, its crew may
+  disembark and return to the player's hand. Founding: the ship that founds
+  a colony is spent, and its crew steps off with the settlers** (FLIGHT §7).
+  Everywhere else a crew never steps off alive.
   Governors are never releasable (planets have no warehouse state).
   If the **planet is conquered**, its bound governors are **lost to the
   conqueror** — they serve the *world*, not the owner, so they transfer with

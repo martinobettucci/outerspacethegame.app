@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O6-28 | docs/DAT.md §14.29 | docs/DESIGN_GUIDE.md §1 | CLAUDE.md §15 */
 /** @verifies docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3 | docs/BROADCAST.md §1–§7 | docs/SCHEMA.md §074 | docs/DAT.md §14.5 | docs/DESIGN_SYSTEM_APP.md §14.15/§14.21 | docs/MANUAL_PLAN.md §5/§10.1 | docs/OVERHAUL.md §O6.9 */
 import {visibleNews} from '../../src/services/broadcast.js';
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
@@ -276,6 +277,13 @@ describe('settlers & équipage (DG §3.2, GB §12)', () => {
 
 describe('péage de route déterministe (DG §3.2)', () => {
   it('arrivée : morts = floor(300 × (5 % − 2 % pilote)), report en route', async () => {
+    // Only the crossing may add deaths here. Hold the home world's daily count.
+    await pool.query(
+      `UPDATE events SET due_at=due_at+interval '1 day'
+         WHERE kind='pop_daily' AND processed_at IS NULL AND payload->>'bodyId'=$1`, [starter]);
+    const deathsAt = async () => (await pool.query(
+      'SELECT demo_counters FROM bodies WHERE id=$1', [starter])).rows[0].demo_counters.deaths;
+    const earlier = await deathsAt();
     await moveShip(pool, owner, colonyShip, { bodyId: wildId }, FAST);
     await processAll('ship_arrival');
     const s = await ship(colonyShip);
@@ -293,15 +301,9 @@ describe('péage de route déterministe (DG §3.2)', () => {
       [starter, wildId],
     );
     expect(Number(route[0].loss_carry)).toBeCloseTo(0, 9);
-    const { rows: history } = await pool.query(
-      `SELECT demo_counters FROM bodies WHERE id = $1`,
-      [starter],
-    );
-    expect(history[0].demo_counters.deaths).toEqual({
-      children: 2,
-      actives: 5,
-      seniors: 2,
-    });
+    const toll = await deathsAt();
+    for (const [age, lost] of [['children', 2], ['actives', 5], ['seniors', 2]] as const)
+      expect(toll[age] - (earlier?.[age] ?? 0)).toBeCloseTo(lost, 9);
   });
 
   it('settlers à bord ⇒ pas de destination dans le vide (garde v1)', async () => {
@@ -378,7 +380,9 @@ describe('établissement (DG §12.3, GB §19)', () => {
     await processAll('colony_established');
 
     // Propriété, population = settlers livrés, grâce 14 j exposée.
-    const detail = await planetDetail(pool, owner, wildId);
+    // Read the world on its founding date: settlers start eating at once.
+    const { rows: [founded] } = await pool.query('SELECT colonized_at FROM bodies WHERE id=$1', [wildId]);
+    const detail = await planetDetail(pool, owner, wildId, founded.colonized_at.getTime());
     expect(detail.population).toBe(291);
     expect(detail.pyramid).toEqual({ children: 58, actives: 175, seniors: 58 });
     expect(detail.colonizedAt).toBeTruthy();

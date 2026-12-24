@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O6-28 | docs/DAT.md §14.29 | docs/DESIGN_GUIDE.md §1 | CLAUDE.md §15 */
 /** @verifies docs/BACKLOG.md#O4 | docs/COMBAT.md §10–10.1 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17 | docs/MANUAL_PLAN.md §10 */
 /** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–3 | docs/DAT.md §14 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §1/§19 */
 /** @verifies This test file verifies: docs/MASTER_PLAN.md §W7 (reste : bâtiments en usinage partiel); JOURNAL 2026-07-22 (plan W7-bâtiments persisté); docs/SCHEMA.md (migration 040). */
@@ -14,6 +15,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type pg from 'pg';
 import { randomUUID } from 'node:crypto';
 import { BUILDINGS } from '@atg/shared';
+import { config } from '../../src/config.js';
 import { processDueEvents } from '../../src/sim/events.js';
 import { baseHandlers } from '../../src/sim/handlers.js';
 import { registerPlayer } from '../../src/services/players.js';
@@ -37,8 +39,8 @@ async function stock(resource: string): Promise<number> {
   if (!rows[0]) return 0;
   return (
     Number(rows[0].amount_t) +
-    (Number(rows[0].rate_t_per_day) * (Date.now() - new Date(rows[0].as_of).getTime())) /
-      86_400_000
+    (Number(rows[0].rate_t_per_day) * (Date.now() - new Date(rows[0].as_of).getTime())) *
+      config.TIME_SCALE / 86_400_000
   );
 }
 
@@ -83,9 +85,10 @@ beforeAll(async () => {
   owner = a.playerId;
   starter = a.spawn.starterPlanetId;
   // Industrie L3 ACTIVE (fixture §15) + unlock du depot.
+  // Its furnace idles: it would eat the ore whose bill these tests measure.
   await pool.query(
-    `INSERT INTO buildings (body_id, key, level, tile_index, status, workforce, recipe)
-     VALUES ($1, 'smelter', 3, 0, 'active', 0, 'steel_l')`,
+    `INSERT INTO buildings (body_id, key, level, tile_index, status, workforce, recipe, run_pct)
+     VALUES ($1, 'smelter', 3, 0, 'active', 0, 'steel_l', 0)`,
     [starter],
   );
   await pool.query(

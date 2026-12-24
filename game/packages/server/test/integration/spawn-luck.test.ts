@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O6-28 | docs/DAT.md §14.29 | docs/DESIGN_GUIDE.md §1 | CLAUDE.md §15 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P1 “Deterministic sim core” and §P2 “Pocket luck”; docs/GAME_BOOK.md §15/§19; docs/DESIGN_GUIDE.md §1/§2.2b. */
 /**
  * Intégration — §2.2b pocket luck & frontière latente (directive
@@ -440,10 +441,18 @@ describe('O6.26 · generation shares the real sight and star limits', () => {
     ]);
     const client = await pool.connect();
     try {
+      // Other founding worlds land 150 to 240 pc away at random. Move them
+      // away for this read, so that the second point only answers for this
+      // one. A founding world cannot lose its flag (migration 042).
+      await client.query('BEGIN');
+      await client.query('UPDATE bodies SET x=x+1000000 WHERE is_starter AND id<>$1', [
+        lucky.spawn.starterPlanetId,
+      ]);
       const radius = 40 * Math.cbrt(16);
       expect(await starThreatensStarter(client, home.x + 90, home.y, radius)).toBe(true);
       expect(await starThreatensStarter(client, home.x + 200, home.y, radius)).toBe(false);
     } finally {
+      await client.query('ROLLBACK');
       client.release();
     }
     const picked = await placeBonusCandidate(

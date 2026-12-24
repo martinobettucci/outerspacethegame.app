@@ -1,5 +1,7 @@
+/** @verifies docs/BACKLOG.md#O6-28 | docs/DAT.md §14.29 | docs/DESIGN_GUIDE.md §1 | CLAUDE.md §15 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §12/§13 | docs/GAME_BOOK.md §6/22 | docs/DESIGN_GUIDE.md §3.5/8.8/10.4 | docs/DESIGN_SYSTEM_APP.md §14.13/14.28–14.29 | docs/MANUAL_PLAN.md §10.7 | docs/OVERHAUL.md §O6.16 */
 import {config} from "../../src/config.js";
+import { evalJunkAmount } from '@atg/shared';
 import {gameDaysToRealMs} from "../../src/sim/lazy.js";
 /** @verifies This test file verifies: docs/BACKLOG.md §P3 “Junk fields” and “Salvage claims”; docs/GAME_BOOK.md §6/§22; docs/DESIGN_GUIDE.md §8.8/§10.4. */
 /**
@@ -192,8 +194,10 @@ describe('dégâts de présence (usure) et collecte', () => {
     await idleAt(cargo, farX, farY, {});
     await setShipFuelForTest(pool, owner, cargo, { units: 10 });
     const f = await fieldAtCell(farX, farY);
-    const tons = Number(f.amount_t); // ≈ 4,7 − micro-décroissance
     const s = await ship(cargo);
+    // About 4.7 t, decayed to the date when the hull measured the field.
+    const tons = evalJunkAmount(Number(f.amount_t), new Date(f.as_of).getTime(),
+      new Date(s.hull_as_of).getTime(), config.TIME_SCALE);
     expect(Number(s.hull_wear_hp_per_day)).toBeCloseTo(-tons * 0.5, 2);
   });
 
@@ -214,15 +218,17 @@ describe('dégâts de présence (usure) et collecte', () => {
 
   it('scoop : min(30, champ, conteneurs libres), champ décrémenté, cooldown', async () => {
     await idleAt(cargo, farX, farY, {});
-    const before = Number((await fieldAtCell(farX, farY)).amount_t);
+    const before = await fieldAtCell(farX, farY);
     const res = await collectJunk(pool, owner, cargo, { timeScale: 1 });
     // Cargo S : 3 conteneurs libres ⇒ scoop = min(30, champ≈4,7, 3) = 3.
     expect(res.collected).toBeCloseTo(3, 2);
     const s = await ship(cargo);
     expect(Number(s.cargo.junk)).toBeCloseTo(3, 2);
-    expect(Number((await fieldAtCell(farX, farY)).amount_t)).toBeCloseTo(
-      before - 3,
-      1,
+    const after = await fieldAtCell(farX, farY);
+    expect(Number(after.amount_t)).toBeCloseTo(
+      evalJunkAmount(Number(before.amount_t), new Date(before.as_of).getTime(),
+        new Date(after.as_of).getTime(), config.TIME_SCALE) - 3,
+      6,
     );
     await expect(collectJunk(pool, owner, cargo, { timeScale: 1 })).rejects.toThrow(
       /24 game hours between scoops/,

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O6-28 | docs/DAT.md §14.29 | docs/DESIGN_GUIDE.md §1 | CLAUDE.md §15 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P4 “Manual channel”; docs/GAME_BOOK.md §9; docs/DESIGN_GUIDE.md §6. */
 /**
  * Intégration canal manuel (GB §9, DG §6 round 7) sur vraie base :
@@ -19,7 +20,7 @@ import {
   listPlanetOffers,
   respondManualOffer,
 } from '../../src/services/manual.js';
-import { createTestPool } from './helpers.js';
+import { carriedTo, createTestPool, stockRecord } from './helpers.js';
 
 let pool: pg.Pool;
 const run = randomUUID().slice(0, 8);
@@ -28,14 +29,6 @@ let sellerStarter = '';
 let buyer = '';
 let buyerCargo = '';
 let warehouseId = '';
-
-async function stockOf(bodyId: string, resource: string): Promise<number> {
-  const { rows } = await pool.query(
-    `SELECT amount_t FROM planet_stock WHERE body_id = $1 AND resource = $2`,
-    [bodyId, resource],
-  );
-  return rows[0] ? Number(rows[0].amount_t) : 0;
-}
 
 async function dockAt(shipId: string, bodyId: string) {
   await pool.query(
@@ -301,19 +294,17 @@ describe('résolution par le vendeur (règlement physique)', () => {
     const offers = await listPlanetOffers(pool, seller, sellerStarter);
     const open = offers.find((o) => o.getResource === 'ore')!;
     expect(open.buyerName).toBe('Buyer');
-    const stockOreBefore = await stockOf(sellerStarter, 'ore');
-    const stockWaterBefore = await stockOf(sellerStarter, 'water');
+    const oreBefore = await stockRecord(pool, sellerStarter, 'ore');
+    const waterBefore = await stockRecord(pool, sellerStarter, 'water');
 
     const r = await respondManualOffer(pool, seller, open.id, 'accept');
     expect(r.status).toBe('accepted');
 
-    expect(await stockOf(sellerStarter, 'ore')).toBeCloseTo(stockOreBefore - 2, 2);
-    // Tolérance 2 décimales : la population BOIT (dérive paresseuse en
-    // heures réelles entre la lecture témoin et l'acceptation).
-    expect(await stockOf(sellerStarter, 'water')).toBeCloseTo(
-      stockWaterBefore + 2,
-      2,
-    );
+    // Residents drink between the first read and the settlement: carry it there.
+    const oreAfter = await stockRecord(pool, sellerStarter, 'ore');
+    const waterAfter = await stockRecord(pool, sellerStarter, 'water');
+    expect(oreAfter.amount).toBeCloseTo(carriedTo(oreBefore, oreAfter) - 2, 6);
+    expect(waterAfter.amount).toBeCloseTo(carriedTo(waterBefore, waterAfter) + 2, 6);
     const { rows: ship } = await pool.query(
       `SELECT cargo FROM ships WHERE id = $1`,
       [buyerCargo],

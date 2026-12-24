@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O6-28 | docs/DAT.md §14.29 | docs/DESIGN_GUIDE.md §1 | CLAUDE.md §15 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §13 | docs/DESIGN_GUIDE.md §8.1 | docs/GAME_BOOK.md §12 | docs/MANUAL_PLAN.md §4 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–7 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P3 “Ship hulls”, “Free flight”, and “Hovering”; docs/GAME_BOOK.md §6/§7/§14/§21; docs/DESIGN_GUIDE.md §7–§9. */
@@ -291,12 +292,17 @@ describe('sondes & vision (GB §4, DG §8.1 — refonte 2026-07-20)', () => {
   });
 
   it('ordre FIFO du send, cap de production 5/j/pad, aucune limite de flotte', async () => {
-    // Three receipts remain on the pad, even after one probe was lost.
+    // Three receipts remain on the pad, even after one probe was lost. The
+    // window is one game day: hold all five orders at the same date.
+    const at = Date.now();
+    const { rowCount } = await pool.query(
+      'UPDATE probe_builds SET built_at=$2 WHERE body_id=$1', [starterId, new Date(at)]);
+    expect(rowCount).toBe(3);
     const builtIds: string[] = [];
     for (let i = 0; i < 2; i++) {
-      builtIds.push((await buildProbe(pool, playerId, starterId)).probeId);
+      builtIds.push((await buildProbe(pool, playerId, starterId, { nowMs: at + i })).probeId);
     }
-    await expect(buildProbe(pool, playerId, starterId)).rejects.toMatchObject({
+    await expect(buildProbe(pool, playerId, starterId, { nowMs: at + 2 })).rejects.toMatchObject({
       code: 'not_available', // cap de PRODUCTION du jour — pas de flotte max
     });
     // Toutes survolent le monde en attendant (aucune limite de flotte).

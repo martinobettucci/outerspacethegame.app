@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O6-28 | docs/DAT.md §14.29 | docs/DESIGN_GUIDE.md §1 | CLAUDE.md §15 */
 /** @verifies docs/BACKLOG.md#O1 | docs/BACKLOG.md#O2 | docs/DESIGN_SYSTEM_APP.md §14.8 | docs/DESIGN_GUIDE.md §3.2-v2/§3.4 | docs/GAME_BOOK.md §9/§10 | docs/MANUAL_PLAN.md §4 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P2 “Industry”/“Population sim v2”/“Efficiency engine”; docs/GAME_BOOK.md §9/§10; docs/DESIGN_GUIDE.md §3.2-v2/§3.3/§3.4/§6. */
 /**
@@ -9,6 +10,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type pg from 'pg';
 import { randomUUID } from 'node:crypto';
+import { config } from '../../src/config.js';
 import { evalLazy } from '../../src/sim/lazy.js';
 import { enqueue, processDueEvents } from '../../src/sim/events.js';
 import { baseHandlers } from '../../src/sim/handlers.js';
@@ -17,7 +19,8 @@ import { registerPlayer } from '../../src/services/players.js';
 import { placeBuilding, setBuildingSettings, planetDetail } from '../../src/services/planets.js';
 import { createTestPool } from './helpers.js';
 
-const DAY = 86_400_000;
+/** One game day in real milliseconds, whatever the clock of the run. */
+const DAY = 86_400_000 / config.TIME_SCALE;
 let pool: pg.Pool;
 const run = randomUUID().slice(0, 8);
 
@@ -115,7 +118,7 @@ describe('boucle colonie', () => {
         asOfMs: now,
       },
       now + 3 * DAY,
-      1,
+      config.TIME_SCALE,
     );
     expect(in3d).toBeCloseTo(after.amount_t + 3 * after.rate_t_per_day, 6);
 
@@ -223,7 +226,7 @@ describe('boucle colonie', () => {
     expect(dryAt - t0).toBeLessThan(0.7 * DAY);
 
     // Rattrapage : on traite la file « au futur » (nowMs = après le dry).
-    await processDueEvents(pool, baseHandlers(), { nowMs: dryAt + 1000 });
+    await processDueEvents(pool, baseHandlers(), { nowMs: dryAt + 1 });
     const { rows: dep } = await pool.query(
       'SELECT amount_t, rate_t_per_day FROM deposits WHERE body_id = $1',
       [bodyId],
@@ -289,7 +292,7 @@ describe('boucle colonie', () => {
       false,
     );
 
-    await processDueEvents(pool, baseHandlers(), { nowMs: t0 + DAY + 1000 });
+    await processDueEvents(pool, baseHandlers(), { nowMs: t0 + DAY + 1 });
 
     const read = async (id: string) =>
       (
@@ -367,7 +370,7 @@ describe('boucle colonie', () => {
     const untreated = await mk('Untreated', 0);
     const treated = await mk('Treated', 1);
 
-    await processDueEvents(pool, baseHandlers(), { nowMs: t0 + DAY + 1000 });
+    await processDueEvents(pool, baseHandlers(), { nowMs: t0 + DAY + 1 });
     const read = async (bodyId: string) =>
       (
         await pool.query(
@@ -471,7 +474,7 @@ describe('boucle colonie', () => {
     const exhausted = await mk('Med-exhausted', { medicineT: 0.1 });
     const producer = await mk('Med-producer', { labRunPct: 100 });
 
-    await processDueEvents(pool, baseHandlers(), { nowMs: t0 + DAY + 1000 });
+    await processDueEvents(pool, baseHandlers(), { nowMs: t0 + DAY + 1 });
 
     const read = async (bodyId: string) =>
       (
@@ -557,14 +560,14 @@ describe('boucle colonie', () => {
     );
     // Aucune eau : le premier pop_daily pose l'échéance FIXE à +3 j.
     await enqueue(pool, 'pop_daily', new Date(t0 + DAY), { bodyId: id });
-    await processDueEvents(pool, baseHandlers(), { nowMs: t0 + DAY + 1000 });
+    await processDueEvents(pool, baseHandlers(), { nowMs: t0 + DAY + 1 });
     const { rows: clocks } = await pool.query(
       `SELECT clock_deadlines FROM bodies WHERE id = $1`,
       [id],
     );
     expect(clocks[0].clock_deadlines.water).toBeTruthy();
     const deadline = new Date(clocks[0].clock_deadlines.water).getTime();
-    expect(deadline).toBeCloseTo(t0 + DAY + 3 * DAY, -4);
+    expect(Math.abs(deadline - (t0 + 4 * DAY))).toBeLessThanOrEqual(2);
     const { rows: ev } = await pool.query(
       `SELECT count(*)::int AS n FROM events WHERE processed_at IS NULL
        AND kind = 'pop_clock' AND payload->>'bodyId' = $1`,
@@ -572,7 +575,7 @@ describe('boucle colonie', () => {
     );
     expect(ev[0].n).toBe(1);
     // À l'échéance : mort TOTALE (l'événement re-vérifie la famine).
-    await processDueEvents(pool, baseHandlers(), { nowMs: deadline + 1000 });
+    await processDueEvents(pool, baseHandlers(), { nowMs: deadline + 1 });
     const { rows: after } = await pool.query(
       `SELECT owner_id, population, demo_counters FROM bodies WHERE id = $1`,
       [id],
@@ -597,10 +600,10 @@ describe('boucle colonie', () => {
           unemp_over_days, colonized_at, pop_as_of)
        SELECT 'planet', 'Idleworld', 900400, 900400, $1, 's', 'temperate',
               'F', 8, p.id, 1200, 218, 327, 3,
-              to_timestamp(($2::bigint - 20 * 86400000::bigint) / 1000.0),
+              to_timestamp($3 / 1000.0),
               to_timestamp($2 / 1000.0)
        FROM players p LIMIT 1 RETURNING id`,
-      [`idle-${run}`, t0],
+      [`idle-${run}`, t0, t0 - 20 * DAY],
     );
     const id = b[0]!.id;
     await pool.query(
@@ -619,7 +622,7 @@ describe('boucle colonie', () => {
       );
     }
     await enqueue(pool, 'pop_daily', new Date(t0 + DAY), { bodyId: id });
-    await processDueEvents(pool, baseHandlers(), { nowMs: t0 + DAY + 1000 });
+    await processDueEvents(pool, baseHandlers(), { nowMs: t0 + DAY + 1 });
 
     const { rows: after } = await pool.query(
       `SELECT population, unemp_over_days, demo_counters,
@@ -664,7 +667,7 @@ describe('boucle colonie', () => {
     };
     const hostile = await mk('Chokeworld', 'hot'); // zéro oxygène en stock
     const ambient = await mk('Breezeworld', 'temperate');
-    await processDueEvents(pool, baseHandlers(), { nowMs: t0 + DAY + 1000 });
+    await processDueEvents(pool, baseHandlers(), { nowMs: t0 + DAY + 1 });
     const pop = async (id: string) =>
       Number(
         (await pool.query(`SELECT population FROM bodies WHERE id = $1`, [id]))
@@ -697,7 +700,7 @@ describe('boucle colonie', () => {
       ratePerDay: row.rate_t_per_day,
       asOfMs: toMs(row.as_of),
     };
-    const direct = evalLazy(q, q.asOfMs + 2 * DAY, 1);
+    const direct = evalLazy(q, q.asOfMs + 2 * DAY, config.TIME_SCALE);
     // Chemin « spectateur » : matérialisation intermédiaire à J+1 puis J+2.
     const client = await pool.connect();
     try {
@@ -715,7 +718,7 @@ describe('boucle colonie', () => {
         asOfMs: toMs(mid.as_of),
       },
       q.asOfMs + 2 * DAY,
-      1,
+      config.TIME_SCALE,
     );
     expect(stepped).toBeCloseTo(direct, 6);
   });

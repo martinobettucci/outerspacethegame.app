@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O6-28 | docs/DAT.md §14.29 | docs/DESIGN_GUIDE.md §1 | CLAUDE.md §15 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P3 “Hovering”; docs/GAME_BOOK.md §7/§13; docs/DESIGN_GUIDE.md §3.5. */
 /**
  * Intégration : drains de loitering, échouage & ravitaillement (GB §7/§13,
@@ -23,7 +24,7 @@ import {
   transferFuel,
   undockShip,
 } from '../../src/services/ships.js';
-import { createTestPool } from './helpers.js';
+import { carriedTo, createTestPool } from './helpers.js';
 
 let pool: pg.Pool;
 const run = randomUUID().slice(0, 8);
@@ -246,6 +247,13 @@ describe('transfert de carburant vaisseau→vaisseau (GB §13)', () => {
   });
 
   it('nominal ≤ 1 pc : l\'échoué repart (idle), les deux drains rebasés', async () => {
+    const tank = (ship: Record<string, any>) => ({
+      amount: Number(ship.fuel[fuelType]),
+      ratePerDay: Number(ship.fuel_rate_u_per_day),
+      asOfMs: new Date(ship.fuel_as_of).getTime(),
+    });
+    const full = tank(await shipRow(tender));
+    expect(full.amount).toBe(40);
     const r = await transferFuel(pool, owner, tender, {
       toShipId: hauler,
       units: 10,
@@ -260,7 +268,8 @@ describe('transfert de carburant vaisseau→vaisseau (GB §13)', () => {
       6,
     );
     const giver = await shipRow(tender);
-    expect(giver.fuel[fuelType]).toBeCloseTo(30, 4);
+    // The giver also pays for its own hover up to the transfer.
+    expect(giver.fuel[fuelType]).toBeCloseTo(carriedTo(full, tank(giver)) - 10, 6);
     // Chacun a son bord ship_fuel_out replanifié.
     const { rows: edges } = await pool.query(
       `SELECT count(*)::int AS n FROM events

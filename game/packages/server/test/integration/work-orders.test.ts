@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O6-28 | docs/DAT.md §14.29 | docs/DESIGN_GUIDE.md §1 | CLAUDE.md §15 */
 /** @verifies This test file verifies: docs/MASTER_PLAN.md §W7; docs/GAME_BOOK.md §9; docs/DESIGN_GUIDE.md §6. */
 /**
  * Intégration W7 : usinage partiel des usines L3 (MASTER_PLAN W7,
@@ -43,13 +44,19 @@ async function setStock(resource: string, tons: number): Promise<void> {
   );
 }
 
-/** Draine les paliers/naissances pendant maxLoops × 60 ms. */
-async function pump(loops: number): Promise<void> {
+/** Run due steps and births until `done`, for at most `loops` rounds of 60 ms.
+ * The caller then asserts the state it reached. */
+async function pump(loops: number, done: () => Promise<boolean>): Promise<void> {
   for (let i = 0; i < loops; i++) {
     await new Promise((r) => setTimeout(r, 60));
     await processDueEvents(pool, baseHandlers());
+    if (await done()) return;
   }
 }
+
+const born = (name: string) => async () => (await fleet(pool, owner)).some((s) => s.name === name);
+const orders = async () => (await pool.query(
+  'SELECT status FROM work_orders WHERE body_id = $1', [starter])).rows as { status: string }[];
 
 beforeAll(async () => {
   pool = await createTestPool();
@@ -102,7 +109,7 @@ describe('W7 — usinage partiel (usines L3)', () => {
       HULLS.cargo_s.buildCost.steel_l!,
       3,
     );
-    await pump(10);
+    await pump(10, born('Classic Mule'));
     const ships = await fleet(pool, owner);
     expect(ships.some((s) => s.name === 'Classic Mule')).toBe(true);
   });
@@ -128,12 +135,12 @@ describe('W7 — usinage partiel (usines L3)', () => {
     expect(await stock('steel_l')).toBeCloseTo(s0, 6);
     expect(await stock('fuel_cells')).toBeCloseTo(c0, 6);
     // L'ordre est visible avec ses paliers.
-    const { rows: orders } = await pool.query(
+    const { rows: staged } = await pool.query(
       `SELECT steps_done, status FROM work_orders WHERE body_id = $1`,
       [starter],
     );
-    expect(orders).toHaveLength(1);
-    await pump(30);
+    expect(staged).toHaveLength(1);
+    await pump(30, born('Staged Mule'));
     // Naissance par ship_built (voie existante), total débité exact.
     const ships = await fleet(pool, owner);
     expect(ships.some((s) => s.name === 'Staged Mule')).toBe(true);
@@ -157,7 +164,7 @@ describe('W7 — usinage partiel (usines L3)', () => {
     await setStock('silicon', 100);
     await setStock('gold', 40);
     await fabricateGear(pool, owner, starter, 'advanced_refueling_system', FAST);
-    await pump(10);
+    await pump(10, async () => (await orders()).some((o) => o.status === 'starved'));
     const { rows: starved } = await pool.query(
       `SELECT status, steps_done FROM work_orders WHERE body_id = $1 AND kind = 'item'`,
       [starter],
@@ -168,7 +175,7 @@ describe('W7 — usinage partiel (usines L3)', () => {
     const doneSoFar = Number(starved[0].steps_done);
     // Le stock revient : reprise AUTO, l'item naît.
     await setStock('steel_l', 100);
-    await pump(30);
+    await pump(30, async () => (await listPlanetGear(pool, owner, starter)).items.length > 0);
     const inv = await listPlanetGear(pool, owner, starter);
     expect(inv.items).toEqual([{ itemKey: 'advanced_refueling_system', count: 1 }]);
     expect(doneSoFar).toBeGreaterThanOrEqual(1);
