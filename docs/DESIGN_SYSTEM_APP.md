@@ -1534,3 +1534,7 @@ available to both keyboard and mouse.
 ### 14.56. Durations on board
 
 Pair simulated waiting time and the real wait directly on the instrument. A compact pair of labelled columns or a single line works. Keep unit labels legible, with a nonzero reading for a pending fraction of a second. A bridge duration reference may use paired game and real columns. Exclude the operator setting from every player surface, including hover, accessible names, help, subtitles and empty states. Use a single real label for human deadlines. Apply to both languages at every conversion, including parity.
+
+### 14.57. Fleet action layout study
+
+Use one compact instrument with two formation displays around a semi-isometric tactical scene, mirrored positions at comparable size, a focused order strip and a short, skippable account of damage. Preserve blue and amber, phosphor, physical controls and unobtrusive sound semantics. Distinguish sides by names and shapes. Label absent vessels and unknown information truthfully. Provide focus cues, emulated switches with keyboard access, motion reduction, a static alternative, and game and real durations together. Use original models and materials. Label the study so that it cannot be confused with a live battle.

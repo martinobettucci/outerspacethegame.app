@@ -382,3 +382,23 @@ buildings. Production remains suspended during upgrades.
 Read ownership and all owner-only site details under the same consistent
 database snapshot, including conditions, supplies and order queues. Record
 abandonment at the simulated extinction edge even in a late catch-up.
+
+## 11. Fleet action study
+
+The owner describes a tactical space engagement in two formation displays with a small battlefield between them. The viewer can follow individual exchanges in sequence. While present a captain can choose actions according to a vessel, its people and its fittings. In their absence each vessel follows its standing strategy. See O4.2. This is a design consultation. The combat rules and the database remain as in §§1–10 until a rules decision.
+
+### 11.1. Existing resolution
+
+A round currently lasts 60 game seconds. At the boundary the server checks each actor from the same state, chooses legal targets, sums damage, then updates the survivors. The last shot of a vessel destroyed in that round still lands. A group's existing focus can change without scheduling another shot. There are already rules for holding fire, responding, escort, unknown-only or general interception, targeting priority and withdrawal. Readiness uses the actual crew threshold and equipment. An absent player does not stop the engagement. Today's encounter camera displays a pair. It cannot alone reconstruct a complete opposing roster or undisclosed loadouts.
+
+### 11.2. Proposed experience
+
+Give each side the same planning period. Allow changing a legal intent for the next open round until its server deadline. No pause, initiative bonus, extra volley or earlier shot for an open browser. Standalone orders lapse after one round and standing instructions fill any absence. A late submission must never silently become an order for a different round. A returning commander reads a short account of the last decisive changes and can go straight to current command. Playback may group simultaneous exchanges in an intelligible order without changing their result.
+
+Show the two formations and a bounded tactical view of this particular contact. Select a unit to see its existing instruction, visible target, readiness and what would change next round. Keep hostile details unknown unless sight or the private report disclosed them. Distinguish a remembered hit from a current lock. Keep game distance on the chart, tactical spacing illustrative, and avoid implied shielding or collision effects from decorative placement. Avoid a separate game lobby or full-screen takeover. Preserve the surrounding universe.
+
+### 11.3. Questions for comparison
+
+Compare alternating fire that removes a casualty immediately with simultaneous resolution and sequential playback. Include a mutually lethal duel, concentrated fire, a freighter trying to leave, an unarmed ship, a lost sighting and two absent captains. Measure dependence on side and connection order. Examine how many decisions are possible under short real waits, without choosing a production clock. The read-only study can use labelled illustrative formations and aggregate facts from real anonymized development volleys. Keep them distinct.
+
+Possible later decisions include simple conditional orders, protective interposition, targeting propulsion with a damage cost, capability-specific manoeuvres and scenario objectives such as disengagement, delay and capture. Such proposals require a separate cost, balance, privacy and handling decision. They grant no new abilities in the study.
