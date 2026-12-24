@@ -621,3 +621,7 @@ On the helm page, explain that a ship under way can take a new course, that unsp
 ## 10.57 — Landing study
 
 Provide an entry under the fleet exercise in development only. Explain both the present protection of a garrison and the contested experimental descent, the three ground objectives, optional soldier and absence of effects on a career. Make the distinction equally clear in English and French.
+
+## 10.58 — Surviving gate
+
+Explain how to read the one-way marker, inspect scatter, prepare for the lack of a return route and distinguish loss of the structure from a gate whose host is temporarily uninhabited. Keep the bound tied to the game.

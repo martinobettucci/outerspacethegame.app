@@ -1618,3 +1618,7 @@ Make expansion and collapse keyboard and mouse actions in the physical console. 
 ## 14.77 — Flight deck for the landing study
 
 Reuse the bronze, steel, oil-black and phosphor vocabulary of the live instruments. Give the player a tactile four-position lever, a legible range comparison and distinct controls for protection, objective and squad. Explain the current landing lock directly on the monitor. Mark the experiment clearly at all times. Automatic playback, pausing, a deliberate step, restarting, scrubbing and keyboard navigation must remain available. Expose sequence, shot effects and the result in ordinary text. No privileged production controls, clock factors or live command affordances.
+
+## 14.78 — Read the exit before committing
+
+Keep the native traverse control with the full destination, toll, reason for a refusal and visible one-way warning. A separate inspection can show the scattering envelope around the former world. Inspection needs no commitment and execution needs no extra dialog. Show no invented coordinates or point of arrival. Make the instrument, name, amounts, resources and permissions available in both languages and in the text fallback.

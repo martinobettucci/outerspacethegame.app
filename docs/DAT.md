@@ -1416,3 +1416,7 @@ From the active viewer open, operate and leave enlarged optics with keyboard and
 ## 14.58 — Landing study acceptance
 
 Compare all four current equipment envelopes to the simulator's shared weapons at the actual boundary. In the alternate exercise check simultaneous destruction, loss, lock, a viable descent, alternate objectives and hero effects. Exercise all exposure and protection choices, both languages, narrow and wide input, keyboard, mouse, reduced movement, no WebGL fallback and disposal. Record images at the four stations, failure and at least one successful evacuation. Confirm no live order, authentication, payment or storage dependency.
+
+## 14.59 — Reading a surviving gate
+
+Run the development pilot in §14.51. Observe the visual difference before and after the star dies. Exercise direction, eligibility, the one-way warning, inspection and actual arrival by keyboard and mouse. Check a normal route beside a missing endpoint, reduced motion, labels in both languages, card lengths, missing map data and lifecycle disposal. Keep the instrumented regression separate.

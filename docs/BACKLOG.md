@@ -334,6 +334,9 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O4-17"></a>
 - [~] O4.17 · Compare actual atmospheric weapons and a contested landing in a development exercise. COMBAT §28, ANIMATION §14, DESIGN_SYSTEM_APP §14.77, MANUAL_PLAN §10.57, DAT §14.58.
 
+<a id="O2-36"></a>
+- [~] O2.36 · Show the surviving direction after loss of a gate endpoint on the chart, in the scope and in the passage controls. GAME_BOOK §6, DESIGN_GUIDE §9.3, FLIGHT §28, ANIMATION §15, DESIGN_SYSTEM_APP §14.78, MANUAL_PLAN §10.58 and DAT §14.59.
+
 ## P0 — Préproduction
 
 ### P0.1 Design canon

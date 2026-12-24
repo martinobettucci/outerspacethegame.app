@@ -188,3 +188,7 @@ Use the builder's layout, terrain basis, structure geometry and material dress i
 ## 14. Coast and descent study
 
 Keep the same recognizable landing field, military architecture and geography throughout the approach. A pitched planar camera can turn, pan, tilt, zoom and reset. Show distinct natural descent, thrust response, contact, opening ramp, deployment, task and recovery. Ground forces stand on the terrain. Use posed, moving three-dimensional figures and equipment at appropriate zoom. The hero is an original crew member. Avoid unsupported stock hero images or other game props. Show motion of machinery, people, lighting and water with stable paused and reduced poses. Keep the four views accessible when three-dimensional graphics are unavailable.
+
+## 15. One surviving gate
+
+The surviving ring has a three-dimensional directional indicator, legible at rest or at reduced motion. Show its direction on the galaxy map and the larger model. Keep the receiver of an ordinary link intact. Release ring effects with the model and update them on a change of destination state.
