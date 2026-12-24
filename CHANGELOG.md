@@ -2,6 +2,11 @@
 
 ## [Non publié]
 
+- Le manuel de bord se charge à l’ouverture. Son cadran suit les
+  chapitres accessibles. Un index en français et en anglais retrouve
+  un sujet à partir de ses mots-clés. Les flèches d’historique
+  ramènent à la ligne quittée. Les articles restent en anglais.
+
 - La Flotte retrouve un vaisseau par code, port ou type de coque, même en
   cas d’homonymie. Elle détaille l’autonomie de l’équipage et distingue
   les durées de bord de l’heure réelle d’arrivée. Des drones suivent les

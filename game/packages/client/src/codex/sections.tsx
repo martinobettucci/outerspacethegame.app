@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-36 | docs/OVERHAUL.md §O1.36 | docs/DESIGN_SYSTEM_APP.md §14.50 | docs/MANUAL_PLAN.md §1/6/10.28 */
 /** @spec docs/BACKLOG.md#O1-35 | docs/OVERHAUL.md §O1.35 | docs/GAME_BOOK.md §6/14/17 | docs/FLIGHT.md §11/12/19.2 | docs/ANIMATION.md §5.4 | docs/DESIGN_SYSTEM_APP.md §14.49 | docs/MANUAL_PLAN.md §10.27 */
 /** @spec docs/BACKLOG.md#O1-34 | docs/ANIMATION.md §1–3/5.3 | docs/DESIGN_SYSTEM_APP.md §14.48 | docs/MANUAL_PLAN.md §10.26 */
 /** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
@@ -37,7 +38,9 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Orbit, Boxes, Building2, Gauge, Pickaxe, Rocket, Users, Volume2, Wrench } from 'lucide-react';
 import { AUDIO_BUS_DEFAULTS } from '@atg/shared';
 import { EfficiencyCurve } from '../components/EfficiencyCurve.tsx';
-import type { View } from '../state.tsx';
+import type { CodexSectionId } from './route';
+export type { CodexSectionId } from './route';
+export { defaultSectionFor } from './route';
 import { CODEX_FACTS, count, days, pct, perDay } from './facts.ts';
 import { codexEn as c } from './strings.ts';
 import { AgePyramidDiagram, DepositDepletionDiagram } from './diagrams.tsx';
@@ -45,21 +48,6 @@ import { api, type PlanetDetail } from '../api.js';
 import { ColonyGrant } from '../components/ColonyGrant';
 import { HABITAT, populationLimit } from '@atg/shared';
 import { BUILDING_CODEX, CODEX_BUILDING_KEYS } from './codexBuildings.ts';
-
-export type CodexSectionId =
-  | 'deposits'
-  | 'population'
-  | 'efficiency'
-  | 'buildings'
-  | 'flight'
-  | 'cargo'
-  | 'exchange'
-  | 'registry'
-  | 'diplomacy'
-  | 'combat'
-  | 'gear'
-  | 'audio'
-  | 'crusader';
 
 /** Contexte de rendu d'un chapitre (planète actuellement ouverte). */
 export interface CodexBodyContext {
@@ -572,26 +560,3 @@ export const CODEX_SECTIONS: CodexSection[] = [
     requires: 'crusader',
   },
 ];
-
-/**
- * Contextual deep-link: pick the chapter most relevant to the current screen.
- * Slice 1 chapters are all planet-side, so non-planet screens open on the
- * first chapter; the map extends as later chapters land (travel, economy…).
- */
-export function defaultSectionFor(kind: View['kind']): CodexSectionId {
-  switch (kind) {
-    case 'planet':
-      return 'deposits';
-    case 'combat':
-      return 'combat';
-    case 'registry':return 'registry';
-    case 'market':
-      return 'exchange';
-    case 'galaxy':
-      return 'cargo';
-    case 'comms':
-      return 'diplomacy';
-    default:
-      return 'deposits';
-  }
-}

@@ -1,0 +1,426 @@
+/** @spec docs/BACKLOG.md#O1-36 | docs/OVERHAUL.md §O1.36 | docs/DESIGN_SYSTEM_APP.md §14.50 | docs/MANUAL_PLAN.md §1/6/10.28 */
+/**
+ * Bilingual topical index of the in-game manual.
+ *
+ * Plates set a mood and help a search find the right topic. They never state
+ * keys, costs or rules, so balancing the game cannot make them wrong.
+ *
+ * The Crusader and the charters are revealed only by their own plates: no other
+ * plate may mention them, in its text or in its search terms.
+ */
+
+export const HANDBOOK_LANGS = ['en', 'fr'] as const;
+
+export type HandbookLang = (typeof HANDBOOK_LANGS)[number];
+
+/** Every topic, in display order. */
+export const HANDBOOK_PLATE_IDS = [
+  'deposits',
+  'population',
+  'efficiency',
+  'buildings',
+  'flight',
+  'cargo',
+  'gear',
+  'diplomacy',
+  'exchange',
+  'combat',
+  'audio',
+  'crusader',
+  'registry',
+] as const;
+
+export type HandbookPlateId = (typeof HANDBOOK_PLATE_IDS)[number];
+
+export interface HandbookPlate {
+  /** Short station name, usable as a heading. */
+  readonly title: string;
+  /** One-sentence synopsis, without line breaks. */
+  readonly body: string;
+  /** Search aliases in the plate's language, spelled with their accents. */
+  readonly terms: readonly string[];
+}
+
+export type LocalizedHandbookPlate = Readonly<Record<HandbookLang, HandbookPlate>>;
+
+export const HANDBOOK_PLATES: Readonly<Record<HandbookPlateId, LocalizedHandbookPlate>> = {
+  deposits: {
+    en: {
+      title: 'Survey Deck',
+      body: 'Check the resources beneath a planet and how extraction depletes a deposit.',
+      terms: [
+        'deposits',
+        'ore',
+        'minerals',
+        'mining',
+        'vein',
+        'prospecting',
+        'survey',
+        'raw materials',
+      ],
+    },
+    fr: {
+      title: 'Pont de prospection',
+      body: 'Repérez les ressources du sous-sol et suivez l’épuisement des filons à mesure que la mine extrait du minerai.',
+      terms: [
+        'gisements',
+        'minerai',
+        'minéraux',
+        'extraction',
+        'filon',
+        'prospection',
+        'sous-sol',
+        'matières premières',
+      ],
+    },
+  },
+  population: {
+    en: {
+      title: 'Habitat Ring',
+      body: 'Check the census, children, adults and elders, daily needs and the effects of medicine.',
+      terms: [
+        'population',
+        'colonists',
+        'inhabitants',
+        'census',
+        'habitat',
+        'life support',
+        'oxygen',
+        'O2',
+      ],
+    },
+    fr: {
+      title: 'Anneau d’habitation',
+      body: 'Consultez le recensement, la pyramide des âges, les besoins quotidiens et les effets des médicaments.',
+      terms: [
+        'population',
+        'colons',
+        'habitants',
+        'recensement',
+        'habitat',
+        'support de vie',
+        'oxygène',
+        'O2',
+      ],
+    },
+  },
+  efficiency: {
+    en: {
+      title: 'Operations Control',
+      body: 'See how staffing and available workers affect production at each workshop.',
+      terms: [
+        'efficiency',
+        'productivity',
+        'output',
+        'yield',
+        'performance',
+        'optimization',
+        'bottleneck',
+      ],
+    },
+    fr: {
+      title: 'Salle des opérations',
+      body: 'Vérifiez comment les postes pourvus et la main-d’œuvre disponible influent sur le rendement des ateliers.',
+      terms: [
+        'efficacité',
+        'productivité',
+        'production',
+        'rendement',
+        'performance',
+        'optimisation',
+        'goulot',
+      ],
+    },
+  },
+  buildings: {
+    en: {
+      title: 'Construction Yard',
+      body: 'Read construction and research requirements, then follow upgrades and work in progress.',
+      terms: [
+        'buildings',
+        'structures',
+        'construction',
+        'facilities',
+        'infrastructure',
+        'domes',
+        'modules',
+      ],
+    },
+    fr: {
+      title: 'Chantier de construction',
+      body: 'Consultez les prérequis, la recherche, la construction et le suivi des chantiers en cours.',
+      terms: [
+        'bâtiments',
+        'structures',
+        'construction',
+        'installations',
+        'infrastructure',
+        'dômes',
+        'modules',
+      ],
+    },
+  },
+  flight: {
+    en: {
+      title: 'Flight Control',
+      body: 'Plan a route, check crew rations and fuel, and take settlers to another planet.',
+      terms: [
+        'flight',
+        'piloting',
+        'crew',
+        'rations',
+        'navigation',
+        'shuttle',
+        'spacecraft',
+        'trajectory',
+        'headlights',
+        'fuselage',
+      ],
+    },
+    fr: {
+      title: 'Tour de contrôle',
+      body: 'Préparez le trajet, le carburant et les rations de l’équipage avant de conduire les colons sur une nouvelle planète.',
+      terms: [
+        'vol',
+        'pilotage',
+        'équipage',
+        'rations',
+        'navigation',
+        'navette',
+        'vaisseau',
+        'trajectoire',
+        'phares',
+        'carlingue',
+      ],
+    },
+  },
+  cargo: {
+    en: {
+      title: 'Cargo Terminal',
+      body: 'Check hold capacity, load freight at a spaceport and unload at the next berth.',
+      terms: [
+        'cargo',
+        'freight',
+        'payload',
+        'holds',
+        'hauling',
+        'logistics',
+        'resupply',
+        'containers',
+      ],
+    },
+    fr: {
+      title: 'Terminal de fret',
+      body: 'Vérifiez la capacité des soutes et les conditions de chargement et de déchargement au spatioport.',
+      terms: [
+        'cargaison',
+        'fret',
+        'charge utile',
+        'soutes',
+        'transport',
+        'logistique',
+        'ravitaillement',
+        'conteneurs',
+      ],
+    },
+  },
+  gear: {
+    en: {
+      title: 'Outfitting Bay',
+      body: 'Find the fittings that a ship accepts and see how to install and remove equipment.',
+      terms: [
+        'gear',
+        'equipment',
+        'tools',
+        'consumables',
+        'spacesuit',
+        'loadout',
+        'spare parts',
+      ],
+    },
+    fr: {
+      title: 'Atelier d’équipement',
+      body: 'Identifiez les accessoires compatibles avec une coque et apprenez à monter ou à retirer un équipement.',
+      terms: [
+        'équipement',
+        'matériel',
+        'outils',
+        'consommables',
+        'combinaison spatiale',
+        'paquetage',
+        'pièces de rechange',
+      ],
+    },
+  },
+  diplomacy: {
+    en: {
+      title: 'Embassy Hall',
+      body: 'Open communications, manage relations with other governors and check agreements.',
+      terms: [
+        'diplomacy',
+        'treaties',
+        'alliances',
+        'negotiation',
+        'embassy',
+        'pact',
+        'truce',
+      ],
+    },
+    fr: {
+      title: 'Salon des ambassades',
+      body: 'Contactez les autres gouverneurs et consultez les relations diplomatiques et les accords en vigueur.',
+      terms: [
+        'diplomatie',
+        'traités',
+        'alliances',
+        'négociation',
+        'ambassade',
+        'pacte',
+        'trêve',
+      ],
+    },
+  },
+  exchange: {
+    en: {
+      title: 'Trade Concourse',
+      body: 'Read trade offers and find out how to collect goods after an exchange.',
+      terms: [
+        'exchange',
+        'trade',
+        'commerce',
+        'market',
+        'prices',
+        'buying',
+        'selling',
+      ],
+    },
+    fr: {
+      title: 'Halle marchande',
+      body: 'Consultez les offres du marché et les conditions de retrait des marchandises après une transaction.',
+      terms: [
+        'bourse',
+        'échanges',
+        'commerce',
+        'marché',
+        'prix',
+        'achat',
+        'vente',
+      ],
+    },
+  },
+  combat: {
+    en: {
+      title: 'Defense Command',
+      body: 'Read about garrison units, attacking forces and the outcome of an assault.',
+      terms: [
+        'combat',
+        'battle',
+        'defense',
+        'defence',
+        'protection',
+        'garrison',
+        'weapons',
+        'shields',
+      ],
+    },
+    fr: {
+      title: 'Poste de défense',
+      body: 'Retrouvez les unités de garnison, le déroulement du combat et les conséquences d’un assaut.',
+      terms: [
+        'combat',
+        'bataille',
+        'défense',
+        'protection',
+        'garnison',
+        'armes',
+        'boucliers',
+      ],
+    },
+  },
+  audio: {
+    en: {
+      title: 'Listening Room',
+      body: 'Adjust the sound mix and hear how the camera position affects the engines around you.',
+      terms: [
+        'audio',
+        'sound',
+        'music',
+        'volume',
+        'stereo',
+        'spatialization',
+        'spatial audio',
+        'ambience',
+      ],
+    },
+    fr: {
+      title: 'Cabine d’écoute',
+      body: 'Réglez le volume et écoutez le déplacement des moteurs dans le champ stéréo quand la caméra tourne.',
+      terms: [
+        'audio',
+        'son',
+        'musique',
+        'volume',
+        'stéréo',
+        'spatialisation',
+        'audio spatial',
+        'ambiance',
+      ],
+    },
+  },
+  crusader: {
+    en: {
+      title: 'Crusader Dock',
+      body: 'Check the carrier deck, its embarked ships and the conditions for launching them.',
+      terms: [
+        'Crusader',
+        'carrier',
+        'mothership',
+        'capital ship',
+        'hangar deck',
+      ],
+    },
+    fr: {
+      title: 'Dock du Crusader',
+      body: 'Vérifiez le pont du porte-vaisseaux, les appareils embarqués et leurs conditions de départ.',
+      terms: [
+        'Crusader',
+        'porte-vaisseaux',
+        'porte-nefs',
+        'vaisseau mère',
+        'vaisseau capital',
+        'pont hangar',
+      ],
+    },
+  },
+  registry: {
+    en: {
+      title: 'Charter Registry',
+      body: 'Review planetary charters, the worlds on record and the arrival of settlers.',
+      terms: [
+        'registry',
+        'charters',
+        'founding documents',
+        'archives',
+        'records',
+        'registration',
+      ],
+    },
+    fr: {
+      title: 'Registre des chartes',
+      body: 'Consultez les chartes planétaires, les mondes du registre et les conditions de débarquement des colons.',
+      terms: [
+        'registre',
+        'chartes',
+        'actes fondateurs',
+        'archives',
+        'documents officiels',
+        'enregistrement',
+      ],
+    },
+  },
+};
+
+/** Returns the plate for a topic in the requested language. */
+export function localizedPlate(id: HandbookPlateId, lang: HandbookLang): HandbookPlate {
+  return HANDBOOK_PLATES[id][lang];
+}

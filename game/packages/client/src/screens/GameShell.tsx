@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-36 | docs/OVERHAUL.md §O1.36 | docs/DESIGN_SYSTEM_APP.md §14.50 | docs/MANUAL_PLAN.md §1/6/10.28 */
 /** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
 import { useAccess } from '../access/useAccess';
 import { bridgeKey, keyCap, routes, type Route } from '../access/bridgeKeys';
@@ -55,9 +56,8 @@ import { t } from '../i18n/en.js';
 import { useAppState } from '../state.tsx';
 import { GalaxyMap } from '../scenes/GalaxyMap.tsx';
 import { PlanetView } from '../scenes/PlanetView.tsx';
-import { Codex } from '../codex/Codex.tsx';
-import { type CodexSectionId, defaultSectionFor } from '../codex/sections.tsx';
-import { codexEn } from '../codex/strings.ts';
+const Codex = loadScreen(() => import('../codex/Codex.tsx').then(({ Codex }) => ({ default: Codex })));
+import { type CodexSectionId, defaultSectionFor } from '../codex/route';
 import { sound } from '../audio/effects';
 import { SimulationClock } from '../components/SimulationClock';
 import { HailIndicator } from '../diplomacy/EntryPoints';
@@ -315,7 +315,7 @@ function CrewedBridge({me}:{me:Me}) {
           />
           <RailButton
             icon={<BookOpen size={18} />}
-            label={codexEn.open}
+            label="Codex"
             hotkey={bridgeHotkey('codex')}
             active={codexSection !== null}
             onClick={() => setCodexSection(defaultSectionFor(view.kind))}
@@ -353,13 +353,16 @@ function CrewedBridge({me}:{me:Me}) {
       </StationWait>}
       {school.room}
       {codexSection !== null ? (
+        <StationWait fallback={<p role="status" className="wd-loading">Codex…</p>}>
         <Codex
+          lang={school.locale}
           registry={me.localRegistry}
           initialSection={codexSection}
           onWatch={()=>{setCodexSection(null);school.open();}}
           planetId={currentPlanet?.id ?? null}
           onClose={() => setCodexSection(null)}
         />
+        </StationWait>
       ) : null}
     </div>
     </Reports>

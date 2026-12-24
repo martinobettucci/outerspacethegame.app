@@ -334,6 +334,14 @@ asset leaves the development universe.
   `ATG_RECEIVED_SHIP` with the six visible characters of the
   transferred hull's serial to follow that specific ship. The
   guest checks berth clocks and the assigned pilot after sign-in.
+* Run `proof/handbook.play.ts` at `TIME_SCALE=1` on a fresh migrated
+  development database. The test creates a sovereign, checks disclosure,
+  saves a reading position during a session and searches in both languages.
+  Repeat with `ATG_SMALL_VIEW=1` or `ATG_VIEW_OFF=1` on separate databases.
+  For the private chapter, run `proof/carrier.play.ts` on a fresh
+  `carrier` career at `TIME_SCALE=3600` first. Reuse that database and
+  speed immediately for `ATG_PRIVATE_PAGE=1` with `proof/handbook.play.ts`.
+  The player must still own the carrier. Its supplies run down in orbit.
 * Once the visitor's hour-long recovery above is complete, keep
   `TIME_SCALE=1` and run `proof/fleetWatch.play.ts`. Set
   `ATG_WATCH_REFIT=1` to order an actual heat shield conversion

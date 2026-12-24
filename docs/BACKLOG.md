@@ -166,7 +166,7 @@ and W/R rows remain the inventory for individual mechanics.
 - [x] O1.35 · Fleet watch and foreign berth access under EXCHANGE §10.1. OVERHAUL §O1.35, FLIGHT §§11–12/19.2, ANIMATION §5.4, DESIGN_SYSTEM_APP §14.49 and MANUAL_PLAN §10.27. Check repeat names, filters, mixed port duties, provisions and maintenance without changing simulation clocks.
 
 <a id="O1-36"></a>
-- [~] O1.36 · Find and return to a handbook topic. OVERHAUL §O1.36, DESIGN_SYSTEM_APP §14.50, MANUAL_PLAN §§1/6/10.28.
+- [x] O1.36 · Find and return to a handbook topic. OVERHAUL §O1.36, DESIGN_SYSTEM_APP §14.50, MANUAL_PLAN §§1/6/10.28.
 
 ## P0 — Préproduction
 

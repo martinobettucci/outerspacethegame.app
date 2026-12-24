@@ -7719,3 +7719,39 @@ ligne. Les droits du lecteur déterminent le contenu du répertoire et des
 indicateurs. Distinguer les notices françaises et le corps anglais.
 Prévoir la navigation réelle sur compte neuf et sur porte-vaisseaux,
 les mouvements réduits et le repli sans WebGL.
+
+### 2026-12-24 · O1.36 · Revenir à la ligne du manuel
+
+- Après 4139285, les chapitres sont chargés à la demande. L’index français
+  et anglais filtre les droits avant le classement, le compteur,
+  l’historique et l’animation du cadran. Les notices sont disponibles en
+  deux langues, le texte des articles reste en anglais et est signalé.
+  Les modules de classement, liste, notices, sélecteur, historique et
+  aiguille ont été écrits en missions séparées puis adaptés au jeu.
+- Première passe à ×1 sur compte neuf (handbook_1-1, 17,4 s, et
+  handbook_2-1, 14,6 s) puis correction du classement d’équipage.
+  Le raccourci de recherche inscrivait une barre oblique lorsque le
+  champ avait déjà le focus. Correction, suppression des alias dupliqués,
+  puis vérification de la valeur réellement saisie. Les contrôles
+  clavier et souris couvrent les deux langues, le retour à deux pixels
+  près après Page suivante et la fermeture en deux temps. Mesure sur
+  deux captures du cadran et immobilité après le saut de page en mode
+  réduit. Nouvelles parties à ×1, 1 152 × 720 en mouvement réduit
+  (handbook_6-1, 18,4 s), repli sans WebGL (handbook_7-1, 16,9 s)
+  et 1 366 × 840 (handbook_8-1, 33,5 s). Extrait de 15,48 s.
+- Sur la sauvegarde isolée carrier_4, copie privée puis migration de
+  071 à 084 et seconde passe vide. Les deux coques de travail ont fini
+  en épaves et le chapitre privé a disparu. Le parcours de construction
+  d’une nouvelle colonie volante à ×3 600 (carrier_11-1, 3,1 min) puis
+  l’ouverture du chapitre privé (carrier_11-2, 14 s) ont confirmé ce
+  droit. Nouvelle partie après correction du raccourci et de l’index,
+  même acheminement des 20 tonnes d’acier puis départ et escorte
+  (carrier_12-1, 3,7 min). Retour dans le manuel du propriétaire
+  et nouvelle comparaison des positions de l’aiguille en 19,8 s
+  (carrier_12-2).
+- Deux scénarios techniques ciblés Codex et Crusader en 58,5 s,
+  724 tests PostgreSQL sur 84 fichiers en 144,53 s. Typage, 9 427
+  tests unitaires (1 919 partagés, 1 782 serveur et 5 726 client)
+  et compilation. Lot initial réduit de 2 795,65 à 2 679,33 ko,
+  soit 881,93 ko après compression. Le seuil d’avertissement demeure
+  dépassé. Manuel chargé à la demande, 153,91 ko avant compression.
