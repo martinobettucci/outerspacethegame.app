@@ -68,8 +68,9 @@ export const codexEn = {
   subtitle: 'Field manual — how the galaxy actually works',
   tagline: 'Systems, not spoilers. The Codex explains the rules; the map is yours to discover.',
   navHeading: 'Chapters',
-  watch:'First watch · Flight school',
-  watchHelp:'Press H to tune the training receiver. The language switch here also changes the bridge. Use I to change it again. Turn the knob with the mouse or arrow keys. You can visit the lessons in any order, in English or French. The receiver takes you to the controls. Orders still need your approval. Each pilot keeps a separate record on this device. Press Escape to return.',
+  watch: 'First watch · Flight school',
+  watchHelp:
+    'Press H to tune the training receiver. The language switch here also changes the bridge. Use I to change it again. Turn the knob with the mouse or arrow keys. You can visit the lessons in any order, in English or French. The receiver takes you to the controls. Orders still need your approval. Each pilot keeps a separate record on this device. Press Escape to return.',
   exactRuleToggle: 'Exact rule & formula',
   close: 'Close the Codex',
   open: 'Codex',
@@ -118,7 +119,8 @@ export const codexEn = {
     exactOxygen: 'Hostile-climate oxygen draw, per thousand heads per day.',
     exactMedicine: 'Optional medicine base burn, per thousand weighted heads per day.',
     exactMedicineWeights: 'Medicine weights (children / actives / seniors).',
-    exactClocks: 'Death-clock delays once water or food runs out. People die steadily until that date. Full rations and a day in reserve stop the clock.',
+    exactClocks:
+      'Death-clock delays once water or food runs out. People die steadily until that date. Full rations and a day in reserve stop the clock.',
     exactClinic: 'Illness-index reduction by clinic level (L1 / L2 / L3).',
     exactStarter: 'A starter world begins at this population, on the stable pyramid.',
     diagramCaption: 'The stable age pyramid that a steady population settles into.',
@@ -150,10 +152,13 @@ export const codexEn = {
       'The efficiency curve: the peak is the sweet spot, the right shoulder is the overstaffing choke.',
   },
   buildings: {
-    traffic: 'Follow the lights and the short hops above the spaceport to see a shift at work. A temperate coast needs a clear channel for launch traffic. These small craft are local scenery. Check staffing and output on the tile. The fire lane can carry foam before you order repairs. A cordon marks a cold site. Check the repair order for paid work. Sealing the world stops the shift while an existing fire can still burn out.',
+    traffic:
+      'Follow the lights and the short hops above the spaceport to see a shift at work. A temperate coast needs a clear channel for launch traffic. These small craft are local scenery. Check staffing and output on the tile. The fire lane can carry foam before you order repairs. A cordon marks a cold site. Check the repair order for paid work. Sealing the world stops the shift while an existing fire can still burn out.',
     title: 'Buildings',
-    press: (hours:number) => `To teach a design elsewhere, select an active spaceport and open Plan press. Choose a building known on this world. Review the materials and print one copy. The port pays the full research bill in its own local materials. Base printing time is ${hours} game hours. Check the manufacturing queue before loading. A printed plan takes one cargo space. It cannot be installed or dismantled.`,
-    reader: 'Unload the plan at the new world. Choose the matching node in Technology DNA. Review plan lets you spend one local copy instead of paying for ordinary research. Check the building name, then choose Use one plan. The design stays learned on both worlds. You still need materials and a free site to place it from your hand. Normal research leaves the plan untouched. Check political access, local terrain and prerequisites before shipment. Projects funded in stages through Review funding need their own research.',
+    press: (hours: number) =>
+      `To teach a design elsewhere, select an active spaceport and open Plan press. Choose a building known on this world. Review the materials and print one copy. The port pays the full research bill in its own local materials. Base printing time is ${hours} game hours. Check the manufacturing queue before loading. A printed plan takes one cargo space. It cannot be installed or dismantled.`,
+    reader:
+      'Unload the plan at the new world. Choose the matching node in Technology DNA. Review plan lets you spend one local copy instead of paying for ordinary research. Check the building name, then choose Use one plan. The design stays learned on both worlds. You still need materials and a free site to place it from your hand. Normal research leaves the plan untouched. Check political access, local terrain and prerequisites before shipment. Projects funded in stages through Review funding need their own research.',
     placement:
       'On an empty rack, select a first workshop to see the research and placement bills. Missing shows how much you still need to unload after counting local stock once. The estimate reserves nothing. Open Technology DNA for prerequisites or Fleet to choose a cargo ship. An affordable design enters the rack. Browse the rack with the pointer or the left and right arrow keys. Unlock a design, choose Place, select a production recipe when asked, then click a free parcel. You can also Tab across parcels and press Enter. Escape puts the card away. A probe pad gets its own service pier on the shore and leaves every plot available.',
     optics:
@@ -178,23 +183,40 @@ export const codexEn = {
   flight: {
     title: 'Flight & settlement',
     programmes: 'Flight programmes',
-    programmeIntro: 'In Fleet, choose a crewed hull and Command ship, then Flight programmes. A ship keeps one signed programme. Check the crew, tank and stores before departure. Review the steps without paying. Edit returns to the draft. Sign programme puts the order on watch, even while you are away.',
-    shuttle: 'A supply shuttle needs two of your own worlds. Set the load and the stock to keep at home. Bring cargo back uses the same hold after delivery. The counter shows how many trips the present stores can cover. Production, consumption and traffic can change the result.',
-    circuit: 'For a trade circuit, set the least you will accept for your goods and the most you will pay for the return cargo in fuel cells per tonne. The purchase uses the proceeds of that sale. A price outside your limits pauses the order. The remaining cells return home with the goods. For a paid gate, carry both tolls separately. The display counts crossings still ahead. Loaded goods, purchases and proceeds are protected. Each crossing checks admission and the price again. Keep fuel for the approach after a scattered exit.',
-    patrol: 'Set a combat hull to patrol known stops in order and choose when to open fire. An independent escort pays its own way to the lead ship. In Refuel, pick a compatible ship and protect the donor’s reserve. The transfer cannot exceed the space in the receiving tank.',
-    checks: 'Departure checks can hold a departure for supplies, hull condition, a market quote, rights, tolls or nearby threats. After loading the return trip, landing checks refer to the home berth. A missing reading cannot clear a check. The endurance forecast assumes ordinary speed. Keep time for waiting and emergencies. A survival alarm can take control of your ship.',
-    stopped: 'The tape points to the next service. Open Current receipts for the accepted steps so far. Last circuit shows the previous loop, including sales, purchases and returned cells. After a confirmed stop you can still inspect the last receipts until you close the desk or sign another order. The endurance estimate allows for the longest approach from a gate exit. If the programme pauses, correct the cause and choose Resume. Stop asks for confirmation. A paid flight continues and settled trades stay settled. A manual course or cargo operation can replace the programme. Review the firing policy separately.',
+    programmeIntro:
+      'In Fleet, choose a crewed hull and Command ship, then Flight programmes. A ship keeps one signed programme. Check the crew, tank and stores before departure. Review the steps without paying. Edit returns to the draft. Sign programme puts the order on watch, even while you are away.',
+    shuttle:
+      'A supply shuttle needs two of your own worlds. Set the load and the stock to keep at home. Bring cargo back uses the same hold after delivery. The counter shows how many trips the present stores can cover. Production, consumption and traffic can change the result.',
+    circuit:
+      'For a trade circuit, set the least you will accept for your goods and the most you will pay for the return cargo in fuel cells per tonne. The purchase uses the proceeds of that sale. A price outside your limits pauses the order. The remaining cells return home with the goods. For a paid gate, carry both tolls separately. The display counts crossings still ahead. Loaded goods, purchases and proceeds are protected. Each crossing checks admission and the price again. Keep fuel for the approach after a scattered exit.',
+    patrol:
+      'Set a combat hull to patrol known stops in order and choose when to open fire. An independent escort pays its own way to the lead ship. In Refuel, pick a compatible ship and protect the donor’s reserve. The transfer cannot exceed the space in the receiving tank.',
+    checks:
+      'Departure checks can hold a departure for supplies, hull condition, a market quote, rights, tolls or nearby threats. After loading the return trip, landing checks refer to the home berth. A missing reading cannot clear a check. The endurance forecast assumes ordinary speed. Keep time for waiting and emergencies. A survival alarm can take control of your ship.',
+    stopped:
+      'The tape points to the next service. Open Current receipts for the accepted steps so far. Last circuit shows the previous loop, including sales, purchases and returned cells. After a confirmed stop you can still inspect the last receipts until you close the desk or sign another order. The endurance estimate allows for the longest approach from a gate exit. If the programme pauses, correct the cause and choose Resume. Stop asks for confirmation. A paid flight continues and settled trades stay settled. A manual course or cargo operation can replace the programme. Review the firing policy separately.',
     programmeLimits: 'Patrol stops',
     programmeInterval: 'Maximum interval in game days',
     programmeChecks: 'Maximum departure checks',
-    bearings: 'When contacts are close, their symbols shrink around their true positions. A fine line leads from a displaced name to its contact. Zoom in or use the contact index to pick a destination by name. Flight distance is measured from the centre of each contact.',
-    recover: 'Select the beacon on the chart or in the contact index. Fit a claim rig in storage and retrieve the ship. Review approach shows the distance and cost before you sign. On arrival, use Systems and match the short code. Reviewed signal marks your intended hull. Each nearby wreck has a separate control. Hold position until it joins the fleet. Leaving early cancels the claim.',
-    salvage: 'Fit a junk collector for loose fragments. Enter the same cell, stop, then use Collect junk in Systems. Check free space and the amount left in the field. The collector has a cooldown.',
-    fleetWatch: 'On Fleet, enter a short code or combine port:Velix and hull:cargo to narrow the list. Arrow keys move the highlight. Enter opens the matching hull for inspection and Esc resets the filters. Command ship returns to the chart without launching the vessel. A guest sees stock only in warehouses open to trade. Ration gauges express what the current crew would consume aboard, even when shore service is feeding it. Select the information button for actual masses and the first supply to run out. An older hull can have no air reading. The trip gauge keeps the real arrival date separate from the accelerated hours in the game. A due service order still needs a delivery report. The maintenance drones do not repair hull damage.',
-    callsign: 'Use the short code on a distress beacon to find the recovered ship in Fleet, even if it shares a name. Inspect its hold, crew and fuel before planning another trip. A recovered ship brings its surviving cargo and supplies. It may have no crew or fuel.',
-    endurance: 'The fill marks compare stores with the normal refill target. Starting stores can exceed it. The gauge reads >999 above its percentage scale. Use the days beside it to plan your return. Oxygen is counted by the number of rations it can support.',
-    near: 'Maximum claim range', claimDuration: 'Basic claim time',cell: 'Debris cell width',limit: 'Standard scoop',wait: 'Collector cooldown',
-    debris: 'A cluster of tumbling fragments marks a debris field. Its mass can damage a ship. A dark hull with an amber beacon is a derelict. Inspect it before committing a ship to a recovery attempt. When beacons overlap, a dotted line connects each displaced marker to the exact recovery point.',
+    bearings:
+      'When contacts are close, their symbols shrink around their true positions. A fine line leads from a displaced name to its contact. Zoom in or use the contact index to pick a destination by name. Flight distance is measured from the centre of each contact.',
+    recover:
+      'Select the beacon on the chart or in the contact index. Fit a claim rig in storage and retrieve the ship. Review approach shows the distance and cost before you sign. On arrival, use Systems and match the short code. Reviewed signal marks your intended hull. Each nearby wreck has a separate control. Hold position until it joins the fleet. Leaving early cancels the claim.',
+    salvage:
+      'Fit a junk collector for loose fragments. Enter the same cell, stop, then use Collect junk in Systems. Check free space and the amount left in the field. The collector has a cooldown.',
+    fleetWatch:
+      'On Fleet, enter a short code or combine port:Velix and hull:cargo to narrow the list. Arrow keys move the highlight. Enter opens the matching hull for inspection and Esc resets the filters. Command ship returns to the chart without launching the vessel. A guest sees stock only in warehouses open to trade. Ration gauges express what the current crew would consume aboard, even when shore service is feeding it. Select the information button for actual masses and the first supply to run out. An older hull can have no air reading. The trip gauge keeps the real arrival date separate from the accelerated hours in the game. A due service order still needs a delivery report. The maintenance drones do not repair hull damage.',
+    callsign:
+      'Use the short code on a distress beacon to find the recovered ship in Fleet, even if it shares a name. Inspect its hold, crew and fuel before planning another trip. A recovered ship brings its surviving cargo and supplies. It may have no crew or fuel.',
+    endurance:
+      'The fill marks compare stores with the normal refill target. Starting stores can exceed it. The gauge reads >999 above its percentage scale. Use the days beside it to plan your return. Oxygen is counted by the number of rations it can support.',
+    near: 'Maximum claim range',
+    claimDuration: 'Basic claim time',
+    cell: 'Debris cell width',
+    limit: 'Standard scoop',
+    wait: 'Collector cooldown',
+    debris:
+      'A cluster of tumbling fragments marks a debris field. Its mass can damage a ship. A dark hull with an amber beacon is a derelict. Inspect it before committing a ship to a recovery attempt. When beacons overlap, a dotted line connects each displaced marker to the exact recovery point.',
     first:
       'Before placing a build order, check the shipyard readout for crew, hold, speed and base duration. Open Fleet to inspect a hull. Your new starter freighter launches with its pilot at the controls. Your personal craft answers to you. Check Crew manifest before ordering a departure. Other professions can occupy seats. The pilot contributes to passenger safety.',
     crew: 'Assign an available recruit at a permitted berth or from a warehouse. A stopped Crusader can also receive recruits for its docked ships and escorts. A vessel leaving during flight starts at the carrier’s current position. Return a ship to a warehouse to release its crew. Stranded in open space? Bring an independent, crewed escort close to your stopped hull and use the manifest to ferry a recruit aboard. An unmanned scout cannot do this.',
@@ -210,28 +232,36 @@ export const codexEn = {
     pump: 'To carry a reserve, open the hull at your port and load canisters as freight. When stopped, choose Hold and use Supply line. Select this ship or another stopped ship of yours in reach. Match the fuel to its engine. Move the fader, enter a quantity or choose Fit, then pump. Only the amount transferred leaves your cargo.',
     purchase:
       'At a trading world, open Trade to see the local hospitality offers. Carry what the seller asks for in the hold. Set the quantity and flip Direct delivery to feed the tank or crew straight away. Otherwise you need cargo space. Choose Buy, check the destination and maximum cost, then confirm. A price increase cancels the order. The first successful transfer ends initial protection for both Sovereigns.',
-    departure: 'Check the number staying at home. If the remaining age groups total less than one person, Review departure shows who will board and what you will lose. Use Keep the colony to change your manifest. Departures and deaths are counted separately.',
+    departure:
+      'Check the number staying at home. If the remaining age groups total less than one person, Review departure shows who will board and what you will lose. Use Keep the colony to change your manifest. Departures and deaths are counted separately.',
     dailyRation: 'Food and water, tonnes of each per crew member per game day',
     dailyAir: 'Oxygen, tonnes per crew member per game day',
     lineDistance: 'Maximum distance between ships for a supply line, in pc',
-    mobile: 'Use a current chart contact to plot a route to a mobile world. Recheck the course if either berth moves during review. Once you launch, the crew flies to the coordinates you paid for. If the world has moved, you arrive in open space. Select the world again to close even a short gap. The gate follows its endpoint and disperses travellers nearby.',
+    mobile:
+      'Use a current chart contact to plot a route to a mobile world. Recheck the course if either berth moves during review. Once you launch, the crew flies to the coordinates you paid for. If the world has moved, you arrive in open space. Select the world again to close even a short gap. The gate follows its endpoint and disperses travellers nearby.',
     crewRequirement: 'Crew required on S / M / L',
     meet: 'Select Ready probe to send a particular instrument from the rack. A stopped probe near a fuel star can refill its spare capacity with Star scoop. Check the hull first. Confirming a fatal scoop loses the probe and all reserves.',
-    relays: 'For a rescue, select the tanker in Fleet. Choose Command ship, Send ship, then find your stopped ship under Rendezvous in the destination list. You can also mark wrecks and debris. The course ends at those coordinates even if the contact moves. On arrival, use Systems to anchor, choose the recipient and check its engine type. Set the fader or type the amount to pump. Both ships remain exposed until you finish or cancel. Cancelling delivers the share already pumped.',
-    noxTitle:'Winching Nox from poison worlds',
-    nox:'Fit the Harvest rig in a warehouse and assign your crew. Plot a course to a poison planet. Hover independently and open Systems → Nox winch. Check the return fuel with a loaded hold. Move the mass slider in kilograms or choose One pull or Fill hold. Lower winch starts the first pull. Raise winch abandons an unfinished pull and keeps the crystals already aboard.',
-    hazard:'The radio adaptation stops toxic wear. Keep the metamorphic hull installed to retain the adaptation. A small freighter has room for only one accessory. Choose a large freighter to carry both. Toxic wear lasts only during the pull. Ordinary hazards, food, air, water and hovering costs continue.',
-    noxQuay:'A short final pull takes a whole cycle. Another ship can exhaust the seam first. Fly home, Land and Open hull. Unload the crystals for trade or select the Nox recipe at a refinery or fuel-cell plant.',
-    noxRange:'Return limit sets the largest payload you can take to the nearest stationary home with one extra pull of supplies and fuel to manoeuvre. Check the estimated fuel and crew days left after arrival. This assumes normal thrust, a full seam and no encounters. No berth is reserved. Review the real load once the winch is up. A return shortfall on that course includes an extra trip back to the seam.',
-    noxLimit:'Maximum per pull',
-    noxWear:'Unshielded hull per game day',
-    noxCells:'Cell production',
-    rigTitle:'Working a star',
-    rig:'Choose a ship fitted with a Harvest rig and a tank that accepts the star’s fuel. In Send ship, select the star. Turn on Collector approach and slide Working distance to preview collection and heat loss. Confirm Launch. Once stopped in open space choose Harvest. Direct flight leaves you in orbit, where you cannot lower the rig. On the Systems panel, the trace follows net intake. Read the ship’s tank beside it. Collection stops at a full tank. Choose Stop harvest to stow the rig sooner.',
-    flare:'A flaring star can explode without further warning. Leave the blast radius. Heat protection and a safe working distance cannot save a ship from Starfall. The exact rim is safe. Open Defense, then Reports for a confirmed Starfall loss. Losing sight of a star alone does not establish its fate. Your personal ship survives.',
-    stores:'Evacuate ships from warehouses, including allied berths. Withdraw and carry away physical stock. An open sale returns the item to the store before the blast destroys it. Settled claims and bid refunds in neutral custody can still be collected on another world you own.',
-    safeDistance:'Minimum distance without collection heat, pc',
-    workRange:'Collection stops at this distance, pc',
+    relays:
+      'For a rescue, select the tanker in Fleet. Choose Command ship, Send ship, then find your stopped ship under Rendezvous in the destination list. You can also mark wrecks and debris. The course ends at those coordinates even if the contact moves. On arrival, use Systems to anchor, choose the recipient and check its engine type. Set the fader or type the amount to pump. Both ships remain exposed until you finish or cancel. Cancelling delivers the share already pumped.',
+    noxTitle: 'Winching Nox from poison worlds',
+    nox: 'Fit the Harvest rig in a warehouse and assign your crew. Plot a course to a poison planet. Hover independently and open Systems → Nox winch. Check the return fuel with a loaded hold. Move the mass slider in kilograms or choose One pull or Fill hold. Lower winch starts the first pull. Raise winch abandons an unfinished pull and keeps the crystals already aboard.',
+    hazard:
+      'The radio adaptation stops toxic wear. Keep the metamorphic hull installed to retain the adaptation. A small freighter has room for only one accessory. Choose a large freighter to carry both. Toxic wear lasts only during the pull. Ordinary hazards, food, air, water and hovering costs continue.',
+    noxQuay:
+      'A short final pull takes a whole cycle. Another ship can exhaust the seam first. Fly home, Land and Open hull. Unload the crystals for trade or select the Nox recipe at a refinery or fuel-cell plant.',
+    noxRange:
+      'Return limit sets the largest payload you can take to the nearest stationary home with one extra pull of supplies and fuel to manoeuvre. Check the estimated fuel and crew days left after arrival. This assumes normal thrust, a full seam and no encounters. No berth is reserved. Review the real load once the winch is up. A return shortfall on that course includes an extra trip back to the seam.',
+    noxLimit: 'Maximum per pull',
+    noxWear: 'Unshielded hull per game day',
+    noxCells: 'Cell production',
+    rigTitle: 'Working a star',
+    rig: 'Choose a ship fitted with a Harvest rig and a tank that accepts the star’s fuel. In Send ship, select the star. Turn on Collector approach and slide Working distance to preview collection and heat loss. Confirm Launch. Once stopped in open space choose Harvest. Direct flight leaves you in orbit, where you cannot lower the rig. On the Systems panel, the trace follows net intake. Read the ship’s tank beside it. Collection stops at a full tank. Choose Stop harvest to stow the rig sooner.',
+    flare:
+      'A flaring star can explode without further warning. Leave the blast radius. Heat protection and a safe working distance cannot save a ship from Starfall. The exact rim is safe. Open Defense, then Reports for a confirmed Starfall loss. Losing sight of a star alone does not establish its fate. Your personal ship survives.',
+    stores:
+      'Evacuate ships from warehouses, including allied berths. Withdraw and carry away physical stock. An open sale returns the item to the store before the blast destroys it. Settled claims and bid refunds in neutral custody can still be collected on another world you own.',
+    safeDistance: 'Minimum distance without collection heat, pc',
+    workRange: 'Collection stops at this distance, pc',
     scoopDistance: 'Maximum scoop distance in pc',
     scoopCost: 'Hull lost per scoop in HP',
     tankerDistance: 'Maximum anchor distance in pc',
@@ -292,14 +322,22 @@ export const codexEn = {
   },
 
   audio: {
-    access: 'Open Bridge settings with the switches icon in the top bar or press I. Change the bridge language here or in First watch. The choice follows your commander on this device. The same setting changes your instruments, including the stock list, port, defense console, diplomacy controls and television. It does not rename commanders or worlds. Some articles and service messages still use English.',
-    visibility: 'Use Display to try higher contrast, a stronger focus outline or larger text on the instruments. The pressure gauge is a sample. Choose Reduce to stop decorative animation. Follow system honours your device’s reduced motion setting. Time, stores and orders keep advancing.',
-    escape: 'Switch off Keyboard shortcuts to ignore bridge letters and the TV key. You can still open each station from its button. In Commands, type a destination or its key, use the arrows and press Enter. Escape clears a search, then closes the panel. Restore defaults resets the display and shortcuts on this device, including for other commanders. Your language stays the same.',
-    relay:'Press N or the TV key to unfold Relay. Tune with 1, 2 or 3 for Elias Venn, Sable Nine or Iri Vaal. Use the station dial or its left and right arrows to change the channel. The three anchors cover the same known sector. Key 4 marked Trade opens the Galactic Exchange. The lit underline shows which key is engaged. Select Hold to pause, use Up and Down for the previous or next report, rewind to start over, or press Text to read the entire story. On tuning, each presenter names the station. The TV sound key silences the set while the game stays audible. The small arrow beside the station name moves the set across the bridge. Escape folds it away.',
-    editions:'Only confirmed events within your current coverage appear. Both gate endpoints must be visible. A projected opening needs confirmation. Check tolls and entry permissions on the chart before you leave. A governor appointment is private to the ruling Sovereign. Access changes can withdraw an item even on hold.',
-    field: 'Ambience follows the camera. Centre a site and zoom in to hear its machinery. Pan or turn to move it between your speakers. Idle equipment is quieter. Crews, drive nozzles, repairs and a burning site each have a separate sound. The two needles show actual left and right output.',
-    score: 'The music develops with work in progress, trade and live combat. A quiet passage follows battle. The mixer names the current situation even with the music fader down. Action lights changes the illumination of the console. Switch it off to keep the usual colours.',
-    reply: 'With Order reply on, a unit or ship can speak when selected and acknowledge an accepted order. Switch it off to keep the mechanical selection sounds alone. Buildings answer with machinery. A reply confirms receipt only. Check the work timer or the incident report for the outcome. Urgent alerts lower the mix for a moment.',
+    access:
+      'Open Bridge settings with the switches icon in the top bar or press I. Change the bridge language here or in First watch. The choice follows your commander on this device. The same setting changes your instruments, including the stock list, port, defense console, diplomacy controls, television and Codex. It does not rename commanders or worlds. Some service messages still use English.',
+    visibility:
+      'Use Display to try higher contrast, a stronger focus outline or larger text on the instruments. The pressure gauge is a sample. Choose Reduce to stop decorative animation. Follow system honours your device’s reduced motion setting. Time, stores and orders keep advancing.',
+    escape:
+      'Switch off Keyboard shortcuts to ignore bridge letters and the TV key. You can still open each station from its button. In Commands, type a destination or its key, use the arrows and press Enter. Escape clears a search, then closes the panel. Restore defaults resets the display and shortcuts on this device, including for other commanders. Your language stays the same.',
+    relay:
+      'Press N or the TV key to unfold Relay. Tune with 1, 2 or 3 for Elias Venn, Sable Nine or Iri Vaal. Use the station dial or its left and right arrows to change the channel. The three anchors cover the same known sector. Key 4 marked Trade opens the Galactic Exchange. The lit underline shows which key is engaged. Select Hold to pause, use Up and Down for the previous or next report, rewind to start over, or press Text to read the entire story. On tuning, each presenter names the station. The TV sound key silences the set while the game stays audible. The small arrow beside the station name moves the set across the bridge. Escape folds it away.',
+    editions:
+      'Only confirmed events within your current coverage appear. Both gate endpoints must be visible. A projected opening needs confirmation. Check tolls and entry permissions on the chart before you leave. A governor appointment is private to the ruling Sovereign. Access changes can withdraw an item even on hold.',
+    field:
+      'Ambience follows the camera. Centre a site and zoom in to hear its machinery. Pan or turn to move it between your speakers. Idle equipment is quieter. Crews, drive nozzles, repairs and a burning site each have a separate sound. The two needles show actual left and right output.',
+    score:
+      'The music develops with work in progress, trade and live combat. A quiet passage follows battle. The mixer names the current situation even with the music fader down. Action lights changes the illumination of the console. Switch it off to keep the usual colours.',
+    reply:
+      'With Order reply on, a unit or ship can speak when selected and acknowledge an accepted order. Switch it off to keep the mechanical selection sounds alone. Buildings answer with machinery. A reply confirms receipt only. Check the work timer or the incident report for the outcome. Urgent alerts lower the mix for a moment.',
     analog:
       'Drag the ribbed handle along a slot to set a level. Hold Shift while dragging for fine control. Turn the zoom dial around its centre or click a graduation. For exact steps, focus the control and use the arrow keys. Home and End reach the limits. A lifted switch and a lit lamp indicate an active circuit.',
     bridge:
@@ -328,9 +366,11 @@ export const codexEn = {
     breath:
       "Before ordering, check the shipyard estimate for residents leaving, adults available to work and reserves. The estimate changes with the census. At launch the ship draws oxygen, water and food from its birth world, using staple rations first and then richer grades. Check Systems before departure. Your people breathe, eat and drink from the ship's stock — oxygen straight from storage, with no sky to fall back on. Keep the hold fed by cargo runs, because an empty larder aboard is measured in days and an empty oxygen store is measured in nothing at all.",
     docks:
-      "Its flying docks berth your other hulls. A berthed ship keeps its fuel and avoids field damage. An escort follows outside and shares exposure. Check all passenger lists before launch. Both groups risk losing settlers on a flight to a planet. Keep those ships with the convoy until arrival. A gate can carry berthed hulls with you. Escorts cross separately. No settlers through a gate. Leave Crusader releases a craft into open space. At a stop over a planet you own, Return to orbit keeps that planet under the ship. Land separately. Every release requires a crew and food, water and oxygen.",
-    supply: 'Load a cargo ship at your world. Select Undock, then Dock at Crusader in Berth. The amber bars on the three collars and the matching lamps in Systems count docked ships by size. Open that ship’s hull. Use Unload to add a delivery to the named carrier. Click a supply there to bring it back. An escort must berth before moving freight. Both ships must stop and be clear of combat. Open the carrier hold to move materials between stores and the ship’s own containers. Residents eat first each day. Shortfalls draw on the reserves of each visiting crew, and escorts burn their own fuel once the matching stock runs short. Bring spare rations and fuel. An unfed crew can die, and an empty escort will be stranded.',
-    fitting: 'Read the next payment in Systems. Goods delivered to the carrier feed the waiting line. Open a docked guest’s hull to preview and install equipment from the carrier. To fit the carrier itself, hover above a world you own and use its planetary reserve.',
+      'Its flying docks berth your other hulls. A berthed ship keeps its fuel and avoids field damage. An escort follows outside and shares exposure. Check all passenger lists before launch. Both groups risk losing settlers on a flight to a planet. Keep those ships with the convoy until arrival. A gate can carry berthed hulls with you. Escorts cross separately. No settlers through a gate. Leave Crusader releases a craft into open space. At a stop over a planet you own, Return to orbit keeps that planet under the ship. Land separately. Every release requires a crew and food, water and oxygen.',
+    supply:
+      'Load a cargo ship at your world. Select Undock, then Dock at Crusader in Berth. The amber bars on the three collars and the matching lamps in Systems count docked ships by size. Open that ship’s hull. Use Unload to add a delivery to the named carrier. Click a supply there to bring it back. An escort must berth before moving freight. Both ships must stop and be clear of combat. Open the carrier hold to move materials between stores and the ship’s own containers. Residents eat first each day. Shortfalls draw on the reserves of each visiting crew, and escorts burn their own fuel once the matching stock runs short. Bring spare rations and fuel. An unfed crew can die, and an empty escort will be stranded.',
+    fitting:
+      'Read the next payment in Systems. Goods delivered to the carrier feed the waiting line. Open a docked guest’s hull to preview and install equipment from the carrier. To fit the carrier itself, hover above a world you own and use its planetary reserve.',
     fabrication:
       'The decks fabricate. Every workshop, yard and lab a world could host is aboard and running — so workshop gear at any grade can be laid down without a single technology unlocked, paid step by step from the hold as an automatic work order. Finished items wait in the hold balance; docked hulls fit them without ever touching a warehouse. Keels are laid the same way. A new ship wakes up berthed or in escort when all docks of its size are full. Colonizers and new flying colonies require a planet.',
     noMarkets:
@@ -345,4 +385,4 @@ export const codexEn = {
   },
 } as const;
 
-export type CodexStrings = typeof codexEn;
+export type CodexStrings = import('../i18n/en').TextFields<typeof codexEn>;

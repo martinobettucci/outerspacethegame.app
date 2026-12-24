@@ -1,10 +1,11 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3-2 | O3.2d | docs/BOURSE.md §§1–6, 9 | docs/BROADCAST.md §7 | docs/DESIGN_SYSTEM_APP.md §§8, 14.21 | docs/MANUAL_PLAN.md §§2, 5 */
 /** @spec docs/BACKLOG.md#O6-27 | docs/BACKLOG.md §P2 “Fungible storage” and “Efficiency engine” | docs/DESIGN_GUIDE.md §3.3b/§3.4 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §5/§8/§14.3 | docs/MANUAL_PLAN.md §5/§6 */
 /** @spec docs/BACKLOG.md#O1-36 | docs/OVERHAUL.md §O1.36 | docs/DESIGN_SYSTEM_APP.md §14.50 | docs/MANUAL_PLAN.md §1/6/10.28 */
 /** @spec docs/BACKLOG.md#O1-35 | docs/OVERHAUL.md §O1.35 | docs/GAME_BOOK.md §6/14/17 | docs/FLIGHT.md §11/12/19.2 | docs/ANIMATION.md §5.4 | docs/DESIGN_SYSTEM_APP.md §14.49 | docs/MANUAL_PLAN.md §10.27 */
 /** @spec docs/BACKLOG.md#O1-34 | docs/ANIMATION.md §1–3/5.3 | docs/DESIGN_SYSTEM_APP.md §14.48 | docs/MANUAL_PLAN.md §10.26 */
 /** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
-import {PLAN_PRINT_HOURS} from '@atg/shared'
+import { PLAN_PRINT_HOURS } from '@atg/shared';
 /** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 /** @spec docs/BACKLOG.md#O2-22 | docs/FLIGHT.md §19.1 | docs/GAME_BOOK.md §8/22/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/ANIMATION.md §5.2 | docs/DESIGN_SYSTEM_APP.md §14.37 | docs/MANUAL_PLAN.md §10.16 */
@@ -25,7 +26,7 @@ import {PLAN_PRINT_HOURS} from '@atg/shared'
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–3 | docs/DAT.md §14 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §1/§19 */
 /** @spec docs/BACKLOG.md#O3 | docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/EXCHANGE.md §1–§6 | docs/DIPLOMACY.md §1–§6 | docs/DAT.md §13 */
 
-import {RegisteredPlanets} from './registeredPlanets'
+import { RegisteredPlanets } from './registeredPlanets';
 import { ExchangeCodexSection } from './exchange';
 import { bourseChapter } from './bourse';
 import { diplomacySection } from './diplomacy';
@@ -44,12 +45,15 @@ import { EfficiencyCurve } from '../components/EfficiencyCurve.tsx';
 import type { CodexSectionId } from './route';
 export type { CodexSectionId } from './route';
 export { defaultSectionFor } from './route';
-import { CODEX_FACTS, count, days, pct, perDay } from './facts.ts';
+import { useBook } from './language';
+import { CODEX_FACTS } from './facts.ts';
 import { codexEn as c } from './strings.ts';
 import { AgePyramidDiagram, DepositDepletionDiagram } from './diagrams.tsx';
 import { api, type PlanetDetail } from '../api.js';
 import { ColonyGrant } from '../components/ColonyGrant';
 import { HABITAT, populationLimit } from '@atg/shared';
+import { buildingGuideFr } from './buildingGuideFr';
+import { term } from '../i18n/catalogue';
 import { BUILDING_CODEX, CODEX_BUILDING_KEYS } from './codexBuildings.ts';
 
 /** Contexte de rendu d'un chapitre (planète actuellement ouverte). */
@@ -63,7 +67,7 @@ export interface CodexSection {
   title: string;
   icon: ReactNode;
   Body: (ctx: CodexBodyContext) => ReactNode;
-  translated?: boolean;
+  translated: true;
   /** Spoiler-free (MANUAL_PLAN §1/§6) : chapitre GATÉ sur une capacité
    *  déjà découverte par CE joueur (l'écran existe pour lui). */
   requires?: 'crusader';
@@ -71,6 +75,7 @@ export interface CodexSection {
 
 /** Reusable "Exact rule & formula" disclosure (native <details>, keyboard-safe). */
 function ExactRule({ children }: { children: ReactNode }) {
+  const { c } = useBook();
   return (
     <details
       className="ls-codex-exact"
@@ -95,6 +100,7 @@ function Fact({ label, value }: { label: string; value: string }) {
 }
 
 function DepositsBody() {
+  const { c, perDay, pct, extra } = useBook();
   const f = CODEX_FACTS;
   return (
     <>
@@ -110,8 +116,8 @@ function DepositsBody() {
         <p>{c.deposits.exactIntro}</p>
         <ul className="ls-codex-facts">
           <Fact label={c.deposits.exactTrace} value={perDay(f.traceRatePerDay)} />
-          <Fact label={c.deposits.exactDeposit} value="efficiency × richness" />
-          <Fact label={c.deposits.exactDry} value="0 T/day, permanent" />
+          <Fact label={c.deposits.exactDeposit} value={extra.effRate} />
+          <Fact label={c.deposits.exactDry} value={extra.exhausted} />
         </ul>
       </ExactRule>
     </>
@@ -119,6 +125,7 @@ function DepositsBody() {
 }
 
 function PopulationBody() {
+  const { c, count, days, perDay, pct } = useBook();
   const f = CODEX_FACTS;
   return (
     <>
@@ -162,6 +169,7 @@ function PopulationBody() {
 }
 
 function EfficiencyBody() {
+  const { c, days, pct, extra } = useBook();
   const f = CODEX_FACTS;
   return (
     <>
@@ -170,7 +178,7 @@ function EfficiencyBody() {
       <p>{c.efficiency.example}</p>
       <p>{c.efficiency.drift}</p>
       <p className="ls-codex-warn">{c.efficiency.unemployment}</p>
-      <EfficiencyCurve u={f.efficiencyPeakU} label="Sweet spot" />
+      <EfficiencyCurve u={f.efficiencyPeakU} label={extra.sweetSpot} />
       <p className="ls-codex-caption">{c.efficiency.diagramCaption}</p>
       <p>{c.efficiency.storage}</p>
       <p>{c.efficiency.forecast}</p>
@@ -181,7 +189,7 @@ function EfficiencyBody() {
           <Fact label={c.efficiency.exactFloor} value={pct(f.efficiencyFloor)} />
           <Fact
             label={c.efficiency.exactUnemp}
-            value={`${pct(f.unempTolerance)} · ${days(f.unempGraceDays)} grace`}
+            value={`${pct(f.unempTolerance)} · ${days(f.unempGraceDays)} ${extra.grace}`}
           />
           <Fact label={c.efficiency.exactBrake} value={pct(f.storageBrakeStart)} />
           <Fact
@@ -196,64 +204,40 @@ function EfficiencyBody() {
 }
 
 function OrbitalManual({ yard }: { yard: boolean }) {
+  const { count, extra } = useBook();
   const h = HABITAT;
   const limit = populationLimit(h.size, h.grade, true);
   return (
     <>
-      <h3>Living in orbit</h3>
+      <h3>{extra.orbit}</h3>
       {yard && (
         <>
-          <p>
-            As an Industrialist, use Review funding in Technology for the artificial planet yard. Finish
-            research, place the yard, then select its tile. These are separate bills. Deliver the hull in
-            stages. Keep complete colonizers in local storage. Contributing the last material begins
-            assembly.
-          </p>
-          <p>
-            When the yard is ready, open Prepare deployment. Name the habitat. Turn Bearing and adjust
-            Distance or enter both coordinates. Review the passenger manifest and home reserves, then
-            choose Commission world. Keep an adult at each end and leave at least a day of food, water and
-            any required oxygen at home.
-          </p>
+          <p>{extra.yard}</p>
+          <p>{extra.deploy}</p>
         </>
       )}
-      <p>
-        The new colony opens with a warehouse, a spaceport and a two-way gate to its parent. Bring supplies
-        through the gate. There is no native ore or crystal, even in trace amounts. A sealed deck has a
-        lower population ceiling. An enemy can capture it.
-      </p>
-      <p>
-        Set course spends local fuel cells. Check the target position and confirm the cost. Track course
-        shows your progress. Docked vessels travel with the colony. Hovering ships stay behind and incoming
-        flights still arrive at their original coordinates. A blockade or change of ownership can stop the
-        journey.
-      </p>
+      <p>{extra.start}</p>
+      <p>{extra.route}</p>
       <ExactRule>
         <ul className="ls-codex-facts">
           {yard && (
             <>
               <Fact
-                label="Hull · heavy steel / cells / local crystal in tonnes"
+                label={extra.hull}
                 value={[h.price.steel, h.price.cells, h.price.crystal].map(count).join(' / ')}
               />
-              <Fact label="Whole colonizers" value={count(h.price.cores)} />
-              <Fact label="Assembly time in game days" value={count(h.buildingDays)} />
-              <Fact
-                label="Passengers / minimum staying home"
-                value={count(h.population) + ' / ' + count(h.leaveAtHome)}
-              />
-              <Fact
-                label="Food / water / fuel cells in tonnes"
-                value={[h.food, h.water, h.cells].map(count).join(' / ')}
-              />
-              <Fact label="Placement distance in pc" value={h.clearancePc + '–' + h.placementPc} />
+              <Fact label={extra.cores} value={count(h.price.cores)} />
+              <Fact label={extra.time} value={count(h.buildingDays)} />
+              <Fact label={extra.travelers} value={count(h.population) + ' / ' + count(h.leaveAtHome)} />
+              <Fact label={extra.supplies} value={[h.food, h.water, h.cells].map(count).join(' / ')} />
+              <Fact label={extra.placement} value={h.clearancePc + '–' + h.placementPc} />
             </>
           )}
-          <Fact label="Sealed population ceiling" value={count(limit)} />
-          <Fact label="Drive range per order in pc" value={h.minTripPc + '–' + h.maxTripPc} />
-          <Fact label="Clearance along the route in pc" value={count(h.clearancePc)} />
-          <Fact label="Speed in pc per game day" value={String(h.pcPerDay)} />
-          <Fact label="Fuel cells in tonnes per moving day" value={count(h.cellsPerDay)} />
+          <Fact label={extra.capacity} value={count(limit)} />
+          <Fact label={extra.drive} value={h.minTripPc + '–' + h.maxTripPc} />
+          <Fact label={extra.clearance} value={count(h.clearancePc)} />
+          <Fact label={extra.speed} value={String(h.pcPerDay)} />
+          <Fact label={extra.fuel} value={count(h.cellsPerDay)} />
         </ul>
       </ExactRule>
     </>
@@ -261,6 +245,7 @@ function OrbitalManual({ yard }: { yard: boolean }) {
 }
 
 function BuildingsBody({ planetId }: CodexBodyContext) {
+  const { c, lang } = useBook();
   const [available, setAvailable] = useState<
     | { kind: 'none' }
     | { kind: 'loading' }
@@ -333,11 +318,11 @@ function BuildingsBody({ planetId }: CodexBodyContext) {
           </p>
           <ul className="ls-codex-facts">
             {entries.map((key) => {
-              const e = BUILDING_CODEX[key]!;
+              const e = (lang === 'fr' ? buildingGuideFr : BUILDING_CODEX)[key]!;
               return (
                 <li className="ls-codex-fact" key={key}>
                   <span>
-                    <strong style={{ textTransform: 'capitalize' }}>{key.replace(/_/g, ' ')}</strong> ·{' '}
+                    <strong style={{ textTransform: 'capitalize' }}>{term(lang, key)}</strong> ·{' '}
                     {e.instances === 'single' ? c.buildings.single : c.buildings.multiple}
                     <br />
                     {e.role} {e.note}
@@ -353,6 +338,7 @@ function BuildingsBody({ planetId }: CodexBodyContext) {
 }
 
 function FlightBody() {
+  const { c, count, days, pct, extra } = useBook();
   const f = CODEX_FACTS.flight;
   const copy = c.flight;
   return (
@@ -369,9 +355,15 @@ function FlightBody() {
       <p>{copy.checks}</p>
       <p>{copy.stopped}</p>
       <ul>
-        <li>{copy.programmeLimits} · {f.programmes.min}–{f.programmes.max}</li>
-        <li>{copy.programmeInterval} · {f.programmes.days}</li>
-        <li>{copy.programmeChecks} · {f.programmes.checks}</li>
+        <li>
+          {copy.programmeLimits} · {f.programmes.min}–{f.programmes.max}
+        </li>
+        <li>
+          {copy.programmeInterval} · {f.programmes.days}
+        </li>
+        <li>
+          {copy.programmeChecks} · {f.programmes.checks}
+        </li>
       </ul>
       <p>{copy.debris}</p>
       <p>{copy.recover}</p>
@@ -379,11 +371,21 @@ function FlightBody() {
       <p>{copy.fleetWatch}</p>
       <p>{copy.salvage}</p>
       <ul>
-        <li>{copy.near} · {f.rescue.radius} pc</li>
-        <li>{copy.claimDuration} · {f.rescue.hours} h</li>
-        <li>{copy.cell} · {f.rescue.cell} pc</li>
-        <li>{copy.limit} · {f.rescue.tonnes} T</li>
-        <li>{copy.wait} · {f.rescue.cooldown} h</li>
+        <li>
+          {copy.near} · {f.rescue.radius} pc
+        </li>
+        <li>
+          {copy.claimDuration} · {f.rescue.hours} h
+        </li>
+        <li>
+          {copy.cell} · {f.rescue.cell} pc
+        </li>
+        <li>
+          {copy.limit} · {f.rescue.tonnes} T
+        </li>
+        <li>
+          {copy.wait} · {f.rescue.cooldown} h
+        </li>
       </ul>
       <p>{copy.endurance}</p>
       <p>{copy.mobile}</p>
@@ -399,9 +401,16 @@ function FlightBody() {
       <p>{copy.nox}</p>
       <p className="ls-codex-warn">{copy.hazard}</p>
       <ul className="ls-codex-facts">
-        <li>{copy.noxLimit} · {f.nox.tonnes} T / {f.nox.hours} h</li>
-        <li>{copy.noxWear} · {f.nox.wear*100}%</li>
-        <li>{copy.noxCells} · {f.nox.recipe.inputs.crystal_nox} T Nox + {f.nox.recipe.inputs.silicon} T silicon → {f.nox.recipe.outputs.fuel_cells} T fuel cells</li>
+        <li>
+          {copy.noxLimit} · {f.nox.tonnes} T / {f.nox.hours} h
+        </li>
+        <li>
+          {copy.noxWear} · {f.nox.wear * 100}%
+        </li>
+        <li>
+          {copy.noxCells} · {f.nox.recipe.inputs.crystal_nox} T Nox + {f.nox.recipe.inputs.silicon}{' '}
+          {extra.silicon} {f.nox.recipe.outputs.fuel_cells} {extra.cells}
+        </li>
       </ul>
       <p>{copy.noxRange}</p>
       <p>{copy.noxQuay}</p>
@@ -435,6 +444,7 @@ function FlightBody() {
 }
 
 function CargoBody() {
+  const { c, pct, extra } = useBook();
   const f = CODEX_FACTS;
   return (
     <>
@@ -450,8 +460,8 @@ function CargoBody() {
         <p>{c.cargo.exactIntro}</p>
         <ul className="ls-codex-facts">
           <Fact label={c.cargo.clockFact} value={String(f.daySeconds)} />
-          <Fact label={c.cargo.exactContainer} value="1 T of one resource, or 1 item" />
-          <Fact label={c.cargo.exactCeil} value="round up to a full container" />
+          <Fact label={c.cargo.exactContainer} value={extra.oneContainer} />
+          <Fact label={c.cargo.exactCeil} value={extra.upContainer} />
           <Fact label={c.cargo.exactUpgrade} value={f.cargoUpgradeMult.map((m) => `×${m}`).join(' / ')} />
           <Fact label={c.cargo.exactSpeed} value={`−${pct(f.cargoLoadSpeedPenalty)}`} />
           <Fact label={c.cargo.exactBurn} value={`+${pct(f.cargoLoadBurnPenalty)}`} />
@@ -462,6 +472,7 @@ function CargoBody() {
 }
 
 function GearBody() {
+  const { c, pct } = useBook();
   const f = CODEX_FACTS;
   return (
     <>
@@ -488,6 +499,7 @@ function GearBody() {
 }
 
 function CrusaderBody() {
+  const { c, count, pct } = useBook();
   const f = CODEX_FACTS;
   return (
     <>
@@ -518,6 +530,7 @@ function CrusaderBody() {
 }
 
 function AudioBody() {
+  const { c } = useBook();
   // Live from @atg/shared (anti-drift, MANUAL_PLAN §2/§6.11) — never hardcoded.
   const lvl = (v: number) => String(Math.round(v * 100));
   return (
@@ -552,21 +565,46 @@ function AudioBody() {
 }
 
 export const CODEX_SECTIONS: CodexSection[] = [
-  { id: 'deposits', title: c.deposits.title, icon: <Pickaxe size={16} />, Body: DepositsBody },
-  { id: 'population', title: c.population.title, icon: <Users size={16} />, Body: PopulationBody },
-  { id: 'efficiency', title: c.efficiency.title, icon: <Gauge size={16} />, Body: EfficiencyBody },
-  { id: 'buildings', title: c.buildings.title, icon: <Building2 size={16} />, Body: BuildingsBody },
-  { id: 'flight', title: c.flight.title, icon: <Orbit size={16} />, Body: FlightBody },
-  { id: 'cargo', title: c.cargo.title, icon: <Boxes size={16} />, Body: CargoBody },
-  { id: 'gear', title: c.gear.title, icon: <Wrench size={16} />, Body: GearBody },
+  {
+    id: 'deposits',
+    translated: true,
+    title: c.deposits.title,
+    icon: <Pickaxe size={16} />,
+    Body: DepositsBody,
+  },
+  {
+    id: 'population',
+    translated: true,
+    title: c.population.title,
+    icon: <Users size={16} />,
+    Body: PopulationBody,
+  },
+  {
+    id: 'efficiency',
+    translated: true,
+    title: c.efficiency.title,
+    icon: <Gauge size={16} />,
+    Body: EfficiencyBody,
+  },
+  {
+    id: 'buildings',
+    translated: true,
+    title: c.buildings.title,
+    icon: <Building2 size={16} />,
+    Body: BuildingsBody,
+  },
+  { id: 'flight', translated: true, title: c.flight.title, icon: <Orbit size={16} />, Body: FlightBody },
+  { id: 'cargo', translated: true, title: c.cargo.title, icon: <Boxes size={16} />, Body: CargoBody },
+  { id: 'gear', translated: true, title: c.gear.title, icon: <Wrench size={16} />, Body: GearBody },
   ExchangeCodexSection,
   bourseChapter,
   RegisteredPlanets,
   diplomacySection,
   combatChapter,
-  { id: 'audio', title: c.audio.title, icon: <Volume2 size={16} />, Body: AudioBody },
+  { id: 'audio', translated: true, title: c.audio.title, icon: <Volume2 size={16} />, Body: AudioBody },
   {
     id: 'crusader',
+    translated: true,
     title: c.crusader.title,
     icon: <Rocket size={16} />,
     Body: CrusaderBody,

@@ -245,7 +245,7 @@ and W/R rows remain the inventory for individual mechanics.
 - [~] O6.32 · Reconcile and replay interrupted work on the integrated branch. OVERHAUL §O6.32, BOURSE §10, AUDIO_PLAN §11, P0.4, CLAUDE.md §§15–17.
 
 <a id="O1-40"></a>
-- [~] O1.40 · One interface language per session and self-explanatory TV presets. P7, DESIGN_SYSTEM_APP §14.54, BROADCAST §7.4, MANUAL_PLAN §10.32, OVERHAUL §O1.40. The language setting now reaches the orbit, surface, flight, defense, market, diplomacy and training views. The television labels its keys. Full manual chapters, conditional refusals and secondary controls are still being checked.
+- [~] O1.40 · One interface language per session and self-explanatory TV presets. P7, DESIGN_SYSTEM_APP §14.54, BROADCAST §7.4, MANUAL_PLAN §10.32, OVERHAUL §O1.40. The language setting now reaches the orbit, surface, flight, defense, market, diplomacy and training views. The television labels its keys. All fourteen Codex chapters and the three teaching diagrams follow the chosen language. Continue checking secondary controls and conditional feedback under O1.41.
 
 <a id="O6-33"></a>
 - [x] O6.33 · Census evidence isolated by snapshot identity. OVERHAUL §O6.33, DESIGN_GUIDE §11.5 and DAT §14.

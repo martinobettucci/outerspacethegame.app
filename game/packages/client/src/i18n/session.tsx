@@ -8,6 +8,11 @@ export function useLanguageControl() {
   return useContext(LanguageControl);
 }
 
+/** Scope nested instruments and portals without changing the saved preference or document. */
+export function LanguageScope({ lang, children }: { lang: Language; children: ReactNode }) {
+  return <LanguageContext.Provider value={lang}>{children}</LanguageContext.Provider>;
+}
+
 export function BridgeLanguage({
   lang,
   children,
@@ -27,9 +32,9 @@ export function BridgeLanguage({
     };
   }, [lang]);
   return (
-    <LanguageContext.Provider value={lang}>
+    <LanguageScope lang={lang}>
       <LanguageControl.Provider value={change}>{children}</LanguageControl.Provider>
-    </LanguageContext.Provider>
+    </LanguageScope>
   );
 }
 

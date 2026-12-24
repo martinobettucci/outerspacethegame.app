@@ -16,7 +16,7 @@ import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { useDialogFocus } from '../components/useDialogFocus.ts';
 import { api } from '../api.js';
 import { CODEX_SECTIONS, type CodexSectionId } from './sections.tsx';
-import { codexEn as c } from './strings.ts';
+import { BookLanguage, bookFor } from './language';
 import '../styles/codex.css';
 import { ChapterTuner } from './ChapterTuner';
 import { HandbookMatches } from './HandbookMatches';
@@ -44,6 +44,7 @@ export function Codex({
 }) {
   const [query, setQuery] = useState('');
   const fr = lang === 'fr';
+  const { c } = bookFor(lang);
   const searching = query.trim().length > 0;
   const article = useRef<HTMLElement>(null);
   const dialogRef = useDialogFocus(onClose);
@@ -224,7 +225,7 @@ export function Codex({
                       <span className="ls-codex-nav__icon" aria-hidden="true">
                         H
                       </span>
-                      {fr ? 'Formation · École de pilotage' : c.watch}
+                      {c.watch}
                     </button>
                     <p
                       id="watch-instructions"
@@ -235,7 +236,7 @@ export function Codex({
                         color: 'var(--text-secondary)',
                       }}
                     >
-                      {fr ? 'Ouvrez la formation avec H. Tournez le sélecteur avec la souris ou les flèches. Le choix de langue vaut aussi pour les postes de la passerelle et le téléviseur. Pour le modifier, appuyez sur I depuis la passerelle. Chaque pilote conserve sa progression sur cet appareil. Vous gardez la main sur les ordres. Échap ferme le manuel.' : c.watchHelp}
+                      {c.watchHelp}
                     </p>
                   </>
                 )}
@@ -251,11 +252,13 @@ export function Codex({
             aria-label={name}
           >
             <div className="hb-inscription" lang={lang}>
-              <b>{fr ? (section.translated ? 'FRANÇAIS' : 'ARTICLE EN ANGLAIS') : 'ENGLISH'}</b>
+              <b>{fr ? 'FRANÇAIS' : 'ENGLISH'}</b>
               <p>{plate.body}</p>
             </div>
-            <h3 className="ls-codex-content__title">{section.translated ? name : section.title}</h3>
-            <section.Body planetId={planetId} lang={lang} />
+            <h3 className="ls-codex-content__title">{name}</h3>
+            <BookLanguage lang={lang}>
+              <section.Body planetId={planetId} lang={lang} />
+            </BookLanguage>
           </article>
         </div>
         <footer className="hb-guide">

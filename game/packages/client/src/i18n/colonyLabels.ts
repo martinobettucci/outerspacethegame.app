@@ -1,6 +1,13 @@
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 const en = {
   shiftOnline: 'ONLINE',
+  noShifts: 'No active shifts',
+  assignedReservations: 'Assigned including reservations',
+  weightedShift: 'Weighted shift efficiency',
+  ratePair: (u: number, e: number) => 'utilization ' + u + '%, efficiency ' + e + '%',
+  shiftPair: (u: number, e: number) => ' at ' + u + '% staffing, ' + e + '% efficiency',
+  workerShift: (people: string, u: number, e: number) =>
+    people + ' assigned · ' + u + '% staffing · ' + e + '% efficiency',
   shiftOffline: 'OFFLINE',
   shiftOverload: 'OVERLOAD',
   shiftOptimal: 'SWEET SPOT',
@@ -267,6 +274,13 @@ const en = {
 
 const fr: typeof en = {
   shiftOnline: 'EN SERVICE',
+  noShifts: 'Aucune équipe en activité',
+  assignedReservations: 'Effectif affecté, réservations incluses',
+  weightedShift: 'Rendement pondéré des équipes',
+  ratePair: (u, e) => 'occupation à ' + u + ' %, rendement de ' + e + ' %',
+  shiftPair: (u, e) => ' à ' + u + ' % de l’effectif optimal, rendement de ' + e + ' %',
+  workerShift: (people, u, e) =>
+    'Effectif ' + people + ' · ' + u + ' % de l’effectif optimal · rendement de ' + e + ' %',
   shiftOffline: 'À L’ARRÊT',
   shiftOverload: 'SURCHARGE',
   shiftOptimal: 'OPTIMUM',

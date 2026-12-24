@@ -2,8 +2,9 @@
 /** @spec docs/BACKLOG.md#O1-30 | docs/FIRST_HOUR.md §1–2 | docs/GAME_BOOK.md §0/4/19 | docs/DESIGN_GUIDE.md §17/19 | docs/DESIGN_SYSTEM_APP.md §14.30 | docs/MANUAL_PLAN.md §10.8 | docs/DAT.md §14.12 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.4 | docs/DESIGN_SYSTEM_APP.md §14.16 | docs/MANUAL_PLAN.md §4 */
 import { useLanguage as usePanelLanguage } from '../i18n/session';
+import { localeFor } from '../i18n/catalogue';
 import { colonyLabels } from '../i18n/colonyLabels';
-import {useRecord} from '../school/schoolBridge.tsx';
+import { useRecord } from '../school/schoolBridge.tsx';
 import { shiftScope, type Census } from './shiftScope';
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P2 “Efficiency engine” and “Fungible storage”; docs/GAME_BOOK.md §10; docs/DESIGN_GUIDE.md §3.3b/§3.4. */
 /**
@@ -27,9 +28,10 @@ const xFor = (u: number) => PAD_X + (u / U_MAX) * (W - 2 * PAD_X);
 const yFor = (e: number) => H - PAD_BOTTOM - e * (H - PAD_TOP - PAD_BOTTOM);
 
 export function EfficiencyCurve({ u, label, record }: { u?: number; record?: Census; label: string }) {
-  const legends = colonyLabels[usePanelLanguage()];
+  const lang = usePanelLanguage();
+  const legends = colonyLabels[lang];
   const t = useText();
-  const stats = record && shiftScope(record);
+  const stats = record && shiftScope(record, lang);
   u = u ?? 0;
   const id = useId().replace(/:/g, '');
   const samples: { u: number; e: number; x: number; y: number }[] = [];
@@ -44,12 +46,14 @@ export function EfficiencyCurve({ u, label, record }: { u?: number; record?: Cen
     .join(' ');
   const baseline = H - PAD_BOTTOM;
   const areaPath = `${curvePath} L ${xFor(U_MAX).toFixed(1)} ${baseline} L ${xFor(0).toFixed(1)} ${baseline} Z`;
-  const report=useRecord();
+  const report = useRecord();
   const liveU = Math.min(U_MAX, Math.max(0, u));
   const liveE = efficiency(liveU);
   const state = stats
     ? {
-        label: stats.markers.length ? stats.markers.length + ' '+legends.shiftOnline : legends.shiftOffline,
+        label: stats.markers.length
+          ? stats.markers.length + ' ' + legends.shiftOnline
+          : legends.shiftOffline,
         tone: stats.markers.length ? 'neutral' : 'warning',
       }
     : liveU > 1
@@ -61,10 +65,16 @@ export function EfficiencyCurve({ u, label, record }: { u?: number; record?: Cen
           : { label: legends.shiftAdjust, tone: 'neutral' };
 
   return (
-    <figure className="ls-efficiency" tabIndex={0} onFocus={()=>report({type:'curve'})}
-      onPointerEnter={()=>report({type:'curve'})}>
+    <figure
+      className="ls-efficiency"
+      tabIndex={0}
+      onFocus={() => report({ type: 'curve' })}
+      onPointerEnter={() => report({ type: 'curve' })}
+    >
       <figcaption className="ls-efficiency__header">
-        <span className="ls-efficiency__title">{stats ? legends.shiftEfficiency : t.planet.curveTitle}</span>
+        <span className="ls-efficiency__title">
+          {stats ? legends.shiftEfficiency : t.planet.curveTitle}
+        </span>
         <span className="ls-efficiency__state" data-tone={state.tone}>
           {state.label}
         </span>
@@ -78,7 +88,7 @@ export function EfficiencyCurve({ u, label, record }: { u?: number; record?: Cen
         aria-label={
           stats
             ? stats.description
-            : `${label}: utilization ${(u * 100).toFixed(0)}%, efficiency ${(liveE * 100).toFixed(0)}%`
+            : label + ': ' + legends.ratePair(Math.round(u * 100), Math.round(liveE * 100))
         }
       >
         <defs>
@@ -165,8 +175,12 @@ export function EfficiencyCurve({ u, label, record }: { u?: number; record?: Cen
             return (
               <g key={m.id}>
                 <title>
-                  {m.name} · {m.workers} assigned · {Math.round(100 * m.u)}% staffing ·{' '}
-                  {Math.round(m.e * 100)}% efficiency
+                  {m.name} ·{' '}
+                  {legends.workerShift(
+                    m.workers.toLocaleString(localeFor(lang)),
+                    Math.round(m.u * 100),
+                    Math.round(m.e * 100),
+                  )}
                 </title>
                 <line
                   x1={x}

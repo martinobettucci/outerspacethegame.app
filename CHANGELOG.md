@@ -7,8 +7,10 @@
   Le recensement, la capitainerie, les cartes de construction, le stock,
   les instruments de vol, la défense et les communications disposent de
   libellés français. Les noms des mondes, des joueurs et des vaisseaux
-  restent intacts. La traduction de certains articles et messages de
-  service est encore en cours.
+  restent intacts. Les quatorze chapitres du Codex, les fiches des
+  bâtiments et les schémas sont disponibles dans les deux langues.
+  Le calculateur d'enchères conserve les mêmes résultats. La traduction
+  de certains messages de service est en cours.
 
 - **Contrats à terme et options** · Sur une place visitée, choisissez
   une échéance commune et revendez tout ou partie d’un titre de même

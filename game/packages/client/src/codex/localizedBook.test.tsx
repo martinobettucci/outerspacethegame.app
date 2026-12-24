@@ -1,0 +1,90 @@
+/** @verifies docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
+import { describe, expect, it } from 'vitest';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { ALL_BUILDING_KEYS, COMBAT } from '@atg/shared';
+import { BookLanguage, bookFor } from './language';
+import { CODEX_SECTIONS } from './sections';
+import { BUILDING_CODEX } from './codexBuildings';
+import { buildingGuideFr } from './buildingGuideFr';
+import { exampleSale } from './exchange';
+import { combatFr } from './combatFr';
+import { untranslatedPairs } from '../i18n/captionPairs';
+import type { Language } from '../i18n/terms';
+
+const words = (str: string) =>
+  str
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/&#(?:x[\da-f]+|\d+);/gi, '’')
+    .replace(/\s+/gu, ' ')
+    .trim();
+const samples = {
+  deposits: 'Chaque monde naît',
+  population: 'Les enfants et les seniors',
+  efficiency: 'courbe',
+  buildings: 'Les bâtiments uniques',
+  flight: 'vaisseau',
+  cargo: 'capacité',
+  gear: 'équipement',
+  exchange: 'port',
+  bourse: 'Ouvrez la télévision',
+  registry: 'guichet',
+  diplomacy: 'Appels',
+  combat: 'conquête',
+  audio: 'mélangeur',
+  crusader: 'quais volants',
+};
+describe('Field manual in the active bridge language', () => {
+  for (const item of CODEX_SECTIONS) {
+    const read = (lang: Language) =>
+      renderToStaticMarkup(
+        <BookLanguage lang={lang}>
+          <item.Body lang={lang} planetId={null} />
+        </BookLanguage>,
+      );
+    it(
+      item.id + ' translates the body, figures and exact rules while keeping both readers independent',
+      () => {
+        const en = read('en'),
+          fr = read('fr');
+        expect(item.translated).toBe(true);
+        expect(new Set([en, fr]).size).toBe(2);
+        expect(read('en')).toBe(en);
+        expect(words(fr).toLowerCase()).toContain(samples[item.id].toLowerCase());
+        expect(
+          words(fr).match(
+            /\b(?:exact rule|your|you|the|none|with|input fee|unknown|open markets|use a|forever|click to|press the|before|and|days?|price|shield|select a|first watch)\b/gi,
+          ),
+        ).toBeNull();
+        expect(fr.match(/<details/g)?.length).toBe(en.match(/<details/g)?.length);
+        if (en.includes('Exact rule')) expect(words(fr)).toContain('Règle et formule exactes');
+        expect((words(fr).match(/\d/g) ?? []).join('')).toEqual((words(en).match(/\d/g) ?? []).join(''));
+      },
+    );
+  }
+  it('translates all surveyed building designs and preserves their single or stackable rule', () => {
+    expect(Object.keys(buildingGuideFr).sort()).toEqual([...ALL_BUILDING_KEYS].sort());
+    for (const key of ALL_BUILDING_KEYS) {
+      const first = BUILDING_CODEX[key]!,
+        second = buildingGuideFr[key]!;
+      expect(second.instances).toBe(first.instances);
+      const phrases = (record: typeof first) =>
+        (['role', 'note'] as const).map((field) => ({
+          key: key + '.' + field,
+          kind: 'visible' as const,
+          text: record[field],
+        }));
+      expect(untranslatedPairs(phrases(first), phrases(second))).toEqual([]);
+    }
+  });
+  it('keeps combat figures and the live auction rule when presenting French results', () => {
+    const { c } = bookFor('fr');
+    expect(c.combat.hold(COMBAT.boardingPc, COMBAT.boardingHours)).toBe(
+      combatFr.hold(COMBAT.boardingPc, COMBAT.boardingHours),
+    );
+    expect(c.combat.pocket(COMBAT.shieldPc, COMBAT.shieldDays)).toContain('jours');
+    expect(exampleSale(1, 3.55, 2.1, 'fr')?.price).toMatch(/^2,/);
+    expect(exampleSale(1, 3.55, 2.1)?.price).toMatch(/^2\./);
+    expect(bookFor('fr').days(1)).toBe('1 jour');
+    expect(bookFor('en').days(1)).toBe('1 day');
+  });
+});

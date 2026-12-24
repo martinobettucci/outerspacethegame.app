@@ -8601,3 +8601,41 @@ et vérifié le résultat.
 - La relecture des vues secondaires a retrouvé des motifs de refus affichés directement depuis le serveur en anglais. Le marché et la défense perdaient parfois le motif en français.
 - Contrat préalable consigné pour préserver les codes, les valeurs, le détail utile et les choix indépendants de deux joueurs. Une réponse perdue ne vaut pas refus et ne doit déclencher aucune nouvelle signature.
 - Aucun changement des parties ou des commandes en cours. Les preuves en jeu restent à faire.
+
+### 2026-12-24 · O1.40 · Le contenu du Codex suit la passerelle
+
+- Sur la révision 138b4fb, les 113 scénarios techniques en navigateur
+  ont abouti en 32 min 30 s (développement return38). Cette exécution
+  précède les changements du manuel.
+- Les 14 chapitres, les 29 fiches de bâtiments, les schémas et leurs
+  légendes accessibles emploient désormais la langue du lecteur. Les
+  chiffres proviennent des mêmes règles dans les deux versions. Le
+  sélecteur conserve un avertissement pour les messages de service.
+- Le premier rendu isolé a révélé une légende en anglais dans le graphe
+  partagé avec la planète. Le graphique reçoit la langue du lecteur
+  et conserve les données du recensement. Vérification du texte visible
+  et des chiffres, y compris les chapitres à accès restreint. 1 206 tests
+  ciblés réussis. L’article français a remplacé l’ancien avertissement
+  attendu par le test du sommaire.
+- Profils de développement, uniquement au clavier et à la souris pour les
+  parcours joués. À ×1, les treize chapitres ouverts à Portmaster dans les
+  deux langues, dépliage des règles et calculateur local, recherche de
+  la Bourse et historique à 1 280 × 800 (clearing_23-1). Reprise avec
+  défilement à la molette jusqu’aux trois schémas à 1 152 × 720,
+  1 440 × 900 et 1 280 × 800 (clearing_24-1, 25-1 et 26-1).
+  Deux offres à 10 et 4 T donnent un prix de 4,2 T et un retour de
+  5,8 T. Une offre portée à 11 T change le gagnant. Le contrôle
+  d’encombrement ne signale aucun bouton tronqué dans ces vues.
+- Nouvelle inscription et recherche au clavier en français sans licence
+  (clearing_27-1). Le premier profil choisi pour le chapitre privé
+  (gate_45-1) ne possédait pas de Crusader, le bouton est donc resté
+  absent. À ×3 600, fabrication, amarrage, transport de 20 T d’acier
+  léger, installation et escorte rejoués (carrier_13-1, 3,1 min).
+  Lecture du chapitre réservé en anglais puis en français avec le
+  propriétaire du Crusader (carrier_13-2).
+- Typage et build de développement, 10 991 tests unitaires
+  (2 007 partagés, 2 451 serveur et 6 533 client) et 74 tests de
+  configuration réussis. Le fichier d’entrée pèse 268,48 ko, soit
+  89,70 ko compressés. L’avertissement de taille concerne le lot 3D
+  chargé séparément. O1.40 reste ouverte pour les commandes secondaires.
+  O1.41 traite les motifs des refus.

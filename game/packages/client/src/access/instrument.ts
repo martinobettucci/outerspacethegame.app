@@ -9,8 +9,8 @@ export const instrument = defineCopy({
   commands: { en: 'Commands', fr: 'Commandes' },
   language: { en: 'Bridge language', fr: 'Langue de la passerelle' },
   languageHelp: {
-    en: 'The bridge, training receiver and television share this setting. Some articles and service messages still use English.',
-    fr: 'Réglage commun à la passerelle, à la formation et au téléviseur. Certains articles et messages de service restent en anglais.',
+    en: 'Shared by the bridge, training, television and Codex. Some service messages still use English.',
+    fr: 'Réglage commun à la passerelle, à la formation, au téléviseur et au Codex. Certains messages de service restent en anglais.',
   },
   memory: {
     en: 'These display settings last until you leave the bridge. Browser storage is unavailable.',

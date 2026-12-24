@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @verifies docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.4 | docs/DESIGN_SYSTEM_APP.md §14.16 | docs/MANUAL_PLAN.md §4 */
 import { describe, it, expect } from 'vitest';
 import { shiftScope, type Census } from './shiftScope';
@@ -19,6 +20,14 @@ describe('Surface shift scope', () => {
     expect(reading.label).toBe('84%');
     expect(reading.jobs).toEqual('61 / 215');
     expect(reading.description).toMatch(/mine · 1 at 70% staffing/);
+  });
+  it('retains the figures while reading the crew, empty state and mean in French', () => {
+    const reading = shiftScope({ ...census, workforceAssignable: 12000 }, 'fr');
+    expect(reading.jobs).toEqual('61 / 12 000');
+    expect(reading.description).toContain('mine · 1 à 70 % de l’effectif optimal');
+    expect(reading.description).toContain('Rendement pondéré des équipes 84 %');
+    expect(reading.description).not.toMatch(/residential|staffing|assigned|efficiency/i);
+    expect(shiftScope({ ...census, buildings: [] }, 'fr').label).toBe('Aucune équipe en activité');
   });
   it('does not present the default growth coefficient as active production', () => {
     const reading = shiftScope({ ...census, buildings: census.buildings.slice(2) });

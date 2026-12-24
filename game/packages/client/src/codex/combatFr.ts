@@ -1,0 +1,110 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
+import type { TextFields } from '../i18n/en';
+import type { combatCopy } from './combatCopy';
+
+export const combatFr = {
+  title: 'Défense et conquête',
+  lead: 'Ouvrez Défense pour repérer les forces à portée. Contacts assure la veille, Garnison gère les armes de chaque monde et Rapports retrace les combats.',
+  contacts:
+    'Sélectionnez un vaisseau, puis une trace sur le radar ou un nom dans la liste. Appuyez plusieurs fois pour parcourir les vaisseaux au même endroit. Élargissez la carte pour voir les contacts lointains. Le cercle intérieur en surbrillance représente la portée réelle de vos armes.',
+  theater:
+    'Rencontre rapproche les deux modèles sélectionnés pour en faciliter l’observation. Lisez la distance en parsecs ou consultez le radar pour connaître leur séparation réelle. Glissez pour déplacer la vue. Maintenez Maj en glissant pour pivoter et incliner. Quand la caméra a le focus, les flèches déplacent la vue. Q et E la font pivoter. Page haut et Page bas règlent l’inclinaison, plus et moins le zoom. Début réinitialise la vue. Agrandir la rencontre ouvre une vue plus large. Échap revient aux instruments.',
+  replay:
+    'Dans Rapports, ouvrez une salve et sélectionnez la caméra à côté d’un impact. Revoir la salve montre cet échange, la riposte et les pertes. Un éclair signale un coup enregistré. Consultez le tableau des dégâts pour connaître le résultat exact. Un repère simple figure les cibles inconnues. Suspendre l’animation fige l’image. Les ordres continuent. Les écrans d’ordres et de déploiement indiquent la durée réelle à la vitesse actuelle du jeu.',
+  sight:
+    'Un balayage local identifie le visiteur. Une meilleure couverture télescopique révèle son cap, une destination estimée, puis un manifeste avec équipement, cargaison et état de la coque. Au niveau maximal, vous identifiez aussi les collectes stellaires et les rejets de débris. Appelez le vaisseau pour ouvrir une conversation sans tirer.',
+  shield:
+    'Ouvrez le bouclier près des onglets pour consulter la zone de fondation et son état. Un appareil peut franchir sa limite en vol. Il s’expose en sortant et retrouve sa protection en revenant tant que le bouclier reste actif.',
+  forfeiture:
+    'Déclencher les hostilités, lancer un abordage ou forcer un atterrissage désactive votre bouclier fondateur. Commercer avec un autre souverain désactive les deux boucliers, même sans échange de matériaux. Le plafond de réception demeure jusqu’au terme de la période de fondation.',
+  protectedSites:
+    'Une nouvelle colonie bénéficie d’un délai de grâce contre le bombardement et l’occupation. Ses vaisseaux en vol stationnaire restent exposés à un blocus. Un monde natal encore lié ne peut être vendu ni conquis. Seul son fondateur peut le recoloniser pendant cette période. Le dernier monde natal résiste aussi à la conquête après la fin du lien.',
+  sanctuary:
+    'Un monde moyen ou grand devient un sanctuaire quand des diplomates occupent tous les sièges permanents et que son district diplomatique atteint le niveau maximal. Un souverain de passage ne peut pas remplir ces sièges. Le sanctuaire protège le sol et les quais autorisés. Les vaisseaux de combat ont besoin d’une autorisation explicite. Ceux qui restent en vol stationnaire sont toujours dans l’espace libre.',
+  watch: 'Régler les ordres permanents',
+  policies:
+    'Une escorte extérieure peut riposter aux côtés d’un transporteur en mouvement. Un vaisseau à l’intérieur d’un quai reste hors du combat. Ouvrez Ordres, choisissez une réaction et une priorité puis Appliquer les ordres. Cessez le feu laisse le tir en commande manuelle. Riposte répond même à un ami. Escorte protège les alliés proches. Inconnus intercepte les visiteurs sans liaison ni alliance. Tous inclut les amis.',
+  priority:
+    'Tirs concentrés suit le contact choisi. Moins de PV et Attaque la plus forte redirigent chaque salve vers un adversaire admissible. Il faut assez de carburant et de personnel pour tirer. Une liaison de ravitaillement active neutralise les armes des deux vaisseaux.',
+  attack:
+    'Choisissez Engager. Avant de confirmer, ajoutez des vaisseaux proches sous Groupe d’assaut. Ouvrir le feu déclare la guerre. Tous les attaquants encore en état au début d’une manche tirent, même si la riposte les détruit. Consultez Rapports pour retrouver chaque tir, sa cible et ses dégâts.',
+  escape:
+    'Fuir en cas d’attaque demande une tentative automatique. Pendant un combat spatial, utilisez Demander le repli. Un défenseur survivant se dégage plus vite face à un poursuivant plus lent. L’initiateur reste engagé plus longtemps. Le repli libère le vaisseau sur place. Tracez une route pour quitter les lieux.',
+  loss: 'Une coque à zéro entraîne l’équipage dans sa perte. Les survivants gardent leurs dégâts. Les débris peuvent endommager un autre voyageur qui traverse la zone. Les vaisseaux personnels sont immunisés. Une sonde peut être détruite mais ne peut ni aborder ni être abordée. Pendant un ravitaillement, le carburant déjà transféré reste chez le destinataire. La destruction d’un vaisseau emporte le carburant encore à bord.',
+  units: 'Production et déploiement',
+  district:
+    'Dans Garnison, sélectionnez un monde puis ouvrez Production. Utilisez les ressources locales pour débloquer une carte d’unité. Sous un gouvernement militariste, un district militaire doté de personnel construit les modèles jusqu’à son propre niveau. Chaque district a sa file indépendante. Le paiement a lieu à la commande. Si les places de sa classe sont prises, un véhicule terminé attend son stockage.',
+  deployment:
+    'Dans Réserves, choisissez un véhicule puis Déployer. Un véhicule déjà entreposé se déploie plus vite. Une unité en position occupe des places en garnison sans utiliser de case de construction. L’hôte paie l’entretien en piles à combustible locales dès l’activation puis chaque jour de jeu. Une unité impayée reste sur place mais cesse de protéger les bâtiments. Le service réessaie à la prochaine échéance.',
+  targets:
+    'Sélectionnez une unité alimentée pour donner des ordres ou viser un visiteur. Chaque batterie conserve sa cible. Passez à Cessez le feu pour annuler son ordre de tir. Un tir manuel reste possible ensuite. La patrouille Inconnus vérifie à nouveau l’identité avant de tirer. Les tourelles visent les vaisseaux en vol stationnaire. Le canon orbital ne couvre que la bande intérieure. Les chars terrestres touchent les vaisseaux au sol ou en atterrissage forcé. Les chars antiaériens et polyvalents peuvent aussi viser les vaisseaux en vol stationnaire.',
+  guests:
+    'L’hôte doit autoriser les déploiements alliés. Chaque visiteur commande ses propres unités. Une expulsion ou la perte du droit verrouille les armes. L’entretien et l’occupation des places continuent jusqu’à la fin de la saisie. Le véhicule rejoint ensuite le dépôt ou attend un retrait local.',
+  siege:
+    'Un siège bloque les mouvements de réserves, les déploiements et les lancements. Une défense alimentée intercepte tout tir avant qu’il atteigne une structure. Sans cible précise, le bombardement s’arrête à la chute des défenses ou à la destruction d’un bâtiment exposé. Cibler un bâtiment exige une couverture stratégique actuelle. Les structures ne se replient pas.',
+  holds: 'Prendre le contrôle',
+  board:
+    'Près d’un vaisseau sans défense appartenant à un autre souverain, choisissez Aborder et tenez la position. Un vaisseau avec équipage et carburant résiste. Un mouvement ou le retour de sa capacité de résistance interrompt l’abordage. Une prise conserve les survivants, les dégâts, la cargaison et l’équipement. Pour une épave sans propriétaire, déposez une revendication de récupération.',
+  conquest:
+    'Placez-vous en vol stationnaire au-dessus d’une colonie étrangère et choisissez Surface. Neutralisez la garnison alimentée et les défenseurs en orbite. Un monde militariste gouverné doté d’un district militaire actif doit autoriser l’occupation. Choisissez un vaisseau de combat moyen puis Atterrissage forcé. Un défenseur de retour peut interrompre l’occupation. Suivez ou annulez l’ordre dans Rapports.',
+  transfer:
+    'Après occupation, la population, les bâtiments, les gisements et le personnel lié restent sur la planète. Les défenses installées et les vaisseaux entreposés la suivent, y compris ceux des alliés. L’occupant conserve une part des matériaux et des objets entiers dans une limite de valeur. Les propriétaires peuvent retirer le reste sur place. Les droits de retrait et les parts des fonds sont préservés.',
+  siteDamage: (hours: number) =>
+    'La veille de surface signale les sites endommagés ou abandonnés. Choisissez un site pour y déplacer la caméra ou ouvrez le bâtiment pour inspecter les dégâts de près. Pointez le site ou atteignez-le avec Tab pour lire son état et son blindage restant. Une installation active continue de servir même en feu. Sans vidéo de surface, retrouvez ces valeurs sur le bouton de la parcelle. L’inspection rapprochée agrandit le modèle et les relevés du radar de surface. Le délai de réparation peut atteindre zéro avant la nouvelle lecture du blindage. Attendez la disparition du repère de veille. Le feu s’éteint en ' +
+    hours +
+    ' heures de jeu. Un site brûlé conserve ses services. Le personnel et la production ont des relevés distincts. Un bâtiment survivant conserve ses dégâts lors d’une amélioration ou d’un changement de propriétaire. Le blindage supplémentaire arrive en fin de chantier.',
+  repair: (hp: number, ore: number, hours: number) =>
+    'Quand le site est actif, hors siège et occupation, ouvrez le devis de réparation. Chaque tranche commencée de ' +
+    hp +
+    ' PV coûte une tonne de minerai. Remettre en état un bâtiment abandonné ajoute ' +
+    ore +
+    ' T par niveau. Les travaux durent ' +
+    hours +
+    ' heures de jeu. Un nouvel impact ou un changement de propriétaire interrompt le travail sans remboursement. À zéro PV, le bâtiment est perdu.',
+  orbital:
+    'En vol stationnaire au-dessus d’une de vos planètes, sélectionnez le vaisseau dans Défense et ouvrez Rééquipement orbital. L’installation prélève les équipements et matériaux sur ce monde. Une amélioration supérieure remplace la précédente. Le retrait peut entraîner le démontage d’un accessoire si le stock est plein à la fin de l’opération. Le vaisseau doit attendre la fin du rééquipement pour voyager.',
+  freight: (weight: string) =>
+    `Chaque véhicule est suivi individuellement. Les modèles petits, moyens et grands occupent respectivement ${weight} conteneurs. Dans Défense, ouvrez Garnison et choisissez une réserve pour charger le véhicule dans un transporteur à quai. Utilisez Transporteurs pour le décharger. Les équipements et marchandises partagent la même soute.`,
+  sizes:
+    'Les valeurs séparées par une barre oblique suivent les tailles petite, moyenne et grande ou les niveaux croissants.',
+  age: 'Rayon du bouclier fondateur et durée réelle',
+  quota: 'Réception maximale par jour UTC à la création',
+  binding: 'Lien au monde natal en jours réels',
+  grace: 'Grâce coloniale en jours de jeu',
+  crew: 'Équipage minimal de combat',
+  batteryCount: 'Emplacements d’armes des coques de combat',
+  room: 'Portée d’interception de base',
+  optics: 'Coefficients de portée avec OBS',
+  accuracy: 'Coefficients de précision avec OBS',
+  unsupported: 'Puissance du petit chasseur sans OBS externe',
+  stations: 'OBS planétaire par niveau',
+  armor: 'Réduction des dégâts par amélioration de blindage',
+  shot: 'À chaque impact',
+  damage: 'Attaque × part non absorbée',
+  pulse: 'Intervalle entre salves en secondes de jeu',
+  defender: 'Engagement du défenseur en manches, arrondi au supérieur',
+  lock: 'Engagement de l’initiateur en manches',
+  wreck: 'Masse de construction et cargaison converties en débris',
+  base: 'Places en garnison par case',
+  extra: 'Places supplémentaires par niveau de district actif',
+  charges: 'Places occupées par niveau d’unité',
+  times: 'Heures de production de base par niveau de district',
+  scale: 'Coefficients de puissance, de santé et de matériaux des unités',
+  teams: 'Équipes de déploiement simultanées',
+  buffer: 'Stockage libre au sol par classe',
+  wait: 'Déploiement ou retrait ordinaire',
+  fast: 'Déploiement depuis un entrepôt en minutes de jeu',
+  upkeep: 'Piles à combustible payées par l’hôte par unité déployée et par jour de jeu',
+  detention: 'Saisie hors siège',
+  takeover: 'Rayon d’abordage et durée de maintien',
+  duration: 'Durée de l’occupation',
+  pillage: 'Part des matériaux et plafond de valeur des objets entiers',
+  gameHours: (n: number) => `${n} h de jeu`,
+  escapeFormula: (ratio: number, limit: number) =>
+    `${ratio} × vitesse du poursuivant / vitesse propre, maximum ${limit}`,
+  pocket: (pc: number, days: number) => `${pc} pc · ${days} jours`,
+  hold: (pc: number, hours: number) => `${pc} pc · ${hours} h de jeu`,
+  tons: (n: number) => `${n} T`,
+  parsecs: (value: string | number) => `${value} pc`,
+  timesLabel: (value: number) => `×${value}`,
+} as const satisfies TextFields<typeof combatCopy>;

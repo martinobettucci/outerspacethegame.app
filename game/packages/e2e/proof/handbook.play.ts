@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
+/** @verifies docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @verifies docs/BACKLOG.md#O6-23 | docs/OVERHAUL.md §O6.1/13/23 | docs/DAT.md §14.26 */
 /** @spec docs/BACKLOG.md#O6-23 | docs/OVERHAUL.md §O6.1/13/23 | docs/DAT.md §14.26 */
 import { localRun } from '../localRun';
@@ -127,7 +129,20 @@ test('Find a chapter by instrument and restore a reading position', async ({ pag
   await key('Escape');
   await expect(reader).toHaveCount(0);
   await expect(book).toBeFocused();
-  if (!carrier) {
+  if (carrier) {
+    await button('Bridge settings').click();
+    await page.getByRole('radio', { name: 'Français', exact: true }).click();
+    await key('Escape');
+    await book.click();
+    await button('Dock du Crusader', reader).click();
+    await expect(heading('Dock du Crusader')).toBeVisible();
+    await expect(article).toContainText('Le Crusader est une colonie qui reste toujours en vol.');
+    await expect(article).toContainText('quais volants');
+    await expect(article).not.toContainText('Flying colony');
+    await shot('08-colonie-volante');
+    await key('Escape');
+    await expect(reader).toHaveCount(0);
+  } else {
     await button('Bridge settings').click();
     await page.getByRole('radio', { name: 'Français', exact: true }).click();
     await key('Escape');
@@ -139,8 +154,11 @@ test('Find a chapter by instrument and restore a reading position', async ({ pag
     await expect(topics.first()).toContainText('rations');
     await shot('06-francais');
     await topics.first().click();
-    await expect(heading('Flight & settlement')).toBeVisible();
-    await expect(reader).toContainText('ARTICLE EN ANGLAIS');
+    await expect(heading('Tour de contrôle')).toBeVisible();
+    await expect(article).toContainText('FRANÇAIS');
+    await expect(heading('Programmes de vol')).toBeVisible();
+    await expect(article).toContainText('Dans Flotte, sélectionnez une coque avec équipage');
+    await expect(article).not.toContainText('ARTICLE EN ANGLAIS');
     await shot('07-flight');
     await key('/');
     await page.keyboard.type('gisement');

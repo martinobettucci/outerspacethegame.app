@@ -1,0 +1,97 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
+import type { TextFields } from '../i18n/en';
+import type { exchangeEn } from './exchangeStrings';
+
+export const exchangeFr = {
+  title: 'Marché et retraits',
+  lead: 'Dans Marché, ouvrez Échanges et choisissez le port. Vous pouvez gérer vos mondes à distance. Pour commercer ailleurs, accostez avec de quoi payer en soute. Sélectionnez le portrait du vaisseau pour voir la cargaison et les équipements.',
+  protection:
+    'Tout échange avec un autre souverain lève votre protection initiale et la sienne. L’écran de signature contrôle le montant que vous pouvez encore recevoir aujourd’hui, en temps UTC. La fin de la protection ne lève pas ce plafond. Le solde affiché avant signature reste une estimation, car un vaisseau à l’arrêt peut consommer du carburant et des vivres. Un refus ne déplace aucun bien.',
+  trading: 'Commercer au port',
+  pairs:
+    'Sous Paires, lisez les conditions du point de vue du visiteur. La même soute sert au paiement et à la réception. Une fraction de tonne occupe un conteneur entier. Chez vous, utilisez Transférer pour charger de quoi payer ou décharger les biens du retour.',
+  terms:
+    'Sur votre marché, sélectionnez un emplacement libre pour publier un prix fixe ou créer un fonds. Dans Conditions, fixez les plafonds d’entrée sur le dernier jour de jeu et sur toute la durée de vie de l’emplacement. Zéro supprime un plafond. Réservez la paire aux souverains de votre choix ou ouvrez-la à tous les visiteurs autorisés à commercer.',
+  pools:
+    'Le rapport des premiers dépôts fixe le cours initial. Un échange modifie ce rapport. Un gros ordre peut donc rapporter moins par tonne. Meilleur itinéraire compare les fonds directs à un passage par une autre ressource. Chaque étape entraîne ses propres frais. Modifiez le paiement pour connaître le montant à recevoir. La courbe en pointillé estime le retour au cours initial. Le trait plein tient compte de l’évolution des réserves. Les deux incluent les frais.',
+  shares:
+    'Ajouter des liquidités dépose les deux ressources dans la proportion actuelle. La commission du fournisseur alimente le fonds. Un changement de gouvernement ne vous prive pas de votre part. Dans Retraits, ouvrez Parts du fonds pour en retirer tout ou partie. Le dernier retrait libère l’emplacement.',
+  stocks: 'Ravitaillement et troc',
+  hospitality:
+    'Sous Accueil, un monde entièrement marchand peut vendre ses excédents de vivres et de carburant, même sans marché. L’hôte fixe sa réserve et le visiteur peut acheter depuis l’orbite.',
+  hover:
+    'Ouvrez le commerce de votre vaisseau ou sélectionnez-le au port marchand. Dans Ordres automatiques, choisissez Ajouter un ordre. Réglez la ressource, le seuil et la quantité avec les curseurs ou saisissez les valeurs. Vérifiez et enregistrez. Revoir les conditions conserve les modifications. Fermer abandonne les changements sans signature. Pour désactiver les achats, supprimez tous les ordres et signez à nouveau. En vol stationnaire au-dessus d’un port étranger, le vaisseau essaie la première paire admissible sous son plafond. Le carburant compatible rejoint le réservoir. Les vivres, l’oxygène et l’eau rejoignent les provisions. Le reste va en soute. Un changement de propriétaire annule les ordres d’achat.',
+  warehouse:
+    'Dans Entrepôt, Ouvrir aux visiteurs révèle les quantités du stock planétaire. Déplacer l’objet expose les plans imprimés, les équipements choisis, les vaisseaux entreposés et les unités terrestres. Un plan se vend ou se troque comme un objet unique. Le lecteur ne peut pas utiliser un plan en vente. Retirez le plan acheté dans une place libre de la soute puis déchargez-le à destination. Les autres objets restent privés. Une petite réserve privée accueille l’équipement au sol avant même la construction d’un entrepôt. Un allié détenant une part de la planète peut consulter l’étalage depuis l’orbite.',
+  barter:
+    'Accostez pour proposer un troc. Choisissez des biens exposés et offrez une ressource ou un équipement de la soute. Consultez la réponse sous Propositions. Le propriétaire peut accepter, refuser ou proposer d’autres conditions. La contre-offre conserve l’échéance initiale. Gardez le vaisseau désigné à quai et les deux lots disponibles jusqu’à l’accord. Si votre soute contient plusieurs exemplaires, le premier change de mains.',
+  selling: 'Annonces et enchères sous pli fermé',
+  listing:
+    'Sous Enchères, Mettre en vente occupe un emplacement libre sur votre marché. Choisissez un objet exposé, un personnage libre ou une planète admissible. Fixez la ressource de paiement et le prix. La signature prélève un dépôt en piles à combustible, sans remboursement. Videz une coque avant de la vendre. La mise en vente libère son équipage. La clôture impose à cet objet un délai de remise en vente. Les transferts, rééquipements et changements de propriétaire conservent ce délai.',
+  world:
+    'Pour une planète, examinez les relevés, les gouverneurs et les technologies disponibles. Comparez l’influence du vaisseau personnel à quai avec celle du gouvernement permanent. Confirmez en saisissant le nom du monde. La colonie et les réserves au sol changent de mains avec lui. Les vaisseaux gardent leur propriétaire. Dès la vente, les vôtres en orbite puisent dans leurs réservoirs et leurs rations.',
+  auction:
+    'Acheter règle la vente au prix affiché. Pour un pli fermé, le port retient votre maximum entier. Si vous l’augmentez, seule la différence est prélevée. Les autres joueurs ne voient pas votre maximum. Le vendeur peut retirer l’annonce jusqu’à la première enchère.',
+  pricing:
+    'Le maximum le plus élevé l’emporte. En cas d’égalité, la première offre gagne. Un seul enchérisseur paie le prix de réserve. Sinon le prix dépasse le maximum du deuxième sans excéder celui du gagnant.',
+  pickup: 'Récupérer ses biens au port',
+  claims:
+    'Ouvrez Retraits pour les produits de vente, remboursements, équipements et retraits du visiteur. Sur votre monde, récupérez les biens dans le stock local. Ailleurs, envoyez un vaisseau au port d’origine. Il peut les retirer depuis l’orbite même si le droit d’atterrir a été retiré. Manque de place en soute ? Prenez une partie du lot. Si le monde a été détruit, choisissez une colonie restante.',
+  vehicles:
+    'Un vaisseau acheté reste à son poste. Affectez-lui un équipage complet pour le lancer à l’étranger. Embarquez les unités terrestres achetées depuis la garnison locale. Les personnages rejoignent votre effectif. Retrouvez le reçu dans l’historique des ventes.',
+  census: 'Recensement et recrutement',
+  pods: 'Le recensement publie les totaux de l’univers, y compris les fonds et les séquestres. Ces disponibilités fixent le prix d’une capsule de recrutement. Choisissez la ressource et la colonie qui paiera. Les recrues restent temporairement liées à votre compte.',
+  exampleTitle: 'Essayer une enchère sous pli fermé',
+  exampleLead:
+    'Saisissez un prix de réserve et deux offres admissibles. La première offre est prioritaire en cas d’égalité. Cette simulation applique la règle du jeu sans rien dépenser.',
+  reserve: 'Réserve (T)',
+  earlier: 'Première offre (T)',
+  later: 'Seconde offre (T)',
+  invalid: 'Saisissez des montants positifs. Les deux offres doivent atteindre le prix de réserve.',
+  first: 'La première offre gagne',
+  second: 'La seconde offre gagne',
+  price: 'Prix',
+  unused: 'Rendu au gagnant',
+  facts: {
+    shield: 'Plafond de réception par jour UTC pour les nouveaux comptes',
+    age: 'Durée du plafond à partir de la création du compte',
+    starter: 'Durée du lien au monde natal',
+    slots: 'Emplacements par marché et par niveau',
+    reprice: 'Délai minimal entre deux changements de prix fixe',
+    proposal: 'Propositions ouvertes par objet demandé et par port',
+    daily: 'Propositions par jour glissant',
+    expiry: 'Échéance initiale d’une proposition',
+    minimum: 'Dépôt initial minimal par ressource',
+    provider: 'Commission du fournisseur par niveau de fonds',
+    house: 'Frais de base du marché sur chaque entrée',
+    casino: 'Hausse relative des frais par niveau de casino',
+    district: 'Hausse du plafond quotidien par niveau de district commercial',
+    hover: 'Ordres automatiques par vaisseau',
+    ceiling: 'Prix maximal par rapport au cours du recensement',
+    bond: 'Part de l’estimation versée en dépôt',
+    upgrade: 'Niveau minimal du marché pour les plis fermés',
+    duration: 'Durées de vente sous pli fermé',
+    bump: 'Majoration sur le maximum du deuxième',
+    relist: 'Délai de remise en vente après clôture',
+    pod: 'Ancienneté minimale pour recruter',
+    opens: 'Capsules par jour',
+    lock: 'Durée du lien à la recrue',
+    trim: 'Part retranchée aux deux extrémités avant la moyenne pondérée',
+    base: 'Base et prix minimal de la capsule',
+    exponent: 'Exposant du rapport des stocks',
+    poolRule:
+      'À chaque étape, retranchez les deux commissions de la quantité entrante. Multipliez cette entrée nette par la réserve de sortie, puis divisez par la somme de la réserve d’entrée et de l’entrée nette. La commission du fournisseur reste dans le fonds. Les frais du marché rejoignent le stock planétaire.',
+    appraisal:
+      'Pour obtenir le cours du recensement, divisez le prix de la capsule dans la ressource de paiement par son prix dans la ressource demandée. Le cours vaut un avant le premier recensement. Les mêmes prix servent à évaluer en piles à combustible les matériaux de remplacement.',
+    podRule:
+      'Pour calculer le prix de recrutement, divisez le stock de cette ressource par la moyenne pondérée des stocks après retrait des extrêmes. Élevez le résultat à la puissance indiquée, multipliez par la base, arrondissez au centième de tonne et appliquez le prix minimal.',
+  },
+  units: {
+    tonnes: 'T',
+    seconds: 'secondes réelles',
+    hours: 'heures réelles',
+    days: 'jours réels',
+    duration: 'heures de jeu',
+    bp: 'pb',
+  },
+} as const satisfies TextFields<typeof exchangeEn>;
