@@ -1,3 +1,10 @@
+/** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
+/** @verifies docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
+/** @spec docs/BACKLOG.md#O4-16 | docs/COMBAT.md §27 | docs/DESIGN_SYSTEM_APP.md §14.76 | docs/MANUAL_PLAN.md §10.55 | docs/DAT.md §14.56 */
+/** @verifies docs/BACKLOG.md#O4-16 | docs/COMBAT.md §27 | docs/DESIGN_SYSTEM_APP.md §14.76 | docs/MANUAL_PLAN.md §10.55 | docs/DAT.md §14.56 */
+import { inspectMonitor } from './inspectMonitor';
+/** @spec docs/BACKLOG.md#O4-14 | docs/COMBAT.md §25 | docs/ANIMATION.md §12 | docs/DESIGN_SYSTEM_APP.md §14.74 | docs/MANUAL_PLAN.md §10.53 | docs/DAT.md §14.54 */
+/** @verifies docs/BACKLOG.md#O4-14 | docs/COMBAT.md §25 | docs/ANIMATION.md §12 | docs/DESIGN_SYSTEM_APP.md §14.74 | docs/MANUAL_PLAN.md §10.53 | docs/DAT.md §14.54 */
 /** @spec docs/BACKLOG.md#O4-13 | docs/COMBAT.md §24 | docs/ANIMATION.md §11 | docs/DAT.md §14.53 | docs/DESIGN_SYSTEM_APP.md §14.73 | docs/MANUAL_PLAN.md §10.52 */
 /** @verifies docs/BACKLOG.md#O4-13 | docs/COMBAT.md §24 | docs/ANIMATION.md §11 | docs/DAT.md §14.53 | docs/DESIGN_SYSTEM_APP.md §14.73 | docs/MANUAL_PLAN.md §10.52 */
 /** @spec docs/BACKLOG.md#O4-12 | docs/COMBAT.md §§4–5/14/23 | docs/DAT.md §14.52 | docs/DESIGN_SYSTEM_APP.md §14.72 | docs/MANUAL_PLAN.md §10.51 */
@@ -56,6 +63,35 @@ test('Risk a raid under orbital cover and see the garrison and its fighter alter
   await expect(page.locator('.fw-hull').filter({ hasText: 'Velix' })).toBeVisible();
   await expect(page.locator('.fw-hull').filter({ hasText: 'Polar Guard' })).toBeVisible();
   await shot(page, proof, 'approach');
+  const optics = page.locator('.fleet-optics');
+  await expect(optics).toHaveAttribute('data-theater', 'hover');
+  const terrain = optics.locator('canvas');
+  await expect(terrain).toHaveAccessibleName(fr ? /Champ de bataille au sol/ : /Ground battlefield/);
+  await expect(optics.locator('.fleet-optics-off')).toHaveCount(0);
+  await page.waitForTimeout(1400);
+  const survey = process.env.ATG_PROOF_SURVEY === '1';
+  await expect(optics.locator('.fleet-optics-plan')).toHaveText(
+    survey
+      ? t('Estimated layout · 12 buildings', 'Relevé estimé · 12 bâtiments')
+      : t('Buildings masked', 'Bâtiments masqués'),
+  );
+  await shot(page, proof, 'land');
+  await inspectMonitor(page, proof, fr, 'surface');
+  await terrain.click();
+  await key(page, 'q');
+  await key(page, 'PageUp');
+  await button(optics, t('Zoom in', 'Rapprocher')).click();
+  await page.waitForTimeout(360);
+  await shot(page, proof, 'ridge');
+  await button(optics, t('Center', 'Recentrer')).click();
+  const hold = button(page.locator('.fw-rec'), t('Still', 'Fixe'));
+  await hold.click();
+  await expect(hold).toHaveAttribute('aria-pressed', 'true');
+  await page.waitForTimeout(200);
+  const a = await terrain.screenshot();
+  await page.waitForTimeout(240);
+  expect((await terrain.screenshot()).equals(a)).toBe(true);
+  await hold.click();
   const log = page.locator('.fw-log');
   const read: string[] = [];
   for (let n = 1; n <= 3; n++) {

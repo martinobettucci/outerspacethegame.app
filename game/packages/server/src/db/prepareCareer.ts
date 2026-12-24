@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
 /** @spec docs/BACKLOG.md#O4-12 | docs/COMBAT.md §§4–5/14/23 | docs/DAT.md §14.52 | docs/DESIGN_SYSTEM_APP.md §14.72 | docs/MANUAL_PLAN.md §10.51 */
 /** @spec docs/BACKLOG.md#O6-36 | docs/BACKLOG.md#O2-24 | docs/DAT.md §§14.16/14.51 | docs/GAME_BOOK.md §§6/22/27 | docs/DESIGN_GUIDE.md §9.3 | docs/FLIGHT.md §16 */
 /** @spec docs/BACKLOG.md#O6-35 | docs/COMBAT.md §§15–17 | docs/FLIGHT.md §§23–25 | docs/DAT.md §14.40 */
@@ -73,9 +74,9 @@ try {
   if (career === 'damage' && process.argv[3] === 'aftermath') {
     const {seedAftermath}=await import('./aftermathProof.js')
     await seedAftermath(pool)
-  } else if (career === 'damage' && process.argv[3] === 'battery') {
+  } else if (career === 'damage' && (process.argv[3] === 'battery'||process.argv[3] === 'survey')) {
     const { seedDamage } = await import('./damageProof.js');
-    await seedDamage(pool,false,true);
+    await seedDamage(pool,false,true,process.argv[3]==='survey');
   } else if (career === 'damage' && process.argv[3] === 'reserves') {
     const { seedDamage } = await import('./damageProof.js');
     await seedDamage(pool,true);

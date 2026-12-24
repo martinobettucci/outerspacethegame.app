@@ -1,3 +1,7 @@
+/** @spec docs/BACKLOG.md#O4-16 | docs/COMBAT.md §27 | docs/DESIGN_SYSTEM_APP.md §14.76 | docs/MANUAL_PLAN.md §10.55 | docs/DAT.md §14.56 */
+/** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
+/** @verifies docs/BACKLOG.md#O4-16 | docs/COMBAT.md §27 | docs/DESIGN_SYSTEM_APP.md §14.76 | docs/MANUAL_PLAN.md §10.55 | docs/DAT.md §14.56 */
+/** @verifies docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
 /** @spec docs/BACKLOG.md#O4-11 | docs/COMBAT.md §22 | docs/ANIMATION.md §10 | docs/ASSET_PIPELINE.md §10.5 | docs/DESIGN_SYSTEM_APP.md §14.71 | docs/DAT.md §14.50 | docs/MANUAL_PLAN.md §10.50 */
 /** @spec docs/BACKLOG.md#O4-9 | docs/FLEET_INSTRUCTIONS.md §10 | docs/COMBAT.md §20 | docs/DAT.md §14.47 | docs/DESIGN_SYSTEM_APP.md §14.68 | docs/MANUAL_PLAN.md §10.47 */
 /** @verifies docs/BACKLOG.md#O4-11 | docs/COMBAT.md §22 | docs/ANIMATION.md §10 | docs/ASSET_PIPELINE.md §10.5 | docs/DESIGN_SYSTEM_APP.md §14.71 | docs/DAT.md §14.50 | docs/MANUAL_PLAN.md §10.50 */
@@ -55,6 +59,9 @@ test('Keep the named orbital order with a labeled target when WebGL is unavailab
   await expect(b(/^Withdraw formation/)).toHaveCount(0);
   await expect(b('Withdraw')).toHaveCount(0);
   await expect(page.locator('.fleet-optics-off')).toBeVisible();
+  await expect(page.locator('.fleet-optics')).toHaveAttribute('data-theater', 'hover');
+  await expect(page.locator('.fleet-optics-plan')).toHaveText('Buildings masked');
+  await expect(button(page, 'Enlarge monitor')).toBeHidden();
   await expect(page.locator('.fw-hull').filter({ hasText: 'Ornev' })).toContainText('Planetary site');
   await shot(page, proof, 'surface');
   expect(await page.locator('.def').evaluate(collectClipping)).toEqual([]);

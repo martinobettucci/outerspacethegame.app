@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
 /** @spec docs/BACKLOG.md#O4-12 | docs/COMBAT.md §§4–5/14/23 | docs/DAT.md §14.52 | docs/DESIGN_SYSTEM_APP.md §14.72 | docs/MANUAL_PLAN.md §10.51 */
 /** @spec docs/BACKLOG.md#O6-35 | docs/COMBAT.md §§15–17 | docs/FLIGHT.md §§23–25 | docs/DAT.md §14.40 */
 /** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
@@ -18,7 +19,7 @@ import { beginLocalCareer, Settlement, careers, type IndustryHost, LOCAL_CAREER_
 
 /** Each captain yields at the next decision. Advance the shared queue to
  * the earliest such deadline before resuming just that captain. */
-export async function dualCareer(pool:pg.Pool,end:number,defended=false) {
+export async function dualCareer(pool:pg.Pool,end:number,defended=false,survey=false) {
   const local=await beginLocalCareer(pool,careers.combat,end,345,'returning-local');
   const visitor=await registerPlayer(pool,{
     email:careers.flight.email,displayName:careers.flight.displayName,politics:defended?'militarist':careers.flight.politics,
@@ -43,7 +44,8 @@ export async function dualCareer(pool:pg.Pool,end:number,defended=false) {
   }
   for(const [id,c] of captains.entries()){
     const scenario=async()=>{
-      const plan=new Settlement(pool,{...c,get nowMs(){return local.nowMs},tick:(until)=>park(id,until)},id===0||defended?'combat':'flight',end);
+      const plan=new Settlement(pool,{...c,get nowMs(){return local.nowMs},tick:(until)=>park(id,until)},id===0||defended?'combat':'flight',end,undefined,
+        survey&&id===1?careers.combat.facilities.map(([key,level,recipe])=>[key,key==='telescope'?3:level,recipe]):undefined);
       await plan.mark('registered');
       await plan.start();
       await plan.finance();
@@ -61,11 +63,11 @@ export async function dualCareer(pool:pg.Pool,end:number,defended=false) {
   }
   return {local,buyer};
 }
-export async function seedDamage(pool:pg.Pool,reserves=false,defended=false) {
+export async function seedDamage(pool:pg.Pool,reserves=false,defended=false,survey=false) {
   const scale=config.TIME_SCALE;
   const end=Date.now();
   const day=gameDaysToRealMs(1,scale);
-  const captains=await dualCareer(pool,end-Math.round(10.75*day),defended);
+  const captains=await dualCareer(pool,end-Math.round(10.75*day),defended,survey);
   // Only Velix has the light-turret card. In this history Ornev sends the
   // strike instead of granting a missing technology to either sovereign.
   const {local,buyer}=defended?{local:captains.buyer,buyer:captains.local}:captains;

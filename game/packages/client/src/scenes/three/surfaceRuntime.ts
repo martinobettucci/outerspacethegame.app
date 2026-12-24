@@ -1,10 +1,14 @@
+/** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
+/** @spec docs/BACKLOG.md#O4-14 | docs/COMBAT.md §25 | docs/ANIMATION.md §12 | docs/DESIGN_SYSTEM_APP.md §14.74 | docs/MANUAL_PLAN.md §10.53 | docs/DAT.md §14.54 */
+/** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
 /** @spec docs/BACKLOG.md#O1-34 | docs/ANIMATION.md §1–3/5.3 | docs/DESIGN_SYSTEM_APP.md §14.48 | docs/MANUAL_PLAN.md §10.26 */
 import { harbour } from './harbour';
 /** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
 import { motionSignal } from '../../access/motionSignal';
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
-import { orbitalPlatform, deckScale, padSpur, padCollar } from './orbitalPlatform';
+import {moorings,placeParcel} from './parcelLayout';
+import { orbitalPlatform, deckScale } from './orbitalPlatform';
 import { lattice } from './lattice';
 import { reactorHoist } from './reactorHoist';
 /** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §1–3 | docs/GAME_BOOK.md §10/§18/§19.3 | docs/DESIGN_GUIDE.md §3.2/§5.1/§13 | docs/SCHEMA.md §076 | docs/DAT.md §14.8 | docs/DESIGN_SYSTEM_APP.md §14.23 | docs/MANUAL_PLAN.md §10.2 */
@@ -19,8 +23,10 @@ import { scrubCloud } from './scrubCloud';
 import { dressCondition, responseHeading } from './dressCondition';
 import * as T from 'three';
 import type { PlanetBuilding, PlanetDetail } from '../../api';
-import { Atelier, paint as enamel, disposeTree, lights, seedOf } from './atelier';
+import { disposeTree, lights, seedOf } from './atelier';
 import { buildStructure } from './colonyModels';
+import {portResponse} from './portResponse';
+import {perimeterWatch} from './perimeterWatch';
 import { streetLife } from './streetLife';
 import { siteActivity } from './siteActivity';
 import { coastline } from './landscape';
@@ -29,7 +35,6 @@ import { PlanCamera, type PlanView } from './orbit';
 import { Picture } from './picture';
 import {
   colonyGrid,
-  servicePier,
   geology,
   scanClimate,
   disposeClimate,
@@ -42,33 +47,13 @@ import { SurfaceLibrary } from './surfaces';
 export type Projected = { x: number; y: number; top: number };
 export const initialScale = 148 / Math.SQRT2;
 export const surfaceLimits = { minZoom: 0.5, maxZoom: 4.5 };
+export type ProjectedPost = { id:string; x:number; y:number };
 type Events = {
   speed: () => number;
   aim: (index: number) => void;
   pick: (index: number) => void;
-  view: (pins: Projected[], pose: PlanView) => void;
+  view: (pins: Projected[], pose: PlanView, posts:ProjectedPost[]) => void;
 };
-function caisson() {
-  const frame = new Atelier(16, 3.8);
-  const p = enamel;
-  frame
-    .drum(p.slate, [0, -0.085, 0], 0.677, 0.17, 0.646, 8, [0, Math.PI / 8, 0])
-    .drum(p.steel, [0, -0.2, 0], 0.51, 0.17, 0.635, 8)
-    .drum(p.joint, [0, -0.18, 0], 0.63, 0.042, 0.63, 8);
-  for (const s of [-1, 1])
-    for (const k of [-1, 1]) {
-      const x = s * 0.316,
-        z = k * 0.316;
-      frame
-        .drum(p.carbon, [x, -0.91, z], 0.086, 1.52)
-        .drum(p.ochre, [x, -0.45, z], 0.102, 0.098)
-        .beam(p.steel, [x, -0.35, z], [-x, -0.91, z], 0.032)
-        .beam(p.steel, [x, -0.35, z], [x, -0.91, -z], 0.032)
-        .lamp(p.amber, [s * 0.22, -0.09, k * 0.609], [0.2, 0.036, 0.023])
-        .lamp(p.ice, [s * 0.61, -0.09, k * 0.2], [0.02, 0.036, 0.18]);
-    }
-  return frame.finish('Marine pilings');
-}
 type Placed = {
   mesh: T.Group;
   signature: string;
@@ -156,6 +141,9 @@ export function createSurface(mount: HTMLElement, planet: PlanetDetail, events: 
       : weather(grid.cols, grid.rows, seed, climate);
   if (skyfall) scene.add(skyfall.root);
   const traffic = streetLife(scene, grid.sites, seed, (road) => library.finish(road));
+  const response=portResponse(scene,grid,seed);
+  let alarm=false;
+  const garrison=perimeterWatch(scene,grid,g=>library.finish(g));
   const docks = water ? harbour(scene, grid, seed, climate, water.sea.position.y, deck=>library.finish(deck)) : null;
   const sites = grid.sites.map(({ x, z }) => surveySite(x, z));
   for (const s of sites) scene.add(s.frame);
@@ -197,7 +185,7 @@ export function createSurface(mount: HTMLElement, planet: PlanetDetail, events: 
   function layout() {
     const pins = grid.sites.map(({ x, z }) => ({ ...rig.project(x, z), top: rig.project(x, z, 0.76).y }));
     for (const { x, z } of piers) pins.push({ ...rig.project(x, z, 0.22), top: rig.project(x, z, 0.9).y });
-    events.view(pins, { ...rig.view });
+    events.view(pins, { ...rig.view },garrison.posts().map(p=>{const {x,y}=rig.project(p.x,p.z,p.y+.13);return {id:p.id,x,y}}));
     scene.fog = new T.Fog(sky.haze, Number(rig.camera.far) * 0.5 + 2.6, Number(rig.camera.far) * 0.5 + 13);
     paint();
   }
@@ -232,7 +220,7 @@ export function createSurface(mount: HTMLElement, planet: PlanetDetail, events: 
     const extra = buildings.filter((b) => b.tileIndex === null);
     extra.forEach((b, i) => plan.set(tiles + i, b));
     if (piers.length !== extra.length) {
-      piers = extra.map((_, i) => (platform ? padSpur(i, uniform) : servicePier(grid, i)));
+      piers = moorings(grid,!!platform,extra.length);
       const bounds = { minX: -w, maxX: w, minZ: -d, maxZ: d };
       for (const p of piers) {
         bounds.minX = Math.min(bounds.minX, p.x);
@@ -243,6 +231,9 @@ export function createSurface(mount: HTMLElement, planet: PlanetDetail, events: 
       rig.bounds = bounds;
       layout();
     }
+    if(garrison.reconcile(reading.groundUnits??[],piers,held))layout();
+    response.reconcile(emergencyStaff&&buildings.some(b=>b.key==='military_district'&&b.status==='active'),garrison.posts(),piers);
+    alarm=!!reading.repairBlocked||buildings.some(b=>b.condition?.incidentAt!=null&&!b.condition.abandoned&&!!b.condition.repairOre);
     changing = false;
     selected = -1;
     for (const [index, s] of structures)
@@ -285,14 +276,7 @@ export function createSurface(mount: HTMLElement, planet: PlanetDetail, events: 
       if (current) disposeTree(current.mesh);
       const mesh = buildStructure(b.key, b.level, climate, active, b.recipe);
       const condition = dressCondition(mesh, b, pausedAt, emergencyStaff, accessFace);
-      const pos = grid.sites[i];
-      if (pos) mesh.position.set(pos.x, 0, pos.z);
-      else {
-        const slot = piers[i - tiles]!;
-        mesh.position.set(slot.x, 0.22, slot.z);
-        mesh.scale.setScalar(0.78);
-        mesh.add(platform ? padCollar(i - tiles, uniform) : caisson());
-      }
+      placeParcel(mesh,grid,piers,i,!!platform);
       const utility = utilitySignals(mesh, b, load > 0);
       const reactor = cycle ? weatherTower(seed + i) : null;
       const front = cycle ? scrubCloud(seed + i) : null;
@@ -357,6 +341,8 @@ export function createSurface(mount: HTMLElement, planet: PlanetDetail, events: 
     skyfall?.tick(t, movement.matches);
     platform?.tick(t, demand, engines, movement.matches, heading);
     traffic.tick(t, movement.matches);
+    garrison.tick(t,movement.matches);
+    response.tick(t,demand,alarm,movement.matches);
     docks?.tick(t, sun.position, movement.matches);
     (terrain ?? standby)?.sway?.tick(t, movement.matches);
     (terrain ?? standby)?.herd?.tick(t, movement.matches);
@@ -437,6 +423,15 @@ export function createSurface(mount: HTMLElement, planet: PlanetDetail, events: 
         break;
       }
     },
+    focusGuard(id:string) {
+      const post=garrison.posts().find(p=>p.id===id);
+      if(!post)return;
+      const p=rig.project(post.x,post.z,post.y+.13);
+      if(p.x<40||p.x>rig.width-40||p.y<130||p.y>rig.height-112){
+        rig.focus(post.x,post.z);
+        layout();
+      }
+    },
     focus,
     aim,
     key(command: string) {
@@ -456,6 +451,8 @@ export function createSurface(mount: HTMLElement, planet: PlanetDetail, events: 
       detach();
       terrain?.sway?.dispose();
       standby?.sway?.dispose();
+      response.dispose();
+      garrison.dispose();
       docks?.dispose();
       picture.dispose();
       library.dispose();

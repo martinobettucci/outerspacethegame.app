@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-16 | docs/COMBAT.md §27 | docs/DESIGN_SYSTEM_APP.md §14.76 | docs/MANUAL_PLAN.md §10.55 | docs/DAT.md §14.56 */
 /** @spec docs/BACKLOG.md#O2-19 | docs/FLIGHT.md §17 | docs/GAME_BOOK.md §21/§22 | docs/ANIMATION.md §2 | docs/DESIGN_SYSTEM_APP.md §14.34 | docs/DAT.md §14.16 | docs/MANUAL_PLAN.md §10.13 */
 /* @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–7 | docs/SCHEMA.md §078 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/DESIGN_SYSTEM_APP.md §14.30/14.33 | docs/MANUAL_PLAN.md §10.8/10.11 */
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
@@ -415,9 +416,9 @@
 
 /* Expanded camera and the confirmation overlay use viewport coordinates.
    Give their containing stacking context precedence over the left keys. */
-.ls-game-stage:has(.def-theater[data-expanded], .def-cover) {z-index:51}
-.ls-game-stage:has(.def-theater[data-expanded])::after,
-.ls-game-stage:has(.def-theater[data-expanded])::before {display:none}
+.ls-game-stage:has(.fw-glass[data-expanded], .def-theater[data-expanded], .def-cover) {z-index:51}
+.ls-game-stage:has(.fw-glass[data-expanded], .def-theater[data-expanded])::after,
+.ls-game-stage:has(.fw-glass[data-expanded], .def-theater[data-expanded])::before {display:none}
 
 a.ls-ribbon__brand{text-decoration:none;outline-offset:-4px}
 a.ls-ribbon__brand:hover strong{color:#fff7d9;text-shadow:var(--phosphor-amber)}

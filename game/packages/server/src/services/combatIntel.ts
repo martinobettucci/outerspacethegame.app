@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
+/** @spec docs/BACKLOG.md#O4-14 | docs/COMBAT.md §25 | docs/ANIMATION.md §12 | docs/DESIGN_SYSTEM_APP.md §14.74 | docs/MANUAL_PLAN.md §10.53 | docs/DAT.md §14.54 */
 /** @spec docs/BACKLOG.md#O4-11 | docs/COMBAT.md §22 | docs/ANIMATION.md §10 | docs/ASSET_PIPELINE.md §10.5 | docs/DESIGN_SYSTEM_APP.md §14.71 | docs/DAT.md §14.50 | docs/MANUAL_PLAN.md §10.50 */
 /** @spec docs/BACKLOG.md#O4-10 | docs/COMBAT.md §21 | docs/DAT.md §14.48 | docs/DESIGN_SYSTEM_APP.md §14.69 | docs/MANUAL_PLAN.md §10.48 */
 /** @spec docs/BACKLOG.md#O4-9 | docs/FLEET_INSTRUCTIONS.md §10 | docs/COMBAT.md §20 | docs/DAT.md §14.47 | docs/DESIGN_SYSTEM_APP.md §14.68 | docs/MANUAL_PLAN.md §10.47 */
@@ -31,6 +33,7 @@ import { asGroundVehicle, groundBalances, groundSlots } from './combatStorage.js
 import { districtAuthority, hasMilitaryAuthority, unitCards, unitLines } from './combatIndustry.js';
 import { visitorRule } from './diplomacyAccess.js';
 import {fleetRegister} from './fleetRoster.js';
+import {localPlan} from './colonyPlan.js';
 import {activeBattles} from './activeBattles.js';
 import { stationInfo } from './fleetTactics.js';
 import { recentSalvo } from './combatReports.js';
@@ -249,13 +252,14 @@ export async function combatBoard(c: CombatReader, playerId: string, nowMs = Dat
   for(const ship of ships){
     if(ship.station?.plan?.targetId&&!seen.has(ship.station.plan.targetId))delete ship.station.plan.targetId
   }
+  const targets=await raidTargets(c, playerId, nowMs, scopes);
   return {
     nowMs, timeScale: config.TIME_SCALE, shieldUntil: shieldDeadlineMs(shield.createdMs),
     primary: shield.primary, shieldVoided: shield.voided,
     receivedToday: await receivedToday(c, playerId, nowMs),
     militaryAuthority: await hasMilitaryAuthority(c, playerId),
-    ships,wings,...(wingSupport.length&&{wingSupport}),contacts,battles:await activeBattles(c,playerId,nowMs,ships,contacts,wings),
-    worlds: await managedWorlds(c, playerId), targets: await raidTargets(c, playerId, nowMs, scopes),
+    ships,wings,...(wingSupport.length&&{wingSupport}),contacts,battles:await activeBattles(c,playerId,nowMs,ships,contacts,wings,targets),
+    worlds: await managedWorlds(c, playerId), targets,
     operations: await operations(c, playerId), dumping: await visibleDumps(c, scopes, nowMs),
     latestSalvo: await recentSalvo(c, playerId, nowMs),
   };
@@ -292,6 +296,9 @@ export async function garrisonWorld(
     units: units.map((u) => asGroundVehicle(u, playerId)), cards: [], lines: [], structures: [], supplies,
     visitors: canInstall ? await scopedContacts(c, playerId, nowMs, await instruments(c, playerId, nowMs), bodyId) : [],
   };
+  if(world.own||canInstall||units.some(u=>u.owner_id===playerId&&u.status==='installed')){
+    result.terrain={climate:body.climate,size:body.size,artificial:body.config?.artificial===true,...(world.own&&{plots:body.tiles,plan:await localPlan(c,playerId,bodyId)})};
+  }
   if (!world.own) return result;
   result.bindUntil = body.account_bound_until ? combatMs(body.account_bound_until) : null;
   result.graceUntil = body.colonized_at ? colonyGraceUntilMs(combatMs(body.colonized_at), config.TIME_SCALE) : null;

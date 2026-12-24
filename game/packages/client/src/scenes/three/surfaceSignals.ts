@@ -1,8 +1,8 @@
+/** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O4 | docs/ANIMATION.md §1–§4 | docs/ASSET_PIPELINE.md §10.6 | docs/DESIGN_SYSTEM_APP.md §14.14 | docs/OVERHAUL.md §O6.9 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O1 | docs/OVERHAUL.md §O1.1–O1.2/§O6.9 | docs/ASSET_PIPELINE.md §10.6 | docs/DESIGN_SYSTEM_APP.md §14.14 | docs/GAME_BOOK.md §17/26 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 import * as T from 'three';
-import type { PlanetBuilding } from '../../api';
 import { halo, randomFrom, seedOf, TAU } from './atelier';
 
 /** Instrument marks sit on the terrain, so perspective changes cannot
@@ -63,7 +63,7 @@ export function surveySite(x: number, z: number) {
   return { frame, paint };
 }
 
-export function utilitySignals(model: T.Group, b: PlanetBuilding, working: boolean) {
+export function utilitySignals(model: T.Group, b: {id:string;status:string}, working: boolean) {
   const pulse = halo(
     b.status === 'demolishing' ? 0xfe4a28 : b.status === 'active' ? 0x83deff : 0xff9f24,
     0.46,

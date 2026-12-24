@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O4-16 | docs/COMBAT.md §27 | docs/DESIGN_SYSTEM_APP.md §14.76 | docs/MANUAL_PLAN.md §10.55 | docs/DAT.md §14.56 */
+/** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
 /** @spec docs/BACKLOG.md#O4-3 | docs/COMBAT.md §12 | docs/DAT.md §14.34 | docs/DESIGN_SYSTEM_APP.md §14.58 | docs/MANUAL_PLAN.md §10.35 */
 .fleet-optics {
   position: relative;
@@ -124,4 +126,32 @@
   padding: 15px;
   max-width: 90%;
   left: 5%;
+}
+
+.fleet-optics-plan {
+  position: absolute;
+  pointer-events: none;
+  z-index: 3;
+  top: 9px;
+  right: 9px;
+  max-width: min(50%, calc(100% - 263px));
+  padding: 4px 7px;
+  background: #031017e3;
+  border-left: 2px solid currentColor;
+  color: #9decdb;
+  font:
+    600 11px/1.26 ui-monospace,
+    monospace;
+  text-shadow: 0 1px 3px #000;
+}
+.fleet-optics-plan:not([data-survey='local']) {
+  color: #ffd184;
+}
+
+.fw-glass[data-expanded] .fleet-optics-plan {
+  font-size: 13px;
+  padding: 5px 10px;
+}
+.fleet-optics-plan {
+  line-height: 1.15;
 }

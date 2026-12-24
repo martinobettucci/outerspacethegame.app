@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-14 | docs/COMBAT.md §25 | docs/ANIMATION.md §12 | docs/DESIGN_SYSTEM_APP.md §14.74 | docs/MANUAL_PLAN.md §10.53 | docs/DAT.md §14.54 */
 /** @spec docs/BACKLOG.md#O4-13 | docs/COMBAT.md §24 | docs/ANIMATION.md §11 | docs/DAT.md §14.53 | docs/DESIGN_SYSTEM_APP.md §14.73 | docs/MANUAL_PLAN.md §10.52 */
 /** @spec docs/BACKLOG.md#O4-11 | docs/COMBAT.md §22 | docs/ANIMATION.md §10 | docs/ASSET_PIPELINE.md §10.5 | docs/DESIGN_SYSTEM_APP.md §14.71 | docs/DAT.md §14.50 | docs/MANUAL_PLAN.md §10.50 */
 import * as T from 'three';
@@ -106,5 +107,16 @@ export function planetSight(site: OrbitalSite, side: -1 | 1, ring: T.Object3D, w
     globe.tick(camera, still ? 0 : clock, ratio * stand.scale.x * pixels);
     ring.rotation.y = still ? 0 : clock * 0.032;
   }
-  return { planet: true, stand, muzzle: edge.clone(), bow: edge, center, pose };
+  return {
+    planet: true,
+    sole: 0,
+    tip: undefined,
+    traverse: undefined,
+    hitHeight: 0,
+    stand,
+    muzzle: edge.clone(),
+    bow: edge,
+    center,
+    pose,
+  };
 }

@@ -1,3 +1,6 @@
+/** @spec docs/BACKLOG.md#O4-16 | docs/COMBAT.md §27 | docs/DESIGN_SYSTEM_APP.md §14.76 | docs/MANUAL_PLAN.md §10.55 | docs/DAT.md §14.56 */
+/** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
+/** @spec docs/BACKLOG.md#O4-14 | docs/COMBAT.md §25 | docs/ANIMATION.md §12 | docs/DESIGN_SYSTEM_APP.md §14.74 | docs/MANUAL_PLAN.md §10.53 | docs/DAT.md §14.54 */
 /** @spec docs/BACKLOG.md#O4-13 | docs/COMBAT.md §24 | docs/ANIMATION.md §11 | docs/DAT.md §14.53 | docs/DESIGN_SYSTEM_APP.md §14.73 | docs/MANUAL_PLAN.md §10.52 */
 /** @spec docs/BACKLOG.md#O4-11 | docs/COMBAT.md §22 | docs/ANIMATION.md §10 | docs/ASSET_PIPELINE.md §10.5 | docs/DESIGN_SYSTEM_APP.md §14.71 | docs/DAT.md §14.50 | docs/MANUAL_PLAN.md §10.50 */
 /** @spec docs/BACKLOG.md#O4-9 | docs/FLEET_INSTRUCTIONS.md §10 | docs/COMBAT.md §20 | docs/DAT.md §14.47 | docs/DESIGN_SYSTEM_APP.md §14.68 | docs/MANUAL_PLAN.md §10.47 */
@@ -5,8 +8,10 @@
 /** @spec docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
 /** @spec docs/BACKLOG.md#O2-33 | docs/FLIGHT.md §25 | docs/COMBAT.md §§14–15 | docs/SCHEMA.md §092 | docs/DAT.md §14.38 | docs/DESIGN_SYSTEM_APP.md §14.62 | docs/MANUAL_PLAN.md §10.39 */
 /** @spec docs/BACKLOG.md#O4-3 | docs/BACKLOG.md#O4-4 | docs/COMBAT.md §§12–13 | docs/SCHEMA.md §089 | docs/DAT.md §§14.34–14.35 | docs/DESIGN_SYSTEM_APP.md §§14.58–14.59 | docs/MANUAL_PLAN.md §§10.35–10.36 */
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import {
+  Maximize,
+  Minimize,
   Globe2,
   Crosshair,
   ScanLine,
@@ -30,6 +35,7 @@ import {
   type CombatShip,
   type FleetTactic,
 } from '@atg/shared';
+import { useDialogFocus } from '../../components/useDialogFocus';
 import { useLanguage } from '../../i18n/session';
 import { useGameClock } from '../../hooks/useGameClock';
 import { useReducedMotion } from '../../access/useReducedMotion';
@@ -37,14 +43,35 @@ import { sound } from '../../audio/effects';
 import { useAppState } from '../../state';
 import { useCombatText } from '../copy';
 import { Deadline } from '../Instruments';
-import {Withdrawal} from '../WingCommands';
+import { Withdrawal } from '../WingCommands';
 import type { Controls } from '../useDefense';
 import { FleetScope } from './FleetScope';
 import { historicalShots, rosters, shownRows, type Entry } from './formation';
 import { doctrineText, reasonText } from './tacticsCopy';
+import { localField } from '../battleField';
 import './engagementWatch.css';
 
 type WatchProps = { board: CombatBoard; controls: Controls; selected?: string };
+function theaterName(w: CombatWatch, fr: boolean) {
+  if (w.mode === 'duel') return modeName(w.mode, fr);
+  return w.world?.altitude === 'landing'
+    ? fr
+      ? 'Descente'
+      : 'Landing'
+    : w.world?.altitude === 'landed'
+      ? fr
+        ? 'Au sol'
+        : 'Landed'
+      : w.world?.altitude === 'hover'
+        ? w.mode === 'raid'
+          ? fr
+            ? 'Raid en survol'
+            : 'Hovering raid'
+          : fr
+            ? 'Tir sol-air'
+            : 'Anti-air fire'
+        : modeName(w.mode, fr);
+}
 function modeName(mode: CombatWatch['mode'], fr: boolean) {
   return mode === 'duel'
     ? fr
@@ -107,7 +134,7 @@ export function EngagementWatch({ board, selected, controls }: WatchProps) {
             <span>
               <strong>{rowName(board, e, fr)}</strong>
               <small>
-                {modeName(e.mode, fr)} · {t('Turn', 'Tour')} {e.round + 1}
+                {theaterName(e, fr)} · {t('Turn', 'Tour')} {e.round + 1}
               </small>
             </span>
             <Deadline at={e.nextAt} label={t('Next shot', 'Prochain tir')} tone="danger" />
@@ -139,6 +166,11 @@ function Theater({
   const [aim, point] = useState<{ round: number; id: string | null }>();
   const [review, watch] = useState<{ id: string; start: number } | null>(null);
   const [still, hold] = useState(false);
+  const [raised, enlarge] = useState(false);
+  const monitor = useDialogFocus(() => enlarge(false), raised);
+  const expandLabel = raised
+    ? t('Reduce monitor', 'Réduire le moniteur')
+    : t('Enlarge monitor', 'Agrandir le moniteur');
   const focus =
     (choice?.round === battle.round && own.find((h) => h.id === choice.id)) ||
     own.find((h) => h.id === battle.ready) ||
@@ -150,8 +182,21 @@ function Theater({
   const canAim = battle.ready === focus?.id && !!vessel && !vessel.station?.sensors;
   const report = battle.last;
   const replay = report && review?.id === report.id ? review : null;
-  const movie = report && replay ? historicalShots(report, labels, fr,{battle,own,opposing}) : null;
+  const movie = report && replay ? historicalShots(report, labels, fr, { battle, own, opposing }) : null;
   const elapsed = review ? Math.max(0, performance.now() - review.start) : 0;
+  const showingReplay = useRef(false);
+  useLayoutEffect(() => {
+    // When the temporary Live button disappears, keep Escape and Tab
+    // inside the monitor. Never steal the focus of a surviving control.
+    if (raised && showingReplay.current && !movie && document.activeElement === document.body) {
+      const host = monitor.current;
+      const focus =
+        host?.querySelector<HTMLElement>('canvas:not([hidden])') ??
+        host?.querySelector<HTMLElement>('.fw-enlarge');
+      focus?.focus({ preventScroll: true });
+    }
+    showingReplay.current = !!movie;
+  }, [raised, !!movie]);
   const played = useRef<string | null>(null);
   useEffect(() => {
     if (!report || played.current === report.id || now - report.eventAt >= 5000) return;
@@ -162,7 +207,13 @@ function Theater({
     if (!replay) return;
     if (!document.hidden) sound('salvo', -0.21);
     const hit = window.setTimeout(() => {
-      if (!document.hidden) sound(report?.hits.some(hit=>hit.replay?.targetLost||hit.replay?.sourceLost) ? 'rupture' : 'strike', 0.28);
+      if (!document.hidden)
+        sound(
+          report?.hits.some((hit) => hit.replay?.targetLost || hit.replay?.sourceLost)
+            ? 'rupture'
+            : 'strike',
+          0.28,
+        );
     }, 420);
     const end = window.setTimeout(() => watch(null), 2700);
     return () => {
@@ -233,14 +284,38 @@ function Theater({
                 }}
               >
                 <span className="fw-icon">
-                  {image ? <img alt="" src={image} /> : h.figure?.kind==='planet'?<Globe2 size={27} aria-hidden/>:<ShieldAlert size={27} />}
+                  {image ? (
+                    <img alt="" src={image} />
+                  ) : h.figure?.kind === 'planet' ? (
+                    <Globe2 size={27} aria-hidden />
+                  ) : (
+                    <ShieldAlert size={27} />
+                  )}
                   <b>{h.tag}</b>
                 </span>
                 <span className="fw-meta">
                   <strong>{h.title}</strong>
-                  <small>{battle.ready === h.id || battle.airTurn===h.id || battle.ground.some(g=>g.id===h.id&&g.ready) ? t('Next gun', 'Au tir') : h.kind}</small>
-                  {friendly&&battle.formations?.filter(f=>f.ships.includes(h.id)).map(f=><small key={f.id} className="fw-watch-wing">{f.name}{f.leader===h.id?t(' · lead',' · amiral'):''}</small>)}
-                  {!friendly&&board.contacts.some(c=>c.id===h.id&&c.hostile)&&<small className="wing-mark"><ShieldAlert size={13}/> Hostile</small>}
+                  <small>
+                    {battle.ready === h.id ||
+                    battle.airTurn === h.id ||
+                    battle.ground.some((g) => g.id === h.id && g.ready)
+                      ? t('Next gun', 'Au tir')
+                      : h.kind}
+                  </small>
+                  {friendly &&
+                    battle.formations
+                      ?.filter((f) => f.ships.includes(h.id))
+                      .map((f) => (
+                        <small key={f.id} className="fw-watch-wing">
+                          {f.name}
+                          {f.leader === h.id ? t(' · lead', ' · amiral') : ''}
+                        </small>
+                      ))}
+                  {!friendly && board.contacts.some((c) => c.id === h.id && c.hostile) && (
+                    <small className="wing-mark">
+                      <ShieldAlert size={13} /> Hostile
+                    </small>
+                  )}
                   {h.hp !== undefined && h.max !== undefined ? (
                     <span
                       className="fw-strength"
@@ -249,10 +324,15 @@ function Theater({
                       {num(h.hp, fr)} / {h.max}
                     </span>
                   ) : (
-                    <small>{h.figure?.kind==='planet'
-                      ? (h.figure.site.artificial?t('Orbital habitat','Habitat orbital'):t('Planetary site','Site planétaire'))
-                      : h.figure?.kind==='screen'||h.figure?.kind==='structure'?t('Site status unknown','État du site inconnu')
-                      : t('Hull status unknown', 'État inconnu')}</small>
+                    <small>
+                      {h.figure?.kind === 'planet'
+                        ? h.figure.site.artificial
+                          ? t('Orbital habitat', 'Habitat orbital')
+                          : t('Planetary site', 'Site planétaire')
+                        : h.figure?.kind === 'screen' || h.figure?.kind === 'structure'
+                          ? t('Site status unknown', 'État du site inconnu')
+                          : t('Hull status unknown', 'État inconnu')}
+                    </small>
                   )}
                 </span>
               </button>
@@ -309,9 +389,27 @@ function Theater({
     <>
       <div className="fw-field">
         {bank(own, true)}
-        <div className="fw-glass">
+        <div
+          className="fw-glass"
+          ref={monitor}
+          data-expanded={raised || undefined}
+          role={raised ? 'dialog' : 'group'}
+          aria-modal={raised || undefined}
+          aria-label={t('Battle monitor', 'Moniteur de combat') + ' · ' + rowName(board, battle, fr)}
+        >
+          {raised && (
+            <div className="fw-dial">
+              <ScanLine size={22} aria-hidden />
+              <strong>{rowName(board, battle, fr)}</strong>
+              <span>
+                {theaterName(battle, fr)} · {t('Turn', 'Tour')} {battle.round + 1}
+              </span>
+              <Deadline at={battle.nextAt} label={t('Next shot', 'Prochain tir')} tone="danger" />
+            </div>
+          )}
           <FleetScope
             units={team}
+            field={localField(battle, board.timeScale)}
             fr={fr}
             select={onMap}
             state={{
@@ -337,18 +435,45 @@ function Theater({
             >
               {t('Still', 'Fixe')}
             </button>
+            <button
+              type="button"
+              className="fw-enlarge"
+              onClick={() => enlarge(!raised)}
+              title={expandLabel}
+              aria-label={expandLabel}
+              aria-expanded={raised}
+            >
+              {raised ? <Minimize size={15} aria-hidden /> : <Maximize size={15} aria-hidden />}
+            </button>
             {movie && (
               <button type="button" onClick={() => watch(null)}>
                 {t('Live', 'Direct')}
               </button>
             )}
           </div>
+          {raised && (
+            <div className="fw-monitor-foot">
+              <span>
+                {t(
+                  'Drag to rotate · Arrows to pan · 0 to center',
+                  'Glisser pour pivoter · Flèches pour déplacer · 0 pour recentrer',
+                )}
+              </span>
+              <button className="def-btn" type="button" onClick={() => enlarge(false)}>
+                {t('Return to commands', 'Retour aux commandes')} <kbd>{t('Esc', 'Échap')}</kbd>
+              </button>
+            </div>
+          )}
         </div>
         {bank(opposing, false)}
       </div>
-      {!!battle.relief?.length&&<div className="fw-observe">
-        {battle.relief.map(r=><Deadline key={r.id} at={r.dueAt} label={t('Relief · ','Renfort · ')+r.name}/>)}
-      </div>}
+      {!!battle.relief?.length && (
+        <div className="fw-observe">
+          {battle.relief.map((r) => (
+            <Deadline key={r.id} at={r.dueAt} label={t('Relief · ', 'Renfort · ') + r.name} />
+          ))}
+        </div>
+      )}
       <div className="fw-log">
         <button
           className="def-btn"
@@ -361,10 +486,16 @@ function Theater({
           <Rewind size={15} />
           {t('Replay', 'Revoir')} {report?.round}
         </button>
-        <button type="button" className="def-btn" onClick={()=>setView({kind:'galaxy',fleet:true,formations:true,reinforce:battle.id})}>
-          {t('Reinforce','Envoyer des renforts')}
+        <button
+          type="button"
+          className="def-btn"
+          onClick={() => setView({ kind: 'galaxy', fleet: true, formations: true, reinforce: battle.id })}
+        >
+          {t('Reinforce', 'Envoyer des renforts')}
         </button>
-        {vessel&&battle.mode==='duel'&&<Withdrawal board={board} ship={vessel} battle={battle.id} controls={controls}/>}
+        {vessel && battle.mode === 'duel' && (
+          <Withdrawal board={board} ship={vessel} battle={battle.id} controls={controls} />
+        )}
         <span>
           {summary ||
             t(
@@ -377,7 +508,7 @@ function Theater({
           className="def-btn"
           onClick={() => setView({ kind: 'combat', tab: 'reports' })}
         >
-          {t('Reports','Rapports')}
+          {t('Reports', 'Rapports')}
           <ChevronRight size={14} />
         </button>
       </div>
@@ -408,10 +539,20 @@ function Theater({
                     'Aucune coque prête à tirer. Les consignes restent en vigueur.',
                   )}
           </span>
-          {battle.mode==='duel' && vessel?.engagement && (
-            <button type="button" className="def-btn" disabled={controls.busy || vessel.engagement.retreating || vessel.engagement.mobile===false||vessel.station?.mobile===false}
-              onClick={()=>controls.send({action:'retreat',shipId:vessel.id})}>
-               <SkipBack size={15} aria-hidden />{vessel.engagement.retreating ? t('Withdrawing','En repli') : t('Withdraw','Se replier')}
+          {battle.mode === 'duel' && vessel?.engagement && (
+            <button
+              type="button"
+              className="def-btn"
+              disabled={
+                controls.busy ||
+                vessel.engagement.retreating ||
+                vessel.engagement.mobile === false ||
+                vessel.station?.mobile === false
+              }
+              onClick={() => controls.send({ action: 'retreat', shipId: vessel.id })}
+            >
+              <SkipBack size={15} aria-hidden />
+              {vessel.engagement.retreating ? t('Withdrawing', 'En repli') : t('Withdraw', 'Se replier')}
             </button>
           )}
           {battle.ready && (

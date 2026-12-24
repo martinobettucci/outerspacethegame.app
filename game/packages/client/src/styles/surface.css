@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O4-14 | docs/COMBAT.md §25 | docs/ANIMATION.md §12 | docs/DESIGN_SYSTEM_APP.md §14.74 | docs/MANUAL_PLAN.md §10.53 | docs/DAT.md §14.54 */
+/** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
 /* @spec docs/BACKLOG.md#O4-1 | docs/OVERHAUL.md §O4.1 | docs/COMBAT.md §10 | docs/ANIMATION.md §6 | docs/DESIGN_SYSTEM_APP.md §14.51 | docs/MANUAL_PLAN.md §10.29 */
 /** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §4 | docs/DAT.md §14.9 | docs/DESIGN_SYSTEM_APP.md §14.24 | docs/MANUAL_PLAN.md §10.2 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
@@ -516,3 +518,25 @@
 .planet-scene .surface-fallback .surface-magnifier .surface-sight {
   position:static; width:min(286px,100%); flex:1 1 224px; max-width:306px;
 }
+
+.planet-emplacements {
+  position:absolute; inset:0 var(--panel) 0 0; z-index:2;
+  overflow:clip; pointer-events:none;
+}
+.planet-emplacements .planet-post {
+  position:absolute; pointer-events:auto; transform:translate(-50%,-50%);
+  display:grid;place-items:center; width:32px; height:32px; border:0;
+  padding:0; background:transparent; color:#a5fff0; cursor:pointer;
+}
+.planet-post span {
+  position:absolute;top:-14px;min-width:22px;border-radius:3px;
+  padding:2px 3px;background:#071c22e8;border:1px solid #5ecfb9bd;
+  font:700 10px/1.1 ui-monospace,monospace; text-shadow:0 0 5px #52fff0a1;
+  box-shadow:0 1px 5px #000b;
+}
+.planet-post span::after {
+  content:""; position:absolute; top:100%;left:50%;height:6px;border-left:1px solid;
+}
+.planet-post[data-power="off"] span {color:#ffd294;border-color:#ffc36893}
+.planet-post:is(:hover,:focus-visible) span {background:#9dfaea;color:#07141b;text-shadow:none}
+.planet-post:focus-visible {outline:2px solid #ffc965;outline-offset:1px}

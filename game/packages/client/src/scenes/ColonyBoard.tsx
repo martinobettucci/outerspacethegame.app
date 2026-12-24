@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O4-14 | docs/COMBAT.md §25 | docs/ANIMATION.md §12 | docs/DESIGN_SYSTEM_APP.md §14.74 | docs/MANUAL_PLAN.md §10.53 | docs/DAT.md §14.54 */
+/** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O4-1 | docs/OVERHAUL.md §O4.1 | docs/COMBAT.md §10 | docs/ANIMATION.md §6 | docs/DESIGN_SYSTEM_APP.md §14.51 | docs/MANUAL_PLAN.md §10.29 */
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
@@ -22,7 +24,8 @@ import { BearingControls } from '../components/BearingControls';
 import { Analog } from '../components/Hardware';
 import { ProgressLine } from '../components/Machining';
 import { OperationTimer } from '../components/OperationTimer';
-import { createSurface, surfaceLimits, type Projected } from './three/surfaceRuntime';
+import {useCombatText} from '../combat/copy';
+import { createSurface, surfaceLimits, type Projected,type ProjectedPost } from './three/surfaceRuntime';
 import type { PlanView } from './three/orbit';
 
 type BoardProps = {
@@ -31,12 +34,17 @@ type BoardProps = {
   planet: PlanetDetail;
   card: BuildingKey | null;
   selected: string | null;
+  defend?: (id:string)=>void;
   inspect: (id: string) => void;
   place: (index: number) => void;
   cancel: () => void;
 };
 const human = (key: string) => key.replace(/_/g, ' ');
 export function ColonyBoard(props: BoardProps) {
+  const {copy,format}=useCombatText();
+  const [posts,setPosts]=useState<ProjectedPost[]>([]);
+  const [station,setStation]=useState<string>();
+  const activeGuard=posts.some(p=>p.id===station)?station:posts[0]?.id;
   const legends = colonyLabels[usePanelLanguage()];
   const mount = useRef<HTMLDivElement>(null);
   const parcelRadar = useRef<HTMLElement>(null);
@@ -75,7 +83,8 @@ export function ColonyBoard(props: BoardProps) {
             if (occupied) inspect(occupied.id);
             else if (card && index >= 0 && index < planet.tiles) place(index);
           },
-          view: (pins, p) => {
+          view: (pins, p,guards) => {
+            setPosts(guards);
             setPositions(pins);
             setPose(p);
           },
@@ -173,6 +182,26 @@ export function ColonyBoard(props: BoardProps) {
   return (
     <>
       <div ref={mount} className="planet-canvas" data-testid="planet-canvas" />
+      {!card&&!error&&props.defend&&posts.length>0&&<div role="group" aria-label={copy.tabs.garrison} className="planet-emplacements">
+        {posts.map(({id,x,y},i)=>{
+          const u=planet.groundUnits?.find(unit=>unit.id===id);
+          if(!u)return null;
+          const name=copy.tabs.garrison+' · G'+(i+1)+' · '+format.selectedUnit(u.key,u.level);
+          return <button type="button" className="planet-post" key={id}
+            title={name} aria-label={name} tabIndex={activeGuard===id?0:-1}
+            data-power={u.powered&&planet.hibernation?.mode!=='sealed'?'on':'off'}
+            style={{left:x,top:y}}
+            onFocus={e=>{setStation(id);if(e.currentTarget.matches(':focus-visible'))surface.current?.focusGuard(id)}}
+            onKeyDown={e=>{
+              const delta=e.key==='ArrowRight'||e.key==='ArrowDown'?1:e.key==='ArrowLeft'||e.key==='ArrowUp'?-1:0;
+              if(!delta)return;
+              e.stopPropagation();e.preventDefault();
+              const other=(i+delta+posts.length)%posts.length;
+              e.currentTarget.parentElement?.querySelectorAll('button')[other]?.focus({preventScroll:true});
+            }}
+            onClick={()=>props.defend?.(id)}><span>G{i+1}</span></button>
+        })}
+      </div>}
       <div className="planet-tile-keyboard-layer" role="group" aria-label={legends.planetSurfaceTiles}>
         {positions.map(({ x, y, top }, index) => {
           const b = buildings.get(index);

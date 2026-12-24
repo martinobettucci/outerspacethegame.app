@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O4-16 | docs/COMBAT.md §27 | docs/DESIGN_SYSTEM_APP.md §14.76 | docs/MANUAL_PLAN.md §10.55 | docs/DAT.md §14.56 */
+/** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
 /** @spec docs/BACKLOG.md#O4-11 | docs/COMBAT.md §22 | docs/ANIMATION.md §10 | docs/ASSET_PIPELINE.md §10.5 | docs/DESIGN_SYSTEM_APP.md §14.71 | docs/DAT.md §14.50 | docs/MANUAL_PLAN.md §10.50 */
 /** @spec docs/BACKLOG.md#O4-9 | docs/FLEET_INSTRUCTIONS.md §10 | docs/COMBAT.md §20 | docs/DAT.md §14.47 | docs/DESIGN_SYSTEM_APP.md §14.68 | docs/MANUAL_PLAN.md §10.47 */
 /** @spec docs/BACKLOG.md#O4-3 | docs/BACKLOG.md#O4-4 | docs/COMBAT.md §§12–13 | docs/SCHEMA.md §089 | docs/DAT.md §§14.34–14.35 | docs/DESIGN_SYSTEM_APP.md §§14.58–14.59 | docs/MANUAL_PLAN.md §§10.35–10.36 */
@@ -250,6 +252,9 @@
   overflow: hidden;
 }
 .fw-rec {
+  padding: 2px 3px 2px 8px;
+  background: linear-gradient(90deg, #030d15ee, #06131bd1);
+  border-radius: 3px;
   position: absolute;
   left: 9px;
   top: 8px;
@@ -440,7 +445,7 @@
     grid-template-columns: 175px minmax(0, 1fr) 175px;
   }
   .fw-hull {
-    grid-template-columns: 32% minmax(0,1fr);
+    grid-template-columns: 32% minmax(0, 1fr);
     padding: 5px 6px;
     max-height: 165px;
   }
@@ -482,7 +487,7 @@
 }
 
 .def .fw-bay .fw-withdraw b {
-  max-width: clamp(62px,10vw,148px);
+  max-width: clamp(62px, 10vw, 148px);
   white-space: nowrap;
   text-overflow: ellipsis;
   overflow: hidden;
@@ -490,4 +495,98 @@
 }
 .def .def-toggle .def-btn {
   overflow-wrap: anywhere;
+}
+
+.fw-glass:has(.fleet-optics-off):not([data-expanded]) .fw-enlarge {
+  display: none;
+}
+.fw-rec .fw-enlarge {
+  display: grid;
+  place-items: center;
+  padding: 3px 6px;
+}
+.fw-glass[data-expanded] {
+  position: fixed;
+  inset: clamp(12px, 3vh, 44px) clamp(18px, 3vw, 80px);
+  z-index: 98;
+  display: grid;
+  grid-template-rows: minmax(62px, auto) minmax(0, 1fr) 46px;
+  grid-template-columns: minmax(0, 1fr);
+  box-shadow:
+    0 0 0 160vmax #010611f7,
+    0 16px 38px #000b;
+  outline-color: #849ba7;
+  background: #051018;
+}
+.fw-glass[data-expanded] .fw-rec {
+  grid-area: 2/1/3/2;
+  top: 10px;
+}
+.fw-glass[data-expanded] .fleet-optics {
+  grid-row: 2;
+}
+.fw-glass[data-expanded] .fleet-optics-tags span {
+  font-size: 14px;
+}
+.fw-dial,
+.fw-monitor-foot {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  min-width: 0;
+  background:
+    linear-gradient(180deg, #32424c88, #101820aa),
+    url('/generated/bridge-enamel.webp') 30% 50%/600px;
+  padding: 0 15px;
+  color: #b6d2d7;
+}
+.fw-dial {
+  border-bottom: 1px solid #6c8c8c;
+  padding-block: 4px;
+}
+.fw-dial .ls-operation-timer--compact {
+  padding-block: 3px;
+  column-gap: 8px;
+  row-gap: 2px;
+  min-width: 292px;
+}
+.fw-dial .ls-operation-timer__value {
+  column-gap: 1.3ch;
+  flex-wrap: nowrap;
+}
+.fw-dial .ls-operation-timer__deadline {
+  line-height: 1.35;
+}
+.fw-dial > strong {
+  color: #b4fff3;
+  font-size: 17px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 42%;
+}
+.fw-dial > :last-child {
+  margin-left: auto;
+}
+.fw-monitor-foot {
+  font-size: 13px;
+  border-top: 1px solid #50636d;
+  justify-content: space-between;
+}
+.fw-monitor-foot kbd {
+  color: #f7ce8c;
+}
+.fw-glass[data-expanded]:focus-within {
+  outline-color: #98d9dd;
+}
+.fw-glass:has(.fleet-optics:not([data-theater='space'])) .fleet-optics-keys {
+  left: auto;
+  right: 9px;
+  bottom: 9px;
+  transform: none;
+}
+@media (min-height: 780px) {
+  .fw-glass:has(.fleet-optics:not([data-theater='space'])) .fleet-optics-keys {
+    flex-direction: column;
+  }
 }

@@ -1,9 +1,12 @@
+/** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
+/** @spec docs/BACKLOG.md#O4-14 | docs/COMBAT.md §25 | docs/ANIMATION.md §12 | docs/DESIGN_SYSTEM_APP.md §14.74 | docs/MANUAL_PLAN.md §10.53 | docs/DAT.md §14.54 */
 /** @spec docs/BACKLOG.md#O4-9 | docs/FLEET_INSTRUCTIONS.md §10 | docs/COMBAT.md §20 | docs/DAT.md §14.47 | docs/DESIGN_SYSTEM_APP.md §14.68 | docs/MANUAL_PLAN.md §10.47 */
 /** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
 /** @spec docs/BACKLOG.md#O4-3 | docs/BACKLOG.md#O4-4 | docs/COMBAT.md §§12–13 | docs/SCHEMA.md §089 | docs/DAT.md §§14.34–14.35 | docs/DESIGN_SYSTEM_APP.md §§14.58–14.59 | docs/MANUAL_PLAN.md §§10.35–10.36 */
 import { fleetRotation, type CombatShip, type CombatWatch, type ShipContact } from '@atg/shared';
-import { fighters, exposed, hullRows } from './combatHulls.js';
+import { atmosphericState, fighters, exposed, hullRows } from './combatHulls.js';
 import { combatMs, type CombatReader } from './combatRules.js';
+import { localPlan } from './colonyPlan.js';
 import { station } from './fleetTactics.js';
 import { viewReport } from './combatReports.js';
 import { duelOrders, surfaceForecast } from './combatRound.js';
@@ -17,10 +20,11 @@ export async function activeBattles(
   ships: CombatShip[],
   contacts: ShipContact[],
   formations: import('@atg/shared').CommandFleet[],
+  targets: import('@atg/shared').RaidWorld[] = [],
 ): Promise<CombatWatch[]> {
   const occupied = [...new Set(ships.flatMap((s) => (s.engagement?.id ? [s.engagement.id] : [])))];
   const { rows } = await c.query(
-    `SELECT e.*,b.name AS site,b.owner_id AS host FROM combat_engagements e
+    `SELECT e.*,b.name AS site,b.owner_id AS host,b.climate,b.size,b.config @> '{"artificial":true}' AS artificial,b.tiles FROM combat_engagements e
  LEFT JOIN bodies b ON b.id=e.body_id
  WHERE e.id=ANY($1::uuid[]) OR (e.body_id IS NOT NULL AND (
    b.owner_id=$2 OR EXISTS (
@@ -87,6 +91,39 @@ export async function activeBattles(
       ...(site && { world: { id: site, name: battle.site } }),
       ...(report && { last: viewReport(report) }),
     };
+    if (site && watch.world && battle.mode !== 'duel') {
+      // Only a captain on the spot, the host or a deployed garrison can
+      // recognize the ground. A distant observer gets a generic field.
+      if (battle.host === player || guns.length || team.some((h) => h.bodyId === site)) {
+        const survey = targets.find((t) => t.id === site)?.buildings;
+        const plan =
+          battle.host === player
+            ? await localPlan(c, player, site)
+            : survey && team.some((h) => h.bodyId === site)
+              ? { kind: 'survey' as const, buildings: survey }
+              : undefined;
+        watch.world.terrain = {
+          climate: battle.climate,
+          size: battle.size,
+          artificial: !!battle.artificial,
+          ...(plan?.kind === 'local' && { plots: battle.tiles }),
+          ...(plan && { plan }),
+        };
+      }
+      // A landing order is private. Everyone else sees the publicly
+      // observable berth, never a covert objective or a new contact.
+      const heights = members
+        .filter(
+          (h) => h.engagement_id === battle.id && (watch.ships.includes(h.id) || seen.includes(h.id)),
+        )
+        .map((h) => {
+          const state = atmosphericState(h, site);
+          return state === 'landing' && h.owner_id !== player ? 'landed' : state;
+        });
+      if (heights.includes('landing')) watch.world.altitude = 'landing';
+      else if (heights.includes('landed')) watch.world.altitude = 'landed';
+      else if (heights.includes('hover')) watch.world.altitude = 'hover';
+    }
     watch.formations = formations.flatMap((f) => {
       const list = f.members.filter((id) => watch.ships.includes(id));
       return list.length

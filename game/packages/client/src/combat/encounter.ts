@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-14 | docs/COMBAT.md §25 | docs/ANIMATION.md §12 | docs/DESIGN_SYSTEM_APP.md §14.74 | docs/MANUAL_PLAN.md §10.53 | docs/DAT.md §14.54 */
 /** @spec docs/BACKLOG.md#O4-11 | docs/COMBAT.md §22 | docs/ANIMATION.md §10 | docs/ASSET_PIPELINE.md §10.5 | docs/DESIGN_SYSTEM_APP.md §14.71 | docs/DAT.md §14.50 | docs/MANUAL_PLAN.md §10.50 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §2/§3/§4/§7/§8 | docs/OVERHAUL.md §O1 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6/§14 | docs/MANUAL_PLAN.md §6 */
@@ -26,6 +27,7 @@ export interface Flash {
 }
 
 export interface Encounter {
+  terrain?: import('./battleField').BattleField;
   left: Actor;
   right?: Actor;
   flash?: Flash;
@@ -134,7 +136,7 @@ export function inspectUnit(key: UnitKey, level: number, unit?: GroundVehicle, r
 /** Scene rebuilds are tied to visual changes. A new position, hull
  * reading, report or label update keeps the same scene and camera. */
 export function appearanceKey(scene: Encounter): string {
-  return JSON.stringify([scene.left.figure,scene.right?.figure]);
+  return JSON.stringify([scene.left.figure,scene.right?.figure,scene.terrain]);
 }
 
 export const IMPACT_AT = .64;

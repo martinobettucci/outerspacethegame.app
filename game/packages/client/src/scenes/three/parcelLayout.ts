@@ -1,0 +1,54 @@
+/** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
+import type * as T from 'three';
+import { Atelier, paint as enamel } from './atelier';
+import { padSpur, padCollar, deckScale } from './orbitalPlatform';
+import { servicePier, type Field } from './planetRelief';
+
+function caisson() {
+  const frame = new Atelier(16, 3.8);
+  const p = enamel;
+  frame
+    .drum(p.slate, [0, -0.085, 0], 0.677, 0.17, 0.646, 8, [0, Math.PI / 8, 0])
+    .drum(p.steel, [0, -0.2, 0], 0.51, 0.17, 0.635, 8)
+    .drum(p.joint, [0, -0.18, 0], 0.63, 0.042, 0.63, 8);
+  for (const s of [-1, 1])
+    for (const k of [-1, 1]) {
+      const x = s * 0.316,
+        z = k * 0.316;
+      frame
+        .drum(p.carbon, [x, -0.91, z], 0.086, 1.52)
+        .drum(p.ochre, [x, -0.45, z], 0.102, 0.098)
+        .beam(p.steel, [x, -0.35, z], [-x, -0.91, z], 0.032)
+        .beam(p.steel, [x, -0.35, z], [x, -0.91, -z], 0.032)
+        .lamp(p.amber, [s * 0.22, -0.09, k * 0.609], [0.2, 0.036, 0.023])
+        .lamp(p.ice, [s * 0.61, -0.09, k * 0.2], [0.02, 0.036, 0.18]);
+    }
+  return frame.finish('Marine pilings');
+}
+export type ParcelPoint = { x: number; z: number };
+export function moorings(grid: Field, artificial: boolean, count: number) {
+  const uniform = artificial ? deckScale(grid.cols, grid.rows) : 1;
+  return Array.from({ length: count }, (_, i) =>
+    artificial ? padSpur(i, uniform) : servicePier(grid, i),
+  );
+}
+
+export function placeParcel(
+  mesh: T.Group,
+  grid: Field,
+  piers: readonly ParcelPoint[],
+  i: number,
+  artificial: boolean,
+) {
+  const pos = grid.sites[i];
+  if (pos) {
+    mesh.position.set(pos.x, 0, pos.z);
+    return;
+  }
+  const pier = i - grid.sites.length;
+  const berth = piers[pier];
+  if (!berth) return;
+  mesh.position.set(berth.x, 0.22, berth.z);
+  mesh.scale.setScalar(0.78);
+  mesh.add(artificial ? padCollar(pier, deckScale(grid.cols, grid.rows)) : caisson());
+}

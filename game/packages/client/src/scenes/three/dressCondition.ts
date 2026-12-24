@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
 /** @spec docs/BACKLOG.md#O4-1 | docs/OVERHAUL.md §O4.1 | docs/COMBAT.md §10 | docs/ANIMATION.md §6 | docs/DESIGN_SYSTEM_APP.md §14.51 | docs/MANUAL_PLAN.md §10.29 */
 /** @spec docs/BACKLOG.md#O1-34 | docs/ANIMATION.md §1–3/5.3 | docs/DESIGN_SYSTEM_APP.md §14.48 | docs/MANUAL_PLAN.md §10.26 */
 import { emergencyRig } from './emergencyRig';
@@ -20,7 +21,7 @@ export function responseHeading(x: number, z: number) {
 /** Install before positioning and pier scaling so the crew works in plot space. */
 export function dressCondition(
   model: T.Group,
-  b: PlanetBuilding,
+  b: Pick<PlanetBuilding,'id'|'condition'>,
   pausedAt: number | null = null,
   staffed = true,
   heading = 0,

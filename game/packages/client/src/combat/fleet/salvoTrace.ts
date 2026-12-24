@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
 /** @spec docs/BACKLOG.md#O4-3 | docs/COMBAT.md §12 | docs/DAT.md §14.34 | docs/DESIGN_SYSTEM_APP.md §14.58 | docs/MANUAL_PLAN.md §10.35 */
 /**
  * Salvo trace: one three-bolt weapon salvo between two ships on the tactical diorama.
@@ -46,6 +47,8 @@ export interface SalvoTrace {
     side: SalvoSide,
     lethal: boolean,
     reduced: boolean,
+    muzzleKnown?: boolean,
+    impactKnown?: boolean,
   ): void;
   /** Frees owned GPU resources and detaches the group. Safe to call more than once. */
   dispose(): void;
@@ -303,7 +306,7 @@ export function createSalvoTrace(seed: number): SalvoTrace {
   }
 
   /** Builds the firing frame. Returns false when the two positions define no usable direction. */
-  function aim(from: THREE.Vector3, to: THREE.Vector3): boolean {
+  function aim(from: THREE.Vector3, to: THREE.Vector3, muzzleKnown = false, impactKnown = false): boolean {
     forward.subVectors(to, from);
     const separation = forward.length();
     if (!Number.isFinite(separation) || separation < MIN_SEPARATION) return false;
@@ -315,9 +318,11 @@ export function createSalvoTrace(seed: number): SalvoTrace {
     facing.setFromRotationMatrix(matrix.makeBasis(lateral, lift, forward));
     // Ships closer than the nominal range shrink both offsets, so the bolts always fly forward.
     const fit = Math.min(1, separation / NOMINAL_MIN_SEPARATION);
-    muzzle.copy(from).addScaledVector(forward, SALVO_MUZZLE_OFFSET * fit);
-    impact.copy(to).addScaledVector(forward, -SALVO_HULL_OFFSET * fit);
-    travel = separation - (SALVO_MUZZLE_OFFSET + SALVO_HULL_OFFSET) * fit;
+    const lead = muzzleKnown ? 0 : SALVO_MUZZLE_OFFSET * fit;
+    const inset = impactKnown ? 0 : SALVO_HULL_OFFSET * fit;
+    muzzle.copy(from).addScaledVector(forward, lead);
+    impact.copy(to).addScaledVector(forward, -inset);
+    travel = separation - lead - inset;
     return true;
   }
 
@@ -431,11 +436,11 @@ export function createSalvoTrace(seed: number): SalvoTrace {
 
   return {
     group,
-    tick(elapsed, from, to, side, lethal, reduced) {
+    tick(elapsed, from, to, side, lethal, reduced, muzzleKnown, impactKnown) {
       if (disposed) return;
       // Written as a positive range test so that NaN is rejected as well.
       const inRange = elapsed >= 0 && elapsed < SALVO_DURATION;
-      if (reduced || !inRange || !aim(from, to)) return hide();
+      if (reduced || !inRange || !aim(from, to, muzzleKnown, impactKnown)) return hide();
       const team: SalvoSide = side === 1 ? 1 : -1;
       group.visible = true;
       tint(team);

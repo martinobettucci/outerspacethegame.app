@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
 /** @spec docs/BACKLOG.md#O4-13 | docs/COMBAT.md §24 | docs/ANIMATION.md §11 | docs/DAT.md §14.53 | docs/DESIGN_SYSTEM_APP.md §14.73 | docs/MANUAL_PLAN.md §10.52 */
 /** @spec docs/BACKLOG.md#O4-11 | docs/COMBAT.md §22 | docs/ANIMATION.md §10 | docs/ASSET_PIPELINE.md §10.5 | docs/DESIGN_SYSTEM_APP.md §14.71 | docs/DAT.md §14.50 | docs/MANUAL_PLAN.md §10.50 */
 /** @spec docs/BACKLOG.md#O4-3 | docs/BACKLOG.md#O4-4 | docs/COMBAT.md §§12–13 | docs/SCHEMA.md §089 | docs/DAT.md §§14.34–14.35 | docs/DESIGN_SYSTEM_APP.md §§14.58–14.59 | docs/MANUAL_PLAN.md §§10.35–10.36 */
@@ -48,12 +49,18 @@ export function rosters(battle: CombatWatch, board: CombatBoard, labels: Text, f
     const h = board.ships.find((s) => s.id === id);
     if (h) own.push(ship(h, -1, 'A' + (own.length + 1)));
   }
-  for (const gun of battle.ground) {
+  const map = battle.world?.terrain?.plan;
+  // Same sorted numbering as the markers on the surface, even when a
+  // fighter, an inactive emplacement or an allied post precedes this one.
+  const posts =
+    map?.kind === 'local' ? map.perimeter.map((p) => p.id).sort() : battle.ground.map((g) => g.id);
+  for (const [i, gun] of battle.ground.entries()) {
+    const number = posts.indexOf(gun.id);
     own.push({
       id: gun.id,
       wing: -1,
       title: labels.unitNames[gun.key],
-      tag: 'G' + (own.length + 1),
+      tag: 'G' + ((number < 0 ? i : number) + 1),
       kind: labels.format.selectedUnit(gun.key, gun.level),
       hp: gun.hp,
       max: unitStats(gun.key, gun.level).hp,

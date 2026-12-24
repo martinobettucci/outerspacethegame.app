@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
 /** @spec docs/BACKLOG.md#O6-14 | docs/POP_V2_PLAN.md §BD.1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 k | docs/BALANCE_LOG.md Round 14 | docs/DESIGN_SYSTEM_APP.md §14.26 | docs/MANUAL_PLAN.md §10.4 */
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
 /** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §1–3 | docs/GAME_BOOK.md §10/§18/§19.3 | docs/DESIGN_GUIDE.md §3.2/§5.1/§13 | docs/SCHEMA.md §076 | docs/DAT.md §14.8 | docs/DESIGN_SYSTEM_APP.md §14.23 | docs/MANUAL_PLAN.md §10.2 */
@@ -216,6 +217,7 @@ export class Settlement {
   constructor(
     readonly pool: pg.Pool, readonly host: IndustryHost, readonly career: Profile,
     readonly end: number, readonly logName: string = career,
+    readonly facilities: Facility[] = careers[career].facilities,
   ) {}
   get opts() { return { nowMs: this.host.nowMs, timeScale: config.TIME_SCALE }; }
   get world() { return this.host.detail(); }
@@ -421,7 +423,7 @@ export class Settlement {
   }
 
   async finance() {
-    const { facilities, reserve } = careers[this.career];
+    const {reserve}=careers[this.career], facilities=this.facilities;
     const budget = { ...reserve };
     // Allow room for rebuilding the residential block, seasonal duties
     // and the usual rounding on a paid delivery to the last 0.01 T.
@@ -454,7 +456,7 @@ export class Settlement {
   }
 
   async present() {
-    const { facilities, reserve } = careers[this.career];
+    const {reserve}=careers[this.career], facilities=this.facilities;
     // Hold until the common opening date. Settle the ordinary population,
     // employment and survival events throughout this period. Extra housing
     // can stop, then restart if the workforce is ageing out.

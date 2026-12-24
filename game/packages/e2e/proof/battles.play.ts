@@ -1,3 +1,6 @@
+/** @spec docs/BACKLOG.md#O4-16 | docs/COMBAT.md §27 | docs/DESIGN_SYSTEM_APP.md §14.76 | docs/MANUAL_PLAN.md §10.55 | docs/DAT.md §14.56 */
+/** @verifies docs/BACKLOG.md#O4-16 | docs/COMBAT.md §27 | docs/DESIGN_SYSTEM_APP.md §14.76 | docs/MANUAL_PLAN.md §10.55 | docs/DAT.md §14.56 */
+import { inspectMonitor } from './inspectMonitor';
 /** @spec docs/BACKLOG.md#O4-3 | docs/BACKLOG.md#O4-4 | docs/COMBAT.md §§12–13 | docs/SCHEMA.md §089 | docs/DAT.md §§14.34–14.35 | docs/DESIGN_SYSTEM_APP.md §§14.58–14.59 | docs/MANUAL_PLAN.md §§10.35–10.36 */
 /** @verifies docs/BACKLOG.md#O4-3 | docs/BACKLOG.md#O4-4 | docs/COMBAT.md §§12–13 | docs/SCHEMA.md §089 | docs/DAT.md §§14.34–14.35 | docs/DESIGN_SYSTEM_APP.md §§14.58–14.59 | docs/MANUAL_PLAN.md §§10.35–10.36 */
 import { test, expect, type Page } from '@playwright/test';
@@ -68,6 +71,7 @@ test('Switch between an active engagement and both captains without an extra sho
     await expect(page.getByText('Maneuver accepted for the next volley.')).toBeVisible();
     await expect(button(page, 'Replace')).toBeVisible();
     await shot(page, proof, 'committed');
+    await inspectMonitor(page, proof, false, 'space');
     await inspect(page);
     await expect(pilot.getByRole('navigation', { name: 'Combats en cours' })).toBeVisible({
       timeout: 13000,

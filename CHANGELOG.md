@@ -2,6 +2,8 @@
 
 ## [Non publié]
 
+- **Combat au-dessus de la colonie** — retrouvez vos bâtiments et vos défenses sur les mêmes parcelles que dans le constructeur. Sélectionnez une batterie au sol et agrandissez le moniteur pour suivre les salves. Du côté adverse, les bâtiments repérés se distinguent du secteur encore brouillé.
+
 - **Navigation** · Changez de cap en plein vol. Le carburant non dépensé revient au réservoir, le nouveau trajet part de la position atteinte et la fiche suit le vaisseau pendant la vérification. Un vaisseau seul en expédition ou en poursuite quitte alors sa mission. Un programme en cours se met en pause. En français, la fiche de route traduit aussi les motifs de blocage, les carburants et les réserves.
 
 - **Relecture des tirs** — Le repère G du monde déjà connu et les repères de vos propres armes restent reconnaissables lors de la relecture immédiate. Les archives conservent leurs silhouettes anonymes.

@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
+/** @spec docs/BACKLOG.md#O4-14 | docs/COMBAT.md §25 | docs/ANIMATION.md §12 | docs/DESIGN_SYSTEM_APP.md §14.74 | docs/MANUAL_PLAN.md §10.53 | docs/DAT.md §14.54 */
 /** @spec docs/BACKLOG.md#O4-11 | docs/COMBAT.md §22 | docs/ANIMATION.md §10 | docs/ASSET_PIPELINE.md §10.5 | docs/DESIGN_SYSTEM_APP.md §14.71 | docs/DAT.md §14.50 | docs/MANUAL_PLAN.md §10.50 */
 /** @spec docs/BACKLOG.md#O4-10 | docs/COMBAT.md §21 | docs/DAT.md §14.48 | docs/DESIGN_SYSTEM_APP.md §14.69 | docs/MANUAL_PLAN.md §10.48 */
 /** @spec docs/BACKLOG.md#O4-9 | docs/FLEET_INSTRUCTIONS.md §10 | docs/COMBAT.md §20 | docs/DAT.md §14.47 | docs/DESIGN_SYSTEM_APP.md §14.68 | docs/MANUAL_PLAN.md §10.47 */
@@ -69,6 +71,24 @@ export interface FiringStatus {
   plan?: { round:number; tactic:FleetTactic; targetId?:string }
 }
 
+/** A site's visible terrain only. Exact plot count stays with its sovereign. */
+export type KnownStructure = { id:string; key:BuildingKey; level:number };
+export type ColonyStructure = KnownStructure & {
+  tileIndex:number|null;
+  status:string;
+  recipe:string|null;
+  condition?:import('./structures.js').StructureCondition;
+};
+export type ColonyPost = {id:string; key:UnitKey; level:number; powered:boolean};
+export type ColonyPlan =
+  | { kind:'survey'; buildings:KnownStructure[] }
+  | { kind:'local'; buildings:ColonyStructure[]; perimeter:ColonyPost[]; staffed:boolean };
+export type CombatTerrain = Pick<OrbitalSite, 'climate'|'artificial'|'size'> & {
+  plots?:number;
+  plan?:ColonyPlan;
+};
+export type CombatAltitude='hover'|'landing'|'landed';
+
 export interface CombatWatch {
   id:string
   mode:CombatMode
@@ -76,7 +96,7 @@ export interface CombatWatch {
   round:number
   nextAt:number
   /** Known local reference. Never a remote manifest. */
-  world?:{id:string;name:string}
+  world?:{id:string;name:string;terrain?:CombatTerrain;altitude?:CombatAltitude}
   ships:string[]
   contacts:string[]
   ready?:string
@@ -154,7 +174,7 @@ export interface RaidWorld extends Vec2 {
   ownerName: string;
   raidLock: string | null;
   occupyLock: string | null;
-  buildings?: Array<{ id: string; key: BuildingKey; level: number }>;
+  buildings?: KnownStructure[];
 }
 
 export interface CombatBoard {
@@ -223,6 +243,7 @@ export interface GroundCard {
 }
 
 export interface GroundWorld extends DefenseWorld {
+  terrain?:CombatTerrain;
   nowMs: number;
   timeScale: number;
   canInstall: boolean;

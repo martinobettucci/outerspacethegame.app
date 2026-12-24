@@ -1,10 +1,15 @@
+/** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
+/** @spec docs/BACKLOG.md#O4-14 | docs/COMBAT.md §25 | docs/ANIMATION.md §12 | docs/DESIGN_SYSTEM_APP.md §14.74 | docs/MANUAL_PLAN.md §10.53 | docs/DAT.md §14.54 */
 /** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
 /** @spec docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
 /** @spec docs/BACKLOG.md#O2-33 | docs/FLIGHT.md §25 | docs/COMBAT.md §§14–15 | docs/SCHEMA.md §092 | docs/DAT.md §14.38 | docs/DESIGN_SYSTEM_APP.md §14.62 | docs/MANUAL_PLAN.md §10.39 */
 /** @spec docs/BACKLOG.md#O4-3 | docs/BACKLOG.md#O4-4 | docs/COMBAT.md §§12–13 | docs/SCHEMA.md §089 | docs/DAT.md §§14.34–14.35 | docs/DESIGN_SYSTEM_APP.md §§14.58–14.59 | docs/MANUAL_PLAN.md §§10.35–10.36 */
 /** @spec docs/BACKLOG.md#O4-3 | docs/COMBAT.md §12 | docs/DAT.md §14.34 | docs/DESIGN_SYSTEM_APP.md §14.58 | docs/MANUAL_PLAN.md §10.35 */
-import { useEffect, useRef, useState } from 'react';
+import type { PlanView } from '../../scenes/three/orbit';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Crosshair, Minus, Plus, RotateCcw, RotateCw, ChevronUp, ChevronDown } from 'lucide-react';
+import { surveyLabel } from '../fieldTown';
+import type { BattleField } from '../battleField';
 import { fleetStage, type ScopeFrame, type Picket } from './fleetStage';
 import './fleetScope.css';
 
@@ -14,24 +19,33 @@ export interface ScopeActor extends Picket {
 }
 interface Props {
   units: ScopeActor[];
+  field?: BattleField;
   state: ScopeFrame;
   select: (id: string) => void;
   fr: boolean;
 }
 
-export function FleetScope({ units, state, select, fr }: Props) {
+export function FleetScope({ units, state, select, fr, field }: Props) {
   const node = useRef<HTMLCanvasElement>(null);
   const marks = useRef(new Map<string, HTMLElement>());
   const view = useRef<ReturnType<typeof fleetStage> | null>(null);
   const choose = useRef(select);
   const [unavailable, fail] = useState(false);
+  const rosterKey = useRef('');
   const key = units
     .map((u) => u.id + u.wing + (u.parade ? '*' : '') + JSON.stringify(u.figure ?? u.model))
     .join('/');
+  const identity = field
+    ? 'site/' + field.id
+    : units.length && units.every((h) => h.parade)
+      ? 'parade'
+      : 'space';
+  const position = useRef<{ identity: string; view: PlanView } | null>(null);
+  const sceneKey = field ? JSON.stringify(field) : identity;
   useEffect(() => {
     choose.current = select;
   }, [select]);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!node.current) return;
     fail(false);
     try {
@@ -46,17 +60,27 @@ export function FleetScope({ units, state, select, fr }: Props) {
           tag.hidden = !show;
         },
         () => fail(true),
+        field,
+        position.current?.identity === identity ? position.current.view : undefined,
       );
       view.current = map;
+      rosterKey.current = key;
       return () => {
+        position.current = { identity, view: map.pose() };
         view.current = null;
         map.dispose();
       };
     } catch {
       fail(true);
     }
-  }, [key]);
-  useEffect(() => view.current?.update(state), [state, key]);
+  }, [sceneKey]);
+  useLayoutEffect(() => {
+    if (rosterKey.current !== key) {
+      view.current?.roster(units);
+      rosterKey.current = key;
+    }
+    view.current?.update(state);
+  }, [state, key, sceneKey, units]);
   const controls = [
     ['q', fr ? 'Rotation à gauche' : 'Turn left', RotateCcw],
     ['e', fr ? 'Rotation à droite' : 'Turn right', RotateCw],
@@ -67,14 +91,18 @@ export function FleetScope({ units, state, select, fr }: Props) {
     ['0', fr ? 'Recentrer' : 'Center', Crosshair],
   ] as const;
   return (
-    <div className="fleet-optics">
+    <div className="fleet-optics" data-theater={field ? (field.altitude ?? 'ground') : 'space'}>
       <canvas
         ref={node}
         tabIndex={0}
         aria-label={
-          fr
-            ? 'Théâtre orbital. Q et E pour tourner, flèches pour déplacer, 0 pour recentrer.'
-            : 'Orbital field. Q and E to rotate, arrows to pan, 0 to reset.'
+          field
+            ? fr
+              ? 'Champ de bataille au sol. Q et E pour tourner, flèches pour déplacer, 0 pour recentrer.'
+              : 'Ground battlefield. Q and E to rotate, arrows to pan, 0 to reset.'
+            : fr
+              ? 'Théâtre orbital. Q et E pour tourner, flèches pour déplacer, 0 pour recentrer.'
+              : 'Orbital field. Q and E to rotate, arrows to pan, 0 to reset.'
         }
         onKeyDown={(event) => {
           if (
@@ -106,6 +134,11 @@ export function FleetScope({ units, state, select, fr }: Props) {
             </span>
           ))}
         </div>
+      )}
+      {field && (
+        <span className="fleet-optics-plan" data-survey={field.terrain?.plan?.kind ?? 'masked'}>
+          {surveyLabel(field.terrain, fr)}
+        </span>
       )}
       {unavailable ? (
         <div className="fleet-optics-off">

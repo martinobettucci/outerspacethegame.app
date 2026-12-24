@@ -1,3 +1,6 @@
+/** @spec docs/BACKLOG.md#O4-16 | docs/COMBAT.md §27 | docs/DESIGN_SYSTEM_APP.md §14.76 | docs/MANUAL_PLAN.md §10.55 | docs/DAT.md §14.56 */
+/** @spec docs/BACKLOG.md#O4-14 | docs/COMBAT.md §25 | docs/ANIMATION.md §12 | docs/DESIGN_SYSTEM_APP.md §14.74 | docs/MANUAL_PLAN.md §10.53 | docs/DAT.md §14.54 */
+/** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
 /** @spec docs/BACKLOG.md#O4-13 | docs/COMBAT.md §24 | docs/ANIMATION.md §11 | docs/DAT.md §14.53 | docs/DESIGN_SYSTEM_APP.md §14.73 | docs/MANUAL_PLAN.md §10.52 */
 /** @spec docs/BACKLOG.md#O4-12 | docs/COMBAT.md §§4–5/14/23 | docs/DAT.md §14.52 | docs/DESIGN_SYSTEM_APP.md §14.72 | docs/MANUAL_PLAN.md §10.51 */
 /** @spec docs/BACKLOG.md#O4-11 | docs/COMBAT.md §22 | docs/ANIMATION.md §10 | docs/ASSET_PIPELINE.md §10.5 | docs/DESIGN_SYSTEM_APP.md §14.71 | docs/DAT.md §14.50 | docs/MANUAL_PLAN.md §10.50 */
@@ -273,10 +276,21 @@ export function SurfaceApproach() {
           ? 'Exemple — Vous visez une raffinerie défendue par un chasseur et une tourelle. Votre vaisseau tire sur la tourelle. Un seul des deux défenseurs tire en même temps. Si la tourelle est détruite à son tour de tir, son projectile part quand même. Votre prochain tir peut alors atteindre la raffinerie, même si le chasseur est encore là.'
           : 'Example — You target a refinery guarded by a fighter and a turret. You shoot at the turret. Only one of the two defenders fires at the same time. A turret destroyed on its firing turn still gets its shot. Your next shot can reach the refinery even if the fighter remains.'}
       </p>
+      <h4>{fr?'Lire le champ de bataille':'Read the battlefield'}</h4>
       <p>
-        {fr
-          ? 'Pendant la relecture immédiate d’un raid, G désigne la planète déjà identifiée. Le point lumineux sur son bord illustre un tir ou un impact. Il ne localise aucune arme. La destruction d’une défense laisse la planète intacte.'
-          : 'During an instant raid replay, G marks the world already identified. The flash on its rim represents a shot or impact. It reveals no weapon location. Destroying a defense leaves the planet intact.'}
+       {fr
+         ? 'Dans la colonie, sélectionnez un repère de garnison en bordure des parcelles. Au clavier, utilisez Tab, passez d’un poste à l’autre avec les flèches et validez avec Entrée. La fiche de la défense s’ouvre. Pendant le combat, le relief, les parcelles et les postes du plan local correspondent au constructeur. Le décompte des bâtiments exclut les armes.'
+         : 'Select a perimeter garrison marker in your colony to inspect that defense. With the keyboard, use Tab, move between posts with the arrows and press Enter. In combat, the local plan shows the same terrain, plots and posts as the builder. The building count excludes weapons.'}
+      </p>
+      <p>
+       {fr
+         ? 'En survol, un relevé estimé montre les bâtiments reconnus par vos instruments, à des emplacements approximatifs. « Bâtiments masqués » signifie que vous ne pouvez pas les distinguer. Le silence des capteurs ne garantit pas une zone vide. Dans le direct et la relecture, G repère le secteur de tir de la planète. Il ne révèle ni le nombre ni la position des défenses ennemies.'
+         : 'In hover, Estimated layout shows the buildings recognized by your instruments in approximate positions. Buildings masked means your instruments cannot resolve them. A silent sector may still be inhabited. Both live and in replay, G marks the planetary firing area. It reveals neither how many enemy defenses there are nor their locations.'}
+      </p>
+      <p>
+       {fr
+         ? 'Les vaisseaux survolent les toits. Un appareil posé reste au sol. Un duel dans l’espace conserve sa vue stellaire. Choisissez « Agrandir le moniteur » pour inspecter les tirs. Glissez pour pivoter, utilisez les flèches pour déplacer la vue et 0 pour recentrer. Échap vous ramène aux commandes. « Fixe » suspend les animations automatiques. Le prochain tir garde son échéance.'
+         : 'Hovering ships fly above the roofs. Landed craft stay on the ground. A duel in space keeps its starfield. Choose Enlarge monitor to inspect the exchange. Drag to turn, use the arrows to pan and 0 to center. Escape returns to commands. Still stops automatic motion. The next shot is still due at the same time.'}
       </p>
       <h4>{fr ? 'Pour garder la colonie' : 'To keep the colony'}</h4>
       <p>

@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O4-14 | docs/COMBAT.md §25 | docs/ANIMATION.md §12 | docs/DESIGN_SYSTEM_APP.md §14.74 | docs/MANUAL_PLAN.md §10.53 | docs/DAT.md §14.54 */
+/** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/DESIGN_GUIDE.md §6/§9.2/§10 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6/§14 | docs/MANUAL_PLAN.md §6 */
@@ -175,7 +177,8 @@ function GroundStationView({ world, ships, controls, latest }: {
   const freight = carriers.flatMap((s) => s.freight);
   const [area, change] = useState<GroundStation>(world.units.length ? 'reserves' : world.own ? 'production'
     : freight.length ? 'carried' : 'reserves');
-  const [picked, setPicked] = useState<string>();
+  const {view}=useAppState();
+  const [picked, setPicked] = useState<string|undefined>(view.kind==='combat'&&view.bodyId===world.id?view.unitId:undefined);
   const [lineId, selectLine] = useState('');
   const [variant, setVariant] = useState<Variant>({
     key: world.cards.find((c) => c.unlocked)?.key ?? world.cards.find((c) => c.available)?.key ?? 'turret_light', level: 1,
@@ -220,7 +223,7 @@ export function Garrison({ board, bodyId, revision, controls, retry }: {
   const feed = useDefenseFeed<GroundWorld>(entry ? '/combat/world/' + entry.id : null, revision, 4500);
   return <div className="def-grid def-ground">
     <WorldRoster entries={board.worlds} selected={entry?.id}
-      choose={(id) => { if (view.kind === 'combat') setView({ ...view, bodyId: id }); }} />
+      choose={(id) => { if (view.kind === 'combat') setView({ ...view, bodyId: id, unitId:undefined }); }} />
     {feed.error ? <div className="def-lane def-center-error" role="alert">
       <State title={feed.error} icon={ShieldAlert} />
       <button className="def-btn" onClick={retry} type="button">{copy.retry}</button>
