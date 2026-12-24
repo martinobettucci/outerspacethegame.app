@@ -8873,3 +8873,7 @@ L’existant tranche simultanément chaque minute de jeu, y compris hors connexi
 
 - Le responsable demande si la planète du combat contient réellement la colonie qu'il a construite. Dans la sauvegarde locale de la capture, Velix comporte douze bâtiments sur douze parcelles et une seule tourelle légère. Le premier rendu air-sol n'affichait que le relief et la défense.
 - Consigner la continuité avec le constructeur et les limites de visibilité avant de modifier la scène. Garder les emplacements et l'état de la colonie pour son propriétaire. Côté visiteur, distinguer le relevé déjà autorisé du secteur masqué.
+
+### 2026-12-24 · O4.16 · Inspection de la bataille
+
+- Décision de réalisation. Sur la plus petite largeur, la commande de caméra recouvre le repère au bord de la colonie. Donner de la place à cette vue et aux salves sans imposer de nouvel écran au joueur, en reprenant le geste d'agrandissement de la garnison.

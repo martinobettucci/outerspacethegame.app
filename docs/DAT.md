@@ -1404,3 +1404,7 @@ Verify with both keyboard and mouse on a paid site. Observe an installed unit an
 ## 14.55 — Settlement continuity
 
 Compare a paid, inhabited and defended development planet in the live builder, its own garrison and battle with the keyboard and mouse alone. Independently check the names, levels, indices and number of actual structures in the fixture. Verify both the foreign high-survey and withheld views, replay, no WebGL fallback, localized copy and loss of visibility. Test piers, a full plot lattice, an empty authorized plan, privacy of owner-only properties and non-surface engagements. No fixture identities or fixed populations in production code.
+
+## 14.56 — Camera continuity
+
+From the active viewer open, operate and leave enlarged optics with keyboard and mouse at compact and normal sizes. Confirm the same canvas and 3D context survive, keyboard focus stays in the raised view, Escape restores the opener, still and replay controls work, deadlines are live, and resuming a battle order remains possible. Exercise a duel and a colony. Include geometry checks for label and button collisions, and the fallback if WebGL is unavailable.

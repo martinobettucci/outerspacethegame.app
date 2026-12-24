@@ -609,3 +609,7 @@ Explain the change from an orbital target sight to a view of the local theater. 
 ## 10.54 — Reading the surface
 
 Explain the exact colony, the telescope reconstruction and the obscured site in both languages, including the distinction between defensive emplacements and ordinary buildings. Explain the shortcut from a perimeter marker to its garrison station.
+
+## 10.55 — Optical controls
+
+Show how to enlarge an active watch, rotate and return. Explain still mode and that server deadlines keep running. Preserve bilingual terms and the distinction between an instant replay and a full historical report.
