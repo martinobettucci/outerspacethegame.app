@@ -7320,3 +7320,23 @@ the twenty-parsec diameter around another player's starting world.
 Choose two explicit, verifiable distances for this proof. Inspect
 the stored choice before moving the scanner and prove the permanent
 tier on just that world.
+
+### O6.21 · The locked target, even on the way out
+
+The first full development database pass during O5.6d returned
+695 out of 696. Its deep scan check found no tier for the intended
+planet. The erased random sector cannot establish which planet
+was actually selected. A new controlled sector puts a second,
+wild planet exactly at the old probe position, ten parsecs from
+a foreign starter. The probe starts at the foreign starter and
+moves to the wild planet while the batch is in progress. Both
+are within its twenty-parsec reach. Read the stored target before
+moving. Only the original planet receives the permanent tier
+three observation. Its floor still holds five thousand parsecs
+farther out. No scanner rule was changed.
+
+All seven active equipment checks passed at each rate, one and
+3,600. The scanner uses the chosen rate at activation and when
+processing its test completion, with only the batch end brought
+forward. The full isolated database pass also includes the
+pending O5.6d work in this checkout. The pass returned 700 out of 700 across 82 files in 163.94 seconds.

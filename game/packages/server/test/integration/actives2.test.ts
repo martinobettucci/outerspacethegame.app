@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O6-21 | docs/OVERHAUL.md §O6.21 | docs/FLIGHT.md §3 | docs/GAME_BOOK.md §14 | docs/DAT.md §14 */
 /** @verifies docs/BACKLOG.md#O6-20 | docs/OVERHAUL.md §O6.20 | docs/GAME_BOOK.md §9/14/19 | docs/FLIGHT.md §1–12 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–7 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
@@ -68,7 +69,7 @@ async function shipAt(
 }
 
 /** Fixture §15 : force le terme du batch à maintenant puis traite. */
-async function forceBatchTerm(shipId: string, itemKey: string): Promise<void> {
+async function forceBatchTerm(shipId: string, itemKey: string, scale = 1): Promise<void> {
   await pool.query(
     `UPDATE ships SET conversions = jsonb_set(conversions,
        ARRAY[$2, 'processEndsAtMs'], to_jsonb($3::bigint))
@@ -81,7 +82,7 @@ async function forceBatchTerm(shipId: string, itemKey: string): Promise<void> {
        AND payload->>'shipId' = $1`,
     [shipId],
   );
-  await processDueEvents(pool, baseHandlers(1));
+  await processDueEvents(pool, baseHandlers(scale));
 }
 
 beforeAll(async () => {
@@ -291,13 +292,38 @@ describe('W9e — cryostase et scan profond', () => {
     expect(foreign[0]).toBeTruthy();
     const fx = Number(foreign[0].x);
     const fy = Number(foreign[0].y);
-    const scanner = await shipAt(`v-scan-${run}`, ['deep_scan_pulse'], fx + 10, fy);
+    // À 10 pc du starter, l'ancien point de visée peut se retrouver bien
+    // plus proche d'une planète sauvage. Reproduire les deux positions dans
+    // cette base de test, sans compter sur un tirage favorable de l'univers.
+    const { rows: [neighbour] } = await pool.query(
+      `UPDATE bodies SET x = $1, y = $2
+       WHERE id = (SELECT id FROM bodies WHERE body_type = 'planet'
+                   AND owner_id IS NULL ORDER BY id LIMIT 1)
+       RETURNING id`,
+      [fx + 10, fy],
+    );
+    expect(neighbour).toBeDefined();
+    const scale = Number(process.env.TIME_SCALE ?? 1);
+    const scanner = await shipAt(`v-scan-${run}`, ['deep_scan_pulse'], fx, fy);
     await setConversion(
       pool, owner, scanner,
       { itemKey: 'deep_scan_pulse', runPct: 100 },
-      { timeScale: 1 },
+      { timeScale: scale },
     );
-    await forceBatchTerm(scanner, 'deep_scan_pulse');
+    const { rows: [pulse] } = await pool.query(
+      `SELECT conversions->'deep_scan_pulse'->>'targetBodyId' AS target FROM ships WHERE id = $1`,
+      [scanner],
+    );
+    expect(pulse.target).toBe(foreign[0].id);
+    // Cette fois la planète sauvage est la plus proche. La cible du lot
+    // engagé ne doit plus changer, même au moment où le terme est traité.
+    await pool.query('UPDATE ships SET x = $1 WHERE id = $2', [fx + 10, scanner]);
+    await forceBatchTerm(scanner, 'deep_scan_pulse', scale);
+    const other = await pool.query(
+      'SELECT tier FROM player_body_intel WHERE player_id = $1 AND body_id = $2',
+      [owner, neighbour.id],
+    );
+    expect(other.rows).toHaveLength(0);
     const { rows: snap } = await pool.query(
       `SELECT tier FROM player_body_intel WHERE player_id = $1 AND body_id = $2`,
       [owner, foreign[0].id],

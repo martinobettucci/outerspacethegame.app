@@ -2,6 +2,12 @@
 
 ## [Non publié]
 
+### Stabilité du scanner profond (24 décembre 2026)
+
+- Contrôle de la cible lorsque deux planètes se trouvent à portée.
+  Une sonde qui se déplace pendant l'analyse doit conserver le
+  renseignement sur la planète choisie au lancement.
+
 ### Consigne au port (2026-12-24)
 
 - Le registre local accepte les équipements et les plans imprimés. L’entrepôt distingue deux exemplaires identiques, indique lequel est en préparation et garde sa place réservée. Pendant les 48 heures de jeu de préparation, un tir qui endommage cet entrepôt interrompt la procédure.

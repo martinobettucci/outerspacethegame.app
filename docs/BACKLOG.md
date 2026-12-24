@@ -139,7 +139,7 @@ and W/R rows remain the inventory for individual mechanics.
 - [~] O5.6d · Stored ships, ground vehicles and unassigned personnel. GAME_BOOK §§9/14/16, DESIGN_GUIDE §§6/14, OPTIONAL_SERVICES §§3–4,7, EXCHANGE §§3–5, SCHEMA §082, DAT §14.23, DESIGN_SYSTEM_APP §14.43, MANUAL_PLAN §10.22. Protect physical assignments and allow the rightful owner to collect the same subject.
 
 <a id="O6-21"></a>
-- [~] O6.21 · Deep scanner target stability. OVERHAUL §O6.21, FLIGHT §3, GAME_BOOK §14, DAT §14. Persist the original choice of two eligible targets after moving.
+- [x] O6.21 · Deep scanner target stability. OVERHAUL §O6.21, FLIGHT §3, GAME_BOOK §14, DAT §14. Persist the original choice of two eligible targets after moving.
 
 ## P0 — Préproduction
 
