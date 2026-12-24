@@ -359,3 +359,56 @@ a simulated separate recipient at the time boundary, an ineligible
 account at normal speed and physical hazards with or without
 damage. Verify exact receipts and the handling of outstanding
 orders after transfer. Use only a development universe.
+
+### 7.4. Mobile reserves and unposted personnel
+
+O5.6d. Keep the same private development receipt, request identity,
+48 game hours and 60 real days. Model three more subjects. Preserve
+their live ids, equipment, health, age and inherited restrictions.
+A pack is a reservation, never a command to buy back the goods or
+eject passengers. Reject stale, listed, moving or otherwise committed
+property, including pending launch and active transfer orders.
+Recheck at settlement. A mercenary, colonist, visiting owner or
+stranger has no rights over the keeper's inventory.
+
+A civilian, freight or combat vessel must be fully warehoused in
+a real, active private warehouse on its owner's world. Exclude
+personal craft, probes, orbital installations, moving craft and
+operational carriers. No crew, settlers, carried units, freight,
+carried gear, guests, work in progress or attached programmes.
+Fitted parts, upgrades, integral fuel and life support stay with the
+hull and do not become independent property. No transfer of bulk
+stock. A ground vehicle must be stored under the same warehouse
+conditions, alive, neither installed nor assigned to any task.
+Respect real mixed size capacities. The surface buffer is not
+a warehouse. A packing or sealed vehicle still occupies its berth.
+Refuse listing, relocation, fitting, boarding, freight, assignment,
+deployment, or destruction of the store by the depositor while
+held. A hostile hit on the actual warehouse interrupts packing.
+A surviving vehicle already sealed retains its physical place and
+may be recovered there after loss of the building. A destroyed
+vehicle cannot return. Hostile transfer, stellar catastrophe and
+extinction take precedence over a local receipt as for articles.
+
+An unposted member of personnel lives in the owner's personal
+reserve. Its location is the account, independent of any shipyard.
+Preserve role, people, rarity and exact rolls. Reject personnel
+assigned to any host or still under the pod's account lock.
+An active personal receipt excludes posting to a ship or planet
+and sale. The loss of an unrelated planet or warehouse does not
+affect it. Show the real eligibility date. A post, hire, reassignment
+or auction cannot duplicate the person by racing the register.
+
+At release an eligible owner recovers the subject at its current
+location. A different recipient after the real deadline requires
+an actual docked visitor at this port for vehicles. A personal
+reserve can be handed to an actual visitor at one of the issuing
+owner's ports. The identities of other players remain private.
+A transferred vehicle changes hand in place, retaining its
+warehouse slot. Keep the ordinary launch and cargo pickup routes
+for the new owner, without granting garrison rights or access
+to other ships or stores. A free person joins the recipient's
+personal reserve without being automatically posted.
+Exercise each subject through the front door, normal and accelerated
+time, including a refusal, a reconnect and a later handover.
+Cover direct hazards and conflicting service calls separately.

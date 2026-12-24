@@ -1330,3 +1330,17 @@ the object has disappeared. No unimplemented control. Keep the last
 active field and the user's selection across background refreshes.
 Support a small desktop, keyboard operation and the selected local
 console language. The first active stage only covers available assets.
+
+### 14.43. Custody of mobile reserves
+
+O5.6d. Keep loose items, vehicles and people distinct on the
+physical counter. Retain the stamped serial, actual status,
+owner, place, two time scales and separate confirmation. The
+portrait is a personnel pass. Never imply that a person is
+located in a warehouse. Show the actual role and account binding.
+Display the relevant three-dimensional hull or unit on a
+mechanical mount for a vehicle, with static reduced motion and
+non-WebGL fallback. Make refusals legible, with an instruction
+to clear the real obstruction. Returning an asset must have its
+place in the same journal. Use the keyboard and mouse for the
+same choice. Prevent an older page from approving a new subject.

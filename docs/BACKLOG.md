@@ -135,6 +135,9 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O6-20"></a>
 - [x] O6.20 · Repeatable clocks and destinations. OVERHAUL §O6.20, GAME_BOOK §§9/14/19, FLIGHT §§1–12, DAT §14, DESIGN_SYSTEM_APP §14.40, MANUAL_PLAN §10.19. Compare equal departures, retry actual machining deadlines, distinguish a toxic surface and choose a world by its group.
 
+<a id="O5-6d"></a>
+- [~] O5.6d · Stored ships, ground vehicles and unassigned personnel. GAME_BOOK §§9/14/16, DESIGN_GUIDE §§6/14, OPTIONAL_SERVICES §§3–4,7, EXCHANGE §§3–5, SCHEMA §082, DAT §14.23, DESIGN_SYSTEM_APP §14.43, MANUAL_PLAN §10.22. Protect physical assignments and allow the rightful owner to collect the same subject.
+
 ## P0 — Préproduction
 
 ### P0.1 Design canon

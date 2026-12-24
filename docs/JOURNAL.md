@@ -7298,3 +7298,16 @@ A single pickup brought the visitor from 2/3 to 3/3 tons. No second
 claim remained after reopening the session. Repeated in 17.4 s.
 Receipt-only simulation in development. No external provider,
 wallet operations or deployment.
+
+### O5.6d · The identities behind a stored hull
+
+One receipt per real subject. Keep personnel in their existing
+unassigned account reserve. For a stored hull or vehicle require
+an active private warehouse, actual capacity and no competing use.
+Leave installed fittings and the vessel's own supplies aboard.
+Reject separately transportable cargo, settlers and crews. An
+unposted character must also be clear of their individual binding.
+Apply the earlier deadlines and simulated order checks. Reuse
+the physical delivery paths and test assignment, trade, destruction
+and release races. The owner can recover a surviving subject even
+if the warehouse takes damage after sealing.

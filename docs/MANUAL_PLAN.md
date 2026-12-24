@@ -410,3 +410,12 @@ loss and the separate real-time rule for a second recipient. Show
 how to find a second identical copy and how to get a held article
 back from the same world. Link the recipient to Claims at that port.
 Never call a sealed subject immune to war or stellar disasters.
+
+### 10.22. Personnel and vehicles under seal
+
+O5.6d. Teach the difference between a surface reserve, a private
+warehouse and an unposted person. Explain the current obstacles
+to packing, the ship's contents, the recipient's presence and
+the routes for recovery. Explain why sealing a vehicle does not
+grant military rights to a visitor. Point back to the real crew,
+warehouse and register commands.

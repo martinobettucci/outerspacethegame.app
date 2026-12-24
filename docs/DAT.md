@@ -1035,3 +1035,24 @@ only the receipt changes. Apply combat, population and title outcomes
 inside their existing transactions. Include terminal lock revocation
 and keep the same record if a deleted or captured subject cannot
 return. Keep display histories private and chronological.
+
+### 14.23. Stored vehicles and personnel
+
+O5.6d, OPTIONAL_SERVICES §7.4, SCHEMA §082. Continue to use the
+same typed commands and local owner-only archive. Keep the physical
+world as host for goods and stored units or ships. Use the issuing
+player id as host of an independent personal reserve. Authorize
+the viewing port separately. A registered subject key includes
+its kind. Validate both intent and issuer on idempotent retry.
+Keep holds separate from assignments and open listings. Lock
+subjects before checking for competing commitments, including
+an updated receipt after waiting for a row lock. Use the same
+availability rules for reading the counter and for acceptance.
+Check inventory again at the actual due time. Serialize the
+issuer, held record, live subject and recipient's presence
+against simultaneous departure or changed posting. Do not lose
+or create a person, health, slots, upgrades or cargo on any path.
+No new physical store or duplicating table. A completed transfer
+on the same vehicle, recipient and port can authorize its physical
+collection. Prior ownership of one vehicle never authorizes
+collection of a second. Enforce all unrelated travel rules.
