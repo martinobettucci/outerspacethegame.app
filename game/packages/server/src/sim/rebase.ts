@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-6e | docs/OPTIONAL_SERVICES.md §3/4/7.5 | docs/GAME_BOOK.md §7/10/16 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24 */
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 /** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
 import { workingWorld,display } from '../observatory/clocks.js';
@@ -62,6 +63,7 @@ interface HoverShip extends Record<string, unknown> {
 }
 
 export interface ProductionSnapshot {
+  readonly sealedMs?: number;
   artificial:boolean;
   bodyId: string;
   ownerId: string | null;
@@ -132,6 +134,11 @@ export async function loadProductionSnapshot(
   const body = bodyRows[0];
   if (!body) return null;
 
+  // A separate statement observes a seal committed while the body
+  // lock was waiting. Physical stock remains on its original rows.
+  const { rows: [stopped] } = await client.query(
+    'SELECT sealed_ms FROM sleeping_worlds WHERE body_id=$1', [bodyId],
+  );
   const { rows: stockRows } = await client.query(
     `SELECT resource, amount_t, rate_t_per_day, as_of FROM planet_stock
      WHERE body_id = $1${lock}`,
@@ -333,7 +340,7 @@ export async function loadProductionSnapshot(
   // physique ; G ne vaut que pour un monde habité/administré.
   const planetMultiplier = body.owner_id && !body.awaiting_founders ? governance.g : 0;
 
-  const rates = computeRates({
+  const live = computeRates({
     artificial,
     planetMultiplier,
     population,
@@ -356,7 +363,15 @@ export async function loadProductionSnapshot(
     repairSteelNeeds,
   });
 
+  const rates: RatesResult = !stopped ? live : {
+    storageU: live.storageU, stockRates: {}, depositRates: {}, industries: [],
+    popNeeds: { food:0, water:0, oxygen:0, medicine:0 },
+    popConsumption: { food:0, water:0, oxygen:0, medicine:0 },
+    hoverConsumption: {}, hoverSurvivalConsumption: { food:0, water:0, oxygen:0 },
+    repairSteelConsumption: 0,
+  };
   return {
+    ...(stopped ? {sealedMs:Number(stopped.sealed_ms)} : {}),
     bodyId,
     ownerId: body.owner_id,
     awaitingFounders:body.awaiting_founders,
@@ -457,12 +472,12 @@ export async function recomputePlanetRates(
       (snap.rates.hoverSurvivalConsumption?.water ?? 0) >=
         survivalNeedTotal - 1e-9);
   for (const s of snap.hoverShips) {
-    const served =
+    const served = snap.sealedMs == null && (
       s.needPerDay <= 1e-9 ||
       (snap.rates.hoverConsumption[s.resource] ?? 0) >=
-        (hoverNeedByRes[s.resource] ?? 0) - 1e-9;
+        (hoverNeedByRes[s.resource] ?? 0) - 1e-9);
     await rebaseShipDrain(client, s, nowMs, served ? 'none' : 'tank', {
-      survivalServed,
+      survivalServed: snap.sealedMs == null && survivalServed,
     });
   }
   // Réparation (DG §8.7) : tout-ou-rien sur la famille steel_l [TUNE-v1] —
@@ -477,7 +492,7 @@ export async function recomputePlanetRates(
     snap.rates.repairSteelConsumption >= repairNeedTotal - 1e-9;
   for (const r of snap.repairShips) {
     await rebaseShipDrain(client, r, nowMs, 'none', {
-      repairHpPerDay: repairServed ? r.repairHpPerDay : 0,
+      repairHpPerDay: snap.sealedMs == null && repairServed ? r.repairHpPerDay : 0,
     });
   }
 
@@ -487,10 +502,11 @@ export async function recomputePlanetRates(
     `DELETE FROM events
      WHERE processed_at IS NULL
        AND kind IN ('stock_edge', 'deposit_dry')
-       AND payload->>'bodyId' = $1`,
+       AND lower(payload->>'bodyId') = lower($1)`,
     [bodyId],
   );
 
+  if (snap.sealedMs != null) return snap;
   let earliestStockEdge: number | null = null;
   // Bords à la baisse : un stock atteint 0.
   for (const res of resources) {
@@ -559,7 +575,7 @@ export async function recomputePlanetRates(
     const { rows } = await client.query(
       `SELECT 1 FROM events
        WHERE processed_at IS NULL AND kind = 'pop_daily'
-         AND payload->>'bodyId' = $1 LIMIT 1`,
+         AND lower(payload->>'bodyId') = lower($1) LIMIT 1`,
       [bodyId],
     );
     if (!rows[0]) {

@@ -151,7 +151,7 @@ and W/R rows remain the inventory for individual mechanics.
 - [~] O6.22 · Technical planet navigation. OVERHAUL §O6.22, DESIGN_SYSTEM_APP §14.40, MANUAL_PLAN §10.19. Reconcile all affected technical journeys and exercise the browser suite.
 
 <a id="O5-6e"></a>
-- [~] O5.6e · Stopping and resuming a world's domestic clock. OPTIONAL_SERVICES §§3–4,7.5, GAME_BOOK §§7/10/16, DESIGN_GUIDE §§3/8/14, SCHEMA §084, DAT §14.24. Validate an ordered, loss-aware pause in the simulation. No public activation until the controls and incident checks of O5.6f.
+- [x] O5.6e · Stopping and resuming a world's domestic clock. OPTIONAL_SERVICES §§3–4,7.5, GAME_BOOK §§7/10/16, DESIGN_GUIDE §§3/8/14, SCHEMA §084, DAT §14.24. Validate an ordered, loss-aware pause in the simulation. No public activation until the controls and incident checks of O5.6f.
 
 <a id="O5-6f"></a>
 - [~] O5.6f · Put a planet into hibernation and recover it. OPTIONAL_SERVICES §§3–4,7.5–7.6, GAME_BOOK §§7/10/16/19, DESIGN_GUIDE §§3/8/14, SCHEMA §084, DAT §§14.24–25, DESIGN_SYSTEM_APP §14.46 and MANUAL_PLAN §10.24. Secure economic commands and incident handling. Check a full visit from sign-in.

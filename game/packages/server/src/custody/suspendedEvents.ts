@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-6e | docs/OPTIONAL_SERVICES.md §3/4/7.5 | docs/GAME_BOOK.md §7/10/16 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24 */
 /** @spec docs/BACKLOG.md#O5-6b | docs/GAME_BOOK.md §16 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §3/4/7 | docs/SCHEMA.md §082 | docs/DAT.md §14.21 */
 import type { PoolClient } from 'pg';
 
@@ -46,11 +47,13 @@ const MAX_CLOCK_MS = Math.floor(Number.MAX_SAFE_INTEGER / 1000);
  * $1 receipt, $2 freeze instant in epoch milliseconds, $3 event ids.
  * The verdict gates the DELETE: one unsuitable event means that no row moves at all.
  */
-const FREEZE_SQL = `
+function freezeStatement(successor: boolean) {
+  return `
 WITH located AS (
   SELECT e.id,
          e.processed_at IS NULL AS pending,
-         e.due_at > timestamptz 'epoch' + $2::bigint * interval '1 millisecond' AS upcoming
+         (e.due_at > timestamptz 'epoch' + $2::bigint * interval '1 millisecond'
+          ${successor ? "OR (e.due_at = timestamptz 'epoch' + $2::bigint * interval '1 millisecond' AND e.id > $4::bigint)" : ''}) AS upcoming
   FROM events AS e
   WHERE e.id = ANY($3::bigint[])
   ORDER BY e.id
@@ -80,6 +83,7 @@ SELECT v.missing_count,
        v.due_count,
        (SELECT count(*) FROM stored)::int AS moved_count
 FROM verdict AS v`;
+}
 
 /**
  * $1 receipt, $2 restart instant in epoch milliseconds.
@@ -182,6 +186,7 @@ function onlyRow<Row>(rows: readonly Row[]): Row {
  * call rejects without moving any of them. An empty selection returns 0 without a query.
  *
  * @param atMs local clock instant, in whole epoch milliseconds
+ * @param afterId A seal currently being processed may also own the next id at this same instant.
  * @param selected distinct event ids, as canonical positive int8 strings, in any order
  */
 export async function freezeScheduled(
@@ -189,6 +194,7 @@ export async function freezeScheduled(
   receiptId: string,
   atMs: number,
   selected: readonly string[],
+  afterId?: string,
 ): Promise<number> {
   const ids = [...selected];
   assertReceiptId(receiptId);
@@ -196,7 +202,11 @@ export async function freezeScheduled(
   assertEventIds(ids);
   if (ids.length === 0) return 0;
 
-  const result = await c.query<FreezeVerdict>(FREEZE_SQL, [receiptId, atMs, ids]);
+  if (afterId !== undefined) assertEventIds([afterId]);
+  const result = await c.query<FreezeVerdict>(
+    freezeStatement(afterId !== undefined),
+    afterId === undefined ? [receiptId, atMs, ids] : [receiptId, atMs, ids, afterId],
+  );
   const verdict = onlyRow(result.rows);
 
   if (verdict.missing_count !== 0) {

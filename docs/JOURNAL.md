@@ -7487,3 +7487,38 @@ order. A designated colony does not admit a second claimant.
 The service and damage rules must work through the existing
 routes, including actions outside the custody desk. The same
 colony remains vulnerable after the economy stops.
+
+## O5.6e · Domestic time and its boundaries
+
+The stopped view follows the receipt. The old rates are
+integrated once and ordinary rates are zero until release.
+Inventory at the moment of restart is authoritative. Hold,
+restore or discard the actual pending rows, retaining identity,
+same-time order and relative time. Preserve independent events
+for ships, sieges and seizures. Shift timestamps with their
+jobs, including delayed retries and dated hunger alarms.
+
+On the development cluster the backup before 084 restored its
+table of contents. Player, ship, body, building, event and news
+counts were 3, 6, 23, 10, 10 and 0 before and after the migration.
+A second invocation found nothing to apply. In the independent
+visitor history the same counts were 2, 4, 16, 17, 2222 and 0.
+
+Review exposed a possible race at deposit exhaustion, ambiguous
+mobile payloads, a foreign ground clock and a second daily event
+for uppercase identifiers. Lock the body before the exhaustion
+check on a fresh statement, match the actual handlers' routing,
+limit ground suspension to residents and normalize UUID text.
+The two-connection regression observed a blocked backend, let
+the seal commit and retained 986 tonnes of ore. The cases follow
+a ten-day hold, deferred damage and loss. They exercise both
+the onboard and terrestrial delivery paths. Workshop billing
+uses actual light steel. Verify the tank bill during suspended
+service and preserve the original landing time.
+
+After corrections the development runs passed 11 calendar
+cases at ×1, 124 focused cases at ×3600 and all 711 integration
+cases in 83 files at ×1. Type checks, 1919 shared, 1378 server
+and 3822 client tests and a local build passed. The large
+bundle warning remains. No public activation or player journey
+is claimed by this infrastructure unit.

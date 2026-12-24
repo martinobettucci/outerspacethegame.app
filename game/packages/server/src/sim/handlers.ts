@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-6e | docs/OPTIONAL_SERVICES.md §3/4/7.5 | docs/GAME_BOOK.md §7/10/16 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24 */
+import { isCurrentAlarm } from '../custody/hungerAlarm.js';
 /** @spec docs/BACKLOG.md#O2-23 | docs/FLIGHT.md §19.2 | docs/DESIGN_GUIDE.md §8.6 | docs/GAME_BOOK.md §14 | docs/DESIGN_SYSTEM_APP.md §14.45 | docs/MANUAL_PLAN.md §10.23 */
 /** @spec docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
 import { activeSubjects } from '../custody/mobileGuard.js';
@@ -821,6 +823,7 @@ export const stockEdge: EventHandler = async (client, event) => {
   if (!bodyId) return;
   const nowMs = event.dueAt.getTime();
   const snap = await recomputePlanetRates(client, bodyId, nowMs);
+  if (snap?.sealedMs != null) return;
   // Oxygène (DG §3.2-v2 i) : la population d'un climat hostile qui
   // épuise son stock meurt INSTANTANÉMENT — vérifié au bord exact.
   if (
@@ -842,9 +845,12 @@ export const depositDry: EventHandler = async (client, event) => {
   const bodyId = String(event.payload.bodyId ?? '');
   const resource = String(event.payload.resource ?? '');
   if (!bodyId || !resource) return;
+  // Wait for a concurrent seal before taking the snapshot used by NOT EXISTS.
+  await client.query('SELECT id FROM bodies WHERE id=$1 FOR UPDATE', [bodyId]);
   await client.query(
     `UPDATE deposits SET amount_t = 0, rate_t_per_day = 0, as_of = now()
-     WHERE body_id = $1 AND resource = $2`,
+     WHERE body_id = $1 AND resource = $2
+       AND NOT EXISTS (SELECT 1 FROM sleeping_worlds WHERE body_id = $1)`,
     [bodyId, resource],
   );
   await recomputePlanetRates(client, bodyId, event.dueAt.getTime());
@@ -880,7 +886,7 @@ export const popDaily: EventHandler = async (client, event) => {
   if (!bodyId) return;
   const nowMs = event.dueAt.getTime();
   const snap = await recomputePlanetRates(client, bodyId, nowMs);
-  if (!snap || !snap.ownerId || snap.awaitingFounders) return;
+  if (!snap || !snap.ownerId || snap.awaitingFounders || snap.sealedMs != null) return;
 
   const medicineSupplied = hasFullMedicineSupply(
     snap.rates.popConsumption.medicine,
@@ -994,7 +1000,7 @@ export const popDaily: EventHandler = async (client, event) => {
       delete clocks[family];
       await client.query(
         `DELETE FROM events WHERE processed_at IS NULL AND kind = 'pop_clock'
-           AND payload->>'bodyId' = $1 AND payload->>'family' = $2`,
+           AND lower(payload->>'bodyId') = lower($1) AND payload->>'family' = $2`,
         [bodyId, family],
       );
     }
@@ -1052,7 +1058,7 @@ export const popDaily: EventHandler = async (client, event) => {
   // donc on planifie explicitement le prochain jour).
   await client.query(
     `DELETE FROM events WHERE processed_at IS NULL AND kind = 'pop_daily'
-       AND payload->>'bodyId' = $1 AND id <> $2`,
+       AND lower(payload->>'bodyId') = lower($1) AND id <> $2`,
     [bodyId, event.id],
   );
   await client.query(
@@ -1076,7 +1082,7 @@ export const popClock: EventHandler = async (client, event) => {
   const nowMs = event.dueAt.getTime();
   const snap = await recomputePlanetRates(client, bodyId, nowMs);
   if (!snap || !snap.ownerId || snap.population <= 0) return;
-  if (!snap.clockDeadlines[family]) return; // horloge levée entre-temps
+  if (snap.sealedMs != null || !isCurrentAlarm(snap.clockDeadlines, family, nowMs)) return;
   const need =
     family === 'water' ? snap.rates.popNeeds.water : snap.rates.popNeeds.food;
   const served =
