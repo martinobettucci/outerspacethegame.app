@@ -43,6 +43,7 @@ export const t = {
     switchToLogin: 'Already awake? Log in',
     badCredentials: 'Unknown e-mail or wrong password.',
     emailTaken: 'This e-mail already has a Sovereign.',
+    saturated: 'No free region can hold a founding world right now. Nothing was created. Try again later.',
     invalidInput: 'Check the form: e-mail, password (≥ 10 chars), name (≥ 2 chars).',
     genericError: 'The registration failed. Retry in a moment.',
   },

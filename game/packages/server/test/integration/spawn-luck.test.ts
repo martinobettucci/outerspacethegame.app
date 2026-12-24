@@ -23,6 +23,7 @@ import { demolishBuilding, planetDetail } from '../../src/services/planets.js';
 import {
   isPointVisibleToAnyPlayer,
   placeBonusCandidate,
+  starThreatensStarter,
   STARTER_STOCK,
 } from '../../src/gen/spawn.js';
 import {
@@ -395,4 +396,81 @@ describe("§2.2b — ADN effectif d'un monde à ruines (union servie par planetD
     );
     expect(Object.values(refunded).every((v) => !v || v === 0)).toBe(true);
   }, 120_000);
+});
+
+/** @verifies docs/BACKLOG.md#O6-26 | docs/DESIGN_GUIDE.md §2.2/§2.2b | docs/GAME_BOOK.md §19/§22 */
+describe('O6.26 · generation shares the real sight and star limits', () => {
+  const far = { x: 100_000, y: 100_000 };
+  async function hull(category: string, more: string, status = 'idle') {
+    const { rows } = await pool.query<{ id: string }>(
+      `INSERT INTO ships(owner_id,hull_category,hull_size,name,x,y,status)
+       VALUES($1,$2,'s','Watcher',$3,$4,$5) RETURNING id`,
+      [lucky.playerId, category, far.x, far.y, status],
+    );
+    await pool.query(`UPDATE ships SET ${more} WHERE id=$1`, [rows[0]!.id]);
+    return rows[0]!.id;
+  }
+  async function seen(offset: number) {
+    const client = await pool.connect();
+    try {
+      return await isPointVisibleToAnyPlayer(client, far.x + offset, far.y);
+    } finally {
+      client.release();
+    }
+  }
+  it.each([
+    ['a plain hull', 'cargo', 'x=x', 'idle', 20],
+    ['a first probe', 'probe', 'probe_level=1', 'hovering', 60],
+    ['a second probe', 'probe', 'probe_level=2', 'hovering', 260],
+    ['a signal mirror', 'cargo', `accessories='["signal_mirror"]'`, 'idle', 60],
+    ['an enhanced mirror', 'cargo', `accessories='["signal_mirror_enhanced"]'`, 'idle', 100],
+    ['a second probe under way', 'probe',
+      `probe_level=2,origin_x=x,origin_y=y,dest_x=x,dest_y=y+0.0001,
+       departed_at=now(),arrives_at=now()+interval '1 day'`, 'transit', 260],
+  ] as const)('counts the sky of %s', async (_, category, more, status, radius) => {
+    const id = await hull(category, more, status);
+    expect(await seen(radius - 0.5)).toBe(true);
+    expect(await seen(radius + 0.5)).toBe(false);
+    await pool.query('DELETE FROM ships WHERE id=$1', [id]);
+  });
+
+  it('refuses a large star whose blast would reach a founding world it cannot see', async () => {
+    const { rows: [home] } = await pool.query('SELECT x,y FROM bodies WHERE id=$1', [
+      lucky.spawn.starterPlanetId,
+    ]);
+    const client = await pool.connect();
+    try {
+      const radius = 40 * Math.cbrt(16);
+      expect(await starThreatensStarter(client, home.x + 90, home.y, radius)).toBe(true);
+      expect(await starThreatensStarter(client, home.x + 200, home.y, radius)).toBe(false);
+    } finally {
+      client.release();
+    }
+    const picked = await placeBonusCandidate(
+      new SeededStream('o626', 'threat'), { x: 0, y: 0 }, async () => false, () => 1, 100,
+      async () => true,
+    );
+    expect(picked?.hasStar ?? false).toBe(false);
+  });
+
+  it('keeps a new pocket away from a foreign hull in open space', async () => {
+    const seed = `craft-${run}`;
+    const register = (n: number, universe = seed) => registerPlayer(pool, {
+      email: `craft-${n}-${run}@test.local`, password: 'motdepasse-solide-luck',
+      displayName: `Craft ${n}`, politics: 'industrialist', universeSeed: universe, luckPepper: TEST_PEPPER,
+    });
+    // Learn where the next pocket would land, then park a hull there.
+    const probe = await register(1);
+    const spot = probe.spawn.pocketCenter;
+    await pool.query('DELETE FROM players WHERE id=$1', [probe.playerId]).catch(() => undefined);
+    const watcher = await hull('cargo', `x=${spot.x + 1},y=${spot.y}`);
+    const next = await register(2);
+    const { rows } = await pool.query(
+      `SELECT x,y FROM ships WHERE owner_id<>$1 AND status IN ('hovering','idle','stranded','transit')`,
+      [next.playerId],
+    );
+    expect(rows.length).toBeGreaterThan(0);
+    for (const ship of rows) expect(dist(ship, next.spawn.pocketCenter)).toBeGreaterThanOrEqual(150);
+    await pool.query('DELETE FROM ships WHERE id=$1', [watcher]);
+  });
 });

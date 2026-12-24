@@ -104,7 +104,9 @@ for anyone with scope on it [TUNE]. (The only gauge the universe ever gives.)
 
 ### 2.2 New-player spawn (the Fermi pocket)
 1. Find a region ≥ **150 pc** [TUNE] from any *active* player asset and
-   ≥ `R_nova` of every star (canon: starter is supernova-safe), such that:
+   ≥ `R_nova` of every star (canon: starter is supernova-safe). Assets are
+   owned worlds and hulls away from port. A hull never serves as the
+   guaranteed neighbour. Every extra founding world obeys the same star rule. Such that:
    **≥1 star ≤ 40 pc**, **≥2 uninhabited planets ≤ 60 pc**, and **≥1 active
    player asset within 150–240 pc** [TUNE] — inside a stock Cargo-S's fuel
    range, so the guaranteed neighbor is always physically reachable.
@@ -174,8 +176,10 @@ literal per the directive [TUNE]:
    expansion are the intended discovery paths.
 2. **Invisibility invariant (hard):** the candidate position (planet AND its
    star, if rolled) must lie **outside the CURRENT visibility of every
-   existing player** — owned-body scopes (60 + 200 × active telescope level),
-   probes (60 pc), non-transit ships (20 pc) — evaluated at spawn time. Up to
+   existing player**, computed with the same sight footprint as the galaxy
+   chart (telescopes, probes by level and in transit, signal mirrors, ships) and
+   evaluated at spawn time. A bonus star whose `R_nova` would hold any existing
+   founding world is also refused, even when nobody can see it. Up to
    **K = 8** [TUNE] placement attempts per candidate; if none fits, the bonus
    world is **silently not spawned**. Crowding therefore self-throttles the
    reward flow (intended: the denser the universe, the rarer the bonus).

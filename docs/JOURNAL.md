@@ -8214,3 +8214,16 @@ L’annulation volontaire réglait le prorata, la destruction d’une des deux
 coques l’oubliait. Deux des huit nouveaux essais échouaient sur le code
 précédent. Le calcul est désormais commun aux deux cas. Les huit passent à ×1
 et à ×3600, avec les suites voisines de combat et de transfert.
+
+### 2026-12-24 · O6.26 · La génération avait sa propre idée de la vue
+
+- La génération recopiait les rayons de vision et avait manqué les sondes de
+  niveau 2 et 3 et les miroirs. Elle lit maintenant la même requête que la
+  carte, pour tous les joueurs à la fois.
+- Une grande étoile explose à 101 pc, un monde fondateur voit à 60 pc. Une
+  étoile bonus pouvait donc naître invisible et mortelle pour lui, contre le
+  GAME_BOOK §22. Le placement refuse ce cas.
+- Une coque étrangère isole une poche sans lui servir de voisin garanti, car
+  elle peut repartir.
+- L’inscription dans un univers saturé rendait 400 et l’écran accusait la
+  saisie. Le code est 503 et le message dit que rien n’a été créé.

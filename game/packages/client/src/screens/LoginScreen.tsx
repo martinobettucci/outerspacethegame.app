@@ -62,6 +62,8 @@ export function LoginScreen() {
       const apiErr = err as ApiError;
       if (apiErr.error === 'bad_credentials') setError(t.auth.badCredentials);
       else if (apiErr.error === 'email_taken') setError(t.auth.emailTaken);
+      /** @spec docs/BACKLOG.md#O6-26 | docs/DESIGN_GUIDE.md §2.2 */
+      else if (apiErr.error === 'universe_saturated') setError(t.auth.saturated);
       else if (apiErr.error === 'invalid_input' || apiErr.status === 400)
         setError(t.auth.invalidInput);
       else setError(t.auth.genericError);

@@ -31,6 +31,8 @@ vi.mock('../../src/gen/spawn.js', async (importOriginal) => {
 
 // Import APRÈS le mock (vitest hisse le vi.mock avant les imports).
 import { registerPlayer, RegistrationError } from '../../src/services/players.js';
+import { buildServer } from '../../src/api/server.js';
+import { config } from '../../src/config.js';
 import { createTestPool } from './helpers.js';
 
 let pool: pg.Pool;
@@ -67,5 +69,23 @@ describe('R4 — univers saturé', () => {
       [email],
     );
     expect(rows[0].n).toBe(0);
+  });
+
+  it('answers 503 so the client can offer a later attempt', async () => {
+    const app = await buildServer({ pool, config });
+    try {
+      const reply = await app.inject({
+        method: 'POST',
+        url: '/auth/register',
+        payload: {
+          email: `sat-http-${run}@test.local`, password: 'motdepasse-solide-1',
+          displayName: 'Latecomer', politics: 'scientific',
+        },
+      });
+      expect(reply.statusCode).toBe(503);
+      expect(reply.json().error).toBe('universe_saturated');
+    } finally {
+      await app.close();
+    }
   });
 });

@@ -63,12 +63,7 @@ import {
   rollStar,
   rollStarterPlanet,
 } from './rolls.js';
-import {
-  BASE_SKY_PC,
-  PROBE_SCAN_PC,
-  SHIP_SCAN_PC,
-  TELESCOPE_SCOPE_PC_PER_LEVEL,
-} from '../services/world.js';
+import { pointInSight } from '../services/world.js';
 import { recomputePlanetRates } from '../sim/rebase.js';
 
 /** Contraintes de la poche. [TUNE] DG §2.2 */
@@ -123,40 +118,23 @@ export interface SpawnResult {
 /* §2.2b — invariant d'invisibilité des mondes bonus                    */
 /* ------------------------------------------------------------------ */
 
-/**
- * Un point est-il DANS la visibilité courante d'au moins un joueur ?
- * Mêmes règles que visibleBodies (services/world.ts) : corps possédés
- * (ciel 60 pc + 200 pc × niveau du télescope actif), sondes 60 pc,
- * vaisseaux hors transit 20 pc — tous propriétaires confondus.
- */
-export async function isPointVisibleToAnyPlayer(
-  client: pg.PoolClient,
-  x: number,
-  y: number,
+/** Un point est-il dans la visibilité courante d'au moins un joueur ? */
+export const isPointVisibleToAnyPlayer = pointInSight;
+
+/** @spec docs/BACKLOG.md#O6-26 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §2.2/§2.2b */
+/** A new star may never hold an existing founding world in its blast. A
+ * founding sky is 60 pc, a large star reaches 101 pc, so invisibility
+ * alone does not protect it. */
+export async function starThreatensStarter(
+  client: pg.PoolClient, x: number, y: number, radius: number,
 ): Promise<boolean> {
-  const { rows } = await client.query(
-    `SELECT 1 FROM (
-        SELECT b.x, b.y,
-               $3::float + COALESCE((
-                 SELECT max($4::float * t.level) FROM buildings t
-                 WHERE t.body_id = b.id AND t.key = 'telescope'
-                   AND t.status = 'active'
-               ), 0) AS radius
-        FROM bodies b WHERE b.owner_id IS NOT NULL
-        UNION ALL
-        SELECT s.x, s.y,
-               CASE WHEN s.hull_category = 'probe' THEN $5::float
-                    ELSE $6::float END AS radius
-        FROM ships s
-        WHERE s.status IN ('hovering', 'idle', 'docked', 'stranded')
-      ) scopes
-      WHERE (scopes.x - $1) * (scopes.x - $1)
-          + (scopes.y - $2) * (scopes.y - $2)
-          <= scopes.radius * scopes.radius
-      LIMIT 1`,
-    [x, y, BASE_SKY_PC, TELESCOPE_SCOPE_PC_PER_LEVEL, PROBE_SCAN_PC, SHIP_SCAN_PC],
+  const { rowCount } = await client.query(
+    `SELECT 1 FROM bodies WHERE is_starter AND body_type='planet'
+       AND x BETWEEN $1::float8-$3 AND $1::float8+$3 AND y BETWEEN $2::float8-$3 AND $2::float8+$3
+       AND (x-$1)^2+(y-$2)^2 < $3::float8^2 LIMIT 1`,
+    [x, y, radius],
   );
-  return rows.length > 0;
+  return !!rowCount;
 }
 
 export type VisibilityProbe = (x: number, y: number) => Promise<boolean>;
@@ -180,6 +158,7 @@ export async function placeBonusCandidate(
   isVisible: VisibilityProbe,
   richnessAt: RichnessProbe,
   starNovaPc: number,
+  threatens: VisibilityProbe = async () => false,
 ): Promise<{
   x: number;
   y: number;
@@ -206,7 +185,8 @@ export async function placeBonusCandidate(
       starY = y + starDist * Math.sin(starTheta);
     }
     if (await isVisible(x, y)) continue;
-    if (starX !== null && starY !== null && (await isVisible(starX, starY))) {
+    if (starX !== null && starY !== null &&
+        ((await isVisible(starX, starY)) || (await threatens(starX, starY)))) {
       continue;
     }
     return { x, y, rho, hasStar, starX, starY };
@@ -225,6 +205,22 @@ async function activeForeignAssets(
 ): Promise<ActiveAsset[]> {
   const { rows } = await client.query<ActiveAsset>(
     `SELECT x, y FROM bodies WHERE owner_id IS NOT NULL AND owner_id <> $1`,
+    [playerId],
+  );
+  return rows;
+}
+
+/** Crewed or robotic hulls away from their owner's worlds. They isolate a
+ * pocket but never anchor one, since a ship is not a lasting neighbour. */
+async function foreignCraft(client: pg.PoolClient, playerId: string): Promise<ActiveAsset[]> {
+  const { rows } = await client.query<ActiveAsset>(
+    `SELECT CASE WHEN f.done IS NULL THEN s.x ELSE s.origin_x+(s.dest_x-s.origin_x)*f.done END AS x,
+            CASE WHEN f.done IS NULL THEN s.y ELSE s.origin_y+(s.dest_y-s.origin_y)*f.done END AS y
+       FROM ships s CROSS JOIN LATERAL (SELECT CASE WHEN s.status='transit'
+         AND s.origin_x IS NOT NULL AND s.dest_x IS NOT NULL AND s.arrives_at>s.departed_at THEN
+         greatest(0,least(1,extract(epoch FROM (now()-s.departed_at))/
+           extract(epoch FROM (s.arrives_at-s.departed_at)))) END::float8 AS done) f
+      WHERE s.owner_id<>$1 AND s.status IN ('hovering','idle','stranded','transit','colonizing')`,
     [playerId],
   );
   return rows;
@@ -258,6 +254,7 @@ async function findPocketCenter(
   playerId: string,
 ): Promise<{ x: number; y: number }> {
   const foreign = await activeForeignAssets(client, playerId);
+  const craft = await foreignCraft(client, playerId);
   for (let attempt = 0; attempt < 512; attempt++) {
     let x: number;
     let y: number;
@@ -272,10 +269,9 @@ async function findPocketCenter(
       x = stream.uniform(BELT_MIN, BELT_MAX);
       y = stream.uniform(BELT_MIN, BELT_MAX);
     }
-    // ≥ 150 pc de TOUT actif étranger.
-    if (
-      foreign.some((a) => dist(a.x, a.y, x, y) < POCKET_MIN_ISOLATION_PC)
-    ) {
+    // ≥ 150 pc de TOUT actif étranger, monde ou coque en service.
+    const crowds = (a: ActiveAsset) => dist(a.x, a.y, x, y) < POCKET_MIN_ISOLATION_PC;
+    if (foreign.some(crowds) || craft.some(crowds)) {
       continue;
     }
     // Hors R_nova de toute étoile existante (les nôtres arrivent après,
@@ -333,6 +329,8 @@ export async function spawnStarterSystem(
   // devient impossible sans LUCK_PEPPER ; une fuite se corrige par rotation.
   const luck = rollPocketLuck(pocketLuckStream(opts.luckPepper, opts.playerKey));
   const center = await findPocketCenter(client, stream, opts.playerId);
+  // Every founding world stays outside every star, not only the pocket's own.
+  const olderStars = await starsNear(client, center.x, center.y, 200);
 
   // §2.2b (Round 10) — centroïde vivant des mondes possédés, capturé AVANT
   // tout insert de CE joueur (donc sur les seuls autres joueurs) : ancre la
@@ -396,7 +394,8 @@ export async function spawnStarterSystem(
         const theta = stream.uniform(0, 2 * Math.PI);
         sx = center.x + r * Math.cos(theta);
         sy = center.y + r * Math.sin(theta);
-        if (dist(sx, sy, starX, starY) >= star.rNova) break;
+        if (dist(sx, sy, starX, starY) >= star.rNova &&
+            olderStars.every((o) => dist(sx, sy, o.x, o.y) >= o.r_nova)) break;
         if (attempt > 64) {
           throw new SpawnSaturationError('Spawn : placement starter bonus impossible (univers saturé)');
         }
@@ -592,6 +591,7 @@ export async function spawnStarterSystem(
       (x, y) => isPointVisibleToAnyPlayer(client, x, y),
       richnessAt,
       bonusStar.rNova,
+      (x, y) => starThreatensStarter(client, x, y, bonusStar.rNova),
     );
     if (!spot) continue; // univers saturé ici : PAS de monde bonus (attendu)
 

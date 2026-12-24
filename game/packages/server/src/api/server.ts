@@ -445,7 +445,7 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
     } catch (err) {
       if (err instanceof RegistrationError) {
         return reply
-          .status(err.code === 'email_taken' ? 409 : 400)
+          .status(err.code === 'email_taken' ? 409 : err.code === 'universe_saturated' ? 503 : 400)
           .send({ error: err.code, message: err.message });
       }
       throw err;

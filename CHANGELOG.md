@@ -16,6 +16,10 @@
 - **Ravitaillement sous le feu.** Quand une salve détruit la sonde ou le
   vaisseau ravitaillé, le carburant déjà pompé est réglé à l’heure du tir.
   Il était perdu auparavant.
+- **O6.26 · Naissance des mondes.** Un monde bonus ou son étoile ne peut plus
+  apparaître sous une sonde de niveau 2 ou 3, un miroir de signal ou une
+  sonde en route. Une étoile tardive ne peut plus menacer un monde fondateur.
+  Un univers saturé répond 503 avec un message clair à l’inscription.
 - **IR-014 · Base de développement.** Le démarrage garde l’image PostgreSQL du
   volume existant et refuse d’en changer sans réinitialisation.
 

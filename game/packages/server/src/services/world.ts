@@ -41,7 +41,7 @@ export const SHIP_SCAN_PC = 20;
 /** Single sight footprint for planets, nearby hazards, wrecks and gates.
  * The sixth parameter excludes borrowed optics when licensing a report.
  * A direct world share is handled separately, it never projects a radius. */
-export const sightScopes = `WITH scopes AS (
+const sight = (owned: string) => `WITH scopes AS (
       SELECT b.x, b.y,
              $2::float + COALESCE((
                SELECT max($3::float * t.level)
@@ -50,12 +50,12 @@ export const sightScopes = `WITH scopes AS (
                  AND t.status = 'active'
              ), 0) AS radius
       FROM bodies b
-      WHERE b.owner_id = $1
+      WHERE b.owner_id ${owned}
       UNION ALL
       SELECT b.x,b.y,$2::float + $3::float * t.level
         FROM active_planet_shares sh JOIN bodies b ON b.id=sh.body_id
         JOIN buildings t ON t.id=sh.telescope_id
-       WHERE NOT $6::boolean AND sh.guest_id=$1 AND sh.kind='telescope'
+       WHERE NOT $6::boolean AND sh.guest_id ${owned} AND sh.kind='telescope'
       UNION ALL
       -- Sondes et vaisseaux hors transit : vision locale (GB §4 —
       -- « on découvre en y allant ou par sonde »). W4 (2026-07-21) :
@@ -71,7 +71,7 @@ export const sightScopes = `WITH scopes AS (
                ELSE $5::float
              END
       FROM ships s
-      WHERE s.owner_id = $1 AND s.status IN ('hovering', 'idle', 'docked', 'stranded')
+      WHERE s.owner_id ${owned} AND s.status IN ('hovering', 'idle', 'docked', 'stranded')
       UNION ALL
       -- W4 : la vue de bord est CONTINUE, « où que soit » la sonde —
       -- y compris en transit (position interpolée sur la mission).
@@ -85,10 +85,25 @@ export const sightScopes = `WITH scopes AS (
           NULLIF(EXTRACT(EPOCH FROM (s.arrives_at - s.departed_at)), 0)
         ))::float AS f
       ) frac
-      WHERE s.owner_id = $1 AND s.status = 'transit'
+      WHERE s.owner_id ${owned} AND s.status = 'transit'
         AND s.hull_category = 'probe' AND COALESCE(s.probe_level, 1) >= 2
         AND s.departed_at IS NOT NULL AND s.arrives_at IS NOT NULL
     )`;
+export const sightScopes = sight('= $1');
+
+/** @spec docs/BACKLOG.md#O6-26 | docs/DESIGN_GUIDE.md §2.2b | docs/GAME_BOOK.md §19 */
+/** The same footprint for every Sovereign at once. World generation must
+ * not keep its own, narrower idea of what somebody can already see. */
+const commonSight = sight('IS NOT NULL');
+export async function pointInSight(db: pg.Pool | pg.PoolClient, x: number, y: number) {
+  const { rowCount } = await db.query(
+    `${commonSight}
+     SELECT 1 FROM scopes WHERE $1::float8 IS NOT NULL
+       AND (scopes.x - $1)^2 + (scopes.y - $7)^2 <= scopes.radius^2 LIMIT 1`,
+    [x, BASE_SKY_PC, TELESCOPE_SCOPE_PC_PER_LEVEL, PROBE_SCAN_PC, SHIP_SCAN_PC, true, y],
+  );
+  return !!rowCount;
+}
 
 export interface VisibleBody {
   id: string;
