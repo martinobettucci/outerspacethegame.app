@@ -1521,3 +1521,12 @@ actions they describe. A language control has to describe what it
 actually changes. Test the narrow bridge and the normal size. Expose the
 destination of the four TV keys without first operating them. Announce
 the selected station independently of colour.
+
+### 14.55. A message on the instrument that sent the order
+
+O1.41. Read a rejected order at its source, including the corrective
+action or constraint that was public already. Use the same language as
+the controls. Allow the message to wrap. A failed connection can leave
+an order unconfirmed. Tell the captain to check the outcome before
+trying again. Keep typed confirmations, read-only states and dismissal
+available to both keyboard and mouse.

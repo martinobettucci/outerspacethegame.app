@@ -1287,3 +1287,23 @@ place lock. Replaying a retired id must leave inventory, title, fee and
 allowance unchanged. Confirmations recheck ownership, hostility and
 service availability without suppressing existing claims. Keep the
 census, loss allocation, hibernation and succession rules intact.
+
+### 14.33. Localized command replies
+
+O1.41. The bridge can opt into a French command reply with the explicit
+request header `X-ATG-Language: fr`. Missing or unsupported values keep
+English. A browser's own language preference must not override this
+choice. Select per request, independently of other viewers. Mark
+localized replies with Content-Language. Keep the existing HTTP status,
+public code, validation and English behaviour. Preserve names, amounts
+and public units. Use named, paired phrases with checked parameters,
+shared for repeated causes. Do not recover state or meaning by parsing
+an English sentence. Never forward a stack, a database message, a
+cache entry, or new facts about another captain to explain an error.
+
+Keep the treatment of unconfirmed writes separate from a known
+rejection. On an unexpected response use safe local wording, preserving
+any specific public code. The receiver already uses its own reason
+catalogue and delivery checks. Test competing languages, unknown input,
+unchanged English clients, amount parity, access failures and safe
+fallbacks. No request should automatically repeat a signature.

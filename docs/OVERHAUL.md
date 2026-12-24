@@ -724,3 +724,13 @@ future observation for the benefit of the next suite. Use the actual
 census implementation and discard just that probe's writes in the same
 transaction. Test the order options, then recruitment, then liquidity.
 Keep the last-price and current-time rules intact.
+
+### O1.41. Read an unsuccessful order
+
+Keep the reason for an unsuccessful order in the language of the
+bridge, including a reason returned after a fresh stock or access check.
+The captain needs the same information for correcting the order in both
+languages. Cover orders on the ground, flight, technologies, the port,
+diplomacy, equipment and combat. Reuse the dedicated handling of the
+Galactic Exchange. Retain the English default and the language chosen by
+each captain. No change to a transaction, saved data or public identity.

@@ -250,6 +250,9 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O6-33"></a>
 - [x] O6.33 · Census evidence isolated by snapshot identity. OVERHAUL §O6.33, DESIGN_GUIDE §11.5 and DAT §14.
 
+<a id="O1-41"></a>
+- [~] O1.41 · Operational refusals in the bridge language. O1.40, DAT §14.33, DESIGN_SYSTEM_APP §14.55, MANUAL_PLAN §10.33 and OVERHAUL §O1.41.
+
 ## P0 — Préproduction
 
 ### P0.1 Design canon

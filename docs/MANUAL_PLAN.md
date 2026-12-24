@@ -518,3 +518,10 @@ The television and Exchange articles explain which three keys carry news
 and which opens trading. Match the names used on the actual receiver.
 Document the language available for the player, with a specific scope
 for any incomplete work.
+
+### 10.33. Confirming an order
+
+O1.41. Distinguish an explicit refusal from a lost reply. Direct the
+reader to check live stock, positions or receipts before resubmitting
+an uncertain order. Show the difference in both languages and keep the
+text near actual controls. An explanation grants no access.

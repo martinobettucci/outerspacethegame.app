@@ -8595,3 +8595,9 @@ parcours. Les tests de compatibilité des libellés et les contrôles de
 cadrage viennent des deux missions indépendantes de Claude. Codex a
 repris les écrans, les catalogues et les parcours, adapté les contrôles
 et vérifié le résultat.
+
+### 2026-12-24 · O1.41 · Comprendre un ordre refusé
+
+- La relecture des vues secondaires a retrouvé des motifs de refus affichés directement depuis le serveur en anglais. Le marché et la défense perdaient parfois le motif en français.
+- Contrat préalable consigné pour préserver les codes, les valeurs, le détail utile et les choix indépendants de deux joueurs. Une réponse perdue ne vaut pas refus et ne doit déclencher aucune nouvelle signature.
+- Aucun changement des parties ou des commandes en cours. Les preuves en jeu restent à faire.
