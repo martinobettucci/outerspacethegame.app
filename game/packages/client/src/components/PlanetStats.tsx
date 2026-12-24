@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-27 | docs/BACKLOG.md §P2 “Fungible storage” and “Efficiency engine” | docs/DESIGN_GUIDE.md §3.3b/§3.4 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §5/§8/§14.3 | docs/MANUAL_PLAN.md §5/§6 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P0.3 “Icon-first command deck”, §P2.pop and §P2 “Stats planète”; docs/GAME_BOOK.md §10; docs/DESIGN_GUIDE.md §3.2-v2/§3.4; docs/DESIGN_SYSTEM_APP.md §5.1. */
 /**
  * Planet operations ledger — demographic pyramid, employment, natality,
@@ -8,7 +9,6 @@ import {
   Activity,
   AlertTriangle,
   Baby,
-  Database,
   HeartPulse,
   TrendingDown,
   Users,
@@ -19,6 +19,7 @@ import { createPortal } from 'react-dom';
 import type { PlanetDetail } from '../api.js';
 import { t } from '../i18n/en.js';
 import { ResourceInline } from './InventoryVisuals.tsx';
+import { StorageCurve } from './StorageCurve';
 import { useDialogFocus } from './useDialogFocus.ts';
 import '../styles/planet-panels.css';
 
@@ -72,9 +73,11 @@ function forecastTone(
 
 export function PlanetStats({
   planet,
+  lang,
   onClose,
 }: {
   planet: PlanetDetail;
+  lang?: 'en' | 'fr';
   onClose: () => void;
 }) {
   const dialogRef = useDialogFocus(onClose);
@@ -82,7 +85,6 @@ export function PlanetStats({
     100,
     Math.max(0, (planet.population / planet.popCap) * 100),
   );
-  const storagePct = Math.min(100, Math.max(0, planet.storageU * 100));
   const pyramid = [
     {
       key: 'children',
@@ -226,20 +228,7 @@ export function PlanetStats({
               </p>
             </article>
 
-            <article className="ls-stat-tile">
-              <span className="ls-stat-tile__label">
-                <Database size={14} aria-hidden /> {t.planet.storage}
-              </span>
-              <strong className="ls-stat-tile__value">
-                {NUMBER.format(planet.storageUsedT)} T
-              </strong>
-              <span className="ls-stat-tile__meta">
-                {NUMBER.format(planet.storageCapT)} T {t.planet.statsCapacity}
-              </span>
-              <span className="ls-stat-meter" aria-hidden="true">
-                <span style={{ width: `${storagePct}%` }} />
-              </span>
-            </article>
+            <StorageCurve storage={planet} lang={lang} />
           </section>
 
           <section className="ls-demographic-grid">

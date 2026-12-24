@@ -6,6 +6,9 @@
   stock et non du recensement suivant. Les derniers habitants ne meurent plus
   un jour avant la date affichée. Une livraison couvrant un jour lève
   l’alarme aussitôt. Une réserve vide n’est plus annoncée stable.
+- **Frein de stockage visible.** La colonie, ses statistiques, le dépôt et le
+  marché montrent la courbe réelle du frein, le point actuel et la date du
+  prochain seuil, réserves des pools comprises.
 - **O1.37 · Voix et sons.** Les unités et vaisseaux parlent à la sélection et
   accusent réception des ordres. Les trois présentateurs annoncent leur
   station. Sons de la Bourse prêts pour son écran. 126 enregistrements.

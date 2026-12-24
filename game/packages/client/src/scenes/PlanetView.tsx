@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-27 | docs/BACKLOG.md §P2 “Fungible storage” and “Efficiency engine” | docs/DESIGN_GUIDE.md §3.3b/§3.4 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §5/§8/§14.3 | docs/MANUAL_PLAN.md §5/§6 */
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
 import {WinterSurface,HoldWatch} from '../custody/WinterSurface'
 /** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
@@ -37,7 +38,6 @@ import {
   Orbit,
   ArrowLeft,
   Users,
-  Database,
   Mountain,
   BarChart3,
   Satellite,
@@ -55,6 +55,7 @@ import { useAudio } from '../audio/useAudio.tsx';
 import { ALL_RESOURCE_IDS, BUILDINGS, INNATE_TRADABLE } from '@atg/shared';
 import { CardHand, type CardAction } from '../components/CardHand.tsx';
 import { EfficiencyCurve } from '../components/EfficiencyCurve.tsx';
+import { StorageCurve } from '../components/StorageCurve';
 import { RecipePicker } from '../components/RecipePicker.tsx';
 import { BuildingPanel, routeResources } from '../components/BuildingPanel.tsx';
 import { PlanetStats } from '../components/PlanetStats.tsx';
@@ -596,6 +597,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                 // par bâtiment ; c'était l'UI qui ne suivait pas.
                 key={b.id}
                 building={b}
+                storage={planet}
                 civilTools={
                   b.key === 'artificial_planet_yard' ? (
                     <YardDesk
@@ -822,36 +824,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
           </div>
 
           <div style={{ display: 'grid', gap: 6 }}>
-            <span style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 13 }}>
-              <Database size={14} color="var(--primary-300)" aria-hidden />
-              {t.planet.storage} :{' '}
-              <strong style={{ fontFamily: 'var(--font-mono)' }}>
-                {Math.round(planet.storageUsedT)} / {planet.storageCapT} T
-              </strong>
-            </span>
-            <div
-              role="progressbar"
-              aria-valuenow={Math.round((planet.storageUsedT / planet.storageCapT) * 100)}
-              aria-valuemin={0}
-              aria-valuemax={100}
-              style={{
-                height: 8,
-                borderRadius: 4,
-                background: 'var(--bg-overlay)',
-                overflow: 'hidden',
-              }}
-            >
-              <div
-                style={{
-                  width: `${Math.min(100, (planet.storageUsedT / planet.storageCapT) * 100)}%`,
-                  height: '100%',
-                  background:
-                    planet.storageUsedT / planet.storageCapT > 0.7
-                      ? 'var(--warning-500)'
-                      : 'var(--success-500)',
-                }}
-              />
-            </div>
+            <StorageCurve storage={planet} lang={lang} />
             <span className="ls-panel-kicker">{t.planet.stock} / complete catalogue</span>
             <ResourceStockDeck stock={planet.stock} />
           </div>
@@ -1534,7 +1507,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
           }}
         />
       )}
-      {statsOpen && <PlanetStats planet={planet} onClose={() => setStatsOpen(false)} />}
+      {statsOpen && <PlanetStats planet={planet} lang={lang} onClose={() => setStatsOpen(false)} />}
       {techOpen && (
         <TechTree
           planet={planet}

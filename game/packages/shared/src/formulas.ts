@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-27 | docs/BACKLOG.md §P2 “Fungible storage” and “Efficiency engine” | docs/DESIGN_GUIDE.md §3.3b/§3.4 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §5/§8/§14.3 | docs/MANUAL_PLAN.md §5/§6 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P2 “Efficiency engine” and “Fungible storage”; docs/GAME_BOOK.md §10; docs/DESIGN_GUIDE.md §3.3b/§3.4. */
 /**
  * Formules canoniques — DESIGN_GUIDE §3 (v0.9.2).
@@ -35,6 +36,19 @@ export function efficiency(u: number): number {
 
 /** Seuil au-delà duquel le frein s'applique. [TUNE] DG §3.3b */
 export const STORAGE_BRAKE_START = 0.7;
+const STORAGE_BRAKE_HALT = 1;
+/** Rising utilisation levels at which the simulation revisits the brake. */
+export const STORAGE_EDGE_FRACTIONS = [STORAGE_BRAKE_START, 0.85, STORAGE_BRAKE_HALT] as const;
+
+/** Owner-only snapshot. Pooled tonnes are included in the total. */
+export interface StorageReading {
+  storageUsedT: number;
+  storagePooledT: number;
+  storageCapT: number;
+  storageU: number;
+  /** No higher edge at capacity. A null date means no projected crossing. */
+  storageNext: { u: number; atMs: number | null } | null;
+}
 
 /**
  * Multiplicateur de production selon l'utilisation du stockage :
@@ -42,7 +56,7 @@ export const STORAGE_BRAKE_START = 0.7;
  */
 export function storageBrake(u: number): number {
   if (!Number.isFinite(u) || u <= STORAGE_BRAKE_START) return 1;
-  if (u >= 1) return 0;
+  if (u >= STORAGE_BRAKE_HALT) return 0;
   return efficiency(u);
 }
 

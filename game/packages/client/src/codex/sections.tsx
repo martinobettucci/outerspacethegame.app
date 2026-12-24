@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-27 | docs/BACKLOG.md §P2 “Fungible storage” and “Efficiency engine” | docs/DESIGN_GUIDE.md §3.3b/§3.4 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §5/§8/§14.3 | docs/MANUAL_PLAN.md §5/§6 */
 /** @spec docs/BACKLOG.md#O1-36 | docs/OVERHAUL.md §O1.36 | docs/DESIGN_SYSTEM_APP.md §14.50 | docs/MANUAL_PLAN.md §1/6/10.28 */
 /** @spec docs/BACKLOG.md#O1-35 | docs/OVERHAUL.md §O1.35 | docs/GAME_BOOK.md §6/14/17 | docs/FLIGHT.md §11/12/19.2 | docs/ANIMATION.md §5.4 | docs/DESIGN_SYSTEM_APP.md §14.49 | docs/MANUAL_PLAN.md §10.27 */
 /** @spec docs/BACKLOG.md#O1-34 | docs/ANIMATION.md §1–3/5.3 | docs/DESIGN_SYSTEM_APP.md §14.48 | docs/MANUAL_PLAN.md §10.26 */
@@ -95,6 +96,7 @@ function DepositsBody() {
     <>
       <p>{c.deposits.lead}</p>
       <p>{c.deposits.finite}</p>
+      <p>{c.deposits.storage(pct(f.storageBrakeStart))}</p>
       <p>{c.deposits.trace}</p>
       <p className="ls-codex-warn">{c.deposits.trap}</p>
       <p>{c.deposits.crystals}</p>
@@ -164,9 +166,10 @@ function EfficiencyBody() {
       <p>{c.efficiency.example}</p>
       <p>{c.efficiency.drift}</p>
       <p className="ls-codex-warn">{c.efficiency.unemployment}</p>
-      <p>{c.efficiency.storage}</p>
       <EfficiencyCurve u={f.efficiencyPeakU} label="Sweet spot" />
       <p className="ls-codex-caption">{c.efficiency.diagramCaption}</p>
+      <p>{c.efficiency.storage}</p>
+      <p>{c.efficiency.forecast}</p>
       <ExactRule>
         <p>{c.efficiency.exactIntro}</p>
         <ul className="ls-codex-facts">
@@ -177,6 +180,11 @@ function EfficiencyBody() {
             value={`${pct(f.unempTolerance)} · ${days(f.unempGraceDays)} grace`}
           />
           <Fact label={c.efficiency.exactBrake} value={pct(f.storageBrakeStart)} />
+          <Fact
+            label={c.efficiency.exactCheck}
+            value={`${pct(f.storageCheck)} · ×${f.storageCheckFactor.toFixed(3)}`}
+          />
+          <Fact label={c.efficiency.exactHalt} value={pct(f.storageHalt)} />
         </ul>
       </ExactRule>
     </>

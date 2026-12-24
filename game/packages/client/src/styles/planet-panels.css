@@ -1,3 +1,4 @@
+/* @spec docs/BACKLOG.md#O6-27 | docs/BACKLOG.md §P2 “Fungible storage” and “Efficiency engine” | docs/DESIGN_GUIDE.md §3.3b/§3.4 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §5/§8/§14.3 | docs/MANUAL_PLAN.md §5/§6 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 /* @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P2 “Stats planète”/“Building catalog”; docs/DESIGN_SYSTEM_APP.md §5–§8. */
 /*
@@ -1262,7 +1263,7 @@
 
 .ls-stats-summary {
   display: grid;
-  grid-template-columns: minmax(150px, 0.65fr) minmax(330px, 1.45fr) minmax(150px, 0.65fr);
+  grid-template-columns: minmax(150px, 0.65fr) minmax(330px, 1.45fr) minmax(280px, 1fr);
   gap: 10px;
 }
 
@@ -1628,7 +1629,7 @@
   }
 
   .ls-stats-summary {
-    grid-template-columns: minmax(140px, 0.6fr) minmax(300px, 1.4fr) minmax(140px, 0.6fr);
+    grid-template-columns: minmax(140px, 0.6fr) minmax(300px, 1.4fr) minmax(264px, 1fr);
   }
 }
 

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-27 | docs/BACKLOG.md §P2 “Fungible storage” and “Efficiency engine” | docs/DESIGN_GUIDE.md §3.3b/§3.4 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §5/§8/§14.3 | docs/MANUAL_PLAN.md §5/§6 */
 /** @spec docs/BACKLOG.md#O6-31 | docs/DAT.md §2/§14 | docs/DESIGN_SYSTEM_APP.md §5/§14 | CLAUDE.md §21 */
 /**
  * The bridge cascade, in one fixed order. Later sheets override earlier ones,
@@ -26,6 +27,7 @@ import './navigation.css';
 import './engineering.css';
 import '../components/firstManifest.css';
 import './planet-panels.css';
+import '../components/StorageCurve.css';
 import '../plans/planReader.css';
 import './tech-tree.css';
 import '../combat/combat.css';

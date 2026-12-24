@@ -1,0 +1,93 @@
+/* @spec docs/BACKLOG.md#O6-27 | docs/BACKLOG.md §P2 “Fungible storage” and “Efficiency engine” | docs/DESIGN_GUIDE.md §3.3b/§3.4 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §5/§8/§14.3 | docs/MANUAL_PLAN.md §5/§6 */
+.storage-curve {
+  --signal: var(--success-500);
+  display: grid;
+  align-content: center;
+  min-width: 0;
+  gap: var(--space-1);
+  margin: 0;
+  padding: var(--space-2);
+  background: var(--bg-space);
+  border: 1px solid var(--stroke-strong);
+  border-radius: var(--radius-button);
+  box-shadow: var(--well);
+  color: var(--text-secondary);
+  font: 12px/1.4 var(--font-body);
+  font-variant-numeric: tabular-nums;
+}
+.storage-curve[data-state='braking'] { --signal: var(--warning-400); }
+.storage-curve:is([data-state='full'], [data-state='over']) { --signal: var(--danger-400); }
+.storage-curve:focus-visible {
+  outline: 2px solid var(--accent-400);
+  outline-offset: -2px;
+}
+.storage-curve :is(figcaption, .storage-curve__row) {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  column-gap: var(--space-2);
+}
+.storage-curve :is(b, time) {
+  color: var(--text-primary);
+  font: 500 12px/1.4 var(--font-mono);
+}
+.storage-curve figcaption b {
+  color: var(--accent-200);
+  font-size: 14px;
+}
+.storage-curve strong { color: var(--signal); }
+.storage-curve__screen {
+  margin: var(--space-1) var(--space-4) 0;
+  color: var(--text-secondary);
+  background: var(--lines);
+}
+/* All marks follow the latest sample directly, even with motion enabled. */
+.storage-curve__screen svg {
+  display: block;
+  overflow: visible;
+}
+.storage-curve__ticks {
+  position: relative;
+  height: var(--space-4);
+  font: 12px/1.4 var(--font-mono);
+}
+.storage-curve__ticks span {
+  position: absolute;
+  transform: translateX(-50%);
+}
+/* Keep the middle tick legible as overflow compresses the space between marks. */
+.storage-curve__ticks[data-condensed='true'] span:nth-child(2) { transform: translateX(-100%); }
+.storage-curve__ticks[data-condensed='true'] span:last-child { transform: none; }
+.storage-curve__bar {
+  display: flex;
+  height: var(--space-2);
+  margin-top: var(--space-2);
+  background: var(--stroke-subtle);
+}
+.storage-curve i {
+  display: inline-block;
+  background: var(--primary-300);
+}
+.storage-curve i.storage-curve__pool {
+  background: repeating-linear-gradient(120deg, var(--light-warm) 0 3px, var(--bg-space) 3px 5px);
+}
+.storage-curve__row i {
+  width: var(--space-2);
+  height: var(--space-2);
+  margin-right: var(--space-1);
+}
+.storage-curve__next {
+  border-top: 1px solid var(--stroke-subtle);
+  padding-top: var(--space-1);
+}
+.storage-curve__next time { flex-basis: 100%; }
+@media (forced-colors: active) {
+  .storage-curve:focus-visible { outline-color: Highlight; }
+  .storage-curve__screen :is(path, line) { stroke: CanvasText; }
+  .storage-curve__screen circle { stroke: Canvas; fill: Highlight; }
+  .storage-curve i { background: CanvasText; forced-color-adjust: none; }
+  .storage-curve i.storage-curve__pool {
+    background: repeating-linear-gradient(120deg, CanvasText 0 3px, Canvas 3px 5px);
+  }
+}

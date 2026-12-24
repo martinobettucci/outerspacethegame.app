@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-27 | docs/BACKLOG.md §P2 “Fungible storage” and “Efficiency engine” | docs/DESIGN_GUIDE.md §3.3b/§3.4 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §5/§8/§14.3 | docs/MANUAL_PLAN.md §5/§6 */
 /** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
 /** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
 /** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §1–3 | docs/GAME_BOOK.md §10/§18/§19.3 | docs/DESIGN_GUIDE.md §3.2/§5.1/§13 | docs/SCHEMA.md §076 | docs/DAT.md §14.8 | docs/DESIGN_SYSTEM_APP.md §14.23 | docs/MANUAL_PLAN.md §10.2 */
@@ -52,10 +53,12 @@ import {
   type CostBundle,
   type HullCategory,
   type HullSize,
+  type StorageReading,
 } from '@atg/shared';
 import type { PlanetBuilding, PlanetDocks } from '../api.js';
 import { t } from '../i18n/en.js';
 import { EfficiencyCurve } from './EfficiencyCurve.tsx';
+import { StorageCurve } from './StorageCurve';
 import {
   ItemTile,
   ResourceCost,
@@ -91,6 +94,7 @@ export function routeResources(recipe: string): string[] {
 
 export function BuildingPanel({
   lang,
+  storage,
   building,climate='temperate',machining,partial=false,launchWorld,civilTools,
   colony,
   printDesk,
@@ -122,6 +126,7 @@ export function BuildingPanel({
 }: {
   lang?:'en'|'fr';
   building: PlanetBuilding;
+  storage: StorageReading;
   climate?:PlanetDetail['climate'];
   machining?:MachiningOrder;
   partial?:boolean;
@@ -382,6 +387,9 @@ export function BuildingPanel({
         />
       )}
 
+      {(building.key === 'depot' || building.key === 'market') && (
+        <StorageCurve storage={storage} lang={lang} />
+      )}
       {building.recipe && (
         <p className="ls-production-route">
           <span>Production route</span>

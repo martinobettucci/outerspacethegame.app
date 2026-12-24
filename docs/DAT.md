@@ -677,6 +677,14 @@ time just processed. A depleting family already at zero has no future
 zero crossing. Normalize an elapsed interval, event deadline and any
 matching guard in the same units. Keep the existing DG §1 scale.
 
+The owner's planet detail exposes unrounded `storageU` and includes
+`storagePooledT` once in `storageUsedT`. The simulation and the readout
+use the same rising storage thresholds (O6.27). `storageNext` is null at
+or above capacity. Otherwise it carries the next fraction `u` and the
+projected real epoch millisecond `atMs` at the current, unrounded net
+rate. A null date indicates no representable crossing at that rate.
+The client uses the shared brake for the plot and never rescales the date.
+
 A completion can create events earlier than another already-due event.
 During catch-up, resolve the earliest due row, then consult the live
 queue again, including newly scheduled events and dropping cancelled

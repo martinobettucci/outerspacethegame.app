@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-27 | docs/BACKLOG.md §P2 “Fungible storage” and “Efficiency engine” | docs/DESIGN_GUIDE.md §3.3b/§3.4 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §5/§8/§14.3 | docs/MANUAL_PLAN.md §5/§6 */
 /** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
 import {RECIPES, NOX_PULL_T, NOX_PULL_HOURS,CLIMATE_WEAR_RATIO_PER_DAY} from '@atg/shared'
 /** @spec docs/BACKLOG.md#O2-18 | docs/FLIGHT.md §16 | docs/GAME_BOOK.md §16/§21/§22 | docs/EXCHANGE.md §4–6 | docs/OBSERVATORY.md §4 | docs/MANUAL_PLAN.md §10.12 */
@@ -43,6 +44,8 @@ import {
   EFFICIENCY_FLOOR,
   EFFICIENCY_MU,
   STORAGE_BRAKE_START,
+  STORAGE_EDGE_FRACTIONS,
+  storageBrake,
   CHILD_DAYS,
   ACTIVE_DAYS,
   SENIOR_DAYS,
@@ -105,6 +108,9 @@ export const CODEX_FACTS = {
   efficiencyPeakU: EFFICIENCY_MU,
   efficiencyFloor: EFFICIENCY_FLOOR,
   storageBrakeStart: STORAGE_BRAKE_START,
+  storageCheck: STORAGE_EDGE_FRACTIONS[1],
+  storageCheckFactor: storageBrake(STORAGE_EDGE_FRACTIONS[1]),
+  storageHalt: STORAGE_EDGE_FRACTIONS[2],
   unempTolerance: UNEMP_TOLERANCE,
   unempGraceDays: UNEMP_GRACE_DAYS,
   // Population

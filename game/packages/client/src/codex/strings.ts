@@ -4,6 +4,7 @@
 /** @spec docs/BACKLOG.md#O1-34 | docs/ANIMATION.md §1–3/5.3 | docs/DESIGN_SYSTEM_APP.md §14.48 | docs/MANUAL_PLAN.md §10.26 */
 /** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
 /** @spec docs/BACKLOG.md#O6-20 | docs/OVERHAUL.md §O6.20 | docs/GAME_BOOK.md §9/14/19 | docs/FLIGHT.md §1–12 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
+/** @spec docs/BACKLOG.md#O6-27 | docs/BACKLOG.md §P2 “Fungible storage” and “Efficiency engine” | docs/DESIGN_GUIDE.md §3.3b/§3.4 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §5/§8/§14.3 | docs/MANUAL_PLAN.md §5/§6 */
 /** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
 /** @spec docs/BACKLOG.md#O1-31 | docs/GAME_BOOK.md §3/17 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
 /** @spec docs/BACKLOG.md#O5-5b | docs/OPTIONAL_SERVICES.md §5.4 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.39 | docs/MANUAL_PLAN.md §10.18 */
@@ -71,6 +72,8 @@ export const codexEn = {
 
   deposits: {
     title: 'Deposits & mining',
+    storage: (start: string) =>
+      `A mine can slow down while its deposit still has ore. Open Planet stats and look at Storage. Once the dot passes ${start}, a lack of room cuts output across the colony. See Efficiency & employment for the curve and the next threshold.`,
     lead: 'Every world is born with a handful of natural deposits — the resources that are genuinely present in its ground. That is why a planet lists far fewer resources than the full catalogue: you only see what it actually holds.',
     finite:
       'Deposits are finite. Every day you mine one, it shrinks. When it is exhausted it is gone for good — and the mine sitting on it then produces nothing, forever. Depletion is permanent; there is no regeneration.',
@@ -129,12 +132,16 @@ export const codexEn = {
     unemployment:
       'Idle citizens are dangerous. Unemployment beyond a small tolerance, once a short grace period has passed, begins to kill people — so expansion (more buildings, more worlds, or letting people leave) is the rational response to a crowded, under-employed colony.',
     storage:
-      'Full storehouses brake production. As a world’s storage fills toward its cap, output throttles down to protect it; once completely full, production stops until you ship, sell or consume the surplus.',
+      'Read Storage on the colony, in Planet stats or at a depot or market. The dot shows how full the whole world is and how much output the storage brake allows. Ready stock includes fuel. The striped share belongs to market pools. It already counts in the total, but workshops cannot draw on it.',
+    forecast:
+      'Low stock leaves production alone. Beyond the first mark, the curve falls. Next gives the higher threshold and the estimated date and time in UTC if current rates hold. A flat or falling stock has no forecast. A delivery or swap can take you over capacity. At the limit, production stops until you make room.',
     exactIntro: 'Where the curve sits:',
     exactPeak: 'Output peaks at this fraction of a building’s optimal staffing.',
     exactFloor: 'Even badly-staffed buildings keep at least this efficiency.',
     exactUnemp: 'Unemployment tolerance, and the grace period before deaths begin.',
-    exactBrake: 'Storage starts braking production at this share of the cap.',
+    exactBrake: 'Storage allows full output up to and including this fill level.',
+    exactCheck: 'Next storage check and the output multiplier there.',
+    exactHalt: 'Fill level at which production stops.',
     diagramCaption:
       'The efficiency curve: the peak is the sweet spot, the right shoulder is the overstaffing choke.',
   },

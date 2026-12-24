@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O6-27 | docs/BACKLOG.md §P2 “Fungible storage” and “Efficiency engine” | docs/DESIGN_GUIDE.md §3.3b/§3.4 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §5/§8/§14.3 | docs/MANUAL_PLAN.md §5/§6 */
 /** @verifies docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
 import {RECIPES, NOX_PULL_T, NOX_PULL_HOURS,CLIMATE_WEAR_RATIO_PER_DAY} from '@atg/shared'
 /** @verifies docs/BACKLOG.md#O2-19 | docs/FLIGHT.md §17 | docs/GAME_BOOK.md §21/§22 | docs/ANIMATION.md §2 | docs/DESIGN_SYSTEM_APP.md §14.34 | docs/DAT.md §14.16 | docs/MANUAL_PLAN.md §10.13 */
@@ -38,6 +39,8 @@ import {
   EFFICIENCY_FLOOR,
   EFFICIENCY_MU,
   STORAGE_BRAKE_START,
+  STORAGE_EDGE_FRACTIONS,
+  storageBrake,
   CHILD_DAYS,
   ACTIVE_DAYS,
   SENIOR_DAYS,
@@ -101,6 +104,9 @@ describe('CODEX_FACTS binds live @atg/shared constants (anti-drift)', () => {
     expect(CODEX_FACTS.efficiencyPeakU).toBe(EFFICIENCY_MU);
     expect(CODEX_FACTS.efficiencyFloor).toBe(EFFICIENCY_FLOOR);
     expect(CODEX_FACTS.storageBrakeStart).toBe(STORAGE_BRAKE_START);
+    expect(CODEX_FACTS.storageCheck).toBe(STORAGE_EDGE_FRACTIONS[1]);
+    expect(CODEX_FACTS.storageCheckFactor).toBe(storageBrake(STORAGE_EDGE_FRACTIONS[1]));
+    expect(CODEX_FACTS.storageHalt).toBe(STORAGE_EDGE_FRACTIONS[2]);
     expect(CODEX_FACTS.unempTolerance).toBe(UNEMP_TOLERANCE);
     expect(CODEX_FACTS.unempGraceDays).toBe(UNEMP_GRACE_DAYS);
   });

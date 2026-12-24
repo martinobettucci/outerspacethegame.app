@@ -115,6 +115,14 @@ unknown/lore/others' territory. Climate hues on maps: hot `#E86A4A`, cold
 - **Efficiency curve widget** — the signature component (GAMEBOOK §10): the
   tilted bell rendered with the live position dot; green zone at sweet spot,
   red past it; used per-unit and on the planet stats page.
+- **Colony storage** (DESIGN_GUIDE §3.3b/§3.4) — use the same compact
+  instrument in the colony overview, Planet stats, depot and market. Plot
+  the one-sided storage brake with the current fill and output multiplier.
+  Keep the live dot on the stopped branch during overflow. Split the total
+  into ready tonnes and hatched market reserves. Name the next rising
+  threshold and its estimated UTC crossing at current rates, or say why
+  there is no date. Keyboard focus exposes the figures and the rule in
+  words. Refresh in place without moving focus or animating the graph.
 - **Planet stats page (implemented, chunk BC)** — object-first command
   ledger: loud water/food/oxygen forecast cards (stock-out + total-loss
   dates), C/A/S pyramid and consuming-idle share, employment/unemployment,

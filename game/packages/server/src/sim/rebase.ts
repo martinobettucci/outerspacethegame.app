@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-27 | docs/BACKLOG.md §P2 “Fungible storage” and “Efficiency engine” | docs/DESIGN_GUIDE.md §3.3b/§3.4 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §5/§8/§14.3 | docs/MANUAL_PLAN.md §5/§6 */
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
 /** @spec docs/BACKLOG.md#O5-6e | docs/OPTIONAL_SERVICES.md §3/4/7.5 | docs/GAME_BOOK.md §7/10/16 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24 */
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
@@ -21,7 +22,6 @@ import {
   BUILDINGS,
   type Climate,
   efficiency,
-  GAME_DAY_SECONDS,
   governanceMultiplier,
   OXYGEN_RATION_RATIO,
   isAmmSlot,
@@ -41,7 +41,7 @@ import { enqueue } from './events.js';
 import { crossingTime, evalLazy, gameDaysToRealMs, whenReaches } from './lazy.js';
 import {
   computeRates,
-  STORAGE_EDGE_FRACTIONS,
+  storageReading,
   type IndustryState,
   type RatesResult,
 } from './production.js';
@@ -529,27 +529,9 @@ export async function recomputePlanetRates(
     }
   }
   // Bords à la hausse : le stockage TOTAL franchit un seuil du frein.
-  const totalRate = Object.values(snap.rates.stockRates).reduce(
-    (s, v) => s + (v ?? 0),
-    0,
-  );
-  if (totalRate > 1e-9) {
-    // Pooled reserves occupy the same store (DESIGN_GUIDE §3.3b, O6.27).
-    const total = snap.pooledT + Object.values(snap.stocks).reduce((s, v) => s + (v ?? 0), 0);
-    for (const f of STORAGE_EDGE_FRACTIONS) {
-      const threshold = f * snap.storageCapT;
-      if (total < threshold - 1e-9) {
-        const at =
-          nowMs +
-          (((threshold - total) / totalRate) / Math.max(config.TIME_SCALE, 1e-9)) *
-            GAME_DAY_SECONDS *
-            1000;
-        if (earliestStockEdge === null || at < earliestStockEdge) {
-          earliestStockEdge = at;
-        }
-        break; // le seuil suivant sera planifié après ce franchissement
-      }
-    }
+  const storageAt = storageReading(snap, nowMs, config.TIME_SCALE).storageNext?.atMs;
+  if (storageAt != null && (earliestStockEdge === null || storageAt < earliestStockEdge)) {
+    earliestStockEdge = storageAt;
   }
   if (earliestStockEdge !== null) {
     await enqueue(client, 'stock_edge', crossingTime(earliestStockEdge, nowMs), { bodyId });

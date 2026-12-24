@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-27 | docs/BACKLOG.md §P2 “Fungible storage” and “Efficiency engine” | docs/DESIGN_GUIDE.md §3.3b/§3.4 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §5/§8/§14.3 | docs/MANUAL_PLAN.md §5/§6 */
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–4 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P2 “Industry”/“Efficiency engine” and §P2.pop; docs/GAME_BOOK.md §9/§10; docs/DESIGN_GUIDE.md §3.2-v2/§3.3/§3.3b/§3.4/§6. */
@@ -28,11 +29,14 @@ import {
   RECIPES,
   REPAIR_STEEL_H_T_PER_HP,
   REPAIR_STEEL_T_PER_HP,
+  STORAGE_EDGE_FRACTIONS,
   storageBrake,
   TRACE_MINING_T_PER_DAY,
   type RecipeId,
   type ResourceId,
+  type StorageReading,
 } from '@atg/shared';
+import { crossingTime, whenReaches } from './lazy.js';
 
 export interface IndustryState {
   buildingId: string;
@@ -141,9 +145,7 @@ interface Flow {
 export function computeRates(input: RatesInput): RatesResult {
   // Les réserves AMM comptent dans le cap (DG §3.3b) : elles occupent le
   // stockage physique sans être dépensables par la production.
-  const totalStock =
-    Object.values(input.stocks).reduce((s, v) => s + (v ?? 0), 0) +
-    (input.pooledT ?? 0);
+  const totalStock = storedTonnes(input);
   const storageU = input.storageCapT > 0 ? totalStock / input.storageCapT : 1;
   const brake = storageBrake(storageU);
 
@@ -410,5 +412,32 @@ export function computeRates(input: RatesInput): RatesResult {
   };
 }
 
-/** Seuils de recalcul du frein §3.3b (constantes par morceaux). */
-export const STORAGE_EDGE_FRACTIONS = [0.7, 0.85, 1.0] as const;
+function storedTonnes(input: Pick<RatesInput, 'stocks' | 'pooledT'>): number {
+  const ready = Object.values(input.stocks).reduce((sum, tonnes) => sum + (tonnes ?? 0), 0);
+  return ready + (input.pooledT ?? 0);
+}
+
+/** Use the same unrounded stocks and net rates for scheduling and the owner's forecast. */
+export function storageReading(
+  snap: Pick<RatesInput, 'stocks' | 'storageCapT'> & {
+    pooledT: number;
+    rates: Pick<RatesResult, 'storageU' | 'stockRates'>;
+  },
+  nowMs: number,
+  timeScale: number,
+): StorageReading {
+  const amount = storedTonnes(snap);
+  const u = STORAGE_EDGE_FRACTIONS.find((edge) => amount < edge * snap.storageCapT - EMPTY);
+  const ratePerDay = Object.values(snap.rates.stockRates).reduce((sum, rate) => sum + (rate ?? 0), 0);
+  const at = u !== undefined && ratePerDay > EMPTY
+    ? whenReaches({ amount, ratePerDay, asOfMs: nowMs }, u * snap.storageCapT, timeScale)
+    : null;
+  const atMs = at === null ? null : crossingTime(at, nowMs).getTime();
+  return {
+    storageUsedT: Math.round(amount * 100) / 100,
+    storagePooledT: Math.round(snap.pooledT * 100) / 100,
+    storageCapT: snap.storageCapT,
+    storageU: snap.rates.storageU,
+    storageNext: u === undefined ? null : { u, atMs: Number.isFinite(atMs) ? atMs : null },
+  };
+}

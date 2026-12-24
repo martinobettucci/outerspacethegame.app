@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-27 | docs/BACKLOG.md §P2 “Fungible storage” and “Efficiency engine” | docs/DESIGN_GUIDE.md §3.3b/§3.4 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §5/§8/§14.3 | docs/MANUAL_PLAN.md §5/§6 */
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
 import { requireWorldService,worldTimetable } from '../custody/worldAccess.js'
 /** @spec docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
@@ -70,6 +71,7 @@ import {
   resolveCost,
   type ResourceBundle,
   type ResourceId,
+  type StorageReading,
   RETOOL_HOURS,
   ROLE_TO_ARCHETYPE,
   spaceportDocks,
@@ -82,6 +84,7 @@ import type pg from 'pg';
 import { BASE_SKY_PC, TELESCOPE_SCOPE_PC_PER_LEVEL } from './world.js';
 import { config } from '../config.js';
 import { evalLazy, whenReaches } from '../sim/lazy.js';
+import { storageReading } from '../sim/production.js';
 import { enqueue } from '../sim/events.js';
 import { closeProductionAt,listWorkOrders,createWorkOrder, hasL3Factory, pickL3Factory } from './workOrders.js';
 // Cycle planets↔governance assumé : governance n'emprunte que
@@ -149,7 +152,7 @@ export async function governingArchetypes(
 
 const toMs = (d: Date | string) => new Date(d).getTime();
 
-export interface PlanetDetail {
+export interface PlanetDetail extends StorageReading {
   hibernation?:{mode:'packing'|'sealed';orderedMs:number;dueMs:number;sealedMs:number|null;calendar: {total:number;nextMs:number|null;groups:{key:'people'|'sites'|'factory'|'defence'|'world'|'other';count:number;nextMs:number}[]}};
   civil: Engineering;
   orbital: OrbitalDesk | null;
@@ -182,9 +185,6 @@ export interface PlanetDetail {
   survivalForecasts: Record<SurvivalFamily, SurvivalForecast | null>;
   planetEfficiency: number;
   repairBlocked: boolean;
-  storageUsedT: number;
-  storageCapT: number;
-  storageU: number;
   workforceAssigned: number;
   workforceAssignable: number;
   stock: Record<string, { amount: number; ratePerDay: number }>;
@@ -444,10 +444,6 @@ export async function planetDetail(
     }
 
     const cap = populationLimit(snap.size, snap.quality, snap.artificial);
-    // Les réserves AMM occupent le stockage physique (DG §3.3b).
-    const storageUsed =
-      Object.values(snap.stocks).reduce((s, v) => s + (v ?? 0), 0) +
-      snap.pooledT;
     const workforceAssigned = demographics.employedActives;
 
     const stock: PlanetDetail['stock'] = {};
@@ -504,9 +500,7 @@ export async function planetDetail(
            OR EXISTS(SELECT 1 FROM combat_operations WHERE kind='occupy' AND body_id=$1 AND NOT interrupted)`,
         [bodyId],
       )).rowCount,
-      storageUsedT: Math.round(storageUsed * 100) / 100,
-      storageCapT: snap.storageCapT,
-      storageU: Math.round(snap.rates.storageU * 1000) / 1000,
+      ...storageReading(snap, nowMs, config.TIME_SCALE),
       workforceAssigned,
       workforceAssignable: Math.floor(snap.pyramid.actives),
       colonizedAt: body.colonized_at
