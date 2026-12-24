@@ -591,9 +591,15 @@ Staging/prod Compose files: not yet written (planned with first deploy).
 
 ## 9. Development data
 
-The starter-planet generator + guaranteed deposits (DESIGN_GUIDE §2.2) is the
-seed contract: dev/staging seeds must produce a playable starter system
-demonstrating every shipped feature (CLAUDE.md §8). To be built in P1.
+The development seed calls `registerPlayer` with the starter generator
+and guaranteed deposits (DESIGN_GUIDE §2.2). For a fixed universe seed
+it produces a primary account, a neighbouring merchant and the first
+lucky candidate selected by the starter rule. The neighbour publishes a
+water offer through the same command a player uses. Repeating the seed
+retains these accounts, their existing worlds and their progression.
+The script checks population cohorts even on subsequent runs. See the
+root README for local sign-in and §14.12 for more advanced playable
+situations, prepared separately from the opening sector.
 
 ## 10. Launch commands
 
@@ -621,8 +627,10 @@ Site (current): `bundle exec jekyll serve`. Game (from `game/`):
 - Game quantities use SQL NUMERIC parsed to JS doubles; determinism relies on
   identical float operations in the single V8 runtime shared by API/worker
   (documented in `game/packages/server/src/db/pool.ts`).
-- Account auth scheme (email/password + server-side sessions vs OAuth) to be
-  finalized in the auth chunk; documented here before implementation (§5).
+- Email and password authentication (§5) uses salted scrypt. The server
+  issues an opaque 32-byte random token in an HttpOnly, SameSite=Lax
+  cookie and keeps its SHA-256 digest in the session table. The expiry
+  is 30 real days after issue, independent of the simulation clock.
 - Artificial-planet NFT deed semantics under war need v2 UX review
   (BALANCE_LOG round-2 patch 47).
 - Row-lock ordering (chunk O, extended chunk S): new commands take BODY

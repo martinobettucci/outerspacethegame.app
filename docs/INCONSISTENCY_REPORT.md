@@ -10,19 +10,6 @@ specifications. In accordance with the owner's instruction, none of the
 underlying behavior or documents listed below has been corrected as part of
 this audit.
 
-## IR-006 — DAT says implemented seed and authentication work are pending
-
-- **Evidence A:** `docs/DAT.md` §9 says the reproducible starter seed is “To be
-  built in P1”. The same document's §6 and `docs/BACKLOG.md` §P1 describe the
-  seed and real registration-based demo accounts as delivered.
-- **Evidence B:** `docs/DAT.md` §11 says the account authentication scheme is to
-  be finalized in the auth chunk. `docs/DAT.md` §5 already specifies the
-  implemented e-mail/password, scrypt, opaque-token, server-session design, and
-  `docs/BACKLOG.md` §P1 marks that portion implemented and tested.
-- **Impact:** readers receive conflicting guidance about whether two foundational
-  contracts exist and may incorrectly design duplicate replacements.
-- **Status:** unresolved; DAT left unchanged.
-
 ## IR-007 — Legacy public-site content is acknowledged as conflicting canon
 
 - **Evidence:** `docs/BACKLOG.md` §P0.2 explicitly states that the legacy Jekyll

@@ -7892,3 +7892,14 @@ Vérification des commandes du paquet racine et des déclarations des
 routes de santé, disponibilité, rapports de combat, programmes,
 concessions et aides de test. L’état provisoire P1 ne figure plus
 dans le chapitre.
+
+### 2026-12-24 · IR-006 · Amorçage et sessions corrigés
+
+Migration d’une nouvelle base de développement isolée à ×1 puis
+deux exécutions de seed. La première crée les trois comptes et une
+offre d’eau à deux tonnes de minerai par tonne. La deuxième retrouve
+les trois comptes sans recréation, avec les mêmes identifiants de
+mondes et les mêmes effectifs 64/191/95. Vérification du §11 contre
+passwords, sessions et l’émission du cookie par l’API. Les 15 tests
+d’intégration api et le test seed-pyramid ont réussi. L’inscription
+par le navigateur technique est passée sur les ports choisis en 6,7 s.
