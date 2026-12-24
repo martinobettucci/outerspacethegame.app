@@ -476,8 +476,16 @@ accessories) to mine stars, collect junk, or scan (§ harvest accessory below).
   allowed).
 - **Modules:** engine optimizations, fuel tanks, armor, OBS, weapons, cargo
   containers, and **special accessories** (star-harvester, junk-collector,
-  terraformer, scanner, shields…). Rendered as **overlay layers composited on the
-  base hull sprite** (§26).
+  terraformer, scanner, metamorphic hull…). Visible fittings attach to
+  the hull as 3D geometry (§26, ASSET_PIPELINE §10).
+- **Climate adaptation** (W5 and W9a). Hulls with accessory slots come
+  with a removable metamorphic lattice. Probes and personal craft have
+  no such slot. The lattice enables a molecular rewrite to one of three
+  chemistries, for heat, cold or radiation. A ship can begin the rewrite
+  when docked, hovering, idle or stranded. It stays still until the
+  rewrite finishes. This costs time alone and needs no workshop.
+  Finishing a rewrite replaces the previous chemistry. Removing the
+  lattice clears the adaptation.
 - **Upgrade slots** (2 levels each): **engine, armor, cargo capacity, fuel tank,
   primary weapon (air-to-air), secondary weapon (air-to-ground)**. Business
   rules: **only Combat ships carry weapons; only Cargo ships carry cargo-capacity
@@ -884,11 +892,11 @@ the exact recipe graph and crystal→fuel-cell yields.
 **A. Tracked design opens (tuning — do not block a build):**
 - **Artificial planets** (§25) — population/quality caps, conquerable/attackable?,
   movement speed & fuel cost.
-- ~~Climate ↔ ship shields~~ — **SETTLED (balance round 4):** ship operations
-  in a hostile environment (hot/cold worlds, poison harvesting, near black
-  holes or flaring stars) without the matching shield accessory cost
-  **deterministic hull wear** — a toll, never a block. Temperate worlds never
-  require shields; buildings never do. Details: DESIGN_GUIDE §8.8.
+- **Climate protection settled in W5 and W9a.** Hot and cold worlds,
+  poison harvesting and close approaches to black holes or flaring stars
+  inflict deterministic hull wear without the corresponding chemistry
+  (§14). The operation remains possible. Temperate worlds and buildings
+  need no adaptation. DESIGN_GUIDE §8.8 specifies the rates and ranges.
 - Full **landing-permission** option list — self/friends/neighbours grief cases
   (§9).
 - Fuel-type **travel effects** & black-hole fuel/supernova behaviour (§22).

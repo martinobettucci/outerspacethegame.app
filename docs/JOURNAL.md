@@ -7849,3 +7849,14 @@ consignée au tour 10 du journal d’équilibrage. L’historique de v0.10 est
 conservé. Contrôle croisé des trois mentions. Les 18 vérifications
 PostgreSQL de spawn, spawn-luck et spawn-saturation de library-baseline
 sont passées. Aucun paramètre de départ modifié.
+
+### 2026-12-24 · IR-002 · Protection climatique corrigée
+
+Les §14 et §27 du livre et le §8.8 du guide séparent la trame
+démontable W9a de la chimie W5. Le retrait de la trame annule la
+chimie. La transformation en place immobilise le vaisseau et ne
+facture aucun matériau. Contrôle croisé avec la migration 035,
+morphShield et le traitement du démontage. Intégration de développement
+library-baseline, 30 tests passés dans gear, passives, star-fields et
+wear. La traversée avant et après morphose est verte dans shields
+(campagne technique twentyfour). Retrait des anciens libellés vérifié.

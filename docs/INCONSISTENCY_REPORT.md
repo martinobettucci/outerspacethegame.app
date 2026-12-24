@@ -10,20 +10,6 @@ specifications. In accordance with the owner's instruction, none of the
 underlying behavior or documents listed below has been corrected as part of
 this audit.
 
-## IR-002 — Canon still calls climate protection an accessory
-
-- **Evidence A:** `docs/GAME_BOOK.md` §14 lists shields among special accessories.
-- **Evidence B:** `docs/GAME_BOOK.md` §27 closes the climate/shield question with a
-  “matching shield accessory”.
-- **Evidence C:** `docs/DESIGN_GUIDE.md` §8.8 says W5's morphic hull explicitly
-  supersedes the workshop accessory and requires one active, time-only hull
-  chemistry rather than a fitted item.
-- **Evidence D:** `docs/MASTER_PLAN.md` §W5 marks the morphic-hull behavior
-  delivered.
-- **Impact:** the highest-precedence rules document describes a different item
-  model from the delivered W5 model and its numerical specification.
-- **Status:** unresolved; canon and implementation left unchanged.
-
 ## IR-003 — Probe level count is contradictory inside the active backlog
 
 - **Evidence A:** `docs/BACKLOG.md` §P3 “Sondes L3 & multi-carburant” and

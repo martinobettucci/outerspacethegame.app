@@ -1044,7 +1044,11 @@ whom to serve (canon). The Crusader never docks — its repair path is the
 - **Climate adaptation — MORPHIC HULL (W5, 2026-07-21 — supersedes the
   workshop accessory)** — `shield_hot` / `shield_cold` / `shield_radio`
   are no longer fitted items: the hull is molecularly REWRITTEN on the
-  spot. Morphing costs **time only** (24 h [TUNE]), needs no workshop, no
+  spot. **W9a (2026-07-22)** requires the removable `metamorphic_hull`
+  accessory installed by default on hulls with accessory slots. Probes
+  and personal craft have no such slot. Removing the lattice clears the
+  active chemistry. Fabricating or refitting a lattice has its own cost.
+  Morphing costs **time only** (24 h [TUNE]), needs no workshop, no
   resources, works at any stopped status (docked/hovering/idle/stranded);
   the hull is **held immobile** during the rewrite; **one chemistry
   active at a time** (finishing a morph clears the others; legacy
