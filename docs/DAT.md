@@ -1087,3 +1087,31 @@ rows to move. A disappearing world drops any held appointments.
 Guard commands, rates and derivatives even across a separate
 connection that waited for a world lock. A frozen status is
 private to the holding's owner except for a denial of service.
+
+### 14.25. Authority at a dormant world
+
+O5.6f. Use the existing receipt and authenticated inventory.
+Serialize the order with the clock worker. Lock the body before
+the corresponding receipt and perform the same obstacle check
+at the deadline, excluding the current order. At most one
+active planetary receipt is possible. Only the original controller
+can collect it while still in possession. Never offer another
+player a transfer. Treat anonymous access to the private ledger
+as unavailable.
+
+Check economic authority on the server after waiting for any
+body lock. Apply these restrictions to ordinary actions, automatic
+ship programmes, both sides of a transfer, toll collection,
+market settlement, pledges, personnel and garrison actions.
+Do not prevent a visitor leaving under their own power or an
+attack on a retired port. Denial to a visitor contains no title
+history. Keep pending orders and the stopped state distinct.
+
+For combat, compare effective damage with the named site. Handle
+interruption before a later preparation event and capture before
+the change of title. On surrender of the colony resume domestic
+work before applying the ordinary redistribution. The new owner
+inherits the result after that redistribution. Destruction and
+extinction close any order and remove held work in the same
+transaction. The normal public view does not gain access to
+another governor's private clock.

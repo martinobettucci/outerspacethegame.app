@@ -486,3 +486,37 @@ a star explosion in development, at normal and accelerated time.
 Require ordinary keyboard and mouse controls for playable
 checks. An instrumented database test alone cannot complete
 the player's journey.
+
+### 7.6. Closing the counter
+
+O5.6f. Use the same signed-in development desk and the same
+two-day preparation clock as for other holdings. Place the
+world itself in its own drawer. A security cover or an explicit
+second confirmation protects preparation. Closing the cover,
+changing the selected world, signing out or leaving the desk
+withdraws the confirmation. Each decision belongs to the shown
+world, receipt and revision. Duplicate submissions cannot
+produce a second world or consume a second fee. No money changes
+hands. Refuse an ordinary gift of a planet even after the
+personal holding interval.
+
+Before accepting the order, show the first reason the title
+is unavailable. Include home status, colonisation, listings,
+deposits, reserve orders, dues and existing local deals.
+Protect the counter and the other channels of trade together.
+Existing open liquidity and unpaid deliveries must be cleared
+first. Prohibit new debits of a stopped economy, including a
+guest drawing supplies or a programme collecting cargo. Recheck
+current authority and the exact deadline before sealing. During
+the preparation the colony can still run, supply ships, feed
+its people and start ordinary work. An actual local injury
+during preparation interrupts the order. The archive distinguishes
+interruption from the destruction or capture of the planet.
+
+When sealed, explain that the colony is still vulnerable. Keep
+the duration held, residents and suspended jobs visible. The
+outside clock, evacuation of visiting ships and armed threats
+continue. Keep the economy at the time of sealing, including
+the presentation of work remaining. A valid return by the
+controller restores operations in place. If the title has
+changed, a visit to the former receipt cannot return anything.

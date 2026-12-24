@@ -1375,3 +1375,19 @@ readable local date with time zone. Expiry is pending until the
 ship's status actually changes. Retain the port and serial for
 two vessels of the same name. The timer belongs entirely to
 the current visit.
+
+### 14.46. Planetary hibernation
+
+O5.6f. Give the planet its own slot in the custody desk. Use the
+existing hardware, a local inspection view and an amber caution
+lamp for active preparation. Use a cool, stationary readout for
+a sealed planet. Separate preparation remaining from the duration
+of suspended operations. Turn the cover and commit explicitly.
+On another visit give the same owner a direct way to restart.
+Hide the beneficiary selector and any suggestion of a future
+transfer for a world. Explain the first ineligible condition in
+English and French. Keep the living count, resting activities,
+danger and current ownership readable with reduced animation
+or without a 3D context. Avoid animating production or displaying
+a past due completion as active labor. A visit to the surface
+must still give access to the fleet, defence and the way back.

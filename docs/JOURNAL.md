@@ -7479,3 +7479,11 @@ each serial was stable, F91D07 still had its Vess pilot and
 the guest repeated the examination after signing out and in.
 The local proof database was backed up and migrated to 084
 between these visits with unchanged row counts.
+
+## O5.6f · Before the command is enabled
+
+Record the custody desk and its controls before exposing the
+order. A designated colony does not admit a second claimant.
+The service and damage rules must work through the existing
+routes, including actions outside the custody desk. The same
+colony remains vulnerable after the economy stops.

@@ -430,3 +430,16 @@ collection explain the difference between requesting retrieval
 and the physical ship reaching the dock, including the port's
 remaining stay. Check the berth after elapsed real time on the
 existing development history.
+
+### 10.24. Stopping a colony
+
+O5.6f. In the Register and the planet chapter explain which
+world can close, how to resolve a refusal and which commitments
+block it. Describe the packing warning, what stops on the seal,
+and what continues in orbit. Explain why the home world is
+unavailable, why a colony never appears in the gift list and
+what happens after a takeover or a stellar loss. Link the
+calendar to the actual rules. Make the first journey select
+a world by name, inspect, cancel, confirm, leave, reconnect,
+check the surface and restore production. Cover ordinary and
+compact input, keyboard, mouse and reduced motion.
