@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-13 | docs/COMBAT.md §24 | docs/ANIMATION.md §11 | docs/DAT.md §14.53 | docs/DESIGN_SYSTEM_APP.md §14.73 | docs/MANUAL_PLAN.md §10.52 */
 /** @spec docs/BACKLOG.md#O4-11 | docs/COMBAT.md §22 | docs/ANIMATION.md §10 | docs/ASSET_PIPELINE.md §10.5 | docs/DESIGN_SYSTEM_APP.md §14.71 | docs/DAT.md §14.50 | docs/MANUAL_PLAN.md §10.50 */
 /** @spec docs/BACKLOG.md#O4-3 | docs/BACKLOG.md#O4-4 | docs/COMBAT.md §§12–13 | docs/SCHEMA.md §089 | docs/DAT.md §§14.34–14.35 | docs/DESIGN_SYSTEM_APP.md §§14.58–14.59 | docs/MANUAL_PLAN.md §§10.35–10.36 */
 import {
@@ -9,7 +10,7 @@ import {
   type CombatReport,
   type CombatSilhouette,
 } from '@atg/shared';
-import { replayEncounter,surfaceFigure } from '../encounter';
+import { replayEncounter, surfaceFigure } from '../encounter';
 import type { ScopeActor } from './FleetScope';
 import type { StageShot } from './fleetStage';
 import type { english } from '../copy';
@@ -87,16 +88,42 @@ export function rosters(battle: CombatWatch, board: CombatBoard, labels: Text, f
 }
 
 export function shownRows(all: Entry[], selected: string | null) {
-  if(all.length<=5)return all.slice()
+  if (all.length <= 5) return all.slice();
   // Keep the planet and any ship the captain chose in the visible five.
-  const priority=all.filter(u=>u.id==='surface'||u.id===selected)
-  const rest=all.filter(u=>!priority.includes(u)).slice(0,5-priority.length)
-  return all.filter(u=>priority.includes(u)||rest.includes(u))
+  const priority = all.filter((u) => u.id === 'surface' || u.id === selected);
+  const rest = all.filter((u) => !priority.includes(u)).slice(0, 5 - priority.length);
+  return all.filter((u) => priority.includes(u) || rest.includes(u));
 }
 
 /** Give unnamed silhouettes a local, non-addressable token for this exact
  * exchange. Never associate two enemy hulls merely because names coincide. */
-export function historicalShots(report: CombatReport, labels: Text, fr: boolean) {
+type LiveReplay = { battle: CombatWatch; own: Entry[]; opposing: Entry[] };
+
+export function historicalShots(report: CombatReport, labels: Text, fr: boolean, live?: LiveReplay) {
+  // A last-round display may reuse the site the viewer already sees.
+  // Never look up a ship by name or join the archive to the current map.
+  const same =
+    live &&
+    report.kind === 'round' &&
+    report.incident === live.battle.id &&
+    report.id === live.battle.last?.id &&
+    report.round === live.battle.last.round;
+  const approaches =
+    live &&
+    same &&
+    ((live.battle.mode === 'raid' && live.battle.side === 'attack') ||
+      (live.battle.mode === 'screen' && live.battle.side === 'defense'));
+  const site =
+    live && approaches && live.battle.world
+      ? live.opposing.find(
+          (e) =>
+            e.id === 'surface' &&
+            e.figure?.kind === 'planet' &&
+            e.figure.site.id === live.battle.world?.id,
+        )
+      : undefined;
+  let seenSite = false;
+
   const units: Entry[] = [],
     lost: string[] = [],
     shots: StageShot[] = [];
@@ -107,11 +134,17 @@ export function historicalShots(report: CombatReport, labels: Text, fr: boolean)
     key: string,
     destroyed: boolean,
   ) => {
+    // Each observed shot remains distinct. Only the surface geometry is shared.
+    if (site && (shape.kind === 'screen' || shape.kind === 'structure')) {
+      seenSite = true;
+      return site.id;
+    }
     const mine = (shape.kind === 'ship' || shape.kind === 'unit') && shape.ownId;
     const id = mine || key;
     if (!units.some((a) => a.id === id)) {
       const wing = mine || key.startsWith('film/-') ? -1 : 1;
       const slot = 1 + units.filter((u) => u.wing === wing).length;
+      const ownTag = mine && same ? live?.own.find((u) => u.id === mine)?.tag : undefined;
       const title =
         shape.kind === 'unit'
           ? labels.unitNames[shape.key]
@@ -128,12 +161,12 @@ export function historicalShots(report: CombatReport, labels: Text, fr: boolean)
         id,
         wing,
         title,
-        tag: (wing < 0 ? 'A' : 'B') + slot,
+        tag: ownTag || (wing < 0 ? 'A' : 'B') + slot,
         figure,
         kind: fr ? 'Impact observé' : 'Recorded impact',
       });
     }
-    if (destroyed) lost.push(id);
+    if (destroyed && !lost.includes(id)) lost.push(id);
     return id;
   };
   report.hits.forEach((hit, i) => {
@@ -145,7 +178,8 @@ export function historicalShots(report: CombatReport, labels: Text, fr: boolean)
     const targetKey = hit.marks ? 'film/' + hit.marks[1] : 'target/' + i;
     const start = place(from, hit.source, view.left.figure, sourceKey, sourceLost);
     const end = place(to, hit.target, view.right.figure, targetKey, targetLost);
-    shots.push({ from: start, to: end, afterMs: 0, lethal: targetLost });
+    shots.push({ from: start, to: end, afterMs: 0, lethal: targetLost && end !== site?.id });
   });
+  if (seenSite && site) units.push(site);
   return { units, lost, shots };
 }

@@ -8859,3 +8859,8 @@ L’existant tranche simultanément chaque minute de jeu, y compris hors connexi
 ### 2026-12-24 · O4.12 et O6.20 · Deux parcours distincts
 
 - La revue des différences de 7b8bb34 a révélé une collision du nom du pilote de raid avec le parcours de construction. Restaurer à l’octet près le parcours historique de surface depuis acf45d4. Placer les tirs sous planetaryVolley. Contrôler le typage des trois pilotes. Les résultats des tirs obtenus sous le premier nom ne prouvent pas le parcours de construction.
+
+### 2026-12-24 · O4.13 · Retrouver Velix d’une salve à l’autre
+
+- Réutiliser la représentation du site seulement sur le dernier rapport de la même bataille au-dessus d’une planète déjà connue. Distinguer une batterie perdue de la destruction de ce monde. Séparer départ et arrivée sur le bord visible, conserver les indicatifs de la garnison connue. Manuel actualisé. Le responsable relève ensuite un défaut plus général de mise en scène, à corriger en O4.14. Une pièce terrestre semble flotter dans l’espace.
+- Développement, typage client et pilotes, 119/119 tests de combat et manuel ciblés. Clavier et souris sur deux autres carrières. Raid en français à 1 152 × 720, trois salves. Garnison en anglais à 1 440 × 900, deux salves. Vérifications du repère, du retour en direct et de la relecture à deux reprises de chaque côté. Le parcours de construction O6.20 restauré en 0e1982e a été rejoué sur deux inscriptions neuves, 2/2 en 2 min 24 s, incluant la reprise après identification et la reconstruction après démolition.

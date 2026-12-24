@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-13 | docs/COMBAT.md §24 | docs/ANIMATION.md §11 | docs/DAT.md §14.53 | docs/DESIGN_SYSTEM_APP.md §14.73 | docs/MANUAL_PLAN.md §10.52 */
 /** @spec docs/BACKLOG.md#O4-12 | docs/COMBAT.md §§4–5/14/23 | docs/DAT.md §14.52 | docs/DESIGN_SYSTEM_APP.md §14.72 | docs/MANUAL_PLAN.md §10.51 */
 /** @spec docs/BACKLOG.md#O4-11 | docs/COMBAT.md §22 | docs/ANIMATION.md §10 | docs/ASSET_PIPELINE.md §10.5 | docs/DESIGN_SYSTEM_APP.md §14.71 | docs/DAT.md §14.50 | docs/MANUAL_PLAN.md §10.50 */
 /** @spec docs/BACKLOG.md#O2-35 | docs/FLIGHT.md §27 | docs/FLEET_INSTRUCTIONS.md §11 | docs/DAT.md §14.49 | docs/DESIGN_SYSTEM_APP.md §14.70 | docs/MANUAL_PLAN.md §10.49 */
@@ -271,6 +272,11 @@ export function SurfaceApproach() {
         {fr
           ? 'Exemple — Vous visez une raffinerie défendue par un chasseur et une tourelle. Votre vaisseau tire sur la tourelle. Un seul des deux défenseurs tire en même temps. Si la tourelle est détruite à son tour de tir, son projectile part quand même. Votre prochain tir peut alors atteindre la raffinerie, même si le chasseur est encore là.'
           : 'Example — You target a refinery guarded by a fighter and a turret. You shoot at the turret. Only one of the two defenders fires at the same time. A turret destroyed on its firing turn still gets its shot. Your next shot can reach the refinery even if the fighter remains.'}
+      </p>
+      <p>
+        {fr
+          ? 'Pendant la relecture immédiate d’un raid, G désigne la planète déjà identifiée. Le point lumineux sur son bord illustre un tir ou un impact. Il ne localise aucune arme. La destruction d’une défense laisse la planète intacte.'
+          : 'During an instant raid replay, G marks the world already identified. The flash on its rim represents a shot or impact. It reveals no weapon location. Destroying a defense leaves the planet intact.'}
       </p>
       <h4>{fr ? 'Pour garder la colonie' : 'To keep the colony'}</h4>
       <p>

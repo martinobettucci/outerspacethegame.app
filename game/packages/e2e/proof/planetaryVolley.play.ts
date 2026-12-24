@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O4-13 | docs/COMBAT.md §24 | docs/ANIMATION.md §11 | docs/DAT.md §14.53 | docs/DESIGN_SYSTEM_APP.md §14.73 | docs/MANUAL_PLAN.md §10.52 */
+/** @verifies docs/BACKLOG.md#O4-13 | docs/COMBAT.md §24 | docs/ANIMATION.md §11 | docs/DAT.md §14.53 | docs/DESIGN_SYSTEM_APP.md §14.73 | docs/MANUAL_PLAN.md §10.52 */
 /** @spec docs/BACKLOG.md#O4-12 | docs/COMBAT.md §§4–5/14/23 | docs/DAT.md §14.52 | docs/DESIGN_SYSTEM_APP.md §14.72 | docs/MANUAL_PLAN.md §10.51 */
 /** @verifies docs/BACKLOG.md#O4-12 | docs/COMBAT.md §§4–5/14/23 | docs/DAT.md §14.52 | docs/DESIGN_SYSTEM_APP.md §14.72 | docs/MANUAL_PLAN.md §10.51 */
 import { test, expect } from '@playwright/test';
@@ -66,7 +68,18 @@ test('Risk a raid under orbital cover and see the garrison and its fighter alter
     expect(line.match(/→/g)).toHaveLength(2);
     expect(line).toContain('Comet Watch →');
     expect(line).toContain('→ Comet Watch');
-    if (n === 1) await replay.click();
+    if (n === 1 || n === 2) {
+      await replay.click();
+      const id = page.locator('.fleet-optics-tags span').filter({ hasText: /^G$/ });
+      await expect(button(page.locator('.fw-rec'), t('Live', 'Direct'))).toBeVisible();
+      await expect(id).toHaveCount(1);
+      await expect(id).toBeVisible();
+      await page.waitForTimeout(300);
+      await shot(page, proof, 'monitor-' + n);
+      await button(page.locator('.fw-rec'), t('Live', 'Direct')).click();
+      await expect(page.locator('.fw-rec small')).toHaveText(t('Live', 'Direct'));
+      await expect(id).toBeVisible();
+    }
   }
   expect(read.some((l) => l.includes('Polar Guard →'))).toBe(true);
   expect(read.some((l) => !l.includes('Polar Guard →'))).toBe(true);

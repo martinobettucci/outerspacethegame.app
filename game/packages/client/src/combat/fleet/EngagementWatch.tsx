@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-13 | docs/COMBAT.md §24 | docs/ANIMATION.md §11 | docs/DAT.md §14.53 | docs/DESIGN_SYSTEM_APP.md §14.73 | docs/MANUAL_PLAN.md §10.52 */
 /** @spec docs/BACKLOG.md#O4-11 | docs/COMBAT.md §22 | docs/ANIMATION.md §10 | docs/ASSET_PIPELINE.md §10.5 | docs/DESIGN_SYSTEM_APP.md §14.71 | docs/DAT.md §14.50 | docs/MANUAL_PLAN.md §10.50 */
 /** @spec docs/BACKLOG.md#O4-9 | docs/FLEET_INSTRUCTIONS.md §10 | docs/COMBAT.md §20 | docs/DAT.md §14.47 | docs/DESIGN_SYSTEM_APP.md §14.68 | docs/MANUAL_PLAN.md §10.47 */
 /** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
@@ -149,7 +150,7 @@ function Theater({
   const canAim = battle.ready === focus?.id && !!vessel && !vessel.station?.sensors;
   const report = battle.last;
   const replay = report && review?.id === report.id ? review : null;
-  const movie = report && replay ? historicalShots(report, labels, fr) : null;
+  const movie = report && replay ? historicalShots(report, labels, fr,{battle,own,opposing}) : null;
   const elapsed = review ? Math.max(0, performance.now() - review.start) : 0;
   const played = useRef<string | null>(null);
   useEffect(() => {
@@ -161,7 +162,7 @@ function Theater({
     if (!replay) return;
     if (!document.hidden) sound('salvo', -0.21);
     const hit = window.setTimeout(() => {
-      if (!document.hidden) sound(movie?.lost.length ? 'rupture' : 'strike', 0.28);
+      if (!document.hidden) sound(report?.hits.some(hit=>hit.replay?.targetLost||hit.replay?.sourceLost) ? 'rupture' : 'strike', 0.28);
     }, 420);
     const end = window.setTimeout(() => watch(null), 2700);
     return () => {

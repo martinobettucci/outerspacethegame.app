@@ -2,6 +2,8 @@
 
 ## [Non publié]
 
+- **Relecture des tirs** — Le repère G du monde déjà connu et les repères de vos propres armes restent reconnaissables lors de la relecture immédiate. Les archives conservent leurs silhouettes anonymes.
+
 - **Attaquer une planète** — « Qui ouvre le feu ? » explique le survol, l’intervention des chasseurs et le feu simultané. Le panneau précise quand le raid s’arrête selon le bâtiment désigné. La confirmation avertit du risque pour ses occupants et de l’absence de repli. Le manuel distingue riposte, bombardement et occupation avec un exemple complet.
 
 - **Portails** — La perte du monde distant est désormais vérifiée sur une partie locale séparée. Le voyageur lit l’avertissement d’aller simple et peut contrôler sa position de sortie après la supernova.
