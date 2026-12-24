@@ -533,3 +533,16 @@ home and the survey destination independently. On a small desktop
 make the label fit beside its key, with a matching accessible name.
 Recheck at least one landing, the directory in both languages and
 the original account-switch path with ordinary controls.
+
+### O6.21 · Nearest non-owned planet
+
+The active deep scanner chooses the closest visible non-owned
+planet at the time of activation. A generated neighbour can be
+closer to a probe ten parsecs off the intended target. Exercise
+the rule on a reproducible pair within the scan radius. Put the
+scanner close enough for a strict distance order and check that
+the ship's persisted target agrees. Move the ship before the
+conversion event. Verify persistence of the tier on the original
+body, no incidental grant to the other, and the same floor back
+outside local range. Include the matched setup in both development
+clock checks and rerun full integration.

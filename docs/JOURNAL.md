@@ -7311,3 +7311,12 @@ Apply the earlier deadlines and simulated order checks. Reuse
 the physical delivery paths and test assignment, trade, destruction
 and release races. The owner can recover a surviving subject even
 if the warehouse takes damage after sealing.
+
+### O6.21 · A different planet under the scan
+
+The complete integration run during O5.6d found an intermittent
+deep scan fixture assumption. Existing generation does not reserve
+the twenty-parsec diameter around another player's starting world.
+Choose two explicit, verifiable distances for this proof. Inspect
+the stored choice before moving the scanner and prove the permanent
+tier on just that world.
