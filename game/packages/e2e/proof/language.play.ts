@@ -1,14 +1,67 @@
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @verifies docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
+import { collectClipping } from '../tests/clipping';
 import { test, expect } from '@playwright/test';
 import { aboard, button, key, shot } from './channelSteps';
 
 test.use({
   viewport:
-    process.env.ATG_SMALL_VIEW === '1' ? { width: 1152, height: 720 } : { width: 1440, height: 900 },
+    process.env.ATG_SMALL_VIEW === '1'
+      ? { width: 1152, height: 720 }
+      : process.env.ATG_FLOOR_VIEW === '1'
+        ? { width: 1280, height: 800 }
+        : { width: 1440, height: 900 },
 });
 test('Follow the same player through each station and the television', async ({ page }, proof) => {
   test.setTimeout(280000);
+  const samples = {
+    star: [
+      ['Sector chart', 'Contact index'],
+      ['Carte du secteur', 'Répertoire des contacts'],
+    ],
+    colony: [
+      [
+        'Back to galaxy',
+        'Technology DNA',
+        'temperate',
+        'Oxygen',
+        'basic',
+        'Offline',
+        'Probe pad',
+        'placeable',
+      ],
+      [
+        'Retour à la galaxie',
+        'ADN technologique',
+        'tempéré',
+        'Oxygène',
+        'de base',
+        'à l’arrêt',
+        'rampe de sondes',
+        'prêt à placer',
+      ],
+    ],
+    fleet: [
+      ['Orbital command', 'Drive cold', 'metamorphic hull'],
+      ['Commandement orbital', 'Moteur froid', 'coque métamorphe'],
+    ],
+    defense: [
+      ['Garrison', 'Reports', 'Docked', 'Shield expired'],
+      ['Garnison', 'Rapports', 'À quai', 'Bouclier expiré'],
+    ],
+    market: [
+      ['Port authority', 'Census', 'Auctions', 'Oxygen', 'basic'],
+      ['Capitainerie', 'Recensement', 'Enchères', 'Oxygène', 'de base'],
+    ],
+    comms: [
+      ['Signals', 'Charts', 'Access', '0 open', '0 waiting'],
+      ['Signaux', 'Cartes', 'Accès', '0 ouverts', '0 en attente'],
+    ],
+    factions: [
+      ['Membership and invitations', 'Founding requirements', 'Visit your colony'],
+      ['Adhésion et invitations', 'Conditions de fondation', 'Visiter votre colonie'],
+    ],
+  } as const;
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await aboard(page, 'exchange-176');
@@ -16,6 +69,10 @@ test('Follow the same player through each station and the television', async ({ 
   async function photo(id: string) {
     await page.waitForTimeout(1250);
     await shot(page, proof, id);
+    // Observe the ink bounds only. Gameplay uses the public controls.
+    const clipped = await page.locator('body').evaluate(collectClipping);
+    if (clipped.length) console.log('CLIPPING', id, JSON.stringify(clipped));
+    expect.soft(clipped, id + ' clipped controls').toEqual([]);
     console.log('SCREEN', id, JSON.stringify((await page.locator('body').innerText()).slice(0, 3200)));
   }
   await expect(nav).toBeVisible();
@@ -40,6 +97,16 @@ test('Follow the same player through each station and the television', async ({ 
       const station = button(nav, new RegExp('^' + title));
       await station.click();
       await photo(lang + '-' + id);
+      await expect(page.locator('html')).toHaveAttribute('lang', lang);
+      const screen = (await page.locator('body').innerText()).toLowerCase().replace(/\s+/gu, ' ');
+      for (const label of samples[id][fr ? 1 : 0])
+        expect
+          .soft(screen.includes(label.toLowerCase()), lang + ' ' + id + ' missing ' + label)
+          .toBe(true);
+      for (const other of samples[id][fr ? 0 : 1])
+        expect
+          .soft(screen.includes(other.toLowerCase()), lang + ' ' + id + ' leaked ' + other)
+          .toBe(false);
     }
     await button(nav, fr ? 'Galaxie' : 'Galaxy').click();
     await key(page, 'n');

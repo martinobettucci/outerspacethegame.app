@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §3/§5/§9–10 | docs/COMBAT.md §9 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §5/§6 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1–§6 | docs/DESIGN_GUIDE.md §6, §11, §18 | docs/DESIGN_SYSTEM.md §6–§9 | docs/DESIGN_SYSTEM_APP.md §5, §5.1, §7–§9, §14 | docs/MANUAL_PLAN.md §5–§6 */
 import { useState } from 'react';
@@ -16,8 +17,9 @@ import { Analog, Lever } from '../components/Hardware';
 import { ExchangeDialog } from './ExchangeDialog';
 import { api, type ShipView } from '../api';
 import { Form, Quantity, Resource, ResourceSelect } from './controls';
-import { tonnes, type Decision, type ReviewRow } from './desk';
-import { exchangeText as t } from './en';
+import { usePortText } from './portText';
+import {type Decision,type ReviewRow} from './desk';
+
 
 type OrderHull = Pick<ExchangeShip, 'id' | 'name' | 'autoTrade' | 'tankFuel'>;
 type Review = (d: Decision) => void;
@@ -33,6 +35,7 @@ function AmountControl({
   value: string;
   onChange: (s: string) => void;
 }) {
+  const {tonnes, exchangeText: t}=usePortText();
   // Scale the fader only while typing. Dragging across a power of ten
   // must never move its end-stop under the cursor.
   const scaleFor = (v: string) =>
@@ -76,6 +79,7 @@ export function ShipOrders({
   reload: () => Promise<unknown>;
   feedback: (message: string) => void;
 }) {
+  const {exchangeText: t}=usePortText();
   const [focus, show] = useState<OrderHull | null>(null);
   const [decision, review] = useState<Decision>();
   const stop = () => {
@@ -125,7 +129,7 @@ interface Draft {
   below: string;
   buy: string;
 }
-const target = (s: OrderHull, key: ResourceId) =>
+const target = ({exchangeText: t}: ReturnType<typeof usePortText>, s: OrderHull, key: ResourceId) =>
   t.destinationNames[autoTradeDestination(key, s.tankFuel)];
 const edit = (rule: AutoTradeRule) => ({
   resource: rule.resource,
@@ -136,6 +140,7 @@ const edit = (rule: AutoTradeRule) => ({
 /** These are instructions for a future hover check. Saving them never
  * requests an instant purchase, relocation or off-site inventory. */
 export function AutoOrders({ ship, review }: { ship: OrderHull; review: Review }) {
+  const messages=usePortText(); const {exchangeText: t, tonnes}=messages;
   const [drafts, setDrafts] = useState<Draft[]>(() => ship.autoTrade.map(edit));
   const add = () => {
     const order = ['water', 'food_1', 'fuel_' + ship.tankFuel, ...ALL_RESOURCE_IDS];
@@ -175,7 +180,7 @@ export function AutoOrders({ ship, review }: { ship: OrderHull; review: Review }
     if (!rules.length) rows.push([t.orders, t.none]);
     for (const [i, rule] of rules.entries()) {
       rows.push([
-        `${t.rule} ${i + 1} · ${target(ship, rule.resource)}`,
+        `${t.rule} ${i + 1} · ${target(messages, ship, rule.resource)}`,
         <div className="ex-info">
           <small>
             {t.below} · {tonnes(rule.belowT)}
@@ -244,7 +249,7 @@ export function AutoOrders({ ship, review }: { ship: OrderHull; review: Review }
             />
           </div>
           <small>
-            {t.delivery} · <strong>{target(ship, d.resource)}</strong>
+            {t.delivery} · <strong>{target(messages, ship, d.resource)}</strong>
           </small>
         </fieldset>
       ))}

@@ -1,10 +1,12 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
 import { useAudio } from '../audio/useAudio'
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §2/§3/§4/§7/§8 | docs/OVERHAUL.md §O1 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6/§14 | docs/MANUAL_PLAN.md §6 */
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { BadgeAlert, Building2, Camera, Maximize, Minimize, Pause, Play, RotateCcw, Scan, ZoomIn, ZoomOut, type LucideIcon } from 'lucide-react';
 import { hullPortrait } from '../scenes/three/VesselStage';
-import { copy, format } from './copy';
+import { useCombatText } from './copy';
+
 import type { Actor, Encounter } from './encounter';
 import { createEncounterStage } from './encounterRuntime';
 import { UnitArt } from './Instruments';
@@ -23,6 +25,7 @@ function CameraControl({ label, icon:Icon, act }: { label:string; icon:LucideIco
 }
 
 function Caption({ actor, damage, lost }: { actor:Actor; damage?:number; lost?:boolean }) {
+  const {format, copy}=useCombatText();
   return <span className="def-camera-name">
     <strong title={actor.name}>{actor.name}</strong>
     {(!!damage||lost) && <span data-risk>{!!damage && format.damage(damage)} {lost && copy.lost}</span>}
@@ -32,6 +35,7 @@ function Caption({ actor, damage, lost }: { actor:Actor; damage?:number; lost?:b
 /** Expansion keeps the same canvas, GPU resources, camera and focus
  * target. Incoming reports may update the figures without reopening it. */
 export function EncounterStage({ shot, compact=false }: { shot:Encounter; compact?:boolean }) {
+  const {copy, format}=useCombatText();
   const {manager}=useAudio()
   const canvas=useRef<HTMLCanvasElement>(null);
   const runtime=useRef<ReturnType<typeof createEncounterStage>|null>(null);

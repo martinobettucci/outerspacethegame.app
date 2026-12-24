@@ -1,9 +1,12 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §1–§6 | docs/DESIGN_GUIDE.md §4/§6/§15 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6 | docs/MANUAL_PLAN.md §5. */
+import { useLanguage as usePanelLanguage } from '../i18n/session';
+import { diplomacyLabels } from '../i18n/diplomacyLabels';
 import { useState } from 'react';
 import { Antenna, ArrowRight, BellOff, KeyRound, MessagesSquare, Radio, Reply, Signal, Waypoints } from 'lucide-react';
 import type { SignalDesk } from '@atg/shared';
 import { api } from '../api.js';
-import { t } from '../i18n/en.js';
+import { useText } from '../i18n/language';
 import { useAppState } from '../state.tsx';
 import { date, labelOf, useCouncil } from './orders.js';
 import { Banner, Heading } from './Pieces.js';
@@ -22,6 +25,8 @@ function Scope({ active }: { active: boolean }) {
 }
 
 export function Signals({ desk }: { desk: SignalDesk }) {
+  const legends = diplomacyLabels[usePanelLanguage()];
+  const t = useText();
   const { me, setView } = useAppState();
   const home = me?.planets[0];
   const { issue, run, busy, navigate, peerId } = useCouncil();
@@ -38,9 +43,9 @@ export function Signals({ desk }: { desk: SignalDesk }) {
 
   return (
     <>
-      <aside className="comms-rail dip-stack" aria-label="Signals">
-        <Heading icon={Antenna} note={`${desk.channels.length} open · ${desk.incoming.length} waiting`}>
-          Signals
+      <aside className="comms-rail dip-stack" aria-label={legends.signals}>
+        <Heading icon={Antenna} note={`${desk.channels.length} ${legends.openCount} · ${desk.incoming.length} ${legends.waitingCount}`}>
+          {legends.signals}
         </Heading>
         {pending && (
           <section aria-label={t.comms.incoming} className="dip-stack">
@@ -63,8 +68,8 @@ export function Signals({ desk }: { desk: SignalDesk }) {
                     onClick={() => void answer(p.id)} disabled={busy}>
                     <Reply size={15} aria-hidden />{t.comms.pingBack}
                   </button>
-                  <button type="button" className="dip-icon" aria-label={`Dismiss hail from ${p.fromName}`}
-                    title="Dismiss without opening a channel" disabled={busy}
+                  <button type="button" className="dip-icon" aria-label={`${legends.dismissHailFrom} ${p.fromName}`}
+                    title={legends.dismissWithoutOpeningAChannel} disabled={busy}
                     onClick={() => void issue({ kind: 'dismiss', id: p.id }, 'Hail dismissed.', {
                       title: 'Leave the hail unanswered?',
                       detail: `${p.fromName} can send another hail later. No channel opens today.`,
@@ -87,7 +92,7 @@ export function Signals({ desk }: { desk: SignalDesk }) {
                   <span className="dip-contact">
                     <strong>{c.withName}</strong>
                     {c.banner ? <Banner compact banner={c.banner} /> :
-                      <time dateTime={c.openedAt}>Since {date(c.openedAt)}</time>}
+                      <time dateTime={c.openedAt}>{legends.since} {date(c.openedAt)}</time>}
                   </span>
                   <Signal size={15} aria-hidden />
                 </button>
@@ -95,7 +100,7 @@ export function Signals({ desk }: { desk: SignalDesk }) {
             </div>
           </section>
         ) : !pending && <p className="dip-note">
-          {desk.outgoing.length ? 'A returned hail will open a channel here.' : t.comms.empty}
+          {desk.outgoing.length ? legends.aReturnedHailWillOpen : t.comms.empty}
         </p>}
         {desk.outgoing.length > 0 && (
           <section aria-label={t.comms.outgoing} className="dip-stack">
@@ -115,17 +120,17 @@ export function Signals({ desk }: { desk: SignalDesk }) {
         )}
         {!channel && !pending && !desk.outgoing.length && home ? (
           <section className="dip-stack">
-            <h3 className="dip-eyebrow"><Radio size={15} aria-hidden /> Finding neighbours</h3>
+            <h3 className="dip-eyebrow"><Radio size={15} aria-hidden /> {legends.findingNeighbours}</h3>
             <p className="dip-note">
-              A telescope reveals nearby worlds. Build one on {home.name} if your chart is still empty.
+              {legends.aTelescopeRevealsNearbyWorlds} {home.name} {legends.ifYourChartIsStill}
             </p>
             <button type="button" className="dip-button"
               onClick={() => setView({ kind: 'planet', planetId: home.id })}>
-              Visit {home.name} <ArrowRight size={15} aria-hidden />
+              {legends.visit} {home.name} <ArrowRight size={15} aria-hidden />
             </button>
           </section>
         ) : <button type="button" className="dip-button" onClick={() => setView({ kind: 'galaxy' })}>
-          Find a world <ArrowRight size={15} aria-hidden />
+          {legends.findAWorld} <ArrowRight size={15} aria-hidden />
         </button>}
       </aside>
 
@@ -136,27 +141,27 @@ export function Signals({ desk }: { desk: SignalDesk }) {
               {channel.banner && <Banner banner={channel.banner} />}
               <button type="button" className="dip-button" onClick={() =>
                 navigate('charts', { peerId: channel.withId })}>
-                <Waypoints size={15} aria-hidden /> Share a chart
+                <Waypoints size={15} aria-hidden /> {legends.shareAChart}
               </button>
               <button type="button" className="dip-button" onClick={() =>
                 navigate('access', { peerId: channel.withId })}>
-                <KeyRound size={15} aria-hidden /> Set access
+                <KeyRound size={15} aria-hidden /> {legends.setAccess}
               </button>
             </div>
           } />
       ) : (
-        <section className="dip-sheet dip-first-contact" aria-label="First contact">
+        <section className="dip-sheet dip-first-contact" aria-label={legends.firstContact}>
           <div className="dip-stack">
             <Scope active={pending} />
-            <span className="dip-eyebrow">{pending ? 'Incoming signal' : 'Listening'}</span>
-            <h2>{pending ? 'Someone is calling.' : 'Break the Silence'}</h2>
+            <span className="dip-eyebrow">{pending ? legends.incomingSignal : legends.listening}</span>
+            <h2>{pending ? legends.someoneIsCalling : legends.breakTheSilence}</h2>
             <p>{pending
-              ? 'Ping back to open your first private channel. Only you and the caller can read it.'
-              : 'Select an inhabited world or a ship you can see. Send a hail. Their reply opens a private channel.'}</p>
+              ? legends.pingBackToOpenYour
+              : legends.selectAnInhabitedWorldOr}</p>
             {!pending && (
               <button className="dip-button" data-tone="primary" type="button"
                 onClick={() => setView({ kind: 'galaxy' })}>
-                Open the galaxy <ArrowRight size={16} aria-hidden />
+                {legends.openTheGalaxy} <ArrowRight size={16} aria-hidden />
               </button>
             )}
           </div>

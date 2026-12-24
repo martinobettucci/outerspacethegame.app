@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/DESIGN_GUIDE.md §6/§9.2/§10 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6/§14 | docs/MANUAL_PLAN.md §6 */
 import {
   BadgeCheck, Boxes, ChevronRight, Clock3, Factory, Gauge, LockKeyhole,
@@ -8,7 +9,8 @@ import {
   type GroundLine, type GroundWorld, type UnitKey,
 } from '@atg/shared';
 import { ResourceCost, ResourceInline } from '../components/InventoryVisuals';
-import { copy, format, unitNames } from './copy';
+import { useCombatText, english } from './copy';
+
 import { Deadline, Inactive, Readout, UnitArt, UnitName } from './Instruments';
 import { UnitProfile } from './UnitProfile';
 import type { Controls } from './useDefense';
@@ -26,7 +28,7 @@ function deficits(cost: CostBundle, stock: GroundWorld['supplies']) {
   });
 }
 
-export function productionReason(world: GroundWorld, card: GroundCard, level: number, district?: GroundLine) {
+export function productionReason(world: GroundWorld, card: GroundCard, level: number, district?: GroundLine, {copy,format}:Pick<typeof english,"copy"|"format">=english) {
   if (!card.unlocked && !card.available) return copy.noTech;
   if (!world.military) return copy.noPolitics;
   if (!card.unlocked) {
@@ -44,6 +46,7 @@ export function ProductionGrid({ world, variant, district, selectLine, choose }:
   world: GroundWorld; variant: Variant; district?: GroundLine;
   selectLine: (id: string) => void; choose: (v: Variant) => void;
 }) {
+  const {copy, format, unitNames}=useCombatText();
   return <div className="def-stack">
     <div className="def-head">
       <h3 className="def-kicker"><Factory size={17} aria-hidden />{copy.cards}</h3>
@@ -97,12 +100,13 @@ export function ProductionOrder({ world, variant, district, choose, controls }: 
   world: GroundWorld; variant: Variant; district?: GroundLine;
   choose: (v: Variant) => void; controls: Controls;
 }) {
+  const {copy, format}=useCombatText();
   const { key, level } = variant;
   const card = world.cards.find((c) => c.key === key);
   if (!card) return <Inactive reason={copy.noTech} />;
   const price = productionCost(card, level);
   const missing = deficits(price,world.supplies);
-  const reason = productionReason(world,card,level,district);
+  const reason = productionReason(world,card,level,district,{copy,format});
   const size = UNITS[key].size;
   const full = world.stored[size] >= world.capacity[size];
   const action = card.unlocked ? copy.build : copy.unlock;

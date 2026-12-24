@@ -1,4 +1,7 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O2 | docs/DESIGN_SYSTEM_APP.md §14.8 | docs/DESIGN_GUIDE.md §3.2-v2/§3.4 | docs/GAME_BOOK.md §9/§10 | docs/MANUAL_PLAN.md §4 */
+import { useLanguage as usePanelLanguage } from '../i18n/session';
+import { colonyLabels } from '../i18n/colonyLabels';
 import { EFFICIENCY_MU } from '@atg/shared';
 import { UsersRound } from 'lucide-react';
 import { Analog } from './Hardware';
@@ -29,6 +32,7 @@ export function ServiceShift({
   commit: () => void;
   warning?: string;
 }) {
+  const legends = colonyLabels[usePanelLanguage()];
   const { elsewhere, limit, free } = shiftBudget(current, assigned, adults);
   const balance = adults - elsewhere - value;
   const fit = Math.round(optimal * EFFICIENCY_MU);
@@ -37,20 +41,20 @@ export function ServiceShift({
     <details className="service-shift" data-warn={!!warning || free < 0}>
       <summary>
         <UsersRound size={15} aria-hidden />
-        <span>{warning ? 'Short shift' : 'Service shift'}</span>
-        <b>{current} crew</b>
+        <span>{warning ? legends.shortShift : legends.serviceShift}</span>
+        <b>{current} {legends.crew}</b>
       </summary>
       <div>
         <p className="service-employment">
-          <span>Adults · planet</span>
+          <span>{legends.adultsPlanet}</span>
           <strong>{adults}</strong>
-          <span>Other shifts</span>
+          <span>{legends.otherShifts}</span>
           <strong>{elsewhere}</strong>
-          <span>{balance < 0 ? 'Overbooked' : 'Free after change'}</span>
+          <span>{balance < 0 ? legends.overbooked : legends.freeAfterChange}</span>
           <strong data-low={balance < 0}>{Math.abs(balance)}</strong>
         </p>
         <label className="ls-field">
-          <span>Workforce</span>
+          <span>{legends.workforce}</span>
           <input
             className="ls-input"
             type="number"
@@ -74,10 +78,10 @@ export function ServiceShift({
         />
         <small>
           {limit < fit
-            ? 'Release staff elsewhere to reach the local target.'
-            : 'The target follows local population and level.'}
+            ? legends.releaseStaffElsewhereToReach
+            : legends.theTargetFollowsLocalPopulation}
         </small>
-        {!possible && <small role="alert">Choose a whole number up to {limit}.</small>}
+        {!possible && <small role="alert">{legends.chooseAWholeNumberUp} {limit}.</small>}
         <footer>
           <button
             className="ls-button"
@@ -85,7 +89,7 @@ export function ServiceShift({
             onClick={() => edit(Math.min(fit, limit))}
             disabled={!limit}
           >
-            {limit >= fit ? 'Target ' + fit : 'Fit ' + limit + ' / ' + fit}
+            {limit >= fit ? `${legends.target} ` + fit : `${legends.fit} ` + limit + ' / ' + fit}
           </button>
           <button
             className="ls-button"
@@ -93,7 +97,7 @@ export function ServiceShift({
             disabled={!possible || value === current}
             onClick={commit}
           >
-            Apply shift
+            {legends.applyShift}
           </button>
         </footer>
       </div>

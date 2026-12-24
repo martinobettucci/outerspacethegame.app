@@ -1,4 +1,7 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
+import { useLanguage as usePanelLanguage } from '../i18n/session';
+import { colonyLabels } from '../i18n/colonyLabels';
 import {useReducedMotion} from '../access/useReducedMotion';
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10–10.1 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17–14.18 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17 | docs/MANUAL_PLAN.md §10 */
@@ -20,17 +23,19 @@ type Props = {
 };
 
 function TimeStrip({ site, scale }: { site: StructureCondition; scale: number }) {
+  const legends = colonyLabels[usePanelLanguage()];
   const { fireMs } = conditionAt(site, useGameClock(), scale);
   if (site.repairDueAt !== null) {
     return (
       <OperationTimer label="Site repair" completesAt={new Date(site.repairDueAt).toISOString()} compact />
     );
   }
-  if (fireMs > 0) return <span data-heat="hot">Fire · cools in {formatWallTime(fireMs)}</span>;
-  return <span>{site.hp < site.maxHp ? 'Scorched' : 'Intact'}</span>;
+  if (fireMs > 0) return <span data-heat="hot">{legends.fireCoolsIn} {formatWallTime(fireMs)}</span>;
+  return <span>{site.hp < site.maxHp ? legends.scorched : 'Intact'}</span>;
 }
 
 export function BuildingCondition({ building, site, scale, ore, blocked, onLocate, onRepair }: Props) {
+  const legends = colonyLabels[usePanelLanguage()];
   const [armed, setArmed] = useState(false);
   const [sending, setSending] = useState(false);
   const cancel = useRef<HTMLButtonElement>(null);
@@ -69,15 +74,15 @@ export function BuildingCondition({ building, site, scale, ore, blocked, onLocat
   return (
     <section
       className="building-condition"
-      aria-label="Site condition"
+      aria-label={legends.siteCondition}
       data-worn={needsWork}
       data-work={restoring}
     >
       <header>
-        <span>Integrity</span>
+        <span>{legends.integrity}</span>
         <strong>
           {site.hp.toLocaleString('en-US', { maximumFractionDigits: 2 })} /{' '}
-          {site.maxHp.toLocaleString('en-US')} HP
+          {site.maxHp.toLocaleString('en-US')} {legends.hp}
         </strong>
       </header>
       <img alt="" src={art} width="248" height="32" />
@@ -85,30 +90,30 @@ export function BuildingCondition({ building, site, scale, ore, blocked, onLocat
         <>
           <div className="condition-signal">
             <TimeStrip site={site} scale={scale} />
-            {site.abandoned && <span>Abandoned site</span>}
+            {site.abandoned && <span>{legends.abandonedSite}</span>}
           </div>
           <button type="button" className="ls-button site-zoom" onClick={onLocate}>
-            Inspect damage up close
+            {legends.inspectDamageUpClose}
           </button>
           <div className="condition-signal">
-            <span>Crew assigned</span>
+            <span>{legends.crewAssigned}</span>
             <strong>{building.workforce}</strong>
           </div>
           {!restoring && (
             <>
               <div className="condition-signal">
                 <span>
-                  {site.abandoned ? 'Reclaim & repair' : 'Repair'} · {site.repairOre} T ore
+                  {site.abandoned ? legends.reclaimRepair : legends.repair} · {site.repairOre} {legends.tOre}
                 </span>
                 <span>
-                  {EMERGENCY_HOURS} game h
+                  {EMERGENCY_HOURS} {legends.gameH}
                   {scale !== 1 ? ' · ' + formatWallTime((EMERGENCY_HOURS * 3600000) / scale) : ''}
                 </span>
               </div>
               {reason && <p role="status">{reason}</p>}
               {armed ? (
-                <div role="group" aria-label="Confirm site repair">
-                  <p>New damage or a change of owner cancels the work. Ore already spent is lost.</p>
+                <div role="group" aria-label={legends.confirmSiteRepair}>
+                  <p>{legends.newDamageOrAChange}</p>
                   <div className="condition-actions">
                     <button
                       type="button"
@@ -117,7 +122,7 @@ export function BuildingCondition({ building, site, scale, ore, blocked, onLocat
                       disabled={sending}
                       onClick={leave}
                     >
-                      Cancel
+                      {legends.cancel}
                     </button>
                     <button
                       type="button"
@@ -134,7 +139,7 @@ export function BuildingCondition({ building, site, scale, ore, blocked, onLocat
                         }
                       }}
                     >
-                      Spend {site.repairOre} T ore
+                      {legends.spend} {site.repairOre} {legends.tOre}
                     </button>
                   </div>
                 </div>
@@ -146,7 +151,7 @@ export function BuildingCondition({ building, site, scale, ore, blocked, onLocat
                   disabled={!!reason || sending}
                   onClick={() => setArmed(true)}
                 >
-                  Review repair
+                  {legends.reviewRepair}
                 </button>
               )}
             </>

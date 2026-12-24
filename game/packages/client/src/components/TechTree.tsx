@@ -1,3 +1,6 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
+import { useLanguage as usePanelLanguage } from '../i18n/session';
+import { colonyLabels } from '../i18n/colonyLabels';
 import { PlanReader } from '../plans/PlanReader';
 import { currentPlan, pressCopy, acceptsSurface, type PlanLanguage } from '../plans/designs';
 /** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
@@ -208,6 +211,7 @@ export function TechTree({
   readPlan?: (node: TechNodeKey) => Promise<void>;
   onClose: () => void;
 }) {
+  const legends = colonyLabels[usePanelLanguage(lang)];
   const dialogRef = useDialogFocus(onClose);
   const states = useMemo(
     () => new Map(ALL_TECH_KEYS.map((key) => [key, nodeState(planet, key)])),
@@ -293,20 +297,20 @@ export function TechTree({
               <CircleDot size={23} />
             </span>
             <div>
-              <span className="tech-tree-eyebrow">Research Vault / {planet.name}</span>
-              <h2 id="tech-tree-title">Technology Constellation</h2>
-              <p>A deterministic map of this world’s knowledge, politics and unrealized branches.</p>
+              <span className="tech-tree-eyebrow">{legends.researchVault} {planet.name}</span>
+              <h2 id="tech-tree-title">{legends.technologyConstellation}</h2>
+              <p>{legends.aDeterministicMapOfThis}</p>
             </div>
           </div>
 
           <div className="tech-tree-header__telemetry">
             <span>
               <strong>{unlockedCount}</strong>
-              Unlocked
+              {legends.unlocked}
             </span>
             <span>
               <strong>{dnaCount}</strong>
-              In DNA
+              {legends.inDna}
             </span>
             <span>
               <strong>{ALL_TECH_KEYS.length}</strong>
@@ -318,20 +322,20 @@ export function TechTree({
             type="button"
             className="tech-tree-close"
             onClick={onClose}
-            aria-label="Close technology constellation"
+            aria-label={legends.closeTechnologyConstellation}
           >
             <X size={18} aria-hidden />
           </button>
         </header>
 
         <div className="tech-tree-workspace">
-          <section className="tech-tree-map" aria-label="Technology prerequisite graph">
+          <section className="tech-tree-map" aria-label={legends.technologyPrerequisiteGraph}>
             <div className="tech-tree-map__toolbar">
               <div>
-                <span>World seed topology</span>
-                <strong>T0 roots → T5 singularities</strong>
+                <span>{legends.worldSeedTopology}</span>
+                <strong>{legends.t0RootsT5Singularities}</strong>
               </div>
-              <ul className="tech-tree-legend" aria-label="Technology states">
+              <ul className="tech-tree-legend" aria-label={legends.technologyStates}>
                 {(Object.keys(STATE_COPY) as TechState[]).map((state) => (
                   <li key={state} data-state={state}>
                     <StateGlyph state={state} />
@@ -427,7 +431,7 @@ export function TechTree({
                         setMessage(null);
                       }}
                       aria-pressed={selectedKey === key}
-                      aria-label={`${displayName(key)}, tier ${node.tier}, ${currentPlan(planet, key) ? copy.available : STATE_COPY[state].short}`}
+                      aria-label={`${displayName(key)}${legends.tier} ${node.tier}, ${currentPlan(planet, key) ? copy.available : STATE_COPY[state].short}`}
                     >
                       <span className="tech-tree-node__glyph" aria-hidden="true">
                         <NodeGlyph kind={node.kind} />
@@ -449,14 +453,14 @@ export function TechTree({
             </div>
           </section>
 
-          <aside className="tech-dossier" aria-label={`${displayName(selectedKey)} details`}>
+          <aside className="tech-dossier" aria-label={`${displayName(selectedKey)} ${legends.details}`}>
             <header className="tech-dossier__header">
               <span className="tech-dossier__glyph" aria-hidden="true">
                 <NodeGlyph kind={selectedNode.kind} />
               </span>
               <div>
                 <span>
-                  Tier {selectedNode.tier} · {selectedNode.kind.replace('_', ' ')}
+                  {legends.tierTitle} {selectedNode.tier} · {selectedNode.kind.replace('_', ' ')}
                 </span>
                 <h3>{displayName(selectedKey)}</h3>
               </div>
@@ -499,13 +503,13 @@ export function TechTree({
                   </>
                 ) : isProgramme(selectedKey) && selectedState === 'unlockable' ? (
                   <>
-                    <strong>Research contributions</strong>
-                    <p>Choose the materials to spend now. You can pay in stages.</p>
+                    <strong>{legends.researchContributions}</strong>
+                    <p>{legends.chooseTheMaterialsToSpend}</p>
                   </>
                 ) : isProgramme(selectedKey) && selectedState === 'resource-blocked' ? (
                   <>
-                    <strong>Climate limit</strong>
-                    <p>No further improvement on this world.</p>
+                    <strong>{legends.climateLimit}</strong>
+                    <p>{legends.noFurtherImprovementOnThis}</p>
                   </>
                 ) : (
                   <>
@@ -517,28 +521,28 @@ export function TechTree({
             </section>
 
             <section className="tech-dossier__section">
-              <span className="tech-dossier__label">Capability</span>
+              <span className="tech-dossier__label">{legends.capability}</span>
               <p className="tech-dossier__description">{nodeDescription(selectedKey)}</p>
               <dl className="tech-dossier__facts">
                 <div>
-                  <dt>Protocol</dt>
-                  <dd>{selectedNode.politics ?? 'Common'}</dd>
+                  <dt>{legends.protocolTitle}</dt>
+                  <dd>{selectedNode.politics ?? legends.common}</dd>
                 </div>
                 <div>
-                  <dt>World depth</dt>
+                  <dt>{legends.worldDepth}</dt>
                   <dd>
                     {selectedNode.kind === 'building'
                       ? `L${planet.tech.maxLevel[selectedKey] ?? 0}`
-                      : 'Permanent'}
+                      : legends.permanent}
                   </dd>
                 </div>
               </dl>
             </section>
 
             <section className="tech-dossier__section">
-              <span className="tech-dossier__label">Prerequisite Signal</span>
+              <span className="tech-dossier__label">{legends.prerequisiteSignal}</span>
               {selectedNode.prerequisites.length === 0 ? (
-                <p className="tech-dossier__empty">Root protocol — no prerequisite nodes.</p>
+                <p className="tech-dossier__empty">{legends.rootProtocolNoPrerequisiteNodes}</p>
               ) : (
                 <div className="tech-dossier__links">
                   {selectedNode.prerequisites.map((key) => {
@@ -571,9 +575,9 @@ export function TechTree({
             ) : (
               <section className="tech-dossier__section">
                 <span className="tech-dossier__label">
-                  Unlock Cost
+                  {legends.unlockCost}
                   {(planet.tech.researchCostFactor ?? 1) < 1 &&
-                    ` · ${NUMBER.format(100 * (1 - (planet.tech.researchCostFactor ?? 1)))}% saved`}
+                    ` · ${NUMBER.format(100 * (1 - (planet.tech.researchCostFactor ?? 1)))}${legends.saved}`}
                 </span>
                 <div className="tech-dossier__costs">
                   {Object.entries(
@@ -601,10 +605,10 @@ export function TechTree({
             )}
             {selectedNode.kind === 'building' && (
               <section className="tech-dossier__section">
-                <span className="tech-dossier__label">After Unlock</span>
+                <span className="tech-dossier__label">{legends.afterUnlock}</span>
                 <dl className="tech-dossier__facts">
                   <div>
-                    <dt>Placement cost</dt>
+                    <dt>{legends.placementCost}</dt>
                     <dd>
                       {Object.entries(BUILDINGS[selectedKey as keyof typeof BUILDINGS].placementCost)
                         .map(
@@ -615,10 +619,10 @@ export function TechTree({
                     </dd>
                   </div>
                   <div>
-                    <dt>Surface tile</dt>
+                    <dt>{legends.surfaceTile}</dt>
                     <dd>
                       {BUILDINGS[selectedKey as keyof typeof BUILDINGS].usesTile
-                        ? '1 required'
+                        ? legends.value1Required
                         : 'Infrastructure'}
                     </dd>
                   </div>
@@ -628,7 +632,7 @@ export function TechTree({
 
             {selectedChildren.length > 0 && (
               <section className="tech-dossier__section">
-                <span className="tech-dossier__label">Downstream Protocols</span>
+                <span className="tech-dossier__label">{legends.downstreamProtocols}</span>
                 <div className="tech-dossier__children">
                   {selectedChildren.map((key) => (
                     <button
@@ -666,9 +670,9 @@ export function TechTree({
                   : selectedPlan && selectedState === 'unlockable' && unlocking !== selectedKey
                     ? copy.stockOnly
                     : isProgramme(selectedKey) && selectedState === 'unlockable'
-                      ? 'Review funding'
+                      ? legends.reviewFunding
                       : isProgramme(selectedKey) && selectedState === 'resource-blocked'
-                        ? 'Climate limit'
+                        ? legends.climateLimit
                         : actionLabel(selectedState, unlocking === selectedKey)}
               </button>
             </div>

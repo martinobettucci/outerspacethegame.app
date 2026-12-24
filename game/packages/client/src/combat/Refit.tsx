@@ -1,10 +1,12 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/DESIGN_GUIDE.md §6/§9.2/§10 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6/§14 | docs/MANUAL_PLAN.md §6 */
 import { Box, PackageOpen, Plus, Wrench, X } from 'lucide-react';
 import {
   GEAR, HULLS, UNINSTALL_HOURS, canFitGear, type CombatShip, type InstalledUpgrades,
 } from '@atg/shared';
 import { ItemIcon, ResourceCost } from '../components/InventoryVisuals';
-import { copy, format } from './copy';
+import { useCombatText } from './copy';
+
 import { Deadline, Inactive, State, UnitArt, UnitName } from './Instruments';
 import type { Controls } from './useDefense';
 
@@ -15,6 +17,7 @@ export function gearKeys(upgrades: InstalledUpgrades): string[] {
 export function GearLabel({ itemKey, count, installed = false }: {
   itemKey: string; count?: number; installed?: boolean;
 }) {
+  const {format}=useCombatText();
   return <span className="def-token">
     <ItemIcon itemKey={itemKey} state={installed ? 'installed' : 'stored'} size={39} />
     <span>{format.titleCase(itemKey)}</span>
@@ -23,6 +26,7 @@ export function GearLabel({ itemKey, count, installed = false }: {
 }
 
 export function Refit({ ship, controls, siege, scale=1 }: { ship:CombatShip; controls:Controls; siege:boolean; scale?:number }) {
+  const {copy, format}=useCombatText();
   const large = ship.category === 'combat' && ship.size === 'l';
   const inventory = ship.refit?.items.filter(({key}) => !!GEAR[key] && !GEAR[key]!.freightOnly);
   const upgrades = gearKeys(ship.upgrades);

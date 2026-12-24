@@ -1,8 +1,11 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
 /** @spec docs/BACKLOG.md#O5-5b | docs/OPTIONAL_SERVICES.md §5.4 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.39 | docs/MANUAL_PLAN.md §10.18 */
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
 /** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §4 | docs/DAT.md §14.9 | docs/DESIGN_SYSTEM_APP.md §14.24 | docs/MANUAL_PLAN.md §10.2 */
 /** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §1–3 | docs/GAME_BOOK.md §10/§18/§19.3 | docs/DESIGN_GUIDE.md §3.2/§5.1/§13 | docs/SCHEMA.md §076 | docs/DAT.md §14.8 | docs/DESIGN_SYSTEM_APP.md §14.23 | docs/MANUAL_PLAN.md §10.2 */
+import { useLanguage as usePanelLanguage } from '../i18n/session';
+import { colonyLabels } from '../i18n/colonyLabels';
 import {acceptsSurface} from '../plans/designs'
 import {FirstManifest} from './FirstManifest';
 import {isProgramme} from '@atg/shared'
@@ -23,7 +26,7 @@ import { enablesMachining } from './Machining';
 import { useMemo, useRef, useState } from 'react';
 import { Hammer, FlaskConical, TriangleAlert } from 'lucide-react';
 import {
-  BUILDINGS,MACHINING_STEPS,resolveCost,RESOURCES,CLIMATE_CRYSTAL,type ResourceId,
+  BUILDINGS,MACHINING_STEPS,resolveCost,CLIMATE_CRYSTAL,type ResourceId,
   discountedUnlockCost,
   TECH_NODES,
   type BuildingKey,
@@ -31,7 +34,9 @@ import {
   type TechNodeKey,
 } from '@atg/shared';
 import type { PlanetDetail } from '../api.js';
-import { t } from '../i18n/en.js';
+import {resourceName, type Language} from '../i18n/terms';
+import {term,titleTerm} from '../i18n/catalogue';
+import { textFor } from '../i18n/language';
 import '../styles/planet-panels.css';
 
 export type CardAction =
@@ -54,18 +59,18 @@ export interface CardState {
   cost: CostBundle;
 }
 
-function costChips(cost: CostBundle) {
+function costChips(cost: CostBundle, lang:Language) {
   return Object.entries(cost).map(([res, qty]) => (
     <span key={res} className="ls-cost-chip">
       {qty}
       <span>
-        {RESOURCES[res as ResourceId]?.name??res.replace(/_/g, ' ')}
+        {resourceName(lang,res)}
       </span>
     </span>
   ));
 }
 
-export function computeCardStates(planet: PlanetDetail): CardState[] {
+export function computeCardStates(planet: PlanetDetail,t = textFor('en')): CardState[] {
   const available = new Set(planet.tech.available);
   const unlocked = new Set(planet.tech.unlocked);
   const mask = new Set(planet.tech.maskAllowed);
@@ -140,7 +145,7 @@ function legalSurface(planet: PlanetDetail, key: BuildingKey) {
   return acceptsSurface(planet,key)
 }
 
-export function firstFreight(planet: PlanetDetail, cards=computeCardStates(planet)) {
+export function firstFreight(planet: PlanetDetail, cards=computeCardStates(planet),lang:Language='en') {
  const used=new Set(planet.buildings.flatMap(b=>b.tileIndex===null?[]:[b.tileIndex]));
  if(used.size>=planet.tiles)return [];
  return cards.filter(({key, status, unlocked, shortOnResearch})=>{
@@ -154,10 +159,10 @@ export function firstFreight(planet: PlanetDetail, cards=computeCardStates(plane
    const construction=resolveCost(BUILDINGS[id].placementCost,planet.climate);
    const materials=new Set([...Object.keys(research),...Object.keys(construction)] as ResourceId[]);
    const entries=[...materials].map(key=>({
-     key, label:RESOURCES[key]?.name??key.replace(/_/g,' '),
+     key, label:resourceName(lang,key),
      research:research[key]??0,placement:construction[key]??0,available:planet.stock[key]?.amount??0
    }));
-   return {id,printed,label:id[0]!.toUpperCase()+id.slice(1).replace(/_/g,' '),image:'/generated/models/building-'+id+'-1.webp',entries};
+   return {id,printed,label:titleTerm(lang,id),image:'/generated/models/building-'+id+'-1.webp',entries};
  }).sort((a,b)=>Number(b.id==='mine')-Number(a.id==='mine')||BUILDINGS[a.id].tier-BUILDINGS[b.id].tier);
 }
 
@@ -174,13 +179,15 @@ export function CardHand({
   selectedCard: BuildingKey | null;
   onAction: (a: CardAction) => void;
 }) {
+  const legends = colonyLabels[usePanelLanguage(lang)];
+  const t = textFor(lang);
   // A keyboard-raised card takes its full width so the neighbouring
   // spines remain reachable. Keep that width through pointerdown/up to
   // avoid moving a button out from under the pointer before the click.
   const [unfolded,spread]=useState<BuildingKey|null>(null);
   const pressing=useRef(false);
   const partial=enablesMachining(planet);
-  const cards = useMemo(() => computeCardStates(planet), [planet]);
+  const cards = useMemo(() => computeCardStates(planet,t), [planet,t]);
   // AO (directive responsable 2026-07-19) : la main est FILTRÉE — le
   // catalogue PRÉ-unlock (hors-ADN, masque, prérequis, unlock trop cher)
   // vit dans l'arbre « Technology DNA ». Mais toute carte DÉVERROUILLÉE
@@ -216,7 +223,7 @@ export function CardHand({
        onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))spread(null)}}
        >
       {hand.length === 0 && (
-        <FirstManifest objectives={firstFreight(planet,cards)} lang={lang} onResearch={onResearch} onFleet={onFleet}/>
+        <FirstManifest objectives={firstFreight(planet,cards,lang)} lang={lang} onResearch={onResearch} onFleet={onFleet}/>
       )}
       {hand.map((card, i) => {
         const def = BUILDINGS[card.key];
@@ -227,7 +234,7 @@ export function CardHand({
             key={card.key}
             title={card.reason ? `${card.reason} — ${def.effects}` : def.effects}
             tabIndex={0}
-            aria-label={card.key.replace(/_/g,' ')+' · '+card.status}
+            aria-label={term(lang,card.key)+' · '+term(lang,card.status)}
             data-plan={card.key}
             data-spread={unfolded===card.key || isSelected || undefined}
             onFocus={()=>{if(!pressing.current)spread(card.key)}}
@@ -258,23 +265,23 @@ export function CardHand({
           >
             <span className="ls-card-spine" aria-hidden="true">
               <img src={'/generated/models/building-'+card.key+'-1.webp'} width={48} height={48} alt="" draggable="false" />
-              <span>{card.key.replace(/_/g, ' ')}</span>
+              <span>{term(lang,card.key)}</span>
             </span>
             <div className="ls-card-body" data-bill={bill?true:undefined}>
               <strong className="ls-card-title">
-                {card.key.replace(/_/g, ' ')}
+                {term(lang,card.key)}
                 {def.politics && (
                   <span className="ls-card-politics">
-                    {t.archetypes[def.politics]} protocol
+                    {t.archetypes[def.politics]} {legends.protocol}
                   </span>
                 )}
               </strong>
               {bill?<div className="project-due">
                 {bill.lines.map(k=><div key={k}>
-                 <span>{k==='cores'&&bill.need[k]===1?'Colonizer':bill.labels[k]}</span>
-                 <b>{bill.need[k]===0?'Paid':bill.need[k]+(k==='cores'?'':' T')}</b>
+                 <span>{k==='cores'&&bill.need[k]===1?legends.colonizer:bill.labels[k]}</span>
+                 <b>{bill.need[k]===0?legends.paid:bill.need[k]+(k==='cores'?'':' T')}</b>
                 </div>)}
-              </div>:<div className="ls-card-costs">{costChips(resolveCost(card.cost,planet.climate))}</div>}
+              </div>:<div className="ls-card-costs">{costChips(resolveCost(card.cost,planet.climate),lang)}</div>}
             </div>
 
             <div className="ls-card-viewport" aria-hidden="true">
@@ -287,7 +294,7 @@ export function CardHand({
                 height={400}
               />
               <span className="ls-card-tier">
-                T{def.tier} · {partial&&card.status==='placeable'?MACHINING_STEPS+' payments':card.status}
+                T{def.tier} · {partial&&card.status==='placeable'?MACHINING_STEPS+` ${legends.payments}`:term(lang,card.status)}
               </span>
             </div>
 
@@ -298,7 +305,7 @@ export function CardHand({
                   className="ls-button ls-button--violet ls-button--block"
                   onClick={() => onAction({ kind: 'unlock', node: card.key })}
                 >
-                  <FlaskConical size={12} aria-hidden /> {isProgramme(card.key)?'Review funding':t.planet.unlockFirst}
+                  <FlaskConical size={12} aria-hidden /> {isProgramme(card.key)?legends.reviewFunding:t.planet.unlockFirst}
                 </button>
               )}
               {card.status === 'placeable' && (

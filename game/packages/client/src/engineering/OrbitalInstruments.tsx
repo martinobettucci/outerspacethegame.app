@@ -1,4 +1,7 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
+import { useLanguage as usePanelLanguage } from '../i18n/session';
+import { industryLabels } from '../i18n/industryLabels';
 import { motionSignal } from '../access/motionSignal';
 /** @spec docs/BACKLOG.md#O6-14 | docs/POP_V2_PLAN.md §BD.1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 k | docs/BALANCE_LOG.md Round 14 | docs/DESIGN_SYSTEM_APP.md §14.26 | docs/MANUAL_PLAN.md §10.4 */
 import { census } from './census';
@@ -133,6 +136,7 @@ export function YardDesk({
   open: () => void;
   deliver: () => void;
 }) {
+  const legends = industryLabels[usePanelLanguage()];
   const hull = world.orbital?.hull;
   const now = useClock(!!hull?.readyAt);
   if (!hull) return null;
@@ -150,10 +154,10 @@ export function YardDesk({
           ? 'The hull will stay here until you commission it.'
           : world.orbital?.cabins.issue;
   return (
-    <section className="orbital-works" aria-label="Orbital yard">
+    <section className="orbital-works" aria-label={legends.orbitalYard}>
       <div className="orbital-stamp">
         <span data-lit={!!hull.id} />
-        Hull assembly <b>{wait === null ? 'Funding' : wait > 0 ? remainingTime(wait) : 'Ready'}</b>
+        {legends.hullAssembly} <b>{wait === null ? legends.funding : wait > 0 ? remainingTime(wait) : legends.ready}</b>
       </div>
       <Instrument kind="hull" hull={hull} />
       {wait === null ? (
@@ -168,7 +172,7 @@ export function YardDesk({
                 min={0}
                 value={hull.paid[k]}
                 max={hull.total[k]}
-                aria-label={labels[k] + ' delivered'}
+                aria-label={labels[k] + ` ${legends.delivered}`}
               />
             </div>
           ))}
@@ -178,24 +182,24 @@ export function YardDesk({
           <progress
             value={chronometer(hull.startedAt, hull.readyAt, now)}
             max={1}
-            aria-label="Assembly progress"
+            aria-label={legends.assemblyProgress}
           />
           <span>
-            {wait > 0 ? 'Ready' : 'Completed'} · {new Date(hull.readyAt!).toLocaleString('en-GB')}
+            {wait > 0 ? legends.ready : legends.completed} · {new Date(hull.readyAt!).toLocaleString('en-GB')}
           </span>
         </div>
       )}
       {help && <p>{help}</p>}
       {wait === null ? (
         <>
-          <p>{HABITAT.buildingDays} game days of assembly after full payment.</p>
+          <p>{HABITAT.buildingDays} {legends.gameDaysOfAssemblyAfter}</p>
           <button
             type="button"
             className="project-btn"
             disabled={!live || !permit || blocked}
             onClick={deliver}
           >
-            {CIVIL_LINES.some((k) => payable[k]) ? 'Deliver materials' : 'Inspect bill'}
+            {CIVIL_LINES.some((k) => payable[k]) ? legends.deliverMaterials : legends.inspectBill}
           </button>
         </>
       ) : (
@@ -205,7 +209,7 @@ export function YardDesk({
           disabled={!live || !permit || wait > 0}
           onClick={open}
         >
-          Prepare deployment
+          {legends.prepareDeployment}
         </button>
       )}
     </section>

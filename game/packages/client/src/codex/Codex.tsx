@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3-2 | O3.2d | docs/BOURSE.md §§1–6, 9 | docs/BROADCAST.md §7 | docs/DESIGN_SYSTEM_APP.md §§8, 14.21 | docs/MANUAL_PLAN.md §§2, 5 */
 /** @spec docs/BACKLOG.md#O1-36 | docs/OVERHAUL.md §O1.36 | docs/DESIGN_SYSTEM_APP.md §14.50 | docs/MANUAL_PLAN.md §1/6/10.28 */
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
@@ -223,7 +224,7 @@ export function Codex({
                       <span className="ls-codex-nav__icon" aria-hidden="true">
                         H
                       </span>
-                      {c.watch}
+                      {fr ? 'Formation · École de pilotage' : c.watch}
                     </button>
                     <p
                       id="watch-instructions"
@@ -234,7 +235,7 @@ export function Codex({
                         color: 'var(--text-secondary)',
                       }}
                     >
-                      {c.watchHelp}
+                      {fr ? 'Ouvrez la formation avec H. Tournez le sélecteur avec la souris ou les flèches. Le choix de langue vaut aussi pour les postes de la passerelle et le téléviseur. Pour le modifier, appuyez sur I depuis la passerelle. Chaque pilote conserve sa progression sur cet appareil. Vous gardez la main sur les ordres. Échap ferme le manuel.' : c.watchHelp}
                     </p>
                   </>
                 )}

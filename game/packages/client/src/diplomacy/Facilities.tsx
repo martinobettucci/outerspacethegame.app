@@ -1,4 +1,7 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §1–§6 | docs/DESIGN_GUIDE.md §4/§6/§15 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6 | docs/MANUAL_PLAN.md §5. */
+import { useLanguage as usePanelLanguage } from '../i18n/session';
+import { diplomacyLabels } from '../i18n/diplomacyLabels';
 import { useState, type FormEvent } from 'react';
 import { Anchor, Building, LockKeyhole, Orbit, Warehouse, Wrench } from 'lucide-react';
 import {
@@ -23,6 +26,7 @@ const repairs: Record<WorkshopMode, string> = {
 };
 
 function PortEditor({ port, bodyId }: { port: Port; bodyId: string }) {
+  const legends = diplomacyLabels[usePanelLanguage()];
   const { busy, issue } = useCouncil();
   const [mode, setMode] = useState(port.mode);
   const [own, setOwn] = useState(port.selfReserved);
@@ -44,70 +48,71 @@ function PortEditor({ port, bodyId }: { port: Port; bodyId: string }) {
   return (
     <form className="dip-stack dip-block" onSubmit={submit}>
       <div className="dip-receipt">
-        <h3 className="dip-eyebrow"><Anchor size={15} aria-hidden /> Spaceport L{port.level}
-          {port.tile !== null && ` · Tile ${port.tile + 1}`}</h3>
+        <h3 className="dip-eyebrow"><Anchor size={15} aria-hidden /> {legends.spaceportL}{port.level}
+          {port.tile !== null && ` ${legends.tile} ${port.tile + 1}`}</h3>
         <span className="dip-mono">{docks.s} S · {docks.m} M · {docks.l} L</span>
       </div>
       <label className="dip-field">
-        <span>Landing policy</span>
+        <span>{legends.landingPolicy}</span>
         <select value={mode} onChange={(e) => setMode(e.target.value as LandingMode)}>
           {LANDING_MODES.map((key) => <option key={key} value={key}>{policies[key]}</option>)}
         </select>
       </label>
       <div className="dip-fields dip-fields--port">
         <label className="dip-field">
-          <span>Owner reserve</span>
+          <span>{legends.ownerReserve}</span>
           <select value={own} onChange={(e) => setOwn(Number(e.target.value))}>
             {Array.from({ length: DOCK_RESERVED_SELF_MAX + 1 }, (_v, n) =>
               <option key={n} value={n}>{n}</option>)}
           </select>
         </label>
         <label className="dip-field">
-          <span>Ally reserve</span>
+          <span>{legends.allyReserve}</span>
           <select value={allies} onChange={(e) => setAllies(Number(e.target.value))}>
             {Array.from({ length: DOCK_RESERVED_SELF_MAX + 1 }, (_v, n) =>
               <option key={n} value={n}>{n}</option>)}
           </select>
         </label>
         <label className="dip-field">
-          <span>Stay in game hours</span>
+          <span>{legends.stayInGameHours}</span>
           <input type="number" step={1} min={DOCK_DWELL_HOURS_MIN} max={DOCK_DWELL_HOURS_MAX}
             value={stay} required onChange={(e) => setStay(e.target.value)} />
         </label>
       </div>
-      {free < 0 ? <p className="dip-warning">The two reserves exceed this port’s {port.level * 2} docks.</p> :
-        <p>{free} unreserved · Smallest docks are held first. Owners can use every available berth.
-          Guests with docking clamps can stay longer.</p>}
+      {free < 0 ? <p className="dip-warning">{legends.theTwoReservesExceedThis} {port.level * 2} {legends.docks}</p> :
+        <p>{free} {legends.unreservedSmallestDocksAreHeld}</p>}
       <div className="dip-actions">
         <button type="submit" className="dip-button" data-tone="primary"
-          disabled={!valid || !changed || busy}>Save port</button>
+          disabled={!valid || !changed || busy}>{legends.savePort}</button>
       </div>
     </form>
   );
 }
 
 function WarehouseEditor({ room, bodyId, parking }: { room: Storage; bodyId: string; parking: boolean }) {
+  const legends = diplomacyLabels[usePanelLanguage()];
   const { busy, issue } = useCouncil();
   return (
     <div className="dip-receipt">
       <span className="dip-line"><Warehouse size={16} aria-hidden />
         <span className="dip-contact">
-          <strong>Warehouse L{room.level}{room.tile !== null && ` · Tile ${room.tile + 1}`}</strong>
-          <span>{room.accepts ? parking ? 'Accepts allied vehicles' : 'Ready when guest parking opens' :
-            'Owner storage only'}</span>
+          <strong>{legends.warehouseL}{room.level}{room.tile !== null && ` ${legends.tile} ${room.tile + 1}`}</strong>
+          <span>{room.accepts ? parking ? legends.acceptsAlliedVehicles : legends.readyWhenGuestParkingOpens :
+            legends.ownerStorageOnly}</span>
         </span>
       </span>
       <button type="button" className="dip-button" aria-pressed={room.accepts} disabled={busy}
         onClick={() => void issue({ kind: 'access', bodyId,
           order: { kind: 'warehouse', id: room.id, accepts: !room.accepts } },
           room.accepts ? 'Warehouse closed to new guests.' : 'Warehouse opted in to guest parking.')}>
-        {room.accepts ? 'Stop accepting' : 'Accept guests'}
+        {room.accepts ? legends.stopAccepting : legends.acceptGuests}
       </button>
     </div>
   );
 }
 
 function PolicyEditor({ world }: { world: AccessDossier }) {
+  const legends = diplomacyLabels[usePanelLanguage()];
   const { busy, issue } = useCouncil();
   const [parking, setParking] = useState(world.parking);
   const [garrison, setGarrison] = useState(world.garrison);
@@ -126,64 +131,63 @@ function PolicyEditor({ world }: { world: AccessDossier }) {
   }
   return (
     <form className="dip-stack dip-block" onSubmit={save}>
-      <h3 className="dip-eyebrow"><Wrench size={15} aria-hidden /> Guest services</h3>
+      <h3 className="dip-eyebrow"><Wrench size={15} aria-hidden /> {legends.guestServices}</h3>
       <Switch label="Allied parking" checked={parking} onChange={setParking}
         detail="Enable this and at least one warehouse. Guests can retrieve only their own vehicles." />
       <Switch label="Allied garrison" checked={garrison} onChange={setGarrison}
         detail="Allies can deploy units here. You supply upkeep and slots. They retain command." />
       <label className="dip-field">
-        <span>Workshop repairs{world.workshop > 0 && ` · L${world.workshop}`}</span>
+        <span>{legends.workshopRepairs}{world.workshop > 0 && ` · L${world.workshop}`}</span>
         <select value={repair} onChange={(e) => setRepair(e.target.value as WorkshopMode)}>
           {WORKSHOP_MODES.map((key) => <option key={key} value={key}>{repairs[key]}</option>)}
         </select>
-        <small>{world.workshop ? 'Your stock funds repairs for eligible docked ships.' :
-          'An active workshop is needed before repairs begin.'}</small>
+        <small>{world.workshop ? legends.yourStockFundsRepairsFor :
+          legends.anActiveWorkshopIsNeeded}</small>
       </label>
       <div className="dip-actions">
         <button type="submit" disabled={busy || !changed}
-          className="dip-button" data-tone="primary">Save guest services</button>
+          className="dip-button" data-tone="primary">{legends.saveGuestServices}</button>
       </div>
     </form>
   );
 }
 
 export function Facilities({ world }: { world: AccessDossier }) {
+  const legends = diplomacyLabels[usePanelLanguage()];
   const { setView } = useAppState();
   return (
     <>
       {world.sanctuary && <p className="dip-warning">
-        Sanctuary active. Every visiting combat ship needs individual clearance to land.
-        Hovering ships are outside the truce.
+        {legends.sanctuaryActiveEveryVisitingCombat}
       </p>}
       {world.archetypes.includes('diplomatic') && <p>
-        Neutral ground admits cargo and civil ships without prior contact at an active port.
-        Individual bans and wars still apply.
+        {legends.neutralGroundAdmitsCargoAnd}
       </p>}
       {world.ports.map((p) =>
         <PortEditor key={JSON.stringify(p)} port={p} bodyId={world.id} />)}
       {!world.ports.length && <div className="dip-receipt">
-        <p>No active spaceport. Build one to receive ordinary visitors.</p>
+        <p>{legends.noActiveSpaceportBuildOne}</p>
         <button type="button" className="dip-button" onClick={() => setView({ kind: 'planet', planetId: world.id })}>
-          <Building size={15} aria-hidden /> View colony
+          <Building size={15} aria-hidden /> {legends.viewColony}
         </button>
       </div>}
       {world.ports.length > 1 && <p className="dip-note">
-        The most permissive rule and longest stay across active ports apply.
+        {legends.theMostPermissiveRuleAnd}
       </p>}
       <PolicyEditor key={[world.id, world.parking, world.garrison, world.repairs].join('/')} world={world} />
       <section className="dip-stack">
-        <h3 className="dip-eyebrow"><Warehouse size={16} aria-hidden /> Guest storage</h3>
-        <p>Enable each warehouse separately. Guest vehicles need an exact size match
-          and never occupy the free planetary buffer.</p>
+        <h3 className="dip-eyebrow"><Warehouse size={16} aria-hidden /> {legends.guestStorage}</h3>
+        <p>{legends.enableEachWarehouseSeparatelyGuest}</p>
         {world.warehouses.map((w) =>
           <WarehouseEditor key={w.id} room={w} parking={world.parking} bodyId={world.id} />)}
-        {!world.warehouses.length && <p className="dip-note">No active warehouses at this colony.</p>}
+        {!world.warehouses.length && <p className="dip-note">{legends.noActiveWarehousesAtThis}</p>}
       </section>
     </>
   );
 }
 
 function GateEditor({ gate, bodyId }: { gate: Gate; bodyId: string }) {
+  const legends = diplomacyLabels[usePanelLanguage()];
   const { busy, issue, channels, allowance } = useCouncil();
   const [privateRoute, setPrivate] = useState(gate.private);
   const [selected, setSelected] = useState(gate.allowed);
@@ -208,14 +212,14 @@ function GateEditor({ gate, bodyId }: { gate: Gate; bodyId: string }) {
   }
   return (
     <form className="dip-stack dip-block" onSubmit={save}>
-      <h3 className="dip-eyebrow"><Orbit size={16} aria-hidden /> Route to {gate.name}</h3>
+      <h3 className="dip-eyebrow"><Orbit size={16} aria-hidden /> {legends.routeTo} {gate.name}</h3>
       <Switch label="Private route" checked={privateRoute} onChange={setPrivate}
         detail="Both endpoint owners keep access. Private passes do not waive tolls." />
       {privateRoute && <>
-        <h4>Named passes · {selected.length}</h4>
-        {!selected.length && <p className="dip-warning">With no passes, only the two endpoint owners can cross.</p>}
+        <h4>{legends.namedPasses} {selected.length}</h4>
+        {!selected.length && <p className="dip-warning">{legends.withNoPassesOnlyThe}</p>}
         {channels.length > 8 &&
-          <input type="search" aria-label="Filter contacts" value={query} placeholder="Filter contacts"
+          <input type="search" aria-label={legends.filterContacts} value={query} placeholder={legends.filterContacts}
             onChange={(e) => setQuery(e.target.value)} />}
         <div className="dip-checks">
           {channels.filter((c) => c.withName.toLowerCase().includes(query.toLowerCase().trim())).map((c) => (
@@ -224,15 +228,15 @@ function GateEditor({ gate, bodyId }: { gate: Gate; bodyId: string }) {
                 ? [...prev, c.withId] : prev.filter((id) => id !== c.withId))} />
           ))}
         </div>
-        {!channels.length && <p>Open a channel with a contact to grant a pass.</p>}
+        {!channels.length && <p>{legends.openAChannelWithA}</p>}
         <p className={full ? 'dip-warning' : 'dip-note'}>
-          {after}/{allowance.maxShares} standing grant slots after saving.
-          {full && ' Free slots before adding more contacts.'}
+          {after}/{allowance.maxShares} {legends.standingGrantSlotsAfterSaving}
+          {full && ` ${legends.freeSlotsBeforeAddingMore}`}
         </p>
       </>}
       <div className="dip-actions">
         <button type="submit" className="dip-button" data-tone="primary" disabled={busy || !changed || full}>
-          Save route
+          {legends.saveRoute}
         </button>
       </div>
     </form>
@@ -240,17 +244,17 @@ function GateEditor({ gate, bodyId }: { gate: Gate; bodyId: string }) {
 }
 
 export function Gates({ world }: { world: AccessDossier }) {
+  const legends = diplomacyLabels[usePanelLanguage()];
   const { setView } = useAppState();
   if (!world.gates.length) return (
-    <Empty icon={LockKeyhole} title="No routes to manage" action="Visit colony"
+    <Empty icon={LockKeyhole} title={legends.noRoutesToManage} action="Visit colony"
       onAction={() => setView({ kind: 'planet', planetId: world.id })}>
-      Build at a stargate yard to connect two worlds. The route owner controls passes and tolls.
+      {legends.buildAtAStargateYard}
     </Empty>
   );
   return (
     <>
-      <p>Each private pass uses one standing grant slot. Blacklists and wars still close access for visiting ships.
-        Change tolls at the gate yard.</p>
+      <p>{legends.eachPrivatePassUsesOne}</p>
       {world.gates.map((gate) => <GateEditor key={JSON.stringify(gate)} gate={gate} bodyId={world.id} />)}
     </>
   );

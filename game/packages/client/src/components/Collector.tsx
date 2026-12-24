@@ -1,4 +1,7 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O2-20 | docs/FLIGHT.md §18 | docs/GAME_BOOK.md §21/§22 | docs/ANIMATION.md §5 | docs/DESIGN_SYSTEM_APP.md §14.35 | docs/DAT.md §14.17 | docs/MANUAL_PLAN.md §10.14 | docs/AUDIO_PLAN.md §10 */
+import { useLanguage as usePanelLanguage } from '../i18n/session';
+import { fleetLabels } from '../i18n/fleetLabels';
 import { useRef, useState } from 'react';
 import { Sun } from 'lucide-react';
 import {
@@ -10,7 +13,7 @@ import {
   totalFuelUnits,
 } from '@atg/shared';
 import { api, type ApiError, type ShipView, type GalaxyBody } from '../api';
-import { t } from '../i18n/en';
+import { useText } from '../i18n/language';
 import { Display } from './RecoveryWatch';
 import { drawFlux } from './harvestTrace';
 import './solarApproach.css';
@@ -35,6 +38,8 @@ export function collectorTarget(s: ShipView, chart: GalaxyBody[]) {
 }
 
 export function Collector({ ship: s, bodies, refresh, notice }: Props) {
+  const legends = fleetLabels[usePanelLanguage()];
+  const t = useText();
   const [pending, setPending] = useState(false);
   const lock = useRef(false);
   const collecting = !!s.harvestingStarId;
@@ -77,11 +82,11 @@ export function Collector({ ship: s, bodies, refresh, notice }: Props) {
     }
   }
   return (
-    <section className="flux-panel" aria-label="Stellar collector">
+    <section className="flux-panel" aria-label={legends.stellarCollector}>
       <div>
-        <b>{collecting ? 'INTAKE' : 'STANDBY'}</b>
+        <b>{collecting ? legends.intake : legends.standby}</b>
         <span>
-          {star?.name ?? 'No signal'}
+          {star?.name ?? legends.noSignal}
           {target ? ' · ' + target.d.toFixed(2) + ' pc' : ''}
         </span>
       </div>
@@ -102,22 +107,22 @@ export function Collector({ ship: s, bodies, refresh, notice }: Props) {
       />
       <div>
         <span>
-          Tank {level.toFixed(2)} / {capacity} u
+          {legends.tank} {level.toFixed(2)} / {capacity} u
         </span>
         <b>
-          {collecting ? '' : 'Ready '}
+          {collecting ? '' : `${legends.ready} `}
           {rate > 0 ? '+' : ''}
           {rate.toFixed(1)} u/d
         </b>
       </div>
       <div>
         <span>
-          {collecting ? 'Hull wear' : 'Rig heat'}{' '}
-          {collecting ? s.hull.wearPerDay.toFixed(1) : heat?.toFixed(1)} HP/d
+          {collecting ? legends.hullWear : legends.rigHeat}{' '}
+          {collecting ? s.hull.wearPerDay.toFixed(1) : heat?.toFixed(1)} {legends.hpD}
         </span>
-        {star?.flaring && <strong>FLARE</strong>}
+        {star?.flaring && <strong>{legends.flare}</strong>}
       </div>
-      {star?.flaring && <small>Leave the blast radius to survive.</small>}
+      {star?.flaring && <small>{legends.leaveTheBlastRadiusTo}</small>}
       <button
         type="button"
         className={'chart-key' + (collecting ? '' : ' chart-key--hot')}
@@ -126,11 +131,11 @@ export function Collector({ ship: s, bodies, refresh, notice }: Props) {
       >
         <Sun size={14} aria-hidden />{' '}
         {pending
-          ? 'Transmitting…'
+          ? legends.transmitting
           : blocked ||
             (collecting
               ? t.galaxy.harvestStop
-              : t.galaxy.harvest + ' ' + star?.name + ' (+' + rate.toFixed(1) + ' u/day)')}
+              : t.galaxy.harvest + ' ' + star?.name + ' (+' + rate.toFixed(1) + ` ${legends.uDay}`)}
       </button>
     </section>
   );

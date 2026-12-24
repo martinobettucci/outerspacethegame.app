@@ -1,4 +1,7 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O2-22 | docs/FLIGHT.md §19.1 | docs/GAME_BOOK.md §8/22/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/ANIMATION.md §5.2 | docs/DESIGN_SYSTEM_APP.md §14.37 | docs/MANUAL_PLAN.md §10.16 */
+import { useLanguage as usePanelLanguage } from '../i18n/session';
+import { colonyLabels } from '../i18n/colonyLabels';
 import { returnGauge, MANOEUVRE_HOURS } from './returnGauge';
 /** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
 import { useEffect, useRef, useState } from 'react';
@@ -51,6 +54,7 @@ function mass(t: number) {
 }
 
 export function NoxStation({ ship: s, refresh, notice, bodies }: Props) {
+  const legends = colonyLabels[usePanelLanguage()];
   const { kg, blocked, rate } = winchOptions(s);
   const [desired, set] = useState(Math.min(kg, NOX_PULL_T * 1000));
   const [pending, setPending] = useState(false);
@@ -106,10 +110,10 @@ export function NoxStation({ ship: s, refresh, notice, bodies }: Props) {
     }
   }
   return (
-    <section className="nox-console" aria-label="Nox extraction">
+    <section className="nox-console" aria-label={legends.noxExtraction}>
       <header>
         <span>
-          <Indicator on={!!work} /> Nox winch
+          <Indicator on={!!work} /> {legends.noxWinch}
         </span>
         <strong>{source?.name ?? 'Station'}</strong>
       </header>
@@ -130,9 +134,9 @@ export function NoxStation({ ship: s, refresh, notice, bodies }: Props) {
         />
       )}
       <div className="nox-line">
-        <span>In hold</span>
+        <span>{legends.inHold}</span>
         <b>{mass(s.cargo[NOX_MATERIAL] ?? 0)}</b>
-        <span>Free</span>
+        <span>{legends.free}</span>
         <b>{mass(kg / 1000)}</b>
       </div>
       <div className="nox-line">
@@ -140,7 +144,7 @@ export function NoxStation({ ship: s, refresh, notice, bodies }: Props) {
           {mass(NOX_PULL_T)} / {NOX_PULL_HOURS} h
         </span>
         <b data-alert={!s.shields.radio}>
-          {s.shields.radio ? 'Radio shield online' : 'Toxic wear −' + Number(rate.toFixed(2)) + ' HP/d'}
+          {s.shields.radio ? legends.radioShieldOnline : legends.toxicWear + Number(rate.toFixed(2)) + ` ${legends.hpD}`}
         </b>
       </div>
       {!work && blocked ? (
@@ -150,21 +154,21 @@ export function NoxStation({ ship: s, refresh, notice, bodies }: Props) {
           {work ? (
             <div className="nox-strip">
               <strong>
-                Recovered {mass(received)} of {mass(target)}
+                {legends.recovered} {mass(received)} {legends.of} {mass(target)}
               </strong>
               <span>
                 {follow
-                  ? 'Settling pull…'
-                  : 'Next pull in ' + formatWallTime(work.due - now) + ' · wall time'}
+                  ? legends.settlingPull
+                  : `${legends.nextPullIn} ` + formatWallTime(work.due - now) + ` ${legends.wallTime}`}
               </span>
-              <progress max={1} value={winchProgress(work, now)} aria-label="Current pull" />
+              <progress max={1} value={winchProgress(work, now)} aria-label={legends.currentPull} />
             </div>
           ) : (
             <>
               <div className="nox-line">
-                <span>Order mass</span>
+                <span>{legends.orderMass}</span>
                 <b>{mass(target)}</b>
-                <span>{NOX_PULL_HOURS * Math.ceil(target / NOX_PULL_T)} game h</span>
+                <span>{NOX_PULL_HOURS * Math.ceil(target / NOX_PULL_T)} {legends.gameH}</span>
               </div>
               {kg > 1 && (
                 <Analog
@@ -185,22 +189,22 @@ export function NoxStation({ ship: s, refresh, notice, bodies }: Props) {
                   disabled={pending}
                   onClick={() => set(Math.min(kg, NOX_PULL_T * 1000))}
                 >
-                  One pull
+                  {legends.onePull}
                 </button>
                 <button type="button" disabled={pending} onClick={() => set(kg)}>
-                  Fill hold
+                  {legends.fillHold}
                 </button>
               </div>
             </>
           )}
           {gauge ? (
-            <section className="nox-caliper" aria-label="Loaded return" data-safe={gauge.predicted.ready}>
+            <section className="nox-caliper" aria-label={legends.loadedReturn} data-safe={gauge.predicted.ready}>
               <div className="nox-line">
-                <b>Home · {gauge.name}</b>
+                <b>{legends.home} {gauge.name}</b>
                 <span>{gauge.pc.toFixed(2)} pc</span>
               </div>
               <div className="nox-line">
-                <span>{gauge.predicted.ready ? 'After arrival' : 'Shortfall'}</span>
+                <span>{gauge.predicted.ready ? legends.afterArrival : legends.shortfall}</span>
                 <strong>
                   {signed(gauge.predicted.fuel)} u
                   {gauge.predicted.life !== null && ' · ' + signed(gauge.predicted.life) + ' d'}
@@ -208,25 +212,25 @@ export function NoxStation({ ship: s, refresh, notice, bodies }: Props) {
               </div>
               {!work && gauge.maxKg !== null && (
                 <button type="button" disabled={pending || !gauge.maxKg} onClick={() => set(gauge.maxKg!)}>
-                  {gauge.maxKg ? 'Return limit · ' + mass(gauge.maxKg) : 'No load with reserve'}
+                  {gauge.maxKg ? `${legends.returnLimit} ` + mass(gauge.maxKg) : legends.noLoadWithReserve}
                 </button>
               )}
               <p>
                 {work
-                  ? 'Current order · normal thrust.'
-                  : 'Limit leaves ' + MANOEUVRE_HOURS + ' h in orbit. No berth reserved.'}
+                  ? legends.currentOrderNormalThrust
+                  : `${legends.limitLeaves} ` + MANOEUVRE_HOURS + ` ${legends.hInOrbitNoBerth}`}
               </p>
             </section>
           ) : (
-            <p>No stationary home in range of this chart. Plan a supply stop.</p>
+            <p>{legends.noStationaryHomeInRange}</p>
           )}
           <button type="button" className="nox-handle" onClick={() => void send()} disabled={pending}>
-            {pending ? 'Transmitting…' : work ? 'Raise winch' : 'Lower winch'}
+            {pending ? legends.transmitting : work ? legends.raiseWinch : legends.lowerWinch}
           </button>
           <p>
             {work
-              ? 'Stopping loses the unfinished pull. Recovered Nox stays aboard.'
-              : 'Every pull takes the full cycle. Allow fuel for the return with a heavier hold.'}
+              ? legends.stoppingLosesTheUnfinishedPull
+              : legends.everyPullTakesTheFull}
           </p>
         </>
       )}

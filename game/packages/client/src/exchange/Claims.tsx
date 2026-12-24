@@ -1,10 +1,12 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1–§6 | docs/DESIGN_GUIDE.md §6, §11, §18 | docs/DESIGN_SYSTEM.md §6–§9 | docs/DESIGN_SYSTEM_APP.md §5, §5.1, §7–§9, §14 | docs/MANUAL_PLAN.md §5–§6 */
 import { useState } from 'react';
 import { CircleDollarSign, Coins, PackageCheck, ReceiptText } from 'lucide-react';
 import type { ExchangeClaim, ExchangeParcel, ExchangePort, ExchangePosition, ExchangeShip } from '@atg/shared';
 import { Balance, ChoiceBar, Details, Empty, Form, Heading, Parcel, Quantity } from './controls';
-import { cargoProblem, date, number, packAfter, post, pretty, tonnes, useDesk, type ClaimPanel, type ReviewRow } from './desk';
-import { exchangeText as t } from './en';
+import { usePortText } from './portText';
+import {packAfter,post,useDesk,type ClaimPanel,type ReviewRow} from './desk';
+
 import { Reserves, Withdrawal } from './Liquidity';
 
 function collectable(claim: ExchangeClaim, amount?: number): ExchangeParcel {
@@ -20,7 +22,7 @@ interface Destination {
   body?: ExchangePort;
 }
 
-function destinations(claim: ExchangeClaim, ports: ExchangePort[]): Destination[] {
+function destinations({exchangeText: t}: ReturnType<typeof usePortText>, claim: ExchangeClaim, ports: ExchangePort[]): Destination[] {
   const at = ports.find((p) => p.id === claim.bodyId);
   const local = at?.own ? [at] : [];
   const homes = claim.annihilated ? ports.filter((p) => p.own && p.id !== claim.bodyId) : local;
@@ -33,6 +35,7 @@ function destinations(claim: ExchangeClaim, ports: ExchangePort[]): Destination[
 }
 
 function ClaimForm({ claim, choices }: { claim: ExchangeClaim; choices: Destination[] }) {
+  const {exchangeText: t, cargoProblem, tonnes}=usePortText();
   const { ship, review } = useDesk();
   const [address, setAddress] = useState(choices.find((c) => c.body || c.ship?.id === ship?.id)?.key ?? choices[0]!.key);
   const target = choices.find((c) => c.key === address)!;
@@ -78,8 +81,9 @@ function ClaimForm({ claim, choices }: { claim: ExchangeClaim; choices: Destinat
 }
 
 function ClaimCard({ claim }: { claim: ExchangeClaim }) {
+  const messages=usePortText(); const {exchangeText: t, pretty, date}=messages;
   const { board, port, open, visit } = useDesk();
-  const where = destinations(claim, board.ports);
+  const where = destinations(messages, claim, board.ports);
   return <article className="ex-card">
     <div className="ex-between">
       <span className="ex-kicker">{t.claimTypes[claim.reason] ?? pretty(claim.reason)}</span>
@@ -101,6 +105,7 @@ function ClaimCard({ claim }: { claim: ExchangeClaim }) {
 }
 
 function ProviderCard({ position: p }: { position: ExchangePosition }) {
+  const {exchangeText: t, number}=usePortText();
   const { open } = useDesk();
   return <article className="ex-card">
     <div className="ex-between">
@@ -122,6 +127,7 @@ function ProviderCard({ position: p }: { position: ExchangePosition }) {
 }
 
 export function Claims({ panel }: { panel: ClaimPanel }) {
+  const {exchangeText: t}=usePortText();
   const { board, claims, trade, sales } = useDesk();
   const parcels = board.claims;
   const holdings = board.positions;

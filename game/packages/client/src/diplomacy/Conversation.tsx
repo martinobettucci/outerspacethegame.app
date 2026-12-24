@@ -1,9 +1,12 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §1–§6 | docs/DESIGN_GUIDE.md §4/§6/§15 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6 | docs/MANUAL_PLAN.md §5. */
+import { useLanguage as usePanelLanguage } from '../i18n/session';
+import { diplomacyLabels } from '../i18n/diplomacyLabels';
 import { useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { ArrowDown, MessagesSquare, Radio, Send } from 'lucide-react';
 import { MESSAGE_HISTORY, MESSAGE_MAX_CHARS, type Transmission } from '@atg/shared';
 import { api } from '../api.js';
-import { t } from '../i18n/en.js';
+import { useText } from '../i18n/language';
 import { date, useCouncil, useFeed } from './orders.js';
 import { Delayed, Waiting } from './Pieces.js';
 
@@ -18,6 +21,8 @@ interface Props {
 /** One transcript at a time. Never reuse the previous room's messages
  * while loading. Drafts are keyed by destination and disappear on exit. */
 export function Conversation({ id, type, title, subtitle, controls }: Props) {
+  const legends = diplomacyLabels[usePanelLanguage()];
+  const t = useText();
   const { issue, run, busy, drafts } = useCouncil();
   const path = type === 'channel' ? `/channels/${id}/messages` : `/diplomacy/history/${id}`;
   const { data, error, retry } = useFeed<{ messages: Transmission[] }>(path, 3_000);
@@ -84,7 +89,7 @@ export function Conversation({ id, type, title, subtitle, controls }: Props) {
           <span className="message-stage__beam" />
         </div>
         {!data ? <Waiting error={error} retry={retry} label="Receiving messages" /> :
-          <div className="message-list" role="log" tabIndex={0} aria-label="Message history"
+          <div className="message-list" role="log" tabIndex={0} aria-label={legends.messageHistory}
             aria-live="polite" aria-relevant="additions" ref={history}
             onScroll={(event) => {
               const list = event.currentTarget;
@@ -94,17 +99,17 @@ export function Conversation({ id, type, title, subtitle, controls }: Props) {
             {data.messages.length === 0 && (
               <div className="dip-transmit-first">
                 <Radio size={24} aria-hidden />
-                <p>{type === 'channel' ? 'Contact established. Send the first message.' :
-                  'The room is open. Only participants can read this conversation.'}</p>
+                <p>{type === 'channel' ? legends.contactEstablishedSendTheFirst :
+                  legends.theRoomIsOpenOnly}</p>
               </div>
             )}
             {data.messages.length >= MESSAGE_HISTORY &&
-              <p className="dip-note">Latest {MESSAGE_HISTORY} messages</p>}
+              <p className="dip-note">{legends.latest} {MESSAGE_HISTORY} messages</p>}
             {data.messages.map((m) => (
               <article key={m.id}
                 className={`message-bubble ${m.mine ? 'message-bubble--mine' : 'message-bubble--theirs'}`}>
                 <header className="dip-bubble-head">
-                  <strong>{m.mine ? 'You' : m.authorName}</strong>
+                  <strong>{m.mine ? legends.you : m.authorName}</strong>
                   <time dateTime={m.createdAt}>{date(m.createdAt)}</time>
                 </header>
                 <span dir="auto">{m.body}</span>
@@ -113,7 +118,7 @@ export function Conversation({ id, type, title, subtitle, controls }: Props) {
           </div>}
         {unread && (
           <button type="button" className="dip-button dip-jump" data-tone="primary" onClick={jumpToLatest}>
-            <ArrowDown size={16} aria-hidden /> New messages
+            <ArrowDown size={16} aria-hidden /> {legends.newMessages}
           </button>
         )}
       </div>
@@ -134,7 +139,7 @@ export function Conversation({ id, type, title, subtitle, controls }: Props) {
           <Send size={16} aria-hidden /> {t.comms.send}
         </button>
         <div className="dip-compose-tip" id="dip-compose-keys">
-          <span>Enter to send · Shift + Enter for a new line</span>
+          <span>{legends.enterToSendShiftEnter}</span>
           <span>{draft.length}/{MESSAGE_MAX_CHARS}</span>
         </div>
       </form>

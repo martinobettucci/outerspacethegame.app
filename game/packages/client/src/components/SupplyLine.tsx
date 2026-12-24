@@ -1,5 +1,8 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §9 | docs/DESIGN_GUIDE.md §18 | docs/MANUAL_PLAN.md §6 */
 /** @spec docs/BACKLOG.md#O3 | docs/BACKLOG.md#O4 | docs/DIPLOMACY.md §1–7 | docs/EXCHANGE.md §1–8 | docs/COMBAT.md §1–8 */
+import { useLanguage as usePanelLanguage } from '../i18n/session';
+import { fleetLabels } from '../i18n/fleetLabels';
 import { projectedBalance, TransferAdvice } from '../exchange/TransferAdvice';
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
 /** @spec docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.3–§14.5 | docs/OVERHAUL.md §O1 | docs/ASSET_PIPELINE.md §10 | docs/MANUAL_PLAN.md §10 */
@@ -51,6 +54,7 @@ function QuantityControl({
   setAmount: (s: string) => void;
   title: string;
 }) {
+  const legends = fleetLabels[usePanelLanguage()];
   const max = lower(Math.max(0, limit));
   const tons = Number(amount);
   const step = Math.max(0.000001, 10 ** Math.floor(Math.log10(Math.max(0.000001, max) / 40)));
@@ -77,7 +81,7 @@ function QuantityControl({
         onChange={(e) => setAmount(e.target.value)}
       />
       <button type="button" disabled={busy || !max} onClick={() => setAmount(precise(max))}>
-        Fit {precise(max)} T
+        {legends.fit} {precise(max)} T
       </button>
     </div>
   );
@@ -109,6 +113,7 @@ function Receiving({ gauge, tons }: { gauge: Receivable; tons: number }) {
 }
 
 export function SupplyLine({ ship, fleet, refresh, feedback }: Completion & { fleet: ShipView[] }) {
+  const legends = fleetLabels[usePanelLanguage()];
   const [recipient, to] = useState(ship.id);
   const [selected, choose] = useState<ResourceId>();
   const [amount, adjust] = useState('1');
@@ -130,9 +135,9 @@ export function SupplyLine({ ship, fleet, refresh, feedback }: Completion & { fl
   if (!dest || !match)
     return (
       <section className="line-desk">
-        <p>Recipient out of range.</p>
+        <p>{legends.recipientOutOfRange}</p>
         <button type="button" onClick={() => to(ship.id)}>
-          Check nearby ships
+          {legends.checkNearbyShips}
         </button>
       </section>
     );
@@ -162,12 +167,12 @@ export function SupplyLine({ ship, fleet, refresh, feedback }: Completion & { fl
     }
   }
   return (
-    <section aria-label="Supply line" className="line-desk">
+    <section aria-label={legends.supplyLine} className="line-desk">
       <strong>
-        <Fuel size={15} /> Supply line <Indicator on={valid} />
+        <Fuel size={15} /> {legends.supplyLine} <Indicator on={valid} />
       </strong>
       <label>
-        Receiver
+        {legends.receiver}
         <select
           value={dest.id}
           disabled={busy}
@@ -179,7 +184,7 @@ export function SupplyLine({ ship, fleet, refresh, feedback }: Completion & { fl
         >
           {vessels.map(({ vessel: v }) => (
             <option key={v.id} value={v.id}>
-              {v.id === ship.id ? 'This ship · ' : ''}
+              {v.id === ship.id ? `${legends.thisShip} ` : ''}
               {v.name}
               {v.id !== ship.id ? ' · ' + Math.hypot(v.x - ship.x, v.y - ship.y).toFixed(2) + ' pc' : ''}
             </option>
@@ -212,16 +217,16 @@ export function SupplyLine({ ship, fleet, refresh, feedback }: Completion & { fl
         setAmount={adjust}
         limit={limit}
         busy={busy}
-        title="Supply amount"
+        title={legends.supplyAmount}
       />
       <button type="button" disabled={!valid || busy} className="chart-key chart-key--hot" onClick={pump}>
         {busy
-          ? 'Pumping…'
+          ? legends.pumping
           : limit <= 0
-            ? 'Reservoir full'
+            ? legends.reservoirFull
             : !valid
-              ? 'Adjust quantity'
-              : 'Pump into ' + gauge.slot + ' ' + (gauge.slot === 'fuel' ? 'tank' : 'stores')}
+              ? legends.adjustQuantity
+              : `${legends.pumpInto} ` + gauge.slot + ' ' + (gauge.slot === 'fuel' ? legends.tankInline : legends.stores)}
       </button>
     </section>
   );
@@ -251,6 +256,7 @@ function SupplyInvoice({
   back: () => void;
   order: () => void;
 }) {
+  const legends = fleetLabels[usePanelLanguage()];
   const ref = useDialogFocus(() => {
     if (!busy) back();
   });
@@ -268,48 +274,47 @@ function SupplyInvoice({
         tabIndex={-1}
         ref={ref}
         className="course-slip line-review"
-        aria-label="Review supplies"
+        aria-label={legends.reviewSupplies}
       >
         <header>
           <div>
-            <span className="atg-kicker">Orbital hospitality</span>
-            <h2>Review supplies</h2>
+            <span className="atg-kicker">{legends.orbitalHospitality}</span>
+            <h2>{legends.reviewSupplies}</h2>
             <strong>{ship.name}</strong>
           </div>
           <ResourceIcon resource={quote.resource} size={86} />
         </header>
         <dl>
           <dt>Destination</dt>
-          <dd>{quote.stores ? (quote.slot === 'fuel' ? 'Fuel tank' : 'Crew stores') : 'Cargo hold'}</dd>
-          <dt>Receive</dt>
+          <dd>{quote.stores ? (quote.slot === 'fuel' ? legends.fuelTank : legends.crewStores) : legends.cargoHold}</dd>
+          <dt>{legends.receive}</dt>
           <dd>
             {quote.buyT} T · {name(quote.resource)}
           </dd>
-          <dt>Unit price</dt>
+          <dt>{legends.unitPrice}</dt>
           <dd>
             {quote.price} T · {name(quote.tender)}
           </dd>
-          <dt>Pay at most</dt>
+          <dt>{legends.payAtMost}</dt>
           <dd>
             {quote.fee} T · {name(quote.tender)}
           </dd>
-          <dt>Estimated balance</dt>
+          <dt>{legends.estimatedBalance}</dt>
           <dd>
             {projectedBalance(quote.after,quote.slot==='fuel')}
             {unit}
           </dd>
         </dl>
         <p>
-          Payment comes from the hold. A higher price cancels the order. The ship keeps using supplies
-          until delivery.
+          {legends.paymentComesFromTheHold}
         </p>
         <p className="line-alert"><TransferAdvice /></p>
         <footer>
           <button type="button" disabled={busy} className="chart-key" onClick={back}>
-            Adjust quantity
+            {legends.adjustQuantity}
           </button>
           <button type="button" disabled={busy} className="chart-key chart-key--hot" onClick={order}>
-            {busy ? 'Ordering…' : 'Confirm purchase'}
+            {busy ? legends.ordering : legends.confirmPurchase}
           </button>
         </footer>
       </div>
@@ -325,6 +330,7 @@ export function SupplyOrder({
   refresh,
   feedback,
 }: Completion & { offer: Offers[number]; world: string }) {
+  const legends = fleetLabels[usePanelLanguage()];
   const [amount, adjust] = useState('1');
   const [direct, route] = useState(false);
   const [draft, review] = useState<Quote>();
@@ -386,10 +392,10 @@ export function SupplyOrder({
     <div className="line-desk">
       <strong>
         <ResourceIcon resource={sell} size={36} />
-        {name(sell)} · {precise(availableT)} T on offer
+        {name(sell)} · {precise(availableT)} {legends.tOnOffer}
       </strong>
       <span>
-        {precise(perTon)} T {name(want)} per tonne · {precise(funds)} T aboard
+        {precise(perTon)} T {name(want)} {legends.perTonne} {precise(funds)} {legends.tAboard}
       </span>
       {gauge && (
         <label className="line-route">
@@ -397,9 +403,9 @@ export function SupplyOrder({
             checked={stores}
             disabled={busy}
             onChange={(e) => route(e.target.checked)}
-            aria-label={'Direct delivery · ' + name(sell)}
+            aria-label={`${legends.directDelivery} ` + name(sell)}
           />
-          {stores ? (gauge.slot === 'fuel' ? 'Pump into tank' : 'Fill crew stores') : 'Deliver to hold'}
+          {stores ? (gauge.slot === 'fuel' ? legends.pumpIntoTank : legends.fillCrewStores) : legends.deliverToHold}
         </label>
       )}
       {stores && <Receiving gauge={gauge} tons={buyT} />}
@@ -408,18 +414,18 @@ export function SupplyOrder({
         setAmount={adjust}
         limit={limit}
         busy={busy}
-        title={'Buy ' + sell}
+        title={`${legends.buy} ` + sell}
       />
       <button type="button" className="chart-key" disabled={!canBuy || busy} onClick={() => review(quote)}>
-        <Truck size={15} /> Buy
+        <Truck size={15} /> {legends.buy}
       </button>
       {(!room || !canBuy) && (
         <span>
           {!room
-            ? 'Insufficient cargo space.'
+            ? legends.insufficientCargoSpace
             : limit === 0
-              ? 'Check payment and receiving capacity.'
-              : 'Check the quantity and ship status.'}
+              ? legends.checkPaymentAndReceivingCapacity
+              : legends.checkTheQuantityAndShip}
         </span>
       )}
       {draft && (

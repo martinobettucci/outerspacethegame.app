@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/DESIGN_GUIDE.md §6/§9.2/§10 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6/§14 | docs/MANUAL_PLAN.md §6 */
 import type { ReactNode } from 'react';
 import {
@@ -8,7 +9,8 @@ import type { CombatBoard, CombatOperation, HullIdentity, UnitKey } from '@atg/s
 import { COMBAT } from '@atg/shared';
 import { useDialogFocus } from '../components/useDialogFocus';
 import { OperationTimer } from '../components/OperationTimer';
-import { copy, format, unitNames } from './copy';
+import { useCombatText } from './copy';
+
 import type { Controls, PendingOrder } from './useDefense';
 
 export function HullArt({ ship, size = 64 }: { ship: HullIdentity; size?: number }) {
@@ -24,6 +26,7 @@ export function UnitArt({ kind, level, size = 64 }: { kind: UnitKey; level: numb
 }
 
 export function UnitName({ kind, level }: { kind: UnitKey; level: number }) {
+  const {unitNames, format}=useCombatText();
   return <span className="def-label">{unitNames[kind]} <b>{format.level(level)}</b></span>;
 }
 
@@ -60,6 +63,7 @@ export function Deadline({ at, label, tone }: {
 }
 
 export function AccountDefense({ board }: { board: CombatBoard }) {
+  const {copy, format}=useCombatText();
   const fresh = board.nowMs < board.shieldUntil;
   const protectedNow = fresh && !!board.primary && !board.shieldVoided;
   const label = protectedNow ? copy.shield : fresh ? copy.shieldLost : copy.shieldExpired;
@@ -88,6 +92,7 @@ export function AccountDefense({ board }: { board: CombatBoard }) {
 }
 
 export function Operation({ hold, controls }: { hold: CombatOperation; controls: Controls }) {
+  const {copy}=useCombatText();
   const title = hold.kind === 'board' ? copy.crossing : copy.control;
   return <div className="def-hold" data-hostile={!hold.own || undefined}>
     <div className="def-inline">
@@ -106,6 +111,7 @@ export function Operation({ hold, controls }: { hold: CombatOperation; controls:
 export function Confirmation({ pending, cancel, accept }: {
   pending: PendingOrder; cancel: () => void; accept: () => void;
 }) {
+  const {copy}=useCombatText();
   const ref = useDialogFocus(cancel);
   return <div className="def-cover" onMouseDown={(e) => { if (e.target === e.currentTarget) cancel(); }}>
     <div className="def-confirm" ref={ref} tabIndex={-1} role="dialog" aria-modal="true"

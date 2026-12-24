@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
 import {hullSound} from '../audio/locations'
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/DESIGN_GUIDE.md §6/§9.2/§10 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6/§14 | docs/MANUAL_PLAN.md §6 */
@@ -9,7 +10,8 @@ import {
 import { combatDistance, type CombatBoard, type CombatShip, type ShipContact } from '@atg/shared';
 import { useAudio } from '../audio/useAudio';
 import { useAppState } from '../state';
-import { copy, format, postures } from './copy';
+import { useCombatText } from './copy';
+
 import { EncounterStage } from './EncounterStage';
 import { liveEncounter } from './encounter';
 import { Deadline, HullArt, Inactive, Meter, Readout, State } from './Instruments';
@@ -22,6 +24,7 @@ import type { Controls } from './useDefense';
 export function ShipRoster({ ships, selected, choose }: {
   ships: CombatShip[]; selected?: CombatShip; choose: (ship: CombatShip) => void;
 }) {
+  const {format, copy}=useCombatText();
   const [query, setQuery] = useState('');
   const matching = ships.filter((ship) => (ship.name + ' ' + format.hull(ship) + ' ' + ship.status)
     .toLowerCase().includes(query.trim().toLowerCase()));
@@ -54,6 +57,7 @@ export function ShipRoster({ ships, selected, choose }: {
 }
 
 export function Engagement({ ship, controls, scale }: { ship:CombatShip; controls:Controls; scale:number }) {
+  const {copy, format}=useCombatText();
   const battle = ship.engagement;
   if (!battle) return null;
   return <div className="def-card" data-engaged>
@@ -73,6 +77,7 @@ export function Engagement({ ship, controls, scale }: { ship:CombatShip; control
 }
 
 export function ShipReadings({ ship }: { ship: CombatShip }) {
+  const {copy, format}=useCombatText();
   const armed = ship.category === 'combat';
   return <div className="def-stack">
     <div className="def-stats def-triple">
@@ -96,6 +101,7 @@ function FlightProfile({ board, ship, contacts, selected, select, controls }: {
   board: CombatBoard; ship: CombatShip; contacts: ShipContact[]; selected?: ShipContact;
   select: (id: string) => void; controls: Controls;
 }) {
+  const {copy, format, postures}=useCombatText();
   const [mode, setPanel] = useState<'encounter' | 'scope' | 'orders' | 'fit'>();
   const panel = mode ?? (selected ? 'encounter' : 'scope');
   const { setView } = useAppState();
@@ -155,6 +161,7 @@ function FlightProfile({ board, ship, contacts, selected, select, controls }: {
 export function FlightDeck({ board, shipId, controls }: {
   board: CombatBoard; shipId?: string; controls: Controls;
 }) {
+  const {copy}=useCombatText();
   const { manager } = useAudio();
   const { view, setView } = useAppState();
   const heard=useRef(board.latestSalvo?.id)

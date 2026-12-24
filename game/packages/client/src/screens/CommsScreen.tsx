@@ -1,5 +1,8 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §1–§6 | docs/DESIGN_GUIDE.md §4/§6/§15 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6 | docs/MANUAL_PLAN.md §5. */
 /** @spec docs/BACKLOG.md §P4 “Ping/ping-back” | docs/GAME_BOOK.md §4/§5 */
+import { useLanguage as usePanelLanguage } from '../i18n/session';
+import { bridgeLabels } from '../i18n/bridgeLabels';
 import { useRef, useState, type KeyboardEvent } from 'react';
 import { Antenna, Flag, KeyRound, Map as MapIcon, MessagesSquare, RefreshCw } from 'lucide-react';
 import { HAIL_WINDOW_REAL_HOURS, type CommunicationTab, type SignalDesk } from '@atg/shared';
@@ -16,11 +19,11 @@ import '../diplomacy/entries.css';
 import '../diplomacy/diplomacy.css';
 
 const tabs = [
-  { id: 'signals', title: 'Signals', Icon: Antenna },
-  { id: 'tables', title: 'Tables', Icon: MessagesSquare },
-  { id: 'charters', title: 'Factions', Icon: Flag },
-  { id: 'charts', title: 'Charts', Icon: MapIcon },
-  { id: 'access', title: 'Access', Icon: KeyRound },
+  { id: 'signals', title: 'tabSignal', Icon: Antenna },
+  { id: 'tables', title: 'tabTable', Icon: MessagesSquare },
+  { id: 'charters', title: 'tabCharter', Icon: Flag },
+  { id: 'charts', title: 'tabChart', Icon: MapIcon },
+  { id: 'access', title: 'tabAccess', Icon: KeyRound },
 ] as const;
 
 interface Props {
@@ -29,6 +32,7 @@ interface Props {
 }
 
 export function CommsScreen({ initialTab, bodyId }: Props) {
+  const legends = bridgeLabels[usePanelLanguage()];
   const { view, setView } = useAppState();
   const active = initialTab ?? (view.kind === 'comms' ? view.tab : undefined) ?? 'signals';
   const [selection, select] = useState<Selection>({});
@@ -65,28 +69,28 @@ export function CommsScreen({ initialTab, bodyId }: Props) {
               role="tab" aria-selected={active === id} aria-controls="dip-panel"
               tabIndex={active === id ? 0 : -1} onClick={() => navigate(id)}
               onKeyDown={(e) => switchTab(e, index)}>
-              <Icon size={16} aria-hidden /> {title}
+              <Icon size={16} aria-hidden /> {legends[title]}
               {id === 'signals' && !!data?.incoming.length &&
-                <span className="dip-count" aria-label={`${data.incoming.length} incoming hails`}>
+                <span className="dip-count" aria-label={`${data.incoming.length} ${legends.incomingHails}`}>
                   {data.incoming.length}
                 </span>}
             </button>
           ))}
         </div>
         {data && (
-          <dl className="dip-usage" aria-label="Diplomatic allowance">
-            <div title={`Hails sent during the last ${HAIL_WINDOW_REAL_HOURS} real hours`}>
-              <dt>Hails · {HAIL_WINDOW_REAL_HOURS} h</dt>
+          <dl className="dip-usage" aria-label={legends.diplomaticAllowance}>
+            <div title={`${legends.hailsSentDuringTheLast} ${HAIL_WINDOW_REAL_HOURS} ${legends.realHours}`}>
+              <dt>{legends.hails} {HAIL_WINDOW_REAL_HOURS} h</dt>
               <dd>{data.allowance.pings}/{data.allowance.maxPings}</dd>
             </div>
-            <div title="Standing grants for planets, telescopes and private routes">
-              <dt>Grants</dt>
+            <div title={legends.standingGrantsForPlanetsTelescopes}>
+              <dt>{legends.grants}</dt>
               <dd>{data.allowance.shares}/{data.allowance.maxShares}</dd>
             </div>
           </dl>
         )}
-        <button type="button" className="dip-icon" aria-label="Refresh communications"
-          title="Refresh communications" disabled={busy} onClick={requestUpdate}>
+        <button type="button" className="dip-icon" aria-label={legends.refreshCommunications}
+          title={legends.refreshCommunications} disabled={busy} onClick={requestUpdate}>
           <RefreshCw size={16} aria-hidden />
         </button>
       </header>

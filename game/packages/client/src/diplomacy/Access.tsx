@@ -1,4 +1,7 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §1–§6 | docs/DESIGN_GUIDE.md §4/§6/§15 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6 | docs/MANUAL_PLAN.md §5. */
+import { useLanguage as usePanelLanguage } from '../i18n/session';
+import { diplomacyLabels } from '../i18n/diplomacyLabels';
 import { useState, type FormEvent } from 'react';
 import { Anchor, Ban, Flag, KeyRound, Orbit, ShieldCheck, Swords, UsersRound } from 'lucide-react';
 import type { AccessDossier, Hostility } from '@atg/shared';
@@ -18,6 +21,7 @@ function standing(guest: Candidate) {
 }
 
 function PermitEditor({ guest, world }: { guest: Candidate; world: AccessDossier }) {
+  const legends = diplomacyLabels[usePanelLanguage()];
   const { busy, issue } = useCouncil();
   const [ally, setAlly] = useState(guest.ally);
   const [combat, setCombat] = useState(guest.combat);
@@ -53,7 +57,7 @@ function PermitEditor({ guest, world }: { guest: Candidate; world: AccessDossier
         </span>
       </div>
       {guest.hostile && <p className="dip-warning">
-        War suspends all grants. Any permissions you leave in place will resume at peace.
+        {legends.warSuspendsAllGrantsAny}
       </p>}
       <Switch label="Local ally" checked={ally} onChange={setAlly} disabled={banned}
         detail={guest.affiliated
@@ -72,18 +76,19 @@ function PermitEditor({ guest, world }: { guest: Candidate; world: AccessDossier
       }} detail="Override faction ties and all public policies here. This clears both individual permits." />
       <div className="dip-actions">
         <button type="submit" className="dip-button" data-tone={banned ? 'danger' : 'primary'}
-          disabled={!changed || busy}>Save access</button>
+          disabled={!changed || busy}>{legends.saveAccess}</button>
         {changed && <button type="button" className="dip-button" disabled={busy} onClick={() => {
           setAlly(guest.ally);
           setCombat(guest.combat);
           setBanned(guest.banned);
-        }}>Reset</button>}
+        }}>{legends.reset}</button>}
       </div>
     </form>
   );
 }
 
 function Visitors({ world }: { world: AccessDossier }) {
+  const legends = diplomacyLabels[usePanelLanguage()];
   const { navigate, peerId } = useCouncil();
   const [choice, setChoice] = useState(peerId);
   const [filter, setFilter] = useState('');
@@ -91,23 +96,22 @@ function Visitors({ world }: { world: AccessDossier }) {
   const guest = people.find((p) => p.id === choice) ?? people[0];
   const visible = people.filter((p) => p.name.toLowerCase().includes(filter.trim().toLowerCase()));
   if (!guest) return (
-    <Empty icon={UsersRound} title="No known visitors" action="Find contacts" onAction={() => navigate('signals')}>
-      Hail a Sovereign or receive a visitor to manage individual access here.
+    <Empty icon={UsersRound} title={legends.noKnownVisitors} action="Find contacts" onAction={() => navigate('signals')}>
+      {legends.hailASovereignOrReceive}
     </Empty>
   );
   return (
     <>
-      <p>These permits apply only to {world.name}. A faction tie also counts as an alliance.
-        Wars and local blacklists override both.</p>
+      <p>{legends.thesePermitsApplyOnlyTo} {world.name}{legends.aFactionTieAlsoCounts}</p>
       <Picker label="Visitor" items={people} value={guest.id} onChange={setChoice} />
       <PermitEditor key={JSON.stringify(guest)} guest={guest} world={world} />
-      <section className="dip-stack" aria-label="All visitors">
+      <section className="dip-stack" aria-label={legends.allVisitors}>
         <div className="dip-receipt">
-          <h3 className="dip-eyebrow"><ShieldCheck size={16} aria-hidden /> Visitor registry</h3>
-          <span>{people.length} known</span>
+          <h3 className="dip-eyebrow"><ShieldCheck size={16} aria-hidden /> {legends.visitorRegistry}</h3>
+          <span>{people.length} {legends.known}</span>
         </div>
         {people.length > 8 && (
-          <input type="search" aria-label="Filter visitors" placeholder="Filter visitors" value={filter}
+          <input type="search" aria-label={legends.filterVisitors} placeholder={legends.filterVisitors} value={filter}
             onChange={(e) => setFilter(e.target.value)} />
         )}
         <div className="dip-list">
@@ -127,7 +131,7 @@ function Visitors({ world }: { world: AccessDossier }) {
               <span>{standing(candidate)}</span>
             </button>
           ))}
-          {!visible.length && <p className="dip-note">No visitors match this name.</p>}
+          {!visible.length && <p className="dip-note">{legends.noVisitorsMatchThisName}</p>}
         </div>
       </section>
     </>
@@ -135,16 +139,17 @@ function Visitors({ world }: { world: AccessDossier }) {
 }
 
 function PeaceTerms({ war }: { war: Hostility }) {
+  const legends = diplomacyLabels[usePanelLanguage()];
   const { issue, busy } = useCouncil();
   const terms = { kind: 'hostility', peerId: war.id } as const;
   return (
     <article className="dip-block dip-stack">
       <div className="dip-receipt">
         <strong>{war.name}</strong>
-        <span className="dip-tag" data-state="blocked">At war</span>
+        <span className="dip-tag" data-state="blocked">{legends.atWar}</span>
       </div>
-      {war.proposal && <p>{war.proposal === 'mine' ? 'Your peace offer is pending.' :
-        `${war.name} proposes peace. Previous permissions can resume.`}</p>}
+      {war.proposal && <p>{war.proposal === 'mine' ? legends.yourPeaceOfferIsPending :
+        `${war.name} ${legends.proposesPeacePreviousPermissionsCan}`}</p>}
       <div className="dip-actions">
         {!war.proposal ? (
           <button type="button" className="dip-button" disabled={busy} onClick={() =>
@@ -153,7 +158,7 @@ function PeaceTerms({ war }: { war: Hostility }) {
               detail: 'The other Sovereign can accept or refuse. New attacks cancel the proposal.',
               accept: 'Offer peace',
             })}>
-            <Flag size={15} aria-hidden /> Offer peace
+            <Flag size={15} aria-hidden /> {legends.offerPeace}
           </button>
         ) : <>
           {war.proposal === 'theirs' && (
@@ -163,12 +168,12 @@ function PeaceTerms({ war }: { war: Hostility }) {
                 detail: 'Grants and faction rights resume except on worlds with a local blacklist. Recall active attacks to avoid a new war.',
                 accept: 'Accept peace',
               })}>
-              <Flag size={15} aria-hidden /> Accept peace
+              <Flag size={15} aria-hidden /> {legends.acceptPeace}
             </button>
           )}
           <button type="button" className="dip-button" disabled={busy} onClick={() =>
             void issue({ ...terms, action: 'refuse' }, 'Peace offer closed. Hostilities continue.')}>
-            {war.proposal === 'theirs' ? 'Refuse peace' : 'Withdraw offer'}
+            {war.proposal === 'theirs' ? legends.refusePeace : legends.withdrawOffer}
           </button>
         </>}
       </div>
@@ -177,6 +182,7 @@ function PeaceTerms({ war }: { war: Hostility }) {
 }
 
 function Hostilities({ wars }: { wars: Hostility[] }) {
+  const legends = diplomacyLabels[usePanelLanguage()];
   const { issue, busy, channels, peerId } = useCouncil();
   const contacts = channels.filter((c) => !wars.some((w) => w.id === c.withId))
     .map((c) => ({ id: c.withId, name: c.withName }));
@@ -185,20 +191,19 @@ function Hostilities({ wars }: { wars: Hostility[] }) {
   return (
     <>
       <header className="dip-art">
-        <h2>War and peace</h2>
-        <p>These decisions affect every world on both sides.</p>
+        <h2>{legends.warAndPeace}</h2>
+        <p>{legends.theseDecisionsAffectEveryWorld}</p>
       </header>
       {wars.length ? (
-        <section className="dip-stack" aria-label="Active hostilities">
+        <section className="dip-stack" aria-label={legends.activeHostilities}>
           {wars.map((war) => <PeaceTerms key={war.id} war={war} />)}
         </section>
-      ) : <p className="dip-note">You are at peace with all known Sovereigns.</p>}
+      ) : <p className="dip-note">{legends.youAreAtPeaceWith}</p>}
       <div className="dip-stack dip-block">
-        <h3 className="dip-eyebrow"><Swords size={16} aria-hidden /> Declare war</h3>
-        <p>War suspends allied rights, landing, trade and shared vision on both sides.
-          You can still talk. Both parties must agree to restore peace.</p>
+        <h3 className="dip-eyebrow"><Swords size={16} aria-hidden /> {legends.declareWar}</h3>
+        <p>{legends.warSuspendsAlliedRightsLanding}</p>
         <Picker label="Direct contact" value={guest?.id ?? ''} items={contacts} onChange={setChoice}
-          placeholder={contacts.length ? 'Select a contact' : 'No eligible contacts'} />
+          placeholder={contacts.length ? legends.selectAContact : legends.noEligibleContacts} />
         <div className="dip-actions">
           <button type="button" className="dip-button" data-tone="danger" disabled={!guest || busy}
             onClick={() => guest && void issue({ kind: 'hostility', peerId: guest.id, action: 'war' },
@@ -207,7 +212,7 @@ function Hostilities({ wars }: { wars: Hostility[] }) {
                 detail: 'Every world on both sides suspends visitor rights, trade and sharing. Allied field units will be impounded. No attack will launch automatically.',
                 type: guest.name, danger: true, accept: 'Declare war',
               })}>
-            <Swords size={15} aria-hidden /> Declare war
+            <Swords size={15} aria-hidden /> {legends.declareWar}
           </button>
         </div>
       </div>
@@ -223,6 +228,7 @@ const sections = [
 ] as const;
 
 export function Access() {
+  const legends = diplomacyLabels[usePanelLanguage()];
   const { me } = useAppState();
   const { bodyId } = useCouncil();
   const worlds = me?.planets ?? [];
@@ -235,11 +241,11 @@ export function Access() {
   const current = sections.find((s) => s.id === section)!;
   return (
     <>
-      <aside className="comms-rail dip-stack" aria-label="Access controls">
-        <Heading icon={KeyRound} note="Choose a colony, then a rule.">Access</Heading>
+      <aside className="comms-rail dip-stack" aria-label={legends.accessControls}>
+        <Heading icon={KeyRound} note="Choose a colony, then a rule.">{legends.access}</Heading>
         <Picker label="Colony" value={id ?? ''} onChange={setPicked} items={worlds}
-          placeholder="No colonies" disabled={section === 'wars'} />
-        <div className="dip-list" role="group" aria-label="Policy">
+          placeholder={legends.noColonies} disabled={section === 'wars'} />
+        <div className="dip-list" role="group" aria-label={legends.policy}>
           {sections.map(({ id: key, label, Icon }) => (
             <button type="button" key={key} className="dip-row" aria-pressed={key === section}
               disabled={!id && key !== 'wars'} onClick={() => setSection(key)}>
@@ -250,19 +256,19 @@ export function Access() {
             </button>
           ))}
         </div>
-        <p className="dip-note">{section === 'wars' ? 'Peace and war apply to every colony.' :
-          'When a colony changes hands, its new owner decides who can visit.'}</p>
+        <p className="dip-note">{section === 'wars' ? legends.peaceAndWarApplyTo :
+          legends.whenAColonyChangesHands}</p>
       </aside>
 
       {section === 'wars' ? (
-        <section className="dip-sheet dip-stack" aria-label="War and peace" key="wars">
+        <section className="dip-sheet dip-stack" aria-label={legends.warAndPeace} key="wars">
           {war.data ? <>
             <Delayed error={war.error} retry={war.retry} />
             <Hostilities wars={war.data} />
           </> : <Waiting retry={war.retry} error={war.error} label="Checking treaties" />}
         </section>
-      ) : !id ? <Empty icon={KeyRound} title="No colony in your care">
-        Acquire a world to set local permissions.
+      ) : !id ? <Empty icon={KeyRound} title={legends.noColonyInYourCare}>
+        {legends.acquireAWorldToSet}
       </Empty> : !world ? (
         <Waiting error={access.error} retry={access.retry} label="Reading local policy" />
       ) : (

@@ -1,4 +1,6 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–8.1 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/DESIGN_SYSTEM.md §6–9 | docs/DESIGN_SYSTEM_APP.md §14.30/14.33 | docs/MANUAL_PLAN.md §10.11 */
+import {useLanguage,useLanguageControl} from '../i18n/session';
 import { useState, useRef, useMemo, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import {
@@ -103,7 +105,8 @@ export function FlightDesk({ ship, fleet, bodies, gates, book, viewer, close, re
   const [conditions, setConditions] = useState<GateCheck[]>([]);
   const [patrol, planPatrol] = useState<PatrolValue>(initialPatrol);
   const [period, repeat] = useState(1);
-  const [lang, changeLanguage] = useState<Language>('en');
+  const lang = useLanguage();
+  const changeLanguage = useLanguageControl();
   const fr = lang === 'fr';
   const editing = useRef<HTMLDivElement>(null);
   const receipt = useRef<HTMLDivElement>(null);
@@ -566,9 +569,9 @@ export function FlightDesk({ ship, fleet, bodies, gates, book, viewer, close, re
           <button
             type="button"
             className="fd-key"
-            disabled={latched}
+            disabled={latched || !changeLanguage}
             aria-label={fr ? 'Passer en anglais' : 'Switch to French'}
-            onClick={() => changeLanguage(fr ? 'en' : 'fr')}
+            onClick={() => changeLanguage?.(fr ? 'en' : 'fr')}
           >
             {fr ? 'EN' : 'FR'}
           </button>

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §3/§5/§9–10 | docs/COMBAT.md §9 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §5/§6 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §9 | docs/DESIGN_GUIDE.md §18 | docs/MANUAL_PLAN.md §6 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1–§6 | docs/DESIGN_GUIDE.md §6, §11, §18 | docs/DESIGN_SYSTEM.md §6–§9 | docs/DESIGN_SYSTEM_APP.md §5, §5.1, §7–§9, §14 | docs/MANUAL_PLAN.md §5–§6 */
@@ -11,7 +12,8 @@ import { useAppState } from '../state';
 import { Empty } from './controls';
 import { DeskContext, type ClaimPanel, type Decision, type Desk, type MarketPage,
   type SalePanel, type TradePanel } from './desk';
-import { exchangeText as t } from './en';
+import { usePortText } from './portText';
+
 import { ExchangeDialog, type Overlay } from './ExchangeDialog';
 import { Port } from './Port';
 import { Trading } from './Trading';
@@ -27,6 +29,7 @@ interface Props {
 /** Each operation uses an immutable quote while its dialog is open.
  * A late poll or a previous port response can never replace the active selection. */
 export function ExchangeDeck({ page, onPage }: Props) {
+  const {exchangeText: t}=usePortText();
   const { me, setView, refreshMe } = useAppState();
   const [board, setBoard] = useState<ExchangeBoard>();
   const [portId, setPortId] = useState<string>();

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/DESIGN_GUIDE.md §6/§9.2/§10 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6/§14 | docs/MANUAL_PLAN.md §6 */
 import { useEffect,useState } from 'react';
@@ -8,7 +9,8 @@ import {
 } from '@atg/shared';
 import { useAudio } from '../audio/useAudio';
 import { useAppState } from '../state';
-import { copy, deployment, format } from './copy';
+import { useCombatText } from './copy';
+
 import { Deadline, HullArt, Inactive, Meter, Readout, State, UnitArt, UnitName } from './Instruments';
 import { ProductionGrid, ProductionOrder, type Variant } from './Production';
 import { VehicleCommands } from './VehicleCommands';
@@ -20,6 +22,7 @@ type GroundStation = (typeof stations)[number];
 function WorldRoster({ entries, selected, choose }: {
   entries: DefenseWorld[]; selected?: string; choose: (bodyId: string) => void;
 }) {
+  const {copy, format}=useCombatText();
   return <section className="def-lane def-roster" aria-label={copy.worlds}>
     <h2 className="def-kicker"><Globe2 size={17} aria-hidden />{copy.worlds} <b>{entries.length}</b></h2>
     {entries.map((world) => {
@@ -38,6 +41,7 @@ function WorldRoster({ entries, selected, choose }: {
 }
 
 export function GroundLedger({ world }: { world: GroundWorld }) {
+  const {copy, format}=useCombatText();
   const served = world.units.filter((u) => ['installed','impounded','returning'].includes(u.status)).length;
   return <section aria-label={copy.ledger} className="def-stack">
     <h3 className="def-kicker"><Warehouse size={16} aria-hidden />{copy.holdings}</h3>
@@ -68,6 +72,7 @@ export function GroundLedger({ world }: { world: GroundWorld }) {
 function GroundHeader({ world, area, change }: {
   world: GroundWorld; area: GroundStation; change: (station: GroundStation) => void;
 }) {
+  const {copy, format}=useCombatText();
   const { setView } = useAppState();
   return <>
     <div className="def-head">
@@ -108,6 +113,7 @@ function GroundHeader({ world, area, change }: {
 function ReserveButton({ unit, selected, choose }: {
   unit: GroundVehicle; selected: boolean; choose: (unit: GroundVehicle) => void;
 }) {
+  const {deployment, copy}=useCombatText();
   const stats = unitStats(unit.key,unit.level);
   const installed = unit.status === 'installed';
   const warning = (installed && !unit.powered) || unit.status === 'impounded';
@@ -126,6 +132,7 @@ function ReserveButton({ unit, selected, choose }: {
 function Reserves({ world, selected, choose }: {
   world: GroundWorld; selected?: string; choose: (unit: GroundVehicle) => void;
 }) {
+  const {copy}=useCombatText();
   const field = world.units.filter((u) => !['stored','escrow'].includes(u.status));
   const parked = world.units.filter((u) => ['stored','escrow'].includes(u.status));
   return <div className="def-stack">
@@ -140,6 +147,7 @@ function Reserves({ world, selected, choose }: {
 function Carriers({ carriers, selected, choose }: {
   carriers: CombatShip[]; selected?: string; choose: (unit: GroundVehicle) => void;
 }) {
+  const {copy, format}=useCombatText();
   return <div className="def-stack">
     {!carriers.length && <State icon={Orbit} title={copy.noCarriers} />}
     {carriers.map((carrier) => <div key={carrier.id} className="def-card">
@@ -160,6 +168,7 @@ function Carriers({ carriers, selected, choose }: {
 function GroundStationView({ world, ships, controls, latest }: {
   world: GroundWorld; ships: CombatShip[]; controls: Controls; latest?: CombatBoard['latestSalvo'];
 }) {
+  const {copy}=useCombatText();
   const { manager } = useAudio();
   const carriers = ships.filter((s) => s.bodyId === world.id && s.status === 'docked'
     && s.containers > 0 && s.category !== 'probe' && s.category !== 'personal');
@@ -205,6 +214,7 @@ function GroundStationView({ world, ships, controls, latest }: {
 export function Garrison({ board, bodyId, revision, controls, retry }: {
   board: CombatBoard; bodyId?: string; revision: number; controls: Controls; retry: () => void;
 }) {
+  const {copy}=useCombatText();
   const { view, setView } = useAppState();
   const entry = board.worlds.find((w) => w.id === bodyId) ?? board.worlds[0];
   const feed = useDefenseFeed<GroundWorld>(entry ? '/combat/world/' + entry.id : null, revision, 4500);

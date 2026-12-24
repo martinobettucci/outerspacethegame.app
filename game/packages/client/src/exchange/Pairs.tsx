@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §3/§5/§9–10 | docs/COMBAT.md §9 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §5/§6 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1–§6 | docs/DESIGN_GUIDE.md §6, §11, §18 | docs/DESIGN_SYSTEM.md §6–§9 | docs/DESIGN_SYSTEM_APP.md §5, §5.1, §7–§9, §14 | docs/MANUAL_PLAN.md §5–§6 */
 import { useState } from 'react';
@@ -9,16 +10,16 @@ import {
 } from '@atg/shared';
 import { useAppState } from '../state';
 import { Balance, Details, Empty, Flow, Form, Heading, Quantity, Resource, ResourceSelect } from './controls';
-import { cargoProblem, number, packAfter, post, resourceName, tonnes, useDesk, type Market,
-  type ReviewRow } from './desk';
-import { exchangeText as t } from './en';
+import { usePortText } from './portText';
+import {packAfter,post,useDesk,type Market,type ReviewRow} from './desk';
+
 import { AddLiquidity, Reserves, Withdrawal } from './Liquidity';
 import { PoolDepth } from './PoolDepth';
 import { MarketTerms } from './MarketTerms';
 
-const room = (amount: number) => Number.isFinite(amount) ? tonnes(Math.max(0, amount)) : t.noLimit;
+const room = ({tonnes, exchangeText: t}: ReturnType<typeof usePortText>, amount: number) => Number.isFinite(amount) ? tonnes(Math.max(0, amount)) : t.noLimit;
 
-function legCharges(legs: ExchangeLeg[], markets: Market[]): ReviewRow[] {
+function legCharges({exchangeText: t, tonnes, resourceName}: ReturnType<typeof usePortText>, legs: ExchangeLeg[], markets: Market[]): ReviewRow[] {
   return legs.flatMap((leg): ReviewRow[] => {
     const where = markets.find((m) => m.id === leg.marketId)?.name;
     const rows: ReviewRow[] = [[`${where} · ${t.slot} ${leg.pair.index + 1}`,
@@ -34,6 +35,7 @@ function legCharges(legs: ExchangeLeg[], markets: Market[]): ReviewRow[] {
 /** Previews and execution share one path finder. Any improvement in the displayed
  * output is accepted only if the resulting cargo still fits the named vessel. */
 function SwapForm({ path, pools = [] }: { path?: ExchangePath; pools?: ExchangePath[] }) {
+  const messages=usePortText(); const {exchangeText: t, cargoProblem, resourceName, tonnes}=messages;
   const { local, ship, port, review } = useDesk();
   const pair = path?.pair;
   const resources = [...new Set(pools.flatMap(({ pair: p }) => p.mode === 'amm' ? [p.x, p.y] : []))];
@@ -59,7 +61,7 @@ function SwapForm({ path, pools = [] }: { path?: ExchangePath; pools?: ExchangeP
             : pair?.mode === 'fixed' && giveT * pair.rate > (pair.stockT ?? 0) ? t.noStock
               : gotT <= 1e-9 ? t.noRoute : cargoProblem(ship, payment, output);
   const after = ship ? packAfter(ship, payment, output) : 0;
-  const charges = legCharges(legs, local.markets);
+  const charges = legCharges(messages, legs, local.markets);
   const submit = () => {
     if (!ship) return;
     const order = { shipId: ship.id, giveT, expected: { give, get, minimumT: gotT } };
@@ -98,12 +100,13 @@ function SwapForm({ path, pools = [] }: { path?: ExchangePath; pools?: ExchangeP
 }
 
 function PairCard({ market, pair }: { market: Market; pair: ExchangePair }) {
+  const messages=usePortText(); const {exchangeText: t, number}=messages;
   const { port, ship, board, local, open } = useDesk();
   const { index } = pair;
   const { daily, lifetime } = remainingInputs(pair, local.dailyMultiplier);
   const position = board.positions.find((p) => p.marketId === market.id && p.slotIndex === index);
   const terms: ReviewRow[] = [
-    [t.dailyRoom, room(daily)], [t.totalRoom, room(lifetime)],
+    [t.dailyRoom, room(messages, daily)], [t.totalRoom, room(messages, lifetime)],
   ];
   if (pair.mode === 'amm') {
     terms.unshift([t.lpFee, `${number(pair.lpBp / 100)}%`], [t.houseFee, `${number(pair.houseBp / 100)}%`]);
@@ -147,6 +150,7 @@ function PairCard({ market, pair }: { market: Market; pair: ExchangePair }) {
 }
 
 function Slot({ market, index }: { market: Market; index: number }) {
+  const {exchangeText: t}=usePortText();
   const { port, sales, open } = useDesk();
   const pair = market.slots[index];
   if (pair && pair.mode !== 'listing') return <PairCard market={market} pair={pair} />;
@@ -174,6 +178,7 @@ function Slot({ market, index }: { market: Market; index: number }) {
 }
 
 export function Pairs() {
+  const {exchangeText: t, number}=usePortText();
   const { port, local, ship, trade, open } = useDesk();
   const { setView } = useAppState();
   const pools = local.markets.flatMap((m) => m.slots.flatMap((pair): ExchangePath[] =>

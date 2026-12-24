@@ -1,5 +1,8 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–7 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @spec docs/BACKLOG.md#O3 | docs/BACKLOG.md §P4 | docs/EXCHANGE.md §1–§6 | docs/GAME_BOOK.md §9/§12/§13 | docs/DESIGN_GUIDE.md §11.1–§11.5 | docs/DESIGN_SYSTEM.md §6–§9 | docs/DESIGN_SYSTEM_APP.md §5/§5.1/§7–§9/§14 | docs/MANUAL_PLAN.md §5–§6 */
+import { useLanguage as usePanelLanguage } from '../i18n/session';
+import { bridgeLabels } from '../i18n/bridgeLabels';
 import {
   ArrowLeftRight,
   BarChart3,
@@ -17,24 +20,19 @@ import {
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ALL_RESOURCE_IDS, RESOURCES, type ResourceTier } from '@atg/shared';
 import { api, type ApiError } from '../api.js';
-import { t } from '../i18n/en.js';
+import {term, localeFor} from '../i18n/catalogue';
+import {resourceName} from '../i18n/terms';
+import { useText } from '../i18n/language';
 import { useAppState } from '../state.tsx';
 import '../styles/operations.css';
 import { CrewPortrait } from '../components/CrewPortrait';
 import { ResourceIcon } from '../components/InventoryVisuals';
 import { ExchangeDeck } from '../exchange/ExchangeDeck';
-import { exchangeText as copy } from '../exchange/en';
+import { usePortText } from '../exchange/portText';
+
 import type { MarketPage } from '../exchange/desk';
 
 type Section = 'census' | 'recruit' | MarketPage;
-const services = [
-  { id: 'census', title: t.market.censusTab, icon: BarChart3 },
-  { id: 'recruit', title: t.market.recruitTab, icon: UserPlus },
-  { id: 'trading', title: t.market.tradingTab, icon: ArrowLeftRight },
-  { id: 'auctions', title: t.market.auctionsTab, icon: Gavel },
-  { id: 'claims', title: copy.claims, icon: PackageCheck },
-] as const;
-
 const TIER_ORDER: ResourceTier[] = ['basic', 'crystal', 'refined', 'propulsion', 'salvage'];
 
 type CensusState =
@@ -55,6 +53,18 @@ const RARITY_COLOR: Record<string, string> = {
 };
 
 export function MarketScreen() {
+  const {exchangeText: copy}=usePortText();
+  const lang=usePanelLanguage();
+const locale=localeFor(lang);
+const legends = bridgeLabels[lang];
+  const t = useText();
+  const services = [
+    { id: 'census', title: t.market.censusTab, icon: BarChart3 },
+    { id: 'recruit', title: t.market.recruitTab, icon: UserPlus },
+    { id: 'trading', title: t.market.tradingTab, icon: ArrowLeftRight },
+    { id: 'auctions', title: t.market.auctionsTab, icon: Gavel },
+    { id: 'claims', title: copy.claims, icon: PackageCheck },
+  ] as const;
   const { me, view, setView } = useAppState();
   const from = view.kind === 'market' ? view.returnShipId : undefined;
   const [tab, setTab] = useState<Section>(view.kind === 'market' && view.tab || 'census');
@@ -184,7 +194,7 @@ export function MarketScreen() {
                 </div>
               </div>
               {from && <button type="button" className="ops-button"
-                onClick={()=>setView({kind:'galaxy',fleet:true,shipId:from})}>Return to ship</button>}
+                onClick={()=>setView({kind:'galaxy',fleet:true,shipId:from})}>{legends.returnToShip}</button>}
               <div className="pod-visual" aria-hidden="true">
                 <span className="pod-visual__ring pod-visual__ring--outer" />
                 <span className="pod-visual__ring pod-visual__ring--inner" />
@@ -206,7 +216,7 @@ export function MarketScreen() {
                     <span>
                       {t.market.recruitAgeLockHint(
                         eligibility.minAccountAgeDays,
-                        new Date(eligibility.eligibleAt).toLocaleDateString('en-US'),
+                        new Date(eligibility.eligibleAt).toLocaleDateString(locale),
                       )}
                     </span>
                   </span>
@@ -224,7 +234,7 @@ export function MarketScreen() {
                     >
                       {ALL_RESOURCE_IDS.map((r) => (
                         <option key={r} value={r}>
-                          {RESOURCES[r].name} — {(prices[r] ?? 0).toLocaleString('en-US')} T
+                          {resourceName(lang, r)} — {(prices[r] ?? 0).toLocaleString(locale)} T
                         </option>
                       ))}
                     </select>
@@ -270,7 +280,7 @@ export function MarketScreen() {
                             people: r.npc.people,
                             statRolls: r.npc.statRolls,
                             accountBoundUntil: r.npc.accountBoundUntil,
-                            paid: `${r.paid.tons.toLocaleString('en-US')} T ${r.paid.resource}`,
+                            paid: `${r.paid.tons.toLocaleString(locale)} T ${resourceName(lang,r.paid.resource)}`,
                           });
                           refreshRecruit();
                         })
@@ -283,36 +293,36 @@ export function MarketScreen() {
                     }}
                   >
                     <PackageOpen size={17} aria-hidden />
-                    {t.market.recruitOpen} — {(prices[payWith] ?? 0).toLocaleString('en-US')} T
+                    {t.market.recruitOpen} — {(prices[payWith] ?? 0).toLocaleString(locale)} T
                   </button>
                 </div>
               )}
             </div>
 
             {lastOpened && (
-              <article aria-label={lastOpened.role} className="pod-reveal ops-panel">
+              <article aria-label={term(lang,lastOpened.role)} className="pod-reveal ops-panel">
                 <div className="pod-reveal__portrait" aria-hidden="true">
                   <CrewPortrait {...lastOpened} size={104} />
                 </div>
                 <div className="pod-reveal__body">
                   <div className="pod-reveal__heading">
-                    <strong>{lastOpened.role}</strong>
+                    <strong>{term(lang,lastOpened.role)}</strong>
                     <span
                       className="rarity-badge"
                       style={{ color: RARITY_COLOR[lastOpened.rarity] }}
                     >
-                      {lastOpened.rarity}
+                      {term(lang,lastOpened.rarity)}
                     </span>
-                    <span className="pod-reveal__people">{lastOpened.people}</span>
+                    <span className="pod-reveal__people">{term(lang,lastOpened.people)}</span>
                   </div>
                   <span className="pod-reveal__stats">
                     {Object.entries(lastOpened.statRolls)
-                      .map(([k, v]) => `${k.replace(/_/g, ' ')} +${(v * 100).toFixed(2)}%`)
+                      .map(([k, v]) => `${term(lang,k)} +${(v * 100).toFixed(2)}%`)
                       .join(' · ')}
                   </span>
                   <span className="pod-reveal__binding">
                     {lastOpened.paid} · {t.market.recruitBoundUntil}{' '}
-                    {new Date(lastOpened.accountBoundUntil).toLocaleDateString('en-US')}
+                    {new Date(lastOpened.accountBoundUntil).toLocaleDateString(locale)}
                   </span>
                 </div>
               </article>
@@ -331,22 +341,22 @@ export function MarketScreen() {
                     <article key={n.id} className="roster-card">
                       <span aria-hidden="true"><CrewPortrait {...n} size={58} /></span>
                       <div className="roster-card__copy">
-                        <strong>{n.role}</strong>
+                        <strong>{term(lang,n.role)}</strong>
                         <span>
-                          <span style={{ color: RARITY_COLOR[n.rarity] }}>{n.rarity}</span> ·{' '}
-                          {n.people}
+                          <span style={{ color: RARITY_COLOR[n.rarity] }}>{term(lang,n.rarity)}</span> ·{' '}
+                          {term(lang,n.people)}
                         </span>
                         <span>
                           {Object.entries(n.statRolls)
-                            .map(([k, v]) => `${k.replace(/_/g, ' ')} +${(v * 100).toFixed(1)}%`)
+                            .map(([k, v]) => `${term(lang,k)} +${(v * 100).toFixed(1)}%`)
                             .join(', ') || '—'}
                         </span>
                         <span>
                           {n.boundHostType
-                            ? `${t.market.recruitBoundHost} ${n.boundHostType}`
+                            ? `${t.market.recruitBoundHost} ${term(lang,n.boundHostType)}`
                             : t.market.recruitFree}
                           {n.accountBoundUntil
-                            ? ` · ${t.market.recruitBoundUntil} ${new Date(n.accountBoundUntil).toLocaleDateString('en-US')}`
+                            ? ` · ${t.market.recruitBoundUntil} ${new Date(n.accountBoundUntil).toLocaleDateString(locale)}`
                             : ''}
                         </span>
                       </div>
@@ -392,7 +402,7 @@ export function MarketScreen() {
                   <p>
                     {t.market.censusTakenAt}{' '}
                     <span>
-                      {new Date(state.census.takenAt).toLocaleString('en-US')}
+                      {new Date(state.census.takenAt).toLocaleString(locale)}
                     </span>{' '}
                     · {state.perDay}× {t.market.censusCadence}
                   </p>
@@ -420,11 +430,11 @@ export function MarketScreen() {
                         <tr key={id} data-tier={tier}>
                           <th scope="row">
                             <span className="ex-census-icon" aria-hidden="true"><ResourceIcon resource={id} size={29} /></span>
-                            {RESOURCES[id].name}
+                            {resourceName(lang, id)}
                           </th>
-                          <td><span className="tier-chip">{tier}</span></td>
+                          <td><span className="tier-chip">{term(lang,tier)}</span></td>
                           <td>
-                            {(state.census!.totals[id] ?? 0).toLocaleString('en-US', {
+                            {(state.census!.totals[id] ?? 0).toLocaleString(locale, {
                               maximumFractionDigits: 1,
                             })}
                           </td>

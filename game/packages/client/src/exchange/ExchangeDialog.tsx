@@ -1,9 +1,11 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §3/§5/§9–10 | docs/COMBAT.md §9 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §5/§6 */
 import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowLeft, BadgeCheck, CircleAlert, LoaderCircle, X } from 'lucide-react';
 import { Details } from './controls';
-import { exchangeError, type Decision } from './desk';
-import { exchangeText as t } from './en';
+import { usePortText } from './portText';
+import {type Decision} from './desk';
+
 import { TransferAdvice } from './TransferAdvice';
 import './exchange.css';
 export interface Overlay {
@@ -23,6 +25,7 @@ export function ExchangeDialog({
   close: () => void;
   complete: (d: Decision) => void;
 }) {
+  const {exchangeError, exchangeText: t}=usePortText();
   const panel = useRef<HTMLDialogElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
   const action = overlay.decision;

@@ -1,16 +1,21 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §13 | docs/DESIGN_GUIDE.md §8.1 | docs/GAME_BOOK.md §12 | docs/MANUAL_PLAN.md §4 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–8 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
+import { useLanguage as usePanelLanguage } from '../i18n/session';
+import { fleetLabels } from '../i18n/fleetLabels';
 import { useEffect, useState } from 'react';
 import { ArrowDown, ArrowUp, Check, Radar, Satellite } from 'lucide-react';
 import { probeBuildCost, totalFuelUnits, type ProbeLevel } from '@atg/shared';
 import { api, type ApiError, type PlanetDetail, type ShipView } from '../api';
 import { hullPortrait } from '../scenes/three/VesselStage';
 import { OperationTimer } from './OperationTimer';
-import { t } from '../i18n/en';
+import { useText } from '../i18n/language';
 
 type Updates = { refresh: () => Promise<unknown>; feedback: (message: string) => void };
 export function FuelSelector({ ship, refresh, feedback }: Updates & { ship: ShipView }) {
+  const legends = fleetLabels[usePanelLanguage()];
+  const t = useText();
   const [order, setOrder] = useState(ship.fuelOrder);
   const [saving, setSaving] = useState(false);
   const stored = ship.fuelOrder.join(',');
@@ -35,8 +40,8 @@ export function FuelSelector({ ship, refresh, feedback }: Updates & { ship: Ship
     }
   }
   return (
-    <section className="reserve-order" aria-label="Probe fuel order">
-      <strong>Draw order</strong>
+    <section className="reserve-order" aria-label={legends.probeFuelOrder}>
+      <strong>{legends.drawOrder}</strong>
       {order.map((type, i) => (
         <div key={type} className="fuel-bank" data-lit={type === ship.fuelType}>
           <span>
@@ -45,7 +50,7 @@ export function FuelSelector({ ship, refresh, feedback }: Updates & { ship: Ship
           <output>{(ship.fuel[type] ?? 0).toFixed(2)} u</output>
           <button
             type="button"
-            aria-label={'Use ' + type + ' earlier'}
+            aria-label={`${legends.use} ` + type + ` ${legends.earlier}`}
             disabled={!i || saving}
             onClick={() => swap(i, i - 1)}
           >
@@ -53,7 +58,7 @@ export function FuelSelector({ ship, refresh, feedback }: Updates & { ship: Ship
           </button>
           <button
             type="button"
-            aria-label={'Use ' + type + ' later'}
+            aria-label={`${legends.use} ` + type + ` ${legends.later}`}
             disabled={i === order.length - 1 || saving}
             onClick={() => swap(i, i + 1)}
           >
@@ -67,9 +72,9 @@ export function FuelSelector({ ship, refresh, feedback }: Updates & { ship: Ship
         disabled={saving || stored === order.join(',') || !!ship.transfer}
         onClick={apply}
       >
-        <Check size={16} /> Save fuel order
+        <Check size={16} /> {legends.saveFuelOrder}
       </button>
-      {ship.transfer && <small>Disconnect the fuel line to change tanks.</small>}
+      {ship.transfer && <small>{legends.disconnectTheFuelLineTo}</small>}
     </section>
   );
 }
@@ -85,6 +90,8 @@ export function ProbeRack({
   ships: ShipView[];
   send: (id: string) => void;
 }) {
+  const legends = fleetLabels[usePanelLanguage()];
+  const t = useText();
   const [planet, setPlanet] = useState<PlanetDetail>();
   const [reload, setReload] = useState(0);
   const [error, setError] = useState(false);
@@ -138,26 +145,26 @@ export function ProbeRack({
     }
   }
   return (
-    <section aria-label="Survey operations" className="probe-rack">
+    <section aria-label={legends.surveyOperations} className="probe-rack">
       <header>
-        <Radar size={17} aria-hidden /> Survey rack
+        <Radar size={17} aria-hidden /> {legends.surveyRack}
         {quota && quota.capacity > 0 && (
           <b>
-            {Math.max(0, quota.capacity - quota.built)} / {quota.capacity} slots
+            {Math.max(0, quota.capacity - quota.built)} / {quota.capacity} {legends.slots}
           </b>
         )}
       </header>
       {error ? (
         <button type="button" className="chart-key" onClick={() => setReload((n) => n + 1)}>
-          Retry survey signal
+          {legends.retrySurveySignal}
         </button>
       ) : !quota ? (
-        <p>Checking pad…</p>
+        <p>{legends.checkingPad}</p>
       ) : !quota.maxLevel ? (
-        <p>Activate a probe pad on the surface to assemble scouts.</p>
+        <p>{legends.activateAProbePadOn}</p>
       ) : (
         <>
-          <div className="probe-grade" role="group" aria-label="Build level">
+          <div className="probe-grade" role="group" aria-label={legends.buildLevel}>
             {([1, 2, 3] as const).map((mark) => (
               <button
                 key={mark}
@@ -165,7 +172,7 @@ export function ProbeRack({
                 disabled={busy || quota.maxLevel < mark}
                 onClick={() => setLevel(mark)}
                 aria-pressed={mark === level}
-                aria-label={'Probe level ' + mark}
+                aria-label={`${legends.probeLevel} ` + mark}
               >
                 <img
                   width="58"
@@ -178,7 +185,7 @@ export function ProbeRack({
             ))}
           </div>
           <small>
-            {level === 1 ? 'Scout' : level === 2 ? 'Orbital telescope' : 'Telescope & fuel line'}
+            {level === 1 ? legends.scout : level === 2 ? legends.orbitalTelescope : legends.telescopeFuelLine}
           </small>
           <div className="probe-cost">
             {bill.map(([resource, amount]) => (
@@ -196,23 +203,23 @@ export function ProbeRack({
           >
             <Satellite size={16} /> {t.galaxy.buildProbe}
           </button>
-          {!priceOk && <small>Restock the highlighted materials first.</small>}
+          {!priceOk && <small>{legends.restockTheHighlightedMaterialsFirst}</small>}
         </>
       )}
       {waiting.length > 0 && (
         <p>
-          {waiting.length} hovering · {available.length ? available.length + ' ready' : 'All lines busy'}
+          {waiting.length} {legends.hovering} {available.length ? available.length + ` ${legends.readyInline}` : legends.allLinesBusy}
         </p>
       )}
       {available.length > 0 && (
         <label className="service-target">
-          Ready probe
-          <select aria-label="Ready probe" value={ready?.id ?? ''} onChange={(e) => pick(e.target.value)}>
-            {!ready && <option value="">Select a ready probe…</option>}
+          {legends.readyProbe}
+          <select aria-label={legends.readyProbe} value={ready?.id ?? ''} onChange={(e) => pick(e.target.value)}>
+            {!ready && <option value="">{legends.selectAReadyProbe}</option>}
             {available.map((s) => (
               <option key={s.id} value={s.id}>
                 L{s.probeLevel} ·{' '}
-                {s.probeLevel === 1 ? 'Scout' : s.probeLevel === 2 ? 'Telescope' : 'Tanker'} ·{' '}
+                {s.probeLevel === 1 ? legends.scout : s.probeLevel === 2 ? legends.telescope : legends.tanker} ·{' '}
                 {s.id.slice(0, 6)} · {totalFuelUnits(s.fuel).toFixed(2)} u
               </option>
             ))}

@@ -1,4 +1,7 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P1 “Deterministic sim core”; docs/GAME_BOOK.md §15; docs/DESIGN_GUIDE.md §1. */
+import { useLanguage as usePanelLanguage } from '../i18n/session';
+import { bridgeLabels } from '../i18n/bridgeLabels';
 import { useMemo } from 'react';
 import { describeRemaining, useGameClock } from '../hooks/useGameClock.ts';
 
@@ -22,6 +25,7 @@ export function OperationTimer({
   compact?: boolean;
   className?: string;
 }) {
+  const legends = bridgeLabels[usePanelLanguage()];
   const now = useGameClock();
   const target = useMemo(() => new Date(completesAt), [completesAt]);
   const countdown = describeRemaining(target, now);
@@ -48,13 +52,13 @@ export function OperationTimer({
       data-state={state}
       role="timer"
       aria-live="off"
-      aria-label={`${label}: ${accessibleState}. Due ${deadline}.`}
+      aria-label={`${label}: ${accessibleState}${legends.due} ${deadline}.`}
     >
       <span className="ls-operation-timer__signal" aria-hidden="true" />
       <span className="ls-operation-timer__copy">
         <span className="ls-operation-timer__label">{label}</span>
         <strong className="ls-operation-timer__value">
-          {countdown?.display ?? 'TIME LINK LOST'}
+          {countdown?.display ?? legends.timeLinkLost}
         </strong>
       </span>
       {validTarget && (
@@ -63,7 +67,7 @@ export function OperationTimer({
           dateTime={target.toISOString()}
           title={target.toLocaleString('en-US')}
         >
-          DUE {deadline}
+          {legends.duePlate} {deadline}
         </time>
       )}
     </span>

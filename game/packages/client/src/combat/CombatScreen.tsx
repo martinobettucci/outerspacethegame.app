@@ -1,9 +1,11 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/DESIGN_GUIDE.md §6/§9.2/§10 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6/§14 | docs/MANUAL_PLAN.md §6 */
 import { useEffect, useState } from 'react';
 import { AlertTriangle, Check, FileText, Radar, RefreshCw, Shield, ShieldAlert, X } from 'lucide-react';
 import type { CombatBoard } from '@atg/shared';
 import { useAppState } from '../state';
-import { copy } from './copy';
+import { useCombatText } from './copy';
+
 import { AccountDefense, Confirmation, State } from './Instruments';
 import { FlightDeck } from './FlightDeck';
 import { Garrison } from './Garrison';
@@ -16,6 +18,7 @@ const stations = [
 ] as const;
 
 export function CombatScreen() {
+  const {copy}=useCombatText();
   const { view, setView } = useAppState();
   const active = view.kind === 'combat' ? view : { kind: 'combat' as const };
   const tab = active.tab ?? 'contacts';

@@ -1,6 +1,9 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 /** @spec docs/BACKLOG.md#O2-22 | docs/FLIGHT.md §19.1 | docs/GAME_BOOK.md §8/22/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/ANIMATION.md §5.2 | docs/DESIGN_SYSTEM_APP.md §14.37 | docs/MANUAL_PLAN.md §10.16 */
 /** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
+import { useLanguage as usePanelLanguage } from '../i18n/session';
+import { helmLabels } from '../i18n/helmLabels';
 import {noxWearPerDay} from '@atg/shared'
 /** @spec docs/BACKLOG.md#O2-19 | docs/FLIGHT.md §17 | docs/GAME_BOOK.md §21/§22 | docs/ANIMATION.md §2 | docs/DESIGN_SYSTEM_APP.md §14.34 | docs/DAT.md §14.16 | docs/MANUAL_PLAN.md §10.13 */
 import {SolarApproach} from './SolarApproach';
@@ -85,6 +88,7 @@ export function CourseReview({
   launch: (target:CourseTarget) => Promise<void>;
   back: () => void;
 }) {
+  const legends = helmLabels[usePanelLanguage(lang)];
   const [busy, setBusy] = useState(false);
   const { me } = useAppState();
   const focus = useDialogFocus(() => {
@@ -107,7 +111,7 @@ export function CourseReview({
     ship.settlers > 0 &&
     ship.followShipId &&
     fleet.some((s) => s.id === ship.followShipId && s.status === 'transit');
-  const settlement = loaded && body ? settlementReadout(body) : null;
+  const settlement = loaded && body ? settlementReadout(body,lang) : null;
   const port = bodies.find((b) => b.id === ship.dockedBodyId && b.owned && ship.tankU > 0);
   const [reservoir, setReservoir] = useState<number | null>(null);
   const [unknown, setUnknown] = useState(false);
@@ -208,10 +212,10 @@ export function CourseReview({
       >
         <header>
           <div>
-            <span className="atg-kicker">Navigation / Free flight</span>
-            <h2 id="course-title">Review course</h2>
+            <span className="atg-kicker">{legends.navigationFreeFlight}</span>
+            <h2 id="course-title">{legends.reviewCourse}</h2>
             <strong>
-              {ship.name} <ArrowRight size={14} /> {body?.name ?? target.beacon?.name ?? 'Deep space'}
+              {ship.name} <ArrowRight size={14} /> {body?.name ?? target.beacon?.name ?? legends.deepSpace}
             </strong>
           </div>
           <img src={hullPortrait(ship)} width="137" height="88" alt="" />
@@ -220,7 +224,7 @@ export function CourseReview({
         <div className="course-console" data-powered={leg.capacity > 0}>
           <dl>
             <dt>
-              <Crosshair size={15} /> Target
+              <Crosshair size={15} /> {legends.target}
             </dt>
             <dd>
               {target.x.toFixed(2)} · {target.y.toFixed(2)} pc
@@ -231,84 +235,84 @@ export function CourseReview({
             <dd>{pc.toFixed(2)} pc</dd>
             {settlement && (
               <>
-                <dt>Settlement</dt>
+                <dt>{legends.settlement}</dt>
                 <dd data-low={!settlement.ok && !body?.owned}>{settlement.label}</dd>
               </>
             )}
-            <dt>Speed · hold</dt>
+            <dt>{legends.speedHold}</dt>
             <dd>
-              {leg.speed.toFixed(2)} pc/day · {Math.round(leg.hold * 100)}%
+              {leg.speed.toFixed(2)} {legends.pcDay} {Math.round(leg.hold * 100)}%
             </dd>
             {leg.armorWeight > 0 && (
               <>
-                <dt>Armour · total load</dt>
+                <dt>{legends.armourTotalLoad}</dt>
                 <dd>
                   +{Math.round(leg.armorWeight * 100)}% · {Math.round(leg.load * 100)}%
                 </dd>
               </>
             )}
-            <dt>Flight time</dt>
+            <dt>{legends.flightTime}</dt>
             <dd>
-              {duration.toFixed(3)} d · {formatWallTime(wall)} real
+              {duration.toFixed(3)} d · {formatWallTime(wall)} {legends.real}
             </dd>
             {leg.slingWear > 0 && (
               <>
-                <dt>Gravity assist</dt>
-                <dd data-low>−{leg.slingWear.toFixed(2)} HP</dd>
+                <dt>{legends.gravityAssist}</dt>
+                <dd data-low>−{leg.slingWear.toFixed(2)} {legends.hp}</dd>
               </>
             )}
             {leg.crewDays !== null && (
               <>
                 <dt>
-                  <Users size={15} /> Crew endurance
+                  <Users size={15} /> {legends.crewEndurance}
                 </dt>
                 <dd data-low={low}>
                   {leg.crewDays.toFixed(2)} d · {leg.crewRange?.toFixed(1)} pc
                 </dd>
-                <dt>Food · water</dt>
+                <dt>{legends.foodWater}</dt>
                 <dd>
                   {ship.survival.food.toFixed(2)} T · {ship.survival.water.toFixed(2)} T
                 </dd>
-                <dt>Oxygen</dt>
+                <dt>{legends.oxygen}</dt>
                 <dd>
                   {ship.survival.oxygen == null
-                    ? 'Legacy manifest'
+                    ? legends.legacyManifest
                     : Number(ship.survival.oxygen.toPrecision(5)) + ' T'}
                 </dd>
-                {stores&&<><dt>Normal refill</dt><dd>{+stores.nominal.toFixed(2)} d{stores.extra>.005?' · +'+(+stores.extra.toFixed(2))+' d extra':''}</dd></>}
-                <dt>Emergency return</dt>
-                <dd>{ship.fleeArmed ? 'Armed at ' + Math.round(alarm * 100) + '%'+(stores?' · '+(+stores.alarm.toFixed(2))+' d':'') : 'Disarmed'}</dd>
+                {stores&&<><dt>{legends.normalRefill}</dt><dd>{+stores.nominal.toFixed(2)} d{stores.extra>.005?' · +'+(+stores.extra.toFixed(2))+` ${legends.dExtra}`:''}</dd></>}
+                <dt>{legends.emergencyReturn}</dt>
+                <dd>{ship.fleeArmed ? `${legends.armedAt} ` + Math.round(alarm * 100) + '%'+(stores?' · '+(+stores.alarm.toFixed(2))+' d':'') : legends.disarmed}</dd>
               </>
             )}
           </dl>
           {source?.climate==='poison'&&!source.annihilated&&ship.harvestRig&&
-            <p className="course-fix">Poison world · Hover over {source.name} to use the Nox winch. {ship.shields.radio?'Radio shield online.':'While extracting, expect '+Number(noxWearPerDay(ship.hull.maxHp,false).toFixed(2))+' HP of toxic wear per day.'} Allow fuel for a heavier return.</p>}
+            <p className="course-fix">{legends.poisonWorldHoverOver} {source.name} {legends.toUseTheNoxWinch} {ship.shields.radio?legends.radioShieldOnline:`${legends.whileExtractingExpect} `+Number(noxWearPerDay(ship.hull.maxHp,false).toFixed(2))+` ${legends.hpOfToxicWearPer}`} {legends.allowFuelForAHeavier}</p>}
           {leg.capacity > 0 && (
             <div className="course-engine">
               <dl>
                 {leg.capacity > 0 && (
                   <>
                     <dt>
-                      <Fuel size={15} /> Fuel at launch
+                      <Fuel size={15} /> {legends.fuelAtLaunch}
                     </dt>
                     <dd>
                       {leg.usable.toFixed(2)} / {leg.capacity} u
                     </dd>
                     {!!port && (
                       <>
-                        <dt>Port refill</dt>
+                        <dt>{legends.portRefill}</dt>
                         <dd>
                           {unknown
-                            ? 'Unknown'
+                            ? legends.unknown
                             : loading
-                              ? 'Reading…'
+                              ? legends.reading
                               : '+' + leg.topUp.toFixed(2) + ' u ' + ship.fuelType}
                         </dd>
                       </>
                     )}
-                    <dt>Launch burn</dt>
+                    <dt>{legends.launchBurn}</dt>
                     <dd>{burn.toFixed(2)} u</dd>
-                    <dt>After launch</dt>
+                    <dt>{legends.afterLaunch}</dt>
                     <dd data-low={left < 0}>{Math.max(0, left).toFixed(2)} u</dd>
                   </>
                 )}
@@ -329,27 +333,27 @@ export function CourseReview({
                         }),
                       )
                     }
-                    alt="Two-leg fuel estimate. The white stop marks fuel at departure. Red segments need more fuel."
+                    alt={legends.twoLegFuelEstimateThe}
                   />
                   <div className="course-route" data-low={!estimate.returnReady}>
                     <span>
                       {estimate.returnReady
-                        ? 'Return covered'
+                        ? legends.returnCovered
                         : left < -1e-9
-                          ? 'Out of range'
-                          : 'Return shortfall'}
+                          ? legends.outOfRange
+                          : legends.returnShortfall}
                     </span>
                     <strong>
                       {estimate.fuelMargin < -1e-9 ? '−' : '+'}
                       {Math.abs(estimate.fuelMargin).toFixed(2)} u
                     </strong>
                   </div>
-                  <p>Same load · normal thrust · {estimate.homeDays.toFixed(2)} d {body?.owned?'back to departure':'home'}</p>
-                  {body?.owned&&left>=0&&<p>Arrival at {body.name} · {left.toFixed(2)} u left. The return estimate includes a second leg back to the departure point.</p>}
+                  <p>{legends.sameLoadNormalThrust} {estimate.homeDays.toFixed(2)} d {body?.owned?legends.backToDeparture:legends.home}</p>
+                  {body?.owned&&left>=0&&<p>{legends.arrivalAt} {body.name} · {left.toFixed(2)} {legends.uLeftTheReturnEstimate}</p>}
                   {estimate.crewMargin != null && (
                     <p data-alert={estimate.crewMargin <= 0 || undefined}>
-                      Crew margin · {estimate.crewMargin >= 0 ? '+' : ''}
-                      {estimate.crewMargin.toFixed(2)} d · {leg.limiting} limits range
+                      {legends.crewMargin} {estimate.crewMargin >= 0 ? '+' : ''}
+                      {estimate.crewMargin.toFixed(2)} d · {leg.limiting} {legends.limitsRange}
                     </p>
                   )}
                 </div>
@@ -367,34 +371,33 @@ export function CourseReview({
           const state=f.state==='too-small'?(fr?'Coque '+size+' · Astroport N'+f.minLevel+' minimum':'Hull '+size+' needs spaceport L'+f.minLevel+' or better'):
             f.state==='full'?(fr?'Complet':'Compatible docks full'):(fr?'Gabarit compatible':'Fits current port')
           return <details key={f.role} className="dock-observation" data-alert={f.state!=='ok'||undefined}>
-           <summary>{title} · {where} · {state}{f.state!=='ok'&&(fr?' · Prévoir le survol':'. Plan to hover.')}</summary>
+           <summary>{title} · {where} · {state}{f.state!=='ok'&&(fr?' · Prévoir le survol':legends.planToHover)}</summary>
            <PortClearance destination={where} lang={lang} {...f}/>
           </details>
         })}
         {guests.length > 0 && (
           <p>
-            Flying docks · {guests.length - escorts} berthed · {escorts} escorting
-            {escorts > 0 && ' · Only escorts share exposure to stellar fields.'}
+            {legends.flyingDocks} {guests.length - escorts} {legends.berthed} {escorts} {legends.escorting}
+            {escorts > 0 && ` ${legends.onlyEscortsShareExposureTo}`}
           </p>
         )}
         {passengers.map((s) => (
           <div key={s.id}>
             <strong>
-              {s.name} · {s.status === 'docked' ? 'Berthed' : 'Escort'}
+              {s.name} · {s.status === 'docked' ? legends.berthedTitle : legends.escort}
             </strong>
             <PassageRisk count={s.settlers} risk={s.passengerRisk} />
           </div>
         ))}
         {ship.settlers > 0 && <PassageRisk count={ship.settlers} risk={ship.passengerRisk} />}
-        {low && <p data-alert>Provisions do not cover the planned flight. Resupply before departure.</p>}
-        <p>Interception possible. Estimates exclude pickups, stasis and undiscovered fields.</p>
+        {low && <p data-alert>{legends.provisionsDoNotCoverThe}</p>}
+        <p>{legends.interceptionPossibleEstimatesExcludePickups}</p>
         {target.beacon && !expired && (
-          <p className="course-fix">Fixed coordinates · No pursuit or automatic transfer on arrival.</p>
+          <p className="course-fix">{legends.fixedCoordinatesNoPursuitOr}</p>
         )}
         {body?.artificial && (
           <p className="course-fix">
-            Mobile habitat · Flight ends at the original fix. If the habitat moves, approach again before
-            docking or using its gate.
+            {legends.mobileHabitatFlightEndsAt}
           </p>
         )}
         {blocked && (
@@ -404,7 +407,7 @@ export function CourseReview({
         )}
         <footer>
           <button type="button" className="chart-key" disabled={busy} onClick={back}>
-            <ArrowLeft size={16} /> Adjust course
+            <ArrowLeft size={16} /> {legends.adjustCourse}
           </button>
           <button
             type="button"
@@ -416,7 +419,7 @@ export function CourseReview({
               void launch(target);
             }}
           >
-            {busy ? 'Transmitting…' : 'Launch'} <ArrowRight size={16} />
+            {busy ? legends.transmitting : legends.launch} <ArrowRight size={16} />
           </button>
         </footer>
       </div>

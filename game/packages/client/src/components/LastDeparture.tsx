@@ -1,4 +1,7 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O6-14 | docs/POP_V2_PLAN.md §BD.1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 k | docs/BALANCE_LOG.md Round 14 | docs/DESIGN_SYSTEM_APP.md §14.26 | docs/MANUAL_PLAN.md §10.4 */
+import { useLanguage as usePanelLanguage } from '../i18n/session';
+import { colonyLabels } from '../i18n/colonyLabels';
 import { createPortal } from 'react-dom';
 import { ConsentKey } from '../engineering/Gauges';
 import { Instrument } from '../engineering/OrbitalInstruments';
@@ -21,6 +24,7 @@ export function LastDeparture({
   cancel: () => void;
   confirm: () => void;
 }) {
+  const legends = colonyLabels[usePanelLanguage()];
   const ref = useDialogFocus(() => {
     if (!busy) cancel();
   });
@@ -32,32 +36,32 @@ export function LastDeparture({
         role="dialog"
         aria-modal="true"
         tabIndex={-1}
-        aria-label="Review abandonment"
+        aria-label={legends.reviewAbandonment}
         aria-describedby="last-departure"
       >
         <header>
           <AlertTriangle size={32} aria-hidden />
           <div>
-            <small>Cabin / Last sailing</small>
-            <h2>Leave {name} unclaimed?</h2>
+            <small>{legends.cabinLastSailing}</small>
+            <h2>{legends.leave} {name} {legends.unclaimed}</h2>
           </div>
         </header>
         <Instrument kind="evacuation" crew={crew} />
         <div className="project-terms" id="last-departure">
           <b>
-            {crew.children} children · {crew.actives} working adults · {crew.seniors} seniors
+            {crew.children} {legends.children} {crew.actives} {legends.workingAdults} {crew.seniors} seniors
           </b>
           <span>
-            Everyone will board. With no whole resident left, you lose the colony and its governors die.
+            {legends.everyoneWillBoardWithNo}
           </span>
-          <span>The buildings, research and supplies remain. Another expedition can claim them.</span>
+          <span>{legends.theBuildingsResearchAndSupplies}</span>
           {!valid && (
-            <span role="alert">The passenger list changed. Check the new census before departure.</span>
+            <span role="alert">{legends.thePassengerListChangedCheck}</span>
           )}
         </div>
         <footer>
           <button className="project-btn" type="button" disabled={busy} onClick={cancel}>
-            Keep the colony
+            {legends.keepTheColony}
           </button>
           <button
             className="project-btn project-confirm"
@@ -66,7 +70,7 @@ export function LastDeparture({
             onClick={confirm}
           >
             <ConsentKey armed={valid} pressed={busy} />
-            {busy ? 'Boarding…' : 'Abandon and embark'}
+            {busy ? legends.boarding : legends.abandonAndEmbark}
           </button>
         </footer>
       </div>

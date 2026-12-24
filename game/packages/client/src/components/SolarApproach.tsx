@@ -1,4 +1,7 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O2-19 | docs/FLIGHT.md §17 | docs/GAME_BOOK.md §21/§22 | docs/ANIMATION.md §2 | docs/DESIGN_SYSTEM_APP.md §14.34 | docs/DAT.md §14.16 | docs/MANUAL_PLAN.md §10.13 */
+import { useLanguage as usePanelLanguage } from '../i18n/session';
+import { bridgeLabels } from '../i18n/bridgeLabels';
 import type { GalaxyBody, ShipView } from '../api';
 import { Switch, Analog } from './Hardware';
 import { COLLECTOR_STEP, WORK_MAX, approachRates } from './solarFix';
@@ -16,18 +19,19 @@ interface Props {
 }
 
 export function SolarApproach({ star, ship, working, radius, busy, onMode, onSet }: Props) {
+  const legends = bridgeLabels[usePanelLanguage()];
   const { wear, yieldPerDay } = approachRates(radius);
   const compatible = star.starFuelType === ship.fuelType;
   return (
-    <section className="working-sun" aria-label="Stellar approach">
+    <section className="working-sun" aria-label={legends.stellarApproach}>
       <label>
         <Switch disabled={busy} checked={working} onChange={(e) => onMode(e.currentTarget.checked)} />
-        <b>Collector approach</b>
-        <span>{working ? 'OPEN SPACE' : 'ORBIT'}</span>
+        <b>{legends.collectorApproach}</b>
+        <span>{working ? legends.openSpace : legends.orbit}</span>
       </label>
       {star.flaring && (
         <strong>
-          <Sun size={15} aria-hidden /> Flare · A blast can destroy this ship at any working distance.
+          <Sun size={15} aria-hidden /> {legends.flareABlastCanDestroy}
         </strong>
       )}
       {working ? (
@@ -48,24 +52,24 @@ export function SolarApproach({ star, ship, working, radius, busy, onMode, onSet
           </div>
           <div className="working-readings" aria-live="polite">
             <span>
-              Gross · {star.starFuelType} <b>{yieldPerDay.toFixed(2)} u/d</b>
+              {legends.gross} {star.starFuelType} <b>{yieldPerDay.toFixed(2)} u/d</b>
             </span>
             <span data-low={wear > 0}>
-              Heat{' '}
+              {legends.heat}{' '}
               <b>
                 {wear > 0 ? '−' : ''}
-                {wear.toFixed(1)} HP/d
+                {wear.toFixed(1)} {legends.hpD}
               </b>
             </span>
           </div>
           <small>
             {compatible
-              ? 'Free-space stop. Choose Harvest after arrival.'
-              : 'Incompatible tank. This ship needs ' + ship.fuelType + '.'}
+              ? legends.freeSpaceStopChooseHarvest
+              : `${legends.incompatibleTankThisShipNeeds} ` + ship.fuelType + '.'}
           </small>
         </>
       ) : (
-        <small>Direct flight enters orbit. Switch on to stop within collection range.</small>
+        <small>{legends.directFlightEntersOrbitSwitch}</small>
       )}
     </section>
   );

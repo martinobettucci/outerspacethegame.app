@@ -1,4 +1,7 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
+import { useLanguage as usePanelLanguage } from '../i18n/session';
+import { colonyLabels } from '../i18n/colonyLabels';
 import { useAudio } from '../audio/useAudio'
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10–10.1 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17–14.18 | docs/MANUAL_PLAN.md §10 */
 import { conditionAt } from '@atg/shared';
@@ -53,6 +56,7 @@ export function DamageAlarm({
   scale: number;
   onLocate: () => void;
 }) {
+  const legends = colonyLabels[usePanelLanguage()];
   const now = useGameClock(),
     site = b.condition;
   if (!site?.repairOre) return null;
@@ -68,7 +72,7 @@ export function DamageAlarm({
       className="site-alarm"
       data-state={state}
       onClick={onLocate}
-      aria-label={'Locate ' + name + ' · ' + location + ' · ' + state}
+      aria-label={`${legends.locate} ` + name + ' · ' + location + ' · ' + state}
     >
       <Label size={17} aria-hidden />
       <span>
@@ -76,7 +80,7 @@ export function DamageAlarm({
           {location} / {name}
         </strong>
         <span>
-          {state} · {Math.ceil(site.hp).toLocaleString('en-US')} HP
+          {state} · {Math.ceil(site.hp).toLocaleString('en-US')} {legends.hp}
         </span>
       </span>
       <ScanLine size={17} aria-hidden />

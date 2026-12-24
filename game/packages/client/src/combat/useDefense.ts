@@ -1,8 +1,9 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/DESIGN_GUIDE.md §6/§9.2/§10 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6/§14 | docs/MANUAL_PLAN.md §6 */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { type CombatOrder, type CombatReport } from '@atg/shared';
 import { api, call, type ApiError } from '../api';
-import { copy, success } from './copy';
+import { useCombatText,english } from './copy';
 
 type Refit = { action: 'install' | 'remove'; shipId: string; key: string };
 export type DefenseOrder = CombatOrder | Refit;
@@ -18,17 +19,18 @@ export interface Controls {
   confirm: (request: PendingOrder) => void;
 }
 
-function refusal(error: unknown) {
+function refusal(error: unknown, copy:typeof english.copy) {
   const err = error as ApiError;
   if (!err?.status) return copy.unavailable;
   if (err.error === 'insufficient_resources') return copy.needStock;
   if (err.error === 'mask_denied') return copy.noPolitics;
-  return err.message || copy.refused;
+  return copy===english.copy && err.message || copy.refused;
 }
 
 /** One active read per projection. Late responses from a previous world
  * or a previous order cannot replace the selection that followed it. */
 export function useDefenseFeed<T>(path: string | null, revision: number, interval: number) {
+  const {copy}=useCombatText();
   const [snapshot, setSnapshot] = useState<{ path: string; value: T; revision: number }>();
   const [problem, setProblem] = useState<{ path: string; message: string }>();
   useEffect(() => {
@@ -47,7 +49,7 @@ export function useDefenseFeed<T>(path: string | null, revision: number, interva
         setProblem(undefined);
       } catch (error) {
         if (active) {
-          setProblem({ path, message: refusal(error) });
+          setProblem({ path, message: refusal(error, copy) });
           if ([401,403,404].includes((error as ApiError)?.status)) setSnapshot(undefined);
         }
       } finally {
@@ -66,7 +68,7 @@ export function useDefenseFeed<T>(path: string | null, revision: number, interva
       window.clearTimeout(timer);
       document.removeEventListener('visibilitychange', visible);
     };
-  }, [path, revision, interval]);
+  }, [path, revision, interval, copy]);
   return {
     value: snapshot && snapshot.path === path ? snapshot.value : null,
     error: problem && problem.path === path ? problem.message : null,
@@ -75,6 +77,7 @@ export function useDefenseFeed<T>(path: string | null, revision: number, interva
 }
 
 export function useDefenseOrders() {
+  const {copy,success}=useCombatText();
   const [revision, setRevision] = useState(0);
   const [pending, confirm] = useState<PendingOrder | null>(null);
   const [busy, setBusy] = useState(false);
@@ -99,7 +102,7 @@ export function useDefenseOrders() {
       else await call('POST', '/combat/orders', order);
       setNotice({ message: success[order.action], refused: false });
     } catch (error) {
-      setNotice({ message: refusal(error), refused: true });
+      setNotice({ message: refusal(error, copy), refused: true });
     } finally {
       inFlight.current = false;
       setBusy(false);

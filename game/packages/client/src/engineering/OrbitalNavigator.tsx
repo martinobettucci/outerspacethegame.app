@@ -1,4 +1,7 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
+import { useLanguage as usePanelLanguage } from '../i18n/session';
+import { industryLabels } from '../i18n/industryLabels';
 import { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { Orbit, X, MoveRight } from 'lucide-react';
@@ -44,6 +47,7 @@ type Props = {
 };
 
 export function OrbitalNavigator({ world, yard, scale, close, complete }: Props) {
+  const legends = industryLabels[usePanelLanguage()];
   const desk = world.orbital!;
   const deploy = !!yard;
   const live = deploy ? null : desk.course;
@@ -230,11 +234,11 @@ export function OrbitalNavigator({ world, yard, scale, close, complete }: Props)
           <Orbit size={31} aria-hidden />
           <div>
             <small>
-              {world.name} · {deploy ? 'Assembly / Launch' : 'Station keeping / Drive'}
+              {world.name} · {deploy ? legends.assemblyLaunch : legends.stationKeepingDrive}
             </small>
             <h2>{headline}</h2>
           </div>
-          <button className="project-btn" aria-label="Close navigation" disabled={busy} onClick={close}>
+          <button className="project-btn" aria-label={legends.closeNavigation} disabled={busy} onClick={close}>
             <X size={18} />
           </button>
         </header>
@@ -244,14 +248,14 @@ export function OrbitalNavigator({ world, yard, scale, close, complete }: Props)
           </span>
           <MoveRight size={17} aria-hidden />
           <span>
-            Target <b>{ok ? list(dest) : '—'}</b>
+            {legends.target} <b>{ok ? list(dest) : '—'}</b>
           </span>
         </div>
         <div className="orbit-module">
           <div className="orbit-side">
             <div className="orbital-stamp">
               <span data-lit={!reason || (!stale && ok && !blocked)} />
-              Local chart <b>{format(max)} pc</b>
+              {legends.localChart} <b>{format(max)} pc</b>
             </div>
             <Instrument
               kind="sweep"
@@ -262,7 +266,7 @@ export function OrbitalNavigator({ world, yard, scale, close, complete }: Props)
             />
             <div className="orbit-knobs">
               <label>
-                Bearing <strong>{Math.round(bearing) % 360}°</strong>
+                {legends.bearing} <strong>{Math.round(bearing) % 360}°</strong>
                 <Analog
                   kind="rotary"
                   name="Bearing"
@@ -316,17 +320,17 @@ export function OrbitalNavigator({ world, yard, scale, close, complete }: Props)
                 />
               </label>
             </div>
-            <p>Only known contacts appear here. Final clearance from orbital control.</p>
+            <p>{legends.onlyKnownContactsAppearHere}</p>
           </div>
           <div className="orbit-side">
             {deploy ? (
               <>
                 <div className="orbital-stamp">
                   <span data-lit={!cabins.issue} />
-                  Passenger manifest <b>{crew.children + crew.actives + crew.seniors}</b>
+                  {legends.passengerManifest} <b>{crew.children + crew.actives + crew.seniors}</b>
                 </div>
                 <label className="orbit-name">
-                  Habitat name{' '}
+                  {legends.habitatName}{' '}
                   <input
                     disabled={locked}
                     value={name}
@@ -335,39 +339,39 @@ export function OrbitalNavigator({ world, yard, scale, close, complete }: Props)
                       warn('');
                     }}
                     maxLength={32}
-                    placeholder="New colony"
+                    placeholder={legends.newColony}
                   />
                 </label>
                 <dl className="orbit-inventory">
-                  <dt>Children · Actives · Seniors</dt>
+                  <dt>{legends.childrenActivesSeniors}</dt>
                   <dd>
                     {crew.children} · {crew.actives} · {crew.seniors}
                   </dd>
-                  <dt>Food · Water</dt>
+                  <dt>{legends.foodWater}</dt>
                   <dd>
                     {HABITAT.food} T · {HABITAT.water} T
                   </dd>
-                  <dt>Fuel cells</dt>
+                  <dt>{legends.fuelCells}</dt>
                   <dd>{HABITAT.cells} T</dd>
                 </dl>
-                <small>Home supplies · Current rates</small>
+                <small>{legends.homeSuppliesCurrentRates}</small>
                 <Instrument kind="life" world={world} />
               </>
             ) : (
               <>
                 <div className="orbital-stamp">
                   <span data-lit={!!live} />
-                  Impulse control{' '}
+                  {legends.impulseControl}{' '}
                   <b>
                     {live
-                      ? 'Engaged'
+                      ? legends.engaged
                       : receipt
                         ? arrived
-                          ? 'Arrived'
-                          : 'Stopped'
+                          ? legends.arrived
+                          : legends.stopped
                         : issued
-                          ? 'Sent'
-                          : 'Idle'}
+                          ? legends.sent
+                          : legends.idle}
                   </b>
                 </div>
                 <Instrument
@@ -377,24 +381,24 @@ export function OrbitalNavigator({ world, yard, scale, close, complete }: Props)
                   progress={progress}
                 />
                 <dl className="orbit-inventory">
-                  <dt>Course length</dt>
+                  <dt>{legends.courseLength}</dt>
                   <dd>{format(pc)} pc</dd>
-                  <dt>Drive speed</dt>
-                  <dd>{HABITAT.pcPerDay} pc/day</dd>
-                  <dt>{using ? 'Fuel reserved' : 'Fuel required'}</dt>
+                  <dt>{legends.driveSpeed}</dt>
+                  <dd>{HABITAT.pcPerDay} {legends.pcDay}</dd>
+                  <dt>{using ? legends.fuelReserved : legends.fuelRequired}</dt>
                   <dd>{q ? format(expected) + ' T' : '—'}</dd>
-                  <dt>Cells in store</dt>
+                  <dt>{legends.cellsInStore}</dt>
                   <dd>{format(cells)} T</dd>
-                  <dt>Game days</dt>
+                  <dt>{legends.gameDays}</dt>
                   <dd>{q ? format(q.days) : '—'}</dd>
-                  <dt>{using ? 'Time left' : 'Real duration'}</dt>
+                  <dt>{using ? legends.timeLeft : legends.realDuration}</dt>
                   <dd>
                     {receipt ? '—' : using ? remainingTime(timeLeft) : q ? remainingTime(duration) : '—'}
                   </dd>
                 </dl>
-                {live && <progress value={live.done} max={live.steps} aria-label="Course progress" />}
+                {live && <progress value={live.done} max={live.steps} aria-label={legends.courseProgress} />}
                 <p>
-                  One departure at a time. A blockade or a change of ownership can interrupt the journey.
+                  {legends.oneDepartureAtATime}
                 </p>
               </>
             )}
@@ -404,30 +408,30 @@ export function OrbitalNavigator({ world, yard, scale, close, complete }: Props)
           <b>
             {receipt
               ? arrived
-                ? 'Position confirmed'
-                : 'Course ended at the position above'
+                ? legends.positionConfirmed
+                : legends.courseEndedAtThePosition
               : live?.interrupted
-                ? 'Stopping at next check'
+                ? legends.stoppingAtNextCheck
                 : using
-                  ? 'Under way · Monitoring the next position'
+                  ? legends.underWayMonitoringTheNext
                   : review
                     ? deploy
-                      ? 'Confirm departure of ' + name.trim()
-                      : 'Commit ' + format(expected) + ' T to propulsion?'
+                      ? `${legends.confirmDepartureOf} ` + name.trim()
+                      : `${legends.commit} ` + format(expected) + ` ${legends.tToPropulsion}`
                     : deploy
-                      ? 'Launch a sealed world'
-                      : 'Move the entire habitat'}
+                      ? legends.launchASealedWorld
+                      : legends.moveTheEntireHabitat}
           </b>
           <span>
             {deploy
-              ? 'Residents and supplies leave this colony. A two-way gate links the new world. Deliver raw materials through it.'
-              : 'Docked ships travel with the habitat. Hovering ships stay behind. Flights already under way keep their original destination.'}
+              ? legends.residentsAndSuppliesLeaveThis
+              : legends.dockedShipsTravelWithThe}
           </span>
           {!using && (error || reason) && <span role="alert">{error || reason}</span>}
         </div>
         <footer>
           <button disabled={busy} className="project-btn" onClick={back}>
-            {using ? 'Return to deck' : review ? 'Back' : 'Cancel'}
+            {using ? legends.returnToDeck : review ? legends.back : legends.cancel}
           </button>
           {!using && (
             <button
@@ -442,14 +446,14 @@ export function OrbitalNavigator({ world, yard, scale, close, complete }: Props)
             >
               <ConsentKey armed={!!review} pressed={busy} />
               {busy
-                ? 'Transmitting…'
+                ? legends.transmitting
                 : review
                   ? deploy
-                    ? 'Commission world'
-                    : 'Engage drive'
+                    ? legends.commissionWorld
+                    : legends.engageDrive
                   : deploy
-                    ? 'Review deployment'
-                    : 'Review course'}
+                    ? legends.reviewDeployment
+                    : legends.reviewCourse}
             </button>
           )}
         </footer>

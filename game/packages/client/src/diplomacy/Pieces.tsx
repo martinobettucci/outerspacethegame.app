@@ -1,3 +1,6 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
+import { useLanguage as usePanelLanguage } from '../i18n/session';
+import { diplomacyLabels } from '../i18n/diplomacyLabels';
 import { Switch as FlightSwitch } from '../components/Hardware';
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §1–§6 | docs/DESIGN_GUIDE.md §4/§6/§15 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6 | docs/MANUAL_PLAN.md §5. */
@@ -7,6 +10,7 @@ import type { FactionBanner, FactionCrest, NamedSovereign } from '@atg/shared';
 import { date, labelOf, type Decision } from './orders.js';
 
 export function DecisionDialog({ decision }: { decision: Decision & { finish: (ok: boolean) => void } }) {
+  const legends = diplomacyLabels[usePanelLanguage()];
   const box = useRef<HTMLDialogElement>(null);
   const [typed, setTyped] = useState('');
   useEffect(() => {
@@ -38,13 +42,13 @@ export function DecisionDialog({ decision }: { decision: Decision & { finish: (o
         <p id="dip-consequence">{decision.detail}</p>
         {decision.type && (
           <label className="dip-field">
-            <span>Type <strong>{decision.type}</strong> to confirm</span>
+            <span>{legends.type} <strong>{decision.type}</strong> {legends.toConfirm}</span>
             <input autoComplete="off" spellCheck={false} value={typed}
               onChange={(e) => setTyped(e.target.value)} />
           </label>
         )}
         <div className="dip-actions dip-actions--end">
-          <button type="button" className="dip-button" onClick={() => decision.finish(false)}>Cancel</button>
+          <button type="button" className="dip-button" onClick={() => decision.finish(false)}>{legends.cancel}</button>
           <button type="submit" className="dip-button" data-tone={decision.danger ? 'danger' : 'gold'}
             disabled={!ready}>{decision.accept}</button>
         </div>
@@ -56,12 +60,13 @@ export function DecisionDialog({ decision }: { decision: Decision & { finish: (o
 export function Notice({ message, dismiss }: {
   message: { text: string; error: boolean }; dismiss: () => void;
 }) {
+  const legends = diplomacyLabels[usePanelLanguage()];
   const Icon = message.error ? AlertTriangle : CheckCircle2;
   return (
     <div className="dip-notice" data-error={message.error || undefined}>
       <Icon aria-hidden size={18} />
       <span role={message.error ? 'alert' : 'status'}>{message.text}</span>
-      <button type="button" className="dip-icon" aria-label="Dismiss notice" onClick={dismiss}>
+      <button type="button" className="dip-icon" aria-label={legends.dismissNotice} onClick={dismiss}>
         <X size={15} aria-hidden />
       </button>
     </div>
@@ -71,13 +76,14 @@ export function Notice({ message, dismiss }: {
 export function Waiting({ error, retry, label = 'Opening relay' }: {
   error?: string; retry: () => void; label?: string;
 }) {
+  const legends = diplomacyLabels[usePanelLanguage()];
   return (
     <div className="dip-wait" aria-busy={!error}>
       {error ? <>
         <AlertTriangle size={23} aria-hidden />
         <p role="alert">{error}</p>
         <button type="button" className="dip-button" onClick={retry}>
-          <RefreshCw size={15} aria-hidden /> Try again
+          <RefreshCw size={15} aria-hidden /> {legends.tryAgain}
         </button>
       </> : <>
         <span className="ops-loader" aria-hidden />
@@ -88,11 +94,12 @@ export function Waiting({ error, retry, label = 'Opening relay' }: {
 }
 
 export function Delayed({ error, retry }: { error?: string; retry: () => void }) {
+  const legends = diplomacyLabels[usePanelLanguage()];
   if (!error) return null;
   return (
     <div className="dip-delayed">
-      <span role="alert">{error} Showing the last received update.</span>
-      <button type="button" className="dip-button" onClick={retry}>Retry</button>
+      <span role="alert">{error} {legends.showingTheLastReceivedUpdate}</span>
+      <button type="button" className="dip-button" onClick={retry}>{legends.retry}</button>
     </div>
   );
 }
@@ -130,6 +137,7 @@ export function Seal({ crest, size = 40 }: { crest: FactionCrest; size?: number 
 }
 
 export function Banner({ banner, compact }: { banner: FactionBanner; compact?: boolean }) {
+  const legends = diplomacyLabels[usePanelLanguage()];
   const retirement = banner.retiredUntil ? `Retired until ${date(banner.retiredUntil)}` : null;
   return (
     <span className="dip-banner" data-retired={!!retirement || undefined}
@@ -138,7 +146,7 @@ export function Banner({ banner, compact }: { banner: FactionBanner; compact?: b
       <span>
         <strong>{banner.tag}</strong>
         {!compact && ` · ${banner.name}`}
-        {retirement && <small>{compact ? ' retired' : retirement}</small>}
+        {retirement && <small>{compact ? ` ${legends.retired}` : retirement}</small>}
       </span>
     </span>
   );
@@ -177,12 +185,13 @@ export function Picker({ label, items, value, onChange, placeholder, disabled = 
   label: string; items: readonly NamedSovereign[]; value: string; onChange: (id: string) => void;
   placeholder?: string; disabled?: boolean;
 }) {
+  const legends = diplomacyLabels[usePanelLanguage()];
   return (
     <label className="dip-field">
       <span>{label}</span>
       <select value={value} onChange={(e) => onChange(e.target.value)}
         disabled={disabled || items.length === 0} required>
-        <option value="" disabled>{placeholder ?? 'Choose…'}</option>
+        <option value="" disabled>{placeholder ?? legends.choose}</option>
         {items.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
       </select>
     </label>

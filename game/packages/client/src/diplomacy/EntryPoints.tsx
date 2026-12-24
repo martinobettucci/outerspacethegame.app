@@ -1,5 +1,8 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §4–8 | docs/DESIGN_SYSTEM_APP.md §13/14.4 | docs/ASSET_PIPELINE.md §10.4 | docs/DAT.md §14.2 */
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §1–§6 | docs/DESIGN_GUIDE.md §4/§6/§15 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6 | docs/MANUAL_PLAN.md §5. */
+import { useLanguage as usePanelLanguage } from '../i18n/session';
+import { diplomacyLabels } from '../i18n/diplomacyLabels';
 import { useEffect, useRef, useState } from 'react';
 import { sound } from '../audio/effects';
 import { Antenna, BadgeCheck, Flag, Globe2, KeyRound, Radio, ScrollText, Waypoints } from 'lucide-react';
@@ -12,6 +15,7 @@ import './entries.css';
 /** Ribbon remains quiet while empty. The count opens the appropriate
  * inbox. Its accessible name differs from the primary navigation targets. */
 export function HailIndicator() {
+  const legends = diplomacyLabels[usePanelLanguage()];
   const { setView } = useAppState();
   const { data, error } = useFeed<HailSummary>('/diplomacy/indicator', 8_000);
   const hails = data?.hails ?? 0;
@@ -27,7 +31,7 @@ export function HailIndicator() {
     `${hails} incoming hail${hails === 1 ? '' : 's'} · ${invitations} charter invitation${invitations === 1 ? '' : 's'}`;
   return (
     <button className="dip-indicator" data-live={!!(hails + invitations) || undefined}
-      aria-label={data?.banner ? `${text} · ${data.banner.tag}${data.banner.retiredUntil ? ' retired' : ''}` : text}
+      aria-label={data?.banner ? `${text} · ${data.banner.tag}${data.banner.retiredUntil ? ` ${legends.retired}` : ''}` : text}
       title={text} type="button" onClick={() =>
         setView({ kind: 'comms', tab: hails || !(invitations || data?.banner) ? 'signals' : 'charters' })}>
       {data?.banner && <Banner compact banner={data.banner} />}
@@ -40,6 +44,7 @@ export function HailIndicator() {
 }
 
 function Hail({ kind, id }: { kind: HailKind; id: string }) {
+  const legends = diplomacyLabels[usePanelLanguage()];
   const [feedback, setFeedback] = useState<{ text: string; ok: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
   async function send() {
@@ -60,7 +65,7 @@ function Hail({ kind, id }: { kind: HailKind; id: string }) {
     <div className="dip-hail">
       <button type="button" disabled={busy || feedback?.ok} onClick={() => void send()}>
         <Radio size={16} aria-hidden />
-        {busy ? 'Calling…' : feedback?.ok ? 'Hail sent' : kind === 'faction' ? 'Hail faction' : 'Hail ship'}
+        {busy ? legends.calling : feedback?.ok ? legends.hailSent : kind === 'faction' ? legends.hailFaction : legends.hailShip}
       </button>
       {feedback && <span aria-live="polite" data-error={!feedback.ok || undefined}>{feedback.text}</span>}
     </div>
@@ -72,71 +77,73 @@ export function ShipHail({ shipId }: { shipId: string }) {
 }
 
 export function DiplomacyCard({ bodyId }: { bodyId: string }) {
+  const legends = diplomacyLabels[usePanelLanguage()];
   const { data, error, retry } = useFeed<PortBrief>('/diplomacy/brief/' + bodyId, 12_000);
   const { setView } = useAppState();
   if (error) return (
     <div className="dip-card">
       <p>{error}</p>
-      <button type="button" onClick={retry}>Refresh port</button>
+      <button type="button" onClick={retry}>{legends.refreshPort}</button>
     </div>
   );
-  if (!data) return <div className="dip-card" aria-busy>Checking landing rights…</div>;
+  if (!data) return <div className="dip-card" aria-busy>{legends.checkingLandingRights}</div>;
   const free = data.free;
   const sizes = free && (['s', 'm', 'l'] as const).filter((size) => free[size]);
   return (
-    <section className="dip-card" aria-label="Local diplomacy">
+    <section className="dip-card" aria-label={legends.localDiplomacy}>
       <div className="dip-card__line">
-        {data.banner ? <Banner banner={data.banner} /> : <span>Independent world</span>}
-        {data.ally && <span className="dip-clear"><BadgeCheck aria-hidden size={15} /> Ally</span>}
+        {data.banner ? <Banner banner={data.banner} /> : <span>{legends.independentWorld}</span>}
+        {data.ally && <span className="dip-clear"><BadgeCheck aria-hidden size={15} /> {legends.ally}</span>}
       </div>
-      {data.excluded && <p className="dip-barred">Visitor access suspended</p>}
-      {data.sanctuary && <p>Sanctuary · combat landings require explicit clearance</p>}
-      {data.neutralGround && !data.excluded && <p>Neutral ground · cargo and civil ships welcome</p>}
+      {data.excluded && <p className="dip-barred">{legends.visitorAccessSuspended}</p>}
+      {data.sanctuary && <p>{legends.sanctuaryCombatLandingsRequireExplicit}</p>}
+      {data.neutralGround && !data.excluded && <p>{legends.neutralGroundCargoAndCivil}</p>}
       {free && (
         <dl>
           <div>
             <dt>Admission</dt>
-            <dd>{data.policies.map(labelOf).join(' · ') || 'No active port'}</dd>
+            <dd>{data.policies.map(labelOf).join(' · ') || legends.noActivePort}</dd>
           </div>
           <div>
-            <dt>Free berth sizes</dt>
-            <dd>{sizes?.length ? sizes.join(' · ').toUpperCase() : 'None'}</dd>
+            <dt>{legends.freeBerthSizes}</dt>
+            <dd>{sizes?.length ? sizes.join(' · ').toUpperCase() : legends.none}</dd>
           </div>
-          {data.guestParking && <div><dt>Guest parking</dt><dd>Offered</dd></div>}
-          {data.mayInstall && <div><dt>Allied garrison</dt><dd>Permitted</dd></div>}
-          {data.combatGrant && <div><dt>Combat clearance</dt><dd>Granted</dd></div>}
+          {data.guestParking && <div><dt>{legends.guestParking}</dt><dd>{legends.offered}</dd></div>}
+          {data.mayInstall && <div><dt>{legends.alliedGarrison}</dt><dd>{legends.permitted}</dd></div>}
+          {data.combatGrant && <div><dt>{legends.combatClearance}</dt><dd>{legends.granted}</dd></div>}
         </dl>
       )}
-      {!free && <p>Better observation reveals port rules and available berths.</p>}
+      {!free && <p>{legends.betterObservationRevealsPortRules}</p>}
       {data.banner && (
         <details>
-          <summary><ScrollText size={14} aria-hidden /> Public charter</summary>
-          <p className="dip-charter-copy">{data.charter || 'The charter has no written terms.'}</p>
+          <summary><ScrollText size={14} aria-hidden /> {legends.publicCharter}</summary>
+          <p className="dip-charter-copy">{data.charter || legends.theCharterHasNoWritten}</p>
           {!data.banner.retiredUntil &&
             <Hail key={data.banner.id} id={bodyId} kind="faction" />}
         </details>
       )}
       <button type="button" onClick={() => setView({ kind: 'comms', tab: 'signals' })}>
-        <Antenna size={15} aria-hidden /> Open Signals
+        <Antenna size={15} aria-hidden /> {legends.openSignals}
       </button>
     </section>
   );
 }
 
 export function ColonyTreaties({ bodyId }: { bodyId: string }) {
+  const legends = diplomacyLabels[usePanelLanguage()];
   const { setView } = useAppState();
   return (
-    <section className="dip-card dip-treaties" aria-label="Colony diplomacy">
-      <span className="dip-card__line"><Globe2 size={16} aria-hidden /> Colony diplomacy</span>
+    <section className="dip-card dip-treaties" aria-label={legends.colonyDiplomacy}>
+      <span className="dip-card__line"><Globe2 size={16} aria-hidden /> {legends.colonyDiplomacy}</span>
       <div className="dip-card__tools">
         <button type="button" onClick={() => setView({ kind: 'comms', bodyId, tab: 'access' })}>
-          <KeyRound size={15} aria-hidden /> Access
+          <KeyRound size={15} aria-hidden /> {legends.access}
         </button>
         <button type="button" onClick={() => setView({ kind: 'comms', bodyId, tab: 'charts' })}>
-          <Waypoints size={15} aria-hidden /> Share
+          <Waypoints size={15} aria-hidden /> {legends.share}
         </button>
         <button type="button" onClick={() => setView({ kind: 'comms', bodyId, tab: 'charters' })}>
-          <Flag size={15} aria-hidden /> Charters
+          <Flag size={15} aria-hidden /> {legends.charters}
         </button>
       </div>
     </section>

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1–§6 | docs/DESIGN_GUIDE.md §6, §11, §18 | docs/DESIGN_SYSTEM.md §6–§9 | docs/DESIGN_SYSTEM_APP.md §5, §5.1, §7–§9, §14 | docs/MANUAL_PLAN.md §5–§6 */
 import { useState } from 'react';
 import { BadgeDollarSign, Gavel, History, ReceiptText, ShoppingBag, Tag } from 'lucide-react';
@@ -8,27 +9,29 @@ import {
   ChoiceBar, Countdown, Details, Empty, Form, Heading, LotArt, LotLabel, LotPreview,
   PlanetDetails, Quantity, Resource, ResourceSelect, deliveryHelp, lotName,
 } from './controls';
-import { date, number, post, tonnes, useDesk, wallDuration, type Market, type ReviewRow, type SalePanel } from './desk';
-import { exchangeText as t } from './en';
+import { usePortText } from './portText';
+import {post,useDesk,type Market,type ReviewRow,type SalePanel} from './desk';
+
 import { AssetShelf } from './Warehouse';
 
-function openSlots(markets: Market[]) {
+function openSlots({exchangeText: t}: ReturnType<typeof usePortText>, markets: Market[]) {
   return markets.flatMap((m) => m.slots.flatMap((pair, slotIndex) => pair ? [] : [{
     key: `${m.id}/${slotIndex}`, marketId: m.id, slotIndex, timed: m.level >= AUCTION_MARKET_LEVEL,
     label: `${m.name} · L${m.level} · ${t.slot} ${slotIndex + 1}`,
   }]));
 }
 
-function custody(lot: ExchangeLot) {
+function custody({exchangeText: t}: ReturnType<typeof usePortText>, lot: ExchangeLot) {
   if (lot.kind === 'planet') return `${t.inherited} ${t.worldCustody}`;
   if (lot.kind === 'ship') return `${t.releaseCrew} ${t.custody}`;
   return t.custody;
 }
 
 function ListingForm({ lot }: { lot: ExchangeAsset }) {
+  const messages=usePortText(); const {exchangeText: t, wallDuration, number}=messages;
   const { port, local, review, displaySlot, sales } = useDesk();
   const scale = useAppState().me?.timeScale ?? 1;
-  const slots = openSlots(local.markets);
+  const slots = openSlots(messages, local.markets);
   const preferred = slots.find((s) => displaySlot?.marketId === s.marketId && displaySlot.slotIndex === s.slotIndex);
   const [address, setAddress] = useState((preferred ?? slots[0]!).key);
   const slot = slots.find((s) => s.key === address)!;
@@ -41,7 +44,7 @@ function ListingForm({ lot }: { lot: ExchangeAsset }) {
   const reason = !validExchangeQuantity(reserveT) ? t.tooSmall
     : fuel < lot.bond ? t.noBond : timed && !slot.timed ? t.levelHelp : '';
   const submit = () => {
-    const rows: ReviewRow[] = [[t.port, port.name], [t.slot, slot.label], [t.asset, lotName(lot)],
+    const rows: ReviewRow[] = [[t.port, port.name], [t.slot, slot.label], [t.asset, lotName(messages, lot)],
       [t.format, timed ? t.auction : t.buyNow], [timed ? t.reserve : t.price, <Resource id={resource} amount={reserveT} />],
       [t.bond, <Resource id="fuel_cells" amount={lot.bond} />]];
     if (timed) rows.push([t.duration, `${hours} ${t.gameHours}`],
@@ -49,7 +52,7 @@ function ListingForm({ lot }: { lot: ExchangeAsset }) {
     const worldName = lot.kind === 'planet' ? lot.name : undefined;
     review({
       title: t.reviewSale, rows, dangerous: !!worldName, worldName, confirm: t.list,
-      note: <>{custody(lot)} {t.bondHelp} {t.proposalProtection}</>, done: t.listed, after: () => sales('live'),
+      note: <>{custody(messages, lot)} {t.bondHelp} {t.proposalProtection}</>, done: t.listed, after: () => sales('live'),
       execute: () => post('list', {
         bodyId: port.id, marketId: slot.marketId, slotIndex: slot.slotIndex, assetId: lot.id, kind: lot.kind,
         resource, reserveT, bond: lot.bond, hours: timed ? hours : undefined, confirmedName: worldName,
@@ -58,7 +61,7 @@ function ListingForm({ lot }: { lot: ExchangeAsset }) {
   };
   return <Form onSubmit={submit} label={t.reviewSale} reason={reason} footnote={t.bondHelp}>
     <LotPreview lot={lot} />
-    <p>{custody(lot)}</p>
+    <p>{custody(messages, lot)}</p>
     <label className="ex-field">
       <span>{t.slot}</span>
       <select value={address} onChange={(e) => {
@@ -95,13 +98,14 @@ function ListingForm({ lot }: { lot: ExchangeAsset }) {
 }
 
 function Seller() {
+  const messages=usePortText(); const {exchangeText: t, date}=messages;
   const { port, local, board, trade, visit, open, nowMs } = useDesk();
   const homes = board.ports.filter((p) => p.own);
   if (!port.own) return <Empty icon={Tag} title={t.mySales} message={t.sellHome}>
     {homes.map((p) => <button key={p.id} type="button" className="ex-action"
       onClick={() => visit(p.id)}>{p.name}</button>)}
   </Empty>;
-  const slots = openSlots(local.markets);
+  const slots = openSlots(messages, local.markets);
   const noSlot = !slots.length ? <Empty icon={Tag} title={t.slots} art="building-market-1"
     message={!local.markets.length ? t.noMarketOwner : t.noSlot}>
     <button className="ex-action" type="button" onClick={() => trade('pairs')}>{t.slots}</button>
@@ -117,7 +121,7 @@ function Seller() {
       <small>{t.bond} · <Resource id="fuel_cells" amount={lot.bond} size={20} /></small>
       {!!reason(lot) && <small className="ex-caution">{reason(lot)}</small>}
     </>} controls={(lot) => <>
-      <button type="button" className="ex-action" onClick={() => open(lotName(lot), <LotPreview lot={lot} />)}>
+      <button type="button" className="ex-action" onClick={() => open(lotName(messages, lot), <LotPreview lot={lot} />)}>
         {t.inspect}
       </button>
       {lot.public === false
@@ -129,6 +133,7 @@ function Seller() {
 }
 
 function Buyer({ sale }: { sale: ExchangeListing }) {
+  const messages=usePortText(); const {exchangeText: t, tonnes, date}=messages;
   const { port, ship, review, nowMs, sales, claims } = useDesk();
   const { reserveT, resource, endsAt, lot } = sale;
   const held = sale.myBidT ?? 0;
@@ -146,9 +151,9 @@ function Buyer({ sale }: { sale: ExchangeListing }) {
     [t.availableHold, <Resource id={resource} amount={available} />],
   ];
   if (endsAt) rows.push([t.held, tonnes(held)], [t.debit, <Resource id={resource} amount={Math.max(0, debit)} />]);
-  const help = deliveryHelp(lot);
+  const help = deliveryHelp(messages, lot);
   const submit = () => {
-    const receipt: ReviewRow[] = [[t.asset, lotName(lot)], [t.port, sale.port], [t.seller, sale.seller],
+    const receipt: ReviewRow[] = [[t.asset, lotName(messages, lot)], [t.port, sale.port], [t.seller, sale.seller],
       [t.vessel, ship?.name], [t.debit, <Resource id={resource} amount={debit} />]];
     if (endsAt) receipt.push([t.myBid, <Resource id={resource} amount={amountT} />], [t.closes, date(endsAt)]);
     review({
@@ -174,6 +179,7 @@ function Buyer({ sale }: { sale: ExchangeListing }) {
 }
 
 function SaleActions({ sale, history }: { sale: ExchangeListing; history: boolean }) {
+  const messages=usePortText(); const {exchangeText: t}=messages;
   const { port, board, sales, visit, claims, open, review, nowMs } = useDesk();
   const { setView } = useAppState();
   const { lot, endsAt } = sale;
@@ -182,7 +188,7 @@ function SaleActions({ sale, history }: { sale: ExchangeListing; history: boolea
   if (sale.status === 'open' && sale.own) return <>{inspect}
     {sale.canCancel && (!endsAt || Date.parse(endsAt) > nowMs) ? <button type="button" className="ex-action ex-critical"
       onClick={() => review({
-        title: t.withdraw, rows: [[t.port, sale.port], [t.asset, lotName(lot)]], dangerous: true,
+        title: t.withdraw, rows: [[t.port, sale.port], [t.asset, lotName(messages, lot)]], dangerous: true,
         confirm: t.withdraw, note: t.withdrawInfo, done: t.returned,
         execute: () => post('withdraw', { listingId: sale.id }),
       })}>{t.withdraw}</button> : <small>{t.committed}</small>}
@@ -212,6 +218,7 @@ function SaleActions({ sale, history }: { sale: ExchangeListing; history: boolea
 }
 
 function SaleCard({ sale, history = false }: { sale: ExchangeListing; history?: boolean }) {
+  const messages=usePortText(); const {exchangeText: t, tonnes, date}=messages;
   const { lot, endsAt, paidT, closedAt, status, myBidT } = sale;
   const state = sale.won ? t.boughtHere : status === 'sold' && !sale.own ? t.outbid : t.states[status];
   const info: ReviewRow[] = [[sale.own ? t.port : t.seller, sale.own ? sale.port : sale.seller],
@@ -230,12 +237,13 @@ function SaleCard({ sale, history = false }: { sale: ExchangeListing; history?: 
     <Details rows={info} />
     {lot.planet && <PlanetDetails planet={lot.planet} />}
     {sale.reason && <small>{sale.reason}</small>}
-    {sale.won && <small>{deliveryHelp(lot)}</small>}
+    {sale.won && <small>{deliveryHelp(messages, lot)}</small>}
     <div className="ex-actions"><SaleActions sale={sale} history={history} /></div>
   </article>;
 }
 
 export function Auctions({ panel }: { panel: SalePanel }) {
+  const {exchangeText: t}=usePortText();
   const { board, local, port, sales, trade, ship } = useDesk();
   return <ChoiceBar<SalePanel> label={t.salesDesk} value={panel} onChange={(id) => sales(id)} options={[
     { id: 'live', title: t.live, icon: Gavel, count: local.listings.length },

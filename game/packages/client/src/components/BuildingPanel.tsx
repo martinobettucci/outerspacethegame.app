@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O6-27 | docs/BACKLOG.md §P2 “Fungible storage” and “Efficiency engine” | docs/DESIGN_GUIDE.md §3.3b/§3.4 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §5/§8/§14.3 | docs/MANUAL_PLAN.md §5/§6 */
 /** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
 /** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
@@ -6,6 +7,8 @@
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10–10.1 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17–14.18 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.2 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
+import { useLanguage as usePanelLanguage } from '../i18n/session';
+import { colonyLabels } from '../i18n/colonyLabels';
 import { BuildingCondition } from './BuildingCondition';
 import {YardReadout,type LaunchWorld} from './YardReadout';
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O2 | docs/DESIGN_SYSTEM_APP.md §14.8 | docs/DESIGN_GUIDE.md §3.2-v2/§3.4 | docs/GAME_BOOK.md §9/§10 | docs/MANUAL_PLAN.md §4 */
@@ -38,7 +41,7 @@ import {
   X,
 } from 'lucide-react';
 import {
-  ALL_RESOURCE_IDS,RESOURCES,STARGATE_COST,STARGATE_SPLIT_COST,resolveCost,
+  ALL_RESOURCE_IDS,STARGATE_COST,STARGATE_SPLIT_COST,resolveCost,
   type ItemTicket,type HullTicket,type MachiningOrder,
   ammLpFeeBp,
   buildableSizes,
@@ -56,7 +59,9 @@ import {
   type StorageReading,
 } from '@atg/shared';
 import type { PlanetBuilding, PlanetDocks } from '../api.js';
-import { t } from '../i18n/en.js';
+import {resourceName,type Language} from '../i18n/terms';
+import {term} from '../i18n/catalogue';
+import { textFor, useLanguage } from '../i18n/language';
 import { EfficiencyCurve } from './EfficiencyCurve.tsx';
 import { StorageCurve } from './StorageCurve';
 import {
@@ -70,12 +75,12 @@ import { OperationTimer } from './OperationTimer.tsx';
 import { WarehouseModal } from './WarehouseModal.tsx';
 import '../styles/planet-panels.css';
 
-function costText(cost: CostBundle): string {
+function costText(cost: CostBundle, lang:Language): string {
   return Object.entries(cost)
     .map(
       ([res, qty]) =>
         `${qty} ${
-          res === 'crystal_any' ? 'crystal' : res.replace('_', ' ')
+          res === 'crystal_any' ? term(lang,'crystal') : lang==='fr'?resourceName(lang,res):res.replace('_', ' ')
         }`,
     )
     .join(' + ');
@@ -93,7 +98,7 @@ export function routeResources(recipe: string): string[] {
 }
 
 export function BuildingPanel({
-  lang,
+  lang: selectedLanguage,
   storage,
   building,climate='temperate',machining,partial=false,launchWorld,civilTools,
   colony,
@@ -226,6 +231,10 @@ export function BuildingPanel({
   onDemolish: () => void;
   onClose: () => void;
 }) {
+  const legends = colonyLabels[usePanelLanguage()];
+  const activeLanguage = useLanguage();
+  const lang = selectedLanguage ?? activeLanguage;
+  const t = textFor(lang);
   const dismiss=useRef(onClose);
   const closeButton=useRef<HTMLButtonElement>(null);
   dismiss.current=onClose;
@@ -301,7 +310,7 @@ export function BuildingPanel({
   const design=well?'well-'+well[1]:'building-'+building.key;
   const limitingText = building.limiting
     ? building.limiting.startsWith('input:')
-      ? `${t.planet.inputStarved} ${building.limiting.slice(6).replace('_', ' ')}`
+      ? `${t.planet.inputStarved} ${(lang==='fr'?resourceName(lang,building.limiting.slice(6)):building.limiting.slice(6).replace('_',' '))}`
       : (t.planet.limiting[building.limiting] ?? building.limiting)
     : null;
   const limitingTone =
@@ -321,14 +330,14 @@ export function BuildingPanel({
         <img className="surface-elevation" src={'/generated/models/'+design+'-'+building.level+'.webp'} alt=""/>
         <div className="ls-inspector-heading">
           <span className="ls-panel-kicker">
-            Surface unit / {building.key.replace(/_/g, ' ')} · L{building.level}{building.upgradeTo?' → L'+building.upgradeTo:''}
+            {legends.surfaceUnit} {term(lang, building.key)} · L{building.level}{building.upgradeTo?' → L'+building.upgradeTo:''}
           </span>
           <h3 className="ls-panel-title cmd-building-title">
-            <span>{building.key.replace(/_/g, ' ')}</span>
+            <span>{term(lang, building.key)}</span>
             {building.recipe && (
               <span
                 className="cmd-building-title__resources"
-                aria-label={`Resources handled: ${routeResources(building.recipe).join(', ')}`}
+                aria-label={`${legends.resourcesHandled} ${routeResources(building.recipe).join(', ')}`}
               >
                 {routeResources(building.recipe).map((resource) => (
                   <ResourceIcon key={resource} resource={resource} size={19} />
@@ -346,7 +355,7 @@ export function BuildingPanel({
                   : 'warning'
             }
           >
-            {building.status}
+            {term(lang,building.status)}
           </span>
         </div>
         <button
@@ -364,15 +373,15 @@ export function BuildingPanel({
         building={building} scale={scale} ore={ore} blocked={repairBlocked} onRepair={onRepair} onLocate={onLocate}/>}
       {civilTools}
       {building.key==='spaceport'&&<ColonyGrant quote={colony}/>}
-      {building.key==='probe_pad'&&probes&&<section className="colony-grant" aria-label="Probe assembly">
-        <strong>Rolling probe quota <b>{probes.built} / {probes.capacity}</b></strong>
-        <p>Available level {probes.maxLevel} · last game day</p>
+      {building.key==='probe_pad'&&probes&&<section className="colony-grant" aria-label={legends.probeAssembly}>
+        <strong>{legends.rollingProbeQuota} <b>{probes.built} / {probes.capacity}</b></strong>
+        <p>{legends.availableLevel} {probes.maxLevel} {legends.lastGameDay}</p>
         {probes.nextAt&&<OperationTimer label="Next opening" completesAt={probes.nextAt} compact/>}
       </section>}
       {openDefense&&['warehouse','military_district','weapon_foundry'].includes(building.key)&&
-        <button className="ls-button" type="button" onClick={openDefense}>Open garrison</button>}
+        <button className="ls-button" type="button" onClick={openDefense}>{legends.openGarrison}</button>}
       {openChart&&['probe_pad','spaceport','telescope'].includes(building.key)&&
-        <button className="ls-button" type="button" onClick={openChart}>Open orbital chart</button>}
+        <button className="ls-button" type="button" onClick={openChart}>{legends.openOrbitalChart}</button>}
       {machining?<ProgressLine order={machining} details/>:building.completesAt && building.status !== 'active' && (
         <OperationTimer
           completesAt={building.completesAt}
@@ -380,7 +389,7 @@ export function BuildingPanel({
             building.status === 'demolishing'
               ? `${t.planet.demolish} · L${building.level}`
               : building.status === 'retooling'
-                ? `${t.planet.retooling} · ${(building.recipe ?? '').replace(/_/g, ' ')}`
+                ? `${t.planet.retooling} · ${term(lang,building.recipe??'')}`
                 : `${t.planet.constructing} · L${building.level}`
           }
           tone={building.status === 'demolishing' ? 'danger' : 'warning'}
@@ -392,7 +401,7 @@ export function BuildingPanel({
       )}
       {building.recipe && (
         <p className="ls-production-route">
-          <span>Production route</span>
+          <span>{legends.productionRoute}</span>
           <span className="ls-production-route__icons" aria-hidden="true">
             {routeResources(building.recipe).map((resource) => (
               <ResourceIcon key={resource} resource={resource} size={25} />
@@ -400,11 +409,11 @@ export function BuildingPanel({
           </span>
           <strong>
             {building.recipe.startsWith('extract:')
-              ? `Extracting ${building.recipe.slice(8).replace('_', ' ')}`
+              ? `${legends.extracting} ${(lang==='fr'?resourceName(lang,building.recipe.slice(8)):building.recipe.slice(8).replace('_',' '))}`
               : building.key === 'shipyard'
                 ? // W2 : la recette d'un chantier est un OUTILLAGE moteur.
                   `${t.planet.yardEngine}: ${recipeEngine(building.recipe) ?? building.recipe}`
-                : `Minting ${building.recipe.replace(/_/g, ' ')}`}
+                : `${legends.minting} ${term(lang,building.recipe)}`}
             {building.effBatchesPerDay !== null
               ? ` — ${building.effBatchesPerDay} ${t.planet.perDay}`
               : ''}
@@ -469,8 +478,8 @@ export function BuildingPanel({
               }
             >
               <option value="self">{t.planet.landingSelf}</option>
-              <option value="friends">Friends (allies)</option>
-              <option value="neighbours">Neighbours (direct flight)</option>
+              <option value="friends">{legends.friendsAllies}</option>
+              <option value="neighbours">{legends.neighboursDirectFlight}</option>
               <option value="everyone">{t.planet.landingEveryone}</option>
             </select>
           </label>
@@ -543,7 +552,7 @@ export function BuildingPanel({
             aria-haspopup="dialog"
             onClick={() => setWarehouseOpen(true)}
           >
-            <Store size={14} aria-hidden /> Open warehouse
+            <Store size={14} aria-hidden /> {legends.openWarehouse}
           </button>
           <p className="ls-section-subtitle">{t.planet.warehouseVisibilityHint}</p>
           <label className="ls-field">
@@ -593,7 +602,7 @@ export function BuildingPanel({
                 )}{' '}
                 · {gate.lostBodyId ? t.planet.stargateLost : gate.status === 'active' ? t.planet.stargateActive : t.planet.stargateBuilding}
                 {gate.tollResource
-                  ? ` · ${t.galaxy.gateToll} ${gate.tollAmount} ${gate.tollResource.replace('_', ' ')}`
+                  ? ` · ${t.galaxy.gateToll} ${gate.tollAmount} ${(lang==='fr'?resourceName(lang,gate.tollResource):gate.tollResource.replace('_',' '))}`
                   : ''}
               </span>
               {building.status==='active'&&gate.status==='active'&&gate.ownerId===stargateContext.ownerId && (
@@ -608,11 +617,11 @@ export function BuildingPanel({
                   }}
                 >
                   <select aria-label={t.planet.stargateTollLabel} name="tollRes" defaultValue={gate.tollResource??''} className="ls-select" style={{maxWidth:141}}>
-                    <option value="">Free passage</option>
-                    {ALL_RESOURCE_IDS.map(r=><option key={r} value={r}>{RESOURCES[r].name}</option>)}
+                    <option value="">{legends.freePassage}</option>
+                    {ALL_RESOURCE_IDS.map(r=><option key={r} value={r}>{resourceName(lang,r)}</option>)}
                   </select>
                   <input
-                    aria-label="Toll amount"
+                    aria-label={legends.tollAmount}
                     name="tollAmount"
                     type="number"
                     min={0}
@@ -622,19 +631,19 @@ export function BuildingPanel({
                     style={{ width: 70 }}
                   />
                   <button type="submit" className="ls-button">
-                    Apply toll
+                    {legends.applyToll}
                   </button>
                 </form>
               )}
             </div>
           ))}
           {building.status!=='active'?
-            <p className="work-rate">Routing controls come online when this yard is active.</p>:
+            <p className="work-rate">{legends.routingControlsComeOnlineWhen}</p>:
             <>
-            {freeGateLines<=0?<p className="work-rate">All launch lines are occupied.</p>:
+            {freeGateLines<=0?<p className="work-rate">{legends.allLaunchLinesAreOccupied}</p>:
             <>
               {gateTargets.length===0?
-                <p className="ls-section-subtitle">{stargateContext.myPlanets.length<2?'Settle another world or invite a foreign partner.':'All your current destinations have a link.'}</p>:
+                <p className="ls-section-subtitle">{stargateContext.myPlanets.length<2?legends.settleAnotherWorldOrInvite:legends.allYourCurrentDestinationsHave}</p>:
                 <form className="yard-network" onSubmit={(event)=>{
                   event.preventDefault();
                   if(gateTargets.some(p=>p.id===endpoint))stargateContext.onBuild(endpoint);
@@ -643,7 +652,7 @@ export function BuildingPanel({
                     <span>{t.planet.stargateDest}</span>
                     <select name="gateDest" className="ls-select" required value={gateTargets.some(p=>p.id===endpoint)?endpoint:''}
                       onChange={event=>setEndpoint(event.target.value)}>
-                      <option value="" disabled>Choose destination</option>
+                      <option value="" disabled>{legends.chooseDestination}</option>
                       {gateTargets.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}
                     </select>
                   </label>
@@ -659,11 +668,11 @@ export function BuildingPanel({
                 <label className="ls-field">
                   <span>{t.planet.stargateProposeDest}</span>
                   <select name="gatePropose" className="ls-select" required value={guestTargets.some(p=>p.id===partner)?partner:''} onChange={event=>setPartner(event.target.value)}>
-                    <option value="" disabled>Choose partner</option>
+                    <option value="" disabled>{legends.choosePartner}</option>
                     {guestTargets.map(p=><option key={p.id} value={p.id}>{p.name}{p.ownerName?' · '+p.ownerName:''}</option>)}
                   </select>
                 </label>
-                <span>Each side pays its local share on acceptance.</span>
+                <span>{legends.eachSidePaysItsLocal}</span>
                 <ResourceCost cost={resolveCost(STARGATE_SPLIT_COST,climate)} size={19}/>
                 <button type="submit" className="ls-button" disabled={!guestTargets.some(p=>p.id===partner)}>{t.planet.stargatePropose}</button>
               </form>}
@@ -680,7 +689,7 @@ export function BuildingPanel({
               <Anchor size={14} aria-hidden /> {t.planet.yardTitle}
             </div>
             <p className="ls-section-subtitle">
-              Configure a hull and commit its build cost to this yard.
+              {legends.configureAHullAndCommit}
             </p>
 
             {partial&&<Installments/>}
@@ -855,7 +864,7 @@ export function BuildingPanel({
                 </header>
                 <div className="cmd-cell-grid">
                   {gearInventory.items.length === 0 ? (
-                    <span className="ls-muted-copy">No completed items.</span>
+                    <span className="ls-muted-copy">{legends.noCompletedItems}</span>
                   ) : gearInventory.items.map((item) => (
                     <ItemTile
                       key={item.itemKey}
@@ -893,15 +902,15 @@ export function BuildingPanel({
                     <ItemTile itemKey={d.key} />
                     <div className="cmd-fabrication-recipe__copy">
                       <strong>{d.key.replace(/_/g, ' ')}</strong>
-                      <small>{d.slot} · {d.fabricationHours} h{d.dormant ? ' · dormant' : ''}</small>
+                      <small>{d.slot} · {d.fabricationHours} h{d.dormant ? ` ${legends.dormant}` : ''}</small>
                       <ResourceCost cost={d.key==='colonizer'&&colony?colony.cost:d.fabricationCost} size={22} />
-                      {d.key==='colonizer'&&!colony?.researched&&<small>Colony program required</small>}
+                      {d.key==='colonizer'&&!colony?.researched&&<small>{legends.colonyProgramRequired}</small>}
                     </div>
                   <button
                     type="button"
                     className="ls-button"
                     disabled={d.key==='colonizer'&&!colony?.researched}
-                    aria-label={'Fabricate '+d.key.replace(/_/g,' ')}
+                    aria-label={`${legends.fabricate} `+d.key.replace(/_/g,' ')}
                     onClick={() => onFabricate(d.key)}
                   >
                     {t.planet.gearFabricate}
@@ -942,9 +951,9 @@ export function BuildingPanel({
                     #{i} · {s.pool.x.replace('_', ' ')} ⇄{' '}
                     {s.pool.y.replace('_', ' ')} ·{' '}
                     {Math.floor(s.pool.rx * 10) / 10}/
-                    {Math.floor(s.pool.ry * 10) / 10} T · spot{' '}
+                    {Math.floor(s.pool.ry * 10) / 10} {legends.tSpot}{' '}
                     {Math.round((s.pool.ry / s.pool.rx) * 10_000) / 10_000} ·{' '}
-                    {ammLpFeeBp(building.level)}+25 bp
+                    {ammLpFeeBp(building.level)}{legends.value25Bp}
                   </span>
                   <div className="ls-inline-fields">
                     <label className="ls-field">
@@ -1109,7 +1118,7 @@ export function BuildingPanel({
               <Store size={14} aria-hidden /> {t.planet.marketSlot}
             </div>
             <p className="ls-section-subtitle">
-              L{building.level} = {building.level} slot
+              L{building.level} = {building.level} {legends.slot}
               {building.level > 1 ? 's' : ''}
             </p>
             {!slot0 && (
@@ -1196,20 +1205,20 @@ export function BuildingPanel({
       {isIndustry && (
         <section className="ls-section production-tuning">
           <div className="ls-section-heading">
-            <Gauge size={14} aria-hidden /> Production tuning
-            {(workforce !== building.workforce || runPct !== building.runPct) && <span>Preview</span>}
+            <Gauge size={14} aria-hidden /> {legends.productionTuning}
+            {(workforce !== building.workforce || runPct !== building.runPct) && <span>{legends.preview}</span>}
           </div>
           {building.workforceU !== null && (
             <EfficiencyCurve
               u={workforce !== building.workforce && building.workforceOptimal > 0
                 ? workforce/building.workforceOptimal : building.workforceU}
-              label={building.key.replace(/_/g, ' ')}
+              label={term(lang, building.key)}
             />
           )}
           <label className="ls-field production-workforce">
             <span>
               {t.planet.workforce} <small>({workforceAssigned}/
-              {workforceAssignable} assigned planet-wide)</small>
+              {workforceAssignable} {legends.assignedPlanetWide}</small>
             </span>
             <input
               className="ls-input"
@@ -1226,7 +1235,7 @@ export function BuildingPanel({
             <span>
               {t.planet.runPct} {runPct}%
             </span>
-            {illegalShift&&<small role="alert">Choose up to {crewLimit} whole workers.</small>}
+            {illegalShift&&<small role="alert">{legends.chooseUpTo} {crewLimit} {legends.wholeWorkers}</small>}
             <Analog kind="horizontal" name={t.planet.runPct} value={runPct}
               step={5} formatted={runPct+'%'} onValue={setRunPct}/>
           </label>
@@ -1252,7 +1261,7 @@ export function BuildingPanel({
 
       {canLevelUp && levelUpCost && (
         <div className="cmd-level-cost">
-          <span>Level-up matter</span>
+          <span>{legends.levelUpMatter}</span>
           {partial&&<Installments/>}
           <ResourceCost cost={levelUpCost} size={22} />
         </div>
@@ -1270,7 +1279,7 @@ export function BuildingPanel({
                 ? `${t.planet.maxLevelReached} (L${levelCap})`
                 : t.planet.constructing
               : levelUpCost
-                ? costText(levelUpCost)
+                ? costText(levelUpCost,lang)
                 : undefined
           }
         >

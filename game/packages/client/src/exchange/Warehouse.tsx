@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1–§6 | docs/DESIGN_GUIDE.md §6, §11, §18 | docs/DESIGN_SYSTEM.md §6–§9 | docs/DESIGN_SYSTEM_APP.md §5, §5.1, §7–§9, §14 | docs/MANUAL_PLAN.md §5–§6 */
 import { useState, type ReactNode } from 'react';
 import { ArrowRightLeft, Boxes, Eye, EyeOff, Search, Warehouse } from 'lucide-react';
@@ -5,13 +6,15 @@ import { ALL_RESOURCE_IDS, FREE_GROUND_BUFFER, type ExchangeAsset, type Resource
 import { api } from '../api';
 import { useAppState } from '../state';
 import { Empty, Form, Heading, LotArt, LotLabel, LotPreview, Resource, lotName } from './controls';
-import { post, pretty, useDesk, type Selected } from './desk';
-import { exchangeText as t } from './en';
+import { usePortText } from './portText';
+import {post,useDesk,type Selected} from './desk';
+
 import { ProposalForm } from './Proposals';
 
 type Store = Selected['warehouses'][number];
 
 function MoveObject({ lot }: { lot: ExchangeAsset }) {
+  const messages=usePortText(); const {exchangeText: t}=messages;
   const { port, local, review } = useDesk();
   const current = local.warehouses.find((w) => w.id === lot.warehouseId);
   const stores = local.warehouses.filter((w) => w.id !== lot.warehouseId);
@@ -20,7 +23,7 @@ function MoveObject({ lot }: { lot: ExchangeAsset }) {
   const target = stores.find((w) => w.id === where);
   const text = (store?: Store) => store ? `${store.name} · ${store.public ? t.public : t.private}` : t.buffer;
   return <Form onSubmit={() => review({
-    title: t.moveAsset, rows: [[t.port, port.name], [t.asset, lotName(lot)], [t.from, text(current)], [t.to, text(target)]],
+    title: t.moveAsset, rows: [[t.port, port.name], [t.asset, lotName(messages, lot)], [t.from, text(current)], [t.to, text(target)]],
     note: target?.public ? t.reveal : t.privateNote,
     confirm: t.moveAsset, done: t.displayed,
     execute: () => post('display', { bodyId: port.id, assetId: lot.id, kind: lot.kind, warehouseId: where || null }),
@@ -38,6 +41,7 @@ function MoveObject({ lot }: { lot: ExchangeAsset }) {
 }
 
 function StoreVisibility({ store }: { store: Store }) {
+  const {exchangeText: t}=usePortText();
   const { port, local, review } = useDesk();
   const count = local.assets.filter((a) => a.warehouseId === store.id).length;
   const label = store.public ? t.closeWarehouse : t.openWarehouse;
@@ -60,12 +64,13 @@ function StoreVisibility({ store }: { store: Store }) {
 export function AssetShelf({ assets, controls, info }: {
   assets: ExchangeAsset[]; controls: (lot: ExchangeAsset) => ReactNode; info: (lot: ExchangeAsset) => ReactNode;
 }) {
+  const messages=usePortText(); const {pretty, exchangeText: t}=messages;
   const [search, setSearch] = useState('');
   const [kind, setKind] = useState('');
   const kinds = [...new Set(assets.map((a) => a.kind))];
   const query = search.trim().toLowerCase();
   const shown = assets.filter((a) => (!kind || kind === a.kind) &&
-    [lotName(a), pretty(a.key), a.npc?.rarity, a.npc?.people, t.assetTypes[a.kind]]
+    [lotName(messages, a), pretty(a.key), a.npc?.rarity, a.npc?.people, t.assetTypes[a.kind]]
       .some((value) => value?.toLowerCase().includes(query)));
   return <div className="ex-shelf">
     {(assets.length > 3 || !!kind || !!search) && <div className="ex-filters">
@@ -89,6 +94,7 @@ export function AssetShelf({ assets, controls, info }: {
 }
 
 function Stock({ resources, canPropose }: { resources: ResourceId[]; canPropose: boolean }) {
+  const {exchangeText: t}=usePortText();
   const { local, port, open } = useDesk();
   return <div className="ex-card">
     <h3>{t.stock}</h3>
@@ -103,6 +109,7 @@ function Stock({ resources, canPropose }: { resources: ResourceId[]; canPropose:
 }
 
 export function WarehousePanel() {
+  const messages=usePortText(); const {exchangeText: t}=messages;
   const { local, port, ship, open, trade, sales } = useDesk();
   const { setView } = useAppState();
   const stored = local.assets.filter((a) => a.kind === 'item' || a.kind === 'ship' || a.kind === 'unit');
@@ -116,7 +123,7 @@ export function WarehousePanel() {
       onClick={() => setView({ kind: 'planet', planetId: port.id })}>{t.colony}</button>
       : <button type="button" className="ex-action" onClick={() => trade('pairs')}>{t.pairs}</button>}
   </Empty>;
-  const inspect = (lot: ExchangeAsset) => open(lotName(lot), <LotPreview lot={lot} />);
+  const inspect = (lot: ExchangeAsset) => open(lotName(messages, lot), <LotPreview lot={lot} />);
   return <>
     <Heading icon={Warehouse} title={port.own ? t.stores : t.warehouse} side={port.own
       ? <button type="button" className="ex-action" onClick={() => sales('sell')}>{t.newListing}</button>

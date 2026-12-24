@@ -1,8 +1,11 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P0.3 “Icon-first command deck” and §P2 “Industry”; docs/GAME_BOOK.md §9; docs/DESIGN_GUIDE.md §3.3/§5.1/§6; docs/DESIGN_SYSTEM_APP.md §5.1. */
 /**
  * Choix de recette à la construction — canon GB §9 : « une industrie mint
  * exactement une chose », choisie en posant la carte.
  */
+import { useLanguage as usePanelLanguage } from '../i18n/session';
+import { colonyLabels } from '../i18n/colonyLabels';
 import {
   BASIC_RESOURCES,
   CLIMATE_CRYSTAL,
@@ -13,7 +16,7 @@ import {
 import { ArrowRight, Factory, Pickaxe, X } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import type { PlanetDetail } from '../api.js';
-import { t } from '../i18n/en.js';
+import { useText } from '../i18n/language';
 import { ResourceIcon } from './InventoryVisuals.tsx';
 import { useDialogFocus } from './useDialogFocus.ts';
 import '../styles/planet-panels.css';
@@ -29,6 +32,8 @@ export function RecipePicker({
   onPick: (recipe: string) => void;
   onCancel: () => void;
 }) {
+  const legends = colonyLabels[usePanelLanguage()];
+  const t = useText();
   const dialogRef = useDialogFocus(onCancel);
   const options: {
     recipe: string;
@@ -103,7 +108,7 @@ export function RecipePicker({
       <div className="ls-command-panel ls-recipe-modal">
         <header className="ls-modal-header">
           <div className="ls-modal-heading">
-            <span className="ls-panel-kicker">Production routing</span>
+            <span className="ls-panel-kicker">{legends.productionRouting}</span>
             <h3 className="ls-modal-title">{building.replace(/_/g, ' ')}</h3>
             <p className="ls-muted-copy">{t.planet.chooseRecipe}</p>
           </div>

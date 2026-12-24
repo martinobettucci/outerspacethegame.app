@@ -1,5 +1,8 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–8 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
+import { useLanguage as usePanelLanguage } from '../i18n/session';
+import { fleetLabels } from '../i18n/fleetLabels';
 import { useState } from 'react';
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P3 “Ship hulls”, “Free flight”, and “Hovering”; docs/GAME_BOOK.md §6/§7/§14/§21; docs/DESIGN_GUIDE.md §7–§9. */
 import { Navigation, Orbit, Rocket } from 'lucide-react';
@@ -37,6 +40,7 @@ export function FleetOperations({
   selectedShipId?: string | null;
   onSelect: (ship: ShipView) => void;
 }) {
+  const legends = fleetLabels[usePanelLanguage()];
   const now = useGameClock();
   const [expanded,setExpanded]=useState(false);
   const active = ships
@@ -49,11 +53,11 @@ export function FleetOperations({
   if (active.length === 0) return null;
 
   return (
-    <section className="fleet-operations" aria-label="Active fleet operations">
+    <section className="fleet-operations" aria-label={legends.activeFleetOperations}>
       <button className="fleet-telemetry-key" type="button" aria-expanded={expanded}
-        aria-label={expanded?'Collapse fleet telemetry':'Expand fleet telemetry'}
+        aria-label={expanded?legends.collapseFleetTelemetry:legends.expandFleetTelemetry}
         onClick={()=>setExpanded(on=>!on)}>
-        <Navigation size={14} aria-hidden/><strong>{active.length}</strong><span>active</span>
+        <Navigation size={14} aria-hidden/><strong>{active.length}</strong><span>{legends.active}</span>
       </button>
 
       <div className="fleet-operations__list">
@@ -85,7 +89,7 @@ export function FleetOperations({
               className="fleet-operation"
               data-selected={selectedShipId === ship.id || undefined}
               onClick={() => onSelect(ship)}
-              aria-label={`Track ${ship.name}, ${ship.status}, destination ${destination}`}
+              aria-label={`${legends.track} ${ship.name}, ${ship.status}, destination ${destination}`}
             >
               <span className="fleet-operation__icon" aria-hidden="true">
                 {ship.hullCategory === 'probe' ? (
@@ -103,7 +107,7 @@ export function FleetOperations({
                   <span
                     className="fleet-operation__progress"
                     role="progressbar"
-                    aria-label={`${ship.name} flight progress`}
+                    aria-label={`${ship.name} ${legends.flightProgress}`}
                     aria-valuemin={0}
                     aria-valuemax={100}
                     aria-valuenow={Math.round(progress * 100)}

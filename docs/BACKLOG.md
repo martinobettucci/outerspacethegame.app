@@ -196,7 +196,7 @@ and W/R rows remain the inventory for individual mechanics.
 - [~] O2.24 · A gate whose far world is lost. GAME_BOOK §§6/22/27, DESIGN_GUIDE §9.3, FLIGHT §16, DAT §14, MANUAL_PLAN §5. One-way exit near the lost world, no gate lost by a founding world spared at the edge of a nova, a frame under construction or a doubly orphaned gate removed. Unit, database, technical browser and played proof.
 
 <a id="O6-31"></a>
-- [~] O6.31 · Stations loaded on demand, login page under 100 kB of compressed script, colony sea drawn before its floor. DAT §14.30. Unit proof and before and after captures. The full browser campaign is still to run.
+- [x] O6.31 · Stations loaded on demand, login page under 100 kB of compressed script, colony sea drawn before its floor. DAT §14.30. Unit proof, paired captures and all 56 development browser journeys on c249fd3. The next bilingual entry measured 89.69 kB compressed.
 
 <a id="O1-37"></a>
 - [x] O1.37 · Spoken replies, station idents and Exchange sounds. AUDIO_PLAN §§11–11.1, AUDIO_TAKES. Catalogue decoded. Played the three stations, the helm, a cargo selection with and without speech, an order and five Exchange cues. Measured each source in Chromium.
@@ -245,7 +245,7 @@ and W/R rows remain the inventory for individual mechanics.
 - [~] O6.32 · Reconcile and replay interrupted work on the integrated branch. OVERHAUL §O6.32, BOURSE §10, AUDIO_PLAN §11, P0.4, CLAUDE.md §§15–17.
 
 <a id="O1-40"></a>
-- [~] O1.40 · One interface language per session and self-explanatory TV presets. P7, DESIGN_SYSTEM_APP §14.54, BROADCAST §7.4, MANUAL_PLAN §10.32, OVERHAUL §O1.40. Presets, news copy and the first static checks landed. The other stations remain partially translated.
+- [~] O1.40 · One interface language per session and self-explanatory TV presets. P7, DESIGN_SYSTEM_APP §14.54, BROADCAST §7.4, MANUAL_PLAN §10.32, OVERHAUL §O1.40. The language setting now reaches the orbit, surface, flight, defense, market, diplomacy and training views. The television labels its keys. Full manual chapters, conditional refusals and secondary controls are still being checked.
 
 <a id="O6-33"></a>
 - [x] O6.33 · Census evidence isolated by snapshot identity. OVERHAUL §O6.33, DESIGN_GUIDE §11.5 and DAT §14.

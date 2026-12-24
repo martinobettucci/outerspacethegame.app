@@ -1,5 +1,8 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O6-27 | docs/BACKLOG.md §P2 “Fungible storage” and “Efficiency engine” | docs/DESIGN_GUIDE.md §3.3b/§3.4 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §5/§8/§14.3 | docs/MANUAL_PLAN.md §5/§6 */
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
+import { useLanguage as usePanelLanguage } from '../i18n/session';
+import { colonyLabels } from '../i18n/colonyLabels';
 import {WinterSurface,HoldWatch} from '../custody/WinterSurface'
 /** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
 /** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
@@ -49,7 +52,9 @@ import {
 } from 'lucide-react';
 import type { BuildingKey } from '@atg/shared';
 import { type StargateView, api, type ApiError, type PlanetDetail } from '../api.js';
-import { t } from '../i18n/en.js';
+import {resourceName} from '../i18n/terms';
+import {term, localeFor} from '../i18n/catalogue';
+import { textFor } from '../i18n/language';
 import { useAppState } from '../state.tsx';
 import { useAudio } from '../audio/useAudio.tsx';
 import { ALL_RESOURCE_IDS, BUILDINGS, INNATE_TRADABLE } from '@atg/shared';
@@ -65,6 +70,8 @@ import { ResourceInline, ResourceIcon, ResourceStockDeck } from '../components/I
 import '../styles/scenes.css';
 
 export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'|'fr' }) {
+  const legends = colonyLabels[usePanelLanguage(lang)];
+  const t = textFor(lang);
   const report=useRecord();
   const { view, setView, me, refreshMe } = useAppState();
   const [pilot, setPilot] = useState<{ yard?: string; world: string } | null>(null);
@@ -425,9 +432,9 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
             {planet.name}
           </h2>
           <span style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
-            {planet.size.toUpperCase()} · {planet.civil?.artificial ? 'sealed' : planet.climate} ·{' '}
+            {planet.size.toUpperCase()} · {planet.civil?.artificial ? legends.sealed : term(lang,planet.climate)} ·{' '}
             {planet.quality} · {planet.tiles - usedTiles}{' '}
-            {planet.tiles - usedTiles === 1 ? 'free tile' : t.planet.tilesFree}
+            {planet.tiles - usedTiles === 1 ? legends.freeTile : t.planet.tilesFree}
           </span>
           {planet.civil?.artificial && planet.orbital && (
             <button
@@ -436,7 +443,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
               onClick={() => setPilot({ world: planet.id })}
               data-active={!!planet.orbital.course}
             >
-              {planet.orbital.course ? 'Track course' : 'Set course'}
+              {planet.orbital.course ? legends.trackCourse : legends.setCourse}
             </button>
           )}
           {planet.graceUntil && (
@@ -478,7 +485,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
             onClick={() => setTechOpen(true)}
             aria-haspopup="dialog"
           >
-            <Network size={14} aria-hidden /> Technology DNA
+            <Network size={14} aria-hidden /> {legends.technologyDna}
             <span>
               {planet.tech.unlocked.length}/{planet.tech.available.length}
             </span>
@@ -489,15 +496,15 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
         {(activeWorkCount > 0 || alerts.length > 0) && (
           <section
             className="planet-active-works"
-            aria-label={alerts.length ? 'Surface watch' : 'Active works'}
+            aria-label={alerts.length ? legends.surfaceWatch : legends.activeWorks}
           >
             <header>
               <span>
-                <Clock3 size={13} aria-hidden /> {alerts.length ? 'Surface watch' : 'Active works'}
+                <Clock3 size={13} aria-hidden /> {alerts.length ? legends.surfaceWatch : legends.activeWorks}
               </span>
               <strong>
                 {alerts.length
-                  ? alerts.length + (alerts.length === 1 ? ' alert' : ' alerts')
+                  ? alerts.length + (alerts.length === 1 ? ` ${legends.alert}` : ` ${legends.alerts}`)
                   : activeWorkCount}
               </strong>
             </header>
@@ -519,12 +526,12 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                   key={building.id}
                   type="button"
                   onClick={() => setSelectedBuildingId(building.id)}
-                  aria-label={`Inspect ${building.key.replace(/_/g, ' ')} ${building.status}`}
+                  aria-label={`${legends.inspect} ${term(lang,building.key)} ${term(lang,building.status)}`}
                 >
                   {building.recipe && routeResources(building.recipe).length > 0 && (
                     <span
                       className="planet-active-works__resources"
-                      aria-label={`Resources handled: ${routeResources(building.recipe).join(', ')}`}
+                      aria-label={`${legends.resourcesHandled} ${routeResources(building.recipe).join(', ')}`}
                     >
                       {routeResources(building.recipe).map((resource) => (
                         <ResourceIcon key={resource} resource={resource} size={18} />
@@ -539,7 +546,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                   ) : (
                     <OperationTimer
                       completesAt={building.completesAt!}
-                      label={`${building.key.replace(/_/g, ' ')} · L${building.level}`}
+                      label={`${term(lang,building.key)} · L${building.level}`}
                       tone={building.status === 'demolishing' ? 'danger' : 'warning'}
                       compact
                     />
@@ -572,7 +579,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
         {selectedCard && !notice && (
           <div className="planet-placement-hint">
             <span>{t.planet.selectCardHint}</span>
-            <button type="button" onClick={() => setSelectedCard(null)} aria-label="Cancel placement">
+            <button type="button" onClick={() => setSelectedCard(null)} aria-label={legends.cancelPlacement}>
               Esc
             </button>
           </div>
@@ -735,7 +742,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                   try {
                     await api.disassembleItem(planetId, itemKey);
                     setNotice(
-                      `Disassembled ${itemKey.replace(/_/g, ' ')} — recovered matter returned to stock.`,
+                      lang==='fr'?`Démontage terminé (${term(lang,itemKey)}). Matériaux récupérés et remis en stock.`:`Disassembled ${term(lang,itemKey)} — recovered matter returned to stock.`,
                     );
                     refreshGear();
                     await refresh();
@@ -816,8 +823,8 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
               <Users size={14} color="var(--primary-300)" aria-hidden />
               {t.planet.population} :{' '}
               <strong style={{ fontFamily: 'var(--font-mono)' }}>
-                {Math.round(planet.population).toLocaleString('en-US')} /{' '}
-                {planet.popCap.toLocaleString('en-US')}
+                {Math.round(planet.population).toLocaleString(localeFor(lang))} /{' '}
+                {planet.popCap.toLocaleString(localeFor(lang))}
               </strong>
             </span>
             <EfficiencyCurve record={planet} label={t.planet.efficiency} />
@@ -825,14 +832,13 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
 
           <div style={{ display: 'grid', gap: 6 }}>
             <StorageCurve storage={planet} lang={lang} />
-            <span className="ls-panel-kicker">{t.planet.stock} / complete catalogue</span>
+            <span className="ls-panel-kicker">{t.planet.stock} {legends.completeCatalogue}</span>
             <ResourceStockDeck stock={planet.stock} />
           </div>
 
           {planet.civil?.artificial ? (
             <div className="orbit-grant">
-              <strong>Sealed decks</strong>Import materials by gate or freighter. No natural deposits or
-              trace extraction.
+              <strong>{legends.sealedDecks}</strong>{legends.importMaterialsByGateOr}
             </div>
           ) : (
             <div style={{ display: 'grid', gap: 4 }}>
@@ -848,7 +854,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                         <ResourceInline resource={d.resource} size={22} />
                       </td>
                       <td style={{ fontFamily: 'var(--font-mono)', textAlign: 'right' }}>
-                        {Math.round(d.remainingT).toLocaleString('en-US')} T
+                        {Math.round(d.remainingT).toLocaleString(localeFor(lang))} T
                       </td>
                       <td
                         style={{
@@ -898,14 +904,14 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                     }}
                   >
                     <button type="button" onClick={() => setSelectedBuildingId(b.id)}>
-                      {b.key.replace(/_/g, ' ')} L{b.level}
+                      {term(lang,b.key)} L{b.level}
                     </button>
                     <span
                       style={{
                         color: b.status === 'active' ? 'var(--success-500)' : 'var(--warning-500)',
                       }}
                     >
-                      {b.status}
+                      {term(lang,b.status)}
                     </span>
                     {b.status === 'active' && b.level < 3 && (
                       <button
@@ -1087,7 +1093,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                           → {govPreview.archetypes.join(' + ')} · G ×{govPreview.g}
                         </span>
                         <span>
-                          mask {govPreview.maskAllowed.length} ·{' '}
+                          {legends.mask} {govPreview.maskAllowed.length} ·{' '}
                           <span style={{ color: 'var(--danger-500)' }}>
                             −{govPreview.maskLost.length} {t.planet.governanceLost}
                           </span>
@@ -1239,8 +1245,8 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                   }}
                 >
                   <span style={{ fontFamily: 'var(--font-mono)' }}>
-                    {o.buyerName ?? '?'} · {o.getTons} T {o.getResource.replace('_', ' ')} ← {o.giveTons} T{' '}
-                    {o.giveResource.replace('_', ' ')}
+                    {o.buyerName ?? '?'} · {o.getTons} T {(lang==='fr'?resourceName(lang,o.getResource):o.getResource.replace('_',' '))} ← {o.giveTons} T{' '}
+                    {(lang==='fr'?resourceName(lang,o.giveResource):o.giveResource.replace('_',' '))}
                   </span>
                   <div style={{ display: 'flex', gap: 6 }}>
                     <button
@@ -1315,8 +1321,8 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                 ) : (
                   hospOffers.map((o) => (
                     <span key={o.offerIndex} style={{ fontFamily: 'var(--font-mono)' }}>
-                      {o.sell.replace('_', ' ')} @ {o.price} {o.want.replace('_', ' ')}/T
-                      {' · '}floor {o.keepFloorT} T · {o.availableT} T {t.galaxy.hospitalityAvailable}
+                      {(lang==='fr'?resourceName(lang,o.sell):o.sell.replace('_',' '))} @ {o.price} {(lang==='fr'?resourceName(lang,o.want):o.want.replace('_',' '))}/T
+                      {' · '}{legends.floor} {o.keepFloorT} T · {o.availableT} T {t.galaxy.hospitalityAvailable}
                     </span>
                   ))
                 )}
@@ -1336,7 +1342,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                   >
                     {INNATE_TRADABLE.map((r) => (
                       <option key={r} value={r}>
-                        {r.replace('_', ' ')}
+                        {(lang==='fr'?resourceName(lang,r):r.replace('_',' '))}
                       </option>
                     ))}
                   </select>
@@ -1355,7 +1361,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                   >
                     {ALL_RESOURCE_IDS.map((r) => (
                       <option key={r} value={r}>
-                        {r.replace('_', ' ')}
+                        {(lang==='fr'?resourceName(lang,r):r.replace('_',' '))}
                       </option>
                     ))}
                   </select>

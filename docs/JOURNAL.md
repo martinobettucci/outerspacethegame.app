@@ -8549,3 +8549,49 @@ locale avec vérification de types, 10 873 tests unitaires, 74 de
 configuration et construction réussis. Vérification des types du serveur
 refaite après les dernières corrections de tests. Les parcours techniques
 complets du navigateur sont en cours à ce point de reprise.
+
+### 2026-12-24 · O1.40 et O6.31 · Un choix de langue entre les postes
+
+La passerelle est en anglais par défaut. Le réglage du pilote commande
+désormais les écrans de navigation, la surface, la flotte, la défense,
+la capitainerie, les communications et la formation. Les portails
+d’affichage héritent du même choix. Les commandes échangées avec le
+serveur, les noms du joueur, les noms de ses vaisseaux et les adresses de
+sauvegarde restent identiques. Les titres de la barre latérale disposent
+de la largeur nécessaire en français. Aucune migration.
+
+L’essai sur les onze vues d’origine donnait encore cinq corps entièrement
+anglais après le changement de langue. La première correction laissait
+« Oxygen » dans les coûts de construction et « temperate » dans le menu
+de troc. Les assertions ont reproduit ces deux échecs. Les deux lectures
+utilisent désormais le même catalogue que le stock et le recensement.
+Le repérage de textes identiques compare les clés dans dix ensembles.
+Il admet les noms propres et les termes communs aux deux langues. Il
+ne démontre pas à lui seul la qualité de la traduction.
+
+Les parties de développement au clavier et à la souris ont traversé
+onze vues en anglais puis en français, à ×1, en 1 152 × 720, 1 280 × 800
+et 1 440 × 900. Le pilote de Zemi a changé
+de poste, sélectionné les quatre touches de télévision et rouvert la
+passerelle avec sa préférence. Le contrôle des cadres se limite aux
+libellés des commandes visibles. Un faux positif confondait l’éclairage
+de la passerelle et un bouton englobant tout le journal. Le cas est
+maintenant reproduit sur une page technique. Les masques complexes,
+les lettres dans une image ou un canevas et les recouvrements entre
+deux éléments ne sont pas couverts par cette mesure.
+
+Les vérifications locales comptent 2 007 tests partagés, 2 451 serveur,
+6 516 client dont 247 de langue, 74 de configuration et 57 cas
+techniques de découpe des textes dans Chromium. Typage et construction
+réussis. Sur c249fd3, la campagne navigateur de développement a passé
+les 56 parcours en 30 min 48 s. L’entrée du client qui contient les
+nouveaux libellés charge un script de 268,48 ko, 89,69 ko en gzip.
+Le module Three.js chargé ultérieurement dépasse le seuil d’avertissement
+de 500 ko du compilateur avant compression.
+
+O1.40 reste ouverte. Certains articles du Codex, messages conditionnels
+et commandes secondaires demandent encore une traduction et leur propre
+parcours. Les tests de compatibilité des libellés et les contrôles de
+cadrage viennent des deux missions indépendantes de Claude. Codex a
+repris les écrans, les catalogues et les parcours, adapté les contrôles
+et vérifié le résultat.

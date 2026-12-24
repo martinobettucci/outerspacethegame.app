@@ -1,5 +1,8 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
 /** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
+import { useLanguage as usePanelLanguage } from '../i18n/session';
+import { colonyLabels } from '../i18n/colonyLabels';
 import { TicketFooter } from './Machining';
 import type {ItemTicket} from '@atg/shared';
 /** @spec docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.6–§14.7 | docs/OVERHAUL.md §O6.7 | docs/MANUAL_PLAN.md §6 */
@@ -55,6 +58,7 @@ export function WarehouseModal({
   onDisassemble?: (itemKey: string) => Promise<void> | void;
   onClose: () => void;
 }) {
+  const legends = colonyLabels[usePanelLanguage(lang)];
   const dialogRef = useDialogFocus(()=>{
     if(confirmTrash)setConfirmTrash(false);
     else if(selectedItem)setSelectedItem(null);
@@ -81,7 +85,7 @@ export function WarehouseModal({
       ref={dialogRef}
       role="dialog"
       aria-modal="true"
-      aria-label="Warehouse command deck"
+      aria-label={legends.warehouseCommandDeck}
       tabIndex={-1}
       className="ls-modal-layer"
     >
@@ -89,11 +93,11 @@ export function WarehouseModal({
         <header className="cmd-modal__header">
           <span className="cmd-modal__mark" aria-hidden><Warehouse size={22} /></span>
           <div>
-            <span className="ls-panel-kicker">Physical reserve / Level {warehouseLevel}</span>
-            <h2>Warehouse command deck</h2>
-            <p>Separate balances. Select a stored object to inspect or act on it.</p>
+            <span className="ls-panel-kicker">{legends.physicalReserveLevel} {warehouseLevel}</span>
+            <h2>{legends.warehouseCommandDeck}</h2>
+            <p>{legends.separateBalancesSelectAStored}</p>
           </div>
-          <button type="button" className="ls-icon-button" onClick={onClose} aria-label="Close warehouse">
+          <button type="button" className="ls-icon-button" onClick={onClose} aria-label={legends.closeWarehouse}>
             <X size={17} aria-hidden />
           </button>
         </header>
@@ -101,10 +105,10 @@ export function WarehouseModal({
         <div className="cmd-warehouse-layout">
           <div className="cmd-warehouse-banks">
            <Suspense fallback={null}><Lane lang={lang} close={onClose}/></Suspense>
-            <section className="cmd-deck-bank" aria-label="Fabricated item balance">
+            <section className="cmd-deck-bank" aria-label={legends.fabricatedItemBalance}>
               <header>
-                <span><Boxes size={14} aria-hidden /> Fabricated items</span>
-                <strong>{used} {lang==='fr'?'disponibles':'available'} / {capacity}</strong>
+                <span><Boxes size={14} aria-hidden /> {legends.fabricatedItems}</span>
+                <strong>{used} {lang==='fr'?'disponibles':legends.available} / {capacity}</strong>
               </header>
               <div className="cmd-family-banks">
                 {SLOT_FAMILIES.map((family) => {
@@ -114,7 +118,7 @@ export function WarehouseModal({
                     <div className="cmd-family-bank" key={family}>
                       <div className="cmd-family-bank__label">
                         <span>{family}</span>
-                        <small>{familyItems.reduce((sum, item) => sum + item.count, 0)} stored</small>
+                        <small>{familyItems.reduce((sum, item) => sum + item.count, 0)} {legends.stored}</small>
                       </div>
                       <div className="cmd-cell-grid" data-family={family}>
                         {familyItems.map((item) => (
@@ -138,20 +142,20 @@ export function WarehouseModal({
                 })}
               </div>
               {capacity > used && (
-                <div className="cmd-reserve-strip" aria-label={`${capacity - used} free item cells`}>
+                <div className="cmd-reserve-strip" aria-label={`${capacity - used} ${legends.freeItemCells}`}>
                   {Array.from({ length: Math.min(6, Math.max(1, capacity - used)) }, (_, index) => (
                     <EmptyGridCell key={index} label="Free item cell" />
                   ))}
-                  {capacity - used > 6 && <strong>+{capacity - used - 6} reserve cells</strong>}
+                  {capacity - used > 6 && <strong>+{capacity - used - 6} {legends.reserveCells}</strong>}
                 </div>
               )}
             </section>
 
             {fabricating.length > 0 && (
-              <section className="cmd-deck-bank" aria-label="Fabrication queue">
+              <section className="cmd-deck-bank" aria-label={legends.fabricationQueue}>
                 <header>
-                  <span>Fabrication line</span>
-                  <strong>{fabricating.length} active</strong>
+                  <span>{legends.fabricationLine}</span>
+                  <strong>{fabricating.length} {legends.active}</strong>
                 </header>
                 <div className="cmd-cell-grid cmd-cell-grid--queue">
                   {fabricating.map((item) => (
@@ -166,10 +170,10 @@ export function WarehouseModal({
               </section>
             )}
 
-            <section className="cmd-deck-bank" aria-label="Vehicle balances">
+            <section className="cmd-deck-bank" aria-label={legends.vehicleBalances}>
               <header>
-                <span><Rocket size={14} aria-hidden /> Vehicle vaults</span>
-                <small>Docks ready {docks ? Object.values(docks.total).reduce((a, b) => a + b, 0) : 0}</small>
+                <span><Rocket size={14} aria-hidden /> {legends.vehicleVaults}</span>
+                <small>{legends.docksReady} {docks ? Object.values(docks.total).reduce((a, b) => a + b, 0) : 0}</small>
               </header>
               <div className="cmd-vehicle-banks">
                 {(['s', 'm', 'l'] as const).map((size) => {
@@ -178,7 +182,7 @@ export function WarehouseModal({
                   return (
                     <article className="cmd-vehicle-bank" key={size}>
                       <header>
-                        <span>{size.toUpperCase()} hulls</span>
+                        <span>{size.toUpperCase()} {legends.hulls}</span>
                         <strong>{stored}/{cap}</strong>
                       </header>
                       <div className="cmd-cell-grid">
@@ -186,7 +190,7 @@ export function WarehouseModal({
                           <span className="cmd-hull-cell" key={`used-${index}`}>
                             <Rocket size={26} aria-hidden />
                             <strong>{size.toUpperCase()}</strong>
-                            <small>stored hull</small>
+                            <small>{legends.storedHull}</small>
                           </span>
                         ))}
                         {Array.from({ length: Math.min(Math.max(0, cap - stored), Math.max(1, 8 - stored)) }, (_, index) => (
@@ -202,22 +206,22 @@ export function WarehouseModal({
           </div>
 
           <aside className="cmd-dossier" aria-live="polite">
-            <span className="ls-panel-kicker">Selected object</span>
+            <span className="ls-panel-kicker">{legends.selectedObject}</span>
             {selectedItem && selected ? (
               <>
                 <ObjectStage name={displayKey(selectedItem)} stockKey={selectedItem}/>
                 <h3>{displayKey(selectedItem)} × {held?.count}</h3>
                 <dl>
-                  <div><dt>Class</dt><dd>{selected.design?'Building plan':selected.kind}</dd></div>
-                  <div><dt>Slot family</dt><dd>{selected.slot}</dd></div>
-                  <div><dt>Fabricator</dt><dd>{displayKey(selected.fabricator)}</dd></div>
-                  {selected.freightOnly?<div><dt>Use</dt><dd>Freight</dd></div>:
-                  <div><dt>Install time</dt><dd>{selected.installHours} h</dd></div>}
+                  <div><dt>{legends.class}</dt><dd>{selected.design?legends.buildingPlan:selected.kind}</dd></div>
+                  <div><dt>{legends.slotFamily}</dt><dd>{selected.slot}</dd></div>
+                  <div><dt>{legends.fabricator}</dt><dd>{displayKey(selected.fabricator)}</dd></div>
+                  {selected.freightOnly?<div><dt>{legends.use}</dt><dd>{legends.freight}</dd></div>:
+                  <div><dt>{legends.installTime}</dt><dd>{selected.installHours} h</dd></div>}
                 </dl>
                 <p>{selected.note}</p>
                 <div>
-                  <small>Fabrication matter</small>
-                  {selectedItem===COLONIZER_ITEM_KEY&&!colony?<p>Consult the spaceport on the producing world.</p>:
+                  <small>{legends.fabricationMatter}</small>
+                  {selectedItem===COLONIZER_ITEM_KEY&&!colony?<p>{legends.consultTheSpaceportOnThe}</p>:
                   <ResourceCost cost={selectedItem===COLONIZER_ITEM_KEY&&colony?colony.cost:selected.fabricationCost} size={21}/>}
                 </div>
                 {onDisassemble && !selected.design && selectedItem!==COLONIZER_ITEM_KEY && (
@@ -237,14 +241,14 @@ export function WarehouseModal({
                     }}
                   >
                     <Trash2 size={14} aria-hidden />
-                    {confirmTrash ? 'Confirm disassembly' : 'Disassemble selected item'}
+                    {confirmTrash ? legends.confirmDisassembly : legends.disassembleSelectedItem}
                   </button>
                 )}
               </>
             ) : (
               <div className="cmd-dossier__empty">
                 <Boxes size={30} aria-hidden />
-                <p>Select an item cell. Its legal actions will appear here.</p>
+                <p>{legends.selectAnItemCellIts}</p>
               </div>
             )}
           </aside>

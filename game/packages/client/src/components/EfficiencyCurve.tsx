@@ -1,5 +1,8 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1-30 | docs/FIRST_HOUR.md §1–2 | docs/GAME_BOOK.md §0/4/19 | docs/DESIGN_GUIDE.md §17/19 | docs/DESIGN_SYSTEM_APP.md §14.30 | docs/MANUAL_PLAN.md §10.8 | docs/DAT.md §14.12 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.4 | docs/DESIGN_SYSTEM_APP.md §14.16 | docs/MANUAL_PLAN.md §4 */
+import { useLanguage as usePanelLanguage } from '../i18n/session';
+import { colonyLabels } from '../i18n/colonyLabels';
 import {useRecord} from '../school/schoolBridge.tsx';
 import { shiftScope, type Census } from './shiftScope';
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P2 “Efficiency engine” and “Fungible storage”; docs/GAME_BOOK.md §10; docs/DESIGN_GUIDE.md §3.3b/§3.4. */
@@ -10,7 +13,7 @@ import { shiftScope, type Census } from './shiftScope';
  */
 import { useId } from 'react';
 import { efficiency, EFFICIENCY_MU } from '@atg/shared';
-import { t } from '../i18n/en.js';
+import { useText } from '../i18n/language';
 import '../styles/planet-panels.css';
 
 const W = 300;
@@ -24,6 +27,8 @@ const xFor = (u: number) => PAD_X + (u / U_MAX) * (W - 2 * PAD_X);
 const yFor = (e: number) => H - PAD_BOTTOM - e * (H - PAD_TOP - PAD_BOTTOM);
 
 export function EfficiencyCurve({ u, label, record }: { u?: number; record?: Census; label: string }) {
+  const legends = colonyLabels[usePanelLanguage()];
+  const t = useText();
   const stats = record && shiftScope(record);
   u = u ?? 0;
   const id = useId().replace(/:/g, '');
@@ -44,22 +49,22 @@ export function EfficiencyCurve({ u, label, record }: { u?: number; record?: Cen
   const liveE = efficiency(liveU);
   const state = stats
     ? {
-        label: stats.markers.length ? stats.markers.length + ' ONLINE' : 'OFFLINE',
+        label: stats.markers.length ? stats.markers.length + ' '+legends.shiftOnline : legends.shiftOffline,
         tone: stats.markers.length ? 'neutral' : 'warning',
       }
     : liveU > 1
-      ? { label: 'OVERLOAD', tone: 'danger' }
+      ? { label: legends.shiftOverload, tone: 'danger' }
       : Math.abs(liveU - EFFICIENCY_MU) <= 0.1 && liveE >= 0.85
-        ? { label: 'SWEET SPOT', tone: 'success' }
+        ? { label: legends.shiftOptimal, tone: 'success' }
         : liveU < 0.5
-          ? { label: 'UNDER-RUN', tone: 'warning' }
-          : { label: 'BALANCING', tone: 'neutral' };
+          ? { label: legends.shiftShort, tone: 'warning' }
+          : { label: legends.shiftAdjust, tone: 'neutral' };
 
   return (
     <figure className="ls-efficiency" tabIndex={0} onFocus={()=>report({type:'curve'})}
       onPointerEnter={()=>report({type:'curve'})}>
       <figcaption className="ls-efficiency__header">
-        <span className="ls-efficiency__title">{stats ? 'Shift efficiency' : t.planet.curveTitle}</span>
+        <span className="ls-efficiency__title">{stats ? legends.shiftEfficiency : t.planet.curveTitle}</span>
         <span className="ls-efficiency__state" data-tone={state.tone}>
           {state.label}
         </span>
@@ -240,11 +245,11 @@ export function EfficiencyCurve({ u, label, record }: { u?: number; record?: Cen
       </svg>
       <div className="ls-efficiency__readout" aria-hidden="true">
         <span className="ls-efficiency__metric">
-          <span>{stats ? 'Assigned' : 'Staffing'}</span>
+          <span>{stats ? legends.assigned : legends.staffing}</span>
           <strong>{stats ? stats.jobs : 'u = ' + (u * 100).toFixed(0) + '%'}</strong>
         </span>
         <span className="ls-efficiency__metric">
-          <span>{stats ? 'Weighted mean' : 'Efficiency'}</span>
+          <span>{stats ? legends.weightedMean : legends.efficiency}</span>
           <strong>
             {stats
               ? stats.average === null

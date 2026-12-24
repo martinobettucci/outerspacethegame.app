@@ -1,12 +1,15 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1–§6 | docs/DESIGN_GUIDE.md §6, §11, §18 | docs/DESIGN_SYSTEM.md §6–§9 | docs/DESIGN_SYSTEM_APP.md §5, §5.1, §7–§9, §14 | docs/MANUAL_PLAN.md §5–§6 */
 import { useId } from 'react';
 import { poolDepth, type ExchangeLeg } from '@atg/shared';
-import { number, resourceName, tonnes } from './desk';
-import { exchangeText as t } from './en';
+import { usePortText } from './portText';
+
+
 
 /** The dotted guide is the fee-adjusted marginal return. Every solid point
  * passes its own quantity through the same pools as the live quotation. */
 export function PoolDepth({ legs, multiplier }: { legs: ExchangeLeg[]; multiplier: number }) {
+  const {exchangeText: t, number, tonnes, resourceName}=usePortText();
   const name = useId();
   const depth = poolDepth(legs, multiplier);
   const first = legs[0], last = legs.at(-1);

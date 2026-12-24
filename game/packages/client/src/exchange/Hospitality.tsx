@@ -1,5 +1,8 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §9 | docs/DESIGN_GUIDE.md §18 | docs/MANUAL_PLAN.md §6 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
+import { useLanguage as usePanelLanguage } from '../i18n/session';
+import { bridgeLabels } from '../i18n/bridgeLabels';
 import { projectedBalance } from './TransferAdvice';
 import { Switch } from '../components/Hardware';
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1–§6 | docs/DESIGN_GUIDE.md §6, §11, §18 | docs/DESIGN_SYSTEM.md §6–§9 | docs/DESIGN_SYSTEM_APP.md §5, §5.1, §7–§9, §14 | docs/MANUAL_PLAN.md §5–§6 */
@@ -27,14 +30,16 @@ import {
   Resource,
   ResourceSelect,
 } from './controls';
-import { cargoProblem, packAfter, post, resourceName, tonnes, useDesk, type Selected } from './desk';
-import { exchangeText as t } from './en';
+import { usePortText } from './portText';
+import {packAfter,post,useDesk,type Selected} from './desk';
+
 
 type Supply = NonNullable<Selected['hospitality']>[number];
 const terms = (offers: Supply[]) =>
   offers.map(({ sell, want, price, keepFloorT }) => ({ sell, want, price, keepFloorT }));
 
 function EditSupplies({ current, index }: { current: Supply[]; index?: number }) {
+  const {exchangeText: t, tonnes}=usePortText();
   const { port, local, review } = useDesk();
   const offer = index === undefined ? undefined : current[index];
   const choices = INNATE_TRADABLE.filter((r) => !current.some((s, i) => s.sell === r && i !== index));
@@ -90,6 +95,8 @@ function EditSupplies({ current, index }: { current: Supply[]; index?: number })
 }
 
 function BuySupplies({ supply, index }: { supply: Supply; index: number }) {
+  const {exchangeText: t, cargoProblem, resourceName, tonnes}=usePortText();
+  const legends = bridgeLabels[usePanelLanguage()];
   const { port, ship, review } = useDesk();
   const [amount, setAmount] = useState('1');
   const [direct, route] = useState(false);
@@ -157,7 +164,7 @@ function BuySupplies({ supply, index }: { supply: Supply; index: number }) {
           <Switch
             checked={stores}
             onChange={(e) => route(e.target.checked)}
-            aria-label={'Direct delivery · ' + resourceName(sell)}
+            aria-label={`${legends.directDelivery} ` + resourceName(sell)}
           />
           {stores ? t.destinationNames[gauge.target] : t.destinationNames.cargo}
         </label>
@@ -184,6 +191,7 @@ function BuySupplies({ supply, index }: { supply: Supply; index: number }) {
 }
 
 export function Hospitality() {
+  const {exchangeText: t, tonnes}=usePortText();
   const { local, port, ship, open, review } = useDesk();
   const offers = local.hospitality;
   if (!offers) return <Empty icon={Fuel} title={t.host} message={t.hospitalityNote} />;

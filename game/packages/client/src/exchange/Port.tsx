@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §3/§5/§9–10 | docs/COMBAT.md §9 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §5/§6 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1–§6 | docs/DESIGN_GUIDE.md §6, §11, §18 | docs/DESIGN_SYSTEM.md §6–§9 | docs/DESIGN_SYSTEM_APP.md §5, §5.1, §7–§9, §14 | docs/MANUAL_PLAN.md §5–§6 */
@@ -11,10 +12,12 @@ import { VesselStage, hullPortrait } from '../scenes/three/VesselStage';
 import { useAppState } from '../state';
 import { AutoOrders } from './AutoOrders';
 import { Balance, Details, Flow, Form, Parcel, Quantity } from './controls';
-import { cargoProblem, date, packAfter, pretty, resourceName, tonnes, useDesk } from './desk';
-import { exchangeText as t } from './en';
+import { usePortText } from './portText';
+import {packAfter,useDesk} from './desk';
+
 
 function CargoManifest({ ship }: { ship: ExchangeShip }) {
+  const {exchangeText: t, resourceName, tonnes, pretty}=usePortText();
   const cargo = ALL_RESOURCE_IDS.filter((r) => (ship.cargo[r] ?? 0) > 0);
   return <div className="ex-manifest">
     <Balance label={t.containers} used={ship.occupied} max={ship.capacity} />
@@ -31,6 +34,7 @@ function CargoManifest({ ship }: { ship: ExchangeShip }) {
 }
 
 function HoldTransfer({ ship }: { ship: ExchangeShip }) {
+  const {exchangeText: t, cargoProblem, resourceName, tonnes, pretty}=usePortText();
   const { local, port, review } = useDesk();
   const [unload, setUnload] = useState(ship.occupied >= ship.capacity);
   const [selection, setSelection] = useState('');
@@ -86,6 +90,7 @@ function HoldTransfer({ ship }: { ship: ExchangeShip }) {
 }
 
 function Inspection({ ship }: { ship: ExchangeShip }) {
+  const {exchangeText: t, pretty}=usePortText();
   const { port } = useDesk();
   return <div className="ex-stack">
     <div className="ex-turntable ex-large"><VesselStage compact ship={{ ...ship.hull, name: ship.name }} /></div>
@@ -98,6 +103,7 @@ function Inspection({ ship }: { ship: ExchangeShip }) {
 export function Port({ chooseShip, refresh, refreshing }: {
   chooseShip: (id: string) => void; refresh: () => void; refreshing: boolean;
 }) {
+  const {exchangeText: t, date}=usePortText();
   const { board, port, ship, local, visit, open, review } = useDesk();
   const { setView } = useAppState();
   const marker = port.own ? t.home : port.ships.length ? t.visitor : t.pickup;

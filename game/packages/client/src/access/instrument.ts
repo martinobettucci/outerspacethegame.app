@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
 import { defineCopy } from './bridgeCopy';
 import { t } from '../i18n/en';
@@ -8,8 +9,8 @@ export const instrument = defineCopy({
   commands: { en: 'Commands', fr: 'Commandes' },
   language: { en: 'Bridge language', fr: 'Langue de la passerelle' },
   languageHelp: {
-    en: 'Also used for First watch. Some stations are still in English.',
-    fr: 'S’applique aussi à la formation. Certains postes restent en anglais.',
+    en: 'The bridge, training receiver and television share this setting. Some articles and service messages still use English.',
+    fr: 'Réglage commun à la passerelle, à la formation et au téléviseur. Certains articles et messages de service restent en anglais.',
   },
   memory: {
     en: 'These display settings last until you leave the bridge. Browser storage is unavailable.',

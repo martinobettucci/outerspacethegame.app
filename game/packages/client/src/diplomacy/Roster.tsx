@@ -1,4 +1,7 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §1–§6 | docs/DESIGN_GUIDE.md §4/§6/§15 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6 | docs/MANUAL_PLAN.md §5. */
+import { useLanguage as usePanelLanguage } from '../i18n/session';
+import { diplomacyLabels } from '../i18n/diplomacyLabels';
 import { useState, type FormEvent } from 'react';
 import { BadgeCheck, Ban, Crown, Shield, UserPlus, Users } from 'lucide-react';
 import { BANNER_GRACE_HOURS, type FactionAction, type FactionDossier } from '@atg/shared';
@@ -8,6 +11,7 @@ import { Picker } from './Pieces.js';
 type Member = FactionDossier['roster'][number];
 
 function MemberRow({ group, person }: { group: FactionDossier; person: Member }) {
+  const legends = diplomacyLabels[usePanelLanguage()];
   const { busy, issue } = useCouncil();
   const owner = group.role === 'owner';
   const manages = owner || group.role === 'moderator';
@@ -29,7 +33,7 @@ function MemberRow({ group, person }: { group: FactionDossier; person: Member })
       <div className="dip-line">
         <Icon size={16} aria-hidden />
         <span className="dip-contact">
-          <strong>{person.name}{person.mine && ' · You'}</strong>
+          <strong>{person.name}{person.mine && ` ${legends.youTitle}`}</strong>
           <span>{labelOf(person.role)}</span>
         </span>
       </div>
@@ -66,6 +70,7 @@ function MemberRow({ group, person }: { group: FactionDossier; person: Member })
 }
 
 export function Roster({ group }: { group: FactionDossier }) {
+  const legends = diplomacyLabels[usePanelLanguage()];
   const { channels, issue, busy, navigate } = useCouncil();
   const [picked, setPicked] = useState('');
   const available = channels.filter((c) => !group.roster.some((person) => person.id === c.withId));
@@ -84,29 +89,29 @@ export function Roster({ group }: { group: FactionDossier }) {
   return (
     <section className="dip-stack">
       <h3 className="dip-eyebrow"><Users size={15} aria-hidden />
-        {group.mintedAt ? 'Members' : 'Founders'} · {active.length}
+        {group.mintedAt ? legends.members : legends.founders} · {active.length}
       </h3>
       {managing && (available.length > 0 ? (
         <form className="dip-inline" onSubmit={(event) => void invite(event)}>
           <Picker label={group.mintedAt ? 'Invite a member' : 'Invite a founder'}
             items={available.map((c) => ({ id: c.withId, name: c.withName }))}
-            value={recipient?.withId ?? ''} onChange={setPicked} placeholder="Choose a contact" />
+            value={recipient?.withId ?? ''} onChange={setPicked} placeholder={legends.chooseAContact} />
           <button type="submit" className="dip-button" data-tone="primary"
-            disabled={busy || !recipient}><UserPlus size={15} aria-hidden /> Invite</button>
+            disabled={busy || !recipient}><UserPlus size={15} aria-hidden /> {legends.invite}</button>
         </form>
       ) : (
         <div className="dip-receipt">
-          <p>More invitations need a direct channel with a new contact.</p>
-          <button type="button" className="dip-button" onClick={() => navigate('signals')}>Signals</button>
+          <p>{legends.moreInvitationsNeedADirect}</p>
+          <button type="button" className="dip-button" onClick={() => navigate('signals')}>{legends.signals}</button>
         </div>
       ))}
       {(group.roster.length > 8 || query) &&
-        <input type="search" value={query} aria-label="Filter members"
-          placeholder="Filter by name or role" onChange={(e) => setQuery(e.target.value)} />}
+        <input type="search" value={query} aria-label={legends.filterMembers}
+          placeholder={legends.filterByNameOrRole} onChange={(e) => setQuery(e.target.value)} />}
       <ul className="dip-list">
         {matching.map((member) => <MemberRow key={member.id} group={group} person={member} />)}
       </ul>
-      {!matching.length && <p className="dip-note">No matching members.</p>}
+      {!matching.length && <p className="dip-note">{legends.noMatchingMembers}</p>}
     </section>
   );
 }

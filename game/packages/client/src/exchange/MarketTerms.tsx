@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 import { Switch } from '../components/Hardware';
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1–§6 | docs/DESIGN_GUIDE.md §6, §11, §18 | docs/DESIGN_SYSTEM.md §6–§9 | docs/DESIGN_SYSTEM_APP.md §5, §5.1, §7–§9, §14 | docs/MANUAL_PLAN.md §5–§6 */
@@ -7,8 +8,9 @@ import { AMM_MIN_RESERVE_T, EXCHANGE_MAX_T, validExchangeQuantity, type Exchange
 import { useAppState } from '../state';
 import { api } from '../api';
 import { Details, Flow, Form, Quantity, Resource, ResourceSelect } from './controls';
-import { date, number, post, tonnes, useDesk, wallDuration, type Market, type ReviewRow } from './desk';
-import { exchangeText as t } from './en';
+import { usePortText } from './portText';
+import {post,useDesk,type Market,type ReviewRow} from './desk';
+
 
 interface Props {
   market: Market;
@@ -21,6 +23,7 @@ function Limits({ terms, update, scope, setScope }: {
   terms: ExchangeTerms; update: (terms: ExchangeTerms) => void;
   scope: string; setScope: (value: string) => void;
 }) {
+  const {exchangeText: t, number, wallDuration}=usePortText();
   const { local, board, account } = useDesk();
   const scale = useAppState().me?.timeScale ?? 1;
   const [daily, setDaily] = useState(String(terms.dailyLimitT));
@@ -68,6 +71,7 @@ function Limits({ terms, update, scope, setScope }: {
 }
 
 export function MarketTerms({ market, index, mode, pair }: Props) {
+  const {exchangeText: t, date, tonnes}=usePortText();
   const { port, local, review, nowMs, board, account } = useDesk();
   const seed = mode === 'amm' && !pair;
   const fixed = mode === 'fixed';

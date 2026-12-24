@@ -2,6 +2,14 @@
 
 ## [Non publié]
 
+- **Langue de la passerelle** · Le choix fait dans les réglages ou la
+  formation suit le pilote au changement de poste et à la reconnexion.
+  Le recensement, la capitainerie, les cartes de construction, le stock,
+  les instruments de vol, la défense et les communications disposent de
+  libellés français. Les noms des mondes, des joueurs et des vaisseaux
+  restent intacts. La traduction de certains articles et messages de
+  service est encore en cours.
+
 - **Contrats à terme et options** · Sur une place visitée, choisissez
   une échéance commune et revendez tout ou partie d’un titre de même
   date. Une option engage la totalité du stock promis. Son détenteur

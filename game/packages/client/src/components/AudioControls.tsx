@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
 import { Receiver } from '../audio/Receiver';
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §4–8 | docs/DESIGN_SYSTEM_APP.md §13/14.4 | docs/ASSET_PIPELINE.md §10.4 | docs/DAT.md §14.2 */
@@ -13,17 +14,17 @@ import { Analog, Indicator } from './Hardware';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Volume2, VolumeX } from 'lucide-react';
 import type { AudioBus } from '@atg/shared';
-import { t } from '../i18n/en.js';
+import { useText } from '../i18n/language';
 import { useAudio } from '../audio/useAudio.js';
 
-const BUSES: { bus: AudioBus; label: string }[] = [
-  { bus: 'master', label: t.audio.master },
-  { bus: 'music', label: t.audio.music },
-  { bus: 'ambience', label: t.audio.ambience },
-  { bus: 'sfx', label: t.audio.sfx },
-];
-
 export function AudioControls() {
+  const t = useText();
+  const BUSES: { bus: AudioBus; label: string }[] = [
+    { bus: 'master', label: t.audio.master },
+    { bus: 'music', label: t.audio.music },
+    { bus: 'ambience', label: t.audio.ambience },
+    { bus: 'sfx', label: t.audio.sfx },
+  ];
   const { manager, snapshot } = useAudio();
   const [open, setOpen] = useState(false);
   const panelId = useId();

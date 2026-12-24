@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3-2 | O3.2d | docs/BOURSE.md §§1–6, 9 | docs/BROADCAST.md §7 | docs/DESIGN_SYSTEM_APP.md §§8, 14.21 | docs/MANUAL_PLAN.md §§2, 5 */
 /** @spec docs/BACKLOG.md#O6-31 | docs/DAT.md §14.30 | docs/DESIGN_SYSTEM_APP.md §5/§8 */
 /** @spec docs/BACKLOG.md §P1 “Monorepo/app scaffolding” | docs/DAT.md §2/§14 | docs/DESIGN_SYSTEM_APP.md §5/§8 | CLAUDE.md §21/22 */
@@ -54,7 +55,7 @@ import {
   BookOpen,
 } from 'lucide-react';
 import { type ReactNode, useEffect, useLayoutEffect, useState } from 'react';
-import { t } from '../i18n/en.js';
+import { BridgeLanguage, textFor } from '../i18n/language';
 import { useAppState } from '../state.tsx';
 import { type CodexSectionId, defaultSectionFor } from '../codex/route';
 import { sound } from '../audio/effects';
@@ -128,6 +129,7 @@ function CrewedBridge({me}:{me:Me}) {
   const [settings,adjust]=useState(false);
   const allow={hotkeys:device.profile.hotkeys,hasWorld:!!me.planets.length,localRegistry:!!me.localRegistry};
   const lang=school.locale;
+  const t=textFor(lang);
   // The chart is on screen first. The other stations follow while the bridge is idle.
   useEffect(()=>{
     const {chart,registry,custody,...open}=bridgeStations;
@@ -185,8 +187,9 @@ function CrewedBridge({me}:{me:Me}) {
           : view.kind === 'combat' ? labels.defense : (currentPlanet?.name ?? labels.planets);
 
   return (
+    <BridgeLanguage lang={lang} change={locale=>school.preferences({locale})}>
     <Reports value={school.record}>
-    <div className="ls-shell" data-action={prefs.lighting?mood:undefined}>
+    <div lang={lang} className="ls-shell" data-action={prefs.lighting?mood:undefined}>
       <a className="ls-skip-link" href="#ls-game-stage">
         {instrument(lang,'skip')}
       </a>
@@ -383,5 +386,6 @@ function CrewedBridge({me}:{me:Me}) {
       ) : null}
     </div>
     </Reports>
+    </BridgeLanguage>
   );
 }

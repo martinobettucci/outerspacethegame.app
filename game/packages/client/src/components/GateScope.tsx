@@ -1,4 +1,7 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.3–§14.5 | docs/OVERHAUL.md §O1 | docs/ASSET_PIPELINE.md §10 | docs/MANUAL_PLAN.md §10 */
+import { useLanguage as usePanelLanguage } from '../i18n/session';
+import { bridgeLabels } from '../i18n/bridgeLabels';
 import { useState } from 'react';
 import { Orbit } from 'lucide-react';
 import { Indicator } from './Hardware';
@@ -18,6 +21,7 @@ export function GateScope({
   at: string;
   name: (id: string) => string | undefined;
 }) {
+  const legends = bridgeLabels[usePanelLanguage()];
   const [picked, pick] = useState<string>();
   const [expanded, toggle] = useState(false);
   const now = useGameClock();
@@ -27,10 +31,10 @@ export function GateScope({
   const destination = (route: Route) =>
     name(route.aBodyId === at ? route.bBodyId : route.aBodyId) ?? 'Far side';
   return (
-    <section className="gate-inspection" data-mode={mode} aria-label="Gate inspection">
+    <section className="gate-inspection" data-mode={mode} aria-label={legends.gateInspection}>
       {routes.length > 1 && (
         <select
-          aria-label="Gate to inspect"
+          aria-label={legends.gateToInspect}
           value={gate.id}
           onChange={(event) => pick(event.target.value)}
         >
@@ -43,7 +47,7 @@ export function GateScope({
       )}
       <div>
         <Indicator on={mode === 'active'} />
-        <strong>{gate.lostBodyId && mode === 'active' ? 'One-way exit · far world lost' : gateCaption[mode]}</strong>
+        <strong>{gate.lostBodyId && mode === 'active' ? legends.oneWayExitFarWorld : gateCaption[mode]}</strong>
         <span>{destination(gate)}</span>
       </div>
       {gate.status === 'building' && gate.completesAt && (
@@ -56,7 +60,7 @@ export function GateScope({
         onClick={() => toggle(!expanded)}
       >
         <Orbit size={16} aria-hidden />
-        {expanded ? 'Close gate view' : 'Inspect gate'}
+        {expanded ? legends.closeGateView : legends.inspectGate}
       </button>
       {expanded && <GateStage mode={mode} />}
     </section>

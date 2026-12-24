@@ -1,10 +1,12 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1–§6 | docs/DESIGN_GUIDE.md §6, §11, §18 | docs/DESIGN_SYSTEM.md §6–§9 | docs/DESIGN_SYSTEM_APP.md §5, §5.1, §7–§9, §14 | docs/MANUAL_PLAN.md §5–§6 */
 import { useState } from 'react';
 import { liquidityDeposit, liquidityWithdrawal, validExchangeQuantity, type ExchangePair,
   type ExchangePosition } from '@atg/shared';
 import { Details, Form, Quantity, Resource } from './controls';
-import { number, post, resourceName, tonnes, useDesk, type ReviewRow } from './desk';
-import { exchangeText as t } from './en';
+import { usePortText } from './portText';
+import {post,useDesk,type ReviewRow} from './desk';
+
 
 function preview<T>(calculate: () => T) {
   try {
@@ -25,6 +27,7 @@ export function Reserves({ pair }: { pair: Pick<ExchangePosition, 'x' | 'y' | 'r
 export function AddLiquidity({ marketId, pair }: {
   marketId: string; pair: Extract<ExchangePair, { mode: 'amm' }>;
 }) {
+  const {exchangeText: t, number, resourceName, tonnes}=usePortText();
   const { port, ship, local, board, review } = useDesk();
   const [amount, setAmount] = useState('1');
   const funds = port.own ? local.stock : ship?.cargo;
@@ -62,6 +65,7 @@ export function AddLiquidity({ marketId, pair }: {
 }
 
 export function Withdrawal({ position }: { position: ExchangePosition }) {
+  const {exchangeText: t, number}=usePortText();
   const { board, review, claims } = useDesk();
   const { bodyId, marketId, slotIndex, x, y, rx, ry, share } = position;
   const owner = board.ports.find((p) => p.id === bodyId)?.own;

@@ -1,4 +1,7 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
+import { useLanguage as usePanelLanguage } from '../i18n/session';
+import { bridgeLabels } from '../i18n/bridgeLabels';
 import { motionSignal } from '../access/motionSignal';
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
 import { useEffect, useRef } from 'react';
@@ -14,6 +17,7 @@ const title = {
   trade: 'Exchange',
 };
 export function Receiver() {
+  const legends = bridgeLabels[usePanelLanguage()];
   const {
     manager,
     snapshot: { prefs, mood, ready },
@@ -41,9 +45,9 @@ export function Receiver() {
   }, [manager, powered]);
   return (
     <div className="atg-receiver">
-      <canvas ref={panel} width={804} height={252} aria-label="Stereo output level" role="img" />
+      <canvas ref={panel} width={804} height={252} aria-label={legends.stereoOutputLevel} role="img" />
       <div className="atg-station">
-        <span>Score</span>
+        <span>{legends.score}</span>
         <strong>{title[mood]}</strong>
       </div>
       <div className="atg-aux">
@@ -52,14 +56,14 @@ export function Receiver() {
             checked={prefs.responses}
             onChange={(e) => manager.setOption('responses', e.target.checked)}
           />
-          Order reply
+          {legends.orderReply}
         </label>
         <label>
           <Switch
             checked={prefs.lighting}
             onChange={(e) => manager.setOption('lighting', e.target.checked)}
           />
-          Action lights
+          {legends.actionLights}
         </label>
       </div>
     </div>

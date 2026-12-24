@@ -1,5 +1,8 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P1 “Auth + account lifecycle”; docs/GAME_BOOK.md §19; docs/DAT.md §5. */
+import { useLanguage as usePanelLanguage } from '../i18n/session';
+import { signLabels } from '../i18n/signLabels';
 import { type ComponentType, useEffect, useState, type FormEvent } from 'react';
 import {
   Atom,
@@ -48,6 +51,7 @@ const ARCHETYPE_ICONS: Record<Archetype, LucideIcon> = {
 };
 
 export function LoginScreen() {
+  const legends = signLabels[usePanelLanguage()];
   const { refreshMe } = useAppState();
   const [mode, setMode] = useState<'login' | 'register'>('login');
   const [email, setEmail] = useState('');
@@ -100,9 +104,9 @@ export function LoginScreen() {
         <PictureControl />
       </div>
       <section className="ls-auth__story" aria-label="Across the Galaxies">
-        <p className="wake-episode"><i /> The Luminous Silence</p>
+        <p className="wake-episode"><i /> {legends.theLuminousSilence}</p>
         <h1>Across the <span>Galaxies</span></h1>
-        <p className="wake-line">One world. A silent sky. Who will answer your first signal?</p>
+        <p className="wake-line">{legends.oneWorldASilentSky}</p>
       </section>
       <section className="ls-auth__deck">
         <div className="ls-auth__deck-edge" aria-hidden="true" />
@@ -116,8 +120,8 @@ export function LoginScreen() {
             <span className="wake-frequency" aria-hidden="true">
               {Array.from({length:18},(_,i)=><i key={i} style={{height:5+Math.round(Math.abs(Math.cos(i*1.173)*Math.sin(i*.39))*19)}}/>)}
             </span>
-            <h2>{mode === 'login' ? 'Welcome back' : t.auth.register}</h2>
-            <p>{mode==='login'?'Log in to resume command of your worlds.':'Your first world and crew are waiting.'}</p>
+            <h2>{mode === 'login' ? legends.welcomeBack : t.auth.register}</h2>
+            <p>{mode==='login'?legends.logInToResumeCommand:legends.yourFirstWorldAndCrew}</p>
           </header>
           <div className="ls-auth-form__fields">
             <label className="ls-auth-field">
@@ -135,7 +139,7 @@ export function LoginScreen() {
               <input
                 type={visible?'text':'password'}
                 aria-label={t.auth.password}
-                placeholder={mode==='register'?'10 characters minimum':undefined}
+                placeholder={mode==='register'?legends.value10CharactersMinimum:undefined}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
@@ -143,7 +147,7 @@ export function LoginScreen() {
                 required
               />
               <button type="button" className="wake-eye"
-                onClick={()=>setVisible(v=>!v)} aria-label={visible?'Hide password':'Show password'}>
+                onClick={()=>setVisible(v=>!v)} aria-label={visible?legends.hidePassword:legends.showPassword}>
                 {visible?<EyeOff size={17} />:<Eye size={17} />}
               </button>
             </label>

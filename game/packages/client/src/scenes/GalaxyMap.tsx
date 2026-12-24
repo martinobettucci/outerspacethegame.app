@@ -1,4 +1,7 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1-35 | docs/EXCHANGE.md §2/10.1 | docs/GAME_BOOK.md §9/13 | docs/DESIGN_SYSTEM_APP.md §14.49 | docs/MANUAL_PLAN.md §10.27 */
+import { useLanguage as usePanelLanguage } from '../i18n/session';
+import { bridgeLabels } from '../i18n/bridgeLabels';
 import {useVisitorStock} from '../watch/useVisitorStock';
 /** @spec docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
 /** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
@@ -88,7 +91,7 @@ import {
 } from './rangeOverlays.ts';
 import { api, type ApiError, type DerelictView, type GalaxyBody, type JunkFieldView, type ShipView, type StargateView } from '../api.js';
 import type { PlanetIntel } from '@atg/shared';
-import { t } from '../i18n/en.js';
+import { textFor } from '../i18n/language';
 import {usePendingOrder,useRecord} from '../school/schoolBridge.tsx';
 import { useAppState } from '../state.tsx';
 import { useAudio } from '../audio/useAudio.tsx';
@@ -108,6 +111,8 @@ import '../styles/scenes.css';
 
 const FlightDesk=lazyPanel(()=>import('../programmes/FlightDesk').then(m=>({default:m.FlightDesk})));
 export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
+  const legends = bridgeLabels[usePanelLanguage(lang)];
+  const t = textFor(lang);
   const { view, setView, refreshMe, me } = useAppState();
   const { manager: audio } = useAudio();
   const mountRef = useRef<HTMLDivElement>(null);
@@ -766,21 +771,21 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
     <div className="galaxy-scene" data-aim={targeting?"yes":undefined}>
       <div ref={mountRef} className="galaxy-canvas" data-testid="galaxy-canvas" />
       {(error||backup)&&<div className="chart-link-state">
-        {error&&<span role="alert">Last known survey · Reconnecting…</span>}
+        {error&&<span role="alert">{legends.lastKnownSurveyReconnecting}</span>}
         {backup&&<button type="button" className="chart-key" onClick={()=>retryGpu(i=>i+1)}>
-          Backup radar · Restore 3D
+          {legends.backupRadarRestore3d}
         </button>}
       </div>}
       <div className="galaxy-scene__readout" aria-hidden="true">
-        <span>Sector chart <b> / {Math.round(pose?.yaw??0)}°</b></span>
+        <span>{legends.sectorChart} <b> / {Math.round(pose?.yaw??0)}°</b></span>
         <span>{pose?.x.toFixed(1)} · {pose?.z.toFixed(1)} pc</span>
-        <small>Drag to pan · Right drag to orbit</small>
+        <small>{legends.dragToPanRightDrag}</small>
       </div>
-      <div className="galaxy-zoom" role="group" aria-label="Galaxy zoom">
+      <div className="galaxy-zoom" role="group" aria-label={legends.galaxyZoom}>
         <button
           type="button"
           className="galaxy-zoom__btn"
-          aria-label="Zoom out"
+          aria-label={legends.zoomOut}
           onClick={() => applyZoom(zoomLevel * 0.8)}
         >
           −
@@ -791,7 +796,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
         <button
           type="button"
           className="galaxy-zoom__btn"
-          aria-label="Zoom in"
+          aria-label={legends.zoomIn}
           onClick={() => applyZoom(zoomLevel * 1.25)}
         >
           +
@@ -804,13 +809,13 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
         back={()=>setCourse(null)} launch={issueOrder}/>}
       {targeting&&<>
         <Crosshair size={33} className="chart-sight" aria-hidden/>
-        <button type="button" className="chart-abort" onClick={closeContact}><X size={15} aria-hidden/>Cancel course · Esc</button>
+        <button type="button" className="chart-abort" onClick={closeContact}><X size={15} aria-hidden/>{legends.cancelCourseEsc}</button>
       </>}
       <label className="galaxy-contact-index">
-        <span>{targeting ? 'Choose destination' : 'Contact index'}</span>
+        <span>{targeting ? legends.chooseDestination : legends.contactIndex}</span>
         <select
           ref={directory}
-          aria-label={targeting ? 'Choose destination' : 'Galaxy contact index'}
+          aria-label={targeting ? legends.chooseDestination : legends.galaxyContactIndex}
           value={
             targeting
               ? ''
@@ -843,7 +848,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
           }}
         >
           <option value="">
-            {targeting ? 'Select destination…' : 'Select contact…'}
+            {targeting ? legends.selectDestination : legends.selectContact}
           </option>
           <optgroup label="Known bodies">
             {bodies.map((body) => (
@@ -865,7 +870,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
             </optgroup>
           )}
           {!targeting && junkFields.length>0&&<optgroup label="Debris fields">
-            {junkFields.map(f=><option key={f.id} value={'junk:'+f.id}>Debris · {f.amountT.toFixed(2)} T · {codes.get(f.id)}</option>)}
+            {junkFields.map(f=><option key={f.id} value={'junk:'+f.id}>{legends.debris} {f.amountT.toFixed(2)} T · {codes.get(f.id)}</option>)}
           </optgroup>}
           {!targeting && ships.length > 0 && (
             <optgroup label="Fleet">
@@ -887,7 +892,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
           </g>)}
       </svg>
       {plots.filter(p=>codes.has(p.id)).map(p=>
-        <span key={p.id} role="img" aria-label={(p.kind==='wreck'?'Wreck ':'Debris ')+codes.get(p.id)}
+        <span key={p.id} role="img" aria-label={(p.kind==='wreck'?`${legends.wreck} `:`${legends.debrisTitle} `)+codes.get(p.id)}
           className={'chart-signal'+(p.id===signal?.id?' chart-signal--on':'')}
           style={{left:p.x,top:p.y,width:2*p.r,height:2*p.r}}/>)}
       {labels.filter(l=>l.owned||l.id===selected?.id).map(l=>
@@ -909,12 +914,12 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
               top: label.y+label.lift,
             }}
             data-body={body.bodyType}
-            aria-label={`${targeting ? 'Target' : 'Inspect'} ${label.name}`}
+            aria-label={`${targeting ? legends.target : legends.inspect} ${label.name}`}
             aria-pressed={!targeting && selected?.id === label.id}
             onClick={() => chooseBody(body)}
           >
             <i aria-hidden/><span>{label.name}</span>
-            {label.owned&&<small aria-hidden>{body.awaitingFounders?body.climate==='poison'?(lang==='fr'?'ORBITE':'ORBIT'):(lang==='fr'?'TITRE':'TITLE'):body.isStarter?'HOME':'COLONY'}</small>}
+            {label.owned&&<small aria-hidden>{body.awaitingFounders?body.climate==='poison'?(lang==='fr'?'ORBITE':legends.orbit):(lang==='fr'?'TITRE':legends.title):body.isStarter?legends.home:legends.colony}</small>}
           </button>
         );
       })}
@@ -957,20 +962,20 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
             setCourse(null);
             setNotice(t.galaxy.sendHint);
           }}>
-          <ShipBank title="Flight">
+          <ShipBank bank="Flight">
             <div className="helm-coords"><b>Position</b><span>{selectedShip.x.toFixed(2)} · {selectedShip.y.toFixed(2)} pc</span></div>
-            {selectedShip.hullCategory==='personal'&&<small>The Sovereign can travel to your worlds and those of your allies.</small>}
-            {scanHalo&&selectedShip.hullCategory==='probe'&&selectedShip.probeLevel>=2&&<div className="helm-coords"><b>Probe telescope</b><span>{scanHalo.radiusPc} pc</span></div>}
+            {selectedShip.hullCategory==='personal'&&<small>{legends.theSovereignCanTravelTo}</small>}
+            {scanHalo&&selectedShip.hullCategory==='probe'&&selectedShip.probeLevel>=2&&<div className="helm-coords"><b>{legends.probeTelescope}</b><span>{scanHalo.radiusPc} pc</span></div>}
             <Meters ship={selectedShip} bodies={bodies} />
             {selectedShip.hullCategory!=='personal'&&(
               <div className="helm-pair">
                 {selectedShip.hullCategory!=='probe'&&(
                   <button type="button" aria-haspopup="dialog" onClick={()=>setOpenHullId(selectedShip.id)}>
-                    <Boxes size={16} aria-hidden /> Open hull
+                    <Boxes size={16} aria-hidden /> {legends.openHull}
                   </button>
                 )}
                 <button type="button" onClick={()=>setView({kind:'combat',shipId:selectedShip.id})}>
-                  <ShieldIcon size={16} aria-hidden /> Defense orders
+                  <ShieldIcon size={16} aria-hidden /> {legends.defenseOrders}
                 </button>
               </div>
             )}
@@ -978,8 +983,8 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
              <button type="button" className="flight-tape" aria-haspopup="dialog"
                data-signal={signedFlight?.blocked?'held':signedFlight?'working':'off'}
                onClick={()=>openDesk(selectedShip.id)}>
-               <TapeIcon size={16} aria-hidden/>Flight programmes
-               {signedFlight&&<small>{signedFlight.blocked?'Paused':signedFlight.phase}</small>}
+               <TapeIcon size={16} aria-hidden/>{legends.flightProgrammes}
+               {signedFlight&&<small>{signedFlight.blocked?legends.paused:signedFlight.phase}</small>}
              </button>}
             <CrewBoard key={'crew-'+selectedShip.id} ship={selectedShip} fleet={ships} refresh={refreshShips}/>
           {selectedShip.anchoredProbeId && (
@@ -990,8 +995,8 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
           )}
             <LifeSupport ship={selectedShip} refresh={refreshShips} feedback={setNotice}/>
           </ShipBank>
-          <ShipBank title="Berth">
-          {hoveringAt?.climate==='poison'&&<small>Orbital operations only · Toxic atmosphere prevents landing.</small>}
+          <ShipBank bank="Berth">
+          {hoveringAt?.climate==='poison'&&<small>{legends.orbitalOperationsOnlyToxicAtmosphere}</small>}
           {selectedShip.status === 'hovering' && !selectedShip.noxWork && !selectedShip.crusader && selectedShip.hullCategory!=='probe' &&
            hoveringAt?.ownerId && hoveringAt.climate!=='poison' && (
             <button
@@ -1170,7 +1175,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                     cursor: 'pointer',
                   }}
                 >
-                  <Soup size={14} aria-hidden /> {host?'Provision from carrier':t.galaxy.provision}
+                  <Soup size={14} aria-hidden /> {host?legends.provisionFromCarrier:t.galaxy.provision}
                 </button>
               );
             })()}
@@ -1290,7 +1295,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
           <GatePassage fleet={ships} key={'passage-'+selectedShip.id} ship={selectedShip} gates={stargates}
             bodies={bodies} onNotice={setNotice} onPassed={(from,to) => {sceneRef.current?.transit(from,to);setFreeFrom(null);void refreshShips();}} />
           </ShipBank>
-          <ShipBank title="Hold">
+          <ShipBank bank="Hold">
           <SupplyLine ship={selectedShip} fleet={ships} refresh={refreshShips} feedback={setNotice}/>
           {selectedShip.containers > 0 && (
             <section
@@ -1428,7 +1433,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                 Object.keys(selectedShip.cargo).length > 0 && (
                   <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                     <select
-                      aria-label="Dump resource"
+                      aria-label={legends.dumpResource}
                       value={dumpRes}
                       onChange={(e) => setDumpRes(e.target.value)}
                       style={{
@@ -1448,7 +1453,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                       ))}
                     </select>
                     <input
-                      aria-label="Dump tons"
+                      aria-label={legends.dumpTons}
                       type="number"
                       min={0.1}
                       step={0.1}
@@ -1504,7 +1509,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                 ) && (
                   <div className="helm-freight">
                     <select
-                      aria-label="Resource"
+                      aria-label={legends.resource}
                       value={cargoRes}
                       onChange={(e) => setCargoRes(e.target.value)}
                       style={{
@@ -1524,7 +1529,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                       ))}
                     </select>
                     <input
-                      aria-label="Tons"
+                      aria-label={legends.tons}
                       type="number"
                       min={0.1}
                       step={0.1}
@@ -1593,7 +1598,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
           )}
           {selectedShip.status === 'warehoused' &&
             (selectedShip.custody?<button className="ls-button" onClick={()=>setView({kind:'registry',custody:true,drawer:'ship',world:selectedShip.dockedBodyId??undefined,subject:selectedShip.id})}>
-            {selectedShip.custody==='sealed'?'Sealed':'Packing'} · Inspect seal</button>:selectedShip.retrievesAt ? (
+            {selectedShip.custody==='sealed'?legends.sealed:legends.packing} {legends.inspectSeal}</button>:selectedShip.retrievesAt ? (
               <p
                 style={{
                   margin: 0,
@@ -1735,13 +1740,13 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
             </span>
           )}
           </ShipBank>
-          <ShipBank title="Cabin">
+          <ShipBank bank="Cabin">
           {selectedShip.hullCategory==='civil'&&(
             <SettlementPanel lang={lang} key={selectedShip.id} ship={selectedShip} bodies={bodies} fleet={ships} released={colonyReleased}
               refresh={refreshShips} feedback={setNotice}/>
           )}
           </ShipBank>
-          <ShipBank title="Trade">
+          <ShipBank bank="Trade">
           {innate.length > 0 && onSiteAt && (
             <section
               aria-label={t.galaxy.hospitalityTitle}
@@ -1954,8 +1959,8 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                       >
                         <span style={{ fontFamily: 'var(--font-mono)' }}>
                           AMM {s.x.replace('_', ' ')} ⇄ {s.y.replace('_', ' ')} ·{' '}
-                          {s.rx}/{s.ry} {t.galaxy.tons} · spot {s.spot} ·{' '}
-                          {s.lpFeeBp}+{s.houseFeeBp} bp
+                          {s.rx}/{s.ry} {t.galaxy.tons} {legends.spot} {s.spot} ·{' '}
+                          {s.lpFeeBp}+{s.houseFeeBp} {legends.bp}
                         </span>
                         <div style={{ display: 'flex', gap: 6 }}>
                           <select
@@ -2244,7 +2249,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
             <ShipOrders key={selectedShip.id} ship={selectedShip} feedback={setNotice} reload={refreshShips}/>
           )}
           </ShipBank>
-          <ShipBank title="Systems">
+          <ShipBank bank="Systems">
             {(selectedShip.noxSource||selectedShip.noxWork)&&
               <NoxStation key={selectedShip.id+'-'+selectedShip.hoverBodyId} bodies={bodies} ship={selectedShip} notice={setNotice} refresh={refreshShips}/>}
 
@@ -2268,7 +2273,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
               >
                 <span style={{ color: 'var(--warning-400, #D9CF4A)' }}>
                   {t.galaxy.junkFieldHere} — {field.amountT.toFixed(2)} T ·{' '}
-                  {t.galaxy.junkHazard} −{(field.amountT * JUNK_HAZARD_HP_PER_T_PER_DAY).toFixed(2)} HP/day
+                  {t.galaxy.junkHazard} −{(field.amountT * JUNK_HAZARD_HP_PER_T_PER_DAY).toFixed(2)} {legends.hpDay}
                 </span>
                 {selectedShip.junkCollector && selectedShip.status==='stranded' && <p>{t.galaxy.strandedHint}</p>}
                 {selectedShip.junkCollector && selectedShip.status!=='stranded' && (
@@ -2343,7 +2348,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                 >
                   <Anchor size={14} aria-hidden />
                   <span>{t.galaxy.claim} {near.w.name} · {codes.get(near.w.id)}
-                    <small style={{display:'block'}}>{near.reviewed?'Reviewed signal · ':''}{near.d.toFixed(2)} pc</small>
+                    <small style={{display:'block'}}>{near.reviewed?`${legends.reviewedSignal} `:''}{near.d.toFixed(2)} pc</small>
                   </span>
                 </button>
               ))}
@@ -2618,7 +2623,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
 
           </ShipBank>
         </ShipInstrument>
-        {deskId===selectedShip.id&&me&&<LoadingPanel fallback={<div role="status" className="tape-start">Reading flight programmes…</div>}>
+        {deskId===selectedShip.id&&me&&<LoadingPanel fallback={<div role="status" className="tape-start">{legends.readingFlightProgrammes}</div>}>
           <FlightDesk key={me.player.id+'-'+selectedShip.id} book={flightBook} ship={selectedShip} viewer={me.player.id}
             fleet={ships} bodies={bodies} gates={stargates}
             close={()=>{openDesk(null);void refreshShips();void flightBook.read();}} refresh={refreshShips}/>
@@ -2732,7 +2737,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
               <CircleDot size={18} color="var(--violet-500)" aria-hidden />
             )}
             <h2 style={{ fontSize: 16 }}>{selected.name}</h2>
-            <button type="button" className="chart-close" aria-label="Close contact" onClick={closeContact}><X size={16}/></button>
+            <button type="button" className="chart-close" aria-label={legends.closeContact} onClick={closeContact}><X size={16}/></button>
           </header>
           <dl
             style={{
@@ -2754,14 +2759,14 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                   ? `${t.galaxy.star} · ${selected.starClass?.toUpperCase()} · ${selected.starFuelType} ${t.galaxy.fuel}`
                   : t.galaxy.blackHole}
             </dd>
-            {scanHalo&&selected.owned&&<><dt>Local telescope</dt><dd style={{margin:0}}>{scanHalo.radiusPc} pc</dd></>}
+            {scanHalo&&selected.owned&&<><dt>{legends.localTelescope}</dt><dd style={{margin:0}}>{scanHalo.radiusPc} pc</dd></>}
             <dt>Position</dt>
             <dd style={{ margin: 0, fontFamily: 'var(--font-mono)' }}>
               {selected.x.toFixed(0)} · {selected.y.toFixed(0)} pc
             </dd>
             {selected.ownerName && (
               <>
-                <dt>Owner</dt>
+                <dt>{legends.owner}</dt>
                 <dd style={{ margin: 0 }}>
                   {selected.owned ? t.galaxy.yourWorld : selected.ownerName}
                 </dd>
@@ -2947,7 +2952,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
               setNotice(t.galaxy.probeHint);
             }}/>}
           {selected.owned && selected.awaitingFounders&&me?.localRegistry&&<button type="button" className="chart-key chart-key--hot" onClick={()=>setView({kind:'registry',world:selected.id})}>
-             {selected.climate==='poison'?'Orbital title · Registry':'First settlement · Registry'}</button>}
+             {selected.climate==='poison'?legends.orbitalTitleRegistry:legends.firstSettlementRegistry}</button>}
           {selected.owned && !selected.awaitingFounders && (
             <button
               type="button"
@@ -2971,7 +2976,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
           {!selected.owned && selected.bodyType === 'planet' && selected.ownerId && <DiplomacyCard key={selected.id} bodyId={selected.id} />}
           {selected.owned && !selected.awaitingFounders && <button type="button" className="cmd-open-hull"
             onClick={() => setView({kind:'combat', tab:'garrison', bodyId:selected.id})}>
-            <ShieldIcon size={16} aria-hidden /> Manage garrison
+            <ShieldIcon size={16} aria-hidden /> {legends.manageGarrison}
           </button>}
           {!selected.owned && selected.bodyType === 'planet' && selected.ownerId && (
             <button
@@ -3006,12 +3011,12 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                 margin: 0,
                 fontSize: 12,
                 color:
-                  !settlementReadout(selected).ok
+                  !settlementReadout(selected,lang).ok
                     ? 'var(--danger-500)'
                     : 'var(--accent-200)',
               }}
             >
-              {settlementReadout(selected).label}
+              {settlementReadout(selected,lang).label}
             </p>
           )}
         </aside>

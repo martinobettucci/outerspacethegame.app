@@ -1,5 +1,8 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O4-1 | docs/OVERHAUL.md §O4.1 | docs/COMBAT.md §10 | docs/ANIMATION.md §6 | docs/DESIGN_SYSTEM_APP.md §14.51 | docs/MANUAL_PLAN.md §10.29 */
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
+import { useLanguage as usePanelLanguage } from '../i18n/session';
+import { colonyLabels } from '../i18n/colonyLabels';
 import { useAudio } from '../audio/useAudio';
 import { localIndustry } from '../audio/locations';
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10–10.1 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17–14.18 | docs/MANUAL_PLAN.md §10 */
@@ -34,6 +37,7 @@ type BoardProps = {
 };
 const human = (key: string) => key.replace(/_/g, ' ');
 export function ColonyBoard(props: BoardProps) {
+  const legends = colonyLabels[usePanelLanguage()];
   const mount = useRef<HTMLDivElement>(null);
   const parcelRadar = useRef<HTMLElement>(null);
   const surface = useRef<ReturnType<typeof createSurface> | null>(null);
@@ -169,7 +173,7 @@ export function ColonyBoard(props: BoardProps) {
   return (
     <>
       <div ref={mount} className="planet-canvas" data-testid="planet-canvas" />
-      <div className="planet-tile-keyboard-layer" role="group" aria-label="Planet surface tiles">
+      <div className="planet-tile-keyboard-layer" role="group" aria-label={legends.planetSurfaceTiles}>
         {positions.map(({ x, y, top }, index) => {
           const b = buildings.get(index);
           if (!b && (!card || index >= planet.tiles)) return null;
@@ -238,10 +242,10 @@ export function ColonyBoard(props: BoardProps) {
       </div>
 
       {error && (
-        <section className="surface-fallback" ref={parcelRadar} aria-label="Surface radar">
-          <p role="alert">Surface video offline. Parcel commands remain available.</p>
+        <section className="surface-fallback" ref={parcelRadar} aria-label={legends.surfaceRadar}>
+          <p role="alert">{legends.surfaceVideoOfflineParcelCommands}</p>
           {closeUp && closeReading && (
-            <div className="surface-magnifier" role="group" aria-label="Parcel inspection">
+            <div className="surface-magnifier" role="group" aria-label={legends.parcelInspection}>
               <img
                 src={
                   '/generated/models/building-' + closeUp.key + '-' + Math.min(3, closeUp.level) + '.webp'
@@ -278,7 +282,7 @@ export function ColonyBoard(props: BoardProps) {
                   src={'/generated/models/building-' + b.key + '-' + Math.min(3, b.level) + '.webp'}
                 />
                 <span>
-                  Pier · {human(b.key)}
+                  {legends.pier} {human(b.key)}
                   <ParcelStatus sight={reading(b)} />
                 </span>
               </button>
@@ -305,7 +309,7 @@ export function ColonyBoard(props: BoardProps) {
                   <i aria-hidden />
                 )}
                 <span>
-                  Tile {i + 1} · {b ? human(b.key) : card ? 'Build ' + human(card) : 'Free'}
+                  {legends.tile} {i + 1} · {b ? human(b.key) : card ? `${legends.build} ` + human(card) : legends.free}
                   <ParcelStatus sight={reading(b)} />
                 </span>
               </button>
@@ -316,21 +320,21 @@ export function ColonyBoard(props: BoardProps) {
       <div className="surface-console">
         {error ? (
           <>
-            <span className="surface-code">Auxiliary receiver</span>
+            <span className="surface-code">{legends.auxiliaryReceiver}</span>
             <span className="auxiliary-reading">
-              {planet.tiles} land parcels
+              {planet.tiles} {legends.landParcels}
               <br />
-              {planet.buildings.length} facilities
+              {planet.buildings.length} {legends.facilities}
             </span>
             <button className="chart-key" type="button" onClick={() => restart((i) => i + 1)}>
-              Restore surface video
+              {legends.restoreSurfaceVideo}
             </button>
           </>
         ) : (
           <>
-            <span className="surface-code">Surface optics</span>
-            <div className="surface-zoom" role="group" aria-label="Surface magnification">
-              <button type="button" aria-label="Zoom out" onClick={() => zoom(pose.zoom / 1.25)}>
+            <span className="surface-code">{legends.surfaceOptics}</span>
+            <div className="surface-zoom" role="group" aria-label={legends.surfaceMagnification}>
+              <button type="button" aria-label={legends.zoomOut} onClick={() => zoom(pose.zoom / 1.25)}>
                 <Minus size={16} aria-hidden />
               </button>
               <Analog
@@ -343,17 +347,17 @@ export function ColonyBoard(props: BoardProps) {
                 step={0.01}
                 formatted={pose.zoom.toFixed(2) + '×'}
               />
-              <button type="button" aria-label="Zoom in" onClick={() => zoom(pose.zoom * 1.25)}>
+              <button type="button" aria-label={legends.zoomIn} onClick={() => zoom(pose.zoom * 1.25)}>
                 <Plus size={16} aria-hidden />
               </button>
             </div>
             <BearingControls name="Surface" turn={(key) => surface.current?.key(key)} />
-            <div className="surface-bearing" title="Drag to pan · Right drag to orbit · Home to reset">
+            <div className="surface-bearing" title={legends.dragToPanRightDrag}>
               <span>
-                MAG <strong>{pose.zoom.toFixed(2)}×</strong>
+                {legends.mag} <strong>{pose.zoom.toFixed(2)}×</strong>
               </span>
               <span>
-                AZ <b>{Math.round(pose.yaw) % 360}°</b> EL <b>{Math.round(pose.tilt)}°</b>
+                AZ <b>{Math.round(pose.yaw) % 360}°</b> {legends.el} <b>{Math.round(pose.tilt)}°</b>
               </span>
             </div>
           </>
@@ -368,8 +372,8 @@ export function ColonyBoard(props: BoardProps) {
           {tip
             ? human(tip.key) + ' · L' + tip.level + ' · ' + tip.status
             : card
-              ? 'Place ' + human(card)
-              : 'Unoccupied'}
+              ? `${legends.place} ` + human(card)
+              : legends.unoccupied}
         </div>
       )}
     </>

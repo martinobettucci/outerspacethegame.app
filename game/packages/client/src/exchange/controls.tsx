@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1–§6 | docs/DESIGN_GUIDE.md §6, §11, §18 | docs/DESIGN_SYSTEM.md §6–§9 | docs/DESIGN_SYSTEM_APP.md §5, §5.1, §7–§9, §14 | docs/MANUAL_PLAN.md §5–§6 */
 import { useId, type FormEvent, type ReactNode } from 'react';
@@ -7,8 +8,9 @@ import { GEAR, ALL_RESOURCE_IDS, EXCHANGE_MAX_T, EXCHANGE_MIN_T, type ExchangeLo
 import { ItemIcon, ResourceIcon } from '../components/InventoryVisuals';
 import { CrewPortrait } from '../components/CrewPortrait';
 import { VesselStage, hullPortrait } from '../scenes/three/VesselStage';
-import { date, number, parcelName, pretty, resourceName, timeLeft, tonnes, useDesk, type ReviewRow } from './desk';
-import { exchangeText as t } from './en';
+import { usePortText } from './portText';
+import {useDesk,type ReviewRow} from './desk';
+
 
 export function Heading({ title, icon: Glyph, side, children }: {
   title: string; icon: LucideIcon; side?: ReactNode; children?: ReactNode;
@@ -82,11 +84,13 @@ export function Form({ children, onSubmit, reason, label, footnote, primary = tr
   </form>;
 }
 
-export function Quantity({ label = t.resourceAmount, value, onChange, min = EXCHANGE_MIN_T,
+export function Quantity({ label: customLabel, value, onChange, min = EXCHANGE_MIN_T,
   max = EXCHANGE_MAX_T, fill, hint, disabled }: {
   label?: string; value: string; onChange: (next: string) => void;
   min?: number; max?: number; fill?: number; hint?: ReactNode; disabled?: boolean;
 }) {
+  const {exchangeText: t}=usePortText();
+  const label=customLabel??t.resourceAmount;
   const id = useId();
   return <div className="ex-field">
     <label htmlFor={id}>{label}</label>
@@ -105,6 +109,7 @@ export function ResourceSelect({ label, value, onChange, choices = ALL_RESOURCE_
   label: string; value: ResourceId; onChange: (key: ResourceId) => void;
   choices?: readonly ResourceId[]; stock?: ResourceBundle;
 }) {
+  const {resourceName, tonnes}=usePortText();
   return <label className="ex-field">
     <span>{label}</span>
     <span className="ex-select">
@@ -119,6 +124,7 @@ export function ResourceSelect({ label, value, onChange, choices = ALL_RESOURCE_
 }
 
 export function Balance({ label, used, max }: { label: string; used: number; max: number }) {
+  const {number}=usePortText();
   const ratio = max > 0 ? Math.max(0, Math.min(1, used / max)) : 0;
   return <div className="ex-balance" data-full={max > 0 && used >= max || undefined}>
     <span>{label}</span><strong>{number(used)} / {max ? number(max) : '—'}</strong>
@@ -132,6 +138,7 @@ export function Details({ rows, className = '' }: { rows: ReviewRow[]; className
 }
 
 export function Resource({ id, amount, size = 25 }: { id: string; amount?: number; size?: number }) {
+  const {tonnes, resourceName}=usePortText();
   return <span className="ex-resource">
     <span aria-hidden><ResourceIcon resource={id} size={size} /></span>
     {amount !== undefined && <strong>{tonnes(amount)}</strong>}
@@ -140,6 +147,7 @@ export function Resource({ id, amount, size = 25 }: { id: string; amount?: numbe
 }
 
 export function Parcel({ value }: { value: ExchangeParcel }) {
+  const {parcelName}=usePortText();
   if (value.kind === 'resource') return <Resource id={value.key} amount={value.tons} />;
   return <span className="ex-resource">
     {value.kind === 'item' && <span aria-hidden><ItemIcon itemKey={value.key} size={30} /></span>}
@@ -148,27 +156,29 @@ export function Parcel({ value }: { value: ExchangeParcel }) {
   </span>;
 }
 
-export function Flow({ from, to, origin = t.pay, destination = t.receive }: {
+export function Flow({ from, to, origin, destination }: {
   from: ReactNode; to: ReactNode; origin?: string; destination?: string;
 }) {
+  const {exchangeText: t}=usePortText();
   return <div className="ex-flow">
-    <div><small>{origin}</small>{from}</div><ArrowRight size={20} aria-hidden />
-    <div><small>{destination}</small>{to}</div>
+    <div><small>{origin??t.pay}</small>{from}</div><ArrowRight size={20} aria-hidden />
+    <div><small>{destination??t.receive}</small>{to}</div>
   </div>;
 }
 
-export function Countdown({ until, label = t.closes }: { until: string; label?: string }) {
+export function Countdown({ until, label }: { until: string; label?: string }) {
+  const {exchangeText: t, date, timeLeft}=usePortText();
   const { nowMs } = useDesk();
   return <time className="ex-time" dateTime={until} title={date(until)}>
-    {label} · {timeLeft(until, nowMs)}
+    {label??t.closes} · {timeLeft(until, nowMs)}
   </time>;
 }
 
-export function lotName(lot: ExchangeLot) {
+export function lotName({pretty}: ReturnType<typeof usePortText>, lot: ExchangeLot) {
   return lot.kind === 'ship' || lot.kind === 'planet' ? lot.name : pretty(lot.key);
 }
 
-export function deliveryHelp(lot: ExchangeLot, seller = false) {
+export function deliveryHelp({exchangeText: t}: ReturnType<typeof usePortText>, lot: ExchangeLot, seller = false) {
   switch (lot.kind) {
     case 'planet': return t.inherited;
     case 'ship': return seller ? t.releaseCrew : t.foreignCrew;
@@ -179,6 +189,7 @@ export function deliveryHelp(lot: ExchangeLot, seller = false) {
 }
 
 export function PlanetDetails({ planet }: { planet: NonNullable<ExchangeLot['planet']> }) {
+  const {pretty, exchangeText: t, resourceName}=usePortText();
   const names = (keys: string[]) => keys.length ? keys.map(pretty).join(', ') : t.none;
   return <section className="ex-planet" aria-label={t.governance}>
     <h3>{t.governance}</h3>
@@ -205,16 +216,18 @@ export function LotArt({ lot, size = 66 }: { lot: ExchangeLot; size?: number }) 
 }
 
 export function LotLabel({ lot }: { lot: ExchangeLot }) {
+  const messages=usePortText(); const {exchangeText: t, pretty, number}=messages;
   const meta = [lot.kind === 'item' && GEAR[lot.key]?.design ? t.planDetails : t.assetTypes[lot.kind], lot.size?.toUpperCase(), lot.level && `L${lot.level}`,
     lot.npc?.rarity && pretty(lot.npc.rarity), lot.npc?.people && pretty(lot.npc.people),
     lot.kind === 'ship' && pretty(lot.key.split('_')[0]!), lot.hp !== undefined && `${number(lot.hp)} HP`];
   return <div className="ex-lot-title">
-    <strong>{lotName(lot)}</strong>
+    <strong>{lotName(messages, lot)}</strong>
     <small>{meta.filter(Boolean).join(' · ')}</small>
   </div>;
 }
 
 export function LotPreview({ lot }: { lot: ExchangeLot }) {
+  const {exchangeText: t, number, pretty}=usePortText();
   const rows: ReviewRow[] = [];
   if (lot.fuel !== undefined) rows.push([t.fuel, `${number(lot.fuel)} u`]);
   if (lot.equipment) rows.push([t.equipment, lot.equipment.map(pretty).join(', ') || t.none]);

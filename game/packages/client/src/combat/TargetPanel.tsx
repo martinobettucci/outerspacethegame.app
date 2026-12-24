@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 import { Switch } from '../components/Hardware';
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/DESIGN_GUIDE.md §6/§9.2/§10 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6/§14 | docs/MANUAL_PLAN.md §6 */
@@ -8,13 +9,15 @@ import {
 } from '@atg/shared';
 import { ResourceInline } from '../components/InventoryVisuals';
 import { ShipHail } from '../diplomacy/EntryPoints.js';
-import { copy, format } from './copy';
+import { useCombatText } from './copy';
+
 import { HullArt, Inactive, Meter, Readout, State, UnitArt, UnitName } from './Instruments';
 import { GearLabel, gearKeys } from './Refit';
 import { commandLock, contactLocks, strikeCandidates } from './tactics';
 import type { Controls } from './useDefense';
 
 export function ContactManifest({ contact }: { contact: ShipContact }) {
+  const {copy, format}=useCombatText();
   const cargo = contact.manifest;
   const items = cargo && [...cargo.items, ...cargo.accessories, ...gearKeys(cargo.upgrades)];
   const stock = cargo && Object.entries(cargo.cargo).filter(([,n]) => n > 0);
@@ -56,6 +59,7 @@ export function ContactManifest({ contact }: { contact: ShipContact }) {
 function Group({ lead, others, included, setIncluded }: {
   lead: CombatShip; others: CombatShip[]; included: Set<string>; setIncluded: (ids: Set<string>) => void;
 }) {
+  const {copy, format}=useCombatText();
   if (!others.length) return null;
   const size = others.filter((s) => included.has(s.id)).length + 1;
   return <details className="def-fold">
@@ -88,7 +92,8 @@ function useGroup(fleet: CombatShip[], ship: CombatShip, target: RaidWorld | Shi
 function EngageContact({ board, ship, contact, controls }: {
   board: CombatBoard; ship: CombatShip; contact: ShipContact; controls: Controls;
 }) {
-  const { fire, board: lock } = contactLocks(ship, contact);
+  const {copy, format}=useCombatText();
+  const { fire, board: lock } = contactLocks(ship, contact,{copy,format});
   const { shipIds, names, menu } = useGroup(board.ships, ship, contact);
   const target = contact.name + ' · ' + contact.ownerName;
   return <div className="def-stack">
@@ -114,10 +119,11 @@ function EngageContact({ board, ship, contact, controls }: {
 function SiegeOrders({ planet, board, ship, controls }: {
   planet: RaidWorld; board: CombatBoard; ship: CombatShip; controls: Controls;
 }) {
+  const {copy, format}=useCombatText();
   const [focus, setFocus] = useState('');
   const chosen = planet.buildings?.find((b) => b.id === focus);
   const { shipIds, names, menu } = useGroup(board.ships, ship, planet);
-  const reason = commandLock(ship) ?? planet.raidLock;
+  const reason = commandLock(ship,{copy,format}) ?? planet.raidLock;
   const lock = reason ?? planet.occupyLock ?? (ship.size !== 'm' ? copy.mediumOnly
     : !board.militaryAuthority ? copy.authority : null);
   const target = planet.name + ' · ' + planet.ownerName;
@@ -166,6 +172,7 @@ export function TargetPanel({ board, ship, contacts, selected, select, ground, o
   board: CombatBoard; ship?: CombatShip; contacts: ShipContact[]; selected?: ShipContact;
   select: (id: string) => void; ground: boolean; openGround: (value: boolean) => void; controls: Controls;
 }) {
+  const {copy, format}=useCombatText();
   const planet = ship?.status === 'hovering' && board.targets.find((p) => p.id === ship?.bodyId);
   return <section className="def-lane def-right" aria-label={copy.signal}>
     <div className="def-pills def-toggle" role="group" aria-label={copy.signal}>

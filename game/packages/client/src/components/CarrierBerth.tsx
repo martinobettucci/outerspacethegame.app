@@ -1,9 +1,12 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.5 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
+import { useLanguage as usePanelLanguage } from '../i18n/session';
+import { fleetLabels } from '../i18n/fleetLabels';
 import { useState } from 'react';
 import { Anchor, Boxes, Orbit } from 'lucide-react';
 import { crusaderDocks, GEAR } from '@atg/shared';
 import { api, type ApiError, type ShipView, type GalaxyBody } from '../api';
-import { t } from '../i18n/en';
+import { useText } from '../i18n/language';
 import { displayKey, ItemIcon } from './InventoryVisuals';
 import { fittingAdvice } from './fittingAdvice';
 
@@ -22,6 +25,8 @@ export function CarrierBerth({
   refresh: () => Promise<unknown>;
   feedback: (message: string) => void;
 }) {
+  const legends = fleetLabels[usePanelLanguage()];
+  const t = useText();
   const [chosen, selectHost] = useState('');
   const [item, selectItem] = useState('');
   const [pending, setPending] = useState(false);
@@ -73,15 +78,15 @@ export function CarrierBerth({
     }
   };
   return (
-    <section className="mobile-port" aria-label="Carrier berth">
+    <section className="mobile-port" aria-label={legends.carrierBerth}>
       <strong>
         <Anchor size={15} aria-hidden />
-        {docked ? label.cruDockedAt : aboard ? label.cruEscorting : 'Flying dock'}
+        {docked ? label.cruDockedAt : aboard ? label.cruEscorting : legends.flyingDock}
       </strong>
       {candidates.length > 1 && (
         <select
           className="service-target"
-          aria-label="Choose carrier"
+          aria-label={legends.chooseCarrier}
           value={host.id}
           onChange={(e) => {
             selectHost(e.target.value);
@@ -97,15 +102,15 @@ export function CarrierBerth({
       )}
       <div className="carrier-ledger">
         <div>
-          <b>{host.name}</b> {size.toUpperCase()} · {used}/{places} berthed
+          <b>{host.name}</b> {size.toUpperCase()} · {used}/{places} {legends.berthed}
         </div>
-        <div>{orbit ? 'Orbit · ' + orbit.name : stopped ? 'Station keeping' : 'Under way'}</div>
+        <div>{orbit ? `${legends.orbit} ` + orbit.name : stopped ? legends.stationKeeping : legends.underWay}</div>
       </div>
       {aboard ? (
         <>
           {docked && (
             <button type="button" className="chart-key" aria-haspopup="dialog" onClick={openHull}>
-              <Boxes size={16} /> Open hull
+              <Boxes size={16} /> {legends.openHull}
             </button>
           )}
           {orbit && (
@@ -117,7 +122,7 @@ export function CarrierBerth({
                 void run(() => api.undockCrusader(ship.id, { crusaderId: host.id, orbitBodyId: orbit.id }))
               }
             >
-              <Orbit size={16} aria-hidden /> Return to orbit · {orbit.name}
+              <Orbit size={16} aria-hidden /> {legends.returnToOrbit} {orbit.name}
             </button>
           )}
           <button
@@ -128,11 +133,10 @@ export function CarrierBerth({
             {label.cruLeave}
           </button>
           {delivering ? (
-            <small>Stay aboard until the passengers arrive.</small>
+            <small>{legends.stayAboardUntilThePassengers}</small>
           ) : (
             <small>
-              {orbit ? 'Return to orbit to land or refuel. ' : ''}Leave Crusader releases the ship into
-              open space.
+              {orbit ? `${legends.returnToOrbitToLand} ` : ''}{legends.leaveCrusaderReleasesTheShip}
             </small>
           )}
           {docked && key && (
@@ -175,7 +179,7 @@ export function CarrierBerth({
           >
             {label.cruDock}
           </button>
-          {used >= places && <small>All docks of this size are occupied.</small>}
+          {used >= places && <small>{legends.allDocksOfThisSize}</small>}
           <button
             type="button"
             disabled={pending}
@@ -186,7 +190,7 @@ export function CarrierBerth({
         </>
       ) : (
         <small>
-          {ship.dockedBodyId ? 'Undock to join this carrier.' : 'Stop within range to join this carrier.'}
+          {ship.dockedBodyId ? legends.undockToJoinThisCarrier : legends.stopWithinRangeToJoin}
         </small>
       )}
     </section>

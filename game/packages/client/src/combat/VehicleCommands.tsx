@@ -1,3 +1,6 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
+import { useLanguage as usePanelLanguage } from '../i18n/session';
+import { bridgeLabels } from '../i18n/bridgeLabels';
 import {useAppState} from '../state';
 /** @spec docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/DESIGN_GUIDE.md §6/§9.2/§10 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6/§14 | docs/MANUAL_PLAN.md §6 */
@@ -7,7 +10,8 @@ import {
   COMBAT, UNIT_DEPLOY_MINUTES, UNIT_INSTALL_CONCURRENCY, UNIT_INSTALL_HOURS,
   unitStats, type CombatReport, type CombatShip, type GroundVehicle, type GroundWorld,
 } from '@atg/shared';
-import { copy, deployment, format } from './copy';
+import { useCombatText, english } from './copy';
+
 import { Deadline, HullArt, Inactive, State } from './Instruments';
 import { StandingOrders } from './StandingOrders';
 import { UnitProfile } from './UnitProfile';
@@ -16,7 +20,7 @@ import type { Controls } from './useDefense';
 
 type CommandProps = { unit: GroundVehicle; world: GroundWorld; controls: Controls };
 
-export function deploymentReason(world: GroundWorld, unit: GroundVehicle) {
+export function deploymentReason(world: GroundWorld, unit: GroundVehicle, copy=english.copy) {
   if (world.siege) return copy.siegeHint;
   if (!unit.own) return world.own && unit.status === 'installed' ? null : copy.guestOnly;
   if (!world.canInstall) return copy.noRights;
@@ -29,7 +33,8 @@ export function deploymentReason(world: GroundWorld, unit: GroundVehicle) {
 }
 
 function Deployment({ unit, world, controls }: CommandProps) {
-  const reason = deploymentReason(world, unit);
+  const {copy, format}=useCombatText();
+  const reason = deploymentReason(world, unit, copy);
   const direction = !unit.own ? 'evict' : unit.status === 'stored' ? 'install' : 'withdraw';
   const hours = unit.warehouse && direction === 'install' ? UNIT_DEPLOY_MINUTES[unit.size]/60 : UNIT_INSTALL_HOURS;
   const action = direction === 'evict' ? copy.dismissGuest : direction === 'install' ? copy.deploy : copy.withdraw;
@@ -51,7 +56,7 @@ function Deployment({ unit, world, controls }: CommandProps) {
   </div>;
 }
 
-export function freightReason(world: GroundWorld, unit: GroundVehicle, ship?: CombatShip) {
+export function freightReason(world: GroundWorld, unit: GroundVehicle, ship?: CombatShip, copy=english.copy) {
   if (!ship) return copy.noCarriers;
   if (world.siege) return copy.siegeHint;
   if (ship.engagement || ship.occupied) return copy.fitLock;
@@ -63,12 +68,13 @@ export function freightReason(world: GroundWorld, unit: GroundVehicle, ship?: Co
 }
 
 function Freight({ unit, world, carriers, controls }: CommandProps & { carriers: CombatShip[] }) {
+  const {copy, format}=useCombatText();
   const [picked, setPicked] = useState('');
   const load = unit.status !== 'cargo';
   const carrier = load ? carriers.find((s) => s.id === picked)
-    ?? carriers.find((s) => !freightReason(world,unit,s)) ?? carriers[0]
+    ?? carriers.find((s) => !freightReason(world,unit,s,copy)) ?? carriers[0]
     : carriers.find((s) => s.id === unit.carrierId);
-  const reason = freightReason(world,unit,carrier);
+  const reason = freightReason(world,unit,carrier,copy);
   return <div className="def-card">
     <h3 className="def-kicker"><Boxes size={17} aria-hidden />{copy.loadDetails}</h3>
     {carrier && (load ? <label className="def-field">{copy.carrier}
@@ -91,6 +97,7 @@ function Freight({ unit, world, carriers, controls }: CommandProps & { carriers:
 }
 
 function GroundFire({ unit, world, controls }: CommandProps) {
+  const {copy, format}=useCombatText();
   const [picked, setPicked] = useState('');
   const candidates = firingBand(world,unit);
   const selected = picked ? candidates.find((s) => s.id === picked) : candidates.find((s) => !s.protected) ?? candidates[0];
@@ -125,6 +132,8 @@ function GroundFire({ unit, world, controls }: CommandProps) {
 export function VehicleCommands({ unit, world, carriers, controls, latest }: {
   unit?: GroundVehicle; world: GroundWorld; carriers: CombatShip[]; controls: Controls; latest?: CombatReport;
 }) {
+  const {copy, deployment}=useCombatText();
+  const legends = bridgeLabels[usePanelLanguage()];
   const {setView}=useAppState();
   if (!unit) return <section className="def-lane def-right" aria-label={copy.detail}>
     <State title={copy.chooseUnit} icon={Shield}>{world.own ? copy.emptyGround : copy.guestHint}</State>
@@ -145,7 +154,7 @@ export function VehicleCommands({ unit, world, carriers, controls, latest }: {
     {holding && <Inactive reason={world.siege ? copy.timerPaused : copy.impounded} />}
     {!unit.own && <p className="def-hint">{copy.guestOnly}</p>}
     {unit.own&&unit.custody&&<button type="button" className="def-btn" onClick={()=>setView({kind:'registry',custody:true,drawer:'unit',subject:unit.id,world:world.id})}>
-      {unit.custody==='sealed'?'Sealed':'Packing'} · Inspect seal
+      {unit.custody==='sealed'?legends.sealed:legends.packing} {legends.inspectSeal}
     </button>}
     {!unit.custody&&(active || (unit.status === 'stored' && unit.own)) && <Deployment unit={unit} world={world} controls={controls} />}
     {!unit.custody && unit.own && ['cargo','stored','escrow'].includes(unit.status)

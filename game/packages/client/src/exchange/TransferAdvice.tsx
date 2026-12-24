@@ -1,8 +1,10 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §9 | docs/DESIGN_GUIDE.md §18 | docs/MANUAL_PLAN.md §6 */
 import { useEffect, useState } from 'react';
 import { type TradeAllowance } from '@atg/shared';
 import { call } from '../api';
-import { exchangeText as t } from './en';
+import { usePortText } from './portText';
+
 
 export function projectedBalance(amount: number, fuel: boolean) {
   if (!fuel || Math.abs(amount) < 0.01) return String(Number(amount.toFixed(6)));
@@ -10,6 +12,7 @@ export function projectedBalance(amount: number, fuel: boolean) {
 }
 
 export function TransferAdvice() {
+  const {exchangeText: t}=usePortText();
   const [record, update] = useState<TradeAllowance>();
   useEffect(() => {
     let stale = false;

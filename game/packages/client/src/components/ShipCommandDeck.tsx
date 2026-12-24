@@ -1,6 +1,9 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.4 | docs/DESIGN_SYSTEM_APP.md §14.16 | docs/MANUAL_PLAN.md §4 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.1 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.11 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
+import { useLanguage as usePanelLanguage } from '../i18n/session';
+import { helmLabels } from '../i18n/helmLabels';
 import { fittingAdvice } from './fittingAdvice';
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–8 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
@@ -92,6 +95,7 @@ export function ShipCommandDeck({
   onSetConversion: (input: ConversionInput) => Promise<void> | void;
   onClose: () => void;
 }) {
+  const legends = helmLabels[usePanelLanguage()];
   const dialogRef = useDialogFocus(() => {
     if (preview) setPreview(false);
     else if (confirmRemove) setConfirmRemove(false);
@@ -191,7 +195,7 @@ export function ShipCommandDeck({
       ref={dialogRef}
       role="dialog"
       aria-modal="true"
-      aria-label={`Open hull ${ship.name}`}
+      aria-label={`${legends.openHull} ${ship.name}`}
       tabIndex={-1}
       className="ls-modal-layer"
     >
@@ -201,7 +205,7 @@ export function ShipCommandDeck({
             <Rocket size={22} />
           </span>
           <div>
-            <span className="ls-panel-kicker">Open hull / {ship.status}</span>
+            <span className="ls-panel-kicker">{legends.openHullTitle} {ship.status}</span>
             <h2>{ship.name}</h2>
             {notice ? (
               <p role="status" className="cmd-service-receipt">
@@ -210,39 +214,38 @@ export function ShipCommandDeck({
             ) : (
               <p>
                 {ship.hullCategory}
-                {ship.hullSize ? ` ${ship.hullSize.toUpperCase()}` : ''} · select installed gear, reserve
-                items or cargo to reveal its controls
+                {ship.hullSize ? ` ${ship.hullSize.toUpperCase()}` : ''} {legends.selectInstalledGearReserveItems}
               </p>
             )}
           </div>
-          <button type="button" className="ls-icon-button" onClick={onClose} aria-label="Close hull">
+          <button type="button" className="ls-icon-button" onClick={onClose} aria-label={legends.closeHull}>
             <X size={17} aria-hidden />
           </button>
         </header>
 
         <div className="cmd-ship-layout">
           <div className="cmd-ship-workbench">
-            <section className="cmd-hull-bay" aria-label="Installed ship equipment">
+            <section className="cmd-hull-bay" aria-label={legends.installedShipEquipment}>
               <div className="cmd-hull-bay__visual">
                 <VesselStage ship={trial ?? ship} leader={formationLeader} compact />
                 {trial && (
                   <button className="cmd-hull-callout cmd-hull-trial" onClick={() => setPreview(false)}>
-                    Preview · Back to fitted hull
+                    {legends.previewBackToFittedHull}
                   </button>
                 )}
                 <span className="cmd-hull-callout cmd-hull-callout--fuel">
                   <Gauge size={12} aria-hidden />
                   {ship.tankU > 0
                     ? totalFuelUnits(ship.fuel).toFixed(1) + '/' + ship.tankU + ' u'
-                    : 'No fuel required'}
+                    : legends.noFuelRequired}
                 </span>
                 <span className="cmd-hull-callout cmd-hull-callout--hp">
                   <Activity size={12} aria-hidden />
                   {ship.hull.maxHp > 0
-                    ? ship.hull.hp.toFixed(0) + '/' + ship.hull.maxHp + ' HP'
+                    ? ship.hull.hp.toFixed(0) + '/' + ship.hull.maxHp + ` ${legends.hp}`
                     : ship.hullCategory === 'personal'
-                      ? 'Protected'
-                      : 'No plating'}
+                      ? legends.protected
+                      : legends.noPlating}
                 </span>
               </div>
 
@@ -295,22 +298,22 @@ export function ShipCommandDeck({
                 {!hull && (
                   <div className="cmd-no-slots">
                     <Rocket size={24} aria-hidden />
-                    <span>This craft has no configurable hull grid.</span>
+                    <span>{legends.thisCraftHasNoConfigurable}</span>
                   </div>
                 )}
               </div>
             </section>
 
-            <section ref={cargoRack} tabIndex={-1} className="cmd-deck-bank" aria-label="Cargo containers">
+            <section ref={cargoRack} tabIndex={-1} className="cmd-deck-bank" aria-label={legends.cargoContainers}>
               <header>
                 <span>
-                  <PackageOpen size={14} aria-hidden /> Cargo hold
+                  <PackageOpen size={14} aria-hidden /> {legends.cargoHold}
                 </span>
                 {homeBerth && ship.containers > 0 && (
                   <QuaySelector select={(key) => select({ kind: 'cargo-resource', key })} />
                 )}
                 <strong>
-                  {ship.containers ? usedContainers + '/' + ship.containers + ' containers' : 'No hold'}
+                  {ship.containers ? usedContainers + '/' + ship.containers + ` ${legends.containers}` : legends.noHold}
                 </strong>
               </header>
 
@@ -355,7 +358,7 @@ export function ShipCommandDeck({
                 ))}
                 {(ship.vehicleContainers ?? 0) > 0 && (
                   <div className="vehicle-reservation">
-                    <strong>{ship.vehicleContainers}</strong> held by vehicles
+                    <strong>{ship.vehicleContainers}</strong> {legends.heldByVehicles}
                   </div>
                 )}
                 {Array.from({ length: Math.max(0, ship.containers - usedContainers) }, (_, index) => (
@@ -377,17 +380,17 @@ export function ShipCommandDeck({
               />
             )}
             {availableItems.length > 0 && (mayFit || ship.status === 'docked') && (
-              <section className="cmd-deck-bank" aria-label="Available fabricated items">
+              <section className="cmd-deck-bank" aria-label={legends.availableFabricatedItems}>
                 <header>
                   <span>
                     <Boxes size={14} aria-hidden />{' '}
                     {guest
-                      ? 'Carrier reserve · ' + carrier!.name
+                      ? `${legends.carrierReserve} ` + carrier!.name
                       : refitWorld
-                        ? 'Refit · ' + refitWorld
-                        : 'Planet item reserve'}
+                        ? `${legends.refit} ` + refitWorld
+                        : legends.planetItemReserve}
                   </span>
-                  <small>{mayFit ? 'install to compatible slot' : 'load as freight'}</small>
+                  <small>{mayFit ? legends.installToCompatibleSlot : legends.loadAsFreight}</small>
                 </header>
                 <div className="cmd-cell-grid">
                   {availableItems.map((item) => (
@@ -405,7 +408,7 @@ export function ShipCommandDeck({
           </div>
 
           <aside ref={dossier} className="cmd-dossier cmd-ship-dossier" aria-live="polite">
-            <span className="ls-panel-kicker">Object dossier</span>
+            <span className="ls-panel-kicker">{legends.objectDossier}</span>
             {selection ? (
               <>
                 {selection.kind === 'cargo-resource' ? (
@@ -418,9 +421,9 @@ export function ShipCommandDeck({
                     <h3>{RESOURCES[selection.key as ResourceId]?.name ?? displayKey(selection.key)}</h3>
                     <div className="quay-aboard">
                       <ResourceIcon resource={selection.key} size={25} />
-                      {cargoMass(ship.cargo[selection.key] ?? 0)} T aboard
+                      {cargoMass(ship.cargo[selection.key] ?? 0)} {legends.tAboard}
                       <span>
-                        {usedContainers}/{ship.containers} boxes
+                        {usedContainers}/{ship.containers} {legends.boxes}
                       </span>
                     </div>
                     {homeBerth && (
@@ -433,7 +436,7 @@ export function ShipCommandDeck({
                         transfer={onTransfer}
                       />
                     )}
-                    <p>One box per started tonne. Only matching cargo shares a box.</p>
+                    <p>{legends.oneBoxPerStartedTonne}</p>
                   </>
                 ) : (
                   <>
@@ -443,29 +446,29 @@ export function ShipCommandDeck({
                     (ship.conversions[selection.key]?.runPct ||
                       ship.conversions[selection.key]?.processEndsAtMs) ? (
                       <span className="ls-status-pill" data-tone="success">
-                        Active
+                        {legends.active}
                       </span>
                     ) : null}
                     {selectedDefinition ? (
                       <>
                         <dl>
                           <div>
-                            <dt>Location</dt>
+                            <dt>{legends.location}</dt>
                             <dd>{displayKey(selection.kind)}</dd>
                           </div>
                           <div>
-                            <dt>Slot family</dt>
+                            <dt>{legends.slotFamily}</dt>
                             <dd>{selectedDefinition.slot}</dd>
                           </div>
                           <div>
-                            <dt>Class</dt>
+                            <dt>{legends.class}</dt>
                             <dd>{selectedDefinition.kind}</dd>
                           </div>
                         </dl>
                         <p>{selectedDefinition.note}</p>
                       </>
                     ) : (
-                      <p>Portable fabricated item.</p>
+                      <p>{legends.portableFabricatedItem}</p>
                     )}
 
                     {selection.kind === 'installed' &&
@@ -485,12 +488,12 @@ export function ShipCommandDeck({
                           <section className="cmd-object-controls">
                             <header>
                               <Activity size={13} aria-hidden />
-                              {conversion.mode === 'continuous' ? 'Active system' : 'Batch system'}
+                              {conversion.mode === 'continuous' ? legends.activeSystem : legends.batchSystem}
                             </header>
                             {conversion.mode === 'continuous' ? (
                               <>
                                 <label>
-                                  <span>Output throttle — {pct}%</span>
+                                  <span>{legends.outputThrottle} {pct}%</span>
                                   <Analog
                                     kind="horizontal"
                                     name="Output throttle"
@@ -516,7 +519,7 @@ export function ShipCommandDeck({
                                         }))
                                       }
                                     />
-                                    <span>Reverse conversion</span>
+                                    <span>{legends.reverseConversion}</span>
                                   </label>
                                 )}
                                 <button
@@ -531,10 +534,10 @@ export function ShipCommandDeck({
                                   }
                                 >
                                   {pct === 0
-                                    ? 'Deactivate system'
+                                    ? legends.deactivateSystem
                                     : state?.runPct
-                                      ? 'Apply throttle'
-                                      : 'Activate system'}
+                                      ? legends.applyThrottle
+                                      : legends.activateSystem}
                                 </button>
                               </>
                             ) : (
@@ -543,7 +546,7 @@ export function ShipCommandDeck({
                                   (conversion.stasis && selection.key.endsWith('_enhanced'))) &&
                                   !state?.processEndsAtMs && (
                                     <label>
-                                      <span>Duration (game hours)</span>
+                                      <span>{legends.durationGameHours}</span>
                                       <input
                                         className="ls-input"
                                         type="number"
@@ -565,7 +568,7 @@ export function ShipCommandDeck({
                                   <div className="cmd-target-fields">
                                     {(['x', 'y'] as const).map((axis) => (
                                       <label key={axis}>
-                                        <span>Target {axis.toUpperCase()}</span>
+                                        <span>{legends.target} {axis.toUpperCase()}</span>
                                         <input
                                           className="ls-input"
                                           type="number"
@@ -610,7 +613,7 @@ export function ShipCommandDeck({
                                     })
                                   }
                                 >
-                                  {state?.processEndsAtMs ? 'Abort / wake' : 'Use selected system'}
+                                  {state?.processEndsAtMs ? legends.abortWake : legends.useSelectedSystem}
                                 </button>
                               </>
                             )}
@@ -621,7 +624,7 @@ export function ShipCommandDeck({
                     {selection.kind === 'available' && selectedDefinition && (
                       <>
                         <div>
-                          <small>{mayFit ? 'Installation matter' : 'Freight object'}</small>
+                          <small>{mayFit ? legends.installationMatter : legends.freightObject}</small>
                           {mayFit && <ResourceCost cost={selectedDefinition.installCost} size={21} />}
                         </div>
                         {blocked && <p className="cmd-gear-unavailable">{blocked}</p>}
@@ -632,7 +635,7 @@ export function ShipCommandDeck({
                             aria-pressed={!!trial}
                             onClick={() => setPreview(!trial)}
                           >
-                            {trial ? 'Show fitted hull' : 'Preview on hull'}
+                            {trial ? legends.showFittedHull : legends.previewOnHull}
                           </button>
                         )}
                         <button
@@ -641,7 +644,7 @@ export function ShipCommandDeck({
                           className="ls-button ls-button--accent ls-button--block"
                           onClick={() => (mayFit ? onInstall(selection.key) : onLoadItem(selection.key))}
                         >
-                          {mayFit ? `Install in ${selectedDefinition.slot} bay` : 'Load into cargo box'}
+                          {mayFit ? `${legends.installIn} ${selectedDefinition.slot} ${legends.bay}` : legends.loadIntoCargoBox}
                         </button>
                         {guest && (
                           <button
@@ -649,7 +652,7 @@ export function ShipCommandDeck({
                             className="ls-button ls-button--block"
                             onClick={() => onLoadItem(selection.key)}
                           >
-                            Load into cargo box
+                            {legends.loadIntoCargoBox}
                           </button>
                         )}
                       </>
@@ -661,7 +664,7 @@ export function ShipCommandDeck({
                         className="ls-button ls-button--block"
                         onClick={() => onUnloadItem(selection.key)}
                       >
-                        Unload selected item
+                        {legends.unloadSelectedItem}
                       </button>
                     )}
 
@@ -682,7 +685,7 @@ export function ShipCommandDeck({
                         }}
                       >
                         <Trash2 size={14} aria-hidden />
-                        {confirmRemove ? 'Confirm removal' : 'Remove from hull'}
+                        {confirmRemove ? legends.confirmRemoval : legends.removeFromHull}
                       </button>
                     )}
                   </>
@@ -691,48 +694,48 @@ export function ShipCommandDeck({
             ) : (
               <div className="cmd-dossier__empty">
                 <Boxes size={30} aria-hidden />
-                <p>Select a box or installed system to reveal its controls.</p>
+                <p>{legends.selectABoxOrInstalled}</p>
               </div>
             )}
 
-            <section className="cmd-instruments" aria-label="Ship statistics">
+            <section className="cmd-instruments" aria-label={legends.shipStatistics}>
               <header>
-                <Gauge size={13} aria-hidden /> Hull instruments
+                <Gauge size={13} aria-hidden /> {legends.hullInstruments}
               </header>
               <dl>
                 <div>
-                  <dt>Fuel flow</dt>
+                  <dt>{legends.fuelFlow}</dt>
                   <dd>
                     {ship.fuelRatePerDay > 0 ? '+' : ''}
-                    {ship.fuelRatePerDay.toFixed(2)} u/day
+                    {ship.fuelRatePerDay.toFixed(2)} {legends.uDay}
                   </dd>
                 </div>
                 <div>
-                  <dt>Hull flow</dt>
+                  <dt>{legends.hullFlow}</dt>
                   <dd>
                     {ship.hull.wearPerDay > 0 ? '−' : ship.hull.wearPerDay < 0 ? '+' : ''}
-                    {Math.abs(ship.hull.wearPerDay).toFixed(2)} HP/day
+                    {Math.abs(ship.hull.wearPerDay).toFixed(2)} {legends.hpDay}
                   </dd>
                 </div>
                 <div>
-                  <dt>Containers</dt>
+                  <dt>{legends.containersTitle}</dt>
                   <dd>
                     {usedContainers}/{ship.containers}
                   </dd>
                 </div>
                 <div>
-                  <dt>Crew</dt>
+                  <dt>{legends.crew}</dt>
                   <dd>{ship.crewCount}</dd>
                 </div>
                 {hull && (
                   <div>
-                    <dt>Base speed</dt>
-                    <dd>{hull.speedPcPerDay} pc/day</dd>
+                    <dt>{legends.baseSpeed}</dt>
+                    <dd>{hull.speedPcPerDay} {legends.pcDayInline}</dd>
                   </div>
                 )}
                 {hull && (
                   <div>
-                    <dt>Base burn</dt>
+                    <dt>{legends.baseBurn}</dt>
                     <dd>{hull.burnUPerPc} u/pc</dd>
                   </div>
                 )}
@@ -745,10 +748,10 @@ export function ShipCommandDeck({
               </dl>
               {ship.crewCount > 0 && (
                 <span className="cmd-crew-line">
-                  <Users size={12} aria-hidden /> {ship.survival.food.toFixed(1)} T food ·{' '}
-                  {ship.survival.water.toFixed(1)} T water ·{' '}
+                  <Users size={12} aria-hidden /> {ship.survival.food.toFixed(1)} {legends.tFood}{' '}
+                  {ship.survival.water.toFixed(1)} {legends.tWater}{' '}
                   {ship.survival.oxygen == null
-                    ? 'Legacy air'
+                    ? legends.legacyAir
                     : Number(ship.survival.oxygen.toPrecision(3)) + ' T O₂'}
                 </span>
               )}

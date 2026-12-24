@@ -1,6 +1,9 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–8 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
+import { useLanguage as usePanelLanguage } from '../i18n/session';
+import { fleetLabels } from '../i18n/fleetLabels';
 import { useState, useEffect, useRef } from 'react';
 import { ArrowDownToLine, ArrowUpFromLine } from 'lucide-react';
 import { ALL_RESOURCE_IDS, RESOURCES, CRUSADER } from '@atg/shared';
@@ -62,6 +65,7 @@ export function SupplyShelf({
   selected?: string;
   select: (resource: string) => void;
 }) {
+  const legends = fleetLabels[usePanelLanguage()];
   if (!stock) return null;
   const supplies = ALL_RESOURCE_IDS.filter((key) => (stock[key]?.amount ?? 0) > 1e-9);
   if (!supplies.length) return null;
@@ -69,7 +73,7 @@ export function SupplyShelf({
     <section className="cmd-deck-bank" aria-label={source}>
       <header>
         <span>{source}</span>
-        <strong>{supplies.length} in stock</strong>
+        <strong>{supplies.length} {legends.inStock}</strong>
       </header>
       <div className="quay-shelf">
         {supplies.map((key) => (
@@ -92,12 +96,13 @@ export function SupplyShelf({
 }
 
 export function QuaySelector({ select }: { select: (resource: string) => void }) {
+  const legends = fleetLabels[usePanelLanguage()];
   return (
     <label className="cmd-quay">
-      Dock stock
-      <select aria-label="Inspect dock stock" value="" onChange={(event) => select(event.target.value)}>
+      {legends.dockStock}
+      <select aria-label={legends.inspectDockStock} value="" onChange={(event) => select(event.target.value)}>
         <option disabled value="">
-          Inspect supply…
+          {legends.inspectSupply}
         </option>
         {ALL_RESOURCE_IDS.map((id) => (
           <option key={id} value={id}>
@@ -126,6 +131,7 @@ export function CargoTransfer({
   port: string;
   carrierRoom?: number;
 }) {
+  const legends = fleetLabels[usePanelLanguage()];
   const [pending, setPending] = useState(false);
   const [draft, setDraft] = useState('1');
   const [receipt, setReceipt] = useState('');
@@ -175,15 +181,15 @@ export function CargoTransfer({
     }
   }
   return (
-    <section aria-label="Quayside transfer" aria-busy={pending} className="quay-meter">
+    <section aria-label={legends.quaysideTransfer} aria-busy={pending} className="quay-meter">
       <div className="quay-source">
         <Indicator on={!!stock} />
         <span title={port}>{port}</span>
-        <b>{stock ? cargoMass(shore) + ' T' : stock === null ? 'Offline' : 'Reading…'}</b>
+        <b>{stock ? cargoMass(shore) + ' T' : stock === null ? legends.offline : legends.reading}</b>
       </div>
       {carrierRoom !== undefined && (
         <div className="quay-source">
-          <span>Carrier capacity left</span>
+          <span>{legends.carrierCapacityLeft}</span>
           <b>
             {cargoMass(carrierRoom)} / {CRUSADER.stockCapT} T
           </b>
@@ -205,7 +211,7 @@ export function CargoTransfer({
         </div>
         <label>
           <input
-            aria-label="Transfer tonnes"
+            aria-label={legends.transferTonnes}
             min={0}
             step="any"
             type="number"
@@ -219,7 +225,7 @@ export function CargoTransfer({
       <div ref={controls} className="quay-keys">
         <button className="ls-button" disabled={pending || !canLoad} onClick={() => void send('load')}>
           <ArrowDownToLine size={15} aria-hidden />
-          Load {valid ? cargoMass(amount) : '—'} T
+          {legends.load} {valid ? cargoMass(amount) : '—'} T
         </button>
         {aboard > 1e-9 ? (
           <button
@@ -228,17 +234,17 @@ export function CargoTransfer({
             onClick={() => void send('unload')}
           >
             <ArrowUpFromLine size={15} aria-hidden />
-            Unload {valid ? cargoMass(amount) : '—'} T
+            {legends.unload} {valid ? cargoMass(amount) : '—'} T
           </button>
         ) : (
-          <span>None aboard</span>
+          <span>{legends.noneAboard}</span>
         )}
         <button
           className="quay-limit"
           disabled={pending || load <= 1e-9}
           onClick={() => adjust(String(clean(load)))}
         >
-          Fit {cargoMass(load)} T
+          {legends.fit} {cargoMass(load)} T
         </button>
         {aboard > 1e-9 && (
           <button
@@ -246,27 +252,27 @@ export function CargoTransfer({
             disabled={pending || unload <= 0}
             onClick={() => adjust(String(clean(unload)))}
           >
-            {unload < aboard ? 'Fill' : 'All'} {cargoMass(unload)} T
+            {unload < aboard ? legends.fill : legends.all} {cargoMass(unload)} T
           </button>
         )}
       </div>
       <span role="status" data-alert={failed}>
         {pending
-          ? 'Transferring…'
+          ? legends.transferring
           : receipt ||
             (stock === null
-              ? 'Dock balance unavailable'
+              ? legends.dockBalanceUnavailable
               : !valid
-                ? 'Set the transfer quantity'
+                ? legends.setTheTransferQuantity
                 : carrierRoom !== undefined && aboard >= amount && !canUnload
-                  ? 'No room on the carrier for this delivery'
+                  ? legends.noRoomOnTheCarrier
                   : canLoad || canUnload
-                    ? 'Room for ' + cargoMass(room) + ' T of ' + displayKey(resource).toLowerCase()
+                    ? `${legends.roomFor} ` + cargoMass(room) + ` ${legends.tOf} ` + displayKey(resource).toLowerCase()
                     : room <= 1e-9
-                      ? 'No space for another load'
+                      ? legends.noSpaceForAnotherLoad
                       : !shore
-                        ? 'No stock at this berth'
-                        : 'Quantity exceeds supply or hold')}
+                        ? legends.noStockAtThisBerth
+                        : legends.quantityExceedsSupplyOrHold)}
       </span>
     </section>
   );

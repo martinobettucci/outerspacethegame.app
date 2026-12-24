@@ -1,12 +1,13 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/DESIGN_GUIDE.md §6/§9.2/§10 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6/§14 | docs/MANUAL_PLAN.md §6 */
 import {
   COMBAT, MIN_CREW, combatDistance, groundFire,
   type CombatShip, type GroundVehicle, type GroundWorld, type RaidWorld,
   type ShipContact, type Vec2,
 } from '@atg/shared';
-import { copy, format } from './copy';
+import { english } from './copy';
 
-export function commandLock(ship: CombatShip): string | null {
+export function commandLock(ship: CombatShip, {copy,format}:Pick<typeof english,"copy"|"format">=english): string | null {
   if (ship.category !== 'combat') return copy.combatOnly;
   if (ship.engagement) return copy.alert;
   if (ship.anchored) return copy.anchored;
@@ -19,9 +20,9 @@ export function commandLock(ship: CombatShip): string | null {
 
 /** Never infer fuel or crew from foreign manifests. Boarding eligibility
  * is checked again by the server and never reveals precise reserves. */
-export function contactLocks(ship: CombatShip, contact: ShipContact) {
+export function contactLocks(ship: CombatShip, contact: ShipContact, {copy,format}:Pick<typeof english,"copy"|"format">=english) {
   const distance = combatDistance(ship, contact);
-  const shared = contact.protected ? copy.protectedTarget : commandLock(ship);
+  const shared = contact.protected ? copy.protectedTarget : commandLock(ship,{copy,format});
   const fire = shared ?? (distance > ship.stats.rangePc + 1e-8 ? copy.outOfRange : null);
   const board = shared ?? (contact.category === 'probe' ? copy.boardImpossible
     : distance > COMBAT.boardingPc ? copy.boardRange

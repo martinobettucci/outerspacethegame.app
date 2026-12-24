@@ -1,10 +1,11 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §2/§3/§4/§7/§8 | docs/OVERHAUL.md §O1 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6/§14 | docs/MANUAL_PLAN.md §6 */
 import {
   combatDistance, type CombatHit, type CombatReport, type CombatShip,
   type CombatSilhouette, type GroundVehicle, type ShipContact, type UnitKey, type UnitState,
 } from '@atg/shared';
 import type { HullAppearance } from '../scenes/three/vessels';
-import { format } from './copy';
+import { format as englishFormat } from './copy';
 
 type Figure =
   | { kind: 'ship'; model: HullAppearance }
@@ -95,7 +96,7 @@ export function liveEncounter(
   return shot;
 }
 
-export function inspectUnit(key: UnitKey, level: number, unit?: GroundVehicle, recent?: CombatReport): Encounter {
+export function inspectUnit(key: UnitKey, level: number, unit?: GroundVehicle, recent?: CombatReport, format=englishFormat): Encounter {
   const shot: Encounter = {
     left:{ name:format.selectedUnit(key,level), figure:{
       kind:'unit', key, level, status:unit?.status ?? 'preview', powered:unit?.powered ?? false,

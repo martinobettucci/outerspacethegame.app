@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1–§6 | docs/DESIGN_GUIDE.md §6, §11, §18 | docs/DESIGN_SYSTEM.md §6–§9 | docs/DESIGN_SYSTEM_APP.md §5, §5.1, §7–§9, §14 | docs/MANUAL_PLAN.md §5–§6 */
 import { useState } from 'react';
 import { MailCheck, MailQuestion } from 'lucide-react';
@@ -5,9 +6,9 @@ import { ALL_RESOURCE_IDS, GEAR, validExchangeQuantity, type ExchangeAsset, type
   type ExchangeProposal, type ResourceId } from '@atg/shared';
 import { ItemIcon, ResourceIcon } from '../components/InventoryVisuals';
 import { Balance, Countdown, Empty, Flow, Form, Heading, LotPreview, Parcel, Quantity, ResourceSelect } from './controls';
-import { cargoProblem, date, packAfter, payload, post, pretty, resourceName, tonnes, useDesk,
-  type ReviewRow } from './desk';
-import { exchangeText as t } from './en';
+import { usePortText } from './portText';
+import {packAfter,payload,post,useDesk,type ReviewRow} from './desk';
+
 
 function tag(value: ExchangeParcel) {
   return value.kind === 'resource' ? value.key : 'item/' + value.key;
@@ -22,7 +23,7 @@ function parcels(p: Pick<ExchangeProposal, 'give' | 'get' | 'visitor'>) {
   return p.visitor ? { pay: p.give, receive: p.get } : { pay: p.get, receive: p.give };
 }
 
-function settlementNote(get: ExchangeParcel, visitor: boolean) {
+function settlementNote({exchangeText: t}: ReturnType<typeof usePortText>, get: ExchangeParcel, visitor: boolean) {
   return get.kind === 'ship' ? visitor ? t.foreignCrew : t.releaseCrew
     : get.kind === 'unit' && visitor ? t.unitPickup : t.termsWarning;
 }
@@ -31,6 +32,7 @@ type Props = { item?: ExchangeAsset; resource?: ResourceId; counter?: ExchangePr
 
 /** A counter can name a different tender. Only the visitor sees the contents of the hold. */
 export function ProposalForm({ item, resource, counter }: Props) {
+  const messages=usePortText(); const {exchangeText: t, cargoProblem, date, resourceName, tonnes, pretty}=messages;
   const { port, ship, local, review, trade, board } = useDesk();
   const posted = counter?.get;
   const stockKeys = ALL_RESOURCE_IDS.filter((r) => (local.stock[r] ?? 0) > 0);
@@ -70,7 +72,7 @@ export function ProposalForm({ item, resource, counter }: Props) {
     else if (ship) rows.push([t.capacity, `${packAfter(ship, give, get)} / ${ship.capacity}`]);
     review({
       title, rows, confirm: counter ? t.sendCounter : t.send,
-      note: <>{delay} {settlementNote(get, !counter)} {t.proposalProtection}</>,
+      note: <>{delay} {settlementNote(messages, get, !counter)} {t.proposalProtection}</>,
       done: counter ? t.answered : t.proposed, after: () => trade('proposals'),
       execute: () => counter ? post('answer', {
         id: counter.id, revision: counter.revision, action: 'counter', give,
@@ -117,6 +119,7 @@ export function ProposalForm({ item, resource, counter }: Props) {
 }
 
 function ProposalCard({ proposal: p }: { proposal: ExchangeProposal }) {
+  const messages=usePortText(); const {exchangeText: t, cargoProblem, date}=messages;
   const { nowMs, board, review, open } = useDesk();
   const { pay, receive } = parcels(p);
   const active = p.status === 'open' && Date.parse(p.expiresAt) > nowMs;
@@ -134,7 +137,7 @@ function ProposalCard({ proposal: p }: { proposal: ExchangeProposal }) {
       [t.capacity, `${packAfter(craft, pay, receive)} / ${craft.capacity}`]);
     review({
       title: label, rows, confirm: label, transfer: action === 'accept', dangerous: action !== 'accept',
-      note: action === 'accept' ? settlementNote(p.get, p.visitor) : t.noTransfer,
+      note: action === 'accept' ? settlementNote(messages, p.get, p.visitor) : t.noTransfer,
       done: action === 'accept' ? t.proposalDone : t.answered,
       execute: () => post('answer', { id: p.id, revision: p.revision, action }),
     });
@@ -163,6 +166,7 @@ function ProposalCard({ proposal: p }: { proposal: ExchangeProposal }) {
 }
 
 export function Proposals() {
+  const {exchangeText: t}=usePortText();
   const { board, nowMs, trade } = useDesk();
   const current = board.proposals.filter((p) => p.status === 'open' && Date.parse(p.expiresAt) > nowMs);
   const recent = board.proposals.filter((p) => !current.includes(p));

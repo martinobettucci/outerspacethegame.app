@@ -1,5 +1,8 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §12/§13 | docs/GAME_BOOK.md §6/22 | docs/DESIGN_GUIDE.md §3.5/8.8/10.4 | docs/DESIGN_SYSTEM_APP.md §14.13/14.28–14.29 | docs/MANUAL_PLAN.md §10.7 | docs/OVERHAUL.md §O6.16 */
+import { useLanguage as usePanelLanguage } from '../i18n/session';
+import { fleetLabels } from '../i18n/fleetLabels';
 import {pressure} from './recovery'
 import {Scope} from './RecoveryWatch'
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §13 | docs/DESIGN_GUIDE.md §8.1 | docs/GAME_BOOK.md §12 | docs/MANUAL_PLAN.md §4 */
@@ -17,10 +20,11 @@ import {
   SURVIVAL_ALARM_FRACTION,
 } from '@atg/shared';
 import { api, type ApiError, type ShipView, type GalaxyBody } from '../api';
-import { t } from '../i18n/en';
+import { useText } from '../i18n/language';
 import { Lever } from './Hardware';
 
 export function Meters({ ship: s, bodies }: { ship: ShipView; bodies: GalaxyBody[] }) {
+  const t = useText();
   const tank = totalFuelUnits(s.fuel),
     fuelRate = s.fuelRatePerDay;
   const { hp, maxHp, wearPerDay } = s.hull;
@@ -107,6 +111,8 @@ export function LifeSupport({
   refresh: () => Promise<void>;
   feedback: (message: string) => void;
 }) {
+  const legends = fleetLabels[usePanelLanguage()];
+  const t = useText();
   const [busy, wait] = useState(false);
   if (!ship.crewCount) return null;
   const { food, water, oxygen, ratePerDay } = ship.survival;
@@ -141,23 +147,23 @@ export function LifeSupport({
       </strong>
       {rack&&<Scope rack={rack}/>}
       <p>
-        {ship.crewCount} crew · {food.toFixed(2)} food / {water.toFixed(2)} water T
+        {ship.crewCount} {legends.crew} {food.toFixed(2)} {legends.food} {water.toFixed(2)} {legends.waterT}
       </p>
       <p className="helm-air" data-empty={amount <= 0}>
-        <span>{oxygen == null ? 'Legacy air' : 'O₂ ' + Number(oxygen.toPrecision(4)) + ' T'}</span>
+        <span>{oxygen == null ? legends.legacyAir : 'O₂ ' + Number(oxygen.toPrecision(4)) + ' T'}</span>
         {perDay > 0 && (
-          <b title={'Normal flight · limited by ' + resource}>
-            {amount <= 0 ? 'Refill ' + resource : (amount / perDay).toFixed(1) + ' d · ' + resource}
+          <b title={`${legends.normalFlightLimitedBy} ` + resource}>
+            {amount <= 0 ? `${legends.refill} ` + resource : (amount / perDay).toFixed(1) + ' d · ' + resource}
           </b>
         )}
       </p>
-      {rack&&<p className="watch-reference">Refill target · {+rack.nominal.toFixed(2)} d{rack.extra>.005?' · +'+(+rack.extra.toFixed(2))+' d in reserve':''}{armed?' · return at '+(+rack.alarm.toFixed(2))+' d':''}</p>}
+      {rack&&<p className="watch-reference">{legends.refillTarget} {+rack.nominal.toFixed(2)} d{rack.extra>.005?' · +'+(+rack.extra.toFixed(2))+` ${legends.dInReserve}`:''}{armed?` ${legends.returnAt} `+(+rack.alarm.toFixed(2))+' d':''}</p>}
       <span>
         {ratePerDay < 0
           ? ratePerDay.toFixed(2) + ' T/d · ' + t.galaxy.survivalDraining
           : served
             ? t.galaxy.survivalIdle
-            : 'Stores on standby'}
+            : legends.storesOnStandby}
       </span>
       <button
         type="button"
@@ -169,7 +175,7 @@ export function LifeSupport({
         aria-pressed={armed}
       >
         <Lever on={armed} />
-        <span>{armed ? 'Auto-flee home armed (' + threshold + '% alarm)' : t.galaxy.fleeDisarmed}</span>
+        <span>{armed ? legends.autoFleeHomeArmed + threshold + legends.alarm : t.galaxy.fleeDisarmed}</span>
       </button>
     </section>
   );

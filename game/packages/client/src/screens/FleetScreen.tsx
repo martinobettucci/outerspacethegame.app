@@ -1,4 +1,7 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1-35 | docs/OVERHAUL.md §O1.35 | docs/GAME_BOOK.md §6/14/17 | docs/FLIGHT.md §11/12/19.2 | docs/ANIMATION.md §5.4 | docs/DESIGN_SYSTEM_APP.md §14.49 | docs/MANUAL_PLAN.md §10.27 */
+import { useLanguage as usePanelLanguage } from '../i18n/session';
+import { fleetLabels } from '../i18n/fleetLabels';
 import { useRef } from 'react';
 import { useGameClock } from '../hooks/useGameClock';
 import { fleetIndex, stageLabel, isDrawing } from '../watch/fleetIndex';
@@ -28,13 +31,14 @@ import { api, type ShipView } from '../api';
 import { useAppState } from '../state';
 import { hullPortrait, VesselStage } from '../scenes/three/VesselStage';
 import { useAudio } from '../audio/useAudio';
+import {term} from '../i18n/catalogue';
 import { displayKey } from '../components/InventoryVisuals';
 
-const title = (ship: ShipView) =>
+const title = (ship: ShipView, labels:typeof fleetLabels.en) =>
   ship.hullCategory === 'personal'
-    ? 'Sovereign'
+    ? labels.sovereign
     : ship.hullCategory === 'probe'
-      ? 'Survey probe ' + ship.probeLevel
+      ? labels.probeClass+' ' + ship.probeLevel
       : ship.hullCategory + ' · ' + ship.hullSize?.toUpperCase();
 function Meter({ value, limit }: { value: number; limit: number }) {
   if (limit <= 0) return null;
@@ -46,6 +50,7 @@ function Meter({ value, limit }: { value: number; limit: number }) {
 }
 
 export function FleetScreen({ lang = 'en' }: { lang?: 'en' | 'fr' } = {}) {
+  const legends = fleetLabels[usePanelLanguage(lang)];
   const { me, setView, view } = useAppState();
   const { manager } = useAudio();
   function inspect(s: ShipView) {
@@ -88,14 +93,14 @@ export function FleetScreen({ lang = 'en' }: { lang?: 'en' | 'fr' } = {}) {
     };
   }, [attempt]);
   const codes = useMemo(() => callSigns((roster ?? []).map((s) => s.id)), [roster]);
-  const manifest = (s: ShipView) => title(s) + ' · ' + codes.get(s.id);
+  const manifest = (s: ShipView) => title(s,legends) + ' · ' + codes.get(s.id);
   const directory = useMemo(
     () =>
       fleetIndex(
         (roster ?? []).map((ship) => ({
           ship,
           code: codes.get(ship.id)!,
-          hull: title(ship),
+          hull: title(ship,legends),
           minimum: duty(ship),
           port:
             ship.berthName ??
@@ -155,42 +160,42 @@ export function FleetScreen({ lang = 'en' }: { lang?: 'en' | 'fr' } = {}) {
     : [];
   return (
     <div className="atg-fleet">
-      <aside className="atg-roster" aria-label="Fleet roster">
+      <aside className="atg-roster" aria-label={legends.fleetRoster}>
         <header>
-          <span className="atg-kicker">{fr ? 'Commandement orbital' : 'Orbital command'}</span>
+          <span className="atg-kicker">{fr ? 'Commandement orbital' : legends.orbitalCommand}</span>
           <h1>
-            {fr ? 'Flotte' : 'Fleet'} <small>{roster?.length ?? '–'}</small>
+            {fr ? 'Flotte' : legends.fleet} <small>{roster?.length ?? '–'}</small>
           </h1>
         </header>
         <div className="fleet-watch-search">
           <input
             ref={search}
             type="search"
-            aria-label={fr ? 'Filtrer la flotte' : 'Filter fleet'}
-            placeholder={fr ? 'Nom, code, port…' : 'Name, code, port…'}
+            aria-label={fr ? 'Filtrer la flotte' : legends.filterFleet}
+            placeholder={fr ? 'Nom, code, port…' : legends.nameCodePort}
             maxLength={MAX_QUERY_LENGTH}
             aria-describedby="fleet-watch-guide"
             onKeyDown={(e) => walk(e, true)}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
-          <button type="button" aria-label={fr ? 'Effacer les filtres' : 'Clear filters'} onClick={reset}>
+          <button type="button" aria-label={fr ? 'Effacer les filtres' : legends.clearFilters} onClick={reset}>
             ×
           </button>
         </div>
         <small id="fleet-watch-guide">
-          {fr ? '↑ ↓ Choisir · Entrée Voir · Échap Effacer' : '↑ ↓ Select · Enter View · Esc Clear'}
+          {fr ? '↑ ↓ Choisir · Entrée Voir · Échap Effacer' : legends.selectEnterViewEscClear}
         </small>
         <WatchMode lang={lang} value={mode} counts={counts} onChange={setMode} />
         <div className="atg-fleet-list" ref={list} onKeyDown={(e) => walk(e)}>
           {error && (
             <p role="alert">
-              Telemetry interrupted. <button onClick={() => setAttempt((a) => a + 1)}>Retry</button>
+              {legends.telemetryInterrupted} <button onClick={() => setAttempt((a) => a + 1)}>{legends.retry}</button>
             </p>
           )}
-          {roster === null && !error && <p>Locating ships…</p>}
+          {roster === null && !error && <p>{legends.locatingShips}</p>}
           {roster && !hits.length && (
-            <p role="status">{fr ? 'Aucun résultat pour ce filtre.' : 'No ships match this search.'}</p>
+            <p role="status">{fr ? 'Aucun résultat pour ce filtre.' : legends.noShipsMatchThisSearch}</p>
           )}
           {hits.map((s) => (
             <button
@@ -215,11 +220,11 @@ export function FleetScreen({ lang = 'en' }: { lang?: 'en' | 'fr' } = {}) {
           ))}
         </div>
         <button type="button" className="atg-fleet-link" onClick={() => setView({ kind: 'galaxy' })}>
-          <Orbit size={17} /> {fr ? 'Carte galactique' : 'Galaxy chart'}
+          <Orbit size={17} /> {fr ? 'Carte galactique' : legends.galaxyChart}
         </button>
       </aside>
       {current && (
-        <section className="atg-vessel" aria-label="Fleet telemetry">
+        <section className="atg-vessel" aria-label={legends.fleetTelemetry}>
           <header className="atg-fleet-heading">
             <div>
               <span className="atg-kicker">
@@ -245,24 +250,24 @@ export function FleetScreen({ lang = 'en' }: { lang?: 'en' | 'fr' } = {}) {
             <div className="atg-flight-readout">
               <div>
                 <span>
-                  <Shield /> Integrity
+                  <Shield /> {legends.integrity}
                 </span>
                 <strong>
                   {current.hull.maxHp > 0 ? (
                     <>
-                      {Math.ceil(current.hull.hp)} <small>/ {current.hull.maxHp} HP</small>
+                      {Math.ceil(current.hull.hp)} <small>/ {current.hull.maxHp} {legends.hpPlateDetail}</small>
                     </>
                   ) : current.hullCategory === 'personal' ? (
-                    'Protected'
+                    legends.protected
                   ) : (
-                    'No plating'
+                    legends.noPlating
                   )}
                 </strong>
                 <Meter value={current.hull.hp} limit={current.hull.maxHp} />
               </div>
               <div>
                 <span>
-                  <Fuel /> Fuel
+                  <Fuel /> {legends.fuel}
                 </span>
                 <strong>
                   {current.tankU > 0 ? (
@@ -270,40 +275,40 @@ export function FleetScreen({ lang = 'en' }: { lang?: 'en' | 'fr' } = {}) {
                       {fuel.toFixed(1)} <small>/ {current.tankU} u</small>
                     </>
                   ) : (
-                    'Not required'
+                    legends.notRequired
                   )}
                 </strong>
                 <Meter value={fuel} limit={current.tankU} />
               </div>
               <div>
                 <span>
-                  <Box /> Hold
+                  <Box /> {legends.hold}
                 </span>
                 <strong>
                   {current.containers > 0 ? (
                     <>
-                      {usage} <small>/ {current.containers} boxes</small>
+                      {usage} <small>/ {current.containers} {legends.boxes}</small>
                     </>
                   ) : (
-                    'No hold'
+                    legends.noHold
                   )}
                 </strong>
                 <Meter value={usage} limit={current.containers} />
               </div>
               <div data-warning={crew > current.crewCount}>
                 <span>
-                  <Users /> Crew
+                  <Users /> {legends.crewTitle}
                 </span>
                 <strong>
                   {!crew ? (
                     current.hullCategory === 'probe' ? (
-                      'Automated'
+                      legends.automated
                     ) : (
-                      'Sovereign'
+                      legends.sovereign
                     )
                   ) : (
                     <>
-                      {current.crewCount} <small>/ {crew} aboard</small>
+                      {current.crewCount} <small>/ {crew} {legends.aboard}</small>
                     </>
                   )}
                 </strong>
@@ -313,7 +318,7 @@ export function FleetScreen({ lang = 'en' }: { lang?: 'en' | 'fr' } = {}) {
             <div className="fleet-watch-line">
               {current.hullCategory === 'probe' ? (
                 <span>
-                  {fr ? 'Ordre de puisage' : 'Draw order'} ·{' '}
+                  {fr ? 'Ordre de puisage' : legends.drawOrder} ·{' '}
                   {current.fuelOrder
                     .map((grade) => grade + ' ' + (current.fuel[grade] ?? 0).toFixed(2) + ' u')
                     .join(' → ')}
@@ -325,10 +330,10 @@ export function FleetScreen({ lang = 'en' }: { lang?: 'en' | 'fr' } = {}) {
                       {isDrawing(current.survival)
                         ? fr
                           ? 'Prélèvement à bord'
-                          : 'Drawing from stores'
+                          : legends.drawingFromStores
                         : fr
                           ? 'Réserves au repos'
-                          : 'No onboard draw'}
+                          : legends.noOnboardDraw}
                     </span>
                     <SupplyStrip lang={lang} stores={current.survival} crew={current.crewCount} />
                   </div>
@@ -351,15 +356,15 @@ export function FleetScreen({ lang = 'en' }: { lang?: 'en' | 'fr' } = {}) {
             </div>
             <footer className="atg-fleet-actions">
               <div>
-                <span className="atg-kicker">{fit.length ? 'Installed equipment' : 'Drive'}</span>
+                <span className="atg-kicker">{fit.length ? legends.installedEquipment : legends.drive}</span>
                 <p>
                   {fit.length
-                    ? fit.map(displayKey).join(' · ')
+                    ? fit.map(key=>term(lang,key)).join(' · ')
                     : current.engineType
-                      ? current.engineType + ' engine'
+                      ? current.engineType + ` ${legends.engineInline}`
                       : current.hullCategory === 'probe' && current.probeLevel === 1
-                        ? 'Solar sail'
-                        : 'Integrated drive'}
+                        ? legends.solarSail
+                        : legends.integratedDrive}
                 </p>
               </div>
               {current.custody ? (
@@ -376,7 +381,7 @@ export function FleetScreen({ lang = 'en' }: { lang?: 'en' | 'fr' } = {}) {
                     })
                   }
                 >
-                  {displayKey(current.custody)} · Inspect seal <ArrowRight size={17} />
+                  {displayKey(current.custody)} {legends.inspectSeal} <ArrowRight size={17} />
                 </button>
               ) : (
                 <>
@@ -391,7 +396,7 @@ export function FleetScreen({ lang = 'en' }: { lang?: 'en' | 'fr' } = {}) {
                     className="ls-button ls-button--accent"
                     onClick={() => setView({ kind: 'galaxy', shipId: current.id })}
                   >
-                    <Focus size={17} /> Command ship <ArrowRight size={17} />
+                    <Focus size={17} /> {legends.commandShip} <ArrowRight size={17} />
                   </button>
                 </>
               )}
@@ -403,12 +408,12 @@ export function FleetScreen({ lang = 'en' }: { lang?: 'en' | 'fr' } = {}) {
         <div className="scene-state">
           {query || mode !== 'all' ? (
             <button type="button" className="ls-button" onClick={reset}>
-              {fr ? 'Afficher toute la flotte' : 'Show whole fleet'}
+              {fr ? 'Afficher toute la flotte' : legends.showWholeFleet}
             </button>
           ) : fr ? (
             'Lancez un premier vaisseau depuis votre colonie.'
           ) : (
-            'Launch your first craft from the colony.'
+            legends.launchYourFirstCraftFrom
           )}
         </div>
       )}

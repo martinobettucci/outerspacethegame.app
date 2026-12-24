@@ -1,4 +1,7 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O2-23 | docs/FLIGHT.md §19.2 | docs/DESIGN_GUIDE.md §8.6 | docs/GAME_BOOK.md §14 | docs/DESIGN_SYSTEM_APP.md §14.45 | docs/MANUAL_PLAN.md §10.23 */
+import { useLanguage as usePanelLanguage } from '../i18n/session';
+import { colonyLabels } from '../i18n/colonyLabels';
 import { useGameClock, describeRemaining } from '../hooks/useGameClock';
 import { Indicator } from './Hardware';
 import { useMemo } from 'react';
@@ -10,6 +13,7 @@ interface Watch {
 }
 
 export function DwellIndicator({ at, lang, now }: { now: number } & Watch) {
+  const legends = colonyLabels[usePanelLanguage(lang)];
   const expiry = describeRemaining(at, now);
   const localTime = useMemo(
     () =>
@@ -30,8 +34,8 @@ export function DwellIndicator({ at, lang, now }: { now: number } & Watch) {
     <span lang={lang} className="port-watch" data-expired={expiry.overdue}>
       <span>
         <Indicator on />
-        {fr ? 'Contrôle du quai' : 'Port check'}{' '}
-        <b>{expiry.overdue ? (fr ? 'En attente' : 'Pending') : expiry.display}</b>
+        {fr ? 'Contrôle du quai' : legends.portCheck}{' '}
+        <b>{expiry.overdue ? (fr ? 'En attente' : legends.pending) : expiry.display}</b>
       </span>
       <time dateTime={at}>{localTime.format(new Date(at))}</time>
     </span>

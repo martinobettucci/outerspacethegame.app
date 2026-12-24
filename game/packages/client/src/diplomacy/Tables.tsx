@@ -1,4 +1,7 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §1–§6 | docs/DESIGN_GUIDE.md §4/§6/§15 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6 | docs/MANUAL_PLAN.md §5. */
+import { useLanguage as usePanelLanguage } from '../i18n/session';
+import { diplomacyLabels } from '../i18n/diplomacyLabels';
 import { useState, type FormEvent } from 'react';
 import { DoorOpen, Flag, Landmark, LogOut, MessageSquarePlus, Users, UserMinus, UserPlus } from 'lucide-react';
 import { TABLE_NAME_MAX, type DiplomaticTable, type TableList } from '@atg/shared';
@@ -8,6 +11,7 @@ import { Delayed, Empty, Heading, Picker, Waiting } from './Pieces.js';
 import { Conversation } from './Conversation.js';
 
 function Participants({ room }: { room: DiplomaticTable }) {
+  const legends = diplomacyLabels[usePanelLanguage()];
   const { issue, busy, channels, navigate } = useCouncil();
   const [picked, setPicked] = useState('');
   const available = channels.filter((c) => !room.participants.some((p) => p.id === c.withId));
@@ -22,24 +26,24 @@ function Participants({ room }: { room: DiplomaticTable }) {
   }
   return (
     <details className="dip-room">
-      <summary><Users size={16} aria-hidden /> {present.length} at the table
-        {host && ' · Invite or manage'}</summary>
+      <summary><Users size={16} aria-hidden /> {present.length} {legends.atTheTable}
+        {host && ` ${legends.inviteOrManage}`}</summary>
       <div className="dip-stack">
         {host && available.length > 0 && (
           <form className="dip-inline" onSubmit={(event) => void invite(event)}>
             <Picker label="Invite a contact" value={person?.withId ?? ''} onChange={setPicked}
-              placeholder="Choose a Sovereign" items={available.map((c) => ({ id: c.withId, name: c.withName }))} />
+              placeholder={legends.chooseASovereign} items={available.map((c) => ({ id: c.withId, name: c.withName }))} />
             <button type="submit" className="dip-button" data-tone="primary"
-              disabled={busy || !person}><UserPlus size={16} aria-hidden /> Invite</button>
+              disabled={busy || !person}><UserPlus size={16} aria-hidden /> {legends.invite}</button>
           </form>
         )}
         {host && !channels.length && <p className="dip-note">
-          Invite a contact after a ping back. Cargo and civil crews at this port can join locally.
+          {legends.inviteAContactAfterA}
         </p>}
         <ul className="dip-list">
           {room.participants.map((p) => (
             <li className="dip-receipt" key={p.id}>
-              <span><strong>{p.name}</strong> {p.mine ? '· You' : p.invited ? '· Invited' : ''}</span>
+              <span><strong>{p.name}</strong> {p.mine ? legends.youTitle : p.invited ? legends.invited : ''}</span>
               {host && !p.mine && (
                 <button type="button" className="dip-button" disabled={busy}
                   onClick={() => void issue({ kind: 'table', id: room.id, action: 'remove', guestId: p.id },
@@ -48,7 +52,7 @@ function Participants({ room }: { room: DiplomaticTable }) {
                       detail: `${p.name} will need a fresh invitation to enter this table.`,
                       accept: p.invited ? 'Withdraw' : 'Remove guest', danger: true,
                     })}>
-                  <UserMinus size={15} aria-hidden /> {p.invited ? 'Withdraw' : 'Remove'}
+                  <UserMinus size={15} aria-hidden /> {p.invited ? legends.withdraw : legends.remove}
                 </button>
               )}
             </li>
@@ -57,7 +61,7 @@ function Participants({ room }: { room: DiplomaticTable }) {
         <div className="dip-actions">
           {room.isFaction ? (
             <button type="button" className="dip-button" onClick={() => navigate('charters')}>
-              <Flag size={15} aria-hidden /> View charter
+              <Flag size={15} aria-hidden /> {legends.viewCharter}
             </button>
           ) : (
             <button type="button" className="dip-button" data-tone="danger" disabled={busy}
@@ -68,7 +72,7 @@ function Participants({ room }: { room: DiplomaticTable }) {
                     'You will lose access to the conversation. Return with an invitation or dock at the host world.',
                   accept: host ? 'Close table' : 'Leave table', type: host ? room.name : undefined, danger: true,
                 })}>
-              <LogOut size={15} aria-hidden /> {host ? 'Close table' : 'Leave table'}
+              <LogOut size={15} aria-hidden /> {host ? legends.closeTable : legends.leaveTable}
             </button>
           )}
         </div>
@@ -78,6 +82,7 @@ function Participants({ room }: { room: DiplomaticTable }) {
 }
 
 export function Tables() {
+  const legends = diplomacyLabels[usePanelLanguage()];
   const { tableId, bodyId, issue, busy, navigate } = useCouncil();
   const { me, setView } = useAppState();
   const { data, error, retry } = useFeed<TableList>('/diplomacy/tables');
@@ -102,12 +107,12 @@ export function Tables() {
 
   return (
     <>
-      <aside className="comms-rail dip-stack" aria-label="Mediation tables">
-        <Heading icon={Landmark} note="Neutral worlds and faction channels">Tables</Heading>
+      <aside className="comms-rail dip-stack" aria-label={legends.mediationTables}>
+        <Heading icon={Landmark} note={legends.tableHint}>{legends.tabTables}</Heading>
         <Delayed error={error} retry={retry} />
         {seat && <button className="dip-button" type="button" data-tone={creating ? undefined : 'primary'}
           aria-pressed={creating} onClick={() => setCreating(true)}>
-          <MessageSquarePlus size={15} aria-hidden /> Open a table
+          <MessageSquarePlus size={15} aria-hidden /> {legends.openATable}
         </button>}
         <div className="dip-list">
           {data.rooms.map((r) => (
@@ -116,51 +121,49 @@ export function Tables() {
               {r.isFaction ? <Flag size={16} aria-hidden /> : <Users size={16} aria-hidden />}
               <span className="dip-contact">
                 <strong>{r.name}</strong>
-                <span>{r.isFaction ? 'Members only' : r.bodyName}</span>
+                <span>{r.isFaction ? legends.membersOnly : r.bodyName}</span>
                 <span data-state={r.role}>{r.role === 'invited' ? 'Invitation' :
-                  r.role === 'host' ? 'You host' : r.role === 'local' ? 'Dockside' : r.hostName}</span>
+                  r.role === 'host' ? legends.youHost : r.role === 'local' ? legends.dockside : r.hostName}</span>
               </span>
             </button>
           ))}
         </div>
         {!data.rooms.length && <p className="dip-note">
-          Invitations and tables open to docked visitors appear here. Joining a faction adds its channel.
+          {legends.invitationsAndTablesOpenTo}
         </p>}
         <button type="button" className="dip-button" onClick={() => navigate('signals')}>
-          Direct channels
+          {legends.directChannels}
         </button>
       </aside>
 
       {seat && (creating || !room) ? (
         <section className="dip-sheet">
           <div className="dip-art">
-            <h2>Call a council</h2>
-            <p>Bring several Sovereigns to the same table without opening private channels.</p>
+            <h2>{legends.callACouncil}</h2>
+            <p>{legends.bringSeveralSovereignsToThe}</p>
           </div>
           <form className="dip-form" onSubmit={(e) => void open(e)}>
             <Picker label="Host world" items={data.worlds} value={seat.id} onChange={setSeat} />
             <label className="dip-field">
-              <span>Table name</span>
+              <span>{legends.tableName}</span>
               <input required value={name} onChange={(e) => setName(e.target.value)}
-                maxLength={TABLE_NAME_MAX} placeholder="e.g. Passage negotiations" autoComplete="off" />
+                maxLength={TABLE_NAME_MAX} placeholder={legends.eGPassageNegotiations} autoComplete="off" />
             </label>
-            <p>Contacts need an invitation. A visiting Sovereign with a cargo or civil ship docked here can
-              also join. Access pauses if this world loses Diplomatic governance.</p>
+            <p>{legends.contactsNeedAnInvitationA}</p>
             <div className="dip-actions">
               <button type="submit" disabled={busy || !name.trim()} className="dip-button" data-tone="primary">
-                <Users size={15} aria-hidden /> Create table
+                <Users size={15} aria-hidden /> {legends.createTable}
               </button>
-              {room && <button type="button" className="dip-button" onClick={() => setCreating(false)}>Back</button>}
+              {room && <button type="button" className="dip-button" onClick={() => setCreating(false)}>{legends.back}</button>}
             </div>
           </form>
         </section>
       ) : !room ? (
         <section className="dip-sheet">
-          <div className="dip-art"><h2>Neutral ground</h2><p>Meet beyond your private channels.</p></div>
-          <Empty icon={Landmark} title="Where to meet" action={colony ? 'Visit your colony' : 'Find a port'}
+          <div className="dip-art"><h2>{legends.neutralGround}</h2><p>{legends.meetBeyondYourPrivateChannels}</p></div>
+          <Empty icon={Landmark} title={legends.whereToMeet} action={colony ? legends.visitLocal : legends.findLocalPort}
             onAction={() => setView(colony ? { kind: 'planet', planetId: colony.id } : { kind: 'galaxy' })}>
-            A Diplomatic world can host a table. Dock a cargo or civil ship at a neutral port to see local
-            discussions, or wait for an invitation.
+            {legends.aDiplomaticWorldCanHost}
           </Empty>
         </section>
       ) : room.role === 'guest' || room.role === 'host' ? (
@@ -170,21 +173,20 @@ export function Tables() {
       ) : (
         <section className="dip-sheet">
           <div className="dip-art">
-            <span className="dip-eyebrow">{room.role === 'invited' ? 'Invitation' : 'Dockside table'}</span>
+            <span className="dip-eyebrow">{room.role === 'invited' ? 'Invitation' : legends.docksideTable}</span>
             <h2>{room.name}</h2><p>{room.hostName} · {room.bodyName}</p>
           </div>
           <div className="dip-form">
-            <p>Joining shares your name with this table. Only participants see its messages.
-              Your private channels stay separate.</p>
+            <p>{legends.joiningSharesYourNameWith}</p>
             <div className="dip-actions">
               <button className="dip-button" data-tone="primary" type="button" disabled={busy}
                 onClick={() => void issue({ kind: 'table', id: room.id, action: 'enter' }, 'You joined the table.')}>
-                <DoorOpen size={16} aria-hidden /> Join table
+                <DoorOpen size={16} aria-hidden /> {legends.joinTable}
               </button>
               {room.role === 'invited' &&
                 <button type="button" className="dip-button" disabled={busy} onClick={() =>
                   void issue({ kind: 'table', id: room.id, action: 'decline' }, 'Invitation declined.')}>
-                  Decline
+                  {legends.decline}
                 </button>}
             </div>
           </div>

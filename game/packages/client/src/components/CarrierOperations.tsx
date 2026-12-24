@@ -1,4 +1,7 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.5 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
+import { useLanguage as usePanelLanguage } from '../i18n/session';
+import { fleetLabels } from '../i18n/fleetLabels';
 import { countResidents } from './carrierCensus';
 import { useState } from 'react';
 import { Anchor, Boxes, ChevronRight, Hammer, Orbit, Users } from 'lucide-react';
@@ -17,7 +20,7 @@ import {
   type HullSize,
 } from '@atg/shared';
 import { api, type ApiError, type ShipView } from '../api';
-import { t } from '../i18n/en';
+import { useText } from '../i18n/language';
 import { hullPortrait } from '../scenes/three/VesselStage';
 import { displayKey, ItemIcon, ResourceCost, ResourceIcon } from './InventoryVisuals';
 import { ProgressLine } from './Machining';
@@ -27,7 +30,6 @@ const bays = crusaderDocks();
 const parts = ALL_GEAR_KEYS.filter((k) => GEAR[k]?.fabricator !== 'spaceport');
 const classes = ['cargo', 'civil', 'combat'] as const;
 const sizes = ['s', 'm', 'l'] as const;
-const label = t.galaxy;
 
 type Props = {
   ship: ShipView;
@@ -48,6 +50,8 @@ export function CarrierOperations({
   feedback,
   refresh,
 }: Props) {
+  const legends = fleetLabels[usePanelLanguage()];
+  const label = useText().galaxy;
   const [item, setItem] = useState('cargo_netting');
   const [category, setCategory] = useState<HullCategory>('cargo');
   const [size, setSize] = useState<HullSize>('s');
@@ -98,8 +102,8 @@ export function CarrierOperations({
               / {CRUSADER.popCap}
             </div>
             <div className="carrier-cohorts">
-              <span>{pop.children} young</span>
-              <span>{pop.actives} adults</span>
+              <span>{pop.children} {legends.young}</span>
+              <span>{pop.actives} {legends.adults}</span>
               <span>{pop.seniors} seniors</span>
             </div>
           </>
@@ -124,11 +128,11 @@ export function CarrierOperations({
           ))}
         </div>
         {!(c.stock.oxygen! > 0) && (
-          <span className="carrier-danger">Oxygen exhausted. Deliver oxygen from a docked hold.</span>
+          <span className="carrier-danger">{legends.oxygenExhaustedDeliverOxygenFrom}</span>
         )}
-        {!(c.stock.water! > 0) && <span className="carrier-danger">Out of water. Send a cargo ship.</span>}
+        {!(c.stock.water! > 0) && <span className="carrier-danger">{legends.outOfWaterSendA}</span>}
         {!FOOD_RESOURCES.some((k) => (c.stock[k] ?? 0) > 0) && (
-          <span className="carrier-danger">Food exhausted. Deliver any grade of food.</span>
+          <span className="carrier-danger">{legends.foodExhaustedDeliverAnyGrade}</span>
         )}
         {inventory.length > 0 && <div>{label.cruItems}</div>}
         {inventory.map(([k, n]) => (
@@ -141,16 +145,16 @@ export function CarrierOperations({
         ))}
       </div>
       <button type="button" className="chart-key" onClick={openHull}>
-        <Boxes size={16} /> {refitWorld ? 'Hold & refit · ' + refitWorld : 'Open carrier hold'}
+        <Boxes size={16} /> {refitWorld ? `${legends.holdRefit} ` + refitWorld : legends.openCarrierHold}
       </button>
       <strong>
-        <Anchor size={15} aria-hidden /> Flying docks <small>{escorts.length} escorting</small>
+        <Anchor size={15} aria-hidden /> {legends.flyingDocks} <small>{escorts.length} {legends.escorting}</small>
       </strong>
       <div className="carrier-docks">
         {sizes.map((s) => {
           const used = c.docks[s];
           return (
-            <div key={s} aria-label={'Size ' + s.toUpperCase() + ' docks'}>
+            <div key={s} aria-label={`${legends.size} ` + s.toUpperCase() + ` ${legends.docks}`}>
               <span>
                 {s.toUpperCase()} · {used}/{bays[s]}
               </span>
@@ -165,39 +169,37 @@ export function CarrierOperations({
       </div>
       {guests.length === 0 && (
         <small>
-          Undock a crewed ship at this orbit and choose Dock at Crusader in Berth. Open that ship’s hold to
-          deliver freight.
+          {legends.undockACrewedShipAt}
         </small>
       )}
       {guests.map((g) => (
         <button type="button" key={g.id} className="chart-key carrier-guest" onClick={() => choose(g)}>
           <img width="44" height="31" alt="" src={hullPortrait(g)} />
           <span>
-            {g.name} · {g.hullSize?.toUpperCase()} {g.status === 'docked' ? 'berthed' : 'escort'}
+            {g.name} · {g.hullSize?.toUpperCase()} {g.status === 'docked' ? legends.berthed : legends.escort}
           </span>
           <ChevronRight size={14} />
         </button>
       ))}
       {guests.length > 0 && (
         <small>
-          The colony feeds your crews each day. Shortages draw on each ship’s own provisions. Keep
-          emergency rations aboard.
+          {legends.theColonyFeedsYourCrews}
         </small>
       )}
       {escorts.length > 0 && (
         <small>
-          Escorts burn fuel from these stores, then their own tanks. Berth them before crossing a gate.
+          {legends.escortsBurnFuelFromThese}
         </small>
       )}
       {escorts.some((g) => !(c.stock['fuel_' + (g.engineType ?? 'cold')]! > 0)) && (
         <span className="carrier-danger">
-          Escort fuel depleted here. Supply the hold or an escort may be left behind.
+          {legends.escortFuelDepletedHereSupply}
         </span>
       )}
       <strong>
-        <Hammer size={15} /> Onboard workshops{' '}
+        <Hammer size={15} /> {legends.onboardWorkshops}{' '}
         <small>
-          {c.orders.length} {c.orders.length === 1 ? 'order' : 'orders'}
+          {c.orders.length} {c.orders.length === 1 ? legends.order : legends.orders}
         </small>
       </strong>
       {c.orders.map((order) => (
@@ -231,9 +233,9 @@ export function CarrierOperations({
       <strong>{label.cruBuild}</strong>
       <div className="carrier-tools">
         <label className="service-target">
-          Hull
+          {legends.hull}
           <select
-            aria-label={label.cruBuild + ' — category'}
+            aria-label={label.cruBuild + ` ${legends.category}`}
             value={category}
             onChange={(e) => {
               const next = e.target.value as HullCategory;
@@ -249,9 +251,9 @@ export function CarrierOperations({
           </select>
         </label>
         <label className="service-target">
-          Size
+          {legends.size}
           <select
-            aria-label={label.cruBuild + ' — size'}
+            aria-label={label.cruBuild + ` ${legends.sizeTitle}`}
             value={size}
             onChange={(e) => setSize(e.target.value as HullSize)}
           >
@@ -265,8 +267,8 @@ export function CarrierOperations({
           </select>
         </label>
         <label className="service-target">
-          Engine
-          <select aria-label="Onboard engine" value={engine} onChange={(e) => setEngine(e.target.value)}>
+          {legends.engine}
+          <select aria-label={legends.onboardEngine} value={engine} onChange={(e) => setEngine(e.target.value)}>
             {ENGINE_TYPES.map((x) => (
               <option key={x} value={x}>
                 {displayKey(x)}

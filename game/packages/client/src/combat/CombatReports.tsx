@@ -1,9 +1,11 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/DESIGN_GUIDE.md §6/§9.2/§10 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6/§14 | docs/MANUAL_PLAN.md §6 */
 import { useEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowLeft, ArrowRight, Camera, Clock3, FileText, Radar, ShieldAlert, Swords } from 'lucide-react';
 import type { CombatBoard, CombatReport } from '@atg/shared';
 import { call } from '../api';
-import { copy, format } from './copy';
+import { useCombatText } from './copy';
+
 import { EncounterStage } from './EncounterStage';
 import { replayEncounter } from './encounter';
 import { Operation, Readout, State } from './Instruments';
@@ -14,6 +16,7 @@ const pageSize = 40;
 export function ReportDetail({ report, entries, choose }: {
   report: CombatReport; entries: CombatReport[]; choose: (id: string) => void;
 }) {
+  const {copy, format}=useCombatText();
   const events = entries.filter((entry) => entry.incident === report.incident);
   const [picked,inspect]=useState<{ report:string; index:number }>();
   const hitIndex = picked?.report===report.id ? picked.index : report.hits.findIndex((hit)=>!!hit.replay);
@@ -85,6 +88,7 @@ export function ReportDetail({ report, entries, choose }: {
 export function CombatReports({ board, revision, retry, controls }: {
   board: CombatBoard; revision: number; retry: () => void; controls: Controls;
 }) {
+  const {copy, format}=useCombatText();
   const feed = useDefenseFeed<CombatReport[]>('/combat/reports', revision, 4500);
   const [entries, setEntries] = useState<CombatReport[]>([]);
   const [focus, choose] = useState<string>();

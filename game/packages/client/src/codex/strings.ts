@@ -69,7 +69,7 @@ export const codexEn = {
   tagline: 'Systems, not spoilers. The Codex explains the rules; the map is yours to discover.',
   navHeading: 'Chapters',
   watch:'First watch · Flight school',
-  watchHelp:'Press H to tune the training receiver. Turn the knob with the mouse or arrow keys. You can visit the lessons in any order, in English or French. The receiver takes you to the controls. Orders still need your approval. Each pilot keeps a separate record on this device. Press Escape to return.',
+  watchHelp:'Press H to tune the training receiver. The language switch here also changes the bridge. Use I to change it again. Turn the knob with the mouse or arrow keys. You can visit the lessons in any order, in English or French. The receiver takes you to the controls. Orders still need your approval. Each pilot keeps a separate record on this device. Press Escape to return.',
   exactRuleToggle: 'Exact rule & formula',
   close: 'Close the Codex',
   open: 'Codex',
@@ -292,7 +292,7 @@ export const codexEn = {
   },
 
   audio: {
-    access: 'Open Bridge settings with the switches icon in the top bar or press I. Change the bridge language here or in First watch. The choice follows your commander on this device. Some stations remain in English.',
+    access: 'Open Bridge settings with the switches icon in the top bar or press I. Change the bridge language here or in First watch. The choice follows your commander on this device. The same setting changes your instruments, including the stock list, port, defense console, diplomacy controls and television. It does not rename commanders or worlds. Some articles and service messages still use English.',
     visibility: 'Use Display to try higher contrast, a stronger focus outline or larger text on the instruments. The pressure gauge is a sample. Choose Reduce to stop decorative animation. Follow system honours your device’s reduced motion setting. Time, stores and orders keep advancing.',
     escape: 'Switch off Keyboard shortcuts to ignore bridge letters and the TV key. You can still open each station from its button. In Commands, type a destination or its key, use the arrows and press Enter. Escape clears a search, then closes the panel. Restore defaults resets the display and shortcuts on this device, including for other commanders. Your language stays the same.',
     relay:'Press N or the TV key to unfold Relay. Tune with 1, 2 or 3 for Elias Venn, Sable Nine or Iri Vaal. Use the station dial or its left and right arrows to change the channel. The three anchors cover the same known sector. Key 4 marked Trade opens the Galactic Exchange. The lit underline shows which key is engaged. Select Hold to pause, use Up and Down for the previous or next report, rewind to start over, or press Text to read the entire story. On tuning, each presenter names the station. The TV sound key silences the set while the game stays audible. The small arrow beside the station name moves the set across the bridge. Escape folds it away.',

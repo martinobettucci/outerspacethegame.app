@@ -1,6 +1,11 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.4 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P0.3 “Icon-first command deck”; docs/GAME_BOOK.md §8/§9/§26; docs/DESIGN_GUIDE.md §6–§8.8; docs/DESIGN_SYSTEM_APP.md §5.1/§9. */
+import {term} from '../i18n/catalogue';
+import {resourceName} from '../i18n/terms';
+import { useLanguage as usePanelLanguage } from '../i18n/session';
+import { bridgeLabels } from '../i18n/bridgeLabels';
 import type { CSSProperties, ReactNode } from 'react';
 import {
   Boxes,
@@ -41,8 +46,8 @@ const SLOT_ICON: Record<ItemSlot, LucideIcon> = {
   accessory: Wrench,
 };
 
-const PAYMENT = new Intl.NumberFormat('en-US', { maximumFractionDigits: 6 });
-const NUMBER = new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 });
+const PAYMENT = {en:new Intl.NumberFormat('en-US',{maximumFractionDigits:6}),fr:new Intl.NumberFormat('fr-FR',{maximumFractionDigits:6})};
+const NUMBER = {en:new Intl.NumberFormat('en-US',{maximumFractionDigits:1}),fr:new Intl.NumberFormat('fr-FR',{maximumFractionDigits:1})};
 
 
 export function displayKey(key: string): string {
@@ -59,7 +64,7 @@ export function ResourceIcon({
   className?: string;
 }) {
   const definition = RESOURCES[resource as keyof typeof RESOURCES];
-  const name = definition?.name ?? displayKey(resource);
+  const name=resourceName(usePanelLanguage(),resource);
   return (
     <span
       className={`cmd-resource-icon ${className}`}
@@ -88,12 +93,13 @@ export function ResourceInline({
   suffix?: string;
   size?: number;
 }) {
-  const name = RESOURCES[resource as keyof typeof RESOURCES]?.name ?? displayKey(resource);
+  const lang=usePanelLanguage();
+  const name=resourceName(lang,resource);
   return (
     <span className="cmd-resource-inline">
       <ResourceIcon resource={resource} size={size} />
       <span>{name}</span>
-      {amount !== undefined && <strong>{NUMBER.format(amount)}{suffix}</strong>}
+      {amount !== undefined && <strong>{NUMBER[lang].format(amount)}{suffix}</strong>}
     </span>
   );
 }
@@ -107,8 +113,10 @@ export function ResourceCost({
   size?: number;
   className?: string;
 }) {
+  const lang=usePanelLanguage();
+  const legends = bridgeLabels[lang];
   return (
-    <span className={`cmd-cost ${className}`} aria-label="Resource cost">
+    <span className={`cmd-cost ${className}`} aria-label={legends.resourceCost}>
       {Object.entries(cost).map(([resource, amount]) => (
         <span className="cmd-cost__token" key={resource}>
           {resource === 'crystal_any' ? (
@@ -118,8 +126,8 @@ export function ResourceCost({
           ) : (
             <ResourceIcon resource={resource} size={size} />
           )}
-          <span>{resource === 'crystal_any' ? 'Climate crystal' : (RESOURCES[resource as keyof typeof RESOURCES]?.name ?? displayKey(resource))}</span>
-          <strong>{PAYMENT.format(amount as number)}</strong>
+          <span>{resource === 'crystal_any' ? legends.climateCrystal : resourceName(lang,resource)}</span>
+          <strong>{PAYMENT[lang].format(amount as number)}</strong>
         </span>
       ))}
     </span>
@@ -145,6 +153,8 @@ export function ItemIcon({
   size?: number;
   state?: 'stored' | 'fabricating' | 'installed' | 'active' | 'disabled';
 }) {
+  const lang=usePanelLanguage();
+  const legends = bridgeLabels[lang];
   const definition = GEAR[itemKey];
   const slot = definition?.slot ?? 'accessory';
   const SlotIcon = SLOT_ICON[slot];
@@ -156,7 +166,7 @@ export function ItemIcon({
       data-state={state}
       style={{ '--item-icon-size': `${size}px` } as CSSProperties}
       role="img"
-      aria-label={`${displayKey(itemKey.replace(/_enhanced$/, ''))}${enhanced ? ', enhanced' : ''}, ${state}`}
+      aria-label={`${term(lang,itemKey.replace(/_enhanced$/, ''))}${enhanced ? legends.enhanced : ''}, ${term(lang,state)}`}
     >
       {definition ? (
         <img src={'/generated/models/gear-'+itemKey+'.webp'} alt="" width={size}
@@ -185,10 +195,11 @@ export function ItemTile({
   onSelect?: () => void;
   footer?: ReactNode;
 }) {
+  const lang=usePanelLanguage();
   const content = (
     <>
       <ItemIcon itemKey={itemKey} state={state} />
-      <span className="cmd-item-tile__name">{displayKey(itemKey)}</span>
+      <span className="cmd-item-tile__name">{term(lang,itemKey)}</span>
       {count !== undefined && <strong className="cmd-item-tile__count">×{count}</strong>}
       {footer}
     </>
@@ -220,11 +231,13 @@ export function ResourceStockDeck({
   stock: Record<string, { amount: number; ratePerDay: number } | undefined>;
   compact?: boolean;
 }) {
+  const lang=usePanelLanguage();
+  const legends = bridgeLabels[lang];
   return (
     <div className="cmd-resource-deck" data-compact={compact ? 'true' : 'false'}>
       {TIER_ORDER.map((tier) => (
-        <section className="cmd-resource-group" key={tier} aria-label={`${tier} resources`}>
-          <header>{tier}</header>
+        <section className="cmd-resource-group" key={tier} aria-label={lang==='fr'?`${legends.resources} · ${term(lang,tier)}`:`${tier} ${legends.resources}`}>
+          <header>{term(lang,tier)}</header>
           <div className="cmd-resource-grid">
             {ALL_RESOURCE_IDS.filter((id) => RESOURCES[id].tier === tier).map((resource) => {
               const value = stock[resource] ?? { amount: 0, ratePerDay: 0 };
@@ -233,11 +246,11 @@ export function ResourceStockDeck({
                 <article className="cmd-resource-cell" key={resource} data-empty={value.amount <= 0 ? 'true' : 'false'}>
                   <ResourceIcon resource={resource} size={compact ? 15 : 30} />
                   <span>
-                    <small>{RESOURCES[resource].name}</small>
-                    <strong>{NUMBER.format(value.amount)} T</strong>
+                    <small>{resourceName(lang,resource)}</small>
+                    <strong>{NUMBER[lang].format(value.amount)} T</strong>
                   </span>
                   <em data-tone={roundedRate < 0 ? 'danger' : roundedRate > 0 ? 'success' : 'idle'}>
-                    {roundedRate > 0 ? '+' : ''}{NUMBER.format(roundedRate)}/d
+                    {roundedRate > 0 ? '+' : ''}{NUMBER[lang].format(roundedRate)}/{lang==='fr'?'j':'d'}
                   </em>
                 </article>
               );
@@ -249,7 +262,9 @@ export function ResourceStockDeck({
   );
 }
 
-export function EmptyGridCell({ label = 'Empty' }: { label?: string }) {
+export function EmptyGridCell({ label:given }: { label?: string }) {
+  const lang=usePanelLanguage();
+  const label=given??(lang==='fr'?'Vide':'Empty');
   return (
     <span className="cmd-empty-cell" aria-label={label}>
       <Boxes size={18} aria-hidden />

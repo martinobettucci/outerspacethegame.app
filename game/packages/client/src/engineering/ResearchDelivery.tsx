@@ -1,6 +1,9 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
 /** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §4 | docs/DAT.md §14.9 | docs/DESIGN_SYSTEM_APP.md §14.24 | docs/MANUAL_PLAN.md §10.2 */
 /** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §1–3 | docs/GAME_BOOK.md §10/§18/§19.3 | docs/DESIGN_GUIDE.md §3.2/§5.1/§13 | docs/SCHEMA.md §076 | docs/DAT.md §14.8 | docs/DESIGN_SYSTEM_APP.md §14.23 | docs/MANUAL_PLAN.md §10.2 */
+import { useLanguage as usePanelLanguage } from '../i18n/session';
+import { industryLabels } from '../i18n/industryLabels';
 import { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { Check, FlaskConical, X } from 'lucide-react';
@@ -20,10 +23,11 @@ import { ConsentKey, PaymentMeter } from './Gauges';
 
 const quantity = (n: number) => n.toLocaleString('en-US');
 export function Ledger({ world, node }: { world: PlanetDetail; node: Programme }) {
+  const legends = industryLabels[usePanelLanguage()];
   const { lines, labels, project, need, stock, blocked } = projectData(world, node);
   return (
     <section className="tech-dossier__section">
-      <span className="tech-dossier__label">Research · Stored / still due</span>
+      <span className="tech-dossier__label">{legends.researchStoredStillDue}</span>
       <div className="tech-dossier__costs">
         {lines.map((k) => (
           <div key={k} data-enough={stock[k] >= need[k] || undefined}>
@@ -37,11 +41,10 @@ export function Ledger({ world, node }: { world: PlanetDetail; node: Programme }
         ))}
       </div>
       {blocked ? (
-        <p>This world cannot gain a further grade.</p>
+        <p>{legends.thisWorldCannotGainA}</p>
       ) : (
         <p>
-          {project.revision ? 'Earlier deliveries credited.' : 'Part payments accepted.'} Research stays
-          with the planet.
+          {project.revision ? legends.earlierDeliveriesCredited : legends.partPaymentsAccepted} {legends.researchStaysWithThePlanet}
         </p>
       )}
     </section>
@@ -62,6 +65,7 @@ export function ResearchDelivery({
   close: () => void;
   complete: (unlocked: boolean) => Promise<void>;
 }) {
+  const legends = industryLabels[usePanelLanguage()];
   // Registration, amount and price are frozen at opening. Polls can only
   // block approval or lower what may be committed, never raise it.
   const openedBy = useRef<HTMLElement | null>(null);
@@ -179,21 +183,21 @@ export function ResearchDelivery({
         role="dialog"
         aria-modal="true"
         tabIndex={-1}
-        aria-label={(hullSite ? 'Yard delivery · ' : 'Research delivery · ') + title}
+        aria-label={(hullSite ? `${legends.yardDelivery} ` : `${legends.researchDelivery} `) + title}
       >
         <header>
           <FlaskConical size={28} aria-hidden />
           <div>
             <small>
-              {world.name} · {hullSite ? 'Orbital yard' : 'Research'} /{' '}
-              {node === 'terraformer' ? 'Civic' : 'Industrialist'}
+              {world.name} · {hullSite ? legends.orbitalYard : legends.research} /{' '}
+              {node === 'terraformer' ? legends.civic : legends.industrialist}
             </small>
             <h2>{title}</h2>
           </div>
           <button
             className="project-btn"
             type="button"
-            aria-label="Close delivery"
+            aria-label={legends.closeDelivery}
             disabled={busy}
             onClick={close}
           >
@@ -203,15 +207,15 @@ export function ResearchDelivery({
         <div className="project-lights">
           <span>
             <i />
-            Invested
+            {legends.invested}
           </span>
           <span>
             <i />
-            This delivery
+            {legends.thisDelivery}
           </span>
           <b>
-            {discount ? discount + '% research saving' : 'Standard rate'}
-            {project.revision ? ' · Price fixed' : ''}
+            {discount ? discount + legends.researchSaving : legends.standardRate}
+            {project.revision ? ` ${legends.priceFixed}` : ''}
           </b>
         </div>
         {lines.map((k) => {
@@ -239,7 +243,7 @@ export function ResearchDelivery({
                       {unit}
                     </span>
                     <b>
-                      Agreed {quantity(project.total[k])}
+                      {legends.agreed} {quantity(project.total[k])}
                       {unit}
                     </b>
                   </div>
@@ -247,18 +251,18 @@ export function ResearchDelivery({
                 <PaymentMeter paid={project.paid[k]} offered={v} total={project.total[k]} />
                 <div className="project-track">
                   <span>
-                    In store {quantity(current.stock[k])}
+                    {legends.inStore} {quantity(current.stock[k])}
                     {unit}
                   </span>
                   <b>
-                    Due after {quantity(need[k] - v)}
+                    {legends.dueAfter} {quantity(need[k] - v)}
                     {unit}
                   </b>
                 </div>
               </div>
               <div className="project-charge">
                 {review ? (
-                  <strong>{v ? 'Deliver ' + quantity(v) + unit : 'No transfer'}</strong>
+                  <strong>{v ? `${legends.deliver} ` + quantity(v) + unit : legends.noTransfer}</strong>
                 ) : (
                   <>
                     <Analog
@@ -277,7 +281,7 @@ export function ResearchDelivery({
                         step={1}
                         min={0}
                         max={max}
-                        aria-label={'Deliver ' + name}
+                        aria-label={`${legends.deliver} ` + name}
                         value={values[k]}
                         disabled={!max || busy}
                         onChange={(event) => change(k, event.currentTarget.value)}
@@ -294,26 +298,26 @@ export function ResearchDelivery({
           <b>
             {hullSite
               ? final
-                ? 'This delivery starts assembly.'
-                : 'Part payment · the hull stays on hold.'
+                ? legends.thisDeliveryStartsAssembly
+                : legends.partPaymentTheHullStays
               : final
-                ? 'This delivery unlocks the protocol.'
-                : 'Part payment · the protocol stays locked.'}
+                ? legends.thisDeliveryUnlocksTheProtocol
+                : legends.partPaymentTheProtocolStays}
           </b>
           <span>
-            Goods are spent permanently on {world.name}.{' '}
+            {legends.goodsAreSpentPermanentlyOn} {world.name}.{' '}
             {hullSite
-              ? 'The hull stays here if the colony changes hands. Reserve supplies separately for departure.'
-              : 'Research passes to its next owner. The building is paid for separately.'}
+              ? legends.theHullStaysHereIf
+              : legends.researchPassesToItsNext}
           </span>
           {(hullSite || node === 'terraformer') && (
-            <span>Only completed colonizers stored here count. Make more at the spaceport.</span>
+            <span>{legends.onlyCompletedColonizersStoredHere}</span>
           )}
           {(error || reason) && <span role="alert">{error || reason}</span>}
         </div>
         <footer>
           <button type="button" disabled={busy} className="project-btn" onClick={closeOrBack}>
-            {review ? 'Back' : 'Cancel'}
+            {review ? legends.back : legends.cancel}
           </button>
           <button
             type="button"
@@ -328,7 +332,7 @@ export function ResearchDelivery({
             }}
           >
             <ConsentKey armed={review} pressed={busy} />
-            {busy ? 'Transferring…' : review ? 'Confirm delivery' : 'Review delivery'}
+            {busy ? legends.transferring : review ? legends.confirmDelivery : legends.reviewDelivery}
           </button>
         </footer>
       </div>

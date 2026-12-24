@@ -1,4 +1,7 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1-35 | docs/OVERHAUL.md §O1.35 | docs/GAME_BOOK.md §6/14/17 | docs/FLIGHT.md §11/12/19.2 | docs/ANIMATION.md §5.4 | docs/DESIGN_SYSTEM_APP.md §14.49 | docs/MANUAL_PLAN.md §10.27 */
+import { useLanguage as usePanelLanguage } from '../../i18n/session';
+import { fleetLabels } from '../../i18n/fleetLabels';
 import {serviceTooling, serviceKey, type FitWatch} from './serviceTooling';
 /** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
 import { motionSignal } from '../../access/motionSignal';
@@ -123,6 +126,7 @@ export function GateStage({ mode }: { mode: GateState }) {
 }
 
 function Turntable({ object, compact = false }: { object: Subject; compact?: boolean }) {
+  const legends = fleetLabels[usePanelLanguage()];
   const stock = 'stockKey' in object;
   const portrait =
     stock && object.gate
@@ -134,6 +138,8 @@ function Turntable({ object, compact = false }: { object: Subject; compact?: boo
     !stock && !!object.status && ['idle', 'hovering', 'stranded', 'transit'].includes(object.status);
   const meter = useRef<HTMLImageElement>(null);
   const indicator = useRef<HTMLSpanElement>(null);
+  const driveText=useRef(legends);
+  useEffect(()=>{ driveText.current=legends; },[legends]);
   const canvas = useRef<HTMLCanvasElement>(null);
   const orbit = useRef(initialCamera(stock));
   const drag = useRef<{ id: number; x: number; y: number } | null>(null);
@@ -274,12 +280,11 @@ function Turntable({ object, compact = false }: { object: Subject; compact?: boo
           reading = state;
         }
         if (indicator.current) {
-          const caption =
-            flight.phase === 'settle'
-              ? 'Cooling'
-              : flight.phase === 'cold' && record.current?.status === 'stranded'
-                ? 'Adrift'
-                : flight.phase;
+          const readout=driveText.current;
+          const caption=flight.phase==='cold'&&record.current?.status==='stranded'?readout.burnAdrift:{
+            cold:readout.burnCold,hover:readout.burnHover,preheat:readout.burnPreheat,launch:readout.burnLaunch,
+            cruise:readout.burnCruise,brake:readout.burnBrake,settle:readout.burnSettled,
+          }[flight.phase];
           if (indicator.current.textContent !== caption) indicator.current.textContent = caption;
         }
         thruster.intensity = 2.14 * flight.heat + 2.64 * flight.thrust;
@@ -438,7 +443,7 @@ function Turntable({ object, compact = false }: { object: Subject; compact?: boo
   return (
     <section
       className={'atg-vessel-stage' + (compact ? ' compact' : '') + (stock ? ' stock-turntable' : '')}
-      aria-label={stock && object.gate ? 'Gate model' : stock ? 'Object inspection' : 'Hull inspection'}
+      aria-label={stock && object.gate ? legends.gateModel : stock ? legends.objectInspection : legends.hullInspection}
       data-hull-sprite={stock ? undefined : object.hullCategory + ':' + (object.hullSize ?? 'none')}
       data-stock={stock ? object.stockKey : undefined}
       data-space={outer || undefined}
@@ -448,10 +453,10 @@ function Turntable({ object, compact = false }: { object: Subject; compact?: boo
         <div className="drive-indicator">
           <img ref={meter} width={120} height={62} alt="" aria-hidden="true" />
           <small>
-            <b>HEAT</b> <b>THRUST</b>
+            <b>{legends.heat}</b> <b>{legends.thrust}</b>
           </small>
           <div>
-            Drive <span ref={indicator} />
+            {legends.drive} <span ref={indicator} />
           </div>
         </div>
       )}
@@ -462,9 +467,9 @@ function Turntable({ object, compact = false }: { object: Subject; compact?: boo
           ref={canvas}
           role="img"
           aria-label={
-            '3D view of ' +
+            `${legends.value3dViewOf} ` +
             object.name +
-            '. Drag or use arrow keys to turn, plus and minus to zoom. Home resets.'
+            legends.dragOrUseArrowKeys
           }
           tabIndex={0}
           onDoubleClick={reset}
@@ -495,22 +500,22 @@ function Turntable({ object, compact = false }: { object: Subject; compact?: boo
         />
       )}
       {!unavailable && (
-        <div className="atg-turn" role="group" aria-label="Viewing angle">
-          <button type="button" aria-label="Rotate left" onClick={() => move(-0.54)}>
+        <div className="atg-turn" role="group" aria-label={legends.viewingAngle}>
+          <button type="button" aria-label={legends.rotateLeft} onClick={() => move(-0.54)}>
             <RotateCcw />
           </button>
-          <button type="button" aria-label="Rotate right" onClick={() => move(0.54)}>
+          <button type="button" aria-label={legends.rotateRight} onClick={() => move(0.54)}>
             <RotateCw />
           </button>
-          <button type="button" aria-label="Zoom out" onClick={() => move(0, 0, -0.2)}>
+          <button type="button" aria-label={legends.zoomOut} onClick={() => move(0, 0, -0.2)}>
             <ZoomOut />
           </button>
-          <button type="button" aria-label="Zoom in" onClick={() => move(0, 0, 0.2)}>
+          <button type="button" aria-label={legends.zoomIn} onClick={() => move(0, 0, 0.2)}>
             <ZoomIn />
           </button>
           <button
             type="button"
-            aria-label={stock ? 'Reset object view' : 'Reset ship view'}
+            aria-label={stock ? legends.resetObjectView : legends.resetShipView}
             onClick={reset}
           >
             <Scan />
@@ -518,7 +523,7 @@ function Turntable({ object, compact = false }: { object: Subject; compact?: boo
           <button
             className="atg-auto-spin"
             type="button"
-            aria-label="Auto rotate"
+            aria-label={legends.autoRotate}
             aria-pressed={rotating}
             onClick={() => {
               orbit.current.auto = !orbit.current.auto;

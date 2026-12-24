@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 
 /* Cockpit typography, carrier and cold open. Text never passes through
@@ -321,6 +322,10 @@ html[data-picture="crt"] .ls-auth__ambience::before {
 .atg-fleet-actions>div{flex:1}
 .atg-fleet-actions p{margin:5px 0 0;color:#d4e4ee;text-transform:capitalize;max-height:47px;overflow:auto;line-height:1.55;font-size:14px}
 .atg-fleet-actions .ls-button{min-height:47px;padding:10px 21px;gap:10px;font-size:14px}
+@media (min-width:1181px){
+  .ls-shell:has(.ls-command-rail[lang="fr"]){--rail:clamp(222px,15.5vw,245px)}
+  .ls-command-rail[lang="fr"] .ls-rail-button{padding-inline:6px;gap:4px}
+}
 @media (max-width:1180px){
   .ls-shell{--rail:79px}
   .ls-ribbon__brand{justify-content:center;padding:0}

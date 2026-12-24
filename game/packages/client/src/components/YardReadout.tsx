@@ -1,4 +1,7 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.4 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
+import { useLanguage as usePanelLanguage } from '../i18n/session';
+import { colonyLabels } from '../i18n/colonyLabels';
 import {
   CRUSADER,
   FOOD_RESOURCES,
@@ -38,11 +41,12 @@ export function YardReadout({
   category: HullCategory;
   size: HullSize;
 }) {
+  const legends = colonyLabels[usePanelLanguage()];
   const hull = HULLS[(category + '_' + size) as keyof typeof HULLS];
   const carrier = isCrusader(category, size);
   const estimate = world && carrier ? launchEstimate(world) : undefined;
   return (
-    <section className="yard-scope" aria-label="Launch estimate">
+    <section className="yard-scope" aria-label={legends.launchEstimate}>
       <div>
         <img
           alt=""
@@ -53,20 +57,19 @@ export function YardReadout({
         <div>
           <strong>{carrier ? 'Crusader' : category + ' ' + size.toUpperCase()}</strong>
           <span>
-            {MIN_CREW[size]} crew · {hull.containers} slots
+            {MIN_CREW[size]} {legends.crewInline} {hull.containers} {legends.slots}
           </span>
           <span>
-            {hull.speedPcPerDay} pc/day · {SHIP_BUILD_HOURS[size]} h base
+            {hull.speedPcPerDay} {legends.pcDay} {SHIP_BUILD_HOURS[size]} {legends.hBase}
           </span>
         </div>
       </div>
       {world && estimate && (
         <>
-          <strong>At launch · {world.name}</strong>
+          <strong>{legends.atLaunch} {world.name}</strong>
           <p>
-            {CRUSADER.migrationFraction * 100}% of residents board, up to {CRUSADER.popCap}. At today's
-            census, <b>{estimate.migration.total}</b> leave including {estimate.migration.actives}{' '}
-            working-age adults. {estimate.remaining} stay.
+            {CRUSADER.migrationFraction * 100}{legends.ofResidentsBoardUpTo} {CRUSADER.popCap}{legends.atTodaySCensus} <b>{estimate.migration.total}</b> {legends.leaveIncluding} {estimate.migration.actives}{' '}
+            {legends.workingAgeAdults} {estimate.remaining} {legends.stay}
           </p>
           <div className="yard-tanks">
             {estimate.stores.map((store) => (
@@ -79,8 +82,7 @@ export function YardReadout({
             ))}
           </div>
           <p>
-            {estimate.stores.some((s) => s.short) && <b>Short supply. </b>}Supplies and residents transfer
-            on completion. The ship starts in orbit and cannot land.
+            {estimate.stores.some((s) => s.short) && <b>{legends.shortSupply} </b>}{legends.suppliesAndResidentsTransferOn}
           </p>
         </>
       )}

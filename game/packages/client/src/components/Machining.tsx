@@ -1,5 +1,8 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.6–§14.7 | docs/OVERHAUL.md §O6.7 | docs/MANUAL_PLAN.md §6 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.7 | docs/MASTER_PLAN.md §W7 | docs/COMBAT.md §6 | docs/DESIGN_GUIDE.md §5 */
+import { useLanguage as usePanelLanguage } from '../i18n/session';
+import { colonyLabels } from '../i18n/colonyLabels';
 import { BUILDINGS, MACHINING_STEPS, type MachiningOrder, type ProductionTicket } from '@atg/shared';
 import type { PlanetDetail } from '../api';
 import { ResourceCost } from './InventoryVisuals';
@@ -11,7 +14,8 @@ export function enablesMachining(planet: Pick<PlanetDetail, 'buildings'>) {
   );
 }
 export function Installments() {
-  return <p className="work-rate">No deposit · {MACHINING_STEPS} payments</p>;
+  const legends = colonyLabels[usePanelLanguage()];
+  return <p className="work-rate">{legends.noDeposit} {MACHINING_STEPS} {legends.payments}</p>;
 }
 export function ProgressLine({
   order,
@@ -22,6 +26,7 @@ export function ProgressLine({
   label?: string;
   details?: boolean;
 }) {
+  const legends = colonyLabels[usePanelLanguage()];
   const progress = order.stepsDone / order.stepsTotal;
   const waiting = order.status === 'no_line' || order.status === 'starved';
   const state =
@@ -43,7 +48,7 @@ export function ProgressLine({
       </span>
       <span
         role="progressbar"
-        aria-label="Payments made"
+        aria-label={legends.paymentsMade}
         aria-valuenow={order.stepsDone}
         aria-valuemin={0}
         aria-valuemax={order.stepsTotal}
@@ -56,11 +61,11 @@ export function ProgressLine({
           {waiting && (
             <small>
               {order.status === 'no_line'
-                ? 'Restore an active L3 industry to resume.'
-                : 'Supply every listed material to restart this line.'}
+                ? legends.restoreAnActiveL3Industry
+                : legends.supplyEveryListedMaterialTo}
             </small>
           )}
-          <small>Next payment</small>
+          <small>{legends.nextPayment}</small>
           <ResourceCost cost={order.nextCost} size={19} />
         </>
       )}
@@ -84,9 +89,10 @@ export function ProductionRow({
 }
 
 export function TicketFooter({ ticket }: { ticket: ProductionTicket }) {
+  const legends = colonyLabels[usePanelLanguage()];
   return ticket.order ? (
     <ProgressLine order={ticket.order} />
   ) : (
-    <small className="cmd-item-eta">ETA {new Date(ticket.completesAt).toLocaleTimeString('en-US')}</small>
+    <small className="cmd-item-eta">{legends.eta} {new Date(ticket.completesAt).toLocaleTimeString('en-US')}</small>
   );
 }

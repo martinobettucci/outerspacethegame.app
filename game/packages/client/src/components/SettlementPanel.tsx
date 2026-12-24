@@ -1,5 +1,8 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 /** @spec docs/BACKLOG.md#O6-14 | docs/POP_V2_PLAN.md §BD.1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 k | docs/BALANCE_LOG.md Round 14 | docs/DESIGN_SYSTEM_APP.md §14.26 | docs/MANUAL_PLAN.md §10.4 */
+import { useLanguage as usePanelLanguage } from '../i18n/session';
+import { fleetLabels } from '../i18n/fleetLabels';
 import {lazy as loadTemplate,Suspense} from 'react'
 import {call} from '../api'
 import {weightedHeads,breathesFromStock,OXYGEN_PER_1000_PER_DAY} from '@atg/shared'
@@ -27,18 +30,13 @@ import {
   type SettlerManifest,
 } from '@atg/shared';
 import { api, type ApiError, type GalaxyBody, type PlanetDetail, type ShipView } from '../api';
-import { t } from '../i18n/en';
+import { textFor } from '../i18n/language';
 import { Analog, Indicator } from './Hardware';
 import { OperationTimer } from './OperationTimer';
 import { duty } from './CrewBoard';
 
 type Draft = Record<keyof SettlerManifest, string>;
 const groups = ['children', 'actives', 'seniors'] as const;
-const captions = {
-  children: t.planet.statsChildren,
-  actives: t.planet.statsActives,
-  seniors: t.planet.statsSeniors,
-};
 const display = (p: SettlerManifest): Draft => ({
   children: String(p.children),
   actives: String(p.actives),
@@ -46,7 +44,8 @@ const display = (p: SettlerManifest): Draft => ({
 });
 const riskPercent = (r: number) => Number((r * 100).toFixed(2)) + '%';
 
-export function settlementReadout(body: GalaxyBody) {
+export function settlementReadout(body: GalaxyBody,lang:'en'|'fr'='en') {
+  const t=textFor(lang);
   const { ok, reason } = canColonizeBody(body);
   const label = ok
     ? t.galaxy.wildColonizable
@@ -63,26 +62,27 @@ export function settlementReadout(body: GalaxyBody) {
 }
 
 export function PassageRisk({ count, risk }: { count: number; risk: number }) {
+  const legends = fleetLabels[usePanelLanguage()];
   const margin = arrivalMargin(count, risk);
   return (
-    <div className="voyage-risk" aria-label="Passenger survival" role="group">
-      <span>Base trip risk</span>
+    <div className="voyage-risk" aria-label={legends.passengerSurvival} role="group">
+      <span>{legends.baseTripRisk}</span>
       <strong>{riskPercent(SETTLER_TRIP_RISK_BASE)}</strong>
-      <span>Trip risk with crew</span>
+      <span>{legends.tripRiskWithCrew}</span>
       <strong>{riskPercent(margin.risk)}</strong>
-      <span>Pilot mitigation</span>
+      <span>{legends.pilotMitigation}</span>
       <strong>{Number(((margin.risk - SETTLER_TRIP_RISK_BASE) * 100).toFixed(2))} pts</strong>
-      <span>Conservative load</span>
+      <span>{legends.conservativeLoad}</span>
       <strong>{margin.target}</strong>
-      <span>Required at arrival</span>
+      <span>{legends.requiredAtArrival}</span>
       <strong>{COLONY_MIN_SETTLERS}</strong>
       {!!count && (
         <>
-          <span>After next crossing</span>
-          <strong data-low={!margin.safe}>{margin.low} or more</strong>
+          <span>{legends.afterNextCrossing}</span>
+          <strong data-low={!margin.safe}>{margin.low} {legends.orMore}</strong>
           {!margin.safe && (
             <small>
-              Allow for {margin.pilotTarget} travellers with this crew. The colony could fall short.
+              {legends.allowFor} {margin.pilotTarget} {legends.travellersWithThisCrewThe}
             </small>
           )}
         </>
@@ -108,6 +108,13 @@ export function SettlementPanel({
   refresh: () => Promise<void>;
   feedback: (message: string) => void;
 }) {
+  const legends = fleetLabels[usePanelLanguage(lang)];
+  const t = textFor(lang);
+  const captions = {
+    children: t.planet.statsChildren,
+    actives: t.planet.statsActives,
+    seniors: t.planet.statsSeniors,
+  };
   const [sailing, approve] = useState<{ world: string; crew: SettlerManifest } | null>(null);
   const { refreshMe,me } = useAppState();
   const [detail, setDetail] = useState<PlanetDetail | null>();
@@ -156,7 +163,7 @@ export function SettlementPanel({
     groups.every((k) => values[k] === sailing.crew[k]);
   const full = containersUsedTotal(ship.cargo, ship.itemCargo, ship.vehicleContainers) >= ship.containers;
   const ready = canFound && ship.crewCount >= duty(ship) && loaded && ship.settlers >= COLONY_MIN_SETTLERS;
-  const wild = under && settlementReadout(under).ok;
+  const wild = under && settlementReadout(under,lang).ok;
 
   useEffect(() => {
     if (!berth) {
@@ -231,20 +238,20 @@ export function SettlementPanel({
           </b>
         ))}
       </div>
-      {(world?.awaitingFounders||under?.awaitingFounders)?(<small>{lang==='fr'?'Premiers habitants · Aucun module requis':'First residents · No colonizer required'}</small>):canFound ? (
+      {(world?.awaitingFounders||under?.awaitingFounders)?(<small>{lang==='fr'?'Premiers habitants · Aucun module requis':legends.firstResidentsNoColonizerRequired}</small>):canFound ? (
         <div className="passenger-coupling">
           <Indicator on={loaded} />
-          {loaded ? 'Colonizer aboard' : 'Colonizer required for wild worlds'}
+          {loaded ? legends.colonizerAboard : legends.colonizerRequiredForWildWorlds}
         </div>
       ) : (
-        <small>Passenger transport · wild settlement requires Civil M or L.</small>
+        <small>{legends.passengerTransportWildSettlementRequires}</small>
       )}
       {ship.status === 'colonizing' && ship.establishesAt ? (
         <OperationTimer label={t.galaxy.colonizing} completesAt={ship.establishesAt} />
       ) : (
         <>
           {canFound && under && !wild && (
-            <small data-alert={!under.owned}>{settlementReadout(under).label}</small>
+            <small data-alert={!under.owned}>{settlementReadout(under,lang).label}</small>
           )}
           {canFound && !wild && !world?.awaitingFounders && (!world || portActive) && (
             <PassageRisk count={ship.settlers + (canLoad ? count : 0)} risk={ship.passengerRisk} />
@@ -253,8 +260,8 @@ export function SettlementPanel({
             <>
               {world ? (
                 world.awaitingFounders&&me?.localRegistry ? ship.settlers>0?(
-                   <Suspense fallback={<small>Checking the landing party…</small>}>
-                   {world.foundingStock&&world.foundingStock.orbitOxygen>0&&<small>Reserved for orbit · {(world.foundingStock.orbitOxygen*1000).toFixed(2)} kg of oxygen per day</small>}
+                   <Suspense fallback={<small>{legends.checkingTheLandingParty}</small>}>
+                   {world.foundingStock&&world.foundingStock.orbitOxygen>0&&<small>{legends.reservedForOrbit} {(world.foundingStock.orbitOxygen*1000).toFixed(2)} {legends.kgOfOxygenPerDay}</small>}
                    <LandingBerths lang={lang} stock={world.foundingStock} world={world.name} minimum={COLONY_MIN_SETTLERS} main={ship.id}
                      ships={fleet.filter(s=>s.hullCategory==='civil'&&s.status==='docked'&&s.dockedBodyId===world.id&&!s.followShipId&&s.settlers>0)}
                      oxygenKg={breathesFromStock(world.climate)?Math.max(0,((world.foundingStock?.oxygen??0)-(world.foundingStock?.orbitOxygen??0))*1000):null}
@@ -265,8 +272,8 @@ export function SettlementPanel({
                        setDetail(undefined)
                      },(lang==='fr'?'Colonie fondée · ':'Colony founded · ')+world.name,true)}/>
                    </Suspense>
-                ):<small>No passengers aboard. Land your founding party here.</small> : !portActive ? (
-                  <small data-alert>Activate a spaceport to transfer passengers.</small>
+                ):<small>{legends.noPassengersAboardLandYour}</small> : !portActive ? (
+                  <small data-alert>{legends.activateASpaceportToTransfer}</small>
                 ) : (
                   <>
                     <div className="passenger-ages">
@@ -281,13 +288,13 @@ export function SettlementPanel({
                             value={shown[k]}
                             onChange={(e) => setDraft({ ...shown, [k]: e.target.value })}
                           />
-                          <small>{Math.floor(available![k])} home</small>
+                          <small>{Math.floor(available![k])} {legends.home}</small>
                         </label>
                       ))}
                     </div>
                     <div className="passenger-range">
-                      <span>Board · {valid ? count : 0}</span>
-                      <b>{remaining === null ? freeSeatCount + ' seats' : remaining + ' stay home'}</b>
+                      <span>{legends.board} {valid ? count : 0}</span>
+                      <b>{remaining === null ? freeSeatCount + ` ${legends.seats}` : remaining + ` ${legends.stayHome}`}</b>
                     </div>
                     <Analog
                       kind="horizontal"
@@ -306,7 +313,7 @@ export function SettlementPanel({
                         disabled={busy || !recommendation || ship.mixedOrigin}
                         onClick={() => setDraft(null)}
                       >
-                        {canFound ? 'Plan ' + Math.min(margin, ship.settlers + max) : 'Fill seats'}
+                        {canFound ? `${legends.plan} ` + Math.min(margin, ship.settlers + max) : legends.fillSeats}
                       </button>
                       <button
                         type="button"
@@ -314,7 +321,7 @@ export function SettlementPanel({
                         disabled={busy || !ship.settlers}
                         onClick={() => setDraft(display(ship.settlerManifest))}
                       >
-                        All aboard
+                        {legends.allAboard}
                       </button>
                       <button
                         type="button"
@@ -330,7 +337,7 @@ export function SettlementPanel({
                               )
                         }
                       >
-                        {leaving ? 'Review departure' : t.galaxy.embark}
+                        {leaving ? legends.reviewDeparture : t.galaxy.embark}
                       </button>
                       {sailing && (
                         <LastDeparture
@@ -376,23 +383,23 @@ export function SettlementPanel({
                     </div>
                     {ship.mixedOrigin && (
                       <small data-alert>
-                        Land the first group before boarding people from another world.
+                        {legends.landTheFirstGroupBefore}
                       </small>
                     )}
                     {remaining !== null && remaining < 100 && (
                       <small data-alert>
                         {leaving
-                          ? 'Final departure. This releases the world and kills stationed governors.'
-                          : 'Very few residents would stay. Review jobs and reserves before departure.'}
+                          ? legends.finalDepartureThisReleasesThe
+                          : legends.veryFewResidentsWouldStay}
                       </small>
                     )}
                     {!canLoad && !canLand && valid && !ship.mixedOrigin && (
-                      <small data-alert>Check the seats and each age group against the source.</small>
+                      <small data-alert>{legends.checkTheSeatsAndEach}</small>
                     )}
                   </>
                 )
               ) : (
-                <small>{detail === null ? 'Berth data unavailable.' : 'Reading age groups…'}</small>
+                <small>{detail === null ? legends.berthDataUnavailable : legends.readingAgeGroups}</small>
               )}
               {canFound && !loaded && !world?.awaitingFounders && (world?.colony.stored||portActive) && (
                 <>
@@ -411,12 +418,12 @@ export function SettlementPanel({
                     {t.galaxy.loadColonizer}
                   </button>
                   {full ? (
-                    <small data-alert>Free a container first.</small>
+                    <small data-alert>{legends.freeAContainerFirst}</small>
                   ) : (
                     world &&
                     !world.colony.stored && (
                       <small>
-                        Research the colony program or fabricate a colonizer at your spaceport.
+                        {legends.researchTheColonyProgramOr}
                       </small>
                     )
                   )}
@@ -427,15 +434,14 @@ export function SettlementPanel({
           {wild && canFound && (
             <>
               <div className="passenger-range">
-                Required at arrival{' '}
+                {legends.requiredAtArrival}{' '}
                 <strong>
                   {ship.settlers} / {COLONY_MIN_SETTLERS}
                 </strong>
               </div>
               {confirm && (
                 <p data-alert>
-                  Establish on {under.name} in {COLONY_ESTABLISH_HOURS} game hours? This consumes the ship
-                  and one colonizer. Extra cargo passes to the settlement.
+                  {legends.establishOn} {under.name} {legends.in} {COLONY_ESTABLISH_HOURS} {legends.gameHoursThisConsumesThe}
                 </p>
               )}
               <button
@@ -450,11 +456,11 @@ export function SettlementPanel({
                 }
               >
                 <Flag aria-hidden size={15} />
-                {confirm ? 'Confirm establishment' : t.galaxy.colonize}
+                {confirm ? legends.confirmEstablishment : t.galaxy.colonize}
               </button>
               {!ready && (
                 <small>
-                  Bring a full crew, one colonizer and at least {COLONY_MIN_SETTLERS} settlers.
+                  {legends.bringAFullCrewOne} {COLONY_MIN_SETTLERS} {legends.settlers}
                 </small>
               )}
               {confirm && (
@@ -467,7 +473,7 @@ export function SettlementPanel({
                     founding.current?.focus();
                   }}
                 >
-                  Keep ship
+                  {legends.keepShip}
                 </button>
               )}
             </>
