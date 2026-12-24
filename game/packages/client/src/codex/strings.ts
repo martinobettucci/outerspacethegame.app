@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-34 | docs/ANIMATION.md §1–3/5.3 | docs/DESIGN_SYSTEM_APP.md §14.48 | docs/MANUAL_PLAN.md §10.26 */
 /** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
 /** @spec docs/BACKLOG.md#O6-20 | docs/OVERHAUL.md §O6.20 | docs/GAME_BOOK.md §9/14/19 | docs/FLIGHT.md §1–12 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
 /** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
@@ -135,6 +136,7 @@ export const codexEn = {
       'The efficiency curve: the peak is the sweet spot, the right shoulder is the overstaffing choke.',
   },
   buildings: {
+    traffic: 'Follow the lights and the short hops above the spaceport to see a shift at work. A temperate coast needs a clear channel for launch traffic. These small craft are local scenery. Check staffing and output on the tile. The fire lane can carry foam before you order repairs. A cordon marks a cold site. Check the repair order for paid work. Sealing the world stops the shift while an existing fire can still burn out.',
     title: 'Buildings',
     press: (hours:number) => `To teach a design elsewhere, select an active spaceport and open Plan press. Choose a building known on this world. Review the materials and print one copy. The port pays the full research bill in its own local materials. Base printing time is ${hours} game hours. Check the manufacturing queue before loading. A printed plan takes one cargo space. It cannot be installed or dismantled.`,
     reader: 'Unload the plan at the new world. Choose the matching node in Technology DNA. Review plan lets you spend one local copy instead of paying for ordinary research. Check the building name, then choose Use one plan. The design stays learned on both worlds. You still need materials and a free site to place it from your hand. Normal research leaves the plan untouched. Check political access, local terrain and prerequisites before shipment. Projects funded in stages through Review funding need their own research.',

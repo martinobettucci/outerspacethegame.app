@@ -334,6 +334,14 @@ asset leaves the development universe.
   `ATG_RECEIVED_SHIP` with the six visible characters of the
   transferred hull's serial to follow that specific ship. The
   guest checks berth clocks and the assigned pilot after sign-in.
+* On a developed `gate reserve-visit` development database at
+  `TIME_SCALE=1`, run `proof/harbour.play.ts`. The specific Velix
+  login, current workforce, magnification and port light all come
+  from normal player controls. `ATG_FULL_SHIFT=1` extends the
+  terminal recording through an entire local sortie cycle.
+  Use `ATG_SMALL_VIEW=1` to compare reduced-motion surface frames.
+  Run `proof/damage.play.ts` separately in a fresh `damage` universe
+  at `TIME_SCALE=400` for attack, fire, cordon, payment and recovery.
 * For a planetary shutdown use a fresh development database and
   prepare `gate link` at `TIME_SCALE=3600`. Run
   `proof/hibernate.play.ts` at the same scale. The home interlock,

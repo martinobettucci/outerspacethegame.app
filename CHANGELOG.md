@@ -2,6 +2,8 @@
 
 ## [Non publié]
 
+- Les petites chaloupes de Velix et des autres mondes tempérés évitent les écueils. Les navettes desservent le spatioport selon son effectif. Sur un site touché, le bouton d’inspection oriente la caméra vers les secours. Le périmètre reste balisé après le feu, jusqu’à la remise en état.
+
 - La touche I et le bouton de réglage ouvrent les instruments de la passerelle. Choisissez la langue, le contraste, le contour de sélection, la taille du texte et la réduction des animations. La recherche et les touches de poste restent accessibles à la souris quand les raccourcis sont désactivés.
 
 - La réserve du Registre accueille désormais la planète elle-même en développement local. Vérifiez le monde sur le globe, soulevez le capot et confirmez. Pendant la veille, le pupitre montre les habitants et les travaux en attente. L’orbite, les combats et les risques stellaires restent actifs. Le gouverneur peut reprendre la production depuis le reçu. La capitale reste protégée.

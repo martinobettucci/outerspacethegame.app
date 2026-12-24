@@ -7636,3 +7636,38 @@ separate. No staging, deployment or external services.
 ### 2026-12-24 · O1.34 · Harbour specification
 
 Use the actual sea depth field, paid service and incident clocks to ground visual activity in a busy port. Keep every journey possible with reduced motion. No extra production, scanner contact or repair may arise from the illustration.
+
+### 2026-12-24 · O1.34 · Coastal traffic and a visible emergency shift
+
+Reused the sea bed of the displayed coast, with a clearance around
+service piers. Hot, cold, poisonous and artificial surfaces have no
+local launches on the water. In temperate waters, demand depends on
+actual occupation and staff. Lamps respond to the height of the light.
+The busiest operational port has its own raised landing deck, separate
+from the yellow pad. Landing shadows, changing nacelle angle and preheat
+follow each tender's actual path. Local traffic cannot enter the fleet.
+
+Observed Velix after a real player login from home, using the mouse to
+rotate the scene, Tab and Enter to inspect the port, pan, magnify, leave
+and return. A normal speed run took 35.5 s, the 1152 × 720 reduced run
+22.8 s with two equal PNG frames. Live frames differed. One longer
+recording was interrupted and is excluded. Its replacement passed in
+2.1 minutes. The resulting 22.96 s silent video shows an arrival, a turn
+and the lift-off above the terminal. The test uses no state calls.
+
+The first live raid showed that an adjacent building hid the repair
+crew when viewed from the old fixed bearing. The fire, foam and
+inspection viewpoint now face the same outside wall. The two-player
+raid passed again through the normal controls in 1.7 minutes at ×400.
+The telescope went from 3000 to 2250 HP. The fire cooled after 58.065 s.
+The empty cordon remained and the 4 T ore order returned the site to
+3000 HP after 18.736 s, across a reconnection. These are observed times
+including interaction. Five orientation cases supplement the 178 checks
+on coast clearance, boats, tenders, lamps, sealing, paid work, motion
+and resource release. No repair is credited by the illustration.
+
+Development type checks, 8482 unit tests (1919 shared, 1782 server,
+4781 client) and the build passed. Vite still warns about the main
+2741.64 kB chunk. The separate technical browser campaign was
+interrupted after 35 successes. Its remaining 20 were restarted in
+a separate sector and are not counted here.

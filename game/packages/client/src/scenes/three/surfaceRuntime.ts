@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-34 | docs/ANIMATION.md §1–3/5.3 | docs/DESIGN_SYSTEM_APP.md §14.48 | docs/MANUAL_PLAN.md §10.26 */
+import { harbour } from './harbour';
 /** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
 import { motionSignal } from '../../access/motionSignal';
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
@@ -14,7 +16,7 @@ import { scrubCloud } from './scrubCloud';
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O4 | docs/ANIMATION.md §1–§4 | docs/ASSET_PIPELINE.md §10.6 | docs/DESIGN_SYSTEM_APP.md §14.14 | docs/OVERHAUL.md §O6.9 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O1 | docs/OVERHAUL.md §O1.1–O1.2/§O6.9 | docs/ASSET_PIPELINE.md §10.6 | docs/DESIGN_SYSTEM_APP.md §14.14 | docs/GAME_BOOK.md §17/26 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
-import { dressCondition } from './dressCondition';
+import { dressCondition, responseHeading } from './dressCondition';
 import * as T from 'three';
 import type { PlanetBuilding, PlanetDetail } from '../../api';
 import { Atelier, paint as enamel, disposeTree, lights, seedOf } from './atelier';
@@ -70,6 +72,7 @@ function caisson() {
 type Placed = {
   mesh: T.Group;
   signature: string;
+  accessFace: number;
   step: (time: number, utc: number) => void;
   building: PlanetBuilding;
 };
@@ -153,6 +156,7 @@ export function createSurface(mount: HTMLElement, planet: PlanetDetail, events: 
       : weather(grid.cols, grid.rows, seed, climate);
   if (skyfall) scene.add(skyfall.root);
   const traffic = streetLife(scene, grid.sites, seed);
+  const docks = water ? harbour(scene, grid, seed, climate, water.sea.position.y, deck=>library.finish(deck)) : null;
   const sites = grid.sites.map(({ x, z }) => surveySite(x, z));
   for (const s of sites) scene.add(s.frame);
   const structures = new Map<number, Placed>();
@@ -172,10 +176,9 @@ export function createSurface(mount: HTMLElement, planet: PlanetDetail, events: 
     }
     terrain = coastline(grid, climate, seed, scans);
     scene.add(terrain.scenery);
-    water?.chart(
-      Math.max(grid.cols, grid.rows) + 6.65,
-      reliefField(grid, seed, scans?.ground.sample).height,
-    );
+    const depth = reliefField(grid, seed, scans?.ground.sample).height;
+    water?.chart(Math.max(grid.cols, grid.rows) + 6.65, depth);
+    docks?.coast(depth);
     mount.dataset.surface = scans ? 'geology' : 'fallback';
     paint();
   };
@@ -210,6 +213,9 @@ export function createSurface(mount: HTMLElement, planet: PlanetDetail, events: 
   function reconcile(reading: PlanetDetail, card: boolean, chosen: string | null) {
     const held=reading.hibernation?.mode==='sealed'
     traffic.reconcile(reading);
+    docks?.reconcile(reading);
+    const pausedAt = held ? reading.hibernation!.sealedMs ?? reading.hibernation!.dueMs : null;
+    const emergencyStaff = !held && reading.population > 0;
     demand =
       !held && reading.population > 0
         ? Math.min(1, 0.18 + (reading.workforceAssigned / Math.max(1, reading.workforceAssignable)) * 0.76)
@@ -253,7 +259,10 @@ export function createSurface(mount: HTMLElement, planet: PlanetDetail, events: 
       changing ||= !!cycle || !!hull?.startedAt;
       const active = b.status === 'active' && !cycle && load === 0 ? 'idle' : b.status;
       changing ||= !!(b.condition?.repairDueAt || b.condition?.incidentAt);
+      const plot = grid.sites[i] ?? piers[i - tiles]!;
+      const accessFace = responseHeading(plot.x, plot.z);
       const signature = [
+        plot.x, plot.z,
         b.id,
         b.key,
         b.level,
@@ -261,6 +270,9 @@ export function createSurface(mount: HTMLElement, planet: PlanetDetail, events: 
         b.recipe,
         load > 0,
         b.condition?.revision,
+        b.condition?.repairDueAt,
+        pausedAt,
+        emergencyStaff,
         cycle?.dueAt,
         hull?.id,
         hull?.readyAt,
@@ -272,7 +284,7 @@ export function createSurface(mount: HTMLElement, planet: PlanetDetail, events: 
       }
       if (current) disposeTree(current.mesh);
       const mesh = buildStructure(b.key, b.level, climate, active, b.recipe);
-      const condition = dressCondition(mesh, b);
+      const condition = dressCondition(mesh, b, pausedAt, emergencyStaff, accessFace);
       const pos = grid.sites[i];
       if (pos) mesh.position.set(pos.x, 0, pos.z);
       else {
@@ -324,7 +336,7 @@ export function createSurface(mount: HTMLElement, planet: PlanetDetail, events: 
       });
       scene.add(mesh);
       library.finish(mesh);
-      structures.set(i, { signature, mesh, step, building: b });
+      structures.set(i, { signature, mesh, step, building: b, accessFace });
     }
     paint();
   }
@@ -345,6 +357,7 @@ export function createSurface(mount: HTMLElement, planet: PlanetDetail, events: 
     skyfall?.tick(t, movement.matches);
     platform?.tick(t, demand, engines, movement.matches, heading);
     traffic.tick(t, movement.matches);
+    docks?.tick(t, sun.position, movement.matches);
     (terrain ?? standby)?.sway?.tick(t, movement.matches);
     (terrain ?? standby)?.herd?.tick(t, movement.matches);
     const utc = Date.now();
@@ -412,11 +425,13 @@ export function createSurface(mount: HTMLElement, planet: PlanetDetail, events: 
   return {
     reconcile,
     inspect(id: string) {
-      for (const { mesh, building } of structures.values()) {
+      for (const { mesh, building, accessFace } of structures.values()) {
         if (building.id !== id) continue;
         const { x, z } = mesh.position;
-        // Face the scar on the service wall. Keep the rig controls live.
-        rig.set({ x, z, zoom: 2.55, tilt: 38, yaw: 25 });
+        // Approach from the bank. Stand higher over the centre lots to
+        // clear the nearest roof, but keep both sides of the truck visible.
+        const edge = Math.abs(x) >= w - .5 || Math.abs(z) >= d - .5;
+        rig.set({ x, z, zoom: 2.85, tilt: edge ? 43 : 59, yaw: accessFace+33 });
         rig.pan(0, rig.height * 0.095);
         layout();
         break;
@@ -441,6 +456,7 @@ export function createSurface(mount: HTMLElement, planet: PlanetDetail, events: 
       detach();
       terrain?.sway?.dispose();
       standby?.sway?.dispose();
+      docks?.dispose();
       picture.dispose();
       library.dispose();
       disposeTree(scene);
