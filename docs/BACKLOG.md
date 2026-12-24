@@ -168,6 +168,9 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O1-36"></a>
 - [~] O1.36 · Find and return to a handbook topic. OVERHAUL §O1.36, DESIGN_SYSTEM_APP §14.50, MANUAL_PLAN §§1/6/10.28.
 
+<a id="O6-23"></a>
+- [~] O6.23 · Development suites on a shared workstation. OVERHAUL §O6.23, DAT §14.26. Choose the loopback ports and the Chromium binary from the environment, keep the documented defaults and refuse an invalid value.
+
 ## P0 — Préproduction
 
 ### P0.1 Design canon

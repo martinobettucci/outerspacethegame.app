@@ -1115,3 +1115,16 @@ inherits the result after that redistribution. Destruction and
 extinction close any order and remove held work in the same
 transaction. The normal public view does not gain access to
 another governor's private clock.
+
+### 14.26 Local ports and browser of the test suites
+
+O6.23. Both Playwright configurations share `packages/e2e/localRun.ts`.
+
+| Variable | Technical default | Played default | Role |
+|---|---|---|---|
+| `ATG_E2E_API_PORT` | 8081 | 8082 | Loopback port of the API started by the suite |
+| `ATG_E2E_CLIENT_PORT` | 5173 | 5183 | Loopback port of the Vite client started by the suite |
+| `ATG_CHROMIUM` | detected | detected | Chromium binary, when it is not in a known location |
+
+The suites start their own servers and never reuse one that is already
+running, so a busy port is an error and not a target.
