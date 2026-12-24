@@ -8145,3 +8145,22 @@ la priorité fixe donnée à Claude.
 - La base locale tournait sur postgres:16. Un démarrage sans ATG_DB_IMAGE l’a
   recréée en 16-alpine sur le même volume, sans commande de jeu entre-temps.
   L’image d’origine est rétablie et les versions de collation concordent.
+
+### 2026-12-24 · O3.2 · Contrat d’exécution de la Bourse
+
+Les règles validées ce matin deviennent [BOURSE](BOURSE.md), découpé en
+O3.2a à O3.2e. Points tranchés, tous révisables.
+
+- Toute obligation se règle sur la place. C’est ce que suppose l’exemple
+  d’Ornev et cela rend la compensation simple, une position signée par
+  joueur, place, ressource et échéance.
+- Couverture intégrale à l’ordre, sans appel de marge. Une caution de 10 %
+  dans la même ressource paie le trajet du porteur si le vendeur ne livre
+  pas. Sans elle, ne jamais livrer serait la meilleure stratégie.
+- Un convoi perdu brûle avec le vaisseau. Un colis pillable permettrait de
+  voler sa propre livraison avec un second compte. Le transporteur ne
+  garantit pas la cargaison, faute d’étalon de valeur commun.
+- Aucun prix net fictif dans la comparaison. Carburant et péages restent
+  dans leur ressource, puisqu’il n’existe pas de monnaie.
+- La visite est un fait permanent, enregistré à l’escale ou au survol d’un
+  vaisseau avec équipage. Une sonde ne visite pas.

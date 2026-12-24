@@ -177,6 +177,14 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O4-1"></a>
 - [x] O4.1 · Read condition and operations separately on a colony, including keyboard, mouse, reduced movement and the static board. IR-013, OVERHAUL §O4.1, COMBAT §10, ANIMATION §6, DESIGN_SYSTEM_APP §14.51 and MANUAL_PLAN §10.29.
 
+<a id="O3-2"></a>
+- [~] O3.2 · Galactic Exchange and delivery convoys (owner rules of 24 December). BOURSE §§1–10, EXCHANGE §§1/5/9, GAME_BOOK §§9/13–15, BROADCAST §§1/7, DESIGN_GUIDE §11, MANUAL_PLAN §§5/10.
+  - [ ] O3.2a · Pure rules in shared. BOURSE §§2–4, 6, 10.
+  - [ ] O3.2b · Places, orders, titles, settlement and deadlines on the server. BOURSE §§1–4, 6, 8.
+  - [ ] O3.2c · Sealed parcels, manifest and carriers. BOURSE §5.
+  - [ ] O3.2d · Channel 4 on the bridge television, Player Codex and played proof. BOURSE §§9–10.
+  - [ ] O3.2e · Forwards and covered options. BOURSE §7.
+
 <a id="O6-25"></a>
 - [~] O6.25 · Reliable simulation, signal handling, limited operator diagnostics, command correlation and spatial indices. OVERHAUL §O6.25, DAT §14.28.
 
