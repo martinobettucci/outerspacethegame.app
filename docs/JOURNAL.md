@@ -7995,3 +7995,12 @@ Les 9 453 tests unitaires (1 919, 1 807, 5 727) puis les 74 tests de
 configuration ont réussi. Aucune commande Playwright ou d’intégration
 dans le journal d’exécution. Les douze entrées historiques de O6.24
 sont traitées. Le relevé suivant concerne la surface d’Ornev.
+
+### 2026-12-24 · O4.1 · Lecture de la structure au viseur
+
+Les deux raids sur Ornev montrent la même ambiguïté au survol du
+télescope. Conserver l’activité tout en indiquant l’incendie, les
+dégâts et la remise en service. Prévoir la lecture statique, deux
+vitesses et une nouvelle prise de vue au clavier et à la souris.
+Le relais de coordination sépare la plaque d’état, les effets 3D,
+l’intégration aux différents modes et les contrôles du parcours.

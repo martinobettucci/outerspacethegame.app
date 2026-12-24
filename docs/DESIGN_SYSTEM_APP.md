@@ -1457,3 +1457,15 @@ must settle the dial. Keep keyboard focus inside the manual and restore
 it on exit. Escape clears a search before leaving the manual. Arrow down
 from a query enters the result list. Enter opens a result. Tab can leave
 the list. Restore scroll on reading history, including after a long article.
+
+### 14.51. Surface incident plate
+
+The live surface sight shows a narrow damage plate for an affected
+site. Keep operation, physical condition, site, level and remaining
+armour together. Keep the status in text as well as a lit tag.
+One segmented rail shows the proportion still intact. No click target,
+no hover trap, no extra tab stop. A keyboard target gets the same
+state information as a hovered site. In the static map retain the
+incident and armour as readable text. Give work notices their own
+space. Keep the quiet sight for healthy sites. The short beacon sweep
+ceases in reduced motion. Provide explicit outlines in forced colours.

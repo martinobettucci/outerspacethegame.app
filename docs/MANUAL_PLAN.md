@@ -482,3 +482,11 @@ result, a hint, a count, a dial slot or a visit restored by history.
 Reconcile when the allowed chapter set changes. Hold page positions only
 while the manual stays open. Do not fetch chapters or materialize live
 body panels for the index. Include in-panel operating instructions.
+
+### 10.29. Active and damaged at the same time
+
+In the surface repair instructions explain that Active describes
+service and Fire or Scorched reports condition. Point to the surface
+readout, remaining armour, interrupted work and the confirmed end of
+repair. A cold site has not recovered lost armour. Keep the repair
+price, deadlines and production separate from animation.

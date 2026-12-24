@@ -652,3 +652,22 @@ server and client unit suites. Keep integration and technical Playwright
 as explicit, separate commands. Confirm which command used PostgreSQL,
 which exercised ordinary controls, and which used technical fixtures.
 This pass authorizes neither a staging nor a production launch.
+
+### O4.1. Read a damaged site from the board
+
+IR-013. Two player raids in development (damage_8-1 and damage_9-1)
+left the level-two telescope marked Active despite visible flames and
+2,250/3,000 integrity. Report physical condition independently of
+operating status on the board, during inspection and when locating
+a building without WebGL. Use the same authoritative facts on service
+piers and land. The marker may describe a fire, a cold scar, abandonment,
+repair or work awaiting confirmation. A timer ending locally does not
+restore the asset. Retain the old armour until the world confirms
+restoration. Base the fire on the incident clock even if local orders
+are paused. A hire, work order or loss of population cannot fabricate
+an impact. Never infer the contents of another owner's settlement.
+
+Exercise ordinary pointer and keyboard focus in real raids, including
+cooling, a paid repair across reconnection, completion, limited motion
+and a fallback board. Keep the handheld layout readable. Test edge
+times on the simulation clock separately from these played visits.

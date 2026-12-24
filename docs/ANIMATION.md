@@ -138,3 +138,14 @@ Keep tools above the work surface. A cold ship with no pending work must
 not imply service or passive healing. Make the process legible without
 motion. Return the scene's geometry, lights and materials on selection,
 unmount or completion.
+
+## 6. Cooling line under attack
+
+O4.1. Show a short local discharge from a damaged installation when
+there is an active fire. Anchor the outlet to the structure, respect
+the tile boundary and camera rotation, and scale pressure to the
+remaining fire and structural loss. No extra damage. Stop when cold,
+abandoned without fire or restored. During a paid repair reduce the
+discharge. In reduced motion preserve a representative pose without
+spark travel. Keep it independent of the existing crew, emergency
+vehicle and the incident lamp. The effect cannot acquire input focus.
