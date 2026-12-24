@@ -198,7 +198,8 @@ Authoritative tables (details in `docs/DESIGN_GUIDE.md`):
    `pop_clock` death clocks, colony grace) reschedules via
    `gameDaysToRealMs(days, scale)`. Timestamps stay stored in REAL ms (no
    migration); at `timeScale=1` every formula reduces to the historical
-   real-time behavior (prod unchanged). Only SOCIAL/real-world timers stay
+   real-time behavior. The fixed release setting remains undecided. Only
+   SOCIAL/real-world timers stay
    real: account age (45 d), manual-offer TTL/quota, sessions. Dev runs
    `TIME_SCALE=3600` + `TICK_MS=1000` via `runDev.sh`; the value is one
    deployment constant shared by API and worker, preserving the

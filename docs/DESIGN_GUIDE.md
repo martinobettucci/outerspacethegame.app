@@ -63,7 +63,8 @@ alerts — with zero simulation drift vs. a player who watched live.
 
 - **`TIME_SCALE` — the single game-clock accelerator (dev/test only).** Game
   time maps to real time by `TIME_SCALE` (game-seconds per real-second),
-  `1` in production (game ≡ real). It is the *one* knob that accelerates the
+  with a fixed production value still to be decided by the owner (O6.34).
+  This single setting governs the
   **whole** simulation, uniformly: discrete action timers (build/retool/craft/
   travel/census), the continuous lazy economy (`evalLazy`/`whenReaches`:
   deposits, planet stock, star fuel, ship drain, harvest), **and** the
@@ -77,7 +78,9 @@ alerts — with zero simulation drift vs. a player who watched live.
   `TIME_SCALE` is one deployment constant shared by API and worker, so
   `evalLazy` stays a pure, reader-independent function of `(value, rate, t0,
   scale)`. Dev instance runs `TIME_SCALE=3600` (1 real second = 1 game-hour)
-  with a `TICK_MS=1000` worker cadence; production keeps `1`. (Canon.)
+  with a `TICK_MS=1000` worker cadence. Only development operators see or
+  set the factor. Player instruments pair game duration with elapsed real
+  time. A lab running at parity is one test case only.
 
 ---
 
