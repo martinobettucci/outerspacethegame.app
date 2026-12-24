@@ -8805,3 +8805,7 @@ L’existant tranche simultanément chaque minute de jeu, y compris hors connexi
 ### 2026-12-24 · O4.10 · Conserver l’ordre et la main sur le bon écran
 
 - Sur le premier parcours Carina en français, Échap a été intercepté par le pupitre d’expédition derrière les réglages. La relecture a aussi signalé un objectif disparu remplacé par le premier bâtiment, un verrouillage inversé en cas de tirs concurrents et une riposte manquante pour un allié déjà engagé. Les chemins concernés sont confirmés dans le code. Ajout du cas du vaisseau personnel présent dans une formation sans apparaître dans la liste des tireurs.
+
+### 2026-12-24 · O2.35 · Du vaisseau sélectionné à sa formation
+
+- La carte appelle directement le vol d’une seule coque. Un programme individuel pouvait aussi être armé sur un membre d’une formation. Pour respecter le commandement par flotte demandé, préciser la destination de la commande de départ et contrôler les chemins concurrents dans la transaction. Garder les sondes seules, les vols payés et le retour de survie.

@@ -1374,3 +1374,7 @@ Check formation and manual selection on the ledger and the combat screen, the au
 ## 14.48 — Command continuity
 
 Exercise the French bridge settings over an open expedition using Escape, then use both languages to commit a named attack and a withdrawal. The lower layer must remain on the same roster. Cover a disappearing precise objective, a private noncombat member, a defender who joined as an ally and converging local and named orders against a newly or already engaged vessel.
+
+## 14.49 — Formation and independent movement
+
+Exercise private chart membership, using the map launch control to reach a multi-hull formation by name, splitting and direct flight for a single-member fleet. Verify that a direct command cannot bypass the current roster on the server. Check formation changes during review and signing, stopping and resuming a programme, including a previously scheduled conflicting step. Verify the effect on fuel and passengers. Re-run ordinary survival and non-formation navigation.

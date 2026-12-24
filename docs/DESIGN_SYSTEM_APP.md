@@ -1586,3 +1586,7 @@ Near the selected attacker, show an explicit switch between the current local se
 ## 14.69 — Preserve the active instrument
 
 An open bridge dialog owns Escape. An expedition underneath cannot consume it or lose its selected roster, pending review or editor. Show a disappearing precision target on the selector until the captain reselects. Keep the blocked order distinct from the deliberate decision to order a raid without a precise target.
+
+## 14.70 — From a ship to its formation
+
+Name the formation on the private chart instrument and show the number of ships in the command. The primary launch action for a member of a multi-ship formation opens that formation's desk. Indicate where the captain can release a vessel before plotting an independent route. Preserve the command to stop an existing individual programme and keep direct dispatch for one ship. No public sensor reading exposes private membership.

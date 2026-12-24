@@ -585,3 +585,7 @@ Explain how to commit the named fighting members together, why one blocked ship 
 ## 10.48. Command changes
 
 Explain that a lost building selection needs a new choice and that a vessel held in support does not fire. Keep dismissal of settings independent from changing the tactical order.
+
+## 10.49. Piloting one ship or a formation
+
+Explain the map shortcut, explicitly releasing one ship for a separate flight and the relation between formations and standing individual programmes. Stopping a programme or releasing a ship preserves an already paid leg.

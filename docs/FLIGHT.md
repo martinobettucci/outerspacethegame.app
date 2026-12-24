@@ -755,3 +755,9 @@ For a moving hostile the reviewed point is the initial destination. The ship may
 A review and a release must lock resources in the same order. Look up a proposed token, lock the affected world and ships, then conditionally consume exactly the same proposal. If a replacement wins first it invalidates the older proposal. A refusal rolls the command back. Under concurrent release and re-review there must be at most one launch, no database deadlock and no duplicate debit.
 
 Honor the fuel ceiling that was actually shown for each vessel. When more fuel is produced after review, keep unapproved surplus at the port. Apply the per-ship ceiling as well as later ships' minimum during both planning and withdrawal. Reject a release that requires a larger amount for any ship even if the group total has fallen.
+
+## 27. Unambiguous travel orders
+
+The captain's command to launch a member of a multi-hull formation from the map should lead to the selected formation's expedition. Do not silently dispatch a single craft while its group remains behind. Provide a clear way to change the roster and explicitly release a member before an independent flight. Unassigned vessels and named one-member fleets, including probes, retain direct controls. Dispersed groups can still be edited and split. Opening the desk or changing the roster should never spend fuel or undo an existing paid leg. A concurrent change of membership must be honored by the authority at commitment.
+
+This applies to conventional, player-directed flights in §23. Keep the existing rules for urgent survival, point defense, local maneuvers and emergency withdrawal, berthing, arrival and non-flight actions. No exemption creates free movement. A ship's private flight programme cannot override its multi-hull formation. See FLEET_INSTRUCTIONS §11.

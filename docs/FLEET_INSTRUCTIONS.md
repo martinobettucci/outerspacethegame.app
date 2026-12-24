@@ -238,3 +238,7 @@ Design choices to evaluate separately. Give an independent single hull the ordin
 ## 10. From an expedition to an exchange of fire
 
 The player can explicitly select a named formation for a direct attack against a contact or a raid over a planet. Keep a distinct option for a single authorized shooter or an ad hoc local strike group. A formation order means every one of that formation's fighting vessels. Show those vessels and identify the remaining logistics vessels as staying out of the attack. Do not silently drop an out-of-range, unstaffed, busy or otherwise ineligible fighting member. Validate the formation's identity, owner, revision and complete fighting membership at commitment. A new review is needed after a change. Giving a local combat command neither disbands nor transfers a formation.
+
+## 11. Independent orders and formation authority
+
+Do not start or resume an independent ship programme for a member of a multi-ship formation. Do not silently cancel a programme when saving a multi-ship formation. Require the player to stop it first. Fail safely on an earlier conflicting programme at its next unpaid operation. A player can still stop it and free the ship. Validate under the existing hull locks. Keep a ship's observed position and existing paid leg. Do not silently mark one ship as independent if its formation is missing from an old client snapshot. See FLIGHT §27.

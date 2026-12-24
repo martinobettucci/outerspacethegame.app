@@ -307,6 +307,9 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O4-10"></a>
 - [~] O4.10 · Keep the captain’s target and keyboard focus during command changes. COMBAT §21, DAT §14.48, DESIGN_SYSTEM_APP §14.69 and MANUAL_PLAN §10.48.
 
+<a id="O2-35"></a>
+- [~] O2.35 · Direct a formed group from the galaxy chart. FLIGHT §27, FLEET_INSTRUCTIONS §11, DAT §14.49, DESIGN_SYSTEM_APP §14.70 and MANUAL_PLAN §10.49.
+
 ## P0 — Préproduction
 
 ### P0.1 Design canon
