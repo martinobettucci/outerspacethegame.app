@@ -265,6 +265,9 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O4-4"></a>
 - [~] O4.4 · Live operations watch. COMBAT §13, OVERHAUL §O4.4, DESIGN_SYSTEM_APP §14.59, DAT §14.35 and MANUAL_PLAN §10.36. Include all current space engagements, raids and ground screens involving the commander.
 
+<a id="O2-32"></a>
+- [~] O2.32 · Persistent formations and expedition dispatch. FLEET_INSTRUCTIONS §§1–9, FLIGHT §23, COMBAT §§12–14, SCHEMA §090, DAT §14.36, OVERHAUL §O2.32, DESIGN_SYSTEM_APP §14.60 and MANUAL_PLAN §10.37. Include a lone probe and reinforcement flights to a specific ongoing battle.
+
 ## P0 — Préproduction
 
 ### P0.1 Design canon

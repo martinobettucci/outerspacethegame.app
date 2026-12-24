@@ -675,3 +675,7 @@ populated 087 development snapshot and a new database.
 ### 089 — Fleet tactics
 
 On a populated 088 database preserve current orders, deadlines and damage. Add a regular-fire default to vessels and reset it on transfer of ownership. Store the last actual activation, one-round intent keyed to the turn, any named target, consecutive escape protection and pending gun or sensor effects on the engagement participant. A disengagement, capture or destruction must not carry a pending effect or a private instruction into another engagement. Index existing identifiers rather than keeping a second combat clock. Check legal choices and nonnegative turn numbers. No public manifest or durable second copy of the onboard supplies.
+
+### 090 — Formations and reinforcement intent
+
+Represent an owned formation, a deterministic leadership order and at most one membership per ship. Keep the existing unique physical ship. Independent ships require no empty placeholder records. Guard mutations against stale membership and transfers. Record a scoped late-arrival intent at the time of a signed reinforcement departure, bound to the committed flight, owner, friendly side, battle and reviewed point. Preserve mission receipts even if the battle ends first. Keep activation age for ground guns on their engagement. Migration from 089 must leave single-ship movements and existing participants untouched.

@@ -537,3 +537,7 @@ Revise both manuals with every live change. Explain that a camp fires through on
 ### 10.36. Following the battle
 
 Show where to find all ongoing engagements and how to switch among them, keep an eye on an unattended flight, distinguish a live defense from an after-action report and resume ordinary fleet controls. Explain the scope of ground and orbital weapons, which objectives the current screen protects, and the independence of installed guest commands.
+
+### 10.37. Group departures and aid
+
+Teach a single-probe departure, formation, leader loss, review, speed and individual reserve limits. Include a relief flight to an engagement and what happens if the shooting ends before it arrives. Explain the firing budget shared across formations, simultaneous air-ground defense, withdrawal and the difference between flying over a planet and deploying vehicles.

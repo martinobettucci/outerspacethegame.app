@@ -8685,3 +8685,9 @@ L’existant tranche simultanément chaque minute de jeu, y compris hors connexi
 - Demande du responsable. Pouvoir regarder depuis l’interface tous les combats en cours concernant nos flottes. Une expédition est composée d’unités et commandée par flotte, y compris une sonde seule. Tenir compte du combat entre flotte et défense de surface.
 - L’existant accepte plusieurs identifiants en attaque et en raid. La programmation de vol reste par coque. Il n’existe pas de vue d’ensemble par engagement ni de flotte permanente répondant à toute la demande.
 - Le suivi, les permissions et la distinction des théâtres sont cadrés dans COMBAT §13. Les arbitrages proposés pour la formation, le départ, le chef et la séparation sont consignés dans FLEET_INSTRUCTIONS §9. La rotation sol-air reste à comparer avant remplacement des règles existantes.
+
+### 2026-12-24 · O2.32 · Flottes et renforts
+
+- Le responsable accepte les propositions précédentes, y compris le commandement par flotte et le principe d’un tireur par camp en combat air-sol. Il demande en plus l’envoi d’une flotte avec un combat pour destination. Si elle arrive à temps, les deux formations combattent ensemble.
+- Choix d’essai sur les renforts. Conserver les identités et la responsabilité des soutes. Résoudre une salve à égalité d’heure avant l’admission. Ne créer aucune salve supplémentaire. À l’arrivée tardive, terminer le trajet au dernier point approuvé sans poursuite, retour payant ou nouvelle attaque déduits de l’ordre de renfort. Ne jamais donner accès à un contact dissimulé.
+- Décrire explicitement le cas solo, les conditions de départ commun, la relève et la séparation. Les appareils en orbite restent distincts des véhicules à débarquer.

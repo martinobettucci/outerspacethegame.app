@@ -1322,3 +1322,7 @@ Use COMBAT §12 and SCHEMA §089. The shared fleet resolver is pure. Its inputs 
 ### 14.35. Engagement watch
 
 Derive membership from the authenticated captain, participating ships, host and actual eligible ground participants before projecting the board. A single record per engagement. Avoid global history scans and raw enemy or buried order fields. A ship detail must not be required for a world under attack. Derive a visible opponent only from authorized contact or screen evidence. Refresh on accepted commands and after the authoritative deadline. Test simultaneous theaters, a guest, an unrelated account and loss of membership.
+
+### 14.36. Flight review and arrival
+
+Use the authoritative movement service and worker. Lock members in stable order. Verify owner and group revision on signed commands. Apply all independent departure costs in the same transaction. Use the actual common speed for arrival, contact, provisions and progress. Never simulate a group by calling independent client endpoints in sequence. Make arrival and a coincident volley commute by a deterministic admission boundary. Preserve ordinary contact checks and chart secrecy. Test rollback after the first plausible departure, unauthorized destinations, stale identities, destroyed leaders, late arrivals, repeated worker events, exact boundaries and multiple simultaneous fronts.

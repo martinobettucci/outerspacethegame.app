@@ -1546,3 +1546,7 @@ Use a pair of opposed formation panels beside a live semi-isometric diorama. Lea
 ### 14.59. Engagement watch
 
 Provide a visible count and compact selector in Defense even when an account already has an active operation. Distinguish an operation such as boarding from an ongoing battle. Each option gives a friendly reference, theater, round, next game and real wait. Keep a single active field and no hidden collection of rendering contexts. Label the opposing land or space panel explicitly. Preserve keyboard focus through refreshes and select a remaining engagement predictably after a closure. Keep lost contact, no current battles and stale telemetry distinguishable.
+
+### 14.60. Commanding a formation
+
+List named formations and solo vessels in Fleet. Make flagship, eligible members, destination, estimated slowest pace and shortages legible before confirmation. Offer explicit separation, succession and an action to reinforce a visible engagement. Link back from the engagement to a formation selector. Show fuel, time and the first possible intervention with a conditional label. In battle, distinguish arriving, admitted, in rotation and withdrawn forces. Keep the two sides visually distinct and a single tactical field on screen. Show the difference between flight to orbit and landing.

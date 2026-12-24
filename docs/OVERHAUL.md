@@ -754,3 +754,7 @@ On 24 December the owner approved the tactical action proposal with simultaneous
 ### O4.4. Watching multiple fights
 
 The owner requests watching all of their simultaneous battles, including a fleet against planet-based defenders. Extend the tactical field of O4.3 with a compact private switcher, a ground reading and keyboard access. Include out-of-view timers and direct return to the selected formation. The server continues independently of which screen is displayed. The fleet command requirement is recorded separately in FLEET_INSTRUCTIONS §9.
+
+### O2.32. Command by fleet
+
+The owner confirms permanent formations and the air-ground turn proposal of O4.4. Add signed group dispatch and the option to send reinforcements to a known ongoing battle. Both formations fight together on timely arrival. Implement the access and timing rules of FLIGHT §23 and COMBAT §14. Keep a direct single-unit route. Check alternatives for a late arrival, captain transfer, loss of a leader, split formations, contested orbit and a survivor with no fuel to return.
