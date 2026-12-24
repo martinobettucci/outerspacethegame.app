@@ -5,7 +5,10 @@
 > expected behaviors around them. It implements the decision canon in
 > `docs/GAME_BOOK.md` and the world in `docs/GAME_BIBLE.md`.
 >
-> **Version v0.10** — Population & Employment v2 (§3.2-v2, owner canon
+> **Version v0.11** — Spawn and inherited worlds (§2.2b, Round 10,
+> owner-approved 2026-07-21). See the patch ledger in BALANCE_LOG.md.
+>
+> **Prior version v0.10** — Population & Employment v2 (§3.2-v2, owner canon
 > 2026-07-19) simulated & patched by **Round 9** (numerical simulator,
 > all six anchors green), with the owner-approved medicine-age addendum
 > implemented 2026-07-20 ; previously: sanctuary = earned status

@@ -10,17 +10,6 @@ specifications. In accordance with the owner's instruction, none of the
 underlying behavior or documents listed below has been corrected as part of
 this audit.
 
-## IR-001 — Design Guide version declarations disagree
-
-- **Evidence A:** `docs/DESIGN_GUIDE.md` opens with **Version v0.10**, Round 9.
-- **Evidence B:** `docs/BALANCE_LOG.md` §Round 10 says the Round 10 patches were
-  applied to `docs/DESIGN_GUIDE.md` §2.2b as **v0.11**.
-- **Evidence C:** `docs/BACKLOG.md` introductory traceability rule and P0.1 still
-  identify the Design Guide as **v0.9.2**.
-- **Impact:** code comments can cite stable section numbers, but cannot name one
-  unambiguous current document version.
-- **Status:** unresolved; documentation left unchanged.
-
 ## IR-002 — Canon still calls climate protection an accessory
 
 - **Evidence A:** `docs/GAME_BOOK.md` §14 lists shields among special accessories.
@@ -186,3 +175,16 @@ this audit.
 - **Workaround:** filter the three packages, as listed in `CLAUDE_PROJECT.md`.
 - **Status:** unresolved; to be settled in the next resolution loop
   (`CLAUDE.md` §5).
+
+## IR-013 — Surface pointer hides a live incident
+
+- **Measurement:** in both development raids damage_8-1 and damage_9-1
+  the Fire alert and 2,250/3,000 integrity are visible while the surface
+  caption for site 01 identifies the level-two telescope only as Active.
+  See frame 05-flames in each keyboard and mouse run.
+- **Cause:** ColonyBoard.tsx prints tip.status alone in surface-plot.
+  Operation and physical condition are separate attributes.
+- **Expected:** identify fire, cold damage, abandonment and paid work
+  when applicable without concealing operational state or exposing
+  another player's data.
+- **Status:** unresolved.

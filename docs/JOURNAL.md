@@ -7840,3 +7840,12 @@ Le lanceur racine mélange encore navigateur et tests unitaires. Les
 profils et les données de travail restent limités au développement.
 Un second passage après O1.36 et O6.23 retrouve les mêmes neuf manques
 sur 1 392 fichiers de code suivis.
+
+### 2026-12-24 · IR-001 · Version de référence corrigée
+
+La règle de traçabilité, P0.1 et l’en-tête du guide désignent v0.11. Le
+§2.2b contient déjà la décision du 21 juillet sur les mondes hérités,
+consignée au tour 10 du journal d’équilibrage. L’historique de v0.10 est
+conservé. Contrôle croisé des trois mentions. Les 18 vérifications
+PostgreSQL de spawn, spawn-luck et spawn-saturation de library-baseline
+sont passées. Aucun paramètre de départ modifié.

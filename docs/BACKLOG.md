@@ -11,7 +11,7 @@
 >
 > **Functional reference rule (owner directive):** every implementation unit
 > cites its canon sections — `GB §x` = docs/GAME_BOOK.md, `DG §y` = docs/DESIGN_GUIDE.md
-> (v0.9.2). **The unit's Definition of Done INCLUDES verifying the delivered
+> (v0.11). **The unit's Definition of Done INCLUDES verifying the delivered
 > behavior against the cited sections** (rules conformity review + the §15
 > tests + §16 visual checks). An item with no reference may not start.
 >
@@ -181,7 +181,7 @@ and W/R rows remain the inventory for individual mechanics.
 - [x] docs/JOURNAL.md — decision log, rebuildable history (10 sessions)
 - [x] Archaeology sweeps — all branches of all 3 repos + 2021/2022 artist briefs salvaged
 - [x] docs/GAME_BIBLE.md — lore canon (the Silence, three peoples, places, substances, tone)
-- [x] docs/DESIGN_GUIDE.md — full mechanical spec, formulae, `[TUNE]` convention (now v0.9.2 after 8 balance rounds)
+- [x] docs/DESIGN_GUIDE.md — full mechanical spec, formulae, `[TUNE]` convention (v0.11, §2.2b updated in Round 10)
 - [x] Balance loop — 3 rounds, 7 simulated campaigns, 55 patches, verdict SATISFACTORY (docs/BALANCE_LOG.md)
 
 ### P0.2 Standards & repository compliance (CLAUDE.md)
