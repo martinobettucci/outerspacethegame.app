@@ -8478,3 +8478,12 @@ zéro au lieu de huit dans la réserve de carbone du test de conservation
 des pools. Le test lit par date globale. Les instantanés survivent au
 nettoyage des planètes. Isoler la mesure par identité et reproduire
 l’interférence avant de conclure sur l’origine de l’écart.
+
+### 2026-12-24 · O6.33 · La date de l’option atteint le barème de recrutement
+
+Un instantané daté de demain reproduit la lecture de zéro du test des
+réserves. J’ai également isolé le producteur. Exécuter les 18 tests
+d’options à vitesse normale puis les 6 de recrutement reproduit les deux
+prix ramenés à tort au plancher. La mesure de conservation publie le
+recensement qu’elle fait sous une horloge avancée à l’échéance. Le recrutement passe après la seule épreuve des pools. Isoler l’écriture à la source sans effacer
+les anciennes observations et conserver les calculs du jeu.

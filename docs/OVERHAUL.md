@@ -717,3 +717,10 @@ conservation and minimum reserve assertions. Reproduce with a newer
 unrelated snapshot still present. No purge of that history and no
 change to the public rule for the most recent census. Verify this scenario
 and the entire development integration command in sequence.
+
+A conservation probe in the Exchange integration suite may run under
+a test clock set to the contractual expiry. It must not publish that
+future observation for the benefit of the next suite. Use the actual
+census implementation and discard just that probe's writes in the same
+transaction. Test the order options, then recruitment, then liquidity.
+Keep the last-price and current-time rules intact.
