@@ -1,3 +1,11 @@
+import { archiveCustody, custodyInventory, packSubject, releaseSubject } from '../custody/deposit.js';
+import {
+  readManifestQuery,
+  orderSubjectBody,
+  releaseSubjectBody,
+  inspectSubjectQuery,
+} from '../custody/receiptInput.js';
+/** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 import { CHARTER_HULL_LIMIT } from '@atg/shared';
 import { foundHolding } from '../services/firstResidents.js';
@@ -94,6 +102,30 @@ export function registerLocalRegistry(
     }
     return p.id;
   };
+  app.get('/registry/custody', async (req, reply) => {
+    const actor = await owner(req, reply),
+      q = inspectSubjectQuery.safeParse(req.query);
+    if (!q.success) return invalid(reply);
+    return wrap(reply, () => custodyInventory(pool, actor, q.data.hostId));
+  });
+  app.get('/registry/custody/history', async (req, reply) => {
+    const actor = await owner(req, reply),
+      q = readManifestQuery.safeParse(req.query);
+    if (!q.success) return invalid(reply);
+    return wrap(reply, () => archiveCustody(pool, actor, q.data));
+  });
+  app.post('/registry/custody/pack', async (req, reply) => {
+    const actor = await owner(req, reply),
+      q = orderSubjectBody.safeParse(req.body);
+    if (!q.success || !noParameters.safeParse(req.query).success) return invalid(reply);
+    return wrap(reply, () => packSubject(pool, actor, q.data, { scale: config.TIME_SCALE }));
+  });
+  app.post('/registry/custody/release', async (req, reply) => {
+    const actor = await owner(req, reply),
+      q = releaseSubjectBody.safeParse(req.body);
+    if (!q.success || !noParameters.safeParse(req.query).success) return invalid(reply);
+    return wrap(reply, () => releaseSubject(pool, actor, q.data));
+  });
   app.post('/registry/landfall', async (req, reply) => {
     const actor = await owner(req, reply),
       q = expedition.safeParse(req.body);

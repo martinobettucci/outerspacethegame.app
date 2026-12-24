@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
 /** @verifies docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
 import type pg from 'pg';
 import { randomUUID } from 'node:crypto';
@@ -226,7 +227,7 @@ describe('A plan travels as a single freight article', () => {
           release: () => c.release(),
           query: async (sql: string, params?: unknown[]) => {
             const value = await c.query(sql, params);
-            if (!completed && sql.includes('FROM planet_items')) {
+            if (!completed && sql.includes('FROM available_planet_items')) {
               completed = true;
               await processDueEvents(pool, baseHandlers(), { nowMs: +completesAt });
             }

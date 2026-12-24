@@ -1,6 +1,8 @@
+/** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
 /** @spec docs/BACKLOG.md#O6-14 | docs/POP_V2_PLAN.md §BD.1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 k | docs/BALANCE_LOG.md Round 14 | docs/DESIGN_SYSTEM_APP.md §14.26 | docs/MANUAL_PLAN.md §10.4 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–7 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @spec docs/BACKLOG.md#O3 | docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/EXCHANGE.md §1–§6 | docs/DIPLOMACY.md §1–§6 | docs/DAT.md §13 */
+import { hasHold } from '../custody/incidents.js';
 import { canSettleStarter, assertOffSiege } from './combatRules.js';
 import { validExpedition, expeditionCrew } from './settlement.js';
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P3 “Settlers & colonization”; docs/GAME_BOOK.md §12/§19; docs/DESIGN_GUIDE.md §3.2-v2/§12. */
@@ -146,6 +148,8 @@ export async function transferSettlers(
       const leaving=!hasResidents(remaining)
       if(leaving ? input.abandon!==world.id : input.abandon!==undefined)
         throw new CommandError('not_available','Review the population and confirm whether to abandon this world.')
+      if(leaving && await hasHold(client,world.id))
+        throw new CommandError('not_available','Resolve all custody receipts on this planet before leaving.');
       const counters = normalizeDemographicCounters(snap.demoCounters);
       counters.exodus.children += manifest.children;
       counters.exodus.actives += manifest.actives;

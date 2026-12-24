@@ -2,6 +2,12 @@
 
 ## [Non publié]
 
+### Consigne au port (2026-12-24)
+
+- Le registre local accepte les équipements et les plans imprimés. L’entrepôt distingue deux exemplaires identiques, indique lequel est en préparation et garde sa place réservée. Pendant les 48 heures de jeu de préparation, un tir qui endommage cet entrepôt interrompt la procédure.
+- Deux cadrans distinguent le délai de jeu et la protection du premier titulaire. Une fois le scellé posé, son propriétaire peut récupérer l’objet sur place. Après 60 jours réels, il peut aussi désigner un visiteur à quai. Celui-ci doit retirer le colis dans ce même port.
+- Le journal privé conserve les restitutions et les pertes. Un siège, une conquête ou la disparition du monde gardent leurs effets. L’essai local n’engage aucun paiement réel.
+
 ### Choix du monde et horloge de développement (2026-12-24)
 
 - Le libellé de l’index reste lisible auprès de sa touche W. Les parcours au clavier et à la souris identifient les planètes dans leur groupe de navigation.

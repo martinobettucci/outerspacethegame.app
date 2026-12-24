@@ -1,7 +1,9 @@
+/** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
 /** @spec docs/BACKLOG.md#O5-5b | docs/OPTIONAL_SERVICES.md §5.4 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.39 | docs/MANUAL_PLAN.md §10.18 */
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 import { BookKey } from 'lucide-react';
 import {
+  custodyClock,POD_MIN_ACCOUNT_AGE_DAYS,
   worldCharter as cp,
   GRADE_TICKETS as grades,
   CHARTER_QUOTE_MINUTES,
@@ -64,6 +66,28 @@ function Guidelines() {
         surface. A freighter can land ahead of the passengers and wait with building supplies. The first
         mine needs both research and construction materials. Unload them in the Hold at the destination.
         The planet can only spend what has reached the ground.
+      </p>
+      <h3>Custody at the port</h3>
+      <p>
+        Open Registry with R, then Custody, or follow the link from the warehouse. Select a world
+        and compare the short serial beside each name. Each line is a physical copy on that world.
+        Only loose private items and printed plans are eligible. Remove public offers first.
+        The local simulation opens when your account reaches {POD_MIN_ACCOUNT_AGE_DAYS} real days.
+        Check the displayed date if it is still too early.
+      </p>
+      <p>
+        Review packing and read the terms. You can go back until you confirm.
+        Once signed, the selected copy stays in its slot. Only the other copies can be loaded,
+        used or sold. The clamps close after {custodyClock.PACK_HOURS} game hours.
+        Damage to its warehouse interrupts packing. A sealed copy can still be lost to
+        conquest, extinction or a supernova. Clear every holding before selling or leaving a world.
+      </p>
+      <p>
+        Open Receipts to check the history. Once sealed you can choose your own account
+        under Review release and confirm to recover the same copy immediately. After
+        {' '}{custodyClock.FIRST_HOLDER_DAYS} real days under seal, you can instead select
+        a player docked here. That player collects it from Market, Claims, at the same port.
+        Leave room on the ship. Game speed changes the packing wait only.
       </p>
     </>
   );

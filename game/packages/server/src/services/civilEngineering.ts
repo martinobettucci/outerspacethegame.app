@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
 /** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §4 | docs/DAT.md §14.9 | docs/DESIGN_SYSTEM_APP.md §14.24 | docs/MANUAL_PLAN.md §10.2 */
 /** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §1–3 | docs/GAME_BOOK.md §10/§18/§19.3 | docs/DESIGN_GUIDE.md §3.2/§5.1/§13 | docs/SCHEMA.md §076 | docs/DAT.md §14.8 | docs/DESIGN_SYSTEM_APP.md §14.23 | docs/MANUAL_PLAN.md §10.2 */
 import type pg from 'pg';
@@ -80,7 +81,7 @@ export async function consumeModules(c: pg.PoolClient, world: string, count: num
   if (!count) return;
   const { rowCount } = await c.query(
     `DELETE FROM planet_items WHERE id IN
-     (SELECT id FROM planet_items WHERE body_id=$1 AND item_key=$2 ORDER BY id LIMIT $3 FOR UPDATE)`,
+     (SELECT id FROM available_planet_items WHERE body_id=$1 AND item_key=$2 ORDER BY id LIMIT $3 FOR UPDATE)`,
     [world, COLONIZER_ITEM_KEY, count],
   );
   if (rowCount !== count)

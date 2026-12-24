@@ -1,0 +1,400 @@
+/** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
+import type { PoolClient, Pool } from 'pg';
+import {
+  POD_MIN_ACCOUNT_AGE_DAYS,
+  GAME_DAY_SECONDS,
+  custodyClock,
+  GEAR,
+  magazine,
+  custodyGoods,
+} from '@atg/shared';
+import { assertOffSiege } from '../services/combatRules.js';
+import {
+  exchangeTransaction,
+  forbidden,
+  missing,
+  unavailable,
+  ownWorld,
+  grantExchangeClaim,
+} from '../services/exchangeBase.js';
+import { groundItemSpace } from '../services/itemStorage.js';
+import { enqueue, processDueEvents, type GameEvent } from '../sim/events.js';
+import { advanceReceipt, newReceipt, lockReceipt, type Receipt, ReceiptError } from './receiptWrites.js';
+import { readReceipts, type ReceiptListOptions } from './receiptList.js';
+import type { OrderSubjectBody, ReleaseSubjectBody } from './receiptInput.js';
+import { config } from '../config.js';
+
+type Conn = PoolClient;
+type Clock = { at?: number; scale?: number };
+type Stored = {
+  id: string;
+  item_key: string;
+  created_at: Date;
+  warehouse_id: string | null;
+  tile_index: number | null;
+  public: boolean;
+};
+const articleType = (key: string) => (GEAR[key]?.design ? ('card' as const) : ('article' as const));
+const minimum = POD_MIN_ACCOUNT_AGE_DAYS * GAME_DAY_SECONDS * 1000;
+async function issuer(c: Conn, actor: string) {
+  const {
+    rows: [owner],
+  } = await c.query<{ universe: string; created_at: Date }>(
+    `
+ SELECT o.universe,p.created_at FROM players p CROSS JOIN observation_origin o
+ WHERE p.id=$1 AND o.singleton`,
+    [actor],
+  );
+  if (!owner) missing('No such local archive.');
+  return { universe: owner.universe, eligibleMs: +owner.created_at + minimum };
+}
+function displayName(key: string) {
+  const gear = GEAR[key],
+    name = (gear?.design ?? key).replaceAll('_', ' ');
+  return name.charAt(0).toUpperCase() + name.slice(1) + (gear?.design ? ' plan' : '');
+}
+async function physical(c: Conn, host: string, id?: string) {
+  const { rows } = await c.query<Stored>(
+    `SELECT p.*,b.tile_index,COALESCE(b.status='active' AND b.config->>'visibility'='public',false) AS public
+    FROM planet_items p LEFT JOIN buildings b ON b.id=p.warehouse_id
+    WHERE p.body_id=$1 AND ($2::uuid IS NULL OR p.id=$2) ORDER BY p.created_at,p.id
+    ${id ? 'FOR UPDATE OF p' : ''}`,
+    [host, id ?? null],
+  );
+  return rows;
+}
+async function listed(c: Conn, id: string) {
+  return !!(
+    await c.query(
+      "SELECT 1 FROM exchange_listings WHERE status='open' AND asset_kind='planet' AND asset_id=$1",
+      [id],
+    )
+  ).rowCount;
+}
+async function privateJournal(c: Conn, actor: string, universe: string, options: ReceiptListOptions) {
+  const history = await readReceipts(c, actor, universe, options);
+  return {
+    ...history,
+    entries: history.entries.map(({ recipientId, ...ticket }) => ({
+      ...ticket,
+      transferred: !!recipientId && recipientId !== actor,
+    })),
+  };
+}
+export function archiveCustody(pool: Pool, actor: string, query: ReceiptListOptions) {
+  return exchangeTransaction(
+    pool,
+    async (c) => privateJournal(c, actor, (await issuer(c, actor)).universe, query),
+    true,
+  );
+}
+export function custodyInventory(pool: Pool, actor: string, id: string, at?: number) {
+  return exchangeTransaction(
+    pool,
+    async (c) => {
+      const access = await issuer(c, actor);
+      const {
+        rows: [b],
+      } = await c.query(
+        "SELECT name,population,awaiting_founders FROM bodies WHERE id=$1 AND owner_id=$2 AND body_type='planet'",
+        [id, actor],
+      );
+      if (!b) missing('Select one of your worlds.');
+      const now = at ?? Date.now();
+      const stock = await physical(c, id);
+      const { rows: held } = await c.query<{
+        id: string;
+        revision: number;
+        phase: 'packing' | 'sealed';
+        subject_id: string;
+        ordered_ms: string;
+        due_ms: string;
+        sealed_ms: string | null;
+        unlock_ms: string | null;
+      }>(
+        `SELECT id,revision,phase,subject_id,ordered_ms,due_ms,sealed_ms,unlock_ms
+    FROM custody_receipts WHERE host_id=$1 AND owner_id=$2 AND universe=$3 AND kind IN ('article','card')
+     AND phase IN ('packing','sealed')`,
+        [id, actor, access.universe],
+      );
+      const available = await groundItemSpace(c, id);
+      const bins = new Map<string | null, magazine.MagazineItem[]>();
+      for (const row of stock) {
+        const bin = bins.get(row.warehouse_id) ?? [];
+        bin.push({
+          id: row.id,
+          key: row.item_key,
+          createdMs: +row.created_at,
+          warehouseId: row.warehouse_id,
+        });
+        bins.set(row.warehouse_id, bin);
+      }
+      const locks = held.map((h) => ({ subjectId: h.subject_id, phase: h.phase }));
+      const summary = {
+        used: Math.max(0, available.reserved - stock.length),
+        held: { packing: 0, sealed: 0 },
+      };
+      for (const bin of bins.values()) {
+        const lane = magazine.projectMagazine(bin, locks, available.capacity, 0);
+        summary.used += lane.used;
+        summary.held.packing += lane.held.packing;
+        summary.held.sealed += lane.held.sealed;
+      }
+      const map = new Map(held.map((x) => [x.subject_id, x]));
+      const blocked =
+        Number(b.population) <= 0 || b.awaiting_founders
+          ? 'empty'
+          : (await listed(c, id))
+            ? 'listed'
+            : now < access.eligibleMs
+              ? 'age'
+              : null;
+      const goods = stock.flatMap((row) => {
+        if (!GEAR[row.item_key]) return [];
+        const r = map.get(row.id);
+        return [
+          {
+            id: row.id,
+            warehouseTile: row.tile_index === null ? null : row.tile_index + 1,
+            key: row.item_key,
+            kind: articleType(row.item_key),
+            label: displayName(row.item_key),
+            blocked: r ? null : (blocked ?? (row.public ? 'displayed' : null)),
+            receipt: r
+              ? {
+                  id: r.id,
+                  revision: r.revision,
+                  phase: r.phase,
+                  orderedMs: Number(r.ordered_ms),
+                  dueMs: Number(r.due_ms),
+                  sealedMs: r.sealed_ms === null ? null : Number(r.sealed_ms),
+                  unlockMs: r.unlock_ms === null ? null : Number(r.unlock_ms),
+                }
+              : null,
+          },
+        ];
+      });
+      const recipients = held.some(
+        (h) => h.phase === 'sealed' && h.unlock_ms !== null && Number(h.unlock_ms) <= now,
+      )
+        ? (
+            await c.query<{ id: string; name: string }>(
+              `SELECT p.id,p.display_name AS name FROM players p
+     WHERE p.id<>$2 AND EXISTS(SELECT 1 FROM ships s WHERE s.owner_id=p.id AND s.status='docked' AND s.docked_body_id=$1)
+     ORDER BY p.display_name,p.id`,
+              [id, actor],
+            )
+          ).rows
+        : [];
+      return {
+        id,
+        name: String(b.name),
+        now,
+        eligibleMs: access.eligibleMs,
+        capacity: available.capacity,
+        used: summary.used,
+        held: summary.held,
+        goods,
+        recipients,
+      };
+    },
+    true,
+  );
+}
+const acknowledgment = (r: Receipt) => ({
+  id: r.id,
+  revision: r.revision,
+  phase: r.phase,
+  dueMs: r.dueMs,
+});
+async function guard<T>(pool: Pool, clock: Clock, body: (c: Conn, at: number) => Promise<T>) {
+  // The worker commits between batches. Drain earlier events before a command,
+  // then make sure no older event appeared while waiting for the timeline lock.
+  // Historical commands run against the same cursor as the rest of the career.
+  const at = clock.at ?? Date.now();
+  const horizon = new Date(at);
+  const due = 'SELECT 1 FROM events WHERE processed_at IS NULL AND due_at <= $1 LIMIT 1';
+  if ((await pool.query(due, [horizon])).rowCount) {
+    const { baseHandlers, censusRun } = await import('../sim/handlers.js');
+    const scale = clock.scale ?? config.TIME_SCALE;
+    const handlers = {
+      ...baseHandlers(scale),
+      census_run: censusRun(
+        (GAME_DAY_SECONDS * 1000) / config.CENSUS_PER_DAY / scale,
+        clock.at === undefined ? undefined : (event) => +event.dueAt,
+      ),
+    };
+    const { failed } = await processDueEvents(pool, handlers, { nowMs: at });
+    if (failed) unavailable('The local timeline is catching up. Review the receipt again.');
+  }
+  try {
+    return await exchangeTransaction(pool, async (c) => {
+      // Same order as the event runner. Never give a ship or planet
+      // operation a receipt lock while waiting for the clock.
+      await c.query('SELECT pg_advisory_xact_lock(727002)');
+      if ((await c.query(due, [horizon])).rowCount)
+        unavailable('Another event is pending. Review the receipt again.');
+      return body(c, at);
+    });
+  } catch (e) {
+    if (e instanceof ReceiptError)
+      unavailable('The receipt has changed. Check the physical storage again.');
+    throw e;
+  }
+}
+export function packSubject(pool: Pool, actor: string, input: OrderSubjectBody, clock: Clock = {}) {
+  return guard(pool, clock, async (c, time) => {
+    const account = await issuer(c, actor);
+    const {
+      rows: [prev],
+    } = await c.query('SELECT id FROM custody_receipts WHERE owner_id=$1 AND request_id=$2', [
+      actor,
+      input.requestId,
+    ]);
+    if (prev) {
+      const r = await lockReceipt(c, prev.id);
+      if (
+        !r ||
+        r.universe !== account.universe ||
+        r.subjectId !== input.subjectId ||
+        r.hostId !== input.hostId ||
+        r.kind !== input.kind
+      )
+        unavailable('This request already has different terms.');
+      return acknowledgment(r);
+    }
+    if (input.kind !== 'article' && input.kind !== 'card')
+      unavailable('Choose an article or a printed plan.');
+    const world = await ownWorld(c, input.hostId, actor);
+    await assertOffSiege(c, input.hostId);
+    if (
+      world.awaiting_founders ||
+      !(Number(world.population) > 0) ||
+      world.config?.annihilated ||
+      (await listed(c, input.hostId))
+    )
+      unavailable('Use a settled, controlled world outside an active sale.');
+    const [p] = await physical(c, input.hostId, input.subjectId);
+    if (!p || !GEAR[p.item_key] || p.public || articleType(p.item_key) !== input.kind)
+      unavailable('Use a private article on this world.');
+    if (time < account.eligibleMs) forbidden('Your account is still too young to store a holding.');
+    const { receipt: r, created } = await newReceipt(c, {
+      ...input,
+      ownerId: actor,
+      universe: account.universe,
+      label: displayName(p.item_key),
+      orderedMs: time,
+      dueMs: custodyClock.packingDue(time, clock.scale ?? config.TIME_SCALE),
+    });
+    if (created) await enqueue(c, 'custody_due', new Date(r.dueMs), { receiptId: r.id });
+    return acknowledgment(r);
+  });
+}
+async function target(c: Conn, id: string, actor?: string) {
+  const {
+    rows: [link],
+  } = await c.query(
+    'SELECT host_id FROM custody_receipts WHERE id=$1 AND ($2::uuid IS NULL OR owner_id=$2)',
+    [id, actor ?? null],
+  );
+  if (!link) return null;
+  const {
+    rows: [world],
+  } = await c.query('SELECT owner_id,config FROM bodies WHERE id=$1 FOR UPDATE', [link.host_id]);
+  const r = await lockReceipt(c, id);
+  if (!r || (actor && r.ownerId !== actor) || !(r.kind === 'article' || r.kind === 'card')) return null;
+  return { world, r };
+}
+export async function finishPacking(c: Conn, event: GameEvent) {
+  const id = event.payload.receiptId;
+  if (typeof id !== 'string') return;
+  const t = await target(c, id);
+  if (!t || t.r.phase !== 'packing' || t.r.dueMs !== +event.dueAt) return;
+  const { r, world } = t;
+  const [item] = await physical(c, r.hostId, r.subjectId);
+  if (!item || !world || world.config?.annihilated || articleType(item.item_key) !== r.kind)
+    await advanceReceipt(c, r, { phase: 'lost', atMs: r.dueMs, reason: 'missing' });
+  else if (world.owner_id !== r.ownerId)
+    await advanceReceipt(c, r, { phase: 'conquered', atMs: r.dueMs, reason: 'capture' });
+  else
+    await advanceReceipt(c, r, {
+      phase: 'sealed',
+      atMs: r.dueMs,
+      unlockMs: custodyClock.transferUnlock(r.dueMs),
+    });
+}
+export function releaseSubject(pool: Pool, actor: string, input: ReleaseSubjectBody, clock: Clock = {}) {
+  return guard(pool, clock, async (c, now) => {
+    const t = await target(c, input.receiptId, actor);
+    if (!t) missing('This receipt is not available.');
+    const { r, world } = t;
+    const recipient = input.recipientId ?? actor;
+    if (r.phase === 'released' && input.revision === r.revision - 1 && r.recipientId === recipient)
+      return acknowledgment(r);
+    if (
+      !world ||
+      world.owner_id !== actor ||
+      world.config?.annihilated ||
+      r.phase !== 'sealed' ||
+      r.revision !== input.revision ||
+      r.unlockMs === null ||
+      (r.kind !== 'article' && r.kind !== 'card')
+    )
+      unavailable('Review the current receipt.');
+    await assertOffSiege(c, r.hostId);
+    const [p] = await physical(c, r.hostId, r.subjectId);
+    if (!p) unavailable('The physical article is no longer here.');
+    if (recipient !== actor) {
+      if (now < r.unlockMs) forbidden('Only the original owner may release this article for now.');
+      const docked = await c.query(
+        "SELECT 1 FROM ships WHERE docked_body_id=$1 AND owner_id=$2 AND status='docked' ORDER BY id LIMIT 1 FOR UPDATE SKIP LOCKED",
+        [r.hostId, recipient],
+      );
+      if (!docked.rowCount) unavailable('The selected recipient needs an available ship docked here.');
+    }
+    const decision = custodyGoods.decideGroundReturn({
+      actor,
+      recipient,
+      nowMs: now,
+      expectedVersion: input.revision,
+      shipment: {
+        id: r.subjectId,
+        owner: r.ownerId,
+        kind: r.kind,
+        host: r.hostId,
+        version: r.revision,
+        phase: r.phase,
+        unlockMs: r.unlockMs,
+      },
+      row: {
+        id: p.id,
+        owner: world.owner_id,
+        kind: articleType(p.item_key),
+        host: r.hostId,
+        exists: true,
+        moved: false,
+        listed: false,
+      },
+      roster: [...new Set([actor, recipient])].map((id) => ({ id, exists: true, disabled: false })),
+    });
+    if (decision.outcome === 'refused') unavailable('The article cannot be released under these terms.');
+    if (decision.outcome === 'transferred') {
+      const removed = await c.query('DELETE FROM planet_items WHERE id=$1 AND body_id=$2', [
+        p.id,
+        r.hostId,
+      ]);
+      if (removed.rowCount !== 1) unavailable('This article is missing.');
+      await grantExchangeClaim(
+        c,
+        r.hostId,
+        recipient,
+        { itemKey: p.item_key, itemId: p.id },
+        'custody',
+        now,
+      );
+    }
+    return acknowledgment(
+      await advanceReceipt(c, r, { phase: 'released', recipientId: recipient, atMs: now }),
+    );
+  });
+}

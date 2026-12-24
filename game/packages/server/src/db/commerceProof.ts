@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1–§7 | docs/OVERHAUL.md §O6.1 | docs/DIPLOMACY.md §7 | docs/FLIGHT.md §5 | docs/DESIGN_GUIDE.md §6/§8/§11 */
 /**
  * Historical preparation of a fresh local demonstration. The helper requires
@@ -5,6 +6,8 @@
  * no orders, no display and no public warehouse when the player signs in.
  */
 import type pg from 'pg';
+import {randomUUID} from 'node:crypto'
+import {custodyInventory,packSubject} from '../custody/deposit.js'
 import { DOCK_DWELL_HOURS_MAX } from '@atg/shared';
 import { config } from '../config.js';
 import { gameDaysToRealMs } from '../sim/lazy.js';
@@ -16,9 +19,11 @@ import { landShip, moveShip, refuelShip, transferCargo } from '../services/ships
 import { visibleBodies } from '../services/world.js';
 import { LOCAL_CAREER_PASSWORD, seedIndustry } from './proofIndustry.js';
 
-export async function seedCommerce(pool: pg.Pool) {
+export async function seedCommerce(pool: pg.Pool, sealed=false) {
   const timeScale = config.TIME_SCALE;
-  const host = await seedIndustry(pool, 'commerce', Date.now() - gameDaysToRealMs(11, timeScale));
+  if(sealed&&timeScale!==1)throw Error('Use calendar time for a mature local receipt.')
+  const arrivalBase=Date.now()-gameDaysToRealMs(11,timeScale)
+  const host=await seedIndustry(pool,'commerce',arrivalBase-gameDaysToRealMs(sealed?65:0,timeScale));
   const options = () => ({ nowMs: host.nowMs, timeScale });
   const world = await host.detail();
   const port = world.buildings.find((b) => b.key === 'spaceport' && b.status === 'active');
@@ -26,6 +31,21 @@ export async function seedCommerce(pool: pg.Pool) {
   await setBuildingSettings(pool, host.playerId, host.bodyId, port.id, {
     landing: 'everyone', dwellHours: DOCK_DWELL_HOURS_MAX, reservedForSelf: 0,
   }, host.nowMs);
+  if(sealed){
+    // Historical simulation in an empty development universe. Nothing
+    // shortens either waiting period or changes an existing receipt.
+    const {completesAt}=await fabricateGear(pool,host.playerId,host.bodyId,'plan_mine',options())
+    await host.tick(+completesAt)
+    const reserve=()=>custodyInventory(pool,host.playerId,host.bodyId,host.nowMs)
+    const card=(await reserve()).goods.find(g=>g.key==='plan_mine')
+    if(!card)throw Error('No printed plan at this port.')
+    const order=await packSubject(pool,host.playerId,{hostId:host.bodyId,subjectId:card.id,kind:'card',requestId:randomUUID()},{at:host.nowMs,scale:timeScale})
+    await host.tick(order.dueMs)
+    await host.tick(arrivalBase)
+    const held=(await reserve()).goods.find(g=>g.id===card.id)?.receipt
+    if(held?.phase!=='sealed'||!held.unlockMs||held.unlockMs>arrivalBase)throw Error('Calendar wait incomplete.')
+    console.log(JSON.stringify({phase:held.phase,gameHours:(held.dueMs-held.orderedMs)/3600000,days:(arrivalBase-held.dueMs)/86400000}))
+  }
   const items = ['junk_collector', 'metamorphic_hull', 'hull_patch_kit', 'electrolysis_vat', 'mooring_winch'];
   let latest = host.nowMs;
   for (const key of items) {
@@ -49,7 +69,7 @@ export async function seedCommerce(pool: pg.Pool) {
   if (!destination) throw new Error('The freighter cannot see the host from its own telescope.');
   await refuelShip(pool, guest.playerId, shipId, { nowMs: host.nowMs });
   await transferCargo(pool, guest.playerId, shipId,
-    { resource: 'ore', tons: 3, direction: 'load' }, { nowMs: host.nowMs });
+    { resource: 'ore', tons: sealed?2:3, direction: 'load' }, { nowMs: host.nowMs });
   const flight = await moveShip(pool, guest.playerId, shipId, { bodyId: destination.id }, options());
   await host.tick(flight.arrivesAt.getTime());
   await landShip(pool, guest.playerId, shipId, options());
@@ -66,7 +86,7 @@ export async function seedCommerce(pool: pg.Pool) {
     throw new Error('The opening exchange or private inventory is incomplete.');
   }
   const hauler = visitor.ports.find((p) => p.id === host.bodyId)?.ships.find((s) => s.id === shipId);
-  if (!hauler?.docked || hauler.cargo.ore !== 3 || !visitor.selected?.canTrade
+  if (!hauler?.docked || hauler.cargo.ore !== (sealed?2:3) || !visitor.selected?.canTrade
       || visitor.selected.publicWarehouse || visitor.selected.assets.length) {
     throw new Error('The visitor must arrive with cargo and no view of the private inventory.');
   }

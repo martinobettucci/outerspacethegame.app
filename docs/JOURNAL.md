@@ -7258,3 +7258,43 @@ a landing, confirmed a new one and established a second surviving
 colony. Verified the spaceport, depot, inherited ore, disappearance
 of the converted transport and the other freighter after a new
 connection. Full keyboard and mouse journey in 3.6 minutes.
+
+### O5.6c · Physical inventory under seal
+
+Migration 083 dedicated to available_planet_items. The private
+development database retained the same control counts (3, 6, 23,
+10, 10 and 0) across the migration and a repeated application.
+A private v82 dump was retained. No production service or profile.
+Use the physical source to measure space, destruction and owner
+changes. Use the filtered view for ordinary commands. Do not lose
+the first example of a type when only the other one is available.
+The simulation and the counter serialize the last elapsed deadline.
+Check the recorded host, actual store, item and owner again when
+locking or returning an article. A visitor must still be physically
+present at that port at release. Interrupted and completed actions
+cannot be applied twice. Review corrections covered overdue events at the cutoff,
+changed ownership, stale physical access and replay.
+Keep the owner's chronology private and carry the same item id
+through a different player's confirmed pickup.
+
+Development checks include the ten new counter scenarios and a
+targeted 120-test run at ×3600. The complete PostgreSQL suite passed
+686 checks across 81 files at normal speed after the O6.20 fixture
+corrections. The front-door journeys use ordinary keyboard and
+mouse actions, no test endpoint. Prepared worlds exist before
+login. A new account at ×1 saw its actual eligibility in English
+and French (10.1 seconds). At Ormir, a first run identified
+an overlapping radio control, a second the opposite hit region.
+After repair, a full fresh ×3600 run printed two mine plans, backed
+out of a review, kept one under seal, carried the other on Freightline
+and saw the physical count after reconnect. The accelerated timer
+ran for 48 real seconds. The release to self recovered that same
+copy. A compact rerun found a mistranslated journal entry. The
+corrected path reused the two prints. A fresh complete run after
+the last event corrections passed in 1.5 minutes. At Zemi two
+accounts at ×1 selected a docked visitor, cancelled the first review,
+then deliberately confirmed a transfer from an older receipt.
+A single pickup brought the visitor from 2/3 to 3/3 tons. No second
+claim remained after reopening the session. Repeated in 17.4 s.
+Receipt-only simulation in development. No external provider,
+wallet operations or deployment.

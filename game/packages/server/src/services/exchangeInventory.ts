@@ -1,5 +1,7 @@
+/** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 /** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
+import { hasHold } from '../custody/incidents.js';
 import { display,stored } from '../observatory/clocks.js';
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1–§5 | docs/DESIGN_GUIDE.md §4.1, §6, §11.3–§12 */
 import {
@@ -70,7 +72,7 @@ export async function warehouseAssets(
   const open = new Set(rooms.filter((w) => w.public).map((w) => w.id));
   const lockSql = lock ? ' FOR UPDATE' : '';
   const { rows: items } = await c.query(
-    `SELECT * FROM planet_items WHERE body_id=$1 ORDER BY item_key,id${lockSql}`, [world.id],
+    `SELECT * FROM available_planet_items WHERE body_id=$1 ORDER BY item_key,id${lockSql}`, [world.id],
   );
   const { rows: ships } = await c.query(
     `SELECT s.*,
@@ -221,6 +223,7 @@ export async function worldLot(
   if (lock) await assertWorldTransferable(c, world.id, nowMs);
   const title = await worldTitle(c, world.id);
   let blocked = titleRestriction(title, nowMs);
+  if(!blocked && await hasHold(c,world.id)) blocked='Resolve all custody receipts before selling this world.';
   if (!blocked && !world.awaiting_founders && !(await c.query(`SELECT 1 FROM bodies
     WHERE owner_id=$1 AND body_type='planet' AND id<>$2 AND NOT awaiting_founders
       AND population>=1-1e-9 AND climate IS DISTINCT FROM 'poison' LIMIT 1`,[seller,world.id])).rowCount) {

@@ -1,4 +1,6 @@
+/** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
 /** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
+import { hitStore } from '../custody/incidents.js';
 import { openingSalvo } from '../observatory/materiel.js';
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §2–5/§9 | docs/FLIGHT.md §14 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §7 */
@@ -241,6 +243,7 @@ export async function onRound(c: pg.PoolClient, event: GameEvent) {
     const structure = ground?.objective?.id === impact.id ? ground.objective : null;
     const object = ship ?? unit ?? structure;
     if (!object) continue;
+    if(structure && impact.damage>0) await hitStore(c,structure.id,when,impact.damage);
     if (impact.hp > 0) {
       if (ship) await damageHull(c, ship.id, impact.hp, when);
       else if (unit) await c.query('UPDATE ground_units SET hp=$2 WHERE id=$1', [impact.id, impact.hp]);

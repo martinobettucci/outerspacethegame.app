@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–9 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 import {
   COLONIZER_ITEM_KEY, GAME_DAY_SECONDS, PROBE, colonizerCost, type ProbeLevel,
@@ -36,7 +37,7 @@ export async function colonyQuote(
   client: pg.PoolClient, bodyId: string, initial?: ResourceBundle,
 ) {
   const { rows: [row] } = await client.query(
-    `SELECT (SELECT count(*)::int FROM planet_items WHERE body_id=$1 AND item_key=$2) AS stored,
+    `SELECT (SELECT count(*)::int FROM available_planet_items WHERE body_id=$1 AND item_key=$2) AS stored,
          EXISTS(SELECT FROM tech_unlocks WHERE body_id=$1 AND node_key='colony_program') AS researched,
          EXISTS(SELECT FROM buildings WHERE body_id=$1 AND key='spaceport' AND status='active') AS port,
          (SELECT free_colonizer_granted FROM bodies WHERE id=$1) AS issued`,

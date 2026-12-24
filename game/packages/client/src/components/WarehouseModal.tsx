@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
 /** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
 import { TicketFooter } from './Machining';
 import type {ItemTicket} from '@atg/shared';
@@ -5,6 +6,7 @@ import type {ItemTicket} from '@atg/shared';
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.7 | docs/MASTER_PLAN.md §W7 | docs/COMBAT.md §6 | docs/DESIGN_GUIDE.md §5 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P0.3 “Icon-first command deck” and §P2 “Warehouse”; docs/GAME_BOOK.md §9; docs/DESIGN_GUIDE.md §6; docs/DESIGN_SYSTEM_APP.md §5.1/§8/§9. */
+import {lazy,Suspense} from 'react';
 import { useMemo, useState } from 'react';
 import { Boxes, Rocket, Trash2, Warehouse, X } from 'lucide-react';
 import { createPortal } from 'react-dom';
@@ -26,7 +28,9 @@ const SLOT_FAMILIES: readonly ItemSlot[] = [
   'accessory',
 ];
 
+const Lane=lazy(()=>import('../custody/WarehouseLane'));
 export function WarehouseModal({
+  lang='en',
   warehouseLevel,
   colony,
   items,
@@ -37,6 +41,7 @@ export function WarehouseModal({
   onDisassemble,
   onClose,
 }: {
+  lang?:'en'|'fr';
   warehouseLevel: number;
   colony?:PlanetDetail['colony'];
   items: { itemKey: string; count: number }[];
@@ -95,10 +100,11 @@ export function WarehouseModal({
 
         <div className="cmd-warehouse-layout">
           <div className="cmd-warehouse-banks">
+           <Suspense fallback={null}><Lane lang={lang} close={onClose}/></Suspense>
             <section className="cmd-deck-bank" aria-label="Fabricated item balance">
               <header>
                 <span><Boxes size={14} aria-hidden /> Fabricated items</span>
-                <strong>{used}/{capacity}</strong>
+                <strong>{used} {lang==='fr'?'disponibles':'available'} / {capacity}</strong>
               </header>
               <div className="cmd-family-banks">
                 {SLOT_FAMILIES.map((family) => {

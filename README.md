@@ -295,6 +295,20 @@ asset leaves the development universe.
  ordinary two-player settlement, pickup, resale lock and relog
  checks remain. No proof flag changes prices, authorizes a surface
  or creates a finished item.
+* To follow two identical physical copies, prepare `gate supply` at
+  `TIME_SCALE=3600` and run `proof/storage.play.ts` at the same rate.
+  It prints two mine plans, keeps one under seal through a sign-in
+  and takes the other aboard a freighter. Let two game days pass.
+  A second run on a fresh setup with `ATG_SMALL_VIEW=1` checks the
+  compact layout. For an older receipt, prepare `commerce custody`
+  and run `proof/pickup.play.ts`, both at `TIME_SCALE=1`. Its private
+  development history puts a visitor with two tons of ore alongside
+  a plan sealed more than sixty real days ago. Both players sign in.
+  The original account selects the recipient and the visitor picks
+  the plan up at the same port. Use `proof/custodyAge.play.ts` on
+  a fresh universe at normal speed to see the date restriction.
+  These trips use the local development registry and require no
+  wallet, external transfer, public payment or test endpoint.
 * For a private, read-only reconciliation of simulated charter grants
   on the same local demonstration database, use
   `pnpm --filter @atg/server exec tsx src/db/measureCampaign.ts grants`.

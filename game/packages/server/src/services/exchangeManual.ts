@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
 import {display} from '../observatory/clocks.js';
 /** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
 import { bargain } from '../observatory/business.js';
@@ -190,7 +191,7 @@ async function settleProposal(
     Object.assign(delta, { [get.key]: -get.tons });
   } else if (get.kind === 'item') {
     const { rowCount } = await c.query(
-      'DELETE FROM planet_items WHERE id=$1 AND body_id=$2 AND item_key=$3', [get.id, world.id, get.key],
+      'DELETE FROM available_planet_items WHERE id=$1 AND body_id=$2 AND item_key=$3', [get.id, world.id, get.key],
     );
     if (!rowCount) unavailable('The displayed gear is no longer here.');
     await display(c,world.id,nowMs)

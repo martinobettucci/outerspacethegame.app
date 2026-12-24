@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
 /** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
 import type pg from 'pg';
 import {
@@ -19,7 +20,7 @@ export async function countedPlans(
   bodyId: string,
 ): Promise<Partial<Record<BuildingKey, number>>> {
   const { rows } = await c.query<{ item_key: string; n: number }>(
-    'SELECT item_key, count(*)::int AS n FROM planet_items WHERE body_id=$1 AND item_key=ANY($2::text[]) GROUP BY item_key',
+    'SELECT item_key, count(*)::int AS n FROM available_planet_items WHERE body_id=$1 AND item_key=ANY($2::text[]) GROUP BY item_key',
     [bodyId, planKeys],
   );
   return Object.fromEntries(rows.map((r) => [GEAR[r.item_key]!.design!, r.n]));
@@ -61,7 +62,7 @@ export async function readPlan(c: pg.PoolClient, id: string, node: TechNodeKey, 
   const { rows } = await c.query(
     `
      DELETE FROM planet_items WHERE id=(
-       SELECT id FROM planet_items
+       SELECT id FROM available_planet_items
        WHERE body_id=$1 AND item_key=$2 ORDER BY created_at,id LIMIT 1 FOR UPDATE
      ) RETURNING id`,
     [id, key],

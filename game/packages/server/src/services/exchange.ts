@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
 /** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
 import { display,stored } from '../observatory/clocks.js';
 import { transition,observe } from '../observatory/journal.js';
@@ -84,7 +85,7 @@ export function createSale(pool: pg.Pool, seller: string, input: CreateSale, now
     const { bond, blocked: _blocked, relistAt: _relist, ...lot } = asset;
     if (lot.kind === 'item') {
       const { rowCount } = await c.query(
-        'DELETE FROM planet_items WHERE id=$1 AND body_id=$2 AND warehouse_id=$3',
+        'DELETE FROM available_planet_items WHERE id=$1 AND body_id=$2 AND warehouse_id=$3',
         [lot.id, port.id, lot.warehouseId],
       );
       if (!rowCount) unavailable('That object has left the display.');

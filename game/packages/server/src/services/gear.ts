@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
 import {authorizePrint} from './plans.js'
 import {resolveCost} from '@atg/shared'
 /** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
@@ -442,7 +443,7 @@ export async function installGear(
       if (!worldId) throw new CommandError('not_available', 'No local workshop.');
       const { rows: taken } = await client.query(
         `DELETE FROM planet_items
-         WHERE id = (SELECT id FROM planet_items
+         WHERE id = (SELECT id FROM available_planet_items
                      WHERE body_id = $1 AND item_key = $2
                      ORDER BY created_at, id LIMIT 1 FOR UPDATE)
          RETURNING id`,
@@ -508,7 +509,7 @@ export async function listPlanetGear(
       throw new CommandError('forbidden', 'Cette planète ne vous appartient pas');
     }
     const { rows: items } = await c.query(
-      `SELECT item_key, count(*)::int AS n FROM planet_items
+      `SELECT item_key, count(*)::int AS n FROM available_planet_items
        WHERE body_id = $1 GROUP BY item_key ORDER BY item_key`,
       [planetId],
     );
@@ -637,7 +638,7 @@ export async function loadItemCargo(
       }
       const { rows: taken } = await client.query(
         `DELETE FROM planet_items
-         WHERE id = (SELECT id FROM planet_items
+         WHERE id = (SELECT id FROM available_planet_items
                      WHERE body_id = $1 AND item_key = $2
                      ORDER BY created_at, id LIMIT 1 FOR UPDATE)
          RETURNING id`,
@@ -879,7 +880,7 @@ export async function disassembleGear(
     }
     const { rows: taken } = await client.query(
       `DELETE FROM planet_items
-       WHERE id = (SELECT id FROM planet_items
+       WHERE id = (SELECT id FROM available_planet_items
                    WHERE body_id = $1 AND item_key = $2
                    ORDER BY created_at LIMIT 1 FOR UPDATE)
        RETURNING id`,

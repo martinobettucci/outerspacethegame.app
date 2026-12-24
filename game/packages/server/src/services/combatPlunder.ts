@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
+import { loseHost } from '../custody/incidents.js';
 import {observe} from '../observatory/journal.js';
 /** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
 import { stored,display } from '../observatory/clocks.js';
@@ -122,6 +124,7 @@ export async function conquer(c: pg.PoolClient, hold: Hold, worldName: string, n
      UNION SELECT owner_id FROM ships WHERE docked_body_id=$1 AND status='warehoused'`,
     [hold.body_id],
   );
+  await loseHost(c,hold.body_id,nowMs,'capture');
   await voidExchangeAtPlanet(c, hold.body_id, nowMs, { nextOwner: hold.owner_id, plunder:true });
   const stock = await plunderStock(c, hold, nowMs);
   const articles = await plunderReserves(c, hold, nowMs);
