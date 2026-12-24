@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3-2 | docs/AUDIO_PLAN.md §3/8–10 | docs/BROADCAST.md §5/7 | docs/BOURSE.md §5/9 | docs/ASSET_PIPELINE.md §10.4/10.7 | docs/MANUAL_PLAN.md §10/10.1 */
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §4–8 | docs/DESIGN_SYSTEM_APP.md §13/14.4 | docs/ASSET_PIPELINE.md §10.4 | docs/DAT.md §14.2 */
 /**
@@ -108,7 +109,7 @@ export type AudioExt = (typeof AUDIO_EXTENSIONS)[number];
 export const AUDIO_BASE_PATH = '/audio';
 
 function sources(
-  family: 'bgm' | 'ambience' | 'select' | 'effects' | 'environment' | 'machine' | 'program',
+  family: 'bgm' | 'ambience' | 'select' | 'effects' | 'environment' | 'machine' | 'program' | RecordedCue['family'],
   id: string,
 ): string[] {
   return AUDIO_EXTENSIONS.map((ext) => `${AUDIO_BASE_PATH}/${family}/${id}.${ext}`);
@@ -201,3 +202,57 @@ export const programSources = (mode: ProgramContext, index: number) => {
   if (!Number.isInteger(index) || index < 0 || index >= PROGRAM_COUNT) throw Error('Unknown passage');
   return sources('program', PROGRAM_REELS[mode] + '-' + (index + 1));
 };
+
+/** One numbered bank per function. Programme passages have an independent count. */
+export const AUDIO_TAKE_COUNT = 3;
+export const RADIO_ACTORS = [...ALL_SELECTABLE_KEYS, 'probe', 'personal'] as const;
+export type RadioActor = (typeof RADIO_ACTORS)[number];
+export const RADIO_KINDS = ['select', 'accept'] as const;
+export type RadioKind = (typeof RADIO_KINDS)[number];
+export const isRadioActor = (s: unknown): s is RadioActor => isActorSound(s) && !isSiteSound(s);
+export const RELAY_IDENTS = { 1: 'elias', 2: 'sable', 3: 'iri' } as const;
+export type NewsChannel = keyof typeof RELAY_IDENTS;
+export const isNewsChannel = (channel: number): channel is NewsChannel =>
+  Number.isInteger(channel) && Object.hasOwn(RELAY_IDENTS, channel);
+
+/** Linear trim before the Effects fader. Gaps follow the audio clock. */
+export const EXCHANGE_CUES = {
+  ticker: { gain: 0.39, gapMs: 650 },
+  bell: { gain: 0.26, gapMs: 1400 },
+  teletype: { gain: 0.36, gapMs: 950 },
+  load: { gain: 0.42, gapMs: 620 },
+  delivery: { gain: 0.42, gapMs: 720 },
+} as const;
+export type ExchangeCue = keyof typeof EXCHANGE_CUES;
+export type RecordedCue =
+  | { family: 'radio'; actor: RadioActor; kind: RadioKind }
+  | { family: 'relay'; channel: NewsChannel }
+  | { family: 'exchange'; effect: ExchangeCue };
+
+/** No names, stories, order payloads or arbitrary path fragments in a URL. */
+export function recordingBank(cue: RecordedCue) {
+  switch (cue.family) {
+    case 'radio':
+      if (isRadioActor(cue.actor) && RADIO_KINDS.includes(cue.kind)) {
+        return { id: cue.actor + '-' + cue.kind, gain: 0.72, gapMs: 120 };
+      }
+      break;
+    case 'relay':
+      if (isNewsChannel(cue.channel)) {
+        return { id: RELAY_IDENTS[cue.channel], gain: 0.63, gapMs: 120 };
+      }
+      break;
+    case 'exchange':
+      if (typeof cue.effect === 'string' && Object.hasOwn(EXCHANGE_CUES, cue.effect)) {
+        return { id: cue.effect, ...EXCHANGE_CUES[cue.effect] };
+      }
+  }
+  throw new RangeError('Unknown recording bank');
+}
+
+export function recordingSources(cue: RecordedCue, index: number) {
+  if (!Number.isInteger(index) || index < 0 || index >= AUDIO_TAKE_COUNT) {
+    throw new RangeError('Unknown recording take');
+  }
+  return sources(cue.family, recordingBank(cue).id + '-' + (index + 1));
+}

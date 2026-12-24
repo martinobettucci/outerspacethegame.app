@@ -6,6 +6,9 @@
   stock et non du recensement suivant. Les derniers habitants ne meurent plus
   un jour avant la date affichée. Une livraison couvrant un jour lève
   l’alarme aussitôt. Une réserve vide n’est plus annoncée stable.
+- **O1.37 · Voix et sons.** Les unités et vaisseaux parlent à la sélection et
+  accusent réception des ordres. Les trois présentateurs annoncent leur
+  station. Sons de la Bourse prêts pour son écran. 126 enregistrements.
 - **O6.31 · Chargement par poste.** La page d’accueil télécharge 280 ko de
   script au lieu de 2 703 ko. Chaque poste arrive à son ouverture. Un poste
   qui ne se charge pas le dit et propose de recharger la passerelle. Le fond

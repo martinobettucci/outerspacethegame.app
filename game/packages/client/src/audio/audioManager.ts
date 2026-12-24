@@ -1,9 +1,11 @@
+/** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3-2 | docs/AUDIO_PLAN.md §3/8–10 | docs/BROADCAST.md §5/7 | docs/BOURSE.md §5/9 | docs/ASSET_PIPELINE.md §10.4/10.7 | docs/MANUAL_PLAN.md §10/10.1 */
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3 | docs/BROADCAST.md §1–§7 | docs/SCHEMA.md §074 | docs/DAT.md §14.5 | docs/DESIGN_SYSTEM_APP.md §14.15/§14.21 | docs/MANUAL_PLAN.md §5/§10.1 | docs/OVERHAUL.md §O6.9 */
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
 import { CueBag } from './cueBag';
 import { ActionState, ListeningDesk } from './listeningDesk';
 import { Score } from './score';
 import { SoundLibrary } from './soundLibrary';
+import { Transmissions } from './transmissions';
 import { ResponseRack } from './responses';
 import type { CueEvent, Mood } from './cueDirector';
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §4–8 | docs/DESIGN_SYSTEM_APP.md §13/14.4 | docs/ASSET_PIPELINE.md §10.4 | docs/DAT.md §14.2 */
@@ -25,6 +27,10 @@ import {
   AUDIO_CROSSFADE_MS,
   AUDIO_PREFS_KEY,
   isActorSound,
+  isNewsChannel,
+  isRadioActor,
+  EXCHANGE_CUES,
+  type ExchangeCue,
   type ActorSound,
   AMBIENCE_MAX_VOICES,
   bgmSources,
@@ -43,6 +49,7 @@ import type { EffectKey } from '@atg/shared';
 import { EffectRack } from './effects';
 
 type AudioContextCtor = typeof AudioContext;
+type TuningCue = 'power' | 'detent' | 'latch' | 'hail';
 
 export interface AudioSnapshot {
   prefs: AudioPrefs;
@@ -88,15 +95,54 @@ export class AudioManager {
   private ctxCtor: AudioContextCtor | null;
   private ctx: AudioContext | null = null;
   private rack: EffectRack | null = null;
-  private tuning?: EffectRack
-  /** Independent of alarms and orders, so a folded receiver can cancel
-   * its own clicks, including a pending decode, without muting the game. */
-  tune(key:'power'|'detent'|'latch'|'hail'|null){
-     if(!key){ this.tuning?.stop();return }
-     if(!this.ctx||!this.buses.sfx||!this.audible('sfx')||this.ctx.currentTime<this.urgentUntil)return
-     this.tuning??=new EffectRack(this.ctx,this.buses.sfx,this.seed)
-     void this.tuning.play(key,.16)
+  private tuning?: EffectRack;
+  private channel: number | null = null;
+  private tuneToken = 0;
+  private transmissions?: Transmissions;
+
+  /** Only a deliberate opening or preset change carries a channel number.
+   * Close, quiet mode and unmount revoke even an in-flight station decode. */
+  tune(key: TuningCue | null, channel?: number) {
+    if (!key || channel !== undefined) {
+      this.tuneToken++;
+      this.tuning?.stop();
+      this.transmissions?.stop('set');
+      this.channel = key ? channel ?? null : null;
+    }
+    if (!key || !this.audible('sfx')) return;
+    if (channel !== undefined && (!this.ctx || this.ctx.state === 'suspended')) {
+      // The receiver captures N before the global gesture handler can see it.
+      const token = this.tuneToken;
+      void this.resume().then(() => {
+        if (token === this.tuneToken) this.playTuning(key, channel);
+      });
+      return;
+    }
+    this.playTuning(key, channel);
   }
+
+  private playTuning(key: TuningCue, channel?: number) {
+    if (
+      !this.ctx || !this.buses.sfx || !this.audible('sfx') ||
+      this.ctx.state !== 'running' || this.ctx.currentTime < this.urgentUntil
+    ) return;
+    this.tuning ??= new EffectRack(this.ctx, this.buses.sfx, this.seed);
+    void this.tuning.play(key, 0.16);
+    if (channel === 4) this.exchange('ticker');
+    else if (channel !== undefined && isNewsChannel(channel)) {
+      void this.transmissions?.play({ family: 'relay', channel });
+    }
+  }
+
+  /** Channel four actions only. Load and delivery require a settled server receipt. */
+  exchange(effect: ExchangeCue) {
+    if (
+      this.channel !== 4 || !Object.hasOwn(EXCHANGE_CUES, effect) ||
+      !this.ctx || !this.audible('sfx') || this.ctx.currentTime < this.urgentUntil
+    ) return;
+    void this.transmissions?.play({ family: 'exchange', effect });
+  }
+
   private master: GainNode | null = null;
   private buses: Partial<Record<Exclude<AudioBus, 'master'>, GainNode>> = {};
 
@@ -112,6 +158,8 @@ export class AudioManager {
   private meterBlock = new Float32Array(2048);
   private duckLanes: GainNode[] = [];
   private duckEnd = 0;
+  private speechEnd = 0;
+  private responseBus?: GainNode;
   private urgentUntil = 0;
   private disposed = false;
   private mood: Mood = 'idle';
@@ -255,8 +303,13 @@ export class AudioManager {
     this.bed = ctx.createGain();
     this.bed.connect(music);
     this.library = new SoundLibrary(ctx);
-    this.responses = new ResponseRack(ctx, this.buses.sfx!, this.library, this.seed, (seconds) =>
+    this.responseBus = ctx.createGain();
+    this.responseBus.connect(this.buses.sfx!);
+    this.responses = new ResponseRack(ctx, this.responseBus, this.library, this.seed, (seconds) =>
       this.duck(seconds, false),
+    );
+    this.transmissions = new Transmissions(ctx, this.buses.sfx!, this.library, this.seed, (seconds) =>
+      this.speaking(seconds),
     );
     this.listener.attach(ctx, this.buses.ambience!, this.library);
     this.score = new Score(ctx, music, this.library, this.seed, (v, s) => {
@@ -267,19 +320,36 @@ export class AudioManager {
     void this.rack.prime();
   }
 
+  /** Keep original mechanical levels until a spoken take actually starts.
+   * Closing the set releases its attenuation even before a long ident ends. */
+  private speaking(seconds: number) {
+    if (!this.ctx || !this.responseBus) return;
+    const gain = this.responseBus.gain;
+    const now = this.ctx.currentTime;
+    this.speechEnd = now + seconds;
+    gain.cancelScheduledValues(now);
+    if (seconds > 0) gain.setTargetAtTime(0.42, now, 0.012);
+    gain.setTargetAtTime(1, this.speechEnd, 0.08);
+    this.duck(0, false);
+  }
+
   private duck(duration: number, urgent: boolean) {
     if (!this.ctx) return;
     const now = this.ctx.currentTime;
     if (urgent) {
       this.responses?.stop();
       this.urgentUntil = now + duration;
+      this.tuneToken++;
+      this.transmissions?.stop();
+      this.duckEnd = this.urgentUntil;
     } else if (now < this.urgentUntil) return;
     this.duckEnd = Math.max(this.duckEnd, now + duration);
+    const end = Math.max(this.duckEnd, this.speechEnd);
     for (const node of this.duckLanes) {
       const gain = node.gain;
       gain.cancelScheduledValues(now);
-      gain.setTargetAtTime(urgent ? 0.3 : 0.63, now, 0.016);
-      gain.setTargetAtTime(1, this.duckEnd, 0.18);
+      if (end > now) gain.setTargetAtTime(urgent ? 0.3 : 0.63, now, 0.016);
+      gain.setTargetAtTime(1, end, 0.18);
     }
   }
   private audible(bus: AudioBus) {
@@ -297,7 +367,10 @@ export class AudioManager {
   }
   setOption(kind: 'responses' | 'lighting', on: boolean) {
     this.prefs[kind] = on;
-    if (!on && kind === 'responses') this.responses?.stop();
+    if (!on && kind === 'responses') {
+      this.responses?.stop();
+      this.transmissions?.stop('radio');
+    }
     this.savePrefs();
     this.emit();
   }
@@ -323,10 +396,17 @@ export class AudioManager {
       return;
     if (kind === 'accept' && !this.prefs.responses) return;
     void this.responses?.play(actor, kind, pan);
+    if (this.prefs.responses && isRadioActor(actor)) {
+      void this.transmissions?.play({ family: 'radio', actor, kind }, pan);
+    }
   }
 
   playEffect(key: EffectKey, pan = 0) {
     if (this.prefs.muted || !this.prefs.master || !this.prefs.sfx) return;
+    if (key === 'survey' || key === 'sovereign') {
+      this.respond(key === 'survey' ? 'probe' : 'personal', 'select', pan);
+      return;
+    }
     if (key === 'reject' || key === 'rupture') this.duck(0.66, true);
     void this.rack?.play(key, pan);
   }
@@ -339,7 +419,9 @@ export class AudioManager {
     this.buses.sfx && (this.buses.sfx.gain.value = this.prefs.sfx);
     if (!this.audible('sfx')) {
       this.rack?.stop();
-      this.tuning?.stop()
+      this.tuneToken++;
+      this.tuning?.stop();
+      this.transmissions?.stop();
       this.responses?.stop();
     }
     this.listener.enable(this.audible('ambience'));
@@ -404,6 +486,8 @@ export class AudioManager {
     this.bgm = context;
     if (!context || context === 'menu') {
       this.action.pulse('reset');
+      this.tune(null);
+      this.transmissions?.stop();
       this.responses?.stop();
     }
     if (context && this.audible('music')) this.startBgm(context);
@@ -507,6 +591,9 @@ export class AudioManager {
     this.library?.dispose();
     this.score?.dispose();
     this.responses?.stop();
+    this.tuneToken++;
+    this.transmissions?.stop();
+    this.responseBus?.disconnect();
     this.tuning?.dispose();
     this.rack?.dispose();
     this.rack = null;

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3-2 | docs/AUDIO_PLAN.md §3/8–10 | docs/BROADCAST.md §5/7 | docs/BOURSE.md §5/9 | docs/ASSET_PIPELINE.md §10.4/10.7 | docs/MANUAL_PLAN.md §10/10.1 */
 /** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
 import {useReducedMotion} from '../access/useReducedMotion';
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3 | docs/BROADCAST.md §1–§7 | docs/SCHEMA.md §074 | docs/DAT.md §14.5 | docs/DESIGN_SYSTEM_APP.md §14.15/§14.21 | docs/MANUAL_PLAN.md §5/§10.1 | docs/OVERHAUL.md §O6.9 */
@@ -119,7 +120,7 @@ export function Relay({ viewer, shortcuts=true }: { viewer: string; shortcuts?:b
     if (open) close();
     else {
       setOpen(true);
-      if (!dial.quiet) manager.tune('power');
+      if (!dial.quiet) manager.tune('power', dial.channel);
     }
   }
   useLayoutEffect(() => {
@@ -368,7 +369,7 @@ function Receiver({
   function channel(n: number) {
     const next = ((n + 2) % 3) + 1;
     lastTune.current = performance.now();
-    if (!dial.quiet) manager.tune('detent');
+    if (!dial.quiet) manager.tune('detent', next);
     if (next === dial.channel) p.page('replay');
     else update({ ...dial, channel: next });
   }
@@ -384,7 +385,7 @@ function Receiver({
   const activity = p.signal === 'connected' && !paused && !!current;
   const toggleSound = () => {
     update({ ...dial, quiet: !dial.quiet });
-    manager.tune(dial.quiet ? 'power' : null);
+    manager.tune(dial.quiet ? 'power' : null, dial.channel);
   };
   return (
     <aside

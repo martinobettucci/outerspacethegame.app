@@ -1,4 +1,7 @@
+/** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3-2 | docs/AUDIO_PLAN.md §3/8–10 | docs/BROADCAST.md §5/7 | docs/BOURSE.md §5/9 | docs/ASSET_PIPELINE.md §10.4/10.7 | docs/MANUAL_PLAN.md §10/10.1 */
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
+import { AUDIO_TAKE_COUNT, recordingBank, recordingSources, type RecordedCue } from '@atg/shared';
+import type { CueBag } from './cueBag';
 import { weldLoop } from './lab/weldLoop';
 /** Constrain decoded seconds, not the size of compressed network responses.
  * Only caller-supplied manifest pairs are loaded; failed pairs retry on a
@@ -18,6 +21,14 @@ export class SoundLibrary {
     private ctx: AudioContext,
     private budget = 56 * 1024 * 1024,
   ) {}
+  /** Draw one take on demand. A codec fallback stays on the same reading. */
+  async readTake(cue: RecordedCue, bag: CueBag) {
+    const { id, gain, gapMs } = recordingBank(cue);
+    const category = cue.family === 'exchange' ? 'button' : 'speech';
+    const pick = bag.pick(cue.family + '/' + id, AUDIO_TAKE_COUNT, category);
+    const buffer = await this.read(recordingSources(cue, pick.index));
+    return buffer && { ...pick, buffer, level: gain * pick.level, gapMs };
+  }
   read(paths: string[]): Promise<AudioBuffer | null> {
     const id = paths[0];
     if (!id || this.shutdown.signal.aborted) return Promise.resolve(null);

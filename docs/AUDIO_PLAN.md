@@ -595,3 +595,21 @@ instrumentation independent of a device being present.
 This delivery includes individual mechanical replies and visible status
 text. Spoken transmissions remain pending. A provider catalogue preview
 failed during casting. No speech recording or substitute was shipped.
+
+## 11. Spoken replies, station idents and Exchange sounds
+
+O1.37. 126 recordings, 252 files, prompts and cuts in AUDIO_TAKES.md.
+
+- Six ground units, nine hulls, the probe link and the Sovereign's helm each
+  have three selection lines and three order lines. Buildings answer with
+  machinery only. A line confirms receipt and never promises a result.
+- One spoken line plays at a time and the latest accepted order wins. The
+  machine sound stays when speech is off or missing. **Order reply** turns
+  speech off.
+- Each presenter names the station on tuning. Closing the set stops the voice.
+- The Exchange has three takes each of ticker, bell, teletype, sealed loading
+  and vault delivery. Loading and delivery play only on a confirmed parcel
+  movement, never on a click.
+- New speech sits between −19.6 and −18.5 LUFS with peaks under −4.8 dBTP.
+  `scripts/checkAudio.mjs` decodes the whole catalogue and fails on a missing
+  pair, a duplicate, a clipped sample or an incomplete family.
