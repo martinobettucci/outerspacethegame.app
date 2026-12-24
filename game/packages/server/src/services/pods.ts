@@ -60,7 +60,7 @@ export async function podEligibility(
     }`,
     [playerId],
   );
-  if (!rows[0]) throw new CommandError('not_found', 'Joueur inconnu');
+  if (!rows[0]) throw new CommandError('not_found', 'Sovereign not found.');
   const eligibleAtMs =
     new Date(rows[0].created_at).getTime() +
     POD_MIN_ACCOUNT_AGE_DAYS * GAME_DAY_SECONDS * 1000;
@@ -86,7 +86,7 @@ export async function podPricing(
   if (!snaps[0]) {
     throw new CommandError(
       'not_available',
-      'Aucun census encore — le premier snapshot arrive avec le tick',
+      'The first census is pending. Try again when it is complete.',
     );
   }
   const takenAt: Date = snaps[0].taken_at;
@@ -137,7 +137,7 @@ export async function openPod(
 ): Promise<OpenedPod> {
   const nowMs = opts.nowMs ?? Date.now();
   if (!ALL_RESOURCE_IDS.includes(input.resource as ResourceId)) {
-    throw new CommandError('not_found', 'Ressource inconnue');
+    throw new CommandError('not_found', 'Unknown resource.');
   }
   const resource = input.resource as ResourceId;
   const client = await pool.connect();
@@ -150,7 +150,7 @@ export async function openPod(
     if (!eligibility.eligible) {
       throw new CommandError(
         'forbidden',
-        `Compte trop jeune : ${eligibility.minAccountAgeDays} jours requis pour recruter`,
+        `Your account must be at least ${eligibility.minAccountAgeDays} days old to recruit.`,
       );
     }
     // Cap quotidien (10/jour [TUNE] — jour de jeu = jour réel, DG §0).
@@ -162,7 +162,7 @@ export async function openPod(
     if (dayCount[0].n >= POD_DAILY_CAP) {
       throw new CommandError(
         'not_available',
-        `Cap quotidien atteint : ${POD_DAILY_CAP} pods/jour`,
+        `You have opened ${POD_DAILY_CAP} pods in the last 24 hours. Try again later.`,
       );
     }
     // Prix courant (census + impact immédiat), lu DANS la transaction.
@@ -175,7 +175,7 @@ export async function openPod(
       [input.planetId, playerId],
     );
     if (!bodies[0]) {
-      throw new CommandError('forbidden', 'Le pod se paie depuis VOTRE monde');
+      throw new CommandError('forbidden', 'Pay for the pod from a settled world you own.');
     }
     await requireWorldService(client,input.planetId,'staff',true);
     const { rows: stockRows } = await client.query(
@@ -198,7 +198,7 @@ export async function openPod(
     if (available + 1e-9 < price) {
       throw new CommandError(
         'insufficient_resources',
-        `Stock insuffisant : ${Math.floor(available)}/${price} T de ${resource}`,
+        `Not enough stock to open a pod (${Math.floor(available)}/${price} T of ${resource}).`,
       );
     }
     await client.query(

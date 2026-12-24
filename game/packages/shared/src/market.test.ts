@@ -37,17 +37,17 @@ describe('validateMarketSlot', () => {
   });
 
   it('ressources inconnues ou identiques : refus', () => {
-    expect(validateMarketSlot({ ...base, give: 'unobtainium' })).toContain('achetée');
-    expect(validateMarketSlot({ ...base, get: 'unobtainium' })).toContain('payée');
-    expect(validateMarketSlot({ ...base, get: 'ore' })).toContain('distinctes');
+    expect(validateMarketSlot({ ...base, give: 'unobtainium' })).toContain('market to buy');
+    expect(validateMarketSlot({ ...base, get: 'unobtainium' })).toContain('market to pay with');
+    expect(validateMarketSlot({ ...base, get: 'ore' })).toContain('two different resources');
   });
 
   it('taux et limites : bornes vérifiées', () => {
-    expect(validateMarketSlot({ ...base, rate: 0 })).toContain('Taux');
-    expect(validateMarketSlot({ ...base, rate: -1 })).toContain('Taux');
-    expect(validateMarketSlot({ ...base, rate: Number.NaN })).toContain('Taux');
-    expect(validateMarketSlot({ ...base, dailyLimitT: -1 })).toContain('quotidienne');
-    expect(validateMarketSlot({ ...base, absoluteLimitT: -1 })).toContain('absolue');
+    expect(validateMarketSlot({ ...base, rate: 0 })).toContain('exchange rate');
+    expect(validateMarketSlot({ ...base, rate: -1 })).toContain('exchange rate');
+    expect(validateMarketSlot({ ...base, rate: Number.NaN })).toContain('exchange rate');
+    expect(validateMarketSlot({ ...base, dailyLimitT: -1 })).toContain('daily limit');
+    expect(validateMarketSlot({ ...base, absoluteLimitT: -1 })).toContain('lifetime limit');
   });
 });
 
@@ -75,11 +75,11 @@ describe('commerce inné du monde marchand (GB §9)', () => {
   it('validation : hors périmètre, paiement inconnu, prix/plancher invalides', () => {
     const ok = { sell: 'water', want: 'ore', price: 2, keepFloorT: 10 };
     expect(validateInnateOffer(ok)).toBeNull();
-    expect(validateInnateOffer({ ...ok, sell: 'ore' })).toContain('innément');
-    expect(validateInnateOffer({ ...ok, want: 'unobtainium' })).toContain('paiement');
-    expect(validateInnateOffer({ ...ok, want: 'water' })).toContain('prix');
-    expect(validateInnateOffer({ ...ok, price: 0 })).toContain('Prix');
-    expect(validateInnateOffer({ ...ok, keepFloorT: -1 })).toContain('Plancher');
+    expect(validateInnateOffer({ ...ok, sell: 'ore' })).toContain('Hospitality offers can sell only');
+    expect(validateInnateOffer({ ...ok, want: 'unobtainium' })).toContain('known payment resource');
+    expect(validateInnateOffer({ ...ok, want: 'water' })).toContain('different resource for payment');
+    expect(validateInnateOffer({ ...ok, price: 0 })).toContain('price greater than zero');
+    expect(validateInnateOffer({ ...ok, keepFloorT: -1 })).toContain('reserve floor');
   });
 
   it('plancher keep-for-self : seul le surplus se vend', () => {

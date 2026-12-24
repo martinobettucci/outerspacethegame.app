@@ -935,8 +935,11 @@ the exact recipe graph and crystal→fuel-cell yields.
   need no adaptation. DESIGN_GUIDE §8.8 specifies the rates and ranges.
 - **Landing permissions settled** in DIPLOMACY §4: self, friends, neighbours or
   everyone, with exclusions, sanctuary and reserved berths.
-- Fuel-type **travel effects** (§22).
-- **Anti-stagnation** beyond depletion — new regions, discovery cycles.
+- **Fuel-type travel effects settled.** Hot engines are quicker, cold engines
+  burn less, gas engines bear stars better. DESIGN_GUIDE §8.3 holds the table.
+- **Anti-stagnation settled.** Each new pilot brings a hidden frontier of one to
+  three bodies. There is no periodic region and no refilled deposit. Scarcity
+  near home is what gives transport its value (BALANCE_LOG Round 25).
 - **Loot-box randomness** source & rarity tables.
 
 **B. Mechanics still conceptual — need concrete rules (or explicit placeholders)

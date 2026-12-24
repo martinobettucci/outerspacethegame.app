@@ -255,7 +255,7 @@ describe('Mobile berth continuity',()=>{
     expect(escort.status).toBe('hovering');
     overflow=escort.id;
     expect((await ship(docked)).fuel_as_of.getTime()).toBe(1000);
-    await expect(assignCrew(pool,owner,overflow,free)).rejects.toThrow(/permanente/);
+    await expect(assignCrew(pool,owner,overflow,free)).rejects.toThrow(/character is already assigned/);
     await pool.query(`UPDATE ships SET survival='{"food":1,"water":1}' WHERE id=$1`,[overflow]);
     await assignCrew(pool,owner,overflow,await recruit());
     await transferFuel(pool,owner,docked,{toShipId:overflow,units:1});

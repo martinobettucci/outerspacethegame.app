@@ -216,7 +216,7 @@ it.each(['source', 'rights'])(
     await lab.order(id, { ...order, checks: [{ kind: 'rights', permission: 'land' }] });
     const waiting = await lab.step(id);
     expect(waiting.phase).toBe('fly');
-    expect(waiting.blocked).toMatch(/Carburant/);
+    expect(waiting.blocked).toMatch(/Not enough fuel/);
     await lab.stock(home, 'fuel_cold', 20);
     if (change === 'source') {
       await lab.row(

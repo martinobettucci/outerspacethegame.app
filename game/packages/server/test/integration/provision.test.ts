@@ -220,7 +220,7 @@ describe('avitaillement (provisionShip)', () => {
 
   it('plein : refusé explicitement', async () => {
     await expect(provisionShip(pool, owner, cargo)).rejects.toThrow(
-      /déjà pleines/,
+      /already fully provisioned/,
     );
   });
 
@@ -254,7 +254,7 @@ describe('avitaillement (provisionShip)', () => {
       [owner, `pv-foreign-${run}`, otherStarter],
     );
     await expect(provisionShip(pool, owner, rows[0]!.id)).rejects.toThrow(
-      /vos mondes seulement/,
+      /provisions at a world you own/,
     );
     await pool.query(`DELETE FROM ships WHERE id = $1`, [rows[0]!.id]);
   });
@@ -265,7 +265,7 @@ describe('avitaillement (provisionShip)', () => {
       [owner],
     );
     await expect(provisionShip(pool, owner, rows[0].id)).rejects.toThrow(
-      /n'embarque pas de vivres/,
+      /cannot carry provisions/,
     );
   });
 
@@ -280,7 +280,7 @@ describe('avitaillement (provisionShip)', () => {
       [owner, `pv-nocrew-${run}`, ownerStarter],
     );
     await expect(provisionShip(pool, owner, rows[0]!.id)).rejects.toThrow(
-      /Aucun équipage/,
+      /no crew aboard/,
     );
     await pool.query(`DELETE FROM ships WHERE id = $1`, [rows[0]!.id]);
   });

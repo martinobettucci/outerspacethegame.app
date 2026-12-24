@@ -251,7 +251,7 @@ describe('Relief and probe production',()=>{
     await expect(relief(probe.id)).rejects.toThrow(/independent/);
     await expect(relief(escort!)).rejects.toThrow(/fuel line/);
     await pool.query('UPDATE ships SET transfer_target_id=NULL WHERE id=$1',[probe.id]);
-    await expect(assignCrew(pool,owner,ship!,escortPilot!,{escortId:escort!,nowMs:now})).rejects.toThrow(/permanente/);
+    await expect(assignCrew(pool,owner,ship!,escortPilot!,{escortId:escort!,nowMs:now})).rejects.toThrow(/character is already assigned/);
     await relief(escort!);
     expect((await one('SELECT bound_host_id FROM npcs WHERE id=$1',[escortPilot])).bound_host_id).toBe(escort);
     expect((await one('SELECT bound_host_id FROM npcs WHERE id=$1',[recruit])).bound_host_id).toBe(ship);

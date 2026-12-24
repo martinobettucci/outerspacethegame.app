@@ -141,7 +141,7 @@ async function payStock(
     if (available + 1e-9 < amount) {
       throw new CommandError(
         'insufficient_resources',
-        `Ressource insuffisante : ${resource} (${available.toFixed(1)}/${amount})`,
+        `Not enough ${resource} in stock (${available.toFixed(1)}/${amount} T).`,
       );
     }
     await client.query(
@@ -166,7 +166,7 @@ export async function fabricateGear(
 ): Promise<{ completesAt: Date }> {
   const timeScale = Math.max(opts.timeScale ?? 1, 1e-9);
   const def = GEAR[itemKey];
-  if (!def) throw new CommandError('not_found', 'Item inconnu');
+  if (!def) throw new CommandError('not_found', 'Unknown item.');
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
@@ -175,9 +175,9 @@ export async function fabricateGear(
        WHERE id = $1 AND body_type = 'planet' FOR UPDATE`,
       [planetId],
     );
-    if (!planet[0]) throw new CommandError('not_found', 'Planète inconnue');
+    if (!planet[0]) throw new CommandError('not_found', 'Planet not found.');
     if (planet[0].owner_id !== playerId) {
-      throw new CommandError('forbidden', 'Cette planète ne vous appartient pas');
+      throw new CommandError('forbidden', 'You do not own this planet.');
     }
     await assertOffSiege(client, planetId);
     await requireWorldService(client,planetId,'production',true);
@@ -198,7 +198,7 @@ export async function fabricateGear(
     if (!host[0]) {
       throw new CommandError(
         'not_available',
-        `Un ${def.fabricator} ACTIF${minLevel > 1 ? ` L${minLevel}+` : ''} est requis pour fabriquer cet item`,
+        `Fabrication requires an active ${def.fabricator}${minLevel > 1 ? ` L${minLevel}+` : ''}.`,
       );
     }
     const { capacity: cap, reserved } = await groundItemSpace(client, planetId);
@@ -283,7 +283,7 @@ export async function fabricateGearAboard(
   const nowMs = opts.nowMs ?? Date.now();
   const timeScale = Math.max(opts.timeScale ?? 1, 1e-9);
   const def = GEAR[itemKey];
-  if (!def) throw new CommandError('not_found', 'Item inconnu');
+  if (!def) throw new CommandError('not_found', 'Unknown item.');
     if(def.design)throw new CommandError('not_available','A planetary spaceport must certify this design.')
   const client = await pool.connect();
   try {
@@ -293,12 +293,12 @@ export async function fabricateGearAboard(
       [crusaderId],
     );
     const ship = rows[0];
-    if (!ship) throw new CommandError('not_found', 'Vaisseau inconnu');
+    if (!ship) throw new CommandError('not_found', 'Ship not found.');
     if (ship.owner_id !== playerId) {
-      throw new CommandError('forbidden', 'Ce vaisseau ne vous obéit pas');
+      throw new CommandError('forbidden', 'You do not command this ship.');
     }
     if (!isCrusader(ship.hull_category, ship.hull_size) || !ship.crusader_infra) {
-      throw new CommandError('not_available', 'Seul un Crusader fabrique à bord');
+      throw new CommandError('not_available', 'Only a Crusader can fabricate items aboard.');
     }
     await assertGearAccess(client, ship);
     if (def.fabricator === 'spaceport') {
@@ -308,7 +308,7 @@ export async function fabricateGearAboard(
     if (!space.available) {
       throw new CommandError(
         'not_available',
-        `Balance d'items de bord pleine (${space.reserved}/${space.capacity})`,
+        `Onboard item storage is full (${space.reserved}/${space.capacity}). Free a slot first.`,
       );
     }
     // ADN complet : aucune gate d'hôte — usinage partiel D'OFFICE.
@@ -350,7 +350,7 @@ export async function installGear(
   const nowMs = opts.nowMs ?? Date.now();
   const timeScale = Math.max(opts.timeScale ?? 1, 1e-9);
   const def = GEAR[itemKey];
-  if (!def) throw new CommandError('not_found', 'Item inconnu');
+  if (!def) throw new CommandError('not_found', 'Unknown item.');
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
@@ -359,14 +359,14 @@ export async function installGear(
       [shipId],
     );
     const ship: Row | undefined = ships[0];
-    if (!ship) throw new CommandError('not_found', 'Vaisseau inconnu');
+    if (!ship) throw new CommandError('not_found', 'Ship not found.');
     if (ship.owner_id !== playerId) {
-      throw new CommandError('forbidden', 'Ce vaisseau ne vous obéit pas');
+      throw new CommandError('forbidden', 'You do not command this ship.');
     }
     await assertGearAccess(client, ship);
     if (def.freightOnly) throw new CommandError('not_available', 'This article can travel only as cargo.');
     if (['probe', 'personal'].includes(ship.hull_category)) {
-      throw new CommandError('not_available', 'Cette coque n\'a pas de slots');
+      throw new CommandError('not_available', 'This hull has no equipment slots.');
     }
     // W8e : une coque AMARRÉE à un Crusader (docks volants) s'équipe à
     // bord — items et coût pris sur la balance/le stock du bord.
@@ -377,7 +377,7 @@ export async function installGear(
     const worldId = await refitWorld(client, ship, playerId, nowMs);
     const hull =
       HULLS[`${ship.hull_category}_${ship.hull_size}` as `${HullCategory}_${HullSize}`];
-    if (!hull) throw new CommandError('not_available', 'Coque inconnue');
+    if (!hull) throw new CommandError('not_available', 'Unknown hull.');
     const accessories: string[] = Array.isArray(ship.accessories)
       ? ship.accessories
       : [];
@@ -385,14 +385,14 @@ export async function installGear(
     // W9c : familles de slots PARTAGÉES — upgrades ET accessoires
     // consomment la capacité de LEUR famille (HULLS.slots).
     if (def.kind === 'accessory' && accessories.includes(itemKey)) {
-      throw new CommandError('not_available', 'Cet accessoire est déjà monté');
+      throw new CommandError('not_available', 'This accessory is already installed.');
     }
     if (def.kind === 'upgrade') {
       const current = upgrades[def.slot as keyof InstalledUpgrades];
       if (current && current >= (def.level ?? 0)) {
         throw new CommandError(
           'not_available',
-          `Un ${def.slot} L${current} est déjà monté (installez un niveau supérieur)`,
+          `This ship already has ${def.slot} L${current}. Choose a higher level.`,
         );
       }
     }
@@ -403,7 +403,7 @@ export async function installGear(
       hull.slots as unknown as Record<string, number>,
     );
     if (!fit.ok) {
-      throw new CommandError('not_available', `Montage refusé : ${fit.reason}`);
+      throw new CommandError('not_available', `Cannot install this item. ${fit.reason}`);
     }
     let itemId: string | null;
     if (hostCrusaderId) {
@@ -414,16 +414,16 @@ export async function installGear(
       );
       const host = hostRows[0];
       if (!host || !isCrusader(host.hull_category, host.hull_size)) {
-        throw new CommandError('not_available', 'L\'hôte n\'est pas un Crusader');
+        throw new CommandError('not_available', 'Dock at a Crusader to install items from its hold.');
       }
       if (host.owner_id !== playerId) {
-        throw new CommandError('forbidden', 'Ce Crusader ne vous obéit pas');
+        throw new CommandError('forbidden', 'You do not command this Crusader.');
       }
       const items = { ...((host.crusader_items ?? {}) as Record<string, number>) };
       if ((items[itemKey] ?? 0) < 1) {
         throw new CommandError(
           'insufficient_resources',
-          'Aucun exemplaire de cet item dans la balance de bord',
+          'No copies of this item aboard the Crusader.',
         );
       }
       items[itemKey]! -= 1;
@@ -433,7 +433,7 @@ export async function installGear(
         if ((stock[resource] ?? 0) + 1e-9 < (amount as number)) {
           throw new CommandError(
             'insufficient_resources',
-            `Stock de bord : ${resource} ${Number(stock[resource] ?? 0).toFixed(1)}/${amount} T`,
+            `Not enough ${resource} aboard the Crusader (${Number(stock[resource] ?? 0).toFixed(1)}/${amount} T).`,
           );
         }
       }
@@ -460,7 +460,7 @@ export async function installGear(
       if (!taken[0]) {
         throw new CommandError(
           'insufficient_resources',
-          'Aucun exemplaire de cet item en stock sur ce monde',
+          'This item is out of stock on this world.',
         );
       }
       itemId = taken[0].id;
@@ -512,9 +512,9 @@ export async function listPlanetGear(
       `SELECT owner_id FROM bodies WHERE id = $1 AND body_type = 'planet'`,
       [planetId],
     );
-    if (!planet[0]) throw new CommandError('not_found', 'Planète inconnue');
+    if (!planet[0]) throw new CommandError('not_found', 'Planet not found.');
     if (planet[0].owner_id !== playerId) {
-      throw new CommandError('forbidden', 'Cette planète ne vous appartient pas');
+      throw new CommandError('forbidden', 'You do not own this planet.');
     }
     const { rows: items } = await c.query(
       `SELECT item_key, count(*)::int AS n FROM available_planet_items
@@ -568,7 +568,7 @@ export async function loadItemCargo(
   itemKey: string,
 ): Promise<{ itemCargo: string[] }> {
   const def = GEAR[itemKey];
-  if (!def) throw new CommandError('not_found', 'Item inconnu');
+  if (!def) throw new CommandError('not_found', 'Unknown item.');
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
@@ -577,12 +577,12 @@ export async function loadItemCargo(
       [shipId],
     );
     const ship: Row | undefined = rows[0];
-    if (!ship) throw new CommandError('not_found', 'Vaisseau inconnu');
+    if (!ship) throw new CommandError('not_found', 'Ship not found.');
     if (ship.owner_id !== playerId) {
-      throw new CommandError('forbidden', 'Ce vaisseau ne vous obéit pas');
+      throw new CommandError('forbidden', 'You do not command this ship.');
     }
     if (['probe', 'personal'].includes(ship.hull_category)) {
-      throw new CommandError('not_available', 'Cette coque n\'a pas de soute');
+      throw new CommandError('not_available', 'This hull has no cargo hold.');
     }
     await assertGearAccess(client, ship);
     if(ship.installing_item)throw new CommandError('not_available','Finish the refit before moving items.');
@@ -593,7 +593,7 @@ export async function loadItemCargo(
     if (!aboardCrusaderId && !(ship.status === 'docked' && ship.docked_body_id)) {
       throw new CommandError(
         'not_available',
-        'Le fret d\'items se charge À QUAI (monde possédé ou Crusader)',
+        'Dock at one of your worlds or a Crusader to load items.',
       );
     }
     const hull =
@@ -611,7 +611,7 @@ export async function loadItemCargo(
     if (used + 1 > capacity) {
       throw new CommandError(
         'not_available',
-        `Conteneurs insuffisants (${used}/${capacity}) — un item occupe un conteneur`,
+        `No free containers (${used}/${capacity} in use). Each item needs one.`,
       );
     }
     const ids = cargoItemIds(ship);
@@ -622,12 +622,12 @@ export async function loadItemCargo(
       );
       const host = hostRows[0];
       if (!host?.crusader_infra || host.owner_id !== playerId) {
-        throw new CommandError('not_available', 'Hôte de bord indisponible');
+        throw new CommandError('not_available', 'The Crusader is unavailable.');
       }
       await assertGearAccess(client, host);
       const items = { ...((host.crusader_items ?? {}) as Record<string, number>) };
       if ((items[itemKey] ?? 0) < 1) {
-        throw new CommandError('insufficient_resources', 'Aucun exemplaire dans la balance de bord');
+        throw new CommandError('insufficient_resources', 'No copies of this item aboard the Crusader.');
       }
       items[itemKey]! -= 1;
       if (items[itemKey]! <= 0) delete items[itemKey];
@@ -642,7 +642,7 @@ export async function loadItemCargo(
         [ship.docked_body_id],
       );
       if (world[0]?.owner_id !== playerId) {
-        throw new CommandError('forbidden', 'Ce monde ne vous appartient pas');
+        throw new CommandError('forbidden', 'You do not own this world.');
       }
       const { rows: taken } = await client.query(
         `DELETE FROM planet_items
@@ -653,7 +653,7 @@ export async function loadItemCargo(
         [ship.docked_body_id, itemKey],
       );
       if (!taken[0]) {
-        throw new CommandError('insufficient_resources', 'Aucun exemplaire de cet item ici');
+        throw new CommandError('insufficient_resources', 'This item is out of stock here.');
       }
       await display(client,ship.docked_body_id,Date.now())
       ids.push(taken[0].id);
@@ -684,7 +684,7 @@ export async function unloadItemCargo(
   itemKey: string,
 ): Promise<{ itemCargo: string[] }> {
   const def = GEAR[itemKey];
-  if (!def) throw new CommandError('not_found', 'Item inconnu');
+  if (!def) throw new CommandError('not_found', 'Unknown item.');
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
@@ -693,14 +693,14 @@ export async function unloadItemCargo(
       [shipId],
     );
     const ship: Row | undefined = rows[0];
-    if (!ship) throw new CommandError('not_found', 'Vaisseau inconnu');
+    if (!ship) throw new CommandError('not_found', 'Ship not found.');
     if (ship.owner_id !== playerId) {
-      throw new CommandError('forbidden', 'Ce vaisseau ne vous obéit pas');
+      throw new CommandError('forbidden', 'You do not command this ship.');
     }
     const itemCargo: string[] = Array.isArray(ship.item_cargo) ? [...ship.item_cargo] : [];
     const at = itemCargo.indexOf(itemKey);
     if (at === -1) {
-      throw new CommandError('insufficient_resources', 'Cet item n\'est pas en soute');
+      throw new CommandError('insufficient_resources', 'This item is not in the hold.');
     }
     await assertGearAccess(client, ship);
     if(ship.installing_item)throw new CommandError('not_available','Finish the refit before moving items.');
@@ -711,7 +711,7 @@ export async function unloadItemCargo(
     if (!aboardCrusaderId && !(ship.status === 'docked' && ship.docked_body_id)) {
       throw new CommandError(
         'not_available',
-        'Le fret d\'items se décharge À QUAI (monde possédé ou Crusader)',
+        'Dock at one of your worlds or a Crusader to unload items.',
       );
     }
     const ids = cargoItemIds(ship);
@@ -723,13 +723,13 @@ export async function unloadItemCargo(
       );
       const host = hostRows[0];
       if (!host?.crusader_infra || host.owner_id !== playerId) {
-        throw new CommandError('not_available', 'Hôte de bord indisponible');
+        throw new CommandError('not_available', 'The Crusader is unavailable.');
       }
       await assertGearAccess(client, host);
       const items = { ...((host.crusader_items ?? {}) as Record<string, number>) };
       const {reserved: stored, capacity: cap} = await carrierItemSpace(client, host);
       if (stored + 1 > cap) {
-        throw new CommandError('not_available', `Balance de bord pleine (${stored}/${cap})`);
+        throw new CommandError('not_available', `Onboard item storage is full (${stored}/${cap}). Free a slot first.`);
       }
       items[itemKey] = (items[itemKey] ?? 0) + 1;
       await client.query(`UPDATE ships SET crusader_items = $2, crusader_item_ids = $3 WHERE id = $1`, [
@@ -741,13 +741,13 @@ export async function unloadItemCargo(
         [ship.docked_body_id],
       );
       if (world[0]?.owner_id !== playerId) {
-        throw new CommandError('forbidden', 'Ce monde ne vous appartient pas');
+        throw new CommandError('forbidden', 'You do not own this world.');
       }
       const {capacity: cap, reserved} = await groundItemSpace(client, ship.docked_body_id);
       if (reserved + 1 > cap) {
         throw new CommandError(
           'not_available',
-          `Balance d'items pleine (${reserved}/${cap}) — un warehouse actif en stocke 50 × niveau`,
+          `Item storage is full (${reserved}/${cap}). Each active warehouse holds 50 items per level.`,
         );
       }
       await client.query(
@@ -786,7 +786,7 @@ export async function uninstallGear(
   const timeScale = Math.max(opts.timeScale ?? 1, 1e-9);
   const def = GEAR[itemKey];
   if (!def || def.kind !== 'accessory') {
-    throw new CommandError('not_found', 'Accessoire inconnu');
+    throw new CommandError('not_found', 'Unknown accessory.');
   }
   const client = await pool.connect();
   try {
@@ -796,9 +796,9 @@ export async function uninstallGear(
       [shipId],
     );
     const ship: Row | undefined = rows[0];
-    if (!ship) throw new CommandError('not_found', 'Vaisseau inconnu');
+    if (!ship) throw new CommandError('not_found', 'Ship not found.');
     if (ship.owner_id !== playerId) {
-      throw new CommandError('forbidden', 'Ce vaisseau ne vous obéit pas');
+      throw new CommandError('forbidden', 'You do not command this ship.');
     }
     await assertGearAccess(client, ship);
     const worldId = await refitWorld(client, ship, playerId, nowMs);
@@ -806,7 +806,7 @@ export async function uninstallGear(
       ? ship.accessories
       : [];
     if (!accessories.includes(itemKey)) {
-      throw new CommandError('not_available', 'Cet accessoire n\'est pas monté');
+      throw new CommandError('not_available', 'This accessory is not installed.');
     }
     if (ship.conversions?.[itemKey] || (itemKey === 'harvest_rig' && ship.harvesting_star_id)
         || (itemKey === 'claim_rig' && ship.claiming_target_id)) {
@@ -869,7 +869,7 @@ export async function disassembleGear(
 ): Promise<{ refunded: Record<string, number> }> {
   const nowMs = opts.nowMs ?? Date.now();
   const def = GEAR[itemKey];
-  if (!def) throw new CommandError('not_found', 'Item inconnu');
+  if (!def) throw new CommandError('not_found', 'Unknown item.');
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
@@ -877,9 +877,9 @@ export async function disassembleGear(
       `SELECT owner_id FROM bodies WHERE id = $1 AND body_type = 'planet' FOR UPDATE`,
       [planetId],
     );
-    if (!planet[0]) throw new CommandError('not_found', 'Planète inconnue');
+    if (!planet[0]) throw new CommandError('not_found', 'Planet not found.');
     if (planet[0].owner_id !== playerId) {
-      throw new CommandError('forbidden', 'Cette planète ne vous appartient pas');
+      throw new CommandError('forbidden', 'You do not own this planet.');
     }
     await assertOffSiege(client, planetId);
     await requireWorldService(client,planetId,'production',true);
@@ -896,7 +896,7 @@ export async function disassembleGear(
       [planetId, itemKey],
     );
     if (!taken[0]) {
-      throw new CommandError('insufficient_resources', 'Aucun exemplaire à désassembler ici');
+      throw new CommandError('insufficient_resources', 'There is no copy of this item here to dismantle.');
     }
     await article(client,nowMs,'scrap:'+taken[0].id,'dismantled',itemKey,1,'recycled')
     await recomputePlanetRates(client, planetId, nowMs);

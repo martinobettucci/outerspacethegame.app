@@ -148,7 +148,7 @@ describe('capacité de dock (L1 = 2 S, cumulatif par niveau)', () => {
     const v3 = await newShip(visitor, 'cargo', 's', hostStarter);
     await expect(landShip(pool, visitor, v3)).rejects.toMatchObject({
       code: 'not_available',
-      message: expect.stringContaining('saturés'),
+      message: expect.stringContaining('No free dock for a size S hull'),
     });
   });
 
@@ -171,7 +171,7 @@ describe('capacité de dock (L1 = 2 S, cumulatif par niveau)', () => {
     const barge = await newShip(visitor, 'civil', 'm', hostStarter);
     await expect(landShip(pool, visitor, barge)).rejects.toMatchObject({
       code: 'not_available',
-      message: expect.stringContaining('Aucun dock M'),
+      message: expect.stringContaining('no dock large enough for a size M hull'),
     });
 
     await pool.query(`UPDATE buildings SET level = 2 WHERE id = $1`, [portId]);
@@ -181,7 +181,7 @@ describe('capacité de dock (L1 = 2 S, cumulatif par niveau)', () => {
     const liner = await newShip(visitor, 'civil', 'l', hostStarter);
     await expect(landShip(pool, visitor, liner)).rejects.toMatchObject({
       code: 'not_available',
-      message: expect.stringContaining('Aucun dock L'),
+      message: expect.stringContaining('no dock large enough for a size L hull'),
     });
   });
 

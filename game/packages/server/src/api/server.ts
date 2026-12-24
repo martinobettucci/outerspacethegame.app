@@ -378,7 +378,7 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
       return reply.status(COMMAND_HTTP[error.code]).send({ error: error.code, message: error.message });
     }
     const status = (error as { statusCode?: number } | null)?.statusCode;
-    if (status === 401) return reply.status(401).send({ error: 'unauthorized', message: 'Non authentifié' });
+    if (status === 401) return reply.status(401).send({ error: 'unauthorized', message: 'Log in to continue.' });
     if (status === 403) return reply.status(403).send({ error: 'forbidden' });
     if (status === 400 || status === 413 || status === 415) {
       return reply.status(status).send({ error: 'invalid_input' });
@@ -410,7 +410,7 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
   const requirePlayer = async (req: FastifyRequest): Promise<SessionPlayer> => {
     const player = await resolveSession(deps.pool, sessionToken(req));
     if (!player) {
-      throw Object.assign(new Error('Non authentifié'), { statusCode: 401 });
+      throw Object.assign(new Error('Log in to continue.'), { statusCode: 401 });
     }
     return player;
   };
@@ -1201,10 +1201,10 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
             [planetId],
           );
           if (!owned[0] || owned[0].owner_id !== player.id) {
-            throw new CommandError('forbidden', 'Cette planète ne vous appartient pas');
+            throw new CommandError('forbidden', 'You do not own this planet.');
           }
           const snap = await recomputePlanetRates(client, planetId, nowMs);
-          if (!snap) throw new CommandError('not_found', 'Planète inconnue');
+          if (!snap) throw new CommandError('not_found', 'Planet not found.');
           if (total === 0) {
             await extinguishPlanet(client, snap, nowMs);
           } else {
@@ -1409,7 +1409,7 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
           [parsed.data.planetId],
         );
         if (!planet[0] || planet[0].owner_id !== player.id) {
-          throw new CommandError('forbidden', 'Monde inconnu ou étranger');
+          throw new CommandError('forbidden', 'Choose a world you own.');
         }
         const { rows } = await deps.pool.query<{ id: string }>(
           `INSERT INTO ships (owner_id, hull_category, hull_size, name, x, y,

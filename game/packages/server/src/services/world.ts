@@ -255,12 +255,12 @@ export async function bodyIntel(
   );
   const body = bodies[0];
   // Corps inconnu ET corps hors scope répondent LA MÊME chose (404).
-  const notFound = new CommandError('not_found', 'Rien de connu à cette adresse');
+  const notFound = new CommandError('not_found', 'No known contact here. Select a visible planet on the chart.');
   if (!body) throw notFound;
   if (body.body_type !== 'planet') {
     throw new CommandError(
       'not_available',
-      "L'intel détaillée ne vise que les planètes (v1)",
+      "Detailed intel is available only for planets.",
     );
   }
 

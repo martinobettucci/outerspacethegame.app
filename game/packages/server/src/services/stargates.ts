@@ -59,9 +59,9 @@ async function lockOwnedShip(
     [shipId],
   );
   const ship = rows[0];
-  if (!ship) throw new CommandError('not_found', 'Vaisseau inconnu');
+  if (!ship) throw new CommandError('not_found', 'Ship not found.');
   if (ship.owner_id !== playerId) {
-    throw new CommandError('forbidden', 'Ce vaisseau ne vous obéit pas');
+    throw new CommandError('forbidden', 'You do not command this ship.');
   }
   return ship;
 }
@@ -77,7 +77,7 @@ export async function buildStargate(
   const nowMs = opts.nowMs ?? Date.now();
   const timeScale = Math.max(opts.timeScale ?? 1, 1e-9);
   if (yardBodyId === destBodyId) {
-    throw new CommandError('not_available', 'Un gate relie DEUX mondes distincts');
+    throw new CommandError('not_available', 'Choose two different worlds for the gate.');
   }
   const client = await pool.connect();
   try {
@@ -92,16 +92,16 @@ export async function buildStargate(
     for (const w of bodies) await requireWorldService(client,w.id,'production',true);
     const origin = bodies.find((b) => b.id === yardBodyId);
     const dest = bodies.find((b) => b.id === destBodyId);
-    if (!origin || !dest) throw new CommandError('not_found', 'Monde inconnu');
+    if (!origin || !dest) throw new CommandError('not_found', 'World not found.');
     for (const b of [origin, dest]) {
       if (b.owner_id !== playerId) {
         throw new CommandError(
           'forbidden',
-          'Les DEUX endpoints doivent être à vous. Pour un gate partagé, envoyez une proposition 50/50.',
+          'You must own both worlds. For a shared gate, send a 50/50 proposal.',
         );
       }
       if (b.config?.annihilated) {
-        throw new CommandError('not_available', 'Ce monde n\'existe plus (cendre)');
+        throw new CommandError('not_available', 'This world has been destroyed. Choose another world.');
       }
     }
     const { rows: yards } = await client.query(
@@ -110,7 +110,7 @@ export async function buildStargate(
       [yardBodyId],
     );
     if (!yards[0]) {
-      throw new CommandError('not_available', 'Un stargate_yard ACTIF est requis ici');
+      throw new CommandError('not_available', 'You need an active stargate yard here.');
     }
     // Doublon d'abord (refus le plus précis), saturation ensuite.
     const { rows: dup } = await client.query(
@@ -120,7 +120,7 @@ export async function buildStargate(
       [yardBodyId, destBodyId],
     );
     if (dup[0]) {
-      throw new CommandError('not_available', 'Un gate existe déjà entre ces mondes');
+      throw new CommandError('not_available', 'A gate already links these worlds.');
     }
     const capacity = yards.reduce((t, y) => t + Number(y.level), 0);
     const { rows: building } = await client.query(
@@ -131,7 +131,7 @@ export async function buildStargate(
     if (Number(building[0].n) >= capacity) {
       throw new CommandError(
         'not_available',
-        `Chantiers de gate saturés (${building[0].n}/${capacity} — 1 par niveau de yard)`,
+        `All gate construction slots are in use (${building[0].n}/${capacity}). Each yard level adds one slot.`,
       );
     }
     await payCost(client, yardBodyId, origin.climate, STARGATE_COST, nowMs);
@@ -169,10 +169,10 @@ export async function setStargateToll(
     input.resource !== null &&
     !ALL_RESOURCE_IDS.includes(input.resource as (typeof ALL_RESOURCE_IDS)[number])
   ) {
-    throw new CommandError('not_available', 'Ressource de péage inconnue');
+    throw new CommandError('not_available', 'Choose a valid toll resource.');
   }
   if (!Number.isFinite(input.amount) || input.amount < 0) {
-    throw new CommandError('not_available', 'Montant de péage invalide');
+    throw new CommandError('not_available', 'Set the toll to zero or more.');
   }
   const client = await pool.connect();
   try {
@@ -185,13 +185,13 @@ export async function setStargateToll(
       `SELECT * FROM stargates WHERE id = $1 FOR UPDATE`,
       [gateId],
     );
-    if (!rows[0]) throw new CommandError('not_found', 'Gate inconnu');
+    if (!rows[0]) throw new CommandError('not_found', 'Gate not found.');
     const { rowCount: endpoint } = await client.query(
       'SELECT 1 FROM bodies WHERE id IN ($1,$2) AND owner_id=$3',
       [rows[0].a_body_id, rows[0].b_body_id, playerId],
     );
     if (!endpoint || rows[0].owner_id !== playerId) {
-      throw new CommandError('forbidden', 'Ce gate ne vous appartient pas');
+      throw new CommandError('forbidden', 'You do not own this gate.');
     }
     await client.query(
       `UPDATE stargates SET toll_resource = $2, toll_amount = $3 WHERE id = $1`,
@@ -252,7 +252,7 @@ export async function gateOnClient(
   );
   const ship = await lockOwnedShip(client, playerId, shipId);
   if (!['docked', 'hovering'].includes(ship.status)) {
-    throw new CommandError('not_available', 'On traverse depuis un endpoint');
+    throw new CommandError('not_available', 'Dock or hover at a gate endpoint before crossing.');
   }
   const at = ship.docked_body_id ?? ship.hover_body_id;
   const { rows: gates } = await client.query(
@@ -260,9 +260,9 @@ export async function gateOnClient(
     [gateId],
   );
   const gate = gates[0];
-  if (!gate) throw new CommandError('not_found', 'Gate inconnu ou en chantier');
+  if (!gate) throw new CommandError('not_found', 'Gate not found or still under construction.');
   if (at !== gate.a_body_id && at !== gate.b_body_id) {
-    throw new CommandError('not_available', 'Cette coque n\'est pas à un endpoint');
+    throw new CommandError('not_available', 'Move this ship to one of the gate\'s endpoints.');
   }
   const entering = at === gate.a_body_id ? 'a_to_b' : 'b_to_a';
   const destId = at === gate.a_body_id ? gate.b_body_id : gate.a_body_id;
@@ -282,7 +282,7 @@ export async function gateOnClient(
   if (ship.hull_category === 'personal' && destination.owner_id !== playerId &&
       !await isPlanetAlly(client, destId, playerId)) {
     throw new CommandError(
-      'forbidden', 'Le vaisseau personnel ne voyage que vers VOS mondes ou ceux de vos alliés.',
+      'forbidden', 'The Sovereign\'s personal ship can travel only to your own or allied worlds.',
     );
   }
   await requirePortMovement(client, ship, nowMs);
@@ -297,7 +297,7 @@ export async function gateOnClient(
   if (nowMs - last < tickMs) {
     throw new CommandError(
       'not_available',
-      'Le gate recharge (1 vaisseau par tick et par direction)',
+      'The gate is recharging. Only one ship can cross in each direction per cycle.',
     );
   }
   // Péage « hard gate » (canon) : non-propriétaires seulement [interp],
@@ -317,7 +317,7 @@ export async function gateOnClient(
     if (held < toll - 1e-9) {
       throw new CommandError(
         'insufficient_resources',
-        `Péage impayable : ${toll} ${gate.toll_resource} exigés (hard gate)`,
+        `Not enough cargo for the toll. Carry ${toll} T of ${gate.toll_resource} in the hold.`,
       );
     }
     await recordTradeTransfer(client, playerId, origin.owner_id, toll, nowMs);
@@ -483,7 +483,7 @@ export async function proposeStargate(
   toBodyId: string,
 ): Promise<{ proposalId: string }> {
   if (fromBodyId === toBodyId) {
-    throw new CommandError('not_available', 'Un gate relie DEUX mondes distincts');
+    throw new CommandError('not_available', 'Choose two different worlds for the gate.');
   }
   const client = await pool.connect();
   try {
@@ -497,21 +497,21 @@ export async function proposeStargate(
     for (const w of bodies) await requireWorldService(client,w.id,'newMarket',true);
     const origin = bodies.find((b) => b.id === fromBodyId);
     const dest = bodies.find((b) => b.id === toBodyId);
-    if (!origin || !dest) throw new CommandError('not_found', 'Monde inconnu');
+    if (!origin || !dest) throw new CommandError('not_found', 'World not found.');
     if (origin.owner_id !== playerId) {
-      throw new CommandError('forbidden', 'Le monde de départ doit être à vous');
+      throw new CommandError('forbidden', 'Choose a starting world you own.');
     }
     if (!dest.owner_id) {
-      throw new CommandError('not_available', 'La cible est un monde sauvage');
+      throw new CommandError('not_available', 'This is a wild world. Choose a world owned by another Sovereign.');
     }
     if (dest.owner_id === playerId) {
       throw new CommandError(
         'not_available',
-        'Vos deux mondes : construisez directement (pas de consentement à demander)',
+        'You own both worlds. Build the gate directly.',
       );
     }
     if (origin.config?.annihilated || dest.config?.annihilated) {
-      throw new CommandError('not_available', 'Un des mondes n\'existe plus');
+      throw new CommandError('not_available', 'One of these worlds has been destroyed.');
     }
     const { rows: yards } = await client.query(
       `SELECT 1 FROM buildings
@@ -519,7 +519,7 @@ export async function proposeStargate(
       [fromBodyId],
     );
     if (!yards[0]) {
-      throw new CommandError('not_available', 'Un stargate_yard ACTIF est requis ici');
+      throw new CommandError('not_available', 'You need an active stargate yard here.');
     }
     const { rows: dupGate } = await client.query(
       `SELECT 1 FROM stargates
@@ -528,7 +528,7 @@ export async function proposeStargate(
       [fromBodyId, toBodyId],
     );
     if (dupGate[0]) {
-      throw new CommandError('not_available', 'Un gate existe déjà entre ces mondes');
+      throw new CommandError('not_available', 'A gate already links these worlds.');
     }
     const { rows: dupProp } = await client.query(
       `SELECT 1 FROM stargate_proposals
@@ -540,7 +540,7 @@ export async function proposeStargate(
     if (dupProp[0]) {
       throw new CommandError(
         'not_available',
-        'Une proposition est déjà ouverte entre ces mondes',
+        'A gate proposal is already open between these worlds.',
       );
     }
     const { rows: created } = await client.query(
@@ -593,7 +593,7 @@ export async function respondStargateProposal(
     );
     const prop = props[0];
     if (!prop || prop.status !== 'open') {
-      throw new CommandError('not_found', 'Proposition close ou inconnue');
+      throw new CommandError('not_found', 'This gate proposal is closed or unavailable.');
     }
     const ids = [prop.from_body_id, prop.to_body_id].sort();
     const { rows: bodies } = await client.query(
@@ -603,7 +603,7 @@ export async function respondStargateProposal(
     const origin = bodies.find((b) => b.id === prop.from_body_id);
     const dest = bodies.find((b) => b.id === prop.to_body_id);
     if (!dest || dest.owner_id !== playerId) {
-      throw new CommandError('forbidden', 'Seul le propriétaire du monde cible répond');
+      throw new CommandError('forbidden', 'Only the owner of the destination world can respond.');
     }
     if (!accept) {
       await client.query(
@@ -618,11 +618,11 @@ export async function respondStargateProposal(
     if (!origin || origin.owner_id !== prop.proposer_id) {
       throw new CommandError(
         'not_available',
-        'Le monde du proposeur a changé de mains — proposition caduque',
+        'The starting world changed hands. This proposal is no longer valid.',
       );
     }
     if (origin.config?.annihilated || dest.config?.annihilated) {
-      throw new CommandError('not_available', 'Un des mondes n\'existe plus');
+      throw new CommandError('not_available', 'One of these worlds has been destroyed.');
     }
     const { rows: yards } = await client.query(
       `SELECT level FROM buildings
@@ -630,7 +630,7 @@ export async function respondStargateProposal(
       [prop.from_body_id],
     );
     if (!yards[0]) {
-      throw new CommandError('not_available', 'Le yard du proposeur n\'est plus actif');
+      throw new CommandError('not_available', 'The stargate yard on the starting world is no longer active.');
     }
     const { rows: dupGate } = await client.query(
       `SELECT 1 FROM stargates
@@ -639,7 +639,7 @@ export async function respondStargateProposal(
       [prop.from_body_id, prop.to_body_id],
     );
     if (dupGate[0]) {
-      throw new CommandError('not_available', 'Un gate existe déjà entre ces mondes');
+      throw new CommandError('not_available', 'A gate already links these worlds.');
     }
     const capacity = yards.reduce((t, y) => t + Number(y.level), 0);
     const { rows: building } = await client.query(
@@ -650,7 +650,7 @@ export async function respondStargateProposal(
     if (Number(building[0].n) >= capacity) {
       throw new CommandError(
         'not_available',
-        'Chantiers du yard proposeur saturés — réessayez plus tard',
+        'The starting world has no free gate construction slots. Try again later.',
       );
     }
     // LES DEUX moitiés, chacune chez soi (cristal résolu par climat).
@@ -698,10 +698,10 @@ export async function cancelStargateProposal(
       [proposalId],
     );
     if (!rows[0] || rows[0].status !== 'open') {
-      throw new CommandError('not_found', 'Proposition close ou inconnue');
+      throw new CommandError('not_found', 'This gate proposal is closed or unavailable.');
     }
     if (rows[0].proposer_id !== playerId) {
-      throw new CommandError('forbidden', 'Cette proposition n\'est pas la vôtre');
+      throw new CommandError('forbidden', 'Only the Sovereign who sent this proposal can cancel it.');
     }
     await client.query(
       `UPDATE stargate_proposals SET status = 'cancelled', resolved_at = now()

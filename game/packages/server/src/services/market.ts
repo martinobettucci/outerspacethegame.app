@@ -133,7 +133,7 @@ export function seedAmmPool(
     await ownWorld(c, bodyId, player);
     const { market, slot, slots } = await lockSlot(c, { bodyId, marketId, slotIndex });
     if (market.level < 2) unavailable('Liquidity pools require a market L2+.');
-    if (isAmmSlot(slot)) unavailable("Slot occupé par un pool AMM — retirez la liquidité d'abord");
+    if (isAmmSlot(slot)) unavailable("An AMM pool occupies this slot. Withdraw the liquidity first.");
     if (slot) unavailable('Close the fixed pair before opening a pool.');
     await registerPool(c, marketId, slotIndex, player);
     slots[slotIndex] = {

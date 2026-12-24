@@ -386,7 +386,7 @@ describe('physical mobile custody', () => {
       id.toUpperCase(),
     );
     expect((await get(id))?.blocked).toBe('busy');
-    await expect(retrieveShip(pool, p.id, id)).rejects.toThrow(/déjà/);
+    await expect(retrieveShip(pool, p.id, id)).rejects.toThrow(/Redeployment is already in progress/);
     await expect(start(hull)).rejects.toThrow();
   });
   it('prevents a stale departure from bypassing the physical lock', async () => {

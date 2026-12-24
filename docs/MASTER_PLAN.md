@@ -179,7 +179,7 @@ le même commit, tests §15, captures §16, docs.
   léger pour le tout-ou-rien ; le Crusader (jamais docké) se répare
   par fab_bay (W9e) ; DG §8.7 et Codex workshop mis à jour ;
   repair.test 7/7. → JOURNAL 2026-07-22
-- [ ] **W9f — TOUR D'ÉQUILIBRAGE des accessoires** (campagne de
+- [x] **W9f — TOUR D'ÉQUILIBRAGE des accessoires** (campagne de
   simulation, BALANCE_LOG — exception sous-agents). PARQUÉS :
   probe_cradle, beacon_transponder, gyro_stabilizers,
   fermentation_vats (motifs au JOURNAL). → JOURNAL 2026-07-22
@@ -203,7 +203,7 @@ le même commit, tests §15, captures §16, docs.
   Codex ⟺ canon (codexBuildings.test) ; preuve API sur un second
   workshop ; seed dev revalidé. Le Codex contextuel était déjà livré
   (V3).
-- [ ] **R3 — Sprites de stock du HUD** → unité O1.34 du BACKLOG.
+- [ ] **R3 — Sprites de stock du HUD** → unité O1.38 du BACKLOG.
 - [x] **R4 — Pop v2, restes** :
   ✔ cas « univers saturé » — SpawnSaturationError typée sur les trois
   branches d'épuisement de gen/spawn.ts → RegistrationError
@@ -233,7 +233,7 @@ le même commit, tests §15, captures §16, docs.
   PAS ordonno-dépendant — régression W1 seed-dépendante, corrigée.)
 - [x] **R6 — Captures §16.** Halo, cercles, panneau des sondes, zoom et
   Codex capturés. Le moteur PixiJS qui bloquait la capture de la fiche de
-  bâtiment n’existe plus. Halo du télescope local → unité O1.34 du BACKLOG.
+  bâtiment n’existe plus. Halo du télescope local → unité O1.38 du BACKLOG.
 - [x] **R7 — Cap des sondes.** Cinq départs de production par pad et par
   jour glissant. Une perte ne rend pas de place (DESIGN_GUIDE §8.1).
 
@@ -242,12 +242,13 @@ le même commit, tests §15, captures §16, docs.
 Issus de GB §27 (P0.4) et des sessions récentes :
 
 - [x] Permissions d'atterrissage → DIPLOMACY §4.
-- [ ] Table des effets de VOYAGE par type de carburant (au-delà de la
-  matrice 1.0) — débloquée par W2, à chiffrer [TUNE].
+- [x] Table des effets de voyage par type de carburant → DESIGN_GUIDE §8.3,
+  valeurs [TUNE], unité O2.29 du BACKLOG.
 - [x] Trous noirs → puits pur, GAME_BOOK §22.
 - [x] Supernova et mondes possédés ou achetés → aucune mitigation,
   GAME_BOOK §22, FLIGHT §16.
-- [ ] Leviers anti-stagnation au-delà de l'épuisement.
+- [x] Leviers anti-stagnation → la frontière née de chaque arrivée suffit,
+  GAME_BOOK §27, BALANCE_LOG Round 25.
 - [x] Usure des routes et portails → aucune, GAME_BOOK §6. Perte d'une
   extrémité, unité O2.24 du BACKLOG.
 - [x] Planètes artificielles → ARTIFICIAL_WORLDS §§2–3, valeurs [TUNE].

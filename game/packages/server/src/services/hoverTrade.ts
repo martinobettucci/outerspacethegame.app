@@ -30,7 +30,7 @@ export function setAutoTrade(
     if (rules.some((r) => !isExchangeResource(r.resource))) unavailable('Choose a known resource.');
     const { rows: [ship] } = await c.query('SELECT * FROM ships WHERE id=$1 FOR UPDATE', [shipId]);
     if (!ship) missing('Unknown ship.');
-    if (ship.owner_id !== player) forbidden('Ce vaisseau ne vous obéit pas');
+    if (ship.owner_id !== player) forbidden('You do not command this ship.');
     await assertShipUnlisted(c, ship.id);
     if (rules.length && (await c.query('SELECT 1 FROM ship_programmes WHERE ship_id=$1',[ship.id])).rowCount)
       unavailable('Stop this flight programme before arming another automatic buyer.');

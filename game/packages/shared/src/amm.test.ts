@@ -27,12 +27,12 @@ describe('ammSpot & seed (le ratio du dépôt EST le prix)', () => {
   it('validation : ressources, paire distincte, réserves ≥ 1 T', () => {
     const base = { x: 'ore', y: 'water', depositX: 100, depositY: 50 };
     expect(validateAmmSeed(base, isRes)).toBeNull();
-    expect(validateAmmSeed({ ...base, x: 'unobtainium' }, isRes)).toMatch(/inconnue/);
-    expect(validateAmmSeed({ ...base, y: 'ore' }, isRes)).toMatch(/distinctes/);
-    expect(validateAmmSeed({ ...base, depositX: 0.5 }, isRes)).toMatch(/insuffisante/);
+    expect(validateAmmSeed({ ...base, x: 'unobtainium' }, isRes)).toMatch(/Unknown resource/);
+    expect(validateAmmSeed({ ...base, y: 'ore' }, isRes)).toMatch(/two different resources/);
+    expect(validateAmmSeed({ ...base, depositX: 0.5 }, isRes)).toMatch(/Deposit x must be at least/);
     expect(
       validateAmmSeed({ ...base, depositY: Number.NaN }, isRes),
-    ).toMatch(/insuffisante/);
+    ).toMatch(/Deposit y must be at least/);
   });
 });
 
@@ -76,9 +76,9 @@ describe('ammQuote — produit constant avec frais sur la jambe d\'entrée', () 
   });
 
   it('garde-fous : pool vide ou quantité invalide', () => {
-    expect(() => ammQuote(0, 50, 1, 25, 25)).toThrow(/seedé/);
-    expect(() => ammQuote(100, 50, 0, 25, 25)).toThrow(/invalide/);
-    expect(() => ammQuote(100, 50, -3, 25, 25)).toThrow(/invalide/);
+    expect(() => ammQuote(0, 50, 1, 25, 25)).toThrow(/Seed the pool/);
+    expect(() => ammQuote(100, 50, 0, 25, 25)).toThrow(/amount greater than zero/);
+    expect(() => ammQuote(100, 50, -3, 25, 25)).toThrow(/amount greater than zero/);
   });
 });
 

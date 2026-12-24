@@ -41,9 +41,9 @@ async function lockOwnedShip(
     [shipId],
   );
   const ship = rows[0];
-  if (!ship) throw new CommandError('not_found', 'Vaisseau inconnu');
+  if (!ship) throw new CommandError('not_found', 'Ship not found.');
   if (ship.owner_id !== playerId) {
-    throw new CommandError('forbidden', 'Ce vaisseau ne vous obéit pas');
+    throw new CommandError('forbidden', 'You do not command this ship.');
   }
   return ship;
 }
@@ -121,36 +121,36 @@ export async function startHarvest(
     await client.query('BEGIN');
     const ship = await lockOwnedShip(client, playerId, shipId);
     if (!ship.harvest_rig) {
-      throw new CommandError('not_available', 'Aucun harvest rig sur cette coque');
+      throw new CommandError('not_available', 'Fit a harvest rig on this ship first.');
     }
     if (ship.status !== 'idle') {
       throw new CommandError(
         'not_available',
-        'La récolte se fait immobile dans le vide (statut idle)',
+        'Stop in open space to harvest starlight.',
       );
     }
     if(ship.follow_ship_id||ship.transfer_target_id||(
       await client.query('SELECT 1 FROM ships WHERE transfer_target_id=$1 LIMIT 1',[ship.id])
     ).rowCount)throw new CommandError('not_available','Disconnect the fuel line first.');
     if (ship.harvesting_star_id) {
-      throw new CommandError('not_available', 'Récolte déjà en cours');
+      throw new CommandError('not_available', 'This ship is already harvesting starlight.');
     }
     const { rows: stars } = await client.query(
       `SELECT * FROM bodies WHERE id = $1 AND body_type = 'star' FOR UPDATE`,
       [starId],
     );
     const star = stars[0];
-    if (!star) throw new CommandError('not_found', 'Étoile inconnue');
+    if (!star) throw new CommandError('not_found', 'Star not found.');
     const d = Math.hypot(ship.x - star.x, ship.y - star.y);
     const yieldPerDay = harvestYieldPerDay(d);
     if (yieldPerDay <= 0) {
-      throw new CommandError('not_available', 'Trop loin (portée du rig : 8 pc)');
+      throw new CommandError('not_available', 'The star is out of range. Move closer than 8 pc to harvest.');
     }
     const { type, units } = evalShipFuel(ship, nowMs);
     if (star.star_fuel_type !== type) {
       throw new CommandError(
         'not_available',
-        `Réservoir ${type} — cette étoile distribue du ${star.star_fuel_type} (mono-type v1)`,
+        `This tank takes ${type} fuel. The star supplies ${star.star_fuel_type} fuel.`,
       );
     }
     const netPerDay =
@@ -158,17 +158,17 @@ export async function startHarvest(
     if (netPerDay <= 0) {
       throw new CommandError(
         'not_available',
-        'Rendement insuffisant à cette distance (l\'entretien mange tout)',
+        'The ship would burn all the fuel it collects. Move closer to the star.',
       );
     }
     const tankU = shipTankU(ship);
     if (units >= tankU - 1e-9) {
-      throw new CommandError('not_available', 'Réservoir déjà plein');
+      throw new CommandError('not_available', 'The fuel tank is already full.');
     }
     if (evalStarFuel(star, nowMs) <= 0) {
       // Étoile à sec sans supernova encore tirée : rien à pomper (le bord
       // arrive) — refus neutre, JAMAIS de jauge (canon).
-      throw new CommandError('not_available', 'Le gréement ne remonte rien ici');
+      throw new CommandError('not_available', 'The rig is collecting no fuel here. Try another star.');
     }
     // Coque : taux NET positif + bord harvest_full au réservoir plein.
     await client.query(
@@ -223,7 +223,7 @@ export async function stopHarvest(
     await client.query('BEGIN');
     const ship = await lockOwnedShip(client, playerId, shipId);
     if (!ship.harvesting_star_id) {
-      throw new CommandError('not_available', 'Aucune récolte en cours');
+      throw new CommandError('not_available', 'This ship is not harvesting starlight.');
     }
     await releaseHarvest(client, ship, nowMs);
     await client.query('COMMIT');
@@ -320,7 +320,7 @@ export async function setStarStockForTest(
       `SELECT * FROM bodies WHERE id = $1 AND body_type = 'star' FOR UPDATE`,
       [starId],
     );
-    if (!rows[0]) throw new CommandError('not_found', 'Étoile inconnue');
+    if (!rows[0]) throw new CommandError('not_found', 'Star not found.');
     await client.query(
       `UPDATE bodies SET star_fuel_stock = $2,
           star_fuel_as_of = to_timestamp($3 / 1000.0)

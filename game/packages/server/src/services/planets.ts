@@ -282,15 +282,15 @@ export async function planetDetail(
       [bodyId],
     );
     const body = rows[0];
-    if (!body) throw new CommandError('not_found', 'Planète inconnue');
+    if (!body) throw new CommandError('not_found', 'Planet not found.');
     // Autorisation : le détail complet est réservé au propriétaire (le
     // niveau d'intel télescope pour les tiers arrive en P3).
     if (body.owner_id !== playerId) {
-      throw new CommandError('forbidden', 'Cette planète ne vous appartient pas');
+      throw new CommandError('forbidden', 'You do not own this planet.');
     }
 
     const snap = await loadProductionSnapshot(client, bodyId, nowMs);
-    if (!snap) throw new CommandError('not_found', 'Planète inconnue');
+    if (!snap) throw new CommandError('not_found', 'Planet not found.');
     const {rows:[seal]}=await client.query(
       "SELECT id,phase,ordered_ms,due_ms,sealed_ms FROM custody_receipts WHERE subject_id=$1 AND owner_id=$2 AND kind='world' AND phase IN ('packing','sealed')",
       [bodyId,playerId])
@@ -671,7 +671,7 @@ export async function payCost(
     if (current < amount) {
       throw new CommandError(
         'insufficient_resources',
-        `Ressource insuffisante : ${resource} (${Math.floor(current)}/${amount})`,
+        `Not enough ${resource} in stock (${Math.floor(current)}/${amount} T).`,
       );
     }
     await client.query(
@@ -705,9 +705,9 @@ export async function loadOwnedPlanet(
      WHERE id = $1 AND body_type = 'planet' FOR UPDATE`,
     [bodyId],
   );
-  if (!rows[0]) throw new CommandError('not_found', 'Planète inconnue');
+  if (!rows[0]) throw new CommandError('not_found', 'Planet not found.');
   if (rows[0].owner_id !== playerId) {
-    throw new CommandError('forbidden', 'Cette planète ne vous appartient pas');
+    throw new CommandError('forbidden', 'You do not own this planet.');
   }
   await requireWorldService(client,bodyId,'production',true);
   if (rows[0].awaiting_founders) throw new CommandError('not_available', 'First disembark the founding residents aboard a Civil transport.');
@@ -851,7 +851,7 @@ async function settleResearch(
   pool:pg.Pool,playerId:string,bodyId:string,nodeKey:TechNodeKey,clock?:number,offer?:Delivery,fromPlan=false,
 ): Promise<{unlocked:boolean}> {
   const node = TECH_NODES[nodeKey];
-  if (!node) throw new CommandError('not_found', `Nœud inconnu : ${nodeKey}`);
+  if (!node) throw new CommandError('not_found', `Unknown technology (${nodeKey}).`);
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
@@ -864,7 +864,7 @@ async function settleResearch(
     if (!availability.available.has(nodeKey)) {
       throw new CommandError(
         'not_available',
-        "Ce nœud n'existe pas dans l'ADN tech de cette planète",
+        "This technology is missing from this planet's tech DNA.",
       );
     }
     const { rows: unlocked } = await client.query(
@@ -873,18 +873,18 @@ async function settleResearch(
     );
     const unlockedSet = new Set(unlocked.map((r) => r.node_key));
     if (unlockedSet.has(nodeKey)) {
-      throw new CommandError('already_unlocked', 'Nœud déjà déverrouillé');
+      throw new CommandError('already_unlocked', 'This technology is already unlocked.');
     }
     for (const p of node.prerequisites) {
       if (!unlockedSet.has(p)) {
-        throw new CommandError('prereq_missing', `Prérequis manquant : ${p}`);
+        throw new CommandError('prereq_missing', `Unlock ${p} first.`);
       }
     }
     const archetypes = await governingArchetypes(client, bodyId, playerId);
     if (!effectiveMask(archetypes).has(nodeKey)) {
       throw new CommandError(
         'mask_denied',
-        'Le masque de gouvernance de cette planète interdit ce nœud',
+        'This planet\'s governance mask blocks that technology.',
       );
     }
     const discount = await localResearchPrice(client, bodyId, archetypes);
@@ -933,21 +933,21 @@ async function validateRecipe(
   const def = BUILDINGS[buildingKey];
   if (!def.batchesPerDayByLevel) {
     if (recipe) {
-      throw new CommandError('recipe_invalid', 'Ce bâtiment ne prend pas de recette');
+      throw new CommandError('recipe_invalid', 'This building does not use a recipe.');
     }
     return null;
   }
   if (!recipe) {
     throw new CommandError(
       'recipe_invalid',
-      'Une industrie mint exactement une chose : choisir la recette à la construction (canon GB §9)',
+      'Choose a single recipe for this facility before building it.',
     );
   }
   if (recipe.startsWith('extract:')) {
     if ((await client.query("SELECT FROM bodies WHERE id=$1 AND config @> '{\"artificial\":true}'",[bodyId])).rowCount)
       throw new CommandError('recipe_invalid','No deposits or trace extraction on an artificial world.');
     if (buildingKey !== 'mine' && buildingKey !== 'crystal_extractor') {
-      throw new CommandError('recipe_invalid', 'Seuls mine et crystal_extractor extraient');
+      throw new CommandError('recipe_invalid', 'Only mines and crystal extractors can extract resources.');
     }
     const resource = recipe.slice('extract:'.length) as ResourceId;
     const isBasic = (BASIC_RESOURCES as readonly string[]).includes(resource);
@@ -955,10 +955,10 @@ async function validateRecipe(
       resource as (typeof CLIMATE_CRYSTAL)[Climate],
     );
     if (buildingKey === 'mine' && !isBasic) {
-      throw new CommandError('recipe_invalid', 'Une mine extrait un matériau de base');
+      throw new CommandError('recipe_invalid', 'Choose a basic resource for the mine.');
     }
     if (buildingKey === 'crystal_extractor' && !isCrystal) {
-      throw new CommandError('recipe_invalid', 'Un extracteur de cristal extrait un cristal');
+      throw new CommandError('recipe_invalid', 'Choose a crystal for the crystal extractor.');
     }
     const { rows: dep } = await client.query(
       'SELECT amount_t FROM deposits WHERE body_id = $1 AND resource = $2',
@@ -967,7 +967,7 @@ async function validateRecipe(
     if (buildingKey === 'crystal_extractor' && !dep[0]) {
       throw new CommandError(
         'recipe_invalid',
-        'Aucun gisement de ce cristal ici (les cristaux ne se minent pas en trace)',
+        'No deposit of this crystal here. Crystals cannot be mined in trace amounts.',
       );
     }
     if (dep[0]) {
@@ -981,7 +981,7 @@ async function validateRecipe(
       if (taken[0]) {
         throw new CommandError(
           'deposit_taken',
-          'Ce gisement a déjà son extracteur (max 1 par gisement)',
+          'This deposit already has an extractor. Choose another deposit.',
         );
       }
     }
@@ -989,7 +989,7 @@ async function validateRecipe(
   }
   const r = RECIPES[recipe as RecipeId];
   if (!r || r.extraction || !r.buildings.includes(buildingKey)) {
-    throw new CommandError('recipe_invalid', `Recette invalide pour ${buildingKey}`);
+    throw new CommandError('recipe_invalid', `Choose a valid recipe for ${buildingKey}.`);
   }
   return recipe;
 }
@@ -1006,7 +1006,7 @@ export async function placeBuilding(
   const nowMs = opts.nowMs ?? Date.now();
   const timeScale = opts.timeScale ?? 1;
   const def = BUILDINGS[buildingKey];
-  if (!def) throw new CommandError('not_found', `Bâtiment inconnu : ${buildingKey}`);
+  if (!def) throw new CommandError('not_found', `Unknown building (${buildingKey}).`);
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
@@ -1014,7 +1014,7 @@ export async function placeBuilding(
     if (planet.tiles === 0) {
       throw new CommandError(
         'unbuildable',
-        'Monde toxique : aucune tuile constructible (canon GB §3)',
+        'Poison worlds have no buildable tiles.',
       );
     }
     const { rows: unlocked } = await client.query(
@@ -1022,11 +1022,11 @@ export async function placeBuilding(
       [bodyId, buildingKey],
     );
     if (!unlocked[0]) {
-      throw new CommandError('not_unlocked', 'Carte non déverrouillée sur cette planète');
+      throw new CommandError('not_unlocked', 'Unlock this construction card on this planet first.');
     }
     const archetypes = await governingArchetypes(client, bodyId, playerId);
     if (!effectiveMask(archetypes).has(buildingKey)) {
-      throw new CommandError('mask_denied', 'Masque de gouvernance : construction interdite');
+      throw new CommandError('mask_denied', 'This planet\'s governance mask blocks this building.');
     }
     // Le plafond est indépendant de la tuile proposée et constitue le refus
     // le plus fort : une UI doit pouvoir annoncer « max 1 » même sur un monde
@@ -1037,7 +1037,7 @@ export async function placeBuilding(
         [bodyId, buildingKey],
       );
       if (count[0].n >= def.maxInstances) {
-        throw new CommandError('max_instances', `Maximum ${def.maxInstances} instances`);
+        throw new CommandError('max_instances', `Building limit reached (${def.maxInstances} on this planet).`);
       }
     }
     if (def.usesTile) {
@@ -1047,15 +1047,15 @@ export async function placeBuilding(
         tileIndex < 0 ||
         tileIndex >= planet.tiles
       ) {
-        throw new CommandError('tile_invalid', 'Tuile invalide');
+        throw new CommandError('tile_invalid', 'Choose a valid tile on this planet.');
       }
       const { rows: taken } = await client.query(
         'SELECT 1 FROM buildings WHERE body_id = $1 AND tile_index = $2',
         [bodyId, tileIndex],
       );
-      if (taken[0]) throw new CommandError('tile_taken', 'Tuile déjà occupée');
+      if (taken[0]) throw new CommandError('tile_taken', 'This tile is occupied. Choose a free tile.');
     } else if (tileIndex !== null) {
-      throw new CommandError('tile_invalid', 'Ce bâtiment est une infrastructure sans tuile');
+      throw new CommandError('tile_invalid', 'Build this infrastructure without selecting a tile.');
     }
     const recipe = await validateRecipe(client, bodyId, buildingKey, opts.recipe ?? null);
 
@@ -1168,29 +1168,29 @@ export async function retoolBuilding(
     );
     const b = rows[0];
     if (b?.repair_due_at) throw new CommandError('not_available', 'Repairs are in progress.');
-    if (!b) throw new CommandError('not_found', 'Bâtiment inconnu');
+    if (!b) throw new CommandError('not_found', 'Building not found.');
     const def = BUILDINGS[b.key as BuildingKey];
     // W2 : le CHANTIER NAVAL s'outille pour un type moteur via le même
     // patron (recipe `engine_<type>`, retool 24 h, instantané
     // toute-Industrialist) — recipe NULL = accordé à l'étoile natale.
     const isYard = b.key === 'shipyard';
     if (!def?.batchesPerDayByLevel && !isYard) {
-      throw new CommandError('not_available', 'Seule une industrie se rééquipe');
+      throw new CommandError('not_available', 'Only production buildings and shipyards can be retooled.');
     }
     if (b.status !== 'active') {
       throw new CommandError(
         'not_available',
-        'Le bâtiment doit être actif pour se rééquiper',
+        'Wait until this building is active before retooling it.',
       );
     }
     if (b.recipe === recipe) {
-      throw new CommandError('recipe_invalid', 'Cette recette est déjà montée');
+      throw new CommandError('recipe_invalid', 'This building already uses that recipe.');
     }
     if (isYard) {
       if (!recipeEngine(recipe)) {
         throw new CommandError(
           'recipe_invalid',
-          'Outillage chantier inconnu (engine_cold | engine_hot | engine_gas)',
+          'Choose cold, hot or gas engine tooling for the shipyard.',
         );
       }
     } else {
@@ -1264,18 +1264,18 @@ export async function setBuildingSettings(
        WHERE id = $1 AND body_id = $2 FOR UPDATE`,
       [buildingId, bodyId],
     );
-    if (!rows[0]) throw new CommandError('not_found', 'Bâtiment inconnu');
+    if (!rows[0]) throw new CommandError('not_found', 'Building not found.');
 
     // Same four admission policies here and in the Comms access dossier.
     if (settings.landing !== undefined) {
       if (rows[0].key !== 'spaceport') {
         throw new CommandError(
           'not_available',
-          'La politique d\'atterrissage se règle sur un spaceport',
+          'Set the landing policy at a spaceport.',
         );
       }
       if (!LANDING_MODES.includes(settings.landing as LandingMode)) {
-        throw new CommandError('workforce_invalid', 'Politique inconnue');
+        throw new CommandError('workforce_invalid', 'Choose a valid landing policy.');
       }
       await client.query(
         `UPDATE buildings
@@ -1291,11 +1291,11 @@ export async function setBuildingSettings(
       if (rows[0].key !== 'warehouse') {
         throw new CommandError(
           'not_available',
-          'La visibilité se règle sur un warehouse',
+          'Set storage visibility at a warehouse.',
         );
       }
       if (!['public', 'private'].includes(settings.visibility)) {
-        throw new CommandError('workforce_invalid', 'Visibilité inconnue');
+        throw new CommandError('workforce_invalid', 'Choose Private or Public for warehouse visibility.');
       }
       await assertUnreservedStore(client,buildingId);
       if (settings.visibility === 'private') await assertWarehouseClosable(client, buildingId);
@@ -1312,7 +1312,7 @@ export async function setBuildingSettings(
       if (rows[0].key !== 'spaceport') {
         throw new CommandError(
           'not_available',
-          'Le séjour au sol se règle sur un spaceport',
+          'Set the visitor stay limit at a spaceport.',
         );
       }
       if (
@@ -1322,7 +1322,7 @@ export async function setBuildingSettings(
       ) {
         throw new CommandError(
           'workforce_invalid',
-          `Séjour au sol invalide (${DOCK_DWELL_HOURS_MIN}–${DOCK_DWELL_HOURS_MAX} h)`,
+          `Set a stay of ${DOCK_DWELL_HOURS_MIN}–${DOCK_DWELL_HOURS_MAX} game hours. Use whole hours.`,
         );
       }
       await client.query(
@@ -1338,7 +1338,7 @@ export async function setBuildingSettings(
       if (rows[0].key !== 'spaceport') {
         throw new CommandError(
           'not_available',
-          'Les docks réservés se règlent sur un spaceport',
+          'Reserve docks at a spaceport.',
         );
       }
       if (
@@ -1349,7 +1349,7 @@ export async function setBuildingSettings(
       ) {
         throw new CommandError(
           'workforce_invalid',
-          `Docks réservés invalides (0–${DOCK_RESERVED_SELF_MAX})`,
+          `Reserve 0–${DOCK_RESERVED_SELF_MAX} docks for your fleet. Leave room for allied reservations.`,
         );
       }
       await client.query(
@@ -1369,7 +1369,7 @@ export async function setBuildingSettings(
       runPct < 0 ||
       runPct > 100
     ) {
-      throw new CommandError('workforce_invalid', 'Réglages invalides');
+      throw new CommandError('workforce_invalid', 'Use whole numbers. Set workers to zero or more and production to 0–100%.');
     }
     const { rows: wf } = await client.query(
       `SELECT COALESCE(sum(workforce), 0)::int AS assigned FROM buildings
@@ -1512,19 +1512,19 @@ export async function levelUpBuilding(
        WHERE id = $1 AND body_id = $2 FOR UPDATE`,
       [buildingId, bodyId],
     );
-    if (!rows[0]) throw new CommandError('not_found', 'Bâtiment inconnu');
+    if (!rows[0]) throw new CommandError('not_found', 'Building not found.');
     const nowMs = opts.nowMs ?? Date.now();
     if(rows[0].key==='terraformer')await settleClimate(client,bodyId,nowMs);
     if (rows[0].repair_due_at) throw new CommandError('not_available', 'Repairs are in progress.');
     if (rows[0].status !== 'active') {
-      throw new CommandError('not_available', 'Le bâtiment doit être actif pour monter de niveau');
+      throw new CommandError('not_available', 'Wait until this building is active before upgrading it.');
     }
     const key = rows[0].key as BuildingKey;
     if (key === 'warehouse') await assertUnreservedStore(client, buildingId);
     const def = BUILDINGS[key];
     const level = rows[0].level as number;
     if (level >= 3) {
-      throw new CommandError('max_level', 'Niveau maximal atteint (3)');
+      throw new CommandError('max_level', 'This building is already at the maximum level (3).');
     }
     const targetLevel = level + 1;
     // Plafond de profondeur roulé par le seed (GB §18) — §2.2b : richesse
@@ -1538,7 +1538,7 @@ export async function levelUpBuilding(
     if (targetLevel > cap) {
       throw new CommandError(
         'max_level',
-        `L'ADN tech de ce monde plafonne ${key} au niveau ${cap}`,
+        `This world's tech DNA limits ${key} to level ${cap}.`,
       );
     }
     // Politique de niveau (ex. market L2+ Mercantile) : intersection —
@@ -1549,7 +1549,7 @@ export async function levelUpBuilding(
       if (archetypes.length === 0 || !archetypes.every((a) => a === required)) {
         throw new CommandError(
           'mask_denied',
-          `Le niveau ${targetLevel} de ${key} exige une gouvernance ${required}`,
+          `Level ${targetLevel} of ${key} requires ${required} governance.`,
         );
       }
     }
@@ -1625,12 +1625,12 @@ export async function demolishBuilding(
        WHERE id = $1 AND body_id = $2 FOR UPDATE`,
       [buildingId, bodyId],
     );
-    if (!rows[0]) throw new CommandError('not_found', 'Bâtiment inconnu');
+    if (!rows[0]) throw new CommandError('not_found', 'Building not found.');
     const nowMs = opts.nowMs ?? Date.now();
     if(rows[0].key==='terraformer')await settleClimate(client,bodyId,nowMs);
     if (rows[0].repair_due_at) throw new CommandError('not_available', 'Repairs are in progress.');
     if (rows[0].status === 'demolishing') {
-      throw new CommandError('not_available', 'Démolition déjà en cours');
+      throw new CommandError('not_available', 'Demolition is already in progress.');
     }
     const def = BUILDINGS[rows[0].key as BuildingKey];
     await assertOffSiege(client, bodyId);

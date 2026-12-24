@@ -42,7 +42,7 @@ The local barter of EXCHANGE §§1–10 is unchanged and coexists with it.
 - Only an executed trade changes the **last price**, shown with its age and
   apart from the best bid and ask. The board shows depth per price level,
   never the author of an order.
-- The house keeps 25 bp [TUNE] of what each side receives, rounded down,
+- The house keeps 25 bp [TUNE] of what each side receives, rounded up to the next mT,
   credited to the place's owner as titles. An owner trading at home pays none.
 
 ## 3. Cover, always complete
@@ -55,7 +55,8 @@ The local barter of EXCHANGE §§1–10 is unchanged and coexists with it.
 - **Vital minimum.** A lock on water, any food or oxygen must leave three game
   days [TUNE] of the population's present consumption on that world.
 - **Share.** For each world and resource the owner may cap the part of the
-  stock open to the exchange, from 0 to 100 %, 100 % by default. The cap
+  stock open to the exchange, from 0 to 50 % [TUNE], 50 % by default. It binds
+  remote depots only: goods at the place itself have no trip to make. The cap
   compares everything locked there with that total plus the free stock.
 - **Bond.** 10 % [TUNE] of the quantity to deliver, same resource, same depot.
   It is zero when the depot is the place itself or a title, since nothing has
@@ -84,7 +85,7 @@ The local barter of EXCHANGE §§1–10 is unchanged and coexists with it.
 - **Worked example, a required test.** At Ornev, buy 10 T of ore for 20 T of
   water, then resell 7 T of that ore for 17.5 T of water. Without the house
   fee: 3 T of ore to withdraw and 2.5 T of water to deliver.
-- **Deadline.** A spot delivery is due 7 game days [TUNE] after the trade. At
+- **Deadline.** A spot delivery is due 10 game days [TUNE] after the trade. At
   the deadline the undelivered part closes by itself: the locked goods and
   their bond go to the title holders, oldest title first, as claims at the
   depot where they lie, and both positions fall by the same quantity. The
@@ -114,7 +115,9 @@ The local barter of EXCHANGE §§1–10 is unchanged and coexists with it.
   loading and buying screens state this risk first. The reward returns.
 - A carrier does not guarantee the cargo [TUNE]. A parcel still aboard 7 game
   days after its deadline may be delivered, but the position has already
-  closed, so it is delivered as a claim of its shipper.
+  closed. It first pays the titles written off because of it, up to the exact
+  quantity they lost. The remainder is a claim of its shipper. A late seller
+  never gains from having waited.
 
 ## 6. Comparing places
 

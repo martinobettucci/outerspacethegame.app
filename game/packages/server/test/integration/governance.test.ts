@@ -165,7 +165,7 @@ describe('installation permanente (canon GB §11)', () => {
       installGovernor(pool, owner, starter, extra),
     ).rejects.toMatchObject({
       code: 'not_available',
-      message: expect.stringContaining('pleins'),
+      message: expect.stringContaining('All governor seats are filled'),
     });
     await pool.query(`UPDATE bodies SET size = 's' WHERE id = $1`, [foreignStarter]);
     const fNpc = await newNpc(foreign, 'scientist', 'rare');
@@ -173,7 +173,7 @@ describe('installation permanente (canon GB §11)', () => {
       installGovernor(pool, foreign, foreignStarter, fNpc),
     ).rejects.toMatchObject({
       code: 'not_available',
-      message: expect.stringContaining('petit monde'),
+      message: expect.stringContaining('Small worlds have no governor seats'),
     });
   });
 

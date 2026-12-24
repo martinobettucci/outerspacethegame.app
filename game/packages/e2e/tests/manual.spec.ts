@@ -143,7 +143,7 @@ test('canal manuel : public → browse à quai → offre → acceptation → fre
   await expect(page.getByRole('status')).toContainText('Manual offer sent');
   await expect(wh.getByText(/2 T ore ← 2 T water/)).toBeVisible();
   await wh.getByRole('button', { name: 'Send manual offer' }).click();
-  await expect(page.getByRole('status')).toContainText('seule offre ouverte');
+  await expect(page.getByRole('status')).toContainText('already have an open offer for this resource');
   await shot(page, 'man-03-offer-sent');
   await page.getByRole('button', { name: 'Log out' }).click();
 

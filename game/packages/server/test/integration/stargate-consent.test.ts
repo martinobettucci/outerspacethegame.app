@@ -95,17 +95,17 @@ describe('proposition (§10, yard, cibles)', () => {
   it('depuis le monde d\'autrui : refus ; vers SON monde : « construisez » ; sans yard : refus', async () => {
     await expect(
       proposeStargate(pool, alice, bobStarter, aliceStarter),
-    ).rejects.toThrow(/départ doit être à vous/);
+    ).rejects.toThrow(/starting world you own/);
     await expect(
       proposeStargate(pool, bob, bobStarter, aliceStarter),
-    ).rejects.toThrow(/yard ACTIF/);
+    ).rejects.toThrow(/active stargate yard/);
     // Vers un monde à soi : le flux direct existe (chunk AK).
     const { rows: wilds } = await pool.query(
       `SELECT id FROM bodies WHERE body_type = 'planet' AND owner_id IS NULL LIMIT 1`,
     );
     await expect(
       proposeStargate(pool, alice, aliceStarter, wilds[0].id),
-    ).rejects.toThrow(/monde sauvage/);
+    ).rejects.toThrow(/wild world/);
   });
 
   it('proposition ouverte, doublon refusé (les deux sens)', async () => {
@@ -118,7 +118,7 @@ describe('proposition (§10, yard, cibles)', () => {
     expect(proposalId).toBeTruthy();
     await expect(
       proposeStargate(pool, alice, aliceStarter, bobStarter),
-    ).rejects.toThrow(/déjà ouverte/);
+    ).rejects.toThrow(/gate proposal is already open/);
   });
 });
 
@@ -137,7 +137,7 @@ describe('réponse : §10, moitiés payées, chantier, déclin', () => {
   it('le proposeur ne répond pas à sa propre proposition (§10)', async () => {
     await expect(
       respondStargateProposal(pool, alice, proposalId, true),
-    ).rejects.toThrow(/propriétaire du monde cible/);
+    ).rejects.toThrow(/owner of the destination world/);
   });
 
   it('accepter avec une trésorerie COURTE : refus (rien n\'est débité)', async () => {
@@ -146,7 +146,7 @@ describe('réponse : §10, moitiés payées, chantier, déclin', () => {
       respondStargateProposal(pool, bob, proposalId, true, {
         timeScale: 3_600_000,
       }),
-    ).rejects.toThrow(/insuffisante/);
+    ).rejects.toThrow(/Not enough \w+ in stock/);
     expect(await stock(aliceStarter, 'fuel_cells')).toBeCloseTo(aliceCells, 3);
   });
 
@@ -219,7 +219,7 @@ describe('réponse : §10, moitiés payées, chantier, déclin', () => {
     const p1 = await proposeStargate(pool, alice, aliceStarter, b2[0]!.id);
     await expect(
       cancelStargateProposal(pool, bob, p1.proposalId),
-    ).rejects.toThrow(/pas la vôtre/);
+    ).rejects.toThrow(/Only the Sovereign who sent this proposal can cancel it/);
     await cancelStargateProposal(pool, alice, p1.proposalId);
     const p2 = await proposeStargate(pool, alice, aliceStarter, b2[0]!.id);
     await respondStargateProposal(pool, bob, p2.proposalId, false);

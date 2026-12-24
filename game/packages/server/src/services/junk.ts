@@ -58,9 +58,9 @@ async function lockOwnedShip(
     [shipId],
   );
   const ship = rows[0];
-  if (!ship) throw new CommandError('not_found', 'Vaisseau inconnu');
+  if (!ship) throw new CommandError('not_found', 'Ship not found.');
   if (ship.owner_id !== playerId) {
-    throw new CommandError('forbidden', 'Ce vaisseau ne vous obéit pas');
+    throw new CommandError('forbidden', 'You do not command this ship.');
   }
   await assertShipFree(client, shipId);
   if(ship.nox_work)throw new CommandError('not_available','Raise the Nox winch first.');
@@ -140,7 +140,7 @@ export async function dumpCargo(
   const nowMs = opts.nowMs ?? Date.now();
   const tons = Number(input.tons);
   if (!Number.isFinite(tons) || tons <= 0) {
-    throw new CommandError('not_available', 'Tonnage invalide');
+    throw new CommandError('not_available', 'Enter a cargo amount greater than zero.');
   }
   const client = await pool.connect();
   try {
@@ -149,13 +149,13 @@ export async function dumpCargo(
     if (!['hovering', 'idle', 'stranded'].includes(ship.status)) {
       throw new CommandError(
         'not_available',
-        'On largue dans le vide (survol, arrêt ou échouage)',
+        'Jettison cargo only while hovering, stopped in space or stranded.',
       );
     }
     const cargo: Record<string, number> = { ...(ship.cargo ?? {}) };
     const held = Number(cargo[input.resource] ?? 0);
     if (held < tons - 1e-9) {
-      throw new CommandError('insufficient_resources', 'Soute insuffisante');
+      throw new CommandError('insufficient_resources', 'Not enough of this resource in the hold. Jettison less.');
     }
     // Quota 5/jour RÉEL [TUNE] — compteur par coque, remis au changement
     // de jour UTC.
@@ -167,7 +167,7 @@ export async function dumpCargo(
     if (count >= JUNK_DUMPS_PER_DAY) {
       throw new CommandError(
         'not_available',
-        `Quota de largage atteint (${JUNK_DUMPS_PER_DAY}/jour)`,
+        `Daily jettison limit reached (${JUNK_DUMPS_PER_DAY} per ship). Try again after midnight UTC.`,
       );
     }
     // Zone interdite : 50 pc autour de TOUT starter (anti-grief canon).
@@ -190,7 +190,7 @@ export async function dumpCargo(
     if (starters[0]) {
       throw new CommandError(
         'forbidden',
-        'Zone protégée : aucun largage à moins de 50 pc d\'un monde starter',
+        'Protected area. Move at least 50 pc from any founding world before jettisoning cargo.',
       );
     }
     // Puits d'un trou noir ≤ 5 pc : le fret disparaît proprement (canon).
@@ -246,10 +246,10 @@ export async function collectJunk(
     await client.query('BEGIN');
     const ship = await lockOwnedShip(client, playerId, shipId);
     if (!ship.junk_collector) {
-      throw new CommandError('not_available', 'Aucun junk collector sur cette coque');
+      throw new CommandError('not_available', 'Fit a junk collector on this ship first.');
     }
     if (!['hovering', 'idle'].includes(ship.status)) {
-      throw new CommandError('not_available', 'La collecte se fait sur zone');
+      throw new CommandError('not_available', 'Stop or hover in the junk field to collect junk.');
     }
     const cooldownMs = (JUNK_SCOOP_COOLDOWN_HOURS * 3_600_000) / timeScale;
     if (
@@ -258,7 +258,7 @@ export async function collectJunk(
     ) {
       throw new CommandError(
         'not_available',
-        'Collecteur en cycle (un scoop par 24 h de jeu)',
+        'The collector needs 24 game hours between scoops.',
       );
     }
     const { rows: fields } = await client.query(
@@ -274,7 +274,7 @@ export async function collectJunk(
         )
       : 0;
     if (available <= JUNK_FIELD_EPSILON_T) {
-      throw new CommandError('not_available', 'Aucun champ de junk ici');
+      throw new CommandError('not_available', 'No junk field here.');
     }
     const hull =
       HULLS[`${ship.hull_category}_${ship.hull_size}` as `${HullCategory}_${HullSize}`];
@@ -292,7 +292,7 @@ export async function collectJunk(
       freeT,
     );
     if (scoop <= 1e-9) {
-      throw new CommandError('not_available', 'Soute pleine — aucun conteneur libre');
+      throw new CommandError('not_available', 'The hold is full. Free a container before collecting junk.');
     }
     cargo.junk = Number(cargo.junk ?? 0) + scoop;
     await observe(client,'piracy',null,nowMs,{kind:'recovered',wait:await waitingCost(client,shipId,nowMs),field:field.id,ship:shipId,owner:playerId,collected:{junk:scoop}})
@@ -340,13 +340,13 @@ export async function startClaim(
     await client.query('BEGIN');
     const ship = await lockOwnedShip(client, playerId, shipId);
     if (!ship.claim_rig) {
-      throw new CommandError('not_available', 'Aucun claim rig sur cette coque');
+      throw new CommandError('not_available', 'Fit a claim rig on this ship first.');
     }
     if (!['hovering', 'idle'].includes(ship.status)) {
-      throw new CommandError('not_available', 'On réclame immobile, sur zone');
+      throw new CommandError('not_available', 'Stop or hover near the wreck to claim it.');
     }
     if (ship.claiming_target_id) {
-      throw new CommandError('not_available', 'Réclamation déjà en cours');
+      throw new CommandError('not_available', 'A claim is already in progress.');
     }
     const { rows: targets } = await client.query(
       `${sightScopes}
@@ -359,13 +359,13 @@ export async function startClaim(
     );
     const target = targets[0];
     if (!target || target.owner_id !== null || target.status !== 'derelict') {
-      throw new CommandError('not_available', 'Ceci n\'est pas une épave réclamable');
+      throw new CommandError('not_available', 'Choose a visible, unclaimed wreck.');
     }
     const d = Math.hypot(ship.x - target.x, ship.y - target.y);
     if (d > CLAIM_RADIUS_PC) {
       throw new CommandError(
         'not_available',
-        `Trop loin de l'épave (≤ ${CLAIM_RADIUS_PC} pc)`,
+        `Move within ${CLAIM_RADIUS_PC} pc of the wreck to claim it.`,
       );
     }
     // W9d salvage_grapnel : réclamation accélérée [TUNE].

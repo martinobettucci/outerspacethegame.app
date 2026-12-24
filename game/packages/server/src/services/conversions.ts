@@ -428,13 +428,13 @@ export async function setConversion(
   const nowMs = opts.nowMs ?? Date.now();
   const timeScale = Math.max(opts.timeScale ?? 1, 1e-9);
   const def = conversionOf(input.itemKey);
-  if (!def) throw new CommandError('not_found', 'Actif inconnu');
+  if (!def) throw new CommandError('not_found', 'Unknown active accessory.');
   if (!isValidRunPct(input.runPct)) {
-    throw new CommandError('not_available', 'Réglage par pas de 5 % (0–100)');
+    throw new CommandError('not_available', 'Set the throttle from 0% to 100% in steps of 5%.');
   }
   const direction = input.direction ?? 'forward';
   if (direction === 'reverse' && (def.mode !== 'continuous' || !def.reversible)) {
-    throw new CommandError('not_available', 'Cet actif ne sait pas inverser');
+    throw new CommandError('not_available', 'This accessory cannot run in reverse.');
   }
   const client = await pool.connect();
   try {
@@ -444,9 +444,9 @@ export async function setConversion(
       [shipId],
     );
     const ship: Row | undefined = rows[0];
-    if (!ship) throw new CommandError('not_found', 'Vaisseau inconnu');
+    if (!ship) throw new CommandError('not_found', 'Ship not found.');
     if (ship.owner_id !== playerId) {
-      throw new CommandError('forbidden', 'Ce vaisseau ne vous obéit pas');
+      throw new CommandError('forbidden', 'You do not command this ship.');
     }
     requireLiveCrew(ship,nowMs);
     await assertShipFree(client, shipId);
@@ -459,7 +459,7 @@ export async function setConversion(
       ? ship.accessories
       : [];
     if (!accessories.includes(input.itemKey)) {
-      throw new CommandError('not_available', 'Cet accessoire n\'est pas monté');
+      throw new CommandError('not_available', 'This accessory is not installed.');
     }
     await settleConversion(client, ship, input.itemKey, nowMs, timeScale);
     const conversions = { ...((ship.conversions ?? {}) as Record<string, ConversionState>) };
@@ -473,7 +473,7 @@ export async function setConversion(
           if (input.itemKey.endsWith(ENHANCED_SUFFIX)) {
             throw new CommandError(
               'not_available',
-              'Autopilote cryostatique — irréveillable avant le terme',
+              'The autopilot keeps the crew in stasis until the timer ends.',
             );
           }
           if (!state.waking) {
@@ -505,13 +505,13 @@ export async function setConversion(
         }
       } else {
         if (state?.processEndsAtMs && state.processEndsAtMs > nowMs) {
-          throw new CommandError('not_available', 'Un procédé est déjà en cours');
+          throw new CommandError('not_available', 'A process is already running. Wait for it to finish.');
         }
         // BATCH : coque À L'ARRÊT (jamais en transit).
         if (ship.status === 'transit') {
           throw new CommandError(
             'not_available',
-            'Le procédé batch exige l\'arrêt (survol/arrêt/quai)',
+            'Stop, hover or dock before starting a batch.',
           );
         }
         // W9e — paramètres et gardes des batch SPÉCIAUX.
@@ -526,7 +526,7 @@ export async function setConversion(
           ) {
             throw new CommandError(
               'not_available',
-              `Charge libre : ${def.charge.minHours} h à ${def.charge.maxHours} h-jeu`,
+              `Set the charge time to ${def.charge.minHours}–${def.charge.maxHours} game hours.`,
             );
           }
           processHours = h;
@@ -538,7 +538,7 @@ export async function setConversion(
           if (!Number.isFinite(h) || h < 1 || h > def.stasis.maxHours) {
             throw new CommandError(
               'not_available',
-              `Durée de stase requise : 1 h à ${def.stasis.maxHours} h-jeu`,
+              `Set the stasis duration to 1–${def.stasis.maxHours} game hours.`,
             );
           }
           processHours = h;
@@ -547,7 +547,7 @@ export async function setConversion(
           if (ship.status === 'docked') {
             throw new CommandError(
               'not_available',
-              'Le treuil ne hale qu\'en espace (pas à quai)',
+              'Undock before using the winch.',
             );
           }
           const tgt = input.target;
@@ -556,7 +556,7 @@ export async function setConversion(
             !Number.isFinite(tgt.x) ||
             !Number.isFinite(tgt.y)
           ) {
-            throw new CommandError('not_available', 'Cible de halage requise');
+            throw new CommandError('not_available', 'Enter target coordinates for the winch.');
           }
           extra.targetX = tgt.x;
           extra.targetY = tgt.y;
@@ -579,7 +579,7 @@ export async function setConversion(
             [playerId, Number(ship.x), Number(ship.y), scanPc],
           );
           if (!nearest[0]) {
-            throw new CommandError('not_available', 'Aucun corps sous scan');
+            throw new CommandError('not_available', 'Move within scan range of a planet you do not own.');
           }
           extra.targetBodyId = nearest[0].id;
         }
@@ -589,7 +589,7 @@ export async function setConversion(
           if ((cargo[res] ?? 0) + 1e-9 < (tons as number)) {
             throw new CommandError(
               'insufficient_resources',
-              `Soute : ${res} ${Number(cargo[res] ?? 0).toFixed(1)}/${tons} T`,
+              `Not enough ${res} in the hold (${Number(cargo[res] ?? 0).toFixed(1)}/${tons} T).`,
             );
           }
         }

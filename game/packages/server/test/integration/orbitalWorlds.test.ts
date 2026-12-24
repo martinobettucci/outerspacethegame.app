@@ -289,7 +289,7 @@ describe('orbital course', () => {
         [host, guest],
       );
       await expect(moveShip(pool, a, guest, { bodyId: id, to: point }, { nowMs: at })).rejects.toThrow(
-        /trop proche/,
+        /destination is too close/,
       );
       expect(
         await s.row('SELECT status,follow_ship_id,fuel FROM ships WHERE id=$1', [guest]),

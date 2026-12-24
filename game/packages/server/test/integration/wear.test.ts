@@ -215,7 +215,7 @@ describe('W5 — coque morphique (temps seul, sur place, une chimie, §10)', () 
     expect(after).toEqual(before);
     await expect(
       morphShield(pool, owner, cargo, 'hot', FAST),
-    ).rejects.toThrow(/déjà active/);
+    ).rejects.toThrow(/adaptation is already active/);
     // Re-morphose vers cold : hot s'éteint (une chimie à la fois).
     await morphNow(pool, owner, cargo, 'cold');
     const s2 = await ship(cargo);
@@ -227,7 +227,7 @@ describe('W5 — coque morphique (temps seul, sur place, une chimie, §10)', () 
 
   it('§10 : autrui ne morphe pas MA coque ; la sonde jamais', async () => {
     await expect(morphShield(pool, other, cargo, 'cold')).rejects.toThrow(
-      /obéit pas/,
+      /do not command this ship/,
     );
     const { rows } = await pool.query(
       `SELECT id FROM ships WHERE owner_id = $1 AND hull_category = 'probe' LIMIT 1`,
@@ -235,7 +235,7 @@ describe('W5 — coque morphique (temps seul, sur place, une chimie, §10)', () 
     );
     if (rows[0]) {
       await expect(morphShield(pool, owner, rows[0].id, 'hot')).rejects.toThrow(
-        /sonde/,
+        /Probes cannot carry shields/,
       );
     }
   });

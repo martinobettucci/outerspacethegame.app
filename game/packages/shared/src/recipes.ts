@@ -189,7 +189,7 @@ export const ITEMS: Record<ItemKey, ItemDef> = {
     producerMinLevel: 2,
     cost: { steel_l: 20, crystal_any: 5, gold: 5 },
     effects:
-      'star harvesting: yield/day = R_max × (1 − d/d_max)², hull dmg near the star (DG §8.8)',
+      'star harvesting yield per day = R_max × (1 − d/d_max)², with hull damage near the star',
   },
   junk_collector: {
     key: 'junk_collector',

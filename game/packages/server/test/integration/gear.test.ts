@@ -376,7 +376,7 @@ describe('W9a — métamorphose d\'office, démontage, désassemblage', () => {
     await pool.query(`UPDATE ships SET status = 'docked' WHERE id = $1`, [bigId]);
     await expect(
       morphShield(pool, owner, bigId, 'cold', FAST),
-    ).rejects.toThrow(/métamorphose/);
+    ).rejects.toThrow(/metamorphic hull/);
   });
 
   it("désassemblage : l'item entreposé est détruit, 50 % du coût revient au stock", async () => {

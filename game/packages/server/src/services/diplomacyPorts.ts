@@ -34,9 +34,9 @@ export async function lockStationedShip(client: pg.PoolClient, actor: string, sh
   const { rows: snapshot } = await client.query(
     'SELECT owner_id,docked_body_id,hover_body_id FROM ships WHERE id=$1', [shipId],
   );
-  if (!snapshot[0]) throw new CommandError('not_found', 'Vaisseau inconnu');
+  if (!snapshot[0]) throw new CommandError('not_found', 'Ship not found.');
   if (snapshot[0].owner_id !== actor) {
-    throw new CommandError('forbidden', 'Ce vaisseau ne vous obéit pas');
+    throw new CommandError('forbidden', 'You do not command this ship.');
   }
   const bodyId = snapshot[0].docked_body_id ?? snapshot[0].hover_body_id;
   if (bodyId) await client.query('SELECT id FROM bodies WHERE id=$1 FOR UPDATE', [bodyId]);
@@ -201,11 +201,11 @@ export async function checkBerth(
     const size = ship.hull_size as HullSize;
     const { ok, total } = admission(size);
     if (!ok) {
-      if (launching) throw new CommandError('not_available', 'Aucun dock libre pour le redéploiement');
+      if (launching) throw new CommandError('not_available', 'Wait for a free dock before redeploying this ship.');
       const available = total.l + (size !== 'l' ? total.m : 0) + (size === 's' ? total.s : 0);
       throw new CommandError('not_available', available
-        ? `Docks saturés : aucun dock libre pour une coque ${size.toUpperCase()}`
-        : `Aucun dock ${size.toUpperCase()} ici (niveau de spaceport insuffisant)`);
+        ? `No free dock for a size ${size.toUpperCase()} hull. Wait in orbit or try another port.`
+        : `This spaceport has no dock large enough for a size ${size.toUpperCase()} hull. Try another port.`);
     }
   }
   return { visitor, ports, perks };
@@ -251,7 +251,7 @@ export async function selectWarehouse(
   await requireWorldService(client,bodyId,'civilLanding');
   const visitor = await visitorRule(client, bodyId, actor);
   if (!visitor.owner && !visitor.parking) {
-    throw new CommandError('forbidden', 'On remise sur SES mondes ou chez un allié qui autorise le stationnement.');
+    throw new CommandError('forbidden', 'Store ships on your own worlds or at an allied port that allows parking.');
   }
   const { rows: rooms } = await client.query(
     `SELECT id,level,config FROM buildings WHERE body_id=$1 AND key='warehouse' AND status='active'
@@ -267,8 +267,8 @@ export async function selectWarehouse(
   const cap = vehicleCapacity(rooms.map((w) => Number(w.level)))[size];
   if (stored >= cap) {
     throw new CommandError('not_available', cap === 0
-      ? 'Aucune balance L ici — le lourd exige un warehouse actif'
-      : `Balances ${size.toUpperCase()} pleines (${stored}/${cap})`);
+      ? 'Large vehicles need an active warehouse here.'
+      : `Size ${size.toUpperCase()} vehicle storage is full (${stored}/${cap}).`);
   }
   const inRoom = async (id: string | null) =>
     Number(occupied.find((r) => r.warehouse_id === id)?.n ?? 0) +

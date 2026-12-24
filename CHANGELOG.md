@@ -2,6 +2,11 @@
 
 ## [Non publié]
 
+- **O6.29 · Messages du serveur en anglais.** Les refus affichés au joueur
+  suivent la langue de l’interface et disent quoi faire. Un test refuse tout
+  message français ou renvoi à un document interne.
+- **Équilibrage.** Simulateurs de l’ouverture, des accessoires, du combat, de
+  la Bourse, de la frontière et des carburants, avec leurs résultats.
 - **O6.30 · Horloges de famine exactes.** L’échéance part de la rupture de
   stock et non du recensement suivant. Les derniers habitants ne meurent plus
   un jour avant la date affichée. Une livraison couvrant un jour lève

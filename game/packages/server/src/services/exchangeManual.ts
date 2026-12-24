@@ -165,7 +165,7 @@ async function settleProposal(
   );
   if (!ship || ship.owner_id !== offer.buyer_id || ship.status !== 'docked' ||
       ship.docked_body_id !== world.id) {
-    unavailable(legacy ? "Le vaisseau de l'acheteur n'est plus à quai" : 'The named ship has left the dock.');
+    unavailable(legacy ? "The buyer's ship is no longer docked here." : 'The named ship has left the dock.');
   }
   await publicPort(c, world, offer.buyer_id);
   await assertOffSiege(c, world.id);

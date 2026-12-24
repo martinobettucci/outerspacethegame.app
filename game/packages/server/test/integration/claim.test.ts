@@ -118,7 +118,7 @@ describe('gardes de réclamation', () => {
   it('à quai : refus (immobile sur zone) ; cible possédée : refus ; trop loin : refus', async () => {
     const wreck = await newWreck(farX, farY);
     await expect(startClaim(pool, owner, cargo, wreck)).rejects.toThrow(
-      /immobile, sur zone/,
+      /Stop or hover near the wreck/,
     );
     await idleAt(cargo, farX + 0.5, farY);
     // Cible possédée (la coque d'autrui n'est PAS une épave).
@@ -127,11 +127,11 @@ describe('gardes de réclamation', () => {
       [other],
     );
     await expect(startClaim(pool, owner, cargo, owned[0].id)).rejects.toThrow(
-      /pas une épave/,
+      /visible, unclaimed wreck/,
     );
     await idleAt(cargo, farX + 5, farY);
     await expect(startClaim(pool, owner, cargo, wreck)).rejects.toThrow(
-      /Trop loin/,
+      /Move within \d+ pc of the wreck/,
     );
   });
 });
@@ -139,7 +139,7 @@ describe('gardes de réclamation', () => {
 it('ne distingue pas un signal perdu, une coque possédée et une référence absente',async()=>{
    const wreck=await newWreck(farX+2500,farY);
    await idleAt(cargo,farX+2505,farY);
-   await expect(startClaim(pool,owner,cargo,wreck)).rejects.toThrow(/Trop loin/);
+   await expect(startClaim(pool,owner,cargo,wreck)).rejects.toThrow(/Move within \d+ pc of the wreck/);
    await idleAt(cargo,farX,farY);
    const refused=async(id:string)=>startClaim(pool,owner,cargo,id).then(()=>{throw Error('accepted')},
      (error)=>({message:error.message,code:error.code}));
@@ -164,7 +164,7 @@ describe('réclamation complète et annulations', () => {
     expect(mine.claimsAt).toBe(claimsAt.toISOString());
     await expect(
       startClaim(pool, owner, cargo, wreck, { timeScale: 3_600_000 }),
-    ).rejects.toThrow(/déjà en cours/);
+    ).rejects.toThrow(/claim is already in progress/);
     await new Promise((r) => setTimeout(r, 60));
     const { processed } = await processDueEvents(pool, handlers);
     expect(processed).toBeGreaterThan(0);
@@ -181,7 +181,7 @@ describe('réclamation complète et annulations', () => {
     );
     await expect(
       startClaim(pool, owner, cargo, rows[0].id, { timeScale: 3_600_000 }),
-    ).rejects.toThrow(/pas une épave/);
+    ).rejects.toThrow(/visible, unclaimed wreck/);
   });
 
   it('partir en vol ANNULE (lien + événement purgés)', async () => {

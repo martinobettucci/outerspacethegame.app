@@ -54,7 +54,7 @@ function direct(
   if (!p.available) forbidden('This pair has a restricted customer list.');
   const { daily, lifetime } = remainingInputs(p, dailyMultiplier);
   if (order.giveT > daily + 1e-9) {
-    unavailable(order.expected ? 'This order exceeds the remaining daily limit.' : 'Limite quotidienne du slot atteinte');
+    unavailable(order.expected ? 'This order exceeds the remaining daily limit.' : 'This order exceeds the remaining daily limit for this slot.');
   }
   if (order.giveT > lifetime + 1e-9) unavailable('This order exceeds the lifetime limit.');
   const give = order.action === 'amm' ? order.give : p.mode === 'fixed' ? p.give : '';
@@ -136,7 +136,7 @@ export async function swapOnClient(c: pg.PoolClient, player: string, input: Swap
       unavailable('Choose two different resources.');
     }
     legs = bestExchangeRoute(paths, input.give, input.get, input.giveT, dailyMultiplier);
-    if (!legs.length) unavailable(input.expected ? 'No executable route at this port.' : 'Aucune route exécutable');
+    if (!legs.length) unavailable(input.expected ? 'No executable route at this port.' : 'No route can fill this order. Try a different pair or amount.');
   } else {
     legs = [direct(input, paths, dailyMultiplier)];
   }

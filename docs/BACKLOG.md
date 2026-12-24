@@ -204,8 +204,19 @@ and W/R rows remain the inventory for individual mechanics.
 - [ ] O2.28 · Cargo grades and local gear orders in every host building. GEAR_CATALOG §4.1, DESIGN_GUIDE §8.2.
 <a id="O3-3"></a>
 - [ ] O3.3 · Automatic entries stay private, automatic purchases proven against a real pool. EXCHANGE §§2–3, DESIGN_GUIDE §3.5.
-<a id="O1-34"></a>
-- [ ] O1.34 · Stock icons of the command deck at 32 px, proof of the selected telescope halo. DESIGN_SYSTEM_APP §§5.1, 14.9.
+<a id="O1-38"></a>
+- [ ] O1.38 · Stock icons of the command deck at 32 px, proof of the selected telescope halo. DESIGN_SYSTEM_APP §§5.1, 14.9.
+
+<a id="O2-29"></a>
+- [ ] O2.29 · Travel effects of the engine's fuel. DESIGN_GUIDE §8.3, BALANCE_LOG Round 25. Speed, burn and stellar wear by chemistry, shown before the keel is laid.
+<a id="O2-30"></a>
+- [ ] O2.30 · A primer boost ends with its charge. DESIGN_GUIDE §8.3, BALANCE_LOG Round 26. Arrival, interception and a new course read the same two-speed trip.
+<a id="O2-31"></a>
+- [ ] O2.31 · Harvesting gear reads the effective hold. GEAR_CATALOG §4.1, BALANCE_LOG Round 26. Follows O2.28. Any output that cannot fit is shown before the order.
+<a id="O3-4"></a>
+- [ ] O3.4 · Exchange incentives. BOURSE §§2–5, BALANCE_LOG Round 26. Late freight pays the claims it left unpaid, half of a remote stock at most is pledged, fees round up, spot delivery in 10 days.
+<a id="O1-39"></a>
+- [ ] O1.39 · Warn before spending the ore of the first mine. DESIGN_GUIDE §17, BALANCE_LOG Round 26. The order stays possible.
 
 <a id="O6-26"></a>
 - [x] O6.26 · World generation uses the real sight footprint and star limits. DESIGN_GUIDE §§2.2/2.2b, GAME_BOOK §§19/22. Bonus worlds and stars stay unseen by probes, mirrors and hulls in transit. No later star can hold a founding world in its blast. A foreign hull isolates a new pocket. A saturated universe answers 503 with its own message. Database tests in spawn-luck and spawn-saturation.
@@ -216,7 +227,7 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O6-28"></a>
 - [~] O6.28 · Remote verification on demand. DAT §14.29. Written and parsed. It has not run on GitHub yet: a manual start needs the file on the default branch, or a pull request.
 <a id="O6-29"></a>
-- [ ] O6.29 · Server messages in the language of the interface. Every refusal shown to the player is in English and says what to do. DESIGN_SYSTEM_APP.
+- [x] O6.29 · Server messages in the language of the interface. Every refusal shown to the player is in English and says what to do. DESIGN_SYSTEM_APP.
 <a id="O6-30"></a>
 - [~] O6.30 · Exact famine clocks. Start at stock-out, no early extinction, relief at once, no false *Stable*. DESIGN_GUIDE §3.2-v2 i, GAME_BOOK §10, MANUAL_PLAN §10.4. Database proof at ×1 and ×3600. The played rescue is missing.
 
@@ -267,10 +278,10 @@ and W/R rows remain the inventory for individual mechanics.
 - [x] Decide isometric renderer (Pixi vs canvas) via micro-prototype → DAT — **PixiJS v8 VALIDÉ par le micro-prototype sur la vraie vue planète** (JOURNAL session 30) : GIF animés (pixi.js/gif), halos additifs de propagation depuis les light maps, filtre WebGL de relief bump — captures + vidéo observées
 - [x] Climate ↔ ship shields rule — SETTLED round 4 (usure déterministe sans bouclier ; temperate toujours sûr ; bâtiments exempts)
 - [x] Full landing-permission option list → DIPLOMACY §4, implemented and tested
-- [ ] Fuel-type travel effects table (cold/hot/gas beyond the tuning matrix)
+- [x] Fuel-type travel effects table → DESIGN_GUIDE §8.3, BALANCE_LOG Round 25. Built in O2.29
 - [x] Black-hole mechanics detail → pure sink, GAME_BOOK §22
 - [x] Supernova vs owned/purchased planets → no mitigation, GAME_BOOK §22, FLIGHT §16
-- [ ] Anti-stagnation levers beyond depletion (new regions, discovery cycles)
+- [x] Anti-stagnation beyond depletion → the frontier that grows with each new pilot, alone. GAME_BOOK §27, BALANCE_LOG Round 25
 - [x] Route/stargate decay → none by time, use or neglect, GAME_BOOK §6. Endpoint loss is unit O2.24
 - [x] Artificial-planet open sub-items → ARTIFICIAL_WORLDS §§2–3. Values stay [TUNE]
 - [x] **Balance Round 5 + 5b — build≠install** : CONFIRMÉ (guide v0.5.1) — production d'unités (military_district + 6 cartes), verrou de siège (événement de combat actif seulement), pillage incluant items entreposés + escrow rendu avant pillage, upkeep suiveur (hors-ligne ≠ garnison), unités mintables ; import défense 7 j/13,7 j vs grâce 14 j ; moniteurs M1–M8

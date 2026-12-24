@@ -122,12 +122,12 @@ describe('chantier : yard, coût, endpoints, paire, concurrence (§10)', () => {
   it('endpoint d\'autrui refusé ; même monde refusé ; sans yard refusé', async () => {
     await expect(
       buildStargate(pool, owner, ownerStarter, otherStarter),
-    ).rejects.toThrow(/DEUX endpoints doivent être à vous/);
+    ).rejects.toThrow(/must own both worlds/);
     await expect(
       buildStargate(pool, owner, ownerStarter, ownerStarter),
-    ).rejects.toThrow(/DEUX mondes distincts/);
+    ).rejects.toThrow(/two different worlds/);
     await expect(buildStargate(pool, owner, secondId, thirdId)).rejects.toThrow(
-      /stargate_yard ACTIF/,
+      /active stargate yard/,
     );
   });
 
@@ -153,12 +153,12 @@ describe('chantier : yard, coût, endpoints, paire, concurrence (§10)', () => {
   it('paire dupliquée refusée (les deux sens) ; concurrence 1/niveau', async () => {
     await expect(
       buildStargate(pool, owner, ownerStarter, secondId),
-    ).rejects.toThrow(/existe déjà/);
+    ).rejects.toThrow(/gate already links/);
     // L1 = 1 chantier concurrent : un second gate depuis le même yard
     // pendant le premier chantier est refusé.
     await expect(
       buildStargate(pool, owner, ownerStarter, thirdId),
-    ).rejects.toThrow(/saturés/);
+    ).rejects.toThrow(/All gate construction slots are in use/);
   });
 
   it('l\'événement active le gate à l\'échéance', async () => {
@@ -210,7 +210,7 @@ describe('traversée : instantanée, dispersée, capacité, péage hard', () => 
     );
     await expect(
       traverseStargate(pool, owner, cargo, gateId, { tickMs: 500 }),
-    ).rejects.toThrow(/recharge/);
+    ).rejects.toThrow(/gate is recharging/);
     await new Promise((r) => setTimeout(r, 550));
     await traverseStargate(pool, owner, cargo, gateId, { tickMs: 500 });
     expect((await ship(cargo)).status).toBe('idle');
@@ -220,7 +220,7 @@ describe('traversée : instantanée, dispersée, capacité, péage hard', () => 
     await setStargateToll(pool, owner, gateId, { resource: 'ore', amount: 2 });
     await expect(
       setStargateToll(pool, other, gateId, { resource: 'ore', amount: 0 }),
-    ).rejects.toThrow(/ne vous appartient pas/);
+    ).rejects.toThrow(/do not own this gate/);
     const { rows } = await pool.query<{ id: string }>(
       `INSERT INTO ships (owner_id, hull_category, hull_size, name, x, y,
           status, hover_body_id, fuel, cargo)
@@ -232,7 +232,7 @@ describe('traversée : instantanée, dispersée, capacité, péage hard', () => 
     await readyTestHull(pool, guest);
     await expect(
       traverseStargate(pool, other, guest, gateId),
-    ).rejects.toThrow(/Péage impayable/);
+    ).rejects.toThrow(/Not enough cargo for the toll/);
     await pool.query(`UPDATE ships SET cargo = '{"ore": 5}' WHERE id = $1`, [
       guest,
     ]);
@@ -259,7 +259,7 @@ describe('traversée : instantanée, dispersée, capacité, péage hard', () => 
     );
     await expect(
       traverseStargate(pool, other, rows[0].id, gateId),
-    ).rejects.toThrow(/personnel ne voyage que vers VOS mondes/);
+    ).rejects.toThrow(/personal ship can travel only to your own or allied worlds/);
   });
 });
 
@@ -347,7 +347,7 @@ describe('a gate whose far world is lost', () => {
     const guest = rows[0]!.id;
     await readyTestHull(pool, guest);
     const at = { nowMs: Date.now() + 5_000 };
-    await expect(traverseStargate(pool, other, guest, lostGate, at)).rejects.toThrow(/Péage impayable/);
+    await expect(traverseStargate(pool, other, guest, lostGate, at)).rejects.toThrow(/Not enough cargo for the toll/);
     await pool.query(`UPDATE ships SET cargo='{"ore": 5}' WHERE id=$1`, [guest]);
     const before = await stock(ownerStarter, 'ore');
     await traverseStargate(pool, other, guest, lostGate, at);

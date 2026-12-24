@@ -150,7 +150,7 @@ test('docks : usage visible, réglages, refus saturé, débordement au L2', asyn
 
   await haulerPanel.getByRole('button', { name: 'Land', exact: true }).click();
   await expect(page.getByRole('status')).toContainText(
-    'Docks saturés : aucun dock libre pour une coque S',
+    'No free dock for a size S hull. Wait in orbit or try another port.',
   );
   await shot(page, 'dock-04-refus-sature');
   // Vérité backend : toujours en survol.

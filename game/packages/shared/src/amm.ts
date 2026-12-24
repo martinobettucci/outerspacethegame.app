@@ -55,15 +55,15 @@ export function validateAmmSeed(
   input: { x: string; y: string; depositX: number; depositY: number },
   isResource: (r: string) => boolean,
 ): string | null {
-  if (!isResource(input.x)) return `Ressource inconnue : ${input.x}`;
-  if (!isResource(input.y)) return `Ressource inconnue : ${input.y}`;
-  if (input.x === input.y) return 'Une paire relie deux ressources distinctes';
+  if (!isResource(input.x)) return `Unknown resource (${input.x}).`;
+  if (!isResource(input.y)) return `Unknown resource (${input.y}).`;
+  if (input.x === input.y) return 'Choose two different resources for this pair.';
   for (const [leg, t] of [
     ['x', input.depositX],
     ['y', input.depositY],
   ] as const) {
     if (!Number.isFinite(t) || t < AMM_MIN_RESERVE_T) {
-      return `Réserve ${leg} insuffisante (≥ ${AMM_MIN_RESERVE_T} T)`;
+      return `Deposit ${leg} must be at least ${AMM_MIN_RESERVE_T} T.`;
     }
   }
   return null;
@@ -143,10 +143,10 @@ export function ammQuote(
   houseBp: number,
 ): AmmQuote {
   if (!(rIn > 0) || !(rOut > 0)) {
-    throw new Error('Pool non seedé');
+    throw new Error('Seed the pool before requesting a quote.');
   }
   if (!Number.isFinite(giveT) || giveT <= 0) {
-    throw new Error('Quantité invalide');
+    throw new Error('Enter an amount greater than zero.');
   }
   const lpFeeT = (giveT * lpBp) / 10_000;
   const houseFeeT = (giveT * houseBp) / 10_000;

@@ -46,23 +46,23 @@ export function validateManualOffer(
   isResource: (r: string) => boolean,
 ): string | null {
   if (!isResource(bundle.getResource)) {
-    return `Ressource inconnue : ${bundle.getResource}`;
+    return `Unknown resource (${bundle.getResource}).`;
   }
   if (!isResource(bundle.giveResource)) {
-    return `Ressource inconnue : ${bundle.giveResource}`;
+    return `Unknown resource (${bundle.giveResource}).`;
   }
   if (bundle.getResource === bundle.giveResource) {
-    return 'Prendre et payer la même ressource n\'a pas de sens';
+    return 'Request a different resource from the one you offer.';
   }
   for (const [label, tons] of [
-    ['demandée', bundle.getTons],
-    ['payée', bundle.giveTons],
+    ['requested', bundle.getTons],
+    ['offered', bundle.giveTons],
   ] as const) {
     if (!Number.isFinite(tons) || tons <= 0) {
-      return `Quantité ${label} invalide`;
+      return `The ${label} quantity must be greater than zero.`;
     }
     if (tons > MANUAL_OFFER_MAX_TONS) {
-      return `Quantité ${label} démesurée`;
+      return `The ${label} quantity is too large. Enter a smaller amount.`;
     }
   }
   return null;
@@ -77,10 +77,10 @@ export function canOpenOffer(input: {
   createdLast24h: number;
 }): string | null {
   if (input.openForItem >= MANUAL_OFFER_PER_ITEM_MAX) {
-    return 'Une seule offre ouverte par ressource et par monde';
+    return 'You already have an open offer for this resource on this world.';
   }
   if (input.createdLast24h >= MANUAL_OFFER_DAILY_MAX) {
-    return `Plafond de ${MANUAL_OFFER_DAILY_MAX} offres par 24 h atteint`;
+    return `You have reached the limit of ${MANUAL_OFFER_DAILY_MAX} offers in 24 hours. Try again later.`;
   }
   return null;
 }

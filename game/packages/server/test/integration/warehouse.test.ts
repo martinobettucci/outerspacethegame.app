@@ -145,7 +145,7 @@ describe('tampon au sol (aucun warehouse) : 2 M + 2 S, jamais de L', () => {
     await warehouseShip(pool, owner, s2);
     const s3 = await dockedShip(owner, 'cargo', 's', ownerStarter);
     await expect(warehouseShip(pool, owner, s3)).rejects.toThrow(
-      /Balances S pleines \(2\/2\)/,
+      /Size S vehicle storage is full \(2\/2\)/,
     );
     const m1 = await dockedShip(owner, 'civil', 'm', ownerStarter);
     await warehouseShip(pool, owner, m1); // le M libre n'a PAS servi au S
@@ -156,7 +156,7 @@ describe('tampon au sol (aucun warehouse) : 2 M + 2 S, jamais de L', () => {
   it('le lourd est refusé structurellement sans warehouse', async () => {
     const l1 = await dockedShip(owner, 'cargo', 'l', ownerStarter);
     await expect(warehouseShip(pool, owner, l1)).rejects.toThrow(
-      /Aucune balance L ici/,
+      /Large vehicles need an active warehouse/,
     );
   });
 });
@@ -183,7 +183,7 @@ describe('refus d\'autorisation par requêtes directes (§10)', () => {
   it('autrui ne remise pas MON vaisseau', async () => {
     const s = await dockedShip(owner, 'cargo', 's', ownerStarter);
     await expect(warehouseShip(pool, other, s)).rejects.toThrow(
-      /obéit pas|inconnu/i,
+      /do not command this ship|Ship not found/i,
     );
     await pool.query(`DELETE FROM ships WHERE id = $1`, [s]);
   });
@@ -191,7 +191,7 @@ describe('refus d\'autorisation par requêtes directes (§10)', () => {
   it('on ne remise que sur SES mondes (à quai chez autrui : refus)', async () => {
     const s = await dockedShip(owner, 'cargo', 's', otherStarter);
     await expect(warehouseShip(pool, owner, s)).rejects.toThrow(
-      /On remise sur SES mondes/,
+      /Store ships on your own worlds/,
     );
     await pool.query(`DELETE FROM ships WHERE id = $1`, [s]);
   });
@@ -202,7 +202,7 @@ describe('refus d\'autorisation par requêtes directes (§10)', () => {
       [owner],
     );
     await expect(warehouseShip(pool, owner, rows[0].id)).rejects.toThrow(
-      /ne se remise pas/,
+      /cannot be stored in a warehouse/,
     );
   });
 
@@ -217,7 +217,7 @@ describe('refus d\'autorisation par requêtes directes (§10)', () => {
       [owner, `wh-hover-${run}`, ownerStarter],
     );
     await expect(warehouseShip(pool, owner, rows[0]!.id)).rejects.toThrow(
-      /On remise depuis le quai/,
+      /Dock the ship before storing it/,
     );
     await pool.query(`DELETE FROM ships WHERE id = $1`, [rows[0]!.id]);
   });
@@ -225,14 +225,14 @@ describe('refus d\'autorisation par requêtes directes (§10)', () => {
   it('retrieve : refusé sur une coque qui n\'est PAS en entrepôt', async () => {
     const s = await dockedShip(owner, 'cargo', 's', ownerStarter);
     await expect(retrieveShip(pool, owner, s)).rejects.toThrow(
-      /n'est pas en entrepôt/,
+      /ship is not in a warehouse/,
     );
     await pool.query(`DELETE FROM ships WHERE id = $1`, [s]);
   });
 
   it('autrui ne redéploie pas MA coque entreposée', async () => {
     await expect(retrieveShip(pool, other, cargo)).rejects.toThrow(
-      /obéit pas|inconnu/i,
+      /do not command this ship|Ship not found/i,
     );
   });
 });
@@ -249,7 +249,7 @@ describe('redéploiement : 1/3/6 h par taille, dock libre exigé, événement', 
     const mine = view.find((v) => v.id === cargo);
     expect(mine?.retrievesAt).toBe(readyAt.toISOString());
     await expect(retrieveShip(pool, owner, cargo)).rejects.toThrow(
-      /déjà en cours/,
+      /Redeployment is already in progress/,
     );
     await new Promise((r) => setTimeout(r, 10));
     const { processed } = await processDueEvents(pool, handlers);
@@ -296,7 +296,7 @@ describe('redéploiement : 1/3/6 h par taille, dock libre exigé, événement', 
       [owner],
     );
     await expect(retrieveShip(pool, owner, rows[0].id)).rejects.toThrow(
-      /Aucun dock libre/,
+      /Wait for a free dock/,
     );
   });
 });

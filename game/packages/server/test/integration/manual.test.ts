@@ -194,7 +194,7 @@ describe('offres : création, limites round 7, retrait', () => {
       }),
     ).rejects.toMatchObject({
       code: 'not_available',
-      message: expect.stringContaining('seule offre'),
+      message: expect.stringContaining('already have an open offer for this resource'),
     });
     // Une AUTRE ressource passe.
     const other = await createManualOffer(pool, buyer, sellerStarter, {
@@ -225,7 +225,7 @@ describe('offres : création, limites round 7, retrait', () => {
       }),
     ).rejects.toMatchObject({
       code: 'not_available',
-      message: expect.stringContaining('Plafond'),
+      message: expect.stringContaining('reached the limit'),
     });
     // Hors fenêtre (créées il y a 25 h) : ne comptent plus.
     await pool.query(
@@ -344,7 +344,7 @@ describe('résolution par le vendeur (règlement physique)', () => {
       respondManualOffer(pool, seller, gone.id, 'accept'),
     ).rejects.toMatchObject({
       code: 'not_available',
-      message: expect.stringContaining('plus à quai'),
+      message: expect.stringContaining('ship is no longer docked here'),
     });
     await dockAt(buyerCargo, sellerStarter);
     // Soute sans le paiement.

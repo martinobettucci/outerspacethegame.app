@@ -53,7 +53,7 @@ test('pods : le puits de ressources produit un personnage', async ({ page }) => 
     data: { planetId, resource: 'ore' },
   });
   expect(refused.status()).toBe(403);
-  expect((await refused.json()).message).toContain('Compte trop jeune');
+  expect((await refused.json()).message).toContain('Your account must be at least');
 
   // 3. Instrumentation §15 : vieillir LE compte courant, puis ouvrir.
   const aged = await page.request.post('/api/test/age-account', {

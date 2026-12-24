@@ -160,7 +160,7 @@ export const BUILDINGS: Record<BuildingKey, BuildingDef> = {
       { ore: 30, steel_l: 10 },
       { ore: 60, steel_l: 30 },
     ],
-    effects: '+200/400/600 T fungible storage (see DG §3.3b)',
+    effects: '+200/400/600 T fungible storage',
   }),
   warehouse: def({
     key: 'warehouse',
@@ -420,7 +420,7 @@ export const BUILDINGS: Record<BuildingKey, BuildingDef> = {
     politics: null,
     usesTile: true,
     unlockCost: { steel_h: 1_000, fuel_cells: 500, crystal_any: 200 },
-    effects: 'builds Stargates (DG §9.3); 1 concurrent build/level',
+    effects: 'builds stargates, 1 at a time per yard level',
   }),
   terraformer: def({
     key: 'terraformer',
@@ -438,7 +438,7 @@ export const BUILDINGS: Record<BuildingKey, BuildingDef> = {
     politics: 'industrialist',
     usesTile: true,
     unlockCost: { steel_h: 5_000, fuel_cells: 3_000, crystal_any: 1_000 },
-    effects: 'builds artificial planets (DG §13)',
+    effects: 'builds artificial planets',
   }),
 };
 

@@ -81,9 +81,9 @@ export async function listPlanetOffers(
     `SELECT owner_id FROM bodies WHERE id = $1 AND body_type = 'planet'`,
     [bodyId],
   );
-  if (!bodies[0]) throw new CommandError('not_found', 'Planète inconnue');
+  if (!bodies[0]) throw new CommandError('not_found', 'Planet not found.');
   if (bodies[0].owner_id !== playerId) {
-    throw new CommandError('forbidden', 'Cette planète ne vous appartient pas');
+    throw new CommandError('forbidden', 'You do not own this planet.');
   }
   await sweepExpired(pool, nowMs);
   const { rows } = await pool.query(
@@ -129,7 +129,7 @@ export async function cancelManualOffer(
   );
   if (!rows[0]) {
     // Pas d'oracle : inconnue, close ou pas à vous → même refus.
-    throw new CommandError('not_found', 'Offre inconnue ou déjà close');
+    throw new CommandError('not_found', 'This offer is closed or no longer available.');
   }
 }
 

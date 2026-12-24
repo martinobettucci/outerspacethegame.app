@@ -55,13 +55,13 @@ export function autoTradeDestination(
 /** Valide une liste de règles (bornes simples, unicité par ressource). */
 export function validateAutoTradeRules(rules: AutoTradeRule[]): string | null {
   if (rules.length > MAX_AUTO_TRADE_RULES) {
-    return `Au plus ${MAX_AUTO_TRADE_RULES} règles`;
+    return `Set at most ${MAX_AUTO_TRADE_RULES} auto-trade rules.`;
   }
   const seen = new Set<string>();
   for (const r of rules) {
-    if (!Number.isFinite(r.belowT) || r.belowT < 0) return 'Seuil invalide';
-    if (!Number.isFinite(r.buyT) || r.buyT <= 0) return 'Quantité invalide';
-    if (seen.has(r.resource)) return 'Une règle par ressource';
+    if (!Number.isFinite(r.belowT) || r.belowT < 0) return 'Set the trigger level to zero or more.';
+    if (!Number.isFinite(r.buyT) || r.buyT <= 0) return 'Enter a purchase quantity greater than zero.';
+    if (seen.has(r.resource)) return 'Set only one auto-trade rule per resource.';
     seen.add(r.resource);
   }
   return null;

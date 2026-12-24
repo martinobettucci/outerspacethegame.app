@@ -41,17 +41,17 @@ describe('validateAutoTradeRules — bornes et unicité', () => {
           buyT: 1,
         })),
       ),
-    ).toMatch(/Au plus/);
+    ).toMatch(/Set at most/);
     expect(
       validateAutoTradeRules([
         { resource: 'ore', belowT: 1, buyT: 1 },
         { resource: 'ore', belowT: 2, buyT: 2 },
       ]),
-    ).toMatch(/par ressource/);
+    ).toMatch(/one auto-trade rule per resource/);
     expect(validateAutoTradeRules([{ resource: 'ore', belowT: -1, buyT: 1 }]))
-      .toMatch(/Seuil/);
+      .toMatch(/trigger level/);
     expect(validateAutoTradeRules([{ resource: 'ore', belowT: 1, buyT: 0 }]))
-      .toMatch(/Quantité/);
+      .toMatch(/purchase quantity/);
   });
 
   it('borne de prix par défaut : 3 T de contrepartie par tonne [TUNE-v1]', () => {

@@ -109,7 +109,7 @@ describe('règles (§10, validation)', () => {
       setAutoTrade(pool, bob, cargo, [
         { resource: 'food_1', belowT: 1, buyT: 1 },
       ]),
-    ).rejects.toThrow(/obéit pas/);
+    ).rejects.toThrow(/do not command this ship/);
     await expect(
       setAutoTrade(pool, alice, cargo, [
         { resource: 'ore', belowT: 1, buyT: 1 },
@@ -117,7 +117,7 @@ describe('règles (§10, validation)', () => {
         { resource: 'water', belowT: 1, buyT: 1 },
         { resource: 'food_1', belowT: 1, buyT: 1 },
       ]),
-    ).rejects.toThrow(/Au plus/);
+    ).rejects.toThrow(/Set at most/);
   });
 });
 

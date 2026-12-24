@@ -451,7 +451,7 @@ test('la Silence se brise : télescope → ping → ping-back → canal (GB §5)
   // Ping — premier geste du protocole. Rerun : un hail peut déjà attendre.
   await panel.getByRole('button', { name: 'Ping' }).click();
   await expect(page.locator('.galaxy-notice')).toContainText(
-    /Hail sent|Un hail attend déjà/,
+    /Hail sent|A hail is already awaiting their reply/,
     { timeout: 10_000 },
   );
   await shot(page, '21-ping-sent');

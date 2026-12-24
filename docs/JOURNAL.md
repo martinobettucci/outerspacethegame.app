@@ -8264,7 +8264,7 @@ logement règle les naissances et non la capacité.
 ### 2026-12-24 · Écarts réels trouvés par l’audit P1 à P3
 
 L’audit a séparé les lignes livrées des règles absentes. Les absences
-deviennent O2.25 à O2.28, O3.3 et O1.34. Choix retenus :
+deviennent O2.25 à O2.28, O3.3 et O1.38. Choix retenus :
 
 - **Cap en vol.** Le trajet reste prépayé et la part non parcourue revient au
   réservoir. Une combustion continue aurait demandé une panne en plein vide
@@ -8287,3 +8287,26 @@ deviennent O2.25 à O2.28, O3.3 et O1.34. Choix retenus :
   une livraison déjà faite.
 - La migration a été rejouée sur une copie de la base de développement avant
   l’intégration.
+
+### 2026-12-24 · Décisions tirées des deux campagnes d’équilibrage
+
+Deux études simulées, Rounds 25 et 26 du BALANCE_LOG. Valeurs [TUNE],
+révisables.
+
+- **Frontière.** Aucun ajout périodique de mondes ni de minerai. Après un an
+  simulé, 96 % de la masse reste en place. Le manque vient de l’accès aux
+  mondes voisins, qu’une région lointaine ne changerait pas.
+- **Carburants.** Écarts de 1 à 3 % seulement. Aucun type ne domine les autres
+  dans les cas étudiés. Des écarts plus forts auraient fait de l’étoile de
+  naissance un avantage définitif.
+- **Bourse.** Un vendeur en retard ne garde plus un bien que ses acheteurs ont
+  perdu. Des frais arrondis vers le haut remplacent un report des fractions,
+  plus lourd à tenir. Dix jours de livraison rendent praticables 56 liaisons
+  sur 91 au lieu de 10. Engager au plus la moitié d’un stock distant laisse
+  une prise au pillage.
+- **Amorce de saut.** Sa poussée s’arrête avec sa charge.
+- **Première mine.** Un avertissement plutôt qu’un blocage. Le joueur peut
+  attendre du minerai d’ailleurs.
+- **W9f.** Le tour de juillet était livré dans f84633a. La case est fermée.
+- L’unité des icônes du poste de commande portait un identifiant déjà pris.
+  Elle devient O1.38.

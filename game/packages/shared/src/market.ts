@@ -47,20 +47,20 @@ export function validateMarketSlot(input: {
   whitelist: string[];
 }): string | null {
   if (!ALL_RESOURCE_IDS.includes(input.give as ResourceId)) {
-    return 'Ressource achetée inconnue';
+    return 'Choose a known resource for the market to buy.';
   }
   if (!ALL_RESOURCE_IDS.includes(input.get as ResourceId)) {
-    return 'Ressource payée inconnue';
+    return 'Choose a known resource for the market to pay with.';
   }
-  if (input.give === input.get) return 'Une paire relie deux ressources distinctes';
-  if (!Number.isFinite(input.rate) || input.rate <= 0) return 'Taux invalide';
+  if (input.give === input.get) return 'Choose two different resources for this pair.';
+  if (!Number.isFinite(input.rate) || input.rate <= 0) return 'Enter an exchange rate greater than zero.';
   if (!Number.isFinite(input.dailyLimitT) || input.dailyLimitT < 0) {
-    return 'Limite quotidienne invalide';
+    return 'Set the daily limit to zero or more.';
   }
   if (!Number.isFinite(input.absoluteLimitT) || input.absoluteLimitT < 0) {
-    return 'Limite absolue invalide';
+    return 'Set the lifetime limit to zero or more.';
   }
-  if (!Array.isArray(input.whitelist)) return 'Whitelist invalide';
+  if (!Array.isArray(input.whitelist)) return 'Check the list of allowed customers.';
   return null;
 }
 
@@ -105,15 +105,15 @@ export function validateInnateOffer(input: {
   keepFloorT: number;
 }): string | null {
   if (!INNATE_TRADABLE.includes(input.sell as ResourceId)) {
-    return 'Seuls survie et carburant se vendent innément (GB §9)';
+    return 'Hospitality offers can sell only food, water, oxygen or fuel.';
   }
   if (!ALL_RESOURCE_IDS.includes(input.want as ResourceId)) {
-    return 'Ressource de paiement inconnue';
+    return 'Choose a known payment resource.';
   }
-  if (input.sell === input.want) return 'Vendre contre soi-même n\'est pas un prix';
-  if (!Number.isFinite(input.price) || input.price <= 0) return 'Prix invalide';
+  if (input.sell === input.want) return 'Choose a different resource for payment.';
+  if (!Number.isFinite(input.price) || input.price <= 0) return 'Enter a price greater than zero.';
   if (!Number.isFinite(input.keepFloorT) || input.keepFloorT < 0) {
-    return 'Plancher invalide';
+    return 'Set the reserve floor to zero or more.';
   }
   return null;
 }

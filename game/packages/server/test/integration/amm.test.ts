@@ -219,7 +219,7 @@ describe('seed (le ratio du dépôt EST le prix ; physique ; §10)', () => {
       }),
     ).rejects.toMatchObject({
       code: 'not_available',
-      message: expect.stringContaining('retirez la liquidité'),
+      message: expect.stringContaining('Withdraw the liquidity'),
     });
     await expect(
       setMarketSlot(pool, owner, ownerStarter, marketId, 0, {
@@ -360,7 +360,7 @@ describe('échange à produit constant (frais 25 bp LP + 25 bp maison)', () => {
       executeAmmTrade(pool, owner, marketId, 1, ownShip[0]!.id, 'carbon', 2),
     ).rejects.toMatchObject({
       code: 'not_available',
-      message: expect.stringContaining('quotidienne'),
+      message: expect.stringContaining('remaining daily limit'),
     });
   });
 });

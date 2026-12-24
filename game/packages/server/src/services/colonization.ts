@@ -47,14 +47,14 @@ async function lockDockedOwnedWorld(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
 ): Promise<Record<string, any>> {
   if (ship.status !== 'docked' || !ship.docked_body_id) {
-    throw new CommandError('not_available', 'Cette opération se fait à quai');
+    throw new CommandError('not_available', 'Dock the ship before transferring settlers.');
   }
   const { rows } = await client.query(
     `SELECT * FROM bodies WHERE id = $1 FOR UPDATE`,
     [ship.docked_body_id],
   );
   if (!rows[0] || rows[0].owner_id !== playerId) {
-    throw new CommandError('forbidden', 'Ce monde ne vous appartient pas');
+    throw new CommandError('forbidden', 'You do not own this world.');
   }
   await requireWorldService(client,ship.docked_body_id,'staff',true);
   return rows[0];
@@ -84,10 +84,10 @@ export async function transferSettlers(
       (count) => !Number.isFinite(count) || !Number.isInteger(count) || count < 0,
     )
   ) {
-    throw new CommandError('not_available', 'Effectif invalide');
+    throw new CommandError('not_available', 'Enter zero or more settlers in each age group. Use whole numbers.');
   }
   const count = settlerManifestTotal(manifest);
-  if (count <= 0) throw new CommandError('not_available', 'Effectif invalide');
+  if (count <= 0) throw new CommandError('not_available', 'Select at least one settler to transfer.');
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
@@ -96,7 +96,7 @@ export async function transferSettlers(
     if (ship.hull_category !== 'civil') {
       throw new CommandError(
         'not_available',
-        'La population ne voyage que par coque Civil (DG §3.2)',
+        'Only Civil ships can carry settlers.',
       );
     }
     const world = await lockDockedOwnedWorld(client, playerId, ship);
@@ -108,13 +108,13 @@ export async function transferSettlers(
     if (!port[0]) {
       throw new CommandError(
         'not_available',
-        'Un spaceport actif est requis pour manipuler la population (DG §3.2)',
+        'You need an active spaceport here to transfer settlers.',
       );
     }
 
     // Matérialise la population à l'instant t (pop_daily la fait vivre).
     const snap = await recomputePlanetRates(client, world.id, nowMs);
-    if (!snap) throw new CommandError('not_found', 'Planète inconnue');
+    if (!snap) throw new CommandError('not_found', 'Planet not found.');
 
     if (input.direction === 'embark') {
       const hull =
@@ -123,13 +123,13 @@ export async function transferSettlers(
       if (ship.settlers + count > pax) {
         throw new CommandError(
           'not_available',
-          `Capacité passagers dépassée (${ship.settlers + count}/${pax})`,
+          `Too many settlers for the available seats (${ship.settlers + count}/${pax}). Take fewer aboard.`,
         );
       }
       if (ship.settlers > 0 && ship.settlers_origin_body_id !== world.id) {
         throw new CommandError(
           'not_available',
-          'Des settlers d\'un autre monde sont déjà à bord (une route à la fois)',
+          'Settlers from another world are aboard. Have them disembark first.',
         );
       }
       if (
@@ -139,7 +139,7 @@ export async function transferSettlers(
       ) {
         throw new CommandError(
           'not_available',
-          'Cohorte insuffisante sur le monde (enfants, actifs ou seniors)',
+          'Too few residents in at least one age group. Check the manifest.',
         );
       }
       const remainingPyramid = {
@@ -218,7 +218,7 @@ export async function transferSettlers(
       ) {
         throw new CommandError(
           'not_available',
-          'Pas assez de settlers dans une des cohortes à bord',
+          'Too few settlers aboard in one or more age groups. Check the manifest.',
         );
       }
       // Débordement de popCap permis : la cloche (§3.4) punit, pas nous.
@@ -287,21 +287,21 @@ export async function colonizeShip(
     const ship = await lockStationedShip(client, playerId, shipId);
     await requirePortMovement(client, ship, nowMs);
     if (ship.status !== 'hovering' || !ship.hover_body_id) {
-      throw new CommandError('not_available', 'Il faut survoler le monde à coloniser');
+      throw new CommandError('not_available', 'Hover over the world you want to colonize.');
     }
     if (!canSettleWithHull({ category: ship.hull_category, size: ship.hull_size })) {
-      throw new CommandError('not_available', 'Coque inapte à la colonisation (Civil M/L)');
+      throw new CommandError('not_available', 'Use a Civil M or L ship to found a colony.');
     }
     if (!hullCarriesColonizer(ship.item_cargo)) {
       throw new CommandError(
         'not_available',
-        'Un colonisateur doit être chargé en soute (fabriqué au spaceport, le premier est offert — GB §19.3)',
+        'Load a colonizer into the hold at a spaceport. Your first one is free.',
       );
     }
     if (ship.settlers < COLONY_MIN_SETTLERS) {
       throw new CommandError(
         'not_available',
-        `Au moins ${COLONY_MIN_SETTLERS} settlers requis (${ship.settlers} à bord)`,
+        `A colony needs at least ${COLONY_MIN_SETTLERS} settlers. You have ${ship.settlers} aboard.`,
       );
     }
     if ((await client.query('SELECT FROM bourse_parcels WHERE ship_id=$1', [ship.id])).rowCount) {
@@ -325,7 +325,7 @@ export async function colonizeShip(
       [ship.hover_body_id],
     );
     const body = bodies[0];
-    if (!body) throw new CommandError('not_found', 'Monde inconnu');
+    if (!body) throw new CommandError('not_found', 'World not found.');
     if (!(await canSettleStarter(client, body.id, playerId, nowMs))) {
       throw new CommandError('forbidden', 'Only the founding account can resettle this protected world.');
     }
@@ -342,10 +342,10 @@ export async function colonizeShip(
       throw new CommandError(
         unbuildable ? 'unbuildable' : 'not_available',
         eligible.reason === 'annihilated'
-          ? 'Ce monde a été annihilé et ne peut jamais être recolonisé (GB §22)'
+          ? 'This world was annihilated and can never be settled again.'
           : eligible.reason === 'poison_unbuildable'
-            ? 'Les mondes poison sont inconstructibles (GB §3)'
-          : 'Ce monde ne se colonise pas (déjà possédé ou pas une planète)',
+            ? 'Poison worlds cannot support a colony.'
+          : 'Choose an unclaimed planet to colonize.',
       );
     }
     const { rows: pending } = await client.query(
@@ -355,7 +355,7 @@ export async function colonizeShip(
       [body.id],
     );
     if (pending[0]) {
-      throw new CommandError('not_available', 'Une colonie s\'établit déjà ici');
+      throw new CommandError('not_available', 'A colony is already being established here.');
     }
     const completesAt = new Date(
       nowMs + (COLONY_ESTABLISH_HOURS * 3600 * 1000) / timeScale,

@@ -133,14 +133,14 @@ describe('harvest rig — accessoire du pipeline (erratum 2026-07-22)', () => {
 describe('démarrage : gardes de distance, type, statut, net', () => {
   it('à quai : refus (la récolte se fait immobile dans le vide)', async () => {
     await expect(startHarvest(pool, owner, cargo, starId)).rejects.toThrow(
-      /immobile dans le vide/,
+      /Stop in open space/,
     );
   });
 
   it('trop loin (> 8 pc) : refus explicite', async () => {
     await idleAt(cargo, starX + 9, starY, { [starType]: 5 });
     await expect(startHarvest(pool, owner, cargo, starId)).rejects.toThrow(
-      /Trop loin/,
+      /star is out of range/,
     );
   });
 
@@ -154,7 +154,7 @@ describe('démarrage : gardes de distance, type, statut, net', () => {
       wrong,
     ]);
     await expect(startHarvest(pool, owner, cargo, starId)).rejects.toThrow(
-      /mono-type v1/,
+      /tank takes \w+ fuel\. The star supplies \w+ fuel/,
     );
     await pool.query(`UPDATE ships SET engine_type = $2 WHERE id = $1`, [
       cargo,
@@ -165,7 +165,7 @@ describe('démarrage : gardes de distance, type, statut, net', () => {
   it('net ≤ 0 (rendement < entretien idle à ~7,9 pc) : refus', async () => {
     await idleAt(cargo, starX + 7.9, starY, { [starType]: 5 });
     await expect(startHarvest(pool, owner, cargo, starId)).rejects.toThrow(
-      /Rendement insuffisant/,
+      /burn all the fuel/,
     );
   });
 });

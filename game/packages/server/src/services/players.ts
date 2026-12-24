@@ -71,16 +71,16 @@ export async function registerPlayer(
     joinedAt -= POD_MIN_ACCOUNT_AGE_DAYS * GAME_DAY_SECONDS * 1000;
   }
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(input.email)) {
-    throw new RegistrationError('invalid_input', 'E-mail invalide');
+    throw new RegistrationError('invalid_input', 'Enter a valid e-mail address.');
   }
   if (input.password.length < 10) {
     throw new RegistrationError(
       'invalid_input',
-      'Mot de passe trop court (10 caractères minimum)',
+      'Use at least 10 characters for your password.',
     );
   }
   if (input.displayName.trim().length < 2) {
-    throw new RegistrationError('invalid_input', 'Nom d\'affichage trop court');
+    throw new RegistrationError('invalid_input', 'Use at least 2 characters for your Sovereign name.');
   }
 
   const passwordHash = await hashPassword(input.password);
@@ -92,7 +92,7 @@ export async function registerPlayer(
       [input.email.toLowerCase()],
     );
     if (existing.rowCount) {
-      throw new RegistrationError('email_taken', 'E-mail déjà utilisé');
+      throw new RegistrationError('email_taken', 'This e-mail already has a Sovereign. Log in or use another address.');
     }
     const { rows } = await client.query<{ id: string }>(
       `INSERT INTO players (email, password_hash, display_name, politics, created_at)
@@ -122,7 +122,7 @@ export async function registerPlayer(
     if (err instanceof SpawnSaturationError) {
       throw new RegistrationError(
         'universe_saturated',
-        'L\'univers ne laisse plus de place pour un nouveau monde natal — réessayez plus tard',
+        'No free region can hold a founding world right now. Nothing was created. Try again later.',
       );
     }
     throw err;

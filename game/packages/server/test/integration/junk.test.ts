@@ -128,7 +128,7 @@ describe('largage : zone starter, quota, fusion, décroissance', () => {
     );
     await expect(
       dumpCargo(pool, owner, cargo, { resource: 'ore', tons: 2 }),
-    ).rejects.toThrow(/Zone protégée/);
+    ).rejects.toThrow(/Protected area/);
   });
 
   it('dans le vide : le champ naît dans la cellule, la soute descend', async () => {
@@ -160,17 +160,17 @@ describe('largage : zone starter, quota, fusion, décroissance', () => {
     }
     await expect(
       dumpCargo(pool, owner, cargo, { resource: 'ore', tons: 1 }),
-    ).rejects.toThrow(/Quota de largage/);
+    ).rejects.toThrow(/Daily jettison limit reached/);
   });
 
   it('§10 : autrui ne largue pas depuis MA coque ; soute insuffisante refusée', async () => {
     await expect(
       dumpCargo(pool, other, cargo, { resource: 'ore', tons: 1 }),
-    ).rejects.toThrow(/obéit pas/);
+    ).rejects.toThrow(/do not command this ship/);
     await pool.query(`UPDATE ships SET dump_count = 0 WHERE id = $1`, [cargo]);
     await expect(
       dumpCargo(pool, owner, cargo, { resource: 'gold', tons: 1 }),
-    ).rejects.toThrow(/Soute insuffisante/);
+    ).rejects.toThrow(/Not enough of this resource in the hold/);
   });
 
   it('trou noir ≤ 5 pc : le fret disparaît, aucun champ (puits canon)', async () => {
@@ -225,7 +225,7 @@ describe('dégâts de présence (usure) et collecte', () => {
       1,
     );
     await expect(collectJunk(pool, owner, cargo, { timeScale: 1 })).rejects.toThrow(
-      /en cycle/,
+      /24 game hours between scoops/,
     );
   });
 
@@ -234,7 +234,7 @@ describe('dégâts de présence (usure) et collecte', () => {
     await new Promise((r) => setTimeout(r, 40));
     await expect(
       collectJunk(pool, owner, cargo, { timeScale: 3_600_000 }),
-    ).rejects.toThrow(/Soute pleine/);
+    ).rejects.toThrow(/hold is full/);
   });
 });
 

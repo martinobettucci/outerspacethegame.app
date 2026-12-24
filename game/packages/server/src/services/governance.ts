@@ -111,9 +111,9 @@ export async function installGovernor(
       [bodyId],
     );
     const body = bodies[0];
-    if (!body) throw new CommandError('not_found', 'Planète inconnue');
+    if (!body) throw new CommandError('not_found', 'Planet not found.');
     if (body.owner_id !== playerId) {
-      throw new CommandError('forbidden', 'Cette planète ne vous appartient pas');
+      throw new CommandError('forbidden', 'You do not own this planet.');
     }
     await requireWorldService(client,bodyId,'staff',true);
     const size = body.size as PlanetSize;
@@ -121,7 +121,7 @@ export async function installGovernor(
     if (max === 0) {
       throw new CommandError(
         'not_available',
-        'Un petit monde tourne sans gouverneur (canon)',
+        'Small worlds have no governor seats.',
       );
     }
     const { rows: npcs } = await client.query(
@@ -129,21 +129,21 @@ export async function installGovernor(
       [npcId],
     );
     const npc = npcs[0];
-    if (!npc) throw new CommandError('not_found', 'Personnage inconnu');
+    if (!npc) throw new CommandError('not_found', 'Character not found.');
     if (npc.owner_id !== playerId) {
-      throw new CommandError('forbidden', 'Ce personnage ne vous suit pas');
+      throw new CommandError('forbidden', 'Choose a character from your roster.');
     }
     await assertMovable(client,'npc',npcId);
     if (npc.bound_host_type) {
       throw new CommandError(
         'not_available',
-        'Ce personnage est déjà lié à un hôte (liaison permanente)',
+        'This character is already assigned. Choose someone else from your roster.',
       );
     }
     if (!isGovernorGrade(npc.rarity as Rarity)) {
       throw new CommandError(
         'not_available',
-        'Grade gouverneur requis : rareté rare ou au-delà',
+        'Choose a rare, epic or legendary character as governor.',
       );
     }
     const { rows: count } = await client.query(
@@ -154,7 +154,7 @@ export async function installGovernor(
     if (count[0].n >= max) {
       throw new CommandError(
         'not_available',
-        `Sièges de gouvernance pleins (${count[0].n}/${max})`,
+        `All governor seats are filled (${count[0].n}/${max}).`,
       );
     }
     await client.query(
@@ -201,19 +201,19 @@ export async function previewGovernance(
     [bodyId],
   );
   const body = bodies[0];
-  if (!body) throw new CommandError('not_found', 'Planète inconnue');
+  if (!body) throw new CommandError('not_found', 'Planet not found.');
   if (body.owner_id !== playerId) {
-    throw new CommandError('forbidden', 'Cette planète ne vous appartient pas');
+    throw new CommandError('forbidden', 'You do not own this planet.');
   }
   const size = body.size as PlanetSize;
   const current = await governanceOf(pool, bodyId, size, playerId);
   if (npcIds.length === 0) {
-    throw new CommandError('not_available', 'Aucun candidat à prévisualiser');
+    throw new CommandError('not_available', 'Select a candidate to preview the governance mask.');
   }
   if (current.governors.length + npcIds.length > GOVERNORS_MAX[size]) {
     throw new CommandError(
       'not_available',
-      `Sièges de gouvernance dépassés (${current.governors.length}+${npcIds.length}/${GOVERNORS_MAX[size]})`,
+      `Too many governors (${current.governors.length}+${npcIds.length} for ${GOVERNORS_MAX[size]} seats). Select fewer candidates.`,
     );
   }
   const { rows: candidates } = await pool.query(
@@ -222,19 +222,19 @@ export async function previewGovernance(
     [npcIds],
   );
   if (candidates.length !== new Set(npcIds).size) {
-    throw new CommandError('not_found', 'Candidat inconnu');
+    throw new CommandError('not_found', 'Candidate not found.');
   }
   for (const c of candidates) {
     if (c.owner_id !== playerId) {
-      throw new CommandError('forbidden', 'Ce personnage ne vous suit pas');
+      throw new CommandError('forbidden', 'Choose a character from your roster.');
     }
     if (c.bound_host_type) {
-      throw new CommandError('not_available', 'Candidat déjà lié à un hôte');
+      throw new CommandError('not_available', 'This candidate is already assigned. Choose another.');
     }
     if (!isGovernorGrade(c.rarity as Rarity)) {
       throw new CommandError(
         'not_available',
-        'Grade gouverneur requis : rareté rare ou au-delà',
+        'Choose a rare, epic or legendary character as governor.',
       );
     }
   }

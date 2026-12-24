@@ -1015,9 +1015,24 @@ its current tooling; laying a keel for another engine requires a yard
 tooled for it. Birth fuel (25 % of tank, §8.1-v3) is drawn in the ENGINE's
 type. **Refuel and ship-to-ship transfers only accept the engine's fuel**;
 a typed hull flies only on its own fuel type. The cross-chemistry
-efficiency table above (off-diagonal burns) stays [TUNE]-dormant until the
-travel-effects decision (Program D): today a typed hull simply cannot load
-foreign fuel, matrix 1.0 on the diagonal.
+efficiency table above (off-diagonal burns) stays dormant: a typed hull
+cannot load foreign fuel, and the diagonal of the matrix is 1.0.
+
+**Travel effects of the engine (O2.29) [TUNE].** They apply once, to a typed
+hull on its own fuel. Probes and the personal ship keep neutral values.
+
+| Engine | Both speeds | Burn per pc | Unshielded stellar wear in transit |
+| --- | ---: | ---: | ---: |
+| Cold | ×1.00 | ×0.98 | ×1.02 |
+| Hot | ×1.02 | ×1.00 | ×1.02 |
+| Gas | ×1.01 | ×0.988 | ×0.97 |
+
+The gaps stay small so that no star of birth condemns a pilot. The yard and
+the course preview show them before the order.
+
+**Primer boost (O2.30).** The boost lasts three times the charge (4.5 when
+enhanced) and stops there, even in flight. The rest of the trip runs at
+ordinary speed. One hour of charge must not shorten a month of travel.
 
 ### 8.4 Range (derived, canon)
 `range = tank × matrixEff / burnEff` (Cargo-S base ≈ 240 pc; tanks L2 ≈

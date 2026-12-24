@@ -241,7 +241,7 @@ describe('routage deux jambes (double frais, canon GB §13)', () => {
       executeAmmRoute(pool, visitor, ownerStarter, visitorCargo, 'ore', 'water', 2),
     ).rejects.toMatchObject({
       code: 'not_available',
-      message: expect.stringContaining('Aucune route'),
+      message: expect.stringContaining('No route can fill this order'),
     });
     // Le PROPRIÉTAIRE, exempt de whitelist, route sans obstacle.
     const { rows: ownShip } = await pool.query<{ id: string }>(

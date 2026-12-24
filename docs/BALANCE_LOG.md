@@ -1447,3 +1447,162 @@ Nuxa deliveries used the same hull and just nine spaces. Neither
 needed a second ore debit for the research. Keep one slot per
 design for now. Consider the relative advantage on extremely
 long, low-capacity routes when testing convoy logistics.
+
+## Round 25 · A free world within reach and a fuel worth carrying [TUNE]
+
+P0.4, GAME_BOOK §§19, 22 and 27, DESIGN_GUIDE §§2.2b and 8.3.
+These are offline proposals. All numbers and schedules are [TUNE].
+The scripts, paired raw runs and assumptions are in
+`tools/balance/frontier/`. No live account or economy was sampled.
+
+### A · Keep the join-driven frontier alone
+
+Retain the existing trigger. An accepted birth rolls 1–3 distant
+candidates at 800–4,000 pc with up to eight placements each. Preserve
+current sight, separation from active assets, founding-world nova
+safety, finite deposits, hidden star balances and one-time discoveries.
+This adds zero periodic jobs, new records or automatic resource grants.
+
+The main pressure is access. After one closed year, 96.5–97.1% of all
+deposit mass remains under the mixed schedule, yet 58.8–60.5% of
+founding worlds have exhausted their ore. At 10 / 50 / 200 founders,
+41.3% / 34.2% / 20.5% of players have no unreserved target within a
+laden Civil M leg. Even with perfect charts, distinct destinations can
+serve only 46.9% / 51.7% / 67.6% of players at once. Allow a Civil L
+with L3 fuel and the shares rise to 52.3% / 69.6% / 97.8%. Enhanced
+plotting, trim and netting raise them to 58.6% / 80.5% / 100%.
+These are single-leg ceilings, before crew, cost, diplomacy and relays.
+
+Each cell below gives **closed / steady** means per admitted Sovereign.
+Both start with N founders. Steady requests another N uniformly over
+365 game days. The third column shows actual mean steady headcount.
+There are 64 paired seeds per size. Free worlds include settlements
+awaiting completion. T counts all natural deposits including inaccessible
+poison seams. Stars are fuel-bearing bodies with positive stock. Ruins
+are individual buildings nobody has yet seen at strategic detail.
+A silhouette alone leaves the buildings undiscovered.
+
+| N | Day | Steady players | Free worlds | Unmined T | Stars | Ruins |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 10 | 30 | 11 | 3.605 / 3.619 | 714,081 / 720,128 | 2.127 / 2.135 | 2.258 / 2.290 |
+| 10 | 90 | 12 | 3.186 / 3.243 | 712,794 / 726,606 | 2.127 / 2.132 | 2.163 / 2.203 |
+| 10 | 180 | 15 | 3.186 / 3.252 | 707,688 / 725,888 | 2.127 / 2.132 | 2.086 / 2.173 |
+| 10 | 365 | 20 | 2.248 / 2.566 | 693,412 / 731,327 | 2.127 / 2.138 | 2.042 / 2.186 |
+| 50 | 30 | 54 | 3.591 / 3.586 | 724,513 / 711,602 | 2.118 / 2.102 | 2.166 / 2.124 |
+| 50 | 90 | 62 | 3.181 / 3.234 | 723,221 / 690,682 | 2.118 / 2.089 | 1.863 / 1.786 |
+| 50 | 180 | 75 | 3.181 / 3.236 | 718,096 / 669,005 | 2.118 / 2.063 | 1.773 / 1.667 |
+| 50 | 365 | 100 | 2.246 / 2.572 | 703,847 / 623,221 | 2.118 / 2.038 | 1.718 / 1.563 |
+| 200 | 30 | 216 | 3.605 / 3.608 | 591,477 / 590,864 | 1.996 / 1.995 | 1.811 / 1.811 |
+| 200 | 90 | 249 | 3.192 / 3.245 | 590,189 / 584,548 | 1.996 / 1.993 | 1.096 / 1.169 |
+| 200 | 180 | 299 | 3.192 / 3.239 | 585,088 / 577,786 | 1.996 / 1.996 | 1.003 / 1.120 |
+| 200 | 365 | 399.16 | 2.225 / 2.564 | 570,851 / 568,237 | 1.996 / 1.998 | 0.943 / 1.051 |
+
+Each mixed pilot has a 5/12 chance of a first order at age 49.
+The rest begin at 225. Orders recur every 180 days. Assume funded ships,
+staffed production, continuing demand and a scout every 60 days from
+age 45. Different formation ages and the live richness gradient change
+per-player tonnes as the universe grows. Holding the final population
+at 200 instead, 62 full pairs give 2.227 / 2.570 free worlds and
+0.944 / 1.307 unseen buildings after a year. Two incomplete rosters
+remain in the primary data. The study guide gives the same comparison
+at every size and date, plus dispersion and mineable subsets.
+
+**Stress tests.** At 200 closed founders, changing only the order
+schedule to every 60 days from age 49 leaves 1.433 free worlds per
+player. Only 0.1% could claim a distinct destination with the same
+Civil M. Leaving the optional tonne of water at home in the mixed
+case cuts missed orders from 2.4% to 1.2%. The fully intensive closed
+case leaves 0.165 unseen buildings per player, versus 1.048 with scout
+launches disabled. At 10 intensive founders, even the fitted Civil L
+finds no target anywhere in 25 of 64 closed histories. No primary
+history exhausted global worlds or ruins. No star flared. The largest
+individual withdrawal was 0.383% of its initial stock. The model
+harvests natal stars with up to four rigs and stops at full tanks.
+Even the smallest S star would require 58 continuously operating rigs
+at maximum yield to drain in a year, ignoring damage and tank limits.
+
+**Do not count on admissions alone to rescue a crowded map.** Of
+12,800 arrival requests after 200 founders, 54 failed the 512-draw
+centre search under mixed activity and 5,654 under intensive activity.
+Disabling just the intensive scouts reduced that last count to zero.
+These are modeled attempts with one request per new identity. A failed
+admission and a skipped bonus are different events. Check placement
+pressure separately against actual fleet density. More distant regions
+leave short routes unchanged. Replenishing seams or resetting ruins
+would erase scarcity or reward repeat visits while those routes still
+fail. This first-year result cannot establish indefinite sustainability.
+
+### B · Use the economy table on the matched engine only [TUNE]
+
+| Grade | Both speeds | Burn per pc | Unshielded field HP/day in flight | Signature |
+| --- | ---: | ---: | ---: | ---: |
+| Cold | ×1.000 | ×0.980 | ×1.020 | ×1.000 |
+| Hot | ×1.020 | ×1.000 | ×1.020 | ×1.000 |
+| Gas | ×1.010 | ×0.988 | ×0.970 | ×1.000 |
+
+Apply once after load and equipment, before pricing the trip.
+Preserve tooling at build, same-grade loading, neutral mixed probes
+and the personal ship. Keep off-diagonal efficiency dormant. Leave
+hover, sling charge, combat, junk and sensor geometry unchanged.
+For a fixed field crossing before the HP floor, wear scales with
+rate divided by speed. Hot breaks even, gas saves 3.96% and cold
+pays 2% for its greater range.
+
+The current diagonal and seven alternatives priced all nine standard
+hulls, probes and the personal ship on 15 routes, including 54.41 and
+178.65 pc. There were 1,605 typed cases per grade plus 120 controls.
+The proposal loses no baseline outward or same-load return case.
+Outward counts rise from 884 to 888 per grade. Return counts change
+from 535 to 541 / 535 / 539 in cold / hot / gas order. In 888 cases
+with competing feasible fuels, none strictly beats all competitors
+on time, burn and actual HP together. Cold and hot each have two
+additional sole-feasible wins. This conclusion survives adding
+central and grazing scanner exposure and weighting by local supply.
+
+Of 16,640 home ports, 5,614 / 5,620 / 5,406 start with a cold / hot /
+gas star. Each receives only its natal fuel. Even assuming matching ships and L3
+tanker access to stars in the L1 sky, just 35.3% / 52.3% / 68.1% of
+homes in the three sizes have all grades in reach. At the nearest
+foreign starter, the proposal keeps all 16,640 empty Cargo S legs and
+raises one-tonne deliveries from 15,592 to 15,723. Returned trips
+rise from 5,263 to 5,304 with an assumed matching seller and an
+empty return. The split and roles tables cut the empty hot range
+from 240 pc to 230.77 and 235.29 pc, losing 42 and 22 legs.
+
+In the flat alternative, hot wins on all 890 comparable cases without
+signature, including four sole-feasible routes. It wins every one of
+12,752,810 locally weighted comparisons where available. Making that
+choice depend on a larger detection radius would change who can see
+whom. The reserve and diagonal tables give gas only two wins at a
+5 pc rig offset on outbound time plus replacement fuel time. Reducing
+gas burn from ×0.990 to ×0.988 gives cold / hot / gas wins of
+0 / 668 / 220 at 5 pc, 155 / 357 / 376 at 5.5 pc and 607 / 42 / 239
+at 6 pc. At 100 pc with that middle yield, an empty Cargo S prefers
+hot, an empty Cargo L prefers gas and a full Cargo L prefers cold.
+All three can return without a refill. The guide derives the two
+breakpoints directly from the drive. Median margins are 8–14 game
+minutes across those equal-supply tests. No single margin exceeds a
+normal 24-hour yard change. Local stock and repeated routes should
+guide the build. Market prices and actual traffic remain unmeasured.
+
+### Round 26 · Openings, gear, combat and the Exchange
+
+O3.4, O1.39, O2.30 and O2.31. Simulator, seeds, 25 tables and replay commands
+are in `game/packages/shared/src/balance/`. It uses the shared rules and
+the pure production function, without a database or a browser.
+
+| Question | Measure | Decision |
+| --- | --- | --- |
+| Openings, 1,024 seeds | No extinction, famine or illness death in ten days | Keep |
+| Research before the first mine | 152 colonies left without ore for a mine, 0 with 8 T kept | Warn before the order (O1.39) |
+| Primer charged one hour, 300 pc | 30 days become 20.04, against 29.98 if the boost expires | Boost ends with its charge (O2.30) |
+| Ore hopper on current holds | No extra ore in 51 cases | Read the effective hold after O2.28 (O2.31) |
+| Late parcel, empty depot | Seller recovers up to 900 mT lost by the buyers | Late parcel pays them first (O3.4) |
+| Remote lien of the whole stock | Plunder falls from 27.5 T to 0 | Half of the stock at most (O3.4) |
+| Fee on small slices | 0 paid on 10 T | Round up (O3.4) |
+| Seven days to deliver 1 T | 10 of 91 lanes feasible, 56 with ten days | Ten days (O3.4) |
+
+Three proposals are set aside. A minimum ore deposit for starters would
+weaken the scarcity that trade answers, for 9 colonies in 1,024. A 20 % bond
+nearly doubles collateral for a modest gain. Medium air batteries and the
+Civil M invoice stay as they are.
