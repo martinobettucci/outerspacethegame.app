@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-35 | docs/FLIGHT.md §27 | docs/FLEET_INSTRUCTIONS.md §11 | docs/DAT.md §14.49 | docs/DESIGN_SYSTEM_APP.md §14.70 | docs/MANUAL_PLAN.md §10.49 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–8.1 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/SCHEMA.md §078/078.1 */
 import { notices } from '../messages/catalogue.js';
@@ -15,6 +16,7 @@ import { enqueue, type EventHandler } from '../sim/events.js';
 import { combatTransaction } from './combatRules.js';
 import { CommandError } from './planets.js';
 import { flightSignature, programmeControl, stationParam } from './flightSignature.js';
+import {assertIndependentFlight} from './fleetRoster.js';
 import { denied, knownWaypoints, lockFlight, reviewSignature } from './flightSnapshot.js';
 import { executeInstruction } from './flightSteps.js';
 
@@ -78,6 +80,7 @@ export function signFlight(
     if (!ctx) absent();
     if ((await c.query('SELECT 1 FROM ship_programmes WHERE ship_id=$1 FOR UPDATE', [shipId])).rowCount)
       denied(notices.stopPreviousOrdersSigningReplacement);
+    await assertIndependentFlight(c,shipId);
     await reviewSignature(ctx, signature);
     const {
       rows: [row],
@@ -133,6 +136,7 @@ export function amendFlight(
       await c.query('DELETE FROM ship_programmes WHERE ship_id=$1 AND id=$2', [shipId, r.id]);
       return null;
     }
+    await assertIndependentFlight(c,shipId);
     if (!r.blocked) denied(notices.currentOrderAlreadyActive);
     const resumed = { ...r, blocked: null, wake: r.wake + 1, due: Math.max(now, r.lastAt ?? r.anchor) };
     await save(c, resumed, r.wake);
@@ -196,6 +200,7 @@ export const fleetInstruction: EventHandler = async (c, event) => {
   await c.query('SAVEPOINT flight_service');
   let next: FlightRecord;
   try {
+    await assertIndependentFlight(c,shipId);
     next = await executeInstruction(ctx, r);
   } catch (error) {
     if (!(error instanceof CommandError)) throw error;

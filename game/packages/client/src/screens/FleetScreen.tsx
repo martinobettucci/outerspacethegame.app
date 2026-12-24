@@ -3,6 +3,7 @@
 /** @spec docs/BACKLOG.md#O2-33 | docs/FLIGHT.md §25 | docs/COMBAT.md §§14–15 | docs/SCHEMA.md §092 | docs/DAT.md §14.38 | docs/DESIGN_SYSTEM_APP.md §14.62 | docs/MANUAL_PLAN.md §10.39 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1-35 | docs/OVERHAUL.md §O1.35 | docs/GAME_BOOK.md §6/14/17 | docs/FLIGHT.md §11/12/19.2 | docs/ANIMATION.md §5.4 | docs/DESIGN_SYSTEM_APP.md §14.49 | docs/MANUAL_PLAN.md §10.27 */
+import {tankLabel,formatMetric} from '../i18n/displayUnits'
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { fleetLabels } from '../i18n/fleetLabels';
 import { useRef } from 'react';
@@ -280,7 +281,7 @@ export function FleetScreen({ lang = 'en' }: { lang?: 'en' | 'fr' } = {}) {
                 <strong>
                   {current.tankU > 0 ? (
                     <>
-                      {fuel.toFixed(1)} <small>/ {current.tankU} u</small>
+                      {formatMetric(lang,fuel,'',1)} <small>/ {current.tankU} u</small>
                     </>
                   ) : (
                     legends.notRequired
@@ -328,7 +329,7 @@ export function FleetScreen({ lang = 'en' }: { lang?: 'en' | 'fr' } = {}) {
                 <span>
                   {fr ? 'Ordre de puisage' : legends.drawOrder} ·{' '}
                   {current.fuelOrder
-                    .map((grade) => grade + ' ' + (current.fuel[grade] ?? 0).toFixed(2) + ' u')
+                    .map((grade) => tankLabel(lang,grade) + ' ' + formatMetric(lang,current.fuel[grade]??0,'',2) + ' u')
                     .join(' → ')}
                 </span>
               ) : (

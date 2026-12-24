@@ -2,6 +2,7 @@
 /** @spec docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §12/§13 | docs/GAME_BOOK.md §6/22 | docs/DESIGN_GUIDE.md §3.5/8.8/10.4 | docs/DESIGN_SYSTEM_APP.md §14.13/14.28–14.29 | docs/MANUAL_PLAN.md §10.7 | docs/OVERHAUL.md §O6.16 */
 import { useLanguage as usePanelLanguage } from '../i18n/session';
+import {tankLabel,reserveLabel,formatMetric} from '../i18n/displayUnits'
 import { fleetLabels } from '../i18n/fleetLabels';
 import {pressure} from './recovery'
 import {Scope} from './RecoveryWatch'
@@ -25,11 +26,13 @@ import { Lever } from './Hardware';
 
 export function Meters({ ship: s, bodies }: { ship: ShipView; bodies: GalaxyBody[] }) {
   const t = useText();
+  const lang=usePanelLanguage()
+  const legends=fleetLabels[lang]
   const tank = totalFuelUnits(s.fuel),
     fuelRate = s.fuelRatePerDay;
   const { hp, maxHp, wearPerDay } = s.hull;
   const fed = s.status === 'hovering' && bodies.some((b) => b.owned && b.id === s.hoverBodyId);
-  const fuelName = s.hullCategory === 'probe' ? 'mixed' : s.fuelType;
+  const fuelName=tankLabel(lang,s.hullCategory==='probe'?'mixed':s.fuelType)
   const readout = (label: string, n: number, max: number, unit: string, rate: number, hint: string) => {
     const pct = Math.min(100, Math.max(0, (100 * n) / max));
     return (
@@ -42,7 +45,7 @@ export function Meters({ ship: s, bodies }: { ship: ShipView; bodies: GalaxyBody
           )}
           {label}{' '}
           <span>
-            {n.toFixed(1)}/{max} {unit}
+            {formatMetric(lang,n,'',1)}/{max} {unit}
           </span>
         </strong>
         <div
@@ -59,8 +62,8 @@ export function Meters({ ship: s, bodies }: { ship: ShipView; bodies: GalaxyBody
             {rate !== 0 &&
               (rate > 0 ? '+' : '') +
                 (Math.abs(rate) < 0.01
-                  ? rate.toPrecision(2)
-                  : rate.toFixed(label === t.galaxy.fuelTitle && Math.abs(rate) >= 0.1 ? 1 : 2)) +
+                  ? rate.toPrecision(2).replace('.',lang==='fr'?',':'.')
+                  : formatMetric(lang,rate,'',label === t.galaxy.fuelTitle && Math.abs(rate) >= 0.1 ? 1 : 2)) +
                 ' '}
             {hint}
           </span>
@@ -90,12 +93,12 @@ export function Meters({ ship: s, bodies }: { ship: ShipView; bodies: GalaxyBody
           t.galaxy.hullTitle,
           hp,
           maxHp,
-          'HP',
+          legends.hpPlateDetail,
           -wearPerDay,
           wearPerDay > 0
-            ? 'HP/day · ' + t.galaxy.hullWearing
+            ? (lang==='fr'?legends.hpD:'HP/day')+' · ' + t.galaxy.hullWearing
             : wearPerDay < 0
-              ? 'HP/day · ' + t.galaxy.hullRepairing
+              ? (lang==='fr'?legends.hpD:'HP/day')+' · ' + t.galaxy.hullRepairing
               : '',
         )}
     </>
@@ -111,12 +114,17 @@ export function LifeSupport({
   refresh: () => Promise<void>;
   feedback: (message: string) => void;
 }) {
-  const legends = fleetLabels[usePanelLanguage()];
+  const lang=usePanelLanguage()
+  const legends=fleetLabels[lang]
+  const days=lang==='fr'?'j':'d'
+  const value=(n:number,d:number)=>formatMetric(lang,n,'',d)
+  const ration=(n:number)=>Number(n.toFixed(2)).toLocaleString(lang,{maximumFractionDigits:2});
   const t = useText();
   const [busy, wait] = useState(false);
   if (!ship.crewCount) return null;
   const { food, water, oxygen, ratePerDay } = ship.survival;
-  const { amount, resource } = limitingReserve(ship.survival);
+  const { amount, resource:key } = limitingReserve(ship.survival);
+  const resource=reserveLabel(lang,key);
   const rack=pressure(ship)
   const perDay =
     survivalDrainTPerDay(ship.hullCategory, 'transit', ship.crewCount) *
@@ -147,20 +155,20 @@ export function LifeSupport({
       </strong>
       {rack&&<Scope rack={rack}/>}
       <p>
-        {ship.crewCount} {legends.crew} {food.toFixed(2)} {legends.food} {water.toFixed(2)} {legends.waterT}
+        {ship.crewCount} {legends.crew} {value(food,2)} {legends.food} {value(water,2)} {legends.waterT}
       </p>
       <p className="helm-air" data-empty={amount <= 0}>
-        <span>{oxygen == null ? legends.legacyAir : 'O₂ ' + Number(oxygen.toPrecision(4)) + ' T'}</span>
+        <span>{oxygen == null ? legends.legacyAir : 'O₂ ' + oxygen.toLocaleString(lang,{maximumSignificantDigits:4}) + (lang==='fr'?' t':' T')}</span>
         {perDay > 0 && (
           <b title={`${legends.normalFlightLimitedBy} ` + resource}>
-            {amount <= 0 ? `${legends.refill} ` + resource : (amount / perDay).toFixed(1) + ' d · ' + resource}
+            {amount <= 0 ? `${legends.refill} ` + resource : value(amount/perDay,1) + ' '+days+' · ' + resource}
           </b>
         )}
       </p>
-      {rack&&<p className="watch-reference">{legends.refillTarget} {+rack.nominal.toFixed(2)} d{rack.extra>.005?' · +'+(+rack.extra.toFixed(2))+` ${legends.dInReserve}`:''}{armed?` ${legends.returnAt} `+(+rack.alarm.toFixed(2))+' d':''}</p>}
+      {rack&&<p className="watch-reference">{legends.refillTarget} {ration(rack.nominal)} {days}{rack.extra>.005?' · +'+ration(rack.extra)+` ${legends.dInReserve}`:''}{armed?` ${legends.returnAt} `+ration(rack.alarm)+' '+days:''}</p>}
       <span>
         {ratePerDay < 0
-          ? ratePerDay.toFixed(2) + ' T/d · ' + t.galaxy.survivalDraining
+          ? value(ratePerDay,2) + (lang==='fr'?' t/j · ':' T/d · ') + t.galaxy.survivalDraining
           : served
             ? t.galaxy.survivalIdle
             : legends.storesOnStandby}

@@ -4,6 +4,7 @@
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–8 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 import { useLanguage as usePanelLanguage } from '../i18n/session';
+import {tankLabel,formatMetric} from '../i18n/displayUnits'
 import { fleetLabels } from '../i18n/fleetLabels';
 import { useEffect, useState } from 'react';
 import { ArrowDown, ArrowUp, Check, Radar, Satellite } from 'lucide-react';
@@ -15,7 +16,8 @@ import { useText } from '../i18n/language';
 
 type Updates = { refresh: () => Promise<unknown>; feedback: (message: string) => void };
 export function FuelSelector({ ship, refresh, feedback }: Updates & { ship: ShipView }) {
-  const legends = fleetLabels[usePanelLanguage()];
+  const lang=usePanelLanguage()
+  const legends = fleetLabels[lang];
   const t = useText();
   const [order, setOrder] = useState(ship.fuelOrder);
   const [saving, setSaving] = useState(false);
@@ -46,12 +48,12 @@ export function FuelSelector({ ship, refresh, feedback }: Updates & { ship: Ship
       {order.map((type, i) => (
         <div key={type} className="fuel-bank" data-lit={type === ship.fuelType}>
           <span>
-            {i + 1} {type}
+            {i + 1} {tankLabel(lang,type)}
           </span>
-          <output>{(ship.fuel[type] ?? 0).toFixed(2)} u</output>
+          <output>{formatMetric(lang,ship.fuel[type]??0,'',2)} u</output>
           <button
             type="button"
-            aria-label={`${legends.use} ` + type + ` ${legends.earlier}`}
+            aria-label={`${legends.use} ` + tankLabel(lang,type) + ` ${legends.earlier}`}
             disabled={!i || saving}
             onClick={() => swap(i, i - 1)}
           >
@@ -59,7 +61,7 @@ export function FuelSelector({ ship, refresh, feedback }: Updates & { ship: Ship
           </button>
           <button
             type="button"
-            aria-label={`${legends.use} ` + type + ` ${legends.later}`}
+            aria-label={`${legends.use} ` + tankLabel(lang,type) + ` ${legends.later}`}
             disabled={i === order.length - 1 || saving}
             onClick={() => swap(i, i + 1)}
           >

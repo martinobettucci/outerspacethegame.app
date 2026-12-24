@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-35 | docs/FLIGHT.md §27 | docs/FLEET_INSTRUCTIONS.md §11 | docs/DAT.md §14.49 | docs/DESIGN_SYSTEM_APP.md §14.70 | docs/MANUAL_PLAN.md §10.49 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
 /** @spec docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.3–§14.5 | docs/OVERHAUL.md §O1 | docs/ASSET_PIPELINE.md §10 | docs/MANUAL_PLAN.md §10 */
@@ -7,6 +8,8 @@ import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { fleetLabels } from '../i18n/fleetLabels';
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { LocateFixed, Anchor, Boxes, Crosshair, Hammer, Send, Users, X, ArrowLeftRight } from 'lucide-react';
+import {jointFlight,stageLabel} from '../watch/fleetIndex'
+import {aircraft} from '../watch/expeditionReadings'
 import type { GalaxyBody, ShipView } from '../api';
 import { useText } from '../i18n/language';
 import { hullPortrait } from '../scenes/three/VesselStage';
@@ -85,7 +88,9 @@ export function ShipInstrument({ship,contacts,fleet,hidden,tracking,toggleTracki
     sync();
   }
   const alert=ship.status==='stranded';
-  const position=host?.name??body?.name??(ship.mission?'Free flight':'Deep space');
+  const fr=lang==='fr'
+  const wing=jointFlight(ship)
+  const position=host?.name??body?.name??(ship.mission?(fr?'Vol libre':'Free flight'):(fr?'Espace profond':'Deep space'));
   return <aside
     aria-label={ship.name}
     className="galaxy-panel galaxy-panel--ship helm"
@@ -98,7 +103,7 @@ export function ShipInstrument({ship,contacts,fleet,hidden,tracking,toggleTracki
     <header className="helm-plate">
       <img src={hullPortrait(ship)} width={87} height={59} alt="" draggable={false}/>
       <div>
-        <small>{ship.hullCategory} {ship.hullSize?.toUpperCase()}{ship.hullCategory==='probe'?' L'+ship.probeLevel:''}</small>
+        <small>{aircraft(ship,lang)}</small>
         <h2>{ship.name}</h2>
       </div>
       <button type="button" className="chart-close helm-follow" aria-label={legends.trackShip} aria-pressed={tracking}
@@ -108,7 +113,7 @@ export function ShipInstrument({ship,contacts,fleet,hidden,tracking,toggleTracki
       <button type="button" className="chart-close" aria-label={legends.closeShip} onClick={close}><X size={16}/></button>
     </header>
     <div className="helm-signal" data-alert={alert}>
-      <strong title={alert?t.galaxy.strandedHint:undefined}><Indicator on={!alert}/>{alert?t.galaxy.stranded:ship.status}</strong>
+      <strong title={alert?t.galaxy.strandedHint:undefined}><Indicator on={!alert}/>{alert?t.galaxy.stranded:stageLabel(ship.status,lang)}</strong>
       <span>{position}</span>
     </div>
     {ship.mission&&<OperationTimer completesAt={ship.mission.arrivesAt} label={t.galaxy.eta+' · '+ship.name} tone="violet"/>}
@@ -129,7 +134,7 @@ export function ShipInstrument({ship,contacts,fleet,hidden,tracking,toggleTracki
         <Hammer size={16} aria-hidden/> {legends.showActiveWinch}
       </button>:['docked','hovering','idle'].includes(ship.status)&&
       <button type="button" ref={aiming} className="chart-key chart-key--hot chart-launch" onClick={launch}>
-        <Send size={16} aria-hidden /> {t.galaxy.sendShip}
+        <Send size={16} aria-hidden /> {wing?<>{fr?'Commander':'Command'} <b className="helm-formation">{wing.name}</b> · {wing.size}</>:t.galaxy.sendShip}
       </button>}
   </aside>
 }

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-35 | docs/FLIGHT.md §27 | docs/FLEET_INSTRUCTIONS.md §11 | docs/DAT.md §14.49 | docs/DESIGN_SYSTEM_APP.md §14.70 | docs/MANUAL_PLAN.md §10.49 */
 /** @spec docs/BACKLOG.md#O1-35 | docs/OVERHAUL.md §O1.35 | docs/GAME_BOOK.md §6/14/17 | docs/FLIGHT.md §11/12/19.2 | docs/ANIMATION.md §5.4 | docs/DESIGN_SYSTEM_APP.md §14.49 | docs/MANUAL_PLAN.md §10.27 */
 import { totalFuelUnits } from '@atg/shared';
 import type { ShipView } from '../api';
@@ -93,4 +94,10 @@ export function fleetIndex(rows: readonly Manifest[], query: string, mode: Mode,
     stored: options.stored.length,
   };
   return { hits: options[mode].map((s) => s.ship), counts, detail };
+}
+
+/** A single vessel keeps the same controls even if its captain named it. */
+export function jointFlight(ship: Pick<ShipView, 'formation'>) {
+  const group = ship.formation;
+  return group && group.size > 1 ? group : undefined;
 }

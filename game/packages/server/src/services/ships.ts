@@ -1,8 +1,10 @@
+/** @spec docs/BACKLOG.md#O2-35 | docs/FLIGHT.md §27 | docs/FLEET_INSTRUCTIONS.md §11 | docs/DAT.md §14.49 | docs/DESIGN_SYSTEM_APP.md §14.70 | docs/MANUAL_PLAN.md §10.49 */
 /** @spec docs/BACKLOG.md#O2-34 | docs/COMBAT.md §19 | docs/FLIGHT.md §26 | docs/DAT.md §14.42 | docs/MANUAL_PLAN.md §10.42 */
 /** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
 /** @spec docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
+import {assertIndependentFlight} from './fleetRoster.js';
 import { notices } from '../messages/catalogue.js';
 import { merchantDeparted } from '../bourse/places.js';
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §2–§3 | docs/MASTER_PLAN.md §W3 | docs/FLIGHT.md §2/§12–§13 | docs/DESIGN_GUIDE.md §8.1 | docs/MANUAL_PLAN.md §6 */
@@ -132,6 +134,7 @@ export interface ShipView {
   itemCargo: string[];
   vehicleContainers: number;
   /** W8c/d : hôte suivi (amarrage ou escorte d'un Crusader). */
+  formation?:{id:string;name:string;size:number};
   followShipId: string | null;
   /** W8e : fiche de bord du Crusader (null pour les autres coques). */
   crusader: {
@@ -295,6 +298,10 @@ export async function fleet(
   // déplaçait les marqueurs de l'éventail).
   const { rows } = await pool.query(
     `SELECT s.*,
+      (SELECT json_build_object('id',f.id,'name',f.name,'size',
+        (SELECT count(*) FROM fleet_members other WHERE other.formation_id=f.id))
+       FROM fleet_members fm JOIN fleet_formations f ON f.id=fm.formation_id
+       WHERE fm.ship_id=s.id AND f.owner_id=s.owner_id) AS command_formation,
       (SELECT min(e.due_at)
          FROM events e JOIN bodies b ON b.id = s.docked_body_id
         WHERE s.status = 'docked' AND s.docked_at IS NOT NULL AND b.owner_id <> s.owner_id
@@ -485,6 +492,7 @@ export async function fleet(
             ),
       vehicleContainers: Number(r.vehicle_containers ?? 0),
       itemCargo: Array.isArray(r.item_cargo) ? (r.item_cargo as string[]) : [],
+      ...(r.command_formation&&{formation:r.command_formation}),
       followShipId: r.follow_ship_id ?? null,
       // W8e : fiche de bord du Crusader (stock, balance d'items, pop).
       crusader: r.crusader_infra
@@ -646,6 +654,7 @@ export async function dispatchFlight(
   if (!['docked', 'hovering', 'idle'].includes(ship.status)) {
     throw new CommandError('not_available', notices.departureState(ship.status));
   }
+  if(!wing&&mode==='console')await assertIndependentFlight(client,shipId);
   if(wing && (ship.follow_ship_id||ship.harvesting_star_id||ship.claiming_target_id))
     throw new CommandError('not_available',notices.fleetBusy(ship.name))
   await assertShipFree(client, shipId);

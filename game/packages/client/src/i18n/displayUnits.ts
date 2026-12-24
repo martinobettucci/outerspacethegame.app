@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /**
  * Bilingual display of quantities, durations and UTC instants.
  *
@@ -127,20 +128,7 @@ export function formatDuration(l: L, seconds: number, style: 'short' | 'long'): 
 // Written out because Intl abbreviations change between ICU releases ("Sep", "Sept").
 const MONTHS: Readonly<Record<L, readonly string[]>> = {
   en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
-  fr: [
-    'janv.',
-    'févr.',
-    'mars',
-    'avr.',
-    'mai',
-    'juin',
-    'juil.',
-    'août',
-    'sept.',
-    'oct.',
-    'nov.',
-    'déc.',
-  ],
+  fr: ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'],
 };
 
 function twoDigits(value: number): string {
@@ -170,4 +158,25 @@ export function formatWatch(l: L, epochMs: number, showSeconds: boolean): string
   const fields = [date.getUTCHours(), date.getUTCMinutes()];
   if (showSeconds) fields.push(date.getUTCSeconds());
   return `${calendar}, ${fields.map(twoDigits).join(':')}${NBSP}UTC`;
+}
+
+/** Tank grade names are presentation only. The key on the order stays stable. */
+export function tankLabel(lang: L, grade: string): string {
+  if (lang === 'en') return grade;
+  switch (grade) {
+    case 'cold':
+      return 'froid';
+    case 'hot':
+      return 'chaud';
+    case 'gas':
+      return 'gaz';
+    case 'mixed':
+      return 'mixte';
+    default:
+      return grade;
+  }
+}
+
+export function reserveLabel(lang: L, resource: 'food' | 'water' | 'oxygen') {
+  return lang === 'fr' ? { food: 'nourriture', water: 'eau', oxygen: 'oxygène' }[resource] : resource;
 }

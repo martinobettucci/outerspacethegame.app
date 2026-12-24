@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-35 | docs/FLIGHT.md §27 | docs/FLEET_INSTRUCTIONS.md §11 | docs/DAT.md §14.49 | docs/DESIGN_SYSTEM_APP.md §14.70 | docs/MANUAL_PLAN.md §10.49 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1-35 | docs/EXCHANGE.md §2/10.1 | docs/GAME_BOOK.md §9/13 | docs/DESIGN_SYSTEM_APP.md §14.49 | docs/MANUAL_PLAN.md §10.27 */
 import { useLanguage as usePanelLanguage } from '../i18n/session';
@@ -47,6 +48,7 @@ import { ProbeRack, FuelSelector } from '../components/ProbeRack';
 import { CourseReview, flightReading, type CourseTarget } from '../components/CourseReview';
 import { SupplyLine, SupplyOrder } from '../components/SupplyLine';
 import { Meters, LifeSupport } from '../components/ShipReadouts';
+import {jointFlight} from '../watch/fleetIndex';
 import { ShipBank, ShipInstrument } from '../components/ShipInstrument';
 import { SettlementPanel, settlementReadout } from '../components/SettlementPanel';
 import { CrewBoard } from '../components/CrewBoard';
@@ -113,6 +115,7 @@ const FlightDesk=lazyPanel(()=>import('../programmes/FlightDesk').then(m=>({defa
 export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
   const legends = bridgeLabels[usePanelLanguage(lang)];
   const t = textFor(lang);
+  const chartPc=(n:number)=>n.toFixed(2).replace('.',lang==='fr'?',':'.');
   const { view, setView, refreshMe, me } = useAppState();
   const { manager: audio } = useAudio();
   const mountRef = useRef<HTMLDivElement>(null);
@@ -958,12 +961,20 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
           close={closeContact}
           tracking={tracking} toggleTracking={()=>setFreeFrom(tracking?selectedShip.id:null)}
           launch={()=>{
+            if(jointFlight(selectedShip)){
+              setView({kind:'galaxy',fleet:true,formations:true,shipId:selectedShip.id})
+              return
+            }
             setTargeting({ kind:'ship',shipId:selectedShip.id });
             setCourse(null);
             setNotice(t.galaxy.sendHint);
           }}>
           <ShipBank bank="Flight">
-            <div className="helm-coords"><b>Position</b><span>{selectedShip.x.toFixed(2)} · {selectedShip.y.toFixed(2)} pc</span></div>
+            <div className="helm-coords"><b>Position</b><span>{chartPc(selectedShip.x)} · {chartPc(selectedShip.y)} pc</span></div>
+            {selectedShip.formation&&<div className="helm-formation-info">
+               <b>{selectedShip.formation.name} · {selectedShip.formation.size}</b>
+               {jointFlight(selectedShip)&&<span>{lang==='fr'?'Pour voler seul, retirez ce vaisseau dans Modifier la flotte.':'For a solo flight, release this ship in Edit fleet.'}</span>}
+             </div>}
             {selectedShip.hullCategory==='personal'&&<small>{legends.theSovereignCanTravelTo}</small>}
             {scanHalo&&selectedShip.hullCategory==='probe'&&selectedShip.probeLevel>=2&&<div className="helm-coords"><b>{legends.probeTelescope}</b><span>{scanHalo.radiusPc} pc</span></div>}
             <Meters ship={selectedShip} bodies={bodies} />

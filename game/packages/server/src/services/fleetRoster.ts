@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-35 | docs/FLIGHT.md §27 | docs/FLEET_INSTRUCTIONS.md §11 | docs/DAT.md §14.49 | docs/DESIGN_SYSTEM_APP.md §14.70 | docs/MANUAL_PLAN.md §10.49 */
 /** @spec docs/BACKLOG.md#O4-9 | docs/FLEET_INSTRUCTIONS.md §10 | docs/COMBAT.md §20 | docs/DAT.md §14.47 | docs/DESIGN_SYSTEM_APP.md §14.68 | docs/MANUAL_PLAN.md §10.47 */
 import type pg from 'pg';
 import type { CommandFleet, ExpeditionWing, FleetRevision } from '@atg/shared';
@@ -44,4 +45,15 @@ export async function lockGroup(c: pg.PoolClient, player: string, current: Fleet
     [current.id, player, current.revision],
   );
   if (!rowCount) throw new CommandError('not_available', notices.fleetChanged);
+}
+
+// The caller holds the ship lock, as do edits that add or remove a
+// member. A one-member formation has the same authority as a solo ship.
+export async function assertIndependentFlight(c: pg.PoolClient, shipId: string) {
+  const other = await c.query(
+    `SELECT FROM fleet_members self JOIN fleet_members mate USING(formation_id)
+   WHERE self.ship_id=$1 AND mate.ship_id<>self.ship_id LIMIT 1`,
+    [shipId],
+  );
+  if (other.rowCount) throw new CommandError('not_available', notices.sailFormation);
 }

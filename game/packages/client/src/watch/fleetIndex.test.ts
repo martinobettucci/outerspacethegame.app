@@ -1,7 +1,8 @@
+/** @verifies docs/BACKLOG.md#O2-35 | docs/FLIGHT.md §27 | docs/FLEET_INSTRUCTIONS.md §11 | docs/DAT.md §14.49 | docs/DESIGN_SYSTEM_APP.md §14.70 | docs/MANUAL_PLAN.md §10.49 */
 /** @verifies docs/BACKLOG.md#O1-35 | docs/OVERHAUL.md §O1.35 | docs/GAME_BOOK.md §6/14/17 | docs/FLIGHT.md §11/12/19.2 | docs/ANIMATION.md §5.4 | docs/DESIGN_SYSTEM_APP.md §14.49 | docs/MANUAL_PLAN.md §10.27 */
 import { describe, expect, it } from 'vitest';
 import type { ShipView } from '../api';
-import { fleetIndex, isDrawing } from './fleetIndex';
+import { fleetIndex, isDrawing, jointFlight } from './fleetIndex';
 const record = (code: string, port: string, status = 'docked', rate = 0) => ({
   code,
   port,
@@ -45,4 +46,11 @@ describe('Roster receiving a signed fleet reading', () => {
     expect(fleetIndex(active, 'code:cd8920', 'stored', 0, 'fr').hits).toEqual([b.ship]);
     expect(fleetIndex([a], 'code:cd8920', 'all', 0, 'fr').hits).toEqual([]);
   });
+});
+
+it('offers a formation departure only for a group of more than one', () => {
+  const formation = { id: 'a', name: 'Carina', size: 2 };
+  expect(jointFlight({})).toBeUndefined();
+  expect(jointFlight({ formation: { ...formation, size: 1 } })).toBeUndefined();
+  expect(jointFlight({ formation })).toEqual(formation);
 });

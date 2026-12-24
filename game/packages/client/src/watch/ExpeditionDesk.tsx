@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-35 | docs/FLIGHT.md §27 | docs/FLEET_INSTRUCTIONS.md §11 | docs/DAT.md §14.49 | docs/DESIGN_SYSTEM_APP.md §14.70 | docs/MANUAL_PLAN.md §10.49 */
 /** @spec docs/BACKLOG.md#O4-10 | docs/COMBAT.md §21 | docs/DAT.md §14.48 | docs/DESIGN_SYSTEM_APP.md §14.69 | docs/MANUAL_PLAN.md §10.48 */
 /** @spec docs/BACKLOG.md#O4-7 | docs/BACKLOG.md#O4-8 | docs/COMBAT.md §18 | docs/SCHEMA.md §094 | docs/DAT.md §14.41 | docs/DESIGN_SYSTEM_APP.md §14.64 | docs/MANUAL_PLAN.md §10.41 */
 /** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
@@ -151,7 +152,9 @@ export function ExpeditionDesk({ lang, ships, initial, battle, sighting, error, 
   const desk = data ?? empty;
   const { wings, battles, contacts } = desk;
   const receipt = feedback?.receipt ? desk.missions.find((m) => m.id === feedback.receipt) : undefined;
-  const available = ships.filter(independent);
+  // A chart can arrive before the private roster. An empty response and
+  // a pending request grant different authority over the visible ships.
+  const available = data&&ready ? ships.filter(independent) : [];
   const free = available.filter((s) => !wings.some((f) => f.members.includes(s.id)));
   const preferred =
     wings.find((f) => f.members.includes(initial ?? ''))?.id ?? free.find((s) => s.id === initial)?.id;
@@ -269,7 +272,14 @@ export function ExpeditionDesk({ lang, ships, initial, battle, sighting, error, 
         const sent = reply as { id: string; result: SortieSignal };
         advise({ text: outcome(sent.result, lang), receipt: sent.id, bad: false });
       } else {
-        select(order.action === 'organize' ? (reply as CommandFleet).id : (members[0]?.id ?? ''));
+        const saved=order.action==='organize'?reply as CommandFleet:null
+        const changing=order.action==='dissolve'?order.group.id:saved!.id
+        install(old=>{
+          if(!old)return old
+          const others=old.wings.filter(w=>w.id!==changing)
+          return {...old,wings:saved?[...others,saved].sort((a,b)=>a.name.localeCompare(b.name,lang)):others}
+        })
+        select(saved?.id??members[0]?.id??'');
         advise({
           text:
             order.action === 'organize'
@@ -344,7 +354,7 @@ export function ExpeditionDesk({ lang, ships, initial, battle, sighting, error, 
         <h1>{t('Fleet command', 'Commandement des flottes')}</h1>
         <span className="wing-link" data-broken={disconnected}>
           <Radio size={16} />{' '}
-          {disconnected ? t('Signal lost', 'Signal perdu') : t('Link active', 'Liaison active')}
+          {disconnected ? t('Signal lost', 'Signal perdu') : !deskOK?t('Reading roster','Lecture du registre'):t('Link active', 'Liaison active')}
         </span>
         <button
           type="button"
@@ -381,7 +391,7 @@ export function ExpeditionDesk({ lang, ships, initial, battle, sighting, error, 
             onChange={(e) => search(e.target.value)}
             placeholder={t('Name or call sign', 'Nom ou indicatif')}
           />
-          <div className="wing-pick">
+          <div className="wing-pick" aria-busy={!data||!ready}>
             <h3>
               {t('Formations', 'Formations')} · {wings.length}
             </h3>
@@ -405,7 +415,7 @@ export function ExpeditionDesk({ lang, ships, initial, battle, sighting, error, 
                   <b>{f.members.length}</b>
                 </button>
               ))}
-            {!wings.length && (
+            {!!data && ready && !wings.length && (
               <p>
                 {t(
                   'Each independent vessel can depart alone.',
@@ -436,7 +446,7 @@ export function ExpeditionDesk({ lang, ships, initial, battle, sighting, error, 
             {!!(ships.length - available.length) && (
               <p>
                 {t('Attached or unavailable', 'Rattachés ou indisponibles')} ·{' '}
-                {ships.length - available.length}
+                {data&&ready?ships.length - available.length:'—'}
               </p>
             )}
           </div>

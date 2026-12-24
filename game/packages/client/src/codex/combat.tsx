@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-35 | docs/FLIGHT.md §27 | docs/FLEET_INSTRUCTIONS.md §11 | docs/DAT.md §14.49 | docs/DESIGN_SYSTEM_APP.md §14.70 | docs/MANUAL_PLAN.md §10.49 */
 /** @spec docs/BACKLOG.md#O4-10 | docs/COMBAT.md §21 | docs/DAT.md §14.48 | docs/DESIGN_SYSTEM_APP.md §14.69 | docs/MANUAL_PLAN.md §10.48 */
 /** @spec docs/BACKLOG.md#O4-9 | docs/FLEET_INSTRUCTIONS.md §10 | docs/COMBAT.md §20 | docs/DAT.md §14.47 | docs/DESIGN_SYSTEM_APP.md §14.68 | docs/MANUAL_PLAN.md §10.47 */
 /** @spec docs/BACKLOG.md#O2-34 | docs/COMBAT.md §19 | docs/FLIGHT.md §26 | docs/DAT.md §14.42 | docs/MANUAL_PLAN.md §10.42 */
@@ -76,8 +77,13 @@ export function ExpeditionOrders() {
         <h4>{fr ? 'Préparer un départ' : 'Prepare a departure'}</h4>
         <p>
           {fr
-            ? 'Depuis Vaisseaux, ouvrez Flottes et expéditions. Sélectionnez une sonde ou un vaisseau indépendant pour partir seul. Pour les faire voler ensemble, choisissez Nouvelle flotte, nommez-la, sélectionnez ses membres et désignez le vaisseau amiral. Si vous perdez le chef, le suivant prend le commandement. Les appareils embarqués restent avec leur transport.'
-            : 'Open Vessels, then Fleets and expeditions. Select an independent ship or probe to fly solo. To fly together, choose New fleet, enter a name, add members and designate the flagship. If you lose the leader, the next ship takes command. Embarked craft stay aboard their carrier.'}
+            ? 'Depuis Flotte, ouvrez Flottes et expéditions. Sélectionnez une sonde ou un vaisseau indépendant pour partir seul. Pour les faire voler ensemble, choisissez Nouvelle flotte, nommez-la, sélectionnez ses membres et désignez le vaisseau amiral. Si vous perdez le chef, le suivant prend le commandement. Les appareils embarqués restent avec leur transport.'
+            : 'Open Fleet, then Fleets and expeditions. Select an independent ship or probe to fly solo. To fly together, choose New fleet, enter a name, add members and designate the flagship. If you lose the leader, the next ship takes command. Embarked craft stay aboard their carrier.'}
+        </p>
+        <p>
+          {fr
+            ? 'Sur la carte, le bouton Commander suivi du nom de la flotte ouvre son pupitre. Pour partir seul, retirez le vaisseau dans Modifier la flotte. Un vaisseau qui reste seul dans sa formation garde ses commandes individuelles. Arrêtez les programmes individuels avant de grouper des vaisseaux. Une étape déjà payée se poursuit même après un arrêt ou une séparation.'
+            : 'On the chart, Command followed by the fleet name opens that formation. For a solo flight, release the ship in Edit fleet. A one-ship fleet retains individual controls. Stop individual programmes before grouping ships. A paid leg continues after stopping a programme or releasing a ship.'}
         </p>
         <p>
           {fr

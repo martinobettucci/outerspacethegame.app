@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-35 | docs/FLIGHT.md §27 | docs/FLEET_INSTRUCTIONS.md §11 | docs/DAT.md §14.49 | docs/DESIGN_SYSTEM_APP.md §14.70 | docs/MANUAL_PLAN.md §10.49 */
 /** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
 /** @spec docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
 /** @spec docs/BACKLOG.md#O4-3 | docs/BACKLOG.md#O4-4 | docs/COMBAT.md §§12–13 | docs/SCHEMA.md §089 | docs/DAT.md §§14.34–14.35 | docs/DESIGN_SYSTEM_APP.md §§14.58–14.59 | docs/MANUAL_PLAN.md §§10.35–10.36 */
@@ -5,6 +6,8 @@
 import { pair } from './facts.js';
 
 export const combat = {
+  sailFormation:pair('Open Fleets and expeditions to send the fleet or release this ship for an independent course.','Ouvrez Flottes et expéditions pour envoyer la flotte ou libérer ce vaisseau avant un vol individuel.'),
+  formationProgramme:pair('Stop each individual flight program before grouping ships. A paid leg will continue.','Arrêtez chaque programme de vol individuel avant de grouper ces vaisseaux. Une étape déjà payée se poursuit.'),
   fleetChanged:pair('The fleet has changed. Check its current members before giving orders.','La flotte a changé. Vérifiez sa composition avant de donner un ordre.'),
   fleetInUse:pair('Each independent ship can belong to just one fleet. Release it first.','Une coque indépendante ne peut appartenir qu’à une flotte. Détachez-la d’abord.'),
   fleetDraft:pair('Name the fleet and choose distinct ships with the flagship first.','Nommez la flotte et choisissez des coques distinctes, le navire amiral en tête.'),

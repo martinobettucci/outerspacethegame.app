@@ -2,6 +2,8 @@
 
 ## [Non publié]
 
+- **Navigation** · Commander une formation depuis la carte ouvre la flotte sélectionnée. Pour donner un ordre individuel, détachez d’abord la coque. Les programmes de navette restent séparés des expéditions. Les cadrans français emploient désormais les bons termes pour le carburant, les réserves et les points de vie.
+
 - **Défense** · Les formations nommées peuvent engager leurs tireurs ensemble et replier les coques mobiles dans un duel. Le groupe local et le repli individuel restent disponibles. La liste distingue les soutiens, les coques immobilisées et celles déjà en repli. La disparition d’un bâtiment ciblé interdit le tir jusqu’à un nouveau choix. Échap ferme les réglages avant le pupitre d’expédition.
 
 - **Son du moniteur** · La machine se déplace dans le champ stéréo avec la caméra. Le gros plan la rapproche. Quitter le moniteur restitue le paysage sonore de la colonie.

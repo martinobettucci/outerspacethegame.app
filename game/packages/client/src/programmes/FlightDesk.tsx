@@ -1,5 +1,7 @@
+/** @spec docs/BACKLOG.md#O2-35 | docs/FLIGHT.md §27 | docs/FLEET_INSTRUCTIONS.md §11 | docs/DAT.md §14.49 | docs/DESIGN_SYSTEM_APP.md §14.70 | docs/MANUAL_PLAN.md §10.49 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–8.1 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/DESIGN_SYSTEM.md §6–9 | docs/DESIGN_SYSTEM_APP.md §14.30/14.33 | docs/MANUAL_PLAN.md §10.11 */
+import {jointFlight} from '../watch/fleetIndex'
 import {useLanguage,useLanguageControl} from '../i18n/session';
 import { useState, useRef, useMemo, useEffect } from 'react';
 import { createPortal } from 'react-dom';
@@ -218,7 +220,9 @@ export function FlightDesk({ ship, fleet, bodies, gates, book, viewer, close, re
   const space = spare(ship);
   const reading = p?.kind === 'shuttle' ? { resource: p.out.resource, tons: t ? 0 : p.out.tons } : freight;
   const required = ship.hullSize ? (MIN_CREW[ship.hullSize as HullSize] ?? 0) : 0;
-  const unavailable = !!ship.followShipId
+  const wing=jointFlight(ship)
+  const groupReason=wing?wing.name+' · '+(fr?'Retirez le vaisseau dans Modifier la flotte avant de signer un programme individuel.':'Release the ship in Edit fleet before signing an individual programme.'):null
+  const unavailable = groupReason ?? (!!ship.followShipId
     ? fr
       ? 'Quittez la formation attachée.'
       : 'Detach from the carrier first.'
@@ -258,7 +262,7 @@ export function FlightDesk({ ship, fleet, bodies, gates, book, viewer, close, re
                       ? fr
                         ? 'Aucun vaisseau à escorter.'
                         : 'No independent leader available.'
-                      : null;
+                      : null);
   const previewWarning = p ? preflight(p, ship, bodies, fleet, via, lang) : null;
   const roll = p ? routeTicket(p, bodies, fleet, lang) : [];
   const signal = t?.blocked ? 'blocked' : t ? 'active' : draft ? 'ready' : 'off';
@@ -676,10 +680,10 @@ export function FlightDesk({ ship, fleet, bodies, gates, book, viewer, close, re
                 leg={t.progress.index}
                 busy={busy}
                 deadline={t.due !== null ? new Date(t.due).toLocaleString() : null}
-                reason={t.blocked}
+                reason={t.blocked&&groupReason?groupReason:t.blocked}
                 onEdit={() => goTo(receipt.current)}
                 onReview={() => goTo(receipt.current)}
-                onResume={t.blocked ? () => void send('resume') : undefined}
+                onResume={t.blocked&&!wing ? () => void send('resume') : undefined}
                 onStop={() => void send('stop')}
               />
             ) : (

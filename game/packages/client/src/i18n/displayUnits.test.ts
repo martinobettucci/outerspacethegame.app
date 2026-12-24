@@ -1,4 +1,6 @@
 /** @verifies docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
+/** @verifies docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
+import { tankLabel, reserveLabel } from './displayUnits';
 import { describe, expect, it } from 'vitest';
 
 import { formatDuration, formatMetric, formatWatch } from './displayUnits.js';
@@ -81,14 +83,7 @@ describe('formatMetric', () => {
   it('does not let one language or precision affect another', () => {
     const render = (): string[] =>
       LANGUAGES.flatMap((l) => [0, 1, 2].map((digits) => formatMetric(l, 1_234.5, '', digits)));
-    const expected = [
-      '1,235',
-      '1,234.5',
-      '1,234.50',
-      `1${T}235`,
-      `1${T}234,5`,
-      `1${T}234,50`,
-    ];
+    const expected = ['1,235', '1,234.5', '1,234.50', `1${T}235`, `1${T}234,5`, `1${T}234,50`];
     expect(render()).toEqual(expected);
     expect(render()).toEqual(expected);
   });
@@ -208,8 +203,7 @@ describe('formatWatch', () => {
   });
 
   it('uses a 24-hour cycle starting at 00', () => {
-    const at = (hour: number): string =>
-      formatWatch('en', Date.UTC(2026, 5, 15, hour, 0), false);
+    const at = (hour: number): string => formatWatch('en', Date.UTC(2026, 5, 15, hour, 0), false);
     expect(at(0)).toBe(`Jun${N}15,${N}2026, 00:00${N}UTC`);
     expect(at(12)).toBe(`Jun${N}15,${N}2026, 12:00${N}UTC`);
     expect(at(23)).toBe(`Jun${N}15,${N}2026, 23:00${N}UTC`);
@@ -222,11 +216,32 @@ describe('formatWatch', () => {
         return l === 'fr' ? words[1] : words[0];
       });
     expect(names('en')).toEqual([
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
     ]);
     expect(names('fr')).toEqual([
-      'janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin',
-      'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.',
+      'janv.',
+      'févr.',
+      'mars',
+      'avr.',
+      'mai',
+      'juin',
+      'juil.',
+      'août',
+      'sept.',
+      'oct.',
+      'nov.',
+      'déc.',
     ]);
   });
 
@@ -262,4 +277,13 @@ describe('formatWatch', () => {
       for (const l of LANGUAGES) expect(formatWatch(l, epochMs, true)).toBe(DASH);
     },
   );
+});
+
+it('translates all shipboard grades and the limiting consumable independently of their API keys', () => {
+  const grades = ['hot', 'cold', 'gas', 'mixed'];
+  expect(grades.map((k) => tankLabel('en', k))).toEqual(grades);
+  expect(grades.map((k) => tankLabel('fr', k))).toEqual(['chaud', 'froid', 'gaz', 'mixte']);
+  const resources = ['food', 'water', 'oxygen'] as const;
+  expect(resources.map((k) => reserveLabel('en', k))).toEqual(resources);
+  expect(resources.map((k) => reserveLabel('fr', k))).toEqual(['nourriture', 'eau', 'oxygène']);
 });

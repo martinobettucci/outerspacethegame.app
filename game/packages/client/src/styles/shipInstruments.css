@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-35 | docs/FLIGHT.md §27 | docs/FLEET_INSTRUCTIONS.md §11 | docs/DAT.md §14.49 | docs/DESIGN_SYSTEM_APP.md §14.70 | docs/MANUAL_PLAN.md §10.49 */
 /** @spec docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.3–§14.5 | docs/OVERHAUL.md §O1 | docs/ASSET_PIPELINE.md §10 | docs/MANUAL_PLAN.md §10 */
 .galaxy-scene .galaxy-panel.helm{
   position:absolute;top:15px;left:15px;display:flex;flex-direction:column;align-items:stretch;
@@ -275,3 +276,8 @@
 .drive-indicator span{color:var(--light-warm);text-shadow:var(--phosphor-amber)}
 .planet-inspector .ls-efficiency__metric strong{font-size:clamp(11px,.97vw,15px)}
 .planet-inspector .ls-efficiency__metric span{color:#b4d2d3}
+
+.helm .chart-launch .helm-formation{max-width:49%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.helm-formation-info{display:grid;gap:4px;padding:8px 10px;background:var(--smoke);box-shadow:var(--well);border-radius:4px;line-height:1.35;overflow-wrap:anywhere}
+.helm-formation-info b{color:var(--sea)}
+.helm-formation-info span{font-size:12px;color:#c1d9e3}

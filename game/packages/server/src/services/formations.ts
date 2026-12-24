@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-35 | docs/FLIGHT.md §27 | docs/FLEET_INSTRUCTIONS.md §11 | docs/DAT.md §14.49 | docs/DESIGN_SYSTEM_APP.md §14.70 | docs/MANUAL_PLAN.md §10.49 */
 /** @spec docs/BACKLOG.md#O4-9 | docs/FLEET_INSTRUCTIONS.md §10 | docs/COMBAT.md §20 | docs/DAT.md §14.47 | docs/DESIGN_SYSTEM_APP.md §14.68 | docs/MANUAL_PLAN.md §10.47 */
 /** @spec docs/BACKLOG.md#O2-34 | docs/COMBAT.md §19 | docs/FLIGHT.md §26 | docs/DAT.md §14.42 | docs/MANUAL_PLAN.md §10.42 */
 /** @spec docs/BACKLOG.md#O4-7 | docs/BACKLOG.md#O4-8 | docs/COMBAT.md §18 | docs/SCHEMA.md §094 | docs/DAT.md §14.41 | docs/DESIGN_SYSTEM_APP.md §14.64 | docs/MANUAL_PLAN.md §10.41 */
@@ -39,6 +40,8 @@ export async function organizeFleet(pool: pg.Pool, player: string, draft: DraftF
     if (!ids.every((id) => locked.rows.some((k) => k.id === id)))
       throw new CommandError('not_found', notices.fleetMissing);
     if (current) await lockGroup(c, player, current);
+    if (ids.length > 1 && (await c.query('SELECT FROM ship_programmes WHERE ship_id=ANY($1::uuid[]) LIMIT 1',[ids])).rowCount)
+      throw new CommandError('not_available',notices.formationProgramme);
     if (
       (
         await c.query(
