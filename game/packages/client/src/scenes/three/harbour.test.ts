@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O4-1 | docs/OVERHAUL.md §O4.1 | docs/COMBAT.md §10 | docs/ANIMATION.md §6 | docs/DESIGN_SYSTEM_APP.md §14.51 | docs/MANUAL_PLAN.md §10.29 */
 /** @verifies docs/BACKLOG.md#O1-34 | docs/ANIMATION.md §1–3/5.3 | docs/DESIGN_SYSTEM_APP.md §14.48 | docs/MANUAL_PLAN.md §10.26 */
 import { describe, it, expect, vi } from 'vitest';
 import { Group, InstancedMesh, Scene, Vector3, Matrix4, Mesh, type Object3D } from 'three';
@@ -204,6 +205,11 @@ describe('Surface response', () => {
     const y = item(model, 'emergency-rig').rotation.y;
     expect(y).toBeCloseTo((Math.PI * angle) / 180);
     expect(item(model, 'aftermath').rotation.y).toBe(y);
+    const vent = item(model, 'steam-rupture');
+    expect(vent.rotation.y).toBe(y);
+    expect(Math.max(Math.abs(vent.position.x), Math.abs(vent.position.z)) + vent.scale.x / 2).toBeLessThan(
+      0.5,
+    );
     disposeTree(model);
   });
   const burn = {
@@ -223,11 +229,17 @@ describe('Surface response', () => {
       const end = conditionAt(burn, 0, scale).fireMs;
       tick(0, 0, scale, false);
       expect(visible(item(model, 'smoke'))).toBe(true);
+      expect(visible(item(model, 'steam-rupture'))).toBe(true);
       expect(visible(item(model, 'emergency-foam'))).toBe(true);
       expect(item(model, 'pitCrew')).toBeUndefined();
       expect(visible(item(model, 'emergency-weld'))).toBe(false);
       tick(end / 1000, end, scale, false);
       expect(visible(item(model, 'smoke'))).toBe(false);
+      expect(visible(item(model, 'steam-rupture'))).toBe(false);
+      const older = new Group();
+      dressCondition(older, { ...pier(), condition: burn })!(0, end, scale, false);
+      expect(older.getObjectByName('steam-rupture')).toBeUndefined();
+      disposeTree(older);
       expect(visible(item(model, 'emergency-hazard'))).toBe(true);
       expect(visible(item(model, 'emergency-crew'))).toBe(false);
       disposeTree(model);

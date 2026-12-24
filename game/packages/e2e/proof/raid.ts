@@ -1,3 +1,5 @@
+/** @verifies docs/BACKLOG.md#O4-1 | docs/OVERHAUL.md §O4.1 | docs/COMBAT.md §10 | docs/ANIMATION.md §6 | docs/DESIGN_SYSTEM_APP.md §14.51 | docs/MANUAL_PLAN.md §10.29 */
+/** @spec docs/BACKLOG.md#O4-1 | docs/OVERHAUL.md §O4.1 | docs/COMBAT.md §10 | docs/ANIMATION.md §6 | docs/DESIGN_SYSTEM_APP.md §14.51 | docs/MANUAL_PLAN.md §10.29 */
 /** @spec docs/BACKLOG.md#O6-23 | docs/OVERHAUL.md §O6.1/13/23 | docs/DAT.md §14.26 */
 /** @verifies docs/BACKLOG.md#O6-20 | docs/OVERHAUL.md §O6.20 | docs/GAME_BOOK.md §9/14/19 | docs/FLIGHT.md §1–12 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
 /** @spec docs/BACKLOG.md#O6-20 | docs/OVERHAUL.md §O6.20 | docs/GAME_BOOK.md §9/14/19 | docs/FLIGHT.md §1–12 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
@@ -20,6 +22,7 @@ export async function conductRaid(
   info: TestInfo,
   capture?: () => Promise<Recording>,
 ) {
+  const fallback = process.env.ATG_VIEW_OFF === '1' && !capture;
   const remote = await browser.newContext({
     viewport: { width: 1440, height: 900 },
     recordVideo: { dir: info.outputPath('patrol'), size: { width: 1440, height: 900 } },
@@ -30,6 +33,13 @@ export async function conductRaid(
   const login = async (p: Page, email: string) => {
     p.on('pageerror', (e) => failures.push(e.message));
     p.on('console', (m) => {
+      if (
+        fallback &&
+        /THREE.WebGLRenderer: (Error creating WebGL context|A WebGL context could not be created)/i.test(
+          m.text(),
+        )
+      )
+        return;
       if (m.type() === 'error' && !m.text().includes('401 (Unauthorized)')) failures.push(m.text());
     });
     if (p.url() === 'about:blank') await p.goto(localRun('played').baseURL + '/');
@@ -46,8 +56,9 @@ export async function conductRaid(
     expect(failures).toEqual([]);
   };
   const surface = async () => {
-    await nav(page).getByRole('group',{name:'Planets'}).getByRole('button').first().click();
-    await expect(page.getByTestId('planet-canvas').locator('canvas')).toBeVisible();
+    await nav(page).getByRole('group', { name: 'Planets' }).getByRole('button').first().click();
+    if (fallback) await expect(page.getByRole('region', { name: 'Surface radar' })).toBeVisible();
+    else await expect(page.getByTestId('planet-canvas').locator('canvas')).toBeVisible();
   };
   const reconnect = async () => {
     await Promise.all([
@@ -63,7 +74,21 @@ export async function conductRaid(
     await expect(target).toBeAttached({ timeout: 20000 });
     for (let i = 0; i < 130 && !(await target.and(page.locator(':focus')).count()); i++) await key('Tab');
     await expect(target).toBeFocused();
-    console.log('Selected', await target.getAttribute('aria-label'));
+    console.log('Selected', (await target.getAttribute('aria-label')) ?? (await target.innerText()));
+    if (!capture && !fallback) {
+      const plate = page.getByRole('group', { name: 'Site condition' });
+      await expect(plate).toContainText('Active');
+      await expect(plate).toHaveAttribute(
+        'data-phase',
+        label.source.includes('Repair') ? 'repair' : 'fire',
+      );
+      await expect(plate.locator('.scb__hp')).toContainText('HP');
+      await shot(label.source.includes('Repair') ? '10b-repair-sight' : '02b-sight');
+    } else if (fallback) {
+      await expect(target).toContainText('Active');
+      await expect(target).toContainText('HP');
+      await shot(label.source.includes('Repair') ? '10b-radar-repair' : '02b-radar');
+    }
     await key('Enter');
   };
   const condition = page.getByRole('region', { name: 'Site condition' });
@@ -115,6 +140,12 @@ export async function conductRaid(
     } else await page.waitForTimeout(1000);
     await shot('03-contact');
     await button('Inspect damage up close').click();
+    if (fallback) {
+      const area = page.getByRole('group', { name: 'Parcel inspection' });
+      await expect(area).toBeInViewport();
+      await expect(area).toContainText('Active');
+      await expect(area).toContainText('HP');
+    }
     await page.waitForTimeout(720);
     await expect(button('Review repair')).toBeEnabled({ timeout: 25000 });
     const before = await condition.locator('header').innerText();
@@ -123,6 +154,17 @@ export async function conductRaid(
     await shot('04-on-fire');
     await key('Escape');
     await page.mouse.move(10, 10);
+    if (!hear && !fallback) {
+      const pin = await page.getByRole('button', { name: damage }).first().boundingBox();
+      if (!pin) throw Error('No visible damaged parcel');
+      await page.mouse.move(pin.x + pin.width / 2, pin.y + pin.height / 2);
+      const plate = page.getByRole('group', { name: 'Site condition' });
+      await expect(plate).toHaveAttribute('data-phase', 'fire');
+      await expect(plate.locator('.scb__current')).toContainText(
+        before.split('\n').at(-1)!.split(' /')[0]!,
+      );
+      await page.waitForTimeout(360);
+    }
     await shot('05-flames');
     if (hear) {
       await button('Audio mixer').click();
@@ -143,6 +185,7 @@ export async function conductRaid(
     await expect(condition).toContainText('Scorched', { timeout: 120000 });
     console.log('Cool after', Date.now() - began);
     await expect(condition.locator('header')).toHaveText(before, { useInnerText: true });
+    await expect(page.getByRole('button', { name: /^Tile .*Damaged · Scorched/ }).first()).toBeAttached();
     await shot('07-cooled');
     await expect(page.getByRole('button', { name: /^Locate telescope .* Damage/ })).toBeVisible();
     await button('Review repair').click();
@@ -171,6 +214,12 @@ export async function conductRaid(
     await reconnect();
     await stepTo(/^Tile .*Repair in progress/);
     await button('Inspect damage up close').click();
+    if (fallback) {
+      const area = page.getByRole('group', { name: 'Parcel inspection' });
+      await expect(area).toBeInViewport();
+      await expect(area).toContainText('Active');
+      await expect(area).toContainText('HP');
+    }
     await page.waitForTimeout(650);
     await expect(condition).toContainText('Site repair');
     await shot('11-resume');
@@ -178,6 +227,7 @@ export async function conductRaid(
     const after = await condition.locator('header').innerText();
     expect(after).toMatch(/(1,500 \/ 1,500|3,000 \/ 3,000|6,000 \/ 6,000)/);
     console.log('Work complete', Date.now() - started, after);
+    await expect(page.locator('.surface-sight,.surface-incident')).toHaveCount(0);
     await shot('12-delivery');
     await expect(page.getByRole('button', { name: /^Locate telescope / })).toHaveCount(0);
     await reconnect();

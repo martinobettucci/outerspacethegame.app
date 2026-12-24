@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-1 | docs/OVERHAUL.md §O4.1 | docs/COMBAT.md §10 | docs/ANIMATION.md §6 | docs/DESIGN_SYSTEM_APP.md §14.51 | docs/MANUAL_PLAN.md §10.29 */
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
 import { useAudio } from '../audio/useAudio';
 import { localIndustry } from '../audio/locations';
@@ -11,7 +12,9 @@ import { localIndustry } from '../audio/locations';
 import { useEffect, useRef, useState } from 'react';
 import { Minus, Plus } from 'lucide-react';
 import type { BuildingKey } from '@atg/shared';
-import type { PlanetDetail } from '../api';
+import type { PlanetDetail, PlanetBuilding } from '../api';
+import { useGameClock } from '../hooks/useGameClock';
+import { ParcelStatus, readSite, SightPlate } from '../components/SiteSight';
 import { BearingControls } from '../components/BearingControls';
 import { Analog } from '../components/Hardware';
 import { ProgressLine } from '../components/Machining';
@@ -32,6 +35,7 @@ type BoardProps = {
 const human = (key: string) => key.replace(/_/g, ' ');
 export function ColonyBoard(props: BoardProps) {
   const mount = useRef<HTMLDivElement>(null);
+  const parcelRadar = useRef<HTMLElement>(null);
   const surface = useRef<ReturnType<typeof createSurface> | null>(null);
   const latest = useRef(props);
   latest.current = props;
@@ -92,8 +96,13 @@ export function ColonyBoard(props: BoardProps) {
     surface.current?.reconcile(planet, !!card, selected);
   }, [planet, card, selected]);
   useEffect(() => {
-    if (props.closeUp) surface.current?.inspect(props.closeUp.id);
-  }, [props.closeUp]);
+    if (!props.closeUp) return;
+    if (error) {
+      // The physical control still expands the site when the live
+      // camera is unavailable. Leave focus on the initiating button.
+      parcelRadar.current?.scrollTo({ top: 0, behavior: 'instant' });
+    } else surface.current?.inspect(props.closeUp.id);
+  }, [props.closeUp, error]);
   useEffect(() => {
     const layer = mount.current;
     if (!layer) return;
@@ -139,6 +148,23 @@ export function ColonyBoard(props: BoardProps) {
     target >= planet.tiles
       ? planet.buildings.filter((b) => b.tileIndex === null)[target - planet.tiles]
       : buildings.get(target);
+  const now = useGameClock();
+  const stopped =
+    planet.hibernation?.mode === 'sealed'
+      ? (planet.hibernation.sealedMs ?? planet.hibernation.dueMs)
+      : null;
+  const reading = (b: PlanetBuilding | undefined) =>
+    b ? readSite(b.condition, b.status, now, props.scale, stopped) : null;
+  const incident = reading(tip);
+  const closeUp =
+    error && selected && selected === props.closeUp?.id
+      ? planet.buildings.find((b) => b.id === selected)
+      : undefined;
+  const closeReading = reading(closeUp);
+  const targetName =
+    target < planet.tiles
+      ? 'Site ' + String(target + 1).padStart(2, '0')
+      : 'Pier ' + (target - planet.tiles + 1);
   const zoom = (level: number) => surface.current?.zoom(level);
   return (
     <>
@@ -154,13 +180,8 @@ export function ColonyBoard(props: BoardProps) {
                 ? `Tile ${index + 1} — ${human(b.key)} L${b.level}`
                 : `Tile ${index + 1} — build ${human(card!)}`;
           const repair = b?.condition?.repairDueAt;
-          const state = repair
-            ? 'Repair in progress'
-            : b?.condition?.repairOre
-              ? b.condition.abandoned
-                ? 'Abandoned'
-                : 'Damaged'
-              : '';
+          const sight = reading(b);
+          const state = sight ? [sight.label, sight.status, sight.armour].join(' · ') : '';
           const order = b && planet.machining?.find((o) => o.targetId === b.id);
           return (
             <span key={index}>
@@ -217,8 +238,32 @@ export function ColonyBoard(props: BoardProps) {
       </div>
 
       {error && (
-        <section className="surface-fallback" aria-label="Surface radar">
+        <section className="surface-fallback" ref={parcelRadar} aria-label="Surface radar">
           <p role="alert">Surface video offline. Parcel commands remain available.</p>
+          {closeUp && closeReading && (
+            <div className="surface-magnifier" role="group" aria-label="Parcel inspection">
+              <img
+                src={
+                  '/generated/models/building-' + closeUp.key + '-' + Math.min(3, closeUp.level) + '.webp'
+                }
+                alt=""
+              />
+              <SightPlate
+                name={human(closeUp.key)}
+                level={closeUp.level}
+                sight={closeReading}
+                site={
+                  closeUp.tileIndex === null
+                    ? 'Pier ' +
+                      (planet.buildings
+                        .filter((b) => b.tileIndex === null)
+                        .findIndex((b) => b.id === closeUp.id) +
+                        1)
+                    : 'Site ' + (closeUp.tileIndex + 1)
+                }
+              />
+            </div>
+          )}
           {planet.buildings
             .filter((b) => b.tileIndex === null)
             .map((b) => (
@@ -232,7 +277,10 @@ export function ColonyBoard(props: BoardProps) {
                   alt=""
                   src={'/generated/models/building-' + b.key + '-' + Math.min(3, b.level) + '.webp'}
                 />
-                <span>Pier · {human(b.key)}</span>
+                <span>
+                  Pier · {human(b.key)}
+                  <ParcelStatus sight={reading(b)} />
+                </span>
               </button>
             ))}
           {Array.from({ length: planet.tiles }, (_, i) => {
@@ -258,6 +306,7 @@ export function ColonyBoard(props: BoardProps) {
                 )}
                 <span>
                   Tile {i + 1} · {b ? human(b.key) : card ? 'Build ' + human(card) : 'Free'}
+                  <ParcelStatus sight={reading(b)} />
                 </span>
               </button>
             );
@@ -310,9 +359,12 @@ export function ColonyBoard(props: BoardProps) {
           </>
         )}
       </div>
-      {!error && target >= 0 && (
+      {!error && target >= 0 && tip && incident && (
+        <SightPlate sight={incident} site={targetName} name={human(tip.key)} level={tip.level} />
+      )}
+      {!error && target >= 0 && !incident && (
         <div className="surface-plot">
-          <b>{target < planet.tiles ? 'Site ' + String(target + 1).padStart(2, '0') : 'Service pier'}</b>
+          <b>{targetName}</b>
           {tip
             ? human(tip.key) + ' · L' + tip.level + ' · ' + tip.status
             : card

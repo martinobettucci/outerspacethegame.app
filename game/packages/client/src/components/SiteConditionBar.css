@@ -1,0 +1,337 @@
+/* @spec docs/BACKLOG.md#O4-1 | docs/OVERHAUL.md §O4.1 | docs/COMBAT.md §10 | docs/ANIMATION.md §6 | docs/DESIGN_SYSTEM_APP.md §14.51 | docs/MANUAL_PLAN.md §10.29 */
+/*
+ * SiteConditionBar: incident caption over the live planetary view.
+ *
+ * Height at a 16px root: about 50px on two text lines, 65px with one wrapped
+ * line. Longer content wraps and grows; nothing is truncated.
+ */
+
+.scb {
+  --scb-navy: #0a111d;
+  --scb-ink: #f4f7fb;
+  --scb-muted: #c3cede;
+  --scb-amber: #ffbe3d;
+  --scb-red: #ff7264;
+  --scb-accent: var(--scb-amber);
+
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 180px;
+  max-width: 320px;
+  padding: 4px 9px 3px;
+  border: 1px solid #52627b;
+  border-radius: 2px;
+  /* Near-opaque: contrast must not depend on the terrain behind. */
+  background-color: rgb(10 17 29 / 95%);
+  /* Engraved plate: crossed hairlines over a graphite-to-navy falloff. */
+  background-image:
+    repeating-linear-gradient(118deg, rgb(195 206 222 / 4%) 0 1px, transparent 1px 5px),
+    repeating-linear-gradient(62deg, rgb(0 0 0 / 22%) 0 1px, transparent 1px 7px),
+    linear-gradient(180deg, rgb(58 67 82 / 55%), rgb(10 17 29 / 0%) 70%);
+  /* The dark outer ring keeps the edge visible on bright ground. */
+  box-shadow:
+    inset 0 1px 0 rgb(195 206 222 / 18%),
+    0 0 0 1px rgb(4 8 15 / 75%);
+  color: var(--scb-ink);
+  font-family: var(--scb-font, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  line-height: 1.25;
+  text-align: start;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+  user-select: none;
+}
+
+.scb[data-phase='fire'] {
+  --scb-accent: var(--scb-red);
+}
+
+.scb[data-phase='ruins'] {
+  --scb-accent: #b9c3d1;
+}
+
+.scb[data-phase='repair'] {
+  --scb-accent: #a9d0ff;
+}
+
+/* Present for screen readers only. */
+.scb__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---- Text lines ---- */
+
+.scb__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: 8px;
+}
+
+.scb__row + .scb__row {
+  margin-top: 1px;
+}
+
+.scb__states {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1px 5px;
+  min-width: 0;
+}
+
+.scb__site,
+.scb__building,
+.scb__hp {
+  min-width: 0;
+}
+
+.scb__site {
+  font-weight: 600;
+}
+
+.scb__level {
+  color: var(--scb-muted);
+  white-space: nowrap;
+}
+
+.scb__hp {
+  color: var(--scb-muted);
+}
+
+.scb__current {
+  color: var(--scb-ink);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* ---- State tags: solid = condition, outline = operation, dashed = abandoned ---- */
+
+.scb__tag {
+  min-width: 0;
+  padding: 0 5px;
+  border-radius: 1px;
+}
+
+.scb__tag--phase {
+  background-color: var(--scb-accent);
+  color: var(--scb-navy);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.scb[data-phase='awaiting'] .scb__tag--phase {
+  background-color: transparent;
+  box-shadow: inset 0 0 0 2px var(--scb-accent);
+  color: var(--scb-accent);
+}
+
+.scb__tag--operation {
+  box-shadow: inset 0 0 0 1px #8494ac;
+}
+
+/* An outline, unlike a border, adds no height to the line. */
+.scb__tag--abandoned {
+  outline: 1px dashed var(--scb-muted);
+  outline-offset: -1px;
+  color: var(--scb-muted);
+}
+
+/* ---- Beacon ---- */
+
+.scb__beacon {
+  position: relative;
+  box-sizing: border-box;
+  flex: none;
+  width: 11px;
+  height: 11px;
+  overflow: hidden;
+  border: 1px solid var(--scb-accent);
+  border-radius: 50%;
+  background-color: #1d2737;
+}
+
+.scb__beacon::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 50%;
+  width: 3px;
+  margin-left: -1.5px;
+  background-color: var(--scb-accent);
+}
+
+.scb[data-phase='ruins'] .scb__beacon::after {
+  width: 1px;
+  margin-left: -0.5px;
+  transform: rotate(40deg);
+}
+
+@keyframes scb-scan {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+
+  25% {
+    transform: translateX(-4px);
+  }
+
+  75% {
+    transform: translateX(4px);
+  }
+}
+
+/* Three passes in 4.8s, then rest: under the 5s limit of WCAG 2.2.2. */
+@media (prefers-reduced-motion: no-preference) {
+  .scb:not([data-phase='ruins']) .scb__beacon::after {
+    animation: scb-scan 1.6s ease-in-out 3;
+  }
+}
+
+/* ---- Integrity rail ---- */
+
+.scb__rail {
+  display: flex;
+  gap: 2px;
+  height: 7px;
+  margin-top: 3px;
+}
+
+.scb__segment {
+  box-sizing: border-box;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.scb__segment[data-state='intact'] {
+  background: linear-gradient(180deg, #ffdc8f, var(--scb-amber) 40%, #dc9318);
+}
+
+/* Lit up to a fracture, dark beyond it. */
+.scb__segment[data-state='cracked'] {
+  background: linear-gradient(
+    118deg,
+    var(--scb-amber) 0 46%,
+    var(--scb-navy) 46% 55%,
+    var(--scb-red) 55% 62%,
+    #4a1c1f 62%
+  );
+}
+
+/* Broken lens: dead glass, two fracture lines and a missing shard on top. */
+.scb__segment[data-state='lost'] {
+  background:
+    linear-gradient(62deg, transparent 45%, var(--scb-red) 45% 54%, transparent 54%),
+    linear-gradient(-50deg, transparent 66%, var(--scb-red) 66% 74%, transparent 74%),
+    #3a181c;
+  box-shadow: inset 0 0 0 1px var(--scb-red);
+  clip-path: polygon(0 0, 44% 0, 54% 48%, 68% 30%, 80% 0, 100% 0, 100% 100%, 0 100%);
+}
+
+/* Mirrored so the breakage does not read as a printed pattern. */
+.scb__segment[data-state='lost']:nth-child(even) {
+  transform: scaleX(-1);
+}
+
+.scb__segment[data-state='unknown'] {
+  border: 1px dashed var(--scb-muted);
+}
+
+/* ---- User preferences ---- */
+
+@media (prefers-contrast: more) {
+  .scb {
+    --scb-muted: #f4f7fb;
+
+    border-color: #f4f7fb;
+    background-color: #050910;
+    background-image: none;
+  }
+}
+
+/*
+ * Forced colors drop gradients and shadows, so the graphics opt out and use
+ * system colors: solid = intact, half = cracked, dashed = lost, dotted = unknown.
+ */
+@media (forced-colors: active) {
+  .scb {
+    border-color: CanvasText;
+    background-color: Canvas;
+    background-image: none;
+    color: CanvasText;
+  }
+
+  .scb__level,
+  .scb__hp,
+  .scb__current,
+  .scb__tag--operation,
+  .scb__tag--abandoned {
+    color: CanvasText;
+  }
+
+  .scb__tag--phase,
+  .scb[data-phase='awaiting'] .scb__tag--phase {
+    forced-color-adjust: none;
+    background-color: CanvasText;
+    box-shadow: none;
+    color: Canvas;
+  }
+
+  .scb__tag--operation {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
+
+  .scb__tag--abandoned {
+    outline-color: CanvasText;
+  }
+
+  .scb__beacon,
+  .scb__segment {
+    forced-color-adjust: none;
+  }
+
+  .scb__beacon {
+    border-color: CanvasText;
+    background-color: Canvas;
+  }
+
+  .scb__beacon::after {
+    forced-color-adjust: none;
+    background-color: CanvasText;
+  }
+
+  .scb__segment[data-state='intact'] {
+    background: CanvasText;
+  }
+
+  .scb__segment[data-state='cracked'] {
+    border: 1px solid CanvasText;
+    background: linear-gradient(118deg, CanvasText 50%, Canvas 50%);
+  }
+
+  .scb__segment[data-state='lost'] {
+    border: 1px dashed CanvasText;
+    background: Canvas;
+    box-shadow: none;
+    clip-path: none;
+  }
+
+  .scb__segment[data-state='unknown'] {
+    border: 1px dotted CanvasText;
+    background: Canvas;
+  }
+}

@@ -1,3 +1,4 @@
+/* @spec docs/BACKLOG.md#O4-1 | docs/OVERHAUL.md §O4.1 | docs/COMBAT.md §10 | docs/ANIMATION.md §6 | docs/DESIGN_SYSTEM_APP.md §14.51 | docs/MANUAL_PLAN.md §10.29 */
 /** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §4 | docs/DAT.md §14.9 | docs/DESIGN_SYSTEM_APP.md §14.24 | docs/MANUAL_PLAN.md §10.2 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 .planet-scene {--panel:clamp(314px,24vw,380px)}
@@ -459,4 +460,59 @@
   .planet-scene .planet-plaque:has(.orbit-trigger) h2 {max-width:24%;font-size:15px!important}
   .planet-plaque:has(.orbit-trigger)>button:first-of-type {min-width:36px;justify-content:center}
   .planet-plaque:has(.orbit-trigger) .grace-plaque{max-width:142px}
+}
+
+/* Place the readout inside the view. Keep work notices to its left. */
+.planet-scene .surface-sight {
+  --sight:clamp(218px,22vw,304px);
+  position:absolute;
+  right:calc(var(--panel) + 12px);
+  bottom:16px;
+  z-index:8;
+  width: min(var(--sight),calc(100% - var(--panel) - 24px));
+  pointer-events:none;
+  text-transform:capitalize;
+}
+.planet-scene .surface-sight .scb__states,
+.planet-scene .surface-sight .scb__hp{text-transform:none}
+.planet-scene:has(.surface-sight) :is(.planet-placement-hint,.planet-notice) {
+  max-width:min(515px,calc(100% - var(--panel) - clamp(218px,22vw,304px) - 38px));
+}
+.surface-fallback .surface-incident{
+  display:grid;
+  gap:2px;
+  font:500 11px/1.35 var(--font-mono);
+  color:var(--light-warm);
+  overflow-wrap:anywhere;
+  margin-top:4px;
+}
+.surface-fallback .surface-incident[data-phase=fire] b{color:#ff987d}
+.surface-fallback .surface-incident[data-phase=repair] b{color:var(--light-blue)}
+.planet-scene .surface-fallback button:has(.surface-incident){
+  border-left:3px solid var(--light-warm);
+  min-height:84px;
+}
+.planet-scene .surface-fallback button:has(.surface-incident) img{width:37px;height:40px}
+@media (max-width:980px) {
+  .planet-scene:has(.surface-sight) :is(.planet-placement-hint,.planet-notice) {
+    max-width:calc(100% - var(--panel) - 24px);
+    bottom:98px;
+  }
+}
+
+.surface-fallback .surface-magnifier {
+  grid-column:1/-1;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:14px;
+  flex-wrap:wrap;
+  padding:8px;
+  background:var(--smoke);
+  box-shadow:var(--well);
+  border-radius:4px;
+}
+.surface-fallback .surface-magnifier img { width:clamp(92px,10vw,148px); height:auto; aspect-ratio:1 }
+.planet-scene .surface-fallback .surface-magnifier .surface-sight {
+  position:static; width:min(286px,100%); flex:1 1 224px; max-width:306px;
 }

@@ -2,6 +2,10 @@
 
 ## [Non publié]
 
+- Sur la colonie, le viseur indique à la fois l’intégrité du bâtiment et
+  son activité. Le radar de secours permet aussi d’agrandir la parcelle
+  et de suivre les réparations. Le Player Codex précise ces indications.
+
 - `pnpm test` exécute uniquement les trois suites unitaires. Les
   options des navigateurs se vérifient avec `pnpm test:config`.
   La suite PostgreSQL protège les données d’un autre essai en cours.

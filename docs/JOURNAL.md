@@ -8004,3 +8004,35 @@ dégâts et la remise en service. Prévoir la lecture statique, deux
 vitesses et une nouvelle prise de vue au clavier et à la souris.
 Le relais de coordination sépare la plaque d’état, les effets 3D,
 l’intégration aux différents modes et les contrôles du parcours.
+
+### 2026-12-24 · IR-013 · O4.1 · Lecture de la structure au viseur
+
+- En pointant le terrain ou en le parcourant avec Tab, la plaque
+  identifie la condition physique et la disponibilité du bâtiment.
+  Le nombre exact de points et les segments d’armure suivent la
+  dernière mise à jour du monde. Une attente de confirmation ne
+  rend pas artificiellement la structure. Le service reste distinct
+  des équipes présentes. La commande d’agrandissement peut aussi
+  montrer le modèle du radar statique. Player Codex mis à jour.
+- Une conduite de refroidissement endommagée laisse échapper vapeur,
+  gouttes et étincelles côté accès de service. Débit lié à la chaleur,
+  à la gravité et à la réparation, extinction au refroidissement.
+  Pose fixe en mouvement réduit. Ces effets ne changent aucun ordre.
+- Deux comptes par partie. À Ornev, le télescope continue de fonctionner
+  pendant l’attaque. La première lecture au clavier affiche 2 460 sur
+  3 000 à ×260 et 2 820 à ×240. Au terme de la salve, la souris
+  retrouve les 2 250 points indiqués dans le panneau. Le feu refroidit.
+  Quatre tonnes de minerai financent le chantier, retrouvé après
+  reconnexion avec 2 250 points. La livraison rétablit les 3 000
+  points et retire l’alerte, même après un autre retour. damage_10-1
+  en 2,4 min, damage_11-1 en 3 min à 1 152 × 720 et mouvement réduit.
+- Sans WebGL, damage_12-1 est interrompu par un signal après la
+  reconnexion. Nettoyage des trois groupes de cette seule preuve
+  et vérification de la libération des ports. Nouvelle partie
+  damage_13-1 à ×360, inspection agrandie sur radar, refroidissement
+  après 64,408 s, livraison après 20,374 s de chantier. Vérification
+  après reconnexion et retour à 3 000/3 000, en 1,9 min au total.
+- 98 tests ciblés. Typage du client et du parcours. Typage complet,
+  9 533 tests unitaires (1 919, 1 807, 5 807) et construction réussie.
+  Avertissement de taille inchangé pour le lot principal du client
+  (2 703,21 ko, 890,17 ko après compression).

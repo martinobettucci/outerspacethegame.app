@@ -10,15 +10,4 @@ specifications. In accordance with the owner's instruction, none of the
 underlying behavior or documents listed below has been corrected as part of
 this audit.
 
-## IR-013 — Surface pointer hides a live incident
-
-- **Measurement:** in both development raids damage_8-1 and damage_9-1
-  the Fire alert and 2,250/3,000 integrity are visible while the surface
-  caption for site 01 identifies the level-two telescope only as Active.
-  See frame 05-flames in each keyboard and mouse run.
-- **Cause:** ColonyBoard.tsx prints tip.status alone in surface-plot.
-  Operation and physical condition are separate attributes.
-- **Expected:** identify fire, cold damage, abandonment and paid work
-  when applicable without concealing operational state or exposing
-  another player's data.
-- **Status:** unresolved.
+No active findings. Outcomes and targeted checks are recorded in JOURNAL.md.
