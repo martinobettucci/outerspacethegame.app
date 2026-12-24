@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-23 | docs/FLIGHT.md §19.2 | docs/DESIGN_GUIDE.md §8.6 | docs/GAME_BOOK.md §14 | docs/DESIGN_SYSTEM_APP.md §14.45 | docs/MANUAL_PLAN.md §10.23 */
 /** @spec docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
 import { activeSubjects } from '../custody/mobileGuard.js';
 import {finishPacking} from '../custody/deposit.js'
@@ -1827,7 +1828,8 @@ export function survivalLow(timeScale: number): EventHandler {
 /** Complete a reserved deployment. The owner and berth must still
  * match. Older queued orders supply only the hull id, so use their current
  * berth. Siege deferrals preserve the order and dock reservation. */
-export const shipRetrieved: EventHandler = async (client, event) => {
+export const shipRetrieved: EventHandler = (client, event) => finishRetrieval(client, event, config.TIME_SCALE);
+async function finishRetrieval(client: pg.PoolClient, event: GameEvent, timeScale: number) {
   const shipId = String(event.payload.shipId ?? '');
   if (!shipId) return;
   const bodyId = event.payload.bodyId ?? (await client.query(
@@ -1855,7 +1857,7 @@ export const shipRetrieved: EventHandler = async (client, event) => {
   await rebaseShipDrain(client, docked[0], nowMs, 'none');
   if (bodies[0].owner_id) {
     if (bodies[0].owner_id !== ship.owner_id) {
-      await armVisitorEviction(client, docked[0], String(bodyId), nowMs);
+      await armVisitorEviction(client, docked[0], String(bodyId), nowMs,timeScale);
     }
     await recomputePlanetRates(client, String(bodyId), nowMs);
   }
@@ -2171,7 +2173,7 @@ export function baseHandlers(timeScale = 1): Record<string, EventHandler> {
     terraform_complete: finishClimate,
     work_step: workStep,
     crusader_daily: crusaderDaily,
-    ship_retrieved: shipRetrieved,
+    ship_retrieved: (client, event) => finishRetrieval(client, event,timeScale),
     survival_out: survivalOut,
     // survival_low exige timeScale : injecté par le worker (survivalLow) ;
     // par défaut (tests d'intégration sans flee) un timeScale de 1.

@@ -326,6 +326,14 @@ asset leaves the development universe.
   full inspection table. It also works after the release journey.
   Repeat with `ATG_SMALL_VIEW=1` and add `ATG_VIEW_OFF=1` for the
   graphics fallback pass. Browser inputs leave the register unchanged.
+* To check the visitor's port clock, keep the same development
+  database after `gate reserve-visit` and `proof/reserveVisit.play.ts`.
+  Stay at `TIME_SCALE=1`. Run `proof/redock.play.ts` with
+  `ATG_AWAITING_DOCK=1` during retrieval, then with
+  `ATG_AWAITING_DOCK=0` after the one-hour interval. Use
+  `ATG_RECEIVED_SHIP` with the six visible characters of the
+  transferred hull's serial to follow that specific ship. The
+  guest checks berth clocks and the assigned pilot after sign-in.
 * For a private, read-only reconciliation of simulated charter grants
   on the same local demonstration database, use
   `pnpm --filter @atg/server exec tsx src/db/measureCampaign.ts grants`.

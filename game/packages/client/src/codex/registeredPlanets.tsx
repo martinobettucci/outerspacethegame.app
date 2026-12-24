@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-23 | docs/FLIGHT.md §19.2 | docs/DESIGN_GUIDE.md §8.6 | docs/GAME_BOOK.md §14 | docs/DESIGN_SYSTEM_APP.md §14.45 | docs/MANUAL_PLAN.md §10.23 */
 /** @spec docs/BACKLOG.md#O1-32 | docs/GAME_BOOK.md §17 | docs/DESIGN_SYSTEM_APP.md §14.44 | docs/MANUAL_PLAN.md §10.23 | docs/OPTIONAL_SERVICES.md §7.4 | docs/ASSET_PIPELINE.md §10 */
 /** @spec docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
 /** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
@@ -115,7 +116,7 @@ function Guidelines() {
         Open Fleet and pick the warehoused ship by its serial. Use Crew manifest to
         assign the pilot, then Command ship and Retrieve. The new owner needs a
         spare dock and the usual launch time. While Redeploying is shown the vessel
-        remains in storage. Once Docked, check the guest time before leaving it in port.
+        remains in storage. Once Docked, look for Port check beside the location. The time shown is the next check for this visit. A delayed check stays pending until the port acts. Make sure the ship has fuel and life support for a return to hover.
         In Defense, choose Garrison and
         the host world. Select the reserved unit and Load it into your docked carrier.
         Check Carriers to see the loaded vehicle. Owning a unit does not grant deployment

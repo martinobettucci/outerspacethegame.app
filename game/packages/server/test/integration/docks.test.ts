@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-23 | docs/FLIGHT.md §19.2 | docs/DESIGN_GUIDE.md §8.6 | docs/GAME_BOOK.md §14 | docs/DESIGN_SYSTEM_APP.md §14.45 | docs/MANUAL_PLAN.md §10.23 */
 /** @verifies docs/BACKLOG.md#O6-20 | docs/OVERHAUL.md §O6.20 | docs/GAME_BOOK.md §9/14/19 | docs/FLIGHT.md §1–12 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P4 “Docks”; docs/GAME_BOOK.md §9/§14; docs/DESIGN_GUIDE.md §5.1/§7/§8.6. */
@@ -14,7 +15,7 @@ import {config} from '../../src/config.js'
 import { randomUUID } from 'node:crypto';
 import { registerPlayer } from '../../src/services/players.js';
 import { planetDetail, setBuildingSettings } from '../../src/services/planets.js';
-import { landShip, undockShip } from '../../src/services/ships.js';
+import { landShip, undockShip, fleet } from '../../src/services/ships.js';
 import { processDueEvents } from '../../src/sim/events.js';
 import { baseHandlers } from '../../src/sim/handlers.js';
 import { createTestPool } from './helpers.js';
@@ -247,6 +248,9 @@ describe('éviction de séjour (dwell) — anti-DoS DG §8.6', () => {
 
     // Les évictions des atterrissages PRÉCÉDENTS restent en file (aucun
     // worker ici) : on ne compte que celle de CET atterrissage.
+    const visit = (await fleet(pool, visitor, t0)).find((v) => v.id === visitorCargo);
+    expect(visit?.visitCheckAt).toBe(new Date(t0 + 2 * hour).toISOString());
+    expect((await fleet(pool, host, t0)).every(v => v.visitCheckAt == null)).toBe(true);
     const events = (await evictionEventsFor(visitorCargo)).filter(
       (e) => Number(e.payload.landedAtMs) === t0,
     );
@@ -260,6 +264,9 @@ describe('éviction de séjour (dwell) — anti-DoS DG §8.6', () => {
     });
     const s = await ship(visitorCargo);
     expect(s.status).toBe('hovering');
+    const departed = (await fleet(pool, visitor, t0 + 2 * hour + 1)).find((v) => v.id === visitorCargo);
+    expect(departed).toBeDefined();
+    expect(departed?.visitCheckAt).toBeUndefined();
     expect(s.hover_body_id).toBe(hostStarter);
     expect(s.docked_at).toBeNull();
     expect(Number(s.fuel_rate_u_per_day)).toBeLessThan(0);
@@ -271,6 +278,8 @@ describe('éviction de séjour (dwell) — anti-DoS DG §8.6', () => {
     await undockShip(pool, visitor, visitorCargo);
     await landShip(pool, visitor, visitorCargo, { nowMs: t0 + hour,timeScale }); // B : t0+3h
 
+    const next = (await fleet(pool, visitor, t0 + hour)).find((v) => v.id === visitorCargo);
+    expect(next?.visitCheckAt).toBe(new Date(t0 + 3 * hour).toISOString());
     // A échoit : la garde (docked_at ≠ landedAtMs de A) laisse le vaisseau
     // à quai. B échoit ensuite : éviction réelle.
     await processDueEvents(pool, baseHandlers(timeScale), {

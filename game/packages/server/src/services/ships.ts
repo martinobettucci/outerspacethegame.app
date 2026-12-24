@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-23 | docs/FLIGHT.md §19.2 | docs/DESIGN_GUIDE.md §8.6 | docs/GAME_BOOK.md §14 | docs/DESIGN_SYSTEM_APP.md §14.45 | docs/MANUAL_PLAN.md §10.23 */
 /** @spec docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
 import { exchangeTransaction } from './exchangeBase.js';
 import {assertMovable} from '../custody/mobileGuard.js';
@@ -94,6 +95,7 @@ import { CommandError } from './planets.js';
 
 export interface ShipView {
   berthName?: string;
+  visitCheckAt?: string;
   custody?:'packing'|'sealed';
   id: string;
   hullCategory: string;
@@ -283,6 +285,15 @@ export async function fleet(
   // déplaçait les marqueurs de l'éventail).
   const { rows } = await pool.query(
     `SELECT s.*,
+      (SELECT min(e.due_at)
+         FROM events e JOIN bodies b ON b.id = s.docked_body_id
+        WHERE s.status = 'docked' AND s.docked_at IS NOT NULL AND b.owner_id <> s.owner_id
+          AND e.kind = 'dock_eviction' AND e.processed_at IS NULL
+          AND lower(e.payload->>'shipId') = s.id::text
+          AND lower(e.payload->>'bodyId') = b.id::text
+          AND CASE WHEN jsonb_typeof(e.payload->'landedAtMs') = 'number'
+                   THEN trunc((e.payload->>'landedAtMs')::numeric) = extract(epoch FROM s.docked_at)*1000
+                   ELSE false END) AS visit_check_at,
       (SELECT name FROM bodies WHERE id=s.docked_body_id AND body_type='planet' AND s.status IN ('warehoused','docked')) AS berth_name,
       (SELECT phase FROM custody_receipts r WHERE r.kind='ship' AND r.subject_id=s.id AND r.owner_id=s.owner_id AND r.phase IN ('packing','sealed')) AS custody,
       (SELECT name FROM bodies WHERE id=s.hover_body_id AND body_type='planet' AND climate='poison' AND (config->>'annihilated') IS DISTINCT FROM 'true') AS nox_name FROM ships s WHERE s.owner_id = $1
@@ -374,6 +385,7 @@ export async function fleet(
       y: pos.y,
       status: r.status,
       ...(r.berth_name?{berthName:r.berth_name}:{}),
+      ...(r.visit_check_at ? { visitCheckAt: new Date(r.visit_check_at).toISOString() } : {}),
       ...(r.custody?{custody:r.custody}:{}),
       dockedBodyId: r.docked_body_id,
       hoverBodyId: r.hover_body_id,

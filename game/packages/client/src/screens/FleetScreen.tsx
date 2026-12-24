@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-23 | docs/FLIGHT.md §19.2 | docs/DESIGN_GUIDE.md §8.6 | docs/GAME_BOOK.md §14 | docs/DESIGN_SYSTEM_APP.md §14.45 | docs/MANUAL_PLAN.md §10.23 */
 /** @spec docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
 /** @spec docs/BACKLOG.md#O2-16 | docs/FLIGHT.md §15 | docs/DESIGN_SYSTEM_APP.md §14.31 | docs/MANUAL_PLAN.md §10.9 | docs/OVERHAUL.md §O6.16 */
 import {callSigns} from '../components/callSigns';
@@ -9,6 +10,7 @@ import {callSigns} from '../components/callSigns';
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, Box, Fuel, Orbit, Users, Shield, Focus, RadioTower } from 'lucide-react';
+import { PortWatch } from '../components/PortWatch';
 import { CrewBoard, duty } from '../components/CrewBoard';
 import { containersUsedTotal, totalFuelUnits } from '@atg/shared';
 import { api, type ShipView } from '../api';
@@ -24,7 +26,7 @@ function Meter({value,limit}:{value:number;limit:number}){
   return <i className="fleet-meter"><b style={{width:Math.max(0,Math.min(100,value/Math.max(1,limit)*100))+'%'}}/></i>;
 }
 
-export function FleetScreen() {
+export function FleetScreen({lang='en'}:{lang?:'en'|'fr'}={}) {
   const {me,setView,view}=useAppState();
   const {manager}=useAudio();
   function inspect(s:ShipView) {
@@ -91,6 +93,7 @@ export function FleetScreen() {
         <div className="atg-signal-position">
           <RadioTower size={18}/>{current.berthName??home?.name??'Deep space'}<br/>
           <small>{current.x.toFixed(1)}  ·  {current.y.toFixed(1)} pc</small>
+          {current.visitCheckAt && <PortWatch at={current.visitCheckAt} lang={lang}/>}
         </div>
       </header>
       <div className="bridge-eyepiece"><VesselStage ship={current} leader={roster?.find(h=>h.id===current.followShipId)}/></div>

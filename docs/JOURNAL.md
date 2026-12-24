@@ -7453,3 +7453,29 @@ id on the same millisecond can have a zero remainder. Commit
 the queue and economic semantics ahead of public controls and
 test them on development databases. No outside minting, charge
 or chain action.
+
+## O2.23 · A separate appointment for each arrival
+
+The guest reads the next port check in the selected ship's
+telemetry. Match the current visit using ship, dock and exact
+landing timestamp, and take the earliest pending appointment.
+Own landings, a former visit and a ship in storage show none.
+A delayed check can move. A newly retrieved ship receives its
+own appointment at the running world's time scale.
+
+In development, the port and mobile reserve integration set
+passed 27 cases at each of ×1 and ×3600. The focused client
+group passed 598 checks. The combined inspection and visitor
+run passed type checks, 1,919 shared, 1,252 server and 3,822
+client checks and produced the development verification build.
+
+In gate_34-1 a guest ordered the retrieval at Velix and
+left the game. With keyboard and mouse alone, gate_34-3
+found exactly one live berth check on two identically named
+ships before the hour elapsed. The assigned Vess pilot was
+aboard F91D07. After the whole hour at ×1, gate_34-4 passed
+in 14.7 seconds. Both ships were docked with a future check,
+each serial was stable, F91D07 still had its Vess pilot and
+the guest repeated the examination after signing out and in.
+The local proof database was backed up and migrated to 084
+between these visits with unchanged row counts.

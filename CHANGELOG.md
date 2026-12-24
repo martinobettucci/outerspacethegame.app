@@ -2,6 +2,8 @@
 
 ## [Non publié]
 
+- À bord d’un vaisseau visiteur, la fiche de flotte indique la date et le délai du prochain contrôle de séjour. Chaque arrivée possède sa propre horloge, y compris au sortir de l’entrepôt.
+
 ### Table d'inspection des réserves (24 décembre 2026)
 
 - Dans le registre, ouvrir le viseur sur la coque ou le véhicule
