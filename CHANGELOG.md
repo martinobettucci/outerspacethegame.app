@@ -2,6 +2,9 @@
 
 ## [Non publié]
 
+- **Matériaux.** Six jeux de textures couleur, relief et hauteur sur la vraie
+  géométrie : conteneurs, façades, tuyères, tarmac, blindages et routes.
+  Portraits de l’inventaire régénérés.
 - **O6.29 · Messages du serveur en anglais.** Les refus affichés au joueur
   suivent la langue de l’interface et disent quoi faire. Un test refuse tout
   message français ou renvoi à un document interne.
@@ -10,7 +13,8 @@
 - **O6.30 · Horloges de famine exactes.** L’échéance part de la rupture de
   stock et non du recensement suivant. Les derniers habitants ne meurent plus
   un jour avant la date affichée. Une livraison couvrant un jour lève
-  l’alarme aussitôt. Une réserve vide n’est plus annoncée stable.
+  l’alarme aussitôt, une miette restante à l’échéance ne la repousse plus.
+  Une réserve vide n’est plus annoncée stable.
 - **Frein de stockage visible.** La colonie, ses statistiques, le dépôt et le
   marché montrent la courbe réelle du frein, le point actuel et la date du
   prochain seuil, réserves des pools comprises.

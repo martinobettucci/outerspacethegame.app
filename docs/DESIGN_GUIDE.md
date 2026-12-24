@@ -455,7 +455,7 @@ since the previous count, so the last residents die at the deadline and
 never before it. The clock starts at the stock-out itself. It lifts as
 soon as rations are fully served by a steady flow or by a reserve that
 covers a game day. A smaller delivery feeds people without moving the
-date. A Crusader settles its ration for the day that just ended. A ration
+date, even when some of it is left at the deadline. A Crusader settles its ration for the day that just ended. A ration
 it cannot serve starts the clock at the beginning of that day.
 Projected dry dates + loud alarms are mandatory UI (inverse of the
 deposit projected-dry-date pattern). Oxygen being binary, its alarm must

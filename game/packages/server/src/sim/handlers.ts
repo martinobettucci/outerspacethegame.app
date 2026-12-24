@@ -1040,10 +1040,9 @@ export const popDaily: EventHandler = async (client, event) => {
 
 /**
  * pop_clock { bodyId, family } — échéance d'une horloge de mort (eau 3 j
- * / vivres 10 j, DG §3.2-v2 i) : si la famine court TOUJOURS, toute la
- * population restante meurt (canon « everyone dies ») ; si le stock est
- * revenu entre-temps, l'événement périmé se tait (l'horloge a été levée
- * par le rebase). Idempotent.
+ * / vivres 10 j, DG §3.2-v2 i) : sans vrai secours, toute la population
+ * restante meurt (canon « everyone dies »). Un secours lève l'horloge dans
+ * le rebase et l'événement périmé se tait. Idempotent.
  */
 export const popClock: EventHandler = async (client, event) => {
   const bodyId = String(event.payload.bodyId ?? '');
@@ -1053,15 +1052,8 @@ export const popClock: EventHandler = async (client, event) => {
   const snap = await recomputePlanetRates(client, bodyId, nowMs);
   if (!snap || !snap.ownerId || snap.population <= 0) return;
   if (snap.sealedMs != null || !isCurrentAlarm(snap.clockDeadlines, family, nowMs)) return;
-  if (isStarving(snap, family)) {
-    await extinguishPlanet(client, snap, nowMs);
-  } else {
-    // Famine résolue : lever l'horloge persistée.
-    await client.query(
-      `UPDATE bodies SET clock_deadlines = clock_deadlines - $2 WHERE id = $1`,
-      [bodyId, family],
-    );
-  }
+  // The rebase above lifts the clock on real relief. Anything less is too late.
+  await extinguishPlanet(client, snap, nowMs);
 };
 
 async function billPassengers(client:pg.PoolClient,ship:pg.QueryResultRow){

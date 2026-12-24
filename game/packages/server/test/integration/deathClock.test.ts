@@ -114,4 +114,18 @@ describe('death clocks', () => {
     expect(alive.owner_id).toBe(owner);
     expect(alive.pop).toBeGreaterThan(500);
   });
+
+  it.each(['water', 'food'] as const)('%s: a crumb still in store at the deadline does not cancel it', async (family) => {
+    const id = await colony(`crumb-${family}`, family, 0.4);
+    await until(CLOCK_DAYS[family] + 0.3);
+    const before = await read(id);
+    expect(before.owner_id).toBe(owner);
+    const at = T + (CLOCK_DAYS[family] + 0.35) * DAY;
+    const need = await transact(async (c) => (await recomputePlanetRates(c, id, at))!.rates.popNeeds[family]);
+    await supply(id, family, need * 0.3, at);
+    const fed = await read(id);
+    expect(fed.clock_deadlines).toEqual(before.clock_deadlines);
+    await until(CLOCK_DAYS[family] + 0.5);
+    expect((await read(id)).owner_id).toBeNull();
+  });
 });
