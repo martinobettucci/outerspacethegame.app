@@ -637,3 +637,11 @@ view counts these locks, bourse_vault and sealed parcels once. A title adds no m
 and reservation events recheck identity and effective time. Restore
 stocks, hulls, visits, orders, titles, vaults, trips, trades, ordinary
 claims and the live queue from one consistent snapshot for rollback.
+
+### 086 — Rights on a late parcel
+
+`bourse_restitution` (`trip_id`, `player_id`, `amount_mt`) keeps the exact
+quantity each holder lost when a parcel at sea could not be replaced at its
+deadline (BOURSE §5). The row disappears with the parcel. It holds no stock
+and no census counts it. Losses settled before this migration cannot be
+attributed and are left alone.

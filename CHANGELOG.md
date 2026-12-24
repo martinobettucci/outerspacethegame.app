@@ -4,6 +4,10 @@
 
 - **Campagne d’intégration aux deux horloges.** Les 799 tests passent à ×1 et
   à ×3600. Les suites comptent désormais en temps de jeu.
+- **Garde des biens à la Bourse.** Un colis en retard rembourse d’abord les
+  titres qu’il a fait perdre. Une nova brûle tous les colis exposés avant de
+  régler les titres. Une guerre déclarée pendant la signature l’arrête. Un
+  équipage mort ne livre plus. Migration 086.
 - **O3.2d · Canal 4, la Bourse galactique.** Carnet, comparaison des places,
   reçu avant signature, ordres, positions, dépôts, manifeste et offres de
   transport, en anglais et en français. Chapitre du Player Codex.

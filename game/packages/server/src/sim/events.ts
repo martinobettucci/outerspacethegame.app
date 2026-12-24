@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14.31 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O6-25 | docs/BACKLOG.md §P1 | docs/OVERHAUL.md §O6.25 | docs/DAT.md §14/14.28 | docs/SCHEMA.md §061 | CLAUDE.md §20 */
 /** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
@@ -20,6 +21,18 @@ import { isWorkId, noteQueued, runWork, type LinkSink } from '../operations/requ
 
 export function lockTimeline(client: pg.PoolClient) {
   return client.query('SELECT pg_advisory_xact_lock(727002)');
+}
+
+/** Already holding a hull or a world, never queue for another busy world.
+ * This is a retry signal, not a rejected bid or an invalid combat order. */
+export class WorldBusy extends Error {
+  constructor(readonly id: string) { super('World lock unavailable'); }
+
+  // Only after ROLLBACK. This implicit transaction owns no other row locks.
+  async wait(c: pg.PoolClient) {
+    const { rowCount } = await c.query("SELECT id FROM bodies WHERE id=$1 AND body_type='planet' FOR UPDATE", [this.id]);
+    if (!rowCount) throw new Error('Missing world in exchange lock set');
+  }
 }
 
 export class EventFailure extends Error {
@@ -177,6 +190,14 @@ export async function processDueEvents(
       }
       await client.query('COMMIT');
     } catch (reason) {
+      if (reason instanceof EventFailure && reason.cause instanceof WorldBusy) {
+        await client.query('ROLLBACK');
+        processed = before;
+        unhandled.length = missing;
+        exhausted = false;
+        if (!opts.signal?.aborted) await reason.cause.wait(client);
+        continue;
+      }
       await client.query('ROLLBACK').catch(() => undefined);
       throw reason;
     } finally {

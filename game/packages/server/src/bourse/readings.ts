@@ -1,47 +1,65 @@
 /** @spec docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
 import {
-  bourseRules as rules, flightDrive, gateExitPoint, gateTollMult, isExchangeResource, stargateExitOffset,
+  bourseRules as rules, flightDrive, gateExitPoint, gateTollMult, isExchangeResource, ROLE_TO_ARCHETYPE, stargateExitOffset,
   type BourseBook, type BourseDesk, type BoursePlaceRow, type BourseQuoteRow, type BourseTrip,
   type PropulsionResource,
 } from '@atg/shared';
 import type pg from 'pg';
 import { config } from '../config.js';
 import { worldMode } from '../custody/worldAccess.js';
-import { isUnderSiege } from '../services/combatRules.js';
-import { canUseTrade } from '../services/diplomacyAccess.js';
+import { isExcluded } from '../services/diplomacyAccess.js';
 import {
   exchangeTransaction, iso, missing, ms, shipView, unavailable, type Row,
 } from '../services/exchangeBase.js';
-import { CommandError } from '../services/planets.js';
 import { shipPosition } from '../services/ships.js';
-import { checkGateAccess } from '../services/stargates.js';
 import { gameDaysToRealMs } from '../sim/lazy.js';
 import { shipFuelState } from '../sim/shipDrain.js';
 import { freeContainers, visibleOffer } from './freight.js';
 import { activeOrders } from './orders.js';
-import { giving, merchant, stockAt, visibleWorld } from './storage.js';
+import { giving, inventories, merchant, visibleWorld } from './storage.js';
 
 type Client = pg.PoolClient;
 const fee = (own: boolean) => own ? 0 : rules.BOURSE_HOUSE_BP;
 const when = (date: Date | null) => date ? iso(date) : null;
 
+const merchantRoles = Object.keys(ROLE_TO_ARCHETYPE).filter(
+  (role) => ROLE_TO_ARCHETYPE[role as keyof typeof ROLE_TO_ARCHETYPE] === 'mercantile',
+);
+
+/** Batch the read-only projection of governingArchetypes, worldMode and
+ * correspondence access. Commands recheck the authoritative services under lock. */
 async function known(c: Client, player: string): Promise<Row[]> {
   const { rows } = await c.query(
-    `SELECT b.*,p.is_open FROM bodies b LEFT JOIN bourse_places p ON p.body_id=b.id
+    `WITH visible AS (
+       SELECT id FROM bodies WHERE owner_id=$1 AND body_type='planet'
+       UNION SELECT p.body_id FROM bourse_visits v JOIN bourse_places p USING(body_id) WHERE v.player_id=$1
+     )
+     SELECT b.id,b.name,b.x,b.y,b.owner_id,p.is_open,
+       b.owner_id IS NOT NULL AND NOT b.awaiting_founders AND (
+         EXISTS (SELECT FROM npcs n WHERE n.bound_host_type='planet' AND n.bound_host_id=b.id
+                 AND n.role::text=ANY($2::text[]))
+         OR EXISTS (SELECT FROM ships s JOIN players a ON a.id=s.owner_id
+                   WHERE s.hull_category='personal' AND s.docked_body_id=b.id
+                     AND s.owner_id=b.owner_id AND a.politics='mercantile')) AS governed,
+       NOT EXISTS (SELECT FROM custody_receipts r WHERE r.kind='world' AND r.subject_id=b.id
+                   AND r.phase IN ('packing','sealed')) AS active,
+       EXISTS (SELECT FROM combat_engagements e WHERE e.body_id=b.id) AS besieged,
+       b.owner_id=$1 OR (NOT coalesce(permit.banned,false) AND war.player_a IS NULL) AS can_trade
+     FROM visible v JOIN bodies b ON b.id=v.id LEFT JOIN bourse_places p ON p.body_id=b.id
+     LEFT JOIN planet_permits permit ON permit.body_id=b.id AND permit.guest_id=$1
+     LEFT JOIN hostilities war ON war.player_a=LEAST(b.owner_id,$1::uuid) AND war.player_b=GREATEST(b.owner_id,$1::uuid)
      WHERE b.body_type='planet' AND (b.config->>'annihilated') IS DISTINCT FROM 'true'
-       AND (b.owner_id=$1 OR (p.body_id IS NOT NULL AND EXISTS (
-         SELECT FROM bourse_visits v WHERE v.body_id=b.id AND v.player_id=$1)))
-     ORDER BY b.name,b.id`, [player],
+     ORDER BY b.name,b.id`, [player, merchantRoles],
   );
   return rows;
 }
 
-async function placeRow(c: Client, player: string, w: Row): Promise<BoursePlaceRow> {
+function placeRow(player: string, w: Row): BoursePlaceRow {
   const own = w.owner_id === player;
-  const enabled = await merchant(c, w) && await worldMode(c, w.id) === 'active';
+  const enabled = w.governed && w.active;
   const open = !!w.is_open && enabled;
   return { bodyId: w.id, name: w.name, own, open, suspended: w.is_open !== null && !open,
-    canOpen: own && enabled && !open && !await isUnderSiege(c, w.id), x: Number(w.x), y: Number(w.y) };
+    canOpen: own && enabled && !open && !w.besieged, x: Number(w.x), y: Number(w.y) };
 }
 
 async function manifest(c: Client, player: string, now: number): Promise<Pick<BourseDesk, 'trips' | 'carrierOffers'>> {
@@ -109,11 +127,13 @@ export function bourseDesk(pool: pg.Pool, player: string): Promise<BourseDesk> {
     const now = Date.now();
     const worlds = await known(c, player);
     const places: BoursePlaceRow[] = [], depots: BourseDesk['depots'] = [];
+    const owned = worlds.filter((w) => w.owner_id === player && w.active).map((w) => w.id);
+    const stocks = await inventories(c, owned, player, now);
     for (const world of worlds) {
-      const row = await placeRow(c, player, world);
-      places.push(row);
-      if (!row.own || await worldMode(c, world.id) !== 'active') continue;
-      const { freeMt, held, sharePct } = await stockAt(c, world, now);
+      places.push(placeRow(player, world));
+      const inventory = stocks.get(world.id);
+      if (!inventory) continue;
+      const { freeMt, held, sharePct } = inventory;
       const stock: Record<string, number> = { ...freeMt };
       for (const [resource, value] of Object.entries(held)) stock[resource] = (stock[resource] ?? 0) + value;
       for (const resource of Object.keys(stock)) sharePct[resource] ??= rules.BOURSE_DEFAULT_SHARE_PCT;
@@ -134,8 +154,11 @@ export function bourseDesk(pool: pg.Pool, player: string): Promise<BourseDesk> {
 
 async function lastTrades(c: Client, bodies: string[], pair: rules.BoursePair) {
   const { rows } = await c.query(
-    `SELECT DISTINCT ON (body_id) body_id,price,traded_at FROM bourse_trades
-      WHERE body_id=ANY($1::uuid[]) AND base=$2 AND quote=$3 ORDER BY body_id,traded_at DESC,id DESC`,
+    `SELECT w.body_id,t.price,t.traded_at FROM unnest($1::uuid[]) w(body_id)
+     CROSS JOIN LATERAL (
+       SELECT price,traded_at FROM bourse_trades WHERE body_id=w.body_id AND base=$2 AND quote=$3
+       ORDER BY traded_at DESC,id DESC LIMIT 1
+     ) t`,
     [bodies, pair.base, pair.quote],
   );
   return new Map<string, rules.BourseLast>(rows.map((r) => [r.body_id, {
@@ -153,7 +176,9 @@ export function readBook(pool: pg.Pool, player: string, body: string, base: stri
     if (!pair || pair.base !== base) unavailable('Select a canonical pair.');
     const prior = (await lastTrades(c, [body], pair)).get(body) ?? null;
     const enabled = world.is_open && await merchant(c, world) && await worldMode(c, body) === 'active';
-    const orders = enabled ? await activeOrders(c, [body], pair, player, now) : [];
+    // Public depth must not identify an author through a reader's private
+    // hostility list. Quotes and signing still enforce bilateral exclusions.
+    const orders = enabled ? await activeOrders(c, [body], pair, world.owner_id, now) : [];
     const book = rules.bourseBook({ ...pair, placeId: body, maturityMs: null }, orders, prior, now);
     const { rows } = await c.query('SELECT resource,amount_mt FROM bourse_vault WHERE body_id=$1', [body]);
     const level = (r: rules.BourseLevel) => ({ price: r.priceMicros, mT: r.baseMt });
@@ -163,10 +188,37 @@ export function readBook(pool: pg.Pool, player: string, body: string, base: stri
   }, true);
 }
 
+/** Every destination here already passed the visitor's ban and war checks.
+ * Check the single origin once, retaining the gate's endpoint exemptions. */
+async function passages(c: Client, ship: Row, targets: Map<string, Row>) {
+  const gates = new Map<string, Row>();
+  const home = ship.docked_body_id ?? ship.hover_body_id;
+  if (!home || !targets.size) return gates;
+  const { rows } = await c.query(
+    `SELECT g.*,b.owner_id AS home_owner,permit.gate_id IS NOT NULL AS admitted,
+            CASE WHEN g.a_body_id=$1 THEN g.b_body_id ELSE g.a_body_id END AS destination
+     FROM stargates g JOIN bodies b ON b.id=$1
+     LEFT JOIN gate_permits permit ON permit.gate_id=g.id AND permit.guest_id=$3
+     WHERE g.status='active' AND b.owner_id IS NOT NULL AND
+       ((g.a_body_id=$1 AND g.b_body_id=ANY($2::uuid[])) OR (g.b_body_id=$1 AND g.a_body_id=ANY($2::uuid[])))
+     ORDER BY g.id`, [home, [...targets.keys()], ship.owner_id],
+  );
+  if (!rows.length) return gates;
+  const excluded = await isExcluded(c, home, ship.owner_id);
+  const sealed = await worldMode(c, home) === 'sealed';
+  for (const gate of rows) {
+    const target = targets.get(gate.destination)!;
+    const stakeholder = [gate.home_owner, target.owner_id].includes(ship.owner_id);
+    if (!stakeholder && (excluded || (gate.restricted && !gate.admitted) || (sealed && Number(gate.toll_amount)))) continue;
+    gates.set(target.id, { ...gate, toll_amount: stakeholder ? 0 : gate.toll_amount });
+  }
+  return gates;
+}
+
 /** Estimate a direct return or a usable gate connecting these very ports.
  * Both exit approaches use the shared dispersion model. No unseen stop,
  * field bonus, assumed refill or speculative change in cargo is quoted. */
-async function passage(c: Client, ship: Row, target: Row, now: number): Promise<rules.BourseTrip | null> {
+function passage(ship: Row, target: Row, now: number, gate?: Row): rules.BourseTrip | null {
   const view = shipView(ship, now);
   const drive = flightDrive({
     hullCategory: ship.hull_category, hullSize: ship.hull_size, upgrades: ship.upgrades ?? {},
@@ -177,40 +229,19 @@ async function passage(c: Client, ship: Row, target: Row, now: number): Promise<
   const dest = { x: Number(target.x), y: Number(target.y) };
   let there = Math.hypot(origin.x - dest.x, origin.y - dest.y), back = there;
   const tolls: rules.BourseGoods[] = [];
-  const home = ship.docked_body_id ?? ship.hover_body_id;
-  if (home && home !== target.id) {
-    const { rows: [gate] } = await c.query(
-      `SELECT g.*,b.owner_id AS home_owner FROM stargates g JOIN bodies b ON b.id=$1
-        WHERE g.status='active' AND b.owner_id IS NOT NULL AND
-         ((g.a_body_id=$1 AND g.b_body_id=$2) OR (g.a_body_id=$2 AND g.b_body_id=$1))`, [home, target.id],
-    );
-    if (gate) {
-      const stakeholder = [gate.home_owner, target.owner_id].includes(ship.owner_id);
-      let allowed = true;
-      if (!stakeholder) {
-        try {
-          await checkGateAccess(c, ship.owner_id, gate, home, target.id);
-        } catch (error) {
-          if (!(error instanceof CommandError) || error.code !== 'forbidden') throw error;
-          allowed = false;
-        }
-      }
-      const toll = stakeholder ? 0 : Number(gate.toll_amount ?? 0) * gateTollMult(ship.accessories ?? []);
-      if (toll && await worldMode(c, home) === 'sealed') allowed = false;
-      if (allowed) {
-        const approach = (at: number, point: { x: number; y: number }) => {
-          const exit = gateExitPoint(point, stargateExitOffset(ship.id, Math.floor(at / config.TICK_MS)));
-          return Math.hypot(point.x - exit.x, point.y - exit.y);
-        };
-        const out = approach(now, dest);
-        const inward = approach(now + Math.ceil(gameDaysToRealMs(out / drive.speed, config.TIME_SCALE)), origin);
-        if (out + inward < there + back) {
-          there = out;
-          back = inward;
-          if (toll && isExchangeResource(gate.toll_resource)) {
-            tolls.push({ resource: gate.toll_resource, amountMt: Math.round(toll * 2 * rules.BOURSE_MT_PER_T) });
-          }
-        }
+  if (gate) {
+    const toll = Number(gate.toll_amount ?? 0) * gateTollMult(ship.accessories ?? []);
+    const approach = (at: number, point: { x: number; y: number }) => {
+      const exit = gateExitPoint(point, stargateExitOffset(ship.id, Math.floor(at / config.TICK_MS)));
+      return Math.hypot(point.x - exit.x, point.y - exit.y);
+    };
+    const out = approach(now, dest);
+    const inward = approach(now + Math.ceil(gameDaysToRealMs(out / drive.speed, config.TIME_SCALE)), origin);
+    if (out + inward < there + back) {
+      there = out;
+      back = inward;
+      if (toll && isExchangeResource(gate.toll_resource)) {
+        tolls.push({ resource: gate.toll_resource, amountMt: Math.round(toll * 2 * rules.BOURSE_MT_PER_T) });
       }
     }
   }
@@ -234,17 +265,18 @@ export function comparePlaces(pool: pg.Pool, viewer: string, give: string, get: 
     if (shipId && !ship) missing('No such vessel.');
     const worlds = new Map<string, Row>();
     for (const w of await known(c, viewer)) {
-      if (w.is_open && await merchant(c, w) && await worldMode(c, w.id) === 'active' &&
-          await canUseTrade(c, w.id, viewer, 'correspondence')) worlds.set(w.id, w);
+      if (w.is_open && w.governed && w.active && w.can_trade && !w.besieged) worlds.set(w.id, w);
     }
     const ids = [...worlds.keys()];
-    const orders = await activeOrders(c, ids, pair, viewer, now);
+    const byPlace = new Map<string, rules.BourseOrder[]>(ids.map((id) => [id, []]));
+    for (const order of await activeOrders(c, ids, pair, viewer, now)) byPlace.get(order.placeId)!.push(order);
+    const gates = ship ? await passages(c, ship, worlds) : null;
     const last = await lastTrades(c, ids, pair);
     const places: rules.BoursePlace[] = [];
     for (const [placeId, world] of worlds) {
       places.push({ placeId, ownerId: world.owner_id, visited: true, open: true,
-        orders: orders.filter((o) => o.placeId === placeId), last: last.get(placeId) ?? null,
-        trip: ship ? await passage(c, ship, world, now) : null });
+        orders: byPlace.get(placeId)!, last: last.get(placeId) ?? null,
+        trip: ship ? passage(ship, world, now, gates?.get(placeId)) : null });
     }
     const rows = rules.compareBoursePlaces({
       ...pair, baseMt: amount, playerId: viewer, maturityMs: null, atMs: now,

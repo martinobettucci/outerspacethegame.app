@@ -1,7 +1,8 @@
 /** @spec docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
 import {requireWorldService} from '../custody/worldAccess.js'
-import type {Access} from '../custody/holdPolicy.js'
+import { deniedDuring, type Access } from '../custody/holdPolicy.js';
+import { WorldBusy } from '../sim/events.js';
 /** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1–§6 | docs/DESIGN_GUIDE.md §3.3b, §6, §7, §11, §18 */
@@ -49,27 +50,43 @@ export async function exchangeTransaction<T>(
 ): Promise<T> {
   const c = await pool.connect();
   try {
-    await c.query(readOnly ? 'BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY' : 'BEGIN');
-    const result = await operation(c);
-    await c.query('COMMIT');
-    return result;
-  } catch (error) {
-    await c.query('ROLLBACK');
-    throw error;
+    for (let attempt = 0; ; attempt++) {
+      try {
+        await c.query(readOnly ? 'BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY' : 'BEGIN');
+        const result = await operation(c);
+        await c.query('COMMIT');
+        return result;
+      } catch (error) {
+        await c.query('ROLLBACK');
+        if (!(error instanceof WorldBusy)) throw error;
+        if (attempt >= 2) unavailable('This exchange has changed. Check the latest receipt.');
+        await error.wait(c);
+      }
+    }
   } finally {
     c.release();
   }
 }
 
 /** World before market and cargo. Planet deals may touch two worlds. */
-export async function lockWorlds(c: pg.PoolClient, ids: string[], service:Access='newMarket'): Promise<Map<string, Row>> {
+export async function lockWorlds(
+  c: pg.PoolClient, ids: string[], service: Access = 'newMarket', onBusy?: (id: string) => never,
+): Promise<Map<string, Row>> {
   const { rows } = await c.query(
     `SELECT * FROM bodies WHERE id = ANY($1::uuid[]) AND body_type='planet'
-     ORDER BY id FOR UPDATE`, [ids],
+     ORDER BY id FOR UPDATE ${onBusy ? 'SKIP LOCKED' : ''}`, [ids],
   );
-  if (rows.length !== new Set(ids).size) missing('Unknown trading post.');
-  for(const w of rows) await requireWorldService(c,w.id,service,true)
-  return new Map(rows.map((row) => [row.id as string, row]));
+  const worlds = new Map(rows.map((row) => [row.id as string, row]));
+  if (worlds.size !== new Set(ids).size) {
+    if (onBusy) onBusy(ids.find((id) => !worlds.has(id))!);
+    missing('Unknown trading post.');
+  }
+  // The policy tightens monotonically. A service open even while sealed
+  // needs no per-world custody lookups after the worlds have been locked.
+  if (deniedDuring('sealed', service)) {
+    for (const w of rows) await requireWorldService(c, w.id, service, true);
+  }
+  return worlds;
 }
 
 export async function ownWorld(c: pg.PoolClient, bodyId: string, playerId: string,service:Access='newMarket'): Promise<Row> {
@@ -175,20 +192,25 @@ export async function writeHold(c: pg.PoolClient, ship: Row): Promise<void> {
   );
 }
 
-export async function readStock(c: Reader, bodyId: string, nowMs: number, lock = false): Promise<ResourceBundle> {
+export async function readStocks(c: Reader, bodyIds: string[], nowMs: number, lock = false) {
   const { rows } = await c.query(
-    `SELECT resource,amount_t,rate_t_per_day,as_of FROM planet_stock
-     WHERE body_id=$1 ORDER BY resource ${lock ? 'FOR UPDATE' : ''}`, [bodyId],
+    `SELECT body_id,resource,amount_t,rate_t_per_day,as_of FROM planet_stock
+     WHERE body_id=ANY($1::uuid[]) ORDER BY body_id,resource ${lock ? 'FOR UPDATE' : ''}`, [bodyIds],
   );
-  const stock: ResourceBundle = {};
+  const byWorld = new Map<string, ResourceBundle>(bodyIds.map((id) => [id, {}]));
   for (const row of rows) {
     const id = String(row.resource);
     if (!isExchangeResource(id)) continue;
-    stock[id] = evalLazy({
+    byWorld.get(row.body_id)![id] = evalLazy({
       amount: Number(row.amount_t), ratePerDay: Number(row.rate_t_per_day), asOfMs: ms(row.as_of),
     }, nowMs, config.TIME_SCALE, { min: 0 });
   }
-  return stock;
+  return byWorld;
+}
+
+export async function readStock(c: Reader, bodyId: string, nowMs: number, lock = false): Promise<ResourceBundle> {
+  const id = bodyId.toLowerCase();
+  return (await readStocks(c, [id], nowMs, lock)).get(id)!;
 }
 
 export async function moveStock(

@@ -1251,4 +1251,12 @@ At a delivery date, a parcel still at sea no longer counts for the place. The
 debtor's depot replaces it from its free stock, the buyer also receives the
 bond, and the late parcel comes back to its sender on arrival. When the depot
 cannot replace it all, the bond pays first and the newest titles lose the
-rest.
+rest. `bourse_restitution` then records who lost what against that parcel. On
+arrival it pays them first and the sender keeps the remainder. The record
+burns with the hull. It is a right on one sealed parcel, never counted as
+stock.
+
+A signature reads hostility again once both players are locked. A crew
+without rations can neither accept nor deliver. When a nova takes several
+worlds, every exposed hull burns its parcels before any title moves. Readings
+and postings are grouped, so a desk of 200 places takes a handful of queries.

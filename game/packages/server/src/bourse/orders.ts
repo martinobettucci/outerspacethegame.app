@@ -3,10 +3,10 @@ import { randomUUID } from 'node:crypto';
 import { bourseRules as rules, type BourseDepot, type BourseReceipt } from '@atg/shared';
 import type pg from 'pg';
 import { worldMode } from '../custody/worldAccess.js';
-import { isUnderSiege, recordTradeTransfer, tradeAllowance } from '../services/combatRules.js';
+import { isUnderSiege, recordTradeReceipts, tradeAllowance } from '../services/combatRules.js';
 import { canUseTrade } from '../services/diplomacyAccess.js';
 import {
-  exchangeTransaction, iso, moveStock, recordExchange, tryExchange, type Row,
+  exchangeTransaction, iso, moveStock, tryExchange, unavailable, type Row,
 } from '../services/exchangeBase.js';
 import { enqueue } from '../sim/events.js';
 import { settleClocks } from './deadlines.js';
@@ -27,8 +27,8 @@ function depotId(o: Order) {
   return o.depot.kind === 'place' ? o.placeId : o.depot.kind === 'world' ? o.depot.bodyId : null;
 }
 
-/** The same eligible depth drives comparison, the public book and matching.
- * A later ban gives no authority to seize a trader's previous obligations. */
+/** Public depth applies the host's exclusions. Execution also applies
+ * the taker's exclusions without naming an anonymous maker. */
 export async function activeOrders(
   c: Client, bodyIds: string[], pair: rules.BoursePair, viewer: string, now: number,
 ) {
@@ -94,21 +94,31 @@ async function persistOrder(
   }
 }
 
-async function authorizeTransfers(c: Client, match: Match, now: number) {
+async function authorizeTransfers(c: Client, match: Match, taker: string, owner: string, now: number) {
   if (!match.fills.length) return true;
-  const parties = [...new Set(match.fills.flatMap((f) => [f.buyer.playerId, f.seller.playerId, f.ownerId]))];
+  const incoming = new Map<string, bigint>();
+  function credit(player: string, mt: number) {
+    incoming.set(player, (incoming.get(player) ?? 0n) + BigInt(mt));
+  }
+  for (const f of match.fills) {
+    credit(f.seller.playerId, f.quoteMt - f.quoteFeeMt);
+    credit(f.buyer.playerId, f.baseMt - f.baseFeeMt);
+    // Retaining part of one's own payment is not a transfer.
+    if (f.baseFeeMt && f.seller.playerId !== owner) credit(owner, f.baseFeeMt);
+    if (f.quoteFeeMt && f.buyer.playerId !== owner) credit(owner, f.quoteFeeMt);
+  }
+  const parties = [...new Set([owner, ...incoming.keys()])];
   await c.query('SELECT id FROM players WHERE id=ANY($1::uuid[]) ORDER BY id FOR UPDATE', [parties]);
-  // One receipt per real transfer. Never echo another account's allowance
-  // or publish which particular anonymous order failed the final check.
+  // Declarations also lock the players. The book may have changed while
+  // we waited. Two unrelated makers need not be at peace with each other.
   const result = await tryExchange(c, async () => {
-    for (const f of match.fills) {
-      await recordExchange(c, f.buyer.playerId, f.seller.playerId,
-        tonnes(f.quoteMt - f.quoteFeeMt), tonnes(f.baseMt - f.baseFeeMt), now);
-      // The withheld part of each payment is a separate house receipt.
-      // A trading owner keeps part of their own payment, which is exempt.
-      if (f.baseFeeMt) await recordTradeTransfer(c, f.seller.playerId, f.ownerId, tonnes(f.baseFeeMt), now);
-      if (f.quoteFeeMt) await recordTradeTransfer(c, f.buyer.playerId, f.ownerId, tonnes(f.quoteFeeMt), now);
-    }
+    const { rowCount } = await c.query(
+      `SELECT FROM hostilities WHERE player_a=ANY($1::uuid[]) AND player_b=ANY($1::uuid[])
+         AND (player_a=ANY($2::uuid[]) OR player_b=ANY($2::uuid[])) LIMIT 1`,
+      [parties, [owner, taker]],
+    );
+    if (rowCount) unavailable('Transfer unavailable.');
+    await recordTradeReceipts(c, new Map([...incoming].map(([id, mt]) => [id, tonnes(Number(mt))])), now);
   });
   return result.ok;
 }
@@ -179,20 +189,32 @@ async function placeOrPreview(c: Client, player: string, input: OrderInput, writ
   if (status.remainingT !== null && tonnes(receives) > status.remainingT + 1e-9) return refuse('receive_limit');
 
   if (write) {
-    if (!await authorizeTransfers(c, match, now)) return refuse('transfer_not_available');
+    if (!await authorizeTransfers(c, match, player, world.owner_id, now)) return refuse('transfer_not_available');
     // A price improvement or immediate remainder never leaves the depot.
     const committed = lock.totalMt - match.incoming.released.totalMt;
     if (named && committed) await moveStock(c, named, { [lock.resource]: -tonnes(committed) }, now);
     const makers = new Map(active.map((o) => [o.id, o]));
+    const retired: string[] = [];
     let filled = 0;
     for (const [i, f] of match.fills.entries()) {
-      await persistOrder(c, makers.get(f.restingOrderId)!, match.makers[i]!, f.baseMt, false, now);
+      const change = match.makers[i]!;
+      if (!change.remaining && !change.released.totalMt) retired.push(f.restingOrderId);
+      else await persistOrder(c, makers.get(f.restingOrderId)!, change, f.baseMt, false, now);
       filled += f.baseMt;
+    }
+    if (retired.length) await c.query('DELETE FROM bourse_orders WHERE id=ANY($1::uuid[])', [retired]);
+    if (filled) {
+      // Preserve execution order for the identity tie-break on the last price.
+      const fills = match.fills;
       await c.query(
         `INSERT INTO bourse_trades(body_id,base,quote,maker_id,taker_id,price,base_mt,quote_mt,
-           base_fee_mt,quote_fee_mt,traded_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`,
-        [bodyId, pair.base, pair.quote, f.restingOrderId, order.id, f.priceMicros,
-          f.baseMt, f.quoteMt, f.baseFeeMt, f.quoteFeeMt, new Date(now)],
+           base_fee_mt,quote_fee_mt,traded_at)
+         SELECT $1,$2,$3,maker,$4,price,b,q,bf,qf,$5
+         FROM unnest($6::uuid[],$7::bigint[],$8::bigint[],$9::bigint[],$10::bigint[],$11::bigint[])
+           WITH ORDINALITY AS f(maker,price,b,q,bf,qf,seq) ORDER BY seq`,
+        [bodyId, pair.base, pair.quote, order.id, new Date(now), fills.map((f) => f.restingOrderId),
+          fills.map((f) => f.priceMicros), fills.map((f) => f.baseMt), fills.map((f) => f.quoteMt),
+          fills.map((f) => f.baseFeeMt), fills.map((f) => f.quoteFeeMt)],
       );
     }
     await persistOrder(c, order, match.incoming, filled, true, now);

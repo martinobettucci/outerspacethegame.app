@@ -14,7 +14,7 @@ import { enqueue } from '../sim/events.js';
 import { settleClocks } from './deadlines.js';
 import { readLedger, saveAssets, scheduleDelivery, tripById } from './ledger.js';
 import {
-  asResource, claim, deadline, lockScope, refund, refundReward, stockAt, titleCover, tonnes,
+  asResource, claim, deadline, lockScope, refund, refundReward, releaseParcel, stockAt, titleCover, tonnes,
   transaction, visibleWorld,
 } from './storage.js';
 
@@ -73,14 +73,18 @@ async function tripFor(
   const visible = await hint();
   if (!visible) missing('No such shipment.');
   if (depot) await visibleWorld(c, player, depot);
-  const hull = ship ?? visible.ship_id;
-  const worlds = await lockScope(c, [visible.body_id], depot ? [depot] : [], hull ? [hull] : []);
+  const hull = ship ? { id: ship, owner: player }
+    : action === 'deliver' && visible.ship_id ? { id: String(visible.ship_id), owner: null } : undefined;
+  const worlds = await lockScope(c, [visible.body_id], depot ? [depot] : [], hull);
   const now = Date.now();
   await settleClocks(c, visible.body_id, now);
   if (!await hint()) missing('No such shipment.');
   const t = await tripById(c, id);
   if (!t || (action === 'manage' && player !== t.player_id)) missing('No such shipment.');
   if (action !== 'deliver' && t.ship_id) unavailable('This shipment has already left.');
+  if (action === 'deliver' && t.ship_id && t.ship_id !== hull?.id) {
+    unavailable('This shipment has just left. Check the manifest again.');
+  }
   return { t, worlds, now };
 }
 
@@ -138,6 +142,7 @@ export function acceptTrip(pool: pg.Pool, player: string, id: string, ship: stri
         AND status IN ('idle','transit','hovering','docked') AND follow_ship_id IS NULL FOR UPDATE`, [ship, player],
     );
     if (!hull) missing('Choose one of your available vessels.');
+    requireLiveCrew(hull, now);
     if (!freeContainers(hull)) unavailable('Choose a vessel with free containers.');
     await assertMovable(c, 'ship', ship);
     const until = deadline(now, rules.BOURSE_LOAD_HOURS);
@@ -213,7 +218,9 @@ export function deliverTrip(pool: pg.Pool, player: string, id: string) {
   return transaction(pool, async (c) => {
     const { t, now } = await tripFor(c, player, id, 'deliver');
     if (!t.ship_id) unavailable('Load this shipment first.');
-    await lockShip(c, t.to_body_id, t.carrier_id ?? t.player_id, t.ship_id, true);
+    const hull = await lockShip(c, t.to_body_id, t.carrier_id ?? t.player_id, t.ship_id, true);
+    // The survival edge is authoritative even between worker passes.
+    requireLiveCrew(hull, now);
     const owed = Number(t.owed_mt);
     if (owed) {
       const prior = await readLedger(c, t.body_id, t.resource);
@@ -221,8 +228,7 @@ export function deliverTrip(pool: pg.Pool, player: string, id: string) {
       await saveAssets(c, prior, posting.ledger, now);
       for (const r of posting.released) await refund(c, r.depotId, r.playerId, t.resource, r.bondMt, now);
     }
-    const personal = Number(t.amount_mt) - owed;
-    if (personal) await claim(c, t.to_body_id, t.player_id, t.resource, personal, 'bourse_parcel', now);
+    await releaseParcel(c, t, t.to_body_id, 'bourse_parcel', now);
     if (t.reward_mt) {
       await claim(c, t.to_body_id, t.carrier_id, t.reward_resource, Number(t.reward_mt), 'bourse_freight', now);
     }

@@ -7,18 +7,18 @@ import { forbidden, missing, unavailable } from '../services/exchangeBase.js';
 import { burnFreight, closeLien, settleClocks } from './deadlines.js';
 import { readLedger, saveAssets, tripById } from './ledger.js';
 import {
-  asResource, cancelRow, claim, lockScope, merchant, refundReward, transaction, visibleWorld,
+  asResource, cancelRow, cancelRows, claim, lockScope, merchant, refundReward, releaseParcel, transaction, visibleWorld,
 } from './storage.js';
 
 type Client = pg.PoolClient;
 
-async function suspend(c: Client, body: string, now: number, changingOwner = false, lost?: string) {
+async function suspend(c: Client, body: string, now: number, changingOwner = false, lost?: ReadonlySet<string>) {
   await c.query('UPDATE bourse_places SET is_open=false WHERE body_id=$1', [body]);
   const { rows } = await c.query(
-    `SELECT * FROM bourse_orders WHERE body_id=$1 OR ($2::boolean AND depot_body_id=$1)
+    `SELECT id FROM bourse_orders WHERE body_id=$1 OR ($2::boolean AND depot_body_id=$1)
        ORDER BY body_id,id FOR UPDATE`, [body, changingOwner],
   );
-  for (const order of rows) await cancelRow(c, order, now, lost);
+  await cancelRows(c, rows, now, lost);
 }
 
 export function setPlace(pool: pg.Pool, player: string, body: string, open: boolean) {
@@ -68,13 +68,18 @@ export function cancelOrder(pool: pg.Pool, player: string, order: string) {
 /** Called after a personal ship actually leaves its berth. A permanent
  * Merchant may still hold office, even on a mixed council. */
 export async function merchantDeparted(c: Client, body: string, now: number) {
-  const { rowCount } = await c.query('SELECT FROM bourse_places WHERE body_id=$1 AND is_open', [body]);
-  if (!rowCount) return;
-  const world = (await lockScope(c, [body])).get(body)!;
-  if (!await merchant(c, world)) await suspend(c, body, now);
+  // Departure already owns its world. Do not lock unrelated depots if
+  // a permanent Merchant remains, or wait on them while holding the hull.
+  const { rows: [site] } = await c.query(
+    `SELECT b.* FROM bodies b JOIN bourse_places p ON b.id=p.body_id
+       WHERE p.body_id=$1 AND p.is_open FOR UPDATE OF b`, [body],
+  );
+  if (!site || await merchant(c, site)) return;
+  await lockScope(c, [body], [], undefined, () => unavailable('Exchange busy. Retry departure.'));
+  await suspend(c, body, now);
 }
 
-async function recover(c: Client, body: string, now: number) {
+async function recover(c: Client, body: string, now: number, ashes: ReadonlySet<string>) {
   const { rows } = await c.query(
     `SELECT id FROM bourse_trips WHERE body_id=$1 OR from_body_id=$1 OR to_body_id=$1
       ORDER BY body_id,due_at,id`, [body],
@@ -83,10 +88,10 @@ async function recover(c: Client, body: string, now: number) {
     const trip = await tripById(c, id);
     if (!trip) continue;
     if (Number(trip.owed_mt)) {
-      await closeLien(c, trip, now, body);
+      await closeLien(c, trip, now, body, ashes);
     } else {
-      await claim(c, body, trip.player_id, trip.resource, Number(trip.amount_mt), 'bourse_recovery', now);
-      await refundReward(c, trip, now, body);
+      await releaseParcel(c, trip, body, 'bourse_recovery', now);
+      await refundReward(c, trip, now, ashes);
       await c.query('DELETE FROM bourse_trips WHERE id=$1', [trip.id]);
     }
   }
@@ -104,9 +109,24 @@ async function recover(c: Client, body: string, now: number) {
   }
 }
 
+/** Resolve the entire blast before recovering any port. A ship docked
+ * on a second doomed world must never turn into a surviving claim. */
+export async function burnNovaFreight(c: Client, ashes: ReadonlySet<string>, exposed: string[], now: number) {
+  const { rows } = await c.query(
+    `SELECT s.id FROM ships s LEFT JOIN ships host ON host.id=s.follow_ship_id
+       WHERE EXISTS (SELECT FROM bourse_parcels p WHERE p.ship_id=s.id)
+         AND (s.id=ANY($1::uuid[])
+           OR (s.docked_body_id=ANY($2::uuid[]) AND s.status IN ('warehoused','docked'))
+           OR (host.docked_body_id=ANY($2::uuid[]) AND host.status IN ('warehoused','docked')))
+       ORDER BY s.id FOR UPDATE OF s`, [exposed, [...ashes]],
+  );
+  for (const { id } of rows) await burnFreight(c, id, now, ashes);
+}
+
 /** Existing world-transfer boundary, before plunder evaluates spendable
  * stores. Sale and conquest leave executed liens and titles in custody. */
-export async function retireBourseWorld(c: Client, body: string, now: number, annihilated = false) {
+export async function retireBourseWorld(c: Client, body: string, now: number, annihilated = false,
+  blast?: ReadonlySet<string>) {
   const { rows } = await c.query(
     `SELECT body_id FROM bourse_places WHERE body_id=$1
      UNION SELECT body_id FROM bourse_orders WHERE depot_body_id=$1
@@ -115,18 +135,9 @@ export async function retireBourseWorld(c: Client, body: string, now: number, an
   if (!rows.length) return;
   const places = rows.map((r) => String(r.body_id));
   await lockScope(c, places, [body]);
-  if (annihilated) {
-    // At a nova, docked hulls disappear just after custody is evacuated.
-    // Their parcels must burn before any surviving liens are converted.
-    const { rows: doomed } = await c.query(
-      `SELECT DISTINCT s.id FROM ships s JOIN bourse_parcels p ON p.ship_id=s.id
-       LEFT JOIN ships host ON host.id=s.follow_ship_id
-       WHERE (s.docked_body_id=$1 AND s.status IN ('warehoused','docked'))
-          OR (host.docked_body_id=$1 AND host.status IN ('warehoused','docked')) ORDER BY s.id`, [body],
-    );
-    for (const { id } of doomed) await burnFreight(c, id, now);
-  }
-  await suspend(c, body, now, true, annihilated ? body : undefined);
-  if (annihilated) await recover(c, body, now);
+  const ashes = annihilated ? blast ?? new Set([body]) : undefined;
+  if (ashes && !blast) await burnNovaFreight(c, ashes, [], now);
+  await suspend(c, body, now, true, ashes);
+  if (ashes) await recover(c, body, now, ashes);
   else await settleClocks(c, body, now);
 }

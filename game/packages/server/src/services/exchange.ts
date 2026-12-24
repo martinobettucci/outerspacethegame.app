@@ -235,9 +235,9 @@ async function clearPortInstructions(c: pg.PoolClient, bodyId: string, nextOwner
 /** Called inside the combat, extinction or supernova transaction, before changing ownership. */
 export async function voidExchangeAtPlanet(
   c: pg.PoolClient, bodyId: string, nowMs: number,
-  options: { annihilated?: boolean; nextOwner?: string; plunder?:boolean } = {},
+  options: { annihilated?: boolean; nextOwner?: string; plunder?:boolean; blast?: ReadonlySet<string> } = {},
 ) {
-  await retireBourseWorld(c, bodyId, nowMs, options.annihilated);
+  await retireBourseWorld(c, bodyId, nowMs, options.annihilated, options.blast);
   const { rows } = await c.query(
     `SELECT * FROM exchange_listings WHERE status='open' AND
        (body_id=$1 OR (asset_kind='planet' AND asset_id=$1)) ORDER BY id FOR UPDATE`, [bodyId],

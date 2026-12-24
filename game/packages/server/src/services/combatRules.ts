@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14.31 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §9 | docs/DESIGN_GUIDE.md §18 | docs/MANUAL_PLAN.md §6 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §1/§3–§5 | docs/DESIGN_GUIDE.md §2.2/§4.1/§6/§10/§18 | docs/MANUAL_PLAN.md §6 */
 import {
@@ -240,25 +241,46 @@ export async function recordTradeTransfer(
   nowMs = Date.now(),
 ): Promise<void> {
   if (fromPlayerId === toPlayerId) return;
-  if (!Number.isFinite(tons) || tons < 0) {
-    throw new CommandError('not_available', 'Invalid transfer quantity.');
-  }
-  const ids = [fromPlayerId, toPlayerId];
+  await recordTradeReceipts(c, new Map([[fromPlayerId, 0], [toPlayerId, tons]]), nowMs);
+}
+
+/** Lock every participant in the same order, then read the current UTC
+ * balances in a fresh statement, including any commit we waited for. */
+export async function recordTradeReceipts(
+  c: pg.PoolClient, receipts: ReadonlyMap<string, number>, nowMs: number,
+) {
+  const ids = [...receipts.keys()];
   const { rows } = await c.query(
-    `SELECT id, created_at FROM players WHERE id = ANY($1::uuid[]) ORDER BY id FOR UPDATE`, [ids],
+    'SELECT id, created_at FROM players WHERE id = ANY($1::uuid[]) ORDER BY id FOR UPDATE', [ids],
   );
-  const recipient = rows.find((p) => p.id === toPlayerId);
-  if (rows.length !== 2 || !recipient) throw new CommandError('not_found', 'Transfer party unavailable.');
-  if (tons > 0 && nowMs < shieldDeadlineMs(combatMs(recipient.created_at))) {
-    const current = await receivedToday(c, toPlayerId, nowMs);
-    if (current + tons > COMBAT.receiptLimitT + 1e-9) {
-      throw new CommandError('not_available',
-        `New accounts can receive ${COMBAT.receiptLimitT} T per UTC day. ${Math.max(0, COMBAT.receiptLimitT - current).toFixed(2)} T left.`);
-    }
+  if (rows.length !== ids.length) throw new CommandError('not_found', 'Transfer party unavailable.');
+  const limited: string[] = [];
+  for (const account of rows) {
+    const tons = receipts.get(account.id)!;
+    if (!Number.isFinite(tons) || tons < 0) throw new CommandError('not_available', 'Invalid transfer quantity.');
+    if (tons > 0 && nowMs < shieldDeadlineMs(combatMs(account.created_at))) limited.push(account.id);
+  }
+  if (limited.length) {
+    const day = new Date(nowMs).toISOString().slice(0, 10);
+    const { rows: balances } = await c.query(
+      'SELECT player_id,tons FROM combat_receipts WHERE player_id=ANY($1::uuid[]) AND utc_day=$2::date',
+      [limited, day],
+    );
+    const today = new Map(balances.map((row) => [row.player_id, Number(row.tons)]));
+    const amounts = limited.map((id) => {
+      const current = today.get(id) ?? 0;
+      const tons = receipts.get(id)!;
+      if (current + tons > COMBAT.receiptLimitT + 1e-9) {
+        throw new CommandError('not_available',
+          `New accounts can receive ${COMBAT.receiptLimitT} T per UTC day. ${Math.max(0, COMBAT.receiptLimitT - current).toFixed(2)} T left.`);
+      }
+      return tons;
+    });
     await c.query(
-      `INSERT INTO combat_receipts(player_id, utc_day, tons) VALUES ($1, $2::date, $3)
+      `INSERT INTO combat_receipts(player_id, utc_day, tons)
+       SELECT id,$2::date,amount FROM unnest($1::uuid[], $3::double precision[]) AS r(id,amount)
        ON CONFLICT (player_id, utc_day) DO UPDATE SET tons = combat_receipts.tons + EXCLUDED.tons`,
-      [toPlayerId, new Date(nowMs).toISOString().slice(0, 10), tons],
+      [limited, day, amounts],
     );
   }
   await c.query(

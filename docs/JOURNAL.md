@@ -8327,3 +8327,12 @@ vivres, et une expédition fondatrice débarque son équipage avec les colons.
 Un membre d’équipage ne s’affecte ni à un bâtiment ni à une ressource. Aucun
 écran ne l’a jamais proposé, et les postes d’un bâtiment reviennent aux
 habitants.
+
+### 2026-12-24 · Revue adverse de la Bourse
+
+Une relecture hostile a trouvé sept façons de créer, perdre ou détourner un
+bien : ordre de traitement d’une nova, prime remboursée dans les cendres,
+colis tardif, équipage mort, titre vendu après sa radiation, stock redaté dans
+le passé et guerre pendant la signature. Chacune a son test, écrit sans base
+puis exécuté ici sur PostgreSQL aux deux horloges. Le carnet public montre la
+même profondeur à tous : la masquer au seul adversaire révélait l’auteur.

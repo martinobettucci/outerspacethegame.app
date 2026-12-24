@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
+import { burnNovaFreight } from '../bourse/places.js';
 import { onBourseDelivery, onBourseExpiry, onBourseLoadWindow } from '../bourse/deadlines.js';
 /** @spec docs/BACKLOG.md#O6-25 | docs/BACKLOG.md §P1 | docs/OVERHAUL.md §O6.25 | docs/DAT.md §14/14.28 | docs/SCHEMA.md §061 | CLAUDE.md §20 */
 /** @spec docs/BACKLOG.md#O5-6e | docs/OPTIONAL_SERVICES.md §3/4/7.5 | docs/GAME_BOOK.md §7/10/16 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24 */
@@ -1902,25 +1903,31 @@ export const starSupernova: EventHandler = async (client, event) => {
        ORDER BY s.follow_ship_id NULLS LAST,s.id FOR UPDATE OF s`,[star.x,star.y,rNova],
   );
   const points=new Map(ships.map(s=>[s.id,shipPosition(s,nowMs)]));
-  for (const ship of ships) {
-    const pos=points.get(ship.follow_ship_id)??points.get(ship.id)!;
-    if(rim&&pos.x===rim.x&&pos.y===rim.y)continue;
-    if(Math.hypot(pos.x-star.x,pos.y-star.y)>=rNova)continue;
-    losses.add(ship.owner_id,'ships')
-    await destroyShip(client,ship,pos,nowMs,'nova');
-  }
-
-  // 2. Mondes dans le rayon : annihilés (cendre — jamais recolonisable).
+  const exposed = ships.filter((ship) => {
+    const pos = points.get(ship.follow_ship_id) ?? points.get(ship.id)!;
+    return !(rim && pos.x === rim.x && pos.y === rim.y) &&
+      Math.hypot(pos.x - star.x, pos.y - star.y) < rNova;
+  });
   const { rows: worlds } = await client.query(
     `SELECT id,x,y,owner_id FROM bodies
      WHERE body_type = 'planet'
        AND sqrt(power(x - $1, 2) + power(y - $2, 2)) < $3
-     FOR UPDATE`,
+     ORDER BY id FOR UPDATE`,
     [star.x, star.y, rNova],
   );
+  const wiped = worlds.filter((w) => w.id !== rim?.id).map((w) => String(w.id));
+  const blast = new Set(wiped);
+  await burnNovaFreight(client, blast, exposed.map((s) => s.id), nowMs);
+  for (const ship of exposed) {
+    const pos = points.get(ship.follow_ship_id) ?? points.get(ship.id)!;
+    losses.add(ship.owner_id, 'ships');
+    await destroyShip(client, ship, pos, nowMs, 'nova');
+  }
+
+  // Remaining vaults and liens can now enter neutral custody in any order.
   for (const w of worlds) {
     if(rim?.id===w.id)continue
-    await voidExchangeAtPlanet(client, w.id, nowMs, { annihilated: true });
+    await voidExchangeAtPlanet(client, w.id, nowMs, { annihilated: true, blast });
     losses.add(w.owner_id,'worlds')
     await evacuateStores(client,{id:w.id,x:w.x,y:w.y},nowMs,losses)
     await abandonGround(client, w.id, nowMs, true);
@@ -1963,7 +1970,6 @@ export const starSupernova: EventHandler = async (client, event) => {
   // A finished gate survives on the remaining world as a one-way exit to
   // the ashes, whose row keeps the fixed coordinate. A frame, or a gate
   // without any world left, is removed. The spared rim is not a loss.
-  const wiped = worlds.filter((w) => w.id !== rim?.id).map((w) => w.id);
   if (wiped.length > 0) {
     const { rows: deadGates } = await client.query(
       `DELETE FROM stargates g USING bodies a, bodies b
