@@ -1574,3 +1574,7 @@ Give the building portrait a clear localized inspection action. Keep the existin
 ## 14.66 — Monitor focus
 
 A heading click followed by reverse tab must stay in the instrument, including on an unavailable feed. Keep the dismissal control reachable during retries. Restore focus to the portrait after closing from the keyboard. In the development exercise isolate sample shift controls visually from the ordinary site camera. Do not hide the inspection controls behind an unbounded load.
+
+## 14.67 — Local listening
+
+Use the existing optical controls to move the listening position. Keep full picture controls without sound. Changing the camera never sets a player preference or changes a mixer fader. Motion preferences and still frames affect the picture. The ambience fader controls the machinery.

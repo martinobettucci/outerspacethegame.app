@@ -656,3 +656,7 @@ The five Exchange rates ranged from 0.98582 to 1.02617. All six
 spoken lines were at 1.00000. Both idle checks and the muted television
 read the meter floor. These are measurements of those actions and
 variants. The file and unit checks cover the remaining takes.
+
+### 11.2. Site camera perspective
+
+Use the selected installation's existing spatial voices and its real operational state. Move its mechanical source to the visible moving equipment and its fire, construction or repair source to the main structure. The monitor temporarily takes priority over the underlying colony. Widening the view reduces proximity. A camera turn moves a sound to the other side when its source crosses the frame. A still frame or reduced motion is a visual aid. It does not stop simulation time or mute the sound. Do not layer another copy of the same machinery, restart a loop on every pointer movement, invent activity at an empty installation or start any sound from the development specimen. Return the listener to the previous view after signal loss or closure. Respect mute, user levels, backgrounding and the voice limit.

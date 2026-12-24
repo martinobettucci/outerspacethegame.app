@@ -298,6 +298,9 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O1-44"></a>
 - [~] O1.44 · Inspection recovery, camera reacquisition and keyboard focus. OVERHAUL §O1.44, ASSET_PIPELINE §10.11, DESIGN_SYSTEM_APP §14.66, DAT §14.45 and MANUAL_PLAN §10.45.
 
+<a id="O1-45"></a>
+- [~] O1.45 · Listen through the site monitor. AUDIO_PLAN §11.2, DAT §14.46, DESIGN_SYSTEM_APP §14.67 and MANUAL_PLAN §10.46.
+
 ## P0 — Préproduction
 
 ### P0.1 Design canon

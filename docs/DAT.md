@@ -1362,3 +1362,7 @@ Inspect the machinery with material palettes on real geometry, including the fre
 ## 14.45. Monitor lifetime
 
 Close and reopen the same instrument. Test a retry without WebGL, tabbing backwards after clicking the heading, pausing immediately upon acquisition, changing the sample from working to stopped to working, and disposing while its materials are still pending. Test one failed shared colour plate with a concurrent owner and a successful retry without disposing that owner. Check the bridge stylesheet graph.
+
+## 14.46. Inspect the live mix
+
+Test a working annex, building works, a sealed site, a rupture and repair on the main deck. Verify screen projection, source lifetime, saturation, camera centering, side change on a turn, the dedicated machine shot and restoring the previous layer. Record the actual development browser through the keyboard and mouse harness in stereo with other buses down. Compare both channels and the peak. Treat the isolated development model room separately from a colony recording.

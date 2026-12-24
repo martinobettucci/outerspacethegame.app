@@ -573,3 +573,7 @@ Tell the reader that the motion of the landscape and the work of the machinery h
 ## 10.45. Camera recovery
 
 Mention the retained photograph when a camera is unavailable, the retry action and the distinction between changing a sample and ordering production.
+
+## 10.46. Listen to a shift
+
+Tell the reader how the site and machinery shots move the sound and which audio control adjusts it.

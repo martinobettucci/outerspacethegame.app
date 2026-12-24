@@ -8778,3 +8778,7 @@ L’existant tranche simultanément chaque minute de jeu, y compris hors connexi
 ### 2026-12-24 · O1.44 · Reprise du moniteur
 
 - La revue des changements de signature, de la fenêtre clavier et des chargements montre des cas à reproduire, dont une reconnexion sans carte graphique. La campagne a aussi repéré la feuille du moniteur absente de la liste de chargement initial de la passerelle. Distinguer une source de démonstration d’un vrai bâtiment et vérifier la reprise d’image lors d’un changement d’activité.
+
+### 2026-12-24 · O1.45 · Écoute depuis le moniteur d’inspection
+
+- Dans la première vue du port, le son de la colonie suit encore la caméra de la carte. Projeter la machinerie et les interventions depuis le cadrage d’inspection et retrouver le paysage sonore en refermant. Conserver les réglages de la console, la limite de voix et les prises du jeu. Prouver séparément au clavier et à la souris par une capture des deux canaux du navigateur de développement.
