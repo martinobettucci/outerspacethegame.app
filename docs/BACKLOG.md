@@ -184,6 +184,7 @@ and W/R rows remain the inventory for individual mechanics.
   - [x] O3.2c · Sealed parcels, manifest and carriers. BOURSE §5.
   - [~] O3.2d · Channel 4 on the bridge television, Player Codex and played proof. BOURSE §§9–10. Screen and handbook delivered. The played proof with two Sovereigns is missing.
   - [ ] O3.2e · Forwards and covered options. BOURSE §7.
+  - [~] O3.2f · Joint arrival signal without carrier tracking, animated loading and delivery. BOURSE §§5/12, DAT §14.31, ANIMATION §7, DESIGN_SYSTEM_APP §14.52, MANUAL_PLAN §10.30.
 
 <a id="O2-24"></a>
 - [~] O2.24 · A gate whose far world is lost. GAME_BOOK §§6/22/27, DESIGN_GUIDE §9.3, FLIGHT §16, DAT §14, MANUAL_PLAN §5. One-way exit near the lost world, no gate lost by a founding world spared at the edge of a nova, a frame under construction or a doubly orphaned gate removed. Unit, database, technical browser and played proof.

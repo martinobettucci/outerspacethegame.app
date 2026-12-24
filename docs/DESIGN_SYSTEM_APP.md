@@ -1481,3 +1481,17 @@ state information as a hovered site. In the static map retain the
 incident and armour as readable text. Give work notices their own
 space. Keep the quiet sight for healthy sites. The short beacon sweep
 ceases in reduced motion. Provide explicit outlines in forced colours.
+
+### 14.52. Consignment and arrival
+
+Give the shipper and pilot the same unambiguous change from waiting to
+delivery. Use the existing manifest and its refresh. Keep the route,
+quantity, time, fee and reward legible. Never suggest the other player's
+ship can be commanded. Show the freight mechanism on the focused trip
+or its review without multiplying WebGL contexts, moving the controls
+under the pointer or hiding focus. The text stands on its own.
+
+On the depot control use a fine horizontal fader with percentage,
+bounds, step and keyboard adjustment. Give the effective local or remote
+rule before signing. Keep the net amount and the cost of each trade
+together in the receipt.

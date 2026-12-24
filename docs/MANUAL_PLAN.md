@@ -499,3 +499,7 @@ of a fee per receipt rounded up to a milli-tonne, the current deadline
 for a newly signed shipment, and first recourse on late cargo. Quote
 durations, percentages and unit precision from the running game. The
 manifest date on an earlier contract remains authoritative.
+
+Both parties can acknowledge a sealed delivery when the assigned ship
+is berthed or in orbit at the receiving world. Describe refresh, reward
+collection and the privacy of another pilot's ship.

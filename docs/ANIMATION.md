@@ -149,3 +149,12 @@ abandoned without fire or restored. During a paid repair reduce the
 discharge. In reduced motion preserve a representative pose without
 spark travel. Keep it independent of the existing crew, emergency
 vehicle and the incident lamp. The effect cannot acquire input focus.
+
+## 7. Freight handling
+
+In the manifest or its confirmation show a small three-dimensional
+handling crane and a sealed container. The loader, clamp and trolley
+follow the real booking and loading states. A moving machine cannot
+indicate an unconfirmed delivery. Keep just one working display. Stop
+it when out of view, retain a still pose with reduced motion, and leave
+the controls and all information intact without a graphics context.

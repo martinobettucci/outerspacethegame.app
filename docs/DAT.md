@@ -1260,3 +1260,10 @@ A signature reads hostility again once both players are locked. A crew
 without rations can neither accept nor deliver. When a nova takes several
 worlds, every exposed hull burns its parcels before any title moves. Readings
 and postings are grouped, so a desk of 200 places takes a handful of queries.
+
+The manifest adds a single `atDestination` flag. Project it in the same
+query as the authorized trips. Check the ship against the holder of the
+mandate and its present status and berth or orbit. An unladen assignment
+or a public offer never sets this flag. The pilot alone gets the ship id.
+Recheck at delivery under the existing locks. A true reading grants no
+right to settle a later state.

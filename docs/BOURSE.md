@@ -198,3 +198,14 @@ receipt, post zero net to that party without creating empty title rows.
 Display the fee and net amount before confirmation. Use the same rule for
 the comparison, preview, trade history and settlement. Check fragmented
 and minimum orders, home and away, with conservation across both legs.
+
+## 12. Arrival without tracking a carrier
+
+On channel 4 both parties may acknowledge delivery. Offer this command
+only when the sealed parcel is aboard and its assigned ship is docked at
+the named destination or hovering above it. Otherwise show the wait for
+arrival. A fresh manifest must pick up a ship that leaves again. Never
+reveal a private hull, course, current location, ETA or pilot identity
+just because someone hired a carrier. Failed delivery leaves custody,
+reward, bond, titles and ship unchanged. Test a stale receipt, both
+players' views, and the two different legs after a partial resale.

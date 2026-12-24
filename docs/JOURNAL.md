@@ -8356,3 +8356,12 @@ aux nouveaux contrats. Préserver les échéances déjà signées et la
 répartition des pertes livrée en 086. Le plafond de transit ne doit pas
 empêcher une vente sur place. L’autorité conserve le minimum vital dans
 les deux cas. Spécification de la migration 087 avant le code.
+
+### 2026-12-24 · O3.2f · Un colis chargé peut encore être au départ
+
+À ×7400, parcours freight_3-1, les deux postes ont bien chargé les soutes.
+Le destinataire du minerai voyait déjà la commande de remise à Drarim,
+alors que le transporteur la voyait indisponible à Zemi. Le verrou du
+serveur vérifie le lieu. Corriger l’annonce sur les deux écrans sans
+livrer la position du transporteur et relier la manutention à la vraie
+cargaison. Décision écrite avant le changement du protocole.
