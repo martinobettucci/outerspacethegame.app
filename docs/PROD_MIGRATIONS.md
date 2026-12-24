@@ -81,6 +81,12 @@ aucun service déployé, aucun secret provisionné. Le site Jekyll historique
 | 86 | `086_bourse_restitution.sql` | Droits des titulaires lésés sur un colis en retard encore à bord | 085 | Livrer ou solder les colis en mer avant de retirer la table |
 | 87 | `087_bourse_shares.sql` | Ramener à la moitié le plafond des stocks engagés à distance, préserver les contrats en cours | 086 | Rétablir les plafonds de la sauvegarde et la contrainte précédente ensemble |
 | 88 | `088_bourse_terms.sql` | Séries à terme, couverture des options, primes et recensement des engagements physiques | 087 | Restaurer ensemble les stocks, les engagements, les droits et la file de la sauvegarde avant migration |
+| 89 | `089_fleet_turns.sql` | Manœuvres de flotte (`fleet_maneuver`), tactique des coques, ordres et avaries par tour, remise à zéro au changement de propriétaire | 088 | Solder les combats en cours. DROP du déclencheur, de sa fonction, des colonnes, puis du type |
+| 90 | `090_fleet_commands.sql` | Formations, membres, expéditions, passages payés, tours au sol et libération d’une coque perdue ou cédée | 089 | Terminer les expéditions en vol. DROP des déclencheurs, de la fonction, puis des cinq tables |
+| 91 | `091_hostile_sightings.sql` | Signalements d’agresseurs, poursuites et leurs limites de distance et de carburant | 090 | Terminer les poursuites et retirer les expéditions `vengeance` avant de rétablir les contraintes de 090 |
+| 92 | `092_fleet_review.sql` | Revue approuvée d’un ordre de flotte et fin de poursuite quand la cible est perdue | 091 | DROP du déclencheur, de sa fonction et de la table. Les revues expirent seules |
+| 93 | `093_relief_queue.sql` | Rang d’entrée des renforts dans un combat | 092 | Solder les combats en cours, puis DROP de la colonne |
+| 94 | `094_hunt_receipt.sql` | Lien entre une poursuite et le combat rejoint | 093 | Solder les poursuites engagées, puis DROP de l’index, de la contrainte et de la colonne |
 | 95 | `095_flight_leg.sql` | Reçu de l’étape payée (`ships.flight_leg`) et index des événements en attente par étape, pour le changement de cap en vol. Un vol déjà parti sans reçu se termine sous ses anciens plans | 094 | Restaurer une sauvegarde cohérente si des vaisseaux sont en vol. Sinon DROP de l’index et de la colonne. Redéployer l’API et le worker ensemble |
 
 **Lot O3–O4 vérifié sur base de développement vierge.** Les numéros réservés entre les groupes ne
