@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O3-4 | docs/BOURSE.md §§2–5/10/11 | docs/DAT.md §14.31 | docs/SCHEMA.md §087 | docs/BALANCE_LOG.md Round 26 | docs/MANUAL_PLAN.md §10.30 */
 /** @spec docs/BACKLOG.md#O3-2f | docs/BOURSE.md §§5/12 | docs/DAT.md §14.31 | docs/DESIGN_SYSTEM_APP.md §14.52 | docs/ANIMATION.md §7 | docs/MANUAL_PLAN.md §10.30 */
+/** @spec docs/BACKLOG.md#O3-2e | docs/BOURSE.md §§1–13 | docs/SCHEMA.md §088 | docs/DAT.md §14.32 | docs/DESIGN_SYSTEM_APP.md §14.53 | docs/MANUAL_PLAN.md §10.31 */
 /** @spec docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
 import {
   bourseRules as rules, flightDrive, gateExitPoint, gateTollMult, isExchangeResource, ROLE_TO_ARCHETYPE, stargateExitOffset,
@@ -17,8 +18,10 @@ import { shipPosition } from '../services/ships.js';
 import { gameDaysToRealMs } from '../sim/lazy.js';
 import { shipFuelState } from '../sim/shipDrain.js';
 import { freeContainers, visibleOffer } from './freight.js';
+import { datedBooks } from './forwards.js';
+import { optionRow } from './optionLedger.js';
 import { activeOrders } from './orders.js';
-import { giving, inventories, merchant, visibleWorld } from './storage.js';
+import { giving, instant, inventories, merchant, visibleWorld } from './storage.js';
 
 type Client = pg.PoolClient;
 const fee = (own: boolean) => own ? 0 : rules.BOURSE_HOUSE_BP;
@@ -95,23 +98,33 @@ async function manifest(c: Client, player: string, now: number): Promise<Pick<Bo
   return { trips, carrierOffers };
 }
 
-async function portfolio(c: Client, player: string, now: number): Promise<Pick<BourseDesk, 'orders' | 'positions'>> {
+async function portfolio(c: Client, player: string, now: number): Promise<Pick<BourseDesk, 'orders' | 'positions' | 'options'>> {
   const { rows: orders } = await c.query(
     `SELECT o.*,b.name FROM bourse_orders o JOIN bodies b ON b.id=o.body_id
      WHERE o.player_id=$1 AND o.expires_at>$2 ORDER BY o.placed_at,o.id`, [player, new Date(now)],
   );
+  const { rows: options } = await c.query(
+    `SELECT * FROM bourse_options WHERE (writer_id=$1 OR holder_id=$1)
+       AND (expires_at>$2 OR exercise_at IS NOT NULL) ORDER BY expires_at,id`, [player, new Date(now)],
+  );
   const { rows: positions } = await c.query(
-    `SELECT pos.*,b.name,coalesce(v.amount_mt,0) AS vault,coalesce(held.reserved,0) AS reserved
+    `SELECT pos.*,b.name,coalesce(v.amount_mt,0) AS vault,coalesce(held.reserved,0) AS reserved,
+       (SELECT min(series.days) FROM bourse_series series
+         WHERE series.body_id=pos.body_id AND series.maturity_at=pos.maturity_at) AS tenor
      FROM bourse_positions pos JOIN bodies b ON b.id=pos.body_id
-     LEFT JOIN bourse_vault v USING (body_id,resource)
+     LEFT JOIN bourse_vault v ON v.body_id=pos.body_id AND v.resource=pos.resource
+       AND v.maturity_at IS NOT DISTINCT FROM pos.maturity_at
      LEFT JOIN LATERAL (
        SELECT sum(locked_mt) AS reserved FROM bourse_orders o
        WHERE o.depot_body_id IS NULL AND o.body_id=pos.body_id AND o.player_id=pos.player_id
+         AND o.maturity_at IS NOT DISTINCT FROM pos.maturity_at
          AND o.expires_at>$2 AND CASE o.side WHEN 'sell' THEN o.base ELSE o.quote END=pos.resource
-     ) held ON true WHERE pos.player_id=$1 ORDER BY b.name,pos.body_id,pos.resource`, [player, new Date(now)],
+     ) held ON true WHERE pos.player_id=$1 ORDER BY b.name,pos.body_id,pos.resource,pos.maturity_at NULLS FIRST`, [player, new Date(now)],
   );
   return {
+    options: options.map((o) => optionRow(o, player, true)),
     orders: orders.map((o) => ({
+      maturityAt: when(o.maturity_at),
       id: o.id, bodyId: o.body_id, place: o.name, side: o.side, give: giving(o),
       get: o.side === 'sell' ? o.quote : o.base, price: Number(o.price),
       openMt: Number(o.open_mt), filledMt: Number(o.filled_mt), expiresAt: iso(o.expires_at),
@@ -120,7 +133,8 @@ async function portfolio(c: Client, player: string, now: number): Promise<Pick<B
     })),
     positions: positions.map((p) => ({
       bodyId: p.body_id, place: p.name, resource: p.resource, mT: Number(p.amount_mt),
-      onSiteMt: Math.max(0, Math.min(Number(p.amount_mt) - Number(p.reserved), Number(p.vault))),
+      maturityAt: when(p.maturity_at), ...(p.tenor ? {termDays: p.tenor} : {}),
+      onSiteMt: p.maturity_at ? 0 : Math.max(0, Math.min(Number(p.amount_mt) - Number(p.reserved), Number(p.vault))),
       dueAt: when(p.due_at), depotBodyId: p.depot_body_id,
       lockedMt: Number(p.locked_mt) + Number(p.reserved), bondMt: Number(p.bond_mt),
     })),
@@ -157,37 +171,62 @@ export function bourseDesk(pool: pg.Pool, player: string): Promise<BourseDesk> {
   }, true);
 }
 
-async function lastTrades(c: Client, bodies: string[], pair: rules.BoursePair) {
+async function lastTrades(c: Client, bodies: string[], pair: rules.BoursePair, dates: ReadonlyMap<string, number>) {
   const { rows } = await c.query(
-    `SELECT w.body_id,t.price,t.traded_at FROM unnest($1::uuid[]) w(body_id)
+    `SELECT w.body_id,w.at_date AS maturity_at,t.price,t.traded_at FROM unnest($1::uuid[],$4::timestamptz[]) w(body_id,at_date)
      CROSS JOIN LATERAL (
-       SELECT price,traded_at FROM bourse_trades WHERE body_id=w.body_id AND base=$2 AND quote=$3
+       SELECT price,traded_at FROM bourse_trades WHERE body_id=w.body_id AND base=$2 AND quote=$3 AND maturity_at IS NOT DISTINCT FROM w.at_date
        ORDER BY traded_at DESC,id DESC LIMIT 1
      ) t`,
-    [bodies, pair.base, pair.quote],
+    [bodies, pair.base, pair.quote, bodies.map((id) => instant(dates.get(id) ?? null))],
   );
   return new Map<string, rules.BourseLast>(rows.map((r) => [r.body_id, {
-    base: pair.base, quote: pair.quote, placeId: r.body_id, maturityMs: null,
+    base: pair.base, quote: pair.quote, placeId: r.body_id, maturityMs: r.maturity_at ? ms(r.maturity_at) : null,
     priceMicros: Number(r.price), atMs: ms(r.traded_at),
   }]));
 }
 
-export function readBook(pool: pg.Pool, player: string, body: string, base: string, quote: string): Promise<BourseBook> {
+async function listedOptions(c: Client, player: string, body: string, pair: rules.BoursePair, now: number) {
+  const { rows } = await c.query(
+    `SELECT o.* FROM bourse_options o JOIN bodies b ON b.id=o.body_id
+     WHERE o.body_id=$1 AND o.base=$2 AND o.quote=$3 AND o.expires_at>$4 AND o.listed
+       AND NOT EXISTS (SELECT FROM planet_permits p WHERE p.body_id=o.body_id AND p.banned
+         AND p.guest_id=coalesce(o.holder_id,o.writer_id))
+       AND NOT EXISTS (SELECT FROM hostilities h
+         WHERE (h.player_a=LEAST(coalesce(o.holder_id,o.writer_id),b.owner_id)
+            AND h.player_b=GREATEST(coalesce(o.holder_id,o.writer_id),b.owner_id)))
+     ORDER BY o.expires_at,o.kind,o.strike,o.id`, [body, pair.base, pair.quote, new Date(now)],
+  );
+  return rows.map((row) => optionRow(row, player, false));
+}
+
+export function readBook(
+  pool: pg.Pool, player: string, body: string, base: string, quote: string, termDays?: rules.BourseTermDays,
+): Promise<BourseBook> {
   return exchangeTransaction(pool, async (c) => {
     const now = Date.now();
     const world = await visibleWorld(c, player, body);
     if (world.is_open == null && world.owner_id !== player) missing('Unknown exchange.');
     const pair = rules.boursePair(base, quote);
     if (!pair || pair.base !== base) unavailable('Select a canonical pair.');
-    const prior = (await lastTrades(c, [body], pair)).get(body) ?? null;
+    const dates = await datedBooks(c, [body], termDays, now);
+    const maturityMs = dates.get(body) ?? null;
+    const active = termDays === undefined || maturityMs !== null;
+    const prior = active ? (await lastTrades(c, [body], pair, dates)).get(body) ?? null : null;
     const enabled = world.is_open && await merchant(c, world) && await worldMode(c, body) === 'active';
     // Public depth must not identify an author through a reader's private
     // hostility list. Quotes and signing still enforce bilateral exclusions.
-    const orders = enabled ? await activeOrders(c, [body], pair, world.owner_id, now) : [];
-    const book = rules.bourseBook({ ...pair, placeId: body, maturityMs: null }, orders, prior, now);
-    const { rows } = await c.query('SELECT resource,amount_mt FROM bourse_vault WHERE body_id=$1', [body]);
+    const orders = enabled && active ? await activeOrders(c, [body], pair, world.owner_id, now, dates) : [];
+    const book = rules.bourseBook({ ...pair, placeId: body, maturityMs }, orders, prior, now);
+    const { rows } = await c.query(
+      `SELECT resource,amount_mt FROM bourse_vault
+       WHERE body_id=$1 AND maturity_at IS NOT DISTINCT FROM $2::timestamptz AND $3`,
+      [body, instant(maturityMs), active],
+    );
+    const options = enabled && termDays === undefined ? await listedOptions(c, player, body, pair, now) : [];
     const level = (r: rules.BourseLevel) => ({ price: r.priceMicros, mT: r.baseMt });
     return { bodyId: body, base, quote, bids: book.bids.map(level), asks: book.asks.map(level),
+      maturityAt: when(instant(maturityMs)), options,
       last: book.last ? { price: book.last.priceMicros, at: iso(now - book.last.ageMs) } : null,
       vault: Object.fromEntries(rows.map((r) => [r.resource, Number(r.amount_mt)])), feeBp: fee(world.owner_id === player) };
   }, true);
@@ -258,7 +297,10 @@ function passage(ship: Row, target: Row, now: number, gate?: Row): rules.BourseT
   };
 }
 
-export function comparePlaces(pool: pg.Pool, viewer: string, give: string, get: string, amount: number, shipId?: string) {
+export function comparePlaces(
+  pool: pg.Pool, viewer: string, give: string, get: string, amount: number,
+  shipId?: string, termDays?: rules.BourseTermDays,
+) {
   return exchangeTransaction(pool, async (c) => {
     const now = Date.now();
     const pair = rules.boursePair(give, get);
@@ -273,10 +315,12 @@ export function comparePlaces(pool: pg.Pool, viewer: string, give: string, get: 
       if (w.is_open && w.governed && w.active && w.can_trade && !w.besieged) worlds.set(w.id, w);
     }
     const ids = [...worlds.keys()];
+    const dates = await datedBooks(c, ids, termDays, now);
+    const active = termDays === undefined ? ids : [...dates.keys()];
     const byPlace = new Map<string, rules.BourseOrder[]>(ids.map((id) => [id, []]));
-    for (const order of await activeOrders(c, ids, pair, viewer, now)) byPlace.get(order.placeId)!.push(order);
+    for (const order of await activeOrders(c, active, pair, viewer, now, dates)) byPlace.get(order.placeId)!.push(order);
     const gates = ship ? await passages(c, ship, worlds) : null;
-    const last = await lastTrades(c, ids, pair);
+    const last = await lastTrades(c, active, pair, dates);
     const places: rules.BoursePlace[] = [];
     for (const [placeId, world] of worlds) {
       places.push({ placeId, ownerId: world.owner_id, visited: true, open: true,
@@ -285,9 +329,10 @@ export function comparePlaces(pool: pg.Pool, viewer: string, give: string, get: 
     }
     const rows = rules.compareBoursePlaces({
       ...pair, baseMt: amount, playerId: viewer, maturityMs: null, atMs: now,
-    }, places).map((r): BourseQuoteRow => {
+    }, places, 'price', dates).map((r): BourseQuoteRow => {
       const w = worlds.get(r.placeId)!;
       return {
+        maturityAt: when(instant(dates.get(r.placeId) ?? null)),
         bodyId: r.placeId, place: w.name, averagePrice: r.averageMicros, executableMt: r.baseMt,
         feeMt: r.feeMt, netMt: (pair.side === 'buy' ? r.baseMt : r.quoteMt) - r.feeMt, feeBp: r.feeBp,
         last: r.last ? { price: r.last.priceMicros, at: iso(now - r.last.ageMs) } : null,

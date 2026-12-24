@@ -1,9 +1,10 @@
+/** @verifies docs/BACKLOG.md#O3-2e | docs/BOURSE.md §§1–13 | docs/SCHEMA.md §088 | docs/DAT.md §14.32 | docs/DESIGN_SYSTEM_APP.md §14.53 | docs/MANUAL_PLAN.md §10.31 */
 /** @verifies docs/BACKLOG.md#O3-2 | O3.2d | docs/BOURSE.md §§1–6, 9 | docs/BROADCAST.md §7 | docs/DESIGN_SYSTEM_APP.md §§8, 14.21, 14.50 | docs/MANUAL_PLAN.md §§2, 5 */
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { BOURSE_BOND_BP, BOURSE_DEFAULT_SHARE_PCT, BOURSE_DELIVERY_DAYS, BOURSE_HOUSE_BP, BOURSE_LATE_DAYS,
   BOURSE_LOAD_HOURS, BOURSE_MAX_MT, BOURSE_MIN_MT, BOURSE_MT_PER_T, BOURSE_ORDER_HOURS,
-  BOURSE_VITAL_DAYS, COMBAT } from '@atg/shared';
+  BOURSE_VITAL_DAYS, BOURSE_TERM_DAYS, COMBAT } from '@atg/shared';
 import { relayCopy } from '../bourse/relayCopy';
 import { bourseCopy } from './bourseCopy';
 import { BourseBody, bourseChapter } from './bourse';
@@ -19,6 +20,7 @@ describe('Galactic Exchange manual', () => {
       [c.min, format.format(BOURSE_MIN_MT / BOURSE_MT_PER_T) + ' T'],
       [c.max, format.format(BOURSE_MAX_MT / BOURSE_MT_PER_T) + ' T'],
       [c.duration, BOURSE_ORDER_HOURS.join(' / ') + ' ' + c.hours],
+      [c.series, BOURSE_TERM_DAYS.join(' / ') + ' ' + c.gameDays],
       [c.fee, format.format(BOURSE_HOUSE_BP / 100) + ' %'],
       [c.bond, format.format(BOURSE_BOND_BP / 100) + ' %'],
       [c.share, format.format(BOURSE_DEFAULT_SHARE_PCT) + ' %'],
@@ -34,7 +36,10 @@ describe('Galactic Exchange manual', () => {
     expect(node).toContain(relayCopy[lang].preset);
     expect(node).toContain(lang === 'fr' ? 'Le manifeste' : 'The manifest');
     expect(node).toContain(lang === 'fr' ? 'compensent' : 'cancel out');
-    expect(node).not.toMatch(/crystal|cristal|Ornev|crusader|option|forward|faction/i);
+    expect(node).not.toMatch(/crystal|cristal|Ornev|crusader|faction/i);
+    for(const text of [c.series,c.forward,c.dated,c.options,c.writer,c.holder,c.exercise])
+      expect(node).toContain(text);
+    expect(searchTopics([bourseChapter],lang === 'fr' ? 'échéance' : 'maturity',lang)[0]?.id).toBe('bourse');
     expect(bourseChapter.translated).toBe(true);
     expect(searchTopics([bourseChapter],lang === 'fr' ? 'caution' : 'netting',lang)[0]?.id).toBe('bourse');
     expect(localizedPlate('bourse',lang).title).toBe(lang === 'fr' ? 'Bourse galactique' : 'Galactic Exchange');

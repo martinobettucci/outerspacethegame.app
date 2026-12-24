@@ -1,3 +1,5 @@
+/** @verifies docs/BACKLOG.md#O6-33 | docs/OVERHAUL.md §O6.33 | docs/DESIGN_GUIDE.md §11.5 | docs/DAT.md §14 */
+/** @verifies docs/BACKLOG.md#O3-2e | docs/BOURSE.md §§1–13 | docs/SCHEMA.md §088 | docs/DAT.md §14.32 | docs/DESIGN_SYSTEM_APP.md §14.53 | docs/MANUAL_PLAN.md §10.31 */
 /** @verifies docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8,10 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
@@ -67,21 +69,26 @@ export class BourseSite extends CombatSite {
 
   async check() {
     const { rows } = await this.pool.query(
-      `WITH net AS (SELECT body_id,resource,sum(amount_mt) AS balance FROM bourse_positions
-                      GROUP BY body_id,resource)
-       SELECT * FROM net FULL JOIN bourse_vault USING(body_id,resource)
+      `WITH net AS (SELECT body_id,resource,coalesce(maturity_at,'infinity') AS date_key,sum(amount_mt) AS balance
+                    FROM bourse_positions GROUP BY 1,2,3),
+            vault AS (SELECT body_id,resource,coalesce(maturity_at,'infinity') AS date_key,amount_mt FROM bourse_vault)
+       SELECT * FROM net FULL JOIN vault USING(body_id,resource,date_key)
        WHERE coalesce(balance,0)<>coalesce(amount_mt,0)`,
     );
     expect(rows).toEqual([]);
     const { rows: crossed } = await this.pool.query(
-      `SELECT l.id FROM bourse_trips l JOIN bourse_titles p USING(body_id,resource,player_id) WHERE l.owed_mt>0`,
+      `SELECT l.id FROM bourse_trips l JOIN bourse_titles p USING(body_id,resource,player_id)
+       WHERE l.owed_mt>0 AND p.maturity_at IS NULL
+       UNION ALL SELECT l.id FROM bourse_forward_liens l JOIN bourse_titles p
+         USING(body_id,resource,player_id,maturity_at)`,
     );
     expect(crossed).toEqual([]);
     const { rows: uncovered } = await this.pool.query(
       `WITH held AS (SELECT body_id,player_id,CASE side WHEN 'sell' THEN base ELSE quote END AS resource,
-                      sum(locked_mt) AS pledged FROM bourse_orders WHERE depot_body_id IS NULL GROUP BY 1,2,3)
-       SELECT * FROM held LEFT JOIN bourse_positions USING(body_id,player_id,resource)
-       WHERE coalesce(amount_mt,0)<pledged`,
+                      maturity_at,sum(locked_mt) AS pledged FROM bourse_orders WHERE depot_body_id IS NULL GROUP BY 1,2,3,4)
+       SELECT * FROM held h LEFT JOIN bourse_positions p ON p.body_id=h.body_id AND p.resource=h.resource
+         AND p.player_id=h.player_id AND p.maturity_at IS NOT DISTINCT FROM h.maturity_at
+       WHERE coalesce(p.amount_mt,0)<h.pledged`,
     );
     expect(uncovered).toEqual([]);
   }
@@ -106,14 +113,25 @@ export class BourseSite extends CombatSite {
   }
 
   desk(who: Trader) { return this.get<BourseDesk>(who); }
-  book(who: Trader) { return this.get<BourseBook>(who, `/${this.place}/book?base=ore&quote=water`); }
+  book(who: Trader, days?: 7 | 14 | 28) {
+    const term = days ? '&termDays=' + days : '';
+    return this.get<BourseBook>(who, `/${this.place}/book?base=ore&quote=water${term}`);
+  }
   sell(who: Trader, mT = 1000, price = 2_000_000) {
     return { bodyId: this.place, give: 'ore', get: 'water', mT, price, hours: 24, depot: world(who.home) };
   }
   buy(who: Trader, mT = 1000, price = 2_000_000) {
     return { ...this.sell(who, mT, price), give: 'water', get: 'ore' };
   }
-  sign(who: Trader, data: object) { return this.post<Signed>(who, 'order', data); }
+  async sign(who: Trader, data: object) {
+    // Reproduce the explicit series read performed by a player. Keep a supplied
+    // date intact so a racing or expired signature is exercised as submitted.
+    if ('termDays' in data && !('expectedMaturityAt' in data)) {
+      const book = await this.book(who, data.termDays as 7 | 14 | 28);
+      data = { ...data, expectedMaturityAt: book.maturityAt };
+    }
+    return this.post<Signed>(who, 'order', data);
+  }
 
   async cross(seller = this.visitor, buyer = this.owner, mT = 1000) {
     const maker = await this.sign(seller, this.sell(seller, mT));
@@ -141,8 +159,21 @@ export class BourseSite extends CombatSite {
     ))!.total);
   }
 
+  /** Observe the real balance without publishing a future price reference
+   * when a test runs at a signed contract deadline. Discard its other
+   * observation writes along with the snapshot, leaving the ledger intact. */
+  async measureBalances() {
+    return exchangeTransaction(this.pool, async (client) => {
+      await client.query('SAVEPOINT balance_probe');
+      const reading = await collectCensus(client, Date.now());
+      await client.query('ROLLBACK TO SAVEPOINT balance_probe');
+      await client.query('RELEASE SAVEPOINT balance_probe');
+      return reading;
+    });
+  }
+
   async oreCensus() {
-    const census = await exchangeTransaction(this.pool, (c) => collectCensus(c, Date.now()));
+    const census = await this.measureBalances();
     return census.totals.ore.totalT;
   }
 }

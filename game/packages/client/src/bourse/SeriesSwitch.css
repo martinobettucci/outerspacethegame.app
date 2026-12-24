@@ -1,0 +1,305 @@
+/* @spec docs/BACKLOG.md#O3-2e | docs/BOURSE.md §§1–13 | docs/SCHEMA.md §088 | docs/DAT.md §14.32 | docs/DESIGN_SYSTEM_APP.md §14.53 | docs/MANUAL_PLAN.md §10.31 */
+/*
+ * Forward delivery key bank. Every selector starts with .series-switch, and
+ * descendants carry two classes so that global rules such as
+ * input[type="radio"] do not win over them.
+ */
+
+.series-switch {
+  --ss-panel: #0d1b33;
+  --ss-panel-edge: #33496f;
+  --ss-well: #060d1b;
+  --ss-key-top: #2f4c7c;
+  --ss-key-bottom: #1d3459;
+  --ss-key-down: #12223f;
+  --ss-text: #f3ecd8;
+  --ss-text-down: #ffdf8a;
+  --ss-text-busy: #aeb9cd;
+  --ss-screen: #07130f;
+  --ss-screen-text: #b9f5cd;
+  --ss-focus: #ffd166;
+  --ss-lamp: #b9f5cd;
+
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-inline-size: 215px;
+  max-inline-size: 600px;
+  padding: 8px;
+  border: 1px solid var(--ss-panel-edge);
+  border-radius: 6px;
+  background: var(--ss-panel);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 14%),
+    inset 0 -2px 0 rgb(0 0 0 / 45%);
+  color: var(--ss-text);
+  font-family: Verdana, Geneva, 'DejaVu Sans', sans-serif;
+  font-size: 0.75rem;
+  font-weight: 400;
+  letter-spacing: normal;
+  line-height: 1.4;
+  text-align: start;
+  text-transform: none;
+  container: series-switch / inline-size;
+}
+
+.series-switch *,
+.series-switch *::before,
+.series-switch *::after {
+  box-sizing: border-box;
+}
+
+.series-switch .series-switch__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 8px;
+  margin: 0 0 6px;
+}
+
+.series-switch .series-switch__title {
+  font-weight: 700;
+}
+
+.series-switch .series-switch__hold {
+  color: var(--ss-focus);
+}
+
+/* Key bank */
+
+.series-switch .series-switch__bank {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 4.25rem), 1fr));
+  gap: 3px;
+  padding: 4px;
+  border-radius: 4px;
+  background: var(--ss-well);
+}
+
+.series-switch .series-switch__key {
+  position: relative;
+  display: block;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+}
+
+/* The real radio covers its key: native pointer, touch and keyboard behaviour. */
+.series-switch .series-switch__input {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.series-switch .series-switch__face {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  block-size: 100%;
+  min-block-size: 46px;
+  padding: 6px 3px;
+  border: 1px solid #45608f;
+  border-radius: 3px;
+  background: linear-gradient(var(--ss-key-top), var(--ss-key-bottom));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 25%),
+    0 3px 0 #0a1428;
+  color: var(--ss-text);
+}
+
+.series-switch .series-switch__code {
+  max-inline-size: 100%;
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.series-switch .series-switch__hint {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.series-switch .series-switch__led {
+  inline-size: 14px;
+  block-size: 5px;
+  border: 1px solid #0a1428;
+  border-radius: 2px;
+  background: #4a1d18;
+}
+
+.series-switch .series-switch__input:hover + .series-switch__face {
+  border-color: #8ba6d6;
+}
+
+/* Interlock: the selected key stays down with its LED lit. */
+.series-switch .series-switch__input:checked + .series-switch__face {
+  border-color: #6d86b3;
+  background: var(--ss-key-down);
+  box-shadow: inset 0 3px 5px rgb(0 0 0 / 65%);
+  color: var(--ss-text-down);
+  transform: translateY(2px);
+}
+
+.series-switch .series-switch__input:checked + .series-switch__face .series-switch__led {
+  background: #ff6a3d;
+  box-shadow: 0 0 6px #ff6a3d;
+}
+
+.series-switch .series-switch__input:focus-visible + .series-switch__face {
+  z-index: 1;
+  outline: 3px solid var(--ss-focus);
+  outline-offset: 1px;
+}
+
+.series-switch[data-busy='true'] .series-switch__input {
+  cursor: not-allowed;
+}
+
+.series-switch[data-busy='true'] .series-switch__face {
+  border-color: #33435f;
+  background: #1a2842;
+  color: var(--ss-text-busy);
+}
+
+/* Readout */
+
+.series-switch .series-switch__readout {
+  margin: 8px 0 0;
+  padding: 6px 8px;
+  border: 1px solid #000;
+  border-radius: 3px;
+  background: var(--ss-screen);
+  color: var(--ss-screen-text);
+}
+
+.series-switch .series-switch__line,
+.series-switch .series-switch__detail {
+  margin: 0;
+  padding: 0;
+}
+
+.series-switch .series-switch__line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
+}
+
+.series-switch .series-switch__state {
+  font-weight: 700;
+}
+
+.series-switch .series-switch__instant {
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.series-switch .series-switch__lamp {
+  flex: none;
+  inline-size: 8px;
+  block-size: 8px;
+  border: 2px solid var(--ss-lamp);
+  border-radius: 50%;
+  background: var(--ss-lamp);
+}
+
+.series-switch .series-switch__readout[data-status='unfixed'] {
+  --ss-lamp: #ffc65c;
+}
+
+/* A hollow lamp: nothing has been fixed yet. */
+.series-switch .series-switch__readout[data-status='unfixed'] .series-switch__lamp {
+  background: transparent;
+}
+
+.series-switch .series-switch__readout[data-status='pending'] {
+  --ss-lamp: #ffc65c;
+}
+
+.series-switch .series-switch__readout[data-status='spot'] {
+  --ss-lamp: #9cc4ff;
+}
+
+.series-switch .series-switch__readout[data-status='unlisted'],
+.series-switch .series-switch__readout[data-status='invalid-date'],
+.series-switch .series-switch__readout[data-status='invalid-clock'] {
+  --ss-lamp: #ff8a75;
+}
+
+/* Wide panel: push the duration to the end of its line. */
+@container series-switch (min-width: 340px) {
+  .series-switch .series-switch__duration {
+    margin-inline-start: auto;
+  }
+}
+
+/* Motion is opt-in; without it, keys change position at once. */
+@media (prefers-reduced-motion: no-preference) {
+  .series-switch .series-switch__face {
+    transition:
+      transform 90ms ease-out,
+      box-shadow 90ms ease-out;
+  }
+
+  .series-switch .series-switch__led {
+    transition: background-color 120ms linear;
+  }
+}
+
+@media (forced-colors: active) {
+  .series-switch .series-switch__face {
+    border-color: ButtonText;
+    background: ButtonFace;
+    color: ButtonText;
+  }
+
+  .series-switch .series-switch__led {
+    border-color: ButtonText;
+    background: ButtonFace;
+  }
+
+  .series-switch .series-switch__input:checked + .series-switch__face {
+    border-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+
+  .series-switch .series-switch__input:checked + .series-switch__face .series-switch__led {
+    border-color: HighlightText;
+    background: HighlightText;
+  }
+
+  .series-switch .series-switch__input:focus-visible + .series-switch__face {
+    outline-color: CanvasText;
+  }
+
+  .series-switch[data-busy='true'] .series-switch__input:not(:checked) + .series-switch__face {
+    border-color: GrayText;
+    color: GrayText;
+  }
+
+  .series-switch .series-switch__readout .series-switch__lamp {
+    border-color: CanvasText;
+    background: CanvasText;
+  }
+
+  .series-switch .series-switch__readout[data-status='unfixed'] .series-switch__lamp {
+    background: Canvas;
+  }
+}

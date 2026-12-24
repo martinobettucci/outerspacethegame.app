@@ -1,4 +1,5 @@
 /** @verifies docs/BACKLOG.md#O3-4 | docs/BOURSE.md §§2–5/10/11 | docs/DAT.md §14.31 | docs/SCHEMA.md §087 | docs/BALANCE_LOG.md Round 26 | docs/MANUAL_PLAN.md §10.30 */
+/** @verifies docs/BACKLOG.md#O3-2e | docs/BOURSE.md §§1–13 | docs/SCHEMA.md §088 | docs/DAT.md §14.32 | docs/DESIGN_SYSTEM_APP.md §14.53 | docs/MANUAL_PLAN.md §10.31 */
 /** @verifies docs/BACKLOG.md#O3-2 | docs/BOURSE.md §1–6, §8, §10 | docs/GAME_BOOK.md §13 | docs/DESIGN_GUIDE.md §11 */
 import { describe, expect, it } from 'vitest';
 import { EXCHANGE_HOUR_MS, isExchangeResource } from './exchange.js';
@@ -988,12 +989,15 @@ describe('Seeded conservation', () => {
     for (step = 1; step <= 10_000; step++) {
       const book = pick(books), now = step * EXCHANGE_HOUR_MS;
       const action = rng.int(0, 99);
-      const due = resources.find((r) => book[r].liens.some((l) => l.dueAtMs <= now));
+      // Only spot goods can travel, default or leave the vault. The terms
+      // suite separately exercises promotion across the dated ledgers.
+      const spot = book.key.maturityMs === null;
+      const due = spot ? resources.find((r) => book[r].liens.some((l) => l.dueAtMs <= now)) : undefined;
       const unit = due ?? pick(resources), ledger = book[unit];
       const expired = book.orders.find((o) =>
         o.duration !== 'immediate' && now - o.placedAtMs >= o.duration * EXCHANGE_HOUR_MS);
       const cancel = expired ?? (action < 8 && book.orders.length ? pick(book.orders) : undefined);
-      const lien = ledger.liens.length ? pick(ledger.liens) : null;
+      const lien = spot && ledger.liens.length ? pick(ledger.liens) : null;
       if (due) {
         const result = closeBourseDeadlines(ledger, now);
         for (const c of result.claims) {
@@ -1034,7 +1038,7 @@ describe('Seeded conservation', () => {
       } else if (lien && lien.amountMt > 1 && action < 25) {
         book[unit] = splitBourseLien(ledger, lien.id, 'p' + step, rng.int(1, lien.amountMt - 1));
         counts.splits++;
-      } else if (ledger.vaultMt && action < 42) {
+      } else if (spot && ledger.vaultMt && action < 42) {
         const playerId = pick(ledger.titles).playerId;
         const { reservedMt } = bourseTitleCover(ledger, playerId, book.orders, now);
         const result = withdrawBourse(ledger, playerId, rng.int(1, 1_500), reservedMt);

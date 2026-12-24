@@ -1,0 +1,384 @@
+/* @spec docs/BACKLOG.md#O3-2e | docs/BOURSE.md §§1–13 | docs/SCHEMA.md §088 | docs/DAT.md §14.32 | docs/DESIGN_SYSTEM_APP.md §14.53 | docs/MANUAL_PLAN.md §10.31 */
+/*
+ * Supply agreement slip: a blue steel terminal case around a smoked glass
+ * readout. Amber marks what the holder gives, aqua what the holder receives.
+ * Every selector starts from .offer-slip; nothing leaks out.
+ */
+
+.offer-slip {
+  --slip-steel-high: #5b7591;
+  --slip-steel: #35495e;
+  --slip-steel-low: #223140;
+  --slip-edge: #101820;
+  --slip-glass: #0b1319;
+  --slip-glass-line: #263946;
+  --slip-ink: #e6eef4;
+  --slip-ink-soft: #a9bccb;
+  --slip-amber: #ffb84d;
+  --slip-aqua: #74e3d4;
+  --slip-alert: #ff9c86;
+  --slip-label-face: Bahnschrift, 'DIN Alternate', 'Roboto Condensed', 'Arial Narrow', sans-serif;
+  --slip-number-face: ui-monospace, 'Cascadia Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace;
+
+  container: offer-slip / inline-size;
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-inline-size: min(100%, 250px);
+  max-inline-size: 500px;
+  color: var(--slip-ink);
+  color-scheme: dark;
+  font-family: var(--slip-label-face);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  text-align: start;
+}
+
+.offer-slip *,
+.offer-slip *::before,
+.offer-slip *::after {
+  box-sizing: border-box;
+}
+
+.offer-slip :where(p, dl, dt, dd, h3, form) {
+  margin: 0;
+  padding: 0;
+}
+
+/* Case ------------------------------------------------------------- */
+
+.offer-slip__case {
+  padding: 12px;
+  border: 1px solid var(--slip-edge);
+  border-radius: 6px;
+  background: linear-gradient(
+    168deg,
+    var(--slip-steel-high) 0,
+    var(--slip-steel) 56px,
+    var(--slip-steel-low) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 28%),
+    inset 0 -2px 0 rgb(0 0 0 / 35%),
+    0 2px 5px rgb(0 0 0 / 45%);
+}
+
+.offer-slip__head {
+  display: grid;
+  gap: 2px;
+  padding: 0 2px 10px;
+  text-shadow: 0 1px 0 rgb(0 0 0 / 55%);
+}
+
+.offer-slip__plate {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 12px;
+  font-size: 0.8125rem;
+}
+
+.offer-slip__revision {
+  font-family: var(--slip-number-face);
+  font-variant-numeric: tabular-nums;
+}
+
+.offer-slip__title {
+  color: #fff;
+  font-family: inherit;
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+/* Glass ------------------------------------------------------------ */
+
+.offer-slip__glass {
+  display: grid;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid #060b0f;
+  border-radius: 3px;
+  background:
+    linear-gradient(172deg, rgb(160 200 225 / 9%) 0, rgb(160 200 225 / 0%) 38%),
+    var(--slip-glass);
+  box-shadow:
+    inset 0 2px 6px rgb(0 0 0 / 80%),
+    0 1px 0 rgb(255 255 255 / 18%);
+}
+
+.offer-slip__status {
+  display: grid;
+  grid-template-columns: 9px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+}
+
+.offer-slip__lamp {
+  inline-size: 9px;
+  block-size: 9px;
+  margin-block-start: 6px;
+  border: 1px solid #05090c;
+  border-radius: 50%;
+  background: #3a4a56;
+}
+
+.offer-slip[data-state='listed'] .offer-slip__lamp,
+.offer-slip[data-state='resale'] .offer-slip__lamp {
+  background: var(--slip-aqua);
+  box-shadow: 0 0 5px rgb(116 227 212 / 55%);
+}
+
+.offer-slip[data-state='pending'] .offer-slip__lamp {
+  background: var(--slip-amber);
+  box-shadow: 0 0 5px rgb(255 184 77 / 55%);
+}
+
+.offer-slip__terms {
+  color: var(--slip-ink-soft);
+  overflow-wrap: anywhere;
+}
+
+/* Exchange --------------------------------------------------------- */
+
+.offer-slip__legs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-block: 1px solid var(--slip-glass-line);
+}
+
+.offer-slip__leg {
+  padding: 10px 12px 10px 0;
+}
+
+.offer-slip__leg + .offer-slip__leg {
+  padding-inline: 12px 0;
+  border-inline-start: 1px solid var(--slip-glass-line);
+}
+
+.offer-slip__leg dt,
+.offer-slip__row dt {
+  color: var(--slip-ink-soft);
+  font-size: 0.8125rem;
+}
+
+.offer-slip__amount,
+.offer-slip__good {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.offer-slip__amount {
+  font-family: var(--slip-number-face);
+  font-size: 1.125rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+}
+
+.offer-slip__leg[data-flow='gives'] .offer-slip__amount {
+  color: var(--slip-amber);
+}
+
+.offer-slip__leg[data-flow='receives'] .offer-slip__amount {
+  color: var(--slip-aqua);
+}
+
+/* Particulars ------------------------------------------------------ */
+
+.offer-slip__rows {
+  display: grid;
+  gap: 8px;
+}
+
+.offer-slip__row {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  gap: 0 12px;
+  align-items: baseline;
+}
+
+.offer-slip__row dd {
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.offer-slip__remaining {
+  display: block;
+  color: var(--slip-ink-soft);
+}
+
+/* Steps ------------------------------------------------------------ */
+
+.offer-slip__steps {
+  display: grid;
+  gap: 14px;
+  padding: 14px 2px 2px;
+}
+
+.offer-slip__step {
+  display: grid;
+  gap: 6px;
+}
+
+.offer-slip__step + .offer-slip__step {
+  padding-block-start: 14px;
+  border-block-start: 1px solid rgb(0 0 0 / 45%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 12%);
+}
+
+.offer-slip__label {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.offer-slip__field {
+  inline-size: 100%;
+  min-block-size: 44px;
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid #7f99b0;
+  border-radius: 3px;
+  background-color: var(--slip-glass);
+  box-shadow: inset 0 2px 4px rgb(0 0 0 / 70%);
+  color: var(--slip-ink);
+  font: inherit;
+  /* Below 16px, iOS zooms the page when the field takes focus. */
+  font-size: max(1rem, 16px);
+}
+
+.offer-slip__field--number {
+  color: var(--slip-amber);
+  font-family: var(--slip-number-face);
+  font-variant-numeric: tabular-nums;
+}
+
+.offer-slip__field[aria-invalid='true'] {
+  border-color: var(--slip-alert);
+}
+
+.offer-slip__field:disabled,
+.offer-slip__field:read-only:not(select) {
+  color: var(--slip-ink-soft);
+  opacity: 1;
+}
+
+.offer-slip__note {
+  color: #d3dee8;
+  font-size: 0.875rem;
+}
+
+.offer-slip__reading,
+.offer-slip__error {
+  padding: 6px 10px;
+  border-radius: 3px;
+  background: var(--slip-glass);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.offer-slip__reading {
+  color: var(--slip-ink);
+}
+
+.offer-slip__error {
+  color: var(--slip-alert);
+}
+
+.offer-slip__key {
+  inline-size: 100%;
+  min-block-size: 44px;
+  margin: 2px 0 0;
+  padding: 8px 14px;
+  border: 1px solid var(--slip-edge);
+  border-radius: 4px;
+  background: linear-gradient(#4a627a, #33475b);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 30%),
+    0 2px 0 var(--slip-edge);
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  touch-action: manipulation;
+}
+
+.offer-slip__key--main {
+  background: linear-gradient(#ffc76f, #eba02f);
+  color: #1d1303;
+}
+
+.offer-slip__key:not([aria-disabled='true']):active {
+  box-shadow: inset 0 2px 3px rgb(0 0 0 / 40%);
+  transform: translateY(2px);
+}
+
+.offer-slip__key[aria-disabled='true'] {
+  background: #2a3a49;
+  box-shadow: none;
+  color: var(--slip-ink-soft);
+  cursor: not-allowed;
+}
+
+.offer-slip__field:focus-visible,
+.offer-slip__key:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .offer-slip__key:not([aria-disabled='true']):hover {
+    filter: brightness(1.1);
+  }
+}
+
+/* Narrow slips stack the exchange and the particulars. */
+@container offer-slip (max-width: 379px) {
+  .offer-slip__legs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .offer-slip__leg {
+    padding-inline: 0;
+  }
+
+  .offer-slip__leg + .offer-slip__leg {
+    padding-inline: 0;
+    border-inline-start: 0;
+    border-block-start: 1px solid var(--slip-glass-line);
+  }
+
+  .offer-slip__row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@container offer-slip (max-width: 299px) {
+  .offer-slip__case {
+    padding: 8px;
+  }
+
+  .offer-slip__glass {
+    padding: 10px;
+  }
+}
+
+@media (forced-colors: active) {
+  .offer-slip__lamp {
+    forced-color-adjust: none;
+  }
+
+  .offer-slip__key {
+    border-color: ButtonText;
+  }
+
+  .offer-slip__key[aria-disabled='true'] {
+    border-color: GrayText;
+    color: GrayText;
+  }
+
+  .offer-slip__field:focus-visible,
+  .offer-slip__key:focus-visible {
+    outline-color: Highlight;
+  }
+}

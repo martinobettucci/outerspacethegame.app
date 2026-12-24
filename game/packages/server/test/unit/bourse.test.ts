@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O3-2e | docs/BOURSE.md §§1–13 | docs/SCHEMA.md §088 | docs/DAT.md §14.32 | docs/DESIGN_SYSTEM_APP.md §14.53 | docs/MANUAL_PLAN.md §10.31 */
 /** @verifies docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8,10 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
 import { randomUUID } from 'node:crypto';
 import fastify from 'fastify';
@@ -13,7 +14,7 @@ import { baseHandlers } from '../../src/sim/handlers.js';
 
 const bodyId = randomUUID();
 const reads = ['', '/compare?give=water&get=ore&mT=500', `/${bodyId}/book?base=ore&quote=water`];
-const writes = ['place', 'share', 'preview', 'order', 'cancel', 'withdraw', 'load',
+const writes = ['place', 'share', 'preview', 'order', 'option', 'option/preview', 'cancel', 'withdraw', 'load',
   'deliver', 'seal', 'offer', 'unoffer', 'accept'];
 const blocked = () => {
   const operation = vi.fn(() => { throw new Error('Unexpected database access'); });
@@ -114,7 +115,8 @@ describe('Stock and game clock adapters', () => {
       expect(rules.matchBourseOrder({ ...buy, placedAtMs: expires }, [stale], 'owner'))
         .toMatchObject({ ok: true, fills: [] });
       const handlers = baseHandlers(scale);
-      for (const kind of ['bourse_expiry', 'bourse_delivery', 'bourse_load_window'] as const) {
+      for (const kind of ['bourse_expiry', 'bourse_delivery', 'bourse_load_window',
+        'bourse_maturity', 'bourse_exercise', 'bourse_option_expiry'] as const) {
         expect(handlers[kind]).toBeTypeOf('function');
       }
     } finally {
@@ -125,9 +127,11 @@ describe('Stock and game clock adapters', () => {
   it('ignores obsolete event payloads before sending malformed UUIDs to the worker transaction', async () => {
     const { pool, operation } = blocked();
     const handlers = baseHandlers(config.TIME_SCALE);
-    for (const kind of ['bourse_expiry', 'bourse_delivery', 'bourse_load_window'] as const) {
+    for (const kind of ['bourse_expiry', 'bourse_delivery', 'bourse_load_window',
+      'bourse_maturity', 'bourse_exercise', 'bourse_option_expiry'] as const) {
       const handle = handlers[kind]!;
-      const payload = { orderId: 'stale', tripId: 'broken', shipId: randomUUID() };
+      const payload = { orderId: 'stale', tripId: 'broken', shipId: randomUUID(), bodyId: 'hidden',
+        optionId: 'old', exerciseId: randomUUID(), maturityMs: -1 };
       await handle(pool as unknown as pg.PoolClient, { id: '1', kind, payload, dueAt: new Date() });
       await handle(pool as unknown as pg.PoolClient, { id: '2', kind, payload: {}, dueAt: new Date() });
     }

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-2e | docs/BOURSE.md §§1–13 | docs/SCHEMA.md §088 | docs/DAT.md §14.32 | docs/DESIGN_SYSTEM_APP.md §14.53 | docs/MANUAL_PLAN.md §10.31 */
 /** @spec docs/BACKLOG.md#O3-4 | docs/BOURSE.md §§2–5/10/11 | docs/DAT.md §14.31 | docs/SCHEMA.md §087 | docs/BALANCE_LOG.md Round 26 | docs/MANUAL_PLAN.md §10.30 */
 /** @spec docs/BACKLOG.md#O3-2 | O3.2d | docs/BOURSE.md §§1–6, 9 | docs/BROADCAST.md §7 | docs/DESIGN_SYSTEM_APP.md §§8, 14.21 | docs/MANUAL_PLAN.md §§2, 5 */
 import { bourseRules, type BourseReceipt } from '@atg/shared';
@@ -41,10 +42,12 @@ export function Receipt({ item, value, signed, orderId }: {
         [signed ? t.firstBond : t.bond, f.material(value.bondMt, give)],
         [t.fee, f.material(value.feeMt, get)],
         ...(total ? [[t.netReceipt, f.material(gross - value.feeMt, get)] as [string, string]] : []),
-        [t.deadline, <Time value={value.dueAt} />],
+        ...(value.maturityAt ? [[t.maturity, <Time value={value.maturityAt} />] as [string, JSX.Element]] : []),
+        [value.maturityAt ? t.shipment : t.deadline, <Time value={value.dueAt} />],
         [t.protection, protectionNote(value.protection, lang)],
       ]} />
     </div>
+    {value.maturityAt && <small>{!signed && ticket.expectedMaturityAt===null?t.opensWithOrder:t.endsEarly}</small>}
     {!place.own && <small>{t.minFee}</small>}
     <div className="b4-totals">
       <span>{signed ? t.filled : t.expected} <b>{f.quantity(total)}</b></span>

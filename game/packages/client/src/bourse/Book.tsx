@@ -1,11 +1,14 @@
+/** @spec docs/BACKLOG.md#O3-2e | docs/BOURSE.md §§1–13 | docs/SCHEMA.md §088 | docs/DAT.md §14.32 | docs/DESIGN_SYSTEM_APP.md §14.53 | docs/MANUAL_PLAN.md §10.31 */
 /** @spec docs/BACKLOG.md#O3-4 | docs/BOURSE.md §§2–5/10/11 | docs/DAT.md §14.31 | docs/SCHEMA.md §087 | docs/BALANCE_LOG.md Round 26 | docs/MANUAL_PLAN.md §10.30 */
 /** @spec docs/BACKLOG.md#O3-2 | O3.2d | docs/BOURSE.md §§1–6, 9 | docs/BROADCAST.md §7 | docs/DESIGN_SYSTEM_APP.md §§8, 14.21 | docs/MANUAL_PLAN.md §§2, 5 */
 import { useCallback, useId, useLayoutEffect, useMemo, useRef, type Dispatch, type SetStateAction } from 'react';
 import { ArrowLeftRight, ChevronRight, Search, X } from 'lucide-react';
 import { BOURSE_DEFAULT_SHARE_PCT, type BourseBook, type BourseLevel, type BoursePlaceRow } from '@atg/shared';
+import { BOURSE_TERM_DAYS, type BourseTermDays } from '@atg/shared';
+import { SeriesSwitch } from './SeriesSwitch';
 import type { Ticket } from './api';
 import { useReading } from './feed';
-import { Blank, Material, NumberField, ResourceField, Risk, ShipField, Signal, Time, useMarket, validity, worldName } from './instruments';
+import { Blank, Material, NumberField, ResourceField, Risk, ShipField, Signal, Time, useMarket, useServerTime, validity, worldName } from './instruments';
 import { decimal, depthPaths, fold, maximumMt, minimumMt, pair, placeLabel, titleFor, tradable, units, unpledged, validities } from './market';
 
 export interface Selection {
@@ -16,6 +19,8 @@ export interface Selection {
   quantity: string;
   limit: string;
   hours: Ticket['hours'];
+  termDays?: BourseTermDays;
+  selectedMaturity?: string;
   depot: string;
   shipId: string;
 }
@@ -27,7 +32,7 @@ export interface Editor {
 export function selectPlace(place: BoursePlaceRow, old: Selection): Selection {
   return {
     ...old, bodyId: place.bodyId, query: '',
-    ...(place.bodyId === old.bodyId ? {} : { limit: '', depot: '' }),
+    ...(place.bodyId === old.bodyId ? {} : { limit: '', depot: '', selectedMaturity: undefined }),
   };
 }
 
@@ -41,7 +46,7 @@ export function PairStrip({ selection: s, set, comparing, compare }: Editor & {
   const error = !mt || mt < minimumMt || mt > maximumMt
     ? t.orderSize + ' · ' + f.quantity(minimumMt) + ' – ' + f.quantity(maximumMt) + '. ' + t.exact : '';
   const legs = (give: string, get: string) => {
-    set({ ...s, give, get, limit: '', depot: '' });
+    set({ ...s, give, get, limit: '', depot: '', selectedMaturity: undefined });
   };
   return <div className="b4-pair">
     <ResourceField label={t.give} value={s.give} change={id => legs(id, id === s.get ? s.give : s.get)} />
@@ -176,26 +181,32 @@ export function Depth({ book, setLimit }: { book: BourseBook; setLimit: (n: numb
   </>;
 }
 
-function OrderPad({ selection: s, set, place }: Editor & { place: BoursePlaceRow }) {
+function OrderPad({ selection: s, set, place, book }: Editor & { place: BoursePlaceRow; book:BourseBook }) {
   const market = useMarket();
   const { desk, t, f, review } = market;
   const { base, quote, side } = pair(s.give, s.get);
   const price = units(s.limit, 6);
   const mT = units(s.quantity, 3);
   const world = desk.depots.find(d => d.bodyId === s.depot);
-  const title = titleFor(desk, place.bodyId, s.give);
+  const now = useServerTime();
+  const stale = (!!s.selectedMaturity && book.maturityAt !== s.selectedMaturity) ||
+    (!!book.maturityAt && Date.parse(book.maturityAt) <= now);
+  const title = s.termDays && !book.maturityAt ? undefined : titleFor(desk, place.bodyId, s.give, book.maturityAt);
   const depot = world ? { kind: 'world' as const, bodyId: world.bodyId }
     : s.depot === 'title' && title ? { kind: 'title' as const } : null;
-  const canPreview = !!(mT && mT >= minimumMt && mT <= maximumMt && price && depot);
+  const canPreview = !stale && !!(mT && mT >= minimumMt && mT <= maximumMt && price && depot);
   return <form className="b4-pad b4-well b4-scroll" aria-label={t.draft} onSubmit={event => {
     event.preventDefault();
     if (!canPreview || !price || !mT || !depot) return;
     review({ kind: 'order', place, ticket: {
       bodyId: place.bodyId, give: s.give, get: s.get, mT, price, hours: s.hours, depot,
+      ...(s.termDays ? {termDays:s.termDays, expectedMaturityAt:book.maturityAt} : {}),
     } });
   }}>
     <h3>{t[side]} · {f.resource(base)}</h3>
     <Risk />
+    {s.termDays && <small>{book.maturityAt ? t.endsEarly : t.opensWithOrder}</small>}
+    {stale && <button type="button" onClick={()=>set({...s,selectedMaturity:undefined,depot:'',limit:''})}>{t.staleReceipt} · {t.back}</button>}
     <NumberField label={(side === 'buy' ? t.ceiling : t.floor) + ' · ' + f.ratio(base, quote)}
       value={s.limit} change={limit => set({ ...s, limit })}
       error={s.limit && !price ? t.priceHint : ''} hint={s.limit ? '' : t.priceHint} />
@@ -225,14 +236,15 @@ function OrderPad({ selection: s, set, place }: Editor & { place: BoursePlaceRow
 export function Book({ selection: s, set }: Editor) {
   const { desk, api, revision, lang, refresh, t, f } = useMarket();
   const panel = useRef<HTMLDivElement>(null);
+  const now=useServerTime();
   const jump = () => panel.current?.querySelector<HTMLInputElement>('.b4-pad input')?.focus();
   const query = fold(s.query);
   const places = desk.places.filter(p => fold(p.name).includes(query));
   const place = places.find(p => p.bodyId === s.bodyId);
   const bodyId = place && tradable(place) ? place.bodyId : '';
   const { base, quote } = pair(s.give, s.get);
-  const request = useCallback((signal: AbortSignal) => api.book(bodyId, base, quote, signal),
-    [api, bodyId, base, quote]);
+  const request = useCallback((signal: AbortSignal) => api.book(bodyId, base, quote, signal, s.termDays),
+    [api, bodyId, base, quote, s.termDays]);
   const book = useReading(bodyId ? request : null, revision);
   if (!desk.places.length) return <div className="b4-blank b4-well"><Blank>{t.noPlaces}</Blank></div>;
   return <div className="b4-book" ref={panel}>
@@ -241,6 +253,10 @@ export function Book({ selection: s, set }: Editor) {
       {!place ? <Blank>{t.pick}</Blank> : <>
         <h3><span dir="auto">{placeLabel(place, desk.places)}</span>
           {book.state === 'ready' && <small>{t.fee} · {f.fee(book.data.feeBp)}</small>}</h3>
+        {bodyId && <SeriesSwitch lang={lang} days={BOURSE_TERM_DAYS} value={s.termDays ?? 0}
+            maturityAt={book.state==='ready'?book.data.maturityAt:null} busy={book.state==='loading'} nowMs={now}
+            onChange={value=>set({...s,termDays:BOURSE_TERM_DAYS.find(d=>d===value),
+              selectedMaturity:undefined,limit:'',depot:s.depot==='title'?'':s.depot})} />}
         {!bodyId ? <Blank>{t.suspendedHint}</Blank> :
           book.state === 'loading' ? <Signal lang={lang} text={t.loadingBook} /> :
           book.state === 'error' ? <Signal lang={lang} error={book.error} retry={refresh} /> :
@@ -250,6 +266,6 @@ export function Book({ selection: s, set }: Editor) {
           }} />}
       </>}
     </section>
-    {place && bodyId && book.state === 'ready' && <OrderPad selection={s} set={set} place={place} />}
+    {place && bodyId && book.state === 'ready' && <OrderPad selection={s} set={set} place={place} book={book.data} />}
   </div>;
 }

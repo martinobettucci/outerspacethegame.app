@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-2e | docs/BOURSE.md §§1–13 | docs/SCHEMA.md §088 | docs/DAT.md §14.32 | docs/DESIGN_SYSTEM_APP.md §14.53 | docs/MANUAL_PLAN.md §10.31 */
 /** @spec docs/BACKLOG.md#O3-2f | docs/BOURSE.md §§5/12 | docs/DAT.md §14.31 | docs/DESIGN_SYSTEM_APP.md §14.52 | docs/ANIMATION.md §7 | docs/MANUAL_PLAN.md §10.30 */
 /** @spec docs/BACKLOG.md#O3-2 | O3.2d | docs/BOURSE.md §§1–6, 9 | docs/BACKLOG.md#O1-37 | docs/AUDIO_PLAN.md §11 | docs/BROADCAST.md §7 | docs/DESIGN_SYSTEM_APP.md §§8, 14.21 | docs/MANUAL_PLAN.md §§2, 5 */
 import { BOURSE_DEFAULT_SHARE_PCT, type BourseDesk, type BoursePosition, type ExchangeCue } from '@atg/shared';
@@ -60,7 +61,7 @@ export function instruction(item: Action, fields: Fields, desk: BourseDesk): Ins
 
 function sameTitle(a: BoursePosition, b: BoursePosition) {
   return a.bodyId === b.bodyId && a.resource === b.resource && a.dueAt === b.dueAt &&
-    a.place === b.place && a.mT === b.mT && a.onSiteMt === b.onSiteMt && a.lockedMt === b.lockedMt;
+    !a.maturityAt && !b.maturityAt && a.place === b.place && a.mT === b.mT && a.onSiteMt === b.onSiteMt && a.lockedMt === b.lockedMt;
 }
 
 /** Never silently move a review to a different world, order, lot or ship. */
@@ -73,7 +74,7 @@ export function current(item: Review, fields: Fields, desk: BourseDesk) {
     if (item.kind === 'place') return place.own && place.open === item.place.open && (place.open || place.canOpen);
     const { ticket } = item;
     const { depot } = ticket;
-    return tradable(place) && (depot.kind === 'title' ? !!titleFor(desk, place.bodyId, ticket.give) :
+    return tradable(place) && (depot.kind === 'title' ? (!ticket.termDays || !!ticket.expectedMaturityAt) && !!titleFor(desk, place.bodyId, ticket.give, ticket.expectedMaturityAt) :
       desk.depots.some(d => d.bodyId === depot.bodyId));
   }
   if ('position' in item) return desk.positions.some(p => sameTitle(p, item.position));

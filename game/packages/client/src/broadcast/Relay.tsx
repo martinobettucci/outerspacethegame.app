@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3-2 | O3.2d | docs/BOURSE.md §§1–6, 9 | docs/BACKLOG.md#O1-37 | docs/AUDIO_PLAN.md §11 | docs/BROADCAST.md §7 | docs/DESIGN_SYSTEM_APP.md §§8, 14.21 | docs/MANUAL_PLAN.md §§2, 5 */
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3-2 | docs/AUDIO_PLAN.md §3/8–10 | docs/BROADCAST.md §5/7 | docs/BOURSE.md §5/9 | docs/ASSET_PIPELINE.md §10.4/10.7 | docs/MANUAL_PLAN.md §10/10.1 */
 /** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
@@ -18,7 +19,9 @@ import {
   Tv,
 } from 'lucide-react';
 import { useAudio } from '../audio/useAudio';
-import { audience, HOSTS, eta, station } from './copy';
+import { HOSTS, eta } from './copy';
+import { peopleNames } from '../i18n/terms';
+import { television } from './television';
 import { useProgramme } from './useProgramme';
 import { tuningDrum } from './tuningDrum';
 import { lampBridge } from './lampBridge';
@@ -109,7 +112,8 @@ function restore(viewer: string): Dial {
 function Presets({ dial, lang, tune }: { dial: Dial; lang: Language; tune: (n: number) => void }) {
   const [held, setHeld] = useState(0);
   const [hover, point] = useState(0);
-  const labels = HOSTS.map((host, i) => 'Channel ' + (i + 1) + ' · ' + host.name + ' · ' + audience[host.people]);
+  const t = television[lang];
+  const labels = HOSTS.map((host,i) => t.channel+' '+(i+1)+' · '+t.news+' · '+host.name+' · '+peopleNames[lang][host.people]);
   labels.push(exchangeCopy[lang].preset);
   return (
     <div className="relay-buttons" role="group" aria-label={exchangeCopy[lang].presets} style={{ width: PRESET_WIDTH }}>
@@ -123,6 +127,7 @@ function Presets({ dial, lang, tune }: { dial: Dial; lang: Language; tune: (n: n
           onPointerCancel={() => setHeld(0)} onPointerEnter={() => point(number)}
           onPointerLeave={() => { point(0); setHeld(0); }}>
           <span aria-hidden>{number}</span>
+          <b aria-hidden>{HOSTS[index]?.name.split(' ')[0] ?? t.trade}</b>
         </button>;
       })}
     </div>
@@ -132,6 +137,7 @@ function Presets({ dial, lang, tune }: { dial: Dial; lang: Language; tune: (n: n
 export function Relay({ viewer, shortcuts = true, lang, guide }: {
   viewer: string; shortcuts?: boolean; lang: Language; guide: () => void;
 }) {
+  const t = television[lang];
   const [dial, setDial] = useState(() => restore(viewer));
   const [open, setOpen] = useState(false);
   const [down, hold] = useState(false);
@@ -209,11 +215,11 @@ export function Relay({ viewer, shortcuts = true, lang, guide }: {
         className="relay-toggle"
         type="button"
         ref={button}
-        aria-label="News TV"
+        aria-label={t.tv}
         aria-keyshortcuts={shortcuts?'N':undefined}
         aria-expanded={open}
         aria-controls={open ? 'relay-receiver' : undefined}
-        title={shortcuts?'News TV · N':'News TV'}
+        title={shortcuts?t.tv+' · N':t.tv}
         onClick={toggle}
         onPointerDown={() => hold(true)}
         onPointerUp={() => hold(false)}
@@ -238,12 +244,13 @@ export function Relay({ viewer, shortcuts = true, lang, guide }: {
                 manager.tune(dial.quiet ? 'power' : null, dial.channel);
               }}>{dial.quiet ? <VolumeX aria-hidden /> : <Volume2 aria-hidden />}</button>} />}
         </StationGate>
-      ) : <Receiver viewer={viewer} dial={dial} update={update} close={close} lang={lang} exchange={() => tune(4)} />)}
+      ) : <Receiver key={lang} viewer={viewer} dial={dial} update={update} close={close} lang={lang} exchange={() => tune(4)} />)}
     </div>
   );
 }
 type Programme = ReturnType<typeof useProgramme>;
-function Glass({ program: p, dial }: { program: Programme; dial: Dial }) {
+function Glass({ program: p, dial,lang }: { program: Programme; dial: Dial; lang: Language }) {
+  const t=television[lang];
   const host = HOSTS[dial.channel - 1]!;
   const { current, still, signal, view } = p;
   const paused = view.paused && !!current;
@@ -282,13 +289,13 @@ function Glass({ program: p, dial }: { program: Programme; dial: Dial }) {
         <>
           <div className="relay-side">
             <div className="relay-live">
-              <span /> {paused ? 'HOLD' : current ? 'ON AIR' : 'STANDBY'}
+              <span /> {paused ? t.hold.toLocaleUpperCase() : current ? t.live.toLocaleUpperCase() : t.standby.toLocaleUpperCase()}
             </div>
             <Layer factory={globe} args={[deviceTime, still]} w={168} h={126} />
             <strong>
               RLY <b>{channel}</b>
             </strong>
-            <span>{audience[host.people]}</span>
+            <span>{peopleNames[lang][host.people]}</span>
           </div>
           <div className="relay-strap">
             <i aria-hidden="true" style={{ opacity: 0.35 + pose.level * 0.55 }} />
@@ -306,7 +313,7 @@ function Glass({ program: p, dial }: { program: Programme; dial: Dial }) {
             h={256}
           />
           <div className="relay-test">
-            {failed ? 'Camera offline' : signal === 'lost' ? 'Signal lost' : 'Acquiring signal'}
+            {failed ? t.failed : signal === 'lost' ? t.lost : t.tuning}
           </div>
         </>
       )}
@@ -332,43 +339,44 @@ function Glass({ program: p, dial }: { program: Programme; dial: Dial }) {
     </div>
   );
 }
-function Script({ program: p }: { program: Programme }) {
+function Script({ program: p,lang }: { program: Programme;lang: Language }) {
+  const t=television[lang];
   const { current: lead, view, signal } = p;
   const e = lead?.event;
   const [stamp, year] = useMemo(
     () =>
       e
         ? [
-            new Date(e.at).toLocaleString('en-GB', {
+            new Date(e.at).toLocaleString(lang==='fr'?'fr-FR':'en-GB', {
               day: '2-digit',
               month: 'short',
               hour: '2-digit',
               minute: '2-digit',
             }),
-            new Date(e.at).toLocaleString(),
+            new Date(e.at).toLocaleString(lang==='fr'?'fr-FR':'en-GB'),
           ]
         : ['', ''],
-    [e?.at],
+    [e?.at,lang],
   );
   const prompt =
     signal === 'lost'
-      ? 'Reception lost. Retuning automatically.'
+      ? t.missing
       : signal === 'tuning'
-        ? 'Contacting the transmitter…'
-        : 'No confirmed reports in range. New bulletins will appear here.';
+        ? t.connecting
+        : t.empty;
   const lines = lead?.caption(view.elapsed);
   const entire = p.copy || (p.still && !!lead);
   return (
     <div className="relay-lines" data-copy={entire ? 'full' : 'line'} data-event={e?.kind}>
       <header>
-        <strong>{lead?.title ?? 'Signal desk'}</strong>
+        <strong>{lead?.title ?? t.desk}</strong>
         <time title={year}>{stamp}</time>
       </header>
       <div
         className="relay-transcript"
         tabIndex={entire ? 0 : undefined}
         key={view.serial}
-        aria-label="News caption"
+        aria-label={t.caption}
       >
         {entire || !lines ? (lead?.story ?? prompt) : lines.map((l, i) => <span key={i}>{l}</span>)}
       </div>
@@ -376,12 +384,12 @@ function Script({ program: p }: { program: Programme }) {
       <footer>
         <span>
           {e?.kind === 'gate_planned'
-            ? eta(e.due, p.asOf, p.scale)
+            ? eta(e.due, p.asOf, p.scale, lang)
             : view.paused && lead
-              ? 'Paused'
+              ? t.paused
               : lead
-                ? 'Latest reports'
-                : 'Listening'}
+                ? t.latest
+                : t.listening}
         </span>
         <span>
           {view.index + 1} / {view.count}
@@ -405,7 +413,8 @@ function Receiver({
   update: (v: Dial) => void;
   close: () => void;
 }) {
-  const p = useProgramme(viewer, dial.channel);
+  const t = television[lang];
+  const p = useProgramme(viewer, dial.channel,lang);
   const { manager, snapshot } = useAudio();
   const { view, current, still } = p;
   const paused = view.paused && !!current;
@@ -455,8 +464,8 @@ function Receiver({
   return (
     <aside
       id="relay-receiver"
-      role="region"
-      aria-label="Relay news receiver"
+      role="region" lang={lang}
+      aria-label={t.receiver}
       className="relay-set"
       data-edge={side}
       onKeyDown={(e) => {
@@ -480,33 +489,33 @@ function Receiver({
     >
       <header className="relay-heading">
         <Tv size={18} />
-        <strong>{station}</strong>
-        <span>NEWS</span>
+        <strong>{t.network}</strong>
+        <span>{t.news.toLocaleUpperCase()}</span>
         <button
           type="button"
           onClick={() => {
             click();
             setSide(side === 'right' ? 'left' : 'right');
           }}
-          title="Move receiver"
-          aria-label="Move receiver"
+          title={t.move}
+          aria-label={t.move}
         >
           {side === 'right' ? <ChevronLeft /> : <ChevronRight />}
         </button>
-        <button type="button" title="Close TV · Esc" aria-label="Close TV" onClick={close}>
+        <button type="button" title={t.close} aria-label={exchangeCopy[lang].close} onClick={close}>
           <X />
         </button>
       </header>
       <div className="relay-glass">
-        <Glass program={p} dial={dial} key={dial.channel} />
+        <Glass lang={lang} program={p} dial={dial} key={dial.channel} />
       </div>
-      <Script program={p} />
+      <Script lang={lang} program={p} />
       <div className="relay-preset">
         <button
           type="button"
-          title="Tune next station · Left / Right"
+          title={t.tuneNext}
           ref={focus}
-          aria-label="Tune station"
+          aria-label={t.tune}
           className="relay-drum"
           onClick={() => channel(dial.channel + 1)}
         >
@@ -515,14 +524,14 @@ function Receiver({
         <Presets dial={dial} lang={lang} tune={n => n === 4 ? exchange() : channel(n)} />
         <button
           type="button"
-          title={dial.quiet ? 'Enable TV sound' : 'Mute TV sound'}
-          aria-label="TV sound"
+          title={dial.quiet ? t.unmute : t.mute}
+          aria-label={exchangeCopy[lang].sound}
           aria-pressed={!dial.quiet}
           className="relay-sound"
           onClick={toggleSound}
         >
           {dial.quiet ? <VolumeX /> : <Volume2 />}
-          <span>{dial.quiet ? 'Off' : 'On'}</span>
+          <span>{dial.quiet ? t.powerOff : t.powerOn}</span>
         </button>
       </div>
       <div className="relay-transport">
@@ -539,7 +548,7 @@ function Receiver({
           </span>
         </div>
         <div className="relay-meters">
-          <span>Bridge monitor</span>
+          <span>{t.monitor}</span>
           <Layer
             factory={lampBridge}
             args={[p.time, 10 ** (l / 20), 10 ** (r / 20), muted, still]}
@@ -554,8 +563,8 @@ function Receiver({
           type="button"
           disabled={view.count < 2}
           onClick={() => move('previous')}
-          aria-label="Previous bulletin"
-          title="Previous bulletin · Up"
+          aria-label={t.previous}
+          title={t.previous+' · '+t.up}
         >
           <ChevronLeft />
         </button>
@@ -563,17 +572,17 @@ function Receiver({
           type="button"
           disabled={!current}
           onClick={() => move(paused ? 'resume' : 'pause')}
-          aria-label={paused ? 'Resume bulletin' : 'Pause bulletin'}
+          aria-label={paused ? t.resume : t.pause}
         >
           {paused ? <Play /> : <Pause />}
-          <span>{paused ? 'Play' : 'Hold'}</span>
+          <span>{paused ? t.play : t.hold}</span>
         </button>
         <button
           type="button"
           disabled={view.count < 2}
           onClick={() => move('next')}
-          aria-label="Next bulletin"
-          title="Next bulletin · Down"
+          aria-label={t.next}
+          title={t.next+' · '+t.down}
         >
           <ChevronRight />
         </button>
@@ -581,16 +590,16 @@ function Receiver({
           type="button"
           disabled={!current}
           onClick={() => move('replay')}
-          aria-label="Replay bulletin"
-          title="Rewind"
+          aria-label={t.replay}
+          title={t.rewind}
         >
           <RotateCcw />
         </button>
         <button
           type="button"
           disabled={!current}
-          aria-label="Full report"
-          title="Pause and read the complete report"
+          aria-label={t.full}
+          title={t.read}
           aria-pressed={p.copy}
           onClick={() => {
             click();
@@ -598,7 +607,7 @@ function Receiver({
           }}
         >
           <Captions />
-          <span>Text</span>
+          <span>{t.text}</span>
         </button>
       </div>
       <span className="relay-mark">

@@ -1,6 +1,9 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
+/** @spec docs/BACKLOG.md#O3-2e | docs/BOURSE.md §§1–13 | docs/SCHEMA.md §088 | docs/DAT.md §14.32 | docs/DESIGN_SYSTEM_APP.md §14.53 | docs/MANUAL_PLAN.md §10.31 */
 /** @spec docs/BACKLOG.md#O3-2 | O3.2d | docs/BOURSE.md §§1–6, 9 | docs/BROADCAST.md §7 | docs/DESIGN_SYSTEM_APP.md §§8, 14.21 | docs/MANUAL_PLAN.md §§2, 5 */
+import { television } from '../broadcast/television';
 import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { BookOpen, Boxes, ChartNoAxesCombined, ClipboardList, Landmark, NotebookTabs, Radio,
+import { BookOpen, FileSignature, Boxes, ChartNoAxesCombined, ClipboardList, Landmark, NotebookTabs, Radio,
   RefreshCw, Truck, Warehouse, X } from 'lucide-react';
 import { BOURSE_ORDER_HOURS, type BourseDesk, type BoursePlaceRow, type BoursePosition } from '@atg/shared';
 import { ChoiceBar } from '../exchange/controls';
@@ -13,11 +16,12 @@ import { Approval } from './Approval';
 import { Book, PairStrip, selectPlace, type Selection } from './Book';
 import { Comparison } from './Comparison';
 import { Depots, Orders, Positions } from './Ledger';
+import { Options } from './Options';
 import { Manifest } from './Manifest';
 
-type Page = 'book' | 'compare' | 'orders' | 'positions' | 'trips' | 'carriers' | 'depots';
+type Page = 'book' | 'compare' | 'orders' | 'positions' | 'trips' | 'carriers' | 'depots' | 'options';
 const pages = { book: NotebookTabs, compare: ChartNoAxesCombined, orders: ClipboardList,
-  positions: Landmark, trips: Boxes, carriers: Truck, depots: Warehouse };
+  positions: Landmark, options: FileSignature, trips: Boxes, carriers: Truck, depots: Warehouse };
 
 interface Props {
   lang: Language;
@@ -51,7 +55,7 @@ export function BourseChannel({ lang, viewer, presets, sound, close, guide }: Pr
       <div className="b4-ident">
         <b aria-hidden>04</b>
         <div>
-          <small><Radio size={16} aria-hidden />Relay</small>
+          <small><Radio size={16} aria-hidden />{television[lang].network}</small>
           <h2>{t.title}</h2>
         </div>
       </div>
@@ -59,7 +63,9 @@ export function BourseChannel({ lang, viewer, presets, sound, close, guide }: Pr
         <strong><i aria-hidden />{reading.refreshing ? t.update : t.live} · {t.gameTime} ×{reading.data.timeScale}</strong>
         <time dateTime={reading.data.serverNow}>{formats(lang).date(reading.data.serverNow)}</time>
       </div>}
-      <div className="b4-vents" aria-hidden />
+      <div className="b4-vents" aria-hidden>
+        <span>{television[lang].news} <b>1–3</b></span>
+      </div>
       {presets}
       <div className="b4-service">
         {sound}
@@ -95,7 +101,7 @@ function Desk({ desk, api, lang, refresh, revision, received }: {
     depot: '', shipId: desk.ships[0]?.id ?? '',
   }));
   const counts = {
-    book: 0, compare: 0, orders: desk.orders.length, positions: desk.positions.length, trips: desk.trips.length,
+    book: 0, compare: 0, orders: desk.orders.length, positions: desk.positions.length, options:desk.options.length,trips: desk.trips.length,
     carriers: desk.carrierOffers.filter(trip => !trip.mine && trip.status === 'offered').length, depots: desk.depots.length,
   };
   const editor = { selection: desk.ships.some(s => s.id === selection.shipId) ? selection : { ...selection, shipId: '' }, set };
@@ -112,6 +118,7 @@ function Desk({ desk, api, lang, refresh, revision, received }: {
     const give = position.resource;
     const get = selection.get === give ? selection.give : selection.get;
     set({ ...selection, bodyId: position.bodyId, query: '', give, get, limit: '', depot: 'title',
+      termDays: position.termDays, selectedMaturity: position.maturityAt ?? undefined,
       quantity: pair(give, get).base === give ? decimal(unpledged(position), 3, lang) : '' });
     jump('book');
   };
@@ -123,8 +130,9 @@ function Desk({ desk, api, lang, refresh, revision, received }: {
           {(page === 'book' || page === 'compare') &&
             <PairStrip {...editor} comparing={page === 'compare'} compare={() => jump('compare')} />}
           {page === 'book' && <Book {...editor} />}
-          {page === 'compare' && <Comparison selection={editor.selection} open={open} />}
+          {page === 'compare' && <Comparison {...editor} open={open} />}
           {page === 'orders' && <Orders />}
+          {page === 'options' && <Options {...editor} />}
           {page === 'positions' && <Positions resell={resell} />}
           {page === 'trips' && <Manifest />}
           {page === 'carriers' && <Manifest offers />}

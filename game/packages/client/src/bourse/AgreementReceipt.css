@@ -1,0 +1,334 @@
+/* @spec docs/BACKLOG.md#O3-2e | docs/BOURSE.md §§1–13 | docs/SCHEMA.md §088 | docs/DAT.md §14.32 | docs/DESIGN_SYSTEM_APP.md §14.53 | docs/MANUAL_PLAN.md §10.31 */
+/*
+ * AgreementReceipt: shipboard thermal ticket.
+ * Everything is scoped under .agreement-receipt. Designed for 270px to 530px.
+ * No container query: containment would collapse the ticket inside a
+ * shrink-to-fit dialog. The exchange grid reflows from its own intrinsic size.
+ */
+
+.agreement-receipt {
+  --agreement-receipt-paper: #eceee9;
+  --agreement-receipt-ink: #17193a;
+  --agreement-receipt-faded: #454868;
+  --agreement-receipt-rule: #8f92a3;
+  --agreement-receipt-relief-light: #ffffff;
+  --agreement-receipt-relief-mid: #dcdfd8;
+  --agreement-receipt-relief-dark: #9b9e97;
+  --agreement-receipt-text: 'Arial Narrow', 'Liberation Sans Narrow', 'Roboto Condensed',
+    system-ui, sans-serif;
+  --agreement-receipt-figures: ui-monospace, 'DejaVu Sans Mono', Menlo, Consolas, monospace;
+
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 530px;
+  padding: 14px 14px 12px 32px;
+  color: var(--agreement-receipt-ink);
+  color-scheme: light;
+  font-family: var(--agreement-receipt-text);
+  font-size: 0.9375rem;
+  font-weight: 400;
+  line-height: 1.35;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+/* Paper, with ring holes really cut out along the leading edge. */
+.agreement-receipt::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 2px;
+  background:
+    radial-gradient(
+        circle at 14px 14px,
+        transparent 0 6.5px,
+        var(--agreement-receipt-rule) 7px 7.5px,
+        transparent 8px
+      )
+      0 0 / 100% 28px repeat-y,
+    var(--agreement-receipt-paper);
+  -webkit-mask: radial-gradient(circle at 14px 14px, transparent 0 4.5px, #000 5px) 0 0 / 100% 28px
+    repeat-y;
+  mask: radial-gradient(circle at 14px 14px, transparent 0 4.5px, #000 5px) 0 0 / 100% 28px
+    repeat-y;
+  pointer-events: none;
+}
+
+.agreement-receipt *,
+.agreement-receipt *::before,
+.agreement-receipt *::after {
+  box-sizing: border-box;
+}
+
+/* Neutralizes element-level host styles; the class rules below win by order. */
+.agreement-receipt :where(h3, h4, p, dl, dt, dd) {
+  margin: 0;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  letter-spacing: normal;
+  text-align: inherit;
+  text-transform: none;
+}
+
+/* Header ------------------------------------------------------------------ */
+
+.agreement-receipt__header {
+  display: grid;
+  gap: 2px;
+}
+
+.agreement-receipt__document,
+.agreement-receipt__kind {
+  color: var(--agreement-receipt-faded);
+  font-size: 0.8125rem;
+}
+
+.agreement-receipt h3.agreement-receipt__title {
+  display:block;
+  color:var(--agreement-receipt-ink);
+  font-family:inherit;
+  text-shadow:none;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.agreement-receipt__status {
+  position: relative;
+  margin-top: 6px;
+  padding-bottom: 7px;
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.agreement-receipt__status::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  background: var(--agreement-receipt-rule);
+}
+
+.agreement-receipt[data-pending='true'] .agreement-receipt__status::after {
+  background: repeating-linear-gradient(
+      90deg,
+      var(--agreement-receipt-ink) 0 10px,
+      transparent 10px 16px
+    )
+    0 0 / 16px 100%;
+}
+
+/* Exchange ---------------------------------------------------------------- */
+
+.agreement-receipt__exchange {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11.5rem), 1fr));
+  gap: 2px;
+  margin-top: 10px;
+  border: 2px solid var(--agreement-receipt-ink);
+  background: var(--agreement-receipt-ink);
+}
+
+.agreement-receipt__side {
+  min-width: 0;
+  padding: 6px 10px 8px;
+  background: var(--agreement-receipt-paper);
+}
+
+.agreement-receipt__figure .agreement-receipt__amount {
+  display: block;
+  font-size: 1.375rem;
+  line-height: 1.2;
+}
+
+.agreement-receipt__figure .agreement-receipt__amount--long {
+  font-size: 0.8125rem;
+  line-height: 1.6;
+}
+
+.agreement-receipt__figure .agreement-receipt__name {
+  display: block;
+  font-weight: 700;
+}
+
+/* Blocks and rows --------------------------------------------------------- */
+
+.agreement-receipt__block {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--agreement-receipt-rule);
+}
+
+.agreement-receipt__heading {
+  margin-bottom: 3px;
+  font-weight: 700;
+}
+
+.agreement-receipt__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 12px;
+  padding: 1px 0;
+}
+
+.agreement-receipt__label {
+  min-width: 0;
+  color: var(--agreement-receipt-faded);
+  font-size: 0.875rem;
+}
+
+.agreement-receipt__value {
+  min-width: 0;
+  margin-left: auto;
+  text-align: right;
+}
+
+.agreement-receipt__row--text {
+  display: block;
+  padding: 2px 0;
+}
+
+.agreement-receipt__row--text .agreement-receipt__value {
+  margin-left: 0;
+  text-align: left;
+}
+
+.agreement-receipt__row--total {
+  margin-top: 2px;
+  padding-top: 3px;
+  border-top: 1px solid var(--agreement-receipt-ink);
+}
+
+.agreement-receipt__row--total .agreement-receipt__label {
+  color: var(--agreement-receipt-ink);
+  font-weight: 700;
+}
+
+.agreement-receipt__row--total .agreement-receipt__amount:not(.agreement-receipt__amount--long) {
+  font-size: 1.125rem;
+}
+
+/* Values ------------------------------------------------------------------ */
+
+.agreement-receipt__amount,
+.agreement-receipt__time {
+  font-family: var(--agreement-receipt-figures);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.agreement-receipt__amount--long,
+.agreement-receipt__time {
+  font-size: 0.8125rem;
+}
+
+.agreement-receipt__unreadable {
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-style: dashed;
+  text-underline-offset: 3px;
+}
+
+.agreement-receipt__note {
+  color: var(--agreement-receipt-faded);
+  font-size: 0.8125rem;
+}
+
+/* Loss warning, in the reverse video of a thermal print head --------------- */
+
+.agreement-receipt__warning {
+  margin-top: 12px;
+  padding: 8px 10px 9px;
+  border: 1px solid var(--agreement-receipt-ink);
+  background: var(--agreement-receipt-ink);
+  color: var(--agreement-receipt-paper);
+}
+
+/* Footer ------------------------------------------------------------------ */
+
+.agreement-receipt__footer {
+  display: grid;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.agreement-receipt__bars {
+  display: flex;
+  gap: 3px;
+  height: 22px;
+  padding: 2px;
+  overflow: hidden;
+}
+
+/* Blind embossing: no ink, only a lit edge and a shaded edge. */
+.agreement-receipt__bar {
+  flex: none;
+  width: 1px;
+  background: var(--agreement-receipt-relief-mid);
+  box-shadow:
+    -1px -1px 0 var(--agreement-receipt-relief-light),
+    1px 1px 0 var(--agreement-receipt-relief-dark);
+}
+
+.agreement-receipt__bar--2 {
+  width: 2px;
+}
+
+.agreement-receipt__bar--3 {
+  width: 4px;
+}
+
+.agreement-receipt__bar--4 {
+  width: 6px;
+}
+
+/* Motion and contrast preferences ----------------------------------------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .agreement-receipt[data-pending='true'] .agreement-receipt__status::after {
+    animation: agreement-receipt-feed 0.8s steps(8) infinite;
+  }
+}
+
+@keyframes agreement-receipt-feed {
+  to {
+    background-position: 16px 0;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .agreement-receipt {
+    --agreement-receipt-paper: #ffffff;
+    --agreement-receipt-ink: #000000;
+    --agreement-receipt-faded: #000000;
+    --agreement-receipt-rule: #000000;
+  }
+}
+
+@media (forced-colors: active) {
+  .agreement-receipt {
+    border: 1px solid CanvasText;
+  }
+
+  .agreement-receipt::before,
+  .agreement-receipt__bars {
+    display: none;
+  }
+
+  .agreement-receipt__side + .agreement-receipt__side {
+    border-top: 1px solid CanvasText;
+  }
+
+  .agreement-receipt__warning {
+    border-width: 3px;
+  }
+}

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O3-2e | docs/BOURSE.md §§1–13 | docs/SCHEMA.md §088 | docs/DAT.md §14.32 | docs/DESIGN_SYSTEM_APP.md §14.53 | docs/MANUAL_PLAN.md §10.31 */
 /** @verifies docs/BACKLOG.md#O3-2 | O3.2d | docs/BOURSE.md §§1–6, 9 | docs/BROADCAST.md §7 | docs/DESIGN_SYSTEM_APP.md §§8, 14.21 | docs/MANUAL_PLAN.md §§2, 5 */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { BourseReceipt } from '@atg/shared';
@@ -9,7 +10,7 @@ const signal = new AbortController().signal;
 const api = bourseApi('viewer-A');
 const ticket: Ticket = { bodyId:'A', give:'water', get:'ore', mT:1000, price:2000000,
   hours:0, depot:{ kind:'world', bodyId:'B' } };
-const receipt: BourseReceipt = { ok:true, refusal:null, missingMt:null, lockMt:2000, bondMt:200, feeMt:2,
+const receipt: BourseReceipt = { maturityAt:null, ok:true, refusal:null, missingMt:null, lockMt:2000, bondMt:200, feeMt:2,
   fills:[{ price:2000000, mT:1000 }], restingMt:0, dueAt:'2026-12-24T12:00:00Z', protection:null };
 
 function stub(...values: Response[]) {
@@ -20,11 +21,35 @@ function stub(...values: Response[]) {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('Private receiver transport', () => {
+  it('pins a traded maturity and refuses a reply from a different series',async()=>{
+    const maturityAt = '2027-01-03T08:30:00Z';
+    const forward = {...ticket,termDays:7 as const,expectedMaturityAt:maturityAt};
+    const mock=stub(Response.json({...receipt,maturityAt}),Response.json(receipt),Response.json({...receipt,maturityAt:'2027-01-01T00:00:00Z'}),Response.json({...receipt,maturityAt}));
+    expect((await api.preview(forward,signal)).maturityAt).toBe(maturityAt);
+    expect(JSON.parse(String(mock.mock.calls[0]![1].body))).toEqual(forward);
+    await expect(api.preview(forward,signal)).rejects.toThrow(Refusal);
+    await expect(api.preview(forward,signal)).rejects.toThrow(Refusal);
+    await expect(api.preview(ticket,signal)).rejects.toThrow(Refusal);
+  });
+  it('checks private revision, released pledge and the absence of proceeds from a withdrawn listing',async()=>{
+    const input={action:'cancel' as const,optionId:'right',bodyId:'Z',revision:2};
+    const r={ok:true,refusal:null,missingMt:null,optionId:'right',revision:2,expiresAt:'2027-01-01T12:00:00Z',dueAt:null,
+      pending:false,protection:null,lock:{resource:'ore',principalMt:1000,bondMt:100},receive:null};
+    const mock=stub(Response.json(r),Response.json({...r,revision:null}),Response.json({...r,revision:3}),
+      Response.json({...r,revision:3,lock:null}),Response.json({...r,lock:null,receive:{resource:'water',grossMt:100,feeMt:0}}));
+    expect((await api.option(input,signal,true)).lock).toEqual(r.lock);
+    expect((await api.option(input,signal,false)).revision).toBeNull();
+    expect(mock.mock.calls[0]![0]).toMatch(/option\/preview$/);
+    expect(mock.mock.calls[1]![0]).toMatch(/option$/);
+    await expect(api.option(input,signal,true)).rejects.toThrow(Refusal);
+    expect((await api.option(input,signal,false)).lock).toBeNull();
+    await expect(api.option(input,signal,true)).rejects.toThrow(Refusal);
+  });
   it('encodes place, resources, ship and quantity, and scopes every read to this viewer', async () => {
     const mock = stub(
-      Response.json({ places:[], orders:[], positions:[], trips:[], carrierOffers:[], depots:[], ships:[],
+      Response.json({ places:[], orders:[], positions:[], options:[], trips:[], carrierOffers:[], depots:[], ships:[],
         serverNow:'2026-12-24T12:00:00Z', timeScale:3600 }),
-      Response.json({bodyId:'a/b',base:'ore',quote:'water',bids:[],asks:[],last:null,feeBp:25,vault:{}}),
+      Response.json({bodyId:'a/b',options:[],maturityAt:null,base:'ore',quote:'water',bids:[],asks:[],last:null,feeBp:25,vault:{}}),
       Response.json({ rows:[] }), Response.json({ rows:[] }),
     );
     await api.desk(signal);

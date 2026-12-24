@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-2e | docs/BOURSE.md §§1–13 | docs/SCHEMA.md §088 | docs/DAT.md §14.32 | docs/DESIGN_SYSTEM_APP.md §14.53 | docs/MANUAL_PLAN.md §10.31 */
 /** @spec docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
 import { bourseRules as rules, exchangeDeadline, isExchangeResource, type ResourceId } from '@atg/shared';
 import type pg from 'pg';
@@ -11,6 +12,7 @@ import {
 import { governingArchetypes } from '../services/planets.js';
 
 export const tonnes = (mT: number) => mT / rules.BOURSE_MT_PER_T;
+export const instant = (ms: number | null) => ms === null ? null : new Date(ms);
 export const deadline = (now: number, hours: number) => new Date(exchangeDeadline(now, hours, config.TIME_SCALE));
 
 /** Round down at the one boundary between continuous stores and discrete custody.
@@ -46,7 +48,7 @@ export async function merchant(c: Reader, world: Row) {
  * return stock. A visit grants no read access to any of these balances. */
 async function relatedWorlds(c: pg.PoolClient, places: string[]): Promise<string[]> {
   const { rows } = await c.query<{ world: string }>(
-    `SELECT depot_body_id AS world FROM bourse_orders WHERE body_id=ANY($1::uuid[]) AND depot_body_id IS NOT NULL
+    `SELECT depot_body_id AS world FROM bourse_locks WHERE body_id=ANY($1::uuid[]) AND depot_body_id IS NOT NULL
      UNION SELECT from_body_id FROM bourse_trips WHERE body_id=ANY($1::uuid[])
      UNION SELECT to_body_id FROM bourse_trips WHERE body_id=ANY($1::uuid[])
      UNION SELECT reward_body_id FROM bourse_trips WHERE body_id=ANY($1::uuid[]) AND reward_body_id IS NOT NULL`,
@@ -203,7 +205,8 @@ export function orderFrom(row: Row, now: number): rules.BourseOrder {
   const depot: rules.BourseDepot = !row.depot_body_id ? { kind: 'title' }
     : row.depot_body_id === row.body_id ? { kind: 'place' } : { kind: 'world', bodyId: row.depot_body_id };
   return {
-    id: row.id, playerId: row.player_id, placeId: row.body_id, maturityMs: null, depot,
+    id: row.id, playerId: row.player_id, placeId: row.body_id,
+    maturityMs: row.maturity_at ? ms(row.maturity_at) : null, depot,
     base: row.base, quote: row.quote, side: row.side, baseMt: Number(row.open_mt),
     limitMicros: Number(row.price), duration: row.hours,
     placedAtMs: now - Math.floor((now - ms(row.placed_at)) * config.TIME_SCALE),
@@ -252,8 +255,9 @@ export async function titleOrders(
   const { rows } = await c.query(
     `SELECT * FROM bourse_orders WHERE body_id=$1 AND depot_body_id IS NULL
        AND CASE side WHEN 'sell' THEN base ELSE quote END=$2
-       AND expires_at>$3 AND ($4::uuid IS NULL OR player_id=$4)`,
-    [ledger.placeId, ledger.resource, new Date(at), player ?? null],
+       AND expires_at>$3 AND ($4::uuid IS NULL OR player_id=$4)
+       AND maturity_at IS NOT DISTINCT FROM $5::timestamptz`,
+    [ledger.placeId, ledger.resource, new Date(at), player ?? null, instant(ledger.maturityMs)],
   );
   return rows.map((r) => orderFrom(r, at));
 }

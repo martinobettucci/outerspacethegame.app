@@ -1,4 +1,5 @@
 /** @verifies docs/BACKLOG.md#O3-4 | docs/BOURSE.md §§2–5/10/11 | docs/DAT.md §14.31 | docs/SCHEMA.md §087 | docs/BALANCE_LOG.md Round 26 | docs/MANUAL_PLAN.md §10.30 */
+/** @verifies docs/BACKLOG.md#O3-2e | docs/BOURSE.md §§1–13 | docs/SCHEMA.md §088 | docs/DAT.md §14.32 | docs/DESIGN_SYSTEM_APP.md §14.53 | docs/MANUAL_PLAN.md §10.31 */
 /** @verifies docs/BACKLOG.md#O3-2 | O3.2d | docs/BOURSE.md §§1–6, 9 | docs/BROADCAST.md §7 | docs/DESIGN_SYSTEM_APP.md §§8, 14.21 | docs/MANUAL_PLAN.md §§2, 5 */
 import { describe, expect, it } from 'vitest';
 import { ALL_RESOURCE_IDS, type BoursePlaceRow, type BourseQuoteRow } from '@atg/shared';
@@ -54,7 +55,7 @@ describe('Authorized selection and depth', () => {
     expect(shipLabel(ship,[ship,{...ship,id:'B12345AB'}])).toContain('V12345');
   });
   const quote = (bodyId: string, averagePrice: number | null, distancePc?: number): BourseQuoteRow => ({
-    bodyId, place:bodyId, averagePrice, executableMt:averagePrice === null ? 0 : 5000, last:null, feeBp:25, feeMt:averagePrice === null ? 0 : 13, netMt:averagePrice === null ? 0 : 4987,
+    maturityAt:null, bodyId, place:bodyId, averagePrice, executableMt:averagePrice === null ? 0 : 5000, last:null, feeBp:25, feeMt:averagePrice === null ? 0 : 13, netMt:averagePrice === null ? 0 : 4987,
     trip:distancePc === undefined ? null : { distancePc, fuelU:8, fuelType:'cold', days:1, tolls:{} },
   });
   it('sorts numeric quotes independently of route costs, missing entries last either way', () => {

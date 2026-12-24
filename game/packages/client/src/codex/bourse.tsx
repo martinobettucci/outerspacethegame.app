@@ -1,8 +1,10 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
+/** @spec docs/BACKLOG.md#O3-2e | docs/BOURSE.md §§1–13 | docs/SCHEMA.md §088 | docs/DAT.md §14.32 | docs/DESIGN_SYSTEM_APP.md §14.53 | docs/MANUAL_PLAN.md §10.31 */
 /** @spec docs/BACKLOG.md#O3-2 | O3.2d | docs/BOURSE.md §§1–6, 9 | docs/BROADCAST.md §7 | docs/DESIGN_SYSTEM_APP.md §§8, 14.21, 14.50 | docs/MANUAL_PLAN.md §§2, 5 */
 import { ChartNoAxesCombined } from 'lucide-react';
 import { BOURSE_BOND_BP, BOURSE_DEFAULT_SHARE_PCT, BOURSE_DELIVERY_DAYS, BOURSE_HOUSE_BP, BOURSE_LATE_DAYS,
   BOURSE_LOAD_HOURS, BOURSE_MAX_MT, BOURSE_MIN_MT, BOURSE_MT_PER_T, BOURSE_ORDER_HOURS,
-  BOURSE_VITAL_DAYS, COMBAT } from '@atg/shared';
+  BOURSE_VITAL_DAYS, BOURSE_TERM_DAYS, COMBAT } from '@atg/shared';
 import { relayCopy } from '../bourse/relayCopy';
 import { bourseCopy } from './bourseCopy';
 import { codexEn } from './strings';
@@ -16,6 +18,7 @@ export function BourseBody({ lang = 'en' }: CodexBodyContext) {
     [c.min, format.format(BOURSE_MIN_MT / BOURSE_MT_PER_T) + ' T'],
     [c.max, format.format(BOURSE_MAX_MT / BOURSE_MT_PER_T) + ' T'],
     [c.duration, BOURSE_ORDER_HOURS.map(h => format.format(h)).join(' / ') + ' ' + c.hours],
+    [c.series, BOURSE_TERM_DAYS.map(n => format.format(n)).join(' / ') + ' ' + c.gameDays],
     [c.fee, format.format(BOURSE_HOUSE_BP / 100) + ' %'],
     [c.bond, format.format(BOURSE_BOND_BP / 100) + ' %'],
     [c.vital, format.format(BOURSE_VITAL_DAYS) + ' ' + c.gameDays],
@@ -28,6 +31,7 @@ export function BourseBody({ lang = 'en' }: CodexBodyContext) {
   ];
   return <div lang={lang} className="ls-book-exchange">
     <p><strong>{relayCopy[lang].preset}</strong> · {c.lead}</p>
+    <p>{c.tuner}</p>
     <h4>{c.access}</h4>
     <p>{c.places}</p>
     <h4>{c.prices}</h4>
@@ -45,6 +49,13 @@ export function BourseBody({ lang = 'en' }: CodexBodyContext) {
           <li key={name} className="ls-codex-fact"><span>{name}</span><strong>{value}</strong></li>)}</ul>
       </div>
     </details>
+    <h4>{c.series}</h4>
+    <p>{c.forward}</p>
+    <p>{c.dated}</p>
+    <h4>{c.options}</h4>
+    <p>{c.writer}</p>
+    <p>{c.holder}</p>
+    <p>{c.exercise}</p>
     <h4>{c.clearing}</h4>
     <p>{c.net}</p>
     <p>{c.vault}</p>

@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O3-4 | docs/BOURSE.md §§2–5/10/11 | docs/DAT.md §14.31 | docs/SCHEMA.md §087 | docs/BALANCE_LOG.md Round 26 | docs/MANUAL_PLAN.md §10.30 */
+/** @spec docs/BACKLOG.md#O3-2e | docs/BOURSE.md §§1–13 | docs/SCHEMA.md §088 | docs/DAT.md §14.32 | docs/DESIGN_SYSTEM_APP.md §14.53 | docs/MANUAL_PLAN.md §10.31 */
 /** @spec docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
 import { bourseRules as rules } from '@atg/shared';
 import type pg from 'pg';
@@ -6,6 +7,8 @@ import { requireWorldService } from '../custody/worldAccess.js';
 import { assertOffSiege } from '../services/combatRules.js';
 import { forbidden, missing, unavailable } from '../services/exchangeBase.js';
 import { burnFreight, closeLien, settleClocks } from './deadlines.js';
+import { recoverForwards } from './forwards.js';
+import { suspendOptions } from './optionLedger.js';
 import { readLedger, saveAssets, tripById } from './ledger.js';
 import {
   asResource, cancelRow, cancelRows, claim, lockScope, merchant, refundReward, releaseParcel, transaction, visibleWorld,
@@ -20,6 +23,7 @@ async function suspend(c: Client, body: string, now: number, changingOwner = fal
        ORDER BY body_id,id FOR UPDATE`, [body, changingOwner],
   );
   await cancelRows(c, rows, now, lost);
+  await suspendOptions(c, body, now, changingOwner, lost);
 }
 
 export function setPlace(pool: pg.Pool, player: string, body: string, open: boolean) {
@@ -84,6 +88,7 @@ export async function merchantDeparted(c: Client, body: string, now: number) {
 }
 
 async function recover(c: Client, body: string, now: number, ashes: ReadonlySet<string>) {
+  await recoverForwards(c, body, now);
   const { rows } = await c.query(
     `SELECT id FROM bourse_trips WHERE body_id=$1 OR from_body_id=$1 OR to_body_id=$1
       ORDER BY body_id,due_at,id`, [body],
@@ -100,7 +105,7 @@ async function recover(c: Client, body: string, now: number, ashes: ReadonlySet<
     }
   }
   // With every lien closed, each remaining title is fully backed by the vault.
-  const { rows: resources } = await c.query('SELECT DISTINCT resource FROM bourse_titles WHERE body_id=$1', [body]);
+  const { rows: resources } = await c.query('SELECT DISTINCT resource FROM bourse_titles WHERE body_id=$1 AND maturity_at IS NULL', [body]);
   for (const { resource } of resources) {
     const prior = await readLedger(c, body, resource);
     let next = prior;
@@ -133,7 +138,7 @@ export async function retireBourseWorld(c: Client, body: string, now: number, an
   blast?: ReadonlySet<string>) {
   const { rows } = await c.query(
     `SELECT body_id FROM bourse_places WHERE body_id=$1
-     UNION SELECT body_id FROM bourse_orders WHERE depot_body_id=$1
+     UNION SELECT body_id FROM bourse_locks WHERE depot_body_id=$1
      UNION SELECT body_id FROM bourse_trips WHERE from_body_id=$1 OR to_body_id=$1 OR reward_body_id=$1`, [body],
   );
   if (!rows.length) return;

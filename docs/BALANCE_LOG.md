@@ -1641,3 +1641,37 @@ obligation fell to 1,402 mT. Both crews reached the other port with
 their respective loads. The visitor collected 600 mT in Drarim and
 97 mT in Zemi. The other pilot collected the promised 100 mT of carbon.
 Both claim lists were empty after collection.
+
+### Round 28 · What remains after a forward resale or an option
+
+The ordinary dev careers `commerce` and `clearing` supply accounts that
+have already flown to meet. Their Exchange starts empty. No posted
+offer, reputation, deposit, invented title or claim is granted. The
+following observations used the keyboard and mouse after login.
+
+- Two pilots at ×3400 and again at ×3700 on the narrow bridge. A forward
+  for 1 T of ore against 2 T of silicon at seven days yielded 997 mT
+  of ore. The spot book and the fourteen-day book had no such order.
+  Reselling 300 mT at the same maturity yielded 598 mT of silicon.
+  The same two net balances survived a reconnect. At maturity the
+  visitor could seal 697 mT and the manifest required 1,402 mT in the
+  opposite direction. No cargo was shipped before that date.
+- Two pilots at ×1. A call written against 1 T of ore cost 300 mT of
+  silicon. Its buyer put the right back on sale for 500 mT and withdrew
+  the offer. The place then closed. Exercise was still possible for
+  the original buyer. The posted position was 997 mT of ore.
+- Three pilots at ×1. The first buyer paid 300 mT for a put and sold
+  the whole right to the third pilot for 500 mT. The 25 bp fee on 500
+  rounds up to 2 mT. The reseller held a net claim of 198 mT awaiting
+  delivery. The last holder exercised, owed 1 T of ore and could
+  withdraw 1,495 mT of silicon after the 500 mT premium and 5 mT fee.
+  The house held the other side. The original holder could no longer
+  exercise. A positive balance alone does not imply local availability.
+- At ×4200, withdrawing a first unsold offer exposed the returned tonne.
+  A second option was bought. After reconnecting and waiting seven
+  game days, the right disappeared from both accounts. Its 300 mT
+  premium was still payable. The ore had not changed hands.
+
+The four cases support the date, custody, fee and netting rules. They
+are not estimates of fair premiums. No price oracle, leverage or
+additional asset is needed for these trades.

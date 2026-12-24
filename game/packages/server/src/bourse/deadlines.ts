@@ -1,9 +1,12 @@
+/** @spec docs/BACKLOG.md#O3-2e | docs/BOURSE.md §§1–13 | docs/SCHEMA.md §088 | docs/DAT.md §14.32 | docs/DESIGN_SYSTEM_APP.md §14.53 | docs/MANUAL_PLAN.md §10.31 */
 /** @spec docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
 import { bourseRules as rules } from '@atg/shared';
 import type pg from 'pg';
 import { z } from 'zod';
 import { moveStock, ms, readStock, type Row } from '../services/exchangeBase.js';
 import type { EventHandler } from '../sim/events.js';
+import { matureSeries } from './forwards.js';
+import { finishExercise, optionFrom, releaseOption } from './optionLedger.js';
 import { readLedger, saveAssets, tripById } from './ledger.js';
 import { cancelRow, cancelRows, claim, depotTime, lockDeadline, lockScope, milli, refundReward, tonnes } from './storage.js';
 
@@ -120,13 +123,31 @@ export async function settleClocks(c: Client, body: string, now: number) {
     `UPDATE bourse_trips SET carrier_id=NULL,reserved_ship_id=NULL,load_until=NULL
       WHERE body_id=$1 AND load_until <= $2`, [body, new Date(now)],
   );
-  const { rows: due } = await c.query(
-    `SELECT id FROM bourse_trips WHERE body_id=$1 AND owed_mt>0 AND due_at <= $2 ORDER BY due_at,id`,
-    [body, new Date(now)],
-  );
-  for (const { id } of due) {
-    const t = await tripById(c, id);
-    if (t) await closeLien(c, t, now);
+  // Read the next edge again after promotion. A delivery created during
+  // catch-up may itself be due before another series reaches maturity.
+  for (;;) {
+    const { rows: [edge] } = await c.query(
+      `SELECT due_at,id,kind FROM (
+         SELECT due_at,id,'delivery' AS kind FROM bourse_trips WHERE body_id=$1 AND owed_mt>0
+         UNION ALL SELECT maturity_at,body_id,'maturity' FROM bourse_maturities WHERE body_id=$1
+         UNION ALL SELECT coalesce(exercise_at,expires_at),id,
+           CASE WHEN exercise_at IS NULL THEN 'expiry' ELSE 'exercise' END FROM bourse_options WHERE body_id=$1
+       ) AS edges WHERE due_at<=$2 ORDER BY due_at,kind,id LIMIT 1`,
+      [body, new Date(now)],
+    );
+    if (!edge) break;
+    if (edge.kind === 'delivery') {
+      const t = await tripById(c, edge.id);
+      if (!t) throw new Error('Missing due delivery');
+      await closeLien(c, t, now);
+    } else if (edge.kind === 'maturity') {
+      await matureSeries(c, body, edge.due_at, now);
+    } else {
+      const { rows: [row] } = await c.query('SELECT * FROM bourse_options WHERE id=$1 FOR UPDATE', [edge.id]);
+      if (row.exercise_at) await finishExercise(c, row, now);
+      else if (rules.expireBourseOption(optionFrom(row), now)) await releaseOption(c, row, now);
+      else throw new Error('Invalid option deadline');
+    }
   }
 }
 
@@ -151,7 +172,7 @@ export const onBourseDelivery: EventHandler = async (c, e) => {
   if (!hint) return;
   await lockScope(c, [hint.body_id]);
   const t = await tripById(c, id);
-  if (t?.due_at && ms(t.due_at) === e.dueAt.getTime()) await closeLien(c, t, e.dueAt.getTime());
+  if (t?.due_at && ms(t.due_at) === e.dueAt.getTime()) await settleClocks(c, t.body_id, e.dueAt.getTime());
 };
 
 export const onBourseLoadWindow: EventHandler = async (c, e) => {
@@ -165,3 +186,32 @@ export const onBourseLoadWindow: EventHandler = async (c, e) => {
       WHERE id=$1 AND load_until=$2 AND reserved_ship_id=$3`, [tripId, e.dueAt, shipId],
   );
 };
+
+export const onBourseMaturity: EventHandler = async (c, e) => {
+  const { bodyId, maturityMs } = e.payload;
+  if (!validId(bodyId) || maturityMs !== e.dueAt.getTime()) return;
+  const live = async () => (await c.query(
+    'SELECT FROM bourse_maturities WHERE body_id=$1 AND maturity_at=$2', [bodyId, e.dueAt],
+  )).rowCount;
+  if (!await live()) return;
+  await lockScope(c, [bodyId]);
+  if (await live()) await settleClocks(c, bodyId, maturityMs);
+};
+
+function optionEdge(exercise: boolean): EventHandler {
+  return async (c, e) => {
+    const { optionId, exerciseId } = e.payload;
+    if (!validId(optionId) || (exercise && !validId(exerciseId))) return;
+    const { rows: [hint] } = await c.query('SELECT body_id FROM bourse_options WHERE id=$1', [optionId]);
+    if (!hint) return;
+    await lockScope(c, [hint.body_id]);
+    const { rows: [row] } = await c.query('SELECT * FROM bourse_options WHERE id=$1 FOR UPDATE', [optionId]);
+    if (!row) return;
+    if (exercise && (row.exercise_id !== exerciseId || !row.exercise_at)) return;
+    const at = ms(exercise ? row.exercise_at : row.expires_at);
+    if (at === e.dueAt.getTime()) await settleClocks(c, hint.body_id, at);
+  };
+}
+
+export const onBourseExercise = optionEdge(true);
+export const onBourseOptionExpiry = optionEdge(false);

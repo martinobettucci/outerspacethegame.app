@@ -1,5 +1,6 @@
 /** @verifies docs/BACKLOG.md#O3-2f | docs/BOURSE.md §§5/12 | docs/DAT.md §14.31 | docs/DESIGN_SYSTEM_APP.md §14.52 | docs/ANIMATION.md §7 | docs/MANUAL_PLAN.md §10.30 */
 /** @verifies docs/BACKLOG.md#O3-4 | docs/BOURSE.md §§2–5/10/11 | docs/DAT.md §14.31 | docs/SCHEMA.md §087 | docs/BALANCE_LOG.md Round 26 | docs/MANUAL_PLAN.md §10.30 */
+/** @verifies docs/BACKLOG.md#O3-2e | docs/BOURSE.md §§1–13 | docs/SCHEMA.md §088 | docs/DAT.md §14.32 | docs/DESIGN_SYSTEM_APP.md §14.53 | docs/MANUAL_PLAN.md §10.31 */
 /** @verifies docs/BACKLOG.md#O3-2 | O3.2d | docs/BOURSE.md §§1–6, 9 | docs/BACKLOG.md#O1-37 | docs/AUDIO_PLAN.md §11 | docs/BROADCAST.md §7 | docs/DESIGN_SYSTEM_APP.md §§8, 14.21 | docs/MANUAL_PLAN.md §§2, 5 */
 import type { ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -22,19 +23,19 @@ const date = '2026-12-24T12:00:00Z';
 const place = { bodyId:'o', name:'Ornev', open:true, own:false, suspended:false, canOpen:false, x:1, y:3 };
 const depot = { bodyId:'d', name:'Dawn', stock:{water:20000}, free:{water:15000}, sharePct:{water:40} };
 const ship = { id:'s', name:'Pilot', bodyId:'d', freeContainers:4 };
-const title: BoursePosition = { bodyId:'o', place:place.name, resource:'ore', mT:3000, onSiteMt:2000,
+const title: BoursePosition = { maturityAt:null, bodyId:'o', place:place.name, resource:'ore', mT:3000, onSiteMt:2000,
   dueAt:null, depotBodyId:null, lockedMt:0, bondMt:0 };
 const trip: Trip = { id:'t', from:{bodyId:'d',name:'Dawn'}, to:{bodyId:'o',name:'Ornev'}, resource:'water',
   mT:2500, dueAt:date, containers:3, atDestination:false, status:'ready', shipId:null, reward:null, mine:true };
 const offer: Trip = {...trip,id:'pilot',status:'offered',reward:{resource:'ore',mT:1000},mine:false};
 const desk: BourseDesk = {
-  places:[place], positions:[title], orders:[], trips:[trip], carrierOffers:[offer],
+  places:[place], positions:[title], orders:[], options:[], trips:[trip], carrierOffers:[offer],
   depots:[depot], ships:[ship], serverNow:date, timeScale:1,
 };
 const draft: Draft = {kind:'order',place,ticket:{
   bodyId:'o',give:'water',get:'ore',mT:10000,price:2000000,hours:72,depot:{kind:'world',bodyId:'d'},
 }};
-const receipt: BourseReceipt = {ok:true,refusal:null,missingMt:null,lockMt:20000,bondMt:2000,feeMt:9,
+const receipt: BourseReceipt = {maturityAt:null,ok:true,refusal:null,missingMt:null,lockMt:20000,bondMt:2000,feeMt:9,
   fills:[{price:2000000,mT:3500}],restingMt:6500,dueAt:date,protection:null};
 
 function context(data = desk, lang: Language = 'en'): Context {
@@ -226,7 +227,7 @@ describe('Visible market information', () => {
   });
 
   it('keeps depth accessible as text and distinguishes the last trade and levels', () => {
-    const book: BourseBook = {bodyId:'o',base:'ore',quote:'water',bids:[{price:1500000,mT:9000}],asks:[],
+    const book: BourseBook = {maturityAt:null,options:[],bodyId:'o',base:'ore',quote:'water',bids:[{price:1500000,mT:9000}],asks:[],
       feeBp:0,last:{price:1550000,at:date},vault:{ore:6800}};
     const html = render(<Depth book={book} setLimit={() => {}} />);
     for (const value of ['<table','Use price · Bids · 1.5 · Water / Ore','9 T','6.8 T','1.55',copy.en.noAsk,

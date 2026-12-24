@@ -1,27 +1,18 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
+/** @spec docs/BACKLOG.md#O3-2e | docs/BOURSE.md §§1–13 | docs/SCHEMA.md §088 | docs/DAT.md §14.32 | docs/DESIGN_SYSTEM_APP.md §14.53 | docs/MANUAL_PLAN.md §10.31 */
 /** @spec docs/BACKLOG.md#O3-2 | O3.2d | docs/BOURSE.md §§1–6, 9 | docs/BROADCAST.md §7 | docs/DESIGN_SYSTEM_APP.md §§8, 14.21 | docs/MANUAL_PLAN.md §§2, 5 */
-import { ALL_RESOURCE_IDS, BOURSE_MAX_MT, BOURSE_MIN_MT, BOURSE_MT_PER_T, BOURSE_ORDER_HOURS,
-  RESOURCES, boursePair, type BourseDesk, type BourseLevel, type BoursePlaceRow, type BoursePosition,
-  type BourseQuoteRow, type BourseTrip,
-  type ResourceId } from '@atg/shared';
+import { BOURSE_MAX_MT, BOURSE_MIN_MT, BOURSE_MT_PER_T, BOURSE_ORDER_HOURS,
+  boursePair, type BourseDesk, type BourseLevel, type BoursePlaceRow, type BoursePosition,
+  type BourseQuoteRow, type BourseTrip } from '@atg/shared';
 import type { Ticket } from './api';
 
-export type Language = 'en' | 'fr';
+import {resourceName, type Language} from '../i18n/terms';
+export type { Language } from '../i18n/terms';
 export type Depot = BourseDesk['depots'][number];
 export type Ship = BourseDesk['ships'][number];
 export const validities = [...BOURSE_ORDER_HOURS, 0] as const satisfies readonly Ticket['hours'][];
 export const minimumMt = BOURSE_MIN_MT;
 export const maximumMt = BOURSE_MAX_MT;
-
-const french: Record<ResourceId, string> = {
-  oxygen: 'Oxygène', carbon: 'Carbone', hydrogen: 'Hydrogène', ore: 'Minerai', lithium: 'Lithium',
-  sulfur: 'Soufre', gold: 'Or', uranium: 'Uranium', deuterium: 'Deutérium', aluminium: 'Aluminium',
-  phosphor: 'Phosphore', silicon: 'Silicium', crystal_hot: 'Cristal Ignis', crystal_cold: 'Cristal Glace',
-  crystal_temperate: 'Cristal Virid', crystal_nox: 'Cristal Nox', steel_l: 'Acier léger',
-  steel_h: 'Acier lourd', water: 'Eau', heavy_water: 'Eau lourde', food_1: 'Rations de base',
-  food_2: 'Conserves', food_3: 'Repas de culture', med_1: 'Soins de terrain', med_2: 'Soins cliniques',
-  med_3: 'Médecine avancée', fuel_cells: 'Piles à combustible', fuel_cold: 'Carburant stellaire froid',
-  fuel_hot: 'Carburant stellaire chaud', fuel_gas: 'Carburant stellaire gazeux', junk: 'Débris spatiaux',
-};
 
 /** Decimal text goes straight to integer wire units, with no rounding step. */
 export function units(text: string, digits: 3 | 6): number | null {
@@ -44,11 +35,7 @@ export function formats(lang: Language) {
     second: '2-digit', timeZoneName: 'short',
   });
   const grouped = new Intl.NumberFormat(locale, { maximumFractionDigits: 6 });
-  const resource = (id: string) => {
-    const key = id as ResourceId;
-    if (!ALL_RESOURCE_IDS.includes(key)) return id.replaceAll('_', ' ');
-    return lang === 'fr' ? french[key] : RESOURCES[key].name;
-  };
+  const resource = (id: string) => resourceName(lang, id);
   const quantity = (n: number) => decimal(n, 3, lang) + ' T';
   return {
     resource, quantity, number: (n: number) => grouped.format(n),
@@ -70,9 +57,9 @@ export const tradable = (place: BoursePlaceRow) => place.open && !place.suspende
 /** On a positive balance, lockedMt is the part already covering resting orders.
  * The reported on-site amount is already capped at the unpledged balance. */
 export const unpledged = (p: BoursePosition) => Math.max(0, p.mT - p.lockedMt);
-export const available = (p: BoursePosition) => Math.max(0, Math.min(unpledged(p), p.onSiteMt));
-export const titleFor = (d: BourseDesk, bodyId: string, give: string) =>
-  d.positions.find(p => p.bodyId === bodyId && p.resource === give && unpledged(p) > 0);
+export const available = (p: BoursePosition) => p.maturityAt ? 0 : Math.max(0, Math.min(unpledged(p), p.onSiteMt));
+export const titleFor = (d: BourseDesk, bodyId: string, give: string, maturityAt: string | null = null) =>
+  d.positions.find(p => p.maturityAt === maturityAt && p.bodyId === bodyId && p.resource === give && unpledged(p) > 0);
 
 export function loadingShips(desk: BourseDesk, trip: BourseTrip) {
   return desk.ships.filter(ship => ship.freeContainers > 0 && ship.bodyId === trip.from.bodyId &&

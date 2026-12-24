@@ -178,7 +178,7 @@ and W/R rows remain the inventory for individual mechanics.
 - [x] O4.1 · Read condition and operations separately on a colony, including keyboard, mouse, reduced movement and the static board. IR-013, OVERHAUL §O4.1, COMBAT §10, ANIMATION §6, DESIGN_SYSTEM_APP §14.51 and MANUAL_PLAN §10.29.
 
 <a id="O3-2"></a>
-- [~] O3.2 · Galactic Exchange and delivery convoys (owner rules of 24 December). BOURSE §§1–13, EXCHANGE §§1/5/9, GAME_BOOK §§9/13–15, BROADCAST §§1/7, DESIGN_GUIDE §11, MANUAL_PLAN §§5/10.
+- [x] O3.2 · Galactic Exchange and delivery convoys (owner rules of 24 December). BOURSE §§1–13, EXCHANGE §§1/5/9, GAME_BOOK §§9/13–15, BROADCAST §§1/7, DESIGN_GUIDE §11, MANUAL_PLAN §§5/10.
   <a id="O3-2a"></a>
   - [x] O3.2a · Pure rules in shared. BOURSE §§2–4, 6, 10.
   <a id="O3-2b"></a>
@@ -188,7 +188,7 @@ and W/R rows remain the inventory for individual mechanics.
   <a id="O3-2d"></a>
   - [x] O3.2d · Channel 4 on the bridge television, Player Codex and played proof. BOURSE §§9–10. Two Sovereigns from first visit to refusal, resale, convoy, delivery, withdrawal and collection after reconnect. BALANCE_LOG Round 27.
   <a id="O3-2e"></a>
-  - [~] O3.2e · Forwards and covered options. BOURSE §§7/13, DAT §14.32, SCHEMA §088, DESIGN_SYSTEM_APP §14.53, MANUAL_PLAN §10.31.
+  - [x] O3.2e · Forwards and covered options. BOURSE §§7/13, DAT §14.32, SCHEMA §088, DESIGN_SYSTEM_APP §14.53, MANUAL_PLAN §10.31. Three-player resale, maturity and lapse in BALANCE_LOG Round 28.
   <a id="O3-2f"></a>
   - [x] O3.2f · Joint arrival signal without carrier tracking, animated loading and delivery. BOURSE §§5/12, DAT §14.31, ANIMATION §7, DESIGN_SYSTEM_APP §14.52, MANUAL_PLAN §10.30.
 
@@ -245,10 +245,10 @@ and W/R rows remain the inventory for individual mechanics.
 - [~] O6.32 · Reconcile and replay interrupted work on the integrated branch. OVERHAUL §O6.32, BOURSE §10, AUDIO_PLAN §11, P0.4, CLAUDE.md §§15–17.
 
 <a id="O1-40"></a>
-- [~] O1.40 · One interface language per session and self-explanatory TV presets. P7, DESIGN_SYSTEM_APP §14.54, BROADCAST §7.4, MANUAL_PLAN §10.32, OVERHAUL §O1.40.
+- [~] O1.40 · One interface language per session and self-explanatory TV presets. P7, DESIGN_SYSTEM_APP §14.54, BROADCAST §7.4, MANUAL_PLAN §10.32, OVERHAUL §O1.40. Presets, news copy and the first static checks landed. The other stations remain partially translated.
 
 <a id="O6-33"></a>
-- [~] O6.33 · Census evidence isolated by snapshot identity. OVERHAUL §O6.33, DESIGN_GUIDE §11.5 and DAT §14.
+- [x] O6.33 · Census evidence isolated by snapshot identity. OVERHAUL §O6.33, DESIGN_GUIDE §11.5 and DAT §14.
 
 ## P0 — Préproduction
 

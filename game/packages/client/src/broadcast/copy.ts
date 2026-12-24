@@ -1,5 +1,8 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3 | docs/BROADCAST.md §1–§7 | docs/SCHEMA.md §074 | docs/DAT.md §14.5 | docs/DESIGN_SYSTEM_APP.md §14.15/§14.21 | docs/MANUAL_PLAN.md §5/§10.1 | docs/OVERHAUL.md §O6.9 */
 import { RESOURCES, type Bulletin, type People } from '@atg/shared';
+import { peopleNames, roleNames, resourceName, type Language } from '../i18n/terms';
+import { television } from './television';
 import { readNews } from './readNews';
 import { captionAt, captions } from './captions';
 
@@ -8,9 +11,62 @@ export const HOSTS: ReadonlyArray<{ name: string; people: People; channel: strin
   { name: 'Sable Nine', people: 'forged', channel: '02' },
   { name: 'Iri Vaal', people: 'vess', channel: '03' },
 ];
-export const audience: Record<People, string> = { human: 'Human', forged: 'Forged', vess: 'Vess' };
+export const audience = peopleNames.en;
 export const station = 'Relay';
-export function bulletinCopy(event: Bulletin) {
+function frenchBulletin(e: Bulletin) {
+  function item(title: string, story: string) {
+    return { title, story };
+  }
+  switch (e.kind) {
+    case 'settled':
+      return item(
+        'Nouvelle colonie',
+        `${e.founder} a fondé une colonie sur ${e.world}. Elle figure désormais sur la carte.`,
+      );
+    case 'governor':
+      return item(
+        'Prise de fonction',
+        `Un ${roleNames.fr[e.role]} du peuple ${peopleNames.fr[e.people]} vient de prendre les fonctions de gouverneur sur ${e.world}.`,
+      );
+    case 'charter':
+      return item(
+        'Charte ratifiée',
+        `Les fondateurs de ${e.name} ont ratifié leur charte. La nouvelle faction porte l’insigne ${e.tag}.`,
+      );
+    case 'gate_planned':
+      return item(
+        'Porte en construction',
+        `${e.controller} a lancé la construction d’une porte entre ${e.origin} et ${e.end}. Son ouverture reste à confirmer.`,
+      );
+    case 'gate_online':
+      return item(
+        'Porte en service',
+        `La porte reliant ${e.origin} à ${e.end} est ouverte. Vérifiez vos droits de passage et le tarif du péage avant le départ.`,
+      );
+    case 'toll': {
+      const link = `entre ${e.origin} et ${e.end}`;
+      if (e.price === null)
+        return item(
+          'Péage levé',
+          `${e.controller} a levé le péage ${link}. Des restrictions de passage peuvent encore s’appliquer.`,
+        );
+      const changes = {
+        new: ['Nouveau péage', 'instauré'],
+        adjusted: ['Tarif révisé', 'révisé'],
+        restored: ['Péage rétabli', 'rétabli'],
+      } as const;
+      const [title, verb] = changes[e.change];
+      const quantity = e.price.amount.toLocaleString('fr-FR', { maximumFractionDigits: 12 });
+      return item(
+        title,
+        `${e.controller} a ${verb} le péage ${link}. La taxe de base se règle en ${resourceName('fr', e.price.resource).toLocaleLowerCase('fr-FR')} et s’élève à ${quantity} t par passage.`,
+      );
+    }
+  }
+}
+
+export function bulletinCopy(event: Bulletin, lang: Language = 'en') {
+  if (lang === 'fr') return frenchBulletin(event);
   const phrase = (title: string, story: string) => ({ title, story });
   switch (event.kind) {
     case 'settled':
@@ -83,26 +139,29 @@ export function bulletinCopy(event: Bulletin) {
     }
   }
 }
-export function eta(due: number, now: number, scale: number) {
+export function eta(due: number, now: number, scale: number, lang: Language = 'en') {
+  const t = television[lang];
   const total = ((due - now) * scale) / 1000;
-  if (total <= 0) return 'Awaiting activation';
+  if (total <= 0) return t.waiting;
   const days = Math.floor(total / 86400);
   const hours = Math.floor((total % 86400) / 3600);
   const minutes = Math.floor((total % 3600) / 60);
   return (
-    'Est. ' +
+    t.estimated +
+    ' ' +
     (days
-      ? days + 'd ' + hours + 'h'
+      ? days + t.day + ' ' + hours + 'h'
       : hours
         ? hours + 'h ' + minutes + 'm'
         : minutes
           ? minutes + 'm'
           : '<1m') +
-    ' · game time'
+    ' · ' +
+    t.gameTime
   );
 }
-export function prepareCopy(event: Bulletin, measure: (s: string) => number) {
-  const { story, title } = bulletinCopy(event);
+export function prepareCopy(event: Bulletin, measure: (s: string) => number, lang: Language = 'en') {
+  const { story, title } = bulletinCopy(event, lang);
   const reading = readNews(story, parseInt(event.id.slice(0, 7), 16) || 17);
   const duration = Math.max(8, reading.duration, story.length / 13);
   const cues = captions(story, duration, 346, measure);

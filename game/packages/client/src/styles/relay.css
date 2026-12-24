@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3-2 | O3.2d | docs/BOURSE.md §§1–6, 9 | docs/BROADCAST.md §7 | docs/DESIGN_SYSTEM_APP.md §§8, 14.21 | docs/MANUAL_PLAN.md §§2, 5 */
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3 | docs/BROADCAST.md §1–§7 | docs/SCHEMA.md §074 | docs/DAT.md §14.5 | docs/DESIGN_SYSTEM_APP.md §14.15/§14.21 | docs/MANUAL_PLAN.md §5/§10.1 | docs/OVERHAUL.md §O6.9 */
 .relay-unit{flex:none;display:flex;align-items:center;color:#e3e7d8;font:500 13px "JetBrains Mono",monospace}
@@ -58,9 +59,23 @@
 .relay-preset{display:flex;gap:8px;justify-content:space-between}
 .relay-preset .relay-drum{padding:0;width:146px;height:55px;display:block;background:transparent;overflow:hidden}
 .relay-drum img{display:block}
-.relay-buttons{position:relative;display:flex;align-items:center;flex:none;height:42px}
+.relay-buttons{position:relative;display:flex;align-items:flex-start;flex:none;height:59px}
+.relay-buttons button b {
+  position:absolute;bottom:0;left:1px;right:1px;
+  font:700 11px/16px var(--font-body);letter-spacing:0;text-transform:none;
+  color:#aecbd2;background:#091620;border-radius:2px;
+  box-shadow:inset 0 1px 2px #020508,0 1px #3c5260;white-space:nowrap;
+}
+.relay-buttons button[aria-pressed=true] b{
+  background:#362919;color:#ffdd93;box-shadow:inset 0 -2px #eeba68;
+  text-shadow:var(--phosphor-amber)
+}
+.relay-buttons button:hover b,.relay-buttons button:focus-visible b{color:#ffefcf}
+.relay-buttons button:active b{box-shadow:inset 0 0 3px #010102}
+.relay-unit .relay-buttons button{padding-bottom:17px}
+.relay-unit .relay-buttons button:focus-visible{outline-offset:0}
 .relay-buttons canvas{position:absolute;pointer-events:none}
-.relay-buttons button{width:44px;height:42px;background:transparent;box-shadow:none;padding:0;z-index:1}
+.relay-buttons button{position:relative;width:44px;height:59px;background:transparent;box-shadow:none;padding:0;z-index:1}
 .relay-buttons button span{font:700 1rem var(--font-mono)}
 .relay-buttons canvas[data-painted] ~ button span{display:none}
 .relay-buttons canvas:not([data-painted]) ~ button{border:1px solid currentColor}
@@ -69,6 +84,7 @@
  .relay-buttons canvas{display:none}
  .relay-buttons canvas[data-painted] ~ button span{display:inline}
  .relay-buttons button{border:1px solid ButtonText}
+ .relay-buttons button[aria-pressed=true] b{text-decoration:underline}
  .relay-buttons button[aria-pressed=true]{outline:2px solid Highlight;outline-offset:-4px}
 }
 .relay-preset .relay-sound{height:44px;width:44px;flex-direction:column;gap:0;font-size:12px}

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-2e | docs/BOURSE.md §§1–13 | docs/SCHEMA.md §088 | docs/DAT.md §14.32 | docs/DESIGN_SYSTEM_APP.md §14.53 | docs/MANUAL_PLAN.md §10.31 */
 /** @spec docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
 import type { PoolClient, Pool } from 'pg';
@@ -52,9 +53,13 @@ export async function inspectWorld(c: Reader, world: string, player: string, at:
           WHERE m.body_id=$1 AND l.units>0) AS pledges,
   (EXISTS (SELECT FROM exchange_listings WHERE status='open' AND body_id=$1)
     OR EXISTS (SELECT FROM bourse_orders WHERE body_id=$1 OR depot_body_id=$1)
+    OR EXISTS (SELECT FROM bourse_options WHERE holder_id IS NULL AND (body_id=$1 OR depot_body_id=$1))
     OR EXISTS (SELECT FROM manual_offers WHERE status='open' AND body_id=$1 AND expires_at>$4)) AS "openMarket",
   (EXISTS (SELECT FROM exchange_claims WHERE body_id=$1 AND collected_at IS NULL)
     OR EXISTS (SELECT FROM bourse_titles WHERE body_id=$1)
+    OR EXISTS (SELECT FROM bourse_forward_liens WHERE body_id=$1 OR depot_body_id=$1)
+    OR EXISTS (SELECT FROM bourse_options WHERE holder_id IS NOT NULL AND
+                (body_id=$1 OR depot_body_id=$1 OR exercise_depot_body_id=$1))
     OR EXISTS (SELECT FROM bourse_trips WHERE from_body_id=$1 OR to_body_id=$1 OR reward_body_id=$1)
     OR EXISTS (SELECT FROM scan_reports WHERE port_id=$1 AND status='offered')) AS "outstandingContract",
   EXISTS (SELECT FROM custody_receipts WHERE subject_id=$1 AND kind='world'

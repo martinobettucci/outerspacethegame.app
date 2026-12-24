@@ -1,10 +1,12 @@
+/** @spec docs/BACKLOG.md#O3-2e | docs/BOURSE.md §§1–13 | docs/SCHEMA.md §088 | docs/DAT.md §14.32 | docs/DESIGN_SYSTEM_APP.md §14.53 | docs/MANUAL_PLAN.md §10.31 */
 /** @spec docs/BACKLOG.md#O3-4 | docs/BOURSE.md §§2–5/10/11 | docs/DAT.md §14.31 | docs/SCHEMA.md §087 | docs/BALANCE_LOG.md Round 26 | docs/MANUAL_PLAN.md §10.30 */
 /** @spec docs/BACKLOG.md#O3-2 | O3.2d | docs/BOURSE.md §§1–6, 9 | docs/BROADCAST.md §7 | docs/DESIGN_SYSTEM_APP.md §§8, 14.21 | docs/MANUAL_PLAN.md §§2, 5 */
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowDown, ArrowUp, ArrowUpDown, ChevronRight } from 'lucide-react';
+import { BOURSE_TERM_DAYS } from '@atg/shared';
 import type { BoursePlaceRow, BourseQuoteRow } from '@atg/shared';
 import { Blank, Signal, Time, useMarket } from './instruments';
-import type { Selection } from './Book';
+import type { Editor } from './Book';
 import { maximumMt, minimumMt, pair, placeLabel, rankQuotes, tradable, units, type Sorting } from './market';
 import { useReading } from './feed';
 
@@ -20,9 +22,9 @@ function Route({ trip, selected }: { trip: BourseQuoteRow['trip']; selected: boo
   </>;
 }
 
-export function Comparison({ selection, open }: { selection: Selection; open: (place: BoursePlaceRow) => void }) {
+export function Comparison({ selection, set, open }: Editor & { open: (place: BoursePlaceRow) => void }) {
   const { api, t, f, lang, desk, refresh, revision } = useMarket();
-  const { give, get, quantity, shipId } = selection;
+  const { give, get, quantity, shipId, termDays } = selection;
   const { base, quote, side } = pair(give, get);
   const mt = units(quantity, 3);
   const valid = mt && mt >= minimumMt && mt <= maximumMt;
@@ -31,7 +33,7 @@ export function Comparison({ selection, open }: { selection: Selection; open: (p
     sortBy(s => s.by === 'averagePrice' ? { ...s, ascending: side === 'buy' } : s);
   }, [side]);
   const read = useCallback((signal: AbortSignal) =>
-    api.compare(give, get, mt!, shipId, signal), [api, give, get, mt, shipId]);
+    api.compare(give, get, mt!, shipId, signal, termDays), [api, give, get, mt, shipId, termDays]);
   const reading = useReading(valid ? read : null, revision);
   const rows = reading.state === 'ready' ? reading.data : null;
   const sorted = useMemo(() => rows && rankQuotes(rows, sort), [rows, sort]);
@@ -47,7 +49,13 @@ export function Comparison({ selection, open }: { selection: Selection; open: (p
     </th>;
   }
   return <section className="b4-comparison b4-well">
-    <h3>{t[side]} · {mt && f.material(mt, base)}<small>{t.quote} · {f.ratio(base, quote)}</small></h3>
+    <h3>{t[side]} · {mt && f.material(mt, base)}<label className="b4-compare-term">{t.term}
+      <select value={termDays ?? 0} onChange={e=>set({...selection,termDays:BOURSE_TERM_DAYS.find(d=>d===Number(e.target.value)),
+        limit:'',depot:selection.depot==='title'?'':selection.depot,selectedMaturity:undefined})}>
+        <option value="0">{t.spot}</option>
+        {BOURSE_TERM_DAYS.map(n=><option key={n} value={n}>{n} {t.day}</option>)}
+      </select>
+    </label><small>{t.quote} · {f.ratio(base, quote)}</small></h3>
     <p>{t.compareHint} {!shipId && t.compareNoShip}</p>
     {!valid ? <Blank>{t.orderSize}</Blank> :
       reading.state === 'loading' ? <Signal lang={lang} text={t.loadingQuotes} /> :
@@ -67,7 +75,8 @@ export function Comparison({ selection, open }: { selection: Selection; open: (p
             return <tr key={q.bodyId}>
               <th scope="row"><button type="button" onClick={() => open(place)} aria-label={t.readBook + ' · ' + label}>
                 <span dir="auto">{label}</span><ChevronRight aria-hidden />
-              </button></th>
+              </button>
+              {termDays && <small>{q.maturityAt ? <Time value={q.maturityAt} /> : t.noSeries}</small>}</th>
               <td><strong>{q.averagePrice === null ? t.noFill : f.price(q.averagePrice)}</strong></td>
               <td>{f.quantity(q.executableMt)}
                 {q.executableMt > 0 && <small>{t.netReceipt} · {f.material(q.netMt, get)}</small>}

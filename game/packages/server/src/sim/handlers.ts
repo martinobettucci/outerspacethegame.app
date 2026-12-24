@@ -1,6 +1,9 @@
+/** @spec docs/BACKLOG.md#O3-2e | docs/BOURSE.md §§1–13 | docs/SCHEMA.md §088 | docs/DAT.md §14.32 | docs/DESIGN_SYSTEM_APP.md §14.53 | docs/MANUAL_PLAN.md §10.31 */
 /** @spec docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
 import { burnNovaFreight } from '../bourse/places.js';
-import { onBourseDelivery, onBourseExpiry, onBourseLoadWindow } from '../bourse/deadlines.js';
+import {
+  onBourseDelivery, onBourseExpiry, onBourseLoadWindow, onBourseMaturity, onBourseExercise, onBourseOptionExpiry,
+} from '../bourse/deadlines.js';
 /** @spec docs/BACKLOG.md#O6-25 | docs/BACKLOG.md §P1 | docs/OVERHAUL.md §O6.25 | docs/DAT.md §14/14.28 | docs/SCHEMA.md §061 | CLAUDE.md §20 */
 /** @spec docs/BACKLOG.md#O5-6e | docs/OPTIONAL_SERVICES.md §3/4/7.5 | docs/GAME_BOOK.md §7/10/16 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24 */
 import { noteQueued } from '../operations/requestLink.js';
@@ -2124,6 +2127,9 @@ export function baseHandlers(timeScale = 1): Record<string, EventHandler> {
     bourse_expiry: onBourseExpiry,
     bourse_delivery: onBourseDelivery,
     bourse_load_window: onBourseLoadWindow,
+    bourse_maturity: onBourseMaturity,
+    bourse_exercise: onBourseExercise,
+    bourse_option_expiry: onBourseOptionExpiry,
     conversion_edge: conversionEdge(timeScale),
     construction_complete: constructionComplete,
     demolition_complete: demolitionComplete,

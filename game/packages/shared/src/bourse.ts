@@ -1,6 +1,7 @@
 /** @spec docs/BACKLOG.md#O3-4 | docs/BOURSE.md §§2–5/10/11 | docs/DAT.md §14.31 | docs/SCHEMA.md §087 | docs/BALANCE_LOG.md Round 26 | docs/MANUAL_PLAN.md §10.30 */
+/** @spec docs/BACKLOG.md#O3-2e | docs/BOURSE.md §§1–13 | docs/SCHEMA.md §088 | docs/DAT.md §14.32 | docs/DESIGN_SYSTEM_APP.md §14.53 | docs/MANUAL_PLAN.md §10.31 */
 /** @spec docs/BACKLOG.md#O3-2 | docs/BOURSE.md §1–6, §8, §10 | docs/GAME_BOOK.md §13 | docs/DESIGN_GUIDE.md §11 */
-import { EXCHANGE_HOUR_MS, EXCHANGE_MAX_T, isExchangeResource } from './exchange.js';
+import { EXCHANGE_HOUR_MS, EXCHANGE_MAX_T, exchangeDeadline, isExchangeResource } from './exchange.js';
 import { POP_NEEDS_PER_1000_PER_DAY } from './formulas.js';
 import { breathesFromStock, OXYGEN_PER_1000_PER_DAY, RATION_CS, type Pyramid } from './popv2.js';
 import { FOOD_RESOURCES, PROPULSION_RESOURCES, type PropulsionResource, type ResourceId } from './resources.js';
@@ -10,6 +11,8 @@ export const BOURSE_MT_PER_T = 1_000;
 export const BOURSE_PRICE_SCALE = 1_000_000;
 export const BOURSE_MIN_MT = 100;
 export const BOURSE_MAX_MT = EXCHANGE_MAX_T * BOURSE_MT_PER_T;
+export const BOURSE_TERM_DAYS = [7, 14, 28] as const;
+export type BourseTermDays = (typeof BOURSE_TERM_DAYS)[number];
 export const BOURSE_ORDER_HOURS = [24, 72, 168] as const;
 export const BOURSE_DEFAULT_SHARE_PCT = 50; // [TUNE] Also the maximum for new remote pledges.
 export const BOURSE_HOUSE_BP = 25; // [TUNE]
@@ -24,6 +27,17 @@ const SCALE = BigInt(BOURSE_PRICE_SCALE);
 const BP = 10_000n;
 const MAX = BigInt(Number.MAX_SAFE_INTEGER);
 const DELIVERY_MS = BOURSE_DELIVERY_DAYS * 24 * EXCHANGE_HOUR_MS;
+
+/** The first resting order opens a dated series at this place. All later
+ * orders in the same series sign its existing date, including across pairs.
+ * Options instead run from the writer's signature, never from a resale. */
+export function bourseTermEnd(openedAtMs: number, days: BourseTermDays, timeScale = 1): number {
+  if (!BOURSE_TERM_DAYS.includes(days)) throw new RangeError('invalid_duration');
+  if (!natural(openedAtMs)) throw new RangeError('invalid_time');
+  const end = exchangeDeadline(openedAtMs, 24 * days, timeScale);
+  if (!natural(end) || end <= openedAtMs || end > 8_640_000_000_000_000) throw new RangeError('invalid_time');
+  return end;
+}
 
 function natural(n: number): boolean {
   return Number.isSafeInteger(n) && n >= 0;
@@ -200,7 +214,9 @@ function orderIssue(order: BourseOrder, resting: boolean): BourseRefusal | null 
     return { ok: false, code: 'invalid_duration' };
   }
   if (!natural(placedAtMs) || placedAtMs > Number.MAX_SAFE_INTEGER - DELIVERY_MS ||
-      (maturityMs !== null && !natural(maturityMs))) return { ok: false, code: 'invalid_time' };
+      (maturityMs !== null && (!natural(maturityMs) || maturityMs <= placedAtMs))) {
+    return { ok: false, code: 'invalid_time' };
+  }
   if (!validDepot(depot, placeId)) return { ok: false, code: 'invalid_depot' };
   const { giveMt } = bourseGiveGet(order);
   if (giveMt > Number.MAX_SAFE_INTEGER - bourseBondMt(giveMt, depot)) return { ok: false, code: 'overflow' };
@@ -262,14 +278,24 @@ export function checkBourseCover(
 ): BourseRefusal | null {
   const issue = validateBourseOrder(order);
   if (issue) return issue;
-  const { resource, totalMt } = bourseLock(order);
+  return checkBourseLock(bourseLock(order), order.depot, stock);
+}
+
+/** Premium, exercise and order custody all use the same physical limits. */
+export function checkBourseLock(
+  held: BourseLock, depot: BourseDepot, stock: BourseWorldStock | { availableTitleMt: number },
+): BourseRefusal | null {
+  const { resource, totalMt } = held;
+  if (!isExchangeResource(resource) || !natural(held.principalMt) || !held.principalMt ||
+      held.bondMt !== bourseBondMt(held.principalMt, depot) ||
+      !natural(totalMt) || totalMt !== held.principalMt + held.bondMt) return { ok: false, code: 'invalid_stock' };
   if ('availableTitleMt' in stock) {
-    if (order.depot.kind !== 'title' || !natural(stock.availableTitleMt)) return { ok: false, code: 'invalid_stock' };
+    if (depot.kind !== 'title' || !natural(stock.availableTitleMt)) return { ok: false, code: 'invalid_stock' };
     return totalMt > stock.availableTitleMt
       ? { ok: false, code: 'insufficient_title', missingMt: totalMt - stock.availableTitleMt } : null;
   }
   const { freeMt, population, climate, unitsPerHead = 1, lockedMt, sharePct = BOURSE_DEFAULT_SHARE_PCT } = stock;
-  if (order.depot.kind === 'title' || !natural(lockedMt) || !Object.values(freeMt).every(natural) ||
+  if (depot.kind === 'title' || !natural(lockedMt) || !Object.values(freeMt).every(natural) ||
       ![population.children, population.actives, population.seniors].every(natural) ||
       !natural(unitsPerHead) || !unitsPerHead) return { ok: false, code: 'invalid_stock' };
   if (!natural(sharePct) || sharePct > BOURSE_DEFAULT_SHARE_PCT) return { ok: false, code: 'invalid_share' };
@@ -279,7 +305,7 @@ export function checkBourseCover(
     ? FOOD_RESOURCES.reduce((sum, key) => sum + BigInt(freeMt[key] ?? 0), 0n) : BigInt(free);
   const surplus = family - floor;
   const vital = surplus <= 0n ? 0 : surplus >= BigInt(free) ? free : safe(surplus);
-  const share = order.depot.kind === 'place' ? free : bourseShareRoomMt(free, lockedMt, sharePct);
+  const share = depot.kind === 'place' ? free : bourseShareRoomMt(free, lockedMt, sharePct);
   const available = Math.min(free, vital, share);
   if (available >= totalMt) return null;
   const code = available === free ? 'insufficient_stock' : available === vital ? 'vital_minimum' : 'share_cap';
@@ -293,7 +319,8 @@ function sameMarket(a: BourseMarket, b: BourseMarket): boolean {
 }
 
 function live(order: BourseOrder, atMs: number): boolean {
-  if (order.duration === 'immediate' || order.placedAtMs > atMs) return false;
+  if (order.duration === 'immediate' || order.placedAtMs > atMs ||
+      (order.maturityMs !== null && atMs >= order.maturityMs)) return false;
   const issue = orderIssue(order, true);
   if (issue) throw new RangeError(issue.code);
   return atMs - order.placedAtMs < order.duration * EXCHANGE_HOUR_MS;
@@ -525,7 +552,9 @@ export function bourseExecution(
     feeMt: 0, feeBp: playerId === ownerId ? 0 : BOURSE_HOUSE_BP, blocked: null,
   };
   if (![playerId, ownerId, request.placeId].every(validId)) return { ...empty, blocked: 'invalid_order' };
-  if (!natural(atMs) || (maturityMs !== null && !natural(maturityMs))) return { ...empty, blocked: 'invalid_time' };
+  if (!natural(atMs) || (maturityMs !== null && (!natural(maturityMs) || maturityMs <= atMs))) {
+    return { ...empty, blocked: 'invalid_time' };
+  }
   const issue = validateTerms({
     ...request, limitMicros: limitMicros === undefined ? BOURSE_PRICE_SCALE : limitMicros,
   }, true);
@@ -582,11 +611,12 @@ function tripCosts(trip: BourseTrip | null): BourseTrip | null {
 
 export function compareBoursePlaces(
   request: BourseRequest, places: readonly BoursePlace[], sortBy: 'price' | 'distance' = 'price',
+  series?: ReadonlyMap<string, number>,
 ): BourseRow[] {
   const rows: BourseRow[] = [];
   for (const { placeId, ownerId, visited, open, orders, last, trip } of places) {
     if (!open || (!visited && ownerId !== request.playerId)) continue;
-    const market = { ...request, placeId };
+    const market = { ...request, placeId, maturityMs: series?.get(placeId) ?? request.maturityMs };
     rows.push({
       placeId, ...bourseExecution(market, orders, ownerId),
       last: lastPrice(market, last, request.atMs), trip: tripCosts(trip),
@@ -780,20 +810,27 @@ function lotQueues<T extends { playerId: string; amountMt: number }>(
   return { append, first, remaining: () => lots.filter((lot) => lot.amountMt > 0) };
 }
 
-function postLegs(ledger: BourseLedger, trades: readonly BourseTrade[], base: boolean): BoursePosting {
+interface BourseLeg {
+  tradeId: string;
+  payer: BoursePayer;
+  recipientId: string;
+  grossMt: number;
+  feeMt: number;
+}
+
+/** One payment in goods uses the same netting and title priority whether
+ * it is a trade leg, an option premium or the return of vaulted cover. */
+function postPayments(
+  ledger: BourseLedger, atMs: number, ownerId: string, legs: readonly BourseLeg[], timeScale = 1,
+): BoursePosting {
   checked(ledger);
-  if (!trades.length) return { ledger, released: [] };
-  const { atMs, ownerId } = trades[0]!.fill;
+  if (!legs.length) return { ledger, released: [] };
+  const dueAtMs = ledger.maturityMs ?? exchangeDeadline(atMs, 24 * BOURSE_DELIVERY_DAYS, timeScale);
+  if (!natural(atMs) || !natural(dueAtMs) || dueAtMs <= atMs) throw new RangeError('invalid_time');
   let vaultMt = ledger.vaultMt;
   const released: BourseRelease[] = [];
   const liens = lotQueues(ledger.liens, dueFirst);
   const titles = lotQueues(ledger.titles, titleAge);
-  const legs = trades.map(({ tradeId, fill }) => ({
-    tradeId, payer: base ? fill.seller : fill.buyer,
-    recipientId: base ? fill.buyer.playerId : fill.seller.playerId,
-    grossMt: base ? fill.baseMt : fill.quoteMt,
-    feeMt: base ? fill.baseFeeMt : fill.quoteFeeMt,
-  }));
 
   function debit(holder: string, wantedMt: number) {
     let left = wantedMt;
@@ -835,7 +872,7 @@ function postLegs(ledger: BourseLedger, trades: readonly BourseTrade[], base: bo
     } else if (depot.kind === 'world') {
       const net = netBoursePosition(debit(playerId, grossMt), -grossMt, bondMt);
       const lien: BourseLien = {
-        id: tradeId + '/lien', playerId, depotId: depot.bodyId, dueAtMs: add(atMs, DELIVERY_MS),
+        id: tradeId + '/lien', playerId, depotId: depot.bodyId, dueAtMs,
         amountMt: net.lockMt, bondMt: net.bondMt,
       };
       if (net.releasedMt) released.push(release(lien, net.releasedMt, net.releasedBondMt));
@@ -850,6 +887,17 @@ function postLegs(ledger: BourseLedger, trades: readonly BourseTrade[], base: bo
   };
 }
 
+function postLegs(ledger: BourseLedger, trades: readonly BourseTrade[], base: boolean, timeScale: number): BoursePosting {
+  if (!trades.length) return { ledger: checked(ledger), released: [] };
+  const { atMs, ownerId } = trades[0]!.fill;
+  return postPayments(ledger, atMs, ownerId, trades.map(({ tradeId, fill }) => ({
+    tradeId, payer: base ? fill.seller : fill.buyer,
+    recipientId: base ? fill.buyer.playerId : fill.seller.playerId,
+    grossMt: base ? fill.baseMt : fill.quoteMt,
+    feeMt: base ? fill.baseFeeMt : fill.quoteFeeMt,
+  })), timeScale);
+}
+
 function validPayment(payer: BoursePayer, grossMt: number, fill: BourseFill): boolean {
   const { depot, bondMt } = payer;
   if (!validDepot(depot, fill.placeId) || !natural(bondMt)) return false;
@@ -860,7 +908,7 @@ function validPayment(payer: BoursePayer, grossMt: number, fill: BourseFill): bo
 
 /** Settle the entire match in one call, with stable trade IDs in execution order. */
 export function settleBourseFills(
-  trades: readonly BourseTrade[], base: BourseLedger, quote: BourseLedger,
+  trades: readonly BourseTrade[], base: BourseLedger, quote: BourseLedger, timeScale = 1,
 ): { base: BoursePosting; quote: BoursePosting } {
   const first = trades[0]?.fill;
   const ids = new Set<string>(), makers = new Set<string>();
@@ -878,6 +926,7 @@ export function settleBourseFills(
     const { buyer, seller, baseMt, quoteMt, priceMicros, ownerId, feeBp } = fill;
     if (![tradeId, buyer.playerId, seller.playerId, ownerId].every(validId) ||
         buyer.playerId === seller.playerId || !natural(fill.atMs) || !quoteMt ||
+        (fill.maturityMs !== null && fill.atMs >= fill.maturityMs) ||
         bourseQuoteMt(baseMt, priceMicros) !== quoteMt ||
         !validPayment(seller, baseMt, fill) || !validPayment(buyer, quoteMt, fill) ||
         fill.baseFeeMt !== bourseHouseFeeMt(baseMt, buyer.playerId, ownerId, feeBp) ||
@@ -885,10 +934,15 @@ export function settleBourseFills(
       throw new RangeError('invalid_fill');
     }
   }
-  return { base: postLegs(base, trades, true), quote: postLegs(quote, trades, false) };
+  return { base: postLegs(base, trades, true, timeScale), quote: postLegs(quote, trades, false, timeScale) };
+}
+
+function requireSpot(ledger: BourseLedger) {
+  if (ledger.maturityMs !== null) throw new RangeError('pending_maturity');
 }
 
 function findLien(ledger: BourseLedger, lienId: string): BourseLien {
+  requireSpot(ledger);
   const lien = checked(ledger).liens.find((l) => l.id === lienId);
   if (!lien) throw new RangeError('unknown_lien');
   return lien;
@@ -927,6 +981,7 @@ export function deliverBourse(
 export function withdrawBourse(
   ledger: BourseLedger, playerId: string, wantedMt: number, reservedMt = 0,
 ) {
+  requireSpot(ledger);
   checked(ledger);
   amount(wantedMt);
   amount(reservedMt);
@@ -947,6 +1002,7 @@ export interface BourseClaim extends BourseLock {
 
 /** One chronological sweep. Replaying a closed deadline emits no claims. */
 export function closeBourseDeadlines(ledger: BourseLedger, atMs: number) {
+  requireSpot(ledger);
   checked(ledger);
   amount(atMs);
   const claims: BourseClaim[] = [];
@@ -997,4 +1053,235 @@ export function allocateBourseLoss(
     burnedMt: lien.amountMt, fromBondMt, fromStockMt, freeMt: freeMt - fromStockMt,
     writeOffMt, writeOffs: taken, returnedReward: reward,
   };
+}
+
+/** Move a whole dated resource to spot once. Existing voyages keep their
+ * own clocks and physical parcels. New ones start at the promised instant
+ * even if a sleeping worker catches up several days later. */
+export function matureBourse(
+  spot: BourseLedger, forward: BourseLedger, atMs: number, timeScale = 1,
+): BoursePosting {
+  requireSpot(spot);
+  const maturity = forward.maturityMs;
+  if (maturity === null || forward.placeId !== spot.placeId || forward.resource !== spot.resource) {
+    throw new RangeError('wrong_ledger');
+  }
+  if (!natural(atMs) || atMs < maturity) throw new RangeError('pending_maturity');
+  checked(spot);
+  checked(forward);
+  const dueAtMs = exchangeDeadline(maturity, BOURSE_DELIVERY_DAYS * 24, timeScale);
+  const titles = lotQueues([...spot.titles, ...forward.titles], titleAge);
+  const released: BourseRelease[] = [], liens: BourseLien[] = [];
+  const incoming = forward.liens.map((lot) => ({ ...lot, dueAtMs }));
+  for (const prior of [...spot.liens, ...incoming].sort(dueFirst)) {
+    let paid = 0;
+    while (paid < prior.amountMt) {
+      const title = titles.first(prior.playerId);
+      if (!title) break;
+      const used = Math.min(prior.amountMt - paid, title.amountMt);
+      paid += used;
+      title.amountMt -= used;
+    }
+    const net = netBoursePosition(-prior.amountMt, paid, prior.bondMt);
+    if (paid) released.push(release(prior, paid, net.releasedBondMt));
+    if (net.lockMt) liens.push({ ...prior, amountMt: net.lockMt, bondMt: net.bondMt });
+  }
+  const vaultMt = add(spot.vaultMt, forward.vaultMt);
+  return { ledger: checked({ ...spot, titles: titles.remaining(), liens, vaultMt }), released };
+}
+
+/** A destroyed site is the only early exit. Close only its liens within
+ * this date. Never let a future claim compete with the spot queue. */
+export function recoverBourseForward(ledger: BourseLedger, lost: string) {
+  checked(ledger);
+  if (ledger.maturityMs === null || !validId(lost)) throw new RangeError('wrong_ledger');
+  const whole = ledger.placeId === lost;
+  const result = closeBourseDeadlines({
+    ...ledger, maturityMs: null,
+    liens: ledger.liens.map((l) => whole || l.depotId === lost ? { ...l, dueAtMs: 0 } : l),
+  }, 0);
+  const vaulted = whole ? result.ledger.titles : [];
+  const next = whole ? { ...ledger, vaultMt: 0, titles: [], liens: [] }
+    : { ...result.ledger, maturityMs: ledger.maturityMs };
+  return { ledger: checked(next), claims: result.claims, vaulted };
+}
+
+export type BourseOptionKind = 'call' | 'put';
+export interface BourseOption extends BoursePair {
+  id: string;
+  placeId: string;
+  kind: BourseOptionKind;
+  writerId: string;
+  writerDepot: BourseDepot;
+  holderId: string | null;
+  listed: boolean;
+  baseMt: number;
+  strikeMicros: number;
+  premium: BourseGoods;
+  writtenAtMs: number;
+  expiresAtMs: number;
+}
+
+function premiumAmount(premium: BourseGoods) {
+  if (!isExchangeResource(premium.resource)) throw new RangeError('invalid_resource');
+  if (!natural(premium.amountMt) || !premium.amountMt || premium.amountMt > BOURSE_MAX_MT) {
+    throw new RangeError('invalid_premium');
+  }
+}
+
+function optionLeg(o: BourseOption, writer: boolean, depot: BourseDepot) {
+  if (!validDepot(depot, o.placeId)) throw new RangeError('invalid_depot');
+  const base = (o.kind === 'call') === writer;
+  const principal = base ? o.baseMt : bourseQuoteMt(o.baseMt, o.strikeMicros);
+  return lock(base ? o.base : o.quote, principal, bourseBondMt(principal, depot));
+}
+
+/** The writer's collateral is independent of every later premium.
+ * A title used as writer cover is removed from the vault for the entire
+ * life of the option. A claim on an undelivered parcel could be lost. */
+export function bourseOptionLock(o: BourseOption): BourseLock {
+  if (![o.id, o.writerId, o.placeId].every(validId) || !['call', 'put'].includes(o.kind) ||
+      typeof o.listed !== 'boolean' ||
+      (o.holderId !== null && (!validId(o.holderId) || o.holderId === o.writerId)) ||
+      (o.holderId === null && !o.listed)) throw new RangeError('invalid_option');
+  if (!natural(o.writtenAtMs) || !natural(o.expiresAtMs) || o.expiresAtMs <= o.writtenAtMs) {
+    throw new RangeError('invalid_time');
+  }
+  const problem = validateTerms({ ...o, side: 'sell', limitMicros: o.strikeMicros }, false);
+  if (problem) throw new RangeError(problem.code);
+  premiumAmount(o.premium);
+  return optionLeg(o, true, o.writerDepot);
+}
+
+/** At issue the current owner alone can debit the place's own stock.
+ * The same test cannot be repeated after a change of government. */
+export function writeBourseOption(o: BourseOption, ownerId: string): BourseLock {
+  if (o.holderId !== null || !o.listed) throw new RangeError('invalid_option');
+  validOptionPayer(o, o.writerId, ownerId, o.writerDepot);
+  return bourseOptionLock(o);
+}
+
+function activeOption(o: BourseOption, atMs: number) {
+  const cover = bourseOptionLock(o);
+  if (!natural(atMs) || atMs < o.writtenAtMs) throw new RangeError('invalid_time');
+  if (atMs >= o.expiresAtMs) throw new RangeError('option_expired');
+  return cover;
+}
+
+/** The right ends at the exact boundary, with no automatic exercise
+ * and no reversal of premium payments. The caller consumes the live row. */
+export function expireBourseOption(o: BourseOption, atMs: number): BourseLock | null {
+  const held = bourseOptionLock(o);
+  if (!natural(atMs)) throw new RangeError('invalid_time');
+  return atMs >= o.expiresAtMs ? held : null;
+}
+
+function optionHolder(o: BourseOption, playerId: string, atMs: number) {
+  activeOption(o, atMs);
+  if (!o.holderId || playerId !== o.holderId) throw new RangeError('not_holder');
+}
+
+/** A resale can change only the price of the whole right. The original
+ * writer, premium resource, strike, collateral and expiry stay fixed. */
+export function listBourseOption(o: BourseOption, playerId: string, priceMt: number, atMs: number) {
+  optionHolder(o, playerId, atMs);
+  if (o.listed) throw new RangeError('already_listed');
+  const premium = { resource: o.premium.resource, amountMt: priceMt };
+  premiumAmount(premium);
+  return { ...o, listed: true, premium };
+}
+
+export function cancelBourseListing(o: BourseOption, playerId: string, atMs: number) {
+  activeOption(o, atMs);
+  if (!o.listed || playerId !== (o.holderId ?? o.writerId)) throw new RangeError('not_listed');
+  return o.holderId ? { ...o, listed: false } : null;
+}
+
+function validOptionPayer(o: BourseOption, playerId: string, ownerId: string, depot: BourseDepot) {
+  if (![playerId, ownerId].every(validId)) throw new RangeError('invalid_order');
+  if (!validDepot(depot, o.placeId) || (depot.kind === 'place' && playerId !== ownerId)) {
+    throw new RangeError('invalid_depot');
+  }
+}
+
+/** Price the exact leg before touching either the store or title lots.
+ * A holder may use any free spot title for an immediate payment. */
+export function bourseOptionPayment(
+  o: BourseOption, action: 'buy' | 'exercise', playerId: string, depot: BourseDepot, ownerId: string, atMs: number,
+) {
+  validOptionPayer(o, playerId, ownerId, depot);
+  if (action === 'exercise') {
+    optionHolder(o, playerId, atMs);
+    return optionLeg(o, false, depot);
+  }
+  activeOption(o, atMs);
+  if (!o.listed) throw new RangeError('not_listed');
+  if (o.writerId === playerId || o.holderId === playerId) throw new RangeError('self_match');
+  const { resource, amountMt } = o.premium;
+  return lock(resource, amountMt, bourseBondMt(amountMt, depot));
+}
+
+/** Pay a single gross premium immediately in the named resource. Remote
+ * payment makes a normal bonded spot debt, never an instant teleport. */
+export function buyBourseOption(
+  o: BourseOption, playerId: string, depot: BourseDepot, ownerId: string, atMs: number, ledger: BourseLedger,
+  paymentId: string, timeScale = 1,
+) {
+  const held = bourseOptionPayment(o, 'buy', playerId, depot, ownerId, atMs);
+  const { resource, amountMt } = o.premium;
+  if (!validId(paymentId)) throw new RangeError('invalid_order');
+  if (ledger.placeId !== o.placeId || ledger.resource !== resource) throw new RangeError('wrong_ledger');
+  requireSpot(ledger);
+  const recipientId = o.holderId ?? o.writerId;
+  const feeMt = bourseHouseFeeMt(amountMt, recipientId, ownerId);
+  const { bondMt } = held;
+  const posting = postPayments(ledger, atMs, ownerId, [{
+    tradeId: paymentId + '/premium', payer: { playerId, depot, bondMt }, recipientId, grossMt: amountMt, feeMt,
+  }], timeScale);
+  return { next: { ...o, holderId: playerId, listed: false }, recipientId, feeMt, held, posting };
+}
+
+/** Strike the whole deal at the immutable price, even after a transfer
+ * of the place. The writer's on-site collateral has already left stock
+ * (or the vault) and cannot require the new owner's permission to pay. */
+export function exerciseBourseOption(
+  o: BourseOption, playerId: string, depot: BourseDepot, ownerId: string, atMs: number, exerciseId: string,
+  base: BourseLedger, quote: BourseLedger, timeScale = 1,
+) {
+  const held = bourseOptionPayment(o, 'exercise', playerId, depot, ownerId, atMs);
+  if (!validId(exerciseId) || exerciseId === o.id) throw new RangeError('invalid_order');
+  if (base.placeId !== o.placeId || quote.placeId !== o.placeId ||
+      base.resource !== o.base || quote.resource !== o.quote) throw new RangeError('wrong_ledger');
+  requireSpot(base);
+  requireSpot(quote);
+  const writer: BoursePayer = {
+    playerId: o.writerId, bondMt: bourseOptionLock(o).bondMt,
+    depot: o.writerDepot.kind === 'world' ? o.writerDepot : { kind: 'place' },
+  };
+  const holder = { playerId, depot, bondMt: held.bondMt };
+  const buyer = o.kind === 'call' ? holder : writer, seller = o.kind === 'call' ? writer : holder;
+  const quoteMt = bourseQuoteMt(o.baseMt, o.strikeMicros);
+  const fill: BourseFill = {
+    placeId: o.placeId, maturityMs: null, base: o.base, quote: o.quote,
+    restingOrderId: o.id, incomingOrderId: exerciseId, ownerId, buyer, seller, atMs,
+    priceMicros: o.strikeMicros, baseMt: o.baseMt, quoteMt, feeBp: BOURSE_HOUSE_BP,
+    baseFeeMt: bourseHouseFeeMt(o.baseMt, buyer.playerId, ownerId),
+    quoteFeeMt: bourseHouseFeeMt(quoteMt, seller.playerId, ownerId),
+  };
+  const trades = [{ tradeId: exerciseId, fill }];
+  return { held, fill, base: postLegs(base, trades, true, timeScale), quote: postLegs(quote, trades, false, timeScale) };
+}
+
+/** Return a writer's vaulted title to the spot ledger. A debt incurred
+ * meanwhile must net before the writer can withdraw the remainder. */
+export function returnBourseTitleCover(o: BourseOption, ledger: BourseLedger, atMs: number): BoursePosting {
+  requireSpot(ledger);
+  const held = bourseOptionLock(o);
+  if (o.writerDepot.kind !== 'title' || ledger.placeId !== o.placeId || ledger.resource !== held.resource) {
+    throw new RangeError('wrong_ledger');
+  }
+  return postPayments(ledger, atMs, o.writerId, [{
+    tradeId: o.id + '/release', payer: { playerId: o.writerId, depot: { kind: 'place' }, bondMt: 0 },
+    recipientId: o.writerId, grossMt: held.principalMt, feeMt: 0,
+  }]);
 }

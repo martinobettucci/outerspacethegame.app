@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O6-33 | docs/OVERHAUL.md §O6.33 | docs/DESIGN_GUIDE.md §11.5 | docs/DAT.md §14 */
 /** @verifies docs/BACKLOG.md#O6-28 | docs/DAT.md §14.29 | docs/DESIGN_GUIDE.md §1 | CLAUDE.md §15 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P4 “Markets” and “Cells-star routing”; docs/GAME_BOOK.md §13; docs/DESIGN_GUIDE.md §11.2. */
 /**
@@ -48,13 +49,30 @@ async function poolOf(slotIndex: number): Promise<{ rx: number; ry: number }> {
   return { rx: Number(slot.pool.rx), ry: Number(slot.pool.ry) };
 }
 
-async function latestCensusTotals(): Promise<
-  Record<string, { totalT: number; ammPoolT: number }>
-> {
-  const { rows } = await pool.query(
-    `SELECT totals FROM census_snapshots ORDER BY taken_at DESC LIMIT 1`,
+/** Read the observation actually written in the worker's transaction.
+ * Other scenarios can run a clock ahead of this worker's wall clock. */
+async function measuredCensus(): Promise<Record<string, { totalT: number; ammPoolT: number }>> {
+  await pool.query(`DELETE FROM events WHERE kind='census_run' AND processed_at IS NULL`);
+  const { rows: [event] } = await pool.query(
+    `INSERT INTO events(due_at,kind,payload) VALUES (now()-interval '1 second','census_run','{}') RETURNING id`,
   );
-  return rows[0]?.totals ?? {};
+  const ids: string[] = [];
+  await processDueEvents(pool, {
+    ...handlers,
+    census_run: async (client, job) => {
+      await handlers.census_run(client, job);
+      if (job.id === event.id) {
+        const { rows: [snapshot] } = await client.query(
+          `SELECT currval(pg_get_serial_sequence('census_snapshots','id')) AS id`,
+        );
+        ids.push(snapshot.id);
+      }
+    },
+  });
+  expect(ids).toHaveLength(1);
+  const { rows } = await pool.query('SELECT totals FROM census_snapshots WHERE id=$1', [ids[0]]);
+  expect(rows).toHaveLength(1);
+  return rows[0].totals;
 }
 
 beforeAll(async () => {
@@ -415,39 +433,39 @@ describe('liquidité (v1 propriétaire ; proportionnelle ; retrait libère)', ()
 
 describe('census : les réserves des pools comptent (DG §11.5)', () => {
   it('stock → pool est NEUTRE dans les totaux du census', async () => {
-    await pool.query(`DELETE FROM events WHERE kind = 'census_run'`);
-    await pool.query(
-      `INSERT INTO events (due_at, kind, payload) VALUES (now() - interval '1 second', 'census_run', '{}')`,
+    // Another career may already have taken a more recent snapshot at a fast clock.
+    const { rows: [foreign] } = await pool.query(
+      `INSERT INTO census_snapshots(taken_at,totals)
+       SELECT greatest(now()+interval '1 day',max(taken_at)+interval '1 millisecond'),
+              '{"carbon":{"totalT":40,"ammPoolT":0},"hydrogen":{"totalT":30,"ammPoolT":0}}'::jsonb
+       FROM census_snapshots RETURNING id`,
     );
-    await processDueEvents(pool, handlers);
-    const before = await latestCensusTotals();
+    try {
+      const before = await measuredCensus();
 
-    // 30 carbon du stock vers un pool (slot 2 : L2 n'en a que 2 — au 1,
-    // déjà pris ? slot 1 vit encore ; on retire d'abord).
-    await ammLiquidity(pool, owner, ownerStarter, marketId, 1, {
-      action: 'remove',
-      pct: 100,
-    });
-    await seedAmmPool(pool, owner, ownerStarter, marketId, 1, {
-      x: 'carbon',
-      y: 'hydrogen',
-      depositX: 8,
-      depositY: 4,
-      dailyLimitT: 0,
-      absoluteLimitT: 0,
-      whitelist: [],
-    });
-    await pool.query(`DELETE FROM events WHERE kind = 'census_run'`);
-    await pool.query(
-      `INSERT INTO events (due_at, kind, payload) VALUES (now() - interval '1 second', 'census_run', '{}')`,
-    );
-    await processDueEvents(pool, handlers);
-    const after = await latestCensusTotals();
-    // Conservation : le déplacement stock→pool ne change pas l'offre —
-    // et le compartiment ammPoolT porte bien les réserves.
-    expect(after.carbon.totalT).toBeCloseTo(before.carbon.totalT, 1);
-    expect(after.hydrogen.totalT).toBeCloseTo(before.hydrogen.totalT, 1);
-    expect(after.carbon.ammPoolT).toBeGreaterThanOrEqual(8);
-    expect(after.hydrogen.ammPoolT).toBeGreaterThanOrEqual(4);
+      // Replace the previous pair in slot one with eight tonnes of carbon and four of hydrogen.
+      await ammLiquidity(pool, owner, ownerStarter, marketId, 1, {
+        action: 'remove',
+        pct: 100,
+      });
+      await seedAmmPool(pool, owner, ownerStarter, marketId, 1, {
+        x: 'carbon',
+        y: 'hydrogen',
+        depositX: 8,
+        depositY: 4,
+        dailyLimitT: 0,
+        absoluteLimitT: 0,
+        whitelist: [],
+      });
+      const after = await measuredCensus();
+      // Conservation : le déplacement stock→pool ne change pas l'offre —
+      // et le compartiment ammPoolT porte bien les réserves.
+      expect(after.carbon.totalT).toBeCloseTo(before.carbon.totalT, 1);
+      expect(after.hydrogen.totalT).toBeCloseTo(before.hydrogen.totalT, 1);
+      expect(after.carbon.ammPoolT).toBeGreaterThanOrEqual(8);
+      expect(after.hydrogen.ammPoolT).toBeGreaterThanOrEqual(4);
+    } finally {
+      await pool.query('DELETE FROM census_snapshots WHERE id=$1', [foreign.id]);
+    }
   });
 });

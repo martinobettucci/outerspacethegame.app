@@ -1,7 +1,9 @@
+/** @spec docs/BACKLOG.md#O3-2e | docs/BOURSE.md §§1–13 | docs/SCHEMA.md §088 | docs/DAT.md §14.32 | docs/DESIGN_SYSTEM_APP.md §14.53 | docs/MANUAL_PLAN.md §10.31 */
 /** @spec docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
 import { randomUUID } from 'node:crypto';
-import { bourseRules as rules, type BourseDepot, type BourseReceipt } from '@atg/shared';
+import { bourseRules as rules, type BourseOrderInput, type BourseReceipt } from '@atg/shared';
 import type pg from 'pg';
+import { config } from '../config.js';
 import { worldMode } from '../custody/worldAccess.js';
 import { isUnderSiege, recordTradeReceipts, tradeAllowance } from '../services/combatRules.js';
 import { canUseTrade } from '../services/diplomacyAccess.js';
@@ -10,17 +12,14 @@ import {
 } from '../services/exchangeBase.js';
 import { enqueue } from '../sim/events.js';
 import { settleClocks } from './deadlines.js';
+import { datedBooks, openSeries } from './forwards.js';
 import { postFills, readLedger, settlePosting } from './ledger.js';
 import {
-  deadline, lockScope, merchant, orderFrom, refund, stockAt, titleCover, tonnes, transaction, visibleWorld,
+  deadline, instant, lockScope, merchant, orderFrom, refund, stockAt, titleCover, tonnes, transaction, visibleWorld,
 } from './storage.js';
 
 type Client = pg.PoolClient;
-export interface OrderInput {
-  bodyId: string; give: string; get: string; mT: number; price: number;
-  hours: 0 | 24 | 72 | 168; depot: BourseDepot;
-}
-type Match = Extract<rules.BourseMatch, { ok: true }>;
+export type OrderInput = BourseOrderInput;
 type Order = rules.BourseOrder;
 
 function depotId(o: Order) {
@@ -31,16 +30,19 @@ function depotId(o: Order) {
  * the taker's exclusions without naming an anonymous maker. */
 export async function activeOrders(
   c: Client, bodyIds: string[], pair: rules.BoursePair, viewer: string, now: number,
+  dates?: ReadonlyMap<string, number>,
 ) {
   const { rows } = await c.query(
     `SELECT o.* FROM bourse_orders o JOIN bodies b ON b.id=o.body_id
-      WHERE o.body_id=ANY($1::uuid[]) AND o.base=$2 AND o.quote=$3 AND o.expires_at>$4
+      JOIN unnest($1::uuid[],$6::timestamptz[]) AS m(place,at_date)
+        ON o.body_id=m.place AND o.maturity_at IS NOT DISTINCT FROM m.at_date
+      WHERE o.base=$2 AND o.quote=$3 AND o.expires_at>$4
         AND NOT EXISTS (SELECT FROM planet_permits p WHERE p.body_id=o.body_id
                          AND p.guest_id=o.player_id AND p.banned)
         AND NOT EXISTS (SELECT FROM hostilities h
           WHERE (h.player_a=LEAST(o.player_id,b.owner_id) AND h.player_b=GREATEST(o.player_id,b.owner_id))
              OR (h.player_a=LEAST(o.player_id,$5::uuid) AND h.player_b=GREATEST(o.player_id,$5::uuid)))`,
-    [bodyIds, pair.base, pair.quote, new Date(now), viewer],
+    [bodyIds, pair.base, pair.quote, new Date(now), viewer, bodyIds.map((id) => instant(dates?.get(id) ?? null))],
   );
   return rows.map((r) => orderFrom(r, now));
 }
@@ -54,7 +56,7 @@ async function cover(
 ): Promise<rules.BourseRefusal | null> {
   const { resource } = rules.bourseLock(order);
   if (!world) {
-    const current = await readLedger(c, order.placeId, resource);
+    const current = await readLedger(c, order.placeId, resource, order.maturityMs);
     return rules.checkBourseCover(order, await titleCover(c, current, order.playerId, now));
   }
   return rules.checkBourseCover(order, (await stockAt(c, world, now, write)).cover(resource));
@@ -77,13 +79,14 @@ async function persistOrder(
   const lock = rules.bourseLock(remaining);
   if (incoming) {
     if (prior.duration === 'immediate') throw new Error('An immediate order cannot rest');
-    const due = deadline(now, prior.duration);
+    const durationEnd = deadline(now, prior.duration);
+    const due = prior.maturityMs === null ? durationEnd : new Date(Math.min(prior.maturityMs, durationEnd.getTime()));
     await c.query(
       `INSERT INTO bourse_orders(id,body_id,player_id,base,quote,side,price,open_mt,filled_mt,depot_body_id,
-          locked_mt,bond_mt,placed_at,hours,expires_at)
-       VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)`,
+          locked_mt,bond_mt,placed_at,hours,expires_at,maturity_at)
+       VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16)`,
       [prior.id, prior.placeId, prior.playerId, prior.base, prior.quote, prior.side, prior.limitMicros,
-        remaining.baseMt, filled, depot, lock.principalMt, lock.bondMt, new Date(now), prior.duration, due],
+        remaining.baseMt, filled, depot, lock.principalMt, lock.bondMt, new Date(now), prior.duration, due, instant(prior.maturityMs)],
     );
     await enqueue(c, 'bourse_expiry', due, { orderId: prior.id });
   } else {
@@ -94,13 +97,13 @@ async function persistOrder(
   }
 }
 
-async function authorizeTransfers(c: Client, match: Match, taker: string, owner: string, now: number) {
-  if (!match.fills.length) return true;
+export async function authorizeTransfers(c: Client, fills: readonly rules.BourseFill[], taker: string, owner: string, now: number) {
+  if (!fills.length) return true;
   const incoming = new Map<string, bigint>();
   function credit(player: string, mt: number) {
     incoming.set(player, (incoming.get(player) ?? 0n) + BigInt(mt));
   }
-  for (const f of match.fills) {
+  for (const f of fills) {
     credit(f.seller.playerId, f.quoteMt - f.quoteFeeMt);
     credit(f.buyer.playerId, f.baseMt - f.baseFeeMt);
     // Retaining part of one's own payment is not a transfer.
@@ -123,6 +126,21 @@ async function authorizeTransfers(c: Client, match: Match, taker: string, owner:
   return result.ok;
 }
 
+export async function newTradeProblem(c: Client, world: Row, player: string, depot: string | null) {
+  if (!world.is_open || !await merchant(c, world)) return 'suspended';
+  if (await worldMode(c, world.id) !== 'active' || (depot && await worldMode(c, depot) !== 'active')) {
+    return 'market_unavailable';
+  }
+  if (!await canUseTrade(c, world.id, player, 'correspondence')) return 'trade_excluded';
+  if (await isUnderSiege(c, world.id) || (depot && await isUnderSiege(c, depot))) return 'siege';
+  return null;
+}
+
+export function protectionNotice(status: Awaited<ReturnType<typeof tradeAllowance>>) {
+  return status.protected ? 'An execution ends your initial protection.'
+    : status.remainingT === null ? null : `${status.remainingT} T remaining on ${status.utcDay} UTC.`;
+}
+
 async function placeOrPreview(c: Client, player: string, input: OrderInput, write: boolean) {
   const { bodyId, depot } = input;
   const named = depot.kind === 'world' ? depot.bodyId : null;
@@ -138,8 +156,7 @@ async function placeOrPreview(c: Client, player: string, input: OrderInput, writ
   const receipt: BourseReceipt = {
     ok: false, refusal: null, missingMt: null, lockMt: 0, bondMt: 0, feeMt: 0,
     fills: [], restingMt: 0, dueAt: iso(deadline(now, rules.BOURSE_DELIVERY_DAYS * 24)),
-    protection: status.protected ? 'An execution ends your initial protection.'
-      : status.remainingT === null ? null : `${status.remainingT} T remaining on ${status.utcDay} UTC.`,
+    maturityAt: null, protection: protectionNotice(status),
   };
   function refuse(reason: string | rules.BourseRefusal) {
     receipt.refusal = typeof reason === 'string' ? reason : describe(reason);
@@ -147,34 +164,42 @@ async function placeOrPreview(c: Client, player: string, input: OrderInput, writ
     return { orderId: null, receipt };
   }
 
-  if (!world.is_open || !await merchant(c, world)) return refuse('suspended');
-  if (source && source.owner_id !== player) return refuse('invalid_depot');
-  if (await worldMode(c, bodyId) !== 'active' || (named && await worldMode(c, named) !== 'active')) {
-    return refuse('market_unavailable');
-  }
-  if (!await canUseTrade(c, bodyId, player, 'correspondence')) return refuse('trade_excluded');
-  if (await isUnderSiege(c, bodyId) || (named && await isUnderSiege(c, named))) return refuse('siege');
+  const restriction = await newTradeProblem(c, world, player, named);
+  if (restriction) return refuse(restriction);
+  if (named && source?.owner_id !== player) return refuse('invalid_depot');
   const pair = rules.boursePair(input.give, input.get);
   if (!pair) return refuse('invalid_pair');
+  if (write) await settleClocks(c, bodyId, now);
+  const { termDays, expectedMaturityAt } = input;
+  const dates = await datedBooks(c, [bodyId], termDays, now);
+  const current = dates.get(bodyId);
+  if (termDays !== undefined && expectedMaturityAt !== (current === undefined ? null : iso(current))) {
+    return refuse('series_changed');
+  }
+  const maturityMs = termDays === undefined ? null : current ?? rules.bourseTermEnd(now, termDays, config.TIME_SCALE);
+  if (maturityMs !== null) {
+    receipt.maturityAt = iso(maturityMs);
+    receipt.dueAt = iso(deadline(maturityMs, 24 * rules.BOURSE_DELIVERY_DAYS));
+    dates.set(bodyId, maturityMs);
+  }
   const order: Order = {
-    ...pair, id: randomUUID(), playerId: player, placeId: bodyId, maturityMs: null, placedAtMs: now,
+    ...pair, id: randomUUID(), playerId: player, placeId: bodyId, maturityMs, placedAtMs: now,
     limitMicros: input.price, baseMt: input.mT, duration: input.hours || 'immediate',
     depot: named === bodyId ? { kind: 'place' } : depot,
   };
   const problem = rules.validateBourseOrder(order);
   if (problem) return refuse(problem);
-  if (write) await settleClocks(c, bodyId, now);
   const lock = rules.bourseLock(order);
   receipt.lockMt = lock.principalMt;
   receipt.bondMt = lock.bondMt;
   const issue = await cover(c, order, source, now, write);
   if (issue) return refuse(issue);
 
-  const active = await activeOrders(c, [bodyId], pair, player, now);
+  const active = await activeOrders(c, [bodyId], pair, player, now, dates);
   const match = rules.matchBourseOrder(order, active, world.owner_id);
   if (!match.ok) return refuse(match);
-  const base = await readLedger(c, bodyId, pair.base);
-  const quote = await readLedger(c, bodyId, pair.quote);
+  const base = await readLedger(c, bodyId, pair.base, maturityMs);
+  const quote = await readLedger(c, bodyId, pair.quote, maturityMs);
   let postings: ReturnType<typeof postFills>;
   try {
     postings = postFills(base, quote, match.fills);
@@ -189,7 +214,10 @@ async function placeOrPreview(c: Client, player: string, input: OrderInput, writ
   if (status.remainingT !== null && tonnes(receives) > status.remainingT + 1e-9) return refuse('receive_limit');
 
   if (write) {
-    if (!await authorizeTransfers(c, match, player, world.owner_id, now)) return refuse('transfer_not_available');
+    if (!await authorizeTransfers(c, match.fills, player, world.owner_id, now)) return refuse('transfer_not_available');
+    if (termDays !== undefined && current === undefined && (match.incoming.remaining || match.fills.length)) {
+      await openSeries(c, bodyId, termDays, now);
+    }
     // A price improvement or immediate remainder never leaves the depot.
     const committed = lock.totalMt - match.incoming.released.totalMt;
     if (named && committed) await moveStock(c, named, { [lock.resource]: -tonnes(committed) }, now);
@@ -208,13 +236,13 @@ async function placeOrPreview(c: Client, player: string, input: OrderInput, writ
       const fills = match.fills;
       await c.query(
         `INSERT INTO bourse_trades(body_id,base,quote,maker_id,taker_id,price,base_mt,quote_mt,
-           base_fee_mt,quote_fee_mt,traded_at)
-         SELECT $1,$2,$3,maker,$4,price,b,q,bf,qf,$5
+           base_fee_mt,quote_fee_mt,traded_at,maturity_at)
+         SELECT $1,$2,$3,maker,$4,price,b,q,bf,qf,$5,$12
          FROM unnest($6::uuid[],$7::bigint[],$8::bigint[],$9::bigint[],$10::bigint[],$11::bigint[])
            WITH ORDINALITY AS f(maker,price,b,q,bf,qf,seq) ORDER BY seq`,
         [bodyId, pair.base, pair.quote, order.id, new Date(now), fills.map((f) => f.restingOrderId),
           fills.map((f) => f.priceMicros), fills.map((f) => f.baseMt), fills.map((f) => f.quoteMt),
-          fills.map((f) => f.baseFeeMt), fills.map((f) => f.quoteFeeMt)],
+          fills.map((f) => f.baseFeeMt), fills.map((f) => f.quoteFeeMt), instant(maturityMs)],
       );
     }
     await persistOrder(c, order, match.incoming, filled, true, now);

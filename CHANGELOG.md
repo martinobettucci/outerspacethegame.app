@@ -2,6 +2,16 @@
 
 ## [Non publié]
 
+- **Contrats à terme et options** · Sur une place visitée, choisissez
+  une échéance commune et revendez tout ou partie d’un titre de même
+  date. Une option engage la totalité du stock promis. Son détenteur
+  peut la revendre, la lever ou la laisser expirer. Le reçu distingue
+  les frais, la prime, le montant immobilisé et ce qui reste à livrer.
+- **Téléviseur** · Les touches indiquent les trois présentateurs des
+  infos et la Bourse. Les commandes et les textes des bulletins suivent
+  le réglage de langue, y compris les délais et les tarifs. La traduction
+  française des autres postes reste en cours.
+
 - **Contrôle du son** · La vérification des prises en jeu distingue les
   voix, la sélection mécanique et les cinq signaux de la Bourse. Elle
   détecte aussi une réplique qui passerait malgré la coupure du son.

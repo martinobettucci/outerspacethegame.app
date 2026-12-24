@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-2e | docs/BOURSE.md §§1–13 | docs/SCHEMA.md §088 | docs/DAT.md §14.32 | docs/DESIGN_SYSTEM_APP.md §14.53 | docs/MANUAL_PLAN.md §10.31 */
 /** @spec docs/BACKLOG.md#O3-4 | docs/BOURSE.md §§2–5/10/11 | docs/DAT.md §14.31 | docs/SCHEMA.md §087 | docs/BALANCE_LOG.md Round 26 | docs/MANUAL_PLAN.md §10.30 */
 /** @spec docs/BACKLOG.md#O3-2 | O3.2d | docs/BOURSE.md §§1–6, 9 | docs/BROADCAST.md §7 | docs/DESIGN_SYSTEM_APP.md §§8, 14.21 | docs/MANUAL_PLAN.md §§2, 5 */
 import type { Language } from './market';
@@ -5,6 +6,10 @@ import { relayCopy } from './relayCopy';
 
 const en = {
   ...relayCopy.en,
+  options: 'Options', maturity: 'Maturity', shipment: 'Delivery by', spot: 'Spot', term: 'Series',
+  opensWithOrder: 'The first resting order sets the date for this place. The dates shown are estimates until signing.',
+  noSeries: 'No open series', endsEarly: 'Any open part expires no later than maturity.',
+  awaitTerm: 'Available at maturity', processing: 'Settling', atTerm: 'Forward position',
   guide: 'Codex', live: 'On air', update: 'Updating',
   loadingBook: 'Reading the book…', loadingQuotes: 'Comparing places…',
   retry: 'Try again', sections: 'Exchange desks', asOf: 'Last reading', back: 'Back',
@@ -35,7 +40,7 @@ const en = {
   none: 'None', noReward: 'None', loadWithin: 'Time to load', amountDue: 'To deliver', titles: 'Title', net: 'Net position', arriving: 'Awaiting delivery',
   onSite: 'On site', expires: 'Expires', remaining: 'Open amount', noOrders: 'No orders left in the book.',
   noPositions: 'No outstanding titles or deliveries.', cancelOrder: 'Cancel order', cancellation: 'Release the unfilled part and its bond.',
-  netting: 'Opposite trades in the same resource at the same place cancel out. These balances are already net.',
+  netting: 'Opposite trades in the same resource offset each other at the same place and maturity. These balances are already net.',
   withdraw: 'Withdraw', withdrawHelp: 'Creates a claim for collection at this place.', resell: 'Resell',
   seal: 'Seal parcel', sealHelp: 'Turn the on-site quantity into a sealed trip to your world.',
   noVault: 'Nothing to collect yet.', noDestination: 'No other owned destination.',
@@ -81,6 +86,10 @@ const en = {
 
 const fr: typeof en = {
   ...relayCopy.fr,
+  options: 'Options', maturity: 'Échéance', shipment: 'Livraison avant le', spot: 'Comptant', term: 'Série',
+  opensWithOrder: 'Le premier ordre en attente fixe la date de cette place. Les dates affichées sont estimées avant signature.',
+  noSeries: 'Série non ouverte', endsEarly: 'Le solde de l’ordre expire au plus tard à l’échéance.',
+  awaitTerm: 'Disponible à l’échéance', processing: 'Règlement en cours', atTerm: 'Position à terme',
   guide: 'Codex', live: 'En direct', update: 'Actualisation',
   loadingBook: 'Lecture du carnet…', loadingQuotes: 'Comparaison des places…',
   retry: 'Réessayer', sections: 'Rubriques de la Bourse', asOf: 'Dernier relevé', back: 'Retour',
@@ -111,7 +120,7 @@ const fr: typeof en = {
   none: 'Aucun', noReward: 'Aucune', loadWithin: 'Délai de chargement', amountDue: 'À livrer', titles: 'Titre', net: 'Position nette', arriving: 'En attente de livraison',
   onSite: 'Sur place', expires: 'Expiration', remaining: 'Solde ouvert', noOrders: 'Aucun ordre en attente au carnet.',
   noPositions: 'Aucun titre ni livraison en attente.', cancelOrder: 'Annuler l’ordre', cancellation: 'Libérer le solde de l’ordre et sa caution.',
-  netting: 'Les échanges opposés d’une même ressource sur une même place se compensent. Ces soldes sont déjà nets.',
+  netting: 'Les échanges opposés d’une même ressource se compensent pour une même place et une même échéance. Ces soldes sont déjà nets.',
   withdraw: 'Retirer', withdrawHelp: 'Crée un lot à retirer sur cette place.', resell: 'Revendre',
   seal: 'Sceller un colis', sealHelp: 'Confier la quantité sur place à un convoi vers votre monde.',
   noVault: 'Rien à retirer pour le moment.', noDestination: 'Aucun autre monde à vous.',

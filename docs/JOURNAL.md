@@ -8487,3 +8487,65 @@ d’options à vitesse normale puis les 6 de recrutement reproduit les deux
 prix ramenés à tort au plancher. La mesure de conservation publie le
 recensement qu’elle fait sous une horloge avancée à l’échéance. Le recrutement passe après la seule épreuve des pools. Isoler l’écriture à la source sans effacer
 les anciennes observations et conserver les calculs du jeu.
+
+### 2026-12-24 · O3.2e / O1.40 · Contrats couverts et touches du téléviseur
+
+J’ai repris la proposition de calcul et les quatre instruments de
+contrat, intégré la migration 088 à la suite de la restitution et des
+plafonds, puis raccordé les lectures, signatures, reçus, droits de
+revente et délais à la Bourse. Le manuel embarqué explique les deux
+contrats dans les deux langues. Les copies alimentées de deux parties
+de développement en 087 gardent leurs ordres, titres et transports.
+Comparaison dans les deux sens sur neuf relations après migration puis
+second passage sans opération. Les signatures relisent la date ou
+l’absence de série et la révision du droit. L’émetteur qui retire une
+offre voit ce qu’il récupère. Un retrait de revente n’affiche pas le
+dépôt de l’émetteur.
+
+Jeu au clavier et à la souris depuis la connexion, après préparation
+d’historiques par les règles du jeu. Deux pilotes sur la série de sept
+jours à ×3400 puis ×3700 en 1152 × 720, avec reconnexion et fret. Achat,
+mise en revente, retrait, fermeture et exercice à ×1. Vente du droit à
+un troisième capitaine puis levée d’une option de vente. Retrait d’une
+émission puis expiration d’une option achetée à ×4200. Détail des
+montants dans BALANCE_LOG tour 28. Les essais ont corrigé deux attentes
+qui oubliaient une prime déjà payée ou arrondissaient le taux sur chaque
+tonne au lieu de l’exécution entière.
+
+Le premier réglage de langue que j’ai intégré en bce188a ne couvrait
+pas tous les postes. Avant reprise, sur onze vues d’un même compte,
+les corps de cinq vues gardaient leur anglais sous la navigation
+française. Quatre mélangeaient les textes. Le cours et la Bourse étaient
+les plus avancés. Les 78 tables et 9 vues contrôlées avant 088 comprennent
+19 relations préfixées bourse_. Aucun nom clairement français relevé
+parmi les 407 noms distincts des 747 colonnes. Ce relevé est daté et
+ne constitue pas un contrôle automatique de vocabulaire. Les objets
+Atelier et bourse préexistent. Conserver les identifiants persistés
+pendant la reprise des libellés.
+
+Les quatre touches ont une destination visible. Essai du même parcours
+en anglais et en français, commutation à la souris et au clavier, puis
+reconnexion, en 1152 × 720 et 1440 × 900. Les textes des six types de
+bulletin sont centralisés. Le contrôle syntaxique demande une revue des
+chaînes visibles dans les réglages, le récepteur et la Bourse. Il laisse
+passer les inscriptions matérielles et les symboles d’unité. Il ne
+mesure pas le taux de traduction de toute l’interface. O1.40 reste ouvert.
+
+### 2026-12-24 · O6.33 · Trois régressions supprimées du jeu d’essai
+
+La mesure au jour d’échéance est désormais annulée dans sa transaction
+une fois les totaux lus. Aucune autre observation n’est effacée. Le test
+des pools récupère l’identifiant inséré par son propre événement et
+conserve le contre-exemple daté du lendemain. Ordre rejoué séparément
+sur PostgreSQL local à ×1, 18 tests d’options, 6 de recrutement, 9 de
+réserves, tous passés. La suite intégrale passe ensuite sur 859 tests
+dans 98 fichiers au lieu de 856 au premier essai. Les 87 de la Bourse
+ont aussi tourné à ×1 et ×3600 avant l’isolation de la mesure de test.
+
+L’ajout des quatre instruments a fait échouer le contrôle d’ordre des
+feuilles de style. Le chargement de la passerelle impose maintenant le
+même ordre, quel que soit le chemin vers les contrats. Nouvelle suite
+locale avec vérification de types, 10 873 tests unitaires, 74 de
+configuration et construction réussis. Vérification des types du serveur
+refaite après les dernières corrections de tests. Les parcours techniques
+complets du navigateur sont en cours à ce point de reprise.

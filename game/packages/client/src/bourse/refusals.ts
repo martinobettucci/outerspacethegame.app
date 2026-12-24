@@ -1,9 +1,15 @@
+/** @spec docs/BACKLOG.md#O3-2e | docs/BOURSE.md §§1–13 | docs/SCHEMA.md §088 | docs/DAT.md §14.32 | docs/DESIGN_SYSTEM_APP.md §14.53 | docs/MANUAL_PLAN.md §10.31 */
 /** @spec docs/BACKLOG.md#O3-2 | O3.2d | docs/BOURSE.md §§1–6, 9 | docs/BROADCAST.md §7 | docs/DESIGN_SYSTEM_APP.md §§8, 14.21 | docs/MANUAL_PLAN.md §§2, 5 */
 import { Refusal } from './api';
 import { copy } from './copy';
 import type { Language } from './market';
 
 const reasons = {
+  newSeries: ['The maturity changed. Reopen this book before signing.', 'L’échéance a changé. Rouvrez ce carnet avant de signer.'],
+  newOffer: ['The right has changed. Check the latest listing.', 'Le droit a changé. Consultez la dernière offre.'],
+  noHolder: ['Only the current holder can do this.', 'Seul le titulaire actuel peut le faire.'],
+  expiredRight: ['This right has expired. Check your positions.', 'Le droit a expiré. Consultez vos positions.'],
+  premium: ['Check the resource and premium amount.', 'Vérifiez la ressource et le montant de la prime.'],
   suspended: ['The place has suspended new orders.', 'La place a suspendu les nouveaux ordres.'],
   merchant: ['A Merchant must govern here.', 'Un Marchand doit gouverner ici.'],
   market: ['This market or depot is unavailable.', 'Cette place ou ce dépôt est indisponible.'],
@@ -45,6 +51,8 @@ const reasons = {
 // A receipt may contain a code, or a more specific human refusal such as
 // the number of the crossing order. Retain the latter as plain text.
 const codes: Record<string, keyof typeof reasons> = {
+  series_changed: 'newSeries', option_changed: 'newOffer', invalid_option: 'newOffer', not_listed: 'newOffer',
+  already_listed: 'newOffer', option_expired: 'expiredRight', not_holder: 'noHolder', invalid_premium: 'premium',
   closed: 'suspended', place_closed: 'suspended', place_suspended: 'suspended', suspended: 'suspended',
   market_unavailable: 'market', siege: 'siege', transfer_not_available: 'transfer',
   not_open: 'suspended', no_merchant: 'merchant', merchant_required: 'merchant', war: 'war', at_war: 'war',
