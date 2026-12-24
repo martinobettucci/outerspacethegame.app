@@ -9,7 +9,7 @@ import { registerPlayer } from '../../src/services/players.js';
 import { startHarvest, stopHarvest } from '../../src/services/harvest.js';
 import { moveShip, provisionShip, refuelShip } from '../../src/services/ships.js';
 import { depositJunkAt } from '../../src/services/junk.js';
-import { recomputePlanetRates } from '../../src/sim/rebase.js';
+import { loadProductionSnapshot, recomputePlanetRates } from '../../src/sim/rebase.js';
 import { enqueue, processDueEvents } from '../../src/sim/events.js';
 import { rebaseShipSurvival } from '../../src/sim/shipDrain.js';
 import { baseHandlers } from '../../src/sim/handlers.js';
@@ -257,4 +257,40 @@ it('binds one timer and the standard fitting to each of two identical carrier na
   const survivors = count(affected.crusader_pop);
   expect(survivors / baseline).toBeGreaterThan(0.6);
   expect(survivors / baseline).toBeLessThan(0.72);
+});
+
+/** @verifies docs/BACKLOG.md#O6-27 | docs/DESIGN_GUIDE.md §3.3b | docs/DAT.md §14 */
+it('schedules the storage halt from ready goods and pooled reserves together', async () => {
+  const start = now + 40 * day;
+  await tx(async (c) => {
+    await c.query('DELETE FROM planet_stock WHERE body_id=$1', [home]);
+    await c.query(
+      `INSERT INTO buildings(body_id,key,level,tile_index,status,workforce,config)
+       VALUES($1,'market',2,9,'active',0,$2)`,
+      [home, { slots: [{ mode: 'amm', pool: { x: 'gold', y: 'steel_h', rx: 60, ry: 40, shares: {} } }] }],
+    );
+    await c.query(
+      `INSERT INTO buildings(body_id,key,level,tile_index,status,workforce,recipe)
+       VALUES($1,'mine',1,8,'active',40,'extract:ore')`, [home]);
+    await c.query('UPDATE deposits SET as_of=$2 WHERE body_id=$1', [home, new Date(start)]);
+    await recomputePlanetRates(c, home, start);
+  });
+  await tx(async (c) => {
+    const empty = await loadProductionSnapshot(c, home, start);
+    // One pooled hundred short of the first brake, once ready stock is added.
+    const ready = empty!.storageCapT * 0.7 - 110;
+    await c.query(
+      `INSERT INTO planet_stock(body_id,resource,amount_t,as_of) VALUES($1,'ore',$2,$3)
+       ON CONFLICT(body_id,resource) DO UPDATE SET amount_t=$2,as_of=$3`, [home, ready, new Date(start)]);
+    const snap = await recomputePlanetRates(c, home, start);
+    expect(snap!.pooledT).toBe(100);
+    const rate = Object.values(snap!.rates.stockRates).reduce((n, r) => n + (r ?? 0), 0);
+    expect(rate).toBeGreaterThan(0);
+    const { rows: [edge] } = await c.query(
+      `SELECT due_at FROM events WHERE processed_at IS NULL AND kind='stock_edge' AND payload->>'bodyId'=$1`, [home]);
+    const total = Object.values(snap!.stocks).reduce((n, r) => n + (r ?? 0), 0) + 100;
+    const expected = start + ((snap!.storageCapT * 0.7 - total) / rate) * day;
+    expect(edge).toBeDefined();
+    expect(Math.abs(new Date(edge.due_at).getTime() - expected)).toBeLessThanOrEqual(2);
+  });
 });

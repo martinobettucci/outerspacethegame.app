@@ -532,7 +532,8 @@ export async function recomputePlanetRates(
     0,
   );
   if (totalRate > 1e-9) {
-    const total = Object.values(snap.stocks).reduce((s, v) => s + (v ?? 0), 0);
+    // Pooled reserves occupy the same store (DESIGN_GUIDE §3.3b, O6.27).
+    const total = snap.pooledT + Object.values(snap.stocks).reduce((s, v) => s + (v ?? 0), 0);
     for (const f of STORAGE_EDGE_FRACTIONS) {
       const threshold = f * snap.storageCapT;
       if (total < threshold - 1e-9) {

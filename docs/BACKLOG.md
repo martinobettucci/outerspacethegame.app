@@ -191,6 +191,9 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O6-26"></a>
 - [x] O6.26 · World generation uses the real sight footprint and star limits. DESIGN_GUIDE §§2.2/2.2b, GAME_BOOK §§19/22. Bonus worlds and stars stay unseen by probes, mirrors and hulls in transit. No later star can hold a founding world in its blast. A foreign hull isolates a new pocket. A saturated universe answers 503 with its own message. Database tests in spawn-luck and spawn-saturation.
 
+<a id="O6-27"></a>
+- [x] O6.27 · Pooled reserves bring the storage brake forward. DESIGN_GUIDE §3.3b, DAT §14. The next threshold counts ready goods and AMM reserves together, as the rate already did. Database test in clockEdges at ×1 and ×3600.
+
 <a id="O6-25"></a>
 - [x] O6.25 · Reliable simulation, signal handling, limited operator diagnostics, command correlation and spatial indices. OVERHAUL §O6.25, DAT §14.28.
 

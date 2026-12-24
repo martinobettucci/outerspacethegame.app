@@ -297,7 +297,7 @@ export const BUILDINGS: Record<BuildingKey, BuildingDef> = {
       { ore: 150, carbon: 150, fuel_cells: 50 },
     ],
     effects:
-      'popCap +15 pp/level, additive (+45% at L3); UI must project the E(u) trough before build',
+      'births 0.12/0.18/0.24 per active adult per day at L1/L2/L3; no births without it',
   }),
   lab: def({
     key: 'lab',

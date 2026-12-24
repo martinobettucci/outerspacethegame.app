@@ -20,6 +20,11 @@
   apparaître sous une sonde de niveau 2 ou 3, un miroir de signal ou une
   sonde en route. Une étoile tardive ne peut plus menacer un monde fondateur.
   Un univers saturé répond 503 avec un message clair à l’inscription.
+- **O6.27 · Stockage et réserves des pools.** La production ralentit et
+  s’arrête à la bonne heure quand un marché garde des réserves sur place. Le
+  seuil les oubliait et tombait trop tard.
+- La fiche du quartier résidentiel annonce les naissances par niveau. Elle
+  promettait une capacité supplémentaire qui n’existe pas.
 - **IR-014 · Base de développement.** Le démarrage garde l’image PostgreSQL du
   volume existant et refuse d’en changer sans réinitialisation.
 

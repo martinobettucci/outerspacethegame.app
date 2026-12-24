@@ -8227,3 +8227,13 @@ et à ×3600, avec les suites voisines de combat et de transfert.
   elle peut repartir.
 - L’inscription dans un univers saturé rendait 400 et l’écran accusait la
   saisie. Le code est 503 et le message dit que rien n’a été créé.
+
+### 2026-12-24 · O6.27 · Seuil de stockage et logement
+
+- Le taux comptait les réserves des pools, l’échéance du seuil suivant non.
+  Avec 100 T en réserve, l’essai mesurait 12,5 jours de jeu de retard. Le
+  même total sert désormais aux deux calculs.
+- Quartier résidentiel. La fiche promettait 15 points de capacité par niveau,
+  reste du modèle d’avant la population v2. Le GAME_BOOK n’en fait que le
+  lieu des naissances. La fiche et le DESIGN_GUIDE sont corrigés plutôt que
+  la capacité, sinon l’équilibre des mondes entiers changerait sans étude.

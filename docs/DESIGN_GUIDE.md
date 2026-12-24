@@ -721,7 +721,7 @@ settlers and mints colonizers (§12). Higher spaceport levels stay maskable].
 - `workshop` — mine_basic — 30 ore, 10 silicon — repairs; crafts harvest &
   utility accessories (§8.8)
 - `market` — depot — 25 ore, 10 carbon — trading post (§11)
-- `residential` — depot — 20 ore, 20 carbon — +15% popCap/level [TUNE]
+- `residential` — depot — 20 ore, 20 carbon — births by level (§3.2-v2 c)
 - `farm` — none — 15 carbon, 5 hydrogen — food
 - `waterworks` — none — 15 ore, 5 hydrogen — water
 - `smelter` — mine_basic — 30 ore, 5 uranium — steel (L/H)
@@ -779,7 +779,7 @@ and `market` tech nodes (`spaceport_M`, `shipyard_M/L`, `market_T2`) are the
 | spaceport | T1 | — | **base node never seed-masked (§5)**; docks cumulative: **L1 = 2 S; L2 = +2 M; L3 = +2 L** [TUNE]; a dock accepts hulls ≤ its size; docks = max simultaneous grounded visitors, reservable; **mints colonizer accessories — first per world free, rest basics-priced (§6/§12)** |
 | workshop | T1 | — | repair 5%/h ×1/2/4; L2+: crafts accessories (terraform core retired 2026-07-24 → colonizer at spaceport) |
 | market | T1 | — (L2+: Mercantile) | **trade slots = level (1/2/3)**; L1 fixed-rate; L2 AMM pools + auctions; L3 **LP fee 25→20 bp** |
-| residential | T1 | (L2+: Civic) | popCap **+15 pp/level, additive** (+45% at L3); UI must project the E(u) trough before build |
+| residential | T1 | (L2+: Civic) | births **0.12 / 0.18 / 0.24** per active and day (§3.2-v2 c). Capacity depends on size and quality alone |
 | lab | T2 | — | medicines 10/20/40 batches/day |
 | obs_station | T2 | — | ground OBS umbrella radius 5/8/12 pc |
 | shipyard | T2 | — (L3: Industrialist) | L1 builds S+M hulls; L2 bulk M (−25% cost); L3 builds L hulls |
