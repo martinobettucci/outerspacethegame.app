@@ -613,3 +613,46 @@ O1.37. 126 recordings, 252 files, prompts and cuts in AUDIO_TAKES.md.
 - New speech sits between −19.6 and −18.5 LUFS with peaks under −4.8 dBTP.
   `scripts/checkAudio.mjs` decodes the whole catalogue and fails on a missing
   pair, a duplicate, a clipped sample or an incomplete family.
+
+### 11.1. Listening on the bridge
+
+After the development career has been prepared, use only game controls.
+Run `proof/earMarket.play.ts` with the freight history and
+`proof/relay.play.ts` with the gate history. Music and ambience are each
+set to zero with the mixer. Capture only the receiving Chromium stream
+with the local monitor in `proof/studio.ts`. Preserve the recording
+directory until the offline check has run. From `game/` run
+`packages/server/node_modules/.bin/tsx scripts/measureExchange.ts`
+with the two `signal/` directories as arguments. Decoding the complete
+catalogue separately takes `node scripts/checkAudio.mjs`.
+
+The verifier compares recorded windows and the original Ogg sources at
+8 kHz mono. Estimate the time offset, playback rate and gain before
+scoring normalized waveform correlation. A score of 0.70 is the floor
+and the lead over another family must be at least 0.16. Correlation is
+not a probability. A passing response in the network log or a rise in
+level alone cannot identify a take. Compare the mechanical selection on
+its own and with the voice. Reject recognizable radio leakage with Order
+reply off or a peak above −65 dBFS during quiet intervals.
+
+Measured on 24 December in two independent local games.
+
+| Event | Recording | Score | Best other family |
+| --- | --- | ---: | ---: |
+| Quotations | ticker-3 | 0.972 | 0.172 |
+| Order | teletype-1 | 0.998 | 0.400 |
+| Execution | bell-2 | 0.995 | 0.301 |
+| In hold | load-1 | 0.995 | 0.146 |
+| At destination | delivery-1 | 0.998 | 0.182 |
+| Elias Venn | elias-1 | 0.945 | 0.154 |
+| Sable Nine | sable-3 | 1.000 | 0.252 |
+| Iri Vaal | iri-2 | 1.000 | 0.122 |
+| Helm | personal-select-1 | 0.964 | 0.211 |
+| Reply off | mechanical selection cargo_s | 0.992 | 0.058 |
+| Reply on | cargo_s-select-1 | 0.980 | 0.294 |
+| Water loaded | cargo_s-accept-3 | 0.944 | 0.230 |
+
+The five Exchange rates ranged from 0.98582 to 1.02617. All six
+spoken lines were at 1.00000. Both idle checks and the muted television
+read the meter floor. These are measurements of those actions and
+variants. The file and unit checks cover the remaining takes.

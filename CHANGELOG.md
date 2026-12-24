@@ -2,6 +2,10 @@
 
 ## [Non publié]
 
+- **Contrôle du son** · La vérification des prises en jeu distingue les
+  voix, la sélection mécanique et les cinq signaux de la Bourse. Elle
+  détecte aussi une réplique qui passerait malgré la coupure du son.
+
 - **Bourse galactique** · Le canal 4 compare les montants nets après
   frais et explique les refus avant signature. Réglez la part du dépôt
   que vous engagez à distance, jusqu’à 50 %. Une nouvelle livraison

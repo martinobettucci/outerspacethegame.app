@@ -199,7 +199,7 @@ and W/R rows remain the inventory for individual mechanics.
 - [~] O6.31 · Stations loaded on demand, login page under 100 kB of compressed script, colony sea drawn before its floor. DAT §14.30. Unit proof and before and after captures. The full browser campaign is still to run.
 
 <a id="O1-37"></a>
-- [~] O1.37 · Spoken replies, station idents and Exchange sounds. AUDIO_PLAN §11, AUDIO_TAKES. Unit and decoding proof. Exchange triggers come with channel 4 (O3.2d), then a played listening pass.
+- [x] O1.37 · Spoken replies, station idents and Exchange sounds. AUDIO_PLAN §§11–11.1, AUDIO_TAKES. Catalogue decoded. Played the three stations, the helm, a cargo selection with and without speech, an order and five Exchange cues. Measured each source in Chromium.
 
 <a id="O2-25"></a>
 - [ ] O2.25 · A new course in flight. FLIGHT §20, DESIGN_GUIDE §9.1.

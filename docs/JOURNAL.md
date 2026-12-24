@@ -8438,3 +8438,24 @@ tests unitaires, 74 de configuration et construction locale réussis.
 53 rejoués à ×3600. Les avertissements de rendu statique de React et de
 taille de certains lots de scripts demeurent. Le contrôle audio isolé est
 distinct du parcours silencieux et relève de O1.37.
+
+### 2026-12-24 · O1.37 · La voix, le bruit du sélecteur et le silence
+
+J’ai enregistré uniquement la sortie de Chromium sur le récepteur
+isolé. Dans la partie freight_7 à ×4200, deux comptes ont exécuté
+l’échange et assuré les deux transports. Dans gate_44 à ×1, les
+trois présentateurs donnent leur indicatif. Le son local de la
+télévision reste coupé après reconnexion. L’interrupteur des réponses
+laisse entendre la mécanique de First hauler. Une fois la voix
+réactivée, l’équipage confirme l’embarquement d’une tonne d’eau.
+Ces deux essais passent au clavier et à la souris.
+
+Claude Opus 5.6 en effort élevé a écrit un comparateur de formes d’onde
+et ses tests dans un dossier réservé. J’ai intégré cette mesure hors
+jeu, confronté chaque prise aux autres familles, puis vérifié le
+contrôle silencieux et la sélection seule. Résultats détaillés dans
+AUDIO_PLAN §11.1. Les douze correspondances vont de 0,944 à 1,000.
+Les six répliques gardent leur vitesse. Le décodage des 462 fichiers
+ne relève aucune erreur. Vérification des types et 307 tests audio
+réussis. Cette écoute ciblée ne parcourt pas chaque variante de chaque
+unité. Les extraits et les flux bruts restent locaux.
