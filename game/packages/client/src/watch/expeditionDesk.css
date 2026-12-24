@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-7 | docs/BACKLOG.md#O4-8 | docs/COMBAT.md §18 | docs/SCHEMA.md §094 | docs/DAT.md §14.41 | docs/DESIGN_SYSTEM_APP.md §14.64 | docs/MANUAL_PLAN.md §10.41 */
 /** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
 /** @spec docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
 /** @spec docs/BACKLOG.md#O2-33 | docs/FLIGHT.md §25 | docs/COMBAT.md §§14–15 | docs/SCHEMA.md §092 | docs/DAT.md §14.38 | docs/DESIGN_SYSTEM_APP.md §14.62 | docs/MANUAL_PLAN.md §10.39 */
@@ -431,11 +432,95 @@
   color: var(--warm);
   font-family: var(--font-mono);
 }
-.wing-paper input[type='range'] {
-  width: 100%;
-  min-height: 30px;
-  accent-color: var(--warm);
-  cursor: ew-resize;
+.wing-orders .hw-range.hw-horizontal {
+  height: 38px;
+  margin-block: 3px 1px;
+}
+.wing-bearing {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  flex: none;
+  padding: 4px 11px;
+  border: 1px solid #2e6364;
+  border-radius: 4px;
+  background:
+    repeating-linear-gradient(#0a211f2e 0 1px, #0003 1px 3px),
+    radial-gradient(ellipse at 10% 70%, #102d2c, #030e12 72%);
+  color: var(--phosphor);
+  box-shadow: inset 0 2px 6px #000b;
+}
+.wing-bearing > svg {
+  flex: none;
+}
+.wing-bearing > svg[viewBox='-35 -35 70 70'] {
+  width: 62px;
+  height: 62px;
+  filter: drop-shadow(0 0 3px #4cd8a62a);
+}
+.wing-bearing > div {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  gap: 3px 10px;
+  flex: 1;
+  font: 500 12px/1.35 var(--font-mono);
+}
+.wing-bearing small {
+  grid-column: 1/-1;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  font-size: 10px;
+}
+.wing-bearing strong {
+  overflow-wrap: anywhere;
+  line-height: 1.3;
+}
+.wing-bearing span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  justify-content: flex-end;
+  color: #d9fdf6;
+}
+.wing-bearing[data-close='true'] {
+  border-color: #b6804c;
+}
+.wing-bearing[data-close='true'] span {
+  color: #ffbd76;
+}
+@keyframes wing-radar-pass {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wing-bearing[data-still='false'] .wing-beam {
+    animation: wing-radar-pass 4.5s linear infinite;
+    transform-origin: 50% 50%;
+  }
+}
+@media (max-height: 790px) {
+  .wing-bearing > svg[viewBox='-35 -35 70 70'] {
+    width: 49px;
+    height: 49px;
+  }
+  .wing-core:has(.wing-bearing) .wing-line {
+    max-height: 23%;
+  }
+}
+@media (max-width: 1240px) {
+  .wing-bearing > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .wing-bearing span {
+    justify-content: flex-start;
+  }
+  .wing-bearing > div {
+    gap: 0;
+  }
 }
 .wing-switches,
 .wing-point {

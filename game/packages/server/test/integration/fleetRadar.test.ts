@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O4-7 | docs/BACKLOG.md#O4-8 | docs/COMBAT.md §18 | docs/SCHEMA.md §094 | docs/DAT.md §14.41 | docs/DESIGN_SYSTEM_APP.md §14.64 | docs/MANUAL_PLAN.md §10.41 */
 /** @verifies docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
 import { threatHistory, trackedContact } from '../../src/services/fleetRadar.js';
 import { BASE_SKY_PC, SHIP_SCAN_PC } from '../../src/services/world.js';
@@ -58,7 +59,10 @@ describe('Personal hostility stops at the last radar, history survives', () => {
     });
     expect(await trackedContact(pool, b, report[0]!.id, s.now + 1)).toBeNull();
     await s.ship(b, 'Reserve', { dx: 1 });
-    expect((await picture(b)).contacts.find((v) => v.id === cannon)?.hostile).toEqual(hostile.hostile);
+    const reacquired = (await picture(b)).contacts.find((v) => v.id === cannon)?.hostile;
+    const { radar, ...memory } = hostile.hostile!;
+    expect(radar?.ship?.name).toBe('Dawn');
+    expect(reacquired).toMatchObject({ ...memory, radar: { planet: false, ship: { name: 'Reserve' } } });
   });
   it('hands off beyond the planet to a moving combat ship and breaks contact one step outside its range', async () => {
     const { s, b, cannon, victim, picture, point, attack } = await scene();
@@ -76,15 +80,24 @@ describe('Personal hostility stops at the last radar, history survives', () => {
     expect(await trackedContact(pool, b, sighting.sightingId, s.now)).toBeTruthy();
     await point(cannon, cross + SHIP_SCAN_PC);
     const seen = (await picture(b, s.now + 4000)).contacts.find((v) => v.id === cannon)!;
-    expect(seen.hostile).toEqual(sighting);
+    const { radar, ...memory } = sighting;
+    expect(radar?.planet).toBe(true);
+    expect(seen.hostile).toMatchObject({
+      ...memory,
+      radar: {
+        planet: false,
+        ship: { name: 'Swift', dx: SHIP_SCAN_PC, dy: 0, margin: 0, radius: SHIP_SCAN_PC },
+      },
+    });
     expect(seen.tier).toBe(0);
     for (const field of ['heading', 'destination', 'manifest']) expect(seen).not.toHaveProperty(field);
     await point(cannon, cross + SHIP_SCAN_PC + 0.01);
     expect(await trackedContact(pool, b, sighting.sightingId, s.now + 4000)).toBeNull();
     expect((await picture(b, s.now + 4000)).contacts.find((v) => v.id === cannon)).toBeUndefined();
-    expect((await picture(b, s.now + 4010)).contacts.find((v) => v.id === cannon)?.hostile).toEqual(
-      sighting,
-    );
+    expect((await picture(b, s.now + 4010)).contacts.find((v) => v.id === cannon)?.hostile).toMatchObject({
+      ...memory,
+      radar: { planet: false, ship: { name: 'Swift' } },
+    });
   });
   it('keeps the original call sign on rename and cuts a sale or capture permanently even after resale', async () => {
     const { s, a, b, other, cannon, picture, attack } = await scene();

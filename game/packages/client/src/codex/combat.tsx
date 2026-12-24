@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-7 | docs/BACKLOG.md#O4-8 | docs/COMBAT.md §18 | docs/SCHEMA.md §094 | docs/DAT.md §14.41 | docs/DESIGN_SYSTEM_APP.md §14.64 | docs/MANUAL_PLAN.md §10.41 */
 /** @spec docs/BACKLOG.md#O4-6 | docs/COMBAT.md §16 | docs/SCHEMA.md §093 | docs/DAT.md §14.39 | docs/DESIGN_SYSTEM_APP.md §14.63 | docs/MANUAL_PLAN.md §10.40 */
 /** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
 /** @spec docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
@@ -113,8 +114,13 @@ export function ExpeditionOrders() {
         </p>
         <p>
           {fr
-            ? 'Pour renoncer en vol, choisissez Arrêter après cette étape dans Signaux. Le dernier trajet engagé reste payé. La flotte termine cette étape sans poursuivre.'
-            : 'To call off a hunt in flight, choose Stop after this leg in Signals. The current leg stays paid. The fleet completes that leg without pursuing.'}
+            ? 'La marge radar indique combien de parsecs séparent le contact de la limite du radar embarqué affiché. Si plusieurs coques le voient, le poste indique celle qui conserve le plus de marge. Le point ambré est l’écho vu par cette coque. La mention « Planète et vaisseau » indique un second moyen de détection. Pour affiner la poursuite et la réserve, faites glisser les curseurs ou utilisez les flèches.'
+            : 'Radar margin is the distance in parsecs from the contact to the edge of the indicated ship’s radar. If several ships detect the contact, the one with the largest margin is shown. The amber mark is its measured echo. Planet and ship means that a planetary scanner also sees it. Drag the sliders or use the arrow keys to fine-tune distance and fuel.'}
+        </p>
+        <p>
+          {fr
+            ? 'Pour renoncer en vol, choisissez Arrêter après cette étape dans Signaux. Le dernier trajet engagé reste payé. La flotte termine cette étape sans poursuivre. Si la chasse aboutit, Suivre le combat affiche la bataille tant que vous y participez.'
+            : 'To call off a hunt in flight, choose Stop after this leg in Signals. The current leg stays paid. The fleet completes that leg without pursuing. After a successful hunt, Follow battle shows the engagement while you participate.'}
         </p>
       </div>
     </details>

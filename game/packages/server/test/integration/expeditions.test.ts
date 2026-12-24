@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O4-7 | docs/BACKLOG.md#O4-8 | docs/COMBAT.md §18 | docs/SCHEMA.md §094 | docs/DAT.md §14.41 | docs/DESIGN_SYSTEM_APP.md §14.64 | docs/MANUAL_PLAN.md §10.41 */
 /** @verifies docs/BACKLOG.md#O4-6 | docs/COMBAT.md §16 | docs/SCHEMA.md §093 | docs/DAT.md §14.39 | docs/DESIGN_SYSTEM_APP.md §14.63 | docs/MANUAL_PLAN.md §10.40 */
 /** @verifies docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
 /** @spec docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
@@ -193,6 +194,13 @@ describe('Timed relief and a separate vengeance order', () => {
     expect(next.id).not.toBe(id);
     expect(next.ships).toEqual([reserve]);
     expect(next.contacts).toEqual([right]);
+    const receipt = async () =>
+      (await fleetDesk(pool, me, chase.arrivesAt)).missions.find((m) => m.id === chase.id)!;
+    expect(await receipt()).toMatchObject({ result: 'engaged', battleId: next.id });
+    expect((await missionLog(pool, me, [])).find((m) => m.id === chase.id)).not.toHaveProperty('battleId');
+    await pool.query('DELETE FROM combat_engagements WHERE id=$1', [next.id]);
+    expect(await receipt()).not.toHaveProperty('battleId');
+    expect((await log(chase.id))!.joined_engagement_id).toBeNull();
   });
 });
 async function prey() {
@@ -220,6 +228,8 @@ describe('Paid pursuit under the last scanner', () => {
       );
     const grant = (await share())!;
     await pool.query('UPDATE ships SET x=$2 WHERE id=$1', [right, s.x + 16]);
+    const source = (await combatBoard(pool, me, now)).contacts.find((c) => c.id === right)!;
+    expect(source.hostile?.radar).toEqual({ planet: true });
     const raid = await track();
     expect(raid.result).toBe('flying');
     const paid = (await read(scout))!.fuel;

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-7 | docs/BACKLOG.md#O4-8 | docs/COMBAT.md §18 | docs/SCHEMA.md §094 | docs/DAT.md §14.41 | docs/DESIGN_SYSTEM_APP.md §14.64 | docs/MANUAL_PLAN.md §10.41 */
 /** @spec docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
 import type pg from 'pg';
 import { combatDistance, shipScanPc, type ShipContact, type ThreatRecord, type Vec2 } from '@atg/shared';
@@ -6,7 +7,12 @@ import { hullPoint, hullRows, exposed, type Fighter } from './combatHulls.js';
 import type { ShipRow } from '../sim/shipDrain.js';
 import { combatMs, type CombatReader } from './combatRules.js';
 
-export type Scope = Vec2 & { radius: number; level: ShipContact['tier']; motion?: ShipRow };
+export type Scope = Vec2 & {
+  radius: number;
+  level: ShipContact['tier'];
+  motion?: ShipRow;
+  vessel?: { id: string; name: string };
+};
 
 /** A direct share of the planet is not a share of its telescope.
  * A local scanner never promotes a visitor to an L3 manifest. */
@@ -39,6 +45,7 @@ export async function instruments(c: CombatReader, playerId: string, nowMs: numb
     const level = probe && row.probe_level >= 2 ? 1 : 0;
     scopes.push({
       ...hullPoint(row, nowMs),
+      vessel: { id: row.id, name: row.name },
       level,
       ...((row.leader ?? row).status === 'transit' && { motion: row }),
       radius: probe
@@ -90,11 +97,51 @@ export async function witness(
   }
 }
 
+/** Choose a single owned scanner. The retained echo belongs to the current
+ * observation only, never to the historical incident. */
+export function radarCoverage(scopes: Scope[], position: Vec2) {
+  let orbital = false;
+  let best: {
+    sensor: string;
+    name: string;
+    dx: number;
+    dy: number;
+    radius: number;
+    margin: number;
+  } | null = null;
+  for (const eye of scopes) {
+    const distance = combatDistance(eye, position);
+    if (distance > eye.radius) continue;
+    if (!eye.vessel) {
+      orbital = true;
+      continue;
+    }
+    const margin = eye.radius - distance;
+    if (best && (margin < best.margin || (margin === best.margin && best.sensor <= eye.vessel.id)))
+      continue;
+    best = {
+      sensor: eye.vessel.id,
+      name: eye.vessel.name,
+      dx: position.x - eye.x,
+      dy: position.y - eye.y,
+      radius: eye.radius,
+      margin,
+    };
+  }
+  return {
+    planet: orbital,
+    ...(best && {
+      ship: { name: best.name, dx: best.dx, dy: best.dy, radius: best.radius, margin: best.margin },
+    }),
+  };
+}
+
 export async function paintHostiles(
   c: CombatReader,
   player: string,
   when: number,
   contacts: ShipContact[],
+  scopes: Scope[],
 ) {
   if (!contacts.length) return;
   const { rows } = await c.query(
@@ -110,6 +157,7 @@ export async function paintHostiles(
     if (record)
       ship.hostile = {
         sightingId: record.id,
+        radar: radarCoverage(scopes, ship),
         observedAt: combatMs(record.witnessed_at),
         victim: record.victim,
       };

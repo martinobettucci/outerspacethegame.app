@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-7 | docs/BACKLOG.md#O4-8 | docs/COMBAT.md §18 | docs/SCHEMA.md §094 | docs/DAT.md §14.41 | docs/DESIGN_SYSTEM_APP.md §14.64 | docs/MANUAL_PLAN.md §10.41 */
 /** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
 /** @spec docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
 /** @spec docs/BACKLOG.md#O2-33 | docs/FLIGHT.md §25 | docs/COMBAT.md §§14–15 | docs/SCHEMA.md §092 | docs/DAT.md §14.38 | docs/DESIGN_SYSTEM_APP.md §14.62 | docs/MANUAL_PLAN.md §10.39 */
@@ -23,6 +24,30 @@ async function fly(c: pg.PoolClient, owner: string, id: string, run: FlightRevie
   await commitFlights(c, owner, id, run);
   await enqueue(c, 'fleet_muster', new Date(run.plan.arrivals), { id, leg });
   if (run.draft.goal.kind === 'vengeance') await armTracking(c, id, run.when);
+}
+
+async function engageMarked(
+  c: pg.PoolClient,
+  owner: string,
+  id: string,
+  armed: string[],
+  target: string,
+  when: number,
+) {
+  await fireOnMarked(c, owner, armed, target, when);
+  // Bind the receipt under the same lock as the successful join. A future
+  // encounter with the same ship must never reopen this link.
+  const {
+    rows: [battle],
+  } = await c.query(
+    `
+    SELECT t.engagement_id FROM combat_participants t JOIN combat_participants f
+        ON t.engagement_id=f.engagement_id AND t.side<>f.side
+    JOIN ships s ON s.id=f.ship_id AND s.owner_id=$1
+    WHERE f.ship_id=ANY($2::uuid[]) AND t.ship_id=$3 LIMIT 1`,
+    [owner, armed, target],
+  );
+  await finishSortie(c, id, 'engaged', battle?.engagement_id);
 }
 
 export async function sendExpedition(
@@ -68,9 +93,8 @@ export async function sendExpedition(
       result = 'joined';
       await finishSortie(c, id, result);
     } else if (rally.target) {
-      await fireOnMarked(c, owner, armed, rally.target, when);
+      await engageMarked(c, owner, id, armed, rally.target, when);
       result = 'engaged';
-      await finishSortie(c, id, result);
     } else throw new CommandError('not_available', notices.fleetCheck);
     return { id, result, arrivesAt: plan.arrivals };
   });
@@ -113,8 +137,7 @@ async function continueChase(c: pg.PoolClient, mission: pg.QueryResultRow, ids: 
   const draft: ExpeditionDraft = { wing: { solo: ids[0]! }, goal };
   const run = await assessFlight(c, owner, draft, when, { fleet, ships, rally }, true);
   if (run.plan.instant) {
-    await fireOnMarked(c, owner, run.armed, rally.target!, when);
-    await finishSortie(c, id, 'engaged');
+    await engageMarked(c, owner, id, run.armed, rally.target!, when);
     return;
   }
   if (run.plan.distance > mission.remaining_pc + 1e-8) {

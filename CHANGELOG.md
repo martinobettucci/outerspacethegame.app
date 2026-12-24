@@ -2,6 +2,12 @@
 
 ## [Non publié]
 
+- **Radar de poursuite** · L’écran des flottes indique quel vaisseau
+  suit l’agresseur, combien de parsecs le séparent du bord de détection
+  et si une planète le voit aussi. La chasse peut s’arrêter tandis que
+  la dernière étape se termine. Depuis Signaux, reprenez le combat
+  engagé par votre ordre de vengeance.
+
 - **Flottes et expéditions** · Nommez une formation, choisissez son
   vaisseau amiral et vérifiez le coût du voyage pour chaque membre.
   Un vaisseau seul peut partir directement. Dans Défense, envoyez un

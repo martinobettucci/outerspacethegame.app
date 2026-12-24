@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-7 | docs/BACKLOG.md#O4-8 | docs/COMBAT.md §18 | docs/SCHEMA.md §094 | docs/DAT.md §14.41 | docs/DESIGN_SYSTEM_APP.md §14.64 | docs/MANUAL_PLAN.md §10.41 */
 /** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
 /** @spec docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
 /** @spec docs/BACKLOG.md#O2-33 | docs/FLIGHT.md §25 | docs/COMBAT.md §§14–15 | docs/SCHEMA.md §092 | docs/DAT.md §14.38 | docs/DESIGN_SYSTEM_APP.md §14.62 | docs/MANUAL_PLAN.md §10.39 */
@@ -32,6 +33,8 @@ import type {
   SortieSignal,
 } from '@atg/shared';
 import { api, call, type GalaxyBody, type ShipView } from '../api';
+import { Analog } from '../components/Hardware';
+import { HunterScope } from './HunterScope';
 import { useAppState } from '../state';
 import { useGameClock } from '../hooks/useGameClock';
 import { useReducedMotion } from '../access/useReducedMotion';
@@ -92,7 +95,7 @@ export function ExpeditionDesk({ lang, ships, initial, battle, sighting, error, 
   const [ticket, seal] = useState<Packet>();
   const [busy, working] = useState(false);
   const [offline, fail] = useState(false);
-  const [feedback, advise] = useState<{ bad: boolean; text: string }>();
+  const [feedback, advise] = useState<{ bad: boolean; text: string; receipt?: string }>();
   const [filter, search] = useState('');
   const [still, hold] = useState(false);
   const entering = useRef(false),
@@ -146,6 +149,7 @@ export function ExpeditionDesk({ lang, ships, initial, battle, sighting, error, 
   }, [viewer, revision]);
   const desk = data ?? empty;
   const { wings, battles, contacts } = desk;
+  const receipt = feedback?.receipt ? desk.missions.find((m) => m.id === feedback.receipt) : undefined;
   const available = ships.filter(independent);
   const free = available.filter((s) => !wings.some((f) => f.members.includes(s.id)));
   const preferred =
@@ -260,7 +264,8 @@ export function ExpeditionDesk({ lang, ships, initial, battle, sighting, error, 
       }
       if (order.action === 'send' || order.action === 'stop') {
         viewTab('log');
-        advise({ text: outcome((reply as { result: SortieSignal }).result, lang), bad: false });
+        const sent = reply as { id: string; result: SortieSignal };
+        advise({ text: outcome(sent.result, lang), receipt: sent.id, bad: false });
       } else {
         select(order.action === 'organize' ? (reply as CommandFleet).id : (members[0]?.id ?? ''));
         advise({
@@ -495,6 +500,9 @@ export function ExpeditionDesk({ lang, ships, initial, battle, sighting, error, 
               </div>
             )}
           </div>
+          {goal === 'vengeance' && deskOK && live?.hostile?.radar && tab !== 'organize' && (
+            <HunterScope fix={live.hostile.radar} fr={fr} still={still || reduced} />
+          )}
           <div className="wing-focus">
             {inspected && (
               <>
@@ -565,7 +573,7 @@ export function ExpeditionDesk({ lang, ships, initial, battle, sighting, error, 
               role={feedback.bad ? 'alert' : 'status'}
               data-error={feedback.bad}
             >
-              {feedback.text}
+              {receipt ? outcome(receipt.result, lang) : feedback.text}
             </div>
           )}
           <div className="wing-paper" ref={panel}>
@@ -747,7 +755,7 @@ export function ExpeditionDesk({ lang, ships, initial, battle, sighting, error, 
                         ))}
                       </select>
                     </label>
-                    {live ? (
+                    {live && deskOK ? (
                       <div className="wing-alarm">
                         <strong>
                           <ShieldAlert size={15} />
@@ -770,26 +778,26 @@ export function ExpeditionDesk({ lang, ships, initial, battle, sighting, error, 
                     <label>
                       {t('Extra pursuit range', 'Distance de poursuite supplémentaire')}{' '}
                       <strong>{limit} pc</strong>
-                      <input
-                        type="range"
-                        min={0}
+                      <Analog
+                        kind="horizontal"
                         max={250}
-                        step={1}
                         value={limit}
-                        aria-label={t('Additional parsecs', 'Parsecs supplémentaires')}
-                        onChange={(e) => cap(Number(e.target.value))}
+                        disabled={busy}
+                        name={t('Additional parsecs', 'Parsecs supplémentaires')}
+                        formatted={limit + ' pc'}
+                        onValue={cap}
                       />
                     </label>
                     <label>
                       {t('Keep per ship', 'Réserve par coque')} <strong>{reserve} u</strong>
-                      <input
-                        type="range"
-                        min={0}
+                      <Analog
+                        kind="horizontal"
                         max={100}
-                        step={1}
                         value={reserve}
-                        aria-label={t('Fuel reserve', 'Réserve de carburant')}
-                        onChange={(e) => floor(Number(e.target.value))}
+                        disabled={busy}
+                        name={t('Fuel reserve', 'Réserve de carburant')}
+                        formatted={reserve + ' ' + t('fuel units', 'unités de carburant')}
+                        onValue={floor}
                       />
                     </label>
                     <p>

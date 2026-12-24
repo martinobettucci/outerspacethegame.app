@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-7 | docs/BACKLOG.md#O4-8 | docs/COMBAT.md §18 | docs/SCHEMA.md §094 | docs/DAT.md §14.41 | docs/DESIGN_SYSTEM_APP.md §14.64 | docs/MANUAL_PLAN.md §10.41 */
 /** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
 /** @spec docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
 import type pg from 'pg';
@@ -123,9 +124,13 @@ export async function dissolveFleet(pool: pg.Pool, player: string, group: FleetR
   });
 }
 
-export async function missionLog(c: CombatReader, player: string): Promise<SortieLog[]> {
+export async function missionLog(
+  c: CombatReader,
+  player: string,
+  active: string[] = [],
+): Promise<SortieLog[]> {
   const { rows } = await c.query(
-    `SELECT id,name,kind,battle_id,started_at,due_at,leg,outcome FROM fleet_expeditions
+    `SELECT id,name,kind,coalesce(battle_id,joined_engagement_id) AS battle_id,started_at,due_at,leg,outcome FROM fleet_expeditions
   WHERE owner_id=$1 ORDER BY (outcome='flying') DESC,started_at DESC,id LIMIT 80`,
     [player],
   );
@@ -137,7 +142,7 @@ export async function missionLog(c: CombatReader, player: string): Promise<Sorti
     dueAt: combatMs(r.due_at),
     leg: r.leg,
     result: r.outcome,
-    ...(r.battle_id && { battleId: r.battle_id }),
+    ...(r.battle_id && active.includes(r.battle_id) && { battleId: r.battle_id }),
   }));
 }
 export async function fleetDesk(c: CombatReader, player: string, now = Date.now()): Promise<FleetDesk> {
@@ -147,6 +152,10 @@ export async function fleetDesk(c: CombatReader, player: string, now = Date.now(
     battles: battles ?? [],
     contacts: contacts.filter((t) => t.hostile),
     records: await threatHistory(c, player, now, contacts),
-    missions: await missionLog(c, player),
+    missions: await missionLog(
+      c,
+      player,
+      battles?.map((b) => b.id),
+    ),
   };
 }

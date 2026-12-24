@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-35 | docs/COMBAT.md §§15–17 | docs/FLIGHT.md §§23–25 | docs/DAT.md §14.40 */
 /** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
 /** @spec docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
 /** @spec docs/BACKLOG.md#O2-33 | docs/FLIGHT.md §25 | docs/COMBAT.md §§14–15 | docs/SCHEMA.md §092 | docs/DAT.md §14.38 | docs/DESIGN_SYSTEM_APP.md §14.62 | docs/MANUAL_PLAN.md §10.39 */
@@ -15,7 +16,7 @@ import { beginLocalCareer, Settlement, careers, type IndustryHost, LOCAL_CAREER_
 
 /** Each captain yields at the next decision. Advance the shared queue to
  * the earliest such deadline before resuming just that captain. */
-async function dualCareer(pool:pg.Pool,end:number) {
+export async function dualCareer(pool:pg.Pool,end:number) {
   const local=await beginLocalCareer(pool,careers.combat,end,345,'returning-local');
   const visitor=await registerPlayer(pool,{
     email:careers.flight.email,displayName:careers.flight.displayName,politics:careers.flight.politics,
