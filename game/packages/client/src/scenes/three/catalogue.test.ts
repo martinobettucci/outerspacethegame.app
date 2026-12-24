@@ -11,6 +11,7 @@ import {
   ALL_RESOURCE_IDS,
   UNITS,
 } from '@atg/shared';
+import { buildVessel } from './vessels';
 import { modelCatalogue } from './catalogue';
 import { buildStructure, buildUnit } from './colonyModels';
 import { disposeTree } from './atelier';
@@ -135,5 +136,52 @@ describe('Three-dimensional artwork', () => {
           disposeTree(actor);
         }
       }
+  });
+});
+
+describe('Workshop finishes', () => {
+  it('batches matched surfaces on the working models with finite texture coordinates', () => {
+    const catalogue = modelCatalogue();
+    const expected = {
+      'hull-cargo_s': ['freight-steel', 'heat-shield'],
+      'hull-cargo_m': ['freight-steel'],
+      'hull-cargo_l': ['freight-steel', 'habitat-ceramic'],
+      'hull-civil_m': ['habitat-ceramic'],
+      'hull-combat_l': ['combat-armour', 'heat-shield'],
+      'building-residential-3': ['habitat-ceramic'],
+      'building-military_district-3': ['combat-armour'],
+      'building-spaceport-3': ['pad-concrete'],
+      'building-probe_pad-2': ['pad-concrete'],
+      'building-warehouse-3': ['freight-steel'],
+      'unit-tank_ground-3': ['combat-armour'],
+    };
+    for (const [key, finishes] of Object.entries(expected)) {
+      const root = catalogue.get(key)!();
+      try {
+        const seen = new Set<string>();
+        root.traverse((part) => {
+          if (!(part instanceof Mesh) || !finishes.includes(part.userData.skin)) return;
+          const uv = part.geometry.getAttribute('uv');
+          expect(uv.count, key).toBe(part.geometry.getAttribute('position').count);
+          expect(uv.array.every(Number.isFinite), key).toBe(true);
+          expect(part.parent!.children.filter((o) => o.userData.skin === part.userData.skin)).toHaveLength(1);
+          seen.add(part.userData.skin);
+        });
+        expect([...seen].sort(), key).toEqual([...finishes].sort());
+      } finally {
+        disposeTree(root);
+      }
+    }
+  });
+
+  it('keeps the small chart models independent of close-up maps', () => {
+    const chart = buildVessel({ hullCategory: 'cargo', hullSize: 'l' }, false);
+    try {
+      chart.traverse((part) => {
+        if (part instanceof Mesh) expect(part.userData.skin).toBeUndefined();
+      });
+    } finally {
+      disposeTree(chart);
+    }
   });
 });

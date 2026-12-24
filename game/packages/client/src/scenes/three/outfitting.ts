@@ -1,7 +1,7 @@
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 import * as T from 'three';
 import { ALL_GEAR_KEYS, GEAR } from '@atg/shared';
-import { Atelier, paint as p, seedOf, type XYZ } from './atelier';
+import { Atelier, coat, paint as p, seedOf, type XYZ } from './atelier';
 import type { HullAppearance } from './vessels';
 
 const paired = [-1, 1];
@@ -42,7 +42,7 @@ export function addFittings(root: T.Group, ship: HullAppearance, fine: boolean) 
         for (const s of paired)
           for (let i = 0; i < l + 1; i++) {
             const [x, y, z] = deck(0.529 + i * 0.256, s * (0.314 - 0.025 * i));
-            a.hull(c, [
+            a.hull(coat.armour(c), [
               [x - 0.134, y - 0.012, 0.079, 0.114, z],
               [x + 0.059, y, 0.075, 0.123, z],
               [x + 0.152, y - 0.02, 0.041, 0.087, z],
@@ -75,7 +75,7 @@ export function addFittings(root: T.Group, ship: HullAppearance, fine: boolean) 
         for (const s of paired) {
           const [x, y, z] = deck(0.162, s * 0.541);
           a.drum(p.slate, [x, y, z], 0.172, 0.163, 0.125, 12);
-          a.box(c, [x, y + 0.096, z], [0.292, 0.176, 0.28]);
+          a.box(coat.armour(c), [x, y + 0.096, z], [0.292, 0.176, 0.28]);
           for (let j = 0; j < l; j++) {
             const zz = z + 0.071 * (j - (l - 1) * 0.5);
             a.beam(p.steel, [x, y + 0.097, zz], [x + 0.697, y + 0.199, zz], 0.034, 0.026);
@@ -186,7 +186,9 @@ export function addFittings(root: T.Group, ship: HullAppearance, fine: boolean) 
     } else if (gear.slot === 'armor' || base.includes('netting')) {
       for (let j = 0; j < 4; j++)
         a.box(
-          j % 2 ? p.steel : accent,
+          base === 'flare_dampers' ? coat.refractory(j % 2 ? p.steel : p.frost)
+            : gear.slot === 'armor' ? coat.armour(j % 2 ? p.steel : accent)
+            : j % 2 ? p.steel : accent,
           [x + (j - 1.5) * 0.069, y + 0.106, z],
           [0.057, 0.128, 0.234],
           [0, 0, -0.21],

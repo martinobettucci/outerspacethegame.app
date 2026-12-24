@@ -1,5 +1,5 @@
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
-import { paint, type Atelier as Kit, type XYZ as V } from '../atelier';
+import { coat, paint, type Atelier as Kit, type XYZ as V } from '../atelier';
 
 export function build(level: number, a: Kit): void {
   const C = paint;
@@ -30,7 +30,7 @@ export function build(level: number, a: Kit): void {
 
   // Launch table, hold-down clamps, core booster
   a.drum(C.carbon, [px, 0.108, pz], 0.145, 0.056, 0.135, 32);
-  a.drum(C.slate, [px, 0.143, pz], 0.13, 0.014, 0.13, 32);
+  a.drum(coat.concrete(C.frost), [px, 0.143, pz], 0.13, 0.014, 0.13, 32);
   a.drum(C.brass, [px, 0.1505, pz], 0.078, 0.003, 0.078, 32);
   a.drum(C.black, [px, 0.151, pz], 0.07, 0.004, 0.07, 32);
   for (let i = 0; i < 4; i++) {

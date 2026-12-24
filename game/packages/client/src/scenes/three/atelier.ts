@@ -1,7 +1,7 @@
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 import * as T from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { paintSurface, type Skin } from './surfaces';
+import { paintSurface, type Finish, type Skin } from './surfaces';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 export const paint = {
@@ -41,6 +41,22 @@ export function randomFrom(seed: number) {
   };
 }
 
+// Explicit material on a particular part. The tint remains available to
+// untextured chart models, and climate and assembly colours stay per vertex.
+type Coating = { color: number; skin: Finish; density?: number; phase?: number };
+type Paint = number | Coating;
+export const coat = {
+  armour: (color: number): Coating => ({ color, skin: 'combat-armour' }),
+  cladding: (color: number): Coating => ({ color, skin: 'habitat-ceramic' }),
+  refractory: (color: number): Coating => ({ color, skin: 'heat-shield' }),
+  concrete: (color: number): Coating => ({ color, skin: 'pad-concrete' }),
+  // Five pressed crests per repeat. Lock one crest to a modelled rib.
+  freight(color: number, rib: number, pitch: number): Coating {
+    const density = 1 / (5 * pitch);
+    return { color, skin: 'freight-steel', density, phase: 0.1 - rib * density };
+  },
+};
+
 function surface(color: number, lit: boolean): Skin {
   if (lit) return 'lamp';
   switch (color) {
@@ -61,7 +77,7 @@ function surface(color: number, lit: boolean): Skin {
 
 /** Box projection chooses a plane per triangle in the object's local frame.
  * This keeps physical panel size fixed across sweeps, chamfers and caps. */
-function projectMetal(g: T.BufferGeometry, density: number) {
+function projectMetal(g: T.BufferGeometry, density: number, phase = 0.143) {
   const pos = g.getAttribute('position'),
     norm = g.getAttribute('normal');
   const uv = new Float32Array(pos.count * 2);
@@ -72,7 +88,7 @@ function projectMetal(g: T.BufferGeometry, density: number) {
     for (let j = i; j < i + 3; j++) {
       const u = x >= y && x >= z ? pos.getZ(j) : pos.getX(j);
       const v = y > x && y >= z ? pos.getZ(j) : pos.getY(j);
-      uv[2 * j] = 0.143 + u * density;
+      uv[2 * j] = phase + u * density;
       uv[2 * j + 1] = 0.347 + v * density;
     }
   }
@@ -89,17 +105,20 @@ export class Atelier {
   ) {}
   private part(
     geometry: T.BufferGeometry,
-    color: number,
+    tint: Paint,
     at: XYZ,
     rotation?: XYZ,
     lit = false,
     finish?: Skin,
+    lathe = false,
   ) {
+    const color = typeof tint === 'number' ? tint : tint.color;
+    const coating = this.sides >= 12 && !lit && typeof tint !== 'number' ? tint : undefined;
     const g = geometry.index ? geometry.toNonIndexed() : geometry;
     if (g !== geometry) geometry.dispose();
     if (rotation) g.applyMatrix4(new T.Matrix4().makeRotationFromEuler(new T.Euler(...rotation)));
     g.translate(...at);
-    g.deleteAttribute('uv');
+    if (!coating || !lathe) g.deleteAttribute('uv');
     if (!g.getAttribute('normal')) g.computeVertexNormals();
     const p = g.getAttribute('position');
     const rgb = new Float32Array(p.count * 3);
@@ -138,13 +157,16 @@ export class Atelier {
       }
     } else for (let i = 0; i < p.count; i++) c.toArray(rgb, i * 3);
     g.setAttribute('color', new T.BufferAttribute(rgb, 3));
-    const skin = finish ?? surface(color, lit);
+    // Cylindrical nozzle jackets retain their original circumference UVs.
+    // Other parts share the assembly frame, including neighbouring ribs.
+    if (coating && !lathe) projectMetal(g, coating.density ?? this.density, coating.phase);
+    const skin = coating?.skin ?? finish ?? surface(color, lit);
     const parts = this.batches.get(skin) ?? [];
     parts.push(g);
     this.batches.set(skin, parts);
     return this;
   }
-  box(c: number, at: XYZ, size: XYZ, rot?: XYZ, lit = false) {
+  box(c: Paint, at: XYZ, size: XYZ, rot?: XYZ, lit = false) {
     const short = Math.min(...size);
     const geometry =
       !lit && this.sides >= 14 && short > 0.023 && Math.max(...size) > 0.094
@@ -156,7 +178,7 @@ export class Atelier {
     return this.box(c, at, size, rot, true);
   }
   drum(
-    c: number,
+    c: Paint,
     at: XYZ,
     radius: number,
     height: number,
@@ -202,16 +224,24 @@ export class Atelier {
   ) {
     return this.part(new T.TorusGeometry(radius, tube, 6, this.sides * 2, arc), c, at, rot, lit);
   }
-  beam(c: number, from: XYZ, to: XYZ, radius: number, tip = radius, lit = false, sides = 6) {
+  beam(c: Paint, from: XYZ, to: XYZ, radius: number, tip = radius, lit = false, sides = 6) {
     const a = new T.Vector3(...from),
       b = new T.Vector3(...to);
     const delta = b.clone().sub(a);
     const g = new T.CylinderGeometry(tip, radius, delta.length(), sides);
+    if (typeof c !== 'number' && this.sides >= 12 && !lit && radius + tip > 0) {
+      // The unrolled wall makes a full turn. Preserve the aspect of the
+      // heat tiles even on a short lip. The two circular ends keep their UVs.
+      const uv = g.getAttribute('uv');
+      const repeat = delta.length() / (Math.PI * (radius + tip));
+      for (let i = 0; i < (sides + 1) * 2; i++)
+        uv.setY(i, 0.347 + uv.getY(i) * repeat);
+    }
     g.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), delta.normalize()));
-    return this.part(g, c, a.lerp(b, 0.5).toArray(), undefined, lit);
+    return this.part(g, c, a.lerp(b, 0.5).toArray(), undefined, lit, undefined, true);
   }
   /** Convex octagonal cross sections along X [x, centreY, halfHeight, halfBeam, offsetZ]. */
-  hull(c: number, sections: [number, number, number, number, number?][], lit = false) {
+  hull(c: Paint, sections: [number, number, number, number, number?][], lit = false) {
     const xyz: number[] = [];
     const spans = sections.map(([x, y, h, w, z = 0]) =>
       [
@@ -248,7 +278,7 @@ export class Atelier {
       const emissive = skin === 'lamp';
       if (!batch.length) return;
       const merged = mergeGeometries(batch);
-      if (!emissive && this.sides >= 12)
+      if (!emissive && this.sides >= 12 && !merged.hasAttribute('uv'))
         projectMetal(merged, this.density * (skin === 'service' ? 1.25 : 1));
       batch.forEach((g) => g.dispose());
       batch.length = 0;

@@ -1,5 +1,5 @@
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
-import { paint, type Atelier as Kit, type XYZ as V } from '../atelier';
+import { coat, paint, type Atelier as Kit, type XYZ as V } from '../atelier';
 
 export function build(level: number, a: Kit): void {
   const {
@@ -105,8 +105,8 @@ export function build(level: number, a: Kit): void {
     sn = Math.sin(slope),
     pitch: V = [0, 0, slope];
   for (const x of [-0.35, -0.17, 0.01]) {
-    a.box(slate, [x, 0.42, -0.29], [0.17, 0.11, 0.29], pitch);
-    a.box(pearl, [x - 0.058 * sn, 0.42 + 0.058 * cs, -0.29], [0.15, 0.01, 0.27], pitch);
+    a.box(coat.armour(slate), [x, 0.42, -0.29], [0.17, 0.11, 0.29], pitch);
+    a.box(coat.armour(pearl), [x - 0.058 * sn, 0.42 + 0.058 * cs, -0.29], [0.15, 0.01, 0.27], pitch);
     a.lamp(amber, [x + 0.086 * cs, 0.42 + 0.086 * sn, -0.29], [0.008, 0.075, 0.26], pitch);
     for (const k of [-0.045, 0.045])
       a.box(joint, [x + 0.089 * cs, 0.42 + 0.089 * sn, -0.29 + k], [0.01, 0.1, 0.01], pitch);
@@ -116,7 +116,7 @@ export function build(level: number, a: Kit): void {
   }
   for (let i = 0; i < 4; i++) {
     const x = -0.44 + i * 0.18;
-    a.box(pearl, [x, 0.265, -0.13], [0.035, 0.23, 0.04]);
+    a.box(coat.armour(pearl), [x, 0.265, -0.13], [0.035, 0.23, 0.04]);
     a.box(brass, [x < -0.4 ? -0.438 : x, 0.125, -0.13], [0.042, 0.05, 0.048]);
   }
 
@@ -195,7 +195,7 @@ export function build(level: number, a: Kit): void {
     a.drum(steel, [0.42, 0.87, -0.42], 0.025, 0.03, 0.031, 16);
     a.beam(frost, [0.31, 0.44, -0.3], [0.42, 0.5, -0.42], 0.016);
     for (const th of [0.285, 0.785, 1.285])
-      a.box(pearl, radial(0.138, 0.165, th), [0.055, 0.05, 0.014], [0, th, 0]);
+      a.box(coat.refractory(frost), radial(0.138, 0.165, th), [0.055, 0.05, 0.014], [0, th, 0]);
     a.beam(terra, [-0.41, 0.59, -0.03], [0.41, 0.59, -0.03], 0.01);
     a.beam(steel, [-0.2, 0.4, -0.42], [-0.2, 0.88, -0.42], 0.007, 0.003);
     a.lamp(red, [-0.2, 0.888, -0.42], [0.012, 0.014, 0.012]);

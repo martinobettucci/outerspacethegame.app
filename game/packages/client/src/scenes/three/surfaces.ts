@@ -7,9 +7,24 @@ import * as T from 'three';
  * relief and specular response share texel coordinates and a lifetime.
  * Surface data stays local to the renderer. No remote maps or analytics.
  */
-export type Skin = 'ceramic' | 'service' | 'alloy' | 'glass' | 'mineral' | 'lamp';
+// These six finishes are already registered. Gain is linear and multiplies
+// the local model tint. Slope is the bake scale for a missing normal.
+const finishes = {
+  'freight-steel':   { gain: 2.02, metal: 0.82, rough: 0.52, normal: 0.90, slope: 7.65 },
+  'habitat-ceramic': { gain: 1.12, metal: 0.04, rough: 0.36, normal: 0.82, slope: 2.10 },
+  'heat-shield':     { gain: 9.40, metal: 0.74, rough: 0.43, normal: 0.93, slope: 2.00 },
+  'pad-concrete':    { gain: 1.48, metal: 0.02, rough: 0.78, normal: 0.98, slope: 2.15 },
+  'combat-armour':   { gain: 6.30, metal: 0.86, rough: 0.47, normal: 0.92, slope: 2.80 },
+  'road-asphalt':    { gain: 11.6, metal: 0.02, rough: 0.85, normal: 0.71, slope: 1.38 },
+} as const;
+export type Finish = keyof typeof finishes;
+export type Skin = 'ceramic' | 'service' | 'alloy' | 'glass' | 'mineral' | 'lamp' | Finish;
 const maps = ['plating', 'service-panels', 'brushed-metal'] as const;
-type Pattern = (typeof maps)[number] | 'cliff-basalt';
+type Pattern = (typeof maps)[number] | 'cliff-basalt' | Finish;
+
+function isFinish(key: string): key is Finish {
+  return Object.hasOwn(finishes, key);
+}
 
 function tiling(tex: T.Texture, srgb = false) {
   tex.wrapS = tex.wrapT = T.RepeatWrapping;
@@ -23,7 +38,7 @@ function tiling(tex: T.Texture, srgb = false) {
 }
 
 type Relief = { color: T.Texture; normal: T.Texture; orm: T.Texture };
-type Scan = Uint8ClampedArray;
+type Scan = ImageData['data'];
 
 /** Offsets on a 1024² sampling grid measured against colour edge gradients.
  * Red is +U. A scan can encode +V down despite requesting OpenGL. Correct
@@ -35,11 +50,55 @@ const registration = {
   'brushed-metal': { heightY: 0, normalY: -1, center: [127, 131], vertical: -1 },
 } as const;
 
+// Scoring, paint and absorbed oil have different optical and physical
+// depths. Keep the registered slopes intact. Height controls occlusion
+// and roughness, never the positions of hardpoints or articulated parts.
+function registered(data: Scan, n: number, kind: Finish, bump?: Scan, tangent?: Scan) {
+  const { rough, slope } = finishes[kind];
+  const relief = tangent
+    ? new Uint8Array(tangent.buffer, tangent.byteOffset, tangent.byteLength)
+    : new Uint8Array(n * n * 4);
+  const wear = new Uint8Array(n * n * 4);
+  const heights = bump ?? data;
+  for (let y = 0; y < n; y++) {
+    const row = y * n, prev = ((y + n - 1) % n) * n, next = ((y + 1) % n) * n;
+    for (let x = 0; x < n; x++) {
+      const k = 4 * (row + x);
+      const left = heights[4 * (row + ((x + n - 1) % n)) + 1]!;
+      const right = heights[4 * (row + ((x + 1) % n)) + 1]!;
+      const up = heights[4 * (prev + x) + 1]!, down = heights[4 * (next + x) + 1]!;
+      if (!tangent) {
+        const scale = (bump ? slope : 0.44) / 255;
+        const dx = (left - right) * scale, dy = (down - up) * scale;
+        const unit = 127 / Math.sqrt(1 + dx * dx + dy * dy);
+        relief[k] = Math.round(128 + dx * unit);
+        relief[k + 1] = Math.round(128 + dy * unit);
+        relief[k + 2] = Math.round(128 + unit);
+        relief[k + 3] = 255;
+      }
+      const h = bump ? bump[k + 1]! : 152;
+      const cavity = bump ? (left + right + up + down) / 4 - h : 0;
+      const r = data[k]!, g = data[k + 1]!, b = data[k + 2]!;
+      const exposed = kind === 'freight-steel' ? 1 - (r - b) / 148
+        : kind === 'combat-armour' ? (g - 100) / 58 : 1;
+      const metal = Math.max(0, Math.min(1, exposed));
+      const oil = kind === 'pad-concrete' ? Math.min(1, Math.max(0, (138 - g) / 55)) : 0;
+      const polish = kind === 'combat-armour' || kind === 'freight-steel' ? metal * 28 : 0;
+      wear[k] = 255 - Math.min(106, Math.max(0, cavity) * 3);
+      wear[k + 1] = Math.min(255, rough * 255 + (152 - h) * 0.15 + Math.abs(cavity) - polish - oil * 58);
+      wear[k + 2] = Math.round(76 + 179 * metal);
+      wear[k + 3] = 255;
+    }
+  }
+  return { relief, wear };
+}
+
 /** Merge an authored bump map and an authored tangent normal explicitly.
  * MeshStandardMaterial ignores bumpMap if a tangent normalMap is present.
  * The height scan also drives local cavity, reflectance and paint wear.
  * Missing scans fall back independently so low bandwidth still gives relief. */
 export function sampleMachining(data: Scan, n: number, kind: Pattern, bump?: Scan, tangent?: Scan) {
+  if (isFinish(kind)) return registered(data, n, kind, bump, tangent);
   const size = n * n,
     relief = new Uint8Array(size * 4),
     wear = new Uint8Array(size * 4);
@@ -117,10 +176,15 @@ async function loadRelief(kind: Pattern): Promise<Relief> {
   const load = (suffix: string) =>
     new T.TextureLoader().loadAsync('/generated/' + kind + suffix + '.webp');
   const [base, height, tangent] = await Promise.all([
-    load(''),
+    load('').catch(() => undefined),
     load('-height').catch(() => undefined),
     load('-normal').catch(() => undefined),
   ]);
+  if (!base) {
+    height?.dispose();
+    tangent?.dispose();
+    throw new Error('Missing colour plate ' + kind);
+  }
   const color = tiling(base, true);
   const n = 1024;
   const canvas = document.createElement('canvas');
@@ -225,7 +289,10 @@ export function paintSurface(mesh: T.Mesh, skin: Skin) {
     return;
   }
   const m = mesh.material as T.MeshStandardMaterial;
-  if (skin === 'glass') {
+  if (isFinish(skin)) {
+    m.metalness = finishes[skin].metal;
+    m.roughness = finishes[skin].rough;
+  } else if (skin === 'glass') {
     m.color.setRGB(0.065, 0.19, 0.28);
     m.metalness = 0.68;
     m.roughness = 0.105;
@@ -243,14 +310,25 @@ export class SurfaceLibrary {
   private plates = new Map<Pattern, Relief>();
   private probe = reflectionProbe();
   private scuffs?: T.Texture;
-  readonly ready: Promise<void>;
-  private patterns: readonly Pattern[];
+  private baseReady = false;
+  private patterns = new Set<Pattern>();
+  private loads: Promise<void>[] = [];
+  get ready() {
+    return Promise.all(this.loads).then(() => {});
+  }
   constructor(
     private scene: T.Scene,
     private invalidate: () => void = () => {},
     mineralSamples = false,
+    studio = false,
   ) {
-    this.patterns = mineralSamples ? [...maps, 'cliff-basalt'] : maps;
+    for (const key of maps) this.patterns.add(key);
+    if (mineralSamples) this.patterns.add('cliff-basalt');
+    // The portrait baker calls render() synchronously after awaiting ready.
+    if (studio) {
+      for (const key of Object.keys(finishes))
+        if (isFinish(key) && key !== 'road-asphalt') this.patterns.add(key);
+    }
     scene.environment = this.probe;
     scene.environmentIntensity = 0.62;
     const scuffs = new T.TextureLoader()
@@ -266,18 +344,22 @@ export class SurfaceLibrary {
       .catch(() => {
         /* The underlying lathe and panel textures still work. */
       });
-    this.ready = Promise.all([
-      scuffs,
-      ...this.patterns.map(async (key) => {
-        const pack = await acquire(key).catch(() => undefined);
-        if (!this.disposed && pack) this.plates.set(key, localRelief(pack));
-      }),
-    ]).then(() => {
-      if (!this.disposed) {
-        this.finish(scene);
-        invalidate();
-      }
-    });
+    this.loads.push(Promise.all([scuffs, ...Array.from(this.patterns, (key) => this.load(key))])
+      .then(() => {
+        this.baseReady = true;
+        this.repaint();
+      }));
+    // A view such as the inspection table may already contain the model.
+    this.finish(scene);
+  }
+  private async load(key: Pattern) {
+    const pack = await acquire(key).catch(() => undefined);
+    if (!this.disposed && pack) this.plates.set(key, localRelief(pack));
+  }
+  private repaint() {
+    if (this.disposed) return;
+    this.finish(this.scene);
+    this.invalidate();
   }
   finish(root: T.Object3D) {
     if (this.disposed) return;
@@ -286,20 +368,46 @@ export class SurfaceLibrary {
       const kind = obj.userData.skin as Skin;
       const mat = obj.material as T.MeshStandardMaterial;
       if (kind === 'lamp' || kind === 'glass') return;
-      const pack = this.plates.get(
-        kind === 'service'
-          ? 'service-panels'
-          : kind === 'ceramic'
-            ? 'plating'
-            : kind === 'mineral'
-              ? 'cliff-basalt'
-              : 'brushed-metal',
-      );
+      const key: Pattern = isFinish(kind) ? kind
+        : kind === 'service' ? 'service-panels'
+        : kind === 'ceramic' ? 'plating'
+        : kind === 'mineral' ? 'cliff-basalt' : 'brushed-metal';
+      if (isFinish(key) && !this.patterns.has(key)) {
+        // Acquire once per view and revisit only live objects on completion.
+        // Never capture an outgoing model in the asynchronous callback.
+        this.patterns.add(key);
+        this.loads.push(this.load(key).then(() => this.repaint()));
+      }
+      // Legacy plates wait for the shared clear-coat abrasion image.
+      if (!isFinish(key) && !this.baseReady) return;
+      const pack = this.plates.get(key);
       if (!pack || mat.map === pack.color) return;
       mat.map = pack.color;
       mat.normalMap = pack.normal;
       mat.aoMap = mat.metalnessMap = mat.roughnessMap = pack.orm;
       mat.aoMapIntensity = 0.88;
+      if (isFinish(kind)) {
+        const finish = finishes[kind];
+        mat.normalScale.setScalar(finish.normal);
+        mat.color.multiplyScalar(finish.gain);
+        mat.roughness = 1;
+        if (kind === 'freight-steel' && mat.vertexColors) {
+          // The same rolled sheet carries every livery. Reveal the metal
+          // under chips and keep cool paint from turning brown under ochre.
+          mat.onBeforeCompile = (shader) => {
+            shader.fragmentShader = shader.fragmentShader.replace('#include <color_fragment>', `
+              float amber = smoothstep(.03, .44, vColor.r - vColor.b);
+              float enamel = smoothstep(.05, .72, diffuseColor.r - diffuseColor.b);
+              float value = dot(diffuseColor.rgb, vec3(.2126, .7152, .0722));
+              vec3 tint = mix(vec3(dot(vColor.rgb, vec3(.2126, .7152, .0722))), vColor.rgb, .88);
+              vec3 painted = mix(vec3(value), diffuseColor.rgb, .21 * amber) * tint;
+              diffuseColor.rgb = mix(.36 * diffuseColor.rgb, painted, enamel);
+            `);
+          };
+        }
+        mat.needsUpdate = true;
+        return;
+      }
       mat.normalScale.setScalar(kind === 'service' ? 0.79 : kind === 'mineral' ? 1.5 : 0.48);
       // One shared mask adds abrasion to the clear coat. The roughness
       // changes with the flecks where the unpainted substrate shows.

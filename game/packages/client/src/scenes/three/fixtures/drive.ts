@@ -1,5 +1,5 @@
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
-import { paint, type Atelier as Kit, type XYZ as V } from '../atelier';
+import { coat, paint, type Atelier as Kit, type XYZ as V } from '../atelier';
 
 export function build(variant: number, grade: number, enhanced: boolean, a: Kit): void {
   const { pearl, frost, steel, slate, carbon, joint, black } = paint;
@@ -62,7 +62,7 @@ export function build(variant: number, grade: number, enhanced: boolean, a: Kit)
       const g = (i / n) * TAU,
         h = ((i + 1) / n) * TAU,
         k = Math.PI / n,
-        wall = i % 2 ? carbon : slate;
+        wall = coat.refractory(i % 2 ? carbon : slate);
       a.beam(wall, at(0, r0, g), at(len * 0.42, rm, g), r0 * k, rm * k);
       a.beam(wall, at(len * 0.42, rm, g), at(len, r1, g), rm * k, r1 * k);
       a.beam(lip, at(len, r1, g), at(len, r1, h), r1 * 0.065);

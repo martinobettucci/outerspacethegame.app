@@ -1,5 +1,5 @@
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
-import { paint, type Atelier as Kit, type XYZ as V } from '../atelier';
+import { coat, paint, type Atelier as Kit, type XYZ as V } from '../atelier';
 
 export function build(level: number, a: Kit): void {
   const C = paint;
@@ -55,27 +55,27 @@ export function build(level: number, a: Kit): void {
 
   // Level 1: bunker, battered armour, viewing slit, layered roof
   a.box(C.carbon, [-0.14, 0.1, -0.16], [0.58, 0.04, 0.52]);
-  a.box(C.slate, [-0.14, 0.215, -0.17], [0.5, 0.23, 0.44]);
+  a.box(coat.armour(C.slate), [-0.14, 0.215, -0.17], [0.5, 0.23, 0.44]);
   a.box(C.black, [-0.139, 0.3, -0.169], [0.504, 0.05, 0.444]);
   for (const i of [0, 2, 3]) {
     const x = -0.325 + i * 0.123,
       z = 0.062 + (i % 2) * 0.008;
-    a.box(C.pearl, [x, 0.19, z], [0.116, 0.16, 0.03], [-0.2, 0, 0]);
+    a.box(coat.armour(C.pearl), [x, 0.19, z], [0.116, 0.16, 0.03], [-0.2, 0, 0]);
     a.box(C.frost, [x, 0.193, z + 0.016], [0.07, 0.05, 0.006], [-0.2, 0, 0]);
   }
   for (let i = 0; i < 4; i++)
     a.box(C.carbon, [-0.387 + i * 0.123, 0.19, 0.066], [0.01, 0.165, 0.036], [-0.2, 0, 0]);
-  a.box(C.pearl, [0.122, 0.19, -0.005], [0.03, 0.16, 0.085], [0, 0, 0.2]);
-  a.box(C.pearl, [0.108, 0.19, 0.052], [0.055, 0.16, 0.03], [0, Q, 0]);
+  a.box(coat.armour(C.pearl), [0.122, 0.19, -0.005], [0.03, 0.16, 0.085], [0, 0, 0.2]);
+  a.box(coat.armour(C.pearl), [0.108, 0.19, 0.052], [0.055, 0.16, 0.03], [0, Q, 0]);
   a.lamp(C.amber, [-0.14, 0.302, 0.054], [0.47, 0.014, 0.006]);
   a.lamp(C.amber, [0.114, 0.302, -0.17], [0.006, 0.014, 0.41]);
   for (const x of [-0.33, -0.24, -0.14, -0.04, 0.05]) a.box(C.steel, [x, 0.3, 0.056], [0.008, 0.05, 0.01]);
   for (const z of [-0.3, -0.17, -0.04]) a.box(C.steel, [0.116, 0.3, z], [0.01, 0.05, 0.008]);
-  a.box(C.slate, [-0.1425, 0.347, -0.1675], [0.555, 0.026, 0.505]);
-  a.box(C.pearl, [-0.15, 0.371, -0.175], [0.5, 0.024, 0.45]);
+  a.box(coat.armour(C.slate), [-0.1425, 0.347, -0.1675], [0.555, 0.026, 0.505]);
+  a.box(coat.armour(C.pearl), [-0.15, 0.371, -0.175], [0.5, 0.024, 0.45]);
   a.box(C.brass, [-0.1425, 0.347, 0.086], [0.555, 0.006, 0.004]);
   a.box(C.brass, [0.136, 0.347, -0.1675], [0.004, 0.006, 0.505]);
-  a.box(C.slate, [-0.205, 0.16, 0.09], [0.12, 0.16, 0.1]); // blast-door vestibule
+  a.box(coat.armour(C.slate), [-0.205, 0.16, 0.09], [0.12, 0.16, 0.1]); // blast-door vestibule
   a.box(C.pearl, [-0.205, 0.247, 0.095], [0.14, 0.016, 0.12]);
   a.box(C.joint, [-0.205, 0.145, 0.141], [0.07, 0.12, 0.006]);
   a.box(C.brass, [-0.205, 0.145, 0.145], [0.004, 0.11, 0.003]);
@@ -83,7 +83,7 @@ export function build(level: number, a: Kit): void {
 
   // Open tank garage
   a.box(C.carbon, [0.3, 0.086, -0.235], [0.29, 0.012, 0.36]);
-  a.box(C.slate, [0.295, 0.165, -0.41], [0.29, 0.17, 0.016]);
+  a.box(coat.armour(C.slate), [0.295, 0.165, -0.41], [0.29, 0.17, 0.016]);
   a.box(C.pearl, [0.437, 0.12, -0.235], [0.02, 0.08, 0.34]);
   for (const [x, z] of [
     [0.435, -0.4],
@@ -92,7 +92,7 @@ export function build(level: number, a: Kit): void {
     [0.16, -0.065],
   ] as [number, number][])
     a.box(C.steel, [x, 0.167, z], [0.022, 0.17, 0.022]);
-  a.box(C.slate, [0.295, 0.262, -0.235], [0.31, 0.022, 0.37]);
+  a.box(coat.armour(C.slate), [0.295, 0.262, -0.235], [0.31, 0.022, 0.37]);
   a.box(C.pearl, [0.295, 0.255, -0.048], [0.31, 0.034, 0.014]);
   a.lamp(C.amber, [0.295, 0.255, -0.039], [0.2, 0.006, 0.004]);
   for (const x of [0.24, 0.35]) a.lamp(C.ice, [x, 0.215, -0.4], [0.06, 0.008, 0.005]);
@@ -127,8 +127,8 @@ export function build(level: number, a: Kit): void {
     for (const x of [-0.32, -0.24, -0.16, -0.08])
       a.lamp(C.amber, [x, 0.468, -0.045], [0.05, 0.022, 0.004]);
     for (const z of [-0.3, -0.2, -0.1]) a.lamp(C.amber, [-0.025, 0.468, z], [0.004, 0.022, 0.06]);
-    a.box(C.slate, [-0.2, 0.507, -0.2], [0.39, 0.022, 0.35]);
-    a.box(C.pearl, [-0.21, 0.527, -0.21], [0.34, 0.02, 0.3]);
+    a.box(coat.armour(C.slate), [-0.2, 0.507, -0.2], [0.39, 0.022, 0.35]);
+    a.box(coat.armour(C.pearl), [-0.21, 0.527, -0.21], [0.34, 0.02, 0.3]);
     a.box(C.brass, [-0.2, 0.507, -0.024], [0.39, 0.005, 0.004]);
     a.box(C.brass, [-0.004, 0.507, -0.2], [0.004, 0.005, 0.35]);
     // Rigid red standards
@@ -176,8 +176,8 @@ export function build(level: number, a: Kit): void {
       a.lamp(C.amber, [-0.22 + d, 0.583, -0.125], [0.06, 0.018, 0.004]);
       a.lamp(C.amber, [-0.115, 0.583, -0.22 + d], [0.004, 0.018, 0.06]);
     }
-    a.box(C.slate, [-0.22, 0.622, -0.22], [0.24, 0.018, 0.22]);
-    a.box(C.pearl, [-0.225, 0.639, -0.225], [0.2, 0.018, 0.18]);
+    a.box(coat.armour(C.slate), [-0.22, 0.622, -0.22], [0.24, 0.018, 0.22]);
+    a.box(coat.armour(C.pearl), [-0.225, 0.639, -0.225], [0.2, 0.018, 0.18]);
     a.box(C.brass, [-0.22, 0.622, -0.109], [0.24, 0.005, 0.004]);
     a.box(C.brass, [-0.099, 0.622, -0.22], [0.004, 0.005, 0.22]);
     // Lattice mast with phased-array radar

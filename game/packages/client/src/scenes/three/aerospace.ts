@@ -1,6 +1,6 @@
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.1 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.11 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
-import { Atelier, paint as p, TAU, randomFrom, seedOf, type XYZ } from './atelier';
+import { Atelier, coat, paint as p, TAU, randomFrom, seedOf, type XYZ } from './atelier';
 
 const signs = [-1, 1];
 const roll: XYZ = [0, Math.PI * 0.5, 0];
@@ -85,7 +85,7 @@ function driver(a: Atelier, x: number, y: number, z: number, r: number, span: nu
 function turret(a: Atelier, x: number, y: number, z: number, r: number, bank: number) {
   a.drum(p.carbon, [x, y + r * 0.22, z], r, 0.45 * r, 0.9 * r, 14)
     .drum(p.steel, [x, y + r * 0.51, z], r * 0.8, r * 0.14, r * 0.78)
-    .hull(iron, [
+    .hull(coat.armour(iron), [
       [x - r * 0.66, y + r * 0.67, 0.23 * r, 0.59 * r, z],
       [x - r * 0.28, y + r * 0.77, 0.38 * r, 0.82 * r, z],
       [x + r * 0.62, y + r * 0.76, 0.29 * r, 0.67 * r, z],
@@ -126,7 +126,7 @@ function belt(a: Atelier, frames: Frame[], s: number, seed: number) {
         w * 0.83 + shift,
         z + w * 0.15 * s,
       ];
-      a.hull(i === 1 && j === 2 ? oxide : rand() > 0.58 ? titanium : iron, [
+      a.hull(i === 1 && j === 2 ? oxide : coat.armour(rand() > 0.58 ? titanium : iron), [
         shell(left, 0.51),
         shell(at(left, 0.085, right), 0.68),
         shell(at(left, 0.92, right), 0.68),
@@ -139,7 +139,7 @@ function belt(a: Atelier, frames: Frame[], s: number, seed: number) {
         w * 0.79,
         z + w * 0.16 * s,
       ];
-      a.hull(rand() > 0.74 ? p.frost : p.steel, [lower(left), lower(right)]);
+      a.hull(coat.armour(rand() > 0.74 ? p.frost : p.steel), [lower(left), lower(right)]);
       const [x, y, h, w, z = 0] = at(left, 0.5, right);
       const width = right[0] - left[0];
       if (rand() > 0.26)
@@ -175,14 +175,14 @@ function belt(a: Atelier, frames: Frame[], s: number, seed: number) {
 }
 
 function heatDeck(a: Atelier, x: number, y: number, z: number, len: number, w: number) {
-  a.box(p.slate, [x, y, z], [len, 0.036, w]).box(
+  a.box(coat.refractory(p.slate), [x, y, z], [len, 0.036, w]).box(
     p.joint,
     [x, y + 0.024, z],
     [len * 0.96, 0.016, w * 0.92],
   );
   for (let i = 0; i < 12; i++) {
     a.box(
-      p.steel,
+      coat.refractory(p.steel),
       [x + len * ((i + 0.5) / 12 - 0.5) * 0.92, y + 0.04, z],
       [len * 0.03, 0.042, w * 0.89],
       [0, 0, -0.52],
@@ -193,7 +193,7 @@ function heatDeck(a: Atelier, x: number, y: number, z: number, len: number, w: n
 
 function commandTower(a: Atelier, x: number, y: number) {
   // A buried flight deck with a projecting, armoured observation brow.
-  a.hull(p.slate, [
+  a.hull(coat.armour(p.slate), [
     [x - 0.46, y - 0.018, 0.18, 0.27],
     [x - 0.26, y + 0.08, 0.25, 0.312],
     [x + 0.23, y + 0.042, 0.19, 0.243],
@@ -256,13 +256,13 @@ export function buildBattleship(a: Atelier, engine: Thruster) {
     [2.43, -0.109, 0.115, 0.134],
   ];
   a.hull(p.carbon, spines);
-  a.hull(p.slate, [
+  a.hull(coat.armour(p.slate), [
     [-1.89, -0.29, 0.21, 0.33],
     [-0.89, -0.27, 0.32, 0.46],
     [0.82, -0.21, 0.17, 0.27],
     [2.43, -0.18, 0.047, 0.117],
   ]);
-  a.hull(iron, [
+  a.hull(coat.armour(iron), [
     [0.26, 0.17, 0.065, 0.37],
     [0.65, 0.18, 0.118, 0.41],
     [2.39, -0.046, 0.075, 0.14],
@@ -405,8 +405,8 @@ export function buildFighter(a: Atelier, engine: Thruster, frigate: boolean) {
     [0.94, 0.035, 0.221, w * 0.72],
     [2.25, -0.032, 0.053, 0.105],
   ];
-  a.hull(p.slate, main);
-  a.hull(p.frost, [
+  a.hull(coat.armour(p.slate), main);
+  a.hull(coat.armour(p.frost), [
     [-1.59, 0.189, 0.154, w * 0.95],
     [-1.04, 0.24, 0.209, w * 1.016],
     [-0.224, 0.226, 0.139, w * 0.895],
@@ -418,7 +418,7 @@ export function buildFighter(a: Atelier, engine: Thruster, frigate: boolean) {
     [1.2, 0.198, 0.062, 0.083],
     [2.121, 0.064, 0.023, 0.039],
   ]);
-  a.hull(iron, [
+  a.hull(coat.armour(iron), [
     [0.94, -0.081, 0.11, 0.286],
     [1.76, -0.065, 0.076, 0.172],
     [2.33, -0.011, 0.052, 0.096],
@@ -443,7 +443,7 @@ export function buildFighter(a: Atelier, engine: Thruster, frigate: boolean) {
       [-1.509, 0.158, 0.085, 0.169, z * 0.88],
       [0.717, 0.022, 0.059, 0.046, s * (w + 0.025)],
     ]);
-    a.hull(p.steel, [
+    a.hull(coat.armour(p.steel), [
       [-1.984, 0.061, 0.071, 0.061, z * 0.762],
       [-1.362, 0.037, 0.164, 0.18, z * 0.632],
       [1.67, -0.08, 0.054, 0.107, s * w * 0.79],
@@ -517,7 +517,7 @@ export function buildLiner(a: Atelier, engine: Thruster, rank: number) {
     [-0.296, 0.113, iron],
   ] as const) {
     a.hull(
-      c,
+      c === titanium ? coat.cladding(c) : c,
       shape.map(([x, y, r, w]) => [x, y + height * r * 2, h * r * 2, w * 1.026]),
     );
   }

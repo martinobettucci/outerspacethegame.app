@@ -1,6 +1,6 @@
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 import * as T from 'three';
-import { Atelier, paint as p, type XYZ } from './atelier';
+import { Atelier, coat, paint as p, type XYZ } from './atelier';
 
 type Drive = (x: number, y: number, z: number, r: number) => void;
 type Yard = {
@@ -121,11 +121,13 @@ function tug(yard: Yard) {
     [2.021, 0, 0.605, 0.593, z],
     [2.14, 0, 0.555, 0.537, z],
   ]);
-  a.box(0xa4502b, [0.82, 0, z], [2.42, 1.094, 1.22]);
+  const pitch = 0.806 / 8;
+  const siding = coat.freight(0xa4502b, -0.009 - 3.5 * pitch, pitch);
+  a.box(siding, [0.82, 0, z], [2.42, 1.094, 1.22]);
   a.box(p.joint, [2.131, 0, z], [0.086, 1.063, 1.017]);
   for (const s of sides) {
     const zz = z + s * 0.242;
-    a.box(armor === 3 ? p.slate : 0xad592f, [2.18, 0, zz], [0.044, 0.938, 0.46]);
+    a.box(armor === 3 ? coat.armour(p.slate) : coat.freight(0xad592f, zz, pitch), [2.18, 0, zz], [0.044, 0.938, 0.46]);
     if (fine) {
       for (let j = 0; j < 6; j++)
         a.box(armor === 3 ? p.steel : clay, [2.212, 0.124 * j - 0.31, zz], [0.014, 0.06, 0.372]);
@@ -140,13 +142,15 @@ function tug(yard: Yard) {
   }
   for (let i = 0; i < 3; i++) {
     const x = -0.009 + i * 0.806;
-    a.box(armor < 3 ? yellow : grey, [x, 0.581, z], [0.774, 0.09, 0.826]);
+    a.box(armor < 3 ? coat.freight(yellow, x - 3.5 * pitch, pitch) : coat.armour(grey), [x, 0.581, z], [0.774, 0.09, 0.826]);
     if (fine) {
       brace(a, x, 0.631, z, 0.281, 0.087, 0.024);
       a.box(honey, [x, 0.632, z + 0.29], [0.671, 0.011, 0.061]);
       for (const s of sides) {
         const zz = z + s * 0.624;
-        for (let j = 0; j < 8; j++) a.box(0x7a3a22, [x - 0.344 + j * 0.099, 0, zz], [0.044, 0.867, 0.027]);
+        const rib = coat.freight(0x924626, x - 3.5 * pitch, pitch);
+        for (let j = 0; j < 8; j++)
+          a.box(rib, [x - 0.344 + j * 0.099, 0, zz], [0.044, 0.867, 0.027]);
         for (const sy of sides)
           a.box(
             armor >= 2 ? grey : p.slate,
@@ -155,7 +159,7 @@ function tug(yard: Yard) {
           );
         if (armor >= 2)
           a.box(
-            armor === 3 ? p.frost : grey,
+            coat.armour(armor === 3 ? p.frost : grey),
             [x, 0.011, zz + s * 0.067],
             [0.75, armor === 3 ? 0.836 : 0.44, 0.096],
           );
@@ -170,7 +174,10 @@ function tug(yard: Yard) {
   }
   if (racks > 0) {
     a.box(p.slate, [0.66, -0.724, z], [2.522, 0.2, 1.014]);
-    for (let i = 0; i < 4; i++) a.box(containers[i]!, [-0.28 + 0.624 * i, -0.774, z], [0.6, 0.234, 1.042]);
+    for (let i = 0; i < 4; i++) {
+      const x = -0.28 + 0.624 * i;
+      a.box(coat.freight(containers[i]!, x, 0.082), [x, -0.774, z], [0.6, 0.234, 1.042]);
+    }
   }
   // Bridge offset to port with an uninterrupted view over the load.
   a.hull(p.joint, [
@@ -302,9 +309,10 @@ function bank(
         a.box(c, [xx, y, z], [dx * 0.977, step * 0.94, width + 0.026]);
         continue;
       }
-      a.box(c, [xx, y, z], [dx - 0.018, step - 0.012, width + 0.024]);
+      const sheet = coat.freight(c, xx - dx * 3.5 * 0.117, dx * 0.117);
+      a.box(sheet, [xx, y, z], [dx - 0.018, step - 0.012, width + 0.024]);
       for (let k = 0; k < 8; k++)
-        a.box(c, [xx + dx * (k - 3.5) * 0.117, y, edge + 0.014 * s], [dx * 0.047, step * 0.85, 0.013]);
+        a.box(sheet, [xx + dx * (k - 3.5) * 0.117, y, edge + 0.014 * s], [dx * 0.047, step * 0.85, 0.013]);
       if ((j + 3 * i) % 4 === 1) {
         a.box(grey, [xx - 0.028, y, edge + 0.023 * s], [dx * 0.35, step * 0.204, 0.006]);
         a.box(p.joint, [xx + dx * 0.224, y, edge + 0.024 * s], [dx * 0.15, step * 0.39, 0.006]);
@@ -312,7 +320,7 @@ function bank(
       if (i === bays - 1) {
         for (const half of sides) {
           const zz = z + half * 0.248 * width;
-          a.box(c, [front + 0.01, y, zz], [0.032, step - 0.018, width * 0.487]);
+          a.box(sheet, [front + 0.01, y, zz], [0.032, step - 0.018, width * 0.487]);
           for (const k of sides)
             a.box(grey, [front + 0.027, y, zz + k * 0.151 * width], [0.012, step * 0.82, 0.009]);
           a.box(p.steel, [front + 0.032, y - 0.038, zz], [0.014, 0.011, width * 0.24]);
@@ -322,9 +330,9 @@ function bank(
     if (fine) {
       const zz = edge + 0.043 * s;
       a.box(p.carbon, [xx + dx * 0.5, top - h * 0.5, zz], [0.024, h + 0.072, 0.057]);
-      if (armor >= 2) a.box(grey, [xx, top - h, zz], [dx - 0.017, 0.116, 0.077]);
+      if (armor >= 2) a.box(coat.armour(grey), [xx, top - h, zz], [dx - 0.017, 0.116, 0.077]);
       if (armor === 3)
-        a.box(p.steel, [xx + dx * 0.5, top - h * 0.5, zz + 0.027 * s], [0.111, h - 0.15, 0.095]);
+        a.box(coat.armour(p.steel), [xx + dx * 0.5, top - h * 0.5, zz + 0.027 * s], [0.111, h - 0.15, 0.095]);
       if (i % 2 === 0) a.lamp(p.amber, [xx, top + 0.018, zz], [0.061, 0.014, 0.025]);
     }
   }
@@ -338,7 +346,7 @@ function bank(
   if (fine && armor > 1) {
     for (const sy of sides)
       a.box(
-        grey,
+        coat.armour(grey),
         [front + 0.067, top - h * 0.5, z + sy * width * 0.41],
         [0.048, h - 0.012, armor === 3 ? 0.168 : 0.076],
       );
@@ -384,12 +392,12 @@ function runner(yard: Yard) {
     [2.117, 0.027, 0.103, 0.365],
     [2.349, -0.022, 0.079, 0.297],
   ]);
-  a.hull(armor >= 3 ? p.steel : yellow, [
+  a.hull(armor >= 3 ? coat.armour(p.steel) : yellow, [
     [1.294, 0.211, 0.079, 0.451],
     [2.141, 0.135, 0.074, 0.37],
     [2.366, 0.05, 0.041, 0.301],
   ]);
-  a.hull(armor >= 2 ? grey : honey, [
+  a.hull(armor >= 2 ? coat.armour(grey) : honey, [
     [0.92, -0.251, 0.146, 0.476],
     [2.185, -0.218, 0.183, 0.367],
     [2.362, -0.165, 0.108, 0.307],
@@ -436,7 +444,7 @@ function runner(yard: Yard) {
     a.lamp(s > 0 ? p.red : p.lime, [-1.434, 0.088, zz + s * 0.307], [0.12, 0.021, 0.022]);
     for (let j = 0; j < 3; j++) {
       const x = 0.033 + j * 0.352;
-      a.box(armor === 1 ? yellow : grey, [x, 0.052, s * 0.503], [0.326, 0.412, 0.071], [0, 0.029 * s, 0]);
+      a.box(armor === 1 ? yellow : coat.armour(grey), [x, 0.052, s * 0.503], [0.326, 0.412, 0.071], [0, 0.029 * s, 0]);
       a.box(armor === 1 ? clay : p.steel, [x, 0.038, s * 0.543], [0.33, 0.056, 0.016], [0, 0, -0.12]);
       if (armor > 1) locker(a, x, 0.062, 0.541 * s, 0.266, 0.292, s);
     }
@@ -599,7 +607,7 @@ function carrier(yard: Yard) {
     [2.332, 0.463, 0.061, 0.612],
     [2.414, 0.428, 0.037, 0.24],
   ]);
-  a.hull(p.pearl, [
+  a.hull(coat.cladding(p.pearl), [
     [1.674, 0.561, 0.051, 0.568],
     [1.817, 0.574, 0.084, 0.962],
     [2.13, 0.572, 0.084, 0.965],

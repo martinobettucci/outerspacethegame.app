@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O1 | docs/OVERHAUL.md §O1.1–O1.2/§O6.9 | docs/ASSET_PIPELINE.md §10.6 | docs/DESIGN_SYSTEM_APP.md §14.14 | docs/GAME_BOOK.md §17/26 | docs/MANUAL_PLAN.md §10 */
 import * as T from 'three';
+import { paintSurface } from './surfaces';
 import type { Lane, Point, RoadMap } from './streetTypes';
 
 // Assumptions, since RoadMap carries no site data:
@@ -21,6 +22,7 @@ const HALF = 0.055,
   EDGE = 0.0515,
   GAP = 0.0015,
   PANEL = 0.2225;
+const ASPHALT_REPEAT = 15.75; // repeats per world unit, about 3.5 per slab
 const SPEED = 0.6,
   SPACING = 2.5,
   STUDS = 6; // world units/s, target units per pulse, studs per unit lane
@@ -107,11 +109,21 @@ function batch() {
         d = place(f, s1, l0);
       quad([a.x, y, a.z], [b.x, y, b.z], [c.x, y, c.z], [d.x, y, d.z], UP, tint, shade);
     },
-    build(): T.BufferGeometry {
+    build(tiled = false): T.BufferGeometry {
       const g = new T.BufferGeometry();
       g.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
       g.setAttribute('normal', new T.Float32BufferAttribute(nor, 3));
       g.setAttribute('color', new T.Float32BufferAttribute(col, 3));
+      if (tiled) {
+        // Use the same coordinates on straight runs, side streets and hubs.
+        // Project the vertical lips of slabs onto their own plane.
+        const uv = new Float32Array((pos.length / 3) * 2);
+        for (let i = 0, j = 0; i < pos.length; i += 3) {
+          uv[j++] = (nor[i] ? pos[i + 2]! : pos[i]!) * ASPHALT_REPEAT;
+          uv[j++] = (nor[i + 1] ? -pos[i + 2]! : pos[i + 1]!) * ASPHALT_REPEAT;
+        }
+        g.setAttribute('uv', new T.BufferAttribute(uv, 2));
+      }
       g.setIndex(idx);
       return g;
     },
@@ -127,15 +139,16 @@ export function boulevards(
   if (roads.lanes.length === 0) return { root, tick: () => undefined };
 
   const bed = new T.Color('#11151a'),
-    alloy = new T.Color('#3a4048'),
+    asphalt = new T.Color('#3a4048'),
     plate = new T.Color('#535b64');
-  const burnish = new T.Color('#4a525b'),
+  const burnish = new T.Color('#343b41'),
     steel = new T.Color('#2a3037'),
     ochre = new T.Color('#a87434');
   const pale = new T.Color('#c9d3d6'),
     warm = new T.Color('#ffb45e'),
     ice = new T.Color('#a9dcff');
   const solid = batch(),
+    paving = batch(),
     paint = batch(),
     lights: Light[] = [];
 
@@ -191,12 +204,13 @@ export function boulevards(
     for (let p = 0; p < 4; p++) {
       const s0 = HALF + p * PANEL + GAP,
         s1 = HALF + (p + 1) * PANEL - GAP;
-      solid.slab(f, s0, s1, -SLAB, SLAB, BED, DECK, alloy, 0.9 + rnd(p) * 0.16);
+      paving.slab(f, s0, s1, -SLAB, SLAB, BED, DECK, asphalt, 0.9 + rnd(p) * 0.16);
       for (const side of SIDES) {
         const n = 10 + p * 2 + (side > 0 ? 1 : 0),
           c = side * 0.0275,
           scuff = s0 + 0.02 + rnd(n) * 0.09;
-        paint.decal(f, s0 + 0.014, s1 - 0.014, c - 0.008, c + 0.008, INLAY, burnish, 0.88 + rnd(n) * 0.2);
+        // Tyre tracks darken the same grain. Paint and safety symbols stay separate.
+        paving.decal(f, s0 + 0.014, s1 - 0.014, c - 0.008, c + 0.008, INLAY, burnish, 0.93 + rnd(n) * 0.17);
         if (rnd(n + 10) < 0.35)
           paint.decal(
             f,
@@ -263,11 +277,11 @@ export function boulevards(
     const f: Frame = { x: h.x, z: h.z, dx: 1, dz: 0 },
       shade = 0.96 + hash(h.x, h.z, 1) * 0.14;
     solid.slab(f, -0.053, 0.053, -0.053, 0.053, 0, BED, bed);
-    solid.slab(f, -SLAB, SLAB, -SLAB, SLAB, BED, DECK, alloy, shade);
+    paving.slab(f, -SLAB, SLAB, -SLAB, SLAB, BED, DECK, asphalt, shade);
     if (h.outer) solid.slab(f, -0.045, 0.045, -0.045, 0.045, -0.1, 0.003, steel, 0.9);
     for (const [bit, dx, dz] of ARMS) {
       const g: Frame = { x: h.x, z: h.z, dx, dz };
-      if (h.arms & bit) solid.slab(g, SLAB, HALF - GAP, -SLAB, SLAB, BED, DECK, alloy, shade);
+      if (h.arms & bit) paving.slab(g, SLAB, HALF - GAP, -SLAB, SLAB, BED, DECK, asphalt, shade);
       else solid.slab(g, PLATE, HALF, -PLATE + GAP, PLATE - GAP, BED, DECK, plate, 0.95);
     }
     for (const sx of SIDES)
@@ -317,6 +331,9 @@ export function boulevards(
     solid.build(),
     new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.58, metalness: 0.42 }),
   );
+  const surface = new T.Mesh(paving.build(true), new T.MeshStandardMaterial({ vertexColors: true }));
+  paintSurface(surface, 'road-asphalt');
+  surface.receiveShadow = true;
   const marks = new T.Mesh(
     paint.build(),
     new T.MeshStandardMaterial({
@@ -356,7 +373,7 @@ export function boulevards(
   halo.instanceMatrix = lens.instanceMatrix; // lens and halo share both instance buffers: one write, one upload
   lens.instanceColor = halo.instanceColor = color;
   lens.frustumCulled = halo.frustumCulled = false;
-  root.add(deck, marks, lens, halo);
+  root.add(deck, surface, marks, lens, halo);
 
   const shift = hash(0, 0, 77);
   // The number of lit pulses follows activity; each pulse fades in at its own evenly spread threshold.

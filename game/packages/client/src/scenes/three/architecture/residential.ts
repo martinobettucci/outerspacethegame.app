@@ -1,5 +1,5 @@
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
-import { paint, type Atelier as Kit, type XYZ as V } from '../atelier';
+import { coat, paint, type Atelier as Kit, type XYZ as V } from '../atelier';
 
 type Slope = [number, number, number, number]; // x1, y1, x2, y2 with x2 > x1
 
@@ -32,7 +32,7 @@ export function build(level: number, a: Kit): void {
     const s: V = [len * (t1 - t0), thick, depth],
       r: V = [0, 0, Math.atan2(dy, dx)];
     if (lit) a.lamp(c, p, s, r);
-    else a.box(c, p, s, r);
+    else a.box(c === pearl || c === frost ? coat.cladding(c) : c, p, s, r);
   };
   const walk = (x1: number, z1: number, x2: number, z2: number): void => {
     const dx = x2 - x1,
@@ -81,7 +81,7 @@ export function build(level: number, a: Kit): void {
   // LEVEL 1: atrium shell, steep roof and illuminated gable
   const left: Slope = [cx - 0.2, 0.3, cx, 0.86],
     right: Slope = [cx, 0.86, cx + 0.2, 0.3];
-  a.box(pearl, [cx, 0.19, -0.155], [0.37, 0.22, 0.41]);
+  a.box(coat.cladding(pearl), [cx, 0.19, -0.155], [0.37, 0.22, 0.41]);
   for (let i = 0; i < 9; i++)
     a.box(glass, [cx, 0.33 + i * 0.06, -0.1525], [(0.4 * (0.53 - i * 0.06)) / 0.56, 0.06, 0.415]);
   pitch(carbon, left, -0.08, 1, -0.135, 0.49, 0.03, 0);
@@ -134,11 +134,11 @@ export function build(level: number, a: Kit): void {
   }
 
   // Circular annex pod
-  a.box(pearl, [-0.29, 0.135, 0.1], [0.06, 0.11, 0.12]);
+  a.box(coat.cladding(pearl), [-0.29, 0.135, 0.1], [0.06, 0.11, 0.12]);
   a.drum(carbon, [px, 0.09, pz], 0.105, 0.02, 0.105, 32);
   a.drum(glass, [px, 0.14, pz], 0.092, 0.08, 0.092, 32);
   a.drum(brass, [px, 0.185, pz], 0.105, 0.01, 0.105, 32);
-  a.drum(pearl, [px, 0.205, pz], 0.103, 0.03, 0.05, 32);
+  a.drum(coat.cladding(pearl), [px, 0.205, pz], 0.103, 0.03, 0.05, 32);
   a.ball(glass, [px, 0.22, pz], [0.045, 0.02, 0.045]);
   for (let i = 0; i < 6; i++) {
     const f = -0.6 + i * 0.45;
@@ -182,7 +182,7 @@ export function build(level: number, a: Kit): void {
       far: Slope = [0.17, 0.47, 0.43, 0.235];
     const topY = (x: number): number => (x < 0.17 ? 0.36 + (x - 0.04) * 0.846 : 0.47 - (x - 0.17) * 0.904);
     a.box(carbon, [0.235, 0.1125, -0.2175], [0.345, 0.065, 0.3]);
-    a.box(pearl, [0.412, 0.16, -0.2175], [0.02, 0.16, 0.29]);
+    a.box(coat.cladding(pearl), [0.412, 0.16, -0.2175], [0.02, 0.16, 0.29]);
     for (let i = 0; i < 8; i++) {
       const x = 0.091 + i * 0.042,
         h = topY(x);

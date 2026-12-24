@@ -1,5 +1,5 @@
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
-import { paint, type Atelier as Kit, type XYZ as V } from '../atelier';
+import { coat, paint, type Atelier as Kit, type XYZ as V } from '../atelier';
 
 export function build(level: number, a: Kit): void {
   const M = paint;
@@ -190,7 +190,7 @@ export function build(level: number, a: Kit): void {
     [M.ochre, 0.09, 0.125],
     [M.carbon, 0.075, 0.127],
   ] as V[])
-    a.drum(m, [0.17, top - 0.005, 0.17], r, 0.01, r, 48);
+    a.drum(m === M.carbon ? coat.concrete(M.frost) : m, [0.17, top - 0.005, 0.17], r, 0.01, r, 48);
   for (let j = 0; j < 12; j++)
     frame(0.17, 0, 0.17, (j * Math.PI) / 6).lamp(M.amber, 0, 0.122, 0.178, 0.012, 0.01, 0.012);
   for (let j = 0; j < 6; j++)

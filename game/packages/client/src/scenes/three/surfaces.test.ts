@@ -87,3 +87,36 @@ it('releases the local GPU bindings without dropping another view or its CPU pix
     expect(released).toEqual(['hangar', 'chart']);
   }
 });
+
+describe('Registered finishes', () => {
+  const finishes = [
+    'freight-steel', 'habitat-ceramic', 'heat-shield',
+    'pad-concrete', 'combat-armour', 'road-asphalt',
+  ] as const;
+
+  it.each(finishes)('preserves both slope channels and wraps a missing normal on %s', (kind) => {
+    const height = level.slice();
+    height.set([52, 52, 52, 255]);
+    const { relief, wear } = sampleMachining(plate, n, kind, height);
+    expect(relief[4]).toBeLessThan(128);
+    expect(relief[(n - 1) * 4]).toBeGreaterThan(128);
+    expect(relief[n * 4 + 1]).toBeGreaterThan(128);
+    expect(relief[n * (n - 1) * 4 + 1]).toBeLessThan(128);
+    expect(wear[0]).toBeLessThan(wear[4]!);
+    const normal = new Uint8ClampedArray(relief);
+    const dark = rgba(27, 21, 64);
+    const measured = sampleMachining(dark, n, kind, height, normal);
+    expect(measured.relief).toEqual(relief);
+    expect(sampleMachining(dark, n, kind, undefined, normal).relief).toEqual(relief);
+    expect(sampleMachining(dark, n, kind).relief[2]).toBe(255);
+  });
+
+  it('distinguishes a polished oil stain from a pit in the apron', () => {
+    const colour = plate.slice();
+    colour.set([89, 84, 79, 255]);
+    const { relief, wear } = sampleMachining(colour, n, 'pad-concrete', level);
+    expect(wear[1]).toBeLessThan(wear[5]!);
+    expect(wear[0]).toBe(wear[4]);
+    expect([...relief.slice(0, 4)]).toEqual([128, 128, 255, 255]);
+  });
+});

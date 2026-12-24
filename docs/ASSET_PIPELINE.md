@@ -257,6 +257,24 @@ to support it. Maintain the rigid silhouette of the hull and articulated
 parts. Use microrelief for fasteners and scoring. Verify bloom and detail
 both with a direct picture and through the CRT treatment.
 
+Six registered sets of 24 December serve the working surfaces, each with
+colour, OpenGL normal and linear height at 1024 × 1024 in
+`game/packages/client/public/generated/`.
+
+| Set | Where |
+| --- | --- |
+| `freight-steel` | Container banks, depots, warehouse boxes, cargo fittings |
+| `habitat-ceramic` | Residential shells, freighter brow, passenger liner |
+| `heat-shield` | Nozzle jackets, cooling fins, drive parts, dampers |
+| `pad-concrete` | Landing aprons, express table, probe pad |
+| `combat-armour` | Combat hulls, armour upgrades, turrets, military district |
+| `road-asphalt` | Road surface, junctions and tyre strips |
+
+Steel crests align with the modelled ribs, nozzles use cylindrical
+coordinates and roads share world coordinates across junctions. A missing
+map leaves the model and its vertex colours visible. ImageGen received
+text alone, never the private drawings.
+
 ### 10.4. Sound for the physical controls
 
 AUDIO_PLAN §8 supplements the original fal collection in §9. Produce

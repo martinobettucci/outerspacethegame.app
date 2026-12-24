@@ -8310,3 +8310,11 @@ révisables.
 - **W9f.** Le tour de juillet était livré dans f84633a. La case est fermée.
 - L’unité des icônes du poste de commande portait un identifiant déjà pris.
   Elle devient O1.38.
+
+### 2026-12-24 · O1 · Six matériaux relevés sur la géométrie
+
+Les tôles, blindages et tarmacs partageaient une même finition de panneaux.
+Six matériaux distincts la remplacent. Dimensions, triangles et instances ne
+changent pas dans 329 cas comparés. Coût mesuré sur une colonie de neuf
+bâtiments : 225 appels de rendu au lieu de 202, 8,2 Mo de textures chargées
+à la demande. Mesures faites en rendu logiciel, pas sur une carte graphique.

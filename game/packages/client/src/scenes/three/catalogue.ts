@@ -90,7 +90,7 @@ export async function createStudio(inspection = false) {
   rig.sun.shadow.normalBias = 0.003;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFSoftShadowMap;
-  const surfaces = new SurfaceLibrary(scene, undefined, true);
+  const surfaces = new SurfaceLibrary(scene, undefined, true, true);
   await surfaces.ready;
   const picture = new Picture(renderer, { studio: true, exposure: 1.04, bloom: 0.32, samples: 4 });
   function render(key: string, preview = false) {

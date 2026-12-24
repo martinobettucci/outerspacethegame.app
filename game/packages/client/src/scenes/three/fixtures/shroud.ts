@@ -1,5 +1,5 @@
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
-import { paint, type Atelier as Kit, type XYZ as V } from '../atelier';
+import { coat, paint, type Atelier as Kit, type XYZ as V } from '../atelier';
 
 export function build(variant: number, grade: number, enhanced: boolean, a: Kit): void {
   const C = paint;
@@ -60,7 +60,7 @@ export function build(variant: number, grade: number, enhanced: boolean, a: Kit)
           continue;
         }
         const off = k === 0 ? 0.06 : 0.035;
-        a.box(k === 0 && i % 2 === 1 ? C.frost : C.pearl, at(f, off, k * 0.345), [len, 0.05, 0.33], tilt);
+        a.box(coat.armour(k === 0 && i % 2 === 1 ? C.frost : C.pearl), at(f, off, k * 0.345), [len, 0.05, 0.33], tilt);
         for (const s of sides)
           a.drum(
             C.brass,
@@ -132,7 +132,7 @@ export function build(variant: number, grade: number, enhanced: boolean, a: Kit)
     for (let i = 0; i < n; i++) {
       const x = -0.82 + (i * 0.92) / (n - 1),
         h = 0.6 + 0.52 * Math.sin((Math.PI * (i + 0.5)) / n);
-      a.box(i % 2 ? C.slate : C.carbon, [x, h / 2 - 0.12, 0], [0.02, h, 0.96]);
+      a.box(coat.refractory(i % 2 ? C.slate : C.carbon), [x, h / 2 - 0.12, 0], [0.02, h, 0.96]);
       a.box(enhanced && i % 3 === 0 ? C.brass : C.frost, [x, h - 0.12, 0], [0.034, 0.03, 0.98]);
     }
     for (const s of sides) {

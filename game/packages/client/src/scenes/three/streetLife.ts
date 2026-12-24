@@ -13,7 +13,12 @@ import type { Point, Site } from './streetTypes';
 
 /** Roads are rebuilt for a change of footprint. Loads can change often
  * without invalidating paving, indexed meshes, perspective or selection. */
-export function streetLife(scene: T.Scene, plots: readonly Point[], seed: number) {
+export function streetLife(
+  scene: T.Scene,
+  plots: readonly Point[],
+  seed: number,
+  finish?: (road: T.Group) => void,
+) {
   const pavement = new T.Group();
   pavement.name = 'Town services';
   const fleet = microFleet();
@@ -44,6 +49,7 @@ export function streetLife(scene: T.Scene, plots: readonly Point[], seed: number
       routes = roadMap(sites);
       roadway = boulevards(routes, seed);
       pavement.add(roadway.root);
+      finish?.(roadway.root);
     }
     if (!yards || changes !== employment || shape !== plan) {
       if (yards) disposeTree(yards.root);

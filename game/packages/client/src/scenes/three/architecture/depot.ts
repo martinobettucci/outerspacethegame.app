@@ -1,5 +1,5 @@
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
-import { paint, type Atelier as Kit } from '../atelier';
+import { coat, paint, type Atelier as Kit } from '../atelier';
 
 export function build(level: number, a: Kit): void {
   const P = paint;
@@ -11,9 +11,10 @@ export function build(level: number, a: Kit): void {
     const cy = y + 0.0525,
       w = 0.01 + (id % 3) * 0.005,
       mark = c === P.pearl ? P.terra : P.pearl;
-    a.box(c, [x, cy, z], [0.19, 0.093, 0.098]);
+    const sheet = coat.freight(c, x, 0.045);
+    a.box(sheet, [x, cy, z], [0.19, 0.093, 0.098]);
     for (const s of [-1, 1]) a.box(P.slate, [x + s * 0.094, cy, z], [0.012, 0.105, 0.11]);
-    for (const r of [-0.045, 0, 0.045]) a.box(c, [x + r, cy, z], [0.01, 0.1, 0.107]);
+    for (const r of [-0.045, 0, 0.045]) a.box(sheet, [x + r, cy, z], [0.01, 0.1, 0.107]);
     a.box(mark, [x + 0.0225, cy + 0.022, z + 0.0495], [0.022, 0.014, 0.004]);
     a.box(mark, [x + 0.0115 + w / 2, cy + 0.004, z + 0.0495], [w, 0.006, 0.004]);
     a.box(P.brass, [x + 0.102, cy, z + 0.012], [0.005, 0.088, 0.006]);

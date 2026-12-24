@@ -4,7 +4,7 @@ import { build as buildDryMine } from './architecture/mine';
 import { build as buildGasWell } from './architecture/gasworks';
 import { architecture, drives } from './architecture';
 import type { BuildingKey, UnitKey } from '@atg/shared';
-import { Atelier, paint as p, TAU, type XYZ } from './atelier';
+import { Atelier, coat, paint as p, TAU, type XYZ } from './atelier';
 
 const sides = [-1, 1];
 const horizontal: XYZ = [Math.PI / 2, 0, 0];
@@ -162,7 +162,7 @@ export function buildUnit(key: UnitKey, level: number) {
       }
       for (let j = 0; j < 6; j++) {
         const x = -0.339 + j * 0.134;
-        a.box(color, [x, 0.25, s * 0.249], [0.127, 0.059, 0.172]);
+        a.box(coat.armour(color), [x, 0.25, s * 0.249], [0.127, 0.059, 0.172]);
         a.box(j === 1 ? trim : color, [x, 0.201, s * 0.327], [0.121, 0.091, 0.028], [0.14 * s, 0, 0]);
         if (level >= 2)
           a.box(j === 1 ? trim : p.slate, [x, 0.174, s * 0.346], [0.092, 0.047, 0.021], [0.2 * s, 0, 0]);
@@ -173,7 +173,7 @@ export function buildUnit(key: UnitKey, level: number) {
       a.drum(p.steel, [-0.418, 0.183, s * 0.121], 0.038, 0.117, 0.037, 16, [0, 0, Math.PI / 2]);
       a.drum(p.joint, [-0.48, 0.183, s * 0.121], 0.028, 0.01, 0.028, 16, [0, 0, Math.PI / 2]);
     }
-    a.hull(color, [
+    a.hull(coat.armour(color), [
       [-0.415, 0.19, 0.09, 0.19],
       [-0.26, 0.196, 0.12, 0.233],
       [0.176, 0.19, 0.126, 0.23],
@@ -189,7 +189,7 @@ export function buildUnit(key: UnitKey, level: number) {
     a.hoop(p.ochre, [0, 0.096, 0], 0.393, 0.014);
     around(6, 0.377, (x, z, theta, i) => {
       a.beam(p.carbon, [x, 0.065, z], [x * 0.45, 0.297, z * 0.45], 0.048, 0.041);
-      a.box(color, [x, 0.105, z], [0.142, 0.177, 0.125], [-0.325, theta, 0]);
+      a.box(coat.armour(color), [x, 0.105, z], [0.142, 0.177, 0.125], [-0.325, theta, 0]);
       a.box(trim, [x, 0.194, z], [0.112, 0.022, 0.097], [0, theta, 0]);
       a.beam(p.steel, [x, 0.185, z], [x * 0.65, 0.261, z * 0.65], 0.024);
       a.lamp(i % 2 ? p.amber : p.ice, [x * 1.17, 0.094, z * 1.17], [0.065, 0.017, 0.031], [0, theta, 0]);
@@ -205,14 +205,14 @@ export function buildUnit(key: UnitKey, level: number) {
   a.drum(p.joint, [0, height, 0], 0.22, 0.024, 0.218, 24);
   cupola.drum(p.carbon, [0, 0.026, 0], 0.209, 0.057, 0.207, 24);
   cupola.hoop(trim, [0, 0.045, 0], 0.205, 0.008);
-  cupola.hull(color, [
+  cupola.hull(coat.armour(color), [
     [-0.269, 0.128, 0.071, 0.139],
     [-0.16, 0.144, 0.101, 0.21],
     [0.058, 0.132, 0.096, 0.226],
     [0.197, 0.115, 0.056, 0.141],
   ]);
   for (const s of sides) {
-    cupola.box(p.slate, [-0.034, 0.137, 0.203 * s], [0.246, 0.112, 0.054], [0.11 * s, 0, 0]);
+    cupola.box(coat.armour(p.slate), [-0.034, 0.137, 0.203 * s], [0.246, 0.112, 0.054], [0.11 * s, 0, 0]);
     cupola.drum(trim, [0.083, 0.144, 0.222 * s], 0.065, 0.046, 0.065, 16, horizontal);
     cupola.drum(p.joint, [0.083, 0.144, 0.248 * s], 0.04, 0.012, 0.04, 12, horizontal);
     cupola.drum(color, [0.083, 0.144, 0.258 * s], 0.03, 0.012, 0.026, 8, horizontal);

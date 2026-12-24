@@ -9,7 +9,7 @@ import { buildBattleship, buildLiner, buildCourier, buildFighter } from './aeros
 import { buildFreighter, addRegistry } from './freighters';
 import { exhaust } from './exhaust';
 import { addFittings } from './outfitting';
-import { Atelier, halo, paint as p, type XYZ } from './atelier';
+import { Atelier, coat, halo, paint as p, type XYZ } from './atelier';
 
 export type HullAppearance = {
   hullCategory: string;
@@ -45,8 +45,8 @@ function drive(
   live: boolean,
 ) {
   const aft: XYZ = [x, y, z];
-  a.beam(p.slate, [x + 3.2 * r, y, z], aft, r * 0.82, r, false, 12);
-  a.beam(p.joint, aft, [x - r * 0.18, y, z], r * 0.85, r * 0.93, false, 12);
+  a.beam(coat.refractory(p.slate), [x + 3.2 * r, y, z], aft, r * 0.82, r, false, 12);
+  a.beam(fine ? coat.refractory(p.slate) : p.joint, aft, [x - r * 0.18, y, z], r * 0.85, r * 0.93, false, 12);
   a.beam(
     live ? p.joint : plasma,
     [x - r * 0.18, y, z],
@@ -74,7 +74,7 @@ function drive(
       z + Math.sin(theta) * rr * r,
     ];
     a.beam(
-      i % 3 === 0 ? p.brass : p.steel,
+      i % 3 === 0 ? p.brass : coat.refractory(p.steel),
       t(-0.34, 0.87),
       t(0.77, 0.981),
       r * 0.072,
@@ -82,7 +82,7 @@ function drive(
       false,
       6,
     );
-    a.box(p.carbon, t(-0.15, 0.84), [r * 0.73, r * 0.158, r * 0.18], [theta, 0, 0]);
+    a.box(coat.refractory(p.slate), t(-0.15, 0.84), [r * 0.73, r * 0.158, r * 0.18], [theta, 0, 0]);
     if (i % 3 === 1) a.beam(plasma, t(-0.29, 0.87), t(0.076, 0.94), r * 0.031, r * 0.021, true);
   }
   for (const s of [-1, 1])
@@ -100,7 +100,7 @@ function drive(
   for (let i = 0; i < 10; i++) {
     const theta = (i * Math.PI) / 5;
     a.box(
-      p.steel,
+      coat.refractory(p.steel),
       [x + 1.8 * r, y + Math.cos(theta) * 0.9 * r, z + Math.sin(theta) * 0.9 * r],
       [1.35 * r, 0.17 * r, 0.22 * r],
       [theta, 0, 0],

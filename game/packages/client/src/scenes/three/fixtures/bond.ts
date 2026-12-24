@@ -1,5 +1,5 @@
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
-import { paint, type Atelier as Kit, type XYZ as V } from '../atelier';
+import { coat, paint, type Atelier as Kit, type XYZ as V } from '../atelier';
 
 export function build(variant: number, grade: number, enhanced: boolean, a: Kit): void {
   const P = paint;
@@ -30,7 +30,7 @@ export function build(variant: number, grade: number, enhanced: boolean, a: Kit)
       [[-0.2, 0.49, 0], [0.5, 0.22, 0.5], P.slate],
     ];
     for (const [[x, y, z], [w, h, d], color] of crates) {
-      a.box(color, [x, y, z], [w, h, d]);
+      a.box(coat.freight(color, x, w / 5), [x, y, z], [w, h, d]);
       a.box(P.carbon, [x, y + h * 0.27, z], [w + 0.016, 0.028, d + 0.016]);
       for (const s of sides) a.box(P.steel, [x + s * w * 0.32, y, z], [0.034, h + 0.012, d + 0.022]);
       a.box(P.brass, [x, y + h * 0.2, z + d / 2 + 0.008], [0.07, 0.065, 0.016]);

@@ -155,7 +155,7 @@ export function createSurface(mount: HTMLElement, planet: PlanetDetail, events: 
       ? pollen(seed)
       : weather(grid.cols, grid.rows, seed, climate);
   if (skyfall) scene.add(skyfall.root);
-  const traffic = streetLife(scene, grid.sites, seed);
+  const traffic = streetLife(scene, grid.sites, seed, (road) => library.finish(road));
   const docks = water ? harbour(scene, grid, seed, climate, water.sea.position.y, deck=>library.finish(deck)) : null;
   const sites = grid.sites.map(({ x, z }) => surveySite(x, z));
   for (const s of sites) scene.add(s.frame);

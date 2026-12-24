@@ -1,5 +1,5 @@
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
-import { paint, type Atelier as Kit, type XYZ as V } from '../atelier';
+import { coat, paint, type Atelier as Kit, type XYZ as V } from '../atelier';
 
 type Seg = [number, number, number, number];
 
@@ -44,10 +44,11 @@ export function build(level: number, a: Kit): void {
     );
   };
   const crate = (c: number, x: number, y: number, z: number, w: number, h: number, d: number): void => {
-    a.box(c, [x, y + h / 2, z], [w, h, d]);
+    const sheet = coat.freight(c, x - w / 6, w / 3);
+    a.box(sheet, [x, y + h / 2, z], [w, h, d]);
     for (const s of sides) {
       a.box(carbon, [x + s * (w / 2 - 0.006), y + h / 2 + 0.002, z], [0.012, h + 0.004, d + 0.006]);
-      a.box(c, [x + (s * w) / 6, y + h / 2 + 0.001, z], [0.008, h + 0.002, d + 0.004]);
+      a.box(sheet, [x + (s * w) / 6, y + h / 2 + 0.001, z], [0.008, h + 0.002, d + 0.004]);
     }
     a.lamp(amber, [x + w / 3, y + h * 0.7, z + d / 2 + 0.003], [0.018, 0.008, 0.004]);
   };

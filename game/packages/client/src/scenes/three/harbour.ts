@@ -1,7 +1,7 @@
 /** @spec docs/BACKLOG.md#O1-34 | docs/ANIMATION.md §1–3/5.3 | docs/DESIGN_SYSTEM_APP.md §14.48 | docs/MANUAL_PLAN.md §10.26 */
 import { Group, MathUtils, type Scene, type Vector3 } from 'three';
 import type { PlanetDetail } from '../../api';
-import { Atelier, disposeTree, paint as p, seedOf, TAU } from './atelier';
+import { Atelier, coat, disposeTree, paint as p, seedOf, TAU } from './atelier';
 import { airCargo, AIR_CARGO } from './airCargo';
 import { cityWindows } from './cityWindows';
 import { kelvinWash } from './kelvinWash';
@@ -26,7 +26,7 @@ function freightDeck(climate: Climate) {
   }
   b.drum(p.slate, [0, y - 0.017, 0], 0.113, 0.022, 0.146, 12);
   b.drum(p.ochre, [0, y - 0.005, 0], 0.145, 0.005, 0.143, 12);
-  b.drum(p.joint, [0, y - 0.0015, 0], 0.125, 0.003, 0.125, 12);
+  b.drum(coat.concrete(p.frost), [0, y - 0.0015, 0], 0.125, 0.003, 0.125, 12);
   for (let i = 0; i < 8; i++) {
     const q = (i * TAU) / 8,
       x = Math.cos(q),

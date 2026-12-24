@@ -57,6 +57,25 @@ describe('boulevards', () => {
     }
   });
 
+  it('paves all runs and junctions in one indexed batch without touching the lights', () => {
+    const { solids, instanced } = inspect(boulevards(roadsFor(CELLS), 7).root);
+    const pavement = solids.filter((mesh) => mesh.userData.skin === 'road-asphalt');
+    expect(pavement).toHaveLength(1);
+    const g = pavement[0]!.geometry;
+    const uv = g.getAttribute('uv'), p = g.getAttribute('position'), normal = g.getAttribute('normal');
+    expect(uv.count).toBe(p.count);
+    let mismatch = 0;
+    for (let i = 0; i < p.count; i++) {
+      if (!normal.getY(i)) continue;
+      const du = uv.getX(i) - p.getX(i) * 15.75;
+      const dv = uv.getY(i) + p.getZ(i) * 15.75;
+      mismatch = Math.max(mismatch, Math.abs(du), Math.abs(dv));
+    }
+    expect(mismatch).toBeLessThan(0.00001);
+    expect(instanced[0]!.instanceMatrix).toBe(instanced[1]!.instanceMatrix);
+    expect(instanced[0]!.instanceColor).toBe(instanced[1]!.instanceColor);
+  });
+
   it('keeps static geometry flush, inside the road footprint and clear of buildings', () => {
     const roads = roadsFor(CELLS),
       e = 0.0551;
