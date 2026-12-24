@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O2-36 | docs/FLIGHT.md §28 | docs/ANIMATION.md §15 | docs/DESIGN_SYSTEM_APP.md §14.78 | docs/MANUAL_PLAN.md §10.58 | docs/DAT.md §14.59 */
+/** @verifies docs/BACKLOG.md#O2-36 | docs/FLIGHT.md §28 | docs/ANIMATION.md §15 | docs/DESIGN_SYSTEM_APP.md §14.78 | docs/MANUAL_PLAN.md §10.58 | docs/DAT.md §14.59 */
 /** @spec docs/BACKLOG.md#O6-36 | docs/BACKLOG.md#O2-24 | docs/DAT.md §§14.16/14.51 | docs/GAME_BOOK.md §§6/22/27 | docs/DESIGN_GUIDE.md §9.3 | docs/FLIGHT.md §16 */
 /** @verifies docs/BACKLOG.md#O6-36 | docs/BACKLOG.md#O2-24 | docs/DAT.md §§14.16/14.51 | docs/GAME_BOOK.md §§6/22/27 | docs/DESIGN_GUIDE.md §9.3 | docs/FLIGHT.md §16 */
 /** @verifies docs/BACKLOG.md#O2-24 | docs/GAME_BOOK.md §6/22/27 | docs/DESIGN_GUIDE.md §9.3 | docs/FLIGHT.md §16/18 | docs/DAT.md §14.16/14.17 | docs/MANUAL_PLAN.md §5 */
@@ -100,7 +102,25 @@ test('Witness Starfall, read the one-way warning and take Daybreak into open spa
   const link = button('Traverse gate → Draliv · No toll', passage);
   await readGate(link);
   await expect(passage).toContainText('Passage online');
+  await expect(passage.locator('.gate-scatter')).toHaveCount(0);
   await shot('02-living-gate');
+  const inspect = async (tag: string, oneWay: boolean) => {
+    await button('Inspect gate', passage).click();
+    const model = passage.getByRole('region', { name: 'Gate model' });
+    const glass = model.getByRole('img', { name: /3D view of/ });
+    await expect(glass).toBeVisible();
+    if (oneWay) await expect(glass).toHaveAccessibleName(/One-way/);
+    else await expect(glass).not.toHaveAccessibleName(/One-way/);
+    await glass.click();
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('-');
+    await page.waitForTimeout(1150);
+    await shot(tag);
+    await page.keyboard.press('Home');
+    await button('Close gate view', passage).click();
+    await expect(model).toHaveCount(0);
+  };
+  await inspect('02b-living-ring', false);
 
   // The working distance protects the rig from heat only. Deliberately
   // keep it deployed after the flare and lose the hauler with the colony.
@@ -152,6 +172,22 @@ test('Witness Starfall, read the one-way warning and take Daybreak into open spa
     ratio: 1,
   });
   await shot('07-one-way');
+  await inspect('07b-single-ring', true);
+  const scope = passage.getByText('Inspect scatter · Open space near Draliv', { exact: true });
+  await scope.click();
+  const screen = passage.getByRole('region', { name: 'One-way jump' });
+  await expect(screen).toContainText('No return gate at the far end');
+  await expect(screen).toContainText('Ormir');
+  await expect(screen).toContainText('Draliv');
+  await expect(screen).toContainText(String(STARGATE_EXIT_SCATTER_MAX_PC));
+  await screen.hover();
+  await page.mouse.wheel(0, 130);
+  await page.waitForTimeout(330);
+  await expect(screen).toBeInViewport({ ratio: 0.98 });
+  await shot('07c-scatter');
+  await page.keyboard.press('Enter');
+  await expect(screen).toBeHidden();
+  await expect(exit).toBeEnabled();
   await exit.click();
   await expect(page.getByRole('status')).toContainText('Gate crossed — scattered off the fixed point.');
   await expect(traveller.getByText('idle', { exact: true })).toBeVisible();
@@ -172,7 +208,8 @@ test('Witness Starfall, read the one-way warning and take Daybreak into open spa
   const target = await position(review.locator('dd').filter({ hasText: /\d+\.\d+ · \d+\.\d+ pc/ }));
   expect(Math.abs(target.x - origin.x)).toBeLessThanOrEqual(0.51);
   expect(Math.abs(target.y - origin.y)).toBeLessThanOrEqual(0.51);
-  const reading = review.locator('dd').filter({ hasText: /^\d+\.\d+ pc$/ });
+  const reading = review.locator('dt:text-is("Distance") + dd');
+  await expect(reading).toHaveText(/^\d+\.\d+ pc$/);
   await expect(reading).toBeInViewport({ ratio: 1 });
   const distance = parseFloat(await reading.innerText());
   expect(distance).toBeLessThanOrEqual(STARGATE_EXIT_SCATTER_MAX_PC);

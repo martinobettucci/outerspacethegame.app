@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-36 | docs/FLIGHT.md §28 | docs/ANIMATION.md §15 | docs/DESIGN_SYSTEM_APP.md §14.78 | docs/MANUAL_PLAN.md §10.58 | docs/DAT.md §14.59 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1-35 | docs/OVERHAUL.md §O1.35 | docs/GAME_BOOK.md §6/14/17 | docs/FLIGHT.md §11/12/19.2 | docs/ANIMATION.md §5.4 | docs/DESIGN_SYSTEM_APP.md §14.49 | docs/MANUAL_PLAN.md §10.27 */
 import { useLanguage as usePanelLanguage } from '../../i18n/session';
@@ -23,7 +24,7 @@ import { particles } from './particles';
 import { ownViewport } from './viewport';
 /** @spec docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.6–§14.7 | docs/OVERHAUL.md §O6.7 | docs/MANUAL_PLAN.md §6 */
 /** @spec docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.3–§14.5 | docs/OVERHAUL.md §O1 | docs/ASSET_PIPELINE.md §10 | docs/MANUAL_PLAN.md §10 */
-import { gateCaption, gateModel, type GateState } from './gate';
+import { gateLabel, gateModel, type GateState } from './gate';
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 import { useEffect, useRef, useState } from 'react';
 import { Move3d, RotateCcw, RotateCw, Scan, ZoomIn, ZoomOut } from 'lucide-react';
@@ -39,7 +40,7 @@ import { Picture } from './picture';
 import { buildSupply, buildGear } from './props';
 import { GEAR, RESOURCES, type ResourceId } from '@atg/shared';
 
-type Specimen = { stockKey: string; name: string; resource: boolean; gate?: GateState };
+type Specimen = { stockKey: string; name: string; resource: boolean; gate?: GateState; oneWay?: boolean };
 type Subject = DisplayShip | Specimen;
 
 function stockSculpture(entry: Specimen) {
@@ -111,15 +112,17 @@ export function ObjectStage({
   return <Turntable object={{ stockKey, name, resource }} />;
 }
 
-export function GateStage({ mode }: { mode: GateState }) {
+export function GateStage({ mode, oneWay=false }: { mode: GateState; oneWay?:boolean }) {
+  const lang=usePanelLanguage();
   return (
     <Turntable
       compact
       object={{
-        stockKey: 'gate-' + mode,
+        stockKey: 'gate-' + mode+(oneWay?'-one-way':''),
+        oneWay,
         gate: mode,
         resource: false,
-        name: gateCaption[mode] + ' · Stargate',
+        name: gateLabel(mode,lang)+(lang==='fr'?' · Porte stellaire':' · Stargate')+(oneWay?(lang==='fr'?' · Sens unique':' · One-way'):'') ,
       }}
     />
   );
@@ -316,7 +319,7 @@ function Turntable({ object, compact = false }: { object: Subject; compact?: boo
       // Only part of a fitting cycle, not tied to polling or travel time.
       drones?.tick(seconds,Date.now(),reduced.matches);
       vessel.userData.pose?.(seconds, reduced.matches ? 1 : (seconds - ignitionAt) / 3.45);
-      relay?.tick(seconds, reduced.matches ? 1 : Math.min(1, (seconds - ignitionAt) / 1.4));
+      relay?.tick(seconds, reduced.matches ? 1 : Math.min(1, (seconds - ignitionAt) / 1.4),reduced.matches);
       picture.draw(scene, camera);
     }
     function animate(now: number) {
@@ -353,7 +356,7 @@ function Turntable({ object, compact = false }: { object: Subject; compact?: boo
       drones=undefined;
       if (vessel) disposeTree(vessel);
       const cargo = 'stockKey' in next;
-      relay = cargo && next.gate ? gateModel(next.gate) : undefined;
+      relay = cargo && next.gate ? gateModel(next.gate,next.oneWay) : undefined;
       ignitionAt = seconds;
       vessel = relay?.model ?? (cargo ? stockSculpture(next) : buildVessel(next, true, true));
       if (relay) vessel.scale.setScalar(3.54);

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-36 | docs/FLIGHT.md §28 | docs/ANIMATION.md §15 | docs/DESIGN_SYSTEM_APP.md §14.78 | docs/MANUAL_PLAN.md §10.58 | docs/DAT.md §14.59 */
 /** @verifies docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.3–§14.5 | docs/OVERHAUL.md §O1 | docs/ASSET_PIPELINE.md §10 | docs/MANUAL_PLAN.md §10 */
 import { describe, it, expect } from 'vitest';
 import * as T from 'three';
@@ -61,6 +62,69 @@ describe('Gate assembly and observer limits', () => {
     expect(vertices[0]).toBeGreaterThan(200);
     expect(vertices[1]!).toBeGreaterThan(vertices[0]!);
     expect(vertices[3]!).toBeGreaterThan(vertices[2]!);
+  });
+  it('leaves a single ring and no receiving effect after an endpoint dies', () => {
+    for (const reversed of [true, false]) {
+      const survivor = {
+        ...open,
+        ...(reversed ? { aBodyId: 'far', bBodyId: 'end' } : {}),
+        lostBodyId: 'far',
+      };
+      const chart = navigationAids([near, remote], [], [], [survivor]);
+      const mark = chart.getObjectByName('exit-trace');
+      const disposed: string[] = [];
+      mark?.traverse((o) => {
+        if (o instanceof T.InstancedMesh) o.addEventListener('dispose', () => disposed.push(o.uuid));
+      });
+      try {
+        expect(chart.stationAt('end')).toBeDefined();
+        expect(chart.stationAt('far')).toBeUndefined();
+        expect(chart.receives('end', 'far')).toBe(false);
+        expect(chart.receives('far', 'end')).toBe(false);
+        expect(chart.children).toHaveLength(1);
+        expect(mark).toBeDefined();
+        chart.animate(1.3, false);
+        chart.animate(2, true);
+      } finally {
+        disposeTree(chart);
+      }
+      expect(disposed.length).toBeGreaterThan(0);
+      expect(new Set(disposed).size).toBe(disposed.length);
+    }
+  });
+  it('preserves ordinary neighbours without lending them to a dead route', () => {
+    const dead = { ...open, id: 'remains', lostBodyId: 'far' };
+    const other = { ...remote, id: 'third', y: 70 };
+    const working = { ...open, aBodyId: 'far', bBodyId: 'third', id: 'working' };
+    for (const pair of [
+      [dead, working],
+      [working, dead],
+    ]) {
+      const chart = navigationAids([near, remote, other], [], [], pair);
+      try {
+        expect(chart.receives('third', 'far')).toBe(true);
+        expect(chart.receives('far', 'third')).toBe(true);
+        expect(chart.receives('end', 'far')).toBe(false);
+        expect(chart.children.filter((o) => o instanceof T.Line)).toHaveLength(1);
+        expect(chart.children.filter((o) => o.name === 'Gate · active')).toHaveLength(3);
+      } finally {
+        disposeTree(chart);
+      }
+    }
+    const intact = { ...working, aBodyId: 'end' };
+    for (const pair of [
+      [dead, intact],
+      [intact, dead],
+    ]) {
+      const chart = navigationAids([near, remote, other], [], [], pair);
+      try {
+        expect(chart.receives('end', 'third')).toBe(true);
+        expect(chart.getObjectByName('exit-trace')).toBeUndefined();
+        expect(chart.stationAt('far')).toBeUndefined();
+      } finally {
+        disposeTree(chart);
+      }
+    }
   });
   it('draws a single local gate without leaking the direction or location of an unseen endpoint', () => {
     const hidden = navigationAids([near], [], [], [site, open]);

@@ -8914,3 +8914,9 @@ L’existant tranche simultanément chaque minute de jeu, y compris hors connexi
 ### 2026-12-25 · O1.38 et O1.46 · Observer une marchandise et la portée locale
 
 - Retenir deux échelles pour les ressources des cinq familles, du pictogramme à la machine en fonctionnement. Séparer explicitement l’examen de l’ordre de charger. Conserver la masse réelle du manifeste, les rendements et les réserves vides. Vérifier aussi la lecture de l’instrument local en carte, séparée des dangers et de la visibilité cumulée.
+
+### 2026-12-25 · O2.36 · Lire et franchir une porte sans retour
+
+- Carte, feux d’arrivée, œilleton et sélecteur du quai suivent le couple exact de la liaison. Suppression de l’écho après destruction, maintien de la porte locale et des autres destinations. Sur le moniteur, anneau unique et balisage de la sortie. Avant le saut, représentation de l’étendue possible et rappel des conséquences dans les deux langues et dans le manuel.
+- En développement, deux carrières d’Ormir préparées en amont sur 920 jours de jeu. Au clavier et à la souris en anglais (gatelost_52-1 à 1 152 × 720 et gatelost_53-1 à 1 440 × 900), examen avant et après supernova, lecture du rapport et de la dispersion, passage vers Draliv, vérification de l’arrivée en espace libre, lecture de la distance réelle au point fixe et annulation de la nouvelle route. Aucune destination ni valeur de dispersion injectée pendant les parcours.
+- Trois scénarios techniques séparés réussis en 5 min 30 s, dont les frais partagés et le chantier. Typage du parcours et de l’application, compilation, 2 055 tests communs, 3 356 serveur, 8 452 client et 74 de configuration réussis après correction de la feuille de style au chargement du pont. La lecture française du saut est vérifiée par composant.

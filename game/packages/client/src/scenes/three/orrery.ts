@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-36 | docs/FLIGHT.md §28 | docs/ANIMATION.md §15 | docs/DESIGN_SYSTEM_APP.md §14.78 | docs/MANUAL_PLAN.md §10.58 | docs/DAT.md §14.59 */
 /** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
 import { motionSignal } from '../../access/motionSignal';
 /** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
@@ -110,7 +111,7 @@ export function createChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
     if (stopped || pref.matches || !aids.stationAt(from)) return;
     const effects = [aperture(false)];
     // The local button never supplies a position for an unseen exit.
-    if (aids.stationAt(to)) effects.push(aperture(true));
+    if (aids.receives(from,to) && aids.stationAt(to)) effects.push(aperture(true));
     for (const effect of effects) scene.add(effect.mesh);
     passage = { from, to, started: performance.now(), effects };
     invalidate();
@@ -124,7 +125,7 @@ export function createChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
     }
     let lit = false;
     for (const [index, glow] of effects.entries()) {
-      const at = aids.stationAt(index === 0 ? from : to);
+      const at = index===0?aids.stationAt(from):aids.receives(from,to)?aids.stationAt(to):undefined;
       if (!at) {
         glow.mesh.visible = false;
         continue;
@@ -243,7 +244,7 @@ export function createChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
     for(const s of fleet)if(s.noxWork)winching.add(s.noxWork.world)
     recovery.update(fleet, dead, scale);
     const changed = bodies !== next;
-    const stamp = links.map((g) => gateState(g, Date.now())).join();
+    const stamp = links.map((g) => [g.id,g.aBodyId,g.bBodyId,gateState(g,Date.now()),g.lostBodyId].join(':')).join();
     const lightsChanged = junk !== scrap || wrecks !== dead;
     if (changed || lightsChanged || links !== gates || stamp !== gateProgress) {
       gateProgress = stamp;

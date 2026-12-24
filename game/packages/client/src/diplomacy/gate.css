@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-36 | docs/FLIGHT.md §28 | docs/ANIMATION.md §15 | docs/DESIGN_SYSTEM_APP.md §14.78 | docs/MANUAL_PLAN.md §10.58 | docs/DAT.md §14.59 */
 /* @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §4 | docs/DESIGN_SYSTEM.md §6 | docs/DESIGN_SYSTEM_APP.md §5 | docs/MANUAL_PLAN.md §5. */
 .gate-passage {
   min-width: 0;
@@ -6,7 +7,8 @@
   padding-block: var(--space-2);
   border-block: 1px solid var(--stroke-subtle);
 }
-.gate-passage__header, .gate-passage button {
+.gate-passage__header,
+.gate-passage button {
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -35,7 +37,9 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
-.gate-passage button :is(strong,small) { display: block; }
+.gate-passage button :is(strong, small) {
+  display: block;
+}
 .gate-passage button small {
   color: var(--text-secondary);
   font-size: 12px;
@@ -64,4 +68,40 @@
 /* A one-way exit, O2.24. */
 .gate-passage__lost {
   color: var(--accent-500, #d9cf4a);
+}
+
+.gate-scatter {
+  min-width: 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+.gate-scatter summary {
+  cursor: pointer;
+  padding: 8px;
+  border: 1px solid var(--stroke-subtle);
+  border-radius: 4px;
+  background: #10191f;
+  color: #fed08a;
+  overflow-wrap: anywhere;
+}
+.gate-scatter summary:focus-visible {
+  outline: 2px solid #8cecdf;
+  outline-offset: -2px;
+}
+.gate-scatter[open] summary {
+  margin-bottom: 6px;
+}
+
+.gate-inspection[data-one-way="true"] > div:first-of-type {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 8px;
+  row-gap: 3px;
+  color: #ffce89;
+}
+.gate-inspection[data-one-way="true"] > div:first-of-type > span:last-child {
+  grid-column: 2;
+  margin-left: 0;
+  line-height: 1.25;
+  white-space: normal;
 }

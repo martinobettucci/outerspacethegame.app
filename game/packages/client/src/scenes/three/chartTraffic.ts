@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-36 | docs/FLIGHT.md §28 | docs/ANIMATION.md §15 | docs/DESIGN_SYSTEM_APP.md §14.78 | docs/MANUAL_PLAN.md §10.58 | docs/DAT.md §14.59 */
 /** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
 import {hangExtractor} from './ventral'
 /** @spec docs/BACKLOG.md#O2-16 | docs/FLIGHT.md §15 | docs/DESIGN_SYSTEM_APP.md §14.31 | docs/MANUAL_PLAN.md §10.9 | docs/OVERHAUL.md §O6.16 */
@@ -106,18 +107,30 @@ export function navigationAids(
   }
   // No track until the observer knows both worlds. With several routes
   // at one port the open, usable one takes priority on the large chart.
+  const openLinks=new Map<string,Set<string>>();
+  const link=(from:string,to:string)=>{
+    const exits=openLinks.get(from)??new Set<string>();
+    exits.add(to);
+    openLinks.set(from,exits);
+  };
   const posts = new Map<string, { body: GalaxyBody; gate: StargateView; rank: number }>();
   for (const gate of gates) {
     const a = bodies.find((b) => b.id === gate.aBodyId),
       b = bodies.find((b) => b.id === gate.bBodyId);
     const rank = gate.status !== 'active' ? 0 : gate.admitted === false ? 1 : 2;
-    if (a && b) group.add(track(a.x, a.y, b.x, b.y, [p.steel, p.amber, p.plasma][rank]!));
+    if(a&&b&&!gate.lostBodyId) {
+      group.add(track(a.x,a.y,b.x,b.y,[p.steel,p.amber,p.plasma][rank]!));
+      if(rank===2){link(a.id,b.id);link(b.id,a.id)}
+    }
     for (const body of [a, b]) {
-      if (body && rank > (posts.get(body.id)?.rank ?? -1)) posts.set(body.id, { body, gate, rank });
+      if(!body||body.id===gate.lostBodyId)continue;
+      // Preserve a living connection even when a collapsed route was listed first.
+      const priority=rank*2+Number(!gate.lostBodyId);
+      if(priority>(posts.get(body.id)?.rank??-1))posts.set(body.id,{body,gate,rank:priority});
     }
   }
   const relays = Array.from(posts.values(), ({ body, gate }) => {
-    const station = gateModel(gateState(gate, Date.now()));
+    const station = gateModel(gateState(gate, Date.now()),!!gate.lostBodyId);
     const r = cartographicRadius(body);
     const hit = { x: 0, y: 0, r: 0 };
     group.add(station.model);
@@ -176,6 +189,7 @@ export function navigationAids(
         occupied.push(hit);
       }
     },
+    receives(from:string,to:string){return openLinks.get(from)?.has(to)===true},
     stationAt(id: string) {
       return relays.find((p) => p.body.id === id)?.model.position;
     },
@@ -184,7 +198,7 @@ export function navigationAids(
     },
     animate(seconds: number, still = seconds === 0) {
       for (const tick of cues) tick(seconds, still);
-      for (const entry of relays) entry.tick(seconds);
+      for (const entry of relays) entry.tick(seconds, 1, still);
     },
   });
 }

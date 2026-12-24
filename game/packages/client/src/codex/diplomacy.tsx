@@ -1,5 +1,7 @@
+/** @spec docs/BACKLOG.md#O2-36 | docs/FLIGHT.md §28 | docs/ANIMATION.md §15 | docs/DESIGN_SYSTEM_APP.md §14.78 | docs/MANUAL_PLAN.md §10.58 | docs/DAT.md §14.59 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §1–§6 | docs/DESIGN_GUIDE.md §4/§6/§15 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6 | docs/MANUAL_PLAN.md §5. */
+import {STARGATE_EXIT_SCATTER_MAX_PC} from '@atg/shared';
 import { useState } from 'react';
 import { Antenna } from 'lucide-react';
 import type { CodexSection } from './sections.tsx';
@@ -157,6 +159,9 @@ export function DiplomacyBody() {
       <p>{text.facilities}</p>
       <p>{text.guest}</p>
       <p>{text.gates}</p>
+      <p>{book.lang==='fr'?
+        'Un monde inhabité peut rouvrir sa porte une fois recolonisé. Si le monde distant disparaît, le portail survivant porte des chevrons clairs et une couronne ambrée. « Examiner la dispersion » indique la zone de sortie autour de l’ancien monde, dans un rayon de '+count(STARGATE_EXIT_SCATTER_MAX_PC)+' pc.':
+        'An uninhabited world can reopen its gate when settled again. If the far world is lost, the surviving portal carries pale chevrons and an amber rim. Inspect scatter shows the exit area around the former world, within '+count(STARGATE_EXIT_SCATTER_MAX_PC)+' pc.'}</p>
       <h4>{text.warTitle}</h4>
       <p>{text.war}</p>
       <p>{text.peace}</p>

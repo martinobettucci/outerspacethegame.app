@@ -1,5 +1,7 @@
+/** @spec docs/BACKLOG.md#O2-36 | docs/FLIGHT.md §28 | docs/ANIMATION.md §15 | docs/DESIGN_SYSTEM_APP.md §14.78 | docs/MANUAL_PLAN.md §10.58 | docs/DAT.md §14.59 */
 /** @spec docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.3–§14.5 | docs/OVERHAUL.md §O1 | docs/ASSET_PIPELINE.md §10 | docs/MANUAL_PLAN.md §10 */
 import * as T from 'three';
+import { createExitTrace } from './exitTrace';
 import { Atelier, paint, type XYZ as V } from './atelier';
 
 export type GateState = 'building' | 'charging' | 'active' | 'closed';
@@ -30,6 +32,16 @@ export const gateCaption: Record<GateState, string> = {
   active: 'Passage online',
   closed: 'Access closed',
 };
+
+const frenchGate: Record<GateState, string> = {
+  building: 'Assemblage de la structure',
+  charging: 'Charge des bobines',
+  active: 'Passage ouvert',
+  closed: 'Accès fermé',
+};
+export function gateLabel(mode: GateState, lang: 'fr' | 'en') {
+  return (lang === 'fr' ? frenchGate : gateCaption)[mode];
+}
 
 function assemble(level: number, a: Atelier, C: Record<keyof typeof paint, number>) {
   const L2 = level >= 2,
@@ -154,6 +166,7 @@ precision highp float;
 varying vec2 vUv;
 uniform float clockSeconds;
 uniform float ignition;
+uniform float oneWay;
 
 float hash13(vec3 q) {
   q = fract(q * 0.1031);
@@ -232,6 +245,14 @@ void main() {
   float alpha = 1.0 - (1.0 - bodyA) * (1.0 - glowA);
 
   vec3 color = (body * bodyA + glow) / max(alpha, 0.0001);
+  // Copper corona around a cooler hollow. The same signal survives the
+  // pause pose and remains legible at the minimum galaxy-chart diameter.
+  if (oneWay > 0.5) {
+    float radiance = dot(color,vec3(0.13,0.44,0.43));
+    float brass = smoothstep(0.18,0.69,r);
+    vec3 rarefied = mix(vec3(0.018,0.19,0.24),vec3(1.58,0.60,0.09),brass);
+    color = rarefied * radiance + vec3(0.58,0.19,0.042)*brass*lip;
+  }
   float peak = max(color.r, max(color.g, color.b));
   color *= 3.4 * (1.0 - exp(-peak / 3.4)) / max(peak, 0.0001);
   alpha *= 1.0 - smoothstep(0.94, 1.0, r);
@@ -245,7 +266,7 @@ void main(){
   gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);
 }`;
 
-export function gateModel(state: GateState) {
+export function gateModel(state: GateState, oneWay = false) {
   const a = new Atelier(16, 3.8);
   const closed = state === 'closed',
     online = state === 'active' || closed;
@@ -267,7 +288,13 @@ export function gateModel(state: GateState) {
     }
   }
   const model = a.finish('Gate · ' + state);
-  const uniforms = { clockSeconds: { value: 0 }, ignition: { value: 1 } };
+  const trace = oneWay && online ? createExitTrace() : null;
+  if (trace) {
+    trace.group.scale.setScalar(1.19);
+    trace.tick(0, true);
+    model.add(trace.group);
+  }
+  const uniforms = { clockSeconds: { value: 0 }, ignition: { value: 1 }, oneWay:{value:trace?1:0} };
   if (online) {
     const material = new T.ShaderMaterial({
       vertexShader,
@@ -292,8 +319,9 @@ export function gateModel(state: GateState) {
   }
   return {
     model,
-    tick(seconds: number, ignition = 1) {
-      uniforms.clockSeconds.value = seconds;
+    tick(seconds: number, ignition = 1, still = false) {
+      trace?.tick(seconds, still);
+      uniforms.clockSeconds.value = still ? 0 : seconds;
       uniforms.ignition.value = ignition;
     },
   };
