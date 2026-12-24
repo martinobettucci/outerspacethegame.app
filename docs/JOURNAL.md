@@ -7222,3 +7222,14 @@ physical consequences, including destruction and capture.
 The first owner can lift a completed seal. A second owner after
 the real-time deadline must be present at the same port and
 receives one parcel under the usual physical pickup rules.
+
+### O6.20 · Tracking intermittent development checks
+
+The full run during physical storage exposed three independent
+assumptions in the existing qualification. A random unowned planet
+may have a toxic atmosphere. One boost measurement includes the time
+taken by the previous SQL command. A starved carrier repeatedly
+queues further retries during each sleep. Check all three with
+the real worker functions and an explicit time. The visible World
+index key can also displace ordinal selectors in older journeys.
+Use the named planet group and observe the actual clicked site.

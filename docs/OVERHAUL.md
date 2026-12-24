@@ -512,3 +512,24 @@ the next lost service, output foregone and recovery when imports return.
 No direct access to shipped economics. Publish hypotheses separately
 from observations in BALANCE_LOG round 18. Do not infer a production
 rule from the experiment.
+
+### O6.20 Repeatable journeys and clock fixtures
+
+Keep earlier projections and clocks reproducible as the campaign
+grows. An unowned world used to prove an actual landing must be a
+landable world. Include a separate toxic atmosphere refusal. Compare
+two jump durations with an identical departure instant and route
+length. Test the prescribed speed multiplier. At very high speed
+exercise work steps against the next queued effective timestamp
+instead of trying to empty an intentionally repeating shortage
+queue on each wall-clock sleep. Prove several retries with the bill
+unpaid and one delivery after funding. Preserve tests of ordinary
+elapsed time, threshold rounding, stock balances and inventory
+identity. Re-run the affected groups at normal and accelerated speed.
+
+Identify worlds by their visible planet group in player journeys
+after adding the world index key. Preserve the shortcut, the first
+home and the survey destination independently. On a small desktop
+make the label fit beside its key, with a matching accessible name.
+Recheck at least one landing, the directory in both languages and
+the original account-switch path with ordinary controls.
