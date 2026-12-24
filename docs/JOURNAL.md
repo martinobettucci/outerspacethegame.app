@@ -7860,3 +7860,15 @@ morphShield et le traitement du démontage. Intégration de développement
 library-baseline, 30 tests passés dans gear, passives, star-fields et
 wear. La traversée avant et après morphose est verte dans shields
 (campagne technique twentyfour). Retrait des anciens libellés vérifié.
+
+### 2026-12-24 · IR-003 · Trois niveaux de sonde réconciliés
+
+La ligne P3 reprend la vue de L2 et le ravitaillement supplémentaire
+de L3, la facturation du survol et les départs sur 24 heures de jeu.
+Enlever la mention devenue fausse de gratuité dans le commentaire de
+buildProbe. Contrôle croisé avec PROBE, probeHoverUPerDay et la limite
+de niveau à la construction. Recherche des anciennes expressions vide.
+Les 28 tests d’intégration de ships, probeEdges, anchor-transfer et
+continuity ont réussi. L’ancrage et le survol sont passés dans les
+scénarios techniques 2 et 33 de twentyfour. Vérification du transfert
+partiel par les seules commandes du jeu encore prévue.

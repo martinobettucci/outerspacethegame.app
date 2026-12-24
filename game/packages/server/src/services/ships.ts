@@ -970,8 +970,9 @@ export async function dispatchFlight(
  * envoi DÉCOUPLÉS. `buildProbe` construit une sonde qui reste en SURVOL
  * de son monde d'origine (aucune limite de flotte — seul le cap de
  * production 5/j/pad demeure) ; `sendProbe` expédie la PREMIÈRE sonde
- * disponible en survol de ce monde. Les sondes sont exemptes de drains
- * (canon) : le survol ne coûte rien.
+ * disponible en survol de ce monde. Les trois niveaux paient le survol
+ * (DG §8.1-v3). Les niveaux 2 et 3 consomment moitié moins. La sonde
+ * de niveau 3 peut aussi ravitailler une coque à l’arrêt (W3).
  */
 export async function buildProbe(
   pool: pg.Pool,

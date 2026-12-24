@@ -10,18 +10,6 @@ specifications. In accordance with the owner's instruction, none of the
 underlying behavior or documents listed below has been corrected as part of
 this audit.
 
-## IR-003 — Probe level count is contradictory inside the active backlog
-
-- **Evidence A:** `docs/BACKLOG.md` §P3 “Sondes L3 & multi-carburant” and
-  `docs/MASTER_PLAN.md` §W3 describe and mark delivered an L3 tanker probe.
-- **Evidence B:** the adjacent `docs/BACKLOG.md` §P3 “Sondes v3 : le carburant”
-  text still says “2 niveaux” / “DEUX niveaux” and enumerates only L1 and L2.
-- **Evidence C:** `docs/DESIGN_GUIDE.md` §8.1-v3 says “Three levels” and enumerates
-  L1, L2, and L3.
-- **Impact:** the backlog gives mutually exclusive acceptance boundaries for
-  probe construction and pad-level gating.
-- **Status:** unresolved; backlog and implementation left unchanged.
-
 ## IR-004 — Authoritative schema documentation stops at migration 025
 
 - **Evidence A:** `docs/SCHEMA.md` documents migrations 001 through 025 and then
