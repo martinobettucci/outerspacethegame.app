@@ -8186,3 +8186,24 @@ O3.2a à O3.2e. Points tranchés, tous révisables.
   cas, valeur identique, valeur différente refusée, variable absente.
 - Huit missions indépendantes sont parties en parallèle, sept sur Codex et
   une sur Claude, chacune dans son dossier exclusif.
+
+### 2026-12-24 · Points de conception tranchés après l’audit P0 à P3
+
+- Portail dont un bout disparaît. Le code supprimait le lien, alors que le
+  GAME_BOOK §6 promet une sortie dans le vide. Le portail survivant devient
+  une sortie à sens unique vers la position du monde perdu. La position est
+  déjà conservée avec les cendres du monde, aucune migration n’est utile.
+- Un monde fondateur épargné au bord exact d’une nova perdait quand même ses
+  portails, car son identifiant restait dans la liste des mondes détruits.
+  Défaut corrigé dans la même unité.
+- Aucune usure des portails par le temps, l’usage ou l’abandon. Une échéance
+  de plus demanderait un entretien sans décision intéressante, et l’absence
+  d’hôte ferme déjà le passage.
+- Trou noir, puits pur. Lui donner du carburant ou une explosion effacerait la
+  seule évacuation sans conséquence des débris.
+- Aucune protection des mondes achetés contre une nova. Une exception payante
+  contredirait le risque partagé du GAME_BOOK §22.
+- Permissions d’atterrissage et limites des mondes artificiels étaient déjà
+  spécifiées et livrées. Seules les listes d’attente étaient périmées.
+- Restent à l’étude les effets de chimie en vol et le renouvellement des
+  régions, confiés à une simulation.

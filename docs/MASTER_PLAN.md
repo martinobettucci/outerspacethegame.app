@@ -249,17 +249,16 @@ le même commit, tests §15, captures §16, docs.
 
 Issus de GB §27 (P0.4) et des sessions récentes :
 
-- [ ] Liste complète des permissions d'atterrissage (self/friends/
-  neighbours — cas de grief) — **notera que W2 (moteurs) et l'échelle
-  de docks confirmée réduisent le périmètre**.
+- [x] Permissions d'atterrissage → DIPLOMACY §4.
 - [ ] Table des effets de VOYAGE par type de carburant (au-delà de la
   matrice 1.0) — débloquée par W2, à chiffrer [TUNE].
-- [ ] Trous noirs : puits pur vs comportements d'étoile.
-- [ ] Supernova vs mondes possédés/achetés — décision de mitigation.
+- [x] Trous noirs → puits pur, GAME_BOOK §22.
+- [x] Supernova et mondes possédés ou achetés → aucune mitigation,
+  GAME_BOOK §22, FLIGHT §16.
 - [ ] Leviers anti-stagnation au-delà de l'épuisement.
-- [ ] Cas limites de decay routes/stargates.
-- [ ] Planètes artificielles : sous-items ouverts (caps pop/qualité,
-  coût de déplacement).
+- [x] Usure des routes et portails → aucune, GAME_BOOK §6. Perte d'une
+  extrémité, unité O2.24 du BACKLOG.
+- [x] Planètes artificielles → ARTIFICIAL_WORLDS §§2–3, valeurs [TUNE].
 - [ ] docs/MVP.md — la tranche verticale « one planet, solo ».
 - [ ] Attaquabilité effective des sondes & attaque-0 pendant transfert
   → développés avec le COMBAT (P5).

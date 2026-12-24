@@ -124,7 +124,12 @@ produce.** Scarcity, logistics and diplomacy are the game.
   ceases to exist, its Stargate disappears; entering from the origin then drops
   you **near a fixed void coordinate** (empty space) — arrivals scatter
   deterministically (seeded, not live RNG) within a small radius, so exits
-  cannot be pinpoint-camped. Void travel is allowed and encouraged.
+  cannot be pinpoint-camped. Void travel is allowed and encouraged. The
+  surviving portal keeps this one-way exit, at the place where the lost world
+  stood. When both endpoints are gone, nothing remains (DESIGN_GUIDE §9.3).
+- **A completed gate never decays.** Only the loss of its endpoints changes it.
+  An endpoint without a living host keeps the gate shut until someone settles
+  there again.
 - **A Stargate endpoint can move:** an **artificial planet / space station**
   (§25) carries its own Stargate and drifts **slowly**, so that Stargate's exit
   coordinate moves with it — mobile network infrastructure.
@@ -824,10 +829,13 @@ the colonizer accessory is the "terraform core" item finally realized.
 - **Destroyed ships become space junk** — combat litters the battlefield and
   reshapes navigation afterward.
 
-**(OPEN):** exact fuel-type travel effects; whether black holes share the star
-fuel/supernova mechanics or are purely a sink. (The free starter planet is
-already guaranteed supernova-safe; whether *other* owned/purchased planets get
-any mitigation is still open.)
+**A black hole is purely a sink.** It holds no fuel, offers no harvest and never
+explodes. Approaching one wears a hull (§14).
+
+**Owned and purchased worlds get no supernova mitigation.** The founding world
+alone is safe by placement. FLIGHT §16 fixes the exact radius and losses.
+
+**(OPEN):** exact fuel-type travel effects.
 
 ---
 
@@ -918,19 +926,17 @@ the exact recipe graph and crystal→fuel-cell yields.
 ## 27. Open questions & unspecified mechanics
 
 **A. Tracked design opens (tuning — do not block a build):**
-- **Artificial planets** (§25) — population/quality caps, conquerable/attackable?,
-  movement speed & fuel cost.
+- **Artificial planets settled** in ARTIFICIAL_WORLDS §§2–3: capacity, speed and
+  movement bill. The values remain [TUNE].
 - **Climate protection settled in W5 and W9a.** Hot and cold worlds,
   poison harvesting and close approaches to black holes or flaring stars
   inflict deterministic hull wear without the corresponding chemistry
   (§14). The operation remains possible. Temperate worlds and buildings
   need no adaptation. DESIGN_GUIDE §8.8 specifies the rates and ranges.
-- Full **landing-permission** option list — self/friends/neighbours grief cases
-  (§9).
-- Fuel-type **travel effects** & black-hole fuel/supernova behaviour (§22).
-- Supernova vs. **owned/purchased planets** — mitigation or not (§22).
+- **Landing permissions settled** in DIPLOMACY §4: self, friends, neighbours or
+  everyone, with exclusions, sanctuary and reserved berths.
+- Fuel-type **travel effects** (§22).
 - **Anti-stagnation** beyond depletion — new regions, discovery cycles.
-- **Route decay / Stargate destruction** edge cases beyond destination-death.
 - **Loot-box randomness** source & rarity tables.
 
 **B. Mechanics still conceptual — need concrete rules (or explicit placeholders)

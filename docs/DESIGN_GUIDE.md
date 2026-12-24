@@ -1120,7 +1120,15 @@ loitering. Course changes any time (new segment from interpolated position).
   cost **split 50/50** between different owners (both consent; canon).
 - Traversal instant; per-ship toll if public (any resource; hard gate, canon).
   Capacity 1 ship/tick/direction [TUNE].
-- Gate dies with either endpoint (canon). **Exit scatter:** arrivals (and
+- **Loss of an endpoint (canon GB §6).** A finished gate stays on the surviving
+  world as a one-way exit to the coordinate of the lost world. The survivor's
+  owner holds it. Toll, permits, crew, stores and the one-ship-per-tick limit
+  still apply at the entry. Settlers and the personal craft cannot take it,
+  and a programmed flight stops before it. The portal names the loss before
+  the crossing. A frame still under construction is lost with its deposit.
+  When both endpoints are gone the gate is removed. There is no decay by time,
+  use or neglect.
+- **Exit scatter:** arrivals (and
   dead-gate exits) materialize **U(0–15) pc** off the fixed point [TUNE],
   computed as a **seeded hash(shipId, arrivalTick)** — deterministic, but
   unpredictable to campers; beats the widest engage radius (~4.5 pc).
