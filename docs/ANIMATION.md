@@ -176,3 +176,7 @@ Draw the selected world's actual three-dimensional sphere, atmospheric limb, rot
 ## 11. Salvo over a planet
 
 Keep the planet in the engagement during a replay of a witnessed salvo. Strike its limb along the direction of fire. A projectile from the ground emerges on the facing arc. Keep the two simultaneous trajectories separately legible. Never depict a ship firing from inside a planet or a planet moving from recoil. A local loss must not produce a planetary explosion. Keep the reduced-motion and still states stable. Use only public geometry.
+
+## 12. Air-ground staging
+
+A planar, tilted 3D camera looks across the local battle. Use material matching between the game board and the surface. Ground pieces have a supporting pad or foundation with contact shadows, track or base planted under recoil, controlled traverse and fire from the gun. Airborne ships have meaningful separation from the surface, slight engine motion and landing shadows. Terrain and plausible peripheral activity establish scale without providing accidental intelligence. The low approach and landed views stay distinct from space. Use reduced motion, stable frozen frames and deterministic positions for the same site. The display is representative and confers no hit bonus.

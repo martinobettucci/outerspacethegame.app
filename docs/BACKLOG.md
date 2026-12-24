@@ -322,6 +322,9 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O4-13"></a>
 - [~] O4.13 · Keep the firing site recognizable when the last salvo replays in a live orbital engagement. COMBAT §24, ANIMATION §11, DAT §14.53, DESIGN_SYSTEM_APP §14.73 and MANUAL_PLAN §10.52.
 
+<a id="O4-14"></a>
+- [~] O4.14 · Fight from the surface on either side of an air-ground engagement. COMBAT §25, ANIMATION §12, DESIGN_SYSTEM_APP §14.74, MANUAL_PLAN §10.53, DAT §14.54.
+
 ## P0 — Préproduction
 
 ### P0.1 Design canon

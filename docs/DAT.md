@@ -1396,3 +1396,7 @@ Prove both openers, authorization to retaliate, protected ground, a mixed defens
 ## 14.53 — Screen and globe
 
 Compare the situation monitor before the first shot, during the ground response and after the instant replay. Test same-incident and unrelated reports, known and private ground figures, separate anonymized sources, damage, death and hidden knowledge. Assert the visible designator remains consistent for the same site, a disabled graphics path does not block commands, and both languages keep the same record. Check no duplicate shots, additional contacts, orders, clocks or audio triggers.
+
+## 14.54 — No floating ground units
+
+Verify with both keyboard and mouse on a paid site. Observe an installed unit and a hovering attacker on the defender's side, the masked ground target and airborne interceptors on the visitor's side, both openings, replay, view reset, explicit return to live coverage and still mode. Compare a duel. Include automatic tests for grounded transforms, matching geography and site identity, atmospheric states including docked, artificial or natural site without intel, historical reports, denied or stale site, disposal and no new authority. Check the narrowest desktop and hidden WebGL fallback.

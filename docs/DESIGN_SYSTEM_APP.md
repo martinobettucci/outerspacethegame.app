@@ -1602,3 +1602,7 @@ Answer the three questions about a raid from the contact and order console. Expl
 ## 14.73 — Instant replay of surface fire
 
 Keep the known planet on screen for a live replay of a shot to or from the surface. Keep a single G designator for the site, without a fictitious enemy ship number. Do not link a report-local call sign to an arbitrary live hull with the same name. Distinguish the re-enactment from live targeting. Keep the turn, recorded damage and return to live coverage accessible.
+
+## 14.74 — Surface engagement
+
+Keep the site visible beneath the action in both the raid and defensive fire views. Indicate the actual theater and keep G as the existing site designator. Show real owned units only when they are already known. Avoid implying a valid target from decorative geography. In reduced graphics keep explicit localized phase, site, damage and all applicable controls. Keep the aim preview distinct from the fighting scene. Do not give a new battlefield an additional command turn.

@@ -601,3 +601,7 @@ Show the sequence from flight to hover to a defensive opener or a deliberate rai
 ## 10.52. Replaying a raid
 
 The G marker in a live raid locates the known world. Fire drawn on its rim represents an observed impact or response. It gives no bearing to a concealed gun. A lost screen marker does not mean destruction of the planet.
+
+## 10.53. Where I am fighting
+
+Explain the change from an orbital target sight to a view of the local theater. Distinguish orbit, hover, landed and force-landing states, with actual weapon restrictions. Clarify the meaning of the ground marker in combat and the limits of reconnaissance. Do not advertise a new ability, landing action or range.
