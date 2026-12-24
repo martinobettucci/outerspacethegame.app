@@ -89,6 +89,18 @@ S'applique à l'agent principal, que ce soit Claude Code ou Codex.
   - Claude : `claude -p "/usage" < /dev/null`.
   - Codex : dernier `rate_limits` des journaux `~/.codex/sessions/`,
     `primary.used_percent`, fenêtre de 10 080 minutes.
+- **Cadence Claude, décision du 24 décembre 2026.** Cette règle remplace le
+  minimum de vingt demandé auparavant. Viser en continu cinq à dix missions
+  indépendantes en parallèle, au plus douze en comptant les travaux déjà
+  en cours. Avant chaque lot, vérifier les livraisons précédentes, les deux
+  forfaits, la consommation de la fenêtre Claude de cinq heures et son heure
+  de renouvellement. Au-delà de 90 % consommés sur cette fenêtre, suspendre
+  tout nouveau départ, y compris les relances et les tâches en attente.
+  Laisser finir les missions en cours. Confirmer le renouvellement par un
+  nouveau relevé avant de reprendre. Signaler régulièrement consommation,
+  restant et échéance en distinguant chaque fenêtre et le sens des compteurs.
+  La part restante vaut 100 moins la consommation mesurée, même lorsque
+  l'interface d'un des outils présente directement le restant.
 - **Écriture.** Une mission déléguée écrit seulement dans son dossier exclusif
   sous `.tmp/claude/` ; l'agent principal intègre, prouve et committe. Les
   images, les sons et la musique sont confiés à Codex.
