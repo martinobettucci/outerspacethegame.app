@@ -1,3 +1,6 @@
+/** @spec docs/BACKLOG.md#O1-44 | docs/OVERHAUL.md §O1.44 | docs/ASSET_PIPELINE.md §10.11 | docs/DESIGN_SYSTEM_APP.md §14.66 | docs/DAT.md §14.45 | docs/MANUAL_PLAN.md §10.45 */
+/** @spec docs/BACKLOG.md#O1-43 | docs/OVERHAUL.md §O1.43 | docs/ASSET_PIPELINE.md §10.10 | docs/ANIMATION.md §9 | docs/DAT.md §14.44 | docs/MANUAL_PLAN.md §10.44 */
+/** @spec docs/BACKLOG.md#O1-42 | docs/OVERHAUL.md §O1.42 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/DESIGN_SYSTEM_APP.md §14.65 | docs/DAT.md §14.43 | docs/MANUAL_PLAN.md §10.43 */
 /** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
@@ -154,6 +157,7 @@ export const codexEn = {
       'The efficiency curve: the peak is the sweet spot, the right shoulder is the overstaffing choke.',
   },
   buildings: {
+    inspection: 'Select a building and open Inspect site on its portrait. Whole site shows the building on its plot. Machinery follows its equipment. Drag or use the arrow keys on the screen to turn and tilt. Use the wheel or + and − to zoom. Home resets the view. Still frame freezes the image while the colony keeps working. Escape returns to your settings without applying them. The wind and waves keep moving when a shift stops. Check the indicator and the production panel for the actual state of the site. If the camera fails, the portrait stays on screen. Select Reconnect to try again. Changing a shift in the development exercise affects the sample alone.',
     traffic:
       'Follow the lights and the short hops above the spaceport to see a shift at work. A temperate coast needs a clear channel for launch traffic. These small craft are local scenery. Check staffing and output on the tile. The fire lane can carry foam before you order repairs. A cordon marks a cold site. Check the repair order for paid work. Sealing the world stops the shift while an existing fire can still burn out.',
     title: 'Buildings',

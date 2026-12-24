@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-42 | docs/OVERHAUL.md §O1.42 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/DESIGN_SYSTEM_APP.md §14.65 | docs/DAT.md §14.43 | docs/MANUAL_PLAN.md §10.43 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O6-27 | docs/BACKLOG.md §P2 “Fungible storage” and “Efficiency engine” | docs/DESIGN_GUIDE.md §3.3b/§3.4 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §5/§8/§14.3 | docs/MANUAL_PLAN.md §5/§6 */
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
@@ -62,6 +63,7 @@ import { CardHand, type CardAction } from '../components/CardHand.tsx';
 import { EfficiencyCurve } from '../components/EfficiencyCurve.tsx';
 import { StorageCurve } from '../components/StorageCurve';
 import { RecipePicker } from '../components/RecipePicker.tsx';
+import {readWorksite} from './three/worksite/site';
 import { BuildingPanel, routeResources } from '../components/BuildingPanel.tsx';
 import { PlanetStats } from '../components/PlanetStats.tsx';
 import { TechTree } from '../components/TechTree.tsx';
@@ -595,7 +597,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
             const b = planet.buildings.find((x) => x.id === selectedBuildingId);
             if (!b) return null;
             return (
-              <BuildingPanel lang={lang}
+              <BuildingPanel lang={lang} site={readWorksite(planet,b,me?.timeScale??1)}
                 // Remonte le panneau à CHAQUE bâtiment sélectionné : sans
                 // cette clé, l'instance est réutilisée et les états locaux
                 // (workforce, run %, slot marché, confirmation) initialisés

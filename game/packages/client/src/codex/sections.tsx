@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-42 | docs/OVERHAUL.md §O1.42 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/DESIGN_SYSTEM_APP.md §14.65 | docs/DAT.md §14.43 | docs/MANUAL_PLAN.md §10.43 */
 /** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
@@ -298,6 +299,12 @@ function BuildingsBody({ planetId }: CodexBodyContext) {
       <p>{c.buildings.reader}</p>
       <p>{c.buildings.optics}</p>
       <p>{c.buildings.gas}</p>
+      <p>{c.buildings.inspection}</p>
+      {import.meta.env.DEV && (
+        <p><a href={'/studies/yard/?lang='+lang} target="_blank" rel="noopener noreferrer">
+          {lang==='fr'?'Développement · École de prise de vue (nouvel onglet)':'Development · Site camera training (new tab)'}
+        </a></p>
+      )}
       <p>{c.buildings.traffic}</p>
       <p>{c.buildings.lead}</p>
       <p>{c.buildings.partial}</p>

@@ -1,5 +1,7 @@
+/** @spec docs/BACKLOG.md#O1-43 | docs/OVERHAUL.md §O1.43 | docs/ASSET_PIPELINE.md §10.10 | docs/ANIMATION.md §9 | docs/DAT.md §14.44 | docs/MANUAL_PLAN.md §10.44 */
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O4 | docs/ANIMATION.md §1–§4 | docs/ASSET_PIPELINE.md §10.6 | docs/DESIGN_SYSTEM_APP.md §14.14 | docs/OVERHAUL.md §O6.9 | docs/MANUAL_PLAN.md §10 */
 import { wildlife } from './wildlife';
+import {shoreCluster} from './shoreCluster';
 /** @spec docs/BACKLOG.md#O1 | docs/OVERHAUL.md §O1.1–O1.2/§O6.9 | docs/ASSET_PIPELINE.md §10.6 | docs/DESIGN_SYSTEM_APP.md §14.14 | docs/GAME_BOOK.md §17/26 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 import * as T from 'three';
@@ -209,24 +211,23 @@ function plants(climate: Climate, field: Elevation, grid: Field, seed: number, a
     g.computeVertexNormals();
     return g;
   };
-  const branch =
-    wet || cold
-      ? [conifer(0.09, 0.24, 0.53), conifer(0.32, 0.204, 0.48), conifer(0.54, 0.155, 0.46)]
-      : toxic
-        ? [
-            conifer(0.018, 0.19, 0.53),
-            conifer(0.08, 0.27, 0.39),
-            new T.OctahedronGeometry(0.22).translate(0.01, 0.7, 0),
-          ]
-        : [new T.CylinderGeometry(0.076, 0.29, 1, 6).translate(0, 0.5, 0)];
-  const geo = atlas?.foliage
-    ? cedar()
-    : mergeGeometries(branch.map((g) => (g.index ? g.toNonIndexed() : g)));
-  branch.forEach((g) => g.dispose());
+  const mineral=toxic||climate==='hot';
+  const fallback=()=>{
+    const parts=[conifer(.09,.24,.53),conifer(.32,.204,.48),conifer(.54,.155,.46)];
+    const combined=mergeGeometries(parts);
+    parts.forEach(g=>g.dispose());
+    return combined;
+  };
+  const geo=mineral?shoreCluster(toxic,seed):atlas?.foliage?cedar():fallback();
+  const rockSkin=toxic?atlas?.ground:atlas?.rock;
+  const exposed=mineral&&rockSkin;
   const canopy = new T.MeshStandardMaterial({
     roughness: 0.92,
-    metalness: toxic ? 0.29 : 0.02,
-    map: atlas?.foliage ?? null,
+    metalness: toxic ? 0.09 : 0.02,
+    vertexColors:mineral,
+    map:exposed?rockSkin!.color:atlas?.foliage??null,
+    normalMap:exposed?rockSkin!.normal:null,
+    normalScale:new T.Vector2(.58,.58),
     side: atlas?.foliage ? T.DoubleSide : T.FrontSide,
     alphaTest: atlas?.foliage?.isTexture ? 0.35 : 0,
   });
@@ -243,8 +244,8 @@ function plants(climate: Climate, field: Elevation, grid: Field, seed: number, a
     : cold
       ? [0x376066, 0x52757b, 0x6a8e97, 0x93aaad]
       : toxic
-        ? [0x69762b, 0x257469, 0x708d38, 0xc0ad40]
-        : [0x965321, 0x482d29, 0x63372d];
+        ? [0xbedaca,0xc2edde,0xb7d2ca,0xf3cb99]
+        : [0xe3c7b1,0xcacdd6,0xffcbba];
   const stone = wet
     ? [0x716757, 0x4d5053, 0x5e6459]
     : cold
@@ -297,7 +298,7 @@ function plants(climate: Climate, field: Elevation, grid: Field, seed: number, a
       stems?.setMatrixAt(k, matrix);
       trees.setColorAt(
         k++,
-        new T.Color(colors[Math.floor(next() * colors.length)]!).multiplyScalar(cold ? 1.7 : 1.21),
+        new T.Color(colors[Math.floor(next() * colors.length)]!).multiplyScalar(cold?1.7:exposed?toxic?3.7:5.8:1.21),
       );
     }
   }

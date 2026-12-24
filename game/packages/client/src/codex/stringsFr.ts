@@ -1,3 +1,6 @@
+/** @spec docs/BACKLOG.md#O1-44 | docs/OVERHAUL.md §O1.44 | docs/ASSET_PIPELINE.md §10.11 | docs/DESIGN_SYSTEM_APP.md §14.66 | docs/DAT.md §14.45 | docs/MANUAL_PLAN.md §10.45 */
+/** @spec docs/BACKLOG.md#O1-43 | docs/OVERHAUL.md §O1.43 | docs/ASSET_PIPELINE.md §10.10 | docs/ANIMATION.md §9 | docs/DAT.md §14.44 | docs/MANUAL_PLAN.md §10.44 */
+/** @spec docs/BACKLOG.md#O1-42 | docs/OVERHAUL.md §O1.42 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/DESIGN_SYSTEM_APP.md §14.65 | docs/DAT.md §14.43 | docs/MANUAL_PLAN.md §10.43 */
 /** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
@@ -101,6 +104,7 @@ export const codexFr = {
       'Le sommet de la courbe indique l’effectif le plus efficace. À sa droite, le surnombre freine la production.',
   },
   buildings: {
+    inspection: 'Sélectionnez un bâtiment et choisissez Inspecter le site sur son portrait. Ensemble montre le bâtiment et son annexe. Machines rapproche la caméra des équipements. Glissez sur l’écran ou utilisez les flèches pour pivoter et incliner la vue. La molette ou les touches + et − règlent le zoom. La touche Début recentre la caméra. Arrêt sur image fige la vue pendant que la colonie continue de travailler. Échap vous ramène à vos réglages sans les appliquer. Le vent et les vagues continuent quand les machines sont à l’arrêt. Consultez le voyant et la fiche de production pour connaître l’état de l’installation. En cas de panne, le portrait reste visible. Choisissez Reconnecter pour relancer la caméra. Dans la salle de démonstration du développement, seule la maquette change d’activité.',
     traffic:
       'Suivez les feux et les navettes du spatioport pour observer le travail. Sur une côte tempérée, le trafic de lancement emprunte un chenal dégagé. Les petits engins animent le paysage. Consultez la parcelle pour lire les effectifs et le rendement. Les secours peuvent apporter de la mousse avant tout ordre de réparation. Un cordon marque le site refroidi. Vérifiez le devis pour connaître les travaux payés. La mise sous scellés arrête l’activité, mais un incendie en cours peut encore se consumer.',
     title: 'Bâtiments',

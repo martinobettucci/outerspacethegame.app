@@ -2,6 +2,9 @@
 
 ## [Non publié]
 
+- **Inspection des bâtiments** · Ouvrez le portrait d’une installation pour voir le travail de ses machines. Changez de cadrage, inclinez la caméra ou figez l’image sans arrêter la production. Échap vous ramène à vos réglages. Une photographie prend le relais si le signal est indisponible.
+- **Sols et matières** · Les tôles, la signalisation et les reliefs ont des finitions distinctes. Les rivages volcaniques et toxiques prennent un aspect différent à courte distance.
+
 - **Flottes** · Un départ garde la limite de carburant acceptée pour chaque vaisseau, même si la planète produit davantage entre-temps. En vengeance, la disparition de la cible choisie ne redirige plus l’attaque sur une autre coque du même camp.
 
 - **Radar de poursuite** · L’écran des flottes indique quel vaisseau

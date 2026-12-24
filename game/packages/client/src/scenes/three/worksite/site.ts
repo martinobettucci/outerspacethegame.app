@@ -1,0 +1,122 @@
+/** @spec docs/BACKLOG.md#O1-42 | docs/OVERHAUL.md §O1.42 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/DESIGN_SYSTEM_APP.md §14.65 | docs/DAT.md §14.43 | docs/MANUAL_PLAN.md §10.43 */
+import type { BuildingKey } from '@atg/shared';
+import type { PlanetBuilding, PlanetDetail } from '../../../api';
+import { siteActivity } from '../siteActivity';
+
+export const mechanismLabels = {
+  oreConveyor: ['Crushing line', 'Concassage'],
+  retortBank: ['Pressure vessels', 'Séparateurs sous pression'],
+  assemblerLine: ['Assembly line', 'Chaîne de montage'],
+  glassOrchard: ['Hydroponic beds', 'Cultures hydroponiques'],
+  coolingIntake: ['Air intake', 'Prise d’air'],
+  groundHandler: ['Freight apron', 'Aire de manutention'],
+  sweepArray: ['Tracking array', 'Antenne de poursuite'],
+  defenseTrack: ['Defence turret', 'Tourelle de défense'],
+  supplySilo: ['Reserve tanks', 'Réservoirs'],
+  sunRack: ['Solar collectors', 'Capteurs solaires'],
+  medTransfer: ['Medical transfer', 'Transfert médical'],
+  vacuumBench: ['Vacuum chamber', 'Chambre à vide'],
+  deuteriumLoop: ['Plasma loop', 'Anneau de plasma'],
+  yardTrolley: ['Gantry crane', 'Pont roulant'],
+  customsArch: ['Customs barrier', 'Portique douanier'],
+  trainingRing: ['Flight trainer', 'Simulateur de vol'],
+  civicLift: ['Passenger lift', 'Ascenseur'],
+  probeDispatch: ['Probe cradle', 'Berceau de sonde'],
+  ionWell: ['Cryogenic traps', 'Pièges cryogéniques'],
+  microwaveField: ['Radio link', 'Liaison radio'],
+} as const;
+export type Mechanism = keyof typeof mechanismLabels;
+export const mechanisms = {
+  residential: 'civicLift',
+  smelter: 'retortBank',
+  obs_station: 'microwaveField',
+  farm: 'glassOrchard',
+  spaceport: 'groundHandler',
+  clinic: 'medTransfer',
+  waterworks: 'supplySilo',
+  refinery: 'retortBank',
+  depot: 'supplySilo',
+  shipyard: 'yardTrolley',
+  market: 'customsArch',
+  diplomatic_district: 'microwaveField',
+  mine: 'oreConveyor',
+  crystal_extractor: 'oreConveyor',
+  warehouse: 'groundHandler',
+  probe_pad: 'probeDispatch',
+  research_center: 'vacuumBench',
+  lab: 'vacuumBench',
+  terraformer: 'coolingIntake',
+  military_district: 'trainingRing',
+  workshop: 'assemblerLine',
+  fuelcell_plant: 'deuteriumLoop',
+  weapon_foundry: 'defenseTrack',
+  faction_hq: 'microwaveField',
+  casino: 'civicLift',
+  telescope: 'sweepArray',
+  commerce_district: 'customsArch',
+  stargate_yard: 'yardTrolley',
+  artificial_planet_yard: 'sunRack',
+} as const satisfies Record<BuildingKey, Mechanism>;
+
+export function mechanismFor(site: Pick<PlanetBuilding, 'key' | 'recipe'>): Mechanism {
+  if (site.key === 'mine' && /^extract:(hydrogen|oxygen|deuterium)$/.test(site.recipe ?? ''))
+    return 'ionWell';
+  return mechanisms[site.key];
+}
+
+export interface SiteReading {
+  name: string;
+  climate: PlanetDetail['climate'];
+  orbital: boolean;
+  building: PlanetBuilding;
+  load: number;
+  staffed: boolean;
+  frozenAt: number | null;
+  scale: number;
+}
+
+export function productionMotion(b: PlanetBuilding, level: number) {
+  if (
+    b.status !== 'active' ||
+    b.condition?.abandoned ||
+    b.condition?.repairDueAt != null ||
+    b.condition?.hp === 0 ||
+    !Number.isFinite(level)
+  )
+    return 0;
+  return Math.min(Math.max(level, 0), 1);
+}
+
+export function readWorksite(world: PlanetDetail, b: PlanetBuilding, scale: number): SiteReading {
+  const lock = world.hibernation;
+  const frozenAt = lock?.mode === 'sealed' ? (lock.sealedMs ?? lock.dueMs) : null;
+  return {
+    name: world.name,
+    climate: world.climate,
+    orbital: !!world.civil?.artificial,
+    building: b,
+    load: productionMotion(b, siteActivity(b, world).load),
+    staffed: world.population > 0 && frozenAt === null,
+    frozenAt,
+    scale,
+  };
+}
+
+// A change in the live throughput should advance the same mechanism,
+// not replace its geometry or recenter the pilot's camera.
+export function siteSignature({ building: b, climate, orbital, frozenAt, staffed, load }: SiteReading) {
+  return JSON.stringify([
+    b.id,
+    b.key,
+    b.level,
+    b.status,
+    b.recipe,
+    b.condition?.revision,
+    b.condition?.repairDueAt,
+    climate,
+    orbital,
+    frozenAt,
+    staffed,
+    load > 0,
+  ]);
+}

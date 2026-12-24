@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-44 | docs/OVERHAUL.md §O1.44 | docs/ASSET_PIPELINE.md §10.11 | docs/DESIGN_SYSTEM_APP.md §14.66 | docs/DAT.md §14.45 | docs/MANUAL_PLAN.md §10.45 */
+/** @spec docs/BACKLOG.md#O1-43 | docs/OVERHAUL.md §O1.43 | docs/ASSET_PIPELINE.md §10.10 | docs/ANIMATION.md §9 | docs/DAT.md §14.44 | docs/MANUAL_PLAN.md §10.44 */
 /** @spec docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.6–§14.7 | docs/OVERHAUL.md §O6.7 | docs/MANUAL_PLAN.md §6 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 import * as T from 'three';
@@ -222,12 +224,17 @@ export function localRelief(pack: Relief): Relief {
 
 /** One CPU conversion for all concurrent views, including a flight bay
  * opened above the chart. Dispose after a short remount grace period. */
-type Entry = { promise: Promise<Relief>; users: number; timer?: ReturnType<typeof setTimeout> };
+type Entry = { promise: Promise<Relief>; failed?: boolean; users: number; timer?: ReturnType<typeof setTimeout> };
 const pool = new Map<Pattern, Entry>();
 function acquire(kind: Pattern) {
   let entry = pool.get(kind);
-  if (!entry) {
-    entry = { promise: loadRelief(kind), users: 0 };
+  if (!entry || entry.failed) {
+    // Release is counted by pattern, even for an acquisition that failed.
+    // Carry existing views into the replacement and share one retry.
+    clearTimeout(entry?.timer);
+    const pending:Entry = { promise: loadRelief(kind), users: entry?.users ?? 0 };
+    pending.promise.catch(() => { pending.failed = true; });
+    entry = pending;
     pool.set(kind, entry);
   }
   clearTimeout(entry.timer);
@@ -381,10 +388,31 @@ export class SurfaceLibrary {
       // Legacy plates wait for the shared clear-coat abrasion image.
       if (!isFinish(key) && !this.baseReady) return;
       const pack = this.plates.get(key);
-      if (!pack || mat.map === pack.color) return;
-      mat.map = pack.color;
+      if (!pack || mat.map === pack.color || (obj.userData.machined&&mat.normalMap===pack.normal)) return;
+      if(!obj.userData.machined)mat.map = pack.color;
       mat.normalMap = pack.normal;
-      mat.aoMap = mat.metalnessMap = mat.roughnessMap = pack.orm;
+      mat.aoMap=pack.orm;
+      if(!obj.userData.machined){
+        mat.metalnessMap = mat.roughnessMap = pack.orm;
+      }else{
+        // A stamped alloy plate and a strip of lamp masks can share a mesh.
+        // Keep the source response and the UV channel for both live masks.
+        mat.normalScale.setScalar(kind==='service'?.62:.54);
+        mat.aoMapIntensity=.55;
+        mat.onBeforeCompile=(shader)=>{
+          shader.uniforms.siteFinish={value:pack.color};
+          shader.fragmentShader='uniform sampler2D siteFinish;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
+            #include <map_fragment>
+            vec3 grain=texture2D(siteFinish,vNormalMapUv).rgb;
+            float relief=dot(grain,vec3(.2126,.7152,.0722));
+            vec3 mill=clamp(mix(vec3(relief),grain,.29)*${kind==='service'?'3.45':'1.76'},vec3(.19),vec3(1.38));
+            diffuseColor.rgb*=mix(vec3(1.),mill,.69);
+          `);
+        };
+        mat.customProgramCacheKey=()=> 'machined-'+kind;
+        mat.needsUpdate=true;
+        return;
+      }
       mat.aoMapIntensity = 0.88;
       if (isFinish(kind)) {
         const finish = finishes[kind];

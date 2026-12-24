@@ -1,0 +1,34 @@
+/** @spec docs/BACKLOG.md#O1-42 | docs/OVERHAUL.md §O1.42 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/DESIGN_SYSTEM_APP.md §14.65 | docs/DAT.md §14.43 | docs/MANUAL_PLAN.md §10.43 */
+import type { Group } from 'three';
+import type { Mechanism } from './site';
+
+export interface Actuator {
+  group: Group;
+  tick(seconds: number, activity: number, reduced: boolean): void;
+  dispose(): void;
+}
+type Factory = (seed: number) => Actuator;
+
+// Ship only the chosen mechanism to the inspection monitor.
+export const equipment: Record<Mechanism, () => Promise<Factory>> = {
+  oreConveyor: async () => (await import('../machinery/oreConveyor')).createOreConveyor,
+  retortBank: async () => (await import('../machinery/retortBank')).createRetortBank,
+  assemblerLine: async () => (await import('../machinery/assemblerLine')).createAssemblerLine,
+  glassOrchard: async () => (await import('../machinery/glassOrchard')).createGlassOrchard,
+  coolingIntake: async () => (await import('../machinery/coolingIntake')).createCoolingIntake,
+  groundHandler: async () => (await import('../machinery/groundHandler')).createGroundHandler,
+  sweepArray: async () => (await import('../machinery/sweepArray')).createSweepArray,
+  defenseTrack: async () => (await import('../machinery/defenseTrack')).createDefenseTrack,
+  supplySilo: async () => (await import('../machinery/supplySilo')).createSupplySilo,
+  sunRack: async () => (await import('../machinery/sunRack')).createSunRack,
+  medTransfer: async () => (await import('../machinery/medTransfer')).createMedTransfer,
+  vacuumBench: async () => (await import('../machinery/vacuumBench')).createVacuumBench,
+  deuteriumLoop: async () => (await import('../machinery/deuteriumLoop')).createDeuteriumLoop,
+  yardTrolley: async () => (await import('../machinery/yardTrolley')).createYardTrolley,
+  customsArch: async () => (await import('../machinery/customsArch')).createCustomsArch,
+  trainingRing: async () => (await import('../machinery/trainingRing')).createTrainingRing,
+  civicLift: async () => (await import('../machinery/civicLift')).createCivicLift,
+  probeDispatch: async () => (await import('../machinery/probeDispatch')).createProbeDispatch,
+  ionWell: async () => (await import('../machinery/ionWell')).createIonWell,
+  microwaveField: async () => (await import('../machinery/microwaveField')).createMicrowaveField,
+};

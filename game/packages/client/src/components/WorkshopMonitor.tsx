@@ -1,0 +1,317 @@
+/** @spec docs/BACKLOG.md#O1-44 | docs/OVERHAUL.md §O1.44 | docs/ASSET_PIPELINE.md §10.11 | docs/DESIGN_SYSTEM_APP.md §14.66 | docs/DAT.md §14.45 | docs/MANUAL_PLAN.md §10.45 */
+/** @spec docs/BACKLOG.md#O1-42 | docs/OVERHAUL.md §O1.42 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/DESIGN_SYSTEM_APP.md §14.65 | docs/DAT.md §14.43 | docs/MANUAL_PLAN.md §10.43 */
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
+import {
+  Aperture,
+  ChevronUp,
+  ChevronDown,
+  LocateFixed,
+  Minus,
+  Pause,
+  Play,
+  Plus,
+  RotateCcw,
+  RotateCw,
+  Scan,
+  Video,
+  X,
+} from 'lucide-react';
+import type { Language } from '../i18n/terms';
+import { term } from '../i18n/catalogue';
+import { useReducedMotion } from '../access/useReducedMotion';
+import { useDialogFocus } from './useDialogFocus';
+import {
+  mechanismFor,
+  mechanismLabels,
+  siteSignature,
+  type SiteReading,
+} from '../scenes/three/worksite/site';
+import type { WorkStage } from '../scenes/three/worksite/workStage';
+import type { LensKey, WorkAngle } from '../scenes/three/worksite/workLens';
+import './WorkshopMonitor.css';
+
+interface Feed {
+  lang: Language;
+  source: string;
+  site: SiteReading;
+  reason?: string;
+  sampleControl?: ReactNode;
+}
+
+function status({ lang, site, reason }: Feed) {
+  const b = site.building,
+    fr = lang === 'fr';
+  if (site.frozenAt != null) return fr ? 'Monde sous scellés' : 'World sealed';
+  if (b.condition?.repairDueAt != null) return fr ? 'En réparation' : 'Under repair';
+  if (b.condition?.abandoned) return fr ? 'Abandonné' : 'Abandoned';
+  if (b.condition?.hp === 0) return fr ? 'Hors service' : 'Out of service';
+  if (b.status !== 'active') return term(lang, b.status);
+  if (site.load > 0) return fr ? 'En service' : 'Running';
+  if (!site.staffed) return fr ? 'Site inhabité' : 'Uninhabited';
+  if (b.limiting && b.limiting !== 'ok' && reason) return reason;
+  if (b.recipe && b.runPct === 0) return fr ? 'Production suspendue' : 'Production paused';
+  if (b.workforceOptimal > 0 && b.workforce === 0) return fr ? 'Sans personnel' : 'Unstaffed';
+  return fr ? 'En veille' : 'Standby';
+}
+
+export function InspectFacility(props: Feed) {
+  const [open, show] = useState(false);
+  const label = props.lang === 'fr' ? 'Inspecter le site' : 'Inspect site';
+  return (
+    <>
+      <button
+        type="button"
+        className="work-loupe"
+        onClick={() => show(true)}
+        aria-label={label}
+        title={label}
+        aria-haspopup="dialog"
+      >
+        <img className="surface-elevation" src={props.source} alt="" />
+        <span>
+          <Scan size={16} aria-hidden="true" />
+        </span>
+      </button>
+      {open && createPortal(<WorkshopMonitor {...props} close={() => show(false)} />, document.body)}
+    </>
+  );
+}
+
+export function WorkshopMonitor(props: Feed & { close: () => void }) {
+  const { lang, site, source, close } = props;
+  const b = site.building;
+  const ref = useDialogFocus(close),
+    title = useId(),
+    hint = useId();
+  const fallbackFocus = useRef<HTMLButtonElement>(null);
+  const stage = useRef<WorkStage>();
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const [still, hold] = useState(false);
+  const reduced = useReducedMotion();
+  const [angle, select] = useState<WorkAngle>('establish');
+  const [connection, link] = useState<'wait' | 'off' | 'on'>('wait');
+  const [attempt, retry] = useState(0);
+  const signature = siteSignature(site);
+  const feed = useRef({ site, angle, still, reduced });
+  feed.current = { site, angle, still, reduced };
+  const online = connection === 'on',
+    fallback = connection === 'off';
+  const fr = lang === 'fr';
+  const word = (en: string, frText: string) => (fr ? frText : en);
+  const label = term(lang, b.key);
+  const detail = mechanismLabels[mechanismFor(b)][fr ? 1 : 0];
+  const current = angle === 'machine' ? detail : label;
+  const state = status(props);
+  const paused = still || reduced;
+  useEffect(() => {
+    const surface = canvas.current;
+    if (!surface) return;
+    link('wait');
+    const controller = new AbortController();
+    function fail() {
+      if (controller.signal.aborted) return;
+      clearTimeout(deadline);
+      controller.abort();
+      stage.current = undefined;
+      link('off');
+    }
+    const deadline = window.setTimeout(fail, 18000);
+    void import('../scenes/three/worksite/workStage')
+      .then(async ({ inspectWorksite }) => {
+        const live = await inspectWorksite(surface, feed.current, controller.signal, fail, () => {
+          clearTimeout(deadline);
+          if (!controller.signal.aborted) link('on');
+        });
+        if (!live || controller.signal.aborted) return;
+        stage.current = live;
+        live.read(feed.current);
+      })
+      .catch(fail);
+    return () => {
+      clearTimeout(deadline);
+      controller.abort();
+      stage.current = undefined;
+    };
+  }, [signature, attempt]);
+  useEffect(() => {
+    stage.current?.read(feed.current);
+    if (
+      ref.current &&
+      (document.activeElement === document.body || document.activeElement?.matches(':disabled'))
+    )
+      fallbackFocus.current?.focus({ preventScroll: true });
+  }, [angle, still, reduced, site, connection, ref]);
+  const lens = (move: LensKey, en: string, translation: string, icon: ReactNode) => {
+    const caption = word(en, translation);
+    return (
+      <button
+        type="button"
+        disabled={!online}
+        title={caption}
+        aria-label={caption}
+        onClick={() => stage.current?.key(move)}
+      >
+        {icon}
+      </button>
+    );
+  };
+  const channel = (shot: WorkAngle, en: string, translation: string, icon: ReactNode) => (
+    <button
+      type="button"
+      disabled={!online}
+      className="work-shot"
+      aria-pressed={angle === shot}
+      onClick={() => select(shot)}
+    >
+      {icon}
+      {word(en, translation)}
+    </button>
+  );
+  const dismiss = word('Return to building', 'Retour au bâtiment');
+  const description = word(
+    'Drag or use arrow keys to turn and tilt. Wheel or + / − to zoom.',
+    'Glisser ou utiliser les flèches pour pivoter et incliner. Molette ou + / − pour zoomer.',
+  );
+  return (
+    <div
+      className="work-shade"
+      onMouseDown={(e) => {
+        if (e.currentTarget === e.target) close();
+      }}
+    >
+      <div
+        ref={ref}
+        className="work-monitor"
+        role="dialog"
+        aria-modal="true"
+        tabIndex={-1}
+        aria-labelledby={title}
+        onKeyDown={(e) => e.stopPropagation()}
+        data-motion={paused ? 'hold' : 'live'}
+      >
+        <header>
+          <div className="work-emblem">
+            <Aperture aria-hidden="true" size={27} />
+          </div>
+          <div className="work-badge">
+            <small>
+              {site.name} ·{' '}
+              {site.orbital ? word('Orbital deck', 'Plateforme orbitale') : term(lang, site.climate)}
+            </small>
+            <h2 id={title}>
+              {label} <span> L{b.level}</span>
+            </h2>
+          </div>
+          <div className="work-duty" data-on={site.load > 0}>
+            <strong>
+              <i />
+              {state}
+            </strong>
+            <span>
+              {b.condition?.repairOre
+                ? word('Integrity', 'Intégrité') + ' ' + b.condition.hp + ' / ' + b.condition.maxHp
+                : word('Personnel', 'Personnel') + ' ' + b.workforce}
+            </span>
+          </div>
+          <button
+            type="button"
+            ref={fallbackFocus}
+            className="work-back"
+            onClick={close}
+            title={dismiss}
+            aria-label={dismiss}
+          >
+            <X size={21} />
+          </button>
+          {import.meta.env.DEV && props.sampleControl}
+        </header>
+        <div className="work-frame" data-signal={connection}>
+          <canvas
+            key={signature + '-' + attempt}
+            ref={canvas}
+            aria-label={current}
+            aria-describedby={hint}
+            tabIndex={online ? 0 : -1}
+          />
+          {!online && (
+            <div className="work-wait" role="status">
+              <img src={source} alt={label} />
+              {fallback ? (
+                <>
+                  <span>
+                    {word(
+                      'Video unavailable · Site photograph',
+                      'Vidéo indisponible · Photographie du site',
+                    )}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      fallbackFocus.current?.focus({ preventScroll: true });
+                      retry((i) => i + 1);
+                    }}
+                  >
+                    {word('Reconnect', 'Reconnecter')}
+                  </button>
+                </>
+              ) : (
+                word('Connecting to site…', 'Connexion au site…')
+              )}
+            </div>
+          )}
+          {online && (
+            <>
+              <div className="work-cut" aria-hidden="true">
+                <i />
+                <i />
+                <i />
+                <i />
+              </div>
+              <div className="work-signal">
+                <i />
+                {paused ? word('Still', 'Fixe') : word('Live', 'Direct')}
+              </div>
+              <div className="work-index" aria-live="polite">
+                {current}
+              </div>
+            </>
+          )}
+        </div>
+        <div className="work-console">
+          <div role="group" aria-label={word('View', 'Vue')}>
+            {channel('establish', 'Whole site', 'Ensemble', <Video size={16} />)}
+            {channel('machine', 'Machinery', 'Machines', <Scan size={16} />)}
+          </div>
+          <div role="group" aria-label={word('Camera', 'Caméra')}>
+            {lens('ArrowLeft', 'Turn left', 'Tourner à gauche', <RotateCcw size={17} />)}
+            {lens('ArrowRight', 'Turn right', 'Tourner à droite', <RotateCw size={17} />)}
+            {lens('ArrowUp', 'Raise camera', 'Monter la caméra', <ChevronUp size={19} />)}
+            {lens('ArrowDown', 'Lower camera', 'Descendre la caméra', <ChevronDown size={19} />)}
+            {lens('-', 'Zoom out', 'Éloigner', <Minus size={17} />)}
+            {lens('+', 'Zoom in', 'Rapprocher', <Plus size={17} />)}
+            {lens('Home', 'Reset camera', 'Recentrer', <LocateFixed size={17} />)}
+          </div>
+          <button
+            className="work-shutter"
+            type="button"
+            disabled={reduced || !online}
+            aria-pressed={paused}
+            onClick={() => hold(!still)}
+          >
+            {paused ? <Play size={16} /> : <Pause size={16} />}
+            {reduced
+              ? word('Reduced motion', 'Mouvements réduits')
+              : still
+                ? word('Resume', 'Reprendre')
+                : word('Still frame', 'Arrêt sur image')}
+          </button>
+        </div>
+        <footer id={hint}>
+          <span>{description}</span>
+          <span>{word('Esc · Back', 'Échap · Retour')}</span>
+        </footer>
+      </div>
+    </div>
+  );
+}

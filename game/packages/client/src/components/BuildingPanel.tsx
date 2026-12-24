@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-42 | docs/OVERHAUL.md §O1.42 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/DESIGN_SYSTEM_APP.md §14.65 | docs/DAT.md §14.43 | docs/MANUAL_PLAN.md §10.43 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O6-27 | docs/BACKLOG.md §P2 “Fungible storage” and “Efficiency engine” | docs/DESIGN_GUIDE.md §3.3b/§3.4 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §5/§8/§14.3 | docs/MANUAL_PLAN.md §5/§6 */
 /** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
@@ -61,6 +62,8 @@ import {
 import type { PlanetBuilding, PlanetDocks } from '../api.js';
 import {resourceName,type Language} from '../i18n/terms';
 import {term} from '../i18n/catalogue';
+import {InspectFacility} from './WorkshopMonitor';
+import type {SiteReading} from '../scenes/three/worksite/site';
 import { textFor, useLanguage } from '../i18n/language';
 import { EfficiencyCurve } from './EfficiencyCurve.tsx';
 import { StorageCurve } from './StorageCurve';
@@ -98,6 +101,7 @@ export function routeResources(recipe: string): string[] {
 }
 
 export function BuildingPanel({
+  site,
   lang: selectedLanguage,
   storage,
   building,climate='temperate',machining,partial=false,launchWorld,civilTools,
@@ -130,6 +134,7 @@ export function BuildingPanel({
   onClose,
 }: {
   lang?:'en'|'fr';
+  site:SiteReading;
   building: PlanetBuilding;
   storage: StorageReading;
   climate?:PlanetDetail['climate'];
@@ -327,7 +332,7 @@ export function BuildingPanel({
       className="ls-command-panel ls-building-panel"
     >
       <header className="ls-inspector-header">
-        <img className="surface-elevation" src={'/generated/models/'+design+'-'+building.level+'.webp'} alt=""/>
+        <InspectFacility lang={lang} site={site} reason={limitingText??''} source={'/generated/models/'+design+'-'+building.level+'.webp'}/>
         <div className="ls-inspector-heading">
           <span className="ls-panel-kicker">
             {legends.surfaceUnit} {term(lang, building.key)} · L{building.level}{building.upgradeTo?' → L'+building.upgradeTo:''}

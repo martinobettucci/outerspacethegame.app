@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-42 | docs/OVERHAUL.md §O1.42 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/DESIGN_SYSTEM_APP.md §14.65 | docs/DAT.md §14.43 | docs/MANUAL_PLAN.md §10.43 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 import * as T from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
@@ -77,7 +78,7 @@ function surface(color: number, lit: boolean): Skin {
 
 /** Box projection chooses a plane per triangle in the object's local frame.
  * This keeps physical panel size fixed across sweeps, chamfers and caps. */
-function projectMetal(g: T.BufferGeometry, density: number, phase = 0.143) {
+export function projectMetal(g: T.BufferGeometry, density: number, phase = 0.143) {
   const pos = g.getAttribute('position'),
     norm = g.getAttribute('normal');
   const uv = new Float32Array(pos.count * 2);
