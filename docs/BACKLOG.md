@@ -141,6 +141,9 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O6-21"></a>
 - [x] O6.21 · Deep scanner target stability. OVERHAUL §O6.21, FLIGHT §3, GAME_BOOK §14, DAT §14. Persist the original choice of two eligible targets after moving.
 
+<a id="O1-32"></a>
+- [~] O1.32 · A view through the storage gantry. GAME_BOOK §17, DESIGN_SYSTEM_APP §14.44, MANUAL_PLAN §10.23, OPTIONAL_SERVICES §7.4, ASSET_PIPELINE §10. Verify the fitted hull and the turret with mouse and keyboard and revisit a guest's reserved berth.
+
 ## P0 — Préproduction
 
 ### P0.1 Design canon

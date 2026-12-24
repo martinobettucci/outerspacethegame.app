@@ -419,3 +419,14 @@ to packing, the ship's contents, the recipient's presence and
 the routes for recovery. Explain why sealing a vehicle does not
 grant military rights to a visitor. Point back to the real crew,
 warehouse and register commands.
+
+### 10.23. Inspecting stores
+
+In the mobile reserve section of the Codex, explain opening
+the full turntable, turning the view, resetting it and closing
+it without changing the order. The model uses the recorded
+level and fittings. An illustration is a fallback. For visitor
+collection explain the difference between requesting retrieval
+and the physical ship reaching the dock, including the port's
+remaining stay. Check the berth after elapsed real time on the
+existing development history.

@@ -7385,3 +7385,13 @@ freighter of two with the same name and confirmed the outstanding
 launch after reconnecting. This took 27.3 then 25.8 seconds on
 separate histories. These passes stop during the one-hour launch.
 A wider inspection is needed for the freighter behind its rack.
+
+### O1.32 · Through the gantry
+
+In the sealed view of Velix a working freighter covered a small
+part of the frame. The bars and gantries took precedence over
+the vessel. Give the buyer and the original owner a close look
+at the same physical asset with the fittings and grade intact.
+Show that visiting the inspection table leaves both the order
+and the selection alone. Return to the guest vessel after its
+full normal-speed deployment interval to inspect the actual dock.

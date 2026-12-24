@@ -1344,3 +1344,25 @@ non-WebGL fallback. Make refusals legible, with an instruction
 to clear the real obstruction. Returning an asset must have its
 place in the same journal. Use the keyboard and mouse for the
 same choice. Prevent an older page from approving a new subject.
+
+### 14.44. The inspection turntable
+
+O1.32. A stored freighter behind its rack is hard to distinguish
+at its ledger scale. Keep that live context in miniature, but
+make the hull clearly visible. Give the preview a named,
+keyboard-operable control. In a larger, closeable instrument the
+same fitted model stands clear of the surroundings. Use a dark
+enamel housing, an illuminated inspection plate, a physical rim,
+a warm key, a cool separation light and an unobtrusive readout of
+bearing, pitch, scale and identity. The actual work order can
+advance under inspection. Keep this instrument view-only.
+
+Frame a stationary camera above the plane at rest. Its horizontal
+orbit, upward or downward tilt and zoom can be varied using mouse
+or keys. Give a clear way to recover orientation, a visible close
+control, Escape and focus return. No accidental ledger command
+while manipulating the camera. Include a still fallback, a named
+target for assistive technology and reduced motion. Show the unit
+and ship from different angles in real play, with a disabled
+WebGL check and a compact layout. Keep the receipt and exact
+record on return. Do not retain an extra renderer when closed.
