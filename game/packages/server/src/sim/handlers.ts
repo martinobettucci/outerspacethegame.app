@@ -585,7 +585,8 @@ export const crusaderDaily: EventHandler = async (client, event) => {
     const shorted = served[family] < needs[family] - 1e-9;
     if (shorted) {
       if (!clocks[family]) {
-        clocks[family] = nowMs + gameDaysToRealMs(CLOCK_DAYS[family], config.TIME_SCALE);
+        // The ration settles the day that just ended, already spent dry.
+        clocks[family] = nowMs + gameDaysToRealMs(CLOCK_DAYS[family] - 1, config.TIME_SCALE);
       }
       starved += clockDeaths(popBefore, nowMs, Number(clocks[family]), CLOCK_DAYS[family], config.TIME_SCALE);
     } else if (clocks[family]) {

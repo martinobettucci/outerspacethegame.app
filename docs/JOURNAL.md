@@ -8255,8 +8255,8 @@ logement règle les naissances et non la capacité.
   stock y passe. Le recensement ne compte que le temps écoulé.
 - Une miette ne remet pas trois jours au compteur. La levée demande une
   ration complète, tenue par un flux stable ou par un jour de réserve.
-- Le Crusader sert ses rations une fois par jour. Son horloge part donc du
-  premier service manqué, avec le même calcul.
+- Le Crusader règle chaque jour la ration du jour écoulé. Une ration
+  manquée veut dire un jour déjà passé à sec, et l’horloge part de son début.
 - DESIGN_GUIDE §17 parlait d’un réservoir plein au départ. Le jeu livre le
   carburant en réserve et un cargo vide, que la première leçon fait remplir.
   Le guide suit le jeu.

@@ -166,7 +166,14 @@ describe('rachat de provisions en survol étranger (canon « if food < 20 »)', 
       return Math.max(0,Number(v.amount_t)+elapsed*Number(v.rate_t_per_day));
     };
     const foodBefore=atWake('food_1'),oreBefore=atWake('ore');
-    const { processed, failed } = await processDueEvents(pool, handlers,{nowMs});
+    // The purchase bound follows the latest census. Fix parity for this trade,
+    // since an earlier suite can leave a census that refuses it.
+    const { rows: [parity] } = await pool.query(
+      `INSERT INTO census_snapshots(taken_at,totals)
+       SELECT greatest(now(),max(taken_at)+interval '1 millisecond'),
+              '{"ore":{"totalT":100},"food_1":{"totalT":100}}'::jsonb FROM census_snapshots RETURNING id`);
+    const { processed, failed } = await processDueEvents(pool, handlers,{nowMs})
+      .finally(() => pool.query('DELETE FROM census_snapshots WHERE id=$1', [parity.id]));
     expect(failed).toBe(0);
     expect(processed).toBeGreaterThan(0);
     const s = await ship(cargo);

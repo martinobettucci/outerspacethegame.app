@@ -257,6 +257,8 @@ it('binds one timer and the standard fitting to each of two identical carrier na
   const survivors = count(affected.crusader_pop);
   expect(survivors / baseline).toBeGreaterThan(0.6);
   expect(survivors / baseline).toBeLessThan(0.72);
+  // The dry day already counts, so the last crew die three days after it began.
+  expect(Number(affected.crusader_pop.clock_deadlines.water)).toBe(now + 3 * day);
 });
 
 /** @verifies docs/BACKLOG.md#O6-27 | docs/DESIGN_GUIDE.md §3.3b | docs/DAT.md §14 */
