@@ -1313,3 +1313,20 @@ ordinary research access. Make the physical copy discoverable when
 the standard hand is empty. Refresh the card count after use. Support
 keyboard, mouse, compact layout and the motion preference. The visual
 instrument is optional when no 3D context can be opened.
+
+### 14.42. Local custody of a physical article
+
+O5.6c. Use a labeled local custody control on the Registry. Let the
+owner choose a planet by name, see eligible articles, separate
+identical copies by a visible serial and understand the pending work.
+Show the actual object in its storage lane, with a working clamp or
+seal and a stable reduced-motion pose. Show time remaining until
+the server checks the seal and distinguish the real recipient
+restriction. Never suggest the transaction sends a payment or
+protects a physical location. Use explicit review then confirmation
+on both actions. A sealed item remains inspectable. Link held stock
+from the actual warehouse and show the private timeline even after
+the object has disappeared. No unimplemented control. Keep the last
+active field and the user's selection across background refreshes.
+Support a small desktop, keyboard operation and the selected local
+console language. The first active stage only covers available assets.

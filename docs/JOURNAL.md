@@ -7207,3 +7207,18 @@ all 54 local custody cases, and 6,092 unit checks with type checks
 and local build. The focused run at ×3600 passed the original
 38 plus 8 for print and delivery. A local receipt remains a simulated
 game record. No remote service or alternate environment was used.
+
+### O5.6c · The first physical subjects
+
+Apply local custody to the existing inventory first. Use the
+stable article id for both equipment and construction plans.
+The surface has a small private store even before its first
+warehouse. The warehouse-only restriction of GAME_BOOK §16
+applies to vehicles. Loose goods remain where they are, continue
+to count against capacity and cannot be consumed while reserved.
+Use direct damage against the actual warehouse as the article's
+damage signal. Take no damage from a passing ship. Preserve
+physical consequences, including destruction and capture.
+The first owner can lift a completed seal. A second owner after
+the real-time deadline must be present at the same port and
+receives one parcel under the usual physical pickup rules.

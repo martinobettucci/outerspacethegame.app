@@ -310,3 +310,52 @@ units cover individual items and plans, mobile assets and crew,
 then planetary work, hazard interactions and conquest. Rehearse
 all of them locally with no outside connection. Retain the
 existing simulated title counter and fleet workflows.
+
+### 7.3. Physical articles and plans
+
+O5.6c. A deposited article or a printed building plan has a
+physical id. Select that id at its current inhabited world. This
+includes the small private surface magazine. It does not include
+stock, permanent knowledge, half-built gear, a displayed article
+offered as public merchandise, goods in a hold, a listed lot, or
+an uncollected parcel. Have the player take a displayed article
+off sale before packing. No material is ever exchanged for a seal.
+The starter world cannot be sealed, but ordinary loose property
+on that world remains eligible. Check real account age before
+ordering. Show the earliest date to someone who is too young.
+No use, auction, consumption, display, fitting or loading while
+a copy is reserved. The physical object continues to take space
+and attract the hazards of its actual world. No arbitrary player
+cancellation after acceptance.
+
+[INTERPRETATION] Individual articles have no independent HP.
+A damaging hit on the actual warehouse that holds a packing
+article interrupts its preparation. A hit on another structure
+and a harmless approach do not. Interruption releases that article
+to the existing inventory. If the warehouse disappears without
+destroying its contents, its articles remain at the same world's
+surface under ordinary storage rules. Projection, market terms
+and crew behavior do not replace physical checks. A conquest
+ends the prior receipt before the ordinary plunder allocation.
+A supernova voids the receipt and destroys the underlying articles.
+Do not sell a planet with live receipts or admit new orders on a
+listed planet. Voluntary abandonment requires resolving active
+holdings first. Extinction still follows its own rules and ends
+any former claim. Refuse a stale action after an ownership change.
+
+The ordinary owner can release a sealed article here immediately.
+After the real-time restriction a recipient physically present
+at the world can be selected. Show only players already visible
+as docked visitors, recheck location and account at confirmation.
+Credit a single normal pickup in Claims at the same port for
+that player, preserving the original article id. Keep ordinary
+recovery and capacity rules on pickup. Never create an extra copy.
+During packing and after sealing keep an explicit count, identity,
+effective time and physical location visible to the owner.
+
+Proof includes two identical goods in storage, failed withdrawal,
+a genuine wait and reconnect at an accelerated rate, self-release,
+a simulated separate recipient at the time boundary, an ineligible
+account at normal speed and physical hazards with or without
+damage. Verify exact receipts and the handling of outstanding
+orders after transfer. Use only a development universe.

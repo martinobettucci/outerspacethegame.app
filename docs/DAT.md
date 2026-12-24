@@ -1008,3 +1008,30 @@ the paused set on terminal destruction. Verify ordered recovery,
 rollback, concurrent intent admission, stale revisions, identity
 across phases, scope checks, zero damage and the two time domains
 against the actual development database.
+
+### 14.22. The private physical inventory
+
+O5.6c, OPTIONAL_SERVICES §7.3, SCHEMA §§082–083. Extend the
+development-only registry to read a private owner inventory by
+physical host and a paged receipt journal, and to submit a pack
+intent or a release revision. Bind the session, explicit viewer,
+origin, local address and environment exactly as for world
+charters. Use strict bodies and query strings and no shared cache.
+Refresh the visible record after a failure or a conflicting change.
+No general-purpose administrative mode. The event handler receives
+a receipt id. The authoritative row defines its subject, phase and
+deadline. Serialize with the universe, planet and physical item.
+When an overdue or duplicate event arrives, reconcile the original
+intent and deadline without ever charging, minting or returning twice.
+
+Ordinary inventory selectors must hide reserved copies while
+capacity and hazard paths count every physical object. Use one
+defined eligible projection for FIFO selection, consumption,
+installation, exchange and listing. Keep other examples of the same
+design accessible. Reject display and take operations if the exact
+physical copy is missing. On transfer to another account, the claim
+and removal of the held item are one transaction. On release to self
+only the receipt changes. Apply combat, population and title outcomes
+inside their existing transactions. Include terminal lock revocation
+and keep the same record if a deleted or captured subject cannot
+return. Keep display histories private and chronological.

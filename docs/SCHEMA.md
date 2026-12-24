@@ -557,3 +557,13 @@ participate in normal processing. Move rows atomically. Restore
 the event queue, held jobs, physical subjects, receipts and
 journal together. Start with empty tables. No pre-existing order
 or expired entitlement becomes active during migration.
+
+### 083 — Available magazine stock
+
+O5.6c, OPTIONAL_SERVICES §7.3. The available_planet_items view
+reads the existing physical inventory minus rows with active article
+or card custody. It holds no data. Keep planet_items as the single
+physical store for packing, capacity, recovery and loss. A lock on a
+selected row of the projection is a lock on the underlying inventory
+row. Keep the enclosing world lock to serialize concurrent admission.
+No historical item, identity, order or resource is rewritten.

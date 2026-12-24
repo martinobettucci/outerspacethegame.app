@@ -401,3 +401,12 @@ unload it at another planet and spend it in Technology DNA. Explain
 the restrictions for funded programmes and planetary eligibility,
 that one copy teaches once, and that placement remains payable.
 Distinguish a copy from construction cards in the regular hand.
+
+### 10.21. Storage and custody
+
+O5.6c. Explain the local simulation in the Player Codex, age gate,
+what can be packed, the exact simulated packing interval, damage,
+loss and the separate real-time rule for a second recipient. Show
+how to find a second identical copy and how to get a held article
+back from the same world. Link the recipient to Claims at that port.
+Never call a sealed subject immune to war or stellar disasters.
