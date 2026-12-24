@@ -402,3 +402,34 @@ Show the two formations and a bounded tactical view of this particular contact. 
 Compare alternating fire that removes a casualty immediately with simultaneous resolution and sequential playback. Include a mutually lethal duel, concentrated fire, a freighter trying to leave, an unarmed ship, a lost sighting and two absent captains. Measure dependence on side and connection order. Examine how many decisions are possible under short real waits, without choosing a production clock. The read-only study can use labelled illustrative formations and aggregate facts from real anonymized development volleys. Keep them distinct.
 
 Possible later decisions include simple conditional orders, protective interposition, targeting propulsion with a damage cost, capability-specific manoeuvres and scenario objectives such as disengagement, delay and capture. Such proposals require a separate cost, balance, privacy and handling decision. They grant no new abilities in the study.
+
+## 12. Fleet command and simultaneous fire
+
+Decision on 24 December 2026. The owner accepts the two formations, tactical field, optional live command, conditional orders, imperfect information and multiple objectives of §11. Exactly **one eligible firing vessel per side** fires in a fleet round. Both resolve simultaneously, including the first contact and a mutually lethal exchange. A larger fleet can rotate fresh hulls and survive attrition. It cannot multiply its shots. The owner requests pilot interposition, soldier fire split over five targets at 20% each, engineer repairs from onboard supplies while firing at 50%, deliberate targeting of engines and cargo, more tactics and new equipment. These rules supersede §§2, 3 and 11 for fleet duels only. Fire against ground positions, atmospheric batteries and ground orders retain their separate rules.
+
+### 12.1. Authority and rotation
+
+Resolve every 60 game seconds, from a single server snapshot. Identify eligible sources and targets with the existing ownership, presence, identification, posture, crew, range, anchoring and sanctuary rules. No maneuver creates a permission, an extra shot or a movement order. An unarmed freighter can disengage without becoming a gun. An empty side passes. Compare the later of entry round and last actual activation, oldest first, then stable vessel ID. A new arrival cannot reset the turn. All allied captains share that slot. Let a player inspect any own hull, its next plan and previous exchange. Store a standing maneuver per hull, default regular fire. Allow the owner to override the plan for one exact open round, including an optional identified legal target. Replacement preserves the deadline. The order never slides to a later round, including if rotation changed. Re-evaluate the plan and all permissions at the boundary. An unavailable maneuver falls back to legal normal fire, an illegal target to standing targeting, never to an unauthorized contact. No cost on submission or a missed turn.
+
+The game gives no initiative, accuracy, extra resource or extra action to a connected captain. Guard the engagement ID, turn number, participation and deadline under lock. A lost session leaves the submitted plan for its one round. New ownership restores standing defaults. Playback and closing a menu do not change a deadline.
+
+### 12.2. Tactical choices
+
+These are development tuning values unless explicitly attributed to the owner above. Apply fire fractions to ordinary power before mitigation. Check crew roles actually aboard in addition to the normal head count. Require one maneuver per active hull. All alternatives compete for that same activation.
+
+| Maneuver | Requirement | Effect and answer |
+|---|---|---|
+| Battery | Usual readiness | Full focused fire, existing priority and armor. |
+| Interpose | Pilot, mobile | Fire normally. If this ship is a legal enemy target it becomes the only target this round, including for split fire. No forced lock through protection. The pilot takes the risk. |
+| Escort | Pilot, mobile | Interpose only if the opposing initial legal aim would hit an allied freighter. Check ordinary aim before either side redirects. |
+| Break turn | Pilot, mobile | Half fire to halve damage received this round. The opponent can target someone else. |
+| Fan fire | Soldier and salvo router | Up to five distinct legal ships in stable aim order. Each receives precisely one fifth of the battery before defenses. Unused portions lapse. Never fold the other four portions into an interposing hull. |
+| Drive shot | Soldier | Half damage. Stop this target's escape at this resolution only. A hull that just lost an escape window is immune to the same delay next round. No change to a shot or plotted journey. |
+| Gun shot | Soldier | Half damage. The next actual shot of the struck vessel in this battle loses half its power. A shot already committed is intact. No stacking. |
+| Sensor shot | Engineer | Half damage. Force ordinary unfocused fire on the victim's next activation. Affects no sighting or scanner entitlement. |
+| Hold shot | Soldier | Half damage. A surviving victim can lose up to one tonne of loose physical material into local debris. Exclude sealed, committed, non-physical and unit cargo. No inventory oracle for the enemy. A protected or empty hold loses nothing. |
+| Field patch | Engineer, damaged hull, onboard parts | Half fire. Before incoming damage, restore up to 12 missing HP against one tonne of onboard light steel through a fitted fabrication bay or patch kit. Otherwise consume one installed repair cassette. No overheal, revival or charge for an unavailable repair. |
+| Breach armor | Engineer and salvo router | 80% power ignoring conventional armor. Evasion still applies. Full battery fire remains preferable against lighter targets. |
+| Hunt transports | Normal fire | Prefer an eligible cargo hull, then ordinary aim. Never infer contents from the class. |
+
+Hand orders can replace a standing tactic. Interposition, conditional escort, fallback, cargo priority and repair only while damaged enable unattended strategies. Select the firing hulls, initial aims, effects and redirected aims deterministically, debit repairs once, then apply both attacks together. Do not select based on damage caused by the other side this round. A hit does not cancel the activation already chosen. Carry activation effects only within this engagement. Aim to break through, hold an escape route, keep a convoy alive or isolate a ship for boarding under §5. No free capture, new victory payment or public manifest. Test mirrored fleets, fresh entrants, late commands, replays, depleted stores and simultaneous losses. Record balance measurements separately from illustrative set pieces.

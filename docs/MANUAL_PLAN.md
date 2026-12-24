@@ -529,3 +529,7 @@ text near actual controls. An explanation grants no access.
 ### 10.34. Reading a wait
 
 Explain game durations and their real equivalents with a worked example derived from the current career. Distinguish account age and other human deadlines expressed only in real time. Omit every reference to an accelerator, a multiplier or its configuration. The player can read the lengths of an hour, a day and a week in the bridge duration table. See OVERHAUL §O6.34 and DESIGN_SYSTEM_APP §14.56.
+
+### 10.35. Fleet tactics
+
+Revise both manuals with every live change. Explain that a camp fires through one eligible vessel each round, how turns rotate, why simultaneous kills remain possible, how to check the next actor and why a missed command does not move to a later turn. Tie each action to the named post, fitting and paid input. Distinguish targeting a cargo hull from risking a breach of its hold. Describe cooldown, the limits of protection, the handling of spare split fire and why an instrument cannot reveal more than current detection. Keep numbers in the shared rules. Include a short convoy example and recovery after losing the connection.

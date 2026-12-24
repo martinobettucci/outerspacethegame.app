@@ -1314,3 +1314,7 @@ zero-based tile indices, with the warehouse level already printed in
 the site name. Return them only for the same visible sites. The English
 name stays on the wire for older clients. The bridge localizes a site
 from the structured fields and keeps personal names literal.
+
+### 14.34. One firing vessel per camp
+
+Use COMBAT §12 and SCHEMA §089. The shared fleet resolver is pure. Its inputs are pre-authorized shot candidates, read-only status, bounded capabilities and a turn. Server code locks participants, hulls, equipment and supplies, verifies fresh orders, applies exactly one debit per activation, records the rotation and expires every temporary order at resolution. Treat duplicated events, invalid joins and simultaneous destruction transactionally. No client time, procedural animation, playback or submitted stats decide an outcome. Ground combat remains independent. Project only owner-authorized detail and known targets, without leaking opposing IDs through reports, timings, private costs or instrumentation. Isolate the developer's illustrative encounter from live command and keep it outside the deployed application entry.

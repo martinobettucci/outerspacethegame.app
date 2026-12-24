@@ -97,3 +97,14 @@ les armes) ; obs/weapon DORMANTS jusqu'au combat (P5).
 probe_cradle (chantier propre), beacon_transponder (politiques P4),
 gyro_stabilizers (usure d'atterrissage non implémentée),
 fermentation_vats (pas de péremption).
+
+## 6. Manœuvres de flotte (O4.3)
+
+Deux accessoires installés, chacun dans un emplacement général, sans variante de rang. Ce sont des passifs qui ouvrent une manœuvre de COMBAT §12. Aucun cycle autonome et aucune consommation de carburant au repos. Prix et durées de développement à éprouver.
+
+| Clé | Fabrication | Installation | Usage |
+|---|---|---|---|
+| `salvo_router` | Fonderie d’armes, 25 t d’acier léger et 15 t de silicium, 24 h | 10 t d’acier léger, 12 h | Répartiteur de salve. Un soldat peut ventiler le tir. Un ingénieur peut calculer une trajectoire perforante. |
+| `repair_cassette` | Atelier, 10 t d’acier léger et 2 t de silicium, 12 h | 1 t d’acier léger, 2 h | Cassette de dépannage à usage unique, y compris sans conteneur de soute. Retirer un seul exemplaire à l’activation payée. |
+
+Un atelier ou un nécessaire de réparation déjà installé peut alimenter l’intervention d’un ingénieur avec l’acier libre de la soute. Le fonctionnement hors combat de ces appareils reste inchangé.

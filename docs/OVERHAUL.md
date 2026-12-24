@@ -746,3 +746,7 @@ For players, express each simulated wait as a game duration and its real equival
 ### O4.2. Two formations and a tactical stage
 
 Use COMBAT §11 to compare the owner's fleet engagement proposal with the actual simultaneous solver and standing orders. Provide a development-only visual study operable by keyboard and mouse with explicit illustrative data, in both languages. Present each side, a readable local terrain, the selected unit and a sequence of real calculated shots. Demonstrate a present captain and the same encounter left to standing orders. Never issue an order to a live account from this preview. A visual replay stays separate from the server timeline. Report what is in play today, what has been demonstrated and what remains a design choice.
+
+### O4.3. Accepted fleet command
+
+On 24 December the owner approved the tactical action proposal with simultaneous opposing volleys and one firing hull per camp per round. Keep per-vessel doctrine, live orders and alternate objectives. Crew occupations matter. Add ship and subsystem choices including propulsion, armament, instruments and the hold, protection and interception, split fire, paid repairs in flight and new real fittings. See COMBAT §12 for decisions and tuning. Keep the two formation displays, the live miniature scene, causal playback and contact secrecy. Compare the study to actual development careers operated with keyboard and mouse.

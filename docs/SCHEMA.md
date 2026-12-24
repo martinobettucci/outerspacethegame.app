@@ -671,3 +671,7 @@ Register physical cover, dated liens, vaults, cargo and rewards exactly
 once in the ordinary escrow census. Rights and receipts are not physical
 goods. Preserve the restitution ledger of 086. Verify the migration on a
 populated 087 development snapshot and a new database.
+
+### 089 — Fleet tactics
+
+On a populated 088 database preserve current orders, deadlines and damage. Add a regular-fire default to vessels and reset it on transfer of ownership. Store the last actual activation, one-round intent keyed to the turn, any named target, consecutive escape protection and pending gun or sensor effects on the engagement participant. A disengagement, capture or destruction must not carry a pending effect or a private instruction into another engagement. Index existing identifiers rather than keeping a second combat clock. Check legal choices and nonnegative turn numbers. No public manifest or durable second copy of the onboard supplies.
