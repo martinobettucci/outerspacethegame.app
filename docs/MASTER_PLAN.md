@@ -260,8 +260,8 @@ Issus de GB §27 (P0.4) et des sessions récentes :
   extrémité, unité O2.24 du BACKLOG.
 - [x] Planètes artificielles → ARTIFICIAL_WORLDS §§2–3, valeurs [TUNE].
 - [ ] docs/MVP.md — la tranche verticale « one planet, solo ».
-- [ ] Attaquabilité effective des sondes & attaque-0 pendant transfert
-  → développés avec le COMBAT (P5).
+- [x] Attaquabilité des sondes et attaque nulle pendant un transfert →
+  COMBAT §2, prouvées par combat-anchor.test.
 
 ## Réponses finales du 2026-07-21 (référence rapide)
 

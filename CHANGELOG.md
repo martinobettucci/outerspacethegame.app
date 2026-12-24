@@ -13,6 +13,9 @@
   libre, annoncée avant la traversée. Le péage et les laissez-passer y
   restent valables. Un monde fondateur épargné au bord d’une nova garde ses
   portails en chantier.
+- **Ravitaillement sous le feu.** Quand une salve détruit la sonde ou le
+  vaisseau ravitaillé, le carburant déjà pompé est réglé à l’heure du tir.
+  Il était perdu auparavant.
 - **IR-014 · Base de développement.** Le démarrage garde l’image PostgreSQL du
   volume existant et refuse d’en changer sans réinitialisation.
 

@@ -8207,3 +8207,10 @@ O3.2a à O3.2e. Points tranchés, tous révisables.
   spécifiées et livrées. Seules les listes d’attente étaient périmées.
 - Restent à l’étude les effets de chimie en vol et le renouvellement des
   régions, confiés à une simulation.
+
+### 2026-12-24 · Ravitaillement interrompu par une destruction
+
+L’annulation volontaire réglait le prorata, la destruction d’une des deux
+coques l’oubliait. Deux des huit nouveaux essais échouaient sur le code
+précédent. Le calcul est désormais commun aux deux cas. Les huit passent à ×1
+et à ×3600, avec les suites voisines de combat et de transfert.

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §2–§3 | docs/MASTER_PLAN.md §W3 | docs/FLIGHT.md §2/§12–§13 | docs/DESIGN_GUIDE.md §8.1 | docs/MANUAL_PLAN.md §6 */
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
 /** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
 /** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
@@ -13,6 +14,7 @@ import {
 import type pg from 'pg';
 import type { GameEvent } from '../sim/events.js';
 import { damageHull, destroyBuilding, destroyShip, destroyUnit } from './combatDamage.js';
+import { interruptAnchorTransfer } from './ships.js';
 import { restartImpounds } from './combatGround.js';
 import { atmosphericState, exposed, fighters, hullRows, inReach, type Fighter } from './combatHulls.js';
 import { combatMs, groundRestriction, isSanctuary, shieldCovers, shieldsFor } from './combatRules.js';
@@ -264,6 +266,15 @@ export async function onRound(c: pg.PoolClient, event: GameEvent) {
       const attacker=sources.length===1?fleet.find(f=>f.id===sources[0]&&f.row.side==='attack'):null
       const aggressor=attacker&&attacker.row.owner_id&&attacker.row.owner_id!==ship.row.owner_id&&ship.row.owner_id&&ship.row.side==='defense'?
         {ship:attacker.id,owner:attacker.row.owner_id}:undefined
+      // Shots were chosen while attached. Settle each live line at the lethal
+      // round's timestamp, before either tank disappears with its hull.
+      if (ship.fit.anchored) {
+        const { rows: probes } = await c.query(
+          `SELECT * FROM ships WHERE transfer_target_id=$1 OR (id=$1 AND transfer_target_id IS NOT NULL)
+             ORDER BY id FOR UPDATE`, [ship.id],
+        );
+        for (const probe of probes) await interruptAnchorTransfer(c, probe, when);
+      }
       await destroyShip(c,ship.row,ship.position,when,'combat',aggressor)
     }
     else if (unit && ground) await destroyUnit(c, unit.id, ground.position, when);

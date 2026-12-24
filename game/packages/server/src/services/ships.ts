@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §2–§3 | docs/MASTER_PLAN.md §W3 | docs/FLIGHT.md §2/§12–§13 | docs/DESIGN_GUIDE.md §8.1 | docs/MANUAL_PLAN.md §6 */
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
 import { requireWorldService, stoppedHere } from '../custody/worldAccess.js'
 /** @spec docs/BACKLOG.md#O2-23 | docs/FLIGHT.md §19.2 | docs/DESIGN_GUIDE.md §8.6 | docs/GAME_BOOK.md §14 | docs/DESIGN_SYSTEM_APP.md §14.45 | docs/MANUAL_PLAN.md §10.23 */
@@ -1454,6 +1455,17 @@ export async function settleAnchorTransfer(
   return { moved, fuelType };
 }
 
+/** The caller holds the donor lock. Voluntary and combat interruptions
+ * both pay for the elapsed game time in the existing transaction. */
+export function interruptAnchorTransfer(
+  client: pg.PoolClient, probe: ShipRow, nowMs: number, timeScale = config.TIME_SCALE,
+) {
+  const startedMs = new Date(probe.transfer_started_at).getTime();
+  const gameHours = (Math.max(0, nowMs - startedMs) / 3_600_000) * timeScale;
+  const pumped = Math.min(Number(probe.transfer_units ?? 0), gameHours * PROBE.transferUPerHour);
+  return settleAnchorTransfer(client, probe, nowMs, pumped);
+}
+
 /**
  * W3 — annulation d'un transfert ancré par le propriétaire : règlement
  * PRO-RATA (écoulé × débit, bornés donneur/capacité) — l'abandon ne perd
@@ -1482,13 +1494,7 @@ export async function cancelAnchorTransfer(
     if (!probe.transfer_target_id && !probe.transfer_started_at) {
       throw new CommandError('not_available', 'Aucun transfert en cours');
     }
-    const startedMs = new Date(probe.transfer_started_at).getTime();
-    const gameHours = (Math.max(0, nowMs - startedMs) / 3_600_000) * timeScale;
-    const pumped = Math.min(
-      Number(probe.transfer_units ?? 0),
-      gameHours * PROBE.transferUPerHour,
-    );
-    const r = await settleAnchorTransfer(client, probe, nowMs, pumped);
+    const r = await interruptAnchorTransfer(client, probe, nowMs, timeScale);
     await client.query('COMMIT');
     return r;
   } catch (err) {
