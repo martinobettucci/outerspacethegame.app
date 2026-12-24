@@ -7829,3 +7829,14 @@ actuels en l’absence de personnalisation.
   9 428 tests (1 919 partagés, 1 782 serveur et 5 727 client).
   Construction réussie, avertissement de poids sur le fichier principal
   (2 679,33 ko avant compression).
+
+### 2026-12-24 · O6.24 · Préparation de la boucle de résolution
+
+Reprendre dans l’ordre les douze constats du registre. Vérifier les
+précédents, isoler les décisions et publier une issue à la fois. Le
+balayage avant dépôt du manuel a trouvé neuf en-têtes sans unité parmi
+1 372 fichiers de code suivis avec les fonctions de scripts/git-hooks.
+Le lanceur racine mélange encore navigateur et tests unitaires. Les
+profils et les données de travail restent limités au développement.
+Un second passage après O1.36 et O6.23 retrouve les mêmes neuf manques
+sur 1 392 fichiers de code suivis.

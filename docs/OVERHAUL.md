@@ -633,3 +633,22 @@ before. A port must be a whole number from 1024 to 65535 and the API and the
 client cannot share one. A browser path must exist. A bad value stops the run
 with the name of the variable instead of silently testing another service.
 Nothing here can select a database, a clock or a profile outside development.
+
+### O6.24. Reconcile the engineering register
+
+Work through IR-001 to IR-012 in order, applying CLAUDE.md §5 for
+each finding separately. Check version, authority, data model, deployed
+capabilities in development, reproducible starter data, launch recipes
+and coverage claims against the actual tree. Preserve historical notes.
+Describe the current W5/W9a adaptation, three probe levels and W8 flight
+rules as implemented. Account for all SQL files in the schema guide
+without rewriting applied statements. A report produced by a different
+game version cannot qualify the current build.
+
+Run the repository header checks on all tracked code. Supply missing
+backlog links in code and tests. Keep migration statements and operation
+order unchanged. A root unit invocation from game must select only shared,
+server and client unit suites. Keep integration and technical Playwright
+as explicit, separate commands. Confirm which command used PostgreSQL,
+which exercised ordinary controls, and which used technical fixtures.
+This pass authorizes neither a staging nor a production launch.
