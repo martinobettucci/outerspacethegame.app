@@ -1392,3 +1392,7 @@ Keep a distinct instrumented browser regression on a newly registered disposable
 ## 14.52 — First ground salvo
 
 Prove both openers, authorization to retaliate, protected ground, a mixed defense, a named objective surviving the last intercepting salvo, the next legal shot, and no collateral targeting. Check the command briefing, cancellation and acceptance from keyboard and mouse. For a separate local played career, a militarist may pay for, produce, install and power a light turret during ordinary history. Leave hostile orders and battle to the captains. Use the existing paid two-player combat history in a fresh development database without test endpoints and the normal worker. Show a garrison firing and taking damage in a real round. Distinguish this preparation from commands actually played.
+
+## 14.53 — Screen and globe
+
+Compare the situation monitor before the first shot, during the ground response and after the instant replay. Test same-incident and unrelated reports, known and private ground figures, separate anonymized sources, damage, death and hidden knowledge. Assert the visible designator remains consistent for the same site, a disabled graphics path does not block commands, and both languages keep the same record. Check no duplicate shots, additional contacts, orders, clocks or audio triggers.

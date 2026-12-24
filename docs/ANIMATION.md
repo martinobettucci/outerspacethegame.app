@@ -172,3 +172,7 @@ Toxic vegetation has rooted stalks, low crowns, protected fruiting structures an
 ## 10. Orbital fire control
 
 Draw the selected world's actual three-dimensional sphere, atmospheric limb, rotating public terrain and cloud field using the same materials, spin and geographic identity as the galaxy chart. Honor the climate on a known natural world. If a floating habitat is already visibly identified, use its moving artificial model. A range marker must read as an instrument, separate from the planet. Do not recoil, turn or explode the globe like a ship. Preserve the plan camera's tilt, rotation and zoom, image hold, reduced motion and keyboard operation. On loading failure preserve the names and orders.
+
+## 11. Salvo over a planet
+
+Keep the planet in the engagement during a replay of a witnessed salvo. Strike its limb along the direction of fire. A projectile from the ground emerges on the facing arc. Keep the two simultaneous trajectories separately legible. Never depict a ship firing from inside a planet or a planet moving from recoil. A local loss must not produce a planetary explosion. Keep the reduced-motion and still states stable. Use only public geometry.

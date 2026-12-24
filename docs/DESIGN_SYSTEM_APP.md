@@ -1598,3 +1598,7 @@ Selecting Surface changes the encounter monitor to that world's name and visibly
 ## 14.72 — Approach briefing
 
 Answer the three questions about a raid from the contact and order console. Explain when the ship can come under ground fire, what the current strike will shoot first and what ends it. Distinguish an optional duel from enemy air support, and occupying from bombarding. Show the risk of taking fire without the ability to withdraw from a surface action before commitment. Keep preparatory help compact and expandable with keyboard or mouse. Do not infer the existence or number of hidden guns from the presentation. Keep both supported languages consistent.
+
+## 14.73 — Instant replay of surface fire
+
+Keep the known planet on screen for a live replay of a shot to or from the surface. Keep a single G designator for the site, without a fictitious enemy ship number. Do not link a report-local call sign to an arbitrary live hull with the same name. Distinguish the re-enactment from live targeting. Keep the turn, recorded damage and return to live coverage accessible.

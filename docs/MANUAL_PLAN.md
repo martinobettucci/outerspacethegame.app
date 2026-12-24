@@ -597,3 +597,7 @@ Clarify which planet is selected, how to return to the ship contact, what the mo
 ## 10.51. Orbit, barrage and landing
 
 Show the sequence from flight to hover to a defensive opener or a deliberate raid, and the difference between clearing a screen, striking a specific building and occupying the site. Include a short worked example with one defending ship and a battery, legal target states and a last simultaneous shot. Link the explanation to actual controls in each language.
+
+## 10.52. Replaying a raid
+
+The G marker in a live raid locates the known world. Fire drawn on its rim represents an observed impact or response. It gives no bearing to a concealed gun. A lost screen marker does not mean destruction of the planet.
