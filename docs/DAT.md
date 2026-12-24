@@ -1338,3 +1338,7 @@ The client cannot set a speed, estimated time or stock charge. Recompute the rev
 ## 14.39 — Same-turn arrivals
 
 Check that reversing the order of the input rows cannot let a lower-identifier reinforcement take the announced turn. Lock the test to a real existing maneuver and verify its eventual resolution. Include both roles and a screen, tie and non-tie boundaries in the review forecast, old participants retained on upgrade and a keyboard-and-mouse check after independent reinforcement and vengeance admissions.
+
+## 14.40 — Visible pursuit after a loss
+
+Keep the existing local career safeguards and genuine elapsed history. Use development-only isolated proof databases, no public shortcuts or privileged test endpoints. Before the keyboard-and-mouse run, both captains may perform historical work through ordinary services. During play start at the login screen, with a real fleet, no pending revenge order and no forced inputs. Record the observed ranges, fuel, stop and re-entry as far as the scenario actually runs. Use the existing accelerated clock in development to shorten travel. Never change its rate in the middle of a historical flight.

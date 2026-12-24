@@ -277,6 +277,9 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O4-6"></a>
 - [~] O4.6 · Keep a scheduled firing slot through relief and projected arrivals. COMBAT §16, SCHEMA §093, DAT §14.39, DESIGN_SYSTEM_APP §14.63 and MANUAL_PLAN §10.40.
 
+<a id="O6-35"></a>
+- [~] O6.35 · Play through the last radar handoff. COMBAT §§15–17, FLIGHT §§23–25, DAT §14.40.
+
 ## P0 — Préproduction
 
 ### P0.1 Design canon
