@@ -7954,3 +7954,15 @@ du nom et preuve de concurrence avant toute intervention sur le code.
   de l’API. Une seconde campagne sur d’autres ports a passé ses 15
   scénarios pendant ce passage. Ces tests disposent d’aides techniques.
   Les parcours joués au clavier et à la souris sont consignés à part.
+
+### 2026-12-24 · IR-010 · Règle de la colonie volante rétablie
+
+Le livre §14 et le plan W8 indiquent pourquoi le vaisseau de combat L
+ne se pose jamais. Migration de population et de vivres, installations
+fixes, travail, fret, amarrage, escorte, pénuries et exceptions de
+passage ont été recoupés avec FLIGHT §14 et le module partagé crusader.
+Intégration de développement register-624 et library-baseline, 24
+tests réussis pour crusader, crusader-fab et flightWing. Scénario
+technique crusader en 44,9 secondes dans twentyfour. Partie distincte
+au clavier et à la souris carrier_12-1 en 3,7 min avec livraison de
+vingt tonnes et départ, puis contrôle du chapitre réservé en 19,8 s.

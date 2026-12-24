@@ -511,7 +511,35 @@ logistics driver, like tech DNA is for planets).
 - **Small Combat ships** — land anywhere, no dock needed.
 - **Colony ships** — can land on a **wild/uninhabited planet** (the colonization
   bootstrap, §19).
-- **Everyone else** — needs a **spaceport** (or a dock of the right size).
+- **Crusader (Combat L)** — never lands or enters planetary storage.
+  A flying dock cannot take another Crusader. Existing large combat hulls
+  at planetary berths or in storage moved into orbit under migration 033.
+- **Other landing craft** — require an eligible spaceport berth.
+
+**The flying colony (W8).** A Crusader launches into orbit. At launch,
+one quarter of the source population moves aboard in its existing age
+proportions, up to 2,000 people [TUNE]. Those people and their starting
+supplies come out of the colony. Staffing on the ground falls accordingly.
+The daily shipboard census tracks births, ageing, employment against 400
+jobs [TUNE], deaths and survival. Residents breathe oxygen from inventory
+and cannot survive its exhaustion.
+
+Housing and factories at level three, full technology, three level-three
+spaceports and three level-three warehouses form the fixed infrastructure.
+There is no onboard market. Carry up to 800 tonnes [TUNE] in stores,
+separate from cargo, equipment, crew provisions and fuel. Use shuttles
+to trade with the surface. The onboard queue can build eligible ships
+and equipment, in instalments paid from shipboard stores. It cannot
+build a further Crusader or a colonizer. A docked ship can fit gear
+from the carrier.
+
+Each hull size has six berths [TUNE]. Docked guests and exterior
+escorts follow the carrier on ordinary journeys. Once residents are fed,
+guest crews draw rations from shipboard stores and escorts draw hover
+fuel. A shortfall falls back to the guest's own supplies under FLIGHT
+§§14.4–14.5. An escort can be stranded. For a gate crossing, docked
+guests go inside the carrier. Exterior escorts must detach and cross
+separately. No crossing may scatter settlers into open space.
 
 **Harvest accessory (stars & remote resources):** harvesting requires the
 **harvest accessory** (any hull with a free accessory slot; Cargo hulls suit it

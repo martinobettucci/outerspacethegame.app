@@ -10,24 +10,6 @@ specifications. In accordance with the owner's instruction, none of the
 underlying behavior or documents listed below has been corrected as part of
 this audit.
 
-## IR-010 — W8 implementation claims a GAME_BOOK amendment that is absent
-
-- **Evidence A:** migration `033_crusader.sql` and
-  `server/test/integration/crusader.test.ts` describe `docs/GAME_BOOK.md` as amended
-  on 2026-07-21 for the Crusader's never-land rule.
-- **Evidence B:** the W8a commit `e594787` changed `CHANGELOG.md`, `docs/JOURNAL.md`,
-  `docs/PROD_MIGRATIONS.md`, and `docs/MASTER_PLAN.md`, but did not change
-  `docs/GAME_BOOK.md` or `docs/DESIGN_GUIDE.md`.
-- **Evidence C:** the subsequent W8b commit `f38b188` added the live onboard
-  population simulation and changed `docs/MASTER_PLAN.md`, but again did not
-  amend `docs/GAME_BOOK.md`; the master plan itself now says “GB à amender”.
-- **Evidence D:** `docs/GAME_BOOK.md` §14 only identifies “star crusader” as a Combat
-  role/loadout; it does not specify the W8 fixed infrastructure, onboard
-  population, never-land rule, 25% migration, or follower-fleet behavior.
-- **Impact:** implementation and tests cite a canonical amendment that cannot be
-  found in the highest-precedence rules document.
-- **Status:** unresolved; W8a/W8b code, tests, and canon left unchanged.
-
 ## IR-011 — Fourteen code files cite no backlog or master-plan unit
 
 - **Evidence (measured 2026-12-23 with `scripts/git-hooks/lib.sh`):** 312 code

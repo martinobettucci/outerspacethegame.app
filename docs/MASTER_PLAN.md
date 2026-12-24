@@ -100,9 +100,7 @@ le même commit, tests §15, captures §16, docs.
   « Flying colony » GATÉ sur la possession (spoiler-free, chiffres
   live) ; crusader-fab.test 6/6, E2E crusader.spec + 5 captures
   observées. (le plus gros —
-  dépend de W6/W7 et de pop v2) : ne se pose JAMAIS (GB à amender —
-  intention première draft ; migration : les Crusaders à quai/entrepôt
-  FORCÉS en hovering, effet immédiat) ; infra FIXE non
+  dépend de W6/W7 et de pop v2) : ne se pose JAMAIS (GB §14, FLIGHT §14, migration 033 pour les anciennes coques à quai ou entreposées) ; infra FIXE non
   modifiable (residential L3, usines L3 avec usinage partiel d'office,
   3 spaceports L3 — les vaisseaux y DOCKENT, 3 warehouses L3, ADN
   COMPLET, fabrique tout, PAS de markets) ; stocks fongibles =
