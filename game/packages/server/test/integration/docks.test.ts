@@ -1,3 +1,5 @@
+/** @verifies docs/BACKLOG.md#O6-24 | docs/DAT.md §14.27 | CLAUDE.md §15 */
+/** @spec docs/BACKLOG.md#O6-24 | docs/DAT.md §14.27 | CLAUDE.md §15 */
 /** @verifies docs/BACKLOG.md#O2-23 | docs/FLIGHT.md §19.2 | docs/DESIGN_GUIDE.md §8.6 | docs/GAME_BOOK.md §14 | docs/DESIGN_SYSTEM_APP.md §14.45 | docs/MANUAL_PLAN.md §10.23 */
 /** @verifies docs/BACKLOG.md#O6-20 | docs/OVERHAUL.md §O6.20 | docs/GAME_BOOK.md §9/14/19 | docs/FLIGHT.md §1–12 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
@@ -129,6 +131,16 @@ describe('capacité de dock (L1 = 2 S, cumulatif par niveau)', () => {
     const s1 = await ship(visitorCargo);
     expect(s1.status).toBe('docked');
     expect(s1.docked_at).not.toBeNull();
+
+    // A competing file must not run a fixture reset between two landings.
+    await expect(createTestPool()).rejects.toThrow('Another integration file holds atg_test');
+    expect(await ship(visitorCargo)).toMatchObject({
+      docked_body_id: hostStarter,
+      docked_at: s1.docked_at,
+      status: 'docked',
+    });
+    const stillOpen = await pool.query('SELECT body_id FROM buildings WHERE id=$1', [portId]);
+    expect(stillOpen.rows).toEqual([{ body_id: hostStarter }]);
 
     const v2 = await newShip(visitor, 'cargo', 's', hostStarter);
     await landShip(pool, visitor, v2);

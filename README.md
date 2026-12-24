@@ -155,6 +155,14 @@ pnpm test:e2e           # Playwright E2E (starts API + client; DB must be up)
 pnpm build              # build all packages
 ```
 
+The integration suite uses a dedicated local `atg_test` database.
+Run one integration command at a time. Each test file reserves it
+through the local PostgreSQL maintenance database before replacing its
+fixtures. A second integration writer receives a conflict instead of
+clearing the running file's worlds. Use the default development URL
+or a loopback `atg_dev_…` database without connection parameters.
+The helper never resets the database named by a development URL.
+
 The technical suite uses one browser worker, ports 5173/8081 and
 `packages/e2e/test-results/technical`. It owns its servers and uses development
 instrumentation. Stop the interactive server first. The separate keyboard

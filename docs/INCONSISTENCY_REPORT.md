@@ -10,28 +10,6 @@ specifications. In accordance with the owner's instruction, none of the
 underlying behavior or documents listed below has been corrected as part of
 this audit.
 
-## IR-009 — Full-suite verification is not isolated consistently
-
-- **Evidence A:** the out-of-sandbox run of `pnpm test:integration` on the
-  audited head completed 43 files successfully but reported 9 failures in
-  `docks.test.ts`; after the first two dock cases, its shared fixture bodies
-  disappeared and later assertions consequently observed null coordinates or
-  unknown planets/ships.
-- **Evidence B:** an immediate isolated run of the same file,
-  `vitest run test/integration/docks.test.ts --no-file-parallelism`, passed all
-  12 tests.
-- **Evidence C:** the full Playwright run lost its API process after starting;
-  two tests failed with the Vite proxy receiving `ECONNREFUSED` on port 8081,
-  one test was interrupted, one passed, and the remaining 41 did not run.
-- **Evidence D:** `CHANGELOG.md` and `docs/MASTER_PLAN.md` record the recent
-  suites as green, while `docs/MASTER_PLAN.md` §R5 identifies only the census
-  pair as a known cross-suite flake.
-- **Impact:** isolated test success does not currently prove that the complete
-  integration/E2E run is repeatable, so documented green counts cannot be
-  reproduced reliably from the audited head.
-- **Status:** unresolved; no test, fixture, server, or application behavior was
-  changed during this traceability-only audit.
-
 ## IR-010 — W8 implementation claims a GAME_BOOK amendment that is absent
 
 - **Evidence A:** migration `033_crusader.sql` and

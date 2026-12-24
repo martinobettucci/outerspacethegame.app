@@ -1,3 +1,5 @@
+/** @verifies docs/BACKLOG.md#O6-24 | docs/DAT.md §14.27 | CLAUDE.md §15 */
+/** @spec docs/BACKLOG.md#O6-24 | docs/DAT.md §14.27 | CLAUDE.md §15 */
 /** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
 /** @verifies docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
@@ -14,32 +16,35 @@ import type pg from 'pg';
 import { loadConfig } from '../../src/config.js';
 import { runMigrations } from '../../src/db/migrate.js';
 import { createPool } from '../../src/db/pool.js';
+import { afterAll } from 'vitest';
+import { reserveFixtures } from './reservation.js';
+
+// Registered before the suite's own teardown. Vitest runs teardown hooks
+// in reverse order, keeping this session alive until the application's
+// last pool has drained. Session loss releases the PostgreSQL lock too.
+let release: (() => Promise<void>) | undefined;
+afterAll(async () => {
+  await release?.();
+  release = undefined;
+});
 
 export async function createTestPool(): Promise<pg.Pool> {
   const config = loadConfig(process.env);
-  const url = new URL(config.DATABASE_URL);
-  const testUrl = new URL(config.DATABASE_URL);
-  testUrl.pathname = '/atg_test';
-
-  // Crée la base de test si absente (via la base d'administration).
-  const admin = createPool(url.toString());
-  try {
-    const { rowCount } = await admin.query(
-      "SELECT 1 FROM pg_database WHERE datname = 'atg_test'",
-    );
-    if (!rowCount) {
-      await admin.query('CREATE DATABASE atg_test');
+  const lease = await reserveFixtures(config.DATABASE_URL, async (address) => {
+    const pool = createPool(address);
+    try {
+      const current = await pool.query<{ name: string }>('SELECT current_database() AS name');
+      if (current.rows[0]?.name !== 'atg_test') throw new Error('Unexpected fixture database.');
+      await runMigrations(pool);
+      await pool.query('TRUNCATE economic_observations, observation_intervals, events, npcs, ships, bodies, players CASCADE');
+      return pool;
+    } catch (error) {
+      await pool.end();
+      throw error;
     }
-  } finally {
-    await admin.end();
-  }
-
-  const pool = createPool(testUrl.toString());
-  await runMigrations(pool);
-  // Isolation entre fichiers de test (exécution sérielle) : chaque fichier
-  // démarre sur un univers vierge.
-  await pool.query('TRUNCATE economic_observations, observation_intervals, events, npcs, ships, bodies, players CASCADE');
-  return pool;
+  });
+  release = lease.release;
+  return lease.value;
 }
 
 /** Synthetic hulls inserted by service tests need a real complement to

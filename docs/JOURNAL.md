@@ -7931,3 +7931,26 @@ vider à tour de rôle atg_test pendant un fichier, malgré l’exécution
 sérielle de chaque commande. Un tel conflit reste une hypothèse pour
 la panne historique. Le §14.27 du DAT prescrit réservation, contrôle
 du nom et preuve de concurrence avant toute intervention sur le code.
+
+### 2026-12-24 · IR-009 · Isolation des campagnes corrigée
+
+- La suite sérialisée retrouve les 13 essais de quais sur les 84
+  fichiers de départ, 724 tests réussis en 187,89 s. Deux rédacteurs
+  concurrents pouvaient cependant réinitialiser atg_test.
+- Le premier processus réserve la base sur une connexion PostgreSQL
+  dédiée avant de la créer ou de la remplir. L’adresse de boucle locale
+  et le nom de la base réelle sont vérifiés. Le second s’arrête avant
+  la première écriture. Une tentative entre deux atterrissages laisse
+  intacts le quai, le vaisseau et l’heure du premier amarrage.
+  Libération testée après succès et après erreur. 25 tests unitaires
+  d’adresse, typage strict des aides et essais modifiés, puis 23 tests
+  réels sur les quais, la concurrence et les bulletins.
+- Nouvelle invocation complète de pnpm test:integration, sans autre
+  rédacteur, 726/726 sur 85 fichiers en 188,14 s à ×1. Aucun échec
+  de quai. L’origine exacte de l’interruption de juillet reste inconnue.
+- Les trois processus du navigateur technique sont maintenant gérés
+  par la campagne (O6.13, O6.22 et O6.23). Sur une base distincte,
+  twentyfour a passé 55/55 en un seul passage de 35,1 min, sans perte
+  de l’API. Une seconde campagne sur d’autres ports a passé ses 15
+  scénarios pendant ce passage. Ces tests disposent d’aides techniques.
+  Les parcours joués au clavier et à la souris sont consignés à part.
