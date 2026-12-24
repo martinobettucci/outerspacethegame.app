@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 import { Switch } from '../components/Hardware';
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
@@ -45,7 +46,7 @@ function Limits({ terms, update, scope, setScope }: {
     </div>
     <p>{t.capHelp}</p>
     <div className="ex-between">
-      <small>{t.dayWindow} · ×{number(scale)}</small>
+      <small>{t.dayWindow}</small>
       <span className="ex-chip">{t.wallTime} · {wallDuration(24, scale)}</span>
     </div>
     <label className="ex-field">

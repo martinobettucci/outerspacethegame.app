@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1–§6 | docs/DESIGN_GUIDE.md §6, §11, §18 | docs/DESIGN_SYSTEM.md §6–§9 | docs/DESIGN_SYSTEM_APP.md §5, §5.1, §7–§9, §14 | docs/MANUAL_PLAN.md §5–§6 */
 import { useState } from 'react';
@@ -84,7 +85,7 @@ export function ProposalForm({ item, resource, counter }: Props) {
     {item && <LotPreview lot={item} />}
     {counter && <div className="ex-between">
       <strong>{counter.partner} · {counter.port}</strong>
-      <Countdown until={counter.expiresAt} label={t.expires} />
+      <Countdown human until={counter.expiresAt} label={t.expires} />
     </div>}
     {get.kind === 'resource' && <div className="ex-fields">
       {counter ? <strong>{resourceName(get.key)}</strong>
@@ -149,7 +150,7 @@ function ProposalCard({ proposal: p }: { proposal: ExchangeProposal }) {
     </div>
     <div className="ex-between">
       <small>{p.visitor ? t.outgoing : t.incoming} · {p.ship}{p.counter && ` · ${t.newTerms}`}</small>
-      {active && <Countdown until={p.expiresAt} label={t.expires} />}
+      {active && <Countdown human until={p.expiresAt} label={t.expires} />}
     </div>
     <Flow from={<Parcel value={pay} />} to={<Parcel value={receive} />} />
     {active && block && <p className="ex-hint">{block}</p>}

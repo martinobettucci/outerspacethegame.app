@@ -1,5 +1,8 @@
+/** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
+/** @verifies docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @verifies docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
+import { assertPublicTime } from '../../client/src/i18n/timeDisplayAudit';
 import { collectClipping } from '../tests/clipping';
 import { test, expect } from '@playwright/test';
 import { aboard, button, key, shot } from './channelSteps';
@@ -14,6 +17,9 @@ test.use({
 });
 test('Follow the same player through each station and the television', async ({ page }, proof) => {
   test.setTimeout(280000);
+  // The histories are the same age in game days. The account shield
+  // uses human days and remains active on the accelerated test career.
+  const atParity = Number(process.env.TIME_SCALE ?? 1) === 1;
   const samples = {
     star: [
       ['Sector chart', 'Contact index'],
@@ -46,8 +52,8 @@ test('Follow the same player through each station and the television', async ({ 
       ['Commandement orbital', 'Moteur froid', 'coque métamorphe'],
     ],
     defense: [
-      ['Garrison', 'Reports', 'Docked', 'Shield expired'],
-      ['Garnison', 'Rapports', 'À quai', 'Bouclier expiré'],
+      ['Garrison', 'Reports', 'Docked', atParity ? 'Shield expired' : 'Founder shield'],
+      ['Garnison', 'Rapports', 'À quai', atParity ? 'Bouclier expiré' : 'Bouclier fondateur'],
     ],
     market: [
       ['Port authority', 'Census', 'Auctions', 'Oxygen', 'basic'],
@@ -69,6 +75,10 @@ test('Follow the same player through each station and the television', async ({ 
   async function photo(id: string) {
     await page.waitForTimeout(1250);
     await shot(page, proof, id);
+    await assertPublicTime(page.locator('body'), {
+      lang: id.startsWith('fr-') ? 'fr' : 'en',
+      forbiddenRate: Number(process.env.TIME_SCALE ?? 1),
+    });
     // Observe the ink bounds only. Gameplay uses the public controls.
     const clipped = await page.locator('body').evaluate(collectClipping);
     if (clipped.length) console.log('CLIPPING', id, JSON.stringify(clipped));
@@ -85,6 +95,34 @@ test('Follow the same player through each station and the television', async ({ 
       await photo('fr-controls');
       await key(page, 'Escape');
     }
+    const opener = button(page, fr ? 'Durées' : 'Durations');
+    await opener.click();
+    const table = page.getByRole('dialog', { name: fr ? 'Durées' : 'Durations' }).getByRole('table');
+    await expect(table).toBeVisible();
+    await expect(table.getByRole('row')).toHaveCount(4);
+    await expect(table.getByRole('columnheader')).toHaveText(
+      fr ? ['Temps de jeu', 'Temps réel'] : ['Game time', 'Real time'],
+    );
+    await expect(table.getByRole('rowheader').nth(1)).toHaveAccessibleName(
+      fr ? '1 jour de jeu' : '1 game day',
+    );
+    const base = Number(process.env.TIME_SCALE ?? 1);
+    if (base === 1 || base === 3600) {
+      const real =
+        base === 1
+          ? fr
+            ? ['1 heure', '1 jour', '7 jours']
+            : ['1 hour', '1 day', '7 days']
+          : fr
+            ? ['1 seconde', '24 secondes', '2 minutes 48 secondes']
+            : ['1 second', '24 seconds', '2 minutes 48 seconds'];
+      for (const [index, name] of real.entries())
+        await expect(table.getByRole('cell').nth(index)).toHaveAccessibleName(name);
+    }
+    await photo(lang + '-durations');
+    if (fr) await button(page, 'Fermer les durées').click();
+    else await key(page, 'Escape');
+    await expect(opener).toBeFocused();
     for (const [id, title] of [
       ['star', fr ? 'Galaxie' : 'Galaxy'],
       ['colony', 'Zemi'],

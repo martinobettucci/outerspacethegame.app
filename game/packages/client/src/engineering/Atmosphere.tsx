@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §4 | docs/DAT.md §14.9 | docs/DESIGN_SYSTEM_APP.md §14.24 | docs/MANUAL_PLAN.md §10.2 */
 /** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §1–3 | docs/GAME_BOOK.md §10/§18/§19.3 | docs/DESIGN_GUIDE.md §3.2/§5.1/§13 | docs/SCHEMA.md §076 | docs/DAT.md §14.8 | docs/DESIGN_SYSTEM_APP.md §14.23 | docs/MANUAL_PLAN.md §10.2 */
@@ -9,6 +10,7 @@ import { Crosshair, Wind } from 'lucide-react';
 import { TERRAFORM_HOURS, climateProgress, climatePlan } from '@atg/shared';
 import { api, type PlanetDetail, type PlanetBuilding } from '../api';
 import { OperationTimer } from '../components/OperationTimer';
+import { asReal } from '../hooks/durations';
 import { useGameClock } from '../hooks/useGameClock';
 import { useDialogFocus } from '../components/useDialogFocus';
 import { QualityMeter, CapacityMeter, ConsentKey } from './Gauges';
@@ -33,7 +35,8 @@ function ineligible(world: PlanetDetail, site: PlanetBuilding) {
 }
 
 function Review({ world, site, refresh, scale, close }: { close: () => void } & Controls) {
-  const legends = industryLabels[usePanelLanguage()];
+  const lang = usePanelLanguage();
+  const legends = industryLabels[lang];
   const [before] = useState(world.quality);
   const [busy, lock] = useState(false);
   const [error, warn] = useState('');
@@ -91,11 +94,7 @@ function Review({ world, site, refresh, scale, close }: { close: () => void } & 
           <span>
             {legends.onlyCapacityChangesResidentsDeposits}
           </span>
-          {scale > 1 && (
-            <span>
-              {legends.development}{number(scale)} · {number(Math.ceil((TERRAFORM_HOURS * 3600) / scale))} {legends.secondsAtThisSpeed}
-            </span>
-          )}
+          <span>{asReal((TERRAFORM_HOURS * 3_600_000) / scale, lang)}</span>
           {(error || issue) && <span role="alert">{error || issue}</span>}
         </div>
         <footer>

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 import { PROBE, FUEL_TRANSFER_RADIUS_PC, STORAGE_BRAKE_START, type Archetype } from '@atg/shared';
 import type { TextCatalogue } from './en';
@@ -6,10 +7,11 @@ export const fr = {
   appName: 'ATG — Across The Galaxies',
   tagline: 'Explorez, exploitez les ressources et étendez votre empire.',
   simulationClock: {
-    title: 'Horloge de simulation',
-    close: 'Fermer l’horloge de simulation',
+    title: 'Durées',
+    short: 'Durées',
+    close: 'Fermer les durées',
     description:
-      'Les vols, la production et le ravitaillement se poursuivent en votre absence. Consultez ici la durée réelle de chaque intervalle.',
+      'Même en votre absence, vos vaisseaux avancent, les usines tournent et les équipages consomment des vivres.',
     hour: 'Une heure de jeu',
     day: 'Un jour de jeu',
     week: 'Une semaine de jeu',

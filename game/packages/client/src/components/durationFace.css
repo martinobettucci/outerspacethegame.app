@@ -1,0 +1,305 @@
+/** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
+/*
+ * Duration reference instrument.
+ * Type and numerals are sized in em so they follow text zoom; paddings stay in
+ * px so they do not take room away from the readings when text is enlarged.
+ */
+
+.duration-face {
+  --df-amber: #ffbe5c;
+  --df-amber-glow: rgb(255 160 40 / 45%);
+  --df-turquoise: #6fe8d8;
+  --df-turquoise-glow: rgb(40 214 196 / 45%);
+  --df-marking: #c3cdc6;
+  --df-glass: #060d0f;
+  --df-line: rgb(150 178 172 / 20%);
+
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 6px;
+  border: 1px solid #0b0e0f;
+  border-radius: 5px;
+  color: var(--df-marking);
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+  text-align: start;
+  /* Worn metal: two hairline scratches, a rubbed corner, then the plate. */
+  background:
+    linear-gradient(117deg, transparent 31.8%, rgb(255 255 255 / 9%) 32%, transparent 32.3%),
+    linear-gradient(64deg, transparent 71.7%, rgb(0 0 0 / 35%) 72%, transparent 72.4%),
+    radial-gradient(ellipse at 100% 0%, rgb(176 150 112 / 20%), transparent 42%),
+    linear-gradient(168deg, #3a4142, #23292a 45%, #181c1d);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 14%),
+    inset 0 -1px 0 rgb(0 0 0 / 55%),
+    0 1px 2px rgb(0 0 0 / 50%);
+}
+
+.duration-face *,
+.duration-face *::before,
+.duration-face *::after {
+  box-sizing: border-box;
+}
+
+/* Rail: fixings, engraved graduation and operating lamp. No text sits here. */
+
+.duration-face__rail {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 1px 2px 6px;
+}
+
+.duration-face__screw {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background:
+    linear-gradient(38deg, transparent 43%, #0c0f10 44%, #0c0f10 56%, transparent 57%),
+    radial-gradient(circle at 35% 30%, #8d9694, #434b4b 70%);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 55%);
+}
+
+.duration-face__ticks {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 5px;
+  opacity: 0.4;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--df-marking) 0 1px,
+    transparent 1px 8px
+  );
+}
+
+.duration-face__lamp {
+  position: relative;
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--df-turquoise);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 70%);
+}
+
+.duration-face__lamp::after {
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--df-turquoise-glow), transparent 70%);
+  content: '';
+  opacity: 0.7;
+}
+
+/*
+ * Glass: an even dark ground, with a faint glow behind each column.
+ * Overflow stays visible on purpose: a reading must never be clipped.
+ */
+
+.duration-face__glass {
+  position: relative;
+  isolation: isolate;
+  border: 1px solid #000;
+  border-radius: 3px;
+  background: var(--df-glass);
+  box-shadow:
+    inset 0 2px 5px rgb(0 0 0 / 80%),
+    0 1px 0 rgb(255 255 255 / 9%);
+}
+
+.duration-face__glass::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: 2px;
+  background:
+    radial-gradient(ellipse at 14% 60%, rgb(255 160 40 / 9%), transparent 48%),
+    radial-gradient(ellipse at 68% 60%, rgb(40 214 196 / 10%), transparent 58%);
+  content: '';
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+/* The table keeps its native display values, hence its native semantics. */
+
+.duration-face__table {
+  width: 100%;
+  margin: 0;
+  border: 0;
+  border-collapse: collapse;
+  background: none;
+  font-size: inherit;
+}
+
+.duration-face__caption {
+  margin: 0;
+  padding: 0;
+}
+
+.duration-face__table tr {
+  background: none;
+}
+
+.duration-face__table th,
+.duration-face__table td {
+  position: relative;
+  padding: 9px 5px;
+  border: 0;
+  background: none;
+  font-weight: 400;
+  text-align: start;
+  vertical-align: baseline;
+}
+
+.duration-face__table th:first-child {
+  padding-inline-start: 8px;
+}
+
+.duration-face__table thead th {
+  padding-block: 7px 6px;
+  color: var(--df-marking);
+  font-size: 0.75em;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.duration-face__table tbody th,
+.duration-face__table tbody td {
+  border-block-start: 1px solid var(--df-line);
+}
+
+.duration-face__table tbody th {
+  --df-glow: var(--df-amber-glow);
+
+  color: var(--df-amber);
+}
+
+.duration-face__table tbody td {
+  --df-glow: var(--df-turquoise-glow);
+
+  color: var(--df-turquoise);
+}
+
+/*
+ * Readings break between quantities first. A unit drops below its number only
+ * when the column is too narrow for that single quantity.
+ */
+
+.duration-face__value {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 0.5em;
+}
+
+.duration-face__quantity {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.2em;
+  white-space: nowrap;
+}
+
+.duration-face__numeral {
+  position: relative;
+  display: inline-block;
+  flex: none;
+}
+
+.duration-face__numeral-text {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  opacity: 0;
+}
+
+.duration-face__segments {
+  display: block;
+  max-width: none;
+  overflow: visible;
+  fill: currentColor;
+  filter: drop-shadow(0 0 2px var(--df-glow));
+}
+
+.duration-face__unlit {
+  opacity: 0.09;
+}
+
+.duration-face__unit {
+  font-size: 0.8125em;
+  text-shadow: 0 0 3px var(--df-glow);
+}
+
+.duration-face__bound {
+  font-size: 1.05em;
+}
+
+.duration-face__unavailable {
+  color: var(--df-marking);
+  font-size: 0.8125em;
+  overflow-wrap: anywhere;
+}
+
+.duration-face__spoken {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Very small viewports, including page zoom on a narrow screen. */
+
+@media (max-width: 20rem) {
+  .duration-face {
+    padding: 3px;
+  }
+
+  .duration-face__table th,
+  .duration-face__table td,
+  .duration-face__table th:first-child {
+    padding-inline: 4px;
+  }
+}
+
+/* Only the light behind the readings breathes; without this block it is steady. */
+
+@media (prefers-reduced-motion: no-preference) {
+  .duration-face__lamp::after,
+  .duration-face__glass::before {
+    animation: duration-face-breathe 5.5s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes duration-face-breathe {
+  from {
+    opacity: 0.55;
+  }
+
+  to {
+    opacity: 0.9;
+  }
+}
+
+/* System-imposed colours: plain text digits replace the drawn segments. */
+
+@media (forced-colors: active) {
+  .duration-face__rail,
+  .duration-face__segments,
+  .duration-face__glass::before {
+    display: none;
+  }
+
+  .duration-face__numeral-text {
+    position: static;
+    opacity: 1;
+  }
+}

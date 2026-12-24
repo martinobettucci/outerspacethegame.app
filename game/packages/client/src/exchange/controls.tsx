@@ -1,6 +1,8 @@
+/** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1–§6 | docs/DESIGN_GUIDE.md §6, §11, §18 | docs/DESIGN_SYSTEM.md §6–§9 | docs/DESIGN_SYSTEM_APP.md §5, §5.1, §7–§9, §14 | docs/MANUAL_PLAN.md §5–§6 */
+import { useTimeBasis } from '../hooks/durations';
 import { useId, type FormEvent, type ReactNode } from 'react';
 import { ArrowRight, ChevronRight, CircleAlert, type LucideIcon } from 'lucide-react';
 import { GEAR, ALL_RESOURCE_IDS, EXCHANGE_MAX_T, EXCHANGE_MIN_T, type ExchangeLot,
@@ -166,11 +168,12 @@ export function Flow({ from, to, origin, destination }: {
   </div>;
 }
 
-export function Countdown({ until, label }: { until: string; label?: string }) {
+export function Countdown({ until, label, human = false }: { until: string; label?: string; human?: boolean }) {
+  const basis = useTimeBasis();
   const {exchangeText: t, date, timeLeft}=usePortText();
   const { nowMs } = useDesk();
   return <time className="ex-time" dateTime={until} title={date(until)}>
-    {label??t.closes} · {timeLeft(until, nowMs)}
+    {label??t.closes} · {timeLeft(until, nowMs, human ? null : basis)}
   </time>;
 }
 

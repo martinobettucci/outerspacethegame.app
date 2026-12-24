@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 import type { CodexStrings } from './strings';
@@ -153,7 +154,7 @@ export const codexFr = {
     salvage:
       'Pour les fragments libres, installez un collecteur de débris. Rejoignez la même case, arrêtez-vous et lancez la collecte dans Systèmes. Vérifiez la place disponible et la masse restante dans le champ. Le collecteur doit refroidir entre deux utilisations.',
     fleetWatch:
-      'Dans Flotte, saisissez un code court ou combinez port:Velix et hull:cargo pour filtrer la liste. Les flèches déplacent la sélection. Entrée ouvre la coque et Échap réinitialise les filtres. Commander le vaisseau ramène à la carte sans décoller. En visite, vous ne voyez les stocks que dans les entrepôts ouverts au commerce. Les jauges indiquent la consommation théorique de l’équipage à bord, même si le port le nourrit. Le bouton d’information donne les masses réelles et la première réserve à s’épuiser. Une ancienne coque peut manquer de relevé d’air. Le cadran de trajet distingue la date réelle d’arrivée et les heures accélérées du jeu. Un ordre arrivé à échéance attend encore son rapport de livraison. Les drones de maintenance ne réparent pas la coque.',
+      'Dans Flotte, saisissez un code court ou combinez port:Velix et hull:cargo pour filtrer la liste. Les flèches déplacent la sélection. Entrée ouvre la coque et Échap réinitialise les filtres. Commander le vaisseau ramène à la carte sans décoller. En visite, vous ne voyez les stocks que dans les entrepôts ouverts au commerce. Les jauges indiquent la consommation théorique de l’équipage à bord, même si le port le nourrit. Le bouton d’information donne les masses réelles et la première réserve à s’épuiser. Une ancienne coque peut manquer de relevé d’air. Le cadran de trajet distingue la date réelle d’arrivée et les heures de vol en jeu. Un ordre arrivé à échéance attend encore son rapport de livraison. Les drones de maintenance ne réparent pas la coque.',
     callsign:
       'Le code court d’une balise de détresse permet de retrouver le vaisseau récupéré dans Flotte, même si un autre porte le même nom. Examinez sa soute, son équipage et son carburant avant tout nouveau vol. Une coque récupérée conserve ce qui reste du fret et des provisions. Elle peut manquer d’équipage ou de carburant.',
     endurance:
@@ -223,8 +224,8 @@ export const codexFr = {
   },
   cargo: {
     clock:
-      'Avant le départ, consultez l’horloge du bandeau de commande. Elle convertit une heure, un jour et une semaine de jeu en durée réelle. Construction, vol, survie, combat et production progressent à cette vitesse, même en votre absence. L’âge du compte, les limites de messagerie et l’expiration de la session suivent le temps réel.',
-    clockFact: 'Secondes par jour de jeu',
+      'Ouvrez Durées dans le bandeau de commande pour connaître la durée réelle d’une heure, d’un jour ou d’une semaine de jeu. Les chantiers, les vols, la consommation de vivres et les combats se poursuivent en votre absence. L’âge du compte, les limites de messagerie et l’expiration de la session suivent toujours le temps réel.',
+    clockFact: 'Un jour à bord',
     title: 'Fret et soute',
     lead: 'La capacité d’une coque se compte en conteneurs. Les cases du tableau de bord se remplissent au chargement. Sans conteneur, un appareil ne transporte rien. Le cargo offre le plus de place. Le compteur donne les places utilisées puis la capacité totale.',
     quay: 'À quai sur un de vos mondes, choisissez Ouvrir la coque. Sélectionnez une provision, examinez le stock du quai ou choisissez une case de la soute pour voir les biens à bord, les quantités à terre et la capacité restante. Réglez le curseur ou saisissez la masse en tonnes. Ajuster sélectionne la plus grande charge possible. Tout sélectionne la quantité à bord. Chargez ou déchargez pour effectuer le transfert.',

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /* @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
 /* Seal clocks: dark enamel instrument, designed for 350 to 640px. */
 
@@ -34,17 +35,6 @@
   color: var(--seal-clock-text);
   font-size: 15px;
   font-weight: 650;
-}
-
-.seal-clock-scale {
-  margin: 0;
-  color: var(--seal-clock-muted);
-  font-size: 12px;
-}
-
-.seal-clock-scale-value {
-  color: var(--seal-clock-text);
-  font-variant-numeric: tabular-nums;
 }
 
 /* The border style changes with the phase, so colour is never the only cue. */

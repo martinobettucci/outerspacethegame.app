@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 /** @spec docs/BACKLOG.md#O2-22 | docs/FLIGHT.md §19.1 | docs/GAME_BOOK.md §8/22/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/ANIMATION.md §5.2 | docs/DESIGN_SYSTEM_APP.md §14.37 | docs/MANUAL_PLAN.md §10.16 */
@@ -38,7 +39,7 @@ import {
 import {PortClearance} from './PortClearance'
 import {dockForecast} from './dockForecast'
 import { api, type GalaxyBody, type ShipView, type PlanetDocks } from '../api';
-import { formatWallTime } from '../hooks/useGameClock';
+import { asReal } from '../hooks/durations';
 import { useAppState } from '../state';
 import { hullPortrait } from '../scenes/three/VesselStage';
 import { PassageRisk, settlementReadout } from './SettlementPanel';
@@ -253,7 +254,7 @@ export function CourseReview({
             )}
             <dt>{legends.flightTime}</dt>
             <dd>
-              {duration.toFixed(3)} d · {formatWallTime(wall)} {legends.real}
+              {lang === 'fr' ? duration.toFixed(3).replace('.', ',') + ' j de jeu' : duration.toFixed(3) + ' game d'} · {asReal(wall, lang)}
             </dd>
             {leg.slingWear > 0 && (
               <>

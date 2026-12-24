@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
 import { memo, useId } from 'react';
 import type { ReactElement, ReactNode } from 'react';
@@ -221,8 +222,6 @@ export function headlineKey(phase: SealClockPhase, game: DialStatus, account: Di
 
 interface Copy {
   title: string;
-  scale: string;
-  scaleInvalid: string;
   gameSubtitle: string;
   accountTitle: string;
   accountSubtitle: string;
@@ -245,8 +244,6 @@ interface Copy {
 const COPY: Record<SealClockLang, Copy> = {
   en: {
     title: 'Seal clocks',
-    scale: 'Requested scale',
-    scaleInvalid: 'out of range',
     gameSubtitle: '48 game hours',
     accountTitle: 'Other recipients',
     accountSubtitle: '60 real days',
@@ -294,8 +291,6 @@ const COPY: Record<SealClockLang, Copy> = {
   },
   fr: {
     title: 'Horloges du sceau',
-    scale: 'Échelle demandée',
-    scaleInvalid: 'hors plage',
     gameSubtitle: '48 heures de jeu',
     accountTitle: 'Autre destinataire',
     accountSubtitle: '60 jours réels',
@@ -568,14 +563,6 @@ export function SealClocks({
         <h3 className="seal-clock-title" id={titleId}>
           {copy.title}
         </h3>
-        <p className="seal-clock-scale">
-          {copy.scale}{' '}
-          <strong className="seal-clock-scale-value">
-            {usableScale === null
-              ? copy.scaleInvalid
-              : `×${new Intl.NumberFormat(lang).format(usableScale)}`}
-          </strong>
-        </p>
       </header>
 
       {/* Only this text is live: announcing the countdowns would be noise. */}

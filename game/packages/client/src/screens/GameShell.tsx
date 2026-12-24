@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3-2 | O3.2d | docs/BOURSE.md §§1–6, 9 | docs/BROADCAST.md §7 | docs/DESIGN_SYSTEM_APP.md §§8, 14.21 | docs/MANUAL_PLAN.md §§2, 5 */
 /** @spec docs/BACKLOG.md#O6-31 | docs/DAT.md §14.30 | docs/DESIGN_SYSTEM_APP.md §5/§8 */
@@ -59,6 +60,7 @@ import { BridgeLanguage, textFor } from '../i18n/language';
 import { useAppState } from '../state.tsx';
 import { type CodexSectionId, defaultSectionFor } from '../codex/route';
 import { sound } from '../audio/effects';
+import { DurationProvider } from '../hooks/durations';
 import { SimulationClock } from '../components/SimulationClock';
 import { HailIndicator } from '../diplomacy/EntryPoints';
 import { PictureControl } from '../components/PictureControl';
@@ -187,6 +189,7 @@ function CrewedBridge({me}:{me:Me}) {
           : view.kind === 'combat' ? labels.defense : (currentPlanet?.name ?? labels.planets);
 
   return (
+    <DurationProvider value={me.timeScale}>
     <BridgeLanguage lang={lang} change={locale=>school.preferences({locale})}>
     <Reports value={school.record}>
     <div lang={lang} className="ls-shell" data-action={prefs.lighting?mood:undefined}>
@@ -387,5 +390,6 @@ function CrewedBridge({me}:{me:Me}) {
     </div>
     </Reports>
     </BridgeLanguage>
+    </DurationProvider>
   );
 }

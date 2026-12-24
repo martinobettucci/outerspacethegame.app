@@ -2,6 +2,11 @@
 
 ## [Non publié]
 
+- **Durées** · Avant de lancer une opération, comparez le temps de jeu
+  et l’attente réelle. Dans le bandeau, Durées indique combien de temps
+  prennent une heure, un jour et une semaine de jeu. Les délais du compte
+  et des offres entre joueurs restent en temps réel.
+
 - **Langue de la passerelle** · Le choix fait dans les réglages ou la
   formation suit le pilote au changement de poste et à la reconnexion.
   Le recensement, la capitainerie, les cartes de construction, le stock,

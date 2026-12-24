@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 const en = {
   effRate: 'efficiency × richness',
@@ -33,7 +34,7 @@ const en = {
     'Use Ships or Ground units to inspect a reserve. In Trade, move the vehicle out of surface storage into an active private warehouse on your own planet. Read the plate for space by size, damage and mounted equipment. Store the ship with its hold empty, passengers disembarked and orders stopped. Storing releases the crew. A vehicle under seal still uses a place. Its fittings, tank, life support and any existing damage go with it. Use Inspect seal from Fleet or Defense to return to the record. On the record, choose Inspect to bring the model onto the table. Drag or use the arrows to turn and tilt. Use the wheel, the fader or the plus and minus keys to zoom. Home resets the view. Escape returns to the same record. The flat preview is available without 3D. Neither view changes the order.',
   vehicles: 'Vehicles and personnel',
   beneficiary:
-    'real days under seal, you can instead select a player docked here. That player collects it from Market, Claims, at the same port. Leave room on the ship. Game speed changes the packing wait only.',
+    'real days under seal, you can instead select a player docked here. That player collects it from Market, Claims, at the same port. Leave room on the ship.',
   release:
     'Open Receipts to check the history. Once sealed you can choose your own account under Review release and confirm to recover the same copy immediately. After',
   risk: 'game hours. Damage to its warehouse interrupts packing. A sealed copy can still be lost to conquest, extinction or a supernova. Clear every holding before selling or leaving a world.',
@@ -53,7 +54,7 @@ const en = {
     'surviving passengers on Civil transports. Carry a margin for accidents. A hostile surface needs one day of oxygen for those passengers on the ground. Include the oxygen drawn by hovering ships. The cabin gauges use the full groups you selected and show how many days their reserves will last.',
   deed: 'A title gives you the site. Fly in water, food and construction materials. Unload the supplies at the surface. Bring at least',
   expiry:
-    'real minutes regardless of game speed. Cancel to change it. Reopen Registry after a lost connection to retrieve a pending order or look up a filed receipt in the archive.',
+    'real minutes. Cancel to change it. Reopen Registry after a lost connection to retrieve a pending order or look up a filed receipt in the archive.',
   quote: 'Review the amount, arm the switch and confirm. A quote lasts',
   poison:
     '%) is orbital only. Use a Nox winch. No landing, settlers or surface industry. Another title may end the last-world protection of a starter.',
@@ -123,7 +124,7 @@ const fr: typeof en = {
     'Ouvrez Vaisseaux ou Unités terrestres pour inspecter une réserve. Dans Échanges, déplacez le véhicule de la réserve de surface vers un entrepôt privé actif de votre planète. La plaque donne les places par taille, les dégâts et les équipements installés. Avant de remiser la coque, videz la soute, débarquez les passagers et arrêtez les ordres. Le remisage libère l’équipage. Un véhicule scellé occupe toujours une place. Il conserve son équipement, son réservoir, ses réserves vitales et ses dégâts. Depuis Flotte ou Défense, inspectez les scellés pour retrouver la fiche. Choisissez Inspecter pour poser le modèle sur la table. Glissez ou utilisez les flèches pour tourner et incliner. La molette, le curseur et les touches plus et moins règlent le zoom. Début rétablit la vue. Échap revient à la fiche. Un aperçu fixe reste disponible sans 3D. Ces vues ne modifient aucun ordre.',
   vehicles: 'Véhicules et personnel',
   beneficiary:
-    'jours réels sous scellés, vous pouvez aussi choisir un joueur à quai ici. Celui-ci récupère l’objet au même port dans Marché puis Retraits. Prévoyez de la place à bord. La vitesse de jeu modifie uniquement le délai de préparation.',
+    'jours réels sous scellés, vous pouvez aussi choisir un joueur à quai ici. Celui-ci récupère l’objet au même port dans Marché puis Retraits. Prévoyez de la place à bord.',
   release:
     'Consultez les reçus pour retrouver l’historique. Une fois les scellés posés, choisissez votre propre compte dans l’examen du retrait et confirmez pour récupérer immédiatement le même exemplaire. Après',
   risk: 'heures de jeu. Un impact sur l’entrepôt interrompt la préparation. Une conquête, une extinction ou une supernova peuvent encore vous faire perdre l’objet scellé. Videz les dépôts avant de vendre ou de quitter un monde.',
@@ -143,7 +144,7 @@ const fr: typeof en = {
     'passagers survivants à bord des transports civils. Gardez une marge en cas d’accident. Sur une surface hostile, déposez aussi un jour d’oxygène pour ces passagers. Prévoyez la consommation des vaisseaux en vol stationnaire. Les jauges indiquent l’autonomie des groupes entiers sélectionnés.',
   deed: 'Le titre vous attribue le site. Acheminez l’eau, les vivres et les matériaux de construction. Déchargez-les en surface. Il vous faut au moins',
   expiry:
-    'minutes réelles à toute vitesse de jeu. Annulez-le pour le modifier. Après une coupure, rouvrez le registre pour retrouver une demande en attente ou un reçu archivé.',
+    'minutes réelles. Annulez-le pour le modifier. Après une coupure, rouvrez le registre pour retrouver une demande en attente ou un reçu archivé.',
   quote: 'Vérifiez le montant, armez l’interrupteur et confirmez. Un devis reste valable',
   poison:
     '%) autorise uniquement les opérations orbitales. Utilisez le treuil de Nox. Aucun atterrissage, colon ni chantier de surface. Un autre titre peut lever la protection du dernier monde natal.',

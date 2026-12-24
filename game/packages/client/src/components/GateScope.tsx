@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.3–§14.5 | docs/OVERHAUL.md §O1 | docs/ASSET_PIPELINE.md §10 | docs/MANUAL_PLAN.md §10 */
 import { useLanguage as usePanelLanguage } from '../i18n/session';
@@ -21,7 +22,8 @@ export function GateScope({
   at: string;
   name: (id: string) => string | undefined;
 }) {
-  const legends = bridgeLabels[usePanelLanguage()];
+  const lang = usePanelLanguage();
+  const legends = bridgeLabels[lang];
   const [picked, pick] = useState<string>();
   const [expanded, toggle] = useState(false);
   const now = useGameClock();
@@ -51,7 +53,7 @@ export function GateScope({
         <span>{destination(gate)}</span>
       </div>
       {gate.status === 'building' && gate.completesAt && (
-        <OperationTimer compact completesAt={gate.completesAt} label="Gate assembly" tone="violet" />
+        <OperationTimer compact completesAt={gate.completesAt} label={lang === 'fr' ? 'Assemblage de la porte' : 'Gate assembly'} tone="violet" />
       )}
       <button
         className="chart-key"

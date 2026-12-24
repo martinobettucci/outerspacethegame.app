@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
+/** @verifies docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @verifies docs/BACKLOG.md#O6-23 | docs/OVERHAUL.md §O6.1/13/23 | docs/DAT.md §14.26 */
 /** @spec docs/BACKLOG.md#O6-23 | docs/OVERHAUL.md §O6.1/13/23 | docs/DAT.md §14.26 */
 import {localRun} from '../localRun';
@@ -161,8 +163,9 @@ test('Tune the bridge, preserve the pilot language and fly without letter shortc
   await expect(page.locator('.atg-fleet')).toBeVisible();
   await expect(desk).toHaveCount(0);
   await shot('06-roster');
-  await button(/Horloge de simulation/).click();
-  await expect(page.getByRole('dialog')).toContainText('Un jour de jeu');
+  await button('Durées').click();
+  await expect(page.getByRole('dialog').getByRole('rowheader').nth(1)).toHaveAccessibleName('1 jour de jeu');
+  await shot('06-durations');
   await key('Escape');
   await exit();
   await auth('optics-one');

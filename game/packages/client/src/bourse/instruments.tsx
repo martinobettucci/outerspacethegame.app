@@ -1,9 +1,10 @@
+/** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @spec docs/BACKLOG.md#O3-2 | O3.2d | docs/BOURSE.md §§1–6, 9 | docs/BROADCAST.md §7 | docs/DESIGN_SYSTEM_APP.md §§8, 14.21 | docs/MANUAL_PLAN.md §§2, 5 */
 import { createContext, useContext, useEffect, useId, useState, type ReactNode } from 'react';
 import { AlertTriangle, CircleAlert, Radio, RefreshCw } from 'lucide-react';
 import { ALL_RESOURCE_IDS, type BourseDesk, type BourseOrder, type BoursePlaceRow,
   type BoursePosition, type BourseTrip } from '@atg/shared';
-import { wallDuration } from '../exchange/desk';
+import { remainingPair, span } from '../hooks/durations';
 import { ResourceIcon } from '../components/InventoryVisuals';
 import { Refusal, type BourseApi, type Ticket } from './api';
 import { copy, type Copy } from './copy';
@@ -58,9 +59,9 @@ export function gameDuration(seconds: number, t: Copy) {
   return Math.max(1, Math.floor(seconds)) + ' s';
 }
 
-export function validity(hours: number, { t, desk }: Context) {
+export function validity(hours: number, { t, desk, lang }: Context) {
   if (!hours) return t.immediate;
-  const wall = desk.timeScale === 1 ? '' : ' · ' + wallDuration(hours, desk.timeScale) + ' ' + t.real;
+  const wall = ' · ' + span((hours * 3_600_000) / desk.timeScale, lang) + ' ' + t.real;
   return hours + ' ' + t.hours + wall;
 }
 
@@ -68,13 +69,14 @@ export function Time({ value, past = false }: { value: string | null; past?: boo
   const now = useServerTime();
   const { t, f, lang, desk } = useMarket();
   if (!value) return <span>{t.noDeadline}</span>;
-  const seconds = ((Date.parse(value) - now) * desk.timeScale / 1000) * (past ? -1 : 1);
-  const text = gameDuration(seconds, t);
+  const interval = (Date.parse(value) - now) * (past ? -1 : 1);
+  const seconds = interval * desk.timeScale / 1000;
+  const text = remainingPair(interval, desk.timeScale, lang);
   const reading = past ? seconds < 1 ? t.now : lang === 'fr' ? t.ago + ' ' + text : text + ' ' + t.ago
     : seconds <= 0 ? t.elapsed : text;
   return <time dateTime={value} title={f.date(value)} className="b4-time">
     {!past && <span>{f.date(value)}</span>}
-    <small>{reading}<span className="b4-sr"> · {t.gameTime}</span></small>
+    <small>{reading}</small>
   </time>;
 }
 

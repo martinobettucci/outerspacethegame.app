@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 const en = {
   reviewAtmosphericCycle: 'Review atmospheric cycle',
@@ -12,8 +13,6 @@ const en = {
     'Keep this machine active, under your control, until the cycle ends. Upgrades and demolition interrupt the work.',
   onlyCapacityChangesResidentsDeposits:
     'Only capacity changes. Residents, deposits and climate stay as they are. Selling this planet transfers the improvement.',
-  development: 'Development ×',
-  secondsAtThisSpeed: 'seconds at this speed',
   cancel: 'Cancel',
   starting: 'Starting…',
   beginCycle: 'Begin cycle',
@@ -132,8 +131,6 @@ const fr: typeof en = {
     'Gardez cette machine active et sous votre contrôle jusqu’à la fin du cycle. Une amélioration ou une démolition interrompt le travail.',
   onlyCapacityChangesResidentsDeposits:
     'Seule la capacité change. Les habitants, les gisements et le climat restent les mêmes. En cas de vente, l’amélioration suit la planète.',
-  development: 'Développement ×',
-  secondsAtThisSpeed: 'secondes à cette vitesse',
   cancel: 'Annuler',
   starting: 'Démarrage…',
   beginCycle: 'Démarrer le cycle',

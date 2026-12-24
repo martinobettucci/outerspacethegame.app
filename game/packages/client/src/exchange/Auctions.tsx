@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1–§6 | docs/DESIGN_GUIDE.md §6, §11, §18 | docs/DESIGN_SYSTEM.md §6–§9 | docs/DESIGN_SYSTEM_APP.md §5, §5.1, §7–§9, §14 | docs/MANUAL_PLAN.md §5–§6 */
 import { useState } from 'react';
@@ -28,7 +29,7 @@ function custody({exchangeText: t}: ReturnType<typeof usePortText>, lot: Exchang
 }
 
 function ListingForm({ lot }: { lot: ExchangeAsset }) {
-  const messages=usePortText(); const {exchangeText: t, wallDuration, number}=messages;
+  const messages=usePortText(); const {exchangeText: t, wallDuration}=messages;
   const { port, local, review, displaySlot, sales } = useDesk();
   const scale = useAppState().me?.timeScale ?? 1;
   const slots = openSlots(messages, local.markets);
@@ -48,7 +49,7 @@ function ListingForm({ lot }: { lot: ExchangeAsset }) {
       [t.format, timed ? t.auction : t.buyNow], [timed ? t.reserve : t.price, <Resource id={resource} amount={reserveT} />],
       [t.bond, <Resource id="fuel_cells" amount={lot.bond} />]];
     if (timed) rows.push([t.duration, `${hours} ${t.gameHours}`],
-      [t.wallTime, `${wallDuration(hours, scale)} · ×${number(scale)}`]);
+      [t.wallTime, wallDuration(hours, scale)]);
     const worldName = lot.kind === 'planet' ? lot.name : undefined;
     review({
       title: t.reviewSale, rows, dangerous: !!worldName, worldName, confirm: t.list,

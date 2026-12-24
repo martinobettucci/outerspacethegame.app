@@ -1,8 +1,10 @@
+/** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
 import { defineCopy } from './bridgeCopy';
 import { t } from '../i18n/en';
+import { fr } from '../i18n/fr';
 
 export const instrument = defineCopy({
   access: { en: 'Bridge settings', fr: 'Réglages de passerelle' },
@@ -61,15 +63,5 @@ export const bridgeNav = {
 };
 export const clockWords = {
   en: t.simulationClock,
-  fr: {
-    title: 'Horloge de simulation',
-    close: 'Fermer l’horloge de simulation',
-    description:
-      'Les voyages, la production et le ravitaillement se poursuivent en votre absence. Voici les durées réelles correspondantes.',
-    hour: 'Une heure de jeu',
-    day: 'Un jour de jeu',
-    week: 'Une semaine de jeu',
-    exception:
-      'L’ancienneté du compte, l’expiration de la session et les limites de messagerie suivent le temps réel à toutes les vitesses.',
-  },
+  fr: fr.simulationClock,
 };

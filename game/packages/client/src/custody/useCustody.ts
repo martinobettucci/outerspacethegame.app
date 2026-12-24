@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
 /** @spec docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
 /** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
@@ -136,7 +137,7 @@ export const cause = {
     damaged: 'The original hardware is no longer in working order.',
     empty: 'Land the founding crew before using this magazine.',
     listed: 'Withdraw this planet from sale first.',
-    age: 'The registration date controls access. Game speed does not change it.',
+    age: 'Access depends on the number of real days since registration.',
     displayed: 'Take this copy off public display first.',
   },
   fr: {
@@ -151,7 +152,7 @@ export const cause = {
     damaged: 'Le véhicule d’origine ne fonctionne plus.',
     empty: 'Débarquez les premiers colons pour ouvrir cette réserve.',
     listed: 'Retirez cette planète de la vente.',
-    age: 'La date d’inscription détermine l’accès. Accélérer le jeu ne change pas cette date.',
+    age: 'L’accès dépend du nombre de jours réels écoulés depuis l’inscription.',
     displayed: 'Retirez cet exemplaire de la vitrine publique.',
   },
 };

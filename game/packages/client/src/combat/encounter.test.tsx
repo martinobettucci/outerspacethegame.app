@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @verifies docs/BACKLOG.md#O4 | docs/COMBAT.md §2/§3/§4/§7/§8 | docs/OVERHAUL.md §O1 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6/§14 | docs/MANUAL_PLAN.md §6 */
 /** @verifies docs/BACKLOG.md#O4 | docs/COMBAT.md §2/§3/§4/§8 | docs/DESIGN_SYSTEM_APP.md §5/§14 | docs/MANUAL_PLAN.md §6 */
 import * as T from 'three';
@@ -282,10 +283,12 @@ describe('Encounter imagery and report disclosure', () => {
   });
 
   it('keeps real-time planning independent from the display and replay clocks', () => {
-    expect(format.orderTime(1 / 6, 60)).toBe('10 game min · 10 s real time');
-    expect(format.lineTime(36_000, 100)).toBe('1 game h · 36 s real time');
+    expect(format.orderTime(1 / 6, 60)).toBe('10 min in game · 10 s real time');
+    expect(format.lineTime(36_000, 100)).toBe('1 h in game · 36 s real time');
     expect(format.physical(2, 60)).toContain('2 min');
     expect(format.pulse(60)).toContain('1 s');
     expect(format.pulse(600)).toContain('100 ms');
+    expect(format.pulse(600)).toContain('1 min in game');
+    expect(format.physical(2, 60) + format.pulse(600)).not.toMatch(/×|speed/i);
   });
 });

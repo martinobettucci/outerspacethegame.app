@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @verifies docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/MANUAL_PLAN.md §2/§6 | docs/DESIGN_SYSTEM_APP.md §5/§6/§14 */
 import { renderToStaticMarkup as render } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
@@ -42,7 +43,8 @@ describe('Codex · Defense & conquest', () => {
     expect(html).toContain(codexEn.combat.tons(COMBAT.receiptLimitT));
     expect(html).toContain('Expand encounter');
     expect(html).toContain('Replay salvo');
-    expect(html).toContain('real time at the current clock speed');
+    expect(html).toContain('both game time and the real wait');
+    expect(html).not.toMatch(/clock speed|game speed/);
     expect(html).not.toMatch(/Crusader|Orbital refit|@atg|Velix|Battalion|Vanguard/i);
     expect(render(<OrbitalRefit />)).toContain('Orbital refit');
     const slots = VEHICLE_CARGO_CONTAINERS;

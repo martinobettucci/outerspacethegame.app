@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3-2e | docs/BOURSE.md §§1–13 | docs/SCHEMA.md §088 | docs/DAT.md §14.32 | docs/DESIGN_SYSTEM_APP.md §14.53 | docs/MANUAL_PLAN.md §10.31 */
 /** @spec docs/BACKLOG.md#O3-2 | O3.2d | docs/BOURSE.md §§1–6, 9 | docs/BROADCAST.md §7 | docs/DESIGN_SYSTEM_APP.md §§8, 14.21 | docs/MANUAL_PLAN.md §§2, 5 */
@@ -60,7 +61,7 @@ export function BourseChannel({ lang, viewer, presets, sound, close, guide }: Pr
         </div>
       </div>
       {reading.state === 'ready' && <div className="b4-sync" title={t.asOf}>
-        <strong><i aria-hidden />{reading.refreshing ? t.update : t.live} · {t.gameTime} ×{reading.data.timeScale}</strong>
+        <strong><i aria-hidden />{reading.refreshing ? t.update : t.live}</strong>
         <time dateTime={reading.data.serverNow}>{formats(lang).date(reading.data.serverNow)}</time>
       </div>}
       <div className="b4-vents" aria-hidden>

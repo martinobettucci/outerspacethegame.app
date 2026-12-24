@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 import { problemText } from '../i18n/problems';
@@ -15,7 +16,8 @@ import { useLanguage } from '../i18n/session';
 import { resourceName as material, type Language } from '../i18n/terms';
 import { exchangeText, type PortCopy } from './en';
 import { marketFr } from './fr';
-import { packAfter, duration } from './desk';
+import { asReal, remainingPair, span } from '../hooks/durations';
+import { packAfter } from './desk';
 
 /** The port assigns numbered sites. Never reinterpret a captain's own ship or world names. */
 export function localSites(board: ExchangeBoard | undefined, t: PortCopy): ExchangeBoard | undefined {
@@ -68,8 +70,12 @@ function portText(lang: Language, t: PortCopy) {
     return ('name' in parcel && parcel.name) || pretty(parcel.key);
   }
   const wallDuration = (hours: number, scale: number) =>
-    duration(exchangeDeadline(0, hours, scale > 0 ? scale : 1), t.ended);
-  const timeLeft = (end: string, nowMs: number) => duration(Date.parse(end) - nowMs, t.ended);
+    span(exchangeDeadline(0, hours, scale > 0 ? scale : 1), lang);
+  const timeLeft = (end: string, nowMs: number, basis: number | null) => {
+    const ms = Date.parse(end) - nowMs;
+    if (ms <= 0) return t.ended;
+    return basis == null ? asReal(ms, lang) : remainingPair(ms, basis, lang);
+  };
   function cargoProblem(ship: ExchangeShip | undefined, give?: ExchangeParcel, get?: ExchangeParcel) {
     if (!ship?.capacity) return t.chooseShip;
     if (give?.kind === 'resource' && (ship.cargo[give.key as ResourceId] ?? 0) < give.tons) return t.poor;

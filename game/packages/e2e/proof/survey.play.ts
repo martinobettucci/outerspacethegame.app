@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
+/** @verifies docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @verifies docs/BACKLOG.md#O6-20 | docs/OVERHAUL.md §O6.20 | docs/GAME_BOOK.md §9/14/19 | docs/FLIGHT.md §1–12 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
 /** @spec docs/BACKLOG.md#O6-20 | docs/OVERHAUL.md §O6.20 | docs/GAME_BOOK.md §9/14/19 | docs/FLIGHT.md §1–12 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–O6.3 | docs/DAT.md §14 */
@@ -181,7 +183,8 @@ test('Raise a pad, inspect the probes, scoop and rendezvous to refuel a hauler',
   await wait(600);
   const rateText = await page.getByRole('region', { name: 'Fuel', exact: true }).innerText();
   const rate = Number(rateText.match(/-([\d.]+) u\/day/)?.[1]);
-  const speed = Number((await page.locator('.sim-clock').innerText()).split('×')[1]);
+  // Use the lab's own time basis for the expected drain. The bridge never prints it.
+  const speed = Number(process.env.TIME_SCALE ?? 1);
   expect(speed).toBeGreaterThan(0);
   expect(rate).toBe(0.2);
   const drainPerMs = (rate * speed) / 86_400_000;

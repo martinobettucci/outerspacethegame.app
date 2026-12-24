@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @verifies docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
@@ -259,7 +260,7 @@ describe('SealClocks rendering', () => {
     expect(html).toContain('12 h 00 min');
     expect(html).toContain('36 h 00 min');
     expect(html).toContain('36 min 00 s');
-    expect(html).toContain('×60');
+    expect(html).not.toMatch(/×60|Requested scale|seal-clock-scale/);
     expect(html).toContain('No mint recorded.');
     expect(html).toContain('Not set');
     expect(html).not.toContain('<time');
@@ -310,7 +311,7 @@ describe('SealClocks rendering', () => {
 
   it('gives no estimate for a scale out of range', () => {
     const html = render({ scale: 100_001 });
-    expect(html).toContain('out of range');
+    expect(html).not.toMatch(/out of range|Requested scale|×100/);
     expect(html).toContain('Unavailable');
   });
 

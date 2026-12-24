@@ -1,5 +1,8 @@
+/** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
+/** @verifies docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @verifies docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
+import { assertPublicTime } from '../../client/src/i18n/timeDisplayAudit';
 import { test, expect, type Page, type Locator } from '@playwright/test';
 import { button, key, shot, enter, aboard } from './channelSteps';
 import { collectClipping } from '../tests/clipping';
@@ -79,6 +82,10 @@ test('Keep the port owner in English and the visiting trader in French after a s
     await expect(button(d(guest), 'Confirmer l’échange')).toBeVisible();
     await expect(d(guest)).toContainText(/Marché \d+ · Emplacement 1/);
     await expect(d(guest)).not.toContainText(/Market \d+/);
+    await assertPublicTime(guest.locator('body'), {
+      lang: 'fr',
+      forbiddenRate: Number(process.env.TIME_SCALE ?? 1),
+    });
     await shot(guest, proof, 'fr-signature');
     await refresh(host, port(host, 'Port and vessel'), 'Refresh exchange');
     await button(host, 'Terms').first().click();

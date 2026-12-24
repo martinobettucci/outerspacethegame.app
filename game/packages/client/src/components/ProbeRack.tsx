@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §13 | docs/DESIGN_GUIDE.md §8.1 | docs/GAME_BOOK.md §12 | docs/MANUAL_PLAN.md §4 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–8 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
@@ -90,7 +91,8 @@ export function ProbeRack({
   ships: ShipView[];
   send: (id: string) => void;
 }) {
-  const legends = fleetLabels[usePanelLanguage()];
+  const lang = usePanelLanguage();
+  const legends = fleetLabels[lang];
   const t = useText();
   const [planet, setPlanet] = useState<PlanetDetail>();
   const [reload, setReload] = useState(0);
@@ -194,7 +196,7 @@ export function ProbeRack({
               </span>
             ))}
           </div>
-          {!!quota.nextAt && <OperationTimer label="Next pad slot" completesAt={quota.nextAt} />}
+          {!!quota.nextAt && <OperationTimer label={lang === 'fr' ? 'Prochaine place sur la plateforme' : 'Next pad slot'} completesAt={quota.nextAt} />}
           <button
             className="chart-key"
             type="button"

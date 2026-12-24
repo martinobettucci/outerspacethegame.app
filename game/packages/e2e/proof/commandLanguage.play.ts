@@ -1,5 +1,8 @@
+/** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
+/** @verifies docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @verifies docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
+import { assertPublicTime } from '../../client/src/i18n/timeDisplayAudit';
 import { test, expect } from '@playwright/test';
 import { button, key, shot } from './channelSteps';
 import { collectClipping } from '../tests/clipping';
@@ -65,6 +68,13 @@ test('The same protected ship returns the actionable boarding reason across lang
     const dialog = page.getByRole('dialog', { name: victim, exact: true });
     await expect(dialog).toBeVisible();
     await expect(dialog).toContainText(fr ? '0,5 pc' : '0.5 pc');
+    const basis = Number(process.env.TIME_SCALE ?? 1);
+    await assertPublicTime(page.locator('body'), { lang, forbiddenRate: basis });
+    await expect(dialog).toContainText(fr ? '2 heures de jeu' : '2 game hours');
+    if (basis === 1 || basis === 3600) {
+      const wait = basis === 1 ? '2 h' : '2 s';
+      await expect(dialog).toContainText((fr ? 'Durée réelle de ' : 'Real time is ') + wait + '.');
+    }
     await expect(defense).toContainText(
       fr ? /\d+,\d\s*\/\s*\d+,\d\s*pc/i : /\d+\.\d\s*\/\s*\d+\.\d\s*pc/i,
     );

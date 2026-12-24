@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /* @spec docs/BACKLOG.md#O6-27 | docs/BACKLOG.md §P2 “Fungible storage” and “Efficiency engine” | docs/DESIGN_GUIDE.md §3.3b/§3.4 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §5/§8/§14.3 | docs/MANUAL_PLAN.md §5/§6 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 /* @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P2 “Stats planète”/“Building catalog”; docs/DESIGN_SYSTEM_APP.md §5–§8. */
@@ -438,15 +439,26 @@
   white-space: nowrap;
 }
 
+.ls-operation-timer__game {
+  color:var(--light-blue, #b6e0e6);
+  font-size: .94em;
+  font-weight: 500;
+}
 .ls-operation-timer__value {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:baseline;
+  gap:2px 10px;
+  min-width:0;
   color: var(--text-primary);
   font-family: var(--font-mono);
   font-size: 14px;
   font-variant-numeric: tabular-nums;
   font-weight: 600;
-  letter-spacing: 0.045em;
+  letter-spacing: 0.01em;
   line-height: 1.2;
-  white-space: nowrap;
+  overflow-wrap:anywhere;
+  white-space: normal;
 }
 
 .ls-operation-timer[data-state='finalizing'] .ls-operation-timer__value {

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 
@@ -346,11 +347,7 @@ html[data-picture="crt"] .ls-auth__ambience::before {
   position:fixed;inset:0;display:grid;place-items:start end;padding:78px 2vw;
   z-index:90;background:#0307118a;backdrop-filter:blur(3px);
 }
-.sim-clock-panel {width:min(390px,96vw);padding:21px 24px;color:#dfe9f3;background:linear-gradient(145deg,#172e3b,#09121e 76%);border:1px solid #649191;border-radius:8px;box-shadow:0 14px 60px #000b}
+.sim-clock-panel {width:min(406px,96vw);max-height:92dvh;overflow:auto;padding:21px 24px;color:#dfe9f3;background:linear-gradient(145deg,#172e3b,#09121e 76%);border:1px solid #649191;border-radius:8px;box-shadow:0 14px 60px #000b}
 .sim-clock-panel header {display:flex;align-items:center;gap:11px;color:var(--ls-cyan)}
 .sim-clock-panel h2 {margin:0 auto 0 0;font:600 16px Orbitron,sans-serif}
 .sim-clock-panel p {margin:16px 0 0;font:400 14px/1.53 Inter,sans-serif;color:var(--ls-muted)}
-.sim-clock-panel dl {margin:16px 0;border-block:1px solid #95c2cf50}
-.sim-clock-panel dl div {display:flex;justify-content:space-between;padding:11px 1px;font:500 14px Inter,sans-serif}
-.sim-clock-panel dd {margin:0;font:500 14px 'JetBrains Mono',monospace;color:var(--ls-gold-bright)}
-.sim-clock-panel dl div+div {border-top:1px solid #6f96a92d}

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
 import { useLanguage as usePanelLanguage } from '../i18n/session';
@@ -8,7 +9,8 @@ import {useReducedMotion} from '../access/useReducedMotion';
 import { useState, useRef, useMemo, useEffect } from 'react';
 import { conditionAt, EMERGENCY_HOURS, type StructureCondition } from '@atg/shared';
 import { panelHealth } from '../scenes/three/panelHealth';
-import { useGameClock, formatWallTime } from '../hooks/useGameClock';
+import { durationPair, remainingPair } from '../hooks/durations';
+import { useGameClock } from '../hooks/useGameClock';
 import { OperationTimer } from './OperationTimer';
 import type { PlanetBuilding } from '../api';
 
@@ -23,19 +25,21 @@ type Props = {
 };
 
 function TimeStrip({ site, scale }: { site: StructureCondition; scale: number }) {
-  const legends = colonyLabels[usePanelLanguage()];
+  const lang = usePanelLanguage();
+  const legends = colonyLabels[lang];
   const { fireMs } = conditionAt(site, useGameClock(), scale);
   if (site.repairDueAt !== null) {
     return (
       <OperationTimer label="Site repair" completesAt={new Date(site.repairDueAt).toISOString()} compact />
     );
   }
-  if (fireMs > 0) return <span data-heat="hot">{legends.fireCoolsIn} {formatWallTime(fireMs)}</span>;
+  if (fireMs > 0) return <span data-heat="hot">{legends.fireCoolsIn} {remainingPair(fireMs, scale, lang)}</span>;
   return <span>{site.hp < site.maxHp ? legends.scorched : 'Intact'}</span>;
 }
 
 export function BuildingCondition({ building, site, scale, ore, blocked, onLocate, onRepair }: Props) {
-  const legends = colonyLabels[usePanelLanguage()];
+  const lang = usePanelLanguage();
+  const legends = colonyLabels[lang];
   const [armed, setArmed] = useState(false);
   const [sending, setSending] = useState(false);
   const cancel = useRef<HTMLButtonElement>(null);
@@ -106,8 +110,7 @@ export function BuildingCondition({ building, site, scale, ore, blocked, onLocat
                   {site.abandoned ? legends.reclaimRepair : legends.repair} · {site.repairOre} {legends.tOre}
                 </span>
                 <span>
-                  {EMERGENCY_HOURS} {legends.gameH}
-                  {scale !== 1 ? ' · ' + formatWallTime((EMERGENCY_HOURS * 3600000) / scale) : ''}
+                  {durationPair(EMERGENCY_HOURS * 3600000, scale, lang)}
                 </span>
               </div>
               {reason && <p role="status">{reason}</p>}

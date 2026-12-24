@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 import type { TextFields } from '../i18n/en';
 import type { combatCopy } from './combatCopy';
@@ -10,7 +11,7 @@ export const combatFr = {
   theater:
     'Rencontre rapproche les deux modèles sélectionnés pour en faciliter l’observation. Lisez la distance en parsecs ou consultez le radar pour connaître leur séparation réelle. Glissez pour déplacer la vue. Maintenez Maj en glissant pour pivoter et incliner. Quand la caméra a le focus, les flèches déplacent la vue. Q et E la font pivoter. Page haut et Page bas règlent l’inclinaison, plus et moins le zoom. Début réinitialise la vue. Agrandir la rencontre ouvre une vue plus large. Échap revient aux instruments.',
   replay:
-    'Dans Rapports, ouvrez une salve et sélectionnez la caméra à côté d’un impact. Revoir la salve montre cet échange, la riposte et les pertes. Un éclair signale un coup enregistré. Consultez le tableau des dégâts pour connaître le résultat exact. Un repère simple figure les cibles inconnues. Suspendre l’animation fige l’image. Les ordres continuent. Les écrans d’ordres et de déploiement indiquent la durée réelle à la vitesse actuelle du jeu.',
+    'Dans Rapports, ouvrez une salve et sélectionnez la caméra à côté d’un impact. Revoir la salve montre cet échange, la riposte et les pertes. Un éclair signale un coup enregistré. Consultez le tableau des dégâts pour connaître le résultat exact. Un repère simple figure les cibles inconnues. Suspendre l’animation fige l’image. Les ordres continuent. Les écrans d’ordres et de déploiement indiquent la durée en jeu et le temps réel correspondant.',
   sight:
     'Un balayage local identifie le visiteur. Une meilleure couverture télescopique révèle son cap, une destination estimée, puis un manifeste avec équipement, cargaison et état de la coque. Au niveau maximal, vous identifiez aussi les collectes stellaires et les rejets de débris. Appelez le vaisseau pour ouvrir une conversation sans tirer.',
   shield:

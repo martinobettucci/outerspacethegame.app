@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O2-22 | docs/FLIGHT.md §19.1 | docs/GAME_BOOK.md §8/22/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/ANIMATION.md §5.2 | docs/DESIGN_SYSTEM_APP.md §14.37 | docs/MANUAL_PLAN.md §10.16 */
 import { useLanguage as usePanelLanguage } from '../i18n/session';
@@ -15,7 +16,8 @@ import {
   winchProgress,
 } from '@atg/shared';
 import { api, type ApiError, type ShipView } from '../api';
-import { formatWallTime, useGameClock } from '../hooks/useGameClock';
+import { remainingPair, useTimeBasis } from '../hooks/durations';
+import { useGameClock } from '../hooks/useGameClock';
 import { paintAssay } from '../scenes/three/assay';
 import { Analog, Indicator } from './Hardware';
 import { Display } from './RecoveryWatch';
@@ -54,7 +56,9 @@ function mass(t: number) {
 }
 
 export function NoxStation({ ship: s, refresh, notice, bodies }: Props) {
-  const legends = colonyLabels[usePanelLanguage()];
+  const lang = usePanelLanguage();
+  const basis = useTimeBasis();
+  const legends = colonyLabels[lang];
   const { kg, blocked, rate } = winchOptions(s);
   const [desired, set] = useState(Math.min(kg, NOX_PULL_T * 1000));
   const [pending, setPending] = useState(false);
@@ -159,7 +163,7 @@ export function NoxStation({ ship: s, refresh, notice, bodies }: Props) {
               <span>
                 {follow
                   ? legends.settlingPull
-                  : `${legends.nextPullIn} ` + formatWallTime(work.due - now) + ` ${legends.wallTime}`}
+                  : `${legends.nextPullIn} ` + remainingPair(work.due - now, basis, lang)}
               </span>
               <progress max={1} value={winchProgress(work, now)} aria-label={legends.currentPull} />
             </div>

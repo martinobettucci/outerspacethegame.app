@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3-2 | O3.2d | docs/BOURSE.md §§1–6, 9 | docs/BROADCAST.md §7 | docs/DESIGN_SYSTEM_APP.md §§8, 14.21 | docs/MANUAL_PLAN.md §§2, 5 */
@@ -206,7 +207,7 @@ export const codexEn = {
     salvage:
       'Fit a junk collector for loose fragments. Enter the same cell, stop, then use Collect junk in Systems. Check free space and the amount left in the field. The collector has a cooldown.',
     fleetWatch:
-      'On Fleet, enter a short code or combine port:Velix and hull:cargo to narrow the list. Arrow keys move the highlight. Enter opens the matching hull for inspection and Esc resets the filters. Command ship returns to the chart without launching the vessel. A guest sees stock only in warehouses open to trade. Ration gauges express what the current crew would consume aboard, even when shore service is feeding it. Select the information button for actual masses and the first supply to run out. An older hull can have no air reading. The trip gauge keeps the real arrival date separate from the accelerated hours in the game. A due service order still needs a delivery report. The maintenance drones do not repair hull damage.',
+      'On Fleet, enter a short code or combine port:Velix and hull:cargo to narrow the list. Arrow keys move the highlight. Enter opens the matching hull for inspection and Esc resets the filters. Command ship returns to the chart without launching the vessel. A guest sees stock only in warehouses open to trade. Ration gauges express what the current crew would consume aboard, even when shore service is feeding it. Select the information button for actual masses and the first supply to run out. An older hull can have no air reading. The trip gauge keeps the real arrival date separate from the hours of flight in the game. A due service order still needs a delivery report. The maintenance drones do not repair hull damage.',
     callsign:
       'Use the short code on a distress beacon to find the recovered ship in Fleet, even if it shares a name. Inspect its hold, crew and fuel before planning another trip. A recovered ship brings its surviving cargo and supplies. It may have no crew or fuel.',
     endurance:
@@ -276,8 +277,8 @@ export const codexEn = {
   },
   cargo: {
     clock:
-      'Check the clock in the command ribbon before setting out. It translates a game hour, day and week to real time. Construction, flight, life support, combat and production all follow this speed, even when you sign out. Account age, messaging limits and session expiry follow real time.',
-    clockFact: 'Seconds per game day',
+      'Open Durations on the command ribbon to compare an hour, a day or a week of game time with the real wait. Shipyards, flights, life support and combat continue while you are away. Account age, messaging limits and session expiry use real time only.',
+    clockFact: 'A day on board',
     title: 'Cargo & the hold',
     lead: 'Every hull has a hold, and its size is counted in containers — the boxes you see fill up on the ship panel. A hull with no hold carries nothing; a freighter carries the most. The number beside the boxes, used over total, is your whole capacity at a glance.',
     quay: 'At a berth on your own world, choose Open hull. Choose a supply on the shelf, inspect dock stock or pick a cargo box to see the goods, the stock ashore and how much the ship can still take. Move the fader or type a quantity in tonnes. Fit selects the largest possible load. All selects the amount aboard. Use Load or Unload to make the transfer.',

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §13 | docs/DESIGN_GUIDE.md §8.1 | docs/GAME_BOOK.md §12 | docs/MANUAL_PLAN.md §4 */
 import { useLanguage as usePanelLanguage } from '../i18n/session';
@@ -7,7 +8,7 @@ import { createPortal } from 'react-dom';
 import { Anchor, Fuel, Orbit, TriangleAlert } from 'lucide-react';
 import { PROBE, totalFuelUnits } from '@atg/shared';
 import { api, type ApiError, type GalaxyBody, type ShipView } from '../api';
-import { formatWallTime } from '../hooks/useGameClock';
+import { durationPair } from '../hooks/durations';
 import { useText } from '../i18n/language';
 import { useAppState } from '../state';
 import { Analog } from './Hardware';
@@ -38,7 +39,8 @@ function ScoopWarning({
   confirm: () => void;
   busy: boolean;
 }) {
-  const legends = fleetLabels[usePanelLanguage()];
+  const lang = usePanelLanguage();
+  const legends = fleetLabels[lang];
   const focus = useDialogFocus(() => {
     if (!busy) back();
   });
@@ -86,7 +88,8 @@ function ScoopWarning({
 const precise = (n: number) => (n > 0 && n < 0.01 ? n.toPrecision(2) : n.toFixed(2));
 
 export function ProbeService({ ship, fleet, bodies, refresh, feedback }: Props) {
-  const legends = fleetLabels[usePanelLanguage()];
+  const lang = usePanelLanguage();
+  const legends = fleetLabels[lang];
   const label = useText().galaxy;
   const { me } = useAppState();
   const [busy, setBusy] = useState(false);
@@ -103,7 +106,6 @@ export function ProbeService({ ship, fleet, bodies, refresh, feedback }: Props) 
   const valid = !!plan && Number.isFinite(units) && units > 0 && units <= plan.limit + 1e-9;
   const atRest = ['hovering', 'idle'].includes(ship.status);
   const gameHours = units / PROBE.transferUPerHour;
-  const real = (gameHours * 3_600_000) / (me?.timeScale ?? 1);
   const room = Math.max(0, PROBE.tankU - totalFuelUnits(ship.fuel));
   const step = plan && plan.limit < 1 ? 0.001 : 0.01;
   const maximum = plan ? Math.floor(plan.limit * 1e6) / 1e6 : 0;
@@ -154,7 +156,7 @@ export function ProbeService({ ship, fleet, bodies, refresh, feedback }: Props) 
           {receiving ? identity(receiving) : legends.receivingShip} · {precise(line.unitsPlanned)} u{' '}
           {line.fuelType}
         </span>
-        {line.endsAt && <OperationTimer label="Release" completesAt={line.endsAt} />}
+        {line.endsAt && <OperationTimer label={lang === 'fr' ? 'Mise à disposition' : 'Release'} completesAt={line.endsAt} />}
         <button className="chart-key" type="button" disabled={busy} onClick={() => submit('stop')}>
           {label.anchorCancel}
         </button>
@@ -241,7 +243,7 @@ export function ProbeService({ ship, fleet, bodies, refresh, feedback }: Props) 
                     </div>
                     <div>
                       {PROBE.transferUPerHour} u / h{' '}
-                      <b>{valid ? precise(gameHours) + ' h · ' + formatWallTime(real) + ` ${legends.real}` : '—'}</b>
+                      <b>{valid ? durationPair(gameHours * 3_600_000, me?.timeScale ?? null, lang) : '—'}</b>
                     </div>
                   </div>
                   {maximum <= 0 ? (

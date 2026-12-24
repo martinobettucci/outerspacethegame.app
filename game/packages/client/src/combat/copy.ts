@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/DESIGN_GUIDE.md §6/§9.2/§10 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6/§14 | docs/MANUAL_PLAN.md §6 */
@@ -17,7 +18,7 @@ import {
   type UnitKey,
   type UnitState,
 } from '@atg/shared';
-import { formatWallTime } from '../hooks/useGameClock';
+import { durationPair, remainingPair, span } from '../hooks/durations';
 
 export const groundPolicies: readonly GroundPosture[] = ['hold', 'respond', 'unknown', 'all'];
 
@@ -721,19 +722,19 @@ function messages(french: boolean) {
       french ? `${unitNames[kind]} · N${n}` : `${unitNames[kind]} · L${n}`,
     additional: (n: number) => `+${n}`,
     lineTime: (ms: number, scale: number): string =>
-      french
-        ? `${format.hours((ms * scale) / 3_600_000)} · ${formatWallTime(ms)} en temps réel`
-        : `${format.hours((ms * scale) / 3_600_000)} · ${formatWallTime(ms)} real time`,
+      remainingPair(ms, scale, french ? 'fr' : 'en'),
     orderTime: (hours: number, scale: number): string =>
-      format.lineTime(Math.max(1, Math.round((hours * 3_600_000) / scale)), scale),
+      durationPair(hours * 3_600_000, scale, french ? 'fr' : 'en'),
     physical: (hours: number, scale: number): string =>
       french
-        ? `À ×${scale}, durée réelle de ${formatWallTime(Math.max(1, Math.round((hours * 3_600_000) / scale)))}.`
-        : `Real time at ×${scale} is ${formatWallTime(Math.max(1, Math.round((hours * 3_600_000) / scale)))}.`,
-    pulse: (scale: number): string =>
-      french
-        ? `Une salve toutes les ${formatWallTime(Math.max(1, Math.round((COMBAT.roundSeconds * 1000) / scale)))} à ×${scale}.`
-        : `A salvo every ${formatWallTime(Math.max(1, Math.round((COMBAT.roundSeconds * 1000) / scale)))} at ×${scale}.`,
+        ? `Durée réelle de ${span((hours * 3_600_000) / scale, 'fr')}.`
+        : `Real time is ${span((hours * 3_600_000) / scale, 'en')}.`,
+    pulse: (scale: number): string => {
+      const ms = COMBAT.roundSeconds * 1000;
+      return french
+        ? `Une salve toutes les ${span(ms, 'fr')} en jeu, soit ${span(ms / scale, 'fr')} en temps réel.`
+        : `A salvo every ${span(ms, 'en')} in game, or ${span(ms / scale, 'en')} in real time.`;
+    },
     titleCase: (value: string) =>
       french
         ? titleTerm('fr', value)

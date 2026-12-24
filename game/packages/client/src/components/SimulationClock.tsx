@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–3 | docs/DAT.md §14 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §1/§19 */
 import { Timer, X } from 'lucide-react';
@@ -5,14 +6,12 @@ import { useState } from 'react';
 import { GAME_DAY_SECONDS } from '@atg/shared';
 import { clockWords } from '../access/instrument';
 import type { Lang } from '../access/bridgeCopy';
-import { formatWallTime } from '../hooks/useGameClock';
+import { DurationFace } from './DurationFace';
 import { useDialogFocus } from './useDialogFocus';
 
 function ClockPanel({ speed, lang, onClose }: { speed: number; lang: Lang; onClose: () => void }) {
   const labels = clockWords[lang];
   const panel = useDialogFocus(onClose);
-  const wall = (ms: number) =>
-    lang === 'fr' ? formatWallTime(ms).replace(/ d\b/, ' j') : formatWallTime(ms);
   const day = (GAME_DAY_SECONDS * 1000) / speed;
   return (
     <div
@@ -31,27 +30,14 @@ function ClockPanel({ speed, lang, onClose }: { speed: number; lang: Lang; onClo
         <header>
           <Timer size={22} aria-hidden="true" />
           <h2 id="sim-title">
-            {labels.title} ×{speed}
+            {labels.title}
           </h2>
           <button type="button" aria-label={labels.close} onClick={onClose}>
             <X size={18} />
           </button>
         </header>
         <p>{labels.description}</p>
-        <dl>
-          <div>
-            <dt>{labels.hour}</dt>
-            <dd>{wall(day / 24)}</dd>
-          </div>
-          <div>
-            <dt>{labels.day}</dt>
-            <dd>{wall(day)}</dd>
-          </div>
-          <div>
-            <dt>{labels.week}</dt>
-            <dd>{wall(day * 7)}</dd>
-          </div>
-        </dl>
+        <DurationFace lang={lang} realMs={[day / 24, day, day * 7]} />
         <p>{labels.exception}</p>
       </div>
     </div>
@@ -68,12 +54,12 @@ export function SimulationClock({ speed, lang = 'en' }: { speed: number; lang?: 
         type="button"
         className="sim-clock"
         aria-haspopup="dialog"
-        aria-label={`${labels.title} ×${speed}`}
+        aria-label={labels.title}
         aria-expanded={open}
         title={labels.title}
         onClick={() => setOpen(true)}
       >
-        <Timer size={16} aria-hidden="true" />×{speed}
+        <Timer size={16} aria-hidden="true" />{labels.short}
       </button>
       {open && <ClockPanel lang={lang} speed={speed} onClose={() => setOpen(false)} />}
     </>

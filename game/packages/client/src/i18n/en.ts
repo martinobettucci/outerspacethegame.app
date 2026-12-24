@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O6-27 | docs/BACKLOG.md §P2 “Fungible storage” and “Efficiency engine” | docs/DESIGN_GUIDE.md §3.3b/§3.4 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §5/§8/§14.3 | docs/MANUAL_PLAN.md §5/§6 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §13 | docs/DESIGN_GUIDE.md §8.1 | docs/GAME_BOOK.md §12 | docs/MANUAL_PLAN.md §4 */
@@ -12,13 +13,14 @@ export const t = {
   appName: 'ATG — Across The Galaxies',
   tagline: 'Explore, harvest and conquer: fuel your ambitions.',
   simulationClock: {
-    title: 'Simulation clock',
-    close: 'Close simulation clock',
-    description: 'Travel, production and supplies keep running while you are away. Here is how long each interval takes in real time.',
+    title: 'Durations',
+    short: 'Time',
+    close: 'Close durations',
+    description: 'Ships keep moving, factories keep running and crews use supplies even while you are away.',
     hour: 'One game hour',
     day: 'One game day',
     week: 'One game week',
-    exception: 'Account age, session expiry and messaging limits follow real time at every speed.',
+    exception: 'Account age, session expiry and messaging limits use real time only.',
   },
   status: {
     checkingServer: 'Contacting the game server…',
