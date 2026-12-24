@@ -126,6 +126,9 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O5-6a"></a>
 - [x] O5.6a · Single-use physical building designs. GAME_BOOK §§9/16/18, DESIGN_GUIDE §14, OPTIONAL_SERVICES §6, DAT §14.20, DESIGN_SYSTEM_APP §14.41 and MANUAL_PLAN §10.20. Verify printing, an actual shipment and sale, research, preservation of identity and permanent knowledge.
 
+<a id="O5-6b"></a>
+- [~] O5.6b · Persistence for local custody. GAME_BOOK §16, DESIGN_GUIDE §14, OPTIONAL_SERVICES §§3–4,7, SCHEMA §082, DAT §14.21. Demonstrate the two clocks, record history, strict inputs, exact subject selection, incident detection, held timers, competing intentions and rollback in a development database.
+
 ## P0 — Préproduction
 
 ### P0.1 Design canon

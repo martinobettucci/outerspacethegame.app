@@ -971,3 +971,40 @@ item under the same world lock and transaction as insertion of the
 unique knowledge row. Deduct no fungibles on redemption. Receipt
 replay cannot consume another item. Availability in a view is an
 estimate until the command. No new SQL representation is required.
+
+### 14.21. Local receipt persistence
+
+O5.6b. SCHEMA §082, OPTIONAL_SERVICES §§3–4 and 7. Keep custody
+commands in a caller-owned PostgreSQL transaction under the ordinary
+simulation, account, body and subject locks as appropriate. Scope
+idempotency by issuer and intent and compare the universe, kind,
+host and subject. A retry of an identical intent retrieves the
+existing record, including its terminal state. An incompatible
+intent cannot reopen a record. Transition the current row by revision
+and phase, append the outcome in the same transaction, and recheck
+physical entitlement at each admission and settlement. A failed
+command must roll back both projections. Do not trust a receipt
+supplied by the client.
+
+Use synchronized integer milliseconds. Carry the server-projected
+due instant through the simulation queue. Use integer arithmetic
+on real deadlines and add the real-time restriction to the exact
+seal instant. Present a pending countdown as pending until server
+settlement arrives. History is private, paged and read consistently
+with the timeline. Protect it against stale pages and repeated
+writes. Resolve hazards only against matching subjects and hosts,
+lock in stable order and return no private incident information
+outside the simulation. The outer caller owns all state changes and
+must apply the corresponding physical outcome atomically.
+
+Move only explicitly selected future local jobs between live and
+paused storage. Lock the owner and its receipt first. Use SQL time
+arithmetic to preserve the original due instants, ordered event
+ids, arguments and creation times. Exclude every event at or before
+the stopping point. Settle due work before freezing a world. No new
+id may be issued on reactivation. World-bound payload timestamps
+must be restored by their owning domain at the same time. Abandon
+the paused set on terminal destruction. Verify ordered recovery,
+rollback, concurrent intent admission, stale revisions, identity
+across phases, scope checks, zero damage and the two time domains
+against the actual development database.

@@ -253,3 +253,60 @@ permanent tech node in a warehouse.
   printed plan and enough cargo only for placement. A separate
   controls-only sale must deliver the corresponding physical design.
   Keep receipts local. No on-chain transaction or real payment.
+
+## 7. Local custody workflow
+
+### 7.1. Records, scheduling and privacy
+
+O5.6b. Apply §§1,3–4 in the same explicitly enabled local universe
+as the charter counter. The service records one physical subject
+and one original actor. A player may only see the content and
+history of their own receipts. A receipt can retain the original
+name of its subject. Never consult another player's live inventory
+to enrich that history. Do not send event payloads, other players'
+stocks, hidden positions or intended fleet orders to a browser.
+
+Record the original subject type, identity and physical host,
+order, game deadline and a monotonically increasing revision.
+An owner intent may be retried only for the same subject and
+host. Keep one current receipt per subject across all active
+phases. Check overlapping physical contents separately. The holder
+who made the order keeps their private receipt after a loss,
+release or transfer. The world, hull, unit, character or object
+keeps its existing identity. The receipt is never an inventory
+object and possession of a receipt alone cannot establish title.
+
+Start in packing. On an eligible subject at its due instant,
+seal it at that timestamp even if catch-up runs later. The order
+uses 48 game hours on the global clock. Record first eligibility for
+an alternate recipient exactly 60 real days after the seal.
+Repairs, time to print, orbital travel and the packing interval
+use the simulation clock. Account age and the initial exclusive
+right to reclaim a holding stay in real time. Expose both dates.
+Never unlock on a countdown alone. A first owner may recover a
+valid sealed subject immediately. A release to an eligible second
+player after the lock is also local and in place. Ownership of
+a planet still takes precedence over any private receipt.
+
+An actual damaging hit interrupts packing. Treat loss, destruction
+and hostile transfer as terminal events. A harmless approach, a
+blocked shot and the ban on a later recipient do not interrupt
+packing. A recorded action that has ended cannot fire again.
+Keep an ordered list of revisions with their effective times and
+disposition. Each active subject and each possible command that
+moves it must agree on this one history. Restoration resumes from
+where the object stopped. No catch-up on frozen production,
+population or consumption. World work that was specifically paused
+resumes with its own remaining duration. New orders, attackers
+and events outside the record remain in the active universe.
+
+### 7.2. Delivery sequence
+
+O5.6b establishes durable receipts, clocks, history, incident
+selection, strict input shapes and storage for paused jobs. It
+does not publish any command. The first usable command must
+include all applicable physical checks and controls. Subsequent
+units cover individual items and plans, mobile assets and crew,
+then planetary work, hazard interactions and conquest. Rehearse
+all of them locally with no outside connection. Retain the
+existing simulated title counter and fleet workflows.

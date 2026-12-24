@@ -74,6 +74,7 @@ aucun service déployé, aucun secret provisionné. Le site Jekyll historique
 | 79 | `079_economic_observations.sql` | Journaliser les observations économiques à leur instant effectif | 078 | Restaurer ensemble les observations, les mesures en cours et leurs opérations sources |
 | 80 | `080_nox_work.sql` | Suivre la récolte de Nox en orbite sur une coque existante | 079 | Restaurer ensemble les coques, les dépôts et les événements |
 | 81 | `081_world_charters.sql` | Lier les dossiers locaux à leur délivrance et à la première installation | 080 | Restaurer titres, mondes, gisements, occupants et observations ensemble |
+| 82 | `082_local_custody.sql` | Lier les reçus de garde locaux à leur historique et aux travaux suspendus | 081 | Restaurer ensemble les biens, les reçus, les journaux, les travaux et la file de simulation |
 
 **Lot O3–O4 vérifié sur base de développement vierge.** Les numéros réservés entre les groupes ne
 désignent pas des migrations manquantes. Appliquer le lot complet sur une

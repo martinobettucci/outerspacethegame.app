@@ -528,3 +528,32 @@ The ordinary bodies table is authoritative after delivery. A body
 can identify its paid origin and whether first occupation has yet
 to occur. No historical planet starts with either marker. Deed
 history does not cascade a second world into existence.
+
+### 082 — Physical custody receipts and paused jobs
+
+O5.6b, OPTIONAL_SERVICES §7 and DAT §14.21. custody_receipts stores
+the immutable original owner, universe, intent, kind, subject and
+physical host UUIDs, a short label, current phase and positive or
+zero revision. The original host and subject are historical values.
+Destruction may remove their live representations. Keep the receipt
+and its history independent of that removal. Use bigint epoch
+milliseconds for order, due, sealing, earliest non-minter delivery
+and final disposition. Record any recipient and reason as appropriate.
+Require the packing deadline to follow admission. The earliest
+alternate recipient date is exactly 60 real days after sealing.
+A partial uniqueness constraint limits simultaneous receipts to one
+per subject. Usable types are world, ship, unit, npc, article and
+card. A ship treated as a vehicle is still the same ship.
+
+custody_events is a journal by receipt and revision. Duplicate
+revisions are invalid. At creation, record revision zero. A sealed
+or interrupted receipt has at least one later revision. Release,
+loss, interruption and conquest are terminal. Reconcile this table
+against the current state from a consistent snapshot.
+
+custody_paused keeps the original event id, creation time, due
+time, kind, payload, receipt and stopping time. Its rows never
+participate in normal processing. Move rows atomically. Restore
+the event queue, held jobs, physical subjects, receipts and
+journal together. Start with empty tables. No pre-existing order
+or expired entitlement becomes active during migration.

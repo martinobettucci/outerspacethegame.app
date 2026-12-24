@@ -7162,3 +7162,23 @@ Main JS is 868.54 kB gzip and still triggers the bundle warning.
 A third complete voyage to Drarur passed in 3.5 minutes at ×3600
 after the framing correction, including the selected mine in view,
 the shortfall distinct from the copy and the confirmation by name.
+
+### O5.6b · Local custody storage before physical commands
+
+Read GAME_BOOK §16, DESIGN_GUIDE §14, OPTIONAL_SERVICES and the
+existing inventory, clock and physical hazard paths. Plan production
+makes each portable design a distinct entity. A world still owns its
+research and cannot be sold out from under a frozen subject. Use one
+historical owner and a typed reference to a real subject for the
+receipt. Preserve the subject location but do not require a live
+foreign key to an object that can be destroyed. The ordinary owner,
+local asset, defense and delivery checks will remain authoritative.
+
+Split development into a tested foundation, the first usable local
+objects, vehicle and crew restrictions, and planetary suspension.
+Do not enable a placeholder route. Use an atomic move of scheduled
+jobs into paused storage so the existing queue cannot settle a held
+event and the existing action projections cannot read a phantom job.
+Combat and galactic events stay live. A development-only migration,
+inventory of durable constraints and database proofs are due before
+activation. No external transaction, chain or payment is involved.
