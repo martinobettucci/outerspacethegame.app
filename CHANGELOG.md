@@ -2,6 +2,8 @@
 
 ## [Non publié]
 
+- **Flottes** · Un départ garde la limite de carburant acceptée pour chaque vaisseau, même si la planète produit davantage entre-temps. En vengeance, la disparition de la cible choisie ne redirige plus l’attaque sur une autre coque du même camp.
+
 - **Radar de poursuite** · L’écran des flottes indique quel vaisseau
   suit l’agresseur, combien de parsecs le séparent du bord de détection
   et si une planète le voit aussi. La chasse peut s’arrêter tandis que

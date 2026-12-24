@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-34 | docs/COMBAT.md §19 | docs/FLIGHT.md §26 | docs/DAT.md §14.42 | docs/MANUAL_PLAN.md §10.42 */
 /** @spec docs/BACKLOG.md#O4-6 | docs/COMBAT.md §16 | docs/SCHEMA.md §093 | docs/DAT.md §14.39 | docs/DESIGN_SYSTEM_APP.md §14.63 | docs/MANUAL_PLAN.md §10.40 */
 /** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
 /** @spec docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
@@ -6,6 +7,7 @@ import type pg from 'pg';
 import {
   combatDistance,
   samePosition,
+  withinFlightReview,
   FLEET_REVIEW_MS,
   limitingReserve,
   totalFuelUnits,
@@ -129,6 +131,7 @@ export async function assessFlight(
   when: number,
   { fleet, rally, ships }: Awaited<ReturnType<typeof lockedWing>>,
   continuing = false,
+  approved?: DeparturePlan,
 ): Promise<FlightReview> {
   const scale = config.TIME_SCALE;
   if (!ships.length) throw new CommandError('not_found', notices.fleetMissing);
@@ -214,6 +217,7 @@ export async function assessFlight(
   const arrivals = instant
     ? when
     : crossingTime(when + gameDaysToRealMs(distance / speed, scale), when).getTime();
+  const caps = approved && new Map(approved.charges.map((r) => [r.id, r.loaded]));
   const charges = [];
   for (const r of runs) {
     // Reserve every later hull's minimum before this one takes surplus.
@@ -222,7 +226,11 @@ export async function assessFlight(
     if (bank) {
       bank.committed = Math.max(0, bank.committed - r.need);
       r.hold = { resource: 'fuel_' + r.fuelType, floor: bank.committed };
-      loaded = Math.min(r.tank - r.available, Math.max(0, bank.available - bank.committed));
+      loaded = Math.min(
+        caps?.get(r.id) ?? Infinity,
+        r.tank - r.available,
+        Math.max(0, bank.available - bank.committed),
+      );
       bank.available -= loaded;
     }
     if (loaded + 1e-9 < r.need)
@@ -313,35 +321,24 @@ export async function releaseReview(
   const {
     rows: [saved],
   } = await c.query(
-    `DELETE FROM fleet_reviews WHERE owner_id=$1 AND token=$2
-  AND draft=$3::jsonb AND approved_at<=$4 AND expires_at>$4 RETURNING comparison`,
+    `SELECT comparison FROM fleet_reviews WHERE owner_id=$1 AND token=$2
+  AND draft=$3::jsonb AND approved_at<=$4 AND expires_at>$4`,
     [player, stamp, JSON.stringify(draft), new Date(when)],
   );
   const refuse = () => new CommandError('not_available', notices.fleetCheck);
   if (!saved) throw refuse();
   const old = saved.comparison as DeparturePlan;
-  const run = await assessFlight(c, player, draft, when, await lockedWing(c, player, draft, when, old.to));
-  const { plan } = run;
-  if (
-    plan.instant !== old.instant ||
-    plan.speed !== old.speed ||
-    plan.camp !== old.camp ||
-    plan.charges.length !== old.charges.length ||
-    !samePosition(plan.from, old.from) ||
-    !samePosition(plan.to, old.to) ||
-    plan.charges.some((r, i) => {
-      const earlier = old.charges[i]!;
-      return (
-        r.id !== earlier.id ||
-        r.fuelType !== earlier.fuelType ||
-        r.crew !== earlier.crew ||
-        r.speed !== earlier.speed ||
-        r.consumed > earlier.consumed + 1e-8 ||
-        r.loaded > earlier.loaded + 1e-8
-      );
-    })
-  )
-    throw refuse();
+  // Match reviewFlight's lock order. A competing replacement can win
+  // before this point, so consume only the exact original token.
+  const locked = await lockedWing(c, player, draft, when, old.to);
+  const run = await assessFlight(c, player, draft, when, locked, false, old);
+  const consumed = await c.query(
+    `DELETE FROM fleet_reviews WHERE owner_id=$1 AND token=$2
+      AND draft=$3::jsonb AND approved_at<=$4 AND expires_at>$4`,
+    [player, stamp, JSON.stringify(draft), new Date(when)],
+  );
+  if (consumed.rowCount !== 1) throw refuse();
+  if (!withinFlightReview(run.plan, old)) throw refuse();
   return run;
 }
 
@@ -349,12 +346,14 @@ export async function releaseReview(
  * cargo hull never gets free fuel or an extra pilot from a squadron. */
 export async function commitFlights(c: pg.PoolClient, player: string, id: string, run: FlightReview) {
   const { plan, draft, when, destination, reserve, scale } = run;
+  const limit = new Map(plan.charges.map((p) => [p.id, p.loaded]));
   for (const r of run.runs) {
     const wing: WingDeparture = {
       speed: plan.speed,
       shortApproach: draft.goal.kind === 'relief' || draft.goal.kind === 'vengeance',
       reserve,
       checkOnly: false,
+      maxLoad: limit.get(r.id) ?? 0,
     };
     const passage = await dispatchFlight(
       c,
@@ -371,7 +370,7 @@ export async function commitFlights(c: pg.PoolClient, player: string, id: string
       !wing.eventId ||
       passage.arrivesAt.getTime() !== plan.arrivals ||
       Math.abs(passage.fuelBurned - r.consumed) > 1e-8 ||
-      (wing.take ?? 0) > plan.charges.find((p) => p.id === r.id)!.loaded + 1e-8
+      (wing.take ?? 0) > (wing.maxLoad ?? 0) + 1e-8
     )
       throw new CommandError('not_available', notices.fleetCheck);
     const {

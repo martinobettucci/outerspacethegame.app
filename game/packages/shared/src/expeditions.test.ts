@@ -1,6 +1,7 @@
+/** @verifies docs/BACKLOG.md#O2-34 | docs/COMBAT.md §19 | docs/FLIGHT.md §26 | docs/DAT.md §14.42 | docs/MANUAL_PLAN.md §10.42 */
 /** @verifies docs/BACKLOG.md#O4-6 | docs/COMBAT.md §16 | docs/SCHEMA.md §093 | docs/DAT.md §14.39 | docs/DESIGN_SYSTEM_APP.md §14.63 | docs/MANUAL_PLAN.md §10.40 */
 import { describe, expect, it } from 'vitest';
-import { entryWindow } from './expeditions.js';
+import { entryWindow, withinFlightReview, type DeparturePlan } from './expeditions.js';
 describe('Forecast while reviewing a relief order', () => {
   const first = Date.UTC(2026, 11, 24, 17, 15);
   const plan = { firstShot: first, firstRound: 3, intervalMs: 60000, delayMs: 18000 };
@@ -16,5 +17,79 @@ describe('Forecast while reviewing a relief order', () => {
   it('supports a local order or a destination without battle', () => {
     expect(entryWindow({ ...plan, delayMs: 0 }, first)).toEqual({ round: 4, at: first + 60000 });
     expect(entryWindow({ delayMs: 0 }, first)).toBeNull();
+  });
+});
+
+describe('Release within the limits reviewed by the captain', () => {
+  const first = {
+    id: 'a',
+    name: 'A',
+    crew: 2,
+    speed: 14,
+    fuelType: 'fuel',
+    consumed: 2,
+    loaded: 6,
+    remaining: 4,
+    days: null,
+  };
+  const last = { ...first, id: 'b', name: 'B', loaded: 4 };
+  const original: DeparturePlan = {
+    label: 'home',
+    expiresAt: 5000,
+    from: { x: 1, y: 2 },
+    to: { x: 1, y: 10 },
+    distance: 8,
+    speed: 14,
+    delayMs: 1000,
+    arrivals: 1200,
+    charges: [first, last],
+    signature: 'check',
+    instant: false,
+  };
+  it('accepts a later arrival or smaller withdrawal and tolerates only rounding noise', () => {
+    expect(
+      withinFlightReview(
+        { ...original, arrivals: 3500, charges: [{ ...first, loaded: 5, consumed: 2 + 1e-11 }, last] },
+        original,
+      ),
+    ).toBe(true);
+  });
+  it('prevents a shifted draw even if the total and the consumption do not change', () => {
+    expect(
+      withinFlightReview(
+        {
+          ...original,
+          charges: [
+            { ...first, loaded: 5 },
+            { ...last, loaded: 5 },
+          ],
+        },
+        original,
+      ),
+    ).toBe(false);
+  });
+  it('keeps the route, camp, hull identities, resource, cost and crew counts bound', () => {
+    for (const patch of [
+      { instant: true },
+      { speed: 20 },
+      { camp: 'attack' as const },
+      { from: original.to },
+      { to: original.from },
+      { charges: [first] },
+      { charges: [last, first] },
+    ])
+      expect(withinFlightReview({ ...original, ...patch }, original)).toBe(false);
+    for (const patch of [
+      { consumed: 2.00001 },
+      { loaded: NaN },
+      { fuelType: 'cells' },
+      { crew: 1 },
+      { id: 'c' },
+      { speed: 18 },
+    ]) {
+      expect(withinFlightReview({ ...original, charges: [first, { ...last, ...patch }] }, original)).toBe(
+        false,
+      );
+    }
   });
 });

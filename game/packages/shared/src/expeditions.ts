@@ -1,8 +1,10 @@
+/** @spec docs/BACKLOG.md#O2-34 | docs/COMBAT.md §19 | docs/FLIGHT.md §26 | docs/DAT.md §14.42 | docs/MANUAL_PLAN.md §10.42 */
 /** @spec docs/BACKLOG.md#O4-6 | docs/COMBAT.md §16 | docs/SCHEMA.md §093 | docs/DAT.md §14.39 | docs/DESIGN_SYSTEM_APP.md §14.63 | docs/MANUAL_PLAN.md §10.40 */
 /** @spec docs/BACKLOG.md#O2-33 | docs/FLIGHT.md §25 | docs/COMBAT.md §§14–15 | docs/SCHEMA.md §092 | docs/DAT.md §14.38 | docs/DESIGN_SYSTEM_APP.md §14.62 | docs/MANUAL_PLAN.md §10.39 */
 /** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
 /** @spec docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
 import type { CombatSide, CombatWatch, ShipContact } from './combat.js';
+import { samePosition } from './orbitals.js';
 import type { Vec2 } from './types.js';
 
 export interface CommandFleet {
@@ -56,7 +58,7 @@ export interface SortieLog {
 export interface FleetDesk {
   wings: CommandFleet[];
   battles: CombatWatch[];
-  contacts: ShipContact[];
+  contacts: Pick<ShipContact, 'id' | 'name' | 'ownerName' | 'protected' | 'hostile'>[];
   records: ThreatRecord[];
   missions: SortieLog[];
 }
@@ -107,3 +109,31 @@ export type FleetInstruction =
   | { action: 'review'; draft: ExpeditionDraft }
   | { action: 'send'; draft: ExpeditionDraft; signature: string }
   | { action: 'stop'; mission: string };
+
+/** A new estimate may be cheaper and time will pass as the pilot
+ * reads it. Neither price nor automatic loading may rise per vessel,
+ * even when a different vessel now needs less. The database supplies
+ * both snapshots. Admission and signature expiry are checked separately. */
+export function withinFlightReview(plan: DeparturePlan, approved: DeparturePlan) {
+  return (
+    plan.instant === approved.instant &&
+    plan.speed === approved.speed &&
+    plan.camp === approved.camp &&
+    plan.charges.length === approved.charges.length &&
+    samePosition(plan.from, approved.from) &&
+    samePosition(plan.to, approved.to) &&
+    plan.charges.every((r, i) => {
+      const prior = approved.charges[i]!;
+      return (
+        r.id === prior.id &&
+        r.fuelType === prior.fuelType &&
+        r.crew === prior.crew &&
+        r.speed === prior.speed &&
+        r.consumed >= 0 &&
+        r.loaded >= 0 &&
+        r.consumed <= prior.consumed + 1e-8 &&
+        r.loaded <= prior.loaded + 1e-8
+      );
+    })
+  );
+}

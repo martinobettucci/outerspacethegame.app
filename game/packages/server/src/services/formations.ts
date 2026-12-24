@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-34 | docs/COMBAT.md §19 | docs/FLIGHT.md §26 | docs/DAT.md §14.42 | docs/MANUAL_PLAN.md §10.42 */
 /** @spec docs/BACKLOG.md#O4-7 | docs/BACKLOG.md#O4-8 | docs/COMBAT.md §18 | docs/SCHEMA.md §094 | docs/DAT.md §14.41 | docs/DESIGN_SYSTEM_APP.md §14.64 | docs/MANUAL_PLAN.md §10.41 */
 /** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
 /** @spec docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
@@ -150,7 +151,10 @@ export async function fleetDesk(c: CombatReader, player: string, now = Date.now(
   return {
     wings: await fleetRegister(c, player),
     battles: battles ?? [],
-    contacts: contacts.filter((t) => t.hostile),
+    // Never use the strategic contact DTO as an expedition wire format.
+    contacts: contacts.flatMap(({ id, name, ownerName, protected: safe, hostile }) =>
+      hostile ? [{ id, name, ownerName, protected: safe, hostile }] : [],
+    ),
     records: await threatHistory(c, player, now, contacts),
     missions: await missionLog(
       c,

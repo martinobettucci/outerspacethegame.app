@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-34 | docs/COMBAT.md §19 | docs/FLIGHT.md §26 | docs/DAT.md §14.42 | docs/MANUAL_PLAN.md §10.42 */
 /** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
 /** @spec docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
@@ -579,6 +580,7 @@ export async function effectiveDrive(client:pg.PoolClient,ship:ShipRow,origin:Pl
   return {moveAccessories,moveConvs,stats}
 }
 export interface WingDeparture {
+  maxLoad?:number
   speed:number
   shortApproach:boolean
   checkOnly:boolean
@@ -888,7 +890,7 @@ export async function dispatchFlight(
             )
           : 0;
         const keep=protectedStock?.resource===resource?protectedStock.floor:0;
-        const load = Math.min(stats.tank - inTank, Math.max(0,available-keep));
+        const load = Math.min(wing?.maxLoad??Infinity,stats.tank - inTank, Math.max(0,available-keep));
         if (load > 0) {
           if(wing)wing.take=load;
           await client.query(

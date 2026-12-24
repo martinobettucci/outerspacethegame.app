@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-34 | docs/COMBAT.md §19 | docs/FLIGHT.md §26 | docs/DAT.md §14.42 | docs/MANUAL_PLAN.md §10.42 */
 /** @verifies docs/BACKLOG.md#O4-7 | docs/BACKLOG.md#O4-8 | docs/COMBAT.md §18 | docs/SCHEMA.md §094 | docs/DAT.md §14.41 | docs/DESIGN_SYSTEM_APP.md §14.64 | docs/MANUAL_PLAN.md §10.41 */
 /** @verifies docs/BACKLOG.md#O4-6 | docs/COMBAT.md §16 | docs/SCHEMA.md §093 | docs/DAT.md §14.39 | docs/DESIGN_SYSTEM_APP.md §14.63 | docs/MANUAL_PLAN.md §10.40 */
 /** @verifies docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
@@ -62,6 +63,82 @@ async function base() {
   return { s, me, them, spy, read, log, point, wing, plot, dispatch, muster, arrive, intercept };
 }
 describe('Timed relief and a separate vengeance order', () => {
+  it('commits to the exact hostile in a crowded duel without accepting the first match', async () => {
+    const { s, me, them, dispatch } = await base();
+    const guard = await s.ship(me, 'Watcher');
+    const enemies = [await s.ship(them, 'Starboard'), await s.ship(them, 'Port')].sort();
+    await s.order(them, { action: 'attack', shipIds: enemies, targetId: guard });
+    const board = await combatBoard(pool, me, s.now);
+    const target = enemies[1]!;
+    const mark = board.contacts.find((c) => c.id === target)!.hostile!;
+    const hunter = await s.ship(me, 'Admiral');
+    const sent = await dispatch(
+      { solo: hunter },
+      { kind: 'vengeance', sightingId: mark.sightingId, reserve: 2, extraPc: 4 },
+    );
+    expect(sent.result).toBe('engaged');
+    expect(
+      (await s.row('SELECT focus_ship_id FROM combat_participants WHERE ship_id=$1', [hunter]))!
+        .focus_ship_id,
+    ).toBe(target);
+    expect((await fleetDesk(pool, me, s.now)).missions.find((m) => m.id === sent.id)!.battleId).toBe(
+      board.battles![0]!.id,
+    );
+  });
+  it('does not replace a marked victim destroyed by the exact volley where the chase would join', async () => {
+    const { s, me, them, plot } = await base();
+    const guard = await s.ship(me, 'Watcher');
+    const target = await s.ship(them, 'Weak', { hp: 1 });
+    const other = await s.ship(them, 'Fresh');
+    await s.order(them, { action: 'attack', shipIds: [target, other], targetId: guard });
+    const board = await combatBoard(pool, me, s.now);
+    const sightingId = board.contacts.find((c) => c.id === target)!.hostile!.sightingId;
+    const hunter = await s.ship(me, 'Seeker');
+    const due = board.battles![0]!.nextAt;
+    // Explicit aim makes the loss independent of UUID ordering in the attacking group.
+    await s.order(me, {
+      action: 'tactic',
+      shipId: guard,
+      engagementId: board.battles![0]!.id,
+      round: 1,
+      tactic: 'battery',
+      targetId: target,
+    });
+    const order = await plot(
+      { solo: hunter },
+      { kind: 'vengeance', sightingId, reserve: 2, extraPc: 4 },
+      due - 1,
+    );
+    await expect(order.confirm(due)).rejects.toBeTruthy();
+    await s.nextRound(guard);
+    expect(await s.row('SELECT id FROM ships WHERE id=$1', [target])).toBeUndefined();
+    expect(await s.count('SELECT FROM combat_participants WHERE ship_id=$1', [hunter])).toBe(0);
+    expect((await combatBoard(pool, me, due)).battles![0]!.contacts).toEqual([other]);
+  });
+  it('refuses inserting a direct strike or surface attack into a turn already due', async () => {
+    for (const ground of [true, false]) {
+      const { s, me, them } = await base();
+      const site = await s.planet(me);
+      const defender = await s.ship(me, 'Defender');
+      const original = await s.ship(them, 'First', { hover: site });
+      if (ground) await s.unit(me, site, 'turret_light', 1, true);
+      const attack = (id: string) =>
+        ground
+          ? { action: 'raid' as const, bodyId: site, shipIds: [id] }
+          : { action: 'attack' as const, shipIds: [id], targetId: defender };
+      await s.order(them, attack(original));
+      const second = await s.ship(them, 'Second', { hover: site });
+      const { nextAt } = (await combatBoard(pool, them, s.now)).battles![0]!;
+      for (const when of [nextAt, nextAt + 1])
+        await expect(s.order(them, attack(second), when)).rejects.toMatchObject({ code: 'not_available' });
+      await s.nextRound(original);
+      await s.order(them, attack(second), nextAt);
+      expect(
+        (await s.row('SELECT joined_round FROM combat_participants WHERE ship_id=$1', [second]))!
+          .joined_round,
+      ).toBe(1);
+    }
+  });
   it('lets a defender reach a threatened battery without changing the atmospheric turn or landing', async () => {
     const { s, me, them, dispatch, read } = await base();
     const bodyId = await s.planet(me);

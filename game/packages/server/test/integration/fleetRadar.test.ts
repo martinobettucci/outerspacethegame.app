@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-34 | docs/COMBAT.md §19 | docs/FLIGHT.md §26 | docs/DAT.md §14.42 | docs/MANUAL_PLAN.md §10.42 */
 /** @verifies docs/BACKLOG.md#O4-7 | docs/BACKLOG.md#O4-8 | docs/COMBAT.md §18 | docs/SCHEMA.md §094 | docs/DAT.md §14.41 | docs/DESIGN_SYSTEM_APP.md §14.64 | docs/MANUAL_PLAN.md §10.41 */
 /** @verifies docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
 import { threatHistory, trackedContact } from '../../src/services/fleetRadar.js';
@@ -5,6 +6,7 @@ import { BASE_SKY_PC, SHIP_SCAN_PC } from '../../src/services/world.js';
 import { afterAll, beforeAll, describe, it, expect } from 'vitest';
 import type pg from 'pg';
 import { combatBoard } from '../../src/services/combatIntel.js';
+import { fleetDesk } from '../../src/services/formations.js';
 import { CombatSite } from './combatFixtures.js';
 import { createTestPool } from './helpers.js';
 
@@ -30,6 +32,28 @@ async function scene() {
   return { s, a, b, other, cannon, civil, victim, watch, picture, point, attack };
 }
 describe('Personal hostility stops at the last radar, history survives', () => {
+  it('limits expedition echoes even through a second-level probe or a strategic telescope', async () => {
+    const { s, b, cannon, picture, attack } = await scene();
+    await attack();
+    const survey = await s.ship(b, 'Long look', { category: 'probe', dx: 100 });
+    await pool.query('UPDATE ships SET probe_level=2 WHERE id=$1', [survey]);
+    const keys = ['id', 'name', 'ownerName', 'protected', 'hostile'].sort();
+    const contact = async () => (await fleetDesk(pool, b, s.now)).contacts.find((s) => s.id === cannon)!;
+    expect((await picture(b)).contacts.find((c) => c.id === cannon)!.tier).toBe(1);
+    const probe = await contact();
+    expect(Object.keys(probe).sort()).toEqual(keys);
+    expect(probe.hostile?.radar).toMatchObject({ planet: false, ship: { name: 'Long look' } });
+    const world = await s.planet(b);
+    await s.building(world, 'telescope', 3);
+    const strategic = (await picture(b)).contacts.find((c) => c.id === cannon)!;
+    expect(strategic.tier).toBe(3);
+    expect(strategic.manifest).toBeDefined();
+    expect(strategic).toHaveProperty('destination');
+    expect(strategic).toHaveProperty('heading');
+    const echo = await contact();
+    expect(Object.keys(echo).sort()).toEqual(keys);
+    expect(echo.hostile?.radar).toMatchObject({ planet: true, ship: { name: 'Long look' } });
+  });
   it('witnesses the ship, not the sovereign, and does not share with a third observer', async () => {
     const { s, a, b, other, cannon, civil, victim, picture, attack } = await scene();
     await attack();

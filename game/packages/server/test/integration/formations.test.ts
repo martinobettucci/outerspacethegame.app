@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-34 | docs/COMBAT.md §19 | docs/FLIGHT.md §26 | docs/DAT.md §14.42 | docs/MANUAL_PLAN.md §10.42 */
 /** @verifies docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
 /** @spec docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
 /** @spec docs/BACKLOG.md#O2-33 | docs/FLIGHT.md §25 | docs/COMBAT.md §§14–15 | docs/SCHEMA.md §092 | docs/DAT.md §14.38 | docs/DESIGN_SYSTEM_APP.md §14.62 | docs/MANUAL_PLAN.md §10.39 */
@@ -157,6 +158,52 @@ describe('Formation command, signing and physical departures', () => {
         [[a, b]],
       ),
     ).toBe(0);
+  });
+  it('caps each top-up at the signed allocation even on a growing berth', async () => {
+    const { s, me, read, wing, plot, point } = await base();
+    const world = await s.planet(me);
+    await s.stock(world, 'fuel_cold', 10);
+    const members = [
+      await s.ship(me, 'Sea', { dock: world, fuel: 0 }),
+      await s.ship(me, 'Coast', { dock: world, fuel: 0 }),
+    ];
+    const group = await wing(members);
+    const bill = await plot({ group }, point(10));
+    expect(bill.cost.charges.map((r) => r.loaded).sort()).toEqual([4, 6]);
+    await pool.query(
+      "UPDATE planet_stock SET amount_t=amount_t+1 WHERE body_id=$1 AND resource='fuel_cold'",
+      [world],
+    );
+    await bill.confirm(s.now + 1);
+    for (const entry of bill.cost.charges)
+      expect((await read(entry.id))!.fuel.cold).toBeCloseTo(entry.loaded - entry.consumed);
+    expect(
+      Number(
+        (await s.row("SELECT amount_t FROM planet_stock WHERE body_id=$1 AND resource='fuel_cold'", [
+          world,
+        ]))!.amount_t,
+      ),
+    ).toBeCloseTo(1);
+  });
+  it('keeps the same lock order when a new review competes with the prior departure', async () => {
+    for (const reverse of [false, true]) {
+      const { s, me, wing, plot, point } = await base();
+      const a = await s.ship(me, 'First'),
+        b = await s.ship(me, 'Second');
+      const group = await wing([a, b]);
+      const old = await plot({ group }, point(10));
+      const launch = () => old.confirm();
+      const inspect = () => plot({ group }, point(7));
+      const result = await Promise.allSettled(reverse ? [launch(), inspect()] : [inspect(), launch()]);
+      expect(result.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
+      for (const r of result) if (r.status === 'rejected') expect(r.reason.code).toBe('not_available');
+      expect(await s.count('SELECT FROM fleet_expeditions WHERE owner_id=$1', [me])).toBeLessThanOrEqual(
+        1,
+      );
+      expect(
+        await s.count("SELECT FROM ships WHERE id=ANY($1::uuid[]) AND status='transit'", [[a, b]]),
+      ).not.toBe(1);
+    }
   });
   it('sets aside later bills at a common berth instead of letting the first tank take all', async () => {
     const { s, me, read, wing, dispatch, point } = await base();

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-34 | docs/COMBAT.md §19 | docs/FLIGHT.md §26 | docs/DAT.md §14.42 | docs/MANUAL_PLAN.md §10.42 */
 /** @spec docs/BACKLOG.md#O4-6 | docs/COMBAT.md §16 | docs/SCHEMA.md §093 | docs/DAT.md §14.39 | docs/DESIGN_SYSTEM_APP.md §14.63 | docs/MANUAL_PLAN.md §10.40 */
 /** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
 /** @spec docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
@@ -169,6 +170,10 @@ export async function engageShip(
         || (engagement.initiator_id !== playerId && !(await isPlayerAlly(c, engagement.initiator_id, playerId)))) {
       throw new CommandError('not_available', notices.shipAnotherBattle);
     }
+    if(combatMs(engagement.next_at)<=nowMs){
+      if(automatic)return;
+      throw new CommandError('not_available',notices.volleyAlreadyClosed);
+    }
   } else {
     engagement = await newEngagement(c, playerId, ownerId, 'duel', nowMs);
     await join(c, engagement, 'defense', target, team[0]!.id);
@@ -200,6 +205,7 @@ async function groundCombat(
   if (existing.mode !== mode || existing.initiator_id !== attacker || existing.defender_id !== owner) {
     throw new CommandError('not_available', notices.differentSiegeAlreadyProgress);
   }
+  if (combatMs(existing.next_at)<=nowMs) throw new CommandError('not_available',notices.volleyAlreadyClosed);
   if (buildingId) {
     await c.query('UPDATE combat_engagements SET focus_building_id=$2 WHERE id=$1', [existing.id, buildingId]);
   }

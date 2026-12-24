@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-34 | docs/COMBAT.md §19 | docs/FLIGHT.md §26 | docs/DAT.md §14.42 | docs/MANUAL_PLAN.md §10.42 */
 /** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
 /** @spec docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
 /** @spec docs/BACKLOG.md#O2-33 | docs/FLIGHT.md §25 | docs/COMBAT.md §§14–15 | docs/SCHEMA.md §092 | docs/DAT.md §14.38 | docs/DESIGN_SYSTEM_APP.md §14.62 | docs/MANUAL_PLAN.md §10.39 */
@@ -44,6 +45,7 @@ export async function admitWing(
   id: string,
   side: CombatSide,
   when: number,
+  markedTarget?: string,
 ) {
   const rally = await rallyAtBattle(c, owner, id, when, true);
   const {
@@ -80,6 +82,8 @@ export async function admitWing(
     if (atSite && shieldCovers((await shieldsFor(c, [enemy])).get(enemy), rally.point, when))
       throw new CommandError('forbidden', notices.reliefEnded);
   }
+  // An order to pursue a particular ship never licenses a ground strike.
+  if (markedTarget && atSite) throw new CommandError('not_available', notices.pursuitRefused);
   const candidates = await fighters(
     c,
     await hullRows(c, 's.id=ANY($1::uuid[]) AND s.owner_id=$2', [ships, owner], true),
@@ -93,12 +97,14 @@ export async function admitWing(
   const seen = [];
   for (const f of other) {
     if (
+      (!markedTarget || f.id === markedTarget) &&
       !f.protected &&
       f.row.owner_id !== owner &&
       (await visibleShipOwner(c, owner, f.id, when)) === f.row.owner_id
     )
       seen.push(f);
   }
+  if (markedTarget && !seen.length) throw new CommandError('not_found', notices.lostHostile);
   let entered = 0;
   for (const gun of candidates) {
     if (!readyForOrder(gun) || gun.row.engagement_id || (gun.protected && side === 'defense')) continue;
@@ -139,7 +145,7 @@ export async function fireOnMarked(
     );
     if (home.rowCount) {
       await settleCoincidence(c, opponent.engagement_id, now);
-      await admitWing(c, player, ids, opponent.engagement_id, home.rows[0].side, now);
+      await admitWing(c, player, ids, opponent.engagement_id, home.rows[0].side, now, target);
       return;
     }
   }

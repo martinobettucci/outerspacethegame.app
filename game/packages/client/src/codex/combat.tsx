@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-34 | docs/COMBAT.md §19 | docs/FLIGHT.md §26 | docs/DAT.md §14.42 | docs/MANUAL_PLAN.md §10.42 */
 /** @spec docs/BACKLOG.md#O4-7 | docs/BACKLOG.md#O4-8 | docs/COMBAT.md §18 | docs/SCHEMA.md §094 | docs/DAT.md §14.41 | docs/DESIGN_SYSTEM_APP.md §14.64 | docs/MANUAL_PLAN.md §10.41 */
 /** @spec docs/BACKLOG.md#O4-6 | docs/COMBAT.md §16 | docs/SCHEMA.md §093 | docs/DAT.md §14.39 | docs/DESIGN_SYSTEM_APP.md §14.63 | docs/MANUAL_PLAN.md §10.40 */
 /** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
@@ -83,8 +84,8 @@ export function ExpeditionOrders() {
         </p>
         <p>
           {fr
-            ? 'Contrôlez la dépense et le solde de chaque coque. Le visa ne réserve rien. Il expire au bout de '
-            : 'Check the cost and remaining fuel of each ship. A review reserves nothing and expires after '}
+            ? 'Contrôlez la dépense et le solde de chaque coque. Le visa ne réserve rien. Si le port produit du carburant entre-temps, la part supplémentaire reste à quai. Il expire au bout de '
+            : 'Check the cost and remaining fuel of each ship. A review reserves nothing. Extra fuel produced meanwhile stays at the port. Approval expires after '}
           {asReal(FLEET_REVIEW_MS, lang)}
           {fr
             ? '. Seul le dernier visa est valable, une fois. Si les conditions changent, vérifiez de nouveau avant d’envoyer la flotte.'
@@ -109,8 +110,8 @@ export function ExpeditionOrders() {
         </p>
         <p>
           {fr
-            ? 'Sous radar, choisissez Vengeance sur le contact hostile. Fixez la distance que vous acceptez de parcourir en plus du premier trajet et le carburant à garder par vaisseau. À portée, l’ordre autorise le combat si les protections le permettent. Le radar embarqué peut prendre le relais des planètes. Une rupture de contact termine la chasse, même si la cible réapparaît. Son marqueur revient. À vous de relancer la poursuite.'
-            : 'With radar contact, choose Vengeance on the marked ship. Set how far to chase beyond the initial leg and how much fuel to keep per ship. Within range this order authorizes engagement subject to protections. Ship radar can take over from planetary scanners. Losing contact ends the hunt. When radar picks up the ship again, its mark returns. Issue a new order to pursue.'}
+            ? 'Sous radar, choisissez Vengeance sur le contact hostile. Fixez la distance que vous acceptez de parcourir en plus du premier trajet et le carburant à garder par vaisseau. À portée, l’ordre autorise le combat si les protections le permettent. Le radar embarqué peut prendre le relais des planètes. La chasse désigne une coque précise. Si elle disparaît, l’ordre ne passe pas à son voisin. Une rupture de contact termine la chasse, même si la cible réapparaît. Son marqueur revient. À vous de relancer la poursuite.'
+            : 'With radar contact, choose Vengeance on the marked ship. Set how far to chase beyond the initial leg and how much fuel to keep per ship. Within range this order authorizes engagement subject to protections. Ship radar can take over from planetary scanners. The hunt names one ship. If it disappears this order cannot pick a substitute. Losing contact ends the hunt. When radar picks up the ship again, its mark returns. Issue a new order to pursue.'}
         </p>
         <p>
           {fr
@@ -136,8 +137,8 @@ export function FleetCommands() {
       <h3>{fr ? 'Suivre un combat et donner un ordre' : 'Watching a battle and giving orders'}</h3>
       <p>
         {fr
-          ? 'Ouvrez Défense puis Combats. Chaque fréquence correspond à un engagement en cours qui mobilise au moins un de vos vaisseaux ou une défense à laquelle vous participez. Une sonde isolée ou un cargo sans armes y figure aussi. Sélectionnez une fréquence pour changer de théâtre. Les autres combats continuent.'
-          : 'Open Defense and choose Battles. Each channel follows a live engagement involving your ships or a defense you take part in. A lone probe or unarmed freighter counts. Switch channels to change theaters. All other battles continue.'}
+          ? 'Ouvrez Défense puis Combats. Chaque fréquence correspond à un engagement en cours qui mobilise au moins un de vos vaisseaux ou une défense à laquelle vous participez. Une sonde isolée ou un cargo sans armes y figure aussi. Sélectionnez une fréquence pour changer de théâtre. Les autres combats continuent. Si un ordre direct arrive à la clôture du tour, attendez la résolution de la salve et examinez le combat avant de le renouveler.'
+          : 'Open Defense and choose Battles. Each channel follows a live engagement involving your ships or a defense you take part in. A lone probe or unarmed freighter counts. Switch channels to change theaters. All other battles continue. If a direct order reaches the turn boundary, wait for the volley to resolve and reassess the battle before trying again.'}
       </p>
       <p>
         {fr
