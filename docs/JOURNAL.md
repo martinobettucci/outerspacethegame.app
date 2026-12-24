@@ -8336,3 +8336,14 @@ colis tardif, équipage mort, titre vendu après sa radiation, stock redaté dan
 le passé et guerre pendant la signature. Chacune a son test, écrit sans base
 puis exécuté ici sur PostgreSQL aux deux horloges. Le carnet public montre la
 même profondeur à tous : la masquer au seul adversaire révélait l’auteur.
+
+### 2026-12-24 · O6.32 · Reprise de la coordination
+
+À la demande du responsable, Codex reprend la coordination. Les contributions
+de Claude restent des missions d’écriture isolées. Relire, intégrer, essayer
+et envoyer régulièrement chaque lot sur la branche de travail. Retrouvé
+26 commits depuis la décision validée sur la Bourse, jusqu’à dd2a559.
+Les livraisons absentes de la branche sont à vérifier individuellement.
+Le canal 4 et les convois sont présents. Les parcours de jeu, le règlement
+des échéances et les options restent à qualifier. Les essais se font
+exclusivement en développement.

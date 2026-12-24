@@ -668,3 +668,29 @@ shutdown during startup and restart. Demonstrate correlation and content
 filtering with synthetic markers. A new diagnostic must never alter a
 player balance or require a debug route. Run the existing server tests
 and browser infrastructure on local development only.
+
+### O6.32. Resume incomplete journeys on the current tree
+
+The lead owns integration, game direction and checkpoint decisions. Review
+the separate contributions against the current tree before accepting them.
+An isolated draft, a screenshot of a fixture, an automated browser test using
+privileged setup or a previous report is not a played sign-off. Use the
+home screen, development profiles only, and real keyboard and mouse controls
+for each player. Keep SQL assertions and service tests separate. Record the
+tested viewport, clock, account roles, handover through a second login and
+any visible defects. Keep the existing saves. Checkpoint each independently
+verified unit on the session branch and push it.
+
+Prioritize O3.2d and O1.37. Show how an eligible Merchant opens a place,
+a visitor discovers it and an unrelated account cannot find it. Trade both
+sides, read the fee and the deadlines, resell from a title, book freight,
+hire a pilot, collect the parcel and its reward, and reconnect. Record the
+actual mix separately for selection, station identification and accepted
+operations. Check keyboard focus, a narrow display and the reduced-motion
+setting. Continue O3.4 and O3.2e against the actual conservation rules.
+
+Track the other interrupted journeys, particularly O6.30 (hunger relief,
+staffing after counts and editing a shift across a count), O2.24, O2.25–31,
+O3.3, O1.38–39 and O4. Preserve their earlier specifications and extend
+them before changing a rule. The current development qualification suite
+covers O6.31. Do not start a hosted verification or change branches.

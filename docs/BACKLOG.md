@@ -234,6 +234,9 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O6-25"></a>
 - [x] O6.25 · Reliable simulation, signal handling, limited operator diagnostics, command correlation and spatial indices. OVERHAUL §O6.25, DAT §14.28.
 
+<a id="O6-32"></a>
+- [~] O6.32 · Reconcile and replay interrupted work on the integrated branch. OVERHAUL §O6.32, BOURSE §10, AUDIO_PLAN §11, P0.4, CLAUDE.md §§15–17.
+
 ## P0 — Préproduction
 
 ### P0.1 Design canon
