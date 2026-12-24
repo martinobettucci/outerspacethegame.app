@@ -7586,3 +7586,7 @@ compact sector without WebGL in 1.1 min. Replaced its blank globe with
 a climate-specific horizon and actual coordinates. The final fallback
 passed on the home screen (6.8 s) and on the complete repeat at ×3600
 (1.2 min). The final build and the same 7890 unit tests passed again.
+
+### 2026-12-24 · O1.33 · Bridge accessibility specification
+
+The operator can request less motion and stronger text contrast without leaving the bridge. Use the existing pilot language record. Separate the device's optical controls from game state, the clock and the user's character. A heading or button previously left in English remains a localization item until it is actually covered. No promotion or external deployment is part of this unit.

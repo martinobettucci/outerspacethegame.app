@@ -156,6 +156,9 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O5-6f"></a>
 - [x] O5.6f · Put a planet into hibernation and recover it. OPTIONAL_SERVICES §§3–4,7.5–7.6, GAME_BOOK §§7/10/16/19, DESIGN_GUIDE §§3/8/14, SCHEMA §084, DAT §§14.24–25, DESIGN_SYSTEM_APP §14.46 and MANUAL_PLAN §10.24. Secure economic commands and incident handling. Check a full visit from sign-in.
 
+<a id="O1-33"></a>
+- [~] O1.33 · Accessible bridge and shared English/French controls. P7, OVERHAUL §O1.33, DESIGN_SYSTEM_APP §§8/14.47, MANUAL_PLAN §10.25 and CLAUDE.md §§22–23. Verify focus, motion, contrast, keyboard access, text size, translation and persistence.
+
 ## P0 — Préproduction
 
 ### P0.1 Design canon

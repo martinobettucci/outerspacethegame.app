@@ -1391,3 +1391,33 @@ danger and current ownership readable with reduced animation
 or without a 3D context. Avoid animating production or displaying
 a past due completion as active labor. A visit to the surface
 must still give access to the fleet, defence and the way back.
+
+### 14.47. Bridge accessibility controls
+
+O1.33. Put an accessible optical control on the bridge rather than
+hiding it inside a tutorial. Keep its label short in the ribbon.
+Give it a keyboard equivalent, Escape and focus return. Provide a
+high contrast instrument face, a wider focus mark, user scaling
+of text, a local reduced motion override and a way to suspend
+letter shortcuts. Keep visible equivalents for every bridge
+destination when these shortcuts are off. Keep the dialog controls
+available through ordinary tab navigation and arrow keys. Escape,
+Tab and ordinary form input are independent of shortcut settings.
+Do not start a command when composition is in progress.
+
+Use the actual controls and an optical test image to inspect the
+effect. Keep the physical switch positions and the indication of
+their purpose legible with color removed and in forced colors.
+Leave the current game view intact under the controls. Stop
+decorative motion on the effective reduced setting, including 3D
+inspection and the news screen. Maintain updated state, e.g.
+deadlines, stocks and crew. Selecting system motion never cancels
+a reduced setting required by the device.
+
+Use the same language preference for the bridge and First watch.
+English is the default. Keep the names of worlds and people
+unchanged. Provide English and French names and hints for the
+bridge, controls and route choices. Use stable keys with checked
+arguments and locale-aware number and time presentation. Allow
+longer labels and check the compact layout. A translation of a
+particular panel makes no claim about other panels.

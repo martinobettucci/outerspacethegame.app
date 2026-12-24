@@ -443,3 +443,13 @@ calendar to the actual rules. Make the first journey select
 a world by name, inspect, cancel, confirm, leave, reconnect,
 check the surface and restore production. Cover ordinary and
 compact input, keyboard, mouse and reduced motion.
+
+### 10.25. Adjusting the bridge
+
+O1.33. Include how to reach and close the settings by keyboard
+and pointer, change language, test legibility, stop decorative
+motion, change text size and return to defaults. Document what
+persists locally to the screen and what follows the commander.
+List bridge routes with the same labels and effective shortcuts as
+the bridge. Explain how to keep playing with letter keys disabled.
+Do not treat adjustments as orders or changes to the game clock.

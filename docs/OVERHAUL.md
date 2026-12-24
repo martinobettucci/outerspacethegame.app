@@ -558,3 +558,23 @@ navigation, deadlines, inventory checks and requested result
 of each scenario. Run in an isolated development universe.
 Keep these instrumented fixtures separate from front-door
 keyboard and mouse trials.
+
+### O1.33 · Accessible flight instruments
+
+P7. Deliver the common bridge settings and locale foundation.
+Keep access settings local to the device and resilient to denied
+storage. Retain the existing per-pilot language choice and avoid
+an unrelated second preference. Centralize motion policy so the
+user can ask for less motion at any time. Use native accessible
+inputs, a deliberate tab order, visible focus, announcements for
+important changes, appropriate text alternatives and an exit to
+the launching control.
+
+Confirm normal and reduced inputs from the opening screen,
+switch language while signed in, return to the same destination,
+reload and recheck. Verify adjustment without a graphics context,
+prevent an accidental order while operating a text field or
+dialog, and verify both full and compact target sizes. Use visible
+control geometry and pixel comparisons to complement manual
+inspection. Keep the local fallback if an optical test cannot be
+drawn. Check the existing player journeys which change language.
