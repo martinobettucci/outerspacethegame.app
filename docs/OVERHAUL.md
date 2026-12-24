@@ -706,3 +706,14 @@ any counts and preserve saved games. The project already uses English by
 default. Keep stable technical names in English for new objects. Do not
 treat the names of people, worlds or player messages as interface text.
 Record unfinished translation work explicitly.
+
+### O6.33. Identify the census taken by the test
+
+The pool conservation scenario must compare two fresh observations
+made by its own worker, even if a different suite recorded observations
+in the future or at the same instant. Check the actual insertion, then
+the movement between stock and the two pool reserves. Retain the
+conservation and minimum reserve assertions. Reproduce with a newer
+unrelated snapshot still present. No purge of that history and no
+change to the public rule for the most recent census. Verify this scenario
+and the entire development integration command in sequence.

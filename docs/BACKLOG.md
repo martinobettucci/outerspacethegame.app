@@ -247,6 +247,9 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O1-40"></a>
 - [~] O1.40 · One interface language per session and self-explanatory TV presets. P7, DESIGN_SYSTEM_APP §14.54, BROADCAST §7.4, MANUAL_PLAN §10.32, OVERHAUL §O1.40.
 
+<a id="O6-33"></a>
+- [~] O6.33 · Census evidence isolated by snapshot identity. OVERHAUL §O6.33, DESIGN_GUIDE §11.5 and DAT §14.
+
 ## P0 — Préproduction
 
 ### P0.1 Design canon

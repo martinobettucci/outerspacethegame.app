@@ -8470,3 +8470,11 @@ les postes. Certaines entrées de la télévision restent aussi codées
 directement en anglais. Distinguer le contrôle des libellés, les noms
 techniques et les conventions documentaires. Mesurer sur le profil de
 développement. Conserver les parties et le fonctionnement du clavier.
+
+### 2026-12-24 · O6.33 · Distinguer une mesure et le dernier recensement
+
+La suite locale complète lancée après les échéances de la Bourse a lu
+zéro au lieu de huit dans la réserve de carbone du test de conservation
+des pools. Le test lit par date globale. Les instantanés survivent au
+nettoyage des planètes. Isoler la mesure par identité et reproduire
+l’interférence avant de conclure sur l’origine de l’écart.
