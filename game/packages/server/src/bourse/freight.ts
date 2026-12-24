@@ -1,4 +1,6 @@
+/** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
+import { notices } from '../messages/catalogue.js';
 import { randomUUID } from 'node:crypto';
 import { bourseRules as rules, FOOD_RESOURCES } from '@atg/shared';
 import type pg from 'pg';
@@ -29,8 +31,8 @@ export function withdrawTitle(
     if (destination) await visibleWorld(c, player, destination);
     const worlds = await lockScope(c, [body], destination ? [destination] : []);
     if (destination) {
-      if (destination === body) unavailable('Use local collection at this exchange.');
-      if (worlds.get(destination)?.owner_id !== player) forbidden('Select one of your worlds.');
+      if (destination === body) unavailable(notices.useLocalCollectionExchange);
+      if (worlds.get(destination)?.owner_id !== player) forbidden(notices.selectOwnedWorld);
       await requireWorldService(c, destination, 'newMarket', true);
     }
     const now = Date.now();
@@ -39,7 +41,7 @@ export function withdrawTitle(
     const prior = await readLedger(c, body, resource);
     const { reservedMt: reserved } = await titleCover(c, prior, player, now);
     const result = rules.withdrawBourse(prior, player, wanted, reserved);
-    if (!result.withdrawnMt) insufficient('There is no unpledged title available on site.');
+    if (!result.withdrawnMt) insufficient(notices.noUnpledgedTitleAvailableSite);
     await saveAssets(c, prior, result.ledger, now);
     const mT = result.withdrawnMt;
     if (!destination) {
@@ -71,19 +73,19 @@ async function tripFor(
     action === 'accept' ? [player, id, new Date()] : [player, id],
   )).rows[0];
   const visible = await hint();
-  if (!visible) missing('No such shipment.');
+  if (!visible) missing(notices.noShipment);
   if (depot) await visibleWorld(c, player, depot);
   const hull = ship ? { id: ship, owner: player }
     : action === 'deliver' && visible.ship_id ? { id: String(visible.ship_id), owner: null } : undefined;
   const worlds = await lockScope(c, [visible.body_id], depot ? [depot] : [], hull);
   const now = Date.now();
   await settleClocks(c, visible.body_id, now);
-  if (!await hint()) missing('No such shipment.');
+  if (!await hint()) missing(notices.noShipment);
   const t = await tripById(c, id);
-  if (!t || (action === 'manage' && player !== t.player_id)) missing('No such shipment.');
-  if (action !== 'deliver' && t.ship_id) unavailable('This shipment has already left.');
+  if (!t || (action === 'manage' && player !== t.player_id)) missing(notices.noShipment);
+  if (action !== 'deliver' && t.ship_id) unavailable(notices.shipmentAlreadyLeft);
   if (action === 'deliver' && t.ship_id && t.ship_id !== hull?.id) {
-    unavailable('This shipment has just left. Check the manifest again.');
+    unavailable(notices.shipmentJustLeftCheckManifest);
   }
   return { t, worlds, now };
 }
@@ -91,9 +93,9 @@ async function tripFor(
 export function offerTrip(pool: pg.Pool, player: string, id: string, reward: Reward) {
   return transaction(pool, async (c) => {
     const { t, worlds, now } = await tripFor(c, player, id, 'manage', undefined, reward.depotBodyId);
-    if (t.reward_mt) unavailable('Withdraw the current offer first.');
+    if (t.reward_mt) unavailable(notices.withdrawCurrentOfferFirst);
     const source = worlds.get(reward.depotBodyId)!;
-    if (source.owner_id !== player) forbidden('Choose a depot you own.');
+    if (source.owner_id !== player) forbidden(notices.chooseDepotOwn);
     await requireWorldService(c, source.id, 'newMarket', true);
     await assertOffSiege(c, source.id);
     // Freight rewards have no order-size minimum or delivery bond.
@@ -105,7 +107,7 @@ export function offerTrip(pool: pg.Pool, player: string, id: string, reward: Rew
       FOOD_RESOURCES.reduce((sum, food) => sum + (freeMt[food] ?? 0), 0) : free;
     if (reward.mT > rules.bourseShareRoomMt(free, lockedMt, sharePct) ||
         family - reward.mT < rules.bourseVitalMinimumMt(resource, population, climate, unitsPerHead)) {
-      insufficient('The reward exceeds the available exchange share or protected stores.');
+      insufficient(notices.rewardExceedsAvailableExchangeShare);
     }
     await moveStock(c, source.id, { [resource]: -tonnes(reward.mT) }, now);
     await c.query(
@@ -119,7 +121,7 @@ export function offerTrip(pool: pg.Pool, player: string, id: string, reward: Rew
 export function withdrawOffer(pool: pg.Pool, player: string, id: string) {
   return transaction(pool, async (c) => {
     const { t, now } = await tripFor(c, player, id, 'manage');
-    if (!t.reward_mt) unavailable('This trip has no carrier offer.');
+    if (!t.reward_mt) unavailable(notices.tripNoCarrierOffer);
     await refundReward(c, t, now);
     await c.query(
       `UPDATE bourse_trips SET reward_body_id=NULL,reward_resource=NULL,reward_mt=NULL,
@@ -141,9 +143,9 @@ export function acceptTrip(pool: pg.Pool, player: string, id: string, ship: stri
       `SELECT * FROM ships WHERE id=$1 AND owner_id=$2 AND hull_category NOT IN ('probe','personal')
         AND status IN ('idle','transit','hovering','docked') AND follow_ship_id IS NULL FOR UPDATE`, [ship, player],
     );
-    if (!hull) missing('Choose one of your available vessels.');
+    if (!hull) missing(notices.chooseOneAvailableVessels);
     requireLiveCrew(hull, now);
-    if (!freeContainers(hull)) unavailable('Choose a vessel with free containers.');
+    if (!freeContainers(hull)) unavailable(notices.chooseVesselFreeContainers);
     await assertMovable(c, 'ship', ship);
     const until = deadline(now, rules.BOURSE_LOAD_HOURS);
     await c.query(
@@ -166,7 +168,7 @@ async function split(c: Client, t: Row, amount: number) {
     bond = result.liens.find((l) => l.id === id)!.bondMt;
   }
   const reward = t.reward_mt ? Number(BigInt(t.reward_mt) * BigInt(amount) / BigInt(t.amount_mt)) : null;
-  if (reward === 0) unavailable('Load enough to earn at least one milli-tonne of this reward.');
+  if (reward === 0) unavailable(notices.loadEnoughEarnLeastOne);
   const owed = Number(t.owed_mt) ? amount : 0;
   await c.query(
     `UPDATE bourse_trips SET amount_mt=amount_mt-$2,owed_mt=owed_mt-$3,bond_mt=bond_mt-$4,
@@ -187,11 +189,11 @@ export function loadTrip(pool: pg.Pool, player: string, id: string, ship: string
   return transaction(pool, async (c) => {
     const { t, now } = await tripFor(c, player, id, 'load', ship);
     if (t.reward_mt ? (t.carrier_id !== player || t.reserved_ship_id !== ship) : t.player_id !== player) {
-      forbidden('The selected vessel has no loading mandate.');
+      forbidden(notices.selectedVesselNoLoadingMandate);
     }
     const hull = await lockShip(c, t.from_body_id, player, ship, true);
     if (['personal','probe'].includes(hull.hull_category) || hull.follow_ship_id || hull.installing_item) {
-      unavailable('Select a crewed, independent vessel.');
+      unavailable(notices.selectCrewedIndependentVessel);
     }
     await assertMovable(c, 'ship', ship);
     await assertShipFree(c, ship);
@@ -199,7 +201,7 @@ export function loadTrip(pool: pg.Pool, player: string, id: string, ship: string
     await requireCrewForFlight(c, hull);
     const containers = rules.bourseContainers(amount);
     if (amount > Number(t.amount_mt) || containers > freeContainers(hull)) {
-      unavailable('Check the remaining shipment and free containers.');
+      unavailable(notices.checkRemainingShipmentFreeContainers);
     }
     let parcel = { id, reward: t.reward_mt ? Number(t.reward_mt) : null };
     if (amount < Number(t.amount_mt)) parcel = await split(c, t, amount);
@@ -217,7 +219,7 @@ export function loadTrip(pool: pg.Pool, player: string, id: string, ship: string
 export function deliverTrip(pool: pg.Pool, player: string, id: string) {
   return transaction(pool, async (c) => {
     const { t, now } = await tripFor(c, player, id, 'deliver');
-    if (!t.ship_id) unavailable('Load this shipment first.');
+    if (!t.ship_id) unavailable(notices.loadShipmentFirst);
     const hull = await lockShip(c, t.to_body_id, t.carrier_id ?? t.player_id, t.ship_id, true);
     // The survival edge is authoritative even between worker passes.
     requireLiveCrew(hull, now);

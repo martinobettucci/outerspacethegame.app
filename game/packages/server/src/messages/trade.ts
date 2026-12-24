@@ -1,0 +1,429 @@
+/** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
+import { pair } from './facts.js';
+
+export const trade = {
+  choosePaymentResourcePositivePrice: pair(
+    'Choose a payment resource and a positive price.',
+    'Choisissez une ressource de paiement et un prix positif.',
+  ),
+  chooseAuctionDuration: pair('Choose an auction duration.', 'Choisissez une durée pour les enchères.'),
+  listThroughMarketOwn: pair('List through a market you own.', 'Publiez l’offre sur l’un de vos marchés.'),
+  slotAlreadyHoldsTradingPair: pair(
+    'This slot already holds a trading pair.',
+    'Cet emplacement contient déjà une paire d’échange.',
+  ),
+  upgradeMarketOpenSealedBidding: pair(
+    'Upgrade the market to open sealed bidding.',
+    'Améliorez le marché pour ouvrir les enchères sous pli fermé.',
+  ),
+  selectedAssetNoLongerAvailable: pair(
+    'The selected asset is no longer available.',
+    'Le bien choisi n’est plus disponible.',
+  ),
+  typeExactWorldNameListing: pair(
+    'Type the exact world name before listing it.',
+    'Saisissez le nom exact du monde avant de le mettre en vente.',
+  ),
+  censusBondChanged: pair(
+    'The census appraisal has changed. Check the new bond.',
+    'L’estimation du recensement a changé. Vérifiez la nouvelle caution.',
+  ),
+  objectLeftDisplay: pair('That object has left the display.', 'Cet objet a quitté la vitrine.'),
+  characterAlreadyTakenPost: pair(
+    'This character has already taken a post.',
+    'Ce personnage occupe déjà un poste.',
+  ),
+  marketNoLongerSettleListing: pair(
+    'This market can no longer settle the listing.',
+    'Ce marché ne peut plus régler cette vente.',
+  ),
+  displayedLotNoLongerAvailable: pair(
+    'The displayed lot is no longer available.',
+    'Le lot présenté n’est plus disponible.',
+  ),
+  noActiveListingName: pair('No active listing in your name.', 'Aucune annonce active à votre nom.'),
+  saleClosing: pair('This sale is closing.', 'La clôture de cette vente est en cours.'),
+  sealedBidCommittedSale: pair(
+    'A sealed bid has committed this sale.',
+    'Une offre sous pli fermé vous engage désormais à vendre.',
+  ),
+  worldChangedHands: pair('The world has changed hands.', 'Le monde a changé de propriétaire.'),
+  disclosedGovernanceOrSurveyChanged: pair(
+    'The disclosed governance or survey has changed.',
+    'Le gouvernement ou le relevé présenté a changé.',
+  ),
+  cannotBuyOwnProperty: pair(
+    'You cannot buy your own property.',
+    'Vous ne pouvez pas acheter votre propre bien.',
+  ),
+  saleAlreadyClosed: pair('The sale has already closed.', 'La vente est déjà close.'),
+  characterCustodyChanged: pair('Character custody has changed.', 'La garde du personnage a changé.'),
+  chooseValidPrice: pair('Choose a valid price.', 'Choisissez un prix valide.'),
+  saleAlreadyClosedHere: pair('This sale has already closed.', 'Cette vente est déjà close.'),
+  checkTypeSale: pair('Check the type of sale.', 'Vérifiez le type de vente.'),
+  checkCurrentAskingPrice: pair('Check the current asking price.', 'Vérifiez le prix demandé actuellement.'),
+  biddingPeriodEnded: pair('The bidding period has ended.', 'Les enchères sont terminées.'),
+  newMaximumExceedCurrentBid: pair(
+    'A new maximum must exceed your current bid.',
+    'Le nouveau plafond doit dépasser votre offre actuelle.',
+  ),
+  unknownTradingPost: pair('Unknown trading post.', 'Comptoir inconnu.'),
+  ownerManagePort: pair('Only the owner can manage this port.', 'Seul le propriétaire peut gérer ce port.'),
+  requestTradeAccessPortOwner: pair(
+    'Request trade access from the port owner.',
+    'Demandez un accès commercial au propriétaire du port.',
+  ),
+  portNoLongerOccupied: pair('This port is no longer occupied.', 'Ce port n’est plus occupé.'),
+  chooseOneOwnVessels: pair('Choose one of your own vessels.', 'Choisissez l’un de vos propres vaisseaux.'),
+  bringVesselPickupWorld: pair(
+    'Bring a vessel to the pickup world.',
+    'Amenez un vaisseau sur le monde de retrait.',
+  ),
+  dockDesignatedShipHereFirst: pair(
+    'Dock the designated ship here first.',
+    'Mettez d’abord ici à quai le vaisseau désigné.',
+  ),
+  invalidCargo: pair('Invalid cargo.', 'Fret invalide.'),
+  selectedHoldCannotCoverPayment: pair(
+    'The selected hold cannot cover this payment.',
+    'La soute choisie ne permet pas de couvrir ce paiement.',
+  ),
+  chooseDifferentAmount: pair('Choose a different amount.', 'Choisissez une autre quantité.'),
+  invalidAmount: pair('Invalid amount.', 'Quantité invalide.'),
+  portInsufficientStockOrder: pair(
+    'The port has insufficient stock for that order.',
+    'Le stock du port ne suffit pas pour cet ordre.',
+  ),
+  makeRoomAnotherItemGround: pair(
+    'Make room for another item in the ground reserve or build a warehouse.',
+    'Libérez une place dans la réserve au sol ou construisez un entrepôt.',
+  ),
+  invalidCollectionParcel: pair('Invalid collection parcel.', 'Colis à retirer invalide.'),
+  parcelNoLongerAwaitingCollection: pair(
+    'That parcel is no longer awaiting collection.',
+    'Ce colis n’est plus en attente de retrait.',
+  ),
+  collectParcelOriginalPort: pair(
+    'Collect this parcel at its original port.',
+    'Retirez ce colis à son port d’origine.',
+  ),
+  choosePositiveAmountWithinParcel: pair(
+    'Choose a positive amount within the parcel balance.',
+    'Choisissez une quantité positive qui ne dépasse pas le solde du colis.',
+  ),
+  pieceGearCollectedWhole: pair('A piece of gear is collected whole.', 'Un équipement se retire en entier.'),
+  selectSurvivingHomePort: pair(
+    'Select a surviving home port.',
+    'Sélectionnez un port d’attache encore en activité.',
+  ),
+  useVesselCollectPort: pair(
+    'Use your vessel to collect at this port.',
+    'Utilisez votre vaisseau pour le retrait à ce port.',
+  ),
+  chooseLargerAmount: pair('Choose a larger amount.', 'Choisissez une quantité supérieure.'),
+  assetCommittedSaleWithdrawListing: pair(
+    'This asset is committed to a sale. Withdraw the listing first.',
+    'Ce bien est engagé dans une vente. Retirez d’abord l’annonce.',
+  ),
+  withdrawDisplayedListingsClosingWarehouse: pair(
+    'Withdraw the displayed listings before closing this warehouse.',
+    'Retirez les annonces affichées avant de fermer cet entrepôt.',
+  ),
+  noMatchingSpaceSelectedReserve: pair(
+    'There is no matching space in the selected reserve.',
+    'La réserve sélectionnée ne dispose d’aucune place adaptée.',
+  ),
+  chooseActiveWarehouseWorld: pair(
+    'Choose an active warehouse on this world.',
+    'Choisissez un entrepôt actif sur ce monde.',
+  ),
+  objectNoLongerReserve: pair(
+    'The object is no longer in this reserve.',
+    'L’objet n’est plus dans cette réserve.',
+  ),
+  objectAlready: pair('This object is already there.', 'Cet objet se trouve déjà ici.'),
+  crewMemberStillAccountBound: pair(
+    'A crew member is still account-bound.',
+    'Un membre d’équipage est encore lié au compte.',
+  ),
+  currentOwnerListWorld: pair(
+    'Only the current owner can list a world.',
+    'Seul le propriétaire actuel peut mettre un monde en vente.',
+  ),
+  vesselNoLongerStorage: pair('That vessel is no longer in storage.', 'Ce vaisseau n’est plus en réserve.'),
+  unitNoLongerStorage: pair('That unit is no longer in storage.', 'Cette unité n’est plus en réserve.'),
+  offerCargoOrPiecePortable: pair(
+    'Offer cargo or a piece of portable gear from your hold.',
+    'Proposez du fret ou un équipement transportable de votre soute.',
+  ),
+  chooseSpecificObjectPublicReserve: pair(
+    'Choose a specific object from the public reserve.',
+    'Choisissez un objet précis dans la réserve publique.',
+  ),
+  chooseValidResourcePositiveQuantity: pair(
+    'Choose a valid resource and a positive quantity.',
+    'Choisissez une ressource valide et une quantité positive.',
+  ),
+  unknownGear: pair('Unknown gear.', 'Équipement inconnu.'),
+  chooseTwoDifferentGoods: pair('Choose two different goods.', 'Choisissez deux marchandises différentes.'),
+  unknownWorld: pair('Unknown world.', 'Monde inconnu.'),
+  noTradingPostWorld: pair('There is no trading post on this world.', 'Aucun comptoir sur ce monde.'),
+  dockHereOrRequestAllied: pair(
+    'Dock here or request allied access from orbit.',
+    'Mettez-vous à quai ici ou demandez un accès allié depuis l’orbite.',
+  ),
+  ownerKeptTheseWarehousesPrivate: pair(
+    'The owner has kept these warehouses private.',
+    'Le propriétaire a gardé ces entrepôts privés.',
+  ),
+  requestedObjectNoLongerPublic: pair(
+    'The requested object is no longer on public display.',
+    'L’objet demandé n’est plus exposé au public.',
+  ),
+  noPublicWarehousePort: pair(
+    'There is no public warehouse at this port.',
+    'Aucun entrepôt public à ce port.',
+  ),
+  visitAnotherSovereignProposeExchange: pair(
+    'Visit another Sovereign to propose an exchange.',
+    'Rendez visite à un autre Souverain pour proposer un échange.',
+  ),
+  selectDockedVessel: pair('Select a docked vessel.', 'Sélectionnez un vaisseau à quai.'),
+  dockChosenVesselSendingProposal: pair(
+    'Dock your chosen vessel before sending a proposal.',
+    'Mettez le vaisseau choisi à quai avant d’envoyer une proposition.',
+  ),
+  loadItemProposingExchange: pair(
+    'Load that item before proposing the exchange.',
+    'Chargez cet article avant de proposer l’échange.',
+  ),
+  alreadyOpenProposalObjectPort: pair(
+    'You already have an open proposal for this object at this port.',
+    'Vous avez déjà une proposition en cours pour cet objet à ce port.',
+  ),
+  buyerShipNoLongerDocked: pair(
+    "The buyer's ship is no longer docked here.",
+    'Le vaisseau de l’acheteur n’est plus à quai ici.',
+  ),
+  namedShipLeftDock: pair('The named ship has left the dock.', 'Le vaisseau désigné a quitté le quai.'),
+  offeredGearNoLongerAboard: pair(
+    'The offered gear is no longer aboard.',
+    'L’équipement proposé n’est plus à bord.',
+  ),
+  displayedGearNoLongerHere: pair(
+    'The displayed gear is no longer here.',
+    'L’équipement exposé n’est plus ici.',
+  ),
+  noProposalFound: pair('No proposal found.', 'Aucune proposition trouvée.'),
+  twoPartiesMayAnswerProposal: pair(
+    'Only the two parties may answer this proposal.',
+    'Seules les deux parties peuvent répondre à cette proposition.',
+  ),
+  reviewFullTermsMarketResponding: pair(
+    'Review the full terms in Market before responding.',
+    'Relisez les conditions complètes dans Marché avant de répondre.',
+  ),
+  termsChangedRefreshProposal: pair(
+    'The terms have changed. Refresh the proposal.',
+    'Les conditions ont changé. Actualisez la proposition.',
+  ),
+  proposerWithdrawOffer: pair(
+    'Only the proposer can withdraw the offer.',
+    'Seul l’auteur de la proposition peut retirer l’offre.',
+  ),
+  waitPartnerRespond: pair('Wait for your partner to respond.', 'Attendez la réponse de votre partenaire.'),
+  ownerReviseInitialProposal: pair(
+    'Only the owner can revise an initial proposal.',
+    'Seul le propriétaire peut modifier la proposition initiale.',
+  ),
+  changeTermsCounter: pair(
+    'Change the terms before you counter.',
+    'Modifiez les conditions avant de faire une contre-offre.',
+  ),
+  proposalExpired: pair('This proposal has expired.', 'Cette proposition a expiré.'),
+  amountOutsidePoolPrecision: pair(
+    'This amount is outside the pool precision.',
+    'Cette quantité dépasse la précision de la réserve de liquidité.',
+  ),
+  unknownMarketPort: pair('Unknown market at this port.', 'Marché inconnu dans ce port.'),
+  waitMarketReopen: pair('Wait for the market to reopen.', 'Attendez la réouverture du marché.'),
+  chooseSlotAvailableMarketLevel: pair(
+    'Choose a slot available at this market level.',
+    'Choisissez un emplacement disponible à ce niveau de marché.',
+  ),
+  slotOccupiedByListing: pair('This slot is occupied by a listing.', 'Une annonce occupe cet emplacement.'),
+  recentPriceChange: pair(
+    'This slot was just repriced. Wait a minute before changing its price or pair.',
+    'Le prix de cet emplacement vient de changer. Attendez une minute avant de modifier le prix ou la paire.',
+  ),
+  pairAlreadyClosed: pair('This pair has already closed.', 'Cette paire est déjà fermée.'),
+  withdrawBeforeClosingPool: pair(
+    'A pool stays open until every provider has withdrawn.',
+    'La réserve de liquidité reste ouverte jusqu’au retrait de tous les apporteurs.',
+  ),
+  invalidMarketLimits: pair('Invalid market limits.', 'Limites de marché invalides.'),
+  ownerDebitPlanetaryStock: pair(
+    'Only the owner can debit planetary stock.',
+    'Seul le propriétaire peut débiter le stock planétaire.',
+  ),
+  noActivePoolSlot: pair(
+    'There is no active pool in this slot.',
+    'Aucune réserve de liquidité active à cet emplacement.',
+  ),
+  pairChangedCheckCurrentReserves: pair(
+    'This pair has changed. Check the current reserves.',
+    'Cette paire a changé. Vérifiez les réserves actuelles.',
+  ),
+  noProviderRecordPool: pair(
+    'No provider record for this pool.',
+    'Aucun apporteur enregistré pour cette réserve de liquidité.',
+  ),
+  enterPositiveDeposit: pair('Enter a positive deposit.', 'Saisissez un dépôt positif.'),
+  matchingDepositIncreasedReviewCurrent: pair(
+    'The matching deposit has increased. Review the current price.',
+    'La contrepartie requise a augmenté. Vérifiez le cours actuel.',
+  ),
+  matchingDepositOutsidePermittedRange: pair(
+    'The matching deposit is outside the permitted range.',
+    'La contrepartie requise sort des limites autorisées.',
+  ),
+  ownerNotOpenedPool: pair(
+    'The owner has not opened this pool to you.',
+    'Le propriétaire ne vous a pas ouvert cette réserve de liquidité.',
+  ),
+  noLiquidityNamePool: pair(
+    'There is no liquidity in your name in this pool.',
+    'Vous n’avez aucune liquidité à votre nom dans cette réserve.',
+  ),
+  chooseWithdrawalUp100: pair(
+    'Choose a withdrawal up to 100%.',
+    'Choisissez un retrait de 100 % au maximum.',
+  ),
+  projectedWithdrawalChangedCheckCurrent: pair(
+    'Your projected withdrawal has changed. Check the current reserves.',
+    'Le retrait prévu a changé. Vérifiez les réserves actuelles.',
+  ),
+  poolSharesStillHeld: pair(
+    'The pool cannot close while other shares remain.',
+    'Impossible de fermer la réserve tant que d’autres détiennent des parts.',
+  ),
+  changeBelowPoolPrecision: pair(
+    'This change is below the pool precision.',
+    'Cette variation est inférieure à la précision de la réserve.',
+  ),
+  missingPoolOwner: pair(
+    'A pool without a known provider cannot be destroyed.',
+    'Impossible de détruire une réserve dont l’apporteur est inconnu.',
+  ),
+  noActiveMarketPairSlot: pair(
+    'No active market pair in this slot.',
+    'Aucune paire de marché active à cet emplacement.',
+  ),
+  checkWhetherSlotHoldsFixed: pair(
+    'Check whether this slot holds a fixed price or an AMM pool.',
+    'Vérifiez si cet emplacement propose un prix fixe ou une réserve AMM.',
+  ),
+  pairRestrictedCustomerList: pair(
+    'This pair has a restricted customer list.',
+    'Cette paire est réservée à une liste de clients.',
+  ),
+  orderExceedsRemainingDailyLimit: pair(
+    'This order exceeds the remaining daily limit.',
+    'Cet ordre dépasse le plafond journalier restant.',
+  ),
+  orderExceedsRemainingDailyLimitSlot: pair(
+    'This order exceeds the remaining daily limit for this slot.',
+    'Cet ordre dépasse le plafond journalier restant de cet emplacement.',
+  ),
+  orderExceedsLifetimeLimit: pair(
+    'This order exceeds the lifetime limit.',
+    'Cet ordre dépasse la limite cumulée.',
+  ),
+  chooseValidInputResource: pair(
+    'Choose a valid input resource.',
+    'Choisissez une ressource d’entrée valide.',
+  ),
+  marketCannotCoverOutput: pair(
+    'The market cannot cover that output.',
+    'Le marché ne peut fournir la quantité demandée.',
+  ),
+  pairCannotSettleOrder: pair(
+    'This pair cannot settle that order.',
+    'Cette paire ne peut honorer cet ordre.',
+  ),
+  chooseLargerOrder: pair('Choose a larger order.', 'Choisissez un ordre plus important.'),
+  poolChangedReviewCurrentReserves: pair(
+    'The pool changed. Review the current reserves.',
+    'La réserve de liquidité a changé. Vérifiez les réserves actuelles.',
+  ),
+  unknownMarket: pair('Unknown market.', 'Marché inconnu.'),
+  choosePositiveOrderSize: pair(
+    'Choose a positive order size.',
+    'Choisissez une quantité positive pour l’ordre.',
+  ),
+  chooseTwoDifferentResources: pair(
+    'Choose two different resources.',
+    'Choisissez deux ressources différentes.',
+  ),
+  noExecutableRoutePort: pair('No executable route at this port.', 'Aucun circuit réalisable dans ce port.'),
+  noViableTradeRoute: pair(
+    'No route can fill this order. Try a different pair or amount.',
+    'Aucun circuit ne peut servir cet ordre. Essayez une autre paire ou quantité.',
+  ),
+  priceChangedReviewNewQuote: pair(
+    'The price changed. Review the new quote before trading.',
+    'Le cours a changé. Vérifiez la nouvelle cotation avant l’échange.',
+  ),
+  chooseValidCustomerVolumeLimits: pair(
+    'Choose valid customer and volume limits.',
+    'Choisissez des limites valides de clientèle et de volume.',
+  ),
+  poolStaysOpenUntilEveryProvider: pair(
+    'A pool stays open until every provider withdraws.',
+    'La réserve de liquidité reste ouverte jusqu’au retrait de tous les apporteurs.',
+  ),
+  dockPortSeeAvailablePairs: pair(
+    'Dock at this port to see the available pairs.',
+    'Mettez-vous à quai dans ce port pour voir les paires disponibles.',
+  ),
+  liquidityPoolsRequireMarketL2: pair(
+    'Liquidity pools require a market L2+.',
+    'Les réserves de liquidité exigent un marché de niveau 2 ou plus.',
+  ),
+  ammPoolOccupiesSlotWithdraw: pair(
+    'An AMM pool occupies this slot. Withdraw the liquidity first.',
+    'Une réserve AMM occupe cet emplacement. Retirez d’abord la liquidité.',
+  ),
+  closeFixedPairOpeningPool: pair(
+    'Close the fixed pair before opening a pool.',
+    'Fermez la paire à prix fixe avant d’ouvrir une réserve de liquidité.',
+  ),
+  hospitalityRequiresFullyMercantileGovernment: pair(
+    'Hospitality requires a fully Mercantile government.',
+    'L’accueil exige un gouvernement entièrement marchand.',
+  ),
+  offerEachHospitalityResourceOnce: pair(
+    'Offer each hospitality resource once.',
+    'Proposez chaque ressource d’accueil une seule fois.',
+  ),
+  cannotRequestHospitalityHere: pair(
+    'You cannot request hospitality here.',
+    'Vous ne pouvez pas demander l’accueil ici.',
+  ),
+  choosePositiveAmount: pair('Choose a positive amount.', 'Choisissez une quantité positive.'),
+  worldNoHost: pair('This world has no host.', 'Ce monde n’a pas d’hôte.'),
+  offerClosed: pair('That offer has closed.', 'Cette offre est close.'),
+  reviewPriceFillingReservoir: pair(
+    'Review the price before filling a reservoir.',
+    'Vérifiez le prix avant de remplir un réservoir.',
+  ),
+  hostChangedPriceOrPair: pair(
+    'The host has changed the price or pair. Review this offer again.',
+    'L’hôte a modifié le prix ou la paire. Vérifiez à nouveau cette offre.',
+  ),
+  remainingStockReservedByHost: pair(
+    'The remaining stock is reserved by the host.',
+    'Le stock restant est réservé par l’hôte.',
+  ),
+  supplyTypeChanged: pair('Supply type changed.', 'Le type de ravitaillement a changé.'),
+};

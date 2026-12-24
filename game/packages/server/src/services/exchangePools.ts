@@ -1,4 +1,6 @@
+/** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §3, §5 | docs/DESIGN_GUIDE.md §4.1, §5.1, §11.1–§11.2 */
+import { notices } from '../messages/catalogue.js';
 import type pg from 'pg';
 import {
   EXCHANGE_SLOT_CUSTOMERS, MARKET_SLOTS_BY_LEVEL, REPRICE_MIN_INTERVAL_MS,
@@ -26,7 +28,7 @@ function liquidityQuote<T>(quote: () => T): T {
   try {
     return quote();
   } catch (error) {
-    if (error instanceof RangeError) unavailable('This amount is outside the pool precision.');
+    if (error instanceof RangeError) unavailable(notices.amountOutsidePoolPrecision);
     throw error;
   }
 }
@@ -47,11 +49,11 @@ export async function lockSlot(c: pg.PoolClient, input: PortSlot, requireActive 
     `SELECT * FROM buildings WHERE body_id=$1 AND id=$2 AND key='market' FOR UPDATE`,
     [input.bodyId, input.marketId],
   );
-  if (!market) missing('Unknown market at this port.');
-  if (requireActive && market.status !== 'active') unavailable('Wait for the market to reopen.');
+  if (!market) missing(notices.unknownMarketPort);
+  if (requireActive && market.status !== 'active') unavailable(notices.waitMarketReopen);
   if (!Number.isInteger(input.slotIndex) || input.slotIndex < 0 ||
       input.slotIndex >= MARKET_SLOTS_BY_LEVEL[market.level as 1 | 2 | 3]) {
-    unavailable('Choose a slot available at this market level.');
+    unavailable(notices.chooseSlotAvailableMarketLevel);
   }
   const slots = slotsOf(market);
   return { market, slots, slot: slots[input.slotIndex] };
@@ -62,7 +64,7 @@ export async function assertSlotUnlisted(c: Reader, marketId: string, index: num
     `SELECT 1 FROM exchange_listings WHERE market_id=$1 AND slot_index=$2 AND status='open'`,
     [marketId, index],
   );
-  if (rowCount) unavailable('This slot is occupied by a listing.');
+  if (rowCount) unavailable(notices.slotOccupiedByListing);
 }
 
 /** Called after locking the market, including legacy fixed-price and seed commands. */
@@ -80,7 +82,7 @@ export async function registerFixedPrice(
   );
   const last = prior?.priced_at ? ms(prior.priced_at) : previous?.rateUpdatedAtMs;
   if (last !== undefined && nowMs - last < REPRICE_MIN_INTERVAL_MS) {
-    unavailable('This slot was just repriced. Wait a minute before changing its price or pair.');
+    unavailable(notices.recentPriceChange);
   }
   await c.query(
     `INSERT INTO exchange_slot_policy(market_id,slot_index,priced_at) VALUES ($1,$2,$3)
@@ -112,14 +114,14 @@ export function amendMarket(
   return exchangeTransaction(pool, async (c) => {
     await ownWorld(c, input.bodyId, playerId);
     const { market, slots, slot } = await lockSlot(c, input);
-    if (!slot) missing('This pair has already closed.');
+    if (!slot) missing(notices.pairAlreadyClosed);
     if (input.action === 'close') {
-      if (isAmmSlot(slot)) unavailable('A pool stays open until every provider has withdrawn.');
+      if (isAmmSlot(slot)) unavailable(notices.withdrawBeforeClosingPool);
       slots[input.slotIndex] = null;
     } else {
       const t = input.terms;
       if ([t.dailyLimitT, t.absoluteLimitT].some((n) => n !== 0 && !validExchangeQuantity(n)) ||
-          t.whitelist.length > EXCHANGE_SLOT_CUSTOMERS) unavailable('Invalid market limits.');
+          t.whitelist.length > EXCHANGE_SLOT_CUSTOMERS) unavailable(notices.invalidMarketLimits);
       slot.dailyLimitT = t.dailyLimitT;
       slot.absoluteLimitT = t.absoluteLimitT;
       slot.whitelist = [...new Set(t.whitelist)];
@@ -150,25 +152,25 @@ export function changeLiquidity(
   return exchangeTransaction(pool, async (c) => {
     const world = (await lockWorlds(c, [input.bodyId])).get(input.bodyId)!;
     const owner = world.owner_id === playerId;
-    if (ownerOnly && !owner) forbidden('Only the owner can debit planetary stock.');
+    if (ownerOnly && !owner) forbidden(notices.ownerDebitPlanetaryStock);
     const { marketId, slotIndex } = input;
     const { slots, slot } = await lockSlot(c, input, input.action === 'add');
-    if (!isAmmSlot(slot)) missing('There is no active pool in this slot.');
+    if (!isAmmSlot(slot)) missing(notices.noActivePoolSlot);
     const { rows, total } = await providers(c, marketId, slotIndex);
     const held = Number(rows.find((r) => r.player_id === playerId)?.units ?? 0);
     const { x, y, rx, ry } = slot.pool;
     if (input.expected && (input.expected.x !== x || input.expected.y !== y)) {
-      unavailable('This pair has changed. Check the current reserves.');
+      unavailable(notices.pairChangedCheckCurrentReserves);
     }
-    if (total <= 0) unavailable('No provider record for this pool.');
+    if (total <= 0) unavailable(notices.noProviderRecordPool);
     let deltaX: number, deltaY: number;
     if (input.action === 'add') {
-      if (!validExchangeQuantity(input.tonsX)) unavailable('Enter a positive deposit.');
+      if (!validExchangeQuantity(input.tonsX)) unavailable(notices.enterPositiveDeposit);
       const deposit = liquidityQuote(() => liquidityDeposit(rx, ry, total, input.tonsX));
       if (input.expected && deposit.y > input.expected.maxY) {
-        unavailable('The matching deposit has increased. Review the current price.');
+        unavailable(notices.matchingDepositIncreasedReviewCurrent);
       }
-      if (!validExchangeQuantity(deposit.y)) unavailable('The matching deposit is outside the permitted range.');
+      if (!validExchangeQuantity(deposit.y)) unavailable(notices.matchingDepositOutsidePermittedRange);
       deltaX = deposit.x;
       deltaY = deposit.y;
       if (!owner) {
@@ -178,9 +180,9 @@ export function changeLiquidity(
         );
         await assertTradeAccess(c, world.id, playerId);
         if (!policy?.visitor_lp || (slot.whitelist.length && !slot.whitelist.includes(playerId))) {
-          forbidden('The owner has not opened this pool to you.');
+          forbidden(notices.ownerNotOpenedPool);
         }
-        if (!input.shipId) unavailable('Select a docked vessel.');
+        if (!input.shipId) unavailable(notices.selectDockedVessel);
         const ship = await lockShip(c, world.id, playerId, input.shipId);
         changeCargo(ship, x, -deposit.x);
         changeCargo(ship, y, -deposit.y);
@@ -195,17 +197,17 @@ export function changeLiquidity(
         [marketId, slotIndex, playerId, deposit.units],
       );
     } else {
-      if (!held) forbidden('There is no liquidity in your name in this pool.');
+      if (!held) forbidden(notices.noLiquidityNamePool);
       if (!Number.isFinite(input.pct) || input.pct <= 0 || input.pct > 100) {
-        unavailable('Choose a withdrawal up to 100%.');
+        unavailable(notices.chooseWithdrawalUp100);
       }
       const share = liquidityQuote(() => liquidityWithdrawal(rx, ry, total, held, input.pct));
       if (input.expected && (share.x + 1e-12 < input.expected.minX || share.y + 1e-12 < input.expected.minY)) {
-        unavailable('Your projected withdrawal has changed. Check the current reserves.');
+        unavailable(notices.projectedWithdrawalChangedCheckCurrent);
       }
       deltaX = -share.x;
       deltaY = -share.y;
-      if (share.closes && rows.length !== 1) unavailable('The pool cannot close while other shares remain.');
+      if (share.closes && rows.length !== 1) unavailable(notices.poolSharesStillHeld);
       if (share.closes) slots[slotIndex] = null;
       if (share.units === held) {
         await c.query(
@@ -227,7 +229,7 @@ export function changeLiquidity(
       slot.pool.rx += deltaX;
       slot.pool.ry += deltaY;
       if (!(slot.pool.rx > 0) || !(slot.pool.ry > 0) || slot.pool.rx === rx || slot.pool.ry === ry) {
-        unavailable('This change is below the pool precision.');
+        unavailable(notices.changeBelowPoolPrecision);
       }
     }
     await writeSlots(c, marketId, slots);
@@ -265,7 +267,7 @@ export async function releaseExchangePool(c: pg.PoolClient, marketId: string, no
   for (const [index, slot] of slots.entries()) {
     if (!isAmmSlot(slot)) continue;
     const { rows, total } = await providers(c, marketId, index);
-    if (!total) unavailable('A pool without a known provider cannot be destroyed.');
+    if (!total) unavailable(notices.missingPoolOwner);
     for (const r of rows) {
       const fraction = Number(r.units) / total;
       const { x, y, rx, ry } = slot.pool;

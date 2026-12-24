@@ -1,4 +1,6 @@
+/** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3 | docs/BROADCAST.md §1–§7 | docs/SCHEMA.md §074 | docs/DAT.md §14.5 | docs/DESIGN_SYSTEM_APP.md §14.15/§14.21 | docs/MANUAL_PLAN.md §5/§10.1 | docs/OVERHAUL.md §O6.9 */
+import { notices } from '../messages/catalogue.js';
 import {chronicleCharter} from './chronicle.js';
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §2–4/§9 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §2 | docs/GAME_BOOK.md §23 | docs/DESIGN_GUIDE.md §5.1/§15 | docs/MANUAL_PLAN.md §5. */
@@ -18,8 +20,8 @@ import {
 } from './diplomacyCore.js';
 import { refreshDiplomaticRights } from './diplomacyAccess.js';
 
-const refused = () => new CommandError('forbidden', 'Your role does not allow this charter action.');
-const stale = () => new CommandError('not_available', 'The roster has changed. Check the latest signatures.');
+const refused = () => new CommandError('forbidden', notices.roleDoesNotAllowCharter);
+const stale = () => new CommandError('not_available', notices.rosterChangedCheckLatestSignatures);
 
 function charterIdentity(raw: FactionIdentity): FactionIdentity {
   const name = cleanText(raw.name, CHARTER_NAME_MIN, CHARTER_NAME_MAX, 'Faction name');
@@ -27,7 +29,7 @@ function charterIdentity(raw: FactionIdentity): FactionIdentity {
   const charter = cleanText(raw.charter, 0, MESSAGE_MAX_CHARS, 'Charter');
   if (!/^[A-Z0-9]+$/.test(tag) || tag.length > CHARTER_TAG_MAX ||
       /[\p{Cc}\p{Cf}]/u.test(name) || !FACTION_CRESTS.includes(raw.crest)) {
-    throw new CommandError('not_available', 'Use a single-line name and an insignia of letters A–Z or digits.');
+    throw new CommandError('not_available', notices.useSingleLineNameInsignia);
   }
   return { name, tag, crest: raw.crest, charter };
 }
@@ -40,7 +42,7 @@ async function ensureFree(client: pg.PoolClient, players: string[], ownDraft?: s
         AND id IS DISTINCT FROM $2::uuid LIMIT 1`,
     [players, ownDraft ?? null],
   );
-  if (rowCount) throw new CommandError('not_available', 'Each Sovereign can serve under only one banner.');
+  if (rowCount) throw new CommandError('not_available', notices.eachSovereignServeUnderOne);
 }
 
 async function requireSeat(client: pg.PoolClient, owner: string, seatId: string) {
@@ -49,14 +51,14 @@ async function requireSeat(client: pg.PoolClient, owner: string, seatId: string)
     "SELECT 1 FROM buildings WHERE body_id=$1 AND key='faction_hq' AND status='active' FOR SHARE",
     [seatId],
   );
-  if (!rowCount) throw new CommandError('not_available', 'The founding world needs an active faction headquarters.');
+  if (!rowCount) throw new CommandError('not_available', notices.foundingWorldNeedsActiveFaction);
   return world;
 }
 
 /** Unique constraints settle concurrent claims on a name, seal and player. */
 function charterConflict(error: unknown): never {
   if ((error as { code?: string })?.code === '23505') {
-    throw new CommandError('not_available', 'This banner, insignia or seat is already claimed.');
+    throw new CommandError('not_available', notices.bannerInsigniaOrSeatAlready);
   }
   throw error;
 }
@@ -75,7 +77,7 @@ export function proposeFaction(pool: pg.Pool, actor: string, seatId: string, inp
          ) RETURNING id`,
       [actor, seatId, name, tag, crest, charter],
     );
-    if (!rows[0]) throw new CommandError('not_available', 'A charter already bears this name or insignia.');
+    if (!rows[0]) throw new CommandError('not_available', notices.charterNameOrInsigniaTaken);
     const id = String(rows[0].id);
     await client.query(
       "INSERT INTO faction_members(faction_id,player_id,role) VALUES ($1,$2,'founder')", [id, actor],
@@ -102,9 +104,9 @@ async function ratify(client: pg.PoolClient, faction: pg.QueryResultRow) {
   );
   const founders = rows.map((r) => String(r.player_id));
   if (founders.length < CHARTER_FOUNDERS || !founders.includes(faction.owner_id)) {
-    throw new CommandError('not_available', `Ratification requires ${CHARTER_FOUNDERS} consenting founders.`);
+    throw new CommandError('not_available', notices.consentingFounders(CHARTER_FOUNDERS));
   }
-  if (!faction.seat_id) throw new CommandError('not_available', 'The founding seat has been lost.');
+  if (!faction.seat_id) throw new CommandError('not_available', notices.foundingSeatBeenLost);
   const world = await requireSeat(client, faction.owner_id, faction.seat_id);
   await lockSovereigns(client, founders);
   await ensureFree(client, founders, faction.id);
@@ -113,7 +115,7 @@ async function ratify(client: pg.PoolClient, faction: pg.QueryResultRow) {
     await payCost(client, world.id, world.climate, { fuel_cells: CHARTER_CELLS }, nowMs);
   } catch (error) {
     if (error instanceof CommandError && error.code === 'insufficient_resources') {
-      throw new CommandError('insufficient_resources', `Store ${CHARTER_CELLS} T of fuel cells on the founding world.`);
+      throw new CommandError('insufficient_resources', notices.charterCells(CHARTER_CELLS));
     }
     throw error;
   }
@@ -155,7 +157,7 @@ export function factionOrder(
     const role = roster.find((p) => p.player_id === actor)?.role;
     const targetRole = roster.find((p) => p.player_id === target)?.role;
     if ((action === 'accept' || action === 'leave') && phase !== (active?'active':'draft')) {
-      throw new CommandError('not_available','Check the latest charter before confirming your decision.');
+      throw new CommandError('not_available',notices.checkLatestCharterConfirmingDecision);
     }
     const moderator = active && role === 'moderator';
     if (action === 'ratify' || action === 'cancel') {
@@ -190,7 +192,7 @@ export function factionOrder(
     if (!target || target === actor || target === f.owner_id || (!isOwner && !moderator)) throw refused();
     switch (action) {
       case 'invite': {
-        if (targetRole === 'banned') throw new CommandError('forbidden', 'Lift the ban before sending a new invitation.');
+        if (targetRole === 'banned') throw new CommandError('forbidden', notices.liftBanSendingNewInvitation);
         if (targetRole && targetRole !== 'retired') throw stale();
         await requireContact(client, actor, target);
         await lockSovereigns(client, [target]);

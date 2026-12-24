@@ -1,6 +1,8 @@
+/** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O3-4 | docs/BOURSE.md §§2–5/10/11 | docs/DAT.md §14.31 | docs/SCHEMA.md §087 | docs/BALANCE_LOG.md Round 26 | docs/MANUAL_PLAN.md §10.30 */
 /** @spec docs/BACKLOG.md#O3-2e | docs/BOURSE.md §§1–13 | docs/SCHEMA.md §088 | docs/DAT.md §14.32 | docs/DESIGN_SYSTEM_APP.md §14.53 | docs/MANUAL_PLAN.md §10.31 */
 /** @spec docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
+import { notices } from '../messages/catalogue.js';
 import { bourseRules as rules } from '@atg/shared';
 import type pg from 'pg';
 import { requireWorldService } from '../custody/worldAccess.js';
@@ -30,11 +32,11 @@ export function setPlace(pool: pg.Pool, player: string, body: string, open: bool
   return transaction(pool, async (c) => {
     await visibleWorld(c, player, body);
     const world = (await lockScope(c, [body])).get(body)!;
-    if (world.owner_id !== player) forbidden('Only the current owner can manage this place.');
+    if (world.owner_id !== player) forbidden(notices.currentOwnerManagePlace);
     if (open) {
       await requireWorldService(c, body, 'newMarket', true);
       await assertOffSiege(c, body);
-      if (!await merchant(c, world)) unavailable('A Merchant must govern here to open the exchange.');
+      if (!await merchant(c, world)) unavailable(notices.merchantGovernHereOpenExchange);
       await c.query(
         `INSERT INTO bourse_places(body_id,is_open) VALUES($1,true)
          ON CONFLICT(body_id) DO UPDATE SET is_open=true`, [body],
@@ -48,9 +50,9 @@ export function setShare(pool: pg.Pool, player: string, body: string, resource: 
   return transaction(pool, async (c) => {
     await visibleWorld(c, player, body);
     const world = (await lockScope(c, [], [body])).get(body)!;
-    if (world.owner_id !== player) forbidden('You do not control this depot.');
+    if (world.owner_id !== player) forbidden(notices.doNotControlDepot);
     if (!Number.isInteger(pct) || pct < 0 || pct > rules.BOURSE_DEFAULT_SHARE_PCT) {
-      unavailable('Choose a share within the permitted depot range.');
+      unavailable(notices.chooseShareWithinPermittedDepot);
     }
     await requireWorldService(c, body, 'newMarket', true);
     await c.query(
@@ -64,10 +66,10 @@ export function setShare(pool: pg.Pool, player: string, body: string, resource: 
 export function cancelOrder(pool: pg.Pool, player: string, order: string) {
   return transaction(pool, async (c) => {
     const { rows: [hint] } = await c.query('SELECT body_id FROM bourse_orders WHERE id=$1 AND player_id=$2', [order, player]);
-    if (!hint) missing('No such open order.');
+    if (!hint) missing(notices.noOpenOrder);
     await lockScope(c, [hint.body_id]);
     const { rows: [row] } = await c.query('SELECT * FROM bourse_orders WHERE id=$1 AND player_id=$2 FOR UPDATE', [order, player]);
-    if (!row) missing('No such open order.');
+    if (!row) missing(notices.noOpenOrder);
     await cancelRow(c, row, Date.now());
     return { ok: true };
   });
@@ -83,7 +85,7 @@ export async function merchantDeparted(c: Client, body: string, now: number) {
        WHERE p.body_id=$1 AND p.is_open FOR UPDATE OF b`, [body],
   );
   if (!site || await merchant(c, site)) return;
-  await lockScope(c, [body], [], undefined, () => unavailable('Exchange busy. Retry departure.'));
+  await lockScope(c, [body], [], undefined, () => unavailable(notices.exchangeBusyRetryDeparture));
   await suspend(c, body, now);
 }
 

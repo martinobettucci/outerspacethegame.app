@@ -1,4 +1,6 @@
+/** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
+import { notices } from '../messages/catalogue.js';
 import { requireWorldService } from '../custody/worldAccess.js'
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §1–§5 | docs/DESIGN_GUIDE.md §4.1/§5.1/§15. */
 import {
@@ -56,7 +58,7 @@ export async function lockSovereigns(client: pg.PoolClient, ids: string[]): Prom
     'SELECT id FROM players WHERE id = ANY($1::uuid[]) ORDER BY id FOR UPDATE',
     [ids],
   );
-  if (rowCount !== new Set(ids).size) throw new CommandError('not_found', 'No such Sovereign.');
+  if (rowCount !== new Set(ids).size) throw new CommandError('not_found', notices.noSovereign);
 }
 
 export async function requireWorld(client: pg.PoolClient, playerId: string, bodyId: string) {
@@ -66,7 +68,7 @@ export async function requireWorld(client: pg.PoolClient, playerId: string, body
   );
   const world = rows[0];
   if (!world || world.owner_id !== playerId) {
-    throw new CommandError('forbidden', 'Only the current ruler may issue orders here.');
+    throw new CommandError('forbidden', notices.currentRulerMayIssueOrders);
   }
   await requireWorldService(client,bodyId,'credits',true);
   return world;
@@ -84,14 +86,14 @@ export async function hasContact(db: Db, a: string, b: string): Promise<boolean>
 
 export async function requireContact(db: Db, a: string, b: string) {
   if (!(await hasContact(db, a, b))) {
-    throw new CommandError('forbidden', 'Establish a direct channel by exchanging hails first.');
+    throw new CommandError('forbidden', notices.establishDirectChannelByExchanging);
   }
 }
 
 export function cleanText(value: string, min: number, max: number, subject: string) {
   const text = value.normalize('NFC').trim();
   if (text.length < min || text.length > max || text.includes('\u0000')) {
-    throw new CommandError('not_available', `${subject} must contain ${min}–${max} characters.`);
+    throw new CommandError('not_available', notices.nameLength(subject, min, max));
   }
   return text;
 }

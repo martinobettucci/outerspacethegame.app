@@ -1,5 +1,10 @@
+/** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 const en = {
+    checkSignals:'Check signal connection',
+    fetchingSignals:'Checking signals',
+    sentSignal:'Hail sent. Watch Signals for a reply.',
+    signalCount:(h:number,i:number)=>h+' incoming hail'+(h===1?'':'s')+' · '+i+' charter invitation'+(i===1?'':'s'),
   openCount: 'open',
   waitingCount: 'waiting',
   memberships: 'Membership and invitations',
@@ -382,6 +387,10 @@ const en = {
 };
 
 const fr: typeof en = {
+    checkSignals:'Vérifiez la réception des signaux',
+    fetchingSignals:'Vérification des signaux',
+    sentSignal:'Appel envoyé. Surveillez la réponse dans Signaux.',
+    signalCount:(h,i)=>h+' appel'+(h>1?'s reçus':' reçu')+' · '+i+' invitation'+(i>1?'s':'')+' à signer une charte',
   openCount: 'ouverts',
   waitingCount: 'en attente',
   memberships: 'Adhésion et invitations',

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §3/§5/§9–10 | docs/COMBAT.md §9 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §5/§6 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §3 | docs/OVERHAUL.md §O6.2 | docs/DESIGN_GUIDE.md §6, §11.1–§11.2 */
 import {
@@ -57,6 +58,6 @@ export async function exchangeMarkets(
         stockT: common.available ? stock[slot.get] ?? 0 : null, nextPriceAt: iso(updated + REPRICE_MIN_INTERVAL_MS),
       } satisfies ExchangePair;
     });
-    return { id: m.id, name: `Market ${Number(m.tile_index) + 1}`, level: Number(m.level), slots };
+    return { id: m.id, tileIndex: Number(m.tile_index), name: `Market ${Number(m.tile_index) + 1}`, level: Number(m.level), slots };
   });
 }

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/DESIGN_GUIDE.md §6/§9.2/§10 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6/§14 | docs/MANUAL_PLAN.md §6 */
 import { term, titleTerm } from '../i18n/catalogue';
@@ -21,6 +22,12 @@ import { formatWallTime } from '../hooks/useGameClock';
 export const groundPolicies: readonly GroundPosture[] = ['hold', 'respond', 'unknown', 'all'];
 
 function messages(french: boolean) {
+  // Retain every pilot's established precision on the narrow scope.
+  const reading = (value: number, precision?: number, fixed = false) => {
+    const raw = precision === undefined ? String(value) : value.toFixed(precision);
+    const text = fixed ? raw : String(Number(raw));
+    return french ? text.replace('.', ',') : text;
+  };
   const unitNames: Record<UnitKey, string> = {
     turret_light: french ? 'Tourelle légère' : 'Light turret',
     turret_heavy: french ? 'Tourelle lourde' : 'Heavy turret',
@@ -33,8 +40,8 @@ function messages(french: boolean) {
     turret_light: french ? 'Vaisseaux en vol stationnaire' : 'Hovering ships',
     turret_heavy: french ? 'Vaisseaux en vol stationnaire' : 'Hovering ships',
     cannon: french
-      ? `Vol stationnaire à moins de ${COMBAT.bandPc} pc`
-      : `Hovering within ${COMBAT.bandPc} pc`,
+      ? `Vol stationnaire à moins de ${reading(COMBAT.bandPc)} pc`
+      : `Hovering within ${reading(COMBAT.bandPc)} pc`,
     tank_ground: french
       ? `Vaisseaux au sol ou en atterrissage forcé ×${COMBAT.tankSpecialty}`
       : `Landed and force-landing ships ×${COMBAT.tankSpecialty}`,
@@ -108,8 +115,8 @@ function messages(french: boolean) {
     shieldLost: french ? 'Bouclier perdu' : 'Shield forfeited',
     shieldExpired: french ? 'Bouclier expiré' : 'Shield expired',
     shieldHint: french
-      ? `Pendant ${COMBAT.shieldDays} jours réels, votre monde natal protège les biens à moins de ${COMBAT.shieldPc} pc. Une action hostile ou un échange avec un autre souverain lève cette protection.`
-      : `Your starter protects assets within ${COMBAT.shieldPc} pc for ${COMBAT.shieldDays} real days. Hostile action or trading with another Sovereign ends this protection.`,
+      ? `Pendant ${COMBAT.shieldDays} jours réels, votre monde natal protège les biens à moins de ${reading(COMBAT.shieldPc)} pc. Une action hostile ou un échange avec un autre souverain lève cette protection.`
+      : `Your starter protects assets within ${reading(COMBAT.shieldPc)} pc for ${COMBAT.shieldDays} real days. Hostile action or trading with another Sovereign ends this protection.`,
     shieldLostHint: french
       ? 'Les hostilités ou le commerce ont désactivé votre bouclier. Le plafond de réception des nouveaux comptes reste en vigueur.'
       : 'Hostilities or trade ended your account shield. The new-account receiving limit still applies.',
@@ -227,11 +234,11 @@ function messages(french: boolean) {
       ? 'Ces ordres peuvent déclencher un tir sans autre confirmation, déclarer la guerre et lever votre bouclier fondateur.'
       : 'These orders can open fire without asking again, declare war and end your founder shield.',
     boardCost: french
-      ? `Restez à moins de ${COMBAT.boardingPc} pc pendant ${COMBAT.boardingHours} heures de jeu. Un vaisseau avec équipage et carburant résiste à l’abordage. Cet acte déclare la guerre.`
-      : `Hold within ${COMBAT.boardingPc} pc for ${COMBAT.boardingHours} game hours. A crewed and fueled ship resists boarding. This declares war.`,
+      ? `Restez à moins de ${reading(COMBAT.boardingPc)} pc pendant ${COMBAT.boardingHours} heures de jeu. Un vaisseau avec équipage et carburant résiste à l’abordage. Cet acte déclare la guerre.`
+      : `Hold within ${reading(COMBAT.boardingPc)} pc for ${COMBAT.boardingHours} game hours. A crewed and fueled ship resists boarding. This declares war.`,
     boardRange: french
-      ? `Abordez une coque sans défense à moins de ${COMBAT.boardingPc} pc.`
-      : `Board a defenseless hull within ${COMBAT.boardingPc} pc.`,
+      ? `Abordez une coque sans défense à moins de ${reading(COMBAT.boardingPc)} pc.`
+      : `Board a defenseless hull within ${reading(COMBAT.boardingPc)} pc.`,
     boardImpossible: french ? 'Les sondes ne peuvent pas être abordées.' : 'Probes cannot be boarded.',
     outOfRange: french
       ? 'Mettez-vous à portée de tir avant d’attaquer.'
@@ -653,24 +660,19 @@ function messages(french: boolean) {
       `${copy.project} ${index + 1} · ${from} → ${to}`,
     level: (level: number) => (french ? `N${level}` : `L${level}`),
     hours: (hours: number) =>
-      hours >= 1
-        ? `${Number(hours.toFixed(1))} ${copy.hours}`
-        : `${Math.round(hours * 60)} ${copy.minutes}`,
-    distance: (pc: number) => `${Number(pc.toFixed(2))} pc`,
+      hours >= 1 ? `${reading(hours, 1)} ${copy.hours}` : `${Math.round(hours * 60)} ${copy.minutes}`,
+    distance: (pc: number) => `${reading(pc, 2)} pc`,
     ordinal: (n: number) => String(n).padStart(2, '0'),
     numeric: (n: number) =>
       Number(n.toFixed(2)).toLocaleString(french ? 'fr-FR' : 'en-US', { maximumFractionDigits: 2 }),
-    position: (p: { x: number; y: number }) => `${p.x.toFixed(1)}  /  ${p.y.toFixed(1)} pc`,
+    position: (p: { x: number; y: number }) => `${reading(p.x, 1, true)}  /  ${reading(p.y, 1, true)} pc`,
     count: (a: number, b: number) => `${a} / ${b}`,
-    fuel: (n: number) => `${Number(n.toFixed(1))} u`,
-    cells: (n: number) => `${Number(n.toFixed(2))} ${copy.cells}`,
-    speed: (n: number) => (french ? `${Number(n.toFixed(1))} pc/j` : `${Number(n.toFixed(1))} pc/d`),
-    pct: (n: number) =>
-      french ? `${Number((n * 100).toFixed(1))} %` : `${Number((n * 100).toFixed(1))}%`,
+    fuel: (n: number) => `${reading(n, 1)} u`,
+    cells: (n: number) => `${reading(n, 2)} ${copy.cells}`,
+    speed: (n: number) => (french ? `${reading(n, 1)} pc/j` : `${reading(n, 1)} pc/d`),
+    pct: (n: number) => (french ? `${reading(n * 100, 1)} %` : `${reading(n * 100, 1)}%`),
     integrity: (now: number, max: number) =>
-      french
-        ? `${Number(now.toFixed(1))} / ${Number(max.toFixed(1))} PV`
-        : `${Number(now.toFixed(1))} / ${Number(max.toFixed(1))} HP`,
+      french ? `${reading(now, 1)} / ${reading(max, 1)} PV` : `${reading(now, 1)} / ${reading(max, 1)} HP`,
     hull: (ship: HullIdentity) =>
       ship.category === 'probe'
         ? ship.probeLevel
@@ -683,8 +685,8 @@ function messages(french: boolean) {
         : ship.size
           ? `${term(french ? 'fr' : 'en', ship.category)} · ${ship.size.toUpperCase()}`
           : term(french ? 'fr' : 'en', ship.category),
-    amount: (n: number) => `${Number(n.toFixed(2))} T`,
-    range: (ship: CombatShip) => `${ship.name} · ${ship.stats.rangePc} pc`,
+    amount: (n: number) => `${reading(n, 2)} T`,
+    range: (ship: CombatShip) => `${ship.name} · ${reading(ship.stats.rangePc)} pc`,
     degree: (vector: { x: number; y: number }) =>
       `${Math.round(((Math.atan2(vector.y, vector.x) * 180) / Math.PI + 360) % 360)}°`,
     minimumCrew: (ship: CombatShip) => (ship.size ? `${ship.crew} / ${MIN_CREW[ship.size]}` : '—'),
@@ -751,7 +753,9 @@ function messages(french: boolean) {
     transport: (name: string, n: number, max: number) =>
       french ? `${name} · ${n} / ${max} conteneurs` : `${name} · ${n} / ${max} containers`,
     nextTech: (prerequisites: string[]) =>
-      french ? `Requiert ${prerequisites.join(', ')}.` : `Requires ${prerequisites.join(', ')}.`,
+      french
+        ? `Requiert ${prerequisites.map((key) => term('fr', key)).join(', ')}.`
+        : `Requires ${prerequisites.join(', ')}.`,
     atHost: (name: string) => (french ? `Chez ${name}` : `At ${name}`),
     timeHint: (minutes: number) => (french ? `${minutes} min de jeu` : `${minutes} game min`),
     labeled: (name: string, value: string) => `${name} · ${value}`,

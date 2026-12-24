@@ -1,4 +1,6 @@
+/** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.5 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
+import { notices } from '../messages/catalogue.js';
 import type pg from 'pg';
 import { config } from '../config.js';
 import { CommandError } from '../services/planets.js';
@@ -48,14 +50,14 @@ export async function prepareConvoy(c: pg.PoolClient, host: ShipRow, nowMs: numb
   if (gate && (host.settlers > 0 || guests.some((g) => g.settlers > 0)))
     throw new CommandError(
       'not_available',
-      'A gate exit opens in deep space. Settlers must travel to a planet.',
+      notices.gateExitOpensDeepSpace,
     );
   for (const guest of guests) {
     if (guest.owner_id !== host.owner_id || survivalOverdue(guest, nowMs))
-      throw new CommandError('not_available', 'Check every guest before departure.');
+      throw new CommandError('not_available', notices.checkEveryGuestDeparture);
     await assertShipFree(c, guest.id);
     if (guest.status !== 'hovering') continue;
-    if (gate) throw new CommandError('not_available', 'Exterior escorts must berth or cross separately.');
+    if (gate) throw new CommandError('not_available', notices.exteriorEscortsBerthOrCross);
     // Stop charging the field at the origin. On separation or arrival the
     // path is billed to this escort with its own shields and armour.
     await rebaseShipHull(c, { ...guest, status: 'transit' }, nowMs);

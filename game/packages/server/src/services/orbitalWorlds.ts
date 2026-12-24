@@ -1,4 +1,7 @@
+/** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
+import { pair } from '../messages/facts.js';
+import { notices, type Description } from '../messages/catalogue.js';
 import { transition } from '../observatory/journal.js';
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
 import type pg from 'pg';
@@ -30,7 +33,7 @@ import { chronicleColony, chronicleGate } from './chronicle.js';
 import { assertOffSiege } from './combatRules.js';
 
 type Client = pg.PoolClient;
-const denied = (reason: string) => new CommandError('not_available', reason);
+const denied = (reason: string | Description) => new CommandError('not_available', reason);
 export async function orbitTransaction<T>(
   pool: pg.Pool,
   work: (c: Client) => Promise<T>,
@@ -72,7 +75,7 @@ export async function assertClear(c: Client, a: Plot, b: Plot, except: string | 
     const origin = { x: row.x, y: row.y };
     const end = row.to_x == null ? origin : { x: row.to_x, y: row.to_y };
     if (!freeCorridor(a, b, origin, end))
-      throw denied('Insufficient orbital clearance. Select another coordinate.');
+      throw denied(notices.insufficientOrbitalClearanceSelectAnother);
   }
 }
 async function project(c: Client, world: string, lock = false): Promise<HabitatProject> {
@@ -119,7 +122,7 @@ export async function orbitalDesk(c: Client, s: ProductionSnapshot): Promise<Orb
 }
 async function yard(c: Client, player: string, world: string, building: string) {
   const planet = await loadOwnedPlanet(c, player, world);
-  if (!(planet.population > 0)) throw denied('No workers can report to the yard.');
+  if (!(planet.population > 0)) throw denied(notices.noWorkersReportYard);
   await assertOffSiege(c, world);
   const {
     rows: [facility],
@@ -129,9 +132,9 @@ async function yard(c: Client, player: string, world: string, building: string) 
  WHERE b.id=$1 AND b.body_id=$2 AND b.key='artificial_planet_yard' AND b.status='active' FOR UPDATE OF b,t`,
     [building, world],
   );
-  if (!facility) throw denied('Activate a licensed orbital yard here.');
+  if (!facility) throw denied(notices.activateLicensedOrbitalYardHere);
   if (!effectiveMask(await governingArchetypes(c, world, player)).has('artificial_planet_yard'))
-    throw new CommandError('mask_denied', 'An Industrialist council is required to build a habitat.');
+    throw new CommandError('mask_denied', notices.industrialistCouncilRequiredBuildHabitat);
   return { planet, hull: await project(c, world, true) };
 }
 
@@ -146,7 +149,7 @@ export function deliverHabitat(
     const { planet, hull } = await yard(c, player, world, offer.buildingId);
     const next = reviewedPayment(hull, { ...offer, node: 'artificial_planet_yard' });
     if (!next || offer.id !== hull.id || hull.readyAt)
-      throw denied('Review the current hull, its remaining balance and the delivery.');
+      throw denied(notices.reviewCurrentHullRemainingBalance);
     const at = clock ?? Date.now();
     const { steel, cells, crystal, cores } = offer.delivery;
     await payCost(
@@ -222,24 +225,24 @@ export function launchHabitat(
       const { planet, hull } = await yard(c, player, world, proposal.buildingId);
       const name = proposal.name.trim();
       if (!name || name.length > 32 || /[\p{Cc}\p{Cf}]/u.test(name))
-        throw denied('Use 1–32 printable characters for this name.');
+        throw denied(notices.use132PrintableCharacters);
       if (!validDeployment(planet, proposal))
-        throw denied('Choose an empty coordinate within local construction range.');
+        throw denied(notices.chooseEmptyCoordinateWithinLocal);
       const at = clock ?? Date.now(),
         date = new Date(at);
       if (!hull.id || hull.id !== proposal.id || !hull.readyAt || Date.parse(hull.readyAt) > at)
-        throw denied('This hull is not ready to deploy.');
+        throw denied(notices.hullNotReadyDeploy);
       await assertClear(c, proposal, proposal, null);
       const s = await loadProductionSnapshot(c, world, at, { forUpdate: true });
-      if (!s) throw denied('The yard is no longer available.');
+      if (!s) throw denied(notices.yardNoLongerAvailable);
       const { residents: r, supplies, issue } = habitatManifest(s.pyramid, s.stocks, s.climate);
-      if (issue) throw denied(issue);
+      if (issue) throw denied(pair(issue,habitatManifest(s.pyramid,s.stocks,s.climate,'fr').issue!));
       if (
         r.actives !== proposal.residents.actives ||
         r.children !== proposal.residents.children ||
         r.seniors !== proposal.residents.seniors
       )
-        throw denied('The population has changed. Check the passenger list again.');
+        throw denied(notices.populationChangedCheckPassengerList);
       await payCost(c, world, planet.climate, supplies, at);
       await emigrate(c, s, r);
       const seed = planet.seed + ':orbital:' + hull.id;

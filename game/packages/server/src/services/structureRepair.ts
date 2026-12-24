@@ -1,4 +1,6 @@
+/** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17 | docs/MANUAL_PLAN.md §10 */
+import { notices } from '../messages/catalogue.js';
 import type pg from 'pg';
 import { EMERGENCY_HOURS, siteQuote } from '@atg/shared';
 import { enqueue, type EventHandler } from '../sim/events.js';
@@ -26,7 +28,7 @@ export function orderSiteRepair(
         )
       ).rowCount
     ) {
-      throw new CommandError('not_available', 'Orbital occupation. Wait for the landing to end.');
+      throw new CommandError('not_available', notices.orbitalOccupationWaitLandingEnd);
     }
     const {
       rows: [b],
@@ -35,12 +37,12 @@ export function orderSiteRepair(
        FROM buildings WHERE body_id=$1 AND id=$2 FOR UPDATE`,
       [bodyId, buildingId],
     );
-    if (!b) throw new CommandError('not_found', 'Installation not found.');
+    if (!b) throw new CommandError('not_found', notices.installationNotFound);
     if (b.status !== 'active' || b.repair_due_at !== null)
-      throw new CommandError('not_available', 'The site must be active and free of structural work.');
+      throw new CommandError('not_available', notices.siteBeActiveFreeStructural);
     const { repairOre } = siteQuote(b.level, b.combat_hp, b.abandoned_at !== null);
     if (!repairOre || quote.revision !== b.condition_revision || quote.ore !== repairOre)
-      throw new CommandError('not_available', 'Site condition changed. Check the latest quote.');
+      throw new CommandError('not_available', notices.siteConditionChangedCheckLatest);
     const now = at ?? Date.now();
     const dueAt = new Date(now + gameHoursMs(EMERGENCY_HOURS));
     const revision = b.condition_revision + 1;

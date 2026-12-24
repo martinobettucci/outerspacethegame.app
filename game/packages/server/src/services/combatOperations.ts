@@ -1,4 +1,7 @@
+/** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
+import { guards } from '../messages/guards.js';
+import { notices, type Description } from '../messages/catalogue.js';
 import { burnFreight } from '../bourse/deadlines.js';
 /** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
 import { observe } from '../observatory/journal.js';
@@ -17,7 +20,7 @@ import { separateHull } from './combatDamage.js';
 import { visibleShipOwner } from './combatIntel.js';
 import { fighters, hullRows, READY_STATES, type Fighter } from './combatHulls.js';
 import {
-  combatMs, gameHoursMs, groundRestriction, isUnderSiege, shieldCovers, shieldsFor, voidShield,
+  combatMs, gameHoursMs, groundGuard, isUnderSiege, shieldCovers, shieldsFor, voidShield,
 } from './combatRules.js';
 import { hasMilitaryAuthority } from './combatIndustry.js';
 import { reportCombat } from './combatReports.js';
@@ -26,31 +29,31 @@ import { conquer } from './combatPlunder.js';
 type Hold = pg.QueryResultRow;
 type Operation = Extract<CombatOrder, { action: 'board' | 'occupy' | 'cancel' }>;
 
-function actorReason(ship: Fighter | undefined, ownerId: string, hold?: Hold): string | null {
+function actorReason(ship: Fighter | undefined, ownerId: string, hold?: Hold): Description | null {
   if (!ship || ship.row.owner_id !== ownerId || ship.row.hull_category !== 'combat') {
-    return 'Choose a combat ship under your command.';
+    return guards.actorHull;
   }
   if (ship.row.engagement_id || ship.row.installing_item || ship.fit.anchored || ship.row.follow_ship_id ||
-      (ship.occupied && (!hold || ship.row.operation_id !== hold.id))) return 'The ship is already committed.';
+      (ship.occupied && (!hold || ship.row.operation_id !== hold.id))) return guards.alreadyEngaged;
   if (ship.fit.fuel <= 0 || ship.fit.crew < MIN_CREW[ship.row.hull_size as HullSize]) {
-    return 'The operation requires fuel and a full combat crew.';
+    return guards.vacantCrew;
   }
   if (hold?.kind === 'occupy') {
-    if (ship.row.status !== 'docked' || ship.row.docked_body_id !== hold.body_id) return 'The landing was interrupted.';
-  } else if (!READY_STATES.includes(ship.row.status)) return 'Stop in space or hover over the site.';
+    if (ship.row.status !== 'docked' || ship.row.docked_body_id !== hold.body_id) return guards.interruptedLanding;
+  } else if (!READY_STATES.includes(ship.row.status)) return guards.overTarget;
   return null;
 }
 
-function boardReason(actor: Fighter, target: Fighter | undefined): string | null {
-  if (!target || target.protected || target.row.owner_id === actor.row.owner_id) return 'No eligible target.';
+function boardReason(actor: Fighter, target: Fighter | undefined): Description | null {
+  if (!target || target.protected || target.row.owner_id === actor.row.owner_id) return guards.noTarget;
   if (!['idle','hovering','stranded','docked'].includes(target.row.status)
       || target.row.engagement_id || target.row.operation_id || target.row.installing_item
-      || target.row.leader?.status === 'transit') return 'This hull is unavailable for boarding.';
+      || target.row.leader?.status === 'transit') return guards.cannotSeize;
   if (combatDistance(actor.position, target.position) > COMBAT.boardingPc) {
-    return `Close to within ${COMBAT.boardingPc} pc and maintain position.`;
+    return guards.boardingRange(COMBAT.boardingPc);
   }
   if (!canBoardTarget(target.fit)) {
-    return 'A crewed and fueled ship cannot be seized. Probes and personal ships are immune.';
+    return guards.protectedShip;
   }
   return null;
 }
@@ -60,7 +63,7 @@ async function defenseReason(c: pg.PoolClient, world: Hold, ownerId: string, now
     `SELECT 1 FROM ground_units WHERE body_id=$1 AND status IN ('installed','returning')
          AND powered LIMIT 1`, [world.id],
   );
-  if (rows.length) return 'A powered garrison still holds the ground.';
+  if (rows.length) return guards.strongGarrison;
   const orbital = await hullRows(c,
     `s.hull_category='combat' AND s.status IN ('idle','hovering') AND s.owner_id<>$1
        AND leader.status IS DISTINCT FROM 'transit'
@@ -70,24 +73,24 @@ async function defenseReason(c: pg.PoolClient, world: Hold, ownerId: string, now
   for (const defender of await fighters(c, orbital, nowMs)) {
     if (defender.stats.canFire && (defender.row.owner_id === world.owner_id
         || await isPlanetAlly(c, world.id, defender.row.owner_id))) {
-      return 'An operational defender still controls orbit.';
+      return guards.defenderInOrbit;
     }
   }
   return null;
 }
 
 async function occupationReason(c: pg.PoolClient, actor: Fighter, world: Hold, nowMs: number) {
-  if (actor.row.hull_size !== 'm') return 'Only a medium combat hull can make the forced landing.';
-  if (!world.owner_id || world.owner_id === actor.row.owner_id) return 'Choose a foreign colony.';
-  if (actor.row.status === 'hovering' && actor.row.hover_body_id !== world.id) return 'Hover directly over the target.';
-  if (!['hovering','docked'].includes(actor.row.status)) return 'Hover directly over the target.';
-  if (await isUnderSiege(c, world.id)) return 'Resolve the current siege first.';
-  const reason = await groundRestriction(c, world.id, nowMs, true);
+  if (actor.row.hull_size !== 'm') return guards.needsMedium;
+  if (!world.owner_id || world.owner_id === actor.row.owner_id) return guards.foreignColony;
+  if (actor.row.status === 'hovering' && actor.row.hover_body_id !== world.id) return guards.directlyAbove;
+  if (!['hovering','docked'].includes(actor.row.status)) return guards.directlyAbove;
+  if (await isUnderSiege(c, world.id)) return guards.activeSiege;
+  const reason = await groundGuard(c, world.id, nowMs, true);
   if (reason) return reason;
   if (shieldCovers((await shieldsFor(c, [world.owner_id])).get(world.owner_id),
-      { x: world.x, y: world.y }, nowMs)) return 'This colony is under account protection.';
+      { x: world.x, y: world.y }, nowMs)) return guards.protectedColony;
   if (!(await hasMilitaryAuthority(c, actor.row.owner_id))) {
-    return 'Occupation requires a governed militarist world with an active military district.';
+    return guards.occupyingAuthority;
   }
   return defenseReason(c, world, actor.row.owner_id, nowMs);
 }
@@ -124,7 +127,7 @@ export async function contestOccupation(c: pg.PoolClient, bodyId: string, nowMs:
   const why = hold.interrupted || hold.current_owner !== hold.defender_id
     ? 'The site changed hands.' : await defenseReason(c,
         { id: bodyId, x: hold.x, y: hold.y, owner_id: hold.current_owner }, hold.owner_id, nowMs);
-  if (why) await terminate(c, hold, nowMs, why);
+  if (why) await terminate(c, hold, nowMs, typeof why === 'string' ? why : why.en);
 }
 
 async function clearInterrupted(
@@ -142,7 +145,7 @@ export async function operationOrder(c: pg.PoolClient, playerId: string, order: 
     const { rows } = await c.query(
       'SELECT * FROM combat_operations WHERE id=$1 AND owner_id=$2 FOR UPDATE', [order.operationId, playerId],
     );
-    if (!rows[0]) throw new CommandError('not_found', 'No active operation under your command.');
+    if (!rows[0]) throw new CommandError('not_found', notices.noActiveOperationUnderCommand);
     await terminate(c, rows[0], nowMs, 'The commander withdrew the order.');
     return;
   }
@@ -155,24 +158,24 @@ export async function operationOrder(c: pg.PoolClient, playerId: string, order: 
   const fleet = await fighters(c, await hullRows(c, 's.id=ANY($1::uuid[])', [ids], true), nowMs);
   const actor = fleet.find((ship) => ship.id === order.shipId);
   const unavailable = actorReason(actor, playerId);
-  if (!actor || unavailable) throw new CommandError('not_available', unavailable ?? 'Unavailable vessel.');
+  if (!actor || unavailable) throw new CommandError('not_available', unavailable ?? guards.inaccessibleShip);
   if (targetId) {
     const owner = await visibleShipOwner(c, playerId, targetId, nowMs);
-    if (!owner) throw new CommandError('not_found', 'No visible contact.');
+    if (!owner) throw new CommandError('not_found', notices.noVisibleContact);
     const target = fleet.find((ship) => ship.id === targetId);
     const reason = boardReason(actor, target);
-    if (!target || reason) throw new CommandError('not_available', reason ?? 'No eligible target.');
+    if (!target || reason) throw new CommandError('not_available', reason ?? guards.noTarget);
     defender = owner;
     destination = target.name;
   } else {
     if (!bodyId || actor.row.status !== 'hovering' || actor.row.hover_body_id !== bodyId) {
-      throw new CommandError('not_found', 'Hover directly over the colony.');
+      throw new CommandError('not_found', notices.hoverDirectlyOverColony);
     }
     const { rows } = await c.query(
       "SELECT id,x,y,name,owner_id FROM bodies WHERE id=$1 AND body_type='planet' FOR UPDATE", [bodyId],
     );
     const world = rows[0];
-    if (!world) throw new CommandError('not_found', 'Colony unavailable.');
+    if (!world) throw new CommandError('not_found', notices.colonyUnavailable);
     const reason = await occupationReason(c, actor, world, nowMs);
     if (reason) throw new CommandError('not_available', reason);
     defender = world.owner_id;
@@ -183,7 +186,7 @@ export async function operationOrder(c: pg.PoolClient, playerId: string, order: 
     'SELECT 1 FROM combat_operations WHERE actor_id=$1 OR target_id=$2 OR body_id=$3',
     [actor.id, targetId, bodyId],
   );
-  if (duplicate.length) throw new CommandError('not_available', 'A hold is already in progress.');
+  if (duplicate.length) throw new CommandError('not_available', notices.holdAlreadyProgress);
   await voidShield(c, playerId, nowMs);
   await declareHostility(c, playerId, defender, nowMs);
   if (bodyId) {
@@ -218,7 +221,7 @@ async function boardShip(c: pg.PoolClient, hold: Hold, target: Fighter, nowMs: n
     `UPDATE ships SET owner_id=$2,auto_trade='[]'::jsonb,flee_armed=true
        WHERE id=$1 AND owner_id=$3 RETURNING *`, [target.id, hold.owner_id, hold.defender_id],
   );
-  if (!rows[0]) throw new CommandError('not_available', 'Ownership changed.');
+  if (!rows[0]) throw new CommandError('not_available', notices.ownershipChanged);
   await observe(c,'piracy','award:'+hold.id,nowMs,{kind:'capture',operation:hold.id,ship:hold.actor_id,owner:hold.owner_id,
     collected:target.row.cargo??{},items:(target.row.item_cargo??[]).length,unit:target.row.hull_category})
   await c.query("UPDATE npcs SET owner_id=$2 WHERE bound_host_type='ship' AND bound_host_id=$1",
@@ -247,13 +250,13 @@ export async function onOperation(c: pg.PoolClient, event: GameEvent) {
   const fleet = await fighters(c, await hullRows(c, 's.id=ANY($1::uuid[])', [ids], true), nowMs);
   const actor = fleet.find((s) => s.id === hold.actor_id);
   const invalid = actorReason(actor, hold.owner_id, hold);
-  if (invalid || !actor) return terminate(c, hold, nowMs, invalid ?? 'The attacking hull was lost.');
+  if (invalid || !actor) return terminate(c, hold, nowMs, invalid?.en ?? 'The attacking hull was lost.');
   const target = fleet.find((s) => s.id === hold.target_id);
   let name = '';
   if (hold.kind === 'board') {
     const reason = boardReason(actor, target);
     if (reason || !target || target.row.owner_id !== hold.defender_id) {
-      return terminate(c, hold, nowMs, reason ?? 'Ownership changed.');
+      return terminate(c, hold, nowMs, reason?.en ?? 'Ownership changed.');
     }
   } else {
     const { rows: worlds } = await c.query(
@@ -264,7 +267,7 @@ export async function onOperation(c: pg.PoolClient, event: GameEvent) {
     const world = worlds[0];
     if (!world) return terminate(c, hold, nowMs, 'Ownership changed.');
     const reason = await occupationReason(c, actor, world, nowMs);
-    if (reason) return terminate(c, hold, nowMs, reason);
+    if (reason) return terminate(c, hold, nowMs, reason.en);
     name = world.name;
   }
   await c.query('SAVEPOINT settle_occupation');

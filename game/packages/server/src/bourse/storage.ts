@@ -1,5 +1,7 @@
+/** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O3-2e | docs/BOURSE.md §§1–13 | docs/SCHEMA.md §088 | docs/DAT.md §14.32 | docs/DESIGN_SYSTEM_APP.md §14.53 | docs/MANUAL_PLAN.md §10.31 */
 /** @spec docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
+import { notices } from '../messages/catalogue.js';
 import { bourseRules as rules, exchangeDeadline, isExchangeResource, type ResourceId } from '@atg/shared';
 import type pg from 'pg';
 import { config } from '../config.js';
@@ -24,7 +26,7 @@ export function milli(tons: number) {
 }
 
 export function asResource(key: string): ResourceId {
-  if (!isExchangeResource(key)) unavailable('Choose an exchange resource.');
+  if (!isExchangeResource(key)) unavailable(notices.chooseExchangeResource);
   return key;
 }
 
@@ -35,7 +37,7 @@ export async function visibleWorld(c: Reader, player: string, id: string) {
        AND (b.owner_id=$2 OR EXISTS
          (SELECT FROM bourse_visits v WHERE v.body_id=b.id AND v.player_id=$2))`, [id, player],
   );
-  if (!world) missing('Unknown exchange.');
+  if (!world) missing(notices.unknownExchange);
   return world;
 }
 
@@ -74,7 +76,7 @@ export async function lockScope(
       'SELECT id FROM ships WHERE id=$1 AND ($2::uuid IS NULL OR owner_id=$2) FOR UPDATE NOWAIT',
       [hull.id, hull.owner],
     );
-    if (!rowCount) missing('Choose one of your available vessels.');
+    if (!rowCount) missing(notices.chooseOneAvailableVessels);
   }
   await c.query('SELECT body_id FROM bourse_places WHERE body_id=ANY($1::uuid[]) ORDER BY body_id FOR UPDATE', [places]);
   const added = (await relatedWorlds(c, places)).find((id) => !worlds.has(id));
@@ -97,7 +99,7 @@ export async function transaction<T>(pool: pg.Pool, work: (c: pg.PoolClient) => 
     } catch (error) {
       const code = (error as { code?: string })?.code;
       if (code !== '40P01' && code !== '55P03') throw error;
-      if (attempt >= 2) unavailable('This exchange has changed. Check the latest receipt.');
+      if (attempt >= 2) unavailable(notices.exchangeChangedCheckLatestReceipt);
     }
   }
 }

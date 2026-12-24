@@ -1,4 +1,6 @@
+/** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §1–§6 | docs/DESIGN_GUIDE.md §4/§6/§15 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6 | docs/MANUAL_PLAN.md §5. */
+import {problemText,replyLanguage} from '../i18n/problems';
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import type { CommunicationTab, DiplomaticOrder, SignalDesk } from '@atg/shared';
 import { call, type ApiError } from '../api.js';
@@ -14,8 +16,10 @@ export interface Decision {
 }
 
 export type Answer = { ok: true; id?: string };
-export function explain(error: unknown) {
+export function explain(error: unknown,write=false) {
   const err = error as ApiError;
+  const lang = replyLanguage();
+  if (lang==='fr'||err?.language||write) return problemText(error,lang,write);
   if (err?.status === 401) return 'Session ended. Sign in again to restore your channels.';
   if (err?.status >= 500) return 'The relay is unavailable. Check again in a moment.';
   if (err?.message && !(error instanceof TypeError)) return err.message;
@@ -109,7 +113,7 @@ export function useOrders() {
       requestUpdate();
       return result;
     } catch (error) {
-      setNotice({ text: explain(error), error: true });
+      setNotice({ text: explain(error,true), error: true });
       return null;
     } finally {
       setBusy(false);

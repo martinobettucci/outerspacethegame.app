@@ -1,7 +1,9 @@
+/** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.4 | docs/DESIGN_SYSTEM_APP.md §14.16 | docs/MANUAL_PLAN.md §4 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.1 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.11 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
+import {term} from '../i18n/catalogue';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { helmLabels } from '../i18n/helmLabels';
 import { fittingAdvice } from './fittingAdvice';
@@ -95,7 +97,8 @@ export function ShipCommandDeck({
   onSetConversion: (input: ConversionInput) => Promise<void> | void;
   onClose: () => void;
 }) {
-  const legends = helmLabels[usePanelLanguage()];
+  const lang=usePanelLanguage();
+  const legends = helmLabels[lang];
   const dialogRef = useDialogFocus(() => {
     if (preview) setPreview(false);
     else if (confirmRemove) setConfirmRemove(false);
@@ -172,7 +175,7 @@ export function ShipCommandDeck({
   const [preview, setPreview] = useState(false);
   const fitting =
     selection?.kind === 'available' && selectedDefinition && mayFit ? selectedDefinition : null;
-  const blocked = fittingAdvice(ship,fitting);
+  const blocked = fittingAdvice(ship, fitting, lang);
   const trial =
     preview && fitting && !blocked && hull && availableItems.some((item) => item.itemKey === fitting.key)
       ? fitting.kind === 'accessory'
@@ -205,7 +208,7 @@ export function ShipCommandDeck({
             <Rocket size={22} />
           </span>
           <div>
-            <span className="ls-panel-kicker">{legends.openHullTitle} {ship.status}</span>
+            <span className="ls-panel-kicker">{legends.openHullTitle} {term(lang,ship.status)}</span>
             <h2>{ship.name}</h2>
             {notice ? (
               <p role="status" className="cmd-service-receipt">

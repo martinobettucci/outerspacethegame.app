@@ -1,9 +1,10 @@
+/** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §3/§5/§9–10 | docs/COMBAT.md §9 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §5/§6 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §9 | docs/DESIGN_GUIDE.md §18 | docs/MANUAL_PLAN.md §6 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1–§6 | docs/DESIGN_GUIDE.md §6, §11, §18 | docs/DESIGN_SYSTEM.md §6–§9 | docs/DESIGN_SYSTEM_APP.md §5, §5.1, §7–§9, §14 | docs/MANUAL_PLAN.md §5–§6 */
 import {
-  useCallback, useEffect, useRef, useState, type ReactNode,
+  useCallback, useEffect, useMemo, useRef, useState, type ReactNode,
 } from 'react';
 import { BadgeCheck, CircleAlert, RadioTower, X } from 'lucide-react';
 import type { ExchangeBoard } from '@atg/shared';
@@ -12,7 +13,7 @@ import { useAppState } from '../state';
 import { Empty } from './controls';
 import { DeskContext, type ClaimPanel, type Decision, type Desk, type MarketPage,
   type SalePanel, type TradePanel } from './desk';
-import { usePortText } from './portText';
+import { localSites, usePortText } from './portText';
 
 import { ExchangeDialog, type Overlay } from './ExchangeDialog';
 import { Port } from './Port';
@@ -31,7 +32,8 @@ interface Props {
 export function ExchangeDeck({ page, onPage }: Props) {
   const {exchangeText: t}=usePortText();
   const { me, setView, refreshMe } = useAppState();
-  const [board, setBoard] = useState<ExchangeBoard>();
+  const [receipt, setBoard] = useState<ExchangeBoard>();
+  const board = useMemo(() => localSites(receipt, t), [receipt, t]);
   const [portId, setPortId] = useState<string>();
   const [shipId, setShipId] = useState<string>();
   const [tradePanel, setTradePanel] = useState<TradePanel>('pairs');

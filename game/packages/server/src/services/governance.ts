@@ -1,4 +1,6 @@
+/** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
+import { notices } from '../messages/catalogue.js';
 import { requireWorldService } from '../custody/worldAccess.js'
 /** @spec docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
 import {assertMovable} from '../custody/mobileGuard.js';
@@ -111,9 +113,9 @@ export async function installGovernor(
       [bodyId],
     );
     const body = bodies[0];
-    if (!body) throw new CommandError('not_found', 'Planet not found.');
+    if (!body) throw new CommandError('not_found', notices.planetNotFound);
     if (body.owner_id !== playerId) {
-      throw new CommandError('forbidden', 'You do not own this planet.');
+      throw new CommandError('forbidden', notices.planetNotYours);
     }
     await requireWorldService(client,bodyId,'staff',true);
     const size = body.size as PlanetSize;
@@ -121,7 +123,7 @@ export async function installGovernor(
     if (max === 0) {
       throw new CommandError(
         'not_available',
-        'Small worlds have no governor seats.',
+        notices.smallWorldsNoGovernorSeats,
       );
     }
     const { rows: npcs } = await client.query(
@@ -129,21 +131,21 @@ export async function installGovernor(
       [npcId],
     );
     const npc = npcs[0];
-    if (!npc) throw new CommandError('not_found', 'Character not found.');
+    if (!npc) throw new CommandError('not_found', notices.characterNotFound);
     if (npc.owner_id !== playerId) {
-      throw new CommandError('forbidden', 'Choose a character from your roster.');
+      throw new CommandError('forbidden', notices.chooseCharacterRoster);
     }
     await assertMovable(client,'npc',npcId);
     if (npc.bound_host_type) {
       throw new CommandError(
         'not_available',
-        'This character is already assigned. Choose someone else from your roster.',
+        notices.characterAlreadyAssignedChooseSomeone,
       );
     }
     if (!isGovernorGrade(npc.rarity as Rarity)) {
       throw new CommandError(
         'not_available',
-        'Choose a rare, epic or legendary character as governor.',
+        notices.chooseRareEpicOrLegendary,
       );
     }
     const { rows: count } = await client.query(
@@ -154,7 +156,7 @@ export async function installGovernor(
     if (count[0].n >= max) {
       throw new CommandError(
         'not_available',
-        `All governor seats are filled (${count[0].n}/${max}).`,
+        notices.seatsOccupied(count[0].n, max),
       );
     }
     await client.query(
@@ -201,19 +203,19 @@ export async function previewGovernance(
     [bodyId],
   );
   const body = bodies[0];
-  if (!body) throw new CommandError('not_found', 'Planet not found.');
+  if (!body) throw new CommandError('not_found', notices.planetNotFound);
   if (body.owner_id !== playerId) {
-    throw new CommandError('forbidden', 'You do not own this planet.');
+    throw new CommandError('forbidden', notices.planetNotYours);
   }
   const size = body.size as PlanetSize;
   const current = await governanceOf(pool, bodyId, size, playerId);
   if (npcIds.length === 0) {
-    throw new CommandError('not_available', 'Select a candidate to preview the governance mask.');
+    throw new CommandError('not_available', notices.selectCandidatePreviewGovernanceMask);
   }
   if (current.governors.length + npcIds.length > GOVERNORS_MAX[size]) {
     throw new CommandError(
       'not_available',
-      `Too many governors (${current.governors.length}+${npcIds.length} for ${GOVERNORS_MAX[size]} seats). Select fewer candidates.`,
+      notices.seatLimit(current.governors.length, npcIds.length, GOVERNORS_MAX[size]),
     );
   }
   const { rows: candidates } = await pool.query(
@@ -222,19 +224,19 @@ export async function previewGovernance(
     [npcIds],
   );
   if (candidates.length !== new Set(npcIds).size) {
-    throw new CommandError('not_found', 'Candidate not found.');
+    throw new CommandError('not_found', notices.candidateNotFound);
   }
   for (const c of candidates) {
     if (c.owner_id !== playerId) {
-      throw new CommandError('forbidden', 'Choose a character from your roster.');
+      throw new CommandError('forbidden', notices.chooseCharacterRoster);
     }
     if (c.bound_host_type) {
-      throw new CommandError('not_available', 'This candidate is already assigned. Choose another.');
+      throw new CommandError('not_available', notices.candidateAlreadyAssignedChooseAnother);
     }
     if (!isGovernorGrade(c.rarity as Rarity)) {
       throw new CommandError(
         'not_available',
-        'Choose a rare, epic or legendary character as governor.',
+        notices.chooseRareEpicOrLegendary,
       );
     }
   }

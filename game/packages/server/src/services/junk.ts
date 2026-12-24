@@ -1,5 +1,7 @@
+/** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
 /** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
+import { notices } from '../messages/catalogue.js';
 import { observe } from '../observatory/journal.js';
 import {waitingCost} from '../observatory/business.js'
 /** @spec docs/BACKLOG.md#O2-16 | docs/FLIGHT.md §15 | docs/DESIGN_SYSTEM_APP.md §14.31 | docs/MANUAL_PLAN.md §10.9 | docs/OVERHAUL.md §O6.16 */
@@ -58,13 +60,13 @@ async function lockOwnedShip(
     [shipId],
   );
   const ship = rows[0];
-  if (!ship) throw new CommandError('not_found', 'Ship not found.');
+  if (!ship) throw new CommandError('not_found', notices.shipNotFound);
   if (ship.owner_id !== playerId) {
-    throw new CommandError('forbidden', 'You do not command this ship.');
+    throw new CommandError('forbidden', notices.doNotCommandShip);
   }
   await assertShipFree(client, shipId);
-  if(ship.nox_work)throw new CommandError('not_available','Raise the Nox winch first.');
-  if (ship.follow_ship_id) throw new CommandError('not_available','Leave the carrier before working a debris field or wreck.');
+  if(ship.nox_work)throw new CommandError('not_available',notices.raiseNoxWinchFirst);
+  if (ship.follow_ship_id) throw new CommandError('not_available',notices.leaveCarrierWorkingDebrisField);
   await assertShipUnlisted(client, shipId);
   if (ship.docked_body_id) await assertOffSiege(client, ship.docked_body_id);
   return ship;
@@ -140,7 +142,7 @@ export async function dumpCargo(
   const nowMs = opts.nowMs ?? Date.now();
   const tons = Number(input.tons);
   if (!Number.isFinite(tons) || tons <= 0) {
-    throw new CommandError('not_available', 'Enter a cargo amount greater than zero.');
+    throw new CommandError('not_available', notices.positiveCargoRequired);
   }
   const client = await pool.connect();
   try {
@@ -149,13 +151,13 @@ export async function dumpCargo(
     if (!['hovering', 'idle', 'stranded'].includes(ship.status)) {
       throw new CommandError(
         'not_available',
-        'Jettison cargo only while hovering, stopped in space or stranded.',
+        notices.jettisonCargoWhileHoveringStopped,
       );
     }
     const cargo: Record<string, number> = { ...(ship.cargo ?? {}) };
     const held = Number(cargo[input.resource] ?? 0);
     if (held < tons - 1e-9) {
-      throw new CommandError('insufficient_resources', 'Not enough of this resource in the hold. Jettison less.');
+      throw new CommandError('insufficient_resources', notices.notEnoughResourceHoldJettison);
     }
     // Quota 5/jour RÉEL [TUNE] — compteur par coque, remis au changement
     // de jour UTC.
@@ -167,7 +169,7 @@ export async function dumpCargo(
     if (count >= JUNK_DUMPS_PER_DAY) {
       throw new CommandError(
         'not_available',
-        `Daily jettison limit reached (${JUNK_DUMPS_PER_DAY} per ship). Try again after midnight UTC.`,
+        notices.dailyDumpLimit(JUNK_DUMPS_PER_DAY),
       );
     }
     // Zone interdite : 50 pc autour de TOUT starter (anti-grief canon).
@@ -190,7 +192,7 @@ export async function dumpCargo(
     if (starters[0]) {
       throw new CommandError(
         'forbidden',
-        'Protected area. Move at least 50 pc from any founding world before jettisoning cargo.',
+        notices.protectedAreaMoveLeast50,
       );
     }
     // Puits d'un trou noir ≤ 5 pc : le fret disparaît proprement (canon).
@@ -246,10 +248,10 @@ export async function collectJunk(
     await client.query('BEGIN');
     const ship = await lockOwnedShip(client, playerId, shipId);
     if (!ship.junk_collector) {
-      throw new CommandError('not_available', 'Fit a junk collector on this ship first.');
+      throw new CommandError('not_available', notices.fitJunkCollectorShipFirst);
     }
     if (!['hovering', 'idle'].includes(ship.status)) {
-      throw new CommandError('not_available', 'Stop or hover in the junk field to collect junk.');
+      throw new CommandError('not_available', notices.stopOrHoverJunkField);
     }
     const cooldownMs = (JUNK_SCOOP_COOLDOWN_HOURS * 3_600_000) / timeScale;
     if (
@@ -258,7 +260,7 @@ export async function collectJunk(
     ) {
       throw new CommandError(
         'not_available',
-        'The collector needs 24 game hours between scoops.',
+        notices.collectorNeeds24GameHours,
       );
     }
     const { rows: fields } = await client.query(
@@ -274,7 +276,7 @@ export async function collectJunk(
         )
       : 0;
     if (available <= JUNK_FIELD_EPSILON_T) {
-      throw new CommandError('not_available', 'No junk field here.');
+      throw new CommandError('not_available', notices.noJunkFieldHere);
     }
     const hull =
       HULLS[`${ship.hull_category}_${ship.hull_size}` as `${HullCategory}_${HullSize}`];
@@ -292,7 +294,7 @@ export async function collectJunk(
       freeT,
     );
     if (scoop <= 1e-9) {
-      throw new CommandError('not_available', 'The hold is full. Free a container before collecting junk.');
+      throw new CommandError('not_available', notices.holdFullFreeContainerCollecting);
     }
     cargo.junk = Number(cargo.junk ?? 0) + scoop;
     await observe(client,'piracy',null,nowMs,{kind:'recovered',wait:await waitingCost(client,shipId,nowMs),field:field.id,ship:shipId,owner:playerId,collected:{junk:scoop}})
@@ -340,13 +342,13 @@ export async function startClaim(
     await client.query('BEGIN');
     const ship = await lockOwnedShip(client, playerId, shipId);
     if (!ship.claim_rig) {
-      throw new CommandError('not_available', 'Fit a claim rig on this ship first.');
+      throw new CommandError('not_available', notices.fitClaimRigShipFirst);
     }
     if (!['hovering', 'idle'].includes(ship.status)) {
-      throw new CommandError('not_available', 'Stop or hover near the wreck to claim it.');
+      throw new CommandError('not_available', notices.stopOrHoverNearWreck);
     }
     if (ship.claiming_target_id) {
-      throw new CommandError('not_available', 'A claim is already in progress.');
+      throw new CommandError('not_available', notices.claimAlreadyProgress);
     }
     const { rows: targets } = await client.query(
       `${sightScopes}
@@ -359,13 +361,13 @@ export async function startClaim(
     );
     const target = targets[0];
     if (!target || target.owner_id !== null || target.status !== 'derelict') {
-      throw new CommandError('not_available', 'Choose a visible, unclaimed wreck.');
+      throw new CommandError('not_available', notices.chooseVisibleUnclaimedWreck);
     }
     const d = Math.hypot(ship.x - target.x, ship.y - target.y);
     if (d > CLAIM_RADIUS_PC) {
       throw new CommandError(
         'not_available',
-        `Move within ${CLAIM_RADIUS_PC} pc of the wreck to claim it.`,
+        notices.claimRange(CLAIM_RADIUS_PC),
       );
     }
     // W9d salvage_grapnel : réclamation accélérée [TUNE].

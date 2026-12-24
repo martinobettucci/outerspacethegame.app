@@ -9,8 +9,10 @@
   libellés français. Les noms des mondes, des joueurs et des vaisseaux
   restent intacts. Les quatorze chapitres du Codex, les fiches des
   bâtiments et les schémas sont disponibles dans les deux langues.
-  Le calculateur d'enchères conserve les mêmes résultats. La traduction
-  de certains messages de service est en cours.
+  Le calculateur d'enchères conserve les mêmes résultats. Un ordre
+  refusé indique sa raison dans la langue choisie. Si la réponse se
+  perd, le jeu invite à vérifier le résultat avant de signer à nouveau.
+  Les anciens messages gardent leur formulation d’origine.
 
 - **Contrats à terme et options** · Sur une place visitée, choisissez
   une échéance commune et revendez tout ou partie d’un titre de même

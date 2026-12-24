@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §6 | docs/FLIGHT.md §8/§9 | docs/DAT.md §14.11 | docs/DESIGN_SYSTEM_APP.md §14.27 | docs/MANUAL_PLAN.md §10.5 */
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–4 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
@@ -12,6 +13,7 @@
  * permet de voir sa propre poche (étoile 40 pc, sauvages ≤ 60 pc) sans
  * télescope ; le voisin garanti (150–240 pc) exige un télescope].
  */
+import { notices } from '../messages/catalogue.js';
 import {
   intelTierFromSources,
   starFieldRadiusPc,
@@ -255,12 +257,12 @@ export async function bodyIntel(
   );
   const body = bodies[0];
   // Corps inconnu ET corps hors scope répondent LA MÊME chose (404).
-  const notFound = new CommandError('not_found', 'No known contact here. Select a visible planet on the chart.');
+  const notFound = new CommandError('not_found', notices.noKnownContactHereSelect);
   if (!body) throw notFound;
   if (body.body_type !== 'planet') {
     throw new CommandError(
       'not_available',
-      "Detailed intel is available only for planets.",
+      notices.detailedIntelAvailablePlanets,
     );
   }
 

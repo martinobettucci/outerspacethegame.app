@@ -1,4 +1,7 @@
+/** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
+import {manifest} from '../messages/manifest.js';
+import { notices } from '../messages/catalogue.js';
 import type pg from 'pg';
 import {
   CHARTER_HULL_LIMIT,
@@ -20,7 +23,7 @@ import { missing, unavailable, insufficient } from './exchangeBase.js';
 import { recomputePlanetRates } from '../sim/rebase.js';
 import { chronicleColony } from './chronicle.js';
 
-const invalid = () => unavailable('The passengers, crew or berth have changed. Check all manifests.');
+const invalid = () => unavailable(notices.passengersCrewOrBerthChanged);
 export async function foundHolding(pool: pg.Pool, owner: string, bodyId: string, request: FoundingHulls) {
   if (!Array.isArray(request) || !request.length || request.length > CHARTER_HULL_LIMIT) invalid();
   const desired = new Map(request.map(({ shipId, manifest }) => [shipId, manifest]));
@@ -35,7 +38,7 @@ export async function foundHolding(pool: pg.Pool, owner: string, bodyId: string,
       AND body_type='planet' FOR UPDATE`,
       [bodyId, owner],
     );
-    if (!world) missing('No such holding.');
+    if (!world) missing(notices.noHolding);
     if (
       !world.charter_id ||
       !world.awaiting_founders ||
@@ -45,7 +48,7 @@ export async function foundHolding(pool: pg.Pool, owner: string, bodyId: string,
       world.tiles < 1 ||
       world.config?.annihilated
     )
-      unavailable('No founding party can land on this holding.');
+      unavailable(notices.noFoundingPartyLandHolding);
     if (
       (
         await c.query(
@@ -54,7 +57,7 @@ export async function foundHolding(pool: pg.Pool, owner: string, bodyId: string,
         )
       ).rowCount
     )
-      unavailable('Withdraw the listed title before settling it.');
+      unavailable(notices.withdrawListedTitleSettling);
     const ids = [...desired.keys()];
     const { rows: ships } = await c.query(
       `SELECT * FROM ships WHERE id=ANY($1::uuid[]) AND owner_id=$2
@@ -64,7 +67,7 @@ export async function foundHolding(pool: pg.Pool, owner: string, bodyId: string,
     if (ships.length !== ids.length) invalid();
     const now = Date.now();
     if ((await c.query('SELECT 1 FROM ship_programmes WHERE ship_id=ANY($1::uuid[])', [ids])).rowCount)
-      unavailable('Stop any automatic instructions aboard the transports first.');
+      unavailable(notices.stopAutomaticInstructionsAboardTransports);
     const group: Pyramid = { children: 0, actives: 0, seniors: 0 };
     for (const ship of ships) {
       await requirePortMovement(c, ship, now);
@@ -80,7 +83,7 @@ export async function foundHolding(pool: pg.Pool, owner: string, bodyId: string,
         ship.settlers > seats ||
         ship.settlers !== settlerManifestTotal(manifest)
       )
-        unavailable('Check the passenger total.');
+        unavailable(notices.checkPassengerTotal);
       for (const key of ['children', 'actives', 'seniors'] as const) {
         const n = manifest[key];
         if (!Number.isSafeInteger(n) || n < 0 || ship['settlers_' + key] !== n) invalid();
@@ -89,14 +92,14 @@ export async function foundHolding(pool: pg.Pool, owner: string, bodyId: string,
     }
     const residents = settlerManifestTotal(group);
     if (residents < COLONY_MIN_SETTLERS)
-      unavailable('At least ' + COLONY_MIN_SETTLERS + ' survivors must disembark together.');
+      unavailable(manifest.settlers(COLONY_MIN_SETTLERS));
     const before = await recomputePlanetRates(c, bodyId, now);
-    if (!before?.awaitingFounders) unavailable('The founding site has changed.');
+    if (!before?.awaitingFounders) unavailable(notices.foundingSiteChanged);
     if (breathesFromStock(world.climate)) {
       const day = (weightedHeads(group) * OXYGEN_PER_1000_PER_DAY) / 1000 + (before.hoverOxygenT ?? 0);
       if ((before.stocks.oxygen ?? 0) + 1e-10 < day)
         insufficient(
-          'Deliver at least ' + Math.ceil(day * 10000) / 10 + ' kg of oxygen to the surface first.',
+          manifest.air(Math.ceil(day * 10000) / 10),
         );
     }
     await c.query(

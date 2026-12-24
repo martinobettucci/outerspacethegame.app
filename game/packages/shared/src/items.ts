@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
 /** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §2/§4 | All declarations and algorithms in this file implement: docs/MASTER_PLAN.md §W6; docs/BACKLOG.md §P3 “Ship hulls”; docs/GAME_BOOK.md §14; docs/DESIGN_GUIDE.md §8.2/§8.8. */
@@ -14,6 +15,7 @@
  * bâtiment HÔTE est disponible dans l'ADN de la planète — l'arbre ADN
  * dédié des accessoires reste un approfondissement listé au MASTER_PLAN.
  */
+import { term } from './vocabulary/catalogue.js';
 import { FREE_GROUND_BUFFER } from './units.js';
 import {BUILDINGS, type BuildingKey} from './buildings.js';
 import { isProgramme } from './civil.js';
@@ -378,16 +380,19 @@ export function canFitGear(
   accessories: readonly string[],
   upgrades: Record<string, number> | null | undefined,
   slots: Record<string, number>,
+  lang: 'en' | 'fr' = 'en',
 ): { ok: boolean; reason: string | null } {
-  if (def.freightOnly) return { ok: false, reason: 'Cargo only' };
+  const fr = lang === 'fr';
+  if (def.freightOnly) return { ok: false, reason: fr ? 'Transport en soute uniquement' : 'Cargo only' };
   const family = def.slot as ItemSlot;
   const cap = slots[family] ?? 0;
-  if (cap <= 0) return { ok: false, reason: `No ${family} slot` };
+  const label = family === 'cargo' ? 'soute' : term(lang, family);
+  if (cap <= 0) return { ok: false, reason: fr ? `Aucun emplacement · ${label}` : `No ${family} slot` };
   const usage = slotFamilyUsage(accessories, upgrades);
   const replacing = def.kind === 'upgrade' && !!(upgrades ?? {})[family];
   const needed = replacing ? 0 : 1;
   if (usage[family] + needed > cap) {
-    return { ok: false, reason: `${family} slots full (${usage[family]}/${cap})` };
+    return { ok: false, reason: fr ? `Emplacements occupés · ${label} (${usage[family]}/${cap})` : `${family} slots full (${usage[family]}/${cap})` };
   }
   return { ok: true, reason: null };
 }

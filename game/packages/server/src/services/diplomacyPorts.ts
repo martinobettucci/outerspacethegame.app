@@ -1,4 +1,6 @@
+/** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
+import { notices } from '../messages/catalogue.js';
 import { requireWorldService } from '../custody/worldAccess.js'
 /** @spec docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
@@ -34,16 +36,16 @@ export async function lockStationedShip(client: pg.PoolClient, actor: string, sh
   const { rows: snapshot } = await client.query(
     'SELECT owner_id,docked_body_id,hover_body_id FROM ships WHERE id=$1', [shipId],
   );
-  if (!snapshot[0]) throw new CommandError('not_found', 'Ship not found.');
+  if (!snapshot[0]) throw new CommandError('not_found', notices.shipNotFound);
   if (snapshot[0].owner_id !== actor) {
-    throw new CommandError('forbidden', 'You do not command this ship.');
+    throw new CommandError('forbidden', notices.doNotCommandShip);
   }
   const bodyId = snapshot[0].docked_body_id ?? snapshot[0].hover_body_id;
   if (bodyId) await client.query('SELECT id FROM bodies WHERE id=$1 FOR UPDATE', [bodyId]);
   const { rows } = await client.query('SELECT * FROM ships WHERE id=$1 FOR UPDATE', [shipId]);
   const ship = rows[0];
   if (!ship || ship.owner_id !== actor || (ship.docked_body_id ?? ship.hover_body_id) !== bodyId) {
-    throw new CommandError('not_available', 'This berth changed. Check the fleet before retrying.');
+    throw new CommandError('not_available', notices.berthChangedCheckFleetRetrying);
   }
   return ship;
 }
@@ -59,7 +61,7 @@ export async function requireCrewForFlight(client: Db, ship: pg.QueryResultRow):
   );
   if (!required || rows[0]!.n < required) {
     throw new CommandError('not_available',
-      `Crew aboard ${rows[0]!.n}/${required}. Assign crew in the fleet before launch.`);
+      notices.launchCrewRequired(rows[0]!.n, required));
   }
 }
 
@@ -71,7 +73,7 @@ export async function requirePortMovement(
   if (ship.docked_body_id) await assertOffSiege(client, ship.docked_body_id);
   await assertShipUnlisted(client, ship.id);
   if (ship.nox_work || ship.installing_item || ship.morphing_shield || batchProcessRunning(ship, nowMs)) {
-    throw new CommandError('not_available', 'Finish the work under way aboard this ship before moving it.');
+    throw new CommandError('not_available', notices.finishWorkUnderWayAboard);
   }
 }
 
@@ -129,7 +131,7 @@ async function dockingBay(db: Db, bodyId: string, playerId: string) {
   );
   const people = await visitorRules(db, bodyId, [playerId, ...rows.map((r) => r.owner_id).filter(Boolean)]);
   const visitor = people.get(playerId);
-  if (!visitor) throw new CommandError('not_found', 'No port at this location.');
+  if (!visitor) throw new CommandError('not_found', notices.noPortLocation);
   const docked: DockedHull[] = rows
     .filter((r) => occupiesDock(r.hull_category, r.hull_size))
     .map((r) => ({ size: r.hull_size, isOwner: !!people.get(r.owner_id)?.owner,
@@ -142,7 +144,7 @@ async function dockingBay(db: Db, bodyId: string, playerId: string) {
 
 export async function portBrief(db: Db, actor: string, bodyId: string): Promise<PortBrief> {
   const body = (await visibleBodies(db, actor)).find((b) => b.id === bodyId);
-  if (!body?.ownerId || body.bodyType !== 'planet') throw new CommandError('not_found', 'No port in sight.');
+  if (!body?.ownerId || body.bodyType !== 'planet') throw new CommandError('not_found', notices.noPortSight);
   const { visitor, ports, admission } = await dockingBay(db, bodyId, actor);
   const intel = await bodyIntel(db, actor, bodyId, Date.now());
   const detailed = intel.tier >= INTEL_TIER_DEVELOPMENT || visitor.ally;
@@ -170,7 +172,7 @@ export async function checkBerth(
   await assertOffSiege(client, bodyId);
   if (!launching) await requireWorldService(client,bodyId,'civilLanding',true);
   if((await client.query("SELECT 1 FROM bodies WHERE id=$1 AND climate='poison'",[bodyId])).rowCount)
-    throw new CommandError('not_available','Toxic atmosphere. Remain in orbit.');
+    throw new CommandError('not_available',notices.toxicAtmosphereRemainOrbit);
   const { ports, visitor, admission } = await dockingBay(client, bodyId, ship.owner_id);
   const perks = await privilegesAt(client, bodyId, visitor.ownerId);
   if (!visitor.owner && !launching) {
@@ -181,7 +183,7 @@ export async function checkBerth(
            WHERE source.id=$1 AND source.body_type='planet'`, [ship.flight_origin_id, bodyId],
         )).rows[0] : null;
     if (!visitor.ownerId && !(ship.hull_category === 'combat' && ship.hull_size === 's')) {
-      throw new CommandError('not_available', 'This wild world has no port.');
+      throw new CommandError('not_available', notices.wildWorldNoPort);
     }
     const sanctuary = ship.hull_category === 'combat' && await isSanctuary(client, bodyId);
     if (!permitsVisit({
@@ -191,21 +193,21 @@ export async function checkBerth(
       category: ship.hull_category, size: ship.hull_size,
     })) {
       throw new CommandError('forbidden',
-        sanctuary && !visitor.combat ? 'Combat hulls need explicit clearance to land in a sanctuary.'
-          : visitor.excluded ? 'The host has denied you landing rights.'
-          : !ports.length ? 'No active spaceport here.'
-          : 'This port does not grant landing rights for that flight.');
+        sanctuary && !visitor.combat ? notices.combatHullsNeedExplicitClearance
+          : visitor.excluded ? notices.hostDeniedLandingRights
+          : !ports.length ? notices.noActiveSpaceportHere
+          : notices.portDoesNotGrantLanding);
     }
   }
   if (occupiesDock(ship.hull_category, ship.hull_size) && (ports.length > 0 || !visitor.owner)) {
     const size = ship.hull_size as HullSize;
     const { ok, total } = admission(size);
     if (!ok) {
-      if (launching) throw new CommandError('not_available', 'Wait for a free dock before redeploying this ship.');
+      if (launching) throw new CommandError('not_available', notices.waitFreeDockRedeployingShip);
       const available = total.l + (size !== 'l' ? total.m : 0) + (size === 's' ? total.s : 0);
       throw new CommandError('not_available', available
-        ? `No free dock for a size ${size.toUpperCase()} hull. Wait in orbit or try another port.`
-        : `This spaceport has no dock large enough for a size ${size.toUpperCase()} hull. Try another port.`);
+        ? notices.docksBusy(size.toUpperCase())
+        : notices.docksTooSmall(size.toUpperCase()));
     }
   }
   return { visitor, ports, perks };
@@ -251,7 +253,7 @@ export async function selectWarehouse(
   await requireWorldService(client,bodyId,'civilLanding');
   const visitor = await visitorRule(client, bodyId, actor);
   if (!visitor.owner && !visitor.parking) {
-    throw new CommandError('forbidden', 'Store ships on your own worlds or at an allied port that allows parking.');
+    throw new CommandError('forbidden', notices.storageRequiresFriendlyPort);
   }
   const { rows: rooms } = await client.query(
     `SELECT id,level,config FROM buildings WHERE body_id=$1 AND key='warehouse' AND status='active'
@@ -267,8 +269,8 @@ export async function selectWarehouse(
   const cap = vehicleCapacity(rooms.map((w) => Number(w.level)))[size];
   if (stored >= cap) {
     throw new CommandError('not_available', cap === 0
-      ? 'Large vehicles need an active warehouse here.'
-      : `Size ${size.toUpperCase()} vehicle storage is full (${stored}/${cap}).`);
+      ? notices.largeVehiclesNeedActiveWarehouse
+      : notices.reserveSizeFull(size.toUpperCase(), stored, cap));
   }
   const inRoom = async (id: string | null) =>
     Number(occupied.find((r) => r.warehouse_id === id)?.n ?? 0) +
@@ -282,7 +284,7 @@ export async function selectWarehouse(
     const roomCap = WAREHOUSE_L1_CAPACITY[size] * (WAREHOUSE_LEVEL_MULT[room.level - 1] ?? 0);
     if (await inRoom(room.id) < roomCap) return { warehouseId: room.id, guest: !visitor.owner };
   }
-  throw new CommandError('not_available', 'No eligible warehouse has room for this hull size.');
+  throw new CommandError('not_available', notices.noEligibleWarehouseRoomHull);
 }
 
 /** These are exit rights. A political change must never give the host the
@@ -296,5 +298,5 @@ export async function requireVesselAccess(
   const visitor = await visitorRule(client, ship.docked_body_id, actor);
   if (visitor.owner || visitor.ally || ship.guest_parked) return;
   if (await canLaunchPurchase(client, ship.id, actor, ship.docked_body_id)) return;
-  throw new CommandError('forbidden', 'This ship must be at your own port, an allied port or its purchase berth.');
+  throw new CommandError('forbidden', notices.shipBeOwnPortAllied);
 }

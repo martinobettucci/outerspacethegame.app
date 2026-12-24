@@ -1,4 +1,6 @@
+/** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–8.1 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/SCHEMA.md §078/078.1 */
+import { notices } from '../messages/catalogue.js';
 import {
   FUEL_TRANSFER_RADIUS_PC,
   currentManoeuvre,
@@ -74,7 +76,7 @@ async function post(
   retaliate: boolean,
 ) {
   const { ship, c, player, now } = ctx;
-  if (ship.hull_category !== 'combat') denied('The watch needs a combat hull.');
+  if (ship.hull_category !== 'combat') denied(notices.watchNeedsCombatHull);
   if (ship.combat_posture === posture && ship.combat_retaliate === retaliate) return;
   await changePolicy(
     c,
@@ -103,7 +105,7 @@ async function accompany(ctx: FlightContext, p: Wing, r: FlightRecord): Promise<
     return { ...intercept, arrival: Math.max(now, eta, intercept.arrival ?? 0) };
   }
   if (inFlight || !close || !['idle', 'docked', 'hovering', 'stranded'].includes(leader.status))
-    denied('The leader left the rendezvous. Regroup in range or sign another intercept.');
+    denied(notices.leaderLeftRendezvousRegroupRange);
   if (r.phase === 'meet')
     return { text: 'Rendezvous confirmed · ' + distance(ship, goal).toFixed(3) + ' pc' };
   if (p.kind === 'escort' && r.phase === 'guard') {
@@ -114,9 +116,9 @@ async function accompany(ctx: FlightContext, p: Wing, r: FlightRecord): Promise<
   const source = evalShipFuel(ship, now),
     sink = evalShipFuel(leader, now);
   if ('fuel_' + source.type !== p.resource || source.type !== sink.type)
-    denied('The active fuel circuits are no longer compatible.');
+    denied(notices.fuelCircuitsIncompatible);
   const units = Math.min(p.limit, source.units - p.floor);
-  if (units <= 1e-9) denied('The retained fuel reserve prevents a transfer.');
+  if (units <= 1e-9) denied(notices.retainedFuelReservePreventsTransfer);
   const done = await shareFuelOnClient(c, player, ship.id, { toShipId: leader.id, units, nowMs: now });
   return { text: 'Supplied ' + Number(done.transferred.toFixed(6)) + ' u · ' + p.resource };
 }
@@ -125,9 +127,9 @@ async function manoeuvre(ctx: FlightContext, r: FlightRecord): Promise<Receipt> 
   const { ship, now, c, player } = ctx,
     p = r.signature,
     step = currentManoeuvre(r);
-  if (ctx.moved) denied('The berth just changed. Review departure again.');
+  if (ctx.moved) denied(notices.berthJustChangedReviewDeparture);
   if (ship.follow_ship_id || !['idle', 'docked', 'hovering'].includes(ship.status))
-    denied('Interrupted. A stationary independent hull is required.');
+    denied(notices.interruptedStationaryIndependentHullRequired);
   if (!r.progress.index) {
     await capable(ctx, p);
     await checkDeparture(ctx, p);
@@ -141,8 +143,8 @@ async function manoeuvre(ctx: FlightContext, r: FlightRecord): Promise<Receipt> 
     // silently substitute a mobile world's later position.
     if (previous && 'port' in previous && previous.kind !== 'gate') {
       const source = endpoint(ctx, previous.port);
-      if (!onStation(ctx, previous.port)) denied('Departure berth changed. Review the route.');
-      if (previous.kind === 'load' && source.owner_id !== player) denied('Departure port changed hands.');
+      if (!onStation(ctx, previous.port)) denied(notices.departureBerthChangedReviewRoute);
+      if (previous.kind === 'load' && source.owner_id !== player) denied(notices.departurePortChangedHands);
     }
     // A delayed flight or gate after loading has to read fresh conditions.
     if (previous?.kind === 'load') {
@@ -190,11 +192,11 @@ async function manoeuvre(ctx: FlightContext, r: FlightRecord): Promise<Receipt> 
         !samePosition(expected, step.port) ||
         !onStation(ctx, step.port)
       )
-        denied('Rendezvous missed. Check the ship and the reviewed waypoint.');
+        denied(notices.rendezvousMissedCheckShipReviewed);
       return { text: 'On station', changes: { course: undefined } };
     }
     case 'land': {
-      if (!onStation(ctx, step.port)) denied('Bring the ship to its reviewed port.');
+      if (!onStation(ctx, step.port)) denied(notices.bringShipReviewedPort);
       if (ship.docked_body_id !== step.port.id)
         await landOnClient(c, player, ship.id, { nowMs: now, timeScale: config.TIME_SCALE });
       return { text: 'Landed' };

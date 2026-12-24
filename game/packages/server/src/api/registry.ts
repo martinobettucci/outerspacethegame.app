@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
+import {localizedMessage, validation} from './problem.js';
 import { archiveCustody, custodyInventory, packSubject, releaseSubject } from '../custody/deposit.js';
 import {
   readManifestQuery,
@@ -58,7 +60,7 @@ const review = z
 const page = z.object({ before: z.string().uuid().optional() }).strict();
 const noParameters = z.object({}).strict();
 const invalid = (reply: FastifyReply) =>
-  reply.status(400).send({ error: 'invalid_input', message: 'Check the local docket.' });
+  reply.status(400).send({ error: 'invalid_input', message: localizedMessage(reply,validation.registry) });
 type Identity = (req: FastifyRequest) => Promise<{ id: string }>;
 
 export function registerLocalRegistry(

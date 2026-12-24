@@ -1,0 +1,26 @@
+/** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
+import { settlements } from './settlements.js';
+import { remoteExchange } from './remoteExchange.js';
+import { deposits } from './deposits.js';
+import { details } from './details.js';
+import { combat } from './combat.js';
+import { diplomacy } from './diplomacy.js';
+import { gear } from './gear.js';
+import { trade } from './trade.js';
+import { navigation } from './navigation.js';
+import { ships } from './ships.js';
+export { type Description } from './facts.js';
+
+/** Stable names used at the decision site. English stays the default public wording. */
+export const notices = {
+  ...settlements,
+  ...remoteExchange,
+  ...deposits,
+  ...details,
+  ...combat,
+  ...diplomacy,
+  ...gear,
+  ...trade,
+  ...navigation,
+  ...ships,
+} as const;

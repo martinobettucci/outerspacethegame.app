@@ -1,5 +1,7 @@
+/** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O3-2e | docs/BOURSE.md §§1–13 | docs/SCHEMA.md §088 | docs/DAT.md §14.32 | docs/DESIGN_SYSTEM_APP.md §14.53 | docs/MANUAL_PLAN.md §10.31 */
 /** @spec docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
+import { notices } from '../messages/catalogue.js';
 import { randomUUID } from 'node:crypto';
 import { bourseRules as rules, type BourseOrderInput, type BourseReceipt } from '@atg/shared';
 import type pg from 'pg';
@@ -120,7 +122,7 @@ export async function authorizeTransfers(c: Client, fills: readonly rules.Bourse
          AND (player_a=ANY($2::uuid[]) OR player_b=ANY($2::uuid[])) LIMIT 1`,
       [parties, [owner, taker]],
     );
-    if (rowCount) unavailable('Transfer unavailable.');
+    if (rowCount) unavailable(notices.transferUnavailable);
     await recordTradeReceipts(c, new Map([...incoming].map(([id, mt]) => [id, tonnes(Number(mt))])), now);
   });
   return result.ok;

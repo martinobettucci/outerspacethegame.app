@@ -1,4 +1,6 @@
+/** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O3-2e | docs/BOURSE.md §§1–13 | docs/SCHEMA.md §088 | docs/DAT.md §14.32 | docs/DESIGN_SYSTEM_APP.md §14.53 | docs/MANUAL_PLAN.md §10.31 */
+import { notices } from '../messages/catalogue.js';
 import { randomUUID } from 'node:crypto';
 import { bourseRules as rules, type BourseOptionInput, type BourseOptionReceipt } from '@atg/shared';
 import type pg from 'pg';
@@ -70,7 +72,7 @@ async function existing(
        AND (holder_id=$3 OR writer_id=$3 OR ($4::boolean AND listed))
        ${write ? 'FOR UPDATE' : ''}`, [input.bodyId, input.optionId, player, input.action === 'buy'],
   );
-  if (!row) missing('No such option.');
+  if (!row) missing(notices.noOption);
   return row;
 }
 

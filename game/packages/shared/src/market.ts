@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P4 “Markets” and “Merchant-planet innate trading”; docs/GAME_BOOK.md §9/§13; docs/DESIGN_GUIDE.md §11.1–§11.2. */
 /**
  * Marchés — règles pures (GB §9/§13, DG §11.1).
@@ -6,6 +7,7 @@
  * taux posté (get par 1 give) — le taux est le prix, aucun frais séparé en
  * taux fixe [TUNE-v1 ; les frais en points de base sont un mécanisme AMM].
  */
+import {checkText} from './vocabulary/checks.js';
 import { ALL_RESOURCE_IDS, type ResourceId } from './resources.js';
 
 /** Slots d'échange automatisés = niveau du marché (canon GB §9). */
@@ -45,22 +47,22 @@ export function validateMarketSlot(input: {
   dailyLimitT: number;
   absoluteLimitT: number;
   whitelist: string[];
-}): string | null {
+}, lang: 'en' | 'fr' = 'en'): string | null {
   if (!ALL_RESOURCE_IDS.includes(input.give as ResourceId)) {
-    return 'Choose a known resource for the market to buy.';
+    return checkText.validPurchase(lang);
   }
   if (!ALL_RESOURCE_IDS.includes(input.get as ResourceId)) {
-    return 'Choose a known resource for the market to pay with.';
+    return checkText.validPayment(lang);
   }
-  if (input.give === input.get) return 'Choose two different resources for this pair.';
-  if (!Number.isFinite(input.rate) || input.rate <= 0) return 'Enter an exchange rate greater than zero.';
+  if (input.give === input.get) return checkText.distinct(lang);
+  if (!Number.isFinite(input.rate) || input.rate <= 0) return checkText.ratePositive(lang);
   if (!Number.isFinite(input.dailyLimitT) || input.dailyLimitT < 0) {
-    return 'Set the daily limit to zero or more.';
+    return checkText.dailyLimit(lang);
   }
   if (!Number.isFinite(input.absoluteLimitT) || input.absoluteLimitT < 0) {
-    return 'Set the lifetime limit to zero or more.';
+    return checkText.totalLimit(lang);
   }
-  if (!Array.isArray(input.whitelist)) return 'Check the list of allowed customers.';
+  if (!Array.isArray(input.whitelist)) return checkText.whitelist(lang);
   return null;
 }
 
@@ -103,17 +105,17 @@ export function validateInnateOffer(input: {
   want: string;
   price: number;
   keepFloorT: number;
-}): string | null {
+}, lang: 'en' | 'fr' = 'en'): string | null {
   if (!INNATE_TRADABLE.includes(input.sell as ResourceId)) {
-    return 'Hospitality offers can sell only food, water, oxygen or fuel.';
+    return checkText.hospitality(lang);
   }
   if (!ALL_RESOURCE_IDS.includes(input.want as ResourceId)) {
-    return 'Choose a known payment resource.';
+    return checkText.paymentResource(lang);
   }
-  if (input.sell === input.want) return 'Choose a different resource for payment.';
-  if (!Number.isFinite(input.price) || input.price <= 0) return 'Enter a price greater than zero.';
+  if (input.sell === input.want) return checkText.differentPayment(lang);
+  if (!Number.isFinite(input.price) || input.price <= 0) return checkText.pricePositive(lang);
   if (!Number.isFinite(input.keepFloorT) || input.keepFloorT < 0) {
-    return 'Set the reserve floor to zero or more.';
+    return checkText.minimumReserve(lang);
   }
   return null;
 }

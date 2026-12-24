@@ -1,4 +1,7 @@
+/** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
+import {commandProblem, localizedMessage, validation} from './problem.js';
+import { notices } from '../messages/catalogue.js';
 import { registerBourseRoutes } from './bourse.js';
 /** @spec docs/BACKLOG.md#O6-25 | docs/BACKLOG.md §P1 | docs/OVERHAUL.md §O6.25 | docs/DAT.md §14/14.28 | docs/SCHEMA.md §061 | CLAUDE.md §20 */
 /** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
@@ -52,7 +55,7 @@ import {
   visibleDerelicts,
   visibleJunkFields,
 } from '../services/junk.js';
-import type { FastifyInstance, FastifyRequest } from 'fastify';
+import type { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
 import { makeGateway, type RecordService } from './gateway.js';
 import cookie from '@fastify/cookie';
 import cors from '@fastify/cors';
@@ -375,10 +378,10 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
   const app = makeGateway(deps.record);
   app.setErrorHandler((error, _req, reply) => {
     if (error instanceof CommandError) {
-      return reply.status(COMMAND_HTTP[error.code]).send({ error: error.code, message: error.message });
+      return reply.status(COMMAND_HTTP[error.code]).send(commandProblem(reply, error));
     }
     const status = (error as { statusCode?: number } | null)?.statusCode;
-    if (status === 401) return reply.status(401).send({ error: 'unauthorized', message: 'Log in to continue.' });
+    if (status === 401) return reply.status(401).send({ error: 'unauthorized', message: localizedMessage(reply,validation.identity) });
     if (status === 403) return reply.status(403).send({ error: 'forbidden' });
     if (status === 400 || status === 413 || status === 415) {
       return reply.status(status).send({ error: 'invalid_input' });
@@ -547,7 +550,7 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
       if (err instanceof CommandError) {
         return reply
           .status(COMMAND_HTTP[err.code])
-          .send({ error: err.code, message: err.message });
+          .send(commandProblem(reply, err));
       }
       throw err;
     }
@@ -568,7 +571,7 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
       if (err instanceof CommandError) {
         return reply
           .status(COMMAND_HTTP[err.code])
-          .send({ error: err.code, message: err.message });
+          .send(commandProblem(reply, err));
       }
       throw err;
     }
@@ -582,7 +585,7 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
     try {
       return await deliverResearch(deps.pool, player.id, params.data.id, input.data);
     } catch (err) {
-      if(err instanceof CommandError)return reply.status(COMMAND_HTTP[err.code]).send({error:err.code,message:err.message});
+      if(err instanceof CommandError)return reply.status(COMMAND_HTTP[err.code]).send(commandProblem(reply, err));
       throw err;
     }
   });
@@ -595,7 +598,7 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
       if(!params.success||!input.success)return reply.status(400).send({error:'invalid_input'})
       try { return await operation(deps.pool,player.id,params.data.id,input.data) }
       catch(err){
-        if(err instanceof CommandError)return reply.status(COMMAND_HTTP[err.code]).send({error:err.code,message:err.message})
+        if(err instanceof CommandError)return reply.status(COMMAND_HTTP[err.code]).send(commandProblem(reply, err))
         throw err
       }
     })
@@ -618,7 +621,7 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
     try {
       return await commissionWorld(deps.pool,player.id,params.data.id,input.data.buildingId,input.data.grade);
     } catch (err) {
-      if(err instanceof CommandError)return reply.status(COMMAND_HTTP[err.code]).send({error:err.code,message:err.message});
+      if(err instanceof CommandError)return reply.status(COMMAND_HTTP[err.code]).send(commandProblem(reply, err));
       throw err;
     }
   });
@@ -647,7 +650,7 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
       if (err instanceof CommandError) {
         return reply
           .status(COMMAND_HTTP[err.code])
-          .send({ error: err.code, message: err.message });
+          .send(commandProblem(reply, err));
       }
       throw err;
     }
@@ -662,7 +665,7 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
     try {
       return await orderSiteRepair(deps.pool,player.id,id,buildingId,quote.data);
     } catch (err) {
-      if(err instanceof CommandError)return reply.status(COMMAND_HTTP[err.code]).send({error:err.code,message:err.message});
+      if(err instanceof CommandError)return reply.status(COMMAND_HTTP[err.code]).send(commandProblem(reply, err));
       throw err;
     }
   });
@@ -679,7 +682,7 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
       if (err instanceof CommandError) {
         return reply
           .status(COMMAND_HTTP[err.code])
-          .send({ error: err.code, message: err.message });
+          .send(commandProblem(reply, err));
       }
       throw err;
     }
@@ -697,7 +700,7 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
       if (err instanceof CommandError) {
         return reply
           .status(COMMAND_HTTP[err.code])
-          .send({ error: err.code, message: err.message });
+          .send(commandProblem(reply, err));
       }
       throw err;
     }
@@ -728,7 +731,7 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
       if (err instanceof CommandError) {
         return reply
           .status(COMMAND_HTTP[err.code])
-          .send({ error: err.code, message: err.message });
+          .send(commandProblem(reply, err));
       }
       throw err;
     }
@@ -750,7 +753,7 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
       if (err instanceof CommandError) {
         return reply
           .status(COMMAND_HTTP[err.code])
-          .send({ error: err.code, message: err.message });
+          .send(commandProblem(reply, err));
       }
       throw err;
     }
@@ -771,7 +774,7 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
       if (err instanceof CommandError) {
         return reply
           .status(COMMAND_HTTP[err.code])
-          .send({ error: err.code, message: err.message });
+          .send(commandProblem(reply, err));
       }
       throw err;
     }
@@ -789,7 +792,7 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
       if (err instanceof CommandError) {
         return reply
           .status(COMMAND_HTTP[err.code])
-          .send({ error: err.code, message: err.message });
+          .send(commandProblem(reply, err));
       }
       throw err;
     }
@@ -979,7 +982,7 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
       if (err instanceof CommandError) {
         return reply
           .status(COMMAND_HTTP[err.code])
-          .send({ error: err.code, message: err.message });
+          .send(commandProblem(reply, err));
       }
       throw err;
     }
@@ -997,7 +1000,7 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
       if (err instanceof CommandError) {
         return reply
           .status(COMMAND_HTTP[err.code])
-          .send({ error: err.code, message: err.message });
+          .send(commandProblem(reply, err));
       }
       throw err;
     }
@@ -1019,14 +1022,14 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
       if (err instanceof CommandError) {
         return reply
           .status(COMMAND_HTTP[err.code])
-          .send({ error: err.code, message: err.message });
+          .send(commandProblem(reply, err));
       }
       throw err;
     }
   });
 
   const wrap = async (
-    reply: { status: (code: number) => { send: (b: unknown) => unknown } },
+    reply: FastifyReply,
     fn: () => Promise<unknown>,
   ) => {
     try {
@@ -1035,7 +1038,7 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
       if (err instanceof CommandError) {
         return reply
           .status(COMMAND_HTTP[err.code])
-          .send({ error: err.code, message: err.message });
+          .send(commandProblem(reply, err));
       }
       throw err;
     }
@@ -1201,10 +1204,10 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
             [planetId],
           );
           if (!owned[0] || owned[0].owner_id !== player.id) {
-            throw new CommandError('forbidden', 'You do not own this planet.');
+            throw new CommandError('forbidden', notices.planetNotYours);
           }
           const snap = await recomputePlanetRates(client, planetId, nowMs);
-          if (!snap) throw new CommandError('not_found', 'Planet not found.');
+          if (!snap) throw new CommandError('not_found', notices.planetNotFound);
           if (total === 0) {
             await extinguishPlanet(client, snap, nowMs);
           } else {
@@ -1409,7 +1412,7 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
           [parsed.data.planetId],
         );
         if (!planet[0] || planet[0].owner_id !== player.id) {
-          throw new CommandError('forbidden', 'Choose a world you own.');
+          throw new CommandError('forbidden', notices.chooseOwnedWorld);
         }
         const { rows } = await deps.pool.query<{ id: string }>(
           `INSERT INTO ships (owner_id, hull_category, hull_size, name, x, y,
@@ -1967,7 +1970,7 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
       if (err instanceof CommandError) {
         return reply
           .status(COMMAND_HTTP[err.code])
-          .send({ error: err.code, message: err.message });
+          .send(commandProblem(reply, err));
       }
       throw err;
     }

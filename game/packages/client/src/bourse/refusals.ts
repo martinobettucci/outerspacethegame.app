@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O3-2e | docs/BOURSE.md §§1–13 | docs/SCHEMA.md §088 | docs/DAT.md §14.32 | docs/DESIGN_SYSTEM_APP.md §14.53 | docs/MANUAL_PLAN.md §10.31 */
 /** @spec docs/BACKLOG.md#O3-2 | O3.2d | docs/BOURSE.md §§1–6, 9 | docs/BROADCAST.md §7 | docs/DESIGN_SYSTEM_APP.md §§8, 14.21 | docs/MANUAL_PLAN.md §§2, 5 */
 import { Refusal } from './api';
@@ -129,7 +130,9 @@ export function describeError(error: unknown, lang: Language, write = false): st
   if (error.status === 429) return t.tooMany;
   if (error.code === 'unavailable' || error.status >= 500) return write ? t.unknownWrite : t.unavailable;
   if (error.message && ['not_available', 'invalid_input', 'forbidden', 'insufficient_resources'].includes(error.code))
-    return explanation(error.message, lang);
+    return error.language === 'fr'
+      ? (lang==='fr' ? error.message : t.refused)
+      : explanation(error.message, lang);
   const raw = error.code.replace(/^bourse_/i, '');
   const match = /^(self_match|self_trade|self_cross)[: ]+(.+)$/i.exec(raw);
   const code = (match?.[1] ?? raw).toLowerCase();

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1–§6 | docs/DESIGN_GUIDE.md §6, §11.1–§11.5 */
 import {
@@ -116,8 +117,8 @@ async function details(
   const lots = canTrade ? await listings(c, player, nowMs, port.id) : [];
   return {
     bodyId: port.id, canTrade, publicWarehouse, canBrowse, hospitality, dailyMultiplier: modifiers.dailyMultiplier,
-    warehouses: stores.filter((room) => port.own || room.public).map(({ id, name, public: open }) =>
-      ({ id, name, public: open })),
+    warehouses: stores.filter((room) => port.own || room.public).map(({ id, name, tileIndex, level, public: open }) =>
+      ({ id, name, tileIndex, level, public: open })),
     stock: canBrowse ? stock : {}, assets, listings: lots,
     markets: canTrade ? await exchangeMarkets(c, player, port, stock, modifiers.houseBp, lots, nowMs) : [],
   };

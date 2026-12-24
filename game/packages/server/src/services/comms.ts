@@ -1,4 +1,6 @@
+/** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §1–§3 | docs/GAME_BOOK.md §4/§5/§23 | docs/DESIGN_GUIDE.md §15 | docs/MANUAL_PLAN.md §5. */
+import { notices } from '../messages/catalogue.js';
 import { MESSAGE_HISTORY, MESSAGE_MAX_CHARS, type HailKind, type SignalDesk, type Transmission } from '@atg/shared';
 import type pg from 'pg';
 import { CommandError } from './planets.js';
@@ -27,7 +29,7 @@ export function sendHail(pool: pg.Pool, playerId: string, kind: HailKind, target
     await lockSovereigns(client, [playerId]);
     let toPlayer: string | null;
     let label: string;
-    const obscured = new CommandError('not_available', 'No signal in range of your instruments.');
+    const obscured = new CommandError('not_available', notices.noSignalRangeInstruments);
     if (kind === 'ship') {
       const { visibleShipOwner } = await import('./combatIntel.js');
       toPlayer = await visibleShipOwner(client, playerId, targetId);
@@ -48,16 +50,16 @@ export function sendHail(pool: pg.Pool, playerId: string, kind: HailKind, target
       }
     }
     if (!toPlayer) throw obscured;
-    if (toPlayer === playerId) throw new CommandError('not_available', 'Choose another Sovereign.');
+    if (toPlayer === playerId) throw new CommandError('not_available', notices.chooseAnotherSovereign);
     const { pings, maxPings } = await signalBudget(client, playerId);
     if (pings >= maxPings) {
-      throw new CommandError('not_available', `All ${maxPings} daily hails have been sent.`);
+      throw new CommandError('not_available', notices.dailyHailLimit(maxPings));
     }
     const { rowCount } = await client.query(
       "SELECT 1 FROM pings WHERE from_player=$1 AND to_player=$2 AND status='sent'",
       [playerId, toPlayer],
     );
-    if (rowCount) throw new CommandError('not_available', 'A hail is already awaiting their reply.');
+    if (rowCount) throw new CommandError('not_available', notices.hailAlreadyAwaitingTheirReply);
     const { rows } = await client.query(
       `INSERT INTO pings(from_player,to_player,body_id,target_kind,target_label)
        VALUES ($1,$2,$3,$4,$5) RETURNING id`,
@@ -71,9 +73,9 @@ async function answerHail(client: pg.PoolClient, playerId: string, pingId: strin
   const { rows } = await client.query('SELECT * FROM pings WHERE id=$1 FOR UPDATE', [pingId]);
   const ping = rows[0];
   if (!ping || ping.to_player !== playerId) {
-    throw new CommandError('forbidden', 'Only the recipient can answer this hail.');
+    throw new CommandError('forbidden', notices.recipientAnswerHail);
   }
-  if (ping.status !== 'sent') throw new CommandError('not_available', 'This hail has already been handled.');
+  if (ping.status !== 'sent') throw new CommandError('not_available', notices.hailAlreadyBeenHandled);
   await client.query('UPDATE pings SET status=$2,answered_at=now() WHERE id=$1',
     [pingId, accept ? 'answered' : 'ignored']);
   return String(ping.from_player);
@@ -151,7 +153,7 @@ async function requireMember(db: Db, playerId: string, channelId: string) {
   const { rows } = await db.query(
     'SELECT 1 FROM channels WHERE id=$1 AND $2 IN (player_a,player_b)', [channelId, playerId],
   );
-  if (!rows[0]) throw new CommandError('forbidden', 'This is a private channel.');
+  if (!rows[0]) throw new CommandError('forbidden', notices.privateChannel);
 }
 
 export function transmissions(rows: pg.QueryResultRow[]): Transmission[] {
@@ -174,7 +176,7 @@ export async function listMessages(db: Db, playerId: string, channelId: string) 
 
 export async function postMessage(db: Db, playerId: string, channelId: string, body: string) {
   const text = normalizeMessageBody(body);
-  if (!text) throw new CommandError('not_available', 'Write a message within the character limit.');
+  if (!text) throw new CommandError('not_available', notices.writeMessageWithinCharacterLimit);
   await requireMember(db, playerId, channelId);
   await db.query('INSERT INTO messages (channel_id,author,body) VALUES($1,$2,$3)',
     [channelId, playerId, text]);

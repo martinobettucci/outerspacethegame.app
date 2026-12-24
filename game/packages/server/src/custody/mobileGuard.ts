@@ -1,4 +1,6 @@
+/** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
+import { notices } from '../messages/catalogue.js';
 import { type Reader, unavailable } from '../services/exchangeBase.js';
 
 export type MobileKind = 'ship' | 'unit' | 'npc';
@@ -13,7 +15,7 @@ export async function assertMovable(c: Reader, kind: MobileKind, id: string) {
     "SELECT 1 FROM custody_receipts WHERE kind=$1 AND subject_id=$2 AND phase IN ('packing','sealed')",
     [kind, id],
   );
-  if (rowCount) unavailable('This reserve is under seal. Check Custody in the registry.');
+  if (rowCount) unavailable(notices.reserveUnderSealCheckCustody);
 }
 
 export async function assertUnreservedStore(c: Reader, building: string) {
@@ -26,7 +28,7 @@ export async function assertUnreservedStore(c: Reader, building: string) {
  ) LIMIT 1`,
     [building],
   );
-  if (rowCount) unavailable('Release the sealed reserves before changing this warehouse.');
+  if (rowCount) unavailable(notices.releaseSealedReservesChangingWarehouse);
 }
 
 /** Used after all selected rows were locked. Public and private trade

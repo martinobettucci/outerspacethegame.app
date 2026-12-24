@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 import type { CodexStrings } from './strings';
 import { exchangeFr } from './exchangeFr';
@@ -269,8 +270,9 @@ export const codexFr = {
   },
 
   audio: {
+    orders: 'Un refus indique ce qui bloque votre ordre. Corrigez la cause et relisez les conditions. Si la réponse se perd, l’ordre peut déjà avoir été exécuté. Vérifiez le stock, la position de la flotte ou les derniers reçus avant de le renvoyer.',
     access:
-      'Pour ouvrir les réglages de passerelle, cliquez sur les interrupteurs du bandeau supérieur ou appuyez sur I. Changez de langue ici ou dans Formation. Le choix reste associé à votre commandant sur cet appareil. Il règle aussi les instruments, le stock, le port, la défense, la diplomatie, le téléviseur et le Codex. Les commandants et les mondes conservent leurs noms. Certains messages de service restent en anglais.',
+      'Pour ouvrir les réglages de passerelle, cliquez sur les interrupteurs du bandeau supérieur ou appuyez sur I. Changez de langue ici ou dans Formation. Le choix reste associé à votre commandant sur cet appareil. Il règle aussi les instruments, le stock, le port, la défense, la diplomatie, le téléviseur et le Codex. Les commandants et les mondes conservent leurs noms. Les refus suivent la langue de la passerelle. Les anciens journaux peuvent garder leur formulation d’origine.',
     visibility:
       'Dans Affichage, essayez le contraste renforcé, un contour de sélection plus marqué ou des lettres plus grandes. Le manomètre sert d’exemple. La réduction des mouvements arrête les animations décoratives. Le mode système reprend le réglage de votre appareil. Le temps, les stocks et les ordres continuent de progresser.',
     escape:

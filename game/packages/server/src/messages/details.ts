@@ -1,0 +1,346 @@
+/** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
+import { pair, decimal, label, moment, equipmentLevel, type Argument } from './facts.js';
+
+export const details = {
+  notEnoughSeats: (seats: Argument, capacity: Argument) =>
+    pair(
+      `Too many settlers for the available seats (${seats}/${capacity}). Take fewer aboard.`,
+      `Trop de colons pour les places disponibles (${decimal(seats)}/${decimal(capacity)}). Réduisez le nombre de passagers.`,
+    ),
+  colonyManifestShort: (minimum: Argument, aboard: Argument) =>
+    pair(
+      `A colony needs at least ${minimum} settlers. You have ${aboard} aboard.`,
+      `Une colonie exige au moins ${decimal(minimum)} colons. Vous en transportez ${decimal(aboard)}.`,
+    ),
+  combatCrewMissing: (shipName: Argument) =>
+    pair(
+      `${shipName} needs a free combat hull in orbit, fuel and a full crew.`,
+      `${shipName} doit disposer d’une coque de combat libre en orbite, de carburant et d’un équipage complet.`,
+    ),
+  dailyReceiptLimit: (limit: Argument, remaining: Argument) =>
+    pair(
+      `New accounts can receive ${limit} T per UTC day. ${remaining} T left.`,
+      `Les nouveaux comptes peuvent recevoir ${decimal(limit)} T par jour UTC. Il reste ${decimal(remaining)} T.`,
+    ),
+  dailyHailLimit: (limit: Argument) =>
+    pair(
+      `All ${limit} daily hails have been sent.`,
+      `Les ${decimal(limit)} appels quotidiens ont tous été envoyés.`,
+    ),
+  chargeRange: (min: Argument, max: Argument) =>
+    pair(
+      `Set the charge time to ${min}–${max} game hours.`,
+      `Réglez la durée de charge de ${decimal(min)} à ${decimal(max)} heures de jeu.`,
+    ),
+  stasisRange: (max: Argument) =>
+    pair(
+      `Set the stasis duration to 1–${max} game hours.`,
+      `Réglez la durée de stase de 1 à ${decimal(max)} heures de jeu.`,
+    ),
+  reserveShort: (resource: Argument, aboard: Argument, required: Argument) =>
+    pair(
+      `Not enough ${resource} in the hold (${aboard}/${required} T).`,
+      `Stock insuffisant en soute pour cette ressource · ${label(resource)} (${decimal(aboard)}/${decimal(required)} T).`,
+    ),
+  nameLength: (subject: Argument, min: Argument, max: Argument) =>
+    pair(
+      `${subject} must contain ${min}–${max} characters.`,
+      `${label(subject)} doit compter de ${decimal(min)} à ${decimal(max)} caractères.`,
+    ),
+  consentingFounders: (minimum: Argument) =>
+    pair(
+      `Ratification requires ${minimum} consenting founders.`,
+      `La ratification exige l’accord de ${decimal(minimum)} fondateurs.`,
+    ),
+  charterCells: (quantity: Argument) =>
+    pair(
+      `Store ${quantity} T of fuel cells on the founding world.`,
+      `Stockez ${decimal(quantity)} T de piles à combustible sur le monde fondateur.`,
+    ),
+  launchCrewRequired: (aboard: Argument, required: Argument) =>
+    pair(
+      `Crew aboard ${aboard}/${required}. Assign crew in the fleet before launch.`,
+      `Équipage à bord · ${decimal(aboard)}/${decimal(required)}. Complétez-le dans Flotte avant le lancement.`,
+    ),
+  docksBusy: (size: Argument) =>
+    pair(
+      `No free dock for a size ${size} hull. Wait in orbit or try another port.`,
+      `Aucun quai libre pour une coque de taille ${size}. Attendez en orbite ou essayez un autre port.`,
+    ),
+  docksTooSmall: (size: Argument) =>
+    pair(
+      `This spaceport has no dock large enough for a size ${size} hull. Try another port.`,
+      `Aucun quai de ce spatioport ne peut accueillir une coque de taille ${size}. Essayez un autre port.`,
+    ),
+  reserveSizeFull: (size: Argument, stored: Argument, capacity: Argument) =>
+    pair(
+      `Size ${size} vehicle storage is full (${stored}/${capacity}).`,
+      `Réserve pleine pour les véhicules de taille ${size} (${decimal(stored)}/${decimal(capacity)}).`,
+    ),
+  reopensAt: (opensAt: Argument) =>
+    pair(`Relisting opens at ${opensAt}.`, `Remise en vente possible à partir de ${moment(opensAt)}.`),
+  tradeSpace: (occupied: Argument, capacity: Argument) =>
+    pair(
+      `Clear space in the hold. This trade needs ${occupied} of ${capacity} containers.`,
+      `Libérez de la place en soute. Cet échange exige ${decimal(occupied)} conteneurs sur ${decimal(capacity)}.`,
+    ),
+  dailyProposals: (limit: Argument) =>
+    pair(
+      `You have sent ${limit} proposals in the last day.`,
+      `Vous avez envoyé ${decimal(limit)} propositions au cours de la dernière journée.`,
+    ),
+  missingStock: (resource: Argument, available: Argument, required: Argument) =>
+    pair(
+      `Not enough ${resource} in stock (${available}/${required} T).`,
+      `Stock insuffisant pour cette ressource · ${label(resource)} (${decimal(available)}/${decimal(required)} T).`,
+    ),
+  fabricationSite: (facility: Argument, level: Argument) =>
+    pair(
+      `Fabrication requires an active ${facility}${level}.`,
+      `La fabrication exige une installation active · ${label(facility)}${equipmentLevel(level)}.`,
+    ),
+  warehouseFull: (used: Argument, capacity: Argument) =>
+    pair(
+      `Item storage full (${used}/${capacity}). Build or upgrade a warehouse.`,
+      `Stockage d’articles plein (${decimal(used)}/${decimal(capacity)}). Construisez ou améliorez un entrepôt.`,
+    ),
+  mobileWarehouseFull: (used: Argument, capacity: Argument) =>
+    pair(
+      `Onboard item storage is full (${used}/${capacity}). Free a slot first.`,
+      `Stockage d’articles à bord plein (${decimal(used)}/${decimal(capacity)}). Libérez d’abord une place.`,
+    ),
+  upgradeRequired: (slot: Argument, current: Argument) =>
+    pair(
+      `This ship already has ${slot} L${current}. Choose a higher level.`,
+      `Ce vaisseau dispose déjà de cet équipement · ${label(slot)} N${decimal(current)}. Choisissez un niveau supérieur.`,
+    ),
+  fittingReason: (english: Argument, french: Argument) =>
+    pair(`Cannot install this item. ${english}`, `Impossible d’installer cet article. ${french}`),
+  mobileStockShort: (resource: Argument, available: Argument, required: Argument) =>
+    pair(
+      `Not enough ${resource} aboard the Crusader (${available}/${required} T).`,
+      `Stock insuffisant à bord du Crusader · ${label(resource)} (${decimal(available)}/${decimal(required)} T).`,
+    ),
+  containersInUse: (used: Argument, capacity: Argument) =>
+    pair(
+      `No free containers (${used}/${capacity} in use). Each item needs one.`,
+      `Aucun conteneur libre (${decimal(used)}/${decimal(capacity)} utilisés). Chaque article en exige un.`,
+    ),
+  itemLimit: (used: Argument, capacity: Argument) =>
+    pair(
+      `Item storage is full (${used}/${capacity}). Each active warehouse holds 50 items per level.`,
+      `Stockage d’articles plein (${decimal(used)}/${decimal(capacity)}). Chaque entrepôt actif accueille 50 articles par niveau.`,
+    ),
+  seatsOccupied: (occupied: Argument, capacity: Argument) =>
+    pair(
+      `All governor seats are filled (${occupied}/${capacity}).`,
+      `Tous les sièges de gouverneur sont occupés (${decimal(occupied)}/${decimal(capacity)}).`,
+    ),
+  seatLimit: (selected: Argument, proposed: Argument, maximum: Argument) =>
+    pair(
+      `Too many governors (${selected}+${proposed} for ${maximum} seats). Select fewer candidates.`,
+      `Trop de gouverneurs (${decimal(selected)} + ${decimal(proposed)} pour ${decimal(maximum)} sièges). Réduisez le nombre de candidats.`,
+    ),
+  fuelMismatch: (tank: Argument, star: Argument) =>
+    pair(
+      `This tank takes ${tank} fuel. The star supplies ${star} fuel.`,
+      `Ce réservoir accepte le carburant ${label(tank)}. L’étoile fournit du carburant ${label(star)}.`,
+    ),
+  dailyDumpLimit: (limit: Argument) =>
+    pair(
+      `Daily jettison limit reached (${limit} per ship). Try again after midnight UTC.`,
+      `Plafond quotidien de largages atteint (${decimal(limit)} par vaisseau). Réessayez après minuit UTC.`,
+    ),
+  claimRange: (radius: Argument) =>
+    pair(
+      `Move within ${radius} pc of the wreck to claim it.`,
+      `Approchez à moins de ${decimal(radius)} pc de l’épave pour la revendiquer.`,
+    ),
+  unknownTechnology: (technology: Argument) =>
+    pair(`Unknown technology (${technology}).`, `Technologie inconnue (${label(technology)}).`),
+  missingPrerequisite: (technology: Argument) =>
+    pair(`Unlock ${technology} first.`, `Débloquez d’abord ${label(technology)}.`),
+  facilityRecipe: (building: Argument) =>
+    pair(`Choose a valid recipe for ${building}.`, `Choisissez une recette valide pour ${label(building)}.`),
+  unknownBuilding: (building: Argument) =>
+    pair(`Unknown building (${building}).`, `Bâtiment inconnu (${label(building)}).`),
+  buildingCap: (limit: Argument) =>
+    pair(
+      `Building limit reached (${limit} on this planet).`,
+      `Limite de bâtiments atteinte (${decimal(limit)} sur cette planète).`,
+    ),
+  stayRange: (min: Argument, max: Argument) =>
+    pair(
+      `Set a stay of ${min}–${max} game hours. Use whole hours.`,
+      `Fixez une durée de séjour de ${decimal(min)} à ${decimal(max)} heures de jeu. Utilisez des heures entières.`,
+    ),
+  dockRange: (maximum: Argument) =>
+    pair(
+      `Reserve 0–${maximum} docks for your fleet. Leave room for allied reservations.`,
+      `Réservez de 0 à ${decimal(maximum)} quais pour votre flotte. Gardez de la place pour les réservations alliées.`,
+    ),
+  crewAvailable: (available: Argument) =>
+    pair(
+      `Only ${available} adults are available for this shift.`,
+      `Seuls ${decimal(available)} adultes sont disponibles pour cette équipe.`,
+    ),
+  technologyCap: (technology: Argument, maximum: Argument) =>
+    pair(
+      `This world's tech DNA limits ${technology} to level ${maximum}.`,
+      `L’ADN technologique de ce monde limite ${label(technology)} au niveau ${decimal(maximum)}.`,
+    ),
+  governingPrerequisite: (level: Argument, technology: Argument, government: Argument) =>
+    pair(
+      `Level ${level} of ${technology} requires ${government} governance.`,
+      `Le niveau ${decimal(level)} de ${label(technology)} exige un gouvernement ${label(government)}.`,
+    ),
+  recruitmentAge: (days: Argument) =>
+    pair(
+      `Your account must be at least ${days} days old to recruit.`,
+      `Votre compte doit avoir au moins ${decimal(days)} jours pour recruter.`,
+    ),
+  dailyPodLimit: (limit: Argument) =>
+    pair(
+      `You have opened ${limit} pods in the last 24 hours. Try again later.`,
+      `Vous avez ouvert ${decimal(limit)} capsules dans les dernières 24 heures. Réessayez plus tard.`,
+    ),
+  podStock: (available: Argument, price: Argument, resource: Argument) =>
+    pair(
+      `Not enough stock to open a pod (${available}/${price} T of ${resource}).`,
+      `Stock insuffisant pour ouvrir une capsule (${decimal(available)}/${decimal(price)} T de ${label(resource)}).`,
+    ),
+  departureState: (status: Argument) =>
+    pair(
+      `Ship unavailable (${status}). Check its status in Fleet.`,
+      `Vaisseau indisponible (${label(status)}). Vérifiez son état dans Flotte.`,
+    ),
+  pendingBatch: (process: Argument) =>
+    pair(
+      `A batch is running (${process}). Wait for it to finish before departure.`,
+      `Un lot est en cours (${label(process)}). Attendez la fin du cycle avant le départ.`,
+    ),
+  flightRange: (remaining: Argument, required: Argument, fuel: Argument) =>
+    pair(
+      `Not enough fuel (${remaining}/${required} units of ${fuel} fuel). Refuel or choose a shorter route.`,
+      `Carburant insuffisant (${decimal(remaining)}/${decimal(required)} unités de carburant ${label(fuel)}). Faites le plein ou choisissez un trajet plus court.`,
+    ),
+  probePadLevel: (level: Argument, minimum: Argument) =>
+    pair(
+      `Probe level ${level} needs a level ${minimum} pad.`,
+      `Une sonde de niveau ${decimal(level)} exige une rampe de niveau ${decimal(minimum)}.`,
+    ),
+  missingFuelResource: (resource: Argument) =>
+    pair(`Not enough ${resource} in stock.`, `Stock insuffisant · ${label(resource)}.`),
+  scoopRange: (radius: Argument) =>
+    pair(
+      `No star within ${radius} pc. Move closer before scooping.`,
+      `Aucune étoile à moins de ${decimal(radius)} pc. Approchez avant le prélèvement.`,
+    ),
+  anchorDistance: (distance: Argument, radius: Argument) =>
+    pair(
+      `The ships are ${distance} pc apart. Move within ${radius} pc to anchor.`,
+      `Les vaisseaux sont distants de ${decimal(distance)} pc. Rapprochez-les à ${decimal(radius)} pc ou moins pour l’ancrage.`,
+    ),
+  anchorLimit: (limit: Argument) =>
+    pair(
+      `All tanker connections are in use (limit ${limit}). Wait for a transfer to finish.`,
+      `Toutes les connexions de ravitaillement sont utilisées (limite de ${decimal(limit)}). Attendez la fin d’un transfert.`,
+    ),
+  tankerFuelMissing: (fuel: Argument) =>
+    pair(
+      `The probe has no ${fuel} fuel for the receiving ship.`,
+      `La sonde n’a pas de carburant ${label(fuel)} pour le vaisseau destinataire.`,
+    ),
+  morphState: (status: Argument) =>
+    pair(
+      `Ship unavailable (${status}). Stop the ship before morphing the hull.`,
+      `Vaisseau indisponible (${label(status)}). Arrêtez le vaisseau avant la transformation de la coque.`,
+    ),
+  boardingState: (status: Argument) =>
+    pair(
+      `Ship unavailable (${status}). Stop or hover before joining the Crusader.`,
+      `Vaisseau indisponible (${label(status)}). Arrêtez-vous ou passez en survol avant de rejoindre le Crusader.`,
+    ),
+  boardingDistance: (distance: Argument) =>
+    pair(
+      `The Crusader is ${distance} pc away. Move within 1 pc to dock.`,
+      `Le Crusader est à ${decimal(distance)} pc. Rapprochez-vous à 1 pc ou moins pour vous amarrer.`,
+    ),
+  boardingDocks: (size: Argument, used: Argument, capacity: Argument) =>
+    pair(
+      `The Crusader's size ${size} docks are full (${used}/${capacity}).`,
+      `Les quais de taille ${size} du Crusader sont pleins (${decimal(used)}/${decimal(capacity)}).`,
+    ),
+  escortDistance: (distance: Argument) =>
+    pair(
+      `The Crusader is ${distance} pc away. Move within 1 pc to escort it.`,
+      `Le Crusader est à ${decimal(distance)} pc. Rapprochez-vous à 1 pc ou moins pour l’escorter.`,
+    ),
+  refuellingState: (status: Argument) =>
+    pair(
+      `Ship unavailable (${status}). Dock or hover at the refuelling world.`,
+      `Vaisseau indisponible (${label(status)}). Mettez-vous à quai ou passez en survol sur le monde de ravitaillement.`,
+    ),
+  localStockMissing: (resource: Argument) =>
+    pair(
+      `This world has no ${resource} in stock.`,
+      `Ce monde n’a pas cette ressource en stock · ${label(resource)}.`,
+    ),
+  provisioningState: (status: Argument) =>
+    pair(
+      `Ship unavailable (${status}). Dock or hover at the supply world.`,
+      `Vaisseau indisponible (${label(status)}). Mettez-vous à quai ou passez en survol sur le monde d’approvisionnement.`,
+    ),
+  transferState: (status: Argument) =>
+    pair(
+      `Ship unavailable (${status}). Stop both ships before transferring fuel.`,
+      `Vaisseau indisponible (${label(status)}). Arrêtez les deux vaisseaux avant le transfert de carburant.`,
+    ),
+  transferFuelMismatch: (sending: Argument, receiving: Argument) =>
+    pair(
+      `Incompatible fuel types (${sending} → ${receiving}). Choose a ship with a matching engine.`,
+      `Carburants incompatibles (${label(sending)} → ${label(receiving)}). Choisissez un vaisseau dont le moteur est compatible.`,
+    ),
+  transferRange: (distance: Argument, radius: Argument) =>
+    pair(
+      `The ships are ${distance} pc apart. Move within ${radius} pc to transfer fuel.`,
+      `Les vaisseaux sont distants de ${decimal(distance)} pc. Rapprochez-les à ${decimal(radius)} pc ou moins pour transférer le carburant.`,
+    ),
+  cargoCapacity: (used: Argument, capacity: Argument) =>
+    pair(
+      `This load needs ${used} containers. The hold has ${capacity}. Reduce the load.`,
+      `Ce chargement exige ${decimal(used)} conteneurs. La soute en compte ${decimal(capacity)}. Réduisez le chargement.`,
+    ),
+  stockRemaining: (resource: Argument, available: Argument) =>
+    pair(
+      `Not enough ${resource} in stock. Only ${available} T available.`,
+      `Stock insuffisant · ${label(resource)}. Seulement ${decimal(available)} T disponibles.`,
+    ),
+  unloadLess: (resource: Argument) =>
+    pair(
+      `Not enough ${resource} in the hold. Unload less.`,
+      `Quantité insuffisante en soute · ${label(resource)}. Réduisez le déchargement.`,
+    ),
+  retoolForEngine: (engine: Argument) =>
+    pair(
+      `No shipyard is ready for ${engine} engines. Retool the shipyard first.`,
+      `Aucun chantier naval n’est prêt pour les moteurs ${label(engine)}. Changez d’abord l’outillage du chantier.`,
+    ),
+  yardGrade: (level: Argument, size: Argument) =>
+    pair(
+      `This L${level} shipyard cannot build size ${size} hulls. Use an L3 shipyard.`,
+      `Ce chantier naval de niveau ${decimal(level)} ne peut pas construire de coques de taille ${size}. Utilisez un chantier de niveau 3.`,
+    ),
+  escortRange: (radius: Argument) =>
+    pair(`Move the escort within ${radius} pc.`, `Rapprochez l’escorte à ${decimal(radius)} pc ou moins.`),
+  yardSlotsUsed: (used: Argument, capacity: Argument) =>
+    pair(
+      `All gate construction slots are in use (${used}/${capacity}). Each yard level adds one slot.`,
+      `Toutes les places de construction de portes sont occupées (${decimal(used)}/${decimal(capacity)}). Chaque niveau de chantier ajoute une place.`,
+    ),
+  tollCargo: (toll: Argument, resource: Argument) =>
+    pair(
+      `Not enough cargo for the toll. Carry ${toll} T of ${resource} in the hold.`,
+      `Fret insuffisant pour le péage. Emportez ${decimal(toll)} T de ${label(resource)} en soute.`,
+    ),
+};

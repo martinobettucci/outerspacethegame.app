@@ -1,4 +1,7 @@
+/** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
+import { pair } from '../messages/facts.js';
+import { notices } from '../messages/catalogue.js';
 import { bargain } from '../observatory/business.js';
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §3/§5/§9–10 | docs/COMBAT.md §9 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §5/§6 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
@@ -28,7 +31,7 @@ import { CommandError, governingArchetypes } from './planets.js';
 function validateTerms(terms: ExchangeTerms) {
   if (![terms.dailyLimitT, terms.absoluteLimitT].every((n) => Number.isFinite(n) && n >= 0)
       || !Array.isArray(terms.whitelist) || terms.whitelist.length > EXCHANGE_SLOT_CUSTOMERS) {
-    unavailable('Choose valid customer and volume limits.');
+    unavailable(notices.chooseValidCustomerVolumeLimits);
   }
 }
 
@@ -38,11 +41,11 @@ export function setMarketSlot(
 ) {
   return exchangeTransaction(pool, async (c) => {
     const invalid = validateMarketSlot(input);
-    if (invalid) unavailable(invalid);
+    if (invalid) unavailable(pair(invalid, validateMarketSlot(input, 'fr')!));
     validateTerms(input);
     await ownWorld(c, bodyId, player);
     const { slot, slots } = await lockSlot(c, { bodyId, marketId, slotIndex });
-    if (isAmmSlot(slot)) unavailable('A pool stays open until every provider withdraws.');
+    if (isAmmSlot(slot)) unavailable(notices.poolStaysOpenUntilEveryProvider);
     const updated = await registerFixedPrice(c, marketId, slotIndex, slot, input, opts.nowMs ?? Date.now());
     slots[slotIndex] = { ...input, rateUpdatedAtMs: updated };
     await writeSlots(c, marketId, slots);
@@ -77,7 +80,7 @@ export function listMarkets(
          (owner_id=$2 OR EXISTS(SELECT 1 FROM ships WHERE owner_id=$2
            AND status='docked' AND docked_body_id=$1))`, [bodyId, player],
     );
-    if (!world?.owner_id) forbidden('Dock at this port to see the available pairs.');
+    if (!world?.owner_id) forbidden(notices.dockPortSeeAvailablePairs);
     await assertTradeAccess(c, bodyId, player);
     const { houseBp, dailyMultiplier } = await marketModifiers(c, bodyId, world.owner_id);
     const markets = await exchangeMarkets(c, player, {
@@ -127,14 +130,14 @@ export function seedAmmPool(
 ) {
   return exchangeTransaction(pool, async (c) => {
     const invalid = validateAmmSeed(input, isExchangeResource);
-    if (invalid) unavailable(invalid);
+    if (invalid) unavailable(pair(invalid, validateAmmSeed(input, isExchangeResource, 'fr')!));
     validateTerms(input);
     const nowMs = opts.nowMs ?? Date.now();
     await ownWorld(c, bodyId, player);
     const { market, slot, slots } = await lockSlot(c, { bodyId, marketId, slotIndex });
-    if (market.level < 2) unavailable('Liquidity pools require a market L2+.');
-    if (isAmmSlot(slot)) unavailable("An AMM pool occupies this slot. Withdraw the liquidity first.");
-    if (slot) unavailable('Close the fixed pair before opening a pool.');
+    if (market.level < 2) unavailable(notices.liquidityPoolsRequireMarketL2);
+    if (isAmmSlot(slot)) unavailable(notices.ammPoolOccupiesSlotWithdraw);
+    if (slot) unavailable(notices.closeFixedPairOpeningPool);
     await registerPool(c, marketId, slotIndex, player);
     slots[slotIndex] = {
       mode: 'amm', pool: {
@@ -201,18 +204,18 @@ async function mercantile(c: Reader, bodyId: string, owner: string) {
 
 async function requireMercantile(c: Reader, bodyId: string, owner: string) {
   if (!(await mercantile(c, bodyId, owner))) {
-    throw new CommandError('mask_denied', 'Hospitality requires a fully Mercantile government.');
+    throw new CommandError('mask_denied', notices.hospitalityRequiresFullyMercantileGovernment);
   }
 }
 
 export function setInnateOffers(pool: pg.Pool, player: string, bodyId: string, offers: InnateOffer[]) {
   return exchangeTransaction(pool, async (c) => {
-    if (offers.length > INNATE_TRADABLE.length) unavailable('Offer each hospitality resource once.');
+    if (offers.length > INNATE_TRADABLE.length) unavailable(notices.offerEachHospitalityResourceOnce);
     const seen = new Set<string>();
     for (const offer of offers) {
       const invalid = validateInnateOffer(offer);
-      if (invalid) unavailable(invalid);
-      if (seen.has(offer.sell)) unavailable('Offer each hospitality resource once.');
+      if (invalid) unavailable(pair(invalid, validateInnateOffer(offer, 'fr')!));
+      if (seen.has(offer.sell)) unavailable(notices.offerEachHospitalityResourceOnce);
       seen.add(offer.sell);
     }
     await ownWorld(c, bodyId, player);
@@ -237,7 +240,7 @@ export function listInnateOffers(
     const { rows: [world] } = await c.query(
       "SELECT owner_id,config FROM bodies WHERE id=$1 AND body_type='planet'", [bodyId],
     );
-    if (!world) missing('Unknown world.');
+    if (!world) missing(notices.unknownWorld);
     if (!world.owner_id) return [];
     if (world.owner_id !== player) {
       const { rowCount } = await c.query(
@@ -245,7 +248,7 @@ export function listInnateOffers(
           ((status='docked' AND docked_body_id=$1) OR (status='hovering' AND hover_body_id=$1)) LIMIT 1`,
         [bodyId, player],
       );
-      if (!rowCount || await isExcluded(c, bodyId, player)) forbidden('You cannot request hospitality here.');
+      if (!rowCount || await isExcluded(c, bodyId, player)) forbidden(notices.cannotRequestHospitalityHere);
     }
     if (!await mercantile(c, bodyId, world.owner_id)) return [];
     const stock = await readStock(c, bodyId, nowMs);
@@ -262,28 +265,28 @@ export function executeInnateTrade(
   buyT: number, opts: { nowMs?: number; stores?:boolean; expected?: { sell: string; want: string; maxT: number } } = {},
 ) {
   return exchangeTransaction(pool, async (c) => {
-    if (!validExchangeQuantity(buyT)) unavailable('Choose a positive amount.');
+    if (!validExchangeQuantity(buyT)) unavailable(notices.choosePositiveAmount);
     const nowMs = opts.nowMs ?? Date.now();
     const world = (await lockWorlds(c, [bodyId])).get(bodyId)!;
-    if (!world.owner_id) unavailable('This world has no host.');
+    if (!world.owner_id) unavailable(notices.worldNoHost);
     await requireMercantile(c, bodyId, world.owner_id);
-    if (await isExcluded(c, bodyId, player)) forbidden('You cannot request hospitality here.');
+    if (await isExcluded(c, bodyId, player)) forbidden(notices.cannotRequestHospitalityHere);
     const offer: InnateOffer | undefined = world.config?.innateOffers?.[offerIndex];
-    if (!offer) missing('That offer has closed.');
+    if (!offer) missing(notices.offerClosed);
     const ship = await lockShip(c, bodyId, player, shipId, true);
     const paidT = buyT * offer.price * innatePriceMult(ship.accessories ?? []);
     const { expected } = opts;
-    if(opts.stores&&!expected)unavailable('Review the price before filling a reservoir.');
+    if(opts.stores&&!expected)unavailable(notices.reviewPriceFillingReservoir);
     if (expected && (expected.sell !== offer.sell || expected.want !== offer.want ||
         !Number.isFinite(expected.maxT) || paidT > expected.maxT)) {
-      unavailable('The host has changed the price or pair. Review this offer again.');
+      unavailable(notices.hostChangedPriceOrPair);
     }
     const stock = await readStock(c, bodyId, nowMs, true);
     if (tradableAboveFloor(stock[offer.sell as ResourceId] ?? 0, offer.keepFloorT) < buyT) {
-      insufficient('The remaining stock is reserved by the host.');
+      insufficient(notices.remainingStockReservedByHost);
     }
     changeCargo(ship, offer.want, -paidT);
-    if(!isExchangeResource(offer.sell))unavailable('Supply type changed.');
+    if(!isExchangeResource(offer.sell))unavailable(notices.supplyTypeChanged);
     const delivery=opts.stores?await fillReserve(c,ship,offer.sell,buyT,nowMs):undefined;
     if(!delivery){
       await requireSupplyLine(c,ship,nowMs);

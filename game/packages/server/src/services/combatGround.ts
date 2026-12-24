@@ -1,4 +1,6 @@
+/** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
+import { notices } from '../messages/catalogue.js';
 import { requireWorldService } from '../custody/worldAccess.js'
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §2–5/§9 | docs/FLIGHT.md §14 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §7 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §4–§6 | docs/DESIGN_GUIDE.md §6/§9.4/§10.1 | docs/MANUAL_PLAN.md §6 */
@@ -137,13 +139,13 @@ export async function changeUnit(
 ) {
   const unit = await unitAt(c, bodyId, unitId);
   if (!unit || (direction === 'evict' ? unit.host !== playerId : unit.owner_id !== playerId)) {
-    throw new CommandError('not_found', 'No matching vehicle under your command here.');
+    throw new CommandError('not_found', notices.noMatchingVehicleUnderCommand);
   }
   await assertOffSiege(c, bodyId);
   await requireWorldService(c,bodyId,'garrison');
   if (direction === 'evict') {
     if (unit.owner_id === playerId || unit.status !== 'installed') {
-      throw new CommandError('forbidden', 'Only an installed guest unit can be evicted.');
+      throw new CommandError('forbidden', notices.installedGuestUnitBeEvicted);
     }
     await impound(c, unit, nowMs);
     return;
@@ -151,16 +153,16 @@ export async function changeUnit(
   const { assertUnitUnlisted } = await import('./exchange.js');
   await assertUnitUnlisted(c, unitId);
   const permission = unit.host === playerId || await mayInstallAlly(c, bodyId, playerId);
-  if (!permission) throw new CommandError('forbidden', 'The host has not granted garrison rights.');
+  if (!permission) throw new CommandError('forbidden', notices.hostNotGrantedGarrisonRights);
   const slots = await groundSlots(c, bodyId);
   if (slots.transitions >= UNIT_INSTALL_CONCURRENCY) {
-    throw new CommandError('not_available', 'All deployment teams are busy.');
+    throw new CommandError('not_available', notices.allDeploymentTeamsAreBusy);
   }
   let hours = UNIT_INSTALL_HOURS;
   if (direction === 'install') {
-    if (unit.status !== 'stored') throw new CommandError('not_available', 'Choose a stored unit to deploy.');
+    if (unit.status !== 'stored') throw new CommandError('not_available', notices.chooseStoredUnitDeploy);
     if (slots.occupied + unitStats(unit.unit_key, unit.level).slots > slots.slots) {
-      throw new CommandError('not_available', 'There are too few garrison slots for this level.');
+      throw new CommandError('not_available', notices.areTooFewGarrisonSlots);
     }
     if (unit.warehouse_id) hours = UNIT_DEPLOY_MINUTES[unit.size as VehicleSize] / 60;
     await c.query(
@@ -168,9 +170,9 @@ export async function changeUnit(
       [unit.id, new Date(nowMs + gameHoursMs(hours))],
     );
   } else {
-    if (unit.status !== 'installed') throw new CommandError('not_available', 'Choose an installed unit to withdraw.');
+    if (unit.status !== 'installed') throw new CommandError('not_available', notices.chooseInstalledUnitWithdraw);
     const place = await freeGroundPosition(c, bodyId, unit.size, unit.host === playerId);
-    if (!place) throw new CommandError('not_available', 'A matching storage balance must be free before withdrawal.');
+    if (!place) throw new CommandError('not_available', notices.matchingStorageBalanceBeFree);
     await c.query(
       "UPDATE ground_units SET status='returning',transition_at=$2,warehouse_id=$3 WHERE id=$1",
       [unit.id, new Date(nowMs + gameHoursMs(hours)), place.id],
@@ -185,11 +187,11 @@ export async function groundPolicy(
 ) {
   const unit = await unitAt(c, bodyId, unitId);
   if (!unit || unit.owner_id !== playerId || unit.status !== 'installed') {
-    throw new CommandError('not_available', 'Only your own installed units accept orders.');
+    throw new CommandError('not_available', notices.ownInstalledUnitsAcceptOrders);
   }
   if(unit.host===playerId)await requireWorldService(c,bodyId,'garrison',true);
   if (unit.host !== playerId && !(await mayInstallAlly(c, bodyId, playerId))) {
-    throw new CommandError('forbidden', 'Garrison rights have expired.');
+    throw new CommandError('forbidden', notices.garrisonRightsExpired);
   }
   await c.query('UPDATE ground_units SET posture=$2,priority=$3 WHERE id=$1', [unitId, posture, priority]);
   if(posture==='hold') await c.query('DELETE FROM combat_screen_orders WHERE unit_id=$1',[unitId]);

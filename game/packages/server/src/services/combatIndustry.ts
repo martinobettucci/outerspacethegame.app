@@ -1,4 +1,6 @@
+/** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
+import { notices } from '../messages/catalogue.js';
 import { requireWorldService } from '../custody/worldAccess.js'
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §4 | docs/DESIGN_GUIDE.md §6/§10.1 | docs/MANUAL_PLAN.md §6 */
 import {
@@ -129,13 +131,13 @@ export async function orderUnit(
       AND body_type='planet' FOR UPDATE`, [bodyId, playerId],
   );
   const body = rows[0];
-  if (!body) throw new CommandError('not_found', 'No production authority on this world.');
+  if (!body) throw new CommandError('not_found', notices.noProductionAuthorityWorld);
   await requireWorldService(c,bodyId,'garrison',true);
   if (!ALL_UNIT_KEYS.includes(key) || !Number.isInteger(level) || level < 1 || level > UNITS[key].levels) {
-    throw new CommandError('not_available', 'This variant does not exist.');
+    throw new CommandError('not_available', notices.variantDoesNotExist);
   }
   const authority = await districtAuthority(c, body);
-  if (!authority.military) throw new CommandError('mask_denied', 'Military production requires militarist government.');
+  if (!authority.military) throw new CommandError('mask_denied', notices.militaryProductionRequiresMilitaristGovernment);
   const { rows: districts } = await c.query(
     `SELECT id,key,level,workforce,run_pct FROM buildings
        WHERE id=$1 AND body_id=$2 AND key='military_district' AND status='active' FOR UPDATE`,
@@ -143,20 +145,20 @@ export async function orderUnit(
   );
   const district = districts[0];
   if (!district || district.level < level) {
-    throw new CommandError('not_available', 'Choose an active military district of sufficient level.');
+    throw new CommandError('not_available', notices.chooseActiveMilitaryDistrictSufficient);
   }
   const { rows: unlocked } = await c.query(
     'SELECT 1 FROM unit_cards WHERE body_id=$1 AND unit_key=$2', [bodyId, key],
   );
-  if (!unlocked.length) throw new CommandError('not_unlocked', 'Unlock this unit card on the host world first.');
+  if (!unlocked.length) throw new CommandError('not_unlocked', notices.unlockUnitCardHostWorld);
   if (UNITS[key].size === 'l') {
     const { rows: stores } = await c.query(
       "SELECT 1 FROM buildings WHERE body_id=$1 AND key='warehouse' AND status='active'", [bodyId],
     );
-    if (!stores.length) throw new CommandError('not_available', 'A large vehicle needs an active warehouse.');
+    if (!stores.length) throw new CommandError('not_available', notices.largeVehicleNeedsActiveWarehouse);
   }
   const { durationMs } = districtClock(district, Number(body.population), authority);
-  if (!durationMs) throw new CommandError('workforce_invalid', 'Staff the district and raise its production rate.');
+  if (!durationMs) throw new CommandError('workforce_invalid', notices.staffDistrictRaiseProductionRate);
   await payCost(c, bodyId, body.climate, unitBuildCost(key, level), nowMs);
   await c.query(
     'INSERT INTO unit_queue(district_id,unit_key,level,duration_ms) VALUES ($1,$2,$3,$4)',

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P4 “Manual channel”; docs/GAME_BOOK.md §9; docs/DESIGN_GUIDE.md §6. */
 /**
  * Canal manuel (GB §9 « Markets & manual trade », DG §6 round 7) — règles
@@ -21,6 +22,7 @@
  */
 
 /** Expiration automatique d'une offre ouverte (heures réelles). [TUNE] */
+import {checkText} from './vocabulary/checks.js';
 export const MANUAL_OFFER_TTL_HOURS = 48;
 /** Créations d'offres par tranche de 24 h et par compte. [TUNE] */
 export const MANUAL_OFFER_DAILY_MAX = 20;
@@ -44,25 +46,26 @@ export interface ManualOfferBundle {
 export function validateManualOffer(
   bundle: ManualOfferBundle,
   isResource: (r: string) => boolean,
+  lang: 'en' | 'fr' = 'en',
 ): string | null {
   if (!isResource(bundle.getResource)) {
-    return `Unknown resource (${bundle.getResource}).`;
+    return checkText.knownItem(lang, bundle.getResource);
   }
   if (!isResource(bundle.giveResource)) {
-    return `Unknown resource (${bundle.giveResource}).`;
+    return checkText.knownOther(lang, bundle.giveResource);
   }
   if (bundle.getResource === bundle.giveResource) {
-    return 'Request a different resource from the one you offer.';
+    return checkText.requestDifferent(lang);
   }
   for (const [label, tons] of [
     ['requested', bundle.getTons],
     ['offered', bundle.giveTons],
   ] as const) {
     if (!Number.isFinite(tons) || tons <= 0) {
-      return `The ${label} quantity must be greater than zero.`;
+      return checkText.amountPositive(lang, label);
     }
     if (tons > MANUAL_OFFER_MAX_TONS) {
-      return `The ${label} quantity is too large. Enter a smaller amount.`;
+      return checkText.reduceAmount(lang, label);
     }
   }
   return null;
@@ -75,12 +78,12 @@ export function validateManualOffer(
 export function canOpenOffer(input: {
   openForItem: number;
   createdLast24h: number;
-}): string | null {
+}, lang: 'en' | 'fr' = 'en'): string | null {
   if (input.openForItem >= MANUAL_OFFER_PER_ITEM_MAX) {
-    return 'You already have an open offer for this resource on this world.';
+    return checkText.openOffer(lang);
   }
   if (input.createdLast24h >= MANUAL_OFFER_DAILY_MAX) {
-    return `You have reached the limit of ${MANUAL_OFFER_DAILY_MAX} offers in 24 hours. Try again later.`;
+    return checkText.offerLimit(lang, MANUAL_OFFER_DAILY_MAX);
   }
   return null;
 }

@@ -1,4 +1,6 @@
+/** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
+import { notices } from '../messages/catalogue.js';
 import type pg from 'pg';
 import { driftQuote, HABITAT, stepPosition, stepDeadline, type BurnOrder, type Plot } from '@atg/shared';
 import { enqueue, type EventHandler } from '../sim/events.js';
@@ -42,14 +44,14 @@ export function moveHabitat(
     async (c) => {
       const body = await loadOwnedPlanet(c, player, world);
       if (!manufactured(body.config) || !(body.population > 0))
-        throw new CommandError('not_available', 'A living artificial world is required.');
+        throw new CommandError('not_available', notices.livingArtificialWorldRequired);
       const q = driftQuote(body, proposal);
       if (!q || body.x !== proposal.from.x || body.y !== proposal.from.y || proposal.cells !== q.cells)
-        throw new CommandError('not_available', 'Review the departure point, range and fuel requirement.');
+        throw new CommandError('not_available', notices.reviewDeparturePointRangeFuel);
       if ((await c.query('SELECT FROM orbital_courses WHERE body_id=$1', [world])).rowCount)
-        throw new CommandError('not_available', 'A course is already in progress.');
+        throw new CommandError('not_available', notices.courseAlreadyProgress);
       if (await immobilized(c, world))
-        throw new CommandError('not_available', 'Resolve the battle or occupation before moving.');
+        throw new CommandError('not_available', notices.resolveBattleOrOccupationMoving);
       await assertClear(c, body, proposal, world);
       const start = clock ?? Date.now();
       const due = new Date(

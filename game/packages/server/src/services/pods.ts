@@ -1,4 +1,6 @@
+/** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
+import { notices } from '../messages/catalogue.js';
 import { requireWorldService } from '../custody/worldAccess.js'
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 /** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
@@ -60,7 +62,7 @@ export async function podEligibility(
     }`,
     [playerId],
   );
-  if (!rows[0]) throw new CommandError('not_found', 'Sovereign not found.');
+  if (!rows[0]) throw new CommandError('not_found', notices.sovereignNotFound);
   const eligibleAtMs =
     new Date(rows[0].created_at).getTime() +
     POD_MIN_ACCOUNT_AGE_DAYS * GAME_DAY_SECONDS * 1000;
@@ -86,7 +88,7 @@ export async function podPricing(
   if (!snaps[0]) {
     throw new CommandError(
       'not_available',
-      'The first census is pending. Try again when it is complete.',
+      notices.firstCensusPendingTryAgain,
     );
   }
   const takenAt: Date = snaps[0].taken_at;
@@ -137,7 +139,7 @@ export async function openPod(
 ): Promise<OpenedPod> {
   const nowMs = opts.nowMs ?? Date.now();
   if (!ALL_RESOURCE_IDS.includes(input.resource as ResourceId)) {
-    throw new CommandError('not_found', 'Unknown resource.');
+    throw new CommandError('not_found', notices.unknownResource);
   }
   const resource = input.resource as ResourceId;
   const client = await pool.connect();
@@ -150,7 +152,7 @@ export async function openPod(
     if (!eligibility.eligible) {
       throw new CommandError(
         'forbidden',
-        `Your account must be at least ${eligibility.minAccountAgeDays} days old to recruit.`,
+        notices.recruitmentAge(eligibility.minAccountAgeDays),
       );
     }
     // Cap quotidien (10/jour [TUNE] — jour de jeu = jour réel, DG §0).
@@ -162,7 +164,7 @@ export async function openPod(
     if (dayCount[0].n >= POD_DAILY_CAP) {
       throw new CommandError(
         'not_available',
-        `You have opened ${POD_DAILY_CAP} pods in the last 24 hours. Try again later.`,
+        notices.dailyPodLimit(POD_DAILY_CAP),
       );
     }
     // Prix courant (census + impact immédiat), lu DANS la transaction.
@@ -175,7 +177,7 @@ export async function openPod(
       [input.planetId, playerId],
     );
     if (!bodies[0]) {
-      throw new CommandError('forbidden', 'Pay for the pod from a settled world you own.');
+      throw new CommandError('forbidden', notices.payPodSettledWorldOwn);
     }
     await requireWorldService(client,input.planetId,'staff',true);
     const { rows: stockRows } = await client.query(
@@ -198,7 +200,7 @@ export async function openPod(
     if (available + 1e-9 < price) {
       throw new CommandError(
         'insufficient_resources',
-        `Not enough stock to open a pod (${Math.floor(available)}/${price} T of ${resource}).`,
+        notices.podStock(Math.floor(available), price, resource),
       );
     }
     await client.query(

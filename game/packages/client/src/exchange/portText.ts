@@ -1,9 +1,12 @@
+/** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
+import { problemText } from '../i18n/problems';
 import { titleTerm } from '../i18n/catalogue';
 import {
   GEAR,
   RESOURCES,
   exchangeDeadline,
+  type ExchangeBoard,
   type ExchangeParcel,
   type ExchangeShip,
   type ResourceId,
@@ -13,6 +16,31 @@ import { resourceName as material, type Language } from '../i18n/terms';
 import { exchangeText, type PortCopy } from './en';
 import { marketFr } from './fr';
 import { packAfter, duration } from './desk';
+
+/** The port assigns numbered sites. Never reinterpret a captain's own ship or world names. */
+export function localSites(board: ExchangeBoard | undefined, t: PortCopy): ExchangeBoard | undefined {
+  const local = board?.selected;
+  if (!board || !local || t === exchangeText) return board;
+  return {
+    ...board,
+    selected: {
+      ...local,
+      markets: local.markets.map((site) =>
+        site.tileIndex == null ? site : { ...site, name: `${t.market} ${site.tileIndex + 1}` },
+      ),
+      warehouses: local.warehouses.map((site) =>
+        site.tileIndex == null
+          ? site
+          : {
+              ...site,
+              name:
+                `${t.namedWarehouse} ${site.tileIndex + 1}` +
+                (site.level == null ? '' : ` · N${site.level}`),
+            },
+      ),
+    },
+  };
+}
 
 function portText(lang: Language, t: PortCopy) {
   const locale = lang === 'fr' ? 'fr-FR' : 'en-US';
@@ -49,6 +77,7 @@ function portText(lang: Language, t: PortCopy) {
     return packAfter(ship, give, get) > ship.capacity ? t.noSpace : '';
   }
   function exchangeError(error: unknown) {
+    if (error && typeof error === 'object' && 'status' in error) return problemText(error, lang, true);
     if (
       lang === 'en' &&
       error &&

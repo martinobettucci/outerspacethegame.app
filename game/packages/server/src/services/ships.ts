@@ -1,4 +1,6 @@
+/** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
+import { notices } from '../messages/catalogue.js';
 import { merchantDeparted } from '../bourse/places.js';
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §2–§3 | docs/MASTER_PLAN.md §W3 | docs/FLIGHT.md §2/§12–§13 | docs/DESIGN_GUIDE.md §8.1 | docs/MANUAL_PLAN.md §6 */
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
@@ -242,15 +244,15 @@ async function carrierFor(
   if (!host || !guest.owner_id || host.owner_id!==guest.owner_id ||
       !isCrusader(host.hull_category,host.hull_size) || !host.crusader_infra || host.follow_ship_id ||
       !['docked','hovering'].includes(guest.status) || guest.docked_body_id || guest.hover_body_id) {
-    throw new CommandError('not_available','No matching mobile berth. Check your fleet.');
+    throw new CommandError('not_available',notices.noMatchingMobileBerthCheck);
   }
   await requirePortMovement(client,host,nowMs);
   if (host.hover_body_id) await assertOffSiege(client,host.hover_body_id);
   if (serving && !['hovering','idle'].includes(host.status)) {
-    throw new CommandError('not_available','Wait for the carrier to stop and resume service.');
+    throw new CommandError('not_available',notices.waitCarrierStopResumeService);
   }
   if (serving && (host.harvesting_star_id || host.claiming_target_id)) {
-    throw new CommandError('not_available','The carrier is busy.');
+    throw new CommandError('not_available',notices.carrierBusy);
   }
   await requireClearLines(client,[guest,host]);
   return host;
@@ -261,7 +263,7 @@ async function requireClearLines(client: pg.PoolClient, vessels: pg.QueryResultR
     'SELECT 1 FROM ships WHERE transfer_target_id=ANY($1::uuid[]) LIMIT 1',[vessels.map(s=>s.id)],
   );
   if (rowCount || vessels.some(s=>s.transfer_target_id)) {
-    throw new CommandError('not_available','Disconnect the fuel line first.');
+    throw new CommandError('not_available',notices.disconnectFuelLineFirst);
   }
 }
 
@@ -269,7 +271,7 @@ async function dropFromCarrier(
   client: pg.PoolClient, guest: pg.QueryResultRow, nowMs: number,
 ) {
   const host=await carrierFor(client,guest,nowMs,false);
-  if(host.status==='transit'&&guest.settlers>0)throw new CommandError('not_available','Settle the passenger route before leaving the convoy.');
+  if(host.status==='transit'&&guest.settlers>0)throw new CommandError('not_available',notices.settlePassengerRouteLeavingConvoy);
   const position=shipPosition(host,nowMs);
   const hp=await onStationHp(client,guest,host,nowMs,position);
   const { rows:[released] }=await client.query(
@@ -599,25 +601,25 @@ export async function dispatchFlight(
     [shipId],
   );
   const ship = rows[0];
-  if (!ship) throw new CommandError('not_found', 'Ship not found.');
+  if (!ship) throw new CommandError('not_found', notices.shipNotFound);
   if (ship.owner_id !== playerId) {
-    throw new CommandError('forbidden', 'You do not command this ship.');
+    throw new CommandError('forbidden', notices.doNotCommandShip);
   }
   if (!['docked', 'hovering', 'idle'].includes(ship.status)) {
-    throw new CommandError('not_available', `Ship unavailable (${ship.status}). Check its status in Fleet.`);
+    throw new CommandError('not_available', notices.departureState(ship.status));
   }
   await assertShipFree(client, shipId);
   await assertShipUnlisted(client, shipId);
   if ((source?.id??null)!==(ship.docked_body_id??ship.hover_body_id??null))
-    throw new CommandError('not_available','The berth changed. Review departure again.');
+    throw new CommandError('not_available',notices.berthChangedReviewDepartureAgain);
   if (targetId && (!target || (target.mobile && !(await visibleBodies(client,playerId,{bodyId:targetId})).length)))
-    throw new CommandError('not_found','Destination not found. Select a contact on the chart.');
+    throw new CommandError('not_found',notices.destinationNotFoundSelectContact);
   if (mode==='console'){
     const to='bodyId' in dest?dest.to:undefined;
     if(target && (to ? !samePosition(target,to) : target.mobile))
-      throw new CommandError('not_available','The destination moved. Select it again on the chart.');
+      throw new CommandError('not_available',notices.destinationMovedSelectAgainChart);
     if(!ship.follow_ship_id && (dest.from ? !samePosition(ship as Plot,dest.from) : source?.mobile))
-      throw new CommandError('not_available','The departure position changed. Review departure again.');
+      throw new CommandError('not_available',notices.departurePositionChangedReviewDeparture);
   }
   const inFreeSpace=ship.status==='idle'&&!ship.follow_ship_id&&!ship.docked_body_id&&!ship.hover_body_id;
   if (ship.docked_body_id) await assertOffSiege(client, ship.docked_body_id);
@@ -634,7 +636,7 @@ export async function dispatchFlight(
   if (runningBatch && runningBatch !== 'cryo_stasis_pod_enhanced') {
     throw new CommandError(
       'not_available',
-      `A batch is running (${runningBatch.replace(/_/g, ' ')}). Wait for it to finish before departure.`,
+      notices.pendingBatch(runningBatch.replace(/_/g, ' ')),
     );
   }
   // W8e : un chantier d'item (installation/démontage à bord d'un
@@ -642,15 +644,15 @@ export async function dispatchFlight(
   if (ship.installing_item) {
     throw new CommandError(
       'not_available',
-      'Wait for the refit to finish before departure.',
+      notices.waitRefitFinishDeparture,
     );
   }
   // W5 : coque immobilisée pendant sa MORPHOSE d'adaptation.
-  if (ship.nox_work && mode!=='survival') throw new CommandError('not_available','Raise the Nox winch first.');
+  if (ship.nox_work && mode!=='survival') throw new CommandError('not_available',notices.raiseNoxWinchFirst);
   if (ship.morphing_shield) {
     throw new CommandError(
       'not_available',
-      'Wait for the hull to finish morphing before departure.',
+      notices.waitHullFinishMorphingDeparture,
     );
   }
   // W3 : une coque ENGAGÉE dans un transfert ancré ne bouge pas — ni
@@ -658,7 +660,7 @@ export async function dispatchFlight(
   if (ship.transfer_target_id) {
     throw new CommandError(
       'not_available',
-      'Cancel the anchored fuel transfer before departure.',
+      notices.cancelAnchoredFuelTransferDeparture,
     );
   }
   const { rows: anchored } = await client.query(
@@ -668,7 +670,7 @@ export async function dispatchFlight(
   if (anchored[0]) {
     throw new CommandError(
       'not_available',
-      'A probe is anchored to this ship. Cancel the transfer before departure.',
+      notices.probeAnchoredShipCancelTransfer,
     );
   }
   // Départ = fin de récolte (le gréement se replie — GB §22) : réservoir
@@ -693,9 +695,9 @@ export async function dispatchFlight(
   let destBodyId: string | null = null;
   let closeApproach=false;
   if ('bodyId' in dest) {
-    if (!target) throw new CommandError('not_found','Destination not found. Select a contact on the chart.');
+    if (!target) throw new CommandError('not_found',notices.destinationNotFoundSelectContact);
     if (carriesSettlers && target.body_type !== 'planet') {
-      throw new CommandError('not_available', 'A ship carrying settlers must travel to a planet.');
+      throw new CommandError('not_available', notices.shipCarryingSettlersTravelPlanet);
     }
     closeApproach=inFreeSpace && (target.mobile || (
       Math.hypot(Number(target.x)-Number(ship.x),Number(target.y)-Number(ship.y))<0.5 &&
@@ -708,18 +710,18 @@ export async function dispatchFlight(
     if (ship.hull_category === 'personal' && target.owner_id !== playerId &&
         !(await isPlanetAlly(client, target.id, playerId))) {
       // Canon §21 : le vaisseau personnel ne va que sur vos mondes (alliés P4).
-      throw new CommandError('forbidden', 'The personal craft travels only to your own or allied worlds.');
+      throw new CommandError('forbidden', notices.personalCraftNeedsFriendlyPort);
     }
   } else {
     if (ship.hull_category === 'personal') {
-      throw new CommandError('forbidden', 'The personal craft travels only to your own or allied worlds.');
+      throw new CommandError('forbidden', notices.personalCraftNeedsFriendlyPort);
     }
     if (carriesSettlers) {
       // v1 [décision annoncée] : des settlers à bord imposent une
       // destination planétaire — pas de cohorte abandonnée dans le vide.
       throw new CommandError(
         'not_available',
-        'Choose a planet as your destination while carrying settlers.',
+        notices.choosePlanetAsDestinationWhile,
       );
     }
     destX = dest.x;
@@ -732,14 +734,14 @@ export async function dispatchFlight(
       destX >= UNIVERSE_SIZE_PC ||
       destY >= UNIVERSE_SIZE_PC
     ) {
-      throw new CommandError('not_available', 'These coordinates are outside the universe. Choose a point on the chart.');
+      throw new CommandError('not_available', notices.theseCoordinatesAreOutsideUniverse);
     }
   }
 
   const origin = shipPosition(ship, nowMs);
   const distance = Math.hypot(destX - origin.x, destY - origin.y);
   if (distance <= 1e-9 || (distance < 0.5 && !closeApproach)) {
-    throw new CommandError('not_available', 'This destination is too close. Choose a point farther away.');
+    throw new CommandError('not_available', notices.destinationTooCloseChoosePoint);
   }
 
   const moveAccessories: string[]=Array.isArray(ship.accessories)?ship.accessories:[];
@@ -760,7 +762,7 @@ export async function dispatchFlight(
     containers:effectiveContainers(hullContainers(ship.hull_category,ship.hull_size),moveAccessories),
     accessories:moveAccessories,conversions:moveConvs,
   },nowMs,inStarWindow);
-  if(!stats)throw new CommandError('not_found','Unknown airframe.');
+  if(!stats)throw new CommandError('not_found',notices.unknownAirframe);
   let extraWearHp=stats.slingWear;
   // W9e ram_scoop : STANCE — la traversée des champs stellaires du
   // TYPE MOTEUR récolte du carburant ∝ runPct contre une usure de
@@ -876,7 +878,7 @@ export async function dispatchFlight(
     if (inTank + 1e-9 < needed) {
       throw new CommandError(
         'insufficient_resources',
-        `Not enough fuel (${Math.floor(inTank)}/${Math.ceil(needed)} units of ${fuelType} fuel). Refuel or choose a shorter route.`,
+        notices.flightRange(Math.floor(inTank), Math.ceil(needed), fuelType),
       );
     }
     fuelBurned = needed;
@@ -995,20 +997,20 @@ export async function buildProbe(
        WHERE id = $1 AND body_type = 'planet' FOR UPDATE`,
       [planetId],
     );
-    if (!planet[0]) throw new CommandError('not_found', 'Planet not found.');
+    if (!planet[0]) throw new CommandError('not_found', notices.planetNotFound);
     if (planet[0].owner_id !== playerId) {
-      throw new CommandError('forbidden', 'You do not own this planet.');
+      throw new CommandError('forbidden', notices.planetNotYours);
     }
     await assertOffSiege(client, planetId);
     await requireWorldService(client,planetId,'production',true);
     const quota = await probeQuota(client, planetId, nowMs, opts.timeScale);
-    if (!quota.maxLevel) throw new CommandError('not_available', 'Build or activate a probe pad here.');
+    if (!quota.maxLevel) throw new CommandError('not_available', notices.buildOrActivateProbePad);
     const level = opts.level ?? quota.maxLevel;
     if (![1, 2, 3].includes(level) || level > quota.maxLevel) {
-      throw new CommandError('not_available', `Probe level ${level} needs a level ${level} pad.`);
+      throw new CommandError('not_available', notices.probePadLevel(level, level));
     }
     if (quota.built >= quota.capacity) {
-      throw new CommandError('not_available', 'All probe slots are in use for this game day.');
+      throw new CommandError('not_available', notices.dailyProbeSlotsSpent);
     }
     const totalCost = probeBuildCost(level);
     for (const [resource, amount] of Object.entries(totalCost)) {
@@ -1032,7 +1034,7 @@ export async function buildProbe(
       if (available < (amount as number)) {
         throw new CommandError(
           'insufficient_resources',
-          `Not enough ${resource} in stock.`,
+          notices.missingFuelResource(resource),
         );
       }
       await client.query(
@@ -1119,14 +1121,14 @@ export async function setProbeFuelOrder(
 ): Promise<void> {
   const valid=order.every(t=>(FUEL_ORDER_DEFAULT as readonly string[]).includes(t));
   if(!valid||order.length!==FUEL_ORDER_DEFAULT.length||new Set(order).size!==order.length){
-    throw new CommandError('not_available','Set the draw order with each fuel exactly once.');
+    throw new CommandError('not_available',notices.setDrawOrderEachFuel);
   }
   const client=await pool.connect();
   try{
     await client.query('BEGIN');
     const ship=await lockOwnedShip(client,playerId,probeId);
-    if(ship.hull_category!=='probe')throw new CommandError('not_available','Only probes carry mixed reserves.');
-    if(ship.transfer_target_id)throw new CommandError('not_available','Complete or cancel the anchor transfer first.');
+    if(ship.hull_category!=='probe')throw new CommandError('not_available',notices.probesCarryMixedReserves);
+    if(ship.transfer_target_id)throw new CommandError('not_available',notices.completeOrCancelAnchorTransfer);
     requireLiveProbe(ship,nowMs);
     await selectFuelReserve(client,ship,order,nowMs);
     await refreshOrbit(client,ship,nowMs);
@@ -1158,16 +1160,16 @@ export async function scoopProbeFuel(
       [probeId],
     );
     const probe = rows[0];
-    if (!probe) throw new CommandError('not_found', 'Probe not found.');
+    if (!probe) throw new CommandError('not_found', notices.probeNotFound);
     if (probe.owner_id !== playerId) {
-      throw new CommandError('forbidden', 'You do not command this probe.');
+      throw new CommandError('forbidden', notices.doNotCommandProbe);
     }
     await assertShipFree(client, probeId);
     if (probe.hull_category !== 'probe') {
-      throw new CommandError('not_available', 'Only probes can scoop fuel from a star.');
+      throw new CommandError('not_available', notices.probesScoopFuelStar);
     }
     if (!['hovering', 'idle'].includes(probe.status)) {
-      throw new CommandError('not_available', 'Stop the probe or have it hover before scooping.');
+      throw new CommandError('not_available', notices.stopProbeOrHoverScooping);
     }
     requireLiveProbe(probe,nowMs);
     await requireClearLines(client,[probe]);
@@ -1182,7 +1184,7 @@ export async function scoopProbeFuel(
     if (!stars[0]) {
       throw new CommandError(
         'not_available',
-        `No star within ${PROBE.scoopRangePc} pc. Move closer before scooping.`,
+        notices.scoopRange(PROBE.scoopRangePc),
       );
     }
     const { hp } = evalShipHull(probe, nowMs);
@@ -1190,7 +1192,7 @@ export async function scoopProbeFuel(
     if (newHp <= 0) {
       // A ship near its limit can cross the loss threshold after the last poll.
       if (opts.acceptLoss !== true) {
-        throw new CommandError('not_available', 'Insufficient hull. Confirm loss of the probe before scooping.');
+        throw new CommandError('not_available', notices.insufficientHullConfirmLossProbe);
       }
       // Le scoop de trop : la coque cède, la sonde est perdue.
       await client.query(`DELETE FROM ships WHERE id = $1`, [probeId]);
@@ -1248,10 +1250,10 @@ export async function anchorTransferFuel(
   const nowMs = opts.nowMs ?? Date.now();
   const timeScale = Math.max(opts.timeScale ?? 1, 1e-9);
   if (probeId === opts.toShipId) {
-    throw new CommandError('not_available', 'A probe cannot refuel itself. Choose another ship.');
+    throw new CommandError('not_available', notices.probeCannotRefuelItself);
   }
   if (!(opts.units > 0)) {
-    throw new CommandError('not_available', 'Enter a fuel amount greater than zero.');
+    throw new CommandError('not_available', notices.positiveFuelRequired);
   }
   const client = await pool.connect();
   try {
@@ -1262,39 +1264,39 @@ export async function anchorTransferFuel(
     );
     const probe = rows.find((r) => r.id === probeId);
     const target = rows.find((r) => r.id === opts.toShipId);
-    if (!probe || !target) throw new CommandError('not_found', 'Ship not found.');
+    if (!probe || !target) throw new CommandError('not_found', notices.shipNotFound);
     if (probe.owner_id !== playerId || target.owner_id !== playerId) {
-      throw new CommandError('forbidden', 'You must command both ships to transfer fuel.');
+      throw new CommandError('forbidden', notices.commandBothShipsTransferFuel);
     }
     await assertShipFree(client, probe.id);
     await assertShipFree(client, target.id);
     if (probe.hull_category !== 'probe' || Number(probe.probe_level ?? 1) < 3) {
-      throw new CommandError('not_available', 'Only a level 3 tanker probe can anchor.');
+      throw new CommandError('not_available', notices.level3TankerProbeAnchor);
     }
     requireLiveProbe(probe,nowMs);
     if(target.nox_work||target.harvesting_star_id||target.follow_ship_id){
-      throw new CommandError('not_available','Stop stellar collection or release the receiving ship first.');
+      throw new CommandError('not_available',notices.stopStellarCollectionOrRelease);
     }
     if (probe.status !== 'idle') {
       throw new CommandError(
         'not_available',
-        'Stop the tanker probe in open space before anchoring.',
+        notices.stopTankerProbeOpenSpace,
       );
     }
     if (probe.transfer_target_id) {
-      throw new CommandError('not_available', 'This probe is already transferring fuel.');
+      throw new CommandError('not_available', notices.probeAlreadyTransferringFuel);
     }
     if (target.hull_category === 'probe') {
-      throw new CommandError('not_available', 'A tanker probe cannot refuel another probe.');
+      throw new CommandError('not_available', notices.tankerProbeCannotRefuelAnother);
     }
     if (target.hull_category === 'personal') {
-      throw new CommandError('not_available', 'This hull has no fuel tank.');
+      throw new CommandError('not_available', notices.hullNoFuelTank);
     }
     const strandedInVoid = target.status === 'stranded' && !target.hover_body_id;
     if (target.status !== 'idle' && !strandedInVoid) {
       throw new CommandError(
         'not_available',
-        'The receiving ship must be stationary in open space.',
+        notices.receivingShipBeStationaryOpen,
       );
     }
     const a = shipPosition(probe, nowMs);
@@ -1303,7 +1305,7 @@ export async function anchorTransferFuel(
     if (distance > FUEL_TRANSFER_RADIUS_PC + 1e-9) {
       throw new CommandError(
         'not_available',
-        `The ships are ${distance.toFixed(2)} pc apart. Move within ${FUEL_TRANSFER_RADIUS_PC} pc to anchor.`,
+        notices.anchorDistance(distance.toFixed(2), FUEL_TRANSFER_RADIUS_PC),
       );
     }
     const { rows: anchored } = await client.query(
@@ -1320,7 +1322,7 @@ export async function anchorTransferFuel(
     if (anchored[0].n >= maxAnchored) {
       throw new CommandError(
         'not_available',
-        `All tanker connections are in use (limit ${maxAnchored}). Wait for a transfer to finish.`,
+        notices.anchorLimit(maxAnchored),
       );
     }
     // Type donné = MOTEUR du receveur (W2) ; les coques héritées non
@@ -1331,7 +1333,7 @@ export async function anchorTransferFuel(
     if (donorAvail <= 1e-9) {
       throw new CommandError(
         'insufficient_resources',
-        `The probe has no ${fuelType} fuel for the receiving ship.`,
+        notices.tankerFuelMissing(fuelType),
       );
     }
     const targetTankU = effectiveTankU(
@@ -1342,7 +1344,7 @@ export async function anchorTransferFuel(
     const targetTank = evalShipFuel(target, nowMs);
     const capLeft = Math.max(0, targetTankU - targetTank.units);
     if (capLeft <= 1e-9) {
-      throw new CommandError('not_available', 'The receiving tank is already full.');
+      throw new CommandError('not_available', notices.receivingTankAlreadyFull);
     }
     // Montant PLANIFIÉ borné au départ (donneur/capacité) — le règlement
     // refait les min au bord (le drain de la sonde court pendant le pompage).
@@ -1492,12 +1494,12 @@ export async function cancelAnchorTransfer(
       [probeId],
     );
     const probe = rows[0];
-    if (!probe) throw new CommandError('not_found', 'Probe not found.');
+    if (!probe) throw new CommandError('not_found', notices.probeNotFound);
     if (probe.owner_id !== playerId) {
-      throw new CommandError('forbidden', 'You do not command this probe.');
+      throw new CommandError('forbidden', notices.doNotCommandProbe);
     }
     if (!probe.transfer_target_id && !probe.transfer_started_at) {
-      throw new CommandError('not_available', 'No fuel transfer is in progress.');
+      throw new CommandError('not_available', notices.noFuelTransferProgress);
     }
     const r = await interruptAnchorTransfer(client, probe, nowMs, timeScale);
     await client.query('COMMIT');
@@ -1530,14 +1532,14 @@ export async function morphShield(
   const nowMs = opts.nowMs ?? Date.now();
   const timeScale = Math.max(opts.timeScale ?? 1, 1e-9);
   if (!(SHIELD_KINDS as readonly string[]).includes(kind)) {
-    throw new CommandError('not_available', 'Unknown hull adaptation.');
+    throw new CommandError('not_available', notices.unknownHullAdaptation);
   }
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
     const ship = await lockOwnedShip(client, playerId, shipId);
     if (ship.hull_category === 'probe') {
-      throw new CommandError('not_available', 'Probes cannot carry shields.');
+      throw new CommandError('not_available', notices.probesCannotCarryShields);
     }
     // W9a : la morphose EXIGE la coque métamorphose (accessoire d'office,
     // démontable — décision responsable 2026-07-22).
@@ -1547,21 +1549,21 @@ export async function morphShield(
     if (!morphAccessories.includes('metamorphic_hull')) {
       throw new CommandError(
         'not_available',
-        'Install a metamorphic hull before trying to morph.',
+        notices.installMetamorphicHullTryingMorph,
       );
     }
     if (!['docked', 'hovering', 'idle', 'stranded'].includes(ship.status)) {
       throw new CommandError(
         'not_available',
-        `Ship unavailable (${ship.status}). Stop the ship before morphing the hull.`,
+        notices.morphState(ship.status),
       );
     }
-    if (ship.nox_work) throw new CommandError('not_available','Raise the Nox winch first.');
+    if (ship.nox_work) throw new CommandError('not_available',notices.raiseNoxWinchFirst);
     if (ship.morphing_shield) {
-      throw new CommandError('not_available', 'A hull morph is already in progress.');
+      throw new CommandError('not_available', notices.hullMorphAlreadyProgress);
     }
     if (ship[`shield_${kind}`]) {
-      throw new CommandError('not_available', 'This adaptation is already active.');
+      throw new CommandError('not_available', notices.adaptationAlreadyActive);
     }
     const completesAt = new Date(
       nowMs + (SHIELD_MORPH_HOURS * 3_600_000) / timeScale,
@@ -1603,7 +1605,7 @@ export async function dockAtCrusader(
 ): Promise<{ docked: true }> {
   const nowMs = opts.nowMs ?? Date.now();
   if (shipId === crusaderId) {
-    throw new CommandError('not_available', 'A ship cannot dock with itself. Choose another ship.');
+    throw new CommandError('not_available', notices.cannotDockWithSelf);
   }
   const client = await pool.connect();
   try {
@@ -1614,36 +1616,36 @@ export async function dockAtCrusader(
     );
     const guest = rows.find((r) => r.id === shipId);
     const host = rows.find((r) => r.id === crusaderId);
-    if (!guest || !host) throw new CommandError('not_found', 'Ship not found.');
+    if (!guest || !host) throw new CommandError('not_found', notices.shipNotFound);
     if (guest.owner_id !== playerId || host.owner_id !== playerId) {
-      throw new CommandError('forbidden', 'You must command both ships to dock at a Crusader.');
+      throw new CommandError('forbidden', notices.commandBothShipsDockCrusader);
     }
-    if (guest.follow_ship_id) throw new CommandError('not_available','Leave the carrier first.');
+    if (guest.follow_ship_id) throw new CommandError('not_available',notices.leaveCarrierFirst);
     await requirePortMovement(client,guest,nowMs);
     await requirePortMovement(client,host,nowMs);
     await requireClearLines(client,[guest,host]);
     if (guest.nox_work || guest.claiming_target_id || guest.harvesting_star_id) {
-      throw new CommandError('not_available','Stop the current operation before joining a carrier.');
+      throw new CommandError('not_available',notices.stopCurrentOperationJoiningCarrier);
     }
     await requireLaunchCrew(client, guest);
     if (!isCrusader(host.hull_category, host.hull_size) || !host.crusader_infra) {
-      throw new CommandError('not_available', 'Select a Crusader as the carrier.');
+      throw new CommandError('not_available', notices.selectCrusaderAsCarrier);
     }
     if (['probe', 'personal'].includes(guest.hull_category)) {
-      throw new CommandError('not_available', 'This hull cannot dock at a Crusader.');
+      throw new CommandError('not_available', notices.hullCannotDockCrusader);
     }
     if (isCrusader(guest.hull_category, guest.hull_size)) {
-      throw new CommandError('not_available', 'A Crusader cannot dock at another Crusader.');
+      throw new CommandError('not_available', notices.crusaderCannotDockAnotherCrusader);
     }
     if (!['idle', 'hovering'].includes(guest.status)) {
-      throw new CommandError('not_available', `Ship unavailable (${guest.status}). Stop or hover before joining the Crusader.`);
+      throw new CommandError('not_available', notices.boardingState(guest.status));
     }
     if (!['idle', 'hovering'].includes(host.status)) {
-      throw new CommandError('not_available', 'Wait for the Crusader to stop or hover.');
+      throw new CommandError('not_available', notices.waitCrusaderStopOrHover);
     }
     const d = Math.hypot(guest.x - host.x, guest.y - host.y);
     if (d > 1 + 1e-9) {
-      throw new CommandError('not_available', `The Crusader is ${d.toFixed(2)} pc away. Move within 1 pc to dock.`);
+      throw new CommandError('not_available', notices.boardingDistance(d.toFixed(2)));
     }
     // Capacité par taille (balances séparées, canon warehouse).
     const docks = crusaderDocks();
@@ -1659,7 +1661,7 @@ export async function dockAtCrusader(
     if ((used[size] ?? 0) + 1 > docks[size]) {
       throw new CommandError(
         'not_available',
-        `The Crusader's size ${size.toUpperCase()} docks are full (${used[size]}/${docks[size]}).`,
+        notices.boardingDocks(size.toUpperCase(), used[size], docks[size]),
       );
     }
     await client.query(
@@ -1705,7 +1707,7 @@ export async function hoverAtCrusader(
 ): Promise<{ hovering: true }> {
   const nowMs = opts.nowMs ?? Date.now();
   if (shipId === crusaderId) {
-    throw new CommandError('not_available', "A ship cannot escort itself. Choose another ship.");
+    throw new CommandError('not_available', notices.cannotEscortSelf);
   }
   const client = await pool.connect();
   try {
@@ -1716,36 +1718,36 @@ export async function hoverAtCrusader(
     );
     const guest = rows.find((r) => r.id === shipId);
     const host = rows.find((r) => r.id === crusaderId);
-    if (!guest || !host) throw new CommandError('not_found', 'Ship not found.');
+    if (!guest || !host) throw new CommandError('not_found', notices.shipNotFound);
     if (guest.owner_id !== playerId || host.owner_id !== playerId) {
-      throw new CommandError('forbidden', 'You must command both ships to escort a Crusader.');
+      throw new CommandError('forbidden', notices.commandBothShipsEscortCrusader);
     }
-    if (guest.follow_ship_id) throw new CommandError('not_available','Leave the carrier first.');
+    if (guest.follow_ship_id) throw new CommandError('not_available',notices.leaveCarrierFirst);
     await requirePortMovement(client,guest,nowMs);
     await requirePortMovement(client,host,nowMs);
     await requireClearLines(client,[guest,host]);
     if (guest.nox_work || guest.claiming_target_id || guest.harvesting_star_id) {
-      throw new CommandError('not_available','Stop the current operation before joining a carrier.');
+      throw new CommandError('not_available',notices.stopCurrentOperationJoiningCarrier);
     }
     await requireLaunchCrew(client, guest);
     if (!isCrusader(host.hull_category, host.hull_size) || !host.crusader_infra) {
-      throw new CommandError('not_available', "Select a Crusader as the carrier.");
+      throw new CommandError('not_available', notices.selectCrusaderAsCarrier);
     }
     if (['probe', 'personal'].includes(guest.hull_category)) {
-      throw new CommandError('not_available', "This hull cannot escort a Crusader.");
+      throw new CommandError('not_available', notices.hullCannotEscortCrusader);
     }
     if (isCrusader(guest.hull_category, guest.hull_size)) {
-      throw new CommandError('not_available', 'A Crusader cannot escort another Crusader.');
+      throw new CommandError('not_available', notices.crusaderCannotEscortAnotherCrusader);
     }
     if (!['idle', 'hovering'].includes(guest.status)) {
-      throw new CommandError('not_available', `Ship unavailable (${guest.status}). Stop or hover before joining the Crusader.`);
+      throw new CommandError('not_available', notices.boardingState(guest.status));
     }
     if (!['idle', 'hovering'].includes(host.status)) {
-      throw new CommandError('not_available', "Wait for the Crusader to stop or hover.");
+      throw new CommandError('not_available', notices.waitCrusaderStopOrHover);
     }
     const d = Math.hypot(guest.x - host.x, guest.y - host.y);
     if (d > 1 + 1e-9) {
-      throw new CommandError('not_available', `The Crusader is ${d.toFixed(2)} pc away. Move within 1 pc to escort it.`);
+      throw new CommandError('not_available', notices.escortDistance(d.toFixed(2)));
     }
     await client.query(
       `UPDATE ships
@@ -1785,7 +1787,7 @@ export async function undockFromCrusader(
   try {
     await client.query('BEGIN');
     if (!!opts.orbitBodyId !== !!opts.crusaderId) {
-      throw new CommandError('not_available', 'Specify both the carrier and its world.');
+      throw new CommandError('not_available', notices.specifyBothCarrierWorld);
     }
     const body = opts.orbitBodyId ? (await client.query(
       "SELECT id,owner_id,x,y FROM bodies WHERE id=$1 AND body_type='planet' AND NOT (coalesce(config,'{}'::jsonb) @> '{\"annihilated\":true}'::jsonb) FOR UPDATE",
@@ -1796,19 +1798,19 @@ export async function undockFromCrusader(
     }
     const ship = await lockOwnedShip(client, playerId, shipId);
     if (!ship.follow_ship_id || !['docked', 'hovering'].includes(ship.status)) {
-      throw new CommandError('not_available', 'This ship has no carrier.');
+      throw new CommandError('not_available', notices.shipNoCarrier);
     }
     await requireLaunchCrew(client, ship);
     await requirePortMovement(client,ship,nowMs);
     requireFlightStores(ship,nowMs);
     if (opts.orbitBodyId) {
       if (!body || body.owner_id !== playerId || ship.follow_ship_id !== opts.crusaderId) {
-        throw new CommandError('not_available', 'Check the carrier and its home orbit.');
+        throw new CommandError('not_available', notices.checkCarrierHomeOrbit);
       }
       const host=await carrierFor(client,ship,nowMs,true);
       if (host.status !== 'hovering' || host.hover_body_id !== body.id ||
           host.x !== body.x || host.y !== body.y) {
-        throw new CommandError('not_available', 'The carrier is no longer in that orbit.');
+        throw new CommandError('not_available', notices.carrierNoLongerOrbit);
       }
       await client.query(
         `UPDATE ships SET status='hovering',follow_ship_id=NULL,docked_at=NULL,
@@ -1855,7 +1857,7 @@ export async function sendProbe(
     // CommandError dans planets.ts, chantier en cours du responsable.
     throw new CommandError(
       'not_available',
-      'No probe is hovering here. Build one or send one to this world.',
+      notices.noProbeHoveringHereBuild,
     );
   }
   const move = await moveShip(pool, playerId, candidates[0].id, dest, opts);
@@ -1874,9 +1876,9 @@ async function lockOwnedShip(
     [shipId],
   );
   const ship = rows[0];
-  if (!ship) throw new CommandError('not_found', 'Ship not found.');
+  if (!ship) throw new CommandError('not_found', notices.shipNotFound);
   if (ship.owner_id !== playerId) {
-    throw new CommandError('forbidden', 'You do not command this ship.');
+    throw new CommandError('forbidden', notices.doNotCommandShip);
   }
   await assertShipFree(client, shipId);
   await assertShipUnlisted(client, shipId);
@@ -1919,12 +1921,12 @@ export async function landOnClient(
     `SELECT owner_id, hover_body_id FROM ships WHERE id = $1`,
     [shipId],
   );
-  if (!pre[0]) throw new CommandError('not_found', 'Ship not found.');
+  if (!pre[0]) throw new CommandError('not_found', notices.shipNotFound);
   if (pre[0].owner_id !== playerId) {
-    throw new CommandError('forbidden', 'You do not command this ship.');
+    throw new CommandError('forbidden', notices.doNotCommandShip);
   }
   if (!pre[0].hover_body_id) {
-    throw new CommandError('not_available', 'Hover over a planet before landing.');
+    throw new CommandError('not_available', notices.hoverOverPlanetLanding);
   }
   const { rows: bodies } = await client.query(
     `SELECT id, owner_id, body_type FROM bodies WHERE id = $1 FOR UPDATE`,
@@ -1932,18 +1934,18 @@ export async function landOnClient(
   );
   const body = bodies[0];
   if (!body || body.body_type !== 'planet') {
-    throw new CommandError('not_available', 'You can land only on a planet.');
+    throw new CommandError('not_available', notices.landPlanet);
   }
   const ship = await lockOwnedShip(client, playerId, shipId);
   if (ship.hull_category === 'probe') {
-    throw new CommandError('not_available', 'Probes cannot land.');
+    throw new CommandError('not_available', notices.probesCannotLand);
   }
   // W8 : le CRUSADER ne se pose JAMAIS (GB amendé, 2026-07-21).
   if (isCrusader(ship.hull_category, ship.hull_size)) {
-    throw new CommandError('not_available', 'A Crusader cannot land.');
+    throw new CommandError('not_available', notices.crusaderCannotLand);
   }
   if (ship.status !== 'hovering' || ship.hover_body_id !== body.id) {
-    throw new CommandError('not_available', 'Hover over a planet before landing.');
+    throw new CommandError('not_available', notices.hoverOverPlanetLanding);
   }
   await requirePortMovement(client, ship, nowMs);
   await completeLanding(client, ship, body.id, nowMs, timeScale);
@@ -1961,7 +1963,7 @@ export async function undockShip(
     await client.query('BEGIN');
     const ship = await lockStationedShip(client, playerId, shipId);
     if (ship.status !== 'docked' || !ship.docked_body_id) {
-      throw new CommandError('not_available', 'This ship is not docked.');
+      throw new CommandError('not_available', notices.shipNotDocked);
     }
     const nowMs = Date.now();
     await requirePortMovement(client, ship, nowMs);
@@ -2028,10 +2030,10 @@ export async function refuelOnClient(
     `SELECT docked_body_id, hover_body_id FROM ships WHERE id = $1`,
     [shipId],
   );
-  if (!pre[0]) throw new CommandError('not_found', 'Ship not found.');
+  if (!pre[0]) throw new CommandError('not_found', notices.shipNotFound);
   const sourceBodyId = pre[0].docked_body_id ?? pre[0].hover_body_id;
   if (!sourceBodyId) {
-    throw new CommandError('not_available', 'Dock or hover at one of your worlds to refuel.');
+    throw new CommandError('not_available', notices.dockOrHoverOneWorlds);
   }
   const { rows: bodies } = await client.query(
     `SELECT id, owner_id FROM bodies WHERE id = $1 FOR UPDATE`,
@@ -2040,7 +2042,7 @@ export async function refuelOnClient(
   if (!bodies[0] || bodies[0].owner_id !== playerId) {
     throw new CommandError(
       'forbidden',
-      'Refuel at a world you own.',
+      notices.refuelWorldOwn,
     );
   }
   await requireWorldService(client,sourceBodyId,'hostSupply',true);
@@ -2050,10 +2052,10 @@ export async function refuelOnClient(
     (ship.docked_body_id ?? ship.hover_body_id) !== sourceBodyId ||
     !['docked', 'hovering', 'stranded'].includes(ship.status)
   ) {
-    throw new CommandError('not_available', `Ship unavailable (${ship.status}). Dock or hover at the refuelling world.`);
+    throw new CommandError('not_available', notices.refuellingState(ship.status));
   }
   if (ship.hull_category === 'probe' || ship.hull_category === 'personal') {
-    throw new CommandError('not_available', 'This hull has no fuel tank.');
+    throw new CommandError('not_available', notices.hullNoFuelTank);
   }
   // W6 : capacité EFFECTIVE (upgrade réservoir compris).
   const tankU = effectiveTankU(
@@ -2066,7 +2068,7 @@ export async function refuelOnClient(
   const capLeft = tankU - tank.units;
   const want = Math.min(opts.units ?? Number.POSITIVE_INFINITY, capLeft);
   if (want <= 1e-9) {
-    throw new CommandError('not_available', 'The fuel tank is already full.');
+    throw new CommandError('not_available', notices.fuelTankAlreadyFull);
   }
   const { rows: stockRows } = await client.query(
     `SELECT amount_t, rate_t_per_day, as_of FROM planet_stock
@@ -2089,7 +2091,7 @@ export async function refuelOnClient(
   if (take <= 1e-9) {
     throw new CommandError(
       'insufficient_resources',
-      `This world has no ${resource} in stock.`,
+      notices.localStockMissing(resource),
     );
   }
   await client.query(
@@ -2137,16 +2139,16 @@ export async function provisionShip(
     const host=ship.follow_ship_id?await carrierFor(client,ship,nowMs,true):null;
     const sourceBodyId=ship.docked_body_id??ship.hover_body_id;
     if(!host){
-      if(!sourceBodyId)throw new CommandError('not_available','Dock or hover at one of your worlds to take on provisions.');
+      if(!sourceBodyId)throw new CommandError('not_available',notices.dockOrHoverOneWorldsTake);
       const {rows:[world]}=await client.query('SELECT owner_id FROM bodies WHERE id=$1 FOR UPDATE',[sourceBodyId]);
-      if(world?.owner_id!==playerId)throw new CommandError('forbidden','Take on provisions at a world you own.');
+      if(world?.owner_id!==playerId)throw new CommandError('forbidden',notices.takeProvisionsWorldOwn);
       await requireWorldService(client,sourceBodyId,'hostSupply',true);
       if(!['docked','hovering','stranded'].includes(ship.status))
-        throw new CommandError('not_available',`Ship unavailable (${ship.status}). Dock or hover at the supply world.`);
+        throw new CommandError('not_available',notices.provisioningState(ship.status));
     }
     const mobileStock={...host?.crusader_stock};
     if (ship.hull_category === 'probe' || ship.hull_category === 'personal') {
-      throw new CommandError('not_available', 'This hull cannot carry provisions.');
+      throw new CommandError('not_available', notices.hullCannotCarryProvisions);
     }
     const { rows: crewRows } = await client.query(
       `SELECT count(*)::int AS crew FROM npcs
@@ -2161,14 +2163,14 @@ export async function provisionShip(
       survivalCapacityT(hull?.survivalCrewDays ?? 0, crew) *
       survivalCapacityMult(Array.isArray(ship.accessories) ? ship.accessories : []);
     if (capPerRes <= 1e-9) {
-      throw new CommandError('not_available', 'There is no crew aboard to provision.');
+      throw new CommandError('not_available', notices.noCrewAboardProvision);
     }
     const sv = evalShipSurvival(ship, nowMs);
     const wantFood = Math.max(0, capPerRes - sv.food);
     const wantWater = Math.max(0, capPerRes - sv.water);
     const wantAir=Math.max(0,capPerRes*OXYGEN_RATION_RATIO-(sv.oxygen??0));
     if (wantFood <= 1e-9 && wantWater <= 1e-9 && wantAir<=1e-9) {
-      throw new CommandError('not_available', 'The ship is already fully provisioned.');
+      throw new CommandError('not_available', notices.shipAlreadyFullyProvisioned);
     }
     // Prélèvement par FAMILLE (mêmes familles que la survie au sol),
     // dans l'ordre du catalogue — food_1 d'abord, comme la population.
@@ -2220,7 +2222,7 @@ export async function provisionShip(
     if (loadedFood <= 1e-9 && loadedWater <= 1e-9 && loadedOxygen<=1e-9) {
       throw new CommandError(
         'insufficient_resources',
-        'No suitable provisions remain at this port.',
+        notices.noSuitableProvisionsRemainPort,
       );
     }
     // Provisions écrites figées ; le rebase planétaire qui suit décide du
@@ -2271,10 +2273,10 @@ export async function shareFuelOnClient(
 ): Promise<{ transferred: number; fuelType: string }> {
   const nowMs = opts.nowMs ?? Date.now();
   if (fromShipId === opts.toShipId) {
-    throw new CommandError('not_available', 'A ship cannot refuel itself. Choose another ship.');
+    throw new CommandError('not_available', notices.shipCannotRefuelItself);
   }
   if (!(opts.units > 0)) {
-    throw new CommandError('not_available', 'Enter an amount greater than zero.');
+    throw new CommandError('not_available', notices.enterAmountGreaterThanZero);
   }
   const { rows } = await client.query(
     `SELECT * FROM ships WHERE id = ANY($1::uuid[]) ORDER BY id FOR UPDATE`,
@@ -2282,9 +2284,9 @@ export async function shareFuelOnClient(
   );
   const from = rows.find((r) => r.id === fromShipId);
   const to = rows.find((r) => r.id === opts.toShipId);
-  if (!from || !to) throw new CommandError('not_found', 'Ship not found.');
+  if (!from || !to) throw new CommandError('not_found', notices.shipNotFound);
   if (from.owner_id !== playerId || to.owner_id !== playerId) {
-    throw new CommandError('forbidden', 'You must command both ships to transfer fuel.');
+    throw new CommandError('forbidden', notices.commandBothShipsTransferFuel);
   }
   for (const s of [from, to]) {
     await assertShipFree(client, s.id);
@@ -2294,18 +2296,18 @@ export async function shareFuelOnClient(
     }
     if (s.docked_body_id) await assertOffSiege(client, s.docked_body_id);
     if (!['docked', 'hovering', 'idle', 'stranded'].includes(s.status)) {
-      throw new CommandError('not_available', `Ship unavailable (${s.status}). Stop both ships before transferring fuel.`);
+      throw new CommandError('not_available', notices.transferState(s.status));
     }
     if (s.hull_category === 'probe' || s.hull_category === 'personal') {
-      throw new CommandError('not_available', 'This hull has no fuel tank.');
+      throw new CommandError('not_available', notices.hullNoFuelTank);
     }
   }
   await requireClearLines(client,[from,to]);
   if(from.nox_work||to.nox_work){
-    throw new CommandError('not_available','Raise the Nox winch before transferring fuel.');
+    throw new CommandError('not_available',notices.raiseNoxWinchTransferringFuel);
   }
   if(from.harvesting_star_id||to.harvesting_star_id){
-    throw new CommandError('not_available','Stop stellar collection before transferring fuel.');
+    throw new CommandError('not_available',notices.stopStellarCollectionTransferringFuel);
   }
   const fromTank = evalShipFuel(from, nowMs);
   const toTank = evalShipFuel(to, nowMs);
@@ -2314,7 +2316,7 @@ export async function shareFuelOnClient(
   if (fromTank.type !== toTank.type) {
     throw new CommandError(
       'not_available',
-      `Incompatible fuel types (${fromTank.type} → ${toTank.type}). Choose a ship with a matching engine.`,
+      notices.transferFuelMismatch(fromTank.type, toTank.type),
     );
   }
   const a = shipPosition(from, nowMs);
@@ -2323,7 +2325,7 @@ export async function shareFuelOnClient(
   if (distance > FUEL_TRANSFER_RADIUS_PC + 1e-9) {
     throw new CommandError(
       'not_available',
-      `The ships are ${distance.toFixed(2)} pc apart. Move within ${FUEL_TRANSFER_RADIUS_PC} pc to transfer fuel.`,
+      notices.transferRange(distance.toFixed(2), FUEL_TRANSFER_RADIUS_PC),
     );
   }
   const toTankU = effectiveTankU(
@@ -2334,10 +2336,10 @@ export async function shareFuelOnClient(
   const capLeft = toTankU - toTank.units;
   const take = Math.min(opts.units, fromTank.units, capLeft);
   if (capLeft <= 1e-9) {
-    throw new CommandError('not_available', 'The receiving tank is already full.');
+    throw new CommandError('not_available', notices.receivingTankAlreadyFull);
   }
   if (take <= 1e-9) {
-    throw new CommandError('insufficient_resources', 'The supplying ship\'s tank is empty.');
+    throw new CommandError('insufficient_resources', notices.supplyingShipTankEmpty);
   }
 
   // Receveur échoué : il repart (survol si un monde est dessous, sinon
@@ -2489,13 +2491,13 @@ export async function warehouseShip(
     const ship = await lockStationedShip(client, playerId, shipId);
     // W8 : le CRUSADER ne s'entrepose pas (il ne touche jamais le sol).
     if (isCrusader(ship.hull_category, ship.hull_size)) {
-      throw new CommandError('not_available', 'A Crusader cannot land for storage.');
+      throw new CommandError('not_available', notices.crusaderCannotLandStorage);
     }
     if (['personal', 'probe'].includes(ship.hull_category)) {
-      throw new CommandError('not_available', 'This hull cannot be stored in a warehouse.');
+      throw new CommandError('not_available', notices.hullCannotBeStoredWarehouse);
     }
     if (ship.status !== 'docked' || !ship.docked_body_id) {
-      throw new CommandError('not_available', 'Dock the ship before storing it in a warehouse.');
+      throw new CommandError('not_available', notices.dockShipStoringWarehouse);
     }
     await requirePortMovement(client, ship, nowMs);
     const { warehouseId, guest } = await selectWarehouse(
@@ -2545,13 +2547,13 @@ export async function retrieveShip(
     await client.query('BEGIN');
     const ship = await lockStationedShip(client, playerId, shipId);
     if (ship.status !== 'warehoused' || !ship.docked_body_id) {
-      throw new CommandError('not_available', "This ship is not in a warehouse.");
+      throw new CommandError('not_available', notices.shipNotWarehouse);
     }
     // W6 : l'installation d'item immobilise la coque en entrepôt.
     if (ship.installing_item) {
       throw new CommandError(
         'not_available',
-        'Wait for installation to finish before retrieving this ship.',
+        notices.waitInstallationFinishRetrievingShip,
       );
     }
     const { rows: pendingRows } = await client.query(
@@ -2560,7 +2562,7 @@ export async function retrieveShip(
       [ship.id],
     );
     if (pendingRows[0]) {
-      throw new CommandError('not_available', 'Redeployment is already in progress.');
+      throw new CommandError('not_available', notices.redeploymentAlreadyProgress);
     }
     await requireVesselAccess(client, playerId, ship);
     const berth = await checkBerth(client, ship.docked_body_id, ship, true);
@@ -2620,7 +2622,7 @@ export async function setFleePolicy(
       'SELECT id FROM ships WHERE id = $1 AND owner_id = $2 FOR UPDATE',
       [shipId, playerId],
     );
-    if (!ship) throw new CommandError('not_found', 'Ship not found.');
+    if (!ship) throw new CommandError('not_found', notices.shipNotFound);
     await assertMovable(c, 'ship', ship.id);
     await c.query('UPDATE ships SET flee_armed = $2 WHERE id = $1', [ship.id, armed]);
   });
@@ -2638,13 +2640,13 @@ export async function relocateShipForTest(
     await client.query('BEGIN');
     const ship = await lockOwnedShip(client, playerId, shipId);
     if (!['docked', 'hovering', 'idle'].includes(ship.status)) {
-      throw new CommandError('not_available', `Ship unavailable (${ship.status}). Check its status in Fleet.`);
+      throw new CommandError('not_available', notices.departureState(ship.status));
     }
     const { rows: bodies } = await client.query(
       `SELECT id, x, y FROM bodies WHERE id = $1 AND body_type = 'planet'`,
       [bodyId],
     );
-    if (!bodies[0]) throw new CommandError('not_found', 'Planet not found.');
+    if (!bodies[0]) throw new CommandError('not_found', notices.planetNotFound);
     await client.query(
       `UPDATE ships SET status = 'hovering', hover_body_id = $2,
          docked_body_id = NULL, docked_at = NULL, x = $3, y = $4
@@ -2715,10 +2717,10 @@ export async function cargoOnClient(
   const { resource, direction } = input;
   const tons = Number(input.tons);
   if (!ALL_RESOURCE_IDS.includes(resource as ResourceId)) {
-    throw new CommandError('not_found', 'Unknown resource.');
+    throw new CommandError('not_found', notices.unknownResource);
   }
   if (!Number.isFinite(tons) || tons <= 0) {
-    throw new CommandError('not_available', 'Enter a cargo amount greater than zero.');
+    throw new CommandError('not_available', notices.positiveCargoRequired);
   }
   if(input.carrierId!==undefined){
     const response=await moveFlyingFreight(client,playerId,shipId.toLowerCase(),input.carrierId.toLowerCase(),resource,tons,direction,nowMs);
@@ -2726,7 +2728,7 @@ export async function cargoOnClient(
   }
   const ship = await lockOwnedShip(client, playerId, shipId);
   if (ship.status !== 'docked' || !ship.docked_body_id) {
-    throw new CommandError('not_available', 'Dock before loading or unloading cargo.');
+    throw new CommandError('not_available', notices.dockLoadingOrUnloadingCargo);
   }
   await requirePortMovement(client,ship,nowMs);
   const bodyId = ship.docked_body_id as string;
@@ -2738,7 +2740,7 @@ export async function cargoOnClient(
   if (!owned[0]) {
     throw new CommandError(
       'forbidden',
-      'Move cargo at your own worlds. Use Trade at other ports.',
+      notices.foreignPortsUseTrade,
     );
   }
   const cargo: Record<string, number> = { ...(ship.cargo ?? {}) };
@@ -2752,7 +2754,7 @@ export async function cargoOnClient(
     if (containersUsedTotal(next, ship.item_cargo, Number(ship.vehicle_containers ?? 0)) > capacity) {
       throw new CommandError(
         'not_available',
-        `This load needs ${containersUsedTotal(next, ship.item_cargo, Number(ship.vehicle_containers ?? 0))} containers. The hold has ${capacity}. Reduce the load.`,
+        notices.cargoCapacity(containersUsedTotal(next, ship.item_cargo, Number(ship.vehicle_containers ?? 0)), capacity),
       );
     }
     const { rows: stockRows } = await client.query(
@@ -2775,7 +2777,7 @@ export async function cargoOnClient(
     if (available + 1e-9 < tons) {
       throw new CommandError(
         'insufficient_resources',
-        `Not enough ${resource} in stock. Only ${available.toFixed(1)} T available.`,
+        notices.stockRemaining(resource, available.toFixed(1)),
       );
     }
     await client.query(
@@ -2788,7 +2790,7 @@ export async function cargoOnClient(
     if ((cargo[resource] ?? 0) + 1e-9 < tons) {
       throw new CommandError(
         'insufficient_resources',
-        `Not enough ${resource} in the hold. Unload less.`,
+        notices.unloadLess(resource),
       );
     }
     // Canon §3.3b (aligné chunk Y) : « swaps/deliveries may overfill
@@ -2798,7 +2800,7 @@ export async function cargoOnClient(
     const snap = await loadProductionSnapshot(client, bodyId, nowMs, {
       forUpdate: true,
     });
-    if (!snap) throw new CommandError('not_found', 'Planet not found.');
+    if (!snap) throw new CommandError('not_found', notices.planetNotFound);
     await client.query(
       `INSERT INTO planet_stock (body_id, resource, amount_t, as_of)
        VALUES ($1, $2, $3, to_timestamp($4 / 1000.0))
@@ -2847,19 +2849,19 @@ async function moveFlyingFreight(
   );
   const ship=rows.find(s=>s.id===shipId);
   const carrier=rows.find(s=>s.id===carrierId);
-  if(!ship||!carrier)throw new CommandError('not_found','This berth no longer exists.');
-  if(ship.owner_id!==owner||carrier.owner_id!==owner)throw new CommandError('forbidden','Both ships must belong to you.');
+  if(!ship||!carrier)throw new CommandError('not_found',notices.berthNoLongerExists);
+  if(ship.owner_id!==owner||carrier.owner_id!==owner)throw new CommandError('forbidden',notices.bothShipsBelong);
   if (!isCrusader(carrier.hull_category,carrier.hull_size)||!carrier.crusader_infra||carrier.follow_ship_id||
       !['idle','hovering'].includes(carrier.status)) {
-    throw new CommandError('not_available','Wait for the flying colony to stop.');
+    throw new CommandError('not_available',notices.waitFlyingColonyStop);
   }
   if(ship!==carrier && (ship.follow_ship_id!==carrier.id||ship.status!=='docked'||ship.docked_body_id||ship.hover_body_id)){
-    throw new CommandError('not_available','Moor the ship at the selected flying dock first.');
+    throw new CommandError('not_available',notices.moorShipSelectedFlyingDock);
   }
   for(const participant of rows) {
     await requirePortMovement(client,participant,nowMs);
     if(participant.nox_work||participant.claiming_target_id||participant.harvesting_star_id)
-      throw new CommandError('not_available','Stop the current collection first.');
+      throw new CommandError('not_available',notices.stopCurrentCollectionFirst);
   }
   if(carrier.hover_body_id)await assertOffSiege(client,carrier.hover_body_id);
   await requireClearLines(client,rows);
@@ -2867,7 +2869,7 @@ async function moveFlyingFreight(
   const cargo:Record<string,number>={...(ship.cargo??{})};
   const [source,dest]=direction==='load'?[stock,cargo]:[cargo,stock];
   const have=source[resource]??0;
-  if(have<=0||tons>have+1e-9)throw new CommandError('insufficient_resources','Insufficient goods at the selected berth.');
+  if(have<=0||tons>have+1e-9)throw new CommandError('insufficient_resources',notices.insufficientGoodsSelectedBerth);
   const moved=Math.min(have,tons);
   if(moved >= have)delete source[resource];
   else source[resource]=have-moved;
@@ -2875,9 +2877,9 @@ async function moveFlyingFreight(
   if(direction==='load'){
     const capacity=effectiveContainers(hullContainers(ship.hull_category, ship.hull_size),ship.accessories??[]);
     if(containersUsedTotal(cargo,ship.item_cargo,Number(ship.vehicle_containers??0))>capacity)
-      throw new CommandError('not_available','Not enough empty containers in the selected hold.');
+      throw new CommandError('not_available',notices.notEnoughEmptyContainersSelected);
   }else if(Object.values(stock).reduce((a,b)=>a+b,0)>CRUSADER.stockCapT+1e-9){
-    throw new CommandError('not_available','Insufficient storage space on the flying colony.');
+    throw new CommandError('not_available',notices.insufficientStorageSpaceFlyingColony);
   }
   await client.query('UPDATE ships SET crusader_stock=$2 WHERE id=$1',[carrier.id,stock]);
   await client.query('UPDATE ships SET cargo=$2 WHERE id=$1',[ship.id,cargo]);
@@ -2904,26 +2906,26 @@ export async function buildShipAboard(
   const nowMs = opts.nowMs ?? Date.now();
   const timeScale = Math.max(opts.timeScale ?? 1, 1e-9);
   if (!['combat', 'cargo', 'civil'].includes(input.category)) {
-    throw new CommandError('not_found', 'Unknown hull category.');
+    throw new CommandError('not_found', notices.unknownHullCategory);
   }
   if (isCrusader(input.category, input.size)) {
     throw new CommandError(
       'not_available',
-      'Build the Crusader at a planetary shipyard. Its residents must come from a planet.',
+      notices.buildCrusaderPlanetaryShipyardResidents,
     );
   }
   if (
     input.engine !== undefined &&
     !(ENGINE_TYPES as readonly string[]).includes(input.engine)
   ) {
-    throw new CommandError('not_available', 'Unknown engine type.');
+    throw new CommandError('not_available', notices.unknownEngineType);
   }
   const hull =
     HULLS[`${input.category}_${input.size}` as `${HullCategory}_${HullSize}`];
-  if (!hull) throw new CommandError('not_found', 'Unknown hull.');
+  if (!hull) throw new CommandError('not_found', notices.unknownHull);
   const name = input.name.trim();
   if (name.length < 2 || name.length > 40) {
-    throw new CommandError('not_available', 'Use 2–40 characters for the ship name.');
+    throw new CommandError('not_available', notices.use240CharactersShip);
   }
   const client = await pool.connect();
   try {
@@ -2933,12 +2935,12 @@ export async function buildShipAboard(
       [crusaderId],
     );
     const host = rows[0];
-    if (!host) throw new CommandError('not_found', 'Ship not found.');
+    if (!host) throw new CommandError('not_found', notices.shipNotFound);
     if (host.owner_id !== playerId) {
-      throw new CommandError('forbidden', 'You do not command this ship.');
+      throw new CommandError('forbidden', notices.doNotCommandShip);
     }
     if (!isCrusader(host.hull_category, host.hull_size) || !host.crusader_infra) {
-      throw new CommandError('not_available', 'Only a Crusader can build ships aboard.');
+      throw new CommandError('not_available', notices.crusaderBuildShipsAboard);
     }
     await assertShipFree(client,crusaderId);
     await assertShipUnlisted(client,crusaderId);
@@ -2986,20 +2988,20 @@ export async function buildShip(
   const nowMs = opts.nowMs ?? Date.now();
   const timeScale = Math.max(opts.timeScale ?? 1, 1e-9);
   if (!['combat', 'cargo', 'civil'].includes(input.category)) {
-    throw new CommandError('not_found', 'Unknown hull category.');
+    throw new CommandError('not_found', notices.unknownHullCategory);
   }
   if (
     input.engine !== undefined &&
     !(ENGINE_TYPES as readonly string[]).includes(input.engine)
   ) {
-    throw new CommandError('not_available', 'Unknown engine type.');
+    throw new CommandError('not_available', notices.unknownEngineType);
   }
   const hull =
     HULLS[`${input.category}_${input.size}` as `${HullCategory}_${HullSize}`];
-  if (!hull) throw new CommandError('not_found', 'Unknown hull.');
+  if (!hull) throw new CommandError('not_found', notices.unknownHull);
   const name = input.name.trim();
   if (name.length < 2 || name.length > 40) {
-    throw new CommandError('not_available', 'Use 2–40 characters for the ship name.');
+    throw new CommandError('not_available', notices.use240CharactersShip);
   }
   const client = await pool.connect();
   try {
@@ -3009,9 +3011,9 @@ export async function buildShip(
        WHERE id = $1 AND body_type = 'planet' FOR UPDATE`,
       [planetId],
     );
-    if (!planet[0]) throw new CommandError('not_found', 'Planet not found.');
+    if (!planet[0]) throw new CommandError('not_found', notices.planetNotFound);
     if (planet[0].owner_id !== playerId) {
-      throw new CommandError('forbidden', 'You do not own this planet.');
+      throw new CommandError('forbidden', notices.planetNotYours);
     }
     // W2 : moteur demandé (défaut = étoile NATALE) ; il faut un chantier
     // ACTIF dont l'outillage (recipe engine_<type>, NULL = natal) couvre
@@ -3033,7 +3035,7 @@ export async function buildShip(
       [planetId,input.yardId??null],
     );
     if (!yards[0]) {
-      throw new CommandError('not_available', 'Build or select an active shipyard on this world.');
+      throw new CommandError('not_available', notices.buildOrSelectActiveShipyard);
     }
     const tooled = yards.filter(
       (y) => (recipeEngine(y.recipe) ?? natalType) === engine,
@@ -3041,7 +3043,7 @@ export async function buildShip(
     if (!tooled[0]) {
       throw new CommandError(
         'not_available',
-        `No shipyard is ready for ${engine} engines. Retool the shipyard first.`,
+        notices.retoolForEngine(engine),
       );
     }
     const hostId=tooled[0].id;
@@ -3049,7 +3051,7 @@ export async function buildShip(
     if (!buildableSizes(level).includes(hull.size)) {
       throw new CommandError(
         'not_available',
-        `This L${level} shipyard cannot build size ${hull.size.toUpperCase()} hulls. Use an L3 shipyard.`,
+        notices.yardGrade(level, hull.size.toUpperCase()),
       );
     }
     const cost = shipBuildCost(hull, level);
@@ -3101,7 +3103,7 @@ export async function buildShip(
       if (available + 1e-9 < (amount as number)) {
         throw new CommandError(
           'insufficient_resources',
-          `Not enough ${resource} in stock (${available.toFixed(1)}/${amount} T).`,
+          notices.missingStock(resource, available.toFixed(1), amount),
         );
       }
       await client.query(
@@ -3203,29 +3205,29 @@ async function reliefPair(
   const target = rows.find(row => row.id === shipId.toLowerCase());
   const escort = rows.find(row => row.id === escortId.toLowerCase());
   if (!target || !escort || target.owner_id !== playerId || escort.owner_id !== playerId) {
-    throw new CommandError('forbidden', 'You must command both ships.');
+    throw new CommandError('forbidden', notices.commandBothShips);
   }
   if (target.id === escort.id || !['hovering', 'idle', 'stranded'].includes(target.status) ||
       !['hovering', 'idle'].includes(escort.status) || escort.hull_category === 'probe' ||
       target.follow_ship_id || escort.follow_ship_id || target.docked_body_id || escort.docked_body_id) {
-    throw new CommandError('not_available', 'Relief requires two independent stationary ships in space.');
+    throw new CommandError('not_available', notices.reliefRequiresTwoIndependentStationary);
   }
   for (const ship of rows) {
     await requirePortMovement(client, ship, nowMs);
     if (ship.hover_body_id) await assertOffSiege(client, ship.hover_body_id);
     if (ship.nox_work || ship.transfer_target_id || ship.claiming_target_id || ship.harvesting_star_id) {
-      throw new CommandError('not_available', 'Stop the current operation before transferring crew.');
+      throw new CommandError('not_available', notices.stopCurrentOperationTransferringCrew);
     }
   }
   const { rows: attached } = await client.query(
     'SELECT 1 FROM ships WHERE transfer_target_id=ANY($1::uuid[]) LIMIT 1', [[shipId, escortId]],
   );
-  if (attached.length) throw new CommandError('not_available', 'Disconnect the fuel line first.');
+  if (attached.length) throw new CommandError('not_available', notices.disconnectFuelLineFirst);
   await requireLaunchCrew(client, escort);
   const a = shipPosition(target, nowMs);
   const b = shipPosition(escort, nowMs);
   if (Math.hypot(a.x - b.x, a.y - b.y) > CLAIM_RADIUS_PC) {
-    throw new CommandError('not_available', `Move the escort within ${CLAIM_RADIUS_PC} pc.`);
+    throw new CommandError('not_available', notices.escortRange(CLAIM_RADIUS_PC));
   }
   return target;
 }
@@ -3247,10 +3249,10 @@ export async function assignCrew(
       ? await reliefPair(client, playerId, shipId, opts.escortId, nowMs)
       : await lockStationedShip(client, playerId, shipId);
     if (ship.hull_category === 'probe') {
-      throw new CommandError('not_available', 'Probes have no crew.');
+      throw new CommandError('not_available', notices.probesNoCrew);
     }
     if (ship.hull_category === 'personal') {
-      throw new CommandError('not_available', 'The Sovereign occupies the personal craft.');
+      throw new CommandError('not_available', notices.sovereignOccupiesPersonalCraft);
     }
     if (!opts.escortId) {
       await requirePortMovement(client, ship, nowMs);
@@ -3264,7 +3266,7 @@ export async function assignCrew(
         await requireVesselAccess(client, playerId, { ...ship, docked_body_id: ship.hover_body_id });
       } else {
         if (!['docked', 'warehoused'].includes(ship.status) || !ship.docked_body_id) {
-          throw new CommandError('not_available', 'Dock the ship or store it in a warehouse to assign crew.');
+          throw new CommandError('not_available', notices.dockShipOrStoreWarehouse);
         }
         await requireVesselAccess(client, playerId, ship);
         // A visitor must still be able to put their own pilot back at
@@ -3279,15 +3281,15 @@ export async function assignCrew(
       [npcId],
     );
     const npc = npcs[0];
-    if (!npc) throw new CommandError('not_found', 'Character not found.');
+    if (!npc) throw new CommandError('not_found', notices.characterNotFound);
     if (npc.owner_id !== playerId) {
-      throw new CommandError('forbidden', 'Choose a character from your roster.');
+      throw new CommandError('forbidden', notices.chooseCharacterRoster);
     }
     await assertMovable(client,'npc',npcId);
     if (npc.bound_host_id) {
       throw new CommandError(
         'not_available',
-        'This character is already assigned. Choose another crew member.',
+        notices.characterAlreadyAssignedChooseAnother,
       );
     }
     const { rows: crew } = await client.query(
@@ -3297,7 +3299,7 @@ export async function assignCrew(
     );
     const berths = MIN_CREW[ship.hull_size as HullSize];
     if (!berths || crew[0].n >= berths) {
-      throw new CommandError('not_available', 'Every crew berth is occupied.');
+      throw new CommandError('not_available', notices.everyCrewBerthOccupied);
     }
     await client.query(
       `UPDATE npcs SET bound_host_type = 'ship', bound_host_id = $2 WHERE id = $1`,

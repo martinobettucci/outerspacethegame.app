@@ -1,4 +1,7 @@
+/** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
+import { guards } from '../messages/guards.js';
+import { notices } from '../messages/catalogue.js';
 import {assertMovable,mobileKind,activeSubjects} from '../custody/mobileGuard.js';
 /** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
@@ -16,7 +19,7 @@ import {
 } from '@atg/shared';
 import type pg from 'pg';
 import { config } from '../config.js';
-import { assertOffSiege, assertWorldTransferable, titleRestriction, worldTitle } from './combatRules.js';
+import { assertOffSiege, assertWorldTransferable, titleGuard, worldTitle } from './combatRules.js';
 import {
   censusTotals, exchangeTransaction, forbidden, hullView, iso, missing, ms, ownWorld, unavailable,
   type Reader, type Row,
@@ -28,7 +31,7 @@ async function assertUnlisted(c: Reader, kind: ExchangeAssetKind, assetId: strin
     [kind, assetId],
   );
   if(mobileKind(kind))await assertMovable(c,kind,assetId);
-  if (rowCount) unavailable('This asset is committed to a sale. Withdraw the listing first.');
+  if (rowCount) unavailable(notices.assetCommittedSaleWithdrawListing);
 }
 
 export const assertShipUnlisted = (c: Reader, shipId: string) => assertUnlisted(c, 'ship', shipId);
@@ -38,7 +41,7 @@ export async function assertWarehouseClosable(c: Reader, warehouseId: string) {
   const { rowCount } = await c.query(
     "SELECT 1 FROM exchange_listings WHERE warehouse_id=$1 AND status='open'", [warehouseId],
   );
-  if (rowCount) unavailable('Withdraw the displayed listings before closing this warehouse.');
+  if (rowCount) unavailable(notices.withdrawDisplayedListingsClosingWarehouse);
 }
 
 /** Requires a title transfer at this world, in addition to the launcher's owner check. */
@@ -63,7 +66,7 @@ export async function activeWarehouses(c: Reader, bodyId: string) {
   );
   return rows.map((r) => ({
     id: String(r.id), level: Number(r.level), public: Boolean(r.public),
-    name: `Warehouse ${Number(r.tile_index) + 1} · L${r.level}`,
+    tileIndex: Number(r.tile_index), name: `Warehouse ${Number(r.tile_index) + 1} · L${r.level}`,
   }));
 }
 
@@ -162,7 +165,7 @@ async function ensureRoom(
           AND warehouse_id IS NOT DISTINCT FROM $2::uuid AND size=$3)
        )::int AS n`, [bodyId, warehouseId, size],
     );
-  if (Number(used.n) >= cap) unavailable('There is no matching space in the selected reserve.');
+  if (Number(used.n) >= cap) unavailable(notices.noMatchingSpaceSelectedReserve);
 }
 
 export function assignDisplay(
@@ -175,11 +178,11 @@ export function assignDisplay(
     await assertOffSiege(c, world.id);
     const rooms = await activeWarehouses(c, world.id);
     const dest = rooms.find((w) => w.id === input.warehouseId);
-    if (input.warehouseId && !dest) forbidden('Choose an active warehouse on this world.');
+    if (input.warehouseId && !dest) forbidden(notices.chooseActiveWarehouseWorld);
     const assets = await warehouseAssets(c, world, playerId, nowMs, true);
     const asset = assets.find((a) => a.id === input.assetId && a.kind === input.kind);
-    if (!asset) missing('The object is no longer in this reserve.');
-    if (asset.warehouseId === input.warehouseId) unavailable('This object is already there.');
+    if (!asset) missing(notices.objectNoLongerReserve);
+    if (asset.warehouseId === input.warehouseId) unavailable(notices.objectAlready);
     await ensureRoom(c, world.id, input.warehouseId, dest?.level ?? 0, asset.size ?? 'items');
     const table = input.kind === 'item' ? 'planet_items' : input.kind === 'unit' ? 'ground_units' : 'ships';
     await c.query(`UPDATE ${table} SET warehouse_id=$2 WHERE id=$1`, [input.assetId, input.warehouseId]);
@@ -196,7 +199,7 @@ export async function releaseSaleCrew(c: pg.PoolClient, shipId: string, seller: 
     [shipId],
   );
   if (rows.some((r) => r.owner_id !== seller || (r.account_bound_until && ms(r.account_bound_until) > nowMs))) {
-    forbidden('A crew member is still account-bound.');
+    forbidden(notices.crewMemberStillAccountBound);
   }
   await c.query(
     `UPDATE npcs SET bound_host_type=NULL,bound_host_id=NULL
@@ -228,24 +231,24 @@ export async function worldLot(
   );
   if (lock) await assertWorldTransferable(c, world.id, nowMs);
   const title = await worldTitle(c, world.id);
-  let blocked = titleRestriction(title, nowMs);
-  if(!blocked && await hasHold(c,world.id)) blocked='Resolve all custody receipts before selling this world.';
+  let blocked = titleGuard(title, nowMs);
+  if(!blocked && await hasHold(c,world.id)) blocked=guards.escrowOpen;
   if (!blocked && !world.awaiting_founders && !(await c.query(`SELECT 1 FROM bodies
     WHERE owner_id=$1 AND body_type='planet' AND id<>$2 AND NOT awaiting_founders
       AND population>=1-1e-9 AND climate IS DISTINCT FROM 'poison' LIMIT 1`,[seller,world.id])).rowCount) {
-    blocked = 'Keep at least one inhabited world.';
+    blocked = guards.keepOneWorld;
   }
-  if (world.owner_id !== seller) forbidden('Only the current owner can list a world.');
+  if (world.owner_id !== seller) forbidden(notices.currentOwnerListWorld);
   if (bound || governors.some((g) => g.account_bound_until && ms(g.account_bound_until) > nowMs)) {
-    blocked = 'A member of this government is still account-bound.';
+    blocked = guards.boundGovernment;
   }
   if (world.account_bound_until && ms(world.account_bound_until) > nowMs) {
-    blocked = 'This planet is still account-bound.';
+    blocked = guards.boundPlanet;
   }
   if (lock && blocked) forbidden(blocked);
   return {
     id: world.id, name: world.name, kind: 'planet', key: world.climate, size: world.size,
-    bond: 0, relistAt: null, blocked,
+    bond: 0, relistAt: null, blocked:blocked?.en??null,
     planet: {
       tiles: Number(world.tiles), deposits: deposits.map((r) => r.resource),
       governors: permanent, temporary: temp?.politics ?? null,
@@ -353,7 +356,7 @@ export async function transferStoredVehicle(
        WHERE id=$1 AND docked_body_id=$2 AND owner_id=$3 AND status='warehoused'`,
       [assetId, bodyId, seller, buyer],
     );
-    if (!rowCount) unavailable('That vessel is no longer in storage.');
+    if (!rowCount) unavailable(notices.vesselNoLongerStorage);
     await stored(c,nowMs,{vessel:assetId})
   } else {
     const { rowCount } = await c.query(
@@ -361,6 +364,6 @@ export async function transferStoredVehicle(
        WHERE id=$1 AND body_id=$2 AND owner_id=$3 AND status='stored'`,
       [assetId, bodyId, seller, buyer],
     );
-    if (!rowCount) unavailable('That unit is no longer in storage.');
+    if (!rowCount) unavailable(notices.unitNoLongerStorage);
   }
 }

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §4–8 | docs/DESIGN_SYSTEM_APP.md §13/14.4 | docs/ASSET_PIPELINE.md §10.4 | docs/DAT.md §14.2 */
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §1–§6 | docs/DESIGN_GUIDE.md §4/§6/§15 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6 | docs/MANUAL_PLAN.md §5. */
@@ -27,8 +28,7 @@ export function HailIndicator() {
     if(previous.current!==null && count>previous.current) sound('hail');
     previous.current=count;
   },[hails,invitations,data,error]);
-  const text = error ? 'Check signal connection' : !data ? 'Checking signals' :
-    `${hails} incoming hail${hails === 1 ? '' : 's'} · ${invitations} charter invitation${invitations === 1 ? '' : 's'}`;
+  const text = error ? legends.checkSignals : !data ? legends.fetchingSignals : legends.signalCount(hails,invitations);
   return (
     <button className="dip-indicator" data-live={!!(hails + invitations) || undefined}
       aria-label={data?.banner ? `${text} · ${data.banner.tag}${data.banner.retiredUntil ? ` ${legends.retired}` : ''}` : text}
@@ -53,10 +53,10 @@ function Hail({ kind, id }: { kind: HailKind; id: string }) {
     setFeedback(null);
     try {
       await post({ kind: 'hail', target: kind, id });
-      setFeedback({ ok: true, text: 'Hail sent. Watch Signals for a reply.' });
+      setFeedback({ ok: true, text: legends.sentSignal });
       requestUpdate();
     } catch (error) {
-      setFeedback({ ok: false, text: explain(error) });
+      setFeedback({ ok: false, text: explain(error,true) });
     } finally {
       setBusy(false);
     }

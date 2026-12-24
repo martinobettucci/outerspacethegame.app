@@ -1,4 +1,6 @@
+/** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–8.1 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/SCHEMA.md §078/078.1 */
+import { notices } from '../messages/catalogue.js';
 import type pg from 'pg';
 import {
   programmeMatches,
@@ -35,7 +37,7 @@ function record(row: pg.QueryResultRow): FlightRecord {
   };
 }
 function absent(): never {
-  throw new CommandError('not_found', 'This signed order is no longer available.');
+  throw new CommandError('not_found', notices.signedOrderNoLongerAvailable);
 }
 function shipKey(id: string) {
   const key = stationParam.safeParse({ id });
@@ -65,17 +67,17 @@ export function signFlight(
   now = Date.now(),
 ) {
   const validation = flightSignature.safeParse(value);
-  if (!validation.success) denied('Check the approved route, amounts and conditions.');
+  if (!validation.success) denied(notices.checkApprovedRouteAmountsConditions);
   const signature = validation.data,
     shipId = shipKey(id);
   if (config.TIME_SCALE < fleetClock.MIN_SCALE || config.TIME_SCALE > fleetClock.MAX_SCALE)
-    denied('The development speed exceeds the scheduling range.');
+    denied(notices.developmentSpeedExceedsSchedulingRange);
   return combatTransaction(pool, async (c) => {
     await knownWaypoints(c, player, signature);
     const ctx = await lockFlight(c, player, shipId, signature, now);
     if (!ctx) absent();
     if ((await c.query('SELECT 1 FROM ship_programmes WHERE ship_id=$1 FOR UPDATE', [shipId])).rowCount)
-      denied('Stop the previous orders before signing a replacement.');
+      denied(notices.stopPreviousOrdersSigningReplacement);
     await reviewSignature(ctx, signature);
     const {
       rows: [row],
@@ -109,7 +111,7 @@ export function amendFlight(
   now = Date.now(),
 ) {
   const change = programmeControl.safeParse(value);
-  if (!change.success) denied('Read the current order before issuing a command.');
+  if (!change.success) denied(notices.readCurrentOrderIssuingCommand);
   const action = change.data,
     shipId = shipKey(id);
   return combatTransaction(pool, async (c) => {
@@ -126,12 +128,12 @@ export function amendFlight(
     );
     if (!row) absent();
     const r = record(row);
-    if (r.wake !== action.wake) denied('The tape advanced. Review its latest position.');
+    if (r.wake !== action.wake) denied(notices.tapeAdvancedReviewLatestPosition);
     if (action.command === 'stop') {
       await c.query('DELETE FROM ship_programmes WHERE ship_id=$1 AND id=$2', [shipId, r.id]);
       return null;
     }
-    if (!r.blocked) denied('The current order is already active.');
+    if (!r.blocked) denied(notices.currentOrderAlreadyActive);
     const resumed = { ...r, blocked: null, wake: r.wake + 1, due: Math.max(now, r.lastAt ?? r.anchor) };
     await save(c, resumed, r.wake);
     return resumed;

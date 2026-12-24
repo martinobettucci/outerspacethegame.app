@@ -1,4 +1,6 @@
+/** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
+import { notices } from '../messages/catalogue.js';
 import { retireBourseWorld } from '../bourse/places.js';
 /** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
 /** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
@@ -62,27 +64,27 @@ interface Sale {
 export function createSale(pool: pg.Pool, seller: string, input: CreateSale, nowMs = Date.now()) {
   return exchangeTransaction(pool, async (c) => {
     if (!isExchangeResource(input.resource) || !validExchangeQuantity(input.reserveT)) {
-      unavailable('Choose a payment resource and a positive price.');
+      unavailable(notices.choosePaymentResourcePositivePrice);
     }
     const timed = input.hours !== undefined;
-    if (timed && !AUCTION_HOURS.includes(input.hours!)) unavailable('Choose an auction duration.');
+    if (timed && !AUCTION_HOURS.includes(input.hours!)) unavailable(notices.chooseAuctionDuration);
     const worlds = await lockWorlds(c, input.kind === 'planet'
       ? [input.bodyId, input.assetId] : [input.bodyId]);
     const port = worlds.get(input.bodyId)!;
-    if (port.owner_id !== seller) forbidden('List through a market you own.');
+    if (port.owner_id !== seller) forbidden(notices.listThroughMarketOwn);
     await assertOffSiege(c, port.id);
     const { market, slot } = await lockSlot(c, input);
-    if (slot) unavailable('This slot already holds a trading pair.');
-    if (timed && market.level < AUCTION_MARKET_LEVEL) unavailable('Upgrade the market to open sealed bidding.');
+    if (slot) unavailable(notices.slotAlreadyHoldsTradingPair);
+    if (timed && market.level < AUCTION_MARKET_LEVEL) unavailable(notices.upgradeMarketOpenSealedBidding);
     await assertSlotUnlisted(c, market.id, input.slotIndex);
     const [asset] = await saleAssets(c, port, seller, nowMs, input);
-    if (!asset) unavailable('The selected asset is no longer available.');
+    if (!asset) unavailable(notices.selectedAssetNoLongerAvailable);
     if (asset.blocked) forbidden(asset.blocked);
-    if (asset.relistAt) unavailable(`Relisting opens at ${asset.relistAt}.`);
+    if (asset.relistAt) unavailable(notices.reopensAt(asset.relistAt));
     if (input.kind === 'planet' && input.confirmedName !== asset.name) {
-      unavailable('Type the exact world name before listing it.');
+      unavailable(notices.typeExactWorldNameListing);
     }
-    if (input.bond !== asset.bond) unavailable('The census appraisal has changed. Check the new bond.');
+    if (input.bond !== asset.bond) unavailable(notices.censusBondChanged);
     await moveStock(c, port.id, { fuel_cells: -asset.bond }, nowMs);
     const { bond, blocked: _blocked, relistAt: _relist, ...lot } = asset;
     if (lot.kind === 'item') {
@@ -90,7 +92,7 @@ export function createSale(pool: pg.Pool, seller: string, input: CreateSale, now
         'DELETE FROM available_planet_items WHERE id=$1 AND body_id=$2 AND warehouse_id=$3',
         [lot.id, port.id, lot.warehouseId],
       );
-      if (!rowCount) unavailable('That object has left the display.');
+      if (!rowCount) unavailable(notices.objectLeftDisplay);
     } else if (lot.kind === 'ship') {
       await releaseSaleCrew(c, lot.id, seller, nowMs);
       lot.crew = 0;
@@ -99,7 +101,7 @@ export function createSale(pool: pg.Pool, seller: string, input: CreateSale, now
         'UPDATE npcs SET owner_id=NULL WHERE id=$1 AND owner_id=$2 AND bound_host_type IS NULL',
         [lot.id, seller],
       );
-      if (!rowCount) unavailable('This character has already taken a post.');
+      if (!rowCount) unavailable(notices.characterAlreadyTakenPost);
     }
     const ends = timed ? new Date(exchangeDeadline(nowMs, input.hours!, config.TIME_SCALE)) : null;
     const { rows: [listing] } = await c.query(
@@ -139,12 +141,12 @@ async function liveSale(c: pg.PoolClient, sale: Sale) {
   const { listing, port, market } = sale;
   if (port.owner_id !== listing.seller_id || !market || market.status !== 'active' ||
       market.level <= listing.slot_index || slotsOf(market)[listing.slot_index]) {
-    unavailable('This market can no longer settle the listing.');
+    unavailable(notices.marketNoLongerSettleListing);
   }
   if (['item','ship','unit'].includes(listing.asset_kind)) {
     const rooms = await activeWarehouses(c, port.id);
     if (!rooms.some((room) => room.id === listing.warehouse_id && room.public)) {
-      unavailable('The displayed lot is no longer available.');
+      unavailable(notices.displayedLotNoLongerAvailable);
     }
   }
   await assertOffSiege(c, port.id);
@@ -203,10 +205,10 @@ async function returnListing(
 export function withdrawSale(pool: pg.Pool, seller: string, listingId: string, nowMs = Date.now()) {
   return exchangeTransaction(pool, async (c) => {
     const sale = await lockSale(c, listingId);
-    if (!sale || sale.listing.seller_id !== seller) missing('No active listing in your name.');
+    if (!sale || sale.listing.seller_id !== seller) missing(notices.noActiveListingName);
     const { listing } = sale;
-    if (listing.ends_at && ms(listing.ends_at) <= nowMs) unavailable('This sale is closing.');
-    if ((await readBids(c, listingId)).length) unavailable('A sealed bid has committed this sale.');
+    if (listing.ends_at && ms(listing.ends_at) <= nowMs) unavailable(notices.saleClosing);
+    if ((await readBids(c, listingId)).length) unavailable(notices.sealedBidCommittedSale);
     await returnListing(c, listing, 'withdrawn', 'Withdrawn by the seller.', nowMs);
     return { ok: true };
   });
@@ -268,14 +270,14 @@ export async function voidExchangeBuilding(c: pg.PoolClient, buildingId: string,
 /** Compare named fields, since JSONB can reorder object keys between listing and settlement. */
 async function transferWorld(c: pg.PoolClient, sale: Sale, buyer: string, nowMs: number) {
   const { listing, world } = sale;
-  if (!world || world.owner_id !== listing.seller_id) unavailable('The world has changed hands.');
+  if (!world || world.owner_id !== listing.seller_id) unavailable(notices.worldChangedHands);
   await settleClimate(c, world.id, nowMs);
   const actual = await worldLot(c, world, listing.seller_id, nowMs, true);
   const expected: ExchangeLot = listing.lot;
   const fields = ['tiles', 'deposits', 'governors', 'temporary', 'allowed', 'denied', 'permanentAllowed'] as const;
   if (world.name !== expected.name || fields.some((key) =>
     JSON.stringify(actual.planet?.[key]) !== JSON.stringify(expected.planet?.[key]))) {
-    unavailable('The disclosed governance or survey has changed.');
+    unavailable(notices.disclosedGovernanceOrSurveyChanged);
   }
   // The purchased listing has already closed, so it cannot be refunded by this pass.
   await voidExchangeAtPlanet(c, world.id, nowMs, { nextOwner: buyer });
@@ -314,14 +316,14 @@ async function settle(
 ) {
   const { listing, port } = sale;
   const lot: ExchangeLot = listing.lot;
-  if (buyer === listing.seller_id) forbidden('You cannot buy your own property.');
+  if (buyer === listing.seller_id) forbidden(notices.cannotBuyOwnProperty);
   await liveSale(c, sale);
   await recordExchange(c, buyer, listing.seller_id, priceT, 0, nowMs);
   const { rowCount } = await c.query(
     `UPDATE exchange_listings SET status='sold',closed_at=$2,winner_id=$3,paid_t=$4
        WHERE id=$1 AND status='open'`, [listing.id, new Date(nowMs), buyer, priceT],
   );
-  if (!rowCount) unavailable('The sale has already closed.');
+  if (!rowCount) unavailable(notices.saleAlreadyClosed);
   switch (lot.kind) {
     case 'item':
       await grantExchangeClaim(c, port.id, buyer, { itemKey: lot.key, itemId: lot.id }, 'purchase', nowMs);
@@ -331,7 +333,7 @@ async function settle(
         `UPDATE npcs SET owner_id=$2 WHERE id=$1 AND owner_id IS NULL AND bound_host_type IS NULL
            AND (account_bound_until IS NULL OR account_bound_until <= $3)`, [lot.id, buyer, new Date(nowMs)],
       );
-      if (!assigned) unavailable('Character custody has changed.');
+      if (!assigned) unavailable(notices.characterCustodyChanged);
       break;
     }
     case 'ship':
@@ -354,15 +356,15 @@ export function buyOrBid(
   clock?: number,
 ) {
   return exchangeTransaction(pool, async (c) => {
-    if (!validExchangeQuantity(input.amountT)) unavailable('Choose a valid price.');
+    if (!validExchangeQuantity(input.amountT)) unavailable(notices.chooseValidPrice);
     const sale = await lockSale(c, input.listingId);
-    if (!sale) missing('This sale has already closed.');
+    if (!sale) missing(notices.saleAlreadyClosedHere);
     const { listing } = sale;
-    if (listing.seller_id === buyer) forbidden('You cannot buy your own property.');
+    if (listing.seller_id === buyer) forbidden(notices.cannotBuyOwnProperty);
     const auction = !!listing.ends_at;
-    if (auction !== (input.action === 'bid')) unavailable('Check the type of sale.');
+    if (auction !== (input.action === 'bid')) unavailable(notices.checkTypeSale);
     if (auction ? input.amountT < Number(listing.reserve_t) : input.amountT !== Number(listing.reserve_t)) {
-      unavailable('Check the current asking price.');
+      unavailable(notices.checkCurrentAskingPrice);
     }
     await liveSale(c, sale);
     const ship = await lockShip(c, listing.body_id, buyer, input.shipId);
@@ -372,9 +374,9 @@ export function buyOrBid(
       [listing.id, buyer],
     );
     const nowMs=clock??Date.now();
-    if (auction && ms(listing.ends_at) <= nowMs) unavailable('The bidding period has ended.');
+    if (auction && ms(listing.ends_at) <= nowMs) unavailable(notices.biddingPeriodEnded);
     const extra = input.amountT - Number(previous?.max_t ?? 0);
-    if (extra <= 0) unavailable('A new maximum must exceed your current bid.');
+    if (extra <= 0) unavailable(notices.newMaximumExceedCurrentBid);
     changeCargo(ship, listing.resource, -extra);
     await writeHold(c, ship);
     if (auction) {

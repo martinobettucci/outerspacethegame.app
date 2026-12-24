@@ -1,4 +1,6 @@
+/** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
+import { notices } from '../messages/catalogue.js';
 import { requireLiveCrew,refreshOrbit } from './lifeSupport.js';
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–9 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 import { assertShipFree, assertOffSiege } from './combatRules.js';
@@ -428,13 +430,13 @@ export async function setConversion(
   const nowMs = opts.nowMs ?? Date.now();
   const timeScale = Math.max(opts.timeScale ?? 1, 1e-9);
   const def = conversionOf(input.itemKey);
-  if (!def) throw new CommandError('not_found', 'Unknown active accessory.');
+  if (!def) throw new CommandError('not_found', notices.unknownActiveAccessory);
   if (!isValidRunPct(input.runPct)) {
-    throw new CommandError('not_available', 'Set the throttle from 0% to 100% in steps of 5%.');
+    throw new CommandError('not_available', notices.setThrottle0100Steps);
   }
   const direction = input.direction ?? 'forward';
   if (direction === 'reverse' && (def.mode !== 'continuous' || !def.reversible)) {
-    throw new CommandError('not_available', 'This accessory cannot run in reverse.');
+    throw new CommandError('not_available', notices.accessoryCannotRunReverse);
   }
   const client = await pool.connect();
   try {
@@ -444,14 +446,14 @@ export async function setConversion(
       [shipId],
     );
     const ship: Row | undefined = rows[0];
-    if (!ship) throw new CommandError('not_found', 'Ship not found.');
+    if (!ship) throw new CommandError('not_found', notices.shipNotFound);
     if (ship.owner_id !== playerId) {
-      throw new CommandError('forbidden', 'You do not command this ship.');
+      throw new CommandError('forbidden', notices.doNotCommandShip);
     }
     requireLiveCrew(ship,nowMs);
     await assertShipFree(client, shipId);
     if (ship.follow_ship_id && input.runPct > 0 && def.mode==='batch' && (def.scanSnapshotTier || def.kedge)) {
-      throw new CommandError('not_available','Leave the carrier before using a position-dependent module.');
+      throw new CommandError('not_available',notices.leaveCarrierUsingPositionDependent);
     }
     await assertShipUnlisted(client, shipId);
     if (ship.docked_body_id) await assertOffSiege(client, ship.docked_body_id);
@@ -459,7 +461,7 @@ export async function setConversion(
       ? ship.accessories
       : [];
     if (!accessories.includes(input.itemKey)) {
-      throw new CommandError('not_available', 'This accessory is not installed.');
+      throw new CommandError('not_available', notices.accessoryNotInstalled);
     }
     await settleConversion(client, ship, input.itemKey, nowMs, timeScale);
     const conversions = { ...((ship.conversions ?? {}) as Record<string, ConversionState>) };
@@ -473,7 +475,7 @@ export async function setConversion(
           if (input.itemKey.endsWith(ENHANCED_SUFFIX)) {
             throw new CommandError(
               'not_available',
-              'The autopilot keeps the crew in stasis until the timer ends.',
+              notices.autopilotKeepsCrewStasisUntil,
             );
           }
           if (!state.waking) {
@@ -505,13 +507,13 @@ export async function setConversion(
         }
       } else {
         if (state?.processEndsAtMs && state.processEndsAtMs > nowMs) {
-          throw new CommandError('not_available', 'A process is already running. Wait for it to finish.');
+          throw new CommandError('not_available', notices.processAlreadyRunningWaitFinish);
         }
         // BATCH : coque À L'ARRÊT (jamais en transit).
         if (ship.status === 'transit') {
           throw new CommandError(
             'not_available',
-            'Stop, hover or dock before starting a batch.',
+            notices.stopHoverOrDockStarting,
           );
         }
         // W9e — paramètres et gardes des batch SPÉCIAUX.
@@ -526,7 +528,7 @@ export async function setConversion(
           ) {
             throw new CommandError(
               'not_available',
-              `Set the charge time to ${def.charge.minHours}–${def.charge.maxHours} game hours.`,
+              notices.chargeRange(def.charge.minHours, def.charge.maxHours),
             );
           }
           processHours = h;
@@ -538,7 +540,7 @@ export async function setConversion(
           if (!Number.isFinite(h) || h < 1 || h > def.stasis.maxHours) {
             throw new CommandError(
               'not_available',
-              `Set the stasis duration to 1–${def.stasis.maxHours} game hours.`,
+              notices.stasisRange(def.stasis.maxHours),
             );
           }
           processHours = h;
@@ -547,7 +549,7 @@ export async function setConversion(
           if (ship.status === 'docked') {
             throw new CommandError(
               'not_available',
-              'Undock before using the winch.',
+              notices.undockUsingWinch,
             );
           }
           const tgt = input.target;
@@ -556,7 +558,7 @@ export async function setConversion(
             !Number.isFinite(tgt.x) ||
             !Number.isFinite(tgt.y)
           ) {
-            throw new CommandError('not_available', 'Enter target coordinates for the winch.');
+            throw new CommandError('not_available', notices.enterTargetCoordinatesWinch);
           }
           extra.targetX = tgt.x;
           extra.targetY = tgt.y;
@@ -579,7 +581,7 @@ export async function setConversion(
             [playerId, Number(ship.x), Number(ship.y), scanPc],
           );
           if (!nearest[0]) {
-            throw new CommandError('not_available', 'Move within scan range of a planet you do not own.');
+            throw new CommandError('not_available', notices.moveWithinScanRangePlanet);
           }
           extra.targetBodyId = nearest[0].id;
         }
@@ -589,7 +591,7 @@ export async function setConversion(
           if ((cargo[res] ?? 0) + 1e-9 < (tons as number)) {
             throw new CommandError(
               'insufficient_resources',
-              `Not enough ${res} in the hold (${Number(cargo[res] ?? 0).toFixed(1)}/${tons} T).`,
+              notices.reserveShort(res, Number(cargo[res] ?? 0).toFixed(1), tons),
             );
           }
         }

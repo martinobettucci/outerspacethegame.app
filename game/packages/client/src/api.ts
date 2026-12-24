@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O6-27 | docs/BACKLOG.md §P2 “Fungible storage” and “Efficiency engine” | docs/DESIGN_GUIDE.md §3.3b/§3.4 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §5/§8/§14.3 | docs/MANUAL_PLAN.md §5/§6 */
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
 /** @spec docs/BACKLOG.md#O2-23 | docs/FLIGHT.md §19.2 | docs/DESIGN_GUIDE.md §8.6 | docs/GAME_BOOK.md §14 | docs/DESIGN_SYSTEM_APP.md §14.45 | docs/MANUAL_PLAN.md §10.23 */
@@ -39,11 +40,8 @@ import type {
   TechNodeKey,
 } from '@atg/shared';
 
-export interface ApiError {
-  status: number;
-  error: string;
-  message?: string;
-}
+import { languageHeader, readProblem, replyLanguage, type BridgeProblem } from './i18n/problems';
+export type ApiError = BridgeProblem;
 
 import { orderCue, sound } from './audio/effects';
 
@@ -53,12 +51,19 @@ export async function call<T>(
   body?: unknown,
   viewer?:string,
 ): Promise<T> {
-  const res = await fetch(`/api${path}`, {
+  const write = method !== 'GET';
+  const unavailable = () => readProblem(0, {error:'unavailable'}, null, replyLanguage(), write);
+  let res: Response;
+  try {
+    res = await fetch(`/api${path}`, {
     method,
     credentials: 'include',
-    headers: {...(body?{'content-type':'application/json'}:{}),...(viewer?{'x-atg-viewer':viewer}:{})},
+    headers: {...languageHeader(),...(body?{'content-type':'application/json'}:{}),...(viewer?{'x-atg-viewer':viewer}:{})},
     body: body ? JSON.stringify(body) : undefined,
-  });
+    });
+  } catch {
+    throw unavailable();
+  }
   if (!res.ok) {
     let payload: { error?: string; message?: string } = {};
     try {
@@ -66,16 +71,17 @@ export async function call<T>(
     } catch {
       /* réponse sans corps */
     }
-    const err: ApiError = {
-      status: res.status,
-      error: payload.error ?? `http_${res.status}`,
-      message: payload.message,
-    };
+    const err = readProblem(res.status, payload, res.headers?.get?.('Content-Language'), replyLanguage(), write);
     const cue = method !== 'GET' && orderCue(path,false);
     if (cue) sound(cue);
     throw err;
   }
-  const value = (await res.json()) as T;
+  let value: T;
+  try {
+    value = (await res.json()) as T;
+  } catch {
+    throw unavailable();
+  }
   const cue = method !== 'GET' && orderCue(path,true);
   if (cue) { sound(cue); acknowledge(path,body); }
   return value;

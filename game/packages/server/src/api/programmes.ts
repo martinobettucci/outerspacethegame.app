@@ -1,4 +1,6 @@
+/** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–8.1 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/SCHEMA.md §078/078.1 */
+import {localizedMessage, validation} from './problem.js';
 import type { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
 import type pg from 'pg';
 import { amendFlight, fleetProgrammes, signFlight } from '../services/flightProgrammes.js';
@@ -22,7 +24,7 @@ export function registerFlightProgrammes(
     if (!hull.success || !plan.success)
       return reply
         .status(400)
-        .send({ error: 'invalid_input', message: 'Review the route, quantities and conditions.' });
+        .send({ error: 'invalid_input', message: localizedMessage(reply,validation.course) });
     return wrap(reply, async () => ({
       programme: await signFlight(pool, player.id, hull.data.id, plan.data),
     }));
@@ -32,7 +34,7 @@ export function registerFlightProgrammes(
     const hull = stationParam.safeParse(req.params),
       op = programmeControl.safeParse(req.body);
     if (!hull.success || !op.success)
-      return reply.status(400).send({ error: 'invalid_input', message: 'Check the current order.' });
+      return reply.status(400).send({ error: 'invalid_input', message: localizedMessage(reply,validation.programme) });
     return wrap(reply, async () => ({
       programme: await amendFlight(pool, player.id, hull.data.id, op.data),
     }));

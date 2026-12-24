@@ -1,5 +1,7 @@
+/** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/DESIGN_GUIDE.md §6/§9.2/§10 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6/§14 | docs/MANUAL_PLAN.md §6 */
+import {problemText} from '../i18n/problems';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { type CombatOrder, type CombatReport } from '@atg/shared';
 import { api, call, type ApiError } from '../api';
@@ -19,8 +21,9 @@ export interface Controls {
   confirm: (request: PendingOrder) => void;
 }
 
-function refusal(error: unknown, copy:typeof english.copy) {
+function refusal(error: unknown, copy:typeof english.copy,write=false) {
   const err = error as ApiError;
+  if (err?.language || write && !err?.status) return problemText(error,copy===english.copy?'en':'fr',write);
   if (!err?.status) return copy.unavailable;
   if (err.error === 'insufficient_resources') return copy.needStock;
   if (err.error === 'mask_denied') return copy.noPolitics;
@@ -102,7 +105,7 @@ export function useDefenseOrders() {
       else await call('POST', '/combat/orders', order);
       setNotice({ message: success[order.action], refused: false });
     } catch (error) {
-      setNotice({ message: refusal(error, copy), refused: true });
+      setNotice({ message: refusal(error, copy, true), refused: true });
     } finally {
       inFlight.current = false;
       setBusy(false);

@@ -1,4 +1,6 @@
+/** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/DESIGN_GUIDE.md §6/§9/§10 | docs/DAT.md §4 | docs/MANUAL_PLAN.md §6 */
+import {localizedMessage, validation} from './problem.js';
 import {
   ALL_UNIT_KEYS, COMBAT_POSTURES, COMBAT_PRIORITIES, type CombatOrder, type UnitKey,
 } from '@atg/shared';
@@ -37,7 +39,7 @@ const orderSchema: z.ZodType<CombatOrder> = z.discriminatedUnion('action', [
 ]);
 
 function invalid(reply: FastifyReply) {
-  return reply.status(400).send({ error: 'invalid_input', message: 'Choose a current asset and a valid order.' });
+  return reply.status(400).send({ error: 'invalid_input', message: localizedMessage(reply,validation.combat) });
 }
 
 /** Read the rights and their projections in a single snapshot. A world

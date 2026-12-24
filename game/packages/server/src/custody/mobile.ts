@@ -1,4 +1,6 @@
+/** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
+import { notices } from '../messages/catalogue.js';
 import type { PoolClient } from 'pg';
 import type { ConversionState } from '../services/conversions.js';
 import {
@@ -243,7 +245,7 @@ export async function admitMobile(
 ) {
   const [candidate] = await inspectMobile(c, actor, host, at, pick);
   if (!candidate || candidate.blocked)
-    unavailable('Select an available private reserve and review outstanding orders.');
+    unavailable(notices.selectAvailablePrivateReserveReview);
   await assertMovable(c, pick.kind, pick.id);
   return candidate.label;
 }
@@ -260,7 +262,7 @@ export async function restoreMobile(
 ) {
   const [row] = await inspectMobile(c, actor, host, at, pick);
   if (!row || (row.blocked && !['yard', 'full', 'displayed'].includes(row.blocked)))
-    unavailable('The original reserve is no longer available.');
+    unavailable(notices.originalReserveNoLongerAvailable);
   if (actor === recipient) return;
   if (pick.kind === 'npc') {
     const res = await c.query(
@@ -268,7 +270,7 @@ export async function restoreMobile(
   AND bound_host_type IS NULL AND bound_host_id IS NULL AND (account_bound_until IS NULL OR account_bound_until<=$4)`,
       [pick.id, actor, recipient, new Date(at)],
     );
-    if (res.rowCount !== 1) unavailable('The personnel record changed.');
+    if (res.rowCount !== 1) unavailable(notices.personnelRecordChanged);
   } else {
     await transferStoredVehicle(c, host, pick.kind, pick.id, actor, recipient, at);
   }

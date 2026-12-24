@@ -1,4 +1,6 @@
+/** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
+import { notices } from '../messages/catalogue.js';
 import { requireWorldService } from '../custody/worldAccess.js'
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §2–4/§9 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §3 | docs/DESIGN_GUIDE.md §3.3b/§4.1/§6/§15 | docs/MANUAL_PLAN.md §5. */
@@ -25,11 +27,11 @@ export function grantChart(
     await lockSovereigns(client, [actor]);
     await requireContact(client, actor, guestId);
     if (await isExcluded(client, bodyId, guestId)) {
-      throw new CommandError('forbidden', 'A ban or active hostilities prevent this grant.');
+      throw new CommandError('forbidden', notices.banOrActiveHostilitiesPrevent);
     }
     const { maxShares, shares } = await signalBudget(client, actor);
     if (shares >= maxShares) {
-      throw new CommandError('not_available', 'No grant slots left. Revoke a share or expand a diplomatic district.');
+      throw new CommandError('not_available', notices.noGrantSlotsLeftRevoke);
     }
     let telescopeId: string | null = null;
     if (kind === 'telescope') {
@@ -38,14 +40,14 @@ export function grantChart(
         [bodyId],
       );
       telescopeId = instrument.rows[0]?.id;
-      if (!telescopeId) throw new CommandError('not_available', 'This world has no active telescope.');
+      if (!telescopeId) throw new CommandError('not_available', notices.worldNoActiveTelescope);
     }
     const { rows } = await client.query(
       `INSERT INTO planet_shares(giver_id,guest_id,body_id,kind,telescope_id)
        VALUES ($1,$2,$3,$4,$5) ON CONFLICT DO NOTHING RETURNING id`,
       [actor, guestId, bodyId, kind, telescopeId],
     );
-    if (!rows[0]) throw new CommandError('not_available', 'You already share this source with them.');
+    if (!rows[0]) throw new CommandError('not_available', notices.alreadyShareSourceThem);
     return { id: String(rows[0].id) };
   });
 }
@@ -54,7 +56,7 @@ export async function revokeChart(db: Db, actor: string, id: string) {
   const { rowCount } = await db.query(
     'DELETE FROM planet_shares WHERE id=$1 AND $2 IN (giver_id,guest_id)', [id, actor],
   );
-  if (!rowCount) throw new CommandError('forbidden', 'Only participants can end this grant.');
+  if (!rowCount) throw new CommandError('forbidden', notices.participantsEndGrant);
 }
 
 export interface ScanTerms {
@@ -72,18 +74,18 @@ export function offerReport(
     await requireContact(client, actor, guestId);
     if (terms) {
       if (!validReportPrice(terms.tons) || !ALL_RESOURCE_IDS.includes(terms.resource)) {
-        throw new CommandError('not_available', 'Choose a cargo resource and a positive amount with up to six decimals.');
+        throw new CommandError('not_available', notices.chooseCargoResourcePositiveAmount);
       }
       await requireWorld(client, actor, terms.portId);
       await requireWorldService(client,terms.portId,'newMarket',true);
       if (await isExcluded(client, terms.portId, guestId)) {
-        throw new CommandError('forbidden', 'This contact is barred from the payment world.');
+        throw new CommandError('forbidden', notices.contactBarredPaymentWorld);
       }
     }
     const now = Date.now();
     const report = await bodyIntel(client, actor, targetId, now, { ownSourcesOnly: true });
     if (report.tier !== INTEL_TIER_DEEP_SIGHT) {
-      throw new CommandError('forbidden', 'A report requires your own deep sight.');
+      throw new CommandError('forbidden', notices.reportRequiresOwnDeepSight);
     }
     const { rows } = await client.query(
       `INSERT INTO scan_reports(giver_id,guest_id,target_name,port_id,report,resource,tons,status,settled_at)
@@ -106,7 +108,7 @@ export function settleReport(
       [reportId, actor],
     );
     const portId = offers[0]?.port_id;
-    if (!portId) throw new CommandError('forbidden', 'No active offer for this contact.');
+    if (!portId) throw new CommandError('forbidden', notices.noActiveOfferContact);
     if (action === 'buy') {
       await requireWorld(client, offers[0]!.giver_id, portId);
       await assertOffSiege(client, portId);
@@ -115,9 +117,9 @@ export function settleReport(
       "SELECT * FROM scan_reports WHERE id=$1 AND status='offered' FOR UPDATE", [reportId],
     );
     const offer = rows[0];
-    if (!offer) throw new CommandError('not_available', 'This report is no longer for sale.');
+    if (!offer) throw new CommandError('not_available', notices.reportNoLongerSale);
     if (actor !== (action === 'withdraw' ? offer.giver_id : offer.guest_id)) {
-      throw new CommandError('forbidden', 'This offer belongs to the other party.');
+      throw new CommandError('forbidden', notices.offerBelongsOtherParty);
     }
     if (action !== 'buy') {
       await client.query('UPDATE scan_reports SET status=$2,settled_at=now() WHERE id=$1',
@@ -125,17 +127,17 @@ export function settleReport(
       return;
     }
     if (!shipId) {
-      throw new CommandError('forbidden', 'Select your own ship docked at the payment world.');
+      throw new CommandError('forbidden', notices.selectOwnShipDockedPayment);
     }
     const { rows: ships } = await client.query(
       `SELECT id,cargo FROM ships WHERE id=$1 AND owner_id=$2 AND docked_body_id=$3
           AND status='docked' AND hull_category IN ('cargo','civil') FOR UPDATE`,
       [shipId, actor, portId],
     );
-    if (!ships[0]) throw new CommandError('forbidden', 'A local Cargo or Civil hull must make the payment.');
+    if (!ships[0]) throw new CommandError('forbidden', notices.localCargoOrCivilHull);
     await lockSovereigns(client,[offer.giver_id,actor]);
     if(!await canUseTrade(client,portId,actor)) {
-      throw new CommandError('forbidden','Trade access to this payment world has been withdrawn.');
+      throw new CommandError('forbidden',notices.tradeAccessPaymentWorldBeen);
     }
     await assertShipFree(client, shipId);
     await assertShipUnlisted(client, shipId);
@@ -143,10 +145,10 @@ export function settleReport(
     const resource = offer.resource as ResourceId;
     const tons = Number(offer.tons);
     const held = Number(cargo[resource] ?? 0);
-    if (held < tons) throw new CommandError('insufficient_resources', 'The selected hold cannot meet this price.');
+    if (held < tons) throw new CommandError('insufficient_resources', notices.selectedHoldCannotMeetPrice);
     const now = Date.now();
     const snap = await loadProductionSnapshot(client, portId, now, { forUpdate: true });
-    if (!snap || snap.ownerId !== offer.giver_id) throw new CommandError('forbidden', 'The payment port has changed hands.');
+    if (!snap || snap.ownerId !== offer.giver_id) throw new CommandError('forbidden', notices.paymentPortChangedHands);
     await recordTradeTransfer(client, actor, offer.giver_id, tons, now);
     await recordTradeTransfer(client, offer.giver_id, actor, 0, now);
     if (held === tons) delete cargo[resource];

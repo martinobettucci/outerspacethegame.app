@@ -1,5 +1,7 @@
+/** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
+import { notices } from '../messages/catalogue.js';
 import { requireWorldService } from '../custody/worldAccess.js'
 /** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
 /** @spec docs/BACKLOG.md#O6-14 | docs/POP_V2_PLAN.md §BD.1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 k | docs/BALANCE_LOG.md Round 14 | docs/DESIGN_SYSTEM_APP.md §14.26 | docs/MANUAL_PLAN.md §10.4 */
@@ -47,14 +49,14 @@ async function lockDockedOwnedWorld(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
 ): Promise<Record<string, any>> {
   if (ship.status !== 'docked' || !ship.docked_body_id) {
-    throw new CommandError('not_available', 'Dock the ship before transferring settlers.');
+    throw new CommandError('not_available', notices.dockShipTransferringSettlers);
   }
   const { rows } = await client.query(
     `SELECT * FROM bodies WHERE id = $1 FOR UPDATE`,
     [ship.docked_body_id],
   );
   if (!rows[0] || rows[0].owner_id !== playerId) {
-    throw new CommandError('forbidden', 'You do not own this world.');
+    throw new CommandError('forbidden', notices.doNotOwnWorld);
   }
   await requireWorldService(client,ship.docked_body_id,'staff',true);
   return rows[0];
@@ -84,10 +86,10 @@ export async function transferSettlers(
       (count) => !Number.isFinite(count) || !Number.isInteger(count) || count < 0,
     )
   ) {
-    throw new CommandError('not_available', 'Enter zero or more settlers in each age group. Use whole numbers.');
+    throw new CommandError('not_available', notices.enterZeroOrMoreSettlers);
   }
   const count = settlerManifestTotal(manifest);
-  if (count <= 0) throw new CommandError('not_available', 'Select at least one settler to transfer.');
+  if (count <= 0) throw new CommandError('not_available', notices.selectLeastOneSettlerTransfer);
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
@@ -96,7 +98,7 @@ export async function transferSettlers(
     if (ship.hull_category !== 'civil') {
       throw new CommandError(
         'not_available',
-        'Only Civil ships can carry settlers.',
+        notices.civilShipsCarrySettlers,
       );
     }
     const world = await lockDockedOwnedWorld(client, playerId, ship);
@@ -108,13 +110,13 @@ export async function transferSettlers(
     if (!port[0]) {
       throw new CommandError(
         'not_available',
-        'You need an active spaceport here to transfer settlers.',
+        notices.needActiveSpaceportHereTransfer,
       );
     }
 
     // Matérialise la population à l'instant t (pop_daily la fait vivre).
     const snap = await recomputePlanetRates(client, world.id, nowMs);
-    if (!snap) throw new CommandError('not_found', 'Planet not found.');
+    if (!snap) throw new CommandError('not_found', notices.planetNotFound);
 
     if (input.direction === 'embark') {
       const hull =
@@ -123,13 +125,13 @@ export async function transferSettlers(
       if (ship.settlers + count > pax) {
         throw new CommandError(
           'not_available',
-          `Too many settlers for the available seats (${ship.settlers + count}/${pax}). Take fewer aboard.`,
+          notices.notEnoughSeats(ship.settlers + count, pax),
         );
       }
       if (ship.settlers > 0 && ship.settlers_origin_body_id !== world.id) {
         throw new CommandError(
           'not_available',
-          'Settlers from another world are aboard. Have them disembark first.',
+          notices.settlersAnotherWorldAreAboard,
         );
       }
       if (
@@ -139,7 +141,7 @@ export async function transferSettlers(
       ) {
         throw new CommandError(
           'not_available',
-          'Too few residents in at least one age group. Check the manifest.',
+          notices.tooFewResidentsLeastOne,
         );
       }
       const remainingPyramid = {
@@ -151,9 +153,9 @@ export async function transferSettlers(
         remainingPyramid.children + remainingPyramid.actives + remainingPyramid.seniors;
       const leaving=!hasResidents(remaining)
       if(leaving ? input.abandon!==world.id : input.abandon!==undefined)
-        throw new CommandError('not_available','Review the population and confirm whether to abandon this world.')
+        throw new CommandError('not_available',notices.reviewPopulationConfirmWhetherAbandon)
       if(leaving && await hasHold(client,world.id))
-        throw new CommandError('not_available','Resolve all custody receipts on this planet before leaving.');
+        throw new CommandError('not_available',notices.resolveAllCustodyReceiptsPlanet);
       const counters = normalizeDemographicCounters(snap.demoCounters);
       counters.exodus.children += manifest.children;
       counters.exodus.actives += manifest.actives;
@@ -218,7 +220,7 @@ export async function transferSettlers(
       ) {
         throw new CommandError(
           'not_available',
-          'Too few settlers aboard in one or more age groups. Check the manifest.',
+          notices.tooFewSettlersAboardOne,
         );
       }
       // Débordement de popCap permis : la cloche (§3.4) punit, pas nous.
@@ -287,37 +289,37 @@ export async function colonizeShip(
     const ship = await lockStationedShip(client, playerId, shipId);
     await requirePortMovement(client, ship, nowMs);
     if (ship.status !== 'hovering' || !ship.hover_body_id) {
-      throw new CommandError('not_available', 'Hover over the world you want to colonize.');
+      throw new CommandError('not_available', notices.hoverOverWorldWantColonize);
     }
     if (!canSettleWithHull({ category: ship.hull_category, size: ship.hull_size })) {
-      throw new CommandError('not_available', 'Use a Civil M or L ship to found a colony.');
+      throw new CommandError('not_available', notices.useCivilMOrL);
     }
     if (!hullCarriesColonizer(ship.item_cargo)) {
       throw new CommandError(
         'not_available',
-        'Load a colonizer into the hold at a spaceport. Your first one is free.',
+        notices.loadColonizerIntoHoldSpaceport,
       );
     }
     if (ship.settlers < COLONY_MIN_SETTLERS) {
       throw new CommandError(
         'not_available',
-        `A colony needs at least ${COLONY_MIN_SETTLERS} settlers. You have ${ship.settlers} aboard.`,
+        notices.colonyManifestShort(COLONY_MIN_SETTLERS, ship.settlers),
       );
     }
     if ((await client.query('SELECT FROM bourse_parcels WHERE ship_id=$1', [ship.id])).rowCount) {
-      throw new CommandError('not_available', 'Deliver the sealed freight before founding a colony.');
+      throw new CommandError('not_available', notices.deliverSealedFreightFoundingColony);
     }
     if (!validExpedition(ship)) {
-      throw new CommandError('not_available', 'Check the number of seats and age groups before founding a colony.');
+      throw new CommandError('not_available', notices.checkNumberSeatsAgeGroups);
     }
     if (!await expeditionCrew(client, ship)) {
-      throw new CommandError('not_available', 'Assign a full crew before founding a colony.');
+      throw new CommandError('not_available', notices.assignFullCrewFoundingColony);
     }
     const { rows: attached } = await client.query(
       'SELECT 1 FROM ships WHERE transfer_target_id = $1 LIMIT 1', [ship.id],
     );
     if (ship.transfer_target_id || attached.length || ship.claiming_target_id || ship.harvesting_star_id) {
-      throw new CommandError('not_available', 'Finish the current operation before founding a colony.');
+      throw new CommandError('not_available', notices.finishCurrentOperationFoundingColony);
     }
     await assertOffSiege(client, ship.hover_body_id);
     const { rows: bodies } = await client.query(
@@ -325,9 +327,9 @@ export async function colonizeShip(
       [ship.hover_body_id],
     );
     const body = bodies[0];
-    if (!body) throw new CommandError('not_found', 'World not found.');
+    if (!body) throw new CommandError('not_found', notices.worldNotFound);
     if (!(await canSettleStarter(client, body.id, playerId, nowMs))) {
-      throw new CommandError('forbidden', 'Only the founding account can resettle this protected world.');
+      throw new CommandError('forbidden', notices.foundingAccountResettleProtectedWorld);
     }
     const eligible = canColonizeBody({
       bodyType: body.body_type,
@@ -342,10 +344,10 @@ export async function colonizeShip(
       throw new CommandError(
         unbuildable ? 'unbuildable' : 'not_available',
         eligible.reason === 'annihilated'
-          ? 'This world was annihilated and can never be settled again.'
+          ? notices.worldWasAnnihilatedNeverBe
           : eligible.reason === 'poison_unbuildable'
-            ? 'Poison worlds cannot support a colony.'
-          : 'Choose an unclaimed planet to colonize.',
+            ? notices.poisonWorldsCannotSupportColony
+          : notices.chooseUnclaimedPlanetColonize,
       );
     }
     const { rows: pending } = await client.query(
@@ -355,7 +357,7 @@ export async function colonizeShip(
       [body.id],
     );
     if (pending[0]) {
-      throw new CommandError('not_available', 'A colony is already being established here.');
+      throw new CommandError('not_available', notices.colonyAlreadyBeingEstablishedHere);
     }
     const completesAt = new Date(
       nowMs + (COLONY_ESTABLISH_HOURS * 3600 * 1000) / timeScale,

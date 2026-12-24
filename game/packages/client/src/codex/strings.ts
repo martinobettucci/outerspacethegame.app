@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3-2 | O3.2d | docs/BOURSE.md §§1–6, 9 | docs/BROADCAST.md §7 | docs/DESIGN_SYSTEM_APP.md §§8, 14.21 | docs/MANUAL_PLAN.md §§2, 5 */
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3-2 | docs/AUDIO_PLAN.md §3/8–10 | docs/BROADCAST.md §5/7 | docs/BOURSE.md §5/9 | docs/ASSET_PIPELINE.md §10.4/10.7 | docs/MANUAL_PLAN.md §10/10.1 */
@@ -322,8 +323,9 @@ export const codexEn = {
   },
 
   audio: {
+    orders: 'A refusal tells you why the order stopped. Correct the cause and review the terms again. If the reply is lost, the order may already have gone through. Check the latest stock, fleet positions or receipts before sending it again.',
     access:
-      'Open Bridge settings with the switches icon in the top bar or press I. Change the bridge language here or in First watch. The choice follows your commander on this device. The same setting changes your instruments, including the stock list, port, defense console, diplomacy controls, television and Codex. It does not rename commanders or worlds. Some service messages still use English.',
+      'Open Bridge settings with the switches icon in the top bar or press I. Change the bridge language here or in First watch. The choice follows your commander on this device. The same setting changes your instruments, including the stock list, port, defense console, diplomacy controls, television and Codex. It does not rename commanders or worlds. Order refusals follow your bridge language. Older logs can keep their original wording.',
     visibility:
       'Use Display to try higher contrast, a stronger focus outline or larger text on the instruments. The pressure gauge is a sample. Choose Reduce to stop decorative animation. Follow system honours your device’s reduced motion setting. Time, stores and orders keep advancing.',
     escape:

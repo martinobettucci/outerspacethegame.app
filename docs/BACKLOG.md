@@ -234,7 +234,7 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O6-28"></a>
 - [~] O6.28 · Remote verification on demand. DAT §14.29. Written and parsed. It has not run on GitHub yet: a manual start needs the file on the default branch, or a pull request.
 <a id="O6-29"></a>
-- [x] O6.29 · Server messages in the language of the interface. Every refusal shown to the player is in English and says what to do. DESIGN_SYSTEM_APP.
+- [x] O6.29 · Server messages in the language of the interface. English by default. O1.40–41 add French by explicit choice and keep the reason for correction. DESIGN_SYSTEM_APP §§14.54–55.
 <a id="O6-30"></a>
 - [~] O6.30 · Exact famine clocks. Start at stock-out, no early extinction, relief at once, no false *Stable*. DESIGN_GUIDE §3.2-v2 i, GAME_BOOK §10, MANUAL_PLAN §10.4. Database proof at ×1 and ×3600. The played rescue is missing.
 
@@ -251,7 +251,7 @@ and W/R rows remain the inventory for individual mechanics.
 - [x] O6.33 · Census evidence isolated by snapshot identity. OVERHAUL §O6.33, DESIGN_GUIDE §11.5 and DAT §14.
 
 <a id="O1-41"></a>
-- [~] O1.41 · Operational refusals in the bridge language. O1.40, DAT §14.33, DESIGN_SYSTEM_APP §14.55, MANUAL_PLAN §10.33 and OVERHAUL §O1.41.
+- [x] O1.41 · Operational refusals in the bridge language. O1.40, DAT §14.33, DESIGN_SYSTEM_APP §14.55, MANUAL_PLAN §10.33 and OVERHAUL §O1.41.
 
 <a id="O6-34"></a>
 - [~] O6.34 · Show durations in game time and real time. Reserve the global rate for development operators. DESIGN_GUIDE §1, OVERHAUL §O6.34, DESIGN_SYSTEM_APP §14.56, MANUAL_PLAN §10.34, DAT §2.7.

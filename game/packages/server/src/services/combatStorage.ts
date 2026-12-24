@@ -1,4 +1,6 @@
+/** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
+import { notices } from '../messages/catalogue.js';
 import { requireWorldService } from '../custody/worldAccess.js'
 /** @spec docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §4 | docs/DESIGN_GUIDE.md §6/§10.1 | docs/MANUAL_PLAN.md §6 */
@@ -117,12 +119,12 @@ export async function moveUnitFreight(
        AND hull_category IN ('cargo','civil','combat') FOR UPDATE`, [shipId, playerId, bodyId],
   );
   const ship = ships[0];
-  if (!ship || !bodies[0]) throw new CommandError('not_found', 'Dock a carrier with cargo space here.');
+  if (!ship || !bodies[0]) throw new CommandError('not_found', notices.dockCarrierCargoSpaceHere);
   const { rows } = await c.query(
     'SELECT * FROM ground_units WHERE id=$1 AND owner_id=$2 FOR UPDATE', [unitId, playerId],
   );
   const unit = rows[0];
-  if (!unit) throw new CommandError('not_found', 'That vehicle is no longer yours.');
+  if (!unit) throw new CommandError('not_found', notices.vehicleNoLongerYours);
   await assertOffSiege(c, bodyId);
   // A paid vehicle already belongs to its visitor. Loading that exact
   // property is an exit. Unloading would create a new local obligation.
@@ -134,14 +136,14 @@ export async function moveUnitFreight(
   await assertUnitUnlisted(c, unitId);
   if (direction === 'load') {
     if (unit.body_id !== bodyId || !['stored','escrow'].includes(unit.status)) {
-      throw new CommandError('not_available', 'Only a reserve or a unit awaiting collection here can embark.');
+      throw new CommandError('not_available', notices.reserveOrUnitAwaitingCollection);
     }
     // The carrier is actually docked and both it and this unlisted unit
     // belong to the same player. This covers purchases and collection
     // after eviction. A revoked guest cannot deliver new reserves.
     const { containers, used } = holdBalance(ship);
     if (used + VEHICLE_CARGO_CONTAINERS[unit.size as VehicleSize] > containers) {
-      throw new CommandError('not_available', 'This carrier has too few empty containers for that vehicle.');
+      throw new CommandError('not_available', notices.carrierTooFewEmptyContainers);
     }
     await c.query(
       `UPDATE ground_units SET status='cargo',ship_id=$2,body_id=NULL,warehouse_id=NULL,
@@ -149,14 +151,14 @@ export async function moveUnitFreight(
     );
   } else {
     if (unit.status !== 'cargo' || unit.ship_id !== shipId) {
-      throw new CommandError('not_available', 'That vehicle is not aboard this carrier.');
+      throw new CommandError('not_available', notices.vehicleNotAboardCarrier);
     }
     const privileges = await visitorRule(c, bodyId, playerId);
     if (!privileges.owner && !privileges.garrison && !privileges.parking) {
-      throw new CommandError('forbidden', 'This world does not accept your reserves.');
+      throw new CommandError('forbidden', notices.worldDoesNotAcceptReserves);
     }
     const place = await freeGroundPosition(c, bodyId, unit.size, privileges.owner);
-    if (!place) throw new CommandError('not_available', 'There is no matching storage space here.');
+    if (!place) throw new CommandError('not_available', notices.noMatchingStorageSpaceHere);
     await c.query(
       `UPDATE ground_units SET status='stored',ship_id=NULL,body_id=$2,warehouse_id=$3 WHERE id=$1`,
       [unitId, bodyId, place.id],

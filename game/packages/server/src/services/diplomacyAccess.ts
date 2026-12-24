@@ -1,5 +1,7 @@
+/** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
+import { notices } from '../messages/catalogue.js';
 import { stored } from '../observatory/clocks.js';
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §2–4/§9 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §3–§5 | docs/DESIGN_GUIDE.md §4.1/§6/§8.6/§9.4. */
@@ -73,7 +75,7 @@ export async function visitorRules(db: Db, bodyId: string, ids: string[]) {
 
 export async function visitorRule(db: Db, bodyId: string, playerId: string) {
   const rule = (await visitorRules(db, bodyId, [playerId])).get(playerId);
-  if (!rule) throw new CommandError('not_found', 'No known port here.');
+  if (!rule) throw new CommandError('not_found', notices.noKnownPortHere);
   return rule;
 }
 
@@ -189,7 +191,7 @@ export async function respondHostility(
   pool: pg.Pool, playerId: string, peerId: string, action: 'war' | 'propose' | 'accept' | 'refuse',
 ) {
   return diplomaticCommand(pool, async (client) => {
-    if (peerId === playerId) throw new CommandError('not_available', 'Choose another Sovereign.');
+    if (peerId === playerId) throw new CommandError('not_available', notices.chooseAnotherSovereign);
     await lockSovereigns(client, [playerId, peerId]);
     const { rows } = await client.query(
       `SELECT * FROM hostilities WHERE player_a=LEAST($1::uuid,$2::uuid)
@@ -198,14 +200,14 @@ export async function respondHostility(
     const war = rows[0];
     if (action === 'war') {
       await requireContact(client, playerId, peerId);
-      if (war) throw new CommandError('not_available', 'These worlds are already at war.');
+      if (war) throw new CommandError('not_available', notices.theseWorldsAreAlreadyWar);
       await declareHostility(client, playerId, peerId);
       return;
     }
-    if (!war) throw new CommandError('not_available', 'No active hostilities.');
+    if (!war) throw new CommandError('not_available', notices.noActiveHostilities);
     if (action === 'accept') {
       if (war.truce_by !== peerId) {
-        throw new CommandError('forbidden', 'Only the other party can accept an offered truce.');
+        throw new CommandError('forbidden', notices.otherPartyAcceptOfferedTruce);
       }
       await client.query('DELETE FROM hostilities WHERE player_a=$1 AND player_b=$2',
         [war.player_a, war.player_b]);
@@ -213,7 +215,7 @@ export async function respondHostility(
       return;
     }
     if ((action === 'propose') === !!war.truce_by) {
-      throw new CommandError('not_available', 'The truce proposal has changed. Check its current status.');
+      throw new CommandError('not_available', notices.truceProposalChangedCheckCurrent);
     }
     await client.query('UPDATE hostilities SET truce_by=$3 WHERE player_a=$1 AND player_b=$2',
       [war.player_a, war.player_b, action === 'propose' ? playerId : null]);
@@ -250,7 +252,7 @@ export async function accessDossier(db: Db, playerId: string, bodyId: string): P
     [bodyId, playerId],
   );
   const world = rows[0];
-  if (!world) throw new CommandError('forbidden', 'Only the owner can inspect port policy.');
+  if (!world) throw new CommandError('forbidden', notices.ownerInspectPortPolicy);
   const known = await knownVisitors(db, bodyId, playerId);
   const rules = await visitorRules(db, bodyId, known.map((p) => p.id));
   const { rows: facilities } = await db.query(
@@ -297,9 +299,9 @@ export async function configureAccess(
     if (order.kind === 'permit') {
       const { guestId, settings: { ally, banned, combat } } = order;
       if (playerId === guestId || !(await knownVisitors(client, bodyId, playerId)).some((p) => p.id === guestId)) {
-        throw new CommandError('forbidden', 'Select a contact or a known visitor.');
+        throw new CommandError('forbidden', notices.selectContactOrKnownVisitor);
       }
-      if (banned && (ally || combat)) throw new CommandError('not_available', 'Clear grants before banning a visitor.');
+      if (banned && (ally || combat)) throw new CommandError('not_available', notices.clearGrantsBanningVisitor);
       await client.query(
         `INSERT INTO planet_permits(body_id,guest_id,ally,banned,combat) VALUES ($1,$2,$3,$4,$5)
            ON CONFLICT (body_id,guest_id) DO UPDATE SET ally=excluded.ally,
@@ -311,7 +313,7 @@ export async function configureAccess(
     }
     if (order.kind === 'facilities') {
       const { garrison, parking, repairs } = order.settings;
-      if (!WORKSHOP_MODES.includes(repairs)) throw new CommandError('not_available', 'Choose a workshop policy.');
+      if (!WORKSHOP_MODES.includes(repairs)) throw new CommandError('not_available', notices.chooseWorkshopPolicy);
       await client.query(
         `INSERT INTO planet_facilities(body_id,parking,garrison,repairs) VALUES ($1,$2,$3,$4)
            ON CONFLICT (body_id) DO UPDATE SET parking=excluded.parking,
@@ -328,7 +330,7 @@ export async function configureAccess(
            AND status='active' FOR UPDATE`,
         [order.id, playerId, bodyId],
       );
-      if (!state.rowCount) throw new CommandError('forbidden', 'Only the route owner can change a gate.');
+      if (!state.rowCount) throw new CommandError('forbidden', notices.routeOwnerChangeGate);
       const ids = order.private ? [...new Set(order.allowed)] : [];
       if (ids.length) {
         const { rows } = await client.query(
@@ -336,7 +338,7 @@ export async function configureAccess(
              (player_a=$1 AND player_b=ANY($2::uuid[])) OR
              (player_b=$1 AND player_a=ANY($2::uuid[]))`, [playerId, ids],
         );
-        if (rows[0]?.n !== ids.length) throw new CommandError('forbidden', 'Gate passes require established contact.');
+        if (rows[0]?.n !== ids.length) throw new CommandError('forbidden', notices.gatePassesRequireEstablishedContact);
         const { rows: previous } = await client.query(
           'SELECT guest_id FROM gate_permits WHERE gate_id=$1', [order.id],
         );
@@ -344,7 +346,7 @@ export async function configureAccess(
         if (ids.some((id) => !former.has(id))) {
           const quota = await signalBudget(client, playerId);
           if (quota.shares - former.size + ids.length > quota.maxShares) {
-            throw new CommandError('not_available', 'Free a standing grant slot for each new private pass.');
+            throw new CommandError('not_available', notices.freeSlotPerPrivatePass);
           }
         }
       }
@@ -358,7 +360,7 @@ export async function configureAccess(
       `SELECT level,config FROM buildings WHERE id=$1 AND body_id=$2 AND key=$3 AND status='active' FOR UPDATE`,
       [order.id, bodyId, key],
     );
-    if (!rows[0]) throw new CommandError('forbidden', 'Select an active facility on this world.');
+    if (!rows[0]) throw new CommandError('forbidden', notices.selectActiveFacilityWorld);
     if (order.kind === 'port') {
       const own = order.selfReserved ?? Number(rows[0].config?.reservedForSelf ?? 0);
       const dwell = order.dwellHours ?? Number(rows[0].config?.dwellHours ?? DOCK_DWELL_HOURS_DEFAULT);
@@ -366,7 +368,7 @@ export async function configureAccess(
           dwell < DOCK_DWELL_HOURS_MIN || dwell > DOCK_DWELL_HOURS_MAX ||
           ![own, order.allyReserved].every((n) => Number.isInteger(n) && n >= 0 && n <= DOCK_RESERVED_SELF_MAX) ||
           own + order.allyReserved > 2 * rows[0].level) {
-        throw new CommandError('not_available', 'Choose a valid landing rule and reserve only unclaimed docks.');
+        throw new CommandError('not_available', notices.chooseValidLandingRuleReserve);
       }
     }
     const update = order.kind === 'port'

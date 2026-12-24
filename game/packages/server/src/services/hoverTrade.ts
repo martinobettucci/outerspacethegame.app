@@ -1,4 +1,7 @@
+/** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
+import { pair } from '../messages/facts.js';
+import { notices } from '../messages/catalogue.js';
 import { worldMode } from '../custody/worldAccess.js'
 /** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–7 | docs/SCHEMA.md §078 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/DESIGN_SYSTEM_APP.md §14.30/14.33 | docs/MANUAL_PLAN.md §10.8/10.11 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
@@ -26,14 +29,14 @@ export function setAutoTrade(
 ): Promise<void> {
   return exchangeTransaction(pool, async (c) => {
     const invalid = validateAutoTradeRules(rules);
-    if (invalid) unavailable(invalid);
-    if (rules.some((r) => !isExchangeResource(r.resource))) unavailable('Choose a known resource.');
+    if (invalid) unavailable(pair(invalid, validateAutoTradeRules(rules, 'fr')!));
+    if (rules.some((r) => !isExchangeResource(r.resource))) unavailable(notices.chooseKnownResource);
     const { rows: [ship] } = await c.query('SELECT * FROM ships WHERE id=$1 FOR UPDATE', [shipId]);
-    if (!ship) missing('Unknown ship.');
-    if (ship.owner_id !== player) forbidden('You do not command this ship.');
+    if (!ship) missing(notices.unknownShip);
+    if (ship.owner_id !== player) forbidden(notices.doNotCommandShip);
     await assertShipUnlisted(c, ship.id);
     if (rules.length && (await c.query('SELECT 1 FROM ship_programmes WHERE ship_id=$1',[ship.id])).rowCount)
-      unavailable('Stop this flight programme before arming another automatic buyer.');
+      unavailable(notices.stopFlightProgrammeArmingAnother);
     await c.query('UPDATE ships SET auto_trade=$2 WHERE id=$1', [ship.id, JSON.stringify(rules)]);
     await scheduleAutoTradeCheck(c, { ...ship, auto_trade: rules }, Date.now());
   });

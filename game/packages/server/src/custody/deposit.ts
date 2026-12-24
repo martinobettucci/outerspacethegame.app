@@ -1,4 +1,6 @@
+/** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
+import { notices } from '../messages/catalogue.js';
 import { admitWorld, inspectWorld, worldTimetable } from './worldAccess.js';
 import { parkWorld, wakeWorld } from './planetTime.js';
 /** @spec docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
@@ -51,7 +53,7 @@ async function issuer(c: Conn, actor: string) {
  WHERE p.id=$1 AND o.singleton`,
     [actor],
   );
-  if (!owner) missing('No such local archive.');
+  if (!owner) missing(notices.noLocalArchive);
   return { universe: owner.universe, eligibleMs: +owner.created_at + minimum };
 }
 function displayName(key: string) {
@@ -105,7 +107,7 @@ export function custodyInventory(pool: Pool, actor: string, id: string, at?: num
         "SELECT name,population,awaiting_founders,size,quality,climate,x,y,is_starter,config->>'artificial' AS artificial FROM bodies WHERE id=$1 AND owner_id=$2 AND body_type='planet'",
         [id, actor],
       );
-      if (!b) missing('Select one of your worlds.');
+      if (!b) missing(notices.selectOwnedWorld);
       const now = at ?? Date.now();
       const stock = await physical(c, id);
       const reserves = await inspectMobile(c, actor, id, now);
@@ -255,7 +257,7 @@ async function guard<T>(pool: Pool, clock: Clock, body: (c: Conn, at: number) =>
       ),
     };
     const { failed } = await processDueEvents(pool, handlers, { nowMs: at });
-    if (failed) unavailable('The local timeline is catching up. Review the receipt again.');
+    if (failed) unavailable(notices.localTimelineCatchingUpReview);
   }
   try {
     return await exchangeTransaction(pool, async (c) => {
@@ -263,12 +265,12 @@ async function guard<T>(pool: Pool, clock: Clock, body: (c: Conn, at: number) =>
       // operation a receipt lock while waiting for the clock.
       await c.query('SELECT pg_advisory_xact_lock(727002)');
       if ((await c.query(due, [horizon])).rowCount)
-        unavailable('Another event is pending. Review the receipt again.');
+        unavailable(notices.anotherEventPendingReviewReceipt);
       return body(c, at);
     });
   } catch (e) {
     if (e instanceof ReceiptError)
-      unavailable('The receipt has changed. Check the physical storage again.');
+      unavailable(notices.receiptChangedCheckPhysicalStorage);
     throw e;
   }
 }
@@ -290,12 +292,12 @@ export function packSubject(pool: Pool, actor: string, input: OrderSubjectBody, 
         r.hostId !== input.hostId ||
         r.kind !== input.kind
       )
-        unavailable('This request already has different terms.');
+        unavailable(notices.requestAlreadyDifferentTerms);
       return acknowledgment(r);
     }
-    if (input.kind === 'world' && input.subjectId !== input.hostId) unavailable('Select a single planet.');
+    if (input.kind === 'world' && input.subjectId !== input.hostId) unavailable(notices.selectSinglePlanet);
     if (input.kind === 'npc') {
-      if (input.hostId !== actor) forbidden('Use your own personal reserve.');
+      if (input.hostId !== actor) forbidden(notices.useOwnPersonalReserve);
     } else {
       const world = await ownWorld(c, input.hostId, actor, 'newCustody');
       await assertOffSiege(c, input.hostId);
@@ -305,7 +307,7 @@ export function packSubject(pool: Pool, actor: string, input: OrderSubjectBody, 
         world.config?.annihilated ||
         (await listed(c, input.hostId))
       )
-        unavailable('Use a settled, controlled world outside an active sale.');
+        unavailable(notices.useSettledControlledWorldOutside);
     }
     let label: string;
     if (input.kind === 'world') {
@@ -315,10 +317,10 @@ export function packSubject(pool: Pool, actor: string, input: OrderSubjectBody, 
     } else {
       const [p] = await physical(c, input.hostId, input.subjectId);
       if (!p || !GEAR[p.item_key] || p.public || articleType(p.item_key) !== input.kind)
-        unavailable('Use a private article on this world.');
+        unavailable(notices.usePrivateArticleWorld);
       label = displayName(p.item_key);
     }
-    if (time < account.eligibleMs) forbidden('Your account is still too young to store a holding.');
+    if (time < account.eligibleMs) forbidden(notices.accountStillTooYoungStore);
     const { receipt: r, created } = await newReceipt(c, {
       ...input,
       ownerId: actor,
@@ -399,7 +401,7 @@ export async function finishPacking(c: Conn, event: GameEvent) {
 export function releaseSubject(pool: Pool, actor: string, input: ReleaseSubjectBody, clock: Clock = {}) {
   return guard(pool, clock, async (c, now) => {
     const t = await target(c, input.receiptId, actor);
-    if (!t) missing('This receipt is not available.');
+    if (!t) missing(notices.receiptNotAvailable);
     const { r, world } = t;
     const recipient = input.recipientId ?? actor;
     if (r.phase === 'released' && input.revision === r.revision - 1 && r.recipientId === recipient)
@@ -412,15 +414,15 @@ export function releaseSubject(pool: Pool, actor: string, input: ReleaseSubjectB
       r.revision !== input.revision ||
       r.unlockMs === null
     )
-      unavailable('Review the current receipt.');
+      unavailable(notices.reviewCurrentReceipt);
     if (r.kind === 'world') {
-      if (recipient !== actor) forbidden('A world may only be restarted by its controller.');
+      if (recipient !== actor) forbidden(notices.worldMayBeRestartedBy);
       await assertOffSiege(c, r.hostId);
       return acknowledgment(await wakeWorld(c, r, now));
     }
     if (r.kind !== 'npc') await assertOffSiege(c, r.hostId);
     if (recipient !== actor) {
-      if (now < r.unlockMs) forbidden('Only the original owner may release this reserve for now.');
+      if (now < r.unlockMs) forbidden(notices.originalOwnerMayReleaseReserve);
       const docked = await c.query(
         r.kind === 'npc'
           ? `SELECT 1 FROM ships s JOIN bodies w ON w.id=s.docked_body_id WHERE w.owner_id=$1 AND s.owner_id=$2
@@ -430,7 +432,7 @@ export function releaseSubject(pool: Pool, actor: string, input: ReleaseSubjectB
           : "SELECT 1 FROM ships WHERE docked_body_id=$1 AND owner_id=$2 AND status='docked' ORDER BY id LIMIT 1 FOR UPDATE SKIP LOCKED",
         [r.hostId, recipient],
       );
-      if (!docked.rowCount) unavailable('The selected recipient needs an available ship docked here.');
+      if (!docked.rowCount) unavailable(notices.selectedRecipientNeedsAvailableShip);
     }
     if (mobileKind(r.kind)) {
       await restoreMobile(c, actor, r.hostId, now, { kind: r.kind, id: r.subjectId }, recipient);
@@ -439,7 +441,7 @@ export function releaseSubject(pool: Pool, actor: string, input: ReleaseSubjectB
       );
     }
     const [p] = await physical(c, r.hostId, r.subjectId);
-    if (!p) unavailable('The physical article is no longer here.');
+    if (!p) unavailable(notices.physicalArticleNoLongerHere);
     const decision = custodyGoods.decideGroundReturn({
       actor,
       recipient,
@@ -465,13 +467,13 @@ export function releaseSubject(pool: Pool, actor: string, input: ReleaseSubjectB
       },
       roster: [...new Set([actor, recipient])].map((id) => ({ id, exists: true, disabled: false })),
     });
-    if (decision.outcome === 'refused') unavailable('The article cannot be released under these terms.');
+    if (decision.outcome === 'refused') unavailable(notices.articleCannotBeReleasedUnder);
     if (decision.outcome === 'transferred') {
       const removed = await c.query('DELETE FROM planet_items WHERE id=$1 AND body_id=$2', [
         p.id,
         r.hostId,
       ]);
-      if (removed.rowCount !== 1) unavailable('This article is missing.');
+      if (removed.rowCount !== 1) unavailable(notices.articleMissing);
       await grantExchangeClaim(
         c,
         r.hostId,

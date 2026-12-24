@@ -1,4 +1,6 @@
+/** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
+import { notices, type Description } from '../messages/catalogue.js';
 import type pg from 'pg';
 import { randomUUID } from 'node:crypto';
 import {
@@ -31,7 +33,7 @@ function capacity(s: ShipRow) {
     vehicleContainers: Number(s.vehicle_containers ?? 0),
   });
 }
-function unavailable(message: string): never {
+function unavailable(message: string | Description): never {
   throw new CommandError('not_available', message);
 }
 /** Lock the current world first, just like gate passage and departure.
@@ -63,12 +65,12 @@ async function controlled(c: Db, player: string, shipId: string) {
   const {
     rows: [s],
   } = await c.query('SELECT * FROM ships WHERE id=$1 AND owner_id=$2 FOR UPDATE', [shipId, player]);
-  if (!s) throw new CommandError('not_found', 'No such vessel in this fleet.');
+  if (!s) throw new CommandError('not_found', notices.noVesselFleet);
   return s;
 }
 async function inspect(c: Db, s: ShipRow, world: string, at: number) {
   if (s.status !== 'hovering' || s.hover_body_id !== world || s.follow_ship_id || s.docked_body_id)
-    unavailable('Hold position in orbit above a poison world.');
+    unavailable(notices.holdPositionOrbitAbovePoison);
   if (
     !s.harvest_rig ||
     s.claiming_target_id ||
@@ -76,13 +78,13 @@ async function inspect(c: Db, s: ShipRow, world: string, at: number) {
     s.transfer_target_id ||
     s.morphing_shield
   )
-    unavailable('Fit a free harvest rig and finish other work first.');
+    unavailable(notices.fitFreeHarvestRigFinish);
   await requirePortMovement(c, { ...s, nox_work: null }, at);
   await requireCrewForFlight(c, s);
   requireFlightStores(s, at);
-  if (evalShipFuelTotal(s, at) <= 1e-9) unavailable('The tank cannot hold the ship on station.');
+  if (evalShipFuelTotal(s, at) <= 1e-9) unavailable(notices.tankCannotHoldShipStation);
   if ((await c.query('SELECT 1 FROM ship_programmes WHERE ship_id=$1', [s.id])).rowCount)
-    unavailable('End automatic orders before lowering the winch.');
+    unavailable(notices.endAutomaticOrdersLoweringWinch);
   const {
     rows: [body],
   } = await c.query(
@@ -91,14 +93,14 @@ async function inspect(c: Db, s: ShipRow, world: string, at: number) {
     [world, s.x, s.y],
   );
   if (!body || (await isExcluded(c, world, s.owner_id)))
-    unavailable('No accessible poison seam is in reach.');
+    unavailable(notices.noAccessiblePoisonSeamReach);
   const {
     rows: [deposit],
   } = await c.query('SELECT amount_t FROM deposits WHERE body_id=$1 AND resource=$2 FOR UPDATE', [
     world,
     NOX_MATERIAL,
   ]);
-  if (!deposit || Number(deposit.amount_t) <= 1e-9) unavailable('This Nox seam is exhausted.');
+  if (!deposit || Number(deposit.amount_t) <= 1e-9) unavailable(notices.noxSeamExhausted);
   return { room: capacity(s), stock: Number(deposit.amount_t) };
 }
 export function publicWork(work?: Order | null): NoxWork | null {
@@ -132,9 +134,9 @@ export function startWinch(
   return exchangeTransaction(pool, async (c) => {
     const source = await station(c, id, player);
     const s = await controlled(c, player, id);
-    if (source !== world || source !== s.hover_body_id) unavailable('Check your position over the seam.');
+    if (source !== world || source !== s.hover_body_id) unavailable(notices.checkPositionOverSeam);
     const at = now ?? Date.now();
-    if (s.nox_work) unavailable('The winch is already out.');
+    if (s.nox_work) unavailable(notices.winchAlreadyOut);
     const { room } = await inspect(c, s, world, at);
     if (
       !Number.isFinite(target) ||
@@ -142,7 +144,7 @@ export function startWinch(
       target > room + 1e-9 ||
       Math.abs(target * 1000 - Math.round(target * 1000)) > 1e-7
     )
-      unavailable('Choose a mass in whole kilograms that fits in this hold.');
+      unavailable(notices.chooseMassWholeKilogramsFits);
     const work: Order = {
       id: randomUUID(),
       world,
@@ -161,8 +163,8 @@ export function stopWinch(pool: pg.Pool, player: string, id: string, run: string
     const s = await controlled(c, player, id),
       work = s.nox_work as Order | null;
     const at = now ?? Date.now();
-    if (!work || work.id !== run || work.owner !== player) unavailable('That pull is no longer active.');
-    if (at >= work.due) unavailable('A pull is settling. Check the hold before stopping the next one.');
+    if (!work || work.id !== run || work.owner !== player) unavailable(notices.pullNoLongerActive);
+    if (at >= work.due) unavailable(notices.pullSettlingCheckHoldStopping);
     await record(c, s, at, null);
     return { delivered: work.delivered };
   });

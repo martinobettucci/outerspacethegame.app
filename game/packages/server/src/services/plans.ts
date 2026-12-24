@@ -1,5 +1,7 @@
+/** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
 /** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
+import { notices } from '../messages/catalogue.js';
 import type pg from 'pg';
 import {
   GEAR,
@@ -27,7 +29,7 @@ export async function countedPlans(
 }
 function usableDesign(node: TechNodeKey): BuildingKey {
   if (!PLAN_DESIGNS.some((key) => key === node))
-    throw new CommandError('not_available', 'Select a design for an ordinary building.');
+    throw new CommandError('not_available', notices.selectDesignOrdinaryBuilding);
   return node as BuildingKey;
 }
 /** Called under the same world lock as fabrication or research. */
@@ -37,9 +39,9 @@ async function requireSettledSurface(c: pg.PoolClient, bodyId: string, design: B
       AND population>0 AND (config->>'annihilated') IS NULL AND climate <> 'poison'`,
     [bodyId],
   );
-  if (!rows[0]) throw new CommandError('not_available', 'This plan requires an inhabited surface.');
+  if (!rows[0]) throw new CommandError('not_available', notices.planRequiresInhabitedSurface);
   if (rows[0].config?.artificial && (design === 'mine' || design === 'crystal_extractor'))
-    throw new CommandError('not_available', 'This design requires natural ground.');
+    throw new CommandError('not_available', notices.designRequiresNaturalGround);
 }
 /** The source retains its knowledge, including when a political change suspends use. */
 export async function authorizePrint(c: pg.PoolClient, id: string, player: string, design: BuildingKey) {
@@ -48,10 +50,10 @@ export async function authorizePrint(c: pg.PoolClient, id: string, player: strin
     id,
     design,
   ]);
-  if (!rowCount) throw new CommandError('not_unlocked', 'Study this design here first.');
+  if (!rowCount) throw new CommandError('not_unlocked', notices.studyDesignHereFirst);
   const authority = await governingArchetypes(c, id, player);
   if (!effectiveMask(authority).has(design))
-    throw new CommandError('mask_denied', 'The local government does not allow this design.');
+    throw new CommandError('mask_denied', notices.localGovernmentDoesNotAllow);
 }
 
 export async function readPlan(c: pg.PoolClient, id: string, node: TechNodeKey, now: number) {
@@ -68,7 +70,7 @@ export async function readPlan(c: pg.PoolClient, id: string, node: TechNodeKey, 
     [id, key],
   );
   if (!rows[0])
-    throw new CommandError('insufficient_resources', 'Unload a copy of this plan on this world first.');
+    throw new CommandError('insufficient_resources', notices.unloadCopyPlanWorldFirst);
   await article(c, now, 'study:' + rows[0].id, 'destroyed', key, 1, 'research');
   await display(c, id, now);
 }

@@ -1,4 +1,6 @@
+/** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §12 | docs/DESIGN_GUIDE.md §8.1–8.4 | docs/OVERHAUL.md §O6.5 | docs/DAT.md §14 */
+import { notices } from '../messages/catalogue.js';
 import {
   insideServiceRange,
   reserveGauge,
@@ -22,11 +24,11 @@ import { CommandError } from './planets.js';
 /** Check under the ship lock, before any mutation or cancellation. */
 export function requireLiveCrew(ship: ShipRow, nowMs: number) {
   if (survivalOverdue(ship, nowMs)) {
-    throw new CommandError('not_available', 'Life support expired. Wait for the distress report.');
+    throw new CommandError('not_available', notices.lifeSupportExpiredWaitDistress);
   }
 }
 export function requireLiveProbe(ship: ShipRow, nowMs: number) {
-  if(spentProbe(ship,nowMs)) throw new CommandError('not_available','The probe has exhausted all reserves.');
+  if(spentProbe(ship,nowMs)) throw new CommandError('not_available',notices.probeExhaustedAllReserves);
 }
 
 export function requireFlightStores(ship: ShipRow, nowMs: number) {
@@ -35,7 +37,7 @@ export function requireFlightStores(ship: ShipRow, nowMs: number) {
   requireLiveCrew(ship, nowMs);
   const stores = evalShipSurvival(ship, nowMs);
   if (limitingReserve(stores).amount <= 0)
-    throw new CommandError('not_available', 'Replenish food, water and oxygen before independent flight.');
+    throw new CommandError('not_available', notices.replenishFoodWaterOxygenIndependent);
 }
 
 /** After a berth, stasis or service change, update the original host too. */
@@ -61,7 +63,7 @@ export async function requireSupplyLine(c: pg.PoolClient, ship: ShipRow, nowMs: 
     ship.follow_ship_id ||
     (await c.query('SELECT 1 FROM ships WHERE transfer_target_id=$1 LIMIT 1', [ship.id])).rowCount
   )
-    throw new CommandError('not_available', 'Stop the ship and release its lines before resupply.');
+    throw new CommandError('not_available', notices.stopShipReleaseLinesResupply);
   if (ship.hover_body_id) await assertOffSiege(c, ship.hover_body_id);
 }
 
@@ -82,13 +84,13 @@ export async function fillReserve(
     [ship.id],
   );
   const gauge = reserveGauge(projectReserves(ship, staff.crew, nowMs), resource);
-  if (!gauge) throw new CommandError('not_available', 'No compatible reservoir aboard.');
+  if (!gauge) throw new CommandError('not_available', notices.noCompatibleReservoirAboard);
   if (
     !validExchangeQuantity(amount) ||
     amount > gauge.room + 1e-12 ||
     gauge.amount + amount === gauge.amount
   )
-    throw new CommandError('not_available', 'This transfer does not fit the receiving tank.');
+    throw new CommandError('not_available', notices.transferDoesNotFitReceiving);
   const next = gauge.amount + amount;
   if (gauge.slot === 'fuel') {
     if (ship.status === 'stranded') {
@@ -120,7 +122,7 @@ export async function transferStores(
   nowMs = Date.now(),
 ) {
   if (!isExchangeResource(input.resource) || !validExchangeQuantity(input.tons))
-    throw new CommandError('not_available', 'Choose a cargo resource and a positive amount.');
+    throw new CommandError('not_available', notices.chooseCargoResourcePositiveAmountHere);
   const resource = input.resource;
   return exchangeTransaction(pool, async (c) => {
     const ids = [...new Set([fromId.toLowerCase(), input.shipId.toLowerCase()])].sort();
@@ -139,17 +141,17 @@ export async function transferStores(
     );
     const source = ships.find((s) => s.id === fromId.toLowerCase());
     const receiver = ships.find((s) => s.id === input.shipId.toLowerCase());
-    if (!source || !receiver) throw new CommandError('forbidden', 'Both vessels must belong to you.');
+    if (!source || !receiver) throw new CommandError('forbidden', notices.bothVesselsBelong);
     if (
       ships.some(
         (s) =>
           (s.docked_body_id || s.hover_body_id) && !berths.includes(s.docked_body_id ?? s.hover_body_id),
       )
     )
-      throw new CommandError('not_available', 'Berth changed. Recheck the two ships.');
+      throw new CommandError('not_available', notices.berthChangedRecheckTwoShips);
     if (source !== receiver) await requireSupplyLine(c, source, nowMs);
     if (!insideServiceRange(source, receiver))
-      throw new CommandError('not_available', 'Move the ships within one parsec.');
+      throw new CommandError('not_available', notices.moveShipsWithinOneParsec);
     changeCargo(source, resource, -input.tons);
     const delivered = await fillReserve(c, receiver, resource, input.tons, nowMs);
     await c.query('UPDATE ships SET cargo=$2 WHERE id=$1', [source.id, source.cargo]);

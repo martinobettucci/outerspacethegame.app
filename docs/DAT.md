@@ -1308,3 +1308,9 @@ any specific public code. The receiver already uses its own reason
 catalogue and delivery checks. Test competing languages, unknown input,
 unchanged English clients, amount parity, access failures and safe
 fallbacks. No request should automatically repeat a signature.
+
+A port can send its existing market and warehouse site numbers as
+zero-based tile indices, with the warehouse level already printed in
+the site name. Return them only for the same visible sites. The English
+name stays on the wire for older clients. The bridge localizes a site
+from the structured fields and keeps personal names literal.

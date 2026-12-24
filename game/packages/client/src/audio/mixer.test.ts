@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @verifies docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SoundLibrary } from './soundLibrary';
@@ -127,7 +128,14 @@ describe('Intent, not data fetching', () => {
         throw Error('broken');
       },
     });
-    await expect(call('POST', '/ships/k/move')).rejects.toThrow('broken');
+    // A malformed receipt is an indeterminate order. Keep the parser's
+    // diagnostic private and never acknowledge or replay the write.
+    await expect(call('POST', '/ships/k/move')).rejects.toMatchObject({
+      status: 0,
+      error: 'unavailable',
+      message: expect.stringMatching(/^Order unconfirmed\./),
+    });
+    expect(fetch).toHaveBeenCalledTimes(4);
     const orders = () => fire.mock.calls.map((x) => x[0]).filter((e) => e.type === 'atg-receipt');
     expect(orders()).toHaveLength(0);
     await call('POST', '/ships/k/move', { x: 300, y: -100 });

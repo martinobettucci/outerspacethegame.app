@@ -1,4 +1,6 @@
+/** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
+import { notices } from '../messages/catalogue.js';
 import { bargain } from '../observatory/business.js';
 /** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–6 | docs/SCHEMA.md §078 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/DESIGN_SYSTEM_APP.md §14.30/14.33 | docs/MANUAL_PLAN.md §10.8/10.11 */
 import { manualService } from './flightCustody.js';
@@ -48,21 +50,21 @@ function direct(
   order: Exclude<SwapRequest, { action: 'route' }>, paths: ExchangePath[], dailyMultiplier: number,
 ): ExchangeLeg {
   const path = paths.find((p) => p.marketId === order.marketId && p.pair.index === order.slotIndex);
-  if (!path) missing('No active market pair in this slot.');
+  if (!path) missing(notices.noActiveMarketPairSlot);
   const p = path.pair;
-  if (p.mode !== order.action) unavailable('Check whether this slot holds a fixed price or an AMM pool.');
-  if (!p.available) forbidden('This pair has a restricted customer list.');
+  if (p.mode !== order.action) unavailable(notices.checkWhetherSlotHoldsFixed);
+  if (!p.available) forbidden(notices.pairRestrictedCustomerList);
   const { daily, lifetime } = remainingInputs(p, dailyMultiplier);
   if (order.giveT > daily + 1e-9) {
-    unavailable(order.expected ? 'This order exceeds the remaining daily limit.' : 'This order exceeds the remaining daily limit for this slot.');
+    unavailable(order.expected ? notices.orderExceedsRemainingDailyLimit : notices.orderExceedsRemainingDailyLimitSlot);
   }
-  if (order.giveT > lifetime + 1e-9) unavailable('This order exceeds the lifetime limit.');
+  if (order.giveT > lifetime + 1e-9) unavailable(notices.orderExceedsLifetimeLimit);
   const give = order.action === 'amm' ? order.give : p.mode === 'fixed' ? p.give : '';
-  if (!isExchangeResource(give)) unavailable('Choose a valid input resource.');
+  if (!isExchangeResource(give)) unavailable(notices.chooseValidInputResource);
   const leg = quoteExchangeLeg(path, give, order.giveT, dailyMultiplier);
   if (!leg) {
-    if (p.mode === 'fixed' && p.stockT !== null && order.giveT * p.rate > p.stockT) insufficient('The market cannot cover that output.');
-    unavailable('This pair cannot settle that order.');
+    if (p.mode === 'fixed' && p.stockT !== null && order.giveT * p.rate > p.stockT) insufficient(notices.marketCannotCoverOutput);
+    unavailable(notices.pairCannotSettleOrder);
   }
   return leg;
 }
@@ -75,7 +77,7 @@ export async function deliverSwap(
 ) {
   const first = legs[0]!;
   const last = legs.at(-1)!;
-  if (!Number.isFinite(last.gotT) || last.gotT <= 1e-9) unavailable('Choose a larger order.');
+  if (!Number.isFinite(last.gotT) || last.gotT <= 1e-9) unavailable(notices.chooseLargerOrder);
   changeCargo(ship, first.give, -first.gaveT);
   if (delivery === 'cargo') changeCargo(ship, last.get, last.gotT);
   const delta: ResourceBundle = {};
@@ -84,7 +86,7 @@ export async function deliverSwap(
       const current = await lockSlot(c, { marketId: leg.marketId, bodyId: world.id, slotIndex: leg.pair.index });
       const slot = current.slot;
       if (!isAmmSlot(slot) || leg.pair.mode !== 'amm' || slot.pool.rx !== leg.pair.rx || slot.pool.ry !== leg.pair.ry) {
-        unavailable('The pool changed. Review the current reserves.');
+        unavailable(notices.poolChangedReviewCurrentReserves);
       }
       const { newRIn, newROut } = leg.pool;
       slot.pool.rx = slot.pool.x === leg.give ? newRIn : newROut;
@@ -112,7 +114,7 @@ export async function deliverSwap(
 
 async function marketAddress(c: pg.PoolClient, marketId: string): Promise<string> {
   const { rows: [market] } = await c.query("SELECT body_id FROM buildings WHERE id=$1 AND key='market'", [marketId]);
-  if (!market) missing('Unknown market.');
+  if (!market) missing(notices.unknownMarket);
   return market.body_id;
 }
 
@@ -123,27 +125,27 @@ export function executeSwap(
 }
 
 export async function swapOnClient(c: pg.PoolClient, player: string, input: SwapRequest, nowMs: number) {
-  if (!validExchangeQuantity(input.giveT)) unavailable('Choose a positive order size.');
+  if (!validExchangeQuantity(input.giveT)) unavailable(notices.choosePositiveOrderSize);
   const bodyId = input.action === 'route' ? input.bodyId : await marketAddress(c, input.marketId);
   const world = (await lockWorlds(c, [bodyId])).get(bodyId)!;
-  if (!world.owner_id) unavailable('This port is no longer occupied.');
+  if (!world.owner_id) unavailable(notices.portNoLongerOccupied);
   const { paths, dailyMultiplier } = await lockedPaths(c, world, player, nowMs);
   const ship = await lockShip(c, bodyId, player, input.shipId);
   await assertTradeAccess(c, bodyId, player);
   let legs: ExchangeLeg[];
   if (input.action === 'route') {
     if (!isExchangeResource(input.give) || !isExchangeResource(input.get) || input.give === input.get) {
-      unavailable('Choose two different resources.');
+      unavailable(notices.chooseTwoDifferentResources);
     }
     legs = bestExchangeRoute(paths, input.give, input.get, input.giveT, dailyMultiplier);
-    if (!legs.length) unavailable(input.expected ? 'No executable route at this port.' : 'No route can fill this order. Try a different pair or amount.');
+    if (!legs.length) unavailable(input.expected ? notices.noExecutableRoutePort : notices.noViableTradeRoute);
   } else {
     legs = [direct(input, paths, dailyMultiplier)];
   }
   const first = legs[0]!, last = legs.at(-1)!;
   if (input.expected && (input.expected.give !== first.give || input.expected.get !== last.get ||
       !Number.isFinite(input.expected.minimumT) || input.expected.minimumT > last.gotT)) {
-    unavailable('The price changed. Review the new quote before trading.');
+    unavailable(notices.priceChangedReviewNewQuote);
   }
   await deliverSwap(c, world, ship, legs, nowMs);
   return {

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §12 | docs/DESIGN_GUIDE.md §8.1–8.4 | docs/OVERHAUL.md §O6.5 | docs/DAT.md §14 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.2–§O6.5 | docs/DAT.md §14 | docs/GAME_BOOK.md §15/§22 | docs/DESIGN_GUIDE.md §1/§3.2/§10.4 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P3 “Star harvest & Starfall”; docs/GAME_BOOK.md §22; docs/DESIGN_GUIDE.md §8.8. */
@@ -14,6 +15,7 @@
  * Le stock d'étoile n'est JAMAIS exposé (canon : pas de jauge) — seul le
  * flare ≤ 5 % est visible sous scope.
  */
+import { notices } from '../messages/catalogue.js';
 import {
   harvestYieldPerDay,
   effectiveTankU,
@@ -41,9 +43,9 @@ async function lockOwnedShip(
     [shipId],
   );
   const ship = rows[0];
-  if (!ship) throw new CommandError('not_found', 'Ship not found.');
+  if (!ship) throw new CommandError('not_found', notices.shipNotFound);
   if (ship.owner_id !== playerId) {
-    throw new CommandError('forbidden', 'You do not command this ship.');
+    throw new CommandError('forbidden', notices.doNotCommandShip);
   }
   return ship;
 }
@@ -121,36 +123,36 @@ export async function startHarvest(
     await client.query('BEGIN');
     const ship = await lockOwnedShip(client, playerId, shipId);
     if (!ship.harvest_rig) {
-      throw new CommandError('not_available', 'Fit a harvest rig on this ship first.');
+      throw new CommandError('not_available', notices.fitHarvestRigShipFirst);
     }
     if (ship.status !== 'idle') {
       throw new CommandError(
         'not_available',
-        'Stop in open space to harvest starlight.',
+        notices.stopOpenSpaceHarvestStarlight,
       );
     }
     if(ship.follow_ship_id||ship.transfer_target_id||(
       await client.query('SELECT 1 FROM ships WHERE transfer_target_id=$1 LIMIT 1',[ship.id])
-    ).rowCount)throw new CommandError('not_available','Disconnect the fuel line first.');
+    ).rowCount)throw new CommandError('not_available',notices.disconnectFuelLineFirst);
     if (ship.harvesting_star_id) {
-      throw new CommandError('not_available', 'This ship is already harvesting starlight.');
+      throw new CommandError('not_available', notices.shipAlreadyHarvestingStarlight);
     }
     const { rows: stars } = await client.query(
       `SELECT * FROM bodies WHERE id = $1 AND body_type = 'star' FOR UPDATE`,
       [starId],
     );
     const star = stars[0];
-    if (!star) throw new CommandError('not_found', 'Star not found.');
+    if (!star) throw new CommandError('not_found', notices.starNotFound);
     const d = Math.hypot(ship.x - star.x, ship.y - star.y);
     const yieldPerDay = harvestYieldPerDay(d);
     if (yieldPerDay <= 0) {
-      throw new CommandError('not_available', 'The star is out of range. Move closer than 8 pc to harvest.');
+      throw new CommandError('not_available', notices.starOutRangeMoveCloser);
     }
     const { type, units } = evalShipFuel(ship, nowMs);
     if (star.star_fuel_type !== type) {
       throw new CommandError(
         'not_available',
-        `This tank takes ${type} fuel. The star supplies ${star.star_fuel_type} fuel.`,
+        notices.fuelMismatch(type, star.star_fuel_type),
       );
     }
     const netPerDay =
@@ -158,17 +160,17 @@ export async function startHarvest(
     if (netPerDay <= 0) {
       throw new CommandError(
         'not_available',
-        'The ship would burn all the fuel it collects. Move closer to the star.',
+        notices.shipWouldBurnAllFuel,
       );
     }
     const tankU = shipTankU(ship);
     if (units >= tankU - 1e-9) {
-      throw new CommandError('not_available', 'The fuel tank is already full.');
+      throw new CommandError('not_available', notices.fuelTankAlreadyFull);
     }
     if (evalStarFuel(star, nowMs) <= 0) {
       // Étoile à sec sans supernova encore tirée : rien à pomper (le bord
       // arrive) — refus neutre, JAMAIS de jauge (canon).
-      throw new CommandError('not_available', 'The rig is collecting no fuel here. Try another star.');
+      throw new CommandError('not_available', notices.rigCollectingNoFuelHere);
     }
     // Coque : taux NET positif + bord harvest_full au réservoir plein.
     await client.query(
@@ -223,7 +225,7 @@ export async function stopHarvest(
     await client.query('BEGIN');
     const ship = await lockOwnedShip(client, playerId, shipId);
     if (!ship.harvesting_star_id) {
-      throw new CommandError('not_available', 'This ship is not harvesting starlight.');
+      throw new CommandError('not_available', notices.shipNotHarvestingStarlight);
     }
     await releaseHarvest(client, ship, nowMs);
     await client.query('COMMIT');
@@ -274,7 +276,7 @@ export async function releaseHarvest(
   }
   if(star&&evalStarFuel(star,starMs)<=0&&Number(star.star_fuel_rate_u_per_day)<0){
     if(cause==='event')return;
-    throw new CommandError('not_available','Awaiting telemetry. The scoop cannot disengage.');
+    throw new CommandError('not_available',notices.awaitingTelemetryScoopCannotDisengage);
   }
   const available=evalShipFuel(ship,endMs).units;
   const bounded=Math.min(available,shipTankU(ship));
@@ -320,7 +322,7 @@ export async function setStarStockForTest(
       `SELECT * FROM bodies WHERE id = $1 AND body_type = 'star' FOR UPDATE`,
       [starId],
     );
-    if (!rows[0]) throw new CommandError('not_found', 'Star not found.');
+    if (!rows[0]) throw new CommandError('not_found', notices.starNotFound);
     await client.query(
       `UPDATE bodies SET star_fuel_stock = $2,
           star_fuel_as_of = to_timestamp($3 / 1000.0)

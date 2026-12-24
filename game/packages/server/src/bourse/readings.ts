@@ -1,7 +1,9 @@
+/** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O3-4 | docs/BOURSE.md §§2–5/10/11 | docs/DAT.md §14.31 | docs/SCHEMA.md §087 | docs/BALANCE_LOG.md Round 26 | docs/MANUAL_PLAN.md §10.30 */
 /** @spec docs/BACKLOG.md#O3-2f | docs/BOURSE.md §§5/12 | docs/DAT.md §14.31 | docs/DESIGN_SYSTEM_APP.md §14.52 | docs/ANIMATION.md §7 | docs/MANUAL_PLAN.md §10.30 */
 /** @spec docs/BACKLOG.md#O3-2e | docs/BOURSE.md §§1–13 | docs/SCHEMA.md §088 | docs/DAT.md §14.32 | docs/DESIGN_SYSTEM_APP.md §14.53 | docs/MANUAL_PLAN.md §10.31 */
 /** @spec docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
+import { notices } from '../messages/catalogue.js';
 import {
   bourseRules as rules, flightDrive, gateExitPoint, gateTollMult, isExchangeResource, ROLE_TO_ARCHETYPE, stargateExitOffset,
   type BourseBook, type BourseDesk, type BoursePlaceRow, type BourseQuoteRow, type BourseTrip,
@@ -206,9 +208,9 @@ export function readBook(
   return exchangeTransaction(pool, async (c) => {
     const now = Date.now();
     const world = await visibleWorld(c, player, body);
-    if (world.is_open == null && world.owner_id !== player) missing('Unknown exchange.');
+    if (world.is_open == null && world.owner_id !== player) missing(notices.unknownExchange);
     const pair = rules.boursePair(base, quote);
-    if (!pair || pair.base !== base) unavailable('Select a canonical pair.');
+    if (!pair || pair.base !== base) unavailable(notices.selectCanonicalPair);
     const dates = await datedBooks(c, [body], termDays, now);
     const maturityMs = dates.get(body) ?? null;
     const active = termDays === undefined || maturityMs !== null;
@@ -304,12 +306,12 @@ export function comparePlaces(
   return exchangeTransaction(pool, async (c) => {
     const now = Date.now();
     const pair = rules.boursePair(give, get);
-    if (!pair) unavailable('Choose two different exchange resources.');
+    if (!pair) unavailable(notices.chooseTwoDifferentExchangeResources);
     const ship = shipId && (await c.query(
       `SELECT * FROM ships WHERE id=$1 AND owner_id=$2 AND hull_category NOT IN ('personal','probe')
        AND status IN ('docked','hovering','idle','transit') AND follow_ship_id IS NULL`, [shipId, viewer],
     )).rows[0];
-    if (shipId && !ship) missing('No such vessel.');
+    if (shipId && !ship) missing(notices.noVessel);
     const worlds = new Map<string, Row>();
     for (const w of await known(c, viewer)) {
       if (w.is_open && w.governed && w.active && w.can_trade && !w.besieged) worlds.set(w.id, w);

@@ -1,6 +1,8 @@
+/** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
 /** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §4 | docs/DAT.md §14.9 | docs/DESIGN_SYSTEM_APP.md §14.24 | docs/MANUAL_PLAN.md §10.2 */
 /** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §1–3 | docs/GAME_BOOK.md §10/§18/§19.3 | docs/DESIGN_GUIDE.md §3.2/§5.1/§13 | docs/SCHEMA.md §076 | docs/DAT.md §14.8 | docs/DESIGN_SYSTEM_APP.md §14.23 | docs/MANUAL_PLAN.md §10.2 */
+import { notices } from '../messages/catalogue.js';
 import type pg from 'pg';
 import {
   blueprint,
@@ -87,13 +89,13 @@ export async function consumeModules(c: pg.PoolClient, world: string, count: num
   if (rowCount !== count)
     throw new CommandError(
       'insufficient_resources',
-      'Insufficient stored colonizers. Bring completed modules to this planet.',
+      notices.insufficientStoredColonizersBringCompleted,
     );
 }
 
 function demandBenefit(planet: { quality: Quality; config: unknown; terraformed_at: Date | null }) {
   if (manufactured(planet.config) || planet.terraformed_at || !improvedGrade(planet.quality)) {
-    throw new CommandError('not_available', 'This world cannot gain another quality grade.');
+    throw new CommandError('not_available', notices.worldCannotGainAnotherQuality);
   }
 }
 
@@ -123,7 +125,7 @@ export async function fund(
   };
   const next = reviewedPayment(project, proposal);
   if (proposal.node !== node || !next)
-    throw new CommandError('not_available', 'Review the current balance and choose a valid contribution.');
+    throw new CommandError('not_available', notices.reviewCurrentBalanceChooseValid);
   const { steel, cells, crystal, cores } = proposal.delivery;
   await payCost(c, world, planet.climate, { steel_h: steel, fuel_cells: cells, crystal_any: crystal }, at);
   await consumeModules(c, world, cores);
@@ -156,13 +158,13 @@ export async function commissionWorld(
     await c.query('BEGIN');
     const planet = await loadOwnedPlanet(c, player, world);
     if (!(planet.population > 0))
-      throw new CommandError('not_available', 'Settle this world before changing its atmosphere.');
+      throw new CommandError('not_available', notices.settleWorldChangingAtmosphere);
     demandBenefit(planet);
     if (grade !== planet.quality)
-      throw new CommandError('not_available', 'The starting grade changed. Review the project again.');
+      throw new CommandError('not_available', notices.startingGradeChangedReviewProject);
     const council = await governingArchetypes(c, world, player);
     if (!effectiveMask(council).has('terraformer'))
-      throw new CommandError('mask_denied', 'A Civic government is required to begin the cycle.');
+      throw new CommandError('mask_denied', notices.civicGovernmentRequiredBeginCycle);
     const {
       rows: [line],
     } = await c.query(
@@ -172,10 +174,10 @@ export async function commissionWorld(
      FROM buildings t WHERE t.body_id=$1 AND t.id=$2 AND t.key='terraformer' FOR UPDATE`,
       [world, building],
     );
-    if (!line) throw new CommandError('not_found', 'This terraformer is not on this world.');
-    if (!line.ready) throw new CommandError('not_unlocked', 'The environmental protocol must be funded.');
+    if (!line) throw new CommandError('not_found', notices.terraformerNotWorld);
+    if (!line.ready) throw new CommandError('not_unlocked', notices.environmentalProtocolBeFunded);
     if (line.status !== 'active' || line.busy)
-      throw new CommandError('not_available', 'An active, idle terraformer is required.');
+      throw new CommandError('not_available', notices.activeIdleTerraformerRequired);
     const now = clock ?? Date.now();
     const dueAt = new Date(
       now + Math.max(1, Math.ceil(gameDaysToRealMs(TERRAFORM_HOURS / 24, config.TIME_SCALE))),

@@ -1,5 +1,7 @@
+/** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §2–4/§9 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §1–§2 | docs/GAME_BOOK.md §5/§11/§23 | docs/DESIGN_GUIDE.md §4.1/§15 | docs/MANUAL_PLAN.md §5. */
+import { notices } from '../messages/catalogue.js';
 import { MESSAGE_HISTORY, TABLE_NAME_MAX, type TableAction, type TableList } from '@atg/shared';
 import type pg from 'pg';
 import { CommandError } from './planets.js';
@@ -47,7 +49,7 @@ const usableRooms = `
   ), usable AS (SELECT * FROM candidates WHERE role IS NOT NULL)
 `;
 
-const privateRoom = () => new CommandError('forbidden', 'Only participants at an active table have access.');
+const privateRoom = () => new CommandError('forbidden', notices.participantsActiveTableAccess);
 
 async function roomFor(client: pg.PoolClient, actor: string, roomId: string, write: boolean) {
   const {rows:[current]}=await client.query(
@@ -108,7 +110,7 @@ export function openTable(pool: pg.Pool, actor: string, bodyId: string, name: st
   return diplomaticCommand(pool, async (client) => {
     await requireWorld(client, actor, bodyId);
     if (!(await privilegesAt(client, bodyId, actor)).neutralGround) {
-      throw new CommandError('forbidden', 'Choose a world under Diplomatic governance.');
+      throw new CommandError('forbidden', notices.chooseWorldUnderDiplomaticGovernance);
     }
     const { rows } = await client.query(
       `INSERT INTO diplomatic_rooms(host_id,body_id,name) VALUES($1,$2,$3) RETURNING id`,
@@ -123,7 +125,7 @@ export function tableOrder(
 ) {
   return diplomaticCommand(pool, async (client) => {
     const room = await roomFor(client, actor, roomId, true);
-    if (room.faction_id) throw new CommandError('forbidden', 'The charter determines who can enter its channel.');
+    if (room.faction_id) throw new CommandError('forbidden', notices.charterDeterminesWhoEnterChannel);
     if (action === 'enter' && ['invited','local'].includes(room.role)) {
       await client.query(
         `INSERT INTO diplomatic_guests(room_id,player_id,state) VALUES($1,$2,'joined')
@@ -143,7 +145,7 @@ export function tableOrder(
     if (!guestId || guestId === actor) throw privateRoom();
     if (action === 'invite') {
       if (!(await hasContact(client, actor, guestId)) || await isExcluded(client, room.body_id, guestId)) {
-        throw new CommandError('forbidden', 'Invite an eligible contact. A local visitor may also join in port.');
+        throw new CommandError('forbidden', notices.inviteEligibleContactLocalVisitor);
       }
       const { rowCount } = await client.query(
         `INSERT INTO diplomatic_guests(room_id,player_id,state) VALUES($1,$2,'invited')
@@ -151,7 +153,7 @@ export function tableOrder(
              WHERE diplomatic_guests.state='removed'`,
         [roomId, guestId],
       );
-      if (!rowCount) throw new CommandError('not_available', 'This guest already has a seat or an invitation.');
+      if (!rowCount) throw new CommandError('not_available', notices.guestAlreadySeatOrInvitation);
       return;
     }
     if (action === 'remove') {
@@ -182,7 +184,7 @@ export function tableHistory(pool: pg.Pool, actor: string, roomId: string) {
 
 export function sendAtTable(pool: pg.Pool, actor: string, roomId: string, body: string) {
   const text = normalizeMessageBody(body);
-  if (!text) throw new CommandError('not_available', 'Write a message within the character limit.');
+  if (!text) throw new CommandError('not_available', notices.writeMessageWithinCharacterLimit);
   return diplomaticCommand(pool, async (client) => {
     const room = await roomFor(client, actor, roomId, false);
     if (!['host','guest'].includes(room.role)) throw privateRoom();

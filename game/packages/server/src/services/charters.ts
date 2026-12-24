@@ -1,4 +1,6 @@
+/** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
+import { notices } from '../messages/catalogue.js';
 import type pg from 'pg';
 import {
   CHARTER_QUOTE_MINUTES,
@@ -35,7 +37,7 @@ interface Filed {
   results: DeedEntry[];
 }
 const scope = 'owner_id=$1 AND universe=$2';
-const refused = () => unavailable('The terms changed. Retrieve your docket and review it again.');
+const refused = () => unavailable(notices.termsChangedRetrieveDocketReview);
 
 async function bind(c: Conn, owner: string, write: boolean): Promise<Key> {
   const {
@@ -45,7 +47,7 @@ async function bind(c: Conn, owner: string, write: boolean): Promise<Key> {
    CROSS JOIN observation_origin o WHERE p.id=$1 AND o.singleton ${write ? 'FOR UPDATE OF p' : ''}`,
     [owner],
   );
-  if (!account) missing('No such local archive.');
+  if (!account) missing(notices.noLocalArchive);
   return { owner, realm: account.universe };
 }
 async function expire(c: Conn, k: Key, now: number) {
@@ -158,7 +160,7 @@ export async function requestCharter(pool: pg.Pool, owner: string, input: NewCha
       (await c.query(`SELECT 1 FROM world_charters WHERE ${scope} AND phase='pending'`, [owner, k.realm]))
         .rowCount
     )
-      unavailable('An open survey awaits your decision. Refresh the counter.');
+      unavailable(notices.openSurveyAwaitsDecisionRefresh);
     const {
       rows: [r],
     } = await c.query<Filed>(
@@ -200,7 +202,7 @@ export async function resolveCharter(
       k.realm,
       input.id,
     ]);
-    if (!r) missing('No such local docket.');
+    if (!r) missing(notices.noLocalDocket);
     const now = Date.now(),
       q = terms(r);
     if (
@@ -217,7 +219,7 @@ export async function resolveCharter(
     const paid = action === 'confirm';
     if (r.phase !== 'pending') {
       if ((r.phase === 'awarded') !== paid || r.event_id !== q.id)
-        unavailable('This docket has already closed.');
+        unavailable(notices.docketAlreadyClosed);
       return docket(c, k, r, now);
     }
     const order = { worlds: q.worlds, minimumGrade: q.minimumGrade };
@@ -246,7 +248,7 @@ export async function resolveCharter(
     };
     const decision = audit.inspect(state, event, now);
     if (decision.kind !== 'settle' || decision.outcome !== (paid ? 'awarded' : 'cancelled'))
-      unavailable('Cannot authorise this order.');
+      unavailable(notices.cannotAuthoriseOrder);
     const grant = paid
       ? await grantWorlds(c, owner, r.id, k.realm, order, now)
       : { origin: null, worlds: [] };

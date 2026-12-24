@@ -1,6 +1,9 @@
+/** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14.31 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §9 | docs/DESIGN_GUIDE.md §18 | docs/MANUAL_PLAN.md §6 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §1/§3–§5 | docs/DESIGN_GUIDE.md §2.2/§4.1/§6/§10/§18 | docs/MANUAL_PLAN.md §6 */
+import { guards } from '../messages/guards.js';
+import { notices, type Description } from '../messages/catalogue.js';
 import {
   COMBAT,
   combatDistance,
@@ -77,7 +80,7 @@ export async function isUnderSiege(c: CombatReader, bodyId: string): Promise<boo
 
 export async function assertOffSiege(c: CombatReader, bodyId: string): Promise<void> {
   if (await isUnderSiege(c, bodyId)) {
-    throw new CommandError('not_available', 'Active siege. Deployment and reserve transfers are locked until firing stops.');
+    throw new CommandError('not_available', notices.activeSiegeDeploymentReserveTransfers);
   }
 }
 
@@ -108,7 +111,7 @@ export async function shipBusy(c: CombatReader, shipId: string): Promise<boolean
 
 export async function assertShipFree(c: CombatReader, shipId: string): Promise<void> {
   if (await shipBusy(c, shipId)) {
-    throw new CommandError('not_available', 'Ship committed. Order a retreat or cancel the operation in Defense.');
+    throw new CommandError('not_available', notices.retreatOrCancelOperation);
   }
 }
 
@@ -132,11 +135,14 @@ export async function worldTitle(c: CombatReader, bodyId: string): Promise<Title
 }
 
 export function titleRestriction(t: Title | undefined, nowMs: number): string | null {
-  if (!t?.owner_id) return 'This world has no Sovereign.';
+  return titleGuard(t,nowMs)?.en ?? null;
+}
+export function titleGuard(t: Title | undefined, nowMs: number): Description | null {
+  if (!t?.owner_id) return guards.missingRuler;
   if (t.is_starter && (!t.account_bound_until || combatMs(t.account_bound_until) > nowMs)) {
-    return 'The original starter binding still protects this world.';
+    return guards.initialBond;
   }
-  if (t.is_starter && t.worlds <= 1) return 'The last starter world cannot change hands.';
+  if (t.is_starter && t.worlds <= 1) return guards.lastHome;
   return null;
 }
 
@@ -148,25 +154,28 @@ export async function assertWorldTransferable(
     `SELECT p.id FROM bodies b JOIN players p ON p.id = b.owner_id
       WHERE b.id = $1 FOR UPDATE OF b, p`, [bodyId],
   );
-  const reason = titleRestriction(await worldTitle(c, bodyId), nowMs);
+  const reason = titleGuard(await worldTitle(c, bodyId), nowMs);
   if (reason) throw new CommandError('not_available', reason);
   await assertOffSiege(c, bodyId);
   const { rows } = await c.query(
     'SELECT 1 FROM combat_operations WHERE body_id = $1 AND NOT interrupted', [bodyId],
   );
-  if (rows[0]) throw new CommandError('not_available', 'An occupation is already in progress.');
+  if (rows[0]) throw new CommandError('not_available', notices.occupationAlreadyProgress);
 }
 
-export async function groundRestriction(
+export async function groundRestriction(c:CombatReader,bodyId:string,nowMs:number,conquest:boolean):Promise<string|null>{
+ return (await groundGuard(c,bodyId,nowMs,conquest))?.en ?? null;
+}
+export async function groundGuard(
   c: CombatReader, bodyId: string, nowMs: number, conquest: boolean,
-): Promise<string | null> {
+): Promise<Description | null> {
   const world = await worldTitle(c, bodyId);
-  if (!world?.owner_id) return 'There is no occupied world here.';
-  if (await isSanctuary(c, bodyId)) return 'Sanctuary protects the ground and authorized docks.';
+  if (!world?.owner_id) return guards.emptyTerritory;
+  if (await isSanctuary(c, bodyId)) return guards.protectedGround;
   if (world.colonized_at && isInColonyGrace(combatMs(world.colonized_at), nowMs, config.TIME_SCALE)) {
-    return 'Colony grace protects this world from bombardment and occupation.';
+    return guards.settlementGrace;
   }
-  return conquest ? titleRestriction(world, nowMs) : null;
+  return conquest ? titleGuard(world, nowMs) : null;
 }
 
 export interface ShieldState {
@@ -214,7 +223,7 @@ export async function tradeAllowance(
     `SELECT p.created_at,p.shield_voided_at,r.tons FROM players p
      LEFT JOIN combat_receipts r ON r.player_id=p.id AND r.utc_day=$2::date WHERE p.id=$1`,
     [playerId,utcDay]);
-  if(!account)throw new CommandError('not_found','No active Sovereign.');
+  if(!account)throw new CommandError('not_found',notices.noActiveSovereign);
   const limited=nowMs<shieldDeadlineMs(combatMs(account.created_at));
   return {
     protected:limited&&account.shield_voided_at===null,
@@ -253,11 +262,11 @@ export async function recordTradeReceipts(
   const { rows } = await c.query(
     'SELECT id, created_at FROM players WHERE id = ANY($1::uuid[]) ORDER BY id FOR UPDATE', [ids],
   );
-  if (rows.length !== ids.length) throw new CommandError('not_found', 'Transfer party unavailable.');
+  if (rows.length !== ids.length) throw new CommandError('not_found', notices.transferPartyUnavailable);
   const limited: string[] = [];
   for (const account of rows) {
     const tons = receipts.get(account.id)!;
-    if (!Number.isFinite(tons) || tons < 0) throw new CommandError('not_available', 'Invalid transfer quantity.');
+    if (!Number.isFinite(tons) || tons < 0) throw new CommandError('not_available', notices.invalidTransferQuantity);
     if (tons > 0 && nowMs < shieldDeadlineMs(combatMs(account.created_at))) limited.push(account.id);
   }
   if (limited.length) {
@@ -272,7 +281,7 @@ export async function recordTradeReceipts(
       const tons = receipts.get(id)!;
       if (current + tons > COMBAT.receiptLimitT + 1e-9) {
         throw new CommandError('not_available',
-          `New accounts can receive ${COMBAT.receiptLimitT} T per UTC day. ${Math.max(0, COMBAT.receiptLimitT - current).toFixed(2)} T left.`);
+          notices.dailyReceiptLimit(COMBAT.receiptLimitT, Math.max(0, COMBAT.receiptLimitT - current).toFixed(2)));
       }
       return tons;
     });

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P4 “Hover auto-trade”; docs/GAME_BOOK.md §7; docs/DESIGN_GUIDE.md §3.5. */
 /**
@@ -9,6 +10,7 @@
  * marché local quand un réservoir passe sous son seuil ; la borne par
  * défaut refuse les prix abusifs (anti survival-extortion).
  */
+import {checkText} from './vocabulary/checks.js';
 import type { ResourceId } from './resources.js';
 import { FOOD_RESOURCES } from './resources.js';
 
@@ -53,15 +55,15 @@ export function autoTradeDestination(
 }
 
 /** Valide une liste de règles (bornes simples, unicité par ressource). */
-export function validateAutoTradeRules(rules: AutoTradeRule[]): string | null {
+export function validateAutoTradeRules(rules: AutoTradeRule[],lang:'en'|'fr'='en'): string | null {
   if (rules.length > MAX_AUTO_TRADE_RULES) {
-    return `Set at most ${MAX_AUTO_TRADE_RULES} auto-trade rules.`;
+    return checkText.rulesMax(lang, MAX_AUTO_TRADE_RULES);
   }
   const seen = new Set<string>();
   for (const r of rules) {
-    if (!Number.isFinite(r.belowT) || r.belowT < 0) return 'Set the trigger level to zero or more.';
-    if (!Number.isFinite(r.buyT) || r.buyT <= 0) return 'Enter a purchase quantity greater than zero.';
-    if (seen.has(r.resource)) return 'Set only one auto-trade rule per resource.';
+    if (!Number.isFinite(r.belowT) || r.belowT < 0) return checkText.trigger(lang);
+    if (!Number.isFinite(r.buyT) || r.buyT <= 0) return checkText.purchasePositive(lang);
+    if (seen.has(r.resource)) return checkText.uniqueRule(lang);
     seen.add(r.resource);
   }
   return null;

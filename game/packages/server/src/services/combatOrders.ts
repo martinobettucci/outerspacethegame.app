@@ -1,4 +1,6 @@
+/** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–6 | docs/SCHEMA.md §078 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/DESIGN_SYSTEM_APP.md §14.30/14.33 | docs/MANUAL_PLAN.md §10.8/10.11 */
+import { notices } from '../messages/catalogue.js';
 import {leaveProgramme} from './flightCustody.js';
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §2–5/§9 | docs/FLIGHT.md §14 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §7 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§5 | docs/DESIGN_GUIDE.md §6/§9.2/§10 | docs/MANUAL_PLAN.md §6 */
@@ -13,7 +15,7 @@ import { hasContact } from './diplomacyCore.js';
 import { atmosphericState, exposed, fighters, hullRows, inReach, readyForOrder, type Fighter } from './combatHulls.js';
 import { visibleBuilding, visibleShipOwner } from './combatIntel.js';
 import {
-  combatTransaction, gameHoursMs, groundRestriction, isSanctuary, shieldCovers,
+  combatTransaction, gameHoursMs, groundGuard, isSanctuary, shieldCovers,
   shieldsFor, voidShield,
 } from './combatRules.js';
 import { reportCombat } from './combatReports.js';
@@ -35,7 +37,7 @@ async function newEngagement(
   c: pg.PoolClient, attacker: string, defender: string, mode: CombatMode,
   nowMs: number, bodyId?: string, focusBuilding?: string,
 ) {
-  if (attacker === defender) throw new CommandError('forbidden', 'Friendly fire order refused.');
+  if (attacker === defender) throw new CommandError('forbidden', notices.friendlyFireOrderRefused);
   const when = nowMs + roundMs();
   const { rows } = await c.query(
     `INSERT INTO combat_engagements(initiator_id,defender_id,mode,body_id,focus_building_id,started_at,next_at)
@@ -52,7 +54,7 @@ async function join(
 ) {
   if (member.row.engagement_id) {
     if (member.row.engagement_id !== engagement.id || member.row.side !== side) {
-      throw new CommandError('not_available', 'That hull is already engaged elsewhere.');
+      throw new CommandError('not_available', notices.hullAlreadyEngagedElsewhere);
     }
     if (focusId) {
       await c.query('UPDATE combat_participants SET focus_ship_id=$2 WHERE ship_id=$1', [member.id, focusId]);
@@ -73,11 +75,11 @@ async function attackGroup(
   const ships = await fighters(c, rows, nowMs);
   const team = ships.filter((s) => ids.includes(s.id) && s.row.owner_id === playerId);
   if (!ids.length || team.length !== ids.length) {
-    throw new CommandError('not_found', 'Select your own ships from the fleet.');
+    throw new CommandError('not_found', notices.selectOwnShipsFleet);
   }
   for (const ship of team) {
     if (!readyForOrder(ship)) {
-      throw new CommandError('not_available', `${ship.name} needs a free combat hull in orbit, fuel and a full crew.`);
+      throw new CommandError('not_available', notices.combatCrewMissing(ship.name));
     }
   }
   return { team, target: ships.find((s) => s.id === targetId) };
@@ -125,14 +127,14 @@ export async function engageShip(
   automatic = false,
 ) {
   const ownerId = await visibleShipOwner(c, playerId, targetId, nowMs);
-  if (!ownerId) throw new CommandError('not_found', 'No visible hostile contact there.');
+  if (!ownerId) throw new CommandError('not_found', notices.noVisibleHostileContact);
   const { team, target } = await attackGroup(c, playerId, shipIds, nowMs, targetId);
   if (!target || target.row.owner_id !== ownerId || !exposed(target.row)) {
-    throw new CommandError('not_found', 'This contact has moved.');
+    throw new CommandError('not_found', notices.contactMoved);
   }
-  if (target.protected) throw new CommandError('forbidden', 'The target is under protection.');
+  if (target.protected) throw new CommandError('forbidden', notices.targetUnderProtection);
   if (team.some((s) => !inReach(s, target.position))) {
-    throw new CommandError('not_available', 'Move every selected attacker within weapons range.');
+    throw new CommandError('not_available', notices.strikeGroupOutOfRange);
   }
   if (automatic) {
     const attacker = team[0]!.row;
@@ -148,7 +150,7 @@ export async function engageShip(
     engagement = rows[0];
     if (!engagement || engagement.mode !== 'duel' || target.row.side !== 'defense'
         || (engagement.initiator_id !== playerId && !(await isPlayerAlly(c, engagement.initiator_id, playerId)))) {
-      throw new CommandError('not_available', 'This ship is in another battle.');
+      throw new CommandError('not_available', notices.shipAnotherBattle);
     }
   } else {
     engagement = await newEngagement(c, playerId, ownerId, 'duel', nowMs);
@@ -178,7 +180,7 @@ async function groundCombat(
   if (!rows.length) return newEngagement(c, attacker, owner, mode, nowMs, bodyId, buildingId);
   const existing = rows[0]!;
   if (existing.mode !== mode || existing.initiator_id !== attacker || existing.defender_id !== owner) {
-    throw new CommandError('not_available', 'A different siege is already in progress.');
+    throw new CommandError('not_available', notices.differentSiegeAlreadyProgress);
   }
   if (buildingId) {
     await c.query('UPDATE combat_engagements SET focus_building_id=$2 WHERE id=$1', [existing.id, buildingId]);
@@ -196,18 +198,18 @@ export async function raidWorld(
        FOR UPDATE`, [bodyId, playerId],
   );
   const world = rows[0];
-  if (!world) throw new CommandError('not_found', 'Hover over a foreign colony to issue this order.');
+  if (!world) throw new CommandError('not_found', notices.hoverOverForeignColonyIssue);
   const { team } = await attackGroup(c, playerId, shipIds, nowMs);
   if (team.some((s) => s.row.status !== 'hovering' || s.row.hover_body_id !== bodyId || !inReach(s, world))) {
-    throw new CommandError('not_available', 'The whole strike group must hover over this world.');
+    throw new CommandError('not_available', notices.wholeStrikeGroupHoverOver);
   }
-  const reason = await groundRestriction(c, bodyId, nowMs, false);
+  const reason = await groundGuard(c, bodyId, nowMs, false);
   if (reason) throw new CommandError('forbidden', reason);
   if (shieldCovers((await shieldsFor(c, [world.owner_id])).get(world.owner_id), world, nowMs)) {
-    throw new CommandError('forbidden', 'This colony is under account protection.');
+    throw new CommandError('forbidden', notices.colonyUnderAccountProtection);
   }
   if (buildingId && !(await visibleBuilding(c, playerId, bodyId, buildingId, nowMs))) {
-    throw new CommandError('not_found', 'A building focus requires a current strategic sighting.');
+    throw new CommandError('not_found', notices.buildingFocusRequiresCurrentStrategic);
   }
   const { rows: targets } = await c.query(
     `SELECT EXISTS (SELECT 1 FROM ground_units WHERE body_id=$1
@@ -218,7 +220,7 @@ export async function raidWorld(
   // one building, even for a blind strike, never the whole colony.
   const objective = buildingId ?? (targets[0].screen ? undefined : targets[0].structure);
   if (!targets[0].screen && !objective) {
-    throw new CommandError('not_available', 'No exposed building or powered defense remains.');
+    throw new CommandError('not_available', notices.noExposedBuildingOrPowered);
   }
   const engagement = await groundCombat(c, bodyId, playerId, world.owner_id, 'raid', nowMs, objective);
   for (const ship of team) await join(c, engagement, 'attack', ship);
@@ -242,22 +244,22 @@ export async function fireFromGround(
   );
   const unit = rows[0];
   if (!unit?.host || (unit.host !== playerId && !(await mayInstallAlly(c, bodyId, playerId)))) {
-    throw new CommandError('not_available', 'Choose a powered unit that you command here.');
+    throw new CommandError('not_available', notices.choosePoweredUnitCommandHere);
   }
-  if (await isSanctuary(c, bodyId)) throw new CommandError('forbidden', 'Sanctuary forbids ground hostilities.');
+  if (await isSanctuary(c, bodyId)) throw new CommandError('forbidden', notices.sanctuaryForbidsGroundHostilities);
   const ownerId = await visibleShipOwner(c, automatic ? unit.host : playerId, targetId, nowMs);
   if (!ownerId || ownerId === playerId || ownerId === unit.host) {
-    throw new CommandError('not_found', 'Choose a visiting contact.');
+    throw new CommandError('not_found', notices.chooseVisitingContact);
   }
   if (automatic && (!['all','unknown'].includes(unit.posture)
       || (unit.posture === 'unknown' && await identifies(c, playerId, ownerId, bodyId)))) return;
   const [target] = await fighters(c, await hullRows(c, 's.id=$1', [targetId], true), nowMs);
   if (!target || target.row.owner_id !== ownerId || target.protected) {
-    throw new CommandError('forbidden', 'Contact protected or unavailable.');
+    throw new CommandError('forbidden', notices.contactProtectedOrUnavailable);
   }
   const state = atmosphericState(target.row, bodyId);
   if (!groundFire(unit.unit_key, unit.level, state, combatDistance(unit, target.position))) {
-    throw new CommandError('not_available', 'This weapon cannot reach that visitor in its present position.');
+    throw new CommandError('not_available', notices.weaponCannotReachVisitorPresent);
   }
   const engagement = await groundCombat(c, bodyId, playerId, ownerId, 'screen', nowMs);
   await join(c, engagement, 'defense', target);
@@ -280,7 +282,7 @@ export async function changePolicy(
 ) {
   const [ship] = await hullRows(c, 's.id=$1 AND s.owner_id=$2', [order.shipId, playerId], true);
   if (!ship || ship.hull_category === 'personal' || ship.status === 'warehoused') {
-    throw new CommandError('not_found', 'An active hull is required.');
+    throw new CommandError('not_found', notices.activeHullRequired);
   }
   const combat = ship.hull_category === 'combat';
   await c.query(
@@ -296,9 +298,9 @@ export async function changePolicy(
 async function retreat(c: pg.PoolClient, playerId: string, shipId: string, nowMs: number) {
   const [ship] = await fighters(c,
     await hullRows(c, 's.id=$1 AND s.owner_id=$2', [shipId, playerId], true), nowMs);
-  if (!ship || !ship.row.engagement_id) throw new CommandError('not_available', 'This ship is not engaged.');
-  if (ship.row.mode !== 'duel') throw new CommandError('not_available', 'Structures hold the engagement until firing ends.');
-  if (!ship.mobile) throw new CommandError('not_available', 'This ship has no available propulsion.');
+  if (!ship || !ship.row.engagement_id) throw new CommandError('not_available', notices.shipNotEngaged);
+  if (ship.row.mode !== 'duel') throw new CommandError('not_available', notices.structuresHoldEngagementUntilFiring);
+  if (!ship.mobile) throw new CommandError('not_available', notices.shipNoAvailablePropulsion);
   await c.query('UPDATE combat_participants SET retreat=true WHERE ship_id=$1', [shipId]);
 }
 

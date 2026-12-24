@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §3/§5/§9–10 | docs/COMBAT.md §9 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §5/§6 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §9 | docs/DESIGN_GUIDE.md §18 | docs/MANUAL_PLAN.md §6 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
@@ -295,12 +296,13 @@ export interface ExchangeBoard {
     }[];
     canBrowse: boolean;
     dailyMultiplier: number;
-    warehouses: { id: string; name: string; public: boolean }[];
+    warehouses: { id: string; name: string; tileIndex?: number; level?: number; public: boolean }[];
     stock: ResourceBundle;
     assets: ExchangeAsset[];
     markets: {
       id: string;
       name: string;
+      tileIndex?: number;
       level: number;
       slots: (ExchangePair | { mode: 'listing'; index: number } | null)[];
     }[];

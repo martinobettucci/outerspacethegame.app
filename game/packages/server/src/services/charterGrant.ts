@@ -1,4 +1,6 @@
+/** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
+import { notices } from '../messages/catalogue.js';
 import type pg from 'pg';
 import {
   CHARTER_MIN_PC,
@@ -23,7 +25,7 @@ export const naturalOdds: charter.GradeWeights = Object.freeze(
 );
 export function price(order: charter.CharterOrder) {
   const quote = charter.quoteCharter(order, naturalOdds);
-  if (!quote.ok) unavailable('Unsupported charter. Review the price board.');
+  if (!quote.ok) unavailable(notices.unsupportedCharterReviewPriceBoard);
   return quote.value;
 }
 export function localOffers() {
@@ -73,7 +75,7 @@ export function planCharter(
     },
     rolls.map((r) => r.drawnGrade),
   );
-  if (!batch.ok) unavailable('No safe placement for this order. The whole order is still unpaid.');
+  if (!batch.ok) unavailable(notices.noSafePlacementOrderWhole);
   return batch.value.worlds.map((w, i) => {
     const { planet, seed, drawnGrade } = rolls[i]!;
     if (w.grade !== planet.quality || w.drawnGrade !== drawnGrade)
@@ -111,7 +113,7 @@ export async function grantWorlds(
     "SELECT x,y FROM bodies WHERE body_type='planet' AND owner_id=$1 ORDER BY id FOR UPDATE",
     [owner],
   );
-  if (!owned.rows.length) unavailable('No world available as the centre of your survey.');
+  if (!owned.rows.length) unavailable(notices.noWorldAvailableAsCentre);
   const origin = charterLocations.compensatedCentroid(owned.rows);
   const obstacles = await c.query<charter.Point>('SELECT x,y FROM bodies');
   const candidates = planCharter(universe + ':deed:' + docket, order, origin, obstacles.rows);
