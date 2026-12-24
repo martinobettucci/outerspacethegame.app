@@ -203,9 +203,8 @@ le même commit, tests §15, captures §16, docs.
   Codex ⟺ canon (codexBuildings.test) ; preuve API sur un second
   workshop ; seed dev revalidé. Le Codex contextuel était déjà livré
   (V3).
-- [ ] **R3 — Sprites de stock du HUD** : mêmes stubs que le ledger
-  stats, TAILLE RÉDUITE adaptée à la densité (PlanetView).
-- [~] **R4 — Pop v2, restes — 2/5 LIVRÉS (2026-07-22)** :
+- [ ] **R3 — Sprites de stock du HUD** → unité O1.34 du BACKLOG.
+- [x] **R4 — Pop v2, restes** :
   ✔ cas « univers saturé » — SpawnSaturationError typée sur les trois
   branches d'épuisement de gen/spawn.ts → RegistrationError
   `universe_saturated` (rollback prouvé : aucun joueur fantôme) → API
@@ -220,10 +219,9 @@ le même commit, tests §15, captures §16, docs.
   techDna ; sonde sur site = deep sight ; +1 source scientifique) —
   la ligne était périmée. ↪ intel des VAISSEAUX L1/L2/L3 : REPOINTÉ
   vers P5/combat — les upgrades obs sont DORMANTS par décision (W6),
-  l'intel de coque n'a pas de support avant leur réveil. RESTE (1) :
-  gating fonctionnel des non-industries par staffing — PROPOSITION
-  PERSISTÉE AU JOURNAL (non validée : change la boucle du joueur,
-  arbitrage responsable requis).
+  l'intel de coque n'a pas de support avant leur réveil. ✔ service des
+  bâtiments non industriels : actif ou inactif, sans seuil de personnel
+  (décision du 24 décembre, JOURNAL).
 - [x] **R5 — Stabiliser census — CORRIGÉ À LA RACINE (2026-07-22)** :
   cause = des ASSERTIONS ABSOLUES sur des agrégats GLOBAUX par
   conception (census DG §11.5 ; prix des pods dérivés du census) dans
@@ -233,17 +231,11 @@ le même commit, tests §15, captures §16, docs.
   quotidien (le contrat testé est le CAP, pas le barème du moment).
   Balayage sériel 375/375 ×2 consécutifs. (Erratum W2 : hover n'était
   PAS ordonno-dépendant — régression W1 seed-dépendante, corrigée.)
-- [~] **R6 — Captures §16 — QUASI CLOS (2026-07-22)** : V1 halo/
-  cercles + V2 panneau sondes + zoom galaxie −/+ produits par
-  capture-sweep.spec (r6-01..03, observés) ; V3 chapitre Codex couvert
-  depuis par les captures codex-01..07 (W9d) et cr-05 (W8e).
-  RELIQUAT : la capture « key BuildingPanel » exige un hit-test de
-  tuile PixiJS (hook DOM dans PlanetView.tsx — GELÉ par le chantier
-  @spec du responsable) ; à reprendre quand le gel sera levé.
-- [ ] **R7 — Quirk cap sondes** [TUNE-v1 à trancher] : le cap 5/j/pad
-  compte les sondes VIVANTES nées aujourd'hui (une destruction
-  rembourse un slot) — garder ou passer à un compteur de production
-  strict ?
+- [x] **R6 — Captures §16.** Halo, cercles, panneau des sondes, zoom et
+  Codex capturés. Le moteur PixiJS qui bloquait la capture de la fiche de
+  bâtiment n’existe plus. Halo du télescope local → unité O1.34 du BACKLOG.
+- [x] **R7 — Cap des sondes.** Cinq départs de production par pad et par
+  jour glissant. Une perte ne rend pas de place (DESIGN_GUIDE §8.1).
 
 ## Programme D — Encore au stade de DISCUSSION (rien à coder sans décision)
 
