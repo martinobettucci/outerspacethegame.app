@@ -2,6 +2,8 @@
 
 ## [Non publié]
 
+- Les contrôles techniques du navigateur identifient les mondes du joueur dans le groupe Planètes et distinguent la confirmation du port de celle de la presse à plans.
+
 - Le simulateur sait arrêter puis reprendre les horloges domestiques d’une colonie. Les tirs, les vaisseaux et les étoiles gardent leur calendrier. L’ouverture du service au joueur relève du guichet de mise en veille.
 
 - À bord d’un vaisseau visiteur, la fiche de flotte indique la date et le délai du prochain contrôle de séjour. Chaque arrivée possède sa propre horloge, y compris au sortir de l’entrepôt.

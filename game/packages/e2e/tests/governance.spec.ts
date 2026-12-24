@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O6-22 | docs/OVERHAUL.md §O6.22 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P2 “Governance v1”; docs/GAME_BOOK.md §11/§21; docs/DESIGN_GUIDE.md §4.1. */
 /**
  * E2E — gouvernance v1 (GB §11/§21, DG §4.1) : sur un monde MOYEN, le
@@ -29,8 +30,8 @@ test('gouvernance : vaisseau-gouverneur, demi-efficacité, préview et installat
   // 2. Parqué au spawn : 0/1 siège mais G ×1 (le vaisseau gouverne).
   const rail = page.getByRole('navigation', { name: 'Main' });
   await rail
+    .getByRole('group', { name: 'Planets', exact: true })
     .getByRole('button')
-    .filter({ hasNotText: /Galaxy|Fleet|Market|Comms|Factions/ })
     .first()
     .click();
   const gov = page.getByRole('region', { name: 'Governance' });
@@ -56,8 +57,8 @@ test('gouvernance : vaisseau-gouverneur, demi-efficacité, préview et installat
   await anchorPanel.getByRole('button', { name: 'Undock' }).click();
   await expect(page.getByRole('status')).toContainText('Airborne');
   await rail
+    .getByRole('group', { name: 'Planets', exact: true })
     .getByRole('button')
-    .filter({ hasNotText: /Galaxy|Fleet|Market|Comms|Factions/ })
     .first()
     .click();
   await expect(badge).toContainText('0/1 seats · G ×0.5');
@@ -81,8 +82,8 @@ test('gouvernance : vaisseau-gouverneur, demi-efficacité, préview et installat
   await rail.getByRole('button', { name: 'Galaxy' }).click();
   await expect(page.getByTestId('galaxy-canvas')).toBeVisible();
   await rail
+    .getByRole('group', { name: 'Planets', exact: true })
     .getByRole('button')
-    .filter({ hasNotText: /Galaxy|Fleet|Market|Comms|Factions/ })
     .first()
     .click();
 

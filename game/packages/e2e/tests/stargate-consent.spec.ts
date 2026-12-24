@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O6-22 | docs/OVERHAUL.md §O6.22 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
 /** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–3 | docs/DAT.md §14 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §1/§19 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P3 “Stargates”; docs/GAME_BOOK.md §6; docs/DESIGN_GUIDE.md §9.3–§9.4. */
 /**
@@ -68,8 +69,8 @@ test('consentement 50/50 : proposer, accepter, traverser co-payeur', async ({
   }
   const rail = page.getByRole('navigation', { name: 'Main' });
   await rail
+    .getByRole('group', { name: 'Planets', exact: true })
     .getByRole('button')
-    .filter({ hasNotText: /Galaxy|Fleet|Market|Comms|Factions/ })
     .first()
     .click();
   const board = await boardHelpers(page, alicePlanet);
@@ -109,8 +110,8 @@ test('consentement 50/50 : proposer, accepter, traverser co-payeur', async ({
   await page.reload();
   await expect(rail).toBeVisible({ timeout: 10_000 });
   await rail
+    .getByRole('group', { name: 'Planets', exact: true })
     .getByRole('button')
-    .filter({ hasNotText: /Galaxy|Fleet|Market|Comms|Factions/ })
     .first()
     .click();
   const board2 = await boardHelpers(page, alicePlanet);
@@ -138,8 +139,8 @@ test('consentement 50/50 : proposer, accepter, traverser co-payeur', async ({
   await page.getByRole('button', { name: 'Enter the Silence' }).click();
   await expect(rail).toBeVisible({ timeout: 10_000 });
   await rail
+    .getByRole('group', { name: 'Planets', exact: true })
     .getByRole('button')
-    .filter({ hasNotText: /Galaxy|Fleet|Market|Comms|Factions/ })
     .first()
     .click();
   const inbox = page.getByRole('region', { name: 'Gate proposals' });

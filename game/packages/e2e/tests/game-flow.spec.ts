@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O6-22 | docs/OVERHAUL.md §O6.22 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
 /** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/§O6.13 | docs/DAT.md §14.7 | CLAUDE.md §15/§16 */
 /** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–3 | docs/DAT.md §14 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §1/§19 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
@@ -70,8 +71,8 @@ test('éveil d\'un Souverain : inscription → spawn → galaxie de la poche', a
   // La poche : le starter (possédé) apparaît dans le rail.
   const rail = page.getByRole('navigation', { name: 'Main' });
   const planetButton = rail
+    .getByRole('group', { name: 'Planets', exact: true })
     .getByRole('button')
-    .filter({ hasNotText: /Galaxy|Fleet|Market|Comms|Factions/ })
     .first();
   await expect(planetButton).toBeVisible();
   await page.waitForTimeout(1500); // chargement des sprites de la carte
@@ -87,8 +88,8 @@ test('vue planète : stats, courbe d\'efficacité, main filtrée et blocages exp
   await page.getByRole('button', { name: 'Enter the Silence' }).click();
   const rail = page.getByRole('navigation', { name: 'Main' });
   await rail
+    .getByRole('group', { name: 'Planets', exact: true })
     .getByRole('button')
-    .filter({ hasNotText: /Galaxy|Fleet|Market|Comms|Factions/ })
     .first()
     .click();
 
@@ -135,8 +136,8 @@ test('unlock depot → pose sur une tuile → chantier visible → persistance',
   await page.getByRole('button', { name: 'Enter the Silence' }).click();
   const rail = page.getByRole('navigation', { name: 'Main' });
   await rail
+    .getByRole('group', { name: 'Planets', exact: true })
     .getByRole('button')
-    .filter({ hasNotText: /Galaxy|Fleet|Market|Comms|Factions/ })
     .first()
     .click();
   await expect(page.getByTestId('planet-canvas')).toBeVisible();
@@ -163,8 +164,8 @@ test('unlock depot → pose sur une tuile → chantier visible → persistance',
   // Persistance : rechargement → session conservée, chantier toujours là.
   await page.reload();
   await rail
+    .getByRole('group', { name: 'Planets', exact: true })
     .getByRole('button')
-    .filter({ hasNotText: /Galaxy|Fleet|Market|Comms|Factions/ })
     .first()
     .click();
   await expect(page.getByTestId('planet-canvas')).toBeVisible();
@@ -184,8 +185,8 @@ test('boucle colonie : mine + recette → production réelle → réglages du b�
   await page.getByRole('button', { name: 'Enter the Silence' }).click();
   const rail = page.getByRole('navigation', { name: 'Main' });
   await rail
+    .getByRole('group', { name: 'Planets', exact: true })
     .getByRole('button')
-    .filter({ hasNotText: /Galaxy|Fleet|Market|Comms|Factions/ })
     .first()
     .click();
   await expect(page.getByTestId('planet-canvas')).toBeVisible();
@@ -252,8 +253,8 @@ test('niveaux & démolition : mine L1→L2, page stats, démolition remboursée'
   await page.getByRole('button', { name: 'Awaken' }).click();
   const rail = page.getByRole('navigation', { name: 'Main' });
   await rail
+    .getByRole('group', { name: 'Planets', exact: true })
     .getByRole('button')
-    .filter({ hasNotText: /Galaxy|Fleet|Market|Comms|Factions/ })
     .first()
     .click();
   await expect(page.getByTestId('planet-canvas')).toBeVisible();
@@ -375,8 +376,8 @@ test('la Silence se brise : télescope → ping → ping-back → canal (GB §5)
   await page.getByRole('button', { name: 'Enter the Silence' }).click();
   const rail = page.getByRole('navigation', { name: 'Main' });
   await rail
+    .getByRole('group', { name: 'Planets', exact: true })
     .getByRole('button')
-    .filter({ hasNotText: /Galaxy|Fleet|Market|Comms|Factions/ })
     .first()
     .click();
   await expect(page.getByTestId('planet-canvas')).toBeVisible();
@@ -588,8 +589,8 @@ test('marché L1 taux fixe : poster une offre → échanger à quai (GB §9/§13
     await expect(rail).toBeVisible({ timeout: 10_000 });
   }
   await rail
+    .getByRole('group', { name: 'Planets', exact: true })
     .getByRole('button')
-    .filter({ hasNotText: /Galaxy|Fleet|Market|Comms|Factions/ })
     .first()
     .click();
   await expect(page.getByTestId('planet-canvas')).toBeVisible();
@@ -730,8 +731,8 @@ test('hospitalité du monde marchand : publier → acheter sur place (GB §9)', 
   const rail = page.getByRole('navigation', { name: 'Main' });
   await expect(rail).toBeVisible({ timeout: 10_000 });
   await rail
+    .getByRole('group', { name: 'Planets', exact: true })
     .getByRole('button')
-    .filter({ hasNotText: /Galaxy|Fleet|Market|Comms|Factions/ })
     .first()
     .click();
   await expect(page.getByTestId('planet-canvas')).toBeVisible();
@@ -848,8 +849,8 @@ test('chantier naval : poser la quille → le vaisseau rejoint la flotte (GB §1
   }
 
   await rail
+    .getByRole('group', { name: 'Planets', exact: true })
     .getByRole('button')
-    .filter({ hasNotText: /Galaxy|Fleet|Market|Comms|Factions/ })
     .first()
     .click();
   await expect(page.getByTestId('planet-canvas')).toBeVisible();

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O6-22 | docs/OVERHAUL.md §O6.22 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P2.pop; docs/POP_V2_PLAN.md §BA–§BD; docs/GAME_BOOK.md §10; docs/DESIGN_GUIDE.md §3.2-v2. */
 /**
  * E2E visuel — chunk BC (GB §10, DG §3.2-v2 h/i) : vraie carte clinique,
@@ -50,8 +51,8 @@ test('clinique + stats : pyramide, emploi, flux nets et alarmes de survie', asyn
 
   const rail = page.getByRole('navigation', { name: 'Main' });
   await rail
+    .getByRole('group', { name: 'Planets', exact: true })
     .getByRole('button')
-    .filter({ hasNotText: /Galaxy|Fleet|Market|Comms|Factions/ })
     .first()
     .click();
   const board = await boardHelpers(page, planetId);

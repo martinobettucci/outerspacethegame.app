@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O6-22 | docs/OVERHAUL.md §O6.22 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
 /** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/§O6.13 | docs/DAT.md §14.7 | CLAUDE.md §15/§16 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P3 “Hovering”; docs/GAME_BOOK.md §7/§13; docs/DESIGN_GUIDE.md §3.5. */
 /**
@@ -51,8 +52,8 @@ test('drains de survol : la planète paie, le vide échoue, le tanker sauve', as
   // 3. Infrastructure : spaceport + shipyard, puis quille du Tender.
   const rail = page.getByRole('navigation', { name: 'Main' });
   await rail
+    .getByRole('group', { name: 'Planets', exact: true })
     .getByRole('button')
-    .filter({ hasNotText: /Galaxy|Fleet|Market|Comms|Factions/ })
     .first()
     .click();
   const { tilePx, panel, unlockCard, placeCard, openPanel } = await boardHelpers(

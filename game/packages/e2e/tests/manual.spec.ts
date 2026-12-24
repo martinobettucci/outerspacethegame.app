@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O6-22 | docs/OVERHAUL.md §O6.22 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
 /** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–3 | docs/DAT.md §14 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §1/§19 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P4 “Manual channel”; docs/GAME_BOOK.md §9; docs/DESIGN_GUIDE.md §6. */
 /**
@@ -10,19 +11,11 @@
  * sont disjointes — le vol inter-poches n'est pas déterministe en v1).
  */
 import { expect, test } from '@playwright/test';
-import {
-  boardHelpers,
-  E2E_PASSWORD,
-  pickEmailByDna,
-  registerSovereign,
-  shot,
-} from './lib.js';
+import { boardHelpers, E2E_PASSWORD, pickEmailByDna, registerSovereign, shot } from './lib.js';
 
 const runId = Date.now().toString(36);
 
-test('canal manuel : public → browse à quai → offre → acceptation → fret', async ({
-  page,
-}) => {
+test('canal manuel : public → browse à quai → offre → acceptation → fret', async ({ page }) => {
   test.setTimeout(420_000);
 
   // 1. VENDEUR — ADN garanti : spaceport + warehouse disponibles.
@@ -43,11 +36,7 @@ test('canal manuel : public → browse à quai → offre → acceptation → fre
   }
 
   const rail = page.getByRole('navigation', { name: 'Main' });
-  await rail
-    .getByRole('button')
-    .filter({ hasNotText: /Galaxy|Fleet|Market|Comms|Factions/ })
-    .first()
-    .click();
+  await rail.getByRole('group', { name: 'Planets', exact: true }).getByRole('button').first().click();
   const seller = await boardHelpers(page, sellerPlanet);
   for (const key of ['depot', 'spaceport', 'warehouse']) {
     await seller.unlockCard(key);
@@ -57,15 +46,11 @@ test('canal manuel : public → browse à quai → offre → acceptation → fre
   await expect
     .poll(
       async () => {
-        const d = (await page.request
-          .get(`/api/planets/${sellerPlanet}`)
-          .then((r) => r.json())) as {
+        const d = (await page.request.get(`/api/planets/${sellerPlanet}`).then((r) => r.json())) as {
           buildings: { key: string; status: string }[];
         };
         return ['spaceport', 'warehouse']
-          .map(
-            (k) => d.buildings.find((b) => b.key === k)?.status ?? 'absent',
-          )
+          .map((k) => d.buildings.find((b) => b.key === k)?.status ?? 'absent')
           .join(',');
       },
       { timeout: 60_000 },
@@ -80,16 +65,14 @@ test('canal manuel : public → browse à quai → offre → acceptation → fre
     name: 'Landing policy',
   });
   await landingSection.getByRole('combobox').first().selectOption('everyone');
-  await expect(page.getByRole('status')).toContainText('Settings applied');
-  await landingSection
-    .getByLabel('Visitor ground stay (game hours, 1–720)')
-    .fill('720');
+  await expect(page.getByRole('status').and(page.locator('.planet-notice'))).toContainText(
+    'Settings applied',
+  );
+  await landingSection.getByLabel('Visitor ground stay (game hours, 1–720)').fill('720');
   await landingSection.getByRole('button', { name: 'Apply' }).click();
   await expect
     .poll(async () => {
-      const d = (await page.request
-        .get(`/api/planets/${sellerPlanet}`)
-        .then((r) => r.json())) as {
+      const d = (await page.request.get(`/api/planets/${sellerPlanet}`).then((r) => r.json())) as {
         buildings: { key: string; dwellHours: number | null }[];
       };
       return d.buildings.find((b) => b.key === 'spaceport')?.dwellHours;
@@ -100,11 +83,11 @@ test('canal manuel : public → browse à quai → offre → acceptation → fre
     name: 'Warehouse visibility',
   });
   await visSection.getByRole('combobox').selectOption('public');
-  await expect(page.getByRole('status')).toContainText('Settings applied');
+  await expect(page.getByRole('status').and(page.locator('.planet-notice'))).toContainText(
+    'Settings applied',
+  );
   await seller.openPanel(seller.tilePx(1), /warehouse · L1/);
-  await expect(
-    visSection.getByRole('combobox'),
-  ).toHaveValue('public');
+  await expect(visSection.getByRole('combobox')).toHaveValue('public');
   await shot(page, 'man-01-warehouse-public');
   await page.getByRole('button', { name: 'Log out' }).click();
 
@@ -120,9 +103,7 @@ test('canal manuel : public → browse à quai → offre → acceptation → fre
   const haulerId = fleet.ships.find((s) => s.name === 'First hauler')!.id;
   const haulerPanel = page.getByRole('complementary', { name: 'First hauler' });
   await expect(async () => {
-    await page
-      .getByLabel('Galaxy contact index')
-      .selectOption(`ship:${haulerId}`);
+    await page.getByLabel('Galaxy contact index').selectOption(`ship:${haulerId}`);
     await expect(haulerPanel).toBeVisible({ timeout: 1_500 });
   }).toPass({ timeout: 30_000 });
   const hold = page.getByRole('region', { name: 'Cargo hold' });
@@ -143,9 +124,7 @@ test('canal manuel : public → browse à quai → offre → acceptation → fre
   });
   expect(rel.ok()).toBe(true);
   await expect(async () => {
-    await page
-      .getByLabel('Galaxy contact index')
-      .selectOption(`ship:${haulerId}`);
+    await page.getByLabel('Galaxy contact index').selectOption(`ship:${haulerId}`);
     await expect(haulerPanel).toBeVisible({ timeout: 1_500 });
   }).toPass({ timeout: 30_000 });
   await haulerPanel.getByRole('button', { name: 'Land', exact: true }).click();
@@ -176,14 +155,8 @@ test('canal manuel : public → browse à quai → offre → acceptation → fre
   const waterBefore = await page.request
     .get(`/api/planets/${sellerPlanet}`)
     .then((r) => r.json())
-    .then((d: { stock: Record<string, { amount: number }> }) =>
-      Number(d.stock.water?.amount ?? 0),
-    );
-  await rail
-    .getByRole('button')
-    .filter({ hasNotText: /Galaxy|Fleet|Market|Comms|Factions/ })
-    .first()
-    .click();
+    .then((d: { stock: Record<string, { amount: number }> }) => Number(d.stock.water?.amount ?? 0));
+  await rail.getByRole('group', { name: 'Planets', exact: true }).getByRole('button').first().click();
   const inbox = page.getByRole('region', { name: 'Manual offers' });
   await expect(inbox).toBeVisible({ timeout: 10_000 });
   await expect(inbox.getByText(/Buyara · 2 T ore ← 2 T water/)).toBeVisible();
@@ -195,9 +168,7 @@ test('canal manuel : public → browse à quai → offre → acceptation → fre
   // Vérité backend côté vendeur : l'eau du paiement est au stock.
   await expect
     .poll(async () => {
-      const d = (await page.request
-        .get(`/api/planets/${sellerPlanet}`)
-        .then((r) => r.json())) as {
+      const d = (await page.request.get(`/api/planets/${sellerPlanet}`).then((r) => r.json())) as {
         stock: Record<string, { amount: number }>;
       };
       return Number(d.stock.water?.amount ?? 0);
@@ -214,9 +185,7 @@ test('canal manuel : public → browse à quai → offre → acceptation → fre
   await expect(page.getByTestId('galaxy-canvas')).toBeVisible();
   await page.waitForTimeout(1000);
   await expect(async () => {
-    await page
-      .getByLabel('Galaxy contact index')
-      .selectOption(`ship:${haulerId}`);
+    await page.getByLabel('Galaxy contact index').selectOption(`ship:${haulerId}`);
     await expect(haulerPanel).toBeVisible({ timeout: 1_500 });
   }).toPass({ timeout: 30_000 });
   await expect(hold.getByText(/ore · 2\.0 T/)).toBeVisible();

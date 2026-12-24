@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O6-22 | docs/OVERHAUL.md §O6.22 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P2.codex; docs/MANUAL_PLAN.md §2–§7. */
 /**
  * Player Codex (P2.codex — docs/MANUAL_PLAN.md). The in-game manual must be
@@ -108,8 +109,8 @@ test('Codex : ouvrable depuis chaque écran, deep-link contextuel, 3 chapitres, 
 
   // --- Reachable from a planet (deep-links to Deposits) -------------------
   await rail(page)
+    .getByRole('group', { name: 'Planets', exact: true })
     .getByRole('button')
-    .filter({ hasNotText: /Galaxy|Fleet|Market|Comms|Factions|Codex/ })
     .first()
     .click();
   await rail(page).getByRole('button', { name: 'Codex' }).click();

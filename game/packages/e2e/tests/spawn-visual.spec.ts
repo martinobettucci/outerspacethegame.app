@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O6-22 | docs/OVERHAUL.md §O6.22 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
 /** @verifies This test file verifies: docs/MASTER_PLAN.md §R4 (E2E visuel du spawn); docs/DESIGN_GUIDE.md §2.2/§3.2-v2; docs/GAME_BOOK.md §12. */
 /**
  * E2E — R4, le SPAWN vu par le joueur (contrat visuel, §16) : un compte
@@ -33,8 +34,8 @@ test('spawn : monde natal vivant, pyramide 350, grâce, ADN, flotte de naissance
   // --- Planète : population, grâce, ADN, premiers pas ---------------------
   const rail = page.getByRole('navigation', { name: 'Main' });
   await rail
+    .getByRole('group', { name: 'Planets', exact: true })
     .getByRole('button')
-    .filter({ hasNotText: /Galaxy|Fleet|Market|Comms|Factions|Codex/ })
     .first()
     .click();
   await expect(page.getByTestId('planet-canvas')).toBeVisible();

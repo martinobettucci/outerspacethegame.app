@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O6-22 | docs/OVERHAUL.md §O6.22 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
 /** @verifies docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §4 | docs/DAT.md §14.9 | docs/DESIGN_SYSTEM_APP.md §14.24 | docs/MANUAL_PLAN.md §10.2 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P2 “Card hand v2” (chunk AO, fold final); docs/MASTER_PLAN.md §R1; docs/DESIGN_SYSTEM_APP.md §5. */
 /**
@@ -16,8 +17,8 @@ const runId = Date.now().toString(36);
 async function openPlanet(page: import('@playwright/test').Page) {
   const rail = page.getByRole('navigation', { name: 'Main' });
   await rail
+    .getByRole('group', { name: 'Planets', exact: true })
     .getByRole('button')
-    .filter({ hasNotText: /Galaxy|Fleet|Market|Comms|Factions|Codex/ })
     .first()
     .click();
   await expect(page.getByTestId('planet-canvas')).toBeVisible();

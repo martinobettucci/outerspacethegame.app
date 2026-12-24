@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O6-22 | docs/OVERHAUL.md §O6.22 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
 /** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/§O6.13 | docs/DAT.md §14.7 | CLAUDE.md §15/§16 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P3 “Telescope intel”; docs/GAME_BOOK.md §4/§20; docs/DESIGN_GUIDE.md §4.1. */
 /**
@@ -73,8 +74,8 @@ test('intel : la lunette monte, le monde sauvage se révèle palier par palier',
   }
   const rail = page.getByRole('navigation', { name: 'Main' });
   await rail
+    .getByRole('group', { name: 'Planets', exact: true })
     .getByRole('button')
-    .filter({ hasNotText: /Galaxy|Fleet|Market|Comms|Factions/ })
     .first()
     .click();
   const board = await boardHelpers(page, planetId);
@@ -117,8 +118,8 @@ test('intel : la lunette monte, le monde sauvage se révèle palier par palier',
   // bouton suivant et sauterait un palier (observé : 1→3).
   const levelTo = async (target: number) => {
     await rail
+      .getByRole('group', { name: 'Planets', exact: true })
       .getByRole('button')
-      .filter({ hasNotText: /Galaxy|Fleet|Market|Comms|Factions/ })
       .first()
       .click();
     await expect(page.getByTestId('planet-canvas')).toBeVisible();

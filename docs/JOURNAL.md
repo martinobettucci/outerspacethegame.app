@@ -7522,3 +7522,15 @@ cases in 83 files at ×1. Type checks, 1919 shared, 1378 server
 and 3822 client tests and a local build passed. The large
 bundle warning remains. No public activation or player journey
 is claimed by this infrastructure unit.
+
+## O6.22 · Navigating the active planets
+
+The index appeared before the first controlled world. Select
+the Planets group explicitly in the 27 technical scenarios
+affected, preserving ordinals. The full isolated browser run
+passed 53 of 55 cases in 31.4 minutes. The docks and manual
+exchange cases failed because the plan press and the world
+both expose an accessible status. Scope the world confirmation
+to its own output. Both affected cases passed together in a
+new sector in 2.2 minutes. These tests use instruments. Player
+evidence continues to come from separate front-door runs.
