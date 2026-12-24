@@ -490,3 +490,12 @@ service and Fire or Scorched reports condition. Point to the surface
 readout, remaining armour, interrupted work and the confirmed end of
 repair. A cold site has not recovered lost armour. Keep the repair
 price, deadlines and production separate from animation.
+
+### 10.30. What the depot can promise
+
+Channel 4 explains the maximum and adjustable share of remote stocks,
+the local exception, the independent protection of vital stores, payment
+of a fee per receipt rounded up to a milli-tonne, the current deadline
+for a newly signed shipment, and first recourse on late cargo. Quote
+durations, percentages and unit precision from the running game. The
+manifest date on an earlier contract remains authoritative.

@@ -645,3 +645,11 @@ quantity each holder lost when a parcel at sea could not be replaced at its
 deadline (BOURSE §5). The row disappears with the parcel. It holds no stock
 and no census counts it. Losses settled before this migration cannot be
 attributed and are left alone.
+
+### 087 — Remote stock exposure
+
+O3.4, BOURSE §§3/11. Clamp earlier individual settings in bourse_shares to
+the new 0–50 range before replacing the percentage check. No row means the
+shared maximum. No migration of amounts, possessions, bonds, receipts or
+event times. Restore the earlier settings from a matching backup if the
+previous ceiling is needed again.

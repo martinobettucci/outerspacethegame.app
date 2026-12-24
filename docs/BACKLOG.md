@@ -214,7 +214,7 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O2-31"></a>
 - [ ] O2.31 · Harvesting gear reads the effective hold. GEAR_CATALOG §4.1, BALANCE_LOG Round 26. Follows O2.28. Any output that cannot fit is shown before the order.
 <a id="O3-4"></a>
-- [ ] O3.4 · Exchange incentives. BOURSE §§2–5, BALANCE_LOG Round 26. Late freight pays the claims it left unpaid, half of a remote stock at most is pledged, fees round up, spot delivery in 10 days.
+- [~] O3.4 · Exchange incentives. BOURSE §§2–5, BALANCE_LOG Round 26. Late freight pays the claims it left unpaid, half of a remote stock at most is pledged, fees round up, spot delivery in 10 days.
 <a id="O1-39"></a>
 - [ ] O1.39 · Warn before spending the ore of the first mine. DESIGN_GUIDE §17, BALANCE_LOG Round 26. The order stays possible.
 

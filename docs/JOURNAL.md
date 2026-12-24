@@ -8347,3 +8347,12 @@ Les livraisons absentes de la branche sont à vérifier individuellement.
 Le canal 4 et les convois sont présents. Les parcours de jeu, le règlement
 des échéances et les options restent à qualifier. Les essais se font
 exclusivement en développement.
+
+### 2026-12-24 · O3.4 · Stocks distants et engagements déjà signés
+
+Le premier parcours de jeu à Zemi et Drarim donne accès au carnet et au
+comparateur. Il montre encore 100 % et sept jours. Appliquer le tour 26
+aux nouveaux contrats. Préserver les échéances déjà signées et la
+répartition des pertes livrée en 086. Le plafond de transit ne doit pas
+empêcher une vente sur place. L’autorité conserve le minimum vital dans
+les deux cas. Spécification de la migration 087 avant le code.

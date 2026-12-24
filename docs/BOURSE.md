@@ -176,3 +176,25 @@ with the depth curve as an illustration. The set never opens by itself.
 - Played from the home page with keyboard and mouse by two Sovereigns: visit,
   open, sell, buy, resell part, read the manifest, haul it, hire a carrier,
   withdraw, reconnect, and read a refusal.
+
+## 11. Moving from the first spot book to Round 26
+
+The cap of half is for new pledges of a remote depot, including its
+bonds. Carrier rewards count against the same budget. An order drawn at
+the place itself, or against an existing title, needs no shipping
+allowance. This must not exempt physical stores at the place from the
+vital minimum. A depot may choose a smaller allowance down to zero.
+State which rule applies before asking for a signature. Keep the promised
+price, original quantity, deadline and cover of every existing order and
+shipment. The cap only restricts new commitments. Old stored percentages
+above the new maximum become 50. The date on an existing trip never moves.
+The ten-day period begins when the new obligation arises. Restitution on
+late freight uses migration 086, including when part was already netted.
+
+House fees apply to each fill of each visiting recipient. Round up once
+per fill in milli-tonnes, keeping zero when the rate or receipt is zero
+or the recipient owns the place. If that absorbs a one milli-tonne
+receipt, post zero net to that party without creating empty title rows.
+Display the fee and net amount before confirmation. Use the same rule for
+the comparison, preview, trade history and settlement. Check fragmented
+and minimum orders, home and away, with conservation across both legs.
