@@ -152,16 +152,17 @@ test('canal manuel : public → browse à quai → offre → acceptation → fre
   await page.getByLabel('Password', { exact: true }).fill(E2E_PASSWORD);
   await page.getByRole('button', { name: 'Enter the Silence' }).click();
   await expect(rail).toBeVisible({ timeout: 10_000 });
-  const waterBefore = await page.request
-    .get(`/api/planets/${sellerPlanet}`)
-    .then((r) => r.json())
-    .then((d: { stock: Record<string, { amount: number }> }) => Number(d.stock.water?.amount ?? 0));
   await rail.getByRole('group', { name: 'Planets', exact: true }).getByRole('button').first().click();
   const inbox = page.getByRole('region', { name: 'Manual offers' });
   await expect(inbox).toBeVisible({ timeout: 10_000 });
   await expect(inbox.getByText(/Buyara · 2 T ore ← 2 T water/)).toBeVisible();
   await inbox.scrollIntoViewIfNeeded();
   await shot(page, 'man-04-seller-inbox');
+  // Read just before the order: the colony keeps drinking meanwhile.
+  const waterBefore = await page.request
+    .get(`/api/planets/${sellerPlanet}`)
+    .then((r) => r.json())
+    .then((d: { stock: Record<string, { amount: number }> }) => Number(d.stock.water?.amount ?? 0));
   await inbox.getByRole('button', { name: /^Accept/ }).click();
   await expect(page.getByRole('status')).toContainText('Offer accepted');
   await expect(inbox).not.toBeVisible();

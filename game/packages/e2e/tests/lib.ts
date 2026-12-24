@@ -77,6 +77,15 @@ export async function revealCard(card: Locator): Promise<void> {
 }
 
 /**
+ * Opens a card for good by clicking its visible edge. A hovered card loses
+ * its place when the dock scrolls under a still pointer. An open one keeps it.
+ */
+export async function openCard(card: Locator): Promise<void> {
+  await revealCard(card);
+  await card.click({ position: { x: 16, y: 24 } });
+}
+
+/**
  * n-ième e-mail `<prefix>-<i>@test.local` dont l'ADN tech du starter
  * satisfait le prédicat (le seed du starter est une fonction PURE de
  * l'e-mail — l'ADN se lit AVANT d'inscrire).
@@ -244,7 +253,7 @@ export async function boardHelpers(
           .getByRole('article')
           .filter({ hasText: new RegExp(`^${key.replace(/_/g, ' ')}`) })
           .first();
-        await revealCard(card);
+        await openCard(card);
         const btn = card.getByRole('button', { name: 'Place' });
         if ((await btn.getAttribute('aria-pressed')) !== 'true') {
           await btn.click().catch(() => undefined);

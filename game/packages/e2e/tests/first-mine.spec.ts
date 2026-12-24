@@ -5,9 +5,9 @@
  * The test endpoint only tops up the ore, so that the bill ends on an exact
  * figure. Every order comes from the interface.
  */
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { BUILDINGS, probeBuildCost, TECH_NODES } from '@atg/shared';
-import { boardHelpers, pickEmailByDna, registerSovereign, revealCard, selectFleetShip, shot } from './lib.js';
+import { boardHelpers, openCard, pickEmailByDna, registerSovereign, revealCard, selectFleetShip, shot } from './lib.js';
 
 const MINE_T = BUILDINGS.mine!.placementCost.ore!;
 const NOTES = 'first-mine-notice';
@@ -29,12 +29,6 @@ async function topUp(page: Page, planetId: string, target: number) {
 }
 
 const RECIPES = /Choose what this industry will mint/;
-
-/** Clicks the visible edge of a card, so that it takes the focus from another. */
-async function raise(card: Locator) {
-  await revealCard(card);
-  await card.click({ position: { x: 16, y: 24 } });
-}
 
 /** Orders on a tile from the keyboard, as its map target allows. */
 const pressTile = (page: Page, index: number) =>
@@ -98,7 +92,7 @@ test('spending the ore of the first mine is announced and stays possible', async
   };
   const placeDepot = async (tile: number) => {
     const before = await depotCount();
-    await raise(card(/^depot/));
+    await openCard(card(/^depot/));
     await card(/^depot/).getByRole('button', { name: 'Place' }).click();
     await pressTile(page, tile);
     await expect.poll(depotCount).toBe(before + 1);
@@ -207,7 +201,7 @@ test('an ore mine under way leaves the notice nothing to say', async ({ page }) 
   await expect.poll(() => ore(page, planetId)).toBeCloseTo(left - MINE_T, 3);
   // The next depot leaves 2 T. Without the mine under way, it would be announced.
   const depot = hand.getByRole('article').filter({ hasText: /^depot/ }).first();
-  await raise(depot);
+  await openCard(depot);
   await expect(depot.getByRole('button', { name: 'Place' })).toBeEnabled();
   await expect(depot.getByRole('note')).toHaveCount(0);
   await shot(page, 'first-mine-04-mine-under-way');

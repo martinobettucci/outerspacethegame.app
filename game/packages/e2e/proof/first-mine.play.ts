@@ -1,8 +1,8 @@
 /** @spec docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM_APP.md §14.79 | docs/MANUAL_PLAN.md §10.59 */
 /** @verifies docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM_APP.md §14.79 | docs/MANUAL_PLAN.md §5/§10.59 */
 /** A new Sovereign spends the ore of the first mine, reads the notice in both languages, then builds the mine. */
-import { expect, test, type Locator } from '@playwright/test';
-import { revealCard } from '../tests/lib';
+import { expect, test } from '@playwright/test';
+import { openCard } from '../tests/lib';
 
 test('A new Sovereign keeps enough ore for the first mine', async ({ page }, info) => {
   test.setTimeout(240_000);
@@ -33,10 +33,6 @@ test('A new Sovereign keeps enough ore for the first mine', async ({ page }, inf
   const depot = card(/^(depot|dépôt)/i);
   const mine = card(/^mine/i);
   const free = page.getByRole('button', { name: /^Tile \d+ — build / });
-  const raise = async (target: Locator) => {
-    await revealCard(target);
-    await target.click({ position: { x: 16, y: 24 } });
-  };
   /** Orders on the first free tile, then waits for the site to appear there. */
   const settle = async (site: RegExp) => {
     const label = (await free.first().getAttribute('aria-label'))!;
@@ -51,7 +47,7 @@ test('A new Sovereign keeps enough ore for the first mine', async ({ page }, inf
   const studies = hand.locator('article[data-state="unlockable"]').filter({ hasText: /\dOre/ });
   for (const step of ['first', 'second']) {
     const left = await studies.count();
-    await raise(studies.last());
+    await openCard(studies.last());
     await shot('01-study-' + step);
     await studies.last().getByRole('button', { name: /^Unlock/ }).click();
     await expect(studies).toHaveCount(left - 1);
@@ -61,18 +57,18 @@ test('A new Sovereign keeps enough ore for the first mine', async ({ page }, inf
   const reading = await stock.innerText();
   if (parseInt(reading, 10) % 10 >= 8) {
     const pad = card(/^probe pad/);
-    await raise(pad);
+    await openCard(pad);
     await pad.getByRole('button', { name: 'Place', exact: true }).click();
     await expect(stock).not.toHaveText(reading, { timeout: 15_000 });
   }
   let placed = 0;
   for (; placed < 8; placed++) {
-    await raise(depot);
+    await openCard(depot);
     if (await notice.isVisible()) break;
     await depot.getByRole('button', { name: 'Place', exact: true }).click();
     await settle(/depot/i);
   }
-  await raise(depot);
+  await openCard(depot);
   await expect(notice).toHaveText(/^Leaves [\d.]+ T of ore\. The first ore mine costs 8 T and would have to wait\.$/);
   await expect(depot.getByRole('button', { name: 'Place', exact: true })).toBeEnabled();
   console.log('After', placed, 'depots:', await notice.innerText());
@@ -84,19 +80,19 @@ test('A new Sovereign keeps enough ore for the first mine', async ({ page }, inf
     await page.keyboard.press('Escape');
   };
   await language('Bridge settings', 'Français');
-  await raise(depot);
+  await openCard(depot);
   await expect(notice).toHaveText(/^Laisse [\d,]+ T de minerai\. La première mine de minerai coûte 8 T et devrait attendre\.$/);
   console.log(await notice.innerText());
   await shot('03-notice-fr');
   await language('Réglages de passerelle', 'English');
 
   // The mine itself carries no notice. Once it is under way, neither does the depot.
-  await raise(mine);
+  await openCard(mine);
   await expect(mine.getByRole('note')).toHaveCount(0);
   await mine.getByRole('button', { name: 'Place', exact: true }).click();
   await page.getByRole('dialog').getByRole('button', { name: /Extract ore/ }).click();
   await settle(/mine/i);
-  await raise(depot);
+  await openCard(depot);
   await expect(notice).toHaveCount(0);
   await shot('04-mine-under-way');
   expect(errors).toEqual([]);

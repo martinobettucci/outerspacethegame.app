@@ -202,7 +202,7 @@ and W/R rows remain the inventory for individual mechanics.
 - [x] O1.37 · Spoken replies, station idents and Exchange sounds. AUDIO_PLAN §§11–11.1, AUDIO_TAKES. Catalogue decoded. Played the three stations, the helm, a cargo selection with and without speech, an order and five Exchange cues. Measured each source in Chromium.
 
 <a id="O2-25"></a>
-- [~] O2.25 · A new course in flight. FLIGHT §20, DESIGN_GUIDE §9.1, SCHEMA §095. Unspent burn returned by grade, stale events ignored, lone ship released from its expedition, running programme paused. Unit, database at ×1 and ×3600, technical browser and played proof in both languages. The full technical browser campaign remains to be replayed.
+- [x] O2.25 · A new course in flight. FLIGHT §20, DESIGN_GUIDE §9.1, SCHEMA §095. Unspent burn returned by grade, stale events ignored, lone ship released from its expedition, running programme paused. Unit, database at ×1 and ×3600, full technical browser campaign and played proof in both languages.
 <a id="O2-26"></a>
 - [ ] O2.26 · Hazards on the way. Debris, black holes, flares and combined damage. FLIGHT §21, GAME_BOOK §22, DESIGN_GUIDE §§8.8, 10.4.
 <a id="O2-27"></a>
