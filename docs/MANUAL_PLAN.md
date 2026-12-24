@@ -577,3 +577,7 @@ Mention the retained photograph when a camera is unavailable, the retry action a
 ## 10.46. Listen to a shift
 
 Tell the reader how the site and machinery shots move the sound and which audio control adjusts it.
+
+## 10.47. Fighting as a formation
+
+Explain how to commit the named fighting members together, why one blocked ship can hold the attack, when nearby formation members defend a friendly vessel, and how to ask the mobile ships to break away while their individual timers run.

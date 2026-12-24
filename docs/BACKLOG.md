@@ -301,6 +301,9 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O1-45"></a>
 - [~] O1.45 · Listen through the site monitor. AUDIO_PLAN §11.2, DAT §14.46, DESIGN_SYSTEM_APP §14.67 and MANUAL_PLAN §10.46.
 
+<a id="O4-9"></a>
+- [~] O4.9 · Command the named formation in contact. FLEET_INSTRUCTIONS §10, COMBAT §20, DAT §14.47, DESIGN_SYSTEM_APP §14.68 and MANUAL_PLAN §10.47.
+
 ## P0 — Préproduction
 
 ### P0.1 Design canon

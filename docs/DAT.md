@@ -1366,3 +1366,7 @@ Close and reopen the same instrument. Test a retry without WebGL, tabbing backwa
 ## 14.46. Inspect the live mix
 
 Test a working annex, building works, a sealed site, a rupture and repair on the main deck. Verify screen projection, source lifetime, saturation, camera centering, side change on a turn, the dedicated machine shot and restoring the previous layer. Record the actual development browser through the keyboard and mouse harness in stereo with other buses down. Compare both channels and the peak. Treat the isolated development model room separately from a colony recording.
+
+## 14.47 — Formation combat commands
+
+Check formation and manual selection on the ledger and the combat screen, the automatic inclusion of a local defender, a noncombat leader, single hull, ineligible fighter, partial or duplicate list, split or stale revision, wrong commander, disappearing member, nonretaliating member and second formation. Repeat for a raid. For withdrawal cover two attached groups, static or disabled propulsion, stale battle identity, surface engagements and independent lock ages. Confirm the already tested simultaneous fire rotation and the exact authorized hostile witnesses. Play the offered orders using keyboard and mouse.
