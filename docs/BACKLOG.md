@@ -286,6 +286,9 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O4-8"></a>
 - [~] O4.8 · Attach a live vengeance receipt to its exact engagement. COMBAT §18, SCHEMA §094, DAT §14.41, DESIGN_SYSTEM_APP §14.64 and MANUAL_PLAN §10.41.
 
+<a id="O2-34"></a>
+- [~] O2.34 · Exact contact, limited replenishment and release ordering. COMBAT §19, FLIGHT §26, DAT §14.42 and MANUAL_PLAN §10.42.
+
 ## P0 — Préproduction
 
 ### P0.1 Design canon

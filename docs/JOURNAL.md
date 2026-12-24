@@ -8745,3 +8745,8 @@ L’existant tranche simultanément chaque minute de jeu, y compris hors connexi
 ### 2026-12-24 · O4.8 · Lien entre mission et combat
 
 - La destination d’une chasse est un contact. Ne jamais la remplacer par une bataille ni déduire le lien d’un combat ultérieur. Conserver séparément le combat réellement rejoint, avec effacement de la référence à sa clôture et nouveau contrôle de visibilité à la lecture.
+
+### 2026-12-24 · O2.34 · Suites de la relecture des ordres de flotte
+
+- Relecture indépendante puis vérification des chemins. Le visa et les coques étaient verrouillés dans un ordre opposé. Une unité de production supplémentaire pouvait rendre le plein proposé supérieur au plafond. L’entrée en renfort d’une Vengeance pouvait désigner le premier contact de l’équipe, et les ordres d’attaque directe omettaient le cas du tour déjà échu.
+- Fixer les règles de concurrence et d’admission, ainsi que la liste des données autorisées au pupitre des expéditions. Le tableau stratégique conserve ses droits de télescope.

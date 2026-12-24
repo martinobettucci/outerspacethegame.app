@@ -1346,3 +1346,7 @@ Keep the existing local career safeguards and genuine elapsed history. Use devel
 ## 14.41 — Live scope and stop receipt
 
 Derive the observer, coverage and distance from the same authorized snapshot used for the contact. No extra spatial rights. Use stable selection on an exact tie. Never project the hostile route, fuel, scan deadline or destination. Check mobile-only coverage, multiple sensors, shared-planet handoff and disappearance, completed and interrupted missions, active and ended battle links, locale changes and keyboard control.
+
+## 14.42 — Review races and precise admission
+
+Test stock growth between a shared review and release, the full and partial sufficiency edges, concurrent replacement and release, same-time direct joining on a closed turn, different possible targets on one side and destruction of the marked one. Inspect the fleet contact response fields under strategic and mobile coverage, preserving lawful intelligence outside that screen.

@@ -557,3 +557,7 @@ Teach the difference between joining a battle and receiving a firing slot. Among
 ## 10.41 — Reading a pursuit
 
 Explain the onboard range margin, overlapping planetary coverage and how to set distance and fuel using the controls. State why movement can outlive a hunt and where to follow a battle joined through Vengeance.
+
+## 10.42 — Limits of a signed order
+
+Indicate that additional local production remains at the port beyond the amount reviewed per ship. Vengeance names an observed attacker. If it no longer qualifies the order cannot automatically change its target at admission. Explain an attack refused at a closing volley and how to review the next one.
