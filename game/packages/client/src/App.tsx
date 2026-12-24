@@ -1,28 +1,62 @@
+/** @spec docs/BACKLOG.md#O6-31 | docs/DAT.md §14.30 | docs/DESIGN_SYSTEM_APP.md §5/§8 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P1 “Monorepo/app scaffolding” and §P2.codex; docs/DAT.md §2/§4; docs/DESIGN_SYSTEM_APP.md §5. */
 import { t } from './i18n/en.js';
 import { AppStateProvider, useAppState } from './state.tsx';
 import { AudioProvider } from './audio/useAudio.tsx';
 import { BgmController } from './audio/BgmController.tsx';
-import { LoginScreen } from './screens/LoginScreen.tsx';
-import { GameShell } from './screens/GameShell.tsx';
-import './styles/shell.css';
-import './styles/transmission.css';
-import './styles/bridge.css';
+/** @spec docs/BACKLOG.md §P1 “Monorepo/app scaffolding” | docs/DAT.md §2/§14 | docs/DESIGN_SYSTEM_APP.md §5/§8 | CLAUDE.md §21/22 */
+import { useEffect } from 'react';
+import { entryStations } from './stations/entryStations';
+import { warmUp } from './stations/station';
+import { StationGate } from './stations/StationGate';
+// The login form's own copy of these sheets. The bridge loads the complete
+// cascade, in its order, from styles/bridgeCascade.ts.
+import './styles/shell.css?gate';
+import './styles/transmission.css?gate';
+import './styles/bridge.css?gate';
+
+function Bootstrap() {
+  return (
+    <main className="ls-bootstrap" aria-live="polite">
+      <div className="ls-bootstrap__signal" aria-hidden="true">
+        <span />
+      </div>
+      <p>{t.status.loading}</p>
+    </main>
+  );
+}
+
+/** Fetches the bridge while the commander signs in, never ahead of the form. */
+function BridgePreheat() {
+  useEffect(() => warmUp([entryStations.bridge]), []);
+  return null;
+}
+
+function SignIn() {
+  return (
+    <StationGate station={entryStations.login} fallback={<Bootstrap />}>
+      {(Login) => (
+        <>
+          <Login />
+          <BridgePreheat />
+        </>
+      )}
+    </StationGate>
+  );
+}
 
 function Root() {
   const { me, authChecked } = useAppState();
   if (!authChecked) {
-    return (
-      <main className="ls-bootstrap" aria-live="polite">
-        <div className="ls-bootstrap__signal" aria-hidden="true">
-          <span />
-        </div>
-        <p>{t.status.loading}</p>
-      </main>
-    );
+    return <Bootstrap />;
   }
-  return me ? <GameShell /> : <LoginScreen />;
+  if (!me) return <SignIn />;
+  return (
+    <StationGate station={entryStations.bridge} fallback={<Bootstrap />}>
+      {(Bridge) => <Bridge />}
+    </StationGate>
+  );
 }
 
 export function App() {

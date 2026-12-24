@@ -1,3 +1,10 @@
+/** @spec docs/BACKLOG.md#O6-31 | docs/DAT.md §14.30 | docs/DESIGN_SYSTEM_APP.md §5/§8 */
+/** @spec docs/BACKLOG.md §P1 “Monorepo/app scaffolding” | docs/DAT.md §2/§14 | docs/DESIGN_SYSTEM_APP.md §5/§8 | CLAUDE.md §21/22 */
+import '../styles/bridgeCascade';
+import { bridgeStations } from '../stations/bridgeStations';
+import { StationGate } from '../stations/StationGate';
+import { warmUp } from '../stations/station';
+export { bridgeStations };
 /** @spec docs/BACKLOG.md#O1-36 | docs/OVERHAUL.md §O1.36 | docs/DESIGN_SYSTEM_APP.md §14.50 | docs/MANUAL_PLAN.md §1/6/10.28 */
 /** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
 import { useAccess } from '../access/useAccess';
@@ -26,16 +33,10 @@ import {useAudio} from '../audio/useAudio'
  * rail gauche (navigation compacte, sections futures désactivées AVEC
  * l'explication), zone de scène.
  */
-import {lazy as loadScreen,Suspense as StationWait} from 'react'
 import {BookKey,Satellite,MapPin,Orbit} from 'lucide-react'
 import {useMemo} from 'react'
 import {railTags} from '../directory/railTags'
 import {worldCopy} from '../directory/worldCopy'
-import '../directory/worldRail.css'
-const WorldIndex=loadScreen(()=>import('../directory/WorldIndex'))
-const OpticalDesk=loadScreen(()=>import('../access/OpticalDesk'))
-const CustodyScreen=loadScreen(()=>import('../custody/CustodyRoom'))
-const RegistryScreen=loadScreen(()=>import('../registry/RegistryRoom'))
 import {
   ChevronRight,
   CircleUserRound,
@@ -51,20 +52,13 @@ import {
   GraduationCap,
   BookOpen,
 } from 'lucide-react';
-import { type ReactNode, useLayoutEffect, useState } from 'react';
+import { type ReactNode, useEffect, useLayoutEffect, useState } from 'react';
 import { t } from '../i18n/en.js';
 import { useAppState } from '../state.tsx';
-import { GalaxyMap } from '../scenes/GalaxyMap.tsx';
-import { PlanetView } from '../scenes/PlanetView.tsx';
-const Codex = loadScreen(() => import('../codex/Codex.tsx').then(({ Codex }) => ({ default: Codex })));
 import { type CodexSectionId, defaultSectionFor } from '../codex/route';
 import { sound } from '../audio/effects';
 import { SimulationClock } from '../components/SimulationClock';
 import { HailIndicator } from '../diplomacy/EntryPoints';
-import { CombatScreen } from '../combat/CombatScreen';
-import { CommsScreen } from './CommsScreen.tsx';
-import { MarketScreen } from './MarketScreen.tsx';
-import { FleetScreen } from './FleetScreen';
 import { PictureControl } from '../components/PictureControl';
 import { AudioControls } from '../components/AudioControls.tsx';
 
@@ -133,6 +127,11 @@ function CrewedBridge({me}:{me:Me}) {
   const [settings,adjust]=useState(false);
   const allow={hotkeys:device.profile.hotkeys,hasWorld:!!me.planets.length,localRegistry:!!me.localRegistry};
   const lang=school.locale;
+  // The chart is on screen first. The other stations follow while the bridge is idle.
+  useEffect(()=>{
+    const {chart,registry,custody,...open}=bridgeStations;
+    return warmUp([chart,...Object.values(open),...(me.localRegistry?[registry,custody]:[])]);
+  },[me.localRegistry]);
   const labels=bridgeNav[lang];
   const deskRoutes=routes(allow,lang,me.planets[0]?.name);
   const bridgeHotkey=(route:Route)=>allow.hotkeys?keyCap(route):undefined;
@@ -327,42 +326,58 @@ function CrewedBridge({me}:{me:Me}) {
 
       <main id="ls-game-stage" className="ls-game-stage" tabIndex={-1}>
         {view.kind==='registry'&&me.localRegistry? (
-            <StationWait fallback={<p role="status">ATG · {school.locale==='fr'?'Lecture du registre…':'Reading registry…'}</p>}>
-              {view.custody?<CustodyScreen key={me.player.id} world={view.world} subject={view.subject} drawerKey={view.drawer} lang={school.locale} openHelp={()=>setCodexSection('registry')}/>:<RegistryScreen key={view.world??me.player.id} worldId={view.world} lang={school.locale} openHelp={()=>setCodexSection('registry')}/>}
-            </StationWait>
+          view.custody? (
+            <StationGate station={bridgeStations.custody} lang={lang}>
+              {(Custody)=><Custody key={me.player.id} world={view.world} subject={view.subject} drawerKey={view.drawer} lang={lang} openHelp={()=>setCodexSection('registry')}/>}
+            </StationGate>
+          ):(
+            <StationGate station={bridgeStations.registry} lang={lang}>
+              {(Registry)=><Registry key={view.world??me.player.id} worldId={view.world} lang={lang} openHelp={()=>setCodexSection('registry')}/>}
+            </StationGate>
+          )
         ):view.kind === 'galaxy' ? (
-          view.fleet ? <FleetScreen lang={school.locale}/> : <GalaxyMap lang={school.locale} />
+          view.fleet ? (
+            <StationGate station={bridgeStations.fleet} lang={lang}>{(Fleet)=><Fleet lang={lang}/>}</StationGate>
+          ) : (
+            <StationGate station={bridgeStations.chart} lang={lang}>{(Chart)=><Chart lang={lang}/>}</StationGate>
+          )
         ) : view.kind === 'comms' ? (
-          <CommsScreen initialTab={view.tab} bodyId={view.bodyId} />
+          <StationGate station={bridgeStations.comms} lang={lang}>
+            {(Comms)=><Comms initialTab={view.tab} bodyId={view.bodyId} />}
+          </StationGate>
         ) : view.kind === 'combat' ? (
-          <CombatScreen />
+          <StationGate station={bridgeStations.combat} lang={lang}>{(Combat)=><Combat />}</StationGate>
         ) : view.kind === 'market' ? (
-          <MarketScreen />
+          <StationGate station={bridgeStations.market} lang={lang}>{(Market)=><Market />}</StationGate>
         ) : (
-          view.kind==='planet' && <PlanetView lang={school.locale} key={view.planetId} planetId={view.planetId} />
+          view.kind==='planet' && (
+            <StationGate station={bridgeStations.colony} lang={lang}>
+              {(Colony)=><Colony lang={lang} key={view.planetId} planetId={view.planetId} />}
+            </StationGate>
+          )
         )}
       </main>
 
-      {settings&&<StationWait fallback={<p role="status" className="wd-loading">{instrument(lang,'loading')}</p>}>
-        <OpticalDesk lang={lang} language={locale=>school.preferences({locale})} device={device}
-          close={()=>adjust(false)} active={activeStation} go={travel} items={deskRoutes} />
-      </StationWait>}
-      {directory&&<StationWait fallback={<p role="status" className="wd-loading">{worldCopy[school.locale].title}…</p>}>
-        <WorldIndex worlds={me.planets} language={school.locale} current={activeWorld}
-          close={()=>showDirectory(false)} choose={openWorld}/>
-      </StationWait>}
+      {settings&&<StationGate station={bridgeStations.settings} lang={lang} close={()=>adjust(false)} fallback={<p role="status" className="wd-loading">{instrument(lang,'loading')}</p>}>
+        {(OpticalDesk)=><OpticalDesk lang={lang} language={locale=>school.preferences({locale})} device={device}
+          close={()=>adjust(false)} active={activeStation} go={travel} items={deskRoutes} />}
+      </StationGate>}
+      {directory&&<StationGate station={bridgeStations.directory} lang={lang} close={()=>showDirectory(false)} fallback={<p role="status" className="wd-loading">{worldCopy[school.locale].title}…</p>}>
+        {(WorldIndex)=><WorldIndex worlds={me.planets} language={school.locale} current={activeWorld}
+          close={()=>showDirectory(false)} choose={openWorld}/>}
+      </StationGate>}
       {school.room}
       {codexSection !== null ? (
-        <StationWait fallback={<p role="status" className="wd-loading">Codex…</p>}>
-        <Codex
-          lang={school.locale}
-          registry={me.localRegistry}
-          initialSection={codexSection}
-          onWatch={()=>{setCodexSection(null);school.open();}}
-          planetId={currentPlanet?.id ?? null}
-          onClose={() => setCodexSection(null)}
-        />
-        </StationWait>
+        <StationGate station={bridgeStations.codex} lang={lang} close={()=>setCodexSection(null)} fallback={<p role="status" className="wd-loading">Codex…</p>}>
+          {(Codex)=><Codex
+            lang={lang}
+            registry={me.localRegistry}
+            initialSection={codexSection}
+            onWatch={()=>{setCodexSection(null);school.open();}}
+            planetId={currentPlanet?.id ?? null}
+            onClose={() => setCodexSection(null)}
+          />}
+        </StationGate>
       ) : null}
     </div>
     </Reports>

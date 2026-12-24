@@ -1,6 +1,6 @@
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P1 “Auth + account lifecycle”; docs/GAME_BOOK.md §19; docs/DAT.md §5. */
-import { useState, type FormEvent } from 'react';
+import { type ComponentType, useEffect, useState, type FormEvent } from 'react';
 import {
   Atom,
   BadgeDollarSign,
@@ -18,8 +18,25 @@ import { ARCHETYPES, type Archetype } from '@atg/shared';
 import { api, type ApiError } from '../api.js';
 import { t } from '../i18n/en.js';
 import { PictureControl } from '../components/PictureControl';
-import { WakeSky } from '../scenes/three/WakeSky';
 import { useAppState } from '../state.tsx';
+
+/** The sky is decoration and brings three.js with it. It is fetched after the
+ * form is on screen. A Suspense here would hold the form back with it, and a
+ * failure leaves the painted background in place. */
+function DistantSky() {
+  const [Sky, setSky] = useState<ComponentType | null>(null);
+  useEffect(() => {
+    let live = true;
+    import('../scenes/three/WakeSky').then(
+      ({ WakeSky }) => live && setSky(() => WakeSky),
+      () => undefined,
+    );
+    return () => {
+      live = false;
+    };
+  }, []);
+  return Sky && <Sky />;
+}
 
 const ARCHETYPE_ICONS: Record<Archetype, LucideIcon> = {
   militarist: Shield,
@@ -75,7 +92,7 @@ export function LoginScreen() {
   return (
     <main className={`ls-auth ls-auth--${mode}`}>
       <div className="ls-auth__ambience" aria-hidden="true">
-        <WakeSky />
+        <DistantSky />
       </div>
       <div className="wake-broadcast">
         <span><img src="/atg.svg" width="46" height="46" alt="" /> ATG</span>

@@ -6,6 +6,10 @@
   stock et non du recensement suivant. Les derniers habitants ne meurent plus
   un jour avant la date affichée. Une livraison couvrant un jour lève
   l’alarme aussitôt. Une réserve vide n’est plus annoncée stable.
+- **O6.31 · Chargement par poste.** La page d’accueil télécharge 280 ko de
+  script au lieu de 2 703 ko. Chaque poste arrive à son ouverture. Un poste
+  qui ne se charge pas le dit et propose de recharger la passerelle. Le fond
+  marin caché sous l’eau n’est plus dessiné deux fois.
 - **O3.2a · Règles pures de la Bourse.** Ordres, couverture, appariement,
   comparaison des places, positions, échéances et pertes en quantités
   entières. Le serveur et l’écran suivent dans O3.2b à O3.2d.

@@ -5,7 +5,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { type Broadcast, RELAY_CAPACITY } from '@atg/shared';
 import { AirQueue, type Command } from './airQueue';
 import { prepareCopy, type Edition } from './copy';
-import { directSignal } from '../scenes/three/picture';
+import { directSignal } from '../scenes/three/pictureSignal';
 
 type Signal = 'tuning' | 'connected' | 'lost';
 interface Feed {

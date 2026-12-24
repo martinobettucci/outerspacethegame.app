@@ -1212,3 +1212,15 @@ secret and a read-only token, and deploys nothing. Third-party actions are
 pinned to full commit identifiers. Database suites run at ×1 and ×3600. The
 browser job keeps captures and videos for seven days. A person still has to
 look at them, and played journeys stay on a workstation.
+
+### 14.30. Stations on demand
+
+O6.31. `client/src/stations/` declares every station of the bridge as a
+separate file loaded when it is opened, then warmed in the background. The
+login page loads its own form and nothing of three.js. `loadGraph.test.ts`
+fails when a static import brings a station or the renderer back into the
+first download. Style order is fixed in `styles/bridgeCascade.ts`, so the
+order of arrival cannot change the look. A browser does not ask again for a
+file that failed, so the only honest recovery is a reload, offered by the
+failure message. Measured on 24 December: 280 kB instead of 2,703 kB before
+login (95 kB and 890 kB compressed).

@@ -291,7 +291,7 @@ export const codexEn = {
     analog:
       'Drag the ribbed handle along a slot to set a level. Hold Shift while dragging for fine control. Turn the zoom dial around its centre or click a graduation. For exact steps, focus the control and use the arrow keys. Home and End reach the limits. A lifted switch and a lit lamp indicate an active circuit.',
     bridge:
-      'The left console shows the key for each station. Press G for the chart, P for your first world, F for Fleet, D for Defense, M for Market, C for Comms or B for Factions. Press ? to open the Codex. These shortcuts pause while typing or using a dialog.',
+      'The left console shows the key for each station. Press G for the chart, P for your first world, F for Fleet, D for Defense, M for Market, C for Comms or B for Factions. Press ? to open the Codex. These shortcuts pause while typing or using a dialog. A station loads when you first open it. If the link drops, choose Reload the bridge. Confirmed orders are kept.',
     signal:
       'The CRT key switches the glass displays between phosphor and direct picture. Both keep the controls sharp. With reduced motion enabled, ambient movement and interference stop. The signal choice stays on this device.',
     title: 'Audio',

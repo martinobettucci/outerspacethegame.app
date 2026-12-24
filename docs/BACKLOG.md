@@ -188,6 +188,9 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O2-24"></a>
 - [~] O2.24 · A gate whose far world is lost. GAME_BOOK §§6/22/27, DESIGN_GUIDE §9.3, FLIGHT §16, DAT §14, MANUAL_PLAN §5. One-way exit near the lost world, no gate lost by a founding world spared at the edge of a nova, a frame under construction or a doubly orphaned gate removed. Unit, database, technical browser and played proof.
 
+<a id="O6-31"></a>
+- [~] O6.31 · Stations loaded on demand, login page under 100 kB of compressed script, colony sea drawn before its floor. DAT §14.30. Unit proof and before and after captures. The full browser campaign is still to run.
+
 <a id="O2-25"></a>
 - [ ] O2.25 · A new course in flight. FLIGHT §20, DESIGN_GUIDE §9.1.
 <a id="O2-26"></a>

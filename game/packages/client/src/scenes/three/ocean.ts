@@ -217,7 +217,7 @@ export function ocean(climate: Climate) {
   const sea = new T.Mesh(new T.PlaneGeometry(90, 90), shader);
   sea.rotation.x = -Math.PI / 2;
   sea.position.y = -0.51;
-  sea.renderOrder = 3;
+  sea.renderOrder = -1;
   function chart(width: number, height: (x: number, z: number) => number) {
     uniforms.coastalWidth.value = width;
     const values = shoals.image.data;

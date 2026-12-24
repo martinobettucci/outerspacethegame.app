@@ -5,20 +5,52 @@ import {
   type CSSProperties, type InputHTMLAttributes, type PointerEvent,
   useEffect, useRef,
 } from 'react';
-import { type Mechanism, mountPart } from '../scenes/three/panelHardware';
+import type { Mechanism, mountPart } from '../scenes/three/panelHardware';
 
 import { sound } from '../audio/effects';
+
+// The rendered mechanism is a finish over a working control, and brings
+// three.js with it. Once it has arrived every later part mounts immediately.
+type Workshop = { mountPart: typeof mountPart };
+let workshop: Workshop | undefined;
+let delivery: Promise<Workshop> | undefined;
+function openWorkshop() {
+  delivery ??= import('../scenes/three/panelHardware').then(
+    (parts) => (workshop = parts),
+    (cause: unknown) => {
+      delivery = undefined;
+      throw cause;
+    },
+  );
+  return delivery;
+}
 
 function HardwarePart({ kind, value }: { kind: Mechanism; value: number }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const control = useRef<ReturnType<typeof mountPart> | null>(null);
+  const position = useRef(value);
   useEffect(() => {
-    if (!ref.current) return;
-    const instance = mountPart(ref.current, kind);
-    control.current = instance;
-    return () => instance.unmount();
+    const canvas = ref.current;
+    if (!canvas) return;
+    let live = true;
+    function fit(parts: Workshop) {
+      if (!live || !canvas) return;
+      control.current = parts.mountPart(canvas, kind);
+      control.current.set(position.current);
+    }
+    if (workshop) fit(workshop);
+    // Without it the CSS drawing of the control stays in place.
+    else void openWorkshop().then(fit, () => undefined);
+    return () => {
+      live = false;
+      control.current?.unmount();
+      control.current = null;
+    };
   }, [kind]);
-  useEffect(() => control.current?.set(value), [kind, value]);
+  useEffect(() => {
+    position.current = value;
+    control.current?.set(value);
+  }, [kind, value]);
   return <canvas aria-hidden="true" ref={ref} className="hw-component" />;
 }
 
