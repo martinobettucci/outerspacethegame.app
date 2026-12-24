@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-2 | docs/BACKLOG.md#O6-32 | docs/BOURSE.md §§1–6/9/10 | docs/BROADCAST.md §7 | docs/AUDIO_PLAN.md §11 | docs/DESIGN_SYSTEM_APP.md §14.21 | docs/MANUAL_PLAN.md §5 | docs/OVERHAUL.md §O6.32 */
 /** @spec docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
 /** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
 /** @spec docs/BACKLOG.md#O5-5b | docs/OPTIONAL_SERVICES.md §5.4 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.39 | docs/MANUAL_PLAN.md §10.18 */
@@ -26,6 +27,7 @@ if (
   ![
     'diplomacy',
     'commerce',
+    'freight',
     'combat',
     'salvage',
     'scrap',
@@ -59,7 +61,10 @@ try {
   if (rows[0].name !== url.pathname.slice(1)) throw Error('Unexpected database.');
   await runMigrations(pool);
   console.info(JSON.stringify({ career, scale: config.TIME_SCALE, database: rows[0].name }));
-  if(career==='nox'){
+  if (career === 'freight') {
+    const { seedFreight } = await import('./freightProof.js');
+    await seedFreight(pool);
+  } else if(career==='nox'){
      const {seedFlare}=await import('./flareProof.js')
      if(!['bare','radio'].includes(process.argv[3]??'bare'))throw Error('Use bare or radio')
      if(process.argv[3]==='radio'){

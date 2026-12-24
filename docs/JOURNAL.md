@@ -8365,3 +8365,28 @@ alors que le transporteur la voyait indisponible à Zemi. Le verrou du
 serveur vérifie le lieu. Corriger l’annonce sur les deux écrans sans
 livrer la position du transporteur et relier la manutention à la vraie
 cargaison. Décision écrite avant le changement du protocole.
+
+### 2026-12-24 · O3.2d / O6.32 · Zemi avant et après la première visite
+
+Le profil de développement freight prépare par les services métier deux
+carrières indépendantes. Les deux joueurs ont une soute vide. Le marchand
+a déjà vu Drarim, le pilote ne connaît pas Zemi. Aucun ordre ni accès
+boursier n'est créé par cette préparation. Le navigateur commence à
+l'accueil, sans interface de test, pour les deux connexions.
+
+- commerce_22-1 à vitesse normale, 1152 × 720, mouvements réduits.
+  Ouverture de Zemi, signature et profondeur du carnet, comparaison et
+  lecture du stock de silicium de Drarim. 13,3 s avec les deux postes.
+- freight_4-1 à ×7400, 1440 × 900. Le gouverneur civique ne peut pas
+  ouvrir sa place. Zemi est absent du canal. Le vol du Souverain sur
+  150,78 pc ouvre l'accès. Après achat d'une tonne de minerai pour
+  deux de silicium et revente de 0,3 au même prix, l'ancien tarif donne
+  0,698 T de titre et 1,401 T à livrer. Le pilote publie une course de
+  0,6 T contre 0,1 T de carbone. Le marchand l'accepte. Lecture des
+  deux colis à bord, en sens contraires. 1 min 30. Le passage freight_3-1
+  avait montré le même résultat et la commande prématurée de remise.
+
+Le clavier et la souris sont les seules entrées de ces parcours. Contrôle
+TypeScript serveur réussi. Ces lectures précèdent le changement de frais
+O3.4. Il reste à faire voler les deux cargos, remettre, retirer, examiner
+un refus et reprendre après reconnexion avec les montants définitifs.

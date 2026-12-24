@@ -182,7 +182,7 @@ and W/R rows remain the inventory for individual mechanics.
   - [x] O3.2a · Pure rules in shared. BOURSE §§2–4, 6, 10.
   - [x] O3.2b · Places, orders, titles, settlement and deadlines on the server. BOURSE §§1–4, 6, 8.
   - [x] O3.2c · Sealed parcels, manifest and carriers. BOURSE §5.
-  - [~] O3.2d · Channel 4 on the bridge television, Player Codex and played proof. BOURSE §§9–10. Screen and handbook delivered. The played proof with two Sovereigns is missing.
+  - [~] O3.2d · Channel 4 on the bridge television, Player Codex and played proof. BOURSE §§9–10. Screen and handbook delivered. Two Sovereigns reached the two loaded holds. Still to play the flights, settlement, withdrawal, refusal and reconnection.
   - [ ] O3.2e · Forwards and covered options. BOURSE §7.
   - [~] O3.2f · Joint arrival signal without carrier tracking, animated loading and delivery. BOURSE §§5/12, DAT §14.31, ANIMATION §7, DESIGN_SYSTEM_APP §14.52, MANUAL_PLAN §10.30.
 
