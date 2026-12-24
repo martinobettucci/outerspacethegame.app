@@ -1,0 +1,75 @@
+/** @spec docs/BACKLOG.md#O4-12 | docs/COMBAT.md §§4–5/14/23 | docs/DAT.md §14.52 | docs/DESIGN_SYSTEM_APP.md §14.72 | docs/MANUAL_PLAN.md §10.51 */
+/** @verifies docs/BACKLOG.md#O4-12 | docs/COMBAT.md §§4–5/14/23 | docs/DAT.md §14.52 | docs/DESIGN_SYSTEM_APP.md §14.72 | docs/MANUAL_PLAN.md §10.51 */
+import { test, expect } from '@playwright/test';
+import { aboard, key, button, shot, dialog } from './channelSteps';
+import { collectClipping } from '../tests/clipping';
+const fr = process.env.ATG_SMALL_VIEW === '1';
+test.use({ viewport: fr ? { width: 1152, height: 720 } : { width: 1440, height: 900 } });
+test('Risk a raid under orbital cover and see the garrison and its fighter alternate', async ({
+  page,
+}, proof) => {
+  test.setTimeout(155000);
+  const errors: string[] = [];
+  page.on('pageerror', (err) => errors.push(err.message));
+  page.on('console', (m) => {
+    if (m.type() === 'error' && !m.text().includes('401 (Unauthorized)')) errors.push(m.text());
+  });
+  const b = (name: string | RegExp) => button(page, name),
+    t = (en: string, f: string) => (fr ? f : en);
+  await aboard(page, 'flight-2628');
+  if (fr) {
+    await b('Bridge settings').click();
+    await page.getByRole('radio', { name: 'Français', exact: true }).click();
+    await key(page, 'Escape');
+    await expect(page.locator('.cab-opt')).toHaveCount(0);
+  }
+  await b(t('Defense', 'Défense')).click();
+  await b(/Comet Watch/).click();
+  await b(/^Surface/).click();
+  const pane = page.locator('.def-right');
+  const hint = pane.getByText(t('Who opens fire?', 'Qui ouvre le feu ?'), { exact: true });
+  await hint.click();
+  await expect(pane).toContainText(
+    t('Ships and batteries take turns', 'Vaisseaux et batteries se relaient'),
+  );
+  await expect(pane).toContainText(t('one exposed building', 'un seul bâtiment exposé'));
+  await shot(page, proof, 'brief');
+  expect(await page.locator('.def').evaluate(collectClipping)).toEqual([]);
+  await key(page, 'Enter');
+  await expect(pane.locator('details.def-approach')).not.toHaveAttribute('open', '');
+  const strike = b(t('Strike surface', 'Bombarder'));
+  await strike.click();
+  await expect(dialog(page)).toContainText(t('No withdrawal', 'Aucun repli'));
+  await expect(dialog(page)).toContainText('Velix');
+  await shot(page, proof, 'warning');
+  await key(page, 'Escape');
+  await expect(dialog(page)).toHaveCount(0);
+  await expect(strike).toBeEnabled();
+  await strike.click();
+  await button(dialog(page), t('Confirm order', 'Confirmer l’ordre')).click();
+  await expect(
+    page.getByText(fr ? /Ordre de bombardement envoyé/ : /Surface strike ordered/),
+  ).toBeVisible();
+  await b(fr ? /^Combats\s*1/ : /^Battles\s*1/).click();
+  await expect(page.locator('.fw-hull').filter({ hasText: 'Velix' })).toBeVisible();
+  await expect(page.locator('.fw-hull').filter({ hasText: 'Polar Guard' })).toBeVisible();
+  await shot(page, proof, 'approach');
+  const log = page.locator('.fw-log');
+  const read: string[] = [];
+  for (let n = 1; n <= 3; n++) {
+    const replay = button(log, new RegExp(t('Replay', 'Revoir') + '\\s*' + n + '$'));
+    await expect(replay).toBeEnabled({ timeout: 40000 });
+    const line = (await log.locator(':scope > span').innerText()).trim();
+    read.push(line);
+    console.info(JSON.stringify({ n, line }));
+    await shot(page, proof, 'salvo-' + n);
+    expect(line.match(/→/g)).toHaveLength(2);
+    expect(line).toContain('Comet Watch →');
+    expect(line).toContain('→ Comet Watch');
+    if (n === 1) await replay.click();
+  }
+  expect(read.some((l) => l.includes('Polar Guard →'))).toBe(true);
+  expect(read.some((l) => !l.includes('Polar Guard →'))).toBe(true);
+  expect(await page.locator('.def').evaluate(collectClipping)).toEqual([]);
+  expect(errors).toEqual([]);
+});
