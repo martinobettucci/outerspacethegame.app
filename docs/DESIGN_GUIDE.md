@@ -449,8 +449,14 @@ When a survival stock hits **zero** and local net flow is negative:
 - **oxygen = 0 (where consumed) → instant total death.**
 Deaths are **linear to a FIXED deadline** set when the stock empties
 (`deaths/day = P / daysLeft`) — Round 9: a naïve `P/horizon` rate decays
-exponentially and never finishes; the canon says *everyone* dies. The
-deadline clears if the stock recovers before it strikes.
+exponentially and never finishes; the canon says *everyone* dies. Each
+daily count charges only the time elapsed since the reserve emptied or
+since the previous count, so the last residents die at the deadline and
+never before it. The clock starts at the stock-out itself. It lifts as
+soon as rations are fully served by a steady flow or by a reserve that
+covers a game day. A smaller delivery feeds people without moving the
+date. A Crusader starts its clock at the daily ration it cannot serve
+and follows the same count.
 Projected dry dates + loud alarms are mandatory UI (inverse of the
 deposit projected-dry-date pattern). Oxygen being binary, its alarm must
 fire far in advance.
@@ -1398,8 +1404,8 @@ Per canon §5/§23. Concrete:
 ## 17. Player journeys (expected behavior)
 
 **First hour:** spawn (350 people on the stable pyramid, under early job
-capacity and protected by colony grace; fuel in the tank; a pilot on the
-roster) → telescope (600 pc when maxed — the guaranteed neighbor shell is
+capacity and protected by colony grace; fuel in store and an empty
+hauler to fill; a pilot on the roster) → telescope (600 pc when maxed — the guaranteed neighbor shell is
 visible) → probe the ≤60 pc uninhabited worlds → mine/farm → the efficiency
 lesson (UI: "mine at 34% — assign workforce"). Session-one takeaways: tilted
 bell + finite deposits + *someone is out there*.

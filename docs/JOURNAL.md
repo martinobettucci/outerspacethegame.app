@@ -8244,3 +8244,19 @@ Un audit en lecture seule a comparé chaque ligne ouverte de P0.4 à P2 au code
 et à ses essais. Les lignes déjà livrées sont cochées. Deux choix restaient à
 écrire. Un service reste actif ou inactif, sans seuil de personnel. Le
 logement règle les naissances et non la capacité.
+
+### 2026-12-24 · O6.30 · La date de perte totale mentait d’un jour
+
+- La spécification de la tranche solo a relevé deux écarts. Le recensement
+  posait l’échéance jusqu’à un jour après la rupture, et l’écran disait
+  « stable » dans l’intervalle. Il débitait ensuite la journée à venir, donc
+  le dernier relevé avant l’échéance tuait tout le monde.
+- Le rebase pose et lève maintenant l’horloge, puisque toute variation de
+  stock y passe. Le recensement ne compte que le temps écoulé.
+- Une miette ne remet pas trois jours au compteur. La levée demande une
+  ration complète, tenue par un flux stable ou par un jour de réserve.
+- Le Crusader sert ses rations une fois par jour. Son horloge part donc du
+  premier service manqué, avec le même calcul.
+- DESIGN_GUIDE §17 parlait d’un réservoir plein au départ. Le jeu livre le
+  carburant en réserve et un cargo vide, que la première leçon fait remplir.
+  Le guide suit le jeu.

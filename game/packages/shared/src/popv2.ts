@@ -249,18 +249,20 @@ export const CLOCK_DAYS: Record<'water' | 'food', number> = {
 };
 
 /**
- * Morts du jour sous horloge : LINÉAIRES vers l'échéance FIXE posée au
- * moment de l'épuisement (Round 9 : un taux P/horizon naïf décroît
- * exponentiellement et ne finit jamais — le canon dit TOUT LE MONDE).
+ * Morts sous horloge depuis le relevé précédent (un jour, ou moins si la
+ * réserve s'est vidée entre-temps) : LINÉAIRES vers l'échéance FIXE posée à
+ * l'épuisement. Les derniers habitants tombent À l'échéance, jamais avant.
  */
-export function clockDeathsPerDay(
+export function clockDeaths(
   pop: number,
   nowMs: number,
   deadlineMs: number,
-  timeScale=1,
+  durationDays: number,
+  timeScale = 1,
 ): number {
-  const leftDays = Math.max((deadlineMs - nowMs)*timeScale / 86_400_000, 1e-6);
-  return pop / leftDays;
+  const left = Math.max(0, ((deadlineMs - nowMs) * timeScale) / 86_400_000);
+  const elapsed = Math.min(1, Math.max(0, durationDays - left));
+  return left <= 1e-9 ? pop : (pop * elapsed) / (left + elapsed);
 }
 
 /* ------------------------------------------------------------------ */

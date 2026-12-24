@@ -2,6 +2,10 @@
 
 ## [Non publié]
 
+- **O6.30 · Horloges de famine exactes.** L’échéance part de la rupture de
+  stock et non du recensement suivant. Les derniers habitants ne meurent plus
+  un jour avant la date affichée. Une livraison couvrant un jour lève
+  l’alarme aussitôt. Une réserve vide n’est plus annoncée stable.
 - **O3.2a · Règles pures de la Bourse.** Ordres, couverture, appariement,
   comparaison des places, positions, échéances et pertes en quantités
   entières. Le serveur et l’écran suivent dans O3.2b à O3.2d.

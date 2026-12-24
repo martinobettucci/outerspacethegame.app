@@ -45,6 +45,7 @@ import {
   type IndustryState,
   type RatesResult,
 } from './production.js';
+import { settleDeathClocks } from './survival.js';
 import { evalShipHull, rebaseShipDrain, evalShipFuel, spentProbe, shipRation, hoverFuelDue, survivalOverdue } from './shipDrain.js';
 
 /** Coque du propriétaire en survol — candidate au drain planétaire (GB §7).
@@ -511,6 +512,7 @@ export async function recomputePlanetRates(
   );
 
   if (snap.sealedMs != null) return snap;
+  await settleDeathClocks(client, snap, nowMs);
   let earliestStockEdge: number | null = null;
   // Bords à la baisse : un stock atteint 0.
   for (const res of resources) {

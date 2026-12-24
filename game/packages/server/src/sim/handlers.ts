@@ -67,7 +67,7 @@ import {
   BUILDINGS,
   CLAIM_RADIUS_PC,
   CLOCK_DAYS,
-  clockDeathsPerDay,
+  clockDeaths,
   canColonizeBody,
   COLONY_SEED_STOCK,
   FOOD_RESOURCES,
@@ -110,6 +110,7 @@ import { enqueue, type EventHandler, type GameEvent } from './events.js';
 import { crossingTime,gameDaysToRealMs, whenReaches } from './lazy.js';
 import { recomputePlanetRates } from './rebase.js';
 import { populationIndicators } from './population.js';
+import { isStarving } from './survival.js';
 import { extinguishPlanet } from './extinction.js';
 import { evalStarFuel, releaseHarvest } from '../services/harvest.js';
 import { runAutoTrade, scheduleAutoTradeCheck } from '../services/hoverTrade.js';
@@ -579,17 +580,14 @@ export const crusaderDaily: EventHandler = async (client, event) => {
   }
 
   // 3. Horloges eau/vivres (linéaires à échéance : eau 3 j, vivres 10 j).
-  let clockDeaths = 0;
+  let starved = 0;
   for (const family of ['water', 'food'] as const) {
     const shorted = served[family] < needs[family] - 1e-9;
     if (shorted) {
       if (!clocks[family]) {
         clocks[family] = nowMs + gameDaysToRealMs(CLOCK_DAYS[family], config.TIME_SCALE);
       }
-      clockDeaths += Math.min(
-        popBefore,
-        clockDeathsPerDay(popBefore, nowMs, Number(clocks[family]),config.TIME_SCALE),
-      );
+      starved += clockDeaths(popBefore, nowMs, Number(clocks[family]), CLOCK_DAYS[family], config.TIME_SCALE);
     } else if (clocks[family]) {
       delete clocks[family]; // ravitaillé : l'horloge se lève
     }
@@ -635,7 +633,7 @@ export const crusaderDaily: EventHandler = async (client, event) => {
   // 6. Morts (horloges + chômage + surcap) réparties proportionnellement.
   const deaths = Math.min(
     pyr.children + pyr.actives + pyr.seniors,
-    clockDeaths + unempDeaths + overcapDeaths,
+    starved + unempDeaths + overcapDeaths,
   );
   addProportionalDeaths(counters, pyr, deaths);
   pyr = applyDeaths(pyr, deaths);
@@ -961,56 +959,22 @@ export const popDaily: EventHandler = async (client, event) => {
   addProportionalDeaths(counters, pyr, parabDeaths);
   pyr = applyDeaths(pyr, parabDeaths);
 
-  // 4. Horloges de mort (eau/vivres) : famille À SEC et besoin non servi
-  //    ⇒ échéance FIXE posée + morts linéaires quotidiennes ; le retour
-  //    du stock lève l'horloge. Oxygène : mort INSTANTANÉE totale.
-  const clocks: Partial<Record<'water' | 'food', string>> = {
-    ...snap.clockDeadlines,
-  };
-  const stockOf = snap.stocks as Record<string, number | undefined>;
-  const familyStock = (family: readonly string[]) =>
-    family.reduce((s, r) => s + (stockOf[r] ?? 0), 0);
-  const starving = (family: 'water' | 'food') => {
-    const need =
-      family === 'water' ? snap.rates.popNeeds.water : snap.rates.popNeeds.food;
-    const served =
-      family === 'water'
-        ? snap.rates.popConsumption.water
-        : snap.rates.popConsumption.food;
-    const stock = familyStock(family === 'water' ? ['water'] : FOOD_RESOURCES);
-    return need > 1e-9 && served < need - 1e-9 && stock <= 1e-6;
-  };
+  // 4. Horloges de mort (eau/vivres) : le rebase ci-dessus pose ou lève
+  //    l'échéance (survival.ts) ; ici, les morts linéaires du temps écoulé.
+  //    Oxygène : mort INSTANTANÉE totale.
+  const clocks = snap.clockDeadlines;
   for (const family of ['water', 'food'] as const) {
-    if (starving(family)) {
-      if (!clocks[family]) {
-        const deadline = nowMs + gameDaysToRealMs(CLOCK_DAYS[family], config.TIME_SCALE);
-        clocks[family] = new Date(deadline).toISOString();
-        await enqueue(client, 'pop_clock', new Date(deadline), {
-          bodyId,
-          family,
-        });
-      } else {
-        const pop = pyr.children + pyr.actives + pyr.seniors;
-        const d = Math.min(
-          pop,
-          clockDeathsPerDay(pop, nowMs, new Date(clocks[family]!).getTime(),config.TIME_SCALE),
-        );
-        addProportionalDeaths(counters, pyr, d);
-        pyr = applyDeaths(pyr, d);
-      }
-    } else if (clocks[family]) {
-      delete clocks[family];
-      await client.query(
-        `DELETE FROM events WHERE processed_at IS NULL AND kind = 'pop_clock'
-           AND lower(payload->>'bodyId') = lower($1) AND payload->>'family' = $2`,
-        [bodyId, family],
-      );
-    }
+    const deadline = clocks[family];
+    if (!deadline || !isStarving(snap, family)) continue;
+    const d = clockDeaths(pyr.children + pyr.actives + pyr.seniors, nowMs,
+      new Date(deadline).getTime(), CLOCK_DAYS[family], config.TIME_SCALE);
+    addProportionalDeaths(counters, pyr, d);
+    pyr = applyDeaths(pyr, d);
   }
   if (
     snap.rates.popNeeds.oxygen > 1e-9 &&
     snap.rates.popConsumption.oxygen < snap.rates.popNeeds.oxygen - 1e-9 &&
-    familyStock(['oxygen']) <= 1e-6
+    (snap.stocks.oxygen ?? 0) <= 1e-6
   ) {
     addProportionalDeaths(counters, pyr, pyr.children + pyr.actives + pyr.seniors);
     pyr = { children: 0, actives: 0, seniors: 0 };
@@ -1076,7 +1040,7 @@ export const popDaily: EventHandler = async (client, event) => {
  * / vivres 10 j, DG §3.2-v2 i) : si la famine court TOUJOURS, toute la
  * population restante meurt (canon « everyone dies ») ; si le stock est
  * revenu entre-temps, l'événement périmé se tait (l'horloge a été levée
- * par le pop_daily). Idempotent.
+ * par le rebase). Idempotent.
  */
 export const popClock: EventHandler = async (client, event) => {
   const bodyId = String(event.payload.bodyId ?? '');
@@ -1086,17 +1050,7 @@ export const popClock: EventHandler = async (client, event) => {
   const snap = await recomputePlanetRates(client, bodyId, nowMs);
   if (!snap || !snap.ownerId || snap.population <= 0) return;
   if (snap.sealedMs != null || !isCurrentAlarm(snap.clockDeadlines, family, nowMs)) return;
-  const need =
-    family === 'water' ? snap.rates.popNeeds.water : snap.rates.popNeeds.food;
-  const served =
-    family === 'water'
-      ? snap.rates.popConsumption.water
-      : snap.rates.popConsumption.food;
-  const stock = (family === 'water' ? ['water'] : [...FOOD_RESOURCES]).reduce(
-    (s, r) => s + (snap.stocks[r as keyof typeof snap.stocks] ?? 0),
-    0,
-  );
-  if (need > 1e-9 && served < need - 1e-9 && stock <= 1e-6) {
+  if (isStarving(snap, family)) {
     await extinguishPlanet(client, snap, nowMs);
   } else {
     // Famine résolue : lever l'horloge persistée.

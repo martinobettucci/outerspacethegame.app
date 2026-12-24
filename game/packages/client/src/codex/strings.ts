@@ -110,7 +110,7 @@ export const codexEn = {
     exactOxygen: 'Hostile-climate oxygen draw, per thousand heads per day.',
     exactMedicine: 'Optional medicine base burn, per thousand weighted heads per day.',
     exactMedicineWeights: 'Medicine weights (children / actives / seniors).',
-    exactClocks: 'Death-clock delays once water or food runs out.',
+    exactClocks: 'Death-clock delays once water or food runs out. People die steadily until that date. Full rations and a day in reserve stop the clock.',
     exactClinic: 'Illness-index reduction by clinic level (L1 / L2 / L3).',
     exactStarter: 'A starter world begins at this population, on the stable pyramid.',
     diagramCaption: 'The stable age pyramid that a steady population settles into.',

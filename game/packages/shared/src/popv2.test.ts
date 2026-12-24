@@ -9,7 +9,7 @@ import {
   applyDeaths,
   breathesFromStock,
   CLOCK_DAYS,
-  clockDeathsPerDay,
+  clockDeaths,
   growthModulator,
   lifeModulator,
   NATALITY_BY_RESIDENTIAL,
@@ -150,18 +150,26 @@ describe('horloges de mort (§i)', () => {
     expect(CLOCK_DAYS.food).toBe(10);
   });
 
-  it('linéaire à échéance FIXE : intégrée, elle tue TOUT LE MONDE', () => {
-    // Simule la matérialisation quotidienne sur 3 jours.
-    let pyr = stableSplit(900);
-    const t0 = 0;
-    const deadline = 3 * 86_400_000;
-    for (let day = 0; day < 3; day++) {
-      const pop = pyr.children + pyr.actives + pyr.seniors;
-      const d = Math.min(pop, clockDeathsPerDay(pop, day * 86_400_000, deadline));
-      pyr = applyDeaths(pyr, d);
+  it('linéaire à échéance FIXE : un tiers par jour, le dernier habitant À l’échéance', () => {
+    const DAY = 86_400_000;
+    let pop = 900;
+    const left: number[] = [];
+    for (let day = 0; day <= 3; day++) {
+      pop -= clockDeaths(pop, day * DAY, 3 * DAY, 3);
+      left.push(Math.round(pop));
     }
-    expect(pyr.children + pyr.actives + pyr.seniors).toBeLessThan(1e-6);
-    void t0;
+    expect(left).toEqual([900, 600, 300, 0]);
+  });
+
+  it('une réserve vidée entre deux relevés ne compte que le temps écoulé', () => {
+    const DAY = 86_400_000;
+    // À sec à 0,6 jour : premier relevé à 1, échéance à 3,6.
+    let pop = 900;
+    const left = [1, 2, 3].map((day) => (pop -= clockDeaths(pop, day * DAY, 3.6 * DAY, 3)));
+    expect(left[0]).toBeCloseTo(780, 6);
+    expect(left[1]).toBeCloseTo(480, 6);
+    expect(left[2]).toBeCloseTo(180, 6);
+    expect(clockDeaths(pop, 3.6 * DAY, 3.6 * DAY, 3)).toBe(pop);
   });
 
   it('applyDeaths est proportionnel et borné', () => {
@@ -211,8 +219,8 @@ it('charges one day of the same shortage for each elapsed game day aboard and on
     const day=86400000/timeScale;
     for(const duration of [3,10]){
       let n=3000;
-      for(let elapsed=0;elapsed<duration;elapsed++){
-        const d=clockDeathsPerDay(n,day*elapsed,day*duration,timeScale);
+      for(let elapsed=1;elapsed<=duration;elapsed++){
+        const d=clockDeaths(n,day*elapsed,day*duration,duration,timeScale);
         expect(d).toBeCloseTo(3000/duration,9);
         n-=d;
       }

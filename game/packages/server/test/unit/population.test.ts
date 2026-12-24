@@ -93,6 +93,23 @@ describe('survivalForecasts', () => {
     expect(new Date(water.dryAt!).getTime()).toBe(now - 86_400_000);
   });
 
+  it('réserve vide et ration non servie : jamais « stable », même à débit nul', () => {
+    const now = Date.UTC(2026, 6, 20);
+    const base = snapshot();
+    const water = survivalForecasts(snapshot({
+      stocks: { ...base.stocks, water: 0 },
+      rates: {
+        ...base.rates,
+        stockRates: { ...base.rates.stockRates, water: 0 },
+        popNeeds: { ...base.rates.popNeeds, water: 1 },
+        popConsumption: { ...base.rates.popConsumption, water: 0 },
+      },
+    }), now).water!;
+    expect(water.state).toBe('projected');
+    expect(new Date(water.dryAt!).getTime()).toBe(now);
+    expect(new Date(water.deathAt!).getTime()).toBe(now + 3 * 86_400_000);
+  });
+
   it('horloge de jeu unifiée : les échéances RÉELLES se compressent par timeScale (DG §1)', () => {
     const now = Date.UTC(2026, 6, 20);
     // 100 u d'oxygène à −1/jour ⇒ 100 jours-JEU à sec. À échelle 3600,

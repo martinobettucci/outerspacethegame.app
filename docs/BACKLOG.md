@@ -196,6 +196,10 @@ and W/R rows remain the inventory for individual mechanics.
 
 <a id="O6-28"></a>
 - [~] O6.28 · Remote verification on demand. DAT §14.29. Written and parsed. It has not run on GitHub yet: a manual start needs the file on the default branch, or a pull request.
+<a id="O6-29"></a>
+- [ ] O6.29 · Server messages in the language of the interface. Every refusal shown to the player is in English and says what to do. DESIGN_SYSTEM_APP.
+<a id="O6-30"></a>
+- [~] O6.30 · Exact famine clocks. Start at stock-out, no early extinction, relief at once, no false *Stable*. DESIGN_GUIDE §3.2-v2 i, GAME_BOOK §10, MANUAL_PLAN §10.4. Database proof at ×1 and ×3600. The played rescue is missing.
 
 <a id="O6-25"></a>
 - [x] O6.25 · Reliable simulation, signal handling, limited operator diagnostics, command correlation and spatial indices. OVERHAUL §O6.25, DAT §14.28.

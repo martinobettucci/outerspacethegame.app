@@ -22,6 +22,7 @@ import {
 } from '@atg/shared';
 import type { ResourceId } from '@atg/shared';
 import type { ProductionSnapshot } from './rebase.js';
+import { isStarving } from './survival.js';
 
 export interface PopulationIndicators {
   employedActives: number;
@@ -203,9 +204,10 @@ export function survivalForecasts(
         instantDeath,
       };
     }
-    if (ratePerDay < -1e-9) {
+    const dry = family !== 'oxygen' && isStarving(snap, family);
+    if (ratePerDay < -1e-9 || dry) {
       const dryMs =
-        amountT <= 1e-9
+        dry || amountT <= 1e-9
           ? nowMs
           : nowMs + ((amountT / -ratePerDay) * GAME_DAY_MS) / scale;
       const deathMs = instantDeath

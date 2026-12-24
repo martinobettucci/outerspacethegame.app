@@ -411,20 +411,8 @@ Check the output, the lesson record and the food balance separately.
    or show the duplicate extractor refusal, unchanged bill and successful
    alternative on the same tile. The registration refusal in a saturated
    universe has service and API coverage. The form still needs a played check.
-3. **Differences the player may encounter.** DG §17 describes fuel already
-   in the tank. The current spawn grants fuel to the surface and creates
-   the hauler with an empty tank. The server's duplicate-deposit refusal
-   reaches the English surface as a French message.
-4. **Empty-stock display.** DG §3.2-v2 i dates the clock from stock-out.
-   The current daily check can arm it later. Before that check, an empty
-   family with unmet need and no inflow can have a zero net rate and read
-   *Stable at current flow*. Check the amount too.
-5. **Last safe action.** With an uninterrupted shortage and a game day left,
-   [`clockDeathsPerDay`](../game/packages/shared/src/popv2.ts) can consume
-   all remaining residents at that daily update. *Total loss by* does not
-   promise another full day to act. The water integration case checks the
-   deadline and eventual loss. It does not establish survival up to it.
-6. **Rescue and its limit.** No played case restores a dry starter's water
-   or food after its clock arms, verifies cancellation and follows the
-   colony past the old deadline. Inheritance after a prepared resettlement
+3. **Rescue and its limit.** The database suite proves that a real
+   delivery lifts the clock and that the colony outlives the old date
+   (`deathClock.test.ts`). No played case does it with the visible controls.
+   Inheritance after a prepared resettlement
    gives no evidence of an unaided restart after losing the only holding.
