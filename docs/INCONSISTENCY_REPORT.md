@@ -10,17 +10,6 @@ specifications. In accordance with the owner's instruction, none of the
 underlying behavior or documents listed below has been corrected as part of
 this audit.
 
-## IR-005 — DAT delivery snapshot predates most delivered systems
-
-- **Evidence A:** `docs/DAT.md` §6 labels its current state 2026-07-12 and says
-  “Delivered so far (chunks A–L)”.
-- **Evidence B:** `docs/BACKLOG.md`, `CHANGELOG.md`, and
-  `docs/MASTER_PLAN.md` record later delivered chunks through W7, including
-  population v2, probes v3, typed engines, morphic hulls, gear, and work orders.
-- **Impact:** the architecture dossier's current-state inventory materially
-  understates the implemented system and its database/API surface.
-- **Status:** unresolved; DAT left unchanged.
-
 ## IR-006 — DAT says implemented seed and authentication work are pending
 
 - **Evidence A:** `docs/DAT.md` §9 says the reproducible starter seed is “To be

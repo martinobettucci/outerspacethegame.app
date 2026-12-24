@@ -7882,3 +7882,13 @@ l’exclusivité. Seuls les documents ont changé. Comparaison exacte des
 63 noms de fichiers avec schema_migrations de la base locale de
 développement. Les 63 numéros figurent maintenant dans les deux
 inventaires, jusqu’à 084.
+
+### 2026-12-24 · IR-005 · Inventaire technique corrigé
+
+Le §6 du DAT décrit les processus et les fonctions de développement
+jusqu’au jeu de migrations 084. Renvois aux chapitres dédiés et
+distinction entre les données techniques et les parcours joués.
+Vérification des commandes du paquet racine et des déclarations des
+routes de santé, disponibilité, rapports de combat, programmes,
+concessions et aides de test. L’état provisoire P1 ne figure plus
+dans le chapitre.

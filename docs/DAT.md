@@ -538,30 +538,38 @@ Postgres in a container, recreatable database, reproducible seed
 Stripe/webhook and chain-relayer mocks with documented contracts. E2E:
 Playwright.
 
-**Current state (P1 in progress, 2026-07-12):** `game/` pnpm monorepo
-(`shared` / `server` / `client` / `e2e`); dev environment operational —
-`game/docker-compose.dev.yml` (Postgres 16, image overridable via
-`ATG_DB_IMAGE` for restricted-egress sandboxes), `pnpm runDev` /
-`stopDev` / `resetDb`, SQL migration runner (`schema_migrations`,
-transactional, advisory-locked), env vars documented in `game/.env.example`.
-Delivered so far (chunks A–L, see `docs/BACKLOG.md` for exact status): sim
-core + full content catalog, spawn, auth/sessions, galaxy + isometric
-planet views, living colony loop, levels/demolition/stats, validated
-renderer lighting pass, free flight + probes + fog-of-war, the contact
-protocol (pings/channels/messages, GB §5 — scope, quota and channel
-membership all enforced server-side with direct-request tests), and the
-physical-economy foundation (explicit landing with spaceport policy,
-docked cargo load/unload with exact DG §7 container accounting), and the
-first trading venue (fixed-rate market L1: slots = level, directional
-pair at a posted rate, 1/min repricing, daily/absolute limits + whitelist
-against the `trades` journal — all enforced server-side) plus the
-merchant-world innate hospitality (GB §9: survival+fuel above a
-keep-for-self floor, all-mercantile governance re-checked per trade,
-reachable while merely hovering) and naval construction (shipyard L1
-S+M / L2 bulk M −25% / L3 L hulls; ships born docked and empty). Test
-instrumentation (§15): `TIME_SCALE` and `ATG_TEST_ENDPOINTS=1`
-(/test/grant) — E2E-only, never provisioned in production
-(PROD_MIGRATIONS).
+**Verified development state, 2026-12-24.** The pnpm workspace in
+`game/` contains shared rules, a Fastify API and simulation worker,
+the React and Three.js client, and a separate browser package. The
+root README defines the launch procedure, including the PostgreSQL 16
+container and the optional `ATG_DB_IMAGE` override. The transactional
+migration runner uses an advisory lock. Local `schema_migrations` matches
+all 63 supplied SQL files through 084. See SCHEMA for the sequence.
+The numbers deliberately have gaps.
+
+- Registration opens the starter sector. Population, staffing, health,
+  deposits, construction, inventory and recurrent queues evolve on the
+  simulation clock. A personal ship, typed engines, several probe levels,
+  ordered fuel tanks, anchoring, hull adaptation, cargo, fabrication,
+  installations and the mobile colony share the same flight rules.
+  The server keeps multi-leg programmes across disconnects (§14.14).
+- The contact and trade services check discovery, permissions, quotas,
+  stock, fees and physical locations. Factions, joint gates, exchanges,
+  auctions and battles are durable. The command routes validate the
+  actor again at settlement where a later change could matter (§13).
+- The 3D client, sound, news, engineering, orbital movement and stellar
+  events are described in §§12 and 14.1–14.18. The local development
+  registry covers world grants, single-use designs, custody, receipts
+  and paused worlds (§§14.19–14.25). This registry makes no external
+  payment or blockchain transfer.
+- `/health` checks the HTTP process. `/ready` also probes PostgreSQL.
+  `TIME_SCALE` accelerates game time. Technical browser tests use the
+  isolated development fixture routes (`ATG_TEST_ENDPOINTS=1`).
+  Recorded keyboard and mouse runs keep those routes off and start
+  at the home page. See §§14.7 and 14.26 for their separate processes
+  and port settings. The backlog and journal distinguish implemented
+  services from player journeys still awaiting a successful run.
+
 Staging/prod Compose files: not yet written (planned with first deploy).
 
 ## 7. Recovery strategies
