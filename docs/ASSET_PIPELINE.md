@@ -335,3 +335,7 @@ Reuse the surface architecture, climate ground, machinery finishes and ImageGen 
 ### 10.10. Surface isolation
 
 For moving equipment the base finish can be a tiny lookup texture encoding roughness, emission or metal by part. Preserve those exact coordinates. A separate set of local coordinates carries the ImageGen colour and combined physical height and normal data. Keep authored tints, lights and overlays. Do not copy geometry per frame. Stop drawing on close and release material and renderer resources without disposing shared maps. Prefer one instance batch per type of distant vegetation or rock. Reuse the climate atlas and local ground relief.
+
+### 10.11. Reconnecting to an instrument
+
+Use a distinct render surface when underlying geometry must be replaced after asynchronous loads. Do not keep a rejected material acquisition as a permanent cache entry for the lifetime of the chart. Balance every release against its acquisition. Wait for the first set of maps and ground, or an explicit fallback, before announcing a stable frame. Preserve the still image until an actual command, change of site state or loss of signal.

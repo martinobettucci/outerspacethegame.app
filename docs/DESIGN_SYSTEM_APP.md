@@ -1570,3 +1570,7 @@ Use a compact phosphor scope with a real bearing relative to the observing mobil
 ## 14.65 — Facility inspection
 
 Give the building portrait a clear localized inspection action. Keep the existing work and production controls immediately reachable. The monitor opens and closes using keyboard or mouse, restores focus, and indicates the observed site, current work or stop reason, grade, and selected camera. Allow an overall view and a closer look at the machinery. Orbit and tilt within a readable semi-isometric range. Provide a reset and still view. Use framed indicators and compact physical controls. Do not rely on hover for meaning. Prevent the full-screen instrument from leaking gestures to the map and avoid extra menu layers. Retain legibility with or without CRT or accelerated graphics.
+
+## 14.66 — Monitor focus
+
+A heading click followed by reverse tab must stay in the instrument, including on an unavailable feed. Keep the dismissal control reachable during retries. Restore focus to the portrait after closing from the keyboard. In the development exercise isolate sample shift controls visually from the ordinary site camera. Do not hide the inspection controls behind an unbounded load.

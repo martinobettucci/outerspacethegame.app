@@ -772,3 +772,7 @@ Visual reference is the owner's archival work in assets/old_artworks, in particu
 ### O1.43. Industrial finishes at close range
 
 Bring the service yard and surrounding terrain up to inspection distance. Keep the emissive windows, local material palettes and painted markings of machinery. Supply real surface relief to the larger walls as well. Smooth switching between the two optics and concentrate contrast on the current subject. Hot and toxic shores need local silhouettes, appropriate physical surfaces and restrained colours at close range, with a matching language at map scale. Preserve coordinates, selection and climate-specific placement. A close inspection must not create another resource or lore claim.
+
+### O1.44. The camera must survive a change of shift
+
+A stopped shift, an unpaid site, a new product or new damage may change the live appearance while the monitor remains open. Isolate the outgoing camera from its replacement. A frozen display must be steady from the time its controls become available. Provide a short development exercise for changing a demonstrator's load while watching it. The exercise only affects the demonstration.

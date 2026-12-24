@@ -569,3 +569,7 @@ Explain how to inspect a selected building, move the camera, read the current wo
 ## 10.44. Reading the image
 
 Tell the reader that the motion of the landscape and the work of the machinery have different causes. The status panel and production settings are authoritative. A sample in the development catalogue is independent of every live planet.
+
+## 10.45. Camera recovery
+
+Mention the retained photograph when a camera is unavailable, the retry action and the distinction between changing a sample and ordering production.

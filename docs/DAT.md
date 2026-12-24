@@ -1358,3 +1358,7 @@ Map every supported building and recipe to an appropriate existing structure and
 ## 14.44. Independent finishes
 
 Inspect the machinery with material palettes on real geometry, including the freight handler. Check the original palette coordinates, normal and colour coordinates, finite positions, triangle and draw bounds and disposal. Inspect different activity levels on hostile and habitable terrain. Verify cold and temperate trees, toxic wind response, stationary volcanic material and a separately lit orbital site. Inspect controls in English and French and stop motion to compare two images before and after a camera command.
+
+## 14.45. Monitor lifetime
+
+Close and reopen the same instrument. Test a retry without WebGL, tabbing backwards after clicking the heading, pausing immediately upon acquisition, changing the sample from working to stopped to working, and disposing while its materials are still pending. Test one failed shared colour plate with a concurrent owner and a successful retry without disposing that owner. Check the bridge stylesheet graph.

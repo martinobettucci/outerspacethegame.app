@@ -8774,3 +8774,7 @@ L’existant tranche simultanément chaque minute de jeu, y compris hors connexi
 ### 2026-12-24 · O1.43 · Matières des machines et abords rapprochés
 
 - Deux observations à l’écran sur le port de Velix et la salle de démonstration. La paroi d’un hangar conserve un blanc trop uniforme et les plantes du terrain toxique ont l’aspect de solides géométriques jaunes. Séparer les coordonnées de finition et les palettes locales, travailler la roche volcanique et les végétaux toxiques, puis comparer les deux cadrages dans plusieurs climats.
+
+### 2026-12-24 · O1.44 · Reprise du moniteur
+
+- La revue des changements de signature, de la fenêtre clavier et des chargements montre des cas à reproduire, dont une reconnexion sans carte graphique. La campagne a aussi repéré la feuille du moniteur absente de la liste de chargement initial de la passerelle. Distinguer une source de démonstration d’un vrai bâtiment et vérifier la reprise d’image lors d’un changement d’activité.

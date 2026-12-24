@@ -295,6 +295,9 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O1-43"></a>
 - [~] O1.43 · Work lights, independent material channels and close terrain. OVERHAUL §O1.43, ASSET_PIPELINE §10.10, ANIMATION §9, DAT §14.44 and MANUAL_PLAN §10.44.
 
+<a id="O1-44"></a>
+- [~] O1.44 · Inspection recovery, camera reacquisition and keyboard focus. OVERHAUL §O1.44, ASSET_PIPELINE §10.11, DESIGN_SYSTEM_APP §14.66, DAT §14.45 and MANUAL_PLAN §10.45.
+
 ## P0 — Préproduction
 
 ### P0.1 Design canon
