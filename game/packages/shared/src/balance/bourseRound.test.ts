@@ -1,10 +1,11 @@
+/** @verifies docs/BACKLOG.md#O3-4 | docs/BOURSE.md §§2–5/10/11 | docs/DAT.md §14.31 | docs/SCHEMA.md §087 | docs/BALANCE_LOG.md Round 26 | docs/MANUAL_PLAN.md §10.30 */
 /** @verifies docs/BACKLOG.md#O3-2 | docs/BACKLOG.md#O6 | docs/BOURSE.md §§2–6/10 | docs/COMBAT.md §5 | docs/DESIGN_GUIDE.md §§3.2-v2/8/11/19 */
 import { describe, expect, it } from 'vitest';
 import { asymmetricWash, bourseRound, canCover, closeFreight, crossing, lockBond, lateParcel, overdueRecovery, ornev, quoteFill, receiptFee,
   roundingExposure, shelterStudy, spotVoyage, vitalFloor, vitalStress, washCycle } from './bourseRound.js';
 
-describe('Proposed spot values, in milli-tonnes', () => {
-  it('uses the resting price, integer half-up, fee floors and self-match refusal', () => {
+describe('Integrated spot values, in milli-tonnes', () => {
+  it('uses the resting price, integer half-up, per-fill fees rounded up and self-match refusal', () => {
     const offer = { base: 10000, price: 2000000, side: 'sell' as const, author: 'A' };
     const bid = { ...offer, side: 'buy' as const, author: 'B', price: 2500000 };
     expect(crossing(offer, bid, 'C')).toMatchObject({
@@ -26,21 +27,23 @@ describe('Proposed spot values, in milli-tonnes', () => {
 
   it('nets only within one place and releases the corresponding bond, including the Ornev example', () => {
     expect(ornev(0)).toMatchObject({ oreTitle: 3000, waterDebt: 2500, releasedWater: 17500, releasedBond: 1750 });
-    expect(ornev()).toMatchObject({ oreTitle: 2975, waterDebt: 2543, releasedBond: 1745, fees: { ore: 42, water: 93 } });
+    expect(ornev()).toMatchObject({ oreTitle: 2975, waterDebt: 2544, releasedBond: 1745, fees: { ore: 43, water: 94 } });
     expect(ornev(0, false)).toMatchObject({ oreTitle: 10000, waterDebt: 20000, releasedBond: 0,
       secondPlace: { oreDebt: 7000, waterTitle: 17500 } });
   });
 
   it('includes existing holds, exact vital margins and the remote bond in the cover check', () => {
     expect(lockBond(101)).toBe(11);
-    expect(receiptFee(399)).toBe(0);
+    expect(receiptFee(399)).toBe(1);
     expect(receiptFee(400)).toBe(1);
     expect(canCover(100, 970, 0)).toBe(true);
     expect(canCover(100, 969, 0)).toBe(false);
-    expect(canCover(100, 960, 0, 100, true)).toBe(true);
+    expect(canCover(100, 960, 0, 0, true)).toBe(true);
     expect(canCover(100, 970, 30, 13)).toBe(false);
     expect(canCover(100, 970, 30, 14)).toBe(true);
-    expect(canCover(1_000_000_000, 1_100_000_860, 0)).toBe(true);
+    expect(canCover(1_000_000_000, 1_100_000_860, 0)).toBe(false);
+    expect(canCover(1_000_000_000, 2_199_999_999, 0)).toBe(false);
+    expect(canCover(1_000_000_000, 2_200_000_000, 0)).toBe(true);
     expect(vitalFloor({ children: 0, actives: 1000, seniors: 0 }, 'food', false)).toBe(3000);
     expect(vitalStress(false).waterMargin).toBeCloseTo(-2.322, 6);
     expect(vitalStress(false, 4).waterMargin).toBeGreaterThan(0);
@@ -77,44 +80,50 @@ describe('Proposed spot values, in milli-tonnes', () => {
 
   it('distinguishes printed prices from a direct trading gain or a fee transfer', () => {
     expect(washCycle(10000, 10000)).toMatchObject({ fills: 2, coalition: { base: -50, quote: -50 } });
-    expect(washCycle(10000, 1000).coalition).toEqual({ base: -40, quote: -40 });
+    expect(washCycle(10000, 1000).coalition).toEqual({ base: -60, quote: -60 });
     expect(washCycle(10000, 100)).toMatchObject({
-      fills: 200, coalition: { base: 0, quote: 0 }, carried: { base: 50, quote: 50 },
+      fills: 200, coalition: { base: -200, quote: -200 }, carried: { base: 50, quote: 50 },
     });
-    expect(washCycle(10000, 100, false, 3900000)).toMatchObject({ last: 3900000, house: { base: 0, quote: 0 } });
+    expect(washCycle(10000, 100, false, 3900000)).toMatchObject({ last: 3900000, house: { base: 200, quote: 200 } });
     expect(washCycle(10000, 10000, true)).toMatchObject({
       coalition: { base: 0, quote: 0 }, house: { base: 25, quote: 25 },
     });
     expect(() => washCycle(1000, 1)).toThrow();
   });
 
-  it('detects an actual title transfer at a fixed print with unequal fill sizes', () => {
-    expect(asymmetricWash()).toMatchObject({ firstQuote: 100, secondQuote: 50, paidToA: 50,
-      a: { ore: 0, water: 50 }, b: { ore: 0, water: -50 }, external: { ore: 0, water: 0 } });
-    expect(asymmetricWash(false)).toMatchObject({ a: { ore: -25, water: 50 }, external: { ore: 25, water: 0 } });
-    expect(asymmetricWash(true, 10000).paidToA).toBe(0);
-    expect(asymmetricWash(true, 5000, 200).paidToA).toBe(0);
-    expect(asymmetricWash(true, 2500, 200).paidToA).toBe(25);
+  it('refuses the underfunded full return and accounts for both resources on a smaller reversal', () => {
+    expect(asymmetricWash()).toMatchObject({ firstQuote: 100, secondQuote: 49, paidToA: 52,
+      missingBase: 100, missingQuote: 0, reversible: 9800,
+      a: { ore: -100, water: 52 }, b: { ore: 100, water: -52 }, external: { ore: 0, water: 0 } });
+    expect(asymmetricWash(false)).toMatchObject({ missingBase: 100, missingQuote: 50, reversible: 0,
+      a: { ore: -10000, water: 0 }, external: { ore: 100, water: 100 } });
+    for (const result of [asymmetricWash(true, 10000), asymmetricWash(true, 5000, 200),
+      asymmetricWash(true, 2500, 200)]) {
+      expect(result.missingBase).toBeGreaterThan(0);
+      expect(result.reversible).toBeLessThan(10000);
+      expect(result.a.ore + result.b.ore + result.external.ore).toBe(0);
+      expect(result.a.water + result.b.water + result.external.water).toBe(0);
+    }
   });
 
   it('preserves seizure exposure for resting orders and gives the matched lien a time window', () => {
     const example = shelterStudy();
-    expect(example).toMatchObject({ stock: 110000, restingPlunder: 27500, fullyNettedPlunder: 27500,
-      executedPlunder: 0, houseBase: 275, protectedBase: 27225, quoteFee: 250, priorLienOverlapHours: 144 });
-    expect(example.resoldPlunder).toBeCloseTo(27362.75);
-    expect(example.protectedBase + example.houseBase).toBe(example.normalPlunder);
+    expect(example).toMatchObject({ stock: 220000, restingPlunder: 55000, fullyNettedPlunder: 55000,
+      executedPlunder: 27500, houseBase: 275, protectedBase: 27225, quoteFee: 250, priorLienOverlapHours: 216 });
+    expect(example.resoldPlunder).toBeCloseTo(54862.5);
+    expect(example.protectedBase + example.houseBase + example.executedPlunder).toBe(example.normalPlunder);
     expect(shelterStudy(50000, 110000, 50).executedPlunder).toBe(13750);
     expect(() => shelterStudy(50001, 110000, 50)).toThrow('share_cap');
   });
 
   it('quantifies the backing required if an overdue parcel returns to its shipper', () => {
-    expect(lateParcel()).toEqual({ funded: 110000, deadlineDays: 7, lateDays: 14, claims: 110000,
+    expect(lateParcel()).toEqual({ funded: 110000, deadlineDays: 10, lateDays: 17, claims: 110000,
       lateShipperClaim: 100000, uncoveredIfBoth: 100000, uncoveredAfterReplacement: 0 });
   });
 
   it('measures a funded gain when the intact return bypasses creditors already written off', () => {
     const depleted = overdueRecovery(0);
-    expect(depleted).toMatchObject({ locked: 1100, paidOnTime: 1000, waterReceived: 998, netDebit: 100,
+    expect(depleted).toMatchObject({ opening: 2200, consumed: 1100, locked: 1100, paidOnTime: 1000, waterReceived: 997, netDebit: 100,
       intact: 1000, advantage: 900, writtenOff: 900, restoredAdvantage: 0, returnAfterRestoration: 100 });
     expect(depleted.buyerClaim + depleted.houseClaim).toBe(100);
     expect(overdueRecovery(899).advantage).toBe(1);

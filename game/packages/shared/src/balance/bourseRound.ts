@@ -1,6 +1,7 @@
+/** @spec docs/BACKLOG.md#O3-4 | docs/BOURSE.md §§2–5/10/11 | docs/DAT.md §14.31 | docs/SCHEMA.md §087 | docs/BALANCE_LOG.md Round 26 | docs/MANUAL_PLAN.md §10.30 */
 /** @spec docs/BACKLOG.md#O3-2 | docs/BACKLOG.md#O6 | docs/BOURSE.md §§2–6/10 | docs/COMBAT.md §5 | docs/DESIGN_GUIDE.md §§3.2-v2/8/11/19 */
 import { BPS_BASE, GAME_DAY_SECONDS } from '../constants.js';
-import { BOURSE_BOND_BP, BOURSE_DELIVERY_DAYS, BOURSE_HOUSE_BP, BOURSE_MIN_MT, BOURSE_MAX_MT,
+import { BOURSE_DEFAULT_SHARE_PCT, BOURSE_BOND_BP, BOURSE_DELIVERY_DAYS, BOURSE_HOUSE_BP, BOURSE_MIN_MT, BOURSE_MAX_MT,
   BOURSE_VITAL_DAYS, BOURSE_MT_PER_T, BOURSE_LATE_DAYS, BOURSE_LOAD_HOURS, allocateBourseLoss, bourseBondMt, bourseContainers, bourseHouseFeeMt,
   bourseLock, boursePosition, bourseQuoteMt, bourseTerms, bourseVitalMinimumMt, checkBourseCover, closeBourseDeadlines,
   deliverBourse, matchBourseOrder, settleBourseFills, splitBourseLien, withdrawBourse,
@@ -181,24 +182,43 @@ export function asymmetricWash(houseIsSeller = true, price = 5000, slice = 100) 
     firstBond += bourseLock(bid).bondMt;
     offer = take.makers[0]!.remaining;
   }
-  const sell = ticket('B', 'sell', 10000, whole, 'exit', 101);
-  const buy = ticket('A', 'buy', 10000, whole, 'return', 102);
-  sell.depot = buy.depot = { kind: 'title' };
-  const reverse = post(sell, buy, house, spotStudy.feeBp, base, water);
-  const position = (player: string) => ({ ore: boursePosition(reverse.base.ledger, player),
-    water: boursePosition(reverse.quote.ledger, player) });
+  // A fragmented buyer used to return the same full block. Price and
+  // size remain fixed for that attempt. Never lend the missing fees.
+  const offered = Math.max(0, boursePosition(base, 'B'));
+  const spending = Math.max(0, boursePosition(water, 'A'));
+  const missingBase = Math.max(0, 10000 - offered);
+  const missingQuote = Math.max(0, whole - spending);
+  // Try the largest *smaller* block that can still print this exact
+  // price without introducing new goods. Track both open balances.
+  let reversible = Math.min(10000, offered);
+  while (reversible >= spotStudy.min &&
+    (reversible * price % 1_000_000 !== 0 || reversible * price / 1_000_000 > spending)) reversible--;
+  if (reversible < spotStudy.min) reversible = 0;
+  let secondQuote = 0;
+  if (reversible) {
+    const quoted = quoteFill(reversible, price)!;
+    const sell = ticket('B', 'sell', reversible, quoted, 'exit', 101);
+    const buy = ticket('A', 'buy', reversible, quoted, 'return', 102);
+    sell.depot = buy.depot = { kind: 'title' };
+    const reverse = post(sell, buy, house, spotStudy.feeBp, base, water);
+    if (reverse.fill.priceMicros !== price) throw new Error('Second price moved');
+    secondQuote = reverse.fill.quoteMt;
+    base = reverse.base.ledger;
+    water = reverse.quote.ledger;
+  }
+  const position = (player: string) => ({ ore: boursePosition(base, player), water: boursePosition(water, player) });
   const a = position('A'), b = position('B'), external = position('house');
-  if (a.ore + b.ore + external.ore || a.water + b.water + external.water || reverse.fill.priceMicros !== price)
+  if (a.ore + b.ore + external.ore || a.water + b.water + external.water)
     throw new Error('Round trip did not balance at constant price');
-  let payments = reverse.quote.ledger;
+  let payments = water;
   for (const lien of payments.liens) payments = deliverBourse(payments, lien.id, lien.amountMt).ledger;
   return { houseIsSeller, price, slice, a, b, external, paidToA: withdrawBourse(payments, 'A', 10000).withdrawnMt,
-    firstQuote, secondQuote: reverse.fill.quoteMt, firstBond };
+    missingBase, missingQuote, reversible, firstQuote, secondQuote, firstBond };
 }
 
 /** The ally pays with quote titles already at the place. Compare an outstanding
  * remote lien with both a full net and a resale of just the first net receipt. */
-export function shelterStudy(q = 100_000, openingStock = q + lockBond(q), sharePct = 100) {
+export function shelterStudy(q = 100_000, openingStock = Math.ceil(100 * (q + lockBond(q)) / BOURSE_DEFAULT_SHARE_PCT), sharePct = BOURSE_DEFAULT_SHARE_PCT) {
   const ask = order({ author: 'home', side: 'sell', base: q, price: 1_000_000 }, 'offer', 0);
   const bid = order({ author: 'ally', side: 'buy', base: q, price: 1_000_000 }, 'take', 1);
   bid.depot = { kind: 'title' };
@@ -241,7 +261,7 @@ export function lateParcel(q = 100_000) {
 /** Accounting experiment mirroring O3.2b/c at 5cde54e without a server
  * invocation. One actual 1 T remote sale, fully backed water titles already
  * in the vault, no reward, no other creditors. The seal is still aboard at
- * maturity and reaches the destination intact by day 14. Mirror closeLien:
+ * maturity and reaches the destination intact within the late window. Mirror closeLien:
  * pay replacement if fully funded, otherwise use the loss waterfall. Compare
  * returning the entire late parcel to the shipper with restoring the missing
  * principal to its former holders before the shipper receives the residue. */
@@ -252,7 +272,10 @@ export function overdueRecovery(freeMt: number) {
   const buy = order({ author: 'buyer', side: 'buy', base: q, price: 1_000_000 }, 'buyer', 1);
   buy.depot = { kind: 'title' };
   const locked = bourseLock(sell).totalMt;
-  if (checkBourseCover(sell, { freeMt: { ore: locked + freeMt }, lockedMt: 0, climate: 'temperate',
+  // Start with full legal coverage. Local activity may spend the
+  // unreserved goods while the ship travels. Only freeMt remains at due.
+  const opening = Math.max(locked + freeMt, Math.ceil(locked * 100 / BOURSE_DEFAULT_SHARE_PCT));
+  if (checkBourseCover(sell, { freeMt: { ore: opening }, lockedMt: 0, climate: 'temperate',
     population: { children: 64, actives: 191, seniors: 95 } }) || checkBourseCover(buy, { availableTitleMt: q }))
     throw new Error('Unfunded overdue test');
   const trade = post(sell, buy, 'house', spotStudy.feeBp, empty('ore'), { ...empty('water'), vaultMt: q,
@@ -276,7 +299,7 @@ export function overdueRecovery(freeMt: number) {
   if (after.claims.length || after.ledger.titles.length || after.ledger.liens.length ||
       netDebit !== buyerClaim + houseClaim || restoredAdvantage > 0 ||
       Math.max(0, advantage) !== writtenOff) throw new Error('Unbalanced overdue recovery');
-  return { freeMt, locked, waterReceived, paidOnTime, replacement, writtenOff, buyerClaim, houseClaim,
+  return { opening, consumed: opening - locked - freeMt, freeMt, locked, waterReceived, paidOnTime, replacement, writtenOff, buyerClaim, houseClaim,
     intact, netDebit, advantage, restoredAdvantage, returnAfterRestoration: intact - writtenOff };
 }
 
@@ -299,7 +322,7 @@ export function vitalFloor(pyramid: Pyramid, family: 'food' | 'water' | 'oxygen'
 }
 
 /** Free stock excludes prior locks. The share limit applies to principal AND bond. */
-export function canCover(q: number, free: number, held: number, sharePct = 100, local = false) {
+export function canCover(q: number, free: number, held: number, sharePct = BOURSE_DEFAULT_SHARE_PCT, local = false) {
   const bid = order({ author: 'buyer', side: 'buy', base: q, price: 1_000_000 }, 'water', 0);
   if (local) bid.depot = { kind: 'place' };
   return checkBourseCover(bid, { lockedMt: held, freeMt: { water: free }, sharePct, climate: 'temperate',

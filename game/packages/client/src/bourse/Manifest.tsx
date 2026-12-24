@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-2f | docs/BOURSE.md §§5/12 | docs/DAT.md §14.31 | docs/DESIGN_SYSTEM_APP.md §14.52 | docs/ANIMATION.md §7 | docs/MANUAL_PLAN.md §10.30 */
 /** @spec docs/BACKLOG.md#O3-2 | O3.2d | docs/BOURSE.md §§1–6, 9 | docs/BROADCAST.md §7 | docs/DESIGN_SYSTEM_APP.md §§8, 14.21 | docs/MANUAL_PLAN.md §§2, 5 */
 import { ArrowRight, Box, PackageCheck, Ship, Truck } from 'lucide-react';
 import type { BourseTrip } from '@atg/shared';
@@ -15,7 +16,7 @@ function Dispatch({ trip, offer }: { trip: BourseTrip; offer: boolean }) {
     </button>;
   if (trip.status === 'aboard') {
     if (!ship && !trip.mine) return <small>{t.contracted}</small>;
-    if (ship && ship.bodyId !== trip.to.bodyId) return <small>{t.arrive}</small>;
+    if (!trip.atDestination || (ship && ship.bodyId !== trip.to.bodyId)) return <small>{t.arrive}</small>;
     return <button type="button" onClick={() => review({ kind: 'deliver', trip })}>
       <PackageCheck aria-hidden />{t.deliver}
     </button>;

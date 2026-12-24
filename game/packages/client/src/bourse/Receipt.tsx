@@ -1,5 +1,6 @@
+/** @spec docs/BACKLOG.md#O3-4 | docs/BOURSE.md §§2–5/10/11 | docs/DAT.md §14.31 | docs/SCHEMA.md §087 | docs/BALANCE_LOG.md Round 26 | docs/MANUAL_PLAN.md §10.30 */
 /** @spec docs/BACKLOG.md#O3-2 | O3.2d | docs/BOURSE.md §§1–6, 9 | docs/BROADCAST.md §7 | docs/DESIGN_SYSTEM_APP.md §§8, 14.21 | docs/MANUAL_PLAN.md §§2, 5 */
-import type { BourseReceipt } from '@atg/shared';
+import { bourseRules, type BourseReceipt } from '@atg/shared';
 import { Refusal } from './api';
 import { Facts, Risk, Signal, Time, useMarket, validity, worldName, type Review } from './instruments';
 import { pair } from './market';
@@ -20,6 +21,8 @@ export function Receipt({ item, value, signed, orderId }: {
   if (!value.ok || value.refusal) return <Signal lang={lang} resource={give}
     error={new Refusal(value.refusal || 'refused', '', value.missingMt)} />;
   const total = value.fills.reduce((sum, fill) => sum + fill.mT, 0);
+  const gross = side === 'buy' ? total : value.fills.reduce((sum, fill) =>
+    sum + bourseRules.bourseQuoteMt(fill.mT, fill.price), 0);
   const cancelled = mT - value.restingMt - total;
   return <>
     {!signed && <Risk />}
@@ -37,10 +40,12 @@ export function Receipt({ item, value, signed, orderId }: {
         [signed ? t.firstLock : t.cover, f.material(value.lockMt, give)],
         [signed ? t.firstBond : t.bond, f.material(value.bondMt, give)],
         [t.fee, f.material(value.feeMt, get)],
+        ...(total ? [[t.netReceipt, f.material(gross - value.feeMt, get)] as [string, string]] : []),
         [t.deadline, <Time value={value.dueAt} />],
         [t.protection, protectionNote(value.protection, lang)],
       ]} />
     </div>
+    {!place.own && <small>{t.minFee}</small>}
     <div className="b4-totals">
       <span>{signed ? t.filled : t.expected} <b>{f.quantity(total)}</b></span>
       <span>{t.resting} <b>{f.quantity(value.restingMt)}</b></span>

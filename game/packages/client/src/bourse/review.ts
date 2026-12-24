@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-2f | docs/BOURSE.md §§5/12 | docs/DAT.md §14.31 | docs/DESIGN_SYSTEM_APP.md §14.52 | docs/ANIMATION.md §7 | docs/MANUAL_PLAN.md §10.30 */
 /** @spec docs/BACKLOG.md#O3-2 | O3.2d | docs/BOURSE.md §§1–6, 9 | docs/BACKLOG.md#O1-37 | docs/AUDIO_PLAN.md §11 | docs/BROADCAST.md §7 | docs/DESIGN_SYSTEM_APP.md §§8, 14.21 | docs/MANUAL_PLAN.md §§2, 5 */
 import { BOURSE_DEFAULT_SHARE_PCT, type BourseDesk, type BoursePosition, type ExchangeCue } from '@atg/shared';
 import type { Acknowledgement, Instruction, SignedOrder } from './api';
@@ -42,7 +43,8 @@ export function instruction(item: Action, fields: Fields, desk: BourseDesk): Ins
       return mT && mT <= loadLimit(item.trip, vessel) && parcelReward(item.trip, mT) !== 0
         ? { kind, body: { tripId: item.trip.id, shipId, mT } } : null;
     }
-    case 'deliver':
+    case 'deliver': return item.trip.atDestination && item.trip.status === 'aboard'
+      ? { kind, body: { tripId: item.trip.id } } : null;
     case 'unoffer': return { kind, body: { tripId: item.trip.id } };
     case 'offer': return worldId && mT
       ? { kind, body: { tripId: item.trip.id, reward: { resource, mT, depotBodyId: worldId } } } : null;
@@ -86,6 +88,7 @@ export function current(item: Review, fields: Fields, desk: BourseDesk) {
       trip.to.bodyId !== item.trip.to.bodyId || trip.resource !== item.trip.resource ||
       trip.mine !== item.trip.mine || trip.dueAt !== item.trip.dueAt ||
       trip.reward?.resource !== item.trip.reward?.resource || trip.reward?.mT !== item.trip.reward?.mT) return false;
+  if (item.kind === 'deliver' && (!trip.atDestination || !item.trip.atDestination || trip.status !== 'aboard')) return false;
   if (item.kind === 'deliver' && trip.shipId) {
     return desk.ships.some(s => s.id === trip.shipId && s.bodyId === trip.to.bodyId);
   }

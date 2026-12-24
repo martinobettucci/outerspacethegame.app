@@ -1,3 +1,5 @@
+/** @verifies docs/BACKLOG.md#O3-2f | docs/BOURSE.md §§5/12 | docs/DAT.md §14.31 | docs/DESIGN_SYSTEM_APP.md §14.52 | docs/ANIMATION.md §7 | docs/MANUAL_PLAN.md §10.30 */
+/** @verifies docs/BACKLOG.md#O3-4 | docs/BOURSE.md §§2–5/10/11 | docs/DAT.md §14.31 | docs/SCHEMA.md §087 | docs/BALANCE_LOG.md Round 26 | docs/MANUAL_PLAN.md §10.30 */
 /** @verifies docs/BACKLOG.md#O3-2 | O3.2d | docs/BOURSE.md §§1–6, 9 | docs/BACKLOG.md#O1-37 | docs/AUDIO_PLAN.md §11 | docs/BROADCAST.md §7 | docs/DESIGN_SYSTEM_APP.md §§8, 14.21 | docs/MANUAL_PLAN.md §§2, 5 */
 import type { ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -12,6 +14,7 @@ import { DeskContext, gameDuration, type Context, type Review } from './instrume
 import { Depots, Orders, Positions } from './Ledger';
 import { Manifest } from './Manifest';
 import { available, formats, loadingShips, loadLimit, parcelReward, titleFor, unpledged, type Language } from './market';
+import { freightPhase } from './CargoMonitor';
 import { Receipt, type Draft } from './Receipt';
 import { confirmedCue, current, initialFields, instruction, type Action } from './review';
 
@@ -22,7 +25,7 @@ const ship = { id:'s', name:'Pilot', bodyId:'d', freeContainers:4 };
 const title: BoursePosition = { bodyId:'o', place:place.name, resource:'ore', mT:3000, onSiteMt:2000,
   dueAt:null, depotBodyId:null, lockedMt:0, bondMt:0 };
 const trip: Trip = { id:'t', from:{bodyId:'d',name:'Dawn'}, to:{bodyId:'o',name:'Ornev'}, resource:'water',
-  mT:2500, dueAt:date, containers:3, status:'ready', shipId:null, reward:null, mine:true };
+  mT:2500, dueAt:date, containers:3, atDestination:false, status:'ready', shipId:null, reward:null, mine:true };
 const offer: Trip = {...trip,id:'pilot',status:'offered',reward:{resource:'ore',mT:1000},mine:false};
 const desk: BourseDesk = {
   places:[place], positions:[title], orders:[], trips:[trip], carrierOffers:[offer],
@@ -31,7 +34,7 @@ const desk: BourseDesk = {
 const draft: Draft = {kind:'order',place,ticket:{
   bodyId:'o',give:'water',get:'ore',mT:10000,price:2000000,hours:72,depot:{kind:'world',bodyId:'d'},
 }};
-const receipt: BourseReceipt = {ok:true,refusal:null,missingMt:null,lockMt:20000,bondMt:2000,feeMt:8,
+const receipt: BourseReceipt = {ok:true,refusal:null,missingMt:null,lockMt:20000,bondMt:2000,feeMt:9,
   fills:[{price:2000000,mT:3500}],restingMt:6500,dueAt:date,protection:null};
 
 function context(data = desk, lang: Language = 'en'): Context {
@@ -169,6 +172,28 @@ describe('Command review', () => {
 });
 
 describe('Visible market information', () => {
+  it('holds the crane on the actual state until acknowledgement', () => {
+    const load = { kind:'load' as const, trip:{...trip,status:'accepted' as const} };
+    const arrival = { kind:'deliver' as const, trip:{...trip,atDestination:true,status:'aboard' as const} };
+    expect(freightPhase({kind:'accept',trip:offer},false)).toBe('available');
+    expect(freightPhase({kind:'accept',trip:offer},true)).toBe('reserved');
+    expect(freightPhase(load,false)).toBe('reserved');
+    expect(freightPhase(load,true)).toBe('loaded');
+    expect(freightPhase(arrival,false)).toBe('loaded');
+    expect(freightPhase(arrival,true)).toBe('delivered');
+  });
+
+  it('needs a fresh arrival even for a shipper with no access to the carrier ship', () => {
+    const sealed = { ...trip, atDestination:true, status:'aboard' as const };
+    const arrival:Action = {kind:'deliver',trip:sealed};
+    const fields = initialFields(arrival,context());
+    const waiting = {...sealed,atDestination:false};
+    expect(current(arrival,fields,{...desk,trips:[sealed]})).toBe(true);
+    expect(current(arrival,fields,{...desk,trips:[waiting]})).toBe(false);
+    expect(instruction({...arrival,trip:waiting},fields,desk)).toBeNull();
+    expect(instruction(arrival,fields,desk)).toEqual({kind:'deliver',body:{tripId:sealed.id}});
+  });
+
   it('renders the fee-free Ornev example from net positions without pooling other places', () => {
     const ore = netBoursePosition(10000,-7000,0);
     const water = netBoursePosition(-20000,17500,2000);
@@ -188,7 +213,7 @@ describe('Visible market information', () => {
     const t = copy[lang], f = formats(lang);
     const html = render(<Receipt item={draft} value={receipt} signed={false} />,desk,lang);
     for (const value of [t.risk,t.convoy,t.cover,t.depot,t.bond,t.fee,t.deadline,t.protection,t.estimate,
-      'Ornev','Dawn',f.material(20000,'water'),f.material(2000,'water'),f.material(8,'ore'),f.quantity(6500)])
+      'Ornev','Dawn',f.material(20000,'water'),f.material(2000,'water'),t.netReceipt,t.minFee,f.material(9,'ore'),f.material(3491,'ore'),f.quantity(6500)])
       expect(html).toContain(value);
     expect(html.indexOf(t.risk)).toBeLessThan(html.indexOf(t.depot));
     const failed = render(<Receipt item={draft} value={{...receipt,ok:false,refusal:'vital_minimum',

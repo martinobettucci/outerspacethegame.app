@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O3-4 | docs/BOURSE.md §§2–5/10/11 | docs/DAT.md §14.31 | docs/SCHEMA.md §087 | docs/BALANCE_LOG.md Round 26 | docs/MANUAL_PLAN.md §10.30 */
 /** @verifies docs/BACKLOG.md#O3-2 | docs/BOURSE.md §1–6, §8, §10 | docs/GAME_BOOK.md §13 | docs/DESIGN_GUIDE.md §11 */
 import { describe, expect, it } from 'vitest';
 import { EXCHANGE_HOUR_MS, isExchangeResource } from './exchange.js';
@@ -184,7 +185,7 @@ describe('Orders and integer units', () => {
 
 describe('One named depot, full cover', () => {
   it('locks the given leg at the limit and charges only a remote world the rounded-up bond', () => {
-    expect([BOURSE_BOND_BP, BOURSE_HOUSE_BP, BOURSE_DEFAULT_SHARE_PCT]).toEqual([1_000, 25, 100]);
+    expect([BOURSE_BOND_BP, BOURSE_HOUSE_BP, BOURSE_DEFAULT_SHARE_PCT]).toEqual([1_000, 25, 50]);
     for (const depot of [remote, local, title]) {
       const principal = order('q', 'sell', { depot, baseMt: 101, limitMicros: 2_000_000 });
       const bond = depot.kind === 'world';
@@ -196,8 +197,9 @@ describe('One named depot, full cover', () => {
       });
     }
     expect(bourseBondMt(max, remote)).toBe(900_719_925_474_100);
-    expect(checkBourseCover(order('s', 'sell'), stock)).toBeNull();
-    expect(checkBourseCover(order('s', 'sell', { baseMt: 1_001 }), stock))
+    expect(checkBourseCover(order('s', 'sell'), { ...stock, freeMt: { ore: 2_200 } })).toBeNull();
+    expect(checkBourseCover(order('s', 'sell'), stock)).toEqual({ ok: false, code: 'share_cap', missingMt: 550 });
+    expect(checkBourseCover(order('s', 'sell', { baseMt: 1_102, depot: local }), stock))
       .toEqual({ ok: false, code: 'insufficient_stock', missingMt: 2 });
     const resale = order('s', 'sell', { depot: title });
     expect(checkBourseCover(resale, { availableTitleMt: 1_000 })).toBeNull();
@@ -242,11 +244,11 @@ describe('One named depot, full cover', () => {
     for (const base of FOOD_RESOURCES) {
       const food = order('f', 'sell', { base });
       const other = base === 'food_1' ? 'food_2' : 'food_1';
-      const pantry = (n: number) => ({ ...stock, freeMt: { [base]: 1_100, [other]: n } });
+      const pantry = (n: number) => ({ ...stock, freeMt: { [base]: 2_200, [other]: n } });
       expect(bourseVitalMinimumMt(base, stock.population, 'temperate')).toBe(2_760);
-      expect(checkBourseCover(food, pantry(2_760))).toBeNull();
-      expect(checkBourseCover(food, pantry(2_759))).toEqual({ ok: false, code: 'vital_minimum', missingMt: 1 });
-      expect(checkBourseCover(food, { ...pantry(9_000), sharePct: 50 }))
+      expect(checkBourseCover(food, pantry(1_660))).toBeNull();
+      expect(checkBourseCover(food, pantry(1_659))).toEqual({ ok: false, code: 'vital_minimum', missingMt: 1 });
+      expect(checkBourseCover(food, { ...pantry(9_000), sharePct: 25 }))
         .toEqual({ ok: false, code: 'share_cap', missingMt: 550 });
     }
   });
@@ -255,16 +257,18 @@ describe('One named depot, full cover', () => {
     expect(bourseShareRoomMt(900, 100, 50)).toBe(400);
     expect(bourseShareRoomMt(901, 100, 50)).toBe(400);
     expect(bourseShareRoomMt(901, 100, 0)).toBe(0);
-    expect(bourseShareRoomMt(901, 100)).toBe(901);
-    expect(bourseShareRoomMt(max, max, 100)).toBe(max);
+    expect(bourseShareRoomMt(901, 100)).toBe(400);
+    expect(() => bourseShareRoomMt(max, max, 51)).toThrow('invalid_share');
     expect(bourseShareRoomMt(max, max, 50)).toBe(0);
     const world = { ...stock, lockedMt: 100, sharePct: 50, freeMt: { ore: 900 } };
     const sale = order('s', 'sell', { baseMt: 400, depot: local });
     expect(checkBourseCover(sale, world)).toBeNull();
     expect(checkBourseCover({ ...sale, depot: remote }, world))
       .toEqual({ ok: false, code: 'share_cap', missingMt: 40 });
-    expect(checkBourseCover(sale, { ...world, sharePct: 0 })).toMatchObject({ code: 'share_cap', missingMt: 400 });
-    for (const sharePct of [NaN, -1, 0.1, 101]) {
+    expect(checkBourseCover(sale, { ...world, sharePct: 0 })).toBeNull();
+    expect(checkBourseCover({ ...sale, depot: remote }, { ...world, sharePct: 0 }))
+      .toMatchObject({ code: 'share_cap', missingMt: 440 });
+    for (const sharePct of [NaN, -1, 0.1, 51, 100, 101]) {
       expect(checkBourseCover(sale, { ...stock, sharePct })).toMatchObject({ code: 'invalid_share' });
     }
     expect(checkBourseCover(sale, { ...stock, lockedMt: -1 })).toMatchObject({ code: 'invalid_stock' });
@@ -414,16 +418,16 @@ describe('Executable priority, payment and depth', () => {
 
   it('charges each gross receipt separately, never the trading owner', () => {
     expect([0, 399, 400, 799, 800, max].map((n) => bourseHouseFeeMt(n, 'guest', owner)))
-      .toEqual([0, 0, 1, 1, 2, 22_517_998_136_852]);
+      .toEqual([0, 1, 1, 2, 2, 22_517_998_136_853]);
     expect(bourseHouseFeeMt(10_000, owner, owner)).toBe(0);
     expect(() => bourseHouseFeeMt(0.5, 'guest', owner)).toThrow('invalid_amount');
     const purchase = order('buyer', 'buy', { limitMicros: 2_000_000 });
     const sale = order('seller', 'sell', { limitMicros: 2_000_000 });
-    expect(match(purchase, [sale]).fills[0]).toMatchObject({ baseFeeMt: 2, quoteFeeMt: 5 });
+    expect(match(purchase, [sale]).fills[0]).toMatchObject({ baseFeeMt: 3, quoteFeeMt: 5 });
     expect(match({ ...purchase, playerId: owner }, [sale]).fills[0]).toMatchObject({ baseFeeMt: 0, quoteFeeMt: 5 });
-    expect(match(purchase, [{ ...sale, playerId: owner }]).fills[0]).toMatchObject({ baseFeeMt: 2, quoteFeeMt: 0 });
+    expect(match(purchase, [{ ...sale, playerId: owner }]).fills[0]).toMatchObject({ baseFeeMt: 3, quoteFeeMt: 0 });
     const small = ['x', 'y'].map((id) => order(id, 'sell', { baseMt: 250 }));
-    expect(bourseExecution({ ...purchase, atMs: 2 }, small, owner)).toMatchObject({ baseMt: 500, feeMt: 0 });
+    expect(bourseExecution({ ...purchase, atMs: 2 }, small, owner)).toMatchObject({ baseMt: 500, feeMt: 2 });
   });
 });
 
@@ -500,15 +504,15 @@ describe('Positions, title resale and vault settlement', () => {
     const sale = order('seller', 'sell');
     const both = post(match(purchase, [sale]).fills[0]!);
     for (const { ledger } of [both.base, both.quote]) {
-      expect(boursePosition(ledger, owner)).toBe(2);
-      expect(ledger.titles.map((t) => t.amountMt)).toEqual([998, 2]);
+      expect(boursePosition(ledger, owner)).toBe(3);
+      expect(ledger.titles.map((t) => t.amountMt)).toEqual([997, 3]);
       expect(ledger.vaultMt).toBe(0);
-      expect(ledger.liens[0]).toMatchObject({ amountMt: 1_000, bondMt: 100, dueAtMs: 1 + 7 * day });
+      expect(ledger.liens[0]).toMatchObject({ amountMt: 1_000, bondMt: 100, dueAtMs: 1 + 10 * day });
     }
     const home = post(match(purchase, [{ ...sale, playerId: owner }]).fills[0]!);
-    expect(boursePosition(home.base.ledger, owner)).toBe(-998);
+    expect(boursePosition(home.base.ledger, owner)).toBe(-997);
     expect(boursePosition(home.quote.ledger, owner)).toBe(1_000);
-    expect(home.base.released[0]).toMatchObject({ playerId: owner, principalMt: 2, bondMt: 0 });
+    expect(home.base.released[0]).toMatchObject({ playerId: owner, principalMt: 3, bondMt: 0 });
     const soldHere = post(match(purchase, [{ ...sale, playerId: owner, depot: local }]).fills[0]!);
     const boughtHere = post(match({ ...purchase, playerId: owner, depot: local }, [sale]).fills[0]!);
     expect(soldHere.base.ledger).toMatchObject({ vaultMt: 1_000, liens: [] });
@@ -550,6 +554,19 @@ describe('Positions, title resale and vault settlement', () => {
       .toThrow('invalid_fill');
   });
 
+  it('can pay the entire one milli-tonne quote to the house without an empty receipt', () => {
+    const tiny = { baseMt: 100, limitMicros: 10_000 };
+    const fill = match(order('buyer', 'buy', tiny), [order('seller', 'sell', tiny)]).fills[0]!;
+    expect(fill).toMatchObject({ baseMt: 100, quoteMt: 1, baseFeeMt: 1, quoteFeeMt: 1 });
+    const result = post(fill);
+    expect(result.quote.ledger.titles).toMatchObject([{ playerId: owner, amountMt: 1 }]);
+    expect(boursePosition(result.quote.ledger, 'seller')).toBe(0);
+    expect(boursePosition(result.quote.ledger, 'buyer')).toBe(-1);
+    expect(boursePosition(result.base.ledger, 'buyer')).toBe(99);
+    expect(boursePosition(result.base.ledger, owner)).toBe(1);
+    expect(boursePosition(result.base.ledger, 'seller')).toBe(-100);
+  });
+
   it('protects a later title payment from an earlier world debit within the same match', () => {
     const worldBid = order('higher', 'buy', { playerId: 'Red', baseMt: 100, limitMicros: 1_500_000 });
     const titleBid = order('lower', 'buy', { playerId: 'Red', baseMt: 100, depot: title });
@@ -563,9 +580,11 @@ describe('Positions, title resale and vault settlement', () => {
       { playerId: 'Red', depotId: 'Mine', lienId: 'higher/lien', principalMt: 20, bondMt: 2 },
     ]);
     expect(result.quote.ledger.liens).toMatchObject([{ playerId: 'Red', amountMt: 130, bondMt: 13 }]);
-    expect(boursePosition(result.quote.ledger, 'seller')).toBe(250);
+    expect(boursePosition(result.quote.ledger, 'seller')).toBe(248);
+    expect(boursePosition(result.quote.ledger, owner)).toBe(2);
     expect(result.quote.ledger.vaultMt).toBe(120);
-    expect(boursePosition(result.base.ledger, 'Red')).toBe(200);
+    expect(boursePosition(result.base.ledger, 'Red')).toBe(198);
+    expect(boursePosition(result.base.ledger, owner)).toBe(2);
     expect(water.titles[0]?.amountMt).toBe(120);
     expect(() => settleBourseFills(trades, empty('ore'), empty('water'))).toThrow('insufficient_title');
     expect(() => settleBourseFills([trades[0]!, trades[0]!], empty('ore'), water)).toThrow('invalid_batch');
@@ -580,9 +599,9 @@ describe('Positions, title resale and vault settlement', () => {
     const trades = result.fills.map((fill) => ({ tradeId: fill.restingOrderId, fill: Object.freeze(fill) }));
     const settled = settleBourseFills(Object.freeze(trades), base, quote);
     expect(result.fills).toHaveLength(1_000);
-    expect(boursePosition(settled.base.ledger, 'buyer')).toBe(997_000);
-    expect(boursePosition(settled.base.ledger, owner)).toBe(2_000);
-    expect(boursePosition(settled.quote.ledger, owner)).toBe(2_000);
+    expect(boursePosition(settled.base.ledger, 'buyer')).toBe(996_000);
+    expect(boursePosition(settled.base.ledger, owner)).toBe(3_000);
+    expect(boursePosition(settled.quote.ledger, owner)).toBe(3_000);
     expect(boursePosition(settled.quote.ledger, 'buyer')).toBe(-999_000);
     expect(settled.quote.ledger.liens.reduce((sum, l) => sum + l.bondMt, 0)).toBe(99_900);
     expect(base.titles).toEqual([]);
@@ -623,7 +642,7 @@ describe('Delivery deadlines and convoy loss', () => {
 
   it('pays oldest title first at the depot, keeps the vault and never repeats a claim', () => {
     expect([BOURSE_DELIVERY_DAYS, BOURSE_LOAD_HOURS, BOURSE_LATE_DAYS, BOURSE_CARRIER_GUARANTEES_CARGO])
-      .toEqual([7, 24, 7, false]);
+      .toEqual([10, 24, 7, false]);
     expect(closeBourseDeadlines(state, 99).claims).toEqual([]);
     const due = closeBourseDeadlines(state, 100);
     expect(due.claims).toEqual([
@@ -747,16 +766,16 @@ describe('Price and route comparison', () => {
     const far = place('Ornev', 1_000_000, 42_500);
     const full = bourseExecution({ ...request, placeId: far.placeId }, far.orders, owner);
     expect(full).toEqual({
-      baseMt: 2_000, quoteMt: 3_000, averageMicros: 1_500_000, feeResource: 'ore', feeMt: 4, feeBp: 25, blocked: null,
+      baseMt: 2_000, quoteMt: 3_000, averageMicros: 1_500_000, feeResource: 'ore', feeMt: 6, feeBp: 25, blocked: null,
     });
     const partial = bourseExecution({ ...request, placeId: far.placeId, baseMt: 1_500 }, far.orders, owner);
-    expect(partial).toMatchObject({ baseMt: 1_500, quoteMt: 2_000, averageMicros: 1_333_333, feeMt: 3 });
+    expect(partial).toMatchObject({ baseMt: 1_500, quoteMt: 2_000, averageMicros: 1_333_333, feeMt: 5 });
     expect(bourseExecution({ ...request, placeId: far.placeId, limitMicros: 1_500_000 }, far.orders, owner))
-      .toMatchObject({ baseMt: 1_000, averageMicros: 1_000_000, feeMt: 2 });
+      .toMatchObject({ baseMt: 1_000, averageMicros: 1_000_000, feeMt: 3 });
     expect(bourseExecution({ ...request, placeId: far.placeId }, [], owner))
       .toMatchObject({ baseMt: 0, averageMicros: null, feeMt: 0, blocked: null });
     expect(bourseExecution({ ...request, placeId: far.placeId, side: 'sell' }, far.orders, owner))
-      .toMatchObject({ baseMt: 1_000, quoteMt: 995, averageMicros: 995_000, feeResource: 'water', feeMt: 2 });
+      .toMatchObject({ baseMt: 1_000, quoteMt: 995, averageMicros: 995_000, feeResource: 'water', feeMt: 3 });
   });
 
   it('lists visited or owned open places, preserves separate travel costs and omits private book data', () => {
@@ -772,7 +791,7 @@ describe('Price and route comparison', () => {
     expect(byPrice.map((r) => r.placeId)).toEqual(['Ornev', 'Rysh', 'Home', 'Empty']);
     expect(byPrice[0]).toEqual({
       placeId: 'Ornev', baseMt: 2_000, quoteMt: 3_000, averageMicros: 1_500_000,
-      feeResource: 'ore', feeMt: 4, feeBp: 25, blocked: null, last: { priceMicros: 900_000, ageMs: 120 }, trip: far.trip,
+      feeResource: 'ore', feeMt: 6, feeBp: 25, blocked: null, last: { priceMicros: 900_000, ageMs: 120 }, trip: far.trip,
     });
     expect(byPrice[2]).toMatchObject({ feeMt: 0, feeBp: 0 });
     expect(byPrice[3]).toMatchObject({ averageMicros: null, last: null, trip: null });
@@ -815,6 +834,7 @@ describe('Seeded conservation', () => {
       };
     }));
     const total = { ore: 0, water: 0 }, claimed = { ore: 0, water: 0 }, burned = { ore: 0, water: 0 };
+    const consumed = { ore: 0, water: 0 };
     const depots = ['Ornev', 'Rysh', ...players.flatMap((id) => [id + '/large', id + '/small'])];
     const stocks = depots.flatMap((bodyId) => resources.map((resource) => {
       const free = bodyId.endsWith('/small') ? 2_500 : 2_000_000;
@@ -844,7 +864,7 @@ describe('Seeded conservation', () => {
     }
 
     function audit() {
-      const census = { ore: claimed.ore + burned.ore, water: claimed.water + burned.water };
+      const census = { ore: claimed.ore + burned.ore + consumed.ore, water: claimed.water + burned.water + consumed.water };
       for (const s of stocks) s.expected = s.expectedBond = 0;
       for (const book of books) {
         for (const o of book.orders) {
@@ -997,6 +1017,12 @@ describe('Seeded conservation', () => {
         counts.deliveries++;
       } else if (lien && action < 21) {
         const s = at(lien.depotId, unit);
+        // The shipping cap protects stock at signature. While cargo travels,
+        // local production can still spend unpledged supplies, never the bond.
+        if (s.bodyId.endsWith('/small')) {
+          consumed[unit] += s.free;
+          s.free = 0;
+        }
         const loss = allocateBourseLoss(ledger, lien.id, s.free);
         burned[unit] += lien.amountMt;
         s.principal += loss.fromBondMt + loss.fromStockMt - lien.amountMt;

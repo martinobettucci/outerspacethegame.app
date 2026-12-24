@@ -2,6 +2,15 @@
 
 ## [Non publié]
 
+- **Bourse galactique** · Le canal 4 compare les montants nets après
+  frais et explique les refus avant signature. Réglez la part du dépôt
+  que vous engagez à distance, jusqu’à 50 %. Une nouvelle livraison
+  dispose de dix jours de jeu. Les anciens contrats gardent leur date.
+- **Transport** · Le portique suit le chargement et l’arrivée. Les deux
+  parties peuvent valider la livraison à destination. Le trajet du
+  transporteur reste privé. Le marché distingue la prime de transport,
+  le colis et le retrait d’un titre. Le manuel embarqué suit ces règles.
+
 - **Essais de la Bourse** · Deux joueurs sur Zemi et Drarim ouvrent une
   place, comparent les prix, revendent une partie du minerai et chargent
   les deux cargos. Parcours de développement au clavier et à la souris.

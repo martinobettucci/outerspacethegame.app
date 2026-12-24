@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-4 | docs/BOURSE.md §§2–5/10/11 | docs/DAT.md §14.31 | docs/SCHEMA.md §087 | docs/BALANCE_LOG.md Round 26 | docs/MANUAL_PLAN.md §10.30 */
 /** @spec docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
 import { bourseRules as rules, isExchangeResource } from '@atg/shared';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
@@ -78,7 +79,7 @@ export function registerBourseRoutes(
   }
   command('place', location.extend({ open: z.boolean() }),
     (p, r) => setPlace(pool, p, r.bodyId, r.open));
-  command('share', location.extend({ resource: key, pct: z.number().int().min(0).max(100) }),
+  command('share', location.extend({ resource: key, pct: z.number().int().min(0).max(rules.BOURSE_DEFAULT_SHARE_PCT) }),
     (p, r) => setShare(pool, p, r.bodyId, r.resource, r.pct));
   command('preview', terms, (p, r) => previewOrder(pool, p, r));
   command('order', terms, (p, r) => placeOrder(pool, p, r));

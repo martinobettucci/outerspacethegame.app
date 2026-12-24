@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O3-4 | docs/BOURSE.md §§2–5/10/11 | docs/DAT.md §14.31 | docs/SCHEMA.md §087 | docs/BALANCE_LOG.md Round 26 | docs/MANUAL_PLAN.md §10.30 */
 /** @verifies docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8,10 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
@@ -53,12 +54,12 @@ describe('Known places, signing and atomic custody', () => {
       `/compare?give=water&get=ore&mT=3000&shipId=${visitor.ship}`);
     expect(quote.rows).toHaveLength(1);
     expect(quote.rows[0]).toMatchObject({ bodyId: place, averagePrice: 1_500_000,
-      executableMt: 2000, feeBp: rules.BOURSE_HOUSE_BP, last: null, trip: { distancePc: 80, tolls: {} } });
+      executableMt: 2000, feeMt: 5, netMt: 1995, feeBp: rules.BOURSE_HOUSE_BP, last: null, trip: { distancePc: 80, tolls: {} } });
     expect(quote.rows[0]!.trip!.fuelU).toBeGreaterThan(0);
     await s.get(visitor, `/compare?give=water&get=ore&mT=1000&shipId=${owner.ship}`, 404);
     const requested = { ...s.buy(visitor), hours: 0 };
     const preview = await s.post<BourseReceipt>(visitor, 'preview', requested);
-    expect(preview).toMatchObject({ ok: true, lockMt: 2000, bondMt: 200, feeMt: 2,
+    expect(preview).toMatchObject({ ok: true, lockMt: 2000, bondMt: 200, feeMt: 3,
       fills: [{ price: 1_500_000, mT: 1000 }], restingMt: 0 });
     expect(preview.protection).toBeTruthy();
     expect((await tradeAllowance(lab.pool, visitor.id)).protected).toBe(true);
@@ -66,15 +67,16 @@ describe('Known places, signing and atomic custody', () => {
     const signed = await s.sign(visitor, requested);
     expect(signed.orderId).toBeNull();
     expect(signed.receipt.fills).toEqual(preview.fills);
+    expect(signed.receipt.feeMt).toBe(preview.feeMt);
     expect(await s.book(visitor)).toMatchObject({ asks: [{ price: 1_500_000, mT: 1000 }],
       last: { price: 1_500_000 }, vault: { ore: 1000 } });
     expect((await s.desk(owner)).orders[0]).toMatchObject({ openMt: 1000, filledMt: 1000, lockedMt: 1000 });
     expect((await s.desk(visitor)).orders).toHaveLength(0);
     expect((await s.desk(visitor)).positions).toEqual(expect.arrayContaining([
-      expect.objectContaining({ resource: 'ore', mT: 998, onSiteMt: 998 }),
+      expect.objectContaining({ resource: 'ore', mT: 997, onSiteMt: 997 }),
       expect.objectContaining({ resource: 'water', mT: -1500, lockedMt: 1500, bondMt: 150 }),
     ]));
-    expect((await tradeAllowance(lab.pool, visitor.id)).remainingT).toBeCloseTo(COMBAT.receiptLimitT - 0.998);
+    expect((await tradeAllowance(lab.pool, visitor.id)).remainingT).toBeCloseTo(COMBAT.receiptLimitT - 0.997);
     expect((await tradeAllowance(lab.pool, owner.id)).remainingT).toBeCloseTo(COMBAT.receiptLimitT - 1.5);
     await s.post(owner, 'cancel', { orderId: sell.orderId });
     const after = await s.book(visitor);
@@ -121,12 +123,12 @@ describe('Known places, signing and atomic custody', () => {
     await s.cross(visitor, pilot);
     const desk = await s.desk(owner);
     expect(desk.positions).toEqual(expect.arrayContaining([
-      expect.objectContaining({ resource: 'ore', mT: 2 }),
+      expect.objectContaining({ resource: 'ore', mT: 3 }),
       expect.objectContaining({ resource: 'water', mT: 5 }),
     ]));
-    expect((await tradeAllowance(lab.pool, owner.id)).remainingT).toBeCloseTo(COMBAT.receiptLimitT - 0.007, 6);
+    expect((await tradeAllowance(lab.pool, owner.id)).remainingT).toBeCloseTo(COMBAT.receiptLimitT - 0.008, 6);
     expect((await tradeAllowance(lab.pool, visitor.id)).remainingT).toBeCloseTo(COMBAT.receiptLimitT - 1.995, 6);
-    expect((await tradeAllowance(lab.pool, pilot.id)).remainingT).toBeCloseTo(COMBAT.receiptLimitT - 0.998, 6);
+    expect((await tradeAllowance(lab.pool, pilot.id)).remainingT).toBeCloseTo(COMBAT.receiptLimitT - 0.997, 6);
   });
 
   it('serializes competing orders on a single stock even on two different books', async () => {
@@ -134,19 +136,19 @@ describe('Known places, signing and atomic custody', () => {
     await s.npc(pilot.id, pilot.home, 'planet', 'merchant');
     await s.post(pilot, 'place', { bodyId: pilot.home, open: true });
     await s.stop(visitor, pilot.home);
-    await s.stock(visitor.home, 'ore', 1.1);
+    await s.stock(visitor.home, 'ore', 2.2);
     const initial = await s.oreCensus();
     const results = await Promise.all([s.place, pilot.home].map((bodyId) =>
       s.sign(visitor, { ...s.sell(visitor), bodyId })));
     expect(results.filter((r) => r.receipt.ok)).toHaveLength(1);
-    expect(results.find((r) => !r.receipt.ok)?.receipt).toMatchObject({ refusal: 'insufficient_stock', missingMt: 1100 });
-    expect(await s.tons(visitor.home)).toBeCloseTo(0);
+    expect(results.find((r) => !r.receipt.ok)?.receipt).toMatchObject({ refusal: 'share_cap', missingMt: 1100 });
+    expect(await s.tons(visitor.home)).toBeCloseTo(1.1);
     expect(await s.oreCensus()).toBeCloseTo(initial);
     const orderId = results.find((r) => r.receipt.ok)!.orderId;
     await s.post(pilot, 'cancel', { orderId }, 404);
     await s.post(visitor, 'cancel', { orderId });
     await s.post(visitor, 'cancel', { orderId }, 404);
-    expect(await s.tons(visitor.home)).toBeCloseTo(1.1);
+    expect(await s.tons(visitor.home)).toBeCloseTo(2.2);
     expect(await s.oreCensus()).toBeCloseTo(initial);
   });
 
@@ -177,6 +179,14 @@ describe('Known places, signing and atomic custody', () => {
     await s.post(owner, 'share', { bodyId, resource: 'ore', pct: 10 }, 404);
     await s.stop(owner, bodyId, true);
     await s.post(owner, 'share', { bodyId, resource: 'ore', pct: 10 }, 403);
+    for (const pct of [-1, 0.1, 51, 100]) {
+      await s.post(visitor, 'share', { bodyId, resource: 'ore', pct }, 400);
+    }
+    await s.post(visitor, 'share', { bodyId, resource: 'ore', pct: 50 });
+    await expect(lab.pool.query(
+      "UPDATE bourse_shares SET pct=51 WHERE body_id=$1 AND resource='ore'", [bodyId],
+    )).rejects.toMatchObject({ code: '23514' });
+    expect((await s.desk(visitor)).depots.find(d => d.bodyId === bodyId)?.sharePct.ore).toBe(50);
     await s.post(visitor, 'share', { bodyId, resource: 'ore', pct: 10 });
     const posted = await s.sign(visitor, s.sell(visitor));
     expect(posted.receipt).toMatchObject({ ok: true, lockMt: 1000, bondMt: 100 });

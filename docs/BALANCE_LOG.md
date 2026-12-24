@@ -1606,3 +1606,38 @@ Three proposals are set aside. A minimum ore deposit for starters would
 weaken the scarcity that trade answers, for 9 colonies in 1,024. A 20 % bond
 nearly doubles collateral for a modest gain. Medium air batteries and the
 Civil M invoice stay as they are.
+
+### Round 27 · What the player can actually settle on channel 4
+
+O3.4 and O3.2d/f. The deterministic study in
+`packages/shared/src/balance/bourseRound.test.ts` now applies the live
+Round 26 rules. Keep the 7, 8 and 10 day sweeps as a comparison. The
+10-day deadline raised feasible 1 T trips from 10 to 56 of 91. For
+3 T the ten-day result remains 11 of 91. Cargo capacity alone is not a
+guarantee of range. At 1× and 3600× a tie with the deadline is late.
+A 110 T depot can pledge 50 T and its 5 T bond. The other 55 T remain
+exposed. Local operations can subsequently spend free supplies. Keep
+that case in the loss simulation. Across 1,001 free-stock levels the
+late return rule gives no positive advantage from withholding delivery.
+
+**Receipts.** A round trip at par for two visitors, 10 T each way,
+costs 50 mT of each resource in one block, 60 in ten fills per leg and
+200 in one hundred. The comparison and both receipts show the net.
+With a merchant selling to another account, one hundred 100 mT fills
+at 0.005 each consume one mT of quote each because the half tick rounds
+up. The visitor is short 100 mT of base to reverse the entire position.
+A smaller 9,800 mT reversal at exactly the same price leaves the
+merchant down 100 mT in ore and up 52 mT in water. The two positions
+balance. A last price alone is a poor guide to small trades. Show
+quantity, the rounded fee and executable proceeds together. Keep the
+rounding exposure under observation, especially on thin books.
+
+**Played check.** Two live development accounts at 6500×, Drarim and
+Zemi, 150.78 pc apart. On a 30 T depot the visitor selected 49 %. A
+9 T bid at 2 plus its bond needed 19.8 T against 14.7 available. The
+receipt refused it with a 5.1 T shortfall. A 1 T trade yielded 997 mT
+of ore. A 300 mT resale yielded 598 mT of silicon. The remaining
+obligation fell to 1,402 mT. Both crews reached the other port with
+their respective loads. The visitor collected 600 mT in Drarim and
+97 mT in Zemi. The other pilot collected the promised 100 mT of carbon.
+Both claim lists were empty after collection.

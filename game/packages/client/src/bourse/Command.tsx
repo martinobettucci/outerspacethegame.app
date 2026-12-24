@@ -1,4 +1,7 @@
+/** @spec docs/BACKLOG.md#O3-2f | docs/BOURSE.md §§5/12 | docs/DAT.md §14.31 | docs/DESIGN_SYSTEM_APP.md §14.52 | docs/ANIMATION.md §7 | docs/MANUAL_PLAN.md §10.30 */
+/** @spec docs/BACKLOG.md#O3-4 | docs/BOURSE.md §§2–5/10/11 | docs/DAT.md §14.31 | docs/SCHEMA.md §087 | docs/BALANCE_LOG.md Round 26 | docs/MANUAL_PLAN.md §10.30 */
 /** @spec docs/BACKLOG.md#O3-2 | O3.2d | docs/BOURSE.md §§1–6, 9 | docs/BROADCAST.md §7 | docs/DESIGN_SYSTEM_APP.md §§8, 14.21 | docs/MANUAL_PLAN.md §§2, 5 */
+import { Analog } from '../components/Hardware';
 import type { ReactNode } from 'react';
 import { Facts, Material, NumberField, ResourceField, Risk, ShipField, Time, useMarket, validity, worldName } from './instruments';
 import { BOURSE_DEFAULT_SHARE_PCT, BOURSE_LOAD_HOURS, bourseContainers } from '@atg/shared';
@@ -25,10 +28,11 @@ export function Edit({ item, fields, change }: {
         [t.stock, f.quantity(item.depot.stock[item.resource] ?? 0)], [t.share, cap + ' %']]} />
       <label className="b4-field">
         <span>{t.share} · <strong>{pct} %</strong></span>
-        <input type="range" min={0} max={BOURSE_DEFAULT_SHARE_PCT} step={1} value={pct} aria-valuetext={pct + ' %'}
-          onChange={e => change({ ...fields, pct: e.target.valueAsNumber })} />
+        <Analog kind="horizontal" name={t.share} min={0} max={BOURSE_DEFAULT_SHARE_PCT}
+          value={pct} step={1} formatted={pct + ' %'} onValue={value => change({ ...fields, pct: value })} />
         <span className="b4-bounds"><span>0 %</span><span>{BOURSE_DEFAULT_SHARE_PCT} %</span></span>
       </label>
+      <small>{t.remote}</small>
       {cap === pct && <small>{t.shareSame}</small>}
     </>;
   }

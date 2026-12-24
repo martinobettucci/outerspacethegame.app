@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O3-4 | docs/BOURSE.md §§2–5/10/11 | docs/DAT.md §14.31 | docs/SCHEMA.md §087 | docs/BALANCE_LOG.md Round 26 | docs/MANUAL_PLAN.md §10.30 */
 /** @verifies docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8,10 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
@@ -32,10 +33,10 @@ describe('Titles and physical settlement', () => {
     const desk = await s.desk(visitor);
     expect(desk.positions).toEqual(expect.arrayContaining([
       expect.objectContaining({ resource: 'ore', mT: 2975, lockedMt: 0 }),
-      expect.objectContaining({ resource: 'water', mT: -2543, lockedMt: 2543, bondMt: 255 }),
+      expect.objectContaining({ resource: 'water', mT: -2544, lockedMt: 2544, bondMt: 255 }),
     ]));
     expect(desk.trips).toHaveLength(1);
-    expect(desk.trips[0]).toMatchObject({ resource: 'water', mT: 2543 });
+    expect(desk.trips[0]).toMatchObject({ resource: 'water', mT: 2544 });
     expect(await s.oreCensus()).toBeCloseTo(initial);
     const allowance = await tradeAllowance(lab.pool, visitor.id);
     // A later trade ban cannot confiscate a withdrawal or make it count twice.
@@ -60,7 +61,7 @@ describe('Titles and physical settlement', () => {
     await s.sign(pilot, { ...s.buy(pilot, 500), bodyId: pilot.home, hours: 0 });
     const desk = await s.desk(visitor);
     expect(desk.positions.filter((p) => p.resource === 'ore')).toEqual(expect.arrayContaining([
-      expect.objectContaining({ bodyId: s.place, mT: 998 }),
+      expect.objectContaining({ bodyId: s.place, mT: 997 }),
       expect.objectContaining({ bodyId: pilot.home, mT: -500 }),
     ]));
     expect(desk.trips).toHaveLength(2);
@@ -143,7 +144,7 @@ describe('Titles and physical settlement', () => {
     await s.check();
     const desk = await s.desk(pilot);
     expect(desk.places.find((p) => p.bodyId === place)).toMatchObject({ open: false, suspended: true, canOpen: true });
-    expect(desk.depots.find((d) => d.bodyId === place)?.sharePct.ore).toBe(100);
+    expect(desk.depots.find((d) => d.bodyId === place)?.sharePct.ore).toBe(50);
     expect(await s.tons(visitor.home)).toBeCloseTo(20);
     await s.post(owner, 'place', { bodyId: place, open: true }, 403);
     await s.post(pilot, 'place', { bodyId: place, open: true });

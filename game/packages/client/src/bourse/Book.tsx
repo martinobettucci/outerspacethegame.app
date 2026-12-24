@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-4 | docs/BOURSE.md §§2–5/10/11 | docs/DAT.md §14.31 | docs/SCHEMA.md §087 | docs/BALANCE_LOG.md Round 26 | docs/MANUAL_PLAN.md §10.30 */
 /** @spec docs/BACKLOG.md#O3-2 | O3.2d | docs/BOURSE.md §§1–6, 9 | docs/BROADCAST.md §7 | docs/DESIGN_SYSTEM_APP.md §§8, 14.21 | docs/MANUAL_PLAN.md §§2, 5 */
 import { useCallback, useId, useLayoutEffect, useMemo, useRef, type Dispatch, type SetStateAction } from 'react';
 import { ArrowLeftRight, ChevronRight, Search, X } from 'lucide-react';
@@ -214,7 +215,8 @@ function OrderPad({ selection: s, set, place }: Editor & { place: BoursePlaceRow
         {title && <option value="title">{t.giveTitle} · {f.quantity(unpledged(title))}</option>}
       </select>
     </label>
-    {world && <small>{t.available} · {f.quantity(world.free[s.give] ?? 0)} · {t.share} {world.sharePct[s.give] ?? BOURSE_DEFAULT_SHARE_PCT} %</small>}
+    {world && <small>{t.available} · {f.quantity(world.free[s.give] ?? 0)} · {world.bodyId === place.bodyId
+      ? t.here : t.share + ' ' + (world.sharePct[s.give] ?? BOURSE_DEFAULT_SHARE_PCT) + ' %'}</small>}
     {title && depot?.kind === 'title' && <small>{t.giveTitle} · {f.material(unpledged(title), s.give)}</small>}
     <button type="submit" className="b4-primary" disabled={!canPreview}>{t.review}<ChevronRight aria-hidden /></button>
   </form>;

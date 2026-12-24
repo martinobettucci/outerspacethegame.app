@@ -178,13 +178,19 @@ and W/R rows remain the inventory for individual mechanics.
 - [x] O4.1 · Read condition and operations separately on a colony, including keyboard, mouse, reduced movement and the static board. IR-013, OVERHAUL §O4.1, COMBAT §10, ANIMATION §6, DESIGN_SYSTEM_APP §14.51 and MANUAL_PLAN §10.29.
 
 <a id="O3-2"></a>
-- [~] O3.2 · Galactic Exchange and delivery convoys (owner rules of 24 December). BOURSE §§1–10, EXCHANGE §§1/5/9, GAME_BOOK §§9/13–15, BROADCAST §§1/7, DESIGN_GUIDE §11, MANUAL_PLAN §§5/10.
+- [~] O3.2 · Galactic Exchange and delivery convoys (owner rules of 24 December). BOURSE §§1–13, EXCHANGE §§1/5/9, GAME_BOOK §§9/13–15, BROADCAST §§1/7, DESIGN_GUIDE §11, MANUAL_PLAN §§5/10.
+  <a id="O3-2a"></a>
   - [x] O3.2a · Pure rules in shared. BOURSE §§2–4, 6, 10.
+  <a id="O3-2b"></a>
   - [x] O3.2b · Places, orders, titles, settlement and deadlines on the server. BOURSE §§1–4, 6, 8.
+  <a id="O3-2c"></a>
   - [x] O3.2c · Sealed parcels, manifest and carriers. BOURSE §5.
-  - [~] O3.2d · Channel 4 on the bridge television, Player Codex and played proof. BOURSE §§9–10. Screen and handbook delivered. Two Sovereigns reached the two loaded holds. Still to play the flights, settlement, withdrawal, refusal and reconnection.
+  <a id="O3-2d"></a>
+  - [x] O3.2d · Channel 4 on the bridge television, Player Codex and played proof. BOURSE §§9–10. Two Sovereigns from first visit to refusal, resale, convoy, delivery, withdrawal and collection after reconnect. BALANCE_LOG Round 27.
+  <a id="O3-2e"></a>
   - [~] O3.2e · Forwards and covered options. BOURSE §§7/13, DAT §14.32, SCHEMA §088, DESIGN_SYSTEM_APP §14.53, MANUAL_PLAN §10.31.
-  - [~] O3.2f · Joint arrival signal without carrier tracking, animated loading and delivery. BOURSE §§5/12, DAT §14.31, ANIMATION §7, DESIGN_SYSTEM_APP §14.52, MANUAL_PLAN §10.30.
+  <a id="O3-2f"></a>
+  - [x] O3.2f · Joint arrival signal without carrier tracking, animated loading and delivery. BOURSE §§5/12, DAT §14.31, ANIMATION §7, DESIGN_SYSTEM_APP §14.52, MANUAL_PLAN §10.30.
 
 <a id="O2-24"></a>
 - [~] O2.24 · A gate whose far world is lost. GAME_BOOK §§6/22/27, DESIGN_GUIDE §9.3, FLIGHT §16, DAT §14, MANUAL_PLAN §5. One-way exit near the lost world, no gate lost by a founding world spared at the edge of a nova, a frame under construction or a doubly orphaned gate removed. Unit, database, technical browser and played proof.
@@ -215,7 +221,7 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O2-31"></a>
 - [ ] O2.31 · Harvesting gear reads the effective hold. GEAR_CATALOG §4.1, BALANCE_LOG Round 26. Follows O2.28. Any output that cannot fit is shown before the order.
 <a id="O3-4"></a>
-- [~] O3.4 · Exchange incentives. BOURSE §§2–5, BALANCE_LOG Round 26. Late freight pays the claims it left unpaid, half of a remote stock at most is pledged, fees round up, spot delivery in 10 days.
+- [x] O3.4 · Exchange incentives. BOURSE §§2–5, BALANCE_LOG Round 26. Late freight pays the claims it left unpaid, half of a remote stock at most is pledged, fees round up, spot delivery in 10 days.
 <a id="O1-39"></a>
 - [ ] O1.39 · Warn before spending the ore of the first mine. DESIGN_GUIDE §17, BALANCE_LOG Round 26. The order stays possible.
 

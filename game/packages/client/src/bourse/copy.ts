@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-4 | docs/BOURSE.md §§2–5/10/11 | docs/DAT.md §14.31 | docs/SCHEMA.md §087 | docs/BALANCE_LOG.md Round 26 | docs/MANUAL_PLAN.md §10.30 */
 /** @spec docs/BACKLOG.md#O3-2 | O3.2d | docs/BOURSE.md §§1–6, 9 | docs/BROADCAST.md §7 | docs/DESIGN_SYSTEM_APP.md §§8, 14.21 | docs/MANUAL_PLAN.md §§2, 5 */
 import type { Language } from './market';
 import { relayCopy } from './relayCopy';
@@ -19,7 +20,7 @@ const en = {
   quote: 'Quoted in', reserve: 'Vault', depth: 'Depth by price',
   buy: 'Buy', sell: 'Sell', bids: 'Bids', asks: 'Asks', bid: 'Best bid', ask: 'Best ask', last: 'Last trade',
   noBid: 'No bids', noAsk: 'No asks', noTrade: 'No trades', noDepth: 'No orders on this pair.',
-  depthScale: 'Cumulative depth', fee: 'House fee', limit: 'Limit', ceiling: 'Maximum price', floor: 'Minimum price',
+  depthScale: 'Cumulative depth', fee: 'House fee', netReceipt: 'After fees', here: 'Stock here · no remote limit', remote: 'For shipments to other markets, including the bond. Existing locks stay in place.', minFee: 'Each visiting receipt rounds its fee up to the nearest milli-tonne.', limit: 'Limit', ceiling: 'Maximum price', floor: 'Minimum price',
   jump: 'Go to limit', chooseLimit: 'Use price', duration: 'Validity', immediate: 'Immediate', hours: 'game h', day: 'd', ago: 'ago',
   now: 'Just now', elapsed: 'Awaiting settlement', noDeadline: 'No deadline', gameTime: 'game time', real: 'real time',
   giveTitle: 'Title here', depot: 'Depot', selectDepot: 'Choose a depot', noDepot: 'No depot or title for this resource.',
@@ -50,7 +51,7 @@ const en = {
   unofferHelp: 'Withdraw the unloaded trip and release the reward.', loadHelp: 'A partial load creates a separate sealed parcel.',
   deliverHelp: 'Deliver at the destination, docked or hovering. A completed delivery releases the corresponding bond.',
   pilot: 'Assigned ship', contracted: 'With another pilot', yourCargo: 'Your freight', pilotCargo: 'Your haul',
-  ready: 'Ready to load', offered: 'Seeking a carrier', accepted: 'Reserved', aboard: 'Aboard',
+  ready: 'Ready to load', offered: 'Seeking a carrier', accepted: 'Reserved', aboard: 'Aboard', landed: 'Delivered',
   noTrips: 'No outstanding trips. Sealed parcels and delivery routes appear here.',
   noOffers: 'No haulage offers. Visit both ends of a route to see its offers.',
   carrierHelp: 'Offers for pilots who have visited both ends. The reward is collected at destination.',
@@ -95,7 +96,7 @@ const fr: typeof en = {
   quote: 'Cours en', reserve: 'Coffre', depth: 'Profondeur par cours',
   buy: 'Acheter', sell: 'Vendre', bids: 'Achats', asks: 'Ventes', bid: 'Meilleur achat', ask: 'Meilleure vente', last: 'Dernier cours',
   noBid: 'Aucun achat', noAsk: 'Aucune vente', noTrade: 'Aucun échange', noDepth: 'Aucun ordre sur cette paire.',
-  depthScale: 'Profondeur cumulée', fee: 'Frais de place', limit: 'Limite', ceiling: 'Cours maximal', floor: 'Cours minimal',
+  depthScale: 'Profondeur cumulée', fee: 'Frais de place', netReceipt: 'Après frais', here: 'Sur place · sans plafond distant', remote: 'Pour les envois vers d’autres places, caution comprise. Les engagements en cours restent valables.', minFee: 'Les frais de chaque lot reçu hors de chez vous sont arrondis au millième de tonne supérieur.', limit: 'Limite', ceiling: 'Cours maximal', floor: 'Cours minimal',
   jump: 'Aller au cours limite', chooseLimit: 'Utiliser ce cours', duration: 'Validité', immediate: 'Immédiat', hours: 'h de jeu', day: 'j', ago: 'Il y a',
   now: 'À l’instant', elapsed: 'Règlement en attente', noDeadline: 'Sans échéance', gameTime: 'temps de jeu', real: 'temps réel',
   giveTitle: 'Titre sur place', depot: 'Dépôt', selectDepot: 'Choisir le dépôt', noDepot: 'Aucun dépôt ni titre pour cette ressource.',
@@ -126,7 +127,7 @@ const fr: typeof en = {
   unofferHelp: 'Retirer le trajet non chargé et libérer la prime.', loadHelp: 'Un chargement partiel crée un colis scellé distinct.',
   deliverHelp: 'Livrez à destination, à quai ou en orbite. La livraison libère la caution correspondante.',
   pilot: 'Vaisseau affecté', contracted: 'Confié à un autre pilote', yourCargo: 'Votre fret', pilotCargo: 'Votre mission',
-  ready: 'À charger', offered: 'Transporteur recherché', accepted: 'Réservé', aboard: 'À bord',
+  ready: 'À charger', offered: 'Transporteur recherché', accepted: 'Réservé', aboard: 'À bord', landed: 'Livré',
   noTrips: 'Aucun trajet en attente. Les colis scellés et les livraisons apparaîtront ici.',
   noOffers: 'Aucune offre de transport. Visitez les deux extrémités d’un trajet pour voir ses offres.',
   carrierHelp: 'Offres pour les pilotes ayant visité les deux extrémités. La prime se retire à destination.',

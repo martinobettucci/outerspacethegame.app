@@ -8401,3 +8401,40 @@ Réserver le numéro 088 après le plafond des stocks. Les propositions
 d’intégration isolées portent encore 089 et précèdent les corrections de
 garde des cargaisons. Les adapter sur la branche intégrée et rejouer les
 conflits de règlement avant de conclure.
+
+### 2026-12-24 · O3.4 / O3.2d/f · Deux soutes, deux arrivées, trois retraits
+
+La migration 087 plafonne seulement les nouveaux engagements distants à
+la moitié du stock. Les ordres locaux gardent la réserve vitale. Sur les
+copies de deux parties locales déjà jouées, les cinq valeurs 0, 23, 50,
+51 et 100 donnent 0, 23, 50, 50 et 50. Comparaison des lignes dans les
+deux sens, y compris les dates. Les deux transports de freight_4-1 et
+l’ordre ouvert de commerce_22-1 sont identiques. Un deuxième passage
+sur chaque copie n'a rien à appliquer.
+
+Arrondir les frais par exécution montre qu’une revente du montant brut
+peut être impossible. Le comparateur, l’aperçu puis le reçu signé donnent
+le net. Le passage de sept à dix jours a aussi révélé qu’un ordre sur
+titre expiré pouvait rester inscrit au moment où le défaut rendait sa
+couverture. Retirer cette réservation sans crédit de stock et annuler
+les titres encore actifs devenus sans couverture. Cas joués en base avec
+réservation au premier jour et cinq jours plus tard, événements rejoués.
+
+Le curseur horizontal commande la part de chaque ressource. Le portique
+de manutention suit les confirmations. La réception passe d’une attente
+à une commande disponible sur les deux postes à quai ou en orbite sans
+identifier le vaisseau d’autrui. Essai freight_6-1 en 1440 × 900 à ×6500,
+3,9 min avec deux connexions depuis l’accueil, clavier et souris seuls.
+Refus chiffré, achat, revente, compensation, prime, chargement, trajets
+en sens opposés, livraisons, retrait et reconnexions. Montants et
+limites dans BALANCE_LOG tour 27. Le client et le manuel emploient les
+mêmes valeurs issues du jeu.
+
+Avant ces changements, les 56 parcours techniques de la version de
+référence sont passés en trois séries (33, 12, 11) après deux interruptions
+de processus. Sur la nouvelle version, vérification des types, 10 419
+tests unitaires, 74 de configuration et construction locale réussis.
+825 tests PostgreSQL sur 96 fichiers, dont 53 de Bourse, et ces mêmes
+53 rejoués à ×3600. Les avertissements de rendu statique de React et de
+taille de certains lots de scripts demeurent. Le contrôle audio isolé est
+distinct du parcours silencieux et relève de O1.37.

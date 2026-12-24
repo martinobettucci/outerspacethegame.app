@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O3-4 | docs/BOURSE.md §§2–5/10/11 | docs/DAT.md §14.31 | docs/SCHEMA.md §087 | docs/BALANCE_LOG.md Round 26 | docs/MANUAL_PLAN.md §10.30 */
 /** @verifies docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8,10 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { bourseRules as rules, exchangeDeadline } from '@atg/shared';
@@ -100,7 +101,7 @@ describe('Worker deadlines and idempotence', () => {
     }
   });
 
-  it('uses the oldest title even when it is pledged on another book and cancels that uncovered order', async () => {
+  it.each([0,5])('retires expired or uncovered cross-book orders when paying the oldest title (pledged on day %i)', async (day) => {
     const s = await new BourseSite(lab.pool, lab.server).setup();
     const { owner, visitor, pilot, place } = s;
     const before = await s.oreCensus();
@@ -108,12 +109,22 @@ describe('Worker deadlines and idempotence', () => {
     const trip = await s.shipment(visitor);
     await s.stop(pilot, place);
     await s.cross(owner, pilot);
-    const resale = await s.sign(owner, { ...s.sell(owner, 500), get: 'steel_l', hours: 168, depot: { kind: 'title' } });
-    expect(resale.orderId).toBeTruthy();
-    await replay(s, await s.edge('bourse_delivery', { tripId: trip.id }, false));
+    const due = await s.edge('bourse_delivery', { tripId: trip.id }, false);
+    const at = exchangeDeadline(Date.now(), day * 24, config.TIME_SCALE);
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(at);
+    try {
+      const resale = await s.sign(owner, { ...s.sell(owner, 500), get: 'steel_l', hours: 168, depot: { kind: 'title' } });
+      expect(resale.orderId).toBeTruthy();
+      const expiry = await s.edge('bourse_expiry', { orderId: resale.orderId }, false);
+      expect(expiry.dueAt < due.dueAt).toBe(day === 0);
+      await replay(s, due);
+      await replay(s, expiry);
+    } finally {
+      clock.mockRestore();
+    }
     expect(await s.claims(owner, visitor.home, 'ore', 'bourse_default')).toBeCloseTo(1.1);
     expect(await s.claims(pilot, visitor.home, 'ore', 'bourse_default')).toBe(0);
-    expect((await s.desk(pilot)).positions.find((p) => p.resource === 'ore')?.mT).toBe(998);
+    expect((await s.desk(pilot)).positions.find((p) => p.resource === 'ore')?.mT).toBe(997);
     expect((await s.desk(owner)).orders).toHaveLength(0);
     expect((await s.book(owner)).vault.ore).toBe(1000);
     expect(await s.oreCensus()).toBeCloseTo(before);

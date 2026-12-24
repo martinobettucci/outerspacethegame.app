@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O3-4 | docs/BOURSE.md §§2–5/10/11 | docs/DAT.md §14.31 | docs/SCHEMA.md §087 | docs/BALANCE_LOG.md Round 26 | docs/MANUAL_PLAN.md §10.30 */
+/** @spec docs/BACKLOG.md#O3-2f | docs/BOURSE.md §§5/12 | docs/DAT.md §14.31 | docs/DESIGN_SYSTEM_APP.md §14.52 | docs/ANIMATION.md §7 | docs/MANUAL_PLAN.md §10.30 */
 /** @spec docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
 import {
   bourseRules as rules, flightDrive, gateExitPoint, gateTollMult, isExchangeResource, ROLE_TO_ARCHETYPE, stargateExitOffset,
@@ -64,9 +66,12 @@ function placeRow(player: string, w: Row): BoursePlaceRow {
 
 async function manifest(c: Client, player: string, now: number): Promise<Pick<BourseDesk, 'trips' | 'carrierOffers'>> {
   const { rows } = await c.query(
-    `SELECT t.*,p.ship_id,origin.name AS origin,dest.name AS destination
+    `SELECT t.*,p.ship_id,origin.name AS origin,dest.name AS destination,
+       COALESCE((s.status='docked' AND s.docked_body_id=t.to_body_id)
+             OR (s.status='hovering' AND s.hover_body_id=t.to_body_id), false) AS at_destination
      FROM bourse_trips t JOIN bodies origin ON origin.id=t.from_body_id JOIN bodies dest ON dest.id=t.to_body_id
      LEFT JOIN bourse_parcels p ON p.trip_id=t.id
+     LEFT JOIN ships s ON s.id=p.ship_id AND s.owner_id=COALESCE(t.carrier_id,t.player_id)
      WHERE t.player_id=$1 OR (t.carrier_id=$1 AND (t.load_until IS NULL OR t.load_until>$2))
         OR (${visibleOffer('$2')})
      ORDER BY t.due_at,t.created_at,t.id`, [player, new Date(now)],
@@ -82,7 +87,7 @@ async function manifest(c: Client, player: string, now: number): Promise<Pick<Bo
       containers: rules.bourseContainers(Number(t.amount_mt)), mine,
       from: { bodyId: t.from_body_id, name: t.origin }, to: { bodyId: t.to_body_id, name: t.destination },
       status: t.ship_id ? 'aboard' : reserved ? 'accepted' : t.reward_mt ? 'offered' : 'ready',
-      shipId: pilot ? t.ship_id ?? reserved : null,
+      atDestination: t.at_destination, shipId: pilot ? t.ship_id ?? reserved : null,
       reward: t.reward_mt ? { resource: t.reward_resource, mT: Number(t.reward_mt) } : null,
     };
     (mine || pilot ? trips : carrierOffers).push(trip);
@@ -283,7 +288,8 @@ export function comparePlaces(pool: pg.Pool, viewer: string, give: string, get: 
     }, places).map((r): BourseQuoteRow => {
       const w = worlds.get(r.placeId)!;
       return {
-        bodyId: r.placeId, place: w.name, averagePrice: r.averageMicros, executableMt: r.baseMt, feeBp: fee(w.owner_id === viewer),
+        bodyId: r.placeId, place: w.name, averagePrice: r.averageMicros, executableMt: r.baseMt,
+        feeMt: r.feeMt, netMt: (pair.side === 'buy' ? r.baseMt : r.quoteMt) - r.feeMt, feeBp: r.feeBp,
         last: r.last ? { price: r.last.priceMicros, at: iso(now - r.last.ageMs) } : null,
         trip: r.trip ? { distancePc: r.trip.distanceMilliPc / 1_000, days: r.trip.durationMilliDays / 1_000,
           fuelU: r.trip.fuel.amountMt / rules.BOURSE_MT_PER_T, fuelType: r.trip.fuel.resource.slice('fuel_'.length),

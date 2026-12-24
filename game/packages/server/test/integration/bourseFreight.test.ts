@@ -1,3 +1,5 @@
+/** @verifies docs/BACKLOG.md#O3-2f | docs/BOURSE.md §§5/12 | docs/DAT.md §14.31 | docs/DESIGN_SYSTEM_APP.md §14.52 | docs/ANIMATION.md §7 | docs/MANUAL_PLAN.md §10.30 */
+/** @verifies docs/BACKLOG.md#O3-4 | docs/BOURSE.md §§2–5/10/11 | docs/DAT.md §14.31 | docs/SCHEMA.md §087 | docs/BALANCE_LOG.md Round 26 | docs/MANUAL_PLAN.md §10.30 */
 /** @verifies docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8,10 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
@@ -85,19 +87,19 @@ describe('Sealed convoys', () => {
     const title = { bodyId: place, resource: 'ore', mT: 2000 };
     await s.post(visitor, 'seal', { ...title, toBodyId: place }, 409);
     const sealed = await s.post(visitor, 'seal', { ...title, toBodyId: visitor.home });
-    expect(sealed.mT).toBe(998);
+    expect(sealed.mT).toBe(997);
     const tripId = sealed.tripId!;
-    expect(await s.shipment(visitor)).toMatchObject({ id: tripId, dueAt: null, mT: 998, containers: 1 });
+    expect(await s.shipment(visitor)).toMatchObject({ id: tripId, dueAt: null, mT: 997, containers: 1 });
     await s.post(visitor, 'withdraw', title, 409);
-    const load = { tripId, shipId: visitor.ship, mT: 998 };
+    const load = { tripId, shipId: visitor.ship, mT: 997 };
     await s.post(visitor, 'load', load, 409);
     await s.stop(visitor, place);
     await s.post(visitor, 'load', load);
     await s.post(visitor, 'load', load, 409);
     await s.stop(visitor, visitor.home);
     await s.post(visitor, 'deliver', { tripId });
-    expect(await s.claims(visitor, visitor.home, 'ore', 'bourse_parcel')).toBeCloseTo(0.998);
-    expect((await s.book(owner)).vault.ore).toBe(2);
+    expect(await s.claims(visitor, visitor.home, 'ore', 'bourse_parcel')).toBeCloseTo(0.997);
+    expect((await s.book(owner)).vault.ore).toBe(3);
     expect(await tradeAllowance(lab.pool, visitor.id)).toEqual(allowance);
     expect(await s.oreCensus()).toBeCloseTo(before);
   });
@@ -117,7 +119,7 @@ describe('Sealed convoys', () => {
     const offers = (await s.desk(pilot)).carrierOffers;
     expect(offers).toHaveLength(1);
     expect(offers[0]).toMatchObject({
-      id: tripId, shipId: null, mine: false, status: 'offered', reward: { resource: 'carbon', mT: 503 },
+      id: tripId, shipId: null, mine: false, status: 'offered', atDestination: false, reward: { resource: 'carbon', mT: 503 },
     });
     expect(JSON.stringify(offers)).not.toContain(visitor.id);
     expect(JSON.stringify(offers)).not.toContain(visitor.ship);
@@ -152,8 +154,26 @@ describe('Sealed convoys', () => {
     const paid = await tradeAllowance(lab.pool, pilot.id);
     expect(paid.remainingT).toBeCloseTo(COMBAT.receiptLimitT - 0.503);
     expect(await s.claims(pilot, place, 'carbon', 'bourse_freight')).toBe(0);
+    // The shipper can acknowledge arrival without learning whose ship
+    // is in orbit, its route or its identity. A reading can go stale.
+    const arrival = async (there: boolean) => {
+      const byShipper = (await s.desk(visitor)).trips.find(row => row.id === tripId)!;
+      const byPilot = (await s.desk(pilot)).trips.find(row => row.id === tripId)!;
+      expect(byShipper).toMatchObject({ mine: true, atDestination: there, shipId: null, status: 'aboard' });
+      expect(JSON.stringify(byShipper)).not.toContain(pilot.ship);
+      expect(JSON.stringify(byShipper)).not.toContain(pilot.id);
+      expect(byPilot).toMatchObject({ mine: false, atDestination: there, shipId: pilot.ship, status: 'aboard' });
+    };
+    await arrival(false);
+    await s.stop(pilot, place, true);
+    await arrival(true);
+    await s.stop(pilot, visitor.home);
+    await arrival(false);
+    await s.post(visitor, 'deliver', { tripId }, 409);
+    expect(await s.claims(pilot, place, 'carbon', 'bourse_freight')).toBe(0);
     await s.stop(pilot, place);
-    await s.post(pilot, 'deliver', { tripId: part.tripId });
+    await arrival(true);
+    await s.post(visitor, 'deliver', { tripId: part.tripId });
     await s.post(pilot, 'deliver', { tripId });
     expect(await s.claims(pilot, place, 'carbon', 'bourse_freight')).toBeCloseTo(0.503);
     expect(await tradeAllowance(lab.pool, pilot.id)).toEqual(paid);
@@ -170,21 +190,24 @@ describe('Sealed convoys', () => {
     await s.post(visitor, 'load', { tripId, shipId: visitor.ship, mT: 1000 });
     await s.cross(owner, visitor, 500);
     const balance = (await s.desk(visitor)).positions.find((p) => p.resource === 'ore');
-    expect(balance?.mT).toBe(-501);
+    expect(balance?.mT).toBe(-502);
     expect((await s.desk(visitor)).trips.find((t) => t.id === tripId)).toMatchObject({ mT: 1000, status: 'aboard' });
     expect(await s.oreCensus()).toBeCloseTo(before);
     await s.stop(visitor, place);
     await s.post(visitor, 'deliver', { tripId });
-    expect(await s.claims(visitor, place, 'ore', 'bourse_parcel')).toBeCloseTo(0.499);
-    expect((await s.book(owner)).vault.ore).toBe(1001);
+    expect(await s.claims(visitor, place, 'ore', 'bourse_parcel')).toBeCloseTo(0.498);
+    expect((await s.book(owner)).vault.ore).toBe(1002);
     expect(await s.oreCensus()).toBeCloseTo(before);
   });
 
   it('burns a destroyed convoy once, returns its reward, writes off an uncovered title and cancels its resale', async () => {
     const { visitor, owner, pilot } = s;
-    await s.stock(visitor.home, 'ore', 1.1);
-    const before = await s.oreCensus();
+    await s.stock(visitor.home, 'ore', 2.2);
     const tripId = await openRoute();
+    // The local works spend only the unpledged half before loss of the cargo.
+    expect(await s.tons(visitor.home)).toBeCloseTo(1.1);
+    await s.stock(visitor.home, 'ore', 0);
+    const before = await s.oreCensus();
     const resale = await s.sign(owner, { ...s.sell(owner, 500), depot: { kind: 'title' } });
     expect(resale.orderId).toBeTruthy();
     await s.post(pilot, 'accept', { tripId, shipId: pilot.ship });

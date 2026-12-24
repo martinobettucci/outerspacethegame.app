@@ -1,6 +1,13 @@
 /** @spec docs/BACKLOG.md#O3-2 | docs/BACKLOG.md#O6-32 | docs/BOURSE.md §§1–6/9/10 | docs/BROADCAST.md §7 | docs/AUDIO_PLAN.md §11 | docs/DESIGN_SYSTEM_APP.md §14.21 | docs/MANUAL_PLAN.md §5 | docs/OVERHAUL.md §O6.32 */
+/** @spec docs/BACKLOG.md#O3-4 | docs/BOURSE.md §§2–5/10/11 | docs/DAT.md §14.31 | docs/SCHEMA.md §087 | docs/BALANCE_LOG.md Round 26 | docs/MANUAL_PLAN.md §10.30 */
+/** @spec docs/BACKLOG.md#O3-2f | docs/BOURSE.md §§5/12 | docs/DAT.md §14.31 | docs/DESIGN_SYSTEM_APP.md §14.52 | docs/ANIMATION.md §7 | docs/MANUAL_PLAN.md §10.30 */
 /** @verifies docs/BACKLOG.md#O3-2 | docs/BACKLOG.md#O6-32 | docs/BOURSE.md §§1–6/9/10 | docs/BROADCAST.md §7 | docs/AUDIO_PLAN.md §11 | docs/DESIGN_SYSTEM_APP.md §14.21 | docs/MANUAL_PLAN.md §5 | docs/OVERHAUL.md §O6.32 */
+/** @verifies docs/BACKLOG.md#O3-4 | docs/BOURSE.md §§2–5/10/11 | docs/DAT.md §14.31 | docs/SCHEMA.md §087 | docs/BALANCE_LOG.md Round 26 | docs/MANUAL_PLAN.md §10.30 */
+/** @verifies docs/BACKLOG.md#O3-2f | docs/BOURSE.md §§5/12 | docs/DAT.md §14.31 | docs/DESIGN_SYSTEM_APP.md §14.52 | docs/ANIMATION.md §7 | docs/MANUAL_PLAN.md §10.30 */
+/** @spec docs/BACKLOG.md#O1-37 | docs/AUDIO_PLAN.md §§10/11 | docs/AUDIO_TAKES.md | docs/BROADCAST.md §7 */
+/** @verifies docs/BACKLOG.md#O1-37 | docs/AUDIO_PLAN.md §§10/11 | docs/AUDIO_TAKES.md | docs/BROADCAST.md §7 */
 import { expect, type Page, type Locator, type TestInfo } from '@playwright/test';
+import type { Recording } from './studio';
 type Scope = Locator | Page;
 export const key = (p: Page, s: string) => p.keyboard.press(s);
 export const button = (root: Scope, name: string | RegExp) =>
@@ -16,33 +23,55 @@ export async function enter(field: Locator, value: string) {
   await field.pressSequentially(value);
 }
 export async function aboard(p: Page, address: string) {
-  await p.goto('/');
+  if (p.url() === 'about:blank') await p.goto('/');
   await enter(p.getByLabel('E-mail', { exact: true }), address + '@atg.local');
   await key(p, 'Tab');
   await p.keyboard.type('OrbitStage-47');
   await key(p, 'Enter');
   await expect(p.getByRole('navigation', { name: 'Main', exact: true })).toBeVisible({ timeout: 25_000 });
 }
-export async function tune(p: Page, manual = false) {
+export async function exchangeMic(p: Page, capture: () => Promise<Recording>) {
+  await button(p, 'Audio mixer').click();
+  for (const bus of ['music', 'ambience']) {
+    await p.getByTestId('audio-slider-' + bus).click();
+    await key(p, 'Home');
+  }
+  await button(p, 'Audio mixer').click();
+  await p.waitForTimeout(2100);
+  const ear = await capture();
+  await p.waitForTimeout(400);
+  const quiet = await ear('standby', 630);
+  expect(quiet.peak).toBeLessThan(-65);
+  return ear;
+}
+
+async function hear(p: Page, label: string, ear: Recording | undefined, action: () => Promise<void>) {
+  if (!ear) return action();
+  await p.waitForTimeout(930);
+  const sample = await ear(label, 1570, action);
+  expect(sample.peak, label).toBeGreaterThan(-58);
+}
+export async function tune(p: Page, manual = false, ear?: Recording) {
   if (manual) await button(p, 'News TV').click();
   else await key(p, 'n');
   const preset = button(p, 'Channel 4 · Exchange');
   await expect(preset).toBeVisible();
   if (manual) await preset.click();
-  else await key(p, '4');
+  else await hear(p, 'ticker', ear, () => key(p, '4'));
   await expect(tv(p)).toBeVisible();
   await expect(tab(p, 'Book')).toBeVisible({ timeout: 16000 });
 }
-export async function confirm(p: Page, action: string | RegExp) {
+export async function confirm(p: Page, action: string | RegExp, ear?: Recording, label = 'confirmation') {
   const modal = dialog(p);
-  await button(modal, action).click();
+  await hear(p, label, ear, () => button(modal, action).click());
   await expect(modal.getByRole('status').filter({ hasText: /^Confirmed$/ })).toBeVisible();
   await key(p, 'Escape');
   await expect(modal).toHaveCount(0);
 }
-export async function hostOpen(p: Page, proof: TestInfo) {
+export async function hostOpen(p: Page, proof: TestInfo, capture?: () => Promise<Recording>) {
   await aboard(p, 'exchange-176');
-  await tune(p);
+  const ear = capture ? await exchangeMic(p, capture) : undefined;
+  await tune(p, false, ear);
   const desk = tv(p);
   const port = button(desk, /Zemi/);
   await expect(port).toBeVisible();
@@ -54,6 +83,7 @@ export async function hostOpen(p: Page, proof: TestInfo) {
   await expect(button(desk, 'Close place')).toBeVisible();
   await expect(port).toContainText('Open');
   await shot(p, proof, '02-antenna');
+  return ear;
 }
 export async function ticket(p: Page, quantity: string, price: string) {
   const desk = tv(p);

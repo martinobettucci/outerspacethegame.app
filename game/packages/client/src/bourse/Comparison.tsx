@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-4 | docs/BOURSE.md §§2–5/10/11 | docs/DAT.md §14.31 | docs/SCHEMA.md §087 | docs/BALANCE_LOG.md Round 26 | docs/MANUAL_PLAN.md §10.30 */
 /** @spec docs/BACKLOG.md#O3-2 | O3.2d | docs/BOURSE.md §§1–6, 9 | docs/BROADCAST.md §7 | docs/DESIGN_SYSTEM_APP.md §§8, 14.21 | docs/MANUAL_PLAN.md §§2, 5 */
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowDown, ArrowUp, ArrowUpDown, ChevronRight } from 'lucide-react';
@@ -68,9 +69,11 @@ export function Comparison({ selection, open }: { selection: Selection; open: (p
                 <span dir="auto">{label}</span><ChevronRight aria-hidden />
               </button></th>
               <td><strong>{q.averagePrice === null ? t.noFill : f.price(q.averagePrice)}</strong></td>
-              <td>{f.quantity(q.executableMt)}</td>
+              <td>{f.quantity(q.executableMt)}
+                {q.executableMt > 0 && <small>{t.netReceipt} · {f.material(q.netMt, get)}</small>}
+              </td>
               <td>{q.last ? <>{f.price(q.last.price)}<Time past value={q.last.at} /></> : t.noTrade}</td>
-              <td>{f.fee(q.feeBp)}</td>
+              <td>{f.fee(q.feeBp)}{q.executableMt > 0 && <small>{f.material(q.feeMt, get)}</small>}</td>
               <Route trip={q.trip} selected={!!shipId} />
             </tr>;
           })}</tbody>

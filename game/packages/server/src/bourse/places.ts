@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-4 | docs/BOURSE.md §§2–5/10/11 | docs/DAT.md §14.31 | docs/SCHEMA.md §087 | docs/BALANCE_LOG.md Round 26 | docs/MANUAL_PLAN.md §10.30 */
 /** @spec docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
 import { bourseRules as rules } from '@atg/shared';
 import type pg from 'pg';
@@ -44,6 +45,9 @@ export function setShare(pool: pg.Pool, player: string, body: string, resource: 
     await visibleWorld(c, player, body);
     const world = (await lockScope(c, [], [body])).get(body)!;
     if (world.owner_id !== player) forbidden('You do not control this depot.');
+    if (!Number.isInteger(pct) || pct < 0 || pct > rules.BOURSE_DEFAULT_SHARE_PCT) {
+      unavailable('Choose a share within the permitted depot range.');
+    }
     await requireWorldService(c, body, 'newMarket', true);
     await c.query(
       `INSERT INTO bourse_shares(body_id,resource,pct) VALUES($1,$2,$3)

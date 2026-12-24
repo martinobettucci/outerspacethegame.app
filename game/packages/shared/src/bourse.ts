@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-4 | docs/BOURSE.md §§2–5/10/11 | docs/DAT.md §14.31 | docs/SCHEMA.md §087 | docs/BALANCE_LOG.md Round 26 | docs/MANUAL_PLAN.md §10.30 */
 /** @spec docs/BACKLOG.md#O3-2 | docs/BOURSE.md §1–6, §8, §10 | docs/GAME_BOOK.md §13 | docs/DESIGN_GUIDE.md §11 */
 import { EXCHANGE_HOUR_MS, EXCHANGE_MAX_T, isExchangeResource } from './exchange.js';
 import { POP_NEEDS_PER_1000_PER_DAY } from './formulas.js';
@@ -10,11 +11,11 @@ export const BOURSE_PRICE_SCALE = 1_000_000;
 export const BOURSE_MIN_MT = 100;
 export const BOURSE_MAX_MT = EXCHANGE_MAX_T * BOURSE_MT_PER_T;
 export const BOURSE_ORDER_HOURS = [24, 72, 168] as const;
-export const BOURSE_DEFAULT_SHARE_PCT = 100;
+export const BOURSE_DEFAULT_SHARE_PCT = 50; // [TUNE] Also the maximum for new remote pledges.
 export const BOURSE_HOUSE_BP = 25; // [TUNE]
 export const BOURSE_BOND_BP = 1_000; // [TUNE]
 export const BOURSE_VITAL_DAYS = 3; // [TUNE]
-export const BOURSE_DELIVERY_DAYS = 7; // [TUNE]
+export const BOURSE_DELIVERY_DAYS = 10; // [TUNE]
 export const BOURSE_LOAD_HOURS = 24; // [TUNE]
 export const BOURSE_CARRIER_GUARANTEES_CARGO = false; // [TUNE]
 export const BOURSE_LATE_DAYS = 7;
@@ -157,7 +158,7 @@ export function bourseHouseFeeMt(
 ): number {
   if (!natural(feeBp) || feeBp > 10_000) throw new RangeError('invalid_fee');
   const gross = amount(receivedMt);
-  return recipientId === ownerId ? 0 : safe(gross * BigInt(feeBp) / BP);
+  return recipientId === ownerId ? 0 : safe(up(gross * BigInt(feeBp), BP));
 }
 
 export function bourseBondMt(principalMt: number, depot: BourseDepot): number {
@@ -250,7 +251,7 @@ export interface BourseWorldStock {
 export function bourseShareRoomMt(
   freeMt: number, lockedMt: number, sharePct = BOURSE_DEFAULT_SHARE_PCT,
 ): number {
-  if (!natural(sharePct) || sharePct > 100) throw new RangeError('invalid_share');
+  if (!natural(sharePct) || sharePct > BOURSE_DEFAULT_SHARE_PCT) throw new RangeError('invalid_share');
   const cap = (amount(freeMt) + amount(lockedMt)) * BigInt(sharePct) / 100n;
   return Math.max(0, safe(cap - BigInt(lockedMt)));
 }
@@ -271,14 +272,14 @@ export function checkBourseCover(
   if (order.depot.kind === 'title' || !natural(lockedMt) || !Object.values(freeMt).every(natural) ||
       ![population.children, population.actives, population.seniors].every(natural) ||
       !natural(unitsPerHead) || !unitsPerHead) return { ok: false, code: 'invalid_stock' };
-  if (!natural(sharePct) || sharePct > 100) return { ok: false, code: 'invalid_share' };
+  if (!natural(sharePct) || sharePct > BOURSE_DEFAULT_SHARE_PCT) return { ok: false, code: 'invalid_share' };
   const free = freeMt[resource] ?? 0;
   const floor = vitalMinimum(resource, population, climate, unitsPerHead);
   const family = FOOD_RESOURCES.includes(resource)
     ? FOOD_RESOURCES.reduce((sum, key) => sum + BigInt(freeMt[key] ?? 0), 0n) : BigInt(free);
   const surplus = family - floor;
   const vital = surplus <= 0n ? 0 : surplus >= BigInt(free) ? free : safe(surplus);
-  const share = bourseShareRoomMt(free, lockedMt, sharePct);
+  const share = order.depot.kind === 'place' ? free : bourseShareRoomMt(free, lockedMt, sharePct);
   const available = Math.min(free, vital, share);
   if (available >= totalMt) return null;
   const code = available === free ? 'insufficient_stock' : available === vital ? 'vital_minimum' : 'share_cap';

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-4 | docs/BOURSE.md §§2–5/10/11 | docs/DAT.md §14.31 | docs/SCHEMA.md §087 | docs/BALANCE_LOG.md Round 26 | docs/MANUAL_PLAN.md §10.30 */
 /** @spec docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
 import { noteQueued } from '../operations/requestLink.js';
 import { bourseRules as rules, type ResourceId } from '@atg/shared';
@@ -37,6 +38,14 @@ async function protectReservations(c: Client, next: Ledger, at: number) {
   // A delayed casualty can consume a title pledged after the event's timestamp.
   // Recheck the reservations that can execute now, including these newer rows.
   at = Math.max(at, Date.now());
+  // A delivery can fall due after the longest resting order. If the
+  // expiry worker is late, retire spent title reservations before
+  // releasing their backing. A title never refunds physical stock.
+  await c.query(
+    `DELETE FROM bourse_orders WHERE body_id=$1 AND depot_body_id IS NULL
+       AND CASE side WHEN 'sell' THEN base ELSE quote END=$2 AND expires_at <= $3`,
+    [next.placeId, next.resource, new Date(at)],
+  );
   const orders = await titleOrders(c, next, at);
   const groups = new Map<string, { orders: rules.BourseOrder[]; titles: rules.BourseTitle[] }>();
   for (const order of orders) {
