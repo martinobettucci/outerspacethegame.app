@@ -8877,3 +8877,11 @@ L’existant tranche simultanément chaque minute de jeu, y compris hors connexi
 ### 2026-12-24 · O4.16 · Inspection de la bataille
 
 - Décision de réalisation. Sur la plus petite largeur, la commande de caméra recouvre le repère au bord de la colonie. Donner de la place à cette vue et aux salves sans imposer de nouvel écran au joueur, en reprenant le geste d'agrandissement de la garnison.
+
+### 2026-12-24 · O2.25 · Un nouveau cap en vol
+
+- Reprise d’un travail interrompu, écrit avant les expéditions et la langue par session, puis reporté sur la branche courante. La migration devient 095.
+- Point tranché. Une coque seule en expédition ou en vengeance quitte sa mission lorsqu’elle change de cap. Sans cela son arrivée payée disparaît et l’expédition reste en vol sans fin. Refuser l’ordre aurait privé une sonde ou un vaisseau isolé d’une commande offerte à tous les autres. Une formation de plusieurs coques garde son refus.
+- La fiche de route affichait en français des motifs de blocage, des carburants et des réserves en anglais. Ils sont traduits.
+- Le test de reconversion minutée échouait une fois sur deux à ×3600. Il écrivait deux instants par deux appels à now(), que la troncature à la milliseconde pouvait inverser. Il écrit désormais le même instant, comme le service. Douze passages réussis sur douze.
+- Développement, dans une copie isolée de 81ca9f3. Typage serveur et client, 2 041 tests partagés, 3 356 serveur, 7 297 client. Intégration complète 926/926 à ×1. À ×3600, 925/926, le seul échec étant la reconversion ci-dessus, corrigée et rejouée ensuite. Quatre parcours techniques de navigateur. Parcours joué depuis l’accueil au clavier et à la souris, en anglais à 1 440 × 900 puis en français à 1 152 × 720, captures observées. Campagne technique complète non rejouée.

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-25 | docs/FLIGHT.md §20/23/24 | docs/SCHEMA.md §095 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O4-7 | docs/BACKLOG.md#O4-8 | docs/COMBAT.md §18 | docs/SCHEMA.md §094 | docs/DAT.md §14.41 | docs/DESIGN_SYSTEM_APP.md §14.64 | docs/MANUAL_PLAN.md §10.41 */
 /** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
 /** @spec docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
@@ -55,6 +56,22 @@ export async function finishSortie(
   if (rowCount)
     await c.query('UPDATE fleet_passages SET released=true WHERE expedition_id=$1 AND NOT released', [id]);
   return !!rowCount;
+}
+
+/** A manual turn takes this hull out of its expedition. Its paid arrival no
+ * longer exists, so the muster must not wait for it. The caller holds the
+ * hull. Lock the expedition before its passages, as a pursuit stop does. */
+export async function leaveSortie(c: pg.PoolClient, shipId: string) {
+  const { rows } = await c.query<{ id: string }>(
+    `SELECT id FROM fleet_expeditions WHERE id IN(
+       SELECT expedition_id FROM fleet_passages WHERE ship_id=$1 AND NOT released) ORDER BY id FOR UPDATE`,
+    [shipId],
+  );
+  for (const { id } of rows) {
+    await c.query('UPDATE fleet_passages SET released=true WHERE expedition_id=$1 AND ship_id=$2', [id, shipId]);
+    const others = await c.query('SELECT FROM fleet_passages WHERE expedition_id=$1 AND NOT released LIMIT 1', [id]);
+    if (!others.rowCount) await finishSortie(c, id, 'stopped');
+  }
 }
 
 /** Sensor predictions stay in the event queue. Do not send future contact

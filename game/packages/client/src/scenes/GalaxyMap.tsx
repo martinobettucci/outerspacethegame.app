@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-25 | docs/FLIGHT.md §8/20 | docs/DESIGN_GUIDE.md §9.1 | docs/DESIGN_SYSTEM_APP.md §14.3/14.4/14.5 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-35 | docs/FLIGHT.md §27 | docs/FLEET_INSTRUCTIONS.md §11 | docs/DAT.md §14.49 | docs/DESIGN_SYSTEM_APP.md §14.70 | docs/MANUAL_PLAN.md §10.49 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1-35 | docs/EXCHANGE.md §2/10.1 | docs/GAME_BOOK.md §9/13 | docs/DESIGN_SYSTEM_APP.md §14.49 | docs/MANUAL_PLAN.md §10.27 */
@@ -45,6 +46,7 @@ import { CarrierOperations } from '../components/CarrierOperations';
 import { ProbeService } from '../components/ProbeService';
 import { rendezvous, validFix, identity, position } from '../components/Rendezvous';
 import { ProbeRack, FuelSelector } from '../components/ProbeRack';
+import { gradeList } from '../components/courseTurn';
 import { CourseReview, flightReading, type CourseTarget } from '../components/CourseReview';
 import { SupplyLine, SupplyOrder } from '../components/SupplyLine';
 import { Meters, LifeSupport } from '../components/ShipReadouts';
@@ -158,7 +160,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
   },[selectedShip?.id,deskId]);
   const [openHullId, setOpenHullId] = useState<string | null>(null);
   const [targeting, setTargeting] = useState<
-    | { kind: 'ship'; shipId: string }
+    | { kind: 'ship'; shipId: string; legId?: string }
     | { kind: 'probe'; planetId: string; shipId:string }
     | null
   >(null);
@@ -390,6 +392,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
 
   const [course,setCourse]=useState<CourseTarget|null>(null);
   const subject=ships.find(s=>s.id===targeting?.shipId);
+  const legId = targeting?.kind === 'ship' ? targeting.legId : undefined;
   const contacts=subject?rendezvous(ships,derelicts,junkFields,subject.id,codes):[];
   useEffect(()=>{
     if(targeting&&!subject){setTargeting(null);setCourse(null);setNotice('Selected vessel lost.');}
@@ -423,15 +426,20 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
   const issueOrder=async (target:CourseTarget)=>{
     if(!targeting||!subject||submitting.current||!validFix(contacts,target))return;
     const coords={x:target.x,y:target.y};
-    const from={x:subject.x,y:subject.y};
-    const destination=target.id?{bodyId:target.id,from,to:coords}:{...coords,from};
+    const departure = legId ? { legId } : { from: { x: subject.x, y: subject.y } };
+    const destination = target.id ? { bodyId: target.id, ...departure, to: coords } : { ...coords, ...departure };
     submitting.current=true;
     try{
       const result=await api.moveShip(targeting.shipId,destination);
       if(targeting.kind==='ship'){
         setFreeFrom(null);
         setApproaches(current=>({...current,[subject.id]:target.beacon?.kind==='wreck'?target.beacon.id:undefined}));
-        setNotice(`${t.galaxy.departed} ${t.galaxy.eta} ${new Date(result.arrivesAt).toLocaleString('en-US')} · ${result.fuelBurned} u ${t.galaxy.fuelCost}`);
+        const turn = result.turn;
+        const fr = lang === 'fr';
+        const message = turn ? (fr ? 'Cap modifié à ' : 'Course changed at ') + chartPc(turn.x) + ' · ' + chartPc(turn.y) + ' pc. ' +
+          (Object.keys(turn.returned).length ? (fr ? 'Carburant rendu ' : 'Returned ') + gradeList(turn.returned, lang) + '. ' : '') : t.galaxy.departed;
+        void flightBook.read();
+        setNotice(`${message} ${t.galaxy.eta} ${new Date(result.arrivesAt).toLocaleString('en-US')} · ${result.fuelBurned} u ${t.galaxy.fuelCost}`);
       }else{
 
         setNotice(`${t.galaxy.probeLaunched} ${t.galaxy.eta} ${new Date(result.arrivesAt).toLocaleString('en-US')}`);
@@ -739,7 +747,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
       line.computeLineDistances();
       line.rotation.x=-Math.PI/2;
       line.name='reserve-orbit-'+selectedShip.id;
-      line.position.set(selectedShip.x,.6,selectedShip.y);
+      line.position.set(leg.departure.x,.6,leg.departure.y);
       return line;
     };
     const guides=radii?[circle(radii.oneWay,0xf24141),circle(radii.roundTrip,0x2fb544)]:[];
@@ -808,6 +816,8 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
       <BearingControls name="Galaxy" turn={key=>sceneRef.current?.key(key)}/>
       {course&&subject&&<CourseReview lang={lang} fleet={ships} ship={subject} target={course} bodies={bodies}
         activeGate={!!course.id&&stargates.some(g=>g.status==='active'&&(g.aBodyId===course.id||g.bBodyId===course.id))}
+        legId={legId}
+        programmeRunning={!!signedFlight && !signedFlight.blocked && signedFlight.shipId === subject.id}
         expired={!validFix(contacts,course)}
         back={()=>setCourse(null)} launch={issueOrder}/>}
       {targeting&&<>
@@ -940,7 +950,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
           setSelectedShip(ship)
           sceneRef.current?.focus(ship)
           if(approach){
-             setTargeting({kind:'ship',shipId:ship.id})
+             setTargeting({kind:'ship',shipId:ship.id,legId:ship.mission?.payment?.id})
              setNotice(t.galaxy.sendHint)
              setCourse(target)
           }
@@ -965,7 +975,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
               setView({kind:'galaxy',fleet:true,formations:true,shipId:selectedShip.id})
               return
             }
-            setTargeting({ kind:'ship',shipId:selectedShip.id });
+            setTargeting({ kind:'ship',shipId:selectedShip.id,legId:selectedShip.mission?.payment?.id });
             setCourse(null);
             setNotice(t.galaxy.sendHint);
           }}>

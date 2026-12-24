@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-25 | docs/FLIGHT.md §8/20 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §6 | docs/FLIGHT.md §8/§9 | docs/DAT.md §14.11 | docs/DESIGN_SYSTEM_APP.md §14.27 | docs/MANUAL_PLAN.md §10.5 */
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
@@ -35,7 +36,7 @@ export interface Plot {
   y: number;
 }
 /** Chart positions selected before an order is sent. */
-export type FlightDestination = ({ bodyId: string; to?: Plot } | Plot) & { from?: Plot };
+export type FlightDestination = ({ bodyId: string; to?: Plot } | Plot) & { from?: Plot; legId?: string };
 export function samePosition(a: Plot, b: Plot) {
   return a.x === b.x && a.y === b.y;
 }

@@ -3,6 +3,7 @@
 import {commandProblem, localizedMessage, validation} from './problem.js';
 import { notices } from '../messages/catalogue.js';
 import { registerBourseRoutes } from './bourse.js';
+/** @spec docs/BACKLOG.md#O2-25 | docs/FLIGHT.md §8/20 | docs/SCHEMA.md §095 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O6-25 | docs/BACKLOG.md §P1 | docs/OVERHAUL.md §O6.25 | docs/DAT.md §14/14.28 | docs/SCHEMA.md §061 | CLAUDE.md §20 */
 /** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
@@ -211,10 +212,11 @@ const buildSchema = z.object({
   recipe: z.string().max(64).nullable().optional(),
 });
 const chartFix=z.object({x:z.number().finite(),y:z.number().finite()}).strict();
+const departure = { from: chartFix.optional(), legId: z.string().uuid().optional() };
 const moveSchema = z.union([
-  z.object({ bodyId: z.string().uuid().transform(value=>value.toLowerCase()), from:chartFix.optional(),to:chartFix.optional() }).strict(),
-  chartFix.extend({from:chartFix.optional()}),
-]);
+  z.object({ bodyId: z.string().uuid().transform(value=>value.toLowerCase()), ...departure,to:chartFix.optional() }).strict(),
+  chartFix.extend(departure),
+]).refine(dest => !(dest.legId && dest.from));
 const probeSchema = z.object({ x: z.number(), y: z.number() });
 const pingSchema = z.object({ bodyId: z.string().uuid() });
 const messageSchema = z.object({ body: z.string().min(1).max(2000) });
@@ -726,6 +728,7 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
         arrivesAt: r.arrivesAt.toISOString(),
         fuelBurned: Math.round(r.fuelBurned * 100) / 100,
         distancePc: Math.round(r.distancePc * 10) / 10,
+        ...(r.turn && { turn: r.turn }),
       };
     } catch (err) {
       if (err instanceof CommandError) {

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-25 | docs/FLIGHT.md §8/20 | docs/MANUAL_PLAN.md §5 */
 /** @verifies docs/BACKLOG.md#O1-36 | docs/OVERHAUL.md §O1.36 | docs/DESIGN_SYSTEM_APP.md §14.50 | docs/MANUAL_PLAN.md §1/6/10.28 */
 import { describe, expect, it } from 'vitest';
 import { readerPages, searchTopics } from './topics';
@@ -82,4 +83,8 @@ describe('Topic search uses only the available chapters', () => {
     expect(defaultSectionFor('combat')).toBe('combat');
     expect(defaultSectionFor('comms')).toBe('diplomacy');
   });
+});
+
+it('opens Flight for the in-flight course control', () => {
+  expect(searchTopics(all, 'change course', 'en')[0]?.id).toBe('flight');
 });

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-25 | docs/FLIGHT.md §8/20 | docs/MANUAL_PLAN.md §5 */
 /** @verifies docs/BACKLOG.md#O6-27 | docs/BACKLOG.md §P2 “Fungible storage” and “Efficiency engine” | docs/DESIGN_GUIDE.md §3.3b/§3.4 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §5/§8/§14.3 | docs/MANUAL_PLAN.md §5/§6 */
 /** @verifies docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
 import {RECIPES, NOX_PULL_T, NOX_PULL_HOURS,CLIMATE_WEAR_RATIO_PER_DAY} from '@atg/shared'
@@ -24,6 +25,7 @@ import {
   SERVICE_DISTANCE_PC,
   HOVER_SURVIVAL_T_PER_CREW_PER_DAY,
   CREW_OXYGEN_PER_DAY,
+  MIN_FLIGHT_PC,
   GAME_DAY_SECONDS,
   HARVEST_D_SAFE_PC,HARVEST_D_MAX_PC,
   PROBE,
@@ -76,6 +78,7 @@ describe('CODEX_FACTS binds live @atg/shared constants (anti-drift)', () => {
 
   it('crew, exploration and settlement', () => {
     expect(CODEX_FACTS.flight).toEqual({
+      minimum: MIN_FLIGHT_PC,
     nox:{tonnes:NOX_PULL_T,hours:NOX_PULL_HOURS,wear:CLIMATE_WEAR_RATIO_PER_DAY,recipe:RECIPES.cells_from_nox},
       crew: MIN_CREW,
       programmes:{min: MIN_PROGRAMME_POINTS, max: MAX_PROGRAMME_POINTS, days: MAX_PROGRAMME_DAYS, checks:safetyChecks.MAX_CHECKS},

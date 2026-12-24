@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-25 | docs/FLIGHT.md §8/20 | docs/DESIGN_GUIDE.md §9.1 | docs/DESIGN_SYSTEM_APP.md §14.3/14.4/14.5 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
@@ -13,7 +14,8 @@ import {collectorFix,WORK_DEFAULT} from './solarFix';
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §12/§13 | docs/GAME_BOOK.md §6/22 | docs/DESIGN_GUIDE.md §3.5/8.8/10.4 | docs/DESIGN_SYSTEM_APP.md §14.13/14.28–14.29 | docs/MANUAL_PLAN.md §10.7 | docs/OVERHAUL.md §O6.16 */
 import {pressure} from './recovery'
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §6 | docs/FLIGHT.md §8/§9 | docs/DAT.md §14.11 | docs/DESIGN_SYSTEM_APP.md §14.27 | docs/MANUAL_PLAN.md §10.5 */
-import { samePosition } from '@atg/shared';
+import { MIN_FLIGHT_PC, samePosition } from '@atg/shared';
+import { courseDeparture, currentCourse, gradeList } from './courseTurn';
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.5 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §13 | docs/DESIGN_GUIDE.md §8.1 | docs/GAME_BOOK.md §12 | docs/MANUAL_PLAN.md §4 */
@@ -23,7 +25,7 @@ import { samePosition } from '@atg/shared';
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowLeft, ArrowRight, Crosshair, Fuel, Orbit, Users } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Crosshair, Fuel, Lock, Orbit, Users } from 'lucide-react';
 import {
   containersUsedTotal,
   flightDrive,
@@ -40,6 +42,8 @@ import {PortClearance} from './PortClearance'
 import {dockForecast} from './dockForecast'
 import { api, type GalaxyBody, type ShipView, type PlanetDocks } from '../api';
 import { asReal } from '../hooks/durations';
+import { useGameClock } from '../hooks/useGameClock';
+import { tankLabel } from '../i18n/displayUnits';
 import { useAppState } from '../state';
 import { hullPortrait } from '../scenes/three/VesselStage';
 import { PassageRisk, settlementReadout } from './SettlementPanel';
@@ -60,12 +64,16 @@ export function flightReading(s: ShipView, bodies: GalaxyBody[], portStock = 0, 
     accessories: s.accessories,
     conversions: s.conversions,
   };
+  const departure = courseDeparture(s, now);
   const inRange = bodies.some(
-    (b) => b.bodyType === 'star' && Math.hypot(s.x - b.x, s.y - b.y) <= GRAVITY_SLING.windowPc,
+    (b) => b.bodyType === 'star' && Math.hypot(departure.x - b.x, departure.y - b.y) <= GRAVITY_SLING.windowPc,
   );
   const drive = flightDrive(fit, now, inRange);
   if (!drive) return null;
-  return { ...drive, capacity: drive.tank, ...fuelAndStores(fit, drive, s, portStock) };
+  return {
+    ...drive, departure, capacity: drive.tank,
+    ...fuelAndStores(fit, drive, { ...s, fuel: departure.fuel }, portStock),
+  };
 }
 
 export function CourseReview({
@@ -73,6 +81,8 @@ export function CourseReview({
   ship,
   fleet,
   target:chosen,
+  legId,
+  programmeRunning,
   expired,
   activeGate=false,
   bodies,
@@ -83,6 +93,8 @@ export function CourseReview({
   ship: ShipView;
   fleet: ShipView[];
   target: CourseTarget;
+  legId?: string;
+  programmeRunning?: boolean;
   expired?: boolean;
   activeGate?:boolean;
   bodies: GalaxyBody[];
@@ -92,6 +104,8 @@ export function CourseReview({
   const legends = helmLabels[usePanelLanguage(lang)];
   const [busy, setBusy] = useState(false);
   const { me } = useAppState();
+  const now = useGameClock();
+  const changedLeg = !currentCourse(ship, legId, now);
   const focus = useDialogFocus(() => {
     if (!busy) back();
   });
@@ -99,10 +113,10 @@ export function CourseReview({
   const [radius,setRadius]=useState<number>(WORK_DEFAULT)
   const [working,setWorking]=useState(false)
   const star=source?.bodyType==='star' && ship.harvestRig?source:null
-  const target:CourseTarget=working && star?collectorFix(ship,star,radius):chosen
+  const target:CourseTarget=working && star?collectorFix(courseDeparture(ship, now),star,radius):chosen
   const body=target.id?source:undefined
   const [start] = useState(() => ({ x: ship.x, y: ship.y, host: ship.followShipId }));
-  const changedOrigin = start.host !== ship.followShipId || (!start.host && !samePosition(ship, start));
+  const changedOrigin = start.host !== ship.followShipId || (!legId && !start.host && !samePosition(ship, start));
   const changedTarget = !!chosen.id && (!source || !samePosition(chosen, source) || (working&&!star));
   const guests = fleet.filter((o) => o.followShipId === ship.id);
   const escorts = guests.filter((s) => s.status === 'hovering').length;
@@ -156,9 +170,10 @@ export function CourseReview({
       clearInterval(id);
     };
   }, [port?.id, ship.fuelType]);
-  const leg = flightReading(ship, bodies, port ? (reservoir ?? 0) : 0);
+  const leg = flightReading(ship, bodies, port ? (reservoir ?? 0) : 0, now);
   if (!leg) return null;
-  const pc = Math.hypot(ship.x - target.x, ship.y - target.y);
+  const { departure } = leg;
+  const pc = Math.hypot(departure.x - target.x, departure.y - target.y);
   const estimate = returnPassage(pc, leg);
   const { outboundDays: duration, burn, arrivalFuel: left } = estimate;
   const wall = (duration * GAME_DAY_SECONDS * 1000) / (me?.timeScale ?? 1);
@@ -167,34 +182,36 @@ export function CourseReview({
   const coupled = ship.transfer || ship.anchoredProbeId;
   const alarm = fleeAlarmFraction(ship.accessories, SURVIVAL_ALARM_FRACTION);
   const loading = !!port && reservoir === null && !unknown;
-  const blocked = enRoute
-    ? 'Wait for the carrier to deliver its passengers before leaving.'
+  const blocked = changedLeg
+    ? legends.blockedCourseChanged
+    : enRoute
+    ? legends.blockedCarrier
     : expired || changedOrigin || changedTarget
-      ? 'Contact lost or moved. Adjust the course to select a new position.'
-      : pc <= 1e-9 || (pc < 0.5 && !(ship.status === 'idle' && !ship.followShipId && (body?.artificial||activeGate)))
-        ? 'Choose a more distant point.'
+      ? legends.blockedContact
+      : pc <= 1e-9 || (pc < MIN_FLIGHT_PC && !((legId || ship.status === 'idle') && !ship.followShipId && (body?.artificial||activeGate)))
+        ? legends.blockedNear
         : target.x < 0 || target.y < 0 || target.x >= UNIVERSE_SIZE_PC || target.y >= UNIVERSE_SIZE_PC
-          ? 'Outside the navigable sector.'
+          ? legends.blockedOutside
           : ship.hullCategory === 'personal' && !body?.owned && !body?.ally
-            ? 'The Sovereign can visit only owned and allied worlds.'
+            ? legends.blockedSovereign
             : loaded && body?.bodyType !== 'planet'
-              ? 'Settlers require a planetary destination.'
+              ? legends.blockedSettlers
               : leg.crewDays === 0
-                ? 'Replenish food, water and oxygen before independent flight.'
+                ? legends.blockedStores
                 : duty(ship) > ship.crewCount
-                  ? 'Fill the crew manifest before launch.'
+                  ? legends.blockedCrew
                   : coupled
-                    ? 'Disconnect the fuel line first.'
+                    ? legends.blockedLine
                     : ship.installingItem || ship.morphingShield
-                      ? 'A refit is still in progress.'
-                      : !['docked', 'hovering', 'idle'].includes(ship.status)
-                        ? 'Waiting for clearance.'
+                      ? legends.blockedRefit
+                      : !legId && !['docked', 'hovering', 'idle'].includes(ship.status)
+                        ? legends.blockedClearance
                         : loading
-                          ? 'Checking the local depot…'
+                          ? legends.blockedDepot
                           : !unknown && left < -1e-9
-                            ? 'Short by ' +
+                            ? legends.blockedShort +
                               (-left).toFixed(2) +
-                              ' u. Refuel or choose a closer destination.'
+                              legends.blockedRefuel
                             : '';
   return createPortal(
     <div
@@ -224,6 +241,10 @@ export function CourseReview({
         {star && <SolarApproach star={star} ship={ship} working={working} busy={busy} radius={radius} onMode={setWorking} onSet={setRadius}/>}
         <div className="course-console" data-powered={leg.capacity > 0}>
           <dl>
+            {legId && !changedLeg && <>
+              <dt>{legends.turnPosition}</dt>
+              <dd>{departure.x.toFixed(2)} · {departure.y.toFixed(2)} pc</dd>
+            </>}
             <dt>
               <Crosshair size={15} /> {legends.target}
             </dt>
@@ -268,7 +289,7 @@ export function CourseReview({
                   <Users size={15} /> {legends.crewEndurance}
                 </dt>
                 <dd data-low={low}>
-                  {leg.crewDays.toFixed(2)} d · {leg.crewRange?.toFixed(1)} pc
+                  {leg.crewDays.toFixed(2)} {legends.dayShort} · {leg.crewRange?.toFixed(1)} pc
                 </dd>
                 <dt>{legends.foodWater}</dt>
                 <dd>
@@ -280,9 +301,9 @@ export function CourseReview({
                     ? legends.legacyManifest
                     : Number(ship.survival.oxygen.toPrecision(5)) + ' T'}
                 </dd>
-                {stores&&<><dt>{legends.normalRefill}</dt><dd>{+stores.nominal.toFixed(2)} d{stores.extra>.005?' · +'+(+stores.extra.toFixed(2))+` ${legends.dExtra}`:''}</dd></>}
+                {stores&&<><dt>{legends.normalRefill}</dt><dd>{+stores.nominal.toFixed(2)} {legends.dayShort}{stores.extra>.005?' · +'+(+stores.extra.toFixed(2))+` ${legends.dExtra}`:''}</dd></>}
                 <dt>{legends.emergencyReturn}</dt>
-                <dd>{ship.fleeArmed ? `${legends.armedAt} ` + Math.round(alarm * 100) + '%'+(stores?' · '+(+stores.alarm.toFixed(2))+' d':'') : legends.disarmed}</dd>
+                <dd>{ship.fleeArmed ? `${legends.armedAt} ` + Math.round(alarm * 100) + '%'+(stores?' · '+(+stores.alarm.toFixed(2))+' '+legends.dayShort:'') : legends.disarmed}</dd>
               </>
             )}
           </dl>
@@ -293,6 +314,14 @@ export function CourseReview({
               <dl>
                 {leg.capacity > 0 && (
                   <>
+                    {legId && !changedLeg && departure.returned && <>
+                      <dt>{legends.fuelReturned}</dt>
+                      <dd>{gradeList(departure.returned, lang)}</dd>
+                      {!!ship.mission?.payment?.scoop && <>
+                        <dt>{legends.unearnedPickup}</dt>
+                        <dd>−{ship.mission.payment.scoop.unearned.toFixed(2)} u</dd>
+                      </>}
+                    </>}
                     <dt>
                       <Fuel size={15} /> {legends.fuelAtLaunch}
                     </dt>
@@ -307,10 +336,14 @@ export function CourseReview({
                             ? legends.unknown
                             : loading
                               ? legends.reading
-                              : '+' + leg.topUp.toFixed(2) + ' u ' + ship.fuelType}
+                              : '+' + leg.topUp.toFixed(2) + ' u ' + tankLabel(lang, ship.fuelType)}
                         </dd>
                       </>
                     )}
+                    {leg.fuelRange !== null && <>
+                      <dt>{legends.poweredRange}</dt>
+                      <dd>{leg.fuelRange.toFixed(2)} pc</dd>
+                    </>}
                     <dt>{legends.launchBurn}</dt>
                     <dd>{burn.toFixed(2)} u</dd>
                     <dt>{legends.afterLaunch}</dt>
@@ -349,12 +382,12 @@ export function CourseReview({
                       {Math.abs(estimate.fuelMargin).toFixed(2)} u
                     </strong>
                   </div>
-                  <p>{legends.sameLoadNormalThrust} {estimate.homeDays.toFixed(2)} d {body?.owned?legends.backToDeparture:legends.home}</p>
+                  <p>{legends.sameLoadNormalThrust} {estimate.homeDays.toFixed(2)} {legends.dayShort} {body?.owned?legends.backToDeparture:legends.home}</p>
                   {body?.owned&&left>=0&&<p>{legends.arrivalAt} {body.name} · {left.toFixed(2)} {legends.uLeftTheReturnEstimate}</p>}
                   {estimate.crewMargin != null && (
                     <p data-alert={estimate.crewMargin <= 0 || undefined}>
                       {legends.crewMargin} {estimate.crewMargin >= 0 ? '+' : ''}
-                      {estimate.crewMargin.toFixed(2)} d · {leg.limiting} {legends.limitsRange}
+                      {estimate.crewMargin.toFixed(2)} {legends.dayShort} · {legends.reserveNames[leg.limiting]} {legends.limitsRange}
                     </p>
                   )}
                 </div>
@@ -392,6 +425,8 @@ export function CourseReview({
         ))}
         {ship.settlers > 0 && <PassageRisk count={ship.settlers} risk={ship.passengerRisk} />}
         {low && <p data-alert>{legends.provisionsDoNotCoverThe}</p>}
+        {legId && !changedLeg && <p>{legends.turnFromCurrentPosition}</p>}
+        {programmeRunning && <p className="course-fix">{legends.launchPausesProgramme}</p>}
         <p>{legends.interceptionPossibleEstimatesExcludePickups}</p>
         {target.beacon && !expired && (
           <p className="course-fix">{legends.fixedCoordinatesNoPursuitOr}</p>
@@ -402,7 +437,7 @@ export function CourseReview({
           </p>
         )}
         {blocked && (
-          <p role="status" data-alert>
+          <p id="course-blocked" role="status" data-alert>
             {blocked}
           </p>
         )}
@@ -412,15 +447,17 @@ export function CourseReview({
           </button>
           <button
             type="button"
-            className="chart-key chart-key--hot"
+            className={blocked || busy ? 'chart-key' : 'chart-key chart-key--hot'}
             disabled={busy || !!blocked}
+            aria-describedby={blocked ? 'course-blocked' : undefined}
             onClick={() => {
               if (busy || blocked) return;
               setBusy(true);
               void launch(target);
             }}
           >
-            {busy ? legends.transmitting : legends.launch} <ArrowRight size={16} />
+            {busy ? legends.transmitting : legends.launch}
+            {blocked ? <Lock size={16} stroke="var(--light-warm)" aria-hidden /> : <ArrowRight size={16} aria-hidden />}
           </button>
         </footer>
       </div>

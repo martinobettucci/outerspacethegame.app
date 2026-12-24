@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-25 | docs/FLIGHT.md §8/20 | docs/SCHEMA.md §095 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
 /** @spec docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
 /** @spec docs/BACKLOG.md#O2-33 | docs/FLIGHT.md §25 | docs/COMBAT.md §§14–15 | docs/SCHEMA.md §092 | docs/DAT.md §14.38 | docs/DESIGN_SYSTEM_APP.md §14.62 | docs/MANUAL_PLAN.md §10.39 */
@@ -5,6 +6,7 @@
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §2–5/§9 | docs/FLIGHT.md §14 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §7 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.2–§O6.5 | docs/DAT.md §14 | docs/GAME_BOOK.md §15/§22 | docs/DESIGN_GUIDE.md §1/§3.2/§10.4 */
 import { refreshTracking } from './pursuitWatch.js';
+import { currentLeg } from '../sim/courseLeg.js';
 import { patrolGrid, sweptGrid } from './combatGrid.js';
 import {config} from '../config.js';
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §2/§3 | docs/DESIGN_GUIDE.md §9.1/§9.2/§10.4 | docs/MANUAL_PLAN.md §6 */
@@ -47,7 +49,7 @@ function routeStamp(ship: ShipRow) {
 }
 
 function routeMatches(ship: ShipRow, event: GameEvent) {
-  if (ship.status !== 'transit') return false;
+  if (ship.status !== 'transit' || !currentLeg(ship, event)) return false;
   return Object.entries(routeStamp(ship)).every(([key, value]) => Number(event.payload[key]) === value);
 }
 
@@ -64,7 +66,7 @@ async function observeRoute(c: pg.PoolClient, watcher: ShipRow, ship: ShipRow, n
   if (fraction === null) return;
   const crossing = t0 + (stamp.finish - t0) * fraction;
   await enqueue(c, 'combat_contact', new Date(Math.ceil(crossing)), {
-    watcher: watcher.id, target: ship.id, crossing, ...stamp,
+    watcher: watcher.id, target: ship.id, crossing, ...stamp, legId: ship.flight_leg?.id,
   });
 }
 
@@ -100,7 +102,7 @@ async function watchField(c: pg.PoolClient, field: pg.QueryResultRow, ship: Ship
   if (!fraction) return;
   const when = Math.ceil(from + (stamp.finish - from) * fraction);
   await enqueue(c, 'combat_crossing', new Date(when), {
-    ship: ship.id, field: field.id, ...stamp,
+    ship: ship.id, field: field.id, ...stamp, legId: ship.flight_leg?.id,
   });
 }
 
@@ -191,7 +193,7 @@ export async function onContact(c: pg.PoolClient, event: GameEvent) {
   const watcher = rows.find((s) => s.id === payload.watcher);
   const target = rows.find((s) => s.id === targetId);
   if (!watcher || !target || !watches(watcher) || !exposed(target)) return;
-  if (payload.start !== undefined && !routeMatches(target, event)) return;
+  if (payload.start !== undefined ? !routeMatches(target, event) : target.status === 'transit') return;
   const crossing = Number(payload.crossing ?? nowMs);
   await engageShip(c, watcher.owner_id, [watcher.id], target.id, crossing, true);
 }

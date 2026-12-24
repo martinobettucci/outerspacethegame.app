@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-25 | docs/FLIGHT.md §8/20 | docs/SCHEMA.md §095 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
 import {noxWearPerDay} from '@atg/shared'
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.5 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
@@ -397,6 +398,7 @@ export async function rebaseShipSurvival(
     [ship.id],
   );
   if (rate < 0) {
+    const alarm = { shipId: ship.id, legId: ship.status === 'transit' ? ship.flight_leg?.id : undefined };
     const hull =
       HULLS[`${ship.hull_category}_${ship.hull_size}` as keyof typeof HULLS];
     // W9d cryo_larder (capacité ×) + escape_thrusters (alarme relevée).
@@ -406,16 +408,16 @@ export async function rebaseShipSurvival(
     const alarmAt =
       capPerRes * fleeAlarmFraction(survAccessories, SURVIVAL_ALARM_FRACTION);
     if(opts.checkLowNow&&ship.flee_armed&&alarmAt>0&&worst<=alarmAt){
-      await enqueue(client,'survival_low',new Date(nowMs),{shipId:ship.id});
+      await enqueue(client,'survival_low',new Date(nowMs),alarm);
     }else if (worst > alarmAt && alarmAt > 0) {
       const at = whenReaches({ amount: worst, ratePerDay: rate, asOfMs: nowMs }, alarmAt, config.TIME_SCALE);
       if (at !== null) {
-        await enqueue(client, 'survival_low', crossingTime(at, nowMs), { shipId: ship.id });
+        await enqueue(client, 'survival_low', crossingTime(at, nowMs), alarm);
       }
     }
     const dead = survivalDeadline({ survival: snapshot, survival_as_of: new Date(nowMs),
       survival_rate_t_per_day: rate });
-    if (dead) await enqueue(client, 'survival_out', dead, { shipId: ship.id });
+    if (dead) await enqueue(client, 'survival_out', dead, alarm);
   }
   return result;
 }

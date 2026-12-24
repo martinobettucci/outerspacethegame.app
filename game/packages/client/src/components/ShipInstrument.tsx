@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-25 | docs/FLIGHT.md §8/20 | docs/DESIGN_GUIDE.md §9.1 | docs/DESIGN_SYSTEM_APP.md §14.3/14.4/14.5 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-35 | docs/FLIGHT.md §27 | docs/FLEET_INSTRUCTIONS.md §11 | docs/DAT.md §14.49 | docs/DESIGN_SYSTEM_APP.md §14.70 | docs/MANUAL_PLAN.md §10.49 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
@@ -90,6 +91,7 @@ export function ShipInstrument({ship,contacts,fleet,hidden,tracking,toggleTracki
   const alert=ship.status==='stranded';
   const fr=lang==='fr'
   const wing=jointFlight(ship)
+  const flying=ship.status==='transit';
   const position=host?.name??body?.name??(ship.mission?(fr?'Vol libre':'Free flight'):(fr?'Espace profond':'Deep space'));
   return <aside
     aria-label={ship.name}
@@ -132,9 +134,11 @@ export function ShipInstrument({ship,contacts,fleet,hidden,tracking,toggleTracki
       <button type="button" className="chart-key chart-key--hot chart-launch"
         onClick={()=>{jump('Systems');scope.current?.querySelector<HTMLButtonElement>('.nox-handle')?.focus()}}>
         <Hammer size={16} aria-hidden/> {legends.showActiveWinch}
-      </button>:['docked','hovering','idle'].includes(ship.status)&&
+      </button>:flying&&(!!wing||!ship.mission?.payment)?
+      <small>{legends.waitForArrivalCourse}</small>
+      :(flying||['docked','hovering','idle'].includes(ship.status))&&
       <button type="button" ref={aiming} className="chart-key chart-key--hot chart-launch" onClick={launch}>
-        <Send size={16} aria-hidden /> {wing?<>{fr?'Commander':'Command'} <b className="helm-formation">{wing.name}</b> · {wing.size}</>:t.galaxy.sendShip}
+        <Send size={16} aria-hidden /> {wing?<>{fr?'Commander':'Command'} <b className="helm-formation">{wing.name}</b> · {wing.size}</>:flying?legends.changeCourse:t.galaxy.sendShip}
       </button>}
   </aside>
 }

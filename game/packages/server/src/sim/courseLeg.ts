@@ -1,0 +1,86 @@
+/** @spec docs/BACKLOG.md#O2-25 | docs/FLIGHT.md §8/9/12/14/20/21 | docs/DESIGN_GUIDE.md §9.1 | docs/SCHEMA.md §095 | docs/MANUAL_PLAN.md §5 */
+import type pg from 'pg';
+import {
+  legProgress, returnUnflown, unearnedPickup, type ScoopArc,
+  type FlightDestination, type FlightPayment, type FlightTurn, type Plot,
+} from '@atg/shared';
+import { CommandError } from '../services/planets.js';
+import { notices } from '../messages/catalogue.js';
+import { leaveSortie } from '../services/pursuitWatch.js';
+import { onStationHp } from './convoy.js';
+import { evaluatedSlots, transitHullHp, type ShipRow } from './shipDrain.js';
+import type { GameEvent } from './events.js';
+
+export interface PaidLeg extends Pick<FlightPayment, 'id' | 'draws'> {
+  scoop?: { grade: string; credited: number; limit: number; arcs: ScoopArc[] };
+}
+
+/** A leg id distinguishes even two identical orders in one millisecond.
+ * Unstamped events remain valid for stationary hulls and old flights only. */
+export function currentLeg(ship: ShipRow, event: GameEvent): boolean {
+  return event.payload.legId === (ship.status === 'transit' ? ship.flight_leg?.id : undefined);
+}
+
+export function checkCourse(ship: ShipRow, dest: FlightDestination, now: number, manual: boolean) {
+  const turning = ship.status === 'transit';
+  if ((dest.legId && (!turning || dest.legId !== ship.flight_leg?.id)) || (turning && dest.from))
+    throw new CommandError('not_available', notices.courseReplaced);
+  if (!turning) return false;
+  if (!manual || ship.follow_ship_id || ship.docked_body_id || ship.hover_body_id)
+    throw new CommandError('not_available', notices.courseManualOnly);
+  if (!ship.flight_leg || !ship.departed_at || !ship.arrives_at ||
+      ship.origin_x == null || ship.origin_y == null || ship.dest_x == null || ship.dest_y == null ||
+      now >= new Date(ship.arrives_at).getTime())
+    throw new CommandError('not_available', notices.courseAwaitArrival);
+  if (now < new Date(ship.departed_at).getTime())
+    throw new CommandError('not_available', notices.courseReplaced);
+  return true;
+}
+
+function progress(ship: ShipRow, now: number) {
+  return legProgress(new Date(ship.departed_at).getTime(), new Date(ship.arrives_at).getTime(), now);
+}
+
+export function ownerPayment(ship: ShipRow, now: number): FlightPayment | undefined {
+  const leg: PaidLeg | null = ship.flight_leg;
+  if (!leg) return;
+  const { id, draws, scoop } = leg;
+  if (!scoop) return { id, draws };
+  return { id, draws, scoop: {
+    grade: scoop.grade, limit: scoop.limit,
+    unearned: unearnedPickup(scoop.credited, scoop.arcs, progress(ship, now)),
+  } };
+}
+
+/** Single turn boundary for the segment toll (FLIGHT §21). The caller
+ * holds the timeline, hull and formation locks. Evaluate against the old
+ * geometry before the new manoeuvre. The normal departure writes the
+ * locked hull's revised fuel and HP. Any refusal rolls everything back. */
+export async function settleFlownLeg(
+  c: pg.PoolClient, ship: ShipRow, guests: ShipRow[], point: Plot, now: number,
+): Promise<FlightTurn> {
+  const payment = ownerPayment(ship, now)!;
+  const removed = await c.query<{ kind: string; due_at: Date }>(
+    `DELETE FROM events WHERE processed_at IS NULL AND payload ? 'legId' AND payload->>'legId'=$1
+      AND kind IN ('ship_arrival','combat_contact','combat_crossing','survival_low','survival_out')
+      RETURNING kind,due_at`, [payment.id],
+  );
+  // A turn cannot skip a due interception or impact while the worker catches up.
+  if (removed.rows.some(e => e.kind.startsWith('combat_') && e.due_at.getTime() <= now))
+    throw new CommandError('not_available', notices.courseClockBehind);
+
+  await leaveSortie(c, ship.id);
+  const balance = returnUnflown(evaluatedSlots(ship, now), payment.draws, progress(ship, now), payment.scoop);
+  const hp = await transitHullHp(c, ship, now, point);
+  for (const guest of guests) {
+    if (guest.status !== 'hovering') continue;
+    const escortHp = await onStationHp(c, guest, ship, now, point);
+    await c.query('UPDATE ships SET hull_hp=$2,hull_as_of=$3,hull_wear_hp_per_day=0 WHERE id=$1',
+      [guest.id, escortHp, new Date(now)]);
+  }
+  Object.assign(ship, {
+    fuel: balance.fuel, fuel_as_of: new Date(now), fuel_rate_u_per_day: 0,
+    hull_hp: hp, hull_as_of: new Date(now), hull_wear_hp_per_day: 0,
+  });
+  return { ...point, returned: balance.returned };
+}

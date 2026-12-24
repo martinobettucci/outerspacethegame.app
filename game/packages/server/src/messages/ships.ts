@@ -63,6 +63,26 @@ export const ships = {
     'These coordinates are outside the universe. Choose a point on the chart.',
     'Ces coordonnées sont hors de l’univers. Choisissez un point sur la carte.',
   ),
+  courseReplaced: pair(
+    'The course changed. Review the current flight.',
+    'Le cap a changé. Vérifiez le vol en cours.',
+  ),
+  courseManualOnly: pair(
+    'Only a manual order can change an ordinary flight.',
+    'Seul un ordre manuel peut modifier un vol ordinaire.',
+  ),
+  courseAwaitArrival: pair(
+    'Wait for arrival before setting a new course.',
+    'Attendez l’arrivée avant de choisir un nouveau cap.',
+  ),
+  courseClockBehind: pair(
+    'The flight clock is catching up. Review the course again.',
+    'L’horloge de vol rattrape son retard. Vérifiez à nouveau le cap.',
+  ),
+  programmeManualCourse: pair(
+    'Manual course. Review the route before resuming.',
+    'Trajet manuel. Vérifiez l’itinéraire avant de reprendre.',
+  ),
   destinationTooCloseChoosePoint: pair(
     'This destination is too close. Choose a point farther away.',
     'Cette destination est trop proche. Choisissez un point plus éloigné.',

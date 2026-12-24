@@ -1408,3 +1408,7 @@ Compare a paid, inhabited and defended development planet in the live builder, i
 ## 14.56 — Camera continuity
 
 From the active viewer open, operate and leave enlarged optics with keyboard and mouse at compact and normal sizes. Confirm the same canvas and 3D context survive, keyboard focus stays in the raised view, Escape restores the opener, still and replay controls work, deadlines are live, and resuming a battle order remains possible. Exercise a duel and a colony. Include geometry checks for label and button collisions, and the fallback if WebGL is unavailable.
+
+## 14.57 — A new course in flight
+
+`dispatchFlight` accepts a ship already under way. `sim/courseLeg.ts` reads the paid receipt in `ships.flight_leg`, places the hull at the server instant, settles the part already flown and returns the unspent burn by grade before it pays the new leg, all in one transaction. `settleFlownLeg` is the only place where the flown part is charged. Each leg has its own identifier. Pending events carry it, so an arrival or a contact of a replaced leg does nothing. Orders take the shared timeline lock, which keeps them apart from due events. `leaveSortie` ends the expedition or pursuit of a lone hull, expedition row before passages. A formation of several hulls stays refused through `assertIndependentFlight`. The API accepts `legId` as the leg the player reviewed, exclusive with `from`, and refuses the order if that leg has changed.

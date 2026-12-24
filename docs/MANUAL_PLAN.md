@@ -613,3 +613,7 @@ Explain the exact colony, the telescope reconstruction and the obscured site in 
 ## 10.55 — Optical controls
 
 Show how to enlarge an active watch, rotate and return. Explain still mode and that server deadlines keep running. Preserve bilingual terms and the distinction between an instant replay and a full historical report.
+
+## 10.56 — A new course in flight
+
+On the helm page, explain that a ship under way can take a new course, that unspent fuel returns to its tank, that the new leg starts where the ship is, and that a running programme pauses. Say that a lone ship leaves its expedition or pursuit. Name no destination the player has not found. Values stay live from the shared rules.

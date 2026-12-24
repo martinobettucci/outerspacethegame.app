@@ -695,3 +695,16 @@ Keep an integer entry cohort on each combat participant, default zero for existi
 ### 094 — Live receipt of a vengeance order
 
 Keep the original objective constraints. Its battle destination must remain empty for a Vengeance order. Store the resulting engagement, when known, in a separate nullable foreign key limited to successfully engaged hunts. Drop the pointer on engagement deletion and show it to a viewer only while authorized for that same battle. Do not infer a link from later fighting with the same adversary. No reconstruction of old sorties.
+
+### 095 — A prepaid flight leg
+
+O2.25, FLIGHT §20. The nullable ships.flight_leg holds a fresh UUID,
+the ordered grade debits and, for a ram scoop, the private intervals and
+actual advance paid into the tank. The owner sees the debits and current
+unearned advance without the intervals. Arrival, contact, crossing and
+life support events carry legId. A partial index covers pending leg events.
+A successful manual turn replaces the receipt and plans under the hull
+lock. Landing and loss of the crew clear the receipt. An older flight
+without a receipt finishes under its existing plans. No reconstruction
+of a past selector, load or payment. Restore a consistent database backup
+to revert while ships are in flight.

@@ -1,5 +1,8 @@
+/** @spec docs/BACKLOG.md#O2-25 | docs/FLIGHT.md §20 | docs/DESIGN_SYSTEM_APP.md §14.54 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 const en = {
+  changeCourse: 'Change course',
+  waitForArrivalCourse: 'Wait for arrival before setting a new course.',
   probeClass: 'Survey probe',
   burnCold: 'cold',
   burnHover: 'hover',
@@ -356,6 +359,8 @@ const en = {
 };
 
 const fr: typeof en = {
+  changeCourse: 'Changer de cap',
+  waitForArrivalCourse: 'Attendez l’arrivée avant de choisir un nouveau cap.',
   probeClass: 'Sonde de prospection',
   burnCold: 'froid',
   burnHover: 'stationnaire',

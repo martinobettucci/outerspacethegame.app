@@ -11,6 +11,8 @@ import {
 /** @spec docs/BACKLOG.md#O5-6e | docs/OPTIONAL_SERVICES.md §3/4/7.5 | docs/GAME_BOOK.md §7/10/16 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24 */
 import { noteQueued } from '../operations/requestLink.js';
 import { isCurrentAlarm } from '../custody/hungerAlarm.js';
+/** @spec docs/BACKLOG.md#O2-25 | docs/FLIGHT.md §8/20 | docs/SCHEMA.md §095 | docs/MANUAL_PLAN.md §5 */
+import { currentLeg } from './courseLeg.js';
 /** @spec docs/BACKLOG.md#O2-23 | docs/FLIGHT.md §19.2 | docs/DESIGN_GUIDE.md §8.6 | docs/GAME_BOOK.md §14 | docs/DESIGN_SYSTEM_APP.md §14.45 | docs/MANUAL_PLAN.md §10.23 */
 /** @spec docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
 import { activeSubjects } from '../custody/mobileGuard.js';
@@ -1161,7 +1163,7 @@ export const shipArrival: EventHandler = async (client, event) => {
     [shipId, event.dueAt],
   );
   const ship = ships[0];
-  if (!ship) return;
+  if (!ship || !currentLeg(ship, event)) return;
 
   // Bind a formation's passenger receipt to this actual arrival. A stale
   // duplicate from an earlier course cannot land the next paid leg.
@@ -1200,7 +1202,7 @@ export const shipArrival: EventHandler = async (client, event) => {
            status = CASE WHEN dest_body_id IS NULL THEN 'idle' ELSE 'hovering' END,
            hover_body_id = dest_body_id,
            origin_x = NULL, origin_y = NULL, dest_x = NULL, dest_y = NULL,
-           departed_at = NULL, arrives_at = NULL, dest_body_id = NULL
+           departed_at = NULL, arrives_at = NULL, dest_body_id = NULL, flight_leg = NULL
      WHERE id = $1 AND status = 'transit' AND arrives_at <= $2`,
     [shipId, event.dueAt, arrivedHp],
   );
@@ -1752,7 +1754,7 @@ export const survivalOut: EventHandler = async (client, event) => {
     [shipId],
   );
   const ship = ships[0];
-  if (!ship) return;
+  if (!ship || !currentLeg(ship, event)) return;
   const dead = survivalDeadline(ship);
   if (!dead || dead > event.dueAt) return;
   const nowMs = dead.getTime();
@@ -1784,7 +1786,7 @@ export function survivalLow(timeScale: number): EventHandler {
       [shipId],
     );
     const ship = ships[0];
-    if (!ship || await shipBusy(client, shipId)) return;
+    if (!ship || !currentLeg(ship, event) || await shipBusy(client, shipId)) return;
     const nowMs = event.dueAt.getTime();
     const { rows: homes } = await client.query(
       `SELECT id, x, y FROM bodies

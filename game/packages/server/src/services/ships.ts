@@ -7,6 +7,11 @@
 import {assertIndependentFlight} from './fleetRoster.js';
 import { notices } from '../messages/catalogue.js';
 import { merchantDeparted } from '../bourse/places.js';
+/** @spec docs/BACKLOG.md#O2-25 | docs/FLIGHT.md §8/20/21 | docs/DESIGN_GUIDE.md §9.1 | docs/SCHEMA.md §095 | docs/MANUAL_PLAN.md §5 */
+import { randomUUID } from 'node:crypto';
+import { legPoint, legProgress, MIN_FLIGHT_PC, prepayBurn, scoopArc, type FlightPayment, type FlightTurn, type ScoopArc } from '@atg/shared';
+import { checkCourse, ownerPayment, settleFlownLeg, type PaidLeg } from '../sim/courseLeg.js';
+import { suspendForCourse } from './flightCustody.js';
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §2–§3 | docs/MASTER_PLAN.md §W3 | docs/FLIGHT.md §2/§12–§13 | docs/DESIGN_GUIDE.md §8.1 | docs/MANUAL_PLAN.md §6 */
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
 import { requireWorldService, stoppedHere } from '../custody/worldAccess.js'
@@ -91,7 +96,7 @@ import {
   UNIVERSE_SIZE_PC,
 } from '@atg/shared';
 import type pg from 'pg';
-import { enqueue } from '../sim/events.js';
+import { enqueue, lockTimeline } from '../sim/events.js';
 import { probeQuota } from './flightIndustry.js';
 import { config } from '../config.js';
 import { evalLazy, crossingTime } from '../sim/lazy.js';
@@ -195,6 +200,7 @@ export interface ShipView {
   crewCount: number;
   fleeArmed: boolean;
   mission: {
+    payment?: FlightPayment;
     originX: number;
     originY: number;
     destX: number;
@@ -233,11 +239,11 @@ export function shipPosition(
   }
   const t0 = toMs(row.departed_at);
   const t1 = toMs(row.arrives_at);
-  const f = Math.min(1, Math.max(0, (nowMs - t0) / Math.max(1, t1 - t0)));
-  return {
-    x: row.origin_x + (row.dest_x - row.origin_x) * f,
-    y: (row.origin_y ?? 0) + ((row.dest_y ?? 0) - (row.origin_y ?? 0)) * f,
-  };
+  return legPoint(
+    { x: row.origin_x, y: row.origin_y ?? 0 },
+    { x: row.dest_x, y: row.dest_y ?? 0 },
+    legProgress(t0, t1, nowMs),
+  );
 }
 
 /** Validate the carrier against the locked passenger row. A ship's stored x,y
@@ -519,6 +525,7 @@ export async function fleet(
       mission:
         r.status === 'transit' && r.departed_at
           ? {
+              payment: ownerPayment(r, nowMs),
               originX: r.origin_x,
               originY: r.origin_y,
               destX: r.dest_x,
@@ -539,28 +546,11 @@ function hullContainers(category: string, size: string | null): number {
   return hull?.containers ?? 0;
 }
 
-/** W9e ram_scoop — longueur (pc) du segment [A,B] traversant le disque
- *  de centre C rayon r (géométrie pure, testée via l'intégration). */
-function segCircleIntersectionPc(
-  ax: number, ay: number, bx: number, by: number,
-  cx: number, cy: number, r: number,
-): number {
-  const dx = bx - ax;
-  const dy = by - ay;
-  const len = Math.hypot(dx, dy);
-  if (len < 1e-9) return 0;
-  const ux = dx / len;
-  const uy = dy / len;
-  const fx = ax - cx;
-  const fy = ay - cy;
-  const b = fx * ux + fy * uy;
-  const c = fx * fx + fy * fy - r * r;
-  const disc = b * b - c;
-  if (disc <= 0) return 0;
-  const s = Math.sqrt(disc);
-  const t1 = Math.max(0, -b - s);
-  const t2 = Math.min(len, -b + s);
-  return Math.max(0, t2 - t1);
+interface FlightResult {
+  arrivesAt: Date;
+  fuelBurned: number;
+  distancePc: number;
+  turn?: FlightTurn;
 }
 
 /** Read-only propulsion snapshot, shared with the departure review.
@@ -603,14 +593,15 @@ export async function moveShip(
   shipId: string,
   dest: FlightDestination,
   opts: { nowMs?: number; timeScale?: number } = {},
-): Promise<{ arrivesAt: Date; fuelBurned: number; distancePc: number }> {
-  const nowMs = opts.nowMs ?? Date.now();
+): Promise<FlightResult> {
   const timeScale = Math.max(opts.timeScale ?? 1, 1e-9);
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
-    const result = await dispatchFlight(client, playerId, shipId, dest, nowMs, timeScale);
-    await leaveProgramme(client, shipId);
+    // Match the worker's lock order before replacing its pending events.
+    await lockTimeline(client, 'order');
+    const result = await dispatchFlight(client, playerId, shipId, dest, opts.nowMs, timeScale);
+    await suspendForCourse(client, shipId, !!result.turn);
     await client.query('COMMIT');
     return result;
   } catch (err) {
@@ -626,11 +617,11 @@ export async function moveShip(
 export async function dispatchFlight(
   client: pg.PoolClient, playerId: string, shipId: string,
   dest: FlightDestination,
-  nowMs: number, timeScale: number,
-  mode: 'console' | 'survival' = 'console',
+  atMs: number | undefined, timeScale: number,
+  mode: 'console' | 'programme' | 'survival' = 'console',
   protectedStock?: { resource:string; floor:number },
   wing?:WingDeparture,
-): Promise<{ arrivesAt: Date; fuelBurned: number; distancePc: number }> {
+): Promise<FlightResult> {
   // Use the same world -> hull order as a moving berth and gate access.
   // Read only links belonging to this captain, then recheck under the hull lock.
   const targetId='bodyId' in dest ? dest.bodyId.toLowerCase() : null
@@ -651,7 +642,10 @@ export async function dispatchFlight(
   if (ship.owner_id !== playerId) {
     throw new CommandError('forbidden', notices.doNotCommandShip);
   }
-  if (!['docked', 'hovering', 'idle'].includes(ship.status)) {
+  // A queued order must use the fix after the lock, not the request timestamp.
+  const nowMs = atMs ?? Date.now();
+  const turning = !wing && checkCourse(ship, dest, nowMs, mode === 'console');
+  if (!turning && !['docked', 'hovering', 'idle'].includes(ship.status)) {
     throw new CommandError('not_available', notices.departureState(ship.status));
   }
   if(!wing&&mode==='console')await assertIndependentFlight(client,shipId);
@@ -663,14 +657,14 @@ export async function dispatchFlight(
     throw new CommandError('not_available',notices.berthChangedReviewDepartureAgain);
   if (targetId && (!target || (target.mobile && !(await visibleBodies(client,playerId,{bodyId:targetId})).length)))
     throw new CommandError('not_found',notices.destinationNotFoundSelectContact);
-  if (mode==='console'){
+  if (mode!=='survival'){
     const to='bodyId' in dest?dest.to:undefined;
     if(target && (to ? !samePosition(target,to) : target.mobile))
       throw new CommandError('not_available',notices.destinationMovedSelectAgainChart);
     if(!ship.follow_ship_id && (dest.from ? !samePosition(ship as Plot,dest.from) : source?.mobile))
       throw new CommandError('not_available',notices.departurePositionChangedReviewDeparture);
   }
-  const inFreeSpace=ship.status==='idle'&&!ship.follow_ship_id&&!ship.docked_body_id&&!ship.hover_body_id;
+  const inFreeSpace=(turning || ship.status==='idle')&&!ship.follow_ship_id&&!ship.docked_body_id&&!ship.hover_body_id;
   if (ship.docked_body_id) await assertOffSiege(client, ship.docked_body_id);
   await requireLaunchCrew(client, ship);
   requireFlightStores(ship,nowMs);
@@ -737,6 +731,7 @@ export async function dispatchFlight(
   }
 
   const followers=await prepareConvoy(client,ship,nowMs,false,wing?.checkOnly);
+  const origin = shipPosition(ship, nowMs);
   const carriesSettlers=ship.settlers>0||followers.some(g=>g.settlers>0);
   // Résolution de la destination.
   let destX: number;
@@ -749,7 +744,7 @@ export async function dispatchFlight(
       throw new CommandError('not_available', notices.shipCarryingSettlersTravelPlanet);
     }
     closeApproach=inFreeSpace && (target.mobile || (
-      Math.hypot(Number(target.x)-Number(ship.x),Number(target.y)-Number(ship.y))<0.5 &&
+      Math.hypot(target.x-origin.x,target.y-origin.y)<MIN_FLIGHT_PC &&
       !!(await client.query("SELECT 1 FROM stargates WHERE status='active' AND $1 IN (a_body_id,b_body_id) LIMIT 1",[targetId])).rowCount &&
       !!(await visibleBodies(client,playerId,{bodyId:targetId!})).length
     ));
@@ -787,12 +782,13 @@ export async function dispatchFlight(
     }
   }
 
-  const origin = shipPosition(ship, nowMs);
   const distance = Math.hypot(destX - origin.x, destY - origin.y);
-  if (distance <= 1e-9 || (distance < 0.5 && !closeApproach && !wing?.shortApproach)) {
+  if (distance <= 1e-9 || (distance < MIN_FLIGHT_PC && !closeApproach && !wing?.shortApproach)) {
     throw new CommandError('not_available', notices.destinationTooCloseChoosePoint);
   }
 
+  const turn = turning ? await settleFlownLeg(client, ship, followers, origin, nowMs) : undefined;
+  const payment: PaidLeg = { id: randomUUID(), draws: [] };
   const {moveAccessories,moveConvs,stats}=await effectiveDrive(client,ship,origin,nowMs);
   if(wing){
     if(!(wing.speed>0)||wing.speed>stats.speed+1e-8)throw new CommandError('not_available',notices.fleetCheck)
@@ -807,6 +803,7 @@ export async function dispatchFlight(
   // traversée (réglée AU DÉPART, comme le pré-brûlage — interp
   // annoncée, JOURNAL).
   let scoopFuel = 0;
+  const arcs: ScoopArc[] = [];
   const scoopKey = moveAccessories.includes('ram_scoop_enhanced')
     ? 'ram_scoop_enhanced'
     : 'ram_scoop';
@@ -830,13 +827,17 @@ export async function dispatchFlight(
     for (const s of fieldStars) {
       const r = starFieldRadiusPc(Number(s.r_nova ?? 0));
       if (r <= 0) continue;
-      pcInField += segCircleIntersectionPc(
-        origin.x, origin.y, destX, destY,
-        Number(s.x), Number(s.y), r,
+      const arc = scoopArc(
+        origin, { x: destX, y: destY }, { x: Number(s.x), y: Number(s.y) },
+        r, RAM_SCOOP.fuelUPerPcAt100 * (scoopPct / 100),
       );
+      if (arc) {
+        arcs.push(arc);
+        pcInField += (arc.to - arc.from) * distance;
+        scoopFuel += arc.units;
+      }
     }
     if (pcInField > 0) {
-      scoopFuel = pcInField * RAM_SCOOP.fuelUPerPcAt100 * (scoopPct / 100);
       extraWearHp +=
         pcInField *
         RAM_SCOOP.wearHpPerPc *
@@ -915,51 +916,28 @@ export async function dispatchFlight(
       }
     }
     if (wing&&inTank+1e-9<needed+wing.reserve) throw new CommandError('insufficient_resources',notices.fleetFuel(ship.name));
-    if (inTank + 1e-9 < needed) {
+    const paid = prepayBurn(fuelObj, ship.engine_type, ship.fuel_order, needed);
+    if (!paid) {
       throw new CommandError(
         'insufficient_resources',
         notices.flightRange(Math.floor(inTank), Math.ceil(needed), fuelType),
       );
     }
     fuelBurned = needed;
-    // Tirage ORDONNÉ à travers les slots (multi-fuel W1) — une coque
-    // mono-type n'a qu'un slot, comportement inchangé.
-    let toBurn = needed;
-    const order = typedEngine
-      ? [fuelType] // W2 : moteur figé, un seul slot légitime
-      : [
-          fuelType,
-          ...new Set<string>([
-            ...((ship.fuel_order ?? []) as string[]),
-            ...FUEL_ORDER_DEFAULT,
-          ].filter((t) => t !== fuelType)),
-          ...Object.keys(fuelObj).filter(
-            (t) => t !== fuelType && !FUEL_ORDER_DEFAULT.includes(t as never),
-          ),
-        ];
-    for (const t of order) {
-      if (toBurn <= 1e-9) break;
-      const take = Math.min(fuelObj[t] ?? 0, toBurn);
-      if (take > 0) {
-        fuelObj[t] = (fuelObj[t] ?? 0) - take;
-        expenses['fuel_'+t]=(expenses['fuel_'+t]??0)+take;
-        toBurn -= take;
-      }
-    }
-    // W9e ram_scoop : la récolte de traversée se crédite APRÈS le
-    // pré-brûlage, bornée au réservoir (l'excédent est perdu).
+    payment.draws = paid.draws;
+    for (const draw of paid.draws) expenses['fuel_' + draw.grade] = draw.units;
     if (scoopFuel > 0) {
-      fuelObj[fuelType] = Math.min(
-        stats.tank,
-        (fuelObj[fuelType] ?? 0) + scoopFuel,
-      );
+      const remaining = paid.fuel[fuelType] ?? 0;
+      const credited = Math.min(scoopFuel, Math.max(0, stats.tank - remaining));
+      paid.fuel[fuelType] = remaining + credited;
+      if (credited > 0) payment.scoop = { grade: fuelType, credited, limit: Math.max(stats.tank, inTank), arcs };
     }
     // Transit : drain désarmé (le vol paie en pré-brûlage, pas en taux).
     await client.query(
       `UPDATE ships SET fuel = $2, fuel_rate_u_per_day = 0,
           fuel_as_of = to_timestamp($3 / 1000.0)
        WHERE id = $1`,
-      [shipId, JSON.stringify(fuelObj), nowMs],
+      [shipId, JSON.stringify(paid.fuel), nowMs],
     );
   }
 
@@ -971,9 +949,9 @@ export async function dispatchFlight(
        hover_body_id = NULL, docked_at = NULL,
        origin_x = $2, origin_y = $3, dest_x = $4, dest_y = $5,
        dest_body_id = $6, departed_at = to_timestamp($7 / 1000.0),
-       arrives_at = $8
+       arrives_at = $8, flight_leg = $9
      WHERE id = $1`,
-    [shipId, origin.x, origin.y, destX, destY, destBodyId, nowMs, arrivesAt],
+    [shipId, origin.x, origin.y, destX, destY, destBodyId, nowMs, arrivesAt, payment],
   );
   if (ship.hull_category === 'personal' && ship.docked_body_id) {
     await merchantDeparted(client, ship.docked_body_id, nowMs);
@@ -1000,9 +978,9 @@ export async function dispatchFlight(
   }
   // Horloge de survie : l'équipage mange AUSSI en transit (GB §6 — le
   // vol a une horloge de mort ; le fuel, lui, est pré-brûlé v1).
-  const moving = { ...ship, status: 'transit' };
+  const moving = { ...ship, status: 'transit', flight_leg: payment };
   const stores=await rebaseShipSurvival(client, moving, nowMs);
-  const receipt=await enqueue(client, 'ship_arrival', arrivesAt, { shipId });
+  const receipt=await enqueue(client, 'ship_arrival', arrivesAt, { shipId, legId: payment.id });
   if(wing)wing.eventId=receipt;
   if(!['personal','probe'].includes(ship.hull_category)){
    await observe(client,'voyage','depart:'+receipt,nowMs,{kind:'depart',ship:shipId,owner:playerId,trip:String(receipt),
@@ -1010,7 +988,7 @@ export async function dispatchFlight(
     spent:expenses,stores,escorts:followers.length})
   }
   if (mode === 'survival') await leaveProgramme(client, shipId);
-  return { arrivesAt, fuelBurned, distancePc: distance };
+  return { arrivesAt, fuelBurned, distancePc: distance, ...(turn && { turn }) };
 }
 
 /** Cap de sondes : 5/jour/pad actif [TUNE, DG §8.1]. */

@@ -695,6 +695,11 @@ refusals.
   late does nothing, because it names a leg that is over.
 - **Instructions.** A manual course suspends a running programme as it does
   at rest. A programme never turns a ship by itself in mid-leg.
+- **Expeditions.** A hull that sails alone in an expedition or a vengeance
+  leaves that mission when it turns. The mission ends as stopped, its muster
+  does nothing, and the paid leg returns its unspent burn like any other. A
+  member of a formation of several hulls keeps the refusal of §27 until it is
+  released.
 - **Knowledge.** Observers follow the new heading only while they see the
   ship. The turn sends no message.
 

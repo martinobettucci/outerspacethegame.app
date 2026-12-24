@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-25 | docs/FLIGHT.md §8/20 | docs/SCHEMA.md §095 | docs/MANUAL_PLAN.md §5 */
 import { traverseStargate } from '../../src/services/stargates.js';
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.5 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
 import { config } from '../../src/config.js';
@@ -155,7 +156,7 @@ it('exposes an owner-scoped FIFO and the next bill for each mobile workshop', as
     position: 1,
     stepsDone: 0,
     stepsTotal: MACHINING_STEPS,
-    nextCost: { steel_l: GEAR.cargo_netting.fabricationCost.steel_l! / MACHINING_STEPS },
+    nextCost: { steel_l: GEAR.cargo_netting!.fabricationCost.steel_l! / MACHINING_STEPS },
   });
   expect(queue[1]).toMatchObject({ name: 'cargo_netting_enhanced', position: 2, status: 'queued' });
   expect((await fleet(pool, other)).find((s) => s.id === host)).toBeUndefined();
@@ -215,11 +216,11 @@ async function handler(kind: 'crusader_daily' | 'ship_arrival', id: string, dueA
   try {
     await c.query('BEGIN');
     const r = await c.query(
-      `DELETE FROM events WHERE processed_at IS NULL AND kind=$1 AND payload->>'shipId'=$2 RETURNING id`,
+      `DELETE FROM events WHERE processed_at IS NULL AND kind=$1 AND payload->>'shipId'=$2 RETURNING id,payload`,
       [kind, id],
     );
     expect(r.rows).toHaveLength(1);
-    const event = { id: r.rows[0].id, kind, dueAt, payload: { shipId: id } };
+    const event = { id: r.rows[0].id, kind, dueAt, payload: r.rows[0].payload };
     if (kind === 'crusader_daily') await crusaderDaily(c, event);
     else await shipArrival(c, event);
     await c.query('COMMIT');

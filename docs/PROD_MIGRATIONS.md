@@ -81,6 +81,7 @@ aucun service déployé, aucun secret provisionné. Le site Jekyll historique
 | 86 | `086_bourse_restitution.sql` | Droits des titulaires lésés sur un colis en retard encore à bord | 085 | Livrer ou solder les colis en mer avant de retirer la table |
 | 87 | `087_bourse_shares.sql` | Ramener à la moitié le plafond des stocks engagés à distance, préserver les contrats en cours | 086 | Rétablir les plafonds de la sauvegarde et la contrainte précédente ensemble |
 | 88 | `088_bourse_terms.sql` | Séries à terme, couverture des options, primes et recensement des engagements physiques | 087 | Restaurer ensemble les stocks, les engagements, les droits et la file de la sauvegarde avant migration |
+| 95 | `095_flight_leg.sql` | Reçu de l’étape payée (`ships.flight_leg`) et index des événements en attente par étape, pour le changement de cap en vol. Un vol déjà parti sans reçu se termine sous ses anciens plans | 094 | Restaurer une sauvegarde cohérente si des vaisseaux sont en vol. Sinon DROP de l’index et de la colonne. Redéployer l’API et le worker ensemble |
 
 **Lot O3–O4 vérifié sur base de développement vierge.** Les numéros réservés entre les groupes ne
 désignent pas des migrations manquantes. Appliquer le lot complet sur une

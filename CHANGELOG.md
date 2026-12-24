@@ -2,6 +2,8 @@
 
 ## [Non publié]
 
+- **Navigation** · Changez de cap en plein vol. Le carburant non dépensé revient au réservoir, le nouveau trajet part de la position atteinte et la fiche suit le vaisseau pendant la vérification. Un vaisseau seul en expédition ou en poursuite quitte alors sa mission. Un programme en cours se met en pause. En français, la fiche de route traduit aussi les motifs de blocage, les carburants et les réserves.
+
 - **Relecture des tirs** — Le repère G du monde déjà connu et les repères de vos propres armes restent reconnaissables lors de la relecture immédiate. Les archives conservent leurs silhouettes anonymes.
 
 - **Attaquer une planète** — « Qui ouvre le feu ? » explique le survol, l’intervention des chasseurs et le feu simultané. Le panneau précise quand le raid s’arrête selon le bâtiment désigné. La confirmation avertit du risque pour ses occupants et de l’absence de repli. Le manuel distingue riposte, bombardement et occupation avec un exemple complet.
