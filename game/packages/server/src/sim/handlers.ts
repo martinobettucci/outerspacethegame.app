@@ -1,4 +1,6 @@
+/** @spec docs/BACKLOG.md#O6-25 | docs/BACKLOG.md §P1 | docs/OVERHAUL.md §O6.25 | docs/DAT.md §14/14.28 | docs/SCHEMA.md §061 | CLAUDE.md §20 */
 /** @spec docs/BACKLOG.md#O5-6e | docs/OPTIONAL_SERVICES.md §3/4/7.5 | docs/GAME_BOOK.md §7/10/16 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24 */
+import { noteQueued } from '../operations/requestLink.js';
 import { isCurrentAlarm } from '../custody/hungerAlarm.js';
 /** @spec docs/BACKLOG.md#O2-23 | docs/FLIGHT.md §19.2 | docs/DESIGN_GUIDE.md §8.6 | docs/GAME_BOOK.md §14 | docs/DESIGN_SYSTEM_APP.md §14.45 | docs/MANUAL_PLAN.md §10.23 */
 /** @spec docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
@@ -1061,11 +1063,12 @@ export const popDaily: EventHandler = async (client, event) => {
        AND lower(payload->>'bodyId') = lower($1) AND id <> $2`,
     [bodyId, event.id],
   );
-  await client.query(
+  const next = await client.query<{id: string}>(
     `INSERT INTO events (due_at, kind, payload)
-     VALUES (to_timestamp($1 / 1000.0), 'pop_daily', $2)`,
+     VALUES (to_timestamp($1 / 1000.0), 'pop_daily', $2) RETURNING id`,
     [nowMs + gameDaysToRealMs(1, config.TIME_SCALE), JSON.stringify({ bodyId })],
   );
+  noteQueued(next.rows[0]!.id);
 };
 
 /**
@@ -1752,11 +1755,12 @@ export function censusRun(
          AND id <> $1`,
       [event.id],
     );
-    await client.query(
+    const next = await client.query<{id: string}>(
       `INSERT INTO events (due_at, kind, payload)
-       VALUES (to_timestamp($1 / 1000.0), 'census_run', '{}')`,
+       VALUES (to_timestamp($1 / 1000.0), 'census_run', '{}') RETURNING id`,
       [nowMs + intervalMs],
     );
+    noteQueued(next.rows[0]!.id);
   };
 }
 

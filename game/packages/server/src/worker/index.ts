@@ -1,72 +1,85 @@
-/** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P1 “Deterministic sim core”; docs/GAME_BOOK.md §15; docs/DESIGN_GUIDE.md §1; docs/DAT.md §2/§4. */
-/**
- * Tick worker — avance la simulation en traitant la file d'événements
- * (DG §1). Cadence de réveil = TICK_MS (60 s canon ; abaissable en dev/E2E).
- * Plusieurs workers peuvent tourner : FOR UPDATE SKIP LOCKED partitionne.
- */
+/** @spec docs/BACKLOG.md#O6-25 | docs/BACKLOG.md §P1 | docs/OVERHAUL.md §O6.25 | docs/DAT.md §14/14.28 | docs/SCHEMA.md §061 | CLAUDE.md §20 */
+/** @spec docs/BACKLOG.md §P1 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §1 | docs/DAT.md §2/4 */
 import { GAME_DAY_SECONDS } from '@atg/shared';
 import { config } from '../config.js';
 import { createPool } from '../db/pool.js';
-import { processDueEvents } from '../sim/events.js';
+import { createPulse, type PulseSummary } from '../operations/pulse.js';
+import { runConsumer } from '../operations/runConsumer.js';
+import { attachTermination, sleepUntil } from '../operations/termination.js';
+import { EventFailure, processDueEvents } from '../sim/events.js';
 import { baseHandlers, censusRun, survivalLow } from '../sim/handlers.js';
+import { restoreCensus } from './census.js';
 
 const pool = createPool();
-// Census : CENSUS_PER_DAY snapshots/jour [TUNE], divisé par TIME_SCALE.
-const censusIntervalMs =
-  (GAME_DAY_SECONDS * 1000) / config.CENSUS_PER_DAY / config.TIME_SCALE;
+const censusIntervalMs = (GAME_DAY_SECONDS * 1000) / config.CENSUS_PER_DAY / config.TIME_SCALE;
 const handlers = {
   ...baseHandlers(config.TIME_SCALE),
   census_run: censusRun(censusIntervalMs),
   survival_low: survivalLow(config.TIME_SCALE),
 };
-let running = true;
 
-const log = (level: 'info' | 'error', msg: string, extra: object = {}) =>
-  console.log(
-    JSON.stringify({ level, service: 'tick-worker', msg, ...extra }),
-  );
-
-log('info', 'démarrage', { tickMs: config.TICK_MS });
-
-// Auto-réparation de la récurrence : la migration 009 amorce le premier
-// census_run, mais un DELETE FROM events (tests d'intégration sur la base
-// de dev partagée) tuerait la chaîne — ré-amorçage idempotent au boot.
-await pool.query(
-  `INSERT INTO events (due_at, kind, payload)
-   SELECT now(), 'census_run', '{}'::jsonb
-   WHERE NOT EXISTS (
-     SELECT 1 FROM events WHERE kind = 'census_run' AND processed_at IS NULL
-   )`,
-);
-// Re-clamp : un worker à AUTRE échelle (runDev à TIME_SCALE=1 vs E2E à
-// 7200) peut avoir replanifié le prochain census à des heures — chaque
-// worker ramène la chaîne dans SON intervalle au boot (auto-guérison,
-// observé après un runDev from-scratch sur la base partagée).
-await pool.query(
-  `UPDATE events SET due_at = now()
-   WHERE kind = 'census_run' AND processed_at IS NULL
-     AND due_at > now() + make_interval(secs => $1 / 1000.0)`,
-  [censusIntervalMs],
-);
-
-while (running) {
-  const started = Date.now();
-  try {
-    const { processed, failed } = await processDueEvents(pool, handlers);
-    if (processed > 0 || failed > 0) {
-      log('info', 'tick', { processed, failed, ms: Date.now() - started });
+function log(level: 'info' | 'error', msg: string, extra: object = {}) {
+  console.log(JSON.stringify({ level, service: 'tick-worker', msg, ...extra }));
+}
+const runtime = () => Math.floor(performance.now());
+const pulse = createPulse();
+function report(summary: PulseSummary | null) {
+  if (summary) log(summary.errors || summary.unknown ? 'error' : 'info', 'activité', summary);
+}
+pool.on('error', () => log('error', 'pool_error'));
+let ready = false;
+let tickStart: number | undefined;
+const result = await runConsumer({
+  onStop(stop) {
+    // Keep both listeners until the pool actually closes, including on repeated signals.
+    let release!: () => void;
+    const finished = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const detach = attachTermination((signal) => {
+      log('info', 'arrêt demandé', { signal });
+      stop();
+      return finished;
+    });
+    return () => {
+      detach();
+      release();
+    };
+  },
+  idleDelayMs: config.TICK_MS,
+  maxConsecutiveFailures: 12,
+  sleep(ms, signal) {
+    // The regular period includes processing time. Backoff follows the failure.
+    return sleepUntil(tickStart == null ? ms : ms - (runtime() - tickStart), signal);
+  },
+  async drain(signal) {
+    try {
+      if (!ready) {
+        await restoreCensus(pool, censusIntervalMs, signal);
+        if (signal.aborted) return 0;
+        ready = true;
+        log('info', 'démarrage', { tickMs: config.TICK_MS });
+      }
+      tickStart = runtime();
+      // One horizon per pass. This call already drains every eligible batch,
+      // including new events scheduled for an earlier date by a handler.
+      await processDueEvents(pool, handlers, {
+        signal,
+        queued: (link) => log('info', 'enfilement', link),
+        afterCommit: (committed, unknown) =>
+          report(pulse.record(runtime(), { committed, unknown, errors: 0 })),
+      });
+      return 0;
+    } catch (error) {
+      tickStart = undefined;
+      if (error instanceof EventFailure) log('error', 'échec du traitement', { eventId: error.eventId });
+      report(pulse.record(runtime(), { committed: 0, unknown: 0, errors: 1 }));
+      throw error;
     }
-  } catch (err) {
-    log('error', 'échec du tick', { err: String(err) });
-  }
-  const elapsed = Date.now() - started;
-  await new Promise((r) => setTimeout(r, Math.max(0, config.TICK_MS - elapsed)));
-}
-
-for (const signal of ['SIGINT', 'SIGTERM'] as const) {
-  process.on(signal, async () => {
-    running = false;
-    await pool.end();
-    process.exit(0);
-  });
-}
+  },
+  warn: (code, metrics) => log('error', code, metrics),
+  close: () => pool.end(),
+});
+report(pulse.stop(runtime()));
+log(result.closed && result.reason === 'stopped' ? 'info' : 'error', 'arrêt', result);
+if (!result.closed || result.reason !== 'stopped') process.exitCode = 1;

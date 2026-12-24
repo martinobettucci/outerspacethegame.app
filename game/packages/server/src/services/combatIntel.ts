@@ -1,8 +1,10 @@
+/** @spec docs/BACKLOG.md#O6-25 | docs/BACKLOG.md §P1 | docs/OVERHAUL.md §O6.25 | docs/DAT.md §14/14.28 | docs/SCHEMA.md §061 | CLAUDE.md §20 */
 /** @spec docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
 /** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–6 | docs/SCHEMA.md §078 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/DESIGN_SYSTEM_APP.md §14.30/14.33 | docs/MANUAL_PLAN.md §10.8/10.11 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §2–5/§9 | docs/FLIGHT.md §14 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §7 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.2–§O6.5 | docs/DAT.md §14 | docs/GAME_BOOK.md §15/§22 | docs/DESIGN_GUIDE.md §1/§3.2/§10.4 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §1/§2/§4/§7 | docs/DESIGN_GUIDE.md §6/§9.2/§10/§11.3 | docs/MANUAL_PLAN.md §6 */
+import { instrumentGrid } from './combatGrid.js';
 import {
   colonyGraceUntilMs, combatDistance, evalJunkAmount, JUNK_FIELD_EPSILON_T, shieldDeadlineMs, shipScanPc,
   type CombatBoard, type CombatOperation, type CombatShip, type DefenseWorld, type GroundWorld,
@@ -85,11 +87,7 @@ async function scopedContacts(
   const rows = await hullRows(c,
     `${EXPOSED_HULL} AND s.owner_id<>$1
      AND ($2::uuid IS NULL OR s.docked_body_id=$2 OR s.hover_body_id=$2 OR (s.status='hovering' AND leader.status='hovering' AND leader.hover_body_id=$2))
-     AND (s.status='transit' OR s.follow_ship_id IS NOT NULL OR EXISTS (
-       SELECT 1 FROM unnest($3::float8[],$4::float8[],$5::float8[]) AS v(x,y,r)
-        WHERE floor(s.x/64) BETWEEN floor((v.x-v.r)/64) AND floor((v.x+v.r)/64)
-          AND floor(s.y/64) BETWEEN floor((v.y-v.r)/64) AND floor((v.y+v.r)/64)
-          AND (s.x-v.x)^2+(s.y-v.y)^2 <= v.r^2))`,
+     AND (s.status='transit' OR s.follow_ship_id IS NOT NULL OR s.id IN (${instrumentGrid}))`,
     [playerId, bodyId ?? null, scopes.map((s) => s.x), scopes.map((s) => s.y), scopes.map((s) => s.radius)],
   );
   const visible = rows.flatMap((row) => {

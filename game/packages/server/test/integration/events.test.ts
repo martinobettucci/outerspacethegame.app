@@ -1,9 +1,10 @@
+/** @verifies docs/BACKLOG.md#O6-25 | docs/BACKLOG.md §P1 | docs/OVERHAUL.md §O6.25 | docs/DAT.md §14/14.28 | docs/SCHEMA.md §061 | CLAUDE.md §20 */
 /** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/§O6.2 | docs/DAT.md §14 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §1/§19 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P1 “Deterministic sim core”; docs/GAME_BOOK.md §15; docs/DESIGN_GUIDE.md §1. */
 /**
  * Intégration file d'événements : vraie base locale, vraies migrations
  * (CLAUDE.md §15). Vérifie : enchaînement enqueue → claim → handler →
- * processed, l'exactement-une-fois sous concurrence (SKIP LOCKED), et
+ * processed, l'exactement-une-fois sous concurrence (verrou de chronologie), et
  * l'idempotence du handler construction_complete.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';

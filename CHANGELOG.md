@@ -2,6 +2,13 @@
 
 ## [Non publié]
 
+- **O6.25 · Moteur de simulation.** Arrêt propre sur SIGINT et SIGTERM, même
+  pendant le démarrage ou un rattrapage, sans interrompre le lot en cours.
+  Un seul recensement au démarrage simultané de deux moteurs. Identifiant de
+  requête rendu par l’API et relié aux événements qu’elle programme. Journaux
+  sans adresse, charge utile ni message d’erreur brut. Les requêtes de
+  patrouille suivent les index de la migration 061.
+
 - Sur la colonie, le viseur indique à la fois l’intégrité du bâtiment et
   son activité. Le radar de secours permet aussi d’agrandir la parcelle
   et de suivre les réparations. Le Player Codex précise ces indications.

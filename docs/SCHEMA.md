@@ -12,8 +12,9 @@
   `evalLazy` (`server/src/sim/lazy.ts`). The tick worker only materializes
   at event boundaries (`rebase`). API and worker share the same code — the
   determinism guarantee is structural (single implementation, single V8).
-- **Event queue** (`events`): priority = `(due_at, id)`; claim via
-  `FOR UPDATE SKIP LOCKED` (multi-worker safe); handlers are idempotent
+- **Event queue** (`events`): priority is `(due_at, id)`. Consumers take the
+  timeline lock (727002) per transaction and claim the next row with
+  `FOR UPDATE`. Re-read after each handler. Handlers are idempotent
   (at-least-once semantics on crash-resume).
 - **Generation randomness** is never stored as state: bodies carry a `seed`
   (text) and every roll derives from it deterministically (`@atg/shared`

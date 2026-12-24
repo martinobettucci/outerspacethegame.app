@@ -8164,3 +8164,14 @@ O3.2a à O3.2e. Points tranchés, tous révisables.
   dans leur ressource, puisqu’il n’existe pas de monnaie.
 - La visite est un fait permanent, enregistré à l’escale ou au survol d’un
   vaisseau avec équipage. Une sonde ne visite pas.
+
+### 2026-12-24 · O6.25 · Moteur arrêté proprement et suivi des commandes
+
+- Typage, 10 154 tests unitaires (1 919, 2 428, 5 807) et 743 tests
+  d’intégration sur 88 fichiers, tous réussis à ×1.
+- Deux moteurs et l’API lancés à ×3600 sur une base neuve, arrêtés par
+  SIGTERM puis par SIGINT, avec un second signal pendant l’arrêt. Six arrêts
+  sur six rendent le code 0, un seul recensement en attente, aucun verrou.
+  Un marqueur placé dans l’adresse n’apparaît dans aucun journal et
+  l’identifiant fourni par le client est ignoré.
+- Reste la preuve par le navigateur technique avant de clore l’unité.

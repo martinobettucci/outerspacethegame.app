@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-25 | docs/BACKLOG.md §P1 | docs/OVERHAUL.md §O6.25 | docs/DAT.md §14/14.28 | docs/SCHEMA.md §061 | CLAUDE.md §20 */
 /** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 import {localRegistry,registerLocalRegistry} from './registry.js'
@@ -49,7 +50,8 @@ import {
   visibleDerelicts,
   visibleJunkFields,
 } from '../services/junk.js';
-import Fastify, { type FastifyInstance, type FastifyRequest } from 'fastify';
+import type { FastifyInstance, FastifyRequest } from 'fastify';
+import { makeGateway, type RecordService } from './gateway.js';
 import cookie from '@fastify/cookie';
 import cors from '@fastify/cors';
 import type pg from 'pg';
@@ -166,6 +168,7 @@ import {
 } from '../services/planets.js';
 
 export interface ServerDeps {
+  record?: RecordService;
   pool: pg.Pool;
   config: Config;
 }
@@ -367,16 +370,24 @@ const COMMAND_HTTP: Record<CommandError['code'], number> = {
  * §10) — l'interface n'est jamais une barrière suffisante.
  */
 export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
-  const app = Fastify({
-    logger: {
-      level: 'info',
-      redact: ['req.headers.authorization', 'req.headers.cookie'],
-    },
+  const app = makeGateway(deps.record);
+  app.setErrorHandler((error, _req, reply) => {
+    if (error instanceof CommandError) {
+      return reply.status(COMMAND_HTTP[error.code]).send({ error: error.code, message: error.message });
+    }
+    const status = (error as { statusCode?: number } | null)?.statusCode;
+    if (status === 401) return reply.status(401).send({ error: 'unauthorized', message: 'Non authentifié' });
+    if (status === 403) return reply.status(403).send({ error: 'forbidden' });
+    if (status === 400 || status === 413 || status === 415) {
+      return reply.status(status).send({ error: 'invalid_input' });
+    }
+    return reply.status(500).send({ error: 'internal_error' });
   });
 
   await app.register(cors, {
     origin: deps.config.CLIENT_ORIGIN,
     credentials: true,
+    exposedHeaders: ['x-request-id'],
   });
   await app.register(cookie, { secret: deps.config.SESSION_SECRET });
 

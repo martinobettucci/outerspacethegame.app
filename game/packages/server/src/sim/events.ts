@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-25 | docs/BACKLOG.md §P1 | docs/OVERHAUL.md §O6.25 | docs/DAT.md §14/14.28 | docs/SCHEMA.md §061 | CLAUDE.md §20 */
 /** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
 /** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
 /** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–7 | docs/SCHEMA.md §078 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/DESIGN_SYSTEM_APP.md §14.30/14.33 | docs/MANUAL_PLAN.md §10.8/10.11 */
@@ -14,6 +15,29 @@
  * tolérer un état déjà avancé (reprise sur crash = at-least-once).
  */
 import type pg from 'pg';
+import { isWorkId, noteQueued, runWork, type LinkSink } from '../operations/requestLink.js';
+
+export function lockTimeline(client: pg.PoolClient) {
+  return client.query('SELECT pg_advisory_xact_lock(727002)');
+}
+
+export class EventFailure extends Error {
+  readonly eventId: string | null;
+  constructor(id: string, cause: unknown) {
+    super('Event transaction failed', { cause });
+    this.eventId = isWorkId(id) ? id : null;
+  }
+}
+
+interface DrainOptions {
+  batchSize?: number;
+  nowMs?: number;
+  signal?: AbortSignal;
+  queued?: LinkSink;
+  afterCommit?: (processed: number, unknown: number) => void;
+}
+
+const discard: LinkSink = () => {};
 
 export type EventKind =
   | 'construction_complete'
@@ -82,6 +106,7 @@ export async function enqueue(
     `INSERT INTO events (due_at, kind, payload) VALUES ($1, $2, $3) RETURNING id`,
     [dueAt, kind, JSON.stringify(payload)],
   );
+  noteQueued(rows[0]!.id);
   return rows[0]!.id;
 }
 
@@ -91,7 +116,7 @@ export async function enqueue(
 export async function processDueEvents(
   pool: pg.Pool,
   handlers: Partial<Record<EventKind, EventHandler>>,
-  opts: { batchSize?: number; nowMs?: number } = {},
+  opts: DrainOptions = {},
 ): Promise<{ processed: number; failed: number }> {
   const size = opts.batchSize ?? 100;
   if (!Number.isSafeInteger(size) || size <= 0) throw new RangeError('Invalid event batch size');
@@ -99,13 +124,20 @@ export async function processDueEvents(
   const unhandled: string[] = [];
   let processed = 0;
   let exhausted = false;
-  while (!exhausted) {
+  while (!exhausted && !opts.signal?.aborted) {
     const client = await pool.connect();
+    const before = processed;
+    const missing = unhandled.length;
     try {
+      if (opts.signal?.aborted) break;
       await client.query('BEGIN');
       // Serialize the timeline while allowing other work on the database.
       // Commands in a second worker see the committed head at each batch.
-      await client.query('SELECT pg_advisory_xact_lock(727002)');
+      await lockTimeline(client);
+      if (opts.signal?.aborted) {
+        await client.query('ROLLBACK');
+        break;
+      }
       for (let n = 0; n < size; n++) {
         const { rows: [row] } = await client.query(
           `SELECT id, due_at, kind, payload FROM events
@@ -126,20 +158,17 @@ export async function processDueEvents(
         if (!handler) {
           console.error(JSON.stringify({
             level: 'error', service: 'tick-worker', msg: 'handler manquant',
-            kind: event.kind, eventId: event.id,
+            eventId: isWorkId(event.id) ? event.id : null,
           }));
           unhandled.push(event.id);
           continue;
         }
         try {
-          await handler(client, event);
+          await runWork(event.id, opts.queued ?? discard, () => handler(client, event));
           await client.query('UPDATE events SET processed_at = now() WHERE id = $1', [event.id]);
           processed++;
         } catch (reason) {
-          throw new Error(
-            `Handler ${event.kind} en échec sur l'événement ${event.id} : ${String(reason)}`,
-            { cause: reason },
-          );
+          throw new EventFailure(event.id, reason);
         }
       }
       await client.query('COMMIT');
@@ -149,6 +178,10 @@ export async function processDueEvents(
     } finally {
       client.release();
     }
+    // A reporter fault must never roll back or repeat a committed batch.
+    try {
+      opts.afterCommit?.(processed - before, unhandled.length - missing);
+    } catch { /* telemetry is best effort */ }
   }
   return { processed, failed: unhandled.length };
 }

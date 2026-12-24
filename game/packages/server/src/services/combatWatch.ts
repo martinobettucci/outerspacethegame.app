@@ -1,5 +1,7 @@
+/** @spec docs/BACKLOG.md#O6-25 | docs/BACKLOG.md §P1 | docs/OVERHAUL.md §O6.25 | docs/DAT.md §14/14.28 | docs/SCHEMA.md §061 | CLAUDE.md §20 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §2–5/§9 | docs/FLIGHT.md §14 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §7 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.2–§O6.5 | docs/DAT.md §14 | docs/GAME_BOOK.md §15/§22 | docs/DESIGN_GUIDE.md §1/§3.2/§10.4 */
+import { patrolGrid, sweptGrid } from './combatGrid.js';
 import {config} from '../config.js';
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §2/§3 | docs/DESIGN_GUIDE.md §9.1/§9.2/§10.4 | docs/MANUAL_PLAN.md §6 */
 import {
@@ -32,9 +34,6 @@ function sweptBox(a: Vec2, b: Vec2, padding: number) {
     Math.min(a.y, b.y) - padding, Math.max(a.y, b.y) + padding,
   ];
 }
-
-const GRID = `floor(s.x/64) BETWEEN floor($1::float8/64) AND floor($2::float8/64)
-  AND floor(s.y/64) BETWEEN floor($3::float8/64) AND floor($4::float8/64)`;
 
 function routeStamp(ship: ShipRow) {
   return {
@@ -75,8 +74,7 @@ export async function planCombatPath(c: pg.PoolClient, shipId: string, nowMs: nu
   const start = hullPoint(ship, nowMs);
   const end = { x: stamp.destX, y: stamp.destY };
   const watchers = await hullRows(c,
-    `${GRID} AND s.hull_category='combat' AND s.status IN ('idle','hovering')
-       AND s.combat_posture IN ('unknown','all') AND s.owner_id<>$5`,
+    patrolGrid,
     [...sweptBox(start, end, MAX_RADIUS), ship.owner_id],
   );
   for (const watcher of watchers) await observeRoute(c, watcher, ship, nowMs);
@@ -141,7 +139,7 @@ export async function contactAtRest(c: pg.PoolClient, shipId: string, nowMs: num
   const site = hullPoint(arriving, nowMs);
   const local = await hullRows(c,
     `${EXPOSED_HULL} AND s.owner_id<>$5 AND s.status<>'transit'
-       AND (${GRID} OR s.follow_ship_id IS NOT NULL)`,
+       AND (${sweptGrid} OR s.follow_ship_id IS NOT NULL)`,
     [...sweptBox(site, site, MAX_RADIUS), arriving.owner_id],
   );
   for (const other of local) {
