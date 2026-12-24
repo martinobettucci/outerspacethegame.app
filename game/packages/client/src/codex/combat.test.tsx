@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O4-17 | docs/COMBAT.md §28 | docs/ANIMATION.md §14 | docs/DESIGN_SYSTEM_APP.md §14.77 | docs/MANUAL_PLAN.md §10.57 | docs/DAT.md §14.58 */
 /** @verifies docs/BACKLOG.md#O4-12 | docs/COMBAT.md §§4–5/14/23 | docs/DAT.md §14.52 | docs/DESIGN_SYSTEM_APP.md §14.72 | docs/MANUAL_PLAN.md §10.51 */
 /** @verifies docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
 /** @verifies docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
@@ -19,9 +20,19 @@ import { asReal } from '../hooks/durations';
 import { CODEX_FACTS } from './facts';
 import {doctrineText} from '../combat/fleet/tacticsCopy';
 import { CombatBody, OrbitalRefit, VehicleFreight, combatChapter } from './combat';
+import {BookLanguage} from './language';
 import { codexEn } from './strings';
 
 describe('Codex · Defense & conquest', () => {
+it('links the development study in the current language and separates it from the real landing lock',()=>{
+ for(const lang of ['fr','en'] as const){
+  const html=render(<BookLanguage lang={lang}><CombatBody/></BookLanguage>);
+  expect(html).toContain('/studies/descent/?lang='+lang);
+  expect(html).toContain(lang==='fr'?'garnison intacte interdit':'intact garrison prevents');
+  expect(html).toContain(lang==='fr'?'Une escouade ordinaire suffit':'A regular squad can complete');
+  expect(html).toContain(lang==='fr'?'ne modifie ni la colonie ni votre carrière':'leaves your colony and career untouched');
+ }
+})
 it('distinguishes retaliation and occupation from a surface strike',()=>{
   const text=render(<CombatBody/>)
   for(const term of ['From hover to occupation','interceptor can engage','This response never extends to buildings','still gets its shot', 'within '+COMBAT.bandPc+' pc', COMBAT.occupationHours+' uninterrupted game hours'])expect(text).toContain(term)
@@ -79,7 +90,7 @@ it('states the conditional objective and never asserts that a hidden battery exi
     }
     expect(html).toContain('Keep tactic');
     expect(html).toContain('An unarmed ship can withdraw');
-    expect(html.match(/<details/g)).toHaveLength(import.meta.env.DEV ? 8 : 7);
+    expect(html.match(/<details/g)).toHaveLength(import.meta.env.DEV ? 9 : 7);
     expect(html).toContain(codexEn.combat.hold(COMBAT.boardingPc,COMBAT.boardingHours));
     expect(html).toContain(codexEn.combat.pocket(COMBAT.shieldPc,COMBAT.shieldDays));
     expect(html).toContain(codexEn.combat.escapeFormula(COMBAT.escapeRatio,COMBAT.escapeCap));

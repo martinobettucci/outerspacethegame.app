@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-17 | docs/COMBAT.md §28 | docs/ANIMATION.md §14 | docs/DESIGN_SYSTEM_APP.md §14.77 | docs/MANUAL_PLAN.md §10.57 | docs/DAT.md §14.58 */
 /** @spec docs/BACKLOG.md#O1-43 | docs/OVERHAUL.md §O1.43 | docs/ASSET_PIPELINE.md §10.10 | docs/ANIMATION.md §9 | docs/DAT.md §14.44 | docs/MANUAL_PLAN.md §10.44 */
 /** @spec docs/BACKLOG.md#O1-42 | docs/OVERHAUL.md §O1.42 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/DESIGN_SYSTEM_APP.md §14.65 | docs/DAT.md §14.43 | docs/MANUAL_PLAN.md §10.43 */
 import * as T from 'three';
@@ -18,8 +19,14 @@ export function dockMachine(actor: Actuator) {
   berth.rotation.x = -Math.PI / 2;
   berth.scale.setScalar(yardWidth);
   berth.add(actor.group);
+  machineFinish(actor.group);
+  return berth;
+}
+
+/** Moving parts keep their pivot, skinning and UV masks when fitted on a landing field. */
+export function machineFinish(root: T.Object3D, density = 3.8) {
   const processed = new Set<T.BufferGeometry>();
-  actor.group.traverse((o) => {
+  root.traverse((o) => {
     if (!(o instanceof T.Mesh) || !(o.material instanceof T.MeshStandardMaterial)) return;
     const m = o.material;
     const g = o.geometry as T.BufferGeometry;
@@ -48,7 +55,7 @@ export function dockMachine(actor: Actuator) {
       processed.add(g);
       if (!g.getAttribute('normal')) g.computeVertexNormals();
       // Per-face mapping for batches. Indexed primitives keep their lathe UVs.
-      if (!g.index && p.count % 3 === 0) projectMetal(g, 3.8);
+      if (!g.index && p.count % 3 === 0) projectMetal(g, density);
       else if (lookup || !g.getAttribute('uv')) {
         const uv = new Float32Array(p.count * 2),
           n = g.getAttribute('normal');
@@ -56,8 +63,8 @@ export function dockMachine(actor: Actuator) {
           const x = Math.abs(n.getX(i)),
             y = Math.abs(n.getY(i)),
             z = Math.abs(n.getZ(i));
-          uv[i * 2] = (x >= y && x >= z ? p.getZ(i) : p.getX(i)) * 3.8;
-          uv[i * 2 + 1] = (y > x && y >= z ? p.getZ(i) : p.getY(i)) * 3.8;
+          uv[i * 2] = (x >= y && x >= z ? p.getZ(i) : p.getX(i)) * density;
+          uv[i * 2 + 1] = (y > x && y >= z ? p.getZ(i) : p.getY(i)) * density;
         }
         g.setAttribute('uv', new T.BufferAttribute(uv, 2));
       }
@@ -68,7 +75,6 @@ export function dockMachine(actor: Actuator) {
     o.userData.machined = true;
     o.userData.skin = lookup || m.metalness <= 0.48 ? 'service' : 'alloy';
   });
-  return berth;
 }
 
 /** Exact visible bounds at lens setup. The general bounding volume

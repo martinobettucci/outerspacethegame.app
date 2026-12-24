@@ -2,6 +2,8 @@
 
 ## [Non publié]
 
+- **Exercice de débarquement** — En développement, la rubrique consacrée au combat ouvre un terrain d’essai indépendant. Comparez les portées actuelles et une variante du canon, suivez le même équipage de l’orbite au sol et confiez-lui la couverture de la piste, la neutralisation du relais ou la protection des habitants. L’exercice laisse votre carrière intacte.
+
 - **Porte sans retour** — Quand une étoile emporte une extrémité de liaison, le quai survivant montre son anneau, le sens du passage et l’étendue possible de la dispersion. L’instrument conserve les autres lignes en service et explique le saut avant tout engagement.
 
 - **Combat au-dessus de la colonie** — retrouvez vos bâtiments et vos défenses sur les mêmes parcelles que dans le constructeur. Sélectionnez une batterie au sol et agrandissez le moniteur pour suivre les salves. Du côté adverse, les bâtiments repérés se distinguent du secteur encore brouillé.

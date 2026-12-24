@@ -1,9 +1,10 @@
+/** @spec docs/BACKLOG.md#O4-17 | docs/COMBAT.md §28 | docs/ANIMATION.md §14 | docs/DESIGN_SYSTEM_APP.md §14.77 | docs/MANUAL_PLAN.md §10.57 | docs/DAT.md §14.58 */
 /** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
 import { motionSignal } from '../../access/motionSignal';
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 import * as T from 'three';
 import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass.js';
-import { directSignal } from './pictureSignal';
+import { acquisitionLoss, directSignal } from './pictureSignal';
 
 const fullFrame = `varying vec2 coord;
 void main(){
@@ -132,6 +133,7 @@ export class Picture {
     private renderer: T.WebGLRenderer,
     private opts: {
       studio?: boolean;
+      recorded?: boolean;
       exposure?: number;
       bloom?: number;
       contact?: number;
@@ -211,7 +213,7 @@ export class Picture {
     u.farClip!.value = camera instanceof T.PerspectiveCamera ? camera.near + 16 : camera.far;
     u.directFeed!.value = this.opts.studio || this.direct ? 1 : 0;
     u.clock!.value = this.motion.matches ? 0 : (now % 600000) * 0.001;
-    u.syncLoss!.value = this.motion.matches ? 0 : Math.max(0, 1 - (now - this.acquired) / 440);
+    u.syncLoss!.value = acquisitionLoss(now, this.acquired, this.motion.matches || !!this.opts.recorded);
     this.quad.material = this.grade;
     renderer.setRenderTarget(target);
     this.quad.render(renderer);

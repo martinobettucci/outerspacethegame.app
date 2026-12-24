@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-17 | docs/COMBAT.md §28 | docs/ANIMATION.md §14 | docs/DESIGN_SYSTEM_APP.md §14.77 | docs/MANUAL_PLAN.md §10.57 | docs/DAT.md §14.58 */
 /** @spec docs/BACKLOG.md#O4-16 | docs/COMBAT.md §27 | docs/DESIGN_SYSTEM_APP.md §14.76 | docs/MANUAL_PLAN.md §10.55 | docs/DAT.md §14.56 */
 /** @spec docs/BACKLOG.md#O4-14 | docs/COMBAT.md §25 | docs/ANIMATION.md §12 | docs/DESIGN_SYSTEM_APP.md §14.74 | docs/MANUAL_PLAN.md §10.53 | docs/DAT.md §14.54 */
 /** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
@@ -241,6 +242,29 @@ export function FleetExercise() {
   );
 }
 
+export function LandingExercise() {
+  const { lang } = useBook();
+  if (!import.meta.env.DEV) return null;
+  const fr = lang === 'fr';
+  return (
+    <details className="ls-codex-exact">
+      <summary>{fr ? 'Exercice de débarquement' : 'Landing exercise'}</summary>
+      <p>{fr
+        ? 'À Mira 07, comparez les portées sur quatre vues du même terrain. Dans votre carrière, le canon orbital attend le survol et une garnison intacte interdit le posé forcé. Le levier permet de regarder le terrain même quand votre transport ne peut pas y accéder.'
+        : 'On Mira 07, compare weapon reach in four views of one landing site. In your career, the orbital cannon waits for hover and an intact garrison prevents a forced landing. The lever lets you inspect the ground even when your shuttle cannot reach it.'}</p>
+      <p>{fr
+        ? 'Dans la variante expérimentale, le canon peut tirer en orbite et le char peut contester la descente. Visez le canon en premier ou protégez le transport. Après un posé réussi, sécurisez le périmètre, neutralisez le relais ou abritez les habitants. Une escouade ordinaire suffit. La lieutenante Mara prépare la première étape en vol et réduit l’exposition des soldats.'
+        : 'In the experimental variant, the cannon can fire into orbit and the tank can contest the descent. Target the cannon first or protect the shuttle. Once safely down, secure the perimeter, disable the relay or shelter the residents. A regular squad can complete any of the three. Lieutenant Mara prepares the first step in flight to reduce exposure on the ground.'}</p>
+      <p>{fr
+        ? 'Le journal conserve les tirs simultanés du passage en cours. Les altitudes et les dégâts illustrent ce scénario fictif. L’exercice s’ouvre dans un nouvel onglet et ne modifie ni la colonie ni votre carrière.'
+        : 'The log shows simultaneous shots in your current run. Altitudes and damage illustrate this fictional scenario. The exercise opens in a new tab and leaves your colony and career untouched.'}</p>
+      <a href={'/studies/descent/?lang=' + lang} target="_blank" rel="noopener noreferrer">
+        {fr ? 'Ouvrir l’exercice de débarquement' : 'Open the landing exercise'}
+      </a>
+    </details>
+  );
+}
+
 export function SurfaceApproach() {
   const { lang } = useBook();
   const fr = lang === 'fr';
@@ -318,6 +342,7 @@ export function CombatBody() {
       <SurfaceApproach />
       <FleetCommands />
       <FleetExercise />
+      <LandingExercise />
       <p>{c.sight}</p>
       <p>{c.shield}</p>
       <p className="ls-codex-warn">{c.forfeiture}</p>
