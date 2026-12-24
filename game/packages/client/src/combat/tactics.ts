@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-10 | docs/COMBAT.md §21 | docs/DAT.md §14.48 | docs/DESIGN_SYSTEM_APP.md §14.69 | docs/MANUAL_PLAN.md §10.48 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/DESIGN_GUIDE.md §6/§9.2/§10 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6/§14 | docs/MANUAL_PLAN.md §6 */
 import {
@@ -64,4 +65,10 @@ export function scopeGroups(center: Vec2, contacts: ShipContact[], radius: numbe
 export function cycleGroup(group: ScopeGroup, selectedId?: string): ShipContact {
   const current = group.contacts.findIndex((c) => c.id === selectedId);
   return group.contacts[(current + 1) % group.contacts.length]!;
+}
+
+/** Never lower a precision order to blind targeting on refresh. */
+export function raidChoice(planet:RaidWorld,focus:string){
+ const chosen=planet.buildings?.find(b=>b.id===focus)
+ return {chosen,lost:!!focus&&!chosen}
 }

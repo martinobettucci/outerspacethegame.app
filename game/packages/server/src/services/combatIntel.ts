@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O4-10 | docs/COMBAT.md §21 | docs/DAT.md §14.48 | docs/DESIGN_SYSTEM_APP.md §14.69 | docs/MANUAL_PLAN.md §10.48 */
+/** @spec docs/BACKLOG.md#O4-9 | docs/FLEET_INSTRUCTIONS.md §10 | docs/COMBAT.md §20 | docs/DAT.md §14.47 | docs/DESIGN_SYSTEM_APP.md §14.68 | docs/MANUAL_PLAN.md §10.47 */
 /** @spec docs/BACKLOG.md#O4-7 | docs/BACKLOG.md#O4-8 | docs/COMBAT.md §18 | docs/SCHEMA.md §094 | docs/DAT.md §14.41 | docs/DESIGN_SYSTEM_APP.md §14.64 | docs/MANUAL_PLAN.md §10.41 */
 /** @spec docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
 /** @spec docs/BACKLOG.md#O4-3 | docs/BACKLOG.md#O4-4 | docs/COMBAT.md §§12–13 | docs/SCHEMA.md §089 | docs/DAT.md §§14.34–14.35 | docs/DESIGN_SYSTEM_APP.md §§14.58–14.59 | docs/MANUAL_PLAN.md §§10.35–10.36 */
@@ -27,6 +29,7 @@ import { EXPOSED_HULL, fighters, hullPoint, hullRows, sanctuaryDock } from './co
 import { asGroundVehicle, groundBalances, groundSlots } from './combatStorage.js';
 import { districtAuthority, hasMilitaryAuthority, unitCards, unitLines } from './combatIndustry.js';
 import { visitorRule } from './diplomacyAccess.js';
+import {fleetRegister} from './fleetRoster.js';
 import {activeBattles} from './activeBattles.js';
 import { stationInfo } from './fleetTactics.js';
 import { recentSalvo } from './combatReports.js';
@@ -156,7 +159,7 @@ async function ownFleet(c: CombatReader, playerId: string, nowMs: number): Promi
     if (refit) view.refitReadyAt = combatMs(refit.due_at);
     if (s.engagement_id) view.engagement = {
       id:s.engagement_id,mode: s.mode, side: s.side, round: s.round_no, joined: s.joined_round, nextAt: combatMs(s.next_at),
-      retreating: s.retreat, target: engagements.find((e) => e.ship_id === s.id)?.target ?? '',
+      mobile:f.mobile,retreating: s.retreat, target: engagements.find((e) => e.ship_id === s.id)?.target ?? '',
     };
     if (s.hull_category === 'combat' && s.hull_size === 'l' && s.status === 'hovering' && s.hover_body_id) {
       const { rows: inventory } = await c.query(
@@ -231,6 +234,12 @@ export async function combatBoard(c: CombatReader, playerId: string, nowMs = Dat
   const shield = (await shieldsFor(c, [playerId])).get(playerId);
   if (!shield) throw new CommandError('not_found', notices.noActiveSovereign);
   const ships=await ownFleet(c,playerId,nowMs)
+  const wings=await fleetRegister(c,playerId)
+  const known=new Set(ships.map(s=>s.id))
+  const unlisted=wings.flatMap(w=>w.members).filter(id=>!known.has(id))
+  const wingSupport=unlisted.length?(await c.query<{id:string;name:string;category:'personal'}>(
+    "SELECT id,name,hull_category AS category FROM ships WHERE id=ANY($1::uuid[]) AND owner_id=$2 AND hull_category='personal'",
+    [unlisted,playerId])).rows:[]
   const contacts=await scopedContacts(c,playerId,nowMs,scopes)
   const seen=new Set(contacts.map(c=>c.id))
   for(const ship of ships){
@@ -241,7 +250,7 @@ export async function combatBoard(c: CombatReader, playerId: string, nowMs = Dat
     primary: shield.primary, shieldVoided: shield.voided,
     receivedToday: await receivedToday(c, playerId, nowMs),
     militaryAuthority: await hasMilitaryAuthority(c, playerId),
-    ships,contacts,battles:await activeBattles(c,playerId,nowMs,ships,contacts),
+    ships,wings,...(wingSupport.length&&{wingSupport}),contacts,battles:await activeBattles(c,playerId,nowMs,ships,contacts,wings),
     worlds: await managedWorlds(c, playerId), targets: await raidTargets(c, playerId, nowMs, scopes),
     operations: await operations(c, playerId), dumping: await visibleDumps(c, scopes, nowMs),
     latestSalvo: await recentSalvo(c, playerId, nowMs),

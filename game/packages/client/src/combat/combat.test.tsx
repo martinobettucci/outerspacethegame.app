@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O4-10 | docs/COMBAT.md §21 | docs/DAT.md §14.48 | docs/DESIGN_SYSTEM_APP.md §14.69 | docs/MANUAL_PLAN.md §10.48 */
 /** @verifies docs/BACKLOG.md#O4-3 | docs/BACKLOG.md#O4-4 | docs/COMBAT.md §§12–13 | docs/SCHEMA.md §089 | docs/DAT.md §§14.34–14.35 | docs/DESIGN_SYSTEM_APP.md §§14.58–14.59 | docs/MANUAL_PLAN.md §§10.35–10.36 */
 /** @verifies docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/MANUAL_PLAN.md §2/§6 | docs/DESIGN_SYSTEM_APP.md §5/§6/§14 */
 /** @verifies docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
@@ -21,7 +22,7 @@ import { ContactManifest, TargetPanel } from './TargetPanel';
 import { deploymentReason, freightReason } from './VehicleCommands';
 import {rosters,shownRows,historicalShots} from './fleet/formation';
 import { copy, format, unitNames, english } from './copy';
-import { commandLock, contactLocks, cycleGroup, firingBand, scopeGroups, strikeCandidates } from './tactics';
+import { raidChoice, commandLock, contactLocks, cycleGroup, firingBand, scopeGroups, strikeCandidates } from './tactics';
 import { mergeReports } from './useDefense';
 
 const noop = () => undefined;
@@ -255,3 +256,12 @@ describe('Defense · reports', () => {
     expect(panel).toContain('Omega');
   });
 });
+
+it('requires a new choice after loss of a precision target',()=>{
+ const target={...site,id:'world',name:'Zeta',ownerName:'Guest',raidLock:null,occupyLock:null}
+ const a={id:'a',key:'depot' as const,level:2}, b={...a,id:'b'}
+ expect(raidChoice({...target,buildings:[a,b]},'b')).toEqual({chosen:b,lost:false})
+ expect(raidChoice({...target,buildings:[a]},'b')).toEqual({chosen:undefined,lost:true})
+ expect(raidChoice(target,'b').lost).toBe(true)
+ expect(raidChoice(target,'').lost).toBe(false)
+})

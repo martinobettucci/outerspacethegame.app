@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O4-10 | docs/COMBAT.md §21 | docs/DAT.md §14.48 | docs/DESIGN_SYSTEM_APP.md §14.69 | docs/MANUAL_PLAN.md §10.48 */
+/** @spec docs/BACKLOG.md#O4-9 | docs/FLEET_INSTRUCTIONS.md §10 | docs/COMBAT.md §20 | docs/DAT.md §14.47 | docs/DESIGN_SYSTEM_APP.md §14.68 | docs/MANUAL_PLAN.md §10.47 */
 /** @spec docs/BACKLOG.md#O2-34 | docs/COMBAT.md §19 | docs/FLIGHT.md §26 | docs/DAT.md §14.42 | docs/MANUAL_PLAN.md §10.42 */
 /** @spec docs/BACKLOG.md#O4-7 | docs/BACKLOG.md#O4-8 | docs/COMBAT.md §18 | docs/SCHEMA.md §094 | docs/DAT.md §14.41 | docs/DESIGN_SYSTEM_APP.md §14.64 | docs/MANUAL_PLAN.md §10.41 */
 /** @spec docs/BACKLOG.md#O4-6 | docs/COMBAT.md §16 | docs/SCHEMA.md §093 | docs/DAT.md §14.39 | docs/DESIGN_SYSTEM_APP.md §14.63 | docs/MANUAL_PLAN.md §10.40 */
@@ -134,6 +136,17 @@ export function FleetCommands() {
   const actions = doctrineText(fr);
   return (
     <>
+      <h3>{fr ? 'Engager une formation' : 'Committing a formation'}</h3>
+      <p>
+        {fr
+          ? 'Dans Défense, choisissez un de vos vaisseaux et la cible. « Groupe local » permet de lancer le tireur seul ou de choisir ses équipiers. Sélectionnez le nom de la formation pour engager tous ses combattants. Le panneau distingue les tireurs des soutiens qui restent en retrait. Un seul chasseur indisponible bloque cet ordre. Pour un raid, chacun doit survoler le même monde. Si le bâtiment choisi disparaît, désignez une nouvelle cible ou choisissez explicitement de renoncer au tir précis.'
+          : 'In Defense, select a ship and a target. Use Local group to send one gunship or pick its companions. Select the formation by name to commit all its fighting ships. Check the shooters and the support ships staying back. One unavailable fighter blocks the order. For a raid, all of the fighters must be over the same world. If your chosen building disappears, pick a new objective or explicitly clear the precision target.'}
+      </p>
+      <p>
+        {fr
+          ? 'Si l’un de vos vaisseaux est attaqué, les combattants de sa formation présents à ses côtés peuvent le défendre. Il faut pouvoir riposter et atteindre l’agresseur. Les consignes de retenue restent prioritaires. En duel, sélectionnez un participant puis « Replier » suivi du nom de la formation. Vérifiez qui peut partir, qui est immobilisé et qui se replie déjà. Chacun doit encore rompre le contact. Un moteur touché peut retarder la fuite. Le repli individuel reste possible.'
+          : 'When one ship comes under attack, fighters in its formation at that location can defend it. They need permission to retaliate and a target in range. Hold fire still applies. In a duel, select a participant and choose Withdraw followed by its formation name. Check who can leave, who is immobilized and who is already leaving. Each ship still has to break contact. Engine hits can delay escape. You can also withdraw one ship at a time.'}
+      </p>
       <h3>{fr ? 'Suivre un combat et donner un ordre' : 'Watching a battle and giving orders'}</h3>
       <p>
         {fr

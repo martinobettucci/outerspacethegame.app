@@ -1,63 +1,18 @@
+/** @spec docs/BACKLOG.md#O4-9 | docs/FLEET_INSTRUCTIONS.md §10 | docs/COMBAT.md §20 | docs/DAT.md §14.47 | docs/DESIGN_SYSTEM_APP.md §14.68 | docs/MANUAL_PLAN.md §10.47 */
 /** @spec docs/BACKLOG.md#O2-34 | docs/COMBAT.md §19 | docs/FLIGHT.md §26 | docs/DAT.md §14.42 | docs/MANUAL_PLAN.md §10.42 */
 /** @spec docs/BACKLOG.md#O4-7 | docs/BACKLOG.md#O4-8 | docs/COMBAT.md §18 | docs/SCHEMA.md §094 | docs/DAT.md §14.41 | docs/DESIGN_SYSTEM_APP.md §14.64 | docs/MANUAL_PLAN.md §10.41 */
 /** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
 /** @spec docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
 import type pg from 'pg';
-import type {
-  CommandFleet,
-  DraftFleet,
-  ExpeditionWing,
-  FleetDesk,
-  FleetRevision,
-  SortieLog,
-} from '@atg/shared';
+import type { CommandFleet, DraftFleet, FleetDesk, FleetRevision, SortieLog } from '@atg/shared';
 import { notices } from '../messages/catalogue.js';
 import { combatBoard } from './combatIntel.js';
 import { combatMs, combatTransaction, type CombatReader } from './combatRules.js';
 import { threatHistory } from './fleetRadar.js';
 import { CommandError } from './planets.js';
 
-export async function fleetRegister(
-  c: CombatReader,
-  player: string,
-  only?: string,
-): Promise<CommandFleet[]> {
-  const { rows } = await c.query<CommandFleet>(
-    `SELECT f.id,f.name,f.revision,array_agg(m.ship_id ORDER BY m.priority) AS members
-   FROM fleet_formations f JOIN fleet_members m ON f.id=m.formation_id
-   JOIN ships s ON s.id=m.ship_id AND s.owner_id=f.owner_id
-   WHERE f.owner_id=$1 AND ($2::uuid IS NULL OR f.id=$2) GROUP BY f.id ORDER BY f.name,f.id`,
-    [player, only ?? null],
-  );
-  return rows;
-}
-export async function formationMembers(
-  c: CombatReader,
-  player: string,
-  wing: ExpeditionWing,
-): Promise<CommandFleet> {
-  if ('solo' in wing) {
-    const { rows } = await c.query(
-      `SELECT s.id,s.name FROM ships s LEFT JOIN fleet_members m ON s.id=m.ship_id
-    WHERE s.id=$1 AND s.owner_id=$2 AND m.ship_id IS NULL AND s.follow_ship_id IS NULL`,
-      [wing.solo, player],
-    );
-    if (!rows.length) throw new CommandError('not_found', notices.fleetMissing);
-    return { id: rows[0].id, name: rows[0].name, revision: 0, members: [rows[0].id] };
-  }
-  const [group] = await fleetRegister(c, player, wing.group.id);
-  if (!group || group.revision !== wing.group.revision)
-    throw new CommandError('not_available', notices.fleetChanged);
-  return group;
-}
-
-export async function lockGroup(c: pg.PoolClient, player: string, current: FleetRevision) {
-  const { rowCount } = await c.query(
-    'SELECT id FROM fleet_formations WHERE id=$1 AND owner_id=$2 AND revision=$3 FOR UPDATE',
-    [current.id, player, current.revision],
-  );
-  if (!rowCount) throw new CommandError('not_available', notices.fleetChanged);
-}
+import { formationMembers, lockGroup } from './fleetRoster.js';
+export { formationMembers, lockGroup, fleetRegister } from './fleetRoster.js';
 
 /** The order of member IDs is the succession list. Ship locks precede
  * group locks, including on a transfer and on a split during a paid leg. */
@@ -147,9 +102,9 @@ export async function missionLog(
   }));
 }
 export async function fleetDesk(c: CombatReader, player: string, now = Date.now()): Promise<FleetDesk> {
-  const { battles, contacts } = await combatBoard(c, player, now);
+  const { wings = [], battles, contacts } = await combatBoard(c, player, now);
   return {
-    wings: await fleetRegister(c, player),
+    wings,
     battles: battles ?? [],
     // Never use the strategic contact DTO as an expedition wire format.
     contacts: contacts.flatMap(({ id, name, ownerName, protected: safe, hostile }) =>

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-9 | docs/FLEET_INSTRUCTIONS.md §10 | docs/COMBAT.md §20 | docs/DAT.md §14.47 | docs/DESIGN_SYSTEM_APP.md §14.68 | docs/MANUAL_PLAN.md §10.47 */
 /** @spec docs/BACKLOG.md#O2-34 | docs/COMBAT.md §19 | docs/FLIGHT.md §26 | docs/DAT.md §14.42 | docs/MANUAL_PLAN.md §10.42 */
 /** @spec docs/BACKLOG.md#O4-6 | docs/COMBAT.md §16 | docs/SCHEMA.md §093 | docs/DAT.md §14.39 | docs/DESIGN_SYSTEM_APP.md §14.63 | docs/MANUAL_PLAN.md §10.40 */
 /** @spec docs/BACKLOG.md#O2-33 | docs/FLIGHT.md §25 | docs/COMBAT.md §§14–15 | docs/SCHEMA.md §092 | docs/DAT.md §14.38 | docs/DESIGN_SYSTEM_APP.md §14.62 | docs/MANUAL_PLAN.md §10.39 */
@@ -135,5 +136,55 @@ export function withinFlightReview(plan: DeparturePlan, approved: DeparturePlan)
         r.loaded <= prior.loaded + 1e-8
       );
     })
+  );
+}
+
+type Serial = { id: string; category: string };
+export type StrikeDetail = { firing: string[]; support: string[]; missing: string[] };
+export function strikeDetail(roster: readonly Serial[], fleet: CommandFleet): StrikeDetail {
+  const ships = new Map(roster.map((s) => [s.id, s]));
+  const detail: StrikeDetail = { firing: [], support: [], missing: [] };
+  for (const id of fleet.members) {
+    const ship = ships.get(id);
+    if (!ship) detail.missing.push(id);
+    else if (ship.category === 'combat') detail.firing.push(id);
+    else detail.support.push(id);
+  }
+  return detail;
+}
+
+export type DisengagePlan = { eligible: string[]; locked: string[]; leaving: string[] };
+export type DisengageStatus = {
+  id: string;
+  engaged?: string | null;
+  mobile: boolean;
+  retreating: boolean;
+};
+/** Only the local part of this formation receives this request. A split
+ * fleet may still have members far away or involved in another fight. */
+export function withdrawalPlan(
+  ships: readonly DisengageStatus[],
+  fleet: CommandFleet,
+  battle: string,
+): DisengagePlan {
+  const found = new Map(ships.map((s) => [s.id, s]));
+  const plan: DisengagePlan = { eligible: [], locked: [], leaving: [] };
+  for (const id of fleet.members) {
+    const member = found.get(id);
+    if (!member || member.engaged !== battle) continue;
+    if (member.retreating) plan.leaving.push(id);
+    else if (!member.mobile) plan.locked.push(id);
+    else plan.eligible.push(id);
+  }
+  return plan;
+}
+
+export function sameWingSelection(wanted: readonly string[], submitted: readonly string[]) {
+  const ids = new Set(submitted);
+  return (
+    wanted.length > 0 &&
+    ids.size === wanted.length &&
+    submitted.length === wanted.length &&
+    wanted.every((id) => ids.has(id))
   );
 }

@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O4-10 | docs/COMBAT.md §21 | docs/DAT.md §14.48 | docs/DESIGN_SYSTEM_APP.md §14.69 | docs/MANUAL_PLAN.md §10.48 */
+/** @spec docs/BACKLOG.md#O4-9 | docs/FLEET_INSTRUCTIONS.md §10 | docs/COMBAT.md §20 | docs/DAT.md §14.47 | docs/DESIGN_SYSTEM_APP.md §14.68 | docs/MANUAL_PLAN.md §10.47 */
 /** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
 /** @spec docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
 /** @spec docs/BACKLOG.md#O2-33 | docs/FLIGHT.md §25 | docs/COMBAT.md §§14–15 | docs/SCHEMA.md §092 | docs/DAT.md §14.38 | docs/DESIGN_SYSTEM_APP.md §14.62 | docs/MANUAL_PLAN.md §10.39 */
@@ -9,6 +11,7 @@ import { useAppState } from '../state'
 import {useLanguage} from '../i18n/session'
 import { stamp } from '../watch/expeditionReadings'
 import {ShieldAlert} from 'lucide-react'
+import {useStrikeWing} from './WingCommands'
 import { useState } from 'react';
 import { Crosshair, Globe2, Info, Orbit, Radar, Shield, Swords, Target } from 'lucide-react';
 import {
@@ -20,7 +23,7 @@ import { useCombatText } from './copy';
 
 import { HullArt, Inactive, Meter, Readout, State, UnitArt, UnitName } from './Instruments';
 import { GearLabel, gearKeys } from './Refit';
-import { commandLock, contactLocks, strikeCandidates } from './tactics';
+import { commandLock, contactLocks, strikeCandidates, raidChoice } from './tactics';
 import type { Controls } from './useDefense';
 
 export function ContactManifest({ contact }: { contact: ShipContact }) {
@@ -86,13 +89,20 @@ function Group({ lead, others, included, setIncluded }: {
   </details>;
 }
 
-function useGroup(fleet: CombatShip[], ship: CombatShip, target: RaidWorld | ShipContact) {
+function useGroup(board: CombatBoard, ship: CombatShip, target: RaidWorld | ShipContact, reason?:string|null) {
+  const fleet=board.ships;
+  const wing=useStrikeWing(board,ship,target);
   const [included, setIncluded] = useState(new Set<string>());
   const others = strikeCandidates(fleet, ship, target);
   const ships = [ship, ...others.filter((s) => included.has(s.id))];
   return {
-    shipIds: ships.map((s) => s.id), names: ships.map((s) => s.name).join(', '),
-    menu: <Group lead={ship} others={others} included={included} setIncluded={setIncluded} />,
+    shipIds: wing?.selected ? wing.shipIds : ships.map((s) => s.id),
+    names: wing?.selected ? wing.names : ships.map((s) => s.name).join(', '),
+    group:wing?.selected,
+    blocked:wing?.selected?wing.unavailable:!!reason,
+    menu:<>{wing?.menu}{!wing?.selected&&(!reason
+      ? <Group lead={ship} others={others} included={included} setIncluded={setIncluded} />
+      : <Inactive reason={reason}/>)}</>,
   };
 }
 
@@ -101,14 +111,14 @@ function EngageContact({ board, ship, contact, controls }: {
 }) {
   const {copy, format}=useCombatText();
   const { fire, board: lock } = contactLocks(ship, contact,{copy,format});
-  const { shipIds, names, menu } = useGroup(board.ships, ship, contact);
+  const { shipIds, names, menu, group, blocked } = useGroup(board, ship, contact, fire);
   const target = contact.name + ' · ' + contact.ownerName;
   return <div className="def-stack">
-    {!fire && menu}
+    {menu}
     <div className="def-actions">
-      <button type="button" className="def-btn def-danger" disabled={controls.busy || !!fire}
+      <button type="button" className="def-btn def-danger" disabled={controls.busy || blocked}
         onClick={() => controls.confirm({ heading: copy.engage, target: names + ' → ' + target,
-          detail: copy.attackCost + ' ' + format.pulse(board.timeScale), order: { action: 'attack', shipIds, targetId: contact.id } })}>
+          detail: copy.attackCost + ' ' + format.pulse(board.timeScale), order: { action: 'attack', shipIds, ...(group && {group}), targetId: contact.id } })}>
         <Crosshair size={17} aria-hidden />{copy.engage}
       </button>
       <button type="button" className="def-btn" disabled={controls.busy || !!lock}
@@ -118,7 +128,6 @@ function EngageContact({ board, ship, contact, controls }: {
         <Orbit size={17} aria-hidden />{copy.board}
       </button>
     </div>
-    <Inactive reason={fire} />
     {!fire && <Inactive reason={lock} />}
   </div>;
 }
@@ -128,9 +137,10 @@ function SiegeOrders({ planet, board, ship, controls }: {
 }) {
   const {copy, format}=useCombatText();
   const [focus, setFocus] = useState('');
-  const chosen = planet.buildings?.find((b) => b.id === focus);
-  const { shipIds, names, menu } = useGroup(board.ships, ship, planet);
+  const {chosen,lost}=raidChoice(planet,focus);
+  const fr=useLanguage()==='fr';
   const reason = commandLock(ship,{copy,format}) ?? planet.raidLock;
+  const { shipIds, names, menu, group, blocked } = useGroup(board,ship,planet,reason);
   const lock = reason ?? planet.occupyLock ?? (ship.size !== 'm' ? copy.mediumOnly
     : !board.militaryAuthority ? copy.authority : null);
   const target = planet.name + ' · ' + planet.ownerName;
@@ -142,24 +152,25 @@ function SiegeOrders({ planet, board, ship, controls }: {
     <div className="def-card">
       <h3 className="def-kicker"><Target size={17} aria-hidden />{copy.raid}</h3>
       <p className="def-hint">{copy.surfaceRule}</p>
-      {!!planet.buildings?.length && <label className="def-field">
+      {(!!planet.buildings?.length||lost) && <label className="def-field">
         {copy.selectBuilding}
-        <select value={chosen?.id ?? ''} onChange={(e) => setFocus(e.target.value)}>
+        <select value={focus} onChange={(e) => setFocus(e.target.value)}>
+          {lost&&<option disabled value={focus}>{fr?'Cible perdue':'Target lost'}</option>}
           <option value="">{copy.noBuildingFocus}</option>
-          {planet.buildings.map((b, n) => <option value={b.id} key={b.id}>
+          {planet.buildings?.map((b, n) => <option value={b.id} key={b.id}>
             {format.ordinal(n + 1)} · {format.grade(format.titleCase(b.key), b.level)}
           </option>)}
         </select>
       </label>}
-      {!reason && menu}
-      <button type="button" className="def-btn def-danger" disabled={!!reason || controls.busy}
+      {lost&&<Inactive reason={fr?'La cible a disparu. Confirmez un nouveau choix.':'Target lost. Choose an objective again.'}/>}
+      {menu}
+      <button type="button" className="def-btn def-danger" disabled={lost || blocked || controls.busy}
         onClick={() => controls.confirm({ heading: copy.raid, target: names + ' → ' + target
           + (chosen ? ' · ' + format.grade(format.titleCase(chosen.key),chosen.level) : ''),
           detail: copy.raidCost + ' ' + copy.startsWar + ' ' + format.pulse(board.timeScale),
-          order: { action: 'raid', shipIds, bodyId: planet.id, ...(chosen && { buildingId: chosen.id }) } })}>
+          order: { action: 'raid', shipIds, ...(group && {group}), bodyId: planet.id, ...(chosen && { buildingId: chosen.id }) } })}>
         <Crosshair size={17} aria-hidden />{copy.raid}
       </button>
-      <Inactive reason={reason} />
     </div>
     <div className="def-card">
       <h3 className="def-kicker"><Globe2 size={17} aria-hidden />{copy.occupy}</h3>

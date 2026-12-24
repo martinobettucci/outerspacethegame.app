@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-9 | docs/FLEET_INSTRUCTIONS.md §10 | docs/COMBAT.md §20 | docs/DAT.md §14.47 | docs/DESIGN_SYSTEM_APP.md §14.68 | docs/MANUAL_PLAN.md §10.47 */
 /** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
 /** @spec docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
 /** @spec docs/BACKLOG.md#O2-33 | docs/FLIGHT.md §25 | docs/COMBAT.md §§14–15 | docs/SCHEMA.md §092 | docs/DAT.md §14.38 | docs/DESIGN_SYSTEM_APP.md §14.62 | docs/MANUAL_PLAN.md §10.39 */
@@ -46,9 +47,9 @@ const orderSchema: z.ZodType<CombatOrder> = z.discriminatedUnion('action', [
   z.object({ action: z.literal('policy'), shipId: id, posture: z.enum(COMBAT_POSTURES), priority,
     retaliate: z.boolean(), evade: z.boolean(),tactic:z.enum(FLEET_TACTICS).optional() }).strict(),
   z.object({action:z.literal('tactic'),shipId:id,engagementId:id,round:z.number().int().min(1).max(2147483647),tactic:z.enum(FLEET_TACTICS),targetId:id.optional(),remember:z.boolean().optional()}).strict(),
-  z.object({ action: z.literal('attack'), shipIds, targetId: id }).strict(),
-  z.object({ action: z.literal('raid'), shipIds, bodyId: id, buildingId: id.optional() }).strict(),
-  z.object({ action: z.literal('retreat'), shipId: id }).strict(),
+  z.object({ action: z.literal('attack'), shipIds, targetId: id,group:group.optional() }).strict(),
+  z.object({ action: z.literal('raid'), shipIds, bodyId: id, buildingId: id.optional(),group:group.optional() }).strict(),
+  z.object({ action: z.literal('retreat'), shipId:id,formation:group.extend({engagementId:id,members:shipIds}).strict().optional() }).strict(),
   z.object({ action: z.literal('board'), shipId: id, targetId: id }).strict(),
   z.object({ action: z.literal('occupy'), shipId: id, bodyId: id }).strict(),
   z.object({ action: z.literal('cancel'), operationId: id }).strict(),

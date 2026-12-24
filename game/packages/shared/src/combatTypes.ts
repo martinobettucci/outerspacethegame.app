@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O4-10 | docs/COMBAT.md §21 | docs/DAT.md §14.48 | docs/DESIGN_SYSTEM_APP.md §14.69 | docs/MANUAL_PLAN.md §10.48 */
+/** @spec docs/BACKLOG.md#O4-9 | docs/FLEET_INSTRUCTIONS.md §10 | docs/COMBAT.md §20 | docs/DAT.md §14.47 | docs/DESIGN_SYSTEM_APP.md §14.68 | docs/MANUAL_PLAN.md §10.47 */
 /** @spec docs/BACKLOG.md#O4-7 | docs/BACKLOG.md#O4-8 | docs/COMBAT.md §18 | docs/SCHEMA.md §094 | docs/DAT.md §14.41 | docs/DESIGN_SYSTEM_APP.md §14.64 | docs/MANUAL_PLAN.md §10.41 */
 /** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
 /** @spec docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
@@ -6,7 +8,8 @@
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/DESIGN_GUIDE.md §6/§9/§10 | docs/MANUAL_PLAN.md §6 */
 import type { Armament, CombatHit, CombatHull, CombatMode, CombatPosture, CombatPriority, CombatSide, GroundPosture } from './combat.js';
 import type { BuildingKey } from './buildings.js';
-import type { TechNodeKey } from './techtree.js';
+import type {CommandFleet,FleetRevision} from './expeditions.js';
+ import type { TechNodeKey } from './techtree.js';
 import type { InstalledUpgrades } from './items.js';
 import type { UnitKey } from './units.js';
 import type { HullSize, NpcRole, Vec2, VehicleSize } from './types.js';
@@ -111,6 +114,7 @@ export interface CombatShip extends HullIdentity, CombatPolicy {
     round: number;
     joined: number;
     nextAt: number;
+    mobile?:boolean;
     retreating: boolean;
     target: string;
   };
@@ -152,6 +156,8 @@ export interface CombatBoard {
   receivedToday: number;
   militaryAuthority: boolean;
   ships: CombatShip[];
+  wings?:CommandFleet[];
+  wingSupport?:Array<{id:string;name:string;category:'personal'}>;
   contacts: ShipContact[];
   worlds: DefenseWorld[];
   targets: RaidWorld[];
@@ -242,9 +248,9 @@ export interface CombatReport {
 export type CombatOrder =
   | ({ action: 'policy'; shipId: string; tactic?:FleetTactic } & CombatPolicy)
   | { action:'tactic'; shipId:string; engagementId:string; round:number; tactic:FleetTactic; targetId?:string; remember?:boolean }
-  | { action: 'attack'; shipIds: string[]; targetId: string }
-  | { action: 'raid'; shipIds: string[]; bodyId: string; buildingId?: string }
-  | { action: 'retreat'; shipId: string }
+  | { action: 'attack';shipIds:string[];targetId:string;group?:FleetRevision }
+  | { action: 'raid';shipIds:string[];bodyId:string;buildingId?:string;group?:FleetRevision }
+  | { action:'retreat';shipId:string;formation?:FleetRevision&{engagementId:string;members:string[]} }
   | { action: 'board'; shipId: string; targetId: string }
   | { action: 'occupy'; shipId: string; bodyId: string }
   | { action: 'cancel'; operationId: string }

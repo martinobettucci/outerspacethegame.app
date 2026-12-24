@@ -2,6 +2,8 @@
 
 ## [Non publié]
 
+- **Défense** · Les formations nommées peuvent engager leurs tireurs ensemble et replier les coques mobiles dans un duel. Le groupe local et le repli individuel restent disponibles. La liste distingue les soutiens, les coques immobilisées et celles déjà en repli. La disparition d’un bâtiment ciblé interdit le tir jusqu’à un nouveau choix. Échap ferme les réglages avant le pupitre d’expédition.
+
 - **Son du moniteur** · La machine se déplace dans le champ stéréo avec la caméra. Le gros plan la rapproche. Quitter le moniteur restitue le paysage sonore de la colonie.
 
 - **Inspection des bâtiments** · Ouvrez le portrait d’une installation pour voir le travail de ses machines. Changez de cadrage, inclinez la caméra ou figez l’image sans arrêter la production. Échap vous ramène à vos réglages. Une photographie prend le relais si le signal est indisponible.

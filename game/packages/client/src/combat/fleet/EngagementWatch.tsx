@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-9 | docs/FLEET_INSTRUCTIONS.md §10 | docs/COMBAT.md §20 | docs/DAT.md §14.47 | docs/DESIGN_SYSTEM_APP.md §14.68 | docs/MANUAL_PLAN.md §10.47 */
 /** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
 /** @spec docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
 /** @spec docs/BACKLOG.md#O2-33 | docs/FLIGHT.md §25 | docs/COMBAT.md §§14–15 | docs/SCHEMA.md §092 | docs/DAT.md §14.38 | docs/DESIGN_SYSTEM_APP.md §14.62 | docs/MANUAL_PLAN.md §10.39 */
@@ -33,6 +34,7 @@ import { sound } from '../../audio/effects';
 import { useAppState } from '../../state';
 import { useCombatText } from '../copy';
 import { Deadline } from '../Instruments';
+import {Withdrawal} from '../WingCommands';
 import type { Controls } from '../useDefense';
 import { FleetScope } from './FleetScope';
 import { historicalShots, rosters, shownRows, type Entry } from './formation';
@@ -356,6 +358,7 @@ function Theater({
         <button type="button" className="def-btn" onClick={()=>setView({kind:'galaxy',fleet:true,formations:true,reinforce:battle.id})}>
           {t('Reinforce','Envoyer des renforts')}
         </button>
+        {vessel&&battle.mode==='duel'&&<Withdrawal board={board} ship={vessel} battle={battle.id} controls={controls}/>}
         <span>
           {summary ||
             t(
@@ -400,7 +403,7 @@ function Theater({
                   )}
           </span>
           {battle.mode==='duel' && vessel?.engagement && (
-            <button type="button" className="def-btn" disabled={controls.busy || vessel.engagement.retreating || vessel.station?.mobile===false}
+            <button type="button" className="def-btn" disabled={controls.busy || vessel.engagement.retreating || vessel.engagement.mobile===false||vessel.station?.mobile===false}
               onClick={()=>controls.send({action:'retreat',shipId:vessel.id})}>
                <SkipBack size={15} aria-hidden />{vessel.engagement.retreating ? t('Withdrawing','En repli') : t('Withdraw','Se replier')}
             </button>

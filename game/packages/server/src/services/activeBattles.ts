@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-9 | docs/FLEET_INSTRUCTIONS.md §10 | docs/COMBAT.md §20 | docs/DAT.md §14.47 | docs/DESIGN_SYSTEM_APP.md §14.68 | docs/MANUAL_PLAN.md §10.47 */
 /** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
 /** @spec docs/BACKLOG.md#O4-3 | docs/BACKLOG.md#O4-4 | docs/COMBAT.md §§12–13 | docs/SCHEMA.md §089 | docs/DAT.md §§14.34–14.35 | docs/DESIGN_SYSTEM_APP.md §§14.58–14.59 | docs/MANUAL_PLAN.md §§10.35–10.36 */
 import { fleetRotation, type CombatShip, type CombatWatch, type ShipContact } from '@atg/shared';
@@ -15,6 +16,7 @@ export async function activeBattles(
   when: number,
   ships: CombatShip[],
   contacts: ShipContact[],
+  formations: import('@atg/shared').CommandFleet[],
 ): Promise<CombatWatch[]> {
   const occupied = [...new Set(ships.flatMap((s) => (s.engagement?.id ? [s.engagement.id] : [])))];
   const { rows } = await c.query(
@@ -49,11 +51,6 @@ export async function activeBattles(
      WHERE player_id=$2 AND incident_id=active.incident AND kind IN ('round','lost') AND event_at<=$3
      ORDER BY event_at DESC,id DESC LIMIT 1) r ON true`,
     [ids, player, new Date(when)],
-  );
-  const { rows: formations } = await c.query(
-    `SELECT f.id,f.name,array_agg(m.ship_id ORDER BY m.priority) AS ships FROM fleet_formations f
-    JOIN fleet_members m ON f.id=m.formation_id WHERE f.owner_id=$1 GROUP BY f.id ORDER BY f.id`,
-    [player],
   );
   const { rows: incoming } = await c.query(
     `SELECT id,battle_id,name,due_at FROM fleet_expeditions
@@ -91,14 +88,14 @@ export async function activeBattles(
       ...(report && { last: viewReport(report) }),
     };
     watch.formations = formations.flatMap((f) => {
-      const list = (f.ships as string[]).filter((id) => watch.ships.includes(id));
+      const list = f.members.filter((id) => watch.ships.includes(id));
       return list.length
         ? [
             {
               id: f.id,
               name: f.name,
               ships: list,
-              ...(list.includes(f.ships[0]) && { leader: f.ships[0] }),
+              ...(f.members[0] && list.includes(f.members[0]) && { leader: f.members[0] }),
             },
           ]
         : [];

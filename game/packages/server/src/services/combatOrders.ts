@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O4-10 | docs/COMBAT.md §21 | docs/DAT.md §14.48 | docs/DESIGN_SYSTEM_APP.md §14.69 | docs/MANUAL_PLAN.md §10.48 */
+/** @spec docs/BACKLOG.md#O4-9 | docs/FLEET_INSTRUCTIONS.md §10 | docs/COMBAT.md §20 | docs/DAT.md §14.47 | docs/DESIGN_SYSTEM_APP.md §14.68 | docs/MANUAL_PLAN.md §10.47 */
 /** @spec docs/BACKLOG.md#O2-34 | docs/COMBAT.md §19 | docs/FLIGHT.md §26 | docs/DAT.md §14.42 | docs/MANUAL_PLAN.md §10.42 */
 /** @spec docs/BACKLOG.md#O4-6 | docs/COMBAT.md §16 | docs/SCHEMA.md §093 | docs/DAT.md §14.39 | docs/DESIGN_SYSTEM_APP.md §14.63 | docs/MANUAL_PLAN.md §10.40 */
 /** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
@@ -5,12 +7,13 @@
 /** @spec docs/BACKLOG.md#O4-3 | docs/BACKLOG.md#O4-4 | docs/COMBAT.md §§12–13 | docs/SCHEMA.md §089 | docs/DAT.md §§14.34–14.35 | docs/DESIGN_SYSTEM_APP.md §§14.58–14.59 | docs/MANUAL_PLAN.md §§10.35–10.36 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–6 | docs/SCHEMA.md §078 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/DESIGN_SYSTEM_APP.md §14.30/14.33 | docs/MANUAL_PLAN.md §10.8/10.11 */
+import {lockedStrike,requestWingRetreat} from './wingOrders.js';
 import { notices } from '../messages/catalogue.js';
 import {leaveProgramme} from './flightCustody.js';
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §2–5/§9 | docs/FLIGHT.md §14 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §7 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§5 | docs/DESIGN_GUIDE.md §6/§9.2/§10 | docs/MANUAL_PLAN.md §6 */
 import {
-  COMBAT, fleetRotation, tacticBlock, combatDistance, groundFire, type CombatMode, type CombatOrder, type CombatSide,
+  COMBAT, type FleetRevision, fleetRotation, tacticBlock, combatDistance, groundFire, type CombatMode, type CombatOrder, type CombatSide,
 } from '@atg/shared';
 import type pg from 'pg';
 import { enqueue } from '../sim/events.js';
@@ -86,10 +89,11 @@ export async function join(
 }
 
 async function attackGroup(
-  c: pg.PoolClient, playerId: string, shipIds: string[], nowMs: number, targetId?: string,
+  c: pg.PoolClient, playerId: string, shipIds: string[], nowMs: number, targetId?: string, group?:FleetRevision,
 ) {
   const ids = [...new Set(shipIds)];
-  const rows = await hullRows(c, 's.id=ANY($1::uuid[])', [targetId ? [...ids, targetId] : ids], true);
+  const rows = group ? await lockedStrike(c,playerId,group,shipIds,targetId)
+    : await hullRows(c, 's.id=ANY($1::uuid[])', [targetId ? [...ids, targetId] : ids], true);
   const ships = await fighters(c, rows, nowMs);
   const team = ships.filter((s) => ids.includes(s.id) && s.row.owner_id === playerId);
   if (!ids.length || team.length !== ids.length) {
@@ -112,16 +116,19 @@ async function observers(
     `s.hull_category='combat' AND s.status IN ('idle','hovering') AND s.owner_id IS NOT NULL
        AND s.combat_retaliate AND s.combat_posture <> 'hold' AND part.ship_id IS NULL
        AND (s.follow_ship_id IS NOT NULL OR (s.x-$1)^2+(s.y-$2)^2 <= $3::float8^2)
-       AND (s.combat_posture='escort' OR (s.owner_id=$4 AND s.hover_body_id=$5))`,
-    [focus.position.x, focus.position.y, bound, engagement.defender_id, engagement.body_id], true,
+       AND (s.combat_posture='escort' OR (s.owner_id=$4 AND s.hover_body_id=$5) OR (s.owner_id=$7 AND EXISTS (
+         SELECT 1 FROM fleet_members self JOIN fleet_members victim USING(formation_id)
+         WHERE self.ship_id=s.id AND victim.ship_id=$6::uuid)))`,
+    [focus.position.x, focus.position.y, bound, engagement.defender_id, engagement.body_id, target?.id ?? null, target?.row.owner_id ?? null], true,
   );
   const owners = new Set<string>();
   for (const escort of await fighters(c, rows, nowMs)) {
+    if (target && escort.row.combat_posture!=='escort' && combatDistance(escort.position,target.position)>1e-8) continue;
     const threat = team.find((s) => inReach(escort, s.position));
     const inFormation=escort.row.status==='hovering' && escort.row.leader?.status==='transit'
       && escort.row.combat_posture==='escort' && escort.stats.canFire && escort.hp>0;
     if (!threat || !(readyForOrder(escort)||inFormation) || escort.row.owner_id === engagement.initiator_id) continue;
-    const allied = escort.row.owner_id === engagement.defender_id ||
+    const allied = escort.row.owner_id === engagement.defender_id || escort.row.owner_id===target?.row.owner_id ||
       (target ? await isPlayerAlly(c, target.row.owner_id, escort.row.owner_id)
         : await isPlanetAlly(c, engagement.body_id, escort.row.owner_id));
     if (!allied || (escort.protected && escort.row.owner_id !== engagement.defender_id)) continue;
@@ -142,11 +149,22 @@ export async function identifies(
  * command. Repeating the order can retarget but cannot reset a clock. */
 export async function engageShip(
   c: pg.PoolClient, playerId: string, shipIds: string[], targetId: string, nowMs: number,
-  automatic = false,
+  automatic = false, group?:FleetRevision,
 ) {
   const ownerId = await visibleShipOwner(c, playerId, targetId, nowMs);
   if (!ownerId) throw new CommandError('not_found', notices.noVisibleHostileContact);
-  const { team, target } = await attackGroup(c, playerId, shipIds, nowMs, targetId);
+  // Acquire the battle before hulls for both manual and named commands.
+  // A concurrent first shot can have created a duel while we waited on
+  // a hull. Reject that changed picture without inverting the lock order.
+  const prior = await c.query(`SELECT e.* FROM combat_engagements e JOIN combat_participants p ON p.engagement_id=e.id
+    WHERE p.ship_id=$1 FOR UPDATE OF e`,[targetId]);
+  const { team, target } = await attackGroup(c, playerId, shipIds, nowMs, targetId, group);
+  const latest = await c.query('SELECT engagement_id FROM combat_participants WHERE ship_id=$1',[targetId]);
+  const observed=prior.rows[0]?.id??null;
+  if((latest.rows[0]?.engagement_id??null)!==observed||(target?.row.engagement_id??null)!==observed){
+    if(automatic)return;
+    throw new CommandError('not_available',notices.contactMoved);
+  }
   if (!target || target.row.owner_id !== ownerId || !exposed(target.row)) {
     throw new CommandError('not_found', notices.contactMoved);
   }
@@ -162,10 +180,7 @@ export async function engageShip(
   }
   let engagement;
   if (target.row.engagement_id) {
-    const { rows } = await c.query(
-      'SELECT * FROM combat_engagements WHERE id=$1 FOR UPDATE', [target.row.engagement_id],
-    );
-    engagement = rows[0];
+    engagement = prior.rows[0];
     if (!engagement || engagement.mode !== 'duel' || target.row.side !== 'defense'
         || (engagement.initiator_id !== playerId && !(await isPlayerAlly(c, engagement.initiator_id, playerId)))) {
       throw new CommandError('not_available', notices.shipAnotherBattle);
@@ -213,7 +228,7 @@ async function groundCombat(
 }
 
 export async function raidWorld(
-  c: pg.PoolClient, playerId: string, shipIds: string[], bodyId: string, nowMs: number, buildingId?: string,
+  c: pg.PoolClient, playerId: string, shipIds: string[], bodyId: string, nowMs: number, buildingId?: string, group?:FleetRevision,
 ) {
   const { rows } = await c.query(
     `SELECT b.id,b.x,b.y,b.owner_id,b.name FROM bodies b
@@ -223,7 +238,7 @@ export async function raidWorld(
   );
   const world = rows[0];
   if (!world) throw new CommandError('not_found', notices.hoverOverForeignColonyIssue);
-  const { team } = await attackGroup(c, playerId, shipIds, nowMs);
+  const { team } = await attackGroup(c, playerId, shipIds, nowMs, undefined, group);
   if (team.some((s) => s.row.status !== 'hovering' || s.row.hover_body_id !== bodyId || !inReach(s, world))) {
     throw new CommandError('not_available', notices.wholeStrikeGroupHoverOver);
   }
@@ -371,9 +386,11 @@ export async function combatCommand(
         await changePolicy(c, playerId, order, nowMs);
         return leaveProgramme(c, order.shipId);
       case 'tactic': return issueTurn(c,playerId,order,nowMs);
-      case 'attack': return engageShip(c, playerId, order.shipIds, order.targetId, nowMs);
-      case 'raid': return raidWorld(c, playerId, order.shipIds, order.bodyId, nowMs, order.buildingId);
-      case 'retreat': return retreat(c, playerId, order.shipId, nowMs);
+      case 'attack': return engageShip(c, playerId, order.shipIds, order.targetId, nowMs, false, order.group);
+      case 'raid': return raidWorld(c, playerId, order.shipIds, order.bodyId, nowMs, order.buildingId, order.group);
+      case 'retreat': return order.formation
+        ? requestWingRetreat(c,playerId,order.shipId,order.formation,nowMs)
+        : retreat(c, playerId, order.shipId, nowMs);
       case 'unit_build': return orderUnit(c, playerId, order.bodyId, order.districtId, order.key, order.level, nowMs);
       case 'unit_change': return changeUnit(c, playerId, order.bodyId, order.unitId, order.direction, nowMs);
       case 'unit_policy': return groundPolicy(c, playerId, order.bodyId, order.unitId, order.posture, order.priority, nowMs);

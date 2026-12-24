@@ -1,7 +1,15 @@
+/** @verifies docs/BACKLOG.md#O4-9 | docs/FLEET_INSTRUCTIONS.md §10 | docs/COMBAT.md §20 | docs/DAT.md §14.47 | docs/DESIGN_SYSTEM_APP.md §14.68 | docs/MANUAL_PLAN.md §10.47 */
 /** @verifies docs/BACKLOG.md#O2-34 | docs/COMBAT.md §19 | docs/FLIGHT.md §26 | docs/DAT.md §14.42 | docs/MANUAL_PLAN.md §10.42 */
 /** @verifies docs/BACKLOG.md#O4-6 | docs/COMBAT.md §16 | docs/SCHEMA.md §093 | docs/DAT.md §14.39 | docs/DESIGN_SYSTEM_APP.md §14.63 | docs/MANUAL_PLAN.md §10.40 */
 import { describe, expect, it } from 'vitest';
-import { entryWindow, withinFlightReview, type DeparturePlan } from './expeditions.js';
+import {
+  strikeDetail,
+  withdrawalPlan,
+  sameWingSelection,
+  entryWindow,
+  withinFlightReview,
+  type DeparturePlan,
+} from './expeditions.js';
 describe('Forecast while reviewing a relief order', () => {
   const first = Date.UTC(2026, 11, 24, 17, 15);
   const plan = { firstShot: first, firstRound: 3, intervalMs: 60000, delayMs: 18000 };
@@ -91,5 +99,34 @@ describe('Release within the limits reviewed by the captain', () => {
         false,
       );
     }
+  });
+});
+
+describe('One operational roster per order', () => {
+  const fleet = { id: 'w', name: 'Dawn', revision: 2, members: ['a', 'b', 'c', 'd', 'e'] };
+  it('keeps the flagship and missing ships distinct from the fighting list, in priority order', () => {
+    const roster = ['c', 'z', 'a', 'b'].map((id) => ({ id, category: id === 'a' ? 'cargo' : 'combat' }));
+    expect(strikeDetail(roster, fleet)).toEqual({
+      firing: ['b', 'c'],
+      support: ['a'],
+      missing: ['d', 'e'],
+    });
+    expect(sameWingSelection(['b', 'c'], ['c', 'b'])).toBe(true);
+    for (const ships of [[], ['b'], ['b', 'b'], ['b', 'c', 'c'], ['b', 'd']])
+      expect(sameWingSelection(['b', 'c'], ships)).toBe(false);
+    expect(sameWingSelection([], [])).toBe(false);
+  });
+  it('keeps the named duel separate from unengaged, foreign and already retreating ships', () => {
+    const ships = ['a', 'b', 'c', 'd', 'e', 'f'].map((id) => ({
+      id,
+      engaged: id === 'e' ? null : id === 'd' ? 'west' : 'east',
+      mobile: id !== 'a' && id !== 'b',
+      retreating: id === 'b',
+    }));
+    expect(withdrawalPlan(ships, fleet, 'east')).toEqual({
+      eligible: ['c'],
+      locked: ['a'],
+      leaving: ['b'],
+    });
   });
 });
