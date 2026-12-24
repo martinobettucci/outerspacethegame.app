@@ -94,6 +94,8 @@ export interface StargateView {
   restricted?: boolean;
   admitted?: boolean;
   stakeholder?: boolean;
+  /** Endpoint destroyed by a nova. The gate then exits into open space. */
+  lostBodyId?: string | null;
   id: string;
   aBodyId: string;
   bBodyId: string;

@@ -9,8 +9,8 @@
  * DEUX endpoints possédés), activation par événement, traversée
  * instantanée (sortie dispersée ≤ 15 pc, capacité 1/tick/direction),
  * péage HARD depuis la soute des non-propriétaires (encaissé au stock du
- * monde d'entrée, propriétaire exempt), mort du gate avec un endpoint
- * annihilé (supernova). Refus §10 directs.
+ * monde d'entrée, propriétaire exempt), perte d'une extrémité par
+ * supernova. Refus §10 directs.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type pg from 'pg';
@@ -263,34 +263,145 @@ describe('traversée : instantanée, dispersée, capacité, péage hard', () => 
   });
 });
 
-describe('le gate meurt avec un endpoint (canon)', () => {
-  it('supernova annihilant le second monde : gate supprimé', async () => {
-    // Étoile S de fixture À 1 pc du second monde, stock nul → Starfall.
-    const { rows: st } = await pool.query<{ id: string }>(
+/** @verifies docs/BACKLOG.md#O2-24 | docs/GAME_BOOK.md §6 | docs/DESIGN_GUIDE.md §9.3 | docs/FLIGHT.md §16 */
+describe('a gate whose far world is lost', () => {
+  const scopes = { baseSkyPc: 60, telescopePcPerLevel: 200, probePc: 60, shipPc: 60 };
+  let lostGate = '';
+  let frame = '';
+
+  async function starfall(x: number, y: number, radius: number) {
+    const { rows } = await pool.query<{ id: string }>(
       `INSERT INTO bodies (body_type, name, x, y, seed, star_class,
           star_fuel_type, star_fuel_stock, star_fuel_initial,
           star_fuel_rate_u_per_day, star_fuel_as_of, r_nova)
-       VALUES ('star', $1, $2, $3, $1, 's', 'cold', 0, 1000, -1, now(), 40)
+       VALUES ('star', $1, $2, $3, $1, 's', 'cold', 0, 1000, -1, now(), $4)
        RETURNING id`,
-      [`sg-star-${run}`, secondX + 1, secondY],
+      [`sg-star-${randomUUID()}`, x, y, radius],
     );
+    await fire(rows[0]!.id);
+  }
+  async function fire(star: string) {
     const client = await pool.connect();
     try {
-      await enqueue(client, 'star_supernova', new Date(), { bodyId: st[0]!.id });
+      await enqueue(client, 'star_supernova', new Date(), { bodyId: star });
     } finally {
       client.release();
     }
-    const { processed } = await processDueEvents(pool, handlers);
-    expect(processed).toBeGreaterThan(0);
-    const { rows: wiped } = await pool.query(
-      `SELECT (config->>'annihilated') AS ann FROM bodies WHERE id = $1`,
-      [secondId],
+    await processDueEvents(pool, handlers);
+    expect((await pool.query('SELECT 1 FROM bodies WHERE id=$1', [star])).rowCount).toBe(0);
+  }
+  const annihilated = async (id: string) =>
+    (await pool.query(`SELECT config->>'annihilated' AS ann FROM bodies WHERE id=$1`, [id])).rows[0].ann;
+  const gateRow = async (id: string) =>
+    (await pool.query('SELECT * FROM stargates WHERE id=$1', [id])).rows[0];
+  async function hover(id: string) {
+    await pool.query(
+      `UPDATE ships s SET status='hovering', hover_body_id=b.id, docked_body_id=NULL,
+         docked_at=NULL, x=b.x, y=b.y FROM bodies b WHERE s.id=$1 AND b.id=$2`,
+      [id, ownerStarter],
     );
-    expect(wiped[0].ann).toBe('true');
-    const { rows: gates } = await pool.query(
-      `SELECT 1 FROM stargates WHERE a_body_id = $1 OR b_body_id = $1`,
-      [secondId],
+  }
+
+  it('keeps the finished gate and removes the frame of the same nova', async () => {
+    lostGate = (await pool.query(
+      `SELECT id FROM stargates WHERE a_body_id=$1 AND b_body_id=$2`, [ownerStarter, secondId],
+    )).rows[0].id;
+    frame = (await pool.query(
+      `INSERT INTO stargates(a_body_id,b_body_id,owner_id,status,completes_at)
+       VALUES($1,$2,$3,'building',now()+interval '1 day') RETURNING id`,
+      [thirdId, secondId, owner],
+    )).rows[0].id;
+    const client = await pool.connect();
+    try {
+      await enqueue(client, 'stargate_built', new Date(Date.now() + 86_400_000), { gateId: frame });
+    } finally {
+      client.release();
+    }
+    await starfall(secondX + 1, secondY, 40);
+    expect(await annihilated(secondId)).toBe('true');
+    expect(await gateRow(frame)).toBeUndefined();
+    expect((await pool.query(
+      `SELECT 1 FROM events WHERE processed_at IS NULL AND payload->>'gateId'=$1`, [frame],
+    )).rowCount).toBe(0);
+    expect(await gateRow(lostGate)).toMatchObject({ status: 'active', owner_id: owner });
+    const seen = (await visibleStargates(pool, owner, scopes)).find((g) => g.id === lostGate);
+    expect(seen).toMatchObject({ lostBodyId: secondId, admitted: true, stakeholder: true });
+  });
+
+  it('delivers a ship into open space around the lost coordinate', async () => {
+    await hover(cargo);
+    const res = await traverseStargate(pool, owner, cargo, lostGate, { nowMs: Date.now() + 1_000 });
+    const s = await ship(cargo);
+    expect(s).toMatchObject({ status: 'idle', docked_body_id: null, hover_body_id: null });
+    const d = Math.hypot(Number(s.x) - secondX, Number(s.y) - secondY);
+    expect(d).toBeCloseTo(res.scatterPc, 6);
+    expect(d).toBeLessThanOrEqual(15);
+  });
+
+  it('still collects the toll at the living entry and refuses an empty hold', async () => {
+    const { rows } = await pool.query<{ id: string }>(
+      `INSERT INTO ships (owner_id,hull_category,hull_size,name,x,y,status,hover_body_id,fuel,cargo)
+       SELECT $1,'cargo','s',$2,x,y,'hovering',id,'{"cold": 5}','{}' FROM bodies WHERE id=$3 RETURNING id`,
+      [other, `sg-void-${run}`, ownerStarter],
     );
-    expect(gates).toEqual([]);
+    const guest = rows[0]!.id;
+    await readyTestHull(pool, guest);
+    const at = { nowMs: Date.now() + 5_000 };
+    await expect(traverseStargate(pool, other, guest, lostGate, at)).rejects.toThrow(/Péage impayable/);
+    await pool.query(`UPDATE ships SET cargo='{"ore": 5}' WHERE id=$1`, [guest]);
+    const before = await stock(ownerStarter, 'ore');
+    await traverseStargate(pool, other, guest, lostGate, at);
+    expect(Number((await ship(guest)).cargo.ore)).toBeCloseTo(3, 6);
+    expect(await stock(ownerStarter, 'ore')).toBeCloseTo(before + 2, 3);
+  });
+
+  it('keeps the personal craft at port, its owner included', async () => {
+    const { rows } = await pool.query(
+      `SELECT id FROM ships WHERE owner_id=$1 AND hull_category='personal'`, [owner],
+    );
+    await hover(rows[0].id);
+    await expect(traverseStargate(pool, owner, rows[0].id, lostGate, { nowMs: Date.now() + 9_000 }))
+      .rejects.toThrow(/far world is lost/);
+    expect((await ship(rows[0].id)).status).toBe('hovering');
+  });
+
+  it('spares the gates of a founding world rounded inside its own sun', async () => {
+    const { rows: [home] } = await pool.query('SELECT x,y,seed FROM bodies WHERE id=$1', [ownerStarter]);
+    const { rows: [sun] } = await pool.query(
+      `SELECT id,x,y FROM bodies WHERE body_type='star' AND seed=$1`,
+      [String(home.seed).replace(':starter:', ':star:')],
+    );
+    const span = Math.hypot(home.x - sun.x, home.y - sun.y);
+    const radius = span + (Number.EPSILON * (Math.abs(sun.x) + Math.abs(sun.y) + span * 4)) / 2;
+    await pool.query(
+      `UPDATE bodies SET r_nova=$2, star_fuel_stock=0, star_fuel_rate_u_per_day=-1 WHERE id=$1`,
+      [sun.id, radius],
+    );
+    // The database selects the rim. Without this the case proves nothing.
+    expect((await pool.query(
+      `SELECT 1 FROM bodies h, bodies s WHERE h.id=$1 AND s.id=$2
+         AND sqrt(power(h.x-s.x,2)+power(h.y-s.y,2))<s.r_nova`, [ownerStarter, sun.id],
+    )).rowCount).toBe(1);
+    const { rows: [works] } = await pool.query(
+      `INSERT INTO stargates(a_body_id,b_body_id,owner_id,status,completes_at)
+       VALUES($1,$2,$3,'building',now()+interval '1 day') RETURNING id`,
+      [ownerStarter, otherStarter, owner],
+    );
+    await fire(sun.id);
+    expect(await annihilated(ownerStarter)).toBeNull();
+    expect(await gateRow(works.id)).toMatchObject({ status: 'building' });
+    expect(await gateRow(lostGate)).toMatchObject({ status: 'active' });
+  });
+
+  it('removes the gate once neither world remains', async () => {
+    const { rows: [pair] } = await pool.query(
+      `INSERT INTO stargates(a_body_id,b_body_id,owner_id,status) VALUES($1,$2,$3,'active') RETURNING id`,
+      [secondId, thirdId, owner],
+    );
+    const { rows: [w] } = await pool.query('SELECT x,y FROM bodies WHERE id=$1', [thirdId]);
+    await starfall(w.x + 1, w.y, 40);
+    expect(await annihilated(thirdId)).toBe('true');
+    expect(await gateRow(pair.id)).toBeUndefined();
+    expect(await gateRow(lostGate)).toBeDefined();
   });
 });

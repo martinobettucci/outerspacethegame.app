@@ -152,6 +152,7 @@ export function BuildingPanel({
       startedAt?:string|null;
       completesAt?:string|null;
       admitted?:boolean;
+      lostBodyId?:string|null;
       tollResource: string | null;
       tollAmount: number;
     }[];
@@ -582,7 +583,7 @@ export function BuildingPanel({
                 → {stargateContext.bodyName(
                   gate.aBodyId === stargateContext.bodyId ? gate.bBodyId : gate.aBodyId,
                 )}{' '}
-                · {gate.status === 'active' ? t.planet.stargateActive : t.planet.stargateBuilding}
+                · {gate.lostBodyId ? t.planet.stargateLost : gate.status === 'active' ? t.planet.stargateActive : t.planet.stargateBuilding}
                 {gate.tollResource
                   ? ` · ${t.galaxy.gateToll} ${gate.tollAmount} ${gate.tollResource.replace('_', ' ')}`
                   : ''}

@@ -2010,14 +2010,20 @@ export const starSupernova: EventHandler = async (client, event) => {
     );
   }
 
-  // Les gates meurent avec l'un ou l'autre endpoint (canon GB §6) — les
-  // mondes ANNIHILÉS restent en base (cendre) : purge explicite.
-  if (worlds.length > 0) {
-    const wiped = worlds.map((w) => w.id);
+  /** @spec docs/BACKLOG.md#O2-24 | docs/GAME_BOOK.md §6 | docs/DESIGN_GUIDE.md §9.3 */
+  // A finished gate survives on the remaining world as a one-way exit to
+  // the ashes, whose row keeps the fixed coordinate. A frame, or a gate
+  // without any world left, is removed. The spared rim is not a loss.
+  const wiped = worlds.filter((w) => w.id !== rim?.id).map((w) => w.id);
+  if (wiped.length > 0) {
     const { rows: deadGates } = await client.query(
-      `DELETE FROM stargates
-       WHERE a_body_id = ANY($1) OR b_body_id = ANY($1)
-       RETURNING id`,
+      `DELETE FROM stargates g USING bodies a, bodies b
+       WHERE a.id = g.a_body_id AND b.id = g.b_body_id
+         AND (a.id = ANY($1) OR b.id = ANY($1))
+         AND (g.status = 'building' OR (
+           coalesce(a.config->>'annihilated','false') = 'true' AND
+           coalesce(b.config->>'annihilated','false') = 'true'))
+       RETURNING g.id`,
       [wiped],
     );
     for (const g of deadGates) {

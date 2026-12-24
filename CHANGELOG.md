@@ -8,6 +8,11 @@
   requête rendu par l’API et relié aux événements qu’elle programme. Journaux
   sans adresse, charge utile ni message d’erreur brut. Les requêtes de
   patrouille suivent les index de la migration 061.
+- **O2.24 · Portail vers un monde perdu.** Après une nova, le portail
+  terminé du monde survivant reste une sortie à sens unique vers l’espace
+  libre, annoncée avant la traversée. Le péage et les laissez-passer y
+  restent valables. Un monde fondateur épargné au bord d’une nova garde ses
+  portails en chantier.
 - **IR-014 · Base de développement.** Le démarrage garde l’image PostgreSQL du
   volume existant et refuse d’en changer sans réinitialisation.
 

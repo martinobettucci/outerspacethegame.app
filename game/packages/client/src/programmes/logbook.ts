@@ -68,7 +68,7 @@ export function readyPorts(planets: GalaxyBody[]) {
 }
 export function gatePaths(home: Anchorage, ports: Anchorage[], gates: StargateView[], ship: ShipView) {
   const known = gates
-    .filter((g) => g.status === 'active' && g.admitted !== false)
+    .filter((g) => g.status === 'active' && g.admitted !== false && !g.lostBodyId)
     .map((g) => ({
       id: g.id,
       a: g.aBodyId,

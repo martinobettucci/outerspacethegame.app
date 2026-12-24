@@ -522,7 +522,7 @@ export const t = {
     docksApplied: 'Spaceport dock settings applied.',
     stargateTitle: 'Stargates',
     stargateHint:
-      'The safe path — instant, tolled at your pleasure. One build per yard level; the gate dies with either endpoint.',
+      'The safe path — instant, tolled at your pleasure. One build per yard level. If the far world is lost, the gate becomes a one-way exit into open space.',
     stargateDest: 'Destination (your worlds)',
     stargateBuild: 'Build gate',
     stargateBuilt: 'Gate under construction — the network grows.',
@@ -531,6 +531,7 @@ export const t = {
     stargateTollApplied: 'Toll set.',
     stargateActive: 'active',
     stargateBuilding: 'building',
+    stargateLost: 'one-way exit · far world lost',
     stargateProposeDest: 'Propose to a foreign world (50/50 split)',
     stargatePropose: 'Propose gate',
     stargateProposed: 'Proposal sent — both halves are paid on acceptance.',

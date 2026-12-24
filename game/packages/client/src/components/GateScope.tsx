@@ -7,7 +7,7 @@ import { useGameClock } from '../hooks/useGameClock';
 import { gateState, gateCaption, type GateReadout } from '../scenes/three/gate';
 import { GateStage } from '../scenes/three/VesselStage';
 
-type Route = GateReadout & { id: string; aBodyId: string; bBodyId: string };
+type Route = GateReadout & { id: string; aBodyId: string; bBodyId: string; lostBodyId?: string | null };
 
 export function GateScope({
   routes,
@@ -43,7 +43,7 @@ export function GateScope({
       )}
       <div>
         <Indicator on={mode === 'active'} />
-        <strong>{gateCaption[mode]}</strong>
+        <strong>{gate.lostBodyId && mode === 'active' ? 'One-way exit · far world lost' : gateCaption[mode]}</strong>
         <span>{destination(gate)}</span>
       </div>
       {gate.status === 'building' && gate.completesAt && (

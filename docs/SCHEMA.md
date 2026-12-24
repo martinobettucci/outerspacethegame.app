@@ -226,8 +226,10 @@ exact command time.
 
 ## 019_stargates.sql (chunk AK)
 
-- `stargates` — paire d'endpoints UNIQUE (CASCADE : le gate meurt avec un
-  endpoint supprimé ; l'annihilation purge explicitement), statut
+- `stargates` — paire d'endpoints UNIQUE (CASCADE sur une ligne supprimée).
+  Un endpoint annihilé garde sa ligne et sa position : le gate actif reste
+  comme sortie à sens unique, le chantier et le gate sans monde vivant sont
+  supprimés (DESIGN_GUIDE §9.3). Statut
   building/active, péage (resource + amount), horodatage par direction
   (capacité 1/tick/direction).
 

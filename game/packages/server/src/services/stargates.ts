@@ -266,9 +266,14 @@ export async function gateOnClient(
   const destId = at === gate.a_body_id ? gate.b_body_id : gate.a_body_id;
   const origin = endpoints.find((b) => b.id === at);
   const destination = endpoints.find((b) => b.id === destId);
-  if (!origin?.owner_id || !destination?.owner_id ||
-      origin.config?.annihilated || destination.config?.annihilated) {
+  /** @spec docs/BACKLOG.md#O2-24 | docs/GAME_BOOK.md §6 | docs/DESIGN_GUIDE.md §9.3 */
+  const farLost = !!destination?.config?.annihilated;
+  if (!origin?.owner_id || origin.config?.annihilated ||
+      !destination || (!destination.owner_id && !farLost)) {
     throw new CommandError('not_available', 'Both endpoints need a living host.');
+  }
+  if (farLost && ship.hull_category === 'personal') {
+    throw new CommandError('forbidden', 'The far world is lost. The personal craft needs a living port.');
   }
   const isStakeholder = endpoints.some((b) => b.owner_id === playerId);
   if (!isStakeholder) await checkGateAccess(client, playerId, gate, at, destId);
@@ -407,12 +412,16 @@ export async function visibleStargates(
     restricted: boolean;
     admitted: boolean;
     stakeholder: boolean;
+    lostBodyId: string | null;
   }[]
 > {
   const { rows } = await pool.query(
     `${sightScopes}
     SELECT g.*, $1 IN (a.owner_id,b.owner_id) AS stakeholder,
-      a.owner_id IS NOT NULL AND b.owner_id IS NOT NULL AND
+      CASE WHEN a.config->>'annihilated'='true' THEN a.id
+           WHEN b.config->>'annihilated'='true' THEN b.id END AS lost_body_id,
+      (a.owner_id IS NOT NULL OR a.config->>'annihilated'='true') AND
+      (b.owner_id IS NOT NULL OR b.config->>'annihilated'='true') AND
         ($1 IN (a.owner_id,b.owner_id) OR (
           (NOT g.restricted OR EXISTS (SELECT 1 FROM gate_permits
                 WHERE gate_id=g.id AND guest_id=$1))
@@ -453,6 +462,7 @@ export async function visibleStargates(
     restricted: !!r.restricted,
     admitted: !!r.admitted,
     stakeholder: !!r.stakeholder,
+    lostBodyId: r.lost_body_id ?? null,
   }));
 }
 

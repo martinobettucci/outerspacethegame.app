@@ -60,3 +60,8 @@
   color: var(--warning-400);
   font-size: 12px;
 }
+
+/* A one-way exit, O2.24. */
+.gate-passage__lost {
+  color: var(--accent-500, #d9cf4a);
+}

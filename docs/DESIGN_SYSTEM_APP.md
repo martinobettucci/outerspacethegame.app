@@ -254,7 +254,10 @@ unknown/lore/others' territory. Climate hues on maps: hot `#E86A4A`, cold
   scoped to the owner's OTHER worlds + `Build gate`). Ship panels at an
   active endpoint show a primary-blue `Traverse gate → <dest>` button
   (toll suffix for foreign gates); success notice "Gate crossed —
-  scattered off the fixed point."
+  scattered off the fixed point." When the far world is lost (O2.24) the
+  target reads `Open space near <world>` with the accent line `Far world
+  lost · no gate back`, also spoken in the button's name. The yard and the
+  gate view say `one-way exit · far world lost`.
 - **Salvage claims (implemented, chunk AJ)** — the contact index gains
   a "Wrecks" optgroup (radar of ownerless derelicts, `† category size`
   suffix); a stationary rigged ship within 1 pc shows a success-green

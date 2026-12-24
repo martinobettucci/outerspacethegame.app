@@ -21,6 +21,7 @@ interface Props {
 
 const quantity = new Intl.NumberFormat('en-US', { maximumFractionDigits: 4 });
 
+/** @spec docs/BACKLOG.md#O2-24 | docs/GAME_BOOK.md §6 | docs/DESIGN_GUIDE.md §9.3 | docs/MANUAL_PLAN.md §5 */
 /** A gate may point beyond the chart. The far side remains anonymous
  * until seen, and the admission preview never includes the permit list. */
 export function GatePassage({ ship, fleet, gates, bodies, onNotice, onPassed }: Props) {
@@ -60,7 +61,10 @@ export function GatePassage({ ship, fleet, gates, bodies, onNotice, onPassed }: 
       {routes.map((gate, index) => {
         const farId = gate.aBodyId === at ? gate.bBodyId : gate.aBodyId;
         const far = bodies.find((b) => b.id === farId);
-        const destination = far?.name ?? `the far side · ${index + 1}`;
+        const lost = gate.lostBodyId === farId;
+        const destination = lost
+          ? `Open space near ${far?.name ?? 'a lost world'}`
+          : (far?.name ?? `the far side · ${index + 1}`);
         const due =
           !gate.stakeholder && gate.tollResource ? gate.tollAmount * gateTollMult(ship.accessories) : 0;
         const short = gate.tollResource ? due - (ship.cargo[gate.tollResource] ?? 0) : 0;
@@ -73,7 +77,7 @@ export function GatePassage({ ship, fleet, gates, bodies, onNotice, onPassed }: 
               ? gate.restricted
                 ? 'Private route · no permit'
                 : 'Access closed at this endpoint'
-              : ship.hullCategory === 'personal' && far && !far.owned && !far.ally
+              : ship.hullCategory === 'personal' && (lost || (far && !far.owned && !far.ally))
                 ? 'Personal craft need an allied destination'
                 : required > ship.crewCount
                   ? `Crew aboard ${ship.crewCount}/${required}`
@@ -87,7 +91,7 @@ export function GatePassage({ ship, fleet, gates, bodies, onNotice, onPassed }: 
             disabled={!!pending || !!reason}
             aria-label={`${t.galaxy.traverse} → ${destination} · ${
               reason ?? (due > 0 ? `${quantity.format(due)} T ${resource} toll` : 'No toll')
-            }`}
+            }${lost ? ' · Far world lost, no gate back' : ''}`}
             onClick={() => void cross(gate, at)}
           >
             {gate.restricted ? <LockKeyhole size={15} aria-hidden /> : <Orbit size={15} aria-hidden />}
@@ -101,6 +105,7 @@ export function GatePassage({ ship, fleet, gates, bodies, onNotice, onPassed }: 
                       ? 'Owner passage · no toll'
                       : 'No toll')}
               </small>
+              {lost && <small className="gate-passage__lost">Far world lost · no gate back</small>}
             </span>
             {!reason && <ArrowRight size={17} aria-hidden />}
           </button>
