@@ -1144,3 +1144,26 @@ O6.23. Both Playwright configurations share `packages/e2e/localRun.ts`.
 
 The suites start their own servers and never reuse one that is already
 running, so a busy port is an error and not a target.
+
+### 14.27. Development integration fixtures
+
+IR-009, O6.24. Test files run serially against a local PostgreSQL test
+database. The test helper must resolve an unambiguous loopback address,
+select the literal database `atg_test` and verify the actual database
+name before running migrations or removing any previous fixture.
+Keep one PostgreSQL session-level advisory lock for the life of the
+test file. Obtain it before creating or replacing test content. A
+second runner targeting a reserved fixture fails explicitly before any
+destructive step. The first runner retains its original rows. A failed
+setup, normal teardown or disconnected owner releases the reservation.
+Separate ordinary pool queries, application pools in that suite and
+the single-client queue tests continue to work. Use no borrowed player
+world for this check.
+
+Test with independent real connections. Prove an attempted conflicting
+reservation leaves the owner's rows readable and unchanged. Prove
+release and reacquisition, including an exception during setup.
+Verify URL handling without initiating connections. Run the entire
+integration command with no competing fixture writer. Keep technical
+browser campaigns and the ordinary control runs on separate databases
+and ports per §§14.7 and 14.26.

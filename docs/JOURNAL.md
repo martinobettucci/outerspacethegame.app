@@ -7922,3 +7922,12 @@ régénéré. Inventaire de 105 paires Ogg et MP3. Garrison appelle la
 sélection du type réel de véhicule. La campagne technique twentyfour
 a vérifié le mixeur. La règle de référence et le suivi des voix sont
 maintenant explicites dans AUDIO_PLAN et P0.3. Comportement conservé.
+
+### 2026-12-24 · O6.24 · Contrat de protection des données de test
+
+Les 13 scénarios de quais passent dans les campagnes actuelles.
+L’inspection pour IR-009 montre néanmoins que deux processus peuvent
+vider à tour de rôle atg_test pendant un fichier, malgré l’exécution
+sérielle de chaque commande. Un tel conflit reste une hypothèse pour
+la panne historique. Le §14.27 du DAT prescrit réservation, contrôle
+du nom et preuve de concurrence avant toute intervention sur le code.
