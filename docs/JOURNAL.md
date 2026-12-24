@@ -8260,3 +8260,18 @@ logement règle les naissances et non la capacité.
 - DESIGN_GUIDE §17 parlait d’un réservoir plein au départ. Le jeu livre le
   carburant en réserve et un cargo vide, que la première leçon fait remplir.
   Le guide suit le jeu.
+
+### 2026-12-24 · Écarts réels trouvés par l’audit P1 à P3
+
+L’audit a séparé les lignes livrées des règles absentes. Les absences
+deviennent O2.25 à O2.28, O3.3 et O1.34. Choix retenus :
+
+- **Cap en vol.** Le trajet reste prépayé et la part non parcourue revient au
+  réservoir. Une combustion continue aurait demandé une panne en plein vide
+  que le joueur ne peut ni prévoir ni corriger mieux qu’au départ.
+- **Dangers traversés.** Même tarif en route et à l’arrêt, sources additionnées.
+  Sinon un champ de débris ne gêne que celui qui s’y arrête.
+- **Entrepôt public.** Une entrée automatique n’y va jamais. La chaîne attend
+  plutôt que d’exposer une unité sans accord du propriétaire.
+- **Arbre d’ADN des accessoires.** Écarté, le bâtiment hôte suffit.
+- **Seuil d’éruption.** Strictement sous 5 %, comme l’écrit DESIGN_GUIDE §2.1.

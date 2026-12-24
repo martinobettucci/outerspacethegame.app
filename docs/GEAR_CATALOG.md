@@ -77,6 +77,21 @@
 engine/armor/fuel/obs/weapon × L2/L3 — shipyard (weapon_foundry pour
 les armes) ; obs/weapon DORMANTS jusqu'au combat (P5).
 
+### 4.1 · Soutes agrandies et commandes de fabrication (O2.28)
+
+- **Soute de cargo L1 / L2** : conteneurs ×2 / ×3 (DESIGN_GUIDE §8.2), coques
+  Cargo seulement. M passe de 6 à 12 puis 18, L de 24 à 48 puis 72. Fabrication
+  au chantier spatial. Le filet du catalogue s’ajoute après la multiplication.
+  Un démontage est refusé tant que la cargaison dépasse la soute restante.
+- **Commandes locales** : chaque bâtiment qui fabrique un article du catalogue
+  présente ses propres recettes sur sa fiche. Aucune recette livrée n’est
+  réservée à une route sans commande visible.
+- **Conseil de montage** : un article du spaceport qui se monte (amarres,
+  treuil) se propose au montage. Seul le module de colonie est du fret.
+- **Arbre d’ADN dédié aux accessoires : écarté.** Le bâtiment hôte et son
+  niveau sont déjà la condition. Un second arbre ajouterait des étapes sans
+  choix nouveau.
+
 ## 5. PARQUÉS (motifs au JOURNAL 2026-07-22)
 
 probe_cradle (chantier propre), beacon_transponder (politiques P4),

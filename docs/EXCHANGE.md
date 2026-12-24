@@ -53,6 +53,13 @@ including upgraded containers, partial tonnes and carried units. A refusal
 preserves the open offer for correction or withdrawal. The trade history
 identifies the resulting parcels without exposing the private inventory.
 
+**Automatic entries stay private (O3.3).** A unit leaving a production line,
+a returned hull or any other automatic entry goes to a private active room,
+then to the free buffer. It never enters a public room by itself, since that
+room is a display. When only public rooms have space, the line waits and the
+message says to move a unit or make a room private. The owner alone puts a
+unit on display.
+
 ## 3. Market terms and liquidity
 
 A market has one slot per active level. A slot can hold a directional fixed

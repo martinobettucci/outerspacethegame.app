@@ -1095,8 +1095,7 @@ whom to serve (canon). The Crusader never docks — its repair path is the
   a higher level installs DIRECTLY and replaces (the old one is not
   returned [TUNE-v1]); wired effects: engine speed ×1.15/×1.30, armor HP
   ×1.3/×1.6, tank ×1.5/×2.0; obs/weapon fabricable but DORMANT until
-  combat (P5). Remaining (MASTER_PLAN): dedicated accessory DNA tree,
-  item cargo carriage/market, legacy rig conversion.
+  combat (P5). Cargo grades and local orders: GEAR_CATALOG §4.1 (O2.28).
 
 ---
 

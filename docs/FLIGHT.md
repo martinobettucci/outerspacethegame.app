@@ -672,3 +672,62 @@ Ignore former visits, own worlds and completed departures. A
 deferral can postpone the deadline. It must not be presented as
 a guaranteed exit. Include the two-hour case at normal and
 accelerated speed and revisit the two guest haulers at Velix.
+
+## 20. A new course in flight
+
+O2.25. DESIGN_GUIDE §9.1. A crewed ship or a probe under way can take a new
+course from the point it has reached. The control is the same course review
+as at rest (§8), opened from the ship's instrument, and shows the position
+of the turn. It applies to an ordinary leg. An engaged ship, a hull inside a
+gate crossing, a sealed hull and a vessel serving a siege keep their usual
+refusals.
+
+- **Fuel.** A leg is prepaid. The burn of the distance not yet flown returns
+  to the tanks it came from, grade by grade, then the new leg is priced and
+  prepaid as any departure. A refused course returns nothing and changes
+  nothing. A prepaid leg cannot run dry between two points. The fuel clock
+  of GAME_BOOK §6 therefore decides at departure, then on station.
+- **Time and exposure.** Air, food and water keep their continuous clock.
+  Hull tolls of the flown part (§21) are settled at the turn, and the new
+  leg starts with none.
+- **Events.** The old arrival, interception and alarm plans disappear and
+  the new ones are written in the same transaction. An old event delivered
+  late does nothing, because it names a leg that is over.
+- **Instructions.** A manual course suspends a running programme as it does
+  at rest. A programme never turns a ship by itself in mid-leg.
+- **Knowledge.** Observers follow the new heading only while they see the
+  ship. The turn sends no message.
+
+## 21. What a course crosses
+
+O2.26. GAME_BOOK §22, DESIGN_GUIDE §§8.8, 10.4. A moving hull pays for each
+hazard on its segment, like a hull stopped in it.
+
+- A debris field charges its impact once per crossing, at its mass when the
+  ship passes. The two ends of the leg follow the stopped rule and are not
+  charged twice. The kinetic plating applies.
+- The 5 pc zone of a black hole or of a flaring star charges the radio wear
+  for the time spent inside, in addition to the climate field of the star.
+- All sources add up. No fitting replaces the damage of another source.
+- A star that starts to flare exposes the hulls already stopped nearby from
+  that instant.
+- Climate and radio wear remain a toll that leaves one hull point. Debris
+  can destroy a ship.
+- The course review names the known hazards on the way and the expected
+  damage. It never reveals a field or a star outside the player's sight.
+
+## 22. Who dumped, who harvests, who claims
+
+O2.27. GAME_BOOK §§4, 22, DESIGN_GUIDE §§9.2, 10.4.
+
+- A debris field remembers every Sovereign who dumped into it. A level 3
+  telescope covering the field names them all. A harvest or a kill names
+  nobody new. The memory disappears with the field.
+- The same telescope covering a star names the ships working on it, even
+  when the hull stands outside the scope. It never states the reserve.
+- The 50 pc dumping ban protects a founding world while it is the only
+  world of its Sovereign.
+- A star flares strictly below 5 % of its stock.
+- A claim that ends for any reason, including a claimant that runs dry,
+  frees the claimant and the wreck at once. Completion checks the identity,
+  the rig, the owner and the status again.

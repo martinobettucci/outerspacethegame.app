@@ -188,6 +188,19 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O2-24"></a>
 - [~] O2.24 · A gate whose far world is lost. GAME_BOOK §§6/22/27, DESIGN_GUIDE §9.3, FLIGHT §16, DAT §14, MANUAL_PLAN §5. One-way exit near the lost world, no gate lost by a founding world spared at the edge of a nova, a frame under construction or a doubly orphaned gate removed. Unit, database, technical browser and played proof.
 
+<a id="O2-25"></a>
+- [ ] O2.25 · A new course in flight. FLIGHT §20, DESIGN_GUIDE §9.1.
+<a id="O2-26"></a>
+- [ ] O2.26 · Hazards on the way. Debris, black holes, flares and combined damage. FLIGHT §21, GAME_BOOK §22, DESIGN_GUIDE §§8.8, 10.4.
+<a id="O2-27"></a>
+- [ ] O2.27 · Attribution of dumps and harvests, dumping ban, claims that end. FLIGHT §22.
+<a id="O2-28"></a>
+- [ ] O2.28 · Cargo grades and local gear orders in every host building. GEAR_CATALOG §4.1, DESIGN_GUIDE §8.2.
+<a id="O3-3"></a>
+- [ ] O3.3 · Automatic entries stay private, automatic purchases proven against a real pool. EXCHANGE §§2–3, DESIGN_GUIDE §3.5.
+<a id="O1-34"></a>
+- [ ] O1.34 · Stock icons of the command deck at 32 px, proof of the selected telescope halo. DESIGN_SYSTEM_APP §§5.1, 14.9.
+
 <a id="O6-26"></a>
 - [x] O6.26 · World generation uses the real sight footprint and star limits. DESIGN_GUIDE §§2.2/2.2b, GAME_BOOK §§19/22. Bonus worlds and stars stay unseen by probes, mirrors and hulls in transit. No later star can hold a founding world in its blast. A foreign hull isolates a new pocket. A saturated universe answers 503 with its own message. Database tests in spawn-luck and spawn-saturation.
 
