@@ -8741,3 +8741,7 @@ L’existant tranche simultanément chaque minute de jeu, y compris hors connexi
 
 - À la perte du contact dans la partie damage 19, Signaux indiquait justement la perte et conservait la fiche, mais le bandeau gardait le libellé de départ. Montrer séparément l’ordre terminé et le trajet encore payé. Plafonner le décompte du visa à sa durée réelle.
 - Ajouter pour l’observation active le type de couverture, le relèvement mesuré par le radar mobile et sa marge restante. Le capitaine doit distinguer le relais et la limite du radar sans connaître la route adverse. Reprendre les curseurs analogiques et le lien vers le combat rejoint par Vengeance.
+
+### 2026-12-24 · O4.8 · Lien entre mission et combat
+
+- La destination d’une chasse est un contact. Ne jamais la remplacer par une bataille ni déduire le lien d’un combat ultérieur. Conserver séparément le combat réellement rejoint, avec effacement de la référence à sa clôture et nouveau contrôle de visibilité à la lecture.

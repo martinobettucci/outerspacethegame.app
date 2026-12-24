@@ -691,3 +691,7 @@ Store at most one private short-lived departure comparison per captain. Use an o
 ### 093 — Combat entry order
 
 Keep an integer entry cohort on each combat participant, default zero for existing participants. Allocate the next cohort for an addition under the engagement lock. Do not renumber earlier participants, alter deadlines or change the withdrawal counter. Equal cohorts retain the existing deterministic identifier rule. No historical queue reconstruction on an upgrade.
+
+### 094 — Live receipt of a vengeance order
+
+Keep the original objective constraints. Its battle destination must remain empty for a Vengeance order. Store the resulting engagement, when known, in a separate nullable foreign key limited to successfully engaged hunts. Drop the pointer on engagement deletion and show it to a viewer only while authorized for that same battle. Do not infer a link from later fighting with the same adversary. No reconstruction of old sorties.
