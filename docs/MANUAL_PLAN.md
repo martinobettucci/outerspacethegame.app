@@ -553,3 +553,7 @@ Explain that a quote reserves no supplies and a new one replaces it. Explain wit
 ## 10.40 — Entry priority
 
 Teach the difference between joining a battle and receiving a firing slot. Among otherwise equally eligible ships waiting since the same turn, the existing participants precede later arrivals. Explain what happens when the initial shooter becomes ineligible.
+
+## 10.41 — Reading a pursuit
+
+Explain the onboard range margin, overlapping planetary coverage and how to set distance and fuel using the controls. State why movement can outlive a hunt and where to follow a battle joined through Vengeance.

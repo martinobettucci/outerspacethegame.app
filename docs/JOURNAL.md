@@ -8736,3 +8736,8 @@ L’existant tranche simultanément chaque minute de jeu, y compris hors connexi
 
 - Vérifier le geste de Vengeance après la destruction d’un cargo par un chasseur. Construire une carrière locale avec la vraie colonisation, des chantiers, des équipages, des réserves payées, une attaque passée et un survivant en position. Aucun bouton d’essai, aucune écriture directe des positions, aucun réglage d’horloge dans le jeu public.
 - Le joueur reste seul à décider d’une chasse. Observer une sortie du dernier radar, l’archive sans contact exploitable et une nouvelle observation. Distinguer de cette preuve la prise de renfort et la chasse locale déjà jouées.
+
+### 2026-12-24 · O4.7 · Lisibilité de la dernière détection
+
+- À la perte du contact dans la partie damage 19, Signaux indiquait justement la perte et conservait la fiche, mais le bandeau gardait le libellé de départ. Montrer séparément l’ordre terminé et le trajet encore payé. Plafonner le décompte du visa à sa durée réelle.
+- Ajouter pour l’observation active le type de couverture, le relèvement mesuré par le radar mobile et sa marge restante. Le capitaine doit distinguer le relais et la limite du radar sans connaître la route adverse. Reprendre les curseurs analogiques et le lien vers le combat rejoint par Vengeance.

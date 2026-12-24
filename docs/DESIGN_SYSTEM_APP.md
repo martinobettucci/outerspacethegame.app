@@ -1562,3 +1562,7 @@ On a single confirmation plate, identify any slow member and display the captain
 ## 14.63 — Relief timetable
 
 Show entry to the rotation separately from a promised shot. Advance a stale possible volley on the confirmation screen as the clock runs. Retain the announced firing hull and order after eligible reinforcements arrive. For craft with no destructible hull, omit the hull fraction. Expiry of a signature is a real-world duration.
+
+## 14.64 — Hunter's instruments
+
+Use a compact phosphor scope with a real bearing relative to the observing mobile radar. Label the parent sensor, edge margin in parsecs, and whether a planetary scanner can also see. An edge warning needs readable text and a stable symbol as well as color. No pursuit illustration over a lost or stale target. Use the existing analog step controls for the additional distance and minimum fuel, including range keys and meaningful value text. Respect still view and reduced motion. Update the post-command confirmation when the server reports a different outcome. After a stop explain any remaining paid approach separately. Never let displayed signature time exceed its actual original lifetime.

@@ -1342,3 +1342,7 @@ Check that reversing the order of the input rows cannot let a lower-identifier r
 ## 14.40 — Visible pursuit after a loss
 
 Keep the existing local career safeguards and genuine elapsed history. Use development-only isolated proof databases, no public shortcuts or privileged test endpoints. Before the keyboard-and-mouse run, both captains may perform historical work through ordinary services. During play start at the login screen, with a real fleet, no pending revenge order and no forced inputs. Record the observed ranges, fuel, stop and re-entry as far as the scenario actually runs. Use the existing accelerated clock in development to shorten travel. Never change its rate in the middle of a historical flight.
+
+## 14.41 — Live scope and stop receipt
+
+Derive the observer, coverage and distance from the same authorized snapshot used for the contact. No extra spatial rights. Use stable selection on an exact tie. Never project the hostile route, fuel, scan deadline or destination. Check mobile-only coverage, multiple sensors, shared-planet handoff and disappearance, completed and interrupted missions, active and ended battle links, locale changes and keyboard control.

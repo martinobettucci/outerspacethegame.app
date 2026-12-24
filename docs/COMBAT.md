@@ -463,3 +463,9 @@ The first possible volley shown during review must advance with time if a firing
 ## 17. Playable radar handoff
 
 For the owner’s Vengeance scenario, include a local history in which a freighter was destroyed in view of its owner. A surviving warship is the last available observer. Put the point of loss beyond planetary radar and out of range of the observer's weapons. Use ordinary command paths, wait for the real fight to end, then leave the player with an actual moving marked target. Check that the player can initiate a pursuit while sighted, loses the order when outrun, sees the private archive without live targeting, and can explicitly order another pursuit only after reacquisition. A ship that has lost contact must not obtain the enemy's course or an invisible destination from a proposal or a stale button.
+
+## 18. The captain's live contact
+
+Indicate whether the last authorized observation comes from a planet, a ship, or overlapping ground and mobile coverage. Where an owned hull is observing the target, show its name and distance to the edge of its own radar. Use a single observing ship with the largest remaining margin. Never add radar ranges together. The margin is spatial only, not a time-to-escape prediction. A current authorized fix is the only source of a live mark. Losing the mark removes the instrument and chase controls, preserving the incident. The record of a paid approach can report the expected arrival of the owner's ship separately from a lost or cancelled chase.
+
+Keep the command receipt current. Distinguish a chase that ends immediately from the paid leg, which remains in progress. Vengeance that starts or joins a battle should provide the same private link as a timely reinforcement while the captain participates in that engagement. Do not expose a closed engagement or create a hypothetical battle.

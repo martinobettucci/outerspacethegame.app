@@ -280,6 +280,9 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O6-35"></a>
 - [~] O6.35 · Play through the last radar handoff. COMBAT §§15–17, FLIGHT §§23–25, DAT §14.40.
 
+<a id="O4-7"></a>
+- [~] O4.7 · Radar source, contact range and current flight signals. COMBAT §18, DAT §14.41, DESIGN_SYSTEM_APP §14.64 and MANUAL_PLAN §10.41.
+
 ## P0 — Préproduction
 
 ### P0.1 Design canon
