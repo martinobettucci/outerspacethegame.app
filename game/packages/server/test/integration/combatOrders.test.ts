@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
 /** @verifies docs/BACKLOG.md#O4 | docs/COMBAT.md §2–5/§9 | docs/FLIGHT.md §14 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §7 */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type pg from 'pg';
@@ -60,8 +61,13 @@ describe('O4 · contacts and per-battery orders', () => {
     ).toBe(1);
     await s.nextRound(one);
     expect(await hp(one)).toBeCloseTo(160);
-    expect(await hp(two)).toBeLessThan(160);
+    const first = await hp(two), third = await hp(three);
+    expect([first, third].filter(n => n < 160)).toHaveLength(1);
+    expect(left < right ? third : first).toBeCloseTo(160 - unitStats('turret_light',1).attack);
+    await s.nextRound(one);
     expect(await hp(three)).toBeCloseTo(await hp(two));
+    expect(await hp(three)).toBeLessThan(160);
+    expect(await hp(one)).toBe(160);
     const previous = await hp(three);
     await s.order(a, { action: 'unit_policy', unitId: left, bodyId, posture: 'hold', priority: 'focus' });
     await s.nextRound(two);

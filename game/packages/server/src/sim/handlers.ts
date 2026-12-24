@@ -1,3 +1,6 @@
+/** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
+/** @spec docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
+/** @spec docs/BACKLOG.md#O2-33 | docs/FLIGHT.md §25 | docs/COMBAT.md §§14–15 | docs/SCHEMA.md §092 | docs/DAT.md §14.38 | docs/DESIGN_SYSTEM_APP.md §14.62 | docs/MANUAL_PLAN.md §10.39 */
 /** @spec docs/BACKLOG.md#O3-2e | docs/BOURSE.md §§1–13 | docs/SCHEMA.md §088 | docs/DAT.md §14.32 | docs/DESIGN_SYSTEM_APP.md §14.53 | docs/MANUAL_PLAN.md §10.31 */
 /** @spec docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
 import { burnNovaFreight } from '../bourse/places.js';
@@ -1160,6 +1163,13 @@ export const shipArrival: EventHandler = async (client, event) => {
   const ship = ships[0];
   if (!ship) return;
 
+  // Bind a formation's passenger receipt to this actual arrival. A stale
+  // duplicate from an earlier course cannot land the next paid leg.
+  const {rows:[passage]}=await client.query(
+    'SELECT expedition_id,arrival_event FROM fleet_passages WHERE ship_id=$1 AND NOT released FOR UPDATE',[shipId])
+  if(passage&&(String(passage.arrival_event)!==String(event.id)||
+     new Date(ship.arrives_at).getTime()!==event.dueAt.getTime()))return
+
   // A rebase may have inserted survival_out after the arrival row.
   // Never let queue insertion order feed an expired crew at the quay.
   const death = survivalDeadline(ship);
@@ -1195,6 +1205,15 @@ export const shipArrival: EventHandler = async (client, event) => {
     [shipId, event.dueAt, arrivedHp],
   );
   await arriveInFormation(client,ship,followers,event.dueAt.getTime(),{x:ship.dest_x,y:ship.dest_y});
+  if(passage){
+    const id=passage.expedition_id
+    await client.query('UPDATE fleet_passages SET arrived=true WHERE ship_id=$1 AND expedition_id=$2',[shipId,id])
+    const {rows:[retry]}=await client.query(`SELECT leg FROM fleet_expeditions e WHERE e.id=$1 AND e.outcome='flying'
+     AND NOT EXISTS(SELECT FROM fleet_passages p WHERE p.expedition_id=e.id AND NOT p.released AND NOT p.arrived)
+     AND NOT EXISTS(SELECT FROM events WHERE kind='fleet_muster' AND processed_at IS NULL
+       AND due_at=$2 AND payload->>'id'=e.id::text AND payload->>'leg'=e.leg::text)`,[id,event.dueAt])
+    if(retry)await enqueue(client,'fleet_muster',event.dueAt,{id,leg:retry.leg})
+  }
   if(!['personal','probe'].includes(ship.hull_category)){
    await observe(client,'voyage','arrive:'+event.id,event.dueAt.getTime(),{kind:'arrive',ship:shipId,owner:ship.owner_id,
       trip:String(event.id),to:ship.dest_body_id??null,stores:evalShipSurvival(ship,event.dueAt.getTime())})

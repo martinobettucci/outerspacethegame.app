@@ -1,3 +1,6 @@
+/** @verifies docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
+/** @verifies docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
+/** @verifies docs/BACKLOG.md#O2-33 | docs/FLIGHT.md §25 | docs/COMBAT.md §§14–15 | docs/SCHEMA.md §092 | docs/DAT.md §14.38 | docs/DESIGN_SYSTEM_APP.md §14.62 | docs/MANUAL_PLAN.md §10.39 */
 /** @verifies docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–7 | docs/SCHEMA.md §078 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/DESIGN_SYSTEM_APP.md §14.30/14.33 | docs/MANUAL_PLAN.md §10.8/10.11 */
 /** @verifies docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§3/§7 | docs/DESIGN_GUIDE.md §2/§6/§9.2/§10/§18 | docs/MANUAL_PLAN.md §6 */
 import { randomUUID } from 'node:crypto';
@@ -38,6 +41,14 @@ describe('O4 · protected authority', () => {
       const setCookie = registration.headers['set-cookie'];
       const cookie = (Array.isArray(setCookie) ? setCookie[0] : setCookie)!.split(';')[0]!;
       const headers = { cookie };
+      for(const path of ['/fleets','/fleets/orders']){
+        const method=path==='/fleets'?'GET':'POST'
+        expect((await app.inject({method,url:path})).statusCode).toBe(401)
+        expect((await app.inject({method,url:path,headers:{...headers,'x-atg-viewer':randomUUID()}})).statusCode).toBe(403)
+      }
+      const wings=await app.inject({method:'GET',url:'/fleets',headers})
+      expect(wings.headers['cache-control']).toBe('private, no-store')
+      expect(wings.json()).toMatchObject({wings:[],contacts:[],missions:[],records:[]})
       const before = await app.inject({ method: 'GET', url: '/combat', headers });
       expect(before.statusCode).toBe(200);
       const board: CombatBoard = before.json();
@@ -47,6 +58,12 @@ describe('O4 · protected authority', () => {
       const bodyId = registration.json().starterPlanetId;
       expect((await app.inject({ method: 'GET', url: `/combat/world/${bodyId}`, headers })).statusCode).toBe(200);
       expect((await app.inject({ method: 'GET', url: `/combat/world/${foreign}`, headers })).statusCode).toBe(404);
+      const flight={wing:{solo:board.ships[0]!.id},goal:{kind:'orbit',bodyId}}
+      for(const draft of [{...flight,speed:30},{...flight,wing:{...flight.wing,ownerId:randomUUID()}},
+          {...flight,goal:{kind:'vengeance',sightingId:randomUUID(),extraPc:100,reserve:-1}},
+          {...flight,goal:{...flight.goal,x:2,y:3}}]){
+        expect((await app.inject({method:'POST',url:'/fleets/orders',headers,payload:{action:'review',draft}})).statusCode).toBe(400)
+      }
       const policy = { action: 'policy', shipId: board.ships[0]!.id,
         posture: 'hold', priority: 'weakest', retaliate: false, evade: false };
       const invalid = await app.inject({ method: 'POST', url: '/combat/orders', headers,

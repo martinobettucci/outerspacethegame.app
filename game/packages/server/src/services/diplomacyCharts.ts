@@ -1,3 +1,6 @@
+/** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
+/** @spec docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
+/** @spec docs/BACKLOG.md#O2-33 | docs/FLIGHT.md §25 | docs/COMBAT.md §§14–15 | docs/SCHEMA.md §092 | docs/DAT.md §14.38 | docs/DESIGN_SYSTEM_APP.md §14.62 | docs/MANUAL_PLAN.md §10.39 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
 import { notices } from '../messages/catalogue.js';
@@ -9,6 +12,7 @@ import {
   type Charts, type PlanetIntel, type ResourceId, type ShareKind,
 } from '@atg/shared';
 import type pg from 'pg';
+import {refreshTracking} from './pursuitWatch.js'
 import { loadProductionSnapshot, recomputePlanetRates } from '../sim/rebase.js';
 import { CommandError } from './planets.js';
 import {
@@ -52,11 +56,15 @@ export function grantChart(
   });
 }
 
-export async function revokeChart(db: Db, actor: string, id: string) {
-  const { rowCount } = await db.query(
-    'DELETE FROM planet_shares WHERE id=$1 AND $2 IN (giver_id,guest_id)', [id, actor],
-  );
-  if (!rowCount) throw new CommandError('forbidden', notices.participantsEndGrant);
+export async function revokeChart(db: Db, actor: string, id: string,when=Date.now()) {
+  const close=async(c:pg.PoolClient)=>{
+    const { rows } = await c.query(
+      'DELETE FROM planet_shares WHERE id=$1 AND $2 IN (giver_id,guest_id) RETURNING guest_id', [id, actor],
+    );
+    if (!rows.length) throw new CommandError('forbidden', notices.participantsEndGrant);
+    await refreshTracking(c,rows[0].guest_id,when)
+  }
+  return 'release' in db?close(db):diplomaticCommand(db,close)
 }
 
 export interface ScanTerms {

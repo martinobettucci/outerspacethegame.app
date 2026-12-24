@@ -1,3 +1,6 @@
+/** @spec docs/BACKLOG.md#O4-6 | docs/COMBAT.md §16 | docs/SCHEMA.md §093 | docs/DAT.md §14.39 | docs/DESIGN_SYSTEM_APP.md §14.63 | docs/MANUAL_PLAN.md §10.40 */
+/** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
+/** @spec docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
 /** @spec docs/BACKLOG.md#O4-3 | docs/BACKLOG.md#O4-4 | docs/COMBAT.md §§12–13 | docs/SCHEMA.md §089 | docs/DAT.md §§14.34–14.35 | docs/DESIGN_SYSTEM_APP.md §§14.58–14.59 | docs/MANUAL_PLAN.md §§10.35–10.36 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–6 | docs/SCHEMA.md §078 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/DESIGN_SYSTEM_APP.md §14.30/14.33 | docs/MANUAL_PLAN.md §10.8/10.11 */
@@ -22,6 +25,7 @@ import {
 import { reportCombat } from './combatReports.js';
 import { changeUnit, groundPolicy } from './combatGround.js';
 import { moveUnitFreight } from './combatStorage.js';
+import { witness } from './fleetRadar.js';
 import { station } from './fleetTactics.js';
 import { orderUnit } from './combatIndustry.js';
 
@@ -48,10 +52,10 @@ async function newEngagement(
   );
   const engagement = rows[0]!;
   await scheduleRound(c, engagement.id, 1, when);
-  return engagement;
+  return { ...engagement, entryCohort: 0 } as pg.QueryResultRow;
 }
 
-async function join(
+export async function join(
   c: pg.PoolClient, engagement: pg.QueryResultRow, side: CombatSide, member: Fighter, focusId?: string,
 ) {
   if (member.row.engagement_id) {
@@ -63,9 +67,20 @@ async function join(
     }
     return;
   }
+  // The engagement is locked by this command. All participants of the
+  // same admission share one rank, including observers. The caller passes
+  // a fresh row for a later order. Existing members never lose their place.
+  if (engagement.entryCohort === undefined) {
+    const {rows} = await c.query(
+      'SELECT coalesce(max(entry_cohort),0)+1 AS next FROM combat_participants WHERE engagement_id=$1',
+      [engagement.id],
+    );
+    engagement.entryCohort = rows[0].next;
+  }
   await c.query(
-    `INSERT INTO combat_participants(ship_id,engagement_id,side,joined_round,focus_ship_id)
-       VALUES ($1,$2,$3,$4,$5)`, [member.id, engagement.id, side, engagement.round_no, focusId ?? null],
+    `INSERT INTO combat_participants(ship_id,engagement_id,side,joined_round,focus_ship_id,entry_cohort)
+       VALUES ($1,$2,$3,$4,$5,$6)`, [member.id, engagement.id, side, engagement.round_no,
+       focusId ?? null, engagement.entryCohort],
   );
 }
 
@@ -164,6 +179,7 @@ export async function engageShip(
   }
   await voidShield(c, playerId, nowMs);
   await declareHostility(c, playerId, ownerId, nowMs);
+  await witness(c,ownerId,engagement.id,team,target.name,nowMs);
   const defenders = await observers(c, engagement, team, nowMs, target);
   await reportCombat(c, [playerId, ownerId, ...defenders], {
     incident: engagement.id, when: nowMs, kind: 'contact',
@@ -228,6 +244,7 @@ export async function raidWorld(
   for (const ship of team) await join(c, engagement, 'attack', ship);
   await voidShield(c, playerId, nowMs);
   await declareHostility(c, playerId, world.owner_id, nowMs);
+  await witness(c,world.owner_id,engagement.id,team,world.name,nowMs);
   const defenders = await observers(c, engagement, team, nowMs);
   await reportCombat(c, [playerId, world.owner_id, ...defenders], {
     incident: engagement.id, when: nowMs, kind: 'contact', title: `Siege · ${world.name}`,

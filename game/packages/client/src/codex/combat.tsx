@@ -1,11 +1,17 @@
+/** @spec docs/BACKLOG.md#O4-6 | docs/COMBAT.md §16 | docs/SCHEMA.md §093 | docs/DAT.md §14.39 | docs/DESIGN_SYSTEM_APP.md §14.63 | docs/MANUAL_PLAN.md §10.40 */
+/** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
+/** @spec docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
+/** @spec docs/BACKLOG.md#O2-33 | docs/FLIGHT.md §25 | docs/COMBAT.md §§14–15 | docs/SCHEMA.md §092 | docs/DAT.md §14.38 | docs/DESIGN_SYSTEM_APP.md §14.62 | docs/MANUAL_PLAN.md §10.39 */
 /** @spec docs/BACKLOG.md#O4-3 | docs/BACKLOG.md#O4-4 | docs/COMBAT.md §§12–13 | docs/SCHEMA.md §089 | docs/DAT.md §§14.34–14.35 | docs/DESIGN_SYSTEM_APP.md §§14.58–14.59 | docs/MANUAL_PLAN.md §§10.35–10.36 */
 /// <reference types="vite/client" />
 /** @spec docs/BACKLOG.md#O4-3 | docs/COMBAT.md §12 | docs/BACKLOG.md#O4-2 | docs/COMBAT.md §§2–3,8–9,11 | docs/OVERHAUL.md §O4.2 | docs/DESIGN_SYSTEM_APP.md §14.57 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/MANUAL_PLAN.md §1–§7 | docs/DESIGN_SYSTEM.md §6 | docs/DESIGN_SYSTEM_APP.md §5/§6/§14 */
+import { asReal } from '../hooks/durations';
 import { doctrineText } from '../combat/fleet/tacticsCopy';
 import {
+  FLEET_REVIEW_MS,
   FLEET_RULES,
   FLEET_TACTICS,
   STRUCTURE_FIRE_HOURS,
@@ -49,6 +55,67 @@ function Rules({ pairs }: { pairs: Array<[string, number | string]> }) {
             </li>
           ))}
         </ul>
+      </div>
+    </details>
+  );
+}
+
+export function ExpeditionOrders() {
+  const { lang } = useBook();
+  const fr = lang === 'fr';
+  return (
+    <details className="ls-codex-exact">
+      <summary>
+        {fr ? 'Expéditions, renforts et vengeance' : 'Expeditions, reinforcements and vengeance'}
+      </summary>
+      <div className="ls-codex-exact__body">
+        <h4>{fr ? 'Préparer un départ' : 'Prepare a departure'}</h4>
+        <p>
+          {fr
+            ? 'Depuis Vaisseaux, ouvrez Flottes et expéditions. Sélectionnez une sonde ou un vaisseau indépendant pour partir seul. Pour les faire voler ensemble, choisissez Nouvelle flotte, nommez-la, sélectionnez ses membres et désignez le vaisseau amiral. Si vous perdez le chef, le suivant prend le commandement. Les appareils embarqués restent avec leur transport.'
+            : 'Open Vessels, then Fleets and expeditions. Select an independent ship or probe to fly solo. To fly together, choose New fleet, enter a name, add members and designate the flagship. If you lose the leader, the next ship takes command. Embarked craft stay aboard their carrier.'}
+        </p>
+        <p>
+          {fr
+            ? 'Rassemblez les vaisseaux au même endroit. Chacun doit avoir son équipage, ses vivres et son carburant. Le plus lent donne l’allure. Choisissez une orbite ou un point puis Vérifier le départ. Si un vaisseau bloque le départ, équipez-le ou détachez-le dans Modifier la flotte. Une séparation ne rembourse aucun trajet.'
+            : 'Gather your ships at one point. Each needs its own crew, stores and fuel. The slowest sets the pace. Select an orbit or a point and choose Review departure. If a ship blocks departure, supply it or detach it in Edit fleet. Splitting never refunds travel.'}
+        </p>
+        <p>
+          {fr
+            ? 'Contrôlez la dépense et le solde de chaque coque. Le visa ne réserve rien. Il expire au bout de '
+            : 'Check the cost and remaining fuel of each ship. A review reserves nothing and expires after '}
+          {asReal(FLEET_REVIEW_MS, lang)}
+          {fr
+            ? '. Seul le dernier visa est valable, une fois. Si les conditions changent, vérifiez de nouveau avant d’envoyer la flotte.'
+            : '. Only the latest review can be used, once. If conditions change, review again before dispatching.'}
+        </p>
+        <h4>{fr ? 'Rejoindre une bataille' : 'Join a battle'}</h4>
+        <p>
+          {fr
+            ? 'Dans Défense, ouvrez Combats puis Envoyer des renforts, ou choisissez le combat comme destination depuis la flotte. Comparez l’arrivée à la prochaine salve. En cas d’égalité, la salve part avant l’entrée des renforts. Le tour indiqué donne le premier passage possible. À attente égale, les tireurs déjà sur place passent en premier. S’ils sont hors de combat ou de portée, le suivant peut tirer. Chaque flotte conserve son identité et ses réserves. Les nouveaux venus attendent leur tour dans le même camp. Si la bataille est finie, ils attendent au point prévu sans attaquer.'
+            : 'In Defense, open Battles and choose Reinforce, or select the battle from your fleet. Compare arrival with the next volley. On a tie, the volley resolves first. The turn shown is the earliest possible entry. Where waiting times match, earlier arrivals have priority. If disabled or out of range they yield the slot. Each fleet keeps its name and supplies. Reinforcements join their side’s rotation. If the battle is over, they wait at the planned point without attacking.'}
+        </p>
+        <p>
+          {fr
+            ? 'Au-dessus d’une planète, vaisseaux de défense et batteries au sol partagent le tour du défenseur. Un seul tireur par camp agit, les deux tirs sont simultanés. Rejoindre l’orbite ne débarque aucun véhicule.'
+            : 'Above a planet, defending ships share the defensive turn with ground batteries. One unit per side fires and both shots resolve together. Reaching orbit never deploys vehicles.'}
+        </p>
+        <h4>{fr ? 'Retrouver un agresseur' : 'Track an attacker'}</h4>
+        <p>
+          {fr
+            ? 'Ouvrez Signaux. Le registre conserve le nom des vaisseaux vus à l’attaque, même après un changement de nom ou de flotte. Un changement de propriétaire met fin à la poursuite. Les autres vaisseaux du même souverain ne sont pas marqués. Le registre ne donne aucune position.'
+            : 'Open Signals. The register keeps the names of ships seen attacking, even if they change names or fleets. A change of owner ends pursuit. Other ships of that sovereign receive no mark. The register supplies no positions.'}
+        </p>
+        <p>
+          {fr
+            ? 'Sous radar, choisissez Vengeance sur le contact hostile. Fixez la distance que vous acceptez de parcourir en plus du premier trajet et le carburant à garder par vaisseau. À portée, l’ordre autorise le combat si les protections le permettent. Le radar embarqué peut prendre le relais des planètes. Une rupture de contact termine la chasse, même si la cible réapparaît. Son marqueur revient. À vous de relancer la poursuite.'
+            : 'With radar contact, choose Vengeance on the marked ship. Set how far to chase beyond the initial leg and how much fuel to keep per ship. Within range this order authorizes engagement subject to protections. Ship radar can take over from planetary scanners. Losing contact ends the hunt. When radar picks up the ship again, its mark returns. Issue a new order to pursue.'}
+        </p>
+        <p>
+          {fr
+            ? 'Pour renoncer en vol, choisissez Arrêter après cette étape dans Signaux. Le dernier trajet engagé reste payé. La flotte termine cette étape sans poursuivre.'
+            : 'To call off a hunt in flight, choose Stop after this leg in Signals. The current leg stays paid. The fleet completes that leg without pursuing.'}
+        </p>
       </div>
     </details>
   );
@@ -148,6 +215,7 @@ export function CombatBody() {
       <p>{c.lead}</p>
       <p>{c.contacts}</p>
       <p>{c.theater}</p>
+      <ExpeditionOrders />
       <FleetCommands />
       <FleetExercise />
       <p>{c.sight}</p>

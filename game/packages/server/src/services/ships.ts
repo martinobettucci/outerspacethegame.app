@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
+/** @spec docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
 import { notices } from '../messages/catalogue.js';
@@ -552,6 +554,39 @@ function segCircleIntersectionPc(
   return Math.max(0, t2 - t1);
 }
 
+/** Read-only propulsion snapshot, shared with the departure review.
+ * The ship and any berth or attached craft are locked by the caller. */
+export async function effectiveDrive(client:pg.PoolClient,ship:ShipRow,origin:Plot,nowMs:number) {
+  const moveAccessories: string[]=Array.isArray(ship.accessories)?ship.accessories:[];
+  const moveConvs = (ship.conversions??{}) as Record<string,{runPct?:number;boostUntilMs?:number}>;
+  const slingKey=moveAccessories.includes('gravity_sling_enhanced')?'gravity_sling_enhanced':'gravity_sling';
+  let inStarWindow=false;
+  if((moveConvs[slingKey]?.runPct??0)>0){
+    const {rows}=await client.query(
+      `SELECT 1 FROM bodies WHERE body_type='star'
+         AND (x-$1::float)^2 + (y-$2::float)^2 <= $3::float^2 LIMIT 1`,
+      [origin.x,origin.y,GRAVITY_SLING.windowPc],
+    );
+    inStarWindow=rows.length>0;
+  }
+  const stats=flightDrive({
+    hullCategory:ship.hull_category,hullSize:ship.hull_size,upgrades:ship.upgrades??{},
+    used:containersUsedTotal(ship.cargo??{},ship.item_cargo,Number(ship.vehicle_containers??0)),
+    containers:effectiveContainers(hullContainers(ship.hull_category,ship.hull_size),moveAccessories),
+    accessories:moveAccessories,conversions:moveConvs,
+  },nowMs,inStarWindow);
+  if(!stats)throw new CommandError('not_found',notices.unknownAirframe);
+  return {moveAccessories,moveConvs,stats}
+}
+export interface WingDeparture {
+  speed:number
+  shortApproach:boolean
+  checkOnly:boolean
+  eventId?:string
+  reserve:number
+  take?:number
+}
+
 export async function moveShip(
   pool: pg.Pool,
   playerId: string,
@@ -584,6 +619,7 @@ export async function dispatchFlight(
   nowMs: number, timeScale: number,
   mode: 'console' | 'survival' = 'console',
   protectedStock?: { resource:string; floor:number },
+  wing?:WingDeparture,
 ): Promise<{ arrivesAt: Date; fuelBurned: number; distancePc: number }> {
   // Use the same world -> hull order as a moving berth and gate access.
   // Read only links belonging to this captain, then recheck under the hull lock.
@@ -608,6 +644,8 @@ export async function dispatchFlight(
   if (!['docked', 'hovering', 'idle'].includes(ship.status)) {
     throw new CommandError('not_available', notices.departureState(ship.status));
   }
+  if(wing && (ship.follow_ship_id||ship.harvesting_star_id||ship.claiming_target_id))
+    throw new CommandError('not_available',notices.fleetBusy(ship.name))
   await assertShipFree(client, shipId);
   await assertShipUnlisted(client, shipId);
   if ((source?.id??null)!==(ship.docked_body_id??ship.hover_body_id??null))
@@ -687,7 +725,7 @@ export async function dispatchFlight(
     ship.claiming_target_id = null;
   }
 
-  const followers=await prepareConvoy(client,ship,nowMs);
+  const followers=await prepareConvoy(client,ship,nowMs,false,wing?.checkOnly);
   const carriesSettlers=ship.settlers>0||followers.some(g=>g.settlers>0);
   // Résolution de la destination.
   let destX: number;
@@ -740,29 +778,18 @@ export async function dispatchFlight(
 
   const origin = shipPosition(ship, nowMs);
   const distance = Math.hypot(destX - origin.x, destY - origin.y);
-  if (distance <= 1e-9 || (distance < 0.5 && !closeApproach)) {
+  if (distance <= 1e-9 || (distance < 0.5 && !closeApproach && !wing?.shortApproach)) {
     throw new CommandError('not_available', notices.destinationTooCloseChoosePoint);
   }
 
-  const moveAccessories: string[]=Array.isArray(ship.accessories)?ship.accessories:[];
-  const moveConvs = (ship.conversions??{}) as Record<string,{runPct?:number;boostUntilMs?:number}>;
-  const slingKey=moveAccessories.includes('gravity_sling_enhanced')?'gravity_sling_enhanced':'gravity_sling';
-  let inStarWindow=false;
-  if((moveConvs[slingKey]?.runPct??0)>0){
-    const {rows}=await client.query(
-      `SELECT 1 FROM bodies WHERE body_type='star'
-         AND (x-$1::float)^2 + (y-$2::float)^2 <= $3::float^2 LIMIT 1`,
-      [origin.x,origin.y,GRAVITY_SLING.windowPc],
-    );
-    inStarWindow=rows.length>0;
+  const {moveAccessories,moveConvs,stats}=await effectiveDrive(client,ship,origin,nowMs);
+  if(wing){
+    if(!(wing.speed>0)||wing.speed>stats.speed+1e-8)throw new CommandError('not_available',notices.fleetCheck)
+    if(wing.checkOnly){
+      const arrivesAt=crossingTime(nowMs+distance/wing.speed*GAME_DAY_SECONDS*1000/timeScale,nowMs)
+      return {arrivesAt,fuelBurned:distance*stats.burnPerPc,distancePc:distance}
+    }
   }
-  const stats=flightDrive({
-    hullCategory:ship.hull_category,hullSize:ship.hull_size,upgrades:ship.upgrades??{},
-    used:containersUsedTotal(ship.cargo??{},ship.item_cargo,Number(ship.vehicle_containers??0)),
-    containers:effectiveContainers(hullContainers(ship.hull_category,ship.hull_size),moveAccessories),
-    accessories:moveAccessories,conversions:moveConvs,
-  },nowMs,inStarWindow);
-  if(!stats)throw new CommandError('not_found',notices.unknownAirframe);
   let extraWearHp=stats.slingWear;
   // W9e ram_scoop : STANCE — la traversée des champs stellaires du
   // TYPE MOTEUR récolte du carburant ∝ runPct contre une usure de
@@ -863,6 +890,7 @@ export async function dispatchFlight(
         const keep=protectedStock?.resource===resource?protectedStock.floor:0;
         const load = Math.min(stats.tank - inTank, Math.max(0,available-keep));
         if (load > 0) {
+          if(wing)wing.take=load;
           await client.query(
             `UPDATE planet_stock SET amount_t = $3, as_of = to_timestamp($4 / 1000.0)
              WHERE body_id = $1 AND resource = $2`,
@@ -875,6 +903,7 @@ export async function dispatchFlight(
         }
       }
     }
+    if (wing&&inTank+1e-9<needed+wing.reserve) throw new CommandError('insufficient_resources',notices.fleetFuel(ship.name));
     if (inTank + 1e-9 < needed) {
       throw new CommandError(
         'insufficient_resources',
@@ -923,7 +952,7 @@ export async function dispatchFlight(
     );
   }
 
-  const travelDays = distance / stats.speed;
+  const travelDays = distance / (wing?.speed ?? stats.speed);
   const arrivesAt = crossingTime(nowMs + (travelDays * GAME_DAY_SECONDS * 1000) / timeScale, nowMs);
   const wasHoverOwnBodyId = ship.status === 'hovering' ? ship.hover_body_id : null;
   await client.query(
@@ -963,6 +992,7 @@ export async function dispatchFlight(
   const moving = { ...ship, status: 'transit' };
   const stores=await rebaseShipSurvival(client, moving, nowMs);
   const receipt=await enqueue(client, 'ship_arrival', arrivesAt, { shipId });
+  if(wing)wing.eventId=receipt;
   if(!['personal','probe'].includes(ship.hull_category)){
    await observe(client,'voyage','depart:'+receipt,nowMs,{kind:'depart',ship:shipId,owner:playerId,trip:String(receipt),
     from:ship.docked_body_id??ship.hover_body_id??null,to:destBodyId,

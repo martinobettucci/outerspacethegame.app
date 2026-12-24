@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-6 | docs/COMBAT.md §16 | docs/SCHEMA.md §093 | docs/DAT.md §14.39 | docs/DESIGN_SYSTEM_APP.md §14.63 | docs/MANUAL_PLAN.md §10.40 */
 /** @spec docs/BACKLOG.md#O4-3 | docs/BACKLOG.md#O4-4 | docs/COMBAT.md §§12–13 | docs/SCHEMA.md §089 | docs/DAT.md §§14.34–14.35 | docs/DESIGN_SYSTEM_APP.md §§14.58–14.59 | docs/MANUAL_PLAN.md §§10.35–10.36 */
 import {
   FLEET_RULES,
@@ -44,6 +45,7 @@ export function station(ship: Fighter): FleetStatus {
     id: ship.id,
     side: ship.row.side,
     joined: Number(ship.row.joined_round),
+    cohort: Number(ship.row.entry_cohort ?? 0),
     hp: ship.hp,
     maxHp: ship.maxHp,
     cargo: ship.fit.category === 'cargo',

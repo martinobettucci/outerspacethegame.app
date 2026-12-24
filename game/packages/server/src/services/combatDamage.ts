@@ -1,4 +1,6 @@
+/** @spec docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
 /** @spec docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
+import { refreshTracking } from './pursuitWatch.js';
 import { burnFreight } from '../bourse/deadlines.js';
 /** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
 import {hullLoss} from '../observatory/materiel.js';
@@ -135,6 +137,7 @@ export async function destroyShip(c: pg.PoolClient, ship: ShipRow, point: Vec2, 
   // share this hull's lifetime through their DELETE CASCADE foreign keys.
   if(ship.status==='warehoused')await transition(c,'storage',ship.id,nowMs,{active:false})
   await c.query('DELETE FROM ships WHERE id=$1', [ship.id]);
+  await refreshTracking(c,ship.owner_id,nowMs);
   await depositJunkAt(c, point.x, point.y, debris, nowMs, cause==='nova'?ship.owner_id??null:null,aggressor);
   const supportWorld = ship.docked_body_id ?? ship.hover_body_id;
   if (supportWorld) await recomputePlanetRates(c, supportWorld, nowMs);
@@ -157,7 +160,11 @@ export async function destroyBuilding(c: pg.PoolClient, id: string, point: Vec2,
   await loseOfficers(c,nowMs,'building',id,'building');
   await closeProductionAt(c,id);
   await c.query("DELETE FROM events WHERE processed_at IS NULL AND kind='demolition_complete' AND payload->>'buildingId'=$1",[id]);
+  const watchers=building.key==='telescope'?(await c.query(`
+    SELECT guest_id AS player FROM planet_shares WHERE telescope_id=$1
+    UNION SELECT owner_id FROM bodies WHERE id=$2`,[id,building.body_id])).rows:[]
   await c.query('DELETE FROM buildings WHERE id=$1', [id]);
+  for(const w of watchers)await refreshTracking(c,w.player,nowMs)
   if(building.key==='warehouse'){await display(c,building.body_id,nowMs);await stored(c,nowMs,{world:building.body_id})}
   const definition = BUILDINGS[building.key as BuildingKey];
   let mass = physicalMass(definition?.placementCost);

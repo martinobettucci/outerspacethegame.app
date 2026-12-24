@@ -1,6 +1,10 @@
+/** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
+/** @spec docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
+/** @spec docs/BACKLOG.md#O2-33 | docs/FLIGHT.md §25 | docs/COMBAT.md §§14–15 | docs/SCHEMA.md §092 | docs/DAT.md §14.38 | docs/DESIGN_SYSTEM_APP.md §14.62 | docs/MANUAL_PLAN.md §10.39 */
 /** @spec docs/BACKLOG.md#O6-25 | docs/BACKLOG.md §P1 | docs/OVERHAUL.md §O6.25 | docs/DAT.md §14/14.28 | docs/SCHEMA.md §061 | CLAUDE.md §20 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §2–5/§9 | docs/FLIGHT.md §14 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §7 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.2–§O6.5 | docs/DAT.md §14 | docs/GAME_BOOK.md §15/§22 | docs/DESIGN_GUIDE.md §1/§3.2/§10.4 */
+import { refreshTracking } from './pursuitWatch.js';
 import { patrolGrid, sweptGrid } from './combatGrid.js';
 import {config} from '../config.js';
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §2/§3 | docs/DESIGN_GUIDE.md §9.1/§9.2/§10.4 | docs/MANUAL_PLAN.md §6 */
@@ -70,6 +74,7 @@ async function observeRoute(c: pg.PoolClient, watcher: ShipRow, ship: ShipRow, n
 export async function planCombatPath(c: pg.PoolClient, shipId: string, nowMs: number) {
   const [ship] = await hullRows(c, 's.id=$1', [shipId]);
   if (!exposed(ship) || ship.status !== 'transit' || !ship.departed_at || !ship.arrives_at) return;
+  await refreshTracking(c,ship.owner_id,nowMs);
   const stamp = routeStamp(ship);
   const start = hullPoint(ship, nowMs);
   const end = { x: stamp.destX, y: stamp.destY };
@@ -136,6 +141,7 @@ export async function watchGarrison(c: pg.PoolClient, bodyId: string, nowMs: num
 export async function contactAtRest(c: pg.PoolClient, shipId: string, nowMs: number) {
   const [arriving] = await hullRows(c, 's.id=$1', [shipId]);
   if (!exposed(arriving) || arriving.status === 'transit') return;
+  await refreshTracking(c,arriving.owner_id,nowMs);
   const site = hullPoint(arriving, nowMs);
   const local = await hullRows(c,
     `${EXPOSED_HULL} AND s.owner_id<>$5 AND s.status<>'transit'

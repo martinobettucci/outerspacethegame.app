@@ -1,7 +1,14 @@
+/** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
+/** @spec docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
+/** @spec docs/BACKLOG.md#O2-33 | docs/FLIGHT.md §25 | docs/COMBAT.md §§14–15 | docs/SCHEMA.md §092 | docs/DAT.md §14.38 | docs/DESIGN_SYSTEM_APP.md §14.62 | docs/MANUAL_PLAN.md §10.39 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 import { Switch } from '../components/Hardware';
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/DESIGN_GUIDE.md §6/§9.2/§10 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6/§14 | docs/MANUAL_PLAN.md §6 */
+import { useAppState } from '../state'
+import {useLanguage} from '../i18n/session'
+import { stamp } from '../watch/expeditionReadings'
+import {ShieldAlert} from 'lucide-react'
 import { useState } from 'react';
 import { Crosshair, Globe2, Info, Orbit, Radar, Shield, Swords, Target } from 'lucide-react';
 import {
@@ -168,6 +175,20 @@ function SiegeOrders({ planet, board, ship, controls }: {
   </div>;
 }
 
+function HostileOrder({target,shipId}:{target:ShipContact;shipId?:string}){
+ const {setView}=useAppState()
+ const lang=useLanguage()
+ const fr=lang==='fr'
+ const evidence=target.hostile!
+ return <div className="wing-hostile">
+   <strong><ShieldAlert size={17}/> Hostile · {evidence.victim}</strong>
+   <small>{fr?'Attaque observée le ':'Attack observed '}{stamp(evidence.observedAt,lang)}</small>
+   <button type="button" disabled={target.protected} onClick={()=>setView({kind:'galaxy',fleet:true,formations:true,shipId,vengeance:evidence.sightingId})}>
+    <Crosshair size={15}/> Vengeance
+   </button>
+ </div>
+}
+
 export function TargetPanel({ board, ship, contacts, selected, select, ground, openGround, controls }: {
   board: CombatBoard; ship?: CombatShip; contacts: ShipContact[]; selected?: ShipContact;
   select: (id: string) => void; ground: boolean; openGround: (value: boolean) => void; controls: Controls;
@@ -192,7 +213,7 @@ export function TargetPanel({ board, ship, contacts, selected, select, ground, o
             aria-pressed={selected?.id === c.id} onClick={() => select(c.id)}>
             <HullArt ship={c} size={52} />
             <span className="def-ident"><strong>{c.name}</strong>
-              <small>{c.ownerName}</small></span>
+              <small>{c.ownerName}</small>{c.hostile&&<small className="wing-mark"><ShieldAlert size={13}/> Hostile</small>}</span>
             <span className="def-end">{c.protected && <Shield size={15} aria-label={copy.protected} />}
               {ship && format.distance(combatDistance(ship,c))}</span>
           </button>)}
@@ -203,6 +224,7 @@ export function TargetPanel({ board, ship, contacts, selected, select, ground, o
             <div><h3>{selected.name}</h3><span>{selected.ownerName}</span>
               <small>{format.hull(selected)} · {format.titleCase(selected.status)}</small></div>
           </div>
+          {selected.hostile&&<HostileOrder target={selected} shipId={ship?.id}/>}
           <ShipHail shipId={selected.id} />
           {ship && <EngageContact key={selected.id + ship.id} board={board} ship={ship}
             contact={selected} controls={controls} />}

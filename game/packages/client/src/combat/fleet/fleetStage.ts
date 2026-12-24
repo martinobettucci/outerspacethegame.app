@@ -1,3 +1,6 @@
+/** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
+/** @spec docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
+/** @spec docs/BACKLOG.md#O2-33 | docs/FLIGHT.md §25 | docs/COMBAT.md §§14–15 | docs/SCHEMA.md §092 | docs/DAT.md §14.38 | docs/DESIGN_SYSTEM_APP.md §14.62 | docs/MANUAL_PLAN.md §10.39 */
 /** @spec docs/BACKLOG.md#O4-3 | docs/BACKLOG.md#O4-4 | docs/COMBAT.md §§12–13 | docs/SCHEMA.md §089 | docs/DAT.md §§14.34–14.35 | docs/DESIGN_SYSTEM_APP.md §§14.58–14.59 | docs/MANUAL_PLAN.md §§10.35–10.36 */
 /** @spec docs/BACKLOG.md#O4-3 | docs/COMBAT.md §12 | docs/DAT.md §14.34 | docs/DESIGN_SYSTEM_APP.md §14.58 | docs/MANUAL_PLAN.md §10.35 */
 import * as T from 'three';
@@ -13,7 +16,13 @@ import { createRiftField } from './riftField';
 import { createSalvoTrace, SALVO_DURATION, SALVO_IMPACT } from './salvoTrace';
 import { createHullCinders } from './hullCinders';
 
-export type Picket = { id: string; wing: -1 | 1; model?: HullAppearance; figure?: Actor['figure'] };
+export type Picket = {
+  parade?: boolean;
+  id: string;
+  wing: -1 | 1;
+  model?: HullAppearance;
+  figure?: Actor['figure'];
+};
 export type StageShot = { from: string; to: string; afterMs: number; lethal: boolean };
 export interface ScopeFrame {
   still: boolean;
@@ -59,6 +68,7 @@ export function fleetStage(
   mark: (id: string, x: number, y: number, show: boolean) => void,
   fail: () => void,
 ) {
+  const parade = roster.length > 0 && roster.every((p) => p.parade);
   const rig = new PlanCamera({
     yaw: 7,
     tilt: 44,
@@ -205,7 +215,14 @@ export function fleetStage(
     if (!w || !h || dead) return;
     renderer.setPixelRatio(Math.min(1.7, window.devicePixelRatio, 1590 / w));
     renderer.setSize(w, h, false);
-    rig.resize(w, h, Math.min(w / (roster.length <= 2 ? 10.4 : 16.55), h / 10.25));
+    const crowd = roster.length;
+    const scale = parade
+      ? Math.min(
+          w / (crowd === 1 ? 6 : crowd <= 3 ? 9 : 13),
+          h / (crowd === 1 ? 5 : crowd <= 3 ? 7.2 : 10),
+        )
+      : Math.min(w / (crowd <= 2 ? 10.4 : 16.55), h / 10.25);
+    rig.resize(w, h, scale);
     dirty();
   }
   const detach = rig.attach(canvas, dirty, {
@@ -255,6 +272,30 @@ export function fleetStage(
           true,
         );
         const point = anchor(i, bank.length, wing);
+        if (parade) {
+          const [x, z] =
+            bank.length === 1
+              ? [0, 0]
+              : bank.length === 2
+                ? [
+                    [1.6, -1.7],
+                    [-1.6, 1.7],
+                  ][i]!
+                : bank.length === 3
+                  ? [
+                      [1.8, 0],
+                      [-1.5, -2.7],
+                      [-1.5, 2.7],
+                    ][i]!
+                  : [
+                      [3, 0],
+                      [-0.35, -3],
+                      [-0.35, 3],
+                      [-3.4, -1.2],
+                      [-3.4, 1.2],
+                    ][i]!;
+          point.set(x!, 0, z!);
+        }
         ship.stand.position.copy(point);
         if (bank.length > 3) ship.stand.scale.setScalar(0.79);
         scene.add(ship.stand);

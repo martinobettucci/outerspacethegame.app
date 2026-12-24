@@ -1,3 +1,6 @@
+/** @verifies docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
+/** @verifies docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
+/** @verifies docs/BACKLOG.md#O2-33 | docs/FLIGHT.md §25 | docs/COMBAT.md §§14–15 | docs/SCHEMA.md §092 | docs/DAT.md §14.38 | docs/DESIGN_SYSTEM_APP.md §14.62 | docs/MANUAL_PLAN.md §10.39 */
 /** @verifies docs/BACKLOG.md#O4-3 | docs/BACKLOG.md#O4-4 | docs/COMBAT.md §§12–13 | docs/SCHEMA.md §089 | docs/DAT.md §§14.34–14.35 | docs/DESIGN_SYSTEM_APP.md §§14.58–14.59 | docs/MANUAL_PLAN.md §§10.35–10.36 */
 /** @verifies docs/BACKLOG.md#O4-3 | docs/COMBAT.md §12 | docs/BACKLOG.md#O4-2 | docs/COMBAT.md §§2–3,8–9,11 | docs/OVERHAUL.md §O4.2 | docs/DESIGN_SYSTEM_APP.md §14.57 */
 /** @verifies docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
@@ -5,17 +8,23 @@
 import { renderToStaticMarkup as render } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import {
-  FLEET_RULES, FLEET_TACTICS, COLONY_GRACE_DAYS, COMBAT, FREE_GROUND_BUFFER, GARRISON_SLOTS_BY_LEVEL, GARRISON_SLOTS_PER_TILE,
+  FLEET_REVIEW_MS, FLEET_RULES, FLEET_TACTICS, COLONY_GRACE_DAYS, COMBAT, FREE_GROUND_BUFFER, GARRISON_SLOTS_BY_LEVEL, GARRISON_SLOTS_PER_TILE,
   HULLS, MIN_CREW, UNIT_DEPLOY_MINUTES, UNIT_INSTALL_CONCURRENCY, UNIT_INSTALL_HOURS,
   UNIT_LEVEL_MULT, UNIT_PRODUCTION_HOURS_BY_DISTRICT_LEVEL, UNIT_UPKEEP_CELLS_PER_DAY,
   UPGRADE_EFFECTS, VEHICLE_CARGO_CONTAINERS,
 } from '@atg/shared';
+import { asReal } from '../hooks/durations';
 import { CODEX_FACTS } from './facts';
 import {doctrineText} from '../combat/fleet/tacticsCopy';
 import { CombatBody, OrbitalRefit, VehicleFreight, combatChapter } from './combat';
 import { codexEn } from './strings';
 
 describe('Codex · Defense & conquest', () => {
+  it('explains authorization, simultaneous relief and the need for fresh radar contact', () => {
+    const page=render(<CombatBody/>);
+    expect(page).toContain(asReal(FLEET_REVIEW_MS,'en'));
+    for (const text of ['Fleets and expeditions','The slowest sets the pace','On a tie, the volley resolves first','Losing contact ends the hunt','Stop after this leg']) expect(page).toContain(text);
+  });
   it('keeps the training exercise separate from a real career', () => {
     const page=render(<CombatBody/>);
     expect(page).toContain('/studies/fleet/?lang=en');
@@ -52,7 +61,7 @@ describe('Codex · Defense & conquest', () => {
     }
     expect(html).toContain('Keep tactic');
     expect(html).toContain('An unarmed ship can withdraw');
-    expect(html.match(/<details/g)).toHaveLength(import.meta.env.DEV ? 6 : 5);
+    expect(html.match(/<details/g)).toHaveLength(import.meta.env.DEV ? 7 : 6);
     expect(html).toContain(codexEn.combat.hold(COMBAT.boardingPc,COMBAT.boardingHours));
     expect(html).toContain(codexEn.combat.pocket(COMBAT.shieldPc,COMBAT.shieldDays));
     expect(html).toContain(codexEn.combat.escapeFormula(COMBAT.escapeRatio,COMBAT.escapeCap));

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-6 | docs/COMBAT.md §16 | docs/SCHEMA.md §093 | docs/DAT.md §14.39 | docs/DESIGN_SYSTEM_APP.md §14.63 | docs/MANUAL_PLAN.md §10.40 */
 /** @spec docs/BACKLOG.md#O4-3 | docs/COMBAT.md §12 | docs/DAT.md §14.34 | docs/DESIGN_SYSTEM_APP.md §14.58 | docs/MANUAL_PLAN.md §10.35 */
 import { simultaneousVolley, type CombatSide, type FireOrder } from './combat.js';
 import type { NpcRole } from './types.js';
@@ -57,7 +58,13 @@ export function patchSupply(ship: FleetCrew): PatchSource | null {
   if (ship.hp <= 0 || ship.hp >= ship.maxHp) return null;
   if (
     ship.steelT >= FLEET_RULES.repairSteelT &&
-    ship.fittings.some((k) => k === 'fab_bay' || k === 'fab_bay_enhanced' || k === 'hull_patch_kit' || k === 'hull_patch_kit_enhanced')
+    ship.fittings.some(
+      (k) =>
+        k === 'fab_bay' ||
+        k === 'fab_bay_enhanced' ||
+        k === 'hull_patch_kit' ||
+        k === 'hull_patch_kit_enhanced',
+    )
   )
     return 'steel_l';
   return ship.fittings.includes('repair_cassette') ? 'repair_cassette' : null;
@@ -99,6 +106,7 @@ export interface FleetStatus extends FleetCrew {
   side: CombatSide;
   cargo: boolean;
   joined: number;
+  cohort?: number;
   fired: number | null;
   stalled: number | null;
   guns: boolean;
@@ -124,7 +132,11 @@ type Candidate = FireOrder['candidates'][number];
 type Volley = ReturnType<typeof simultaneousVolley>;
 type FiringHull = { ship: FleetStatus; order: FireOrder; targets: Candidate[]; tactic: FleetTactic };
 const cmp = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
-const waiting = (s: FleetStatus) => Math.max(s.joined, s.fired ?? 0);
+type TurnRank = Pick<FleetStatus, 'id' | 'cohort' | 'joined' | 'fired'>;
+const waiting = (s: TurnRank) => Math.max(s.joined, s.fired ?? 0);
+export function compareTurn(a: TurnRank, b: TurnRank) {
+  return waiting(a) - waiting(b) || (a.cohort ?? 0) - (b.cohort ?? 0) || cmp(a.id, b.id);
+}
 
 function candidateList(
   order: FireOrder,
@@ -177,11 +189,7 @@ function choose(orders: readonly FireOrder[], roster: Map<string, FleetStatus>, 
     )
       continue;
     const last = slots.get(ship.side)?.ship;
-    if (
-      last &&
-      (waiting(last) < waiting(ship) || (waiting(last) === waiting(ship) && cmp(last.id, ship.id) <= 0))
-    )
-      continue;
+    if (last && compareTurn(last, ship) <= 0) continue;
     const choice = candidateList(order, ship, roster, round);
     if (choice.targets.length) slots.set(ship.side, choice);
   }

@@ -1,0 +1,595 @@
+/** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
+/** @spec docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
+/** @spec docs/BACKLOG.md#O2-33 | docs/FLIGHT.md §25 | docs/COMBAT.md §§14–15 | docs/SCHEMA.md §092 | docs/DAT.md §14.38 | docs/DESIGN_SYSTEM_APP.md §14.62 | docs/MANUAL_PLAN.md §10.39 */
+.atg-roster .wing-open {
+  width: 100%;
+  margin: 0 0 11px;
+  background: linear-gradient(180deg, #193c46, #0e242d);
+  box-shadow:
+    inset 0 1px #b4e9ec54,
+    inset 0 -3px #01081180;
+  color: #a0f4f3;
+  border: 1px solid #377584;
+  min-height: 36px;
+  font-size: 13px;
+}
+.wing-desk {
+  --deck-bg:
+    linear-gradient(160deg, #203743ee, #0c161ef4 77%), url('/generated/bridge-enamel.webp') center/460px;
+  --key-bg: linear-gradient(#2c4654, #192d39 72%, #14232d);
+  --dip: inset 0 1px #cee8f230, inset 0 -3px #041019bc, 0 2px 3px #01080cba;
+  --rim: #395967;
+  --body: #d4e4ed;
+  --cold: #8adddf;
+  --warm: #ffc283;
+  --phosphor: #8bf4e7;
+  --dim: #9ab6c6;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  isolation: isolate;
+  color: var(--body);
+  font-size: 14px;
+  background:
+    radial-gradient(ellipse at 63% 14%, #264454ac, transparent 71%),
+    linear-gradient(145deg, #041017f3, #050a12db),
+    url('/generated/bridge-enamel.webp') repeat;
+}
+.wing-desk * {
+  box-sizing: border-box;
+  min-width: 0;
+}
+.wing-desk :is(h1, h2, h3, p) {
+  margin: 0;
+}
+.wing-desk button,
+.def .wing-hostile button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font: 550 13px/1.26 var(--font-body);
+  color: var(--body, #d4e4ed);
+  background: var(--key-bg, linear-gradient(#3c4c57, #202f38));
+  box-shadow: var(--dip, inset 0 1px #ffffff22);
+  border: 1px solid #486671;
+  border-radius: 4px;
+  padding: 8px 11px;
+  min-height: 36px;
+  cursor: pointer;
+  transition:
+    box-shadow 0.16s ease,
+    color 0.16s ease,
+    filter 0.16s ease;
+}
+.wing-desk button[aria-pressed='true'] {
+  color: var(--phosphor);
+  background: linear-gradient(0deg, #103e46, #112532);
+  border-color: #4b94a0;
+  box-shadow:
+    inset 0 2px 6px #05131c,
+    inset 0 -2px #4bd1dd70;
+}
+.wing-desk button:disabled {
+  opacity: 0.52;
+  cursor: default;
+}
+.wing-desk button:hover:enabled,
+.def .wing-hostile button:hover:enabled {
+  filter: brightness(1.23);
+  border-color: #b9f1fb;
+}
+.wing-desk button:active:enabled {
+  box-shadow: inset 0 2px 4px #01050c;
+}
+.wing-desk :is(button, input, select, canvas):focus-visible {
+  outline: 2px solid #ffd189;
+  outline-offset: 1px;
+}
+.wing-desk button > svg,
+.wing-desk h3 > svg {
+  flex-shrink: 0;
+}
+.wing-desk :is(input:not([type='range']), select) {
+  background: #04151ce8;
+  color: var(--phosphor);
+  box-shadow: inset 0 3px 4px #000b;
+  border-radius: 4px;
+  border: 1px solid var(--rim);
+  padding: 8px 9px;
+  width: 100%;
+  min-height: 38px;
+  font: 500 13px/1.4 var(--font-mono);
+  text-overflow: ellipsis;
+}
+.wing-desk option {
+  background: #0e2028;
+  color: #d4e4ed;
+}
+.wing-desk h1,
+.wing-desk h2 {
+  font: 550 clamp(16px, 1.51vw, 25px) / 1.22 var(--font-display);
+  overflow-wrap: anywhere;
+}
+.wing-desk h3,
+.wing-link,
+.wing-hud > span,
+.wing-core > header small {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font: 550 11px/1.4 var(--font-mono);
+  color: var(--cold);
+}
+.wing-top {
+  display: flex;
+  align-items: center;
+  padding: 9px 14px;
+  gap: 13px;
+  background: var(--deck-bg);
+  box-shadow: var(--dip);
+  border-bottom: 1px solid var(--rim);
+}
+.wing-top h1 {
+  flex: 1;
+}
+.wing-top b {
+  font: 600 13px/1 var(--font-mono);
+  color: var(--warm);
+}
+.wing-link:before,
+.wing-hud > span:before,
+.wing-source:before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #a4f9dd;
+  box-shadow: 0 0 7px 1px #51f8c5c7;
+  animation: wing-carrier 3.2s ease-out infinite;
+}
+.wing-link[data-broken='true'] {
+  color: var(--warm);
+}
+.wing-link[data-broken='true']:before {
+  background: #fc9950;
+  box-shadow: 0 0 8px #f58438;
+}
+@keyframes wing-carrier {
+  0%,
+  34%,
+  41%,
+  89%,
+  100% {
+    opacity: 1;
+  }
+  37%,
+  94% {
+    opacity: 0.57;
+  }
+}
+.wing-work {
+  min-height: 0;
+  flex: 1;
+  display: grid;
+  grid-template-columns: clamp(207px, 20.5%, 350px) minmax(0, 1fr) clamp(315px, 29%, 510px);
+  grid-template-rows: minmax(0, 1fr);
+  gap: 10px;
+  padding: 11px 12px 12px;
+  overflow: auto;
+}
+.wing-roster,
+.wing-core,
+.wing-right {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: var(--deck-bg);
+  border-radius: 6px;
+  box-shadow: var(--dip);
+  border: 1px solid var(--rim);
+  min-height: 0;
+  padding: 12px;
+}
+.wing-roster .wing-new {
+  color: var(--phosphor);
+  border-color: #507f85;
+}
+.wing-pick,
+.wing-line,
+.wing-paper {
+  overflow: auto;
+  scrollbar-color: #466570 #09121ad6;
+  scrollbar-width: thin;
+  min-height: 0;
+  overscroll-behavior: contain;
+}
+.wing-pick,
+.wing-edit,
+.wing-orders,
+.wing-journal,
+.wing-check {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 3px;
+}
+.wing-pick h3,
+.wing-journal h3 {
+  margin: 8px 0 1px;
+  color: var(--warm);
+}
+.wing-pick > button,
+.wing-line > div > button:first-child {
+  width: 100%;
+  gap: 8px;
+  justify-content: start;
+  padding: 5px 8px;
+  flex-shrink: 0;
+  min-height: 56px;
+  text-align: left;
+}
+.wing-pick > button[aria-pressed='true'],
+.wing-line > div > button[aria-pressed='true'] {
+  box-shadow:
+    inset 3px 0 var(--phosphor),
+    inset 0 0 13px #72ebe515;
+}
+.wing-pick > button b,
+.wing-line > div > button b,
+.wing-line svg {
+  color: var(--warm);
+  font: 500 12px/1.2 var(--font-mono);
+}
+.wing-pick > button span,
+.wing-line > div > button span,
+.wing-focus span,
+.wing-core > header span {
+  flex: 1;
+  display: grid;
+  gap: 4px;
+}
+.wing-desk strong,
+.wing-desk small {
+  overflow-wrap: anywhere;
+}
+.wing-pick img,
+.wing-line img {
+  height: 39px;
+  width: 48px;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 2px #0009);
+}
+.wing-desk small,
+.wing-desk time {
+  font: 500 12px/1.35 var(--font-mono);
+  color: var(--dim);
+}
+.wing-desk p {
+  color: #b4cbd6;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.wing-core {
+  gap: 7px;
+}
+.wing-core > header,
+.wing-focus,
+.wing-line > div,
+.wing-right footer,
+.wing-journal header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.wing-core > header {
+  flex-shrink: 0;
+  max-height: 23%;
+  overflow: auto;
+  padding: 2px 3px 5px;
+}
+.wing-core > header button {
+  max-width: 45%;
+}
+.wing-optics {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--rim);
+  border-radius: 4px;
+  background: #03070a;
+  flex: 1;
+  min-height: 190px;
+}
+.wing-optics .fleet-optics {
+  position: absolute;
+  inset: 0;
+}
+.wing-optics .fleet-optics-keys button {
+  width: 32px;
+  height: 32px;
+  min-height: 32px;
+  padding: 0;
+}
+.wing-hud {
+  position: absolute;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  top: 7px;
+  left: 8px;
+  right: 8px;
+  pointer-events: none;
+}
+.wing-hud > span {
+  padding: 7px 8px;
+  color: #c5f3f5;
+  background: #071219cf;
+  border-left: 2px solid var(--cold);
+  font-size: 10px;
+}
+.wing-hud button {
+  pointer-events: auto;
+  font-size: 11px;
+  min-height: 31px;
+  padding: 4px 10px;
+}
+.wing-no-hull {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 25px;
+  padding: 30px;
+  text-align: center;
+  color: #add2dd;
+  background:
+    linear-gradient(#08233366, #021319a1),
+    url('/generated/perseus-dusk.webp') center/cover;
+}
+.wing-focus {
+  padding: 6px 9px;
+  font-size: 14px;
+  color: var(--phosphor);
+  background: #051820c7;
+  border-radius: 4px;
+  border: 1px solid #314c54;
+}
+.wing-focus:empty {
+  display: none;
+}
+.wing-focus span:last-child {
+  text-align: right;
+  font-family: var(--font-mono);
+}
+.wing-line {
+  max-height: 32%;
+  padding: 2px;
+}
+.wing-line > div {
+  align-items: stretch;
+}
+.wing-line > div + div {
+  margin-top: 5px;
+}
+.wing-line > div > button:first-child {
+  flex: 1;
+}
+.wing-line > div > button {
+  padding: 6px;
+}
+.wing-right {
+  padding: 10px;
+}
+.wing-right footer {
+  padding: 3px;
+}
+.wing-right footer button {
+  flex: 1;
+  min-height: 40px;
+}
+.wing-right button.wing-send {
+  flex: 2;
+  color: #211506;
+  background: linear-gradient(#ffeeae, #ffc864 54%, #ed9137 99%);
+  border-color: #f5cf7b;
+  box-shadow:
+    inset 0 1px #fff3d3,
+    inset 0 -3px #68391bba,
+    0 2px 5px #000c,
+    0 0 15px #fdbe6425;
+  font-weight: 700;
+}
+.wing-right button.wing-send:disabled {
+  filter: saturate(0.31);
+}
+.wing-paper {
+  flex: 1;
+  padding: 9px;
+  background:
+    repeating-linear-gradient(0deg, #00000008 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at top, #11323c, #06151b 60%);
+  border-radius: 8px;
+  border: 1px solid #375357;
+  box-shadow: inset 0 0 24px #02070caa;
+}
+.wing-paper label {
+  display: grid;
+  gap: 7px;
+  color: var(--cold);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+.wing-paper label strong {
+  color: var(--warm);
+  font-family: var(--font-mono);
+}
+.wing-paper input[type='range'] {
+  width: 100%;
+  min-height: 30px;
+  accent-color: var(--warm);
+  cursor: ew-resize;
+}
+.wing-switches,
+.wing-point {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+}
+.wing-switches button {
+  min-height: 40px;
+}
+.wing-switches button:last-child {
+  color: #ffbe80;
+}
+.wing-switches button:last-child[aria-pressed='true'] {
+  background: linear-gradient(#311a16, #633023);
+  border-color: #f69162;
+  box-shadow: inset 0 -2px #f7a963;
+}
+.wing-check > strong,
+.wing-check article > strong {
+  color: var(--phosphor);
+}
+.wing-alarm,
+.wing-feedback,
+.wing-paper article,
+.wing-source {
+  display: grid;
+  gap: 5px;
+  padding: 9px;
+  background: #09252ccd;
+  border: 1px solid #31515d;
+  border-radius: 4px;
+  box-shadow: inset 0 2px 4px #01101789;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.wing-feedback {
+  color: var(--phosphor);
+  overflow: auto;
+  max-height: 25%;
+}
+.wing-alarm,
+.wing-feedback[data-error='true'],
+.wing-paper .wing-danger,
+.wing-journal [data-result='lost'],
+.wing-journal [data-result='late'] {
+  color: #ffc396;
+  border-color: #824d37;
+  background-color: #3a201ad6;
+}
+.wing-alarm strong,
+.wing-source,
+.wing-check > small {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.wing-source:before {
+  flex: none;
+}
+.wing-edit .wing-checkbox {
+  justify-content: start;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.wing-checkbox span {
+  flex-shrink: 0;
+  display: inline-grid;
+  place-items: center;
+  min-width: 27px;
+  height: 24px;
+  color: var(--warm);
+  font: 500 13px/1 var(--font-mono);
+  background: #041017b0;
+  border-radius: 3px;
+}
+.wing-journal header {
+  flex-wrap: wrap;
+}
+.wing-journal time {
+  font-size: 11px;
+}
+.def .wing-hostile {
+  padding: 10px 12px;
+  display: grid;
+  align-items: center;
+  gap: 7px;
+  background: linear-gradient(95deg, #412017, #251a19);
+  border-left: 3px solid #ffa167;
+  color: #ffca91;
+}
+.def .wing-hostile strong,
+.def .wing-mark {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #ffb579;
+}
+.def .def-echo[data-hostile='true'] {
+  color: #ff9755;
+  background: #432019;
+  border-color: #f68a58;
+}
+.def .fw-watch-wing {
+  font-size: 11px;
+  color: #f4c38e;
+}
+.def .wing-hostile button {
+  min-height: 34px;
+}
+@media (max-height: 780px), (max-width: 1260px) {
+  .wing-work {
+    gap: 6px;
+    padding: 7px;
+  }
+  .wing-roster,
+  .wing-core,
+  .wing-right {
+    padding: 7px;
+    gap: 6px;
+  }
+  .wing-paper {
+    padding: 6px;
+  }
+  .wing-pick,
+  .wing-edit,
+  .wing-orders,
+  .wing-journal,
+  .wing-check {
+    gap: 8px;
+  }
+  .wing-pick > button,
+  .wing-line > div > button:first-child {
+    min-height: 48px;
+  }
+  .wing-top {
+    padding: 7px 9px;
+  }
+}
+@media (max-width: 980px) {
+  .wing-link {
+    display: none;
+  }
+  .wing-work {
+    grid-template-columns: 200px minmax(315px, 1fr) 302px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wing-link:before,
+  .wing-hud > span:before,
+  .wing-source:before {
+    animation: none;
+  }
+  .wing-desk button {
+    transition: none;
+  }
+}

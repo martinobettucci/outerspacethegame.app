@@ -1,7 +1,10 @@
+/** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
+/** @spec docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
+/** @spec docs/BACKLOG.md#O2-33 | docs/FLIGHT.md §25 | docs/COMBAT.md §§14–15 | docs/SCHEMA.md §092 | docs/DAT.md §14.38 | docs/DESIGN_SYSTEM_APP.md §14.62 | docs/MANUAL_PLAN.md §10.39 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/DESIGN_GUIDE.md §6/§9.2/§10 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6/§14 | docs/MANUAL_PLAN.md §6 */
 import { useState } from 'react';
-import { Crosshair, LocateFixed, Maximize, Radar, Shield } from 'lucide-react';
+import { Crosshair, LocateFixed, Maximize, Radar, Shield, ShieldAlert } from 'lucide-react';
 import { COMBAT, combatDistance, type CombatShip, type ShipContact } from '@atg/shared';
 import { useCombatText } from './copy';
 
@@ -53,12 +56,13 @@ export function Scope({ ship, contacts, selected, select }: {
       {groups.map((group) => {
         const focused = group.contacts.find((c) => c.id === selected?.id);
         const first = focused ?? group.contacts[0]!;
-        const label = format.grouped(group.contacts.map((c) => c.name));
+        const hostile=group.contacts.some(h=>!!h.hostile)
+        const label = (hostile?'Hostile · ':'')+format.grouped(group.contacts.map((c) => c.name));
         return <button type="button" className="def-echo" key={group.contacts[0]!.id}
           style={{ left: 50 + group.x * 87 / 2.2 + '%', top: 50 + group.y * 87 / 2.2 + '%' }}
-          aria-pressed={!!focused} aria-label={label} title={label} data-shield={first.protected || undefined}
+          data-hostile={hostile} aria-pressed={!!focused} aria-label={label} title={label} data-shield={first.protected || undefined}
           onClick={() => select(cycleGroup(group, selected?.id).id)}>
-          {first.protected ? <Shield size={22} aria-hidden /> : <Crosshair size={22} aria-hidden />}
+          {hostile?<ShieldAlert size={22} aria-hidden/>:first.protected ? <Shield size={22} aria-hidden /> : <Crosshair size={22} aria-hidden />}
           {group.contacts.length > 1 && <span>{group.contacts.length}</span>}
         </button>;
       })}

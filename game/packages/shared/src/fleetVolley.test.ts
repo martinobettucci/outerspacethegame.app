@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O4-6 | docs/COMBAT.md §16 | docs/SCHEMA.md §093 | docs/DAT.md §14.39 | docs/DESIGN_SYSTEM_APP.md §14.63 | docs/MANUAL_PLAN.md §10.40 */
 /** @verifies docs/BACKLOG.md#O4-3 | docs/COMBAT.md §12 | docs/DAT.md §14.34 | docs/DESIGN_SYSTEM_APP.md §14.58 | docs/MANUAL_PLAN.md §10.35 */
 import { describe, expect, it } from 'vitest';
 import type { FireOrder } from './combat.js';
@@ -48,6 +49,20 @@ function aim(ships: FleetStatus[]): FireOrder[] {
 }
 const fire = (ships: FleetStatus[], r = 1) => fleetVolley(aim(ships), ships, r);
 describe('a simultaneous pair with a single activation per camp', () => {
+  it('retains the declared shooter ahead of lower-ID relief on both sides', () => {
+    const ships = ['A', 'B'].flatMap((side) => [
+      h(side + '1', 'battery', { cohort: 2 }),
+      h(side + '9', 'battery', { cohort: 0 }),
+      h(side + '2', 'battery', { cohort: 1 }),
+    ]);
+    const active = (fleet: FleetStatus[]) => fleetRotation(aim(fleet).reverse(), fleet, 1);
+    expect(active(ships)).toEqual(['A9', 'B9']);
+    expect(active([...ships].reverse())).toEqual(['A9', 'B9']);
+    const unavailable = ships.map((s) => (s.id.endsWith('9') ? { ...s, hp: 0 } : s));
+    expect(active(unavailable)).toEqual(['A2', 'B2']);
+    const used = ships.map((s) => (s.id.endsWith('9') ? { ...s, fired: 1 } : s));
+    expect(fleetRotation(aim(used), used, 2)).toEqual(['A2', 'B2']);
+  });
   it('rotates through armed hulls, including older members of an allied fleet before a newcomer', () => {
     let roster = ['A1', 'A2', 'A3', 'B1'].map((id) => h(id));
     const sequence = [];

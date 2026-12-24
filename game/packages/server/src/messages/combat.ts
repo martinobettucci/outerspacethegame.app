@@ -1,8 +1,25 @@
+/** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
+/** @spec docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
 /** @spec docs/BACKLOG.md#O4-3 | docs/BACKLOG.md#O4-4 | docs/COMBAT.md §§12–13 | docs/SCHEMA.md §089 | docs/DAT.md §§14.34–14.35 | docs/DESIGN_SYSTEM_APP.md §§14.58–14.59 | docs/MANUAL_PLAN.md §§10.35–10.36 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 import { pair } from './facts.js';
 
 export const combat = {
+  fleetChanged:pair('The fleet has changed. Check its current members before giving orders.','La flotte a changé. Vérifiez sa composition avant de donner un ordre.'),
+  fleetInUse:pair('Each independent ship can belong to just one fleet. Release it first.','Une coque indépendante ne peut appartenir qu’à une flotte. Détachez-la d’abord.'),
+  fleetDraft:pair('Name the fleet and choose distinct ships with the flagship first.','Nommez la flotte et choisissez des coques distinctes, le navire amiral en tête.'),
+  fleetMissing:pair('Select a fleet or an independent ship under your command.','Choisissez une flotte ou un vaisseau indépendant sous vos ordres.'),
+  fleetBusy:(s:string)=>pair(s+' cannot leave. Check its position, attachments, operation or standing program.',s+' ne peut partir. Vérifiez sa position, ses attaches, son opération ou son programme.'),
+  fleetApart:(s:string)=>pair(s+' must first reach the departure point.',s+' doit d’abord rejoindre le point de départ.'),
+  fleetRations:(s:string)=>pair(s+' needs more supplies for the common arrival time.',s+' manque de vivres pour atteindre le point de rendez-vous à la vitesse de la flotte.'),
+  fleetFuel:(s:string)=>pair(s+' lacks fuel for this leg and the selected reserve.',s+' manque de carburant pour le trajet et la réserve demandée.'),
+  reliefEnded:pair('No friendly position is available in that engagement. Check Battles.','Aucune position amie disponible dans ce combat. Consultez les combats en cours.'),
+  reliefWeapon:pair('Send a ready combat ship to open fire. An unarmed craft can only follow the flight.','Prévoyez un vaisseau de combat prêt à tirer. Une coque sans arme peut seulement accompagner le trajet.'),
+  reliefPast:pair('The selected battle has moved or ended. Review the new situation.','Le combat choisi s’est déplacé ou a pris fin. Examinez la nouvelle situation.'),
+  lostHostile:pair('No marked aggressor on radar. Wait for a new contact.','Aucun agresseur marqué sous radar. Attendez un nouveau contact.'),
+  pursuitRefused:pair('The pursuit has stopped or the target is protected. Check your contacts.','La poursuite est terminée ou la cible est protégée. Vérifiez vos contacts.'),
+  fleetCheck:pair('The reviewed route or cost changed. Review departure again.','Le trajet ou son coût a changé. Vérifiez à nouveau le départ.'),
+  fleetPending:pair('Wait for this flight to settle before sending another order.','Attendez la fin de ce vol avant de donner un nouvel ordre.'),
   volleyAlreadyClosed:pair('That firing window has closed. Check the current battle.', 'Cette salve est close. Consultez le tour en cours.'),
   anotherShipDue:pair('Another vessel is due to fire. Check the rotation.', 'Une autre coque doit tirer. Vérifiez le tour de tir.'),
   maneuverUnavailable:pair('Check the crew, fittings, propulsion, sensors and repair stock for this maneuver.', 'Vérifiez l’équipage, les montures, la propulsion, les capteurs et les pièces nécessaires à cette manœuvre.'),

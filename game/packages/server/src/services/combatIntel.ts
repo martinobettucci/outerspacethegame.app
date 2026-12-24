@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
 /** @spec docs/BACKLOG.md#O4-3 | docs/BACKLOG.md#O4-4 | docs/COMBAT.md §§12–13 | docs/SCHEMA.md §089 | docs/DAT.md §§14.34–14.35 | docs/DESIGN_SYSTEM_APP.md §§14.58–14.59 | docs/MANUAL_PLAN.md §§10.35–10.36 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O6-25 | docs/BACKLOG.md §P1 | docs/OVERHAUL.md §O6.25 | docs/DAT.md §14/14.28 | docs/SCHEMA.md §061 | CLAUDE.md §20 */
@@ -9,16 +10,13 @@
 import { notices } from '../messages/catalogue.js';
 import { instrumentGrid } from './combatGrid.js';
 import {
-  colonyGraceUntilMs, combatDistance, evalJunkAmount, JUNK_FIELD_EPSILON_T, shieldDeadlineMs, shipScanPc,
+  colonyGraceUntilMs, combatDistance, evalJunkAmount, JUNK_FIELD_EPSILON_T, shieldDeadlineMs,
   type CombatBoard, type CombatOperation, type CombatShip, type DefenseWorld, type GroundWorld,
   type RaidWorld, type ShipContact, type Vec2,
 } from '@atg/shared';
 import { config } from '../config.js';
 import { evalLazy } from '../sim/lazy.js';
 import { evalShipHull } from '../sim/shipDrain.js';
-import {
-  BASE_SKY_PC, PROBE_SCAN_PC, SHIP_SCAN_PC, TELESCOPE_SCOPE_PC_PER_LEVEL,
-} from './world.js';
 import { CommandError } from './planets.js';
 import {
   combatMs, type CombatReader, groundRestriction, isSanctuary,
@@ -32,47 +30,7 @@ import {activeBattles} from './activeBattles.js';
 import { stationInfo } from './fleetTactics.js';
 import { recentSalvo } from './combatReports.js';
 
-type Scope = Vec2 & { radius: number; level: ShipContact['tier'] };
-
-/** A direct share of the planet is not a share of its telescope.
- * A local scanner never promotes a visitor to an L3 manifest. */
-async function instruments(c: CombatReader, playerId: string, nowMs: number): Promise<Scope[]> {
-  const { rows } = await c.query(
-    `SELECT b.x,b.y,coalesce(max(t.level),0)::int AS level FROM bodies b LEFT JOIN buildings t
-         ON b.id=t.body_id AND t.key='telescope' AND t.status='active'
-       WHERE b.owner_id=$1 AND b.body_type='planet' GROUP BY b.id
-     UNION ALL SELECT b.x,b.y,t.level FROM active_planet_shares sh
-       JOIN bodies b ON b.id=sh.body_id JOIN buildings t ON t.id=sh.telescope_id
-       WHERE sh.guest_id=$1 AND sh.kind='telescope'`, [playerId],
-  );
-  const scopes: Scope[] = rows.map((s) => ({
-    x: s.x, y: s.y, radius: BASE_SKY_PC + TELESCOPE_SCOPE_PC_PER_LEVEL * s.level, level: s.level,
-  }));
-  const ships=await hullRows(c,`s.owner_id=$1
-    AND (s.follow_ship_id IS NULL OR s.status<>'docked')
-    AND (s.status IN ('hovering','idle','docked','stranded')
-          OR (s.status='transit' AND s.hull_category='probe' AND s.probe_level>=2))`,[playerId]);
-  for (const row of ships) {
-    const probe = row.hull_category === 'probe';
-    const level = probe && row.probe_level >= 2 ? 1 : 0;
-    scopes.push({
-      ...hullPoint(row, nowMs), level,
-      radius: probe ? level ? BASE_SKY_PC + TELESCOPE_SCOPE_PC_PER_LEVEL : PROBE_SCAN_PC
-        : shipScanPc(row.accessories ?? [], SHIP_SCAN_PC),
-    });
-  }
-  return scopes;
-}
-
-function contactTier(scopes: Scope[], position: Vec2) {
-  let best: ShipContact['tier'] | undefined;
-  for (const scope of scopes) {
-    if (combatDistance(scope, position) <= scope.radius && (best === undefined || scope.level > best)) {
-      best = scope.level;
-    }
-  }
-  return best;
-}
+import { contactTier,instruments,paintHostiles,type Scope } from './fleetRadar.js';
 
 export async function visibleShipOwner(
   c: CombatReader, playerId: string, shipId: string, nowMs = Date.now(),
@@ -130,6 +88,7 @@ async function scopedContacts(
     }
     contacts.push(ship);
   }
+  await paintHostiles(c,playerId,nowMs,contacts);
   return contacts;
 }
 

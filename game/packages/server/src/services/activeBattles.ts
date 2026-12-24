@@ -1,10 +1,11 @@
+/** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
 /** @spec docs/BACKLOG.md#O4-3 | docs/BACKLOG.md#O4-4 | docs/COMBAT.md §§12–13 | docs/SCHEMA.md §089 | docs/DAT.md §§14.34–14.35 | docs/DESIGN_SYSTEM_APP.md §§14.58–14.59 | docs/MANUAL_PLAN.md §§10.35–10.36 */
 import { fleetRotation, type CombatShip, type CombatWatch, type ShipContact } from '@atg/shared';
 import { fighters, exposed, hullRows } from './combatHulls.js';
 import { combatMs, type CombatReader } from './combatRules.js';
 import { station } from './fleetTactics.js';
 import { viewReport } from './combatReports.js';
-import { duelOrders } from './combatRound.js';
+import { duelOrders, surfaceForecast } from './combatRound.js';
 
 /** One authenticated projection per engagement, including garrison owners
  * without an aircraft. Apply scope before constructing any foreign slot. */
@@ -33,11 +34,7 @@ export async function activeBattles(
   const bodies = rows.flatMap((b) => (b.body_id ? [b.body_id] : []));
   const known = new Set(contacts.map((s) => s.id));
   const members = await hullRows(c, 'part.engagement_id=ANY($1::uuid[])', [ids]);
-  const firing = await fighters(
-    c,
-    members.filter((s) => s.mode === 'duel' && exposed(s)),
-    when,
-  );
+  const firing = await fighters(c, members.filter(exposed), when);
   const { rows: stations } = bodies.length
     ? await c.query(
         `SELECT g.id,g.body_id,g.unit_key,g.level,g.hp,g.posture
@@ -52,6 +49,16 @@ export async function activeBattles(
      WHERE player_id=$2 AND incident_id=active.incident AND kind IN ('round','lost') AND event_at<=$3
      ORDER BY event_at DESC,id DESC LIMIT 1) r ON true`,
     [ids, player, new Date(when)],
+  );
+  const { rows: formations } = await c.query(
+    `SELECT f.id,f.name,array_agg(m.ship_id ORDER BY m.priority) AS ships FROM fleet_formations f
+    JOIN fleet_members m ON f.id=m.formation_id WHERE f.owner_id=$1 GROUP BY f.id ORDER BY f.id`,
+    [player],
+  );
+  const { rows: incoming } = await c.query(
+    `SELECT id,battle_id,name,due_at FROM fleet_expeditions
+    WHERE owner_id=$1 AND battle_id=ANY($2::uuid[]) AND outcome='flying' ORDER BY due_at,id`,
+    [player, ids],
   );
   const result: CombatWatch[] = [];
   for (const battle of rows) {
@@ -83,6 +90,22 @@ export async function activeBattles(
       ...(site && { world: { id: site, name: battle.site } }),
       ...(report && { last: viewReport(report) }),
     };
+    watch.formations = formations.flatMap((f) => {
+      const list = (f.ships as string[]).filter((id) => watch.ships.includes(id));
+      return list.length
+        ? [
+            {
+              id: f.id,
+              name: f.name,
+              ships: list,
+              ...(list.includes(f.ships[0]) && { leader: f.ships[0] }),
+            },
+          ]
+        : [];
+    });
+    watch.relief = incoming
+      .filter((e) => e.battle_id === battle.id)
+      .map((e) => ({ id: e.id, name: e.name, dueAt: combatMs(e.due_at) }));
     if (battle.mode === 'duel') {
       const actors = firing.filter((s) => s.row.engagement_id === battle.id && !s.protected);
       const orders = await duelOrders(c, actors);
@@ -96,6 +119,16 @@ export async function activeBattles(
             ?.candidates.filter((o) => seen.includes(o.target.id))
             .map((t) => t.target.id) ?? [];
       }
+    } else {
+      const eligible = await surfaceForecast(
+        c,
+        battle,
+        firing.filter((s) => s.row.engagement_id === battle.id),
+        when,
+      );
+      for (const gun of watch.ground) gun.ready = eligible.includes(gun.id);
+      watch.airTurn = watch.ships.find((id) => eligible.includes(id));
+      if (battle.host === player) watch.protectedSite = watch.ground.length > 0;
     }
     result.push(watch);
   }

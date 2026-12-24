@@ -1,3 +1,6 @@
+/** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
+/** @spec docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
+/** @spec docs/BACKLOG.md#O2-33 | docs/FLIGHT.md §25 | docs/COMBAT.md §§14–15 | docs/SCHEMA.md §092 | docs/DAT.md §14.38 | docs/DESIGN_SYSTEM_APP.md §14.62 | docs/MANUAL_PLAN.md §10.39 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1-35 | docs/OVERHAUL.md §O1.35 | docs/GAME_BOOK.md §6/14/17 | docs/FLIGHT.md §11/12/19.2 | docs/ANIMATION.md §5.4 | docs/DESIGN_SYSTEM_APP.md §14.49 | docs/MANUAL_PLAN.md §10.27 */
 import { useLanguage as usePanelLanguage } from '../i18n/session';
@@ -27,6 +30,7 @@ import { ArrowRight, Box, Fuel, Orbit, Users, Shield, Focus, RadioTower } from '
 import { PortWatch } from '../components/PortWatch';
 import { CrewBoard, duty } from '../components/CrewBoard';
 import { containersUsedTotal, totalFuelUnits } from '@atg/shared';
+import { ExpeditionDesk } from '../watch/ExpeditionDesk';
 import { api, type ShipView } from '../api';
 import { useAppState } from '../state';
 import { hullPortrait, VesselStage } from '../scenes/three/VesselStage';
@@ -158,6 +162,8 @@ export function FleetScreen({ lang = 'en' }: { lang?: 'en' | 'fr' } = {}) {
   const fit = current
     ? [...current.accessories, ...Object.entries(current.upgrades).map(([k, v]) => k + '_l' + v)]
     : [];
+  if(view.kind==='galaxy'&&view.formations)return <ExpeditionDesk lang={lang} ships={roster??[]} ready={!!roster}
+    retry={()=>setAttempt(n=>n+1)} error={error} initial={view.shipId} battle={view.reinforce} sighting={view.vengeance}/>
   return (
     <div className="atg-fleet">
       <aside className="atg-roster" aria-label={legends.fleetRoster}>
@@ -166,6 +172,8 @@ export function FleetScreen({ lang = 'en' }: { lang?: 'en' | 'fr' } = {}) {
           <h1>
             {fr ? 'Flotte' : legends.fleet} <small>{roster?.length ?? '–'}</small>
           </h1>
+          <button type="button" className="atg-fleet-link wing-open"
+             onClick={()=>setView({kind:'galaxy',fleet:true,formations:true,shipId:current?.id})}>{fr?'Flottes et expéditions':'Fleets and expeditions'}</button>
         </header>
         <div className="fleet-watch-search">
           <input

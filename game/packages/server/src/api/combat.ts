@@ -1,3 +1,6 @@
+/** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
+/** @spec docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
+/** @spec docs/BACKLOG.md#O2-33 | docs/FLIGHT.md §25 | docs/COMBAT.md §§14–15 | docs/SCHEMA.md §092 | docs/DAT.md §14.38 | docs/DESIGN_SYSTEM_APP.md §14.62 | docs/MANUAL_PLAN.md §10.39 */
 /** @spec docs/BACKLOG.md#O4-3 | docs/BACKLOG.md#O4-4 | docs/COMBAT.md §§12–13 | docs/SCHEMA.md §089 | docs/DAT.md §§14.34–14.35 | docs/DESIGN_SYSTEM_APP.md §§14.58–14.59 | docs/MANUAL_PLAN.md §§10.35–10.36 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/DESIGN_GUIDE.md §6/§9/§10 | docs/DAT.md §4 | docs/MANUAL_PLAN.md §6 */
@@ -7,6 +10,10 @@ import {
 } from '@atg/shared';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type pg from 'pg';
+import {UNIVERSE_SIZE_PC,type FleetInstruction} from '@atg/shared'
+import {fleetDesk,dissolveFleet,organizeFleet} from '../services/formations.js'
+import {sendExpedition,stopPursuit} from '../services/expeditions.js'
+import {reviewFlight} from '../services/fleetTravel.js'
 import { z } from 'zod';
 import { combatBoard, garrisonWorld } from '../services/combatIntel.js';
 import { combatCommand } from '../services/combatOrders.js';
@@ -15,6 +22,23 @@ import { combatTransaction } from '../services/combatRules.js';
 
 const id = z.string().uuid();
 const shipIds = z.array(id).min(1);
+const group=z.object({id,revision:z.number().int().positive().max(2147483647)}).strict()
+const wing=z.union([z.object({solo:id}).strict(),z.object({group}).strict()])
+const coord=z.number().finite().min(0).lt(UNIVERSE_SIZE_PC)
+const goal=z.discriminatedUnion('kind',[
+ z.object({kind:z.literal('point'),x:coord,y:coord}).strict(),
+ z.object({kind:z.literal('orbit'),bodyId:id}).strict(),
+ z.object({kind:z.literal('relief'),battleId:id}).strict(),
+ z.object({kind:z.literal('vengeance'),sightingId:id,extraPc:z.number().finite().min(0).max(UNIVERSE_SIZE_PC),reserve:z.number().finite().min(0).max(UNIVERSE_SIZE_PC)}).strict(),
+])
+const departure=z.object({wing,goal}).strict()
+export const fleetSchema:z.ZodType<FleetInstruction>=z.discriminatedUnion('action',[
+ z.object({action:z.literal('organize'),draft:z.object({name:z.string().trim().min(1).max(48),members:shipIds,current:group.optional()}).strict()}).strict(),
+ z.object({action:z.literal('dissolve'),group}).strict(),
+ z.object({action:z.literal('review'),draft:departure}).strict(),
+ z.object({action:z.literal('send'),draft:departure,signature:id}).strict(),
+ z.object({action:z.literal('stop'),mission:id}).strict()
+])
 const key = z.custom<UnitKey>((v) => typeof v === 'string' && ALL_UNIT_KEYS.includes(v as UnitKey));
 const priority = z.enum(COMBAT_PRIORITIES);
 const vehicle = { bodyId: id, unitId: id };
@@ -58,6 +82,31 @@ export function registerCombatRoutes(
   requirePlayer: (req: FastifyRequest) => Promise<{ id: string }>,
   wrap: (reply: FastifyReply, run: () => Promise<unknown>) => Promise<unknown>,
 ) {
+  app.get('/fleets',async(req,reply)=>{
+    const player=await requirePlayer(req)
+    reply.header('Cache-Control','private, no-store')
+    if(req.headers['x-atg-viewer']!==undefined && req.headers['x-atg-viewer']!==player.id)
+      return reply.code(403).send({error:'session_changed'})
+    return wrap(reply,()=>readBoard(pool,c=>fleetDesk(c,player.id)))
+  })
+  app.post('/fleets/orders',async(req,reply)=>{
+    const {id:player}=await requirePlayer(req)
+    reply.header('Cache-Control','private, no-store')
+    if(req.headers['x-atg-viewer']!==undefined && req.headers['x-atg-viewer']!==player)
+      return reply.code(403).send({error:'session_changed'})
+    const result=fleetSchema.safeParse(req.body)
+    if(!result.success)return invalid(reply)
+    const order=result.data
+    return wrap(reply,async()=>{
+      switch(order.action){
+       case 'organize':return organizeFleet(pool,player,order.draft)
+       case 'dissolve':return dissolveFleet(pool,player,order.group)
+       case 'review':return reviewFlight(pool,player,order.draft)
+       case 'send':return sendExpedition(pool,player,order.draft,order.signature)
+       case 'stop':return stopPursuit(pool,player,order.mission)
+      }
+    })
+  })
   app.get('/combat', async (req, reply) => {
     const player = await requirePlayer(req);
     reply.header('Cache-Control', 'private, no-store');

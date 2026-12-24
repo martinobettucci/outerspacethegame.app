@@ -1,3 +1,6 @@
+/** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
+/** @spec docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
+/** @spec docs/BACKLOG.md#O2-33 | docs/FLIGHT.md §25 | docs/COMBAT.md §§14–15 | docs/SCHEMA.md §092 | docs/DAT.md §14.38 | docs/DESIGN_SYSTEM_APP.md §14.62 | docs/MANUAL_PLAN.md §10.39 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/§O6.3/§O6.10 | docs/COMBAT.md §10–10.1 | docs/MANUAL_PLAN.md §7 */
 import type pg from 'pg';
 import { config } from '../config.js';
@@ -55,7 +58,7 @@ async function dualCareer(pool:pg.Pool,end:number) {
   }
   return {local,buyer};
 }
-export async function seedDamage(pool:pg.Pool) {
+export async function seedDamage(pool:pg.Pool,reserves=false) {
   const scale=config.TIME_SCALE;
   const end=Date.now();
   const day=gameDaysToRealMs(1,scale);
@@ -89,9 +92,29 @@ export async function seedDamage(pool:pg.Pool) {
   }
   const route=await moveShip(pool,local.playerId,shipId,{bodyId:contact.id},options());
   console.info(JSON.stringify({target:contact.name,burn:route.fuelBurned,pc:route.distancePc,days:(+route.arrivesAt-local.nowMs)/day}));
-  await local.tick(+route.arrivesAt);
+  // While the intruder is in transit, pay for two independent defenders.
+  // Leave the actual encounter, designation and launch to the two captains.
+  const alert:string[]=[];
+  if(reserves){
+    for(const name of ['Saffron Wing','Peregrine']){
+      const {playerId,bodyId}=buyer;
+      const yard=await buildShip(pool,playerId,bodyId,{category:'combat',size:'s',name},options());
+      if(+yard.completesAt>end)throw Error('Reserve not ready before the start of the watch.');
+      await local.tick(+yard.completesAt);
+      const fighter=(await fleet(pool,playerId,local.nowMs)).find(s=>s.name===name);
+      if(!fighter)throw Error('The local shipyard did not deliver '+name);
+      const {npc}=await openPod(pool,playerId,{planetId:bodyId,resource:'ore'},
+        {universeSeed:config.UNIVERSE_SEED,nowMs:local.nowMs});
+      await assignCrew(pool,playerId,fighter.id,npc.id,options());
+      await refuelShip(pool,playerId,fighter.id,options());
+      await provisionShip(pool,playerId,fighter.id,options());
+      alert.push(fighter.id);
+    }
+  }
+  if(+route.arrivesAt>local.nowMs)await local.tick(+route.arrivesAt);
   await local.tick(end);
   await undockShip(pool,buyer.playerId,guard);
+  for(const id of alert) await undockShip(pool,buyer.playerId,id);
   for(const id of [local.playerId,buyer.playerId]){
     const board=await combatBoard(pool,id);
     console.info(JSON.stringify({fighters:board.ships.filter(s=>s.category==='combat').map(s=>[s.name,s.stats.canFire,s.status]),contacts:board.contacts.map(s=>[s.name,s.protected])}));

@@ -2,6 +2,18 @@
 
 ## [Non publié]
 
+- **Flottes et expéditions** · Nommez une formation, choisissez son
+  vaisseau amiral et vérifiez le coût du voyage pour chaque membre.
+  Un vaisseau seul peut partir directement. Dans Défense, envoyez un
+  renfort au combat choisi. Il prend son tour sans annuler l’ordre
+  du tireur en place. Les batteries et les défenseurs en orbite se
+  partagent les salves contre un raid.
+- **Vengeance** · Retrouvez les agressions observées dans Signaux.
+  Choisissez un hostile actuellement sous radar et réglez la distance
+  de chasse et la réserve de carburant. Un radar embarqué peut prendre
+  le relais. Une perte de contact met fin à la poursuite et le registre
+  conserve l’incident. En cas de retour, vous décidez de la suite.
+
 - **Défense et combat de flottes** · Suivez les combats en cours depuis
   Défense, choisissez un tireur disponible et transmettez sa manœuvre.
   Les deux camps tirent ensemble, avec une seule activation par camp en duel.

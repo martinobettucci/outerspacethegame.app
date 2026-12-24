@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.5 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
 import { notices } from '../messages/catalogue.js';
@@ -45,7 +46,7 @@ export async function formation(c: pg.PoolClient, host: ShipRow) {
   ).rows;
 }
 
-export async function prepareConvoy(c: pg.PoolClient, host: ShipRow, nowMs: number, gate = false) {
+export async function prepareConvoy(c: pg.PoolClient, host: ShipRow, nowMs: number, gate = false, inspectOnly=false) {
   const guests = await formation(c, host);
   if (gate && (host.settlers > 0 || guests.some((g) => g.settlers > 0)))
     throw new CommandError(
@@ -56,7 +57,7 @@ export async function prepareConvoy(c: pg.PoolClient, host: ShipRow, nowMs: numb
     if (guest.owner_id !== host.owner_id || survivalOverdue(guest, nowMs))
       throw new CommandError('not_available', notices.checkEveryGuestDeparture);
     await assertShipFree(c, guest.id);
-    if (guest.status !== 'hovering') continue;
+    if (guest.status !== 'hovering'||inspectOnly) continue;
     if (gate) throw new CommandError('not_available', notices.exteriorEscortsBerthOrCross);
     // Stop charging the field at the origin. On separation or arrival the
     // path is billed to this escort with its own shields and armour.

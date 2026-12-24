@@ -1,8 +1,12 @@
+/** @spec docs/BACKLOG.md#O4-6 | docs/COMBAT.md §16 | docs/SCHEMA.md §093 | docs/DAT.md §14.39 | docs/DESIGN_SYSTEM_APP.md §14.63 | docs/MANUAL_PLAN.md §10.40 */
+/** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
+/** @spec docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
 /** @spec docs/BACKLOG.md#O4-3 | docs/BACKLOG.md#O4-4 | docs/COMBAT.md §§12–13 | docs/SCHEMA.md §089 | docs/DAT.md §§14.34–14.35 | docs/DESIGN_SYSTEM_APP.md §§14.58–14.59 | docs/MANUAL_PLAN.md §§10.35–10.36 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §2–§3 | docs/MASTER_PLAN.md §W3 | docs/FLIGHT.md §2/§12–§13 | docs/DESIGN_GUIDE.md §8.1 | docs/MANUAL_PLAN.md §6 */
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
 /** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
 /** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
+import { compareTurn } from '@atg/shared';
 import { hitStore, hitWorld } from '../custody/incidents.js';
 import { openingSalvo } from '../observatory/materiel.js';
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17 | docs/MANUAL_PLAN.md §10 */
@@ -14,6 +18,7 @@ import {
 } from '@atg/shared';
 import type pg from 'pg';
 import type { GameEvent } from '../sim/events.js';
+import { witness } from './fleetRadar.js';
 import { damageHull, destroyBuilding, destroyShip, destroyUnit } from './combatDamage.js';
 import { interruptAnchorTransfer } from './ships.js';
 import { restartImpounds } from './combatGround.js';
@@ -34,10 +39,10 @@ interface Battlefield {
 }
 
 async function defendingSite(
-  c: pg.PoolClient, battle: Row, nowMs: number,
+  c: CombatReader, battle: Row, nowMs: number, lock=true,
 ): Promise<Battlefield | null> {
   const { rows } = await c.query(
-    "SELECT id,owner_id,x,y FROM bodies WHERE id=$1 AND body_type='planet' FOR UPDATE", [battle.body_id],
+    "SELECT id,owner_id,x,y FROM bodies WHERE id=$1 AND body_type='planet'"+(lock?' FOR UPDATE':''), [battle.body_id],
   );
   const site = rows[0];
   if (!site?.owner_id) return null;
@@ -47,7 +52,7 @@ async function defendingSite(
   } else if (await isSanctuary(c, site.id)) return null;
   const { rows: active } = await c.query(
     `SELECT * FROM ground_units WHERE body_id=$1 AND status IN ('installed','returning') AND powered
-       ORDER BY id FOR UPDATE`, [site.id],
+       ORDER BY id${lock?' FOR UPDATE':''}`, [site.id],
   );
   const shields = await shieldsFor(c, active.map((u) => u.owner_id));
   const units: Screen[] = active.map((u) => {
@@ -61,7 +66,7 @@ async function defendingSite(
   let objective: Combatant | null = null;
   if (battle.focus_building_id) {
     const { rows: buildings } = await c.query(
-      'SELECT id,key,level,combat_hp FROM buildings WHERE body_id=$1 AND id=$2 FOR UPDATE',
+      'SELECT id,key,level,combat_hp FROM buildings WHERE body_id=$1 AND id=$2'+(lock?' FOR UPDATE':''),
       [site.id, battle.focus_building_id],
     );
     const b = buildings[0];
@@ -79,7 +84,7 @@ function duty(ship: Fighter): boolean {
 }
 
 async function shots(
-  c:CombatReader,battle: Row, fleet: Fighter[], ground: Battlefield | null,
+  c:CombatReader,battle: Row, fleet: Fighter[], ground: Battlefield | null,commit=false,
 ): Promise<FireOrder[]> {
   const orders: FireOrder[] = [];
   const screen=battle.mode==='screen';
@@ -98,7 +103,7 @@ async function shots(
     if (!duty(ship)) continue;
     const source = ship;
     const priority = ship.row.combat_priority;
-    const firesAtSite = (battle.mode === 'raid' && ship.row.side === 'attack') || battle.mode === 'screen';
+    const firesAtSite = (battle.mode === 'raid' && ship.row.side === 'attack') || (screen && ship.row.side==='defense');
     if (firesAtSite && ground) {
       if (atmosphericState(ship.row, battle.body_id) !== 'hover' || !inReach(ship, ground.position)) continue;
       const candidates = ground.units.length
@@ -134,7 +139,7 @@ async function shots(
       // A manual fire order is scoped to its commander. Reinforcing
       // guests cannot silently commit the host's whole garrison to a war.
       const selected=manual.get(u.id);
-      if(screen && (u.owner_id!==battle.initiator_id || u.status!=='installed'))continue;
+      if(u.status!=='installed'||unit.protected||screen&&u.owner_id!==battle.initiator_id)continue;
       if(!screen && u.posture==='hold')continue;
       const candidates=[];
       for(const target of fleet){
@@ -150,7 +155,7 @@ async function shots(
         if(power>0)candidates.push({target,power});
       }
       const manualFire=candidates.some(t=>t.target.id===selected);
-      if(selected&&!manualFire){
+      if(commit&&selected&&!manualFire){
         await c.query('DELETE FROM combat_screen_orders WHERE engagement_id=$1 AND unit_id=$2',[battle.id,u.id]);
       }
       if(candidates.length) orders.push({
@@ -159,6 +164,44 @@ async function shots(
     }
   }
   return orders;
+}
+
+/** Read and resolution use the same one-slot queue for a site. A second
+ * screen order keeps its own focus until the next eligible turn. */
+async function surfaceSelection(c:CombatReader,battle:Row,fleet:Fighter[],ground:Battlefield,commit:boolean) {
+ const orders=await shots(c,battle,fleet,ground,commit)
+ const {rows}=await c.query('SELECT unit_id,fired_round FROM combat_ground_turns WHERE engagement_id=$1',[battle.id])
+ const counters=new Map(rows.map(r=>[r.unit_id,r.fired_round as number]))
+ const selected=new Map<string,{rank:Parameters<typeof compareTurn>[0];order:FireOrder;ground:boolean}>()
+ const turn=battle.round_no+1
+ for(const order of orders){
+   if(!(order.source.hp>0)||!order.candidates.some(t=>t.target.hp>0&&t.power>0))continue
+   const id=order.source.id
+   const ship=fleet.find(s=>s.id===id)
+   const side=ship?.row.side??(battle.mode==='screen'?'attack':'defense')
+   const rank={id,joined:Number(ship?.row.joined_round??0),cohort:Number(ship?.row.entry_cohort??0),
+      fired:ship?Number(ship.row.fired_round??0):counters.get(id)??0}
+   const prior=selected.get(side)
+   if(Math.max(rank.fired,rank.joined)>=turn||prior&&compareTurn(prior.rank,rank)<=0)continue
+   selected.set(side,{rank,order,ground:!ship})
+ }
+ if(commit){
+   for(const entry of selected.values()){
+     if(entry.ground)await c.query(`INSERT INTO combat_ground_turns(engagement_id,unit_id,fired_round)
+       VALUES($1,$2,$3) ON CONFLICT(engagement_id,unit_id) DO UPDATE SET fired_round=excluded.fired_round`,
+       [battle.id,entry.order.source.id,turn])
+     else await c.query('UPDATE combat_participants SET fired_round=$3 WHERE engagement_id=$1 AND ship_id=$2',
+       [battle.id,entry.order.source.id,turn])
+   }
+ }
+ return [...selected.values()].map(s=>s.order)
+}
+
+export async function surfaceForecast(c:CombatReader,battle:Row,fleet:Fighter[],when:number){
+ const ground=await defendingSite(c,battle,when,false)
+ if(!ground)return []
+ const selected=await surfaceSelection(c,battle,fleet.filter(s=>!s.protected),ground,false)
+ return selected.map(o=>o.source.id)
 }
 
 /** Read only. Share the exact eligibility filter with orders and the watch. */
@@ -228,7 +271,7 @@ export async function onRound(c: pg.PoolClient, event: GameEvent) {
     return finish(c, battle, owners, when, round - 1, 'The world or its protection changed.');
   }
   const fleet = ships.filter((s) => !s.protected);
-  const orders=await shots(c,battle,fleet,ground);
+  const orders=ground?await surfaceSelection(c,battle,fleet,ground,true):await shots(c,battle,fleet,null);
   const tactics=battle.mode==='duel'?await resolveShips(c,battle.id,fleet,orders,round,when):null
   const { hits, impacts, pairs } = tactics??simultaneousVolley(orders);
   if (!hits.length) return finish(c, battle, owners, when, round - 1, 'No legal target remains in range.');
@@ -247,6 +290,14 @@ export async function onRound(c: pg.PoolClient, event: GameEvent) {
       name:unit.name, owner:unit.row.owner_id,
       shape:{ kind:'unit', key:unit.row.unit_key, level:unit.row.level },
     });
+  }
+  // A reinforcing gun may have opened fire after first contact. The
+  // victim still has its radar until this simultaneous exchange resolves.
+  for(const {sourceId,targetId} of pairs){
+    const aggressor=fleet.find(f=>f.id===sourceId)
+    const victim=subjects.get(targetId)
+    if(aggressor && victim?.owner)
+      await witness(c,victim.owner,battle.id,[aggressor],victim.name,when)
   }
   for (const impact of impacts) {
     const ship = fleet.find((s) => s.id === impact.id);
