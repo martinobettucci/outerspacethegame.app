@@ -1554,3 +1554,7 @@ List named formations and solo vessels in Fleet. Make flagship, eligible members
 ### 14.61. Vengeance and the last sighting
 
 Use a distinct text and shape as well as color for an observed hostile. Clearly date the record and separate it from a live contact. When the enemy disappears leave no moving marker, distance or actionable button tied to its unseen vessel. Restore the mark on re-entry. From a contact, an eligible fleet or a late arrival, explain the incident and offer an explicit vengeance review when in scope. Show planned cost, intercept uncertainty, last contact and pursuit interruption in both languages.
+
+### 14.62. Last approved flight
+
+On a single confirmation plate, identify any slow member and display the captain's planned point, fuel by hull and minimum supplies, both times, launch and back actions, expiry or stale review, and conditional firing opportunity. Show an explicit reserve control on a pursuit. Make clear when cancel only ends the chase after the current paid leg. Allow normal keyboard traversal and focused cancellation. Show an actionable reason for a failed member.

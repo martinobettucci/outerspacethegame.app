@@ -1330,3 +1330,7 @@ Use the authoritative movement service and worker. Lock members in stable order.
 ### 14.37. Sight and authorization over time
 
 Use one authoritative visibility calculation for the contact list, hostile marks, reports, targeting and pursuit. A projected history describes what was known at a past date. Validate scope again under lock against interpolated motion whenever a chase is dispatched, renewed or reaches range. Avoid reading a later event as an observation at an earlier time. A stale, guessed or disappeared target yields no new position or inventory data. Use scoped and revision-checked tracking. Test sale, capture, rename, fleet split, loss of a watch, telescope revocation, re-entry and no observation by a third account.
+
+### 14.38. Release a reviewed flight once
+
+The client cannot set a speed, estimated time or stock charge. Recompute the review from locked state at the actual release boundary. Use the same physical dispatcher as an independent ship, never manufacture a second movement. Guard replay with command identity, member arrival event, leg and owner. Compute loss of pursuit from the union of real sensor paths. Only ever return the current authorized echo. A future break between moving coverage areas is private simulation state. A stopped chase requires a new command.

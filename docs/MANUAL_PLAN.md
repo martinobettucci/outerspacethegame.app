@@ -545,3 +545,7 @@ Teach a single-probe departure, formation, leader loss, review, speed and indivi
 ### 10.38. Contact memory
 
 Explain how an attack witnessed under radar creates a private mark, how formation radar can relay a chase, what is lost at the edge, what remains in the historical record and how to launch a new pursuit after seeing the enemy again. Explain why a reinforcement command alone never triggers an unapproved revenge attack.
+
+### 10.39. Comparing a departure
+
+Explain that a quote reserves no supplies and a new one replaces it. Explain withdrawal of pursuit authority, the paid leg, explicit extra distance and fuel reserve. A late arrival never starts a fresh war by itself. Use both language editions.

@@ -683,3 +683,7 @@ Represent an owned formation, a deterministic leadership order and at most one m
 ### 091 — Witnessed hostility
 
 Keep a private observation keyed by observer and the actual aggressor at the time of the incident, dated and associated with the historical encounter. Do not store a live target position in this registry. Any operational link must cease on transfer, destruction or cancellation. A chase is a separate owned mission with a unique active commitment per member, a reviewed known arrival point and guarded events. Resuming old events must not reanimate a completed chase, a lapsed battle or a former owner’s mandate. Preserve 090 movements and unrelated diplomatic hostilities.
+
+### 092 — Departure review
+
+Store at most one private short-lived departure comparison per captain. Use an opaque unique key and a database transaction. A successful authorization consumes its review. Isolate historical launch receipts from the current quote. Older saves require no backfill. Keep a scheduled contact check on each live pursuit. A superseded or duplicate check has no authority over a later leg.
