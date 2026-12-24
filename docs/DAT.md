@@ -1056,3 +1056,34 @@ No new physical store or duplicating table. A completed transfer
 on the same vehicle, recipient and port can authorize its physical
 collection. Prior ownership of one vehicle never authorizes
 collection of a second. Enforce all unrelated travel rules.
+
+### 14.24. Dormant world time
+
+O5.6e, OPTIONAL_SERVICES §7.5. Use the existing planetary
+receipt, schedule and impact journal. One partial unique index
+on active subject and kind already enforces a single active
+world record. Derive the sealed state and stop instant from that
+receipt. Do not copy inventory or reset historical snapshots.
+Store the original queue identifiers, creation, checked work
+fields and deadlines. Shift active civilian anchors in the same
+transaction as the transition and rebase. Keep combat and
+universe time out of the translation.
+
+The simulation orders by due time then event id. A later id at
+exactly the same time as a seal has no remaining delay. It may
+be paused with that zero remainder only when the ordered seal
+precedes it. Preserve creation time and id. Guard ordinary calls
+against collecting an overdue event. An earlier id must already
+have run. Never move a held event by name alone. Check the
+world directly or resolve it through the active job, district,
+building or unit. Preserve timers of external ships and enemies.
+Drop stale derived stock and exhaustion predictions before
+recomputing on wake. Avoid inventing deadlines for an already
+interrupted job.
+
+Resume at the recorded release or effective conquest. Resolve
+only the receipt that owns the hold. A repeated restore has no
+rows to move. A disappearing world drops any held appointments.
+Guard commands, rates and derivatives even across a separate
+connection that waited for a world lock. A frozen status is
+private to the holding's owner except for a denial of service.

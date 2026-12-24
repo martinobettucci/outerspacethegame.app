@@ -7442,3 +7442,14 @@ station-name list. Stopped the affected run after observing
 the failure and a separate successful tanker scenario. Gate
 the fix on selection from the named Planets group and unchanged
 economic, navigation and combat assertions.
+
+### O5.6e · The colony calendar
+
+The remaining local planetary receipt must not grant free
+reserves or protection. Keep outside orders, passage and attacks
+on the universe clock. Carry the remaining phase on buildings,
+industrial orders, the population and deployed service. A later
+id on the same millisecond can have a zero remainder. Commit
+the queue and economic semantics ahead of public controls and
+test them on development databases. No outside minting, charge
+or chain action.

@@ -567,3 +567,15 @@ physical store for packing, capacity, recovery and loss. A lock on a
 selected row of the projection is a lock on the underlying inventory
 row. Keep the enclosing world lock to serialize concurrent admission.
 No historical item, identity, order or resource is rewritten.
+
+### 084 — Ordered planetary pauses
+
+O5.6e. Allow a zero remainder in the existing custody_paused
+constraint on due_at and frozen_ms for a same-instant successor
+in the ordered queue. Negative delays remain forbidden. Introduce
+a read-only view of sealed planetary receipt id, body, original
+owner and sealed instant over custody_receipts. Reuse its active
+subject index. No new copies of planets, historical records,
+identities or simulated stock. No write to an existing event or
+receipt during migration. The old constraint is restored only
+on a consistent pre-change backup.

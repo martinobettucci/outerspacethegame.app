@@ -412,3 +412,77 @@ personal reserve without being automatically posted.
 Exercise each subject through the front door, normal and accelerated
 time, including a refusal, a reconnect and a later handover.
 Cover direct hazards and conflicting service calls separately.
+
+### 7.5. A stopped colony
+
+O5.6e and O5.6f. Apply the same age restriction and 48 game
+hours to a settled non-starter body. Include an artificial
+world. The receipt is bound to the named world. A world
+always goes back to the same owner. The 60-day rule cannot
+override control, a hostile capture or a physical loss. A
+world purchase is a separate market transaction. The gate
+remains local and explicitly enabled in development.
+
+Refuse the home world even after its normal bind expires.
+Also refuse a world awaiting settlers, a dead world, an
+existing deed in preparation, active private holds, listings
+or an unresolved outside commitment requiring the port to
+perform an exchange or release a pledged asset. No paid
+contract is erased by dormancy. A visitor already docked keeps
+the right to leave and the remaining stay. Permit retrieval
+of a visitor's own warehoused ship subject to crew and ordinary
+berth rules. Keep through traffic at an open free stargate.
+A paid crossing cannot debit or pay a stopped port. Ships
+already in flight, their fuel and their own provisions,
+encounters, eviction, shared contact, combat and the aging of
+stars remain on their normal clocks. Impound is a legal
+withdrawal clock and remains live. An unfinished shared gate
+belongs to both signatories. Its external timetable continues.
+
+During packing continue the economy, exposure and paid
+domestic work. Prevent competing claims, irreversible departure
+of the population and new transactions that can obstruct
+settlement. A harmful hit to the world, a building or a resident
+defence interrupts packing. A zero-damage volley or contact
+cannot. Resolve and recheck title, location, restrictions and
+permanent losses at the queue deadline. Revoke a stale order
+with a recorded reason. Once sealed, forbid ordinary economic
+commands, fresh civilian admission and any new supply order
+from this world. No market fill, stock transfer, fresh crew
+posting from the planet, installation, port refuel or automatic
+receipt of proceeds. Keep observations and exits working.
+
+At the instant of sealing, evaluate the resource and deposit
+amounts at their old rates exactly once. Record zero new rates.
+Pause births, aging, illness, hunger clocks, production,
+civilian construction, demolition, repairs, retooling, the
+ground defence production queues, deployment and service,
+stationary shipyard and fabrication work, orbital construction,
+a funded climate change and an artificial world's travel steps.
+The local clock does not consume any part of these delays while
+sealed. Shipboard industry and global census are independent.
+A hovering craft loses any ordinary service it had been
+receiving from the world. The usual ship tank and life support
+rules apply immediately. Dock privileges still expire, docked
+hulls retain their existing shelter and workshop repair stops.
+Do not reset colonization date or extend diplomatic grace.
+
+On release or conquest resume surviving domestic work with
+its remaining duration. An interrupted repair or destroyed
+building cannot be revived by the old appointment. Keep service,
+deployment and construction clocks in phase with their own
+stored deadline including an existing retry. Preserve prior
+losses, active fuel consumption, military damage and current
+ownership. Resume civilian rates from the actual current
+stock. Destruction or extinction discards the paused schedule.
+A lost or conquered receipt never produces another world.
+
+O5.6e covers the transaction, calendar and economic boundaries
+before exposing an order. O5.6f adds the protected commands,
+counter, inspection, live hazard routes, Codex and proof. Cover
+a same-instant queue tie, a mid-phase production line, paused
+illness or shortage, damaged facilities, a hostile takeover and
+a star explosion in development, at normal and accelerated time.
+Require ordinary keyboard and mouse controls for playable
+checks. An instrumented database test alone cannot complete
+the player's journey.
