@@ -180,8 +180,9 @@ gap between the two kinds of evidence.
 
 The owner requests accelerated local testing and balance checks. Preserve
 DG §1 and DAT §2.7. Use TIME_SCALE once for the whole deployment. Set it
-before migration, starting local careers, API and worker. Show the speed
-and translate simulated durations to wall time on screen. Use an isolated
+before migration, starting local careers, API and worker. Show the factor
+only to a development operator. Translate simulated durations to wall time
+on player instruments (§O6.34). Use an isolated
 development database per speed to keep old events and continuous stocks
 on the same scale. The development launcher should accept an explicit
 positive factor from the shell and report the active scale. Do not expose
@@ -213,9 +214,10 @@ database available by explicitly selecting its local URL. Never delete
 the Docker volume to switch speeds. Stop only the launcher’s children.
 Use a separate fresh database for experiments. Keep the worker cadence,
 game-second multiplier and physical meaning of a game day legible on
-startup. In play, a multiplier in the command ribbon opens the conversion
-for an hour, day and week, with a reminder about human time limits.
-Accessibility and focus return apply equally to this panel.
+startup in development only. In play the bridge can offer a table of
+durations for an hour, a day and a week and explain human time limits.
+The table and its controls never identify a multiplier. Accessibility
+and focus return apply equally to this panel.
 
 Distinguish two tests of the first voyage.
 
@@ -734,3 +736,9 @@ languages. Cover orders on the ground, flight, technologies, the port,
 diplomacy, equipment and combat. Reuse the dedicated handling of the
 Galactic Exchange. Retain the English default and the language chosen by
 each captain. No change to a transaction, saved data or public identity.
+
+### O6.34. Player time and the development clock
+
+Owner clarification of 24 December 2026 supersedes O6.2–3 and prior assumptions of parity at launch. The fixed production value is undecided. No deployment decision follows from a development default or a test. Keep one server conversion for all simulation rates, deadlines and worker events. Only the local development launcher exposes and accepts a rate at startup with the corresponding isolated career. Never offer an in-game command to retime an existing universe.
+
+For players, express each simulated wait as a game duration and its real equivalent. Keep both meanings explicit at parity. Do not display or discuss the rate, acceleration or its setting in any language, including captions, status lines, accessibility text and the manual. Keep human deadlines in real time only. Preserve unrelated ratios such as cargo, prices, zoom and replay controls. Test with keyboard and mouse at parity and accelerated settings on development careers, including the bridge, the terminal, the trading port and combat. Verify focus, translations, narrow windows and the absence of the control and factor in the player UI. Development-only diagnostics stay outside the player interface.

@@ -8639,3 +8639,7 @@ et vérifié le résultat.
   89,70 ko compressés. L’avertissement de taille concerne le lot 3D
   chargé séparément. O1.40 reste ouverte pour les commandes secondaires.
   O1.41 traite les motifs des refus.
+
+### 2026-12-24 · O6.34 · Séparer les durées du réglage de développement
+
+Le responsable précise que seul le développement permet de voir et de régler la vitesse globale. La valeur fixe de production reste à décider. Les instruments, les dialogues, le Codex et les libellés accessibles présentent uniquement le temps en jeu et le temps réel correspondant. Les délais liés à la personne restent en temps réel. Cette décision remplace le badge demandé par O6.3 et retire l’hypothèse de parité en production. Contrat consigné avant le changement des écrans.

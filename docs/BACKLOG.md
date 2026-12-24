@@ -253,6 +253,9 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O1-41"></a>
 - [~] O1.41 · Operational refusals in the bridge language. O1.40, DAT §14.33, DESIGN_SYSTEM_APP §14.55, MANUAL_PLAN §10.33 and OVERHAUL §O1.41.
 
+<a id="O6-34"></a>
+- [~] O6.34 · Show durations in game time and real time. Reserve the global rate for development operators. DESIGN_GUIDE §1, OVERHAUL §O6.34, DESIGN_SYSTEM_APP §14.56, MANUAL_PLAN §10.34, DAT §2.7.
+
 ## P0 — Préproduction
 
 ### P0.1 Design canon

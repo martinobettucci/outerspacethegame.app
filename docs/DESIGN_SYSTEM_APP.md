@@ -1530,3 +1530,7 @@ the controls. Allow the message to wrap. A failed connection can leave
 an order unconfirmed. Tell the captain to check the outcome before
 trying again. Keep typed confirmations, read-only states and dismissal
 available to both keyboard and mouse.
+
+### 14.56. Durations on board
+
+Pair simulated waiting time and the real wait directly on the instrument. A compact pair of labelled columns or a single line works. Keep unit labels legible, with a nonzero reading for a pending fraction of a second. A bridge duration reference may use paired game and real columns. Exclude the operator setting from every player surface, including hover, accessible names, help, subtitles and empty states. Use a single real label for human deadlines. Apply to both languages at every conversion, including parity.

@@ -525,3 +525,7 @@ O1.41. Distinguish an explicit refusal from a lost reply. Direct the
 reader to check live stock, positions or receipts before resubmitting
 an uncertain order. Show the difference in both languages and keep the
 text near actual controls. An explanation grants no access.
+
+### 10.34. Reading a wait
+
+Explain game durations and their real equivalents with a worked example derived from the current career. Distinguish account age and other human deadlines expressed only in real time. Omit every reference to an accelerator, a multiplier or its configuration. The player can read the lengths of an hour, a day and a week in the bridge duration table. See OVERHAUL §O6.34 and DESIGN_SYSTEM_APP §14.56.
