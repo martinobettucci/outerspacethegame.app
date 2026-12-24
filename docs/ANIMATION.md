@@ -184,3 +184,7 @@ A planar, tilted 3D camera looks across the local battle. Use material matching 
 ## 13. Shared colony geography
 
 Use the builder's layout, terrain basis, structure geometry and material dress in both views. Keep established service berths and ground placements. Industry can remain active as appropriate when the owner observes it. Never encode hidden production in an attacker's image. Ships must clear the roofs, ground fire should begin at the muzzle, and shadows, downwash and impacts should reinforce distance without obscuring combatants. Minimize draw cost and release local resources, including work returned late. Still mode keeps placement and information.
+
+## 14. Coast and descent study
+
+Keep the same recognizable landing field, military architecture and geography throughout the approach. A pitched planar camera can turn, pan, tilt, zoom and reset. Show distinct natural descent, thrust response, contact, opening ramp, deployment, task and recovery. Ground forces stand on the terrain. Use posed, moving three-dimensional figures and equipment at appropriate zoom. The hero is an original crew member. Avoid unsupported stock hero images or other game props. Show motion of machinery, people, lighting and water with stable paused and reduced poses. Keep the four views accessible when three-dimensional graphics are unavailable.

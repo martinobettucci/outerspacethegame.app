@@ -1614,3 +1614,7 @@ The terrain readout must tell a captain whether the buildings are shown on their
 ## 14.76 — Battle optics
 
 Make expansion and collapse keyboard and mouse actions in the physical console. Retain the same canvas. Display the site's name and the next shot in the enlarged view. Prevent focus leaking to hidden controls and restore it on exit. Escape returns to the command panel. Separate live or replay transport, observation quality, contact designators and camera keys. In a masked scene show low interference over the site. Keep the fallback useful without a 3D context. Prefer the existing battle and inspector conventions.
+
+## 14.77 — Flight deck for the landing study
+
+Reuse the bronze, steel, oil-black and phosphor vocabulary of the live instruments. Give the player a tactile four-position lever, a legible range comparison and distinct controls for protection, objective and squad. Explain the current landing lock directly on the monitor. Mark the experiment clearly at all times. Automatic playback, pausing, a deliberate step, restarting, scrubbing and keyboard navigation must remain available. Expose sequence, shot effects and the result in ordinary text. No privileged production controls, clock factors or live command affordances.

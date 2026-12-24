@@ -8885,3 +8885,8 @@ L’existant tranche simultanément chaque minute de jeu, y compris hors connexi
 - La fiche de route affichait en français des motifs de blocage, des carburants et des réserves en anglais. Ils sont traduits.
 - Le test de reconversion minutée échouait une fois sur deux à ×3600. Il écrivait deux instants par deux appels à now(), que la troncature à la milliseconde pouvait inverser. Il écrit désormais le même instant, comme le service. Douze passages réussis sur douze.
 - Développement, dans une copie isolée de 81ca9f3. Typage serveur et client, 2 041 tests partagés, 3 356 serveur, 7 297 client. Intégration complète 926/926 à ×1. À ×3600, 925/926, le seul échec étant la reconversion ci-dessus, corrigée et rejouée ensuite. Quatre parcours techniques de navigateur. Parcours joué depuis l’accueil au clavier et à la souris, en anglais à 1 440 × 900 puis en français à 1 152 × 720, captures observées. Campagne technique complète non rejouée.
+
+### 2026-12-24 · O4.17 · Débarquement à l’étude
+
+- Le responsable envisage des soldats et des héros au sol. En faire un essai jouable à part, en développement, sans décider à sa place de modifier la conquête.
+- Comparer les règles de portée du jeu avec une variante où le canon porte plus loin et les chars peuvent défendre la descente. Tester la survie du transport avant de sortir, la possibilité de se passer de héros, trois objectifs courts et les deux langues.

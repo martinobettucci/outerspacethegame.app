@@ -617,3 +617,7 @@ Show how to enlarge an active watch, rotate and return. Explain still mode and t
 ## 10.56 — A new course in flight
 
 On the helm page, explain that a ship under way can take a new course, that unspent fuel returns to its tank, that the new leg starts where the ship is, and that a running programme pauses. Say that a lone ship leaves its expedition or pursuit. Name no destination the player has not found. Values stay live from the shared rules.
+
+## 10.57 — Landing study
+
+Provide an entry under the fleet exercise in development only. Explain both the present protection of a garrison and the contested experimental descent, the three ground objectives, optional soldier and absence of effects on a career. Make the distinction equally clear in English and French.

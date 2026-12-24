@@ -1412,3 +1412,7 @@ From the active viewer open, operate and leave enlarged optics with keyboard and
 ## 14.57 — A new course in flight
 
 `dispatchFlight` accepts a ship already under way. `sim/courseLeg.ts` reads the paid receipt in `ships.flight_leg`, places the hull at the server instant, settles the part already flown and returns the unspent burn by grade before it pays the new leg, all in one transaction. `settleFlownLeg` is the only place where the flown part is charged. Each leg has its own identifier. Pending events carry it, so an arrival or a contact of a replaced leg does nothing. Orders take the shared timeline lock, which keeps them apart from due events. `leaveSortie` ends the expedition or pursuit of a lone hull, expedition row before passages. A formation of several hulls stays refused through `assertIndependentFlight`. The API accepts `legId` as the leg the player reviewed, exclusive with `from`, and refuses the order if that leg has changed.
+
+## 14.58 — Landing study acceptance
+
+Compare all four current equipment envelopes to the simulator's shared weapons at the actual boundary. In the alternate exercise check simultaneous destruction, loss, lock, a viable descent, alternate objectives and hero effects. Exercise all exposure and protection choices, both languages, narrow and wide input, keyboard, mouse, reduced movement, no WebGL fallback and disposal. Record images at the four stations, failure and at least one successful evacuation. Confirm no live order, authentication, payment or storage dependency.

@@ -331,6 +331,9 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O4-16"></a>
 - [~] O4.16 · Enlarge the live battle camera, inspect the colony and return without losing the tactical context. COMBAT §27, DESIGN_SYSTEM_APP §14.76, MANUAL_PLAN §10.55, DAT §14.56.
 
+<a id="O4-17"></a>
+- [~] O4.17 · Compare actual atmospheric weapons and a contested landing in a development exercise. COMBAT §28, ANIMATION §14, DESIGN_SYSTEM_APP §14.77, MANUAL_PLAN §10.57, DAT §14.58.
+
 ## P0 — Préproduction
 
 ### P0.1 Design canon
