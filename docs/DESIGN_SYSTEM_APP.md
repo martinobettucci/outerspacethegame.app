@@ -1431,3 +1431,17 @@ a readable distinction between hazard, cold and under repair. Preserve
 the same visible controls and keyboard access with animation reduced.
 Use the normal relief and fallback image paths without another render
 surface.
+
+### 14.49. Fleet watch
+
+O1.35. Keep portraits in the scrollable fleet list. Callsign, berth, status
+and names are visible without hovering, including a way to distinguish
+homonyms. Label the search field. Preserve normal Tab navigation, offer
+arrow movement, Enter to view, Escape to clear and a visible control to
+reset. A blank filtered list must leave no active command behind. Avoid
+announcing the live countdown every second. Maintain a legible time and
+reserve readout on the smallest supported window while leaving room for
+the hull. Use the shared panel materials, phosphor, motion and focus
+preferences. Verify keyboard selection, clearing, clocks, two ships with
+the same name, a ship underway, dockside supplies and the view of a live
+work order. Avoid rebuilding the viewer for each update.

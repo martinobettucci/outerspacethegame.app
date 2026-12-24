@@ -578,3 +578,29 @@ dialog, and verify both full and compact target sizes. Use visible
 control geometry and pixel comparisons to complement manual
 inspection. Keep the local fallback if an optical test cannot be
 drawn. Check the existing player journeys which change language.
+
+### O1.35 · Fleet watch
+
+Make the fleet roster useful for a colony with many berths, repeated hull names,
+short callsigns, pending work and ships away from home. Search only records
+already returned to the signed-in commander. Give exact callsign matches
+precedence. Support field queries in English and French and keyboard selection.
+Keep visible search results and the active vessel synchronized through
+controller updates, including a disappearing vessel. Preserve the command,
+crew and inspection links.
+
+Show the current load of food, water and oxygen aboard. Convert the supplies to
+a conservative equivalent in game days at the current complement's basic
+consumption, labelled as an onboard reserve. Display a separate indication of
+whether the stores are being drawn down. A supply from shore does not amount
+to a guarantee of safe passage. Do not project one oxygen value for an old
+manifest that did not record oxygen. Continue to show that manifest's known
+reserves. Use the existing official crew rules, including their exceptions.
+The mixed-population balance experiment does not change any save.
+
+For an active leg retain the authoritative arrival and current progress. Show
+remaining time on both clocks. Stop extrapolating at the due date. A fitted
+accessory or changing shield can have a maintenance pass while the order is
+active. Do not add a repair or energy bonus. Use real moving tools in the 3D
+viewer. Keep the playing field, hover, depth, camera and inspection marks
+readable with normal and reduced motion.

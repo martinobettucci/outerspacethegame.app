@@ -129,3 +129,12 @@ Respect the display's motion setting for every lane and workshop.
 A new reading can change service status while the eye is still.
 Dispose all actors when the target or its model changes. Check
 repeated visits and high magnification, including work in progress.
+
+### 5.4. Ship maintenance
+
+O1.35. Place small moving maintenance drones above the hull only during
+an active fitting or shield operation. Respect the hull's local frame.
+Keep tools above the work surface. A cold ship with no pending work must
+not imply service or passive healing. Make the process legible without
+motion. Return the scene's geometry, lights and materials on selection,
+unmount or completion.

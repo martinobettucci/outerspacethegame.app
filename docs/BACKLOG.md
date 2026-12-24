@@ -162,6 +162,9 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O1-34"></a>
 - [x] O1.34 · Local port traffic and emergency work. ANIMATION §§1–3/5.3, DESIGN_SYSTEM_APP §14.48, MANUAL_PLAN §10.26. Verify the coastline, camera, staffed service, on-site damage and suspended work in the player view.
 
+<a id="O1-35"></a>
+- [~] O1.35 · Fleet watch. OVERHAUL §O1.35, FLIGHT §§11–12/19.2, ANIMATION §5.4, DESIGN_SYSTEM_APP §14.49 and MANUAL_PLAN §10.27. Check repeat names, filters, mixed port duties, provisions and maintenance without changing simulation clocks.
+
 ## P0 — Préproduction
 
 ### P0.1 Design canon

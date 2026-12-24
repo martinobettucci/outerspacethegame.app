@@ -7671,3 +7671,7 @@ Development type checks, 8482 unit tests (1919 shared, 1782 server,
 2741.64 kB chunk. The separate technical browser campaign was
 interrupted after 35 successes. Its remaining 20 were restarted in
 a separate sector and are not counted here.
+
+### 2026-12-24 · O1.35 · Fleet watch specification
+
+Use the signed-in roster, service deadlines and physical stores to guide crew and command decisions. Keep old manifests readable. Preserve the current crew economy while the alternative supply models remain experiments.

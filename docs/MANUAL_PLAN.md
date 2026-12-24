@@ -461,3 +461,12 @@ lights indicate the state of local services. They cannot be selected,
 ordered or traded as ships. A quiet shore may just have no safe route.
 The site's actual work, staffing and damage readouts take precedence
 over these illustrations. Describe a stopped shift and repair check.
+
+### 10.27. Fleet watch
+
+O1.35. Demonstrate two ways to locate a ship by serial or location.
+Cover keyboard selection, a clear filter and the difference between
+seeing a control and issuing an order. Explain the three onboard
+reserves, external support, the difference between an equivalent
+ration duration and a survival guarantee, old oxygen readings, in-flight
+time and how to confirm that work finished.
