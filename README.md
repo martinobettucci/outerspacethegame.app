@@ -4,15 +4,14 @@ A space exploration, colony-management and inter-player commerce game by
 **P2Enjoy Studio**. Single persistent universe, no in-game currency, real game
 first (#P2Enjoy — not a "gamified Ponzi").
 
-> **Project status: IMPLEMENTATION (P1) since 2026-07-12** on explicit owner
-> go. This repository holds the historical Jekyll marketing site, the complete
-> game-design corpus, and the game application under construction in `game/`
-> (pnpm monorepo: shared / server / client / e2e).
+> **Active development.** This branch contains the design corpus and the
+> game application under `game/` (pnpm workspace with shared, server,
+> client and e2e packages). See the backlog and journal for the status
+> of each system and the development runs that exercised it.
 
 ## Purpose
 
 - Preserve and evolve the **design canon** of the game.
-- Host the public marketing/whitepaper site (legacy Jekyll).
 - Serve as the working repository for design, architecture, implementation,
   verification and release history.
 
@@ -36,7 +35,6 @@ first (#P2Enjoy — not a "gamified Ponzi").
 
 ## Stack
 
-- **Site:** Jekyll (Ruby), deployed historically on `gh-pages`.
 - **Game (in construction, `game/`):** PostgreSQL 16 (authoritative, in
   Docker) · TypeScript/Node 22 — Fastify API + tick worker · React + Vite
   client (three.js chart, colony, encounter and vessel scenes) ·
@@ -46,7 +44,6 @@ first (#P2Enjoy — not a "gamified Ponzi").
 
 ## Prerequisites
 
-- Site: Ruby ≥ 3.0, Bundler.
 - Game: Node ≥ 22, pnpm ≥ 10, Docker + Compose.
 
 ## Development method (Claude Code and Codex)
@@ -68,14 +65,6 @@ tests/git-hooks/test-hooks    # self-test of the guards (a few seconds)
 
 `docs/CloudWorker.md` and `docs/.routine` describe an optional scheduled worker.
 No scheduled task is active.
-
-## Install & run — site
-
-```bash
-bundle install
-bundle exec jekyll serve      # http://127.0.0.1:4000
-bundle exec jekyll build      # outputs to _site/
-```
 
 ## Run the game from the repository root
 
@@ -497,23 +486,24 @@ phases are implemented.
 │   ├── DESIGN_SYSTEM_APP.md # game UI design system
 │   ├── AUTOMATION.md, CloudWorker.md  # guards, scheduled worker cycle
 │   └── design/prototypes/  # generated UI prototypes (art direction)
-├── game/                # THE GAME (pnpm monorepo, P1 in progress)
+├── game/                # game workspace
 │   ├── packages/shared/     # shared types, constants, design data
 │   ├── packages/server/     # Fastify API + tick worker + SQL migrations
 │   ├── packages/client/     # React + Vite (three.js, shared planar camera)
 │   ├── packages/e2e/        # Playwright E2E + visual captures
 │   └── docker-compose.dev.yml, scripts/, .env.example
-├── _config.yml, _layouts, _includes, _posts, _economics, _mechanics
-├── assets/              # legacy art + assets/game/ sprite stubs (swap contract)
-└── engine/              # legacy jekyll-hyperstack plugin (not a game engine)
+├── assets/              # game and brand sources
+├── scripts/             # repository guards
+└── tools/               # balance and other development utilities
 ```
 
 ## Known limitations
 
 - The game is under active construction; `docs/BACKLOG.md` is the source of
   truth for what is done (`[x]`), in progress (`[~]`) and not started (`[ ]`).
-- The Jekyll site content (whitepaper, economics pages) predates the 2026
-  redesign and partially contradicts the current canon; it will be reconciled
-  when the site is refreshed (see backlog P0).
+- Commit `39fdbbe` removed the historical Jekyll site, including the
+  whitepaper, economics pages and publishing workflow. Historical copies
+  can describe obsolete rules. Use the design corpus above and the
+  in-game Player Codex for the current game.
 - Staging/production Compose files and deployment do not exist yet; they
   arrive with the first deployment (DAT §6, PROD contract per CLAUDE.md §12).

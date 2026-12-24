@@ -10,15 +10,6 @@ specifications. In accordance with the owner's instruction, none of the
 underlying behavior or documents listed below has been corrected as part of
 this audit.
 
-## IR-007 — Legacy public-site content is acknowledged as conflicting canon
-
-- **Evidence:** `docs/BACKLOG.md` §P0.2 explicitly states that the legacy Jekyll
-  whitepaper and economics pages contradict the 2026 canon and leaves their
-  reconciliation unchecked.
-- **Impact:** public-facing legacy material may describe rules or economics that
-  differ from `docs/GAME_BOOK.md` and `docs/DESIGN_GUIDE.md`.
-- **Status:** known and already backlog-tracked; legacy content left unchanged.
-
 ## IR-008 — Theme-audio build scripts have no dedicated product specification
 
 - **Evidence A:** `assets/tunes/build-theme.mp3.sh` and

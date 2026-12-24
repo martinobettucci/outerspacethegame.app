@@ -7903,3 +7903,12 @@ mondes et les mêmes effectifs 64/191/95. Vérification du §11 contre
 passwords, sessions et l’émission du cookie par l’API. Les 15 tests
 d’intégration api et le test seed-pyramid ont réussi. L’inscription
 par le navigateur technique est passée sur les ports choisis en 6,7 s.
+
+### 2026-12-24 · IR-007 · Référence à la vitrine retirée corrigée
+
+Le précédent 39fdbbe du 13 juillet est un ancêtre de la branche.
+Il a retiré la vitrine, ses collections, son livre blanc, le greffon
+et le processus de publication. Inventaire Git vide pour les entrées
+de référence. Le README et P0.2 reflètent cette décision, sans commande
+Ruby obsolète. La version d’une éventuelle archive publique n’a pas été
+vérifiée. Aucune intervention sur un site publié.
