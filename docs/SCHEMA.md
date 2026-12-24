@@ -275,6 +275,33 @@ exact command time.
   telescope tile indices back to NULL. That loses chosen board positions, so
   no automatic down migration can be lossless.
 
+## 026–040. Flight, equipment and fabrication
+
+These are the changes applied at each step. Later changes extend some
+of the initial constraints. See FLIGHT §§8–14 and MASTER_PLAN W1–W9.
+
+| Migration | Data and invariants |
+|---|---|
+| 026_probe_levels.sql | Adds `ships.probe_level`, required and defaulting to 1. Initially accepts 1 and 2. Migration 029 widens that set. |
+| 027_probe_fuel_order.sql | Nullable `ships.fuel_order` JSONB. A missing order uses the default consumption sequence. The quantities stay in `fuel`. |
+| 028_engine_types.sql | Nullable `ships.engine_type` accepts cold, hot or gas. For hulls other than probes and personal craft, prefer an existing positive fuel, then a present fuel key, then cold. |
+| 029_probe_l3_transfer.sql | Accepts levels 1, 2 and 3. Records `transfer_target_id` (self-reference cleared on deletion with a partial index for non-null targets), `transfer_fuel_type`, `transfer_units` and `transfer_started_at`. An interrupted transfer uses that start instant. |
+| 030_star_fields_morph.sql | `morphing_shield` is the pending hot, cold or radio chemistry. `morph_started_at` marks the start of the rewrite. Both can be absent. |
+| 031_gear_items.sql | Each `planet_items` UUID identifies a physical unit with body, item key and creation time. The body reference cascades on deletion and has an index. Ship accessories start as an empty JSON array and upgrades as an empty JSON object. `installing_item` and `install_started_at` describe work in progress. |
+| 032_work_orders.sql | Each planetary order identifies a ship or item job with JSONB payload and cost, steps completed (0), total steps (20), running or starved status and creation time. Factory and time form an index. Removing the factory clears the reference. Deleting the parent world cascades. See 038 and 040. |
+| 033_crusader.sql | Adds nullable `crusader_stock`, `crusader_pop` and `crusader_infra` JSONB. Deleting the lead ship clears `follow_ship_id`. Berthed or stored large combat craft with a known berth return to hover at that body and lose their berth timestamps. |
+| 034_rigs_as_accessories.sql | Merges existing harvest, junk and claim fittings into the accessory array, retaining other entries and removing duplicates on affected hulls. Legacy effect flags remain. |
+| 035_metamorphic_hull.sql | Adds a single `metamorphic_hull` where missing on hulls with slots. Excludes personal craft and probes. Removal and subsequent refitting are player decisions. |
+| 036_conversions.sql | Each ship gets a non-null `conversions` JSONB object, empty until a conversion is recorded. |
+| 037_deep_scan_intel.sql | `player_body_intel` keeps a tier from 1 to 4 and its grant time per player and body. Both references cascade on deletion. The pair is the primary key. |
+| 038_crusader_fabrication.sql | Work orders may identify a ship instead of a world. The database requires at least one of `body_id` or `ship_id`. The service treats an order with a ship as onboard work. This reference cascades on deletion and is indexed with creation time. `ships.crusader_items` is nullable JSONB. |
+| 039_item_cargo.sql | `ships.item_cargo` is a non-null JSONB array, initially empty. Each occurrence represents one transported item. Cargo and onboard fabrication stock are separate. |
+| 040_building_work_orders.sql | Extends `work_orders.kind` to ship, item and building. Orders keep their existing costs, progress and host. |
+
+The migration runner records file names. Restore a verified development
+backup to recover exact prior berths, fitting duplicates, balances and
+work in progress. Deleting columns cannot reconstruct those records.
+
 ## 041_colony_reform (anti-soft-lock colonizer, GB §18/§19.3/§12, DG §5/§6/§12, owner decision 2026-07-24)
 
 - `bodies.free_colonizer_granted boolean NOT NULL DEFAULT false` — the persisted
@@ -313,7 +340,7 @@ documented down-path or an explicit "irreversible" statement
 (`docs/PROD_MIGRATIONS.md`). Migration 025's specific non-lossless board-position
 rollback is documented in its own section above.
 
-## O3–O4 • planned after 041
+## O3–O4 • applied in development after 041
 
 The protection record (042) is the prerequisite to all title movements.
 See [Combat §1 and §6](COMBAT.md). Original title and shield forfeiture

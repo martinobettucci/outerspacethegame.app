@@ -10,20 +10,6 @@ specifications. In accordance with the owner's instruction, none of the
 underlying behavior or documents listed below has been corrected as part of
 this audit.
 
-## IR-004 — Authoritative schema documentation stops at migration 025
-
-- **Evidence A:** `docs/SCHEMA.md` documents migrations 001 through 025 and then
-  proceeds directly to its rollback section.
-- **Evidence B:** the repository contains migrations 026–033 for probe levels,
-  probe fuel order, engine types, L3 transfer, star fields/morphing, gear items,
-  work orders, and the Crusader W8a schema.
-- **Evidence C:** `docs/PROD_MIGRATIONS.md` already lists migrations 026–033, and
-  `docs/MASTER_PLAN.md` §W1–§W8 describes their functional contracts.
-- **Impact:** `docs/SCHEMA.md` is no longer a complete description of the
-  authoritative PostgreSQL schema, despite CLAUDE.md §24 requiring schema
-  documentation alongside migrations.
-- **Status:** unresolved; schema document and migrations left unchanged.
-
 ## IR-005 — DAT delivery snapshot predates most delivered systems
 
 - **Evidence A:** `docs/DAT.md` §6 labels its current state 2026-07-12 and says

@@ -7872,3 +7872,13 @@ Les 28 tests d’intégration de ships, probeEdges, anchor-transfer et
 continuity ont réussi. L’ancrage et le survol sont passés dans les
 scénarios techniques 2 et 33 de twentyfour. Vérification du transfert
 partiel par les seules commandes du jeu encore prévue.
+
+### 2026-12-24 · IR-004 · Schéma complété entre les migrations 025 et 041
+
+Lecture des quinze migrations et du service workOrders. Le schéma
+décrit les changements de niveau, d’emport et de file de fabrication.
+Le contrôle 038 accepte au moins un support, la base n’exige pas
+l’exclusivité. Seuls les documents ont changé. Comparaison exacte des
+63 noms de fichiers avec schema_migrations de la base locale de
+développement. Les 63 numéros figurent maintenant dans les deux
+inventaires, jusqu’à 084.
