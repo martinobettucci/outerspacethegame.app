@@ -22,7 +22,8 @@
     "resetDb": "bash scripts/resetDb.sh",
     "build": "pnpm -r build",
     "typecheck": "pnpm -r typecheck",
-    "test": "pnpm -r test",
+    "test": "pnpm --filter @atg/shared --filter @atg/server --filter @atg/client test",
+    "test:config": "pnpm --filter @atg/server exec node --import tsx ../e2e/localRun.test.ts",
     "test:integration": "pnpm --filter @atg/server test:integration",
     "test:e2e": "pnpm --filter @atg/e2e test"
   }

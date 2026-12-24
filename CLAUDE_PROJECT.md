@@ -78,7 +78,8 @@ Les commandes font foi dans `README.md`. Correspondance pour
 | Pile, migrations et seed | `./runDev` (le seed est inclus) |
 | Base seule | `cd game && pnpm runDev:db` |
 | Réinitialisation et seed | `cd game && pnpm resetDb` |
-| Tests unitaires | `cd game && pnpm --filter @atg/shared --filter @atg/client --filter @atg/server test` (`pnpm test` lance aussi les E2E, IR-012) |
+| Tests unitaires | `cd game && pnpm test` (shared, server unitaire, client) |
+| Options des campagnes locales | `cd game && pnpm test:config` (sans navigateur ni base) |
 | Types, build | `cd game && pnpm typecheck`, `pnpm build` |
 | Intégration et API | `cd game && pnpm test:integration` |
 | E2E | `cd game && pnpm test:e2e` (démarre son API sur 8081 et le client sur 5173) |

@@ -149,7 +149,8 @@ injecting fictitious demographic history.
 ## Tests (game, from `game/`)
 
 ```bash
-pnpm test               # unit tests (all packages)
+pnpm test               # shared, server unit and client tests, no running services
+pnpm test:config        # local port and browser configuration, no browser launch
 pnpm test:integration   # server integration tests (real local DB required)
 pnpm test:e2e           # Playwright E2E (starts API + client; DB must be up)
 pnpm build              # build all packages
@@ -186,7 +187,7 @@ their own servers and refuse reuse. Set `ATG_CHROMIUM` to an absolute
 executable file path when the default Chromium detection does not suit
 this workstation. Invalid values stop configuration. To check the
 parser without starting any server, use
-`pnpm --filter @atg/server exec tsx ../e2e/localRun.test.ts`.
+`pnpm test:config`.
 
 Two late-career visits can be reproduced locally. Create a different empty
 development database for each visit and point DATABASE_URL at it on

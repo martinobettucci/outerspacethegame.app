@@ -7978,3 +7978,20 @@ partagé, deux tests des passifs et sept comparaisons du simulateur W9f.
 Avec les fonctions des gardes sur tous les fichiers suivis, 1 397
 fichiers de code examinés, zéro référence manquante. Autotests des
 gardes, 53 réussites.
+
+### 2026-12-24 · IR-012 · Commande unitaire isolée
+
+Dans game, pnpm test filtre shared, server et client. Le contrôle
+des ports et du binaire est séparé dans pnpm test:config. Les tests
+PostgreSQL et Playwright conservent leurs commandes explicites.
+Le tableau des commandes du dépôt et le README suivent ces changements.
+Une première variante de la commande de configuration comptait un
+fichier au lieu de détailler les scénarios. L’exécution directe avec
+le chargeur TypeScript expose à nouveau les 74 vérifications.
+
+Mesure avec base dirigée vers un port indisponible sur la boucle
+locale, binaire de navigateur absent et ports de campagne invalides.
+Les 9 453 tests unitaires (1 919, 1 807, 5 727) puis les 74 tests de
+configuration ont réussi. Aucune commande Playwright ou d’intégration
+dans le journal d’exécution. Les douze entrées historiques de O6.24
+sont traitées. Le relevé suivant concerne la surface d’Ornev.

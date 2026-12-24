@@ -2,6 +2,10 @@
 
 ## [Non publié]
 
+- `pnpm test` exécute uniquement les trois suites unitaires. Les
+  options des navigateurs se vérifient avec `pnpm test:config`.
+  La suite PostgreSQL protège les données d’un autre essai en cours.
+
 - Le cadran du manuel garde sa position sans WebGL. Les deux suites
   Playwright de développement acceptent des ports et un chemin vers
   Chromium personnalisés pour laisser libres les services du poste.

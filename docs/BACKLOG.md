@@ -172,7 +172,7 @@ and W/R rows remain the inventory for individual mechanics.
 - [x] O6.23 · Development suites on a shared workstation. OVERHAUL §O6.23, DAT §14.26. Choose the loopback ports and the Chromium binary from the environment, keep the documented defaults and refuse an invalid value.
 
 <a id="O6-24"></a>
-- [~] O6.24 · Resolve the engineering register in order under CLAUDE.md §5/15–17/24, OVERHAUL §O6.24 and P0.2. Check mechanical references, migration coverage, launch commands, header traceability and isolated proof.
+- [x] O6.24 · Resolve the engineering register in order under CLAUDE.md §5/15–17/24, OVERHAUL §O6.24 and P0.2. Check mechanical references, migration coverage, launch commands, header traceability and isolated proof.
 
 ## P0 — Préproduction
 

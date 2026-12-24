@@ -613,7 +613,8 @@ Site (current): `bundle exec jekyll serve`. Game (from `game/`):
 | `pnpm migrate` / `pnpm seed` | apply SQL migrations / reseed dev data |
 | `pnpm resetDb` | destroy + recreate + migrate + seed the dev database |
 | `pnpm build` / `pnpm typecheck` | build / typecheck all packages |
-| `pnpm test` | unit tests (all packages) |
+| `pnpm test` | shared, server unit and client tests, with no running services |
+| `pnpm test:config` | suite configuration checks without browser or database |
 | `pnpm test:integration` | server integration tests (real local DB) |
 | `pnpm test:e2e` | Playwright E2E (starts API + client itself; DB must be up) |
 | `pnpm stopDev` | stop the dev database container |
