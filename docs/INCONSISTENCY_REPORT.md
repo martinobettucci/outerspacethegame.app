@@ -10,27 +10,6 @@ specifications. In accordance with the owner's instruction, none of the
 underlying behavior or documents listed below has been corrected as part of
 this audit.
 
-## IR-008 — Theme-audio build scripts have no dedicated product specification
-
-- **Evidence A:** `assets/tunes/build-theme.mp3.sh` and
-  `assets/tunes/build-theme.ogg.sh` mix seven source stems into the shipped
-  theme formats.
-- **Evidence B:** no audio/music contract, acceptance criteria, or named audio
-  backlog unit exists in `docs/GAME_BOOK.md`, `docs/DESIGN_GUIDE.md`,
-  `docs/ASSET_PIPELINE.md`, or `docs/BACKLOG.md`.
-- **Impact:** the scripts can only be linked to the broad P0.3 art-direction
-  unit; their inputs, mix policy, codecs, quality targets, and regeneration
-  contract are not specified.
-- **Resolution (2026-07-24):** the owner requested a full generated audio layer;
-  `docs/AUDIO_PLAN.md` now specifies the contract (families, generation source
-  `fal-ai/stable-audio`, mix buses, loudness/loop/codec policy, layout,
-  acceptance criteria), tracked by backlog unit §P0.3-audio and documented in
-  DESIGN_SYSTEM_APP §13 / ASSET_PIPELINE §9 / DAT §2. The orphan
-  `assets/tunes/theme.*` + `build-theme.*.sh` are superseded by that pipeline
-  (`game/scripts/genAudio.mjs`); they will be removed or re-homed when the new
-  layer ships.
-- **Status:** resolved (spec written); implementation tracked under §P0.3-audio.
-
 ## IR-009 — Full-suite verification is not isolated consistently
 
 - **Evidence A:** the out-of-sandbox run of `pnpm test:integration` on the

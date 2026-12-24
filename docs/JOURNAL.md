@@ -7912,3 +7912,13 @@ et le processus de publication. Inventaire Git vide pour les entrées
 de référence. Le README et P0.2 reflètent cette décision, sans commande
 Ruby obsolète. La version d’une éventuelle archive publique n’a pas été
 vérifiée. Aucune intervention sur un site publié.
+
+### 2026-12-24 · IR-008 · Contrat audio confirmé et historique distingué
+
+Le thème ancien ne participe ni au chargement du client ni à la
+construction courante. Aucun appel à ses scripts dans les sources du
+client et les scripts de jeu. Aucun morceau historique lancé ou
+régénéré. Inventaire de 105 paires Ogg et MP3. Garrison appelle la
+sélection du type réel de véhicule. La campagne technique twentyfour
+a vérifié le mixeur. La règle de référence et le suivi des voix sont
+maintenant explicites dans AUDIO_PLAN et P0.3. Comportement conservé.

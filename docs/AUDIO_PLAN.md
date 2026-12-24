@@ -7,9 +7,28 @@
 > game: industrial sound effects, atmospheric BGM.
 >
 > This document is the single spec for that layer. It resolves
-> `INCONSISTENCY_REPORT.md` §IR-008 (theme-audio build scripts had no product
+> the historical finding IR-008 (JOURNAL.md) (theme-audio build scripts had no product
 > spec) by defining the contract, the generation source, the mix policy, and
 > the acceptance criteria. Backlog unit: `docs/BACKLOG.md` §A (Audio system).
+
+## Current playback and archived material
+
+The development client uses the public catalogue in
+`game/packages/client/public/audio/`. Sections 8–10 extend the initial
+catalogue and supersede the older generation and mixing steps for new
+audio. Use Sound for new original material and the edit and verification
+procedure in §§10.4–10.5. Sections 0–7 describe the original sources and
+their acceptance history. The opening library and its verified files
+can be used directly, with no external generation step at startup.
+
+The old `assets/tunes` theme, silence and two shell scripts are retained
+as historical files outside the game. They are excluded from the game's
+inputs, playback, client build and regeneration procedure. One Ogg
+and one MP3 for the same recording count as one sound. The catalogue
+consists of 29 buildings, 3 original background contexts, 15 selections,
+18 interface and event cues, 6 environments, 22 machines and 12 musical
+passages. The procedural director chooses passages and adjusts their
+transitions according to play (§10).
 
 ## 0. Scope (enumerable sets — delivered exhaustively, CLAUDE.md completeness rule)
 
