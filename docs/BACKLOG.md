@@ -159,6 +159,9 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O1-33"></a>
 - [x] O1.33 · Accessible bridge and shared English/French controls. P7, OVERHAUL §O1.33, DESIGN_SYSTEM_APP §§8/14.47, MANUAL_PLAN §10.25 and CLAUDE.md §§22–23. Verify focus, motion, contrast, keyboard access, text size, translation and persistence.
 
+<a id="O1-34"></a>
+- [~] O1.34 · Local port traffic and emergency work. ANIMATION §§1–3/5.3, DESIGN_SYSTEM_APP §14.48, MANUAL_PLAN §10.26. Verify the coastline, camera, staffed service, on-site damage and suspended work in the player view.
+
 ## P0 — Préproduction
 
 ### P0.1 Design canon

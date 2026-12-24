@@ -1421,3 +1421,13 @@ bridge, controls and route choices. Use stable keys with checked
 arguments and locale-aware number and time presentation. Allow
 longer labels and check the compact layout. A translation of a
 particular panel makes no claim about other panels.
+
+### 14.48. Orbital and coastal activity
+
+O1.34. At the colony scale, distinguish a freight lane by altitude,
+motion and wake. Keep the focus on the governed tile. Keep all small
+actors out of ray selection and local orders. On damaged lots retain
+a readable distinction between hazard, cold and under repair. Preserve
+the same visible controls and keyboard access with animation reduced.
+Use the normal relief and fallback image paths without another render
+surface.

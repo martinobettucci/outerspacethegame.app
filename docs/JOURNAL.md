@@ -7632,3 +7632,7 @@ visible controls after changing locale. Type checks, all 8299 unit tests
 (1919 shared, 1782 server, 4598 client) and the build passed. Vite still
 flags the 2684.76 kB main chunk. The technical browser campaign is
 separate. No staging, deployment or external services.
+
+### 2026-12-24 · O1.34 · Harbour specification
+
+Use the actual sea depth field, paid service and incident clocks to ground visual activity in a busy port. Keep every journey possible with reduced motion. No extra production, scanner contact or repair may arise from the illustration.

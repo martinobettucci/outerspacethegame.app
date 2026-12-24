@@ -102,3 +102,30 @@ inspection view. Use a spherical cloud surface. Preserve the stars
 above it, cargo silhouette and actual sampler. Freeze cloud movement
 and remove peripheral motion for reduced motion. Release the model
 and materials on panel changes.
+
+### 5.3. Harbour shifts
+
+O1.34. Connect the visible local workforce to short coastal routes,
+ground service lamps and pad departures. Use physical boats with a
+wake that starts at the stern and decays outward. Sample the relief
+that the water renderer uses, reject shallow segments and leave a
+coast empty if the route cannot be certified. Show local shipping only
+on suitable temperate water. Do not scatter land vehicles on the sea.
+Reserve a clear ascent above the pad for small cargo tenders. Their
+preheat, vertical lift, turn and exit belong to the port. They convey
+local activity and are never reported as navigable fleet contacts.
+
+Activate small local lights at staffed sites. Vary their intensity
+with the visible light on the ground, without adding one costly light
+per street corner. Keeping a site powered down or a colony sealed
+must not show busy workers. A damaged building may still burn under
+its external incident clock. Mark disused corners and send emergency
+crews to work using the actual incident and funded repair state.
+The crew cannot imply a repair that was never paid for. Leave a
+damaged site visibly different after extinguishing. Keep the existing
+inspection and recovery controls clear.
+
+Respect the display's motion setting for every lane and workshop.
+A new reading can change service status while the eye is still.
+Dispose all actors when the target or its model changes. Check
+repeated visits and high magnification, including work in progress.

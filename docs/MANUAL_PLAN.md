@@ -453,3 +453,11 @@ persists locally to the screen and what follows the commander.
 List bridge routes with the same labels and effective shortcuts as
 the bridge. Explain how to keep playing with letter keys disabled.
 Do not treat adjustments as orders or changes to the game clock.
+
+### 10.26. Reading harbour activity
+
+O1.34. Explain that small shuttles, launches, crew rigs and work
+lights indicate the state of local services. They cannot be selected,
+ordered or traded as ships. A quiet shore may just have no safe route.
+The site's actual work, staffing and damage readouts take precedence
+over these illustrations. Describe a stopped shift and repair check.
