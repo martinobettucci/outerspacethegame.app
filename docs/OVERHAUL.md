@@ -694,3 +694,15 @@ staffing after counts and editing a shift across a count), O2.24, O2.25–31,
 O3.3, O1.38–39 and O4. Preserve their earlier specifications and extend
 them before changing a rule. The current development qualification suite
 covers O6.31. Do not start a hosted verification or change branches.
+
+### O1.40. A consistent language on the bridge
+
+Owner feedback, 24 December. A player looking at the Exchange could not
+tell what the four numbered keys meant. The player also found a mixture of
+English and French across stations and asked which language dominates the
+project, including file names, classes, tables and columns. Check the
+running interface and technical identifiers separately. State the scope of
+any counts and preserve saved games. The project already uses English by
+default. Keep stable technical names in English for new objects. Do not
+treat the names of people, worlds or player messages as interface text.
+Record unfinished translation work explicitly.

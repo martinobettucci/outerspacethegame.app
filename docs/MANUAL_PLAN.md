@@ -511,3 +511,10 @@ to spot, delivery and the difference between a forward and an option.
 Describe a call and a put from both seats. Show the premium paid once,
 covered writing, exercise payment, whole resale, withdrawal, closure
 and expiry. Use the durations from the live rules in both languages.
+
+### 10.32. Reading the television keys
+
+The television and Exchange articles explain which three keys carry news
+and which opens trading. Match the names used on the actual receiver.
+Document the language available for the player, with a specific scope
+for any incomplete work.

@@ -141,3 +141,12 @@ Return server time at dispatch. A wait for the connection cannot extend
 an ETA. Preserve millisecond precision for timestamps in the wire format.
 Allow previous and next to traverse the complete current set in displayed
 order, also in pause. Keep the fair interleaving policy for automatic play.
+
+### 7.4. The destination of each preset
+
+Each key has a visible number and station label, with the three news
+services distinguished from the Exchange. Give the selected station
+a physical light and a pressed state. Keep keyboard activation and the
+existing numbers. The receiver and the Exchange use the same labels,
+including hover and keyboard hints. Leave the speaker and world names
+intact. Inspect the result on both sides of the switch.

@@ -8459,3 +8459,14 @@ Les six répliques gardent leur vitesse. Le décodage des 462 fichiers
 ne relève aucune erreur. Vérification des types et 307 tests audio
 réussis. Cette écoute ciblée ne parcourt pas chaque variante de chaque
 unité. Les extraits et les flux bruts restent locaux.
+
+### 2026-12-24 · O1.40 · Retour sur la langue et le téléviseur
+
+Le responsable demande pourquoi les quatre touches de la Bourse sont
+anonymes, pourquoi la langue change entre les écrans et si les fichiers,
+classes, tables et colonnes mélangent aussi les langues. Il demande la
+langue majoritaire. Le réglage livré dans bce188a ne couvre pas tous
+les postes. Certaines entrées de la télévision restent aussi codées
+directement en anglais. Distinguer le contrôle des libellés, les noms
+techniques et les conventions documentaires. Mesurer sur le profil de
+développement. Conserver les parties et le fonctionnement du clavier.

@@ -1510,3 +1510,14 @@ cover. Offer exercise and resale from personal positions. Keep the
 existing anonymous public book, disabled reasons, keyboard order,
 refresh and dismissal. Never substitute a later quote silently or replay
 a signature after reconnecting. Use the bridge language and motion setting.
+
+### 14.54. Language through a change of station
+
+Follow §14.47 and CLAUDE.md §23. Use the same language for navigation,
+inner panels, tooltips, names exposed to assistive technology, notices
+and confirmations. Recheck after switching stations and reconnecting.
+Keep design labels and canonical terms in the same catalogue as the
+actions they describe. A language control has to describe what it
+actually changes. Test the narrow bridge and the normal size. Expose the
+destination of the four TV keys without first operating them. Announce
+the selected station independently of colour.

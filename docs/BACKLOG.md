@@ -244,6 +244,9 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O6-32"></a>
 - [~] O6.32 · Reconcile and replay interrupted work on the integrated branch. OVERHAUL §O6.32, BOURSE §10, AUDIO_PLAN §11, P0.4, CLAUDE.md §§15–17.
 
+<a id="O1-40"></a>
+- [~] O1.40 · One interface language per session and self-explanatory TV presets. P7, DESIGN_SYSTEM_APP §14.54, BROADCAST §7.4, MANUAL_PLAN §10.32, OVERHAUL §O1.40.
+
 ## P0 — Préproduction
 
 ### P0.1 Design canon
