@@ -327,3 +327,7 @@ rhythm and instrumentation. Prepare reusable edits and level-matched
 transitions, with loss-resistant fallback formats as in §10.7.
 The arrangement algorithm uses only these recordings. Never transmit
 game state, names or private data. See AUDIO_PLAN §10.
+
+### 10.9. Work sites at inspection distance
+
+Reuse the surface architecture, climate ground, machinery finishes and ImageGen color, tangent-normal and linear height sources from the game. Visible high-resolution materials must take lighting on real geometry. Respect the patch axis and convert each moving subassembly to the site's coordinate system once. Use separate authored low-count mechanisms with local lighting, credible chassis anchoring, surface detail, contact shadows, depth and scale references. Stop and dispose on closure, replacement and WebGL loss. Keep the original portrait for fallback.

@@ -158,3 +158,9 @@ follow the real booking and loading states. A moving machine cannot
 indicate an unconfirmed delivery. Keep just one working display. Stop
 it when out of view, retain a still pose with reduced motion, and leave
 the controls and all information intact without a graphics context.
+
+## 8. Close inspection of a facility
+
+Build visible mechanical cycles by function. Conveyors, toothed rollers, handling trolleys, gas collection, assembly heads, tracking instruments, lifts, medical transport, food cultivation, pressure and thermal circuits must not all rotate like turntables. Use the actual working state of the selected building. Idle or broken sites show their condition and stop production motion. Keep the moving parts local to the equipment. Exterior motion and emergency signals may remain where appropriate. Preserve reduced motion and a manual still view. A camera move must work while movement is stopped.
+
+An outbuilding on the strategic map must stay within its plot, clear its neighbours and keep the original picking behavior. Avoid repeating a whole close-detail render for every distant or occluded site. Use the selected plot or a separate local inspection with the same model family and a strict geometry and draw budget.

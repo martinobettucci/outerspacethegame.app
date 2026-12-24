@@ -1350,3 +1350,7 @@ Derive the observer, coverage and distance from the same authorized snapshot use
 ## 14.42 — Review races and precise admission
 
 Test stock growth between a shared review and release, the full and partial sufficiency edges, concurrent replacement and release, same-time direct joining on a closed turn, different possible targets on one side and destruction of the marked one. Inspect the fleet contact response fields under strategic and mobile coverage, preserving lawful intelligence outside that screen.
+
+## 14.43 — Facility inspection checks
+
+Map every supported building and recipe to an appropriate existing structure and mechanism. Check axes, finite transforms, bounded geometry, budget, state-dependent activity, load failure and resource disposal. Use development-only playthroughs from visible facilities, including open, camera, keyboard focus, motion controls, alternate language and return. Recheck the underlying inspector for clipping and selection. Check the different mechanisms independently at close scale, including the reduced-motion and fallback paths. Do not imply that a studio catalogue is a played colony.

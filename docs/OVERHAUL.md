@@ -762,3 +762,9 @@ The owner confirms permanent formations and the air-ground turn proposal of O4.4
 ### O4.5. Vengeance
 
 The owner requests a right of pursuit on a witnessed hostile fleet, especially after arriving too late to rescue one of the owner's fleets. Remember hostilities beyond detection without disclosing unseen vessels. Display the hostile marker again when spotted and let the captain send a fleet in pursuit. Include the small radar of mobile formations. Keep hostility memory distinct from current knowledge and pursuit from ordinary reinforcement.
+
+### O1.42. See the work at a facility
+
+Make inspection part of the existing planet journey. From an owned building's portrait open the location as a real-time rendered close view. Preserve selection and any unsaved settings on return. Keep the wide map economical. Use the same architecture as the colony, its current kind, recipe, grade, climate and condition. Show the purpose of the facility in motion. Include the small functional elements that make scale legible. Place a work area alongside the building or present a clearly named close view of the mechanism. The view is an observation of the working site and must never manufacture stock or maintenance progress.
+
+Visual reference is the owner's archival work in assets/old_artworks, in particular 01_Jeu/05_Batiments. Preserve lit gables, off-centre pods, painted industrial hardware, walkways and inhabitation. Use realistic materials, dimensional moving parts and controlled lighting appropriate for the space-opera image. Retain the phosphor instruments and optional CRT presentation.

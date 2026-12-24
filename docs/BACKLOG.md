@@ -289,6 +289,9 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O2-34"></a>
 - [~] O2.34 · Exact contact, limited replenishment and release ordering. COMBAT §19, FLIGHT §26, DAT §14.42 and MANUAL_PLAN §10.42.
 
+<a id="O1-42"></a>
+- [~] O1.42 · Live facility inspection and machinery across climates. OVERHAUL §O1.42, ANIMATION §8, ASSET_PIPELINE §10.9, DESIGN_SYSTEM_APP §14.65, DAT §14.43 and MANUAL_PLAN §10.43.
+
 ## P0 — Préproduction
 
 ### P0.1 Design canon

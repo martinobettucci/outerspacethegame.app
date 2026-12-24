@@ -561,3 +561,7 @@ Explain the onboard range margin, overlapping planetary coverage and how to set 
 ## 10.42 — Limits of a signed order
 
 Indicate that additional local production remains at the port beyond the amount reviewed per ship. Vengeance names an observed attacker. If it no longer qualifies the order cannot automatically change its target at admission. Explain an attack refused at a closing volley and how to review the next one.
+
+## 10.43 — Read a working site
+
+Explain how to inspect a selected building, move the camera, read the current work status, inspect its machinery and resume work on the same planet. Separate observation from production controls.

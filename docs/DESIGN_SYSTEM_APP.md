@@ -1566,3 +1566,7 @@ Show entry to the rotation separately from a promised shot. Advance a stale poss
 ## 14.64 — Hunter's instruments
 
 Use a compact phosphor scope with a real bearing relative to the observing mobile radar. Label the parent sensor, edge margin in parsecs, and whether a planetary scanner can also see. An edge warning needs readable text and a stable symbol as well as color. No pursuit illustration over a lost or stale target. Use the existing analog step controls for the additional distance and minimum fuel, including range keys and meaningful value text. Respect still view and reduced motion. Update the post-command confirmation when the server reports a different outcome. After a stop explain any remaining paid approach separately. Never let displayed signature time exceed its actual original lifetime.
+
+## 14.65 — Facility inspection
+
+Give the building portrait a clear localized inspection action. Keep the existing work and production controls immediately reachable. The monitor opens and closes using keyboard or mouse, restores focus, and indicates the observed site, current work or stop reason, grade, and selected camera. Allow an overall view and a closer look at the machinery. Orbit and tilt within a readable semi-isometric range. Provide a reset and still view. Use framed indicators and compact physical controls. Do not rely on hover for meaning. Prevent the full-screen instrument from leaking gestures to the map and avoid extra menu layers. Retain legibility with or without CRT or accelerated graphics.
