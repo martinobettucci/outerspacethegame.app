@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
+import { burnFreight } from '../bourse/deadlines.js';
 /** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
 import { loseOfficers } from '../observatory/business.js';
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.5 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
@@ -42,6 +44,7 @@ export async function leaveWreck(
   const survival = storeSnapshot(ship, evalShipSurvival(ship, nowMs));
   // Subsequent recovery must not resurrect the leg or the resources
   // already spent. Other typed tanks and any spare oxygen stay aboard.
+  await burnFreight(client, shipId, nowMs);
   await separateHull(client, ship, point, nowMs);
   await loseOfficers(client,nowMs,'ship',shipId,'life_support');
   await client.query(

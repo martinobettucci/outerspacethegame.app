@@ -609,3 +609,31 @@ subject index. No new copies of planets, historical records,
 identities or simulated stock. No write to an existing event or
 receipt during migration. The old constraint is restored only
 on a consistent pre-change backup.
+
+### 085 — Galactic Exchange and sealed convoys
+
+O3.2b–c, BOURSE §§1–6 and 8. Keep bourse_places and bourse_shares
+separate. Record a permanent entry in bourse_visits on ownership,
+arrival of a crewed hull or assignment of its first operator on site.
+Backfill current owners and eligible berths and orbital stops. Never
+infer a historical journey or open a place by default. Opening and
+per-resource shares are separate decisions. Revoke both on transfer.
+
+Each row of bourse_orders holds principal and bond in mT. A null
+depot identifies a title reservation. Record fills in bourse_trades with
+an immutable trade sequence for resolving the last price. One signed
+spot position per place, player and resource in bourse_positions
+combines dated lots in bourse_titles and outstanding freight liens.
+Its maturity is null.
+The deadline of each delivery is independent. Check the sum of those
+positions against the vault, including after fees, netting and loss.
+
+Keep a distinct bourse_trips row per parcel in bourse_parcels.
+Its physical amount may exceed its remaining
+obligation after netting at sea. The hull occupancy trigger adds the
+parcel to the existing vehicle count. The bourse_locks view covers
+orders, deliveries, bonds and carrier rewards. The bourse_escrow
+view counts these locks, bourse_vault and sealed parcels once. A title adds no mass. Expiry, delivery
+and reservation events recheck identity and effective time. Restore
+stocks, hulls, visits, orders, titles, vaults, trips, trades, ordinary
+claims and the live queue from one consistent snapshot for rollback.

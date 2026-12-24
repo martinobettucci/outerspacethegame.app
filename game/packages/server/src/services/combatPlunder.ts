@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
+import { burnFreight } from '../bourse/deadlines.js';
 /** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
 import { loseHost } from '../custody/incidents.js';
 import {observe} from '../observatory/journal.js';
@@ -126,6 +128,14 @@ export async function conquer(c: pg.PoolClient, hold: Hold, worldName: string, n
   );
   await loseHost(c,hold.body_id,nowMs,'capture');
   await voidExchangeAtPlanet(c, hold.body_id, nowMs, { nextOwner: hold.owner_id, plunder:true });
+  // Burn sealed freight before the captured stock is split. Neither a
+  // parcel nor its replacement is available to the plunder calculation.
+  const { rows: freighters } = await c.query(
+    `SELECT s.id FROM ships s WHERE s.docked_body_id=$1 AND s.status='warehoused'
+       AND s.owner_id IS DISTINCT FROM $2 AND EXISTS (SELECT FROM bourse_parcels p WHERE p.ship_id=s.id)
+     ORDER BY s.id FOR UPDATE`, [hold.body_id, hold.owner_id],
+  );
+  for (const { id } of freighters) await burnFreight(c, id, nowMs);
   const stock = await plunderStock(c, hold, nowMs);
   const articles = await plunderReserves(c, hold, nowMs);
   const captured = await transferHosts(c, hold);

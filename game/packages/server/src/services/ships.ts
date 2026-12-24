@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
+import { merchantDeparted } from '../bourse/places.js';
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §2–§3 | docs/MASTER_PLAN.md §W3 | docs/FLIGHT.md §2/§12–§13 | docs/DESIGN_GUIDE.md §8.1 | docs/MANUAL_PLAN.md §6 */
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
 import { requireWorldService, stoppedHere } from '../custody/worldAccess.js'
@@ -931,6 +933,9 @@ export async function dispatchFlight(
      WHERE id = $1`,
     [shipId, origin.x, origin.y, destX, destY, destBodyId, nowMs, arrivesAt],
   );
+  if (ship.hull_category === 'personal' && ship.docked_body_id) {
+    await merchantDeparted(client, ship.docked_body_id, nowMs);
+  }
   await releaseDockRates(client, ship, nowMs);
   await planCombatPath(client, shipId, nowMs);
   // Le départ désarme le drain de loitering : purge du bord obsolète, et
@@ -1967,6 +1972,7 @@ export async function undockShip(
        WHERE id = $1`,
       [shipId],
     );
+    if (ship.hull_category === 'personal') await merchantDeparted(client, ship.docked_body_id, nowMs);
     const { rows: over } = await client.query(
       `SELECT owner_id FROM bodies WHERE id = $1`, [ship.docked_body_id],
     );
@@ -2645,6 +2651,9 @@ export async function relocateShipForTest(
        WHERE id = $1`,
       [shipId, bodyId, bodies[0].x, bodies[0].y],
     );
+    if (ship.hull_category === 'personal' && ship.docked_body_id) {
+      await merchantDeparted(client, ship.docked_body_id, nowMs);
+    }
     await rebaseShipDrain(
       client,
       {

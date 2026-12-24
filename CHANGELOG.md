@@ -12,7 +12,10 @@
   marin caché sous l’eau n’est plus dessiné deux fois.
 - **O3.2a · Règles pures de la Bourse.** Ordres, couverture, appariement,
   comparaison des places, positions, échéances et pertes en quantités
-  entières. Le serveur et l’écran suivent dans O3.2b à O3.2d.
+  entières.
+- **O3.2b et O3.2c · Serveur de la Bourse et convois scellés.** Places,
+  ordres, titres, règlement au coffre, colis, mandats de transport et
+  échéances. Migration 085. L’écran suit dans O3.2d.
 - **Tranche solo.** `docs/MVP.md` décrit la première partie sur un seul monde,
   ses dix points de contrôle et les preuves jouées qui manquent encore.
 - **O6.25 · Moteur de simulation.** Arrêt propre sur SIGINT et SIGTERM, même

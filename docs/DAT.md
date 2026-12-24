@@ -546,7 +546,7 @@ container. `scripts/startDb.sh` reuses the image that created the existing
 container and refuses a different `ATG_DB_IMAGE`, which only applies to a
 new volume. `stopDev` keeps the container. The transactional
 migration runner uses an advisory lock. Local `schema_migrations` matches
-all 63 supplied SQL files through 084. See SCHEMA for the sequence.
+all 64 supplied SQL files through 085. See SCHEMA for the sequence.
 The numbers deliberately have gaps.
 
 - Registration opens the starter sector. Population, staffing, health,
@@ -1224,3 +1224,23 @@ order of arrival cannot change the look. A browser does not ask again for a
 file that failed, so the only honest recovery is a reload, offered by the
 failure message. Measured on 24 December: 280 kB instead of 2,703 kB before
 login (95 kB and 890 kB compressed).
+
+### 14.31. Galactic Exchange
+
+O3.2b and O3.2c. BOURSE is the contract. `shared/src/bourse.ts` holds every
+rule in integers (thousandths of a tonne, millionths of a price) and
+`shared/src/bourseWire.ts` the fifteen routes. `server/src/bourse/` adapts
+them to the database: `orders.ts` signs and matches, `ledger.ts` posts both
+resources of a whole match at once, `freight.ts` seals, loads and delivers,
+`deadlines.ts` runs the three worker events, `places.ts` opens, suspends and
+unwinds, `readings.ts` projects what a Sovereign may see. Worlds are locked by
+identifier before the place, with the usual stock lock, so fabrication,
+barter and an order cannot spend the same tonne. The book shows totals per
+price, never an author. Sale, conquest, extinction, nova, plunder, sleep,
+capture and loss of a hull go through the existing boundaries.
+
+At a delivery date, a parcel still at sea no longer counts for the place. The
+debtor's depot replaces it from its free stock, the buyer also receives the
+bond, and the late parcel comes back to its sender on arrival. When the depot
+cannot replace it all, the bond pays first and the newest titles lose the
+rest.

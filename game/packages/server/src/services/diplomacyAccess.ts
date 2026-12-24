@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
 import { stored } from '../observatory/clocks.js';
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §2–4/§9 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §5 */
@@ -118,10 +119,16 @@ export async function canBrowseFromOrbit(db: Db, bodyId: string, playerId: strin
 
 /** Boarding does not establish a pair channel. A real admitted berth is
  * sufficient for local commerce. A subsequent exclusion still wins. */
-export async function canUseTrade(db: Db, bodyId: string, playerId: string) {
+export async function canUseTrade(
+  db: Db, bodyId: string, playerId: string, mode: 'local' | 'correspondence' = 'local',
+) {
   const rule = await visitorRule(db, bodyId, playerId);
   if (!rule.ownerId || rule.excluded) return false;
   if (rule.owner || rule.ally) return true;
+  if (mode === 'correspondence') {
+    // A real visit substitutes for today's berth or contact only on this channel.
+    return !!(await db.query('SELECT FROM bourse_visits WHERE body_id=$1 AND player_id=$2', [bodyId, playerId])).rowCount;
+  }
   const { rows } = await db.query(
     `SELECT 1 FROM ships WHERE docked_body_id=$1 AND owner_id=$2
         AND status='docked' AND hull_category IN ('cargo','civil')

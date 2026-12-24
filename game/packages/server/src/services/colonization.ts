@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
 import { requireWorldService } from '../custody/worldAccess.js'
 /** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
@@ -302,6 +303,9 @@ export async function colonizeShip(
         'not_available',
         `Au moins ${COLONY_MIN_SETTLERS} settlers requis (${ship.settlers} à bord)`,
       );
+    }
+    if ((await client.query('SELECT FROM bourse_parcels WHERE ship_id=$1', [ship.id])).rowCount) {
+      throw new CommandError('not_available', 'Deliver the sealed freight before founding a colony.');
     }
     if (!validExpedition(ship)) {
       throw new CommandError('not_available', 'Check the number of seats and age groups before founding a colony.');

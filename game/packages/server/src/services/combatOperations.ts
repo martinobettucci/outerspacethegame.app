@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
+import { burnFreight } from '../bourse/deadlines.js';
 /** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
 import { observe } from '../observatory/journal.js';
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §2–5/§9 | docs/FLIGHT.md §14 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §7 */
@@ -210,6 +212,7 @@ export async function operationOrder(c: pg.PoolClient, playerId: string, order: 
 }
 
 async function boardShip(c: pg.PoolClient, hold: Hold, target: Fighter, nowMs: number) {
+  await burnFreight(c, target.id, nowMs);
   await separateHull(c, target.row, target.position, nowMs);
   const { rows } = await c.query(
     `UPDATE ships SET owner_id=$2,auto_trade='[]'::jsonb,flee_armed=true

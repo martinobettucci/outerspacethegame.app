@@ -77,6 +77,7 @@ aucun service déployé, aucun secret provisionné. Le site Jekyll historique
 | 82 | `082_local_custody.sql` | Lier les reçus de garde locaux à leur historique et aux travaux suspendus | 081 | Restaurer ensemble les biens, les reçus, les journaux, les travaux et la file de simulation |
 | 83 | `083_available_magazine.sql` | Filtrer les articles sous scellés dans les actions ordinaires | 082 | Rétablir la vue et les lectures du magasin ensemble |
 | 84 | `084_planetary_pause.sql` | Autoriser un délai restant nul pour un successeur simultané et exposer les mondes gelés à la simulation | 083 | Restaurer la sauvegarde commune des planètes, des reçus et des événements avant de rétablir les lectures précédentes |
+| 85 | `085_bourse.sql` | Places de Bourse, visites, ordres, titres, coffres, colis scellés et leurs déclencheurs de coque et de propriété | 084 | Restaurer ensemble stocks, coques, ordres, titres, coffres, colis, créances et file d’événements |
 
 **Lot O3–O4 vérifié sur base de développement vierge.** Les numéros réservés entre les groupes ne
 désignent pas des migrations manquantes. Appliquer le lot complet sur une

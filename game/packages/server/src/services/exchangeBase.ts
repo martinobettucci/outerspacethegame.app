@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
 import {requireWorldService} from '../custody/worldAccess.js'
 import type {Access} from '../custody/holdPolicy.js'
@@ -246,6 +247,8 @@ export const ESCROW_BUNDLES_SQL=`SELECT resource,sum(tons) AS amount FROM (
        UNION ALL
        SELECT l.resource, b.max_t FROM exchange_bids b JOIN exchange_listings l ON l.id=b.listing_id
        WHERE l.status='open'
+       UNION ALL
+       SELECT resource,amount_mt::double precision / 1000 FROM bourse_escrow
      ) AS custody GROUP BY resource`;
 export async function exchangeEscrowBundles(c: Reader): Promise<ResourceBundle[]> {
   const { rows } = await c.query(ESCROW_BUNDLES_SQL);

@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
+import { burnFreight } from '../bourse/deadlines.js';
 /** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
 import {hullLoss} from '../observatory/materiel.js';
 import {display,stored} from '../observatory/clocks.js';
@@ -114,6 +116,7 @@ export async function destroyShip(c: pg.PoolClient, ship: ShipRow, point: Vec2, 
       detail: `${ship.name} was destroyed during the operation.`,
     });
   }
+  await burnFreight(c, ship.id, nowMs);
   await hullLoss(c,ship,nowMs,cause)
   await separateHull(c, ship, point, nowMs);
   await loseOfficers(c,nowMs,'ship',ship.id,cause);

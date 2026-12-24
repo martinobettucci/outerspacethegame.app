@@ -8275,3 +8275,15 @@ deviennent O2.25 à O2.28, O3.3 et O1.34. Choix retenus :
   plutôt que d’exposer une unité sans accord du propriétaire.
 - **Arbre d’ADN des accessoires.** Écarté, le bâtiment hôte suffit.
 - **Seuil d’éruption.** Strictement sous 5 %, comme l’écrit DESIGN_GUIDE §2.1.
+
+### 2026-12-24 · O3.2b et O3.2c · Deux arbitrages du serveur de la Bourse
+
+- **Cargaison encore en vol à l’échéance.** Le dépôt du débiteur remplace le
+  colis avec son stock libre et l’acheteur reçoit la caution. Le colis en
+  retard revient à son expéditeur. Sans cela, le même bien existerait deux
+  fois, ou l’acheteur attendrait sans terme.
+- **Prime du transporteur.** Le plafond de réception du pilote est contrôlé au
+  chargement, moment irrévocable. Un contrôle à l’arrivée aurait pu bloquer
+  une livraison déjà faite.
+- La migration a été rejouée sur une copie de la base de développement avant
+  l’intégration.
