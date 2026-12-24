@@ -1,15 +1,17 @@
+/** @verifies docs/BACKLOG.md#O4-3 | docs/BACKLOG.md#O4-4 | docs/COMBAT.md §§12–13 | docs/SCHEMA.md §089 | docs/DAT.md §§14.34–14.35 | docs/DESIGN_SYSTEM_APP.md §§14.58–14.59 | docs/MANUAL_PLAN.md §§10.35–10.36 */
 /** @verifies docs/BACKLOG.md#O4-3 | docs/COMBAT.md §12 | docs/BACKLOG.md#O4-2 | docs/COMBAT.md §§2–3,8–9,11 | docs/OVERHAUL.md §O4.2 | docs/DESIGN_SYSTEM_APP.md §14.57 */
 /** @verifies docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @verifies docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/MANUAL_PLAN.md §2/§6 | docs/DESIGN_SYSTEM_APP.md §5/§6/§14 */
 import { renderToStaticMarkup as render } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import {
-  COLONY_GRACE_DAYS, COMBAT, FREE_GROUND_BUFFER, GARRISON_SLOTS_BY_LEVEL, GARRISON_SLOTS_PER_TILE,
+  FLEET_RULES, FLEET_TACTICS, COLONY_GRACE_DAYS, COMBAT, FREE_GROUND_BUFFER, GARRISON_SLOTS_BY_LEVEL, GARRISON_SLOTS_PER_TILE,
   HULLS, MIN_CREW, UNIT_DEPLOY_MINUTES, UNIT_INSTALL_CONCURRENCY, UNIT_INSTALL_HOURS,
   UNIT_LEVEL_MULT, UNIT_PRODUCTION_HOURS_BY_DISTRICT_LEVEL, UNIT_UPKEEP_CELLS_PER_DAY,
   UPGRADE_EFFECTS, VEHICLE_CARGO_CONTAINERS,
 } from '@atg/shared';
 import { CODEX_FACTS } from './facts';
+import {doctrineText} from '../combat/fleet/tacticsCopy';
 import { CombatBody, OrbitalRefit, VehicleFreight, combatChapter } from './combat';
 import { codexEn } from './strings';
 
@@ -43,8 +45,14 @@ describe('Codex · Defense & conquest', () => {
     const html = render(<CombatBody />);
     expect(combatChapter.id).toBe('combat');
     expect(combatChapter.title).toBe(codexEn.combat.title);
-    // Four original rules panels plus the development-only live exercise.
-    expect(html.match(/<details/g)).toHaveLength(import.meta.env.DEV ? 5 : 4);
+    // Four rule panels, one tactical table and the development-only simulator.
+    const glossary=doctrineText(false);
+    for(const k of FLEET_TACTICS) {
+      expect(html).toContain(glossary[k][0]+' · '+glossary[k][1]+' · '+FLEET_RULES.fireShare[k]*100+' %')
+    }
+    expect(html).toContain('Keep tactic');
+    expect(html).toContain('An unarmed ship can withdraw');
+    expect(html.match(/<details/g)).toHaveLength(import.meta.env.DEV ? 6 : 5);
     expect(html).toContain(codexEn.combat.hold(COMBAT.boardingPc,COMBAT.boardingHours));
     expect(html).toContain(codexEn.combat.pocket(COMBAT.shieldPc,COMBAT.shieldDays));
     expect(html).toContain(codexEn.combat.escapeFormula(COMBAT.escapeRatio,COMBAT.escapeCap));

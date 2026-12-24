@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O4-3 | docs/BACKLOG.md#O4-4 | docs/COMBAT.md §§12–13 | docs/SCHEMA.md §089 | docs/DAT.md §§14.34–14.35 | docs/DESIGN_SYSTEM_APP.md §§14.58–14.59 | docs/MANUAL_PLAN.md §§10.35–10.36 */
 /** @verifies docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
 /** @verifies docs/BACKLOG.md#O3 | docs/EXCHANGE.md §8 | docs/DESIGN_GUIDE.md §6 */
 import { FREE_GROUND_BUFFER } from './units.js';
@@ -23,7 +24,7 @@ import { BASIC_RESOURCES } from './resources.js';
 
 describe('W6 — catalogue ITEMS', () => {
   it('EXHAUSTIF : 1 accessoire + 5 familles × 2 niveaux, clés cohérentes', () => {
-    expect(ALL_GEAR_KEYS.sort()).toEqual(
+    expect([...ALL_GEAR_KEYS].sort()).toEqual(
       [
         // Réforme colonisation 2026-07-24 (GB §19.3) : item de fret consommable,
         // sans grade enhanced.
@@ -57,7 +58,7 @@ describe('W6 — catalogue ITEMS', () => {
         // W9e — actifs « recette » restants (× grades enhanced).
         'cell_cracker', 'arc_furnace', 'med_synth', 'fab_bay',
         'electrolysis_vat', 'hydroponic_run', 'smelting_run',
-        'apothecary_still', 'hull_patch_kit',
+        'apothecary_still', 'hull_patch_kit', 'salvo_router', 'repair_cassette',
         'cell_cracker_enhanced', 'arc_furnace_enhanced', 'med_synth_enhanced',
         'fab_bay_enhanced', 'electrolysis_vat_enhanced',
         'hydroponic_run_enhanced', 'smelting_run_enhanced',

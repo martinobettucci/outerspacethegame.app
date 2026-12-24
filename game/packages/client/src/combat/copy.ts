@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-3 | docs/BACKLOG.md#O4-4 | docs/COMBAT.md §§12–13 | docs/SCHEMA.md §089 | docs/DAT.md §§14.34–14.35 | docs/DESIGN_SYSTEM_APP.md §§14.58–14.59 | docs/MANUAL_PLAN.md §§10.35–10.36 */
 /** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
@@ -96,6 +97,7 @@ function messages(french: boolean) {
     overview: french ? 'Commandement de la flotte' : 'Fleet command',
     tabs: {
       contacts: 'Contacts',
+      battles: french ? 'Combats' : 'Battles',
       garrison: french ? 'Garnison' : 'Garrison',
       reports: french ? 'Rapports' : 'Reports',
     },
@@ -631,13 +633,14 @@ function messages(french: boolean) {
   };
 
   const success: Record<CombatOrder['action'] | 'install' | 'remove', string> = {
+    tactic: french ? 'Manœuvre reçue pour la prochaine salve.' : 'Maneuver accepted for the next volley.',
     policy: french ? 'Ordres permanents enregistrés.' : 'Standing orders saved.',
     attack: french
-      ? 'Ordre d’engagement envoyé. Suivez les salves dans Rapports.'
-      : 'Engagement ordered. Follow the salvos in Reports.',
+      ? 'Ordre d’engagement envoyé. Suivez la bataille dans Combats.'
+      : 'Engagement ordered. Follow the action in Battles.',
     raid: french
-      ? 'Ordre de bombardement envoyé. Suivez les salves dans Rapports.'
-      : 'Surface strike ordered. Follow the salvos in Reports.',
+      ? 'Ordre de bombardement envoyé. Suivez la bataille dans Combats.'
+      : 'Surface strike ordered. Follow the action in Battles.',
     retreat: french
       ? 'Repli demandé dès la première manche autorisée.'
       : 'Retreat requested at the first legal round.',

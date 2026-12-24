@@ -1,4 +1,6 @@
+/** @spec docs/BACKLOG.md#O4-3 | docs/COMBAT.md §12 | docs/GEAR_CATALOG.md §6 */
 /** @spec docs/MASTER_PLAN.md §W9f | docs/BACKLOG.md#O2-28 | docs/BACKLOG.md#O6 | docs/GEAR_CATALOG.md §§1–5 | docs/BALANCE_LOG.md Round 11 | docs/DESIGN_GUIDE.md §§7–8 | docs/FLIGHT.md §12 */
+import { FLEET_RULES } from '../fleetVolley.js';
 import { ALL_GEAR_KEYS, GEAR, canFitGear, UNINSTALL_HOURS, type InstalledUpgrades } from '../items.js';
 import { ALL_HULL_KEYS, HULLS, MAX_ANCHORED_PROBES, SURVIVAL_ALARM_FRACTION,
   containersUsed, hoverIdleFuelUPerDay, type HullDef } from '../ships.js';
@@ -110,6 +112,10 @@ function effect(key: string): string {
     return d(def.processHours, 'h') + ', ' + special;
   }
   switch (baseName(key)) {
+    case 'salvo_router': return d(FLEET_RULES.fireShare.spread * 100, '% × ' + FLEET_RULES.spreadTargets +
+      ' targets') + ' or ' + d(FLEET_RULES.fireShare.pierce * 100, '% piercing');
+    case 'repair_cassette': return d(FLEET_RULES.repairHp, 'HP per cassette') +
+      ', ' + d(FLEET_RULES.fireShare.patch * 100, '% fire');
     case 'metamorphic_hull': return d(SHIELD_MORPH_HOURS, 'h per morph');
     case 'advanced_refueling_system': return MAX_ANCHORED_PROBES + ' → 2 anchors';
     case 'harvest_rig': return d(harvestYieldPerDay(HARVEST_D_SAFE_PC), 'u/d at ' + HARVEST_D_SAFE_PC + ' pc');
@@ -150,6 +156,7 @@ export function accessoryLedger() {
     const recipe = conversionOf(key);
     const capacity = bare.filter(k => {
       const h = HULLS[k];
+      if (key === 'salvo_router' || key === 'repair_cassette') return h.slots.weapon > 0;
       if (baseName(key) === 'berth_module') return !!h.pax;
       if (baseName(key) === 'salvage_grapnel') return fits(h, ['claim_rig', key]);
       if (baseName(key) === 'ore_hopper') return fits(h, ['junk_collector', key]);

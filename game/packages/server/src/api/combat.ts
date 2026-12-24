@@ -1,8 +1,9 @@
+/** @spec docs/BACKLOG.md#O4-3 | docs/BACKLOG.md#O4-4 | docs/COMBAT.md §§12–13 | docs/SCHEMA.md §089 | docs/DAT.md §§14.34–14.35 | docs/DESIGN_SYSTEM_APP.md §§14.58–14.59 | docs/MANUAL_PLAN.md §§10.35–10.36 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/DESIGN_GUIDE.md §6/§9/§10 | docs/DAT.md §4 | docs/MANUAL_PLAN.md §6 */
 import {localizedMessage, validation} from './problem.js';
 import {
-  ALL_UNIT_KEYS, COMBAT_POSTURES, COMBAT_PRIORITIES, type CombatOrder, type UnitKey,
+  ALL_UNIT_KEYS, FLEET_TACTICS, COMBAT_POSTURES, COMBAT_PRIORITIES, type CombatOrder, type UnitKey,
 } from '@atg/shared';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type pg from 'pg';
@@ -19,7 +20,8 @@ const priority = z.enum(COMBAT_PRIORITIES);
 const vehicle = { bodyId: id, unitId: id };
 const orderSchema: z.ZodType<CombatOrder> = z.discriminatedUnion('action', [
   z.object({ action: z.literal('policy'), shipId: id, posture: z.enum(COMBAT_POSTURES), priority,
-    retaliate: z.boolean(), evade: z.boolean() }).strict(),
+    retaliate: z.boolean(), evade: z.boolean(),tactic:z.enum(FLEET_TACTICS).optional() }).strict(),
+  z.object({action:z.literal('tactic'),shipId:id,engagementId:id,round:z.number().int().min(1).max(2147483647),tactic:z.enum(FLEET_TACTICS),targetId:id.optional(),remember:z.boolean().optional()}).strict(),
   z.object({ action: z.literal('attack'), shipIds, targetId: id }).strict(),
   z.object({ action: z.literal('raid'), shipIds, bodyId: id, buildingId: id.optional() }).strict(),
   z.object({ action: z.literal('retreat'), shipId: id }).strict(),

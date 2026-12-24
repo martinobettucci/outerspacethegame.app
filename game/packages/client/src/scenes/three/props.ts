@@ -1,6 +1,8 @@
+/** @spec docs/BACKLOG.md#O4-3 | docs/BACKLOG.md#O4-4 | docs/COMBAT.md §§12–13 | docs/SCHEMA.md §089 | docs/DAT.md §§14.34–14.35 | docs/DESIGN_SYSTEM_APP.md §§14.58–14.59 | docs/MANUAL_PLAN.md §§10.35–10.36 */
 /** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 import { makePlanToken } from './planToken';
+import {routerCradle,repairCradle} from './fixtures/spares';
 import { PLAN_DESIGNS, BUILDINGS, GEAR, RESOURCES, type ResourceId } from '@atg/shared';
 import { Atelier, paint as p, randomFrom, seedOf, type XYZ } from './atelier';
 
@@ -400,7 +402,9 @@ export function buildGear(key: string) {
     med_synth: 5,
     apothecary_still: 5,
   };
-  if (gear.slot === 'obs' || k === 'stargate_caller') {
+  if(k==='salvo_router')routerCradle(a)
+  else if(k==='repair_cassette')repairCradle(a)
+  else if (gear.slot === 'obs' || k === 'stargate_caller') {
     const variation =
       k === 'signal_mirror'
         ? 0

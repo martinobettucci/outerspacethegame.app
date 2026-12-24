@@ -2,6 +2,14 @@
 
 ## [Non publié]
 
+- **Défense et combat de flottes** · Suivez les combats en cours depuis
+  Défense, choisissez un tireur disponible et transmettez sa manœuvre.
+  Les deux camps tirent ensemble, avec une seule activation par camp en duel.
+  Le répartiteur de salve ouvre le tir ventilé et la perforation. Une cassette
+  permet de réparer en vol même sur un chasseur sans soute. Les consignes
+  prennent le relais en votre absence. Vous pouvez aussi demander le repli
+  d’un transport ou revoir la salve dans le rapport.
+
 - **Simulateur de flottes en développement** · Ouvrez la défense dans le Codex
   pour essayer le convoi de Persée, l’essaim à cinq chasseurs ou le duel.
   Les deux camps tirent ensemble, au rythme d’une coque par camp.

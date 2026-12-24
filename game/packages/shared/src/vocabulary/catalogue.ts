@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-3 | docs/BACKLOG.md#O4-4 | docs/COMBAT.md §§12–13 | docs/SCHEMA.md §089 | docs/DAT.md §§14.34–14.35 | docs/DESIGN_SYSTEM_APP.md §§14.58–14.59 | docs/MANUAL_PLAN.md §§10.35–10.36 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 import type { Archetype, Climate, HullCategory, People, Rarity } from '../types.js';
@@ -142,6 +143,8 @@ const french = {
   haggler_matrix: 'matrice de négociation',
   harvest_rig: 'collecteur stellaire',
   heat_recycler: 'récupérateur thermique',
+  salvo_router: 'répartiteur de salve',
+  repair_cassette: 'cassette de dépannage',
   hull_patch_kit: 'trousse de réparation',
   hydroponic_run: 'culture hydroponique',
   jump_primer: 'amorce de saut',

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O4-3 | docs/COMBAT.md §12 | docs/GEAR_CATALOG.md §6 */
 /** @verifies docs/MASTER_PLAN.md §W9f | docs/BACKLOG.md#O2-28 | docs/BACKLOG.md#O6 | docs/GEAR_CATALOG.md §§1–5 | docs/BALANCE_LOG.md Round 11 | docs/DESIGN_GUIDE.md §§7–8 | docs/FLIGHT.md §12 */
 import { describe, expect, it } from 'vitest';
 import { ALL_GEAR_KEYS, GEAR } from '../items.js';
@@ -8,8 +9,8 @@ describe('Paid accessory choices', () => {
   it('covers exactly the installable catalogue, enumerating all grades and hull constraints', () => {
     const ledger = accessoryLedger();
     const base = ledger.filter(r => r.key === r.base);
-    expect(['passive', 'continuous', 'batch'].map(m => base.filter(r => r.mode === m).length)).toEqual([24, 9, 10]);
-    expect(ledger).toHaveLength(81);
+    expect(['passive', 'continuous', 'batch'].map(m => base.filter(r => r.mode === m).length)).toEqual([26, 9, 10]);
+    expect(ledger).toHaveLength(83);
     expect(ledger.map(r => r.key)).toEqual(ALL_GEAR_KEYS.filter(k =>
       GEAR[k]!.kind === 'accessory' && !GEAR[k]!.freightOnly));
     for (const r of ledger) {
@@ -25,6 +26,10 @@ describe('Paid accessory choices', () => {
       }
     }
     const row = (key: string) => ledger.find(r => r.key === key)!;
+    expect(row('salvo_router').effect).toMatch(/20 % × 5 targets or 80 % piercing/);
+    expect(row('repair_cassette').effect).toMatch(/12 HP per cassette, 50 % fire/);
+    expect(row('repair_cassette').capacity).toContain('combat_s');
+    expect(row('salvo_router').capacity).not.toContain('cargo_s');
     expect(row('salvage_grapnel').capacity).toEqual(['combat_l', 'cargo_l', 'civil_l']);
     expect(row('med_synth').capacity).not.toContain('civil_s');
     expect(row('signal_mirror').swapHours).toBeNull();

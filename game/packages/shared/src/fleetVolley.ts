@@ -57,7 +57,7 @@ export function patchSupply(ship: FleetCrew): PatchSource | null {
   if (ship.hp <= 0 || ship.hp >= ship.maxHp) return null;
   if (
     ship.steelT >= FLEET_RULES.repairSteelT &&
-    ship.fittings.some((k) => k === 'fab_bay' || k === 'hull_patch_kit')
+    ship.fittings.some((k) => k === 'fab_bay' || k === 'fab_bay_enhanced' || k === 'hull_patch_kit' || k === 'hull_patch_kit_enhanced')
   )
     return 'steel_l';
   return ship.fittings.includes('repair_cassette') ? 'repair_cassette' : null;

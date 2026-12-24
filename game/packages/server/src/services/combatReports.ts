@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-3 | docs/BACKLOG.md#O4-4 | docs/COMBAT.md §§12–13 | docs/SCHEMA.md §089 | docs/DAT.md §§14.34–14.35 | docs/DESIGN_SYSTEM_APP.md §§14.58–14.59 | docs/MANUAL_PLAN.md §§10.35–10.36 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §3–§7 | docs/DESIGN_GUIDE.md §9/§10 | docs/MANUAL_PLAN.md §6 */
 import type pg from 'pg';
 import type { CombatHit, CombatReport, CombatSilhouette, HitPair, ReportKind } from '@atg/shared';
@@ -26,7 +27,9 @@ export function projectSalvo(
   observer: string, host: string | undefined, subjects: ReadonlyMap<string, SalvoSubject>,
   hits: CombatHit[], pairs: HitPair[], lost: ReadonlySet<string>,
 ) {
-  const index = new Map(pairs.map((pair,n) => [pair.sourceId,n]));
+  // A fan may hit several opponents. The return shot belongs to a pair,
+  // not to the last victim of the emitting battery.
+  const index = new Map(pairs.map((pair,n) => [pair.sourceId+'/'+pair.targetId,n]));
   const project = (id: string): { name: string; shape: CombatSilhouette } => {
     const subject = subjects.get(id)!;
     if (subject.shape.kind === 'ship' || subject.shape.kind === 'unit') {
@@ -43,7 +46,7 @@ export function projectSalvo(
     const { sourceId, targetId } = pairs[n]!;
     const source = project(sourceId);
     const target = project(targetId);
-    const counter = index.get(targetId);
+    const counter = index.get(targetId+'/'+sourceId);
     const returnDamage = counter !== undefined && pairs[counter]?.targetId === sourceId ? hits[counter]!.damage : 0;
     return {
       source: source.name, target: target.name, damage: hit.damage,
@@ -86,7 +89,7 @@ export async function combatReports(
   return rows.map(viewReport);
 }
 
-function viewReport(row: pg.QueryResultRow): CombatReport {
+export function viewReport(row: pg.QueryResultRow): CombatReport {
   return {
     id: String(row.id), incident: row.incident_id, eventAt: combatMs(row.event_at),
     kind: row.kind, title: row.title, detail: row.detail, round: row.round_no, hits: row.hits,

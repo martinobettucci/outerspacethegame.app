@@ -1,9 +1,12 @@
+/** @spec docs/BACKLOG.md#O4-3 | docs/BACKLOG.md#O4-4 | docs/COMBAT.md §§12–13 | docs/SCHEMA.md §089 | docs/DAT.md §§14.34–14.35 | docs/DESIGN_SYSTEM_APP.md §§14.58–14.59 | docs/MANUAL_PLAN.md §§10.35–10.36 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/DESIGN_GUIDE.md §6/§9.2/§10 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6/§14 | docs/MANUAL_PLAN.md §6 */
 import { useEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowLeft, ArrowRight, Camera, Clock3, FileText, Radar, ShieldAlert, Swords } from 'lucide-react';
 import type { CombatBoard, CombatReport } from '@atg/shared';
 import { call } from '../api';
+import { useLanguage } from '../i18n/session';
+import {doctrineText} from './fleet/tacticsCopy';
 import { useCombatText } from './copy';
 
 import { EncounterStage } from './EncounterStage';
@@ -17,6 +20,10 @@ export function ReportDetail({ report, entries, choose }: {
   report: CombatReport; entries: CombatReport[]; choose: (id: string) => void;
 }) {
   const {copy, format}=useCombatText();
+  const fr = useLanguage()==='fr';
+  const actions=doctrineText(fr);
+  const hits=fr?{drive:'Repli retardé',guns:'Armement affaibli',sensors:'Visée perturbée',breach:'Soute touchée'}
+    :{drive:'Escape delayed',guns:'Weapons impaired',sensors:'Aim disrupted',breach:'Hold hit'};
   const events = entries.filter((entry) => entry.incident === report.incident);
   const [picked,inspect]=useState<{ report:string; index:number }>();
   const hitIndex = picked?.report===report.id ? picked.index : report.hits.findIndex((hit)=>!!hit.replay);
@@ -49,7 +56,15 @@ export function ReportDetail({ report, entries, choose }: {
         </tr></thead>
         <tbody>
           {report.hits.map((hit, i) => <tr key={i}>
-            <td>{hit.source}</td><td>{hit.target}</td>
+            <td>{hit.source}
+              {hit.action && <small className="def-salvo-detail">
+                {actions[hit.action.tactic][0]}
+                {hit.action.cover && (fr?' · interposition':' · intercepted')}
+                {hit.action.patch && <> · +{format.numeric(hit.action.patch.hp)} {copy.hp}
+                  {hit.action.patch.source==='steel_l'?(fr?' · acier léger':' · light steel'):' · cassette'}</>}
+              </small>}
+            </td>
+            <td>{hit.target}{hit.fault && <small className="def-salvo-detail">{hits[hit.fault]}</small>}</td>
             <td><span className="def-hit">{format.numeric(hit.damage)} {copy.hp}
               <i style={{ width: (100 * hit.damage / strongest) + '%' }} /></span></td>
             {shot && <td className="def-view-cell">{hit.replay &&

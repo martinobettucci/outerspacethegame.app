@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-3 | docs/BACKLOG.md#O4-4 | docs/COMBAT.md §§12–13 | docs/SCHEMA.md §089 | docs/GEAR_CATALOG.md §6 | docs/DAT.md §§14.34–14.35 | docs/DESIGN_SYSTEM_APP.md §§14.58–14.59 | docs/MANUAL_PLAN.md §§10.35–10.36 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
 /** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
@@ -279,6 +280,18 @@ export const GEAR: Record<string, GearDef> = {
   hydroponic_run: { key: 'hydroponic_run', kind: 'accessory', slot: 'accessory', fabricator: 'farm', fabricationCost: { steel_l: 20, water: 10, phosphor: 5 }, fabricationHours: 24, installCost: { steel_l: 10 }, installHours: 12, note: 'A still garden — batch food from oxygen, no burn.' },
   smelting_run: { key: 'smelting_run', kind: 'accessory', slot: 'accessory', fabricator: 'smelter', fabricationCost: { steel_l: 30 }, fabricationHours: 24, installCost: { steel_l: 10 }, installHours: 12, note: 'Batch smelt at rest — junk to steel, better yield.' },
   apothecary_still: { key: 'apothecary_still', kind: 'accessory', slot: 'accessory', fabricator: 'lab', fabricationCost: { steel_l: 20, silicon: 10, phosphor: 10 }, fabricationHours: 24, installCost: { steel_l: 10 }, installHours: 12, note: 'Patient distillation — batch medicine, no burn.' },
+  salvo_router: {
+    key:'salvo_router', kind:'accessory', slot:'accessory', fabricator:'weapon_foundry',
+    fabricationCost:{steel_l:25,silicon:15}, fabricationHours:24,
+    installCost:{steel_l:10},installHours:12,
+    note:'Parallels the firing circuits for fan fire or armor piercing.',
+  },
+  repair_cassette: {
+    key:'repair_cassette', kind:'accessory', slot:'accessory', fabricator:'workshop',
+    fabricationCost:{steel_l:10,silicon:2}, fabricationHours:12,
+    installCost:{steel_l:1},installHours:2,
+    note:'Sealed field parts for one in-flight patch without hold space.',
+  },
   hull_patch_kit: { key: 'hull_patch_kit', kind: 'accessory', slot: 'accessory', fabricator: 'workshop', fabricationCost: { steel_l: 20 }, fabricationHours: 24, installCost: { steel_l: 5 }, installHours: 12, note: 'Plates and sealant — a day of patching restores a quarter of the hull.' },
   // W9e partie 2 — actifs couplés au déplacement et au temps.
   ram_scoop: { key: 'ram_scoop', kind: 'accessory', slot: 'fuel', fabricator: 'refinery', fabricationCost: { steel_l: 30, silicon: 15 }, fabricationHours: 24, installCost: { steel_l: 10 }, installHours: 12, note: 'Scoops star-field fuel in transit — the crossing gnaws the hull.' },

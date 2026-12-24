@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-3 | docs/BACKLOG.md#O4-4 | docs/COMBAT.md §§12–13 | docs/SCHEMA.md §089 | docs/DAT.md §§14.34–14.35 | docs/DESIGN_SYSTEM_APP.md §§14.58–14.59 | docs/MANUAL_PLAN.md §§10.35–10.36 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 const en = {
   tabSignal: 'Signals',
@@ -123,7 +124,7 @@ const fr: typeof en = {
   resources: 'ressources',
   due: '. Échéance',
   timeLinkLost: 'SYNCHRONISATION PERDUE',
-  duePlate: 'ÉCHU',
+  duePlate: 'ÉCHÉANCE',
   stellarApproach: 'Approche stellaire',
   collectorApproach: 'Approche de collecte',
   openSpace: 'ESPACE LIBRE',

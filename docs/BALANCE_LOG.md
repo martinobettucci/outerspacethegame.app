@@ -1675,3 +1675,13 @@ following observations used the keyboard and mouse after login.
 The four cases support the date, custody, fee and netting rules. They
 are not estimates of fair premiums. No price oracle, leverage or
 additional asset is needed for these trades.
+
+### Round 29 · Reserving one gun per side in live fleet duels
+
+Measured by `src/balance/duelRound.test.ts` in the shared package. This is a fixed-range comparison of ready, unoccupied hulls. Neither side leaves, jettisons cargo, boards a vehicle or receives new orders. It does not estimate the cost of reaching that range. The calculations use the same battery, observation, armor and fitting rules as live fire.
+
+- All 36 mirror cases end with both sides falling in the same volley. Three weapon choices and three armor levels on each S, M and L hull, plus the same nine S matchups with an external observer. Death occurs on the first volley reaching the armor total.
+- With one, two, five and nine identical hulls opposing one same-size hull, all twelve comparisons spend one shot per side per round. Each larger wing loses one hull, however many reserves it has.
+- A single installed cassette saves the lone unsupported S against its unmodified twin. Against an M or L twin the repair does not buy a survivor. The cassette costs one accessory slot plus fabrication and installation, cannot be reused, and the engineer trades half a salvo for up to twelve points of hull. This does not imply a standing repair plan is optimal.
+- The M salvo router delivers 24 piercing damage against 30, 25.5 or 21 conventional damage at armor I, II or III respectively. Piercing only passes conventional damage at III. Fan fire delivers 6 per unarmored target from the same battery. One to five legal targets take 6 to 30 total. Six and eleven contacts still take 30 across five targets. A single legal interposing hull does not receive the returning four shares.
+- The actual two-captain flight at Velix also gave 3.6 HP of damage on the first unassisted S evasion shot and 7.2 HP on the regular shot in the separate garrison journey. The cargo had a legal escape window. These runs do not establish balance for grouped arrivals or ground batteries.

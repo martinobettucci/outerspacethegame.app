@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-3 | docs/BACKLOG.md#O4-4 | docs/COMBAT.md §§12–13 | docs/SCHEMA.md §089 | docs/DAT.md §§14.34–14.35 | docs/DESIGN_SYSTEM_APP.md §§14.58–14.59 | docs/MANUAL_PLAN.md §§10.35–10.36 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §2–§3 | docs/MASTER_PLAN.md §W3 | docs/FLIGHT.md §2/§12–§13 | docs/DESIGN_GUIDE.md §8.1 | docs/MANUAL_PLAN.md §6 */
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
 /** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
@@ -17,7 +18,8 @@ import { damageHull, destroyBuilding, destroyShip, destroyUnit } from './combatD
 import { interruptAnchorTransfer } from './ships.js';
 import { restartImpounds } from './combatGround.js';
 import { atmosphericState, exposed, fighters, hullRows, inReach, type Fighter } from './combatHulls.js';
-import { combatMs, groundRestriction, isSanctuary, shieldCovers, shieldsFor } from './combatRules.js';
+import { resolveShips, ownTacticReceipts } from './fleetTactics.js';
+import { combatMs, type CombatReader, groundRestriction, isSanctuary, shieldCovers, shieldsFor } from './combatRules.js';
 import { roundMs, scheduleRound, identifies } from './combatOrders.js';
 import { projectSalvo, reportCombat, type SalvoSubject } from './combatReports.js';
 
@@ -77,7 +79,7 @@ function duty(ship: Fighter): boolean {
 }
 
 async function shots(
-  c:pg.PoolClient,battle: Row, fleet: Fighter[], ground: Battlefield | null,
+  c:CombatReader,battle: Row, fleet: Fighter[], ground: Battlefield | null,
 ): Promise<FireOrder[]> {
   const orders: FireOrder[] = [];
   const screen=battle.mode==='screen';
@@ -159,16 +161,21 @@ async function shots(
   return orders;
 }
 
+/** Read only. Share the exact eligibility filter with orders and the watch. */
+export function duelOrders(c: CombatReader, fleet: Fighter[]) {
+  return shots(c,{mode:'duel'},fleet,null);
+}
+
 async function withdraw(
   c: pg.PoolClient, battle: Row, survivors: Fighter[], round: number, when: number,
-  involved: Set<string>,
+  involved: Set<string>, stalled: ReadonlySet<string>,
 ): Promise<Set<string>> {
   const leaving = new Set<string>();
   if (battle.mode !== 'duel') return leaving;
   for (const ship of survivors) {
     const initiating = ship.row.side === 'attack';
     const requested = ship.row.retreat || (!initiating && ship.row.combat_evade);
-    if (!requested || !ship.mobile) continue;
+    if (!requested || !ship.mobile || stalled.has(ship.id)) continue;
     const pursuers = survivors.filter((other) => other.row.side !== ship.row.side && inReach(other, ship.position));
     if (!pursuers.length) continue;
     const speed = Math.max(...pursuers.map((enemy) => enemy.stats.speed));
@@ -222,7 +229,8 @@ export async function onRound(c: pg.PoolClient, event: GameEvent) {
   }
   const fleet = ships.filter((s) => !s.protected);
   const orders=await shots(c,battle,fleet,ground);
-  const { hits, impacts, pairs } = simultaneousVolley(orders);
+  const tactics=battle.mode==='duel'?await resolveShips(c,battle.id,fleet,orders,round,when):null
+  const { hits, impacts, pairs } = tactics??simultaneousVolley(orders);
   if (!hits.length) return finish(c, battle, owners, when, round - 1, 'No legal target remains in range.');
   if(round===1 && ground && battle.mode==='raid')await openingSalvo(c,when,battle.id,fleet,ground.units)
   const destroyed = new Set<string>();
@@ -283,6 +291,24 @@ export async function onRound(c: pg.PoolClient, event: GameEvent) {
   const total = impacts.reduce((n, hit) => n + hit.damage, 0);
   for (const recipient of owners) {
     const view = projectSalvo(recipient, ground?.owner, subjects, hits, pairs, destroyed);
+    // Assign screen positions only to observed hits. Do not copy a
+    // hostile subject ID into the report, even when names collide.
+    const mine=fleet.find(s=>s.row.owner_id===recipient)?.row.side??(battle.mode==='screen'?'attack':'defense')
+    const cast=new Map<string,number>()
+    let left=0,right=0
+    const mark=(id:string)=>{
+      const known=cast.get(id)
+      if(known!==undefined)return known
+      const side=fleet.find(s=>s.id===id)?.row.side??(battle.mode==='screen'?'attack':'defense')
+      const position=side===mine?--left:++right
+      cast.set(id,position)
+      return position
+    }
+    view.hits.forEach((shot,index)=>{
+      const pair=pairs[index]!
+      shot.marks=[mark(pair.sourceId),mark(pair.targetId)]
+    })
+    if(tactics)ownTacticReceipts(view.hits,tactics,recipient,fleet)
     await reportCombat(c, [recipient], {
       incident: battle.id, when, kind: destroyed.size ? 'lost' : 'round', round,
       title: destroyed.size ? `Destroyed · ${view.losses.join(', ')}` : `Volley ${round}`,
@@ -291,7 +317,8 @@ export async function onRound(c: pg.PoolClient, event: GameEvent) {
     });
   }
   const survivors = fleet.filter((s) => !destroyed.has(s.id));
-  const leaving = await withdraw(c, battle, survivors, round, when, owners);
+  const stalled=new Set(tactics?.effects.filter(e=>e.kind==='drive').map(e=>e.id)??[])
+  const leaving = await withdraw(c, battle, survivors, round, when, owners, stalled);
   const active = survivors.filter((s) => !leaving.has(s.id));
   const attack = active.some((s) => s.row.side === 'attack');
   const defense = active.some((s) => s.row.side === 'defense');

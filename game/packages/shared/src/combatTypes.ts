@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-3 | docs/BACKLOG.md#O4-4 | docs/COMBAT.md §§12–13 | docs/SCHEMA.md §089 | docs/DAT.md §§14.34–14.35 | docs/DESIGN_SYSTEM_APP.md §§14.58–14.59 | docs/MANUAL_PLAN.md §§10.35–10.36 */
 /** @spec docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/DESIGN_GUIDE.md §6/§9/§10 | docs/MANUAL_PLAN.md §6 */
 import type { Armament, CombatHit, CombatHull, CombatMode, CombatPosture, CombatPriority, CombatSide, GroundPosture } from './combat.js';
@@ -5,7 +6,7 @@ import type { BuildingKey } from './buildings.js';
 import type { TechNodeKey } from './techtree.js';
 import type { InstalledUpgrades } from './items.js';
 import type { UnitKey } from './units.js';
-import type { HullSize, Vec2, VehicleSize } from './types.js';
+import type { HullSize, NpcRole, Vec2, VehicleSize } from './types.js';
 
 /** The foreign contact projection is intentionally smaller than the
  * commander's own ship record. Higher-resolution attributes are omitted
@@ -45,6 +46,37 @@ export interface CombatPolicy {
   evade: boolean;
 }
 
+import type { FleetTactic } from './fleetVolley.js'
+
+export interface FiringStatus {
+  roles: NpcRole[]
+  mobile: boolean
+  steelT: number
+  standing: FleetTactic
+  fired: number | null
+  stalled: number | null
+  guns: boolean
+  sensors: boolean
+  plan?: { round:number; tactic:FleetTactic; targetId?:string }
+}
+
+export interface CombatWatch {
+  id:string
+  mode:CombatMode
+  side:CombatSide
+  round:number
+  nextAt:number
+  /** Known local reference. Never a remote manifest. */
+  world?:{id:string;name:string}
+  ships:string[]
+  contacts:string[]
+  ready?:string
+  targets:string[]
+  ground:Array<{id:string;key:UnitKey;level:number;hp:number;ready:boolean}>
+  protectedSite?: boolean
+  last?: CombatReport
+}
+
 export interface CombatShip extends HullIdentity, CombatPolicy {
   engineType?: string;
   hp: number;
@@ -63,7 +95,9 @@ export interface CombatShip extends HullIdentity, CombatPolicy {
   installing: string | null;
   refitReadyAt?: number;
   refit?: { bodyId: string; name: string; items: Array<{ key: string; count: number }> };
+  station?: FiringStatus
   engagement?: {
+    id?:string
     mode: CombatMode;
     side: CombatSide;
     round: number;
@@ -114,6 +148,7 @@ export interface CombatBoard {
   worlds: DefenseWorld[];
   targets: RaidWorld[];
   operations: CombatOperation[];
+  battles?: CombatWatch[];
   latestSalvo?: CombatReport;
   dumping: Array<Vec2 & { ownerName: string }>;
 }
@@ -197,7 +232,8 @@ export interface CombatReport {
 }
 
 export type CombatOrder =
-  | ({ action: 'policy'; shipId: string } & CombatPolicy)
+  | ({ action: 'policy'; shipId: string; tactic?:FleetTactic } & CombatPolicy)
+  | { action:'tactic'; shipId:string; engagementId:string; round:number; tactic:FleetTactic; targetId?:string; remember?:boolean }
   | { action: 'attack'; shipIds: string[]; targetId: string }
   | { action: 'raid'; shipIds: string[]; bodyId: string; buildingId?: string }
   | { action: 'retreat'; shipId: string }

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-3 | docs/BACKLOG.md#O4-4 | docs/COMBAT.md §§12–13 | docs/SCHEMA.md §089 | docs/DAT.md §§14.34–14.35 | docs/DESIGN_SYSTEM_APP.md §§14.58–14.59 | docs/MANUAL_PLAN.md §§10.35–10.36 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O6-25 | docs/BACKLOG.md §P1 | docs/OVERHAUL.md §O6.25 | docs/DAT.md §14/14.28 | docs/SCHEMA.md §061 | CLAUDE.md §20 */
 /** @spec docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
@@ -27,6 +28,8 @@ import { EXPOSED_HULL, fighters, hullPoint, hullRows, sanctuaryDock } from './co
 import { asGroundVehicle, groundBalances, groundSlots } from './combatStorage.js';
 import { districtAuthority, hasMilitaryAuthority, unitCards, unitLines } from './combatIndustry.js';
 import { visitorRule } from './diplomacyAccess.js';
+import {activeBattles} from './activeBattles.js';
+import { stationInfo } from './fleetTactics.js';
 import { recentSalvo } from './combatReports.js';
 
 type Scope = Vec2 & { radius: number; level: ShipContact['tier'] };
@@ -186,12 +189,13 @@ async function ownFleet(c: CombatReader, playerId: string, nowMs: number): Promi
       engineType: s.engine_type ?? undefined, upgrades: f.fit.upgrades,
       accessories: s.accessories ?? [], installing: s.installing_item ?? null,
       containers: f.containers, used: f.used,
+      ...(s.hull_category==='combat'&&{station:stationInfo(f)}),
       freight: units.filter((u) => u.ship_id === s.id).map((u) => asGroundVehicle(u, playerId)),
     };
     const refit = refits.find((order) => order.ship_id === s.id);
     if (refit) view.refitReadyAt = combatMs(refit.due_at);
     if (s.engagement_id) view.engagement = {
-      mode: s.mode, side: s.side, round: s.round_no, joined: s.joined_round, nextAt: combatMs(s.next_at),
+      id:s.engagement_id,mode: s.mode, side: s.side, round: s.round_no, joined: s.joined_round, nextAt: combatMs(s.next_at),
       retreating: s.retreat, target: engagements.find((e) => e.ship_id === s.id)?.target ?? '',
     };
     if (s.hull_category === 'combat' && s.hull_size === 'l' && s.status === 'hovering' && s.hover_body_id) {
@@ -266,12 +270,18 @@ export async function combatBoard(c: CombatReader, playerId: string, nowMs = Dat
   const scopes = await instruments(c, playerId, nowMs);
   const shield = (await shieldsFor(c, [playerId])).get(playerId);
   if (!shield) throw new CommandError('not_found', notices.noActiveSovereign);
+  const ships=await ownFleet(c,playerId,nowMs)
+  const contacts=await scopedContacts(c,playerId,nowMs,scopes)
+  const seen=new Set(contacts.map(c=>c.id))
+  for(const ship of ships){
+    if(ship.station?.plan?.targetId&&!seen.has(ship.station.plan.targetId))delete ship.station.plan.targetId
+  }
   return {
     nowMs, timeScale: config.TIME_SCALE, shieldUntil: shieldDeadlineMs(shield.createdMs),
     primary: shield.primary, shieldVoided: shield.voided,
     receivedToday: await receivedToday(c, playerId, nowMs),
     militaryAuthority: await hasMilitaryAuthority(c, playerId),
-    ships: await ownFleet(c, playerId, nowMs), contacts: await scopedContacts(c, playerId, nowMs, scopes),
+    ships,contacts,battles:await activeBattles(c,playerId,nowMs,ships,contacts),
     worlds: await managedWorlds(c, playerId), targets: await raidTargets(c, playerId, nowMs, scopes),
     operations: await operations(c, playerId), dumping: await visibleDumps(c, scopes, nowMs),
     latestSalvo: await recentSalvo(c, playerId, nowMs),

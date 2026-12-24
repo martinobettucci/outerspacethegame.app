@@ -1,5 +1,7 @@
+/** @spec docs/BACKLOG.md#O4-3 | docs/BACKLOG.md#O4-4 | docs/COMBAT.md §§12–13 | docs/SCHEMA.md §089 | docs/DAT.md §§14.34–14.35 | docs/DESIGN_SYSTEM_APP.md §§14.58–14.59 | docs/MANUAL_PLAN.md §§10.35–10.36 */
 /** @spec docs/BACKLOG.md#O4-3 | docs/COMBAT.md §12 | docs/DAT.md §14.34 | docs/DESIGN_SYSTEM_APP.md §14.58 | docs/MANUAL_PLAN.md §10.35 */
 import * as T from 'three';
+import type { Actor } from '../encounter';
 import { assembleActor, starlight } from '../encounterActors';
 import { lights, disposeTree, seedOf } from '../../scenes/three/atelier';
 import { SurfaceLibrary } from '../../scenes/three/surfaces';
@@ -11,7 +13,7 @@ import { createRiftField } from './riftField';
 import { createSalvoTrace, SALVO_DURATION, SALVO_IMPACT } from './salvoTrace';
 import { createHullCinders } from './hullCinders';
 
-export type Picket = { id: string; wing: -1 | 1; model: HullAppearance };
+export type Picket = { id: string; wing: -1 | 1; model?: HullAppearance; figure?: Actor['figure'] };
 export type StageShot = { from: string; to: string; afterMs: number; lethal: boolean };
 export interface ScopeFrame {
   still: boolean;
@@ -245,8 +247,13 @@ export function fleetStage(
   try {
     for (const wing of [-1, 1] as const) {
       const bank = roster.filter((p) => p.wing === wing).slice(0, 5);
-      bank.forEach(({ id, model }, i) => {
-        const ship = assembleActor({ name: id, figure: { kind: 'ship', model } }, wing, true);
+      bank.forEach(({ id, model, figure }, i) => {
+        if (!model && !figure) return;
+        const ship = assembleActor(
+          { name: id, figure: figure ?? { kind: 'ship', model: model! } },
+          wing,
+          true,
+        );
         const point = anchor(i, bank.length, wing);
         ship.stand.position.copy(point);
         if (bank.length > 3) ship.stand.scale.setScalar(0.79);

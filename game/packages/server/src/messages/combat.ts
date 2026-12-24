@@ -1,7 +1,11 @@
+/** @spec docs/BACKLOG.md#O4-3 | docs/BACKLOG.md#O4-4 | docs/COMBAT.md §§12–13 | docs/SCHEMA.md §089 | docs/DAT.md §§14.34–14.35 | docs/DESIGN_SYSTEM_APP.md §§14.58–14.59 | docs/MANUAL_PLAN.md §§10.35–10.36 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 import { pair } from './facts.js';
 
 export const combat = {
+  volleyAlreadyClosed:pair('That firing window has closed. Check the current battle.', 'Cette salve est close. Consultez le tour en cours.'),
+  anotherShipDue:pair('Another vessel is due to fire. Check the rotation.', 'Une autre coque doit tirer. Vérifiez le tour de tir.'),
+  maneuverUnavailable:pair('Check the crew, fittings, propulsion, sensors and repair stock for this maneuver.', 'Vérifiez l’équipage, les montures, la propulsion, les capteurs et les pièces nécessaires à cette manœuvre.'),
   noMatchingVehicleUnderCommand: pair(
     'No matching vehicle under your command here.',
     'Aucun véhicule correspondant sous vos ordres ici.',

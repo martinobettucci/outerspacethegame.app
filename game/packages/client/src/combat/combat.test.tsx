@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O4-3 | docs/BACKLOG.md#O4-4 | docs/COMBAT.md §§12–13 | docs/SCHEMA.md §089 | docs/DAT.md §§14.34–14.35 | docs/DESIGN_SYSTEM_APP.md §§14.58–14.59 | docs/MANUAL_PLAN.md §§10.35–10.36 */
 /** @verifies docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/MANUAL_PLAN.md §2/§6 | docs/DESIGN_SYSTEM_APP.md §5/§6/§14 */
 /** @verifies docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
 import type {ReactNode} from 'react';
@@ -6,7 +7,7 @@ import { AudioProvider } from '../audio/useAudio';
 import { describe, expect, it } from 'vitest';
 import {
   ALL_UNIT_KEYS, COMBAT, UNIT_INSTALL_CONCURRENCY, UNITS, combatStats, unitStats,
-  type CombatBoard, type CombatReport, type CombatShip, type GroundCard,
+  type CombatBoard, type CombatWatch, type CombatReport, type CombatShip, type GroundCard,
   type GroundLine, type GroundVehicle, type GroundWorld, type ShipContact,
 } from '@atg/shared';
 import { AccountDefense, Confirmation, HullArt } from './Instruments';
@@ -18,7 +19,8 @@ import { Scope } from './Scope';
 import { StandingOrders } from './StandingOrders';
 import { ContactManifest, TargetPanel } from './TargetPanel';
 import { deploymentReason, freightReason } from './VehicleCommands';
-import { copy, format, unitNames } from './copy';
+import {rosters,shownRows,historicalShots} from './fleet/formation';
+import { copy, format, unitNames, english } from './copy';
 import { commandLock, contactLocks, cycleGroup, firingBand, scopeGroups, strikeCandidates } from './tactics';
 import { mergeReports } from './useDefense';
 
@@ -191,6 +193,54 @@ describe('Defense · garrison', () => {
     expect(firingBand(world,{ ...vehicle,key:'tank_ground' })).toEqual([]);
   });
 });
+
+
+describe('Defense · active engagements',()=>{
+  const engagement:CombatWatch={id:'watch',mode:'duel',side:'attack',round:2,nextAt:1200,
+    ships:[ops.id],ready:ops.id,contacts:[sight.id,'lost'],ground:[],targets:[sight.id]}
+  const incident:CombatReport={id:'rec-3',incident:'watch',eventAt:100,kind:'round',title:'Salvo',detail:'Third round',round:3,
+    hits:[1,2].map(mark=>({source:ops.name,target:'Twins',damage:7.25,marks:[-1,mark],action:{tactic:'spread',cover:false},
+      replay:{from:{kind:'ship',ownId:ops.id,category:'combat',size:'s'},to:{kind:'ship',category:'combat',size:'m'},
+        returnDamage:0,sourceLost:false,targetLost:mark===2}}))}
+  it('only places observed contacts and never turns a replay into a new sighting',()=>{
+    const shown=rosters({...engagement,last:incident},board,english,true)
+    expect(shown.own[0]).toMatchObject({title:ops.name,hp:ops.hp,wing:-1})
+    expect(shown.opposing).toHaveLength(1)
+    expect(shown.opposing[0]?.hp).toBeUndefined()
+    expect(shown.opposing[0]?.model?.accessories).toBeUndefined()
+    expect(rosters({...engagement,last:incident},{...board,contacts:[]},english,false).opposing).toEqual([])
+  })
+  it('preserves distinct targets with the same name and resolves a lethal return once',()=>{
+    const replay=historicalShots(incident,english,true)
+    expect(replay.units.map(u=>u.title)).toEqual([ops.name,'Twins','Twins'])
+    expect(replay.shots.map(s=>s.to)).toEqual(['film/1','film/2'])
+    expect(replay.lost).toEqual(['film/2'])
+    const back=incident.hits[1]!
+    const second=historicalShots({...incident,hits:[...incident.hits,{source:back.target,target:back.source,damage:16,
+      marks:[2,-1],replay:{from:back.replay!.to,to:back.replay!.from,returnDamage:back.damage,targetLost:false,sourceLost:true}}]},english,true)
+    expect(second.units).toHaveLength(3)
+    expect(second.shots[2]).toMatchObject({from:'film/2',to:ops.id})
+    expect(new Set(second.lost)).toEqual(new Set(['film/2']))
+  })
+  it('does not replace a highlighted reserve by the fifth visible hull',()=>{
+    const formation=rosters(engagement,board,english,true).own[0]!
+    const all=Array.from({length:11},(_,n)=>({...formation,id:'h'+n}))
+    expect(shownRows(all,'h9').map(h=>h.id)).toEqual(['h0','h1','h2','h3','h9'])
+    expect(shownRows(all,null)).toEqual(all.slice(0,5))
+    expect(shownRows(all,'h2')).toEqual(all.slice(0,5))
+  })
+  it('records only the authorized details supplied for either observer',()=>{
+    const out=(r:CombatReport)=>render(<ReportDetail report={r} entries={[r]} choose={noop}/>)
+    expect(out(incident)).toContain('Fan fire')
+    const entry=incident.hits[0]!
+    const repaired=out({...incident,hits:[{...entry,action:{tactic:'patch',cover:false,patch:{hp:9,source:'repair_cassette'}}}]})
+    expect(repaired).toContain('+9 HP')
+    expect(repaired).toContain('cassette')
+    const damage=out({...incident,hits:[{...entry,action:undefined,fault:'sensors'}]})
+    expect(damage).toContain('Aim disrupted')
+    expect(damage).not.toContain('Fan fire')
+  })
+})
 
 describe('Defense · reports', () => {
   it('merges page boundaries without losing chronology or showing duplicate damage', () => {

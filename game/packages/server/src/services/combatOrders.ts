@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-3 | docs/BACKLOG.md#O4-4 | docs/COMBAT.md §§12–13 | docs/SCHEMA.md §089 | docs/DAT.md §§14.34–14.35 | docs/DESIGN_SYSTEM_APP.md §§14.58–14.59 | docs/MANUAL_PLAN.md §§10.35–10.36 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–6 | docs/SCHEMA.md §078 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/DESIGN_SYSTEM_APP.md §14.30/14.33 | docs/MANUAL_PLAN.md §10.8/10.11 */
 import { notices } from '../messages/catalogue.js';
@@ -5,7 +6,7 @@ import {leaveProgramme} from './flightCustody.js';
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §2–5/§9 | docs/FLIGHT.md §14 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §7 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§5 | docs/DESIGN_GUIDE.md §6/§9.2/§10 | docs/MANUAL_PLAN.md §6 */
 import {
-  COMBAT, combatDistance, groundFire, type CombatMode, type CombatOrder, type CombatSide,
+  COMBAT, fleetRotation, tacticBlock, combatDistance, groundFire, type CombatMode, type CombatOrder, type CombatSide,
 } from '@atg/shared';
 import type pg from 'pg';
 import { enqueue } from '../sim/events.js';
@@ -15,12 +16,13 @@ import { hasContact } from './diplomacyCore.js';
 import { atmosphericState, exposed, fighters, hullRows, inReach, readyForOrder, type Fighter } from './combatHulls.js';
 import { visibleBuilding, visibleShipOwner } from './combatIntel.js';
 import {
-  combatTransaction, gameHoursMs, groundGuard, isSanctuary, shieldCovers,
+  combatTransaction, combatMs, type CombatReader, gameHoursMs, groundGuard, isSanctuary, shieldCovers,
   shieldsFor, voidShield,
 } from './combatRules.js';
 import { reportCombat } from './combatReports.js';
 import { changeUnit, groundPolicy } from './combatGround.js';
 import { moveUnitFreight } from './combatStorage.js';
+import { station } from './fleetTactics.js';
 import { orderUnit } from './combatIndustry.js';
 
 export function roundMs() {
@@ -114,7 +116,7 @@ async function observers(
 }
 
 export async function identifies(
-  c: pg.PoolClient, a: string, b: string, bodyId?: string | null,
+  c: CombatReader, a: string, b: string, bodyId?: string | null,
 ) {
   return a === b || await hasContact(c, a, b) || await isPlayerAlly(c, a, b)
     || (!!bodyId && await isPlanetAlly(c, bodyId, b));
@@ -286,13 +288,45 @@ export async function changePolicy(
   }
   const combat = ship.hull_category === 'combat';
   await c.query(
-    `UPDATE ships SET combat_posture=$2,combat_priority=$3,combat_retaliate=$4,combat_evade=$5 WHERE id=$1`,
-    [order.shipId, combat ? order.posture : 'hold', order.priority, combat && order.retaliate, order.evade],
+    `UPDATE ships SET combat_posture=$2,combat_priority=$3,combat_retaliate=$4,combat_evade=$5,
+      combat_tactic=COALESCE($6::fleet_maneuver,combat_tactic) WHERE id=$1`,
+    [order.shipId, combat ? order.posture : 'hold', order.priority, combat && order.retaliate, order.evade,combat?order.tactic??null:'battery'],
   );
   if (combat && !ship.engagement_id && ['unknown','all'].includes(order.posture)) {
     const { contactAtRest } = await import('./combatWatch.js');
     await contactAtRest(c, ship.id, nowMs);
   }
+}
+
+export async function issueTurn(
+ c:pg.PoolClient, playerId:string, order:Extract<CombatOrder,{action:'tactic'}>, nowMs:number,
+){
+ const started=performance.now()
+ const {rows:[battle]}=await c.query(`SELECT e.* FROM combat_engagements e
+   JOIN combat_participants p ON p.engagement_id=e.id JOIN ships s ON s.id=p.ship_id
+   WHERE e.id=$1 AND s.id=$2 AND s.owner_id=$3 AND e.mode='duel' FOR UPDATE OF e`,
+   [order.engagementId,order.shipId,playerId])
+ const stale=()=>new CommandError('not_available',notices.volleyAlreadyClosed)
+ if(!battle||battle.round_no+1!==order.round||combatMs(battle.next_at)<=nowMs)throw stale()
+ const set=await hullRows(c,'part.engagement_id=$1',[battle.id],true)
+ const acting=(await fighters(c,set.filter(exposed),nowMs)).filter(s=>!s.protected)
+ const own=acting.find(s=>s.id===order.shipId&&s.row.owner_id===playerId)
+ if(!own)throw stale()
+ const {duelOrders}=await import('./combatRound.js')
+ const orders=await duelOrders(c,acting)
+ const states=acting.map(station)
+ if(!fleetRotation(orders,states,order.round).includes(own.id))throw new CommandError('not_available',notices.anotherShipDue)
+ const support=station(own)
+ if(tacticBlock(support,order.tactic)||(support.sensors&&(order.tactic!=='battery'||order.targetId)))throw new CommandError('not_available',notices.maneuverUnavailable)
+ if(order.targetId){
+    const visible=await visibleShipOwner(c,playerId,order.targetId,nowMs)
+    if(!visible||!orders.find(o=>o.source.id===own.id)?.candidates.some(v=>v.target.id===order.targetId))throw new CommandError('not_found',notices.noVisibleHostileContact)
+ }
+ if(nowMs+(performance.now()-started)>=combatMs(battle.next_at))throw stale()
+ const write=await c.query(`UPDATE combat_participants SET intent_round=$3,intent_tactic=$4,intent_target=$5
+    WHERE engagement_id=$1 AND ship_id=$2`,[battle.id,own.id,order.round,order.tactic,order.targetId??null])
+ if(!write.rowCount)throw stale()
+ if(order.remember)await c.query('UPDATE ships SET combat_tactic=$2 WHERE id=$1',[own.id,order.tactic])
 }
 
 async function retreat(c: pg.PoolClient, playerId: string, shipId: string, nowMs: number) {
@@ -313,6 +347,7 @@ export async function combatCommand(
       case 'policy':
         await changePolicy(c, playerId, order, nowMs);
         return leaveProgramme(c, order.shipId);
+      case 'tactic': return issueTurn(c,playerId,order,nowMs);
       case 'attack': return engageShip(c, playerId, order.shipIds, order.targetId, nowMs);
       case 'raid': return raidWorld(c, playerId, order.shipIds, order.bodyId, nowMs, order.buildingId);
       case 'retreat': return retreat(c, playerId, order.shipId, nowMs);

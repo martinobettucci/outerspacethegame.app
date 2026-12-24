@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-3 | docs/BACKLOG.md#O4-4 | docs/COMBAT.md §§12–13 | docs/SCHEMA.md §089 | docs/DAT.md §§14.34–14.35 | docs/DESIGN_SYSTEM_APP.md §§14.58–14.59 | docs/MANUAL_PLAN.md §§10.35–10.36 */
 /** @spec docs/BACKLOG.md#O4-3 | docs/COMBAT.md §12 | docs/DAT.md §14.34 | docs/DESIGN_SYSTEM_APP.md §14.58 | docs/MANUAL_PLAN.md §10.35 */
 import { useEffect, useRef, useState } from 'react';
 import { Crosshair, Minus, Plus, RotateCcw, RotateCw, ChevronUp, ChevronDown } from 'lucide-react';
@@ -21,7 +22,7 @@ export function FleetScope({ units, state, select, fr }: Props) {
   const view = useRef<ReturnType<typeof fleetStage> | null>(null);
   const choose = useRef(select);
   const [unavailable, fail] = useState(false);
-  const key = units.map((u) => u.id + u.wing + JSON.stringify(u.model)).join('/');
+  const key = units.map((u) => u.id + u.wing + JSON.stringify(u.figure ?? u.model)).join('/');
   useEffect(() => {
     choose.current = select;
   }, [select]);

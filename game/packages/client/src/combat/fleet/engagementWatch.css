@@ -1,0 +1,477 @@
+/** @spec docs/BACKLOG.md#O4-3 | docs/BACKLOG.md#O4-4 | docs/COMBAT.md §§12–13 | docs/SCHEMA.md §089 | docs/DAT.md §§14.34–14.35 | docs/DESIGN_SYSTEM_APP.md §§14.58–14.59 | docs/MANUAL_PLAN.md §§10.35–10.36 */
+.def .def-salvo-detail {
+  display: block;
+  color: var(--d-light);
+  font-size: 12px;
+  white-space: normal;
+}
+.def .fw-empty,
+.def .fw-bay {
+  --sea: #95edf1;
+  --sun: #ffbf76;
+  --wash:
+    linear-gradient(180deg, #22363ef2, #0e181de8 80%), url('/generated/bridge-enamel.webp') 50% 50%/420px;
+  --rail: inset 0 1px 0 #c6e8ed30, inset 0 -2px 0 #0009, 0 2px 4px #000b;
+  min-height: 0;
+  flex: 1;
+}
+.def .fw-empty {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+  padding: 24px;
+  color: var(--sea);
+  background:
+    radial-gradient(ellipse at center, #11354370, #03121bf7),
+    url('/generated/perseus-dusk.webp') center/cover;
+}
+.def .fw-empty p {
+  max-width: 48ch;
+  color: var(--d-ink);
+}
+.fw-bay {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  overflow: auto;
+  scrollbar-color: #426677 #081014;
+  padding: 8px 12px 12px;
+  background:
+    linear-gradient(125deg, #0e171baa, #070f18ed),
+    url('/generated/bridge-enamel.webp') 30% 50%/600px;
+}
+.fw-tuner,
+.fw-log,
+.fw-observe,
+.fw-rec,
+.fw-bank h3,
+.fw-gun span,
+.fw-sign label,
+.fw-sign > button,
+.fw-tuner > button,
+.fw-description header {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.fw-tuner {
+  flex-shrink: 0;
+  max-width: 100%;
+  overflow: auto;
+  scrollbar-width: thin;
+  padding: 2px;
+}
+.fw-tuner > button {
+  flex: none;
+  padding: 6px 12px;
+  gap: 11px;
+  background: var(--wash);
+  border: 1px solid #536a72;
+  border-radius: 4px;
+  box-shadow: var(--rail);
+  min-height: 48px;
+  text-align: left;
+}
+.fw-tuner > button > span:first-of-type {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  max-width: 25ch;
+}
+.fw-tuner > button[aria-pressed='true'] {
+  color: var(--sea);
+  border-color: #82c3ca;
+  background: linear-gradient(#143040, #0d2634);
+  box-shadow: inset 3px 0 var(--sea);
+}
+.fw-tuner > button > span:first-of-type > strong,
+.fw-meta strong,
+.fw-gun strong {
+  display: block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  line-height: 1.18;
+}
+.fw-tuner .ls-operation-timer__value {
+  column-gap: 1.3ch;
+}
+.fw-tuner > button small,
+.fw-bay .fw-gun small {
+  color: #a7c7d4;
+  font-size: 11px;
+}
+.fw-field {
+  display: grid;
+  grid-template-columns: clamp(181px, 18vw, 315px) minmax(0, 1fr) clamp(181px, 18vw, 315px);
+  gap: 8px;
+  min-height: 247px;
+  flex: 1;
+}
+.fw-bank,
+.fw-log,
+.fw-observe,
+.fw-order {
+  position: relative;
+  background: var(--wash);
+  box-shadow: var(--rail);
+  padding: 7px;
+  border-radius: 5px;
+  border: 1px solid #405662;
+}
+.fw-bank {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  gap: 6px;
+  --side: var(--sea);
+}
+.fw-bank.other {
+  --side: var(--sun);
+}
+.def .fw-bank h3 {
+  color: var(--side);
+  font-size: 12px;
+  padding: 4px 5px 8px;
+  letter-spacing: 0.04em;
+  border-bottom: 1px solid #45667190;
+}
+.fw-bank h3 b {
+  margin-left: auto;
+}
+.fw-bank > div {
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex: 1;
+  scrollbar-width: thin;
+  scrollbar-color: #456775 #0c202a;
+}
+.fw-bank:has(> p) > div {
+  flex: 0;
+}
+.fw-bank > p {
+  font-size: 13px;
+  color: var(--d-dim);
+  padding: 8px 5px;
+}
+.fw-hull {
+  display: grid;
+  position: relative;
+  grid-template-columns: minmax(56px, 37%) minmax(0, 1fr);
+  align-items: center;
+  gap: 5px;
+  min-height: 83px;
+  max-height: 155px;
+  flex: auto;
+  background: linear-gradient(135deg, #10242eac, #080f14);
+  border-radius: 4px;
+  border: 1px solid #405460;
+  box-shadow: inset 0 0 12px #02050895;
+  text-align: left;
+  padding: 7px;
+}
+.fw-hull[aria-disabled='true'] {
+  cursor: default;
+}
+.fw-hull[aria-pressed='true'] {
+  border-color: var(--side);
+  box-shadow:
+    inset 3px 0 var(--side),
+    inset 0 0 25px color-mix(in srgb, var(--side) 12%, transparent);
+}
+.fw-hull:hover,
+.fw-tuner button:hover,
+.fw-bay button:hover:not(:disabled) {
+  filter: brightness(1.19);
+}
+.fw-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 3px;
+}
+.fw-meta strong {
+  font-size: 13px;
+}
+.def .fw-meta small,
+.fw-bay .fw-strength {
+  font-size: 11px;
+  line-height: 1.25;
+  color: var(--side);
+}
+.fw-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--side);
+}
+.fw-icon img {
+  width: 100%;
+  max-height: 93px;
+  object-fit: contain;
+  filter: drop-shadow(1px 5px 2px #0009);
+}
+.other .fw-icon img {
+  transform: scaleX(-1);
+}
+.fw-icon b {
+  position: absolute;
+  top: 3px;
+  left: 8px;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-shadow: 0 1px 3px #000;
+}
+.fw-strength:after {
+  content: '';
+  display: block;
+  margin-top: 3px;
+  height: 4px;
+  mask: repeating-linear-gradient(90deg, black 0 5px, transparent 5px 7px);
+  background: linear-gradient(90deg, var(--side) var(--hp), #314149 var(--hp));
+}
+.fw-glass {
+  min-width: 0;
+  position: relative;
+  border: 2px solid #010306;
+  outline: 1px solid #394f57;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.fw-rec {
+  position: absolute;
+  left: 9px;
+  top: 8px;
+  z-index: 5;
+}
+.fw-rec button {
+  padding: 3px 8px;
+  font-size: 12px;
+  line-height: 1.2;
+  background: #0b1c25ba;
+  border: 1px solid #577381;
+  border-radius: 3px;
+}
+.fw-rec button[aria-pressed='true'] {
+  color: var(--sun);
+}
+.fw-rec small {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #d0f7fb;
+  text-shadow: 0 1px 2px black;
+}
+.fw-rec i {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #aaffd5;
+  box-shadow: 0 0 6px #81ffe0;
+  margin-right: 8px;
+}
+.fw-log {
+  padding: 4px 9px;
+  gap: 12px;
+}
+.fw-log > span {
+  display: block;
+  min-width: 0;
+  flex: 1;
+  overflow: auto;
+  white-space: nowrap;
+  scrollbar-width: thin;
+  font-size: 13px;
+  color: #c3d7df;
+}
+.def .fw-bay .def-btn {
+  min-height: 31px;
+  padding: 5px 10px;
+  font-size: 12px;
+  line-height: 1.25;
+}
+.fw-observe {
+  padding: 10px 14px;
+  gap: 12px;
+}
+.fw-observe {
+  flex-wrap: wrap;
+}
+.fw-observe > strong {
+  color: var(--sea);
+}
+.fw-observe > span {
+  flex: 1;
+  font-size: 13px;
+}
+.fw-order {
+  display: grid;
+  grid-template-columns: minmax(144px, 17%) 1fr minmax(190px, 23%) minmax(120px, 13%);
+  align-items: stretch;
+  gap: 10px;
+  padding: 10px;
+  flex: none;
+}
+.fw-gun,
+.fw-description,
+.fw-sign {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  justify-content: center;
+}
+.fw-gun > span {
+  font-size: 11px;
+  color: var(--sea);
+}
+.fw-gun > button {
+  align-self: start;
+  margin-top: 3px;
+}
+.fw-switches {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  gap: 4px;
+}
+.def .fw-switches button,
+.def .fw-sign > button {
+  position: relative;
+  justify-content: center;
+  border: 1px solid #43525a;
+  box-shadow: var(--rail);
+  background: var(--wash);
+  padding: 6px 3px;
+  min-width: 0;
+  line-height: 1.22;
+  border-radius: 4px;
+  font-weight: 600;
+  font-size: clamp(11px, 0.88vw, 14px);
+}
+.def .fw-switches button[data-blocked='true'] {
+  color: #a1b3c2;
+}
+.def .fw-switches button[aria-pressed='true'] {
+  background: linear-gradient(#103040, #0e3947);
+  color: #abf4fc;
+  border-color: #76b8c5;
+}
+.fw-switches button[aria-pressed='true']:after {
+  content: '';
+  position: absolute;
+  bottom: 2px;
+  left: 44%;
+  width: 12%;
+  height: 2px;
+  background: #a2e8fa;
+  box-shadow: 0 0 6px 1px #58c3fb;
+}
+.fw-description {
+  padding: 8px 11px;
+  background:
+    linear-gradient(#031217ea, #06161dea),
+    url('/generated/bridge-glass.webp') center/380px;
+  box-shadow: inset 0 0 9px #000;
+  border: 1px solid #527078;
+  border-radius: 3px;
+  font-size: 12px;
+  color: #c1dfe5;
+}
+.fw-description header {
+  justify-content: space-between;
+  font-size: 11px;
+  text-transform: uppercase;
+  color: var(--sea);
+}
+.fw-description strong {
+  font-size: 11px;
+  color: var(--sun);
+}
+.fw-sign {
+  gap: 10px;
+}
+.fw-sign label {
+  font-size: 12px;
+  cursor: pointer;
+}
+.fw-sign input {
+  accent-color: var(--sea);
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+.def .fw-sign > button {
+  color: #1e1105;
+  background: linear-gradient(#ffc481, #df9341);
+  border-color: var(--sun);
+  min-height: 39px;
+  font-weight: 800;
+}
+.def .fw-sign > button:disabled {
+  background: #1b2932;
+  color: #96a7b3;
+  opacity: 1;
+  border-color: #3e515c;
+}
+.def .fw-bay button:focus-visible {
+  outline-offset: -2px;
+}
+@media (max-width: 1260px) {
+  .def .def-header nav .def-btn {
+    font-size: 12px;
+    padding-inline: 8px;
+  }
+  .fw-bay {
+    padding: 5px 7px;
+    gap: 5px;
+  }
+  .fw-field {
+    grid-template-columns: 175px minmax(0, 1fr) 175px;
+  }
+  .fw-hull {
+    grid-template-columns: 32% auto;
+    padding: 5px 6px;
+    max-height: 165px;
+  }
+  .fw-order {
+    padding: 8px;
+    gap: 6px;
+  }
+  .fw-description {
+    font-size: 11px;
+  }
+  .fw-switches button {
+    line-height: 1.15;
+  }
+  .fw-sign label {
+    font-size: 11px;
+  }
+}
+@media (max-height: 770px) {
+  .fw-tuner > button {
+    padding: 4px 10px;
+    min-height: 43px;
+  }
+  .fw-field {
+    min-height: 219px;
+  }
+  .fw-bay {
+    gap: 4px;
+  }
+  .fw-hull {
+    min-height: 77px;
+    max-height: 130px;
+  }
+  .fw-order {
+    padding: 7px;
+  }
+  .fw-description {
+    padding: 7px;
+  }
+}

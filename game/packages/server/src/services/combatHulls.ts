@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-3 | docs/BACKLOG.md#O4-4 | docs/COMBAT.md §§12–13 | docs/SCHEMA.md §089 | docs/DAT.md §§14.34–14.35 | docs/DESIGN_SYSTEM_APP.md §§14.58–14.59 | docs/MANUAL_PLAN.md §§10.35–10.36 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §2–5/§9 | docs/FLIGHT.md §14 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §7 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§3/§5 | docs/DESIGN_GUIDE.md §6/§8–§10 | docs/MANUAL_PLAN.md §6 */
 import {
@@ -25,9 +26,11 @@ export async function hullRows(
   const { rows } = await c.query(
     `SELECT s.*,p.display_name,
        (SELECT count(*)::int FROM npcs n WHERE n.bound_host_type='ship' AND n.bound_host_id=s.id) AS crew,
+       ARRAY(SELECT DISTINCT n.role FROM npcs n WHERE n.bound_host_type='ship' AND n.bound_host_id=s.id AND n.owner_id=s.owner_id ORDER BY n.role) AS posts,
        (s.transfer_target_id IS NOT NULL OR EXISTS (SELECT 1 FROM ships a WHERE a.transfer_target_id=s.id)) AS anchored,
        o.id AS operation_id,o.kind AS operation_kind,
        part.engagement_id,part.automatic_order,part.side,part.focus_ship_id,part.retreat,part.joined_round,
+       part.fired_round,part.stalled_round,part.guns_hit,part.sensors_hit,part.intent_round,part.intent_tactic,part.intent_target,
        e.mode,e.next_at,e.round_no,e.body_id AS battle_world,
        CASE WHEN leader.id IS NOT NULL THEN json_build_object(
          'status',leader.status,'hover_body_id',leader.hover_body_id,'x',leader.x,'y',leader.y,'origin_x',leader.origin_x,'origin_y',leader.origin_y,

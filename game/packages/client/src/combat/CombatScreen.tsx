@@ -1,7 +1,8 @@
+/** @spec docs/BACKLOG.md#O4-3 | docs/BACKLOG.md#O4-4 | docs/COMBAT.md §§12–13 | docs/SCHEMA.md §089 | docs/DAT.md §§14.34–14.35 | docs/DESIGN_SYSTEM_APP.md §§14.58–14.59 | docs/MANUAL_PLAN.md §§10.35–10.36 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/DESIGN_GUIDE.md §6/§9.2/§10 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6/§14 | docs/MANUAL_PLAN.md §6 */
 import { useEffect, useState } from 'react';
-import { AlertTriangle, Check, FileText, Radar, RefreshCw, Shield, ShieldAlert, X } from 'lucide-react';
+import { Swords, AlertTriangle, Check, FileText, Radar, RefreshCw, Shield, ShieldAlert, X } from 'lucide-react';
 import type { CombatBoard } from '@atg/shared';
 import { useAppState } from '../state';
 import { useCombatText } from './copy';
@@ -11,10 +12,11 @@ import { FlightDeck } from './FlightDeck';
 import { Garrison } from './Garrison';
 import { CombatReports } from './CombatReports';
 import { useDefenseFeed, useDefenseOrders } from './useDefense';
+import { EngagementWatch } from './fleet/EngagementWatch';
 import './combat.css';
 
 const stations = [
-  { id: 'contacts', icon: Radar }, { id: 'garrison', icon: Shield }, { id: 'reports', icon: FileText },
+  { id: 'contacts', icon: Radar }, { id:'battles', icon:Swords }, { id: 'garrison', icon: Shield }, { id: 'reports', icon: FileText },
 ] as const;
 
 export function CombatScreen() {
@@ -26,7 +28,8 @@ export function CombatScreen() {
   const [cadence, setCadence] = useState(4500);
   const feed = useDefenseFeed<CombatBoard>('/combat', actions.revision, cadence);
   const board = feed.value;
-  const engaged = !!board?.ships.some((s) => !!s.engagement);
+  const pending=board?.battles?.length??0
+  const engaged = !!pending || !!board?.ships.some((s) => !!s.engagement);
   useEffect(() => {
     setCadence(engaged ? 1500 : 4500);
   }, [engaged]);
@@ -39,9 +42,10 @@ export function CombatScreen() {
       <div className="def-title"><Radar size={29} aria-hidden /><h1>{copy.title}</h1></div>
       <nav aria-label={copy.navigation}>
         {stations.map(({ id, icon: Icon }) => <button key={id} type="button" className="def-btn"
-          data-risk={id === 'reports' && hostile || undefined} aria-pressed={tab === id}
+          data-risk={id === 'reports' && hostile || id==='battles'&&!!pending || undefined} aria-pressed={tab === id}
           onClick={() => setView({ ...active, tab: id })}>
           <Icon size={18} aria-hidden />{copy.tabs[id]}
+          {id==='battles'&&pending>0&&<b>{pending}</b>}
           {id === 'reports' && operations > 0 && <b aria-label={copy.activity}>{operations}</b>}
         </button>)}
       </nav>
@@ -72,6 +76,7 @@ export function CombatScreen() {
       <FileText size={17} aria-hidden />{copy.tabs.reports}
     </button>}
     {board ? tab === 'contacts' ? <FlightDeck board={board} shipId={active.shipId} controls={controls} />
+      : tab==='battles'? <EngagementWatch board={board} selected={active.battleId} controls={controls} />
       : tab === 'garrison' ? <Garrison board={board} bodyId={active.bodyId} controls={controls}
         revision={actions.revision} retry={actions.reload} />
       : <CombatReports board={board} controls={controls} revision={actions.revision} retry={actions.reload} />
