@@ -180,3 +180,7 @@ Keep the planet in the engagement during a replay of a witnessed salvo. Strike i
 ## 12. Air-ground staging
 
 A planar, tilted 3D camera looks across the local battle. Use material matching between the game board and the surface. Ground pieces have a supporting pad or foundation with contact shadows, track or base planted under recoil, controlled traverse and fire from the gun. Airborne ships have meaningful separation from the surface, slight engine motion and landing shadows. Terrain and plausible peripheral activity establish scale without providing accidental intelligence. The low approach and landed views stay distinct from space. Use reduced motion, stable frozen frames and deterministic positions for the same site. The display is representative and confers no hit bonus.
+
+## 13. Shared colony geography
+
+Use the builder's layout, terrain basis, structure geometry and material dress in both views. Keep established service berths and ground placements. Industry can remain active as appropriate when the owner observes it. Never encode hidden production in an attacker's image. Ships must clear the roofs, ground fire should begin at the muzzle, and shadows, downwash and impacts should reinforce distance without obscuring combatants. Minimize draw cost and release local resources, including work returned late. Still mode keeps placement and information.

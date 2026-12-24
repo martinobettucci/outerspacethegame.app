@@ -1400,3 +1400,7 @@ Compare the situation monitor before the first shot, during the ground response 
 ## 14.54 — No floating ground units
 
 Verify with both keyboard and mouse on a paid site. Observe an installed unit and a hovering attacker on the defender's side, the masked ground target and airborne interceptors on the visitor's side, both openings, replay, view reset, explicit return to live coverage and still mode. Compare a duel. Include automatic tests for grounded transforms, matching geography and site identity, atmospheric states including docked, artificial or natural site without intel, historical reports, denied or stale site, disposal and no new authority. Check the narrowest desktop and hidden WebGL fallback.
+
+## 14.55 — Settlement continuity
+
+Compare a paid, inhabited and defended development planet in the live builder, its own garrison and battle with the keyboard and mouse alone. Independently check the names, levels, indices and number of actual structures in the fixture. Verify both the foreign high-survey and withheld views, replay, no WebGL fallback, localized copy and loss of visibility. Test piers, a full plot lattice, an empty authorized plan, privacy of owner-only properties and non-surface engagements. No fixture identities or fixed populations in production code.

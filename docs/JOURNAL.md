@@ -8868,3 +8868,8 @@ L’existant tranche simultanément chaque minute de jeu, y compris hors connexi
 ### 2026-12-24 · O4.14 · Des armes terrestres ancrées dans leur champ de bataille
 
 - Le responsable refuse les chars et tourelles flottant dans le vide. Raccorder le combat à la surface du monde des deux côtés et distinguer l’approche orbitale du survol et de la descente. Documenter le fonctionnement réel des portées. La piste d’un canon agissant dès l’approche, la prise au sol et le débarquement des soldats ou héros après une descente réussie restent des arbitrages. Une escouade ordinaire doit rester viable dans cette proposition.
+
+### 2026-12-24 · O4.15 · Le quartier de la tourelle
+
+- Le responsable demande si la planète du combat contient réellement la colonie qu'il a construite. Dans la sauvegarde locale de la capture, Velix comporte douze bâtiments sur douze parcelles et une seule tourelle légère. Le premier rendu air-sol n'affichait que le relief et la défense.
+- Consigner la continuité avec le constructeur et les limites de visibilité avant de modifier la scène. Garder les emplacements et l'état de la colonie pour son propriétaire. Côté visiteur, distinguer le relevé déjà autorisé du secteur masqué.

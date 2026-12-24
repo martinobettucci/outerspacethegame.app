@@ -325,6 +325,9 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O4-14"></a>
 - [~] O4.14 · Fight from the surface on either side of an air-ground engagement. COMBAT §25, ANIMATION §12, DESIGN_SYSTEM_APP §14.74, MANUAL_PLAN §10.53, DAT §14.54.
 
+<a id="O4-15"></a>
+- [~] O4.15 · Recognize the builder's colony during an aerial engagement, with the appropriate level of reconnaissance. COMBAT §26, ANIMATION §13, DESIGN_SYSTEM_APP §14.75, MANUAL_PLAN §10.54, DAT §14.55.
+
 ## P0 — Préproduction
 
 ### P0.1 Design canon

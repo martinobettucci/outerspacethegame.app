@@ -605,3 +605,7 @@ The G marker in a live raid locates the known world. Fire drawn on its rim repre
 ## 10.53. Where I am fighting
 
 Explain the change from an orbital target sight to a view of the local theater. Distinguish orbit, hover, landed and force-landing states, with actual weapon restrictions. Clarify the meaning of the ground marker in combat and the limits of reconnaissance. Do not advertise a new ability, landing action or range.
+
+## 10.54 — Reading the surface
+
+Explain the exact colony, the telescope reconstruction and the obscured site in both languages, including the distinction between defensive emplacements and ordinary buildings. Explain the shortcut from a perimeter marker to its garrison station.

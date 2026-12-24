@@ -1606,3 +1606,7 @@ Keep the known planet on screen for a live replay of a shot to or from the surfa
 ## 14.74 — Surface engagement
 
 Keep the site visible beneath the action in both the raid and defensive fire views. Indicate the actual theater and keep G as the existing site designator. Show real owned units only when they are already known. Avoid implying a valid target from decorative geography. In reduced graphics keep explicit localized phase, site, damage and all applicable controls. Keep the aim preview distinct from the fighting scene. Do not give a new battlefield an additional command turn.
+
+## 14.75 — Know which colony you see
+
+The terrain readout must tell a captain whether the buildings are shown on their actual plots, reconstructed from permitted survey data, or masked. Indicate the authorized building count where known. Preserve selection, replay, camera navigation and the small desktop. On the builder surface, make the garrison reachable with the mouse and keyboard at its perimeter positions. Use the same localized terminology in the manual, garrison, monitor and text fallback.
