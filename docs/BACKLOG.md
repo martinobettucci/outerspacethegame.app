@@ -313,6 +313,9 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O4-11"></a>
 - [~] O4.11 · Match bombardment sights to the planet under the fleet. COMBAT §22, ANIMATION §10, ASSET_PIPELINE §10.5, DESIGN_SYSTEM_APP §14.71, DAT §14.50 and MANUAL_PLAN §10.50.
 
+<a id="O6-36"></a>
+- [~] O6.36 · Travel after the loss of a foreign gate end. DAT §14.51, DESIGN_GUIDE §9.3, GAME_BOOK §§6/22/27 and O2.24.
+
 ## P0 — Préproduction
 
 ### P0.1 Design canon
