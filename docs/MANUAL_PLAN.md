@@ -541,3 +541,7 @@ Show where to find all ongoing engagements and how to switch among them, keep an
 ### 10.37. Group departures and aid
 
 Teach a single-probe departure, formation, leader loss, review, speed and individual reserve limits. Include a relief flight to an engagement and what happens if the shooting ends before it arrives. Explain the firing budget shared across formations, simultaneous air-ground defense, withdrawal and the difference between flying over a planet and deploying vehicles.
+
+### 10.38. Contact memory
+
+Explain how an attack witnessed under radar creates a private mark, how formation radar can relay a chase, what is lost at the edge, what remains in the historical record and how to launch a new pursuit after seeing the enemy again. Explain why a reinforcement command alone never triggers an unapproved revenge attack.

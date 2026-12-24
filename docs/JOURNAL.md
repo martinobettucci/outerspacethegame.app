@@ -8691,3 +8691,9 @@ L’existant tranche simultanément chaque minute de jeu, y compris hors connexi
 - Le responsable accepte les propositions précédentes, y compris le commandement par flotte et le principe d’un tireur par camp en combat air-sol. Il demande en plus l’envoi d’une flotte avec un combat pour destination. Si elle arrive à temps, les deux formations combattent ensemble.
 - Choix d’essai sur les renforts. Conserver les identités et la responsabilité des soutes. Résoudre une salve à égalité d’heure avant l’admission. Ne créer aucune salve supplémentaire. À l’arrivée tardive, terminer le trajet au dernier point approuvé sans poursuite, retour payant ou nouvelle attaque déduits de l’ordre de renfort. Ne jamais donner accès à un contact dissimulé.
 - Décrire explicitement le cas solo, les conditions de départ commun, la relève et la séparation. Les appareils en orbite restent distincts des véhicules à débarquer.
+
+### 2026-12-24 · O4.5 · Vengeance sous couverture radar
+
+- Demande du responsable. Pouvoir poursuivre puis engager une flotte ennemie, notamment si les renforts arrivent après la perte des nôtres. Toute flotte vue en train d’engager les nôtres est marquée hostile. Hors radar sa position disparaît. L’historique demeure et la marque revient dès une nouvelle détection, avec l’option de mission Vengeance.
+- Chaque flotte dispose d’un petit radar, y compris en mouvement. Il peut relayer la couverture planétaire pendant la poursuite. Si le fugitif distance les poursuivants et sort de toute couverture, ils perdent sa trace.
+- Choix d’application proposés. Rattacher la marque aux coques observées sous le pavillon agresseur, sans la transférer à un acquéreur. Exiger un ordre explicite pour reprendre une chasse après rupture et garder les ordres de renfort indépendants. Distinguer une hostilité observée de la diplomatie entre souverains.

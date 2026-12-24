@@ -1326,3 +1326,7 @@ Derive membership from the authenticated captain, participating ships, host and 
 ### 14.36. Flight review and arrival
 
 Use the authoritative movement service and worker. Lock members in stable order. Verify owner and group revision on signed commands. Apply all independent departure costs in the same transaction. Use the actual common speed for arrival, contact, provisions and progress. Never simulate a group by calling independent client endpoints in sequence. Make arrival and a coincident volley commute by a deterministic admission boundary. Preserve ordinary contact checks and chart secrecy. Test rollback after the first plausible departure, unauthorized destinations, stale identities, destroyed leaders, late arrivals, repeated worker events, exact boundaries and multiple simultaneous fronts.
+
+### 14.37. Sight and authorization over time
+
+Use one authoritative visibility calculation for the contact list, hostile marks, reports, targeting and pursuit. A projected history describes what was known at a past date. Validate scope again under lock against interpolated motion whenever a chase is dispatched, renewed or reaches range. Avoid reading a later event as an observation at an earlier time. A stale, guessed or disappeared target yields no new position or inventory data. Use scoped and revision-checked tracking. Test sale, capture, rename, fleet split, loss of a watch, telescope revocation, re-entry and no observation by a third account.

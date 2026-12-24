@@ -758,3 +758,7 @@ The owner requests watching all of their simultaneous battles, including a fleet
 ### O2.32. Command by fleet
 
 The owner confirms permanent formations and the air-ground turn proposal of O4.4. Add signed group dispatch and the option to send reinforcements to a known ongoing battle. Both formations fight together on timely arrival. Implement the access and timing rules of FLIGHT §23 and COMBAT §14. Keep a direct single-unit route. Check alternatives for a late arrival, captain transfer, loss of a leader, split formations, contested orbit and a survivor with no fuel to return.
+
+### O4.5. Vengeance
+
+The owner requests a right of pursuit on a witnessed hostile fleet, especially after arriving too late to rescue one of the owner's fleets. Remember hostilities beyond detection without disclosing unseen vessels. Display the hostile marker again when spotted and let the captain send a fleet in pursuit. Include the small radar of mobile formations. Keep hostility memory distinct from current knowledge and pursuit from ordinary reinforcement.

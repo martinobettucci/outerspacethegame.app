@@ -679,3 +679,7 @@ On a populated 088 database preserve current orders, deadlines and damage. Add a
 ### 090 — Formations and reinforcement intent
 
 Represent an owned formation, a deterministic leadership order and at most one membership per ship. Keep the existing unique physical ship. Independent ships require no empty placeholder records. Guard mutations against stale membership and transfers. Record a scoped late-arrival intent at the time of a signed reinforcement departure, bound to the committed flight, owner, friendly side, battle and reviewed point. Preserve mission receipts even if the battle ends first. Keep activation age for ground guns on their engagement. Migration from 089 must leave single-ship movements and existing participants untouched.
+
+### 091 — Witnessed hostility
+
+Keep a private observation keyed by observer and the actual aggressor at the time of the incident, dated and associated with the historical encounter. Do not store a live target position in this registry. Any operational link must cease on transfer, destruction or cancellation. A chase is a separate owned mission with a unique active commitment per member, a reviewed known arrival point and guarded events. Resuming old events must not reanimate a completed chase, a lapsed battle or a former owner’s mandate. Preserve 090 movements and unrelated diplomatic hostilities.

@@ -1550,3 +1550,7 @@ Provide a visible count and compact selector in Defense even when an account alr
 ### 14.60. Commanding a formation
 
 List named formations and solo vessels in Fleet. Make flagship, eligible members, destination, estimated slowest pace and shortages legible before confirmation. Offer explicit separation, succession and an action to reinforce a visible engagement. Link back from the engagement to a formation selector. Show fuel, time and the first possible intervention with a conditional label. In battle, distinguish arriving, admitted, in rotation and withdrawn forces. Keep the two sides visually distinct and a single tactical field on screen. Show the difference between flight to orbit and landing.
+
+### 14.61. Vengeance and the last sighting
+
+Use a distinct text and shape as well as color for an observed hostile. Clearly date the record and separate it from a live contact. When the enemy disappears leave no moving marker, distance or actionable button tied to its unseen vessel. Restore the mark on re-entry. From a contact, an eligible fleet or a late arrival, explain the incident and offer an explicit vengeance review when in scope. Show planned cost, intercept uncertainty, last contact and pursuit interruption in both languages.

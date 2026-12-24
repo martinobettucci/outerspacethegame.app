@@ -268,6 +268,9 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O2-32"></a>
 - [~] O2.32 · Persistent formations and expedition dispatch. FLEET_INSTRUCTIONS §§1–9, FLIGHT §23, COMBAT §§12–14, SCHEMA §090, DAT §14.36, OVERHAUL §O2.32, DESIGN_SYSTEM_APP §14.60 and MANUAL_PLAN §10.37. Include a lone probe and reinforcement flights to a specific ongoing battle.
 
+<a id="O4-5"></a>
+- [~] O4.5 · Vengeance. COMBAT §15, FLIGHT §24, OVERHAUL §O4.5, DAT §14.37, SCHEMA §091, DESIGN_SYSTEM_APP §14.61 and MANUAL_PLAN §10.38. Witnessed attacks, mobile fleet radar, private hostility records, explicit pursuit, contact loss and re-acquisition.
+
 ## P0 — Préproduction
 
 ### P0.1 Design canon
