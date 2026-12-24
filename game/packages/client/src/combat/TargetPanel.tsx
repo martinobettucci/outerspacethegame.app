@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-12 | docs/COMBAT.md §§4–5/14/23 | docs/DAT.md §14.52 | docs/DESIGN_SYSTEM_APP.md §14.72 | docs/MANUAL_PLAN.md §10.51 */
 /** @spec docs/BACKLOG.md#O4-10 | docs/COMBAT.md §21 | docs/DAT.md §14.48 | docs/DESIGN_SYSTEM_APP.md §14.69 | docs/MANUAL_PLAN.md §10.48 */
 /** @spec docs/BACKLOG.md#O4-9 | docs/FLEET_INSTRUCTIONS.md §10 | docs/COMBAT.md §20 | docs/DAT.md §14.47 | docs/DESIGN_SYSTEM_APP.md §14.68 | docs/MANUAL_PLAN.md §10.47 */
 /** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
@@ -19,6 +20,7 @@ import {
 } from '@atg/shared';
 import { ResourceInline } from '../components/InventoryVisuals';
 import { ShipHail } from '../diplomacy/EntryPoints.js';
+import { approachBriefing } from './approachBriefing';
 import { useCombatText } from './copy';
 
 import { HullArt, Inactive, Meter, Readout, State, UnitArt, UnitName } from './Instruments';
@@ -132,6 +134,20 @@ function EngageContact({ board, ship, contact, controls }: {
   </div>;
 }
 
+function Approach({text:t}:{text:ReturnType<typeof approachBriefing>}){
+  return <details className="def-approach">
+    <summary><Radar size={15} aria-hidden />{t.summary}</summary>
+    <dl>
+      <dt><Orbit size={14} aria-hidden />{t.orbit}</dt>
+      <dd>{t.duel}</dd>
+      <dt><Shield size={14} aria-hidden />{t.overflight}</dt>
+      <dd>{t.first}</dd>
+      <dt><Crosshair size={14} aria-hidden />{t.volley}</dt>
+      <dd>{t.reply}</dd>
+    </dl>
+  </details>;
+}
+
 function SiegeOrders({ planet, board, ship, controls }: {
   planet: RaidWorld; board: CombatBoard; ship: CombatShip; controls: Controls;
 }) {
@@ -139,6 +155,7 @@ function SiegeOrders({ planet, board, ship, controls }: {
   const [focus, setFocus] = useState('');
   const {chosen,lost}=raidChoice(planet,focus);
   const fr=useLanguage()==='fr';
+  const brief = approachBriefing(fr,!!chosen);
   const reason = commandLock(ship,{copy,format}) ?? planet.raidLock;
   const { shipIds, names, menu, group, blocked } = useGroup(board,ship,planet,reason);
   const lock = reason ?? planet.occupyLock ?? (ship.size !== 'm' ? copy.mediumOnly
@@ -151,7 +168,8 @@ function SiegeOrders({ planet, board, ship, controls }: {
     </div>
     <div className="def-card">
       <h3 className="def-kicker"><Target size={17} aria-hidden />{copy.raid}</h3>
-      <p className="def-hint">{copy.surfaceRule}</p>
+      <Approach text={brief} />
+      {!lost&&<p className="def-hint" aria-live="polite">{brief.objective}</p>}
       {(!!planet.buildings?.length||lost) && <label className="def-field">
         {copy.selectBuilding}
         <select value={focus} onChange={(e) => setFocus(e.target.value)}>
@@ -167,7 +185,7 @@ function SiegeOrders({ planet, board, ship, controls }: {
       <button type="button" className="def-btn def-danger" disabled={lost || blocked || controls.busy}
         onClick={() => controls.confirm({ heading: copy.raid, target: names + ' → ' + target
           + (chosen ? ' · ' + format.grade(format.titleCase(chosen.key),chosen.level) : ''),
-          detail: copy.raidCost + ' ' + copy.startsWar + ' ' + format.pulse(board.timeScale),
+          detail: brief.objective + ' ' + brief.commitment + ' ' + copy.startsWar + ' ' + format.pulse(board.timeScale),
           order: { action: 'raid', shipIds, ...(group && {group}), bodyId: planet.id, ...(chosen && { buildingId: chosen.id }) } })}>
         <Crosshair size={17} aria-hidden />{copy.raid}
       </button>

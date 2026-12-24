@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O4-12 | docs/COMBAT.md §§4–5/14/23 | docs/DAT.md §14.52 | docs/DESIGN_SYSTEM_APP.md §14.72 | docs/MANUAL_PLAN.md §10.51 */
 /** @verifies docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
 /** @verifies docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
 /** @verifies docs/BACKLOG.md#O2-33 | docs/FLIGHT.md §25 | docs/COMBAT.md §§14–15 | docs/SCHEMA.md §092 | docs/DAT.md §14.38 | docs/DESIGN_SYSTEM_APP.md §14.62 | docs/MANUAL_PLAN.md §10.39 */
@@ -13,6 +14,7 @@ import {
   UNIT_LEVEL_MULT, UNIT_PRODUCTION_HOURS_BY_DISTRICT_LEVEL, UNIT_UPKEEP_CELLS_PER_DAY,
   UPGRADE_EFFECTS, VEHICLE_CARGO_CONTAINERS,
 } from '@atg/shared';
+import {approachBriefing} from '../combat/approachBriefing';
 import { asReal } from '../hooks/durations';
 import { CODEX_FACTS } from './facts';
 import {doctrineText} from '../combat/fleet/tacticsCopy';
@@ -20,6 +22,22 @@ import { CombatBody, OrbitalRefit, VehicleFreight, combatChapter } from './comba
 import { codexEn } from './strings';
 
 describe('Codex · Defense & conquest', () => {
+it('distinguishes retaliation and occupation from a surface strike',()=>{
+  const text=render(<CombatBody/>)
+  for(const term of ['From hover to occupation','interceptor can engage','This response never extends to buildings','still gets its shot', 'within '+COMBAT.bandPc+' pc', COMBAT.occupationHours+' uninterrupted game hours'])expect(text).toContain(term)
+})
+it('states the conditional objective and never asserts that a hidden battery exists',()=>{
+  for(const fr of [true,false]){
+    const precise=approachBriefing(fr,true)
+    const free=approachBriefing(fr,false)
+    expect(precise.objective).toContain(fr?'bâtiment choisi':'selected building')
+    expect(free.objective).toContain(fr?'un seul bâtiment':'one exposed building')
+    expect(free.objective).toContain(fr?'En leur absence':'If none are present')
+    expect(precise.commitment).toContain(fr?'Aucun repli':'No withdrawal')
+    expect(precise.duel).toBe(free.duel)
+    expect(precise.first).toBe(free.first)
+  }
+})
   it('explains authorization, simultaneous relief and the need for fresh radar contact', () => {
     const page=render(<CombatBody/>);
     expect(page).toContain(asReal(FLEET_REVIEW_MS,'en'));
@@ -54,14 +72,14 @@ describe('Codex · Defense & conquest', () => {
     const html = render(<CombatBody />);
     expect(combatChapter.id).toBe('combat');
     expect(combatChapter.title).toBe(codexEn.combat.title);
-    // Four rule panels, one tactical table and the development-only simulator.
+    // Includes the attack sequence and, in development, the fleet simulator.
     const glossary=doctrineText(false);
     for(const k of FLEET_TACTICS) {
       expect(html).toContain(glossary[k][0]+' · '+glossary[k][1]+' · '+FLEET_RULES.fireShare[k]*100+' %')
     }
     expect(html).toContain('Keep tactic');
     expect(html).toContain('An unarmed ship can withdraw');
-    expect(html.match(/<details/g)).toHaveLength(import.meta.env.DEV ? 7 : 6);
+    expect(html.match(/<details/g)).toHaveLength(import.meta.env.DEV ? 8 : 7);
     expect(html).toContain(codexEn.combat.hold(COMBAT.boardingPc,COMBAT.boardingHours));
     expect(html).toContain(codexEn.combat.pocket(COMBAT.shieldPc,COMBAT.shieldDays));
     expect(html).toContain(codexEn.combat.escapeFormula(COMBAT.escapeRatio,COMBAT.escapeCap));

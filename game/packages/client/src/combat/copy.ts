@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-12 | docs/COMBAT.md §§4–5/14/23 | docs/DAT.md §14.52 | docs/DESIGN_SYSTEM_APP.md §14.72 | docs/MANUAL_PLAN.md §10.51 */
 /** @spec docs/BACKLOG.md#O4-3 | docs/BACKLOG.md#O4-4 | docs/COMBAT.md §§12–13 | docs/SCHEMA.md §089 | docs/DAT.md §§14.34–14.35 | docs/DESIGN_SYSTEM_APP.md §§14.58–14.59 | docs/MANUAL_PLAN.md §§10.35–10.36 */
 /** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
@@ -42,15 +43,15 @@ function messages(french: boolean) {
     turret_light: french ? 'Vaisseaux en vol stationnaire' : 'Hovering ships',
     turret_heavy: french ? 'Vaisseaux en vol stationnaire' : 'Hovering ships',
     cannon: french
-      ? `Vol stationnaire à moins de ${reading(COMBAT.bandPc)} pc`
+      ? `Vol stationnaire jusqu’à ${reading(COMBAT.bandPc)} pc inclus`
       : `Hovering within ${reading(COMBAT.bandPc)} pc`,
     tank_ground: french
-      ? `Vaisseaux au sol ou en atterrissage forcé ×${COMBAT.tankSpecialty}`
+      ? `Vaisseaux au sol ou en atterrissage forcé ×${reading(COMBAT.tankSpecialty)}`
       : `Landed and force-landing ships ×${COMBAT.tankSpecialty}`,
     tank_antiair: french
-      ? `Vaisseaux en vol stationnaire et au sol ×${COMBAT.tankSpecialty}`
-      : `Hovering and landed ships ×${COMBAT.tankSpecialty}`,
-    tank_combined: french ? 'Vaisseaux en vol stationnaire et au sol' : 'Hovering and landed ships',
+      ? `Survol, atterrissage forcé et sol ×${reading(COMBAT.tankSpecialty)}`
+      : `Hovering, landing and landed ships ×${COMBAT.tankSpecialty}`,
+    tank_combined: french ? 'Survol, atterrissage forcé et sol' : 'Hovering, landing and landed ships',
   };
   const deployment: Record<UnitState, string> = {
     stored: french ? 'En réserve' : 'In reserve',
@@ -262,15 +263,9 @@ function messages(french: boolean) {
     occupy: french ? 'Atterrissage forcé' : 'Force landing',
     selectBuilding: french ? 'Bâtiment ciblé' : 'Building focus',
     clear: french ? 'Percer la défense' : 'Clear the screen',
-    surfaceRule: french
-      ? 'Les défenses alimentées encaissent tous les tirs en premier. Sans cible précise, le bombardement s’arrête à la chute des défenses ou à la destruction d’un bâtiment exposé.'
-      : 'Powered defenses take every shot first. An unfocused strike stops when the screen falls or one exposed building is destroyed.',
-    raidCost: french
-      ? 'Votre groupe reste engagé jusqu’à la fin des tirs. Les bâtiments détruits et leurs occupants sont perdus.'
-      : 'The strike commits your group until firing ends. Destroyed buildings and their occupants are lost.',
     conquestRule: french
-      ? `Seul un vaisseau de combat moyen peut forcer l’atterrissage. Après élimination des défenseurs, tenez ${COMBAT.occupationHours} heures de jeu.`
-      : `Only a medium combat ship can land by force. Hold for ${COMBAT.occupationHours} game hours after clearing all defenders.`,
+      ? `Écartez les défenseurs en orbite et au sol. Avec un vaisseau de combat moyen, tenez ${COMBAT.occupationHours} heures de jeu.`
+      : `Clear orbital and ground defenders. Hold for ${COMBAT.occupationHours} game hours with a medium combat ship.`,
     occupationCost: french
       ? `Tenez ${COMBAT.occupationHours} heures de jeu pour conquérir ce monde, sa population et ${COMBAT.plunderFraction * 100} % du stock de matériaux. Le retour d’un défenseur peut interrompre l’occupation.`
       : `Maintain control for ${COMBAT.occupationHours} game hours to take the world, its residents and ${COMBAT.plunderFraction * 100}% of material stock. A returning defender can interrupt the hold.`,

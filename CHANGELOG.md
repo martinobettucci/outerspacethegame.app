@@ -2,6 +2,8 @@
 
 ## [Non publié]
 
+- **Attaquer une planète** — « Qui ouvre le feu ? » explique le survol, l’intervention des chasseurs et le feu simultané. Le panneau précise quand le raid s’arrête selon le bâtiment désigné. La confirmation avertit du risque pour ses occupants et de l’absence de repli. Le manuel distingue riposte, bombardement et occupation avec un exemple complet.
+
 - **Portails** — La perte du monde distant est désormais vérifiée sur une partie locale séparée. Le voyageur lit l’avertissement d’aller simple et peut contrôler sa position de sortie après la supernova.
 
 - **Viseur orbital** — Le viseur du raid montre la planète survolée avec les mêmes reliefs, nuages et couleurs que sur la carte. La vue du combat garde la planète dans le cadre même face à une flotte nombreuse. Revenir aux contacts rappelle la cible navale. La commande reste disponible sans accélération graphique.

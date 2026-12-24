@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-12 | docs/COMBAT.md §§4–5/14/23 | docs/DAT.md §14.52 | docs/DESIGN_SYSTEM_APP.md §14.72 | docs/MANUAL_PLAN.md §10.51 */
 /** @spec docs/BACKLOG.md#O4-11 | docs/COMBAT.md §22 | docs/ANIMATION.md §10 | docs/ASSET_PIPELINE.md §10.5 | docs/DESIGN_SYSTEM_APP.md §14.71 | docs/DAT.md §14.50 | docs/MANUAL_PLAN.md §10.50 */
 /** @spec docs/BACKLOG.md#O2-35 | docs/FLIGHT.md §27 | docs/FLEET_INSTRUCTIONS.md §11 | docs/DAT.md §14.49 | docs/DESIGN_SYSTEM_APP.md §14.70 | docs/MANUAL_PLAN.md §10.49 */
 /** @spec docs/BACKLOG.md#O4-10 | docs/COMBAT.md §21 | docs/DAT.md §14.48 | docs/DESIGN_SYSTEM_APP.md §14.69 | docs/MANUAL_PLAN.md §10.48 */
@@ -236,6 +237,51 @@ export function FleetExercise() {
   );
 }
 
+export function SurfaceApproach() {
+  const { lang } = useBook();
+  const fr = lang === 'fr';
+  const { bandPc, occupationHours } = CODEX_FACTS.combat.rules;
+  return (
+    <details className="ls-codex-exact">
+      <summary>{fr ? 'Du survol à l’occupation' : 'From hover to occupation'}</summary>
+      <h4>{fr ? 'Approcher la colonie' : 'Approach the colony'}</h4>
+      <p>
+        {fr
+          ? 'Envoyez votre flotte vers la planète. Un intercepteur peut engager un duel en chemin. Une coque déjà au combat doit d’abord s’en dégager. À l’arrivée, restez en survol. Vous pouvez engager les chasseurs en premier ou risquer un raid sous leur feu. Aucun véhicule ne débarque automatiquement.'
+          : 'Send your fleet to the planet. An interceptor can engage you on approach. A ship already in a duel has to break contact first. Stay in hover on arrival. You can engage enemy ships first or risk a raid under their fire. No vehicle deploys automatically.'}
+      </p>
+      <h4>{fr ? 'Si la garnison ouvre le feu' : 'If the garrison opens fire'}</h4>
+      <p>
+        {fr
+          ? 'Dans Garnison, le défenseur peut ordonner un tir. Les consignes « Inconnus » et « Tous » permettent aussi de tirer sur les visiteurs à portée. « Riposte » attend une attaque. Un visiteur en survol autorisé à riposter peut frapper les défenses, sans poursuivre le tir sur les bâtiments.'
+          : 'The defender can order a shot in Garrison. Unknowns and Everyone also allow automatic fire at qualifying visitors in range. Return fire waits for an attack. A hovering visitor with permission to fire back can hit defenders. This response never extends to buildings.'}
+      </p>
+      <p>
+        {fr
+          ? `Les tourelles tirent sur les vaisseaux en survol. Le canon orbital fait de même jusqu’à ${bandPc} pc inclus. Les chars antiaériens et polyvalents peuvent aussi frapper au sol et pendant un atterrissage forcé. Un char terrestre protège les bâtiments, mais ne peut tirer que sur une cible posée ou en train d’atterrir.`
+          : `Turrets fire on hovering ships. Orbital cannons can do so within ${bandPc} pc, including the boundary. Anti-air and combined tanks can also hit landed and force-landing ships. Ground tanks shield buildings but can only shoot targets on the ground or landing.`}
+      </p>
+      <h4>{fr ? 'Si vous donnez l’ordre de bombarder' : 'If you order a surface strike'}</h4>
+      <p>
+        {fr
+          ? 'Dans Défense, ouvrez Contacts, sélectionnez un vaisseau en survol, puis Surface. Désignez un bâtiment si vos renseignements le permettent et choisissez vos tireurs. « Bombarder » engage le groupe sans repli. Sans bâtiment désigné, le raid s’arrête à la chute des défenses alimentées. En leur absence, il vise un seul bâtiment exposé.'
+          : 'In Defense, open Contacts, choose a hovering ship and select Surface. Pick a building if your intel allows and choose your shooters. Strike surface commits the group without withdrawal. Without a named building the raid ends when powered defenses fall. If none are present, it targets just one exposed building.'}
+      </p>
+      <p>
+        {fr
+          ? 'Exemple — Vous visez une raffinerie défendue par un chasseur et une tourelle. Votre vaisseau tire sur la tourelle. Un seul des deux défenseurs tire en même temps. Si la tourelle est détruite à son tour de tir, son projectile part quand même. Votre prochain tir peut alors atteindre la raffinerie, même si le chasseur est encore là.'
+          : 'Example — You target a refinery guarded by a fighter and a turret. You shoot at the turret. Only one of the two defenders fires at the same time. A turret destroyed on its firing turn still gets its shot. Your next shot can reach the refinery even if the fighter remains.'}
+      </p>
+      <h4>{fr ? 'Pour garder la colonie' : 'To keep the colony'}</h4>
+      <p>
+        {fr
+          ? `Sur un monde conquérable, écartez aussi les défenseurs orbitaux. Une fois les combats terminés, avec l’autorité militaire et un vaisseau de combat moyen, choisissez « Atterrissage forcé ». Tenez ${occupationHours} heures de jeu sans interruption. Vous pouvez préserver les bâtiments.`
+          : `On an eligible world, clear orbital defenders too. Once fighting ends, use your military authority and a medium combat ship to order Force landing. Hold for ${occupationHours} uninterrupted game hours. You can leave the buildings intact.`}
+      </p>
+    </details>
+  );
+}
+
 export function CombatBody() {
   const {
     c: { combat: c },
@@ -249,6 +295,7 @@ export function CombatBody() {
       <p>{c.contacts}</p>
       <p>{c.theater}</p>
       <ExpeditionOrders />
+      <SurfaceApproach />
       <FleetCommands />
       <FleetExercise />
       <p>{c.sight}</p>

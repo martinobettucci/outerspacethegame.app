@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-12 | docs/COMBAT.md §§4–5/14/23 | docs/DAT.md §14.52 | docs/DESIGN_SYSTEM_APP.md §14.72 | docs/MANUAL_PLAN.md §10.51 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/DESIGN_GUIDE.md §6/§9.2/§10 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6/§14 | docs/MANUAL_PLAN.md §6 */
 
 /* Continuous metal bulkhead, exposed contact plot, independent instrument
@@ -213,6 +214,48 @@
   color: var(--d-dim); font-size: 13px; line-height: 1.55;
 }
 .def-hint svg { margin-top: 2px; }
+.def-approach {
+  flex: 0 0 auto;
+  border: 1px solid var(--d-rim);
+  border-radius: 4px;
+  background: linear-gradient(132deg,#17303694,#08151dc0);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.def-approach summary, .def-approach dt {
+  display:flex;
+  align-items:center;
+  gap:7px;
+  color:var(--d-light);
+}
+.def-approach summary {
+  list-style:none;
+  cursor:pointer;
+  padding:5px 8px;
+  min-height:32px;
+}
+.def-approach summary::-webkit-details-marker { display:none; }
+.def-approach summary::after {
+  content: '';
+  margin-left:auto;
+  width:7px;
+  height:7px;
+  border:solid currentColor;
+  border-width:0 2px 2px 0;
+  transform:translateY(-2px) rotate(45deg);
+}
+.def-approach[open] summary::after { transform:translateY(2px) rotate(-135deg); }
+.def-approach summary:hover, .def-approach summary:focus-visible { background:#204449; }
+.def-approach summary:focus-visible { outline:2px solid var(--d-light); }
+.def-approach dl {
+  margin:0;
+  padding:8px;
+  border-top: 1px solid var(--d-rim);
+  background: repeating-linear-gradient(#04161955 0 2px,#0b212155 2px 3px);
+}
+.def-approach dt { font-weight:600; color:var(--d-warm); }
+.def-approach dd { margin:2px 0 9px; color:var(--d-dim); }
+.def-approach dd:last-child { margin-bottom:0; }
 .def-hint[data-locked] { color: #efc38e; }
 .def-issue { color: var(--d-risk); }
 .def .def-art { display: block; max-width: 100%; object-fit: contain; filter: drop-shadow(0 6px 5px #01060daa); }
