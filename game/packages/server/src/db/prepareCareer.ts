@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-36 | docs/BACKLOG.md#O2-24 | docs/DAT.md §§14.16/14.51 | docs/GAME_BOOK.md §§6/22/27 | docs/DESIGN_GUIDE.md §9.3 | docs/FLIGHT.md §16 */
 /** @spec docs/BACKLOG.md#O6-35 | docs/COMBAT.md §§15–17 | docs/FLIGHT.md §§23–25 | docs/DAT.md §14.40 */
 /** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
 /** @spec docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
@@ -53,6 +54,7 @@ if (
   ].includes(career) ||
   !['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname) ||
   !/^\/atg_dev_proof_[a-z0-9_]+$/.test(url.pathname) ||
+  (career === 'gate' && process.argv[3] === 'lost' && !/^\/atg_dev_proof_gatelost_[0-9]+$/.test(url.pathname)) ||
   url.protocol !== 'postgres:' ||
   url.search ||
   config.ATG_TEST_ENDPOINTS
@@ -104,9 +106,7 @@ try {
     await seedReserves(pool,process.argv[3]==='reserve-visit')
   } else if (career === 'gate') {
     const { seedGate } = await import('./gateProof.js');
-    const stage = process.argv[3] ?? 'link';
-    if (!['link', 'founders', 'short-pier','supply'].includes(stage)) throw Error('Use link, founders, supply or short-pier for the gate career.');
-    await seedGate(pool, false, false, stage!=='link',stage==='short-pier',stage==='supply');
+    await seedGate(pool, false, false, process.argv[3]);
   } else if (career === 'carrier') {
     const { seedGate } = await import('./gateProof.js');
     await seedGate(pool, true);

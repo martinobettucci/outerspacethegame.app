@@ -8839,3 +8839,8 @@ L’existant tranche simultanément chaque minute de jeu, y compris hors connexi
 ### 2026-12-24 · O4.12 · Déclenchement d’une attaque contre une planète
 
 - Le responsable demande le détail de l’interception, du survol, de l’attaque des bâtiments et du déclenchement air-sol. Expliciter les deux ouvertures et les conditions du débarquement dans le poste et le manuel. Vérifier la première salve sur un vrai site défendu. Conserver les règles actuelles, y compris les chars au sol. Leur éventuelle spécialisation dans la défense du débarquement reste une proposition.
+
+### 2026-12-24 · O6.36 et O2.24 · Arrivée près des vestiges de Draliv
+
+- Adapter le travail sur l’étoile de fin de vie au préparateur de carrières en conservant toutes ses autres variantes. Contrôler le nom réel de la base, la boucle locale, le compte, le soleil de classe S vierge, le monde tempéré sans propriétaire, l’absence de bâtiments et les deux coques au port d’origine. Aucune destination du jeu ordinaire n’est modifiée. La préparation spéciale est réservée à cette démonstration isolée et au contrôle technique isolé.
+- Développement, 16/16 contrôles du préparateur, typage serveur et des deux pilotes, contrôle navigateur technique 1/1 sur un autre univers équipé des services de test. Vérification jouée sans ces services, écran 1 440 × 900. Ciel de départ spécial et carrière payée de 920 jours préparés, puis collecte, disparition de Draliv, consultation du rapport, lecture de l’avertissement et passage de Daybreak au clavier et à la souris. Arrivée affichée à 0,05 pc de l’ancien site, sans retour par portail. Neuf captures. Le contrôle visuel signale que le symbole du portail distant reste difficile à distinguer d’un portail intact.

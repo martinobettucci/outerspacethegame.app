@@ -2,6 +2,8 @@
 
 ## [Non publié]
 
+- **Portails** — La perte du monde distant est désormais vérifiée sur une partie locale séparée. Le voyageur lit l’avertissement d’aller simple et peut contrôler sa position de sortie après la supernova.
+
 - **Viseur orbital** — Le viseur du raid montre la planète survolée avec les mêmes reliefs, nuages et couleurs que sur la carte. La vue du combat garde la planète dans le cadre même face à une flotte nombreuse. Revenir aux contacts rappelle la cible navale. La commande reste disponible sans accélération graphique.
 
 - **Navigation** · Commander une formation depuis la carte ouvre la flotte sélectionnée. Pour donner un ordre individuel, détachez d’abord la coque. Les programmes de navette restent séparés des expéditions. Les cadrans français emploient désormais les bons termes pour le carburant, les réserves et les points de vie.

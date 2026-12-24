@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O6-36 | docs/BACKLOG.md#O2-24 | docs/DAT.md §§14.16/14.51 | docs/GAME_BOOK.md §§6/22/27 | docs/DESIGN_GUIDE.md §9.3 | docs/FLIGHT.md §16 */
+/** @spec docs/BACKLOG.md#O2-24 | docs/GAME_BOOK.md §6/22/27 | docs/DESIGN_GUIDE.md §9.3 | docs/FLIGHT.md §16 | docs/DAT.md §14.16 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
 /** @spec docs/BACKLOG.md#O2-20 | docs/FLIGHT.md §18 | docs/GAME_BOOK.md §21/§22 | docs/ANIMATION.md §5 | docs/DESIGN_SYSTEM_APP.md §14.35 | docs/DAT.md §14.17 | docs/MANUAL_PLAN.md §10.14 | docs/AUDIO_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O2-19 | docs/FLIGHT.md §17 | docs/GAME_BOOK.md §21/§22 | docs/ANIMATION.md §2 | docs/DESIGN_SYSTEM_APP.md §14.34 | docs/DAT.md §14.16 | docs/MANUAL_PLAN.md §10.13 */
@@ -6,7 +8,7 @@ import { config } from '../config.js';
 import { gameDaysToRealMs } from '../sim/lazy.js';
 import { fabricateGear, installGear, uninstallGear } from '../services/gear.js';
 import { warehouseShip, retrieveShip, assignCrew } from '../services/ships.js';
-import { Settlement, careers, beginLocalCareer } from './proofIndustry.js';
+import { Settlement, careers, beginLocalCareer, type IndustryHost } from './proofIndustry.js';
 
 /** One local scenario begins with a sun exhausted by a previous
  * civilisation. Everything after registration uses ordinary orders.
@@ -40,9 +42,22 @@ export async function seedFlare(pool: pg.Pool, full = false, winch = false) {
   await settlement.start();
   await settlement.finance();
   await settlement.present();
+  await fitCollector(pool, host);
+  await host.tick(end);
+  console.info(
+    JSON.stringify({
+      phase: winch ? 'fitted winch' : 'late-life scenario',
+      ending: winch ? 'untouched system' : full ? 'full tank' : 'depletion',
+      star: solarName,
+      world: (await host.detail()).name,
+    }),
+  );
+}
+
+export async function fitCollector(pool: pg.Pool, host: IndustryHost) {
   const owner = host.playerId,
     ship = host.spawn.cargoShipId;
-  const clock = () => ({ nowMs: host.nowMs, timeScale: scale });
+  const clock = () => ({ nowMs: host.nowMs, timeScale: config.TIME_SCALE });
   const rig = await fabricateGear(pool, owner, host.bodyId, 'harvest_rig', clock());
   await host.tick(rig.completesAt.getTime());
   const stored = await warehouseShip(pool, owner, ship, clock());
@@ -54,13 +69,4 @@ export async function seedFlare(pool: pg.Pool, full = false, winch = false) {
   const retrieve = await retrieveShip(pool, owner, ship, clock());
   await host.tick(retrieve.readyAt.getTime());
   await assignCrew(pool, owner, ship, host.spawn.pilotNpcId, clock());
-  await host.tick(end);
-  console.info(
-    JSON.stringify({
-      phase: winch ? 'fitted winch' : 'late-life scenario',
-      ending: winch ? 'untouched system' : full ? 'full tank' : 'depletion',
-      star: solarName,
-      world: (await host.detail()).name,
-    }),
-  );
 }
