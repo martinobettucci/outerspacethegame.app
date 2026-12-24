@@ -15,7 +15,7 @@
   },
   "scripts": {
     "runDev": "bash scripts/runDev.sh",
-    "runDev:db": "docker compose -f docker-compose.dev.yml up -d db --wait",
+    "runDev:db": "bash scripts/startDb.sh",
     "stopDev": "bash scripts/stopDev.sh",
     "migrate": "pnpm --filter @atg/server migrate",
     "seed": "pnpm --filter @atg/server seed",

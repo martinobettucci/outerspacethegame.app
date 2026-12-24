@@ -186,7 +186,7 @@ and W/R rows remain the inventory for individual mechanics.
   - [ ] O3.2e · Forwards and covered options. BOURSE §7.
 
 <a id="O6-25"></a>
-- [~] O6.25 · Reliable simulation, signal handling, limited operator diagnostics, command correlation and spatial indices. OVERHAUL §O6.25, DAT §14.28.
+- [x] O6.25 · Reliable simulation, signal handling, limited operator diagnostics, command correlation and spatial indices. OVERHAUL §O6.25, DAT §14.28.
 
 ## P0 — Préproduction
 
@@ -250,12 +250,12 @@ and W/R rows remain the inventory for individual mechanics.
 - [~] Monorepo/app scaffolding + containerized dev env (Compose: Postgres, API, worker, client; runDev/runStaging/runProd) → GB §1; DAT §2/§6 — dev opérationnel et vérifié (build + unit + intégration + E2E + captures observées) ; **reste : Compose staging/prod** (avec le premier déploiement)
 - [~] Migrations framework + baseline schema from docs/SCHEMA.md + docs/PROD_MIGRATIONS.md → GB §1; DAT §3 — runner transactionnel + 001_baseline appliqué + PROD_MIGRATIONS créé ; tests intégration OK ; preuve E2E complète au premier parcours P2
 - [x] Deterministic sim core: tick 60 s, event queue, lazy (value, rate, t0) evaluation, seeded-hash generation-RNG, offline catch-up → GB §15; DG §1 — file d'événements (verrou de chronologie, idempotence, concurrence testée), evalLazy/whenReaches/rebase, SeededStream (34 tests shared + 15 server) ; rattrapage hors-ligne prouvé en intégration (zéro dérive) ; preuve E2E de bout en bout LIVRÉE (chunk AC, offline-catchup.spec.ts)
-- [ ] Unified game clock — `TIME_SCALE` accelerates the WHOLE simulation (dev/test) → GB §15; DG §1 — objectif : une seule échelle accélère minuteries d'action (déjà OK), économie continue `evalLazy`/`whenReaches`/`rebase` (LACUNE : temps réel non scalé) ET cadence quotidienne `pop_daily`/`crusader_daily`/`pop_clock`/grâce colonie 14 j (LACUNE : `nowMs + 86_400_000` brut). Approche : mise à l'échelle de l'écoulé, horodatages stockés en ms RÉELLES inchangés, `timeScale=1` ⇒ comportement identique (rétro-compat par construction, prod inchangée). Instance dev : `TIME_SCALE=3600` (1 s réelle = 1 h-jeu) + `TICK_MS=1000` via `runDev.sh`. DoD : test unitaire `lazy` (écoulé ×scale, `whenReaches` renvoie l'instant réel divisé), audit grep (aucun appel non-test sans `timeScale`), test d'intégration `pop_daily` (cadence divisée), typecheck+build, vérif fonctionnelle instance dev (action en secondes + stock qui bouge). Décision responsable 2026-07-24 (JOURNAL). — voir aussi §P1 « Deterministic sim core »
-- [ ] Spatial index (grid hash) + segment-circle interception solver → GB §2/§6; DG §9.2
+- [x] Unified game clock. `TIME_SCALE` accelerates the whole simulation (dev/test) → GB §15; DG §1. Delivered under O6 (OVERHAUL §§O6.2–O6.5, O6.20) and proven at ×1, ×3600 and other scales.
+- [x] Spatial index (grid hash) + segment-circle interception solver → GB §2/§6; DG §9.2. Migration 061, combat watch and `grid.test.ts` (O6.25).
 - [~] Policy/instruction engine core (declarative rulesets + evaluator; manual-first override; stackable conditions; predefined strategy library) → GB §15; DG §9.2/§3.5
 - [~] Auth + account lifecycle (starter spawn, account-bind 45 d, new-account combat shield + voids, receive-cap) → GB §19; DG §2.2/§18 — registerPlayer + spawn + bind 45 j + sessions/login/logout API (cookie httpOnly, hash de jeton) FAITS et testés (intégration + E2E) ; écran d'éveil : panneau d'explication par politique (survol/focus/sélection, `archetypeDescriptions` DG §4.1, test d'exhaustivité) LIVRÉ 2026-07-24, vérif visuelle desktop OK ; restent : bouclier combat 14 j + voids, receive-cap (avec le combat P5)
 - [~] Seed contract: starter-system generator = reproducible dev seed demonstrating every P2 feature → GB §19; DG §2.2; CLAUDE.md §8 — seed = vrai flux registerPlayer, 2 comptes démo (voisin garanti 150–240 pc vérifié : 159,6 pc), idempotent ; la couverture « every P2 feature » suivra les livraisons P2
-- [ ] Observability baseline (structured logs, health/readiness, correlation ids; no secrets) → CLAUDE.md §20
+- [x] Observability baseline (structured logs, health/readiness, correlation ids; no secrets) → CLAUDE.md §20. Delivered by O6.25, DAT §14.28.
 - [ ] CI: unit + integration + Playwright E2E + visual-capture harness → CLAUDE.md §15/§16
 
 ## P2 — MVP « one planet, solo » (chaque unité = mécanique GAMEBOOK)

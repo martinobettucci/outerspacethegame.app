@@ -39,7 +39,7 @@ printf '[runDev] Horloge ×%s, un jour de jeu en %s s, réveil toutes les %s ms,
 echo "[runDev] Construction des règles partagées…"
 pnpm --filter @atg/shared build
 echo "[runDev] Démarrage de PostgreSQL local…"
-docker compose -f docker-compose.dev.yml up -d db --wait
+bash scripts/startDb.sh
 
 if [[ -z "${DATABASE_URL:-}" ]]; then
   db=(docker compose -f docker-compose.dev.yml exec -T db)

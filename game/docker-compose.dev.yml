@@ -21,6 +21,7 @@ services:
       interval: 2s
       timeout: 3s
       retries: 30
+      start_period: 240s
 
 volumes:
   atg-dev-db-data:

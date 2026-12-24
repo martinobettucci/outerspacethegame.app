@@ -8,6 +8,8 @@
   requête rendu par l’API et relié aux événements qu’elle programme. Journaux
   sans adresse, charge utile ni message d’erreur brut. Les requêtes de
   patrouille suivent les index de la migration 061.
+- **IR-014 · Base de développement.** Le démarrage garde l’image PostgreSQL du
+  volume existant et refuse d’en changer sans réinitialisation.
 
 - Sur la colonie, le viseur indique à la fois l’intégrité du bâtiment et
   son activité. Le radar de secours permet aussi d’agrandir la parcelle

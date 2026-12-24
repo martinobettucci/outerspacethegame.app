@@ -542,7 +542,9 @@ Playwright.
 `game/` contains shared rules, a Fastify API and simulation worker,
 the React and Three.js client, and a separate browser package. The
 root README defines the launch procedure, including the PostgreSQL 16
-container and the optional `ATG_DB_IMAGE` override. The transactional
+container. `scripts/startDb.sh` reuses the image that created the existing
+container and refuses a different `ATG_DB_IMAGE`, which only applies to a
+new volume. `stopDev` keeps the container. The transactional
 migration runner uses an advisory lock. Local `schema_migrations` matches
 all 63 supplied SQL files through 084. See SCHEMA for the sequence.
 The numbers deliberately have gaps.

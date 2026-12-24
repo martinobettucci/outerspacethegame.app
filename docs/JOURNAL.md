@@ -8175,3 +8175,14 @@ O3.2a à O3.2e. Points tranchés, tous révisables.
   Un marqueur placé dans l’adresse n’apparaît dans aucun journal et
   l’identifiant fourni par le client est ignoré.
 - Reste la preuve par le navigateur technique avant de clore l’unité.
+
+### 2026-12-24 · O6.25 close et IR-014 corrigée
+
+- Navigateur technique sur une base neuve, recensement, rattrapage hors
+  ligne et premiers pas, 3 réussites sur 3. L’unité O6.25 est close.
+- IR-014. startDb.sh reprend l’image du conteneur existant et refuse une
+  autre valeur avant tout démarrage. stopDev arrête le conteneur sans le
+  supprimer, sinon l’image d’origine serait oubliée. Vérifié dans les trois
+  cas, valeur identique, valeur différente refusée, variable absente.
+- Huit missions indépendantes sont parties en parallèle, sept sur Codex et
+  une sur Claude, chacune dans son dossier exclusif.

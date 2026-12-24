@@ -8,7 +8,7 @@ cd "$(dirname "$0")/.."
 
 pnpm --filter @atg/shared build
 docker compose -f docker-compose.dev.yml down -v
-docker compose -f docker-compose.dev.yml up -d db --wait
+bash scripts/startDb.sh
 pnpm --filter @atg/server migrate
 pnpm --filter @atg/server seed
 echo "[resetDb] Base de développement recréée, migrée et seedée."

@@ -4,6 +4,6 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-docker compose -f docker-compose.dev.yml down
+docker compose -f docker-compose.dev.yml stop
 echo "[stopDev] Base arrêtée. Les processus API/worker/client lancés par runDev"
 echo "[stopDev] s'arrêtent avec le Ctrl-C de leur terminal."
