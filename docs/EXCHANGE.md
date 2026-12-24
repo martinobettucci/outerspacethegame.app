@@ -299,3 +299,16 @@ returns only signed instructions. Keep a direct route from the chart for
 a vessel outside any trading port. No purchase takes place merely by
 opening or saving the editor. Verify addition, cancellation, persistence,
 removal and switching ships in a keyboard and mouse journey.
+
+### 10.1. A private port on return from Fleet
+
+O1.35. When a visitor selects Command ship at a foreign berth, request
+the current exchange board for the berth. Project a public list for the
+manual goods panel only on a matching selection with docking trade
+permission, public visibility and inventory access. Retain the same
+positive tenth-tonne ordering as the manual route. Never probe a private
+warehouse on entry. Clear stale results when a ship or planet changes
+and discard earlier refreshes arriving late. Keep the existing server
+refusals on direct access, and all checks for manual offers. Test a
+private foreign berth through the ship command, a public one through
+the ordinary trade panel and the version that has changed while open.

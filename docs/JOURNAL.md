@@ -7675,3 +7675,7 @@ a separate sector and are not counted here.
 ### 2026-12-24 · O1.35 · Fleet watch specification
 
 Use the signed-in roster, service deadlines and physical stores to guide crew and command decisions. Keep old manifests readable. Preserve the current crew economy while the alternative supply models remain experiments.
+
+### 2026-12-24 · O1.35 · Private warehouse on return to a guest ship
+
+During the keyboard and mouse equipment check, a pilot entering the chart at Velix received a 409. The surface was private. The former command panel requested the manual warehouse directly and discarded the failure. Project the permitted public portion of the exchange board instead and keep tests for the server refusal. A requested change of shield was accepted independently.
