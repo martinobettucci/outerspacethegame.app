@@ -168,3 +168,7 @@ An outbuilding on the strategic map must stay within its plot, clear its neighbo
 ## 9. Living shores
 
 Toxic vegetation has rooted stalks, low crowns, protected fruiting structures and a limited wind response. Do not bend the volcanic rock with the wind. Preserve shelter, altitude and shoreline exclusion. Neither terrain nor native organisms on a hot or toxic site imply an extra mine, an animal population or a resource bonus. The cinematography is secondary to reading the building's actual operational state.
+
+## 10. Orbital fire control
+
+Draw the selected world's actual three-dimensional sphere, atmospheric limb, rotating public terrain and cloud field using the same materials, spin and geographic identity as the galaxy chart. Honor the climate on a known natural world. If a floating habitat is already visibly identified, use its moving artificial model. A range marker must read as an instrument, separate from the planet. Do not recoil, turn or explode the globe like a ship. Preserve the plan camera's tilt, rotation and zoom, image hold, reduced motion and keyboard operation. On loading failure preserve the names and orders.

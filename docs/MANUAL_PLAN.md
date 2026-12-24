@@ -589,3 +589,7 @@ Explain that a lost building selection needs a new choice and that a vessel held
 ## 10.49. Piloting one ship or a formation
 
 Explain the map shortcut, explicitly releasing one ship for a separate flight and the relation between formations and standing individual programmes. Stopping a programme or releasing a ship preserves an already paid leg.
+
+## 10.50. Reading the orbital view
+
+Clarify which planet is selected, how to return to the ship contact, what the model conveys and why the player cannot infer known or hidden batteries or building positions from it.

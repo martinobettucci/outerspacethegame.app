@@ -1378,3 +1378,7 @@ Exercise the French bridge settings over an open expedition using Escape, then u
 ## 14.49 — Formation and independent movement
 
 Exercise private chart membership, using the map launch control to reach a multi-hull formation by name, splitting and direct flight for a single-member fleet. Verify that a direct command cannot bypass the current roster on the server. Check formation changes during review and signing, stopping and resuming a programme, including a previously scheduled conflicting step. Verify the effect on fuel and passengers. Re-run ordinary survival and non-formation navigation.
+
+## 14.50 — Orbital view
+
+Verify the world and visual identity follow the authorized target and match between preview and battle. Cover hidden reports, non-orbit, a crowded formation, still and animated states, camera input, proper cleanup, no stale ship hit, no hidden station or building IDs. Inspect the views before and after the surface order via keyboard and mouse.

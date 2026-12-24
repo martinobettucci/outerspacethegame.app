@@ -1590,3 +1590,7 @@ An open bridge dialog owns Escape. An expedition underneath cannot consume it or
 ## 14.70 — From a ship to its formation
 
 Name the formation on the private chart instrument and show the number of ships in the command. The primary launch action for a member of a multi-ship formation opens that formation's desk. Indicate where the captain can release a vessel before plotting an independent route. Preserve the command to stop an existing individual programme and keep direct dispatch for one ship. No public sensor reading exposes private membership.
+
+## 14.71 — Orbital view
+
+Selecting Surface changes the encounter monitor to that world's name and visibly puts the correct planet in view. Leave a ship's ordinary scope, equipment and controls available. On return restore its ship target. In a live fight reserve an actor position for a known site. A degraded view still names the target and allows all legal orders.

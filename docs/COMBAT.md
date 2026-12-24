@@ -489,3 +489,9 @@ Offer withdrawal of the mobile members of one of the captain's participating for
 A hand-picked raid objective that vanishes during review must prevent commitment until the player explicitly reselects an available objective or opts for no precise target. Never substitute a building. Show a sovereign's private vessel in its own formation as a non-firing support when present without making it a combatant. When an allied ship already defending in the same engagement is directly targeted, consider its own local formation according to §20. Keep ownership and hostility checks relative to the actual victim.
 
 Take the same engagement and hull lock order for direct attacks against an engaged target across manual, automatic and named commands. Recheck the latest engagement after waiting. A second order must not create another battle for the same victim, admit the wrong side, cancel an existing turn or expose an unhandled database conflict to the captain.
+
+## 22. Orbital fire control
+
+In Defense, a surface order must display the orbited target rather than an unrelated selected ship. Retain the last selected ship when switching back. Match the planet's public geographic appearance on the chart, in encounter preview and at the surface position in the active formation fight. Include the moving artificial world when authorized. Preserve individual ground-unit identities for their owners. Use the existing symbolic presentation whenever there is no authorized chart identity, including historical masked reports. Display no implicit new structure position, hidden guns, tactical bonus, resources, other captain's orders or privileged surface state.
+
+The orbital view is an illustration of the engagement. It does not change radar, range, trajectory, fire, shields, hit resolution or battle timing. A planet is never a destroyed ship. Ensure the site remains readable even with more than a full bank of contacts on that side.
