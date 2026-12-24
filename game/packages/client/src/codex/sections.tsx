@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-35 | docs/OVERHAUL.md §O1.35 | docs/GAME_BOOK.md §6/14/17 | docs/FLIGHT.md §11/12/19.2 | docs/ANIMATION.md §5.4 | docs/DESIGN_SYSTEM_APP.md §14.49 | docs/MANUAL_PLAN.md §10.27 */
 /** @spec docs/BACKLOG.md#O1-34 | docs/ANIMATION.md §1–3/5.3 | docs/DESIGN_SYSTEM_APP.md §14.48 | docs/MANUAL_PLAN.md §10.26 */
 /** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
 import {PLAN_PRINT_HOURS} from '@atg/shared'
@@ -375,6 +376,7 @@ function FlightBody() {
       <p>{copy.debris}</p>
       <p>{copy.recover}</p>
       <p>{copy.callsign}</p>
+      <p>{copy.fleetWatch}</p>
       <p>{copy.salvage}</p>
       <ul>
         <li>{copy.near} · {f.rescue.radius} pc</li>

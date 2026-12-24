@@ -7679,3 +7679,34 @@ Use the signed-in roster, service deadlines and physical stores to guide crew an
 ### 2026-12-24 · O1.35 · Private warehouse on return to a guest ship
 
 During the keyboard and mouse equipment check, a pilot entering the chart at Velix received a 409. The surface was private. The former command panel requested the manual warehouse directly and discarded the failure. Project the permitted public portion of the exchange board instead and keep tests for the server refusal. A requested change of shield was accepted independently.
+
+### 2026-12-24 · O1.35 · Quart de flotte, réserves et escales
+
+- Après 0c29d43 et 7ee456b, recherche par port ou identifiant, tri des
+  homonymes, filtres d’état, détail des rations, heure UTC et temps à bord,
+  surveillance de l’atelier et drones 3D. Le manuel embarqué explique la
+  recherche et les limites des lectures. Aucun changement de ration.
+- Le premier vol a révélé que le débit remonte avec un signe négatif.
+  Correction puis vol réel à ×3 600 sur compte neuf (burn_4-1, 39,2 s).
+  Le détail du calcul présentait aussi des fractions résiduelles à la
+  conversion. La masse est maintenant lue au gramme entier dès un gramme.
+  Vol complet après cette correction sur un autre univers de développement
+  (burn_5-1, 38,7 s). Contrôle des deux horloges, du prélèvement effectif
+  et des phases moteur jusqu’au retour en vol stationnaire.
+- Les retours au spatioport privé à Velix (gate_34-13/14) ont révélé un
+  appel interdit à l’entrepôt après une vraie commande thermique.
+  Consultation via le tableau d’échange et rejet des réponses périmées.
+  47 tests d’intégration de commerce et de stock à ×1. Le scénario technique
+  de vente manuelle sur stock ouvert passe après correction.
+- Au clavier et à la souris à ×1, retour du visiteur, deux cargos de même
+  nom, code B85EF6, réserves, résultat vide, choix d’un autre appareil,
+  carte puis reprise de la transformation. gate_34-16 en 35 s et
+  gate_37-5 en 25,7 s en 1 152 × 720, avec deux images différentes en
+  mouvement et deux images identiques en mouvement réduit. Extrait vidéo
+  local de 30,64 s, 384 images distinctes.
+- Typage, 8 897 tests unitaires (1 919 partagés, 1 782 serveur et
+  5 196 client), compilation en 7,01 s pour le client. Avertissement de
+  taille du lot principal de 2 795,65 ko. Les 55 scénarios techniques du
+  navigateur ont abouti en deux séries de 35 puis 20 pendant ce chantier.
+  La première exécution a été interrompue après le 35e succès. Le scénario
+  de commerce ci-dessus a été répété ensuite. Profils de développement seuls.

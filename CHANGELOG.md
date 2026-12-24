@@ -2,6 +2,12 @@
 
 ## [Non publié]
 
+- La Flotte retrouve un vaisseau par code, port ou type de coque, même en
+  cas d’homonymie. Elle détaille l’autonomie de l’équipage et distingue
+  les durées de bord de l’heure réelle d’arrivée. Des drones suivent les
+  interventions en cours. Au retour sur la carte, le navigateur respecte
+  les droits de consultation de l’entrepôt du port d’escale.
+
 - Les petites chaloupes de Velix et des autres mondes tempérés évitent les écueils. Les navettes desservent le spatioport selon son effectif. Sur un site touché, le bouton d’inspection oriente la caméra vers les secours. Le périmètre reste balisé après le feu, jusqu’à la remise en état.
 
 - La touche I et le bouton de réglage ouvrent les instruments de la passerelle. Choisissez la langue, le contraste, le contour de sélection, la taille du texte et la réduction des animations. La recherche et les touches de poste restent accessibles à la souris quand les raccourcis sont désactivés.

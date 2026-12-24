@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-35 | docs/OVERHAUL.md §O1.35 | docs/GAME_BOOK.md §6/14/17 | docs/FLIGHT.md §11/12/19.2 | docs/ANIMATION.md §5.4 | docs/DESIGN_SYSTEM_APP.md §14.49 | docs/MANUAL_PLAN.md §10.27 */
+import {serviceTooling, serviceKey, type FitWatch} from './serviceTooling';
 /** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
 import { motionSignal } from '../../access/motionSignal';
 /** @spec docs/BACKLOG.md#O2-22 | docs/FLIGHT.md §19.1 | docs/GAME_BOOK.md §8/22/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/ANIMATION.md §5.2 | docs/DESIGN_SYSTEM_APP.md §14.37 | docs/MANUAL_PLAN.md §10.16 */
@@ -25,7 +27,7 @@ import { Move3d, RotateCcw, RotateCw, Scan, ZoomIn, ZoomOut } from 'lucide-react
 import * as T from 'three';
 import type { HullAppearance } from './vessels';
 type DisplayShip = HullAppearance &
-  DriveRecord & { name: string; noxWork?: import('@atg/shared').NoxWork | null };
+  DriveRecord & FitWatch & { name: string; noxWork?: import('@atg/shared').NoxWork | null };
 import { lights, disposeTree, randomFrom, rad } from './atelier';
 import { buildVessel, hullSignature } from './vessels';
 import { SurfaceLibrary } from './surfaces';
@@ -141,7 +143,7 @@ function Turntable({ object, compact = false }: { object: Subject; compact?: boo
   const [rotating, setRotating] = useState(true);
   const signature = stock
     ? object.stockKey + ':' + portrait
-    : hullSignature(object) + (object.noxWork?.id ?? '');
+    : hullSignature(object) + (object.noxWork?.id ?? '') + ':' + serviceKey(object);
   const record = useRef<DisplayShip | null>(null);
   const { manager } = useAudio();
   useEffect(() => {
@@ -205,6 +207,7 @@ function Turntable({ object, compact = false }: { object: Subject; compact?: boo
     scene.add(passing.root);
     let reading = -1;
     let vessel: T.Group | undefined;
+    let drones:ReturnType<typeof serviceTooling>;
     let winch: ReturnType<typeof hangExtractor>;
     let relay: ReturnType<typeof gateModel> | undefined;
     const drive = new EngineLog();
@@ -306,6 +309,7 @@ function Turntable({ object, compact = false }: { object: Subject; compact?: boo
       }
       specks.rotation.y = seconds * 0.0197;
       // Only part of a fitting cycle, not tied to polling or travel time.
+      drones?.tick(seconds,Date.now(),reduced.matches);
       vessel.userData.pose?.(seconds, reduced.matches ? 1 : (seconds - ignitionAt) / 3.45);
       relay?.tick(seconds, reduced.matches ? 1 : Math.min(1, (seconds - ignitionAt) / 1.4));
       picture.draw(scene, camera);
@@ -340,6 +344,8 @@ function Turntable({ object, compact = false }: { object: Subject; compact?: boo
     visibility.observe(el);
     update.current = paint;
     subject.current = (next) => {
+      drones?.dispose();
+      drones=undefined;
       if (vessel) disposeTree(vessel);
       const cargo = 'stockKey' in next;
       relay = cargo && next.gate ? gateModel(next.gate) : undefined;
@@ -351,6 +357,7 @@ function Turntable({ object, compact = false }: { object: Subject; compact?: boo
         vessel.scale.setScalar(0.888);
         if (orbit.current.auto) orbit.current = initialCamera(false, true);
       }
+      if(!cargo)drones=serviceTooling(vessel,next);
       tickPlumes = cargo ? undefined : plumeClock(vessel);
       library.finish(vessel);
       clouds?.dispose();
@@ -387,6 +394,7 @@ function Turntable({ object, compact = false }: { object: Subject; compact?: boo
       update.current = () => {};
       subject.current = () => {};
       clouds?.dispose();
+      drones?.dispose();
       disposeTree(scene);
       library.dispose();
       picture.dispose();

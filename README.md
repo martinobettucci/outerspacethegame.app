@@ -334,6 +334,15 @@ asset leaves the development universe.
   `ATG_RECEIVED_SHIP` with the six visible characters of the
   transferred hull's serial to follow that specific ship. The
   guest checks berth clocks and the assigned pilot after sign-in.
+* Once the visitor's hour-long recovery above is complete, keep
+  `TIME_SCALE=1` and run `proof/fleetWatch.play.ts`. Set
+  `ATG_WATCH_REFIT=1` to order an actual heat shield conversion
+  and inspect the ship under service. Repeat while work is still in
+  progress with `ATG_SMALL_VIEW=1 ATG_WATCH_REFIT=1` to check the
+  compact, reduced-motion view. For the departure, active onboard
+  consumption, UTC arrival and game-time readout, run
+  `proof/burn.play.ts` at `TIME_SCALE=3600` on a separate fresh
+  development database after migration, with no prepared players.
 * On a developed `gate reserve-visit` development database at
   `TIME_SCALE=1`, run `proof/harbour.play.ts`. The specific Velix
   login, current workforce, magnification and port light all come

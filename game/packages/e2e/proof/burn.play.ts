@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-35 | docs/OVERHAUL.md §O1.35 | docs/GAME_BOOK.md §6/14/17 | docs/FLIGHT.md §11/12/19.2 | docs/ANIMATION.md §5.4 | docs/DESIGN_SYSTEM_APP.md §14.49 | docs/MANUAL_PLAN.md §10.27 */
+/** @verifies docs/BACKLOG.md#O1-35 | docs/OVERHAUL.md §O1.35 | docs/GAME_BOOK.md §6/14/17 | docs/FLIGHT.md §11/12/19.2 | docs/ANIMATION.md §5.4 | docs/DESIGN_SYSTEM_APP.md §14.49 | docs/MANUAL_PLAN.md §10.27 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–O6.3 | docs/DAT.md §14 */
 /** @verifies docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.4 | docs/DESIGN_SYSTEM_APP.md §14.16 | docs/MANUAL_PLAN.md §4 */
 /** @verifies docs/BACKLOG.md#O1 | docs/OVERHAUL.md §O1.1–O1.2/§O6.9 | docs/ASSET_PIPELINE.md §10.6 | docs/DESIGN_SYSTEM_APP.md §14.14 | docs/GAME_BOOK.md §17/26 | docs/MANUAL_PLAN.md §10 */
@@ -56,6 +58,12 @@ test('Fly one hauler from a cold berth to a hovering stop', async ({ page }, inf
   await shot('03-ignition');
   await key('f');
   await expect(telemetry).toContainText('transit');
+  const orders = telemetry.locator('.fleet-orders');
+  await expect(orders.getByRole('progressbar')).toBeVisible();
+  await expect(orders).toContainText('Game');
+  await expect(orders).toContainText('Real');
+  await expect(orders.locator('time')).toBeVisible();
+  await expect(telemetry).toContainText('Drawing from stores');
   await page.mouse.move(8, 8);
   console.log('Inspecting', Date.now() - launch);
   await shot('04-launch');

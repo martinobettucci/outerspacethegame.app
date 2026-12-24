@@ -1,0 +1,178 @@
+/* @spec docs/BACKLOG.md#O1-35 | docs/OVERHAUL.md §O1.35 | docs/GAME_BOOK.md §6/14/17 | docs/FLIGHT.md §11/12/19.2 | docs/ANIMATION.md §5.4 | docs/DESIGN_SYSTEM_APP.md §14.49 | docs/MANUAL_PLAN.md §10.27 */
+.action-inset {
+  --action-inset-signal: #b4c3c8;
+
+  box-sizing: border-box;
+  position: relative;
+  display: block;
+  inline-size: 226px;
+  min-inline-size: 157px;
+  max-inline-size: 100%;
+  min-block-size: 40px;
+  container-type: inline-size;
+  color: #eef5f6;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+.action-inset[data-state='running'] {
+  --action-inset-signal: #7fe0e6;
+}
+
+.action-inset[data-state='awaiting'] {
+  --action-inset-signal: #ffc561;
+}
+
+/* Available to assistive technology, not painted. */
+.action-inset__status {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.action-inset__frame {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-block-size: 40px;
+  border: 1px solid #4a6069;
+  border-radius: 5px;
+  background: linear-gradient(180deg, #14272f 0%, #0b1a21 45%, #071217 100%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 12%);
+}
+
+/* Running and awaiting frames also differ by border style, not colour alone. */
+.action-inset[data-state='awaiting'] .action-inset__frame {
+  border-color: #b98327;
+  border-style: dashed;
+}
+
+.action-inset__motor,
+.action-inset__panel {
+  display: block;
+  flex: none;
+  color: var(--action-inset-signal);
+  forced-color-adjust: none;
+}
+
+.action-inset__motor {
+  inline-size: 38px;
+  block-size: 38px;
+}
+
+.action-inset__panel {
+  inline-size: 46px;
+  block-size: 38px;
+}
+
+.action-inset__copy {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 1px;
+  min-inline-size: 0;
+}
+
+.action-inset__name {
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.action-inset__line {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-inline-size: 0;
+  font-size: 10.5px;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.action-inset__state {
+  flex: 0 1 auto;
+  min-inline-size: 0;
+  overflow: hidden;
+  color: var(--action-inset-signal);
+  text-overflow: ellipsis;
+}
+
+.action-inset__remaining {
+  flex: none;
+  color: #d3dfe2;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Below this width the words matter more than the symbolic trace. */
+@container (max-width: 199px) {
+  .action-inset__frame {
+    gap: 5px;
+    padding-inline-end: 4px;
+  }
+
+  .action-inset__motor {
+    inline-size: 32px;
+    block-size: 32px;
+    margin-inline-start: 2px;
+  }
+
+  .action-inset__panel {
+    display: none;
+  }
+
+  .action-inset__line {
+    gap: 4px;
+    font-size: 10px;
+  }
+}
+
+.action-inset__gear {
+  transform-origin: 0 0;
+}
+
+@keyframes action-inset-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Motion is opt-in: running work, and no reduced-motion request. */
+@media (prefers-reduced-motion: no-preference) {
+  /* 18s : 12s matches the 12 : 8 tooth ratio. Change both together. */
+  .action-inset[data-state='running'] .action-inset__gear--drive {
+    animation: action-inset-turn 18s linear infinite;
+  }
+
+  .action-inset[data-state='running'] .action-inset__gear--pinion {
+    animation: action-inset-turn 12s linear infinite reverse;
+  }
+}
+
+/* In-app setting, on the root element or any other ancestor. */
+[data-motion='reduced'] .action-inset[data-state] .action-inset__gear {
+  animation: none;
+}
+
+@media (forced-colors: active) {
+  .action-inset__frame,
+  .action-inset[data-state='awaiting'] .action-inset__frame {
+    border-color: CanvasText;
+    background: Canvas;
+    box-shadow: none;
+  }
+
+  .action-inset__name,
+  .action-inset__state,
+  .action-inset__remaining {
+    color: CanvasText;
+  }
+}
