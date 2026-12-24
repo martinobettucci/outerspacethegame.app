@@ -1,3 +1,4 @@
+/** @verifies docs/MASTER_PLAN.md §W9d | docs/GEAR_CATALOG.md §1 */
 /** @verifies This test file verifies: docs/GEAR_CATALOG.md §1; JOURNAL 2026-07-22. */
 import { describe, expect, it } from 'vitest';
 import {

@@ -1,3 +1,4 @@
+-- @spec docs/MASTER_PLAN.md §W9e | docs/SCHEMA.md §037
 -- W9e deep_scan_pulse : instantanés d'intel PERSISTÉS par joueur.
 -- Un instantané fixe un PLANCHER de palier d'intel sur un corps (v1 :
 -- la connaissance acquise ne se périme pas — interp annoncée, JOURNAL

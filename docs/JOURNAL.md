@@ -7966,3 +7966,15 @@ tests réussis pour crusader, crusader-fab et flightWing. Scénario
 technique crusader en 44,9 secondes dans twentyfour. Partie distincte
 au clavier et à la souris carrier_12-1 en 3,7 min avec livraison de
 vingt tonnes et départ, puis contrôle du chapitre réservé en 19,8 s.
+
+### 2026-12-24 · IR-011 · Traçabilité corrigée sur les neuf fichiers restants
+
+Après les évolutions de la branche, il restait neuf références absentes.
+Ajout d’une seule ligne en tête de chacun. Pour chaque fichier, le reste
+a été comparé octet par octet à HEAD. Le lecteur de migrations conserve
+les noms et saute les fichiers déjà appliqués. Base de développement
+neuve, 63 migrations puis aucune au second passage. Compilation du
+partagé, deux tests des passifs et sept comparaisons du simulateur W9f.
+Avec les fonctions des gardes sur tous les fichiers suivis, 1 397
+fichiers de code examinés, zéro référence manquante. Autotests des
+gardes, 53 réussites.

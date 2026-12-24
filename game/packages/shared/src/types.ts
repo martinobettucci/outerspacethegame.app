@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md §P1 | docs/DAT.md §3/4 | docs/SCHEMA.md §Tables */
 /** @spec All declarations and algorithms in this file implement: docs/DAT.md §3/§4; docs/SCHEMA.md §Tables. */
 /**
  * Types & énumérations du domaine — GAMEBOOK §3/§8/§11/§12/§14/§24.

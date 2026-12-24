@@ -1,3 +1,4 @@
+-- @spec docs/MASTER_PLAN.md §W6 | docs/SCHEMA.md §034
 -- 034 : erratum W6 (décision responsable 2026-07-22) — les rigs
 -- booléens SONT des accessoires : le comptage de slots devient honnête
 -- en reflétant les rigs posés dans accessories[]. Les coques héritées

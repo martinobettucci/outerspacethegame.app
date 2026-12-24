@@ -10,26 +10,6 @@ specifications. In accordance with the owner's instruction, none of the
 underlying behavior or documents listed below has been corrected as part of
 this audit.
 
-## IR-011 — Fourteen code files cite no backlog or master-plan unit
-
-- **Evidence (measured 2026-12-23 with `scripts/git-hooks/lib.sh`):** 312 code
-  files checked, 296 traced, 16 without a unit; two were fixed while adopting
-  the factory method. The remaining fourteen:
-  `game/packages/e2e/global-setup.ts`, `game/packages/e2e/tests/lib.ts`,
-  `game/packages/server/migrations/034_rigs_as_accessories.sql`,
-  `035_metamorphic_hull.sql`, `036_conversions.sql`, `037_deep_scan_intel.sql`,
-  `game/packages/server/src/db/pool.ts`,
-  `game/packages/server/src/services/junk.ts`,
-  `game/packages/server/test/integration/helpers.ts`,
-  `game/packages/server/vitest.config.ts`,
-  `game/packages/shared/src/passives.ts`,
-  `game/packages/shared/src/passives.test.ts`,
-  `game/packages/shared/src/types.ts`, `tools/balance/gear_v1_sim.mjs`.
-- **Impact:** the `pre-commit` guard rejects the next commit that touches one of
-  these files until its header names a unit.
-- **Status:** unresolved; to be settled in the next resolution loop
-  (`CLAUDE.md` §5).
-
 ## IR-012 — `pnpm test` is documented as unit tests but also runs the E2E suite
 
 - **Evidence (measured 2026-12-23):** `README.md` §Tests says “unit tests (all
