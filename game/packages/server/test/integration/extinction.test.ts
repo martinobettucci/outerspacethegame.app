@@ -8,6 +8,7 @@
  * jusqu'à P=0, extinction canonique, héritage intact, puis recolonisation du
  * même monde avec le manifeste exact et une nouvelle grâce.
  */
+import { config } from '../../src/config.js';
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type pg from 'pg';
@@ -232,5 +233,35 @@ describe('extinction → monde sauvage → recolonisation (GB §10)', () => {
     expect(reborn[0].demo_counters).toEqual({});
     expect(detail.buildings.some((building) => building.id === inheritedBuildings[0]!.id)).toBe(true);
     expect(detail.buildings.some((building) => building.id === inheritedBuildings[1]!.id)).toBe(true);
+
+    // First census of the new colony, one game day after landfall.
+    const landed = new Date(detail.colonizedAt!).getTime();
+    const { rows: [census] } = await pool.query(
+      `SELECT due_at FROM events WHERE processed_at IS NULL AND kind='pop_daily' AND payload->>'bodyId'=$1`,
+      [bodyId],
+    );
+    expect(new Date(census.due_at).getTime() - landed).toBeCloseTo(86_400_000 / config.TIME_SCALE, -1);
+    const result = await processDueEvents(pool, baseHandlers(), {
+      nowMs: new Date(census.due_at).getTime(),
+    });
+    expect(result.failed).toBe(0);
+    const { rows: [day] } = await pool.query(
+      `SELECT population,pop_children,pop_seniors,demo_counters,pop_as_of,clock_deadlines,colonized_at,owner_id,
+         (SELECT count(*)::int FROM events WHERE processed_at IS NULL AND kind='pop_daily'
+            AND payload->>'bodyId'=$1::uuid::text) AS next
+       FROM bodies WHERE id=$1::uuid`,
+      [bodyId],
+    );
+    expect(day).toMatchObject({ owner_id: account.playerId, next: 1 });
+    expect(new Date(day.pop_as_of).getTime()).toBe(new Date(census.due_at).getTime());
+    // Nothing of the dead colony survives in the counters: a single day of
+    // ageing cannot cost more than a small part of the settlers.
+    expect(Number(day.population)).toBeGreaterThan(280);
+    expect(Number(day.population)).toBeLessThanOrEqual(300);
+    for (const due of Object.values(day.clock_deadlines as Record<string, number | string>)) {
+      expect(new Date(due).getTime()).toBeGreaterThan(landed);
+    }
+    const kept = await planetDetail(pool, account.playerId, bodyId);
+    for (const old of inheritedBuildings) expect(kept.buildings.some((b) => b.id === old.id)).toBe(true);
   });
 });

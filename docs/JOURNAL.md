@@ -8237,3 +8237,10 @@ et à ×3600, avec les suites voisines de combat et de transfert.
   reste du modèle d’avant la population v2. Le GAME_BOOK n’en fait que le
   lieu des naissances. La fiche et le DESIGN_GUIDE sont corrigés plutôt que
   la capacité, sinon l’équilibre des mondes entiers changerait sans étude.
+
+### 2026-12-24 · Lignes anciennes closes après relecture du code
+
+Un audit en lecture seule a comparé chaque ligne ouverte de P0.4 à P2 au code
+et à ses essais. Les lignes déjà livrées sont cochées. Deux choix restaient à
+écrire. Un service reste actif ou inactif, sans seuil de personnel. Le
+logement règle les naissances et non la capacité.
