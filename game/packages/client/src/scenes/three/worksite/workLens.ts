@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-45 | docs/AUDIO_PLAN.md §11.2 | docs/DAT.md §14.46 | docs/DESIGN_SYSTEM_APP.md §14.67 | docs/MANUAL_PLAN.md §10.46 */
 /** @spec docs/BACKLOG.md#O1-42 | docs/OVERHAUL.md §O1.42 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/DESIGN_SYSTEM_APP.md §14.65 | docs/DAT.md §14.43 | docs/MANUAL_PLAN.md §10.43 */
 import { PlanCamera } from '../orbit';
 import { deckY, rigX } from './mount';
@@ -23,6 +24,9 @@ export class WorkLens {
   ) {
     this.select(this.angle);
   }
+  get machineHeight() {
+    return deckY + this.top * 0.43;
+  }
   select(angle: WorkAngle) {
     this.angle = angle;
     const x = angle === 'machine' ? rigX : 0;
@@ -45,7 +49,7 @@ export class WorkLens {
     const scale = close
       ? Math.min(w / 1.26, h / Math.max(0.96, 0.57 + this.top * 0.83))
       : Math.min(w / 2.63, h / Math.max(1.59, 1.05 + this.roof * 0.67));
-    const y = close ? deckY + this.top * 0.43 : 0.065 + this.roof * 0.36;
+    const y = close ? this.machineHeight : 0.065 + this.roof * 0.36;
     this.rig.resize(w, h, scale, 0, y * scale * v.zoom * Math.cos((v.tilt * Math.PI) / 180));
   }
   key(name: LensKey) {

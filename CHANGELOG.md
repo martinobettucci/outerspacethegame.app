@@ -2,6 +2,8 @@
 
 ## [Non publié]
 
+- **Son du moniteur** · La machine se déplace dans le champ stéréo avec la caméra. Le gros plan la rapproche. Quitter le moniteur restitue le paysage sonore de la colonie.
+
 - **Inspection des bâtiments** · Ouvrez le portrait d’une installation pour voir le travail de ses machines. Changez de cadrage, inclinez la caméra ou figez l’image sans arrêter la production. Échap vous ramène à vos réglages. Une photographie prend le relais si le signal est indisponible.
 - **Sols et matières** · Les tôles, la signalisation et les reliefs ont des finitions distinctes. Les rivages volcaniques et toxiques prennent un aspect différent à courte distance.
 

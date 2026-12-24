@@ -1,0 +1,65 @@
+/** @spec docs/BACKLOG.md#O1-45 | docs/AUDIO_PLAN.md §11.2 | docs/DAT.md §14.46 | docs/DESIGN_SYSTEM_APP.md §14.67 | docs/MANUAL_PLAN.md §10.46 */
+import type { ListeningDesk } from '../../../audio/listeningDesk';
+import { project, siteVoices } from '../../../audio/locations';
+import { houseX, rigX } from './mount';
+import type { SiteReading } from './site';
+import type { WorkLens } from './workLens';
+
+export function monitorMix(
+  { building, staffed, load, works, frozenAt, scale }: SiteReading,
+  lens: WorkLens,
+  ms: number,
+) {
+  const rig = lens.rig;
+  const pitch = (x: number, y: number) => ({
+    ...project(rig.project(x, 0, y), rig.width, rig.height),
+    selected: true,
+  });
+  const { sources } = siteVoices(
+    building,
+    staffed && frozenAt === null,
+    works ?? load,
+    building.status !== 'active',
+    pitch(rigX, lens.machineHeight),
+    pitch(houseX, 0.26),
+    ms,
+    scale,
+  );
+  return { points: sources, zoom: rig.view.zoom * (lens.angle === 'machine' ? 3.88 : 1.55) };
+}
+
+/** Restore the previous listener on exit. Steady sources have no
+ * per-frame work. Only transitions, events and lens changes resubmit. */
+export function sitePickup(desk: ListeningDesk, token: object) {
+  let last = '',
+    closed = false;
+  return {
+    place(site: SiteReading, lens: WorkLens, ms: number) {
+      if (closed) return;
+      const { building: b } = site;
+      const { x, z, yaw, tilt, zoom } = lens.rig.view;
+      const key = [
+        site.load,
+        site.works,
+        b.condition?.revision,
+        b.condition?.incidentAt != null || b.condition?.repairDueAt != null ? Math.floor(ms / 250) : 0,
+        lens.angle,
+        lens.rig.width,
+        lens.rig.height,
+        x,
+        z,
+        yaw,
+        tilt,
+        zoom,
+      ].join('/');
+      if (last === key) return;
+      last = key;
+      const mix = monitorMix(site, lens, ms);
+      desk.field(token, mix.points, mix.zoom, 15);
+    },
+    release() {
+      if (!closed) desk.clear(token);
+      closed = true;
+    },
+  };
+}

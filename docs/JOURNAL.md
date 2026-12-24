@@ -8794,3 +8794,10 @@ L’existant tranche simultanément chaque minute de jeu, y compris hors connexi
 ### 2026-12-24 · O4.9 · Commander la flotte au contact
 
 - La formation existe pour le voyage, le renfort, le suivi et la vengeance. L’attaque directe réclame encore de recocher les vaisseaux manuellement. Prévoir un choix explicite de la formation pour attaquer et se dégager, avec contrôle du groupe et de la cible sous verrou. Préserver la défense locale du transport, les consignes individuelles, les délais de fuite et un tireur par camp. Aucun ordre supplémentaire en raison du nombre de groupes.
+
+### 2026-12-24 · O1.45 · Le son du quai suit la caméra
+
+- Une seule couche sonore prioritaire pour le moniteur de partie. Les voix amovibles du site, de l’incendie, des réparations et du chantier ont chacune une position. Retour au paysage sonore de la colonie en quittant l’instrument. Les maquettes de la salle d’exercice ne démarrent pas le mélangeur.
+- Développement, Chromium, sortie stéréo isolée à 48 kHz, jeu commandé au clavier et à la souris. Musique et réponses aux ordres à zéro, ambiance au maximum. Sur le port de Velix, le premier essai 26-14 n’a donné que 0,4 dB de différence entre le gros plan et la plus forte des vues larges. Le centre écouté dépend maintenant de la hauteur réelle du mécanisme.
+- Deux nouveaux passages 26-15 et 27-5. Différence de niveau moyen à droite de 2,6 et 2,7 dB, puis à gauche de 4,9 dB dans les deux cas après 180 degrés. Cadrage machine recentré, niveau supérieur de 3,1 et 1,9 dB au plus fort des deux plans larges. Pas de crête à 0 dBFS. Son présent en image fixe et retour à la colonie vérifié. Extrait MP3 local de la première reprise dans le journal des 335 captures.
+- Types du client et du parcours, 891 vérifications client ciblées sur 32 fichiers, dont les trois nouvelles vérifications de projection et de restitution. Les mesures portent sur le port, pas sur l’ensemble des combinaisons de matériel.

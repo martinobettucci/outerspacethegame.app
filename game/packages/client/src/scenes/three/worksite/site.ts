@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-45 | docs/AUDIO_PLAN.md §11.2 | docs/DAT.md §14.46 | docs/DESIGN_SYSTEM_APP.md §14.67 | docs/MANUAL_PLAN.md §10.46 */
 /** @spec docs/BACKLOG.md#O1-42 | docs/OVERHAUL.md §O1.42 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/DESIGN_SYSTEM_APP.md §14.65 | docs/DAT.md §14.43 | docs/MANUAL_PLAN.md §10.43 */
 import type { BuildingKey } from '@atg/shared';
 import type { PlanetBuilding, PlanetDetail } from '../../../api';
@@ -70,6 +71,7 @@ export interface SiteReading {
   orbital: boolean;
   building: PlanetBuilding;
   load: number;
+  works?: number;
   staffed: boolean;
   frozenAt: number | null;
   scale: number;
@@ -89,13 +91,15 @@ export function productionMotion(b: PlanetBuilding, level: number) {
 
 export function readWorksite(world: PlanetDetail, b: PlanetBuilding, scale: number): SiteReading {
   const lock = world.hibernation;
+  const activity = siteActivity(b, world);
   const frozenAt = lock?.mode === 'sealed' ? (lock.sealedMs ?? lock.dueMs) : null;
   return {
     name: world.name,
     climate: world.climate,
     orbital: !!world.civil?.artificial,
     building: b,
-    load: productionMotion(b, siteActivity(b, world).load),
+    load: productionMotion(b, activity.load),
+    ...(activity.use === 'works' ? { works: activity.load } : {}),
     staffed: world.population > 0 && frozenAt === null,
     frozenAt,
     scale,

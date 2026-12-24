@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-45 | docs/AUDIO_PLAN.md §11.2 | docs/DAT.md §14.46 | docs/DESIGN_SYSTEM_APP.md §14.67 | docs/MANUAL_PLAN.md §10.46 */
 /** @spec docs/BACKLOG.md#O1-44 | docs/OVERHAUL.md §O1.44 | docs/ASSET_PIPELINE.md §10.11 | docs/DESIGN_SYSTEM_APP.md §14.66 | docs/DAT.md §14.45 | docs/MANUAL_PLAN.md §10.45 */
 /** @spec docs/BACKLOG.md#O1-42 | docs/OVERHAUL.md §O1.42 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/DESIGN_SYSTEM_APP.md §14.65 | docs/DAT.md §14.43 | docs/MANUAL_PLAN.md §10.43 */
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
@@ -31,7 +32,10 @@ import type { WorkStage } from '../scenes/three/worksite/workStage';
 import type { LensKey, WorkAngle } from '../scenes/three/worksite/workLens';
 import './WorkshopMonitor.css';
 
+import { useAudio } from '../audio/useAudio';
+import type { ListeningDesk } from '../audio/listeningDesk';
 interface Feed {
+  listener?: ListeningDesk;
   lang: Language;
   source: string;
   site: SiteReading;
@@ -73,13 +77,17 @@ export function InspectFacility(props: Feed) {
           <Scan size={16} aria-hidden="true" />
         </span>
       </button>
-      {open && createPortal(<WorkshopMonitor {...props} close={() => show(false)} />, document.body)}
+      {open && createPortal(<LiveMonitor {...props} close={() => show(false)} />, document.body)}
     </>
   );
 }
 
+function LiveMonitor(props: Feed & { close: () => void }) {
+  const { manager } = useAudio();
+  return <WorkshopMonitor {...props} listener={manager.listener} />;
+}
 export function WorkshopMonitor(props: Feed & { close: () => void }) {
-  const { lang, site, source, close } = props;
+  const { lang, site, source, close, listener } = props;
   const b = site.building;
   const ref = useDialogFocus(close),
     title = useId(),
@@ -93,8 +101,8 @@ export function WorkshopMonitor(props: Feed & { close: () => void }) {
   const [connection, link] = useState<'wait' | 'off' | 'on'>('wait');
   const [attempt, retry] = useState(0);
   const signature = siteSignature(site);
-  const feed = useRef({ site, angle, still, reduced });
-  feed.current = { site, angle, still, reduced };
+  const feed = useRef({ site, angle, still, reduced, listener });
+  feed.current = { site, angle, still, reduced, listener };
   const online = connection === 'on',
     fallback = connection === 'off';
   const fr = lang === 'fr';
@@ -133,7 +141,7 @@ export function WorkshopMonitor(props: Feed & { close: () => void }) {
       controller.abort();
       stage.current = undefined;
     };
-  }, [signature, attempt]);
+  }, [signature, attempt, listener]);
   useEffect(() => {
     stage.current?.read(feed.current);
     if (

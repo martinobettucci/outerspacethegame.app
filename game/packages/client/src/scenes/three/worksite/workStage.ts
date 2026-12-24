@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-45 | docs/AUDIO_PLAN.md §11.2 | docs/DAT.md §14.46 | docs/DESIGN_SYSTEM_APP.md §14.67 | docs/MANUAL_PLAN.md §10.46 */
 /** @spec docs/BACKLOG.md#O1-44 | docs/OVERHAUL.md §O1.44 | docs/ASSET_PIPELINE.md §10.11 | docs/DESIGN_SYSTEM_APP.md §14.66 | docs/DAT.md §14.45 | docs/MANUAL_PLAN.md §10.45 */
 /** @spec docs/BACKLOG.md#O1-43 | docs/OVERHAUL.md §O1.43 | docs/ASSET_PIPELINE.md §10.10 | docs/ANIMATION.md §9 | docs/DAT.md §14.44 | docs/MANUAL_PLAN.md §10.44 */
 /** @spec docs/BACKLOG.md#O1-42 | docs/OVERHAUL.md §O1.42 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/DESIGN_SYSTEM_APP.md §14.65 | docs/DAT.md §14.43 | docs/MANUAL_PLAN.md §10.43 */
@@ -26,7 +27,15 @@ import { serviceYard } from './serviceYard';
 import { mechanismFor, type SiteReading } from './site';
 import { WorkLens, type LensKey, type WorkAngle } from './workLens';
 
-export type WorkFeed = { site: SiteReading; angle: WorkAngle; still: boolean; reduced: boolean };
+import type { ListeningDesk } from '../../../audio/listeningDesk';
+import { sitePickup } from './microphone';
+export type WorkFeed = {
+  listener?: ListeningDesk;
+  site: SiteReading;
+  angle: WorkAngle;
+  still: boolean;
+  reduced: boolean;
+};
 export interface WorkStage {
   read(feed: WorkFeed): void;
   key(key: LensKey): void;
@@ -55,6 +64,7 @@ export async function inspectWorksite(
     alpha: false,
   });
   const release = ownViewport(renderer);
+  const ear = initial.listener ? sitePickup(initial.listener, canvas) : undefined;
   const scene = new T.Scene();
   let dead = false,
     started = false,
@@ -84,6 +94,7 @@ export async function inspectWorksite(
     geographic?.sway?.dispose();
     // Remove the animation before traversing the rest. The factory owns
     // its instance buffers and here only the library owns shared maps.
+    ear?.release();
     actor?.group.removeFromParent();
     actor?.dispose();
     disposeTree(scene);
@@ -120,6 +131,7 @@ export async function inspectWorksite(
     previous = frozen ? undefined : now;
     try {
       render(now);
+      ear?.place(frame.site, camera, Date.now());
       if (first) {
         first = false;
         ready();
