@@ -1445,3 +1445,15 @@ the hull. Use the shared panel materials, phosphor, motion and focus
 preferences. Verify keyboard selection, clearing, clocks, two ships with
 the same name, a ship underway, dockside supplies and the view of a live
 work order. Avoid rebuilding the viewer for each update.
+
+### 14.50. Handbook finder and mechanical index
+
+O1.36. Keep the chapter, contextual opening and first watch on a single
+compact instrument. Add a tactile search control and a lit count, English
+and French summaries, highlighted matches, a mechanical indicator for the
+current chapter, previous and next reading controls, and a narrow view.
+The control must remain useful without WebGL. A motion preference change
+must settle the dial. Keep keyboard focus inside the manual and restore
+it on exit. Escape clears a search before leaving the manual. Arrow down
+from a query enters the result list. Enter opens a result. Tab can leave
+the list. Restore scroll on reading history, including after a long article.

@@ -7710,3 +7710,12 @@ During the keyboard and mouse equipment check, a pilot entering the chart at Vel
   navigateur ont abouti en deux séries de 35 puis 20 pendant ce chantier.
   La première exécution a été interrompue après le 35e succès. Le scénario
   de commerce ci-dessus a été répété ensuite. Profils de développement seuls.
+
+### 2026-12-24 · O1.36 · Préparation du répertoire de bord
+
+La taille du chargement initial et les longs articles du manuel motivent
+le chargement à la demande, le repérage bilingue et un retour à la bonne
+ligne. Les droits du lecteur déterminent le contenu du répertoire et des
+indicateurs. Distinguer les notices françaises et le corps anglais.
+Prévoir la navigation réelle sur compte neuf et sur porte-vaisseaux,
+les mouvements réduits et le repli sans WebGL.

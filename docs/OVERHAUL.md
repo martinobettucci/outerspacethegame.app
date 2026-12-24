@@ -604,3 +604,13 @@ accessory or changing shield can have a maintenance pass while the order is
 active. Do not add a repair or energy bonus. Use real moving tools in the 3D
 viewer. Keep the playing field, hover, depth, camera and inspection marks
 readable with normal and reduced motion.
+
+### O1.36 · Handbook finder
+
+Keep the printed manual reachable from the flying bridge. Load its full
+chapter bodies only on demand. Provide local bilingual search and a
+reading trail. Reuse existing disclosure checks and preserve the route
+into first watch. Verify keyboard and mouse on a new account, in French,
+at compact size, without 3D and with the private carrier chapter available.
+Check no article content, hints, excerpt or history leaks restricted names.
+Measure changes to the initial payload and report remaining size warnings.

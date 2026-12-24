@@ -470,3 +470,15 @@ seeing a control and issuing an order. Explain the three onboard
 reserves, external support, the difference between an equivalent
 ration duration and a survival guarantee, old oxygen readings, in-flight
 time and how to confirm that work finished.
+
+### 10.28. Find a topic aboard
+
+O1.36. Offer title, topic and synonym lookup for each currently available
+chapter. Match accents, punctuation and compounds, prefer exact subjects,
+require all words, and never render query text as markup. The underlying
+article remains in its published language. Make that language visible.
+Filter capabilities before indexing. A locked entry must not produce a
+result, a hint, a count, a dial slot or a visit restored by history.
+Reconcile when the allowed chapter set changes. Hold page positions only
+while the manual stays open. Do not fetch chapters or materialize live
+body panels for the index. Include in-panel operating instructions.
