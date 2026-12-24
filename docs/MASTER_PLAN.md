@@ -259,7 +259,7 @@ Issus de GB §27 (P0.4) et des sessions récentes :
 - [x] Usure des routes et portails → aucune, GAME_BOOK §6. Perte d'une
   extrémité, unité O2.24 du BACKLOG.
 - [x] Planètes artificielles → ARTIFICIAL_WORLDS §§2–3, valeurs [TUNE].
-- [ ] docs/MVP.md — la tranche verticale « one planet, solo ».
+- [x] docs/MVP.md — la tranche verticale « one planet, solo ».
 - [x] Attaquabilité des sondes et attaque nulle pendant un transfert →
   COMBAT §2, prouvées par combat-anchor.test.
 

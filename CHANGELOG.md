@@ -2,6 +2,11 @@
 
 ## [Non publié]
 
+- **O3.2a · Règles pures de la Bourse.** Ordres, couverture, appariement,
+  comparaison des places, positions, échéances et pertes en quantités
+  entières. Le serveur et l’écran suivent dans O3.2b à O3.2d.
+- **Tranche solo.** `docs/MVP.md` décrit la première partie sur un seul monde,
+  ses dix points de contrôle et les preuves jouées qui manquent encore.
 - **O6.25 · Moteur de simulation.** Arrêt propre sur SIGINT et SIGTERM, même
   pendant le démarrage ou un rattrapage, sans interrompre le lot en cours.
   Un seul recensement au démarrage simultané de deux moteurs. Identifiant de

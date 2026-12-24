@@ -59,6 +59,7 @@ export * from './popv2.js';
 export * from './audio.js';
 export * from './diplomacy.js';
 export * from './exchange.js';
+export * from './bourse.js';
 export * from './combat.js';
 export * from './machining.js';
 export * from './structures.js';

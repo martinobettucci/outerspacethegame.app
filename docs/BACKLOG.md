@@ -179,7 +179,7 @@ and W/R rows remain the inventory for individual mechanics.
 
 <a id="O3-2"></a>
 - [~] O3.2 · Galactic Exchange and delivery convoys (owner rules of 24 December). BOURSE §§1–10, EXCHANGE §§1/5/9, GAME_BOOK §§9/13–15, BROADCAST §§1/7, DESIGN_GUIDE §11, MANUAL_PLAN §§5/10.
-  - [ ] O3.2a · Pure rules in shared. BOURSE §§2–4, 6, 10.
+  - [x] O3.2a · Pure rules in shared. BOURSE §§2–4, 6, 10.
   - [ ] O3.2b · Places, orders, titles, settlement and deadlines on the server. BOURSE §§1–4, 6, 8.
   - [ ] O3.2c · Sealed parcels, manifest and carriers. BOURSE §5.
   - [ ] O3.2d · Channel 4 on the bridge television, Player Codex and played proof. BOURSE §§9–10.
@@ -255,7 +255,7 @@ and W/R rows remain the inventory for individual mechanics.
 - [x] **Balance Round 6 — warehouse & planchers fongibles** : CLOS (guide v0.7) — franchise de base S 800/M 1000/L 1200 T (obligatoire : starter sur-plafond au spawn sinon), frein unilatéral (jamais punir le stock bas), docks 2S/+2M/+2L, impound trahison d'allié, ventes avec équipage auto-libéré, doctrine anti-raid par gate ; moniteurs M9–M10 ; slot L au tampon : TRANCHÉ session 22 (aucun L gratuit — la production lourde exige un warehouse)
 - [x] **Balance Round 7 — topologie de marché & canal manuel** : VIABLE (guide v0.8) — étoile-cellules physiquement obligatoire, triade d'hospitalité, anti-DoS docks (dwell 24 h + browse orbital allié), rate-limit d'offres, census global uniquement
 - [x] Postgres schema draft (docs/SCHEMA.md) derived from DESIGN_GUIDE — écrit ET appliqué (001_baseline.sql, vérifié par tests d'intégration sur vraie base)
-- [ ] MVP specification (docs/MVP.md) — the solo-planet vertical slice, acceptance criteria
+- [x] MVP specification (docs/MVP.md) — the solo-planet vertical slice, acceptance criteria
 
 ## P1 — Fondations techniques (**GO responsable donné le 2026-07-12** — JOURNAL session 30)
 
