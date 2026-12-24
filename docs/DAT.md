@@ -1354,3 +1354,7 @@ Test stock growth between a shared review and release, the full and partial suff
 ## 14.43 — Facility inspection checks
 
 Map every supported building and recipe to an appropriate existing structure and mechanism. Check axes, finite transforms, bounded geometry, budget, state-dependent activity, load failure and resource disposal. Use development-only playthroughs from visible facilities, including open, camera, keyboard focus, motion controls, alternate language and return. Recheck the underlying inspector for clipping and selection. Check the different mechanisms independently at close scale, including the reduced-motion and fallback paths. Do not imply that a studio catalogue is a played colony.
+
+## 14.44. Independent finishes
+
+Inspect the machinery with material palettes on real geometry, including the freight handler. Check the original palette coordinates, normal and colour coordinates, finite positions, triangle and draw bounds and disposal. Inspect different activity levels on hostile and habitable terrain. Verify cold and temperate trees, toxic wind response, stationary volcanic material and a separately lit orbital site. Inspect controls in English and French and stop motion to compare two images before and after a camera command.

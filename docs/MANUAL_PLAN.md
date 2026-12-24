@@ -565,3 +565,7 @@ Indicate that additional local production remains at the port beyond the amount 
 ## 10.43 — Read a working site
 
 Explain how to inspect a selected building, move the camera, read the current work status, inspect its machinery and resume work on the same planet. Separate observation from production controls.
+
+## 10.44. Reading the image
+
+Tell the reader that the motion of the landscape and the work of the machinery have different causes. The status panel and production settings are authoritative. A sample in the development catalogue is independent of every live planet.

@@ -164,3 +164,7 @@ the controls and all information intact without a graphics context.
 Build visible mechanical cycles by function. Conveyors, toothed rollers, handling trolleys, gas collection, assembly heads, tracking instruments, lifts, medical transport, food cultivation, pressure and thermal circuits must not all rotate like turntables. Use the actual working state of the selected building. Idle or broken sites show their condition and stop production motion. Keep the moving parts local to the equipment. Exterior motion and emergency signals may remain where appropriate. Preserve reduced motion and a manual still view. A camera move must work while movement is stopped.
 
 An outbuilding on the strategic map must stay within its plot, clear its neighbours and keep the original picking behavior. Avoid repeating a whole close-detail render for every distant or occluded site. Use the selected plot or a separate local inspection with the same model family and a strict geometry and draw budget.
+
+## 9. Living shores
+
+Toxic vegetation has rooted stalks, low crowns, protected fruiting structures and a limited wind response. Do not bend the volcanic rock with the wind. Preserve shelter, altitude and shoreline exclusion. Neither terrain nor native organisms on a hot or toxic site imply an extra mine, an animal population or a resource bonus. The cinematography is secondary to reading the building's actual operational state.
