@@ -1582,3 +1582,7 @@ Use the existing optical controls to move the listening position. Keep full pict
 ## 14.68 — Command scope in combat
 
 Near the selected attacker, show an explicit switch between the current local selection and its named formation. Show the intended shooters, any blockage and the logistics that stay out of an attack. Preserve the target's name and the chosen formation through confirmation. A missing formation must not turn a pending named strike into an individual shot. In the ongoing battle, offer withdrawal of that formation in the same context as the individual control, with affected names, any ships held back and the escape limitation. Localize every visible message and accessible name.
+
+## 14.69 — Preserve the active instrument
+
+An open bridge dialog owns Escape. An expedition underneath cannot consume it or lose its selected roster, pending review or editor. Show a disappearing precision target on the selector until the captain reselects. Keep the blocked order distinct from the deliberate decision to order a raid without a precise target.

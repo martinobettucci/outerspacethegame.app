@@ -1370,3 +1370,7 @@ Test a working annex, building works, a sealed site, a rupture and repair on the
 ## 14.47 — Formation combat commands
 
 Check formation and manual selection on the ledger and the combat screen, the automatic inclusion of a local defender, a noncombat leader, single hull, ineligible fighter, partial or duplicate list, split or stale revision, wrong commander, disappearing member, nonretaliating member and second formation. Repeat for a raid. For withdrawal cover two attached groups, static or disabled propulsion, stale battle identity, surface engagements and independent lock ages. Confirm the already tested simultaneous fire rotation and the exact authorized hostile witnesses. Play the offered orders using keyboard and mouse.
+
+## 14.48 — Command continuity
+
+Exercise the French bridge settings over an open expedition using Escape, then use both languages to commit a named attack and a withdrawal. The lower layer must remain on the same roster. Cover a disappearing precise objective, a private noncombat member, a defender who joined as an ally and converging local and named orders against a newly or already engaged vessel.

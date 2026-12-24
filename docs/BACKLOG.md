@@ -304,6 +304,9 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O4-9"></a>
 - [~] O4.9 · Command the named formation in contact. FLEET_INSTRUCTIONS §10, COMBAT §20, DAT §14.47, DESIGN_SYSTEM_APP §14.68 and MANUAL_PLAN §10.47.
 
+<a id="O4-10"></a>
+- [~] O4.10 · Keep the captain’s target and keyboard focus during command changes. COMBAT §21, DAT §14.48, DESIGN_SYSTEM_APP §14.69 and MANUAL_PLAN §10.48.
+
 ## P0 — Préproduction
 
 ### P0.1 Design canon

@@ -581,3 +581,7 @@ Tell the reader how the site and machinery shots move the sound and which audio 
 ## 10.47. Fighting as a formation
 
 Explain how to commit the named fighting members together, why one blocked ship can hold the attack, when nearby formation members defend a friendly vessel, and how to ask the mobile ships to break away while their individual timers run.
+
+## 10.48. Command changes
+
+Explain that a lost building selection needs a new choice and that a vessel held in support does not fire. Keep dismissal of settings independent from changing the tactical order.
