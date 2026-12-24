@@ -228,3 +228,9 @@ the paid flight or permanent personal archive is implied. A changing
 leader distance does not constitute a name change. Tab and Shift+Tab
 visit the receipt controls. Escape from unsigned review returns
 keyboard focus to the editor. A second Escape closes the desk.
+
+## 9. Fleet-scale expeditions
+
+Owner direction of 24 December 2026. Expeditions consist of individual units, organized, commanded and dispatched as fleets. A single probe is a valid fleet. Individual crew, supplies, inventory, damage and location remain real. The current ship roster, carrier followers, attack array and per-ship programme of §§1–8 are distinct from a persistent selectable formation. Expose all ongoing engagements to the captain under COMBAT §13.
+
+Design choices to evaluate separately. Give an independent single hull the ordinary one-member route. Name and review groups, elect a leader, establish explicit joins, splits and succession, keep an agreed course at the slowest effective member's speed, check every range and reserve and refuse a partial launch. Make speed, time, fuel and shortages readable before the order. Include gate capacity, dispersion, legal landing, resupply, existing programme conflicts and separation at combat. Do not teleport members to a rendezvous or share protected cargo. Preserve already-paid movements when the leader is lost. Count firing authority per camp at an engagement, never per player-created formation. Arriving in several groups cannot buy more activations against the same target.

@@ -262,6 +262,9 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O4-3"></a>
 - [~] O4.3 · Fleet firing rotation, targeted damage and crew tactics. COMBAT §12, GEAR_CATALOG §6, OVERHAUL §O4.3, SCHEMA §089, DAT §14.34, DESIGN_SYSTEM_APP §14.58 and MANUAL_PLAN §10.35. Include the development study, simultaneous server resolution, fitting, orders, private playback, persistence and play evidence.
 
+<a id="O4-4"></a>
+- [~] O4.4 · Live operations watch. COMBAT §13, OVERHAUL §O4.4, DESIGN_SYSTEM_APP §14.59, DAT §14.35 and MANUAL_PLAN §10.36. Include all current space engagements, raids and ground screens involving the commander.
+
 ## P0 — Préproduction
 
 ### P0.1 Design canon

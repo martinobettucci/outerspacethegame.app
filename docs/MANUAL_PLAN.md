@@ -533,3 +533,7 @@ Explain game durations and their real equivalents with a worked example derived 
 ### 10.35. Fleet tactics
 
 Revise both manuals with every live change. Explain that a camp fires through one eligible vessel each round, how turns rotate, why simultaneous kills remain possible, how to check the next actor and why a missed command does not move to a later turn. Tie each action to the named post, fitting and paid input. Distinguish targeting a cargo hull from risking a breach of its hold. Describe cooldown, the limits of protection, the handling of spare split fire and why an instrument cannot reveal more than current detection. Keep numbers in the shared rules. Include a short convoy example and recovery after losing the connection.
+
+### 10.36. Following the battle
+
+Show where to find all ongoing engagements and how to switch among them, keep an eye on an unattended flight, distinguish a live defense from an after-action report and resume ordinary fleet controls. Explain the scope of ground and orbital weapons, which objectives the current screen protects, and the independence of installed guest commands.

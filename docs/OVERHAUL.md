@@ -750,3 +750,7 @@ Use COMBAT §11 to compare the owner's fleet engagement proposal with the actual
 ### O4.3. Accepted fleet command
 
 On 24 December the owner approved the tactical action proposal with simultaneous opposing volleys and one firing hull per camp per round. Keep per-vessel doctrine, live orders and alternate objectives. Crew occupations matter. Add ship and subsystem choices including propulsion, armament, instruments and the hold, protection and interception, split fire, paid repairs in flight and new real fittings. See COMBAT §12 for decisions and tuning. Keep the two formation displays, the live miniature scene, causal playback and contact secrecy. Compare the study to actual development careers operated with keyboard and mouse.
+
+### O4.4. Watching multiple fights
+
+The owner requests watching all of their simultaneous battles, including a fleet against planet-based defenders. Extend the tactical field of O4.3 with a compact private switcher, a ground reading and keyboard access. Include out-of-view timers and direct return to the selected formation. The server continues independently of which screen is displayed. The fleet command requirement is recorded separately in FLEET_INSTRUCTIONS §9.
