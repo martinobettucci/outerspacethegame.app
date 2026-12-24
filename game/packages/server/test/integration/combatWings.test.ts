@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O4-11 | docs/COMBAT.md §22 | docs/ANIMATION.md §10 | docs/ASSET_PIPELINE.md §10.5 | docs/DESIGN_SYSTEM_APP.md §14.71 | docs/DAT.md §14.50 | docs/MANUAL_PLAN.md §10.50 */
 /** @verifies docs/BACKLOG.md#O4-10 | docs/COMBAT.md §21 | docs/DAT.md §14.48 | docs/DESIGN_SYSTEM_APP.md §14.69 | docs/MANUAL_PLAN.md §10.48 */
 /** @verifies docs/BACKLOG.md#O4-9 | docs/FLEET_INSTRUCTIONS.md §10 | docs/COMBAT.md §20 | docs/DAT.md §14.47 | docs/DESIGN_SYSTEM_APP.md §14.68 | docs/MANUAL_PLAN.md §10.47 */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -146,6 +147,9 @@ describe('O4.9 · formation combat authority', () => {
       b = await s.ship(us, 'Sabre'),
       cargo = await s.ship(us, 'Port', { category: 'cargo' });
     const group = await wing([a, b, cargo]);
+    const target=(await picture()).targets.find(t=>t.id===bodyId)!
+    expect(target.appearance).toEqual({climate:'temperate',size:'m',artificial:false})
+    expect((await picture(them)).targets.some(t=>t.id===bodyId)).toBe(false)
     const raid = (shipIds: string[]) => s.order(us, { action: 'raid', bodyId, shipIds, group });
     await expect(raid([a, b])).rejects.toBeTruthy();
     await expect(raid([a])).rejects.toBeTruthy();

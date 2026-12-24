@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O4-11 | docs/COMBAT.md §22 | docs/ANIMATION.md §10 | docs/ASSET_PIPELINE.md §10.5 | docs/DESIGN_SYSTEM_APP.md §14.71 | docs/DAT.md §14.50 | docs/MANUAL_PLAN.md §10.50 */
 /** @verifies docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @verifies docs/BACKLOG.md#O4 | docs/COMBAT.md §2/§3/§4/§7/§8 | docs/OVERHAUL.md §O1 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6/§14 | docs/MANUAL_PLAN.md §6 */
 /** @verifies docs/BACKLOG.md#O4 | docs/COMBAT.md §2/§3/§4/§8 | docs/DESIGN_SYSTEM_APP.md §5/§14 | docs/MANUAL_PLAN.md §6 */
@@ -23,7 +24,7 @@ import {
   appearanceKey,
   exchangeFrame,
   inspectUnit,
-  liveEncounter,
+  liveEncounter,orbitalEncounter,
   replayEncounter,
 } from './encounter';
 import { assembleActor } from './encounterActors';
@@ -292,3 +293,16 @@ describe('Encounter imagery and report disclosure', () => {
     expect(format.physical(2, 60) + format.pulse(600)).not.toMatch(/×|speed/i);
   });
 });
+
+it('refuses to stage the previous ship, its hit or a different planet when the hovered site changes',()=>{
+ const world={id:'w',name:'Ornev',ownerName:'Host',x:10,y:2,appearance:{climate:'cold',size:'m' as const,artificial:false},raidLock:null,occupyLock:null}
+ const local={...ship,bodyId:'w',status:'hovering' as const}
+ const view=orbitalEncounter(local,world)
+ expect(view.right?.name).toBe('Ornev')
+ expect(view.right?.figure.kind).toBe('planet')
+ expect(view.flash).toBeUndefined()
+ expect(orbitalEncounter({...local,status:'idle'},world).right).toBeUndefined()
+ expect(orbitalEncounter({...local,bodyId:'another'},world).right).toBeUndefined()
+ expect(orbitalEncounter(local).right).toBeUndefined()
+ expect(appearanceKey(view)).not.toBe(appearanceKey(liveEncounter(local,visitor,report)))
+})

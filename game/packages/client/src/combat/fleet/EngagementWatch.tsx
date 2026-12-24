@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-11 | docs/COMBAT.md §22 | docs/ANIMATION.md §10 | docs/ASSET_PIPELINE.md §10.5 | docs/DESIGN_SYSTEM_APP.md §14.71 | docs/DAT.md §14.50 | docs/MANUAL_PLAN.md §10.50 */
 /** @spec docs/BACKLOG.md#O4-9 | docs/FLEET_INSTRUCTIONS.md §10 | docs/COMBAT.md §20 | docs/DAT.md §14.47 | docs/DESIGN_SYSTEM_APP.md §14.68 | docs/MANUAL_PLAN.md §10.47 */
 /** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
 /** @spec docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
@@ -5,6 +6,7 @@
 /** @spec docs/BACKLOG.md#O4-3 | docs/BACKLOG.md#O4-4 | docs/COMBAT.md §§12–13 | docs/SCHEMA.md §089 | docs/DAT.md §§14.34–14.35 | docs/DESIGN_SYSTEM_APP.md §§14.58–14.59 | docs/MANUAL_PLAN.md §§10.35–10.36 */
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import {
+  Globe2,
   Crosshair,
   ScanLine,
   Shield,
@@ -230,7 +232,7 @@ function Theater({
                 }}
               >
                 <span className="fw-icon">
-                  {image ? <img alt="" src={image} /> : <ShieldAlert size={27} />}
+                  {image ? <img alt="" src={image} /> : h.figure?.kind==='planet'?<Globe2 size={27} aria-hidden/>:<ShieldAlert size={27} />}
                   <b>{h.tag}</b>
                 </span>
                 <span className="fw-meta">
@@ -246,7 +248,10 @@ function Theater({
                       {num(h.hp, fr)} / {h.max}
                     </span>
                   ) : (
-                    <small>{t('Hull status unknown', 'État inconnu')}</small>
+                    <small>{h.figure?.kind==='planet'
+                      ? (h.figure.site.artificial?t('Orbital habitat','Habitat orbital'):t('Planetary site','Site planétaire'))
+                      : h.figure?.kind==='screen'||h.figure?.kind==='structure'?t('Site status unknown','État du site inconnu')
+                      : t('Hull status unknown', 'État inconnu')}</small>
                   )}
                 </span>
               </button>
@@ -392,8 +397,8 @@ function Theater({
           <span>
             {ground
               ? t(
-                  'The garrison screens the site. Use the defense stations to review orders.',
-                  'La garnison couvre le site. Consultez les ordres dans les postes de défense.',
+                  'Surface combat. The fleets and local defenses follow their orders.',
+                  'Combat en surface. Les flottes et les défenses locales suivent leurs consignes.',
                 )
               : battle.ready
                 ? t('Select the firing ship for this turn.', 'Sélectionnez le tireur de ce tour.')

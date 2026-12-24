@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-11 | docs/COMBAT.md §22 | docs/ANIMATION.md §10 | docs/ASSET_PIPELINE.md §10.5 | docs/DESIGN_SYSTEM_APP.md §14.71 | docs/DAT.md §14.50 | docs/MANUAL_PLAN.md §10.50 */
 /** @spec docs/BACKLOG.md#O4-9 | docs/FLEET_INSTRUCTIONS.md §10 | docs/COMBAT.md §20 | docs/DAT.md §14.47 | docs/DESIGN_SYSTEM_APP.md §14.68 | docs/MANUAL_PLAN.md §10.47 */
 /** @spec docs/BACKLOG.md#O4-3 | docs/BACKLOG.md#O4-4 | docs/COMBAT.md §§12–13 | docs/SCHEMA.md §089 | docs/DAT.md §§14.34–14.35 | docs/DESIGN_SYSTEM_APP.md §§14.58–14.59 | docs/MANUAL_PLAN.md §§10.35–10.36 */
 .def .def-salvo-detail {
@@ -169,7 +170,8 @@
   gap: 5px;
   min-height: 83px;
   max-height: 155px;
-  flex: auto;
+  /* Scroll the bank instead of shrinking an individual card below its text. */
+  flex: 1 0 auto;
   background: linear-gradient(135deg, #10242eac, #080f14);
   border-radius: 4px;
   border: 1px solid #405460;
@@ -192,6 +194,8 @@
   filter: brightness(1.19);
 }
 .fw-meta {
+  overflow-wrap: anywhere;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: stretch;
@@ -436,7 +440,7 @@
     grid-template-columns: 175px minmax(0, 1fr) 175px;
   }
   .fw-hull {
-    grid-template-columns: 32% auto;
+    grid-template-columns: 32% minmax(0,1fr);
     padding: 5px 6px;
     max-height: 165px;
   }

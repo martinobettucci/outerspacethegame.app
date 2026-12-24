@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-11 | docs/COMBAT.md §22 | docs/ANIMATION.md §10 | docs/ASSET_PIPELINE.md §10.5 | docs/DESIGN_SYSTEM_APP.md §14.71 | docs/DAT.md §14.50 | docs/MANUAL_PLAN.md §10.50 */
 /** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
 import { motionSignal } from '../access/motionSignal';
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
@@ -15,26 +16,27 @@ import { Picture } from '../scenes/three/picture';
 import { PlanCamera } from '../scenes/three/orbit';
 import { appearanceKey, exchangeFrame, BURST_END, IMPACT_AT, type Encounter } from './encounter';
 import { assembleActor, starlight } from './encounterActors';
+import {cloudCover,type OrbitalWeather} from './planetSight'
 import { batteryPath } from './encounterFire';
 
-function sceneObjects(description: Encounter) {
+function sceneObjects(description: Encounter,weather:OrbitalWeather) {
   const root = new T.Group();
-  const left = assembleActor(description.left,-1,!!description.right);
+  const left = assembleActor(description.left,-1,!!description.right,weather);
   root.add(left.stand);
-  const right = description.right ? assembleActor(description.right,1,true) : undefined;
+  const right = description.right ? assembleActor(description.right,1,true,weather) : undefined;
   if (right) root.add(right.stand);
   const forward = right && batteryPath(left.muzzle,right.bow,alloy.blue,923);
   const reverse = right && batteryPath(right.muzzle,left.bow,alloy.amber,596);
   if (forward && reverse) root.add(forward.root,reverse.root);
 
-  function pose(clock:number, age:number, still:boolean, flash:Encounter['flash']) {
+  function pose(clock:number, age:number, still:boolean, flash:Encounter['flash'],camera:T.Camera,height:number) {
     const frame = exchangeFrame(age);
     const outgoing = (flash?.damage ?? 0)>0;
     const incoming = (flash?.counter ?? 0)>0;
     const leftLost = !!flash?.leftLost;
     const rightLost = !!flash?.rightLost;
-    left.pose(clock,outgoing?frame.recoil:0,incoming?frame.blast:0,leftLost&&frame.after>.17,still);
-    right?.pose(clock,incoming?frame.recoil:0,outgoing?frame.blast:0,rightLost&&frame.after>.17,still);
+    left.pose(clock,outgoing?frame.recoil:0,incoming?frame.blast:0,leftLost&&frame.after>.17,still,camera,height);
+    right?.pose(clock,incoming?frame.recoil:0,outgoing?frame.blast:0,rightLost&&frame.after>.17,still,camera,height);
     forward?.update(frame,outgoing,rightLost);
     reverse?.update(frame,incoming,leftLost);
   }
@@ -78,12 +80,13 @@ export function createEncounterStage(
   let paused=reduced.matches;
   motionChanged(paused);
   const picture=new Picture(renderer,{exposure:1.04,bloom:.39,samples:2},paint);
+  const cover=cloudCover(paint);
   const surfaces=new SurfaceLibrary(scene,paint);
   surfaces.ready.catch(paint);
   function paint() {
     if (!active||dead||!cluster||!info||document.hidden||!canvas.clientWidth) return;
     try {
-      cluster.pose(clock,age,reduced.matches&&paused,info.flash);
+      cluster.pose(clock,age,reduced.matches&&paused,info.flash,rig.camera,canvas.height);
       backdrop.rotation.y=clock*.005;
       // Only shown actors may be heard. Replays use their own one-shot
       // effects, with no live cue, hidden engine detail or new alert.
@@ -124,7 +127,7 @@ export function createEncounterStage(
     if (!replaced && !received) return;
     if (replaced) {
       if (cluster) disposeTree(cluster.root);
-      cluster=sceneObjects(next);
+      cluster=sceneObjects(next,cover);
       signature=key;
       surfaces.finish(cluster.root);
       scene.add(cluster.root);
@@ -201,6 +204,7 @@ export function createEncounterStage(
     document.removeEventListener('visibilitychange',refresh);
     canvas.removeEventListener('webglcontextlost',abort);
     disposeTree(scene);
+    cover.dispose();
     surfaces.dispose();
     picture.dispose();
     releaseCanvas();

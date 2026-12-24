@@ -8830,3 +8830,8 @@ L’existant tranche simultanément chaque minute de jeu, y compris hors connexi
 ### 2026-12-24 · O6.36 et O2.24 · Traverser un anneau après la perte du monde distant
 
 - Isoler la condition initiale de l’étoile vieillissante pour cette seule preuve. Un monde vierge ordinaire naît au-delà du souffle de son propre soleil. La variante de développement vérifie la vraie perte du site sur une carrière payée. Séparer le contrôle technique qui dispose de moyens de préparation et le parcours au clavier et à la souris.
+
+### 2026-12-24 · O4.11 · Un tir en orbite
+
+- Montrer le site survolé dans le viseur et la bataille. Partager avec la carte l’identité géographique déjà connue. Respecter les mondes artificiels et les rapports masqués. La vue conserve la rotation, l’inclinaison, le zoom et la pause. La colonne de droite peut défiler en petit format. Corriger la confusion entre planète et état de coque. Player Codex mis à jour.
+- Développement, avant le dernier ajustement de hauteur. Typage, 2 032 tests partagés, 3 335 serveur, 7 285 client, 74 de configuration et construction réussis. Intégration ciblée 35/35. Parcours au clavier et à la souris sur Ornev avec trois chasseurs en défense à 1 440 × 900 et en repli sans WebGL à 1 152 × 720, réussis. À 1 152 × 720 en 3D le contrôle de lisibilité signalait 3,6 px perdus. Après correction, nouvelle carrière, parcours complet de la sélection, du viseur et des commandes caméra jusqu’au raid et ses quatre fiches de défense, réussi. Le site ne révèle aucune position de batterie. Le parcours global du jeu reste ouvert.

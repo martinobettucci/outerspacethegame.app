@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-11 | docs/COMBAT.md §22 | docs/ANIMATION.md §10 | docs/ASSET_PIPELINE.md §10.5 | docs/DESIGN_SYSTEM_APP.md §14.71 | docs/DAT.md §14.50 | docs/MANUAL_PLAN.md §10.50 */
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O4 | docs/ANIMATION.md §1–§4 | docs/ASSET_PIPELINE.md §10.6 | docs/DESIGN_SYSTEM_APP.md §14.14 | docs/OVERHAUL.md §O6.9 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §2/§3/§4/§7/§8 | docs/OVERHAUL.md §O1 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6/§14 | docs/MANUAL_PLAN.md §6 */
 import * as T from 'three';
@@ -5,6 +6,7 @@ import { Atelier, halo, paint as alloy, randomFrom, TAU, type XYZ } from '../sce
 import { buildVessel } from '../scenes/three/vessels';
 import { buildUnit } from '../scenes/three/colonyModels';
 import { plumeClock } from '../scenes/three/exhaust';
+import {planetSight,type OrbitalWeather} from './planetSight'
 import type { Actor } from './encounter';
 
 /** Small raised service platform. Status strips mark the actual unit
@@ -83,11 +85,12 @@ function bounds(model: T.Group) {
   return { size:box.getSize(new T.Vector3()), center:box.getCenter(new T.Vector3()), bottom:box.min.y };
 }
 
-export function assembleActor(actor: Actor, side: -1|1, pair: boolean) {
+export function assembleActor(actor: Actor, side: -1|1, pair: boolean,weather?:OrbitalWeather) {
   const f=actor.figure;
   const flying=f.kind==='ship';
   const unit=f.kind==='unit';
   const signal=side===-1?alloy.blue:alloy.amber;
+  if(f.kind==='planet')return planetSight(f.site,side,bearingRing(1.7,signal),weather)
   const online=unit && (f.status==='installed'||f.status==='returning') && f.powered;
   const moving=unit && (f.status==='installing'||f.status==='returning');
   const inactive=unit && (f.status==='impounded' || (f.status==='installed'&&!f.powered));
@@ -153,7 +156,7 @@ export function assembleActor(actor: Actor, side: -1|1, pair: boolean) {
       ground.rotation.y=moving?t*.22:0;
     }
   }
-  return { stand, muzzle, bow, center:surface, pose };
+  return { planet:false,stand, muzzle, bow, center:surface, pose };
 }
 
 export function starlight() {

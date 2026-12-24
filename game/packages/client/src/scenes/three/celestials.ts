@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-11 | docs/COMBAT.md §22 | docs/ANIMATION.md §10 | docs/ASSET_PIPELINE.md §10.5 | docs/DESIGN_SYSTEM_APP.md §14.71 | docs/DAT.md §14.50 | docs/MANUAL_PLAN.md §10.50 */
 /** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
 import {makePoisonSky} from './poisonSky'
 /** @spec docs/BACKLOG.md#O2-19 | docs/FLIGHT.md §17 | docs/GAME_BOOK.md §21/§22 | docs/ANIMATION.md §2 | docs/DESIGN_SYSTEM_APP.md §14.34 | docs/DAT.md §14.16 | docs/MANUAL_PLAN.md §10.13 */
@@ -27,7 +28,10 @@ void main(){
   gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
 }`;
 
-export function cartographicRadius(b: GalaxyBody) {
+type CelestialBody=Pick<GalaxyBody,'bodyType'|'id'|'size'|'climate'|'x'|'y'|'starClass'|'starFuelType'|'artificial'|'annihilated'|'flaring'>
+ & {owned?:boolean;ownerId?:string|null;settled?:boolean}
+
+export function cartographicRadius(b: CelestialBody) {
   if (b.bodyType === 'black_hole') return 17.5;
   if (b.bodyType === 'star') return b.starClass === 's' ? 13.4 : b.starClass === 'l' ? 19 : 16;
   return b.size === 's' ? 6.1 : b.size === 'm' ? 8.1 : 10.4;
@@ -49,8 +53,8 @@ export function nearestSun(b: GalaxyBody, suns: GalaxyBody[]) {
 /** All surface normals, the eye and the light source share the same rotating
  * frame. The direction is tied to the nearest visible star. The simulated
  * climate stays server-owned, even while the planet is in shadow. */
-export function celestial(
-  b: GalaxyBody,
+export function celestial<B extends CelestialBody>(
+  b: B,
   sun?: GalaxyBody,
   weather?: { map: T.Texture; loaded: { value: boolean } },
 ) {
@@ -58,12 +62,13 @@ export function celestial(
   root.position.set(b.x, 0, b.y);
   root.name = b.id;
   const radius = cartographicRadius(b);
+  const settled=b.settled??(!!b.ownerId||!!b.owned)
   if(b.artificial&&!b.annihilated){
    const structure=orbitalPlatform(seedOf(b.id))
    structure.root.scale.setScalar(radius/4.44)
    root.add(structure.root)
    return {root,radius,tick(_camera:T.Camera,t:number,_scale:number){
-     structure.tick(t,b.ownerId ? .72:0,0,t===0)
+     structure.tick(t,settled ? .72:0,0,t===0)
    }}
   }
   const seed = seedOf(b.bodyType + '@' + b.x + ',' + b.y) / 4294967296;
@@ -99,7 +104,7 @@ export function celestial(
     flare: { value: b.flaring ? 1 : 0 },
     tint: { value: new T.Color(color) },
     climate: { value: climate },
-    settled: { value: !!b.ownerId || b.owned },
+    settled: { value: settled },
     lightDir: { value: lightDir },
     eyeDir: { value: eyeDir },
   };

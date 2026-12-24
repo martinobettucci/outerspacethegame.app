@@ -1,7 +1,8 @@
+/** @spec docs/BACKLOG.md#O4-11 | docs/COMBAT.md §22 | docs/ANIMATION.md §10 | docs/ASSET_PIPELINE.md §10.5 | docs/DESIGN_SYSTEM_APP.md §14.71 | docs/DAT.md §14.50 | docs/MANUAL_PLAN.md §10.50 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §2/§3/§4/§7/§8 | docs/OVERHAUL.md §O1 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6/§14 | docs/MANUAL_PLAN.md §6 */
 import {
-  combatDistance, type CombatHit, type CombatReport, type CombatShip,
+  combatDistance, type OrbitalSite,type RaidWorld,type CombatHit, type CombatReport, type CombatShip,
   type CombatSilhouette, type GroundVehicle, type ShipContact, type UnitKey, type UnitState,
 } from '@atg/shared';
 import type { HullAppearance } from '../scenes/three/vessels';
@@ -10,6 +11,7 @@ import { format as englishFormat } from './copy';
 type Figure =
   | { kind: 'ship'; model: HullAppearance }
   | { kind: 'unit'; key: UnitKey; level: number; status: UnitState | 'preview'; powered: boolean }
+  | { kind: 'planet'; site: OrbitalSite }
   | { kind: 'screen' | 'structure' };
 
 export interface Actor { name: string; figure: Figure }
@@ -29,6 +31,20 @@ export interface Encounter {
   flash?: Flash;
   distance?: number;
   historical?: boolean;
+}
+
+/** Limit the scene to public visual traits. A named raid target can
+ * also carry an owner, locks and building intel, none of which belong here. */
+export function surfaceFigure(world?:RaidWorld):Figure{
+ if(!world?.appearance)return {kind:'screen'}
+ const {id,x,y}=world,{climate,size,artificial}=world.appearance
+ return {kind:'planet',site:{id,x,y,climate,size,artificial}}
+}
+
+export function orbitalEncounter(ship:CombatShip,world?:RaidWorld):Encounter{
+ const left=vessel(ship)
+ if(!world||ship.status!=='hovering'||ship.bodyId!==world.id)return {left}
+ return {left,right:{name:world.name,figure:surfaceFigure(world)}}
 }
 
 function vessel(ship: CombatShip | ShipContact): Actor {

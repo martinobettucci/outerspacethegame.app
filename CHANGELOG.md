@@ -2,6 +2,8 @@
 
 ## [Non publié]
 
+- **Viseur orbital** — Le viseur du raid montre la planète survolée avec les mêmes reliefs, nuages et couleurs que sur la carte. La vue du combat garde la planète dans le cadre même face à une flotte nombreuse. Revenir aux contacts rappelle la cible navale. La commande reste disponible sans accélération graphique.
+
 - **Navigation** · Commander une formation depuis la carte ouvre la flotte sélectionnée. Pour donner un ordre individuel, détachez d’abord la coque. Les programmes de navette restent séparés des expéditions. Les cadrans français emploient désormais les bons termes pour le carburant, les réserves et les points de vie.
 
 - **Défense** · Les formations nommées peuvent engager leurs tireurs ensemble et replier les coques mobiles dans un duel. Le groupe local et le repli individuel restent disponibles. La liste distingue les soutiens, les coques immobilisées et celles déjà en repli. La disparition d’un bâtiment ciblé interdit le tir jusqu’à un nouveau choix. Échap ferme les réglages avant le pupitre d’expédition.

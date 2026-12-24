@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-11 | docs/COMBAT.md §22 | docs/ANIMATION.md §10 | docs/ASSET_PIPELINE.md §10.5 | docs/DESIGN_SYSTEM_APP.md §14.71 | docs/DAT.md §14.50 | docs/MANUAL_PLAN.md §10.50 */
 /** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
 /** @spec docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
 /** @spec docs/BACKLOG.md#O2-33 | docs/FLIGHT.md §25 | docs/COMBAT.md §§14–15 | docs/SCHEMA.md §092 | docs/DAT.md §14.38 | docs/DESIGN_SYSTEM_APP.md §14.62 | docs/MANUAL_PLAN.md §10.39 */
@@ -7,6 +8,7 @@ import * as T from 'three';
 import type { Actor } from '../encounter';
 import { assembleActor, starlight } from '../encounterActors';
 import { lights, disposeTree, seedOf } from '../../scenes/three/atelier';
+import {cloudCover} from '../planetSight';
 import { SurfaceLibrary } from '../../scenes/three/surfaces';
 import { Picture } from '../../scenes/three/picture';
 import { PlanCamera } from '../../scenes/three/orbit';
@@ -112,6 +114,7 @@ export function fleetStage(
   };
   let receiptAt = 0;
   const picture = new Picture(renderer, { exposure: 1.04, bloom: 0.32, samples: 2 }, dirty);
+  const cover=cloudCover(dirty);
   const surfaces = new SurfaceLibrary(scene, dirty);
   surfaces.ready.catch(dirty);
   const actors = new Map<
@@ -143,23 +146,23 @@ export function fleetStage(
       const hidden = frame.gone.includes(id);
       const lost =
         frame.lost.includes(id) && (!pending || !frame.shots.some((s) => s.to === id && s.lethal));
-      p.model.stand.visible = !hidden && !lost;
+      p.model.stand.visible = p.model.planet || (!hidden && !lost);
       position.copy(base);
-      if (!frame.still) position.y += Math.sin(clock * 0.94 + base.z + base.x * 0.45) * 0.067;
+      if (!frame.still&&!p.model.planet) position.y += Math.sin(clock * 0.94 + base.z + base.x * 0.45) * 0.067;
       const strike = from?.to ?? (id === frame.focus ? frame.target : null);
       const aim = strike ? actors.get(strike)?.anchor : undefined;
       const angle = aim ? Math.atan2((aim.z - base.z) * p.side, Math.abs(aim.x - base.x)) : 0;
-      p.model.stand.rotation.y = angle - 0.395;
+      p.model.stand.rotation.y = p.model.planet?0:angle - 0.395;
       if (id === frame.focus && !hidden && !lost) {
         cursor.visible = true;
         cursor.position.set(position.x - 0.5, position.y + 1.4, position.z + 1);
       }
       const impact = to ? Math.max(0, 1 - (time(to) - SALVO_IMPACT) / 0.26) : 0;
       const recoil = from ? Math.max(0, 1 - time(from) / 0.22) : 0;
-      p.model.pose(clock + base.z, frame.still ? 0 : recoil, frame.still ? 0 : impact, lost, frame.still);
+      p.model.pose(clock + base.z, frame.still ? 0 : recoil, frame.still ? 0 : impact, lost, frame.still,rig.camera,canvas.height);
       const point = rig.project(position.x, position.z, position.y);
       mark(id, point.x, point.y, !lost && !hidden);
-      if (lost && !p.ash) {
+      if (lost && !p.model.planet && !p.ash) {
         p.ash = createHullCinders(seedOf(id));
         p.ash.group.position.copy(base);
         scene.add(p.ash.group);
@@ -257,6 +260,7 @@ export function fleetStage(
     for (const pulse of pulses) pulse.dispose();
     for (const p of actors.values()) p.ash?.dispose();
     disposeTree(scene);
+    cover.dispose();
     surfaces.dispose();
     picture.dispose();
     release();
@@ -269,7 +273,7 @@ export function fleetStage(
         const ship = assembleActor(
           { name: id, figure: figure ?? { kind: 'ship', model: model! } },
           wing,
-          true,
+          true,cover,
         );
         const point = anchor(i, bank.length, wing);
         if (parade) {

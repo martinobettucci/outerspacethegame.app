@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-11 | docs/COMBAT.md §22 | docs/ANIMATION.md §10 | docs/ASSET_PIPELINE.md §10.5 | docs/DESIGN_SYSTEM_APP.md §14.71 | docs/DAT.md §14.50 | docs/MANUAL_PLAN.md §10.50 */
 /** @spec docs/BACKLOG.md#O4-3 | docs/BACKLOG.md#O4-4 | docs/COMBAT.md §§12–13 | docs/SCHEMA.md §089 | docs/DAT.md §§14.34–14.35 | docs/DESIGN_SYSTEM_APP.md §§14.58–14.59 | docs/MANUAL_PLAN.md §§10.35–10.36 */
 import {
   unitStats,
@@ -8,7 +9,7 @@ import {
   type CombatReport,
   type CombatSilhouette,
 } from '@atg/shared';
-import { replayEncounter } from '../encounter';
+import { replayEncounter,surfaceFigure } from '../encounter';
 import type { ScopeActor } from './FleetScope';
 import type { StageShot } from './fleetStage';
 import type { english } from '../copy';
@@ -79,16 +80,18 @@ export function rosters(battle: CombatWatch, board: CombatBoard, labels: Text, f
         : fr
           ? 'Défense au sol'
           : 'Surface defense',
-      figure: { kind: 'screen' },
+      figure: surfaceFigure(info),
     });
   }
   return { own, opposing };
 }
 
 export function shownRows(all: Entry[], selected: string | null) {
-  const index = all.findIndex((u) => selected === u.id);
-  if (index < 5) return all.slice(0, 5);
-  return [...all.slice(0, 4), all[index]!];
+  if(all.length<=5)return all.slice()
+  // Keep the planet and any ship the captain chose in the visible five.
+  const priority=all.filter(u=>u.id==='surface'||u.id===selected)
+  const rest=all.filter(u=>!priority.includes(u)).slice(0,5-priority.length)
+  return all.filter(u=>priority.includes(u)||rest.includes(u))
 }
 
 /** Give unnamed silhouettes a local, non-addressable token for this exact

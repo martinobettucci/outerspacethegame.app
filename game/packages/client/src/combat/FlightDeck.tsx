@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-11 | docs/COMBAT.md §22 | docs/ANIMATION.md §10 | docs/ASSET_PIPELINE.md §10.5 | docs/DESIGN_SYSTEM_APP.md §14.71 | docs/DAT.md §14.50 | docs/MANUAL_PLAN.md §10.50 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
 import {hullSound} from '../audio/locations'
@@ -13,7 +14,7 @@ import { useAppState } from '../state';
 import { useCombatText } from './copy';
 
 import { EncounterStage } from './EncounterStage';
-import { liveEncounter } from './encounter';
+import { liveEncounter,orbitalEncounter } from './encounter';
 import { Deadline, HullArt, Inactive, Meter, Readout, State } from './Instruments';
 import { Refit } from './Refit';
 import { Scope } from './Scope';
@@ -97,13 +98,15 @@ export function ShipReadings({ ship }: { ship: CombatShip }) {
   </div>;
 }
 
-function FlightProfile({ board, ship, contacts, selected, select, controls }: {
+function FlightProfile({ board, ship, contacts, selected, select, controls,ground }: {
+  ground:boolean;
   board: CombatBoard; ship: CombatShip; contacts: ShipContact[]; selected?: ShipContact;
   select: (id: string) => void; controls: Controls;
 }) {
   const {copy, format, postures}=useCombatText();
   const [mode, setPanel] = useState<'encounter' | 'scope' | 'orders' | 'fit'>();
-  const panel = mode ?? (selected ? 'encounter' : 'scope');
+  const world = ground ? board.targets.find(p=>p.id===ship.bodyId) : undefined
+  const panel = mode ?? (selected||ground ? 'encounter' : 'scope');
   const { setView } = useAppState();
   const ShieldIcon = ship.protected ? Shield : ShieldAlert;
   return <section className="def-lane def-cockpit" aria-label={copy.selection}>
@@ -146,7 +149,7 @@ function FlightProfile({ board, ship, contacts, selected, select, controls }: {
         siege={board.worlds.some((w) => w.id === ship.bodyId && w.siege)} />
       : <>
         {panel === 'scope' ? <Scope ship={ship} contacts={contacts} selected={selected} select={select} />
-          : <EncounterStage shot={liveEncounter(ship,selected,board.latestSalvo,contacts)} />}
+          : <EncounterStage shot={ground?orbitalEncounter(ship,world):liveEncounter(ship,selected,board.latestSalvo,contacts)} />}
         <div className="def-head">
           <span className="def-pulse"><Radar size={16} aria-hidden />{format.hull(ship)}</span>
           <span className="def-mono">{ship.category === 'combat' ? postures[ship.posture]
@@ -199,7 +202,7 @@ export function FlightDeck({ board, shipId, controls }: {
   }
   return <div className="def-grid">
     <ShipRoster ships={board.ships} selected={ship} choose={choose} />
-    {ship ? <FlightProfile board={board} ship={ship} contacts={contacts}
+    {ship ? <FlightProfile key={ground?'orbit':'fleet'} ground={ground} board={board} ship={ship} contacts={contacts}
       selected={selected} select={select} controls={controls} />
       : <section className="def-lane def-cockpit"><State title={copy.chooseShip}>{copy.noFleet}</State></section>}
     <TargetPanel board={board} ship={ship} contacts={contacts} selected={selected}

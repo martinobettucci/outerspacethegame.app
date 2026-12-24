@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-11 | docs/COMBAT.md §22 | docs/ANIMATION.md §10 | docs/ASSET_PIPELINE.md §10.5 | docs/DESIGN_SYSTEM_APP.md §14.71 | docs/DAT.md §14.50 | docs/MANUAL_PLAN.md §10.50 */
 /** @spec docs/BACKLOG.md#O2-35 | docs/FLIGHT.md §27 | docs/FLEET_INSTRUCTIONS.md §11 | docs/DAT.md §14.49 | docs/DESIGN_SYSTEM_APP.md §14.70 | docs/MANUAL_PLAN.md §10.49 */
 /** @spec docs/BACKLOG.md#O4-10 | docs/COMBAT.md §21 | docs/DAT.md §14.48 | docs/DESIGN_SYSTEM_APP.md §14.69 | docs/MANUAL_PLAN.md §10.48 */
 /** @spec docs/BACKLOG.md#O4-9 | docs/FLEET_INSTRUCTIONS.md §10 | docs/COMBAT.md §20 | docs/DAT.md §14.47 | docs/DESIGN_SYSTEM_APP.md §14.68 | docs/MANUAL_PLAN.md §10.47 */
@@ -74,6 +75,12 @@ export function ExpeditionOrders() {
         {fr ? 'Expéditions, renforts et vengeance' : 'Expeditions, reinforcements and vengeance'}
       </summary>
       <div className="ls-codex-exact__body">
+        <h4>{fr ? 'Objectif en orbite' : 'Orbital target'}</h4>
+        <p>
+          {fr
+            ? 'Dans Défense, choisissez Surface pendant le survol. Le nom sous le globe indique le monde visé. Revenez à Vaisseaux pour retrouver le contact précédent. Le relief et les nuages donnent un repère visuel. Seuls les relevés des capteurs identifient les bâtiments. Une rediffusion peut conserver un symbole générique pour protéger les positions inconnues.'
+            : 'In Defense, select Surface while hovering. The caption beneath the globe identifies the target world. Switch back to Ships to restore the previous contact. Terrain and clouds are visual landmarks. Only sensor readings identify buildings. Replays can retain a generic symbol for undisclosed positions.'}
+        </p>
         <h4>{fr ? 'Préparer un départ' : 'Prepare a departure'}</h4>
         <p>
           {fr

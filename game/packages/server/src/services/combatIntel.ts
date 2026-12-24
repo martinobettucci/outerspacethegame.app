@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-11 | docs/COMBAT.md §22 | docs/ANIMATION.md §10 | docs/ASSET_PIPELINE.md §10.5 | docs/DESIGN_SYSTEM_APP.md §14.71 | docs/DAT.md §14.50 | docs/MANUAL_PLAN.md §10.50 */
 /** @spec docs/BACKLOG.md#O4-10 | docs/COMBAT.md §21 | docs/DAT.md §14.48 | docs/DESIGN_SYSTEM_APP.md §14.69 | docs/MANUAL_PLAN.md §10.48 */
 /** @spec docs/BACKLOG.md#O4-9 | docs/FLEET_INSTRUCTIONS.md §10 | docs/COMBAT.md §20 | docs/DAT.md §14.47 | docs/DESIGN_SYSTEM_APP.md §14.68 | docs/MANUAL_PLAN.md §10.47 */
 /** @spec docs/BACKLOG.md#O4-7 | docs/BACKLOG.md#O4-8 | docs/COMBAT.md §18 | docs/SCHEMA.md §094 | docs/DAT.md §14.41 | docs/DESIGN_SYSTEM_APP.md §14.64 | docs/MANUAL_PLAN.md §10.41 */
@@ -196,7 +197,9 @@ async function raidTargets(
   c: CombatReader, playerId: string, nowMs: number, scopes: Scope[],
 ): Promise<RaidWorld[]> {
   const { rows } = await c.query(
-    `SELECT b.id,b.owner_id,b.x,b.y,b.name,p.display_name FROM bodies b JOIN players p ON p.id=b.owner_id
+    `SELECT b.id,b.owner_id,b.x,b.y,b.name,p.display_name,b.climate,b.size,
+          b.config @> '{"artificial":true}' AS artificial
+       FROM bodies b JOIN players p ON p.id=b.owner_id
        WHERE b.owner_id<>$1 AND b.body_type='planet' AND EXISTS (
          SELECT 1 FROM ships s WHERE s.hover_body_id=b.id AND s.status='hovering'
             AND s.owner_id=$1 AND s.hull_category='combat') ORDER BY b.name,b.id`, [playerId],
@@ -209,6 +212,7 @@ async function raidTargets(
       : await groundRestriction(c, row.id, nowMs, false);
     const target: RaidWorld = {
       id: row.id, name: row.name, ownerName: row.display_name, x: row.x, y: row.y, raidLock,
+      appearance:{climate:row.climate,size:row.size,artificial:!!row.artificial},
       occupyLock: raidLock ?? await groundRestriction(c, row.id, nowMs, true),
     };
     if (contactTier(scopes, row) === 3) {
