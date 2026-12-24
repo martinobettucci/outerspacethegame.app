@@ -614,3 +614,22 @@ into first watch. Verify keyboard and mouse on a new account, in French,
 at compact size, without 3D and with the private carrier chapter available.
 Check no article content, hints, excerpt or history leaks restricted names.
 Measure changes to the initial payload and report remaining size warnings.
+
+The index is a separate module of titles, summaries and synonyms in both
+languages. The shell loads only the names it needs to open the manual. The
+overlay and the chapter bodies arrive in their own chunks when the manual is
+first opened. A test ties every index entry to its chapter, so neither can be
+added alone. Show the same chapter position on the SVG dial when the
+animated mechanical dial cannot acquire a WebGL context. A keyboard
+change must move the indicated section in either mode.
+
+### O6.23 · Development suites on a shared workstation
+
+A workstation can already serve something else on ports 8080 and 8081, and
+Chromium can live outside the two paths known to the configurations. The
+technical suite and the played suite read their API and client ports, and the
+browser binary, from the environment. Without these variables they behave as
+before. A port must be a whole number from 1024 to 65535 and the API and the
+client cannot share one. A browser path must exist. A bad value stops the run
+with the name of the variable instead of silently testing another service.
+Nothing here can select a database, a clock or a profile outside development.

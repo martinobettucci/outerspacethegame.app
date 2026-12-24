@@ -7720,6 +7720,31 @@ indicateurs. Distinguer les notices françaises et le corps anglais.
 Prévoir la navigation réelle sur compte neuf et sur porte-vaisseaux,
 les mouvements réduits et le repli sans WebGL.
 
+### 2026-12-24 · O1.36 · Décisions avant le code
+
+- L'index (titres, résumés, synonymes, en anglais et en français) vit dans
+  son propre module. Le texte des chapitres n'est chargé qu'à l'ouverture du
+  manuel. Chercher dans le corps des articles est écarté : cela obligerait à
+  tout charger et pourrait citer un passage réservé.
+- La liste des chapitres est aussi la liste des résultats. Une seconde liste
+  aurait donné deux façons d'ouvrir la même page.
+- Le filtrage des droits précède l'indexation. Le compteur, le cadran, les
+  touches précédent et suivant et l'historique ne reçoivent que les chapitres
+  permis.
+- Le cadran est dessiné en SVG, sans contexte 3D. Il indique la même chose
+  quand le relief est coupé.
+- La position de lecture reste en mémoire tant que le manuel est ouvert. Rien
+  n'est enregistré sur l'appareil.
+
+### 2026-12-24 · O6.23 · Un poste de travail partagé
+
+Le poste utilisé ce jour héberge un autre projet sur les ports 8080 et 8081.
+Arrêter ces services est exclu. Les deux configurations Playwright reçoivent
+donc leurs ports et leur navigateur par l'environnement, avec les valeurs
+actuelles par défaut. État de départ relevé sur 4139285 : types et
+compilation réussis, 8 897 tests unitaires (1 919 partagés, 1 782 serveur,
+5 196 client).
+
 ### 2026-12-24 · O1.36 · Revenir à la ligne du manuel
 
 - Après 4139285, les chapitres sont chargés à la demande. L’index français
@@ -7755,3 +7780,16 @@ les mouvements réduits et le repli sans WebGL.
   et compilation. Lot initial réduit de 2 795,65 à 2 679,33 ko,
   soit 881,93 ko après compression. Le seuil d’avertissement demeure
   dépassé. Manuel chargé à la demande, 153,91 ko avant compression.
+
+### 2026-12-24 · O1.36 et O6.23 · Raccord des deux postes
+
+Après récupération de 43c17d1, les deux contributions au journal sont
+conservées. Les seuls ajouts distants concernent les contrats du poste
+partagé et du manuel. La présente intégration contient déjà l’index,
+la sélection et l’historique dans le manuel. Pour donner la même position
+avec et sans relief, le repli SVG doit afficher la même aiguille que le
+cadran mécanique 3D. Ajouter le contrôle exhaustif de correspondance des
+chapitres et rejouer les essais sur ports distincts. La configuration
+décrite en O6.23 doit échouer avant toute ouverture d’un service en cas
+de valeur invalide. Les deux scripts d’essai doivent garder leurs ports
+actuels en l’absence de personnalisation.
