@@ -316,6 +316,9 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O6-36"></a>
 - [~] O6.36 · Travel after the loss of a foreign gate end. DAT §14.51, DESIGN_GUIDE §9.3, GAME_BOOK §§6/22/27 and O2.24.
 
+<a id="O4-12"></a>
+- [~] O4.12 · Distinguish orbital interception, anti-aircraft fire, bombardment and occupation at the point of command. COMBAT §23, DAT §14.52, DESIGN_SYSTEM_APP §14.72, MANUAL_PLAN §10.51.
+
 ## P0 — Préproduction
 
 ### P0.1 Design canon

@@ -1594,3 +1594,7 @@ Name the formation on the private chart instrument and show the number of ships 
 ## 14.71 — Orbital view
 
 Selecting Surface changes the encounter monitor to that world's name and visibly puts the correct planet in view. Leave a ship's ordinary scope, equipment and controls available. On return restore its ship target. In a live fight reserve an actor position for a known site. A degraded view still names the target and allows all legal orders.
+
+## 14.72 — Approach briefing
+
+Answer the three questions about a raid from the contact and order console. Explain when the ship can come under ground fire, what the current strike will shoot first and what ends it. Distinguish an optional duel from enemy air support, and occupying from bombarding. Show the risk of taking fire without the ability to withdraw from a surface action before commitment. Keep preparatory help compact and expandable with keyboard or mouse. Do not infer the existence or number of hidden guns from the presentation. Keep both supported languages consistent.

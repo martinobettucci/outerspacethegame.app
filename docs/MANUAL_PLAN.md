@@ -593,3 +593,7 @@ Explain the map shortcut, explicitly releasing one ship for a separate flight an
 ## 10.50. Reading the orbital view
 
 Clarify which planet is selected, how to return to the ship contact, what the model conveys and why the player cannot infer known or hidden batteries or building positions from it.
+
+## 10.51. Orbit, barrage and landing
+
+Show the sequence from flight to hover to a defensive opener or a deliberate raid, and the difference between clearing a screen, striking a specific building and occupying the site. Include a short worked example with one defending ship and a battery, legal target states and a last simultaneous shot. Link the explanation to actual controls in each language.
