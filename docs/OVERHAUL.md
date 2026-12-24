@@ -546,3 +546,15 @@ conversion event. Verify persistence of the tier on the original
 body, no incidental grant to the other, and the same floor back
 outside local range. Include the matched setup in both development
 clock checks and rerun full integration.
+
+### O6.22 · The planet rail
+
+An index, a help page or a new station may appear next to
+owned worlds on the bridge. Target the actual group of named
+planet buttons in the technical browser suite. Do not identify
+a world by discarding a list of translated names of other
+stations. Preserve the selected world ordinal, subsequent
+navigation, deadlines, inventory checks and requested result
+of each scenario. Run in an isolated development universe.
+Keep these instrumented fixtures separate from front-door
+keyboard and mouse trials.

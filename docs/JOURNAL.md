@@ -7431,3 +7431,14 @@ zoom controls (9.7 seconds). The film from the normal run has
 Sixteen register test files passed 596 checks. The combined
 workspace including the O2.23 watch passed type checks and build
 with 1,919 shared, 1,252 server and 3,822 client tests.
+
+### O6.22 · When the index comes before the planet
+
+The first automated AMM scenario opened World index while
+looking for the first planet. Its snapshot contained that
+dialog instead of the expected ground view. Forty-eight
+selectors across twenty-seven files relied on a negative
+station-name list. Stopped the affected run after observing
+the failure and a separate successful tanker scenario. Gate
+the fix on selection from the named Planets group and unchanged
+economic, navigation and combat assertions.

@@ -147,6 +147,9 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O2-23"></a>
 - [~] O2.23 · Port departure watches. FLIGHT §19.2, DESIGN_GUIDE §8.6, GAME_BOOK §14, DESIGN_SYSTEM_APP §14.45 and MANUAL_PLAN §10.23. Check measured visitor dwell and obsolete departures, including a guest's retrieved ship.
 
+<a id="O6-22"></a>
+- [~] O6.22 · Technical planet navigation. OVERHAUL §O6.22, DESIGN_SYSTEM_APP §14.40, MANUAL_PLAN §10.19. Reconcile all affected technical journeys and exercise the browser suite.
+
 ## P0 — Préproduction
 
 ### P0.1 Design canon
