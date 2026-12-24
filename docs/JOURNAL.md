@@ -7182,3 +7182,28 @@ event and the existing action projections cannot read a phantom job.
 Combat and galactic events stay live. A development-only migration,
 inventory of durable constraints and database proofs are due before
 activation. No external transaction, chain or payment is involved.
+
+### O5.6b · Proofs of local storage
+
+Migration 082 was applied to the development world after a private
+version 081 dump whose table of contents was inspected. The second
+pass did nothing. Counts before and after were 3 players, 6 ships,
+23 bodies, 10 buildings, 10 scheduled events and no news rows.
+There is no new browser command or public route in this unit.
+
+The first 38 PostgreSQL cases cover intent retries on separate
+clients, conflicting reservations, scoped histories, combat targets,
+one clock at ×1 and ×3600, a second clock in real days and reversible
+movement of work with exact timestamps. Added 16 checks of independent
+history inspection, including omitted events and a deliberate gap.
+Align fixtures with the actual physical model. Worlds host themselves,
+ship incidents and article incidents carry different kinds, a conquest
+does not invent a receipt recipient, and a query for another universe
+can never see this one's receipts. A shared physical item identifier
+cannot be reserved simultaneously as equipment and as a blueprint.
+
+The final run passed 675 database tests in 80 files at ×1, including
+all 54 local custody cases, and 6,092 unit checks with type checks
+and local build. The focused run at ×3600 passed the original
+38 plus 8 for print and delivery. A local receipt remains a simulated
+game record. No remote service or alternate environment was used.

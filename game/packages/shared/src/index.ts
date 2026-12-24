@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-6b | docs/GAME_BOOK.md §16 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §3/4/7 | docs/SCHEMA.md §082 | docs/DAT.md §14.21 */
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 export * as worldCharter from './registry/worldCharter.js'
 export * as receiptAudit from './registry/receiptAudit.js'
@@ -60,3 +61,4 @@ export * from './exchange.js';
 export * from './combat.js';
 export * from './machining.js';
 export * from './structures.js';
+export * as custodyClock from './registry/receiptTime.js';
