@@ -2,6 +2,10 @@
 
 ## [Non publié]
 
+- Le cadran du manuel garde sa position sans WebGL. Les deux suites
+  Playwright de développement acceptent des ports et un chemin vers
+  Chromium personnalisés pour laisser libres les services du poste.
+
 - Le manuel de bord se charge à l’ouverture. Son cadran suit les
   chapitres accessibles. Un index en français et en anglais retrouve
   un sujet à partir de ses mots-clés. Les flèches d’historique

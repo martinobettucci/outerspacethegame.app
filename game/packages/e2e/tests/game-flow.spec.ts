@@ -1,3 +1,6 @@
+/** @verifies docs/BACKLOG.md#O6-23 | docs/OVERHAUL.md §O6.1/13/23 | docs/DAT.md §14.26 */
+import { localRun } from '../localRun';
+/** @spec docs/BACKLOG.md#O6-23 | docs/OVERHAUL.md §O6.1/13/23 | docs/DAT.md §14.26 */
 /** @verifies docs/BACKLOG.md#O6-22 | docs/OVERHAUL.md §O6.22 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
 /** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/§O6.13 | docs/DAT.md §14.7 | CLAUDE.md §15/§16 */
 /** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–3 | docs/DAT.md §14 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §1/§19 */
@@ -456,7 +459,7 @@ test('la Silence se brise : télescope → ping → ping-back → canal (GB §5)
   // Second navigateur : le voisin voit le hail entrant et répond.
   const ctxB = await browser.newContext({
     viewport: { width: 1440, height: 900 },
-    baseURL: 'http://localhost:5173',
+    baseURL: localRun('technical').baseURL,
   });
   const pageB = await ctxB.newPage();
   await pageB.goto('/');

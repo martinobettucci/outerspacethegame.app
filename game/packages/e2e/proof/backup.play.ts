@@ -1,3 +1,6 @@
+/** @verifies docs/BACKLOG.md#O6-23 | docs/OVERHAUL.md §O6.1/13/23 | docs/DAT.md §14.26 */
+/** @spec docs/BACKLOG.md#O6-23 | docs/OVERHAUL.md §O6.1/13/23 | docs/DAT.md §14.26 */
+import {localRun} from '../localRun';
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–O6.3 | docs/DAT.md §14 */
 /** @verifies docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.6–§14.7 | docs/OVERHAUL.md §O6.7 | docs/MANUAL_PLAN.md §6 */
 /** @verifies docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
@@ -5,7 +8,7 @@
 /** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–3 | docs/DAT.md §14 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §1/§19 */
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
-test.use({ launchOptions: { args: ['--disable-webgl'] }, viewport: { width: 1280, height: 800 } });
+test.use({ launchOptions: { executablePath:localRun('played').executablePath, args: ['--disable-webgl'] }, viewport: { width: 1280, height: 800 } });
 
 test('With GPU disabled retain manual flight, surface commands and re-entry', async ({ page }, info) => {
   const failures: string[] = [];

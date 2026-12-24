@@ -7793,3 +7793,39 @@ chapitres et rejouer les essais sur ports distincts. La configuration
 décrite en O6.23 doit échouer avant toute ouverture d’un service en cas
 de valeur invalide. Les deux scripts d’essai doivent garder leurs ports
 actuels en l’absence de personnalisation.
+
+### 2026-12-24 · O6.23 et O1.36 · Essais sur des ports différents
+
+- `localRun.ts` lie les adresses de l’API, de la sonde de santé,
+  de la passerelle, de l’origine et des navigateurs à la configuration
+  de chaque suite. Le profil d’essai reste local. L’API d’essai écoute
+  sur la boucle locale. Le navigateur supplémentaire des essais audio,
+  les contextes anonymes et le deuxième souverain utilisent les mêmes
+  valeurs que le reste de leur session. Contrôle du chemin exécutable,
+  plages et unicité des ports avant ouverture. Aucun service du poste
+  n’a été arrêté.
+- 74 cas de configuration et huit démarrages volontairement refusés
+  en mode liste. Le navigateur Chromium local explicitement désigné a
+  permis 15 scénarios techniques en 3,5 min sur 5217/8287, avec les
+  ports par défaut occupés par la campagne principale.
+- Le cadran SVG représente les mêmes positions que le relief.
+  Correspondance exhaustive entre les entrées bilingues et les articles
+  réels. 554 essais du lecteur et de l’aiguille. Deux nouveaux comptes
+  à ×1 sur 5218/8288, clavier et souris. handbook_9-1 sans WebGL
+  (21,7 s) et handbook_10-1 en mouvement réduit (23,2 s).
+  Les images avant et après le déplacement de l’aiguille diffèrent,
+  le cadran réduit reste immobile une fois la page atteinte.
+- Raids avec le deuxième navigateur et enregistrement isolé sur ces
+  ports. À ×400 (damage_8-1), la réparation avait abouti entre la
+  sélection du chantier après reconnexion et le clic de rapprochement.
+  Le test a échoué. Vérification séparée de la révision 29 et de la
+  remise à zéro de l’incident. Corrélations musique de siège 0,99 et
+  retour au calme 0,91, puis 0,69 pour l’industrie. Nouvelle partie
+  damage_9-1 à ×240 en 2,7 min, clavier et souris. Télescope d’Ornev
+  tombé à 2 250/3 000, feu refroidi à 96,559 s, 4 t de minerai
+  engagées, réparation en cours retrouvée après reconnexion, 3 000/3 000
+  à 33,839 s du paiement puis disparition durable de l’alerte.
+- Typage des trois paquets et des fichiers de campagne concernés,
+  9 428 tests (1 919 partagés, 1 782 serveur et 5 727 client).
+  Construction réussie, avertissement de poids sur le fichier principal
+  (2 679,33 ko avant compression).

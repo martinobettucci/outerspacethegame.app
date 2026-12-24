@@ -1,0 +1,84 @@
+/** @verifies docs/BACKLOG.md#O6-23 | docs/OVERHAUL.md §O6.1/13/23 | docs/DAT.md §14.26 */
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { localRun } from './localRun.ts';
+import { dirname, resolve } from 'node:path';
+
+describe('local test workstation', () => {
+  for (const [suite, api, client] of [
+    ['technical', 8081, 5173],
+    ['played', 8082, 5183],
+  ] as const) {
+    it(suite + ' has an isolated default service pair', () => {
+      const config = localRun(suite, {}, () => false);
+      assert.equal(config.api, api);
+      assert.equal(config.client, client);
+      assert.equal(config.baseURL, 'http://localhost:' + client);
+      assert.equal(config.health, 'http://localhost:' + api + '/health');
+      assert.equal(config.env.ATG_API_PORT, config.env.API_PORT);
+      assert.equal(config.env.NODE_ENV, 'development');
+      assert.equal(config.executablePath, undefined);
+    });
+    for (const [name, other] of [
+      ['ATG_E2E_API_PORT', client],
+      ['ATG_E2E_CLIENT_PORT', api],
+    ] as const) {
+      for (const value of [
+        '',
+        '9',
+        '1023',
+        '65536',
+        '-3000',
+        '1.024e3',
+        '1e4',
+        '0x1000',
+        ' 3000',
+        '4000.0',
+        '+8000',
+        '8000\n',
+        '1024; echo hi',
+        '127.0.0.1:8888',
+        '9'.repeat(100),
+      ]) {
+        it(suite + ' rejects ' + name + ' ' + JSON.stringify(value), () => {
+          assert.throws(() => localRun(suite, { [name]: value }), new RegExp(name));
+        });
+      }
+      it(suite + ' rejects a port also used by the other service even when padded', () => {
+        assert.throws(
+          () => localRun(suite, { [name]: '0' + other }),
+          /ATG_E2E_API_PORT.*ATG_E2E_CLIENT_PORT/,
+        );
+      });
+    }
+    it(suite + ' uses the requested ports on the API, worker, client and browser', () => {
+      const setup = localRun(suite, {
+        ATG_E2E_API_PORT: '01024',
+        ATG_E2E_CLIENT_PORT: '65535',
+        ATG_CHROMIUM: process.execPath,
+      });
+      assert.equal(setup.env.API_PORT, '1024');
+      assert.equal(setup.env.ATG_API_PORT, '1024');
+      assert.equal(setup.env.CLIENT_ORIGIN, 'http://localhost:65535');
+      assert.equal(setup.baseURL, setup.env.CLIENT_ORIGIN);
+      assert.equal(setup.health, 'http://localhost:1024/health');
+      assert.match(setup.vite, /--strictPort --port 65535$/);
+      assert.equal(setup.executablePath, process.execPath);
+    });
+  }
+  for (const path of ['', ' ', dirname(process.execPath), resolve('missing', 'unavailable-atg-browser')]) {
+    it('fails fast on invalid Chromium candidate ' + JSON.stringify(path), () => {
+      assert.throws(() => localRun('played', { ATG_CHROMIUM: path }), /ATG_CHROMIUM/);
+    });
+  }
+  it('uses the first working known binary, then the Playwright browser', () => {
+    assert.equal(localRun('technical', {}, () => true).executablePath, '/opt/pw-browsers/chromium');
+    assert.equal(localRun('played', {}, (p) => p.startsWith('/usr/')).executablePath, '/usr/bin/chromium');
+    assert.equal(localRun('played', {}, () => false).executablePath, undefined);
+  });
+  it('keeps shell-like characters out of the web server command', () => {
+    const setup = localRun('played', { ATG_CHROMIUM: 'my browser;copy' }, () => true);
+    assert.equal(setup.executablePath, resolve('my browser;copy'));
+    assert.ok(!setup.vite.includes('copy'));
+  });
+});

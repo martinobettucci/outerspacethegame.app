@@ -1,3 +1,6 @@
+/** @verifies docs/BACKLOG.md#O6-23 | docs/OVERHAUL.md §O6.1/13/23 | docs/DAT.md §14.26 */
+import { localRun } from '../localRun';
+/** @spec docs/BACKLOG.md#O6-23 | docs/OVERHAUL.md §O6.1/13/23 | docs/DAT.md §14.26 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P4 “Recruitment pods”; docs/GAME_BOOK.md §12/§13/§19; docs/DESIGN_GUIDE.md §11.4. */
 /**
  * E2E — pods de recrutement (GB §12/§13, DG §11.4) : barème dérivé du
@@ -79,11 +82,11 @@ test('pods : le puits de ressources produit un personnage', async ({ page }) => 
   // 4. Refus directs (§10) : le barème et l'ouverture exigent la session.
   const anonCtx = await page.context().browser()!.newContext();
   const anonPrices = await anonCtx.request.get(
-    'http://localhost:5173/api/pods/prices',
+    localRun('technical').baseURL + '/api/pods/prices',
   );
   expect(anonPrices.status()).toBe(401);
   const anonOpen = await anonCtx.request.post(
-    'http://localhost:5173/api/pods/open',
+    localRun('technical').baseURL + '/api/pods/open',
     { data: { planetId, resource: 'ore' } },
   );
   expect(anonOpen.status()).toBe(401);

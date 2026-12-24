@@ -1,8 +1,9 @@
+/** @spec docs/BACKLOG.md#O6-23 | docs/OVERHAUL.md §O6.1/13/23 | docs/DAT.md §14.26 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/§O6.13 | docs/DAT.md §14.7 | CLAUDE.md §15/§16 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P1 “Monorepo/app scaffolding”; CLAUDE.md §15/§16; docs/DAT.md §6. */
 import { technicalWorker } from './global-setup.js';
 import { defineConfig } from '@playwright/test';
-import { existsSync } from 'node:fs';
+import { localRun } from './localRun';
 
 /**
  * E2E ATG. Prérequis : base Postgres de dev démarrée (pnpm runDev:db),
@@ -10,9 +11,8 @@ import { existsSync } from 'node:fs';
  *
  * Viewport 1440×900 : desktop, dans la cible ≥1280×800 (DESIGN_SYSTEM_APP §7).
  */
-const chromiumPath = ['/opt/pw-browsers/chromium', '/usr/bin/chromium'].find(
-  (p) => existsSync(p),
-);
+const local = localRun('technical');
+const chromiumPath = local.executablePath;
 
 export default defineConfig({
   testDir: './tests',
@@ -30,32 +30,29 @@ export default defineConfig({
   // les 60 s par contention CPU (diagnostiqué session 38, flake pur).
   timeout: 120_000,
   use: {
-    baseURL: 'http://localhost:5173',
+    baseURL: local.baseURL,
     viewport: { width: 1440, height: 900 },
     video: 'on',
     actionTimeout: 18_000,
-    ...(chromiumPath
-      ? { launchOptions: { executablePath: chromiumPath } }
-      : {}),
+    ...(chromiumPath ? { launchOptions: { executablePath: chromiumPath } } : {}),
   },
   webServer: [
-    technicalWorker,
+    { ...technicalWorker, env: { ...local.env, ...technicalWorker.env } },
     {
       // TIME_SCALE + endpoints de test : instrumentation §15 (6 h → 3 s ;
       // grants déterministes pour les parcours coûteux type chantier naval).
-      // API_PORT/ATG_API_PORT 8081 : 8080 peut être squatté par un
-      // service étranger de la machine hôte (WSL réseau miroir).
-      command:
-        'TIME_SCALE=7200 ATG_TEST_ENDPOINTS=1 API_PORT=8081 pnpm --filter @atg/server exec tsx src/api/index.ts',
+      command: 'pnpm --filter @atg/server exec tsx src/api/index.ts',
+      env: { ...local.env, TIME_SCALE: '7200', ATG_TEST_ENDPOINTS: '1' },
       cwd: '../..',
-      url: 'http://localhost:8081/health',
+      url: local.health,
       reuseExistingServer: false,
       timeout: 30_000,
     },
     {
-      command: 'ATG_PROOF=1 ATG_API_PORT=8081 pnpm --filter @atg/client dev',
+      command: local.vite,
+      env: local.env,
       cwd: '../..',
-      url: 'http://localhost:5173',
+      url: local.baseURL,
       reuseExistingServer: false,
       timeout: 30_000,
     },

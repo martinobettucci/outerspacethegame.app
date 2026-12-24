@@ -1,3 +1,6 @@
+/** @verifies docs/BACKLOG.md#O6-23 | docs/OVERHAUL.md §O6.1/13/23 | docs/DAT.md §14.26 */
+import { localRun } from '../localRun';
+/** @spec docs/BACKLOG.md#O6-23 | docs/OVERHAUL.md §O6.1/13/23 | docs/DAT.md §14.26 */
 /** @verifies docs/BACKLOG.md#O3 | docs/EXCHANGE.md §6 | docs/BACKLOG.md §P4 “Global census”; docs/GAME_BOOK.md §13; docs/DESIGN_GUIDE.md §11.5. */
 /**
  * E2E — census global (GB §13, DG §11.5) : l'écran Market/Census publie
@@ -98,7 +101,7 @@ test('census : totaux globaux publiés, rafraîchis, jamais ventilés', async ({
   // 5. Autorisation (§10, requête directe hors session) : le contexte
   // anonyme reçoit 401 — la publication est « in-game ».
   const anonCtx = await page.context().browser()!.newContext();
-  const anon = await anonCtx.request.get('http://localhost:5173/api/census/latest');
+  const anon = await anonCtx.request.get(localRun('technical').baseURL + '/api/census/latest');
   expect(anon.status()).toBe(401);
   await anonCtx.close();
 });

@@ -1,3 +1,6 @@
+/** @verifies docs/BACKLOG.md#O6-23 | docs/OVERHAUL.md §O6.1/13/23 | docs/DAT.md §14.26 */
+/** @spec docs/BACKLOG.md#O6-23 | docs/OVERHAUL.md §O6.1/13/23 | docs/DAT.md §14.26 */
+import {localRun} from '../localRun';
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
 /** @verifies docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
 import { expect, test, type Locator } from '@playwright/test';
@@ -5,7 +8,7 @@ import { expect, test, type Locator } from '@playwright/test';
 const small = process.env.ATG_SMALL_VIEW === '1';
 const backup = process.env.ATG_VIEW_OFF === '1';
 test.use({
-  ...(backup ? { launchOptions: { args: ['--disable-webgl'] } } : {}),
+  ...(backup ? { launchOptions: { executablePath:localRun('played').executablePath, args: ['--disable-webgl'] } } : {}),
   viewport: small ? { width: 1152, height: 720 } : { width: 1366, height: 840 },
   contextOptions: { reducedMotion: small ? 'reduce' : 'no-preference' },
 });

@@ -1,3 +1,6 @@
+/** @verifies docs/BACKLOG.md#O6-23 | docs/OVERHAUL.md §O6.1/13/23 | docs/DAT.md §14.26 */
+/** @spec docs/BACKLOG.md#O6-23 | docs/OVERHAUL.md §O6.1/13/23 | docs/DAT.md §14.26 */
+import { localRun } from '../localRun';
 /** @verifies docs/BACKLOG.md#O1-36 | docs/OVERHAUL.md §O1.36 | docs/DESIGN_SYSTEM_APP.md §14.50 | docs/MANUAL_PLAN.md §1/6/10.28 */
 /** @spec docs/BACKLOG.md#O1-36 | docs/OVERHAUL.md §O1.36 | docs/DESIGN_SYSTEM_APP.md §14.50 | docs/MANUAL_PLAN.md §1/6/10.28 */
 import { expect, test, type Locator } from '@playwright/test';
@@ -5,7 +8,9 @@ const small = process.env.ATG_SMALL_VIEW === '1';
 const backup = process.env.ATG_VIEW_OFF === '1';
 const carrier = process.env.ATG_PRIVATE_PAGE === '1';
 test.use({
-  ...(backup ? { launchOptions: { args: ['--disable-webgl'] } } : {}),
+  ...(backup
+    ? { launchOptions: { executablePath: localRun('played').executablePath, args: ['--disable-webgl'] } }
+    : {}),
   viewport: small ? { width: 1152, height: 720 } : { width: 1366, height: 840 },
   contextOptions: { reducedMotion: small ? 'reduce' : 'no-preference' },
 });
@@ -89,13 +94,13 @@ test('Find a chapter by instrument and restore a reading position', async ({ pag
   await expect(topics).toHaveCount(1);
   await key('ArrowDown');
   await expect(reader.getByRole('listbox')).toBeFocused();
-  const wheel = reader.locator('.hb-wheel canvas');
-  const before = !backup ? await wheel.screenshot({ path: info.outputPath('needle-before.png') }) : null;
+  const wheel = reader.locator(backup ? '.hb-wheel svg' : '.hb-wheel canvas');
+  const before = await wheel.screenshot({ path: info.outputPath('needle-before.png') });
   await key('Enter');
   await expect(heading('Buildings')).toBeVisible();
   await expect(article).toBeFocused();
   await wait(540);
-  if (before) {
+  {
     const after = await wheel.screenshot({ path: info.outputPath('needle-after.png') });
     expect(before.equals(after)).toBe(false);
     if (small) {

@@ -172,7 +172,24 @@ instrumentation. Stop the interactive server first. The separate keyboard
 and mouse project in `packages/e2e/playwright.proof.ts` uses ports 5183/8082
 and its own named local proof database with instrumentation disabled.
 Both projects start the simulation worker before opening a page. See
-docs/OVERHAUL.md §§O6.1 and O6.13.
+docs/OVERHAUL.md §§O6.1, O6.13 and O6.23.
+
+On a shared workstation, keep other services running. Give each suite
+a pair of free loopback ports. From `game/`, for example, on a machine
+where the technical database has already been migrated and seeded, use
+
+```bash
+ATG_E2E_API_PORT=8287 ATG_E2E_CLIENT_PORT=5217 pnpm test:e2e
+```
+
+The same two variables apply to `playwright.proof.ts` with that
+career's isolated database and clock. The API and client ports must
+differ and fall in the range 1024 through 65535. Both suites start
+their own servers and refuse reuse. Set `ATG_CHROMIUM` to an absolute
+executable file path when the default Chromium detection does not suit
+this workstation. Invalid values stop configuration. To check the
+parser without starting any server, use
+`pnpm --filter @atg/server exec tsx ../e2e/localRun.test.ts`.
 
 Two late-career visits can be reproduced locally. Create a different empty
 development database for each visit and point DATABASE_URL at it on

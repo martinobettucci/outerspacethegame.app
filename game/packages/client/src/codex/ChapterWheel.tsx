@@ -1,6 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-36 | docs/OVERHAUL.md §O1.36 | docs/DESIGN_SYSTEM_APP.md §14.50 | docs/MANUAL_PLAN.md §1/6/10.28 */
-import { useEffect, useRef, useState } from 'react';
-import { BookOpen } from 'lucide-react';
+import { useEffect, useId, useRef, useState } from 'react';
 import {
   OrthographicCamera,
   Scene,
@@ -9,9 +8,57 @@ import {
   HemisphereLight,
   ACESFilmicToneMapping,
 } from 'three';
-import { createChapterPointer } from '../scenes/three/chapterPointer';
+import { createChapterPointer, MAX_SEGMENTS } from '../scenes/three/chapterPointer';
 import { ownViewport } from '../scenes/three/viewport';
 import { useReducedMotion } from '../access/useReducedMotion';
+
+/** Plan view of the same zero-up clockwise dial when no context is available. */
+export function ChapterFace({ index, count }: { index: number; count: number }) {
+  const id = useId();
+  const ticks = Math.min(count, MAX_SEGMENTS);
+  const angle = (360 * index) / count;
+  const lit = Math.round((index * ticks) / count) % ticks;
+  return (
+    <svg viewBox="0 0 100 100" width="62" height="62" aria-hidden="true">
+      <defs>
+        <linearGradient id={id + '-brass'} x1="0%" y1="0%" x2="95%" y2="100%">
+          <stop stopColor="#62929a" />
+          <stop offset=".18" stopColor="#fff4c9" />
+          <stop offset=".4" stopColor="#795c39" />
+          <stop offset=".7" stopColor="#b78a54" />
+          <stop offset="1" stopColor="#534333" />
+        </linearGradient>
+        <radialGradient id={id + '-glass'} cx="32%" cy="20%" r="74%">
+          <stop stopColor="#2d525b" />
+          <stop offset="1" stopColor="#05131b" />
+        </radialGradient>
+      </defs>
+      <circle cx="50" cy="50" r="48" stroke="#010a10" strokeWidth="2" fill={`url(#${id}-brass)`} />
+      <circle cx="50" cy="50" r="43" stroke="#081214" strokeWidth="3" fill={`url(#${id}-glass)`} />
+      {Array.from({ length: ticks }, (_, i) => (
+        <g key={i} transform={`rotate(${(i * 360) / ticks} 50 50)`}>
+          <path
+            stroke={i === lit ? '#ffca66' : '#92d1c7'}
+            strokeWidth={i === lit ? 4 : 2.5}
+            d="M50 10v9"
+          />
+          <path
+            stroke="#68a1a0"
+            strokeWidth="1.5"
+            transform={`rotate(${180 / ticks} 50 50)`}
+            d="M50 10v4"
+          />
+        </g>
+      ))}
+      <circle cx="50" cy="50" r="29" stroke="#69cebc" fill="none" strokeOpacity=".5" />
+      <g transform={`rotate(${angle} 50 50)`}>
+        <path d="M45 62L50 15L55 62Z" stroke="#281506" fill="#ffb355" />
+        <path d="M49 40L50 15L51 40" fill="#ffefc3" />
+      </g>
+      <circle cx="50" cy="50" r="7" fill={`url(#${id}-brass)`} stroke="#181719" strokeWidth="2" />
+    </svg>
+  );
+}
 
 export function ChapterWheel({ index, count }: { index: number; count: number }) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -71,7 +118,7 @@ export function ChapterWheel({ index, count }: { index: number; count: number })
   useEffect(() => display.current?.(index, count, reduced), [index, count, reduced]);
   return (
     <span className="hb-wheel" aria-hidden="true">
-      {backup ? <BookOpen size={24} /> : <canvas ref={ref} />}
+      {backup ? <ChapterFace count={count} index={index} /> : <canvas ref={ref} />}
     </span>
   );
 }

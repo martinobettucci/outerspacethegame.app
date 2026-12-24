@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-23 | docs/OVERHAUL.md §O6.1/13/23 | docs/DAT.md §14.26 */
 /** @verifies docs/BACKLOG.md#O6-20 | docs/OVERHAUL.md §O6.20 | docs/GAME_BOOK.md §9/14/19 | docs/FLIGHT.md §1–12 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
 /** @spec docs/BACKLOG.md#O6-20 | docs/OVERHAUL.md §O6.20 | docs/GAME_BOOK.md §9/14/19 | docs/FLIGHT.md §1–12 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/§O6.13 | docs/DAT.md §14.7 | CLAUDE.md §15/§16 */
@@ -11,6 +12,7 @@
 /** Two public logins. A prepared pair has reached contact with no hostile order.
  * Only the defending player enters the optional isolated recording studio. */
 import { expect, type Browser, type TestInfo, type Page } from '@playwright/test';
+import { localRun } from '../localRun';
 import type { Recording } from './studio';
 export async function conductRaid(
   browser: Browser,
@@ -30,7 +32,7 @@ export async function conductRaid(
     p.on('console', (m) => {
       if (m.type() === 'error' && !m.text().includes('401 (Unauthorized)')) failures.push(m.text());
     });
-    if (p.url() === 'about:blank') await p.goto('http://localhost:5183/');
+    if (p.url() === 'about:blank') await p.goto(localRun('played').baseURL + '/');
     await p.getByLabel('E-mail', { exact: true }).click();
     await p.keyboard.type(email + '@atg.local');
     await p.keyboard.press('Tab');

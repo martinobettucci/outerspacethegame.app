@@ -1,3 +1,6 @@
+/** @verifies docs/BACKLOG.md#O6-23 | docs/OVERHAUL.md §O6.1/13/23 | docs/DAT.md §14.26 */
+/** @spec docs/BACKLOG.md#O6-23 | docs/OVERHAUL.md §O6.1/13/23 | docs/DAT.md §14.26 */
+import {localRun} from '../localRun';
 /** @spec docs/BACKLOG.md#O1-32 | docs/GAME_BOOK.md §17 | docs/DESIGN_SYSTEM_APP.md §14.44 | docs/MANUAL_PLAN.md §10.23 | docs/OPTIONAL_SERVICES.md §7.4 | docs/ASSET_PIPELINE.md §10 */
 /** @verifies docs/BACKLOG.md#O1-32 | docs/GAME_BOOK.md §17 | docs/DESIGN_SYSTEM_APP.md §14.44 | docs/MANUAL_PLAN.md §10.23 | docs/OPTIONAL_SERVICES.md §7.4 | docs/ASSET_PIPELINE.md §10 */
 import { expect, test, type Locator } from '@playwright/test';
@@ -5,7 +8,7 @@ import { expect, test, type Locator } from '@playwright/test';
 const small = process.env.ATG_SMALL_VIEW === '1';
 const backup = process.env.ATG_VIEW_OFF === '1';
 test.use({
-  ...(backup ? { launchOptions: { args: ['--disable-webgl'] } } : {}),
+  ...(backup ? { launchOptions: { executablePath:localRun('played').executablePath, args: ['--disable-webgl'] } } : {}),
   viewport: small ? { width: 1152, height: 720 } : { width: 1366, height: 840 },
   contextOptions: { reducedMotion: small ? 'reduce' : 'no-preference' },
 });

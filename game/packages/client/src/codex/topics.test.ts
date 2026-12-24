@@ -1,7 +1,8 @@
 /** @verifies docs/BACKLOG.md#O1-36 | docs/OVERHAUL.md §O1.36 | docs/DESIGN_SYSTEM_APP.md §14.50 | docs/MANUAL_PLAN.md §1/6/10.28 */
 import { describe, expect, it } from 'vitest';
 import { readerPages, searchTopics } from './topics';
-import { HANDBOOK_PLATE_IDS } from './handbookPlates';
+import { CODEX_SECTIONS } from './sections';
+import { HANDBOOK_PLATE_IDS, HANDBOOK_PLATES } from './handbookPlates';
 import { createReading, stepReading } from './readingHistory';
 import { defaultSectionFor } from './route';
 
@@ -11,6 +12,21 @@ const source = HANDBOOK_PLATE_IDS.map((id) => ({
 }));
 const all = readerPages(source, true, true);
 describe('Topic search uses only the available chapters', () => {
+  it('covers exactly the available article IDs and no extra plates', () => {
+    const articles = CODEX_SECTIONS.map((s) => s.id).sort();
+    expect(new Set(articles).size).toBe(articles.length);
+    expect(articles).toEqual([...HANDBOOK_PLATE_IDS].sort());
+    expect(Object.keys(HANDBOOK_PLATES).sort()).toEqual(articles);
+    for (const entry of CODEX_SECTIONS) {
+      for (const lang of ['en', 'fr'] as const) {
+        const hits = searchTopics(CODEX_SECTIONS, entry.title, lang);
+        expect(
+          hits.some((hit) => hit.id === entry.id),
+          entry.title,
+        ).toBe(true);
+      }
+    }
+  });
   for (const registry of [true, false]) {
     for (const carrier of [true, false]) {
       it('applies both rights before counting or searching ' + registry + '/' + carrier, () => {
