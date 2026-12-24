@@ -1267,3 +1267,23 @@ mandate and its present status and berth or orbit. An unladen assignment
 or a public offer never sets this flag. The pilot alone gets the ship id.
 Recheck at delivery under the existing locks. A true reading grants no
 right to settle a later state.
+
+### 14.32. Forward and option settlement
+
+O3.2e. A book and comparison accept a term in game days. A dated signature
+binds the exact maturity (or an explicit null). Separate that instant from
+order expiry and delivery deadlines. Use the same key for comparison,
+depth, last fill, inventory, resale and netting. Serialize the first order
+and the maturity event per place and date. Preserve title age and release
+only matched physical cover when merging with spot.
+
+A covered right has an id and listing revision. Check the same request at
+preview and under the existing transaction locks. Bind both payments,
+owner, signed time and protection at exercise. If the holder uses stock,
+post immediately or queue an immediately due, fully funded exercise.
+A payment by title settles within the same transaction. Keep signed
+exercise distinct from completion. All due operations catch up under the
+place lock. Replaying a retired id must leave inventory, title, fee and
+allowance unchanged. Confirmations recheck ownership, hostility and
+service availability without suppressing existing claims. Keep the
+census, loss allocation, hibernation and succession rules intact.

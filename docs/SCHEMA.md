@@ -653,3 +653,21 @@ the new 0–50 range before replacing the percentage check. No row means the
 shared maximum. No migration of amounts, possessions, bonds, receipts or
 event times. Restore the earlier settings from a matching backup if the
 previous ceiling is needed again.
+
+### 088 — Dated markets and covered rights
+
+Extend 087 without re-dating spot balances or touching goods in flight.
+A null date is spot. The vault is unique per place, resource and date,
+including null. Dated orders, positions, title reservations and last
+fills must agree on this key. Keep a single maturity event per place
+and date. Several named series can expire together. Preserve history
+after retirement. Dated liens retain depot principal and bond until
+maturity. They never enter a hold before the date.
+
+A live option keeps the writer's locked payment, current holder,
+strike, expiry, premium resource and revision. Record paid premiums
+once by revision. Store both committed payments for a queued exercise.
+Register physical cover, dated liens, vaults, cargo and rewards exactly
+once in the ordinary escrow census. Rights and receipts are not physical
+goods. Preserve the restitution ledger of 086. Verify the migration on a
+populated 087 development snapshot and a new database.

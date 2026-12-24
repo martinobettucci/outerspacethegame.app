@@ -209,3 +209,36 @@ reveal a private hull, course, current location, ETA or pilot identity
 just because someone hired a carrier. Failed delivery leaves custody,
 reward, bond, titles and ship unchanged. Test a stale receipt, both
 players' views, and the two different legs after a partial resale.
+
+## 13. Dates and the price of a right
+
+**Forward.** The first order left on a place's book opens its series
+for that duration across all pairs. An unfilled immediate order opens
+nothing. Sign the actual date shown at review, including the absence of a
+series. If the date changed, refuse and ask for a new preview. The order
+may end earlier than the series. Two series with the same exact date
+share the positions and deadline. Offset positions at that place and date
+only. A dated title can back a resale at that date. Keep the goods in
+custody until maturity. Then combine with spot once, at the original date,
+so even a late worker cannot postpone the ordinary delivery window.
+
+**Covered option.** The writer chooses a call or a put, the strike, total
+premium and a duration from the same three lengths. Expiry counts from
+writing. Lock the full payment from a single depot or from titles already
+backed by goods in the local vault. Include the normal shipping bond for
+a remote depot. A buyer pays the premium immediately to acquire the
+whole right. The premium is a spot transfer with fees, never a price
+quotation for the pair. A holder can offer the entire right to someone
+else at a new total premium in the same resource. Withdrawing that offer
+keeps the right. Every transfer requires a fresh revision and independent
+payment. The writer cannot buy the right back through an alias of the
+same account.
+
+Exercise is possible strictly before expiry, even if the exchange closed
+after purchase. Take and verify the holder's full payment at signature.
+Post one spot trade at the strike. Expiry releases the writer's unexercised
+cover once. The premium stays paid. Closing the place cancels unsold offers
+and resale notices. Respect purchased rights, including on conquest.
+Destruction follows the ordinary recovery rules. No unsecured short, credit
+or margin. Preserve the protections against replay, self-trading and
+overlapping claims and the limits on actual receipts.

@@ -503,3 +503,11 @@ manifest date on an earlier contract remains authoritative.
 Both parties can acknowledge a sealed delivery when the assigned ship
 is berthed or in orbit at the receiving world. Describe refresh, reward
 collection and the privacy of another pilot's ship.
+
+### 10.31. Dated trade and covered rights
+
+Explain series opening, the order deadline, matching by date, promotion
+to spot, delivery and the difference between a forward and an option.
+Describe a call and a put from both seats. Show the premium paid once,
+covered writing, exercise payment, whole resale, withdrawal, closure
+and expiry. Use the durations from the live rules in both languages.

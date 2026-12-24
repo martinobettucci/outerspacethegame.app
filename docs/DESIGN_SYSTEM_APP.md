@@ -1495,3 +1495,18 @@ On the depot control use a fine horizontal fader with percentage,
 bounds, step and keyboard adjustment. Give the effective local or remote
 rule before signing. Keep the net amount and the cost of each trade
 together in the receipt.
+
+### 14.53. Series and options on channel 4
+
+Keep the same book for spot and dated trading. Select the series with
+a bank of marked keys. Make the order expiry, series maturity, option
+expiry and resulting delivery date distinguishable. Show each market's
+current series date in comparison. A title in a different series cannot
+be selected as payment. Show only spot collection and sealing.
+
+The option listing, writing form and two-step receipt show which resource
+each side delivers, who has the right, the entire premium, fees and
+cover. Offer exercise and resale from personal positions. Keep the
+existing anonymous public book, disabled reasons, keyboard order,
+refresh and dismissal. Never substitute a later quote silently or replay
+a signature after reconnecting. Use the bridge language and motion setting.

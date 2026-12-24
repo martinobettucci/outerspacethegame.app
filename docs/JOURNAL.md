@@ -8390,3 +8390,14 @@ Le clavier et la souris sont les seules entrées de ces parcours. Contrôle
 TypeScript serveur réussi. Ces lectures précèdent le changement de frais
 O3.4. Il reste à faire voler les deux cargos, remettre, retirer, examiner
 un refus et reprendre après reconnexion avec les montants définitifs.
+
+### 2026-12-24 · O3.2e · Une date par série et une prime pour le droit entier
+
+Unifier le carnet à terme et les options couvertes avec le comptant
+accepté. Une même durée sur la même place rejoint une date commune. La
+signature vérifie la date lue. L’option est entière et la prime reste
+acquise après expiration. Une fermeture préserve le droit acheté.
+Réserver le numéro 088 après le plafond des stocks. Les propositions
+d’intégration isolées portent encore 089 et précèdent les corrections de
+garde des cargaisons. Les adapter sur la branche intégrée et rejouer les
+conflits de règlement avant de conclure.

@@ -80,6 +80,7 @@ aucun service déployé, aucun secret provisionné. Le site Jekyll historique
 | 85 | `085_bourse.sql` | Places de Bourse, visites, ordres, titres, coffres, colis scellés et leurs déclencheurs de coque et de propriété | 084 | Restaurer ensemble stocks, coques, ordres, titres, coffres, colis, créances et file d’événements |
 | 86 | `086_bourse_restitution.sql` | Droits des titulaires lésés sur un colis en retard encore à bord | 085 | Livrer ou solder les colis en mer avant de retirer la table |
 | 87 | `087_bourse_shares.sql` | Ramener à la moitié le plafond des stocks engagés à distance, préserver les contrats en cours | 086 | Rétablir les plafonds de la sauvegarde et la contrainte précédente ensemble |
+| 88 | `088_bourse_terms.sql` | Séries à terme, couverture des options, primes et recensement des engagements physiques | 087 | Restaurer ensemble les stocks, les engagements, les droits et la file de la sauvegarde avant migration |
 
 **Lot O3–O4 vérifié sur base de développement vierge.** Les numéros réservés entre les groupes ne
 désignent pas des migrations manquantes. Appliquer le lot complet sur une
