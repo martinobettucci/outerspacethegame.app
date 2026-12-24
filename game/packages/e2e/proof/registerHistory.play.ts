@@ -1,3 +1,5 @@
+/** @verifies docs/BACKLOG.md#O6-20 | docs/OVERHAUL.md §O6.20 | docs/GAME_BOOK.md §9/14/19 | docs/FLIGHT.md §1–12 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
+/** @spec docs/BACKLOG.md#O6-20 | docs/OVERHAUL.md §O6.20 | docs/GAME_BOOK.md §9/14/19 | docs/FLIGHT.md §1–12 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
 /** @verifies docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 import { expect, test, type Locator } from '@playwright/test';
@@ -72,7 +74,7 @@ test('Follow another desk, confirm, open an earlier page and preserve it on refr
   await accept.click();
   await key('g');
   await expect(office).toHaveCount(0);
-  const remoteTitles = remoteNav.locator('.ls-command-rail__group--worlds button');
+  const remoteTitles = remoteNav.getByRole('group',{name:'Planets'}).getByRole('button');
   await expect(remoteTitles).toHaveCount(6, { timeout: 21000 });
   const index = observer.getByRole('combobox', { name: 'Galaxy contact index' });
   const names = await remoteTitles.locator('.ls-rail-button__label').allInnerTexts();

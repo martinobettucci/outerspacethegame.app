@@ -7233,3 +7233,28 @@ queues further retries during each sleep. Check all three with
 the real worker functions and an explicit time. The visible World
 index key can also displace ordinal selectors in older journeys.
 Use the named planet group and observe the actual clicked site.
+
+### O6.20 · Repeatable clocks, planets and itineraries
+
+The first full development run with physical custody reported
+682/685. Keep distinct assertions on a landable planet and on a
+toxic planet. Use the same timestamp and trip length for both engine
+readings. Step the actual carrier work through twenty unpaid events
+then refill and check the unique delivery. A second accelerated
+pass exposed a mixed time domain on the eviction clock. Use game
+hours both for the port and for the worker. All 28 dock, boost and
+carrier checks passed at ×1 and ×3600. Full local run at ×1
+686/686 in 81 files. Type checking, 1,919 shared, 1,252 server and
+3,507 client unit tests and the local build passed. Checkpoints
+share a working tree with O5.6c.
+
+Player proof at normal speed with the revised index fit checked
+26 worlds in both languages and changed accounts in 30.8 seconds.
+Examined the visible rail label and the focus and orbit filters.
+The two simultaneous registry windows preserved an earlier history
+page at ×3600 during refresh (28.2 seconds). A new colonist
+transport built in the first system at ×3000 reviewed and cancelled
+a landing, confirmed a new one and established a second surviving
+colony. Verified the spaceport, depot, inherited ore, disappearance
+of the converted transport and the other freighter after a new
+connection. Full keyboard and mouse journey in 3.6 minutes.

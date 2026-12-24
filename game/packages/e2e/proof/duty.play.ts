@@ -1,3 +1,5 @@
+/** @verifies docs/BACKLOG.md#O6-20 | docs/OVERHAUL.md §O6.20 | docs/GAME_BOOK.md §9/14/19 | docs/FLIGHT.md §1–12 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
+/** @spec docs/BACKLOG.md#O6-20 | docs/OVERHAUL.md §O6.20 | docs/GAME_BOOK.md §9/14/19 | docs/FLIGHT.md §1–12 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–O6.3 | docs/DAT.md §14 */
 /** @verifies docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.4 | docs/DESIGN_SYSTEM_APP.md §14.16 | docs/MANUAL_PLAN.md §4 */
 /** @verifies docs/BACKLOG.md#O1 | docs/OVERHAUL.md §O1.1–O1.2/§O6.9 | docs/ASSET_PIPELINE.md §10.6 | docs/DESIGN_SYSTEM_APP.md §14.14 | docs/GAME_BOOK.md §17/26 | docs/MANUAL_PLAN.md §10 */
@@ -21,7 +23,7 @@ test('Distinguish a newly settled world from an inactive shift', async ({ page }
     await key('Control+a');
     await page.keyboard.type(value);
   };
-  const world = () => page.getByRole('navigation', { name: 'Main' }).getByRole('button').nth(1);
+  const world = () => page.getByRole('navigation', { name: 'Main' }).getByRole('group',{name:'Planets'}).getByRole('button').first();
   await page.goto('/');
   await button('No account? Awaken a new Sovereign').click();
   await enter('E-mail', 'watch-' + Date.now() + '@atg.local');

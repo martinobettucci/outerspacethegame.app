@@ -1,3 +1,5 @@
+/** @verifies docs/BACKLOG.md#O6-20 | docs/OVERHAUL.md §O6.20 | docs/GAME_BOOK.md §9/14/19 | docs/FLIGHT.md §1–12 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
+/** @spec docs/BACKLOG.md#O6-20 | docs/OVERHAUL.md §O6.20 | docs/GAME_BOOK.md §9/14/19 | docs/FLIGHT.md §1–12 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–O6.3 | docs/DAT.md §14 */
 /** @verifies docs/BACKLOG.md#O1 | docs/BACKLOG.md#O2 | docs/DESIGN_SYSTEM_APP.md §14.9 | docs/GAME_BOOK.md §4 | docs/MANUAL_PLAN.md §4 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §13 | docs/DESIGN_GUIDE.md §8.1 | docs/GAME_BOOK.md §12 | docs/MANUAL_PLAN.md §4 */
@@ -57,7 +59,7 @@ test('Raise a pad, inspect the probes, scoop and rendezvous to refuel a hauler',
     await expect(report).toHaveAttribute('data-hull-sprite', 'probe:none');
   };
   await expect(page.locator('.galaxy-label--owned').first()).toBeVisible();
-  await button(/.+/, nav).nth(1).click();
+  await nav.getByRole('group',{name:'Planets'}).getByRole('button').first().click();
   await page.getByTestId('planet-canvas').locator('canvas').waitFor();
   const card = page.getByRole('article', { name: /^probe pad · placeable/i });
   await card.hover({ position: { x: 16, y: 70 } });

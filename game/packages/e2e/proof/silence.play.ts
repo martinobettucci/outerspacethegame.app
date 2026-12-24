@@ -1,3 +1,5 @@
+/** @verifies docs/BACKLOG.md#O6-20 | docs/OVERHAUL.md §O6.20 | docs/GAME_BOOK.md §9/14/19 | docs/FLIGHT.md §1–12 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
+/** @spec docs/BACKLOG.md#O6-20 | docs/OVERHAUL.md §O6.20 | docs/GAME_BOOK.md §9/14/19 | docs/FLIGHT.md §1–12 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–3 | docs/DAT.md §14 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §1/§19 */
 /** @verifies docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3 | docs/BROADCAST.md §1–§7 | docs/SCHEMA.md §074 | docs/DAT.md §14.5 | docs/DESIGN_SYSTEM_APP.md §14.15/§14.21 | docs/MANUAL_PLAN.md §5/§10.1 | docs/OVERHAUL.md §O6.9 */
 import { test, expect, type Page, type Locator } from '@playwright/test';
@@ -20,7 +22,7 @@ test('Tune an empty receiver with reduced motion and return to the colony', asyn
     await key('Control+a');
     await page.keyboard.type(value);
   };
-  const world = () => page.getByRole('navigation', { name: 'Main' }).getByRole('button').nth(1);
+  const world = () => page.getByRole('navigation', { name: 'Main' }).getByRole('group',{name:'Planets'}).getByRole('button').first();
   await page.goto('/');
   await button('No account? Awaken a new Sovereign').click();
   await enter('E-mail', 'watch-' + Date.now() + '@atg.local');

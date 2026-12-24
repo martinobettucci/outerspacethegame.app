@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O6-20 | docs/OVERHAUL.md §O6.20 | docs/GAME_BOOK.md §9/14/19 | docs/FLIGHT.md §1–12 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P4 “Docks”; docs/GAME_BOOK.md §9/§14; docs/DESIGN_GUIDE.md §5.1/§7/§8.6. */
 /**
@@ -9,6 +10,7 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type pg from 'pg';
+import {config} from '../../src/config.js'
 import { randomUUID } from 'node:crypto';
 import { registerPlayer } from '../../src/services/players.js';
 import { planetDetail, setBuildingSettings } from '../../src/services/planets.js';
@@ -219,6 +221,7 @@ describe('réservations pour soi (pool visiteurs, plus petits docks d\'abord)', 
 });
 
 describe('éviction de séjour (dwell) — anti-DoS DG §8.6', () => {
+  const timeScale=config.TIME_SCALE, hour=3_600_000/timeScale
   it('le visiteur est renvoyé au survol à l\'échéance, réservoir armé', async () => {
     // État propre : plus aucun visiteur à quai, pas de réservation, dwell 2 h.
     await pool.query(
@@ -240,7 +243,7 @@ describe('éviction de séjour (dwell) — anti-DoS DG §8.6', () => {
        WHERE id = $1`,
       [visitorCargo, t0],
     );
-    await landShip(pool, visitor, visitorCargo, { nowMs: t0 });
+    await landShip(pool, visitor, visitorCargo, { nowMs: t0, timeScale });
 
     // Les évictions des atterrissages PRÉCÉDENTS restent en file (aucun
     // worker ici) : on ne compte que celle de CET atterrissage.
@@ -249,11 +252,11 @@ describe('éviction de séjour (dwell) — anti-DoS DG §8.6', () => {
     );
     expect(events).toHaveLength(1);
     expect(
-      Math.abs(new Date(events[0].due_at).getTime() - (t0 + 2 * 3600e3)),
+      Math.abs(new Date(events[0].due_at).getTime() - (t0 + 2 * hour)),
     ).toBeLessThan(5);
 
-    await processDueEvents(pool, baseHandlers(), {
-      nowMs: t0 + 2 * 3600e3 + 1000,
+    await processDueEvents(pool, baseHandlers(timeScale), {
+      nowMs: t0 + 2 * hour + 1,
     });
     const s = await ship(visitorCargo);
     expect(s.status).toBe('hovering');
@@ -264,18 +267,18 @@ describe('éviction de séjour (dwell) — anti-DoS DG §8.6', () => {
 
   it('un re-atterrissage périme l\'ancienne éviction (garde docked_at)', async () => {
     const t0 = Date.now();
-    await landShip(pool, visitor, visitorCargo, { nowMs: t0 }); // éviction A : t0+2h
+    await landShip(pool, visitor, visitorCargo, { nowMs: t0, timeScale }); // éviction A : t0+2h
     await undockShip(pool, visitor, visitorCargo);
-    await landShip(pool, visitor, visitorCargo, { nowMs: t0 + 3600e3 }); // B : t0+3h
+    await landShip(pool, visitor, visitorCargo, { nowMs: t0 + hour,timeScale }); // B : t0+3h
 
     // A échoit : la garde (docked_at ≠ landedAtMs de A) laisse le vaisseau
     // à quai. B échoit ensuite : éviction réelle.
-    await processDueEvents(pool, baseHandlers(), {
-      nowMs: t0 + 2 * 3600e3 + 1000,
+    await processDueEvents(pool, baseHandlers(timeScale), {
+      nowMs: t0 + 2 * hour + 1,
     });
     expect((await ship(visitorCargo)).status).toBe('docked');
-    await processDueEvents(pool, baseHandlers(), {
-      nowMs: t0 + 3 * 3600e3 + 1000,
+    await processDueEvents(pool, baseHandlers(timeScale), {
+      nowMs: t0 + 3 * hour + 1,
     });
     expect((await ship(visitorCargo)).status).toBe('hovering');
   });
@@ -288,7 +291,7 @@ describe('éviction de séjour (dwell) — anti-DoS DG §8.6', () => {
 describe('mondes sauvages & Combat-S (GB §14, interp annoncée)', () => {
   it('cargo refusé sur monde sauvage ; Combat-S se pose, sans éviction', async () => {
     const { rows: wild } = await pool.query(
-      `SELECT id FROM bodies WHERE owner_id IS NULL AND body_type = 'planet' LIMIT 1`,
+      `SELECT id FROM bodies WHERE owner_id IS NULL AND body_type = 'planet' AND climate<>'poison' AND tiles>0 ORDER BY id LIMIT 1`,
     );
     await hoverAt(visitorCargo, wild[0].id);
     await expect(landShip(pool, visitor, visitorCargo)).rejects.toMatchObject({
@@ -299,6 +302,15 @@ describe('mondes sauvages & Combat-S (GB §14, interp annoncée)', () => {
     await landShip(pool, visitor, fighter);
     expect((await ship(fighter)).status).toBe('docked');
     expect(await evictionEventsFor(fighter)).toHaveLength(0);
+  });
+
+  it('combat-S reste en orbite au-dessus d’une atmosphère toxique',async()=>{
+    const {rows:[world]}=await pool.query(`INSERT INTO bodies(body_type,name,x,y,seed,size,climate,quality,tiles)
+      VALUES('planet','Upper haze',-21100,-21000,$1,'s','poison','F',0) RETURNING id`,[randomUUID()])
+    const fighter=await newShip(visitor,'combat','s',world.id)
+    await expect(landShip(pool,visitor,fighter)).rejects.toMatchObject({code:'not_available',message:'Toxic atmosphere. Remain in orbit.'})
+    expect((await ship(fighter)).status).toBe('hovering')
+    expect(await evictionEventsFor(fighter)).toHaveLength(0)
   });
 
   it('Combat-S ignore la politique self d\'un monde étranger', async () => {

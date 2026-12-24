@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O6-20 | docs/OVERHAUL.md §O6.20 | docs/GAME_BOOK.md §9/14/19 | docs/FLIGHT.md §1–12 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
 /** @verifies docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §6 | docs/FLIGHT.md §8/§9 | docs/DAT.md §14.11 | docs/DESIGN_SYSTEM_APP.md §14.27 | docs/MANUAL_PLAN.md §10.5 */
 import {config} from '../../src/config.js'
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
@@ -39,17 +40,19 @@ async function ship(id: string) {
 }
 
 /** Draine les paliers d'usinage et les naissances jusqu'au calme. */
-async function drainWork(maxLoops = 80): Promise<void> {
-  for (let i = 0; i < maxLoops; i++) {
-    await new Promise((r) => setTimeout(r, 40));
-    await processDueEvents(pool, handlers);
-    const { rows } = await pool.query(
-      `SELECT count(*)::int AS n FROM events
-       WHERE processed_at IS NULL
-         AND kind IN ('work_step', 'item_fabricated', 'ship_built')`,
-    );
-    if (rows[0].n === 0) return;
+async function drainWork(maxSteps=80):Promise<number>{
+  // One effective deadline at a time. Starved work legitimately
+  // schedules another attempt, even under the fast technical clock.
+  for(let n=0;n<maxSteps;n++){
+    const {rows:[edge]}=await pool.query(
+      `SELECT due_at FROM events WHERE processed_at IS NULL
+        AND kind IN ('work_step','item_fabricated','ship_built')
+        ORDER BY due_at,id LIMIT 1`)
+    if(!edge)return n
+    const result=await processDueEvents(pool,handlers,{nowMs:Math.ceil(+edge.due_at)})
+    expect(result.processed).toBeGreaterThan(0)
   }
+  return maxSteps
 }
 
 beforeAll(async () => {
@@ -136,7 +139,7 @@ describe('W8e — fabrication d\'items à bord', () => {
       [crusaderId],
     );
     await fabricateGearAboard(pool, owner, crusaderId, 'haggler_matrix', FAST);
-    await drainWork(20); // les retries tournent, l'ordre reste
+    expect(await drainWork(20)).toBe(20); // pas de livraison après vingt échéances impayées
     const { rows: order } = await pool.query(
       `SELECT status FROM work_orders WHERE ship_id = $1`,
       [crusaderId],

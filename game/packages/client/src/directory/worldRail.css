@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-20 | docs/OVERHAUL.md §O6.20 | docs/GAME_BOOK.md §9/14/19 | docs/FLIGHT.md §1–12 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
 /** @spec docs/BACKLOG.md#O1-31 | docs/GAME_BOOK.md §3/17 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
 .ls-command-rail .world-mark {
   display: none;
@@ -86,5 +87,20 @@
   }
   .ls-command-rail .world-ports .is-active .world-mark {
     color: #ffe1b3;
+  }
+}
+
+@media (min-width:1181px) {
+  .ls-command-rail .ls-command-rail__group--worlds > .ls-rail-button {
+    grid-template-columns:20px minmax(0,1fr) 16px;
+    gap:3px;
+    padding-inline:5px;
+  }
+  .ls-command-rail .ls-command-rail__group--worlds > .ls-rail-button .ls-rail-button__label {
+    font-size:12px;
+    line-height:1.13;
+    white-space:normal;
+    text-overflow:clip;
+    text-wrap:balance;
   }
 }

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O6-20 | docs/OVERHAUL.md §O6.20 | docs/GAME_BOOK.md §9/14/19 | docs/FLIGHT.md §1–12 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–7 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @verifies This test file verifies: docs/GEAR_CATALOG.md §2–§3; docs/MASTER_PLAN.md §W9e (partie 2); JOURNAL 2026-07-22. */
@@ -183,11 +184,13 @@ describe('W9e — jump_primer et kedge_winch', () => {
     // Boosté vs nu : même distance, arrivée ~×1,5 plus tôt.
     const bare = await shipAt(`v-nb-${run}`, [], starX + 240, starY + 200);
     const t0 = Date.now();
-    const rB = await moveShip(pool, owner, bare, { x: starX + 240, y: starY + 240 }, FAST);
-    const rP = await moveShip(pool, owner, primed, { x: starX + 200, y: starY + 240 }, FAST);
+    const launch = { ...FAST, nowMs: t0 };
+    const rB = await moveShip(pool, owner, bare, { x: starX + 240, y: starY + 240 }, launch);
+    const rP = await moveShip(pool, owner, primed, { x: starX + 200, y: starY + 240 }, launch);
     expect(rP.arrivesAt.getTime() - t0).toBeLessThan(
       (rB.arrivesAt.getTime() - t0) * 0.75,
     );
+    expect(Math.abs(rP.arrivesAt.getTime()-t0-(rB.arrivesAt.getTime()-t0)/1.5)).toBeLessThanOrEqual(1);
   });
 
   it('kedge_winch : 5 pc SANS carburant vers la cible ; MODE BOOST (< 1 u) : tout brûlé, 10 pc', async () => {

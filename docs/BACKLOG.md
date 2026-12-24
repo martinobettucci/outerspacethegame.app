@@ -133,7 +133,7 @@ and W/R rows remain the inventory for individual mechanics.
 - [~] O5.6c · Hold and release articles and construction plans at their physical world. GAME_BOOK §§9/16, DESIGN_GUIDE §§6/14, OPTIONAL_SERVICES §§3–4,6–7, EXCHANGE §§3–5, SCHEMA §§082–083, DAT §§14.21–22, DESIGN_SYSTEM_APP §14.42, MANUAL_PLAN §10.21. Verify sealed items, interrupted packing, availability of another copy, sale isolation, loss and restoration.
 
 <a id="O6-20"></a>
-- [~] O6.20 · Repeatable clocks and destinations. OVERHAUL §O6.20, GAME_BOOK §§9/14/19, FLIGHT §§1–12, DAT §14, DESIGN_SYSTEM_APP §14.40, MANUAL_PLAN §10.19. Compare equal departures, retry actual machining deadlines, distinguish a toxic surface and choose a world by its group.
+- [x] O6.20 · Repeatable clocks and destinations. OVERHAUL §O6.20, GAME_BOOK §§9/14/19, FLIGHT §§1–12, DAT §14, DESIGN_SYSTEM_APP §14.40, MANUAL_PLAN §10.19. Compare equal departures, retry actual machining deadlines, distinguish a toxic surface and choose a world by its group.
 
 ## P0 — Préproduction
 

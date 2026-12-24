@@ -2,6 +2,11 @@
 
 ## [Non publié]
 
+### Choix du monde et horloge de développement (2026-12-24)
+
+- Le libellé de l’index reste lisible auprès de sa touche W. Les parcours au clavier et à la souris identifient les planètes dans leur groupe de navigation.
+- Les contrôles de quai, de vitesse du propulseur et de fabrication embarquée comparent désormais des instants à la même échelle. L’atterrissage et le refus sur un monde toxique ont chacun leur essai.
+
 ### Plans imprimés (2026-12-24)
 
 - Le port sait imprimer 27 plans physiques. La presse montre le bâtiment et son coût de copie. Emportez un exemplaire en soute ou vendez-le à un autre joueur. Le lecteur de la destination enseigne le plan et laisse le chantier à payer.
