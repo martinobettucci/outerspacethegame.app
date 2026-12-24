@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
 /** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–6 | docs/SCHEMA.md §078 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/DESIGN_SYSTEM_APP.md §14.30/14.33 | docs/MANUAL_PLAN.md §10.8/10.11 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §2–5/§9 | docs/FLIGHT.md §14 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §7 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.2–§O6.5 | docs/DAT.md §14 | docs/GAME_BOOK.md §15/§22 | docs/DESIGN_GUIDE.md §1/§3.2/§10.4 */
@@ -291,7 +292,9 @@ export async function garrisonWorld(
   const canInstall = privileges.owner || privileges.garrison;
   const visibleStorage = canInstall || privileges.parking;
   const { rows: units } = await c.query(
-    `SELECT u.*,p.display_name FROM ground_units u JOIN players p ON p.id=u.owner_id
+    `SELECT u.*,p.display_name,(SELECT phase FROM custody_receipts r
+       WHERE r.kind='unit' AND r.subject_id=u.id AND r.owner_id=$2 AND r.phase IN ('packing','sealed')) AS custody
+        FROM ground_units u JOIN players p ON p.id=u.owner_id
         WHERE u.body_id=$1 AND (u.owner_id=$2 OR ($3 AND u.status<>'escrow'))
         ORDER BY u.created_at,u.id`, [bodyId, playerId, world.own],
   );

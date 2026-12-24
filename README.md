@@ -309,6 +309,18 @@ asset leaves the development universe.
   a fresh universe at normal speed to see the date restriction.
   These trips use the local development registry and require no
   wallet, external transfer, public payment or test endpoint.
+* To follow a warehoused freighter, a turret and an unposted pilot,
+  prepare `gate reserves` in a fresh development universe and run
+  `proof/reserves.play.ts`, both at `TIME_SCALE=3600`. Use a new
+  universe for each pass. The compact run adds `ATG_SMALL_VIEW=1`
+  to the browser. Review each record and the links from Fleet and
+  Garrison. Sign back in after the 48 game hours and release all three.
+  For a handover to a visitor, prepare `gate reserve-visit` and run
+  `proof/reserveVisit.play.ts` at `TIME_SCALE=1`. Its separate local
+  history already spans the sixty real days. Use both players to
+  collect the turret, assign the transferred pilot to the right one
+  of two identically named ships, order retrieval and sign back in
+  while retrieval is pending. No wallet or special endpoint is used.
 * For a private, read-only reconciliation of simulated charter grants
   on the same local demonstration database, use
   `pnpm --filter @atg/server exec tsx src/db/measureCampaign.ts grants`.

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
 /** @verifies docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
 /** @verifies docs/BACKLOG.md#O2-20 | docs/FLIGHT.md §18 | docs/GAME_BOOK.md §21/§22 | docs/ANIMATION.md §5 | docs/DESIGN_SYSTEM_APP.md §14.35 | docs/DAT.md §14.17 | docs/MANUAL_PLAN.md §10.14 | docs/AUDIO_PLAN.md §10 */
 import {starfallReports} from '../../src/services/stellarReports.js';
@@ -430,7 +431,7 @@ describe('Public sales, sealed custody and title transfer', () => {
     await close(auction.id);
     expect(await row('SELECT owner_id,status,body_id FROM ground_units WHERE id=$1', [unit.id]))
       .toEqual({ owner_id: second.id, status: 'stored', body_id: port });
-    expect(await canLaunchPurchase(pool, unit.id, second.id, port)).toBe(true);
+    expect(await canLaunchPurchase(pool, unit.id, second.id, port, 'unit')).toBe(true);
   });
 
   it.each([-1,0,1])('checks climate rights when selling a planet at expiry plus %i ms',async offset=>{

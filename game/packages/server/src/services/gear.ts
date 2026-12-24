@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
 /** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
 import {authorizePrint} from './plans.js'
 import {resolveCost} from '@atg/shared'
@@ -78,7 +79,7 @@ async function refitWorld(
   if (ship.status === 'warehoused') {
     const { rows } = await client.query(
       `SELECT 1 FROM events WHERE processed_at IS NULL AND kind='ship_retrieved'
-         AND payload->>'shipId'=$1 LIMIT 1`, [ship.id],
+         AND lower(payload->>'shipId')=$1 LIMIT 1`, [ship.id],
     );
     if (rows.length) throw new CommandError('not_available', 'A launch is already reserved.');
   }

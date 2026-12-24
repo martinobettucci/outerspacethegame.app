@@ -1,3 +1,6 @@
+/** @spec docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
+import { inspectMobile, admitMobile, restoreMobile } from './mobile.js';
+import { mobileKind } from './mobileGuard.js';
 /** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
 import type { PoolClient, Pool } from 'pg';
 import {
@@ -102,18 +105,20 @@ export function custodyInventory(pool: Pool, actor: string, id: string, at?: num
       if (!b) missing('Select one of your worlds.');
       const now = at ?? Date.now();
       const stock = await physical(c, id);
+      const reserves = await inspectMobile(c, actor, id, now);
       const { rows: held } = await c.query<{
         id: string;
         revision: number;
         phase: 'packing' | 'sealed';
         subject_id: string;
+        kind: string;
         ordered_ms: string;
         due_ms: string;
         sealed_ms: string | null;
         unlock_ms: string | null;
       }>(
-        `SELECT id,revision,phase,subject_id,ordered_ms,due_ms,sealed_ms,unlock_ms
-    FROM custody_receipts WHERE host_id=$1 AND owner_id=$2 AND universe=$3 AND kind IN ('article','card')
+        `SELECT id,revision,phase,subject_id,kind,ordered_ms,due_ms,sealed_ms,unlock_ms
+    FROM custody_receipts WHERE ((host_id=$1 AND kind IN ('article','card','unit','ship')) OR (host_id=$2 AND kind='npc')) AND owner_id=$2 AND universe=$3
      AND phase IN ('packing','sealed')`,
         [id, actor, access.universe],
       );
@@ -129,7 +134,9 @@ export function custodyInventory(pool: Pool, actor: string, id: string, at?: num
         });
         bins.set(row.warehouse_id, bin);
       }
-      const locks = held.map((h) => ({ subjectId: h.subject_id, phase: h.phase }));
+      const locks = held
+        .filter((h) => h.kind === 'article' || h.kind === 'card')
+        .map((h) => ({ subjectId: h.subject_id, phase: h.phase }));
       const summary = {
         used: Math.max(0, available.reserved - stock.length),
         held: { packing: 0, sealed: 0 },
@@ -140,7 +147,20 @@ export function custodyInventory(pool: Pool, actor: string, id: string, at?: num
         summary.held.packing += lane.held.packing;
         summary.held.sealed += lane.held.sealed;
       }
-      const map = new Map(held.map((x) => [x.subject_id, x]));
+      const map = new Map(
+        held.map((x) => [
+          x.kind + ':' + x.subject_id,
+          {
+            id: x.id,
+            revision: x.revision,
+            phase: x.phase,
+            orderedMs: Number(x.ordered_ms),
+            dueMs: Number(x.due_ms),
+            sealedMs: x.sealed_ms === null ? null : Number(x.sealed_ms),
+            unlockMs: x.unlock_ms === null ? null : Number(x.unlock_ms),
+          },
+        ]),
+      );
       const blocked =
         Number(b.population) <= 0 || b.awaiting_founders
           ? 'empty'
@@ -151,7 +171,7 @@ export function custodyInventory(pool: Pool, actor: string, id: string, at?: num
               : null;
       const goods = stock.flatMap((row) => {
         if (!GEAR[row.item_key]) return [];
-        const r = map.get(row.id);
+        const r = map.get(articleType(row.item_key) + ':' + row.id);
         return [
           {
             id: row.id,
@@ -160,17 +180,7 @@ export function custodyInventory(pool: Pool, actor: string, id: string, at?: num
             kind: articleType(row.item_key),
             label: displayName(row.item_key),
             blocked: r ? null : (blocked ?? (row.public ? 'displayed' : null)),
-            receipt: r
-              ? {
-                  id: r.id,
-                  revision: r.revision,
-                  phase: r.phase,
-                  orderedMs: Number(r.ordered_ms),
-                  dueMs: Number(r.due_ms),
-                  sealedMs: r.sealed_ms === null ? null : Number(r.sealed_ms),
-                  unlockMs: r.unlock_ms === null ? null : Number(r.unlock_ms),
-                }
-              : null,
+            receipt: r ?? null,
           },
         ];
       });
@@ -195,6 +205,11 @@ export function custodyInventory(pool: Pool, actor: string, id: string, at?: num
         used: summary.used,
         held: summary.held,
         goods,
+        reserves: reserves.map((v) => {
+          const receipt = map.get(v.kind + ':' + v.id) ?? null;
+          const refusal = v.kind === 'npc' ? (now < access.eligibleMs ? 'age' : null) : blocked;
+          return { ...v, receipt, blocked: receipt ? null : (refusal ?? v.blocked) };
+        }),
         recipients,
       };
     },
@@ -263,26 +278,35 @@ export function packSubject(pool: Pool, actor: string, input: OrderSubjectBody, 
         unavailable('This request already has different terms.');
       return acknowledgment(r);
     }
-    if (input.kind !== 'article' && input.kind !== 'card')
-      unavailable('Choose an article or a printed plan.');
-    const world = await ownWorld(c, input.hostId, actor);
-    await assertOffSiege(c, input.hostId);
-    if (
-      world.awaiting_founders ||
-      !(Number(world.population) > 0) ||
-      world.config?.annihilated ||
-      (await listed(c, input.hostId))
-    )
-      unavailable('Use a settled, controlled world outside an active sale.');
-    const [p] = await physical(c, input.hostId, input.subjectId);
-    if (!p || !GEAR[p.item_key] || p.public || articleType(p.item_key) !== input.kind)
-      unavailable('Use a private article on this world.');
+    if (input.kind === 'world') unavailable('Choose a mobile reserve, an article or a printed plan.');
+    if (input.kind === 'npc') {
+      if (input.hostId !== actor) forbidden('Use your own personal reserve.');
+    } else {
+      const world = await ownWorld(c, input.hostId, actor);
+      await assertOffSiege(c, input.hostId);
+      if (
+        world.awaiting_founders ||
+        !(Number(world.population) > 0) ||
+        world.config?.annihilated ||
+        (await listed(c, input.hostId))
+      )
+        unavailable('Use a settled, controlled world outside an active sale.');
+    }
+    let label: string;
+    if (mobileKind(input.kind)) {
+      label = await admitMobile(c, actor, input.hostId, time, { kind: input.kind, id: input.subjectId });
+    } else {
+      const [p] = await physical(c, input.hostId, input.subjectId);
+      if (!p || !GEAR[p.item_key] || p.public || articleType(p.item_key) !== input.kind)
+        unavailable('Use a private article on this world.');
+      label = displayName(p.item_key);
+    }
     if (time < account.eligibleMs) forbidden('Your account is still too young to store a holding.');
     const { receipt: r, created } = await newReceipt(c, {
       ...input,
       ownerId: actor,
       universe: account.universe,
-      label: displayName(p.item_key),
+      label,
       orderedMs: time,
       dueMs: custodyClock.packingDue(time, clock.scale ?? config.TIME_SCALE),
     });
@@ -294,15 +318,20 @@ async function target(c: Conn, id: string, actor?: string) {
   const {
     rows: [link],
   } = await c.query(
-    'SELECT host_id FROM custody_receipts WHERE id=$1 AND ($2::uuid IS NULL OR owner_id=$2)',
+    'SELECT host_id,kind FROM custody_receipts WHERE id=$1 AND ($2::uuid IS NULL OR owner_id=$2)',
     [id, actor ?? null],
   );
   if (!link) return null;
   const {
     rows: [world],
-  } = await c.query('SELECT owner_id,config FROM bodies WHERE id=$1 FOR UPDATE', [link.host_id]);
+  } = await c.query(
+    link.kind === 'npc'
+      ? 'SELECT id AS owner_id FROM players WHERE id=$1 FOR UPDATE'
+      : 'SELECT owner_id,config FROM bodies WHERE id=$1 FOR UPDATE',
+    [link.host_id],
+  );
   const r = await lockReceipt(c, id);
-  if (!r || (actor && r.ownerId !== actor) || !(r.kind === 'article' || r.kind === 'card')) return null;
+  if (!r || (actor && r.ownerId !== actor) || r.kind === 'world') return null;
   return { world, r };
 }
 export async function finishPacking(c: Conn, event: GameEvent) {
@@ -311,6 +340,20 @@ export async function finishPacking(c: Conn, event: GameEvent) {
   const t = await target(c, id);
   if (!t || t.r.phase !== 'packing' || t.r.dueMs !== +event.dueAt) return;
   const { r, world } = t;
+  if (mobileKind(r.kind)) {
+    const [v] = await inspectMobile(c, r.ownerId, r.hostId, r.dueMs, { kind: r.kind, id: r.subjectId });
+    if (!world || world.config?.annihilated || !v || v.blocked)
+      await advanceReceipt(c, r, { phase: 'lost', atMs: r.dueMs, reason: 'missing' });
+    else if (world.owner_id !== r.ownerId)
+      await advanceReceipt(c, r, { phase: 'conquered', atMs: r.dueMs, reason: 'capture' });
+    else
+      await advanceReceipt(c, r, {
+        phase: 'sealed',
+        atMs: r.dueMs,
+        unlockMs: custodyClock.transferUnlock(r.dueMs),
+      });
+    return;
+  }
   const [item] = await physical(c, r.hostId, r.subjectId);
   if (!item || !world || world.config?.annihilated || articleType(item.item_key) !== r.kind)
     await advanceReceipt(c, r, { phase: 'lost', atMs: r.dueMs, reason: 'missing' });
@@ -338,20 +381,30 @@ export function releaseSubject(pool: Pool, actor: string, input: ReleaseSubjectB
       r.phase !== 'sealed' ||
       r.revision !== input.revision ||
       r.unlockMs === null ||
-      (r.kind !== 'article' && r.kind !== 'card')
+      r.kind === 'world'
     )
       unavailable('Review the current receipt.');
-    await assertOffSiege(c, r.hostId);
-    const [p] = await physical(c, r.hostId, r.subjectId);
-    if (!p) unavailable('The physical article is no longer here.');
+    if (r.kind !== 'npc') await assertOffSiege(c, r.hostId);
     if (recipient !== actor) {
-      if (now < r.unlockMs) forbidden('Only the original owner may release this article for now.');
+      if (now < r.unlockMs) forbidden('Only the original owner may release this reserve for now.');
       const docked = await c.query(
-        "SELECT 1 FROM ships WHERE docked_body_id=$1 AND owner_id=$2 AND status='docked' ORDER BY id LIMIT 1 FOR UPDATE SKIP LOCKED",
+        r.kind === 'npc'
+          ? `SELECT 1 FROM ships s JOIN bodies w ON w.id=s.docked_body_id WHERE w.owner_id=$1 AND s.owner_id=$2
+      AND s.status='docked' AND w.body_type='planet' AND w.population>0 AND NOT w.awaiting_founders
+      ORDER BY w.id,s.id LIMIT 1 FOR UPDATE OF w,s SKIP LOCKED`
+          : "SELECT 1 FROM ships WHERE docked_body_id=$1 AND owner_id=$2 AND status='docked' ORDER BY id LIMIT 1 FOR UPDATE SKIP LOCKED",
         [r.hostId, recipient],
       );
       if (!docked.rowCount) unavailable('The selected recipient needs an available ship docked here.');
     }
+    if (mobileKind(r.kind)) {
+      await restoreMobile(c, actor, r.hostId, now, { kind: r.kind, id: r.subjectId }, recipient);
+      return acknowledgment(
+        await advanceReceipt(c, r, { phase: 'released', recipientId: recipient, atMs: now }),
+      );
+    }
+    const [p] = await physical(c, r.hostId, r.subjectId);
+    if (!p) unavailable('The physical article is no longer here.');
     const decision = custodyGoods.decideGroundReturn({
       actor,
       recipient,

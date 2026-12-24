@@ -1,17 +1,31 @@
+/** @spec docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
 /** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Archive, BookOpen, Boxes, RefreshCw } from 'lucide-react';
+import {
+  ArrowLeft,
+  Archive,
+  BookOpen,
+  Boxes,
+  RefreshCw,
+  Shield,
+  Contact,
+  Rocket,
+  LockKeyhole,
+} from 'lucide-react';
 import { useAppState } from '../state';
 import { CustodyCounter, type Lang } from './CustodyCounter';
 import { CustodyArchive } from './CustodyArchive';
-import { useCustody } from './useCustody';
+import { ReserveStage } from './ReserveStage';
+import './drawers.css';
+import { useCustody, type Drawer, drawerOf, drawerRows } from './useCustody';
 import { MagazineStage } from './MagazineStage';
 import './custody.css';
-type Props = { world?: string; subject?: string; lang: Lang; openHelp: () => void };
-export default function CustodyRoom({ world, subject, lang, openHelp }: Props) {
+type Props = { drawerKey?:Drawer; world?: string; subject?: string; lang: Lang; openHelp: () => void };
+export default function CustodyRoom({ world, subject, drawerKey, lang, openHelp }: Props) {
   const { me, setView } = useAppState();
   const worlds = me!.planets;
   const [requested, choose] = useState(world);
+  const [drawer, selectDrawer] = useState<Drawer>(drawerKey??'goods');
   const [initial, show] = useState(subject);
   const host = worlds.find((x) => x.id === requested)?.id ?? worlds[0]!.id;
   const [page, archivePage] = useState<number | null>(null);
@@ -20,6 +34,7 @@ export default function CustodyRoom({ world, subject, lang, openHelp }: Props) {
     host,
     page,
     lang,
+    drawer,
   );
   const fr = lang === 'fr';
   const title = useRef<HTMLHeadingElement>(null);
@@ -75,7 +90,7 @@ export default function CustodyRoom({ world, subject, lang, openHelp }: Props) {
             ))}
           </select>
         )}
-        {page === null && stock && (
+        {page === null && drawer === 'goods' && stock && (
           <span className="magazine-load">
             {fr ? 'Places' : 'Slots'}{' '}
             <b>
@@ -119,6 +134,67 @@ export default function CustodyRoom({ world, subject, lang, openHelp }: Props) {
           <BookOpen />
         </button>
       </header>
+      {page === null && stock && (
+        <div
+          className="cr-rack"
+          role="group"
+          aria-label={fr ? 'Catégories de réserves' : 'Reserve categories'}
+        >
+          {(
+            [
+              ['goods', Boxes, fr ? 'Articles et plans' : 'Goods & plans'],
+              ['ship', Rocket, fr ? 'Vaisseaux' : 'Ships'],
+              ['unit', Shield, fr ? 'Unités au sol' : 'Ground units'],
+              ['npc', Contact, fr ? 'Personnel' : 'Personnel'],
+            ] as const
+          ).map(([d, Icon, title]) => {
+            const rows = drawerRows(stock, d),
+              held = rows.filter((r) => !!r.receipt).length;
+            return (
+              <button
+                type="button"
+                className="ls-button"
+                key={d}
+                disabled={busy}
+                aria-label={title}
+                aria-pressed={drawer === d}
+                onClick={() => {
+                  if (d !== drawer) {
+                    show(undefined);
+                    selectDrawer(d);
+                    body.current?.scrollTo(0, 0);
+                  }
+                }}
+              >
+                <Icon aria-hidden="true" />
+                {title}
+                <b>{rows.length}</b>
+                {held > 0 && (
+                  <em>
+                    <LockKeyhole aria-label={fr ? 'Sous scellés' : 'Under seal'} />
+                    {held}
+                  </em>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      )}
+      {stock && page === null && !drawerRows(stock, drawer).length && drawer !== 'goods' && (
+        <div className="cr-empty">
+          {drawer === 'npc'
+            ? fr
+              ? 'Seuls les membres du personnel sans poste apparaissent.'
+              : 'Only unassigned personnel appear in this reserve.'
+            : drawer === 'unit'
+              ? fr
+                ? 'Remisez une unité au sol dans un entrepôt privé sur ce monde.'
+                : 'Store a ground unit in a private warehouse on this world.'
+              : fr
+                ? 'Remisez un cargo, un transport civil ou un vaisseau de combat vide dans un entrepôt privé.'
+                : 'Store an empty cargo, civilian or combat ship in a private warehouse here.'}
+        </div>
+      )}
       {error && (
         <p role="alert" className="magazine-warning">
           {error}
@@ -137,21 +213,30 @@ export default function CustodyRoom({ world, subject, lang, openHelp }: Props) {
       <div className="magazine-body" ref={body}>
         {page === null && stock ? (
           <CustodyCounter
-            key={host}
+            key={host + drawer}
             initial={initial}
             lang={lang}
             records={records}
             now={now}
             busy={busy || fault}
             onConfirm={order}
-            renderStage={(item) => (
-              <MagazineStage
-                copy={stock.goods.find((g) => g.id === item.id)!}
-                lang={lang}
-                now={now}
-                scale={me!.timeScale}
-              />
-            )}
+            renderStage={(item) =>
+              drawer !== 'goods' ? (
+                <ReserveStage
+                  unit={stock.reserves.find((g) => g.id === item.id && g.kind === drawer)!}
+                  now={now}
+                  scale={me!.timeScale}
+                  lang={lang}
+                />
+              ) : (
+                <MagazineStage
+                  copy={stock.goods.find((g) => g.id === item.id)!}
+                  lang={lang}
+                  now={now}
+                  scale={me!.timeScale}
+                />
+              )
+            }
           />
         ) : archive ? (
           <CustodyArchive
@@ -164,7 +249,8 @@ export default function CustodyRoom({ world, subject, lang, openHelp }: Props) {
             onRelease={(id) => {
               const entry = archive.entries.find((r) => r.id === id);
               if (entry) {
-                choose(entry.hostId);
+                if (entry.kind !== 'npc') choose(entry.hostId);
+                selectDrawer(drawerOf(entry.kind));
                 show(entry.subjectId);
                 archivePage(null);
               }

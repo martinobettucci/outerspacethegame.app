@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
 /** @spec docs/BACKLOG.md#O2-16 | docs/FLIGHT.md §15 | docs/DESIGN_SYSTEM_APP.md §14.31 | docs/MANUAL_PLAN.md §10.9 | docs/OVERHAUL.md §O6.16 */
 import {callSigns} from '../components/callSigns';
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §12/§13 | docs/GAME_BOOK.md §6/22 | docs/DESIGN_GUIDE.md §3.5/8.8/10.4 | docs/DESIGN_SYSTEM_APP.md §14.13/14.28–14.29 | docs/MANUAL_PLAN.md §10.7 | docs/OVERHAUL.md §O6.16 */
@@ -75,7 +76,7 @@ export function FleetScreen() {
           <span>
             <strong>{s.name}</strong>
             <small>{manifest(s)}</small>
-            <em data-warning={s.status==='stranded'||duty(s)>s.crewCount}>{displayKey(s.status)}</em>
+            <em data-warning={s.status==='stranded'||duty(s)>s.crewCount}>{displayKey(s.custody??s.status)}</em>
           </span>
         </button>)}
       </div>
@@ -88,7 +89,7 @@ export function FleetScreen() {
           <h2>{current.name}</h2>
         </div>
         <div className="atg-signal-position">
-          <RadioTower size={18}/>{home?.name??'Deep space'}<br/>
+          <RadioTower size={18}/>{current.berthName??home?.name??'Deep space'}<br/>
           <small>{current.x.toFixed(1)}  ·  {current.y.toFixed(1)} pc</small>
         </div>
       </header>
@@ -124,10 +125,12 @@ export function FleetScreen() {
             <span className="atg-kicker">{fit.length?'Installed equipment':'Drive'}</span>
             <p>{fit.length?fit.map(displayKey).join(' · '):current.engineType?current.engineType+' engine':current.hullCategory==='probe'&&current.probeLevel===1?'Solar sail':'Integrated drive'}</p>
           </div>
-          <CrewBoard key={current.id} ship={current} fleet={roster??[]} refresh={()=>setAttempt(a=>a+1)}/>
+          {current.custody?<button type="button" className="ls-button ls-button--accent"
+          onClick={()=>setView({kind:'registry',custody:true,drawer:'ship',world:current.dockedBodyId??undefined,subject:current.id})}>
+          {displayKey(current.custody)} · Inspect seal <ArrowRight size={17}/></button>:<><CrewBoard key={current.id} ship={current} fleet={roster??[]} refresh={()=>setAttempt(a=>a+1)}/>
           <button type="button" className="ls-button ls-button--accent" onClick={()=>setView({kind:'galaxy',shipId:current.id})}>
             <Focus size={17}/> Command ship <ArrowRight size={17}/>
-          </button>
+          </button></>}
         </footer>
       </div>
     </section>}

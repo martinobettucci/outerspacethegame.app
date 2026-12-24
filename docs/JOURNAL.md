@@ -7340,3 +7340,48 @@ All seven active equipment checks passed at each rate, one and
 processing its test completion, with only the batch end brought
 forward. The full isolated database pass also includes the
 pending O5.6d work in this checkout. The pass returned 700 out of 700 across 82 files in 163.94 seconds.
+
+### O5.6d · The visitor at Velix
+
+Three distinct mobile subject classes reached the local counter.
+A stored ship or turret uses its actual private warehouse slot.
+Personnel use the roster of their account. The selected asset's
+display and command checks use its physical identity. The two
+harbour views and crew posting all agree with the receipt. A buyer
+can use that particular vehicle at the port without acquiring
+general access. The automatic departure switch, posting,
+retrieval, display changes, loading and warehouse alterations
+check the physical lock. Live processors prevent sealing too.
+
+Review found four defects. A mixed-case retrieval id could evade
+a textual comparison. A level change could disguise a valid
+warehouse as a lost berth. The flight alarm still accepted orders.
+A unit receipt could authorize departure of a ship with the same
+identifier. Canonical and legacy id checks, a final departure
+guard and subject-kind restrictions now cover those cases. An
+admission check waits for the physical row then reads the live
+lock. An integration exercise lets two opposing commands compete
+for the same row. Only one commits, with results matching both
+the pending event and the exact receipt.
+
+The complete database run returned 700/700 at normal speed after
+the O6.21 correction. The two affected suites passed 46/46 at
+normal speed. Eight focused files passed 148/148 at 3,600.
+Type checks, 1,919 shared, 1,252 server and 3,752 client checks
+and the development build passed. Client build time 8.37 seconds.
+
+Keyboard and mouse only, separate from API tests. The local
+career supplied an industrial history, a paid military line,
+storage, an idle pilot and a port. A fresh owner signed in,
+ordered three different receipts, inspected the correct one
+from Fleet and Garrison, signed back in after the 48 game hours
+and released them in place. Normal animation at 1,366 by 840 and
+reduced at 1,152 by 720 produced moving and stationary inspection
+samples respectively. The final normal pass took 1.2 minutes.
+On the other career both parties signed in at normal clock rate
+with receipts already more than sixty days old. The second player
+loaded the turret aboard, put the transferred pilot on the right
+freighter of two with the same name and confirmed the outstanding
+launch after reconnecting. This took 27.3 then 25.8 seconds on
+separate histories. These passes stop during the one-hour launch.
+A wider inspection is needed for the freighter behind its rack.

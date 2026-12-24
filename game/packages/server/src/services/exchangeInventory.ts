@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
+import {assertMovable,mobileKind,activeSubjects} from '../custody/mobileGuard.js';
 /** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 /** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
@@ -25,6 +27,7 @@ async function assertUnlisted(c: Reader, kind: ExchangeAssetKind, assetId: strin
     "SELECT 1 FROM exchange_listings WHERE asset_kind=$1 AND asset_id=$2 AND status='open'",
     [kind, assetId],
   );
+  if(mobileKind(kind))await assertMovable(c,kind,assetId);
   if (rowCount) unavailable('This asset is committed to a sale. Withdraw the listing first.');
 }
 
@@ -39,13 +42,15 @@ export async function assertWarehouseClosable(c: Reader, warehouseId: string) {
 }
 
 /** Requires a title transfer at this world, in addition to the launcher's owner check. */
-export async function canLaunchPurchase(c: Reader, id: string, playerId: string, bodyId: string) {
+export async function canLaunchPurchase(c: Reader, id: string, playerId: string, bodyId: string, kind: 'unit' | 'ship' = 'ship') {
   const { rowCount } = await c.query(
     `SELECT 1 FROM exchange_listings
-     WHERE status='sold' AND asset_id=$1 AND winner_id=$2 AND body_id=$3
+     WHERE status='sold' AND asset_id=$1 AND winner_id=$2 AND body_id=$3 AND asset_kind=$4
      UNION ALL SELECT 1 FROM trades WHERE slot_index=-2 AND trader=$2 AND body_id=$3
-       AND got_resource IN ('ship:'||($1::uuid)::text, 'unit:'||($1::uuid)::text) LIMIT 1`,
-    [id, playerId, bodyId],
+       AND got_resource = $4::text||':'||($1::uuid)::text
+     UNION ALL SELECT 1 FROM custody_receipts WHERE subject_id=$1 AND kind=$4
+       AND phase='released' AND recipient_id=$2 AND owner_id<>recipient_id AND host_id=$3 LIMIT 1`,
+    [id, playerId, bodyId, kind],
   );
   return !!rowCount;
 }
@@ -77,7 +82,7 @@ export async function warehouseAssets(
   const { rows: ships } = await c.query(
     `SELECT s.*,
        EXISTS (SELECT 1 FROM events e WHERE e.kind='ship_retrieved' AND e.processed_at IS NULL
-               AND e.payload->>'shipId'=s.id::text) AS launching,
+               AND lower(e.payload->>'shipId')=s.id::text) AS launching,
        (SELECT count(*)::int FROM npcs n WHERE n.bound_host_type='ship' AND n.bound_host_id=s.id) AS crew,
        (SELECT max(n.account_bound_until) FROM npcs n
           WHERE n.bound_host_type='ship' AND n.bound_host_id=s.id) AS bound_until
@@ -132,7 +137,8 @@ export async function warehouseAssets(
     "SELECT asset_id FROM exchange_listings WHERE body_id=$1 AND status='open'", [world.id],
   );
   const taken = new Set(listed.map((r) => r.asset_id));
-  return assets.filter((a) => !taken.has(a.id));
+  const held=await activeSubjects(c,assets.filter(a=>mobileKind(a.kind)).map(a=>a.id));
+  return assets.filter((a) => !taken.has(a.id) && !held.has(a.kind+':'+a.id));
 }
 
 async function ensureRoom(
@@ -294,7 +300,9 @@ export async function saleAssets(
       `SELECT * FROM npcs WHERE owner_id=$1 AND bound_host_type IS NULL ORDER BY id${selected ? ' FOR UPDATE' : ''}`,
       [ownerId],
     );
+    const held=await activeSubjects(c,rows.map(r=>r.id),'npc');
     for (const row of rows) {
+      if(held.has('npc:'+row.id)) continue;
       assets.push({
         kind: 'npc', key: row.role, id: row.id, name: row.role, bond: 0, relistAt: null,
         blocked: row.account_bound_until && ms(row.account_bound_until) > nowMs

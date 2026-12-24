@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
 /** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { call, type Me } from '../api';
@@ -23,7 +24,57 @@ export interface StoredCopy {
   blocked: null | 'empty' | 'listed' | 'age' | 'displayed';
   receipt: Held | null;
 }
+export type Drawer = 'goods' | 'ship' | 'unit' | 'npc';
+type Reason =
+  | 'empty'
+  | 'listed'
+  | 'age'
+  | 'displayed'
+  | 'busy'
+  | 'hold'
+  | 'bound'
+  | 'crewed'
+  | 'full'
+  | 'yard'
+  | 'sale'
+  | 'damaged';
+export interface MobileCard {
+  id: string;
+  kind: 'ship' | 'unit' | 'npc';
+  key: string;
+  label: string;
+  warehouseTile: number | null;
+  blocked: Reason | null;
+  receipt: Held | null;
+  vehicle?: {
+    size: 's' | 'm' | 'l';
+    hp: number;
+    maxHp: number;
+    berth: { name: string; used: number; capacity: number } | null;
+    equipment: string[];
+    fuel: number | null;
+    personnel: number;
+    travellers: number;
+    freight: number;
+    level: number;
+    accessories: string[];
+    upgrades: Record<string, number>;
+  };
+  person?: {
+    people: 'human' | 'forged' | 'vess';
+    role: string;
+    rarity: string;
+    until: number | null;
+    rolls: Record<string, number>;
+  };
+}
+export function drawerRows(stock: Magazine, drawer: Drawer): Array<StoredCopy | MobileCard> {
+  return drawer === 'goods' ? stock.goods : stock.reserves.filter((r) => r.kind === drawer);
+}
+export const drawerOf = (kind: string): Drawer =>
+  kind === 'npc' || kind === 'ship' || kind === 'unit' ? kind : 'goods';
 export interface Magazine {
+  reserves: MobileCard[];
   id: string;
   name: string;
   now: number;
@@ -40,14 +91,30 @@ export interface Archive extends CustodyHistory {
 const path = '/registry/custody';
 export const inventory = (owner: string, host: string) =>
   call<Magazine>('GET', path + '?hostId=' + encodeURIComponent(host), undefined, owner);
-const cause = {
+export const cause = {
   en: {
+    busy: 'Wait for the current operation to end and disengage any automatic orders.',
+    hold: 'Unload passengers, freight and carried units before packing.',
+    bound: 'Wait for the individual account lock to expire.',
+    crewed: 'This ship still has crew. Launch it and store it again to release them.',
+    full: 'Restore enough bays of this size in this warehouse.',
+    yard: 'Move this vehicle to an active private warehouse in Trade.',
+    sale: 'Withdraw the sale before packing.',
+    damaged: 'The original hardware is no longer in working order.',
     empty: 'Land the founding crew before using this magazine.',
     listed: 'Withdraw this planet from sale first.',
     age: 'The registration date controls access. Game speed does not change it.',
     displayed: 'Take this copy off public display first.',
   },
   fr: {
+    busy: 'Terminez l’opération et arrêtez les ordres automatiques.',
+    hold: 'Débarquez les passagers, le fret et les véhicules transportés.',
+    bound: 'Attendez la fin de la protection individuelle du contrat.',
+    crewed: 'Ce vaisseau a encore un équipage. Ressortez-le et remisez-le pour libérer ses membres.',
+    full: 'Libérez assez de places de cette taille dans cet entrepôt.',
+    yard: 'Dans Commerce, placez ce véhicule dans un entrepôt privé en activité.',
+    sale: 'Retirez l’annonce de vente.',
+    damaged: 'Le véhicule d’origine ne fonctionne plus.',
     empty: 'Débarquez les premiers colons pour ouvrir cette réserve.',
     listed: 'Retirez cette planète de la vente.',
     age: 'La date d’inscription détermine l’accès. Accélérer le jeu ne change pas cette date.',
@@ -55,9 +122,14 @@ const cause = {
   },
 };
 export const serial = (id: string) => id.replaceAll('-', '').slice(0, 8).toUpperCase();
-export function register(m: Magazine, owner: Me['player'], lang: Lang): Holding[] {
+export function register(
+  m: Magazine,
+  owner: Me['player'],
+  lang: Lang,
+  drawer: Drawer = 'goods',
+): Holding[] {
   const named = describeHoldings(
-    m.goods.map((g) => ({
+    drawerRows(m, drawer).map((g) => ({
       ...g,
       location: m.name,
       disposition: g.receipt ? ('locked' as const) : g.blocked ? ('denied' as const) : ('ready' as const),
@@ -70,20 +142,37 @@ export function register(m: Magazine, owner: Me['player'], lang: Lang): Holding[
     return {
       id: g.id,
       serial: g.shortCode,
-      version: r ? r.id + '.' + r.revision : g.key,
+      version: r
+        ? r.id + '.' + r.revision
+        : g.kind === 'card' || g.kind === 'article'
+          ? g.key
+          : JSON.stringify([
+              g.key,
+              g.warehouseTile,
+              g.kind,
+              g.label,
+              'vehicle' in g ? g.vehicle : undefined,
+            ]),
       revisionLabel: r ? 'R' + r.revision : '–',
       kind: g.typeName,
       location:
-        m.name +
-        ' · ' +
-        (g.warehouseTile === null
+        g.kind === 'npc'
           ? lang === 'fr'
-            ? 'Réserve au sol'
-            : 'Surface store'
-          : (lang === 'fr' ? 'Entrepôt · case ' : 'Warehouse · tile ') + g.warehouseTile),
+            ? 'Réserve personnelle'
+            : 'Personal reserve'
+          : m.name +
+            ' · ' +
+            (g.warehouseTile === null
+              ? lang === 'fr'
+                ? 'Réserve au sol'
+                : 'Surface store'
+              : (lang === 'fr' ? 'Entrepôt · case ' : 'Warehouse · tile ') + g.warehouseTile),
       label: g.label + ' · ' + g.shortCode,
       phase: r?.phase ?? (g.blocked ? 'blocked' : 'available'),
       ...(g.blocked ? { note: cause[lang][g.blocked] } : {}),
+      ...(g.kind === 'npc' && g.blocked === 'bound' && g.person?.until
+        ? { restrictedUntil: g.person.until }
+        : {}),
       ...(g.blocked === 'age' ? { restrictedUntil: m.eligibleMs } : {}),
       ...(r
         ? {
@@ -104,7 +193,13 @@ export function register(m: Magazine, owner: Me['player'], lang: Lang): Holding[
     };
   });
 }
-export function useCustody(me: Me, host: string, page: number | null, lang: Lang) {
+export function useCustody(
+  me: Me,
+  host: string,
+  page: number | null,
+  lang: Lang,
+  drawer: Drawer = 'goods',
+) {
   const [state, set] = useState<{
     owner: string;
     host: string;
@@ -179,7 +274,7 @@ export function useCustody(me: Me, host: string, page: number | null, lang: Lang
     };
   }, [read]);
   const now = local + (current?.offset ?? 0);
-  const next = current?.stock.goods.find(
+  const next = (current ? drawerRows(current.stock, drawer) : []).find(
     (g) => g.receipt?.phase === 'packing' && g.receipt.dueMs <= now,
   )?.receipt;
   useEffect(() => {
@@ -187,10 +282,10 @@ export function useCustody(me: Me, host: string, page: number | null, lang: Lang
     last.current = next.id;
     void read();
   }, [next, read]);
-  const records = current ? register(current.stock, me.player, lang) : [];
+  const records = current ? register(current.stock, me.player, lang, drawer) : [];
   async function order(t: Ticket) {
     if (locked.current || !current || fault) return;
-    const good = current.stock.goods.find((g) => g.id === t.id);
+    const good = drawerRows(current.stock, drawer).find((g) => g.id === t.id);
     const record = records.find((g) => g.id === t.id);
     if (!good || !record || record.version !== t.version) return;
     locked.current = true;
@@ -200,7 +295,11 @@ export function useCustody(me: Me, host: string, page: number | null, lang: Lang
     let attempt: PackOrder | undefined;
     try {
       if (t.action === 'pack') {
-        const send = orders.begin(owner, { kind: good.kind, subjectId: t.id, hostId: host });
+        const send = orders.begin(owner, {
+          kind: good.kind,
+          subjectId: t.id,
+          hostId: good.kind === 'npc' ? owner : host,
+        });
         if (!send.ok || send.disposition === 'duplicate') throw Error(reason);
         attempt = send.order;
         await call('POST', path + '/pack', { ...attempt.target, requestId: attempt.requestId }, owner);

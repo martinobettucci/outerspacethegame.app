@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §4 | docs/DESIGN_GUIDE.md §6/§10.1 | docs/MANUAL_PLAN.md §6 */
 import {
   COMBAT, containersUsedTotal, effectiveContainers, FREE_GROUND_BUFFER, GARRISON_SLOTS_PER_TILE,
@@ -85,6 +86,7 @@ export function asGroundVehicle(row: pg.QueryResultRow, playerId: string): Groun
     id: row.id, name: row.display_name, own: row.owner_id === playerId,
     key: row.unit_key, level: row.level, hp: row.hp, size: row.size,
     status: row.status, powered: row.powered,
+    ...(row.owner_id===playerId&&row.custody?{custody:row.custody}:{}),
     transitionAt: row.transition_at ? combatMs(row.transition_at) : null,
     serviceAt: row.service_at ? combatMs(row.service_at) : null,
     warehouse: !!row.warehouse_id,

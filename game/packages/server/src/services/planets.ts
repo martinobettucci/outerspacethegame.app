@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
+import {assertUnreservedStore} from '../custody/mobileGuard.js';
 import {countedPlans,readPlan} from './plans.js'
 /** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
@@ -1289,6 +1291,7 @@ export async function setBuildingSettings(
       if (!['public', 'private'].includes(settings.visibility)) {
         throw new CommandError('workforce_invalid', 'Visibilité inconnue');
       }
+      await assertUnreservedStore(client,buildingId);
       if (settings.visibility === 'private') await assertWarehouseClosable(client, buildingId);
       await client.query(
         `UPDATE buildings
@@ -1511,6 +1514,7 @@ export async function levelUpBuilding(
       throw new CommandError('not_available', 'Le bâtiment doit être actif pour monter de niveau');
     }
     const key = rows[0].key as BuildingKey;
+    if (key === 'warehouse') await assertUnreservedStore(client, buildingId);
     const def = BUILDINGS[key];
     const level = rows[0].level as number;
     if (level >= 3) {
@@ -1624,6 +1628,7 @@ export async function demolishBuilding(
     }
     const def = BUILDINGS[rows[0].key as BuildingKey];
     await assertOffSiege(client, bodyId);
+    if (def.key === 'warehouse') await assertUnreservedStore(client,buildingId);
     if (def.key === 'warehouse' || def.key === 'market') {
       await voidExchangeBuilding(client, buildingId, nowMs);
     }
@@ -1633,7 +1638,7 @@ export async function demolishBuilding(
          UNION ALL SELECT 1 FROM unit_queue WHERE district_id=$1
          UNION ALL SELECT 1 FROM ships s WHERE warehouse_id=$1 AND
           (installing_item IS NOT NULL OR EXISTS (SELECT 1 FROM events e WHERE e.kind='ship_retrieved'
-           AND e.processed_at IS NULL AND e.payload->>'shipId'=s.id::text)) LIMIT 1`,
+           AND e.processed_at IS NULL AND lower(e.payload->>'shipId')=s.id::text)) LIMIT 1`,
         [buildingId],
       );
       if (pending.length) throw new CommandError('not_available', 'Finish assembly, refitting or deployment here before demolition.');

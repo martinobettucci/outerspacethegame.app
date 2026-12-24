@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
 /** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
 /** @spec docs/BACKLOG.md#O5-5b | docs/OPTIONAL_SERVICES.md §5.4 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.39 | docs/MANUAL_PLAN.md §10.18 */
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
@@ -70,8 +71,8 @@ function Guidelines() {
       <h3>Custody at the port</h3>
       <p>
         Open Registry with R, then Custody, or follow the link from the warehouse. Select a world
-        and compare the short serial beside each name. Each line is a physical copy on that world.
-        Only loose private items and printed plans are eligible. Remove public offers first.
+        and compare the short serial beside each name. In Goods &amp; plans you can deposit
+        loose private items and printed plans. Remove public offers first.
         The local simulation opens when your account reaches {POD_MIN_ACCOUNT_AGE_DAYS} real days.
         Check the displayed date if it is still too early.
       </p>
@@ -88,6 +89,30 @@ function Guidelines() {
         {' '}{custodyClock.FIRST_HOLDER_DAYS} real days under seal, you can instead select
         a player docked here. That player collects it from Market, Claims, at the same port.
         Leave room on the ship. Game speed changes the packing wait only.
+      </p>
+      <h3>Vehicles and personnel</h3>
+      <p>
+        Use Ships or Ground units to inspect a reserve. In Trade, move the vehicle out of
+        surface storage into an active private warehouse on your own planet. Read the
+        plate for space by size, damage and mounted equipment. Store the ship with
+        its hold empty, passengers disembarked and orders stopped. Storing releases the crew.
+        A vehicle under seal still uses a place. Its fittings, tank, life support and any
+        existing damage go with it. Use Inspect seal from Fleet or Defense to return to the record.
+      </p>
+      <p>
+        Personnel lists officers without a post. Their contracts stay with the account.
+        Read the binding date before packing. A person already held cannot take a post or
+        enter a sale. A warehouse hit cannot affect an independent personnel pass.
+      </p>
+      <p>
+        Once the initial restriction ends, the recipient needs a ship at the same port for
+        vehicles. A personal handover also needs a visit to one of the owner's ports.
+        Open Fleet and pick the warehoused ship by its serial. Use Crew manifest to
+        assign the pilot, then Command ship and Retrieve. The new owner needs a
+        spare dock and the usual launch time. In Defense, choose Garrison and
+        the host world. Select the reserved unit and Load it into your docked carrier.
+        Check Carriers to see the loaded vehicle. Owning a unit does not grant deployment
+        rights at the visitor's port.
       </p>
     </>
   );

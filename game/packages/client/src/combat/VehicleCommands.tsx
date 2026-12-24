@@ -1,3 +1,5 @@
+import {useAppState} from '../state';
+/** @spec docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/DESIGN_GUIDE.md §6/§9.2/§10 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6/§14 | docs/MANUAL_PLAN.md §6 */
 import { useState } from 'react';
 import { ArrowDownToLine, ArrowUpFromLine, Ban, Boxes, Crosshair, MoveDown, MoveUp, Shield } from 'lucide-react';
@@ -123,6 +125,7 @@ function GroundFire({ unit, world, controls }: CommandProps) {
 export function VehicleCommands({ unit, world, carriers, controls, latest }: {
   unit?: GroundVehicle; world: GroundWorld; carriers: CombatShip[]; controls: Controls; latest?: CombatReport;
 }) {
+  const {setView}=useAppState();
   if (!unit) return <section className="def-lane def-right" aria-label={copy.detail}>
     <State title={copy.chooseUnit} icon={Shield}>{world.own ? copy.emptyGround : copy.guestHint}</State>
   </section>;
@@ -141,8 +144,11 @@ export function VehicleCommands({ unit, world, carriers, controls, latest }: {
     {unit.serviceAt && <Deadline label={copy.serviceClock} at={unit.serviceAt} tone="violet" />}
     {holding && <Inactive reason={world.siege ? copy.timerPaused : copy.impounded} />}
     {!unit.own && <p className="def-hint">{copy.guestOnly}</p>}
-    {(active || (unit.status === 'stored' && unit.own)) && <Deployment unit={unit} world={world} controls={controls} />}
-    {unit.own && ['cargo','stored','escrow'].includes(unit.status)
+    {unit.own&&unit.custody&&<button type="button" className="def-btn" onClick={()=>setView({kind:'registry',custody:true,drawer:'unit',subject:unit.id,world:world.id})}>
+      {unit.custody==='sealed'?'Sealed':'Packing'} · Inspect seal
+    </button>}
+    {!unit.custody&&(active || (unit.status === 'stored' && unit.own)) && <Deployment unit={unit} world={world} controls={controls} />}
+    {!unit.custody && unit.own && ['cargo','stored','escrow'].includes(unit.status)
       && <Freight key={unit.id} unit={unit} world={world} controls={controls} carriers={carriers} />}
     {active && unit.own && world.canInstall && <>
       <GroundFire key={'fire-'+unit.id} unit={unit} world={world} controls={controls} />

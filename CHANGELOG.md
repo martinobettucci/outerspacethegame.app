@@ -2,6 +2,20 @@
 
 ## [Non publié]
 
+### Les réserves de Velix (24 décembre 2026)
+
+- Au registre local, inspectez la coque entreposée avec ses équipements,
+  la tourelle et son état réel, ou le dossier du pilote sans affectation.
+  Les trois ont un scellé distinct. La flotte et la garnison retrouvent
+  le dossier de l'unité sélectionnée.
+- Le retrait garde le véhicule à son emplacement. Après le délai de
+  soixante jours réels, un visiteur admissible peut récupérer le
+  véhicule sur place et prendre le pilote à son service. Son reçu
+  ne lui donne aucun droit sur les autres réserves. Les contrôles du
+  quai et les besoins en équipage restent en vigueur.
+- Protection des manœuvres, de l'affectation et de l'entrepôt contre
+  les ordres incompatibles, y compris si plusieurs arrivent ensemble.
+
 ### Stabilité du scanner profond (24 décembre 2026)
 
 - Contrôle de la cible lorsque deux planètes se trouvent à portée.

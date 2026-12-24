@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
 /** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
 /** @spec docs/BACKLOG.md#O1-31 | docs/GAME_BOOK.md §3/17 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
 /** @spec docs/BACKLOG.md#O5-5b | docs/OPTIONAL_SERVICES.md §5.4 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.39 | docs/MANUAL_PLAN.md §10.18 */
@@ -304,7 +305,7 @@ function CrewedBridge({me}:{me:Me}) {
       <main id="ls-game-stage" className="ls-game-stage" tabIndex={-1}>
         {view.kind==='registry'&&me.localRegistry? (
             <StationWait fallback={<p role="status">ATG · {school.locale==='fr'?'Lecture du registre…':'Reading registry…'}</p>}>
-              {view.custody?<CustodyScreen key={me.player.id} world={view.world} subject={view.subject} lang={school.locale} openHelp={()=>setCodexSection('registry')}/>:<RegistryScreen key={view.world??me.player.id} worldId={view.world} lang={school.locale} openHelp={()=>setCodexSection('registry')}/>}
+              {view.custody?<CustodyScreen key={me.player.id} world={view.world} subject={view.subject} drawerKey={view.drawer} lang={school.locale} openHelp={()=>setCodexSection('registry')}/>:<RegistryScreen key={view.world??me.player.id} worldId={view.world} lang={school.locale} openHelp={()=>setCodexSection('registry')}/>}
             </StationWait>
         ):view.kind === 'galaxy' ? (
           view.fleet ? <FleetScreen/> : <GalaxyMap lang={school.locale} />

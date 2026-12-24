@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
 /** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
 .magazine-room {
   position: absolute;
@@ -205,18 +206,18 @@
     grid-template-columns: minmax(275px, 29%) minmax(0, 1fr);
     gap: 10px;
   }
-  .magazine-room .ccx-sheet:has(.magazine-stage) {
+  .magazine-room .ccx-sheet:has(> .magazine-stage) {
     grid-template-columns: minmax(250px, 1fr) minmax(320px, 1.14fr);
   }
-  .magazine-room .ccx-sheet:has(.magazine-stage) .magazine-stage {
+  .magazine-room .ccx-sheet:has(> .magazine-stage) .magazine-stage {
     grid-column: 2;
     grid-row: 1/5;
     flex-direction: column;
   }
-  .magazine-room .ccx-sheet:has(.magazine-stage) .magazine-port {
+  .magazine-room .ccx-sheet:has(> .magazine-stage) .magazine-port {
     width: min(69%, 220px);
   }
-  .magazine-room .ccx-sheet:has(.magazine-stage) .ccx-dock {
+  .magazine-room .ccx-sheet:has(> .magazine-stage) .ccx-dock {
     grid-column: 1;
     grid-row: 2;
   }
@@ -245,7 +246,7 @@
   .magazine-room .ccx-office {
     display: none;
   }
-  .magazine-room .ccx-sheet:has(.magazine-stage) .magazine-port {
+  .magazine-room .ccx-sheet:has(> .magazine-stage) .magazine-port {
     width: min(45%, 132px);
   }
 }

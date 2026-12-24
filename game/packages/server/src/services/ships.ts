@@ -1,3 +1,6 @@
+/** @spec docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
+import { exchangeTransaction } from './exchangeBase.js';
+import {assertMovable} from '../custody/mobileGuard.js';
 /** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
 import {noxWearPerDay,type NoxWork} from '@atg/shared'
 import {publicWork} from './nox.js'
@@ -90,6 +93,8 @@ import { batchProcessRunning } from './conversions.js';
 import { CommandError } from './planets.js';
 
 export interface ShipView {
+  berthName?: string;
+  custody?:'packing'|'sealed';
   id: string;
   hullCategory: string;
   hullSize: string | null;
@@ -277,7 +282,10 @@ export async function fleet(
   // transaction ⇒ même timestamp, l'ordre du tas flippait après UPDATE et
   // déplaçait les marqueurs de l'éventail).
   const { rows } = await pool.query(
-    `SELECT s.*,(SELECT name FROM bodies WHERE id=s.hover_body_id AND body_type='planet' AND climate='poison' AND (config->>'annihilated') IS DISTINCT FROM 'true') AS nox_name FROM ships s WHERE s.owner_id = $1
+    `SELECT s.*,
+      (SELECT name FROM bodies WHERE id=s.docked_body_id AND body_type='planet' AND s.status IN ('warehoused','docked')) AS berth_name,
+      (SELECT phase FROM custody_receipts r WHERE r.kind='ship' AND r.subject_id=s.id AND r.owner_id=s.owner_id AND r.phase IN ('packing','sealed')) AS custody,
+      (SELECT name FROM bodies WHERE id=s.hover_body_id AND body_type='planet' AND climate='poison' AND (config->>'annihilated') IS DISTINCT FROM 'true') AS nox_name FROM ships s WHERE s.owner_id = $1
      ORDER BY CASE hull_category
         WHEN 'personal' THEN 0 WHEN 'cargo' THEN 1 WHEN 'civil' THEN 2
         WHEN 'combat' THEN 3 ELSE 4 END,
@@ -301,7 +309,7 @@ export async function fleet(
   );
   // Comptes à rebours de redéploiement des coques 'warehoused' (chunk AD).
   const { rows: retrieving } = await pool.query(
-    `SELECT payload->>'shipId' AS ship_id, due_at FROM events
+    `SELECT lower(payload->>'shipId') AS ship_id, due_at FROM events
      WHERE kind = 'ship_retrieved' AND processed_at IS NULL`,
   );
   const retrievesBy = new Map(
@@ -365,6 +373,8 @@ export async function fleet(
       x: pos.x,
       y: pos.y,
       status: r.status,
+      ...(r.berth_name?{berthName:r.berth_name}:{}),
+      ...(r.custody?{custody:r.custody}:{}),
       dockedBodyId: r.docked_body_id,
       hoverBodyId: r.hover_body_id,
       cargo: r.cargo ?? {},
@@ -2516,8 +2526,8 @@ export async function retrieveShip(
     }
     const { rows: pendingRows } = await client.query(
       `SELECT 1 FROM events WHERE processed_at IS NULL
-         AND kind = 'ship_retrieved' AND payload->>'shipId' = $1`,
-      [shipId],
+         AND kind = 'ship_retrieved' AND lower(payload->>'shipId') = $1`,
+      [ship.id],
     );
     if (pendingRows[0]) {
       throw new CommandError('not_available', 'Redéploiement déjà en cours');
@@ -2530,7 +2540,7 @@ export async function retrieveShip(
       (SHIP_RETRIEVE_HOURS[ship.hull_size as 's' | 'm' | 'l'] ?? 1) *
       retrieveTimeMult(Array.isArray(ship.accessories) ? ship.accessories : []);
     const readyAt = new Date(nowMs + (hours * 3_600_000) / timeScale);
-    await enqueue(client, 'ship_retrieved', readyAt, { shipId, bodyId: ship.docked_body_id, ownerId: playerId });
+    await enqueue(client, 'ship_retrieved', readyAt, { shipId: ship.id, bodyId: ship.docked_body_id, ownerId: playerId });
     await client.query('COMMIT');
     return { readyAt };
   } catch (err) {
@@ -2574,12 +2584,15 @@ export async function setFleePolicy(
   shipId: string,
   armed: boolean,
 ): Promise<void> {
-  const { rows } = await pool.query(
-    `UPDATE ships SET flee_armed = $3
-     WHERE id = $1 AND owner_id = $2 RETURNING id`,
-    [shipId, playerId, armed],
-  );
-  if (!rows[0]) throw new CommandError('not_found', 'Vaisseau inconnu');
+  await exchangeTransaction(pool, async (c) => {
+    const { rows: [ship] } = await c.query(
+      'SELECT id FROM ships WHERE id = $1 AND owner_id = $2 FOR UPDATE',
+      [shipId, playerId],
+    );
+    if (!ship) throw new CommandError('not_found', 'Vaisseau inconnu');
+    await assertMovable(c, 'ship', ship.id);
+    await c.query('UPDATE ships SET flee_armed = $2 WHERE id = $1', [ship.id, armed]);
+  });
 }
 
 export async function relocateShipForTest(
@@ -3125,7 +3138,8 @@ export async function listNpcs(
   const { rows } = await pool.query(
     `SELECT id, people, role, rarity, stat_rolls, bound_host_type, bound_host_id,
             account_bound_until
-     FROM npcs WHERE owner_id = $1 ORDER BY created_at, id`,
+     FROM npcs n WHERE owner_id = $1 AND NOT EXISTS (SELECT 1 FROM custody_receipts r
+     WHERE r.kind='npc' AND r.subject_id=n.id AND r.phase IN ('packing','sealed')) ORDER BY created_at, id`,
     [playerId],
   );
   return rows.map((r) => ({
@@ -3227,6 +3241,7 @@ export async function assignCrew(
     if (npc.owner_id !== playerId) {
       throw new CommandError('forbidden', 'Ce personnage ne vous suit pas');
     }
+    await assertMovable(client,'npc',npcId);
     if (npc.bound_host_id) {
       throw new CommandError(
         'not_available',

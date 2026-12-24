@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
+import { activeSubjects } from '../custody/mobileGuard.js';
 import {finishPacking} from '../custody/deposit.js'
 /** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
@@ -1842,6 +1844,8 @@ export const shipRetrieved: EventHandler = async (client, event) => {
   );
   const ship = rows[0];
   if (!ship || (event.payload.ownerId && event.payload.ownerId !== ship.owner_id)) return;
+  // A stale order cannot break a seal even if its owner still matches.
+  if ((await activeSubjects(client, [ship.id], 'ship')).has('ship:' + ship.id)) return;
   if (await deferPortMovement(client, event, ship)) return;
   const nowMs = event.dueAt.getTime();
   const { rows: docked } = await client.query(

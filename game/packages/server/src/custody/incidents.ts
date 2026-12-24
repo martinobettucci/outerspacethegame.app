@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
 /** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
 import type { PoolClient } from 'pg';
 import { lockAffected, MAX_IDS_PER_LIST, type Impact } from './impactReceipts.js';
@@ -36,10 +37,17 @@ export async function loseHost(
 /** A building hit interrupts only goods being packed in that physical building. */
 export async function hitStore(c: PoolClient, structure: string, atMs: number, damage: number) {
   if (damage <= 0) return;
-  const { rows } = await c.query<{ id: string }>(
-    `SELECT p.id FROM planet_items p JOIN custody_receipts r
+  const { rows } = await c.query<{ id: string; kind: string }>(
+    `SELECT p.id,r.kind FROM planet_items p JOIN custody_receipts r
    ON r.subject_id=p.id AND r.host_id=p.body_id WHERE p.warehouse_id=$1
-   AND r.kind IN ('article','card') AND r.phase='packing' ORDER BY p.id`,
+   AND r.kind IN ('article','card') AND r.phase='packing'
+    UNION ALL SELECT s.id,r.kind FROM ships s JOIN custody_receipts r
+      ON r.subject_id=s.id AND r.host_id=s.docked_body_id
+      WHERE s.warehouse_id=$1 AND r.kind='ship' AND r.phase='packing'
+    UNION ALL SELECT g.id,r.kind FROM ground_units g JOIN custody_receipts r
+      ON r.subject_id=g.id AND r.host_id=g.body_id
+      WHERE g.warehouse_id=$1 AND r.kind='unit' AND r.phase='packing'
+    ORDER BY id`,
     [structure],
   );
   for (let i = 0; i < rows.length; i += MAX_IDS_PER_LIST)
@@ -49,7 +57,18 @@ export async function hitStore(c: PoolClient, structure: string, atMs: number, d
         effect: 'impact',
         damage,
         atMs: Math.trunc(atMs),
-        itemIds: rows.slice(i, i + MAX_IDS_PER_LIST).map((r) => r.id),
+        itemIds: rows
+          .slice(i, i + MAX_IDS_PER_LIST)
+          .filter((r) => r.kind === 'article' || r.kind === 'card')
+          .map((r) => r.id),
+        shipIds: rows
+          .slice(i, i + MAX_IDS_PER_LIST)
+          .filter((r) => r.kind === 'ship')
+          .map((r) => r.id),
+        unitIds: rows
+          .slice(i, i + MAX_IDS_PER_LIST)
+          .filter((r) => r.kind === 'unit')
+          .map((r) => r.id),
       },
       'damage',
     );
