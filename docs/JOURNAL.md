@@ -8718,3 +8718,8 @@ L’existant tranche simultanément chaque minute de jeu, y compris hors connexi
 
 - Précision de réalisation avant le visa de départ. Le point observé lors de la revue reste le premier point autorisé même si la cible avance pendant la lecture. Les étapes supplémentaires exigent une distance explicitement acceptée et un plancher de carburant par coque. Arrêt volontaire et perte du contact n’annulent jamais une étape déjà payée.
 - Une seule proposition temporaire par capitaine, remplacée à la revue suivante. Consommation atomique au départ, avec nouveau contrôle des coques et des droits. Cinq minutes réelles pour la confirmation, valeur d’essai.
+
+### 2026-12-24 · O4.6 · Ordre des renforts dans une même salve
+
+- Écart découvert pendant les parties locales O2.32 / O4.5. Avec les identifiants de la seconde partie, l’appoint Saffron Wing passait devant Polar Guard avant le premier tir. La capture montrait un seul combat et un seul tireur, mais le mauvais tireur. Un ordre en attente risquait d’être perdu.
+- Décision de réalisation avant correction. Conserver pour chaque vague son rang dans le combat et départager à ancienneté égale par la vague d’admission, puis par l’identifiant. Recalculer le tour possible pendant la lecture du visa et le distinguer d’un tir promis.

@@ -687,3 +687,7 @@ Keep a private observation keyed by observer and the actual aggressor at the tim
 ### 092 — Departure review
 
 Store at most one private short-lived departure comparison per captain. Use an opaque unique key and a database transaction. A successful authorization consumes its review. Isolate historical launch receipts from the current quote. Older saves require no backfill. Keep a scheduled contact check on each live pursuit. A superseded or duplicate check has no authority over a later leg.
+
+### 093 — Combat entry order
+
+Keep an integer entry cohort on each combat participant, default zero for existing participants. Allocate the next cohort for an addition under the engagement lock. Do not renumber earlier participants, alter deadlines or change the withdrawal counter. Equal cohorts retain the existing deterministic identifier rule. No historical queue reconstruction on an upgrade.

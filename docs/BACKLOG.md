@@ -274,6 +274,9 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O2-33"></a>
 - [~] O2.33 · Signed departure review and pursuit limits. FLIGHT §§23–25, COMBAT §§14–15, SCHEMA §092, DAT §14.38, DESIGN_SYSTEM_APP §14.62 and MANUAL_PLAN §10.39.
 
+<a id="O4-6"></a>
+- [~] O4.6 · Keep a scheduled firing slot through relief and projected arrivals. COMBAT §16, SCHEMA §093, DAT §14.39, DESIGN_SYSTEM_APP §14.63 and MANUAL_PLAN §10.40.
+
 ## P0 — Préproduction
 
 ### P0.1 Design canon

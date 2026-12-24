@@ -1558,3 +1558,7 @@ Use a distinct text and shape as well as color for an observed hostile. Clearly 
 ### 14.62. Last approved flight
 
 On a single confirmation plate, identify any slow member and display the captain's planned point, fuel by hull and minimum supplies, both times, launch and back actions, expiry or stale review, and conditional firing opportunity. Show an explicit reserve control on a pursuit. Make clear when cancel only ends the chase after the current paid leg. Allow normal keyboard traversal and focused cancellation. Show an actionable reason for a failed member.
+
+## 14.63 — Relief timetable
+
+Show entry to the rotation separately from a promised shot. Advance a stale possible volley on the confirmation screen as the clock runs. Retain the announced firing hull and order after eligible reinforcements arrive. For craft with no destructible hull, omit the hull fraction. Expiry of a signature is a real-world duration.

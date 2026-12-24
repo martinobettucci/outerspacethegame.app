@@ -549,3 +549,7 @@ Explain how an attack witnessed under radar creates a private mark, how formatio
 ### 10.39. Comparing a departure
 
 Explain that a quote reserves no supplies and a new one replaces it. Explain withdrawal of pursuit authority, the paid leg, explicit extra distance and fuel reserve. A late arrival never starts a fresh war by itself. Use both language editions.
+
+## 10.40 — Entry priority
+
+Teach the difference between joining a battle and receiving a firing slot. Among otherwise equally eligible ships waiting since the same turn, the existing participants precede later arrivals. Explain what happens when the initial shooter becomes ineligible.

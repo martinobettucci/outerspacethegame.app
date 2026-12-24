@@ -1334,3 +1334,7 @@ Use one authoritative visibility calculation for the contact list, hostile marks
 ### 14.38. Release a reviewed flight once
 
 The client cannot set a speed, estimated time or stock charge. Recompute the review from locked state at the actual release boundary. Use the same physical dispatcher as an independent ship, never manufacture a second movement. Guard replay with command identity, member arrival event, leg and owner. Compute loss of pursuit from the union of real sensor paths. Only ever return the current authorized echo. A future break between moving coverage areas is private simulation state. A stopped chase requires a new command.
+
+## 14.39 — Same-turn arrivals
+
+Check that reversing the order of the input rows cannot let a lower-identifier reinforcement take the announced turn. Lock the test to a real existing maneuver and verify its eventual resolution. Include both roles and a screen, tie and non-tie boundaries in the review forecast, old participants retained on upgrade and a keyboard-and-mouse check after independent reinforcement and vengeance admissions.
