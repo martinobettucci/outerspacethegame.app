@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
+import { requireWorldService,worldTimetable } from '../custody/worldAccess.js'
 /** @spec docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
 import {assertUnreservedStore} from '../custody/mobileGuard.js';
 import {countedPlans,readPlan} from './plans.js'
@@ -148,6 +150,7 @@ export async function governingArchetypes(
 const toMs = (d: Date | string) => new Date(d).getTime();
 
 export interface PlanetDetail {
+  hibernation?:{mode:'packing'|'sealed';orderedMs:number;dueMs:number;sealedMs:number|null;calendar: {total:number;nextMs:number|null;groups:{key:'people'|'sites'|'factory'|'defence'|'world'|'other';count:number;nextMs:number}[]}};
   civil: Engineering;
   orbital: OrbitalDesk | null;
   carrierMigration: ReturnType<typeof crusaderMigrants>;
@@ -288,7 +291,14 @@ export async function planetDetail(
 
     const snap = await loadProductionSnapshot(client, bodyId, nowMs);
     if (!snap) throw new CommandError('not_found', 'Planète inconnue');
+    const {rows:[seal]}=await client.query(
+      "SELECT id,phase,ordered_ms,due_ms,sealed_ms FROM custody_receipts WHERE subject_id=$1 AND owner_id=$2 AND kind='world' AND phase IN ('packing','sealed')",
+      [bodyId,playerId])
+    const hibernation: PlanetDetail['hibernation']=seal?{mode:seal.phase,orderedMs:Number(seal.ordered_ms),
+      dueMs:Number(seal.due_ms),sealedMs:seal.sealed_ms==null?null:Number(seal.sealed_ms),
+      calendar:await worldTimetable(client,seal.id)}:undefined
     const demographics = populationIndicators(snap);
+    if(snap.sealedMs!=null){demographics.birthsPerDay=0;demographics.meanEfficiency=0}
     const survival = survivalForecasts(snap, nowMs, config.TIME_SCALE);
 
     const { rows: buildingRows } = await client.query(
@@ -457,6 +467,7 @@ export async function planetDetail(
 
     const researchCostFactor = await localResearchPrice(client, bodyId, archetypes);
     const detail:PlanetDetail={
+      ...(hibernation?{hibernation}:{}),
       civil: await engineering(client, body, researchCostFactor),
       orbital: snap.artificial||buildingRows.some(b=>b.key==='artificial_planet_yard') ? await orbitalDesk(client,snap) : null,
       id: body.id,
@@ -704,6 +715,7 @@ export async function loadOwnedPlanet(
   if (rows[0].owner_id !== playerId) {
     throw new CommandError('forbidden', 'Cette planète ne vous appartient pas');
   }
+  await requireWorldService(client,bodyId,'production',true);
   if (rows[0].awaiting_founders) throw new CommandError('not_available', 'First disembark the founding residents aboard a Civil transport.');
   return rows[0];
 }

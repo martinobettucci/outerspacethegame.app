@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
 /** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
 import { useId, useState } from 'react';
 import './custodyArchive.css';
@@ -101,6 +102,7 @@ interface Copy {
   readonly sealDueIn: (duration: string) => string;
   readonly sealAwaited: string;
   readonly unlocksIn: (duration: string) => string;
+  readonly controller: string;
   readonly unlockReached: string;
   readonly unlockUnknown: string;
   readonly ordered: string;
@@ -125,7 +127,7 @@ const COPY: Readonly<Record<CustodyLanguage, Copy>> = {
   en: {
     title: 'Custody archive',
     rules:
-      'Packing takes 48 game hours. The owner can recover a sealed item immediately. Other recipients must wait 60 real days.',
+      'Packing takes 48 game hours. The owner can recover a sealed item immediately. Other recipients must wait 60 real days. Worlds always stay with their controller.',
     localTime: 'All dates are real dates, in your local time.',
     pending: 'Updating the file…',
     loading: 'Retrieving receipts…',
@@ -166,6 +168,7 @@ const COPY: Readonly<Record<CustodyLanguage, Copy>> = {
     sealDueIn: (duration) => `Seal due in ${duration}`,
     sealAwaited: 'Packing time elapsed, awaiting the seal',
     unlocksIn: (duration) => `Other recipients in ${duration}`,
+    controller: 'Only the controller can restart a world.',
     unlockReached: 'Unlock date reached',
     unlockUnknown: 'Unlock date not recorded',
     ordered: 'Ordered',
@@ -200,7 +203,7 @@ const COPY: Readonly<Record<CustodyLanguage, Copy>> = {
   fr: {
     title: 'Archives de consigne',
     rules:
-      'Le conditionnement dure 48 heures de jeu. Le propriétaire peut lever les scellés immédiatement. Les autres destinataires attendent 60 jours réels.',
+      'Le conditionnement dure 48 heures de jeu. Le propriétaire peut lever les scellés immédiatement. Les autres destinataires attendent 60 jours réels. Les planètes restent liées à leur gouverneur.',
     localTime: 'Toutes les dates sont réelles, à votre heure locale.',
     pending: 'Mise à jour du dossier…',
     loading: 'Recherche des reçus…',
@@ -241,6 +244,7 @@ const COPY: Readonly<Record<CustodyLanguage, Copy>> = {
     sealDueIn: (duration) => `Scellé prévu dans ${duration}`,
     sealAwaited: 'Délai d’emballage écoulé, scellé en attente',
     unlocksIn: (duration) => `Autres destinataires dans ${duration}`,
+    controller: 'Seul le gouverneur peut réactiver une planète.',
     unlockReached: 'Date de déverrouillage atteinte',
     unlockUnknown: 'Date de déverrouillage non consignée',
     ordered: 'Ordonné',
@@ -348,6 +352,7 @@ function describeState(entry: CustodyEntry, nowMs: number, copy: Copy): string {
         ? copy.sealDueIn(formatRemaining(entry.dueMs - nowMs, copy))
         : copy.sealAwaited;
     case 'sealed':
+      if (entry.kind === 'world') return copy.controller;
       if (!isInstant(entry.unlockMs)) return copy.unlockUnknown;
       return nowMs < entry.unlockMs
         ? copy.unlocksIn(formatRemaining(entry.unlockMs - nowMs, copy))
@@ -367,7 +372,7 @@ function phaseProgress(entry: CustodyEntry, nowMs: number): number | null {
   if (entry.phase === 'packing') {
     return percentBetween(entry.orderedMs, entry.dueMs, nowMs);
   }
-  if (entry.phase === 'sealed') {
+  if (entry.phase === 'sealed' && entry.kind !== 'world') {
     return percentBetween(entry.sealedMs, entry.unlockMs, nowMs);
   }
   return null;
@@ -409,7 +414,7 @@ function Tape({ entry, language }: TapeProps) {
   const scheduled =
     entry.phase === 'packing'
       ? { label: copy.scheduledSeal, atMs: entry.dueMs }
-      : entry.phase === 'sealed' && entry.unlockMs !== null
+      : entry.phase === 'sealed' && entry.kind !== 'world' && entry.unlockMs !== null
         ? { label: copy.scheduledUnlock, atMs: entry.unlockMs }
         : null;
 
@@ -546,7 +551,7 @@ function Receipt({
           {(entry.sealedMs !== null || entry.phase === 'sealed') && (
             <DateCell term={copy.sealed} atMs={entry.sealedMs} language={language} />
           )}
-          {(entry.unlockMs !== null || entry.phase === 'sealed') && (
+          {entry.kind !== 'world' && (entry.unlockMs !== null || entry.phase === 'sealed') && (
             <DateCell term={copy.unlock} atMs={entry.unlockMs} language={language} />
           )}
           {entry.endedMs !== null && (

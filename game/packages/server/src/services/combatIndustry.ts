@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
+import { requireWorldService } from '../custody/worldAccess.js'
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §4 | docs/DESIGN_GUIDE.md §6/§10.1 | docs/MANUAL_PLAN.md §6 */
 import {
   ALL_UNIT_KEYS, efficiency, effectiveMask, governancePrivileges, ITEM_PRODUCTION_HOURS_BY_FOUNDRY_LEVEL,
@@ -128,6 +130,7 @@ export async function orderUnit(
   );
   const body = rows[0];
   if (!body) throw new CommandError('not_found', 'No production authority on this world.');
+  await requireWorldService(c,bodyId,'garrison',true);
   if (!ALL_UNIT_KEYS.includes(key) || !Number.isInteger(level) || level < 1 || level > UNITS[key].levels) {
     throw new CommandError('not_available', 'This variant does not exist.');
   }

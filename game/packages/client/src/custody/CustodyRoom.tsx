@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
+import { WorldDrawer } from './WorldDrawer';
 /** @spec docs/BACKLOG.md#O1-32 | docs/GAME_BOOK.md §17 | docs/DESIGN_SYSTEM_APP.md §14.44 | docs/MANUAL_PLAN.md §10.23 | docs/OPTIONAL_SERVICES.md §7.4 | docs/ASSET_PIPELINE.md §10 */
 /** @spec docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
 /** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
@@ -10,6 +12,7 @@ import {
   RefreshCw,
   Shield,
   Contact,
+  Orbit,
   Rocket,
   LockKeyhole,
 } from 'lucide-react';
@@ -21,14 +24,15 @@ import './drawers.css';
 import { useCustody, type Drawer, drawerOf, drawerRows } from './useCustody';
 import { MagazineStage } from './MagazineStage';
 import './custody.css';
-type Props = { drawerKey?:Drawer; world?: string; subject?: string; lang: Lang; openHelp: () => void };
+type Props = { drawerKey?: Drawer; world?: string; subject?: string; lang: Lang; openHelp: () => void };
 export default function CustodyRoom({ world, subject, drawerKey, lang, openHelp }: Props) {
   const { me, setView } = useAppState();
   const worlds = me!.planets;
-  const [requested, choose] = useState(world);
-  const [drawer, selectDrawer] = useState<Drawer>(drawerKey??'goods');
+  const [requested, choose] = useState(world ?? worlds[0]?.id);
+  const [drawer, selectDrawer] = useState<Drawer>(drawerKey ?? 'goods');
   const [initial, show] = useState(subject);
-  const host = worlds.find((x) => x.id === requested)?.id ?? worlds[0]!.id;
+  // A lost title must never substitute another world under the confirmation cover.
+  const host = worlds.find((x) => x.id === requested)?.id ?? '';
   const [page, archivePage] = useState<number | null>(null);
   const { stock, archive, busy, fault, now, error, read, order, records } = useCustody(
     me!,
@@ -84,6 +88,11 @@ export default function CustodyRoom({ world, subject, drawerKey, lang, openHelp 
               choose(e.target.value);
             }}
           >
+            {!host && (
+              <option value="" disabled>
+                {fr ? 'Choisir un monde' : 'Choose a world'}
+              </option>
+            )}
             {worlds.map((p) => (
               <option key={p.id} value={p.id}>
                 {p.name}
@@ -147,9 +156,10 @@ export default function CustodyRoom({ world, subject, drawerKey, lang, openHelp 
               ['ship', Rocket, fr ? 'Vaisseaux' : 'Ships'],
               ['unit', Shield, fr ? 'Unités au sol' : 'Ground units'],
               ['npc', Contact, fr ? 'Personnel' : 'Personnel'],
+              ['world', Orbit, fr ? 'Planète' : 'Planet'],
             ] as const
           ).map(([d, Icon, title]) => {
-            const rows = drawerRows(stock, d),
+            const rows = d === 'world' ? [stock.planet] : drawerRows(stock, d),
               held = rows.filter((r) => !!r.receipt).length;
             return (
               <button
@@ -181,21 +191,25 @@ export default function CustodyRoom({ world, subject, drawerKey, lang, openHelp 
           })}
         </div>
       )}
-      {stock && page === null && !drawerRows(stock, drawer).length && drawer !== 'goods' && (
-        <div className="cr-empty">
-          {drawer === 'npc'
-            ? fr
-              ? 'Seuls les membres du personnel sans poste apparaissent.'
-              : 'Only unassigned personnel appear in this reserve.'
-            : drawer === 'unit'
+      {stock &&
+        page === null &&
+        !drawerRows(stock, drawer).length &&
+        drawer !== 'goods' &&
+        drawer !== 'world' && (
+          <div className="cr-empty">
+            {drawer === 'npc'
               ? fr
-                ? 'Remisez une unité au sol dans un entrepôt privé sur ce monde.'
-                : 'Store a ground unit in a private warehouse on this world.'
-              : fr
-                ? 'Remisez un cargo, un transport civil ou un vaisseau de combat vide dans un entrepôt privé.'
-                : 'Store an empty cargo, civilian or combat ship in a private warehouse here.'}
-        </div>
-      )}
+                ? 'Seuls les membres du personnel sans poste apparaissent.'
+                : 'Only unassigned personnel appear in this reserve.'
+              : drawer === 'unit'
+                ? fr
+                  ? 'Remisez une unité au sol dans un entrepôt privé sur ce monde.'
+                  : 'Store a ground unit in a private warehouse on this world.'
+                : fr
+                  ? 'Remisez un cargo, un transport civil ou un vaisseau de combat vide dans un entrepôt privé.'
+                  : 'Store an empty cargo, civilian or combat ship in a private warehouse here.'}
+          </div>
+        )}
       {error && (
         <p role="alert" className="magazine-warning">
           {error}
@@ -212,7 +226,20 @@ export default function CustodyRoom({ world, subject, drawerKey, lang, openHelp 
         </p>
       )}
       <div className="magazine-body" ref={body}>
-        {page === null && stock ? (
+        {page === null && stock && drawer === 'world' ? (
+          <WorldDrawer
+            key={me!.player.id + stock.id}
+            stock={stock}
+            now={now}
+            scale={me!.timeScale}
+            lang={lang}
+            disabled={fault}
+            pending={busy}
+            owner={me!.player.id}
+            order={order}
+            visit={() => setView({ kind: 'planet', planetId: stock.id })}
+          />
+        ) : page === null && stock ? (
           <CustodyCounter
             key={host + drawer}
             initial={initial}

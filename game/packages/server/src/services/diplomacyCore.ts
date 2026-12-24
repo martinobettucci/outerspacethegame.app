@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
+import { requireWorldService } from '../custody/worldAccess.js'
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §1–§5 | docs/DESIGN_GUIDE.md §4.1/§5.1/§15. */
 import {
   GOVERNANCE_PRIVILEGE_CAP, HAIL_WINDOW_REAL_HOURS, diplomaticAllowance, governancePrivileges,
@@ -66,6 +68,7 @@ export async function requireWorld(client: pg.PoolClient, playerId: string, body
   if (!world || world.owner_id !== playerId) {
     throw new CommandError('forbidden', 'Only the current ruler may issue orders here.');
   }
+  await requireWorldService(client,bodyId,'credits',true);
   return world;
 }
 

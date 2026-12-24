@@ -1,0 +1,382 @@
+/* @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
+/*
+ * SurfaceWatch: every selector, custom property, container and keyframe is
+ * prefixed. The host positions the overlay and gives it a width (200-900px).
+ */
+
+.world-hold-indicator {
+  --whi-ink: #e8f1f3;
+  --whi-ink-soft: #b9cace;
+  --whi-cyan: #6fe0ee;
+  --whi-amber: #ffc766;
+  --whi-edge: rgb(158 190 198 / 0.32);
+  --whi-glass: rgb(14 23 29 / 0.88);
+  --whi-cell: #070d11;
+  --whi-accent: var(--whi-cyan);
+
+  container: world-hold-indicator / inline-size;
+  box-sizing: border-box;
+  display: grid;
+  gap: 0.3125rem;
+  inline-size: 100%;
+  min-inline-size: 200px;
+  max-inline-size: 900px;
+  margin: 0;
+  padding: 0.375rem 0.5rem;
+  border: 1px solid var(--whi-edge);
+  border-inline-start: 2px solid var(--whi-accent);
+  border-radius: 4px;
+  background: var(--whi-glass);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.07),
+    0 2px 10px rgb(0 0 0 / 0.3);
+  -webkit-backdrop-filter: blur(10px) saturate(1.15);
+  backdrop-filter: blur(10px) saturate(1.15);
+  color: var(--whi-ink);
+  font-family: system-ui, sans-serif;
+  font-size: 0.75rem;
+  font-weight: 400;
+  line-height: 1.35;
+  letter-spacing: normal;
+  text-align: start;
+  text-transform: none;
+}
+
+.world-hold-indicator[data-mode='sealed'] {
+  --whi-accent: var(--whi-amber);
+}
+
+.world-hold-indicator *,
+.world-hold-indicator *::before,
+.world-hold-indicator *::after {
+  box-sizing: border-box;
+}
+
+.world-hold-indicator__line {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-inline-size: 0;
+}
+
+/* First line: lamp, world, countdown. */
+
+.world-hold-indicator__lamp {
+  flex: none;
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  border: 1.5px solid var(--whi-accent);
+  border-radius: 50%;
+}
+
+/* A hollow lamp is pending, a filled one is confirmed. */
+.world-hold-indicator[data-phase='sealed'] .world-hold-indicator__lamp {
+  background: var(--whi-accent);
+}
+
+.world-hold-indicator__world {
+  flex: 1 1 0;
+  min-inline-size: 0;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.world-hold-indicator__timer {
+  position: relative;
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.375rem;
+  min-inline-size: 0;
+}
+
+.world-hold-indicator__caption {
+  color: var(--whi-ink-soft);
+  font-size: 0.6875rem;
+  white-space: nowrap;
+}
+
+.world-hold-indicator__deck {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 1px;
+  font-family: ui-monospace, 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.world-hold-indicator__dial {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+}
+
+.world-hold-indicator__cell {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  inline-size: 0.9em;
+  block-size: 1.4em;
+  overflow: hidden;
+  border-radius: 2px;
+  background: linear-gradient(#17242b 0 50%, var(--whi-cell) 50% 100%);
+  box-shadow: inset 0 0 0 1px rgb(158 190 198 / 0.18);
+  color: var(--whi-accent);
+}
+
+/* Hinge between the two flaps. */
+.world-hold-indicator__cell::after {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline: 0;
+  block-size: 1px;
+  background: rgb(0 0 0 / 0.45);
+  content: '';
+  pointer-events: none;
+}
+
+.world-hold-indicator__glyph {
+  display: block;
+  font-weight: 600;
+}
+
+.world-hold-indicator__mark {
+  min-inline-size: 0.4em;
+  padding-inline: 1px;
+  color: var(--whi-ink-soft);
+  text-align: center;
+}
+
+/* Second line: status, consequences, action. */
+
+.world-hold-indicator__status {
+  position: relative;
+  flex: 1 1 0;
+  min-inline-size: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.world-hold-indicator__stage {
+  color: var(--whi-accent);
+  font-weight: 650;
+}
+
+.world-hold-indicator__certainty {
+  display: inline-block;
+  max-inline-size: 100%;
+  margin-inline-end: 0.125rem;
+  padding-inline: 0.25rem;
+  border: 1px dashed var(--whi-accent);
+  border-radius: 2px;
+  font-size: 0.6875rem;
+  line-height: 1.25;
+}
+
+.world-hold-indicator[data-phase='sealed'] .world-hold-indicator__certainty {
+  border-style: solid;
+}
+
+.world-hold-indicator__notice {
+  color: var(--whi-ink-soft);
+}
+
+.world-hold-indicator[data-mode='sealed'] .world-hold-indicator__notice {
+  color: var(--whi-ink);
+}
+
+.world-hold-indicator__open {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  min-inline-size: 1.5rem;
+  min-block-size: 1.5rem;
+  margin: 0;
+  padding: 0.125rem 0.375rem;
+  border: 1px solid var(--whi-edge);
+  border-radius: 3px;
+  appearance: none;
+  background: rgb(158 190 198 / 0.12);
+  color: var(--whi-ink);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.6875rem;
+  line-height: 1;
+  touch-action: manipulation;
+}
+
+.world-hold-indicator__open:hover {
+  border-color: var(--whi-accent);
+  background: rgb(158 190 198 / 0.22);
+}
+
+.world-hold-indicator__open:active {
+  background: rgb(158 190 198 / 0.3);
+}
+
+.world-hold-indicator__open:focus-visible {
+  outline: 2px solid var(--whi-ink);
+  outline-offset: 2px;
+}
+
+.world-hold-indicator__icon {
+  flex: none;
+  inline-size: 0.75rem;
+  block-size: 0.75rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.world-hold-indicator__key {
+  min-inline-size: 1rem;
+  padding: 0.0625rem 0.1875rem;
+  border: 1px solid var(--whi-edge);
+  border-block-end-width: 2px;
+  border-radius: 2px;
+  background: transparent;
+  color: var(--whi-ink-soft);
+  font-family: inherit;
+  font-size: 0.625rem;
+  line-height: 1;
+  text-align: center;
+}
+
+.world-hold-indicator__sr {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The caption is repeated in the timer's hidden text, so nothing is lost. */
+@container world-hold-indicator (max-width: 439px) {
+  .world-hold-indicator__caption {
+    display: none;
+  }
+}
+
+/* The icon and key remain; the accessible name does not change. */
+@container world-hold-indicator (max-width: 299px) {
+  .world-hold-indicator__open-label {
+    display: none;
+  }
+
+  .world-hold-indicator__open {
+    padding-inline: 0.25rem;
+  }
+
+  .world-hold-indicator__deck {
+    font-size: 0.75rem;
+  }
+}
+
+@media (pointer: coarse) {
+  .world-hold-indicator__open {
+    min-inline-size: 2.5rem;
+    min-block-size: 2.5rem;
+  }
+}
+
+/* Motion is opt-in. The seconds dial changes without any animation. */
+@media (prefers-reduced-motion: no-preference) {
+  .world-hold-indicator__dial:not(.world-hold-indicator__dial--still)
+    .world-hold-indicator__glyph {
+    animation: world-hold-indicator-flap 160ms ease-out;
+  }
+
+  .world-hold-indicator__open {
+    transition:
+      background-color 120ms ease-out,
+      border-color 120ms ease-out;
+  }
+}
+
+@keyframes world-hold-indicator-flap {
+  from {
+    transform: scaleY(0.15);
+  }
+
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .world-hold-indicator {
+    --whi-glass: #0e171d;
+
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .world-hold-indicator {
+    --whi-glass: #070d11;
+    --whi-ink: #fff;
+    --whi-ink-soft: #e8f1f3;
+    --whi-edge: #b9cace;
+  }
+}
+
+@media (forced-colors: active) {
+  .world-hold-indicator {
+    --whi-accent: CanvasText;
+    --whi-edge: CanvasText;
+
+    background: Canvas;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    color: CanvasText;
+  }
+
+  .world-hold-indicator[data-mode='sealed'] {
+    --whi-accent: CanvasText;
+  }
+
+  .world-hold-indicator__lamp {
+    forced-color-adjust: none;
+  }
+
+  .world-hold-indicator__cell {
+    border: 1px solid CanvasText;
+    background: Canvas;
+  }
+
+  .world-hold-indicator__cell::after {
+    display: none;
+  }
+
+  .world-hold-indicator__open {
+    border-color: ButtonText;
+    background: ButtonFace;
+    color: ButtonText;
+  }
+
+  .world-hold-indicator__key {
+    border-color: ButtonText;
+    color: ButtonText;
+  }
+
+  .world-hold-indicator__open:hover {
+    border-color: Highlight;
+  }
+
+  .world-hold-indicator__open:focus-visible {
+    outline-color: Highlight;
+  }
+}

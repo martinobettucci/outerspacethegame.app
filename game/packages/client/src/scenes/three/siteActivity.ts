@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
 /** @spec docs/BACKLOG.md#O1 | docs/OVERHAUL.md §O1.1–O1.2/§O6.9 | docs/ASSET_PIPELINE.md §10.6 | docs/DESIGN_SYSTEM_APP.md §14.14 | docs/GAME_BOOK.md §17/26 | docs/MANUAL_PLAN.md §10 */
 import { BUILDINGS, type MachiningOrder } from '@atg/shared';
 import type { PlanetBuilding, PlanetDetail } from '../../api';
@@ -6,12 +7,13 @@ import type { Point, Site } from './streetTypes';
 const unit = (v: number) => (Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : 0);
 type Telemetry = Pick<
   PlanetDetail,
-  'population' | 'planetEfficiency' | 'popCap' | 'machining' | 'buildings'
+  'population' | 'planetEfficiency' | 'popCap' | 'machining' | 'buildings'|'hibernation'
 >;
 
 /** Authority comes from the current colony reading. Both a job and its
  * material line may be working, but an unpaid site never animates. */
 export function siteActivity(b: PlanetBuilding, planet: Telemetry): Pick<Site, 'load' | 'use'> {
+  if(planet.hibernation?.mode==='sealed')return {load:0,use:b.status==='active'?'service':'works'};
   const running = (o: MachiningOrder) => o.status === 'running';
   const work = planet.machining ?? [];
   const labour = b.workforceU ?? (b.workforceOptimal > 0 ? b.workforce / b.workforceOptimal : 1);

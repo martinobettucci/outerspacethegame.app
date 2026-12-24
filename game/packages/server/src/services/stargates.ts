@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
+import { requireWorldService } from '../custody/worldAccess.js'
 /** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
 import { observe } from '../observatory/journal.js';
 /** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–6 | docs/SCHEMA.md §078 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/DESIGN_SYSTEM_APP.md §14.30/14.33 | docs/MANUAL_PLAN.md §10.8/10.11 */
@@ -85,6 +87,7 @@ export async function buildStargate(
        ORDER BY id FOR UPDATE`,
       [ids],
     );
+    for (const w of bodies) await requireWorldService(client,w.id,'production',true);
     const origin = bodies.find((b) => b.id === yardBodyId);
     const dest = bodies.find((b) => b.id === destBodyId);
     if (!origin || !dest) throw new CommandError('not_found', 'Monde inconnu');
@@ -172,6 +175,10 @@ export async function setStargateToll(
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
+    // Same lock order as crossing and title transfer.
+    const {rows:ends}=await client.query(
+      'SELECT b.id FROM bodies b JOIN stargates g ON b.id IN (g.a_body_id,g.b_body_id) WHERE g.id=$1 ORDER BY b.id FOR UPDATE OF b',[gateId])
+    for(const w of ends)await requireWorldService(client,w.id,'credits',true)
     const { rows } = await client.query(
       `SELECT * FROM stargates WHERE id = $1 FOR UPDATE`,
       [gateId],
@@ -294,6 +301,7 @@ export async function gateOnClient(
     Number(gate.toll_amount) > 0
   ) {
     const cargo: Record<string, number> = { ...(ship.cargo ?? {}) };
+    for(const w of endpoints)await requireWorldService(client,w.id,'crossingPaid',true)
     const held = Number(cargo[gate.toll_resource] ?? 0);
     // W9d stargate_caller : péage étranger réduit [TUNE].
     const toll =
@@ -473,6 +481,7 @@ export async function proposeStargate(
        ORDER BY id FOR UPDATE`,
       [ids],
     );
+    for (const w of bodies) await requireWorldService(client,w.id,'newMarket',true);
     const origin = bodies.find((b) => b.id === fromBodyId);
     const dest = bodies.find((b) => b.id === toBodyId);
     if (!origin || !dest) throw new CommandError('not_found', 'Monde inconnu');
@@ -592,6 +601,7 @@ export async function respondStargateProposal(
       await client.query('COMMIT');
       return { gateId: null };
     }
+    for (const w of bodies) await requireWorldService(client,w.id,'newMarket',true);
     if (!origin || origin.owner_id !== prop.proposer_id) {
       throw new CommandError(
         'not_available',

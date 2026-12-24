@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
 /** @spec docs/BACKLOG.md#O5-6e | docs/OPTIONAL_SERVICES.md §3/4/7.5 | docs/GAME_BOOK.md §7/10/16 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24 */
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 /** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
@@ -427,6 +428,9 @@ export async function recomputePlanetRates(
   if (!snap) return null;
 
   // Écrit stocks matérialisés + nouveaux taux (lignes manquantes créées).
+  // A visitor can leave while the colony sleeps. Only the ship runs on
+  // wall time. Recomputing its drain must not advance any planetary clock.
+  const domesticMs = snap.sealedMs ?? nowMs;
   const resources = new Set<ResourceId>([
     ...(Object.keys(snap.stocks) as ResourceId[]),
     ...(Object.keys(snap.rates.stockRates) as ResourceId[]),
@@ -439,7 +443,7 @@ export async function recomputePlanetRates(
        VALUES ($1, $2, $3, $4, to_timestamp($5 / 1000.0))
        ON CONFLICT (body_id, resource)
        DO UPDATE SET amount_t = $3, rate_t_per_day = $4, as_of = to_timestamp($5 / 1000.0)`,
-      [bodyId, res, amount, rate, nowMs],
+      [bodyId, res, amount, rate, domesticMs],
     );
   }
   for (const [res, remaining] of Object.entries(snap.deposits)) {
@@ -448,7 +452,7 @@ export async function recomputePlanetRates(
       `UPDATE deposits SET amount_t = $3, rate_t_per_day = $4,
               as_of = to_timestamp($5 / 1000.0)
        WHERE body_id = $1 AND resource = $2`,
-      [bodyId, res, remaining, rate, nowMs],
+      [bodyId, res, remaining, rate, domesticMs],
     );
   }
 

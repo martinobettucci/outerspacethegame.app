@@ -7534,3 +7534,55 @@ both expose an accessible status. Scope the world confirmation
 to its own output. Both affected cases passed together in a
 new sector in 2.2 minutes. These tests use instruments. Player
 evidence continues to come from separate front-door runs.
+
+### 2026-12-24 · O5.6f · A governor can close and reopen a colony
+
+Implemented the local development desk. The owner selects the actual
+settlement, inspects it and opens a protective cover. Leaving, changing
+the world or changing the receipt invalidates the action. An unavailable
+selection cannot silently become the first planet. The calendar groups
+current jobs and the stopped surface shows its remaining work, residents
+and stores. The globe uses the same weather source and surface identity
+as the chart. The sight follows camera azimuth. Population-linked traffic
+stops on the seal. The overlay separates domestic time from outside
+motion. No title transfers, real payments, signing or external calls.
+
+The server checks the named controller at the initial order, the
+preparation event and the return. Authoritative guards cover both ends
+of market, crew, warehouse, gate and fleet exchanges. In particular a
+visitor may recover an existing entitled unit, a closed berth cannot
+endorse a personnel transfer, and an expired offer cannot block the
+counter. Actual injury interrupts preparation. Conquest restores jobs
+before redistribution, extinction and stellar destruction discard them.
+A free passage recomputed the origin's stock timestamp 211 ms after the
+seal. Freezing the two economic time references while updating the ship
+fixed this regression. The tests now exercise actual paid and free gates
+with either endpoint asleep, conquer with recorded plunder and the
+stellar storage-loss path.
+
+Verification in development. Normal speed 33/33 focused SQL cases,
+then 724/724 in all 84 PostgreSQL files (168.78 s). The separate
+accelerated runs at ×3600 passed 209 cases before the new gate checks
+and 121 including the new gate and seizure cases afterwards. Full
+types, unit suites (1919 shared, 1782 server, 4189 client) and build
+passed. The main bundle still prompts a chunk-size warning.
+
+Browser, keyboard and mouse only from the login screen, test endpoints
+disabled. A first comparison of raw and rendered table text disagreed
+for the same amounts. Compared rendered text on both visits, finished
+that saved journey and repeated on fresh sectors. The compact reduced
+sector and the regular sector at ×3600 both passed in 1.2 min. At ×2400
+the separate compact pass with final optics took 1.7 min. Direct canvas
+frames 1.45 s apart differed at normal motion and matched exactly at
+reduced motion. Normal speed on the protected capital passed in 14.2 s,
+with graphics unavailable in 7.3 s. The later ×3600 full pass including
+the switch away from the armed world and back, the three clock
+indicators, the unchanged stores and 187 residents, release and new
+login passed in 1.6 min. An independent real-hour visitor retrieval
+from O2.23 also passed in 15.3 s after waiting the full hour.
+The local review album includes the 70.96 s silent recording of the
+earlier full-size pass. The complete ×3600 fallback also passed on a new
+compact sector without WebGL in 1.1 min. Replaced its blank globe with
+a climate-specific horizon and actual coordinates. The final fallback
+passed on the home screen (6.8 s) and on the complete repeat at ×3600
+(1.2 min). The final build and the same 7890 unit tests passed again.

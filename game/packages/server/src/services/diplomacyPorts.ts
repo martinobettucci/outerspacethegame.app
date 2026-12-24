@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
+import { requireWorldService } from '../custody/worldAccess.js'
 /** @spec docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 /** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
@@ -166,6 +168,7 @@ export async function checkBerth(
 ) {
   await assertShipFree(client, ship.id);
   await assertOffSiege(client, bodyId);
+  if (!launching) await requireWorldService(client,bodyId,'civilLanding',true);
   if((await client.query("SELECT 1 FROM bodies WHERE id=$1 AND climate='poison'",[bodyId])).rowCount)
     throw new CommandError('not_available','Toxic atmosphere. Remain in orbit.');
   const { ports, visitor, admission } = await dockingBay(client, bodyId, ship.owner_id);
@@ -245,6 +248,7 @@ export async function completeLanding(
 export async function selectWarehouse(
   client: pg.PoolClient, bodyId: string, actor: string, size: HullSize, requestedId?: string,
 ) {
+  await requireWorldService(client,bodyId,'civilLanding');
   const visitor = await visitorRule(client, bodyId, actor);
   if (!visitor.owner && !visitor.parking) {
     throw new CommandError('forbidden', 'On remise sur SES mondes ou chez un allié qui autorise le stationnement.');

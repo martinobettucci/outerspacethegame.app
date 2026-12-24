@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
 /** @spec docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
 /** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -21,11 +22,40 @@ export interface StoredCopy {
   label: string;
   warehouseTile: number | null;
   kind: 'article' | 'card';
-  blocked: null | 'empty' | 'listed' | 'age' | 'displayed';
+  blocked: null | 'hibernation' | 'empty' | 'listed' | 'age' | 'displayed';
   receipt: Held | null;
 }
-export type Drawer = 'goods' | 'ship' | 'unit' | 'npc';
+export type PlanetStop = {
+  population: number;
+  receipt: Held | null;
+  blocked:
+    | 'age'
+    | 'home'
+    | 'dead'
+    | 'pending'
+    | 'titleLost'
+    | 'underAttack'
+    | 'inTransfer'
+    | 'inCustody'
+    | 'pledges'
+    | 'openMarket'
+    | 'outstandingContract'
+    | 'alreadyHeld'
+    | null;
+  calendar: { total: number; nextMs: number | null; groups: import('./SleepWork').SleepWorkGroup[] };
+  appearance: {
+    climate: 'temperate' | 'cold' | 'hot' | 'poison';
+    size: 's' | 'm' | 'l';
+    quality: string;
+    x: number;
+    y: number;
+    artificial: boolean;
+    starter: boolean;
+  };
+};
+export type Drawer = 'world' | 'goods' | 'ship' | 'unit' | 'npc';
 type Reason =
+  | 'hibernation'
   | 'empty'
   | 'listed'
   | 'age'
@@ -69,11 +99,13 @@ export interface MobileCard {
   };
 }
 export function drawerRows(stock: Magazine, drawer: Drawer): Array<StoredCopy | MobileCard> {
+  if (drawer === 'world') return [];
   return drawer === 'goods' ? stock.goods : stock.reserves.filter((r) => r.kind === drawer);
 }
 export const drawerOf = (kind: string): Drawer =>
-  kind === 'npc' || kind === 'ship' || kind === 'unit' ? kind : 'goods';
+  kind === 'world' || kind === 'npc' || kind === 'ship' || kind === 'unit' ? kind : 'goods';
 export interface Magazine {
+  planet: PlanetStop;
   reserves: MobileCard[];
   id: string;
   name: string;
@@ -93,6 +125,7 @@ export const inventory = (owner: string, host: string) =>
   call<Magazine>('GET', path + '?hostId=' + encodeURIComponent(host), undefined, owner);
 export const cause = {
   en: {
+    hibernation: 'Restart the planet before opening a new reserve.',
     busy: 'Wait for the current operation to end and disengage any automatic orders.',
     hold: 'Unload passengers, freight and carried units before packing.',
     bound: 'Wait for the individual account lock to expire.',
@@ -107,6 +140,7 @@ export const cause = {
     displayed: 'Take this copy off public display first.',
   },
   fr: {
+    hibernation: 'Réactivez la planète avant de confier une nouvelle réserve.',
     busy: 'Terminez l’opération et arrêtez les ordres automatiques.',
     hold: 'Débarquez les passagers, le fret et les véhicules transportés.',
     bound: 'Attendez la fin de la protection individuelle du contrat.',
@@ -121,6 +155,8 @@ export const cause = {
     displayed: 'Retirez cet exemplaire de la vitrine publique.',
   },
 };
+export const worldVersion = (m: Magazine) =>
+  m.id + '.' + (m.planet.receipt?.id ?? 'open') + '.' + (m.planet.receipt?.revision ?? 0);
 export const serial = (id: string) => id.replaceAll('-', '').slice(0, 8).toUpperCase();
 export function register(
   m: Magazine,
@@ -224,6 +260,15 @@ export function useCustody(
   const read = useCallback(
     async (manual = false) => {
       const seq = ++serialNo.current;
+      if (!host) {
+        retry(true);
+        warn(
+          fr
+            ? 'Ce monde est indisponible. Choisissez un autre dépôt.'
+            : 'This world is unavailable. Choose another storage world.',
+        );
+        return;
+      }
       try {
         const [stock, archive] = await Promise.all([
           inventory(owner, host),
@@ -246,7 +291,7 @@ export function useCustody(
         }
       }
     },
-    [host, page, owner, reason],
+    [host, page, owner, reason, fr],
   );
   useEffect(() => {
     warn('');
@@ -274,9 +319,13 @@ export function useCustody(
     };
   }, [read]);
   const now = local + (current?.offset ?? 0);
-  const next = (current ? drawerRows(current.stock, drawer) : []).find(
-    (g) => g.receipt?.phase === 'packing' && g.receipt.dueMs <= now,
-  )?.receipt;
+  const active = drawer === 'world' ? current?.stock.planet.receipt : null;
+  const next =
+    active?.phase === 'packing' && active.dueMs <= now
+      ? active
+      : (current ? drawerRows(current.stock, drawer) : []).find(
+          (g) => g.receipt?.phase === 'packing' && g.receipt.dueMs <= now,
+        )?.receipt;
   useEffect(() => {
     if (!next || last.current === next.id || locked.current) return;
     last.current = next.id;
@@ -285,8 +334,20 @@ export function useCustody(
   const records = current ? register(current.stock, me.player, lang, drawer) : [];
   async function order(t: Ticket) {
     if (locked.current || !current || fault) return;
-    const good = drawerRows(current.stock, drawer).find((g) => g.id === t.id);
-    const record = records.find((g) => g.id === t.id);
+    const planet = current.stock.planet;
+    const good =
+      drawer === 'world' && t.id === host
+        ? { kind: 'world' as const, receipt: planet.receipt }
+        : drawerRows(current.stock, drawer).find((g) => g.id === t.id);
+    if (
+      drawer === 'world' &&
+      (planet.blocked ||
+        (t.action === 'pack' && planet.receipt) ||
+        (t.action === 'release' && t.recipientId !== owner))
+    )
+      return;
+    const record =
+      drawer === 'world' ? { version: worldVersion(current.stock) } : records.find((g) => g.id === t.id);
     if (!good || !record || record.version !== t.version) return;
     locked.current = true;
     ++serialNo.current;

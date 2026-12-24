@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
 import { orbitalPlatform, deckScale, padSpur, padCollar } from './orbitalPlatform';
 import { lattice } from './lattice';
@@ -205,13 +206,14 @@ export function createSurface(mount: HTMLElement, planet: PlanetDetail, events: 
     layout();
   }
   function reconcile(reading: PlanetDetail, card: boolean, chosen: string | null) {
+    const held=reading.hibernation?.mode==='sealed'
     traffic.reconcile(reading);
     demand =
-      reading.population > 0
+      !held && reading.population > 0
         ? Math.min(1, 0.18 + (reading.workforceAssigned / Math.max(1, reading.workforceAssignable)) * 0.76)
         : 0;
     const leg = reading.orbital?.course;
-    engines = leg && !leg.interrupted ? 1 : 0;
+    engines = !held && leg && !leg.interrupted ? 1 : 0;
     if (leg) heading = Math.atan2(leg.y - leg.from.y, leg.x - leg.from.x);
     const buildings = reading.buildings;
     placing = card;
@@ -243,9 +245,9 @@ export function createSurface(mount: HTMLElement, planet: PlanetDetail, events: 
     for (const [i, b] of plan) {
       if (b.id === chosen) selected = i;
       const { load } = siteActivity(b, reading);
-      const cycle = reading.civil?.cycle?.buildingId === b.id ? reading.civil.cycle : null;
+      const cycle = !held && reading.civil?.cycle?.buildingId === b.id ? reading.civil.cycle : null;
       const hull =
-        b.key === 'artificial_planet_yard' && b.status === 'active' ? reading.orbital?.hull : null;
+        !held && b.key === 'artificial_planet_yard' && b.status === 'active' ? reading.orbital?.hull : null;
       changing ||= !!cycle || !!hull?.startedAt;
       const active = b.status === 'active' && !cycle && load === 0 ? 'idle' : b.status;
       changing ||= !!(b.condition?.repairDueAt || b.condition?.incidentAt);

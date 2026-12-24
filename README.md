@@ -334,6 +334,19 @@ asset leaves the development universe.
   `ATG_RECEIVED_SHIP` with the six visible characters of the
   transferred hull's serial to follow that specific ship. The
   guest checks berth clocks and the assigned pilot after sign-in.
+* For a planetary shutdown use a fresh development database and
+  prepare `gate link` at `TIME_SCALE=3600`. Run
+  `proof/hibernate.play.ts` at the same scale. The home interlock,
+  globe rotation, change of selection, second confirmation, two
+  logins, stopped colony and restart use the ordinary bridge.
+  At `TIME_SCALE=2400` the preparation takes 72 seconds instead of
+  48. Repeat on a separate sector with `ATG_SMALL_VIEW=1` for the
+  reduced-motion pass. The globe's stills are compared in both
+  modes. Use `ATG_VIEW_OFF=1` for the graphics fallback. For the
+  home check alone after `gate reserve-visit` set `ATG_WINTER_HOME=1`
+  at normal speed. If a browser run stopped after the seal, the
+  same governor can inspect and restart with `ATG_WINTER_RESUME=1`.
+  Preserve the original sector speed through every reconnection.
 * For a private, read-only reconciliation of simulated charter grants
   on the same local demonstration database, use
   `pnpm --filter @atg/server exec tsx src/db/measureCampaign.ts grants`.

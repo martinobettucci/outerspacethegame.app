@@ -1,3 +1,6 @@
+/** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
+import { admitWorld, inspectWorld, worldTimetable } from './worldAccess.js';
+import { parkWorld, wakeWorld } from './planetTime.js';
 /** @spec docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
 import { inspectMobile, admitMobile, restoreMobile } from './mobile.js';
 import { mobileKind } from './mobileGuard.js';
@@ -99,7 +102,7 @@ export function custodyInventory(pool: Pool, actor: string, id: string, at?: num
       const {
         rows: [b],
       } = await c.query(
-        "SELECT name,population,awaiting_founders FROM bodies WHERE id=$1 AND owner_id=$2 AND body_type='planet'",
+        "SELECT name,population,awaiting_founders,size,quality,climate,x,y,is_starter,config->>'artificial' AS artificial FROM bodies WHERE id=$1 AND owner_id=$2 AND body_type='planet'",
         [id, actor],
       );
       if (!b) missing('Select one of your worlds.');
@@ -118,7 +121,7 @@ export function custodyInventory(pool: Pool, actor: string, id: string, at?: num
         unlock_ms: string | null;
       }>(
         `SELECT id,revision,phase,subject_id,kind,ordered_ms,due_ms,sealed_ms,unlock_ms
-    FROM custody_receipts WHERE ((host_id=$1 AND kind IN ('article','card','unit','ship')) OR (host_id=$2 AND kind='npc')) AND owner_id=$2 AND universe=$3
+    FROM custody_receipts WHERE ((host_id=$1 AND kind IN ('article','card','unit','ship','world')) OR (host_id=$2 AND kind='npc')) AND owner_id=$2 AND universe=$3
      AND phase IN ('packing','sealed')`,
         [id, actor, access.universe],
       );
@@ -161,8 +164,12 @@ export function custodyInventory(pool: Pool, actor: string, id: string, at?: num
           },
         ]),
       );
-      const blocked =
-        Number(b.population) <= 0 || b.awaiting_founders
+      const worldReceipt = map.get('world:' + id) ?? null;
+      const { problem } = await inspectWorld(c, id, actor, now, worldReceipt?.id);
+      const calendar = await worldTimetable(c, worldReceipt?.id ?? null);
+      const blocked = worldReceipt
+        ? 'hibernation'
+        : Number(b.population) <= 0 || b.awaiting_founders
           ? 'empty'
           : (await listed(c, id))
             ? 'listed'
@@ -185,7 +192,8 @@ export function custodyInventory(pool: Pool, actor: string, id: string, at?: num
         ];
       });
       const recipients = held.some(
-        (h) => h.phase === 'sealed' && h.unlock_ms !== null && Number(h.unlock_ms) <= now,
+        (h) =>
+          h.kind !== 'world' && h.phase === 'sealed' && h.unlock_ms !== null && Number(h.unlock_ms) <= now,
       )
         ? (
             await c.query<{ id: string; name: string }>(
@@ -201,6 +209,13 @@ export function custodyInventory(pool: Pool, actor: string, id: string, at?: num
         name: String(b.name),
         now,
         eligibleMs: access.eligibleMs,
+        planet: {
+          appearance:{climate:b.climate,size:b.size,quality:b.quality,x:b.x,y:b.y,artificial:b.artificial==='true',starter:b.is_starter},
+          receipt: worldReceipt,
+          population: Math.floor(Number(b.population)),
+          calendar,
+          blocked: worldReceipt ? null : now < access.eligibleMs ? 'age' : problem,
+        },
         capacity: available.capacity,
         used: summary.used,
         held: summary.held,
@@ -278,11 +293,11 @@ export function packSubject(pool: Pool, actor: string, input: OrderSubjectBody, 
         unavailable('This request already has different terms.');
       return acknowledgment(r);
     }
-    if (input.kind === 'world') unavailable('Choose a mobile reserve, an article or a printed plan.');
+    if (input.kind === 'world' && input.subjectId !== input.hostId) unavailable('Select a single planet.');
     if (input.kind === 'npc') {
       if (input.hostId !== actor) forbidden('Use your own personal reserve.');
     } else {
-      const world = await ownWorld(c, input.hostId, actor);
+      const world = await ownWorld(c, input.hostId, actor, 'newCustody');
       await assertOffSiege(c, input.hostId);
       if (
         world.awaiting_founders ||
@@ -293,7 +308,9 @@ export function packSubject(pool: Pool, actor: string, input: OrderSubjectBody, 
         unavailable('Use a settled, controlled world outside an active sale.');
     }
     let label: string;
-    if (mobileKind(input.kind)) {
+    if (input.kind === 'world') {
+      label = await admitWorld(c, input.hostId, actor, time);
+    } else if (mobileKind(input.kind)) {
       label = await admitMobile(c, actor, input.hostId, time, { kind: input.kind, id: input.subjectId });
     } else {
       const [p] = await physical(c, input.hostId, input.subjectId);
@@ -331,7 +348,7 @@ async function target(c: Conn, id: string, actor?: string) {
     [link.host_id],
   );
   const r = await lockReceipt(c, id);
-  if (!r || (actor && r.ownerId !== actor) || r.kind === 'world') return null;
+  if (!r || (actor && r.ownerId !== actor)) return null;
   return { world, r };
 }
 export async function finishPacking(c: Conn, event: GameEvent) {
@@ -340,6 +357,19 @@ export async function finishPacking(c: Conn, event: GameEvent) {
   const t = await target(c, id);
   if (!t || t.r.phase !== 'packing' || t.r.dueMs !== +event.dueAt) return;
   const { r, world } = t;
+  if (r.kind === 'world') {
+    if (!world || world.config?.annihilated)
+      await advanceReceipt(c, r, { phase: 'lost', atMs: r.dueMs, reason: 'missing' });
+    else if (world.owner_id !== r.ownerId)
+      await advanceReceipt(c, r, { phase: 'conquered', atMs: r.dueMs, reason: 'capture' });
+    else {
+      const { problem } = await inspectWorld(c, r.hostId, r.ownerId, r.dueMs, r.id);
+      if (problem) {
+        await advanceReceipt(c, r, { phase: 'interrupted', atMs: r.dueMs, reason: problem });
+      } else await parkWorld(c, r, event.id);
+    }
+    return;
+  }
   if (mobileKind(r.kind)) {
     const [v] = await inspectMobile(c, r.ownerId, r.hostId, r.dueMs, { kind: r.kind, id: r.subjectId });
     if (!world || world.config?.annihilated || !v || v.blocked)
@@ -380,10 +410,14 @@ export function releaseSubject(pool: Pool, actor: string, input: ReleaseSubjectB
       world.config?.annihilated ||
       r.phase !== 'sealed' ||
       r.revision !== input.revision ||
-      r.unlockMs === null ||
-      r.kind === 'world'
+      r.unlockMs === null
     )
       unavailable('Review the current receipt.');
+    if (r.kind === 'world') {
+      if (recipient !== actor) forbidden('A world may only be restarted by its controller.');
+      await assertOffSiege(c, r.hostId);
+      return acknowledgment(await wakeWorld(c, r, now));
+    }
     if (r.kind !== 'npc') await assertOffSiege(c, r.hostId);
     if (recipient !== actor) {
       if (now < r.unlockMs) forbidden('Only the original owner may release this reserve for now.');
@@ -391,6 +425,7 @@ export function releaseSubject(pool: Pool, actor: string, input: ReleaseSubjectB
         r.kind === 'npc'
           ? `SELECT 1 FROM ships s JOIN bodies w ON w.id=s.docked_body_id WHERE w.owner_id=$1 AND s.owner_id=$2
       AND s.status='docked' AND w.body_type='planet' AND w.population>0 AND NOT w.awaiting_founders
+      AND NOT EXISTS (SELECT FROM sleeping_worlds a WHERE a.body_id=w.id)
       ORDER BY w.id,s.id LIMIT 1 FOR UPDATE OF w,s SKIP LOCKED`
           : "SELECT 1 FROM ships WHERE docked_body_id=$1 AND owner_id=$2 AND status='docked' ORDER BY id LIMIT 1 FOR UPDATE SKIP LOCKED",
         [r.hostId, recipient],

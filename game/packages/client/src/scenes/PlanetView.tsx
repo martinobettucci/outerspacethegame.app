@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
+import {WinterSurface,HoldWatch} from '../custody/WinterSurface'
 /** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
 /** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
 /** @spec docs/BACKLOG.md#O5-5b | docs/OPTIONAL_SERVICES.md §5.4 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.39 | docs/MANUAL_PLAN.md §10.18 */
@@ -258,7 +260,8 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
       shifts.begin();
     };
   }, [refresh]);
-  const atmosphericDeadline = planet?.civil?.cycle?.dueAt;
+  const held=planet?.hibernation?.mode==='sealed'
+  const atmosphericDeadline = held?undefined:planet?.civil?.cycle?.dueAt;
   useEffect(() => {
     if (!atmosphericDeadline) return;
     const ms = Date.parse(atmosphericDeadline) - Date.now();
@@ -270,8 +273,8 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
       for (const task of fallbacks) clearTimeout(task);
     };
   }, [atmosphericDeadline, refresh]);
-  const arrival = planet?.orbital?.course?.dueAt;
-  const ready = planet?.orbital?.hull.readyAt;
+  const arrival = held?undefined:planet?.orbital?.course?.dueAt;
+  const ready = held?undefined:planet?.orbital?.hull.readyAt;
   useEffect(() => {
     const active = [arrival, ready].filter((d): d is string => !!d && Number.isFinite(Date.parse(d)));
     if (!active.length) return;
@@ -289,7 +292,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
       document.removeEventListener('visibilitychange', wake);
     };
   }, [arrival, ready, refresh]);
-  const nextRepair =
+  const nextRepair = held?Infinity:
     planet?.buildings.reduce(
       (next, b) => Math.min(next, b.condition?.repairDueAt ?? Infinity),
       Infinity,
@@ -359,6 +362,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
     return <div className="scene-state">{t.status.loading}</div>;
   }
 
+  if(held)return <WinterSurface world={planet} lang={lang}/>;
   const usedTiles = planet.buildings.filter((b) => b.tileIndex !== null).length;
   const activeBuildingWorks = planet.buildings.filter((building) => building.completesAt !== null);
   const machining = new Map(
@@ -480,6 +484,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
           </button>
         </header>
 
+        {planet.hibernation?.mode==='packing'&&<HoldWatch world={planet} lang={lang}/>}
         {(activeWorkCount > 0 || alerts.length > 0) && (
           <section
             className="planet-active-works"

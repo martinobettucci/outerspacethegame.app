@@ -1,3 +1,6 @@
+/** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
+import {requireWorldService} from '../custody/worldAccess.js'
+import type {Access} from '../custody/holdPolicy.js'
 /** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1–§6 | docs/DESIGN_GUIDE.md §3.3b, §6, §7, §11, §18 */
@@ -58,17 +61,18 @@ export async function exchangeTransaction<T>(
 }
 
 /** World before market and cargo. Planet deals may touch two worlds. */
-export async function lockWorlds(c: pg.PoolClient, ids: string[]): Promise<Map<string, Row>> {
+export async function lockWorlds(c: pg.PoolClient, ids: string[], service:Access='newMarket'): Promise<Map<string, Row>> {
   const { rows } = await c.query(
     `SELECT * FROM bodies WHERE id = ANY($1::uuid[]) AND body_type='planet'
      ORDER BY id FOR UPDATE`, [ids],
   );
   if (rows.length !== new Set(ids).size) missing('Unknown trading post.');
+  for(const w of rows) await requireWorldService(c,w.id,service,true)
   return new Map(rows.map((row) => [row.id as string, row]));
 }
 
-export async function ownWorld(c: pg.PoolClient, bodyId: string, playerId: string): Promise<Row> {
-  const world = (await lockWorlds(c, [bodyId])).get(bodyId)!;
+export async function ownWorld(c: pg.PoolClient, bodyId: string, playerId: string,service:Access='newMarket'): Promise<Row> {
+  const world = (await lockWorlds(c, [bodyId],service)).get(bodyId)!;
   if (world.owner_id !== playerId) forbidden('Only the owner can manage this port.');
   return world;
 }

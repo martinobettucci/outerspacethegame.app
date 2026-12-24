@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
 /** @spec docs/BACKLOG.md#O2-23 | docs/FLIGHT.md §19.2 | docs/DESIGN_GUIDE.md §8.6 | docs/GAME_BOOK.md §14 | docs/DESIGN_SYSTEM_APP.md §14.45 | docs/MANUAL_PLAN.md §10.23 */
 /** @spec docs/BACKLOG.md#O1-32 | docs/GAME_BOOK.md §17 | docs/DESIGN_SYSTEM_APP.md §14.44 | docs/MANUAL_PLAN.md §10.23 | docs/OPTIONAL_SERVICES.md §7.4 | docs/ASSET_PIPELINE.md §10 */
 /** @spec docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
@@ -121,6 +122,34 @@ function Guidelines() {
         the host world. Select the reserved unit and Load it into your docked carrier.
         Check Carriers to see the loaded vehicle. Owning a unit does not grant deployment
         rights at the visitor's port.
+      </p>
+      <h3>Pause a colony</h3>
+      <p>
+        In Registry, open Custody, choose Planet, then select a settled world other than your
+        home. Recover its stored goods and vehicles first. Close the market, withdraw liquidity,
+        settle outstanding offers, collect parcels and deliver or cancel chart sales.
+        Check the name on the red safety cover. Lift cover reveals the switch. Cancel or
+        press Escape to close it. Choose Hibernate to start preparation.
+      </p>
+      <p>
+        Work and ordinary living costs continue for {custodyClock.PACK_HOURS} game hours.
+        An attack that damages a local building or resident defence interrupts preparation.
+        Once sealed, population, domestic production and repairs stop. Visit surface to
+        inspect the stores and the time left on suspended jobs. The clock above the list
+        shows real time under seal. Work durations are in game time.
+      </p>
+      <p>
+        A sealed planet remains vulnerable to raids, conquest and supernovas.
+        Guests can recover stored ships and depart. Their stay still expires.
+        Keep enough fuel and provisions aboard for independent flight. The port stops
+        supplying ships and collecting tolls. Free transit remains available.
+      </p>
+      <p>
+        From the surface use Inspect deed or R to return to the same planet.
+        Lift the cover and choose Restart to resume the work that survived.
+        Only the controller can do this. A world cannot be given to a beneficiary.
+        Conquest closes the original receipt and restores operations under the new
+        controller. Destruction closes the receipt permanently.
       </p>
     </>
   );

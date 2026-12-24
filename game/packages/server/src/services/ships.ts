@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
+import { requireWorldService, stoppedHere } from '../custody/worldAccess.js'
 /** @spec docs/BACKLOG.md#O2-23 | docs/FLIGHT.md §19.2 | docs/DESIGN_GUIDE.md §8.6 | docs/GAME_BOOK.md §14 | docs/DESIGN_SYSTEM_APP.md §14.45 | docs/MANUAL_PLAN.md §10.23 */
 /** @spec docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
 import { exchangeTransaction } from './exchangeBase.js';
@@ -834,7 +836,7 @@ export async function dispatchFlight(
         'SELECT 1 FROM bodies WHERE id = $1 AND owner_id = $2',
         [ship.docked_body_id, playerId],
       );
-      if (owned[0]) {
+      if (owned[0] && !await stoppedHere(client,ship.docked_body_id)) {
         const resource = `fuel_${fuelType}`;
         const { rows: stockRows } = await client.query(
           `SELECT amount_t, rate_t_per_day, as_of FROM planet_stock
@@ -991,6 +993,7 @@ export async function buildProbe(
       throw new CommandError('forbidden', 'Cette planète ne vous appartient pas');
     }
     await assertOffSiege(client, planetId);
+    await requireWorldService(client,planetId,'production',true);
     const quota = await probeQuota(client, planetId, nowMs, opts.timeScale);
     if (!quota.maxLevel) throw new CommandError('not_available', 'Build or activate a probe pad here.');
     const level = opts.level ?? quota.maxLevel;
@@ -2027,6 +2030,7 @@ export async function refuelOnClient(
       'Ravitaillement sur vos mondes seulement (v1)',
     );
   }
+  await requireWorldService(client,sourceBodyId,'hostSupply',true);
   const ship = await lockOwnedShip(client, playerId, shipId);
   requireLiveCrew(ship,nowMs);
   if (
@@ -2123,6 +2127,7 @@ export async function provisionShip(
       if(!sourceBodyId)throw new CommandError('not_available','Aucun monde sous la coque');
       const {rows:[world]}=await client.query('SELECT owner_id FROM bodies WHERE id=$1 FOR UPDATE',[sourceBodyId]);
       if(world?.owner_id!==playerId)throw new CommandError('forbidden','Avitaillement sur vos mondes seulement (v1)');
+      await requireWorldService(client,sourceBodyId,'hostSupply',true);
       if(!['docked','hovering','stranded'].includes(ship.status))
         throw new CommandError('not_available',`Vaisseau indisponible (${ship.status})`);
     }
@@ -2547,6 +2552,7 @@ export async function retrieveShip(
     await requireVesselAccess(client, playerId, ship);
     const berth = await checkBerth(client, ship.docked_body_id, ship, true);
     if (!berth.visitor.owner) await requireLaunchCrew(client, ship);
+    else await requireWorldService(client,ship.docked_body_id,'civilLanding',true);
     // W9d mooring_winch : redéploiement accéléré [TUNE].
     const hours =
       (SHIP_RETRIEVE_HOURS[ship.hull_size as 's' | 'm' | 'l'] ?? 1) *
@@ -2708,6 +2714,7 @@ export async function cargoOnClient(
   }
   await requirePortMovement(client,ship,nowMs);
   const bodyId = ship.docked_body_id as string;
+  await requireWorldService(client,bodyId,'hostSupply');
   const { rows: owned } = await client.query(
     `SELECT 1 FROM bodies WHERE id = $1 AND owner_id = $2`,
     [bodyId, playerId],
@@ -2993,6 +3000,7 @@ export async function buildShip(
     // W2 : moteur demandé (défaut = étoile NATALE) ; il faut un chantier
     // ACTIF dont l'outillage (recipe engine_<type>, NULL = natal) couvre
     // ce moteur ET dont le niveau couvre la taille.
+    await requireWorldService(client,planetId,'production',true);
     const { rows: natal } = await client.query(
       `SELECT star_fuel_type FROM bodies
        WHERE body_type = 'star' AND star_fuel_type IS NOT NULL
@@ -3236,12 +3244,18 @@ export async function assignCrew(
       } else if (isCrusader(ship.hull_category, ship.hull_size)
           && ship.status === 'hovering' && ship.hover_body_id) {
         await requireHomePort(client, playerId, ship.hover_body_id);
+        await requireWorldService(client,ship.hover_body_id,'staff',true);
         await requireVesselAccess(client, playerId, { ...ship, docked_body_id: ship.hover_body_id });
       } else {
         if (!['docked', 'warehoused'].includes(ship.status) || !ship.docked_body_id) {
           throw new CommandError('not_available', 'L\'équipage embarque à quai');
         }
         await requireVesselAccess(client, playerId, ship);
+        // A visitor must still be able to put their own pilot back at
+        // the controls of a stored craft and recover it.
+        if(ship.status!=='warehoused'||(await client.query(
+          'SELECT id FROM bodies WHERE id=$1 AND owner_id=$2',[ship.docked_body_id,playerId]
+        )).rowCount) await requireWorldService(client,ship.docked_body_id,'staff',true);
       }
     }
     const { rows: npcs } = await client.query(

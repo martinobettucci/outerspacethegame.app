@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
+import { worldMode } from '../custody/worldAccess.js'
 /** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–7 | docs/SCHEMA.md §078 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/DESIGN_SYSTEM_APP.md §14.30/14.33 | docs/MANUAL_PLAN.md §10.8/10.11 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
 /** @spec docs/BACKLOG.md#O3 | docs/BACKLOG.md §P4 | docs/EXCHANGE.md §3 | docs/GAME_BOOK.md §7 | docs/DESIGN_GUIDE.md §3.5, §11.2 */
@@ -77,7 +79,7 @@ export async function runAutoTrade(c: pg.PoolClient, ship: Row, nowMs: number): 
   const rules: AutoTradeRule[] = ship.auto_trade ?? [];
   if (!rules.length || (await c.query('SELECT 1 FROM ship_programmes WHERE ship_id=$1',[ship.id])).rowCount) return 0;
   const { rows: [world] } = await c.query('SELECT * FROM bodies WHERE id=$1 FOR UPDATE', [ship.hover_body_id]);
-  if (!world?.owner_id || world.owner_id === ship.owner_id || survivalOverdue(ship,nowMs)|| !await canUseTrade(c, world.id, ship.owner_id)) return 0;
+  if (!world?.owner_id || await worldMode(c,world.id)!=='active' || world.owner_id === ship.owner_id || survivalOverdue(ship,nowMs)|| !await canUseTrade(c, world.id, ship.owner_id)) return 0;
   const prices = podPrices(await censusTotals(c));
   const { rows: [staff] } = await c.query(
     "SELECT count(*)::int AS crew FROM npcs WHERE bound_host_type='ship' AND bound_host_id=$1", [ship.id],

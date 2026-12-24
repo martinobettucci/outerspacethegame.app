@@ -1,0 +1,138 @@
+/** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
+import { useEffect, useState } from 'react';
+import { useAppState } from '../state';
+import { useGameClock } from '../hooks/useGameClock';
+import { SurfaceWatch } from './SurfaceWatch';
+import { SleepWork } from './SleepWork';
+import { ColonyBoard } from '../scenes/ColonyBoard';
+import type { PlanetDetail } from '../api';
+import type { Lang } from './CustodyCounter';
+import './winterSurface.css';
+
+export function HoldWatch({ world, lang }: { world: PlanetDetail; lang: Lang }) {
+  const { me, setView } = useAppState();
+  const now = useGameClock();
+  const h = world.hibernation!;
+  const enter = () => setView({ kind: 'registry', world: world.id, custody: true, drawer: 'world' });
+  useEffect(() => {
+    function go(e: KeyboardEvent) {
+      if (
+        e.key.toLowerCase() !== 'r' ||
+        e.defaultPrevented ||
+        e.metaKey ||
+        e.altKey ||
+        e.ctrlKey ||
+        e.isComposing ||
+        e.repeat ||
+        (e.target instanceof Element &&
+          e.target.closest('input,textarea,select,[contenteditable=true]')) ||
+        document.querySelector('[aria-modal=true]')
+      )
+        return;
+      if (me?.localRegistry) {
+        e.preventDefault();
+        enter();
+      }
+    }
+    window.addEventListener('keydown', go, true);
+    return () => window.removeEventListener('keydown', go, true);
+  }, [world.id, setView, me?.localRegistry]);
+  return (
+    <div className={h.mode === 'packing' ? 'winter-preparation' : 'winter-clock'}>
+      <SurfaceWatch
+        lang={lang}
+        world={world.name}
+        mode={h.mode}
+        dueMs={h.dueMs}
+        nowMs={now}
+        sealedAtMs={h.sealedMs}
+        open={enter}
+      />
+    </div>
+  );
+}
+
+export function WinterSurface({ world, lang }: { world: PlanetDetail; lang: Lang }) {
+  const { me, setView } = useAppState();
+  const [selected, inspect] = useState<string | null>(null);
+  const [closeUp, locate] = useState<{ id: string }>();
+  const b = world.buildings.find((o) => o.id === selected);
+  const scale = me?.timeScale ?? 1;
+  const fr = lang === 'fr';
+  const t = (en: string, frText: string) => (fr ? frText : en);
+  return (
+    <div className="planet-scene winter-surface" data-climate={world.climate}>
+      <div className="planet-stage">
+        <ColonyBoard
+          planet={world}
+          closeUp={closeUp ?? null}
+          scale={scale}
+          card={null}
+          selected={selected}
+          inspect={(id) => {
+            inspect(id);
+            locate({ id });
+          }}
+          place={() => {}}
+          cancel={() => inspect(null)}
+        />
+        <header className="planet-plaque">
+          <button
+            type="button"
+            className="ls-button"
+            onClick={() => setView({ kind: 'galaxy', bodyId: world.id })}
+          >
+            {t('Galaxy chart', 'Carte galactique')}
+          </button>
+          <h2>{world.name}</h2>
+          <span>
+            {world.size.toUpperCase()} · {world.quality} ·{' '}
+            {Math.floor(world.population).toLocaleString(lang)} {t('residents', 'habitants')}
+          </span>
+          <button
+            type="button"
+            className="ls-button"
+            onClick={() => setView({ kind: 'combat', bodyId: world.id, tab: 'garrison' })}
+          >
+            {t('Defence', 'Défense')}
+          </button>
+        </header>
+        <aside className="winter-lab">
+          <HoldWatch world={world} lang={lang} />
+          {b && (
+            <section aria-live="polite">
+              <b>
+                {b.key.replaceAll('_', ' ')} · L{b.level}
+              </b>
+              <p>
+                {t('Assigned staff', 'Personnel affecté')} · {b.workforce}
+              </p>
+              <span>
+                {b.condition?.repairOre
+                  ? t('Damage recorded', 'Dégâts enregistrés')
+                  : t('Operations paused', 'Activité suspendue')}
+              </span>
+            </section>
+          )}
+          <SleepWork
+            groups={world.hibernation!.calendar.groups}
+            language={lang}
+            scale={scale}
+            reduced={true}
+          />
+          <section>
+            <h3>{t('Stores under seal', 'Stocks sous scellé')}</h3>
+            {Object.entries(world.stock)
+              .filter(([, v]) => v.amount > 0)
+              .map(([k, v]) => (
+                <div key={k}>
+                  <span>{k.replaceAll('_', ' ')}</span>
+                  <b>{v.amount.toLocaleString(lang, { maximumFractionDigits: 3 })} T</b>
+                </div>
+              ))}
+          </section>
+        </aside>
+      </div>
+    </div>
+  );
+}

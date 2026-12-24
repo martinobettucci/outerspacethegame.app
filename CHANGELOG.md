@@ -2,6 +2,8 @@
 
 ## [Non publié]
 
+- La réserve du Registre accueille désormais la planète elle-même en développement local. Vérifiez le monde sur le globe, soulevez le capot et confirmez. Pendant la veille, le pupitre montre les habitants et les travaux en attente. L’orbite, les combats et les risques stellaires restent actifs. Le gouverneur peut reprendre la production depuis le reçu. La capitale reste protégée.
+
 - Les contrôles techniques du navigateur identifient les mondes du joueur dans le groupe Planètes et distinguent la confirmation du port de celle de la presse à plans.
 
 - Le simulateur sait arrêter puis reprendre les horloges domestiques d’une colonie. Les tirs, les vaisseaux et les étoiles gardent leur calendrier. L’ouverture du service au joueur relève du guichet de mise en veille.
