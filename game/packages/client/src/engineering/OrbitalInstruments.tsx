@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
+import { motionSignal } from '../access/motionSignal';
 /** @spec docs/BACKLOG.md#O6-14 | docs/POP_V2_PLAN.md §BD.1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 k | docs/BALANCE_LOG.md Round 14 | docs/DESIGN_SYSTEM_APP.md §14.26 | docs/MANUAL_PLAN.md §10.4 */
 import { census } from './census';
 import type { Pyramid } from '@atg/shared';
@@ -67,7 +69,7 @@ export function Instrument(input: Screen) {
     const canvas = ref.current,
       ctx = canvas?.getContext('2d');
     if (!ctx || !canvas) return;
-    const mode = matchMedia('(prefers-reduced-motion: reduce)');
+    const mode = motionSignal();
     const shape = latest.current.kind;
     const plan = shape === 'hull' ? stationPlan(ctx) : undefined;
     if (!plan) {

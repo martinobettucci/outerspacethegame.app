@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O4 | docs/ANIMATION.md §1–§4 | docs/ASSET_PIPELINE.md §10.6 | docs/DESIGN_SYSTEM_APP.md §14.14 | docs/OVERHAUL.md §O6.9 | docs/MANUAL_PLAN.md §10 */
 /** Retro twin-filament VU meter, 120x62. Each input snaps to 9 states, so a full atlas is 81 frames. */
 const CX = 60,
@@ -91,13 +92,13 @@ const DEFS =
 const HOT = 'M0 0v4.4M2.6 0v4.4M0 2.2h2.6M4 0h2.6v4.4H4zM8 0h2.6M9.3 0v4.4';
 const JET = 'M2.6 0v4.4H0v-1.2M6.6 0H4v4.4h2.6M4 2.2h2.2M8 0h2.6M9.3 0v4.4';
 
-export function jetMeter(heat: number, thrust: number): string {
+export function jetMeter(heat: number, thrust: number, still=false): string {
   const h = quantize(heat),
     t = quantize(thrust),
     hot = h >= RED || t >= RED;
   const svg =
     `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="62" viewBox="0 0 120 62" fill="none">` +
-    STYLE +
+    (still ? '' : STYLE) +
     DEFS +
     `<rect x=".5" y=".5" width="119" height="61" rx="6" fill="url(#m)" stroke="#0b0d0e"/>` +
     `<rect x="5" y="4" width="110" height="47" rx="5" fill="url(#g)" stroke="#050607" stroke-width="1.6"/>` +

@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
+import { motionSignal } from '../access/motionSignal';
 /** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §1–3 | docs/GAME_BOOK.md §10/§18/§19.3 | docs/DESIGN_GUIDE.md §3.2/§5.1/§13 | docs/SCHEMA.md §076 | docs/DAT.md §14.8 | docs/DESIGN_SYSTEM_APP.md §14.23 | docs/MANUAL_PLAN.md §10.2 */
 import { useLayoutEffect, useRef } from 'react';
 import type { Quality } from '@atg/shared';
@@ -32,7 +34,7 @@ function Dial<T extends unknown[]>({
     if (!c) return;
     c.setTransform(2, 0, 0, 2, 0, 0);
     const face = factory(c);
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+    const reduce = motionSignal();
     const tick = () => {
       if (!document.hidden) face.tick(performance.now() / 1000, ...current.current, reduce.matches);
     };

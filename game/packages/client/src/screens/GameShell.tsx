@@ -1,3 +1,8 @@
+/** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
+import { useAccess } from '../access/useAccess';
+import { bridgeKey, keyCap, routes, type Route } from '../access/bridgeKeys';
+import { instrument, bridgeNav } from '../access/instrument';
+import { Settings2 } from 'lucide-react';
 /** @spec docs/BACKLOG.md#O2-23 | docs/FLIGHT.md §19.2 | docs/DESIGN_GUIDE.md §8.6 | docs/GAME_BOOK.md §14 | docs/DESIGN_SYSTEM_APP.md §14.45 | docs/MANUAL_PLAN.md §10.23 */
 /** @spec docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
 /** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
@@ -27,6 +32,7 @@ import {railTags} from '../directory/railTags'
 import {worldCopy} from '../directory/worldCopy'
 import '../directory/worldRail.css'
 const WorldIndex=loadScreen(()=>import('../directory/WorldIndex'))
+const OpticalDesk=loadScreen(()=>import('../access/OpticalDesk'))
 const CustodyScreen=loadScreen(()=>import('../custody/CustodyRoom'))
 const RegistryScreen=loadScreen(()=>import('../registry/RegistryRoom'))
 import {
@@ -123,55 +129,70 @@ function CrewedBridge({me}:{me:Me}) {
   const tags=useMemo(()=>railTags(me.planets),[me.planets])
   const activeWorld=view.kind==='planet'?view.planetId:view.kind==='registry'?view.world:view.kind==='galaxy'&&!view.fleet?view.bodyId:undefined
   const [codexSection, setCodexSection] = useState<CodexSectionId | null>(null);
+  const device=useAccess();
+  const [settings,adjust]=useState(false);
+  const allow={hotkeys:device.profile.hotkeys,hasWorld:!!me.planets.length,localRegistry:!!me.localRegistry};
+  const lang=school.locale;
+  const labels=bridgeNav[lang];
+  const deskRoutes=routes(allow,lang,me.planets[0]?.name);
+  const bridgeHotkey=(route:Route)=>allow.hotkeys?keyCap(route):undefined;
+  const activeStation:Route|null=view.kind==='galaxy'?(view.fleet?'fleet':'galaxy'):view.kind==='comms'?(view.tab==='charters'?'factions':'comms'):view.kind==='combat'?'defense':view.kind==='market'?'market':view.kind==='registry'?'registry':view.kind==='planet'&&me.planets[0]?.id===view.planetId?'planet':null;
+  function travel(route:Route){
+    adjust(false);
+    switch(route){
+     case 'access':adjust(true);break;
+     case 'directory':showDirectory(true);break;
+     case 'watch':school.toggle();break;
+     case 'codex':setCodexSection(defaultSectionFor(view.kind));break;
+     case 'galaxy':setView({kind:'galaxy'});break;
+     case 'fleet':setView({kind:'galaxy',fleet:true});break;
+     case 'market':setView({kind:'market'});break;
+     case 'comms':setView({kind:'comms'});break;
+     case 'factions':setView({kind:'comms',tab:'charters'});break;
+     case 'registry':if(me.localRegistry)setView({kind:'registry'});break;
+     case 'defense':setView({kind:'combat'});break;
+     case 'planet':if(me.planets[0])openWorld(me.planets[0]);break;
+    }
+  }
   useLayoutEffect(()=>{
     function navigate(e:KeyboardEvent){
-      if(!me||directory||e.isComposing||e.defaultPrevented||e.metaKey||e.ctrlKey||e.altKey||e.repeat||
-        (e.target instanceof Element && e.target.closest('input,textarea,select,[contenteditable=true],[role=dialog]'))||
-        document.querySelector('[aria-modal=true]'))return;
-      switch(e.key.toLowerCase()){
-        case 'w':showDirectory(true);break;
-        case 'h':school.toggle();break;
-        case '?':setCodexSection(defaultSectionFor(view.kind));break;
-        case 'g':setView({kind:'galaxy'});break;
-        case 'f':setView({kind:'galaxy',fleet:true});break;
-        case 'm':setView({kind:'market'});break;
-        case 'c':setView({kind:'comms'});break;
-        case 'b':setView({kind:'comms',tab:'charters'});break;
-        case 'r':if(me.localRegistry)setView({kind:'registry'});else return;break;
-        case 'd':setView({kind:'combat'});break;
-        case 'p':if(me.planets[0])openWorld(me.planets[0]);break;
-        default:return;
-      }
+      const route=bridgeKey(e,{
+        ...allow,
+        typing:e.target instanceof Element && !!e.target.closest('input,textarea,select,[contenteditable]:not([contenteditable=false]),[role=dialog],dialog'),
+        modal:directory||settings||!!document.querySelector('[aria-modal=true],dialog[open]')
+      });
+      if(!route)return;
+      travel(route);
       sound('latch');
       e.preventDefault();
     }
     window.addEventListener('keydown',navigate);
     return ()=>window.removeEventListener('keydown',navigate);
-  },[me,setView,view,school.toggle,directory]);
+  },[me,setView,view,school.toggle,directory,settings,allow.hotkeys]);
 
   const currentPlanet =
     view.kind === 'planet'
       ? me.planets.find((planet) => planet.id === view.planetId)
       : null;
   const currentViewLabel =
-    view.kind==='registry'?(school.locale==='fr'?'Registre':'Registry'):
+    view.kind==='registry'?(instrument(lang,'registry')):
     view.kind === 'galaxy'
-      ? view.fleet?t.nav.fleet:t.nav.galaxy
+      ? view.fleet?labels.fleet:labels.galaxy
       : view.kind === 'market'
-        ? t.nav.market
+        ? labels.market
         : view.kind === 'comms'
-          ? view.tab==='charters'?t.nav.factions:t.nav.comms
-          : view.kind === 'combat' ? t.nav.defense : (currentPlanet?.name ?? t.nav.planets);
+          ? view.tab==='charters'?labels.factions:labels.comms
+          : view.kind === 'combat' ? labels.defense : (currentPlanet?.name ?? labels.planets);
 
   return (
     <Reports value={school.record}>
     <div className="ls-shell" data-action={prefs.lighting?mood:undefined}>
       <a className="ls-skip-link" href="#ls-game-stage">
-        Skip to game view
+        {instrument(lang,'skip')}
       </a>
 
       <header className="ls-ribbon">
-        <a className="ls-ribbon__brand" href="/" aria-label="Reconnect to bridge" title={t.appName+' · Reconnect to bridge'}>
+        <a className="ls-ribbon__brand" href="/" aria-label={instrument(lang,'brand')} title={t.appName+' · '+instrument(lang,'brand')}>
           <span className="ls-ribbon__brand-icon" aria-hidden="true">
             <img src="/atg.svg" alt="" width={36} height={36} />
           </span>
@@ -182,7 +203,7 @@ function CrewedBridge({me}:{me:Me}) {
         </a>
 
         <div className="ls-ribbon__location" aria-label={currentViewLabel}>
-          <span>{t.nav.bridge}</span>
+          <span>{labels.bridge}</span>
           <ChevronRight size={13} aria-hidden="true" />
           <strong>{currentViewLabel}</strong>
         </div>
@@ -197,43 +218,44 @@ function CrewedBridge({me}:{me:Me}) {
           </span>
         </div>
 
-        <SimulationClock speed={me.timeScale} />
+        <SimulationClock lang={lang} speed={me.timeScale} />
         <HailIndicator />
-        <Relay key={me.player.id} viewer={me.player.id}/>
+        <Relay key={me.player.id} viewer={me.player.id} shortcuts={allow.hotkeys}/>
         <PictureControl />
         <AudioControls />
+        <button type="button" className="ots-open" aria-label={instrument(lang,'access')} title={instrument(lang,'access')} aria-haspopup="dialog" aria-keyshortcuts={bridgeHotkey('access')} aria-expanded={settings} onClick={()=>adjust(true)}><Settings2 size={19} aria-hidden="true"/></button>
 
         <button
           className="ls-ribbon__logout"
           type="button"
           onClick={() => void logout()}
-          aria-label={t.nav.logout}
-          title={t.nav.logout}
+          aria-label={labels.logout}
+          title={labels.logout}
         >
           <LogOut size={18} aria-hidden="true" />
         </button>
       </header>
 
-      <nav className="ls-command-rail" aria-label="Main">
+      <nav className="ls-command-rail" aria-label={instrument(lang,'nav')} lang={lang}>
         <div className="ls-command-rail__beam" aria-hidden="true" />
         <div className="ls-command-rail__group">
           <RailButton
             icon={<MapIcon size={18} />}
-            label={t.nav.galaxy}
-            hotkey="G"
+            label={labels.galaxy}
+            hotkey={bridgeHotkey('galaxy')}
             active={view.kind === 'galaxy' && !view.fleet}
             onClick={() => setView({ kind: 'galaxy' })}
           />
         </div>
 
         <div className="ls-command-rail__group ls-command-rail__group--worlds">
-          <RailButton icon={<Orbit size={19}/>} label={worldCopy[school.locale].open} hotkey="W"
+          <RailButton icon={<Orbit size={19}/>} label={worldCopy[school.locale].open} hotkey={bridgeHotkey('directory')}
             onClick={()=>showDirectory(true)} />
-          <div className="world-ports" role="group" aria-label={t.nav.planets}>
+          <div className="world-ports" role="group" aria-label={labels.planets}>
           {me.planets.map((p,index) => (
             <RailButton
               key={p.id}
-              {...(index === 0 && {hotkey:'P'})}
+              {...(index === 0 && {hotkey:bridgeHotkey('planet')})}
               icon={p.awaitingFounders?p.orbital?<Satellite size={18}/>:<MapPin size={18}/>:<Globe2 size={18} />}
               label={p.name}
               smallName={tags.get(p.id)}
@@ -247,54 +269,54 @@ function CrewedBridge({me}:{me:Me}) {
         <div className="ls-command-rail__group ls-command-rail__group--network">
           <RailButton
             icon={<Rocket size={18} />}
-            label={t.nav.fleet}
-            hotkey="F"
+            label={labels.fleet}
+            hotkey={bridgeHotkey('fleet')}
             active={view.kind === 'galaxy' && !!view.fleet}
             onClick={()=>setView({kind:'galaxy',fleet:true})}
           />
           <RailButton
             icon={<ShieldCheck size={18} />}
-            label={t.nav.defense}
-            hotkey="D"
+            label={labels.defense}
+            hotkey={bridgeHotkey('defense')}
             active={view.kind === 'combat'}
             onClick={() => setView({ kind: 'combat' })}
           />
           <RailButton
             icon={<Store size={18} />}
-            label={t.nav.market}
-            hotkey="M"
+            label={labels.market}
+            hotkey={bridgeHotkey('market')}
             active={view.kind === 'market'}
             onClick={() => setView({ kind: 'market' })}
           />
           <RailButton
             icon={<MessagesSquare size={18} />}
-            label={t.nav.comms}
-            hotkey="C"
+            label={labels.comms}
+            hotkey={bridgeHotkey('comms')}
             active={view.kind === 'comms' && view.tab !== 'charters'}
             onClick={() => setView({ kind: 'comms' })}
           />
           <RailButton
             icon={<Flag size={18} />}
-            label={t.nav.factions}
-            hotkey="B"
+            label={labels.factions}
+            hotkey={bridgeHotkey('factions')}
             active={view.kind === 'comms' && view.tab === 'charters'}
             onClick={() => setView({ kind: 'comms', tab: 'charters' })}
           />
-          {me.localRegistry&&<RailButton icon={<BookKey size={18}/>} label={school.locale==='fr'?'Registre':'Registry'} hotkey="R" active={view.kind==='registry'} onClick={()=>setView({kind:'registry'})}/>}
+          {me.localRegistry&&<RailButton icon={<BookKey size={18}/>} label={instrument(lang,'registry')} hotkey={bridgeHotkey('registry')} active={view.kind==='registry'} onClick={()=>setView({kind:'registry'})}/>}
         </div>
 
         <div className="ls-command-rail__group ls-command-rail__group--codex">
           <RailButton
             icon={<GraduationCap size={19}/>}
-            label={school.locale==='fr'?'Formation':'First watch'}
-            hotkey="H"
+            label={instrument(lang,'watch')}
+            hotkey={bridgeHotkey('watch')}
             active={school.expanded}
             onClick={school.toggle}
           />
           <RailButton
             icon={<BookOpen size={18} />}
             label={codexEn.open}
-            hotkey="?"
+            hotkey={bridgeHotkey('codex')}
             active={codexSection !== null}
             onClick={() => setCodexSection(defaultSectionFor(view.kind))}
           />
@@ -321,6 +343,10 @@ function CrewedBridge({me}:{me:Me}) {
         )}
       </main>
 
+      {settings&&<StationWait fallback={<p role="status" className="wd-loading">{instrument(lang,'loading')}</p>}>
+        <OpticalDesk lang={lang} language={locale=>school.preferences({locale})} device={device}
+          close={()=>adjust(false)} active={activeStation} go={travel} items={deskRoutes} />
+      </StationWait>}
       {directory&&<StationWait fallback={<p role="status" className="wd-loading">{worldCopy[school.locale].title}…</p>}>
         <WorldIndex worlds={me.planets} language={school.locale} current={activeWorld}
           close={()=>showDirectory(false)} choose={openWorld}/>

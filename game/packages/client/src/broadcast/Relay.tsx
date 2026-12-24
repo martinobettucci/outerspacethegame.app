@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
+import {useReducedMotion} from '../access/useReducedMotion';
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3 | docs/BROADCAST.md §1–§7 | docs/SCHEMA.md §074 | docs/DAT.md §14.5 | docs/DESIGN_SYSTEM_APP.md §14.15/§14.21 | docs/MANUAL_PLAN.md §5/§10.1 | docs/OVERHAUL.md §O6.9 */
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -94,7 +96,7 @@ function restore(viewer: string): Dial {
   }
 }
 
-export function Relay({ viewer }: { viewer: string }) {
+export function Relay({ viewer, shortcuts=true }: { viewer: string; shortcuts?:boolean }) {
   const [dial, setDial] = useState(() => restore(viewer));
   const [open, setOpen] = useState(false);
   const [down, hold] = useState(false);
@@ -137,7 +139,7 @@ export function Relay({ viewer }: { viewer: string }) {
       )
         return;
       const key = e.key.toLowerCase();
-      if (key === 'n') toggle();
+      if (key === 'n' && shortcuts && !e.isComposing) toggle();
       else if (open && key === 'escape' && !document.querySelector('.ls-audio__panel')) close();
       else return;
       e.preventDefault();
@@ -159,10 +161,10 @@ export function Relay({ viewer }: { viewer: string }) {
         type="button"
         ref={button}
         aria-label="News TV"
-        aria-keyshortcuts="N"
+        aria-keyshortcuts={shortcuts?'N':undefined}
         aria-expanded={open}
         aria-controls={open ? 'relay-receiver' : undefined}
-        title="News TV · N"
+        title={shortcuts?'News TV · N':'News TV'}
         onClick={toggle}
         onPointerDown={() => hold(true)}
         onPointerUp={() => hold(false)}
@@ -339,7 +341,8 @@ function Receiver({
   const { manager, snapshot } = useAudio();
   const { view, current, still } = p;
   const paused = view.paused && !!current;
-  const preset = useMemo(() => tuningDrum(dial.channel), [dial.channel]);
+  const quiet=useReducedMotion();
+  const preset = useMemo(() => tuningDrum(dial.channel,quiet), [dial.channel,quiet]);
   const [held, setHeld] = useState(0),
     [hover, point] = useState(0);
   const [side, setSide] = useState<'left' | 'right'>('right');

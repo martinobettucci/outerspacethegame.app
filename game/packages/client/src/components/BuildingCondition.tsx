@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
+import {useReducedMotion} from '../access/useReducedMotion';
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10–10.1 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17–14.18 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17 | docs/MANUAL_PLAN.md §10 */
 import { useState, useRef, useMemo, useEffect } from 'react';
@@ -35,9 +37,10 @@ export function BuildingCondition({ building, site, scale, ore, blocked, onLocat
   const button = useRef<HTMLButtonElement>(null);
   const restoring = site.repairDueAt !== null;
   const needsWork = site.repairOre > 0;
+  const quiet=useReducedMotion();
   const art = useMemo(
-    () => panelHealth(site.hp / site.maxHp, restoring),
-    [site.hp, site.maxHp, restoring],
+    () => panelHealth(site.hp / site.maxHp, restoring,quiet),
+    [site.hp, site.maxHp, restoring,quiet],
   );
   const reason = blocked
     ? 'Locked during siege or occupation'

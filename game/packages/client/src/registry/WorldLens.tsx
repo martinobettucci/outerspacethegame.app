@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
+import { motionSignal } from '../access/motionSignal';
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 import * as T from 'three';
 import { useEffect, useRef, useState } from 'react';
@@ -55,7 +57,7 @@ export function WorldLens(props: Props) {
     const sun = new T.DirectionalLight(0xffecc9, 3.8);
     sun.position.set(-3.4, 1.9, 3);
     scene.add(sun, new T.HemisphereLight(0xd0eeff, 0xb75f44, 1.08), globe.root, convoy.root, frame.root);
-    const still = matchMedia('(prefers-reduced-motion: reduce)');
+    const still = motionSignal();
     let visible = false,
       step = 0,
       elapsed = 0,

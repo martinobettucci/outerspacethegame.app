@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
+import { motionSignal } from '../../access/motionSignal';
 /** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
 /** @spec docs/BACKLOG.md#O2-20 | docs/FLIGHT.md §18 | docs/GAME_BOOK.md §21/§22 | docs/ANIMATION.md §5 | docs/DESIGN_SYSTEM_APP.md §14.35 | docs/DAT.md §14.17 | docs/MANUAL_PLAN.md §10.14 | docs/AUDIO_PLAN.md §10 */
 import {starfall} from './starfall';
@@ -67,7 +69,7 @@ export function createChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
     'Interactive galaxy map. Arrows pan. Shift and arrows rotate or tilt. Plus and minus zoom. Home resets the view. Enter or Space selects the centre.',
   );
   mount.append(surface);
-  const pref = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const pref = motionSignal();
   let last = 0,
     id = 0,
     stopped = false,

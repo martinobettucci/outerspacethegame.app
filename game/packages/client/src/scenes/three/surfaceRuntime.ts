@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
+import { motionSignal } from '../../access/motionSignal';
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
 import { orbitalPlatform, deckScale, padSpur, padCollar } from './orbitalPlatform';
@@ -98,7 +100,7 @@ export function createSurface(mount: HTMLElement, planet: PlanetDetail, events: 
     'Colony camera. Arrows to pan. Shift and arrows rotate or tilt. Plus or minus zoom. Home resets the view. Tab to inspect a tile.',
   );
   mount.append(surface);
-  const movement = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const movement = motionSignal();
   let changing = false;
   let stopped = false,
     dirty = true,

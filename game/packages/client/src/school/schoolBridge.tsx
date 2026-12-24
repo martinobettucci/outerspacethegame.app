@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
 /** @spec docs/BACKLOG.md#O1-30 | docs/FIRST_HOUR.md §1–2 | docs/GAME_BOOK.md §0/4/19 | docs/DESIGN_GUIDE.md §17/19 | docs/DESIGN_SYSTEM_APP.md §14.30 | docs/MANUAL_PLAN.md §10.8 | docs/DAT.md §14.12 */
 import {
   createContext,
@@ -145,6 +146,7 @@ export function useFlightSchool(me: Me, setView: (v: View) => void) {
     record,
     expanded,
     locale: prefs.locale,
+    preferences,
     open,
     toggle: expanded ? close : open,
     room: expanded ? (

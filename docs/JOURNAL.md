@@ -7590,3 +7590,45 @@ passed on the home screen (6.8 s) and on the complete repeat at ×3600
 ### 2026-12-24 · O1.33 · Bridge accessibility specification
 
 The operator can request less motion and stronger text contrast without leaving the bridge. Use the existing pilot language record. Separate the device's optical controls from game state, the clock and the user's character. A heading or button previously left in English remains a localization item until it is actually covered. No promotion or external deployment is part of this unit.
+
+### 2026-12-24 · O1.33 · Accessible instruments and bridge locale
+
+The bridge switches key opens a real modal. Display and Commands use
+roving keyboard tabs with native focus return. The operator can change
+language without changing station, enlarge the controls, use a second
+focus outline and inspect contrast. A physical CRT, valves, reticle,
+lamps and optical sweep use real mesh geometry. A separate skin pass
+uses the shared brushed surface maps for the metal, keeping the glass
+and its light sources independent. Without graphics, a labelled static
+plate remains. Sampling two cycles every quarter-turn now hits both
+reference levels. The first 100-interval check missed a peak by 0.08.
+
+The normalized device preference applies across pilots without storing
+any identity. The language still belongs to the individual training
+record. The two sources of reduced motion feed one clock signal in
+the client. This includes the chart, ground, ships, replay, inspection,
+television, needles, repair gauge and receiver tuning dial. Discourage
+distraction without stopping orders or timing. Removed the last routes
+around the letter switch in the television and planetary watch. The
+older English body copy of a station does not become bilingual solely
+through switching the surrounding bridge.
+
+Proof. The first browser comparison expected an English percent sign
+after selecting French. The snapshot confirmed the checked French
+“120 %” with a space. After fixing the locale expectation, desktop and
+compact passes with two commanders, a new sign-in, shortcut suppression,
+news key, command search and direct station keys passed. The final
+keyboard and mouse passes from the welcome screen took 29.6 s at
+×3600, 44.0 s at normal speed with reduced motion and 16.4 s at ×3600
+with the 3D context disabled. The control bounds fit the tested
+1366 × 840 and 1152 × 720 displays for the tested buttons. Compared
+the actual instrument canvas at a 1.3 second interval, with and without
+the requested reduction and after reset. The local album includes
+25.84 s of this trip without audio.
+
+The school (45.0 s, ×7200), world directory (27.0 s, ×3600, compact)
+and account eligibility (12.5 s, normal speed) also passed through the
+visible controls after changing locale. Type checks, all 8299 unit tests
+(1919 shared, 1782 server, 4598 client) and the build passed. Vite still
+flags the 2684.76 kB main chunk. The technical browser campaign is
+separate. No staging, deployment or external services.

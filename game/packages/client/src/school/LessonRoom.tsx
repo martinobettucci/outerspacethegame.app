@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
+import { motionSignal } from '../access/motionSignal';
 /** @spec docs/BACKLOG.md#O1-31 | docs/GAME_BOOK.md §3/17 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
 /** @spec docs/BACKLOG.md#O1-30 | docs/FIRST_HOUR.md §1–2 | docs/GAME_BOOK.md §0/4/19 | docs/DESIGN_GUIDE.md §17/19 | docs/DESIGN_SYSTEM_APP.md §14.30 | docs/MANUAL_PLAN.md §10.8 | docs/DAT.md §14.12 */
 import { filmLoop } from '../components/filmLoop';
@@ -85,7 +87,7 @@ function Knob({
       view.hidden = !renderer.draw(model.root);
     };
     refresh.current = () => {
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) draw(0, true);
+      if (motionSignal().matches) draw(0, true);
     };
     const stop = filmLoop(draw, 1000 / 15);
     return () => {

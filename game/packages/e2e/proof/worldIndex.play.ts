@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
+/** @verifies docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
 /** @verifies docs/BACKLOG.md#O1-31 | docs/GAME_BOOK.md §3/17 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
 /** @spec docs/BACKLOG.md#O1-31 | docs/GAME_BOOK.md §3/17 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
 /** @verifies docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
@@ -25,7 +27,7 @@ test('Find colonies and orbital sites in a growing command rail', async ({ page 
   };
   const button = (name: string | RegExp, parent?: Locator) =>
     (parent ?? page).getByRole('button', { name, exact: typeof name === 'string' });
-  const nav = page.getByRole('navigation', { name: 'Main' });
+  const nav = page.getByRole('navigation', { name: /^(Main|Navigation principale)$/ });
   const enter = async (label: string, text: string) => {
     await page.getByLabel(label, { exact: true }).click();
     await key('Control+a');
@@ -46,7 +48,7 @@ test('Find colonies and orbital sites in a growing command rail', async ({ page 
     await expect(page.locator('.galaxy-label--owned').first()).toBeVisible();
   };
   const exit = async () => {
-    await button('Log out').click();
+    await button(/^(Log out|Déconnexion)$/).click();
     await expect(button('Enter the Silence')).toBeVisible();
   };
   await page.goto('/');

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3 | docs/BROADCAST.md §1–§6 | docs/DESIGN_SYSTEM_APP.md §14.15 | docs/MANUAL_PLAN.md §5/§10 | docs/OVERHAUL.md §O6.9 */
 /** Stroke-only numerals in a 9x12 cell: no fonts, identical on every platform. */
 const GLYPHS = [
@@ -66,7 +67,7 @@ const screw = ([x, y, angle]: (typeof SCREWS)[number]): string =>
   `<path d="M-1.9 .6H1.9" stroke="#fffdf0" stroke-opacity=".6" stroke-width=".25"/></g></g>`;
 
 /** Pure renderer: the caller (player layer) owns any caching of the three results. */
-export function tuningDrum(channel: number): string {
+export function tuningDrum(channel: number, still=false): string {
   const selected = toDetent(channel);
   const angle = (selected - 2) * DETENT_DEG;
   const lampX = windowX(selected - 1);
@@ -79,7 +80,7 @@ export function tuningDrum(channel: number): string {
 
   const svg =
     `<svg xmlns="http://www.w3.org/2000/svg" width="292" height="110" viewBox="0 0 146 55">` +
-    motion(selected === 1 ? 1 : -1) +
+    (still?'':motion(selected === 1 ? 1 : -1)) +
     `<defs>${linear('p', [0, '#1d4b50'], [0.45, '#0f2f36'], [1, '#071a20'])}` +
     linear('e', [0, '#6fa5a3'], [0.5, '#17383d'], [1, '#020a0d']) +
     linear('n', [0, '#fbfaf1'], [0.35, '#b9b9b0'], [0.65, '#73756f'], [1, '#363a39']) +

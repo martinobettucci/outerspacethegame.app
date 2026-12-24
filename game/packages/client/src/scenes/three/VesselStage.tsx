@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
+import { motionSignal } from '../../access/motionSignal';
 /** @spec docs/BACKLOG.md#O2-22 | docs/FLIGHT.md §19.1 | docs/GAME_BOOK.md §8/22/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/ANIMATION.md §5.2 | docs/DESIGN_SYSTEM_APP.md §14.37 | docs/MANUAL_PLAN.md §10.16 */
 import { hangingClouds } from './hangingClouds';
 import { seedOf } from './atelier';
@@ -149,7 +151,7 @@ function Turntable({ object, compact = false }: { object: Subject; compact?: boo
   useEffect(() => {
     const el = canvas.current;
     if (!el) return;
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const reduced = motionSignal();
     let renderer: T.WebGLRenderer;
     try {
       renderer = new T.WebGLRenderer({
@@ -263,9 +265,9 @@ function Turntable({ object, compact = false }: { object: Subject; compact?: boo
       }
       if (flight) {
         passing.tick(seconds, flight.thrust, reduced.matches);
-        const state = (Math.floor(flight.heat * 8) << 4) | Math.floor(flight.thrust * 8);
+        const state = (reduced.matches?256:0) | (Math.floor(flight.heat * 8) << 4) | Math.floor(flight.thrust * 8);
         if (meter.current && reading !== state) {
-          meter.current.src = jetMeter(flight.heat, flight.thrust);
+          meter.current.src = jetMeter(flight.heat, flight.thrust,reduced.matches);
           reading = state;
         }
         if (indicator.current) {

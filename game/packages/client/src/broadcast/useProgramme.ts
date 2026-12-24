@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
+import { motionSignal } from '../access/motionSignal';
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3 | docs/BROADCAST.md §1–§7 | docs/SCHEMA.md §074 | docs/DAT.md §14.5 | docs/DESIGN_SYSTEM_APP.md §14.15/§14.21 | docs/MANUAL_PLAN.md §5/§10.1 | docs/OVERHAUL.md §O6.9 */
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { type Broadcast, RELAY_CAPACITY } from '@atg/shared';
@@ -105,7 +107,7 @@ function useFeed(viewer: string) {
 export function useProgramme(viewer: string, channel: number) {
   const feed = useFeed(viewer);
   const [crt, setCrt] = useState(() => !directSignal());
-  const [motion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)'));
+  const [motion] = useState(() => motionSignal());
   const [still, setStill] = useState(motion.matches);
   const [queue] = useState(() => new AirQueue());
   const [time, setTime] = useState(clock);

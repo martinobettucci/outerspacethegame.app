@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
+import { motionSignal } from '../access/motionSignal';
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
 import { useEffect, useRef } from 'react';
 import { mixMeters } from './mixMeters';
@@ -23,7 +25,7 @@ export function Receiver() {
     if (!meter) return;
     meter.setTransform(3, 0, 0, 3, 0, 0);
     const desk = mixMeters(meter);
-    const still = matchMedia('(prefers-reduced-motion: reduce)');
+    const still = motionSignal();
     let frame = 0,
       last = -Infinity;
     function paint(now: number) {

@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
+import { motionSignal } from '../access/motionSignal';
 /** @spec docs/BACKLOG.md#O1-31 | docs/GAME_BOOK.md §3/17 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Group, Vector3 } from 'three';
@@ -31,7 +33,7 @@ function Orrery({ mode, slot }: { mode: ReturnType<typeof circuitOf>; slot: numb
     }
     const stop = filmLoop(paint, 1000 / 16);
     repaint.current = () => {
-      if (matchMedia('(prefers-reduced-motion: reduce)').matches) paint(0, true);
+      if (motionSignal().matches) paint(0, true);
     };
     return () => {
       stop();

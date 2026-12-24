@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
+import { motionSignal } from '../access/motionSignal';
 /** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–8.1 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/DESIGN_SYSTEM.md §6–9 | docs/DESIGN_SYSTEM_APP.md §14.30/14.33 | docs/MANUAL_PLAN.md §10.11 */
 import { useEffect, useRef, useState } from 'react';
 import {
@@ -162,7 +164,7 @@ export function TapeSignal(state: SceneState) {
       setFailed(true);
       return;
     }
-    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const motion = motionSignal();
     let id = 0,
       last = -Infinity,
       visible = true,

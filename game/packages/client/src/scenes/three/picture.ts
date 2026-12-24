@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
+import { motionSignal } from '../../access/motionSignal';
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 import * as T from 'three';
 import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass.js';
@@ -135,7 +137,7 @@ export class Picture {
   private pixel = new T.Vector2();
   private radius = new T.Vector2();
   private direct = directSignal();
-  private motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  private motion = motionSignal();
   private acquired = performance.now();
   private switch = (e: Event) => {
     this.direct = (e as CustomEvent<boolean>).detail;

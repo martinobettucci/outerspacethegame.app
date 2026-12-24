@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
 /** @spec docs/BACKLOG.md#O6-20 | docs/OVERHAUL.md §O6.20 | docs/GAME_BOOK.md §9/14/19 | docs/FLIGHT.md §1–12 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
 /** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
 /** @spec docs/BACKLOG.md#O1-31 | docs/GAME_BOOK.md §3/17 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
@@ -274,6 +275,9 @@ export const codexEn = {
   },
 
   audio: {
+    access: 'Open Bridge settings with the switches icon in the top bar or press I. Change the bridge language here or in First watch. The choice follows your commander on this device. Some stations remain in English.',
+    visibility: 'Use Display to try higher contrast, a stronger focus outline or larger text on the instruments. The pressure gauge is a sample. Choose Reduce to stop decorative animation. Follow system honours your device’s reduced motion setting. Time, stores and orders keep advancing.',
+    escape: 'Switch off Keyboard shortcuts to ignore bridge letters and the TV key. You can still open each station from its button. In Commands, type a destination or its key, use the arrows and press Enter. Escape clears a search, then closes the panel. Restore defaults resets the display and shortcuts on this device, including for other commanders. Your language stays the same.',
     relay:'Press N or the TV key to unfold Relay. Tune with 1, 2 or 3 for Elias Venn, Sable Nine or Iri Vaal. Use the station dial or its left and right arrows to change the channel. The three anchors cover the same known sector. Select Hold to pause, use Up and Down for the previous or next report, rewind to start over, or press Text to read the entire story. The TV sound key silences tuning without muting the game. The small arrow beside the station name moves the set across the bridge. Escape folds it away.',
     editions:'Only confirmed events within your current coverage appear. Both gate endpoints must be visible. A projected opening needs confirmation. Check tolls and entry permissions on the chart before you leave. A governor appointment is private to the ruling Sovereign. Access changes can withdraw an item even on hold.',
     field: 'Ambience follows the camera. Centre a site and zoom in to hear its machinery. Pan or turn to move it between your speakers. Idle equipment is quieter. Crews, drive nozzles, repairs and a burning site each have a separate sound. The two needles show actual left and right output.',

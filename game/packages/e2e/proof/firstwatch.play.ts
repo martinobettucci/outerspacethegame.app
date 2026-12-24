@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
+/** @verifies docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
 /** @spec docs/BACKLOG.md#O1-30 | docs/FIRST_HOUR.md §1–2 | docs/GAME_BOOK.md §0/4/19 | docs/DESIGN_GUIDE.md §17/19 | docs/DESIGN_SYSTEM_APP.md §14.30 | docs/MANUAL_PLAN.md §10.8 | docs/DAT.md §14.12 */
 /** @verifies docs/BACKLOG.md#O1-30 | docs/FIRST_HOUR.md §1–2 | docs/GAME_BOOK.md §0/4/19 | docs/DESIGN_GUIDE.md §17/19 | docs/DESIGN_SYSTEM_APP.md §14.30 | docs/MANUAL_PLAN.md §10.8 | docs/DAT.md §14.12 */
 import { expect, test, type Locator } from '@playwright/test';
@@ -27,7 +29,7 @@ test('Two captains use the lesson tuner, build their own telescope and return', 
   const school = page.getByRole('dialog', { name: 'Training receiver' });
   const french = page.getByRole('dialog', { name: 'Récepteur de formation' });
   const panel = page.locator('.flight-school');
-  const nav = page.getByRole('navigation', { name: 'Main' });
+  const nav = page.getByRole('navigation', { name: /^(Main|Navigation principale)$/ });
   const room = () => button('First watch', nav);
   const frame = panel.locator('.flight-school-display canvas');
   const enter = async (label: string, text: string) => {
@@ -50,7 +52,7 @@ test('Two captains use the lesson tuner, build their own telescope and return', 
     await expect(page.locator('.galaxy-label--owned').first()).toBeVisible();
   };
   const exit = async () => {
-    await button('Log out').click();
+    await button(/^(Log out|Déconnexion)$/).click();
     await expect(button('Enter the Silence')).toBeVisible();
   };
   await page.goto('/');

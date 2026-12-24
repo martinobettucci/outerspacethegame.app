@@ -347,6 +347,12 @@ asset leaves the development universe.
   at normal speed. If a browser run stopped after the seal, the
   same governor can inspect and restart with `ATG_WINTER_RESUME=1`.
   Preserve the original sector speed through every reconnection.
+* Use `proof/access.play.ts` on a new local development universe
+  at `TIME_SCALE=1` or `TIME_SCALE=3600`. Use `ATG_SMALL_VIEW=1`
+  to follow the device's reduced motion setting. Use
+  `ATG_VIEW_OFF=1` for the static optical test. This trip registers
+  two players and compares their language and display preferences.
+  It visits the fleet from the keyboard filter and the station pad.
 * For a private, read-only reconciliation of simulated charter grants
   on the same local demonstration database, use
   `pnpm --filter @atg/server exec tsx src/db/measureCampaign.ts grants`.

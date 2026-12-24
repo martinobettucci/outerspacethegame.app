@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O4 | docs/ANIMATION.md §1–§4 | docs/ASSET_PIPELINE.md §10.6 | docs/DESIGN_SYSTEM_APP.md §14.14 | docs/OVERHAUL.md §O6.9 | docs/MANUAL_PLAN.md §10 */
 // panelHealth.ts
 type Rgb = readonly [number, number, number];
@@ -85,7 +86,7 @@ const MOTION =
   `@keyframes s{from{opacity:.8;transform:translateX(-40px)}to{opacity:.8;transform:translateX(204px)}}</style>`;
 
 /** Renders the 248x32 structural annunciator as an SVG data URL for an img src. */
-export function panelHealth(hpFraction: number, repairing: boolean): string {
+export function panelHealth(hpFraction: number, repairing: boolean, still=false): string {
   const pct = toPercent(hpFraction);
   const working = repairing === true;
   const charge = (pct * CELLS) / 100;
@@ -97,7 +98,7 @@ export function panelHealth(hpFraction: number, repairing: boolean): string {
   const lamp = `<circle cx="242" cy="16" r="2.6" fill="${working ? '#ff8a1f' : '#4a2208'}"/>`;
 
   const svg =
-    `<svg xmlns="http://www.w3.org/2000/svg" width="248" height="32" viewBox="0 0 248 32">${DEFS}${working ? MOTION : ''}` +
+    `<svg xmlns="http://www.w3.org/2000/svg" width="248" height="32" viewBox="0 0 248 32">${DEFS}${working && !still ? MOTION : ''}` +
     `<rect x="33" y="1" width="204" height="30" fill="#1a120a"/><rect x="34" y="2" width="202" height="28" fill="url(#g)"/>` +
     `<path d="M34 1.5h202" stroke="#b98b45"/><path d="M34 30.5h202" stroke="#4a3216"/><g clip-path="url(#k)">` +
     `<g fill="none" stroke="#ff8a1f" stroke-opacity=".2">${each(4, (i) => `<circle cx="135" cy="16" r="${20 + i * 26}"/>`)}</g>` +

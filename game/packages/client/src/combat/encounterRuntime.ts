@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
+import { motionSignal } from '../access/motionSignal';
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
 import type { ListeningDesk,Emission } from '../audio/listeningDesk'
 import {project,hullSound} from '../audio/locations'
@@ -72,7 +74,7 @@ export function createEncounterStage(
   let signature='';
   let clock=0, age=BURST_END, frame=0, last=0;
   let active=false, dead=false;
-  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+  const reduced=motionSignal();
   let paused=reduced.matches;
   motionChanged(paused);
   const picture=new Picture(renderer,{exposure:1.04,bloom:.39,samples:2},paint);

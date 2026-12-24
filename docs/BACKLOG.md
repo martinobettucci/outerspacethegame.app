@@ -157,7 +157,7 @@ and W/R rows remain the inventory for individual mechanics.
 - [x] O5.6f · Put a planet into hibernation and recover it. OPTIONAL_SERVICES §§3–4,7.5–7.6, GAME_BOOK §§7/10/16/19, DESIGN_GUIDE §§3/8/14, SCHEMA §084, DAT §§14.24–25, DESIGN_SYSTEM_APP §14.46 and MANUAL_PLAN §10.24. Secure economic commands and incident handling. Check a full visit from sign-in.
 
 <a id="O1-33"></a>
-- [~] O1.33 · Accessible bridge and shared English/French controls. P7, OVERHAUL §O1.33, DESIGN_SYSTEM_APP §§8/14.47, MANUAL_PLAN §10.25 and CLAUDE.md §§22–23. Verify focus, motion, contrast, keyboard access, text size, translation and persistence.
+- [x] O1.33 · Accessible bridge and shared English/French controls. P7, OVERHAUL §O1.33, DESIGN_SYSTEM_APP §§8/14.47, MANUAL_PLAN §10.25 and CLAUDE.md §§22–23. Verify focus, motion, contrast, keyboard access, text size, translation and persistence.
 
 ## P0 — Préproduction
 
@@ -386,7 +386,7 @@ and W/R rows remain the inventory for individual mechanics.
 - [~] Terraformer (+1 qualité, une fois) ; shipyard L3 / heavy tiers → GB §25; DG §5.1
 - [~] Balance monitors M1–M12 instrumentés en métriques live → BALANCE_LOG
 - [~] User manual + onboarding « first hour » → GB §19; DG §17; CLAUDE.md §7 — **in-app manual moved to P2.codex (Player Codex, pulled forward 2026-07-20)**; remains here: the first-hour onboarding flow + Codex content backfill (sections 4–10 of MANUAL_PLAN.md §6) + secondary `?` affordances/keyboard shortcut
-- [ ] Accessibility pass + i18n foundation (EN/FR) → DESIGN_SYSTEM_APP §8; CLAUDE.md §22/§23
+- [~] Accessibility pass + i18n foundation (EN/FR) → DESIGN_SYSTEM_APP §8, §14.47 and CLAUDE.md §22/§23. O1.33 delivered the shared preferences, motion policy, focus, command search and bilingual bridge. Continue the station-by-station check.
 - [ ] Staging + PROD_MIGRATIONS baseline + deployment rehearsal → CLAUDE.md §12
 
 ---
