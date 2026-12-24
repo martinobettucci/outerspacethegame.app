@@ -659,3 +659,16 @@ limb on that view as a curved, moving atmosphere lit by the sun.
 Physical orders stay in the standard controls. Test a reduced
 motion view and a disarmed ship, the large cargo, missing refuge,
 clock changes, marginal mass, fuel, stores and stale contact.
+
+### 19.2. A visitor's remaining stay
+
+O2.23. A player with a ship in another player's dock needs to
+know when to expect its return to hover. Show the real departure
+deadline on the guest's own fleet telemetry with the port name
+and remaining duration. Use the actual pending eviction for this
+particular landing, including stored ships newly brought onto the
+quay. Resolve the generation from body, ship and landing time.
+Ignore former visits, own worlds and completed departures. A
+deferral can postpone the deadline. It must not be presented as
+a guaranteed exit. Include the two-hour case at normal and
+accelerated speed and revisit the two guest haulers at Velix.

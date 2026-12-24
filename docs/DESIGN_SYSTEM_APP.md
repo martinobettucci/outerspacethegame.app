@@ -1366,3 +1366,12 @@ target for assistive technology and reduced motion. Show the unit
 and ship from different angles in real play, with a disabled
 WebGL check and a compact layout. Keep the receipt and exact
 record on return. Do not retain an extra renderer when closed.
+
+### 14.45. Port stay warning
+
+Put a small stay indicator next to the guest vessel's location.
+Display the countdown to the port's next eviction check and a
+readable local date with time zone. Expiry is pending until the
+ship's status actually changes. Retain the port and serial for
+two vessels of the same name. The timer belongs entirely to
+the current visit.

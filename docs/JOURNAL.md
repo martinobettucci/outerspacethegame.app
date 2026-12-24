@@ -7395,3 +7395,12 @@ at the same physical asset with the fittings and grade intact.
 Show that visiting the inspection table leaves both the order
 and the selection alone. Return to the guest vessel after its
 full normal-speed deployment interval to inspect the actual dock.
+
+### O2.23 · A stay after retrieval
+
+Checking the pilot transfer at Velix revealed a missing piece
+of feedback. A retrieved ship has a scheduled guest eviction,
+but its owner can only see the status, position and world.
+Show the time to the next check on the owner's existing roster.
+Do not leak other accounts' berth data or infer eviction from the
+host's current port settings.
