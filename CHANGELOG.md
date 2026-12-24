@@ -2,6 +2,11 @@
 
 ## [Non publié]
 
+- **Simulateur de flottes en développement** · Ouvrez la défense dans le Codex
+  pour essayer le convoi de Persée, l’essaim à cinq chasseurs ou le duel.
+  Les deux camps tirent ensemble, au rythme d’une coque par camp.
+  Les exercices fictifs laissent votre carrière intacte.
+
 - **Durées** · Avant de lancer une opération, comparez le temps de jeu
   et l’attente réelle. Dans le bandeau, Durées indique combien de temps
   prennent une heure, un jour et une semaine de jeu. Les délais du compte

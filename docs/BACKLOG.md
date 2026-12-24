@@ -257,7 +257,7 @@ and W/R rows remain the inventory for individual mechanics.
 - [x] O6.34 · Show durations in game time and real time. Reserve the global rate for development operators. DESIGN_GUIDE §1, OVERHAUL §O6.34, DESIGN_SYSTEM_APP §14.56, MANUAL_PLAN §10.34, DAT §2.7.
 
 <a id="O4-2"></a>
-- [~] O4.2 · Fleet action study. COMBAT §§2–3, 8–9, 11, OVERHAUL §O4.2 and DESIGN_SYSTEM_APP §14.57. A development preview and comparison only. Preserve simultaneous damage and the public contract.
+- [x] O4.2 · Fleet action study. COMBAT §§2–3, 8–9, 11, OVERHAUL §O4.2 and DESIGN_SYSTEM_APP §14.57. A development preview and comparison only. Preserve simultaneous damage and the public contract.
 
 <a id="O4-3"></a>
 - [~] O4.3 · Fleet firing rotation, targeted damage and crew tactics. COMBAT §12, GEAR_CATALOG §6, OVERHAUL §O4.3, SCHEMA §089, DAT §14.34, DESIGN_SYSTEM_APP §14.58 and MANUAL_PLAN §10.35. Include the development study, simultaneous server resolution, fitting, orders, private playback, persistence and play evidence.

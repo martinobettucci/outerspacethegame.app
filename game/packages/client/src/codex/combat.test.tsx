@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O4-3 | docs/COMBAT.md §12 | docs/BACKLOG.md#O4-2 | docs/COMBAT.md §§2–3,8–9,11 | docs/OVERHAUL.md §O4.2 | docs/DESIGN_SYSTEM_APP.md §14.57 */
 /** @verifies docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @verifies docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/MANUAL_PLAN.md §2/§6 | docs/DESIGN_SYSTEM_APP.md §5/§6/§14 */
 import { renderToStaticMarkup as render } from 'react-dom/server';
@@ -13,6 +14,12 @@ import { CombatBody, OrbitalRefit, VehicleFreight, combatChapter } from './comba
 import { codexEn } from './strings';
 
 describe('Codex · Defense & conquest', () => {
+  it('keeps the training exercise separate from a real career', () => {
+    const page=render(<CombatBody/>);
+    expect(page).toContain('/studies/fleet/?lang=en');
+    expect(page).toContain('rel="noopener noreferrer"');
+    expect(page).toContain('leaves your career untouched');
+  });
   it('only uses authoritative numbers for the four disclosures', () => {
     const facts = CODEX_FACTS.combat;
     expect(facts.rules).toBe(COMBAT);
@@ -36,7 +43,8 @@ describe('Codex · Defense & conquest', () => {
     const html = render(<CombatBody />);
     expect(combatChapter.id).toBe('combat');
     expect(combatChapter.title).toBe(codexEn.combat.title);
-    expect(html.match(/<details/g)).toHaveLength(4);
+    // Four original rules panels plus the development-only live exercise.
+    expect(html.match(/<details/g)).toHaveLength(import.meta.env.DEV ? 5 : 4);
     expect(html).toContain(codexEn.combat.hold(COMBAT.boardingPc,COMBAT.boardingHours));
     expect(html).toContain(codexEn.combat.pocket(COMBAT.shieldPc,COMBAT.shieldDays));
     expect(html).toContain(codexEn.combat.escapeFormula(COMBAT.escapeRatio,COMBAT.escapeCap));

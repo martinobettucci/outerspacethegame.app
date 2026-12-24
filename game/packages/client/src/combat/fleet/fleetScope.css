@@ -1,0 +1,127 @@
+/** @spec docs/BACKLOG.md#O4-3 | docs/COMBAT.md §12 | docs/DAT.md §14.34 | docs/DESIGN_SYSTEM_APP.md §14.58 | docs/MANUAL_PLAN.md §10.35 */
+.fleet-optics {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  width: 100%;
+  height: 100%;
+  background: #03080c url('/generated/perseus-dusk.webp') center 53% / cover;
+}
+.fleet-optics:before,
+.fleet-optics:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.fleet-optics:before {
+  background:
+    linear-gradient(180deg, #00131a44, #02060e0a 40%, #00090d40),
+    radial-gradient(ellipse at center, #09172818, #030d1a26 58%, #01060494);
+}
+.fleet-optics:after {
+  box-shadow:
+    inset 0 0 39px #000b,
+    inset 0 0 0 1px #8fbdc64f;
+  background: repeating-linear-gradient(0deg, #00000010 0 1px, transparent 1px 3px);
+  z-index: 3;
+}
+.fleet-optics canvas {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  touch-action: none;
+}
+.fleet-optics :focus-visible {
+  outline: 2px solid #fff3a7;
+  outline-offset: -3px;
+}
+.fleet-optics-tags {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.fleet-optics-tags span {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 32px;
+  text-align: center;
+  margin: clamp(23px, 3.8vh, 37px) 0 0 -16px;
+  background: linear-gradient(90deg, transparent, #040e17ef 20% 80%, transparent);
+  color: #92edff;
+  text-shadow:
+    0 0 5px #20c9ff,
+    0 1px 2px #000;
+  font:
+    600 10px/16px 'JetBrains Mono',
+    monospace;
+  letter-spacing: 1px;
+}
+.fleet-optics-tags span.is-opposition {
+  color: #ffcb86;
+  text-shadow: 0 0 5px #fd8514;
+}
+.fleet-optics-tags .is-current i,
+.fleet-optics-tags .is-aim i {
+  position: absolute;
+  left: 50%;
+  top: calc(-1 * clamp(23px, 3.8vh, 37px));
+  transform: translate(-50%, -50%);
+  width: clamp(51px, 6.6vw, 104px);
+  height: clamp(38px, 6vh, 72px);
+  border: 1.5px solid currentColor;
+  mask:
+    linear-gradient(to right, #000 0 10px, transparent 10px calc(100% - 10px), #000 calc(100% - 10px)) 0
+      0/100% 100%,
+    linear-gradient(to bottom, #000 0 10px, transparent 10px calc(100% - 10px), #000 calc(100% - 10px)) 0
+      0/100% 100%;
+  mask-composite: intersect;
+}
+.fleet-optics-keys {
+  display: flex;
+  position: absolute;
+  bottom: 9px;
+  left: 50%;
+  transform: translateX(-50%);
+  box-shadow: 0 2px 6px #0007;
+  border-radius: 4px;
+  padding: 2px;
+  background: #03090df5;
+  border: 1px solid #29424c;
+  gap: 2px;
+  z-index: 4;
+}
+.fleet-optics-keys button {
+  display: grid;
+  place-items: center;
+  background: linear-gradient(#263b46, #0e181d);
+  color: #d0e5e6;
+  border: 1px solid #38515b;
+  border-bottom: 2px solid #05090b;
+  cursor: pointer;
+  width: 29px;
+  height: 26px;
+  border-radius: 2px;
+  padding: 0;
+  box-shadow: 0 1px 0 #60778350 inset;
+}
+.fleet-optics-keys button:hover {
+  color: #fff;
+  background: #285868;
+}
+.fleet-optics-keys button:active {
+  transform: translateY(1px);
+}
+.fleet-optics-off {
+  position: absolute;
+  top: 45%;
+  background: #000c;
+  color: #ffe8b7;
+  padding: 15px;
+  max-width: 90%;
+  left: 5%;
+}

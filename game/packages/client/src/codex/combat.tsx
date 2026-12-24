@@ -1,3 +1,5 @@
+/// <reference types="vite/client" />
+/** @spec docs/BACKLOG.md#O4-3 | docs/COMBAT.md §12 | docs/BACKLOG.md#O4-2 | docs/COMBAT.md §§2–3,8–9,11 | docs/OVERHAUL.md §O4.2 | docs/DESIGN_SYSTEM_APP.md §14.57 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/MANUAL_PLAN.md §1–§7 | docs/DESIGN_SYSTEM.md §6 | docs/DESIGN_SYSTEM_APP.md §5/§6/§14 */
@@ -43,6 +45,30 @@ function Rules({ pairs }: { pairs: Array<[string, number | string]> }) {
   );
 }
 
+export function FleetExercise() {
+  const { lang } = useBook();
+  if (!import.meta.env.DEV) return null;
+  const fr = lang === 'fr';
+  return (
+    <details className="ls-codex-exact">
+      <summary>{fr ? 'Simulateur de combat de flottes' : 'Fleet combat simulator'}</summary>
+      <p>
+        {fr
+          ? 'Essayez le convoi, l’essaim ou le duel sur des vaisseaux fictifs. Sélectionnez une coque, puis la cible et la manœuvre du prochain tireur. Choisissez « Mémoriser » pour changer la consigne de cette coque et « Laisser agir » pour confier la suite à vos équipages. Chaque camp engage un seul tireur par tour. Les salves sont simultanées.'
+          : 'Try the convoy, swarm or duel with fictional ships. Select a hull, then the target and maneuver for the next shooter. Use “Make permanent” to change that hull’s standing order. Choose “Leave to crew” to let the crew act on its own. Each side fires one unit per turn. Both shots resolve together.'}
+      </p>
+      <p>
+        {fr
+          ? 'Dans la scène, tournez avec Q et E, inclinez avec les touches de page et recentrez avec 0. Sous la scène, les numéros rejouent les tours. L’exercice s’ouvre dans un nouvel onglet et ne touche pas à votre carrière.'
+          : 'In the field, rotate with Q and E, tilt with the page keys and recenter with 0. The numbers below replay past turns. The exercise opens in a new tab and leaves your career untouched.'}
+      </p>
+      <a href={'/studies/fleet/?lang=' + (fr ? 'fr' : 'en')} target="_blank" rel="noopener noreferrer">
+        {fr ? 'Ouvrir l’exercice de flotte' : 'Open the fleet exercise'}
+      </a>
+    </details>
+  );
+}
+
 export function CombatBody() {
   const {
     c: { combat: c },
@@ -55,6 +81,7 @@ export function CombatBody() {
       <p>{c.lead}</p>
       <p>{c.contacts}</p>
       <p>{c.theater}</p>
+      <FleetExercise />
       <p>{c.sight}</p>
       <p>{c.shield}</p>
       <p className="ls-codex-warn">{c.forfeiture}</p>

@@ -1,0 +1,127 @@
+/** @spec docs/BACKLOG.md#O4-3 | docs/COMBAT.md §12 | docs/DAT.md §14.34 | docs/DESIGN_SYSTEM_APP.md §14.58 | docs/MANUAL_PLAN.md §10.35 */
+import { useEffect, useRef, useState } from 'react';
+import { Crosshair, Minus, Plus, RotateCcw, RotateCw, ChevronUp, ChevronDown } from 'lucide-react';
+import { fleetStage, type ScopeFrame, type Picket } from './fleetStage';
+import './fleetScope.css';
+
+export interface ScopeActor extends Picket {
+  tag: string;
+  title: string;
+}
+interface Props {
+  units: ScopeActor[];
+  state: ScopeFrame;
+  select: (id: string) => void;
+  fr: boolean;
+}
+
+export function FleetScope({ units, state, select, fr }: Props) {
+  const node = useRef<HTMLCanvasElement>(null);
+  const marks = useRef(new Map<string, HTMLElement>());
+  const view = useRef<ReturnType<typeof fleetStage> | null>(null);
+  const choose = useRef(select);
+  const [unavailable, fail] = useState(false);
+  const key = units.map((u) => u.id + u.wing + JSON.stringify(u.model)).join('/');
+  useEffect(() => {
+    choose.current = select;
+  }, [select]);
+  useEffect(() => {
+    if (!node.current) return;
+    fail(false);
+    try {
+      const map = fleetStage(
+        node.current,
+        units,
+        (id) => choose.current(id),
+        (id, x, y, show) => {
+          const tag = marks.current.get(id);
+          if (!tag) return;
+          tag.style.transform = 'translate3d(' + Math.round(x) + 'px,' + Math.round(y) + 'px,0)';
+          tag.hidden = !show;
+        },
+        () => fail(true),
+      );
+      view.current = map;
+      return () => {
+        view.current = null;
+        map.dispose();
+      };
+    } catch {
+      fail(true);
+    }
+  }, [key]);
+  useEffect(() => view.current?.update(state), [state, key]);
+  const controls = [
+    ['q', fr ? 'Rotation à gauche' : 'Turn left', RotateCcw],
+    ['e', fr ? 'Rotation à droite' : 'Turn right', RotateCw],
+    ['PageUp', fr ? 'Incliner vers le haut' : 'Tilt up', ChevronUp],
+    ['PageDown', fr ? 'Incliner vers le bas' : 'Tilt down', ChevronDown],
+    ['-', fr ? 'Éloigner' : 'Zoom out', Minus],
+    ['+', fr ? 'Rapprocher' : 'Zoom in', Plus],
+    ['0', fr ? 'Recentrer' : 'Center', Crosshair],
+  ] as const;
+  return (
+    <div className="fleet-optics">
+      <canvas
+        ref={node}
+        tabIndex={0}
+        aria-label={
+          fr
+            ? 'Théâtre orbital. Q et E pour tourner, flèches pour déplacer, 0 pour recentrer.'
+            : 'Orbital field. Q and E to rotate, arrows to pan, 0 to reset.'
+        }
+        onKeyDown={(event) => {
+          if (
+            !event.altKey &&
+            !event.ctrlKey &&
+            !event.metaKey &&
+            view.current?.key(event.key, event.shiftKey)
+          )
+            event.preventDefault();
+        }}
+      />
+      {!unavailable && (
+        <div className="fleet-optics-tags" aria-hidden="true">
+          {units.map((u) => (
+            <span
+              key={u.id}
+              ref={(tag) => {
+                if (tag) marks.current.set(u.id, tag);
+                else marks.current.delete(u.id);
+              }}
+              className={
+                (u.wing === 1 ? 'is-opposition' : 'is-friendly') +
+                (u.id === state.focus ? ' is-current' : '') +
+                (u.id === state.target ? ' is-aim' : '')
+              }
+            >
+              <i />
+              {u.tag}
+            </span>
+          ))}
+        </div>
+      )}
+      {unavailable ? (
+        <div className="fleet-optics-off">
+          {fr
+            ? 'Liaison visuelle indisponible. Les deux listes de formation restent actives.'
+            : 'Video unavailable. Both formation lists remain live.'}
+        </div>
+      ) : (
+        <div className="fleet-optics-keys" role="group" aria-label={fr ? 'Caméra' : 'Camera'}>
+          {controls.map(([code, label, Icon]) => (
+            <button
+              type="button"
+              key={code}
+              aria-label={label}
+              title={label + ' · ' + code}
+              onClick={() => view.current?.key(code)}
+            >
+              <Icon aria-hidden size={15} />
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
