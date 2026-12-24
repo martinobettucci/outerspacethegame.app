@@ -8047,3 +8047,83 @@ sont distincts. Fixer la durée de vie du moteur, la déclaration de
 disponibilité, la protection de la chronologie et les données de
 diagnostic admissibles. Vérifier le contrat des index de patrouille.
 Spécification préalable, sans changement du jeu à cette étape.
+
+### 2026-12-24 · O3 · Bourse galactique et convois de livraison
+
+**Décision de conception validée par le responsable.** Le responsable
+accepte les compléments proposés dans le même échange. La présente entrée
+réunit les règles retenues. Il demande pour l’instant de les consigner
+uniquement et laisse Claude travailler seul. Cette décision ne vaut ni
+implémentation ni validation en jeu.
+
+#### Accès et information
+
+- Ajouter une chaîne Bourse au téléviseur de bord, à côté des actualités.
+  Elle permet de rechercher les places accessibles, de comparer les offres,
+  de passer des ordres à distance et de préparer les tournées de livraison.
+- Chaque planète dotée d’un gouverneur marchand peut ouvrir sa propre
+  place. Il faut avoir visité la planète pour voir sa place et y négocier.
+  Une fois la visite acquise, le joueur peut opérer par correspondance.
+  Le téléviseur, la recherche et les comparaisons ne révèlent ni les mondes
+  inconnus ni leurs cours.
+- Comparer les offres pour la quantité demandée et la même paire de
+  ressources. Afficher la profondeur disponible, le prix exécutable,
+  l’ancienneté du dernier échange et les frais du trajet, péages compris.
+  Un meilleur prix affiché peut perdre son intérêt après transport.
+
+#### Deux canaux et un seul stock physique
+
+- Le troc local et la Bourse coexistent pour une même marchandise.
+  Chaque planète fixe librement la part de son stock exposée à la Bourse.
+  Protéger le minimum de vivres avant d’accepter une nouvelle mise en vente.
+  Les prix et taux d’échange restent exprimés en ressources du jeu, sans
+  créer de monnaie universelle.
+- Chaque place tient son propre carnet. À chaque nouvel ordre, le moteur
+  de cette place confronte les ordres compatibles et actualise les offres
+  d’achat et de vente. Seule une transaction exécutée modifie le cours du
+  dernier échange. Afficher séparément ce cours et les prix proposés.
+- Bloquer les quantités engagées des deux côtés, marchandise et contrepartie,
+  dans leurs dépôts physiques respectifs. Une tonne réservée ne peut plus
+  servir au troc, à la consommation, à la fabrication ou à un second ordre.
+  La part non exécutée est libérée à l’annulation ou à l’expiration.
+
+#### Titres, compensation et fret
+
+- Distinguer le titre négociable, les quantités à livrer ou à retirer et
+  le stock physique utilisable. Les gains et achats restent virtuels
+  jusqu’au règlement effectif du circuit. Aucune ressource ne se déplace
+  à la signature. On peut revendre tout ou partie d’un titre avant retrait.
+- Compenser les obligations compatibles portant sur la même ressource
+  au même dépôt. Une revente intégrale peut solder la position sans
+  déplacement du négociant. Les soldes physiques entre dépôts distincts
+  exigent toujours un transport.
+- Exemple à Ornev. Acheter 10 t de minerai contre 20 t d’eau, puis
+  revendre 7 t de ce minerai contre 17,5 t d’eau. Si les obligations
+  en eau sont compensables au même dépôt, il reste 3 t de minerai à
+  retirer et 2,5 t d’eau à livrer. Les 7 t revendues restent sur place.
+  Si les adresses diffèrent, le manifeste conserve les trajets nécessaires.
+- Produire le manifeste des quantités et des escales restant à honorer.
+  Le propriétaire peut organiser son propre convoi ou utiliser **Chercher
+  un transporteur**. Un autre pilote voit la tournée et sa rémunération
+  avant d’accepter. Il livre une cargaison scellée sans devoir l’acheter.
+- Si la place perd son gouverneur marchand, suspendre les nouveaux ordres.
+  Les propriétaires conservent leurs bons de retrait et les obligations
+  déjà contractées restent honorables.
+
+#### Échéances et couverture
+
+- Prévoir les contrats à terme et les options couvertes. Chaque position
+  longue ou courte a une échéance et un mécanisme de résolution automatique.
+  Exiger la couverture dès l’ouverture, notamment pour la vente à terme.
+  Une clôture future ne garantit pas la présence d’une contrepartie.
+- Interdire le découvert. Refuser un engagement insuffisamment couvert
+  et clôturer automatiquement avant qu’une position puisse créer un solde
+  négatif. La couverture doit permettre le règlement même sans acheteur.
+- Ordre de réalisation retenu pour la suite du travail sur cette mécanique.
+  Commencer par le comptant, la revente de titres, la compensation et les
+  manifestes de convoi. Ajouter ensuite les échéances et les options couvertes.
+
+À rapprocher de [Game Book §13](GAME_BOOK.md#13-economy--trading),
+du [contrat des échanges](EXCHANGE.md) et du [téléviseur](BROADCAST.md).
+L’accès à distance concerne la Bourse des places visitées. Les conditions
+de présence physique du troc local restent applicables.
