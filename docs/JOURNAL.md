@@ -8127,3 +8127,21 @@ implémentation ni validation en jeu.
 du [contrat des échanges](EXCHANGE.md) et du [téléviseur](BROADCAST.md).
 L’accès à distance concerne la Bourse des places visitées. Les conditions
 de présence physique du troc local restent applicables.
+
+### 2026-12-24 · Lancement des deux agents et partage des forfaits
+
+Instruction du responsable. Codex CLI se lance avec Astra 6.3 en mode
+persistance, Claude avec Opus 5.6 en effort high et mode ultracode. L’agent
+principal, quel qu’il soit, gère et surveille les sessions et consomme les
+deux forfaits équitablement. Règle inscrite dans CLAUDE_PROJECT, seul lieu lu
+par les deux agents. OVERHAUL §O1.1 y renvoie et perd ses anciens relevés et
+la priorité fixe donnée à Claude.
+
+- Point tranché. La persistance est chez Codex un niveau d’effort distinct,
+  au-dessus de high. Elle est retenue, avec high comme repli.
+- Les deux commandes ont répondu. Relevé de 12 h 15, semaine en cours,
+  6 % utilisés sur Codex et 37 % sur Claude. La fenêtre courte de Claude est
+  à 35 %. Les prochaines missions vont donc surtout à Codex.
+- La base locale tournait sur postgres:16. Un démarrage sans ATG_DB_IMAGE l’a
+  recréée en 16-alpine sur le même volume, sans commande de jeu entre-temps.
+  L’image d’origine est rétablie et les versions de collation concordent.

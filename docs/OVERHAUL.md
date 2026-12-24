@@ -75,37 +75,18 @@ to player review. This document records requests, not a completion claim.
   must be tied to the simulation. Apply the same standard to old screens
   and new mechanics.
 * Work unattended using the repository method. The owner authorizes concurrent
-  independent contributions with explicit coordination, prioritizing Claude
-  Opus 5.6 at high effort in goal mode for animation. Track the actual available
-  allowances of both assistants regularly and use both budgets for
-  independent work to keep either limit from stalling the project.
-  Regularly report both remaining percentages to the owner, comparing
-  matching weekly allowances and noting any separate short window.
-  In particular, dispatch more independent tasks to Claude when its
-  remaining share is higher, fewer when Codex has more left. Aim at a
-  similar consumption rate while protecting private project data and
-  using each service for useful work only.
-  The owner reiterated the writing mandate on 23 December. Assign
-  complete production modules, their tests and documentation to the
-  better-provisioned assistant. Give each author an explicit contract,
-  a private working directory and exclusive files. Coordinate through
-  the integration lead. Count written contributions when reviewed and
-  incorporated, separately from submitted material. Keep the principal
-  session responsible for tracked changes, acceptance and Git operations.
-  The owner made direct writing available on 23 December. Use exclusive
-  new directories within the configured .tmp/claude area of this project
-  for Claude's authored source, tests and documentation. Transmit the
-  file contract and task without credentials. Verify the actual writes,
+  independent contributions with explicit coordination. How each assistant is
+  launched, monitored and given its fair share of both plans is defined once,
+  in CLAUDE_PROJECT "Deux agents, deux forfaits". Report both remaining
+  percentages to the owner regularly.
+  Assign complete production modules, their tests and documentation. Give
+  each author an explicit contract, a private working directory and
+  exclusive files, and send no credentials. Verify the actual writes,
   review the delivered files, run the checks and promote accepted work.
-  Preserve local permissions and any other author's files.
-  On 24 December (Paris time) the owner requested a larger share of
-  production work for Claude even with other modules in progress. At
-  13% weekly capacity left on Codex and 76% on Claude, prioritize
-  complete independent server operations, UI components, animations
-  and their test packages in parallel. Monitor the shorter window
-  too. Preserve enough integration time for real play, code review
-  and corrections. Rebalance using live readings, never an assumed
-  equivalence between a token, a request and a subscription percent.
+  Count written contributions when reviewed and incorporated, separately
+  from submitted material. Preserve local permissions and any other
+  author's files. Keep enough integration time for real play, code review
+  and corrections.
   Persist every new owner instruction in this reference or in the linked
   chapter as it arrives, before implementation. Preserve the running
   context through handovers and interruptions. The integrating session

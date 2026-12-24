@@ -66,6 +66,33 @@ restreint la méthode, sans jamais réduire la sécurité ni les preuves.
 - **« Codex » a deux sens.** Codex, l'agent d'OpenAI, lit `AGENTS.md`. Le
   « Player Codex » est le manuel du joueur embarqué dans le jeu.
 
+## Deux agents, deux forfaits (exigence du responsable)
+
+S'applique à l'agent principal, que ce soit Claude Code ou Codex.
+
+- **Lancement de Codex CLI** : Astra 6.3, mode persistance.
+  `codex exec -m gpt-6.3-astra --effort persistent -s workspace-write -C <racine> "<mission>" < /dev/null`.
+  La persistance est un niveau d'effort de Codex, au-dessus de `high`. Si elle
+  est refusée, lancer avec `--effort high`, jamais en dessous.
+- **Lancement de Claude** : Opus 5.6, effort `high`, mode ultracode.
+  `claude -p --model claude-opus-5-6 --effort high --permission-mode auto --settings '{"ultracode":true}' "<mission>" < /dev/null`.
+  En session de fond, remplacer `-p` par `--bg` et ajouter
+  `"worktree":{"bgIsolation":"none"}` aux réglages.
+- **Gérer et surveiller.** L'agent principal suit chaque session qu'il lance
+  jusqu'à son résultat, relance ou arrête celle qui bloque, relit la livraison
+  et n'arrête que les sessions qu'il a lancées.
+- **Consommer équitablement.** Relever les deux forfaits au début de la session,
+  avant chaque vague de délégation et au compte rendu. Comparer la part
+  hebdomadaire restante, confier le plus de travail au forfait qui en a le plus
+  et viser une consommation égale. Surveiller aussi la fenêtre courte de Claude.
+  Ne jamais estimer un relevé ni lancer un travail inutile pour équilibrer.
+  - Claude : `claude -p "/usage" < /dev/null`.
+  - Codex : dernier `rate_limits` des journaux `~/.codex/sessions/`,
+    `primary.used_percent`, fenêtre de 10 080 minutes.
+- **Écriture.** Une mission déléguée écrit seulement dans son dossier exclusif
+  sous `.tmp/claude/` ; l'agent principal intègre, prouve et committe. Les
+  images, les sons et la musique sont confiés à Codex.
+
 ## Commandes et worker planifié
 
 Les commandes font foi dans `README.md`. Correspondance pour
