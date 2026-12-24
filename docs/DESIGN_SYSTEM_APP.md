@@ -1639,3 +1639,9 @@ or when the world cannot take an ore mine. A mine card waits for its
 recipe, because an ore mine is not a warning. A new panel that takes ore
 from a world adds the notice and joins the list in
 `FirstMineNotice.test.tsx`.
+
+## 14.80 — Manifest and local optics
+
+Apply §5.1 to normal and condensed planetary stock. Preserve the small ledger. Keep zero counts, the signed flow, the full name and each action legible at the compact bridge width. Allow the player to inspect a specimen from an owned store even where the cargo bay is empty. Inspection must never mean loading or consuming. Show the selected resource in the current bridge language, preserve the camera across selections and provide an explicit, focus-safe return path. Use the same still, the same control surface and the same lighting as cargo already aboard. A reduced or lost display keeps quantities, selection and actions usable.
+
+Verify §14.9 on a selected planet with a working telescope. Preserve the distinction between the local instrument and all known contacts. Do not add a second radius, hazard contour or halo when the scene already has one.

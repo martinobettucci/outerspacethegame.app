@@ -633,3 +633,7 @@ appears, the ore worth keeping and the two ways it leaves, a placed mine or
 a cargo on its way. State that the order still goes through. Read the cost
 from the shared catalogue. Do not list the orders or the technologies that
 can cause it.
+
+## 10.60 — Inspect a resource or a telescope
+
+Teach how to examine a stock specimen and what its movement represents, where to find the authoritative tonnage and what to do if the monitor cannot use 3D. Describe the selected instrument's range, how to read its sweep and the distinction from another sensor or a hazard. Keep instructions in both languages and do not infer private contacts.

@@ -1420,3 +1420,7 @@ Compare all four current equipment envelopes to the simulator's shared weapons a
 ## 14.59 — Reading a surviving gate
 
 Run the development pilot in §14.51. Observe the visual difference before and after the star dies. Exercise direction, eligibility, the one-way warning, inspection and actual arrival by keyboard and mouse. Check a normal route beside a missing endpoint, reduced motion, labels in both languages, card lengths, missing map data and lifecycle disposal. Keep the instrumented regression separate.
+
+## 14.60 — Physical inventory and selected optics
+
+Check the whole resource catalogue on an owned world with empty and non-empty stocks. Verify names in both languages, the two actual icon sizes, access at the physical keyboard and with pointer controls, non-destructive selection, still fallback, reset, closing and focus. Review all specimens at thumbnail and inspection scale, material use, bounded geometry, determinism, disposal, listener lifetime and the absence of a stale model. Check the same observer on ship cargo. Read a selected local telescope on the map in motion and in a still pose, including at the narrow bridge size. Keep shape, click target, visible scope and quantitative range consistent. No changes to discovery, balances or orders.

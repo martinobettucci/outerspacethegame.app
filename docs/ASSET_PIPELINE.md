@@ -339,3 +339,9 @@ For moving equipment the base finish can be a tiny lookup texture encoding rough
 ### 10.11. Reconnecting to an instrument
 
 Use a distinct render surface when underlying geometry must be replaced after asynchronous loads. Do not keep a rejected material acquisition as a permanent cache entry for the lifetime of the chart. Balance every release against its acquisition. Wait for the first set of maps and ground, or an explicit fallback, before announcing a stable frame. Preserve the still image until an actual command, change of site state or loss of signal.
+
+### 10.12. Cargo specimens
+
+Represent every fungible cargo on the same inspected turntable as its ship. Work at two scales. The still is an inventory key that reads at the size of a control. The inspection model shows a distinctive physical specimen with an intelligible mounting, materials, actual facets and secondary motion. Share the same manufacturing language across the two. Keep the existing equipment models separate. Use original three-dimensional models, plausible materials, the existing texture library where the surface calls for it, soft contact, controlled light and restrained emissive accents. Use silhouettes and fixtures as well as color to differentiate grades. Retain the game's tier order and climate hues.
+
+The preview shows one piece of packaging in operation. It represents the product and does not measure local pressure, inventory or capacity. Never imply that an inventory quantity is stored in the viewer. Mass and space occupied come from the cargo manifest. Avoid leaks, detachments or implausible moving parts. Render only the selected rig, build no hidden turntables, suspend motion on a still display and release its resources on selection change, loss of display and unmount. Preserve neutral stills for limited hardware. Do not send three-dimensional code to the sign-in screen just to show a still.

@@ -8910,3 +8910,7 @@ L’existant tranche simultanément chaque minute de jeu, y compris hors connexi
 - L’avis couvre tout ordre qui prend du minerai à un monde, y compris la bourse, ajoutée pendant ce report. À la bourse il compte toute la couverture engagée. Un meilleur prix peut donc laisser un peu plus que le chiffre annoncé. Les livraisons d’étude, l’assemblage d’habitat, la terraformation et les portails ne coûtent pas de minerai et n’en portent pas.
 - Le stock de départ varie de 100 à 130 T selon le monde. Un montage de test visait 129 T et échouait au hasard. Tous visent désormais au-dessus de 130 T.
 - Développement, dans une copie isolée. Quatre parcours techniques de navigateur répétés trois fois, 12/12. Partie neuve jouée depuis l’accueil au clavier et à la souris, sans service de test, avis lu en anglais et en français puis levé par la mine, 8/8 en 1 440 × 900 et captures observées aussi en 1 152 × 720. L’avis de la bourse est couvert par les tests unitaires et n’a pas été joué. La campagne complète après intégration reste à faire.
+
+### 2026-12-25 · O1.38 et O1.46 · Observer une marchandise et la portée locale
+
+- Retenir deux échelles pour les ressources des cinq familles, du pictogramme à la machine en fonctionnement. Séparer explicitement l’examen de l’ordre de charger. Conserver la masse réelle du manifeste, les rendements et les réserves vides. Vérifier aussi la lecture de l’instrument local en carte, séparée des dangers et de la visibilité cumulée.

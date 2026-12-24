@@ -212,7 +212,7 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O3-3"></a>
 - [ ] O3.3 · Automatic entries stay private, automatic purchases proven against a real pool. EXCHANGE §§2–3, DESIGN_GUIDE §3.5.
 <a id="O1-38"></a>
-- [ ] O1.38 · Stock icons of the command deck at 32 px, proof of the selected telescope halo. DESIGN_SYSTEM_APP §§5.1, 14.9.
+- [~] O1.38 · Stock icons of the command deck at 32 px, proof of the selected telescope halo. DESIGN_SYSTEM_APP §§5.1, 14.9.
 
 <a id="O2-29"></a>
 - [ ] O2.29 · Travel effects of the engine's fuel. DESIGN_GUIDE §8.3, BALANCE_LOG Round 25. Speed, burn and stellar wear by chemistry, shown before the keel is laid.
@@ -336,6 +336,9 @@ and W/R rows remain the inventory for individual mechanics.
 
 <a id="O2-36"></a>
 - [~] O2.36 · Show the surviving direction after loss of a gate endpoint on the chart, in the scope and in the passage controls. GAME_BOOK §6, DESIGN_GUIDE §9.3, FLIGHT §28, ANIMATION §15, DESIGN_SYSTEM_APP §14.78, MANUAL_PLAN §10.58 and DAT §14.59.
+
+<a id="O1-46"></a>
+- [~] O1.46 · Inspectable cargo, stock icons and the local telescope. O1.38, ASSET_PIPELINE §10.12, DESIGN_SYSTEM_APP §§5.1, 14.9, 14.80, MANUAL_PLAN §10.60, DAT §14.60.
 
 ## P0 — Préproduction
 
