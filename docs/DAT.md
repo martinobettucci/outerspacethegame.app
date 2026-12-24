@@ -1202,3 +1202,13 @@ Patrol and contact queries must use the shared grid width and match
 the expressions in migration 061. Verify boundaries, including negative
 coordinates, index definitions and exact intersection after preselection.
 Changing that width later also requires updating the indexes.
+
+### 14.29. Remote verification
+
+O6.28. `.github/workflows/verify.yml` repeats the documented development
+commands on throwaway runners. It starts by hand or on a pull request, never
+on an ordinary push, so routine commits spend no runner time. It holds no
+secret and a read-only token, and deploys nothing. Third-party actions are
+pinned to full commit identifiers. Database suites run at ×1 and ×3600. The
+browser job keeps captures and videos for seven days. A person still has to
+look at them, and played journeys stay on a workstation.

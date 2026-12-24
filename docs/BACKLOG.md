@@ -194,6 +194,9 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O6-27"></a>
 - [x] O6.27 · Pooled reserves bring the storage brake forward. DESIGN_GUIDE §3.3b, DAT §14. The next threshold counts ready goods and AMM reserves together, as the rate already did. Database test in clockEdges at ×1 and ×3600.
 
+<a id="O6-28"></a>
+- [~] O6.28 · Remote verification on demand. DAT §14.29. Written and parsed. It has not run on GitHub yet: a manual start needs the file on the default branch, or a pull request.
+
 <a id="O6-25"></a>
 - [x] O6.25 · Reliable simulation, signal handling, limited operator diagnostics, command correlation and spatial indices. OVERHAUL §O6.25, DAT §14.28.
 
@@ -265,7 +268,7 @@ and W/R rows remain the inventory for individual mechanics.
 - [x] Auth + account lifecycle (starter spawn, account-bind 45 d, new-account combat shield + voids, receive-cap) → GB §19; DG §2.2/§18 — registerPlayer + spawn + bind 45 j + sessions/login/logout API (cookie httpOnly, hash de jeton) FAITS et testés (intégration + E2E) ; écran d'éveil : panneau d'explication par politique (survol/focus/sélection, `archetypeDescriptions` DG §4.1, test d'exhaustivité) LIVRÉ 2026-07-24, vérif visuelle desktop OK ; restent : bouclier combat 14 j + voids, receive-cap (avec le combat P5)
 - [~] Seed contract: starter-system generator = reproducible dev seed demonstrating every P2 feature → GB §19; DG §2.2; CLAUDE.md §8 — seed = vrai flux registerPlayer, 2 comptes démo (voisin garanti 150–240 pc vérifié : 159,6 pc), idempotent ; la couverture « every P2 feature » suivra les livraisons P2
 - [x] Observability baseline (structured logs, health/readiness, correlation ids; no secrets) → CLAUDE.md §20. Delivered by O6.25, DAT §14.28.
-- [ ] CI: unit + integration + Playwright E2E + visual-capture harness → CLAUDE.md §15/§16
+- [~] CI: unit + integration + Playwright E2E + visual-capture harness → CLAUDE.md §15/§16 — unité O6.28
 
 ## P2 — MVP « one planet, solo » (chaque unité = mécanique GAMEBOOK)
 

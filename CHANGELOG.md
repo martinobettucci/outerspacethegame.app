@@ -25,6 +25,9 @@
   seuil les oubliait et tombait trop tard.
 - La fiche du quartier résidentiel annonce les naissances par niveau. Elle
   promettait une capacité supplémentaire qui n’existe pas.
+- **O6.28 · Vérification distante.** Un flux GitHub, lancé à la main ou par une
+  demande de fusion, rejoue les suites de développement et conserve les
+  captures. Il n’a pas encore tourné.
 - **IR-014 · Base de développement.** Le démarrage garde l’image PostgreSQL du
   volume existant et refuse d’en changer sans réinitialisation.
 
