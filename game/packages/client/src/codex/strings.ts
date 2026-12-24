@@ -6,6 +6,7 @@
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3-2 | O3.2d | docs/BOURSE.md §§1–6, 9 | docs/BROADCAST.md §7 | docs/DESIGN_SYSTEM_APP.md §§8, 14.21 | docs/MANUAL_PLAN.md §§2, 5 */
+/** @spec docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/MANUAL_PLAN.md §2/§5/§10.59 */
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3-2 | docs/AUDIO_PLAN.md §3/8–10 | docs/BROADCAST.md §5/7 | docs/BOURSE.md §5/9 | docs/ASSET_PIPELINE.md §10.4/10.7 | docs/MANUAL_PLAN.md §10/10.1 */
 /** @spec docs/BACKLOG.md#O2-25 | docs/FLIGHT.md §8/20 | docs/DESIGN_GUIDE.md §9.1 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-35 | docs/OVERHAUL.md §O1.35 | docs/GAME_BOOK.md §6/14/17 | docs/FLIGHT.md §11/12/19.2 | docs/ANIMATION.md §5.4 | docs/DESIGN_SYSTEM_APP.md §14.49 | docs/MANUAL_PLAN.md §10.27 */
@@ -94,6 +95,8 @@ export const codexEn = {
     trap: 'The trap worth remembering: a rich deposit you exhaust does NOT fall back to the trace trickle — it drops to zero and stays there. The trace rate only ever applies to a basic the world never had a deposit for. "Never had one" pays a trickle forever; "used it up" pays nothing forever.',
     crystals:
       'Climate crystals are stricter than basics. A crystal extractor only works where the world truly has that crystal deposit — no deposit, no extraction. Refined and propulsion goods are never mined at all; they are manufactured in factories from other resources.',
+    firstMine: (ore: string) =>
+      `Keep ${ore} of ore for the first ore mine. While a colony has no ore mine built or under way, and no ore in the hold of one of your ships bound for it, an order that would leave less shows an amber note with what remains and what has to wait. The order still goes through with the same click. The note leaves once the mine is placed or the cargo is on its way.`,
     exactIntro: 'How the numbers work:',
     exactTrace: 'Trace mining (no deposit) yields a flat rate, ignoring staffing efficiency.',
     exactDeposit:

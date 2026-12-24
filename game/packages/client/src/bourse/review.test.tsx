@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM_APP.md §8/§14.79 */
 /** @verifies docs/BACKLOG.md#O3-2f | docs/BOURSE.md §§5/12 | docs/DAT.md §14.31 | docs/DESIGN_SYSTEM_APP.md §14.52 | docs/ANIMATION.md §7 | docs/MANUAL_PLAN.md §10.30 */
 /** @verifies docs/BACKLOG.md#O3-4 | docs/BOURSE.md §§2–5/10/11 | docs/DAT.md §14.31 | docs/SCHEMA.md §087 | docs/BALANCE_LOG.md Round 26 | docs/MANUAL_PLAN.md §10.30 */
 /** @verifies docs/BACKLOG.md#O3-2e | docs/BOURSE.md §§1–13 | docs/SCHEMA.md §088 | docs/DAT.md §14.32 | docs/DESIGN_SYSTEM_APP.md §14.53 | docs/MANUAL_PLAN.md §10.31 */
@@ -17,7 +18,7 @@ import { Manifest } from './Manifest';
 import { available, formats, loadingShips, loadLimit, parcelReward, titleFor, unpledged, type Language } from './market';
 import { freightPhase } from './CargoMonitor';
 import { Receipt, type Draft } from './Receipt';
-import { confirmedCue, current, initialFields, instruction, type Action } from './review';
+import { confirmedCue, current, initialFields, instruction, oreTaken, type Action } from './review';
 
 const date = '2026-12-24T12:00:00Z';
 const place = { bodyId:'o', name:'Ornev', open:true, own:false, suspended:false, canOpen:false, x:1, y:3 };
@@ -46,6 +47,29 @@ function context(data = desk, lang: Language = 'en'): Context {
 function render(node: ReactNode, data = desk, lang: Language = 'en') {
   return renderToStaticMarkup(<DeskContext.Provider value={context(data,lang)}>{node}</DeskContext.Provider>);
 }
+
+describe('Ore taken from a world', () => {
+  const sale = (depot: Draft['ticket']['depot'], give = 'ore'): Draft =>
+    ({ ...draft, ticket: { ...draft.ticket, give, get: 'water', depot } });
+  const home = { kind: 'world', bodyId: 'd' } as const;
+  it('counts the cover and the bond of an order backed by a world', () => {
+    expect(oreTaken(sale(home), null, receipt)).toEqual({ worldId: 'd', tons: 22 });
+  });
+  it('ignores other goods, refused orders, unread receipts and titles held at the place', () => {
+    expect(oreTaken(sale(home, 'carbon'), null, receipt)).toBeUndefined();
+    expect(oreTaken(sale(home), null, { ...receipt, ok: false })).toBeUndefined();
+    expect(oreTaken(sale(home), null, null)).toBeUndefined();
+    expect(oreTaken(sale({ kind: 'title' }), null, receipt)).toBeUndefined();
+  });
+  it('counts a carrier reward paid in ore and nothing else a command moves', () => {
+    const offerOf = (resource: string) => ({ kind: 'offer' as const,
+      body: { tripId: 't', reward: { resource, mT: 2500, depotBodyId: 'd' } } });
+    const item: Action = { kind: 'offer', trip };
+    expect(oreTaken(item, offerOf('ore'), null)).toEqual({ worldId: 'd', tons: 2.5 });
+    expect(oreTaken(item, offerOf('water'), null)).toBeUndefined();
+    expect(oreTaken({ kind: 'unoffer', trip }, { kind: 'unoffer', body: { tripId: 't' } }, null)).toBeUndefined();
+  });
+});
 
 describe('Command review', () => {
   it('distinguishes confirmed trades, printed orders and physical movements from pending or refused actions', () => {

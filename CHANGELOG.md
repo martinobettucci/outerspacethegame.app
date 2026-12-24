@@ -112,6 +112,10 @@
 - **Matériaux.** Six jeux de textures couleur, relief et hauteur sur la vraie
   géométrie : conteneurs, façades, tuyères, tarmac, blindages et routes.
   Portraits de l’inventaire régénérés.
+- **O1.39 · Garder le minerai de la première mine.** Tant qu’une colonie n’a
+  ni mine de minerai, ni chantier de mine, ni cargaison de minerai en route,
+  un ordre qui entame le minerai de cette mine le signale à côté du bouton,
+  avec le reste et ce qui devra attendre. L’ordre part avec le même clic.
 - **O6.29 · Messages du serveur en anglais.** Les refus affichés au joueur
   suivent la langue de l’interface et disent quoi faire. Un test refuse tout
   message français ou renvoi à un document interne.

@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
+/** @spec docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM_APP.md §8/§14.79 | docs/MANUAL_PLAN.md §5/§10.59 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/DESIGN_GUIDE.md §6/§9.2/§10 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6/§14 | docs/MANUAL_PLAN.md §6 */
 import {
   BadgeCheck, Boxes, ChevronRight, Clock3, Factory, Gauge, LockKeyhole,
@@ -9,6 +10,7 @@ import {
   type GroundLine, type GroundWorld, type UnitKey,
 } from '@atg/shared';
 import { ResourceCost, ResourceInline } from '../components/InventoryVisuals';
+import { FirstMineNotice } from '../components/FirstMineNotice';
 import { useCombatText, english } from './copy';
 
 import { Deadline, Inactive, Readout, UnitArt, UnitName } from './Instruments';
@@ -138,7 +140,15 @@ export function ProductionOrder({ world, variant, district, choose, controls }: 
       </div>}
       <Inactive reason={reason} />
       {card.unlocked && full && !!world.capacity[size] && <p className="def-hint">{copy.remaining}</p>}
-      <button className="def-btn def-gold" type="button" disabled={!!reason || controls.busy} onClick={submit}>
+      {!reason && (
+        <FirstMineNotice
+          id="unit-first-mine"
+          worldId={world.id}
+          oreT={price.ore ?? 0}
+          node={card.unlocked ? undefined : `unit_${key}`}
+        />
+      )}
+      <button className="def-btn def-gold" type="button" aria-describedby="unit-first-mine" disabled={!!reason || controls.busy} onClick={submit}>
         {card.unlocked ? <Factory size={17} aria-hidden /> : <Unlock size={17} aria-hidden />}
         {action}<ChevronRight size={17} aria-hidden />
       </button>

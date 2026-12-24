@@ -2,6 +2,7 @@
 /** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
 /** @spec docs/BACKLOG.md#O1-42 | docs/OVERHAUL.md §O1.42 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/DESIGN_SYSTEM_APP.md §14.65 | docs/DAT.md §14.43 | docs/MANUAL_PLAN.md §10.43 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
+/** @spec docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM_APP.md §8/§14.79 | docs/MANUAL_PLAN.md §5/§10.59 */
 /** @spec docs/BACKLOG.md#O6-27 | docs/BACKLOG.md §P2 “Fungible storage” and “Efficiency engine” | docs/DESIGN_GUIDE.md §3.3b/§3.4 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §5/§8/§14.3 | docs/MANUAL_PLAN.md §5/§6 */
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
 import { useLanguage as usePanelLanguage } from '../i18n/session';
@@ -60,8 +61,9 @@ import {term, localeFor} from '../i18n/catalogue';
 import { textFor } from '../i18n/language';
 import { useAppState } from '../state.tsx';
 import { useAudio } from '../audio/useAudio.tsx';
-import { ALL_RESOURCE_IDS, BUILDINGS, INNATE_TRADABLE } from '@atg/shared';
+import { ALL_RESOURCE_IDS, BUILDINGS, INNATE_TRADABLE, TECH_NODES, discountedUnlockCost } from '@atg/shared';
 import { CardHand, type CardAction } from '../components/CardHand.tsx';
+import { FirstMineNotice } from '../components/FirstMineNotice';
 import { EfficiencyCurve } from '../components/EfficiencyCurve.tsx';
 import { StorageCurve } from '../components/StorageCurve';
 import { RecipePicker } from '../components/RecipePicker.tsx';
@@ -610,6 +612,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                 key={b.id}
                 building={b}
                 storage={planet}
+                world={planet}
                 civilTools={
                   b.key === 'artificial_planet_yard' ? (
                     <YardDesk
@@ -898,9 +901,9 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
               planet.buildings
                 .filter((b) => b.tileIndex === null)
                 .map((b) => (
-                  <span
-                    key={b.id}
-                    style={{
+                  <div key={b.id} style={{ display: 'grid', gap: 4 }}>
+                    <span
+                      style={{
                       fontSize: 12,
                       fontFamily: 'var(--font-mono)',
                       display: 'flex',
@@ -922,6 +925,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                       <button
                         type="button"
                         aria-label={`${t.planet.levelUp} ${b.key}`}
+                        aria-describedby={b.id + '-first-mine'}
                         onClick={async () => {
                           try {
                             await api.levelUp(planetId, b.id);
@@ -944,7 +948,16 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                         {t.planet.levelUp} → L{b.level + 1}
                       </button>
                     )}
-                  </span>
+                    </span>
+                    {b.status === 'active' && b.level < 3 && (
+                      <FirstMineNotice
+                        id={b.id + '-first-mine'}
+                        world={planet}
+                        instalments={partial}
+                        oreT={BUILDINGS[b.key].levelUpCost[(b.level - 1) as 0 | 1]?.ore ?? 0}
+                      />
+                    )}
+                  </div>
                 ))
             )}
           </section>
@@ -964,8 +977,16 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                 {t.planet.programColony} — {t.planet.programUnlocked}
               </span>
             ) : (
+              <>
+              <FirstMineNotice
+                id="programme-first-mine"
+                world={planet}
+                node="colony_program"
+                oreT={discountedUnlockCost(TECH_NODES.colony_program.unlockCost, planet.tech.researchCostFactor).ore ?? 0}
+              />
               <button
                 type="button"
+                aria-describedby="programme-first-mine"
                 onClick={async () => {
                   try {
                     await api.unlock(planetId, 'colony_program');
@@ -991,6 +1012,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
               >
                 {t.planet.unlockFirst} {t.planet.programColony}
               </button>
+              </>
             )}
           </section>
 
@@ -1253,9 +1275,15 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                     {o.buyerName ?? '?'} · {o.getTons} T {(lang==='fr'?resourceName(lang,o.getResource):o.getResource.replace('_',' '))} ← {o.giveTons} T{' '}
                     {(lang==='fr'?resourceName(lang,o.giveResource):o.giveResource.replace('_',' '))}
                   </span>
+                  <FirstMineNotice
+                    id={o.id + '-first-mine'}
+                    world={planet}
+                    oreT={o.getResource === 'ore' ? o.getTons : 0}
+                  />
                   <div style={{ display: 'flex', gap: 6 }}>
                     <button
                       type="button"
+                      aria-describedby={o.id + '-first-mine'}
                       aria-label={`${t.planet.manualOfferAccept} ${o.getResource}`}
                       onClick={() =>
                         api
@@ -1446,6 +1474,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
         onFleet={()=>setView({kind:'galaxy',fleet:true})}
         planet={planet}
         selectedCard={selectedCard?.building ?? null}
+        selectedRecipe={selectedCard?.recipe}
         onAction={async (action: CardAction) => {
           setNotice(null);
           setSelectedBuildingId(null);

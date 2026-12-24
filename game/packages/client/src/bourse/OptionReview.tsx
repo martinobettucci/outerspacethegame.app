@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM_APP.md §8/§14.79 | docs/MANUAL_PLAN.md §5/§10.59 */
 /** @spec docs/BACKLOG.md#O3-2e | docs/BOURSE.md §§1–13 | docs/SCHEMA.md §088 | docs/DAT.md §14.32 | docs/DESIGN_SYSTEM_APP.md §14.53 | docs/MANUAL_PLAN.md §10.31 */
 import { useState, useRef, useId, useCallback, useEffect, useLayoutEffect } from 'react';
 import { BadgeCheck, ChevronLeft, X } from 'lucide-react';
@@ -9,6 +10,7 @@ import { currentContract, optionCopy, type OptionDraft } from './options';
 import { protectionNote } from './refusals';
 import { Signal, useMarket, useServerTime, worldName } from './instruments';
 import { AgreementReceipt } from './AgreementReceipt';
+import { FirstMineNotice } from '../components/FirstMineNotice';
 
 export function OptionReview({ draft, close }: { draft: OptionDraft; close: () => void }) {
   const { lang, t, desk, f, refresh, api } = useMarket();
@@ -151,6 +153,13 @@ export function OptionReview({ draft, close }: { draft: OptionDraft; close: () =
             )}
           </>
         )}
+        {allowed && depot?.kind === 'world' && value.lock?.resource === 'ore' && (
+          <FirstMineNotice
+            id={titleId + '-ore'}
+            worldId={depot.bodyId}
+            oreT={(value.lock.principalMt + value.lock.bondMt) / 1000}
+          />
+        )}
         {pending && <p role="status">{t.pending}</p>}
       </div>
       <footer>
@@ -163,6 +172,7 @@ export function OptionReview({ draft, close }: { draft: OptionDraft; close: () =
             type="button"
             disabled={!allowed}
             className={input.action === 'cancel' ? 'b4-danger' : 'b4-primary'}
+            aria-describedby={titleId + '-ore'}
             onClick={sign}
           >
             {words.seal}

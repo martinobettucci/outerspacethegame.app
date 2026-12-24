@@ -1,6 +1,7 @@
 /** @spec docs/BACKLOG.md#O2-25 | docs/FLIGHT.md §8/20 | docs/DESIGN_GUIDE.md §9.1 | docs/DESIGN_SYSTEM_APP.md §14.3/14.4/14.5 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-35 | docs/FLIGHT.md §27 | docs/FLEET_INSTRUCTIONS.md §11 | docs/DAT.md §14.49 | docs/DESIGN_SYSTEM_APP.md §14.70 | docs/MANUAL_PLAN.md §10.49 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
+/** @spec docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM_APP.md §8/§14.79 | docs/MANUAL_PLAN.md §5/§10.59 */
 /** @spec docs/BACKLOG.md#O1-35 | docs/EXCHANGE.md §2/10.1 | docs/GAME_BOOK.md §9/13 | docs/DESIGN_SYSTEM_APP.md §14.49 | docs/MANUAL_PLAN.md §10.27 */
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { bridgeLabels } from '../i18n/bridgeLabels';
@@ -12,6 +13,7 @@ import {useVisitorStock} from '../watch/useVisitorStock';
 /** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
 import {NoxStation} from '../components/NoxStation'
 import {Collector} from '../components/Collector';
+import { FirstMineNotice } from '../components/FirstMineNotice';
 /** @spec docs/BACKLOG.md#O2-20 | docs/FLIGHT.md §18 | docs/GAME_BOOK.md §21/§22 | docs/ANIMATION.md §5 | docs/DESIGN_SYSTEM_APP.md §14.35 | docs/DAT.md §14.17 | docs/MANUAL_PLAN.md §10.14 | docs/AUDIO_PLAN.md §10 */
 import {createStarfallWatch} from '../components/starfallWatch';
 /** @spec docs/BACKLOG.md#O2-19 | docs/FLIGHT.md §17 | docs/GAME_BOOK.md §21/§22 | docs/ANIMATION.md §2 | docs/DESIGN_SYSTEM_APP.md §14.34 | docs/DAT.md §14.16 | docs/MANUAL_PLAN.md §10.13 */
@@ -1566,10 +1568,18 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                         fontSize: 12,
                       }}
                     />
+                    <FirstMineNotice
+                      id="helm-first-mine"
+                      worldId={selectedShip.dockedBodyId}
+                      ships={ships}
+                      loadingShipId={selectedShip.id}
+                      oreT={cargoRes === 'ore' ? Number(cargoTons) : 0}
+                    />
                     {(['load', 'unload'] as const).map((direction) => (
                       <button
                         key={direction}
                         type="button"
+                        aria-describedby={direction === 'load' ? 'helm-first-mine' : undefined}
                         onClick={() =>
                           api
                             .transferCargo(selectedShip.id, {

@@ -223,7 +223,7 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O3-4"></a>
 - [x] O3.4 · Exchange incentives. BOURSE §§2–5, BALANCE_LOG Round 26. Late freight pays the claims it left unpaid, half of a remote stock at most is pledged, fees round up, spot delivery in 10 days.
 <a id="O1-39"></a>
-- [ ] O1.39 · Warn before spending the ore of the first mine. DESIGN_GUIDE §17, BALANCE_LOG Round 26. The order stays possible.
+- [~] O1.39 · Warn before spending the ore of the first mine. DESIGN_GUIDE §17, BALANCE_LOG Round 26, DESIGN_SYSTEM_APP §14.79, MANUAL_PLAN §10.59. The order stays possible. Rule in `shared/firstMine.ts`, one notice in every panel that takes ore. Technical proof in `first-mine.spec.ts`, played proof in `first-mine.play.ts`. The full campaign after integration is missing.
 
 <a id="O6-26"></a>
 - [x] O6.26 · World generation uses the real sight footprint and star limits. DESIGN_GUIDE §§2.2/2.2b, GAME_BOOK §§19/22. Bonus worlds and stars stay unseen by probes, mirrors and hulls in transit. No later star can hold a founding world in its blast. A foreign hull isolates a new pocket. A saturated universe answers 503 with its own message. Database tests in spawn-luck and spawn-saturation.

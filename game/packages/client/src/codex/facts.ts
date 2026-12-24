@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/MANUAL_PLAN.md §2/§5/§10.59 */
 /** @spec docs/BACKLOG.md#O6-27 | docs/BACKLOG.md §P2 “Fungible storage” and “Efficiency engine” | docs/DESIGN_GUIDE.md §3.3b/§3.4 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §5/§8/§14.3 | docs/MANUAL_PLAN.md §5/§6 */
 /** @spec docs/BACKLOG.md#O2-25 | docs/FLIGHT.md §8/20 | docs/DESIGN_GUIDE.md §9.1 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
@@ -31,6 +32,7 @@ import { combatFacts } from './combatFacts';
  * any future regression that replaces an import with a hardcoded value.
  */
 import {
+  BUILDINGS,
   GAME_DAY_SECONDS,
   HARVEST_D_SAFE_PC,HARVEST_D_MAX_PC,
   PROBE,
@@ -106,6 +108,8 @@ export const CODEX_FACTS = {
   diplomacy: diplomacyFacts,
   exchange: EXCHANGE_FACTS,
   // Deposits & mining
+  /** Ore the colony keeps for its first mine. */
+  firstMineOreT: BUILDINGS.mine!.placementCost.ore ?? 0,
   traceRatePerDay: TRACE_MINING_T_PER_DAY,
   // Efficiency & employment
   efficiencyPeakU: EFFICIENCY_MU,

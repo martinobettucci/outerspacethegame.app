@@ -1,7 +1,9 @@
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { colonyLabels } from '../i18n/colonyLabels';
+/** @spec docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM_APP.md §8/§14.79 | docs/MANUAL_PLAN.md §5/§10.59 */
 import { PlanReader } from '../plans/PlanReader';
+import { FirstMineNotice } from './FirstMineNotice';
 import { currentPlan, pressCopy, acceptsSurface, type PlanLanguage } from '../plans/designs';
 /** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
 /** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §1–3 | docs/GAME_BOOK.md §10/§18/§19.3 | docs/DESIGN_GUIDE.md §3.2/§5.1/§13 | docs/SCHEMA.md §076 | docs/DAT.md §14.8 | docs/DESIGN_SYSTEM_APP.md §14.23 | docs/MANUAL_PLAN.md §10.2 */
@@ -657,9 +659,18 @@ export function TechTree({
                   {message}
                 </p>
               )}
+              {selectedState === 'unlockable' && !isProgramme(selectedKey) && (
+                <FirstMineNotice
+                  id="tech-first-mine"
+                  world={planet}
+                  oreT={discountedUnlockCost(selectedNode.unlockCost, planet.tech.researchCostFactor).ore ?? 0}
+                  node={selectedKey}
+                />
+              )}
               <button
                 type="button"
                 className="tech-dossier__unlock"
+                aria-describedby="tech-first-mine"
                 data-ready={selectedState === 'unlockable' || undefined}
                 disabled={selectedState !== 'unlockable' || unlocking !== null}
                 onClick={() => void submitUnlock()}

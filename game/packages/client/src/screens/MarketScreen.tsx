@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
+/** @spec docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM_APP.md §8/§14.79 | docs/MANUAL_PLAN.md §5/§10.59 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–7 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @spec docs/BACKLOG.md#O3 | docs/BACKLOG.md §P4 | docs/EXCHANGE.md §1–§6 | docs/GAME_BOOK.md §9/§12/§13 | docs/DESIGN_GUIDE.md §11.1–§11.5 | docs/DESIGN_SYSTEM.md §6–§9 | docs/DESIGN_SYSTEM_APP.md §5/§5.1/§7–§9/§14 | docs/MANUAL_PLAN.md §5–§6 */
 import { useLanguage as usePanelLanguage } from '../i18n/session';
@@ -27,6 +28,7 @@ import { useAppState } from '../state.tsx';
 import '../styles/operations.css';
 import { CrewPortrait } from '../components/CrewPortrait';
 import { ResourceIcon } from '../components/InventoryVisuals';
+import { FirstMineNotice } from '../components/FirstMineNotice';
 import { ExchangeDeck } from '../exchange/ExchangeDeck';
 import { usePortText } from '../exchange/portText';
 
@@ -252,6 +254,14 @@ const legends = bridgeLabels[lang];
                       ))}
                     </select>
                   </label>
+                  {eligibility?.eligible !== false && (
+                    <FirstMineNotice
+                      key={lastOpened?.accountBoundUntil}
+                      id="pod-first-mine"
+                      worldId={fromPlanet || me?.planets[0]?.id}
+                      oreT={payWith === 'ore' ? (prices.ore ?? 0) : 0}
+                    />
+                  )}
                   <button
                     type="button"
                     className="ops-button ops-button--historic recruit-open"
@@ -259,7 +269,7 @@ const legends = bridgeLabels[lang];
                     aria-describedby={
                       eligibility?.eligible === false
                         ? 'recruit-age-lock'
-                        : undefined
+                        : 'pod-first-mine'
                     }
                     title={
                       eligibility?.eligible === false

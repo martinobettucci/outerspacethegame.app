@@ -1622,3 +1622,20 @@ Reuse the bronze, steel, oil-black and phosphor vocabulary of the live instrumen
 ## 14.78 — Read the exit before committing
 
 Keep the native traverse control with the full destination, toll, reason for a refusal and visible one-way warning. A separate inspection can show the scattering envelope around the former world. Inspection needs no commitment and execution needs no extra dialog. Show no invented coordinates or point of arrival. Make the instrument, name, amounts, resources and permissions available in both languages and in the text fallback.
+
+## 14.79 — First mine notice
+
+O1.39. `FirstMineNotice` is the only warning for an order that leaves less
+ore than the first ore mine costs. It sits next to the order button, in the
+same panel. It names the remaining ore, the cost of the mine and what has
+to wait. Away from the surface it also names the world. Amber plate, 12 px
+text, Lucide pickaxe, `role="note"`, tied to the button with
+`aria-describedby`. The button keeps its label, its colour and its single
+click. No dialog, no confirmation, no sound, no motion.
+
+Show nothing when the order is refused anyway, when the world has an ore
+mine built or under way, when one of the player's ships carries ore to it,
+or when the world cannot take an ore mine. A mine card waits for its
+recipe, because an ore mine is not a warning. A new panel that takes ore
+from a world adds the notice and joins the list in
+`FirstMineNotice.test.tsx`.

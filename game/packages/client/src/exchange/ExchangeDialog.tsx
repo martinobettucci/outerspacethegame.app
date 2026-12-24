@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
+/** @spec docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM_APP.md §8/§14.79 | docs/MANUAL_PLAN.md §5/§10.59 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §3/§5/§9–10 | docs/COMBAT.md §9 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §5/§6 */
 import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowLeft, BadgeCheck, CircleAlert, LoaderCircle, X } from 'lucide-react';
@@ -7,6 +8,7 @@ import { usePortText } from './portText';
 import {type Decision} from './desk';
 
 import { TransferAdvice } from './TransferAdvice';
+import { FirstMineNotice } from '../components/FirstMineNotice';
 import './exchange.css';
 export interface Overlay {
   title: string;
@@ -110,6 +112,14 @@ export function ExchangeDialog({
         >
           <Details rows={action.rows} className="ex-receipt" />
           {action.note && <div className="ex-hint">{action.note}</div>}
+          {action.ore && (
+            <FirstMineNotice
+              id="exchange-first-mine"
+              worldId={action.ore.worldId}
+              oreT={action.ore.tons}
+              loadingShipId={action.ore.loadingShipId}
+            />
+          )}
           {action.transfer && (
             <p className="ex-warning">
               <CircleAlert aria-hidden size={17} />
@@ -142,6 +152,7 @@ export function ExchangeDialog({
             </button>
             <button
               type="submit"
+              aria-describedby="exchange-first-mine"
               className={action.dangerous ? 'ex-action ex-danger' : 'ex-action ex-primary'}
               disabled={!valid || pending}
             >

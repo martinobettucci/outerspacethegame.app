@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
+/** @spec docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM_APP.md §8/§14.79 | docs/MANUAL_PLAN.md §5/§10.59 */
 /** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §3/§5/§9–10 | docs/COMBAT.md §9 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §5/§6 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1–§6 | docs/DESIGN_GUIDE.md §6, §11, §18 | docs/DESIGN_SYSTEM.md §6–§9 | docs/DESIGN_SYSTEM_APP.md §5, §5.1, §7–§9, §14 | docs/MANUAL_PLAN.md §5–§6 */
@@ -60,6 +61,7 @@ function HoldTransfer({ ship }: { ship: ExchangeShip }) {
     title: t.freight,
     rows: [[t.from, from], [t.to, to], [t.cargo, <Parcel value={parcel} />], [t.capacity, `${after} / ${ship.capacity}`]],
     confirm: unload ? t.unload : t.load,
+    ore: !unload && key === 'ore' ? { worldId: port.id, tons: Number(amount), loadingShipId: ship.id } : undefined,
     execute: async () => gear ? api.itemCargoMove(ship.id, key, direction)
       : api.transferCargo(ship.id, { resource: key, tons: Number(amount), direction }),
     done: t.cargoDone,

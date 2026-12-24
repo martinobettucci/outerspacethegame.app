@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM_APP.md §8/§14.79 | docs/MANUAL_PLAN.md §5/§10.59 */
 /** @spec docs/BACKLOG.md#O1-45 | docs/AUDIO_PLAN.md §11.2 | docs/DAT.md §14.46 | docs/DESIGN_SYSTEM_APP.md §14.67 | docs/MANUAL_PLAN.md §10.46 */
 /** @spec docs/BACKLOG.md#O1-44 | docs/OVERHAUL.md §O1.44 | docs/ASSET_PIPELINE.md §10.11 | docs/DESIGN_SYSTEM_APP.md §14.66 | docs/DAT.md §14.45 | docs/MANUAL_PLAN.md §10.45 */
 /** @spec docs/BACKLOG.md#O1-43 | docs/OVERHAUL.md §O1.43 | docs/ASSET_PIPELINE.md §10.10 | docs/ANIMATION.md §9 | docs/DAT.md §14.44 | docs/MANUAL_PLAN.md §10.44 */
@@ -37,6 +38,8 @@ export const codexFr = {
     trace:
       'Vous pouvez installer une mine pour chacun des douze matériaux de base sur tous les mondes, même en l’absence du gisement correspondant. Dans ce cas, elle recueille seulement des traces à un faible débit fixe, quelle que soit l’efficacité de son personnel.',
     trap: 'Une mine qui épuise un gisement riche tombe à zéro pour toujours. Seul un matériau de base dont le monde a toujours été dépourvu fournit des traces indéfiniment. Vérifiez donc l’histoire du site avant de compter sur ce faible apport.',
+    firstMine: (ore: string) =>
+      `Gardez ${ore} de minerai pour la première mine de minerai. Tant qu’une colonie n’a aucune mine de minerai, construite ou en chantier, et qu’aucun de vos vaisseaux ne lui apporte de minerai, un ordre qui en laisserait moins affiche une note ambrée. Elle indique ce qui reste et ce qui devra attendre. L’ordre part avec le même clic. La note disparaît dès que la mine est placée ou que la cargaison est en route.`,
     crystals:
       'Un extracteur de cristaux climatiques exige la présence de son gisement sur le monde. Sans gisement, aucune extraction. Les produits raffinés et les carburants de propulsion se fabriquent en usine à partir d’autres ressources.',
     exactIntro: 'Comprendre les rendements',

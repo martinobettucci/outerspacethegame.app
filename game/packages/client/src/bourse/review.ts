@@ -1,7 +1,8 @@
+/** @spec docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM_APP.md §8/§14.79 | docs/MANUAL_PLAN.md §5/§10.59 */
 /** @spec docs/BACKLOG.md#O3-2e | docs/BOURSE.md §§1–13 | docs/SCHEMA.md §088 | docs/DAT.md §14.32 | docs/DESIGN_SYSTEM_APP.md §14.53 | docs/MANUAL_PLAN.md §10.31 */
 /** @spec docs/BACKLOG.md#O3-2f | docs/BOURSE.md §§5/12 | docs/DAT.md §14.31 | docs/DESIGN_SYSTEM_APP.md §14.52 | docs/ANIMATION.md §7 | docs/MANUAL_PLAN.md §10.30 */
 /** @spec docs/BACKLOG.md#O3-2 | O3.2d | docs/BOURSE.md §§1–6, 9 | docs/BACKLOG.md#O1-37 | docs/AUDIO_PLAN.md §11 | docs/BROADCAST.md §7 | docs/DESIGN_SYSTEM_APP.md §§8, 14.21 | docs/MANUAL_PLAN.md §§2, 5 */
-import { BOURSE_DEFAULT_SHARE_PCT, type BourseDesk, type BoursePosition, type ExchangeCue } from '@atg/shared';
+import { BOURSE_DEFAULT_SHARE_PCT, type BourseDesk, type BoursePosition, type BourseReceipt, type ExchangeCue } from '@atg/shared';
 import type { Acknowledgement, Instruction, SignedOrder } from './api';
 import type { Context, Review } from './instruments';
 import { available, decimal, loadingShips, loadLimit, parcelReward, titleFor, tradable, units } from './market';
@@ -57,6 +58,21 @@ export function instruction(item: Action, fields: Fields, desk: BourseDesk): Ins
         worldId && worldId !== body.bodyId ? { kind, body: { ...body, toBodyId: worldId } } : null;
     }
   }
+}
+
+/** Ore this signature takes from the stock of one of the player's worlds.
+ * Titles already held at a place and sealed freight are not local stock. An
+ * order counts its whole cover: a better price may leave a little more. */
+export function oreTaken(
+  item: Review, command: Instruction | null, receipt: BourseReceipt | null,
+): { worldId: string; tons: number } | undefined {
+  if (item.kind === 'order') {
+    const { depot, give } = item.ticket;
+    return receipt?.ok && give === 'ore' && depot.kind === 'world'
+      ? { worldId: depot.bodyId, tons: (receipt.lockMt + receipt.bondMt) / 1000 } : undefined;
+  }
+  if (command?.kind !== 'offer' || command.body.reward.resource !== 'ore') return undefined;
+  return { worldId: command.body.reward.depotBodyId, tons: command.body.reward.mT / 1000 };
 }
 
 function sameTitle(a: BoursePosition, b: BoursePosition) {

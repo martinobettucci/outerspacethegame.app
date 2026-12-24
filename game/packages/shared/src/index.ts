@@ -79,6 +79,7 @@ export * from './combat.js';
 export * from './fleetVolley.js';
 export * from './expeditions.js';
 export * from './machining.js';
+export * from './firstMine.js';
 export * from './structures.js';
 export * as custodyClock from './registry/receiptTime.js';
 export * as custodyGoods from './registry/groundReturn.js';

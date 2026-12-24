@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
+/** @spec docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM_APP.md §8/§14.79 | docs/MANUAL_PLAN.md §5/§10.59 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1–§6 | docs/DESIGN_GUIDE.md §6, §11, §18 | docs/DESIGN_SYSTEM.md §6–§9 | docs/DESIGN_SYSTEM_APP.md §5, §5.1, §7–§9, §14 | docs/MANUAL_PLAN.md §5–§6 */
 import { useState } from 'react';
 import { MailCheck, MailQuestion } from 'lucide-react';
@@ -22,6 +23,11 @@ function identical(a: ExchangeParcel, b: ExchangeParcel) {
 
 function parcels(p: Pick<ExchangeProposal, 'give' | 'get' | 'visitor'>) {
   return p.visitor ? { pay: p.give, receive: p.get } : { pay: p.get, receive: p.give };
+}
+
+/** Ore the owner of the port hands over from local stock if the deal closes. */
+function oreHandedOver(worldId: string, get: ExchangeParcel) {
+  return get.kind === 'resource' && get.key === 'ore' ? { worldId, tons: get.tons } : undefined;
 }
 
 function settlementNote({exchangeText: t}: ReturnType<typeof usePortText>, get: ExchangeParcel, visitor: boolean) {
@@ -73,6 +79,7 @@ export function ProposalForm({ item, resource, counter }: Props) {
     else if (ship) rows.push([t.capacity, `${packAfter(ship, give, get)} / ${ship.capacity}`]);
     review({
       title, rows, confirm: counter ? t.sendCounter : t.send,
+      ore: counter && !counter.visitor ? oreHandedOver(counter.bodyId, get) : undefined,
       note: <>{delay} {settlementNote(messages, get, !counter)} {t.proposalProtection}</>,
       done: counter ? t.answered : t.proposed, after: () => trade('proposals'),
       execute: () => counter ? post('answer', {
@@ -137,6 +144,7 @@ function ProposalCard({ proposal: p }: { proposal: ExchangeProposal }) {
     if (action === 'accept' && p.visitor && craft) rows.push(
       [t.capacity, `${packAfter(craft, pay, receive)} / ${craft.capacity}`]);
     review({
+      ore: action === 'accept' && !p.visitor ? oreHandedOver(p.bodyId, p.get) : undefined,
       title: label, rows, confirm: label, transfer: action === 'accept', dangerous: action !== 'accept',
       note: action === 'accept' ? settlementNote(messages, p.get, p.visitor) : t.noTransfer,
       done: action === 'accept' ? t.proposalDone : t.answered,

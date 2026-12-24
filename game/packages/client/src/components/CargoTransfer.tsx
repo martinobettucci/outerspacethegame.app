@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
+/** @spec docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM_APP.md §8/§14.79 | docs/MANUAL_PLAN.md §5/§10.59 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–8 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
@@ -10,6 +11,7 @@ import { ALL_RESOURCE_IDS, RESOURCES, CRUSADER } from '@atg/shared';
 import { api, type ApiError, type ShipView, type PlanetDetail } from '../api';
 import { Analog, Indicator } from './Hardware';
 import { cargoMass, freightLimits } from './freight';
+import { FirstMineNotice } from './FirstMineNotice';
 import { ResourceIcon, displayKey } from './InventoryVisuals';
 
 export type FreightCommand = (
@@ -21,7 +23,7 @@ export type FreightCommand = (
 type Stock = PlanetDetail['stock'] | null | undefined;
 
 export function useQuay(ship: ShipView, homeBerth?: string, carrier?: ShipView) {
-  const [inventory, setInventory] = useState<{ body: string; stock: Stock }>();
+  const [inventory, setInventory] = useState<{ body: string; stock: Stock; world?: PlanetDetail }>();
   const [revision, revise] = useState(0);
   const dock = !carrier && homeBerth && ship.containers > 0 ? ship.dockedBodyId : null;
   useEffect(() => {
@@ -30,7 +32,7 @@ export function useQuay(ship: ShipView, homeBerth?: string, carrier?: ShipView) 
     api
       .planet(dock)
       .then((detail) => {
-        if (active) setInventory({ body: dock, stock: detail.stock });
+        if (active) setInventory({ body: dock, stock: detail.stock, world: detail });
       })
       .catch(() => {
         if (active) setInventory({ body: dock, stock: null });
@@ -50,6 +52,7 @@ export function useQuay(ship: ShipView, homeBerth?: string, carrier?: ShipView) 
   }
   return {
     stock: dock && inventory?.body === dock ? inventory.stock : undefined,
+    world: dock && inventory?.body === dock ? inventory.world : undefined,
     refresh: () => revise((n) => n + 1),
   };
 }
@@ -121,9 +124,12 @@ export function CargoTransfer({
   port,
   carrierRoom,
   stock,
+  world,
   refresh,
 }: {
   stock: Stock;
+  /** The world ashore. Absent when the cargo comes from a carrier. */
+  world?: PlanetDetail;
   refresh: () => void;
   ship: ShipView;
   resource: string;
@@ -222,8 +228,14 @@ export function CargoTransfer({
           T
         </label>
       </div>
+      <FirstMineNotice
+        id="quay-first-mine"
+        world={world}
+        loadingShipId={ship.id}
+        oreT={resource === 'ore' && canLoad ? amount : 0}
+      />
       <div ref={controls} className="quay-keys">
-        <button className="ls-button" disabled={pending || !canLoad} onClick={() => void send('load')}>
+        <button className="ls-button" aria-describedby="quay-first-mine" disabled={pending || !canLoad} onClick={() => void send('load')}>
           <ArrowDownToLine size={15} aria-hidden />
           {legends.load} {valid ? cargoMass(amount) : '—'} T
         </button>

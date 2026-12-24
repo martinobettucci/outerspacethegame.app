@@ -1,0 +1,52 @@
+/* @spec docs/BACKLOG.md#O1-39 | docs/DESIGN_SYSTEM.md §6–§9 | docs/DESIGN_SYSTEM_APP.md §8/§14.79 */
+/* Doubled class: the text rules of a host panel must not repaint the notice. */
+.first-mine-notice.first-mine-notice {
+  display: flex;
+  /* A whole row, right above the button, in a panel laid out as a grid. */
+  grid-column: 1 / -1;
+  align-items: flex-start;
+  gap: 7px;
+  min-width: 0;
+  margin: 0;
+  padding: 7px 9px;
+  border: 1px solid rgba(232, 163, 61, 0.28);
+  border-radius: 6px;
+  background: rgba(232, 163, 61, 0.09);
+  color: #f3c477;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.4;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.first-mine-notice > svg {
+  flex: none;
+  margin-top: 1px;
+}
+
+/* A construction card has a fixed height. The portrait gives up its room, so
+   that the sentence and the order button both stay whole. */
+.planet-scene .ls-card-dock[data-fan] .ls-construction-card:has(.first-mine-notice) {
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-columns: 64px minmax(0, 1fr);
+}
+.planet-scene .ls-card-dock[data-fan] .ls-construction-card:is(:hover, :focus-within, [data-selected='true']):has(.first-mine-notice) {
+  height: 172px;
+}
+.planet-scene .ls-construction-card:has(.first-mine-notice) .ls-card-viewport {
+  grid-template-rows: minmax(0, 1fr);
+}
+.planet-scene .ls-construction-card:has(.first-mine-notice) .ls-card-tier {
+  display: none;
+}
+.planet-scene .ls-construction-card:has(.first-mine-notice) .ls-card-body {
+  gap: 4px;
+  padding: 0;
+}
+.planet-scene .ls-card-action-zone:has(.first-mine-notice) {
+  gap: 4px;
+}
+.ls-card-action-zone .first-mine-notice {
+  padding: 3px 7px;
+  line-height: 1.35;
+}

@@ -625,3 +625,11 @@ Provide an entry under the fleet exercise in development only. Explain both the 
 ## 10.58 — Surviving gate
 
 Explain how to read the one-way marker, inspect scatter, prepare for the lack of a return route and distinguish loss of the structure from a gate whose host is temporarily uninhabited. Keep the bound tied to the game.
+
+## 10.59 — Keeping ore for the first mine
+
+In Deposits & mining explain the amber note beside an order: when it
+appears, the ore worth keeping and the two ways it leaves, a placed mine or
+a cargo on its way. State that the order still goes through. Read the cost
+from the shared catalogue. Do not list the orders or the technologies that
+can cause it.

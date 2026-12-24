@@ -1,12 +1,13 @@
 /** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
+/** @spec docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM_APP.md §8/§14.79 | docs/MANUAL_PLAN.md §5/§10.59 */
 /** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { colonyLabels } from '../i18n/colonyLabels';
 import {useReducedMotion} from '../access/useReducedMotion';
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10–10.1 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17–14.18 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17 | docs/MANUAL_PLAN.md §10 */
-import { useState, useRef, useMemo, useEffect } from 'react';
+import { useState, useRef, useMemo, useEffect, type ReactNode } from 'react';
 import { conditionAt, EMERGENCY_HOURS, type StructureCondition } from '@atg/shared';
 import { panelHealth } from '../scenes/three/panelHealth';
 import { durationPair, remainingPair } from '../hooks/durations';
@@ -22,6 +23,8 @@ type Props = {
   blocked: boolean;
   onLocate: () => void;
   onRepair: (revision: number, ore: number) => Promise<void>;
+  /** What the repair leaves on the world, when that matters. */
+  notice?: ReactNode;
 };
 
 function TimeStrip({ site, scale }: { site: StructureCondition; scale: number }) {
@@ -37,7 +40,7 @@ function TimeStrip({ site, scale }: { site: StructureCondition; scale: number })
   return <span>{site.hp < site.maxHp ? legends.scorched : 'Intact'}</span>;
 }
 
-export function BuildingCondition({ building, site, scale, ore, blocked, onLocate, onRepair }: Props) {
+export function BuildingCondition({ building, site, scale, ore, blocked, onLocate, onRepair, notice }: Props) {
   const lang = usePanelLanguage();
   const legends = colonyLabels[lang];
   const [armed, setArmed] = useState(false);
@@ -113,7 +116,7 @@ export function BuildingCondition({ building, site, scale, ore, blocked, onLocat
                   {durationPair(EMERGENCY_HOURS * 3600000, scale, lang)}
                 </span>
               </div>
-              {reason && <p role="status">{reason}</p>}
+              {reason ? <p role="status">{reason}</p> : notice}
               {armed ? (
                 <div role="group" aria-label={legends.confirmSiteRepair}>
                   <p>{legends.newDamageOrAChange}</p>

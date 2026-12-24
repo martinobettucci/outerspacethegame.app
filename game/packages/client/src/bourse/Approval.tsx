@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM_APP.md §8/§14.79 | docs/MANUAL_PLAN.md §5/§10.59 */
 /** @spec docs/BACKLOG.md#O3-2e | docs/BOURSE.md §§1–13 | docs/SCHEMA.md §088 | docs/DAT.md §14.32 | docs/DESIGN_SYSTEM_APP.md §14.53 | docs/MANUAL_PLAN.md §10.31 */
 /** @spec docs/BACKLOG.md#O3-2f | docs/BOURSE.md §§5/12 | docs/DAT.md §14.31 | docs/DESIGN_SYSTEM_APP.md §14.52 | docs/ANIMATION.md §7 | docs/MANUAL_PLAN.md §10.30 */
 /** @spec docs/BACKLOG.md#O3-2 | O3.2d | docs/BOURSE.md §§1–6, 9 | docs/BACKLOG.md#O1-37 | docs/AUDIO_PLAN.md §11 | docs/BROADCAST.md §7 | docs/DESIGN_SYSTEM_APP.md §§8, 14.21 | docs/MANUAL_PLAN.md §§2, 5 */
@@ -12,7 +13,8 @@ import { Facts, type Review, Signal, Time, useMarket, useServerTime } from './in
 import { CommandSummary, Edit } from './Command';
 import { CargoMonitor } from './CargoMonitor';
 import { Receipt } from './Receipt';
-import { confirmedCue, current, editable, heading, initialFields, instruction } from './review';
+import { FirstMineNotice } from '../components/FirstMineNotice';
+import { confirmedCue, current, editable, heading, initialFields, instruction, oreTaken } from './review';
 
 export function Approval({ item, close }: { item: Review; close: () => void }) {
   const market = useMarket();
@@ -46,6 +48,7 @@ export function Approval({ item, close }: { item: Review; close: () => void }) {
   const dangerous = item.kind === 'cancel' || item.kind === 'place' && item.place.open;
   const label = heading(item, market);
   const done = !!result;
+  const ore = done || editing || !canSign ? undefined : oreTaken(item, command, receipt);
   const checkDesk = !!failure && uncertain(failure);
 
   // Keep sound outside the write. A missing recording cannot change the receipt.
@@ -141,6 +144,7 @@ export function Approval({ item, close }: { item: Review; close: () => void }) {
       {!discard && !!failure && <Signal error={failure} lang={lang} write
         resource={item.kind === 'order' ? item.ticket.give : item.kind === 'offer' ? fields.resource :
           'position' in item ? item.position.resource : 'trip' in item ? item.trip.resource : undefined} />}
+      {!discard && ore && <FirstMineNotice id={id + '-ore'} worldId={ore.worldId} oreT={ore.tons} />}
       {pending && <p role="status">{t.pending}</p>}
     </div>
     <footer>
@@ -154,7 +158,7 @@ export function Approval({ item, close }: { item: Review; close: () => void }) {
             onClick={() => edit(false)}>{t.check}<ChevronRight aria-hidden /></button> :
             declined ? <button type="button" onClick={() => { fail(undefined); retry(n => n + 1); }}>{t.reviewAgain}</button> :
             <button type="button" className={dangerous ? 'b4-danger' : 'b4-primary'} disabled={!canSign}
-              onClick={sign}>{item.kind === 'order' ? t.sign : t.confirm + ' · ' + label}</button>}
+              aria-describedby={ore && id + '-ore'} onClick={sign}>{item.kind === 'order' ? t.sign : t.confirm + ' · ' + label}</button>}
         </>}
     </footer>
   </dialog>;

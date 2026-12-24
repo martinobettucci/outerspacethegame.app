@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
+/** @spec docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM_APP.md §8/§14.79 | docs/MANUAL_PLAN.md §5/§10.59 */
 /** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
 /** @spec docs/BACKLOG.md#O5-5b | docs/OPTIONAL_SERVICES.md §5.4 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.39 | docs/MANUAL_PLAN.md §10.18 */
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
@@ -23,7 +24,8 @@ import {projectData} from '../engineering/projects'
  * L'UI n'est qu'une aide : chaque commande est re-vérifiée serveur.
  */
 import { enablesMachining } from './Machining';
-import { useMemo, useRef, useState } from 'react';
+import { FirstMineNotice } from './FirstMineNotice';
+import { useId, useMemo, useRef, useState } from 'react';
 import { Hammer, FlaskConical, TriangleAlert } from 'lucide-react';
 import {
   BUILDINGS,MACHINING_STEPS,resolveCost,CLIMATE_CRYSTAL,type ResourceId,
@@ -170,6 +172,7 @@ export function CardHand({
   onResearch, onFleet, lang,
   planet,
   selectedCard,
+  selectedRecipe = null,
   onAction,
 }: {
   onResearch:()=>void;
@@ -177,6 +180,8 @@ export function CardHand({
   lang:'en'|'fr';
   planet: PlanetDetail;
   selectedCard: BuildingKey | null;
+  /** Recipe picked for the raised card. It tells an ore mine from another. */
+  selectedRecipe?: string | null;
   onAction: (a: CardAction) => void;
 }) {
   const legends = colonyLabels[usePanelLanguage(lang)];
@@ -186,6 +191,7 @@ export function CardHand({
   // avoid moving a button out from under the pointer before the click.
   const [unfolded,spread]=useState<BuildingKey|null>(null);
   const pressing=useRef(false);
+  const noticeId=useId();
   const partial=enablesMachining(planet);
   const cards = useMemo(() => computeCardStates(planet,t), [planet,t]);
   // AO (directive responsable 2026-07-19) : la main est FILTRÉE — le
@@ -299,10 +305,23 @@ export function CardHand({
             </div>
 
             <div className="ls-card-action-zone">
+              {/* A mine may be the ore mine itself: wait for its recipe. */}
+              {!bill && card.status !== 'blocked' &&
+                (card.key !== 'mine' || !card.unlocked || (isSelected && !!selectedRecipe)) && (
+                <FirstMineNotice
+                  id={noticeId + card.key}
+                  world={planet}
+                  oreT={card.cost.ore ?? 0}
+                  instalments={partial && card.unlocked}
+                  recipe={isSelected ? selectedRecipe : null}
+                  node={card.unlocked ? undefined : card.key}
+                />
+              )}
               {card.status === 'unlockable' && (
                 <button
                   type="button"
                   className="ls-button ls-button--violet ls-button--block"
+                  aria-describedby={noticeId + card.key}
                   onClick={() => onAction({ kind: 'unlock', node: card.key })}
                 >
                   <FlaskConical size={12} aria-hidden /> {isProgramme(card.key)?legends.reviewFunding:t.planet.unlockFirst}
@@ -318,6 +337,7 @@ export function CardHand({
                     onAction({ kind: 'select-place', building: card.key })
                   }
                   aria-pressed={isSelected}
+                  aria-describedby={noticeId + card.key}
                 >
                   <Hammer size={12} aria-hidden /> {t.planet.place}
                 </button>

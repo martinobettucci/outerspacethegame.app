@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM_APP.md §8/§14.79 | docs/MANUAL_PLAN.md §5/§10.59 */
 /** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
 import { useEffect, useId, useReducer, useRef, useState } from 'react';
 import type { MouseEvent, ReactNode, Ref } from 'react';
@@ -25,6 +26,8 @@ export interface DesignPressProps {
   readonly designs: readonly PressDesign[];
   /** Resolves once the job is accepted (not finished); rejects otherwise. */
   readonly onPrint: (key: string) => Promise<void>;
+  /** What printing this plan leaves on the world, when that matters. */
+  readonly outlook?: (design: PressDesign) => ReactNode;
   /** Scanner canvas, displayed at 86 x 86 CSS pixels. */
   readonly stage: ReactNode;
 }
@@ -239,6 +242,7 @@ export interface ReviewPanelProps {
   readonly onReviewAgain: () => void;
   readonly onCancel: () => void;
   readonly panelRef?: Ref<HTMLDivElement>;
+  readonly outlook?: (design: PressDesign) => ReactNode;
 }
 
 export function ReviewPanel({
@@ -250,6 +254,7 @@ export function ReviewPanel({
   onReviewAgain,
   onCancel,
   panelRef,
+  outlook,
 }: ReviewPanelProps) {
   const id = useId();
   const copy = COPY[locale];
@@ -277,6 +282,7 @@ export function ReviewPanel({
           <p>{copy.onePlan(shown.label)}</p>
           <p>{formatHours(shown.hours, locale)}</p>
           <p>{recipe || copy.noMaterials}</p>
+          {outlook?.(shown)}
         </div>
       )}
       <div className="design-press__actions">
@@ -297,7 +303,7 @@ export function ReviewPanel({
   );
 }
 
-export function DesignPress({ locale, designs, onPrint, stage }: DesignPressProps) {
+export function DesignPress({ locale, designs, onPrint, outlook, stage }: DesignPressProps) {
   const id = useId();
   const copy = COPY[locale];
   const firstKey = designs[0]?.key ?? null;
@@ -441,6 +447,7 @@ export function DesignPress({ locale, designs, onPrint, stage }: DesignPressProp
       {state.phase === 'review' || state.phase === 'sending' ? (
         <ReviewPanel
           panelRef={panelRef}
+          outlook={outlook}
           locale={locale}
           order={state.order}
           designs={designs}

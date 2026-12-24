@@ -8902,3 +8902,11 @@ L’existant tranche simultanément chaque minute de jeu, y compris hors connexi
 
 - Le parcours O6.36 a montré en vol deux anneaux visibles après la disparition du destinataire. Prévoir la suppression de l’anneau fantôme et un témoin de sortie sur celui qui subsiste, en maintenant les autres passages du même quai.
 - Donner la portée de dispersion avant le saut et traduire les états du passage. Rejouer le parcours avec le ciel vieillissant de développement. Ne modifier ni le tirage ni le droit de franchissement.
+
+### 2026-12-25 · O1.39 · Le minerai de la première mine
+
+- Une colonie neuve pouvait dépenser son minerai en études et en dépôts, puis ne plus pouvoir payer sa première mine. Reprise d’un travail interrompu, reporté sur la branche courante avec la langue par session.
+- Point tranché. Un avis à côté du bouton, jamais un refus ni une confirmation. Bloquer l’ordre aurait retiré une décision au joueur, et une fenêtre aurait puni ceux qui savent ce qu’ils font.
+- L’avis couvre tout ordre qui prend du minerai à un monde, y compris la bourse, ajoutée pendant ce report. À la bourse il compte toute la couverture engagée. Un meilleur prix peut donc laisser un peu plus que le chiffre annoncé. Les livraisons d’étude, l’assemblage d’habitat, la terraformation et les portails ne coûtent pas de minerai et n’en portent pas.
+- Le stock de départ varie de 100 à 130 T selon le monde. Un montage de test visait 129 T et échouait au hasard. Tous visent désormais au-dessus de 130 T.
+- Développement, dans une copie isolée. Quatre parcours techniques de navigateur répétés trois fois, 12/12. Partie neuve jouée depuis l’accueil au clavier et à la souris, sans service de test, avis lu en anglais et en français puis levé par la mine, 8/8 en 1 440 × 900 et captures observées aussi en 1 152 × 720. L’avis de la bourse est couvert par les tests unitaires et n’a pas été joué. La campagne complète après intégration reste à faire.

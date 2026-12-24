@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O1-42 | docs/OVERHAUL.md §O1.42 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/DESIGN_SYSTEM_APP.md §14.65 | docs/DAT.md §14.43 | docs/MANUAL_PLAN.md §10.43 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
+/** @spec docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM_APP.md §8/§14.79 | docs/MANUAL_PLAN.md §5/§10.59 */
 /** @spec docs/BACKLOG.md#O6-27 | docs/BACKLOG.md §P2 “Fungible storage” and “Efficiency engine” | docs/DESIGN_GUIDE.md §3.3b/§3.4 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §5/§8/§14.3 | docs/MANUAL_PLAN.md §5/§6 */
 /** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
 /** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
@@ -11,6 +12,7 @@
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { colonyLabels } from '../i18n/colonyLabels';
 import { BuildingCondition } from './BuildingCondition';
+import { FirstMineNotice } from './FirstMineNotice';
 import {YardReadout,type LaunchWorld} from './YardReadout';
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O2 | docs/DESIGN_SYSTEM_APP.md §14.8 | docs/DESIGN_GUIDE.md §3.2-v2/§3.4 | docs/GAME_BOOK.md §9/§10 | docs/MANUAL_PLAN.md §4 */
 import {ServiceShift,shiftBudget} from './ServiceShift';
@@ -104,6 +106,7 @@ export function BuildingPanel({
   site,
   lang: selectedLanguage,
   storage,
+  world,
   building,climate='temperate',machining,partial=false,launchWorld,civilTools,
   colony,
   printDesk,
@@ -137,6 +140,8 @@ export function BuildingPanel({
   site:SiteReading;
   building: PlanetBuilding;
   storage: StorageReading;
+  /** The world whose stock pays the orders of this panel. */
+  world?: PlanetDetail;
   climate?:PlanetDetail['climate'];
   machining?:MachiningOrder;
   partial?:boolean;
@@ -375,7 +380,8 @@ export function BuildingPanel({
       </header>
 
       {building.condition&&<BuildingCondition key={building.condition.revision} site={building.condition}
-        building={building} scale={scale} ore={ore} blocked={repairBlocked} onRepair={onRepair} onLocate={onLocate}/>}
+        building={building} scale={scale} ore={ore} blocked={repairBlocked} onRepair={onRepair} onLocate={onLocate}
+        notice={<FirstMineNotice world={world} oreT={building.condition.repairOre}/>}/>}
       {civilTools}
       {building.key==='spaceport'&&<ColonyGrant quote={colony}/>}
       {building.key==='probe_pad'&&probes&&<section className="colony-grant" aria-label={legends.probeAssembly}>
@@ -829,9 +835,19 @@ export function BuildingPanel({
                 onChange={(event) => setYardName(event.target.value)}
               />
             </label>
+            <FirstMineNotice
+              id="yard-first-mine"
+              world={world}
+              instalments={partial}
+              oreT={shipBuildCost(
+                HULLS[`${yardCategory}_${yardSize}` as `${HullCategory}_${HullSize}`],
+                building.level as 1 | 2 | 3,
+              ).ore ?? 0}
+            />
             <button
               type="button"
               className="ls-button ls-button--block"
+              aria-describedby="yard-first-mine"
               onClick={() =>
                 onBuildShip({
                   yardId:building.id,
@@ -909,13 +925,16 @@ export function BuildingPanel({
                       <strong>{d.key.replace(/_/g, ' ')}</strong>
                       <small>{d.slot} · {d.fabricationHours} h{d.dormant ? ` ${legends.dormant}` : ''}</small>
                       <ResourceCost cost={d.key==='colonizer'&&colony?colony.cost:d.fabricationCost} size={22} />
-                      {d.key==='colonizer'&&!colony?.researched&&<small>{legends.colonyProgramRequired}</small>}
+                      {d.key==='colonizer'&&!colony?.researched?<small>{legends.colonyProgramRequired}</small>:
+                        <FirstMineNotice id={d.key+'-first-mine'} world={world} instalments={partial}
+                          oreT={(d.key==='colonizer'&&colony?colony.cost:d.fabricationCost).ore??0}/>}
                     </div>
                   <button
                     type="button"
                     className="ls-button"
                     disabled={d.key==='colonizer'&&!colony?.researched}
                     aria-label={`${legends.fabricate} `+d.key.replace(/_/g,' ')}
+                    aria-describedby={d.key+'-first-mine'}
                     onClick={() => onFabricate(d.key)}
                   >
                     {t.planet.gearFabricate}
@@ -977,6 +996,7 @@ export function BuildingPanel({
                     <button
                       type="button"
                       className="ls-button"
+                      aria-describedby={'pool-first-mine-' + i}
                       onClick={() =>
                         onAmmLiquidity({
                           action: 'add',
@@ -988,6 +1008,17 @@ export function BuildingPanel({
                       {t.planet.ammAdd}
                     </button>
                   </div>
+                  <FirstMineNotice
+                    id={'pool-first-mine-' + i}
+                    world={world}
+                    oreT={
+                      s.pool.x === 'ore'
+                        ? Number(ammAddT)
+                        : s.pool.y === 'ore'
+                          ? (Number(ammAddT) * s.pool.ry) / s.pool.rx
+                          : 0
+                    }
+                  />
                   <div className="ls-inline-fields">
                     <label className="ls-field">
                       <span>{t.planet.ammPctLabel}</span>
@@ -1094,9 +1125,15 @@ export function BuildingPanel({
                     {t.planet.ammImpliedPrice} {impliedSpot}{' '}
                     {ammY.replace('_', ' ')}/{ammX.replace('_', ' ')}
                   </span>
+                  <FirstMineNotice
+                    id="seed-first-mine"
+                    world={world}
+                    oreT={(ammX === 'ore' ? Number(ammDepX) : 0) + (ammY === 'ore' ? Number(ammDepY) : 0)}
+                  />
                   <button
                     type="button"
                     className="ls-button ls-button--accent ls-button--block"
+                    aria-describedby="seed-first-mine"
                     onClick={() =>
                       onSeedAmm({
                         slotIndex: free!,
@@ -1269,6 +1306,7 @@ export function BuildingPanel({
           <span>{legends.levelUpMatter}</span>
           {partial&&<Installments/>}
           <ResourceCost cost={levelUpCost} size={22} />
+          <FirstMineNotice id="level-first-mine" world={world} instalments={partial} oreT={levelUpCost.ore ?? 0} />
         </div>
       )}
 
@@ -1276,6 +1314,7 @@ export function BuildingPanel({
         <button
           type="button"
           className="ls-button ls-button--violet"
+          aria-describedby="level-first-mine"
           onClick={onLevelUp}
           disabled={!canLevelUp}
           title={

@@ -1425,7 +1425,9 @@ capacity and protected by colony grace; fuel in store and an empty
 hauler to fill; a pilot on the roster) → telescope (600 pc when maxed — the guaranteed neighbor shell is
 visible) → probe the ≤60 pc uninhabited worlds → mine/farm → the efficiency
 lesson (UI: "mine at 34% — assign workforce"). Session-one takeaways: tilted
-bell + finite deposits + *someone is out there*.
+bell + finite deposits + *someone is out there*. Until ore comes in, an order
+that leaves less ore than the first ore mine costs says so before the click.
+It stays possible.
 
 **First contact (< 3 days; first physical trade ~7–8 days median):** scope
 finds a banner → ping → ping-back → chat → share → first trade (Cargo-S,

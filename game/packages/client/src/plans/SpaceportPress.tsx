@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM_APP.md §8/§14.79 | docs/MANUAL_PLAN.md §5/§10.59 */
 /** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
 import { useEffect, useRef } from 'react';
 import { Group, Vector3 } from 'three';
@@ -5,6 +6,8 @@ import { displayInstrument } from '../scenes/three/panelHardware';
 import { filmLoop } from '../components/filmLoop';
 import { makeBlueprint } from './blueprint';
 import { DesignPress } from './DesignPress';
+import { FirstMineNotice } from '../components/FirstMineNotice';
+import { enablesMachining } from '../components/Machining';
 import { printingDesk, type PlanLanguage } from './designs';
 import type { PlanetDetail } from '../api';
 
@@ -61,6 +64,13 @@ export default function SpaceportPress({
       designs={printingDesk(planet)}
       locale={lang}
       onPrint={order}
+      outlook={(design) => (
+        <FirstMineNotice
+          world={planet}
+          instalments={enablesMachining(planet)}
+          oreT={design.materials.find((m) => m.key === 'ore')?.tons ?? 0}
+        />
+      )}
       stage={<CardTray printing={printing} />}
     />
   );

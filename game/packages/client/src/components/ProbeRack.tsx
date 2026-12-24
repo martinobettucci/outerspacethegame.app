@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
+/** @spec docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM_APP.md §8/§14.79 | docs/MANUAL_PLAN.md §5/§10.59 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §13 | docs/DESIGN_GUIDE.md §8.1 | docs/GAME_BOOK.md §12 | docs/MANUAL_PLAN.md §4 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–8 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
@@ -12,6 +13,7 @@ import { probeBuildCost, totalFuelUnits, type ProbeLevel } from '@atg/shared';
 import { api, type ApiError, type PlanetDetail, type ShipView } from '../api';
 import { hullPortrait } from '../scenes/three/VesselStage';
 import { OperationTimer } from './OperationTimer';
+import { FirstMineNotice } from './FirstMineNotice';
 import { useText } from '../i18n/language';
 
 type Updates = { refresh: () => Promise<unknown>; feedback: (message: string) => void };
@@ -199,9 +201,18 @@ export function ProbeRack({
             ))}
           </div>
           {!!quota.nextAt && <OperationTimer label={lang === 'fr' ? 'Prochaine place sur la plateforme' : 'Next pad slot'} completesAt={quota.nextAt} />}
+          {slot && priceOk && !!level && (
+            <FirstMineNotice
+              id="probe-first-mine"
+              world={planet}
+              ships={ships}
+              oreT={probeBuildCost(level).ore ?? 0}
+            />
+          )}
           <button
             className="chart-key"
             type="button"
+            aria-describedby="probe-first-mine"
             disabled={busy || !slot || !priceOk || !level}
             onClick={build}
           >
