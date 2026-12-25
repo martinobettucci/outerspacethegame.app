@@ -8968,3 +8968,8 @@ L’existant tranche simultanément chaque minute de jeu, y compris hors connexi
 ### 2026-12-25 · O6.38 · Cinq retours en jeu
 
 - L'inventaire des décisions remis par Claude est antérieur à plusieurs évolutions du jeu. Reprendre ses cinq parcours indépendants avec l’interface et les règles de la branche. Les scripts et leurs captures d’origine ne valent pas preuve sur le jeu actuel. Vérifier les saisies, refus et valeurs conservées après reconnexion dans des univers neufs.
+
+### 2026-12-25 · O6.39 · Pertes d'effectifs et remise en eau
+
+- Reprise des constats du parcours de secours d’Opus. La soustraction implicite due au dénominateur augmenté et les arrondis par bâtiment peuvent enlever une personne par équipe et par jour. Une seule perte minuscule ne doit pas coûter autant de postes qu’il y a d’ateliers. Un arrondi planétaire quotidien sans report produirait encore la même anomalie dans la durée. Prévoir le report sous verrou, borné et sans pouvoir productif, la répartition des postes entiers et la comparaison de plusieurs jours.
+- Conserver les règles de décès et d’émigration. Distinguer personnel et consigne de marche dans les modifications. Vérifier la commande en cours d’alerte, la protection des champs saisis et l’usage du clavier pendant les actualisations.

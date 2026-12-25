@@ -645,3 +645,7 @@ Where the screen shows a warehouse, explain that arriving goods go to a private 
 ## 10.62 — Compare construction sites
 
 Tell both language audiences how to identify a live building number or a P-number on the surface, follow a row to the selected site and read its game and real durations. Keep the incident instructions. Cover the full list if neighbouring sites are too close to label separately.
+
+## 10.63 — A shrinking workforce
+
+Explain in both languages how losing adults or embarking settlers can reduce the staff on several sites. Show the difference between a shift and an output setting. Point to the maximum beside the field and the action needed to restore water before the alarm deadline. Carry no development acceleration value into the manual.

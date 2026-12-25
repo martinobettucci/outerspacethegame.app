@@ -708,3 +708,7 @@ lock. Landing and loss of the crew clear the receipt. An older flight
 without a receipt finishes under its existing plans. No reconstruction
 of a past selector, load or payment. Restore a consistent database backup
 to revert while ships are in flight.
+
+### 096 — Remainder of an ordinary colony's staffing calculation
+
+Add bodies.workforce_remainder, an integer in [0, 1000000000), non-null with zero default. The stored value is the fractional part of the last retained staffing total in billionths of one job. Do not expose it as an inhabitant, a worker, a seat, an available passenger or a public reading. Read and write under the colony lock. Reset at depopulation or refounding. Existing worlds start with the actual saved staff, with no attempt to recreate earlier losses. A rollback restores the pre-change backup if the old staffing history is needed.
