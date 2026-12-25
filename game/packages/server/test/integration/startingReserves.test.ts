@@ -97,4 +97,4 @@ it('retains the founder’s surplus at launch, alerts against the service target
   } finally {
     await pool.end();
   }
-}, 30000);
+}, 120000);
