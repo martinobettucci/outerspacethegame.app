@@ -33,6 +33,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/crusader-build-u/MISSION.md` | `crusader-build` (O2.46 ; DAT §14.100, migration 121 si indispensable) | en cours, lancée 26/12 01:00 par la session du jeu, deux heures au plus |
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/clock-medium-u/MISSION.md` | `clock-medium` (O5.22 puis O6.54 ; DAT §14.101) | en cours, lancée 26/12 01:00 par la session du jeu, deux heures au plus ; Sonnet car il faut une base et un navigateur, fermés aux modèles gratuits |
 | OpenCode, Gemini 3.5 Flash Lite | `.tmp/claude/oc-crew-words-u/MISSION.md` | `oc-crew-words` (textes du jeu rendus faux par O2.38, lecture seule) | en cours, lancée 26/12 01:05 par la session du jeu, vingt minutes au plus |
+| OpenCode, Gemini Flash Lite | `.tmp/claude/oc-gemini-first-u/MISSION.md` | `oc-gemini-first` (O6.67 : `scripts/ventilation.mjs` et son essai) | en cours, lancée 26/12 par la session de l’outillage dès que la place Gemini est libre, quinze minutes au plus |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 

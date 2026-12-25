@@ -10000,3 +10000,20 @@ Points tranchés :
 téléphone, en anglais et en français. Campagne complète non jouée.
 
 **Intégration.** Le chapitre Découverte (O1.53), livré entre-temps, disait qu’un relevé d’équipement garde son niveau. La règle de l’image datée y remplace cette phrase, au lieu d’aller dans Vol. Après cette fusion : types, build et options réussis, essais unitaires 2 362, 3 423 et 9 768 réussis, sept fichiers d’intégration, 53 essais sur 53, aux deux horloges, `scan.spec.ts` et `codex-chapters.spec.ts` réussis. Le parcours joué n’a pas été rejoué sur l’arbre fusionné.
+- **Autres services gratuits, relevés le 26 décembre 2026.**
+  - GLM 5.3 par OpenRouter, servi par Decart : ses conditions interdisent
+    d'entraîner sur les contenus et permettent d'envoyer ce dont on a les droits
+    (§4.2). OpenRouter accepte la demande sans conservation. Trois essais, tous
+    refusés : service saturé. Seul candidat, à réessayer.
+  - Hy4.1 Flash et MiMo 2.6 Flash, dans OpenCode : refusés pour limite gratuite
+    en même temps que DeepSeek. La limite semble commune, donc sans capacité en plus.
+    Les conditions d'OpenCode permettent d'utiliser les contenus des comptes
+    gratuits, sa page des modèles annonce le contraire pour ces modèles et
+    DeepSeek : contradiction non levée.
+  - Gemma 4 avec la clé Gemini : 16 000 jetons par minute, trop peu pour une mission.
+  - Autres modèles gratuits d'OpenRouter (Intellect 4, Particle 1, Flint, Gemma) :
+    pas de garantie de non-conservation.
+  - Groq (8 000 jetons par minute), Cloudflare (environ 300 000 jetons lus par
+    jour), SambaNova (20 requêtes par jour, hors production) : trop petits.
+  - Cerebras : 5 $ d'essai valables 30 jours. Cohere : essai seulement. Mistral :
+    plus d'API gratuite. GitHub Models : fermé depuis le 30 juillet 2026.
