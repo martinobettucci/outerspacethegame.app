@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# @spec docs/BACKLOG.md#O6-51 | docs/BACKLOG.md#O6-52 | docs/AUTOMATION.md | docs/DAT.md §14.74
+# @spec docs/BACKLOG.md#O6-51 | docs/BACKLOG.md#O6-52 | docs/BACKLOG.md#O6-53 | docs/AUTOMATION.md | docs/DAT.md §14.74
 # Lance OpenCode confiné au dépôt local.
 # Usage : scripts/opencode-sandbox <dossier de mission> <modèle> <mission>
 #
@@ -19,7 +19,7 @@ case "$work" in
   *) fail "le dossier de mission doit être sous .tmp/claude/ du dépôt" ;;
 esac
 case "$2" in
-  opencode/deepseek-v4.1-flash-free | anthropic/claude-sonnet-5-6#medium | lelabs/qwen3.6:35b) ;;
+  opencode/deepseek-v4.1-flash-free | anthropic/claude-sonnet-5-6#medium | anthropic/claude-haiku-5-5 | lelabs/qwen3.6:35b) ;;
   *) fail "modèle non prévu par CLAUDE_PROJECT.md : $2" ;;
 esac
 command -v bwrap >/dev/null 2>&1 || fail "bwrap est nécessaire"

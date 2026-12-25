@@ -19,6 +19,7 @@ session `d6a714f1`. Dossiers : `.tmp/claude/<mission>-u/`.
 | `wf_80a44e2f-b4a` | owner-feedback-units | `unlock-look` (O1.60, O1.61), `french-names` (O1.52, O1.62), `refusals` (O1.51), `where-units` (O1.57) | arrêté 11:13, repris 25/12 13:55, après les deux autres |
 | `wf_15ffe2d5-c37` | ship-panel-sight-conquest | `ship-tabs` (O1.63), `trip-sight` (O1.64, O1.65), `conquest-proofs` (O4.20) | arrêté 11:13, repris 25/12 13:55 |
 | OpenCode, DeepSeek | `.tmp/claude/oc-docs2-u/MISSION.md` | seconde lecture de `docs-tech` (O6.50) ; les deux réécritures sont fusionnées dans `solo-main/repo4` | lancé 25/12 16:20 |
+| OpenCode, quatre modèles | `run.sh` du dossier temporaire de session | `bench-<modèle>-<tâche>` : O6.53, sept tâches corrigées par script | lancé 25/12 après-midi, une mission à la fois par modèle ; à relancer entièrement si coupé |
 
 ## Preuves du coordinateur
 

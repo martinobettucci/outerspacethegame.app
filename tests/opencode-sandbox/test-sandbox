@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# @spec docs/BACKLOG.md#O6-51 | docs/BACKLOG.md#O6-52 | docs/DAT.md §14.74
-# @verifies docs/BACKLOG.md#O6-51 | docs/BACKLOG.md#O6-52 | docs/DAT.md §14.74
+# @spec docs/BACKLOG.md#O6-51 | docs/BACKLOG.md#O6-52 | docs/BACKLOG.md#O6-53 | docs/DAT.md §14.74
+# @verifies docs/BACKLOG.md#O6-51 | docs/BACKLOG.md#O6-52 | docs/BACKLOG.md#O6-53 | docs/DAT.md §14.74
 # Confinement d'OpenCode, prouvé par un faux moteur. Aucun modèle n'est appelé.
 set -uo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"
@@ -45,7 +45,7 @@ check "environnement non transmis" "$(val variable)" absente
 "$root/scripts/opencode-sandbox" "$root/.tmp/claude" "$model" x 2>/dev/null; check "racine des missions" "$?" 2
 "$root/scripts/opencode-sandbox" "$work" autre/modele x 2>/dev/null; check "modèle non prévu" "$?" 2
 "$root/scripts/opencode-sandbox" "$work" lelabs/autre x 2>/dev/null; check "autre modèle du serveur privé" "$?" 2
-for other in 'anthropic/claude-sonnet-5-6#medium' 'lelabs/qwen3.6:35b'; do
+for other in 'anthropic/claude-sonnet-5-6#medium' 'anthropic/claude-haiku-5-5' 'lelabs/qwen3.6:35b'; do
   rm -f "$work/result"
   PATH="$bin:$PATH" "$root/scripts/opencode-sandbox" "$work" "$other" "une mission"
   check "modèle accepté : $other" "$(val args)" "run --standalone --auto -m $other une mission"
