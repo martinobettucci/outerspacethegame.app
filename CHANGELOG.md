@@ -2,6 +2,7 @@
 
 ## [Non publié]
 
+- **Langue des avis** — Les confirmations et les refus affichés changent de langue avec la passerelle sur tous les écrans, sans nouvel envoi ni nouveau délai. Les motifs d’attente du collecteur, du treuil Nox et du chantier d’habitat existent aussi en français, comme les confirmations de la diplomatie. Une perte de liaison pendant une recherche n’est plus annoncée comme un refus.
 - **Fret de véhicules** — Transportez une réserve d’un monde à l’autre. Dans l’entrepôt ou la coque d’un transporteur à quai, choisissez un véhicule par son numéro, vérifiez l’effet sur la soute, puis chargez-le. Un petit véhicule prend un conteneur, un moyen deux, un grand quatre. À l’arrivée, il rejoint une place privée de sa taille avec son état et ses équipements. En vol, il reste à l’arrêt. Si le transporteur est détruit, le chargement est perdu. Chaque refus indique quoi faire.
 - **Flotte et navigation** — La flotte privée affiche « Premier cargo » et « Ancre souveraine » en français. Les noms que vous donnez au chantier restent inchangés. Le devis de changement de cap indique l’aller, le retour et la limite dans la langue de la passerelle.
 - **Gouvernance** — La fiche distingue le vaisseau personnel à quai des gouverneurs titulaires et affiche les métiers dans la langue du joueur. Les commandes de diplomatie restent lisibles sur un écran compact.

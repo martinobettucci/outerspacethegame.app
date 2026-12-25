@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/DESIGN_SYSTEM_APP.md §5.1/14.43 | docs/MANUAL_PLAN.md §5 */
+/** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O6-42 | docs/OVERHAUL.md §O6.42 | docs/DESIGN_SYSTEM_APP.md §14.84 | docs/MANUAL_PLAN.md §10.65 */
 /** @spec docs/BACKLOG.md#O1-47 | docs/DESIGN_SYSTEM_APP.md §§14.51, 14.81 | docs/DAT.md §14.61 | docs/MANUAL_PLAN.md §10.62 */
 /** @spec docs/BACKLOG.md#O4-14 | docs/COMBAT.md §25 | docs/ANIMATION.md §12 | docs/DESIGN_SYSTEM_APP.md §14.74 | docs/MANUAL_PLAN.md §10.53 | docs/DAT.md §14.54 */
@@ -120,7 +121,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
       proposerName: string;
     }[]
   >([]);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<'forbidden' | 'generic' | null>(null);
   const [selectedCard, setSelectedCard] = useState<{
     building: BuildingKey;
     recipe: string | null;
@@ -267,7 +268,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
     } catch (err) {
       if (!shifts.current(read)) return;
       const e = err as ApiError;
-      setError(e.error === 'forbidden' ? t.errors.forbidden : t.errors.generic);
+      setError(e.error === 'forbidden' ? 'forbidden' : 'generic');
     }
   }, [planetId,report,shifts]);
 
@@ -373,7 +374,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
   if (error) {
     return (
       <div role="alert" className="scene-state scene-state--error">
-        {error}
+        {t.errors[error]}
       </div>
     );
   }

@@ -1,4 +1,6 @@
+/** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–8.1 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/DESIGN_SYSTEM.md §6–9 | docs/DESIGN_SYSTEM_APP.md §14.30/14.33 | docs/MANUAL_PLAN.md §10.11 */
+import { sentence, type Told } from '../i18n/notices';
 import { Switch } from '../components/Hardware';
 import { useEffect, useId, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
@@ -543,6 +545,8 @@ function RecordSelect(props: {
 
 /* ---------- Desk ---------- */
 
+type ConvoySpeech = Pick<Copy, 'added' | 'moved' | 'removed'>;
+
 /** Exposed for tests and restored drafts. Applications should normally mount ConvoyDesk. */
 export function ConvoyForm(props: ConvoyDeskProps & { initial: Draft }) {
   const { language, ship, busy, error, onReview, onCancel } = props;
@@ -552,7 +556,7 @@ export function ConvoyForm(props: ConvoyDeskProps & { initial: Draft }) {
   const [draft, setDraft] = useState<Draft>(props.initial);
   const [pick, setPick] = useState('');
   const [attempt, setAttempt] = useState(0);
-  const [notice, setNotice] = useState('');
+  const [notice, setNotice] = useState<Told<ConvoySpeech> | null>(null);
   const pendingFocus = useRef<string | null>(null);
 
   // Rows move, vanish and change buttons, so focus is placed once the new layout exists.
@@ -601,7 +605,7 @@ export function ConvoyForm(props: ConvoyDeskProps & { initial: Draft }) {
     const { id, name, x, y } = candidate;
     patch({ points: [...points, { id, name, x, y }] });
     setPick('');
-    setNotice(copy.added(name, points.length + 1));
+    setNotice({ key: 'added', args: [name, points.length + 1] });
     const canContinue = points.length + 1 < MAX_POINTS && available.length > 1;
     pendingFocus.current = at(canContinue ? 'add' : 'points');
   };
@@ -611,7 +615,7 @@ export function ConvoyForm(props: ConvoyDeskProps & { initial: Draft }) {
     const point = points[index];
     if (!point || target < 0 || target >= points.length) return;
     patch({ points: moveItem(points, index, target) });
-    setNotice(copy.moved(point.name, target + 1, points.length));
+    setNotice({ key: 'moved', args: [point.name, target + 1, points.length] });
     pendingFocus.current = at(`${step < 0 ? 'up' : 'down'}-${target}`);
   };
 
@@ -619,7 +623,7 @@ export function ConvoyForm(props: ConvoyDeskProps & { initial: Draft }) {
     const point = points[index];
     if (!point) return;
     patch({ points: points.filter((_, position) => position !== index) });
-    setNotice(copy.removed(point.name));
+    setNotice({ key: 'removed', args: [point.name] });
     pendingFocus.current = at(
       points.length > 1 ? `remove-${Math.min(index, points.length - 2)}` : 'points',
     );
@@ -971,7 +975,7 @@ export function ConvoyForm(props: ConvoyDeskProps & { initial: Draft }) {
             </button>
           </div>
           <p role="status" className="cd-hidden">
-            {notice}
+            {notice && sentence<ConvoySpeech>(copy, notice)}
           </p>
         </footer>
       </form>

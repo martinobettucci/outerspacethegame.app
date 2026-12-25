@@ -1,7 +1,9 @@
+/** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
 /** @spec docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
 /** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
+import { problemText } from '../i18n/problems';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { call, type Me } from '../api';
 import { PackAttempts, type PackOrder } from './packAttempts';
@@ -230,6 +232,23 @@ export function register(
     };
   });
 }
+type CustodyProblem = 'reading' | 'world' | 'uncertain' | { error: unknown };
+function describeProblem(problem: CustodyProblem, lang: Lang): string {
+  const fr = lang === 'fr';
+  if (typeof problem === 'object') return problemText(problem.error, lang, true);
+  switch (problem) {
+    case 'world':
+      return fr
+        ? 'Ce monde est indisponible. Choisissez un autre dépôt.'
+        : 'This world is unavailable. Choose another storage world.';
+    case 'uncertain':
+      return fr
+        ? 'Ordre incertain. Vérifiez le reçu avant de recommencer.'
+        : 'Order unconfirmed. Check the receipt before retrying.';
+    case 'reading':
+      return fr ? 'Relevé indisponible. Actualisez le registre.' : 'Reading unavailable. Refresh the registry.';
+  }
+}
 export function useCustody(
   me: Me,
   host: string,
@@ -245,29 +264,21 @@ export function useCustody(
     offset: number;
   }>();
   const [busy, wait] = useState(false);
-  const [error, warn] = useState('');
+  const [problem, warn] = useState<CustodyProblem | null>(null);
   const [local, tick] = useState(Date.now);
   const owner = me.player.id;
-  const fr = lang === 'fr';
   const current = state?.owner === owner && state.host === host ? state : undefined;
   const serialNo = useRef(0),
     locked = useRef(false);
   const [orders] = useState(() => new PackAttempts(() => crypto.randomUUID()));
   const [fault, retry] = useState(false);
   const last = useRef('');
-  const reason = fr
-    ? 'Relevé indisponible. Actualisez le registre.'
-    : 'Reading unavailable. Refresh the registry.';
   const read = useCallback(
     async (manual = false) => {
       const seq = ++serialNo.current;
       if (!host) {
         retry(true);
-        warn(
-          fr
-            ? 'Ce monde est indisponible. Choisissez un autre dépôt.'
-            : 'This world is unavailable. Choose another storage world.',
-        );
+        warn('world');
         return;
       }
       try {
@@ -278,24 +289,24 @@ export function useCustody(
             : call<Archive>('GET', path + '/history?page=' + page + '&limit=24', undefined, owner),
         ]);
         if (seq !== serialNo.current) return;
-        if (stock.id !== host) throw Error(reason);
+        if (stock.id !== host) throw Error('Another world answered');
         const at = Date.now();
         const offset = stock.now - at;
         tick(at);
         set({ owner, host, stock, archive, offset });
         retry(false);
-        if (manual) warn('');
+        if (manual) warn(null);
       } catch {
         if (seq === serialNo.current) {
           retry(true);
-          warn(reason);
+          warn('reading');
         }
       }
     },
-    [host, page, owner, reason, fr],
+    [host, page, owner],
   );
   useEffect(() => {
-    warn('');
+    warn(null);
     let pending = false;
     const pull = async () => {
       if (pending || locked.current || document.hidden) return;
@@ -353,7 +364,7 @@ export function useCustody(
     locked.current = true;
     ++serialNo.current;
     wait(true);
-    warn('');
+    warn(null);
     let attempt: PackOrder | undefined;
     try {
       if (t.action === 'pack') {
@@ -362,13 +373,13 @@ export function useCustody(
           subjectId: t.id,
           hostId: good.kind === 'npc' ? owner : host,
         });
-        if (!send.ok || send.disposition === 'duplicate') throw Error(reason);
+        if (!send.ok || send.disposition === 'duplicate') throw Error('Order already in progress or receipt missing');
         attempt = send.order;
         await call('POST', path + '/pack', { ...attempt.target, requestId: attempt.requestId }, owner);
         orders.finish(attempt);
       } else {
         const r = good.receipt;
-        if (!r || !t.recipientId || r.phase !== 'sealed') throw Error(reason);
+        if (!r || !t.recipientId || r.phase !== 'sealed') throw Error('Order already in progress or receipt missing');
         await call(
           'POST',
           path + '/release',
@@ -380,13 +391,7 @@ export function useCustody(
       const known =
         typeof e === 'object' && !!e && 'status' in e && typeof e.status === 'number' && e.status < 500;
       if (attempt) orders.fail(attempt, !known);
-      warn(
-        known && 'message' in e && typeof e.message === 'string'
-          ? e.message
-          : fr
-            ? 'Ordre incertain. Vérifiez le reçu avant de recommencer.'
-            : 'Order unconfirmed. Check the receipt before retrying.',
-      );
+      warn(known ? { error: e } : 'uncertain');
     } finally {
       await read();
       locked.current = false;
@@ -396,7 +401,7 @@ export function useCustody(
   return {
     stock: current?.stock,
     archive: current?.archive?.page === page ? current.archive : undefined,
-    error,
+    error: problem && describeProblem(problem, lang),
     busy,
     fault,
     now,

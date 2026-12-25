@@ -1,6 +1,9 @@
+/** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §2–4/§9 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §1–§6 | docs/DESIGN_GUIDE.md §4/§6/§15 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6 | docs/MANUAL_PLAN.md §5. */
+import { tellCouncil } from './councilNotice.js';
+import { askCouncil } from './councilDecision.js';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { diplomacyLabels } from '../i18n/diplomacyLabels';
 import { useState, type FormEvent } from 'react';
@@ -44,7 +47,7 @@ function NewCharter({ seats, onCreate }: { seats: Seat[]; onCreate: (id: string)
     event.preventDefault();
     if (!seat || !valid) return;
     const result = await issue({ kind: 'found', seatId: seat.id, charter: { name, tag, crest, charter } },
-      'Charter drafted. Invite your founding members.');
+      tellCouncil('charterDrafted'));
     if (result?.id) onCreate(result.id);
   }
   return (
@@ -129,18 +132,15 @@ function Founding({ group, seat }: { group: FactionDossier; seat?: Seat }) {
         <div className="dip-actions">
           <button type="button" className="dip-button" data-tone="gold" disabled={busy || !!reason}
             onClick={() => void issue({ kind: 'faction', id: group.id, action: 'ratify' },
-              `${group.name} is founded. Your faction channel is open.`, {
-                title: 'Ratify this charter?',
-                detail: `Spend ${CHARTER_CELLS} T of fuel cells at ${group.seatName} and unite ${signed} founders. Your banner becomes permanent. You remain its owner and cannot resign.`,
-                type: group.name, accept: 'Ratify charter',
+              tellCouncil('factionFounded', group.name), {
+                ask: askCouncil('ratify', group.seatName, signed), type: group.name,
               })}>
             <BadgeCheck size={16} aria-hidden /> {legends.ratifyCharter}
           </button>
           <button type="button" className="dip-button" data-tone="danger" disabled={busy}
             onClick={() => void issue({ kind: 'faction', id: group.id, action: 'cancel' },
-              'Draft cancelled. The founding seats are free.', {
-                title: 'Cancel the founding draft?', detail: 'All signatures and invitations for this draft will be erased.',
-                accept: 'Cancel draft', type: group.name, danger: true,
+              tellCouncil('draftCancelled'), {
+                ask: askCouncil('cancelDraft'), type: group.name, danger: true,
               })}>{legends.cancelDraft}</button>
         </div>
       </> : <p>{legends.yourSignatureCountsTowardThe}</p>}
@@ -159,16 +159,14 @@ function Invitation({ group, blocked }: { group: FactionDossier; blocked: boolea
       <div className="dip-actions">
         <button type="button" className="dip-button" data-tone="gold" disabled={busy || blocked}
           onClick={() => void issue({ kind: 'faction', id: group.id, action: 'accept', phase: group.mintedAt ? 'active':'draft' },
-            group.mintedAt ? 'You joined the faction.' : 'Founding signature recorded.', {
-              title: group.mintedAt ? 'Join this faction?' : 'Sign the charter?',
-              detail: `Your worlds will display the ${group.tag} insignia once you are a member. Faction peers count as allies unless blocked or at war.`,
-              accept: group.mintedAt ? 'Join faction' : 'Sign charter',
+            tellCouncil(group.mintedAt ? 'factionJoined' : 'charterSigned'), {
+              ask: askCouncil(group.mintedAt ? 'joinFaction' : 'signCharter', group.tag),
             })}>
           <BadgeCheck size={16} aria-hidden /> {group.mintedAt ? legends.joinFaction : legends.signCharter}
         </button>
         <button type="button" className="dip-button" disabled={busy}
           onClick={() => void issue({ kind: 'faction', id: group.id, action: 'decline' },
-            'Invitation declined.')}>{legends.decline}</button>
+            tellCouncil('invitationDeclined'))}>{legends.decline}</button>
       </div>
     </section>
   );
@@ -184,7 +182,7 @@ function Dossier({ group, data }: { group: FactionDossier; data: Assembly }) {
   const blocked = data.factions.some((f) => f.role === 'owner' || f.role === 'member' || f.role === 'moderator');
   async function apply(e: FormEvent) {
     e.preventDefault();
-    if (await issue({ kind: 'charter', id: group.id, text: copy }, 'Public charter updated.')) setEditing(false);
+    if (await issue({ kind: 'charter', id: group.id, text: copy }, tellCouncil('charterUpdated'))) setEditing(false);
   }
 
   return (
@@ -231,13 +229,8 @@ function Dossier({ group, data }: { group: FactionDossier; data: Assembly }) {
             <div className="dip-actions">
               <button type="button" className="dip-button" data-tone="danger" disabled={busy}
                 onClick={() => void issue({ kind: 'faction', id: group.id, action: 'leave', phase: group.mintedAt ? 'active':'draft' },
-                  group.mintedAt ? 'You left the faction.' : 'Signature withdrawn.', {
-                    title: group.mintedAt ? 'Leave the faction?' : 'Withdraw your signature?',
-                    detail: group.mintedAt
-                      ? `You will lose access to the channel and faction privileges immediately. The retired banner remains for ${BANNER_GRACE_HOURS} hours. Allied garrisons can be impounded.`
-                      : 'Your consent will no longer count toward the quorum. Rejoining needs a new invitation.',
-                    type: group.name, danger: true,
-                    accept: group.mintedAt ? 'Leave faction' : 'Withdraw signature',
+                  tellCouncil(group.mintedAt ? 'factionLeft' : 'signatureWithdrawn'), {
+                    ask: askCouncil(group.mintedAt ? 'leaveFaction' : 'withdrawSignature'), type: group.name, danger: true,
                   })}>{group.mintedAt ? legends.leaveFaction : legends.withdrawSignature}</button>
             </div>
           )}

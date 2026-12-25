@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM_APP.md §8/§14.79 | docs/MANUAL_PLAN.md §5/§10.59 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §3/§5/§9–10 | docs/COMBAT.md §9 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §5/§6 */
@@ -33,7 +34,7 @@ export function ExchangeDialog({
   const action = overlay.decision;
   const heading = useId();
   const [signature, setSignature] = useState('');
-  const [error, setError] = useState('');
+  const [error, setError] = useState<{ reason: unknown } | null>(null);
   const [pending, setPending] = useState(false);
   const submitting = useRef(false);
   const canGoBack = !!action && !!overlay.body;
@@ -42,7 +43,7 @@ export function ExchangeDialog({
     if (pending) return;
     if (canGoBack) {
       setSignature('');
-      setError('');
+      setError(null);
       back();
     } else close();
   };
@@ -63,14 +64,14 @@ export function ExchangeDialog({
     if (!action || submitting.current || !valid) return;
     submitting.current = true;
     setPending(true);
-    setError('');
+    setError(null);
     try {
       await action.execute();
       complete(action);
     } catch (reason) {
       submitting.current = false;
       setPending(false);
-      setError(exchangeError(reason));
+      setError({ reason });
     }
   };
 
@@ -142,7 +143,7 @@ export function ExchangeDialog({
           )}
           {error && (
             <p className="ex-error" role="alert">
-              {error}
+              {exchangeError(error.reason)}
             </p>
           )}
           <div className="ex-submit">

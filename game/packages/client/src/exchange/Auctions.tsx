@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1–§6 | docs/DESIGN_GUIDE.md §6, §11, §18 | docs/DESIGN_SYSTEM.md §6–§9 | docs/DESIGN_SYSTEM_APP.md §5, §5.1, §7–§9, §14 | docs/MANUAL_PLAN.md §5–§6 */
@@ -53,7 +54,7 @@ function ListingForm({ lot }: { lot: ExchangeAsset }) {
     const worldName = lot.kind === 'planet' ? lot.name : undefined;
     review({
       title: t.reviewSale, rows, dangerous: !!worldName, worldName, confirm: t.list,
-      note: <>{custody(messages, lot)} {t.bondHelp} {t.proposalProtection}</>, done: t.listed, after: () => sales('live'),
+      note: <>{custody(messages, lot)} {t.bondHelp} {t.proposalProtection}</>, done: 'listed', after: () => sales('live'),
       execute: () => post('list', {
         bodyId: port.id, marketId: slot.marketId, slotIndex: slot.slotIndex, assetId: lot.id, kind: lot.kind,
         resource, reserveT, bond: lot.bond, hours: timed ? hours : undefined, confirmedName: worldName,
@@ -160,7 +161,7 @@ function Buyer({ sale }: { sale: ExchangeListing }) {
     review({
       title: endsAt ? t.reviewBid : t.reviewPurchase, rows: receipt, transfer: !endsAt,
       note: endsAt ? <>{help} {t.sealedHelp} {t.bidProtection}</> : help,
-      confirm: endsAt ? held ? t.raise : t.bid : t.buyNow, done: endsAt ? t.signed : t.bought,
+      confirm: endsAt ? held ? t.raise : t.bid : t.buyNow, done: endsAt ? 'signed' : 'bought',
       after: () => !endsAt && lot.kind === 'item' ? claims('collect') : sales('history'),
       execute: () => post('purchase', {
         listingId: sale.id, shipId: ship?.id, amountT, action: endsAt ? 'bid' : 'buy',
@@ -190,7 +191,7 @@ function SaleActions({ sale, history }: { sale: ExchangeListing; history: boolea
     {sale.canCancel && (!endsAt || Date.parse(endsAt) > nowMs) ? <button type="button" className="ex-action ex-critical"
       onClick={() => review({
         title: t.withdraw, rows: [[t.port, sale.port], [t.asset, lotName(messages, lot)]], dangerous: true,
-        confirm: t.withdraw, note: t.withdrawInfo, done: t.returned,
+        confirm: t.withdraw, note: t.withdrawInfo, done: 'returned',
         execute: () => post('withdraw', { listingId: sale.id }),
       })}>{t.withdraw}</button> : <small>{t.committed}</small>}
   </>;

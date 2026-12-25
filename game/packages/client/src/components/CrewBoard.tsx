@@ -1,8 +1,10 @@
+/** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.4 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–9 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
+import { readCrew, tellCrew, type CrewNotice } from './crewNotice';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { fleetLabels } from '../i18n/fleetLabels';
 import { useEffect, useState } from 'react';
@@ -60,22 +62,24 @@ function Identity({ person }: { person: Person }) {
 
 type Team = { ship: ShipView; fleet: ShipView[]; refresh: () => void };
 function Roster({ship, fleet, refresh, close}: Team & {close: () => void}) {
-  const legends = fleetLabels[usePanelLanguage()];
+  const lang = usePanelLanguage();
+  const legends = fleetLabels[lang];
   const {me,setView} = useAppState();
   const [roster,setRoster] = useState<Person[] | null>(null);
   const [pick,setPick] = useState('');
   const [escortId,setEscort] = useState('');
   const [updating,setUpdating] = useState(false);
   const [attempt,setAttempt] = useState(0);
-  const [error,setError] = useState('');
-  const [message,setMessage] = useState('');
+  const [error,setError] = useState<CrewNotice | null>(null);
+  const [message,setMessage] = useState<CrewNotice | null>(null);
+  const answer = error ?? message;
   const focus = useDialogFocus(close);
   useEffect(()=>{
     let active=true;
     void api.npcs().then(({npcs})=>{
       if (active) setRoster(npcs);
     }).catch(()=>{
-      if (active) setError('No roster signal. Reconnect to check who is available.');
+      if (active) setError(tellCrew('offline'));
     });
     return ()=>{active=false};
   },[attempt,ship.crewCount]);
@@ -96,23 +100,24 @@ function Roster({ship, fleet, refresh, close}: Team & {close: () => void}) {
   const full=occupied>=complement;
   const risk=settlerTripRisk(aboard.map(riskRoll));
   const prospective=selected?settlerTripRisk([...aboard,selected].map(riskRoll)):risk;
-  const blocked=ship.anchoredProbeId || ship.transfer ? 'Disconnect the fuel line first.' :
-    ship.installingItem || ship.morphingShield ? 'Wait for the refit to finish.' :
-    ship.followShipId && !aboardCarrier ? 'Wait for the carrier to stop and resume service.' :
+  const blockage: CrewNotice | null=ship.anchoredProbeId || ship.transfer ? tellCrew('fuelLine') :
+    ship.installingItem || ship.morphingShield ? tellCrew('refit') :
+    ship.followShipId && !aboardCarrier ? tellCrew('carrierMoving') :
     host && (host.transfer || host.anchoredProbeId || host.installingItem || host.morphingShield ||
-      host.claimingTargetId || host.harvestingStarId) ? 'Carrier busy. Finish the current operation before assigning crew.' :
-    ship.status==='transit' ? 'Wait for arrival to send relief.' :
-    ship.status==='colonizing' ? 'The settlement team is already at work.' :
-    ship.claimingTargetId || ship.harvestingStarId ? 'End the current operation before sending relief.' :
-    !port && !escort ? 'Dock or bring a crewed ship within '+CLAIM_RADIUS_PC+' pc. Both must be stationary and independent.' : '';
+      host.claimingTargetId || host.harvestingStarId) ? tellCrew('carrierBusy') :
+    ship.status==='transit' ? tellCrew('inFlight') :
+    ship.status==='colonizing' ? tellCrew('settling') :
+    ship.claimingTargetId || ship.harvestingStarId ? tellCrew('working') :
+    !port && !escort ? tellCrew('tooFar',CLAIM_RADIUS_PC) : null;
+  const blocked=blockage && readCrew(lang,blockage);
 
   async function assign() {
     if (!selected || full || blocked || updating) return;
     setUpdating(true);
-    setError(''); setMessage('');
+    setError(null); setMessage(null);
     try {
       await api.assignCrew(ship.id,selected.id,escort?.ship.id);
-      setMessage(displayKey(selected.role)+' #'+tag(selected.id)+' is aboard '+ship.name+'.');
+      setMessage(tellCrew('aboard',selected.role,tag(selected.id),ship.name));
       setRoster(people=>people?.map(p=>p.id===selected.id
         ? {...p,boundHostType:'ship',boundHostId:ship.id} : p)??null);
       setPick('');
@@ -120,7 +125,7 @@ function Roster({ship, fleet, refresh, close}: Team & {close: () => void}) {
       refresh();
       focus.current?.querySelector('button')?.focus();
     } catch (e) {
-      setError((e as Error).message || 'Unable to transfer crew.');
+      setError(tellCrew('refused',e));
       refresh();
     } finally {setUpdating(false)}
   }
@@ -167,7 +172,7 @@ function Roster({ship, fleet, refresh, close}: Team & {close: () => void}) {
           {roster && free.length>0 && <div className="crew-list">
             {free.map(person=><button type="button" key={person.id} aria-pressed={pick===person.id}
               className="crew-ticket" disabled={updating || !!blocked || full} onClick={()=>{
-                setPick(person.id);setError('');setMessage('');
+                setPick(person.id);setError(null);setMessage(null);
               }}>
               <Identity person={person}/><ChevronRight size={17}/>
             </button>)}
@@ -180,8 +185,8 @@ function Roster({ship, fleet, refresh, close}: Team & {close: () => void}) {
           </p>}
         </section>
       </div>
-      {(error || message) && <div className="crew-response" role={error?'alert':'status'}>{error||message}
-        {error && <button type="button" onClick={()=>{setError('');setAttempt(x=>x+1);refresh()}}>{legends.reconnect}</button>}
+      {answer && <div className="crew-response" role={error?'alert':'status'}>{readCrew(lang,answer)}
+        {error && <button type="button" onClick={()=>{setError(null);setAttempt(x=>x+1);refresh()}}>{legends.reconnect}</button>}
       </div>}
       <footer>
         <button type="button" disabled={updating} onClick={()=>{

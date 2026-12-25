@@ -1,8 +1,10 @@
+/** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O2-36 | docs/FLIGHT.md §28 | docs/ANIMATION.md §15 | docs/DESIGN_SYSTEM_APP.md §14.78 | docs/MANUAL_PLAN.md §10.58 | docs/DAT.md §14.59 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.5 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O2 | docs/DESIGN_SYSTEM_APP.md §14.8 | docs/DESIGN_GUIDE.md §3.2-v2/§3.4 | docs/GAME_BOOK.md §9/§10 | docs/MANUAL_PLAN.md §4 */
 /** @spec docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.3–§14.5 | docs/OVERHAUL.md §O1 | docs/ASSET_PIPELINE.md §10 | docs/MANUAL_PLAN.md §10 */
+import { tellChart, type ChartNotice } from '../scenes/chartNotice';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { diplomacyLabels } from '../i18n/diplomacyLabels';
 import { GateScope } from '../components/GateScope';
@@ -22,7 +24,7 @@ interface Props {
   fleet: ShipView[];
   gates: StargateView[];
   bodies: GalaxyBody[];
-  onNotice: (message: string) => void;
+  onNotice: (message: ChartNotice) => void;
   onPassed: (from: string, to: string) => void;
 }
 
@@ -58,11 +60,10 @@ export function GatePassage({ ship, fleet, gates, bodies, onNotice, onPassed }: 
     setPending(gate.id);
     try {
       await api.traverse(ship.id, gate.id);
-      onNotice(t.galaxy.traversed);
+      onNotice(tellChart('line', 'traversed'));
       onPassed(from, from === gate.aBodyId ? gate.bBodyId : gate.aBodyId);
     } catch (error) {
-      const problem = error as ApiError;
-      onNotice(`${t.galaxy.traverseRefused} — ${problem.message ?? problem.error ?? t.errors.generic}`);
+      onNotice(tellChart('refused', 'traverseRefused', error));
     } finally {
       setPending(null);
     }

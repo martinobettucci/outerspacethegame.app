@@ -1,6 +1,9 @@
+/** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §1–§6 | docs/DESIGN_GUIDE.md §4/§6/§15 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6 | docs/MANUAL_PLAN.md §5. */
+import { tellCouncil } from './councilNotice.js';
+import { askCouncil } from './councilDecision.js';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { diplomacyLabels } from '../i18n/diplomacyLabels';
 import { useState, type FormEvent } from 'react';
@@ -44,7 +47,7 @@ function PortEditor({ port, bodyId }: { port: Port; bodyId: string }) {
     if (valid && changed) void issue({
       kind: 'access', bodyId, order: { kind: 'port', id: port.id, mode,
         selfReserved: own, allyReserved: allies, dwellHours: Number(stay) },
-    }, 'Landing policy saved. Existing stays keep their deadlines.');
+    }, tellCouncil('portSaved'));
   }
   return (
     <form className="dip-stack dip-block" onSubmit={submit}>
@@ -113,7 +116,7 @@ function WarehouseEditor({ room, bodyId, parking }: { room: Storage; bodyId: str
       <button type="button" className="dip-button" aria-pressed={room.accepts} disabled={busy}
         onClick={() => void issue({ kind: 'access', bodyId,
           order: { kind: 'warehouse', id: room.id, accepts: !room.accepts } },
-          room.accepts ? 'Warehouse closed to new guests.' : 'Warehouse opted in to guest parking.')}>
+          tellCouncil(room.accepts ? 'warehouseClosed' : 'warehouseOpen'))}>
         {room.accepts ? legends.stopAccepting : legends.acceptGuests}
       </button>
     </div>
@@ -132,10 +135,8 @@ function PolicyEditor({ world }: { world: AccessDossier }) {
     if (!changed) return;
     void issue({ kind: 'access', bodyId: world.id,
       order: { kind: 'facilities', settings: { parking, garrison, repairs: repair } } },
-      'Guest services updated.', world.garrison && !garrison ? {
-        title: 'Suspend allied deployments?',
-        detail: 'Existing allied field units will be impounded and stop taking orders. Reserve space is still required.',
-        accept: 'Suspend deployments', danger: true,
+      tellCouncil('servicesSaved'), world.garrison && !garrison ? {
+        ask: askCouncil('suspendGarrison'), danger: true,
       } : undefined);
   }
   return (
@@ -211,12 +212,8 @@ function GateEditor({ gate, bodyId }: { gate: Gate; bodyId: string }) {
     if (changed && !full) void issue({
       kind: 'access', bodyId, order: { kind: 'gate', id: gate.id, private: privateRoute,
         allowed: privateRoute ? selected : [] },
-    }, 'Route permissions saved.', {
-      title: privateRoute ? 'Make this route private?' : 'Open the route?',
-      detail: privateRoute
-        ? `Access will be limited to both endpoint owners and ${selected.length} named contacts. Existing tolls still apply.`
-        : 'Private passes will be released. Eligible travellers may cross if they can pay the toll.',
-      accept: 'Save route',
+    }, tellCouncil('routeSaved'), {
+      ask: privateRoute ? askCouncil('closeRoute', selected.length) : askCouncil('openRoute'),
     });
   }
   return (

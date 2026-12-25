@@ -1,5 +1,8 @@
+/** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
+import { readProject, tellProject, type ProjectNotice } from './projectNotice';
+import { cabinIssue } from './projects';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { industryLabels } from '../i18n/industryLabels';
 import { useState, useEffect, useRef } from 'react';
@@ -47,7 +50,8 @@ type Props = {
 };
 
 export function OrbitalNavigator({ world, yard, scale, close, complete }: Props) {
-  const legends = industryLabels[usePanelLanguage()];
+  const lang = usePanelLanguage();
+  const legends = industryLabels[lang];
   const desk = world.orbital!;
   const deploy = !!yard;
   const live = deploy ? null : desk.course;
@@ -60,7 +64,7 @@ export function OrbitalNavigator({ world, yard, scale, close, complete }: Props)
     [y, setY] = useState(String(initial.y));
   const [name, title] = useState('');
   const [catalogue, survey] = useState<GalaxyBody[]>([]);
-  const [error, warn] = useState('');
+  const [error, warn] = useState<ProjectNotice | null>(null);
   const [busy, lock] = useState(false);
   const [review, check] = useState<Review | null>(null);
   const [receipt, stamp] = useState(false);
@@ -92,7 +96,7 @@ export function OrbitalNavigator({ world, yard, scale, close, complete }: Props)
       if (live.dueAt !== issued?.dueAt) {
         hold(live);
         check(null);
-        warn('');
+        warn(null);
         stamp(false);
       }
     } else if (!deploy && issued && now >= Date.parse(issued.dueAt)) stamp(true);
@@ -112,7 +116,7 @@ export function OrbitalNavigator({ world, yard, scale, close, complete }: Props)
     const next = tip(from, angle, distance);
     setX(String(next.x));
     setY(String(next.y));
-    warn('');
+    warn(null);
   }
   const q = driftQuote(from, dest);
   const cells = world.stock.fuel_cells?.amount ?? 0;
@@ -128,38 +132,40 @@ export function OrbitalNavigator({ world, yard, scale, close, complete }: Props)
     (crew.children !== cabins.residents.children ||
       crew.actives !== cabins.residents.actives ||
       crew.seniors !== cabins.residents.seniors);
-  const reason = trip
-    ? ''
+  const obstacle: ProjectNotice | null = trip
+    ? null
     : stale
-      ? 'This world has moved. Reopen navigation from its new position.'
+      ? tellProject('moved')
       : !ok || !(deploy ? validDeployment(from, dest) : q)
-        ? 'Select a position ' + min + '–' + max + ' pc away, inside the galaxy.'
+        ? tellProject('position', min, max)
         : blocked
-          ? 'Another known body is too close. Leave ' + HABITAT.clearancePc + ' pc of clearance.'
+          ? tellProject('crowded', HABITAT.clearancePc)
           : deploy
             ? !hull.id ||
               !hull.readyAt ||
               Date.parse(hull.readyAt) > Date.now() ||
               !world.buildings.some((b) => b.id === yard && b.status === 'active') ||
               (deploying && deploying.id !== hull.id)
-              ? 'The original hull or its yard is unavailable.'
+              ? tellProject('yard')
               : !world.tech.maskAllowed.includes('artificial_planet_yard')
-                ? 'An Industrialist council must authorize departure.'
-                : cabins.issue ||
-                  (manifestChanged
-                    ? 'The population has changed. Review the passenger list again.'
+                ? tellProject('council')
+                : cabins.issue
+                  ? null
+                  : manifestChanged
+                    ? tellProject('passengers')
                     : !name.trim() || /[\p{Cc}\p{Cf}]/u.test(name)
-                      ? 'Name the new world to continue.'
-                      : '')
+                      ? tellProject('unnamed')
+                      : null
             : cells < expected
-              ? 'Short by ' + format(expected - cells) + ' T of fuel cells. Deliver them before leaving.'
-              : '';
+              ? tellProject('fuel', expected - cells)
+              : null;
+  const reason = obstacle ? readProject(lang, obstacle) : (deploy && !trip && cabins.issue && cabinIssue(world, lang)) || '';
   const using = !!live || !!issued || receipt;
   function back() {
     if (busy) return;
     if (review && !using) {
       check(null);
-      warn('');
+      warn(null);
       requestAnimationFrame(() => frame.current?.focus());
     } else close();
   }
@@ -191,7 +197,7 @@ export function OrbitalNavigator({ world, yard, scale, close, complete }: Props)
     if (!canSubmit.current || !review || reason || using || busy) return;
     canSubmit.current = false;
     lock(true);
-    warn('');
+    warn(null);
     try {
       if (review.kind === 'deploy') {
         const result = await api.orbitalLaunch(world.id, review.order);
@@ -204,7 +210,7 @@ export function OrbitalNavigator({ world, yard, scale, close, complete }: Props)
       }
     } catch (e) {
       canSubmit.current = true;
-      warn((e as Error).message || 'Transmission failed. Check this world before sending another order.');
+      warn(tellProject('refused', e));
     } finally {
       lock(false);
     }
@@ -302,7 +308,7 @@ export function OrbitalNavigator({ world, yard, scale, close, complete }: Props)
                   disabled={locked}
                   onChange={(e) => {
                     setX(e.currentTarget.value);
-                    warn('');
+                    warn(null);
                   }}
                 />
               </label>
@@ -315,7 +321,7 @@ export function OrbitalNavigator({ world, yard, scale, close, complete }: Props)
                   disabled={locked}
                   onChange={(e) => {
                     setY(e.currentTarget.value);
-                    warn('');
+                    warn(null);
                   }}
                 />
               </label>
@@ -336,7 +342,7 @@ export function OrbitalNavigator({ world, yard, scale, close, complete }: Props)
                     value={name}
                     onChange={(e) => {
                       title(e.currentTarget.value);
-                      warn('');
+                      warn(null);
                     }}
                     maxLength={32}
                     placeholder={legends.newColony}
@@ -427,7 +433,7 @@ export function OrbitalNavigator({ world, yard, scale, close, complete }: Props)
               ? legends.residentsAndSuppliesLeaveThis
               : legends.dockedShipsTravelWithThe}
           </span>
-          {!using && (error || reason) && <span role="alert">{error || reason}</span>}
+          {!using && (error || reason) && <span role="alert">{error ? readProject(lang, error) : reason}</span>}
         </div>
         <footer>
           <button disabled={busy} className="project-btn" onClick={back}>

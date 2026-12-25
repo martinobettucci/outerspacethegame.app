@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §1–§6 | docs/DESIGN_GUIDE.md §4/§6/§15 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6 | docs/MANUAL_PLAN.md §5. */
 import { useLanguage as usePanelLanguage } from '../i18n/session';
@@ -55,8 +56,8 @@ export function Conversation({ id, type, title, subtitle, controls }: Props) {
     event.preventDefault();
     if (busy || !draft.trim() || !data) return;
     const result = type === 'channel'
-      ? await run(() => api.postMessage(id, draft), '')
-      : await issue({ kind: 'speak', id, body: draft }, '');
+      ? await run(() => api.postMessage(id, draft), null)
+      : await issue({ kind: 'speak', id, body: draft }, null);
     if (result) {
       // A late response must not erase text typed after clicking Send.
       if (drafts.get(path) === draft) update('');

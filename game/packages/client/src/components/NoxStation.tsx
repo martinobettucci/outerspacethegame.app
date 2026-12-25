@@ -1,6 +1,8 @@
+/** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O2-22 | docs/FLIGHT.md §19.1 | docs/GAME_BOOK.md §8/22/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/ANIMATION.md §5.2 | docs/DESIGN_SYSTEM_APP.md §14.37 | docs/MANUAL_PLAN.md §10.16 */
+import { readChart, tellChart, winchMass, type ChartNotice } from '../scenes/chartNotice';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { colonyLabels } from '../i18n/colonyLabels';
 import { returnGauge, MANOEUVRE_HOURS } from './returnGauge';
@@ -15,7 +17,7 @@ import {
   totalFuelUnits,
   winchProgress,
 } from '@atg/shared';
-import { api, type ApiError, type ShipView } from '../api';
+import { api, type ShipView } from '../api';
 import { remainingPair, useTimeBasis } from '../hooks/durations';
 import { useGameClock } from '../hooks/useGameClock';
 import { paintAssay } from '../scenes/three/assay';
@@ -27,9 +29,10 @@ interface Props {
   ship: ShipView;
   bodies: import('../api').GalaxyBody[];
   refresh: () => Promise<void>;
-  notice: (message: string) => void;
+  notice: (message: ChartNotice) => void;
 }
-export function winchOptions(s: ShipView) {
+/** A winch that must wait gives the key of its reason. */
+export function winchOptions(s: ShipView): { kg: number; blocked: ChartNotice | null; rate: number } {
   const room = roomForNox({
     containers: s.containers,
     cargo: s.cargo,
@@ -39,26 +42,23 @@ export function winchOptions(s: ShipView) {
   const kg = Math.floor(room * 1000 + 1e-6);
   const blocked =
     !s.noxSource || s.status !== 'hovering' || s.followShipId
-      ? 'Hover independently above a poison planet.'
+      ? tellChart('winchHover')
       : !s.harvestRig
-        ? 'Fit a harvest rig at the workshop before leaving port.'
+        ? tellChart('winchRig')
         : s.morphingShield || s.claimingTargetId || s.transfer || s.anchoredProbeId || s.harvestingStarId
-          ? 'Finish the other operation before lowering the winch.'
+          ? tellChart('winchBusy')
           : totalFuelUnits(s.fuel) <= 0
-            ? 'Refuel before lowering the winch.'
+            ? tellChart('winchFuel')
             : kg < 1
-              ? 'No room for Nox. Unload the hold at a friendly port.'
-              : '';
+              ? tellChart('winchFull')
+              : null;
   return { kg, blocked, rate: noxWearPerDay(s.hull.maxHp, s.shields.radio) };
 }
-function mass(t: number) {
-  return t > 0 && t < 0.001 ? '<1 kg' : Math.round(t * 1000).toLocaleString('en-US') + ' kg';
-}
-
 export function NoxStation({ ship: s, refresh, notice, bodies }: Props) {
   const lang = usePanelLanguage();
   const basis = useTimeBasis();
   const legends = colonyLabels[lang];
+  const mass = (tons: number) => winchMass(tons, lang);
   const { kg, blocked, rate } = winchOptions(s);
   const [desired, set] = useState(Math.min(kg, NOX_PULL_T * 1000));
   const [pending, setPending] = useState(false);
@@ -99,14 +99,13 @@ export function NoxStation({ ship: s, refresh, notice, bodies }: Props) {
     try {
       if (work) {
         const res = await api.raiseWinch(s.id, work.id);
-        notice('Winch stowed · ' + mass(res.delivered) + ' retained');
+        notice(tellChart('winchStowed', res.delivered));
       } else if (source) {
         await api.lowerWinch(s.id, source.id, target);
-        notice('Winch deployed over ' + source.name);
+        notice(tellChart('winchLowered', source.name));
       }
     } catch (e) {
-      const error = e as ApiError;
-      notice(error.message ?? error.error ?? 'Unable to reach the ship.');
+      notice(tellChart('failed', e));
     } finally {
       await refresh();
       lock.current = false;
@@ -152,7 +151,7 @@ export function NoxStation({ ship: s, refresh, notice, bodies }: Props) {
         </b>
       </div>
       {!work && blocked ? (
-        <p>{blocked}</p>
+        <p>{readChart(lang, blocked)}</p>
       ) : (
         <>
           {work ? (

@@ -1,5 +1,8 @@
+/** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §1–§6 | docs/DESIGN_GUIDE.md §4/§6/§15 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6 | docs/MANUAL_PLAN.md §5. */
+import { tellCouncil } from './councilNotice.js';
+import { askCouncil } from './councilDecision.js';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { diplomacyLabels } from '../i18n/diplomacyLabels';
 import { useState, type FormEvent } from 'react';
@@ -34,15 +37,11 @@ function PermitEditor({ guest, world }: { guest: Candidate; world: AccessDossier
     void issue({
       kind: 'access', bodyId: world.id,
       order: { kind: 'permit', guestId: guest.id, settings: { ally, combat, banned } },
-    }, `Access for ${guest.name} updated on ${world.name}.`,
+    }, tellCouncil('accessSaved', guest.name, world.name),
     banned ? {
-      title: `Blacklist ${guest.name}?`,
-      detail: `This clears individual permits on ${world.name}. New landings, trade, shared sight and guest services stop here. Field units will be impounded.`,
-      accept: 'Blacklist visitor', danger: true,
+      ask: askCouncil('blacklist', guest.name, world.name), danger: true,
     } : revoking ? {
-      title: `Revoke allied rights for ${guest.name}?`,
-      detail: `Any allied field units on ${world.name} will be impounded. Guest warehouse access ends. Existing chart grants are separate.`,
-      accept: 'Revoke rights', danger: true,
+      ask: askCouncil('revokeRights', guest.name, world.name), danger: true,
     } : undefined);
   }
   return (
@@ -153,26 +152,22 @@ function PeaceTerms({ war }: { war: Hostility }) {
       <div className="dip-actions">
         {!war.proposal ? (
           <button type="button" className="dip-button" disabled={busy} onClick={() =>
-            void issue({ ...terms, action: 'propose' }, `Peace offered to ${war.name}.`, {
-              title: `Offer peace to ${war.name}?`,
-              detail: 'The other Sovereign can accept or refuse. New attacks cancel the proposal.',
-              accept: 'Offer peace',
+            void issue({ ...terms, action: 'propose' }, tellCouncil('peaceOffered', war.name), {
+              ask: askCouncil('offerPeace', war.name),
             })}>
             <Flag size={15} aria-hidden /> {legends.offerPeace}
           </button>
         ) : <>
           {war.proposal === 'theirs' && (
             <button type="button" className="dip-button" data-tone="primary" disabled={busy} onClick={() =>
-              void issue({ ...terms, action: 'accept' }, `At peace with ${war.name}.`, {
-                title: `Make peace with ${war.name}?`,
-                detail: 'Grants and faction rights resume except on worlds with a local blacklist. Recall active attacks to avoid a new war.',
-                accept: 'Accept peace',
+              void issue({ ...terms, action: 'accept' }, tellCouncil('peaceMade', war.name), {
+                ask: askCouncil('makePeace', war.name),
               })}>
               <Flag size={15} aria-hidden /> {legends.acceptPeace}
             </button>
           )}
           <button type="button" className="dip-button" disabled={busy} onClick={() =>
-            void issue({ ...terms, action: 'refuse' }, 'Peace offer closed. Hostilities continue.')}>
+            void issue({ ...terms, action: 'refuse' }, tellCouncil('peaceClosed'))}>
             {war.proposal === 'theirs' ? legends.refusePeace : legends.withdrawOffer}
           </button>
         </>}
@@ -207,10 +202,8 @@ function Hostilities({ wars }: { wars: Hostility[] }) {
         <div className="dip-actions">
           <button type="button" className="dip-button" data-tone="danger" disabled={!guest || busy}
             onClick={() => guest && void issue({ kind: 'hostility', peerId: guest.id, action: 'war' },
-              `At war with ${guest.name}.`, {
-                title: `Declare war on ${guest.name}?`,
-                detail: 'Every world on both sides suspends visitor rights, trade and sharing. Allied field units will be impounded. No attack will launch automatically.',
-                type: guest.name, danger: true, accept: 'Declare war',
+              tellCouncil('warDeclared', guest.name), {
+                ask: askCouncil('declareWar', guest.name), type: guest.name, danger: true,
               })}>
             <Swords size={15} aria-hidden /> {legends.declareWar}
           </button>

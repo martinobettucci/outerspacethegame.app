@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM_APP.md §8/§14.79 | docs/MANUAL_PLAN.md §5/§10.59 */
 /** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
@@ -64,7 +65,7 @@ function HoldTransfer({ ship }: { ship: ExchangeShip }) {
     ore: !unload && key === 'ore' ? { worldId: port.id, tons: Number(amount), loadingShipId: ship.id } : undefined,
     execute: async () => gear ? api.itemCargoMove(ship.id, key, direction)
       : api.transferCargo(ship.id, { resource: key, tons: Number(amount), direction }),
-    done: t.cargoDone,
+    done: 'cargoDone',
   })}>
     <div className="ex-choice" role="group" aria-label={t.action}>
       {[false, true].map((flag) => <button key={String(flag)} type="button" aria-pressed={unload === flag}

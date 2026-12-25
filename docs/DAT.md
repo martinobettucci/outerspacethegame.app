@@ -1451,7 +1451,7 @@ Project the private roster into the current language when rendering the fleet, i
 
 ## 14.65 — Notices kept by meaning
 
-A screen stores the key of a notice and its raw arguments, never the finished sentence. The sentence is built when it is rendered, from the session dictionary. A refusal keeps the received error and goes through `i18n/problems`. A new notice therefore needs a key in both dictionaries. `scenes/siteNotice.ts` is the first example.
+A screen stores the key of a notice and its raw arguments, never the finished sentence. The sentence is built when it is rendered, from the session dictionary. A refusal keeps the received error and goes through `i18n/problems`. A new notice therefore needs a key in both dictionaries. `i18n/notices.ts` joins the two dictionaries and rejects a missing key at compile time. `scenes/chartNotice.ts` is the reference for a screen with several components. The detail written by the server exists in one language only: after a switch, the general reason of the same code is shown.
 
 ## 14.66 — Vehicle freight
 

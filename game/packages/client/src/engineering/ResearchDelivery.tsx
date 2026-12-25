@@ -1,7 +1,9 @@
+/** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
 /** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §4 | docs/DAT.md §14.9 | docs/DESIGN_SYSTEM_APP.md §14.24 | docs/MANUAL_PLAN.md §10.2 */
 /** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §1–3 | docs/GAME_BOOK.md §10/§18/§19.3 | docs/DESIGN_GUIDE.md §3.2/§5.1/§13 | docs/SCHEMA.md §076 | docs/DAT.md §14.8 | docs/DESIGN_SYSTEM_APP.md §14.23 | docs/MANUAL_PLAN.md §10.2 */
+import { readProject, tellProject, type ProjectNotice } from './projectNotice';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { industryLabels } from '../i18n/industryLabels';
 import { useState, useRef, useEffect } from 'react';
@@ -65,7 +67,8 @@ export function ResearchDelivery({
   close: () => void;
   complete: (unlocked: boolean) => Promise<void>;
 }) {
-  const legends = industryLabels[usePanelLanguage()];
+  const lang = usePanelLanguage();
+  const legends = industryLabels[lang];
   // Registration, amount and price are frozen at opening. Polls can only
   // block approval or lower what may be committed, never raise it.
   const openedBy = useRef<HTMLElement | null>(null);
@@ -101,10 +104,10 @@ export function ResearchDelivery({
   });
   const [review, check] = useState(false);
   const [busy, lock] = useState(false);
-  const [error, warn] = useState('');
+  const [error, warn] = useState<ProjectNotice | null>(null);
   const change = (line: Line, amount: string) => {
     set({ ...values, [line]: amount });
-    warn('');
+    warn(null);
   };
   const delivery: Contributions = {
     steel: Number(values.steel),
@@ -139,22 +142,23 @@ export function ResearchDelivery({
   const final = !!next && fullyFunded(next);
   const original = blueprint(node, 1).total;
   const discount = hullSite ? 0 : Math.round((1 - project.total.steel / original.steel) * 100);
-  const reason =
+  const reason: ProjectNotice | null =
     stale || (!hullSite && world.tech.unlocked.includes(node))
-      ? 'The bill changed. Close and reopen for a fresh quote.'
+      ? tellProject('billChanged')
       : current.blocked
-        ? 'No environmental improvement is possible on this world.'
+        ? tellProject('noImprovement')
         : !world.tech.maskAllowed.includes(node)
-          ? 'The current government cannot authorize this project.'
+          ? tellProject('unauthorized')
           : invalid
-            ? 'Use whole units within your stores and the remaining bill.'
+            ? tellProject('wholeUnits')
             : !next
-              ? 'A contribution needs at least one tonne or a stored colonizer.'
-              : '';
+              ? tellProject('empty')
+              : null;
+  const answer = error ?? reason;
   const pay = async () => {
     if (!next || busy || reason || !review) return;
     lock(true);
-    warn('');
+    warn(null);
     try {
       if (hullSite) {
         const result = await api.orbitalDelivery(world.id, {
@@ -171,7 +175,7 @@ export function ResearchDelivery({
       }
       close();
     } catch (e) {
-      warn(e instanceof Error ? e.message : 'Delivery interrupted. Check the latest balance.');
+      warn(tellProject('refused', e));
       lock(false);
     }
   };
@@ -313,7 +317,7 @@ export function ResearchDelivery({
           {(hullSite || node === 'terraformer') && (
             <span>{legends.onlyCompletedColonizersStoredHere}</span>
           )}
-          {(error || reason) && <span role="alert">{error || reason}</span>}
+          {answer && <span role="alert">{readProject(lang, answer)}</span>}
         </div>
         <footer>
           <button type="button" disabled={busy} className="project-btn" onClick={closeOrBack}>

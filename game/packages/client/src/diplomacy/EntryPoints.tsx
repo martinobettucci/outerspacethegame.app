@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §4–8 | docs/DESIGN_SYSTEM_APP.md §13/14.4 | docs/ASSET_PIPELINE.md §10.4 | docs/DAT.md §14.2 */
@@ -44,8 +45,9 @@ export function HailIndicator() {
 }
 
 function Hail({ kind, id }: { kind: HailKind; id: string }) {
-  const legends = diplomacyLabels[usePanelLanguage()];
-  const [feedback, setFeedback] = useState<{ text: string; ok: boolean } | null>(null);
+  const lang = usePanelLanguage();
+  const legends = diplomacyLabels[lang];
+  const [feedback, setFeedback] = useState<{ ok: true } | { ok: false; error: unknown } | null>(null);
   const [busy, setBusy] = useState(false);
   async function send() {
     if (busy) return;
@@ -53,10 +55,10 @@ function Hail({ kind, id }: { kind: HailKind; id: string }) {
     setFeedback(null);
     try {
       await post({ kind: 'hail', target: kind, id });
-      setFeedback({ ok: true, text: legends.sentSignal });
+      setFeedback({ ok: true });
       requestUpdate();
     } catch (error) {
-      setFeedback({ ok: false, text: explain(error,true) });
+      setFeedback({ ok: false, error });
     } finally {
       setBusy(false);
     }
@@ -67,7 +69,7 @@ function Hail({ kind, id }: { kind: HailKind; id: string }) {
         <Radio size={16} aria-hidden />
         {busy ? legends.calling : feedback?.ok ? legends.hailSent : kind === 'faction' ? legends.hailFaction : legends.hailShip}
       </button>
-      {feedback && <span aria-live="polite" data-error={!feedback.ok || undefined}>{feedback.text}</span>}
+      {feedback && <span aria-live="polite" data-error={!feedback.ok || undefined}>{feedback.ok ? legends.sentSignal : explain(feedback.error, lang, true)}</span>}
     </div>
   );
 }

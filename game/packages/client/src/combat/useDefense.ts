@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/DESIGN_GUIDE.md §6/§9.2/§10 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6/§14 | docs/MANUAL_PLAN.md §6 */
@@ -35,7 +36,7 @@ function refusal(error: unknown, copy:typeof english.copy,write=false) {
 export function useDefenseFeed<T>(path: string | null, revision: number, interval: number) {
   const {copy}=useCombatText();
   const [snapshot, setSnapshot] = useState<{ path: string; value: T; revision: number }>();
-  const [problem, setProblem] = useState<{ path: string; message: string }>();
+  const [problem, setProblem] = useState<{ path: string; error: unknown }>();
   useEffect(() => {
     if (!path) return;
     let active = true;
@@ -52,7 +53,7 @@ export function useDefenseFeed<T>(path: string | null, revision: number, interva
         setProblem(undefined);
       } catch (error) {
         if (active) {
-          setProblem({ path, message: refusal(error, copy) });
+          setProblem({ path, error });
           if ([401,403,404].includes((error as ApiError)?.status)) setSnapshot(undefined);
         }
       } finally {
@@ -71,10 +72,10 @@ export function useDefenseFeed<T>(path: string | null, revision: number, interva
       window.clearTimeout(timer);
       document.removeEventListener('visibilitychange', visible);
     };
-  }, [path, revision, interval, copy]);
+  }, [path, revision, interval]);
   return {
     value: snapshot && snapshot.path === path ? snapshot.value : null,
-    error: problem && problem.path === path ? problem.message : null,
+    error: problem && problem.path === path ? refusal(problem.error, copy) : null,
     stale: !snapshot || snapshot.path !== path || snapshot.revision !== revision || problem?.path === path,
   };
 }
@@ -84,15 +85,18 @@ export function useDefenseOrders() {
   const [revision, setRevision] = useState(0);
   const [pending, confirm] = useState<PendingOrder | null>(null);
   const [busy, setBusy] = useState(false);
-  const [notice, setNotice] = useState<{ message: string; refused: boolean } | null>(null);
+  const [outcome, setNotice] = useState<{ done: DefenseOrder['action'] } | { refusal: unknown } | null>(null);
+  const notice = outcome && ('done' in outcome
+    ? { message: success[outcome.done], refused: false }
+    : { message: refusal(outcome.refusal, copy, true), refused: true });
   const inFlight = useRef(false);
   const reload = useCallback(() => setRevision((n) => n + 1), []);
   const clear = useCallback(() => setNotice(null), []);
   useEffect(() => {
-    if (!notice || notice.refused) return;
+    if (!outcome || 'refusal' in outcome) return;
     const timeout = window.setTimeout(clear, 6000);
     return () => window.clearTimeout(timeout);
-  }, [notice,clear]);
+  }, [outcome, clear]);
   async function send(order: DefenseOrder) {
     if (inFlight.current) return;
     inFlight.current = true;
@@ -103,9 +107,9 @@ export function useDefenseOrders() {
       if (order.action === 'install') await api.installItem(order.shipId, order.key);
       else if (order.action === 'remove') await api.uninstallItem(order.shipId, order.key);
       else await call('POST', '/combat/orders', order);
-      setNotice({ message: success[order.action], refused: false });
+      setNotice({ done: order.action });
     } catch (error) {
-      setNotice({ message: refusal(error, copy, true), refused: true });
+      setNotice({ refusal: error });
     } finally {
       inFlight.current = false;
       setBusy(false);

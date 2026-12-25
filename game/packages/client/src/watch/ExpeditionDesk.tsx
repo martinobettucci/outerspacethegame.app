@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O2-35 | docs/FLIGHT.md §27 | docs/FLEET_INSTRUCTIONS.md §11 | docs/DAT.md §14.49 | docs/DESIGN_SYSTEM_APP.md §14.70 | docs/MANUAL_PLAN.md §10.49 */
 /** @spec docs/BACKLOG.md#O4-10 | docs/COMBAT.md §21 | docs/DAT.md §14.48 | docs/DESIGN_SYSTEM_APP.md §14.69 | docs/MANUAL_PLAN.md §10.48 */
 /** @spec docs/BACKLOG.md#O4-7 | docs/BACKLOG.md#O4-8 | docs/COMBAT.md §18 | docs/SCHEMA.md §094 | docs/DAT.md §14.41 | docs/DESIGN_SYSTEM_APP.md §14.64 | docs/MANUAL_PLAN.md §10.41 */
@@ -72,6 +73,21 @@ type Tab = 'flight' | 'log' | 'organize' | 'release';
 type Packet = { draft: ExpeditionDraft; plan: DeparturePlan };
 const empty: FleetDesk = { wings: [], missions: [], battles: [], contacts: [], records: [] };
 
+type Feedback =
+  | { result: SortieSignal; receipt: string }
+  | { fleet: 'saved' | 'released' }
+  | { contact: 'lost' }
+  | { error: unknown };
+function describeFeedback(feedback: Feedback, lang: 'en' | 'fr'): string {
+  if ('result' in feedback) return outcome(feedback.result, lang);
+  if ('error' in feedback) return problemText(feedback.error, lang, true);
+  const fr = lang === 'fr';
+  if ('contact' in feedback)
+    return fr ? 'Contact perdu. Vérifiez une destination visible.' : 'Contact lost. Review a visible destination.';
+  if (feedback.fleet === 'saved') return fr ? 'Flotte enregistrée.' : 'Fleet saved.';
+  return fr ? 'Vaisseaux détachés.' : 'Ships released.';
+}
+
 export function ExpeditionDesk({ lang, ships, initial, battle, sighting, error, retry, ready }: Props) {
   const { me, setView } = useAppState();
   const viewer = me?.player.id;
@@ -97,7 +113,7 @@ export function ExpeditionDesk({ lang, ships, initial, battle, sighting, error, 
   const [ticket, seal] = useState<Packet>();
   const [busy, working] = useState(false);
   const [offline, fail] = useState(false);
-  const [feedback, advise] = useState<{ bad: boolean; text: string; receipt?: string }>();
+  const [feedback, advise] = useState<Feedback>();
   const [filter, search] = useState('');
   const [still, hold] = useState(false);
   const entering = useRef(false),
@@ -151,7 +167,8 @@ export function ExpeditionDesk({ lang, ships, initial, battle, sighting, error, 
   }, [viewer, revision]);
   const desk = data ?? empty;
   const { wings, battles, contacts } = desk;
-  const receipt = feedback?.receipt ? desk.missions.find((m) => m.id === feedback.receipt) : undefined;
+  const bad = !!feedback && ('error' in feedback || 'contact' in feedback);
+  const receipt = feedback && 'receipt' in feedback ? desk.missions.find((m) => m.id === feedback.receipt) : undefined;
   // A chart can arrive before the private roster. An empty response and
   // a pending request grant different authority over the visible ships.
   const available = data&&ready ? ships.filter(independent) : [];
@@ -224,13 +241,7 @@ export function ExpeditionDesk({ lang, ships, initial, battle, sighting, error, 
   useEffect(() => {
     if (ticket && invalidTarget) {
       seal(undefined);
-      advise({
-        bad: true,
-        text: t(
-          'Contact lost. Review a visible destination.',
-          'Contact perdu. Vérifiez une destination visible.',
-        ),
-      });
+      advise({ contact: 'lost' });
     }
   }, [ticket, invalidTarget, lang]);
   useEffect(() => {
@@ -270,7 +281,7 @@ export function ExpeditionDesk({ lang, ships, initial, battle, sighting, error, 
       if (order.action === 'send' || order.action === 'stop') {
         viewTab('log');
         const sent = reply as { id: string; result: SortieSignal };
-        advise({ text: outcome(sent.result, lang), receipt: sent.id, bad: false });
+        advise({ result: sent.result, receipt: sent.id });
       } else {
         const saved=order.action==='organize'?reply as CommandFleet:null
         const changing=order.action==='dissolve'?order.group.id:saved!.id
@@ -280,13 +291,7 @@ export function ExpeditionDesk({ lang, ships, initial, battle, sighting, error, 
           return {...old,wings:saved?[...others,saved].sort((a,b)=>a.name.localeCompare(b.name,lang)):others}
         })
         select(saved?.id??members[0]?.id??'');
-        advise({
-          text:
-            order.action === 'organize'
-              ? t('Fleet saved.', 'Flotte enregistrée.')
-              : t('Ships released.', 'Vaisseaux détachés.'),
-          bad: false,
-        });
+        advise({ fleet: order.action === 'organize' ? 'saved' : 'released' });
       }
       retry();
     } catch (e) {
@@ -294,7 +299,7 @@ export function ExpeditionDesk({ lang, ships, initial, battle, sighting, error, 
         seal(undefined);
         focusReview();
       }
-      advise({ bad: true, text: problemText(e, lang, true) });
+      advise({ error: e });
     } finally {
       entering.current = false;
       working(false);
@@ -582,10 +587,10 @@ export function ExpeditionDesk({ lang, ships, initial, battle, sighting, error, 
           {feedback && (
             <div
               className="wing-feedback"
-              role={feedback.bad ? 'alert' : 'status'}
-              data-error={feedback.bad}
+              role={bad ? 'alert' : 'status'}
+              data-error={bad}
             >
-              {receipt ? outcome(receipt.result, lang) : feedback.text}
+              {receipt ? outcome(receipt.result, lang) : describeFeedback(feedback, lang)}
             </div>
           )}
           <div className="wing-paper" ref={panel}>

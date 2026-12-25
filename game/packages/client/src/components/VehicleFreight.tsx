@@ -43,11 +43,22 @@ export function localDeck(deck: FreightDeck, lang: Lang): FreightDeck {
   };
 }
 
+/** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65
+ * Keep the fact, never the finished sentence. It is worded when it is shown. */
+type Receipt = { moved: FreightVehicle; direction: FreightOrder['direction'] } | { refused: unknown };
+function receiptText(receipt: Receipt, lang: Lang) {
+  if ('refused' in receipt) return problemText(receipt.refused, lang, true);
+  const t = freightLabels[lang], v = receipt.moved;
+  const name = vehicleName(v.kind === 'ship' ? localHull(v, lang) : v, lang);
+  return (receipt.direction === 'load' ? t.loaded : t.unloaded) + ' · ' + name + ' · #' + v.id.slice(0, 6);
+}
+
 export function useVehicleFreight(path: string | null, lang: Lang, refresh: () => Promise<unknown>) {
   const [revision, revise] = useState(0);
   const { value: feed, stale, error } = useDefenseFeed<FreightDeck>(path, revision, 4000);
   const value = useMemo(() => feed && localDeck(feed, lang), [feed, lang]);
-  const [message, setMessage] = useState('');
+  const [receipt, setReceipt] = useState<Receipt | null>(null);
+  const message = receipt ? receiptText(receipt, lang) : '';
   const [busy, setBusy] = useState(false);
   const sending = useRef(false);
   const vehicles = value?.vehicles ?? [];
@@ -58,13 +69,14 @@ export function useVehicleFreight(path: string | null, lang: Lang, refresh: () =
     if (sending.current || stale) return;
     sending.current = true;
     setBusy(true);
-    setMessage('');
+    setReceipt(null);
     try {
       await call('POST', '/ships/' + ship + '/vehicle-freight', order);
-      const t = freightLabels[lang], action = order.direction === 'load' ? t.loaded : t.unloaded;
-      setMessage(action + ' · ' + vehicleName(vehicle, lang) + ' · #' + vehicle.id.slice(0, 6));
+      // The feed keeps the issued name. The projected one cannot return to the other language.
+      const source = feed?.vehicles.find(v => v.kind === vehicle.kind && v.id === vehicle.id) ?? vehicle;
+      setReceipt({ moved: source, direction: order.direction });
     } catch (e) {
-      setMessage(problemText(e, lang, true));
+      setReceipt({ refused: e });
     } finally {
       retry();
       await refresh().catch(() => undefined);

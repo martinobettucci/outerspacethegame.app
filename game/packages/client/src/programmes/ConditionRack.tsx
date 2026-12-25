@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O2-15 | docs/FLEET_INSTRUCTIONS.md §1–3 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM.md §6–9 | docs/DESIGN_SYSTEM_APP.md §14.30 | docs/DAT.md §14.12 | docs/MANUAL_PLAN.md §10.8 */
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import {
@@ -603,6 +604,26 @@ export function problemMessage(
   return held === null ? advice : `${advice} ${COPY[language].held(formatAmount(held, language))}`;
 }
 
+/** Spoken unit of an amount. Prices, stocks and tolls have none. */
+function unitName(kind: GateKind, copy: RackCopy): string | null {
+  if (kind === 'quiet') return copy.parsecs;
+  return kind === 'price' || kind === 'stock' || kind === 'toll' || kind === 'rights' ? null : copy.percent;
+}
+
+type AmountNotice = { amount: number } | { problem: AmountProblem; limit: AmountLimit; held: number | null };
+/** The last change, kept as data so that the active language words it. */
+type RackNotice =
+  | { change: 'added' | 'removed'; check: GateCheck }
+  | { amount: number; kind: GateKind }
+  | Extract<AmountNotice, { problem: AmountProblem }>;
+
+function describeRack(notice: RackNotice, language: GateLanguage, resources: readonly GateResource[]): string {
+  const copy = COPY[language];
+  if ('change' in notice) return copy[notice.change](describeCheck(notice.check, language, resources));
+  if ('problem' in notice) return problemMessage(notice.problem, notice.limit, language, notice.held);
+  return [formatAmount(notice.amount, language), unitName(notice.kind, copy)].filter(Boolean).join(' ');
+}
+
 /* -------------------------------------------------------------------------- */
 /* Controls                                                                   */
 /* -------------------------------------------------------------------------- */
@@ -632,7 +653,7 @@ interface AmountFieldProps {
   comparison: string;
   unit: { short: string; long: string } | null;
   onCommit: (amount: number) => void;
-  announce: (message: string) => void;
+  announce: (notice: AmountNotice | null) => void;
 }
 
 function AmountField({
@@ -663,17 +684,17 @@ function AmountField({
     const next = draftEntry(text, amount, limit, language);
     setDraft(next);
     if (next.problem !== null) {
-      announce(problemMessage(next.problem, limit, language, committedProblem === null ? amount : null));
+      announce({ problem: next.problem, limit, held: committedProblem === null ? amount : null });
       return;
     }
-    announce('');
+    announce(null);
     if (!Object.is(next.holds, amount)) onCommit(next.holds);
   };
 
   const step = (direction: 1 | -1, leap = false) => {
     const next = stepAmount(amount, direction, limit, leap);
     setDraft(null);
-    announce([formatAmount(next, language), unit?.long].filter(Boolean).join(' '));
+    announce({ amount: next });
     if (!Object.is(next, amount)) onCommit(next);
   };
 
@@ -689,7 +710,7 @@ function AmountField({
           event.preventDefault();
           event.stopPropagation();
           setDraft(null);
-          announce('');
+          announce(null);
         }
         break;
       case 'ArrowUp':
@@ -860,7 +881,7 @@ interface RackModuleProps {
   measure: ((check: GateCheck) => GateMeasure) | undefined;
   onReplace: (index: number, check: GateCheck) => void;
   onRemove: (index: number) => void;
-  announce: (message: string) => void;
+  announce: (notice: RackNotice | null) => void;
 }
 
 function RackModule({
@@ -966,12 +987,12 @@ function RackModule({
       break;
     }
     case 'quiet':
-      unit = { short: 'pc', long: copy.parsecs };
+      unit = { short: 'pc', long: unitName(check.kind, copy)! };
       break;
     case 'toll':
       break;
     default:
-      unit = { short: '%', long: copy.percent };
+      unit = { short: '%', long: unitName(check.kind, copy)! };
       break;
   }
 
@@ -1001,7 +1022,9 @@ function RackModule({
               comparison={comparisonOf(check, copy)}
               unit={unit}
               onCommit={(next) => pick(withAmount(check, next))}
-              announce={announce}
+              announce={(notice) =>
+                announce(notice && 'amount' in notice ? { ...notice, kind: check.kind } : notice)
+              }
             />
           )}
         </div>
@@ -1090,7 +1113,7 @@ export function ConditionRack({
   const listRef = useRef<HTMLUListElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const focusRequest = useRef<FocusRequest | null>(null);
-  const [announcement, setAnnouncement] = useState('');
+  const [announcement, setAnnouncement] = useState<RackNotice | null>(null);
   const [trayChoice, setTrayChoice] = useState<boolean | null>(null);
 
   const [storedSlots, setStoredSlots] = useState(() => reconcileSlots([], value));
@@ -1130,7 +1153,7 @@ export function ConditionRack({
     if (check === null || next === null) return;
     focusRequest.current = { type: 'added', key: checkKey(check) };
     setTrayChoice(null);
-    setAnnouncement(copy.added(describeCheck(check, language, resources)));
+    setAnnouncement({ change: 'added', check });
     update(next);
   };
 
@@ -1144,7 +1167,7 @@ export function ConditionRack({
     const check = value[index];
     if (disabled || check === undefined) return;
     focusRequest.current = { type: 'removed', index };
-    setAnnouncement(copy.removed(describeCheck(check, language, resources)));
+    setAnnouncement({ change: 'removed', check });
     update(removeCheck(value, index));
   };
 
@@ -1242,7 +1265,7 @@ export function ConditionRack({
 
       <p className="rack-draft">{copy.draft}</p>
       <p className="rack-sr" role="status">
-        {announcement}
+        {announcement && describeRack(announcement, language, resources)}
       </p>
     </section>
   );

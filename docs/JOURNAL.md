@@ -9080,3 +9080,10 @@ L’existant tranche simultanément chaque minute de jeu, y compris hors connexi
 - Une coque rendue au commandant qui l’a chargée garde ses consignes de combat. La perte de titre pendant le rangement les remettait aux valeurs par défaut. Elles sont conservées dans `ships.freight_orders`, vidé au déchargement. Un nouveau propriétaire part des consignes par défaut (COMBAT §14). Le chargement retire la coque de sa flotte.
 - Les refus précis de Garnison (transporteur à mettre à quai, véhicule cédé, unité installée, véhicule absent de la soute) sont conservés.
 - Migration 103 essayée sur une base arrêtée à 097 avec un transporteur chargé et une coque remisée. Lignes inchangées, compteur 2 puis 4 puis 2 après un aller-retour.
+
+### 2026-12-25 · O1.49 · Les avis suivent la langue
+
+- Les écrans gardaient des phrases terminées. Ils gardent maintenant une clé et ses valeurs, ou l’erreur reçue. Les 17 premiers tests de rendu échouaient tous sur l’ancien code.
+- Le registre et la garde ne relisent plus le service quand la langue change.
+- La relecture a trouvé 31 questions de la diplomatie en anglais seulement et une perte de liaison annoncée comme un refus. Corrigé.
+- Limite : le détail chiffré d’un refus du serveur n’existe que dans la langue de la requête. O1.51 le reprend.

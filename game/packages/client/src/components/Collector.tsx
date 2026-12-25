@@ -1,5 +1,7 @@
+/** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O2-20 | docs/FLIGHT.md §18 | docs/GAME_BOOK.md §21/§22 | docs/ANIMATION.md §5 | docs/DESIGN_SYSTEM_APP.md §14.35 | docs/DAT.md §14.17 | docs/MANUAL_PLAN.md §10.14 | docs/AUDIO_PLAN.md §10 */
+import { readChart, tellChart, type ChartNotice } from '../scenes/chartNotice';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { fleetLabels } from '../i18n/fleetLabels';
 import { useRef, useState } from 'react';
@@ -12,7 +14,7 @@ import {
   hoverIdleFuelUPerDay,
   totalFuelUnits,
 } from '@atg/shared';
-import { api, type ApiError, type ShipView, type GalaxyBody } from '../api';
+import { api, type ShipView, type GalaxyBody } from '../api';
 import { useText } from '../i18n/language';
 import { Display } from './RecoveryWatch';
 import { drawFlux } from './harvestTrace';
@@ -22,7 +24,7 @@ interface Props {
   ship: ShipView;
   bodies: GalaxyBody[];
   refresh: () => Promise<void>;
-  notice: (message: string) => void;
+  notice: (message: ChartNotice) => void;
 }
 
 export function collectorTarget(s: ShipView, chart: GalaxyBody[]) {
@@ -38,7 +40,8 @@ export function collectorTarget(s: ShipView, chart: GalaxyBody[]) {
 }
 
 export function Collector({ ship: s, bodies, refresh, notice }: Props) {
-  const legends = fleetLabels[usePanelLanguage()];
+  const lang = usePanelLanguage();
+  const legends = fleetLabels[lang];
   const t = useText();
   const [pending, setPending] = useState(false);
   const lock = useRef(false);
@@ -57,11 +60,11 @@ export function Collector({ ship: s, bodies, refresh, notice }: Props) {
   const blocked = collecting
     ? ''
     : s.transfer || s.anchoredProbeId
-      ? 'Disconnect the fuel line first'
+      ? readChart(lang, tellChart('fuelLine'))
       : rate <= 0
-        ? 'Move closer for positive intake'
+        ? readChart(lang, tellChart('tooDim'))
         : full
-          ? 'Tank full'
+          ? readChart(lang, tellChart('tankFull'))
           : '';
   const heat = target ? harvestHullDamagePerDay(target.d) : null;
   async function command() {
@@ -71,10 +74,9 @@ export function Collector({ ship: s, bodies, refresh, notice }: Props) {
     try {
       if (collecting) await api.stopHarvest(s.id);
       else await api.startHarvest(s.id, star!.id);
-      notice(collecting ? t.galaxy.harvestStopped : t.galaxy.harvestStarted);
+      notice(tellChart('line', collecting ? 'harvestStopped' : 'harvestStarted'));
     } catch (e) {
-      const err = e as ApiError;
-      notice(t.galaxy.harvestRefused + ' · ' + (err.message ?? err.error));
+      notice(tellChart('harvestRefused', e));
     } finally {
       await refresh();
       lock.current = false;

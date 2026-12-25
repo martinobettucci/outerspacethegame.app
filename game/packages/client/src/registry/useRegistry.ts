@@ -1,17 +1,23 @@
+/** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { reviewedDocket, type CharterOffice, type CharterDocket, type NewCharter } from '@atg/shared';
 import { visibleArchive } from './visibleArchive';
+import { problemText } from '../i18n/problems';
 import { call } from '../api';
 import { useAppState } from '../state';
 import { sameOrder, type Order } from './CharterDesk';
 import type { Slip } from './slipRoll';
 type Reply = { viewer: string; clockMs: number; docket: CharterDocket; simulated: true };
 const url = '/registry/charters';
-export const unavailable = (error: unknown, fallback: string) =>
-  typeof error === 'object' && error && 'message' in error && typeof error.message === 'string'
-    ? error.message
-    : fallback;
+type RegistryProblem = { error: unknown; write: boolean };
+/** A refusal of the service gives its reason. Any other fault means that the docket cannot be read. */
+function describeProblem({ error, write }: RegistryProblem, lang: 'en' | 'fr'): string {
+  if (typeof error === 'object' && error && 'status' in error) return problemText(error, lang, write);
+  return lang === 'fr'
+    ? 'Dossier indisponible. Relisez le registre.'
+    : 'Docket unavailable. Refresh the registry.';
+}
 export function paper(d: CharterDocket): Slip {
   if (d.phase === 'pending') throw Error('An open ticket has no archive entry');
   return {
@@ -35,31 +41,27 @@ export function useRegistry(owner: string, lang: 'en' | 'fr') {
   const { refreshMe } = useAppState();
   const [data, set] = useState<CharterOffice | null>(null);
   const [working, setWorking] = useState(false);
-  const [error, setError] = useState('');
+  const [problem, setError] = useState<RegistryProblem | null>(null);
   const [order, select] = useState<Order>({ worlds: 1, minimumGrade: null });
   const [now, setNow] = useState(0);
   const base = useRef({ local: 0, server: 0 });
   const count = useRef(0),
     writing = useRef(false),
     request = useRef<NewCharter | null>(null);
-  const closed =
-    lang === 'fr'
-      ? 'Dossier indisponible. Relisez le registre.'
-      : 'Docket unavailable. Refresh the registry.';
   const accept = useCallback(
     (batch: CharterOffice | Reply) => {
-      if (batch.viewer !== owner || !batch.simulated) throw Error(closed);
+      if (batch.viewer !== owner || !batch.simulated) throw Error('Unexpected register');
       base.current = { local: performance.now(), server: batch.clockMs };
       setNow(batch.clockMs);
     },
-    [owner, closed],
+    [owner],
   );
   const read = useCallback(
     async (before?: string, through?: string) => {
       if (writing.current) return;
       const seq = ++count.current;
       setWorking(true);
-      setError('');
+      setError(null);
       try {
         const archive = await visibleArchive(
           async (cursor) => {
@@ -69,7 +71,7 @@ export function useRegistry(owner: string, lang: 'en' | 'fr') {
               undefined,
               owner,
             );
-            if (seq !== count.current || page.viewer !== owner || !page.simulated) throw Error(closed);
+            if (seq !== count.current || page.viewer !== owner || !page.simulated) throw Error('Unexpected register');
             return page;
           },
           through,
@@ -94,12 +96,12 @@ export function useRegistry(owner: string, lang: 'en' | 'fr') {
           void refreshMe();
         }
       } catch (e) {
-        if (seq === count.current) setError(unavailable(e, closed));
+        if (seq === count.current) setError({ error: e, write: false });
       } finally {
         if (seq === count.current) setWorking(false);
       }
     },
-    [owner, closed, accept, refreshMe],
+    [owner, accept, refreshMe],
   );
   useEffect(() => {
     void read();
@@ -133,7 +135,7 @@ export function useRegistry(owner: string, lang: 'en' | 'fr') {
     }
     writing.current = true;
     setWorking(true);
-    setError('');
+    setError(null);
     const seq = ++count.current;
     try {
       const result = await call<Reply>('POST', url + '/' + action, body, owner);
@@ -161,11 +163,12 @@ export function useRegistry(owner: string, lang: 'en' | 'fr') {
       if (d.phase === 'awarded') await refreshMe();
       if (seq === count.current) return d;
     } catch (e) {
-      if (seq === count.current) setError(unavailable(e, closed));
+      if (seq === count.current) setError({ error: e, write: true });
     } finally {
       writing.current = false;
       if (seq === count.current) setWorking(false);
     }
   }
-  return { data, working, error, read, order, select, open, now, send, setError };
+  const error = problem && describeProblem(problem, lang);
+  return { data, working, error, read, order, select, open, now, send };
 }

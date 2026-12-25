@@ -1,9 +1,11 @@
+/** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM_APP.md §8/§14.79 | docs/MANUAL_PLAN.md §5/§10.59 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §13 | docs/DESIGN_GUIDE.md §8.1 | docs/GAME_BOOK.md §12 | docs/MANUAL_PLAN.md §4 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–8 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
+import { tellChart, type ChartNotice } from '../scenes/chartNotice';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import {tankLabel,formatMetric} from '../i18n/displayUnits'
 import { fleetLabels } from '../i18n/fleetLabels';
@@ -16,7 +18,7 @@ import { OperationTimer } from './OperationTimer';
 import { FirstMineNotice } from './FirstMineNotice';
 import { useText } from '../i18n/language';
 
-type Updates = { refresh: () => Promise<unknown>; feedback: (message: string) => void };
+type Updates = { refresh: () => Promise<unknown>; feedback: (message: ChartNotice) => void };
 export function FuelSelector({ ship, refresh, feedback }: Updates & { ship: ShipView }) {
   const lang=usePanelLanguage()
   const legends = fleetLabels[lang];
@@ -37,9 +39,9 @@ export function FuelSelector({ ship, refresh, feedback }: Updates & { ship: Ship
     try {
       await api.probeFuelOrder(ship.id, order);
       await refresh();
-      feedback('Probe fuel order saved.');
+      feedback(tellChart('fuelOrder'));
     } catch (error) {
-      feedback((error as ApiError).message || t.errors.generic);
+      feedback(tellChart('failed', error));
     } finally {
       setSaving(false);
     }
@@ -140,11 +142,10 @@ export function ProbeRack({
     try {
       const built = await api.buildProbe(bodyId, level);
       pick(built.probeId);
-      feedback(t.galaxy.probeBuilt);
+      feedback(tellChart('line', 'probeBuilt'));
       await refresh();
     } catch (error) {
-      const err = error as ApiError;
-      feedback(t.galaxy.probeBuildFailed + ' — ' + (err.message ?? err.error));
+      feedback(tellChart('refused', 'probeBuildFailed', error));
     } finally {
       setBusy(false);
       setReload((n) => n + 1);

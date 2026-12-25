@@ -1,24 +1,28 @@
+/** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §1–§6 | docs/DESIGN_GUIDE.md §4/§6/§15 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6 | docs/MANUAL_PLAN.md §5. */
-import {problemText,replyLanguage} from '../i18n/problems';
+import { problemText } from '../i18n/problems';
+import { useLanguage } from '../i18n/session';
+import type { Language } from '../i18n/terms';
+import { readCouncil, type CouncilNotice } from './councilNotice';
+import type { CouncilQuestion } from './councilDecision';
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import type { CommunicationTab, DiplomaticOrder, SignalDesk } from '@atg/shared';
 import { call, type ApiError } from '../api.js';
 
-type Notice = { text: string; error: boolean };
+/** The answer to the last order, as received. `useOrders` words it in the active language. */
+type Outcome = { success: CouncilNotice } | { refusal: unknown };
 export interface Decision {
-  title: string;
-  detail: string;
-  accept: string;
+  /** The question as a key and raw arguments. The dialog words it in the active language. */
+  ask: CouncilQuestion;
   /** A permanent change requires the exact faction name or target label. */
   type?: string;
   danger?: boolean;
 }
 
 export type Answer = { ok: true; id?: string };
-export function explain(error: unknown,write=false) {
+export function explain(error: unknown, lang: Language, write = false) {
   const err = error as ApiError;
-  const lang = replyLanguage();
   if (lang==='fr'||err?.language||write) return problemText(error,lang,write);
   if (err?.status === 401) return 'Session ended. Sign in again to restore your channels.';
   if (err?.status >= 500) return 'The relay is unavailable. Check again in a moment.';
@@ -33,9 +37,10 @@ export function requestUpdate() {
   window.dispatchEvent(new Event(pulse));
 }
 
-interface Snapshot<T> { path: string; data?: T; error?: string }
+interface Snapshot<T> { path: string; data?: T; fault?: { reason: unknown } }
 
 export function useFeed<T>(path: string | null, intervalMs = 5_000) {
+  const lang = useLanguage();
   const [snapshot, set] = useState<Snapshot<T>>();
   const refresh = useRef<() => void>(() => undefined);
   const retry = useCallback(() => refresh.current(), []);
@@ -60,7 +65,7 @@ export function useFeed<T>(path: string | null, intervalMs = 5_000) {
         if (!closed && !again) {
           const denied = [401, 403, 404].includes((error as ApiError)?.status);
           set((last) => ({ path, data: !denied && last?.path === path ? last.data : undefined,
-            error: explain(error) }));
+            fault: { reason: error } }));
         }
       } finally {
         loading = false;
@@ -85,7 +90,7 @@ export function useFeed<T>(path: string | null, intervalMs = 5_000) {
     };
   }, [path, intervalMs]);
   const current = snapshot?.path === path ? snapshot : null;
-  return { data: current?.data, error: current?.error, retry };
+  return { data: current?.data, error: current?.fault && explain(current.fault.reason, lang), retry };
 }
 
 export const post = (order: DiplomaticOrder) =>
@@ -94,10 +99,14 @@ export const post = (order: DiplomaticOrder) =>
 export function useOrders() {
   const blocked = useRef(false);
   const [busy, setBusy] = useState(false);
-  const [notice, setNotice] = useState<Notice | null>(null);
+  const lang = useLanguage();
+  const [outcome, setNotice] = useState<Outcome | null>(null);
+  const notice = outcome && ('success' in outcome
+    ? { text: readCouncil(lang, outcome.success), error: false }
+    : { text: explain(outcome.refusal, lang, true), error: true });
   const [decision, setDecision] = useState<(Decision & { finish: (ok: boolean) => void }) | null>(null);
   const clearNotice = useCallback(() => setNotice(null), []);
-  const run = useCallback(async (task: () => Promise<Answer>, success: string, confirm?: Decision) => {
+  const run = useCallback(async (task: () => Promise<Answer>, success: CouncilNotice | null, confirm?: Decision) => {
     if (blocked.current) return null;
     blocked.current = true;
     try {
@@ -109,18 +118,18 @@ export function useOrders() {
       setBusy(true);
       clearNotice();
       const result = await task();
-      if (success) setNotice({ text: success, error: false });
+      if (success) setNotice({ success });
       requestUpdate();
       return result;
     } catch (error) {
-      setNotice({ text: explain(error,true), error: true });
+      setNotice({ refusal: error });
       return null;
     } finally {
       setBusy(false);
       blocked.current = false;
     }
   }, [clearNotice]);
-  const issue = useCallback((order: DiplomaticOrder, success: string, confirm?: Decision) =>
+  const issue = useCallback((order: DiplomaticOrder, success: CouncilNotice | null, confirm?: Decision) =>
     run(() => post(order), success, confirm), [run]);
   return { issue, run, busy, decision, notice, clearNotice };
 }

@@ -1,7 +1,9 @@
+/** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §4 | docs/DAT.md §14.9 | docs/DESIGN_SYSTEM_APP.md §14.24 | docs/MANUAL_PLAN.md §10.2 */
 /** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §1–3 | docs/GAME_BOOK.md §10/§18/§19.3 | docs/DESIGN_GUIDE.md §3.2/§5.1/§13 | docs/SCHEMA.md §076 | docs/DAT.md §14.8 | docs/DESIGN_SYSTEM_APP.md §14.23 | docs/MANUAL_PLAN.md §10.2 */
+import { readProject, tellProject, type ProjectNotice } from './projectNotice';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { industryLabels } from '../i18n/industryLabels';
 import { useState, useRef } from 'react';
@@ -23,15 +25,15 @@ interface Controls {
   refresh: () => Promise<void>;
   locate: () => void;
 }
-function ineligible(world: PlanetDetail, site: PlanetBuilding) {
-  if (world.civil.completedAt) return 'Permanent improvement recorded';
-  if (world.civil.artificial) return 'Artificial habitat';
-  if (!climatePlan(world.size, world.quality, world.civil).next) return 'Highest natural grade reached';
-  if (world.civil.cycle) return 'Cycle in progress';
-  if (!world.tech.unlocked.includes('terraformer')) return 'Research this protocol first';
-  if (!world.tech.maskAllowed.includes('terraformer')) return 'A Civic government is required';
-  if (site.status !== 'active') return 'Waiting for an active terraformer';
-  return '';
+function ineligible(world: PlanetDetail, site: PlanetBuilding): ProjectNotice | null {
+  if (world.civil.completedAt) return tellProject('permanent');
+  if (world.civil.artificial) return tellProject('artificial');
+  if (!climatePlan(world.size, world.quality, world.civil).next) return tellProject('highest');
+  if (world.civil.cycle) return tellProject('cycling');
+  if (!world.tech.unlocked.includes('terraformer')) return tellProject('unknown');
+  if (!world.tech.maskAllowed.includes('terraformer')) return tellProject('civic');
+  if (site.status !== 'active') return tellProject('idle');
+  return null;
 }
 
 function Review({ world, site, refresh, scale, close }: { close: () => void } & Controls) {
@@ -39,13 +41,14 @@ function Review({ world, site, refresh, scale, close }: { close: () => void } & 
   const legends = industryLabels[lang];
   const [before] = useState(world.quality);
   const [busy, lock] = useState(false);
-  const [error, warn] = useState('');
+  const [error, warn] = useState<ProjectNotice | null>(null);
   const ref = useDialogFocus(() => {
     if (!busy) close();
   });
   const { next, limit } = climatePlan(world.size, before, world.civil);
   const issue =
-    world.quality !== before ? 'The grade changed. Review the planet again.' : ineligible(world, site);
+    world.quality !== before ? tellProject('gradeChanged') : ineligible(world, site);
+  const answer = error ?? issue;
   const start = async () => {
     if (issue || busy) return;
     lock(true);
@@ -54,7 +57,7 @@ function Review({ world, site, refresh, scale, close }: { close: () => void } & 
       await refresh();
       close();
     } catch (e) {
-      warn(e instanceof Error ? e.message : 'Could not start. Check the latest reading.');
+      warn(tellProject('refused', e));
       lock(false);
     }
   };
@@ -95,7 +98,7 @@ function Review({ world, site, refresh, scale, close }: { close: () => void } & 
             {legends.onlyCapacityChangesResidentsDeposits}
           </span>
           <span>{asReal((TERRAFORM_HOURS * 3_600_000) / scale, lang)}</span>
-          {(error || issue) && <span role="alert">{error || issue}</span>}
+          {answer && <span role="alert">{readProject(lang, answer)}</span>}
         </div>
         <footer>
           <button className="project-btn" type="button" disabled={busy} onClick={close}>
@@ -118,7 +121,8 @@ function Review({ world, site, refresh, scale, close }: { close: () => void } & 
 }
 
 export function Atmosphere(props: Controls) {
-  const legends = industryLabels[usePanelLanguage()];
+  const lang = usePanelLanguage();
+  const legends = industryLabels[lang];
   const { world, site, locate } = props;
   const sight = useRef<HTMLButtonElement>(null);
   const [review, toggle] = useState(false);
@@ -153,7 +157,7 @@ export function Atmosphere(props: Controls) {
           <strong>{Math.floor(progress * 100)}%</strong>
         </div>
       ) : reason ? (
-        <p role="status">{reason}</p>
+        <p role="status">{readProject(lang, reason)}</p>
       ) : (
         <button type="button" className="project-btn" onClick={() => toggle(true)}>
           {legends.reviewCycle}

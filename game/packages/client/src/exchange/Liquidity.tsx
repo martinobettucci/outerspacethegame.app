@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM_APP.md §8/§14.79 | docs/MANUAL_PLAN.md §5/§10.59 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1–§6 | docs/DESIGN_GUIDE.md §6, §11, §18 | docs/DESIGN_SYSTEM.md §6–§9 | docs/DESIGN_SYSTEM_APP.md §5, §5.1, §7–§9, §14 | docs/MANUAL_PLAN.md §5–§6 */
@@ -48,7 +49,7 @@ export function AddLiquidity({ marketId, pair }: {
     review({
       title: t.add, rows: [[t.port, port.name], [t.from, port.own ? t.stock : ship?.name], ...rows],
       ore: port.own ? { worldId: port.id, tons: x === 'ore' ? deposit.x : y === 'ore' ? deposit.y : 0 } : undefined,
-      confirm: t.deposit, note: t.shareHelp, transfer: !port.own, done: t.deposited,
+      confirm: t.deposit, note: t.shareHelp, transfer: !port.own, done: 'deposited',
       execute: () => post('liquidity', {
         bodyId: port.id, marketId, slotIndex: pair.index, action: 'add', tonsX: deposit.x,
         shipId: port.own ? undefined : ship?.id, expected: { x, y, maxY: deposit.y },
@@ -84,7 +85,7 @@ export function Withdrawal({ position }: { position: ExchangePosition }) {
       title: t.remove,
       rows: [[t.port, position.port], [t.slot, slotIndex + 1], [t.portion, `${number(Number(pct))}%`], ...rows],
       confirm: t.remove, note: output.closes ? t.poolCloses : t.shareHelp,
-      dangerous: output.closes, done: t.withdrawnShare, after: owner ? undefined : () => claims('collect'),
+      dangerous: output.closes, done: 'withdrawnShare', after: owner ? undefined : () => claims('collect'),
       execute: () => post('liquidity', {
         bodyId, marketId, slotIndex, action: 'remove', pct: Number(pct),
         expected: { x, y, minX: output.x, minY: output.y },

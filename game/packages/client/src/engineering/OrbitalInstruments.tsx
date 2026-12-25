@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
 import { useLanguage as usePanelLanguage } from '../i18n/session';
@@ -14,7 +15,8 @@ import { clearance } from './clearance';
 import { lifePanel } from './lifeline';
 import { drawTelegraph } from './telegraph';
 import { stationPlan } from './stationPlan';
-import { projectData } from './projects';
+import { cabinIssue, projectData } from './projects';
+import { readProject, tellProject } from './projectNotice';
 
 export function chronometer(start: string | null, finish: string | null, now: number) {
   const t0 = Date.parse(start ?? ''),
@@ -136,7 +138,8 @@ export function YardDesk({
   open: () => void;
   deliver: () => void;
 }) {
-  const legends = industryLabels[usePanelLanguage()];
+  const lang = usePanelLanguage();
+  const legends = industryLabels[lang];
   const hull = world.orbital?.hull;
   const now = useClock(!!hull?.readyAt);
   if (!hull) return null;
@@ -144,15 +147,16 @@ export function YardDesk({
   const wait = hull.readyAt ? Date.parse(hull.readyAt) - now : null;
   const live = world.buildings.some((b) => b.id === site && b.status === 'active');
   const permit = world.tech.maskAllowed.includes('artificial_planet_yard');
-  const help = !live
-    ? 'Waiting for an active yard.'
+  const hint = !live
+    ? tellProject('noYard')
     : !permit
-      ? 'An Industrialist council must authorize the yard.'
+      ? tellProject('noCouncil')
       : wait === null
-        ? 'Only colonizers stored here count. Make more at the spaceport.'
+        ? tellProject('colonizers')
         : wait > 0
-          ? 'The hull will stay here until you commission it.'
-          : world.orbital?.cabins.issue;
+          ? tellProject('berthed')
+          : null;
+  const help = hint ? readProject(lang, hint) : cabinIssue(world, lang);
   return (
     <section className="orbital-works" aria-label={legends.orbitalYard}>
       <div className="orbital-stamp">

@@ -1,5 +1,8 @@
+/** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §1–§6 | docs/DESIGN_GUIDE.md §4/§6/§15 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6 | docs/MANUAL_PLAN.md §5. */
+import { tellCouncil } from './councilNotice.js';
+import { askCouncil } from './councilDecision.js';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { diplomacyLabels } from '../i18n/diplomacyLabels';
 import { useState } from 'react';
@@ -37,7 +40,7 @@ export function Signals({ desk }: { desk: SignalDesk }) {
   async function answer(id: string) {
     const result = await run(async () => ({
       ok: true, id: (await api.pingBack(id)).channelId,
-    }), t.comms.channelOpened);
+    }), tellCouncil('channelOpen'));
     if (result) setPicked(result.id);
   }
 
@@ -70,10 +73,8 @@ export function Signals({ desk }: { desk: SignalDesk }) {
                   </button>
                   <button type="button" className="dip-icon" aria-label={`${legends.dismissHailFrom} ${p.fromName}`}
                     title={legends.dismissWithoutOpeningAChannel} disabled={busy}
-                    onClick={() => void issue({ kind: 'dismiss', id: p.id }, 'Hail dismissed.', {
-                      title: 'Leave the hail unanswered?',
-                      detail: `${p.fromName} can send another hail later. No channel opens today.`,
-                      accept: 'Dismiss hail',
+                    onClick={() => void issue({ kind: 'dismiss', id: p.id }, tellCouncil('hailDismissed'), {
+                      ask: askCouncil('dismissHail', p.fromName),
                     })}>
                     <BellOff size={16} aria-hidden />
                   </button>

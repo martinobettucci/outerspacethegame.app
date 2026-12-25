@@ -1,6 +1,8 @@
+/** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 /** @spec docs/BACKLOG.md#O6-14 | docs/POP_V2_PLAN.md §BD.1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 k | docs/BALANCE_LOG.md Round 14 | docs/DESIGN_SYSTEM_APP.md §14.26 | docs/MANUAL_PLAN.md §10.4 */
+import { tellChart, type ChartNotice } from '../scenes/chartNotice';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { fleetLabels } from '../i18n/fleetLabels';
 import {lazy as loadTemplate,Suspense} from 'react'
@@ -106,7 +108,7 @@ export function SettlementPanel({
   lang?:'en'|'fr';
   released: (id: string) => void;
   refresh: () => Promise<void>;
-  feedback: (message: string) => void;
+  feedback: (message: ChartNotice) => void;
 }) {
   const legends = fleetLabels[usePanelLanguage(lang)];
   const t = textFor(lang);
@@ -196,7 +198,7 @@ export function SettlementPanel({
     if (confirm) founding.current?.focus();
   }, [confirm]);
 
-  async function command(order: () => Promise<unknown>, success: string, clear = false) {
+  async function command(order: () => Promise<unknown>, success: ChartNotice, clear = false) {
     if (busy) return;
     setBusy(true);
     try {
@@ -206,8 +208,7 @@ export function SettlementPanel({
       feedback(success);
       await refresh();
     } catch (error) {
-      const err = error as ApiError;
-      feedback(err.message ?? err.error);
+      feedback(tellChart('failed', error));
     } finally {
       setBusy(false);
     }
@@ -270,7 +271,7 @@ export function SettlementPanel({
                        await call('POST','/registry/landfall',{bodyId:world.id,hulls},me.player.id)
                        await refreshMe()
                        setDetail(undefined)
-                     },(lang==='fr'?'Colonie fondée · ':'Colony founded · ')+world.name,true)}/>
+                     },tellChart('founded', world.name),true)}/>
                    </Suspense>
                 ):<small>{legends.noPassengersAboardLandYour}</small> : !portActive ? (
                   <small data-alert>{legends.activateASpaceportToTransfer}</small>
@@ -332,7 +333,7 @@ export function SettlementPanel({
                             ? approve({ world: world.id, crew: values })
                             : void command(
                                 () => api.transferSettlers(ship.id, { ...values, direction: 'embark' }),
-                                t.galaxy.settlersMoved,
+                                tellChart('line', 'settlersMoved'),
                                 true,
                               )
                         }
@@ -359,7 +360,7 @@ export function SettlementPanel({
                                 approve(null);
                                 await refreshMe();
                               },
-                              'Colony abandoned. Passengers aboard.',
+                              tellChart('abandoned'),
                               true,
                             ).finally(() => approve(null));
                           }}
@@ -373,7 +374,7 @@ export function SettlementPanel({
                         onClick={() =>
                           void command(
                             () => api.transferSettlers(ship.id, { ...values, direction: 'disembark' }),
-                            t.galaxy.settlersMoved,
+                            tellChart('line', 'settlersMoved'),
                             true,
                           )
                         }
@@ -410,7 +411,7 @@ export function SettlementPanel({
                     onClick={() =>
                       void command(
                         () => api.itemCargoMove(ship.id, COLONIZER_ITEM_KEY, 'load'),
-                        t.galaxy.colonizerLoaded,
+                        tellChart('line', 'colonizerLoaded'),
                       )
                     }
                   >
@@ -451,7 +452,7 @@ export function SettlementPanel({
                 className="chart-key chart-key--hot"
                 onClick={() =>
                   confirm
-                    ? void command(() => api.colonize(ship.id), t.galaxy.colonizeStarted)
+                    ? void command(() => api.colonize(ship.id), tellChart('line', 'colonizeStarted'))
                     : setConfirm(true)
                 }
               >

@@ -1,5 +1,8 @@
+/** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §1–§6 | docs/DESIGN_GUIDE.md §4/§6/§15 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6 | docs/MANUAL_PLAN.md §5. */
+import { tellCouncil, type CouncilNotice } from './councilNotice.js';
+import { askCouncil } from './councilDecision.js';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { diplomacyLabels } from '../i18n/diplomacyLabels';
 import { useState, type FormEvent } from 'react';
@@ -20,7 +23,7 @@ function MemberRow({ group, person }: { group: FactionDossier; person: Member })
   const Icon = person.role === 'owner' ? Crown : person.role === 'moderator' ? Shield :
     person.role === 'banned' ? Ban : person.role === 'invited' ? UserPlus : BadgeCheck;
 
-  function action(kind: FactionAction, caption: string, success: string, confirm?: Decision) {
+  function action(kind: FactionAction, caption: string, success: CouncilNotice, confirm?: Decision) {
     return (
       <button type="button" className="dip-button" disabled={busy}
         data-tone={confirm?.danger ? 'danger' : undefined}
@@ -40,28 +43,20 @@ function MemberRow({ group, person }: { group: FactionDossier; person: Member })
       {canModerate && (
         <div className="dip-actions">
           {person.role === 'founder' &&
-            action('withdraw', 'Remove founder', 'Signature removed.', {
-              title: 'Remove a founding signature?',
-              detail: `${person.name} will no longer count toward the founding quorum.`,
-              accept: 'Remove founder', danger: true,
+            action('withdraw', legends.removeFounder, tellCouncil('signatureRemoved'), {
+              ask: askCouncil('removeFounder', person.name), danger: true,
             })}
-          {person.role === 'invited' && action('withdraw', 'Withdraw', 'Invitation withdrawn.')}
+          {person.role === 'invited' && action('withdraw', legends.withdraw, tellCouncil('invitationWithdrawn'))}
           {person.role === 'banned' &&
-            action('pardon', 'Lift ban', 'Ban lifted. They can accept a new invitation.')}
-          {owner && person.role === 'member' && action('promote', 'Promote', 'Moderator appointed.', {
-            title: `Make ${person.name} a moderator?`,
-            detail: 'Moderators can invite contacts, withdraw invitations and manage member bans.',
-            accept: 'Appoint moderator',
+            action('pardon', legends.liftBan, tellCouncil('banLifted'))}
+          {owner && person.role === 'member' && action('promote', legends.promote, tellCouncil('promoted'), {
+            ask: askCouncil('promote', person.name),
           })}
-          {owner && person.role === 'moderator' && action('demote', 'Demote', 'Moderator returned to member.', {
-            title: 'End moderator duties?',
-            detail: `${person.name} remains a member and loses permission to manage the roster.`,
-            accept: 'Demote',
+          {owner && person.role === 'moderator' && action('demote', legends.demote, tellCouncil('demoted'), {
+            ask: askCouncil('demote', person.name),
           })}
-          {ban && action('ban', 'Ban', 'Member excluded.', {
-            title: 'Exclude this member?',
-            detail: `${person.name} loses faction rights immediately. A retired banner remains visible for ${BANNER_GRACE_HOURS} hours. Allied garrisons can be impounded.`,
-            accept: 'Ban member', type: person.name, danger: true,
+          {ban && action('ban', legends.ban, tellCouncil('excluded'), {
+            ask: askCouncil('ban', person.name), type: person.name, danger: true,
           })}
         </div>
       )}
@@ -84,7 +79,7 @@ export function Roster({ group }: { group: FactionDossier }) {
     e.preventDefault();
     if (!recipient) return;
     if (await issue({ kind: 'faction', id: group.id, action: 'invite', target: recipient.withId },
-      `Invitation sent to ${recipient.withName}.`)) setPicked('');
+      tellCouncil('invitationSent', recipient.withName))) setPicked('');
   }
   return (
     <section className="dip-stack">

@@ -1,6 +1,8 @@
+/** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §9 | docs/DESIGN_GUIDE.md §18 | docs/MANUAL_PLAN.md §6 */
 /** @spec docs/BACKLOG.md#O3 | docs/BACKLOG.md#O4 | docs/DIPLOMACY.md §1–7 | docs/EXCHANGE.md §1–8 | docs/COMBAT.md §1–8 */
+import { tellChart, type ChartNotice } from '../scenes/chartNotice';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { fleetLabels } from '../i18n/fleetLabels';
 import { projectedBalance, TransferAdvice } from '../exchange/TransferAdvice';
@@ -38,7 +40,7 @@ const canServe = (s: ShipView) =>
   !s.claimingTargetId;
 const name = (id: ResourceId) => RESOURCES[id].name;
 type Receivable = NonNullable<ReturnType<typeof reserveGauge>>;
-type Completion = { ship: ShipView; refresh: () => Promise<void>; feedback: (s: string) => void };
+type Completion = { ship: ShipView; refresh: () => Promise<void>; feedback: (s: ChartNotice) => void };
 type Offers = Awaited<ReturnType<typeof api.innateOffers>>['offers'];
 
 function QuantityControl({
@@ -151,17 +153,10 @@ export function SupplyLine({ ship, fleet, refresh, feedback }: Completion & { fl
     wait(true);
     try {
       const result = await api.transferStores(ship.id, { shipId: dest.id, resource: key, tons });
-      feedback(
-        'Transfer complete · ' +
-          dest.name +
-          ' · ' +
-          precise(result.after) +
-          (result.slot === 'fuel' ? ' u ' : ' T ') +
-          result.slot,
-      );
+      feedback(tellChart('pumped', dest.name, result.after, result.slot));
       await refresh();
     } catch (error) {
-      feedback((error as ApiError).message ?? 'Line closed. Recheck the two ships.');
+      feedback(tellChart('failed', error));
     } finally {
       wait(false);
     }
@@ -370,19 +365,10 @@ export function SupplyOrder({
         stores: draft.stores,
         expected: { sell: draft.resource, want: draft.tender, maxT: draft.sellT },
       });
-      feedback(
-        'Hospitality honored · −' +
-          precise(result.paidT) +
-          ' T ' +
-          name(draft.tender) +
-          ' · +' +
-          precise(result.boughtT) +
-          ' T ' +
-          name(draft.resource),
-      );
+      feedback(tellChart('served', result.paidT, draft.tender, result.boughtT, draft.resource));
       await refresh();
     } catch (error) {
-      feedback((error as ApiError).message ?? 'Supplier unavailable.');
+      feedback(tellChart('failed', error));
     } finally {
       review(undefined);
       wait(false);

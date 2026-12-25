@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1–§6 | docs/DESIGN_GUIDE.md §6, §11, §18 | docs/DESIGN_SYSTEM.md §6–§9 | docs/DESIGN_SYSTEM_APP.md §5, §5.1, §7–§9, §14 | docs/MANUAL_PLAN.md §5–§6 */
 import { useState, type ReactNode } from 'react';
@@ -25,7 +26,7 @@ function MoveObject({ lot }: { lot: ExchangeAsset }) {
   return <Form onSubmit={() => review({
     title: t.moveAsset, rows: [[t.port, port.name], [t.asset, lotName(messages, lot)], [t.from, text(current)], [t.to, text(target)]],
     note: target?.public ? t.reveal : t.privateNote,
-    confirm: t.moveAsset, done: t.displayed,
+    confirm: t.moveAsset, done: 'displayed',
     execute: () => post('display', { bodyId: port.id, assetId: lot.id, kind: lot.kind, warehouseId: where || null }),
   })} reason={!where && !buffer ? t.chooseStore : ''} label={t.review}>
     <LotPreview lot={lot} />
@@ -55,7 +56,7 @@ function StoreVisibility({ store }: { store: Store }) {
       title: label, rows: [[t.port, port.name], [t.namedWarehouse, store.name], [t.objects, count]],
       confirm: label, note: store.public ? t.cloak : t.reveal,
       execute: () => api.setBuildingSettings(port.id, store.id, { visibility: store.public ? 'private' : 'public' }),
-      done: t.displayed,
+      done: 'displayed',
     })}>{label}</button>
   </div>;
 }

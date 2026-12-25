@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM_APP.md §8/§14.79 | docs/MANUAL_PLAN.md §5/§10.59 */
@@ -127,7 +128,7 @@ export function MarketTerms({ market, index, mode, pair }: Props) {
         });
         return post('terms', { ...location, action: 'terms', acceptsVisitors, terms });
       },
-      done: seed ? t.seeded : t.configured,
+      done: seed ? 'seeded' : 'configured',
     });
   };
   return <Form onSubmit={submit} label={label} reason={reason}
@@ -157,7 +158,7 @@ export function MarketTerms({ market, index, mode, pair }: Props) {
         title: t.stop, rows: [[t.port, port.name], [t.slot, `${market.name} · ${index + 1}`],
           [t.input, <Resource id={previous.give} />], [t.payout, <Resource id={previous.get} />]],
         note: t.stopHelp, dangerous: true, confirm: t.stop,
-        execute: () => post('terms', { ...location, action: 'close' }), done: t.stopped,
+        execute: () => post('terms', { ...location, action: 'close' }), done: 'stopped',
       })}>{t.stop}</button>
     </div>}
   </Form>;

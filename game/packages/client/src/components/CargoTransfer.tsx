@@ -1,8 +1,10 @@
+/** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM_APP.md §8/§14.79 | docs/MANUAL_PLAN.md §5/§10.59 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–8 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
+import { readChart, tellChart, type ChartNotice } from '../scenes/chartNotice';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { fleetLabels } from '../i18n/fleetLabels';
 import { useState, useEffect, useRef } from 'react';
@@ -137,10 +139,11 @@ export function CargoTransfer({
   port: string;
   carrierRoom?: number;
 }) {
-  const legends = fleetLabels[usePanelLanguage()];
+  const lang = usePanelLanguage();
+  const legends = fleetLabels[lang];
   const [pending, setPending] = useState(false);
   const [draft, setDraft] = useState('1');
-  const [receipt, setReceipt] = useState('');
+  const [receipt, setReceipt] = useState<ChartNotice | null>(null);
   const [failed, setFailed] = useState(false);
   const controls = useRef<HTMLDivElement>(null);
   const fader = useRef<HTMLDivElement>(null);
@@ -155,27 +158,21 @@ export function CargoTransfer({
   const clean = (v: number) => Number(v.toFixed(9));
   const stop = Math.max(0.1, Math.floor(max * 10 + 1e-8) / 10);
   function adjust(value: string) {
-    setReceipt('');
+    setReceipt(null);
     setFailed(false);
     setDraft(value);
   }
   async function send(direction: 'load' | 'unload') {
     if (pending || !(direction === 'load' ? canLoad : canUnload)) return;
-    setReceipt('');
+    setReceipt(null);
     setFailed(false);
     setPending(true);
     try {
       await transfer(resource, amount, direction);
-      setReceipt(
-        (direction === 'load' ? 'Loaded ' : 'Unloaded ') +
-          cargoMass(amount) +
-          ' T · ' +
-          displayKey(resource),
-      );
+      setReceipt(tellChart('cargoMoved', direction, amount, resource));
     } catch (e) {
-      const problem = e as ApiError;
       setFailed(true);
-      setReceipt(problem.message ?? problem.error ?? 'Cargo refused');
+      setReceipt(tellChart('failed', e));
     } finally {
       refresh();
       setPending(false);
@@ -271,7 +268,7 @@ export function CargoTransfer({
       <span role="status" data-alert={failed}>
         {pending
           ? legends.transferring
-          : receipt ||
+          : (receipt && readChart(lang, receipt)) ||
             (stock === null
               ? legends.dockBalanceUnavailable
               : !valid

@@ -1,6 +1,8 @@
+/** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O2-35 | docs/FLIGHT.md §27 | docs/FLEET_INSTRUCTIONS.md §11 | docs/DAT.md §14.49 | docs/DESIGN_SYSTEM_APP.md §14.70 | docs/MANUAL_PLAN.md §10.49 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–8.1 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/DESIGN_SYSTEM.md §6–9 | docs/DESIGN_SYSTEM_APP.md §14.30/14.33 | docs/MANUAL_PLAN.md §10.11 */
+import { problemText } from '../i18n/problems';
 import {jointFlight} from '../watch/fleetIndex'
 import {useLanguage,useLanguageControl} from '../i18n/session';
 import { useState, useRef, useMemo, useEffect } from 'react';
@@ -27,7 +29,7 @@ import {
   type FlightRecord,
   type ProgrammeChange,
 } from '@atg/shared';
-import { api, type ApiError, type ShipView, type GalaxyBody, type StargateView } from '../api';
+import { api, type ShipView, type GalaxyBody, type StargateView } from '../api';
 import { useDialogFocus } from '../components/useDialogFocus';
 import { Analog, Indicator } from '../components/Hardware';
 import { ShuttleEditor, type RouteOrder } from './ShuttleEditor';
@@ -93,6 +95,26 @@ function slotAvailable(m: Mode, s: ShipView) {
       return s.tankU > 0;
   }
 }
+type DeskProblem = 'berths' | 'route' | { patrol: PatrolValue; sites: GalaxyBody[] } | { error: unknown };
+type DeskNews = keyof (typeof news)['en'];
+const news = {
+  en: {
+    stopped: 'Programme stopped. Paid flights continue.',
+    resumed: 'Resume requested.',
+    signed: 'Programme signed.',
+  },
+  fr: {
+    stopped: 'Ordre arrêté. Les vols payés continuent.',
+    resumed: 'Reprise demandée.',
+    signed: 'Programme signé.',
+  },
+};
+function describeProblem(problem: DeskProblem, lang: Language): string {
+  if (problem === 'berths') return lang === 'fr' ? 'Escales indisponibles.' : 'Review both berths.';
+  if (problem === 'route') return lang === 'fr' ? 'Relire les escales.' : 'Review the route again.';
+  if ('error' in problem) return problemText(problem.error, lang, true);
+  return patrolWarnings(problem.sites, problem.patrol, lang)[0] ?? '';
+}
 export function FlightDesk({ ship, fleet, bodies, gates, book, viewer, close, refresh }: FlightDeskProps) {
   const t = book.rows?.find((record) => record.shipId === ship.id);
   const [modeKey, pick] = useState<Mode>(
@@ -102,8 +124,8 @@ export function FlightDesk({ ship, fleet, bodies, gates, book, viewer, close, re
   const [closed, setClosed] = useState<FlightRecord>();
   const [draft, setDraft] = useState<FlightProgramme>();
   const [latched, lock] = useState(false);
-  const [error, warn] = useState('');
-  const [message, tell] = useState('');
+  const [error, warn] = useState<DeskProblem | null>(null);
+  const [message, tell] = useState<DeskNews | null>(null);
   const [conditions, setConditions] = useState<GateCheck[]>([]);
   const [patrol, planPatrol] = useState<PatrolValue>(initialPatrol);
   const [period, repeat] = useState(1);
@@ -119,7 +141,7 @@ export function FlightDesk({ ship, fleet, bodies, gates, book, viewer, close, re
   };
   const edit = () => {
     setDraft(undefined);
-    warn('');
+    warn(null);
     requestAnimationFrame(() => goTo(editing.current));
   };
   const working = useRef(false);
@@ -148,7 +170,7 @@ export function FlightDesk({ ship, fleet, bodies, gates, book, viewer, close, re
   }, [t?.id, t?.wake]);
   useEffect(() => {
     if (!message) return;
-    const timer = setTimeout(() => tell(''), 4300);
+    const timer = setTimeout(() => tell(null), 4300);
     return () => clearTimeout(timer);
   }, [message]);
   useEffect(() => {
@@ -268,8 +290,8 @@ export function FlightDesk({ ship, fleet, bodies, gates, book, viewer, close, re
   const signal = t?.blocked ? 'blocked' : t ? 'active' : draft ? 'ready' : 'off';
   const switchTo = (mode: Mode) => {
     if (t || working.current) return;
-    warn('');
-    tell('');
+    warn(null);
+    tell(null);
     pick(mode);
     setFreight(null);
     setConditions([]);
@@ -278,15 +300,15 @@ export function FlightDesk({ ship, fleet, bodies, gates, book, viewer, close, re
     editing.current?.closest('.fd-scroll')?.scrollTo(0, 0);
   };
   function preview(next: FlightProgramme) {
-    warn('');
-    tell('');
+    warn(null);
+    tell(null);
     setDraft(next);
   }
   const base = { checks: conditions, start: origin(ship) };
   function shuttle(order: RouteOrder) {
     const destination = ports.find((q) => q.id === order.receiver && q.own);
     if (!home || !destination) {
-      warn(fr ? 'Escales indisponibles.' : 'Review both berths.');
+      warn('berths');
       return;
     }
     const pack = (c: { resource: string; tons: number; floor: number }) => ({
@@ -308,7 +330,7 @@ export function FlightDesk({ ship, fleet, bodies, gates, book, viewer, close, re
     const destination = ports.find((q) => q.id === order.port);
     const v = deals.find((row) => row.id === order.gate?.id && row.port === order.port)?.via;
     if (!home || !destination || (order.gate && !v)) {
-      warn(fr ? 'Relire les escales.' : 'Review the route again.');
+      warn('route');
       return;
     }
     preview({
@@ -348,7 +370,7 @@ export function FlightDesk({ ship, fleet, bodies, gates, book, viewer, close, re
   function patrolReview() {
     const warnings = patrolWarnings(sites, patrol, lang);
     if (warnings.length) {
-      warn(warnings[0]!);
+      warn({ patrol, sites });
       return;
     }
     preview({
@@ -364,8 +386,8 @@ export function FlightDesk({ ship, fleet, bodies, gates, book, viewer, close, re
     if (command === 'sign' ? !draft || t || previewWarning || unavailable : !t) return;
     working.current = true;
     lock(true);
-    warn('');
-    tell('');
+    warn(null);
+    tell(null);
     try {
       const result =
         command === 'sign'
@@ -377,24 +399,13 @@ export function FlightDesk({ ship, fleet, bodies, gates, book, viewer, close, re
       setDraft(undefined);
       setConditions([]);
       if (command === 'stop')
-        tell(
-          fr ? 'Ordre arrêté. Les vols payés continuent.' : 'Programme stopped. Paid flights continue.',
-        );
+        tell('stopped');
       else
-        tell(
-          command === 'resume'
-            ? fr
-              ? 'Reprise demandée.'
-              : 'Resume requested.'
-            : fr
-              ? 'Programme signé.'
-              : 'Programme signed.',
-        );
+        tell(command === 'resume' ? 'resumed' : 'signed');
       void refresh();
     } catch (e) {
       if (!live.current) return;
-      const fail = e as ApiError;
-      warn(fail.message ?? fail.error ?? (fr ? 'Vérifiez le dernier reçu.' : 'Read the latest receipt.'));
+      warn({ error: e });
       await book.read();
     } finally {
       if (live.current) lock(false);
@@ -468,7 +479,7 @@ export function FlightDesk({ ship, fleet, bodies, gates, book, viewer, close, re
             ports={sites}
             value={patrol}
             onValue={(v) => {
-              warn('');
+              warn(null);
               planPatrol(v);
             }}
             locked={busy}
@@ -618,7 +629,9 @@ export function FlightDesk({ ship, fleet, bodies, gates, book, viewer, close, re
               ? fr
                 ? 'Liaison perdue. Attendre la relecture.'
                 : 'Link lost. Waiting for the latest order.'
-              : error || message}
+              : error
+                ? describeProblem(error, lang)
+                : message && news[lang][message]}
             {book.fault && (
               <button type="button" onClick={() => void book.read()}>
                 <RefreshCw size={13} />
@@ -733,7 +746,7 @@ export function FlightDesk({ ship, fleet, bodies, gates, book, viewer, close, re
                   measure={(c) => measureCheck(c, ship, lang, world.data, other.data)}
                   value={conditions}
                   update={(v) => {
-                    warn('');
+                    warn(null);
                     setConditions(v);
                   }}
                   language={lang}

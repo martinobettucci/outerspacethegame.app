@@ -1,6 +1,9 @@
+/** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §2–4/§9 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §1–§6 | docs/DESIGN_GUIDE.md §4/§6/§15 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6 | docs/MANUAL_PLAN.md §5. */
+import { tellCouncil } from './councilNotice.js';
+import { askCouncil } from './councilDecision.js';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { diplomacyLabels } from '../i18n/diplomacyLabels';
 import { useState, type FormEvent } from 'react';
@@ -20,7 +23,7 @@ function Grant({ grant }: { grant: ChartGrant }) {
   const legends = diplomacyLabels[usePanelLanguage()];
   const { setView } = useAppState();
   const { issue, busy } = useCouncil();
-  const verb = grant.outgoing ? 'Revoke grant' : 'End grant';
+  const verb = grant.outgoing ? legends.revokeGrant : legends.endGrant;
   const planet = grant.kind === 'planet';
   return (
     <section className="dip-sheet">
@@ -41,9 +44,8 @@ function Grant({ grant }: { grant: ChartGrant }) {
               <Orbit size={16} aria-hidden /> {legends.viewOnChart}
             </button>}
           <button type="button" className="dip-button" disabled={busy}
-            onClick={() => void issue({ kind: 'revoke', id: grant.id }, 'Grant ended.', {
-              title: `${verb}?`, detail: `This live view at ${grant.worldName} will end. Direct discoveries and delivered reports remain available.`,
-              accept: verb,
+            onClick={() => void issue({ kind: 'revoke', id: grant.id }, tellCouncil('grantEnded'), {
+              ask: askCouncil(grant.outgoing ? 'revokeGrant' : 'endGrant', grant.worldName),
             })}>{verb}</button>
         </div>
       </div>
@@ -85,21 +87,17 @@ function Share({ data, onSent }: { data: ChartDesk; onSent: (id: string) => void
       const result = await issue({
         kind: 'report', targetId: subject.id, guestId: contact.withId,
         terms: paid && port ? { portId: port.id, resource, tons: Number(tons) } : undefined,
-      }, paid ? 'Report offered. Awaiting local payment.' : 'Report delivered.', {
-        title: paid ? 'Offer a copy?' : 'Deliver a permanent copy?',
-        detail: paid
-          ? `${contact.withName} can buy a dated scan of ${subject.name} for ${quantity(Number(tons))} T ${RESOURCES[resource].name} at ${port?.name}. Payment ends starter protection for both parties.`
-          : `${contact.withName} will retain the complete deep scan of ${subject.name}. Sending the copy cannot be undone.`,
-        accept: paid ? 'Offer report' : 'Deliver copy',
+      }, tellCouncil(paid ? 'reportOffered' : 'reportDelivered'), {
+        ask: paid && port
+          ? askCouncil('offerReport', contact.withName, subject.name, { tons: Number(tons), resource }, port.name)
+          : askCouncil('deliverReport', contact.withName, subject.name),
       });
       if (result?.id) onSent(result.id);
       return;
     }
     const result = await issue({ kind: 'share', bodyId: subject.id, source: kind, guestId: contact.withId },
-      'Live grant issued.', {
-        title: `Share the ${kind}?`,
-        detail: `${contact.withName} will receive ${kind === 'planet' ? 'strategic intel on' : 'sight through the telescope at'} ${subject.name}. This uses one standing grant slot until ended.`,
-        accept: 'Issue grant',
+      tellCouncil('grantIssued'), {
+        ask: askCouncil('share', kind, contact.withName, subject.name),
       });
     if (result?.id) onSent(result.id);
   }

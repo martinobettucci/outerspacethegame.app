@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1–§6 | docs/DESIGN_GUIDE.md §6, §11, §18 | docs/DESIGN_SYSTEM.md §6–§9 | docs/DESIGN_SYSTEM_APP.md §5, §5.1, §7–§9, §14 | docs/MANUAL_PLAN.md §5–§6 */
 import { useState } from 'react';
@@ -58,7 +59,7 @@ function ClaimForm({ claim, choices }: { claim: ExchangeClaim; choices: Destinat
     if (max !== null) rows.push([t.remaining, tonnes(max - tons)]);
     review({
       title: t.collectReview, rows, confirm: t.collect,
-      done: max !== null && tons < max ? t.collectedPart : t.collected,
+      done: max !== null && tons < max ? 'collectedPart' : 'collected',
       execute: () => post('collect', {
         claimId: claim.id, shipId: vessel?.id, targetBodyId: target.body?.id,
         tons: max === null ? undefined : tons,

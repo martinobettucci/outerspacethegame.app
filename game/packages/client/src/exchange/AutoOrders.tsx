@@ -1,6 +1,8 @@
+/** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §3/§5/§9–10 | docs/COMBAT.md §9 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §5/§6 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1–§6 | docs/DESIGN_GUIDE.md §6, §11, §18 | docs/DESIGN_SYSTEM.md §6–§9 | docs/DESIGN_SYSTEM_APP.md §5, §5.1, §7–§9, §14 | docs/MANUAL_PLAN.md §5–§6 */
+import { tellChart, type ChartNotice } from '../scenes/chartNotice';
 import { useState } from 'react';
 import { CirclePlus, Trash2 } from 'lucide-react';
 import {
@@ -77,7 +79,7 @@ export function ShipOrders({
 }: {
   ship: ShipView;
   reload: () => Promise<unknown>;
-  feedback: (message: string) => void;
+  feedback: (message: ChartNotice) => void;
 }) {
   const {exchangeText: t}=usePortText();
   const [focus, show] = useState<OrderHull | null>(null);
@@ -113,7 +115,7 @@ export function ShipOrders({
               back={() => review(undefined)}
               complete={(d) => {
                 stop();
-                feedback(d.done);
+                feedback(tellChart('port', d.done));
                 void reload();
               }}
             />
@@ -201,7 +203,7 @@ export function AutoOrders({ ship, review }: { ship: OrderHull; review: Review }
         t.disarmNote
       ),
       execute: () => api.setAutoTrade(ship.id, rules),
-      done: rules.length ? t.armed : t.disarmed,
+      done: rules.length ? 'armed' : 'disarmed',
     });
   };
   return (

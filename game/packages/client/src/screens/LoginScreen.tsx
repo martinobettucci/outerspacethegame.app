@@ -1,7 +1,9 @@
+/** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P1 “Auth + account lifecycle”; docs/GAME_BOOK.md §19; docs/DAT.md §5. */
 import { useLanguage as usePanelLanguage } from '../i18n/session';
+import { useText } from '../i18n/language';
 import { signLabels } from '../i18n/signLabels';
 import { type ComponentType, useEffect, useState, type FormEvent } from 'react';
 import {
@@ -50,6 +52,9 @@ const ARCHETYPE_ICONS: Record<Archetype, LucideIcon> = {
   diplomatic: Handshake,
 };
 
+/** The refusal in memory is a key of the sign-in dictionary. */
+type SignInProblem = 'badCredentials' | 'emailTaken' | 'saturated' | 'invalidInput' | 'genericError';
+
 export function LoginScreen() {
   const legends = signLabels[usePanelLanguage()];
   const { refreshMe } = useAppState();
@@ -61,7 +66,8 @@ export function LoginScreen() {
   const [politics, setPolitics] = useState<Archetype>('industrialist');
   // Role hovered/focused for preview; falls back to the committed selection.
   const [previewPolitics, setPreviewPolitics] = useState<Archetype | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<SignInProblem | null>(null);
+  const problems = useText().auth;
   const [busy, setBusy] = useState(false);
 
   const shownPolitics = previewPolitics ?? politics;
@@ -81,13 +87,13 @@ export function LoginScreen() {
       await refreshMe();
     } catch (err) {
       const apiErr = err as ApiError;
-      if (apiErr.error === 'bad_credentials') setError(t.auth.badCredentials);
-      else if (apiErr.error === 'email_taken') setError(t.auth.emailTaken);
+      if (apiErr.error === 'bad_credentials') setError('badCredentials');
+      else if (apiErr.error === 'email_taken') setError('emailTaken');
       /** @spec docs/BACKLOG.md#O6-26 | docs/DESIGN_GUIDE.md §2.2 */
-      else if (apiErr.error === 'universe_saturated') setError(t.auth.saturated);
+      else if (apiErr.error === 'universe_saturated') setError('saturated');
       else if (apiErr.error === 'invalid_input' || apiErr.status === 400)
-        setError(t.auth.invalidInput);
-      else setError(t.auth.genericError);
+        setError('invalidInput');
+      else setError('genericError');
     } finally {
       setBusy(false);
     }
@@ -215,7 +221,7 @@ export function LoginScreen() {
 
           {error && (
             <p className="ls-auth-form__error" role="alert">
-              {error}
+              {problems[error]}
             </p>
           )}
 

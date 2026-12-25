@@ -1,5 +1,8 @@
+/** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §1–§6 | docs/DESIGN_GUIDE.md §4/§6/§15 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6 | docs/MANUAL_PLAN.md §5. */
+import { tellCouncil } from './councilNotice.js';
+import { askCouncil } from './councilDecision.js';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { diplomacyLabels } from '../i18n/diplomacyLabels';
 import { useState, type FormEvent } from 'react';
@@ -22,7 +25,7 @@ function Participants({ room }: { room: DiplomaticTable }) {
     e.preventDefault();
     if (!person) return;
     if (await issue({ kind: 'table', id: room.id, action: 'invite', guestId: person.withId },
-      `Invited ${person.withName} to ${room.name}.`)) setPicked('');
+      tellCouncil('tableInvited', person.withName, room.name))) setPicked('');
   }
   return (
     <details className="dip-room">
@@ -47,10 +50,8 @@ function Participants({ room }: { room: DiplomaticTable }) {
               {host && !p.mine && (
                 <button type="button" className="dip-button" disabled={busy}
                   onClick={() => void issue({ kind: 'table', id: room.id, action: 'remove', guestId: p.id },
-                    `Removed ${p.name} from ${room.name}.`, {
-                      title: p.invited ? 'Withdraw invitation?' : 'Remove this guest?',
-                      detail: `${p.name} will need a fresh invitation to enter this table.`,
-                      accept: p.invited ? 'Withdraw' : 'Remove guest', danger: true,
+                    tellCouncil('tableRemoved', p.name, room.name), {
+                      ask: askCouncil(p.invited ? 'uninvite' : 'removeGuest', p.name), danger: true,
                     })}>
                   <UserMinus size={15} aria-hidden /> {p.invited ? legends.withdraw : legends.remove}
                 </button>
@@ -66,11 +67,8 @@ function Participants({ room }: { room: DiplomaticTable }) {
           ) : (
             <button type="button" className="dip-button" data-tone="danger" disabled={busy}
               onClick={() => void issue({ kind: 'table', id: room.id, action: host ? 'close' : 'exit' },
-                host ? 'Table closed for every participant.' : 'You left the table.', {
-                  title: host ? 'Close this table?' : 'Leave this table?',
-                  detail: host ? 'All participants will lose access to the transcript. Closing is permanent.' :
-                    'You will lose access to the conversation. Return with an invitation or dock at the host world.',
-                  accept: host ? 'Close table' : 'Leave table', type: host ? room.name : undefined, danger: true,
+                tellCouncil(host ? 'tableClosed' : 'tableLeft'), {
+                  ask: askCouncil(host ? 'closeTable' : 'leaveTable'), type: host ? room.name : undefined, danger: true,
                 })}>
               <LogOut size={15} aria-hidden /> {host ? legends.closeTable : legends.leaveTable}
             </button>
@@ -97,7 +95,7 @@ export function Tables() {
   async function open(e: FormEvent) {
     e.preventDefault();
     if (!seat || !name.trim()) return;
-    const result = await issue({ kind: 'open', bodyId: seat.id, name }, 'Table open. Invite your contacts.');
+    const result = await issue({ kind: 'open', bodyId: seat.id, name }, tellCouncil('tableOpen'));
     if (result?.id) {
       setName('');
       setPicked(result.id);
@@ -180,12 +178,12 @@ export function Tables() {
             <p>{legends.joiningSharesYourNameWith}</p>
             <div className="dip-actions">
               <button className="dip-button" data-tone="primary" type="button" disabled={busy}
-                onClick={() => void issue({ kind: 'table', id: room.id, action: 'enter' }, 'You joined the table.')}>
+                onClick={() => void issue({ kind: 'table', id: room.id, action: 'enter' }, tellCouncil('tableJoined'))}>
                 <DoorOpen size={16} aria-hidden /> {legends.joinTable}
               </button>
               {room.role === 'invited' &&
                 <button type="button" className="dip-button" disabled={busy} onClick={() =>
-                  void issue({ kind: 'table', id: room.id, action: 'decline' }, 'Invitation declined.')}>
+                  void issue({ kind: 'table', id: room.id, action: 'decline' }, tellCouncil('invitationDeclined'))}>
                   {legends.decline}
                 </button>}
             </div>

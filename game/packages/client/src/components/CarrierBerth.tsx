@@ -1,6 +1,8 @@
+/** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.5 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
+import { tellChart, type ChartNotice } from '../scenes/chartNotice';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { fleetLabels } from '../i18n/fleetLabels';
 import { useState } from 'react';
@@ -24,7 +26,7 @@ export function CarrierBerth({
   bodies: GalaxyBody[];
   openHull: () => void;
   refresh: () => Promise<unknown>;
-  feedback: (message: string) => void;
+  feedback: (message: ChartNotice) => void;
 }) {
   const lang=usePanelLanguage();
   const legends = fleetLabels[lang];
@@ -70,11 +72,10 @@ export function CarrierBerth({
     setPending(true);
     try {
       await action();
-      feedback(label.cruApplied);
+      feedback(tellChart('line', 'cruApplied'));
       await refresh();
     } catch (error) {
-      const err = error as ApiError;
-      feedback(label.cruRefused + ' — ' + (err.message ?? err.error));
+      feedback(tellChart('refused', 'cruRefused', error));
     } finally {
       setPending(false);
     }

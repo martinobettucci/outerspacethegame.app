@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §3/§5/§9–10 | docs/COMBAT.md §9 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §5/§6 */
@@ -11,7 +12,7 @@ import type { ExchangeBoard } from '@atg/shared';
 import { call } from '../api';
 import { useAppState } from '../state';
 import { Empty } from './controls';
-import { DeskContext, type ClaimPanel, type Decision, type Desk, type MarketPage,
+import { DeskContext, type ClaimPanel, type Decision, type Desk, type MarketPage, type PortLine,
   type SalePanel, type TradePanel } from './desk';
 import { localSites, usePortText } from './portText';
 
@@ -41,7 +42,7 @@ export function ExchangeDeck({ page, onPage }: Props) {
   const [claimPanel, setClaimPanel] = useState<ClaimPanel>('collect');
   const [displaySlot, setSlot] = useState<Desk['displaySlot']>();
   const [overlay, setOverlay] = useState<Overlay>();
-  const [status, setStatus] = useState('');
+  const [status, setStatus] = useState<PortLine | null>(null);
   const [failed, setFailed] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [nowMs, setNow] = useState(() => Date.now());
@@ -95,7 +96,7 @@ export function ExchangeDeck({ page, onPage }: Props) {
     setSlot(undefined);
     setShipId(undefined);
     setFailed(false);
-    setStatus('');
+    setStatus(null);
   };
   const top = () => root.current?.closest('.market-screen')?.scrollTo({ top: 0 });
   const trade: Desk['trade'] = (panel) => { setTradePanel(panel); onPage('trading'); top(); };
@@ -104,12 +105,12 @@ export function ExchangeDeck({ page, onPage }: Props) {
   const open = (title: string, body: ReactNode) => {
     modal.current = true;
     setOverlay({ title, body });
-    setStatus('');
+    setStatus(null);
   };
   const review = (decision: Decision) => {
     modal.current = true;
     setOverlay((prior) => ({ ...(prior ?? { title: decision.title }), decision }));
-    setStatus('');
+    setStatus(null);
   };
   const close = () => { setOverlay(undefined); modal.current = false; };
   const complete = (decision: Decision) => {
@@ -145,9 +146,9 @@ export function ExchangeDeck({ page, onPage }: Props) {
     <div className="ex-deck" ref={root}>
       {(failed || status) && <div className={failed ? 'ex-status ex-error' : 'ex-status'} role={failed ? 'alert' : 'status'}>
         {failed ? <CircleAlert aria-hidden size={19} /> : <BadgeCheck aria-hidden size={19} />}
-        <span>{failed ? t.stalled : status}</span>
+        <span>{failed ? t.stalled : status && t[status]}</span>
         {failed && <button type="button" className="ex-action" onClick={() => void refresh()}>{t.retry}</button>}
-        {!failed && <button type="button" className="ex-icon" aria-label={t.close} onClick={() => setStatus('')}>
+        {!failed && <button type="button" className="ex-icon" aria-label={t.close} onClick={() => setStatus(null)}>
           <X size={17} aria-hidden />
         </button>}
       </div>}

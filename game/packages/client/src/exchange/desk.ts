@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM_APP.md §8/§14.79 | docs/MANUAL_PLAN.md §5/§10.59 */
 /** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
@@ -13,7 +14,7 @@ import {
   type ResourceId,
 } from '@atg/shared';
 import { call } from '../api';
-import { exchangeText as t } from './en';
+import { exchangeText as t, type PortCopy } from './en';
 
 export type MarketPage = 'trading' | 'auctions' | 'claims';
 export type TradePanel = 'pairs' | 'warehouse' | 'proposals' | 'hospitality';
@@ -22,6 +23,8 @@ export type ClaimPanel = 'collect' | 'positions';
 export type Selected = NonNullable<ExchangeBoard['selected']>;
 export type Market = Selected['markets'][number];
 export type ReviewRow = [string, ReactNode];
+/** A caption of the port dictionary that is a complete text. */
+export type PortLine = { [K in keyof PortCopy]: PortCopy[K] extends string ? K : never }[keyof PortCopy];
 export interface Decision {
   title: string;
   rows: ReviewRow[];
@@ -33,7 +36,8 @@ export interface Decision {
   worldName?: string;
   confirm: string;
   execute: () => Promise<unknown>;
-  done: string;
+  /** Key of the confirmation. The deck builds the sentence when it is displayed. */
+  done: PortLine;
   after?: () => void;
 }
 

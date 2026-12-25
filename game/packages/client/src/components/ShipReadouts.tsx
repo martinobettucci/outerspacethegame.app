@@ -1,6 +1,8 @@
+/** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §12/§13 | docs/GAME_BOOK.md §6/22 | docs/DESIGN_GUIDE.md §3.5/8.8/10.4 | docs/DESIGN_SYSTEM_APP.md §14.13/14.28–14.29 | docs/MANUAL_PLAN.md §10.7 | docs/OVERHAUL.md §O6.16 */
+import { tellChart, type ChartNotice } from '../scenes/chartNotice';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import {tankLabel,reserveLabel,formatMetric} from '../i18n/displayUnits'
 import { fleetLabels } from '../i18n/fleetLabels';
@@ -112,7 +114,7 @@ export function LifeSupport({
 }: {
   ship: ShipView;
   refresh: () => Promise<void>;
-  feedback: (message: string) => void;
+  feedback: (message: ChartNotice) => void;
 }) {
   const lang=usePanelLanguage()
   const legends=fleetLabels[lang]
@@ -138,11 +140,10 @@ export function LifeSupport({
     wait(true);
     try {
       await api.setFleePolicy(ship.id, !armed);
-      feedback(t.galaxy.fleeUpdated);
+      feedback(tellChart('line', 'fleeUpdated'));
       await refresh();
     } catch (cause) {
-      const err = cause as ApiError;
-      feedback(err.message ?? t.errors.generic);
+      feedback(tellChart('failed', cause));
     } finally {
       wait(false);
     }

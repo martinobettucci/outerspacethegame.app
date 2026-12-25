@@ -1,4 +1,7 @@
+/** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
+import { titleTerm } from '../i18n/catalogue';
+import { problemText } from '../i18n/problems';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { colonyLabels } from '../i18n/colonyLabels';
 /** @spec docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM_APP.md §8/§14.79 | docs/MANUAL_PLAN.md §5/§10.59 */
@@ -102,6 +105,25 @@ const STATE_COPY: Record<TechState, { short: string; title: string; description:
     description: "This branch does not exist in this planet's deterministic technology DNA.",
   },
 };
+
+type ResearchNotice = { accepted: TechNodeKey } | { learned: TechNodeKey } | { error: unknown };
+
+function describeResearch(lang: PlanLanguage, notice: ResearchNotice): string {
+  const fr = lang === 'fr';
+  if ('error' in notice) {
+    // Status 0 is a lost connection: the order may have arrived, so it is not a refusal.
+    if (typeof (notice.error as { status?: number } | null)?.status === 'number')
+      return problemText(notice.error, lang, true);
+    return fr
+      ? 'L’ordre de déblocage a été refusé. Vérifiez les conditions requises sur ce monde.'
+      : "The unlock command was refused. Review this world's requirements.";
+  }
+  const key = 'accepted' in notice ? notice.accepted : notice.learned;
+  const name = fr ? titleTerm('fr', key.replace(/^unit_/, '')) : displayName(key);
+  if ('accepted' in notice)
+    return fr ? `Ordre de déblocage accepté · ${name}.` : `${name} unlock command accepted.`;
+  return name + ' · ' + (fr ? 'Savoir permanent' : STATE_COPY.unlocked.title);
+}
 
 const NUMBER = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
 
@@ -213,7 +235,8 @@ export function TechTree({
   readPlan?: (node: TechNodeKey) => Promise<void>;
   onClose: () => void;
 }) {
-  const legends = colonyLabels[usePanelLanguage(lang)];
+  const noticeLang = usePanelLanguage(lang);
+  const legends = colonyLabels[noticeLang];
   const dialogRef = useDialogFocus(onClose);
   const states = useMemo(
     () => new Map(ALL_TECH_KEYS.map((key) => [key, nodeState(planet, key)])),
@@ -232,7 +255,7 @@ export function TechTree({
     );
   });
   const [unlocking, setUnlocking] = useState<TechNodeKey | null>(null);
-  const [message, setMessage] = useState<string | null>(null);
+  const [message, setMessage] = useState<ResearchNotice | null>(null);
 
   const copy = pressCopy[lang];
   const selectedPlan = currentPlan(planet, selectedKey);
@@ -271,13 +294,9 @@ export function TechTree({
     setUnlocking(selectedKey);
     try {
       await onUnlock(selectedKey);
-      setMessage(`${displayName(selectedKey)} unlock command accepted.`);
+      setMessage({ accepted: selectedKey });
     } catch (error) {
-      setMessage(
-        error instanceof Error
-          ? error.message
-          : "The unlock command was refused. Review this world's requirements.",
-      );
+      setMessage({ error });
     } finally {
       setUnlocking(null);
     }
@@ -488,7 +507,7 @@ export function TechTree({
                   setMessage(null);
                   try {
                     await readPlan(selectedKey);
-                    setMessage(displayName(selectedKey) + ' · ' + STATE_COPY.unlocked.title);
+                    setMessage({ learned: selectedKey });
                   } finally {
                     setUnlocking(null);
                   }
@@ -656,7 +675,7 @@ export function TechTree({
             <div className="tech-dossier__commit">
               {message && (
                 <p role="status" aria-live="polite">
-                  {message}
+                  {describeResearch(noticeLang, message)}
                 </p>
               )}
               {selectedState === 'unlockable' && !isProgramme(selectedKey) && (

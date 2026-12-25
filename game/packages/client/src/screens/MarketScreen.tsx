@@ -1,7 +1,9 @@
+/** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM_APP.md §8/§14.79 | docs/MANUAL_PLAN.md §5/§10.59 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–7 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @spec docs/BACKLOG.md#O3 | docs/BACKLOG.md §P4 | docs/EXCHANGE.md §1–§6 | docs/GAME_BOOK.md §9/§12/§13 | docs/DESIGN_GUIDE.md §11.1–§11.5 | docs/DESIGN_SYSTEM.md §6–§9 | docs/DESIGN_SYSTEM_APP.md §5/§5.1/§7–§9/§14 | docs/MANUAL_PLAN.md §5–§6 */
+import { problemText } from '../i18n/problems';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { bridgeLabels } from '../i18n/bridgeLabels';
 import {
@@ -79,7 +81,7 @@ const legends = bridgeLabels[lang];
   >(null);
   const [payWith, setPayWith] = useState('ore');
   const [fromPlanet, setFromPlanet] = useState('');
-  const [notice, setNotice] = useState<string | null>(null);
+  const [notice, setNotice] = useState<'opened' | { error: unknown } | null>(null);
   const [lastOpened, setLastOpened] = useState<
     | {
         role: string;
@@ -87,7 +89,7 @@ const legends = bridgeLabels[lang];
         people: string;
         statRolls: Record<string, number>;
         accountBoundUntil: string;
-        paid: string;
+        paid: { tons: number; resource: string };
       }
     | null
   >(null);
@@ -177,7 +179,8 @@ const legends = bridgeLabels[lang];
       {tab === 'recruit' && notice && (
         <p role="status" aria-live="polite" className="ops-notice">
           <Sparkles size={15} aria-hidden />
-          <span>{notice}</span>
+          <span>{notice === 'opened' ? t.market.recruitOpened
+            : `${t.market.recruitRefused} — ${problemText(notice.error, lang, true)}`}</span>
         </p>
       )}
 
@@ -283,21 +286,19 @@ const legends = bridgeLabels[lang];
                       api
                         .openPod({ planetId, resource: payWith })
                         .then((r) => {
-                          setNotice(t.market.recruitOpened);
+                          setNotice('opened');
                           setLastOpened({
                             role: r.npc.role,
                             rarity: r.npc.rarity,
                             people: r.npc.people,
                             statRolls: r.npc.statRolls,
                             accountBoundUntil: r.npc.accountBoundUntil,
-                            paid: `${r.paid.tons.toLocaleString(locale)} T ${resourceName(lang,r.paid.resource)}`,
+                            paid: r.paid,
                           });
                           refreshRecruit();
                         })
                         .catch((err: ApiError) =>
-                          setNotice(
-                            `${t.market.recruitRefused} — ${err.message ?? err.error}`,
-                          ),
+                          setNotice({ error: err }),
                         )
                         .finally(() => setOpening(false));
                     }}
@@ -331,7 +332,7 @@ const legends = bridgeLabels[lang];
                       .join(' · ')}
                   </span>
                   <span className="pod-reveal__binding">
-                    {lastOpened.paid} · {t.market.recruitBoundUntil}{' '}
+                    {lastOpened.paid.tons.toLocaleString(locale)} T {resourceName(lang,lastOpened.paid.resource)} · {t.market.recruitBoundUntil}{' '}
                     {new Date(lastOpened.accountBoundUntil).toLocaleDateString(locale)}
                   </span>
                 </div>

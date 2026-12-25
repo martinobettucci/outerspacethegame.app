@@ -1,6 +1,8 @@
+/** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §13 | docs/DESIGN_GUIDE.md §8.1 | docs/GAME_BOOK.md §12 | docs/MANUAL_PLAN.md §4 */
+import { tellChart, type ChartNotice } from '../scenes/chartNotice';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { fleetLabels } from '../i18n/fleetLabels';
 import { useState } from 'react';
@@ -21,7 +23,7 @@ type Props = {
   fleet: ShipView[];
   bodies: GalaxyBody[];
   refresh: () => Promise<unknown>;
-  feedback: (message: string) => void;
+  feedback: (message: ChartNotice) => void;
 };
 
 function ScoopWarning({
@@ -115,30 +117,17 @@ export function ProbeService({ ship, fleet, bodies, refresh, feedback }: Props) 
     try {
       if (action === 'scoop') {
         const r = await api.scoopProbe(ship.id, acceptLoss);
-        feedback(r.destroyed ? label.scoopDestroyed : label.scooped + ' (' + r.hp.toFixed(2) + ' HP)');
+        feedback(r.destroyed ? tellChart('line', 'scoopDestroyed') : tellChart('scooped', r.hp));
       } else if (action === 'stop') {
         const r = await api.anchorCancel(ship.id);
-        feedback(label.anchorCancelled + ' (+' + precise(r.moved) + ' u ' + r.fuelType + ')');
+        feedback(tellChart('feedStopped', r.moved, r.fuelType));
       } else if (receiver && valid) {
         const r = await api.anchorTransfer(ship.id, { toShipId: receiver.id, units });
-        feedback(
-          label.anchorStarted +
-            ' · ' +
-            precise(r.unitsPlanned) +
-            ' u ' +
-            r.fuelType +
-            ' → ' +
-            receiver.name,
-        );
+        feedback(tellChart('feedStarted', r.unitsPlanned, r.fuelType, receiver.name));
         writeAmount('');
       }
     } catch (error) {
-      const err = error as ApiError;
-      feedback(
-        (action === 'scoop' ? label.scoopRefused : label.anchorRefused) +
-          ' — ' +
-          (err.message ?? err.error),
-      );
+      feedback(tellChart('refused', action === 'scoop' ? 'scoopRefused' : 'anchorRefused', error));
     } finally {
       showConfirm(false);
       await refresh();

@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/DESIGN_SYSTEM_APP.md §5.1/14.43 | docs/MANUAL_PLAN.md §5 */
+/** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-48 | docs/DAT.md §14.64 | docs/DESIGN_SYSTEM_APP.md §14.83 | docs/SCHEMA.md §097 | docs/MANUAL_PLAN.md §10.64 */
 /** @spec docs/BACKLOG.md#O1-38 | docs/BACKLOG.md#O1-46 | docs/ASSET_PIPELINE.md §10.12 | docs/DESIGN_SYSTEM_APP.md §§5.1, 14.9, 14.80 | docs/MANUAL_PLAN.md §10.60 | docs/DAT.md §14.60 */
 /** @spec docs/BACKLOG.md#O2-25 | docs/FLIGHT.md §8/20 | docs/DESIGN_GUIDE.md §9.1 | docs/DESIGN_SYSTEM_APP.md §14.3/14.4/14.5 | docs/MANUAL_PLAN.md §5 */
@@ -51,7 +52,6 @@ import { CarrierOperations } from '../components/CarrierOperations';
 import { ProbeService } from '../components/ProbeService';
 import { rendezvous, validFix, identity, position } from '../components/Rendezvous';
 import { ProbeRack, FuelSelector } from '../components/ProbeRack';
-import { gradeList } from '../components/courseTurn';
 import { CourseReview, flightReading, type CourseTarget } from '../components/CourseReview';
 import { SupplyLine, SupplyOrder } from '../components/SupplyLine';
 import { Meters, LifeSupport } from '../components/ShipReadouts';
@@ -100,9 +100,11 @@ import {
 } from './rangeOverlays.ts';
 import { api, type ApiError, type DerelictView, type GalaxyBody, type JunkFieldView, type ShipView, type StargateView } from '../api.js';
 import type { PlanetIntel } from '@atg/shared';
+import { readChart, tellChart, type ChartNotice } from './chartNotice';
 import { localFleet } from '../i18n/issuedNames';
 import { textFor } from '../i18n/language';
 import { surveyName } from '../i18n/surveyNames';
+import { localeFor } from '../i18n/catalogue';
 import { resourceName } from '../i18n/terms';
 import {usePendingOrder,useRecord} from '../school/schoolBridge.tsx';
 import { useAppState } from '../state.tsx';
@@ -177,7 +179,8 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
     | { kind: 'probe'; planetId: string; shipId:string }
     | null
   >(null);
-  const [notice, setNotice] = useState<string | null>(null);
+  const [notice, setNotice] = useState<ChartNotice | null>(null);
+  const noticeText = notice && readChart(lang, notice);
   const [freeFrom,setFreeFrom]=useState<string|null>(null);
   const [watch,tune]=useState<Signal|null>(null)
   const [approaches,setApproaches]=useState<Record<string,string|undefined>>({})
@@ -416,7 +419,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
   const legId = targeting?.kind === 'ship' ? targeting.legId : undefined;
   const contacts=subject?rendezvous(ships,derelicts,junkFields,subject.id,codes):[];
   useEffect(()=>{
-    if(targeting&&!subject){setTargeting(null);setCourse(null);setNotice('Selected vessel lost.');}
+    if(targeting&&!subject){setTargeting(null);setCourse(null);setNotice(tellChart('lost'));}
   },[subject,targeting]);
   useEffect(()=>{
     if(!notice||targeting)return;
@@ -429,9 +432,9 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
     if(!awaitingHull||!ships.some(s=>s.id===awaitingHull))return
     const code=codes.get(awaitingHull)
     expectHull(null)
-    setNotice(t.galaxy.claimComplete+' · '+code)
+    setNotice(tellChart('recovered',code??''))
     reloadPositions(n=>n+1)
-  },[awaitingHull,ships,codes,t.galaxy.claimComplete])
+  },[awaitingHull,ships,codes])
   function colonyReleased(id:string) {
     // Drop private stores and port services before refreshing the passenger
     // manifest. The ordinary survey can be several seconds behind a sale.
@@ -456,19 +459,15 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
         setFreeFrom(null);
         setApproaches(current=>({...current,[subject.id]:target.beacon?.kind==='wreck'?target.beacon.id:undefined}));
         const turn = result.turn;
-        const fr = lang === 'fr';
-        const message = turn ? (fr ? 'Cap modifié à ' : 'Course changed at ') + chartPc(turn.x) + ' · ' + chartPc(turn.y) + ' pc. ' +
-          (Object.keys(turn.returned).length ? (fr ? 'Carburant rendu ' : 'Returned ') + gradeList(turn.returned, lang) + '. ' : '') : t.galaxy.departed;
         void flightBook.read();
-        setNotice(`${message} ${t.galaxy.eta} ${new Date(result.arrivesAt).toLocaleString('en-US')} · ${result.fuelBurned} u ${t.galaxy.fuelCost}`);
+        setNotice(turn ? tellChart('turned',turn,result.arrivesAt,result.fuelBurned) : tellChart('underway',result.arrivesAt,result.fuelBurned));
       }else{
 
-        setNotice(`${t.galaxy.probeLaunched} ${t.galaxy.eta} ${new Date(result.arrivesAt).toLocaleString('en-US')}`);
+        setNotice(tellChart('probeSent',result.arrivesAt));
       }
     }catch(error){
-      const err=error as ApiError;
       reloadPositions(n=>n+1);
-      setNotice(`${t.galaxy.moveFailed} — ${err.message??err.error}`);
+      setNotice(tellChart('refused','moveFailed',error));
     }finally{
       submitting.current=false;
       setCourse(null);
@@ -494,7 +493,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
           displayed=generation;
           const witnessed=watchLoss(r.bodies,r.starfall??[])
           if(witnessed.length){
-            setNotice((lang==='fr'?'Supernova · ':'Starfall · ')+witnessed.map(s=>s.name).join(' / ')+(lang==='fr'?' · Perte inscrite dans Défense › Rapports.':' · Loss recorded in Defense › Reports.'))
+            setNotice(tellChart('starfall',witnessed.map(s=>s.name)))
             if(!document.hidden){
               for(const sun of witnessed)sceneRef.current?.nova(sun)
               audio.playEffect('rupture')
@@ -968,7 +967,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
       })}
       {notice && (
         <p role="status" className="galaxy-notice">
-          {notice}
+          {noticeText}
         </p>
       )}
       {signal&&<RecoveryWatch codes={codes} mark={signal} fleet={ships} scrap={junkFields} close={closeContact}
@@ -981,7 +980,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
           sceneRef.current?.focus(ship)
           if(approach){
              setTargeting({kind:'ship',shipId:ship.id,legId:ship.mission?.payment?.id})
-             setNotice(t.galaxy.sendHint)
+             setNotice(tellChart('line','sendHint'))
              setCourse(target)
           }
         }}/>}
@@ -1007,7 +1006,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
             }
             setTargeting({ kind:'ship',shipId:selectedShip.id,legId:selectedShip.mission?.payment?.id });
             setCourse(null);
-            setNotice(t.galaxy.sendHint);
+            setNotice(tellChart('line','sendHint'));
           }}>
           <ShipBank bank="Flight">
             <div className="helm-coords"><b>Position</b><span>{chartPc(selectedShip.x)} · {chartPc(selectedShip.y)} pc</span></div>
@@ -1056,11 +1055,11 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                 api
                   .land(selectedShip.id)
                   .then(() => {
-                    setNotice(t.galaxy.landed);
+                    setNotice(tellChart('line','landed'));
                     void refreshShips();
                   })
                   .catch((err: ApiError) =>
-                    setNotice(`${t.galaxy.landRefused} — ${err.message ?? err.error}`),
+                    setNotice(tellChart('refused','landRefused',err)),
                   )
               }
               style={{
@@ -1086,11 +1085,11 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                 api
                   .undock(selectedShip.id)
                   .then(() => {
-                    setNotice(t.galaxy.undocked);
+                    setNotice(tellChart('line','undocked'));
                     void refreshShips();
                   })
                   .catch((err: ApiError) =>
-                    setNotice(`${t.errors.generic} ${err.message ?? ''}`),
+                    setNotice(tellChart('undockFailed',err)),
                   )
               }
               style={{
@@ -1121,13 +1120,11 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                   api
                     .warehouse(selectedShip.id)
                     .then(() => {
-                      setNotice(t.galaxy.warehouseDone);
+                      setNotice(tellChart('line','warehouseDone'));
                       void refreshShips();
                     })
                     .catch((err: ApiError) =>
-                      setNotice(
-                        `${t.galaxy.warehouseRefused} — ${err.message ?? err.error}`,
-                      ),
+                      setNotice(tellChart('refused','warehouseRefused',err)),
                     )
                 }
                 style={{
@@ -1161,13 +1158,11 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                     api
                       .refuel(selectedShip.id)
                       .then(() => {
-                        setNotice(t.galaxy.refueled);
+                        setNotice(tellChart('line','refueled'));
                         void refreshShips();
                       })
                       .catch((err: ApiError) =>
-                        setNotice(
-                          `${t.galaxy.refuelRefused} — ${err.message ?? err.error}`,
-                        ),
+                        setNotice(tellChart('refused','refuelRefused',err)),
                       )
                   }
                   style={{
@@ -1204,13 +1199,11 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                     api
                       .provision(selectedShip.id)
                       .then(({loadedFood,loadedWater,loadedOxygen}) => {
-                        setNotice('Loaded · Food '+Number(loadedFood.toPrecision(4))+' T · Water '+Number(loadedWater.toPrecision(4))+' T · Oxygen '+Number(loadedOxygen.toPrecision(4))+' T');
+                        setNotice(tellChart('provisioned',loadedFood,loadedWater,loadedOxygen));
                         void refreshShips();
                       })
                       .catch((err: ApiError) =>
-                        setNotice(
-                          `${t.galaxy.provisionRefused} — ${err.message ?? err.error}`,
-                        ),
+                        setNotice(tellChart('refused','provisionRefused',err)),
                       )
                   }
                   style={{
@@ -1316,13 +1309,11 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                             units: Number(transferUnits),
                           })
                           .then(() => {
-                            setNotice(t.galaxy.transferDone);
+                            setNotice(tellChart('line','transferDone'));
                             void refreshShips();
                           })
                           .catch((err: ApiError) =>
-                            setNotice(
-                              `${t.galaxy.transferRefused} — ${err.message ?? err.error}`,
-                            ),
+                            setNotice(tellChart('refused','transferRefused',err)),
                           )
                       }
                       style={{
@@ -1425,13 +1416,11 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                             'load',
                           )
                           .then(() => {
-                            setNotice(t.galaxy.itemLoaded);
+                            setNotice(tellChart('line','itemLoaded'));
                             void refreshShips();
                           })
                           .catch((err: ApiError) =>
-                            setNotice(
-                              `${t.galaxy.itemFreightRefused} — ${err.message ?? err.error}`,
-                            ),
+                            setNotice(tellChart('refused','itemFreightRefused',err)),
                           )
                       }
                       style={{
@@ -1460,13 +1449,11 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                           'unload',
                         )
                         .then(() => {
-                          setNotice(t.galaxy.itemUnloaded);
+                          setNotice(tellChart('line','itemUnloaded'));
                           void refreshShips();
                         })
                         .catch((err: ApiError) =>
-                          setNotice(
-                            `${t.galaxy.itemFreightRefused} — ${err.message ?? err.error}`,
-                          ),
+                          setNotice(tellChart('refused','itemFreightRefused',err)),
                         )
                     }
                     style={{
@@ -1533,13 +1520,11 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                             Number(dumpTons),
                           )
                           .then((r) => {
-                            setNotice(r.sunk ? t.galaxy.dumpedSunk : t.galaxy.dumped);
+                            setNotice(tellChart('line',r.sunk ? 'dumpedSunk' : 'dumped'));
                             void refreshShips();
                           })
                           .catch((err: ApiError) =>
-                            setNotice(
-                              `${t.galaxy.dumpRefused} — ${err.message ?? err.error}`,
-                            ),
+                            setNotice(tellChart('refused','dumpRefused',err)),
                           )
                       }
                       style={{
@@ -1619,13 +1604,11 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                               direction,
                             })
                             .then(() => {
-                              setNotice(t.galaxy.cargoDone);
+                              setNotice(tellChart('line','cargoDone'));
                               void refreshShips();
                             })
                             .catch((err: ApiError) =>
-                              setNotice(
-                                `${t.galaxy.cargoFailed} — ${err.message ?? err.error}`,
-                              ),
+                              setNotice(tellChart('refused','cargoFailed',err)),
                             )
                         }
                         style={{
@@ -1670,7 +1653,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                 }}
               >
                 {t.galaxy.retrieving} —{' '}
-                {new Date(selectedShip.retrievesAt).toLocaleTimeString('en-US')}
+                {new Date(selectedShip.retrievesAt).toLocaleTimeString(localeFor(lang))}
               </p>
             ) : (
               <>
@@ -1726,13 +1709,11 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                         api
                           .installItem(selectedShip.id, installSel)
                           .then(() => {
-                            setNotice(t.galaxy.gearInstallStarted);
+                            setNotice(tellChart('line','gearInstallStarted'));
                             void refreshShips();
                           })
                           .catch((err: ApiError) =>
-                            setNotice(
-                              `${t.galaxy.gearInstallRefused} — ${err.message ?? err.error}`,
-                            ),
+                            setNotice(tellChart('refused','gearInstallRefused',err)),
                           )
                       }
                       style={{
@@ -1755,13 +1736,11 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                     api
                       .retrieve(selectedShip.id)
                       .then(() => {
-                        setNotice(t.galaxy.retrieveStarted);
+                        setNotice(tellChart('line','retrieveStarted'));
                         void refreshShips();
                       })
                       .catch((err: ApiError) =>
-                        setNotice(
-                          `${t.galaxy.retrieveRefused} — ${err.message ?? err.error}`,
-                        ),
+                        setNotice(tellChart('refused','retrieveRefused',err)),
                       )
                   }
                   style={{
@@ -1929,13 +1908,11 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                           giveTons: Number(offerGiveT),
                         })
                         .then(() => {
-                          setNotice(t.galaxy.offerSent);
+                          setNotice(tellChart('line','offerSent'));
                           refreshManual();
                         })
                         .catch((err: ApiError) =>
-                          setNotice(
-                            `${t.galaxy.offerRefused} — ${err.message ?? err.error}`,
-                          ),
+                          setNotice(tellChart('refused','offerRefused',err)),
                         )
                     }
                     style={{
@@ -2077,9 +2054,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                                   giveT: Number(tradeT),
                                 })
                                 .then((r) => {
-                                  setNotice(
-                                    `${t.galaxy.marketTraded} +${r.gotT.toFixed(2)} ${t.galaxy.tons} ${r.gotResource.replace('_', ' ')} · spot ${r.spotAfter.toFixed(3)}`,
-                                  );
+                                  setNotice(tellChart('pooled',r));
                                   void refreshShips();
                                   void api
                                     .markets(selectedShip.dockedBodyId!)
@@ -2087,9 +2062,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                                     .catch(() => undefined);
                                 })
                                 .catch((err: ApiError) =>
-                                  setNotice(
-                                    `${t.galaxy.marketRefused} — ${err.message ?? err.error}`,
-                                  ),
+                                  setNotice(tellChart('refused','marketRefused',err)),
                                 )
                             }
                             style={{
@@ -2156,9 +2129,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                               giveT: Number(tradeT),
                             })
                             .then((r) => {
-                              setNotice(
-                                `${t.galaxy.marketTraded} +${r.gotT.toFixed(1)} ${t.galaxy.tons} ${r.gotResource.replace('_', ' ')}`,
-                              );
+                              setNotice(tellChart('traded',r));
                               void refreshShips();
                               void api
                                 .markets(selectedShip.dockedBodyId!)
@@ -2166,9 +2137,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                                 .catch(() => undefined);
                             })
                             .catch((err: ApiError) =>
-                              setNotice(
-                                `${t.galaxy.marketRefused} — ${err.message ?? err.error}`,
-                              ),
+                              setNotice(tellChart('refused','marketRefused',err)),
                             )
                         }
                         style={{
@@ -2271,13 +2240,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                             giveT: Number(tradeT),
                           })
                           .then((r) => {
-                            setNotice(
-                              `${t.galaxy.routeDone} — +${r.gotT.toFixed(2)} ${t.galaxy.tons} ${r.gotResource.replace('_', ' ')} (${
-                                r.midResource
-                                  ? `${t.galaxy.routeVia} ${r.midResource.replace('_', ' ')}, ${r.legs.length}× frais`
-                                  : t.galaxy.routeDirect
-                              })`,
-                            );
+                            setNotice(tellChart('routed',{...r,legs:r.legs.length}));
                             void refreshShips();
                             void api
                               .markets(selectedShip.dockedBodyId!)
@@ -2285,9 +2248,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                               .catch(() => undefined);
                           })
                           .catch((err: ApiError) =>
-                            setNotice(
-                              `${t.galaxy.marketRefused} — ${err.message ?? err.error}`,
-                            ),
+                            setNotice(tellChart('refused','marketRefused',err)),
                           )
                       }
                       style={{
@@ -2347,13 +2308,11 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                         .then(() => {
                           sceneRef.current?.scoop(selectedShip.id,field);
                           reloadPositions(n=>n+1);
-                          setNotice(t.galaxy.junkCollected);
+                          setNotice(tellChart('line','junkCollected'));
                           void refreshShips();
                         })
                         .catch((err: ApiError) =>
-                          setNotice(
-                            `${t.galaxy.collectRefused} — ${err.message ?? err.error}`,
-                          ),
+                          setNotice(tellChart('refused','collectRefused',err)),
                         )
                     }
                     style={{
@@ -2386,13 +2345,11 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                       .claim(selectedShip.id, near.w.id)
                       .then(() => {
                         expectHull(near.w.id);
-                        setNotice(t.galaxy.claimStarted+' · '+CLAIM_HOURS*claimTimeMult(selectedShip.accessories)+' h');
+                        setNotice(tellChart('claiming',CLAIM_HOURS*claimTimeMult(selectedShip.accessories)));
                         void refreshShips();
                       })
                       .catch((err: ApiError) =>
-                        setNotice(
-                          `${t.galaxy.claimRefused} — ${err.message ?? err.error}`,
-                        ),
+                        setNotice(tellChart('refused','claimRefused',err)),
                       )
                   }
                   style={{
@@ -2424,7 +2381,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
               }}
             >
               {t.galaxy.claiming} —{' '}
-              {new Date(selectedShip.claimsAt).toLocaleTimeString('en-US')}
+              {new Date(selectedShip.claimsAt).toLocaleTimeString(localeFor(lang))}
             </p>
           )}
 
@@ -2455,10 +2412,10 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                     <span style={{ fontFamily: 'var(--font-mono)' }}>
                       {def.mode === 'batch'
                         ? state.boostUntilMs
-                          ? `${t.galaxy.convBoost} ${new Date(state.boostUntilMs).toLocaleTimeString('en-US')}`
+                          ? `${t.galaxy.convBoost} ${new Date(state.boostUntilMs).toLocaleTimeString(localeFor(lang))}`
                           : `${t.galaxy.convProcess} — ${
                               state.processEndsAtMs
-                                ? new Date(state.processEndsAtMs).toLocaleTimeString('en-US')
+                                ? new Date(state.processEndsAtMs).toLocaleTimeString(localeFor(lang))
                                 : '…'
                             }${state.waking ? ` · ${t.galaxy.convWaking}` : ''}`
                         : `${state.runPct}%${state.runPct === 0 ? ` · ${t.galaxy.convStarved}` : ''}`}
@@ -2585,13 +2542,11 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                             : {}),
                         })
                         .then(() => {
-                          setNotice(t.galaxy.convApplied);
+                          setNotice(tellChart('line','convApplied'));
                           void refreshShips();
                         })
                         .catch((err: ApiError) =>
-                          setNotice(
-                            `${t.galaxy.convRefused} — ${err.message ?? err.error}`,
-                          ),
+                          setNotice(tellChart('refused','convRefused',err)),
                         )
                     }
                     style={{
@@ -2656,13 +2611,11 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                     api
                       .fitShield(selectedShip.id, kind)
                       .then(() => {
-                        setNotice(t.galaxy.shieldFitted);
+                        setNotice(tellChart('line','shieldFitted'));
                         void refreshShips();
                       })
                       .catch((err: ApiError) =>
-                        setNotice(
-                          `${t.galaxy.shieldRefused} — ${err.message ?? err.error}`,
-                        ),
+                        setNotice(tellChart('refused','shieldRefused',err)),
                       )
                   }
                   style={{
@@ -2696,48 +2649,44 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
             key={'hold-'+selectedShip.id+'-'+(servicing?.id??'')+'-'+(gearSource?.id??'')}
             availableItems={guestHost?aboardItems:gearSource?installGearList:[]}
             refitWorld={refitWorld?.name}
-            notice={notice}
+            notice={noticeText}
             carrier={servicing}
             formationLeader={ships.find(s=>s.id===selectedShip.followShipId)}
             onClose={() => setOpenHullId(null)}
             onInstall={async (itemKey) => {
               try {
                 await api.installItem(selectedShip.id, itemKey);
-                setNotice(`Installation started — ${itemKey.replace(/_/g, ' ')} is being fitted.`);
+                setNotice(tellChart('fitting',itemKey));
                 await refreshShips();
               } catch (err) {
-                const failure = err as ApiError;
-                setNotice(`Installation refused — ${failure.message ?? failure.error}`);
+                setNotice(tellChart('fitRefused',err));
               }
             }}
             onUninstall={async (itemKey) => {
               try {
                 await api.uninstallItem(selectedShip.id, itemKey);
-                setNotice(`Removal started — ${itemKey.replace(/_/g, ' ')} will return to its supply store.`);
+                setNotice(tellChart('removing',itemKey));
                 await refreshShips();
               } catch (err) {
-                const failure = err as ApiError;
-                setNotice(`Removal refused — ${failure.message ?? failure.error}`);
+                setNotice(tellChart('removeRefused',err));
               }
             }}
             onLoadItem={async (itemKey) => {
               try {
                 await api.itemCargoMove(selectedShip.id, itemKey, 'load');
-                setNotice(`Item loaded — ${itemKey.replace(/_/g, ' ')} occupies one cargo box.`);
+                setNotice(tellChart('stowed',itemKey));
                 await refreshShips();
               } catch (err) {
-                const failure = err as ApiError;
-                setNotice(`Item load refused — ${failure.message ?? failure.error}`);
+                setNotice(tellChart('stowRefused',err));
               }
             }}
             onUnloadItem={async (itemKey) => {
               try {
                 await api.itemCargoMove(selectedShip.id, itemKey, 'unload');
-                setNotice(`Item unloaded — ${itemKey.replace(/_/g, ' ')} returned to the item reserve.`);
+                setNotice(tellChart('landedItem',itemKey));
                 await refreshShips();
               } catch (err) {
-                const failure = err as ApiError;
-                setNotice(`Item unload refused — ${failure.message ?? failure.error}`);
+                setNotice(tellChart('landItemRefused',err));
               }
             }}
             homeBerth={servicing?'Carrier · '+servicing.name:selectedShip.status==='docked'?homeDock?.name:undefined}
@@ -2748,11 +2697,10 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
             onSetConversion={async (input) => {
               try {
                 await api.setConversion(selectedShip.id, input);
-                setNotice(`${input.itemKey.replace(/_/g, ' ')} controls applied.`);
+                setNotice(tellChart('controlled',input.itemKey));
                 await refreshShips();
               } catch (err) {
-                const failure = err as ApiError;
-                setNotice(`System control refused — ${failure.message ?? failure.error}`);
+                setNotice(tellChart('controlRefused',err));
               }
             }}
           />
@@ -2900,7 +2848,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                   <span>
                     {t.galaxy.intelTiles} : {intel.data.tilesUsed}/{intel.data.tiles} ·{' '}
                     {t.galaxy.intelPop} ~
-                    {(intel.data.populationEstimate ?? 0).toLocaleString('en-US')}
+                    {(intel.data.populationEstimate ?? 0).toLocaleString(localeFor(lang))}
                   </span>
                   <span>
                     {intel.data.spaceportOpen === null
@@ -3011,7 +2959,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
           {selected.owned&&!selected.awaitingFounders&&<ProbeRack key={selected.id} bodyId={selected.id} ships={ships}
             refresh={refreshShips} feedback={setNotice} send={shipId=>{
               setTargeting({kind:'probe',planetId:selected.id,shipId});
-              setNotice(t.galaxy.probeHint);
+              setNotice(tellChart('line','probeHint'));
             }}/>}
           {selected.owned && selected.awaitingFounders&&me?.localRegistry&&<button type="button" className="chart-key chart-key--hot" onClick={()=>setView({kind:'registry',world:selected.id})}>
              {selected.climate==='poison'?legends.orbitalTitleRegistry:legends.firstSettlementRegistry}</button>}
@@ -3046,9 +2994,9 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
               onClick={async () => {
                 try {
                   await api.ping(selected.id);
-                  setNotice(t.galaxy.pingSent);
+                  setNotice(tellChart('line','pingSent'));
                 } catch (err) {
-                  setNotice((err as ApiError).message ?? t.errors.generic);
+                  setNotice(tellChart('failed',err));
                 }
               }}
               style={{

@@ -1,5 +1,8 @@
+/** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §1–§6 | docs/DESIGN_GUIDE.md §4/§6/§15 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6 | docs/MANUAL_PLAN.md §5. */
+import { tellCouncil } from './councilNotice.js';
+import { askCouncil } from './councilDecision.js';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { diplomacyLabels } from '../i18n/diplomacyLabels';
 import { useState } from 'react';
@@ -117,9 +120,8 @@ export function Report({ copy }: { copy: ScanCopy }) {
           <div className="dip-receipt">
             <p>{legends.onlyYouCanReadThe}</p>
             <button type="button" className="dip-button" disabled={busy} onClick={() =>
-              void issue({ kind: 'settle', id: copy.id, action: 'withdraw' }, 'Report withdrawn.', {
-                title: 'Withdraw offer?', detail: `${copy.otherName} will lose the option to buy this copy.`,
-                accept: 'Withdraw offer',
+              void issue({ kind: 'settle', id: copy.id, action: 'withdraw' }, tellCouncil('reportWithdrawn'), {
+                ask: askCouncil('withdrawOffer', copy.otherName),
               })}>{legends.withdrawOffer}</button>
           </div>
         ) : (
@@ -149,15 +151,12 @@ export function Report({ copy }: { copy: ScanCopy }) {
               <button type="button" className="dip-button" data-tone="primary"
                 disabled={!chosen || chosen.held < copy.tons || busy}
                 onClick={() => chosen && void issue({ kind: 'settle', id: copy.id, action: 'buy', shipId: chosen.id },
-                  'Payment received. The report is open.', {
-                    title: 'Buy this report?',
-                    detail: `Move ${price} from ${chosen.name} into ${copy.portName} stock. Both players lose starter protection. Your copy records the scan taken ${date(copy.createdAt)}.`,
-                    accept: 'Pay and open',
+                  tellCouncil('reportBought'), {
+                    ask: askCouncil('buyReport', { tons: copy.tons, resource: copy.resource! }, chosen.name, copy.portName, copy.createdAt),
                   })}>{legends.buyReport}</button>
               <button type="button" className="dip-button" disabled={busy}
                 onClick={() => void issue({ kind: 'settle', id: copy.id, action: 'decline' },
-                  'Report declined.', { title: 'Decline this report?',
-                    detail: 'The offer will close. No resources will change hands.', accept: 'Decline offer' })}>
+                  tellCouncil('reportDeclined'), { ask: askCouncil('declineReport') })}>
                 {legends.decline}
               </button>
             </div>

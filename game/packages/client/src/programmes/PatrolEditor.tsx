@@ -1,4 +1,6 @@
+/** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–8.1 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/DESIGN_SYSTEM.md §6–9 | docs/DESIGN_SYSTEM_APP.md §14.30/14.33 | docs/MANUAL_PLAN.md §10.11 */
+import { sentence, type Told } from '../i18n/notices';
 import {
   useId,
   useMemo,
@@ -952,6 +954,10 @@ function EngageControl({
 // Editor
 // ---------------------------------------------------------------------------
 
+type PatrolSpeech = Pick<PatrolText, 'saidAdded' | 'saidReplaced' | 'saidMoved' | 'saidRemoved' | 'saidFirst'>;
+/** A port is announced by its own name while the list moves. */
+type PatrolNotice = Told<PatrolSpeech> | { port: string };
+
 export function PatrolEditor({ lang, ports, value, onValue, locked = false }: PatrolEditorProps) {
   const t = TEXT[lang];
   const id = useId();
@@ -963,7 +969,7 @@ export function PatrolEditor({ lang, ports, value, onValue, locked = false }: Pa
   const [pickedId, setPickedId] = useState('');
   const [targetKey, setTargetKey] = useState<string | null>(null);
   const [activeKey, setActiveKey] = useState<string | null>(null);
-  const [message, setMessage] = useState('');
+  const [message, setMessage] = useState<PatrolNotice | null>(null);
 
   const portIndex = useMemo(() => indexPorts(ports), [ports]);
   const sortedPorts = useMemo(() => {
@@ -1013,10 +1019,10 @@ export function PatrolEditor({ lang, ports, value, onValue, locked = false }: Pa
     const neighbour = candidates[position + 1] ?? candidates[position - 1];
     if (target === undefined) {
       setPoints(addStop(points, picked.id));
-      setMessage(t.saidAdded(pickedLabel, points.length + 1));
+      setMessage({ key: 'saidAdded', args: [pickedLabel, points.length + 1] });
     } else {
       setPoints(replaceStop(points, target.index, picked.id));
-      setMessage(t.saidReplaced(target.label, pickedLabel));
+      setMessage({ key: 'saidReplaced', args: [target.label, pickedLabel] });
     }
     setTargetKey(null);
     setPickedId(neighbour?.id ?? '');
@@ -1036,7 +1042,7 @@ export function PatrolEditor({ lang, ports, value, onValue, locked = false }: Pa
       const step = event.key === 'ArrowDown' ? 1 : -1;
       const next = candidates[candidates.indexOf(picked) + step] ?? picked;
       setPickedId(next.id);
-      setMessage(labelOf(next.id, next));
+      setMessage({ port: labelOf(next.id, next) });
       return;
     }
     handleEnter(event);
@@ -1044,7 +1050,7 @@ export function PatrolEditor({ lang, ports, value, onValue, locked = false }: Pa
 
   const handleMove = (row: StopRow, to: number) => {
     setPoints(moveStop(points, row.index, to));
-    setMessage(t.saidMoved(row.label, to + 1, rows.length));
+    setMessage({ key: 'saidMoved', args: [row.label, to + 1, rows.length] });
   };
 
   const handleRemove = (row: StopRow, event: MouseEvent<HTMLButtonElement>) => {
@@ -1055,7 +1061,7 @@ export function PatrolEditor({ lang, ports, value, onValue, locked = false }: Pa
     (nextButton ?? filterRef.current)?.focus();
     if (row.key === targetKey) setTargetKey(null);
     setPoints(removeStop(points, row.index));
-    setMessage(t.saidRemoved(row.label));
+    setMessage({ key: 'saidRemoved', args: [row.label] });
   };
 
   const handleTarget = (row: StopRow) => {
@@ -1136,7 +1142,7 @@ export function PatrolEditor({ lang, ports, value, onValue, locked = false }: Pa
             blocked={row.index === 0}
             onPress={() => {
               setPoints(startAt(points, row.index));
-              setMessage(t.saidFirst(row.label));
+              setMessage({ key: 'saidFirst', args: [row.label] });
             }}
           >
             <Flag aria-hidden="true" size={18} />
@@ -1353,7 +1359,7 @@ export function PatrolEditor({ lang, ports, value, onValue, locked = false }: Pa
       </section>
 
       <p className="ptl-sr" role="status">
-        {message}
+        {message && ('port' in message ? message.port : sentence<PatrolSpeech>(t, message))}
       </p>
     </section>
   );

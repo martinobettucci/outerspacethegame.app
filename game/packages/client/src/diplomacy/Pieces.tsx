@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { diplomacyLabels } from '../i18n/diplomacyLabels';
@@ -7,10 +8,13 @@ import { Switch as FlightSwitch } from '../components/Hardware';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { AlertTriangle, ArrowRight, CheckCircle2, Radio, RefreshCw, X, type LucideIcon } from 'lucide-react';
 import type { FactionBanner, FactionCrest, NamedSovereign } from '@atg/shared';
+import { wordCouncil } from './councilDecision.js';
 import { date, labelOf, type Decision } from './orders.js';
 
 export function DecisionDialog({ decision }: { decision: Decision & { finish: (ok: boolean) => void } }) {
-  const legends = diplomacyLabels[usePanelLanguage()];
+  const lang = usePanelLanguage();
+  const legends = diplomacyLabels[lang];
+  const question = wordCouncil(lang, decision.ask);
   const box = useRef<HTMLDialogElement>(null);
   const [typed, setTyped] = useState('');
   useEffect(() => {
@@ -37,9 +41,9 @@ export function DecisionDialog({ decision }: { decision: Decision & { finish: (o
       }}>
         <div className="dip-line">
           <AlertTriangle size={21} aria-hidden />
-          <h2 id="dip-decision">{decision.title}</h2>
+          <h2 id="dip-decision">{question.title}</h2>
         </div>
-        <p id="dip-consequence">{decision.detail}</p>
+        <p id="dip-consequence">{question.detail}</p>
         {decision.type && (
           <label className="dip-field">
             <span>{legends.type} <strong>{decision.type}</strong> {legends.toConfirm}</span>
@@ -50,7 +54,7 @@ export function DecisionDialog({ decision }: { decision: Decision & { finish: (o
         <div className="dip-actions dip-actions--end">
           <button type="button" className="dip-button" onClick={() => decision.finish(false)}>{legends.cancel}</button>
           <button type="submit" className="dip-button" data-tone={decision.danger ? 'danger' : 'gold'}
-            disabled={!ready}>{decision.accept}</button>
+            disabled={!ready}>{question.accept}</button>
         </div>
       </form>
     </dialog>
