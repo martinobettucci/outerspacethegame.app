@@ -9505,3 +9505,10 @@ Décision : la Bourse devient un poste de la passerelle, sous le Marché, avec l
 - Point tranché. Quand l’image de la colonie est coupée, la liste vient après les parcelles, qui restent les premières commandes de cet écran.
 - Mesures sur carte graphique intégrée, 1440 × 900, deux passages par version, machine chargée. Carte du compte de démonstration : temps médian d’une image, lecture graphique comprise, 8,0 et 5,9 ms avant, 6,9 et 5,9 ms après, à 30 images/s dans les deux cas. Quinze appareils : 18,1 et 16,9 ms avant, 16,6 et 16,5 ms après. Ouverture de la colonie, neuf fois par passage : blocage médian de 2,3 et 3,1 s avant, 2,9 et 2,3 s après, donc sans écart mesurable.
 - Coutures pour O1.58 : `colonyCraft` (tout ce qui est sur un monde), `assignBerths` (qui est sur quel quai), `berthSpots` (où est chaque quai), `signCraft` (ce que représente un bâtiment).
+
+### 2026-12-25 · O1.71 · La population affichée en milliers
+
+- Décision du responsable, cosmétique et pour l’univers : 178 sur 12300 s’affiche 178k sur 12300k, et 18 employés 18k. Aucune règle ni valeur ne change.
+- Point tranché : l’unité s’ajoute au nombre tel quel. 12300k ne devient pas 12,3M, comme dans l’exemple donné.
+- Point tranché : les colons embarqués suivent la même unité, car ils viennent de la population. Un personnage nommé reste une seule personne.
+- Point tranché : un champ de saisie garde son nombre et affiche le k à côté, pour que ce qui est tapé reste ce qui est envoyé.

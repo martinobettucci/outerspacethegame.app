@@ -311,6 +311,9 @@ The quantified rules are in DESIGN_GUIDE §3.2-v2.
 - **A world's population is a mix of peoples** (§12), each drawing its own
   supplies. Specified in DESIGN_GUIDE §4.2 and BACKLOG O2.39, not in the game
   yet: every resident is counted as human.
+- **Population reads in thousands.** One person of the simulation stands for
+  one thousand inhabitants, so 178 of 12300 is shown as 178k of 12300k. The
+  unit is display only: every rule, cost and rate below uses the plain number.
 - **Population is three ages** — children, actives, seniors — aging on
   fixed epochs; only actives work; children and seniors eat smaller
   rations but produce nothing. The pyramid is public on the stats page.

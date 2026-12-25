@@ -55,6 +55,7 @@ Owner rule, 2026-12-25: new feedback goes to the bottom of this list with what w
 23. O6.54, the production clock at six real hours per game day and the first recruitment after 45 game days, and O5.22, a medium world without a governor at 75 %, O5.23, service buildings that follow their staff, and O2.49, a secret threshold for each star: owner decisions, not started.
 24. O2.48 after O2.39, then O4.21, O4.23 and O4.24: trades of the population, landing under fire, taking a world by the ground, surrender. Owner decisions, proposals to study first.
 25. Full campaign on the synchronised tree, then statuses and report.
+26. O1.71, population shown in thousands, display only: owner decision, specified, not started.
 
 ## O — Across The Galaxies overhaul (owner directive 2026-12-23)
 
@@ -571,6 +572,7 @@ and W/R rows remain the inventory for individual mechanics.
 
 <a id="O1-70"></a>
 - [ ] O1.70 · A Crusader shown as a mobile planet. GAME_BOOK §14, OVERHAUL §O5. Owner decision, 2026-12-25. The Crusader opens a view almost like the ground of a world: its decks, its turrets, its housing, factories, ports and warehouses at their real state, its people and its berths, with space around instead of a horizon. A view of its own with its own specifications, never the colony with another title. Same scene kit as O1.58. Read first what the present Crusader screen shows. Played proof, both languages, three sizes.
+- [ ] O1.71 · Population shown in thousands. GAME_BOOK §10, DESIGN_SYSTEM_APP §14.5. Owner decision, 2026-12-25, purely cosmetic and for the lore. One person of the simulation reads as one thousand: 178 of 12300 is shown as 178k of 12300k, and 18 employed as 18k. Nothing else changes: stored values, rules, costs, rates, server replies and inputs stay the same. Applies to every count of inhabitants: total, maximum, ages, employed, unemployed, jobs, housing, births, deaths, illness, settlers leaving or aboard, forecasts, refusals, notices, news and Codex, in both languages. A named character, a pilot or a governor stays one person. A field where the player types a number of people shows the k beside it and keeps the same number. One shared formatter writes the unit. Proof: unit test of the formatter, played journey on the colony, the settlers and the statistics in both languages, and a direct request showing unchanged server values.
 
 <a id="O6-42"></a>
 - [x] O6.42 · Recheck the last departure and a permanent governor with the current population. O6.14, O6.39, OVERHAUL §O6.42, DESIGN_SYSTEM_APP §14.84, MANUAL_PLAN §10.65.
