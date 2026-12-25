@@ -343,6 +343,9 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O6-37"></a>
 - [x] O6.37 · Open construction cards after placing another site. OVERHAUL §O6.37 and DESIGN_SYSTEM_APP §§5, 14.24.
 
+<a id="O1-47"></a>
+- [~] O1.47 · Identify concurrent works on a dense colony, switch language without stale feedback. O1.40, DESIGN_SYSTEM_APP §§14.51, 14.81, DAT §14.61 and MANUAL_PLAN §10.62.
+
 ## P0 — Préproduction
 
 ### P0.1 Design canon

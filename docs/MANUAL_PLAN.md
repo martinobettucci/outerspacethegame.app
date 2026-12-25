@@ -641,3 +641,7 @@ Teach how to examine a stock specimen and what its movement represents, where to
 ## 10.61 — Private arrivals
 
 Where the screen shows a warehouse, explain that arriving goods go to a private room, then to the ground buffer, and never to a public display. Say that a paid order waits for a free place without a second payment. For a ship in hover, explain that automatic purchases stop above the price limit and that the ship then draws on its own tank. Read the limit and the capacities from the shared rules. Name no room, world or trading partner the player has not found.
+
+## 10.62 — Compare construction sites
+
+Tell both language audiences how to identify a live building number or a P-number on the surface, follow a row to the selected site and read its game and real durations. Keep the incident instructions. Cover the full list if neighbouring sites are too close to label separately.

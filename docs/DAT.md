@@ -1424,3 +1424,7 @@ Run the development pilot in §14.51. Observe the visual difference before and a
 ## 14.60 — Physical inventory and selected optics
 
 Check the whole resource catalogue on an owned world with empty and non-empty stocks. Verify names in both languages, the two actual icon sizes, access at the physical keyboard and with pointer controls, non-destructive selection, still fallback, reset, closing and focus. Review all specimens at thumbnail and inspection scale, material use, bounded geometry, determinism, disposal, listener lifetime and the absence of a stale model. Check the same observer on ship cargo. Read a selected local telescope on the map in motion and in a still pose, including at the narrow bridge size. Keep shape, click target, visible scope and quantitative range consistent. No changes to discovery, balances or orders.
+
+## 14.61 — Projection of work in progress
+
+The surface reuses the service pier order and land indices from the board. Resolve plate collisions in projected screen coordinates on camera and world changes. No change to operation deadlines, scene picking, delivery or production. Keep one readable listing per real job independent of projected space or rendering capability. Success and local action messages are identified by their meaning and arguments until rendered. Keep the published time conversion internal. Test deterministic grouping, no misplaced tag and no occlusion of a pin by another.
