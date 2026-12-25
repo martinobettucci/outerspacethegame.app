@@ -21,6 +21,7 @@ session `d6a714f1`. Dossiers : `.tmp/claude/<mission>-u/`.
 | `wf_80a44e2f-b4a` | owner-feedback-units | `unlock-look` (O1.60, O1.61) | livré, relu 16:38 |
 | `wf_15ffe2d5-c37` | ship-panel-sight-conquest | `ship-tabs` (O1.63), relecture `conquest-proofs` (O4.20) | en cours, reprises 25/12 13:55 |
 | `wf_15ffe2d5-c37` | ship-panel-sight-conquest | `trip-sight` (O1.64, O1.65) | livré, relu 16:36 |
+| `claude -p`, Sonnet | `.tmp/claude/kilo-population-u/MISSION.md` | `kilo-population` (O1.71) | en cours, lancée 25/12 17:40, une heure au plus |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
