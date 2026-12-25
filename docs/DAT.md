@@ -1564,3 +1564,19 @@ once, when a departure turns the remaining boost into game days.
 `studyCost(node, factor)` in `services/planets.ts` returns the bundle a world pays for a study. `localResearchPrice` supplies the factor. `settleResearch` debits this bundle. `unitCards` sends it to Defense as `GroundCard.unlockCost`. The client compares it with the stock and never applies a discount itself. The research tree uses the same shared function `discountedUnlockCost` with the factor sent by the server. The price to build a unit is separate and has no research discount.
 
 `supportFor` in `services/combatHulls.ts` reads the position of each friendly Crusader at the instant of the reading or of the round, with the helper that places all fighting hulls. No event is added when a carrier leaves: the next reading or round takes the new position.
+
+## 14.74 — Confinement of OpenCode
+
+O6.51. `scripts/opencode-sandbox <mission folder> <model> <mission>` runs OpenCode
+in a bubblewrap sandbox. The mission folder must be under `.tmp/claude/` and is the
+only writable part of the repository. Documents, scripts, tests, tools and the
+game are mounted read-only from the list of files that Git tracks, with `.git`.
+Untracked files, `assets`, the settings of the agents, the other missions and the rest of the
+user's account are not mounted. The environment is not passed on. Only the two
+models named in CLAUDE_PROJECT.md are accepted.
+
+Limits: OpenCode's own state and credentials are mounted, because it needs them to
+reach a model. The network stays open for the same reason, local ports included.
+Inside the sandbox OpenCode acts without asking. Requires `bwrap` and Node.
+Proof: `tests/opencode-sandbox/test-sandbox`, with a stand-in for OpenCode and no
+call to a model.

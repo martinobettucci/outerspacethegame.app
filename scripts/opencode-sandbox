@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+# @spec docs/BACKLOG.md#O6-51 | docs/AUTOMATION.md | docs/DAT.md §14.74
+# Lance OpenCode confiné au dépôt local.
+# Usage : scripts/opencode-sandbox <dossier de mission> <modèle> <mission>
+#
+# Lecture seule : les éléments du dépôt suivis par Git. Écriture : le seul
+# dossier de mission, sous .tmp/claude/. Le reste du compte n'est pas monté.
+# Le réseau reste ouvert : le modèle est distant.
+set -euo pipefail
+
+fail() { printf '[opencode-sandbox] %s\n' "$*" >&2; exit 2; }
+
+[ $# -eq 3 ] || fail "usage : scripts/opencode-sandbox <dossier de mission> <modèle> <mission>"
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
+[ -d "$1" ] || fail "dossier de mission absent : $1"
+work="$(cd "$1" && pwd -P)"
+case "$work" in
+  "$root"/.tmp/claude/?*) ;;
+  *) fail "le dossier de mission doit être sous .tmp/claude/ du dépôt" ;;
+esac
+case "$2" in
+  opencode/deepseek-v4.1-flash-free | anthropic/claude-sonnet-5-6#medium) ;;
+  *) fail "modèle non prévu par CLAUDE_PROJECT.md : $2" ;;
+esac
+command -v bwrap >/dev/null 2>&1 || fail "bwrap est nécessaire"
+engine="$(readlink -f "$(command -v opencode)")" || fail "opencode introuvable"
+node="$(dirname "$(readlink -f "$(command -v node)")")"
+
+args=(
+  --die-with-parent --new-session --unshare-pid --unshare-ipc --unshare-uts
+  --ro-bind /usr /usr --ro-bind /etc /etc
+  --symlink usr/bin /bin --symlink usr/sbin /sbin --symlink usr/lib /lib --symlink usr/lib64 /lib64
+  --ro-bind-try /run/systemd/resolve /run/systemd/resolve
+  --proc /proc --dev /dev --tmpfs /tmp --tmpfs /home
+  --ro-bind "$engine" "$HOME/.opencode/bin/opencode"
+  --ro-bind "${node%/bin}" "${node%/bin}"
+)
+# État et identifiants d'OpenCode, seule partie du compte qui lui est rendue.
+for part in .local/share/opencode .local/state/opencode .cache/opencode .config/opencode; do
+  mkdir -p "$HOME/$part"
+  args+=(--bind "$HOME/$part" "$HOME/$part")
+done
+# Liste d'autorisation, prise de Git : ce qui n'est pas suivi n'est pas monté.
+# `assets` et les dossiers de réglages des agents restent dehors.
+while IFS= read -r item; do
+  args+=(--ro-bind-try "$root/$item" "$root/$item")
+done < <(git -C "$root" ls-files -- docs scripts tests tools game '*.md' \
+  | awk -F/ '$1=="game"{print (NF>4)?$1"/"$2"/"$3"/"$4:$0; next} /^(assets|\.)/{next} {print (NF>1)?$1"/"$2:$0}' | sort -u)
+args+=(--ro-bind "$root/.git" "$root/.git" --bind "$work" "$work" --chdir "$work")
+
+exec bwrap "${args[@]}" \
+  --clearenv --setenv HOME "$HOME" --setenv USER "${USER:-dev}" --setenv LANG C.UTF-8 \
+  --setenv PATH "$HOME/.opencode/bin:$node:/usr/bin:/bin" \
+  "$HOME/.opencode/bin/opencode" run --standalone --auto -m "$2" "$3" </dev/null

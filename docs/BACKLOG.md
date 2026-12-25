@@ -32,29 +32,30 @@
 
 Owner rule, 2026-12-25: new feedback goes to the bottom of this list with what was observed. It does not interrupt the item in progress. Finish the top item (code, documents, proof, commit, push), remove its line, then take the next one.
 
-1. O2.37 and O3.5, O1.53, O3.6: missions still running, to read and integrate as they return.
-2. O1.52, O1.51 and O4.20.
-3. O1.57, see where every unit is, then O1.58, inside the spaceport and the warehouse, then O1.59, inside every other building: owner proposal, specified, not started.
-4. O1.60, a confirmation before unlocking a technology: owner feedback, specified, not started.
-5. O1.61, planet statistics and technology DNA still wear the former interface: owner feedback, not started.
-6. O1.62, raw item keys on French screens: found while proving O1.56, not started.
-7. O1.63, the ship panel shows one family of orders at a time, under real tabs: owner feedback, specified, not started.
-8. O1.64, the trip selector shows its target, and never reveals an unknown one: owner feedback, specified, not started.
-9. O1.65, the radar of the selected ship is drawn and every radar range moves: owner feedback, specified, not started.
-10. O1.66, every window still in the former interface moves to the bridge look, the production window first: owner feedback, inventory done, fourteen batches to convert.
-11. O2.38, then O2.39: supplies by people aboard, then mixed populations on each world. Owner decision, specified, not started.
-12. O1.67, space debris look alike and are hard to notice: owner feedback, specified, not started.
-13. O2.42, O2.43 and O3.7, three owner decisions that the game applies only in part: found by O6.47, not started.
-14. O2.40 and O1.68, characters whose statistics and face are their own: found by O6.47, not started.
-15. O2.44 and O2.45, the final gear table and the accessories set aside: found by O6.47, not started.
-16. O4.22, one battlefield per range: found by O6.47, not started.
-17. O6.49, a second planet inside its window, after O2.37: found by O6.47, not started.
-18. O1.69, the people of a new colony in the news, after O2.39: found by O6.47, not started.
-19. O2.46, a Crusader also makes probes, printed plans and ground vehicles, and O5.21, an artificial world placed anywhere: found by O6.47, not started.
-20. O2.41 and O4.21, waiting for an answer of the owner (DESIGN_STATE, last section): found by O6.47.
-21. O5.20, the regulator of purchased worlds, before any real sale: found by O6.47, not started.
-22. O3.8, O3.9, then O2.47, fuel accepted everywhere, its limits, and the worlds met on the way: owner decision, specified, not started.
-23. Full campaign on the synchronised tree, then statuses and report.
+1. O6.50, documents rewritten once, without former wordings: owner request, in progress.
+2. O2.37 and O3.5, O1.53, O3.6: missions still running, to read and integrate as they return.
+3. O1.52, O1.51 and O4.20.
+4. O1.57, see where every unit is, then O1.58, inside the spaceport and the warehouse, then O1.59, inside every other building: owner proposal, specified, not started.
+5. O1.60, a confirmation before unlocking a technology: owner feedback, specified, not started.
+6. O1.61, planet statistics and technology DNA still wear the former interface: owner feedback, not started.
+7. O1.62, raw item keys on French screens: found while proving O1.56, not started.
+8. O1.63, the ship panel shows one family of orders at a time, under real tabs: owner feedback, specified, not started.
+9. O1.64, the trip selector shows its target, and never reveals an unknown one: owner feedback, specified, not started.
+10. O1.65, the radar of the selected ship is drawn and every radar range moves: owner feedback, specified, not started.
+11. O1.66, every window still in the former interface moves to the bridge look, the production window first: owner feedback, inventory done, fourteen batches to convert.
+12. O2.38, then O2.39: supplies by people aboard, then mixed populations on each world. Owner decision, specified, not started.
+13. O1.67, space debris look alike and are hard to notice: owner feedback, specified, not started.
+14. O2.42, O2.43 and O3.7, three owner decisions that the game applies only in part: found by O6.47, not started.
+15. O2.40 and O1.68, characters whose statistics and face are their own: found by O6.47, not started.
+16. O2.44 and O2.45, the final gear table and the accessories set aside: found by O6.47, not started.
+17. O4.22, one battlefield per range: found by O6.47, not started.
+18. O6.49, a second planet inside its window, after O2.37: found by O6.47, not started.
+19. O1.69, the people of a new colony in the news, after O2.39: found by O6.47, not started.
+20. O2.46, a Crusader also makes probes, printed plans and ground vehicles, and O5.21, an artificial world placed anywhere: found by O6.47, not started.
+21. O2.41 and O4.21, waiting for an answer of the owner (DESIGN_STATE, last section): found by O6.47.
+22. O5.20, the regulator of purchased worlds, before any real sale: found by O6.47, not started.
+23. O3.8, O3.9, then O2.47, fuel accepted everywhere, its limits, and the worlds met on the way: owner decision, specified, not started.
+24. Full campaign on the synchronised tree, then statuses and report.
 
 ## O — Across The Galaxies overhaul (owner directive 2026-12-23)
 
@@ -325,6 +326,12 @@ and W/R rows remain the inventory for individual mechanics.
 
 <a id="O6-47"></a>
 - [x] O6.47 · One coherent design state. Owner request, 2026-12-25, after a crew rule was registered against a decision of 23 December. Compare the Bible, the rule book, the guide, the journal, this backlog, the master plan and every other document, starting from the owner’s own messages. When two entries disagree, the most recent one wins. Deliver: (1) `docs/OWNER_DIRECTIVES.md`, every request, rule and accepted proposal of the owner, dated, with where it is written and whether it is in the game. (2) `docs/DESIGN_STATE.md`, one line per subject with the decision in force, its date, its authoritative chapter and its state: served, specified, studied only, dropped. It points to the chapters and copies no rule. (3) The outdated chapters corrected in place. (4) A second job then reviews the gaps, documents against documents and documents against the game. A decision never put into the game becomes a unit here. A recent agent entry that reverses an owner decision is listed for the owner instead of winning silently.
+
+<a id="O6-51"></a>
+- [x] O6.51 · OpenCode confined to the repository. CLAUDE_PROJECT.md, DAT §14.74. Owner decision, 2026-12-25. `scripts/opencode-sandbox` reads what Git tracks and writes only in the folder of the mission. Proof: `tests/opencode-sandbox/test-sandbox`, thirteen checks with a stand-in for OpenCode.
+
+<a id="O6-50"></a>
+- [ ] O6.50 · Documents that state only what holds. Owner request, 2026-12-25. Rewrite every document so that it says the rule in force, once, in the present. Remove what is superseded, the reminders of what a rule replaces, the notes about how a sentence changed and the finished delivery notes. Git and the journal keep the history. Keep every chapter number that the code or another document cites, every value and every rule in force. The journal, the changelog and the balance log are chronicles and keep their entries. The method files change only on instruction. A script proves that each cited chapter still exists, and a second reader compares before and after to prove that no rule in force was lost.
 
 <a id="O6-49"></a>
 - [ ] O6.49 · A second planet inside its window. DESIGN_GUIDE §19, BALANCE_LOG rounds 12, 30 and 31. Target 30 to 45 days, measured 51.97 to 61.87 days, and three to seven careers out of twelve never leave. O6.40 measured it and changed nothing. The hardware alone takes about 48 days. After O2.37, change one cost at a time before the launch, the yard first, then the Civil M. Same twelve openings, refusals counted. If no change keeps the rest of the economy, rewrite the target with its reason.

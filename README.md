@@ -517,6 +517,7 @@ phases are implemented.
 ├── runDev / runStaging / runProd  # root launch scripts (dev boots the game;
 │                                  # staging/prod are honest stubs until built)
 ├── runClaude / tests/run-claude/  # Remote Control launcher and its test
+├── scripts/opencode-sandbox / tests/opencode-sandbox/  # OpenCode confined to the repository (DAT §14.74)
 ├── docs/
 │   ├── GAME_BOOK.md     # rule canon
 │   ├── GAME_BIBLE.md    # lore

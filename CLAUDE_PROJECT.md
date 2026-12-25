@@ -82,10 +82,15 @@ S'applique à l'agent principal, que ce soit Claude Code ou Codex.
   deux aides d'appoint :
   - DeepSeek Flash v4.1, gratuit et limité : tâches de difficulté moyenne,
     logique et corrections de défauts. Jamais de conception ni de 3D.
-    `opencode run -m opencode/deepseek-v4.1-flash-free "<mission>" < /dev/null`.
+    modèle `opencode/deepseek-v4.1-flash-free`.
   - Sonnet 5.6, effort `medium`, petit crédit mensuel payant : tâches simples,
     relire, vérifier, lire un écran.
-    `opencode run -m anthropic/claude-sonnet-5-6#medium "<mission>" < /dev/null`.
+    modèle `anthropic/claude-sonnet-5-6#medium`.
+  - Lancement, uniquement confiné au dépôt local :
+    `scripts/opencode-sandbox .tmp/claude/<mission>-u <modèle> "<mission>"`.
+    Le dépôt suivi par Git est lisible, seul le dossier de la mission est
+    modifiable, le reste du compte est absent (DAT §14.74). Le réseau reste
+    ouvert : la mission interdit d'atteindre une base ou un serveur.
   - Leur livraison est relue comme toute autre. Elles suivent les mêmes règles
     d'écriture, de registre et de secret. Ni les messages du responsable, ni
     ses références privées, ni un fichier d'environnement ne leur sont envoyés.

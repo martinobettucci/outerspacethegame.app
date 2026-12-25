@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# @spec docs/BACKLOG.md#O6-51 | docs/DAT.md §14.74
+# @verifies docs/BACKLOG.md#O6-51 | docs/DAT.md §14.74
+# Confinement d'OpenCode, prouvé par un faux moteur. Aucun modèle n'est appelé.
+set -uo pipefail
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"
+mkdir -p "$root/.tmp/claude"
+work="$(mktemp -d "$root/.tmp/claude/sandbox-test.XXXXXX")"
+bin="$(mktemp -d)"
+witness="$root/.tmp/claude/sandbox-test-witness.$$"
+trap 'rm -rf "$work" "$bin" "$witness"' EXIT
+echo secret > "$witness"
+failed=0
+check() { if [ "$2" = "$3" ]; then echo "ok   $1"; else echo "KO   $1 : attendu « $3 », lu « $2 »"; failed=1; fi; }
+
+cat > "$bin/opencode" <<'FAKE'
+#!/usr/bin/env bash
+root="$(cd ../../.. && pwd)"
+say() { echo "$1=$2" >> result; }
+say args "$*"
+(echo x >> "$root/README.md") 2>/dev/null && say readme écrit || say readme refusé
+(echo x >> "$root/.git/config") 2>/dev/null && say git écrit || say git refusé
+[ -r "$root/docs/BACKLOG.md" ] && say docs lu || say docs absent
+[ -e "$root/assets" ] && say assets vu || say assets absent
+[ -e "$root/.claude" ] && say réglages vu || say réglages absent
+[ -n "$(ls "$root/.tmp/claude" | grep witness)" ] && say voisin vu || say voisin absent
+[ -e "$HOME/.ssh" ] || [ -e "$HOME/.claude" ] && say compte vu || say compte absent
+say variable "${ATG_SANDBOX_WITNESS:-absente}"
+FAKE
+chmod +x "$bin/opencode"
+model=opencode/deepseek-v4.1-flash-free
+ATG_SANDBOX_WITNESS=vue PATH="$bin:$PATH" "$root/scripts/opencode-sandbox" "$work" "$model" "une mission"
+check "code de retour" "$?" 0
+val() { sed -n "s/^$1=//p" "$work/result" 2>/dev/null; }
+check "arguments" "$(val args)" "run --standalone --auto -m $model une mission"
+check "dépôt en lecture seule" "$(val readme)" refusé
+check "Git en lecture seule" "$(val git)" refusé
+check "documents lisibles" "$(val docs)" lu
+check "références privées absentes" "$(val assets)" absent
+check "réglages des agents absents" "$(val réglages)" absent
+check "autres missions absentes" "$(val voisin)" absent
+check "compte personnel absent" "$(val compte)" absent
+check "environnement non transmis" "$(val variable)" absente
+"$root/scripts/opencode-sandbox" "$bin" "$model" x 2>/dev/null; check "dossier hors du dépôt" "$?" 2
+"$root/scripts/opencode-sandbox" "$root/.tmp/claude" "$model" x 2>/dev/null; check "racine des missions" "$?" 2
+"$root/scripts/opencode-sandbox" "$work" autre/modele x 2>/dev/null; check "modèle non prévu" "$?" 2
+exit "$failed"

@@ -9359,3 +9359,10 @@ Décision : la Bourse devient un poste de la passerelle, sous le Marché, avec l
 - Conséquence : un monde marchand ne vend du carburant sans marché que si son propriétaire a ouvert cette paire. Les mondes existants gardent leur offre.
 - Ordre : le paiement (O3.8), ses limites (O3.9), puis les arrêts et leur péage (O2.47), qui en dépendent.
 - Deux aides d’appoint s’ajoutent, par OpenCode CLI. Un essai d’une phrase a répondu sur chacune.
+
+### 2026-12-25 · O6.50, O6.51 · Documents sans anciennes formulations, OpenCode confiné
+
+- Question du responsable : les documents ont-ils été récrits une fois pour toutes après la mise en cohérence ? Réponse : non. O6.47 a corrigé les contradictions, mais a laissé des chapitres marqués « superseded » et en a ajouté qui rappellent la règle remplacée. O6.50 les récrit.
+- Tranché : les numéros de chapitre cités par le code restent. Les chroniques (journal, changelog, journal d’équilibrage) gardent leurs entrées.
+- OpenCode approuve ses propres actions. Il tourne donc dans un confinement : lecture de ce que Git suit, écriture dans le seul dossier de la mission.
+- Écarté : isoler aussi le réseau. Le modèle est distant et aucun outil installé ne permet de fermer seulement les ports locaux. La limite est écrite dans le DAT.
