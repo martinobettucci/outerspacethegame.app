@@ -19,6 +19,9 @@ import { enqueue, type GameEvent } from '../sim/events.js';
 import { CommandError } from './planets.js';
 
 export type CombatReader = pg.Pool | pg.PoolClient;
+/** Read again after waiting for locks: a volley that closed meanwhile refuses the order.
+ * The deadline and both readings come from one clock, real or simulated. */
+export type CombatClock = () => number;
 export const combatMs = (date: Date | string) => new Date(date).getTime();
 
 export function gameHoursMs(hours: number): number {

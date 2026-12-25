@@ -23,7 +23,7 @@ import { hasContact } from './diplomacyCore.js';
 import { atmosphericState, exposed, fighters, hullRows, inReach, readyForOrder, type Fighter } from './combatHulls.js';
 import { visibleBuilding, visibleShipOwner } from './combatIntel.js';
 import {
-  combatTransaction, combatMs, type CombatReader, gameHoursMs, groundGuard, isSanctuary, shieldCovers,
+  combatTransaction, combatMs, type CombatClock, type CombatReader, gameHoursMs, groundGuard, isSanctuary, shieldCovers,
   shieldsFor, voidShield,
 } from './combatRules.js';
 import { reportCombat } from './combatReports.js';
@@ -337,9 +337,9 @@ export async function changePolicy(
 }
 
 export async function issueTurn(
- c:pg.PoolClient, playerId:string, order:Extract<CombatOrder,{action:'tactic'}>, nowMs:number,
+ c:pg.PoolClient, playerId:string, order:Extract<CombatOrder,{action:'tactic'}>, clock:CombatClock,
 ){
- const started=performance.now()
+ const nowMs=clock()
  const {rows:[battle]}=await c.query(`SELECT e.* FROM combat_engagements e
    JOIN combat_participants p ON p.engagement_id=e.id JOIN ships s ON s.id=p.ship_id
    WHERE e.id=$1 AND s.id=$2 AND s.owner_id=$3 AND e.mode='duel' FOR UPDATE OF e`,
@@ -360,7 +360,7 @@ export async function issueTurn(
     const visible=await visibleShipOwner(c,playerId,order.targetId,nowMs)
     if(!visible||!orders.find(o=>o.source.id===own.id)?.candidates.some(v=>v.target.id===order.targetId))throw new CommandError('not_found',notices.noVisibleHostileContact)
  }
- if(nowMs+(performance.now()-started)>=combatMs(battle.next_at))throw stale()
+ if(clock()>=combatMs(battle.next_at))throw stale()
  const write=await c.query(`UPDATE combat_participants SET intent_round=$3,intent_tactic=$4,intent_target=$5
     WHERE engagement_id=$1 AND ship_id=$2`,[battle.id,own.id,order.round,order.tactic,order.targetId??null])
  if(!write.rowCount)throw stale()
@@ -377,19 +377,21 @@ async function retreat(c: pg.PoolClient, playerId: string, shipId: string, nowMs
 }
 
 export async function combatCommand(
-  pool: pg.Pool, playerId: string, order: CombatOrder, nowMs = Date.now(),
+  pool: pg.Pool, playerId: string, order: CombatOrder, at: number | CombatClock = Date.now,
 ): Promise<void> {
+  const clock = typeof at === 'number' ? () => at : at;
+  const nowMs = clock();
   if (order.action === 'unit_unlock') return unlockNode(pool, playerId, order.bodyId, `unit_${order.key}`, nowMs);
   await combatTransaction(pool, async (c) => {
     switch (order.action) {
       case 'policy':
         await changePolicy(c, playerId, order, nowMs);
         return leaveProgramme(c, order.shipId);
-      case 'tactic': return issueTurn(c,playerId,order,nowMs);
+      case 'tactic': return issueTurn(c,playerId,order,clock);
       case 'attack': return engageShip(c, playerId, order.shipIds, order.targetId, nowMs, false, order.group);
       case 'raid': return raidWorld(c, playerId, order.shipIds, order.bodyId, nowMs, order.buildingId, order.group);
       case 'retreat': return order.formation
-        ? requestWingRetreat(c,playerId,order.shipId,order.formation,nowMs)
+        ? requestWingRetreat(c,playerId,order.shipId,order.formation,clock)
         : retreat(c, playerId, order.shipId, nowMs);
       case 'unit_build': return orderUnit(c, playerId, order.bodyId, order.districtId, order.key, order.level, nowMs);
       case 'unit_change': return changeUnit(c, playerId, order.bodyId, order.unitId, order.direction, nowMs);

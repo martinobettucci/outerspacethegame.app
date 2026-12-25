@@ -9103,3 +9103,11 @@ L’existant tranche simultanément chaque minute de jeu, y compris hors connexi
 - Tranché : une coque neuve ou remisée exige un quai libre, sinon elle attend en place privée. Le quai fictif contournait la limite que subissent les visiteurs.
 - Laissé hors de ces unités : le régulateur de richesse des planètes payantes (M1). Ni le déclencheur ni la réduction ne sont définis, et il modifierait un achat du joueur. Le moniteur existe.
 - Laissé hors de ces unités : Stripe réel, Polygon et déploiement, qui demandent des services externes et une décision du responsable.
+
+### 2026-12-25 · O4.3 · Les tests de salve échouaient à ×3600
+
+- Constat : quatre tests sur 986 à ×3600, avec « That firing window has closed ». Attribué jusqu’ici à la charge.
+- Cause : l’ordre de tir ajoutait le temps réel écoulé à l’heure simulée du test. À ×3600 un tour dure 1/60 de seconde, et une transaction ordinaire le dépasse.
+- Tranché : l’ordre relit l’horloge qu’on lui a donnée, réelle en jeu, simulée en test. La seconde lecture avant écriture reste, car un ordre bloqué par un verrou peut arriver après la salve. Écarté : allonger la fenêtre ou relancer les tests, qui cachaient la cause.
+- Même correction pour le retrait d’une formation. Un test nouveau fait fermer la salve pendant l’attente et vérifie que rien n’est écrit.
+- Six fichiers de combat, 49 tests, trois fois verts à ×3600 sous une charge de 54. Suite complète de `4c7d570` à ×1 : 986 sur 986.

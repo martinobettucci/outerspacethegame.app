@@ -104,8 +104,8 @@ export class CombatSite {
     return row!.id;
   }
 
-  order(owner: string, order: CombatOrder, nowMs = this.now) {
-    return combatCommand(this.pool, owner, order, nowMs);
+  order(owner: string, order: CombatOrder, at: number | (() => number) = this.now) {
+    return combatCommand(this.pool, owner, order, at);
   }
 
   async edge(kind: GameEvent['kind'], filter: Record<string, unknown>, run = true) {

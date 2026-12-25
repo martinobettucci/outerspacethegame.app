@@ -10,10 +10,4 @@ specifications. In accordance with the owner's instruction, none of the
 underlying behavior or documents listed below has been corrected as part of
 this audit.
 
-Outcomes and targeted checks are recorded in JOURNAL.md.
-
-### Volées de combat à ×3600
-
-- Status: open
-- Constat : `fleetTactics.test.ts` et `expeditions.test.ts` échouent par moments à ×3600 avec « That firing window has closed ». La fenêtre de tir s’écoule en temps réel.
-- Mesure : sur e36e8ea sans modification, deux passages sur trois avec un échec. Verts à ×1.
+No active findings. Outcomes and targeted checks are recorded in JOURNAL.md.

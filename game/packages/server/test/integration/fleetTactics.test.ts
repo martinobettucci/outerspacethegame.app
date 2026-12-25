@@ -98,6 +98,20 @@ describe('fleet attempts are authoritative and projected per observer', () => {
     expect((await read(first))!.combat_tactic).toBe('battery');
     expect((await board(third)).battles).toEqual([]);
   });
+  it('refuses an order whose volley closed while it waited, by the clock it was given', async () => {
+    const { site: s, a, b, start, prepare, turn, board } = await arena();
+    const one = await s.ship(a, 'Tarry'),
+      opponent = await s.ship(b, 'Prompt');
+    await prepare(one);
+    await start([one], opponent);
+    const watch = (await board()).battles![0]!;
+    const readings = [s.now, watch.nextAt];
+    const order = turn(one, watch.id, 1, 'evade');
+    await expect(s.order(a, order, () => readings.shift() ?? watch.nextAt)).rejects.toThrow(/window has closed/);
+    expect((await board()).ships.find((h) => h.id === one)?.station?.plan).toBeUndefined();
+    await s.order(a, order, () => watch.nextAt - 1);
+    expect((await board()).ships.find((h) => h.id === one)?.station?.plan).toMatchObject({ round: 1, tactic: 'evade' });
+  });
   it('applies paid repairs before both impacts even when an event is delivered twice', async () => {
     const { site: s, a, b, start, prepare, turn, board, read } = await arena();
     const one = await s.ship(a, 'Nacre', { hp: 78 }),

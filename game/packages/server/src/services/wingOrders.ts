@@ -10,7 +10,7 @@ import {
 } from '@atg/shared';
 import { notices } from '../messages/catalogue.js';
 import { CommandError } from './planets.js';
-import { combatMs } from './combatRules.js';
+import { combatMs, type CombatClock } from './combatRules.js';
 import { fighters, hullRows } from './combatHulls.js';
 import { formationMembers, lockGroup } from './fleetRoster.js';
 
@@ -55,9 +55,9 @@ export async function requestWingRetreat(
   player: string,
   anchor: string,
   order: Departure,
-  nowMs: number,
+  clock: CombatClock,
 ) {
-  const started = performance.now();
+  const nowMs = clock();
   const {
     rows: [battle],
   } = await c.query(
@@ -91,7 +91,7 @@ export async function requestWingRetreat(
     battle.id,
   );
   if (!sameWingSelection(plan.eligible, order.members)) throw changed();
-  if (nowMs + performance.now() - started >= combatMs(battle.next_at))
+  if (clock() >= combatMs(battle.next_at))
     throw new CommandError('not_available', notices.volleyAlreadyClosed);
   const update = await c.query(
     `UPDATE combat_participants SET retreat=true
