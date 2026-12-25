@@ -846,9 +846,10 @@ the colonizer accessory is the "terraform core" item finally realized.
   read how much fuel remains**, so over-harvesting is a blind, *shared* risk — a
   natural tragedy-of-the-commons around rich stars (generates diplomacy,
   sabotage, and high-yield/high-danger star-adjacent real estate). **One
-  exception: a nearly-spent star (last ~5%) flares visibly** to anyone with
-  scope on it — the universe's only warning, an evacuation window, never a
-  gauge. High-level telescopes can also **attribute who is harvesting** a star
+  exception: a star near its end flares visibly** to anyone with scope on
+  it, and a telescope reports it as unstable. The moment is a secret of each
+  star, drawn at its birth between a fifth and a hundredth of its fuel. A
+  warning, never a gauge. High-level telescopes can also **attribute who is harvesting** a star
   in scope, so restraint is player-enforceable.
 - **The free starter planet is never generated within any star's supernova
   destruction radius** — it is guaranteed safe. Bought/discovered/conquered

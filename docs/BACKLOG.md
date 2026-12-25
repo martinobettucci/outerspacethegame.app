@@ -55,7 +55,7 @@ Owner rule, 2026-12-25: new feedback goes to the bottom of this list with what w
 21. O2.41, accessories discovered world by world, and O1.70, a Crusader shown as a mobile planet: owner decisions of 2026-12-25, specified, not started.
 22. O5.20, the regulator of purchased worlds, before any real sale: found by O6.47, not started.
 23. O3.8, O3.9, O3.10, then O2.47, fuel accepted everywhere, its limits, the services of a port sold by its owner, and the worlds met on the way: owner decision, specified, not started.
-24. O6.54, the production clock at six real hours per game day and the first recruitment after 45 game days, and O5.22, a medium world without a governor at 75 %: owner decisions, not started.
+24. O6.54, the production clock at six real hours per game day and the first recruitment after 45 game days, and O5.22, a medium world without a governor at 75 %, O5.23, service buildings that follow their staff, and O2.49, a secret threshold for each star: owner decisions, not started.
 25. O2.48 after O2.39, then O4.21, O4.23 and O4.24: trades of the population, landing under fire, taking a world by the ground, surrender. Owner decisions, proposals to study first.
 26. Full campaign on the synchronised tree, then statuses and report.
 
@@ -326,6 +326,9 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O2-48"></a>
 - [ ] O2.48 · The population has trades. DESIGN_GUIDE §4.4. Owner decision, 2026-12-25: civilians, engineers, medics, officials and others, to be proposed and tested. After O2.39, which changes the same counters. A trade is a bonus and never stops an existing building. Balance round on the bonuses and on the training time, migration that makes everybody a civilian, unit and database tests, one reading on the planet screen, Codex, played proof.
 
+<a id="O2-49"></a>
+- [ ] O2.49 · Each star has its own secret threshold. DESIGN_GUIDE §2.1, GAME_BOOK §22. Owner decision, 2026-12-25. With 5 % for all, a captain who adds up what was harvested knows the initial stock at the first flare, then the exact end. Draw 1 to 20 % per star behind the secret of the luck draw, at creation and once for the existing stars. An existing star that already flares keeps flaring. A telescope says "unstable", without a figure. Direct request tests: neither the threshold nor a stock leaves the server. Measure the time left: 1 % of the smallest star is 25,000 u, 208 days for one harvester and two days for a hundred. Measure also the wear of a star that flares for a long time. Migration, unit and database tests, Codex, played proof.
+
 <a id="O2-37"></a>
 - [ ] O2.37 · Berths for new hulls and supplies of a founding expedition. GAME_BOOK §§9, 14, 19, DESIGN_GUIDE §§3.2, 4.2, 12, FLIGHT §5. Decided: a hull leaves the yard or a vault only into a free berth of an eligible port. Without one, a new hull waits in a private place or the order is refused before payment. The exceptions of GAME_BOOK §14 and the first departure of an M colony ship stay. Decided: the 30 T of food, 30 T of water and 20 T of oxygen of a founding are taken from the departure world with the order, travel with the settlers and are lost with them. Nothing is created on arrival, because GAME_BOOK §19 says that the seed stock is loaded. Rejected: a free gift on arrival, which makes goods from nothing. The review shows the debit and what is missing. The new colony names the next berth upgrade when it is available. Measure the time to the second colony before and after.
 
@@ -391,6 +394,9 @@ and W/R rows remain the inventory for individual mechanics.
 
 <a id="O5-22"></a>
 - [ ] O5.22 · A medium world without a governor loses a quarter, not half. GAME_BOOK §11, DESIGN_GUIDE §4.1. Owner decision, 2026-12-25. `shared/src/governance.ts:25,58-72` applies 0.5 to both sizes. Large stays at 0.5. Every reading of the rate follows: governance preview, planet statistics, forecast, sale card, Codex. Balance round on the start of a second medium world. Unit and database tests, played proof.
+
+<a id="O5-23"></a>
+- [ ] O5.23 · Service buildings work according to their staff. GAME_BOOK §10, DESIGN_GUIDE §§3.4, 4.4. Owner decision, 2026-12-25: port, market, warehouse, clinic, telescope and every other service without a recipe slow down when people are missing and never stop. List them all, with what slows down in each (loading and landing delay, daily limits, care, range) and a floor that keeps food imports possible. A world with enough staff changes nothing. Balance round on the starting world, unit and database tests, one reading on each panel, Codex, played proof.
 
 <a id="O6-27"></a>
 - [x] O6.27 · Pooled reserves bring the storage brake forward. DESIGN_GUIDE §3.3b, DAT §14. The next threshold counts ready goods and AMM reserves together, as the rate already did. Database test in clockEdges at ×1 and ×3600.

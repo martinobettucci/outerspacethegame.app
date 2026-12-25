@@ -9447,3 +9447,10 @@ Décision : la Bourse devient un poste de la passerelle, sous le Marché, avec l
 - Premier recrutement : 45 jours de jeu, environ onze jours réels. Le responsable accepte une protection plus faible contre les comptes multiples.
 - Monde moyen sans gouverneur : perte de 25 % au lieu de la moitié, qui avait été ajoutée par un agent. L’entrée du registre devient O5.22.
 - Gouverneurs d’un monde conquis : ils servent le vainqueur, règle confirmée.
+
+### 2026-12-25 · O2.49, O5.23 · Troisième formulaire
+
+- Étoiles : le responsable propose un seuil secret par étoile, tiré entre 20 % et 1 %. Avis donné : meilleur que le seuil unique. Avec 5 % pour toutes, il suffit d’additionner les récoltes pour connaître la réserve de départ au premier scintillement, puis la date exacte de la fin.
+- Tranché : le tirage passe par le secret de la chance, pas par la graine publique, sinon un joueur pourrait le recalculer.
+- Bâtiments de service : efficacité selon l’effectif, jamais d’arrêt. Un plancher garde l’import de vivres possible.
+- Répit de 14 jours de jeu et prix des mondes achetés : confirmés.

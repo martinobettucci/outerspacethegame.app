@@ -103,8 +103,13 @@ Star rolls: fuel type (cold/hot/gas), size class S/M/L, hidden fuel stock
 `F0 = 5e6 × sizeMult × U(0.5, 1.5)` units, sizeMult ∈ {1, 4, 16} [TUNE].
 **Supernova radius** `R_nova = 40 × sizeMult^(1/3)` pc [TUNE]. L-class stars
 leave a **black hole** on Starfall; S/M leave nothing.
-**Flare warning:** below **5% stock** a star visibly flares — a public event
-for anyone with scope on it [TUNE]. (The only gauge the universe ever gives.)
+**Flare warning (owner, 2026-12-25).** At creation the engine draws a secret
+threshold for each star, uniform between **1 % and 20 %** of its initial stock
+[TUNE]. Below it the star visibly flares for anyone with scope on it, and a
+telescope reports it as unstable. It is the only sign the universe ever gives. The
+threshold comes from a secret draw, never from the public seed. No screen,
+message, notice, refusal or direct request gives it, the remaining stock or
+the initial stock. The game still uses 5 % everywhere (BACKLOG O2.49).
 
 ### 2.2 New-player spawn (the Fermi pocket)
 1. Find a region ≥ **150 pc** [TUNE] from any *active* player asset and

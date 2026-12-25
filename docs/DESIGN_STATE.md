@@ -57,10 +57,10 @@ Established on 2026-12-25 by reading the documents, the journal and the code
 | Medicine and clinic | Optional, weighted by age. They lower illness | 2026-07-20 | [DESIGN_GUIDE §3.2-v2](DESIGN_GUIDE.md#32-v2-population-demographics--employment-v2--the-central-mechanic) | served | – |
 | Extinction | The owner loses the world, buildings and knowledge stay, governors die | 2026-07-19 | [DESIGN_GUIDE §3.2-v2](DESIGN_GUIDE.md#32-v2-population-demographics--employment-v2--the-central-mechanic) | served | O6.14 |
 | Governors | None on a small world, one on a medium, three on a large. Permanent, with a preview | 2026-07-11 | [GAME_BOOK §11](GAME_BOOK.md#11-governance) | served, except crew promoted at a founding | – |
-| World without its governors | A large world runs at half. The game does the same to a medium world, not confirmed by the owner | 2026-07-11 | [DESIGN_GUIDE §4.1](DESIGN_GUIDE.md#41-archetypes--masks) | served | – |
+| World without its governors | A large world runs at half, a medium one at three quarters. The game still halves both | 2026-12-25 | [DESIGN_GUIDE §4.1](DESIGN_GUIDE.md#41-archetypes--masks) | partly served | O5.22 |
 | Privileges | Six, one per type of government, which add up | 2026-07-12 | [DESIGN_GUIDE §4.1](DESIGN_GUIDE.md#41-archetypes--masks) | served | – |
 | Sanctuary | Earned with Diplomat governors only and a district of level 3 | 2026-07-12 | [GAME_BOOK §11](GAME_BOOK.md#11-governance) | served | O3.6 |
-| Governors after a conquest | They pass to the winner with the world, changed by an agent | 2026-07-12 | [GAME_BOOK §12](GAME_BOOK.md#12-npcs--characters) | served, answer awaited | – |
+| Governors after a conquest | They pass to the winner with the world | 2026-12-25 | [GAME_BOOK §12](GAME_BOOK.md#12-npcs--characters) | served | – |
 
 ## Characters
 
@@ -170,7 +170,7 @@ Established on 2026-12-25 by reading the documents, the journal and the code
 
 | Subject | Decision in force | Date | Chapter | State | Unit |
 |---|---|---|---|---|---|
-| Stars | Finite fuel, hidden stock, a flare before the end, added by an agent | 2026-07-11 | [GAME_BOOK §22](GAME_BOOK.md#22-stars-black-holes--space-junk) | served, answer awaited | – |
+| Stars | Finite fuel, hidden stock. Below a secret threshold of its own, a star flares and a telescope reports it | 2026-12-25 | [GAME_BOOK §22](GAME_BOOK.md#22-stars-black-holes--space-junk) | partly served, 5 % for all | O2.49 |
 | Supernova | No protection for owned or purchased worlds | 2026-12-24 | [FLIGHT §16](FLIGHT.md#16-the-warehouse-in-a-supernova) | served | – |
 | Black holes | A pure sink | 2026-12-24 | [GAME_BOOK §22](GAME_BOOK.md#22-stars-black-holes--space-junk) | served | – |
 | Authors of dumps and harvests | Named by a telescope of level 3 | 2026-12-24 | [FLIGHT §22](FLIGHT.md#22-who-dumped-who-harvests-who-claims) | served, proof open | O2.27 |
@@ -243,12 +243,8 @@ the line says.
 
 | Question | What the game does today | Recommendation | Unit |
 |---|---|---|---|
-| Does a star flare before its end? Its remaining fuel was first unknowable | Yes, in its last twentieth, set by an agent | Keep | – |
-| Does the grace of a new world stop unemployment, or soften it? | It stops it for 14 days | Keep | – |
-| Does a service building need a minimum staff? | No | Keep | – |
 | How is the daily limit of probes counted? | Five starts per pad and per day | Keep | – |
 | What stands free without a warehouse? | 2 medium, 2 small, 10 items, no large place | Keep | – |
-| What quality does a purchased world guarantee? | See DESIGN_GUIDE §16 | Decide before any real sale | O5.20 |
 | Do creators receive rights on resold assets, and can an asset be minted once only? | Not in the game | Decide with the real chain | P6 |
 | Which licence does the repository carry? | No licence file | Decide before any publication of the code | – |
 | May the method files follow the present organisation? They still name a single writer and the former site | Unchanged | Align them | – |
