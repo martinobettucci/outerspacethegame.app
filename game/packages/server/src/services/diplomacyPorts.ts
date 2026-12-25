@@ -235,7 +235,7 @@ export async function completeLanding(
     ? Math.max(Math.min(1, hp), hp - maxHp * perks.landingWear) : null;
   const { rows } = await client.query(
     `UPDATE ships SET status='docked',docked_body_id=$2,hover_body_id=NULL,docked_at=$3,
-      hull_hp=COALESCE($4,hull_hp),hull_as_of=$3,hull_wear_hp_per_day=0
+      hull_hp=COALESCE($4,hull_hp),hull_as_of=$3,hull_wear_hp_per_day=0,hull_kinetic_hp_per_day=0
       WHERE id=$1 RETURNING *`, [ship.id, bodyId, new Date(nowMs), after],
   );
   if (!visitor.owner && visitor.ownerId) {

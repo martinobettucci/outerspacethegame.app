@@ -10,7 +10,7 @@ import { notices } from '../messages/catalogue.js';
 import { merchantDeparted } from '../bourse/places.js';
 /** @spec docs/BACKLOG.md#O2-25 | docs/FLIGHT.md §8/20/21 | docs/DESIGN_GUIDE.md §9.1 | docs/SCHEMA.md §095 | docs/MANUAL_PLAN.md §5 */
 import { randomUUID } from 'node:crypto';
-import { legPoint, legProgress, MIN_FLIGHT_PC, prepayBurn, scoopArc, type FlightPayment, type FlightTurn, type ScoopArc } from '@atg/shared';
+import { legPoint, legProgress, MIN_FLIGHT_PC, prepayBurn, type FlightPayment, type FlightTurn, type ScoopArc } from '@atg/shared';
 import { checkCourse, ownerPayment, settleFlownLeg, type PaidLeg } from '../sim/courseLeg.js';
 import { suspendForCourse } from './flightCustody.js';
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §2–§3 | docs/MASTER_PLAN.md §W3 | docs/FLIGHT.md §2/§12–§13 | docs/DESIGN_GUIDE.md §8.1 | docs/MANUAL_PLAN.md §6 */
@@ -33,6 +33,9 @@ import {samePosition,type FlightDestination,type Plot} from '@atg/shared'
 import {visibleBodies} from './world.js'
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.5 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
+/** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §8.8/10.4 | docs/SCHEMA.md §101 | docs/MANUAL_PLAN.md §5 */
+import { checkDeparture } from '../sim/stoppedHazards.js';
+import { bodiesAlong, discGrid } from '../sim/hazardGrid.js';
 import { onStationHp, prepareConvoy, wakeCarrier } from '../sim/convoy.js';
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §13 | docs/DESIGN_GUIDE.md §8.1 | docs/GAME_BOOK.md §12 | docs/MANUAL_PLAN.md §4 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.7 | docs/MASTER_PLAN.md §W7 | docs/COMBAT.md §6 | docs/DESIGN_GUIDE.md §5 */
@@ -70,9 +73,8 @@ import {
   ENGINE_TYPES,
   FUEL_ORDER_DEFAULT,
   GRAVITY_SLING,
-  RAM_SCOOP,
+  scoopAlong, stoppedRate,
   recipeEngine,
-  starFieldRadiusPc,
   totalFuelUnits,
   buildableSizes,
   containersUsed,
@@ -159,7 +161,7 @@ export interface ShipView {
   noxWork?:NoxWork|null;
   noxSource?:{id:string,name:string}|null;
   /** Coque : HP évalués, max, usure/jour (GB §27 — péage, plancher 1). */
-  hull: { hp: number; maxHp: number; wearPerDay: number };
+  hull: { hp: number; maxHp: number; wearPerDay: number; kineticPerDay: number; paidThrough?: number };
   shields: { hot: boolean; cold: boolean; radio: boolean };
   /** W5 : morphose d'adaptation en cours (coque immobilisée). */
   morphingShield: string | null;
@@ -288,8 +290,10 @@ async function dropFromCarrier(
   if(host.status==='transit'&&guest.settlers>0)throw new CommandError('not_available',notices.settlePassengerRouteLeavingConvoy);
   const position=shipPosition(host,nowMs);
   const hp=await onStationHp(client,guest,host,nowMs,position);
+  if (hp <= 0 && guest.hull_category !== 'personal')
+    throw new CommandError('not_available', notices.escortLostInDebris);
   const { rows:[released] }=await client.query(
-    `UPDATE ships SET status='idle',follow_ship_id=NULL,docked_at=NULL,x=$2,y=$3,hull_hp=$4,hull_wear_hp_per_day=0,hull_as_of=$5 WHERE id=$1 RETURNING *`,
+    `UPDATE ships SET status='idle',follow_ship_id=NULL,docked_at=NULL,x=$2,y=$3,hull_hp=$4,hull_wear_hp_per_day=0,hull_kinetic_hp_per_day=0,hull_as_of=$5 WHERE id=$1 RETURNING *`,
     [guest.id,position.x,position.y,hp,new Date(nowMs)],
   );
   return released;
@@ -446,10 +450,14 @@ export async function fleet(
       noxSource:r.status==='hovering'&&r.nox_name?{id:r.hover_body_id,name:r.nox_name}:null,
       hull: (() => {
         const h = evalShipHull(r, nowMs);
+        const kineticPerDay = h.kinetic;
+        const toxic = r.nox_work && nowMs < r.nox_work.due ? noxWearPerDay(h.maxHp, !!r.shield_radio) : 0;
         return {
           hp: Math.round(h.hp * 10) / 10,
           maxHp: h.maxHp,
-          wearPerDay: -Number(r.hull_wear_hp_per_day ?? 0)+(r.nox_work&&nowMs<r.nox_work.due?noxWearPerDay(h.maxHp,!!r.shield_radio):0),
+          kineticPerDay,
+          ...(r.hazard_as_of && { paidThrough: new Date(r.hazard_as_of).getTime() }),
+          wearPerDay: -stoppedRate(h.hp, h.net - toxic, kineticPerDay) || 0,
         };
       })(),
       shields: {
@@ -566,7 +574,7 @@ export async function effectiveDrive(client:pg.PoolClient,ship:ShipRow,origin:Pl
   if((moveConvs[slingKey]?.runPct??0)>0){
     const {rows}=await client.query(
       `SELECT 1 FROM bodies WHERE body_type='star'
-         AND (x-$1::float)^2 + (y-$2::float)^2 <= $3::float^2 LIMIT 1`,
+         AND ${discGrid} AND (x-$1::float)^2 + (y-$2::float)^2 <= $3::float^2 LIMIT 1`,
       [origin.x,origin.y,GRAVITY_SLING.windowPc],
     );
     inStarWindow=rows.length>0;
@@ -733,6 +741,7 @@ export async function dispatchFlight(
     ship.claiming_target_id = null;
   }
 
+  if(!turning)await checkDeparture(client,ship,nowMs);
   const followers=await prepareConvoy(client,ship,nowMs,false,wing?.checkOnly);
   const origin = shipPosition(ship, nowMs);
   const carriesSettlers=ship.settlers>0||followers.some(g=>g.settlers>0);
@@ -790,7 +799,7 @@ export async function dispatchFlight(
     throw new CommandError('not_available', notices.destinationTooCloseChoosePoint);
   }
 
-  const turn = turning ? await settleFlownLeg(client, ship, followers, origin, nowMs) : undefined;
+  const turn = turning ? await settleFlownLeg(client, ship, origin, nowMs) : undefined;
   const payment: PaidLeg = { id: randomUUID(), draws: [] };
   const {moveAccessories,moveConvs,stats}=await effectiveDrive(client,ship,origin,nowMs);
   if(wing){
@@ -812,42 +821,13 @@ export async function dispatchFlight(
     : 'ram_scoop';
   const scoopPct = moveConvs[scoopKey]?.runPct ?? 0;
   if (scoopPct > 0 && ship.engine_type) {
-    const maxField = 51; // ≥ starFieldRadiusPc max (cf. shipDrain)
-    const { rows: fieldStars } = await client.query(
-      `SELECT x, y, r_nova FROM bodies
-       WHERE body_type = 'star' AND star_fuel_type = $1
-         AND x BETWEEN $2::float AND $3::float
-         AND y BETWEEN $4::float AND $5::float`,
-      [
-        ship.engine_type,
-        Math.min(origin.x, destX) - maxField,
-        Math.max(origin.x, destX) + maxField,
-        Math.min(origin.y, destY) - maxField,
-        Math.max(origin.y, destY) + maxField,
-      ],
-    );
-    let pcInField = 0;
-    for (const s of fieldStars) {
-      const r = starFieldRadiusPc(Number(s.r_nova ?? 0));
-      if (r <= 0) continue;
-      const arc = scoopArc(
-        origin, { x: destX, y: destY }, { x: Number(s.x), y: Number(s.y) },
-        r, RAM_SCOOP.fuelUPerPcAt100 * (scoopPct / 100),
-      );
-      if (arc) {
-        arcs.push(arc);
-        pcInField += (arc.to - arc.from) * distance;
-        scoopFuel += arc.units;
-      }
-    }
-    if (pcInField > 0) {
-      extraWearHp +=
-        pcInField *
-        RAM_SCOOP.wearHpPerPc *
-        (scoopKey.endsWith('_enhanced')
-          ? RAM_SCOOP.wearMultEnhanced
-          : RAM_SCOOP.wearMult);
-    }
+    const fieldStars = await bodiesAlong(client, origin, { x: destX, y: destY }, nowMs);
+    const scoop = scoopAlong(origin, { x: destX, y: destY }, fieldStars, {
+      engineType: ship.engine_type, runPct: scoopPct, enhanced: scoopKey.endsWith('_enhanced'),
+    });
+    arcs.push(...scoop.arcs);
+    scoopFuel = scoop.fuel;
+    extraWearHp += scoop.wear;
   }
   // W9e sling/scoop : les dégâts de manœuvre s'appliquent au départ
   // (plancher canon 1 HP — un péage, jamais une mort).
@@ -952,7 +932,7 @@ export async function dispatchFlight(
        hover_body_id = NULL, docked_at = NULL,
        origin_x = $2, origin_y = $3, dest_x = $4, dest_y = $5,
        dest_body_id = $6, departed_at = to_timestamp($7 / 1000.0),
-       arrives_at = $8, flight_leg = $9
+       arrives_at = $8, flight_leg = $9, hazard_as_of = to_timestamp($7 / 1000.0)
      WHERE id = $1`,
     [shipId, origin.x, origin.y, destX, destY, destBodyId, nowMs, arrivesAt, payment],
   );

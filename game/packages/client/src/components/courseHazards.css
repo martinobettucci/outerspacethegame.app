@@ -1,0 +1,57 @@
+/** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §8.8/10.4 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/MANUAL_PLAN.md §5 */
+.course-slip .course-hazards {
+  border: 1px solid #6b909a65;
+  border-radius: 6px;
+  padding: 4px 12px 6px;
+  margin-block: 9px;
+  background: var(--smoke);
+  box-shadow: var(--well);
+  color: #d1e4ec;
+  font: 500 13px/1.45 var(--font-body);
+  overflow-wrap: anywhere;
+}
+.course-hazards summary,
+.course-hazards li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+.course-hazards summary {
+  list-style: none;
+  cursor: pointer;
+  min-height: 36px;
+  margin-inline: -6px;
+  padding: 3px 6px;
+  color: var(--light-blue);
+}
+.course-hazards summary::-webkit-details-marker { display: none; }
+.course-hazards summary:focus-visible { outline: 2px solid var(--light-blue); outline-offset: 2px; }
+.course-hazards details[open] summary > svg { transform: rotate(90deg); }
+.course-hazards summary > span,
+.course-hazards b {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+  font: 500 13px/1.45 var(--font-mono);
+  color: var(--light-warm);
+}
+.course-hazards[data-danger] { border-color: var(--light-warm); }
+.course-hazards ul { margin: 0; padding: 0; list-style: none; }
+.course-hazards li { border-top: 1px solid #bddded25; padding: 4px 0 4px 23px; }
+.course-hazards small {
+  display: block;
+  padding: 4px 0 3px 23px;
+  font: 400 12px/1.5 var(--font-body);
+}
+.course-slip:has(.course-hazards) { scroll-padding-bottom: 72px; }
+.course-slip:has(.course-hazards) footer {
+  position: sticky;
+  bottom: -15px;
+  background: var(--bezel);
+  padding: 9px 5px 12px;
+  z-index: 2;
+  box-shadow: 0 -1px 0 #709daa50;
+}

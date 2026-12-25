@@ -6,12 +6,14 @@ import type pg from 'pg';
 import { config } from '../config.js';
 import { CommandError } from '../services/planets.js';
 import { assertShipFree } from '../services/combatRules.js';
+/** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §8.8/10.4 | docs/SCHEMA.md §101 | docs/MANUAL_PLAN.md §5 */
+import { checkDeparture } from './stoppedHazards.js';
+import { chargeLeg } from './legHazards.js';
 import { shipPosition } from '../services/ships.js';
 import { enqueue } from './events.js';
 import { gameDaysToRealMs, crossingTime } from './lazy.js';
 import {
   evalShipHull,
-  transitHullHp,
   rebaseShipHull,
   survivalOverdue,
   type ShipRow,
@@ -61,6 +63,8 @@ export async function prepareConvoy(c: pg.PoolClient, host: ShipRow, nowMs: numb
     if (gate) throw new CommandError('not_available', notices.exteriorEscortsBerthOrCross);
     // Stop charging the field at the origin. On separation or arrival the
     // path is billed to this escort with its own shields and armour.
+    // On a turn the host is already under way, far from that field.
+    if (host.status !== 'transit') await checkDeparture(c, guest, nowMs);
     await rebaseShipHull(c, { ...guest, status: 'transit' }, nowMs);
   }
   return guests;
@@ -71,8 +75,9 @@ export async function onStationHp(
   guest: ShipRow,
   host: ShipRow,
   nowMs: number,
-  point: Point,
-) {
+  _point: Point,
+  fromMs = 0,
+): Promise<number> {
   if (guest.status !== 'hovering' || host.status !== 'transit' || !host.departed_at || !host.arrives_at)
     return evalShipHull(guest, nowMs).hp;
   const start = Math.max(
@@ -80,18 +85,21 @@ export async function onStationHp(
     guest.created_at ? new Date(guest.created_at).getTime() : 0,
   );
   const from = shipPosition(host as Parameters<typeof shipPosition>[0], start);
-  return transitHullHp(
+  return chargeLeg(
     c,
     {
       ...guest,
       status: 'transit',
       origin_x: from.x,
       origin_y: from.y,
+      dest_x: host.dest_x,
+      dest_y: host.dest_y,
+      host_departed_ms: new Date(host.departed_at).getTime(),
       departed_at: new Date(start),
       arrives_at: host.arrives_at,
     },
+    Math.max(start, fromMs),
     nowMs,
-    point,
   );
 }
 
@@ -107,7 +115,7 @@ export async function arriveInFormation(
     const {
       rows: [fresh],
     } = await c.query(
-      `UPDATE ships SET x=$2,y=$3,hull_hp=$4,hull_wear_hp_per_day=0,hull_as_of=$5
+      `UPDATE ships SET x=$2,y=$3,hull_hp=$4,hull_wear_hp_per_day=0,hull_kinetic_hp_per_day=0,hull_as_of=$5
          WHERE id=$1 AND follow_ship_id=$6 RETURNING *`,
       [guest.id, point.x, point.y, hp, new Date(nowMs), host.id],
     );

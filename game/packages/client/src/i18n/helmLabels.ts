@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/DESIGN_SYSTEM_APP.md §14.5/14.54 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-25 | docs/FLIGHT.md §20 | docs/DESIGN_SYSTEM_APP.md §14.54 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 const en = {
@@ -27,6 +28,7 @@ const en = {
   navigationFreeFlight: 'Navigation / Free flight',
   reviewCourse: 'Review course',
   deepSpace: 'Deep space',
+  lastFix: 'Last fix',
   target: 'Target',
   settlement: 'Settlement',
   speedHold: 'Speed · hold',
@@ -73,7 +75,7 @@ const en = {
   flyingDocks: 'Flying docks ·',
   berthed: 'berthed ·',
   escorting: 'escorting',
-  onlyEscortsShareExposureTo: '· Only escorts share exposure to stellar fields.',
+  onlyEscortsShareExposureTo: '· Berthed ships are sheltered. Escorts face the same hazards with their own fittings.',
   berthedTitle: 'Berthed',
   escort: 'Escort',
   provisionsDoNotCoverThe: 'Provisions do not cover the planned flight. Resupply before departure.',
@@ -180,6 +182,7 @@ const fr: typeof en = {
   navigationFreeFlight: 'Navigation / Vol libre',
   reviewCourse: 'Vérifier la route',
   deepSpace: 'Espace lointain',
+  lastFix: 'Dernier relevé',
   target: 'Cible',
   settlement: 'Colonisation',
   speedHold: 'Vitesse · soute',
@@ -227,7 +230,7 @@ const fr: typeof en = {
   flyingDocks: 'Quais mobiles ·',
   berthed: 'à quai ·',
   escorting: 'en escorte',
-  onlyEscortsShareExposureTo: '· Seules les escortes partagent l’exposition aux champs stellaires.',
+  onlyEscortsShareExposureTo: '· Les vaisseaux à quai sont abrités. Les escortes affrontent les mêmes dangers avec leur propre équipement.',
   berthedTitle: 'À quai',
   escort: 'Escorte',
   provisionsDoNotCoverThe:

@@ -12,6 +12,8 @@ import {
   winchDebit,
   type NoxWork,
 } from '@atg/shared';
+/** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §19/21 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §8.8/10.4 | docs/SCHEMA.md §101 | docs/MANUAL_PLAN.md §5 */
+import { scheduleLoss } from '../sim/stoppedHazards.js';
 import { enqueue, type EventHandler } from '../sim/events.js';
 import { evalShipFuelTotal, evalShipHull, type ShipRow } from '../sim/shipDrain.js';
 import { isExcluded } from './diplomacyAccess.js';
@@ -111,16 +113,20 @@ export function publicWork(work?: Order | null): NoxWork | null {
 async function record(c: Db, ship: ShipRow, at: number, next: Order | null, credit = 0) {
   // Settle the two HP clocks before replacing the order. The existing
   // ambient rate, active fuel and survival remain independent.
-  const { hp } = evalShipHull(ship, at);
+  const { hp, net, kinetic } = evalShipHull(ship, at);
   const cargo = { ...ship.cargo };
   if (credit > 0) cargo[NOX_MATERIAL] = Number(cargo[NOX_MATERIAL] ?? 0) + credit;
-  await c.query('UPDATE ships SET nox_work=$2,cargo=$3,hull_hp=$4,hull_as_of=$5 WHERE id=$1', [
+  await c.query(`UPDATE ships SET nox_work=$2,cargo=$3,hull_hp=$4,hull_as_of=$5,
+    hull_wear_hp_per_day=$6,hull_kinetic_hp_per_day=$7 WHERE id=$1`, [
     ship.id,
     next,
     cargo,
     hp,
     new Date(at),
+    net,
+    kinetic,
   ]);
+  if (kinetic && hp > 0) await scheduleLoss(c, { ...ship, nox_work: next }, hp, net, kinetic, at);
   if (next) await enqueue(c, 'nox_pull', new Date(next.due), { shipId: ship.id, run: next.id });
 }
 export function startWinch(

@@ -9111,3 +9111,15 @@ L’existant tranche simultanément chaque minute de jeu, y compris hors connexi
 - Tranché : l’ordre relit l’horloge qu’on lui a donnée, réelle en jeu, simulée en test. La seconde lecture avant écriture reste, car un ordre bloqué par un verrou peut arriver après la salve. Écarté : allonger la fenêtre ou relancer les tests, qui cachaient la cause.
 - Même correction pour le retrait d’une formation. Un test nouveau fait fermer la salve pendant l’attente et vérifie que rien n’est écrit.
 - Six fichiers de combat, 49 tests, trois fois verts à ×3600 sous une charge de 54. Suite complète de `4c7d570` à ×1 : 986 sur 986.
+
+### 2026-12-25 · O2.26 · Les dangers sur la route
+
+- Reprise d’un travail interrompu, écrit avant le changement de cap en vol et la langue par session, puis reporté sur la branche courante. La migration devient 101.
+- Le trajet parcouru se paie par `settleFlownLeg` (O2.25), qui passe désormais par le même calcul que l’arrivée. Un virage, une arrivée, une interception ou une supernova ne facturent donc qu’une fois chaque portion et chaque champ.
+- Point tranché. Un virage reste refusé tant qu’une traversée ou un contact échu attend son traitement. L’accepter permettrait d’échapper à un choc déjà survenu.
+- Point tranché. Tourner à l’intérieur d’un champ de débris suit la règle de l’arrêt, comme un départ. Le nouveau trajet ne paie pas une seconde traversée du même champ.
+- Point tranché. La perte prévue n’utilise que les contacts visibles à cet instant. Elle annonce cette limite et ne révèle ni champ ni étoile hors de vue. La date d’une éruption future reste privée côté serveur.
+- Point tranché. À l’arrêt, l’usure des débris suit la masse restante du champ. Un taux figé était sans gravité tant qu’il s’arrêtait à 1 PV. Il aurait détruit un cargo pour 2 T larguées, bien après leur dispersion.
+- Point tranché. Un largage ou une collecte n’attend jamais la coque d’un voisin. Deux commandants qui larguaient ensemble dans la même case se bloquaient mutuellement et l’un d’eux perdait son ordre. Le worker termine les coques occupées.
+- Point tranché. Les rapports de débris restent enregistrés en anglais, comme les autres rapports, et la passerelle les traduit à la lecture.
+- La feuille de style du nouveau panneau avait d’abord été chargée hors de l’ordre fixé par O6.31. Le test de la cascade l’a signalé. Elle y a maintenant son rang.

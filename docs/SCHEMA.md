@@ -205,7 +205,8 @@ exact command time.
 ## 016_wear.sql (chunk AG)
 
 - `ships.hull_hp / hull_wear_hp_per_day / hull_as_of` — HP de coque
-  PARESSEUX (NULL = coque neuve ; plancher 1 HP, aucun bord).
+  PARESSEUX (NULL = coque neuve ; plancher 1 HP pour l'usure, §101 pour
+  les débris, qui peuvent détruire la coque).
 - `ships.shield_hot / shield_cold / shield_radio` — boucliers d'atelier.
 
 ## 017_junk.sql (chunk AI)
@@ -716,6 +717,35 @@ Add bodies.workforce_remainder, an integer in [0, 1000000000), non-null with zer
 ### 097 — Names assigned to the starting pair
 
 Add ships.issued_name, a nullable discriminator for the personal anchor and first hauler. Shipyard orders default to no discriminator. Stamp the two initial inserts explicitly. For older accounts recognise the personal craft by its reserved class and default name. Recognise an older hauler only by an unambiguous original pair with identical owner and creation timestamp and the original cargo name. Leave ambiguous or custom names unchanged. Never change a name, ship id, owner, right, order or hull. Apply safely to a new database and to an existing one. Roll back by returning to the earlier views before removing this optional column.
+
+### 101 — Flight hazards
+
+O2.26, FLIGHT §21. `ships.hazard_as_of` is the end of the last paid
+interval. It remains distinct from the hull balance date, which combat
+can change. `hull_kinetic_hp_per_day` is the positive debris part of
+the existing net rate. It can take the last hull point. Both rates are
+those of `hull_as_of`. The kinetic part then loses a tenth per day like
+its field, so a field never takes more hull than its remaining mass is
+worth. A write that moves `hull_as_of` writes both rates at that instant.
+Retain the served `hull_repair_hp_per_day` when a change in exposure
+interrupts a workshop interval. The migration copies the positive rate of
+a docked hull into it.
+
+Keep `bodies.star_flare_at` private. A change in fuel draw replaces a
+future onset and preserves a past one. The chart receives only the
+present warning. The migration queues one-time `hazard_rebase` work
+for active draws and occupied cells so the worker applies its own
+clock. `star_flare` and `debris_loss` recheck their subjects under lock.
+A dump or a scoop never waits for a neighbour's hull. It queues
+`hazard_rebase` with the cell when one is busy.
+
+Use the body and ship grids, the debris cell key and the partial
+`ships_hazard_routes` GiST index for a new field along moving routes.
+A later field mutation preserves the prior mass and date on a pending
+`combat_crossing` already due. These readings never enter the chart.
+A matching old damage report identifies a paid impact on a flight
+already in progress. For rollback restore hulls, stars, fields, damage
+reports and events from a single pre-migration snapshot.
 
 ### 103 — Vehicle freight
 

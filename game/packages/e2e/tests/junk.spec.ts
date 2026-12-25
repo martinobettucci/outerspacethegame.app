@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/MANUAL_PLAN.md §5 */
 /** @verifies docs/BACKLOG.md#O6-22 | docs/OVERHAUL.md §O6.22 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
 import {evalJunkAmount} from '@atg/shared'
 /** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/§O6.13 | docs/DAT.md §14.7 | CLAUDE.md §15/§16 */
@@ -140,7 +141,14 @@ test('junk : larguer crée le champ, collecter le résorbe', async ({ page }) =>
   expect(amount!).toBeGreaterThanOrEqual(evalJunkAmount(2,beforeDump,Date.now(),timeScale)-.05)
   expect(amount!).toBeLessThanOrEqual(2)
   expect(Math.abs(rate!-amount!/2)).toBeLessThanOrEqual(.076)
-  await expect(haulerPanel.getByText(/-1\.00 HP\/day · wearing/)).toBeVisible()
+  // Two tonnes thin out long before they could take this hull. The gauge
+  // follows the field instead of keeping the rate of the first instant.
+  const wear=haulerPanel.getByText(/-[01]\.\d\d HP\/day · Debris is wearing this hull/)
+  await expect(wear).toBeVisible()
+  const gauge=async()=>Number((await wear.innerText()).match(/-(\d\.\d\d)/)![1])
+  const first=await gauge()
+  expect(first).toBeLessThanOrEqual(1)
+  await expect.poll(gauge,{timeout:20_000}).toBeLessThan(first)
   await shot(page, 'jk-01-field-born-hazard');
 
   // 5. COLLECTE : le junk embarque, le champ se dissipe, l'usure cesse.

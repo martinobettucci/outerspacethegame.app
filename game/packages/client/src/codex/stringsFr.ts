@@ -16,6 +16,8 @@ import { exchangeFr } from './exchangeFr';
 import { combatFr } from './combatFr';
 import { diplomacyFr } from './diplomacyFr';
 import { bourseCopy } from './bourseCopy';
+/** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §20/21 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §8.8/10.4 | docs/MANUAL_PLAN.md §5 */
+const bare = (value: number) => value.toLocaleString('fr-FR', { maximumFractionDigits: 12 });
 
 export const codexFr = {
   combat: combatFr,
@@ -144,6 +146,15 @@ export const codexFr = {
 
   flight: {
     title: 'Vol et colonisation',
+    hazards: 'Dangers connus',
+    readCourse:
+      'Lors de la vérification du cap, ouvrez Dangers connus. Retrouvez le code des débris sur la carte et comparez la perte prévue à votre coque. L’estimation repose sur ce que vous voyez en ce moment. Un champ peut changer avant votre passage. En vol, elle compte aussi l’usure du trajet déjà parcouru. Modifier la route permet d’essayer une autre destination sans dépenser de carburant.',
+    fields: (radius: number, percent: number, floor: number) =>
+      `Sans le bouclier adapté, chaque champ stellaire coûte ${bare(percent)} % de la coque maximale par jour de jeu passé à l’intérieur. Une éruption stellaire ou un trou noir ajoute une usure radio au même taux dans un rayon de ${bare(radius)} pc. Ces pertes s’additionnent et laissent ${bare(floor)} PV. Si une éruption commence alors que vous êtes dans la zone, l’usure débute aussitôt. Choisissez le bouclier selon le champ. Un champ de gaz demande aussi une protection radio.`,
+    impacts: (cell: number, impact: number, stopped: number) =>
+      `Traverser une case de débris de ${bare(cell)} pc coûte ${bare(impact)} PV par tonne présente à l’entrée. Aux deux extrémités d’un vol, vous ne payez que le temps passé à l’arrêt, soit ${bare(stopped)} PV par jour de jeu et par tonne restante. Les champs se dispersent, et cette usure baisse avec eux. Le blindage cinétique amortit le choc. Les débris peuvent détruire un vaisseau. Un collecteur stellaire en marche peut ajouter ses dégâts thermiques au même moment.`,
+    escorts:
+      'Les escortes extérieures utilisent leur propre protection. Les vaisseaux à l’intérieur du transporteur sont abrités. Les vaisseaux personnels traversent ces dangers sans dommage.',
     programmes: 'Programmes de vol',
     programmeIntro:
       'Dans Flotte, sélectionnez une coque avec équipage, choisissez Commander le vaisseau puis Programmes de vol. Chaque vaisseau conserve un programme signé. Vérifiez l’équipage, le réservoir et les provisions avant de partir. Examinez les étapes sans rien payer. Modifier revient au brouillon. Une fois signé, le programme reste en veille même pendant votre absence.',

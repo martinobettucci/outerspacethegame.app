@@ -24,6 +24,8 @@ import {
   type HullSize,
 } from '@atg/shared';
 import type pg from 'pg';
+/** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §8.8/10.4 | docs/SCHEMA.md §101 | docs/MANUAL_PLAN.md §5 */
+import { scheduleFlare } from '../sim/stoppedHazards.js';
 import { enqueue } from '../sim/events.js';
 import { config } from '../config.js';
 import { crossingTime, evalLazy, whenReaches } from '../sim/lazy.js';
@@ -96,6 +98,7 @@ export async function settleStarHarvest(
        AND payload->>'bodyId' = $1`,
     [star.id],
   );
+  await scheduleFlare(client, star, nowMs, stock, clamped);
   if (clamped < 0) {
     const at = whenReaches({ amount: stock, ratePerDay: clamped, asOfMs: nowMs }, 0, config.TIME_SCALE);
     if (at !== null) {

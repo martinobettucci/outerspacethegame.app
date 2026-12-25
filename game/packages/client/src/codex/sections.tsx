@@ -54,6 +54,7 @@ export type { CodexSectionId } from './route';
 export { defaultSectionFor } from './route';
 import { useBook } from './language';
 import { CODEX_FACTS } from './facts.ts';
+/** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §8.8/10.4 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/MANUAL_PLAN.md §5 */
 import { codexEn as c } from './strings.ts';
 import { AgePyramidDiagram, DepositDepletionDiagram } from './diagrams.tsx';
 import { api, type PlanetDetail } from '../api.js';
@@ -368,6 +369,11 @@ function FlightBody() {
       <p>{copy.turn}</p>
       <p>{copy.turnCost}</p>
       <p>{copy.turnMinimum} · {f.minimum} pc</p>
+      <h3>{copy.hazards}</h3>
+      <p>{copy.readCourse}</p>
+      <p>{copy.fields(f.hazards.radius, f.hazards.percent, f.hazards.floor)}</p>
+      <p>{copy.impacts(f.hazards.cell, f.hazards.impact, f.hazards.stopped)}</p>
+      <p>{copy.escorts}</p>
       <h3>{copy.programmes}</h3>
       <p>{copy.programmeIntro}</p>
       <p>{copy.shuttle}</p>

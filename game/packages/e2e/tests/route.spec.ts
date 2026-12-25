@@ -134,7 +134,7 @@ test('route ore→water via cells (double frais) + nudge triade', async ({
   await offers.getByLabel('Route T', { exact: true }).fill('3');
   await offers.getByRole('button', { name: 'Route', exact: true }).click();
   await expect(page.getByRole('status')).toContainText('via fuel cells');
-  await expect(page.getByRole('status')).toContainText('2× frais');
+  await expect(page.getByRole('status')).toContainText('fee charged 2 times');
   await expect(hold.getByText(/water · /)).toBeVisible();
   await shot(page, 'route-02-routed');
   // Vérité backend : l'intermédiaire n'est jamais monté à bord.

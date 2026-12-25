@@ -9,6 +9,8 @@
  * rendement en s'approchant, dégâts de coque plus près encore (les dégâts
  * arrivent avec l'usure de coque — chunk climate shields, annoncé).
  */
+/** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §8.8/10.4 | docs/MANUAL_PLAN.md §5 */
+import { GAME_DAY_SECONDS } from './constants.js';
 import type { ResourceId } from './resources.js';
 
 /** Portée maximale du rig (au-delà : rendement nul) [TUNE]. */
@@ -53,4 +55,28 @@ export function harvestHullDamagePerDay(dPc: number): number {
 /** L'étoile flare-t-elle ? (stock courant ≤ 5 % du stock initial). */
 export function starIsFlaring(currentStockU: number, initialStockU: number): boolean {
   return initialStockU > 0 && currentStockU <= STAR_FLARE_FRACTION * initialStockU;
+}
+
+/** Private simulation clock. Test whole milliseconds with the sky's own
+ * predicate so even a strict threshold changes on the same millisecond. */
+export function starFlareAtMs(
+  stock: number, initial: number, ratePerDay: number, asOfMs: number, timeScale: number,
+): number | null {
+  if (!(initial > 0)) return null;
+  if (starIsFlaring(stock, initial)) return asOfMs;
+  if (!(ratePerDay < 0 && timeScale > 0)) return null;
+  const day = GAME_DAY_SECONDS * 1000;
+  // Inverting the rate loses precision when a large stock is close to
+  // the threshold. Search the same monotone readings as evalStarFuel.
+  const visible = (at: number) =>
+    starIsFlaring(stock + ratePerDay * ((at - asOfMs) / day * timeScale), initial);
+  let before = Math.floor(asOfMs);
+  let after = 8_640_000_000_000_000; // Last representable Date.
+  if (!visible(after)) return null;
+  while (after - before > 1) {
+    const mid = before + Math.floor((after - before) / 2);
+    if (visible(mid)) after = mid;
+    else before = mid;
+  }
+  return after;
 }

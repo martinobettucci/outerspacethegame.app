@@ -8,22 +8,21 @@
 import { refreshTracking } from './pursuitWatch.js';
 import { currentLeg } from '../sim/courseLeg.js';
 import { patrolGrid, sweptGrid } from './combatGrid.js';
-import {config} from '../config.js';
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §2/§3 | docs/DESIGN_GUIDE.md §9.1/§9.2/§10.4 | docs/MANUAL_PLAN.md §6 */
 import {
-  COMBAT,combatDistance, contactFraction, engagementRadius, evalJunkAmount, fieldFraction,
-  JUNK_CELL_PC, JUNK_FIELD_EPSILON_T, junkDamageMult, junkHazardHpPerDay,
+  COMBAT,combatDistance, contactFraction, engagementRadius, debrisPassage, JUNK_CELL_PC,
   type Vec2,
 } from '@atg/shared';
 import type pg from 'pg';
+/** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §8.8/10.4 | docs/SCHEMA.md §101 | docs/MANUAL_PLAN.md §5 */
+import { fieldsAlong, movingGrid } from '../sim/hazardGrid.js';
+import { chargeLeg, hazardLeg } from '../sim/legHazards.js';
 import { enqueue, type GameEvent } from '../sim/events.js';
-import { evalShipHull, type ShipRow } from '../sim/shipDrain.js';
+import { type ShipRow } from '../sim/shipDrain.js';
 import { CommandError } from './planets.js';
 import { combatMs } from './combatRules.js';
 import { EXPOSED_HULL, exposed, hullPoint, hullRows, READY_STATES } from './combatHulls.js';
 import { engageShip, fireFromGround } from './combatOrders.js';
-import { reportCombat } from './combatReports.js';
-import { destroyShip, damageHull } from './combatDamage.js';
 
 const MAX_RADIUS = engagementRadius({ obs: 3 });
 
@@ -85,22 +84,18 @@ export async function planCombatPath(c: pg.PoolClient, shipId: string, nowMs: nu
     [...sweptBox(start, end, MAX_RADIUS), ship.owner_id],
   );
   for (const watcher of watchers) await observeRoute(c, watcher, ship, nowMs);
-  const { rows: fields } = await c.query(
-    `SELECT id,x,y FROM junk_fields WHERE x BETWEEN $1 AND $2 AND y BETWEEN $3 AND $4 ORDER BY id`,
-    sweptBox(start, end, JUNK_CELL_PC / 2),
-  );
+  const fields = await fieldsAlong(c, start, end);
   for (const field of fields) await watchField(c, field, ship, nowMs);
 }
 
 async function watchField(c: pg.PoolClient, field: pg.QueryResultRow, ship: ShipRow, nowMs: number) {
   if (!exposed(ship) || ship.status !== 'transit' || !ship.departed_at || !ship.arrives_at) return;
   const stamp = routeStamp(ship);
-  const from = Math.max(stamp.start, nowMs);
-  if (stamp.finish <= from) return;
-  const fraction = fieldFraction(hullPoint(ship, from), { x: stamp.destX, y: stamp.destY }, field as Vec2, JUNK_CELL_PC);
-  // Departing from inside a cell isn't a second entry into that field.
-  if (!fraction) return;
-  const when = Math.ceil(from + (stamp.finish - from) * fraction);
+  const when = debrisPassage(hazardLeg(ship), { x: field.x, y: field.y });
+  if (when === null || when < nowMs) return;
+  if ((await c.query(`SELECT 1 FROM events WHERE kind='combat_crossing' AND processed_at IS NULL
+      AND payload->>'ship'=$1 AND payload->>'field'=$2 AND due_at=$3 AND payload @> $4::jsonb`,
+    [ship.id, field.id, new Date(when), JSON.stringify(stamp)])).rowCount) return;
   await enqueue(c, 'combat_crossing', new Date(when), {
     ship: ship.id, field: field.id, ...stamp, legId: ship.flight_leg?.id,
   });
@@ -112,9 +107,7 @@ export async function registerDebris(
   c: pg.PoolClient, field: { id: string; x: number; y: number }, nowMs: number,
 ) {
   const { rows } = await c.query(
-    `SELECT * FROM ships WHERE status='transit' AND hull_category<>'personal' AND owner_id IS NOT NULL
-       AND $1::float8 BETWEEN least(origin_x,dest_x)-$3 AND greatest(origin_x,dest_x)+$3
-       AND $2::float8 BETWEEN least(origin_y,dest_y)-$3 AND greatest(origin_y,dest_y)+$3 ORDER BY id`,
+    `SELECT * FROM ships WHERE ${movingGrid} ORDER BY id`,
     [field.x, field.y, JUNK_CELL_PC / 2],
   );
   for (const ship of rows) await watchField(c, field, ship, nowMs);
@@ -203,20 +196,7 @@ export async function onCrossing(c: pg.PoolClient, event: GameEvent) {
   const { rows } = await c.query('SELECT * FROM ships WHERE id=$1 FOR UPDATE', [event.payload.ship]);
   const ship = rows[0];
   if (!ship || !routeMatches(ship, event) || !exposed(ship)) return;
-  const { rows: fields } = await c.query('SELECT * FROM junk_fields WHERE id=$1 FOR UPDATE', [event.payload.field]);
-  const field = fields[0];
-  if (!field) return;
-  const amount = evalJunkAmount(field.amount_t, combatMs(field.as_of), nowMs,config.TIME_SCALE);
-  if (amount <= JUNK_FIELD_EPSILON_T) return;
-  const damage = junkHazardHpPerDay(amount) * junkDamageMult(ship.accessories ?? []);
-  const hp = evalShipHull(ship, nowMs).hp - damage;
-  const point = hullPoint(ship, nowMs);
-  if (hp <= 0) await destroyShip(c, ship, point, nowMs);
-  else await damageHull(c, ship.id, hp, nowMs);
-  await reportCombat(c, [ship.owner_id], {
-    incident: ship.id, when: nowMs, kind: 'hazard', title: `Debris crossing · ${ship.name}`,
-    detail: `${damage.toFixed(1)} HP lost${hp <= 0 ? '. The hull broke apart.' : '.'}`,
-  });
+  await chargeLeg(c, ship, combatMs(ship.departed_at), nowMs);
 }
 
 /** Refusals such as a late treaty, sale or arrival are expected in a

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/DESIGN_SYSTEM_APP.md §14.5/14.54 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-25 | docs/FLIGHT.md §20 | docs/DESIGN_SYSTEM_APP.md §14.54 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 const en = {
@@ -336,6 +337,8 @@ const en = {
   fleetTelemetry: 'Fleet telemetry',
   integrity: 'Integrity',
   hpPlateDetail: 'HP',
+  debrisCanDestroy: 'Debris can destroy this hull',
+  debrisWearing: 'Debris is wearing this hull',
   protected: 'Protected',
   noPlating: 'No plating',
   fuel: 'Fuel',
@@ -699,6 +702,8 @@ const fr: typeof en = {
   fleetTelemetry: 'Télémétrie de flotte',
   integrity: 'Intégrité',
   hpPlateDetail: 'PV',
+  debrisCanDestroy: 'Les débris peuvent détruire cette coque',
+  debrisWearing: 'Les débris usent cette coque',
   protected: 'Protégé',
   noPlating: 'Sans blindage',
   fuel: 'Carburant',

@@ -19,7 +19,7 @@ import {
   starFieldRadiusPc,
   surveyIntelCap,
   normalizeDemographicCounters,
-  BASE_SKY_PC, TELESCOPE_SCOPE_PC_PER_LEVEL,
+  BASE_SKY_PC, TELESCOPE_SCOPE_PC_PER_LEVEL, SPATIAL_GRID_CELL_PC as width,
   planetTechAvailability,
   projectPlanetIntel,
   starIsFlaring,
@@ -28,6 +28,7 @@ import {
   type IntelTier,
   type PlanetIntel,
 } from '@atg/shared';
+/** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §8.8/10.4 | docs/SCHEMA.md §101 | docs/MANUAL_PLAN.md §5 */
 import { evalStarFuel } from './harvest.js';
 import type pg from 'pg';
 import { config } from '../config.js';
@@ -146,7 +147,19 @@ export async function visibleBodies(
 ): Promise<VisibleBody[]> {
   const { rows } = await pool.query(
     `
-    ${sightScopes}
+    ${sightScopes}, visible AS (
+      SELECT found.id FROM scopes s CROSS JOIN LATERAL (
+        SELECT b.id FROM bodies b WHERE
+        floor(b.x / ${width}) BETWEEN floor((s.x-s.radius)/${width}) AND floor((s.x+s.radius)/${width})
+        AND floor(b.y / ${width}) BETWEEN floor((s.y-s.radius)/${width}) AND floor((s.y+s.radius)/${width})
+        AND (b.x-s.x)^2 + (b.y-s.y)^2 <= s.radius^2
+        AND ($7::uuid IS NULL OR b.id = $7)
+        OFFSET 0
+      ) found
+      UNION SELECT id FROM bodies WHERE owner_id=$1 AND ($7::uuid IS NULL OR id = $7)
+      UNION SELECT body_id FROM active_planet_shares
+        WHERE NOT $6::boolean AND guest_id=$1 AND kind='planet' AND ($7::uuid IS NULL OR body_id = $7)
+    )
     SELECT DISTINCT ON (b.id)
            b.id, b.body_type, b.name, b.x, b.y, b.size, b.climate, b.quality,
            b.awaiting_founders,
@@ -160,7 +173,7 @@ export async function visibleBodies(
            b.star_fuel_initial,
            (b.config->>'annihilated') IS NOT NULL AS annihilated,
            b.config @> '{"artificial":true}' AS artificial
-    FROM bodies b
+    FROM visible v JOIN bodies b ON b.id=v.id
     LEFT JOIN players p ON p.id = b.owner_id
     LEFT JOIN faction_banners banner ON banner.player_id=b.owner_id
     LEFT JOIN faction_banners mine ON mine.player_id=$1 AND mine.retired_until IS NULL
@@ -169,11 +182,7 @@ export async function visibleBodies(
                             AND war.player_b=GREATEST(b.owner_id,$1::uuid)
     LEFT JOIN active_planet_shares direct ON NOT $6::boolean AND direct.body_id=b.id
       AND direct.guest_id=$1 AND direct.kind='planet'
-    WHERE ($7::uuid IS NULL OR b.id = $7) AND (b.owner_id = $1 OR direct.id IS NOT NULL
-       OR EXISTS (
-            SELECT 1 FROM scopes s
-            WHERE (b.x - s.x)^2 + (b.y - s.y)^2 <= s.radius^2
-          ))
+    WHERE ($7::uuid IS NULL OR b.id = $7)
     ORDER BY b.id
     `,
     [playerId, BASE_SKY_PC, TELESCOPE_SCOPE_PC_PER_LEVEL, PROBE_SCAN_PC, SHIP_SCAN_PC,

@@ -287,12 +287,7 @@ test('colonisation : de la première colonie à la deuxième planète', async ({
       { timeout: 90_000 },
     )
     .toBe(2);
-  await rail.getByRole('button', { name: wild!.name }).click();
-  await expect(page.getByTestId('planet-canvas')).toBeVisible();
-  // Badge de grâce 14 j + population = settlers livrés + coque convertie
-  // (depot et spaceport actifs sur les tuiles 0/1 — visibles au plateau).
-  await expect(page.getByText(/Colony grace until/)).toBeVisible();
-  await expect(page.getByText('Population')).toBeVisible();
+  // Read at once: the new colony lives several game hours while its page loads.
   const detail = (await page.request
     .get(`/api/planets/${wild!.id}`)
     .then((r) => r.json())) as {
@@ -300,6 +295,12 @@ test('colonisation : de la première colonie à la deuxième planète', async ({
     graceUntil: string | null;
     buildings: { id: string; key: string; status: string }[];
   };
+  await rail.getByRole('button', { name: wild!.name }).click();
+  await expect(page.getByTestId('planet-canvas')).toBeVisible();
+  // Badge de grâce 14 j + population = settlers livrés + coque convertie
+  // (depot et spaceport actifs sur les tuiles 0/1 — visibles au plateau).
+  await expect(page.getByText(/Colony grace until/)).toBeVisible();
+  await expect(page.getByText('Population')).toBeVisible();
   expect(detail.population).toBe(settlersAfter);
   expect(detail.graceUntil).toBeTruthy();
   expect(

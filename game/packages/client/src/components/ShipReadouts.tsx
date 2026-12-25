@@ -13,8 +13,10 @@ import {Scope} from './RecoveryWatch'
 /** @spec docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.3–§14.5 | docs/OVERHAUL.md §O1 | docs/ASSET_PIPELINE.md §10 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–10 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 import { useState } from 'react';
+/** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §8.8/10.4 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/MANUAL_PLAN.md §5 */
 import { Fuel, Shield, Users } from 'lucide-react';
 import {
+  debrisLossDays,
   limitingReserve,
   survivalDrainTPerDay,
   survivalDrainMult,
@@ -98,7 +100,8 @@ export function Meters({ ship: s, bodies }: { ship: ShipView; bodies: GalaxyBody
           legends.hpPlateDetail,
           -wearPerDay,
           wearPerDay > 0
-            ? (lang==='fr'?legends.hpD:'HP/day')+' · ' + t.galaxy.hullWearing
+            ? (lang==='fr'?legends.hpD:'HP/day')+' · ' + (debrisLossDays(hp, -wearPerDay, s.hull.kineticPerDay ?? 0) !== null ? legends.debrisCanDestroy
+                : (s.hull.kineticPerDay ?? 0) > wearPerDay - 1e-9 ? legends.debrisWearing : t.galaxy.hullWearing)
             : wearPerDay < 0
               ? (lang==='fr'?legends.hpD:'HP/day')+' · ' + t.galaxy.hullRepairing
               : '',

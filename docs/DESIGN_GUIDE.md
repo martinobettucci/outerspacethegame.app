@@ -1106,9 +1106,7 @@ whom to serve (canon). The Crusader never docks — its repair path is the
   L ~50.4 pc; field kind: hot→hot, cold→cold, gas→radio [interp]). A hull
   STOPPED in space inside an unmatched field wears +5 % max-HP/day per
   field (additive with the other sources above); docked hulls are exempt
-  (the world's own climate already rules them [interp]). CROSSING a field
-  in transit settles a toll at the arrival edge: crossing length ÷ speed
-  days × 5 % max-HP/day, floored at 1 HP (a toll, never a kill). The
+  (the world's own climate already rules them [interp]). CROSSING a field in transit costs 5 % max-HP/day for the time spent inside, floored at 1 HP (a toll, never a kill). It is settled at each debris impact, at a turn and on arrival. The
   field disc is PUBLIC — visualized on star click (like the flare, a
   radius, never the stock).
 - Scanner, terraform core (§6): same slot family.

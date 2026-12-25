@@ -24,6 +24,9 @@ import { courseDeparture, currentCourse, gradeList } from './courseTurn';
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–9 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
+/** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §8.8/10.4 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/MANUAL_PLAN.md §5 */
+import { CourseHazards, flownLeg } from './CourseHazards';
+import type { JunkFieldView } from '../api';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ArrowLeft, ArrowRight, Crosshair, Fuel, Lock, Orbit, Users } from 'lucide-react';
@@ -88,6 +91,9 @@ export function CourseReview({
   expired,
   activeGate=false,
   bodies,
+  fields,
+  codes,
+  surveyLive,
   launch,
   back,
 }: {
@@ -100,6 +106,9 @@ export function CourseReview({
   expired?: boolean;
   activeGate?:boolean;
   bodies: GalaxyBody[];
+  fields: JunkFieldView[];
+  codes: ReadonlyMap<string,string>;
+  surveyLive: boolean;
   launch: (target:CourseTarget) => Promise<void>;
   back: () => void;
 }) {
@@ -235,12 +244,12 @@ export function CourseReview({
             <span className="atg-kicker">{legends.navigationFreeFlight}</span>
             <h2 id="course-title">{legends.reviewCourse}</h2>
             <strong>
-              {ship.name} <ArrowRight size={14} /> {body?.name ?? target.beacon?.name ?? legends.deepSpace}
+              {ship.name} <ArrowRight size={14} /> {surveyLive && !expired ? (body?.name ?? target.beacon?.name ?? legends.deepSpace) : legends.lastFix}
             </strong>
           </div>
           <img src={hullPortrait(ship)} width="137" height="88" alt="" />
         </header>
-        {star && <SolarApproach star={star} ship={ship} working={working} busy={busy} radius={radius} onMode={setWorking} onSet={setRadius}/>}
+        {surveyLive && star && <SolarApproach star={star} ship={ship} working={working} busy={busy} radius={radius} onMode={setWorking} onSet={setRadius}/>}
         <div className="course-console" data-powered={leg.capacity > 0}>
           <dl>
             {legId && !changedLeg && <>
@@ -398,6 +407,10 @@ export function CourseReview({
             </div>
           )}
         </div>
+        <CourseHazards lang={lang} ship={ship} escorts={guests.filter(s => s.status === 'hovering')}
+          flown={legId ? flownLeg(ship, now, me?.timeScale ?? 1) : undefined}
+          leg={{ start: departure, end: target, startMs: 0, endMs: Math.ceil(wall), timeScale: me?.timeScale ?? 1 }}
+          slingWear={leg.slingWear} bodies={bodies} fields={fields} codes={codes} live={surveyLive} />
         {([berth,targetDock] as const).map(f=>{
           if(!f)return null
           const departure=f.role==='departure'

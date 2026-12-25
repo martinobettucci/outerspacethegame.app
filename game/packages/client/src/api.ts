@@ -20,6 +20,7 @@ import type { FlightDestination, FlightPayment, FlightTurn, StorageReading } fro
 /** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §1–3 | docs/GAME_BOOK.md §10/§18/§19.3 | docs/DESIGN_GUIDE.md §3.2/§5.1/§13 | docs/SCHEMA.md §076 | docs/DAT.md §14.8 | docs/DESIGN_SYSTEM_APP.md §14.23 | docs/MANUAL_PLAN.md §10.2 */
 
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
+/** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §8.8/10.4 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/MANUAL_PLAN.md §5 */
 import { acknowledge } from './audio/orders';
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §3/§5/§9–10 | docs/COMBAT.md §9 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §5/§6 */
@@ -374,8 +375,8 @@ export interface ShipView {
   harvestingStarId: string | null;
   noxWork?: import('@atg/shared').NoxWork|null;
   noxSource?: {id:string;name:string}|null;
-  /** Coque (GB §27) : HP évalués, max, usure/jour (péage, plancher 1). */
-  hull: { hp: number; maxHp: number; wearPerDay: number };
+  /** The net rate includes debris. Only its kinetic component can destroy the hull. */
+  hull: { hp: number; maxHp: number; wearPerDay: number; kineticPerDay?: number; paidThrough?: number };
   shields: { hot: boolean; cold: boolean; radio: boolean };
   /** W5 : morphose d'adaptation en cours (coque immobilisée). */
   morphingShield: string | null;

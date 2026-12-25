@@ -21,6 +21,7 @@
  * réclamation, puis marque processed_at. Idempotence : chaque handler doit
  * tolérer un état déjà avancé (reprise sur crash = at-least-once).
  */
+/** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §8.8/10.4 | docs/SCHEMA.md §101 | docs/MANUAL_PLAN.md §5 */
 import type pg from 'pg';
 import { isWorkId, noteQueued, runWork, type LinkSink } from '../operations/requestLink.js';
 
@@ -80,6 +81,9 @@ export type EventKind =
   | 'survival_out'
   | 'harvest_full'
   | 'nox_pull'
+  | 'hazard_rebase'
+  | 'debris_loss'
+  | 'star_flare'
   | 'star_supernova'
   | 'hull_repaired'
   | 'salvage_claimed'

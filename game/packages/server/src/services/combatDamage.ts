@@ -10,6 +10,8 @@ import {transition} from '../observatory/journal.js';
 /** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
 import { loseOfficers } from '../observatory/business.js';
 /** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §4 | docs/DAT.md §14.9 | docs/DESIGN_SYSTEM_APP.md §14.24 | docs/MANUAL_PLAN.md §10.2 */
+/** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §8.8/10.4 | docs/SCHEMA.md §101 | docs/MANUAL_PLAN.md §5 */
+import { scheduleLoss } from '../sim/stoppedHazards.js';
 import { settleClimate } from '../services/civilEngineering.js';
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.5 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
 import {formation,arriveInFormation} from '../sim/convoy.js';
@@ -20,7 +22,7 @@ import {
   BUILDINGS, COMBAT, GEAR, HULLS, PROBE, JUNK_CARCASS_T, unitBuildCost, type BuildingKey, type CostBundle, type Vec2,
 } from '@atg/shared';
 import type pg from 'pg';
-import { rebaseShipDrain, type ShipRow } from '../sim/shipDrain.js';
+import { evalShipHull, rebaseShipDrain, type ShipRow } from '../sim/shipDrain.js';
 import { recomputePlanetRates } from '../sim/rebase.js';
 import { releaseHarvest } from './harvest.js';
 import { depositJunkAt, releaseClaim } from './junk.js';
@@ -97,9 +99,12 @@ export async function separateHull(c: pg.PoolClient, ship: ShipRow, point: Vec2,
 }
 
 export async function damageHull(c: pg.PoolClient, shipId: string, remaining: number, nowMs: number) {
-  await c.query(
-    'UPDATE ships SET hull_hp=$2,hull_as_of=$3 WHERE id=$1', [shipId, remaining, new Date(nowMs)],
-  );
+  const { rows: [ship] } = await c.query('SELECT * FROM ships WHERE id=$1 FOR UPDATE', [shipId]);
+  if (!ship) return;
+  const { net, kinetic } = evalShipHull(ship, nowMs);
+  await c.query(`UPDATE ships SET hull_hp=$2,hull_as_of=$3,hull_wear_hp_per_day=$4,hull_kinetic_hp_per_day=$5
+    WHERE id=$1`, [shipId, remaining, new Date(nowMs), net, kinetic]);
+  if (kinetic) await scheduleLoss(c, ship, remaining, net, kinetic, nowMs);
 }
 
 export async function destroyShip(c: pg.PoolClient, ship: ShipRow, point: Vec2, nowMs: number,cause:'combat'|'nova'='combat',aggressor?:{ship:string,owner:string}) {
@@ -138,7 +143,7 @@ export async function destroyShip(c: pg.PoolClient, ship: ShipRow, point: Vec2, 
   await c.query(
     `DELETE FROM events WHERE processed_at IS NULL AND
        ((kind IN ('ship_arrival','ship_fuel_out','ship_retrieved','survival_low','survival_out',
-          'harvest_full','nox_pull','hull_repaired','dock_eviction','colony_established','salvage_claimed',
+          'harvest_full','nox_pull','hull_repaired','debris_loss','dock_eviction','colony_established','salvage_claimed',
           'shield_morph_complete','item_installed','item_uninstalled','conversion_edge',
           'auto_trade_check','crusader_daily','item_fabricated','ship_built')
          AND payload->>'shipId'=$1)

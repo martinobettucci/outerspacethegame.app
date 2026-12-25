@@ -1672,3 +1672,7 @@ The compact treaty buttons must keep words intact and wrap a whole button as nec
 ## 14.86 — Vehicles in the vault and the hold
 
 One cell per physical vehicle: portrait, name, size, container cost and serial. The dossier shows the port, the carrier, the hold before and after, then one action. A disabled action is followed by its remedy in the warm color. Never preselect among several carriers or substitute one that left. Escape closes the dossier and returns focus to the cell. Keep the serial in lower case everywhere in these panels.
+
+## 14.87 — Known hazards in a course review
+
+One panel under the flight figures, native disclosure, open by default. The summary gives the total expected loss, each row names one source and its own loss. A turn adds a separate row for the course already flown. Warm border and explicit words when debris could destroy the hull, never color alone. The actions stay visible at the bottom when the sheet scrolls. An empty reading says that nothing is in sight, and a failed debris survey says so instead of showing zero.

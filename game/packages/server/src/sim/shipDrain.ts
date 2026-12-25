@@ -22,31 +22,25 @@ import {
   activeFuelSlot, effectiveTankU, FUEL_ORDER_DEFAULT, totalFuelUnits, type ReserveGauge, limitingReserve, OXYGEN_RATION_RATIO,
   armorHpMult,
   PROBE,
-  evalJunkAmount,
-  junkCellOf,
-  junkHazardHpPerDay,
   harvestHullDamagePerDay,
-  HAZARD_RADIUS_PC,
-  HULL_WEAR_FLOOR_HP,
-  HULL_WEAR_FRACTION_PER_DAY,
-  segmentCircleCrossingPc,
+  stoppedRate,
   HULLS,
-  hullWearPerDay,
+  hullWearPerDay, kineticAfter, repairedDays, stoppedHull,
   shieldForClimate,
-  shieldForStarField,
-  starFieldRadiusPc,
-  starIsFlaring,
   SURVIVAL_ALARM_FRACTION,
   survivalCapacityT,
   survivalDrainTPerDay, hoverIdleFuelUPerDay,
   fleeAlarmFraction,
   hoverDrainMult,
-  junkDamageMult,
   solarSailFreeHoverPc,
   starFieldWearMult,
   survivalCapacityMult,
   survivalDrainMult } from '@atg/shared';
 import type pg from 'pg';
+/** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §8.8/10.4 | docs/SCHEMA.md §101 | docs/MANUAL_PLAN.md §5 */
+import { discGrid } from './hazardGrid.js';
+import { chargeLeg } from './legHazards.js';
+import { scheduleLoss, stoppedRates } from './stoppedHazards.js';
 import { config } from '../config.js';
 import { enqueue } from './events.js';
 import { crossingTime, evalLazy, gameDaysToRealMs, whenReaches } from './lazy.js';
@@ -184,7 +178,7 @@ export async function hoverFuelDue(client:pg.PoolClient,ship:ShipRow) {
   if(due>0&&radius>0) {
     const {rows}=await client.query(
       `SELECT 1 FROM bodies WHERE body_type='star' AND star_fuel_type IS NOT NULL
-       AND (x-$1)^2+(y-$2)^2 <= $3^2 LIMIT 1`,[Number(ship.x),Number(ship.y),radius]);
+       AND ${discGrid} AND (x-$1)^2+(y-$2)^2 <= $3^2 LIMIT 1`,[Number(ship.x),Number(ship.y),radius]);
     if(rows.length)return 0;
   }
   return due;
@@ -277,37 +271,11 @@ export function survivalDeadline(ship: ShipRow): Date | null {
   return at === null ? null : crossingTime(at, asOfMs);
 }
 
-const maxField = 51; // ≥ starFieldRadiusPc(r_nova L ≈ 100,8) = 50,4
-
-/** Wear covers only the path actually flown. Compute days from the
- * recorded flight clock, including cargo penalty, primer and sling. */
 export async function transitHullHp(
-  client: pg.PoolClient, ship: ShipRow, nowMs: number, point: { x: number; y: number },
+  client: pg.PoolClient, ship: ShipRow, nowMs: number, _point: { x: number; y: number },
 ): Promise<number> {
-  const { hp, maxHp } = evalShipHull(ship, nowMs);
-  if (ship.status !== 'transit' || !ship.departed_at || !ship.arrives_at ||
-    ship.origin_x == null || ship.origin_y == null || hp <= HULL_WEAR_FLOOR_HP) return hp;
-  const elapsed = Math.min(nowMs, new Date(ship.arrives_at).getTime()) - new Date(ship.departed_at).getTime();
-  const x = Number(ship.origin_x), y = Number(ship.origin_y);
-  const distance = Math.hypot(point.x - x, point.y - y);
-  if (!(distance > 0) || elapsed <= 0) return hp;
-  const { rows } = await client.query(
-    `SELECT x,y,star_fuel_type,r_nova FROM bodies
-       WHERE body_type='star' AND star_fuel_type IS NOT NULL
-         AND x BETWEEN $1 AND $2 AND y BETWEEN $3 AND $4`,
-    [Math.min(x,point.x)-maxField, Math.max(x,point.x)+maxField,
-      Math.min(y,point.y)-maxField, Math.max(y,point.y)+maxField],
-  );
-  let crossingPc = 0;
-  for (const star of rows) {
-    const kind = shieldForStarField(star.star_fuel_type);
-    const radius = starFieldRadiusPc(Number(star.r_nova ?? 0));
-    if (!kind || ship['shield_'+kind] || radius <= 0) continue;
-    crossingPc += segmentCircleCrossingPc(x,y,point.x,point.y,Number(star.x),Number(star.y),radius);
-  }
-  const elapsedDays = elapsed / gameDaysToRealMs(1,config.TIME_SCALE);
-  const wear = HULL_WEAR_FRACTION_PER_DAY * maxHp * elapsedDays * crossingPc / distance;
-  return Math.max(HULL_WEAR_FLOOR_HP, hp - wear * starFieldWearMult(ship.accessories ?? []));
+  const start = ship.departed_at ? new Date(ship.departed_at).getTime() : nowMs;
+  return chargeLeg(client, ship, start, nowMs);
 }
 
 /** Provisions de survie ÉVALUÉES à la lecture (motif fuel — le taux
@@ -435,65 +403,50 @@ export function shipMaxHp(ship: ShipRow): number {
   );
 }
 
-/** HP de coque ÉVALUÉS à nowMs — hull_hp NULL = coque neuve ; plancher
- * canon 1 HP (péage, jamais une mort — GB §27). */
+/** A kinetic component can keep damaging a hull below the wear floor. The
+ * net and kinetic rates are those of nowMs, after the field has thinned. */
 export function evalShipHull(
   ship: ShipRow,
   nowMs: number,
-): { hp: number; maxHp: number } {
+): { hp: number; maxHp: number; net: number; kinetic: number } {
   const maxHp = shipMaxHp(ship);
-  if (maxHp <= 0) return { hp: 0, maxHp: 0 };
-  // Toxic wear accrues only inside the confirmed work interval. It
-  // stops at the deadline even if the worker has been interrupted.
-  const from=Math.max(Number(ship.nox_work?.started??0),ship.hull_as_of?new Date(ship.hull_as_of).getTime():0)
-  const exposure=ship.nox_work?Math.max(0,Math.min(nowMs,ship.nox_work.due)-from):0
-  const toxic=noxWearPerDay(maxHp,!!ship.shield_radio)*exposure*config.TIME_SCALE/86_400_000
-  const amount = ship.hull_hp === null || ship.hull_hp === undefined
-    ? maxHp
-    : Number(ship.hull_hp);
-  // Environmental wear stops at its floor. Combat may already have taken
-  // a ship below it. Only a paid repair can restore those hit points.
-  const floor = Math.min(HULL_WEAR_FLOOR_HP, maxHp, Math.max(0, amount));
-  if (!ship.hull_as_of) return { hp: Math.max(floor, Math.min(maxHp, amount-toxic)), maxHp };
-  return {
-    hp: Math.max(
-      floor,
-      Math.min(
-        maxHp,
-        evalLazy(
-          {
-            amount:amount-toxic,
-            ratePerDay: Number(ship.hull_wear_hp_per_day ?? 0),
-            asOfMs: new Date(ship.hull_as_of).getTime(),
-          },
-          nowMs,
-          config.TIME_SCALE,
-          { min: floor },
-        ),
-      ),
-    ),
-    maxHp,
+  if (maxHp <= 0) return { hp: 0, maxHp: 0, net: 0, kinetic: 0 };
+  const start = ship.hull_as_of ? new Date(ship.hull_as_of).getTime() : nowMs;
+  const day = gameDaysToRealMs(1, config.TIME_SCALE);
+  let hp = Math.min(maxHp, Math.max(0, Number(ship.hull_hp ?? maxHp)));
+  let net = Number(ship.hull_wear_hp_per_day ?? 0);
+  let kinetic = Number(ship.hull_kinetic_hp_per_day ?? 0);
+  const pass = (days: number, extra = 0) => {
+    hp = stoppedHull(hp, net - extra, kinetic, days);
+    const left = kineticAfter(kinetic, days);
+    net += kinetic - left;
+    kinetic = left;
   };
+  // A winch adds wear only during its confirmed work interval.
+  const work = ship.nox_work;
+  const begin = work ? Math.max(start, work.started) : nowMs;
+  const end = work ? Math.min(nowMs, work.due) : nowMs;
+  if (end > begin) {
+    pass((begin - start) / day);
+    pass((end - begin) / day, noxWearPerDay(maxHp, !!ship.shield_radio));
+  }
+  pass((nowMs - (end > begin ? end : start)) / day);
+  return { hp: Math.min(maxHp, hp), maxHp, net, kinetic };
 }
 
-/**
- * Rebase de l'USURE de coque (GB §27 SETTLED, DG §8.8) : matérialise les
- * HP, recalcule le taux selon les sources hostiles NON blindées — climat
- * du monde sous la coque (hot/cold), zone de hasard ≤ 5 pc (trou noir ou
- * étoile en flare), dégâts de proximité du harvest rig (d < d_safe) —
- * et écrit le tout. AUCUN bord : le péage planche à 1 HP. Transit,
- * entrepôt, colonisation et épaves : exempts [TUNE-v1 annoncé].
- */
+/** Rebase independent stopped sources. Transit is settled by chargeLeg. */
 export async function rebaseShipHull(
   client: pg.PoolClient,
   ship: ShipRow,
   nowMs: number,
   opts: { repairHpPerDay?: number } = {},
 ): Promise<{ hp: number; maxHp: number; wearPerDay: number }> {
-  const { hp, maxHp } = evalShipHull(ship, nowMs);
+  const maxHp = shipMaxHp(ship);
+  let hp = evalShipHull(ship, nowMs).hp;
   if (maxHp <= 0) return { hp: 0, maxHp: 0, wearPerDay: 0 };
   let hostileClimateUnshielded = false;
-  let hazardZoneUnshielded = false;
+  let hazardZonesUnshielded = 0;
+  let kinetic = 0;
   let harvestDamagePerDay = 0;
   let starFieldsUnshielded = 0;
   // A passenger is inside a pressurised bay. An escort in transit
@@ -510,92 +463,8 @@ export async function rebaseShipHull(
       const kind = shieldForClimate(rows[0]?.climate ?? null);
       if (kind && !ship[`shield_${kind}`]) hostileClimateUnshielded = true;
     }
-    if (!ship.shield_radio) {
-      const sx = Number(ship.x);
-      const sy = Number(ship.y);
-      const { rows: hazards } = await client.query(
-        `SELECT body_type, x, y, star_fuel_stock, star_fuel_rate_u_per_day,
-                star_fuel_as_of, star_fuel_initial
-         FROM bodies
-         WHERE (body_type = 'black_hole' OR body_type = 'star')
-           AND x BETWEEN $1 AND $2 AND y BETWEEN $3 AND $4`,
-        [
-          sx - HAZARD_RADIUS_PC,
-          sx + HAZARD_RADIUS_PC,
-          sy - HAZARD_RADIUS_PC,
-          sy + HAZARD_RADIUS_PC,
-        ],
-      );
-      for (const h of hazards) {
-        if (Math.hypot(h.x - ship.x, h.y - ship.y) > HAZARD_RADIUS_PC) continue;
-        if (h.body_type === 'black_hole') {
-          hazardZoneUnshielded = true;
-          break;
-        }
-        const stock = h.star_fuel_as_of
-          ? evalLazy(
-              {
-                amount: Number(h.star_fuel_stock ?? 0),
-                ratePerDay: Number(h.star_fuel_rate_u_per_day ?? 0),
-                asOfMs: new Date(h.star_fuel_as_of).getTime(),
-              },
-              nowMs,
-              config.TIME_SCALE,
-              { min: 0 },
-            )
-          : Number(h.star_fuel_stock ?? 0);
-        if (starIsFlaring(stock, Number(h.star_fuel_initial ?? 0))) {
-          hazardZoneUnshielded = true;
-          break;
-        }
-      }
-    }
-    // W5 : champs climatiques stellaires (0,5 × r_nova) — une coque À
-    // L'ARRÊT DANS L'ESPACE baignant dans un champ sans le bouclier
-    // apparié use (+5 %/j PAR champ, additif). À quai : exempt [interp
-    // annoncée — la coque posée est sous le champ du MONDE, dont le
-    // climat fait déjà loi]. Sondes concernées (aucun bouclier possible).
-    if (ship.status !== 'docked') {
-      const sx = Number(ship.x);
-      const sy = Number(ship.y);
-      const { rows: fieldStars } = await client.query(
-        `SELECT x, y, star_fuel_type, r_nova FROM bodies
-         WHERE body_type = 'star' AND star_fuel_type IS NOT NULL
-           AND x BETWEEN $1 AND $2 AND y BETWEEN $3 AND $4`,
-        [sx - maxField, sx + maxField, sy - maxField, sy + maxField],
-      );
-      for (const s of fieldStars) {
-        const radius = starFieldRadiusPc(Number(s.r_nova ?? 0));
-        if (radius <= 0) continue;
-        if (Math.hypot(Number(s.x) - sx, Number(s.y) - sy) > radius) continue;
-        const kind = shieldForStarField(s.star_fuel_type);
-        if (kind && !ship[`shield_${kind}`]) starFieldsUnshielded += 1;
-      }
-    }
-    // Champ de junk dans la cellule (DG §10.4) : dégâts de présence —
-    // aucun bouclier n'atténue (cinétique) [TUNE-v1]. Taux gelé entre
-    // rebases (la décroissance affine au prochain point d'état, annoncé).
-    {
-      const { rows: junk } = await client.query(
-        `SELECT amount_t, as_of FROM junk_fields
-         WHERE cell_x = $1 AND cell_y = $2`,
-        [junkCellOf(Number(ship.x)), junkCellOf(Number(ship.y))],
-      );
-      if (junk[0]) {
-        // W9d ballast_shielding : dégâts de junk atténués [TUNE].
-        harvestDamagePerDay +=
-          junkHazardHpPerDay(
-            evalJunkAmount(
-              Number(junk[0].amount_t),
-              new Date(junk[0].as_of).getTime(),
-              nowMs,config.TIME_SCALE,
-            ),
-          ) *
-          junkDamageMult(
-            Array.isArray(ship.accessories) ? ship.accessories : [],
-          );
-      }
-    }
+    ({ zones: hazardZonesUnshielded, climates: starFieldsUnshielded, kinetic, hp } =
+      await stoppedRates(client, ship, nowMs));
     if (ship.harvesting_star_id) {
       const { rows: stars } = await client.query(
         `SELECT x, y FROM bodies WHERE id = $1`,
@@ -608,9 +477,12 @@ export async function rebaseShipHull(
       }
     }
   }
+  // A scoop or a delayed rebase cannot erase an already lethal edge.
+  if (hp <= 0 && ship.hull_kinetic_hp_per_day > 0)
+    return { hp, maxHp, wearPerDay: -Number(ship.hull_wear_hp_per_day) };
   const wearPerDay = hullWearPerDay(maxHp, {
     hostileClimateUnshielded,
-    hazardZoneUnshielded,
+    hazardZonesUnshielded,
     harvestDamagePerDay,
     starFieldsUnshielded,
     // W9d flare_dampers : usure radiative atténuée (cumulable morph).
@@ -624,19 +496,15 @@ export async function rebaseShipHull(
     ship.status === 'docked' && hp < maxHp - 1e-9
       ? Math.max(0, opts.repairHpPerDay ?? 0)
       : 0;
-  const net = repair - wearPerDay;
-  const rate =
-    net < 0 && hp > Math.min(HULL_WEAR_FLOOR_HP, maxHp) + 1e-9
-      ? net
-      : net > 0
-        ? net
-        : 0;
+  const net = repair - wearPerDay - kinetic;
+  const rate = stoppedRate(hp, net, kinetic);
   await client.query(
     `UPDATE ships SET hull_hp = $2, hull_wear_hp_per_day = $3,
-        hull_as_of = to_timestamp($4 / 1000.0)
+        hull_as_of = to_timestamp($4 / 1000.0), hull_kinetic_hp_per_day = $5, hull_repair_hp_per_day = $6
      WHERE id = $1`,
-    [ship.id, hp, rate, nowMs],
+    [ship.id, hp, rate, nowMs, kinetic, repair],
   );
+  if (kinetic || ship.hull_kinetic_hp_per_day) await scheduleLoss(client, ship, hp, rate, kinetic, nowMs);
   // Bord de PLEIN (rate > 0) : l'événement hull_repaired arrête l'acier.
   await client.query(
     `DELETE FROM events
@@ -644,9 +512,11 @@ export async function rebaseShipHull(
        AND payload->>'shipId' = $1`,
     [ship.id],
   );
-  if (rate > 0) {
-    const at = whenReaches({ amount: hp, ratePerDay: rate, asOfMs: nowMs }, maxHp, config.TIME_SCALE);
-    if (at !== null) {
+  if (repair > 0) {
+    // A workshop can also win later, when enough of the field is gone.
+    const days = repairedDays(hp, maxHp, rate, kinetic);
+    const at = days === null ? null : nowMs + gameDaysToRealMs(days, config.TIME_SCALE);
+    if (at !== null && at < 8_640_000_000_000_000) {
       await enqueue(client, 'hull_repaired', new Date(Math.ceil(at) + 2), {
         shipId: ship.id,
       });

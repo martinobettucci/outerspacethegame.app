@@ -16,6 +16,11 @@ import {CLAIM_HOURS,CLAIM_RADIUS_PC,JUNK_SCOOP_T,JUNK_CELL_PC,JUNK_SCOOP_COOLDOW
 /** @spec docs/BACKLOG.md#O3 | docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/EXCHANGE.md §1–§6 | docs/DIPLOMACY.md §1–§6 | docs/DAT.md §13 */
 
 import { EXCHANGE_FACTS } from './exchangeFacts';
+/** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §8.8/10.4 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/MANUAL_PLAN.md §5 */
+import {
+  HAZARD_RADIUS_PC, HULL_WEAR_FLOOR_HP, HULL_WEAR_FRACTION_PER_DAY,
+  JUNK_IMPACT_HP_PER_T, JUNK_HAZARD_HP_PER_T_PER_DAY,
+} from '@atg/shared';
 import { diplomacyFacts } from './diplomacyFacts';
 import { combatFacts } from './combatFacts';
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P2.codex; docs/MANUAL_PLAN.md §2–§7. */
@@ -85,6 +90,10 @@ export const CODEX_FACTS = {
   daySeconds: GAME_DAY_SECONDS,
   flight: {
     minimum: MIN_FLIGHT_PC,
+    hazards: {
+      radius: HAZARD_RADIUS_PC, floor: HULL_WEAR_FLOOR_HP, percent: HULL_WEAR_FRACTION_PER_DAY * 100,
+      cell: JUNK_CELL_PC, impact: JUNK_IMPACT_HP_PER_T, stopped: JUNK_HAZARD_HP_PER_T_PER_DAY,
+    },
     nox:{tonnes:NOX_PULL_T,hours:NOX_PULL_HOURS,wear:CLIMATE_WEAR_RATIO_PER_DAY,recipe:RECIPES.cells_from_nox},
     crew: MIN_CREW,
     programmes: { min: MIN_PROGRAMME_POINTS, max: MAX_PROGRAMME_POINTS, days: MAX_PROGRAMME_DAYS, checks:safetyChecks.MAX_CHECKS },

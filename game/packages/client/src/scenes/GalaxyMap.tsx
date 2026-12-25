@@ -28,8 +28,9 @@ import {CassetteTape as TapeIcon} from 'lucide-react';
 /** @spec docs/BACKLOG.md#O1-30 | docs/FIRST_HOUR.md §1–2 | docs/GAME_BOOK.md §0/4/19 | docs/DESIGN_GUIDE.md §17/19 | docs/DESIGN_SYSTEM_APP.md §14.30 | docs/MANUAL_PLAN.md §10.8 | docs/DAT.md §14.12 */
 /** @spec docs/BACKLOG.md#O2-16 | docs/FLIGHT.md §15 | docs/DESIGN_SYSTEM_APP.md §14.31 | docs/MANUAL_PLAN.md §10.9 | docs/OVERHAUL.md §O6.16 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §12/§13 | docs/GAME_BOOK.md §6/22 | docs/DESIGN_GUIDE.md §3.5/8.8/10.4 | docs/DESIGN_SYSTEM_APP.md §14.13/14.28–14.29 | docs/MANUAL_PLAN.md §10.7 | docs/OVERHAUL.md §O6.16 */
+/** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §8.8/10.4 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/MANUAL_PLAN.md §5 */
 import {RecoveryWatch} from '../components/RecoveryWatch'
-import { JUNK_HAZARD_HP_PER_T_PER_DAY,claimTimeMult,CLAIM_HOURS } from '@atg/shared'
+import { junkDamageMult, JUNK_HAZARD_HP_PER_T_PER_DAY,claimTimeMult,CLAIM_HOURS } from '@atg/shared'
 import {recoveryMark,recoveryChoices,sameCell,type Signal} from '../components/recovery'
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/DESIGN_SYSTEM_APP.md §14.28 | docs/ANIMATION.md §2/§3 | docs/MANUAL_PLAN.md §10.6 | docs/OVERHAUL.md §O6.15 */
 /** @spec docs/BACKLOG.md#O6-14 | docs/POP_V2_PLAN.md §BD.1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 k | docs/BALANCE_LOG.md Round 14 | docs/DESIGN_SYSTEM_APP.md §14.26 | docs/MANUAL_PLAN.md §10.4 */
@@ -844,6 +845,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
       </div>
       <BearingControls name="Galaxy" turn={key=>sceneRef.current?.key(key)}/>
       {course&&subject&&<CourseReview lang={lang} fleet={ships} ship={subject} target={course} bodies={bodies}
+        fields={junkFields} codes={codes} surveyLive={!error}
         activeGate={!!course.id&&stargates.some(g=>g.status==='active'&&(g.aBodyId===course.id||g.bBodyId===course.id))}
         legId={legId}
         programmeRunning={!!signedFlight && !signedFlight.blocked && signedFlight.shipId === subject.id}
@@ -2296,7 +2298,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
               >
                 <span style={{ color: 'var(--warning-400, #D9CF4A)' }}>
                   {t.galaxy.junkFieldHere} — {field.amountT.toFixed(2)} T ·{' '}
-                  {t.galaxy.junkHazard} −{(field.amountT * JUNK_HAZARD_HP_PER_T_PER_DAY).toFixed(2)} {legends.hpDay}
+                  {t.galaxy.junkHazard} −{(selectedShip.hull.kineticPerDay ?? field.amountT * JUNK_HAZARD_HP_PER_T_PER_DAY * junkDamageMult(selectedShip.accessories)).toFixed(2)} {legends.hpDay}
                 </span>
                 {selectedShip.junkCollector && selectedShip.status==='stranded' && <p>{t.galaxy.strandedHint}</p>}
                 {selectedShip.junkCollector && selectedShip.status!=='stranded' && (

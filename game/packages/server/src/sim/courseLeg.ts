@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §20/21 | docs/SCHEMA.md §101 */
 /** @spec docs/BACKLOG.md#O2-25 | docs/FLIGHT.md §8/9/12/14/20/21 | docs/DESIGN_GUIDE.md §9.1 | docs/SCHEMA.md §095 | docs/MANUAL_PLAN.md §5 */
 import type pg from 'pg';
 import {
@@ -7,7 +8,7 @@ import {
 import { CommandError } from '../services/planets.js';
 import { notices } from '../messages/catalogue.js';
 import { leaveSortie } from '../services/pursuitWatch.js';
-import { onStationHp } from './convoy.js';
+import { formation, onStationHp } from './convoy.js';
 import { evaluatedSlots, transitHullHp, type ShipRow } from './shipDrain.js';
 import type { GameEvent } from './events.js';
 
@@ -57,7 +58,7 @@ export function ownerPayment(ship: ShipRow, now: number): FlightPayment | undefi
  * geometry before the new manoeuvre. The normal departure writes the
  * locked hull's revised fuel and HP. Any refusal rolls everything back. */
 export async function settleFlownLeg(
-  c: pg.PoolClient, ship: ShipRow, guests: ShipRow[], point: Plot, now: number,
+  c: pg.PoolClient, ship: ShipRow, point: Plot, now: number,
 ): Promise<FlightTurn> {
   const payment = ownerPayment(ship, now)!;
   const removed = await c.query<{ kind: string; due_at: Date }>(
@@ -72,10 +73,14 @@ export async function settleFlownLeg(
   await leaveSortie(c, ship.id);
   const balance = returnUnflown(evaluatedSlots(ship, now), payment.draws, progress(ship, now), payment.scoop);
   const hp = await transitHullHp(c, ship, now, point);
-  for (const guest of guests) {
+  // A due impact belongs to the worker, which also files the loss report.
+  if (hp <= 0 && ship.hull_category !== 'personal')
+    throw new CommandError('not_available', notices.courseClockBehind);
+  // The host's toll has just advanced each escort's paid-through instant.
+  for (const guest of await formation(c, ship)) {
     if (guest.status !== 'hovering') continue;
     const escortHp = await onStationHp(c, guest, ship, now, point);
-    await c.query('UPDATE ships SET hull_hp=$2,hull_as_of=$3,hull_wear_hp_per_day=0 WHERE id=$1',
+    await c.query('UPDATE ships SET hull_hp=$2,hull_as_of=$3,hull_wear_hp_per_day=0,hull_kinetic_hp_per_day=0 WHERE id=$1',
       [guest.id, escortHp, new Date(now)]);
   }
   Object.assign(ship, {

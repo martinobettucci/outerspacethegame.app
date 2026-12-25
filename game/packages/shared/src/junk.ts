@@ -10,16 +10,16 @@
  * canon sans conséquence). Zone interdite de dump : 50 pc autour de tout
  * starter [TUNE]. Le junk est aussi une ARME de déni de zone (canon).
  */
+/** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §8.8/10.4 | docs/MANUAL_PLAN.md §5 */
 import type { ResourceId } from './resources.js';
 
 /** Côté d'une cellule de champ (pc) [TUNE — DG §10.4 « 0.5 pc cell »]. */
 export const JUNK_CELL_PC = 0.5;
 /** Décroissance du champ : fraction restante après un jour [TUNE]. */
 export const JUNK_DECAY_KEEP_PER_DAY = 0.9;
-/** Dégâts de présence : 15 HP/jour par 30 T présents [TUNE-v1 interp du
- * « hazard 15 HP per 30 T » — appliqué en taux aux coques QUI S'Y
- * ATTARDENT ; la traversée de transit arrive avec l'interception P5]. */
-export const JUNK_HAZARD_HP_PER_T_PER_DAY = 15 / 30;
+/** One impact per crossing. The same coefficient applies per day at rest. */
+export const JUNK_IMPACT_HP_PER_T = 15 / 30;
+export const JUNK_HAZARD_HP_PER_T_PER_DAY = JUNK_IMPACT_HP_PER_T;
 /** Dumps par jour RÉEL et par coque [TUNE]. */
 export const JUNK_DUMPS_PER_DAY = 5;
 /** Zone interdite de dump autour de TOUT starter (pc) [TUNE]. */

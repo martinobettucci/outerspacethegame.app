@@ -204,7 +204,7 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O2-25"></a>
 - [x] O2.25 · A new course in flight. FLIGHT §20, DESIGN_GUIDE §9.1, SCHEMA §095. Unspent burn returned by grade, stale events ignored, lone ship released from its expedition, running programme paused. Unit, database at ×1 and ×3600, full technical browser campaign and played proof in both languages.
 <a id="O2-26"></a>
-- [ ] O2.26 · Hazards on the way. Debris, black holes, flares and combined damage. FLIGHT §21, GAME_BOOK §22, DESIGN_GUIDE §§8.8, 10.4.
+- [~] O2.26 · Hazards on the way. FLIGHT §21, GAME_BOOK §22, DESIGN_GUIDE §§8.8, 10.4, SCHEMA §101, DAT §14.67. Debris crossings, black holes and flares charged along each leg, added to climate and rig wear. Stopped hulls exposed from the start of a flare. Known hazards in the course review, both languages. Unit, database at ×1 and ×3600, one technical browser path and a played proof in both languages. Full technical browser campaign still to run after integration.
 <a id="O2-27"></a>
 - [ ] O2.27 · Attribution of dumps and harvests, dumping ban, claims that end. FLIGHT §22.
 <a id="O2-28"></a>

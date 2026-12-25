@@ -381,7 +381,7 @@ Authoritative tables (details in `docs/DESIGN_GUIDE.md`):
    event rather than dropping it). Starters are generated AT R_nova
    exactly and stay safe (strict bound). Flare ≤ 5% of initial stock is
    a public boolean on visible stars. Departure auto-stops harvest.
-   Hull damage inside d_safe awaits the hull-wear chunk (announced).
+   Hull damage inside d_safe is part of the hull wear (point 18).
 
 18. **Hull wear & shields (implemented, chunk AG):** environmental
    toll (GB §27 SETTLED) — 5% max-HP/day per UNSHIELDED hostile source,
@@ -389,13 +389,11 @@ Authoritative tables (details in `docs/DESIGN_GUIDE.md`):
    hovering), ≤ 5 pc of a black hole or FLARING star (radio shield),
    plus harvest-rig proximity damage below d_safe (no shield mitigates
    [TUNE-v1]). Lazy hull ledger (migration 016; NULL = pristine),
-   rebased piggyback on every ship-state seam; floor 1 HP — a toll,
-   never a kill (destruction comes with combat P5). Under the W5
+   rebased piggyback on every ship-state seam; floor 1 HP — a toll, never a kill. Debris alone can destroy a hull (§14.67). Under the W5
    amendment to DESIGN_GUIDE §8.8 an installed metamorphic hull
    supports one heat, cold or radio chemistry at a time. Removing
    the accessory removes the adaptation. Temperate worlds and buildings
-   never require shields. Transit, warehoused, colonizing and derelict
-   hulls are exempt from the local climate [TUNE-v1].
+   never require shields. Warehoused, colonizing and derelict hulls are exempt from the local climate [TUNE-v1]. A hull in transit pays for each field along its course (§14.67).
    The Nox winch exposes an unadapted hull during active pulls (§14.18). **Workshop repair (chunk AH, DG §8.7):** docked
    on an OWNED world with an active workshop, damaged hulls regain
    5% max-HP/hour × level mult (1/2/4, best workshop [TUNE-v1]);
@@ -410,8 +408,7 @@ Authoritative tables (details in `docs/DESIGN_GUIDE.md`):
    cell, contributions merge, exponential 10%/day decay evaluated at
    read (no linear rate, no edge event). Within 5 pc of a black hole
    the cargo vanishes (clean sink, canon). Loitering in a junk cell
-   wears the hull (15 HP/day per 30 T [TUNE-v1 interp]; no shield
-   mitigates; transit crossing waits for interception P5). Supernova
+   wears the hull (15 HP/day per 30 T left in the cell; no shield mitigates, kinetic plating does). Crossing the cell in flight costs 15 HP per 30 T once (§14.67). Supernova
    wrecks drop carcass junk (10/20/40 T by size [TUNE-v1]) plus spilled
    cargo. Collection: workshop-L2 junk collector, ONE 30 T scoop per
    24 game-hours [TUNE-v1 discretization], bounded by free containers;
@@ -1456,3 +1453,9 @@ A screen stores the key of a notice and its raw arguments, never the finished se
 ## 14.66 — Vehicle freight
 
 `services/vehicleFreight.ts` owns every transfer between a ground balance and a hold, for ground units and stored hulls. The Garrison `unit_transfer` order delegates to it. `POST /ships/:shipId/vehicle-freight` takes `bodyId`, `vehicleId`, `kind` and `direction`. `GET /ships/:shipId/vehicles` and `GET /planets/:bodyId/vehicles` return the owner's private manifest and are never cached. Lock the planet, the carrier, then the vehicle, and read commitments after the last lock. The pure rule `freightRefusal` in `@atg/shared` serves both the API and the controls. A packed hull has `status='cargo'`, no owner and no berth. Its carrier is the only source of title and position. See VEHICLE_FREIGHT.md and SCHEMA §103.
+
+## 14.67 — Hazards on a course
+
+`courseHazards.ts` in `@atg/shared` holds the pure rules, used by the server charge and by the course review. `sim/legHazards.ts` charges a leg between two instants with climate, radio zones, debris crossings, scoop and hover wear in time order. `settleFlownLeg`, arrival, interception and nova settlement all call it, and `ships.hazard_as_of` prevents a second charge. `sim/stoppedHazards.ts` refreshes the net rate of a stopped hull when a star starts or stops flaring, when a debris cell changes, or when a fitting or a repair changes. Between two refreshes the debris part thins out with its field (`stoppedHull`, `debrisLossDays`, `repairedDays`). A dump and a scoop take the shared timeline lock, then their own hull, then the field. They skip a neighbour that is busy and queue `hazard_rebase` for the cell. `sim/hazardGrid.ts` queries the body grid, the ship grid, the debris cell key and the partial route index. No path scans every ship or body.
+
+The onset of a flare is a private due event. The public chart carries only the present warning. The review counts present contacts only. API and worker must be deployed together because both write the new rate columns.

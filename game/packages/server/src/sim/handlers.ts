@@ -50,6 +50,9 @@ import {chronicleColony, chronicleGate} from '../services/chronicle.js';
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.5 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
 import { armourAt } from '@atg/shared';
 import {serveGuests,leaveWreck} from './guestLedger.js';
+/** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §8.8/10.4 | docs/SCHEMA.md §101 | docs/MANUAL_PLAN.md §5 */
+import { beforeNova } from './legHazards.js';
+import { debrisLoss, hazardRebase, starFlare } from './stoppedHazards.js';
 import {formation,arriveInFormation,wakeCarrier} from './convoy.js';
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.7 | docs/MASTER_PLAN.md §W7 | docs/COMBAT.md §6 | docs/DESIGN_GUIDE.md §5 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §12 | docs/DESIGN_GUIDE.md §8.1–8.4 | docs/OVERHAUL.md §O6.5 | docs/DAT.md §14 */
@@ -1191,16 +1194,17 @@ export const shipArrival: EventHandler = async (client, event) => {
     ship.dest_body_id=null;
     await client.query('UPDATE ships SET dest_body_id=NULL WHERE id=$1',[ship.id]);
   }
+  const arrivedHp = await transitHullHp(client, ship, event.dueAt.getTime(),
+    {x: Number(ship.dest_x), y: Number(ship.dest_y)});
+  if (arrivedHp <= 0 && ship.hull_category !== 'personal') return;
   const followers=await formation(client,ship);
   await billPassengers(client,ship);
   for (const guest of followers) await billPassengers(client,{...guest,dest_body_id:ship.dest_body_id});
 
-  const arrivedHp = await transitHullHp(client, ship, event.dueAt.getTime(),
-    {x: Number(ship.dest_x), y: Number(ship.dest_y)});
   await client.query(
     `UPDATE ships
        SET x = dest_x, y = dest_y,
-           hull_hp = $3, hull_as_of = $2, hull_wear_hp_per_day = 0,
+           hull_hp = $3, hull_as_of = $2, hull_wear_hp_per_day = 0, hull_kinetic_hp_per_day = 0,
            status = CASE WHEN dest_body_id IS NULL THEN 'idle' ELSE 'hovering' END,
            hover_body_id = dest_body_id,
            origin_x = NULL, origin_y = NULL, dest_x = NULL, dest_y = NULL,
@@ -1762,6 +1766,7 @@ export const survivalOut: EventHandler = async (client, event) => {
   const nowMs = dead.getTime();
   const point = shipPosition(ship, nowMs);
   const hp = await transitHullHp(client, ship, nowMs, point);
+  if (hp <= 0 && ship.hull_category !== 'personal') return;
   await leaveWreck(client,event,ship,dead,point,hp);
 };
 
@@ -1909,6 +1914,7 @@ export const starSupernova: EventHandler = async (client, event) => {
     }
     return;
   }
+  await beforeNova(client, star, nowMs);
   const rNova = Number(star.r_nova ?? 0);
   const losses=new DamageList(bodyId)
   const rim=await foundingBoundary(client,star)
@@ -2184,6 +2190,9 @@ export function baseHandlers(timeScale = 1): Record<string, EventHandler> {
     survival_low: survivalLow(timeScale),
     harvest_full: harvestFull,
     nox_pull:noxPull,
+    star_flare: starFlare,
+    debris_loss: debrisLoss,
+    hazard_rebase: hazardRebase,
     star_supernova: starSupernova,
     hull_repaired: hullRepaired,
     salvage_claimed: salvageClaimed,

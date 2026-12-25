@@ -61,6 +61,8 @@ export * from './docks.js';
 export * from './manualTrade.js';
 export * from './governance.js';
 export * from './stars.js';
+/** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §8.8/10.4 | docs/MANUAL_PLAN.md §5 */
+export * from './courseHazards.js';
 export * from './wear.js';
 export * from './junk.js';
 export * from './stargates.js';

@@ -1,10 +1,11 @@
 /** @verifies docs/BACKLOG.md#O4 | docs/COMBAT.md §2–§3/§5/§7 | docs/MASTER_PLAN.md §W3/§W6 | docs/FLIGHT.md §2/§12–§13 | docs/DESIGN_GUIDE.md §8.1/§10 */
+/** @verifies docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §10.4 */
 import { randomUUID } from 'node:crypto';
 import type pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   COMBAT, CREW_OXYGEN_PER_DAY, GEAR, HOVER_SURVIVAL_T_PER_CREW_PER_DAY, HULLS, MIN_CREW, PROBE,
-  hoverIdleFuelUPerDay, junkCellOf, probeBuildCost, probeHoverUPerDay,
+  GAME_DAY_SECONDS, hoverIdleFuelUPerDay, JUNK_DECAY_KEEP_PER_DAY, junkCellOf, junkHazardHpPerDay, probeBuildCost, probeHoverUPerDay,
 } from '@atg/shared';
 import { config } from '../../src/config.js';
 import { combatBoard } from '../../src/services/combatIntel.js';
@@ -223,10 +224,17 @@ describe('O4 · exposed tanker lines', () => {
     await s.apply(lethal);
     expect(await stores(s, receiver)).toEqual(survivor);
     await s.order(owner, { action: 'attack', shipIds: [receiver], targetId: gunner }, at);
-    await s.nextRound(receiver);
+    // The destroyed tanker and the stationary receiver share one debris
+    // cell. Charge only the time between salvos, with no crossing hit.
+    const mass = Object.values(probeBuildCost(3)).reduce((sum, tons) => sum + tons, 0);
+    const rate = junkHazardHpPerDay(mass * COMBAT.salvageFraction);
+    const reply = await s.nextRound(receiver);
     expect(await stores(s, gunner)).toBeUndefined();
     const afterReturnFire = await stores(s, receiver);
-    expect(afterReturnFire?.hull_hp).toBe(HULLS.combat_l.armorHp - mediumShot);
+    const days = (reply.dueAt.getTime() - at) / (GAME_DAY_SECONDS * 1000 / timeScale);
+    expect(days).toBeGreaterThan(0);
+    const worn = rate * (1 - JUNK_DECAY_KEEP_PER_DAY ** days) / -Math.log(JUNK_DECAY_KEEP_PER_DAY);
+    expect(afterReturnFire?.hull_hp).toBeCloseTo(HULLS.combat_l.armorHp - worn - mediumShot, 8);
     await s.apply(completion);
     expect(await stores(s, receiver)).toEqual(afterReturnFire);
   });

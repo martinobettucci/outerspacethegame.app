@@ -661,3 +661,7 @@ In both languages explain how to recognise an appointed governor and the role of
 ## 10.66 — Vehicles as freight
 
 In both languages, "Cargo & the hold" explains container costs from the shared table, loading from the warehouse or the hull, unloading into a private slot of the same size, what an allied host must allow, and what happens in a siege, a stranding, a capture or a loss.
+
+## 10.67 — Known hazards
+
+Flight & settlement explains the hazards panel of Review course in English and French. Match a debris code to the chart, compare the expected loss with the hull, adjust the course at no cost. Rates and distances come from `@atg/shared`. Ship gear keeps the rule that each shield answers one source. No undiscovered place or coming flare is named.

@@ -249,7 +249,7 @@ export async function loadProductionSnapshot(
     const { rows: dockedRows } = await client.query(
       `SELECT * FROM ships
        WHERE docked_body_id=$1 AND status='docked'
-         AND ($2::int > 0 OR hull_wear_hp_per_day > 0)
+         AND ($2::int > 0 OR hull_wear_hp_per_day > 0 OR hull_repair_hp_per_day > 0)
        ORDER BY id${lock}`,
       [bodyId, bestWorkshop],
     );
@@ -263,7 +263,7 @@ export async function loadProductionSnapshot(
       const allowed = r.owner_id === body.owner_id || rules?.get(r.owner_id)?.canRepair;
       const rate = allowed && bestWorkshop > 0 && hp < maxHp - 1e-9
         ? repairHpPerDay(maxHp, bestWorkshop) : 0;
-      if (rate <= 0 && Number(r.hull_wear_hp_per_day) <= 0) continue;
+      if (rate <= 0 && Number(r.hull_wear_hp_per_day) <= 0 && !(r.hull_repair_hp_per_day > 0)) continue;
       repairShips.push({ ...r, repairHpPerDay: rate });
       repairSteelNeeds += rate * REPAIR_STEEL_T_PER_HP;
     }

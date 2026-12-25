@@ -22,6 +22,7 @@ import { MAX_PROGRAMME_POINTS, MIN_PROGRAMME_POINTS, MAX_PROGRAMME_DAYS, safetyC
  * Pure module test (no DOM): the client has vitest only, no testing-library.
  */
 import { describe, expect, it } from 'vitest';
+/** @verifies docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/GAME_BOOK.md §22 | docs/MANUAL_PLAN.md §5 */
 import {
   BUILDINGS,
   SERVICE_DISTANCE_PC,
@@ -29,6 +30,8 @@ import {
   CREW_OXYGEN_PER_DAY,
   MIN_FLIGHT_PC,
   GAME_DAY_SECONDS,
+  HAZARD_RADIUS_PC, HULL_WEAR_FLOOR_HP, HULL_WEAR_FRACTION_PER_DAY,
+  JUNK_IMPACT_HP_PER_T, JUNK_HAZARD_HP_PER_T_PER_DAY,
   HARVEST_D_SAFE_PC,HARVEST_D_MAX_PC,
   PROBE,
   FUEL_TRANSFER_RADIUS_PC,
@@ -81,6 +84,10 @@ describe('CODEX_FACTS binds live @atg/shared constants (anti-drift)', () => {
   it('crew, exploration and settlement', () => {
     expect(CODEX_FACTS.flight).toEqual({
       minimum: MIN_FLIGHT_PC,
+      hazards: {
+        radius: HAZARD_RADIUS_PC, floor: HULL_WEAR_FLOOR_HP, percent: HULL_WEAR_FRACTION_PER_DAY * 100,
+        cell: JUNK_CELL_PC, impact: JUNK_IMPACT_HP_PER_T, stopped: JUNK_HAZARD_HP_PER_T_PER_DAY,
+      },
     nox:{tonnes:NOX_PULL_T,hours:NOX_PULL_HOURS,wear:CLIMATE_WEAR_RATIO_PER_DAY,recipe:RECIPES.cells_from_nox},
       crew: MIN_CREW,
       programmes:{min: MIN_PROGRAMME_POINTS, max: MAX_PROGRAMME_POINTS, days: MAX_PROGRAMME_DAYS, checks:safetyChecks.MAX_CHECKS},

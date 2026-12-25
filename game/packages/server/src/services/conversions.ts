@@ -155,7 +155,7 @@ export async function settleConversion(
         const newHp = Math.min(hull.maxHp, hull.hp + (hpOut / 100) * hull.maxHp);
         ship.hull_hp = newHp;
         ship.hull_as_of = new Date(nowMs).toISOString();
-        await rebaseShipHull(client,ship,nowMs,{repairHpPerDay:Math.max(0,Number(ship.hull_wear_hp_per_day??0))});
+        await rebaseShipHull(client,ship,nowMs,{repairHpPerDay:Number(ship.hull_repair_hp_per_day??0)});
       }
     }
     // W9e jump_primer : au terme de la CHARGE, le boost s'arme (durée =
@@ -324,7 +324,7 @@ export async function settleConversion(
       JSON.stringify(cargo),
     ]);
     await setTankBalance(client,ship,nowMs,newUnits);
-    if(hull)await rebaseShipHull(client,ship,nowMs,{repairHpPerDay:Math.max(0,Number(ship.hull_wear_hp_per_day??0))});
+    if(hull)await rebaseShipHull(client,ship,nowMs,{repairHpPerDay:Number(ship.hull_repair_hp_per_day??0)});
   }
   if (starved) state.runPct = 0;
   state.startedAtMs = nowMs;

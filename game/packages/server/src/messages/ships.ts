@@ -79,6 +79,14 @@ export const ships = {
     'The flight clock is catching up. Review the course again.',
     'L’horloge de vol rattrape son retard. Vérifiez à nouveau le cap.',
   ),
+  hullLostInDebris: pair(
+    'Debris destroyed this ship. Await the flight report.',
+    'Les débris ont détruit ce vaisseau. Attendez le rapport de vol.',
+  ),
+  escortLostInDebris: pair(
+    'Debris destroyed this escort. Await the flight report.',
+    'Les débris ont détruit cette escorte. Attendez le rapport de vol.',
+  ),
   programmeManualCourse: pair(
     'Manual course. Review the route before resuming.',
     'Trajet manuel. Vérifiez l’itinéraire avant de reprendre.',

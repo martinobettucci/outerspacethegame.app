@@ -1,13 +1,15 @@
 /** @spec docs/BACKLOG.md#O4-3 | docs/BACKLOG.md#O4-4 | docs/COMBAT.md §§12–13 | docs/SCHEMA.md §089 | docs/DAT.md §§14.34–14.35 | docs/DESIGN_SYSTEM_APP.md §§14.58–14.59 | docs/MANUAL_PLAN.md §§10.35–10.36 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/DESIGN_GUIDE.md §6/§9.2/§10 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6/§14 | docs/MANUAL_PLAN.md §6 */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDown, ArrowLeft, ArrowRight, Camera, Clock3, FileText, Radar, ShieldAlert, Swords } from 'lucide-react';
 import type { CombatBoard, CombatReport } from '@atg/shared';
 import { call } from '../api';
 import { useLanguage } from '../i18n/session';
 import {doctrineText} from './fleet/tacticsCopy';
 import { useCombatText } from './copy';
+/** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/COMBAT.md §7 | docs/MANUAL_PLAN.md §5 */
+import { hazardReport } from '../i18n/hazardLabels';
 
 import { EncounterStage } from './EncounterStage';
 import { replayEncounter } from './encounter';
@@ -103,9 +105,11 @@ export function ReportDetail({ report, entries, choose }: {
 export function CombatReports({ board, revision, retry, controls }: {
   board: CombatBoard; revision: number; retry: () => void; controls: Controls;
 }) {
+  const lang = useLanguage();
   const {copy, format}=useCombatText();
   const feed = useDefenseFeed<CombatReport[]>('/combat/reports', revision, 4500);
-  const [entries, setEntries] = useState<CombatReport[]>([]);
+  const [received, setEntries] = useState<CombatReport[]>([]);
+  const entries = useMemo(() => received.map((r) => hazardReport(r, lang)), [received, lang]);
   const [focus, choose] = useState<string>();
   const [ended, setEnded] = useState(false);
   const [busy, setBusy] = useState(false);

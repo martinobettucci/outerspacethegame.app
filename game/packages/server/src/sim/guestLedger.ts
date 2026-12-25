@@ -14,6 +14,7 @@ import {
   survivalDrainMult,
 } from '@atg/shared';
 import { separateHull } from '../services/combatDamage.js';
+/** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §8.8/10.4 | docs/SCHEMA.md §101 | docs/MANUAL_PLAN.md §5 */
 import { shipPosition } from '../services/ships.js';
 import { formation, onStationHp } from './convoy.js';
 import { type GameEvent } from './events.js';
@@ -54,14 +55,14 @@ export async function leaveWreck(
         departed_at=NULL,arrives_at=NULL,dest_body_id=NULL,flight_leg=NULL,docked_body_id=NULL,docked_at=NULL,
         fuel=$5,fuel_as_of=$2,fuel_rate_u_per_day=0,
         survival=$6,survival_as_of=$2,survival_rate_t_per_day=0,
-        hull_hp=$7,hull_as_of=$2,hull_wear_hp_per_day=0,
+        hull_hp=$7,hull_as_of=$2,hull_wear_hp_per_day=0,hull_kinetic_hp_per_day=0,
         installing_item=NULL,install_started_at=NULL
        WHERE id=$1`,
     [shipId, dead, point.x, point.y, { ...ship.fuel, [fuel.type]: fuel.units }, survival, hp],
   );
   await client.query(
     `DELETE FROM events WHERE processed_at IS NULL AND id<>$2
-       AND kind IN ('survival_low','survival_out','ship_fuel_out','ship_arrival','auto_trade_check','hull_repaired','item_installed','item_uninstalled')
+       AND kind IN ('survival_low','survival_out','ship_fuel_out','ship_arrival','auto_trade_check','hull_repaired','debris_loss','item_installed','item_uninstalled')
        AND payload->>'shipId'=$1`,
     [shipId, event.id],
   );
@@ -122,7 +123,7 @@ export async function serveGuests(
         g.survival_rate_t_per_day = 0;
         if (!enough) {
           const hp = await onStationHp(client, g, host, nowMs, point);
-          await leaveWreck(client, event, g, event.dueAt, point, hp);
+          if (hp > 0) await leaveWreck(client, event, g, event.dueAt, point, hp);
           continue;
         }
         await client.query(
@@ -143,11 +144,12 @@ export async function serveGuests(
           const fuel = { ...g.fuel, [type]: left };
           if (left <= 1e-9) {
             const hp = await onStationHp(client, g, host, nowMs, point);
+            if (hp <= 0) continue;
             const {
               rows: [stranded],
             } = await client.query(
               `UPDATE ships SET status='stranded',follow_ship_id=NULL,hover_body_id=NULL,x=$2,y=$3,
-              fuel=$4,fuel_rate_u_per_day=0,fuel_as_of=$5,hull_hp=$6,hull_as_of=$5,hull_wear_hp_per_day=0
+              fuel=$4,fuel_rate_u_per_day=0,fuel_as_of=$5,hull_hp=$6,hull_as_of=$5,hull_wear_hp_per_day=0,hull_kinetic_hp_per_day=0
                WHERE id=$1 RETURNING *`,
               [g.id, point.x, point.y, fuel, event.dueAt, hp],
             );

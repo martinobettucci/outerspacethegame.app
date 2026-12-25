@@ -9,6 +9,7 @@
  * L'usure PLANCHERE à 1 HP [TUNE-v1 interp « a toll, never a kill » — la
  * destruction (junk) arrive avec le combat P5].
  */
+/** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §8.8/10.4 | docs/MANUAL_PLAN.md §5 */
 import type { Climate } from './types.js';
 import type { ResourceId } from './resources.js';
 
@@ -81,26 +82,26 @@ export function segmentCircleCrossingPc(
   cy: number,
   r: number,
 ): number {
-  const dx = bx - ax;
-  const dy = by - ay;
-  const len = Math.hypot(dx, dy);
-  if (len <= 1e-12) {
-    // Segment dégénéré : dedans ou dehors, longueur nulle.
-    return 0;
-  }
-  // Paramétrage p(t) = a + t·d, t ∈ [0, 1] ; |p(t) − c|² = r².
-  const fx = ax - cx;
-  const fy = ay - cy;
-  const A = dx * dx + dy * dy;
-  const B = 2 * (fx * dx + fy * dy);
-  const C = fx * fx + fy * fy - r * r;
-  const disc = B * B - 4 * A * C;
-  if (disc <= 0) return 0; // pas d'intersection (ou tangence : longueur 0)
-  const sq = Math.sqrt(disc);
-  const t1 = Math.max(0, (-B - sq) / (2 * A));
-  const t2 = Math.min(1, (-B + sq) / (2 * A));
-  if (t2 <= t1) return 0;
-  return (t2 - t1) * len;
+  const span = segmentCircleSpan(ax, ay, bx, by, cx, cy, r);
+  return span ? (span.exit - span.entry) * Math.hypot(bx - ax, by - ay) : 0;
+}
+
+/** Fractions of the original flight clock. A tangent has no duration. */
+export function segmentCircleSpan(
+  ax: number, ay: number, bx: number, by: number, cx: number, cy: number, radius: number,
+): { entry: number; exit: number } | null {
+  const dx = bx - ax, dy = by - ay;
+  const length = Math.hypot(dx, dy);
+  if (!(radius > 0) || length <= 1e-12) return null;
+  const x = cx - ax, y = cy - ay;
+  const along = (x * dx + y * dy) / length;
+  const offset = (x * dy - y * dx) / length;
+  const halfSquared = radius * radius - offset * offset;
+  if (halfSquared <= 0) return null;
+  const half = Math.sqrt(halfSquared);
+  const entry = Math.max(0, (along - half) / length);
+  const exit = Math.min(1, (along + half) / length);
+  return exit > entry ? { entry, exit } : null;
 }
 
 /**
@@ -114,6 +115,8 @@ export function hullWearPerDay(
   opts: {
     hostileClimateUnshielded?: boolean;
     hazardZoneUnshielded?: boolean;
+    /** Count distinct radio zones even when their discs overlap. */
+    hazardZonesUnshielded?: number;
     harvestDamagePerDay?: number;
     /** W5 : nombre de CHAMPS stellaires non blindés où la coque baigne. */
     starFieldsUnshielded?: number;
@@ -125,9 +128,8 @@ export function hullWearPerDay(
   const radMult = opts.radiativeWearMult ?? 1;
   let wear = 0;
   if (opts.hostileClimateUnshielded) wear += HULL_WEAR_FRACTION_PER_DAY * maxHp;
-  if (opts.hazardZoneUnshielded) {
-    wear += HULL_WEAR_FRACTION_PER_DAY * maxHp * radMult;
-  }
+  const zones = opts.hazardZonesUnshielded ?? (opts.hazardZoneUnshielded ? 1 : 0);
+  wear += Math.max(0, zones) * HULL_WEAR_FRACTION_PER_DAY * maxHp * radMult;
   wear +=
     Math.max(0, opts.starFieldsUnshielded ?? 0) *
     HULL_WEAR_FRACTION_PER_DAY *

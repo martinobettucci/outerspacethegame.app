@@ -54,6 +54,7 @@
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–3 | docs/DAT.md §14 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §1/§19 */
 /** @spec docs/BACKLOG.md#O3 | docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/EXCHANGE.md §1–§6 | docs/DIPLOMACY.md §1–§6 | docs/DAT.md §13 */
 
+/** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §8.8/10.4 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/MANUAL_PLAN.md §5 */
 import { exchangeEn } from './exchangeStrings';
 import { bourseCopy } from './bourseCopy';
 import { diplomacyEn } from './diplomacyStrings';
@@ -198,6 +199,14 @@ export const codexEn = {
 
   flight: {
     title: 'Flight & settlement',
+    hazards: 'Known hazards',
+    readCourse: 'In Review course, open Known hazards. Match a debris code to the chart and compare Expected loss with your hull. The estimate uses what you can see now. A field can change before you reach it. In flight it also counts wear from the course already flown. Choose Adjust course to try another destination without spending fuel.',
+    fields: (radius: number, percent: number, floor: number) =>
+      `Each unshielded stellar field costs ${percent}% of maximum hull per game day inside it. A flare or a black hole adds radio wear at the same rate within ${radius} pc. These costs add up and leave ${floor} HP. If you are already in the zone when a flare begins, wear starts immediately. Match the shield to the field. A gas field also calls for radio protection.`,
+    impacts: (cell: number, impact: number, stopped: number) =>
+      `Crossing a ${cell} pc debris cell costs ${impact} HP per tonne present at entry. At either end of a flight you pay only for time stopped there, at ${stopped} HP per tonne left in the field per game day. Fields thin out, and that wear fades with them. Kinetic plating softens the blow. Debris can destroy a ship. A working rig can add heat damage at the same time.`,
+    escorts: 'Exterior escorts use their own protection. Ships inside the carrier are sheltered. Personal craft can cross these hazards unharmed.',
+
     programmes: 'Flight programmes',
     programmeIntro:
       'In Fleet, choose a crewed hull and Command ship, then Flight programmes. A ship keeps one signed programme. Check the crew, tank and stores before departure. Review the steps without paying. Edit returns to the draft. Sign programme puts the order on watch, even while you are away.',

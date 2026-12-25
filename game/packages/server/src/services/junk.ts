@@ -20,6 +20,10 @@ import { assertShipUnlisted } from './exchange.js';
  * Collecte : UN scoop de 30 T par 24 h-jeu [TUNE-v1, discrétisation
  * annoncée du « 30 T/day »] dans la limite des conteneurs libres.
  */
+/** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §8.8/10.4 | docs/SCHEMA.md §101 | docs/MANUAL_PLAN.md §5 */
+import { bodyGrid } from '../sim/hazardGrid.js';
+import { preservePassages } from '../sim/legHazards.js';
+import { refreshCell } from '../sim/stoppedHazards.js';
 import { registerDebris } from './combatWatch.js';
 import {
   claimTimeMult,
@@ -45,7 +49,7 @@ import {
 import type pg from 'pg';
 import { CommandError } from './planets.js';
 import { rebaseShipDrain } from '../sim/shipDrain.js';
-import { enqueue } from '../sim/events.js';
+import { enqueue, lockTimeline } from '../sim/events.js';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Row = Record<string, any>;
@@ -94,6 +98,7 @@ export async function depositJunkAt(
     [cellX, cellY],
   );
   if (rows[0]) {
+    await preservePassages(client, rows[0], nowMs);
     const current = evalJunkAmount(
       Number(rows[0].amount_t),
       new Date(rows[0].as_of).getTime(),
@@ -124,6 +129,7 @@ export async function depositJunkAt(
     if(source)await observe(client,'piracy','wreck:'+debris.id,nowMs,{kind:'wreck',field:debris.id,...source,wait:await waitingCost(client,source.ship,nowMs)})
     await registerDebris(client, { id: debris.id, x: Number(debris.x), y: Number(debris.y) }, nowMs);
   }
+  await refreshCell(client, x, y, nowMs);
 }
 
 /**
@@ -147,6 +153,8 @@ export async function dumpCargo(
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
+    // The field also plans crossings and losses. Never race the worker.
+    await lockTimeline(client, 'order');
     const ship = await lockOwnedShip(client, playerId, shipId);
     if (!['hovering', 'idle', 'stranded'].includes(ship.status)) {
       throw new CommandError(
@@ -176,7 +184,7 @@ export async function dumpCargo(
     const { rows: starters } = await client.query(
       `SELECT 1 FROM bodies
        WHERE is_starter = true
-         AND x BETWEEN $1 AND $2 AND y BETWEEN $3 AND $4
+         AND ${bodyGrid} AND x BETWEEN $1 AND $2 AND y BETWEEN $3 AND $4
          AND sqrt(power(x - $5, 2) + power(y - $6, 2)) < $7
        LIMIT 1`,
       [
@@ -199,7 +207,7 @@ export async function dumpCargo(
     const { rows: sinks } = await client.query(
       `SELECT 1 FROM bodies
        WHERE body_type = 'black_hole'
-         AND x BETWEEN $1 AND $2 AND y BETWEEN $3 AND $4
+         AND ${bodyGrid} AND x BETWEEN $1 AND $2 AND y BETWEEN $3 AND $4
          AND sqrt(power(x - $5, 2) + power(y - $6, 2)) <= $7
        LIMIT 1`,
       [
@@ -246,6 +254,8 @@ export async function collectJunk(
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
+    // The field also plans crossings and losses. Never race the worker.
+    await lockTimeline(client, 'order');
     const ship = await lockOwnedShip(client, playerId, shipId);
     if (!ship.junk_collector) {
       throw new CommandError('not_available', notices.fitJunkCollectorShipFirst);
@@ -304,6 +314,7 @@ export async function collectJunk(
       [shipId, JSON.stringify(cargo), nowMs],
     );
     const left = available - scoop;
+    await preservePassages(client, field, nowMs);
     if (left <= JUNK_FIELD_EPSILON_T) {
       await client.query(`DELETE FROM junk_fields WHERE id = $1`, [field.id]);
     } else {
@@ -313,7 +324,7 @@ export async function collectJunk(
         [field.id, left, nowMs],
       );
     }
-    // Cellule allégée (voire dissipée) : l'usure de présence se rebase.
+    await refreshCell(client, Number(ship.x), Number(ship.y), nowMs);
     await rebaseShipDrain(client, { ...ship, cargo }, nowMs, 'tank');
     await client.query('COMMIT');
     return {
@@ -466,12 +477,15 @@ export async function visibleJunkFields(
   const { rows } = await pool.query(
     `
     ${sightScopes}
-    SELECT j.id, j.x, j.y, j.amount_t, j.as_of
-    FROM junk_fields j
-    WHERE EXISTS (
-      SELECT 1 FROM scopes s
-      WHERE (j.x - s.x)^2 + (j.y - s.y)^2 <= s.radius^2
-    )
+    SELECT DISTINCT j.id, j.x, j.y, j.amount_t, j.as_of
+    -- Preserve the parameterised cell lookup even for overlapping scopes.
+    FROM scopes s CROSS JOIN LATERAL (
+     SELECT id,x,y,amount_t,as_of FROM junk_fields j
+     WHERE j.cell_x BETWEEN floor((s.x-s.radius)/${JUNK_CELL_PC})::int AND floor((s.x+s.radius)/${JUNK_CELL_PC})::int
+     AND j.cell_y BETWEEN floor((s.y-s.radius)/${JUNK_CELL_PC})::int AND floor((s.y+s.radius)/${JUNK_CELL_PC})::int
+     AND (j.x - s.x)^2 + (j.y - s.y)^2 <= s.radius^2
+     OFFSET 0
+    ) j
     `,
     [
       playerId,
