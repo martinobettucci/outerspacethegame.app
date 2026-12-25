@@ -1714,6 +1714,11 @@ The first table of `docs/MISSIONS.md` gives the units and the state, and its
 « Bilan » the outcome. A mission present in the register without a process is
 shown as delivered, or as stopped when the register still says it is running.
 
+O6.61. For such a mission the tool, the way and the model come from the « Run »
+column, never from the mission name or its folder. When the end of `run.log`
+in the mission folder shows that a plan or free limit was reached, the page says
+so under « Arrêté ». No other line of this file is sent to the page.
+
 O6.60. The end of a transcript gives the state of a sub-agent. It has delivered
 after a closed answer, or after an accepted `SubagentHandback` or
 `StructuredOutput`, the two tools that return a report. It is stopped when the

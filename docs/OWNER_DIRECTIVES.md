@@ -258,3 +258,7 @@ with the owner.
 - **NVIDIA NIM excluded.** The owner first asked to validate this provider, then decided to exclude it after the trial, code search included. Specified: BACKLOG O6.59. In force.
 - **Dashboard: finished sub-agents.** Fix the defect that keeps a finished sub-agent among the running ones. Specified: BACKLOG O6.60. In force.
 - **A closed plan does not stop the work.** When Claude and Codex are closed, the main agent keeps DeepSeek and Gemini busy with bounded tasks. At 20:48 both were open and idle. Specified: CLAUDE_PROJECT.md « Lancement d'OpenCode CLI », DAT §14.75. In force.
+
+## 2026-12-26
+
+- **Dashboard: wrong tool, silent missions.** At 00:03 a finished Sonnet mission stood under Codex and several missions stood without activity. Each mission must stand under the tool that runs it, a stopped mission must say why, and work must resume when the plan reopens. Specified: DAT §14.87, BACKLOG O6.61. In progress.
