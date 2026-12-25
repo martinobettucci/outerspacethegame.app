@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-11 | docs/BOURSE.md §§3/11 | docs/BALANCE_LOG.md Round 34 | docs/MANUAL_PLAN.md §10.83 */
 /** @spec docs/BACKLOG.md#O3-7 | docs/BOURSE.md §§3/11 | docs/BALANCE_LOG.md Round 34 */
 /** @spec docs/BACKLOG.md#O3-4 | docs/BOURSE.md §§2–5/10/11 | docs/DAT.md §14.31 | docs/SCHEMA.md §087 | docs/BALANCE_LOG.md Round 26 | docs/MANUAL_PLAN.md §10.30 */
 /** @spec docs/BACKLOG.md#O3-2 | docs/BACKLOG.md#O6 | docs/BOURSE.md §§2–6/10 | docs/COMBAT.md §5 | docs/DESIGN_GUIDE.md §§3.2-v2/8/11/19 */
@@ -416,9 +417,9 @@ export function roundingExposure(price = 5000) {
 }
 
 /** O3.7: what a conquest still takes of one remote ore stock once the owner
- * opens sharePct of it. The owner signs the largest legal sale, or publishes a
- * carrier reward, which pledges goods without a bond. A resting order returns
- * to stock before the draw. A traded or offered tonne has left the stock. */
+ * opens sharePct of it. The owner signs the largest legal sale, or has a
+ * carrier reward accepted, which pledges goods without a bond. A resting order
+ * and a reward nobody accepted (O3.11) return to stock before the draw. */
 export function shareStudy(sharePct: number, stockMt = 100_000) {
   const world = { freeMt: { ore: stockMt }, lockedMt: 0, sharePct, climate: 'temperate' as const,
     population: { children: 64, actives: 191, seniors: 95 } };
@@ -432,7 +433,7 @@ export function shareStudy(sharePct: number, stockMt = 100_000) {
   const locked = q ? q + lockBond(q) : 0;
   const taken = (mt: number) => mt * COMBAT.plunderFraction;
   return { sharePct, stockMt, soldMt: q, lockedMt: locked, restingPlunder: taken(stockMt),
-    tradedPlunder: taken(stockMt - locked), rewardMt: room, offeredPlunder: taken(stockMt - room) };
+    tradedPlunder: taken(stockMt - locked), rewardMt: room, acceptedPlunder: taken(stockMt - room) };
 }
 
 export function bourseRound(samples = 4096) {

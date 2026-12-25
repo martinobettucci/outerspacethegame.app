@@ -14,7 +14,7 @@ import { recoverForwards } from './forwards.js';
 import { suspendOptions } from './optionLedger.js';
 import { readLedger, saveAssets, tripById } from './ledger.js';
 import {
-  asResource, cancelRow, cancelRows, claim, lockScope, merchant, refundReward, releaseParcel, transaction, visibleWorld,
+  asResource, cancelRow, cancelRows, claim, clearOffer, lockScope, merchant, refundReward, releaseParcel, transaction, visibleWorld,
 } from './storage.js';
 
 type Client = pg.PoolClient;
@@ -27,6 +27,21 @@ async function suspend(c: Client, body: string, now: number, changingOwner = fal
   );
   await cancelRows(c, rows, now, lost);
   await suspendOptions(c, body, now, changingOwner, lost);
+}
+
+/** @spec docs/BACKLOG.md#O3-11 | docs/BOURSE.md §§3/11 | docs/BALANCE_LOG.md Round 34 */
+/** A reward no pilot has accepted is still an offer: like a resting order,
+ * it returns to the stock before the world changes hands. */
+async function withdrawOpenRewards(c: Client, body: string, now: number) {
+  const { rows } = await c.query(
+    `SELECT t.* FROM bourse_trips t LEFT JOIN bourse_parcels p ON p.trip_id=t.id
+     WHERE t.reward_body_id=$1 AND p.trip_id IS NULL AND (t.carrier_id IS NULL OR t.load_until<=$2)
+     ORDER BY t.id FOR UPDATE OF t`, [body, new Date(now)],
+  );
+  for (const t of rows) {
+    await refundReward(c, t, now);
+    await clearOffer(c, t.id);
+  }
 }
 
 export function setPlace(pool: pg.Pool, player: string, body: string, open: boolean) {
@@ -151,5 +166,8 @@ export async function retireBourseWorld(c: Client, body: string, now: number, an
   if (ashes && !blast) await burnNovaFreight(c, ashes, [], now);
   await suspend(c, body, now, true, ashes);
   if (ashes) await recover(c, body, now, ashes);
-  else await settleClocks(c, body, now);
+  else {
+    await withdrawOpenRewards(c, body, now);
+    await settleClocks(c, body, now);
+  }
 }

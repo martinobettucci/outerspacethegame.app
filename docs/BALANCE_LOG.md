@@ -1778,9 +1778,9 @@ A starting world holds 22 to 24 T of oxygen and 35 to 39 T of water and food. Th
 O3.7. `shareStudy` in `game/packages/shared/src/balance/bourseRound.ts` uses the
 shared cover rules on one world holding 100 T of ore. A conquest takes 25 % of
 what is left in stock. The owner signs the largest legal remote sale, bond
-included, or offers the largest legal carrier reward.
+included, or has a pilot accept the largest legal carrier reward.
 
-| Share | Sold (T) | Locked (T) | Taken while the order rests (T) | Taken once traded (T) | Taken with a reward offered (T) |
+| Share | Sold (T) | Locked (T) | Taken while the order rests (T) | Taken once traded (T) | Taken with a reward accepted (T) |
 | ---: | ---: | ---: | ---: | ---: | ---: |
 | 0 % | 0 | 0 | 25 | 25 | 25 |
 | 25 % | 22.727 | 25 | 25 | 18.75 | 18.75 |
@@ -1792,13 +1792,11 @@ A resting order protects nothing at any share. A trade protects its cover, but
 the goods must still reach the buyer within ten game days, with the bond, the
 containers and the convoy at risk. Water, food and oxygen keep the vital reserve.
 
-A carrier reward is cheaper: it needs one executed trade of 0.1 T, then locks
-goods with no bond and no deadline until a pilot accepts or the owner withdraws
-it. A conquest does not return it first. Withdrawn afterwards, it goes back to
-the former owner as a claim (proven on the server). At 100 % a whole stock can
-be sheltered this way. The rule of the
-owner is applied as decided. O3.11 returns an unaccepted reward to the stock
-before the plunder.
+A carrier reward needs one executed trade of 0.1 T, then locks goods with no
+bond. Once a pilot has accepted it, a conquest does not take it. As long as
+nobody has, it returns to the stock before the plunder, like a resting order
+(O3.11). An accomplice can still accept it, for 24 game hours at a time,
+the loading window, with a crewed ship that has visited both ends.
 
 Not measured: how often players would arrange such trades, occupation time
 against trade time, and worlds with mixed stocks.

@@ -2,6 +2,8 @@
 
 ## [Non publié]
 
+- **O3.11 · Une prime sans pilote ne protège plus un stock.** Quand un monde change de mains, une prime de transport que personne n’a acceptée revient au stock avant le pillage, comme un ordre en attente. L’envoi reste dû. Une prime acceptée par un pilote reste hors d’atteinte.
+
 - Un Crusader part désormais avec toute son orbite : vos vaisseaux à l’arrêt ou en survol à 1 pc au plus rejoignent l’escorte au départ. La vérification du départ, à la barre comme au commandement des flottes, nomme ceux qui suivent et ceux qui restent, avec leur carburant et le motif, et un bouton « Laisser ici » en retient un pour ce départ.
 
 - **O3.7 · La part exposée à la Bourse est libre.** Pour chaque monde et chaque ressource, la part du stock ouverte aux envois vers d’autres places se règle de 0 à 100 %. Elle reste à 50 % tant que vous n’en choisissez pas une autre, et la réserve vitale ne change pas. Avant de signer, l’écran indique la quantité qui peut se trouver hors d’atteinte d’un conquérant et ce qu’il prend sur le reste. Les ordres en cours ne bougent pas. Migration 115.

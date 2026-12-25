@@ -9833,3 +9833,9 @@ Points tranchés :
 - **Tous les départs du Crusader** suivent la même règle : cap direct, départ de flotte, programme de vol, retour de survie. Les départs sans capitaine devant l’écran emmènent toutes les coques admissibles. La traversée d’un portail et le changement de cap en vol n’ajoutent personne.
 - **Après l’arrivée**, les coques emmenées restent en escorte, comme après un ordre.
 - **Départ de flotte.** La liste des coques qui suivent fait partie de l’accord signé : si elle change, il faut revoir le départ.
+
+### 2026-12-25 · O3.11 · Une prime sans pilote n’est pas un abri
+
+- Précédent suivi : l’ordre en attente et le droit non vendu, rendus au stock avant tout changement de propriétaire. Une vente de monde suit la même règle.
+- La prime acceptée garde sa couverture, sinon un pilote déjà engagé ne serait plus payé. Un complice peut donc encore l’accepter, 24 heures de jeu à la fois, avec un vaisseau et un équipage passés aux deux bouts. Limite consignée dans BALANCE_LOG Round 34.
+- Pas d’avis séparé : l’annulation des ordres en attente n’en envoie pas.

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O3-11 | docs/BOURSE.md §§3/11 | docs/BALANCE_LOG.md Round 34 | docs/MANUAL_PLAN.md §10.83 */
 /** @verifies docs/BACKLOG.md#O3-7 | docs/BOURSE.md §§3/11 | docs/BALANCE_LOG.md Round 34 */
 /** @verifies docs/BACKLOG.md#O3-4 | docs/BOURSE.md §§2–5/10/11 | docs/DAT.md §14.31 | docs/SCHEMA.md §087 | docs/BALANCE_LOG.md Round 26 | docs/MANUAL_PLAN.md §10.30 */
 /** @verifies docs/BACKLOG.md#O3-2 | docs/BACKLOG.md#O6 | docs/BOURSE.md §§2–6/10 | docs/COMBAT.md §5 | docs/DESIGN_GUIDE.md §§3.2-v2/8/11/19 */
@@ -122,7 +123,7 @@ describe('Integrated spot values, in milli-tonnes', () => {
     expect(rows.map(r => r.lockedMt)).toEqual([0, 25_000, 50_000, 75_000, 100_000]);
     expect(rows.map(r => r.restingPlunder)).toEqual([25_000, 25_000, 25_000, 25_000, 25_000]);
     expect(rows.map(r => r.tradedPlunder)).toEqual([25_000, 18_750, 12_500, 6_250, 0]);
-    expect(rows.map(r => r.offeredPlunder)).toEqual([25_000, 18_750, 12_500, 6_250, 0]);
+    expect(rows.map(r => r.acceptedPlunder)).toEqual([25_000, 18_750, 12_500, 6_250, 0]);
     expect(rows.map(r => r.soldMt)).toEqual([0, 22_727, 45_454, 68_181, 90_909]);
     expect(() => shareStudy(101)).toThrow('invalid_share');
   });

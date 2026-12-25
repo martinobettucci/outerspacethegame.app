@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-11 | docs/BOURSE.md §§3/11 | docs/BALANCE_LOG.md Round 34 | docs/MANUAL_PLAN.md §10.83 */
 /** @spec docs/BACKLOG.md#O3-7 | docs/BOURSE.md §§3/11 | docs/BALANCE_LOG.md Round 34 | docs/MANUAL_PLAN.md §10.83 */
 /** @spec docs/BACKLOG.md#O1-55 | docs/BOURSE.md §9 | docs/BROADCAST.md §§7.2/7.4 | docs/DESIGN_SYSTEM_APP.md §14.21 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3-2e | docs/BOURSE.md §§1–13 | docs/SCHEMA.md §088 | docs/DAT.md §14.32 | docs/DESIGN_SYSTEM_APP.md §14.53 | docs/MANUAL_PLAN.md §10.31 */
@@ -32,7 +33,7 @@ const en = {
   giveTitle: 'Title here', depot: 'Depot', selectDepot: 'Choose a depot', noDepot: 'No depot or title for this resource.',
   available: 'Free', stock: 'Stock', share: 'Share cap', shareEdit: 'Set share', shareSame: 'Select a different cap.',
   shareReach: 'Out of a conqueror’s reach, at most',
-  shareRaid: 'A conqueror takes {plunder} % of the stock left on the world. Nothing is taken from what a concluded trade, an offered reward or a sold right holds. Open orders return to stock first.',
+  shareRaid: 'A conqueror takes {plunder} % of the stock left on the world. Nothing is taken from what a concluded trade, an accepted carrier reward or a sold right holds. Open orders and rewards no pilot has accepted return to stock first.',
   shareVital: 'Water, food and oxygen keep the residents’ vital reserve.',
   noDepots: 'No owned depots. You can still use a title at its place.',
   orderSize: 'Enter a base quantity in tonnes', exact: 'Use up to three decimal places.',
@@ -115,7 +116,7 @@ const fr: typeof en = {
   giveTitle: 'Titre sur place', depot: 'Dépôt', selectDepot: 'Choisir le dépôt', noDepot: 'Aucun dépôt ni titre pour cette ressource.',
   available: 'Libre', stock: 'Stock', share: 'Part maximale', shareEdit: 'Régler la part', shareSame: 'Choisissez une autre limite.',
   shareReach: 'Hors d’atteinte d’un conquérant, au plus',
-  shareRaid: 'Le conquérant prend {plunder} % du stock resté sur le monde. Il ne prend rien de ce que bloquent un échange conclu, une prime proposée ou un droit vendu. Les ordres en attente reviennent d’abord au stock.',
+  shareRaid: 'Le conquérant prend {plunder} % du stock resté sur le monde. Il ne prend rien de ce que bloquent un échange conclu, une prime acceptée par un pilote ou un droit vendu. Les ordres en attente et les primes que personne n’a acceptées reviennent d’abord au stock.',
   shareVital: 'L’eau, la nourriture et l’oxygène gardent la réserve vitale des habitants.',
   noDepots: 'Aucun dépôt en propre. Un titre reste utilisable sur sa place.',
   orderSize: 'Saisissez la quantité de base en tonnes', exact: 'Trois décimales au maximum.',

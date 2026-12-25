@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O3-11 | docs/BOURSE.md §§3/11 | docs/BALANCE_LOG.md Round 34 | docs/MANUAL_PLAN.md §10.83 */
 /** @verifies docs/BACKLOG.md#O3-7 | docs/BOURSE.md §§3/11 | docs/SCHEMA.md §087 | docs/BALANCE_LOG.md Round 34 | docs/MANUAL_PLAN.md §10.83 */
 /** @verifies docs/BACKLOG.md#O3-4 | docs/BOURSE.md §§2–5/10/11 | docs/DAT.md §14.31 | docs/SCHEMA.md §087 | docs/BALANCE_LOG.md Round 26 | docs/MANUAL_PLAN.md §10.30 */
 /** @verifies docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8,10 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
@@ -164,7 +165,7 @@ describe('Titles and physical settlement', () => {
     expect((await s.shipment(visitor)).mT).toBe(10_000);
   });
 
-  it('keeps an offered carrier reward out of a conquest and returns it to its owner as a claim', async () => {
+  it('returns a reward nobody accepted to the stock before a conquest', async () => {
     const { visitor, owner } = s;
     const depot = visitor.home;
     await s.post(visitor, 'share', { bodyId: depot, resource: 'ore', pct: 100 });
@@ -173,7 +174,26 @@ describe('Titles and physical settlement', () => {
     await s.post(visitor, 'offer', { tripId: trip.id, reward: { resource: 'ore', mT: 18_000, depotBodyId: depot } });
     expect(await s.tons(depot)).toBeCloseTo(0.9);
     await fall(depot, 'Mine');
+    expect(await s.tons(depot)).toBeCloseTo(18.9 * COMBAT.plunderFraction);
+    expect(await s.claims(visitor, depot, 'ore', 'plunder')).toBeCloseTo(18.9 * (1 - COMBAT.plunderFraction));
+    // The shipment itself stays due, without its offer.
+    expect(await s.shipment(visitor)).toMatchObject({ status: 'ready', reward: null, mT: trip.mT });
+    await s.post(visitor, 'unoffer', { tripId: trip.id }, 409);
+  });
+
+  it('keeps the reward a pilot has accepted out of a conquest', async () => {
+    const { visitor, owner, pilot, place } = s;
+    const depot = visitor.home;
+    await s.post(visitor, 'share', { bodyId: depot, resource: 'ore', pct: 100 });
+    await s.cross(visitor, owner);
+    const trip = await s.shipment(visitor);
+    await s.post(visitor, 'offer', { tripId: trip.id, reward: { resource: 'ore', mT: 18_000, depotBodyId: depot } });
+    await s.stop(pilot, place, true);
+    await s.stop(pilot, depot);
+    await s.post(pilot, 'accept', { tripId: trip.id, shipId: pilot.ship });
+    await fall(depot, 'Mine');
     expect(await s.tons(depot)).toBeCloseTo(0.9 * COMBAT.plunderFraction);
+    expect(await s.shipment(visitor)).toMatchObject({ status: 'accepted', reward: { resource: 'ore', mT: 18_000 } });
     await s.post(visitor, 'unoffer', { tripId: trip.id });
     expect(await s.claims(visitor, depot, 'ore', 'bourse_refund')).toBeCloseTo(18);
   });

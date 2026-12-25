@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-11 | docs/BOURSE.md §§3/11 | docs/BALANCE_LOG.md Round 34 | docs/MANUAL_PLAN.md §10.83 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
 import { notices } from '../messages/catalogue.js';
@@ -16,7 +17,7 @@ import { enqueue } from '../sim/events.js';
 import { settleClocks } from './deadlines.js';
 import { readLedger, saveAssets, scheduleDelivery, tripById } from './ledger.js';
 import {
-  asResource, claim, deadline, lockScope, refund, refundReward, releaseParcel, stockAt, titleCover, tonnes,
+  asResource, claim, clearOffer, deadline, lockScope, refund, refundReward, releaseParcel, stockAt, titleCover, tonnes,
   transaction, visibleWorld,
 } from './storage.js';
 
@@ -123,10 +124,7 @@ export function withdrawOffer(pool: pg.Pool, player: string, id: string) {
     const { t, now } = await tripFor(c, player, id, 'manage');
     if (!t.reward_mt) unavailable(notices.tripNoCarrierOffer);
     await refundReward(c, t, now);
-    await c.query(
-      `UPDATE bourse_trips SET reward_body_id=NULL,reward_resource=NULL,reward_mt=NULL,
-          carrier_id=NULL,reserved_ship_id=NULL,load_until=NULL WHERE id=$1`, [id],
-    );
+    await clearOffer(c, id);
     return { ok: true };
   });
 }

@@ -186,8 +186,9 @@ itself, or against an existing title, needs no shipping allowance. This does not
 exempt physical stores at the place from the vital minimum. A depot may choose
 any allowance from zero to the whole stock. State which rule applies before
 asking for a signature, and say what a conquest can no longer take: goods locked
-for a concluded trade, an offered carrier reward and the cover of a sold right
-are out of the plunder, while a resting order returns to stock before it. The
+for a concluded trade, a carrier reward that a pilot has accepted and
+the cover of a sold right are out of the plunder. A resting order and a reward
+nobody has accepted return to stock before it, and the shipment stays due. The
 share only restricts new commitments: every existing order and shipment keeps its
 promised price, original quantity, deadline and cover. The date on an existing
 trip never moves. The ten-day period begins when the new obligation arises.
