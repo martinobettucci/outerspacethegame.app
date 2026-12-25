@@ -425,8 +425,8 @@ commands. No power to erase a crew or write a ship position is needed.
 
 On 23 December the owner asked which supplies humans, Forged and Vess
 should consume aboard ship, both for immersion and for strategy. The
-setting in GAME_BIBLE §3 says the Forged never eat. The present rules
-(GAME_BOOK §12, DESIGN_GUIDE §4.2) make people cosmetic. This experiment
+setting in GAME_BIBLE §3 says the Forged never eat. At the time, the rules
+(GAME_BOOK §12, DESIGN_GUIDE §4.2) made people cosmetic. This experiment
 measures a proposal. It leaves access to every role, rarity, policy,
 career and hull intact. No change to a live crew, public rule, settlement
 or save follows from running the experiment.
@@ -459,8 +459,10 @@ cost in goods and any stranded start. Compare equal reserve mass and
 equal days of provisions separately. Do not equate different tonnes to
 economic parity. In the proposed bridge, report the first lost function
 and the next habitable port before boarding or signing an itinerary.
-Keep current behavior until a canon change is decided. Record evidence
-in BALANCE_LOG round 17 and keep this calculation off all serving paths.
+The owner decided the canon change on 25 December: needs follow the
+people, aboard as on a world. BACKLOG O2.38 and O2.39 put it into the
+game. Current behavior stays until they ship. Record evidence in
+BALANCE_LOG round 17 and keep this calculation off all serving paths.
 
 ### O6.19 Mixed colonies · proposed balance study
 

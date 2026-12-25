@@ -9265,12 +9265,14 @@ Décision : la Bourse devient un poste de la passerelle, sous le Marché, avec l
 - Corrigé en revue. Un vaisseau de guerre amorcé déjà à portée d'un combat affichait « Tour NaN » dans le contrôle du départ. Un engagement sur place n'a pas de trajet à allonger.
 - Observé sans correction. Relancer une charge pendant une accélération remplace celle-ci. Les noms d’équipement et l’heure de fin des procédés restent en anglais sur la fiche du vaisseau en français.
 
-### 2026-12-25 · O2.38 · Un équipage forgé ne mange pas
+### 2026-12-25 · O2.38, O2.39 · Les vivres suivent le peuple, à bord comme sur un monde
 
-- Constat du responsable. Dans le compte de démonstration, le cargo a un pilote forgé et la vue galaxie montre des réserves de survie d’humain.
-- Observé. Aucun calcul ni écran ne lit le peuple d’un membre d’équipage. La Bible dit qu’un Forgé ne mange pas. Le livre de règles et le guide disent le peuple purement cosmétique.
-- Point tranché. Le retour du responsable et la Bible l’emportent, sur ce seul point. Afficher « sans ration » en continuant à consommer des vivres aurait montré une règle fausse. Garder la règle cosmétique aurait laissé le constat sans réponse.
-- Conséquence à mesurer. Un équipage entièrement forgé n’a plus de limite de vivres. Le carburant et l’usure bornent toujours le trajet. Un tour d’équilibrage accompagne l’unité, inscrite en bas de la pile.
+- Problème. Le cargo de démonstration a un pilote forgé et son panneau affiche les vivres d’un humain.
+- Erreur corrigée. La première inscription disait qu’un équipage forgé n’a besoin de rien. Elle ignorait les études O6.18 et O6.19 du 23 décembre. Un Forgé ne mange pas, mais il consomme de l’eau de refroidissement et des cellules.
+- Décision du responsable. Un équipage consomme par peuple la même chose que quand il fait partie de la population.
+- Observé. Les deux études sont mesurées hors ligne. Aucune de leurs règles n’est dans le jeu : un monde compte ses habitants sans leur peuple, un équipage est toujours compté comme humain.
+- Conséquence. O2.38 sert la table par peuple à bord. O2.39 sert les populations mixtes par planète avec la même table. Le livre de règles et le guide ne disent plus le peuple purement cosmétique. Rôles, rareté, politique et prix restent ouverts à tous.
+- Tranché. Les mondes existants deviennent humains, car ils mangent déjà des rations humaines. Les vaisseaux déjà armés reçoivent la dotation de départ adaptée, pour que personne ne soit bloqué par le changement.
 
 ### 2026-12-25 · O1.67 · Des débris spatiaux variés, en orbite comme dans le vide
 

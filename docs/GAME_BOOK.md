@@ -401,8 +401,11 @@ spec → simulated balance → code.)*
   carry **different stat boosts, rolled at loot time** — every character is
   unique; opening pods is a gamble on quality, not just on role.
 - **Characters can be human, robot, or humanoid alien**, and are **he / she /
-  androgynous**. **People is purely cosmetic: any people can hold any role —
-  including governor.** No race gates any capability, rarity or politics.
+  androgynous**. **Any people can hold any role — including governor.** No
+  race gates any capability, rarity or politics.
+- **People decides supplies.** A person has the same needs aboard a ship as in
+  the population of a world: human rations, coolant and fuel cells for the
+  Forged, cultured food for the Vess (DESIGN_GUIDE §4.2).
 - **A character's role is flexible** — a **pilot** can serve either as **ship
   crew** or as a **governor**. (Roles determine which hosts an NPC can bind to.)
 - **Civil pilots** specifically:

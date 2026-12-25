@@ -712,8 +712,19 @@ Roles: **pilot**, **engineer**, **merchant**, **diplomat**, **soldier**,
 **scientist** — bonuses per §11.4; governor-grade = rarity Rare+, role maps to
 archetype (pilot→Civic, soldier→Militarist, merchant→Mercantile,
 scientist→Scientific, engineer→Industrialist, diplomat→Diplomatic) [TUNE].
-**People (human / Forged / Vess) is cosmetic and orthogonal to role: any
-people can hold any role, any rarity, and govern** (canon, GAMEBOOK §12).
+**People (human / Forged / Vess) is orthogonal to role: any people can hold
+any role, any rarity, and govern** (canon, GAMEBOOK §12). People decides
+supplies, with the same needs aboard and on a world. Tonnes per person and per
+game day [TUNE], studied in BALANCE_LOG round 17, to serve with BACKLOG O2.38
+and O2.39 (the game still serves human rations to everyone):
+
+| People | Water | Oxygen | Food | Other |
+|---|---:|---:|---|---|
+| Human | 0.010 | 0.0006 | 0.010, any | — |
+| Forged | 0.003 coolant | — | — | 0.0025 fuel cells |
+| Vess | 0.008 | 0.0003 | 0.008 cultured | — |
+| Vess, emergency | 0.008 | 0.0003 | 0.010 ordinary | 0.001 silicon |
+
 Civil pilots: settler-risk −2%/level (crew) or landing-wear waiver (governor).
 
 ---
