@@ -9389,3 +9389,10 @@ Décision : la Bourse devient un poste de la passerelle, sous le Marché, avec l
 - Relecture : l’absence de signal chez un simple membre était vérifiée avant l’arrivée du signal chez le chef de faction. Elle l’est maintenant après. La réponse à l’appelant est aussi contrôlée : elle ne nomme pas le chef de la faction.
 - Relecture : les quatre parcours sont joués aux deux tailles d’écran, avec une lecture en français, et attendent jusqu’à vingt secondes sur une machine chargée.
 - Cinq écarts hors de l’unité rejoignent le registre. Les libellés restés en anglais rejoignent O1.52.
+
+### 2026-12-25 · O6.52 · Qwen 3.6 dans OpenCode
+
+- Le responsable ajoute un troisième modèle, sur son serveur privé, pour les tâches très simples.
+- Trois essais réels dans le confinement. Classe CSS renommée et dépendances trouvées : justes, 93 s pour les deux. Résumé de `docs/AUTOMATION.md` : 80 s, fidèle sauf un point, une contrainte du mode worker présentée comme permanente. D’où la règle de vérifier un résumé dans sa source.
+- Tranché : `qwen3.6:35b` et non `qwen3.8:27b`, qui manque de mémoire sur le serveur avec un contexte de 114688.
+- Tranché : l’adresse et la clé restent dans les réglages du compte. Écarté : un fichier du dépôt, même ignoré par Git.

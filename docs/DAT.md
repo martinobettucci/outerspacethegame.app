@@ -1572,11 +1572,17 @@ in a bubblewrap sandbox. The mission folder must be under `.tmp/claude/` and is 
 only writable part of the repository. Documents, scripts, tests, tools and the
 game are mounted read-only from the list of files that Git tracks, with `.git`.
 Untracked files, `assets`, the settings of the agents, the other missions and the rest of the
-user's account are not mounted. The environment is not passed on. Only the two
+user's account are not mounted. The environment is not passed on. Only the three
 models named in CLAUDE_PROJECT.md are accepted.
 
 Limits: OpenCode's own state and credentials are mounted, because it needs them to
 reach a model. The network stays open for the same reason, local ports included.
 Inside the sandbox OpenCode acts without asking. Requires `bwrap` and Node.
+
+O6.52. `lelabs/qwen3.6:35b` runs on a private Ollama server of the owner. It is
+declared as an OpenAI-compatible provider named `lelabs` in
+`~/.config/opencode/opencode.json`, with a context of 114688 tokens. The key is in
+`~/.config/opencode/lelabs.key`, readable by the user only. Neither the address nor
+the key is in the repository. On a new machine, both are set again by hand.
 Proof: `tests/opencode-sandbox/test-sandbox`, with a stand-in for OpenCode and no
 call to a model.

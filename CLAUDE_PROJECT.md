@@ -79,13 +79,19 @@ S'applique à l'agent principal, que ce soit Claude Code ou Codex.
   En session de fond, remplacer `-p` par `--bg` et ajouter
   `"worktree":{"bgIsolation":"none"}` aux réglages.
 - **Lancement d'OpenCode CLI** (exigence du responsable, 25 décembre 2026),
-  deux aides d'appoint :
+  trois aides d'appoint :
   - DeepSeek Flash v4.1, gratuit et limité : tâches de difficulté moyenne,
     logique et corrections de défauts. Jamais de conception ni de 3D.
     modèle `opencode/deepseek-v4.1-flash-free`.
   - Sonnet 5.6, effort `medium`, petit crédit mensuel payant : tâches simples,
     relire, vérifier, lire un écran.
     modèle `anthropic/claude-sonnet-5-6#medium`.
+  - Qwen 3.6, serveur privé du responsable : tâches très simples, sans jugement
+    à porter. Changer une classe CSS ou un libellé, relire un document et le
+    résumer, trouver une dépendance de code. Une tâche, un ou deux fichiers
+    nommés dans la mission. Au-delà, prendre un autre modèle. Un résumé peut
+    perdre une condition : vérifier dans la source avant de s'y appuyer.
+    modèle `lelabs/qwen3.6:35b`.
   - Lancement, uniquement confiné au dépôt local :
     `scripts/opencode-sandbox .tmp/claude/<mission>-u <modèle> "<mission>"`.
     Le dépôt suivi par Git est lisible, seul le dossier de la mission est
