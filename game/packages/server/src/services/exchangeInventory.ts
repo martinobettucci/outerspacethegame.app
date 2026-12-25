@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
 import { guards } from '../messages/guards.js';
@@ -11,13 +12,15 @@ import { display,stored } from '../observatory/clocks.js';
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1–§5 | docs/DESIGN_GUIDE.md §4.1, §6, §11.3–§12 */
 import {
   ALL_TECH_KEYS, AUCTION_RELIST_HOURS, BUILDINGS, FREE_GROUND_BUFFER, GEAR, HULLS,
-  RARITY_TIER_INDEX, ROLE_TO_ARCHETYPE, WAREHOUSE_L1_CAPACITY, WAREHOUSE_LEVEL_MULT,
+  RARITY_TIER_INDEX, ROLE_TO_ARCHETYPE, roomCapacity,
   censusValue, effectiveMask, exchangeDeadline, listingBond, podPrices, totalFuelUnits, unitBuildCost,
   type Archetype, type BuildingKey, type CostBundle, type ExchangeAsset, type ExchangeAssetKind,
   type ExchangeLot, type HullCategory, type HullSize, type NpcRole, type ResourceBundle,
   type UnitKey, type VehicleSize,
 } from '@atg/shared';
 import type pg from 'pg';
+import { activeRooms } from './storageRooms.js';
+import { groundItemSpace } from './itemStorage.js';
 import { config } from '../config.js';
 import { assertOffSiege, assertWorldTransferable, titleGuard, worldTitle } from './combatRules.js';
 import {
@@ -59,14 +62,8 @@ export async function canLaunchPurchase(c: Reader, id: string, playerId: string,
 }
 
 export async function activeWarehouses(c: Reader, bodyId: string) {
-  const { rows } = await c.query(
-    `SELECT id,level,tile_index,COALESCE(config->>'visibility'='public',false) AS public
-     FROM buildings WHERE body_id=$1 AND key='warehouse' AND status='active'
-     ORDER BY tile_index,id`, [bodyId],
-  );
-  return rows.map((r) => ({
-    id: String(r.id), level: Number(r.level), public: Boolean(r.public),
-    tileIndex: Number(r.tile_index), name: `Warehouse ${Number(r.tile_index) + 1} · L${r.level}`,
+  return (await activeRooms(c, bodyId)).map(({ id, level, tile, public: open }) => ({
+    id, level, public: open, tileIndex: tile, name: `Warehouse ${tile + 1} · L${level}`,
   }));
 }
 
@@ -147,9 +144,7 @@ export async function warehouseAssets(
 async function ensureRoom(
   c: pg.PoolClient, bodyId: string, warehouseId: string | null, level: number, size: VehicleSize | 'items',
 ) {
-  const cap = warehouseId
-    ? WAREHOUSE_L1_CAPACITY[size] * (WAREHOUSE_LEVEL_MULT[level - 1] ?? 0)
-    : FREE_GROUND_BUFFER[size];
+  const cap = warehouseId ? roomCapacity(size, level) : FREE_GROUND_BUFFER[size];
   const { rows: [used] } = size === 'items'
     ? await c.query(
       `SELECT ((SELECT count(*) FROM planet_items WHERE body_id=$1
@@ -183,6 +178,9 @@ export function assignDisplay(
     const asset = assets.find((a) => a.id === input.assetId && a.kind === input.kind);
     if (!asset) missing(notices.objectNoLongerReserve);
     if (asset.warehouseId === input.warehouseId) unavailable(notices.objectAlready);
+    if (asset.kind === 'item' && asset.public && !dest?.public && !(await groundItemSpace(c, world.id)).available) {
+      unavailable(notices.privateItemReserveFull);
+    }
     await ensureRoom(c, world.id, input.warehouseId, dest?.level ?? 0, asset.size ?? 'items');
     const table = input.kind === 'item' ? 'planet_items' : input.kind === 'unit' ? 'ground_units' : 'ships';
     await c.query(`UPDATE ${table} SET warehouse_id=$2 WHERE id=$1`, [input.assetId, input.warehouseId]);

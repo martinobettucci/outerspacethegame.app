@@ -72,11 +72,6 @@ export const details = {
       `This spaceport has no dock large enough for a size ${size} hull. Try another port.`,
       `Aucun quai de ce spatioport ne peut accueillir une coque de taille ${size}. Essayez un autre port.`,
     ),
-  reserveSizeFull: (size: Argument, stored: Argument, capacity: Argument) =>
-    pair(
-      `Size ${size} vehicle storage is full (${stored}/${capacity}).`,
-      `Réserve pleine pour les véhicules de taille ${size} (${decimal(stored)}/${decimal(capacity)}).`,
-    ),
   reopensAt: (opensAt: Argument) =>
     pair(`Relisting opens at ${opensAt}.`, `Remise en vente possible à partir de ${moment(opensAt)}.`),
   tradeSpace: (occupied: Argument, capacity: Argument) =>
@@ -99,11 +94,6 @@ export const details = {
       `Fabrication requires an active ${facility}${level}.`,
       `La fabrication exige une installation active · ${label(facility)}${equipmentLevel(level)}.`,
     ),
-  warehouseFull: (used: Argument, capacity: Argument) =>
-    pair(
-      `Item storage full (${used}/${capacity}). Build or upgrade a warehouse.`,
-      `Stockage d’articles plein (${decimal(used)}/${decimal(capacity)}). Construisez ou améliorez un entrepôt.`,
-    ),
   mobileWarehouseFull: (used: Argument, capacity: Argument) =>
     pair(
       `Onboard item storage is full (${used}/${capacity}). Free a slot first.`,
@@ -125,11 +115,6 @@ export const details = {
     pair(
       `No free containers (${used}/${capacity} in use). Each item needs one.`,
       `Aucun conteneur libre (${decimal(used)}/${decimal(capacity)} utilisés). Chaque article en exige un.`,
-    ),
-  itemLimit: (used: Argument, capacity: Argument) =>
-    pair(
-      `Item storage is full (${used}/${capacity}). Each active warehouse holds 50 items per level.`,
-      `Stockage d’articles plein (${decimal(used)}/${decimal(capacity)}). Chaque entrepôt actif accueille 50 articles par niveau.`,
     ),
   seatsOccupied: (occupied: Argument, capacity: Argument) =>
     pair(

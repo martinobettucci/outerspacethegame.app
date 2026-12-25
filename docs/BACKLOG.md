@@ -210,7 +210,7 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O2-28"></a>
 - [ ] O2.28 · Cargo grades and local gear orders in every host building. GEAR_CATALOG §4.1, DESIGN_GUIDE §8.2.
 <a id="O3-3"></a>
-- [ ] O3.3 · Automatic entries stay private, automatic purchases proven against a real pool. EXCHANGE §§2–3, DESIGN_GUIDE §3.5.
+- [~] O3.3 · Automatic entries stay private, automatic purchases proven against a real pool. EXCHANGE §§2–3, DESIGN_GUIDE §3.5, MANUAL_PLAN §10.61. One rule in `shared/privateStorage.ts` for items, vehicles and hulls. Database proof in `privateEntries.test.ts` and `hoverPool.test.ts`, technical proof in `privateEntries.spec.ts`, played proof in `commerce.play.ts`. The full browser campaign after integration is missing.
 <a id="O1-38"></a>
 - [~] O1.38 · Stock icons of the command deck at 32 px, proof of the selected telescope halo. DESIGN_SYSTEM_APP §§5.1, 14.9.
 

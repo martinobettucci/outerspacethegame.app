@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.6–§14.7 | docs/OVERHAUL.md §O6.7 | docs/MANUAL_PLAN.md §6 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.7 | docs/MASTER_PLAN.md §W7 | docs/COMBAT.md §6 | docs/DESIGN_GUIDE.md §5 */
@@ -6,6 +7,7 @@ import { colonyLabels } from '../i18n/colonyLabels';
 import { BUILDINGS, MACHINING_STEPS, type MachiningOrder, type ProductionTicket } from '@atg/shared';
 import type { PlanetDetail } from '../api';
 import { ResourceCost } from './InventoryVisuals';
+import { textFor } from '../i18n/language';
 import { OperationTimer } from './OperationTimer';
 
 export function enablesMachining(planet: Pick<PlanetDetail, 'buildings'>) {
@@ -81,6 +83,10 @@ export function ProductionRow({
   label: string;
   details?: boolean;
 }) {
+  const words = textFor(usePanelLanguage()).planet;
+  if (ticket.waitingForStorage) return <p className="ls-limiting-line" data-tone="warning">
+    {label} · {words.heldItem}. {words.itemWait}
+  </p>;
   return ticket.order ? (
     <ProgressLine order={ticket.order} label={label} details={details} />
   ) : (
@@ -89,7 +95,10 @@ export function ProductionRow({
 }
 
 export function TicketFooter({ ticket }: { ticket: ProductionTicket }) {
-  const legends = colonyLabels[usePanelLanguage()];
+  const lang = usePanelLanguage(), legends = colonyLabels[lang], words = textFor(lang).planet;
+  if (ticket.waitingForStorage) return <small className="ls-muted-copy" title={words.itemWait}>
+    {words.heldItem}
+  </small>;
   return ticket.order ? (
     <ProgressLine order={ticket.order} />
   ) : (

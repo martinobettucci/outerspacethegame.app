@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 import type { TextFields } from '../i18n/en';
@@ -34,7 +35,7 @@ export const combatFr = {
   loss: 'Une coque à zéro entraîne l’équipage dans sa perte. Les survivants gardent leurs dégâts. Les débris peuvent endommager un autre voyageur qui traverse la zone. Les vaisseaux personnels sont immunisés. Une sonde peut être détruite mais ne peut ni aborder ni être abordée. Pendant un ravitaillement, le carburant déjà transféré reste chez le destinataire. La destruction d’un vaisseau emporte le carburant encore à bord.',
   units: 'Production et déploiement',
   district:
-    'Dans Garnison, sélectionnez un monde puis ouvrez Production. Utilisez les ressources locales pour débloquer une carte d’unité. Sous un gouvernement militariste, un district militaire doté de personnel construit les modèles jusqu’à son propre niveau. Chaque district a sa file indépendante. Le paiement a lieu à la commande. Si les places de sa classe sont prises, un véhicule terminé attend son stockage.',
+    'Dans Garnison, sélectionnez un monde puis ouvrez Production. Utilisez les ressources locales pour débloquer une carte d’unité. Sous un gouvernement militariste, un district militaire doté de personnel construit les modèles jusqu’à son propre niveau. Chaque district a sa file indépendante. Le paiement a lieu à la commande. Un véhicule terminé rejoint d’abord un entrepôt privé actif, puis la réserve au sol. L’espace d’exposition public ne reçoit pas de livraison. Si la chaîne attend, déplacez une unité ou rendez un entrepôt privé. La commande payée reste dans la file.',
   deployment:
     'Dans Réserves, choisissez un véhicule puis Déployer. Un véhicule déjà entreposé se déploie plus vite. Une unité en position occupe des places en garnison sans utiliser de case de construction. L’hôte paie l’entretien en piles à combustible locales dès l’activation puis chaque jour de jeu. Une unité impayée reste sur place mais cesse de protéger les bâtiments. Le service réessaie à la prochaine échéance.',
   targets:

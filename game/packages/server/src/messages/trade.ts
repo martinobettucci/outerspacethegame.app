@@ -94,10 +94,6 @@ export const trade = {
     'The port has insufficient stock for that order.',
     'Le stock du port ne suffit pas pour cet ordre.',
   ),
-  makeRoomAnotherItemGround: pair(
-    'Make room for another item in the ground reserve or build a warehouse.',
-    'Libérez une place dans la réserve au sol ou construisez un entrepôt.',
-  ),
   invalidCollectionParcel: pair('Invalid collection parcel.', 'Colis à retirer invalide.'),
   parcelNoLongerAwaitingCollection: pair(
     'That parcel is no longer awaiting collection.',

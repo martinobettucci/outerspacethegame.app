@@ -58,7 +58,20 @@ a returned hull or any other automatic entry goes to a private active room,
 then to the free buffer. It never enters a public room by itself, since that
 room is a display. When only public rooms have space, the line waits and the
 message says to move a unit or make a room private. The owner alone puts a
-unit on display.
+unit on display. The buffer belongs to the world owner. Guest parking needs
+both permission on the world and an opted-in private room. Existing guest
+property remains hidden even if the host opens that room later. Recheck
+visibility and balances at delivery. A paid job keeps its place in line
+and retries when blocked. The item that finished first takes the first free
+place. A finished item survives the loss of its factory. New item orders and deliveries need unreserved
+private space. The return rules for removals are in §8.1.
+
+An unsold or void parcel also returns privately. If no private place
+remains, gear waits in the seller’s Claims. A vehicle already on the ground
+stays there in private overflow and counts against further arrivals. When
+a world changes hands or is lost, its physical goods stay on site for the
+usual transfer, plunder or destruction rules (§5). Withdrawing an unbid
+listing by hand restores the seller’s chosen display.
 
 ## 3. Market terms and liquidity
 
@@ -72,9 +85,14 @@ means uncapped. An empty customer list admits everyone with trade access.
 The recorded input is charged once per leg. Only daily limits benefit from
 the Mercantile multiplier times 1 + 0.5 per active commerce district level.
 The owner's casino increases the house leg by 5% relative per level. Pool
-fees and both legs of a route stay visible. A price bound for unattended
-orders compares the named pair with the latest census conversion, defaulting
-to parity before a snapshot. Pool spot never prices another system.
+fees and both legs of a route stay visible. An unattended order can pay up to
+**3 × the latest census conversion** [TUNE] for the named pair. Divide the
+latest global pod price in the payment resource by the pod price in the
+requested resource. Use parity before the first snapshot. Compare the gross
+tonnes spent per net tonne received, including price impact and both pool
+fees. Equality passes. Skip a dearer pair and try the next eligible one.
+Without a fill the ship keeps drawing from its tank. Pool spot never prices
+another system.
 
 The swap form plots actual net output at the chosen quantities against
 the starting marginal rate after fees. Both curves use the same path.
@@ -235,6 +253,14 @@ outstanding bids, uncollected fungible claims and physical pools once each.
   empty inventories, focus return, automatic order settings, their removal,
   reduced motion and both desktop sizes.
   Record technical fixture cases separately from that player journey.
+- For O3.3 run `privateEntries` and `hoverPool` at both server time scales.
+  Recheck a paid delivery after the room opens and ensure that a docked
+  observer sees only the owner’s selection. On a non-parity census check
+  a pool either side of the all-in limit, continued tank drain after
+  refusal and an unassisted retry. Run the separate technical browser
+  case `tests/privateEntries.spec.ts`. On a fresh `commerce` career, set
+  `ATG_PRIVATE_ENTRIES=1` for `proof/commerce.play.ts`. Check visible
+  census prices, the signed terms, cargo and both pool balances.
 
 ## 8. Inventory capacity on the ground
 

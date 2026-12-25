@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
 import {commandProblem, localizedMessage, validation} from './problem.js';
@@ -62,7 +63,7 @@ import cookie from '@fastify/cookie';
 import cors from '@fastify/cors';
 import type pg from 'pg';
 import { z } from 'zod';
-import { ARCHETYPES, ALL_BUILDING_KEYS, ALL_TECH_KEYS } from '@atg/shared';
+import { ARCHETYPES, ALL_BUILDING_KEYS, ALL_TECH_KEYS, MAX_AUTO_TRADE_RULES } from '@atg/shared';
 import type { Archetype, BuildingKey, TechNodeKey } from '@atg/shared';
 import type { Config } from '../config.js';
 import { extinguishPlanet } from '../sim/extinction.js';
@@ -1472,10 +1473,10 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
               resource: z.string().min(1).max(64),
               belowT: z.number().min(0),
               buyT: z.number().positive(),
-            }),
+            }).strict(),
           )
-          .max(3),
-      })
+          .max(MAX_AUTO_TRADE_RULES),
+      }).strict()
       .safeParse(req.body);
     if (!parsed.success) return reply.status(400).send({ error: 'invalid_input' });
     return wrap(reply, () =>

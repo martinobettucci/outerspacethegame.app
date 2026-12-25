@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3-2f | docs/BOURSE.md §§5/12 | docs/DAT.md §14.31 | docs/DESIGN_SYSTEM_APP.md §14.52 | docs/ANIMATION.md §7 | docs/MANUAL_PLAN.md §10.30 */
 /** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
@@ -38,7 +39,7 @@ export const exchangeText = {
   inspection: 'Vessel inspection',
   cargoDone: 'Hold updated.',
   orders: 'Automatic orders',
-  autoHelp: `In foreign orbit, the first available fixed price or pool can spend cargo from this vessel. Each purchase must stay within ${AUTO_TRADE_MAX_COST_PER_T} times the census conversion.`,
+  autoHelp: `In foreign orbit the first eligible fixed price or pool can spend cargo from this ship. Pay at most ${AUTO_TRADE_MAX_COST_PER_T} times the latest census conversion per tonne received, including price impact and both pool fees. Before the first census, use parity. If no offer qualifies, the ship keeps drawing from its tank.`,
   autoProtection: 'A successful purchase ends initial protection for both Sovereigns. The new-account receipt limit still applies.',
   destinationNames: {
     cargo: 'Cargo hold', survival_food: 'Food stores', survival_water: 'Water stores', survival_oxygen:'Oxygen stores', tank: 'Fuel tank',
@@ -91,8 +92,8 @@ export const exchangeText = {
   chooseShip: 'Choose a docked vessel with cargo space.',
   loadBefore: 'Load a payment into the selected hold first.',
   ownHelp: 'You manage this port from anywhere. Goods stay here until you move them.',
-  restricted: 'This port has closed its market to your vessel.',
-  orbitHelp: 'Dock here to trade. An ally with a planetary share can browse a public warehouse from orbit.',
+  restricted: 'Manual trading is unavailable to this vessel.',
+  orbitHelp: 'Manual trades require docking and permission. In orbit, automatic orders can use eligible offers. An ally with a planetary share can browse a public warehouse from orbit.',
   claimHelp: 'You can collect at the dock or from orbit, even after losing landing rights.',
   noPort: 'No trading port in reach',
   noPortHelp: 'Select a vessel on the map and dock at a colony to open its exchange.',
@@ -246,10 +247,10 @@ export const exchangeText = {
   public: 'Public',
   openWarehouse: 'Open to visitors',
   closeWarehouse: 'Make private',
-  reveal: 'Visitors may browse the planetary stock and objects in this warehouse. Other private objects stay hidden.',
+  reveal: 'Opening this display shows planetary quantities and your objects in this room. Guest property stays hidden.',
   cloak: 'The public display closes immediately. Other public warehouses can still expose the planetary stock.',
-  publicNote: 'Your public warehouses expose planetary quantities. Only the objects you assign to them are displayed.',
-  privateNote: 'Your loose gear and stored vehicles are private until you choose a public display.',
+  publicNote: 'Visitors see planetary quantities and your objects in public rooms. Automatic deliveries use a private warehouse first, then your buffer. To free space, move an object or make a warehouse private.',
+  privateNote: 'Automatic deliveries use a private warehouse first, then your buffer. Opening a room reveals your objects there. Guest property stays hidden.',
   noWarehouse: 'No active warehouse',
   noWarehouseHelp: 'Build a warehouse, open it to visitors, then choose individual objects to display.',
   noDisplay: 'No public warehouse here',
@@ -412,6 +413,7 @@ export const exchangeText = {
     bourse_withdrawal: 'Title withdrawal',
     purchase: 'Purchase', refund: 'Bid refund', proceeds: 'Sale proceeds',
     liquidity: 'Pool withdrawal', market_closed: 'Market closed', plunder: 'Recovered stock',
+    unsold: 'Unsold item returned', void: 'Item from a voided sale',
   } as Record<string, string>,
   states: {
     open: 'Open', withdrawn: 'Withdrawn', sold: 'Sold', void: 'Voided', unsold: 'Unsold',

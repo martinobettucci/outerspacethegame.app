@@ -1,9 +1,11 @@
+/** @verifies docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @verifies docs/BACKLOG.md#O4-10 | docs/COMBAT.md §21 | docs/DAT.md §14.48 | docs/DESIGN_SYSTEM_APP.md §14.69 | docs/MANUAL_PLAN.md §10.48 */
 /** @verifies docs/BACKLOG.md#O4-3 | docs/BACKLOG.md#O4-4 | docs/COMBAT.md §§12–13 | docs/SCHEMA.md §089 | docs/DAT.md §§14.34–14.35 | docs/DESIGN_SYSTEM_APP.md §§14.58–14.59 | docs/MANUAL_PLAN.md §§10.35–10.36 */
 /** @verifies docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/MANUAL_PLAN.md §2/§6 | docs/DESIGN_SYSTEM_APP.md §5/§6/§14 */
 /** @verifies docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
 import type {ReactNode} from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { LanguageScope } from '../i18n/session';
 import { AudioProvider } from '../audio/useAudio';
 import { describe, expect, it } from 'vitest';
 import {
@@ -64,6 +66,21 @@ const world: GroundWorld = {
 };
 
 const render = (element: ReactNode) => renderToStaticMarkup(<AudioProvider>{element}</AudioProvider>);
+
+it('keeps the paid line available and explains private-space limits before committing', () => {
+  const full = { ...world, privateFree: { s: 0, m: 1, l: 0 } };
+  const panel = render(<ProductionOrder world={full} variant={{ key: card.key, level: 1 }}
+    district={line} choose={noop} controls={controls} />);
+  expect(panel).toMatch(/move a unit or make a warehouse private/i);
+  expect(productionReason(full, card, 1, line)).toBeNull();
+  expect(deploymentReason(full, { ...vehicle, status: 'installed' })).toMatch(/make a warehouse private/i);
+  expect(freightReason(full, { ...vehicle, status: 'cargo' }, ops)).toMatch(/make a warehouse private/i);
+  const french = render(<LanguageScope lang="fr"><ProductionOrder world={full} variant={{ key: card.key, level: 1 }}
+    district={line} choose={noop} controls={controls} /></LanguageScope>);
+  expect(french).toContain('Places privées libres');
+  expect(french).toContain('Déplacez une unité ou rendez un entrepôt privé.');
+  expect(deploymentReason(world, { ...vehicle, status: 'installed' })).toBeNull();
+});
 
 describe('Defense · contact instruments', () => {
   it('plots true positions, cycles coincident ships without omitting one and clips the outer boundary', () => {

@@ -202,14 +202,6 @@ export const diplomacy = {
     'Store ships on your own worlds or at an allied port that allows parking.',
     'Remisez vos vaisseaux sur vos propres mondes ou dans un port allié qui autorise le stationnement.',
   ),
-  largeVehiclesNeedActiveWarehouse: pair(
-    'Large vehicles need an active warehouse here.',
-    'Les grands véhicules exigent un entrepôt actif ici.',
-  ),
-  noEligibleWarehouseRoomHull: pair(
-    'No eligible warehouse has room for this hull size.',
-    'Aucun entrepôt admissible ne dispose de place pour une coque de cette taille.',
-  ),
   shipBeOwnPortAllied: pair(
     'This ship must be at your own port, an allied port or its purchase berth.',
     'Ce vaisseau doit se trouver dans votre port, dans un port allié ou à son quai d’achat.',

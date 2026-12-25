@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 import type { TextFields } from '../i18n/en';
 import type { exchangeEn } from './exchangeStrings';
@@ -20,9 +21,13 @@ export const exchangeFr = {
   hospitality:
     'Sous Accueil, un monde entièrement marchand peut vendre ses excédents de vivres et de carburant, même sans marché. L’hôte fixe sa réserve et le visiteur peut acheter depuis l’orbite.',
   hover:
-    'Ouvrez le commerce de votre vaisseau ou sélectionnez-le au port marchand. Dans Ordres automatiques, choisissez Ajouter un ordre. Réglez la ressource, le seuil et la quantité avec les curseurs ou saisissez les valeurs. Vérifiez et enregistrez. Revoir les conditions conserve les modifications. Fermer abandonne les changements sans signature. Pour désactiver les achats, supprimez tous les ordres et signez à nouveau. En vol stationnaire au-dessus d’un port étranger, le vaisseau essaie la première paire admissible sous son plafond. Le carburant compatible rejoint le réservoir. Les vivres, l’oxygène et l’eau rejoignent les provisions. Le reste va en soute. Un changement de propriétaire annule les ordres d’achat.',
+    'Ouvrez le commerce de votre vaisseau ou sélectionnez-le au port marchand. Dans Ordres automatiques, choisissez Ajouter un ordre. Réglez la ressource, le seuil et la quantité avec les curseurs ou saisissez les valeurs. Vérifiez et enregistrez. Revoir les conditions conserve les modifications. Fermer abandonne les changements sans signature. Pour désactiver les achats, supprimez tous les ordres et signez à nouveau. En orbite étrangère, la première offre admissible, à prix fixe ou sur un fonds, puise dans la soute de ce vaisseau. Le carburant compatible rejoint le réservoir. Les vivres, l’oxygène et l’eau rejoignent les provisions. Le reste va en soute. Un changement de propriétaire annule les ordres d’achat.',
+  guard: (multiple: number) =>
+    `Un ordre paie au plus ${multiple} fois le cours du dernier recensement par tonne reçue. Avant le premier recensement, ce cours vaut un. Le calcul comprend l’effet sur le prix et les deux commissions du fonds. Le vaisseau ignore les offres au-dessus du plafond. Si aucune ne convient, il continue à puiser dans son réservoir.`,
+  automatic:
+    'Les livraisons et les véhicules de retour rejoignent d’abord un entrepôt privé, puis votre réserve au sol. Les salles publiques ne reçoivent aucune livraison automatique. Si une commande attend, déplacez une unité ou rendez un entrepôt privé. Une commande payée reprend sans second prélèvement. Les biens de vos invités restent cachés et leur stationnement exige une salle privée ouverte aux invités.',
   warehouse:
-    'Dans Entrepôt, Ouvrir aux visiteurs révèle les quantités du stock planétaire. Déplacer l’objet expose les plans imprimés, les équipements choisis, les vaisseaux entreposés et les unités terrestres. Un plan se vend ou se troque comme un objet unique. Le lecteur ne peut pas utiliser un plan en vente. Retirez le plan acheté dans une place libre de la soute puis déchargez-le à destination. Les autres objets restent privés. Une petite réserve privée accueille l’équipement au sol avant même la construction d’un entrepôt. Un allié détenant une part de la planète peut consulter l’étalage depuis l’orbite.',
+    'Dans Entrepôt, Ouvrir aux visiteurs révèle les quantités du stock planétaire et vos objets dans la salle choisie. Avec Déplacer l’objet, choisissez ce qui rejoint une salle publique ou retourne dans la réserve privée. Un plan se vend ou se troque comme un objet unique. Le lecteur ne peut pas utiliser un plan en vente. Retirez le plan acheté dans une place libre de la soute puis déchargez-le à destination. Les autres objets restent privés. Une petite réserve privée accueille l’équipement au sol avant même la construction d’un entrepôt. Un allié détenant une part de la planète peut consulter l’étalage depuis l’orbite.',
   barter:
     'Accostez pour proposer un troc. Choisissez des biens exposés et offrez une ressource ou un équipement de la soute. Consultez la réponse sous Propositions. Le propriétaire peut accepter, refuser ou proposer d’autres conditions. La contre-offre conserve l’échéance initiale. Gardez le vaisseau désigné à quai et les deux lots disponibles jusqu’à l’accord. Si votre soute contient plusieurs exemplaires, le premier change de mains.',
   selling: 'Annonces et enchères sous pli fermé',
@@ -31,7 +36,7 @@ export const exchangeFr = {
   world:
     'Pour une planète, examinez les relevés, les gouverneurs et les technologies disponibles. Comparez l’influence du vaisseau personnel à quai avec celle du gouvernement permanent. Confirmez en saisissant le nom du monde. La colonie et les réserves au sol changent de mains avec lui. Les vaisseaux gardent leur propriétaire. Dès la vente, les vôtres en orbite puisent dans leurs réservoirs et leurs rations.',
   auction:
-    'Acheter règle la vente au prix affiché. Pour un pli fermé, le port retient votre maximum entier. Si vous l’augmentez, seule la différence est prélevée. Les autres joueurs ne voient pas votre maximum. Le vendeur peut retirer l’annonce jusqu’à la première enchère.',
+    'Acheter règle la vente au prix affiché. Pour un pli fermé, le port retient votre maximum entier. Si vous l’augmentez, seule la différence est prélevée. Les autres joueurs ne voient pas votre maximum. Un retrait avant la première enchère remet l’objet dans votre étalage. Une vente expirée le rend en privé. Si votre réserve est pleine, l’équipement invendu attend dans Retraits.',
   pricing:
     'Le maximum le plus élevé l’emporte. En cas d’égalité, la première offre gagne. Un seul enchérisseur paie le prix de réserve. Sinon le prix dépasse le maximum du deuxième sans excéder celui du gagnant.',
   pickup: 'Récupérer ses biens au port',
@@ -68,6 +73,8 @@ export const exchangeFr = {
     district: 'Hausse du plafond quotidien par niveau de district commercial',
     hover: 'Ordres automatiques par vaisseau',
     ceiling: 'Prix maximal par rapport au cours du recensement',
+    buffer: 'Réserve privée au sol',
+    room: 'Places par niveau d’un entrepôt actif',
     bond: 'Part de l’estimation versée en dépôt',
     upgrade: 'Niveau minimal du marché pour les plis fermés',
     duration: 'Durées de vente sous pli fermé',
@@ -87,6 +94,7 @@ export const exchangeFr = {
       'Pour calculer le prix de recrutement, divisez le stock de cette ressource par la moyenne pondérée des stocks après retrait des extrêmes. Élevez le résultat à la puissance indiquée, multipliez par la base, arrondissez au centième de tonne et appliquez le prix minimal.',
   },
   units: {
+    items: 'objets',
     tonnes: 'T',
     seconds: 'secondes réelles',
     hours: 'heures réelles',

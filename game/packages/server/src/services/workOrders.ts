@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.4 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.7 | docs/MASTER_PLAN.md §W7 | docs/COMBAT.md §6 | docs/DESIGN_GUIDE.md §5 */
@@ -194,11 +195,17 @@ export async function closeAboard(client: pg.PoolClient, id: string) {
 }
 
 /** Attach real orders to the responsible producer. Losing an auxiliary
- * machining line preserves the worksite and all previous instalments. */
+ * machining line preserves the worksite and all previous instalments.
+ * A finished item no longer depends on its factory. It keeps waiting for
+ * a private place or for the end of a siege, without a host. */
 export async function closeProductionAt(client: pg.PoolClient, buildingId: string) {
   const { rows } = await client.query(
     `DELETE FROM work_orders WHERE payload->>'hostId'=$1 OR payload->>'buildingId'=$1 RETURNING id`,
     [buildingId],
+  );
+  await client.query(
+    `UPDATE events SET payload=payload-'hostId' WHERE processed_at IS NULL
+       AND kind='item_fabricated' AND payload->>'hostId'=$1 AND payload ? 'finishedAtMs'`, [buildingId],
   );
   await client.query(
     `DELETE FROM events WHERE processed_at IS NULL AND (

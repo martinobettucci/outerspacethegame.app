@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1–§6 | docs/DESIGN_GUIDE.md §3.5, §6, §11, §18 | docs/MANUAL_PLAN.md §1–§6 | docs/DESIGN_SYSTEM.md §6–§9 | docs/DESIGN_SYSTEM_APP.md §5/§5.1/§7/§9 */
 import { useState } from 'react';
@@ -15,6 +16,8 @@ function marketRules({ c, pct }: ReturnType<typeof useBook>) {
   const labels = text.facts;
   const time = (n: number) => `${n} ${u.days}`;
 
+  const sizes = (stock: Record<'s' | 'm' | 'l' | 'items', number>) =>
+    `${stock.s} S · ${stock.m} M · ${stock.l} L · ${stock.items} ${u.items}`;
   const rules: [string, string | number][] = [
     [labels.shield, `${f.receiptLimitT} ${u.tonnes}`],
     [labels.age, time(f.protectionDays)],
@@ -31,6 +34,8 @@ function marketRules({ c, pct }: ReturnType<typeof useBook>) {
     [labels.district, pct(f.commerceBonus)],
     [labels.hover, f.hoverRules],
     [labels.ceiling, `×${f.hoverMultiplier}`],
+    [labels.buffer, sizes(f.buffer)],
+    [labels.room, sizes(f.room)],
     [labels.bond, pct(f.bondRate)],
     [labels.upgrade, `L${f.biddingLevel}`],
     [labels.duration, `${f.biddingHours.join(' / ')} ${u.duration}`],
@@ -134,7 +139,9 @@ function ExchangeBody() {
       <h4>{text.stocks}</h4>
       <p>{text.hospitality}</p>
       <p>{text.hover}</p>
+      <p>{text.guard(f.hoverMultiplier)}</p>
       <p>{text.warehouse}</p>
+      <p>{text.automatic}</p>
       <p>{text.barter}</p>
       <h4>{text.selling}</h4>
       <p>{text.listing}</p>

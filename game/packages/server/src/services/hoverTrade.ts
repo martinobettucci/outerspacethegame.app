@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
 import { pair } from '../messages/facts.js';
@@ -7,8 +8,8 @@ import { worldMode } from '../custody/worldAccess.js'
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
 /** @spec docs/BACKLOG.md#O3 | docs/BACKLOG.md §P4 | docs/EXCHANGE.md §3 | docs/GAME_BOOK.md §7 | docs/DESIGN_GUIDE.md §3.5, §11.2 */
 import {
-  AUTO_TRADE_MAX_COST_PER_T, HULLS, REPRICE_MIN_INTERVAL_MS, autoTradeDestination,
-  censusExchangePrice, containersUsedTotal, effectiveTankU, exchangeForOutput, isExchangeResource,
+  acceptsAutoTrade, HULLS, REPRICE_MIN_INTERVAL_MS, autoTradeDestination,
+  containersUsedTotal, effectiveTankU, exchangeForOutput, isExchangeResource,
   podPrices, survivalCapacityT,survivalCapacityMult,rationRatio, validateAutoTradeRules,
   type AutoTradeRule, type ExchangePath, type HullCategory, type HullSize, type ResourceId,
 } from '@atg/shared';
@@ -100,8 +101,7 @@ export async function runAutoTrade(c: pg.PoolClient, ship: Row, nowMs: number): 
         ? quoteForHold(ship, path, rule.resource, buyT, dailyMultiplier)
         : exchangeForOutput(path, rule.resource, buyT, dailyMultiplier);
       if (!leg || Number(ship.cargo?.[leg.give] ?? 0) < leg.gaveT) continue;
-      const ceiling = AUTO_TRADE_MAX_COST_PER_T * censusExchangePrice(prices, leg.give, leg.get);
-      if (leg.gaveT / leg.gotT > ceiling) continue;
+      if (!acceptsAutoTrade(prices, leg)) continue;
       const attempt = await tryExchange(c, async () => {
         await deliverSwap(c, world, { ...ship }, [leg], nowMs, target === 'cargo' ? 'cargo' : 'stores', true);
         if (target === 'tank') {

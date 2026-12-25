@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
 import { notices } from '../messages/catalogue.js';
@@ -20,6 +21,8 @@ import { config } from '../config.js';
 import { enqueue, type EventHandler } from '../sim/events.js';
 import { rebaseShipDrain } from '../sim/shipDrain.js';
 import { recomputePlanetRates } from '../sim/rebase.js';
+import { freeGroundPosition } from './combatStorage.js';
+import { groundItemDestination, storeItem } from './itemStorage.js';
 import { assertOffSiege } from './combatRules.js';
 import {
   assertTradeAccess, changeCargo, exchangeTransaction, forbidden, grantExchangeClaim, iso,
@@ -181,7 +184,8 @@ async function finishSale(c:pg.PoolClient,listing:Row,at:number,
 }
 
 async function returnListing(
-  c: pg.PoolClient, listing: Row, status: 'void' | 'withdrawn' | 'unsold', reason: string, nowMs: number, beforePlunder=false,
+  c: pg.PoolClient, listing: Row, status: 'void' | 'withdrawn' | 'unsold', reason: string, nowMs: number,
+  worldChange?: { plunder?: boolean },
 ) {
   const { rowCount } = await c.query(
     `UPDATE exchange_listings SET status=$2,closed_at=$3,reason=$4
@@ -190,15 +194,30 @@ async function returnListing(
   if (!rowCount) return;
   const lot: ExchangeLot = listing.lot;
   if (lot.kind === 'item') {
-    // The reserved place is returned before the conquest handler draws plunder.
-    await c.query(
-      'INSERT INTO planet_items(id,body_id,item_key,warehouse_id) VALUES($1,$2,$3,$4)',
-      [lot.id, listing.body_id, lot.key, listing.warehouse_id],
-    );
+    // Withdrawing a listing by hand restores the seller's chosen display.
+    // Local physical property must stay on site for plunder, transfer
+    // or destruction even if the private reserve has since filled up.
+    const place = status === 'withdrawn' ? { id: listing.warehouse_id }
+      : (await groundItemDestination(c, listing.body_id)).place;
+    if (place || worldChange) {
+      await storeItem(c, listing.body_id, lot.key, place?.id ?? null, lot.id);
+    } else {
+      await grantExchangeClaim(c, listing.body_id, listing.seller_id,
+        { itemKey: lot.key, itemId: lot.id }, status, nowMs);
+    }
+  } else if ((lot.kind === 'ship' || lot.kind === 'unit') && status !== 'withdrawn') {
+    // These vehicles already occupy a place. Keep displaced property in
+    // the private reserve on overflow. It counts against future arrivals.
+    const place = lot.size && await freeGroundPosition(c, listing.body_id, lot.size);
+    await c.query(lot.kind === 'ship'
+      ? "UPDATE ships SET warehouse_id=$2 WHERE id=$1 AND owner_id=$3 AND docked_body_id=$4 AND status='warehoused'"
+      : "UPDATE ground_units SET warehouse_id=$2 WHERE id=$1 AND owner_id=$3 AND body_id=$4 AND status='stored'",
+      [lot.id, place?.id ?? null, listing.seller_id, listing.body_id]);
+    if (lot.kind === 'ship') await stored(c, nowMs, { vessel: lot.id });
   } else if (lot.kind === 'npc') {
     await c.query('UPDATE npcs SET owner_id=$2 WHERE id=$1 AND owner_id IS NULL', [lot.id, listing.seller_id]);
   }
-  await finishSale(c,listing,nowMs,status,null,beforePlunder)
+  await finishSale(c, listing, nowMs, status, null, worldChange?.plunder);
   for (const bid of await readBids(c, listing.id)) await refund(c, listing, bid.playerId, bid.maxT, nowMs);
 }
 
@@ -244,7 +263,10 @@ export async function voidExchangeAtPlanet(
     `SELECT * FROM exchange_listings WHERE status='open' AND
        (body_id=$1 OR (asset_kind='planet' AND asset_id=$1)) ORDER BY id FOR UPDATE`, [bodyId],
   );
-  for (const row of rows) await returnListing(c, row, 'void', 'The world changed hands or was lost.', nowMs, Boolean(options.plunder && row.body_id===bodyId));
+  for (const row of rows) {
+    await returnListing(c, row, 'void', 'The world changed hands or was lost.', nowMs,
+      row.body_id === bodyId ? options : undefined);
+  }
   await c.query(
     `UPDATE manual_offers SET status='cancelled',resolved_at=$2
      WHERE body_id=$1 AND status='open'`, [bodyId, new Date(nowMs)],

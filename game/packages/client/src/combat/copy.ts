@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O4-12 | docs/COMBAT.md §§4–5/14/23 | docs/DAT.md §14.52 | docs/DESIGN_SYSTEM_APP.md §14.72 | docs/MANUAL_PLAN.md §10.51 */
 /** @spec docs/BACKLOG.md#O4-3 | docs/BACKLOG.md#O4-4 | docs/COMBAT.md §§12–13 | docs/SCHEMA.md §089 | docs/DAT.md §§14.34–14.35 | docs/DESIGN_SYSTEM_APP.md §§14.58–14.59 | docs/MANUAL_PLAN.md §§10.35–10.36 */
 /** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
@@ -360,8 +361,11 @@ function messages(french: boolean) {
       ? `Les ${UNIT_INSTALL_CONCURRENCY} équipes sont occupées.`
       : `All ${UNIT_INSTALL_CONCURRENCY} teams are busy.`,
     noSpace: french ? 'Aucune place de stockage adaptée.' : 'No matching storage space.',
+    privateFull: french
+      ? 'Réserve privée pleine. Déplacez une unité ou rendez un entrepôt privé.'
+      : 'Private storage full. Move a unit or make a warehouse private.',
     noContainers: french ? 'Conteneurs libres insuffisants.' : 'Not enough free containers.',
-    fullLine: french ? 'Production terminée, stockage en attente' : 'Holding completed work for storage',
+    fullLine: french ? 'En attente d’une place privée' : 'Waiting for private storage',
     queue: french ? 'File de production' : 'Production queue',
     line: french ? 'District militaire' : 'Military district',
     emptyQueue: french ? 'Chaîne au repos' : 'Line idle',
@@ -562,8 +566,9 @@ function messages(french: boolean) {
     ledger: french ? 'Logistique au sol' : 'Ground logistics',
     paid: french ? 'Le coût de l’ordre est prélevé immédiatement.' : 'Order costs are paid immediately.',
     remaining: french
-      ? 'L’unité terminée attendra une place si le dépôt de cette classe est plein.'
-      : 'The finished unit waits for storage if this class is full.',
+      ? 'L’unité terminée attendra. Déplacez une unité ou rendez un entrepôt privé.'
+      : 'The finished unit will wait. Move a unit or make a warehouse private.',
+    privateFree: french ? 'Places privées libres' : 'Private places free',
     landDenied: french
       ? 'L’hôte doit autoriser le stockage ou le déploiement allié.'
       : 'Your host must allow storage or allied deployment.',

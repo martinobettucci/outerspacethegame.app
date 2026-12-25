@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-42 | docs/OVERHAUL.md §O1.42 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/DESIGN_SYSTEM_APP.md §14.65 | docs/DAT.md §14.43 | docs/MANUAL_PLAN.md §10.43 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM_APP.md §8/§14.79 | docs/MANUAL_PLAN.md §5/§10.59 */
@@ -155,7 +156,7 @@ export function BuildingPanel({
   /** Résumé planète des docks (spaceports actifs) — null si aucun. */
   docks?: PlanetDocks | null;
   /** Balances de véhicules de la planète (GB §9) — entrepôt + tampon. */
-  vehicles?: { capacity: Record<'s' | 'm' | 'l', number>; stored: Record<'s' | 'm' | 'l', number> } | null;
+  vehicles?: PlanetDetail['vehicles'] | null;
   /** Contexte stargate_yard (chunk AK) : mondes possédés + gates du monde. */
   stargateContext?: {
     bodyId: string;
@@ -229,6 +230,7 @@ export function BuildingPanel({
   gearInventory?: {
     items: { itemKey: string; count: number }[];
     capacity: number;
+    privateFree: number;
     fabricating: ItemTicket[];
   } | null;
   shipBuilds?:HullTicket[];
@@ -556,6 +558,10 @@ export function BuildingPanel({
                 .join(' · ')}
             </p>
           )}
+          {vehicles?.privateFree && <p className="ls-mono-line">
+            {t.planet.privateFree} · {(['s', 'm', 'l'] as const)
+              .map(size => `${size.toUpperCase()} ${vehicles.privateFree![size]}`).join(' · ')}
+          </p>}
           <p className="ls-section-subtitle">{t.planet.vehiclesHint}</p>
           <button
             type="button"
@@ -590,6 +596,7 @@ export function BuildingPanel({
           colony={colony}
           items={gearInventory?.items ?? []}
           capacity={gearInventory?.capacity ?? 0}
+          privateFree={gearInventory?.privateFree}
           fabricating={gearInventory?.fabricating ?? []}
           vehicles={vehicles}
           docks={docks}
@@ -883,6 +890,10 @@ export function BuildingPanel({
                     {gearInventory.capacity}
                   </strong>
                 </header>
+                <p className="ls-section-subtitle">{t.planet.privateFree} · {gearInventory.privateFree}</p>
+                {gearInventory.privateFree === 0 && <p className="ls-limiting-line" data-tone="warning" role="status">
+                  {t.planet.itemFull} {t.planet.itemWait}
+                </p>}
                 <div className="cmd-cell-grid">
                   {gearInventory.items.length === 0 ? (
                     <span className="ls-muted-copy">{legends.noCompletedItems}</span>
@@ -932,7 +943,7 @@ export function BuildingPanel({
                   <button
                     type="button"
                     className="ls-button"
-                    disabled={d.key==='colonizer'&&!colony?.researched}
+                    disabled={gearInventory?.privateFree === 0 || (d.key==='colonizer'&&!colony?.researched)}
                     aria-label={`${legends.fabricate} `+d.key.replace(/_/g,' ')}
                     aria-describedby={d.key+'-first-mine'}
                     onClick={() => onFabricate(d.key)}

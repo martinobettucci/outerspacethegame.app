@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §1–§6 | docs/DESIGN_GUIDE.md §4/§6/§15 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6 | docs/MANUAL_PLAN.md §5. */
 import { useLanguage as usePanelLanguage } from '../i18n/session';
@@ -89,6 +90,15 @@ function PortEditor({ port, bodyId }: { port: Port; bodyId: string }) {
   );
 }
 
+/** A public room is a display. It takes no guest even with consent. */
+export function parkingState(
+  room: Pick<Storage, 'accepts' | 'public'>, parking: boolean, legends: typeof diplomacyLabels[keyof typeof diplomacyLabels],
+) {
+  if (!room.accepts) return legends.ownerStorageOnly;
+  if (room.public) return legends.makeRoomPrivateForGuests;
+  return parking ? legends.acceptsAlliedVehicles : legends.readyWhenGuestParkingOpens;
+}
+
 function WarehouseEditor({ room, bodyId, parking }: { room: Storage; bodyId: string; parking: boolean }) {
   const legends = diplomacyLabels[usePanelLanguage()];
   const { busy, issue } = useCouncil();
@@ -97,8 +107,7 @@ function WarehouseEditor({ room, bodyId, parking }: { room: Storage; bodyId: str
       <span className="dip-line"><Warehouse size={16} aria-hidden />
         <span className="dip-contact">
           <strong>{legends.warehouseL}{room.level}{room.tile !== null && ` ${legends.tile} ${room.tile + 1}`}</strong>
-          <span>{room.accepts ? parking ? legends.acceptsAlliedVehicles : legends.readyWhenGuestParkingOpens :
-            legends.ownerStorageOnly}</span>
+          <span>{parkingState(room, parking, legends)}</span>
         </span>
       </span>
       <button type="button" className="dip-button" aria-pressed={room.accepts} disabled={busy}

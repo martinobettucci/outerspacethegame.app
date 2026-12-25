@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
 /** @spec docs/BACKLOG.md#O4-14 | docs/COMBAT.md §25 | docs/ANIMATION.md §12 | docs/DESIGN_SYSTEM_APP.md §14.74 | docs/MANUAL_PLAN.md §10.53 | docs/DAT.md §14.54 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
@@ -22,6 +23,11 @@ import type { Controls } from './useDefense';
 
 type CommandProps = { unit: GroundVehicle; world: GroundWorld; controls: Controls };
 
+function storageReason(world: GroundWorld, size: GroundVehicle['size'], copy: typeof english.copy) {
+  if (world.privateFree) return world.privateFree[size] === 0 ? copy.privateFull : null;
+  return world.capacity[size] <= world.stored[size] ? copy.noSpace : null;
+}
+
 export function deploymentReason(world: GroundWorld, unit: GroundVehicle, copy=english.copy) {
   if (world.siege) return copy.siegeHint;
   if (!unit.own) return world.own && unit.status === 'installed' ? null : copy.guestOnly;
@@ -30,7 +36,7 @@ export function deploymentReason(world: GroundWorld, unit: GroundVehicle, copy=e
   if (unit.status === 'stored' && world.occupied + unitStats(unit.key,unit.level).slots > world.slots) {
     return copy.needSlots;
   }
-  if (unit.status === 'installed' && world.capacity[unit.size] <= world.stored[unit.size]) return copy.noSpace;
+  if (unit.status === 'installed') return storageReason(world, unit.size, copy);
   return null;
 }
 
@@ -66,7 +72,7 @@ export function freightReason(world: GroundWorld, unit: GroundVehicle, ship?: Co
     return unitStats(unit.key,unit.level).containers + ship.used > ship.containers ? copy.noContainers : null;
   }
   if (!world.own && !world.canInstall && !world.capacity.l && !world.capacity.m) return copy.landDenied;
-  return world.capacity[unit.size] <= world.stored[unit.size] ? copy.noSpace : null;
+  return storageReason(world, unit.size, copy);
 }
 
 function Freight({ unit, world, carriers, controls }: CommandProps & { carriers: CombatShip[] }) {

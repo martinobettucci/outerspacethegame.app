@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
 import { notices } from '../messages/catalogue.js';
@@ -117,16 +118,21 @@ export async function restartImpounds(
  * No newly hostile allied unit gets a round of free fire. */
 export async function refreshAllyUnits(c: pg.PoolClient, nowMs = Date.now()) {
   const { rows } = await c.query(
-    `SELECT u.*,b.owner_id AS host,b.name AS world FROM ground_units u JOIN bodies b ON b.id=u.body_id
+    `SELECT u.id,u.body_id,u.owner_id FROM ground_units u JOIN bodies b ON b.id=u.body_id
        WHERE u.owner_id<>b.owner_id AND u.status IN ('installing','installed','returning')
-       ORDER BY u.body_id,u.id FOR UPDATE OF u`,
+       ORDER BY u.body_id,u.id`,
   );
-  for (const unit of rows) {
-    if (await mayInstallAlly(c, unit.body_id, unit.owner_id)) continue;
+  for (const candidate of rows) {
+    if (await mayInstallAlly(c, candidate.body_id, candidate.owner_id)) continue;
+    // Lock just the affected world and unit before choosing a destination.
+    // Recheck both the deployment and its permission after a possible wait.
+    const unit = await unitAt(c, candidate.body_id, candidate.id);
+    if (!unit || unit.host === unit.owner_id || unit.owner_id !== candidate.owner_id
+        || !['installing', 'installed', 'returning'].includes(unit.status)
+        || await mayInstallAlly(c, unit.body_id, unit.owner_id)) continue;
     if (unit.status === 'installing') {
-      await c.query(
-        "UPDATE ground_units SET status='stored',transition_at=NULL,posture='hold' WHERE id=$1", [unit.id],
-      );
+      await c.query("UPDATE ground_units SET posture='hold' WHERE id=$1", [unit.id]);
+      await returnToReserve(c, unit);
       continue;
     }
     await impound(c, unit, nowMs);
@@ -172,7 +178,8 @@ export async function changeUnit(
   } else {
     if (unit.status !== 'installed') throw new CommandError('not_available', notices.chooseInstalledUnitWithdraw);
     const place = await freeGroundPosition(c, bodyId, unit.size, unit.host === playerId);
-    if (!place) throw new CommandError('not_available', notices.matchingStorageBalanceBeFree);
+    if (!place) throw new CommandError('not_available',
+      unit.host === playerId ? notices.vehicleStorageFull : notices.noGuestVehicleSpace);
     await c.query(
       "UPDATE ground_units SET status='returning',transition_at=$2,warehouse_id=$3 WHERE id=$1",
       [unit.id, new Date(nowMs + gameHoursMs(hours)), place.id],
@@ -201,7 +208,7 @@ export async function groundPolicy(
   }
 }
 
-async function finishWithdrawal(c: pg.PoolClient, unit: GroundRow, nowMs: number) {
+async function returnToReserve(c: pg.PoolClient, unit: GroundRow) {
   // Remove a reservation before choosing the final balance. Damage to a
   // warehouse during the wait must never silently discard the vehicle.
   await c.query(
@@ -212,6 +219,11 @@ async function finishWithdrawal(c: pg.PoolClient, unit: GroundRow, nowMs: number
   if (place) {
     await c.query("UPDATE ground_units SET status='stored',warehouse_id=$2 WHERE id=$1", [unit.id, place.id]);
   }
+  return place;
+}
+
+async function finishWithdrawal(c: pg.PoolClient, unit: GroundRow, nowMs: number) {
+  const place = await returnToReserve(c, unit);
   await reportCombat(c, [unit.owner_id, unit.host], {
     incident: unit.id, when: nowMs, kind: 'ground', title: `Withdrawal · ${unit.world}`,
     detail: place ? 'Vehicle returned to local storage.' : 'Storage full. Dock a carrier to collect this vehicle.',
@@ -254,15 +266,17 @@ export async function onGroundEdge(c: pg.PoolClient, event: GameEvent) {
   if (unit.status === 'returning') return finishWithdrawal(c, unit, nowMs);
   if (unit.status !== 'installing') return;
   if (unit.host !== unit.owner_id && !(await mayInstallAlly(c, unit.body_id, unit.owner_id))) {
-    await c.query("UPDATE ground_units SET status='stored',transition_at=NULL WHERE id=$1", [unit.id]);
+    await returnToReserve(c, unit);
     return;
   }
   const slots = await groundSlots(c, unit.body_id);
   if (slots.occupied > slots.slots) {
-    await c.query("UPDATE ground_units SET status='stored',transition_at=NULL WHERE id=$1", [unit.id]);
+    const place = await returnToReserve(c, unit);
     await reportCombat(c, [unit.owner_id], {
       incident: unit.id, when: nowMs, kind: 'cancel',
-      title: `Deployment canceled · ${unit.world}`, detail: 'Garrison capacity fell. The vehicle remains in reserve.',
+      title: `Deployment canceled · ${unit.world}`, detail: place
+        ? 'Garrison capacity fell. The vehicle remains in private storage.'
+        : 'Storage full. Dock a carrier to collect this vehicle.',
     });
     return;
   }

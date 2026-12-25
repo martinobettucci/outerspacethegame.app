@@ -1,5 +1,7 @@
+/** @verifies docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @verifies docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
 /** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
+import { keepPrivate, playPrivateEntries } from './privateEntries';
 import { printMine } from './printMine';
 const planTrade = process.env.ATG_PLAN_TRADE === '1';
 const purchaseLabel = planTrade ? 'Mine plan' : 'Hull patch kit';
@@ -249,6 +251,7 @@ async function display(host: Page, name: string) {
 async function barter(host: Page, guest: Page, proof: TestInfo) {
   await host.bringToFront();
   await tab(host, 'Warehouse').click();
+  await keepPrivate(host);
   await click(host, 'Open to visitors');
   await sign(host, 'Open to visitors', 'Display updated.');
   for (const name of ['Junk collector', 'Mooring winch', purchaseLabel]) await display(host, name);
@@ -468,11 +471,14 @@ async function settle(host: Page, guest: Page, proof: TestInfo) {
 }
 
 test.use({ viewport: { width: 1280, height: 800 } });
-test('Zemi trades with a freighter and settles the auction under its original terms', async ({
+const privacy = process.env.ATG_PRIVATE_ENTRIES === '1';
+const title = privacy ? 'A private delivery, a dockside display and an unattended pool purchase'
+  : 'Zemi trades with a freighter and settles the auction under its original terms';
+test(title, async ({
   page: host,
   browser,
 }, proof) => {
-  test.setTimeout(360_000);
+  test.setTimeout(privacy ? 540_000 : 360_000);
   const guest = await browser.newPage({
     recordVideo: { dir: proof.outputDir, size: { width: 1600, height: 900 } },
     baseURL: proof.project.use.baseURL,
@@ -492,6 +498,11 @@ test('Zemi trades with a freighter and settles the auction under its original te
     await readRules(host, proof);
     await login(guest, 'freight-87@atg.local');
     await visit(guest, proof);
+    if (privacy) {
+      await playPrivateEntries(host, guest, proof);
+      expect(renderErrors).toEqual([]);
+      return;
+    }
     await publish(host, proof);
     await swapAndProvide(host, guest, proof);
     await barter(host, guest, proof);

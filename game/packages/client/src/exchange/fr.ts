@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 import type { PortCopy } from './en';
 import {
@@ -40,7 +41,7 @@ export const marketFr = {
   inspection: 'Inspection du vaisseau',
   cargoDone: 'Soute actualisée.',
   orders: 'Ordres automatiques',
-  autoHelp: `En orbite étrangère, ce vaisseau paie sur sa cargaison au premier prix fixe ou fonds disponible. Chaque achat reste limité à ${AUTO_TRADE_MAX_COST_PER_T} fois le cours du recensement.`,
+  autoHelp: `En orbite étrangère, ce vaisseau paie sur sa cargaison au premier prix fixe ou fonds admissible. Chaque tonne reçue coûte au plus ${AUTO_TRADE_MAX_COST_PER_T} fois le cours du dernier recensement, effet sur le prix et commissions du fonds compris. Avant le premier recensement, le cours vaut un. Si aucune offre ne convient, le vaisseau continue à puiser dans son réservoir.`,
   autoProtection:
     'Un achat réussi lève la protection initiale des deux souverains. Le plafond de réception des nouveaux comptes reste en vigueur.',
   destinationNames: {
@@ -99,9 +100,9 @@ export const marketFr = {
   chooseShip: 'Choisissez un vaisseau à quai avec de la place en soute.',
   loadBefore: 'Chargez d’abord de quoi payer dans la soute sélectionnée.',
   ownHelp: 'Vous gérez ce port à distance. Les biens restent ici jusqu’au transfert.',
-  restricted: 'Ce port refuse à votre vaisseau l’accès au marché.',
+  restricted: 'Ce vaisseau ne peut pas commercer manuellement ici.',
   orbitHelp:
-    'Accostez pour commercer. Un allié détenant une part de la planète peut consulter un entrepôt public depuis l’orbite.',
+    'Le commerce manuel exige un quai et une autorisation. En orbite, les ordres automatiques utilisent les offres admissibles. Un allié détenant une part de la planète peut consulter un entrepôt public depuis l’orbite.',
   claimHelp: 'Retirez vos biens à quai ou depuis l’orbite, même si vous perdez le droit d’atterrir.',
   noPort: 'Aucun port marchand à portée',
   noPortHelp:
@@ -262,13 +263,13 @@ export const marketFr = {
   openWarehouse: 'Ouvrir aux visiteurs',
   closeWarehouse: 'Rendre privé',
   reveal:
-    'Les visiteurs verront le stock planétaire et les objets de cet entrepôt. Les autres objets privés restent cachés.',
+    'Ouvrir cet étalage montre les quantités planétaires et vos objets dans cette salle. Les biens de vos invités restent cachés.',
   cloak:
     'L’étalage ferme immédiatement. Les autres entrepôts publics peuvent encore montrer le stock planétaire.',
   publicNote:
-    'Vos entrepôts publics montrent les quantités planétaires. Seuls les objets que vous y affectez sont affichés.',
+    'Les visiteurs voient les quantités planétaires et vos objets dans les salles publiques. Les livraisons automatiques rejoignent d’abord un entrepôt privé, puis votre réserve au sol. Pour libérer une place, déplacez un objet ou rendez un entrepôt privé.',
   privateNote:
-    'Vos équipements en réserve et vos véhicules entreposés restent privés jusqu’à leur mise en vitrine.',
+    'Les livraisons automatiques rejoignent d’abord un entrepôt privé, puis votre réserve au sol. Ouvrir une salle révèle vos objets à l’intérieur. Les biens de vos invités restent cachés.',
   noWarehouse: 'Aucun entrepôt actif',
   noWarehouseHelp: 'Construisez un entrepôt, ouvrez-le aux visiteurs et choisissez les objets à exposer.',
   noDisplay: 'Aucun entrepôt public ici',
@@ -455,6 +456,8 @@ export const marketFr = {
     liquidity: 'Retrait du fonds',
     market_closed: 'Marché fermé',
     plunder: 'Stock récupéré',
+    unsold: 'Objet invendu rendu',
+    void: 'Objet d’une vente annulée',
   } as Record<string, string>,
   states: {
     open: 'En cours',

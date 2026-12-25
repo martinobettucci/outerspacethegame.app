@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §3/§5/§9–10 | docs/COMBAT.md §9 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §5/§6 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §9 | docs/DESIGN_GUIDE.md §18 | docs/MANUAL_PLAN.md §6 */
@@ -14,13 +15,15 @@ export const exchangeEn = {
   shares: 'Add liquidity supplies both resources in the current ratio. The provider fee grows the pool. Your share follows you through a change of government. In Claims, open Pool shares to withdraw some or all of it. The last withdrawal frees the slot.',
   stocks: 'Supplies and barter',
   hospitality: 'A fully Mercantile world can sell surplus provisions and fuel through Hospitality even without a market. The host chooses how much to keep. A visitor can buy these supplies from orbit.',
-  hover: 'Open Trade on your ship or choose your vessel at the trading port. Choose Automatic orders, then Add order. Set the resource, trigger level and quantity with the faders or enter exact values. Review and save. Back to terms keeps your edits. Closing discards unsigned changes. To disarm, remove every order and sign again. While hovering over a foreign port it tries the first eligible market pair below its price ceiling. Matching fuel fills the tank, food, oxygen and water refill provisions, and other goods go into cargo. A new owner never inherits a signed purchase order.',
-  warehouse: 'In Warehouse, Open to visitors reveals planetary stock quantities. Move object puts printed plans, selected gear, stored vessels and ground units on public display. A plan may be sold or bartered as a single item. A listed plan is unavailable to the reader. Collect a purchased plan into a free cargo space, then unload it at its destination. Other objects stay private. A small private ground reserve holds loose gear even before a warehouse exists. An ally with a planetary share can browse from orbit.',
+  hover: 'Open Trade on your ship or choose your vessel at the trading port. Choose Automatic orders, then Add order. Set the resource, trigger level and quantity with the faders or enter exact values. Review and save. Back to terms keeps your edits. Closing discards unsigned changes. To disarm, remove every order and sign again. In foreign orbit, the first eligible fixed price or pool spends goods from this ship’s hold. Matching fuel fills the tank, food, oxygen and water refill provisions, and other goods go into cargo. A new owner never inherits a signed purchase order.',
+  guard: (multiple: number) => `An order pays at most ${multiple} times the latest census conversion per tonne received. Start at parity before the first census. The check includes price impact and both pool fees. The ship skips offers above the limit. If nothing qualifies, it keeps drawing from its tank.`,
+  automatic: 'Deliveries and returning vehicles use a private warehouse first, then your ground buffer. Public rooms take no automatic deliveries. If work is waiting, move a unit or make a warehouse private. A paid job resumes without a second charge. Guest property stays hidden and guest parking needs a private room that accepts guests.',
+  warehouse: 'In Warehouse, Open to visitors reveals planetary stock quantities and your objects in the selected room. Use Move object to choose what goes into a public room or back to the private reserve. A plan may be sold or bartered as a single item. A listed plan is unavailable to the reader. Collect a purchased plan into a free cargo space, then unload it at its destination. Other objects stay private. A small private ground reserve holds loose gear even before a warehouse exists. An ally with a planetary share can browse from orbit.',
   barter: 'Dock to make a proposal. Choose displayed goods and offer a resource or portable gear from your hold. Proposals keeps the reply. The owner can accept, decline or counter. A counter keeps the original deadline. Keep the named vessel docked and both parcels available until acceptance. If several copies match the item you offer, the first one in the hold changes hands.',
   selling: 'Listings and sealed bids',
   listing: 'In Auctions, Sell an asset uses a free slot at your own market. Choose a public object, unassigned character or eligible planet. Name the payment resource and price. Signing spends a nonrefundable fuel-cell bond. Empty a hull before sale. Listing it releases its crew. A closed sale starts a relisting delay on that exact object. Cargo transfers, refits and changes of owner keep the same clock.',
   world: 'For a planet, inspect the survey, governors and available technologies. Compare the effect of the parked personal vessel with the permanent government. Confirm by typing the world name. The colony and ground reserves change hands with the world. Ships keep their owners. Your orbiting ships start drawing on their own tanks and rations when you sell.',
-  auction: 'Buy now settles at the posted price. In a sealed sale, the port holds your full maximum. To raise it you pay only the difference. Other players cannot see your maximum. The seller may withdraw until the first bid.',
+  auction: 'Buy now settles at the posted price. In a sealed sale, the port holds your full maximum. To raise it you pay only the difference. Other players cannot see your maximum. Withdrawing before the first bid puts the object back on your display. An expired sale returns it privately. If your reserve is full, unsold gear waits in Claims.',
   pricing: 'The highest maximum wins. An earlier bid breaks a tie. A sole bidder pays the reserve. Otherwise the price rises above the runner-up’s maximum, stopping at the winner’s maximum.',
   pickup: 'Collecting at the port',
   claims: 'Open Claims for proceeds, refunds, gear and visitor withdrawals. Collect into local stock on your own world or send a vessel to the original port. It can pick up from orbit even after a landing ban. Take a partial amount if space is tight. If the world is destroyed, choose a surviving colony.',
@@ -53,6 +56,8 @@ export const exchangeEn = {
     district: 'Daily limit increase per commerce district level',
     hover: 'Auto-trade rules per vessel',
     ceiling: 'Maximum cost relative to the census conversion',
+    buffer: 'Private ground buffer',
+    room: 'Places per level of an active warehouse',
     bond: 'Bond as a share of the census appraisal',
     upgrade: 'First market level for sealed bids',
     duration: 'Sealed sale lengths',
@@ -68,5 +73,5 @@ export const exchangeEn = {
     appraisal: 'The census conversion divides the pod price in the payment resource by the pod price in the requested resource. Before the first census, the conversion is at parity. Appraisals use these same prices to value replacement materials in fuel cells.',
     podRule: 'For a recruitment price, divide this resource’s supply by the trimmed supply-weighted mean. Raise the result to the supply exponent, multiply by the base, round to hundredths of a tonne and apply the floor.',
   },
-  units: { tonnes: 'T', seconds: 'real seconds', hours: 'real hours', days: 'real days', duration: 'game hours', bp: 'bp' },
+  units: { items: 'items', tonnes: 'T', seconds: 'real seconds', hours: 'real hours', days: 'real days', duration: 'game hours', bp: 'bp' },
 } as const;

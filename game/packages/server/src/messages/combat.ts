@@ -54,10 +54,6 @@ export const combat = {
     'Choose an installed unit to withdraw.',
     'Choisissez une unité déployée à retirer.',
   ),
-  matchingStorageBalanceBeFree: pair(
-    'A matching storage balance must be free before withdrawal.',
-    'Libérez l’espace de stockage correspondant avant le retrait.',
-  ),
   ownInstalledUnitsAcceptOrders: pair(
     'Only your own installed units accept orders.',
     'Seules vos propres unités déployées acceptent vos ordres.',
@@ -208,9 +204,5 @@ export const combat = {
   worldDoesNotAcceptReserves: pair(
     'This world does not accept your reserves.',
     'Ce monde n’accepte pas vos réserves.',
-  ),
-  noMatchingStorageSpaceHere: pair(
-    'There is no matching storage space here.',
-    'Aucun espace de stockage adapté ici.',
   ),
 };

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
 /** @spec docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
 /** @spec docs/BACKLOG.md#O2-33 | docs/FLIGHT.md §25 | docs/COMBAT.md §§14–15 | docs/SCHEMA.md §092 | docs/DAT.md §14.38 | docs/DESIGN_SYSTEM_APP.md §14.62 | docs/MANUAL_PLAN.md §10.39 */
@@ -285,6 +286,7 @@ export async function accessDossier(db: Db, playerId: string, bodyId: string): P
     }),
     warehouses: facilities.filter((b) => b.key === 'warehouse').map((b) => ({
       id: b.id, level: b.level, tile: b.tile_index, accepts: b.config?.guestParking === true,
+      public: b.config?.visibility === 'public',
     })),
     ports: facilities.filter((b) => b.key === 'spaceport').map((p) => ({
       id: p.id, level: p.level, tile: p.tile_index, mode: p.config?.landing ?? 'self',

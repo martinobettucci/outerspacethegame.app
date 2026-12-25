@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
 /** @spec docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
 /** @spec docs/BACKLOG.md#O2-33 | docs/FLIGHT.md §25 | docs/COMBAT.md §§14–15 | docs/SCHEMA.md §092 | docs/DAT.md §14.38 | docs/DESIGN_SYSTEM_APP.md §14.62 | docs/MANUAL_PLAN.md §10.39 */
@@ -53,14 +54,14 @@ import {formation,arriveInFormation,wakeCarrier} from './convoy.js';
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–3 | docs/DAT.md §14 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §1/§19 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–9 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
-import { canSettleStarter, deferSiegeEvent, shipBusy } from '../services/combatRules.js';
+import { canSettleStarter, deferSiegeEvent, gameHoursMs, shipBusy } from '../services/combatRules.js';
 import { convertExpedition, expeditionCrew, validExpedition } from '../services/settlement.js';
 import { destroyShip,separateHull } from '../services/combatDamage.js';
 import { abandonGround } from '../services/combatGround.js';
 import { contactAtRest, planCombatPath } from '../services/combatWatch.js';
 import { combatHandlers } from './combat.js';
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §4.1/8.1 | docs/MASTER_PLAN.md §W9a */
-import { carrierItemSpace, groundItemSpace } from '../services/itemStorage.js';
+import { carrierItemSpace, groundItemDestination, storeItem } from '../services/itemStorage.js';
 import { addStoredItem } from '../services/exchangeManifest.js';
 import { onExchangeClose, voidExchangeAtPlanet, voidExchangeBuilding } from '../services/exchange.js';
 /** @spec docs/BACKLOG.md#O3 | docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/EXCHANGE.md §1–§6 | docs/DIPLOMACY.md §1–§6 | docs/DAT.md §13 */
@@ -292,12 +293,21 @@ export const itemFabricated: EventHandler = async (client, event) => {
     ]);
     return;
   }
-  if (!bodyId||!await producerExists(client,event.payload,bodyId)) return;
-  await article(client,event.dueAt.getTime(),event.id,'produced',itemKey)
-  await client.query(
-    `INSERT INTO planet_items (body_id, item_key) VALUES ($1, $2)`,
-    [bodyId, itemKey],
-  );
+  if (!bodyId || !(await client.query('SELECT id FROM bodies WHERE id=$1 FOR UPDATE', [bodyId])).rowCount) return;
+  if (!await producerExists(client, event.payload, bodyId)) return;
+  // The first completion time survives each retry. It keeps the turn of
+  // this item and protects paid work if the factory is lost meanwhile.
+  const finishedAtMs = Number(event.payload.finishedAtMs ?? event.dueAt.getTime());
+  const payload = { ...event.payload, finishedAtMs };
+  if (await deferSiegeEvent(client, { ...event, payload }, bodyId)) return;
+  const { place } = await groundItemDestination(client, bodyId, event.id, finishedAtMs);
+  if (!place) {
+    const next = new Date(event.dueAt.getTime() + gameHoursMs(1));
+    await enqueue(client, event.kind, next, { ...payload, waitingForStorage: true });
+    return;
+  }
+  await article(client, event.dueAt.getTime(), event.id, 'produced', itemKey);
+  await storeItem(client, bodyId, itemKey, place.id);
 };
 
 /**
@@ -757,12 +767,9 @@ export const itemUninstalled: EventHandler = async (client, event) => {
       await client.query('UPDATE ships SET crusader_stock=$2 WHERE id=$1', [carrier, stock]);
     }
   } else {
-    const { available } = await groundItemSpace(client, world, event.id);
-    if (available) {
-      await client.query(
-        'INSERT INTO planet_items(body_id,item_key,id) VALUES ($1,$2,COALESCE($3::uuid,gen_random_uuid()))',
-        [world, itemKey, itemId],
-      );
+    const { place } = await groundItemDestination(client, world, event.id);
+    if (place) {
+      await storeItem(client, world, itemKey, place.id, itemId);
     } else {
       // Materialize the old flow before crediting salvage.
       await recomputePlanetRates(client, world, event.dueAt.getTime());

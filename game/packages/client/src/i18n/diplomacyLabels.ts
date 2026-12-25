@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 const en = {
@@ -224,6 +225,7 @@ const en = {
   savePort: 'Save port',
   warehouseL: 'Warehouse L',
   acceptsAlliedVehicles: 'Accepts allied vehicles',
+  makeRoomPrivateForGuests: 'Make this room private to receive guests',
   readyWhenGuestParkingOpens: 'Ready when guest parking opens',
   ownerStorageOnly: 'Owner storage only',
   stopAccepting: 'Stop accepting',
@@ -615,6 +617,7 @@ const fr: typeof en = {
   savePort: 'Enregistrer le port',
   warehouseL: 'Entrepôt N',
   acceptsAlliedVehicles: 'Accepte les véhicules alliés',
+  makeRoomPrivateForGuests: 'Rendez cette salle privée pour recevoir des invités',
   readyWhenGuestParkingOpens: 'Prêt à l’ouverture du stationnement des visiteurs',
   ownerStorageOnly: 'Stockage réservé au propriétaire',
   stopAccepting: 'Fermer aux visiteurs',

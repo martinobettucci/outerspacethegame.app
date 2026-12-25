@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3 | docs/BROADCAST.md §1–§7 | docs/SCHEMA.md §074 | docs/DAT.md §14.5 | docs/DESIGN_SYSTEM_APP.md §14.15/§14.21 | docs/MANUAL_PLAN.md §5/§10.1 | docs/OVERHAUL.md §O6.9 */
 import {chronicleGovernors} from './chronicle.js';
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
@@ -9,6 +10,8 @@ import {
   isGovernorGrade, paxMult, type HullSize, type PlanetSize, type Rarity,
 } from '@atg/shared';
 import type pg from 'pg';
+import { freeGroundPosition } from './combatStorage.js';
+import { groundItemDestination, storeItem } from './itemStorage.js';
 import { cargoItemIds } from './exchangeManifest.js';
 import { evalShipFuel, evalShipSurvival } from '../sim/shipDrain.js';
 
@@ -64,18 +67,24 @@ export async function convertExpedition(client:pg.PoolClient,body:Row,ship:Row,c
   const spent=manifest.indexOf(COLONIZER_ITEM_KEY);
   if(spent<0) throw new Error('Locked expedition lost its colonizer');
   const unload=async(key:string,id?:string|null)=>{
-    await client.query(
-      `INSERT INTO planet_items(id,body_id,item_key) VALUES(COALESCE($1::uuid,gen_random_uuid()),$2,$3)`,
-      [id??null,body.id,key],
-    );
+    // A founding vessel is consumed. Retain all of its freight even if
+    // inherited storage is saturated, just as on an empty world.
+    const { place } = await groundItemDestination(client, body.id);
+    await storeItem(client, body.id, key, place?.id ?? null, id);
   };
   for (const [i,key] of manifest.entries()) if(i!==spent) await unload(key,ids[i]);
   for (const key of ship.accessories??[]) await unload(key,ship.accessory_ids?.[key]);
-  await client.query(
-    `UPDATE ground_units SET status='stored',ship_id=NULL,body_id=$2,warehouse_id=NULL,
-       powered=false,service_at=NULL,transition_at=NULL,posture='hold'
-     WHERE ship_id=$1 AND status='cargo'`, [ship.id,body.id],
+  const { rows: carried } = await client.query(
+    "SELECT id,size FROM ground_units WHERE ship_id=$1 AND status='cargo' ORDER BY id FOR UPDATE", [ship.id],
   );
+  for (const unit of carried) {
+    const place = await freeGroundPosition(client, body.id, unit.size);
+    await client.query(
+      `UPDATE ground_units SET status='stored',ship_id=NULL,body_id=$2,warehouse_id=$3,
+         powered=false,service_at=NULL,transition_at=NULL,posture='hold' WHERE id=$1`,
+      [unit.id, body.id, place?.id ?? null],
+    );
+  }
 
   const {rows:[used]}=await client.query(
     "SELECT count(*)::int AS n FROM npcs WHERE bound_host_type='planet' AND bound_host_id=$1",

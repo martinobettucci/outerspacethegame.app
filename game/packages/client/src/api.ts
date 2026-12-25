@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-35 | docs/FLIGHT.md §27 | docs/FLEET_INSTRUCTIONS.md §11 | docs/DAT.md §14.49 | docs/DESIGN_SYSTEM_APP.md §14.70 | docs/MANUAL_PLAN.md §10.49 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O6-27 | docs/BACKLOG.md §P2 “Fungible storage” and “Efficiency engine” | docs/DESIGN_GUIDE.md §3.3b/§3.4 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §5/§8/§14.3 | docs/MANUAL_PLAN.md §5/§6 */
@@ -314,6 +315,7 @@ export interface PlanetDetail extends StorageReading {
   vehicles: {
     capacity: { s: number; m: number; l: number };
     stored: { s: number; m: number; l: number };
+    privateFree?: { s: number; m: number; l: number };
   };
   triadNudge: boolean | null;
   governance: {
@@ -539,6 +541,7 @@ export const api = {
     call<{
       items: { itemKey: string; count: number }[];
       capacity: number;
+      privateFree: number;
       fabricating: ItemTicket[];
     }>('GET', `/planets/${planetId}/items`),
   /** W6 : fabrique un item non-fongible (bâtiment hôte actif). */

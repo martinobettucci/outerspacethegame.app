@@ -1,6 +1,9 @@
+/** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
-import { PROBE, FUEL_TRANSFER_RADIUS_PC, STORAGE_BRAKE_START, type Archetype } from '@atg/shared';
+import {
+  AUTO_TRADE_MAX_COST_PER_T, FREE_GROUND_BUFFER, PROBE, FUEL_TRANSFER_RADIUS_PC, STORAGE_BRAKE_START, type Archetype,
+} from '@atg/shared';
 import type { TextCatalogue } from './en';
 
 export const fr = {
@@ -234,7 +237,7 @@ export const fr = {
     wreck: 'Épave sans propriétaire',
     autoTradeTitle: 'Commerce automatique en orbite étrangère',
     autoTradeHint:
-      'Achetez en orbite étrangère à la première offre admissible, à prix fixe ou sur une réserve d’échange. Le plafond vaut trois fois le taux du dernier recensement. Tout transfert réussi met fin à la protection initiale.',
+      `En orbite étrangère, payez avec votre cargaison jusqu’à ${AUTO_TRADE_MAX_COST_PER_T} fois le cours du dernier recensement, les deux commissions du fonds comprises. Avant le premier recensement, le cours vaut un. Si aucune offre ne convient, le vaisseau continue à puiser dans son réservoir. Un achat met fin à la protection initiale.`,
     autoTradeApplied: 'Consignes de commerce automatique enregistrées.',
     autoTradeRefused: 'Commerce automatique refusé',
     autoTradeApply: 'Appliquer les consignes',
@@ -540,10 +543,14 @@ export const fr = {
     stargateRespondRefused: 'Réponse refusée',
     vehiclesTitle: 'Véhicules',
     vehiclesHint:
-      'Places distinctes par taille. Le sol accueille deux moyens et deux petits sans hangar. Les lourds exigent un hangar.',
+      `Les retours occupent d’abord les salles privées, puis votre réserve au sol de ${FREE_GROUND_BUFFER.s} véhicules S et ${FREE_GROUND_BUFFER.m} M. Les grands véhicules exigent une salle privée.`,
+    privateFree: 'Places privées libres',
+    itemWait: 'Déplacez un objet ou rendez un entrepôt privé.',
+    heldItem: 'En attente d’une place privée',
+    itemFull: 'Les places privées sont prises ou réservées.',
     warehouseVisibility: 'Visibilité de l’entrepôt',
     warehouseVisibilityHint:
-      'En mode public, les visiteurs à quai peuvent consulter vos stocks. Le mode privé protège vos réserves stratégiques.',
+      'Ouvrir cette salle montre vos objets exposés ici et les quantités du stock planétaire aux visiteurs admis. Les biens de vos invités restent cachés. Les livraisons automatiques évitent les salles publiques.',
     warehousePrivate: 'Privé — réserve cachée',
     warehousePublic: 'Public — visible à quai',
     governanceTitle: 'Gouvernance',
@@ -615,7 +622,7 @@ export const fr = {
     yardRetool: 'Changer l’outillage moteur',
     gearTitle: 'Fabrication d’équipement',
     gearHint:
-      'Ces objets uniques sont conservés dans l’inventaire des entrepôts et installés sur les coques remisées.',
+      'Un équipement neuf rejoint d’abord un entrepôt privé, puis votre réserve au sol. Les travaux en cours réservent leur place. Une commande payée attend si sa place disparaît.',
     gearFabricate: 'Fabriquer',
     gearStarted: 'Fabrication lancée. L’objet sera livré à l’entrepôt.',
     gearRefused: 'Fabrication refusée',

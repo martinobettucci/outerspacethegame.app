@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @verifies docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
 /** @verifies docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
 /** @verifies docs/BACKLOG.md#O2-20 | docs/FLIGHT.md §18 | docs/GAME_BOOK.md §21/§22 | docs/ANIMATION.md §5 | docs/DESIGN_SYSTEM_APP.md §14.35 | docs/DAT.md §14.17 | docs/MANUAL_PLAN.md §10.14 | docs/AUDIO_PLAN.md §10 */
@@ -293,6 +294,50 @@ describe('Public sales, sealed custody and title transfer', () => {
     expect(await row('SELECT id,warehouse_id FROM planet_items WHERE id=$1', [id])).toMatchObject({ warehouse_id: store });
   });
 
+  it('returns an unbid hull, vehicle and item to a private room, keeping their identities', async () => {
+    const room = await row(
+      `INSERT INTO buildings(body_id,key,level,tile_index,status,workforce)
+       VALUES($1,'warehouse',1,2,'active',0) RETURNING id`, [port],
+    );
+    const unit = await row(
+      `INSERT INTO ground_units(body_id,owner_id,warehouse_id,unit_key,level,hp,status)
+       VALUES($1,$2,$3,'turret_light',1,100,'stored') RETURNING id`, [port, owner.id, store],
+    );
+    const hull = await row(
+      `INSERT INTO ships(owner_id,hull_category,hull_size,name,x,y,status,docked_body_id,warehouse_id)
+       SELECT $1,'cargo','s','Reed',x,y,'warehoused',id,$3 FROM bodies WHERE id=$2 RETURNING id`,
+      [owner.id, port, store],
+    );
+    const ids = [await item(), unit.id, hull.id];
+    for (const id of ids) {
+      const offer = await sale(id, true);
+      await close(offer.id);
+      expect(await asset(id)).toMatchObject({ warehouseId: room.id, public: false });
+    }
+    // The berth journal follows the hull, as it does for a move by hand.
+    const berth = await row("SELECT current_state FROM observation_intervals WHERE stream='storage' AND subject=$1", [hull.id]);
+    expect(berth?.current_state).toMatchObject({ active: true, room: room.id });
+    expect((await board(first)).selected?.assets).toEqual([]);
+  });
+
+  it('keeps unsold gear in personal pickup when only displays have room', async () => {
+    await pool.query(
+      `INSERT INTO planet_items(body_id,item_key)
+       SELECT $1,'junk_collector' FROM generate_series(1,$2)`, [port, FREE_GROUND_BUFFER.items],
+    );
+    const original = await item();
+    const listing = await sale(original, true);
+    await close(listing.id);
+    expect(await row('SELECT id FROM planet_items WHERE id=$1', [original])).toBeUndefined();
+    const [parcel] = await localClaims(owner);
+    expect(parcel).toMatchObject({ reason: 'unsold', parcel: { itemKey: 'claim_rig' } });
+    expect((await board(first)).selected?.assets).toEqual([]);
+    await expect(collectExchangeClaim(pool, owner.id, { claimId: parcel!.id })).rejects.toMatchObject({ code: 'not_available' });
+    await pool.query("UPDATE buildings SET config='{}' WHERE id=$1", [store]);
+    await collectExchangeClaim(pool, owner.id, { claimId: parcel!.id });
+    expect(await asset(original)).toMatchObject({ warehouseId: store, public: false });
+  });
+
   it('awards a simultaneous purchase once and keeps purchased gear safe until a physical pickup fits', async () => {
     const listing = await sale(await item());
     const results = await Promise.allSettled([buy(first, listing.id), buy(second, listing.id)]);
@@ -370,7 +415,8 @@ describe('Public sales, sealed custody and title transfer', () => {
       else await pool.query('DELETE FROM combat_receipts WHERE player_id=$1 AND utc_day=$2', [owner.id, due]);
     }
     expect(await localClaims(first)).toMatchObject([{ reason: 'refund', parcel: { tons: 1 } }]);
-    expect(await row('SELECT * FROM planet_items WHERE id=$1', [id])).toMatchObject({ warehouse_id: store });
+    expect(await row('SELECT * FROM planet_items WHERE id=$1', [id])).toMatchObject({ warehouse_id: null });
+    expect((await board(first)).selected?.assets.map(a => a.id)).not.toContain(id);
     const next = await item('junk_collector');
     const another = await sale(next, true);
     await bid(second, another.id, 1.5);
@@ -716,9 +762,11 @@ describe('The relisting interval follows a physical item', () => {
   });
 
   it('reserves the final place for manufacturing while a recovered item waits safely in Claims', async () => {
+    await pool.query("UPDATE buildings SET config='{}' WHERE id=$1", [store]);
     await pool.query(
-      `INSERT INTO planet_items(body_id,item_key)
-       SELECT $1,'junk_collector' FROM generate_series(1,$2)`, [port, planetItemCapacity([1]) - 1],
+      `INSERT INTO planet_items(body_id,item_key,warehouse_id)
+       SELECT $1,'junk_collector',CASE WHEN i < $3 THEN NULL ELSE $4::uuid END
+       FROM generate_series(1,$2) i`, [port, planetItemCapacity([1]) - 1, FREE_GROUND_BUFFER.items, store],
     );
     const job = await row(
       `INSERT INTO events(kind,due_at,payload) VALUES('item_fabricated',now()+interval '1 hour',
@@ -875,6 +923,11 @@ describe('Physical stores inside a supernova',()=>{
    await buy(first,settled.id)
    const {id:listingId}=await sale(held,true,1)
    await bid(second,listingId,1)
+   // A full reserve cannot turn displayed property into neutral rescue cargo.
+   await pool.query(
+     `INSERT INTO planet_items(body_id,item_key)
+      SELECT $1,'junk_collector' FROM generate_series(1,$2)`, [port, FREE_GROUND_BUFFER.items],
+   )
    const parcel=await row("SELECT id FROM exchange_claims WHERE body_id=$1 AND item_id=$2 AND player_id=$3",[port,spare,first.id])
    expect(parcel.id).toBeTruthy()
    const at=new Date()
@@ -898,6 +951,7 @@ describe('Physical stores inside a supernova',()=>{
      .toEqual({kind:'item',method:'fixed',paid:0.5,resource:'ore'})
    expect(await row("SELECT source_key FROM economic_observations WHERE stream='auction' AND source_key=$1",[settled.id])).toBeUndefined()
    expect((await row('SELECT config FROM bodies WHERE id=$1',[port])).config.annihilated).toBe(true)
+   expect(await row('SELECT id FROM exchange_claims WHERE item_id=$1',[held])).toBeUndefined()
    expect((await row('SELECT owner_id FROM bodies WHERE id=$1',[owner.home])).owner_id).toBe(owner.id)
    expect(await row("SELECT status FROM exchange_listings WHERE id=$1",[listingId])).toMatchObject({status:'void'})
    const tickets=await pool.query("SELECT tons FROM exchange_claims WHERE body_id=$1 AND player_id=$2 AND reason='refund'",[port,second.id])

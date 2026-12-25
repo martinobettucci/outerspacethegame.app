@@ -1,8 +1,10 @@
+/** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
 /** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { colonyLabels } from '../i18n/colonyLabels';
+import { textFor } from '../i18n/language';
 import { TicketFooter } from './Machining';
 import type {ItemTicket} from '@atg/shared';
 /** @spec docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.6–§14.7 | docs/OVERHAUL.md §O6.7 | docs/MANUAL_PLAN.md §6 */
@@ -38,6 +40,7 @@ export function WarehouseModal({
   colony,
   items,
   capacity,
+  privateFree,
   fabricating,
   vehicles,
   docks,
@@ -49,16 +52,14 @@ export function WarehouseModal({
   colony?:PlanetDetail['colony'];
   items: { itemKey: string; count: number }[];
   capacity: number;
+  privateFree?: number;
   fabricating: ItemTicket[];
-  vehicles: {
-    capacity: Record<'s' | 'm' | 'l', number>;
-    stored: Record<'s' | 'm' | 'l', number>;
-  } | null | undefined;
+  vehicles: PlanetDetail['vehicles'] | null | undefined;
   docks?: PlanetDocks | null;
   onDisassemble?: (itemKey: string) => Promise<void> | void;
   onClose: () => void;
 }) {
-  const legends = colonyLabels[usePanelLanguage(lang)];
+  const spoken = usePanelLanguage(lang), legends = colonyLabels[spoken], words = textFor(spoken).planet;
   const dialogRef = useDialogFocus(()=>{
     if(confirmTrash)setConfirmTrash(false);
     else if(selectedItem)setSelectedItem(null);
@@ -141,12 +142,16 @@ export function WarehouseModal({
                   );
                 })}
               </div>
-              {capacity > used && (
-                <div className="cmd-reserve-strip" aria-label={`${capacity - used} ${legends.freeItemCells}`}>
-                  {Array.from({ length: Math.min(6, Math.max(1, capacity - used)) }, (_, index) => (
+              {privateFree !== undefined && <p className="ls-section-subtitle">
+                {words.privateFree} · {privateFree}
+                {privateFree === 0 && <> · {words.itemFull} {words.itemWait}</>}
+              </p>}
+              {privateFree !== undefined && privateFree > 0 && (
+                <div className="cmd-reserve-strip" aria-label={`${privateFree} ${legends.freeItemCells}`}>
+                  {Array.from({ length: Math.min(6, privateFree) }, (_, index) => (
                     <EmptyGridCell key={index} label="Free item cell" />
                   ))}
-                  {capacity - used > 6 && <strong>+{capacity - used - 6} {legends.reserveCells}</strong>}
+                  {privateFree > 6 && <strong>+{privateFree - 6} {legends.reserveCells}</strong>}
                 </div>
               )}
             </section>
@@ -179,12 +184,14 @@ export function WarehouseModal({
                 {(['s', 'm', 'l'] as const).map((size) => {
                   const cap = vehicles?.capacity[size] ?? 0;
                   const stored = vehicles?.stored[size] ?? 0;
+                  const free = vehicles?.privateFree?.[size] ?? 0;
                   return (
                     <article className="cmd-vehicle-bank" key={size}>
                       <header>
                         <span>{size.toUpperCase()} {legends.hulls}</span>
                         <strong>{stored}/{cap}</strong>
                       </header>
+                      {vehicles?.privateFree && <small>{words.privateFree} · {free}</small>}
                       <div className="cmd-cell-grid">
                         {Array.from({ length: Math.min(stored, 8) }, (_, index) => (
                           <span className="cmd-hull-cell" key={`used-${index}`}>
@@ -193,7 +200,7 @@ export function WarehouseModal({
                             <small>{legends.storedHull}</small>
                           </span>
                         ))}
-                        {Array.from({ length: Math.min(Math.max(0, cap - stored), Math.max(1, 8 - stored)) }, (_, index) => (
+                        {Array.from({ length: Math.min(free, Math.max(1, 8 - stored)) }, (_, index) => (
                           <EmptyGridCell key={`free-${index}`} label={`Free ${size.toUpperCase()} berth`} />
                         ))}
                         {cap === 0 && <EmptyGridCell label={`No ${size.toUpperCase()} capacity`} />}

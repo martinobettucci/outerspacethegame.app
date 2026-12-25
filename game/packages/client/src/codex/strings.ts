@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-45 | docs/AUDIO_PLAN.md §11.2 | docs/DAT.md §14.46 | docs/DESIGN_SYSTEM_APP.md §14.67 | docs/MANUAL_PLAN.md §10.46 */
 /** @spec docs/BACKLOG.md#O1-44 | docs/OVERHAUL.md §O1.44 | docs/ASSET_PIPELINE.md §10.11 | docs/DESIGN_SYSTEM_APP.md §14.66 | docs/DAT.md §14.45 | docs/MANUAL_PLAN.md §10.45 */
 /** @spec docs/BACKLOG.md#O1-43 | docs/OVERHAUL.md §O1.43 | docs/ASSET_PIPELINE.md §10.10 | docs/ANIMATION.md §9 | docs/DAT.md §14.44 | docs/MANUAL_PLAN.md §10.44 */
@@ -183,7 +184,7 @@ export const codexEn = {
     partial:
       'With an active level-3 industry, place or upgrade a building, order a hull or fabricate equipment without a deposit. Research is paid up front unless the project offers Review funding. Open Active works to check the queue, paid steps and next payment. Each step needs every listed resource, including the crystal of the paying world. A shortage pauses work until supplies return. Losing the machining line pauses work until another can take over. Losing the actual yard or workshop cancels its builds. Demolition refunds a share of the investment already paid.',
     warehouse:
-      'Open a warehouse to see what is physically there. Fabricated items are grouped into engine, armour, fuel, observation, weapon, cargo and accessory bays; stored vehicles keep separate S, M and L vaults. Select a cell and drag the model to inspect it. Use the arrow keys to turn, plus and minus to zoom, and Home to reset the angle. The dossier lists the actions available to you. A portable colonizer travels as cargo and cannot be dismantled.',
+      'Open a warehouse to check total storage and the private places still free. New equipment and returning vehicles use active private rooms first, then your ground buffer. Opening a room to visitors displays your objects there. Guest property stays hidden. Fabricated items are grouped into engine, armour, fuel, observation, weapon, cargo and accessory bays; stored vehicles keep separate S, M and L vaults. Select a cell and drag the model to inspect it. Use the arrow keys to turn, plus and minus to zoom, and Home to reset the angle. The dossier lists the actions available to you. A portable colonizer travels as cargo and cannot be dismantled.',
     noPlanet: 'Open one of your worlds to browse the building types its tech DNA allows.',
     loadError: 'Could not read this world’s tech DNA — try again.',
     single: 'Single',
@@ -317,7 +318,7 @@ export const codexEn = {
       'The service bay shows the actual hull, its fittings and its cargo. Select available equipment while the ship is warehoused and choose Preview on hull. Rotate it to check the mount. Chipped paint and scorched nozzles are ordinary wear. Check hull integrity to assess damage. Choose Show fitted hull to remove the preview. Only installation spends materials and reserves a bay.',
     lead: 'Hulls carry gear: accessories you fabricate planet-side, store as items in a warehouse, and bolt onto a warehoused hull. Each piece occupies one slot of its family — and upgrades share those same family slots, so every fitting is an arbitrage between an upgrade and an accessory.',
     fabrication:
-      'An accessory is fabricated where its host building stands and works, from that world’s stockpile. Its grade is fixed at fabrication: an ENHANCED piece needs a high-level host building to build — but once it exists it is an ordinary item. Installing gear demands no technology at all; anything you buy, salvage or haul in fits any hull with a free slot of the right family.',
+      'Use the host building to fabricate gear from local stock. Check the free private places before ordering. Pending work reserves space. If the room becomes public, a finished item waits for private space. Move an item or make a warehouse private to release it. It keeps waiting even if you demolish its factory. Its grade is fixed at fabrication: an ENHANCED piece needs a high-level host building to build — but once it exists it is an ordinary item. Installing gear demands no technology at all; anything you buy, salvage or haul in fits any hull with a free slot of the right family.',
     management:
       'A quick ship selection keeps fuel, hull and their current flows visible. Open the hull for hands-on work: the hull sits in a maintenance cradle where you can rotate it and inspect its fittings, fitted systems occupy their true family slots, cargo occupies visible boxes and the instrument column stays alongside them. Select the object you mean to use, install, remove, activate or unload; its dossier then shows only actions that are legal now.',
     classes:
@@ -325,9 +326,9 @@ export const codexEn = {
     warnBatch:
       'A started batch procedure immobilises the hull until its term — and aborting one does not give the inputs back. Commit only what you can afford to lose the moment you press start.',
     freight:
-      'Fitted or not, gear also travels as freight. A docked ship can take an item from the local balance into its hold — where it occupies a full container, just like a ton of ore — carry it across the sky, and set it down in another balance. A full balance simply refuses the delivery; nothing is ever melted down in transit.',
+      'Fitted or not, gear also travels as freight. A docked ship can take an item from the local balance into its hold — where it occupies a full container, just like a ton of ore — carry it across the sky, and set it down in another balance. If private storage is full, the item stays aboard.',
     removal:
-      'Removing an accessory takes time. A free place at the yard or aboard the carrier is reserved for its return. If the ship or host changes hands, the piece stays mounted. If storage is full when removal ends, the yard breaks it down for materials. You can also dismantle a stored piece yourself. A colonizer can only be used as freight for a new settlement.',
+      'Removing an accessory takes time. A free private place at the yard or aboard the carrier is reserved for its return. If the ship or host changes hands, the piece stays mounted. If storage is full when removal ends, the yard breaks it down for materials. You can also dismantle a stored piece yourself. A colonizer can only be used as freight for a new settlement.',
     exactIntro: 'The fixed frame around every piece of gear:',
     exactUninstall: 'Uninstalling a fitted accessory (warehoused hull) takes',
     exactRefund: 'Disassembly refunds this share of the fabrication cost',

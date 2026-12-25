@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O6-27 | docs/BACKLOG.md §P2 “Fungible storage” and “Efficiency engine” | docs/DESIGN_GUIDE.md §3.3b/§3.4 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §5/§8/§14.3 | docs/MANUAL_PLAN.md §5/§6 */
@@ -7,7 +8,9 @@
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–5 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P7 “Accessibility pass + i18n”; CLAUDE.md §23. */
 /** English is the default. The other bridge catalogues satisfy this same contract. */
-import { PROBE, FUEL_TRANSFER_RADIUS_PC, STORAGE_BRAKE_START, type Archetype } from '@atg/shared';
+import {
+  AUTO_TRADE_MAX_COST_PER_T, FREE_GROUND_BUFFER, PROBE, FUEL_TRANSFER_RADIUS_PC, STORAGE_BRAKE_START, type Archetype,
+} from '@atg/shared';
 
 export const t = {
   appName: 'ATG — Across The Galaxies',
@@ -240,7 +243,7 @@ export const t = {
     wreck: 'Ownerless wreck',
     autoTradeTitle: 'Auto-trade (foreign hover)',
     autoTradeHint:
-      'Buy from the first eligible fixed price or pool in foreign orbit. The ceiling is three times the current census conversion. A successful transfer ends initial protection.',
+      `In foreign orbit, spend cargo at up to ${AUTO_TRADE_MAX_COST_PER_T} times the latest census conversion, including both pool fees. Before the first census, use parity. If no pair qualifies, the ship keeps drawing from its tank. A purchase ends initial protection.`,
     autoTradeApplied: 'Auto-trade rules applied.',
     autoTradeRefused: 'Auto-trade refused',
     autoTradeApply: 'Apply rules',
@@ -546,10 +549,14 @@ export const t = {
     stargateRespondRefused: 'Response refused',
     vehiclesTitle: 'Vehicles',
     vehiclesHint:
-      'Separate balances per size — ground buffer 2 M + 2 S without a warehouse; heavies need one.',
+      `Returns use private rooms first, then your buffer of ${FREE_GROUND_BUFFER.s} S and ${FREE_GROUND_BUFFER.m} M vehicles. Large vehicles need a private room.`,
+    privateFree: 'Private places free',
+    itemWait: 'Move an item or make a warehouse private.',
+    heldItem: 'Waiting for private space',
+    itemFull: 'Private storage is full or reserved.',
     warehouseVisibility: 'Warehouse visibility',
     warehouseVisibilityHint:
-      'Public = stock browsable by anyone docked (advertisement AND leak). Private = hidden strategic reserve.',
+      'Opening this room shows your objects here and planetary stock quantities to eligible visitors. Guest property stays hidden. Automatic deliveries skip public rooms.',
     warehousePrivate: 'Private — hidden reserve',
     warehousePublic: 'Public — browsable dockside',
     governanceTitle: 'Governance',
@@ -620,7 +627,7 @@ export const t = {
     yardRetool: 'Retool engines',
     gearTitle: 'Gear fabrication',
     gearHint:
-      'Non-fungible items — stored under your warehouses\u2019 item balance, installed on warehoused hulls.',
+      'New gear uses a private warehouse first, then your ground buffer. Pending work reserves space. A paid job waits if its place becomes unavailable.',
     gearFabricate: 'Fabricate',
     gearStarted: 'Fabrication started — the item will reach the warehouse.',
     gearRefused: 'Fabrication refused',

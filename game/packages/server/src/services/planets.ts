@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O6-27 | docs/BACKLOG.md §P2 “Fungible storage” and “Efficiency engine” | docs/DESIGN_GUIDE.md §3.3b/§3.4 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §5/§8/§14.3 | docs/MANUAL_PLAN.md §5/§6 */
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
@@ -79,10 +80,11 @@ import {
   spaceportDocks,
   TECH_NODES,
   type TechNodeKey,
-  vehicleCapacity,
   jobsOptimal,
 } from '@atg/shared';
 import type pg from 'pg';
+import { groundBalances, privateVehicleSpace } from './combatStorage.js';
+import { groundItemDestination, storeItem } from './itemStorage.js';
 import { BASE_SKY_PC, TELESCOPE_SCOPE_PC_PER_LEVEL } from './world.js';
 import { config } from '../config.js';
 import { evalLazy, whenReaches } from '../sim/lazy.js';
@@ -240,6 +242,7 @@ export interface PlanetDetail extends StorageReading {
   vehicles: {
     capacity: { s: number; m: number; l: number };
     stored: { s: number; m: number; l: number };
+    privateFree: { s: number; m: number; l: number };
   };
   /** Gouvernance (GB §11) : exigence, sièges, G, vaisseau parqué. */
   governance: {
@@ -376,31 +379,12 @@ export async function planetDetail(
       };
     }
 
-    // Entrepôt de véhicules (GB §9, chunk AD) : balances SÉPARÉES par
-    // taille — pas de débordement S→M→L, contrairement aux docks.
-    const vehicleCap = vehicleCapacity(
-      buildingRows
-        .filter((b) => b.key === 'warehouse' && b.status === 'active')
-        .map((b) => Number(b.level)),
-    );
-    const { rows: warehousedRows } = await client.query(
-      `SELECT hull_size, count(*)::int AS n FROM (
-         SELECT hull_size FROM ships WHERE docked_body_id = $1 AND status = 'warehoused'
-         UNION ALL
-         SELECT size FROM ground_units WHERE body_id = $1 AND status IN ('stored','installing','returning')
-       ) AS vehicles GROUP BY hull_size`,
-      [bodyId],
-    );
+    const balances = await groundBalances(client, bodyId);
     const { rows: groundUnits } = await client.query(
       `SELECT id, unit_key AS key, level, powered FROM ground_units
        WHERE body_id = $1 AND status IN ('installed','impounded','returning') ORDER BY id`,
       [bodyId],
     );
-    const vehiclesStored = { s: 0, m: 0, l: 0 };
-    for (const r of warehousedRows) {
-      vehiclesStored[r.hull_size as 's' | 'm' | 'l'] = Number(r.n);
-    }
-
     // Nudge triade (DG §11.2) : les hubs veulent food/cells + water/cells
     // + fuel/cells — on alerte quand AUCUNE paire FOOD n'existe dans la
     // portée TÉLESCOPE du propriétaire (canon : « within telescope range »
@@ -531,7 +515,7 @@ export async function planetDetail(
       triadNudge,
       docks,
       groundUnits,
-      vehicles: { capacity: vehicleCap, stored: vehiclesStored },
+      vehicles: { capacity: balances.capacity, stored: balances.stored, privateFree: privateVehicleSpace(balances) },
       governance: await governanceOf(client, bodyId, snap.size, playerId),
       deposits: Object.entries(snap.deposits)
         .map(([resource, remaining]) => {
@@ -800,10 +784,9 @@ export async function maybeGrantFreeColonizer(
     [bodyId],
   );
   if (!port[0]) return false;
-  await client.query(
-    `INSERT INTO planet_items (body_id, item_key) VALUES ($1, $2)`,
-    [bodyId, COLONIZER_ITEM_KEY],
-  );
+  // The guaranteed first kit stays private even if no ordinary place is free.
+  const { place } = await groundItemDestination(client, bodyId);
+  await storeItem(client, bodyId, COLONIZER_ITEM_KEY, place?.id ?? null);
   await client.query(
     `UPDATE bodies SET free_colonizer_granted = true WHERE id = $1`,
     [bodyId],

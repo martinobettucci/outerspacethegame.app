@@ -637,3 +637,7 @@ can cause it.
 ## 10.60 — Inspect a resource or a telescope
 
 Teach how to examine a stock specimen and what its movement represents, where to find the authoritative tonnage and what to do if the monitor cannot use 3D. Describe the selected instrument's range, how to read its sweep and the distinction from another sensor or a hazard. Keep instructions in both languages and do not infer private contacts.
+
+## 10.61 — Private arrivals
+
+Where the screen shows a warehouse, explain that arriving goods go to a private room, then to the ground buffer, and never to a public display. Say that a paid order waits for a free place without a second payment. For a ship in hover, explain that automatic purchases stop above the price limit and that the ship then draws on its own tank. Read the limit and the capacities from the shared rules. Name no room, world or trading partner the player has not found.

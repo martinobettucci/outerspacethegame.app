@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
 import { notices } from '../messages/catalogue.js';
@@ -10,9 +11,8 @@ import { requireWorldService } from '../custody/worldAccess.js'
 import { requireLiveCrew } from './lifeSupport.js';
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §4–§5 | docs/DESIGN_GUIDE.md §6/§8.6 | docs/MANUAL_PLAN.md §5. */
 import {
-  canAcceptLanding, COMBAT, DOCK_DWELL_HOURS_DEFAULT, dwellMult, FREE_GROUND_BUFFER,
-  INTEL_TIER_DEVELOPMENT, MIN_CREW, occupiesDock, permitsVisit, vehicleCapacity,
-  WAREHOUSE_L1_CAPACITY, WAREHOUSE_LEVEL_MULT,
+  canAcceptLanding, COMBAT, DOCK_DWELL_HOURS_DEFAULT, dwellMult,
+  INTEL_TIER_DEVELOPMENT, MIN_CREW, occupiesDock, permitsVisit,
   type DockedHull, type HullSize, type LandingMode, type PortBrief, type SpaceportDockConfig,
 } from '@atg/shared';
 import type pg from 'pg';
@@ -26,6 +26,7 @@ import { isSanctuary, assertOffSiege, assertShipFree, deferSiegeEvent, gameHours
 import { visitorRule, visitorRules } from './diplomacyAccess.js';
 import { privilegesAt, type Db } from './diplomacyCore.js';
 import { batchProcessRunning } from './conversions.js';
+import { groundBalances, groundSpace } from './combatStorage.js';
 import { assertShipUnlisted, canLaunchPurchase } from './exchangeInventory.js';
 
 interface Port extends SpaceportDockConfig { mode: LandingMode; dwellHours: number }
@@ -154,6 +155,7 @@ export async function portBrief(db: Db, actor: string, bodyId: string): Promise<
     : null;
   const guestParking = visitor.parking && !!(await db.query(
     `SELECT 1 FROM buildings WHERE body_id=$1 AND key='warehouse' AND status='active'
+       AND config->>'visibility' IS DISTINCT FROM 'public'
        AND config @> '{"guestParking":true}'::jsonb LIMIT 1`, [bodyId],
   )).rowCount;
   return {
@@ -245,46 +247,25 @@ export async function completeLanding(
   await contactAtRest(client,ship.id,nowMs);
 }
 
-/** Physical per-room occupancy never spills across sizes. The owner uses
- * the buffer before an actual warehouse. A guest has only opted-in rooms. */
+/** Use the same physical ledger as ground vehicles. A named room never
+ * bypasses privacy or guest consent, even with an empty buffer. */
 export async function selectWarehouse(
   client: pg.PoolClient, bodyId: string, actor: string, size: HullSize, requestedId?: string,
 ) {
-  await requireWorldService(client,bodyId,'civilLanding');
+  await requireWorldService(client, bodyId, 'civilLanding');
   const visitor = await visitorRule(client, bodyId, actor);
   if (!visitor.owner && !visitor.parking) {
     throw new CommandError('forbidden', notices.storageRequiresFriendlyPort);
   }
-  const { rows: rooms } = await client.query(
-    `SELECT id,level,config FROM buildings WHERE body_id=$1 AND key='warehouse' AND status='active'
-       ORDER BY COALESCE(config->>'visibility'='public',false),tile_index,id`, [bodyId],
-  );
-  const { rows: occupied } = await client.query(
-    `SELECT warehouse_id,count(*)::int AS n FROM ships
-       WHERE docked_body_id=$1 AND status='warehoused' AND hull_size=$2 GROUP BY warehouse_id`,
-    [bodyId, size],
-  );
-  const { storedGroundCount } = await import('./combatGround.js');
-  const stored = occupied.reduce((n, r) => n + r.n, 0) + await storedGroundCount(client, bodyId, size);
-  const cap = vehicleCapacity(rooms.map((w) => Number(w.level)))[size];
-  if (stored >= cap) {
-    throw new CommandError('not_available', cap === 0
-      ? notices.largeVehiclesNeedActiveWarehouse
-      : notices.reserveSizeFull(size.toUpperCase(), stored, cap));
-  }
-  const inRoom = async (id: string | null) =>
-    Number(occupied.find((r) => r.warehouse_id === id)?.n ?? 0) +
-      await storedGroundCount(client, bodyId, size, id);
-  if (visitor.owner && !requestedId && await inRoom(null) < FREE_GROUND_BUFFER[size]) {
-    return { warehouseId: null, guest: false };
-  }
-  for (const room of rooms) {
-    if (requestedId && room.id !== requestedId) continue;
-    if (!visitor.owner && room.config?.guestParking !== true) continue;
-    const roomCap = WAREHOUSE_L1_CAPACITY[size] * (WAREHOUSE_LEVEL_MULT[room.level - 1] ?? 0);
-    if (await inRoom(room.id) < roomCap) return { warehouseId: room.id, guest: !visitor.owner };
-  }
-  throw new CommandError('not_available', notices.noEligibleWarehouseRoomHull);
+  const balances = await groundBalances(client, bodyId);
+  const { place } = groundSpace(balances, size, {
+    allowBuffer: visitor.owner, guestParking: !visitor.owner, requestedId,
+  });
+  if (place) return { warehouseId: place.id, guest: !visitor.owner };
+  if (!visitor.owner) throw new CommandError('not_available', notices.noGuestHullSpace);
+  if (!balances.capacity[size]) throw new CommandError('not_available', notices.largeHullsNeedPrivateRoom);
+  throw new CommandError('not_available',
+    requestedId ? notices.choosePrivateRoomHull : notices.privateHullStorageFull(size.toUpperCase()));
 }
 
 /** These are exit rights. A political change must never give the host the

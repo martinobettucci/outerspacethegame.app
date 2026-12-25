@@ -612,8 +612,14 @@ automatic return and carrier support see [Flight §§9–11](FLIGHT.md).
 - Over **own planet**: drained from planet stock (canon).
 - Over **foreign planet**: drained from ship stock; ship may run auto-trade
   policies against the local market (canon). **Default policy bounds:**
-  auto-buy refuses prices > 3× the census median [TUNE]; a survival-dry
-  alarm fires at 25% remaining with a default **auto-flee-home** policy armed
+  auto-buy pays at most **3 × the latest census conversion** [TUNE].
+  Divide the global pod price in the payment resource by the pod price
+  in the requested resource, using parity before the first census.
+  Compare gross payment per net tonne received, including price impact
+  and both pool fees. A price at the limit is eligible. If no pair
+  qualifies, the ship keeps drawing from its tank
+  ([Exchange §3](EXCHANGE.md)). A survival-dry alarm fires at 25%
+  remaining with a default **auto-flee-home** policy armed
   (owners can disarm). (Anti survival-extortion.)
 
 ---
@@ -871,9 +877,10 @@ sprite contract in `docs/ASSET_PIPELINE.md`.
   round-5 "upkeep everywhere"; the capacity limit replaces the upkeep
   anti-abuse). Offline-unfed installed units still don't count as garrison.
   **Free ground buffer without warehouse: 2 M + 2 S vehicles + 10 items**
-  [TUNE — owner: "genre 2 2 et 10"; interpretation flagged]. **A factory
-  BLOCKS when the buffer and all warehouses are full** and the output is
-  neither installed nor listed. **Allied parking**: per-planet master switch
+  [TUNE — owner: "genre 2 2 et 10"; interpretation flagged]. **Automatic arrivals
+  use an active private warehouse first, then the owner's free buffer.**
+  A full private reserve blocks the line even when a public display has
+  space ([Exchange §2](EXCHANGE.md)). **Allied parking**: per-planet master switch
   + per-warehouse config; ally = faction member or whitelist; **only the
   owner retrieves its vehicle**; allied goods present at conquest are
   captured with everything else (warehouses are THE spoil — ready-to-use,

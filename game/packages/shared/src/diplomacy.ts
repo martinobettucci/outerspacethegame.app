@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §2–4/§9 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §1–§6 | docs/DESIGN_GUIDE.md §4.1/§5.1/§6/§8/§15 | docs/MANUAL_PLAN.md §5. */
 import type { Archetype, HullSize } from './types.js';
@@ -239,7 +240,7 @@ export interface AccessDossier extends FacilityPolicy {
   sanctuary: boolean;
   workshop: number;
   candidates: (Contact & WorldPermits & { affiliated: boolean; hostile: boolean })[];
-  warehouses: { id: string; level: number; tile: number | null; accepts: boolean }[];
+  warehouses: { id: string; level: number; tile: number | null; accepts: boolean; public: boolean }[];
   ports: { id: string; level: number; tile: number | null; mode: LandingMode;
     selfReserved: number; allyReserved: number; dwellHours: number }[];
   gates: (NamedSovereign & { private: boolean; allowed: string[] })[];

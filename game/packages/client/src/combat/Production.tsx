@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM_APP.md §8/§14.79 | docs/MANUAL_PLAN.md §5/§10.59 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/DESIGN_GUIDE.md §6/§9.2/§10 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6/§14 | docs/MANUAL_PLAN.md §6 */
@@ -93,6 +94,8 @@ export function ProductionGrid({ world, variant, district, selectLine, choose }:
             : <span>{copy.waiting} · {format.lineTime(job.durationMs,world.timeScale)}</span>}
         </div>
       </div>)}
+      {district.jobs.some(job => job.blocked) && !world.siege &&
+        <p className="def-hint" role="status">{copy.privateFull}</p>}
       {district.jobs.length > 1 && <p className="def-hint">{copy.lineBusy}</p>}
     </> : <Inactive reason={copy.noDistrict} />}
   </div>;
@@ -110,7 +113,7 @@ export function ProductionOrder({ world, variant, district, choose, controls }: 
   const missing = deficits(price,world.supplies);
   const reason = productionReason(world,card,level,district,{copy,format});
   const size = UNITS[key].size;
-  const full = world.stored[size] >= world.capacity[size];
+  const free = world.privateFree?.[size] ?? Math.max(0, world.capacity[size] - world.stored[size]);
   const action = card.unlocked ? copy.build : copy.unlock;
   function submit() {
     if (!card || reason) return;
@@ -139,7 +142,10 @@ export function ProductionOrder({ world, variant, district, choose, controls }: 
         {missing.map(({ resource, need }) => <ResourceInline key={resource} resource={resource} amount={need} suffix=" T" />)}
       </div>}
       <Inactive reason={reason} />
-      {card.unlocked && full && !!world.capacity[size] && <p className="def-hint">{copy.remaining}</p>}
+      {card.unlocked && !!world.capacity[size] && <p className="def-hint">
+        {copy.privateFree} · {size.toUpperCase()} {free}
+        {free === 0 && <span data-risk> · {copy.remaining}</span>}
+      </p>}
       {!reason && (
         <FirstMineNotice
           id="unit-first-mine"

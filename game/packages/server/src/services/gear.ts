@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
 import { notices } from '../messages/catalogue.js';
@@ -15,7 +16,7 @@ import { display } from '../observatory/clocks.js';
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–5 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §4.1/§6/§8.1 | docs/SCHEMA.md §071_exchange_manifest */
 import { addStoredItem, cargoItemIds, mountAccessory, takeStoredItem } from './exchangeManifest.js';
-import { carrierItemSpace, groundItemSpace } from './itemStorage.js';
+import { carrierItemSpace, groundItemDestination, groundItemSpace, storeItem } from './itemStorage.js';
 import { colonyQuote } from './flightIndustry.js';
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §2/§4 | docs/MASTER_PLAN.md §W6 | docs/BACKLOG.md §P3 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2/§8.8 */
 /**
@@ -38,7 +39,6 @@ import {
   governancePrivileges,
   HULLS,
   isCrusader,
-  planetItemCapacity,
   paxMult,
   UNINSTALL_HOURS,
   type HullCategory,
@@ -203,13 +203,8 @@ export async function fabricateGear(
         notices.fabricationSite(def.fabricator, minLevel > 1 ? ` L${minLevel}+` : ''),
       );
     }
-    const { capacity: cap, reserved } = await groundItemSpace(client, planetId);
-    if (reserved >= cap) {
-      throw new CommandError(
-        'not_available',
-        notices.warehouseFull(reserved, cap),
-      );
-    }
+    const { available } = await groundItemSpace(client, planetId);
+    if (!available) throw new CommandError('not_available', notices.itemStorageFull);
     // Admission follows both physical locks. Waiting for a port to
     // finish commissioning cannot grant production time on that port.
     const nowMs = opts.nowMs ?? Date.now();
@@ -505,6 +500,7 @@ export async function listPlanetGear(
 ): Promise<{
   items: { itemKey: string; count: number }[];
   capacity: number;
+  privateFree: number;
   fabricating: ItemTicket[];
 }> {
   const c = await pool.connect();
@@ -523,13 +519,10 @@ export async function listPlanetGear(
        WHERE body_id = $1 GROUP BY item_key ORDER BY item_key`,
       [planetId],
     );
-    const { rows: wh } = await c.query(
-      `SELECT level FROM buildings
-       WHERE body_id = $1 AND key = 'warehouse' AND status = 'active'`,
-      [planetId],
-    );
+    const { capacity, available: privateFree } = await groundItemSpace(c, planetId);
     const { rows: fab } = await c.query(
-      `SELECT id,payload->>'hostId' AS host_id,payload->>'itemKey' AS item_key, due_at FROM events
+      `SELECT id,payload->>'hostId' AS host_id,payload->>'itemKey' AS item_key, due_at,
+              payload->>'waitingForStorage'='true' AS waiting FROM events
        WHERE kind = 'item_fabricated' AND processed_at IS NULL
          AND payload->>'bodyId' = $1
        ORDER BY due_at`,
@@ -538,6 +531,7 @@ export async function listPlanetGear(
     const fabricating: ItemTicket[] = fab.map(r=>({
       id:String(r.id),hostId:r.host_id,itemKey:r.item_key,
       completesAt:new Date(r.due_at).toISOString(),order:null,
+      ...(r.waiting && { waitingForStorage: true }),
     }));
     for(const order of await listWorkOrders(c,planetId,playerId)){
       if(order.kind==='item')fabricating.push({
@@ -547,7 +541,7 @@ export async function listPlanetGear(
     await c.query('COMMIT');
     return {
       items: items.map((r) => ({ itemKey: r.item_key, count: r.n })),
-      capacity: planetItemCapacity(wh.map((w) => Number(w.level))),
+      capacity, privateFree,
       fabricating,
     };
   } catch (error) {
@@ -745,17 +739,9 @@ export async function unloadItemCargo(
       if (world[0]?.owner_id !== playerId) {
         throw new CommandError('forbidden', notices.doNotOwnWorld);
       }
-      const {capacity: cap, reserved} = await groundItemSpace(client, ship.docked_body_id);
-      if (reserved + 1 > cap) {
-        throw new CommandError(
-          'not_available',
-          notices.itemLimit(reserved, cap),
-        );
-      }
-      await client.query(
-        `INSERT INTO planet_items (body_id, item_key, id) VALUES ($1, $2, COALESCE($3::uuid,gen_random_uuid()))`,
-        [ship.docked_body_id, itemKey, itemId],
-      );
+      const { place } = await groundItemDestination(client, ship.docked_body_id);
+      if (!place) throw new CommandError('not_available', notices.itemStorageFull);
+      await storeItem(client, ship.docked_body_id, itemKey, place.id, itemId);
     }
     itemCargo.splice(at, 1);
     await client.query(`UPDATE ships SET item_cargo = $2, item_cargo_ids = $3 WHERE id = $1`, [

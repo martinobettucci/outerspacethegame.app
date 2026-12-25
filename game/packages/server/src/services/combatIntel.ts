@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
 /** @spec docs/BACKLOG.md#O4-14 | docs/COMBAT.md §25 | docs/ANIMATION.md §12 | docs/DESIGN_SYSTEM_APP.md §14.74 | docs/MANUAL_PLAN.md §10.53 | docs/DAT.md §14.54 */
 /** @spec docs/BACKLOG.md#O4-11 | docs/COMBAT.md §22 | docs/ANIMATION.md §10 | docs/ASSET_PIPELINE.md §10.5 | docs/DESIGN_SYSTEM_APP.md §14.71 | docs/DAT.md §14.50 | docs/MANUAL_PLAN.md §10.50 */
@@ -29,7 +30,7 @@ import {
   receivedToday, shieldCovers, shieldsFor,
 } from './combatRules.js';
 import { EXPOSED_HULL, fighters, hullPoint, hullRows, sanctuaryDock } from './combatHulls.js';
-import { asGroundVehicle, groundBalances, groundSlots } from './combatStorage.js';
+import { asGroundVehicle, groundBalances, groundSlots, privateVehicleSpace } from './combatStorage.js';
 import { districtAuthority, hasMilitaryAuthority, unitCards, unitLines } from './combatIndustry.js';
 import { visitorRule } from './diplomacyAccess.js';
 import {fleetRegister} from './fleetRoster.js';
@@ -300,6 +301,7 @@ export async function garrisonWorld(
     result.terrain={climate:body.climate,size:body.size,artificial:body.config?.artificial===true,...(world.own&&{plots:body.tiles,plan:await localPlan(c,playerId,bodyId)})};
   }
   if (!world.own) return result;
+  result.privateFree = privateVehicleSpace(balances);
   result.bindUntil = body.account_bound_until ? combatMs(body.account_bound_until) : null;
   result.graceUntil = body.colonized_at ? colonyGraceUntilMs(combatMs(body.colonized_at), config.TIME_SCALE) : null;
   const authority = await districtAuthority(c, body);

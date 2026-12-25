@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–7 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P3 “Vehicle warehouse” and §P4 “Manual channel”; docs/GAME_BOOK.md §9; docs/DESIGN_GUIDE.md §3.3b/§6. */
 /**
@@ -145,7 +146,7 @@ describe('tampon au sol (aucun warehouse) : 2 M + 2 S, jamais de L', () => {
     await warehouseShip(pool, owner, s2);
     const s3 = await dockedShip(owner, 'cargo', 's', ownerStarter);
     await expect(warehouseShip(pool, owner, s3)).rejects.toThrow(
-      /Size S vehicle storage is full \(2\/2\)/,
+      /Private storage full for size S/,
     );
     const m1 = await dockedShip(owner, 'civil', 'm', ownerStarter);
     await warehouseShip(pool, owner, m1); // le M libre n'a PAS servi au S
@@ -156,7 +157,7 @@ describe('tampon au sol (aucun warehouse) : 2 M + 2 S, jamais de L', () => {
   it('le lourd est refusé structurellement sans warehouse', async () => {
     const l1 = await dockedShip(owner, 'cargo', 'l', ownerStarter);
     await expect(warehouseShip(pool, owner, l1)).rejects.toThrow(
-      /Large vehicles need an active warehouse/,
+      /Large hulls need an active private warehouse/,
     );
   });
 });

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1–§6 | docs/DESIGN_GUIDE.md §3.5, §6, §11, §18 | docs/MANUAL_PLAN.md §1–§6 | docs/DESIGN_SYSTEM.md §6–§9 | docs/DESIGN_SYSTEM_APP.md §5/§5.1/§7/§9 */
 /** @verifies docs/BACKLOG.md#O3 | docs/EXCHANGE.md §3–§7 | docs/MANUAL_PLAN.md §2/§6 | docs/DESIGN_GUIDE.md §11.1–§11.5 */
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -13,6 +14,8 @@ describe('Market Codex', () => {
     const rows = new Map(Array.from(section.matchAll(
       /<li class="ls-codex-fact"><span>([^<]+)<\/span><strong>([^<]+)<\/strong><\/li>/g,
     ), (match) => [match[1], match[2]]));
+    const sizes = (stock: Record<'s' | 'm' | 'l' | 'items', number>) =>
+      `${stock.s} S · ${stock.m} M · ${stock.l} L · ${stock.items} items`;
     const pct = (n: number) => `${Math.round(100 * n)}%`;
     expect(Object.fromEntries(rows)).toEqual({
       [label.shield]: `${shared.COMBAT.receiptLimitT} T`,
@@ -30,6 +33,8 @@ describe('Market Codex', () => {
       [label.district]: pct(shared.COMMERCE_DAILY_BONUS),
       [label.hover]: String(shared.MAX_AUTO_TRADE_RULES),
       [label.ceiling]: `×${shared.AUTO_TRADE_MAX_COST_PER_T}`,
+      [label.buffer]: sizes(shared.FREE_GROUND_BUFFER),
+      [label.room]: sizes(shared.WAREHOUSE_L1_CAPACITY),
       [label.bond]: pct(shared.AUCTION_BOND_RATE),
       [label.upgrade]: `L${shared.AUCTION_MARKET_LEVEL}`,
       [label.duration]: `${shared.AUCTION_HOURS.join(' / ')} game hours`,

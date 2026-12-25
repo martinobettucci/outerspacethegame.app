@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
@@ -10,7 +11,7 @@ import { WorldBusy } from '../sim/events.js';
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1–§6 | docs/DESIGN_GUIDE.md §3.3b, §6, §7, §11, §18 */
 import {
   HULLS, containersUsedTotal, effectiveContainers, exchangeDailyMultiplier, exchangeHouseFeeBp,
-  governancePrivileges, isExchangeResource, planetItemCapacity,
+  governancePrivileges, isExchangeResource,
   type ExchangeHull, type ExchangeShip, type HullCategory, type HullSize, type ResourceBundle, type ResourceId,
 } from '@atg/shared';
 import type pg from 'pg';
@@ -19,7 +20,7 @@ import { shipFuelState,projectReserves } from '../sim/shipDrain.js';
 import { evalLazy } from '../sim/lazy.js';
 import { recomputePlanetRates } from '../sim/rebase.js';
 import { assertOffSiege, recordTradeTransfer } from './combatRules.js';
-import { itemReservations } from './itemStorage.js';
+import { groundItemDestination, storeItem } from './itemStorage.js';
 import { cargoItemIds } from './exchangeManifest.js';
 import { canUseTrade } from './diplomacyAccess.js';
 import { CommandError, governingArchetypes } from './planets.js';
@@ -234,22 +235,14 @@ export async function moveStock(
   await recomputePlanetRates(c, bodyId, nowMs);
 }
 
-/** Ordinary gear operations and manual offers share the same total storage limit. */
+/** Manual offers and pickups use the same private space as other incoming gear. */
 export async function putGear(
   c: pg.PoolClient, bodyId: string, key: string, id?: string,
 ): Promise<void> {
   await assertOffSiege(c, bodyId);
-  const { rows: levels } = await c.query(
-    "SELECT level FROM buildings WHERE body_id=$1 AND key='warehouse' AND status='active'", [bodyId],
-  );
-  const reserved = await itemReservations(c, bodyId);
-  if (reserved >= planetItemCapacity(levels.map((r) => Number(r.level)))) {
-    unavailable(notices.makeRoomAnotherItemGround);
-  }
-  await c.query(
-    'INSERT INTO planet_items(id,body_id,item_key) VALUES (COALESCE($1::uuid,gen_random_uuid()),$2,$3)',
-    [id ?? null, bodyId, key],
-  );
+  const { place } = await groundItemDestination(c, bodyId);
+  if (!place) unavailable(notices.itemStorageFull);
+  await storeItem(c, bodyId, key, place.id, id);
 }
 
 export async function marketModifiers(c: Reader, bodyId: string, ownerId: string) {
