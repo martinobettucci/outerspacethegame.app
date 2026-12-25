@@ -9753,3 +9753,17 @@ n'atteint.
   comprise. Gemini couvre déjà ces petites tâches.
 - **Conséquences.** Fournisseur et clé retirés des réglages d'OpenCode. Le bac à
   sable n'a jamais accepté ces modèles dans le dépôt.
+
+### 2026-12-25 · O6.60 · Un sous-agent fini quitte les agents en cours
+
+- **Problème.** Un sous-agent fini restait « En cours » jusqu'à trente minutes et
+  prenait une place Claude.
+- **Cause.** Seule une réponse close comptait comme une fin. Dans les 119
+  transcriptions de ce projet, aucune ne finit ainsi : 83 finissent par
+  `StructuredOutput`, 4 par `SubagentHandback`, 11 par une limite de forfait, 20
+  par une coupure à la fermeture de Claude Code, et une travaillait encore.
+- **Décision.** Un rapport remis donne « Livré ». Une limite ou une coupure donne
+  « Sans activité ». Toute autre fin garde l'agent « En cours », car un outil
+  ordinaire peut durer.
+- **Vérifications.** Test écrit avant la correction. Sur la vraie page, les deux
+  sous-agents finis passent à « Livré » et le workflow actif reste « En cours ».

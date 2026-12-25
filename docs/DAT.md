@@ -1714,6 +1714,12 @@ The first table of `docs/MISSIONS.md` gives the units and the state, and its
 « Bilan » the outcome. A mission present in the register without a process is
 shown as delivered, or as stopped when the register still says it is running.
 
+O6.60. The end of a transcript gives the state of a sub-agent. It has delivered
+after a closed answer, or after an accepted `SubagentHandback` or
+`StructuredOutput`, the two tools that return a report. It is stopped when the
+plan limit answered in its place, or when Claude Code closed during its command.
+Any other ending means that it is working. Only a working agent takes a place.
+
 O6.57. « Places et forfaits » gives for each tool the places left, the state of
 its plan, what is consumed and the time of renewal. Under OpenCode it also gives
 DeepSeek, Qwen, Gemini and the API credit of the month. The readings and the states come

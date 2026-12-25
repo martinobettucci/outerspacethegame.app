@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// @spec docs/BACKLOG.md#O6-56 | docs/BACKLOG.md#O6-57 | docs/DAT.md §14.87 | CLAUDE_PROJECT.md
+// @spec docs/BACKLOG.md#O6-56 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-60 | docs/DAT.md §14.87 | CLAUDE_PROJECT.md
 // Tableau de bord des agents délégués. Lit seulement, n'agit sur aucune mission.
 // Usage : node scripts/dashboard.mjs [--ensure]
 //   --ensure : le démarre en arrière-plan s'il ne répond pas déjà, puis rend la main.
@@ -82,10 +82,23 @@ function lastActivity(name, tool, root, home) {
   return null;
 }
 
-/** Une transcription est finie quand son dernier message est une réponse close. */
-export function isFinished(tail) {
-  const last = tail.split('\n').map((l) => attempt(() => JSON.parse(l))).filter((e) => e?.type === 'assistant' || e?.type === 'user').at(-1);
-  return last?.type === 'assistant' && last.message?.stop_reason === 'end_turn';
+/** Outils par lesquels un sous-agent ou un agent de workflow remet son rapport. */
+const HANDBACK = new Set(['SubagentHandback', 'StructuredOutput']);
+
+/** Ce que la fin d'une transcription dit de l'agent : cours, livre ou arrete.
+ * Le résultat d'un outil ordinaire laisse l'agent au travail. */
+export function ending(tail) {
+  const said = tail.split('\n').map((l) => attempt(() => JSON.parse(l))).filter((e) => e?.type === 'assistant' || e?.type === 'user');
+  const blocks = (e) => (Array.isArray(e.message?.content) ? e.message.content : []);
+  const last = said.at(-1);
+  if (!last) return 'cours';
+  // Une limite de forfait atteinte est écrite comme une réponse de l'agent.
+  if (last.isApiErrorMessage) return 'arrete';
+  if (last.type === 'assistant') return last.message?.stop_reason === 'end_turn' ? 'livre' : 'cours';
+  const names = new Map(said.flatMap(blocks).filter((b) => b.type === 'tool_use').map((b) => [b.id, b.name]));
+  const results = blocks(last).filter((b) => b.type === 'tool_result');
+  if (results.some((r) => !r.is_error && HANDBACK.has(names.get(r.tool_use_id)))) return 'livre';
+  return results.some((r) => r.is_error && JSON.stringify(r.content).includes('killed while Claude Code was shutting down')) ? 'arrete' : 'cours';
 }
 
 function tailOf(file, bytes = 1 << 18) {
@@ -110,7 +123,7 @@ function subagents(root, home, now) {
       found.push({
         id: basename(file, '.jsonl'), tool: 'claude', name: label.split(':').at(-1).trim(), model: meta.model ?? null,
         kind: folder === base ? 'sous-agent' : 'workflow', role: label.includes(':') ? label.split(':')[0] : null,
-        started: info.birthtimeMs, active: info.mtimeMs, finished: attempt(() => isFinished(tailOf(path)), false),
+        started: info.birthtimeMs, active: info.mtimeMs, state: attempt(() => ending(tailOf(path)), 'cours'),
       });
     }
   }
@@ -159,7 +172,7 @@ export function mergeJobs({ live, agents, register, activity }) {
   for (const a of [...agents].sort((x, y) => x.active - y.active)) {
     const known = jobs.get(a.name), id = known ? a.name : a.id;
     if (known && known.state === 'cours' && known.kind === 'commande') continue;
-    const state = !a.finished ? 'cours' : known ? (known.state === 'arrete' ? 'livre' : known.state) : 'livre';
+    const state = a.state === 'cours' || !known ? a.state : a.state === 'livre' && known.state === 'arrete' ? 'livre' : known.state;
     add({ ...known, id, name: a.name, tool: 'claude', kind: a.kind, role: a.role, ...wayModel('claude', a.model), started: a.started, active: a.active, state });
   }
   return [...jobs.values()].sort((x, y) => x.name.localeCompare(y.name));

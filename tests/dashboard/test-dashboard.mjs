@@ -1,5 +1,5 @@
-// @spec docs/BACKLOG.md#O6-56 | docs/BACKLOG.md#O6-57 | docs/DAT.md §14.87
-// @verifies docs/BACKLOG.md#O6-56 | docs/BACKLOG.md#O6-57 | docs/DAT.md §14.87
+// @spec docs/BACKLOG.md#O6-56 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-60 | docs/DAT.md §14.87
+// @verifies docs/BACKLOG.md#O6-56 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-60 | docs/DAT.md §14.87
 // Lancer : node --test tests/dashboard/test-dashboard.mjs
 import assert from 'node:assert/strict';
 import { execFile, spawn } from 'node:child_process';
@@ -8,7 +8,7 @@ import { createServer } from 'node:http';
 import { join, resolve } from 'node:path';
 import { test } from 'node:test';
 import { promisify } from 'node:util';
-import { addresses, cached, isFinished, mergeJobs, modelName, readProcess, readRegister, serve, wayOf } from '../../scripts/dashboard.mjs';
+import { addresses, cached, ending, mergeJobs, modelName, readProcess, readRegister, serve, wayOf } from '../../scripts/dashboard.mjs';
 
 const root = resolve(import.meta.dirname, '../..'), run = promisify(execFile);
 const at = (argv, folder = 'essai-u') => readProcess({ argv, cwd: `/r/.tmp/claude/${folder}` }, '/r');
@@ -74,20 +74,40 @@ test('une mission sans processus est livrée ou sans activité, jamais en cours'
 });
 
 test('un processus et une transcription complètent le registre sans doublon', () => {
-  const agent = { id: 'agent-1', tool: 'claude', name: 'un', model: null, kind: 'workflow', role: 'verify', started: 1, active: 2, finished: false };
-  const jobs = merge({ live: [{ tool: 'claude', name: 'trois', model: 'claude-opus-5-6', started: 5 }], agents: [agent, { ...agent, id: 'agent-2', name: 'libre', finished: true }] });
+  const agent = { id: 'agent-1', tool: 'claude', name: 'un', model: null, kind: 'workflow', role: 'verify', started: 1, active: 2, state: 'cours' };
+  const jobs = merge({ live: [{ tool: 'claude', name: 'trois', model: 'claude-opus-5-6', started: 5 }], agents: [agent, { ...agent, id: 'agent-2', name: 'libre', state: 'livre' }] });
   assert.equal(jobs.length, 5);
   assert.deepEqual([by(jobs, 'un').state, by(jobs, 'un').units, by(jobs, 'un').role], ['cours', 'O1.1', 'verify']);
   assert.deepEqual([by(jobs, 'trois').state, by(jobs, 'trois').started, by(jobs, 'trois').model], ['cours', 5, 'opus 5.6']);
   assert.equal(by(jobs, 'agent-2').state, 'livre');
 });
 
-test('une transcription close est finie, un outil en attente ne l’est pas', () => {
-  const line = (type, stop_reason) => JSON.stringify({ type, message: { stop_reason } });
-  assert.equal(isFinished(`coupé\n${line('user')}\n${line('assistant', 'end_turn')}\n`), true);
-  assert.equal(isFinished(line('assistant', 'tool_use')), false);
-  assert.equal(isFinished(`${line('assistant', 'end_turn')}\n${line('user')}`), false);
-  assert.equal(isFinished(''), false);
+test('la fin d’une transcription dit si l’agent travaille, a livré ou s’est arrêté', () => {
+  const line = (type, message, more = {}) => JSON.stringify({ type, message, ...more });
+  const call = (name, id = 'a') => line('assistant', { stop_reason: 'tool_use', content: [{ type: 'tool_use', id, name }] });
+  const reply = (content = 'reçu', is_error = false, id = 'a') => line('user', { content: [{ type: 'tool_result', tool_use_id: id, content, is_error }] });
+  const closed = line('assistant', { stop_reason: 'end_turn' });
+  const read = (...lines) => ending(`coupé\n${lines.join('\n')}\n`);
+  assert.equal(read(line('user', { content: 'mission' }), closed), 'livre');
+  for (const name of ['SubagentHandback', 'StructuredOutput']) {
+    assert.equal(read(call(name), reply()), 'livre', name);
+    assert.equal(read(call(name)), 'cours', `${name} sans retour`);
+    assert.equal(read(call(name), reply('refusé', true)), 'cours', `${name} refusé`);
+    assert.equal(read(call(name), reply(), line('user', { content: 'une suite' })), 'cours', `${name} puis relance`);
+  }
+  assert.equal(read(call('Bash')), 'cours');
+  assert.equal(read(call('Bash'), reply()), 'cours');
+  assert.equal(read(call('Bash'), reply('Exit code 1', true)), 'cours');
+  assert.equal(read(call('Bash'), reply('Exit code 137\nThis command was cut off: it was killed while Claude Code was shutting down', true)), 'arrete');
+  assert.equal(read(line('assistant', { stop_reason: 'stop_sequence', content: [{ type: 'text', text: 'limite' }] }, { isApiErrorMessage: true })), 'arrete');
+  assert.equal(ending(''), 'cours');
+});
+
+test('un agent arrêté ne compte plus parmi ceux qui travaillent', () => {
+  const agent = { id: 'agent-1', tool: 'claude', name: 'libre', model: null, kind: 'sous-agent', role: null, started: 1, active: 2, state: 'arrete' };
+  const jobs = merge({ agents: [agent, { ...agent, id: 'agent-3', name: 'trois' }] });
+  assert.equal(by(jobs, 'agent-1').state, 'arrete');
+  assert.equal(by(jobs, 'trois').state, 'livre');
 });
 
 test('l’adresse du réseau local est donnée, sans les cartes virtuelles', () => {

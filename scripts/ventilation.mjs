@@ -115,7 +115,7 @@ export function decide({ now, claude, codex, spent, machine, missions, running, 
   if (state.deepseek === 'pause') refused.push(`DeepSeek : limite gratuite atteinte, réessayer à ${again}.`);
   else if (space('deepseek')) allowed.unshift(`DeepSeek d'abord, gratuit, en plus du forfait : toute tâche bornée, sauf conception et 3D, une mission à la fois.`);
   if (state.deepseek === 'ouvert' && running && !busy) notes.push('DeepSeek est inactif : lui donner la prochaine tâche bornée.');
-  if (space('gemini')) allowed.push('Gemini, gratuit : une petite tâche bornée, une mission à la fois, quelques missions par jour.');
+  if (space('gemini')) allowed.push('Gemini, gratuit : une petite tâche bornée, une mission à la fois. Flash Lite par défaut, Hydrogen deux ou trois fois par jour.');
   if (space('qwen')) allowed.push('Qwen, gratuit : un lot de tâches très simples, sans urgence, une mission à la fois.');
 
   let launch = true;
