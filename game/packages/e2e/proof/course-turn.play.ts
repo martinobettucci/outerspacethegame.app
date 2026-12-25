@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O6-41 | docs/OVERHAUL.md §O6.41 */
+/** @verifies docs/BACKLOG.md#O6-41 | docs/OVERHAUL.md §O6.41 */
 /** @spec docs/BACKLOG.md#O2-25 | docs/FLIGHT.md §20 | docs/DAT.md §14.57 | docs/MANUAL_PLAN.md §10.56 */
 /** @verifies docs/BACKLOG.md#O2-25 | docs/FLIGHT.md §8/20 | docs/DESIGN_GUIDE.md §9.1 | docs/MANUAL_PLAN.md §5 */
 import { expect, test } from '@playwright/test';
@@ -42,10 +44,22 @@ test('Turn the first hauler back to its home world from free flight', async ({ p
   await expect(button('Change course')).toBeVisible({ timeout: 15_000 });
   await shot('02-under-way');
 
+  // Open the native list before walking it. Changing a closed selector
+  // with the arrow keys would immediately plot the neighbouring planet.
+  const chooseHome = async (name: string) => {
+    const list = page.getByRole('combobox', { name, exact: true });
+    const options = (await list.getByRole('option').allTextContents()).map(s => s.trim());
+    const steps = options.indexOf(home);
+    expect(steps).toBeGreaterThan(0);
+    await list.click();
+    await expect(list).toBeFocused();
+    await key('Home');
+    for (let i = 0; i < steps; i++) await key('ArrowDown');
+    await key('Enter');
+  };
   const aimHome = async () => {
     await button('Change course').click();
-    const list = page.getByRole('combobox', { name: 'Choose destination' });
-    await list.selectOption({ label: home });
+    await chooseHome('Choose destination');
     await expect(review).toContainText(home);
     await expect(review).toContainText('Turn position');
     await expect(review).toContainText('Fuel returned');
@@ -106,7 +120,8 @@ test('Turn the first hauler back to its home world from free flight', async ({ p
   await key('Enter');
   await button('Lancer').click();
   await button('Changer de cap').click({ timeout: 15_000 });
-  await page.getByRole('combobox', { name: 'Choisir la destination' }).selectOption({ label: home });
+  await chooseHome('Choisir la destination');
+  await expect(ordre).toContainText(home);
   await expect(ordre).toContainText('Point de virage');
   await expect(ordre).toContainText('Carburant rendu');
   await shot('07-virage');

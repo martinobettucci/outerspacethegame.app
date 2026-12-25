@@ -1,3 +1,5 @@
+/** @verifies docs/BACKLOG.md#O6-41 | docs/OVERHAUL.md §O6.41 */
+import './playerInput.test.ts';
 /** @verifies docs/BACKLOG.md#O6-23 | docs/OVERHAUL.md §O6.1/13/23 | docs/DAT.md §14.26 */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';

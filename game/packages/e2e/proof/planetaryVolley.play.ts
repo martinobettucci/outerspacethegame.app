@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O6-41 | docs/OVERHAUL.md §O6.41 */
+/** @verifies docs/BACKLOG.md#O6-41 | docs/OVERHAUL.md §O6.41 */
 /** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
 /** @verifies docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
 /** @spec docs/BACKLOG.md#O4-16 | docs/COMBAT.md §27 | docs/DESIGN_SYSTEM_APP.md §14.76 | docs/MANUAL_PLAN.md §10.55 | docs/DAT.md §14.56 */
@@ -88,9 +90,18 @@ test('Risk a raid under orbital cover and see the garrison and its fighter alter
   await hold.click();
   await expect(hold).toHaveAttribute('aria-pressed', 'true');
   await page.waitForTimeout(200);
-  const a = await terrain.screenshot();
+  // Keep the two actual monitor frames when the still control fails. A
+  // changed turn can alter the battle, even with display motion disabled.
+  const readMonitor = async (side: string) => {
+    const turn = await page.locator('.fw-log').innerText();
+    const image = await terrain.screenshot({ path: proof.outputPath('still-' + side + '.png') });
+    return { image, turn };
+  };
+  const a = await readMonitor('first');
   await page.waitForTimeout(240);
-  expect((await terrain.screenshot()).equals(a)).toBe(true);
+  const bFrame = await readMonitor('second');
+  expect(bFrame.turn, 'A volley landed during the still-frame check').toBe(a.turn);
+  expect(bFrame.image.equals(a.image), 'Monitor changed within the same turn').toBe(true);
   await hold.click();
   const log = page.locator('.fw-log');
   const read: string[] = [];

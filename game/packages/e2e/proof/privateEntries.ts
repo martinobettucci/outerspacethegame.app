@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O6-41 | docs/OVERHAUL.md §O6.41 */
+/** @verifies docs/BACKLOG.md#O6-41 | docs/OVERHAUL.md §O6.41 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5
  * @verifies docs/BACKLOG.md#O3-3 */
 import { expect, type Locator, type Page, type TestInfo } from '@playwright/test';
@@ -66,6 +68,11 @@ async function amount(page: Page, label: string, value: string) {
   await expect(field).toHaveValue(value);
 }
 
+async function pointAt(target: Locator) {
+  await target.hover();
+  await expect(target).toBeInViewport();
+}
+
 export async function playPrivateEntries(host: Page, guest: Page, proof: TestInfo) {
   const capture = (page: Page, frame: string) => page.screenshot({ path: proof.outputPath(frame + '.png') });
   const kit = 'Hull patch kit';
@@ -74,7 +81,7 @@ export async function playPrivateEntries(host: Page, guest: Page, proof: TestInf
   const book = dialog(host);
   await expect(book).toContainText('private warehouse first');
   await expect(book).toContainText(`${AUTO_TRADE_MAX_COST_PER_T} times the latest census conversion`);
-  await book.getByText(/Deliveries and returning vehicles/).scrollIntoViewIfNeeded();
+  await pointAt(book.getByText(/Deliveries and returning vehicles/));
   await capture(host, '05-private-rule');
   await host.keyboard.press('Escape');
   await tab(host, 'Warehouse').click();
@@ -175,20 +182,20 @@ export async function playPrivateEntries(host: Page, guest: Page, proof: TestInf
   const gauge = vessel.getByRole('region', { name: 'Fuel', exact: true });
   const units = async () => Number((await gauge.innerText()).match(/(\d+\.\d+)\//)?.[1]);
   await expect(gauge).toBeVisible({ timeout: 60_000 });
-  await gauge.scrollIntoViewIfNeeded();
+  await pointAt(gauge);
   const docked = await units();
   expect(docked).toBeGreaterThan(0);
   await capture(guest, '11-docked-tank');
   await button(vessel, 'Undock').click();
   await expect(button(vessel, 'Undock')).toHaveCount(0);
   await expect(vessel).toContainText(/hovering/i);
-  await gauge.scrollIntoViewIfNeeded();
+  await pointAt(gauge);
   await expect(gauge).toContainText(/-\d+\.\d+ u\/day/);
   // Wait for the visible gauge to move, without paying or signing again.
   await expect.poll(units, { timeout: 50_000, intervals: [1000, 2000, 3000] }).toBeLessThan(docked);
   await capture(guest, '12-above-the-port');
   const untouched = vessel.getByText(/ore · 3\.0 T/i);
-  await untouched.scrollIntoViewIfNeeded();
+  await pointAt(untouched);
   await expect(untouched).toBeVisible();
   await capture(guest, '12-no-payment');
   await refresh(host);

@@ -356,7 +356,7 @@ and W/R rows remain the inventory for individual mechanics.
 - [~] O6.40 · Isolate the cost of the second planet with paid development openings. DESIGN_GUIDE §19, DAT §14.63, BALANCE_LOG rounds 12 and 30, O6.39.
 
 <a id="O6-41"></a>
-- [~] O6.41 · Keep keyboard and mouse evidence separate from technical browser setup. OVERHAUL §§O6.32 and O6.41, FLIGHT §20, COMBAT §§26–27.
+- [x] O6.41 · Keep keyboard and mouse evidence separate from technical browser setup. OVERHAUL §§O6.32 and O6.41, FLIGHT §20, COMBAT §§26–27.
 
 ## P0 — Préproduction
 

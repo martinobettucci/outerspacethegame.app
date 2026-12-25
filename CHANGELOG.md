@@ -2,6 +2,8 @@
 
 ## [Non publié]
 
+- **Contrôles de jeu** — Le parcours de retour en vol choisit le monde dans le menu natif dans les deux langues. Les essais du moniteur conservent les deux images de chaque contrôle de pause visuelle.
+
 - **Population et pénurie** — Lorsqu’un adulte quitte la colonie, les équipes se partagent la baisse d’effectif à proportion de leur taille. Les petits ateliers gardent plus souvent leur dernier équipier. Pendant une alerte, le tableau des services conserve votre saisie, explique les dépassements et permet de rétablir l’eau au clavier.
 
 - **Chantiers voisins** — Retrouvez le numéro de chaque dépôt ou ponton dans la liste des travaux. Sélectionnez sa ligne pour rapprocher la caméra. Les voyants laissent les bâtiments visibles et la liste garde chaque échéance, même si deux sites se confondent sous un angle rasant. La confirmation d’une commande suit la langue choisie en cours de jeu.
