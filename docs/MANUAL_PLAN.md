@@ -493,7 +493,7 @@ price, deadlines and production separate from animation.
 
 ### 10.30. What the depot can promise
 
-Channel 4 explains the maximum and adjustable share of remote stocks,
+The Exchange article explains the maximum and adjustable share of remote stocks,
 the local exception, the independent protection of vital stores, payment
 of a fee per receipt rounded up to a milli-tonne, the current deadline
 for a newly signed shipment, and first recourse on late cargo. Quote
@@ -514,8 +514,8 @@ and expiry. Use the durations from the live rules in both languages.
 
 ### 10.32. Reading the television keys
 
-The television and Exchange articles explain which three keys carry news
-and which opens trading. Match the names used on the actual receiver.
+The television article explains the three keys that carry news. The Exchange
+article explains its rail button and its key E. Match the names on screen.
 Document the language available for the player, with a specific scope
 for any incomplete work.
 

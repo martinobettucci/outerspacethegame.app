@@ -409,6 +409,9 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O1-54"></a>
 - [~] O1.54 · A slow answer still reaches the screen. DAT §14.68. The colony reads the server every 4 seconds and each read cancels the one before it. When answers take longer than 4 seconds every one is dropped and the colony stays on "Loading…" for good. The same rule is used by the ore notice (5 seconds) and the exchange deck (15 seconds). Seen on 2026-12-25 on a machine with a load above 40: twice in the browser campaign the colony was still loading after 5 seconds. Rule in `hooks/readingOrder.ts`, unit tests beside it, technical proof in `slow-answers.spec.ts`, where every answer takes 6 seconds. The full browser campaign remains.
 
+<a id="O1-55"></a>
+- [~] O1.55 · One selector on the television, and the Exchange as a station of the bridge. BOURSE §9, BROADCAST §§7.2/7.4, DESIGN_SYSTEM_APP §14.21, MANUAL_PLAN §10.32. Owner feedback from a phone, 2026-12-25: the set shows a drum and a row of keys for the same channels, and the Exchange can only be reached through the television. Remove the drum and channel 4, add the Exchange to the rail, the palette and the key E. A stored channel 4 opens channel 1. Same trading rules and same server routes.
+
 <a id="O6-42"></a>
 - [x] O6.42 · Recheck the last departure and a permanent governor with the current population. O6.14, O6.39, OVERHAUL §O6.42, DESIGN_SYSTEM_APP §14.84, MANUAL_PLAN §10.65.
 

@@ -9147,3 +9147,9 @@ Essayé avec un téléphone émulé, par l’adresse du réseau. La page est pr�
 ### 2026-12-25 · Méthode · Réserve de fin de forfait
 
 Le responsable fixe deux seuils hebdomadaires dans `CLAUDE_PROJECT.md` : sous 8 % restants, plus aucun lancement et la suite est consignée ; sous 5 % sur le forfait de l’autre agent, le coordinateur cesse de l’utiliser. Motif : aucune tâche tronquée par une fin de forfait, et un service gardé pour les urgences. La consigne nommait deux fois Claude comme coordinateur ; la seconde est lue comme Codex. La fenêtre Claude de cinq heures garde sa propre limite de 90 % consommés.
+
+### 2026-12-25 · O1.55 · Un seul sélecteur sur la télévision, la Bourse dans le menu
+
+Retour du responsable depuis son téléphone : la télévision a deux sélecteurs de chaînes, et la Bourse n’est accessible que par elle, ce qui paraît incohérent. Les deux constats sont exacts. La molette parcourt les chaînes 1 à 3, juste à côté de touches qui font la même chose. La Bourse n’existe que comme chaîne 4.
+
+Décision : la Bourse devient un poste de la passerelle, sous le Marché, avec la touche E et une entrée dans les commandes. La télévision ne garde que l’information et ses trois touches. Les touches restent plutôt que la molette, car elles nomment chaque présentateur et s’atteignent en un geste. Écarté : garder aussi la chaîne 4 comme raccourci, car deux entrées pour le même poste recréent le défaut signalé. Écarté : un onglet du Marché, car la Bourse a déjà huit onglets. Les règles d’échange et le serveur ne changent pas.

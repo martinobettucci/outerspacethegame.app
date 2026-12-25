@@ -119,7 +119,7 @@ No historical intelligence or paid reports can confer access.
 ### 7.2 Tuning and accessibility
 
 The TV key or N opens the receiver. Give it three tactile news
-presets, a fourth one for the Galactic Exchange (BOURSE §9), a
+presets, the only channel selector on the set, a
 visible tuned-channel indicator, previous, next, pause, replay, complete
 copy, local sound and close controls. Escape returns focus to the TV key.
 Do not steal typed shortcuts. Leave game navigation active elsewhere.
@@ -144,9 +144,8 @@ order, also in pause. Keep the fair interleaving policy for automatic play.
 
 ### 7.4. The destination of each preset
 
-Each key has a visible number and station label, with the three news
-services distinguished from the Exchange. Give the selected station
-a physical light and a pressed state. Keep keyboard activation and the
-existing numbers. The receiver and the Exchange use the same labels,
-including hover and keyboard hints. Leave the speaker and world names
-intact. Inspect the result on both sides of the switch.
+Each of the three keys has a visible number and the name of its presenter.
+Give the selected station a physical light and a pressed state. Keep
+keyboard activation: digits 1 to 3, left and right arrows. Leave the
+speaker and world names intact. The set carries news only: trading has its
+own station (BOURSE §9).

@@ -157,12 +157,13 @@ distance.
 
 ## 9. On screen
 
-The bridge television gains a channel **4 · Exchange** beside the three news
-desks, opened with TV or N. Search places, choose a pair and quantity, compare,
+The Exchange is a station of the bridge, below the Market in the left rail and
+in the command palette, opened with its button or **E**. It fills the main view
+like the Market. The television carries news only. Search places, choose a pair and quantity, compare,
 read the depth, sign an order after a receipt that states what is locked,
 where, the bond, the fee, the deadline and the convoy risk. Then positions,
 manifest, carriers. Keyboard and pointer are equivalent. Prices are text first,
-with the depth curve as an illustration. The set never opens by itself.
+with the depth curve as an illustration. The station never opens by itself.
 
 ## 10. Proof
 
@@ -201,7 +202,7 @@ and minimum orders, home and away, with conservation across both legs.
 
 ## 12. Arrival without tracking a carrier
 
-On channel 4 both parties may acknowledge delivery. Offer this command
+On the Exchange station both parties may acknowledge delivery. Offer this command
 only when the sealed parcel is aboard and its assigned ship is docked at
 the named destination or hovering above it. Otherwise show the wait for
 arrival. A fresh manifest must pick up a ship that leaves again. Never

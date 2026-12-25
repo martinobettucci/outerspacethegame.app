@@ -1011,8 +1011,8 @@ Keep illumination useful with silent audio. See AUDIO_PLAN §10.
 ### 14.21 · Relay tuning
 
 Follow §14.15 and BROADCAST §7. Use the N key from the main stations,
-three news presets, a fourth for the Galactic Exchange and a channel drum
-that turns through the news alone. Separate the studio glass, the
+three news presets as the single channel selector. Never put a second
+control for the same choice beside them. Separate the studio glass, the
 lower third, the complete transcript and the tuning indicators. The
 drawer lives below dialogs and leaves the main navigation accessible.
 Use the unsmoothed original presenter frames. Reduce movement, glass
@@ -1499,7 +1499,7 @@ bounds, step and keyboard adjustment. Give the effective local or remote
 rule before signing. Keep the net amount and the cost of each trade
 together in the receipt.
 
-### 14.53. Series and options on channel 4
+### 14.53. Series and options on the Exchange
 
 Keep the same book for spot and dated trading. Select the series with
 a bank of marked keys. Make the order expiry, series maturity, option
@@ -1522,7 +1522,7 @@ and confirmations. Recheck after switching stations and reconnecting.
 Keep design labels and canonical terms in the same catalogue as the
 actions they describe. A language control has to describe what it
 actually changes. Test the narrow bridge and the normal size. Expose the
-destination of the four TV keys without first operating them. Announce
+destination of the three TV keys without first operating them. Announce
 the selected station independently of colour.
 
 ### 14.55. A message on the instrument that sent the order
