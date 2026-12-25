@@ -31,7 +31,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `claude -p`, Opus | `.tmp/claude/interiors-u/MISSION.md` | `interiors` (O1.58 ; DAT §14.96 à l’intégration, son texte dit §14.94) | en cours, lancée 26/12 00:15 par la session du jeu, deux heures au plus |
 | `claude -p`, Opus | `.tmp/claude/bridge-windows-u/MISSION.md` | `bridge-windows` (O1.66, lots 1 à 4 du relais, puis 5 et suivants) | en cours, lancée 26/12 00:15 par la session du jeu, deux heures au plus |
 | `claude -p`, Sonnet | `.tmp/claude/star-thresholds-u/MISSION.md` | `star-thresholds` (O2.49 ; DAT §14.95, migration 118) | en cours, lancée 26/12 00:15 par la session du jeu, deux heures au plus |
-| `scripts/opencode-sandbox`, Gemini | `.tmp/claude/oc-free-limit-u/MISSION.md` | `oc-free-limit` (O6.64, outillage, suivie par `dev-abstract-moth`) | en cours, lancée 26/12 00:23, vingt minutes au plus |
+| `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/free-limit-u/MISSION.md` | `free-limit` (O6.64, outillage, suivie par `dev-abstract-moth`) | en cours, lancée 26/12 00:36, trente minutes au plus ; Sonnet car ce script protège le compte et la livraison de Gemini a été refusée |
 | `claude -p`, Opus | `.tmp/claude/specialities-u/MISSION.md` | `specialities` (O2.40 ; DAT §14.97, migration 119) | en cours, lancée 26/12 00:20 par la session du jeu, deux heures au plus |
 | `claude -p`, Sonnet | `.tmp/claude/red-specs-u/MISSION.md` | `red-specs` (sept fichiers d’essais rouges, preuves de O1.63) | en cours, lancée 26/12 00:20 par la session du jeu, deux heures au plus ; Sonnet car il faut rejouer les essais dans un navigateur, ce que le bac à sable d’OpenCode ne permet pas |
 
@@ -66,6 +66,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 26/12 | `oc-memory-only` (O6.63) | Gemini 3.5 Flash Lite, après un refus de DeepSeek | OpenCode | 7 min, attentes de quota comprises | gratuit | acceptée |
 | 26/12 | `auto-resume` (O6.62) | Sonnet | forfait | 15 min | forfait | retouchée, une coupure à code 0 passait pour une réussite |
 | 26/12 | `auto-resume-exit` (O6.62) | Haiku | forfait | 3 min | forfait | acceptée |
+| 26/12 | `oc-free-limit` (O6.64) | Gemini 3.5 Flash Lite | OpenCode | 10 min | gratuit | refaite : un repli lançait l’agent sans confinement, essais rouges dans le bac à sable |
 
 ## Preuves du coordinateur
 
