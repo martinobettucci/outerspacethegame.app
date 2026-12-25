@@ -803,3 +803,15 @@ the claimant and wreck. `104_claim_owners.sql` records the current owner of
 each claiming hull on the claims already under way, so they finish normally.
 An order that still names no owner releases its line at completion without
 transferring title. Data only. The added key is ignored by earlier code.
+
+### 112 — Resistance during a boarding
+
+COMBAT §5, DESIGN_GUIDE §10.3. `combat_can_resist(hull)` is true when the
+hull has fuel its engine can use and at least one person bound to it. The
+trigger function `combat_break_hold` (061) calls it when fuel changes,
+instead of testing the category of the hull. A new trigger
+`combat_crew_hold` on `npcs` calls it when somebody boards. Both set
+`combat_operations.interrupted`. A change of position, title or status
+still interrupts as before. No table, column or stored row changes. Roll
+back by restoring `combat_break_hold` from 061, then dropping the trigger
+and the two new functions.

@@ -9296,3 +9296,14 @@ Décision : la Bourse devient un poste de la passerelle, sous le Marché, avec l
 - Point tranché. Une entrée récente écrite par un agent qui renverse une décision du responsable ne gagne pas en silence. Elle est listée pour le responsable.
 - Incident. À 11:13, un script du coordinateur a chargé en mémoire des journaux de session de plusieurs gigaoctets. Le noyau l’a tué et toutes les missions se sont arrêtées. Leurs fichiers sont intacts. Le script lit désormais ligne par ligne avec un plafond de 2 Go.
 - Incident. À 11:05, une mission a lancé les tests d’intégration sans adresse de base. Ils ont atteint le serveur de développement du responsable et y ont migré et vidé la base de test `atg_test`. La base du jeu `atg` n’a pas changé de version.
+
+### 2026-12-25 · O4.18 · Règles de combat et contrat
+
+- Les quatre écarts de l’audit étaient encore présents sur 4c7d570. Corrigés.
+- Le test de repli demandé a révélé un défaut. Un attaquant qui demandait le repli ne partait jamais si aucun ennemi ne pouvait l’atteindre. Face à un cargo, le combat durait jusqu’à la perte d’un des deux. Il part maintenant après ses 20 volées.
+- Tranché : le retour d’un équipage après le plein interrompt aussi l’abordage. L’ordre des deux gestes ne doit pas changer le résultat. La règle est la même que celle de l’ordre d’abordage.
+- Tranché : le serveur envoie le prix payable et le client ne calcule aucune remise. Envoyer le facteur aurait laissé deux calculs.
+- La revue a trouvé la même retenue côté défense : une escorte à longue portée, entrée d’elle-même dans le combat, ne pouvait plus en sortir sur demande tant qu’aucun ennemi ne l’atteignait. Elle part maintenant à la volée suivante.
+- Tranché : l’évasion automatique garde sa condition de poursuite. Elle est active par défaut et retirerait sinon des escortes à longue portée dès la première volée.
+- Corrigé : le manque de matériaux s’affichait arrondi au plus proche. Il manquait 0,04 T et l’écran disait 0 T. Il est arrondi au dixième supérieur.
+- Le paiement avec remise n’a pas de preuve jouée. Un centre de recherche demande un Souverain scientifique et la carte un gouvernement militariste. Il faut un gouverneur soldat au moins rare, soit environ 2 % des recrutements. Le parcours technique le nomme par une aide de test et paie la carte.

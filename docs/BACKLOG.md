@@ -28,7 +28,7 @@
 Owner rule, 2026-12-25: new feedback goes to the bottom of this list with what was observed. It does not interrupt the item in progress. Finish the top item (code, documents, proof, commit, push), remove its line, then take the next one.
 
 1. O6.47, the documents agree with each other and with the owner’s decisions: owner request, in progress before any new design work.
-2. O4.18, O4.19, O2.37 and O3.5, O1.53, O3.6: missions still running, to read and integrate as they return.
+2. O4.19, O2.37 and O3.5, O1.53, O3.6: missions still running, to read and integrate as they return.
 3. O1.52, O1.51 and O4.20.
 4. O1.57, see where every unit is, then O1.58, inside the spaceport and the warehouse, then O1.59, inside every other building: owner proposal, specified, not started.
 5. O1.60, a confirmation before unlocking a technology: owner feedback, specified, not started.
@@ -256,7 +256,7 @@ and W/R rows remain the inventory for individual mechanics.
 - [~] O6.44 · A free place is always found. DESIGN_GUIDE §2.2. After 512 random draws, the search turns around the outermost owned worlds, where worlds alone always leave a place. It does so before accepting a place among hulls. Only stars can still refuse. Unit proof in `spawn-pocket.test.ts`, database and public form proof in `spawn-full-sky.test.ts`, played proof in `fullSky.play.ts`. Remaining: the full browser campaign.
 
 <a id="O4-18"></a>
-- [ ] O4.18 · Combat rules that disagree with their contract. COMBAT §§2, 3, 5, 9, DIPLOMACY §5, DESIGN_GUIDE §§9.2, 10.1. (1) An armed Crusader escort that travels at the position of its carrier gives no observation support in flight: only idle or hovering hulls count. Use current positions. (2) Refuelling an uncrewed combat hull interrupts a boarding although it stays defenceless. Check eligibility again, never the category alone. (3) Defense shows and tests the raw price of a unit card while the server applies the research centre discount. One payable bundle serves display, affordability and payment. (4) No test asks to retreat during the 20 locked rounds, then leaves.
+- [~] O4.18 · Combat rules that agree with their contract. COMBAT §§2, 3, 5, 9, DIPLOMACY §5, DESIGN_GUIDE §§9.2, 10.1, SCHEMA §112. External OBS from a Crusader follows its current position, in flight and in formation. A boarding stops when the target has usable fuel and somebody aboard, in either order. Fuel alone does not stop it. Defense shows, compares and debits the discounted bundle of a unit card. A ship that asked to retreat leaves once its term is served, also when no enemy can reach it: 20 rounds for the initiator, one for a defender. Database proof in `combatRules.test.ts`, browser proof in `combat-rules.spec.ts`, played proof of the price in `unitPrice.play.ts`. Remaining: the full browser campaign, and a played payment with a discount, which needs a soldier governor on a world with a research centre.
 
 <a id="O4-19"></a>
 - [ ] O4.19 · Ground positions on the colony surface. COMBAT §4, DESIGN_GUIDE §10.1, ANIMATION. The server sends installed ground units, the orbit and combat scenes draw them, the normal colony view does not. Draw each installed unit beside the buildings with its own model, without occupying a tile, readable at 1440 × 900 and 1152 × 720, and reachable by keyboard in the surface radar.
@@ -669,11 +669,11 @@ and W/R rows remain the inventory for individual mechanics.
 ## P5 — Combat & conquête
 
 - [x] Deterministic combat: simultaneous rounds, ATK/DEF/mit, resolution at arrival state, no live RNG → GB §20; DG §10.1–10.2
-- [~] Initiator/disengage rules: engagement groups, initiator lock 20 rds, escape = ceil(3×spd ratio) cap 8, structures never disengage → DG §9.2 — Livré. Reste l'essai du retrait pendant et après les 20 rounds : O4.18.
-- [~] Interception: attack postures, r_engage, policy targeting (focus-fire), OBS umbrellas + small-fighter external-OBS ×0.6 → GB §6/§14; DG §9.2/§10.1 — Livré, sauf l'appui d'une escorte en mouvement : O4.18.
+- [~] Initiator/disengage rules: engagement groups, initiator lock 20 rds, escape = ceil(3×spd ratio) cap 8, structures never disengage → DG §9.2 — Livré, retrait compris (`combatRules.test.ts`).
+- [~] Interception: attack postures, r_engage, policy targeting (focus-fire), OBS umbrellas + small-fighter external-OBS ×0.6 → GB §6/§14; DG §9.2/§10.1 — Livré, appui d'une escorte en mouvement compris (O4.18).
 - [~] Ground defense: unit catalog complet, garrison slots pondérés (L1/2/3=1/2/3), atmospheric targeting matrix, buildings untargetable si garnison>0, building HP ×10, cannon hover-band range → GB §25; DG §10.1 — Livré, sauf les positions au sol sur la vue de la colonie : O4.19.
-- [~] Unit production: military_district queues (rate stack), unit cards unlocks, per-unit costs, build≠install (transport 1/2/4 conteneurs, install/uninstall 6 h, siege lock, concurrency 3, upkeep installed-only + offline≠garrison) → GB §9; DG §5.1/§6/§10.1 — Livré, sauf le prix remisé affiché en Défense : O4.18.
-- [~] Hijack: defenselessness, 2 h adjacency, crewed-fueled immunity → GB §6/§14(hist.); DG §10.3 — Livré, sauf l'interruption par ravitaillement d'une coque sans équipage : O4.18. Reste l'abordage joué : O4.20.
+- [~] Unit production: military_district queues (rate stack), unit cards unlocks, per-unit costs, build≠install (transport 1/2/4 conteneurs, install/uninstall 6 h, siege lock, concurrency 3, upkeep installed-only + offline≠garrison) → GB §9; DG §5.1/§6/§10.1 — Livré, prix remisé en Défense compris (O4.18).
+- [~] Hijack: defenselessness, 2 h adjacency, crewed-fueled immunity → GB §6/§14(hist.); DG §10.3 — Livré. Reste l'abordage joué : O4.20.
 - [~] Conquest: defenses destroyed → forced landing → 24 h hold → plunder 25 % (warehouses = THE spoil, items census-value, escrow exclus), governor transfer, protections (starter/colony/new-account/sanctuary) → GB §9/§11/§12; DG §10.3 — Livré. Reste l'occupation jouée des deux côtés : O4.20.
 - [~] Sanctuary runtime: full-diplo + diplomatic_district L3, ground+docked-with-rights truce, hover=espace normal, unconquerable, Combat-dock sur grant explicite → GB §11; DG §4.1 — Livré. Reste la trêve jouée à quai et en orbite : O3.6.
 - [~] Governance privileges & stacking runtime: 6 privilèges innés, stacking base×{1,1.6,2.0}, caps (intel +1), constants-not-rolls → GB §11; DG §4.1 — Livré. Reste l'effet du plafond de trois voix sur une vraie commande : O4.20.

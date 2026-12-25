@@ -1731,3 +1731,7 @@ that the boost covers the trip, or when and where it stops and the speed that
 follows. The ship's controls count the time left in game and real time. The
 row disappears by itself at the end of the boost. French labels stay whole at
 1152 × 720, where the review may scroll.
+
+## 14.90 — Price of a unit card
+
+Garrison, Production. The unlock price is the one the world pays, with its research savings included, and equals the figure in the research tree. Shortfall lists only what this price lacks, rounded up to a tenth of a ton, so that delivering the amount shown is enough. Do not show the catalogue price next to it. Checked at 1440 × 900 and 1280 × 800, in both languages.

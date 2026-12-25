@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-18 | docs/DIPLOMACY.md §5 | docs/DAT.md §14 | docs/OVERHAUL.md §O6.1 */
 /** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
 /** @spec docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 | CLAUDE.md §15/16 */
 /** @spec docs/BACKLOG.md#O6-14 | docs/POP_V2_PLAN.md §BD.1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 k | docs/BALANCE_LOG.md Round 14 | docs/DESIGN_SYSTEM_APP.md §14.26 | docs/MANUAL_PLAN.md §10.4 */
@@ -27,7 +28,7 @@ import {
 } from '../services/planets.js';
 import { registerPlayer, type RegisterResult } from '../services/players.js';
 
-type Profile = 'diplomacy' | 'combat' | 'commerce' | 'flight' | 'gate';
+type Profile = 'diplomacy' | 'combat' | 'commerce' | 'flight' | 'gate' | 'science';
 type Site = PlanetDetail['buildings'][number];
 type Facility = [BuildingKey, number?, string?];
 interface Career {
@@ -58,6 +59,11 @@ export const careers: Record<Profile, Career> = {
       ['telescope', 2], ['spaceport'], ['warehouse'], ['workshop'], ['shipyard'], ['military_district'],
     ],
     reserve: { ore: 180, carbon: 40, silicon: 40, steel_l: 135, steel_h: 48, fuel_cells: 110 },
+  },
+  science: {
+    email: 'studies-545@atg.local', displayName: 'Archivist', politics: 'scientific',
+    facilities: [['telescope', 2], ['warehouse'], ['workshop'], ['lab', 1, 'med_1'], ['research_center']],
+    reserve: { ore: 60, carbon: 25, silicon: 25, steel_l: 5, fuel_cells: 80 },
   },
   gate:{
     email:'jump-17936@atg.local',displayName:'Signalman',politics:'industrialist',

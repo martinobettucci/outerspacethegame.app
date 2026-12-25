@@ -67,7 +67,11 @@ The attack radius is 3 pc multiplied by the fitted OBS range factor.
 Base OBS gives ×1 accuracy and range. The two improvements give
 ×1.2/1.4 accuracy and ×1.25/1.5 range. A small fighter needs friendly
 external OBS to avoid a ×0.6 damage penalty. Active planetary OBS covers
-5/8/12 pc by level and a Crusader covers 5 pc. A fitted armor tier adds
+5/8/12 pc by level and a Crusader covers 5 pc.
+A Crusader covers from its current position, computed from its route or from
+the host of its formation. A Crusader in a berth or with an installation
+under way covers nothing.
+A fitted armor tier adds
 0.15 mitigation up to 0.30. Use actual hull HP, engine, load, damage,
 fuel, crew and fit at the round boundary. Probes can die, never board or
 be boarded. Both parties to an anchored transfer have zero attack.
@@ -106,7 +110,13 @@ capture and cancellation only to the involved players.
 
 Leaving a fight requires a surviving hull with propulsion. A defender
 escapes after taking ceil(3 × aggressor effective speed / own effective
-speed) rounds, capped at 8. The aggressor must endure 20. Structures
+speed) rounds, capped at 8. The aggressor must endure 20.
+The count starts at the round in which the ship joined. A ship that asks to
+retreat leaves once its own term is served, whether or not an enemy can
+still reach it. A defender that no enemy can reach leaves at the next round.
+Automatic evasion only breaks a real pursuit: it does not pull a safe ship
+out of the line.
+Structures
 never disengage. No automatic escape against structures. Disengagement
 breaks the lock so the ship can leave, without teleportation or free fuel.
 Movement, refuge in a warehouse and voluntary docking cannot defeat the
@@ -175,8 +185,11 @@ it to available storage or dockside custody for local collection.
 ## 5. Boarding and occupation
 
 A fueled, operational combat ship can seize a defenseless owned hull
-within 0.5 pc after 2 uninterrupted game hours. A crewed and fueled hull
-is immune. A target able to respond is ineligible. Losing proximity,
+within 0.5 pc after 2 uninterrupted game hours.
+A hull with usable fuel and at least one person aboard is immune. During the
+hold, the return of both ends the attempt, in either order. Fuel without
+crew, or crew without fuel, does not.
+A target able to respond is ineligible. Losing proximity,
 ownership or eligibility during the hold prevents transfer. The survivor
 keeps cargo, fit, damage and bound occupants. Reset inherited hostile
 orders. The separate salvage procedure remains for derelicts.

@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 26 | docs/FLIGHT.md §8/20 | docs/SCHEMA.md §095 | docs/MANUAL_PLAN.md §5 */
+/** @spec docs/BACKLOG.md#O4-18 | docs/COMBAT.md §§2/9 | docs/DESIGN_GUIDE.md §10.1 | docs/MANUAL_PLAN.md §6 */
 /** @spec docs/BACKLOG.md#O4-6 | docs/COMBAT.md §16 | docs/SCHEMA.md §093 | docs/DAT.md §14.39 | docs/DESIGN_SYSTEM_APP.md §14.63 | docs/MANUAL_PLAN.md §10.40 */
 /** @spec docs/BACKLOG.md#O4-3 | docs/BACKLOG.md#O4-4 | docs/COMBAT.md §§12–13 | docs/SCHEMA.md §089 | docs/DAT.md §§14.34–14.35 | docs/DESIGN_SYSTEM_APP.md §§14.58–14.59 | docs/MANUAL_PLAN.md §§10.35–10.36 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §2–5/§9 | docs/FLIGHT.md §14 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §7 */
@@ -68,6 +69,27 @@ export function atmosphericState(ship: ShipRow, bodyId: string): AtmosphericTarg
   return 'space';
 }
 
+/** Crusaders in space near one of the points. The stored coordinates of a
+ * hull under way are those of its departure, so its route only narrows the
+ * search. The shared projection then gives the position at this instant. */
+async function flagships(c: CombatReader, points: Vec2[], nowMs: number) {
+  const rows = await hullRows(c,
+    `s.hull_category='combat' AND s.hull_size='l' AND s.owner_id IS NOT NULL
+       AND s.status IN ('idle','hovering','transit') AND s.installing_item IS NULL
+       AND EXISTS (SELECT 1 FROM unnest($1::float8[],$2::float8[]) AS v(x,y)
+         CROSS JOIN LATERAL (SELECT coalesce(leader.status,s.status)='transit' AS moving,
+           coalesce(leader.x,s.x) AS x, coalesce(leader.y,s.y) AS y,
+           coalesce(leader.origin_x,s.origin_x) AS ox, coalesce(leader.origin_y,s.origin_y) AS oy,
+           coalesce(leader.dest_x,s.dest_x) AS dx, coalesce(leader.dest_y,s.dest_y) AS dy) h
+         WHERE CASE WHEN h.moving
+           THEN v.x BETWEEN least(h.ox,h.dx)-$3::float8 AND greatest(h.ox,h.dx)+$3::float8
+            AND v.y BETWEEN least(h.oy,h.dy)-$3::float8 AND greatest(h.oy,h.dy)+$3::float8
+           ELSE (h.x-v.x)^2+(h.y-v.y)^2 <= $3::float8^2 END)`,
+    [points.map((p) => p.x), points.map((p) => p.y), COMBAT.flagshipRadiusPc],
+  );
+  return rows.map((row) => ({ id: row.id, owner_id: row.owner_id, level: 0, ...hullPoint(row, nowMs) }));
+}
+
 async function supportFor(c: CombatReader, rows: ShipRow[], nowMs: number) {
   const needy = rows.filter((s) => s.hull_category === 'combat' && s.hull_size === 's');
   const supported = new Set<string>();
@@ -78,13 +100,10 @@ async function supportFor(c: CombatReader, rows: ShipRow[], nowMs: number) {
      SELECT b.id,b.x,b.y,b.owner_id,max(d.level)::int AS level FROM buildings d JOIN bodies b ON b.id=d.body_id
        WHERE d.key='obs_station' AND d.status='active' AND b.owner_id IS NOT NULL
          AND EXISTS (SELECT 1 FROM points v WHERE (b.x-v.x)^2+(b.y-v.y)^2 <= $3::float8^2)
-       GROUP BY b.id
-     UNION ALL SELECT s.id,s.x,s.y,s.owner_id,0 FROM ships s
-       WHERE s.hull_category='combat' AND s.hull_size='l' AND s.owner_id IS NOT NULL
-         AND s.status IN ('idle','hovering') AND s.installing_item IS NULL
-         AND EXISTS (SELECT 1 FROM points v WHERE (s.x-v.x)^2+(s.y-v.y)^2 <= $4::float8^2)`,
-    [points.map((p) => p.x), points.map((p) => p.y), Math.max(...COMBAT.stationRadiiPc), COMBAT.flagshipRadiusPc],
+       GROUP BY b.id`,
+    [points.map((p) => p.x), points.map((p) => p.y), Math.max(...COMBAT.stationRadiiPc)],
   );
+  supports.push(...await flagships(c, points, nowMs));
   for (const [i, hull] of needy.entries()) {
     for (const station of supports) {
       const radius = station.level ? COMBAT.stationRadiiPc[station.level - 1]! : COMBAT.flagshipRadiusPc;

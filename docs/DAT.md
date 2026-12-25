@@ -1559,3 +1559,9 @@ plans, debris crossings, stellar toll, escorts, combat speed and the client
 chart call the same functions. SQL that interpolates a position by itself
 remains only for probes, which cannot carry a primer. The scaled clock enters
 once, when a departure turns the remaining boost into game days.
+
+## 14.73 — One price for a unit card
+
+`studyCost(node, factor)` in `services/planets.ts` returns the bundle a world pays for a study. `localResearchPrice` supplies the factor. `settleResearch` debits this bundle. `unitCards` sends it to Defense as `GroundCard.unlockCost`. The client compares it with the stock and never applies a discount itself. The research tree uses the same shared function `discountedUnlockCost` with the factor sent by the server. The price to build a unit is separate and has no research discount.
+
+`supportFor` in `services/combatHulls.ts` reads the position of each friendly Crusader at the instant of the reading or of the round, with the helper that places all fighting hulls. No event is added when a carrier leaves: the next reading or round takes the new position.

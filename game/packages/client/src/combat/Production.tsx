@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-18 | docs/DIPLOMACY.md §5 | docs/COMBAT.md §4 | docs/MANUAL_PLAN.md §6 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM_APP.md §8/§14.79 | docs/MANUAL_PLAN.md §5/§10.59 */
@@ -7,7 +8,7 @@ import {
   PackagePlus, Unlock, Users,
 } from 'lucide-react';
 import {
-  TECH_NODES, UNITS, unitBuildCost, type CostBundle, type GroundCard,
+  UNITS, unitBuildCost, type CostBundle, type GroundCard,
   type GroundLine, type GroundWorld, type UnitKey,
 } from '@atg/shared';
 import { ResourceCost, ResourceInline } from '../components/InventoryVisuals';
@@ -21,13 +22,14 @@ import type { Controls } from './useDefense';
 export interface Variant { key: UnitKey; level: number }
 
 export function productionCost(card: GroundCard, level: number) {
-  return card.unlocked ? unitBuildCost(card.key, level) : TECH_NODES[`unit_${card.key}`].unlockCost;
+  return card.unlocked ? unitBuildCost(card.key, level) : card.unlockCost;
 }
 
 function deficits(cost: CostBundle, stock: GroundWorld['supplies']) {
   return Object.entries(cost).flatMap(([resource, amount]) => {
     const need = (amount ?? 0) - (stock[resource] ?? 0);
-    return need > 1e-8 ? [{ resource, need }] : [];
+    // Shown to a tenth of a ton. Round up, so that this delivery is enough.
+    return need > 1e-8 ? [{ resource, need: Math.ceil(need * 10 - 1e-6) / 10 }] : [];
   });
 }
 

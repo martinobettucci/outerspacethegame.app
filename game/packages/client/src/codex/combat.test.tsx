@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O4-18 | docs/COMBAT.md §§2/4/5 | docs/DIPLOMACY.md §5 | docs/MANUAL_PLAN.md §§5/6 */
 /** @verifies docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/MANUAL_PLAN.md §5 */
 /** @verifies docs/BACKLOG.md#O4-17 | docs/COMBAT.md §28 | docs/ANIMATION.md §14 | docs/DESIGN_SYSTEM_APP.md §14.77 | docs/MANUAL_PLAN.md §10.57 | docs/DAT.md §14.58 */
 /** @verifies docs/BACKLOG.md#O4-12 | docs/COMBAT.md §§4–5/14/23 | docs/DAT.md §14.52 | docs/DESIGN_SYSTEM_APP.md §14.72 | docs/MANUAL_PLAN.md §10.51 */
@@ -96,6 +97,10 @@ it('states the conditional objective and never asserts that a hidden battery exi
     expect(html).toContain(codexEn.combat.pocket(COMBAT.shieldPc,COMBAT.shieldDays));
     expect(html).toContain(codexEn.combat.escapeFormula(COMBAT.escapeRatio,COMBAT.escapeCap));
     expect(html).toContain(codexEn.combat.tons(COMBAT.receiptLimitT));
+    // O4.18. The price, the moving cover and the end of a boarding.
+    expect(html).toContain('already includes this world’s research savings');
+    expect(html).toContain('follows the ship that provides it');
+    expect(html).toContain('Fuel alone does not');
     expect(html).toContain('Expand encounter');
     expect(html).toContain('Replay salvo');
     expect(html).toContain('both game time and the real wait');

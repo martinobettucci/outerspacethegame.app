@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 25 | docs/MANUAL_PLAN.md §5 */
+/** @spec docs/BACKLOG.md#O4-18 | docs/DIPLOMACY.md §5 | docs/COMBAT.md §4 | docs/MANUAL_PLAN.md §6 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O6-27 | docs/BACKLOG.md §P2 “Fungible storage” and “Efficiency engine” | docs/DESIGN_GUIDE.md §3.3b/§3.4 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §5/§8/§14.3 | docs/MANUAL_PLAN.md §5/§6 */
@@ -804,7 +805,7 @@ import {
   RARITY_TIER_INDEX, type Rarity, researchCostFactor, SCIENTIST_DISCOUNT_PER_TIER,
 } from '@atg/shared';
 
-async function localResearchPrice(client: pg.PoolClient, bodyId: string, archetypes: Archetype[]) {
+export async function localResearchPrice(client: pg.PoolClient | pg.Pool, bodyId: string, archetypes: Archetype[]) {
   const { rows } = await client.query(
     `SELECT (SELECT max(level) FROM buildings
         WHERE body_id=$1 AND status='active' AND key='research_center') AS centre,
@@ -816,6 +817,12 @@ async function localResearchPrice(client: pg.PoolClient, bodyId: string, archety
     ...rows[0]!.scientists.map((r: Rarity) => RARITY_TIER_INDEX[r] ?? 0));
   return researchCostFactor(archetypes, Number(rows[0]!.centre ?? 0),
     bestTier * SCIENTIST_DISCOUNT_PER_TIER);
+}
+
+/** The bundle this world pays for a study. The same figure is shown in the
+ * research tree and in Defense, compared with the stock, then debited. */
+export function studyCost(node: TechNodeKey, factor: number): CostBundle {
+  return discountedUnlockCost(TECH_NODES[node].unlockCost, factor);
 }
 
 /** Déverrouille un nœud tech (une fois par planète) — GB §18 phase 1. */
@@ -890,7 +897,7 @@ async function settleResearch(
         return {unlocked:false};
       }
     } else {
-      await payCost(client, bodyId, planet.climate, discountedUnlockCost(node.unlockCost, discount), nowMs);
+      await payCost(client, bodyId, planet.climate, studyCost(nodeKey, discount), nowMs);
     }
     await client.query(
       'INSERT INTO tech_unlocks (body_id, node_key) VALUES ($1, $2)',

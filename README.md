@@ -409,6 +409,10 @@ asset leaves the development universe.
   scouts crowd the only inhabited world, prepare `saturated` on a separate
   database and run `proof/fullSky.play.ts` at the same scale. Use another
   database to repeat it.
+* For the price of a unit card, prepare `science` at `TIME_SCALE=3600` on a
+  fresh numbered `atg_dev_proof_science_` database, then run
+  `proof/unitPrice.play.ts` at `TIME_SCALE=1`. The run spends steel, so use
+  a new database each time. `ATG_SMALL_VIEW=1` uses 1280 × 800.
 * Use `proof/access.play.ts` on a new local development universe
   at `TIME_SCALE=1` or `TIME_SCALE=3600`. Use `ATG_SMALL_VIEW=1`
   to follow the device's reduced motion setting. Use

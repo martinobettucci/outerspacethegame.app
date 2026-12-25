@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-18 | docs/DIPLOMACY.md §5 | docs/OVERHAUL.md §O6.1 */
 /** @spec docs/BACKLOG.md §P0.4 | docs/BACKLOG.md#O6-26 | docs/MVP.md §1 | docs/OVERHAUL.md §O6.1 */
 /** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/FLIGHT.md §8 | docs/DAT.md §14.16 */
@@ -42,6 +43,7 @@ if (
     'freight',
     'clearing',
     'combat',
+    'science',
     'salvage',
     'scrap',
     'twins',
@@ -126,6 +128,8 @@ try {
     await seedIndustry(pool, 'flight', Date.now(), 'fresh', 'Hold-demo-' + (process.env.ATG_E2E_CLIENT_PORT ?? '5183'));
   } else if (career === 'flight' || career === 'voyage') {
     await seedIndustry(pool, 'flight', Date.now(), career === 'voyage' ? 'returning-local' : 'fresh');
+  } else if (career === 'science') {
+    await seedIndustry(pool, 'science');
   } else if (career === 'orbital') {
     const { seedOrbital } = await import('./orbitalProof.js');
     const stage = process.argv[3] ?? 'funding';

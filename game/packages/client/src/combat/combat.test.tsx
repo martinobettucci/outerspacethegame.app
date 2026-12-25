@@ -1,4 +1,5 @@
 /** @verifies docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
+/** @verifies docs/BACKLOG.md#O4-18 | docs/DIPLOMACY.md §5 | docs/COMBAT.md §4 | docs/MANUAL_PLAN.md §6 */
 /** @verifies docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/COMBAT.md §4 | docs/DESIGN_SYSTEM_APP.md §5.1/14.43 | docs/MANUAL_PLAN.md §5 */
 /** @verifies docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @verifies docs/BACKLOG.md#O4-10 | docs/COMBAT.md §21 | docs/DAT.md §14.48 | docs/DESIGN_SYSTEM_APP.md §14.69 | docs/MANUAL_PLAN.md §10.48 */
@@ -11,7 +12,7 @@ import { LanguageScope } from '../i18n/session';
 import { AudioProvider } from '../audio/useAudio';
 import { describe, expect, it } from 'vitest';
 import {
-  ALL_UNIT_KEYS, COMBAT, UNIT_INSTALL_CONCURRENCY, UNITS, combatStats, unitStats,
+  ALL_UNIT_KEYS, COMBAT, UNIT_INSTALL_CONCURRENCY, UNITS, combatStats, unitBuildCost, unitStats,
   type CombatBoard, type CombatWatch, type CombatReport, type CombatShip, type GroundCard,
   type GroundLine, type GroundVehicle, type GroundWorld, type ShipContact,
 } from '@atg/shared';
@@ -58,7 +59,8 @@ const vehicle: GroundVehicle = {
 const line: GroundLine = {
   id: 'line', workforce: 10, optimal: 10, runPct: 100, level: 1, durationMs: 36000, jobs: [],
 };
-const card: GroundCard = { key: 'turret_light', unlocked: true, available: true, missing: [] };
+const card: GroundCard = { key: 'turret_light', unlocked: true, available: true, missing: [],
+  unlockCost: { ore: 24, steel_l: 8 } };
 const world: GroundWorld = {
   ...site, id: 'ground', name: 'Cradle', own: true, siege: false, nowMs: 100, timeScale: 100,
   canInstall: true, sanctuary: false, military: true, bindUntil: null, graceUntil: null,
@@ -217,10 +219,28 @@ describe('Defense · garrison', () => {
         expect(panel).toContain('unit-' + key + '-' + level + '.webp');
         expect(panel).toContain(unitNames[key]);
         expect(panel).toContain(copy.build);
-        expect(productionCost({ ...current, unlocked: false }, level)).toEqual(UNITS[key].cardUnlockCost);
+        expect(productionCost({ ...current, unlocked: false }, level)).toEqual(card.unlockCost);
+        expect(productionCost(current, level)).toEqual(unitBuildCost(key, level));
         expect(productionReason(world,current,level,{ ...line, level: 3 })).toEqual(null);
       }
     }
+  });
+
+  it('opens the unlock between the payable price and the catalogue price', () => {
+    const locked = { ...card, unlocked: false };
+    const panel = (ore: number) => {
+      const supplies = { ore, steel_l: card.unlockCost.steel_l! };
+      expect(productionReason({ ...world, supplies }, locked, 1)).toBe(ore < card.unlockCost.ore! ? copy.needStock : null);
+      return render(<ProductionOrder world={{ ...world, supplies, cards: [locked] }} variant={{ key: 'turret_light', level: 1 }}
+        choose={noop} controls={controls} />);
+    };
+    const between = (card.unlockCost.ore! + UNITS.turret_light.cardUnlockCost.ore!) / 2;
+    expect(panel(between)).not.toContain('disabled=""');
+    expect(panel(between)).not.toContain(copy.missing);
+    expect(panel(card.unlockCost.ore! - .01)).toContain('disabled=""');
+    // Loading the quantity shown must be enough, even for a few kilograms.
+    const lack = (tons: number) => /([\d.]+) T/.exec(panel(card.unlockCost.ore! - tons).split(copy.missing)[1]!)![1];
+    expect([.01, .34, .5, 2].map(lack)).toEqual(['0.1', '0.4', '0.5', '2']);
   });
 
   it('distinguishes locks before committing a cost', () => {

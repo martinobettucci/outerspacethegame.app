@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-18 | docs/DIPLOMACY.md §5 | docs/COMBAT.md §4 | docs/DESIGN_GUIDE.md §10.1 | docs/MANUAL_PLAN.md §6 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
@@ -13,7 +14,7 @@ import {
 import type pg from 'pg';
 import { enqueue, type GameEvent } from '../sim/events.js';
 import { recomputePlanetRates } from '../sim/rebase.js';
-import { CommandError, governingArchetypes, payCost } from './planets.js';
+import { CommandError, governingArchetypes, localResearchPrice, payCost, studyCost } from './planets.js';
 import { governanceOf } from './governance.js';
 import { combatMs, type CombatReader, gameHoursMs, isUnderSiege } from './combatRules.js';
 import { reportCombat } from './combatReports.js';
@@ -73,18 +74,20 @@ export function districtClock(
 }
 
 export async function unitCards(
-  c: CombatReader, body: { id: string; seed: string; config?: { bonus?: { rhoEff?: number } } },
+  c: CombatReader, body: { id: string; owner_id: string; seed: string; config?: { bonus?: { rhoEff?: number } } },
 ): Promise<GroundCard[]> {
   const { rows } = await c.query('SELECT node_key FROM tech_unlocks WHERE body_id=$1', [body.id]);
   const unlocked = new Set(rows.map((row) => row.node_key));
   const availability = planetTechAvailability(
     body.seed, Math.min(1, Math.max(0, body.config?.bonus?.rhoEff ?? 0)),
   );
+  const factor = await localResearchPrice(c, body.id, await governingArchetypes(c, body.id, body.owner_id));
   return ALL_UNIT_KEYS.map((key) => {
     const card = TECH_NODES[`unit_${key}`];
     return {
       key, unlocked: unlocked.has(card.key), available: availability.available.has(card.key),
       missing: card.prerequisites.filter((node) => !unlocked.has(node)),
+      unlockCost: studyCost(card.key, factor),
     };
   });
 }

@@ -705,3 +705,7 @@ In the same chapter explain a charge at rest, a boost that runs out on the
 clock even at a dock or in flight, the row of the review that says where it
 stops and the pace of a fleet. Read the charge limits, the speed and the
 duration from the shared rules. Do not say where a primer comes from.
+
+## 10.72 — Combat rules felt in Defense
+
+Defense chapter. Three short additions in both languages. The price of a unit card already includes the savings of the world and matches the research tree. Friendly OBS coverage follows the ship that provides it, even in flight. A boarding ends when the target moves, or has both fuel and crew aboard again. The text gives no figure and names no hull that the screen does not show.

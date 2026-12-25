@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-18 | docs/COMBAT.md §3 | docs/DESIGN_GUIDE.md §9.2 | docs/MANUAL_PLAN.md §6 */
 /** @spec docs/BACKLOG.md#O4-6 | docs/COMBAT.md §16 | docs/SCHEMA.md §093 | docs/DAT.md §14.39 | docs/DESIGN_SYSTEM_APP.md §14.63 | docs/MANUAL_PLAN.md §10.40 */
 /** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
 /** @spec docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
@@ -220,8 +221,10 @@ async function withdraw(
     const requested = ship.row.retreat || (!initiating && ship.row.combat_evade);
     if (!requested || !ship.mobile || stalled.has(ship.id)) continue;
     const pursuers = survivors.filter((other) => other.row.side !== ship.row.side && inReach(other, ship.position));
-    if (!pursuers.length) continue;
-    const speed = Math.max(...pursuers.map((enemy) => enemy.stats.speed));
+    // Standing evasion only breaks a real pursuit. An explicit request also
+    // ends for a ship nobody can reach, once its own term is served.
+    if (!ship.row.retreat && !pursuers.length) continue;
+    const speed = Math.max(0, ...pursuers.map((enemy) => enemy.stats.speed));
     const lock = escapeRound(initiating, speed, ship.stats.speed);
     if (round - Number(ship.row.joined_round) < lock) continue;
     leaving.add(ship.id);
