@@ -52,7 +52,8 @@ Owner rule, 2026-12-25: new feedback goes to the bottom of this list with what w
 20. O2.48 after O2.39, then O4.21, O4.23 and O4.24: trades of the population, landing under fire, taking a world by the ground, surrender. Owner decisions, proposals to study first.
 21. O1.71, population shown in thousands, display only: owner decision, specified, not started.
 22. O1.72, a settlement dome on every inhabited world, a ruined one on an abandoned world: owner decision, display only, specified, not started.
-23. Full campaign on the synchronised tree, then statuses and report.
+23. O6.56, a web dashboard of the delegated agents: owner request, specified, done now because it follows the missions that are running.
+24. Full campaign on the synchronised tree, then statuses and report.
 
 ## O — Across The Galaxies overhaul (owner directive 2026-12-23)
 
@@ -335,6 +336,9 @@ and W/R rows remain the inventory for individual mechanics.
 
 <a id="O6-47"></a>
 - [x] O6.47 · One coherent design state. `docs/OWNER_DIRECTIVES.md` lists every request, rule and accepted proposal of the owner by date. `docs/DESIGN_STATE.md` gives, by subject, the decision in force, its date, its chapter and its state. When two entries disagree, the most recent one wins, and a recent agent entry that reverses an owner decision is listed for the owner. The decisions never put into the game became units here.
+
+<a id="O6-56"></a>
+- [ ] O6.56 · A web dashboard of the delegated agents. Owner request, 2026-12-25. DAT §14.87, CLAUDE_PROJECT.md. One local page lists every delegated agent under Claude, Codex or OpenCode, with its way of payment (plan, API credit or free), its model, its units, its state, its duration and its last activity. It starts with each agent through `scripts/mission`, unless it already runs. A mission removed from the register stays only in the IndexedDB of the browser, with its outcome. It reads and never acts on a mission. It never shows the text given to an agent. Proof: `tests/dashboard/`, on the readings, the launcher and the page in a browser.
 
 <a id="O6-55"></a>
 - [x] O6.55 · What to launch and where, said by a script. Owner agreement, 2026-12-25. CLAUDE_PROJECT.md, DAT §14.75. Cost first, speed second. `scripts/ventilation.mjs` reads the Claude plan, the Codex plan, the month of API credit, the load of the machine and the register of missions. It says which way to use, whether a long mission may start, and what is forbidden now. It never guesses a reading it could not take. It launches nothing. The register keeps one line per finished mission: model, way, cost, outcome. Proof: `tests/ventilation/test-ventilation.mjs` on the decision, and one real reading.
