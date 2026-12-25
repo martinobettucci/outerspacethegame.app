@@ -9650,3 +9650,10 @@ n'atteint.
 - Corrigé : l’horloge d’une opération était coupée en français à 1152 × 720. Corrigé aussi : « 1 reserve hulls captured ».
 - Tranché : la colonie des voix ferme sa grande mine avant la visite. Avec une industrie de niveau 3, une commande se paie par étapes et n’affiche pas d’horloge. L’effet des voix ne s’y lirait pas.
 - Tranché : le vaisseau de l’envahisseur part tard, pour arriver quand la préparation se termine. Ses vivres ne couvrent pas une traversée suivie d’une longue attente. Il faut donc jouer l’occupation juste après sa préparation.
+
+### 2026-12-25 · O6.58 · Gemini dans OpenCode
+
+- La clé du responsable est au niveau gratuit. Fermés à ce niveau : Gemini 4 Carbon et Neon (payants), Argon (fermé aux nouveaux comptes).
+- Quotas relevés par le responsable sur la page de Google, 2026-12-25, 20 h 04. Hydrogen, Helium, 3.8 Flash et 3.6 Flash : 5 requêtes par minute et 20 par jour, chacun. 3.5 Flash Lite : 15 par minute et 500 par jour. Pour tous : 250 000 jetons par minute. Le compteur du jour repart à minuit, heure du Pacifique.
+- Google ne publie pas ces chiffres, et les sites tiers se contredisent (de 20 à 1 500 par jour).
+- Données : les conditions de Google appliquent au gratuit, dans l’Espace économique européen, les règles du payant. Les contenus ne servent pas à améliorer ses produits.
