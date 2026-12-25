@@ -28,7 +28,7 @@
 |---|---|---|
 | Distance | **parsec (pc)** | 1 coordinate unit = 1 pc; universe is a 2D plane |
 | Time | **tick = 60 s** [TUNE] | all simulation math is per-tick; UI shows human time |
-| Game day | = **1 real day at ×1** | the fixed production speed is still to be decided by the owner (O6.34). Personal and social delays stay in real time |
+| Game day | = **1 real day at ×1** | in production **one game day lasts 6 real hours, ×4** (owner, 2026-12-25). Personal and social delays stay in real time |
 | Mass | **ton (T)** | 1 container = 1 T of one fungible, or 1 large item |
 | Fuel | **unit (u), 1 u = 1 T** | propulsion fuel is haulable/tradeable like any fungible |
 | Population | persons | integer |
@@ -63,7 +63,8 @@ alerts — with zero simulation drift vs. a player who watched live.
 
 - **`TIME_SCALE` — the single game-clock accelerator (dev/test only).** Game
   time maps to real time by `TIME_SCALE` (game-seconds per real-second),
-  with a fixed production value still to be decided by the owner (O6.34).
+  with a fixed production value of 4: one game day in six real hours (owner,
+  2026-12-25, BACKLOG O6.54).
   This single setting governs the
   **whole** simulation, uniformly: discrete action timers (build/retool/craft/
   travel/census), the continuous lazy economy (`evalLazy`/`whenReaches`:
@@ -729,6 +730,28 @@ and O2.39 (the game still serves human rations to everyone):
 | Vess, emergency | 0.008 | 0.0003 | 0.010 ordinary | 0.001 silicon |
 
 Civil pilots: settler-risk −2%/level (crew) or landing-wear waiver (governor).
+
+### 4.4 Trades of the population [PROPOSED]
+Owner decision, 2026-12-25: the population has trades. The list, the numbers
+and the effects below are proposals to test (BACKLOG O2.48).
+
+| Trade | Trained in | On the world | In an assault (COMBAT §29) |
+|---|---|---|---|
+| Civilian | everyone at first | every job, at the ordinary rate | does not fight |
+| Engineer | workshop or research centre | industry, mines and repairs work a little better | reduces or restores the defences |
+| Medic | clinic | less illness, fewer deaths | fewer dead on their side |
+| Official | diplomatic district or residential level 2 | faster changes of recipe and training | slows or hastens the change of hands |
+| Soldier | military district | mans the defences | occupies or holds the buildings |
+
+- Only working adults have a trade. Children learn none and seniors keep theirs
+  without practising it.
+- A trade is a bonus, never a key: a building always runs with civilians. No
+  existing world may stop because of this rule.
+- Training takes time and a job left empty. It costs supplies, no new resource.
+- Trades cross peoples (O2.39): every people can learn every trade.
+- Settlers and landing parties leave with their trades and keep them.
+- One reading on the planet screen: numbers per trade, training under way, one
+  target share per trade. No assignment person by person.
 
 ---
 

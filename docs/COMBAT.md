@@ -547,3 +547,88 @@ Place one fictional outpost on a real modelled coast and use it throughout. Prov
 Compare the career envelope with a clearly marked exercise variant. The variant alone permits a long-range cannon in high approach, then a landing under ground armour fire after clearing the anti-air umbrella. Keep a single shooter per side per exchange, simultaneous even on destruction. A player can compare a direct approach with preparation or protection. Show the consequence of each choice in the shot ledger and give a useful way to recover after a failed approach. Crew on lost transports never disembark. No capture, ownership, revenue or attrition feeds back into the career. Under current rules, explain why a defended descent is barred. Selecting a field as a diagram confers no mission success.
 
 Make three short alternative objectives available on a viable experimental landing. Establish cover, suppress a relay or shelter residents. The group can complete each objective with or without a veteran. A soldier hero can shorten exposure. Show the trade and one bounded outcome in the exercise. Do not multiply campaign subsystems, invent a mandatory hero or introduce title changes. Programmatic checks should include a balance sweep of all proposed choices. The two strategic decisions to revisit remain whether a distant cannon should be a distinct accessory and whether to admit contested landings.
+
+## 29. Taking a world by the ground
+
+O4.21, O4.23 and O4.24. Owner decisions, 2026-12-25. Specified, not served.
+Everything marked [PROPOSED] comes from the agent, waits for the study and may
+change. Until it is served, §§3 and 5 hold.
+
+### 29.1. The landing party
+
+A container of a transport carries people taken from a world of the attacker,
+chosen by trade (DESIGN_GUIDE §4.4). They leave its population. A small
+container holds 25 people, a medium 60, a large 150 [PROPOSED]. They eat and
+breathe like any passenger. The population that stays must still work: the
+order shows the jobs left empty.
+
+### 29.2. The descent
+
+A landing under fire is legal after preparation: a turret silenced or cooling,
+an escort that draws fire, or a shield [PROPOSED]. The defenders fire at the
+transport by the rules of a round. A lost transport loses its party. The review
+gives the known risk and never the presence of a unit that the attacker has
+not seen.
+
+### 29.3. The occupation
+
+Every game hour [PROPOSED], in each contested building:
+
+- soldiers of the attacker raise the occupation, those of the defender lower
+  it, in proportion to their numbers and with a limit per building;
+- engineers of the attacker reduce the effect of the defences, those of the
+  defender restore it;
+- medics on each side reduce the dead of their own side;
+- officials of the defender slow the fall of a building. Those of the attacker
+  make a taken building work again sooner;
+- civilians do not fight. They may be wounded.
+
+Above 51 % the building is taken. It works for nobody while it is contested.
+A taken turret stops firing at the attacker. When 51 % of the buildings are
+taken, the world falls. Buildings under construction and ruins do not count. On
+a world of one or two buildings all must be taken [PROPOSED]. The war between
+air and ground continues during the whole operation.
+
+The world passes to the attacker under the rules of title of §5. The survivors
+of the party join the surviving population, with their trade and their people.
+
+### 29.4. Heroes
+
+A hero aboard strengthens the party. No hero is ever required.
+
+| Class | Effect [PROPOSED] |
+|---|---|
+| Soldier | faster occupation |
+| Engineer | stronger reduction of the defences |
+| Pilot | fewer losses during the descent |
+| Scientist | reveals the defences of the landing zone |
+| Merchant | the party keeps more of the stock found, and buys supplies on the spot |
+| Diplomat | can offer a surrender (§29.5) |
+
+The boost grows with the grade and is capped: a legendary hero must not
+replace a preparation.
+
+### 29.5. The battle leaflet
+
+A diplomat hero sends terms to the defender. For one game day nobody can
+attack, land, reinforce or launch a weapon in that battle [PROPOSED]. The
+defender accepts, refuses or answers with terms. No answer is a refusal, unless
+the owner of the world left a standing instruction. One leaflet per operation:
+a truce must not be a way to gain time. An accepted surrender transfers the
+world without further dead, and lets the defender leave with one ship
+[PROPOSED].
+
+### 29.6. What stays forbidden
+
+A last world, a sanctuary, a founding world under its bond, a truce, and
+everything that §1 protects. War must be declared.
+
+### 29.7. Study before serving
+
+Simulated campaign over size of the world, number of buildings, trades,
+defences, preparation, heroes and presence of the defender. Targets [PROPOSED]:
+without preparation at most 1 assault in 10 succeeds, with a good one about
+half, between equal forces. A hero moves the result by at most 15 points. An
+absent defender with a standing doctrine must not lose in one real night.
+Check that cheap buildings raised in haste do not make a world untakable, and
+that a rich player does not empty a world of its people at no cost.

@@ -565,10 +565,11 @@ spaceports and three level-three warehouses form the fixed infrastructure.
 There is no onboard market. Carry up to 800 tonnes [TUNE] in stores,
 separate from cargo, equipment, crew provisions and fuel. Use shuttles
 to trade with the surface. The onboard queue can build eligible ships
-and equipment, in instalments paid from shipboard stores. The game
-refuses a further Crusader and a colonizer, two limits set by an agent that await
-the owner's answer. Probes, printed plans and ground vehicles are not
-served aboard yet (BACKLOG O2.46). A docked ship can fit gear
+and equipment, in instalments paid from shipboard stores. It never
+builds another Crusader nor a colonizer (owner, 2026-12-25). Probes, printed
+plans and ground vehicles are not served aboard yet (BACKLOG O2.46). A
+Crusader is a mobile planet: it is shown like a world on the ground, turrets
+included, in a view of its own (BACKLOG O1.70, not served). A docked ship can fit gear
 from the carrier.
 
 Each hull size has six berths [TUNE]. Everything hovering with

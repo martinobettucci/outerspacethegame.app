@@ -125,7 +125,7 @@ lors d'un retour en arrière. Aucun lancement externe dans cette mission.
 | `SESSION_SECRET` | signature des cookies de session (≥ 32 car., dédié) | oui |
 | `UNIVERSE_SEED` | graine de l'univers de production (fixée UNE fois, ne change jamais) | oui |
 | `LUCK_PEPPER` | secret du tirage de pocket-luck §2.2b (≥ 16 car., dédié) — anti-farming multi-starter ; **rotatable** sans re-générer les poches | oui |
-| `TIME_SCALE` | vitesse de l’horloge du jeu, la même pour l’API et le worker. Valeur de production à décider par le responsable (O6.34) | oui |
+| `TIME_SCALE` | vitesse de l’horloge du jeu, la même pour l’API et le worker. Valeur de production : 4, soit un jour de jeu en six heures réelles (O6.54) | oui |
 | `API_PORT`, `CLIENT_ORIGIN`, `TICK_MS` | voir `game/.env.example` | non (défauts) |
 | `ATG_TEST_ENDPOINTS` | **NE JAMAIS provisionner en production** — instrumentation E2E (§15) | interdit en prod |
 | `CENSUS_PER_DAY` | cadence du census global (entier > 0, défaut 4 [TUNE]) | non (défaut) |

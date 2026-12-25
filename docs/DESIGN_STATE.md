@@ -26,7 +26,7 @@ Established on 2026-12-25 by reading the documents, the journal and the code
 | Isolation | Distance separates new players, no special starter zone | 2026-07-11 | [DESIGN_GUIDE §2.2](DESIGN_GUIDE.md#22-new-player-spawn-the-fermi-pocket) | served | – |
 | Shield of a new account | For a time, near the first world, with a limit on goods received | 2026-07-12 | [DESIGN_GUIDE §2.2](DESIGN_GUIDE.md#22-new-player-spawn-the-fermi-pocket) | served | – |
 | Time | One clock for the whole simulation. Social delays stay in real time | 2026-07-24 | [DESIGN_GUIDE §1](DESIGN_GUIDE.md#1-time--simulation-model) | served | – |
-| Speed factor | Never shown or named in play. The production value is not decided | 2026-12-24 | [OVERHAUL §O6.34](OVERHAUL.md#o634-player-time-and-the-development-clock) | served, value awaited from the owner | O6.34, P7 |
+| Speed factor | Never shown or named in play. In production one game day lasts six real hours | 2026-12-25 | [OVERHAUL §O6.34](OVERHAUL.md#o634-player-time-and-the-development-clock) | served, value to be set | O6.54 |
 | Currency | None is invented. Prices are in goods, and fuel is accepted everywhere | 2026-12-25 | [EXCHANGE §11](EXCHANGE.md#11-fuel-is-always-accepted) | partly served, prices in goods only | O3.8, O3.9 |
 
 ## Start and frontier
@@ -133,7 +133,7 @@ Established on 2026-12-25 by reading the documents, the journal and the code
 |---|---|---|---|---|---|
 | Accessories and upgrades | Items made in a host building, installed in the slots of their family | 2026-07-22 | [GEAR_CATALOG §1](GEAR_CATALOG.md#1-accessoires-passifs) | served | – |
 | Three classes | Passive, continuous and batch | 2026-07-22 | [GEAR_CATALOG §3](GEAR_CATALOG.md#3-accessoires-actifs-batch-immobiles-zéro-carburant-efficaces) | served | – |
-| Discovery of accessories | Asked for by the owner, set aside by an agent, scope to be answered | 2026-07-25 | [GEAR_CATALOG §4](GEAR_CATALOG.md#4-upgrades-rappel--pas-des-accessoires-mêmes-familles-de-slots) | not served | O2.41 |
+| Discovery of accessories | Each world draws those it can learn, a study unlocks one | 2026-12-25 | [GEAR_CATALOG §4](GEAR_CATALOG.md#4-upgrades-rappel--pas-des-accessoires-mêmes-familles-de-slots) | specified | O2.41 |
 | Metamorphic hull | Free on every new hull, gives the climate shield | 2026-07-22 | [GEAR_CATALOG](GEAR_CATALOG.md) | served | – |
 | Deep scan | A picture that ages | 2026-07-22 | [GEAR_CATALOG §3](GEAR_CATALOG.md#3-accessoires-actifs-batch-immobiles-zéro-carburant-efficaces) | partly served, the picture stays live | O2.42 |
 | Accessories set aside | Four, one of which has no obstacle left | 2026-07-22 | [GEAR_CATALOG §5](GEAR_CATALOG.md#5-parqués-motifs-au-journal-2026-07-22) | idea | O2.45 |
@@ -144,7 +144,8 @@ Established on 2026-12-25 by reading the documents, the journal and the code
 | Subject | Decision in force | Date | Chapter | State | Unit |
 |---|---|---|---|---|---|
 | Flagship | Never lands, works as a small planet with fixed infrastructure and no market | 2026-07-21 | [GAME_BOOK §14](GAME_BOOK.md#14-ships) | served | – |
-| What it makes | Everything aboard. The game refuses a Crusader, a colonizer, probes, printed plans and ground vehicles | 2026-07-21 | [GAME_BOOK §14](GAME_BOOK.md#14-ships) | partly served, answer awaited | O2.46 |
+| What it makes | Everything aboard except another Crusader and a colonizer. Probes, printed plans and ground vehicles are still refused | 2026-12-25 | [GAME_BOOK §14](GAME_BOOK.md#14-ships) | partly served | O2.46 |
+| How it is shown | As a mobile planet, in a view of its own | 2026-12-25 | [GAME_BOOK §14](GAME_BOOK.md#14-ships) | specified | O1.70 |
 | What follows it | Everything hovering with it. The game asks for an escort order | 2026-07-21 | [GAME_BOOK §14](GAME_BOOK.md#14-ships) | partly served | O2.43 |
 
 ## Combat
@@ -161,7 +162,9 @@ Established on 2026-12-25 by reading the documents, the journal and the code
 | Conquest, boarding, plunder | A held landing takes the world, a boarding takes the hull | 2026-07-12 | [COMBAT §5](COMBAT.md#5-boarding-and-occupation) | served, proof open | O4.20 |
 | Ground of a battle | Both sides see the attacked world and its buildings | 2026-12-24 | [COMBAT §26](COMBAT.md#26-the-colony-on-the-battlefield) | served | – |
 | One field per range | Orbit, hover and landing each have their own | 2026-12-24 | [COMBAT §25](COMBAT.md#25-planetary-battlefield) | partly served, one theatre with three altitudes | O4.22 |
-| Contested landing | Soldiers land under fire | 2026-12-24 | [COMBAT §28](COMBAT.md#28-descent-exercise) | studied only, answer awaited | O4.21 |
+| Contested landing | Allowed after preparation, helped by a hero | 2026-12-25 | [COMBAT §29](COMBAT.md#29-taking-a-world-by-the-ground) | specified, numbers to study | O4.21 |
+| Taking a world by the ground | Inhabitants with trades occupy the buildings, 51 % of them take the world | 2026-12-25 | [COMBAT §29](COMBAT.md#29-taking-a-world-by-the-ground) | specified, numbers to study | O4.23, O4.24 |
+| Trades of the population | Civilians, engineers, medics, officials, soldiers | 2026-12-25 | [DESIGN_GUIDE §4.4](DESIGN_GUIDE.md#44-trades-of-the-population-proposed) | specified, numbers to study | O2.48 |
 
 ## Stars and debris
 
@@ -240,9 +243,6 @@ the line says.
 
 | Question | What the game does today | Recommendation | Unit |
 |---|---|---|---|
-| Must an accessory be discovered before it is made? Asked for on 2026-07-21, set aside by an agent | The host building is enough | Discovery, without ever masking an indispensable part | O2.41 |
-| May a Crusader build another Crusader and a colonizer? | Both are refused | Keep the two refusals | O2.46 |
-| Do soldiers land under fire? | Refused. In the study, 18 cases of 24 succeed | Decide on the results of the study | O4.21 |
 | Does a medium world without a governor run at half? | Yes, set by an agent | Keep | – |
 | Do governors pass to the winner of a conquest? They were first lost | Yes, set by an agent | Keep | – |
 | Does a star flare before its end? Its remaining fuel was first unknowable | Yes, in its last twentieth, set by an agent | Keep | – |
@@ -252,6 +252,5 @@ the line says.
 | What stands free without a warehouse? | 2 medium, 2 small, 10 items, no large place | Keep | – |
 | What quality does a purchased world guarantee? | See DESIGN_GUIDE §16 | Decide before any real sale | O5.20 |
 | Do creators receive rights on resold assets, and can an asset be minted once only? | Not in the game | Decide with the real chain | P6 |
-| How fast does the clock run in production? | Not deployed | Decide before the first deployment | O6.34, P7 |
 | Which licence does the repository carry? | No licence file | Decide before any publication of the code | – |
 | May the method files follow the present organisation? They still name a single writer and the former site | Unchanged | Align them | – |

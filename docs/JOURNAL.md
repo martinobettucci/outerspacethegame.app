@@ -9421,3 +9421,13 @@ Décision : la Bourse devient un poste de la passerelle, sous le Marché, avec l
 - Tranché : Haiku par défaut, DeepSeek pour la logique, Sonnet pour ce qui est délicat ou pressé, Qwen pour le très simple sans urgence. Écarté : Sonnet par défaut, onze fois plus cher pour un gain visible seulement sur les tâches dures.
 - Tranché : les seuils de budget (80 $, 95 $) et de charge sont des choix prudents, pas des mesures.
 - Limites de l’essai : une ou deux exécutions par tâche, sur une machine déjà chargée par d’autres travaux. L’essai du relevé exhaustif de Qwen a été gêné par des missions en double, lancées par erreur.
+
+### 2026-12-25 · O2.41, O2.46, O2.48, O4.21, O4.23, O4.24, O1.70, O6.54 · Réponses du responsable par formulaire
+
+- Découverte des accessoires monde par monde : acceptée telle que proposée.
+- Crusader : ni autre Crusader, ni colonisateur. Il s’affiche comme une planète mobile, avec ses tourelles et sa propre vue.
+- Horloge de production : un jour de jeu dure six heures réelles. Conséquence relevée : les protections en jours réels, comme les 45 jours avant de recruter, couvrent quatre fois plus de temps de jeu. Un second monde arriverait vers deux semaines, bien avant le premier recrutement.
+- Débarquement contesté : oui, avec préparation, et un avantage selon la classe du héros. Le responsable l’étend à une vraie prise au sol, menée par des habitants qui ont des métiers, bâtiment par bâtiment.
+- Avis donné : l’idée est retenue, car elle relie population, héros, bâtiments et diplomatie. Quatre risques sont à mesurer avant de coder : des bâtiments bon marché posés en masse, une trêve utilisée pour gagner du temps, un propriétaire absent la nuit, des mondes vidés de leurs habitants.
+- Point tranché en attendant : un métier est un bonus, jamais une condition. Sinon, les mondes existants s’arrêteraient le jour de la migration.
+- Ordre : métiers après la population mixte (mêmes compteurs), puis descente, occupation et reddition.

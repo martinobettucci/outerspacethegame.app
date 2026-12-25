@@ -52,10 +52,12 @@ Owner rule, 2026-12-25: new feedback goes to the bottom of this list with what w
 18. O6.49, a second planet inside its window, after O2.37: found by O6.47, not started.
 19. O1.69, the people of a new colony in the news, after O2.39: found by O6.47, not started.
 20. O2.46, a Crusader also makes probes, printed plans and ground vehicles, and O5.21, an artificial world placed anywhere: found by O6.47, not started.
-21. O2.41 and O4.21, waiting for an answer of the owner (DESIGN_STATE, last section): found by O6.47.
+21. O2.41, accessories discovered world by world, and O1.70, a Crusader shown as a mobile planet: owner decisions of 2026-12-25, specified, not started.
 22. O5.20, the regulator of purchased worlds, before any real sale: found by O6.47, not started.
 23. O3.8, O3.9, O3.10, then O2.47, fuel accepted everywhere, its limits, the services of a port sold by its owner, and the worlds met on the way: owner decision, specified, not started.
-24. Full campaign on the synchronised tree, then statuses and report.
+24. O6.54, the production clock at six real hours per game day: owner decision, not started.
+25. O2.48 after O2.39, then O4.21, O4.23 and O4.24: trades of the population, landing under fire, taking a world by the ground, surrender. Owner decisions, proposals to study first.
+26. Full campaign on the synchronised tree, then statuses and report.
 
 ## O — Across The Galaxies overhaul (owner directive 2026-12-23)
 
@@ -280,7 +282,13 @@ and W/R rows remain the inventory for individual mechanics.
 - [ ] O4.20 · Played proofs of conquest and salvage. CLAUDE.md §15, COMBAT §§3–5, DIPLOMACY §5, GAME_BOOK §§9, 11, 22, DESIGN_GUIDE §§4.1, 10.3–10.4. Measured on 2026-12-25: no browser file plays an occupation, a successful boarding or a recycling. (1) Force a landing, hold 24 game hours, take the title. The winner opens the captured reserve, the loser collects the remaining claim, both reload. (2) Board a defenceless hull for 2 game hours and see it change fleet on both accounts. (3) Destroy a hull, collect its wreck and recycle it. (4) Compare one live rate with one, two, three and four governor voices of the same type. Follows O4.18 and O2.27.
 
 <a id="O4-21"></a>
-- [ ] O4.21 · Contested landing: decide, then build or close. COMBAT §§25, 28. Idea of the owner, 2026-12-24, explicitly unsure. The study of O4.17 is done and changed nothing: under the present rules its 24 cases are refused, in the variant 18 of 24 succeed. **Waits for the owner: keep, change or drop.** Submit the two results on one page. If accepted, soldiers carried by a transport may land under fire and an ordinary squad stays viable without a hero. If refused, write it in COMBAT §25.
+- [ ] O4.21 · Contested landing. COMBAT §§25, 28, 29.2, 29.4. Owner decision, 2026-12-25: yes, with preparation, and a boost by the class of the hero aboard. The study of O4.17 gave 18 successes out of 24 without a limit on preparation, too many. First step of COMBAT §29: the descent under fire, its review and its losses. Study, then migration, unit, database and direct request tests, Codex, played proof with two accounts.
+
+<a id="O4-23"></a>
+- [ ] O4.23 · Take a world by the ground. COMBAT §§29.1, 29.3, 29.4, 29.6, 29.7. Owner decision, 2026-12-25. A party of inhabitants with trades occupies the buildings one by one, above 51 % a building is taken, above 51 % of the buildings the world falls, the survivors join the population. The defending population does the same. After O4.21 and O2.48. The numbers are proposals: simulated campaign first, and its targets, then migration, tests, Codex, played proof on both sides.
+
+<a id="O4-24"></a>
+- [ ] O4.24 · The battle leaflet. COMBAT §29.5. Owner decision, 2026-12-25. A diplomat hero offers a surrender and opens a truce in which nobody can attack. One per operation, a refusal by default, a standing instruction for an absent owner. After O4.23.
 
 <a id="O4-22"></a>
 - [ ] O4.22 · Three battlefields over a world. COMBAT §25, DESIGN_SYSTEM_APP §14.74. Owner feedback, 2026-12-24: orbit, hover and landing each have their own battlefield. The game shows one theatre with three altitudes (`client/src/combat/battleField.ts:28-54`). Give each range its framing, ground and light. A unit out of a range is not drawn on its field. No rule of combat changes. Pictures of the three, from both sides.
@@ -295,7 +303,7 @@ and W/R rows remain the inventory for individual mechanics.
 - [ ] O2.40 · Every speciality does what its card says. GAME_BOOK §12, DESIGN_GUIDE §§6, 11.4. Owner decision, 2026-07-12: two characters of one type and rarity have different statistics. Measured on 2026-12-25: `shared/src/pods.ts` draws six statistics, the reveal and the crew list show them, and only the pilot’s settler risk is read (`server/src/sim/handlers.ts:1101`). The bonuses of engineer, merchant, diplomat, soldier and scientist do nothing. Roles already act by post and rarity, and a statistic must not pay the same effect twice: discount of a scientist (`server/src/services/planets.ts:806-820`), role privileges (`shared/src/diplomacy.ts:42-66`), specialists of tactics (`shared/src/fleetVolley.ts:77-97`). The −10 % per tier of an engineer on building time (DESIGN_GUIDE §6) is not applied either. Give each of the five one effect where its holder is posted, `[TUNE]`: construction time, house fee or barter terms, hails, ground or battery fire, study cost. The privileges of a government stay constants (DESIGN_GUIDE §4.1). An effect that does not exist yet is not shown as a bonus. One test per speciality through the ordinary order, Codex, balance round.
 
 <a id="O2-41"></a>
-- [ ] O2.41 · Discover an accessory before making it. GEAR_CATALOG §4, GAME_BOOK §18. Owner request, 2026-07-21, confirmed as an inclination on 2026-07-25 with a scope to define. An agent set it aside on 2026-12-24 without an answer. Today the host building and its level are the only gate. **Waits for the owner on one point: keep, change or drop the discovery** (a product choice that the repository cannot settle). Proposal to submit: each world draws the accessories it can learn, a study unlocks one, the host building still makes it, a bought item mounts anywhere without study. The colonizer, the metamorphic hull and the harvest rig are never masked. Parts already made stay valid.
+- [ ] O2.41 · Discover an accessory before making it. GEAR_CATALOG §4, GAME_BOOK §18. Owner decision, 2026-12-25: each world draws the accessories it can learn, a study unlocks one, the host building still makes it, a bought item mounts anywhere without study. The colonizer, the metamorphic hull and the harvest rig are never masked. Parts already made stay valid. Existing worlds draw at the migration and keep what they already make. Write the draw and the cost of a study first, measure that every accessory exists somewhere in a galaxy of 100 players. Migration, tests, Codex, played proof.
 
 <a id="O2-42"></a>
 - [ ] O2.42 · A deep scan is a dated picture. GEAR_CATALOG §3, DESIGN_GUIDE §9.2. Accepted by the owner on 2026-07-22 as a picture that ages and never reaches the fourth step. Measured: `server/src/services/conversions.ts:206-213` stores the step only and `world.ts:348-368` applies it to live data, so an old scan keeps showing the present state. Store what was visible at that time, show its date and age, never later changes. Live sight wins when it exists. Scans already made keep their date and are filled at the next pulse. Migration, direct request test, both languages, played proof.
@@ -310,10 +318,13 @@ and W/R rows remain the inventory for individual mechanics.
 - [ ] O2.45 · Accessories set aside in July. GEAR_CATALOG §5. `gyro_stabilizers` waited for landing wear, which is served now: specify and serve it. Describe `beacon_transponder` and `probe_cradle`. Keep `fermentation_vats` out as long as food does not spoil. Balance round.
 
 <a id="O2-46"></a>
-- [ ] O2.46 · What a Crusader can build. GAME_BOOK §14, DESIGN_GUIDE §8.1. Owner decision, 2026-07-21: a Crusader makes everything aboard. The game refuses another Crusader (`server/src/services/ships.ts:2918-2923`), a colonizer (`server/src/services/gear.ts:308`), probes (`ships.ts:993-1013`, `:2915`), printed plans (`gear.ts:289`) and ground vehicles (`services/combatIndustry.ts:200`). Decided: probes, printed plans and ground vehicles follow the decision and are to be served aboard, without waiting. Shipboard stores, berths, storage and the daily limit of probes apply as on a world. The first limit was left to the owner on 2026-07-22 and never answered. **The two other refusals wait for the owner: confirm them or lift them.** Recommendation: keep both, because a new Crusader takes a quarter of the people of a world and a colonizer belongs to a port on the ground. If confirmed, date the decision in GAME_BOOK §14.
+- [ ] O2.46 · What a Crusader can build. GAME_BOOK §14, DESIGN_GUIDE §8.1. Owner decision, 2026-07-21: a Crusader makes everything aboard. The game refuses another Crusader (`server/src/services/ships.ts:2918-2923`), a colonizer (`server/src/services/gear.ts:308`), probes (`ships.ts:993-1013`, `:2915`), printed plans (`gear.ts:289`) and ground vehicles (`services/combatIndustry.ts:200`). Decided: probes, printed plans and ground vehicles follow the decision and are to be served aboard, without waiting. Shipboard stores, berths, storage and the daily limit of probes apply as on a world. **The two other refusals are confirmed by the owner, 2026-12-25**: no other Crusader, no colonizer.
 
 <a id="O2-47"></a>
 - [ ] O2.47 · A world on the line is a stop. FLIGHT §29, GAME_BOOK §§6, 7, DESIGN_GUIDE §9.1, DIPLOMACY §4. Owner decision, 2026-12-25. A leg that passes within 1 pc of a world stops there for one day at least, even if the world was unknown. It appears when the ship sees it. Automatic trades and events apply. The world may ask a toll, paid if possible, otherwise the mission waits for the player. Decided: every hull but the personal ship, one stop per world and per leg, nothing in the review or in a direct request reveals an unknown world, the way back is always free. Rejected: an invisible delay at departure, which would betray the unknown world. After O3.8. Frequency measured, the radius stays at 1 pc (BALANCE_LOG Round 32). The geometry exists and is tested (`balance/worldsOnLine.ts`), no trip uses it yet. Measure the settlers lost before serving. Migration, unit, database and direct request tests, Codex, played proof in both languages.
+
+<a id="O2-48"></a>
+- [ ] O2.48 · The population has trades. DESIGN_GUIDE §4.4. Owner decision, 2026-12-25: civilians, engineers, medics, officials and others, to be proposed and tested. After O2.39, which changes the same counters. A trade is a bonus and never stops an existing building. Balance round on the bonuses and on the training time, migration that makes everybody a civilian, unit and database tests, one reading on the planet screen, Codex, played proof.
 
 <a id="O2-37"></a>
 - [ ] O2.37 · Berths for new hulls and supplies of a founding expedition. GAME_BOOK §§9, 14, 19, DESIGN_GUIDE §§3.2, 4.2, 12, FLIGHT §5. Decided: a hull leaves the yard or a vault only into a free berth of an eligible port. Without one, a new hull waits in a private place or the order is refused before payment. The exceptions of GAME_BOOK §14 and the first departure of an M colony ship stay. Decided: the 30 T of food, 30 T of water and 20 T of oxygen of a founding are taken from the departure world with the order, travel with the settlers and are lost with them. Nothing is created on arrival, because GAME_BOOK §19 says that the seed stock is loaded. Rejected: a free gift on arrival, which makes goods from nothing. The review shows the debit and what is missing. The new colony names the next berth upgrade when it is available. Measure the time to the second colony before and after.
@@ -329,6 +340,9 @@ and W/R rows remain the inventory for individual mechanics.
 
 <a id="O6-53"></a>
 - [x] O6.53 · Uses of the OpenCode models, decided on tests. Owner request, 2026-12-25. CLAUDE_PROJECT.md, DAT §14.74. The same tasks, taken from this repository and checked by a script, are given to Sonnet 5.6, Haiku 5.5, DeepSeek Flash v4.1 and Qwen 3.6 through the sandbox. Measure the correctness, the time, the cost and the load on the machine. Then write for the main agent which model takes which task, what replaces it when its limit is reached and how many run at once. The sandbox accepts Haiku. Results and limits of the test: JOURNAL O6.53. Proof: `tests/opencode-sandbox/test-sandbox`, seventeen checks.
+
+<a id="O6-54"></a>
+- [ ] O6.54 · The clock of production: six real hours for a game day. DESIGN_GUIDE §1, OVERHAUL §O6.34. Owner decision, 2026-12-25: ×4. The configuration, `game/.env.example`, `runStaging` and `runProd` must carry 4 and refuse another value there. The present default of 1 stays for tests. Read every delay in real time that protects a player (45 days before recruiting, 60 days of bond, quotas): each now covers four times more game time. Replay the integration suite at 4, and a balance round on absence: what is lost in a night of 8 real hours. No deployment.
 
 <a id="O6-52"></a>
 - [x] O6.52 · Qwen 3.6 in OpenCode, for the most basic tasks. Owner request, 2026-12-25. CLAUDE_PROJECT.md, DAT §14.74. The model runs on a private server of the owner. Its address and its key live in the user's OpenCode settings, never in the repository. `scripts/opencode-sandbox` accepts it beside the two others. It takes a CSS class, a label, the summary of a document or the search of a dependency, and nothing that asks for a judgement. Proof: `tests/opencode-sandbox/test-sandbox`, sixteen checks, and three real tasks through the sandbox: a CSS class, a search of dependencies and the summary of a document.
@@ -542,6 +556,9 @@ and W/R rows remain the inventory for individual mechanics.
 
 <a id="O1-69"></a>
 - [ ] O1.69 · The news names the people of a new colony. After O2.39. BROADCAST §§3, 7.1, SCHEMA §074, MANUAL_PLAN §10.1. Owner request, 2026-12-23. The bulletin names the world and its founder only, because no people is recorded. It will carry the mix of the settlers who landed, written with the event and never drawn again. One people is named, several are listed from the largest. An older bulletin keeps its text. Permissions do not change. Both languages, a direct request of an unauthorised reader, played proof.
+
+<a id="O1-70"></a>
+- [ ] O1.70 · A Crusader shown as a mobile planet. GAME_BOOK §14, OVERHAUL §O5. Owner decision, 2026-12-25. The Crusader opens a view almost like the ground of a world: its decks, its turrets, its housing, factories, ports and warehouses at their real state, its people and its berths, with space around instead of a horizon. A view of its own with its own specifications, never the colony with another title. Same scene kit as O1.58. Read first what the present Crusader screen shows. Played proof, both languages, three sizes.
 
 <a id="O6-42"></a>
 - [x] O6.42 · Recheck the last departure and a permanent governor with the current population. O6.14, O6.39, OVERHAUL §O6.42, DESIGN_SYSTEM_APP §14.84, MANUAL_PLAN §10.65.
@@ -774,7 +791,7 @@ and W/R rows remain the inventory for individual mechanics.
 - [~] Balance monitors M1–M12 instrumentés en métriques live → BALANCE_LOG
 - [~] User manual + onboarding « first hour » → GB §19; DG §17; CLAUDE.md §7 — **in-app manual moved to P2.codex (Player Codex, pulled forward 2026-07-20)**; the first hour is O1.30 and the `?` shortcut exists. Remains: the backfill and the help at each station, O1.53
 - [~] Accessibility pass + i18n foundation (EN/FR) → DESIGN_SYSTEM_APP §8, §14.47 and CLAUDE.md §22/§23. O1.33 delivered the shared preferences, motion policy, focus, command search and bilingual bridge. Continue the station-by-station check.
-- [ ] Staging + PROD_MIGRATIONS baseline + deployment rehearsal → CLAUDE.md §12. The production value of `TIME_SCALE` must be given by the owner before the first staging (O6.34). It sets every duration the player lives.
+- [ ] Staging + PROD_MIGRATIONS baseline + deployment rehearsal → CLAUDE.md §12. The production value of `TIME_SCALE` is 4 (O6.54).
 
 ---
 
