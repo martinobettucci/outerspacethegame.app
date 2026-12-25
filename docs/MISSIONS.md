@@ -26,7 +26,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `claude -p`, Opus | `.tmp/claude/battlefields-u/MISSION.md` | `battlefields` (O4.22) | en cours, reprise 26/12 00:10 après la coupure par la limite de cinq heures, deux heures au plus |
 | `claude -p`, Sonnet | `.tmp/claude/register-fixes-u/MISSION.md` | `register-fixes` (O1.73 et douze entrées du registre d’incohérences) | en cours, reprise 26/12 00:10 après la coupure par la limite de cinq heures, deux heures au plus |
 | `claude -p`, Sonnet | `.tmp/claude/oc-peoples-map-u/MISSION.md` | `oc-peoples-map` (relevé pour O2.39, lecture seule) | livré le 26/12 00:12, contrôlé par `oc-peoples-check` avant usage ; `.tmp/claude/oc-peoples-map-u/RESULT.md` |
-| OpenCode, DeepSeek | `.tmp/claude/oc-peoples-check-u/MISSION.md` | `oc-peoples-check` (contrôle du relevé pour O2.39, lecture seule) | en cours, lancée 26/12 00:16 par la session du jeu, trente minutes au plus |
+| OpenCode, DeepSeek | `.tmp/claude/oc-peoples-check-u/MISSION.md` | `oc-peoples-check` (contrôle du relevé pour O2.39, lecture seule) | en cours par petits lots, relancée après chaque pause de la limite gratuite |
 | OpenCode, Gemini Flash Lite | `.tmp/claude/oc-red-refusal-u/MISSION.md` | `oc-red-refusal` (cause de l’essai rouge refusal-language, lecture seule) | en cours, lancée 26/12 00:16 par la session du jeu, vingt minutes au plus |
 | `claude -p`, Opus | `.tmp/claude/interiors-u/MISSION.md` | `interiors` (O1.58 ; DAT §14.96 à l’intégration, son texte dit §14.94) | en cours, lancée 26/12 00:15 par la session du jeu, deux heures au plus |
 | `claude -p`, Opus | `.tmp/claude/bridge-windows-u/MISSION.md` | `bridge-windows` (O1.66, lots 1 à 4 du relais, puis 5 et suivants) | en cours, lancée 26/12 00:15 par la session du jeu, deux heures au plus |
@@ -34,6 +34,8 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `claude -p`, Sonnet | `.tmp/claude/auto-resume-u/MISSION.md` | `auto-resume` (O6.62, outillage, suivie par `dev-abstract-moth`) | en cours, lancée 26/12, deux heures au plus |
 | `scripts/opencode-sandbox`, DeepSeek | `.tmp/claude/oc-memory-only-u/MISSION.md` | `oc-memory-only` (O6.63, outillage, suivie par `dev-abstract-moth`) | en cours, lancée 26/12, quinze minutes au plus ; Gemini si DeepSeek refuse |
 | `scripts/opencode-sandbox`, Gemini | `.tmp/claude/oc-free-limit-u/MISSION.md` | `oc-free-limit` (O6.64, outillage, suivie par `dev-abstract-moth`) | en attente d’une place Gemini, vingt minutes au plus |
+| `claude -p`, Opus | `.tmp/claude/specialities-u/MISSION.md` | `specialities` (O2.40 ; DAT §14.97, migration 119) | en cours, lancée 26/12 00:20 par la session du jeu, deux heures au plus |
+| `claude -p`, Sonnet | `.tmp/claude/red-specs-u/MISSION.md` | `red-specs` (sept fichiers d’essais rouges, preuves de O1.63) | en cours, lancée 26/12 00:20 par la session du jeu, deux heures au plus ; Sonnet car il faut rejouer les essais dans un navigateur, ce que le bac à sable d’OpenCode ne permet pas |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
