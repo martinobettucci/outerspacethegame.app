@@ -44,6 +44,7 @@ Tous les chiffres, tels que le jeu les applique : [GEAR_TABLE](GEAR_TABLE.md).
 | ore_hopper | cargo | smelter | scoop de junk +50 % / +100 % | ✔ |
 | solar_sails | fuel | fuelcell_plant | survol GRATUIT à ≤ 8 / ≤ 15 pc d'une étoile | ✔ |
 | escape_thrusters | engine | military_district | alarme d'auto-fuite à 40 % / 50 % | ✔ |
+| gyro_stabilizers | accessory | shipyard | usure à l'atterrissage −50 % / −75 % (DIPLOMACY §5) | ✔ |
 
 ## 2. Accessoires ACTIFS CONTINUS (mobiles, brûlent du carburant)
 
@@ -158,13 +159,14 @@ more than a second S (40 and 10), whereas a second L takes 300 heavy
 steel and 150 cells. The larger the ship, the stronger the incentive to
 concentrate cargo and the larger the loss if that freighter is destroyed.
 
-## 5. PARQUÉS (motifs au JOURNAL 2026-07-22)
+## 5. Accessoires décrits, pas encore servis
 
-probe_cradle (chantier propre), beacon_transponder (les droits d'accueil sont
-servis, DIPLOMACY §4, l'accessoire reste à décrire),
-gyro_stabilizers (l'usure d'atterrissage est servie, rien ne l'empêche :
-BACKLOG O2.45),
-fermentation_vats (pas de péremption).
+| Accessoire | Slot | Fabrication | Effet std / enhanced | Unité |
+|---|---|---|---|---|
+| probe_cradle | cargo | probe_pad | Porte 1 / 2 sondes finies, chargées sur un site de lancement. Le vaisseau à l'arrêt les lance d'où il se trouve : la portée de la sonde part de ce point. Une sonde portée ne compte pas dans la limite du jour, elle y a déjà compté à sa fabrication. | BACKLOG O2.50 |
+| beacon_transponder | obs | obs_station | Montre le vaisseau, sa position et sa route aux amis du capitaine, à toute distance ; le modèle amélioré le montre aussi à sa faction. Le capitaine l'éteint quand il veut. Aucun droit d'atterrissage n'en dépend : le monde d'accueil décide toujours seul (DIPLOMACY §4). | BACKLOG O2.50 |
+
+`fermentation_vats` reste hors du catalogue tant que la nourriture ne périme pas.
 
 ## 6. Manœuvres de flotte (O4.3)
 

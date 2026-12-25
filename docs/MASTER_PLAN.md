@@ -94,8 +94,8 @@
 - [x] **W9g — Réparation.** Au sol, à quai d'une planète, payée en acier
   léger d'abord à 0,1 T/HP, puis lourd à 0,05 T/HP [TUNE], tout ou rien. Le
   Crusader se répare par `fab_bay` (DG §8.7). Preuve : repair.test.
-- [x] **W9f — Équilibrage des accessoires.** BALANCE_LOG. Parqués :
-  probe_cradle, beacon_transponder, gyro_stabilizers, fermentation_vats.
+- [x] **W9f — Équilibrage des accessoires.** BALANCE_LOG. Restent à
+  servir : probe_cradle et beacon_transponder (BACKLOG O2.50).
 
 ## Programme R — Restes d'avant les sondes L3
 

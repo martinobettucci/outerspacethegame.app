@@ -35,7 +35,7 @@ Owner rule, 2026-12-25: new feedback goes to the bottom of this list with what w
 3. O2.38, then O2.39: supplies by people aboard, then mixed populations on each world. Owner decision, specified, not started.
 4. O2.42, a dated deep scan, an owner decision that the game applies only in part: found by O6.47, not started.
 5. O2.40 and O1.68, characters whose statistics and face are their own: found by O6.47, not started.
-6. O2.45, the accessories set aside: found by O6.47, not started.
+6. O2.45, the gyro stabilizers: found by O6.47, in progress. O2.50, the probe cradle and the transponder: described, not started.
 7. O4.22, one battlefield per range: found by O6.47, not started.
 8. O6.49, a second planet inside its window: found by O6.47, not started.
 9. O1.69, the people of a new colony in the news, after O2.39: found by O6.47, not started.
@@ -306,7 +306,7 @@ and W/R rows remain the inventory for individual mechanics.
 - [~] O2.44 · Final gear table for the owner. GEAR_CATALOG. Promised on 2026-07-22 for after the balance round, no delivery found. One table of every accessory and upgrade with its effect, slot, host, price, time and rank, generated from the shared constants. Delivered: GEAR_TABLE, written by `shared/src/balance/gearTable.ts` from the functions and constants the game applies, and refused by its unit test when out of date. The full campaign remains.
 
 <a id="O2-45"></a>
-- [ ] O2.45 · Accessories set aside in July. GEAR_CATALOG §5. `gyro_stabilizers` waited for landing wear, which is served now: specify and serve it. Describe `beacon_transponder` and `probe_cradle`. Keep `fermentation_vats` out as long as food does not spoil. Balance round.
+- [~] O2.45 · Gyro stabilizers. GEAR_CATALOG §1, DIPLOMACY §5, DESIGN_GUIDE §8.6. A passive accessory from the shipyard, general slot. Landing wear −50 %, enhanced −75 %. The civic waiver and the personal craft are unchanged. 3D model and its image, both languages, table, Codex, balance round 36, unit and database tests.
 
 <a id="O2-46"></a>
 - [ ] O2.46 · What a Crusader can build. GAME_BOOK §14, DESIGN_GUIDE §8.1. Owner decision, 2026-07-21: a Crusader makes everything aboard. The game refuses another Crusader (`server/src/services/ships.ts:2918-2923`), a colonizer (`server/src/services/gear.ts:308`), probes (`ships.ts:993-1013`, `:2915`), printed plans (`gear.ts:289`) and ground vehicles (`services/combatIndustry.ts:200`). Decided: probes, printed plans and ground vehicles follow the decision and are to be served aboard, without waiting. Shipboard stores, berths, storage and the daily limit of probes apply as on a world. **The two other refusals are confirmed by the owner, 2026-12-25**: no other Crusader, no colonizer.
@@ -319,6 +319,9 @@ and W/R rows remain the inventory for individual mechanics.
 
 <a id="O2-49"></a>
 - [ ] O2.49 · Each star has its own secret threshold. DESIGN_GUIDE §2.1, GAME_BOOK §22. Owner decision, 2026-12-25. With 5 % for all, a captain who adds up what was harvested knows the initial stock at the first flare, then the exact end. Draw 1 to 20 % per star behind the secret of the luck draw, at creation and once for the existing stars. An existing star that already flares keeps flaring. A telescope says "unstable", without a figure. Direct request tests: neither the threshold nor a stock leaves the server. Measure the time left: 1 % of the smallest star is 25,000 u, 208 days for one harvester and two days for a hundred. Measure also the wear of a star that flares for a long time. Migration, unit and database tests, Codex, played proof.
+
+<a id="O2-50"></a>
+- [ ] O2.50 · Probe cradle and beacon transponder. GEAR_CATALOG §5 describes both. A cradle carries finished probes and launches them from a stopped ship. A transponder shows a ship to the friends of its captain, and grants no right to land. The cradle follows O2.46, which opens the launch of probes aboard. Migration if the state of a transponder is stored, direct request tests on who sees the ship, 3D models, Codex, balance round, played proof.
 
 <a id="O2-37"></a>
 - [~] O2.37 · Berths for new hulls and supplies of a founding expedition. GAME_BOOK §§9, 14, 19, DESIGN_GUIDE §§3.2, 4.2, 12, FLIGHT §5, DAT §14.88, DESIGN_SYSTEM_APP §14.104, MANUAL_PLAN §10.87, SCHEMA §108. A hull leaves the yard or a vault only into a free berth of an eligible port. Without one, a new hull goes to a private place, or the order is refused before payment. A carrier, a small combat hull and the first departure of a civil M keep their exceptions. The 30 T of food, 30 T of water and 20 T of oxygen are taken from the departure world with the order, travel with the settlers and are lost with them. Nothing is created on arrival. The course review shows the debit and what is missing. A colony names its next berth upgrade. Proofs: `founding.test.ts`, `yardExits.test.ts`, `foundingSupplies.test.ts`, `berths-supplies.spec.ts`, played `voyage.play.ts` and `evacuation.play.ts`. Time to the second colony in BALANCE_LOG Round 33. Remaining: the full browser campaign, and the pace of the opening, in O6.49.

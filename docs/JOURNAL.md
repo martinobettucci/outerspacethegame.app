@@ -9839,3 +9839,11 @@ Points tranchés :
 - Précédent suivi : l’ordre en attente et le droit non vendu, rendus au stock avant tout changement de propriétaire. Une vente de monde suit la même règle.
 - La prime acceptée garde sa couverture, sinon un pilote déjà engagé ne serait plus payé. Un complice peut donc encore l’accepter, 24 heures de jeu à la fois, avec un vaisseau et un équipage passés aux deux bouts. Limite consignée dans BALANCE_LOG Round 34.
 - Pas d’avis séparé : l’annulation des ordres en attente n’en envoie pas.
+
+## 2026-12-25 · O2.45, les accessoires mis de côté en juillet
+
+**Problème.** `gyro_stabilizers` attendait l'usure à l'atterrissage, servie depuis. `beacon_transponder` et `probe_cradle` n'avaient pas de description.
+
+**Décision.** Les stabilisateurs suivent les accessoires de protection en place : −50 %, puis −75 % pour le modèle amélioré. Annuler l'usure est écarté, ce serait le privilège du gouverneur civil. Le chantier naval les fabrique, car l'accessoire touche la coque. Leur prix est parmi les plus bas du catalogue, car une usure de 1 % vaut peu d'acier. L'intérêt principal est d'espacer les réparations loin d'un atelier.
+
+**Les deux autres.** Le transpondeur montre le vaisseau aux amis. Lui faire ouvrir des ports est écarté : le monde d'accueil décide seul qui se pose. Le berceau lance ses sondes depuis un vaisseau à l'arrêt. Tous deux deviennent O2.50. `fermentation_vats` attend toujours une nourriture périssable.

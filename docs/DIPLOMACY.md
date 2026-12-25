@@ -167,8 +167,9 @@ Never multiply them by a character's stat roll.
 | Militarist | Unit interval ×1 / 0.85 / 0.75. Production and conquest authority retain the military mask. |
 
 Landing wear is 1% of hull maximum per landing [TUNE] with a floor of
-one HP for this toll. The civic waiver is boolean. Personal craft remain
-invulnerable. Landing, repair and departure reconcile lazy rates at the
+one HP for this toll. The civic waiver is boolean. Gyro stabilizers halve
+the toll, the enhanced model leaves a quarter of it (GEAR_CATALOG §1).
+Personal craft remain invulnerable. Landing, repair and departure reconcile lazy rates at the
 event boundary.
 
 Research applies the strongest active centre (10% per level) and best

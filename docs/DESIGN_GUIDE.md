@@ -1028,7 +1028,8 @@ be defined via accessories).
 Personal ship always; Combat-S anywhere; colony-fitted Civil-M/L on wild
 worlds; **forced combat-landing** (Combat-M, defenses destroyed — §10.3);
 everyone else needs a spaceport dock ≥ hull size. Landing wear: 1% armor per
-landing [TUNE], waived where a Civic/civil-pilot governor sits.
+landing [TUNE], waived where a Civic/civil-pilot governor sits, −50 % / −75 %
+with gyro stabilizers (GEAR_CATALOG §1).
 
 ### 8.7 Repair & rearm
 Workshop repairs 5% HP/h × level mult (×1/×2/×4) [TUNE]; requires the hull
