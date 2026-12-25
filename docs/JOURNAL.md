@@ -9271,3 +9271,10 @@ Décision : la Bourse devient un poste de la passerelle, sous le Marché, avec l
 - Observé. Aucun calcul ni écran ne lit le peuple d’un membre d’équipage. La Bible dit qu’un Forgé ne mange pas. Le livre de règles et le guide disent le peuple purement cosmétique.
 - Point tranché. Le retour du responsable et la Bible l’emportent, sur ce seul point. Afficher « sans ration » en continuant à consommer des vivres aurait montré une règle fausse. Garder la règle cosmétique aurait laissé le constat sans réponse.
 - Conséquence à mesurer. Un équipage entièrement forgé n’a plus de limite de vivres. Le carburant et l’usure bornent toujours le trajet. Un tour d’équilibrage accompagne l’unité, inscrite en bas de la pile.
+
+### 2026-12-25 · O1.67 · Des débris spatiaux variés, en orbite comme dans le vide
+
+- Constat du responsable. Il ne sait pas si les débris à portée de radar se voient sur la carte ni s’ils se choisissent comme cible. Il demande 3 à 5 modèles différents.
+- Lecture. « Débris spéciaux » est compris comme « débris spatiaux ». Le jeu n’a pas de débris spéciaux.
+- Observé dans le code. La vue, le choix comme cible et la limite au radar existent. Les quatre mêmes pièces sans texture servent à tous les champs, et rien ne distingue une orbite du vide.
+- Point tranché. Cinq familles, choisies par l’identifiant du champ. Les tirer de l’origine du champ aurait révélé à tous si une coque y avait été détruite.
