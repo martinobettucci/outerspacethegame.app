@@ -1,5 +1,5 @@
-// @spec docs/BACKLOG.md#O6-56 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-60 | docs/BACKLOG.md#O6-61 | docs/DAT.md §14.87
-// @verifies docs/BACKLOG.md#O6-56 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-60 | docs/BACKLOG.md#O6-61 | docs/DAT.md §14.87
+// @spec docs/BACKLOG.md#O6-56 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-60 | docs/BACKLOG.md#O6-61 | docs/BACKLOG.md#O6-62 | docs/DAT.md §14.87, §14.94
+// @verifies docs/BACKLOG.md#O6-56 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-60 | docs/BACKLOG.md#O6-61 | docs/BACKLOG.md#O6-62 | docs/DAT.md §14.87, §14.94
 // Lancer : node --test tests/dashboard/test-dashboard.mjs
 import assert from 'node:assert/strict';
 import { execFile, spawn } from 'node:child_process';
@@ -8,7 +8,7 @@ import { createServer } from 'node:http';
 import { join, resolve } from 'node:path';
 import { test } from 'node:test';
 import { promisify } from 'node:util';
-import { addresses, cached, ending, mergeJobs, modelName, readProcess, readRegister, serve, stopCause, wayOf } from '../../scripts/dashboard.mjs';
+import { addresses, cached, ending, mergeJobs, modelName, readProcess, readRegister, serve, stopCause, takesPlace, wayOf } from '../../scripts/dashboard.mjs';
 
 const root = resolve(import.meta.dirname, '../..'), run = promisify(execFile);
 const at = (argv, folder = 'essai-u') => readProcess({ argv, cwd: `/r/.tmp/claude/${folder}` }, '/r');
@@ -119,6 +119,30 @@ test('la fin d’une transcription dit si l’agent travaille, a livré ou s’e
   assert.equal(ending(''), 'cours');
 });
 
+test('un lanceur OpenCode sans bwrap attend son quota et garde sa place', () => {
+  const launcher = ['bash', '/r/scripts/opencode-sandbox', '.tmp/claude/oc-u', 'gemini/gemini-3.5-flash-lite', 'mission'];
+  assert.deepEqual(readProcess({ argv: launcher, cwd: '/r' }, '/r'), { tool: 'opencode', name: 'oc', model: 'gemini/gemini-3.5-flash-lite', waiting: true });
+  assert.equal(readProcess({ argv: launcher, cwd: '/ailleurs' }, '/r'), null);
+  assert.equal(readProcess({ argv: ['bash', '-c', 'scripts/opencode-sandbox x'], cwd: '/r' }, '/r'), null);
+  const jobs = merge({ live: [{ tool: 'opencode', name: 'quatre', model: 'gemini/gemini-3.5-flash-lite', started: 1, waiting: true }] });
+  assert.equal(by(jobs, 'quatre').state, 'quota');
+  assert.deepEqual(jobs.filter(takesPlace).map((j) => j.name), ['quatre']);
+});
+
+test('une mission qui attend le forfait se dit telle, compte ses reprises et ne prend aucune place', () => {
+  const run = { state: 'attente', resumptions: 1, resumeAt: 5, reason: null, lost: false, model: 'claude-x-1-2' };
+  const jobs = merge({ cause: () => 'Limite du forfait atteinte', runs: new Map([['un', run], ['libre', run], ['partie', { ...run, lost: true }],
+    ['finie', { state: 'terminee', resumptions: 3 }], ['trois', { state: 'terminee', resumptions: 2 }]]) });
+  assert.deepEqual([by(jobs, 'un').state, by(jobs, 'un').resumptions, by(jobs, 'un').resumeAt, by(jobs, 'un').cause], ['attente', 1, 5, null]);
+  assert.deepEqual([by(jobs, 'libre').state, by(jobs, 'libre').tool, by(jobs, 'libre').model], ['attente', 'claude', 'x 1.2']);
+  assert.deepEqual([by(jobs, 'partie').state, by(jobs, 'partie').cause], ['arrete', 'Reprise abandonnée : le lancement a disparu']);
+  assert.equal(by(jobs, 'finie'), undefined, 'terminée et hors registre');
+  assert.deepEqual([by(jobs, 'trois').state, by(jobs, 'trois').resumptions], ['livre', 2]);
+  assert.equal(jobs.filter(takesPlace).length, 0);
+  const resumed = merge({ runs: new Map([['un', run]]), live: [{ tool: 'claude', name: 'un', model: null, started: 1 }] });
+  assert.deepEqual([by(resumed, 'un').state, by(resumed, 'un').resumptions], ['cours', 1]);
+});
+
 test('un agent arrêté ne compte plus parmi ceux qui travaillent', () => {
   const agent = { id: 'agent-1', tool: 'claude', name: 'libre', model: null, kind: 'sous-agent', role: null, started: 1, active: 2, state: 'arrete' };
   const jobs = merge({ agents: [agent, { ...agent, id: 'agent-3', name: 'trois' }] });
@@ -192,7 +216,10 @@ test('un vrai processus de mission est relevé, puis disparaît', async () => {
 test('la page classe par type et garde une mission retirée dans le navigateur seulement', async (t) => {
   const { chromium } = await import(join(root, 'game/packages/e2e/node_modules/@playwright/test/index.mjs'));
   const captures = process.env.ATG_CAPTURES;
-  let reading = { at: Date.now(), complete: true, outcomes: {}, jobs: merge({ cause: () => 'Limite gratuite atteinte', live: [
+  const held = { state: 'attente', resumptions: 0, resumeAt: Date.now() + 90_000, reason: null, lost: false, model: 'claude-opus-5-6' };
+  let reading = { at: Date.now(), complete: true, outcomes: {}, jobs: merge({ cause: () => 'Limite gratuite atteinte',
+    runs: new Map([['deux', { ...held, resumptions: 1 }], ['sans-releve', { ...held, reason: 'Relevé du forfait impossible' }]]), live: [
+    { tool: 'opencode', name: 'attend-gemini', model: 'gemini/gemini-3.5-flash-lite', started: Date.now() - 120_000, waiting: true },
     { tool: 'claude', name: 'trois', model: 'claude-sonnet-5-6', started: Date.now() - 4_000_000 },
     { tool: 'codex', name: 'une-mission-au-nom-vraiment-tres-long-pour-voir-le-retour-a-la-ligne', model: 'gpt-6.3-astra', started: Date.now() - 60_000 },
     { tool: 'opencode', name: 'gratuite', model: 'opencode/deepseek-v4.1-flash-free', started: Date.now() }] }) };
@@ -207,6 +234,10 @@ test('la page classe par type et garde une mission retirée dans le navigateur s
   await region('Codex').getByRole('row', { name: /tres-long.*En cours.*Forfait/ }).waitFor();
   await region('OpenCode').getByRole('row', { name: /quatre.*Arrêté.*Limite gratuite.*Crédit API/ }).waitFor();
   await region('OpenCode').getByRole('row', { name: /gratuite.*Gratuit/ }).waitFor();
+  await region('OpenCode').getByRole('row', { name: /attend-gemini.*En attente du quota.*Gratuit/ }).waitFor();
+  await region('Claude').getByRole('row', { name: /deux.*En attente du forfait.*Reprise prévue à .*1 reprise.*Forfait/ }).waitFor();
+  await region('Claude').getByRole('row', { name: /sans-releve.*En attente du forfait.*Nouvel essai à .* : relevé du forfait impossible/ }).waitFor();
+  await region('Claude').getByText('1 en cours, 2 en attente, 4 missions suivies').waitFor();
   await page.getByText('Aucune mission archivée dans ce navigateur.').waitFor();
   await page.getByText('Relevé des forfaits en cours…').waitFor();
   const hour = 3_600_000, plans = { now: Date.now(), claude: { used5h: 86, reset5h: Date.now() + 2.5 * hour, usedWeek: 28, resetWeek: Date.now() + 60 * hour },
@@ -217,7 +248,7 @@ test('la page classe par type et garde une mission retirée dans le navigateur s
   await plan('Claude').getByText('11 places libres sur 12').waitFor({ timeout: 8000 });
   for (const text of ['Se serre', '86 % consommés', '28 % consommés']) await plan('Claude').getByText(text).waitFor();
   for (const text of ['Aucun départ possible, 1 en cours sur 4', 'Fermé', '100 % consommés']) await plan('Codex').getByText(text).waitFor();
-  for (const text of ['3 places libres sur 4', 'En pause', /Qwen, gratuit\s*0 en cours sur 1/, /Gemini, gratuit\s*0 en cours sur 1/, /Limite atteinte, à réessayer/, /3,21 \$ sur 100/]) await plan('OpenCode').getByText(text).waitFor();
+  for (const text of ['2 places libres sur 4', 'En pause', /Qwen, gratuit\s*0 en cours sur 1/, /Gemini, gratuit\s*1 en cours sur 1/, /Limite atteinte, à réessayer/, /3,21 \$ sur 100/]) await plan('OpenCode').getByText(text).waitFor();
   await shot('tableau');
 
   reading = { ...reading, jobs: reading.jobs.filter((j) => j.id !== 'trois'), outcomes: { trois: { date: '25/12', duration: '28 min', cost: 'forfait', issue: 'acceptée' } } };
@@ -233,7 +264,7 @@ test('la page classe par type et garde une mission retirée dans le navigateur s
 
   reading = { ...reading, plans: { ...plans, claude: null, codex: null, spent: null, ways: { claude: 'inconnu', codex: 'inconnu', api: 'inconnu', deepseek: 'ouvert' } } };
   await plan('Claude').getByText('Relevé impossible').waitFor({ timeout: 8000 });
-  await plan('Codex').getByText('Non relevé').waitFor(); await plan('OpenCode').getByText('1 en cours sur 1').waitFor();
+  await plan('Codex').getByText('Non relevé').waitFor(); await plan('OpenCode').getByText(/DeepSeek, gratuit/).waitFor(); await plan('OpenCode').getByText('1 en cours sur 1').first().waitFor();
   reading = { ...reading, plans };
   await plan('Claude').getByText('Se serre').waitFor({ timeout: 8000 });
   await page.setViewportSize({ width: 390, height: 844 });

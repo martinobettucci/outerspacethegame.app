@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// @spec docs/BACKLOG.md#O6-55 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-63 | docs/DAT.md §14.75 | CLAUDE_PROJECT.md
+// @spec docs/BACKLOG.md#O6-55 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-62 | docs/BACKLOG.md#O6-63 | docs/DAT.md §14.75, §14.94 | CLAUDE_PROJECT.md
 // Dit quoi lancer et par quelle voie. Lit seulement, ne lance rien.
 // Usage : node scripts/ventilation.mjs [--json]
 import { execFile } from 'node:child_process';
@@ -7,7 +7,7 @@ import { closeSync, openSync, readdirSync, readFileSync, readSync, statSync } fr
 import { cpus, homedir, loadavg } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { snapshot } from './dashboard.mjs';
+import { snapshot, takesPlace } from './dashboard.mjs';
 
 const MIN = 60_000, WEEK = 7 * 24 * 60 * MIN;
 export const LIMITS = {
@@ -170,16 +170,31 @@ function readCodex() {
   return best;
 }
 
+/** Forfait Claude, ou `null` s'il est illisible. La lecture ne consomme rien. */
+export async function readClaude() {
+  const usage = await run('claude', ['-p', '/usage']);
+  return usage ? parseClaude(usage, Date.now()) : null;
+}
+
+export const readMachine = () => ({ load: loadavg()[0], cores: cpus().length, freeGb: Number(/MemAvailable:\s+(\d+)/.exec(readFileSync('/proc/meminfo', 'utf8'))[1]) / 1048576 });
+
+/** Places prises, comme le tableau de bord les compte. */
+export function readRunning() {
+  const live = snapshot().jobs.filter(takesPlace);
+  const count = Object.keys(LIMITS.agents).map((tool) => [tool, live.filter((j) => j.tool === tool).length]);
+  return { ...Object.fromEntries(count), ...Object.fromEntries(['deepseek', 'qwen', 'gemini'].map((name) => [name, live.filter((j) => j.model?.includes(name)).length])) };
+}
+
 /** Relevés des forfaits et du budget. `null` pour ce qui n'a pas pu être lu. */
 export async function readPlans() {
   const now = Date.now();
-  const [usage, stats] = await Promise.all([
-    run('claude', ['-p', '/usage']),
+  const [claude, stats] = await Promise.all([
+    readClaude(),
     // « --days 0 » veut dire aujourd'hui : le mois commence donc au jour courant moins un.
     run('opencode', ['stats', '--standalone', '--models', '--cost', '--json', '--days', String(new Date(now).getDate() - 1)]),
   ]);
   return {
-    now, claude: usage && parseClaude(usage, now), codex: attempt(readCodex),
+    now, claude, codex: attempt(readCodex),
     freeLimitAt: attempt(() => parseFreeLimit(tail(join(homedir(), '.local/share/opencode/log/opencode.log')))),
     spent: attempt(() => JSON.parse(stats).models.filter((m) => m.model.providerID === 'anthropic').reduce((sum, m) => sum + m.cost, 0)),
   };
@@ -189,12 +204,8 @@ async function main() {
   const root = join(import.meta.dirname, '..');
   const input = {
     ...await readPlans(),
-    machine: { load: loadavg()[0], cores: cpus().length, freeGb: Number(/MemAvailable:\s+(\d+)/.exec(readFileSync('/proc/meminfo', 'utf8'))[1]) / 1048576 },
-    running: attempt(() => {
-      const live = snapshot().jobs.filter((j) => j.state === 'cours');
-      const count = Object.keys(LIMITS.agents).map((tool) => [tool, live.filter((j) => j.tool === tool).length]);
-      return { ...Object.fromEntries(count), ...Object.fromEntries(['deepseek', 'qwen', 'gemini'].map((name) => [name, live.filter((j) => j.model?.includes(name)).length])) };
-    }),
+    machine: readMachine(),
+    running: attempt(readRunning),
     missions: attempt(() => parseMissions(readFileSync(join(root, 'docs/MISSIONS.md'), 'utf8'))),
   };
   const result = decide(input);

@@ -1732,6 +1732,13 @@ after a closed answer, or after an accepted `SubagentHandback` or
 plan limit answered in its place, or when Claude Code closed during its command.
 Any other ending means that it is working. Only a working agent takes a place.
 
+O6.62. A mission that waits for its plan reads « En attente du forfait », with the
+time of the resumption or of the next check and what holds it. Every resumed
+mission shows its number of resumptions. It takes no place. These come from
+`mission.json` in the mission folder. A live `scripts/opencode-sandbox` without
+its `bwrap` process reads « En attente du quota » and keeps its place, in the page
+and in the count of `scripts/ventilation.mjs`.
+
 O6.57. « Places et forfaits » gives for each tool the places left, the state of
 its plan, what is consumed and the time of renewal. Under OpenCode it also gives
 DeepSeek, Qwen, Gemini and the API credit of the month. The readings and the states come
@@ -1837,13 +1844,39 @@ a background command of the coordinator, then follows it.
 
 | Step | What the runner does |
 |---|---|
-| Cut | The agent ended and the last lines of `run.log` show a plan limit. Any other end is final: success, failure, `timeout`, stop on purpose |
+| Cut | The agent failed and the last lines it wrote show the plan limit (`stopCause`, §14.87), or it ended with code 0 on that message as its very last line. Any other end is final: success, another failure, a signal, `timeout`, stop on purpose |
 | Wait | Until the renewal time read by `scripts/ventilation.mjs`. Without a reading it tries again later and never guesses |
 | Check | Plan open, places left, memory and weekly reserve, by the rules of §14.75 |
-| Resume | Same folder, same command and model, with the order to read `STATUS.md` and the state of the clone first. Two resumptions wait for each other |
+| Resume | Same folder, same command and model. The order to read `STATUS.md` and the state of the clone first goes to the standard input, which `claude -p` adds to the mission. Two resumptions wait for each other: one lock, held for a minute |
 
-The time limit of a mission counts its work, not its waits. Three resumptions at
-most, then the mission stays stopped and says so.
+Only a command that runs `claude -p` or `--print` is resumed, directly or behind
+`timeout`, `env`, `nice` or `node`. Codex, OpenCode, `claude --bg` and every other
+command run as before. The time limit of a mission is the `timeout` written
+inside the command: `scripts/mission <folder> timeout 2h claude -p …`. Each
+resumption gets what is left of it, so waits are not counted. A `timeout` placed
+around `scripts/mission` would only end the follow-up. A `--session-id` is dropped
+from a resumption. Three resumptions at most, then the mission stays stopped and
+says so.
+
+After a cut, a closed plan is awaited until its renewal plus one minute. An open
+or unreadable plan is read again ten minutes later (`ATG_MISSION_CHECK_S`, in
+seconds, optional, default 600).
+
+The runner is not a child of its caller. Killing the background command no longer
+stops the mission: only `scripts/mission --stop <folder>` does. The caller still
+redirects the output to `run.log` as before. When its output is not a file, the
+runner writes to `run.log` in the folder and the follow-up relays it. The command
+returns the exit code of the last run, 143 after `--stop`.
+
+The folder holds `mission.json` (state, processes, resumptions, renewal time,
+never the text of the mission), `EVENTS.log`, `EVENTS.seen` (what `--follow` has
+already given) and `mission.lock`. `--follow` returns the oldest event not yet
+given, so none is lost between two follow-ups. After the end it repeats the last
+event. A runner that died with the machine is not restarted: once its agent has
+ended, the follow-up says the launch is gone and the dashboard reads « Arrêté ».
+
+Proof: `node --test tests/mission/test-mission.mjs`, with a false `claude` that
+also answers `/usage`. No call reaches the plan. Linux only, because of `/proc`.
 
 **How the coordinator knows.** It holds the follow-up command in the background.
 `scripts/mission --follow <folder>` ends at the next event, `coupée`, `reprise` or

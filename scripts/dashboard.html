@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- @spec docs/BACKLOG.md#O6-56 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-61 | docs/DAT.md §14.87 | docs/DESIGN_SYSTEM.md §2, §6.8, §6.13, §6.14, §8, §9 -->
+<!-- @spec docs/BACKLOG.md#O6-56 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-61 | docs/BACKLOG.md#O6-62 | docs/DAT.md §14.87, §14.94 | docs/DESIGN_SYSTEM.md §2, §6.8, §6.13, §6.14, §8, §9 -->
 <html lang="fr">
 <head>
 <meta charset="utf-8">
@@ -89,7 +89,8 @@ h3 { font-size: 16px; line-height: 1.25; margin: 0; }
 <script>
 const TYPES = [['claude', 'Claude'], ['codex', 'Codex'], ['opencode', 'OpenCode']];
 const WAYS = { forfait: ['Forfait', 'brand'], api: ['Crédit API', 'accent'], gratuit: ['Gratuit', ''] };
-const STATES = { cours: ['En cours', 'success'], livre: ['Livré, à intégrer', 'brand'], arrete: ['Arrêté', 'danger'] };
+const STATES = { cours: ['En cours', 'success'], livre: ['Livré, à intégrer', 'brand'], arrete: ['Arrêté', 'danger'], attente: ['En attente du forfait', 'accent'], quota: ['En attente du quota', 'accent'] };
+const takesPlace = (job) => job.state === 'cours' || job.state === 'quota';
 const EVERY = 5000;
 const $ = (id) => document.getElementById(id);
 const el = (tag, content, attributes = {}) => {
@@ -108,6 +109,12 @@ const span = (ms) => {
 };
 const day = (at) => new Date(at).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' });
 const plural = (n, one, many) => `${n} ${n > 1 ? many : one}`;
+const clock = (at, now) => new Date(at).toDateString() === new Date(now).toDateString() ? new Date(at).toLocaleTimeString('fr-FR', { timeStyle: 'short' }) : day(at);
+/** Attente d'une reprise : son heure, ce qui la retient, et les reprises faites. */
+const waiting = (job, now) => [
+  job.state === 'attente' ? el('small', job.reason ? `Nouvel essai à ${clock(job.resumeAt, now)} : ${job.reason.toLowerCase()}` : `Reprise prévue à ${clock(job.resumeAt, now)}`) : null,
+  job.resumptions ? el('small', plural(job.resumptions, 'reprise', 'reprises')) : null,
+];
 
 const table = (caption, columns, rows) => el('table', [
   el('thead', el('tr', columns.map(([title, width]) => el('th', title, { scope: 'col', style: `width:${width}%` })))),
@@ -121,11 +128,12 @@ const LIVE = [['Mission', 24], ['État', 17], ['Paiement', 13], ['Modèle', 14],
 function showTypes(jobs, now) {
   $('types').replaceChildren(...TYPES.map(([tool, label]) => {
     const own = jobs.filter((j) => j.tool === tool), running = own.filter((j) => j.state === 'cours').length;
+    const held = own.filter((j) => j.state === 'attente' || j.state === 'quota').length;
     return el('section', [
-      el('div', [el('h2', label, { id: `type-${tool}` }), el('p', own.length ? `${running} en cours, ${plural(own.length, 'mission suivie', 'missions suivies')}` : '')], { class: 'head' }),
+      el('div', [el('h2', label, { id: `type-${tool}` }), el('p', own.length ? `${running} en cours, ${held ? `${held} en attente, ` : ''}${plural(own.length, 'mission suivie', 'missions suivies')}` : '')], { class: 'head' }),
       own.length ? table(label, LIVE, own.map((j) => [
-        title(j), [pill(STATES[j.state]), j.cause ? el('small', j.cause) : null], pill(WAYS[j.way], true), j.model,
-        j.state === 'cours' && j.started ? span(now - j.started) : null, j.active ? `il y a ${span(now - j.active)}` : null,
+        title(j), [pill(STATES[j.state]), j.cause ? el('small', j.cause) : null, ...waiting(j, now)], pill(WAYS[j.way], true), j.model,
+        takesPlace(j) && j.started ? span(now - j.started) : null, j.active ? `il y a ${span(now - j.active)}` : null,
       ])) : el('p', 'Aucun agent délégué en ce moment.', { class: 'empty' }),
     ], { 'aria-labelledby': `type-${tool}` });
   }));
@@ -144,7 +152,7 @@ const unread = (label) => el('p', [el('span', label), el('span', 'Relevé imposs
 function showPlans(plans, jobs, now) {
   $('plans-at').textContent = plans ? `Forfaits relevés à ${new Date(plans.now).toLocaleTimeString('fr-FR', { timeStyle: 'short' })}` : 'Relevé des forfaits en cours…';
   if (!plans) return $('plans').replaceChildren();
-  const { claude, codex, spent, limits, freeLimitAt } = plans, running = (test) => jobs.filter((j) => j.state === 'cours' && test(j)).length;
+  const { claude, codex, spent, limits, freeLimitAt } = plans, running = (test) => jobs.filter((j) => takesPlace(j) && test(j)).length;
   const until = (at) => at ? `Renouvelé le ${day(at)}, dans ${span(at - now)}` : null;
   const card = (tool, label, state, lines) => {
     const busy = running((j) => j.tool === tool), most = limits.agents[tool], free = Math.max(0, most - busy);

@@ -222,6 +222,11 @@ S'applique à l'agent principal, que ce soit Claude Code ou Codex.
   chaque agent délégué, sauf s'il tourne déjà (DAT §14.87).
   - Claude et Codex par commande : `scripts/mission <dossier> <commande…>`, qui
     lance la commande dans le dossier de la mission et ferme son entrée.
+  - Une mission `claude -p` coupée par la limite du forfait reprend seule, trois
+    fois au plus (DAT §14.94). Mettre la durée maximale dans la commande
+    (`scripts/mission <dossier> timeout 2h claude -p …`), jamais autour. Tenir
+    `scripts/mission --follow <dossier>` en arrière-plan jusqu'à « terminée ».
+    Tuer la commande ne l'arrête plus : `scripts/mission --stop <dossier>`.
   - OpenCode : `scripts/opencode-sandbox` l'ouvre lui-même.
   - Sous-agent ou workflow d'une session : lancer d'abord
     `node scripts/dashboard.mjs --ensure`.

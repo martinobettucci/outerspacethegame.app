@@ -9872,3 +9872,10 @@ Points tranchés :
 **Problem.** The thresholds on the load, written with O6.53 as « careful choices », stood in a chapter titled as an owner requirement. The owner never asked for them, only for a limit on the memory. They stopped every start at 00:13, DeepSeek and Gemini included, with 18 GB free.
 **Decision.** The free memory alone refuses a start. The load stays printed as information. One heavy test campaign at a time stays: the owner accepted it on 2026-12-25.
 **Consequence.** With a high load, tests with short waits may fail for lack of time. Such a failure is replayed alone before it is called a defect.
+
+## 2026-12-26 — O6.62: a mission cut by the plan resumes by itself
+
+**Decision.** A Node runner detached from its caller. The order to resume goes through the standard input, so the command is not rewritten. Discarded: `--resume` of the cut session, because the specification starts again from `STATUS.md`, and `--append-system-prompt`, which could clash with an option already in the command.
+**Review.** The first delivery resumed only after an error code. The real code of a plan cut has never been observed, and OpenCode had just been seen to end with 0 on its own limit (O6.64). A code 0 whose very last line is the limit message is now a cut too.
+**Consequence.** Killing the background command no longer stops a Claude mission: `scripts/mission --stop`. A restart of the machine ends the runner, and the dashboard says so.
+**Checks.** 61 of 61 tests of missions, dashboard and planning, and the 53 checks of the hooks. Not proven: a real cut of the plan. The unit stays open until the first one.

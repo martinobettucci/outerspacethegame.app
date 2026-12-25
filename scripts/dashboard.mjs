@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// @spec docs/BACKLOG.md#O6-56 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-60 | docs/BACKLOG.md#O6-61 | docs/DAT.md §14.87 | CLAUDE_PROJECT.md
+// @spec docs/BACKLOG.md#O6-56 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-60 | docs/BACKLOG.md#O6-61 | docs/BACKLOG.md#O6-62 | docs/DAT.md §14.87, §14.94 | CLAUDE_PROJECT.md
 // Tableau de bord des agents délégués. Lit seulement, n'agit sur aucune mission.
 // Usage : node scripts/dashboard.mjs [--ensure]
 //   --ensure : le démarre en arrière-plan s'il ne répond pas déjà, puis rend la main.
@@ -40,6 +40,11 @@ export function readProcess({ argv, cwd }, root) {
   const found = (tool, folder, model) => folder?.startsWith(missions)
     ? { tool, name: missionName(folder.slice(missions.length).split(sep)[0]), model } : null;
   const first = basename(argv[0] ?? '');
+  // Le lanceur d'OpenCode reste en vie quand il attend un quota : sans bwrap, la mission attend.
+  if (first === 'bash' && basename(argv[1] ?? '') === 'opencode-sandbox' && argv[2] && (cwd || argv[2].startsWith(sep))) {
+    const launcher = found('opencode', resolve(cwd ?? sep, argv[2]), argv[3] ?? null);
+    return launcher && { ...launcher, waiting: true };
+  }
   if (first === 'bwrap' && argv.some((a) => basename(a) === 'opencode') && argv.includes('run')) {
     return found('opencode', after(argv, '--chdir'), after(argv, '-m'));
   }
@@ -51,6 +56,28 @@ export function readProcess({ argv, cwd }, root) {
   return args.some((a) => ['-p', '--print', '--bg'].includes(a)) ? found(tool, cwd, after(args, '--model')) : null;
 }
 
+/** Instant de départ d'un processus vivant, en tics depuis le démarrage. `null` sinon. */
+export function startOf(pid) {
+  const stat = attempt(() => readFileSync(`/proc/${pid}/stat`, 'utf8'));
+  if (!stat) return null;
+  // Le nom du programme, entre parenthèses, peut contenir des espaces.
+  const fields = stat.slice(stat.lastIndexOf(')') + 2).split(' ');
+  return fields[0] === 'Z' ? null : Number(fields[19]);
+}
+
+/** Vrai si ce processus tourne encore. Un numéro réattribué ne compte pas. */
+export const alive = (proc) => Boolean(proc?.start) && startOf(proc.pid) === proc.start;
+
+/** États écrits par les lancements qui reprennent leur mission (DAT §14.94). */
+export function readRuns(root) {
+  const missions = join(root, '.tmp/claude'), runs = new Map();
+  for (const folder of attempt(() => readdirSync(missions), [])) {
+    const run = attempt(() => JSON.parse(readFileSync(join(missions, folder, 'mission.json'), 'utf8')));
+    if (run) runs.set(missionName(folder), { ...run, lost: run.state !== 'terminee' && !alive(run.runner) });
+  }
+  return runs;
+}
+
 function processes(root) {
   const boot = Number(/^btime (\d+)/m.exec(readFileSync('/proc/stat', 'utf8'))[1]);
   const best = new Map();
@@ -60,11 +87,13 @@ function processes(root) {
     if (!argv?.[0]) continue;
     const agent = readProcess({ argv, cwd: attempt(() => readlinkSync(`/proc/${pid}/cwd`)) }, root);
     if (!agent) continue;
-    // Le nom du programme, entre parenthèses, peut contenir des espaces.
-    const stat = attempt(() => readFileSync(`/proc/${pid}/stat`, 'utf8'));
-    if (!stat) continue;
-    const started = (boot + Number(stat.slice(stat.lastIndexOf(')') + 2).split(' ')[19]) / 100) * 1000;
-    if (!best.has(agent.name) || best.get(agent.name).started > started) best.set(agent.name, { ...agent, started });
+    const ticks = startOf(pid);
+    if (ticks === null) continue;
+    const started = (boot + ticks / 100) * 1000;
+    const other = best.get(agent.name);
+    if (!other) best.set(agent.name, { ...agent, started });
+    // Un seul processus au travail suffit : le lanceur vit aussi pendant la mission.
+    else best.set(agent.name, { ...(agent.waiting ? other : agent), waiting: Boolean(agent.waiting && other.waiting), started: Math.min(started, other.started) });
   }
   return [...best.values()];
 }
@@ -107,14 +136,19 @@ function tailOf(file, bytes = 1 << 18) {
   return buffer.toString('utf8');
 }
 
+export const PLAN_LIMIT = 'Limite du forfait atteinte';
+
 /** Limite qui a arrêté une mission, lue à la fin de son journal de lancement. */
 export function stopCause(tail) {
   const end = tail.trimEnd().split('\n').slice(-3).join('\n');
-  if (/hit your .*limit/i.test(end)) return 'Limite du forfait atteinte';
+  if (/hit your .*limit/i.test(end)) return PLAN_LIMIT;
   return /free usage limit reached/i.test(end) ? 'Limite gratuite atteinte' : null;
 }
 
 const causeOf = (name, root) => attempt(() => stopCause(tailOf(join(root, '.tmp/claude', `${name}-u`, 'run.log'), 4096)));
+
+/** Une mission au travail, ou qui attend un quota dans son lanceur, occupe une place. */
+export const takesPlace = (job) => job.state === 'cours' || job.state === 'quota';
 
 /** Sous-agents et workflows des sessions de ce projet, écrits récemment. */
 function subagents(root, home, now) {
@@ -164,7 +198,7 @@ export function readRegister(text) {
 }
 
 /** Réunit les relevés en une ligne par mission. */
-export function mergeJobs({ live, agents, register, activity, cause = () => null }) {
+export function mergeJobs({ live, agents, register, activity, cause = () => null, runs = new Map() }) {
   const jobs = new Map();
   const add = (job) => jobs.set(job.id, { units: null, note: null, started: null, active: null, kind: 'commande', role: null, model: null, ...job });
   const wayModel = (tool, model) => ({ way: wayOf(tool, model), model: modelName(model) });
@@ -176,22 +210,36 @@ export function mergeJobs({ live, agents, register, activity, cause = () => null
   }
   for (const p of live) {
     const known = jobs.get(p.name);
-    add({ ...known, id: p.name, name: p.name, tool: p.tool, kind: 'commande', ...wayModel(p.tool, p.model), started: p.started, active: activity(p.name, p.tool), state: 'cours' });
+    add({ ...known, id: p.name, name: p.name, tool: p.tool, kind: 'commande', ...wayModel(p.tool, p.model), started: p.started, active: activity(p.name, p.tool), state: p.waiting ? 'quota' : 'cours' });
   }
   // Le plus récent en dernier : il décide de l'état d'une mission relue plusieurs fois.
   for (const a of [...agents].sort((x, y) => x.active - y.active)) {
     const known = jobs.get(a.name), id = known ? a.name : a.id;
-    if (known && known.state === 'cours' && known.kind === 'commande') continue;
+    if (known && takesPlace(known) && known.kind === 'commande') continue;
     const state = a.state === 'cours' || !known ? a.state : a.state === 'livre' && known.state === 'arrete' ? 'livre' : known.state;
     add({ ...known, id, name: a.name, tool: 'claude', kind: a.kind, role: a.role, ...wayModel('claude', a.model), started: a.started, active: a.active, state });
   }
-  return [...jobs.values()].map((j) => ({ ...j, cause: j.state === 'arrete' ? cause(j.name) : null })).sort((x, y) => x.name.localeCompare(y.name));
+  // Une mission qui attend le forfait n'a pas de processus : son lancement le dit.
+  for (const [name, run] of runs) {
+    const waiting = run.state === 'attente';
+    if (!jobs.has(name)) {
+      if (!waiting) continue;
+      add({ id: name, name, tool: 'claude', ...wayModel('claude', run.model), active: activity(name, 'claude'), state: 'arrete' });
+    }
+    const job = jobs.get(name);
+    job.resumptions = run.resumptions || 0;
+    if (!waiting || takesPlace(job)) continue;
+    if (run.lost) Object.assign(job, { state: 'arrete', lost: true });
+    else Object.assign(job, { state: 'attente', resumeAt: run.resumeAt, reason: run.reason });
+  }
+  const why = (j) => (j.state !== 'arrete' ? null : j.lost ? 'Reprise abandonnée : le lancement a disparu' : cause(j.name));
+  return [...jobs.values()].map((j) => ({ ...j, cause: why(j) })).sort((x, y) => x.name.localeCompare(y.name));
 }
 
 export function snapshot({ root = ROOT, home = homedir(), now = Date.now() } = {}) {
   const register = attempt(() => readRegister(readFileSync(join(root, 'docs/MISSIONS.md'), 'utf8')));
   const jobs = mergeJobs({
-    live: processes(root), agents: subagents(root, home, now),
+    live: processes(root), agents: subagents(root, home, now), runs: readRuns(root),
     register: register ?? { missions: new Map() }, activity: (name, tool) => lastActivity(name, tool, root, home), cause: (name) => causeOf(name, root),
   });
   // Sans registre lu, la page ne doit rien archiver : une mission y manquerait à tort.

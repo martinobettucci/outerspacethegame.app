@@ -77,7 +77,9 @@ tests/git-hooks/test-hooks    # self-test of the guards (a few seconds)
 
 `node scripts/dashboard.mjs --ensure` opens the page of the delegated agents, on
 port 4180 and on the local network without a password. `scripts/mission` opens it
-with each agent. Settings: `docs/DAT.md` §14.87.
+with each agent.
+A `claude -p` mission cut by the plan limit resumes by itself; `--follow` and
+`--stop` follow or end it (DAT §14.94). Settings: `docs/DAT.md` §14.87.
 
 `docs/CloudWorker.md` and `docs/.routine` describe an optional scheduled worker.
 No scheduled task is active.
@@ -554,7 +556,8 @@ phases are implemented.
 ├── runClaude / tests/run-claude/  # Remote Control launcher and its test
 ├── scripts/opencode-sandbox / tests/opencode-sandbox/  # OpenCode confined to the repository (DAT §14.74)
 ├── scripts/ventilation.mjs / tests/ventilation/  # which model to use now: plans, budget, load (DAT §14.75)
-├── scripts/dashboard.mjs, dashboard.html, mission / tests/dashboard/  # web page of the delegated agents (DAT §14.87)
+├── scripts/dashboard.mjs, dashboard.html / tests/dashboard/  # web page of the delegated agents (DAT §14.87)
+├── scripts/mission, mission.mjs / tests/mission/  # runs a mission, resumes it after a plan limit (DAT §14.94)
 ├── docs/
 │   ├── GAME_BOOK.md     # rule canon
 │   ├── GAME_BIBLE.md    # lore
