@@ -1467,3 +1467,9 @@ A screen that reads the server on a timer shows every answer newer than the one 
 An order, a change of subject or a closed screen does cancel the reads that left before it: their answers describe the state before the order. An error follows the same order as an answer.
 
 One class holds this rule, `client/src/hooks/readingOrder.ts`. It is used by the colony (4 seconds), the ore notice (5 seconds) and the exchange deck (15 seconds). The other timers either wait for their read to end or accept every answer.
+
+## 14.69 — Development on the local network
+
+`ATG_LAN=1` makes Vite listen on every interface. The phone opens the page by the machine's address and Vite forwards `/api` to the local API, so the session cookie stays on one origin. Without the variable nothing changes. The option exists only in the development server.
+
+A page served over HTTP from a network address is not a secure context. The browser then hides `crypto.randomUUID`. `client/src/hooks/requestId.ts` builds the same kind of identifier from `getRandomValues`. The simulated charter register still accepts only an origin on this machine and refuses orders from a phone.

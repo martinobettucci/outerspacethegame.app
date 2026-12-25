@@ -249,6 +249,9 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O3-5"></a>
 - [ ] O3.5 · Allied vaults follow the opt-in of each warehouse. DIPLOMACY §4, DESIGN_GUIDE §6, VEHICLE_FREIGHT. A guest can store a hull that is docked at an allied world with an active opted-in warehouse and a free private place of its size. Today the control exists only on an owned world. Ground freight must read the opt-in of the chosen room: a guest with parking only can still be given a closed room.
 
+<a id="O6-46"></a>
+- [~] O6.46 · Play the development game from a phone on the local network. DAT §14.69, README. `ATG_LAN=1 ./runDev` opens the client to the network and prints its address. Order identifiers no longer need a secure page. The narrow screens still need a full review.
+
 <a id="O6-45"></a>
 - [ ] O6.45 · Exchange fees in the balance report. OBSERVATORY §§1, 2, 4.1, 5, BOURSE §2, BALANCE_LOG M8. House fees of the Exchange are income of the place's owner but never reach M8. Record each settled fee once, in the same transaction, and keep M11 free of double counts. Delivered with O6.44.
 

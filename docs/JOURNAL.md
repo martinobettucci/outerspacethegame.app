@@ -9137,3 +9137,7 @@ Décision : une réponse plus récente que celle affichée est acceptée, et seu
 Vérifié. L’essai retarde chaque réponse de 6 secondes. Sans la correction, la colonie manque encore après 20 secondes. Avec elle, la colonie s’ouvre et un stock ajouté ensuite apparaît. 852 tests client des dossiers touchés passent.
 
 Corrigé ensuite. La seconde partie de l’essai cherchait « 43 » dans tout l’écran et avait réussi une fois par hasard, sur « 43.87% » de stockage. Elle lit maintenant l’or, de 0 à 43 T. Deux passages sur deux réussissent.
+
+### 2026-12-25 · O6.46 · Jouer depuis un téléphone
+
+Le responsable veut jouer sur son téléphone par le réseau local et faire des retours. Option explicite `ATG_LAN=1` : l’ouverture au réseau par défaut est écartée, car les comptes de démonstration ont des mots de passe publics. Sur une adresse IP en HTTP, le navigateur masque `crypto.randomUUID` : le registre et la garde auraient échoué à l’envoi. Le registre simulé reste réservé à cette machine.

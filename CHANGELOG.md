@@ -2,6 +2,8 @@
 
 ## [Non publié]
 
+- **Développement** — `ATG_LAN=1 ./runDev` ouvre le jeu aux appareils du même réseau et affiche l’adresse à saisir sur un téléphone.
+
 - **Colonie, minerai et comptoir d’échange** — Une réponse lente du serveur s’affiche désormais dès qu’elle arrive. Auparavant, au-delà de quatre secondes par réponse, la colonie restait sur « Loading… ».
 
 - **Dangers en vol** — La fiche de route liste les dangers en vue sur votre trajet et la perte de coque prévue. Traverser un champ de débris abîme la coque à chaque passage, et peut détruire le vaisseau. À l’arrêt dans un champ, l’usure baisse à mesure que les débris se dispersent. Les abords d’un trou noir ou d’une étoile en éruption s’ajoutent à l’usure du climat. Un vaisseau arrêté près d’une étoile est touché dès le début de l’éruption. Chaque source compte séparément, et un blindage ne protège que de la sienne. Si vous changez de cap, l’usure du trajet déjà parcouru apparaît à part.

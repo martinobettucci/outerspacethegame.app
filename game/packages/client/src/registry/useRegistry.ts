@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { reviewedDocket, type CharterOffice, type CharterDocket, type NewCharter } from '@atg/shared';
 import { visibleArchive } from './visibleArchive';
+import { requestId } from '../hooks/requestId';
 import { problemText } from '../i18n/problems';
 import { call } from '../api';
 import { useAppState } from '../state';
@@ -127,7 +128,7 @@ export function useRegistry(owner: string, lang: 'en' | 'fr') {
     if (action === 'quote') {
       if (open) return;
       if (!request.current || !sameOrder(request.current, order))
-        request.current = { ...order, requestId: crypto.randomUUID() };
+        request.current = { ...order, requestId: requestId() };
       body = request.current;
     } else {
       if (!open) return;

@@ -68,6 +68,11 @@ stop_dev_services() {
 trap stop_dev_services EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
+# @spec docs/BACKLOG.md#O6-46 | docs/DAT.md §14.69
+if [[ "${ATG_LAN:-}" == 1 ]]; then
+  address="$(ip -4 route get 1.1.1.1 2>/dev/null | sed -n 's/.* src \([0-9.]*\).*/\1/p' | head -1 || true)"
+  echo "[runDev] Ouvert au réseau local : http://${address:-<adresse IP de cette machine>}:5173"
+fi
 echo "[runDev] API + worker + client (Ctrl-C pour arrêter les trois)…"
 pnpm --filter @atg/server dev:api &
 children+=("$!")

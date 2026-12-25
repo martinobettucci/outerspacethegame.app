@@ -8,6 +8,9 @@ export default defineConfig({
     // @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1
     // A recorded career must not reset when a source file changes.
     ...(process.env.ATG_PROOF === '1' ? { hmr: false as const, watch: null } : {}),
+    // @spec docs/BACKLOG.md#O6-46 | docs/DAT.md §14.69
+    // Development only: ATG_LAN=1 lets a phone on the same network open the game.
+    ...(process.env.ATG_LAN === '1' ? { host: '0.0.0.0' } : {}),
     port: 5173,
     strictPort: true,
     proxy: {

@@ -103,6 +103,10 @@ pnpm resetDb       # DESTRUCTIVE. Removes the entire local PostgreSQL volume and
 pnpm stopDev       # stop the dev database container
 ```
 
+`ATG_LAN=1 ./runDev` also opens the game to devices on the same network and
+prints the address to type on a phone. Use it only on a trusted network: the
+demonstration accounts have public passwords.
+
 The launcher uses a separate database for each clock speed. For example,
 `TIME_SCALE=1 ./runDev` and `TIME_SCALE=3600 ./runDev` from the repository
 root resume `atg_dev_clock_1` and `atg_dev_clock_3600` respectively.
