@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.55, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §1–§6 | docs/DESIGN_GUIDE.md §4/§6/§15 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6 | docs/MANUAL_PLAN.md §5. */
@@ -6,6 +7,7 @@ import { useLanguage } from '../i18n/session';
 import type { Language } from '../i18n/terms';
 import { readCouncil, type CouncilNotice } from './councilNotice';
 import type { CouncilQuestion } from './councilDecision';
+import { formatWatch } from '../i18n/displayUnits';
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import type { CommunicationTab, DiplomaticOrder, SignalDesk } from '@atg/shared';
 import { call, type ApiError } from '../api.js';
@@ -156,8 +158,6 @@ export function useCouncil() {
 
 export const count = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format;
 export const quantity = new Intl.NumberFormat('en-US', { maximumFractionDigits: 6 }).format;
-export const date = (iso: string) => new Date(iso).toLocaleString('en-US', {
-  month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit',
-});
+export const date = (iso: string, lang: Language) => formatWatch(lang, Date.parse(iso), false, false);
 
 export const labelOf = (key: string) => key.replaceAll('_', ' ').replace(/^./, c => c.toUpperCase());

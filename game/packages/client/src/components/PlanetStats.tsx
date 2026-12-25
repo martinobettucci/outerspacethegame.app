@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.51, 14.81 | docs/MANUAL_PLAN.md §§5–6 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O6-27 | docs/BACKLOG.md §P2 “Fungible storage” and “Efficiency engine” | docs/DESIGN_GUIDE.md §3.3b/§3.4 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §5/§8/§14.3 | docs/MANUAL_PLAN.md §5/§6 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P0.3 “Icon-first command deck”, §P2.pop and §P2 “Stats planète”; docs/GAME_BOOK.md §10; docs/DESIGN_GUIDE.md §3.2-v2/§3.4; docs/DESIGN_SYSTEM_APP.md §5.1. */
@@ -8,7 +9,6 @@
  */
 import {
   Activity,
-  AlertTriangle,
   Baby,
   HeartPulse,
   TrendingDown,
@@ -18,11 +18,14 @@ import {
 import { ALL_RESOURCE_IDS, efficiency } from '@atg/shared';
 import { createPortal } from 'react-dom';
 import type { PlanetDetail } from '../api.js';
+import { colonyLabels } from '../i18n/colonyLabels';
+import { formatPeople, formatWatch } from '../i18n/displayUnits';
 import { resourceName } from '../i18n/terms';
 import type { TextCatalogue } from '../i18n/en';
 import { textFor, useLanguage } from '../i18n/language';
 import { ResourceInline } from './InventoryVisuals.tsx';
 import { StorageCurve } from './StorageCurve';
+import { ToneIcon } from './SurfaceNotes';
 import { useDialogFocus } from './useDialogFocus.ts';
 import '../styles/planet-panels.css';
 
@@ -62,20 +65,13 @@ export function PlanetStats({
   const lang = selectedLanguage ?? activeLanguage;
   const t = textFor(lang);
   const NUMBER = new Intl.NumberFormat(lang==='fr'?'fr-FR':'en-US', { maximumFractionDigits: 1 });
-  const DATE = new Intl.DateTimeFormat(lang==='fr'?'fr-FR':'en-US', {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
 
   function percent(value: number, digits = 0): string {
     return `${(value * 100).toFixed(digits)}%`;
   }
 
   function dateLabel(value: string | null): string {
-    return value ? DATE.format(new Date(value)) : t.planet.statsStable;
+    return value ? formatWatch(lang, Date.parse(value), false) : t.planet.statsStable;
   }
 
   function signed(value: number): string {
@@ -90,6 +86,8 @@ export function PlanetStats({
     }
     return t.planet.limiting[limiting] ?? limiting;
   }
+  // Growth uses a neutral factor when nobody works. It is not a measured shift.
+  const working = planet.demographics.employedActives > 0;
   const dialogRef = useDialogFocus(onClose);
   const populationPct = Math.min(
     100,
@@ -162,7 +160,7 @@ export function PlanetStats({
                 className="ls-survival-alert"
                 data-tone={forecastTone(forecast)}
               >
-                <AlertTriangle size={16} aria-hidden />
+                <ToneIcon tone={forecastTone(forecast)} size={16} />
                 <span className="ls-survival-alert__body">
                   <strong>
                     {t.planet.statsSurvival[forecast.family]} ·{' '}
@@ -201,10 +199,10 @@ export function PlanetStats({
                 <Users size={14} aria-hidden /> {t.planet.population}
               </span>
               <strong className="ls-stat-tile__value">
-                {NUMBER.format(planet.population)}
+                {formatPeople(lang, planet.population)}
               </strong>
               <span className="ls-stat-tile__meta">
-                {NUMBER.format(planet.popCap)} {t.planet.statsCapacity}
+                {formatPeople(lang, planet.popCap)} {t.planet.statsCapacity}
               </span>
               <span className="ls-stat-meter" aria-hidden="true">
                 <span style={{ width: `${populationPct}%` }} />
@@ -225,7 +223,7 @@ export function PlanetStats({
                       <span className="ls-pyramid__bar" aria-hidden="true">
                         <span style={{ width: `${share * 100}%` }} />
                       </span>
-                      <strong>{NUMBER.format(row.value)}</strong>
+                      <strong>{formatPeople(lang, row.value)}</strong>
                       <small>{percent(share)}</small>
                     </div>
                   );
@@ -251,8 +249,8 @@ export function PlanetStats({
                 <div>
                   <dt>{t.planet.statsEmployed}</dt>
                   <dd>
-                    {NUMBER.format(planet.demographics.employedActives)} /{' '}
-                    {NUMBER.format(planet.pyramid.actives)} ·{' '}
+                    {formatPeople(lang, planet.demographics.employedActives)} /{' '}
+                    {formatPeople(lang, planet.pyramid.actives)} ·{' '}
                     {percent(planet.demographics.employmentRate, 1)}
                   </dd>
                 </div>
@@ -268,7 +266,11 @@ export function PlanetStats({
                 </div>
                 <div>
                   <dt>{t.planet.statsMeanEfficiency}</dt>
-                  <dd>{percent(planet.demographics.meanEfficiency, 1)}</dd>
+                  <dd>
+                    {working
+                      ? percent(planet.demographics.meanEfficiency, 1)
+                      : colonyLabels[lang].noShifts}
+                  </dd>
                 </div>
               </dl>
             </article>
@@ -308,7 +310,7 @@ export function PlanetStats({
                 <div>
                   <dt>Ē / M_eff</dt>
                   <dd>
-                    {planet.demographics.meanEfficiency.toFixed(3)} /{' '}
+                    {working ? planet.demographics.meanEfficiency.toFixed(3) : '—'} /{' '}
                     {planet.demographics.efficiencyModulator.toFixed(3)}
                   </dd>
                 </div>
@@ -400,8 +402,8 @@ export function PlanetStats({
                         </span>
                       </td>
                       <td className="ls-data-table__number">
-                        {NUMBER.format(building.workforce)} /{' '}
-                        {NUMBER.format(building.workforceOptimal)}
+                        {formatPeople(lang, building.workforce)} /{' '}
+                        {formatPeople(lang, building.workforceOptimal)}
                       </td>
                       <td className="ls-data-table__number">
                         {building.workforceU !== null

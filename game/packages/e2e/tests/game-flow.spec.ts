@@ -151,7 +151,7 @@ test('unlock depot → pose sur une tuile → chantier visible → persistance',
   await revealCard(depotCard);
   await depotCard.getByRole('button', { name: 'Place' }).click();
   await expect(
-    page.getByText('Select a card, then click a free tile to build.'),
+    page.getByText('Placing depot. Click a free tile to build.'),
   ).toBeVisible();
   await shot(page, '06-card-selected');
 

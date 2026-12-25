@@ -2,6 +2,8 @@
 
 ## [Non publié]
 
+- **Lecture des écrans** — Toutes les dates et heures sont en UTC et le précisent. Les tonnes s’écrivent T partout et la population en nombre entier. La liste des chantiers indique combien de travaux sont hors de vue et y conduit. La fin de protection donne l’heure. Une réserve stable porte une coche, un rendement moyen n’apparaît que si une équipe travaille et la carte choisie est nommée. Les noms de la constellation technologique sont entiers. En 1 152 × 720, un effectif refusé garde le bouton Appliquer à l’écran.
+
 - **Débris, étoiles et épaves** — Sous un télescope de niveau 3, un champ de débris nomme tous les Souverains qui y ont largué du fret, jusqu’à sa disparition. Une étoile couverte par ce télescope nomme les vaisseaux qui la récoltent, même s’ils se tiennent hors de portée, sans jamais révéler sa réserve. L’interdiction de larguer à moins de 50 pc protège un monde fondateur tant qu’il reste le seul monde de son Souverain. Une étoile n’entre en éruption qu’en dessous de 5 % de son stock d’origine. Une récupération d’épave affiche son échéance et peut s’annuler. Une panne sèche, un départ, un halage au treuil, un changement de propriétaire ou le démontage du module libère aussitôt le vaisseau et l’épave. La première récupération réussie libère les concurrents.
 
 - **Bourse et télévision** — La Bourse a son entrée dans le menu de gauche, sous le Marché, avec la touche X. La télévision ne garde que l’information et ses trois touches : la molette, qui faisait double emploi, et la chaîne 4 disparaissent. Un poste réglé sur l’ancienne chaîne 4 s’ouvre sur la chaîne 1. Sur un écran bas, l’image se réduit et toutes les commandes restent visibles.

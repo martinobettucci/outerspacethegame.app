@@ -3,7 +3,7 @@
 import { tankLabel, reserveLabel } from './displayUnits';
 import { describe, expect, it } from 'vitest';
 
-import { formatDuration, formatMetric, formatWatch } from './displayUnits.js';
+import { formatDuration, formatMetric, formatPeople, formatWatch } from './displayUnits.js';
 import type { L } from './displayUnits.js';
 
 const DASH = '\u2014';
@@ -202,6 +202,11 @@ describe('formatWatch', () => {
     expect(formatWatch('fr', instant, true)).toBe(`24${N}déc.${N}2026, 14:05:09${N}UTC`);
   });
 
+  it('drops the year of a near deadline, never the zone', () => {
+    expect(formatWatch('en', instant, false, false)).toBe(`Dec${N}24, 14:05${N}UTC`);
+    expect(formatWatch('fr', instant, true, false)).toBe(`24${N}déc., 14:05:09${N}UTC`);
+  });
+
   it('uses a 24-hour cycle starting at 00', () => {
     const at = (hour: number): string => formatWatch('en', Date.UTC(2026, 5, 15, hour, 0), false);
     expect(at(0)).toBe(`Jun${N}15,${N}2026, 00:00${N}UTC`);
@@ -286,4 +291,15 @@ it('translates all shipboard grades and the limiting consumable independently of
   const resources = ['food', 'water', 'oxygen'] as const;
   expect(resources.map((k) => reserveLabel('en', k))).toEqual(resources);
   expect(resources.map((k) => reserveLabel('fr', k))).toEqual(['nourriture', 'eau', 'oxygène']);
+});
+
+/** @verifies docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.81 */
+describe('formatPeople', () => {
+  it('rounds to whole people and groups thousands', () => {
+    expect(formatPeople('en', 343.7)).toBe('344');
+    expect(formatPeople('en', 343.4)).toBe('343');
+    expect(formatPeople('en', 12_345.2)).toBe('12,345');
+    expect(formatPeople('fr', 12_345.2)).toBe(`12${T}345`);
+    expect(formatPeople('en', Number.NaN)).toBe(DASH);
+  });
 });

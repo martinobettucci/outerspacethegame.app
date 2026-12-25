@@ -62,7 +62,7 @@ describe('diplomatic questions', () => {
     const bought = askCouncil('buyReport', price, 'Heron', 'Aube', scan);
     expect(plain(wordCouncil('en', bought).detail)).toContain('Move 1,234.5 T Heavy steel from Heron into Aube stock.');
     expect(plain(wordCouncil('fr', bought).detail)).toContain('1 234,5 T (Acier lourd) de Heron');
-    expect(plain(wordCouncil('en', bought).detail)).toMatch(/taken Feb 3, .*M\.$/);
-    expect(plain(wordCouncil('fr', bought).detail)).toMatch(/3 févr\..*\d{2}:\d{2}\.$/);
+    expect(plain(wordCouncil('en', bought).detail)).toMatch(/taken Feb 3, 14:05 UTC\.$/);
+    expect(plain(wordCouncil('fr', bought).detail)).toMatch(/3 févr\., 14:05 UTC\.$/);
   });
 });

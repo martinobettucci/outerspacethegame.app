@@ -1,7 +1,9 @@
+/** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.55, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.6–§14.7 | docs/OVERHAUL.md §O6.7 | docs/MANUAL_PLAN.md §6 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.7 | docs/MASTER_PLAN.md §W7 | docs/COMBAT.md §6 | docs/DESIGN_GUIDE.md §5 */
+import { formatWatch } from '../i18n/displayUnits';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { colonyLabels } from '../i18n/colonyLabels';
 import { BUILDINGS, MACHINING_STEPS, type MachiningOrder, type ProductionTicket } from '@atg/shared';
@@ -102,6 +104,6 @@ export function TicketFooter({ ticket }: { ticket: ProductionTicket }) {
   return ticket.order ? (
     <ProgressLine order={ticket.order} />
   ) : (
-    <small className="cmd-item-eta">{legends.eta} {new Date(ticket.completesAt).toLocaleTimeString('en-US')}</small>
+    <small className="cmd-item-eta">{legends.eta} {formatWatch(lang, Date.parse(ticket.completesAt), true, false)}</small>
   );
 }

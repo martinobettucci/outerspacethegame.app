@@ -462,7 +462,7 @@ const fr: typeof en = {
   lettersAZOrDigits: 'lettres de A à Z ou chiffres',
   chooseACrest: 'Choisir un blason',
   aDraftCostsNothingRatification: 'Le projet est gratuit. La ratification coûte',
-  tOfFuelCells: 't de piles à combustible',
+  tOfFuelCells: 'T de piles à combustible',
   atThisHeadquartersChooseCarefully:
     'dans ce quartier général. Le nom, l’insigne et le blason deviennent définitifs à la fondation.',
   createDraft: 'Créer le projet',
@@ -509,7 +509,7 @@ const fr: typeof en = {
   establishAHeadquarters: 'Établir un quartier général',
   findAWorldWhoseTech:
     'Trouvez un monde dont l’arbre technologique comprend un quartier général de faction. Sous un régime diplomatique, débloquez le marché, le quartier diplomatique puis le quartier général. Construisez ce dernier et apportez-y',
-  tOfFuelCellsThere: 't de piles à combustible pour la ratification.',
+  tOfFuelCellsThere: 'T de piles à combustible pour la ratification.',
   liveGrant: 'Accès actif',
   suspended: 'Suspendu',
   sharedWith: 'Partagé avec',
@@ -551,7 +551,7 @@ const fr: typeof en = {
   amountInTons: 'Quantité en tonnes',
   use: 'De',
   to: 'à',
-  tWithUpToSix: 't avec six décimales au maximum.',
+  tWithUpToSix: 'T avec six décimales au maximum.',
   paymentEndsStarterProtectionFor:
     'Le paiement lève la protection initiale des deux joueurs. Vérifiez que votre contact peut accoster sur le monde choisi.',
   offerReport: 'Proposer le rapport',
@@ -714,7 +714,7 @@ const fr: typeof en = {
     'La copie datée révèle le monde étudié, ses gisements, ses défenses et ses technologies. Les observations ultérieures restent privées.',
   payFromADockedHold: 'Payer depuis une soute à quai',
   load: 'Chargez',
-  tMore: 't de plus',
+  tMore: 'T de plus',
   orChooseAnotherShip: 'ou choisissez un autre vaisseau.',
   paymentEndsStarterProtectionForBoth: 'Payer lève la protection initiale des deux joueurs.',
   dockACargoOrCivil: 'Faites accoster un cargo ou un vaisseau civil à',

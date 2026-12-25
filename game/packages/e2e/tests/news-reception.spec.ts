@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45 */
 /** @verifies docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3 | docs/BROADCAST.md §1–§7 | docs/SCHEMA.md §074 | docs/DAT.md §14.5 | docs/DESIGN_SYSTEM_APP.md §14.15/§14.21 | docs/MANUAL_PLAN.md §5/§10.1 | docs/OVERHAUL.md §O6.9 */
 /** Technical fault injection only. Keyboard/mouse journeys with genuine
  * broadcasts are separate in proof/{gate,relay,silence}.play.ts. */
@@ -36,6 +37,8 @@ test('Relay drops paused captions when the network fails and stops polling after
   const tv = page.getByRole('region', { name: 'Relay news receiver' });
   await page.keyboard.press('n');
   await expect(tv).toContainText('Colony established');
+  // The server sends an epoch: the stamp is a UTC hour, never a dash (O1.50).
+  await expect(tv.locator('.relay-lines time')).toHaveText(/\d{2}:\d{2}\sUTC$/);
   await tv.getByRole('button', { name: 'Full report' }).click();
   await expect(tv).toContainText('Mare Crisium');
   mode = 'outage';

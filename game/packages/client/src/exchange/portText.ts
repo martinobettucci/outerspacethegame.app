@@ -1,6 +1,8 @@
+/** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.55, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
+import { formatWatch } from '../i18n/displayUnits';
 import { problemText } from '../i18n/problems';
 import { titleTerm } from '../i18n/catalogue';
 import {
@@ -47,18 +49,10 @@ export function localSites(board: ExchangeBoard | undefined, t: PortCopy): Excha
 function portText(lang: Language, t: PortCopy) {
   const locale = lang === 'fr' ? 'fr-FR' : 'en-US';
   const decimal = new Intl.NumberFormat(locale, { maximumFractionDigits: 6 });
-  const instant = new Intl.DateTimeFormat(locale, {
-    month: 'short',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: false,
-    timeZoneName: 'short',
-  });
   const number = (n: number) =>
     !Number.isFinite(n) ? '—' : n !== 0 && Math.abs(n) < 0.000001 ? n.toExponential(3) : decimal.format(n);
   const tonnes = (n: number) => `${number(n)} T`;
-  const date = (value: string) => instant.format(new Date(value));
+  const date = (value: string) => formatWatch(lang, Date.parse(value), false, false);
   const label = (key: string) => titleTerm(lang, key);
   const pretty = (key: string) => {
     const design = GEAR[key]?.design;

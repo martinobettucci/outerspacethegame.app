@@ -284,21 +284,20 @@ describe('formatSimulated', () => {
 });
 
 describe('formatMoment', () => {
-  it('prints date and time, without seconds by default', () => {
-    const text = formatMoment(OPENED, 'en', { timeZone: 'UTC' });
-    expect(text).toContain('23 Dec 2026');
-    expect(text).toContain('14:05');
+  it('prints date, time and zone, without seconds by default', () => {
+    const text = formatMoment(OPENED, 'en').replace(/\s/gu, ' ');
+    expect(text).toBe('Dec 23, 2026, 14:05 UTC');
     expect(text).not.toContain('14:05:09');
   });
 
-  it('adds seconds and time zone when precise', () => {
-    const text = formatMoment(OPENED, 'fr', { precise: true, timeZone: 'UTC' });
+  it('adds seconds when precise', () => {
+    const text = formatMoment(OPENED, 'fr', { precise: true });
     expect(text).toContain('14:05:09');
     expect(text).toContain('UTC');
   });
 
   it('prints midnight as 00', () => {
     const midnight = Date.UTC(2026, 0, 2);
-    expect(formatMoment(midnight, 'en', { timeZone: 'UTC' })).toContain('00:00');
+    expect(formatMoment(midnight, 'en')).toContain('00:00');
   });
 });

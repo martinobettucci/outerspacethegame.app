@@ -1,4 +1,5 @@
 /** @verifies docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
+import { formatWatch } from '../i18n/displayUnits';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import {
@@ -285,12 +286,11 @@ describe('LockedInventory markup', () => {
 
   it('writes the deadline with a machine-readable date', () => {
     const html = render();
-    const date = new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short' });
     expect(html).toContain('Seal due in 1 hr');
     expect(html.toLowerCase()).toContain(
       `<time datetime="${new Date(p1.dueMs).toISOString().toLowerCase()}">`,
     );
-    expect(html).toContain(plain(date.format(p1.dueMs)));
+    expect(html).toContain(plain(formatWatch('en', p1.dueMs, false)));
   });
 
   it('switches every control to French', () => {

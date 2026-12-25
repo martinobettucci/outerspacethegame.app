@@ -80,7 +80,7 @@ describe('defineCopy: messages', () => {
   });
 
   it('accepts an empty string as a value', () => {
-    expect(copy('en', 'cargo.load', { commander: '', amount: '2 t' })).toBe(' loaded 2 t aboard.');
+    expect(copy('en', 'cargo.load', { commander: '', amount: '2 T' })).toBe(' loaded 2 T aboard.');
   });
 
   it('writes numbers in the language of the message', () => {
@@ -93,7 +93,7 @@ describe('defineCopy: messages', () => {
 
 describe('defineCopy: values are inert', () => {
   it.each(['$&', '$1', '$$', '$`', "$'", '$<name>', '\\1'])('keeps %s as written', (commander) => {
-    expect(copy('en', 'cargo.load', { commander, amount: '1 t' })).toBe(`${commander} loaded 1 t aboard.`);
+    expect(copy('en', 'cargo.load', { commander, amount: '1 T' })).toBe(`${commander} loaded 1 T aboard.`);
   });
 
   it('does not expand placeholders found inside a value', () => {
@@ -319,13 +319,13 @@ describe('validateLabels', () => {
 
 describe('formatTonnes', () => {
   it('formats fractional tonnes to the nearest kilogram', () => {
-    expect(plain(formatTonnes('en', 1234.5678))).toBe('1,234.568 t');
-    expect(plain(formatTonnes('fr', 1234.5678))).toBe('1 234,568 t');
-    expect(plain(formatTonnes('en', 12))).toBe('12 t');
+    expect(plain(formatTonnes('en', 1234.5678))).toBe('1,234.568 T');
+    expect(plain(formatTonnes('fr', 1234.5678))).toBe('1 234,568 T');
+    expect(plain(formatTonnes('en', 12))).toBe('12 T');
   });
 
   it('keeps the unit attached to the amount', () => {
-    expect(formatTonnes('en', 2)).toBe('2\u00A0t');
+    expect(formatTonnes('en', 2)).toBe('2\u00A0T');
   });
 
   it.each<[Lang, number, string]>([
@@ -342,8 +342,8 @@ describe('formatTonnes', () => {
   });
 
   it('never shows a negative zero, and keeps real negative changes', () => {
-    expect(plain(formatTonnes('en', -0.0001))).toBe('0 t');
-    expect(plain(formatTonnes('en', -2.5))).toBe('-2.5 t');
+    expect(plain(formatTonnes('en', -0.0001))).toBe('0 T');
+    expect(plain(formatTonnes('en', -2.5))).toBe('-2.5 T');
   });
 
   it.each([Number.NaN, Infinity, -Infinity])('rejects %d', (tonnes) => {

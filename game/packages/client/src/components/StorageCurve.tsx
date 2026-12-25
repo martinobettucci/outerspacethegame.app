@@ -1,4 +1,6 @@
+/** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.55, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O6-27 | docs/BACKLOG.md §P2 “Fungible storage” and “Efficiency engine” | docs/DESIGN_GUIDE.md §3.3b/§3.4 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §5/§8/§14.3 | docs/MANUAL_PLAN.md §5/§6 */
+import { formatWatch } from '../i18n/displayUnits';
 import { STORAGE_EDGE_FRACTIONS, storageBrake, type StorageReading } from '@atg/shared';
 import { useId } from 'react';
 import { defineCopy, formatTonnes, LOCALES, type Lang } from '../access/bridgeCopy';
@@ -35,12 +37,6 @@ function formats(locale: string) {
   return {
     percent: new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 2 }),
     number: new Intl.NumberFormat(locale, { maximumFractionDigits: 3 }),
-    // At accelerated development speeds two crossings can be less than a minute apart.
-    clock: new Intl.DateTimeFormat(locale, {
-      year: 'numeric', month: 'short', day: 'numeric',
-      hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23',
-      timeZoneName: 'short', timeZone: 'UTC',
-    }),
   };
 }
 const readings = { en: formats(LOCALES.en), fr: formats(LOCALES.fr) };
@@ -63,7 +59,7 @@ function plotLabel(format: Intl.NumberFormat, fraction: number) {
 export function StorageCurve({ storage, lang = 'en' }: { storage: StorageReading; lang?: Lang }) {
   const { storageUsedT: used, storageCapT: cap, storagePooledT: pooled, storageU: u, storageNext: next } = storage;
   const id = useId();
-  const { number, percent, clock } = readings[lang];
+  const { number, percent } = readings[lang];
   const factor = storageBrake(u);
   const multiplier = factor < 1 && number.format(factor) === number.format(1) ? '<1' : `×${number.format(factor)}`;
   const state = u > halt ? 'over' : u === halt ? 'full' : u > start ? 'braking' : 'clear';
@@ -137,7 +133,8 @@ export function StorageCurve({ storage, lang = 'en' }: { storage: StorageReading
           <>
             <b>{copy(lang, 'next', { edge: percent.format(next.u) })}</b>
             <span>{copy(lang, at ? 'forecast' : 'none')}</span>
-            {at && <time dateTime={at.toISOString()}>{clock.format(at)}</time>}
+            {/* At accelerated development speeds two crossings can be less than a minute apart. */}
+            {at && <time dateTime={at.toISOString()}>{formatWatch(lang, at.getTime(), true)}</time>}
           </>
         ) : copy(lang, 'limit')}
       </div>

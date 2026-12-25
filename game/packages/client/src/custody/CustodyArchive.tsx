@@ -1,5 +1,7 @@
+/** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.55, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
 /** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
+import { formatWatch } from '../i18n/displayUnits';
 import { useId, useState } from 'react';
 import './custodyArchive.css';
 
@@ -81,7 +83,7 @@ type ReasonCode = (typeof REASON_CODES)[number];
 interface Copy {
   readonly title: string;
   readonly rules: string;
-  readonly localTime: string;
+  readonly clockNote: string;
   readonly pending: string;
   readonly loading: string;
   readonly empty: string;
@@ -128,7 +130,7 @@ const COPY: Readonly<Record<CustodyLanguage, Copy>> = {
     title: 'Custody archive',
     rules:
       'Packing takes 48 game hours. The owner can recover a sealed item immediately. Other recipients must wait 60 real days. Worlds always stay with their controller.',
-    localTime: 'All dates are real dates, in your local time.',
+    clockNote: 'All dates are real dates, in UTC.',
     pending: 'Updating the file…',
     loading: 'Retrieving receipts…',
     empty: 'No receipts on file',
@@ -204,7 +206,7 @@ const COPY: Readonly<Record<CustodyLanguage, Copy>> = {
     title: 'Archives de consigne',
     rules:
       'Le conditionnement dure 48 heures de jeu. Le propriétaire peut lever les scellés immédiatement. Les autres destinataires attendent 60 jours réels. Les planètes restent liées à leur gouverneur.',
-    localTime: 'Toutes les dates sont réelles, à votre heure locale.',
+    clockNote: 'Toutes les dates sont réelles, en UTC.',
     pending: 'Mise à jour du dossier…',
     loading: 'Recherche des reçus…',
     empty: 'Aucun reçu au dossier',
@@ -276,19 +278,6 @@ const COPY: Readonly<Record<CustodyLanguage, Copy>> = {
     scheduledUnlock: `Prévu${NBSP}: déverrouillage`,
     dayUnit: 'j',
   },
-};
-
-const DATE_OPTIONS: Intl.DateTimeFormatOptions = {
-  day: '2-digit',
-  month: 'short',
-  year: 'numeric',
-  hour: '2-digit',
-  minute: '2-digit',
-};
-
-const DATE_FORMATS: Readonly<Record<CustodyLanguage, Intl.DateTimeFormat>> = {
-  en: new Intl.DateTimeFormat('en-GB', DATE_OPTIONS),
-  fr: new Intl.DateTimeFormat('fr-FR', DATE_OPTIONS),
 };
 
 const NUMBER_FORMATS: Readonly<Record<CustodyLanguage, Intl.NumberFormat>> = {
@@ -385,7 +374,7 @@ interface InstantProps {
 
 function Instant({ atMs, language }: InstantProps) {
   if (!isInstant(atMs)) return <span>{COPY[language].notRecorded}</span>;
-  return <time dateTime={new Date(atMs).toISOString()}>{DATE_FORMATS[language].format(atMs)}</time>;
+  return <time dateTime={new Date(atMs).toISOString()}>{formatWatch(language, atMs, false)}</time>;
 }
 
 interface DateCellProps extends InstantProps {
@@ -655,7 +644,7 @@ export function CustodyArchive({
               {copy.title}
             </h2>
             <p>{copy.rules}</p>
-            <p>{copy.localTime}</p>
+            <p>{copy.clockNote}</p>
           </div>
           <div className="ca-readout">
             <p className="ca-readout__summary" role="status">

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 const en = {
@@ -264,6 +265,8 @@ const en = {
   technologyDna: 'Technology DNA',
   surfaceWatch: 'Surface watch',
   activeWorks: 'Active works',
+  worksBelow: (n: number) => n + ' more below',
+  worksAbove: (n: number) => n + ' more above',
   alert: 'alert',
   alerts: 'alerts',
   inspect: 'Inspect',
@@ -300,7 +303,7 @@ const fr: typeof en = {
   crewAssigned: 'Équipe affectée',
   reclaimRepair: 'Récupérer et réparer',
   repair: 'Réparer',
-  tOre: 't de minerai',
+  tOre: 'T de minerai',
   gameH: 'h de jeu',
   confirmSiteRepair: 'Confirmer la réparation',
   newDamageOrAChange:
@@ -340,7 +343,7 @@ const fr: typeof en = {
   holdExtension: (factor: number) => `Coques cargo seulement. Soute d’origine ×${factor} avant le filet.`,
   colonyProgramRequired: 'Programme colonial requis',
   fabricate: 'Fabriquer',
-  tSpot: 't · comptant',
+  tSpot: 'T · comptant',
   value25Bp: '+25 pb',
   slot: 'emplacement',
   productionTuning: 'Réglage de la production',
@@ -547,6 +550,8 @@ const fr: typeof en = {
   technologyDna: 'ADN technologique',
   surfaceWatch: 'Surveillance de surface',
   activeWorks: 'Chantiers en cours',
+  worksBelow: (n) => n + ' de plus en bas',
+  worksAbove: (n) => n + ' de plus en haut',
   alert: 'alerte',
   alerts: 'alertes',
   inspect: 'Examiner',

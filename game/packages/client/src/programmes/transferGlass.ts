@@ -717,7 +717,7 @@ export function drawTransfer(
     drawText(ctx, 'AFTER', rightMiddle, headerY, 'center', LABEL_FONT, ivory, 50);
     drawText(
       ctx,
-      `${direction < 0 ? 'UNLOAD' : 'LOAD'} ${formatSigned(amount, limit)} t`,
+      `${direction < 0 ? 'UNLOAD' : 'LOAD'} ${formatSigned(amount, limit)} T`,
       centerX,
       headerY,
       'center',
@@ -727,7 +727,7 @@ export function drawTransfer(
     );
     drawText(
       ctx,
-      `${formatTonnes(from, limit)} t`,
+      `${formatTonnes(from, limit)} T`,
       leftMiddle,
       footerY,
       'center',
@@ -735,7 +735,7 @@ export function drawTransfer(
       ivory,
       70,
     );
-    drawText(ctx, `${formatTonnes(to, limit)} t`, rightMiddle, footerY, 'center', READOUT_FONT, ivory, 70);
+    drawText(ctx, `${formatTonnes(to, limit)} T`, rightMiddle, footerY, 'center', READOUT_FONT, ivory, 70);
 
     const alert = breached || state === 'invalid';
     drawLamp(

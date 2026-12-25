@@ -1,8 +1,10 @@
+/** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.55, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §1–§6 | docs/DESIGN_GUIDE.md §4/§6/§15 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6 | docs/MANUAL_PLAN.md §5. */
 import { tellCouncil } from './councilNotice.js';
 import { askCouncil } from './councilDecision.js';
+import { formatPeople } from '../i18n/displayUnits';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { diplomacyLabels } from '../i18n/diplomacyLabels';
 import { useState } from 'react';
@@ -33,7 +35,7 @@ export function Observation({ report }: { report: PlanetIntel }) {
         <div><dt>{legends.world}</dt><dd>{report.size?.toUpperCase()} · {report.climate ? nameOf(report.climate) : '—'}</dd></div>
         <div><dt>{legends.ruler}</dt><dd>{report.ownerName ?? legends.unclaimed}</dd></div>
         <div><dt>{legends.quality}</dt><dd>{report.quality ?? '—'}</dd></div>
-        <div><dt>{legends.populationEstimate}</dt><dd>{count(report.populationEstimate ?? 0)}</dd></div>
+        <div><dt>{legends.populationEstimate}</dt><dd>{formatPeople(lang, report.populationEstimate ?? 0)}</dd></div>
         <div><dt>{legends.occupiedTiles}</dt><dd>{report.tilesUsed}/{report.tiles}</dd></div>
         <div><dt>{legends.poweredDefenses}</dt><dd>{report.defenseCount ?? '—'}</dd></div>
         <div><dt>{legends.spaceport}</dt><dd>{report.spaceportOpen === null ? legends.noPort :
@@ -46,7 +48,7 @@ export function Observation({ report }: { report: PlanetIntel }) {
             <div className="dip-receipt" key={d.resource}>
               <span className="dip-line"><ResourceIcon resource={d.resource} size={25} />{resourceName(lang, d.resource)}</span>
               <span className="dip-contact"><strong>{count(d.remainingT)} / {count(d.initialT)} T</strong>
-                {d.dryAt && <span>{legends.dryBy} {date(d.dryAt)}</span>}</span>
+                {d.dryAt && <span>{legends.dryBy} {date(d.dryAt, lang)}</span>}</span>
             </div>
           ))}
           {!strata.length && <p>{legends.noDepositsRecorded}</p>}
@@ -81,8 +83,8 @@ export function Observation({ report }: { report: PlanetIntel }) {
           )) : <p>{legends.noOffersRecorded}</p>}
           {demo && <>
             <h4>{legends.recordedLossesByAge}</h4>
-            <p>{legends.deaths} {count(demo.deaths.children)} {legends.children} {count(demo.deaths.actives)} {legends.active} {count(demo.deaths.seniors)} seniors</p>
-            <p>{legends.exodus} {count(demo.exodus.children)} {legends.children} {count(demo.exodus.actives)} {legends.active} {count(demo.exodus.seniors)} seniors</p>
+            <p>{legends.deaths} {formatPeople(lang, demo.deaths.children)} {legends.children} {formatPeople(lang, demo.deaths.actives)} {legends.active} {formatPeople(lang, demo.deaths.seniors)} seniors</p>
+            <p>{legends.exodus} {formatPeople(lang, demo.exodus.children)} {legends.children} {formatPeople(lang, demo.exodus.actives)} {legends.active} {formatPeople(lang, demo.exodus.seniors)} seniors</p>
           </>}
         </div>
       </details>
@@ -91,7 +93,8 @@ export function Observation({ report }: { report: PlanetIntel }) {
 }
 
 export function Report({ copy }: { copy: ScanCopy }) {
-  const legends = diplomacyLabels[usePanelLanguage()];
+  const lang = usePanelLanguage();
+  const legends = diplomacyLabels[lang];
   const { busy, issue } = useCouncil();
   const { setView } = useAppState();
   const [picked, setPicked] = useState('');
@@ -106,7 +109,7 @@ export function Report({ copy }: { copy: ScanCopy }) {
           {copy.offered ? legends.sealedOffer : legends.deliveredReport}</span>
         <h2>{copy.targetName}</h2>
         <p>{copy.outgoing ? legends.toTitle : legends.from} {copy.otherName}</p>
-        <time dateTime={copy.createdAt}><Clock3 size={14} aria-hidden /> {date(copy.createdAt)}</time>
+        <time dateTime={copy.createdAt}><Clock3 size={14} aria-hidden /> {date(copy.createdAt, lang)}</time>
       </header>
       <div className="dip-form">
         {copy.resource && (

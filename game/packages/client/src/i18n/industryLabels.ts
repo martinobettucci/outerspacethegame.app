@@ -187,7 +187,7 @@ const fr: typeof en = {
   underWayMonitoringTheNext: 'En route · Surveillance de la prochaine position',
   confirmDepartureOf: 'Confirmer le départ de',
   commit: 'Affecter',
-  tToPropulsion: 't à la propulsion ?',
+  tToPropulsion: 'T à la propulsion ?',
   launchASealedWorld: 'Lancer un monde sous dôme',
   moveTheEntireHabitat: 'Déplacer tout l’habitat',
   residentsAndSuppliesLeaveThis:

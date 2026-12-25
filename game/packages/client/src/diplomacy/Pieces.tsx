@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.55, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 import { useLanguage as usePanelLanguage } from '../i18n/session';
@@ -64,7 +65,8 @@ export function DecisionDialog({ decision }: { decision: Decision & { finish: (o
 export function Notice({ message, dismiss }: {
   message: { text: string; error: boolean }; dismiss: () => void;
 }) {
-  const legends = diplomacyLabels[usePanelLanguage()];
+  const lang = usePanelLanguage();
+  const legends = diplomacyLabels[lang];
   const Icon = message.error ? AlertTriangle : CheckCircle2;
   return (
     <div className="dip-notice" data-error={message.error || undefined}>
@@ -80,7 +82,8 @@ export function Notice({ message, dismiss }: {
 export function Waiting({ error, retry, label = 'Opening relay' }: {
   error?: string; retry: () => void; label?: string;
 }) {
-  const legends = diplomacyLabels[usePanelLanguage()];
+  const lang = usePanelLanguage();
+  const legends = diplomacyLabels[lang];
   return (
     <div className="dip-wait" aria-busy={!error}>
       {error ? <>
@@ -98,7 +101,8 @@ export function Waiting({ error, retry, label = 'Opening relay' }: {
 }
 
 export function Delayed({ error, retry }: { error?: string; retry: () => void }) {
-  const legends = diplomacyLabels[usePanelLanguage()];
+  const lang = usePanelLanguage();
+  const legends = diplomacyLabels[lang];
   if (!error) return null;
   return (
     <div className="dip-delayed">
@@ -141,8 +145,9 @@ export function Seal({ crest, size = 40 }: { crest: FactionCrest; size?: number 
 }
 
 export function Banner({ banner, compact }: { banner: FactionBanner; compact?: boolean }) {
-  const legends = diplomacyLabels[usePanelLanguage()];
-  const retirement = banner.retiredUntil ? `Retired until ${date(banner.retiredUntil)}` : null;
+  const lang = usePanelLanguage();
+  const legends = diplomacyLabels[lang];
+  const retirement = banner.retiredUntil ? `Retired until ${date(banner.retiredUntil, lang)}` : null;
   return (
     <span className="dip-banner" data-retired={!!retirement || undefined}
       title={[banner.name, labelOf(banner.crest), retirement].filter(Boolean).join(' · ')}>
@@ -189,7 +194,8 @@ export function Picker({ label, items, value, onChange, placeholder, disabled = 
   label: string; items: readonly NamedSovereign[]; value: string; onChange: (id: string) => void;
   placeholder?: string; disabled?: boolean;
 }) {
-  const legends = diplomacyLabels[usePanelLanguage()];
+  const lang = usePanelLanguage();
+  const legends = diplomacyLabels[lang];
   return (
     <label className="dip-field">
       <span>{label}</span>

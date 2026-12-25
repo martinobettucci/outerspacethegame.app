@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.55, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §2–4/§9 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §5 */
@@ -22,7 +23,8 @@ import { Roster } from './Roster.js';
 type Seat = Assembly['seats'][number];
 
 function CharterText({ value, update }: { value: string; update: (value: string) => void }) {
-  const legends = diplomacyLabels[usePanelLanguage()];
+  const lang = usePanelLanguage();
+  const legends = diplomacyLabels[lang];
   return (
     <label className="dip-field">
       <span>{legends.publicCharter}</span>
@@ -34,7 +36,8 @@ function CharterText({ value, update }: { value: string; update: (value: string)
 }
 
 function NewCharter({ seats, onCreate }: { seats: Seat[]; onCreate: (id: string) => void }) {
-  const legends = diplomacyLabels[usePanelLanguage()];
+  const lang = usePanelLanguage();
+  const legends = diplomacyLabels[lang];
   const { issue, bodyId, busy } = useCouncil();
   const [picked, setPicked] = useState(bodyId);
   const seat = seats.find((s) => s.id === picked) ?? seats[0];
@@ -108,7 +111,8 @@ function NewCharter({ seats, onCreate }: { seats: Seat[]; onCreate: (id: string)
 }
 
 function Founding({ group, seat }: { group: FactionDossier; seat?: Seat }) {
-  const legends = diplomacyLabels[usePanelLanguage()];
+  const lang = usePanelLanguage();
+  const legends = diplomacyLabels[lang];
   const { issue, busy } = useCouncil();
   const signed = group.roster.filter((p) => p.role === 'owner' || p.role === 'founder').length;
   const owner = group.role === 'owner';
@@ -149,7 +153,8 @@ function Founding({ group, seat }: { group: FactionDossier; seat?: Seat }) {
 }
 
 function Invitation({ group, blocked }: { group: FactionDossier; blocked: boolean }) {
-  const legends = diplomacyLabels[usePanelLanguage()];
+  const lang = usePanelLanguage();
+  const legends = diplomacyLabels[lang];
   const { issue, busy } = useCouncil();
   return (
     <section className="dip-stack">
@@ -173,7 +178,8 @@ function Invitation({ group, blocked }: { group: FactionDossier; blocked: boolea
 }
 
 function Dossier({ group, data }: { group: FactionDossier; data: Assembly }) {
-  const legends = diplomacyLabels[usePanelLanguage()];
+  const lang = usePanelLanguage();
+  const legends = diplomacyLabels[lang];
   const { issue, navigate, busy } = useCouncil();
   const [editing, setEditing] = useState(false);
   const [copy, setCopy] = useState(group.charter);
@@ -192,7 +198,7 @@ function Dossier({ group, data }: { group: FactionDossier; data: Assembly }) {
         <div>
           <span className="dip-eyebrow">{group.tag} · {invitation ? 'Invitation' : labelOf(group.role)}</span>
           <h2>{group.name}</h2>
-          <p>{group.mintedAt ? `${legends.founded} ${date(group.mintedAt)}` : legends.proposed} {legends.by} {group.ownerName}
+          <p>{group.mintedAt ? `${legends.founded} ${date(group.mintedAt, lang)}` : legends.proposed} {legends.by} {group.ownerName}
             {group.seatName ? ` · ${group.seatName}` : ''}</p>
         </div>
       </header>
@@ -241,7 +247,8 @@ function Dossier({ group, data }: { group: FactionDossier; data: Assembly }) {
 }
 
 export function Charters() {
-  const legends = diplomacyLabels[usePanelLanguage()];
+  const lang = usePanelLanguage();
+  const legends = diplomacyLabels[lang];
   const { bodyId, navigate, channels } = useCouncil();
   const { me, setView } = useAppState();
   const { data, error, retry } = useFeed<Assembly>('/diplomacy/assembly');

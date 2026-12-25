@@ -621,7 +621,7 @@ function Panel({
     selected === 'patch' && !block
       ? patchSupply(state) === 'repair_cassette'
         ? t('One repair cassette', 'Une cassette de dépannage')
-        : FLEET_RULES.repairSteelT + t(' t of light steel', ' t d’acier léger')
+        : FLEET_RULES.repairSteelT + t(' T of light steel', ' T d’acier léger')
       : null;
   return (
     <section className="fw-order" aria-label={t('Fire control', 'Conduite de tir')}>

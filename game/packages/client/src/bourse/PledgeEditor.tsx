@@ -202,7 +202,7 @@ export function formatScaled(value: bigint, places: number, lang: PledgeLang): s
 }
 
 export function formatTonnes(mT: bigint, lang: PledgeLang): string {
-  return `${formatScaled(mT, 3, lang)}\u00a0t`;
+  return `${formatScaled(mT, 3, lang)}\u00a0T`;
 }
 
 const en = {
@@ -213,7 +213,7 @@ const en = {
   callSides: (base: string, quote: string) => `You give: ${base}. You receive: ${quote}.`,
   putSides: (base: string, quote: string) => `You give: ${quote}. You receive: ${base}.`,
   amount: (base: string) => `Amount: ${base}`,
-  strike: (base: string, quote: string) => `Rate: ${quote} for 1 t of ${base}`,
+  strike: (base: string, quote: string) => `Rate: ${quote} for 1 T of ${base}`,
   premium: 'Premium',
   premiumResource: 'Premium paid in',
   days: 'Open for',
@@ -225,7 +225,7 @@ const en = {
   decimals: (places: number) => `${places} decimals at most`,
   total: (goods: string) => `Swap total: ${goods}`,
   totalPending: 'Swap total: enter an amount and a rate',
-  rounded: 'rounded to 0.001 t',
+  rounded: 'rounded to 0.001 T',
   aside: 'You set aside',
   against: 'The buyer can swap it for',
   reward: 'The buyer pays you, once',
@@ -257,7 +257,7 @@ const fr: typeof en = {
   callSides: (base, quote) => `Vous donnez : ${base}. Vous recevez : ${quote}.`,
   putSides: (base, quote) => `Vous donnez : ${quote}. Vous recevez : ${base}.`,
   amount: (base) => `Quantité : ${base}`,
-  strike: (base, quote) => `Taux : ${quote} pour 1 t (${base})`,
+  strike: (base, quote) => `Taux : ${quote} pour 1 T (${base})`,
   premium: 'Prime',
   premiumResource: 'Prime payée en',
   days: 'Valable pendant',
@@ -269,7 +269,7 @@ const fr: typeof en = {
   decimals: (places) => `${places} décimales au plus`,
   total: (goods) => `Total de l’échange : ${goods}`,
   totalPending: 'Total de l’échange : saisissez une quantité et un taux',
-  rounded: 'arrondi à 0,001 t',
+  rounded: 'arrondi à 0,001 T',
   aside: 'Vous mettez de côté',
   against: 'L’acheteur peut l’échanger contre',
   reward: 'L’acheteur vous paie, une seule fois',
@@ -389,7 +389,7 @@ function NumberField(props: NumberFieldProps): ReactElement {
           onBlur={onLeave}
         />
         <span className="pledge__unit" aria-hidden="true">
-          t
+          T
         </span>
       </div>
       <p id={hintId} className="pledge__hint">

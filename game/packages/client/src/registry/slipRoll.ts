@@ -1,9 +1,11 @@
+/** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.55, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 /**
  * Pure reading of the survey archive: validation, merging, ordering, filtering
  * and formatting. No DOM, no clock, no I/O. Rows are read as `unknown` because
  * they come from a server response that static types cannot vouch for.
  */
+import { formatWatch } from '../i18n/displayUnits';
 
 export type Lang = 'en' | 'fr';
 export type Grade = 'A' | 'B' | 'C' | 'D' | 'E' | 'F';
@@ -320,30 +322,11 @@ export function formatSimulated(cents: number, lang: Lang): string {
 }
 
 export interface MomentOptions {
-  /** Adds seconds and the time zone, for the detail strip. */
+  /** Adds seconds, for the detail strip. */
   readonly precise?: boolean;
-  /** Defaults to the reader's own time zone. */
-  readonly timeZone?: string;
 }
 
-const momentFormats = new Map<string, Intl.DateTimeFormat>();
-
+/** UTC, named in the text, like every other instant of the bridge. */
 export function formatMoment(ms: number, lang: Lang, options: MomentOptions = {}): string {
-  const precise = options.precise ?? false;
-  const key = `${lang}|${String(precise)}|${options.timeZone ?? ''}`;
-  let format = momentFormats.get(key);
-  if (format === undefined) {
-    format = new Intl.DateTimeFormat(LOCALES[lang], {
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-      hourCycle: 'h23',
-      ...(precise ? { second: '2-digit', timeZoneName: 'short' } : {}),
-      ...(options.timeZone === undefined ? {} : { timeZone: options.timeZone }),
-    });
-    momentFormats.set(key, format);
-  }
-  return format.format(ms);
+  return formatWatch(lang, ms, options.precise ?? false);
 }

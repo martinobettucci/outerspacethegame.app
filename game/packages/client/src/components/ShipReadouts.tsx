@@ -162,7 +162,7 @@ export function LifeSupport({
         {ship.crewCount} {legends.crew} {value(food,2)} {legends.food} {value(water,2)} {legends.waterT}
       </p>
       <p className="helm-air" data-empty={amount <= 0}>
-        <span>{oxygen == null ? legends.legacyAir : 'O₂ ' + oxygen.toLocaleString(lang,{maximumSignificantDigits:4}) + (lang==='fr'?' t':' T')}</span>
+        <span>{oxygen == null ? legends.legacyAir : 'O₂ ' + oxygen.toLocaleString(lang,{maximumSignificantDigits:4}) + ' T'}</span>
         {perDay > 0 && (
           <b title={`${legends.normalFlightLimitedBy} ` + resource}>
             {amount <= 0 ? `${legends.refill} ` + resource : value(amount/perDay,1) + ' '+days+' · ' + resource}
@@ -172,7 +172,7 @@ export function LifeSupport({
       {rack&&<p className="watch-reference">{legends.refillTarget} {ration(rack.nominal)} {days}{rack.extra>.005?' · +'+ration(rack.extra)+` ${legends.dInReserve}`:''}{armed?` ${legends.returnAt} `+ration(rack.alarm)+' '+days:''}</p>}
       <span>
         {ratePerDay < 0
-          ? value(ratePerDay,2) + (lang==='fr'?' t/j · ':' T/d · ') + t.galaxy.survivalDraining
+          ? value(ratePerDay,2) + (lang==='fr'?' T/j · ':' T/d · ') + t.galaxy.survivalDraining
           : served
             ? t.galaxy.survivalIdle
             : legends.storesOnStandby}

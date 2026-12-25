@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O1-56 | docs/FLIGHT.md §27.1 | docs/GAME_BOOK.md §21 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/MANUAL_PLAN.md §10.49 */
 /** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
+/** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.55, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/DESIGN_SYSTEM_APP.md §5.1/14.43 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-48 | docs/DAT.md §14.64 | docs/DESIGN_SYSTEM_APP.md §14.83 | docs/SCHEMA.md §097 | docs/MANUAL_PLAN.md §10.64 */
@@ -12,6 +13,7 @@
 /** @spec docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 | docs/DESIGN_SYSTEM.md §6/9 | docs/DESIGN_SYSTEM_APP.md §5.1/14.6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-35 | docs/EXCHANGE.md §2/10.1 | docs/GAME_BOOK.md §9/13 | docs/DESIGN_SYSTEM_APP.md §14.49 | docs/MANUAL_PLAN.md §10.27 */
 import { destinations, grounded } from '../components/courseReach';
+import { formatPeople, formatWatch } from '../i18n/displayUnits';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { fleetLabels } from '../i18n/fleetLabels';
 import { ClaimLine, Dumpers, Harvesters } from '../components/Attribution';
@@ -1681,7 +1683,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                 }}
               >
                 {t.galaxy.retrieving} —{' '}
-                {new Date(selectedShip.retrievesAt).toLocaleTimeString(localeFor(lang))}
+                {formatWatch(lang, Date.parse(selectedShip.retrievesAt), true, false)}
               </p>
             ) : (
               <>
@@ -2455,10 +2457,10 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                     <span style={{ fontFamily: 'var(--font-mono)' }}>
                       {def.mode === 'batch'
                         ? state.boostUntilMs
-                          ? `${t.galaxy.convBoost} ${new Date(state.boostUntilMs).toLocaleTimeString(localeFor(lang))}`
+                          ? `${t.galaxy.convBoost} ${formatWatch(lang, state.boostUntilMs, true, false)}`
                           : `${t.galaxy.convProcess} — ${
                               state.processEndsAtMs
-                                ? new Date(state.processEndsAtMs).toLocaleTimeString(localeFor(lang))
+                                ? formatWatch(lang, state.processEndsAtMs, true, false)
                                 : '…'
                             }${state.waking ? ` · ${t.galaxy.convWaking}` : ''}`
                         : `${state.runPct}%${state.runPct === 0 ? ` · ${t.galaxy.convStarved}` : ''}`}
@@ -2895,7 +2897,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                   <span>
                     {t.galaxy.intelTiles} : {intel.data.tilesUsed}/{intel.data.tiles} ·{' '}
                     {t.galaxy.intelPop} ~
-                    {(intel.data.populationEstimate ?? 0).toLocaleString(localeFor(lang))}
+                    {formatPeople(lang, intel.data.populationEstimate ?? 0)}
                   </span>
                   <span>
                     {intel.data.spaceportOpen === null

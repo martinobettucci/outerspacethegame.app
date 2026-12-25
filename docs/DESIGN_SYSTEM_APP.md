@@ -105,6 +105,7 @@ unknown/lore/others' territory. Climate hues on maps: hot `#E86A4A`, cold
 - **HUD frame** — persistent top bar (player, cells balance, alerts) + left
   rail nav (galaxy · planets · fleet · market · comms · factions). Compact,
   keyboard-navigable, collapsible.
+- **Units and clocks** — Tonnes are written `T` in both languages (`kT`, `MT`, `GT`). Every date and clock time is UTC and carries the label. `formatWatch` writes it. The year may be left out on a compact plaque. People are whole numbers, written by `formatPeople`. Rates keep their decimals. A crew that would leave less than one resident behind reads 0, because the world is then released. `readingRules.test.ts` reads every client module and refuses another symbol, a device clock, a mention of the reader's local time or a second head count.
 - **Game card (hand)** — bottom-docked fan of construction/NPC cards: sprite
   art, cost chips (resource icons + qty), politics-lock badge, disabled state
   with reason ("no free tile", "mask denies"). AO's resting deck exposes a
@@ -1407,7 +1408,7 @@ record on return. Do not retain an extra renderer when closed.
 
 Put a small stay indicator next to the guest vessel's location.
 Display the countdown to the port's next eviction check and a
-readable local date with time zone. Expiry is pending until the
+readable date in UTC. Expiry is pending until the
 ship's status actually changes. Retain the port and serial for
 two vessels of the same name. The timer belongs entirely to
 the current visit.
@@ -1555,6 +1556,8 @@ an order unconfirmed. Tell the captain to check the outcome before
 trying again. Keep typed confirmations, read-only states and dismissal
 available to both keyboard and mouse.
 
+O1.50. When an entry is refused, bring the locked button back into the panel after each digit, only as far as needed, so that field, reason and button read together. Move nothing for an accepted entry, nor when the limit changes under an untouched one.
+
 ### 14.56. Durations on board
 
 Pair simulated waiting time and the real wait directly on the instrument. A compact pair of labelled columns or a single line works. Keep unit labels legible, with a nonzero reading for a pending fraction of a second. A bridge duration reference may use paired game and real columns. Exclude the operator setting from every player surface, including hover, accessible names, help, subtitles and empty states. Use a single real label for human deadlines. Apply to both languages at every conversion, including parity.
@@ -1675,6 +1678,8 @@ Verify §14.9 on a selected planet with a working telescope. Preserve the distin
 Retain the actual projected footprint of every building and pier. At normal zoom multiple adjacent sites must leave the roofs and drive lanes visible. A compact, illuminated number over a roof corresponds to the same site in the works list. A pier uses P and its actual ordinal. Repair, demolition and construction have a shape or text cue even in forced colours. Prevent intersecting plates at tight angles or wide zoom. Prefer the selected or pointed site when space runs out. The complete work list remains available even for a site off camera. Preserve the existing incident alert and armour, garrison buttons, construction click and keyboard access. Stop animated indicators under reduced motion. Show remaining game and real times together in the list and for the inspected work. A player must be able to locate the actual plot from the list.
 
 The notice, all construction labels, the protection date, the stock control's accessible name and the location of a job use the selected language. Avoid reading the same resource name twice. Switching language during a construction confirmation updates the text in place without repeating the command. Test contiguous sites, rotation, zoom, keyboard and pointer on compact and normal screens.
+
+O1.50. When jobs are outside the works list, one button under it gives their number and its direction, and brings them into view. While a card is selected, the hint names it and says to click a free tile. A sound reading carries a check mark, a warning or an alarm a triangle. With nobody at work the mean efficiency is a dash, and Planet stats says "No active shifts". Names in the Technology Constellation wrap on two lines and are never cut.
 
 ## 14.82 — A shift during an emergency
 

@@ -49,9 +49,9 @@ describe('colony storage scope', () => {
 
   it('keeps the pool inside the total and names both shares without relying on colour', () => {
     const view = render();
-    expect(view).toContain('850 / 1,000 t');
-    expect(view).toContain('Ready <b>760 t');
-    expect(view).toContain('Market pools <b>90 t');
+    expect(view).toContain('850 / 1,000 T');
+    expect(view).toContain('Ready <b>760 T');
+    expect(view).toContain('Market pools <b>90 T');
     expect(view).toContain('width:76%');
     expect(view).toContain('width:9%');
     expect(view).toContain('Next 100%');
@@ -100,7 +100,7 @@ describe('colony storage scope', () => {
   it('uses the console language for fractions, reserves and times', () => {
     const view = render({ storagePooledT: 5.25 }, 'fr');
     expect(view).toContain('Stockage de la colonie');
-    expect(view).toContain('Réserves du marché <b>5,25 t');
+    expect(view).toContain('Réserves du marché <b>5,25 T');
     expect(view).toContain('×0,607');
     expect(view).toContain('Seuil suivant 100 %');
     expect(view).toContain('24 déc. 2026');

@@ -31,7 +31,7 @@ describe('SupplyStrip', () => {
     const html = markup();
     const text = textOf(html);
     expect(text).toContain('First to run out: oxygen, 7 days at standard rations.');
-    expect(text).toContain('Food: 1.23 t, 41 days at standard rations.');
+    expect(text).toContain('Food: 1.23 T, 41 days at standard rations.');
     expect(text).toContain('Water: 900 kg, 30 days at standard rations.');
     expect(text).toContain('Oxygen: 12.6 kg, 7 days at standard rations, Limit.');
     expect(count(html, 'data-mark="limit"')).toBe(1);
@@ -39,8 +39,8 @@ describe('SupplyStrip', () => {
 
   it('gives the source to the gram, the rations and the scale in the details', () => {
     const text = textOf(markup({ stores: { ...STORES, food: 1.234567891 } }));
-    expect(text).toContain('1.234567 t ÷ (3 × 10 kg/day) → 41.15 d');
-    expect(text).toContain('0.0126 t ÷ (3 × 600 g/day) → 7 d');
+    expect(text).toContain('1.234567 T ÷ (3 × 10 kg/day) → 41.15 d');
+    expect(text).toContain('0.0126 T ÷ (3 × 600 g/day) → 7 d');
     expect(text).toContain(
       'Rations per person per day: food 10 kg, water 10 kg, oxygen 600 g. Crew: 3.',
     );
@@ -54,7 +54,7 @@ describe('SupplyStrip', () => {
     expect(text).toContain(
       'Premier stock à s’épuiser : oxygène, 7 jours à la ration standard.',
     );
-    expect(text).toContain('Vivres : 1,23 t, 41 jours à la ration standard.');
+    expect(text).toContain('Vivres : 1,23 T, 41 jours à la ration standard.');
   });
 
   it('names every supply involved in a tie', () => {
@@ -66,7 +66,7 @@ describe('SupplyStrip', () => {
   it('distinguishes a tiny stock from a depleted one', () => {
     const tiny = markup({ stores: { food: 1e-7, water: 1, oxygen: 1 }, crew: 1 });
     expect(textOf(tiny)).toContain('Food: <1 g, less than 0.1 day at standard rations, Limit.');
-    expect(textOf(tiny)).toContain('0.0000001 t');
+    expect(textOf(tiny)).toContain('0.0000001 T');
     expect(count(tiny, 'supply-strip__fluid')).toBe(3);
 
     const empty = markup({ stores: { food: 0, water: 1, oxygen: 1 }, crew: 1 });
@@ -88,7 +88,7 @@ describe('SupplyStrip', () => {
     const html = markup({ crew: 0 });
     const text = textOf(html);
     expect(text).toContain('No crew: no ration demand.');
-    expect(text).toContain('Food: 1.23 t, No crew.');
+    expect(text).toContain('Food: 1.23 T, No crew.');
     expect(text).not.toContain('at standard rations');
     expect(count(html, 'data-state="idle"')).toBe(3);
     expect(html).not.toContain('supply-strip__fluid');

@@ -136,12 +136,18 @@ function twoDigits(value: number): string {
 }
 
 /**
- * UTC date and 24-hour time: `Dec 24, 2026, 14:05 UTC`, `24 déc. 2026, 14:05 UTC`.
+ * @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.81
+ *
+ * The one way to write an instant in the client. Every date and hour a player
+ * reads is UTC and says so, whatever the zone of the device: forecasts, daily
+ * limits and arrivals can then be compared with each other and between players.
+ * `Dec 24, 2026, 14:05 UTC`, `24 déc. 2026, 14:05 UTC`. A countdown a few days
+ * long can drop the year.
  *
  * Like any clock it shows the minute or second in progress, never the next one.
  * The text can wrap only between the date and the time.
  */
-export function formatWatch(l: L, epochMs: number, showSeconds: boolean): string {
+export function formatWatch(l: L, epochMs: number, showSeconds: boolean, withYear = true): string {
   // Date truncates towards zero, which would run ahead for instants before 1970.
   const date = new Date(Math.floor(epochMs));
   // An out-of-range or non-finite instant has a NaN month, hence no name.
@@ -152,12 +158,19 @@ export function formatWatch(l: L, epochMs: number, showSeconds: boolean): string
   const year = date.getUTCFullYear();
   const calendar =
     l === 'fr'
-      ? `${day === 1 ? '1er' : day}${NBSP}${month}${NBSP}${year}`
-      : `${month}${NBSP}${day},${NBSP}${year}`;
+      ? `${day === 1 ? '1er' : day}${NBSP}${month}${withYear ? NBSP + year : ''}`
+      : `${month}${NBSP}${day}${withYear ? ',' + NBSP + year : ''}`;
 
   const fields = [date.getUTCHours(), date.getUTCMinutes()];
   if (showSeconds) fields.push(date.getUTCSeconds());
   return `${calendar}, ${fields.map(twoDigits).join(':')}${NBSP}UTC`;
+}
+
+/** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.81
+ * Residents, workers and seats are whole people. The model keeps fractions;
+ * every screen rounds them the same way, as the server rounds the age groups. */
+export function formatPeople(l: L, count: number): string {
+  return formatMetric(l, count, '', 0);
 }
 
 /** Tank grade names are presentation only. The key on the order stays stable. */

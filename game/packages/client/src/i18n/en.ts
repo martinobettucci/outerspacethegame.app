@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-55 | docs/BOURSE.md §9 | docs/BROADCAST.md §§7.2/7.4 | docs/DESIGN_SYSTEM_APP.md §14.21 | docs/MANUAL_PLAN.md §10.32 */
+/** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/DESIGN_SYSTEM_APP.md §5.1/14.43 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O6-42 | docs/OVERHAUL.md §O6.42 | docs/DESIGN_SYSTEM_APP.md §14.84 | docs/MANUAL_PLAN.md §10.65 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
@@ -428,7 +429,7 @@ export const t = {
     curveTitle: 'Efficiency — the tilted bell',
     curveHint: 'Sweet spot at 70% utilization. Past it, everything degrades fast.',
     backToGalaxy: 'Back to galaxy',
-    selectCardHint: 'Select a card, then click a free tile to build.',
+    placingHint: (name: string) => `Placing ${name}. Click a free tile to build.`,
     firstStepsHint:
       'First steps — place a Mine on a deposit first. Then add a Depot, Waterworks and a Farm.',
     unlockFirst: 'Unlock',

@@ -194,7 +194,7 @@ export function formatCount(count: number, lang: SupplyLang): string {
   return floorNumber(count, 0, lang).text;
 }
 
-/** Writes a stock in Mt, t, kg or g; tonnes start at exactly one tonne. */
+/** Writes a stock in MT, T, kg or g; tonnes start at exactly one tonne. */
 export function formatMass(grams: number, lang: SupplyLang): string {
   if (grams <= 0) return `0${NO_BREAK_SPACE}kg`;
   if (grams < 1) return `<1${NO_BREAK_SPACE}g`;
@@ -202,10 +202,10 @@ export function formatMass(grams: number, lang: SupplyLang): string {
   let unit = 'g';
   let size = 1;
   if (grams >= GRAMS_PER_MEGATONNE) {
-    unit = 'Mt';
+    unit = 'MT';
     size = GRAMS_PER_MEGATONNE;
   } else if (grams >= GRAMS_PER_TONNE) {
-    unit = 't';
+    unit = 'T';
     size = GRAMS_PER_TONNE;
   } else if (grams >= GRAMS_PER_KILOGRAM) {
     unit = 'kg';
@@ -227,7 +227,7 @@ export function formatSourceTonnes(tonnes: number, lang: SupplyLang): string {
   const split = Math.max(point, 1);
   const sign = tonnes < 0 ? MINUS : '';
   const number = joinNumber(padded.slice(0, split), padded.slice(split), lang);
-  return `${sign}${number}${NO_BREAK_SPACE}t`;
+  return `${sign}${number}${NO_BREAK_SPACE}T`;
 }
 
 export type DaysPrecision = 'compact' | 'detail';

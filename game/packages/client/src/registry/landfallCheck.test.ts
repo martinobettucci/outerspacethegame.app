@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.81 */
 /** @verifies docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 import { describe, expect, it } from 'vitest';
 import {
@@ -63,6 +64,11 @@ describe('phases', () => {
       phase: 'settled',
       residents: 1,
     });
+  });
+
+  it('counts residents to the nearest person, as every other screen does', () => {
+    expect(assessLandfall({ ...READY, present: 343.7 })).toEqual({ phase: 'settled', residents: 344 });
+    expect(assessLandfall({ ...READY, present: 0.7 }).phase).not.toBe('settled');
   });
 
   it('keeps a poison world orbital, even with contradictory residents', () => {

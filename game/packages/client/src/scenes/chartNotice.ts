@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/MANUAL_PLAN.md §10.9 */
+/** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §§14.51, 14.81, 14.85 | docs/DAT.md §14.65 | docs/MANUAL_PLAN.md §10.32 */
 import type { ShipView } from '../api';
 import { gradeList } from '../components/courseTurn';
@@ -7,7 +8,7 @@ import type { PortLine } from '../exchange/desk';
 import { exchangeText } from '../exchange/en';
 import { marketFr } from '../exchange/fr';
 import { localeFor, term } from '../i18n/catalogue';
-import { reserveLabel, tankLabel } from '../i18n/displayUnits';
+import { formatWatch, reserveLabel, tankLabel } from '../i18n/displayUnits';
 import { fleetLabels } from '../i18n/fleetLabels';
 import { routeValue } from '../i18n/issuedNames';
 import { textFor } from '../i18n/language';
@@ -47,7 +48,7 @@ function shared(lang: Language) {
   const port = lang === 'fr' ? marketFr : exchangeText;
   const recovery = fleetLabels[lang];
   const reason = (error: unknown) => problemText(error, lang, true);
-  const arrival = (at: string) => t.eta + ' ' + new Date(at).toLocaleString(localeFor(lang));
+  const arrival = (at: string) => t.eta + ' ' + formatWatch(lang, Date.parse(at), true);
   const course = (at: string, burned: number) =>
     `${arrival(at)} · ${routeValue(burned, lang)} u ${t.fuelCost}`;
   return {

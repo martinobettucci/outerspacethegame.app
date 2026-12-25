@@ -416,7 +416,7 @@ describe('server markup', () => {
     const resized = alert({ ...WORLD, capacity: 60 });
     expectSoundReferences(resized);
     expect(resized).toContain('role="alert"');
-    expect(resized).toContain('Hold capacity: 40 t, now 60 t.');
+    expect(resized).toContain('Hold capacity: 40 T, now 60 T.');
     expect(resized).toContain('<button');
     const closed = alert({ ...WORLD, ports: [] });
     expect(closed).toContain('Kestrel is no longer open');

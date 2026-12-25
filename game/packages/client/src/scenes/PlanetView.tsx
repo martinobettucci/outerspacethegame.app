@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §§5, 14.40, 14.81 | docs/MANUAL_PLAN.md §§5–6 */
+/** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/DESIGN_SYSTEM_APP.md §5.1/14.43 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O6-42 | docs/OVERHAUL.md §O6.42 | docs/DESIGN_SYSTEM_APP.md §14.84 | docs/MANUAL_PLAN.md §10.65 */
@@ -10,6 +12,7 @@
 /** @spec docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 | docs/DESIGN_SYSTEM.md §6/9 | docs/DESIGN_SYSTEM_APP.md §5.1/14.6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O6-27 | docs/BACKLOG.md §P2 “Fungible storage” and “Efficiency engine” | docs/DESIGN_GUIDE.md §3.3b/§3.4 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §5/§8/§14.3 | docs/MANUAL_PLAN.md §5/§6 */
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
+import { formatPeople, formatWatch } from '../i18n/displayUnits';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { colonyLabels } from '../i18n/colonyLabels';
 import {WinterSurface,HoldWatch} from '../custody/WinterSurface'
@@ -76,6 +79,8 @@ import { StorageCurve } from '../components/StorageCurve';
 import { RecipePicker } from '../components/RecipePicker.tsx';
 import {readWorksite} from './three/worksite/site';
 import { BuildingPanel, routeResources } from '../components/BuildingPanel.tsx';
+import { GracePlaque, PlacementHint } from '../components/SurfaceNotes';
+import { WorksList } from '../components/WorksList';
 import { PlanetStats } from '../components/PlanetStats.tsx';
 import { TechTree } from '../components/TechTree.tsx';
 import { OperationTimer } from '../components/OperationTimer.tsx';
@@ -468,21 +473,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
               {planet.orbital.course ? legends.trackCourse : legends.setCourse}
             </button>
           )}
-          {planet.graceUntil && (
-            <span
-              className="grace-plaque"
-              title={t.planet.graceHint}
-              style={{
-                background: 'var(--violet-700)',
-                color: 'var(--accent-200)',
-                borderRadius: 'var(--radius-chip)',
-                padding: '2px 10px',
-                fontSize: 11,
-              }}
-            >
-              {t.planet.graceBadge} {new Date(planet.graceUntil).toLocaleDateString(localeFor(lang))}
-            </span>
-          )}
+          {planet.graceUntil && <GracePlaque until={planet.graceUntil} />}
           <button
             type="button"
             onClick={() => setStatsOpen(true)}
@@ -530,7 +521,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                   : activeWorkCount}
               </strong>
             </header>
-            <div className="planet-active-works__list">
+            <WorksList>
               {alerts.map((b) => (
                 <DamageAlarm
                   key={'incident-' + b.id}
@@ -588,7 +579,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                   <ProductionRow ticket={ticket} label={label} />
                 </button>
               ))}
-            </div>
+            </WorksList>
           </section>
         )}
 
@@ -602,12 +593,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
             </p>
           )}
         {selectedCard && !notice && (
-          <div className="planet-placement-hint">
-            <span>{t.planet.selectCardHint}</span>
-            <button type="button" onClick={() => setSelectedCard(null)} aria-label={legends.cancelPlacement}>
-              Esc
-            </button>
-          </div>
+          <PlacementHint building={selectedCard.building} onCancel={() => setSelectedCard(null)} />
         )}
         {notice && (
           <p role="status" className="planet-notice">
@@ -849,8 +835,8 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
               <Users size={14} color="var(--primary-300)" aria-hidden />
               {t.planet.population} :{' '}
               <strong style={{ fontFamily: 'var(--font-mono)' }}>
-                {Math.round(planet.population).toLocaleString(localeFor(lang))} /{' '}
-                {planet.popCap.toLocaleString(localeFor(lang))}
+                {formatPeople(lang, planet.population)} /{' '}
+                {formatPeople(lang, planet.popCap)}
               </strong>
             </span>
             <EfficiencyCurve record={planet} label={t.planet.efficiency} />
@@ -892,7 +878,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                         }}
                       >
                         {d.dryAt
-                          ? `${t.planet.dryOn} ${new Date(d.dryAt).toLocaleDateString(localeFor(lang))}`
+                          ? `${t.planet.dryOn} ${formatWatch(lang, Date.parse(d.dryAt), false)}`
                           : d.ratePerDay < 0
                             ? `${d.ratePerDay}${t.planet.perDay}`
                             : ''}

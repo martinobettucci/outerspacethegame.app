@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-55 | docs/BOURSE.md §9 | docs/BROADCAST.md §§7.2/7.4 | docs/DESIGN_SYSTEM_APP.md §14.21 | docs/MANUAL_PLAN.md §10.32 */
+/** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.55, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3-2 | O3.2d | docs/BOURSE.md §§1–6, 9 | docs/BACKLOG.md#O1-37 | docs/AUDIO_PLAN.md §11 | docs/BROADCAST.md §7 | docs/DESIGN_SYSTEM_APP.md §§8, 14.21 | docs/MANUAL_PLAN.md §§2, 5 */
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3-2 | docs/AUDIO_PLAN.md §3/8–10 | docs/BROADCAST.md §5/7 | docs/BOURSE.md §5/9 | docs/ASSET_PIPELINE.md §10.4/10.7 | docs/MANUAL_PLAN.md §10/10.1 */
@@ -19,7 +20,7 @@ import {
   Tv,
 } from 'lucide-react';
 import { useAudio } from '../audio/useAudio';
-import { HOSTS, eta } from './copy';
+import { HOSTS, airTime, eta } from './copy';
 import { peopleNames } from '../i18n/terms';
 import { television } from './television';
 import { useProgramme } from './useProgramme';
@@ -310,15 +311,7 @@ function Script({ program: p,lang }: { program: Programme;lang: Language }) {
   const [stamp, year] = useMemo(
     () =>
       e
-        ? [
-            new Date(e.at).toLocaleString(lang==='fr'?'fr-FR':'en-GB', {
-              day: '2-digit',
-              month: 'short',
-              hour: '2-digit',
-              minute: '2-digit',
-            }),
-            new Date(e.at).toLocaleString(lang==='fr'?'fr-FR':'en-GB'),
-          ]
+        ? airTime(lang, e.at)
         : ['', ''],
     [e?.at,lang],
   );

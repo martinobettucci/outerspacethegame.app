@@ -239,16 +239,16 @@ describe('elapsed and remaining time', () => {
 });
 
 describe('formatClosing', () => {
-  it('gives the local time to the second in the requested zone', () => {
-    const paris = formatClosing('fr', EXPIRES, 'Europe/Paris');
-    expect(paris?.time).toBe('09:10:07');
-    expect(paris?.date).toContain('2027');
-    expect(paris?.iso).toBe('2027-01-15T08:10:07.000Z');
-    expect(formatClosing('en', EXPIRES, 'UTC')?.time).toBe('08:10:07');
+  it('gives the UTC time to the second and names the clock', () => {
+    const fr = formatClosing('fr', EXPIRES);
+    expect(plainSpaces(fr?.time ?? '')).toBe('08:10:07 UTC');
+    expect(plainSpaces(fr?.date ?? '')).toBe('15 janv. 2027');
+    expect(fr?.iso).toBe('2027-01-15T08:10:07.000Z');
+    expect(plainSpaces(formatClosing('en', EXPIRES)?.date ?? '')).toBe('Jan 15, 2027');
   });
 
   it('writes midnight as 00, not 24', () => {
-    expect(formatClosing('en', CREATED + 16 * 60 * MINUTE, 'UTC')?.time).toBe('00:00:00');
+    expect(plainSpaces(formatClosing('en', CREATED + 16 * 60 * MINUTE)?.time ?? '')).toBe('00:00:00 UTC');
   });
 
   it('returns null rather than throwing on malformed input', () => {

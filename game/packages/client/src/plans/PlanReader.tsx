@@ -124,7 +124,7 @@ export function formatTons(tons: number, language: PlanReaderLanguage): string {
     minimumFractionDigits: digits,
     maximumFractionDigits: digits,
   }).format(tons);
-  return `${amount}\u00a0t`;
+  return `${amount}\u00a0T`;
 }
 
 /** Everything the player agrees to. Any difference voids the confirmation. */

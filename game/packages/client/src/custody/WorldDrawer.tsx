@@ -1,4 +1,6 @@
+/** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.55, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
+import { formatPeople, formatWatch } from '../i18n/displayUnits';
 import { motionSignal } from '../access/motionSignal';
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
 import { custodyClock } from '@atg/shared';
@@ -74,7 +76,7 @@ export function WorldDrawer({ stock, now, scale, lang, disabled, pending, owner,
     : null;
   const elapsed =
     sealed && r.sealedMs != null ? formatHeldDuration(Math.max(0, now - r.sealedMs), scale, lang) : null;
-  const count = new Intl.NumberFormat(fr ? 'fr-FR' : 'en-GB').format(p.population);
+  const count = formatPeople(lang, p.population);
   const onConfirm = () => {
     void order({
       action: sealed ? 'release' : 'pack',
@@ -172,7 +174,7 @@ export function WorldDrawer({ stock, now, scale, lang, disabled, pending, owner,
               <div className="winter-seal">
                 <LockKeyhole size={36} />
                 <time dateTime={new Date(r.dueMs).toISOString()}>
-                  {new Date(r.dueMs).toLocaleString(fr ? 'fr-FR' : 'en-GB')}
+                  {formatWatch(lang, r.dueMs, true)}
                 </time>
               </div>
             ) : (

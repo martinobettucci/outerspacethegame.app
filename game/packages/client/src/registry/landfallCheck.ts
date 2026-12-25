@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.81 */
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 /**
  * First-landing model: decides what still prevents settlers from disembarking on
@@ -191,7 +192,7 @@ export function assessLandfall(input: LandfallInput): LandfallAssessment {
 
   const residents = countReading(input.present);
   if (residents === null) return { phase: 'unavailable' };
-  if (residents > 0) return { phase: 'settled', residents };
+  if (residents > 0) return { phase: 'settled', residents: Math.round(input.present) };
 
   const transportLanded = input.hasCivilian;
   const settlers = assessSettlers(input);

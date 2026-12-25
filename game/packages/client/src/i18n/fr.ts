@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/DESIGN_SYSTEM_APP.md §5.1/14.43 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O6-42 | docs/OVERHAUL.md §O6.42 | docs/DESIGN_SYSTEM_APP.md §14.84 | docs/MANUAL_PLAN.md §10.65 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
@@ -64,7 +65,7 @@ export const fr = {
     retry: 'Réessayer',
     resource: 'Ressource',
     tier: 'Catégorie',
-    totalT: 'Total (t)',
+    totalT: 'Total (T)',
     recruitTab: 'Recrutement',
     recruitHint:
       'Choisissez la colonie et la ressource qui serviront à payer la capsule. Le recensement en fixe le prix. Chaque capsule contient une recrue avec un métier, un degré de rareté et des compétences propres.',
@@ -282,7 +283,7 @@ export const fr = {
     gearUpgrades: 'Améliorations',
     convTitle: 'Équipement actif',
     convRun: 'Puissance',
-    convBatch: 'Lot (t)',
+    convBatch: 'Lot (T)',
     convReverse: 'Inverser pour produire de l’eau',
     convApply: 'Enclencher',
     convApplied: 'Équipement enclenché.',
@@ -349,7 +350,7 @@ export const fr = {
     cargoUnload: 'Décharger',
     cargoDone: 'Cargaison transférée.',
     cargoFailed: 'Transfert refusé',
-    tons: 't',
+    tons: 'T',
     marketTitle: 'Offres du marché',
     ammGiveLeg: 'Je cède',
     routeTitle: 'Chercher le meilleur circuit d’échange',
@@ -420,7 +421,7 @@ export const fr = {
     curveTitle: 'Rendement et courbe en cloche asymétrique',
     curveHint: 'Le rendement culmine à 70 % d’utilisation, puis décline rapidement.',
     backToGalaxy: 'Retour à la galaxie',
-    selectCardHint: 'Choisissez une carte, puis cliquez sur une case libre pour construire.',
+    placingHint: (name: string) => `Carte « ${name} » choisie. Cliquez sur une case libre pour construire.`,
     firstStepsHint:
       'Placez d’abord une mine sur un gisement. Ajoutez ensuite un dépôt, une station d’eau et une ferme.',
     unlockFirst: 'Débloquer',
@@ -440,7 +441,7 @@ export const fr = {
     chooseRecipe:
       'Choisissez la production de cette industrie. Elle restera fixe jusqu’au prochain changement d’outillage.',
     recipeDeposit: 'gisement',
-    recipeTrace: 'extraction de traces à 2 t/j',
+    recipeTrace: 'extraction de traces à 2 T/j',
     cancel: 'Annuler',
     buildingSettings: 'Réglages du bâtiment',
     workforce: 'Effectif',
@@ -583,8 +584,8 @@ export const fr = {
       'Paire à produit constant. Le rapport des dépôts fixe le prix initial. Les réserves restent sur la planète et occupent du stockage.',
     ammLegX: 'Ressource X',
     ammLegY: 'Ressource Y',
-    ammDepositX: 'Dépôt X (t)',
-    ammDepositY: 'Dépôt Y (t)',
+    ammDepositX: 'Dépôt X (T)',
+    ammDepositY: 'Dépôt Y (T)',
     ammImpliedPrice: 'Prix initial',
     ammSeed: 'Créer la réserve',
     ammSeeded: 'Réserve constituée au prix du rapport initial.',
@@ -602,7 +603,7 @@ export const fr = {
     marketBuys: 'Achète',
     marketPays: 'paie',
     marketRate: 'Taux',
-    marketDailyLimit: 'Limite quotidienne (t, 0 sans limite)',
+    marketDailyLimit: 'Limite quotidienne (T, 0 sans limite)',
     marketSaveSlot: 'Publier l’offre',
     marketSlotSaved: 'Offre publiée sur le canal ouvert.',
     marketNoSlot: 'Aucune offre publiée.',
@@ -648,7 +649,7 @@ export const fr = {
     hospitalitySells: 'Vend',
     hospitalityFor: 'contre',
     hospitalityPrice: 'Prix par tonne vendue',
-    hospitalityFloor: 'Réserve personnelle minimale (t)',
+    hospitalityFloor: 'Réserve personnelle minimale (T)',
     hospitalityPublish: 'Publier l’offre',
     hospitalityPublished: 'Offre d’hospitalité publiée. Le monde marchand est ouvert.',
     hospitalityNone: 'Aucune offre de base publiée.',

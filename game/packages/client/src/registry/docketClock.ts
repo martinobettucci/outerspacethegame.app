@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.55, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 /**
  * Pure logic behind ReceiptGuard: which receipt is on display, whether it is
@@ -6,6 +7,7 @@
  * Every function is deterministic: the clock is always an argument. Anything
  * malformed fails closed, so an unreadable receipt can never be armed.
  */
+import { formatWatch } from '../i18n/displayUnits';
 
 export type GuardLocale = 'fr' | 'en';
 export type PlanetCount = 1 | 5;
@@ -225,39 +227,21 @@ export function formatRemaining(locale: GuardLocale, minutes: number | null): st
 const LANGUAGE_TAG: Record<GuardLocale, string> = { fr: 'fr-FR', en: 'en-GB' };
 
 export interface ClosingTime {
-  /** 24-hour local time with seconds. */
+  /** 24-hour UTC time with seconds and the name of the clock. */
   readonly time: string;
-  /** Local date and time zone. */
   readonly date: string;
   readonly iso: string;
 }
 
-/** Uses the browser's time zone unless one is given. */
-export function formatClosing(
-  locale: GuardLocale,
-  expiresMs: number,
-  timeZone?: string,
-): ClosingTime | null {
+/** The shared UTC instant, split so that the hour can be set in larger type. */
+export function formatClosing(locale: GuardLocale, expiresMs: number): ClosingTime | null {
   if (!isEpoch(expiresMs)) return null;
-  const tag = LANGUAGE_TAG[locale];
-  const zone: Intl.DateTimeFormatOptions = timeZone === undefined ? {} : { timeZone };
-  const instant = new Date(expiresMs);
+  const text = formatWatch(locale, expiresMs, true);
+  const cut = text.lastIndexOf(', ');
   return {
-    time: new Intl.DateTimeFormat(tag, {
-      ...zone,
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',
-      hourCycle: 'h23',
-    }).format(instant),
-    date: new Intl.DateTimeFormat(tag, {
-      ...zone,
-      day: 'numeric',
-      month: 'short',
-      year: 'numeric',
-      timeZoneName: 'short',
-    }).format(instant),
-    iso: instant.toISOString(),
+    time: text.slice(cut + 2),
+    date: text.slice(0, cut),
+    iso: new Date(expiresMs).toISOString(),
   };
 }
 

@@ -155,7 +155,7 @@ export function formatHours(hours: number, locale: PressLocale): string {
 }
 
 export function formatTons(tons: number, locale: PressLocale): string {
-  return `${NUMBERS[locale].format(tons)}\u00a0t`;
+  return `${NUMBERS[locale].format(tons)}\u00a0T`;
 }
 
 export function findDesign(designs: readonly PressDesign[], key: string | null): PressDesign | undefined {

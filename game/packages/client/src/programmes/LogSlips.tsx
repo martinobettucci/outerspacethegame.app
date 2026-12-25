@@ -1,4 +1,6 @@
+/** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.55, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–8.1 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/DESIGN_SYSTEM.md §6–9 | docs/DESIGN_SYSTEM_APP.md §14.30/14.33 | docs/MANUAL_PLAN.md §10.11 */
+import { formatWatch } from '../i18n/displayUnits';
 import type { FlightRecord, ServiceSlip } from '@atg/shared';
 import { ScrollText } from 'lucide-react';
 import { goods, type Language } from './logbook';
@@ -43,11 +45,6 @@ export function LogSlips({
   steps: readonly { name: string }[];
 }) {
   const fr = lang === 'fr';
-  const clock = new Intl.DateTimeFormat(fr ? 'fr-FR' : 'en-GB', {
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-  });
   const list = (items: ServiceSlip[] | undefined, n: number, live: boolean) =>
     items?.length ? (
       <details className="fd-roll" key={n}>
@@ -64,7 +61,7 @@ export function LogSlips({
         <ol>
           {items.map((s) => (
             <li key={s.index}>
-              <time dateTime={new Date(s.at).toISOString()}>{clock.format(s.at)}</time>
+              <time dateTime={new Date(s.at).toISOString()}>{formatWatch(lang, s.at, true, false)}</time>
               <span>
                 {String(s.index + 1).padStart(2, '0')} · {steps[s.index]?.name}
               </span>

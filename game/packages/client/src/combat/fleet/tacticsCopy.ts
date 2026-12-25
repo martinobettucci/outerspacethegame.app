@@ -22,7 +22,7 @@ export function doctrineText(fr: boolean): DoctrineText {
         ],
         guns: ['Armement', 'Soldat', 'Divise par deux la puissance du prochain tir adverse.'],
         sensors: ['Capteurs', 'Ingénieur', 'La cible perd sa visée et sa manœuvre au prochain tir.'],
-        breach: ['Soute', 'Soldat', 'Éjecte jusqu’à ' + breachT + ' t de fret libre si la cible survit.'],
+        breach: ['Soute', 'Soldat', 'Éjecte jusqu’à ' + breachT + ' T de fret libre si la cible survit.'],
         patch: [
           'Réparation',
           'Ingénieur',
@@ -30,7 +30,7 @@ export function doctrineText(fr: boolean): DoctrineText {
             repairHp +
             ' points de coque avec ' +
             repairSteelT +
-            ' t d’acier léger et un atelier ou un nécessaire, ou une cassette.',
+            ' T d’acier léger et un atelier ou un nécessaire, ou une cassette.',
         ],
         pierce: [
           'Perforation',
@@ -55,7 +55,7 @@ export function doctrineText(fr: boolean): DoctrineText {
         breach: [
           'Hold',
           'Soldier',
-          'Spill up to ' + breachT + ' t of loose freight if the target survives.',
+          'Spill up to ' + breachT + ' T of loose freight if the target survives.',
         ],
         patch: [
           'Field repair',
@@ -64,7 +64,7 @@ export function doctrineText(fr: boolean): DoctrineText {
             repairHp +
             ' hull points with ' +
             repairSteelT +
-            ' t of light steel and a bay or kit, or one cassette.',
+            ' T of light steel and a bay or kit, or one cassette.',
         ],
         pierce: ['Piercing', 'Engineer', 'Bypass armor. The opposing pilot can still evade.'],
         transports: ['Hunt freight', 'Crew', 'Favor transports within range.'],

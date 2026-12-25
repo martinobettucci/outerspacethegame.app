@@ -288,7 +288,7 @@ const fr: typeof en = {
   installToCompatibleSlot: 'installer sur un emplacement compatible',
   loadAsFreight: 'charger comme fret',
   objectDossier: 'Dossier de l’objet',
-  tAboard: 't à bord',
+  tAboard: 'T à bord',
   boxes: 'caisses',
   oneBoxPerStartedTonne:
     'Une caisse par tonne entamée. Seules les marchandises identiques partagent une caisse.',
@@ -346,8 +346,8 @@ const fr: typeof en = {
   baseSpeed: 'Vitesse de base',
   pcDayInline: 'pc/jour',
   baseBurn: 'Consommation de base',
-  tFood: 't de nourriture ·',
-  tWater: 't d’eau ·',
+  tFood: 'T de nourriture ·',
+  tWater: 'T d’eau ·',
   legacyAir: 'Ancienne réserve d’air',
 };
 

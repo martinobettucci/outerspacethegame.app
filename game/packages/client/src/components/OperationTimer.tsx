@@ -1,21 +1,13 @@
+/** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.55, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P1 “Deterministic sim core”; docs/GAME_BOOK.md §15; docs/DESIGN_GUIDE.md §1. */
+import { formatWatch } from '../i18n/displayUnits';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { bridgeLabels } from '../i18n/bridgeLabels';
 import { useMemo } from 'react';
 import { asGame, useTimeBasis } from '../hooks/durations';
 import { describeRemaining, useGameClock } from '../hooks/useGameClock.ts';
-
-function deadlineFormat(locale: string) {
-  return new Intl.DateTimeFormat(locale, {
-  month: 'short',
-  day: 'numeric',
-  hour: 'numeric',
-  minute: '2-digit',
-  });
-}
-const dates = { en: deadlineFormat('en-US'), fr: deadlineFormat('fr-FR') };
 
 export function OperationTimer({
   completesAt,
@@ -38,7 +30,7 @@ export function OperationTimer({
   const countdown = describeRemaining(target, now);
   const validTarget = Number.isFinite(target.getTime());
   const deadline = validTarget
-    ? dates[lang].format(target)
+    ? formatWatch(lang, target.getTime(), false, false)
     : legends.timeLinkLost;
   const state = !countdown
     ? 'unavailable'
@@ -79,7 +71,7 @@ export function OperationTimer({
         <time
           className="ls-operation-timer__deadline"
           dateTime={target.toISOString()}
-          title={target.toLocaleString(lang === 'fr' ? 'fr-FR' : 'en-US')}
+          title={formatWatch(lang, target.getTime(), true)}
         >
           {legends.duePlate} {deadline}
         </time>

@@ -445,7 +445,7 @@ const formatMt = (value: bigint, lang: AgreementReceiptLang): string => {
   const whole = digits.slice(0, -3).replace(/\B(?=(\d{3})+$)/g, lang === 'fr' ? '\u202f' : ',');
   const fraction = digits.slice(-3).replace(/0+$/, '');
   const decimals = fraction === '' ? '' : `${lang === 'fr' ? ',' : '.'}${fraction}`;
-  return `${whole}${decimals}\u00a0t`;
+  return `${whole}${decimals}\u00a0T`;
 };
 
 const MONTHS: Readonly<Record<AgreementReceiptLang, readonly string[]>> = {

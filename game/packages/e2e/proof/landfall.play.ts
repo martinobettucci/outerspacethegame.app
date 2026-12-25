@@ -278,12 +278,12 @@ test('Deliver settlers and stores to a charter and bring the transport home', as
     const pick = manifest.getByRole('combobox', { name: 'First workshop' });
     await expect(pick).toHaveValue('mine');
     const row = manifest.getByRole('row').filter({ hasText: 'Ore' });
-    await expect(row.locator('td')).toHaveText(['0', '15', '8', '23 t']);
+    await expect(row.locator('td')).toHaveText(['0', '15', '8', '23 T']);
     await pick.click();
     await page.keyboard.type('Depot');
     await key('Enter');
     await expect(pick).toHaveValue('depot');
-    await expect(row.locator('td')).toHaveText(['0', '10', '10', '20 t']);
+    await expect(row.locator('td')).toHaveText(['0', '10', '10', '20 T']);
     await shot('10-depot');
     await key('Home');
     await expect(pick).toHaveValue('mine');
@@ -299,7 +299,7 @@ test('Deliver settlers and stores to a charter and bring the transport home', as
     await expect(surface).toBeVisible();
     if (printed) {
       await expect(manifest).toContainText('Printed plan');
-      await expect(row.locator('td')).toHaveText(['8', '0', '8', '0 t']);
+      await expect(row.locator('td')).toHaveText(['8', '0', '8', '0 T']);
       await shot('12-orbit-copy');
       await button('Technology DNA', manifest).click();
       const reader = page.locator('.plan-reader');

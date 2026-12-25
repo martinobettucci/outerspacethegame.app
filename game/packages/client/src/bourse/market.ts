@@ -1,6 +1,8 @@
+/** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.55, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3-2e | docs/BOURSE.md §§1–13 | docs/SCHEMA.md §088 | docs/DAT.md §14.32 | docs/DESIGN_SYSTEM_APP.md §14.53 | docs/MANUAL_PLAN.md §10.31 */
 /** @spec docs/BACKLOG.md#O3-2 | O3.2d | docs/BOURSE.md §§1–6, 9 | docs/BROADCAST.md §7 | docs/DESIGN_SYSTEM_APP.md §§8, 14.21 | docs/MANUAL_PLAN.md §§2, 5 */
+import { formatWatch } from '../i18n/displayUnits';
 import { BOURSE_MAX_MT, BOURSE_MIN_MT, BOURSE_MT_PER_T, BOURSE_ORDER_HOURS,
   boursePair, type BourseDesk, type BourseLevel, type BoursePlaceRow, type BoursePosition,
   type BourseQuoteRow, type BourseTrip } from '@atg/shared';
@@ -30,10 +32,6 @@ export function decimal(value: number, digits: 3 | 6, lang: Language) {
 
 export function formats(lang: Language) {
   const locale = lang === 'fr' ? 'fr-FR' : 'en-GB';
-  const date = new Intl.DateTimeFormat(locale, {
-    day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit',
-    second: '2-digit', timeZoneName: 'short',
-  });
   const grouped = new Intl.NumberFormat(locale, { maximumFractionDigits: 6 });
   const resource = (id: string) => resourceName(lang, id);
   const quantity = (n: number) => decimal(n, 3, lang) + ' T';
@@ -42,7 +40,7 @@ export function formats(lang: Language) {
     material: (n: number, id: string) => quantity(n) + ' ' + resource(id),
     price: (n: number) => decimal(n, 6, lang),
     fee: (bp: number) => grouped.format(bp / 100) + ' %',
-    date: (value: string) => date.format(new Date(value)),
+    date: (value: string) => formatWatch(lang, Date.parse(value), true),
     ratio: (base: string, quote: string) => resource(quote) + ' / ' + resource(base),
     fuel: (type: string) => resource(['cold', 'hot', 'gas'].includes(type) ? 'fuel_' + type : type),
   };

@@ -221,7 +221,7 @@ function ManifestTable({ lang, rows }: ManifestTableProps) {
               <td>{format(toDecimal(entry.research))}</td>
               <td>{format(toDecimal(entry.placement))}</td>
               <td className="first-manifest__missing">
-                {missing ? `${format(missing)}\u00a0t` : text.notAvailable}
+                {missing ? `${format(missing)}\u00a0T` : text.notAvailable}
               </td>
             </tr>
           );

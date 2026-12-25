@@ -1,9 +1,11 @@
+/** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.55, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM_APP.md §8/§14.79 | docs/MANUAL_PLAN.md §5/§10.59 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–7 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @spec docs/BACKLOG.md#O3 | docs/BACKLOG.md §P4 | docs/EXCHANGE.md §1–§6 | docs/GAME_BOOK.md §9/§12/§13 | docs/DESIGN_GUIDE.md §11.1–§11.5 | docs/DESIGN_SYSTEM.md §6–§9 | docs/DESIGN_SYSTEM_APP.md §5/§5.1/§7–§9/§14 | docs/MANUAL_PLAN.md §5–§6 */
 import { problemText } from '../i18n/problems';
+import { formatWatch } from '../i18n/displayUnits';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { bridgeLabels } from '../i18n/bridgeLabels';
 import {
@@ -221,7 +223,7 @@ const legends = bridgeLabels[lang];
                     <span>
                       {t.market.recruitAgeLockHint(
                         eligibility.minAccountAgeDays,
-                        new Date(eligibility.eligibleAt).toLocaleDateString(locale),
+                        formatWatch(lang, Date.parse(eligibility.eligibleAt), false),
                       )}
                     </span>
                   </span>
@@ -333,7 +335,7 @@ const legends = bridgeLabels[lang];
                   </span>
                   <span className="pod-reveal__binding">
                     {lastOpened.paid.tons.toLocaleString(locale)} T {resourceName(lang,lastOpened.paid.resource)} · {t.market.recruitBoundUntil}{' '}
-                    {new Date(lastOpened.accountBoundUntil).toLocaleDateString(locale)}
+                    {formatWatch(lang, Date.parse(lastOpened.accountBoundUntil), false)}
                   </span>
                 </div>
               </article>
@@ -367,7 +369,7 @@ const legends = bridgeLabels[lang];
                             ? `${t.market.recruitBoundHost} ${term(lang,n.boundHostType)}`
                             : t.market.recruitFree}
                           {n.accountBoundUntil
-                            ? ` · ${t.market.recruitBoundUntil} ${new Date(n.accountBoundUntil).toLocaleDateString(locale)}`
+                            ? ` · ${t.market.recruitBoundUntil} ${formatWatch(lang, Date.parse(n.accountBoundUntil), false)}`
                             : ''}
                         </span>
                       </div>
@@ -413,7 +415,7 @@ const legends = bridgeLabels[lang];
                   <p>
                     {t.market.censusTakenAt}{' '}
                     <span>
-                      {new Date(state.census.takenAt).toLocaleString(locale)}
+                      {formatWatch(lang, Date.parse(state.census.takenAt), false)}
                     </span>{' '}
                     · {state.perDay}× {t.market.censusCadence}
                   </p>

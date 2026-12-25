@@ -263,13 +263,13 @@ function formatDecimal(lang: Lang, value: number): string {
 /**
  * Formats a vessel's cargo or a settlement's stock, to the nearest kilogram.
  *
- * `short` gives "1.5 t"; `long` gives "1.5 tonnes" ("1,5 tonne" in French) and
+ * `short` gives "1.5 T"; `long` gives "1.5 tonnes" ("1,5 tonne" in French) and
  * suits accessible names. The space before the unit does not break.
  */
 export function formatTonnes(lang: Lang, tonnes: number, style: 'short' | 'long' = 'short'): string {
   // Intl has no tonne unit, so the number is localized and the unit appended.
   const amount = formatDecimal(requireLang(lang), tonnes);
-  if (style === 'short') return `${amount}${NBSP}t`;
+  if (style === 'short') return `${amount}${NBSP}T`;
   const noun = decimalPlurals[lang].select(tonnes) === 'one' ? 'tonne' : 'tonnes';
   return `${amount}${NBSP}${noun}`;
 }

@@ -27,19 +27,18 @@
 
 Owner rule, 2026-12-25: new feedback goes to the bottom of this list with what was observed. It does not interrupt the item in progress. Finish the top item (code, documents, proof, commit, push), remove its line, then take the next one.
 
-1. O1.50, reading of units and dates: delivered and reviewed, to integrate.
-2. O6.44 and O6.45, registration and its fees: delivered and reviewed, to integrate.
-3. O2.29 and O2.30, engine fuel: delivered and reviewed, to integrate.
-4. O4.18, O4.19, O2.37 and O3.5, O1.53, O3.6: missions still running, to read and integrate as they return.
-5. O1.52, O1.51 and O4.20.
-6. O1.57, see where every unit is, then O1.58, inside the spaceport and the warehouse, then O1.59, inside every other building: owner proposal, specified, not started.
-7. O1.60, a confirmation before unlocking a technology: owner feedback, specified, not started.
-8. O1.61, planet statistics and technology DNA still wear the former interface: owner feedback, not started.
-9. O1.62, raw item keys on French screens: found while proving O1.56, not started.
-10. O1.63, the ship panel shows one family of orders at a time, under real tabs: owner feedback, specified, not started.
-11. O1.64, the trip selector shows its target, and never reveals an unknown one: owner feedback, specified, not started.
-12. O1.65, the radar of the selected ship is drawn and every radar range moves: owner feedback, specified, not started.
-13. Full campaign on the synchronised tree, then statuses and report.
+1. O6.44 and O6.45, registration and its fees: delivered and reviewed, to integrate.
+2. O2.29 and O2.30, engine fuel: delivered and reviewed, to integrate.
+3. O4.18, O4.19, O2.37 and O3.5, O1.53, O3.6: missions still running, to read and integrate as they return.
+4. O1.52, O1.51 and O4.20.
+5. O1.57, see where every unit is, then O1.58, inside the spaceport and the warehouse, then O1.59, inside every other building: owner proposal, specified, not started.
+6. O1.60, a confirmation before unlocking a technology: owner feedback, specified, not started.
+7. O1.61, planet statistics and technology DNA still wear the former interface: owner feedback, not started.
+8. O1.62, raw item keys on French screens: found while proving O1.56, not started.
+9. O1.63, the ship panel shows one family of orders at a time, under real tabs: owner feedback, specified, not started.
+10. O1.64, the trip selector shows its target, and never reveals an unknown one: owner feedback, specified, not started.
+11. O1.65, the radar of the selected ship is drawn and every radar range moves: owner feedback, specified, not started.
+12. Full campaign on the synchronised tree, then statuses and report.
 
 ## O — Across The Galaxies overhaul (owner directive 2026-12-23)
 
@@ -418,7 +417,7 @@ and W/R rows remain the inventory for individual mechanics.
 - [~] O1.49 · Every notice follows the bridge language. O1.40, O1.47, DESIGN_SYSTEM_APP §14.85, DAT §14.65. A confirmation or refusal already on screen changes language with the bridge, without repeating the command. Covers the colony (O1.47), the market and its automatic orders, the galaxy chart, recruitment, sign-in, programmes, research, the crew board, defense, diplomacy, custody, the registry, expeditions and civil engineering. Remaining: the full browser campaign after integration.
 
 <a id="O1-50"></a>
-- [ ] O1.50 · Ten reading defects of the solo career. DESIGN_SYSTEM_APP §§14.51, 14.55, 14.81. Seen on captures at 1440 × 900 and 1152 × 720. (1) Active works counts four jobs and shows two, with nothing to say that the list scrolls. (2) A stable reserve carries a warning triangle. (3) Population has a decimal in Planet stats and none elsewhere. (4) The protection date has no time although it ends the same day at this speed. (5) The storage forecast uses UTC, alarms and arrivals use local time, without a label. (6) Tonnes read "t" in one panel and "T" in the next. (7) Staff-weighted efficiency reads 70% with nobody employed. (8) "Select a card" stays when a card is selected. (9) Names are cut in the Technology Constellation. (10) At 1152 × 720 the Apply button is below the fold when a shift is refused.
+- [~] O1.50 · Ten reading defects of the solo career. DESIGN_SYSTEM_APP §§14.51, 14.55, 14.81. Seen on captures at 1440 × 900 and 1152 × 720. (1) Active works counts four jobs and shows two, with nothing to say that the list scrolls. (2) A stable reserve carries a warning triangle. (3) Population has a decimal in Planet stats and none elsewhere. (4) The protection date has no time although it ends the same day at this speed. (5) The storage forecast uses UTC, alarms and arrivals use local time, without a label. (6) Tonnes read "t" in one panel and "T" in the next. (7) Staff-weighted efficiency reads 70% with nobody employed. (8) "Select a card" stays when a card is selected. (9) Names are cut in the Technology Constellation. (10) At 1152 × 720 the Apply button is below the fold when a shift is refused. Proof: `readingRules.test.ts`, `ColonyReadings.test.tsx`, `reading.spec.ts` at 1440 x 900 and 1152 x 720 in both languages, and `soloWorld.play.ts` at 1152 x 720. Remaining: the full browser campaign.
 
 <a id="O1-51"></a>
 - [ ] O1.51 · Refusal details in both languages. O1.49, DESIGN_SYSTEM_APP §14.85, DAT §14.65. After a language change, a server refusal that names quantities shows only its general reason. Measured: "0/5 T of steel_h" disappears in French. The server must send the arguments of the refusal with its code. The raid and occupation reasons of the target panel, written in English by `services/combatIntel.ts`, need the same change.

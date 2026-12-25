@@ -1,4 +1,6 @@
+/** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
+import { formatPeople } from '../i18n/displayUnits';
 import { useId } from 'react';
 import './sustainPanel.css';
 
@@ -311,9 +313,9 @@ interface MassUnit {
 const MASS_UNITS: readonly MassUnit[] = [
   { symbol: 'g', perTonne: 1e6, limit: 1_000 },
   { symbol: 'kg', perTonne: 1e3, limit: 1_000 },
-  { symbol: 't', perTonne: 1, limit: 10_000 },
-  { symbol: 'kt', perTonne: 1e-3, limit: 10_000 },
-  { symbol: 'Mt', perTonne: 1e-6, limit: 1_000_000 },
+  { symbol: 'T', perTonne: 1, limit: 10_000 },
+  { symbol: 'kT', perTonne: 1e-3, limit: 10_000 },
+  { symbol: 'MT', perTonne: 1e-6, limit: 1_000_000 },
 ];
 
 function decimalsFor(amount: number, symbol: string): number {
@@ -343,7 +345,7 @@ export function formatMass(
     if (amount === 0) return `<${NBSP}1${NBSP}g`;
     return `${NUMBERS[lang].format(amount)}${NBSP}${symbol}`;
   }
-  return `>${NBSP}${NUMBERS[lang].format(999_999)}${NBSP}Mt`;
+  return `>${NBSP}${NUMBERS[lang].format(999_999)}${NBSP}MT`;
 }
 
 function isSingular(count: number, lang: SustainLang): boolean {
@@ -370,9 +372,9 @@ export function formatDays(
 export function formatResidents(residents: number, lang: SustainLang): string {
   const { residentOne, residentMany } = COPY[lang];
   if (!Number.isFinite(residents) || residents < 0) return `${NO_READING}${NBSP}${residentMany}`;
-  const count = Math.floor(residents);
+  const count = Math.round(residents);
   const noun = isSingular(count, lang) ? residentOne : residentMany;
-  return `${NUMBERS[lang].format(count)}${NBSP}${noun}`;
+  return `${formatPeople(lang, residents)}${NBSP}${noun}`;
 }
 
 /* -------------------------------------------------------------------------- */

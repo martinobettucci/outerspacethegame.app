@@ -686,3 +686,9 @@ a continuous system the next 24 game hours. State that a full hold does not
 stop a continuous system, which still uses inputs and fuel. Tell the
 captain to unload or enlarge the hold first. Both languages, live numbers,
 only what the current screens show.
+
+## 10.69 — Reading units and dates
+
+In both languages explain that every date on board is in UTC, how to reach
+the jobs outside the works list, why no mean efficiency is shown while
+nobody works, and where the reason for a refused shift appears.

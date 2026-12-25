@@ -31,7 +31,7 @@ describe('toGrams', () => {
     [0.07, 70_000],
     [0.1 + 0.2, 300_000],
     [0.000001, 1],
-  ])('converts %d t without representation noise', (tonnes, grams) => {
+  ])('converts %d T without representation noise', (tonnes, grams) => {
     expect(toGrams(tonnes)).toBe(grams);
   });
 
@@ -169,35 +169,35 @@ describe('formatMass', () => {
     [1_000, '1 kg'],
     [99_999.9, '99.99 kg'],
     [999_999, '999.9 kg'],
-    [1_000_000, '1 t'],
-    [1_239_999, '1.23 t'],
-    [123_456e6, '123,456 t'],
-    [1_234_567e6, '1.23 Mt'],
+    [1_000_000, '1 T'],
+    [1_239_999, '1.23 T'],
+    [123_456e6, '123,456 T'],
+    [1_234_567e6, '1.23 MT'],
   ])('writes %d g as %s, never rounding up', (grams, expected) => {
     expect(plain(formatMass(grams, 'en'))).toBe(expected);
   });
 
   it('uses French separators', () => {
-    expect(formatMass(1_239_999, 'fr')).toBe('1,23\u00a0t');
-    expect(formatMass(123_456e6, 'fr')).toBe('123\u202f456\u00a0t');
+    expect(formatMass(1_239_999, 'fr')).toBe('1,23\u00a0T');
+    expect(formatMass(123_456e6, 'fr')).toBe('123\u202f456\u00a0T');
   });
 });
 
 describe('formatSourceTonnes', () => {
   it.each([
-    [0, '0 t'],
-    [1.234567891, '1.234567891 t'],
-    [1234.5, '1,234.5 t'],
-    [1e-7, '0.0000001 t'],
-    [1.5e-7, '0.00000015 t'],
-    [1e21, '1,000,000,000,000,000,000,000 t'],
-    [-0.5, '\u22120.5 t'],
+    [0, '0 T'],
+    [1.234567891, '1.234567891 T'],
+    [1234.5, '1,234.5 T'],
+    [1e-7, '0.0000001 T'],
+    [1.5e-7, '0.00000015 T'],
+    [1e21, '1,000,000,000,000,000,000,000 T'],
+    [-0.5, '\u22120.5 T'],
   ])('writes %d in full', (tonnes, expected) => {
     expect(plain(formatSourceTonnes(tonnes, 'en'))).toBe(expected);
   });
 
   it('uses French separators', () => {
-    expect(plain(formatSourceTonnes(1234.5, 'fr'))).toBe('1 234,5 t');
+    expect(plain(formatSourceTonnes(1234.5, 'fr'))).toBe('1 234,5 T');
   });
 });
 

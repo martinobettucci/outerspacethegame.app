@@ -275,7 +275,7 @@ describe('labels', () => {
   it('prints titles, readings and units in tonnes', () => {
     const texts = render().texts();
     expect(texts).toEqual(
-      expect.arrayContaining(['BEFORE', 'AFTER', '42.0 t', '54.0 t', 'LOAD +12.0 t', 'READY']),
+      expect.arrayContaining(['BEFORE', 'AFTER', '42.0 T', '54.0 T', 'LOAD +12.0 T', 'READY']),
     );
   });
 
@@ -294,7 +294,7 @@ describe('labels', () => {
   });
 
   it('names an unload and keeps its sign', () => {
-    expect(render({ to: 30, amount: -12 }).texts()).toContain('UNLOAD -12.0 t');
+    expect(render({ to: 30, amount: -12 }).texts()).toContain('UNLOAD -12.0 T');
   });
 
   it('reports an empty request', () => {
@@ -340,7 +340,7 @@ describe('levels', () => {
     const context = render({ from: Number.NaN });
     expect(context.paintedWith(TRANSFER_PALETTE.fuel)).toHaveLength(1);
     expect(context.paintedWith(TRANSFER_PALETTE.hatch)).toHaveLength(0);
-    expect(context.texts()).toContain('-- t');
+    expect(context.texts()).toContain('-- T');
     expect(context.texts()).toContain('NO DATA');
   });
 });

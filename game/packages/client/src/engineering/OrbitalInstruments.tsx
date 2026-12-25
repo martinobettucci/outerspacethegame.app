@@ -1,6 +1,8 @@
+/** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.55, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
+import { formatWatch } from '../i18n/displayUnits';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { industryLabels } from '../i18n/industryLabels';
 import { motionSignal } from '../access/motionSignal';
@@ -189,7 +191,7 @@ export function YardDesk({
             aria-label={legends.assemblyProgress}
           />
           <span>
-            {wait > 0 ? legends.ready : legends.completed} · {new Date(hull.readyAt!).toLocaleString('en-GB')}
+            {wait > 0 ? legends.ready : legends.completed} · {formatWatch(lang, new Date(hull.readyAt!).getTime(), false)}
           </span>
         </div>
       )}

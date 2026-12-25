@@ -14,7 +14,7 @@ const PING = 0.1,
   ZERO = 0.24,
   SPAN = 0.62; // scope positions, 0..1 across the glass
 const MONO = 'ui-monospace, Menlo, Consolas, monospace';
-const UNITS = ['t', 'kt', 'Mt', 'Gt'] as const;
+const UNITS = ['T', 'kT', 'MT', 'GT'] as const;
 
 type Ctx = CanvasRenderingContext2D;
 
@@ -27,7 +27,7 @@ const ink = (alpha: number, cyan = 0): string =>
   `rgba(${Math.round(255 - 143 * cyan)},${Math.round(176 + 38 * cyan)},${Math.round(64 + 160 * cyan)},${alpha.toFixed(3)})`;
 
 function massText(tonnes: number): readonly [string, string] {
-  if (!Number.isFinite(tonnes)) return ['---', 't'];
+  if (!Number.isFinite(tonnes)) return ['---', 'T'];
   let value = Math.max(0, tonnes);
   if (value > 0 && value < 1) return [(value * 1000).toFixed(0), 'kg'];
   let unit = 0;
@@ -36,7 +36,7 @@ function massText(tonnes: number): readonly [string, string] {
     unit++;
   }
   const text = value >= 999.5 ? '999+' : value.toFixed(unit === 0 || value >= 99.95 ? 0 : 1);
-  return [text, UNITS[unit] ?? 'Gt'];
+  return [text, UNITS[unit] ?? 'GT'];
 }
 
 function panel(

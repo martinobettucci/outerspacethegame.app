@@ -42,7 +42,7 @@ const GLYPHS: Readonly<Record<string, number>> = {
   '-': 64,
 };
 
-const tons = (n: number): string => `${n.toLocaleString('en-US', { maximumFractionDigits: 6 })} t`;
+const tons = (n: number): string => `${n.toLocaleString('en-US', { maximumFractionDigits: 6 })} T`;
 
 /** Null means the inputs are unusable, which must never be shown as sufficient. */
 export function readFuel(available: number, required: number, precise = false): FuelReading | null {

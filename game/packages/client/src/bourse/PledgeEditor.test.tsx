@@ -176,7 +176,7 @@ describe('checkPledge', () => {
     ['1000000', '1', true],
     ['1000000', '1.000001', false],
     ['0.1', '9007199254.740991', false],
-  ])('borne le total de l’échange : %s t au taux %s', (amount, strike, accepted) => {
+  ])('borne le total de l’échange : %s T au taux %s', (amount, strike, accepted) => {
     const result = checkPledge({ ...draft, amount, strike }, options);
     expect(result.terms !== null).toBe(accepted);
     expect(result.errors.strike).toBe(accepted ? undefined : 'swap');
@@ -224,7 +224,7 @@ describe('langues', () => {
     expect(formatScaled(1_234_567n, 3, 'fr')).toBe('1\u202f234,567');
     expect(formatScaled(1n, 6, 'en')).toBe('0.000001');
     expect(formatScaled(0n, 3, 'en')).toBe('0');
-    expect(formatTonnes(100n, 'fr')).toBe('0,1\u00a0t');
+    expect(formatTonnes(100n, 'fr')).toBe('0,1\u00a0T');
   });
 
   it('traduit chaque problème', () => {

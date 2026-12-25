@@ -64,10 +64,12 @@ interface NodePosition {
   y: number;
 }
 
-const GRAPH_WIDTH = 1_180;
+const GRAPH_WIDTH = 1_250;
 const GRAPH_HEIGHT = 780;
-const NODE_WIDTH = 156;
-const NODE_HEIGHT = 48;
+/** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM.md §8 | docs/DESIGN_SYSTEM_APP.md §14.81
+ * Room for a name on two lines and its state on one, without shortening. */
+const NODE_WIDTH = 170;
+const NODE_HEIGHT = 50;
 const GRAPH_PAD_X = 28;
 const GRAPH_PAD_TOP = 64;
 const GRAPH_PAD_BOTTOM = 18;

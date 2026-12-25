@@ -48,8 +48,8 @@ describe('PlanReader markup', () => {
     expect(html).toContain('<span>Plans held here</span> <strong>3</strong>');
     expect(html).toContain('src="/mine.webp"');
     expect(html).toContain('Ready to read.');
-    expect(html).toContain('<dt>Iron</dt><dd>1,200 t</dd>');
-    expect(html).toContain('<dt>Silicon</dt><dd>0.125 t</dd>');
+    expect(html).toContain('<dt>Iron</dt><dd>1,200 T</dd>');
+    expect(html).toContain('<dt>Silicon</dt><dd>0.125 T</dd>');
     expect(html).toContain('Reading replaces the research bill. Place the building separately.');
   });
 
@@ -66,8 +66,8 @@ describe('PlanReader markup', () => {
     expect(html).toContain('Plans détenus ici');
     expect(html).toContain('Prêt à lire.');
     expect(html).toContain('Coût de pose d’un bâtiment');
-    expect(html).toContain('<dd>1 200 t</dd>');
-    expect(html).toContain('<dd>0,125 t</dd>');
+    expect(html).toContain('<dd>1 200 T</dd>');
+    expect(html).toContain('<dd>0,125 T</dd>');
     expect(html).toContain('>Examiner le plan</button>');
     expect(html).not.toContain('Review plan');
   });
@@ -100,10 +100,10 @@ describe('PlanReader markup', () => {
 
 describe('formatTons', () => {
   it.each([
-    [0, '0 t'],
-    [0.1, '0.1 t'],
-    [0.0000001, '0.0000001 t'],
-    [1234567.89, '1,234,567.89 t'],
+    [0, '0 T'],
+    [0.1, '0.1 T'],
+    [0.0000001, '0.0000001 T'],
+    [1234567.89, '1,234,567.89 T'],
   ])('keeps %d exact', (tons, expected) => {
     expect(plainSpaces(formatTons(tons, 'en'))).toBe(expected);
   });

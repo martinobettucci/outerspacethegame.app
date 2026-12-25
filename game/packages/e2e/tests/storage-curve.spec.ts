@@ -61,14 +61,14 @@ test('the depot, market and ledger follow the same live storage brake', async ({
 
   const panel = page.getByRole('region', { name: 'Building settings' });
   await page.getByRole('button', { name: /^Tile 2 — market L2/i }).press('Enter');
-  await expect(curve(panel)).toContainText(/Market pools 0\s*t/);
+  await expect(curve(panel)).toContainText(/Market pools 0\s*T/);
   const amm = panel.getByRole('region', { name: 'AMM pool (L2+)' });
   await amm.getByLabel('Leg X').selectOption('ore');
   await amm.getByLabel('Leg Y').selectOption('water');
   await amm.getByLabel('Deposit X (T)').fill('60');
   await amm.getByLabel('Deposit Y (T)').fill('30');
   await amm.getByRole('button', { name: 'Seed pool' }).click();
-  await expect(curve(panel)).toContainText(/Market pools 90\s*t/);
+  await expect(curve(panel)).toContainText(/Market pools 90\s*T/);
   expect((await detail()).storagePooledT).toBe(90);
   await curve(panel).scrollIntoViewIfNeeded();
   await shot(page, 'storage-market');

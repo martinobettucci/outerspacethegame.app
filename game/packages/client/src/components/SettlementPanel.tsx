@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
@@ -11,6 +12,7 @@ import {weightedHeads,breathesFromStock,OXYGEN_PER_1000_PER_DAY} from '@atg/shar
 const LandingBerths=loadTemplate(()=>import('../registry/LandingBerths').then(m=>({default:m.LandingBerths})))
 import { LastDeparture } from './LastDeparture';
 import { hasResidents } from '@atg/shared';
+import { leftBehind } from './residents';
 import { useAppState } from '../state';
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–9 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
@@ -156,7 +158,7 @@ export function SettlementPanel({
     count <= freeSeatCount &&
     groups.every((k) => values[k] <= available[k]);
   const canLand = allowed && groups.every((k) => values[k] <= ship.settlerManifest[k]);
-  const remaining = world && canLoad ? Math.floor(world.population - count + 1e-9) : null;
+  const remaining = world && canLoad ? leftBehind(world.population, count) : null;
   const leaving = !!world && canLoad && !hasResidents(world.population - count);
   const unchanged =
     !!sailing &&

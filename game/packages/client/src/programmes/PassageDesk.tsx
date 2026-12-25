@@ -106,7 +106,7 @@ const EN = {
   out: 'Outbound: sell',
   outResource: 'Cargo to sell',
   outTons: 'Tonnes to sell per voyage',
-  holdHint: (value: string) => `Hold capacity: ${value} t.`,
+  holdHint: (value: string) => `Hold capacity: ${value} T.`,
   floor: 'Stock to keep at home',
   floorHint: 'Loading never takes the stock below this floor.',
   minimum: 'Minimum sale price per tonne',
@@ -141,13 +141,13 @@ const EN = {
   balance: 'Balance at both limits',
   balanceHint: 'Trade amounts are in the port’s quoted unit, before tolls and fuel.',
   stockLeft: 'Home stock after loading',
-  stockValue: (left: string, floor: string) => `${left} t (floor ${floor} t)`,
+  stockValue: (left: string, floor: string) => `${left} T (floor ${floor} T)`,
   stockShort: 'Insufficient',
   hold: 'Hold, outbound / return',
-  holdValue: (out: string, back: string, capacity: string) => `${out} / ${back} of ${capacity} t`,
+  holdValue: (out: string, back: string, capacity: string) => `${out} / ${back} of ${capacity} T`,
   notices: {
     stock: (value) =>
-      `Today’s stock is ${value} t short of this load plus the floor. The floor takes priority.`,
+      `Today’s stock is ${value} T short of this load plus the floor. The floor takes priority.`,
     coverage: (value) =>
       `At both price limits, the sale falls ${value} short of the return purchase. Only realised proceeds can be spent.`,
     tollCap: () => 'The cap is below today’s toll: this passage is not authorised at the current quote.',
@@ -163,7 +163,7 @@ const EN = {
   staleToll: (name: string, from: string, to: string) => `Toll at ${name}: ${from}, now ${to}.`,
   staleDenomination: (name: string, from: string, to: string) =>
     `Toll at ${name}: ${from}, now ${to}. Your cap will be cleared.`,
-  staleCapacity: (from: string, to: string) => `Hold capacity: ${from} t, now ${to} t.`,
+  staleCapacity: (from: string, to: string) => `Hold capacity: ${from} T, now ${to} T.`,
   decimals: (places: number) => `Use at most ${places} decimal places.`,
   periodRange: 'Enter a whole number of days from 1 to 365.',
   refillRange: 'Enter a whole percentage from 0 to 100.',
@@ -199,7 +199,7 @@ const FR: Copy = {
   out: 'Aller\u00a0: vendre',
   outResource: 'Cargaison à vendre',
   outTons: 'Tonnes à vendre par voyage',
-  holdHint: (value) => `Capacité de la soute\u00a0: ${value}\u00a0t.`,
+  holdHint: (value) => `Capacité de la soute\u00a0: ${value}\u00a0T.`,
   floor: 'Stock à conserver au port d’attache',
   floorHint: 'Le chargement ne descend jamais sous ce plancher.',
   minimum: 'Prix de vente minimal par tonne',
@@ -235,13 +235,13 @@ const FR: Copy = {
   balance: 'Solde aux deux limites',
   balanceHint: 'Montants commerciaux dans l’unité cotée par le port, hors péages et carburant.',
   stockLeft: 'Stock restant après chargement',
-  stockValue: (left, floor) => `${left}\u00a0t (plancher ${floor}\u00a0t)`,
+  stockValue: (left, floor) => `${left}\u00a0T (plancher ${floor}\u00a0T)`,
   stockShort: 'Insuffisant',
   hold: 'Soute, aller / retour',
-  holdValue: (out, back, capacity) => `${out} / ${back} sur ${capacity}\u00a0t`,
+  holdValue: (out, back, capacity) => `${out} / ${back} sur ${capacity}\u00a0T`,
   notices: {
     stock: (value) =>
-      `Il manque aujourd’hui ${value}\u00a0t pour couvrir ce chargement et le plancher. Le plancher est prioritaire.`,
+      `Il manque aujourd’hui ${value}\u00a0T pour couvrir ce chargement et le plancher. Le plancher est prioritaire.`,
     coverage: (value) =>
       `Aux deux prix limites, il manque ${value} à la vente pour couvrir l’achat du retour. Seul le produit encaissé peut être dépensé.`,
     tollCap: () =>
@@ -258,7 +258,7 @@ const FR: Copy = {
   staleToll: (name, from, to) => `Péage de ${name}\u00a0: ${from}, désormais ${to}.`,
   staleDenomination: (name, from, to) =>
     `Péage de ${name}\u00a0: ${from}, désormais ${to}. Votre plafond sera effacé.`,
-  staleCapacity: (from, to) => `Capacité de la soute\u00a0: ${from}\u00a0t, désormais ${to}\u00a0t.`,
+  staleCapacity: (from, to) => `Capacité de la soute\u00a0: ${from}\u00a0T, désormais ${to}\u00a0T.`,
   decimals: (places) => `Utilisez au plus ${places} décimales.`,
   periodRange: 'Saisissez un nombre entier de jours, de 1 à 365.',
   refillRange: 'Saisissez un pourcentage entier, de 0 à 100.',
@@ -972,21 +972,21 @@ export function PassageDesk(props: PassageDeskProps) {
               missing={t.unavailable(draft.seen.outName)}
               options={world.cargo.map(({ id, name, amount }) => ({
                 id,
-                label: `${name}, ${number(amount)} t`,
+                label: `${name}, ${number(amount)} T`,
               }))}
             />
             <NumberField
               control={control('outTons')}
               label={t.outTons}
               hint={t.holdHint(number(capacity))}
-              unit="t"
+              unit="T"
               whole={false}
             />
             <NumberField
               control={control('floor')}
               label={t.floor}
               hint={t.floorHint}
-              unit="t"
+              unit="T"
               whole={false}
             />
             <LoadScale tons={outTons} capacity={capacity} />
@@ -994,7 +994,7 @@ export function PassageDesk(props: PassageDeskProps) {
               control={control('minimum')}
               label={t.minimum}
               hint={t.minimumHint}
-              unit="/ t"
+              unit="/ T"
               whole={false}
             />
           </Panel>
@@ -1011,14 +1011,14 @@ export function PassageDesk(props: PassageDeskProps) {
               control={control('backTons')}
               label={t.backTons}
               hint={t.holdHint(number(capacity))}
-              unit="t"
+              unit="T"
               whole={false}
             />
             <NumberField
               control={control('maximum')}
               label={t.maximum}
               hint={t.maximumHint}
-              unit="/ t"
+              unit="/ T"
               whole={false}
             />
             <LoadScale tons={backTons} capacity={capacity} />

@@ -1,6 +1,8 @@
+/** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DIPLOMACY.md §1–§6 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 | docs/MANUAL_PLAN.md §10.32 */
 import { BANNER_GRACE_HOURS, CHARTER_CELLS, RESOURCES, type ResourceId, type ShareKind } from '@atg/shared';
 import { localeFor } from '../i18n/catalogue';
+import { formatWatch } from '../i18n/displayUnits';
 import { resourceName, type Language } from '../i18n/terms';
 
 /** What the captain reads before an order that needs a confirmation. */
@@ -17,7 +19,7 @@ interface Payment {
 const amount = (lang: Language, tons: number) =>
   tons.toLocaleString(localeFor(lang), { maximumFractionDigits: 6 });
 const day = (lang: Language, iso: string) =>
-  new Date(iso).toLocaleString(localeFor(lang), { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+  formatWatch(lang, Date.parse(iso), false, false);
 const priceEn = (p: Payment) => `${amount('en', p.tons)} T ${RESOURCES[p.resource].name}`;
 const priceFr = (p: Payment) => `${amount('fr', p.tons)} T (${resourceName('fr', p.resource)})`;
 

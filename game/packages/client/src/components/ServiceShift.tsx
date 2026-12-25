@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §§5, 14.51, 14.81 | docs/MANUAL_PLAN.md §§4–6 */
 /** @spec docs/BACKLOG.md#O6-39 | docs/BACKLOG.md#O6-30 | docs/DESIGN_GUIDE.md §3.2-v2 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.62 | docs/SCHEMA.md §096 | docs/DESIGN_SYSTEM_APP.md §14.82 | docs/MANUAL_PLAN.md §10.63 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O2 | docs/DESIGN_SYSTEM_APP.md §14.8 | docs/DESIGN_GUIDE.md §3.2-v2/§3.4 | docs/GAME_BOOK.md §9/§10 | docs/MANUAL_PLAN.md §4 */
@@ -7,6 +8,7 @@ import { colonyLabels } from '../i18n/colonyLabels';
 import { EFFICIENCY_MU } from '@atg/shared';
 import { UsersRound } from 'lucide-react';
 import { Analog } from './Hardware';
+import { useRefusedKey } from './refusal';
 
 /** Active work and assignments already reserved by jobs awaiting completion
  * draw from the same pool. A falling population must still allow releases. */
@@ -41,6 +43,7 @@ export function ServiceShift({
   const balance = adults - elsewhere - value;
   const fit = Math.round(optimal * EFFICIENCY_MU);
   const possible = Number.isSafeInteger(value) && value >= 0 && value <= limit;
+  const applyKey = useRefusedKey(!possible, value);
   return (
     <details className="service-shift" data-warn={!!warning || free < 0}>
       <summary>
@@ -101,6 +104,7 @@ export function ServiceShift({
             {limit >= fit ? `${legends.target} ` + fit : `${legends.fit} ` + limit + ' / ' + fit}
           </button>
           <button
+            ref={applyKey}
             className="ls-button"
             type="button"
             disabled={!possible || value === current}

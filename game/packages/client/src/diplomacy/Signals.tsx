@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.55, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §1–§6 | docs/DESIGN_GUIDE.md §4/§6/§15 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6 | docs/MANUAL_PLAN.md §5. */
@@ -28,7 +29,8 @@ function Scope({ active }: { active: boolean }) {
 }
 
 export function Signals({ desk }: { desk: SignalDesk }) {
-  const legends = diplomacyLabels[usePanelLanguage()];
+  const lang = usePanelLanguage();
+  const legends = diplomacyLabels[lang];
   const t = useText();
   const { me, setView } = useAppState();
   const home = me?.planets[0];
@@ -62,7 +64,7 @@ export function Signals({ desk }: { desk: SignalDesk }) {
                   <div className="dip-contact">
                     <strong>{p.fromName}</strong>
                     <span>{labelOf(p.kind)} · {p.bodyName}</span>
-                    <time dateTime={p.createdAt}>{date(p.createdAt)}</time>
+                    <time dateTime={p.createdAt}>{date(p.createdAt, lang)}</time>
                   </div>
                 </div>
                 {p.banner && <Banner compact banner={p.banner} />}
@@ -93,7 +95,7 @@ export function Signals({ desk }: { desk: SignalDesk }) {
                   <span className="dip-contact">
                     <strong>{c.withName}</strong>
                     {c.banner ? <Banner compact banner={c.banner} /> :
-                      <time dateTime={c.openedAt}>{legends.since} {date(c.openedAt)}</time>}
+                      <time dateTime={c.openedAt}>{legends.since} {date(c.openedAt, lang)}</time>}
                   </span>
                   <Signal size={15} aria-hidden />
                 </button>
@@ -111,7 +113,7 @@ export function Signals({ desk }: { desk: SignalDesk }) {
                 <div className="dip-receipt" key={p.id}>
                   <span className="dip-contact">
                     <strong>{p.bodyName}</strong>
-                    <time dateTime={p.createdAt}>{date(p.createdAt)}</time>
+                    <time dateTime={p.createdAt}>{date(p.createdAt, lang)}</time>
                   </span>
                   <span data-state={p.status}>{labelOf(p.status)}</span>
                 </div>

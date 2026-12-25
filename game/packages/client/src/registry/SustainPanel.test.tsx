@@ -272,41 +272,41 @@ describe('formatMass', () => {
     [0.00085, '850 g'],
     [0.0125, '12.5 kg'],
     [0.34, '340 kg'],
-    [1, '1 t'],
-    [1.25, '1.25 t'],
-    [12.34, '12.3 t'],
-    [123.4, '123 t'],
-    [1_234, '1,234 t'],
-    [12_500, '12.5 kt'],
-    [25_000_000, '25 Mt'],
-  ])('formats %d t as %s', (tonnes, expected) => {
+    [1, '1 T'],
+    [1.25, '1.25 T'],
+    [12.34, '12.3 T'],
+    [123.4, '123 T'],
+    [1_234, '1,234 T'],
+    [12_500, '12.5 kT'],
+    [25_000_000, '25 MT'],
+  ])('formats %d T as %s', (tonnes, expected) => {
     expect(plainSpaces(formatMass(tonnes, 'en'))).toBe(expected);
   });
 
   it('uses French separators', () => {
-    expect(plainSpaces(formatMass(1.25, 'fr'))).toBe('1,25 t');
-    expect(plainSpaces(formatMass(1_234, 'fr'))).toBe('1 234 t');
+    expect(plainSpaces(formatMass(1.25, 'fr'))).toBe('1,25 T');
+    expect(plainSpaces(formatMass(1_234, 'fr'))).toBe('1 234 T');
   });
 
   it('moves to the next unit when rounding reaches it', () => {
-    expect(plainSpaces(formatMass(0.9996, 'en'))).toBe('1 t');
+    expect(plainSpaces(formatMass(0.9996, 'en'))).toBe('1 T');
     expect(plainSpaces(formatMass(0.0009996, 'en'))).toBe('1 kg');
-    expect(plainSpaces(formatMass(9_999.9, 'en'))).toBe('10 kt');
+    expect(plainSpaces(formatMass(9_999.9, 'en'))).toBe('10 kT');
   });
 
   it('rounds deliveries up without inflating float noise', () => {
-    expect(plainSpaces(formatMass(1.2301, 'en'))).toBe('1.23 t');
-    expect(plainSpaces(formatMass(1.2301, 'en', 'up'))).toBe('1.24 t');
+    expect(plainSpaces(formatMass(1.2301, 'en'))).toBe('1.23 T');
+    expect(plainSpaces(formatMass(1.2301, 'en', 'up'))).toBe('1.24 T');
     expect(plainSpaces(formatMass(0.4 - 0.1, 'en', 'up'))).toBe('300 kg');
     expect(plainSpaces(formatMass(0.0000004, 'en', 'up'))).toBe('1 g');
   });
 
   it('keeps the number and its unit on one line', () => {
-    expect(formatMass(1.25, 'en')).toBe('1.25\u00a0t');
+    expect(formatMass(1.25, 'en')).toBe('1.25\u00a0T');
   });
 
   it('bounds the length of absurd amounts', () => {
-    expect(plainSpaces(formatMass(Number.MAX_VALUE, 'en'))).toBe('> 999,999 Mt');
+    expect(plainSpaces(formatMass(Number.MAX_VALUE, 'en'))).toBe('> 999,999 MT');
   });
 
   it.each(UNREADABLE)('shows a dash for %d', (value) => {
@@ -361,9 +361,9 @@ describe('formatResidents', () => {
 describe('SustainPanel', () => {
   it('shows stock, daily need and coverage for each good in English', () => {
     const { water, food, oxygen } = rowsOf(render());
-    expect(textOf(water)).toContain('Water Available 3 t Need 1 t/d per day');
+    expect(textOf(water)).toContain('Water Available 3 T Need 1 T/d per day');
     expect(textOf(water)).toContain('Covered 3 d');
-    expect(textOf(food)).toContain('Rations Available 1 t Need 400 kg/d per day');
+    expect(textOf(food)).toContain('Rations Available 1 T Need 400 kg/d per day');
     expect(textOf(oxygen)).toContain('O₂ Available 900 kg Need 200 kg/d per day');
   });
 
@@ -372,7 +372,7 @@ describe('SustainPanel', () => {
     const { water, food } = rowsOf(html);
     expect(html).toContain('lang="fr"');
     expect(textOf(html)).toContain('Réserves vitales 40 résidents Hostile');
-    expect(textOf(water)).toContain('Eau Disponible 3 t Besoin 1 t/j par jour');
+    expect(textOf(water)).toContain('Eau Disponible 3 T Besoin 1 T/j par jour');
     expect(textOf(food)).toContain('À décharger pour un jour ▼ 300 kg');
     expect(textOf(html)).toContain('Limitant Rations Jours pleins 0 jour');
   });
@@ -441,8 +441,8 @@ describe('SustainPanel', () => {
 
   it('shows a dash for an unreadable stock and asks for the full day', () => {
     const { water } = rowsOf(render({ waterT: Number.NaN }));
-    expect(textOf(water)).toContain('Available — Need 1 t');
-    expect(textOf(water)).toContain('To unload for one day ▼ 1 t');
+    expect(textOf(water)).toContain('Available — Need 1 T');
+    expect(textOf(water)).toContain('To unload for one day ▼ 1 T');
   });
 
   it('never leaks raw invalid numbers into the markup', () => {

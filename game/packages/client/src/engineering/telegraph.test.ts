@@ -59,7 +59,7 @@ describe('drawTelegraph', () => {
   });
   it('exposes a text equivalent', () => {
     expect(describeTelegraph(3600, 1234.9, 1499.1, 0.5)).toBe(
-      'CELL DRIVE / 00001.0 HRS / ABOARD 1,234 t / REQUIRED 1,500 t / SHORTFALL 266 t / TRANSIT 50.0%',
+      'CELL DRIVE / 00001.0 HRS / ABOARD 1,234 T / REQUIRED 1,500 T / SHORTFALL 266 T / TRANSIT 50.0%',
     );
   });
   it('draws heading, totals, shortfall and calibration', () => {
@@ -67,9 +67,9 @@ describe('drawTelegraph', () => {
     expect(texts).toEqual(
       expect.arrayContaining([
         'CELL DRIVE',
-        '1,234 t',
-        '1,500 t',
-        'SHORTFALL 266 t',
+        '1,234 T',
+        '1,500 T',
+        'SHORTFALL 266 T',
         '50.0%',
         '0',
         '25',

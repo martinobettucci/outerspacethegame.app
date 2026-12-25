@@ -1,7 +1,9 @@
+/** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3 | docs/BROADCAST.md §1–§7 | docs/SCHEMA.md §074 | docs/DAT.md §14.5 | docs/DESIGN_SYSTEM_APP.md §14.15/§14.21 | docs/MANUAL_PLAN.md §5/§10.1 | docs/OVERHAUL.md §O6.9 */
 import { RESOURCES, type Bulletin, type People } from '@atg/shared';
 import { peopleNames, roleNames, resourceName, type Language } from '../i18n/terms';
+import { formatWatch } from '../i18n/displayUnits';
 import { television } from './television';
 import { readNews } from './readNews';
 import { captionAt, captions } from './captions';
@@ -59,7 +61,7 @@ function frenchBulletin(e: Bulletin) {
       const quantity = e.price.amount.toLocaleString('fr-FR', { maximumFractionDigits: 12 });
       return item(
         title,
-        `${e.controller} a ${verb} le péage ${link}. La taxe de base se règle en ${resourceName('fr', e.price.resource).toLocaleLowerCase('fr-FR')} et s’élève à ${quantity} t par passage.`,
+        `${e.controller} a ${verb} le péage ${link}. La taxe de base se règle en ${resourceName('fr', e.price.resource).toLocaleLowerCase('fr-FR')} et s’élève à ${quantity} T par passage.`,
       );
     }
   }
@@ -178,3 +180,8 @@ export function prepareCopy(event: Bulletin, measure: (s: string) => number, lan
   };
 }
 export type Edition = ReturnType<typeof prepareCopy>;
+
+/** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45 — the short stamp of a bulletin, then the full one. `at` is an epoch in milliseconds. */
+export function airTime(lang: Language, at: number): [string, string] {
+  return [formatWatch(lang, at, false, false), formatWatch(lang, at, true)];
+}

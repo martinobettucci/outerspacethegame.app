@@ -84,11 +84,11 @@ describe('formatting', () => {
   it('keeps exact decimals and localises them', () => {
     expect(plain(formatHours(12.5, 'en'))).toBe('12.5 game hours');
     expect(plain(formatHours(1234.125, 'fr'))).toBe('1 234,125 heures de jeu');
-    expect(plain(formatTons(0.005, 'en'))).toBe('0.005 t');
+    expect(plain(formatTons(0.005, 'en'))).toBe('0.005 T');
   });
 
   it('drops binary floating point noise', () => {
-    expect(plain(formatTons(0.1 + 0.2, 'en'))).toBe('0.3 t');
+    expect(plain(formatTons(0.1 + 0.2, 'en'))).toBe('0.3 T');
   });
 
   it('follows the plural rules of each language', () => {
@@ -218,7 +218,7 @@ describe('DesignPress markup', () => {
     expect(html).toContain('src="/art/mine.webp"');
     expect(html).not.toContain('/art/farm.webp');
     expect(html).toContain('12.5 game hours');
-    expect(html).toContain('3.25 t');
+    expect(html).toContain('3.25 T');
     expect(html).toContain('A single copy teaches the design where eligible.');
     expect(html).toContain('Placing the building costs extra.');
   });
@@ -270,7 +270,7 @@ describe('ReviewPanel markup', () => {
     const html = renderReview(designs);
     expect(html).toContain('1 plan: Mine');
     expect(html).toContain('12.5 game hours');
-    expect(html).toContain('Steel 3.25 t, Glass 1 t');
+    expect(html).toContain('Steel 3.25 T, Glass 1 T');
     expect(html).toMatch(/<button[^>]*aria-disabled="false"[^>]*>Print one plan/);
     expect(html).toMatch(/<button[^>]*aria-disabled="false"[^>]*>Cancel/);
   });

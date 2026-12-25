@@ -71,11 +71,11 @@ describe('search', () => {
   });
 
   it.each([
-    [1240, 840, ['1240', 'pc', '840', 't']],
-    [9000, 38_240, ['5000', 'pc', '38.2', 'kt']],
-    [-5, 999_960, ['0', 'pc', '1.0', 'Mt']],
-    [NaN, 1e15, ['---', 'pc', '999+', 'Gt']],
-  ])('formats %d pc and %d t', (distance, tonnes, expected) => {
+    [1240, 840, ['1240', 'pc', '840', 'T']],
+    [9000, 38_240, ['5000', 'pc', '38.2', 'kT']],
+    [-5, 999_960, ['0', 'pc', '1.0', 'MT']],
+    [NaN, 1e15, ['---', 'pc', '999+', 'GT']],
+  ])('formats %d pc and %d T', (distance, tonnes, expected) => {
     expect(texts(render(0, distance, tonnes))).toEqual(expected);
   });
 

@@ -120,8 +120,8 @@ describe('AgreementReceipt structure', () => {
 });
 
 describe('exchange direction', () => {
-  const ice = `12.5${NBSP}t Ice`;
-  const iron = `8${NBSP}t Iron`;
+  const ice = `12.5${NBSP}T Ice`;
+  const iron = `8${NBSP}T Iron`;
   const fee = 'before any fee';
 
   it('gives the call writer the base to hand over', () => {
@@ -150,32 +150,32 @@ describe('exchange direction', () => {
 describe('quantities', () => {
   it('adds the bond to the goods set aside', () => {
     const html = render();
-    expect(row(html, 'Goods')).toBe(`Goods 12.5${NBSP}t`);
-    expect(row(html, 'Bond')).toBe(`Bond +${NBSP}1.25${NBSP}t`);
-    expect(row(html, 'Total set aside')).toBe(`Total set aside 13.75${NBSP}t`);
+    expect(row(html, 'Goods')).toBe(`Goods 12.5${NBSP}T`);
+    expect(row(html, 'Bond')).toBe(`Bond +${NBSP}1.25${NBSP}T`);
+    expect(row(html, 'Total set aside')).toBe(`Total set aside 13.75${NBSP}T`);
   });
 
   it('subtracts the fee from the gain', () => {
     const html = render();
-    expect(row(html, 'Before fee')).toBe(`Before fee 0.75${NBSP}t`);
-    expect(row(html, 'Fee')).toBe(`Fee ${MINUS}${NBSP}0.015${NBSP}t`);
-    expect(row(html, 'Net for me')).toBe(`Net for me 0.735${NBSP}t`);
+    expect(row(html, 'Before fee')).toBe(`Before fee 0.75${NBSP}T`);
+    expect(row(html, 'Fee')).toBe(`Fee ${MINUS}${NBSP}0.015${NBSP}T`);
+    expect(row(html, 'Net for me')).toBe(`Net for me 0.735${NBSP}T`);
     expect(plain(html)).toContain('Only if a player buys the agreement.');
   });
 
   it('prints zero, the smallest unit and grouped thousands', () => {
     const premium = (mT: number) => row(render({ premium: { resource: 'Helium', mT } }), 'Premium I ask');
-    expect(premium(0)).toBe(`Premium I ask 0${NBSP}t Helium`);
-    expect(premium(1)).toBe(`Premium I ask 0.001${NBSP}t Helium`);
-    expect(premium(1_000)).toBe(`Premium I ask 1${NBSP}t Helium`);
-    expect(premium(1_234_567_890)).toBe(`Premium I ask 1,234,567.89${NBSP}t Helium`);
+    expect(premium(0)).toBe(`Premium I ask 0${NBSP}T Helium`);
+    expect(premium(1)).toBe(`Premium I ask 0.001${NBSP}T Helium`);
+    expect(premium(1_000)).toBe(`Premium I ask 1${NBSP}T Helium`);
+    expect(premium(1_234_567_890)).toBe(`Premium I ask 1,234,567.89${NBSP}T Helium`);
   });
 
   it('stays exact beyond the safe integer range', () => {
     const max = Number.MAX_SAFE_INTEGER;
     const html = render({ lock: { resource: 'Ice', principalMt: max, bondMt: max } });
-    expect(row(html, 'Goods')).toBe(`Goods 9,007,199,254,740.991${NBSP}t`);
-    expect(row(html, 'Total set aside')).toBe(`Total set aside 18,014,398,509,481.982${NBSP}t`);
+    expect(row(html, 'Goods')).toBe(`Goods 9,007,199,254,740.991${NBSP}T`);
+    expect(row(html, 'Total set aside')).toBe(`Total set aside 18,014,398,509,481.982${NBSP}T`);
     expect(html).toContain('agreement-receipt__amount--long');
   });
 
@@ -231,7 +231,7 @@ describe('loss warning', () => {
   it('names the bond when there is one', () => {
     for (const action of ['write', 'exercise'] as const) {
       expect(warning(render({ action }))).toContain(
-        `I could lose all or part of the bond: 1.25${NBSP}t ( Ice )`,
+        `I could lose all or part of the bond: 1.25${NBSP}T ( Ice )`,
       );
     }
   });
@@ -243,31 +243,31 @@ describe('loss warning', () => {
 
   it('names the goods handed over when there is no bond', () => {
     const lock = { resource: 'Ice', principalMt: 12_500, bondMt: 0 };
-    expect(warning(render({ lock }))).toContain(`I give up 12.5${NBSP}t ( Ice )`);
+    expect(warning(render({ lock }))).toContain(`I give up 12.5${NBSP}T ( Ice )`);
     expect(plain(render({ lock }))).not.toContain('The bond is extra material');
     expect(warning(render({ action: 'exercise', lock: null }))).toContain(
-      `I no longer have 8${NBSP}t ( Iron )`,
+      `I no longer have 8${NBSP}T ( Iron )`,
     );
   });
 
   it('names the premium for a buyer', () => {
     for (const resale of [true, false]) {
       expect(warning(render({ action: 'buy', resale }))).toContain(
-        `I lose what I paid: 0.75${NBSP}t ( Helium )`,
+        `I lose what I paid: 0.75${NBSP}T ( Helium )`,
       );
     }
   });
 
   it('names the right given up by a reseller', () => {
     expect(warning(render({ action: 'resell' }))).toContain(
-      `I lose the right to get 12.5${NBSP}t ( Ice )`,
+      `I lose the right to get 12.5${NBSP}T ( Ice )`,
     );
   });
 
   it('separates a withdrawn offer from a withdrawn resale', () => {
-    expect(warning(render({ action: 'cancel' }))).toContain(`could have earned: 0.75${NBSP}t ( Helium )`);
+    expect(warning(render({ action: 'cancel' }))).toContain(`could have earned: 0.75${NBSP}T ( Helium )`);
     expect(warning(render({ action: 'cancel', resale: true }))).toContain(
-      `I lose the right to get 12.5${NBSP}t ( Ice )`,
+      `I lose the right to get 12.5${NBSP}T ( Ice )`,
     );
   });
 });
@@ -284,7 +284,7 @@ describe('steps and places', () => {
   it('describes a withdrawal as a release', () => {
     const html = render({ action: 'cancel' });
     expect(plain(html)).toContain('What is released');
-    expect(row(html, 'Total released')).toBe(`Total released 13.75${NBSP}t`);
+    expect(row(html, 'Total released')).toBe(`Total released 13.75${NBSP}T`);
     expect(plain(html)).not.toContain('What I set aside');
   });
 
@@ -324,8 +324,8 @@ describe('French', () => {
     const text = plain(html);
     expect(html).toContain('lang="fr"');
     expect(text).toContain('Émettre un accord de fourniture');
-    expect(row(html, 'Marchandise')).toBe(`Marchandise 1${NNBSP}234,567${NBSP}t`);
-    expect(row(html, 'Net pour moi')).toBe(`Net pour moi 0,735${NBSP}t`);
+    expect(row(html, 'Marchandise')).toBe(`Marchandise 1${NNBSP}234,567${NBSP}T`);
+    expect(row(html, 'Net pour moi')).toBe(`Net pour moi 0,735${NBSP}T`);
     expect(row(html, 'Expiration de l’accord')).toContain(`24 déc. 2026 à 10:05${NBSP}UTC`);
     expect(row(html, 'Limite de transport')).toContain(`27 déc. 2026 à 18:30${NBSP}UTC`);
     expect(row(html, 'Sur place')).toContain('Quai 7');

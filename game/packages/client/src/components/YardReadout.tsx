@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.4 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
 import { useLanguage as usePanelLanguage } from '../i18n/session';
@@ -15,6 +16,7 @@ import {
 import { hullPortrait } from '../scenes/three/VesselStage';
 import type { PlanetDetail } from '../api';
 import { cargoMass } from './freight';
+import { leftBehind } from './residents';
 
 export type LaunchWorld = Pick<PlanetDetail, 'population' | 'carrierMigration' | 'stock' | 'name'>;
 
@@ -29,7 +31,7 @@ export function launchEstimate(world: LaunchWorld) {
       ['Food', FOOD_RESOURCES.reduce((mass, key) => mass + available(key), 0), targets.food_1!],
     ] as const
   ).map(([name, value, cap]) => ({ name, tons: Math.min(value, cap), cap, short: value < cap }));
-  return { migration, remaining: Math.floor(world.population - migration.total), stores };
+  return { migration, remaining: leftBehind(world.population, migration.total), stores };
 }
 
 export function YardReadout({

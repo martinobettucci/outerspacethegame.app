@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.55, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §2–4/§9 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §5 */
@@ -20,7 +21,8 @@ import { Delayed, Empty, Heading, Picker, Switch, Waiting } from './Pieces.js';
 import { Report } from './Report.js';
 
 function Grant({ grant }: { grant: ChartGrant }) {
-  const legends = diplomacyLabels[usePanelLanguage()];
+  const lang = usePanelLanguage();
+  const legends = diplomacyLabels[lang];
   const { setView } = useAppState();
   const { issue, busy } = useCouncil();
   const verb = grant.outgoing ? legends.revokeGrant : legends.endGrant;
@@ -61,7 +63,8 @@ const methods = [
 ] as const;
 
 function Share({ data, onSent }: { data: ChartDesk; onSent: (id: string) => void }) {
-  const legends = diplomacyLabels[usePanelLanguage()];
+  const lang = usePanelLanguage();
+  const legends = diplomacyLabels[lang];
   const { channels, bodyId, peerId, issue, busy, navigate, allowance } = useCouncil();
   const [picked, setPicked] = useState(peerId ?? '');
   const [world, setWorld] = useState(bodyId ?? '');
@@ -181,7 +184,8 @@ function Share({ data, onSent }: { data: ChartDesk; onSent: (id: string) => void
 }
 
 export function Charts() {
-  const legends = diplomacyLabels[usePanelLanguage()];
+  const lang = usePanelLanguage();
+  const legends = diplomacyLabels[lang];
   const { allowance } = useCouncil();
   const [history,setHistory]=useState<string[]>([]);
   const before=history.at(-1);
@@ -232,7 +236,7 @@ export function Charts() {
                 <span data-state={r.offered ? 'invited' : undefined}>
                   {r.offered ? legends.offer : legends.copy} {r.outgoing ? legends.to : legends.fromInline} {r.otherName}
                 </span>
-                <time dateTime={r.createdAt}>{date(r.createdAt)}</time>
+                <time dateTime={r.createdAt}>{date(r.createdAt, lang)}</time>
               </span>
             </button>
           ))}

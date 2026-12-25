@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
+/** @spec docs/BACKLOG.md#O1-50 | docs/MANUAL_PLAN.md §§4–6 | docs/DESIGN_SYSTEM_APP.md §§5, 14.81 */
 /** @spec docs/BACKLOG.md#O1-38 | docs/BACKLOG.md#O1-46 | docs/ASSET_PIPELINE.md §10.12 | docs/DESIGN_SYSTEM_APP.md §§5.1, 14.9, 14.80 | docs/MANUAL_PLAN.md §10.60 | docs/DAT.md §14.60 */
 /** @spec docs/BACKLOG.md#O2-31 | docs/GEAR_CATALOG.md §4.1 | docs/BALANCE_LOG.md Round 26 | docs/DESIGN_SYSTEM_APP.md §5.1/14.6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-42 | docs/OVERHAUL.md §O1.42 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/DESIGN_SYSTEM_APP.md §14.65 | docs/DAT.md §14.43 | docs/MANUAL_PLAN.md §10.43 */
@@ -55,6 +56,7 @@ import { EfficiencyCurve } from '../components/EfficiencyCurve.tsx';
 import type { CodexSectionId } from './route';
 export type { CodexSectionId } from './route';
 export { defaultSectionFor } from './route';
+import { formatPeople } from '../i18n/displayUnits';
 import { useBook } from './language';
 import { CODEX_FACTS } from './facts.ts';
 /** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §8.8/10.4 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/MANUAL_PLAN.md §5 */
@@ -219,7 +221,7 @@ function EfficiencyBody() {
 }
 
 function OrbitalManual({ yard }: { yard: boolean }) {
-  const { count, extra } = useBook();
+  const { count, extra, lang } = useBook();
   const h = HABITAT;
   const limit = populationLimit(h.size, h.grade, true);
   return (
@@ -243,7 +245,7 @@ function OrbitalManual({ yard }: { yard: boolean }) {
               />
               <Fact label={extra.cores} value={count(h.price.cores)} />
               <Fact label={extra.time} value={count(h.buildingDays)} />
-              <Fact label={extra.travelers} value={count(h.population) + ' / ' + count(h.leaveAtHome)} />
+              <Fact label={extra.travelers} value={formatPeople(lang, h.population) + ' / ' + count(h.leaveAtHome)} />
               <Fact label={extra.supplies} value={[h.food, h.water, h.cells].map(count).join(' / ')} />
               <Fact label={extra.placement} value={h.clearancePc + '–' + h.placementPc} />
             </>

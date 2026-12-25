@@ -117,7 +117,7 @@ const SYMBOLS = wordSet(
 
 /** Case-sensitive symbols recognised only right after a number, as in "5 Go". */
 const QUANTITY_SYMBOLS = wordSet(
-  'AU UA ly al pc Pa mol rad kt Mt Gt MN kB MB GB TB ko Mo Go To pts pt cr Cr CR bn Bn Md Mrd mph fps',
+  'AU UA ly al pc Pa mol rad kt Mt Gt kT MT GT MN kB MB GB TB ko Mo Go To pts pt cr Cr CR bn Bn Md Mrd mph fps',
 );
 
 /** Units of time in either language, recognised only right after a number. */

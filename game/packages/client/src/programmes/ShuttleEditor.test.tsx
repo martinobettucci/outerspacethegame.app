@@ -104,11 +104,11 @@ describe('numbers', () => {
   });
 
   it('formats for each language without overstating', () => {
-    expect(formatTons(1234.5, 'en').replace(/\s/g, ' ')).toBe('1,234.5 t');
-    expect(formatTons(1234.5, 'fr').replace(/\s/g, ' ')).toBe('1 234,5 t');
-    expect(formatTons(1.9999, 'en').replace(/\s/g, ' ')).toBe('1.999 t');
-    expect(formatTons(1.005, 'en').replace(/\s/g, ' ')).toBe('1.005 t');
-    expect(formatTons(Number.NaN, 'en').replace(/\s/g, ' ')).toBe('0 t');
+    expect(formatTons(1234.5, 'en').replace(/\s/g, ' ')).toBe('1,234.5 T');
+    expect(formatTons(1234.5, 'fr').replace(/\s/g, ' ')).toBe('1 234,5 T');
+    expect(formatTons(1.9999, 'en').replace(/\s/g, ' ')).toBe('1.999 T');
+    expect(formatTons(1.005, 'en').replace(/\s/g, ' ')).toBe('1.005 T');
+    expect(formatTons(Number.NaN, 'en').replace(/\s/g, ' ')).toBe('0 T');
     expect(formatDistance(4.25, 'fr')).toBe('4,25');
     expect(formatDistance(Number.NaN, 'en')).toBe('—');
   });
@@ -313,7 +313,7 @@ describe('ShuttleEditor markup', () => {
     const text = textOf(markup);
     expect(markup).toContain('lang="fr"');
     expect(markup).toContain('aria-label="Fermer"');
-    for (const words of ['Ordre de navette', 'Ramener du fret', 'Soute libre : 20 t', 'Relire']) {
+    for (const words of ['Ordre de navette', 'Ramener du fret', 'Soute libre : 20 T', 'Relire']) {
       expect(text).toContain(words);
     }
     expect(text).not.toContain('Shuttle order');
@@ -346,8 +346,8 @@ describe('ReviewSheet markup', () => {
       'Terra to Vesta',
       'Distance 4.25',
       'Every 10 days',
-      '5.5 t · Iron',
-      'Reserve on Terra 40 t',
+      '5.5 T · Iron',
+      'Reserve on Terra 40 T',
       'Return Empty',
       'Nothing is sent until you sign.',
     ]) {
@@ -360,8 +360,8 @@ describe('ReviewSheet markup', () => {
     const text = textOf(render({ language: 'fr', order: { ...ORDER, period: 1, back } }));
     expect(text).toContain('Terra vers Vesta');
     expect(text).toContain('Chaque jour');
-    expect(text).toContain('2 t · Ice');
-    expect(text).toContain('Réserve sur Vesta 1,125 t');
+    expect(text).toContain('2 T · Ice');
+    expect(text).toContain('Réserve sur Vesta 1,125 T');
   });
 
   it('gives the caller the reviewed order to forecast', () => {
@@ -373,7 +373,7 @@ describe('ReviewSheet markup', () => {
 
   it('cautions about a stock shortfall', () => {
     const text = textOf(render({ order: { ...ORDER, floor: 98 } }));
-    expect(text).toContain('Stock is 100 t: 2 t above the reserve, for a load of 5.5 t.');
+    expect(text).toContain('Stock is 100 T: 2 T above the reserve, for a load of 5.5 T.');
   });
 
   it('marks signing as unavailable while locked', () => {

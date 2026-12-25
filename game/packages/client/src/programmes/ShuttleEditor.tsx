@@ -61,7 +61,7 @@ function thousandths(value: number): number {
 
 export function formatTons(value: number, language: Language): string {
   const amount = new Intl.NumberFormat(LOCALES[language], { maximumFractionDigits: 3 });
-  return `${amount.format(thousandths(value) / 1000)}\u00a0t`;
+  return `${amount.format(thousandths(value) / 1000)}\u00a0T`;
 }
 
 export function formatDistance(value: number, language: Language): string {
@@ -391,8 +391,8 @@ const WORDS: Record<Language, Words> = {
     outbound: 'Outbound',
     inbound: 'Return',
     good: 'Good',
-    load: 'Load, t',
-    reserve: 'Reserve, t',
+    load: 'Load, T',
+    reserve: 'Reserve, T',
     stock: (amount) => `In stock: ${amount}`,
     room: (amount) => `Free hold: ${amount}`,
     reserveHint: (world) => `Stock kept on ${world}.`,
@@ -421,7 +421,7 @@ const WORDS: Record<Language, Words> = {
       pickGood: () => 'Choose a good.',
       unknownGood: () => 'This good is no longer listed.',
       amount: () => 'Enter tons, such as 12.5 (3 decimals at most).',
-      zero: () => 'Load more than 0 t.',
+      zero: () => 'Load more than 0 T.',
       holdFull: () => 'The hold has no free space.',
       overHold: (room) => `The hold has only ${room} free.`,
       reserve: () => 'Enter 0 or more tons (3 decimals at most).',
@@ -458,8 +458,8 @@ const WORDS: Record<Language, Words> = {
     outbound: 'Aller',
     inbound: 'Retour',
     good: 'Fret',
-    load: 'Charge, t',
-    reserve: 'Réserve, t',
+    load: 'Charge, T',
+    reserve: 'Réserve, T',
     stock: (amount) => `En stock : ${amount}`,
     room: (amount) => `Soute libre : ${amount}`,
     reserveHint: (world) => `Stock gardé sur ${world}.`,
@@ -488,7 +488,7 @@ const WORDS: Record<Language, Words> = {
       pickGood: () => 'Choisissez un fret.',
       unknownGood: () => 'Ce fret n’est plus répertorié.',
       amount: () => 'Entrez des tonnes, par exemple 12,5 (3 décimales au plus).',
-      zero: () => 'Chargez plus de 0 t.',
+      zero: () => 'Chargez plus de 0 T.',
       holdFull: () => 'La soute n’a plus de place libre.',
       overHold: (room) => `La soute n’a que ${room} de libre.`,
       reserve: () => 'Entrez 0 tonne ou plus (3 décimales au plus).',

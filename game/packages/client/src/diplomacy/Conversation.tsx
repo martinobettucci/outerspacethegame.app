@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.55, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §1–§6 | docs/DESIGN_GUIDE.md §4/§6/§15 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6 | docs/MANUAL_PLAN.md §5. */
@@ -22,7 +23,8 @@ interface Props {
 /** One transcript at a time. Never reuse the previous room's messages
  * while loading. Drafts are keyed by destination and disappear on exit. */
 export function Conversation({ id, type, title, subtitle, controls }: Props) {
-  const legends = diplomacyLabels[usePanelLanguage()];
+  const lang = usePanelLanguage();
+  const legends = diplomacyLabels[lang];
   const t = useText();
   const { issue, run, busy, drafts } = useCouncil();
   const path = type === 'channel' ? `/channels/${id}/messages` : `/diplomacy/history/${id}`;
@@ -111,7 +113,7 @@ export function Conversation({ id, type, title, subtitle, controls }: Props) {
                 className={`message-bubble ${m.mine ? 'message-bubble--mine' : 'message-bubble--theirs'}`}>
                 <header className="dip-bubble-head">
                   <strong>{m.mine ? legends.you : m.authorName}</strong>
-                  <time dateTime={m.createdAt}>{date(m.createdAt)}</time>
+                  <time dateTime={m.createdAt}>{date(m.createdAt, lang)}</time>
                 </header>
                 <span dir="auto">{m.body}</span>
               </article>

@@ -41,13 +41,13 @@ describe('chart notices', () => {
     const plain = (lang: 'en' | 'fr', notice: ChartNotice) => readChart(lang, notice).replace(/[\u00a0\u202f]/g, ' ');
     expect(plain('fr', tellChart('winchStowed', 1.5))).toBe('Treuil rentré · 1 500 kg conservés');
     expect(plain('en', tellChart('winchStowed', 1.5))).toBe('Winch stowed · 1,500 kg retained');
-    expect(plain('en', tellChart('underway', at, 12.5))).toContain('3/4/2026');
-    expect(plain('fr', tellChart('underway', at, 12.5))).toMatch(/04\/03\/2026.*12,5/);
+    expect(plain('en', tellChart('underway', at, 12.5))).toMatch(/ETA Mar 4, 2026, 15:06:00 UTC/);
+    expect(plain('fr', tellChart('underway', at, 12.5))).toMatch(/4 mars 2026, 15:06:00 UTC.*12,5/);
   });
   it('names resources and units of measure in French', () => {
     const fr = (notice: ChartNotice) => readChart('fr', notice).replace(/[\u00a0\u202f]/g, ' ');
     expect(fr(tellChart('cargoMoved', 'load', 2.5, 'ore'))).toBe('Chargé · 2,5 T · Minerai');
-    expect(fr(tellChart('traded', { gotT: 2.5, gotResource: 'heavy_water' }))).toMatch(/\+2,5 t Eau lourde$/);
+    expect(fr(tellChart('traded', { gotT: 2.5, gotResource: 'heavy_water' }))).toMatch(/\+2,5 T Eau lourde$/);
     expect(fr(tellChart('pooled', { ...receipt, spotAfter: 1.234 }))).toMatch(/Minerai · cours au comptant 1,234$/);
     expect(fr(tellChart('routed', { ...receipt, midResource: 'steel_h', legs: 2 }))).toContain('via Acier lourd,');
     expect(fr(tellChart('scooped', 3.5))).toContain('(3,50 PV)');

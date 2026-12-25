@@ -1,4 +1,6 @@
+/** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.55, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
+import { formatWatch } from '../i18n/displayUnits';
 import { ReleaseDestination, settleDestination, type DestinationInput } from './ReleaseDestination';
 import { useState, useEffect, useId, useLayoutEffect, useReducer, useRef } from 'react';
 import type { FocusEvent, ReactNode, Ref } from 'react';
@@ -360,19 +362,7 @@ const RULES: Record<Phase, { drawer: Exclude<Drawer, 'all'>; action: Action | nu
   cancelled: { drawer: 'archive', action: null },
 };
 
-const CLOCK: Intl.DateTimeFormatOptions = {
-  day: 'numeric',
-  month: 'short',
-  year: 'numeric',
-  hour: '2-digit',
-  minute: '2-digit',
-  timeZoneName: 'short',
-};
 const useBridgeLayout = typeof window === 'undefined' ? useEffect : useLayoutEffect;
-const CLOCKS: Record<Lang, Intl.DateTimeFormat> = {
-  en: new Intl.DateTimeFormat('en-GB', CLOCK),
-  fr: new Intl.DateTimeFormat('fr-FR', CLOCK),
-};
 
 /** True for a value Date can represent; rejects undefined, NaN and infinities. */
 export const isTime = (value: number | undefined): value is number =>
@@ -577,7 +567,7 @@ const Lamp = ({ phase }: { phase: Phase | 'sim' }) => (
 
 function Stamp({ at, lang }: { at: number | undefined; lang: Lang }) {
   if (!isTime(at)) return <span className="ccx-void">{COPY[lang].unrecorded}</span>;
-  return <time dateTime={new Date(at).toISOString()}>{CLOCKS[lang].format(at)}</time>;
+  return <time dateTime={new Date(at).toISOString()}>{formatWatch(lang, at, false)}</time>;
 }
 
 function Field({ name, wide = false, children }: { name: string; wide?: boolean; children: ReactNode }) {

@@ -125,7 +125,7 @@ describe('FirstManifest', () => {
     expect(html).toContain('aria-label="First workshop"');
     expect(html).toMatch(/<option[^>]*selected[^>]*>Workshop forge<\/option>/);
     expect(html).toContain('<td>250.25</td><td>1,200</td><td>300.5</td>');
-    expect(html).toContain('>1,250.25\u00a0t</td>');
+    expect(html).toContain('>1,250.25\u00a0T</td>');
     expect(html).toContain('Unload supplies for the first workshop');
     expect(html).not.toContain('WATER');
   });
@@ -143,7 +143,7 @@ describe('FirstManifest', () => {
     for (const label of ['Premier atelier', 'ADN technologique', 'Flotte', 'En stock', 'Manquant']) {
       expect(html).toContain(label);
     }
-    expect(html).toContain('1\u202f234,5\u00a0t');
+    expect(html).toContain('1\u202f234,5\u00a0T');
   });
 
   it('does not claim a shortage once everything is in stock', () => {
