@@ -236,7 +236,7 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O6-29"></a>
 - [x] O6.29 · Server messages in the language of the interface. English by default. O1.40–41 add French by explicit choice and keep the reason for correction. DESIGN_SYSTEM_APP §§14.54–55.
 <a id="O6-30"></a>
-- [~] O6.30 · Exact famine clocks. Start at stock-out, no early extinction, relief at once, no false *Stable*. DESIGN_GUIDE §3.2-v2 i, GAME_BOOK §10, MANUAL_PLAN §10.4. Database proof at ×1 and ×3600. The played rescue is missing.
+- [x] O6.30 · Exact famine clocks. Start at stock-out, no early extinction, relief at once, no false *Stable*. DESIGN_GUIDE §3.2-v2 i, GAME_BOOK §10, MANUAL_PLAN §10.4. Database proof at ×1 and ×3600.
 
 <a id="O6-25"></a>
 - [x] O6.25 · Reliable simulation, signal handling, limited operator diagnostics, command correlation and spatial indices. OVERHAUL §O6.25, DAT §14.28.
@@ -350,7 +350,7 @@ and W/R rows remain the inventory for individual mechanics.
 - [x] O6.38 · Five return journeys from a fresh career. OVERHAUL §§O6.32 and O6.38, FIRST_HOUR §§1–2, FLIGHT §§1, 5, 8, 10, 12, 15, COMBAT §§1–7, BROADCAST §7 and BOURSE §§1, 9.
 
 <a id="O6-39"></a>
-- [~] O6.39 · Preserve proportional staffing in a shrinking colony and the ability to bring water back. O6.30, O6.32, DESIGN_GUIDE §3.2-v2 g/i/j, GAME_BOOK §10, DAT §14.62, SCHEMA §096, DESIGN_SYSTEM_APP §14.82 and MANUAL_PLAN §10.63.
+- [x] O6.39 · Preserve proportional staffing in a shrinking colony and the ability to bring water back. O6.30, O6.32, DESIGN_GUIDE §3.2-v2 g/i/j, GAME_BOOK §10, DAT §14.62, SCHEMA §096, DESIGN_SYSTEM_APP §14.82 and MANUAL_PLAN §10.63.
 
 ## P0 — Préproduction
 

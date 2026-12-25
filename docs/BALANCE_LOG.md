@@ -1685,3 +1685,25 @@ Measured by `src/balance/duelRound.test.ts` in the shared package. This is a fix
 - A single installed cassette saves the lone unsupported S against its unmodified twin. Against an M or L twin the repair does not buy a survivor. The cassette costs one accessory slot plus fabrication and installation, cannot be reused, and the engineer trades half a salvo for up to twelve points of hull. This does not imply a standing repair plan is optimal.
 - The M salvo router delivers 24 piercing damage against 30, 25.5 or 21 conventional damage at armor I, II or III respectively. Piercing only passes conventional damage at III. Fan fire delivers 6 per unarmored target from the same battery. One to five legal targets take 6 to 30 total. Six and eleven contacts still take 30 across five targets. A single legal interposing hull does not receive the returning four shares.
 - The actual two-captain flight at Velix also gave 3.6 HP of damage on the first unassisted S evasion shot and 7.2 HP on the regular shot in the separate garrison journey. The cargo had a legal escape window. These runs do not establish balance for grouped arrivals or ground batteries.
+
+### Round 30 · How many people actually leave their post? [TUNE]
+
+O6.30 and O6.39. On a drop from 200 to 199 adults with shifts of 35, 7, 7, 3 and 1, rounding down per building left 48 workers. The new total is 52. With 198 adults remaining on the next count the total stays at 52. At 100 adults it is 26. The retained fraction belongs to the colony. It cannot staff an extra post on its own. No jobs are filled on population growth.
+
+Replayed development careers on each side of the change (08c1a30 and the O6.39 implementation). Run prepareCareer with opening indices 0, 1, 3 and the control, reserve, paired and steady policies. For each of these twelve pairs use opening at normal time, opening at accelerated time (3,600) and returning at the same accelerated time, in separate databases. These 72 histories include three starts per policy, not 72 independent layouts.
+
+| Mean per opening at normal time | Before | With shared rounding |
+| --- | ---: | ---: |
+| Residents on day 7 | 327.826 | 327.826 |
+| Staff on day 7 | 183 | 187.25 |
+| Residents on day 15 | 339.707 | 339.707 |
+| Staff on day 15 | 179 | 182.25 |
+| Staff on day 30 | 188.5 | 188.5 |
+| Ore on day 30 (t) | 157.90 | 157.59 |
+| Light steel on day 30 (t) | 132.96 | 133.22 |
+| Colony hardware (days) | 49.77 | 49.81 |
+| Second planet (days) | 55.51 | 55.55 |
+
+At both revisions all twelve fresh accelerated accounts reached the 45 real day recruitment restriction. All twelve returning accounts at that speed matched the corresponding normal-time staff totals on days 7, 15 and 30 and settled within 0.00004 game day of the corresponding normal run. The new range at normal time was 52.52 to 61.87 days. Control averaged 52.95, reserve 54.11, paired 58.70 and steady 56.45. **All four still miss the 30 to 45 day design target.** The extra early staff prevent disproportionate losses in small shifts. The effect on settlement time is mixed and tiny on average. Look at capital, equipment and departure timing separately before changing costs.
+
+For the incident itself, two new accounts in empty development worlds played soloWorld at 1,152 × 720 and 1,440 × 900. On each, turn the water service off, wait for the physical reserve to run out and the emergency countdown to start, restore service, sign out, sign in and pass the original deadline. Counts on the displayed age bands went from 64 / 191 / 95 to 38 / 185 / 95. Water and food were both recovering. The game used its ordinary service commands. These two visits exercise the same opening on different screens.

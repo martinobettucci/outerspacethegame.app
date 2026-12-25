@@ -1,5 +1,7 @@
+/** @spec docs/BACKLOG.md#O6-39 | docs/BACKLOG.md#O6-30 | docs/DESIGN_GUIDE.md §3.2-v2 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.62 | docs/SCHEMA.md §096 | docs/DESIGN_SYSTEM_APP.md §14.82 | docs/MANUAL_PLAN.md §10.63 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O2 | docs/DESIGN_SYSTEM_APP.md §14.8 | docs/DESIGN_GUIDE.md §3.2-v2/§3.4 | docs/GAME_BOOK.md §9/§10 | docs/MANUAL_PLAN.md §4 */
+import { useId } from 'react';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { colonyLabels } from '../i18n/colonyLabels';
 import { EFFICIENCY_MU } from '@atg/shared';
@@ -32,7 +34,9 @@ export function ServiceShift({
   commit: () => void;
   warning?: string;
 }) {
-  const legends = colonyLabels[usePanelLanguage()];
+  const lang = usePanelLanguage();
+  const noticeId = useId();
+  const legends = colonyLabels[lang];
   const { elsewhere, limit, free } = shiftBudget(current, assigned, adults);
   const balance = adults - elsewhere - value;
   const fit = Math.round(optimal * EFFICIENCY_MU);
@@ -42,7 +46,9 @@ export function ServiceShift({
       <summary>
         <UsersRound size={15} aria-hidden />
         <span>{warning ? legends.shortShift : legends.serviceShift}</span>
-        <b>{current} {legends.crew}</b>
+        <b>
+          {current} {legends.crew}
+        </b>
       </summary>
       <div>
         <p className="service-employment">
@@ -63,25 +69,28 @@ export function ServiceShift({
             max={limit}
             value={value}
             aria-invalid={!possible}
+            aria-describedby={!possible ? noticeId : undefined}
             onChange={(e) => edit(Math.max(0, Number(e.target.value)))}
           />
         </label>
         <Analog
           kind="horizontal"
-          name="Service workers"
+          name={lang === 'fr' ? 'Personnel de service' : 'Service workers'}
           max={Math.max(1, limit)}
           disabled={limit === 0}
           value={Math.min(limit, value)}
           step={1}
           onValue={edit}
-          formatted={value + ' workers'}
+          formatted={value + (lang === 'fr' ? ' personnes' : ' workers')}
         />
         <small>
-          {limit < fit
-            ? legends.releaseStaffElsewhereToReach
-            : legends.theTargetFollowsLocalPopulation}
+          {limit < fit ? legends.releaseStaffElsewhereToReach : legends.theTargetFollowsLocalPopulation}
         </small>
-        {!possible && <small role="alert">{legends.chooseAWholeNumberUp} {limit}.</small>}
+        {!possible && (
+          <small role="alert" id={noticeId} className="shift-limit">
+            {legends.chooseAWholeNumberUp} {limit}.
+          </small>
+        )}
         <footer>
           <button
             className="ls-button"

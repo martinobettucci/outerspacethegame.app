@@ -2,6 +2,8 @@
 
 ## [Non publié]
 
+- **Population et pénurie** — Lorsqu’un adulte quitte la colonie, les équipes se partagent la baisse d’effectif à proportion de leur taille. Les petits ateliers gardent plus souvent leur dernier équipier. Pendant une alerte, le tableau des services conserve votre saisie, explique les dépassements et permet de rétablir l’eau au clavier.
+
 - **Chantiers voisins** — Retrouvez le numéro de chaque dépôt ou ponton dans la liste des travaux. Sélectionnez sa ligne pour rapprocher la caméra. Les voyants laissent les bâtiments visibles et la liste garde chaque échéance, même si deux sites se confondent sous un angle rasant. La confirmation d’une commande suit la langue choisie en cours de jeu.
 
 - **Du stock à la cale** — Examinez les 31 marchandises de votre colonie sur un plateau orientable. Les vignettes, la soute et les fiches montrent le même conditionnement. Chaque case ouvre une vue sans engager de transfert, même à stock nul. Sur la carte, la portée du télescope permet de cadrer son cercle en un geste, y compris sur l’écran de secours.

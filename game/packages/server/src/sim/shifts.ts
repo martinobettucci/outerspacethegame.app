@@ -1,0 +1,38 @@
+/** @spec docs/BACKLOG.md#O6-39 | docs/BACKLOG.md#O6-30 | docs/DESIGN_GUIDE.md §3.2-v2 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.62 | docs/SCHEMA.md §096 | docs/DESIGN_SYSTEM_APP.md §14.82 | docs/MANUAL_PLAN.md §10.63 */
+import type pg from 'pg';
+import { survivingShifts } from './staffing.js';
+
+/** Caller already holds the colony lock through the rate rebase. */
+export async function thinShifts(
+  client: pg.PoolClient,
+  bodyId: string,
+  before: number,
+  after: number,
+): Promise<void> {
+  if (Math.round(after * 1000) >= Math.round(before * 1000)) return;
+  const {
+    rows: [world],
+  } = await client.query<{ workforce_remainder: number }>(
+    'SELECT workforce_remainder FROM bodies WHERE id=$1 FOR UPDATE',
+    [bodyId],
+  );
+  if (!world) throw new Error('Missing world during census');
+  const { rows } = await client.query<{ id: string; workforce: number }>(
+    'SELECT id, workforce FROM buildings WHERE body_id=$1 AND workforce>0 ORDER BY id FOR UPDATE',
+    [bodyId],
+  );
+  const result = survivingShifts(rows, before, after, world.workforce_remainder);
+  if (!result) return;
+  if (result.credit !== world.workforce_remainder) {
+    await client.query('UPDATE bodies SET workforce_remainder=$2 WHERE id=$1', [bodyId, result.credit]);
+  }
+  const old = new Map(rows.map((r) => [r.id, r.workforce]));
+  const changes = result.retained.filter((r) => old.get(r.id) !== r.workforce);
+  if (!changes.length) return;
+  await client.query(
+    `UPDATE buildings b SET workforce=s.kept
+   FROM unnest($2::uuid[],$3::int[]) AS s(id,kept)
+   WHERE b.body_id=$1 AND b.id=s.id AND b.workforce>s.kept`,
+    [bodyId, changes.map((c) => c.id), changes.map((c) => c.workforce)],
+  );
+}

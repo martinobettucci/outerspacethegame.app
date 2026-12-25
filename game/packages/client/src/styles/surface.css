@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-39 | docs/BACKLOG.md#O6-30 | docs/DESIGN_GUIDE.md §3.2-v2 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.62 | docs/SCHEMA.md §096 | docs/DESIGN_SYSTEM_APP.md §14.82 | docs/MANUAL_PLAN.md §10.63 */
 /** @spec docs/BACKLOG.md#O1-47 | docs/DESIGN_SYSTEM_APP.md §§14.51, 14.81 | docs/DAT.md §14.61 | docs/MANUAL_PLAN.md §10.62 */
 /** @spec docs/BACKLOG.md#O4-14 | docs/COMBAT.md §25 | docs/ANIMATION.md §12 | docs/DESIGN_SYSTEM_APP.md §14.74 | docs/MANUAL_PLAN.md §10.53 | docs/DAT.md §14.54 */
 /** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
@@ -603,3 +604,16 @@
 .planet-scene .planet-active-works .ls-operation-timer__label{white-space:normal;overflow-wrap:anywhere;letter-spacing:.06em}
 .planet-scene .planet-active-works .ls-operation-timer__game{color:#ffd590}
 .planet-scene .planet-active-works .ls-operation-timer__value{font-variant-numeric:tabular-nums}
+
+.planet-scene .ls-building-panel .shift-limit{
+ display:block;grid-column:1/-1;color:#ffe3a2;line-height:1.35;font-size:12px;
+ border-left:3px solid #ffc464;padding:5px 8px;background:#45220987;letter-spacing:normal;
+}
+.planet-scene .ls-building-panel .ls-input[aria-invalid=true]{outline:1px solid #ffc464;outline-offset:1px}
+.planet-scene .ls-building-panel :is(.production-tuning,.service-shift) .ls-button:disabled{
+ opacity:1;cursor:not-allowed;color:#b8c5cb;background:var(--well-color,#142029);
+ box-shadow:inset 0 0 6px #000b;border:1px dashed #7b8c96;text-shadow:none;
+}
+@media (forced-colors:active){
+ .planet-scene .ls-building-panel :is(.production-tuning,.service-shift) .ls-button:disabled{color:GrayText;border-color:GrayText}
+}

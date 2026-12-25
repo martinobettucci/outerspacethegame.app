@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O6-39 | docs/BACKLOG.md#O6-30 | docs/DESIGN_GUIDE.md §3.2-v2 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.62 | docs/SCHEMA.md §096 | docs/DESIGN_SYSTEM_APP.md §14.82 | docs/MANUAL_PLAN.md §10.63 */
+import {thinShifts} from './shifts.js';
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
 /** @spec docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
@@ -1025,17 +1027,9 @@ export const popDaily: EventHandler = async (client, event) => {
       nowMs,
     ],
   );
-  // Les morts frappent AUSSI les employés (canon) : le staff de chaque
-  // bâtiment suit la proportion d'actifs disparus dans la journée.
-  const activesBefore = snap.pyramid.actives + 1e-9;
-  const activesFrac = Math.min(1, Math.max(0, pyr.actives / activesBefore));
-  if (activesFrac < 1) {
-    await client.query(
-      `UPDATE buildings SET workforce = floor(workforce * $2::float8)::int
-       WHERE body_id = $1 AND workforce > 0`,
-      [bodyId, activesFrac],
-    );
-  }
+  // Use the saved census, including its millesimal rounding. One loss
+  // is apportioned once even if the colony has many separate worksites.
+  await thinShifts(client,bodyId,snap.pyramid.actives,census.pyramid.actives);
   // La population a changé ⇒ consommation et optimums d'emploi aussi : rebase.
   await recomputePlanetRates(client, bodyId, nowMs);
   // pop_daily suivant (recomputePlanetRates ne le crée que s'il manque —
@@ -1368,7 +1362,7 @@ export const colonyEstablished: EventHandler = async (client, event) => {
     `UPDATE bodies SET owner_id = $2, colonized_at = to_timestamp($3 / 1000.0),
        population = $4, pop_children = $5, pop_seniors = $6, illness = 0,
        unemp_over_days = 0, clock_deadlines = '{}'::jsonb,
-       demo_counters = '{}'::jsonb, pop_as_of = to_timestamp($3 / 1000.0)
+       demo_counters = '{}'::jsonb, workforce_remainder = 0, pop_as_of = to_timestamp($3 / 1000.0)
      WHERE id = $1`,
     [
       bodyId,
@@ -1983,6 +1977,7 @@ export const starSupernova: EventHandler = async (client, event) => {
               account_bound_until = CASE WHEN is_starter THEN account_bound_until ELSE NULL END,
               colonized_at = NULL,
               population = 0,
+              workforce_remainder = 0,
               pop_children = 0,
               pop_seniors = 0,
               illness = 0,

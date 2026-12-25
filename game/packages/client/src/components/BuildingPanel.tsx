@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-39 | docs/BACKLOG.md#O6-30 | docs/DESIGN_GUIDE.md §3.2-v2 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.62 | docs/SCHEMA.md §096 | docs/DESIGN_SYSTEM_APP.md §14.82 | docs/MANUAL_PLAN.md §10.63 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-42 | docs/OVERHAUL.md §O1.42 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/DESIGN_SYSTEM_APP.md §14.65 | docs/DAT.md §14.43 | docs/MANUAL_PLAN.md §10.43 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
@@ -33,7 +34,8 @@ import { Analog } from './Hardware';
  * unchanged; the presentation groups them into readable instrument modules
  * with the unit's efficiency and limiting factor kept in the foreground.
  */
-import { useState,useRef,useEffect } from 'react';
+import {useId,useState,useRef,useEffect} from 'react';
+import {useSavedDraft,shiftCommand} from './useSavedDraft';
 import {
   AlertTriangle,
   Anchor,
@@ -265,8 +267,9 @@ export function BuildingPanel({
       if(before?.isConnected)before.focus({preventScroll:true});
     };
   },[building.id]);
-  const [workforce, setWorkforce] = useState(building.workforce);
-  const [runPct, setRunPct] = useState(building.runPct);
+  const noticeId=useId();
+  const [workforce, setWorkforce] = useSavedDraft(building.workforce);
+  const [runPct, setRunPct] = useSavedDraft(building.runPct);
   const [confirmDemolish, setConfirmDemolish] = useState(false);
   const [warehouseOpen, setWarehouseOpen] = useState(false);
   const slot0raw = building.marketSlots?.[0];
@@ -389,7 +392,7 @@ export function BuildingPanel({
       {building.key==='probe_pad'&&probes&&<section className="colony-grant" aria-label={legends.probeAssembly}>
         <strong>{legends.rollingProbeQuota} <b>{probes.built} / {probes.capacity}</b></strong>
         <p>{legends.availableLevel} {probes.maxLevel} {legends.lastGameDay}</p>
-        {probes.nextAt&&<OperationTimer label="Next opening" completesAt={probes.nextAt} compact/>}
+        {probes.nextAt&&<OperationTimer label={lang==='fr'?'Prochaine disponibilité':'Next opening'} completesAt={probes.nextAt} compact/>}
       </section>}
       {openDefense&&['warehouse','military_district','weapon_foundry'].includes(building.key)&&
         <button className="ls-button" type="button" onClick={openDefense}>{legends.openGarrison}</button>}
@@ -1277,18 +1280,18 @@ export function BuildingPanel({
               className="ls-input"
               type="number"
               min={0}
-              max={crewLimit} aria-invalid={illegalShift}
+              max={crewLimit} aria-invalid={illegalShift} aria-describedby={illegalShift?noticeId:undefined}
               value={workforce}
               onChange={(event) =>
                 setWorkforce(Math.max(0, Number(event.target.value)))
               }
             />
           </label>
+          {illegalShift&&<small id={noticeId} className="shift-limit" role="alert">{legends.chooseUpTo} {crewLimit} {legends.wholeWorkers}</small>}
           <label className="ls-field">
             <span>
               {t.planet.runPct} {runPct}%
             </span>
-            {illegalShift&&<small role="alert">{legends.chooseUpTo} {crewLimit} {legends.wholeWorkers}</small>}
             <Analog kind="horizontal" name={t.planet.runPct} value={runPct}
               step={5} formatted={runPct+'%'} onValue={setRunPct}/>
           </label>
@@ -1296,7 +1299,7 @@ export function BuildingPanel({
             type="button"
             className="ls-button ls-button--block"
             data-preview={workforce !== building.workforce || runPct !== building.runPct}
-            disabled={illegalShift} onClick={() => onApply({ workforce, runPct })}
+            disabled={illegalShift} onClick={() => onApply(shiftCommand(building, {workforce,runPct}))}
           >
             {t.planet.apply}
           </button>
