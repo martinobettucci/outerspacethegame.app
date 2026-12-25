@@ -353,7 +353,7 @@ and W/R rows remain the inventory for individual mechanics.
 - [x] O6.39 · Preserve proportional staffing in a shrinking colony and the ability to bring water back. O6.30, O6.32, DESIGN_GUIDE §3.2-v2 g/i/j, GAME_BOOK §10, DAT §14.62, SCHEMA §096, DESIGN_SYSTEM_APP §14.82 and MANUAL_PLAN §10.63.
 
 <a id="O6-40"></a>
-- [~] O6.40 · Isolate the cost of the second planet with paid development openings. DESIGN_GUIDE §19, DAT §14.63, BALANCE_LOG rounds 12 and 30, O6.39.
+- [x] O6.40 · Isolate the cost of the second planet with paid development openings. DESIGN_GUIDE §19, DAT §14.63, BALANCE_LOG rounds 12 and 30, O6.39.
 
 <a id="O6-41"></a>
 - [x] O6.41 · Keep keyboard and mouse evidence separate from technical browser setup. OVERHAUL §§O6.32 and O6.41, FLIGHT §20, COMBAT §§26–27.

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-40 | docs/DAT.md §14.63 | docs/DESIGN_GUIDE.md §19 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–4 | docs/FLIGHT.md §5/§6 | docs/DESIGN_GUIDE.md §17/§19 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/§O6.2 | docs/DIPLOMACY.md §8 | docs/FLIGHT.md §1/§3/§5 | docs/DESIGN_GUIDE.md §1/§3/§4/§6/§8/§11/§12/§19. */
 /**
@@ -5,6 +6,7 @@
  * career launcher, one fresh database for each speed and sequence index.
  * A refused launch is evidence and is never repaired by a stock grant.
  */
+import { openingIntervals, prioritiseMetal, type OpeningDates } from './openingIntervals.js';
 import type pg from 'pg';
 import {
   BUILDINGS,
@@ -83,21 +85,27 @@ const holds = (s: PlanetDetail, r: string) => s.stock[r]?.amount ?? 0;
 const covers = (s: PlanetDetail, bill: ResourceBundle) =>
   Object.entries(bill).every(([key, n]) => holds(s, key) >= n);
 
-interface Milestones {
+interface Milestones extends OpeningDates {
   contactDays?: number;
   firstTradeDays?: number;
   firstTradePc?: number;
   firstTradeReturnDeficit?: number;
-  colonyLaunchDays?: number;
   replacementShifts?: number;
   firstTradeBlocked?: string;
-  colonyHardwareDays?: number;
   colonyCrewMissing?: number;
-  secondWorldDays?: number;
   colonyBlocked?: string;
 }
 
-export const policies = ['control', 'reserve', 'early', 'dual', 'paired', 'steady'] as const;
+export const policies = [
+  'control',
+  'reserve',
+  'early',
+  'dual',
+  'paired',
+  'steady',
+  'priority',
+  'late',
+] as const;
 type Policy = (typeof policies)[number];
 
 class Shortfall extends Error {}
@@ -382,6 +390,7 @@ class Opening {
       );
       for (const row of furnaces) row.runPct = Math.min(row.runPct, duty);
     }
+    if (this.policy === 'priority' || this.policy === 'late') prioritiseMetal(plan);
     for (const { site, workforce, runPct } of plan) {
       if (workforce === site.workforce && runPct === site.runPct) continue;
       await setBuildingSettings(
@@ -425,7 +434,8 @@ class Opening {
     const portAndYard = add(fee('spaceport'), fee('shipyard'));
     const dual = this.policy === 'dual' || this.policy === 'paired';
     const early = this.policy === 'early' || this.policy === 'dual';
-    const second = dual ? BUILDINGS.smelter.placementCost : {};
+    const late = this.policy === 'late';
+    const second = dual || late ? BUILDINGS.smelter.placementCost : {};
     const later = add(portAndYard, expansion);
     const rest = add(fee('smelter'), housingFee, industry, later, second);
     const [ore2, ore3] = BUILDINGS.mine.levelUpCost;
@@ -462,17 +472,17 @@ class Opening {
     await this.measure('maximum ore grade');
 
     if (!early) {
-      await this.save(fee('smelter'), add(housingFee, industry, later));
+      await this.save(fee('smelter'), add(housingFee, industry, later, late ? second : {}));
       await this.queue(['smelter', 'steel_l']);
     }
-    if (dual) await this.save(second, add(housingFee, industry, later));
+    if (dual || late) await this.save(second, add(housingFee, industry, later));
     await this.close((s) => s.recipe === 'extract:uranium');
     if (this.policy === 'dual') {
       await this.queue(['smelter', 'steel_l']);
       await this.measure('twin foundries');
     } else if (!early) await this.measure('light steel online');
     if (this.housing) {
-      await this.save(housingFee, add(industry, later, this.policy === 'paired' ? second : {}));
+      await this.save(housingFee, add(industry, later, this.policy === 'paired' || late ? second : {}));
       await this.queue(['residential']);
     }
     if (this.policy === 'paired') {
@@ -480,18 +490,24 @@ class Opening {
       await this.queue(['smelter', 'steel_l']);
       await this.measure('twin foundries after housing');
     }
-    await this.save(industry, later);
+    await this.save(industry, late ? add(later, second) : later);
     await this.close((s) => s.recipe === 'extract:lithium');
     await this.queue(
       ['crystal_extractor', 'extract:crystal_temperate'],
       ['refinery', 'cells_from_temperate'],
     );
     await this.measure('refinery online');
+    if (late) {
+      // The uranium mine has been retired. Its last shift was reserved above.
+      await this.save(second, later);
+      await this.queue(['smelter', 'steel_l']);
+      await this.measure('twin foundries after refining');
+    }
     await this.save(fee('spaceport'), add(fee('shipyard'), expansion));
     await this.queue(['spaceport']);
     await this.measure('first spaceport');
     await this.save(fee('shipyard'), expansion);
-    if (dual) {
+    if (dual || late) {
       // The second foundry borrows a tile from the yard. Finish the
       // cell order before retiring the silicon mine on a small world.
       const here = await this.owner.detail();
@@ -501,6 +517,7 @@ class Opening {
       }
     }
     await this.queue(['shipyard']);
+    this.stats.shipyardDays = fixed(this.day);
     await this.measure('first shipyard');
     await this.save(hull.buildCost, TECH_NODES.colony_program.unlockCost);
     const { playerId, bodyId } = this.owner;
@@ -511,8 +528,11 @@ class Opening {
       { category: 'civil', size: 'm', name: colonyHull },
       this.opts,
     );
+    this.stats.hullOrderDays = fixed(this.day);
     this.line('Civil M ordered', { cost: build.cost });
     await this.next(build.completesAt.getTime());
+    this.stats.hullBuiltDays = fixed(this.day);
+    this.line('Civil M completed');
     await this.save(TECH_NODES.colony_program.unlockCost);
     await this.research('colony_program');
     const ready = await this.owner.detail();
@@ -631,6 +651,8 @@ class Opening {
     this.stats.colonyLaunchDays = fixed(this.day);
     this.line('settlers departed', { fuel: flight.fuelBurned, travellers });
     await this.next(flight.arrivesAt.getTime());
+    this.stats.arrivalDays = fixed(this.day);
+    this.line('settlers arrived');
     const settlement = await colonizeShip(this.pool, playerId, ship.id, this.opts);
     await this.next(settlement.completesAt.getTime());
     const acquired = (await visibleBodies(this.pool, playerId)).find((w) => w.id === settlement.bodyId);
@@ -654,7 +676,11 @@ class Opening {
     }
     if (this.day < 45) await this.next(this.owner.registeredAtMs + Math.round(45 * dayMs));
     await this.measure('observation ends');
-    this.line('result', { ...this.stats, durationMs: Date.now() - this.started });
+    this.line('result', {
+      ...this.stats,
+      intervals: openingIntervals(this.stats),
+      durationMs: Date.now() - this.started,
+    });
   }
 }
 

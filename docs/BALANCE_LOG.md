@@ -1707,3 +1707,22 @@ Replayed development careers on each side of the change (08c1a30 and the O6.39 i
 At both revisions all twelve fresh accelerated accounts reached the 45 real day recruitment restriction. All twelve returning accounts at that speed matched the corresponding normal-time staff totals on days 7, 15 and 30 and settled within 0.00004 game day of the corresponding normal run. The new range at normal time was 52.52 to 61.87 days. Control averaged 52.95, reserve 54.11, paired 58.70 and steady 56.45. **All four still miss the 30 to 45 day design target.** The extra early staff prevent disproportionate losses in small shifts. The effect on settlement time is mixed and tiny on average. Look at capital, equipment and departure timing separately before changing costs.
 
 For the incident itself, two new accounts in empty development worlds played soloWorld at 1,152 × 720 and 1,440 × 900. On each, turn the water service off, wait for the physical reserve to run out and the emergency countdown to start, restore service, sign out, sign in and pass the original deadline. Counts on the displayed age bands went from 64 / 191 / 95 to 38 / 185 / 95. Water and food were both recovering. The game used its ordinary service commands. These two visits exercise the same opening on different screens.
+
+### Round 31 · Where the first colony ship waits [TUNE]
+
+Development only, O6.40. On each index 0 through 11 use prepareCareer with control, reserve, priority and late. Run opening at 1, returning at 3,600 and opening at 3,600 in fresh demonstration databases. This gives 144 histories on twelve matched layouts. Returning is an eligible historical account, never an exception to the real recruitment delay. No hardware, passengers, discounts or fuel grants.
+
+Each line below describes successful fresh normal-time careers. The seven intervals are consecutive game days, from registration through the first active shipyard, funds for the hull, actual construction, the remaining colony program, preparing and paying for departure, the crossing and confirmed ownership. Stopped runs are included in the denominator and have no invented travel times.
+
+| Sequence | Settled | Yard | Saving | Assembly | Program | Ready to depart | Flight | Establish | Mean total |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Control | 5/12 | 33.20 | 10.20 | 1 | 3.80 | 0 | 1.95 | 3 | 53.15 |
+| Reserve fuel first | 9/12 | 33.22 | 10.22 | 1 | 3.78 | 1.72 | 1.79 | 3 | 54.73 |
+| Reserve, prioritise metal | 9/12 | 31.56 | 12 | 1 | 3.67 | 1.72 | 1.79 | 3 | 54.73 |
+| Prioritise metal, second furnace after the refinery | 9/12 | 35.64 | 9.56 | 1 | 4.39 | 1.72 | 1.79 | 3 | 57.10 |
+
+Five controls failed on hiring and two on fuel. The other three sequences protected departure before recruiting and took real replacement shifts when short. In each, three starts still lacked fuel. Do not compare the mean of five successful controls to nine different successes as a speedup. The same nine succeeded under all three fuel-first sequences. Priority lent up to a quarter of working support shifts to extraction and light steel. It moved the yard forward, then spent the gain waiting for the Civil M bill. Five arrivals improved, one was unchanged and three were later, with zero net gain. All nine late-furnace arrivals were 0.50 to 3.25 days later than reserve.
+
+Across all 48 normal histories the earliest settlement was 51.97 and the latest 59.39 game days. **Zero reached the target window of days 30 to 45.** Hardware alone, including blocked careers, averaged 48.17, 48.17, 48.25 and 50.52 days. All 48 accelerated returning histories matched their normal success or refusal, and successful times differed by at most 0.00004 game day. The 48 fresh accelerated registrations each encountered the 45 real day recruitment check. Revisit the combined material bill upstream of launch separately from real eligibility. No rules changed here.
+
+Separate player evidence on an already advanced industry career (voyage 71) reached Nuri with 201 residents after the paid launch and establishment. This exercises the journey and does not measure the date from registration in the table.
