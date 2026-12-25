@@ -9946,5 +9946,13 @@ Points tranchés :
 - **Données.** Une requête qui interdit la collecte est refusée, avec le motif
   « Free model training ». Le seul fournisseur du modèle est NVIDIA. C'est la
   raison qui avait fait exclure NIM (O6.59).
-- **Décision.** Configuré, mais pas accepté par le lanceur : aucun fichier du
-  projet n'est envoyé avant la réponse du responsable.
+- **Conditions.** La page du modèle gratuit renvoie aux conditions d'essai de
+  NVIDIA et demande de ne rien envoyer de confidentiel. Production interdite sans
+  abonnement (§1.2, §1.4), contenu confidentiel interdit (§2.6 a), contenus
+  utilisables pour améliorer les modèles (§3.3). Acheter des crédits OpenRouter
+  n'y change rien.
+- **Version payante.** Servie par d'autres hébergeurs, dont plusieurs figurent sur
+  la liste d'OpenRouter sans conservation. Crusoe : 0,10 $ par million de jetons
+  lus, 0,40 $ par million écrits.
+- **Décision.** Le modèle gratuit reste fermé au dépôt. Le responsable choisit
+  entre la version payante et le retrait.

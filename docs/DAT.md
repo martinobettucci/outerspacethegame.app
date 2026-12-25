@@ -1590,7 +1590,7 @@ O6.66. OpenRouter is declared there as the provider `openrouter`, with the key i
 `~/.config/opencode/openrouter.key`, readable by the user only. The key has a
 spending limit of 0 $, so the paid models that OpenCode lists cannot be used.
 Free models: 20 requests a minute and 50 a day. The launcher does not accept
-`nvidia/nemotron-3.5-super-vl:free`: its provider may train on the contents.
+`nvidia/nemotron-3.5-super-vl:free`: its terms forbid production use and confidential content, and its provider may train on the contents.
 
 ## 14.75 — What to launch and where
 
