@@ -9280,3 +9280,10 @@ Décision : la Bourse devient un poste de la passerelle, sous le Marché, avec l
 - Lecture. « Débris spéciaux » est compris comme « débris spatiaux ». Le jeu n’a pas de débris spéciaux.
 - Observé dans le code. La vue, le choix comme cible et la limite au radar existent. Les quatre mêmes pièces sans texture servent à tous les champs, et rien ne distingue une orbite du vide.
 - Point tranché. Cinq familles, choisies par l’identifiant du champ. Les tirer de l’origine du champ aurait révélé à tous si une coque y avait été détruite.
+
+### 2026-12-25 · P0-runclaude · Relancer Remote Control après un OOM
+
+- Demande du responsable. Un lanceur de `claude rc` dans le dossier courant, qui le relance après un OOM.
+- Observé. À 11:13, le noyau a tué un `python3` de 7,6 Go dans le terminal, plafonné à 24 Go. systemd (`OOMPolicy=stop`) a ensuite arrêté tout l'onglet. Une simple boucle serait morte avec Claude.
+- Point tranché. Claude reçoit son propre scope avec `OOMPolicy=continue`. Un service systemd est écarté : il n'aurait pas le terminal.
+- Point tranché. Relance sur SIGKILL et signaux de plantage seulement, avec `--continue`, et arrêt après cinq plantages rapides.

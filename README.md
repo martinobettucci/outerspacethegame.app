@@ -68,7 +68,7 @@ No scheduled task is active.
 
 ## Run the game from the repository root
 
-Three convenience launchers live at the repo root — no `cd game` needed:
+Convenience launchers live at the repo root — no `cd game` needed:
 
 ```bash
 ./runDev        # boots the FULL local dev stack (installs deps on first run,
@@ -80,6 +80,10 @@ Three convenience launchers live at the repo root — no `cd game` needed:
 ./runProd       # honest stub — production is not built yet; production is a
                 # source of truth (CLAUDE.md §9), so nothing is automated here.
                 # Real deploys follow docs/PROD_MIGRATIONS.md by explicit human action.
+./runClaude     # starts `claude remote-control` in the current directory and
+                # restarts it after an out-of-memory kill. Options are passed on.
+                # Optional RUN_CLAUDE_DELAY: seconds before a restart (default 5).
+                # Contract: docs/DAT.md §6.1. Test: tests/run-claude/test-run-claude
 ```
 
 `./runDev` requires **pnpm ≥ 10**, **Node ≥ 22** and **Docker**. It is a thin
@@ -499,6 +503,7 @@ phases are implemented.
 ├── README.md / CHANGELOG.md   # stay at root by convention
 ├── runDev / runStaging / runProd  # root launch scripts (dev boots the game;
 │                                  # staging/prod are honest stubs until built)
+├── runClaude / tests/run-claude/  # Remote Control launcher and its test
 ├── docs/
 │   ├── GAME_BOOK.md     # rule canon
 │   ├── GAME_BIBLE.md    # lore

@@ -587,6 +587,33 @@ The numbers deliberately have gaps.
 
 Staging/prod Compose files: not yet written (planned with first deploy).
 
+<a id="run-claude"></a>
+
+### 6.1 Remote Control launcher (`runClaude`)
+
+`./runClaude [options]` runs `claude remote-control [options]` in the caller's
+current directory and restarts it after an out-of-memory kill.
+
+- **Isolation.** Claude runs in its own systemd scope with `OOMPolicy=continue`,
+  so the kernel kills only the offending process. With the default policy,
+  systemd stops the whole terminal scope, launcher included. Without a systemd
+  user manager, the launcher warns and runs unisolated.
+- **Restart.** Only after SIGKILL (the OOM killer's signal) or a crash signal
+  (ILL, TRAP, ABRT, BUS, SEGV), the form a refused allocation takes inside the
+  process. A normal exit, an ordinary error, Ctrl+C or SIGTERM ends the launcher
+  with the same code.
+- **Cleanup.** Before restarting, it kills what is left in the scope to give the
+  memory back. Servers started by the session therefore stop.
+- **Resume.** The restart adds `--continue`. If Claude refuses it (code 1), it
+  starts again with the original options. `--continue` is not added alongside
+  `--spawn`, `--capacity`, `--session-id`, `--continue` or
+  `--[no-]create-session-in-dir`, which Claude declares incompatible.
+- **Guard.** Five consecutive crashes, each within 60 seconds, stop the launcher.
+  `RUN_CLAUDE_DELAY` sets the wait before a restart (default 5 seconds).
+
+Known limit: if the kernel kills a child session but not the Remote Control
+server, the launcher does nothing. Proof: `tests/run-claude/test-run-claude`.
+
 ## 7. Recovery strategies
 
 - Database: point-in-time recovery (WAL archiving) — the DB is the single
