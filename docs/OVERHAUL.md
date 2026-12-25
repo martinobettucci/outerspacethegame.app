@@ -776,3 +776,7 @@ Bring the service yard and surrounding terrain up to inspection distance. Keep t
 ### O1.44. The camera must survive a change of shift
 
 A stopped shift, an unpaid site, a new product or new damage may change the live appearance while the monitor remains open. Isolate the outgoing camera from its replacement. A frozen display must be steady from the time its controls become available. Provide a short development exercise for changing a demonstrator's load while watching it. The exercise only affects the demonstration.
+
+### O6.37 · Keep the next construction spine under the pointer
+
+Reproduce the second card after placing an installation on an overflowing rack. On a compact and a regular bridge, open a card from its visible 64 px edge by pointer, move by keyboard, return to another edge, then execute the intended action. Retain the actual filtering, order, overlap and placement controls. A script that has revealed an edge must verify the pointer still covers the intended face and press there without a second automatic horizontal centring or a synthetic click. Never click through an intervening card. Check the actual outcome and rerun the technical shipyard, first mine, hand and offline construction journeys. Keep separately the keyboard and pointer only run on a newly registered colony.

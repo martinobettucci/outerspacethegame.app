@@ -212,7 +212,7 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O3-3"></a>
 - [~] O3.3 · Automatic entries stay private, automatic purchases proven against a real pool. EXCHANGE §§2–3, DESIGN_GUIDE §3.5, MANUAL_PLAN §10.61. One rule in `shared/privateStorage.ts` for items, vehicles and hulls. Database proof in `privateEntries.test.ts` and `hoverPool.test.ts`, technical proof in `privateEntries.spec.ts`, played proof in `commerce.play.ts`. The full browser campaign after integration is missing.
 <a id="O1-38"></a>
-- [~] O1.38 · Stock icons of the command deck at 32 px, proof of the selected telescope halo. DESIGN_SYSTEM_APP §§5.1, 14.9.
+- [x] O1.38 · Stock icons of the command deck at 32 px, proof of the selected telescope halo. DESIGN_SYSTEM_APP §§5.1, 14.9.
 
 <a id="O2-29"></a>
 - [ ] O2.29 · Travel effects of the engine's fuel. DESIGN_GUIDE §8.3, BALANCE_LOG Round 25. Speed, burn and stellar wear by chemistry, shown before the keel is laid.
@@ -278,7 +278,7 @@ and W/R rows remain the inventory for individual mechanics.
 - [~] O4.6 · Keep a scheduled firing slot through relief and projected arrivals. COMBAT §16, SCHEMA §093, DAT §14.39, DESIGN_SYSTEM_APP §14.63 and MANUAL_PLAN §10.40.
 
 <a id="O6-35"></a>
-- [~] O6.35 · Play through the last radar handoff. COMBAT §§15–17, FLIGHT §§23–25, DAT §14.40.
+- [x] O6.35 · Play through the last radar handoff. COMBAT §§15–17, FLIGHT §§23–25, DAT §14.40.
 
 <a id="O4-7"></a>
 - [~] O4.7 · Radar source, contact range and current flight signals. COMBAT §18, DAT §14.41, DESIGN_SYSTEM_APP §14.64 and MANUAL_PLAN §10.41.
@@ -314,7 +314,7 @@ and W/R rows remain the inventory for individual mechanics.
 - [~] O4.11 · Match bombardment sights to the planet under the fleet. COMBAT §22, ANIMATION §10, ASSET_PIPELINE §10.5, DESIGN_SYSTEM_APP §14.71, DAT §14.50 and MANUAL_PLAN §10.50.
 
 <a id="O6-36"></a>
-- [~] O6.36 · Travel after the loss of a foreign gate end. DAT §14.51, DESIGN_GUIDE §9.3, GAME_BOOK §§6/22/27 and O2.24.
+- [x] O6.36 · Travel after the loss of a foreign gate end. DAT §14.51, DESIGN_GUIDE §9.3, GAME_BOOK §§6/22/27 and O2.24.
 
 <a id="O4-12"></a>
 - [~] O4.12 · Distinguish orbital interception, anti-aircraft fire, bombardment and occupation at the point of command. COMBAT §23, DAT §14.52, DESIGN_SYSTEM_APP §14.72, MANUAL_PLAN §10.51.
@@ -332,13 +332,16 @@ and W/R rows remain the inventory for individual mechanics.
 - [~] O4.16 · Enlarge the live battle camera, inspect the colony and return without losing the tactical context. COMBAT §27, DESIGN_SYSTEM_APP §14.76, MANUAL_PLAN §10.55, DAT §14.56.
 
 <a id="O4-17"></a>
-- [~] O4.17 · Compare actual atmospheric weapons and a contested landing in a development exercise. COMBAT §28, ANIMATION §14, DESIGN_SYSTEM_APP §14.77, MANUAL_PLAN §10.57, DAT §14.58.
+- [x] O4.17 · Compare actual atmospheric weapons and a contested landing in a development exercise. COMBAT §28, ANIMATION §14, DESIGN_SYSTEM_APP §14.77, MANUAL_PLAN §10.57, DAT §14.58.
 
 <a id="O2-36"></a>
-- [~] O2.36 · Show the surviving direction after loss of a gate endpoint on the chart, in the scope and in the passage controls. GAME_BOOK §6, DESIGN_GUIDE §9.3, FLIGHT §28, ANIMATION §15, DESIGN_SYSTEM_APP §14.78, MANUAL_PLAN §10.58 and DAT §14.59.
+- [x] O2.36 · Show the surviving direction after loss of a gate endpoint on the chart, in the scope and in the passage controls. GAME_BOOK §6, DESIGN_GUIDE §9.3, FLIGHT §28, ANIMATION §15, DESIGN_SYSTEM_APP §14.78, MANUAL_PLAN §10.58 and DAT §14.59.
 
 <a id="O1-46"></a>
-- [~] O1.46 · Inspectable cargo, stock icons and the local telescope. O1.38, ASSET_PIPELINE §10.12, DESIGN_SYSTEM_APP §§5.1, 14.9, 14.80, MANUAL_PLAN §10.60, DAT §14.60.
+- [x] O1.46 · Inspectable cargo, stock icons and the local telescope. O1.38, ASSET_PIPELINE §10.12, DESIGN_SYSTEM_APP §§5.1, 14.9, 14.80, MANUAL_PLAN §10.60, DAT §14.60.
+
+<a id="O6-37"></a>
+- [~] O6.37 · Open construction cards after placing another site. OVERHAUL §O6.37 and DESIGN_SYSTEM_APP §§5, 14.24.
 
 ## P0 — Préproduction
 
