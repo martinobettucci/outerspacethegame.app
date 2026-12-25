@@ -338,7 +338,7 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O6-64"></a>
 - [ ] O6.64 · A DeepSeek mission refused by its free limit fails, then resumes. Found by the game session, 2026-12-26. DAT §14.74. `scripts/opencode-sandbox` ends with code 0 when DeepSeek answers « Free usage limit reached » and returned nothing: a refused mission looks finished. Proof: `tests/opencode-sandbox/test-sandbox`, and one real refusal.
 <a id="O6-63"></a>
-- [~] O6.63 · The load of the processor forbids no start. Owner correction, 2026-12-26. DAT §14.75. `scripts/ventilation.mjs` still refuses every start above twice the number of cores, and test campaigns above that number. Only the free memory may refuse. Proof: `tests/ventilation/`.
+- [x] O6.63 · The load of the processor forbids no start. Owner correction, 2026-12-26. DAT §14.75. `scripts/ventilation.mjs` refused every start above twice the number of cores, and test campaigns above that number. Only the free memory refuses now. Proof: `tests/ventilation/`.
 <a id="O6-62"></a>
 - [ ] O6.62 · A mission cut by a plan limit resumes by itself, and its coordinator knows. Owner agreement, 2026-12-26. DAT §14.94. On 2026-12-25 the five-hour limit cut four missions around 21:10. The plan reopened at 23:50 and nothing restarted before a person asked. The dashboard also shows as stopped, and does not count, an OpenCode mission whose launcher waits for its quota (found by the game session at 00:17). Proof: `tests/mission/` with a false `claude` that reaches its limit then succeeds, the dashboard tests, and one real mission.
 <a id="O6-61"></a>

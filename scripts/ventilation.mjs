@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// @spec docs/BACKLOG.md#O6-55 | docs/BACKLOG.md#O6-57 | docs/DAT.md §14.75 | CLAUDE_PROJECT.md
+// @spec docs/BACKLOG.md#O6-55 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-63 | docs/DAT.md §14.75 | CLAUDE_PROJECT.md
 // Dit quoi lancer et par quelle voie. Lit seulement, ne lance rien.
 // Usage : node scripts/ventilation.mjs [--json]
 import { execFile } from 'node:child_process';
@@ -128,10 +128,14 @@ export function decide({ now, claude, codex, spent, machine, missions, running, 
   }
   if (missions === null) { launch = false; refused.push('Registre des missions illisible, ne rien lancer.'); }
   else if (missions.waiting >= L.waiting) { launch = false; refused.push(`${missions.waiting} livraisons attendent : intégrer avant tout nouveau départ.`); }
-  if (machine.load > 2 * machine.cores || machine.freeGb < L.minFreeGb) {
-    launch = false; refused.push(`Machine saturée (charge ${machine.load.toFixed(0)} pour ${machine.cores} cœurs, ${machine.freeGb.toFixed(0)} Go libres) : ne rien lancer.`);
-  } else if (machine.load > machine.cores) refused.push(`Charge ${machine.load.toFixed(0)} pour ${machine.cores} cœurs : aucune nouvelle campagne de tests, aucun build.`);
-  else notes.push('Une seule campagne de tests lourde à la fois.');
+
+  if (machine.freeGb < L.minFreeGb) {
+    launch = false;
+    refused.push(`Mémoire saturée (${machine.freeGb.toFixed(0)} Go libres, seuil ${L.minFreeGb} Go) : ne rien lancer.`);
+  } else {
+    notes.push('Une seule campagne de tests lourde à la fois.');
+  }
+
   return { launch, allowed, refused, notes };
 }
 

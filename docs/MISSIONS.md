@@ -32,8 +32,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `claude -p`, Opus | `.tmp/claude/bridge-windows-u/MISSION.md` | `bridge-windows` (O1.66, lots 1 à 4 du relais, puis 5 et suivants) | en cours, lancée 26/12 00:15 par la session du jeu, deux heures au plus |
 | `claude -p`, Sonnet | `.tmp/claude/star-thresholds-u/MISSION.md` | `star-thresholds` (O2.49 ; DAT §14.95, migration 118) | en cours, lancée 26/12 00:15 par la session du jeu, deux heures au plus |
 | `claude -p`, Sonnet | `.tmp/claude/auto-resume-u/MISSION.md` | `auto-resume` (O6.62, outillage, suivie par `dev-abstract-moth`) | en cours, lancée 26/12, deux heures au plus |
-| `scripts/opencode-sandbox`, DeepSeek | `.tmp/claude/oc-memory-only-u/MISSION.md` | `oc-memory-only` (O6.63, outillage, suivie par `dev-abstract-moth`) | en cours, lancée 26/12, quinze minutes au plus ; Gemini si DeepSeek refuse |
-| `scripts/opencode-sandbox`, Gemini | `.tmp/claude/oc-free-limit-u/MISSION.md` | `oc-free-limit` (O6.64, outillage, suivie par `dev-abstract-moth`) | en cours, lancée 26/12 dès la fin de `oc-memory-only`, vingt minutes au plus |
+| `scripts/opencode-sandbox`, Gemini | `.tmp/claude/oc-free-limit-u/MISSION.md` | `oc-free-limit` (O6.64, outillage, suivie par `dev-abstract-moth`) | en cours, lancée 26/12 00:23, vingt minutes au plus |
 | `claude -p`, Opus | `.tmp/claude/specialities-u/MISSION.md` | `specialities` (O2.40 ; DAT §14.97, migration 119) | en cours, lancée 26/12 00:20 par la session du jeu, deux heures au plus |
 | `claude -p`, Sonnet | `.tmp/claude/red-specs-u/MISSION.md` | `red-specs` (sept fichiers d’essais rouges, preuves de O1.63) | en cours, lancée 26/12 00:20 par la session du jeu, deux heures au plus ; Sonnet car il faut rejouer les essais dans un navigateur, ce que le bac à sable d’OpenCode ne permet pas |
 
@@ -65,6 +64,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 25/12 | `space-debris` (O1.67) | Opus | forfait | 80 min | forfait | acceptée, une bulle traduite à l’intégration |
 | 25/12 | relevé `oc-french-figures` (O1.74) | Gemini 3.5 Flash Lite | OpenCode | 2 min | gratuit | acceptée comme point de départ, à compléter par une recherche |
 | 26/12 | `oc-red-refusal` (essai rouge) | Gemini Flash Lite | OpenCode | 4 min, pauses de quota comprises | gratuit | acceptée, cause vérifiée dans la source |
+| 26/12 | `oc-memory-only` (O6.63) | Gemini 3.5 Flash Lite, après un refus de DeepSeek | OpenCode | 7 min, attentes de quota comprises | gratuit | acceptée |
 
 ## Preuves du coordinateur
 

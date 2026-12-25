@@ -1,5 +1,5 @@
-// @spec docs/BACKLOG.md#O6-55 | docs/BACKLOG.md#O6-57 | docs/DAT.md §14.75
-// @verifies docs/BACKLOG.md#O6-55 | docs/BACKLOG.md#O6-57 | docs/DAT.md §14.75 | CLAUDE_PROJECT.md
+// @spec docs/BACKLOG.md#O6-55 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-63 | docs/DAT.md §14.75
+// @verifies docs/BACKLOG.md#O6-55 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-63 | docs/DAT.md §14.75 | CLAUDE_PROJECT.md
 // Lancer : node --test tests/ventilation/test-ventilation.mjs
 import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
@@ -65,9 +65,24 @@ test('Codex : seuils et renouvellement', () => {
   assert(has(at(100, now - min).notes, 'renouvelé'));
 });
 test('machine et livraisons en attente', () => {
-  const load = (l, freeGb = 20) => make({}, { machine: { load: l, cores: 16, freeGb } });
-  assert(load(17).launch && has(load(17).refused, 'campagne'));
-  assert(!load(33).launch && !load(5, 5).launch);
+  const machineTest = (loadVal, freeGbVal = 20) => make({}, { machine: { load: loadVal, cores: 16, freeGb: freeGbVal } });
+
+  // À 5 Go (sous le seuil de 6 Go), rien ne part
+  const rLowMem = machineTest(5, 5);
+  assert.equal(rLowMem.launch, false);
+  assert(has(rLowMem.refused, 'Mémoire saturée') && has(rLowMem.refused, '5 Go libres'));
+
+  // À une charge de 17 puis de 100 pour 16 cœurs avec 20 Go, le départ est permis et aucun refus ne cite la charge ni les campagnes.
+  const r17 = machineTest(17, 20);
+  assert.equal(r17.launch, true);
+  assert(!r17.refused.some((ref) => ref.toLowerCase().includes('charge') || ref.toLowerCase().includes('campagne')));
+  assert(has(r17.notes, 'Une seule campagne de tests lourde à la fois.'));
+
+  const r100 = machineTest(100, 20);
+  assert.equal(r100.launch, true);
+  assert(!r100.refused.some((ref) => ref.toLowerCase().includes('charge') || ref.toLowerCase().includes('campagne')));
+  assert(has(r100.notes, 'Une seule campagne de tests lourde à la fois.'));
+
   assert(make({}, { missions: { waiting: 3, running: 1 } }).launch);
   assert(!make({}, { missions: { waiting: 4, running: 1 } }).launch);
 });
