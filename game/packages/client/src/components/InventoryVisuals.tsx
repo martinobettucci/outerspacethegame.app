@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-47 | docs/DESIGN_SYSTEM_APP.md §§14.51, 14.81 | docs/DAT.md §14.61 | docs/MANUAL_PLAN.md §10.62 */
 /** @spec docs/BACKLOG.md#O1-38 | docs/BACKLOG.md#O1-46 | docs/ASSET_PIPELINE.md §10.12 | docs/DESIGN_SYSTEM_APP.md §§5.1, 14.9, 14.80 | docs/MANUAL_PLAN.md §10.60 | docs/DAT.md §14.60 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.4 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
@@ -60,7 +61,9 @@ export function ResourceIcon({
   resource,
   size = 32,
   className = '',
+  decorative=false,
 }: {
+  decorative?:boolean;
   resource: string;
   size?: number;
   className?: string;
@@ -74,7 +77,8 @@ export function ResourceIcon({
       style={{ '--resource-icon-size': `${size}px` } as CSSProperties}
       title={name}
       role="img"
-      aria-label={name}
+      aria-hidden={decorative||undefined}
+      aria-label={decorative?undefined:name}
     >
       {definition ? (
         <img src={'/generated/models/resource-'+resource+'.webp'} alt=""
@@ -252,7 +256,7 @@ export function ResourceStockDeck({
                   data-empty={value.amount <= 0 ? 'true' : 'false'} aria-haspopup="dialog"
                   title={(lang === 'fr' ? 'Examiner · ' : 'Inspect · ') + resourceName(lang,resource)}
                   aria-expanded={selected === resource} onClick={() => inspect(resource)}>
-                  <ResourceIcon resource={resource} size={compact ? 15 : 32} />
+                  <ResourceIcon resource={resource} size={compact ? 15 : 32} decorative />
                   <span>
                     <small>{resourceName(lang,resource)}</small>
                     <strong>{NUMBER[lang].format(value.amount)} T</strong>

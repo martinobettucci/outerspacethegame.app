@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-47 | docs/DESIGN_SYSTEM_APP.md §§14.51, 14.81 | docs/DAT.md §14.61 | docs/MANUAL_PLAN.md §10.62 */
 /** @spec docs/BACKLOG.md#O4-14 | docs/COMBAT.md §25 | docs/ANIMATION.md §12 | docs/DESIGN_SYSTEM_APP.md §14.74 | docs/MANUAL_PLAN.md §10.53 | docs/DAT.md §14.54 */
 /** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
 /** @spec docs/BACKLOG.md#O1-42 | docs/OVERHAUL.md §O1.42 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/DESIGN_SYSTEM_APP.md §14.65 | docs/DAT.md §14.43 | docs/MANUAL_PLAN.md §10.43 */
@@ -57,6 +58,8 @@ import {
 import type { BuildingKey } from '@atg/shared';
 import { type StargateView, api, type ApiError, type PlanetDetail } from '../api.js';
 import {resourceName} from '../i18n/terms';
+import {siteCodes} from './workBeacons';
+import {describeNotice,type SiteNotice} from './siteNotice';
 import {term, localeFor} from '../i18n/catalogue';
 import { textFor } from '../i18n/language';
 import { useAppState } from '../state.tsx';
@@ -132,7 +135,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
     if (site) audio.respond(site.key, 'select', audio.listener.identify(site.id).pan);
     chooseSite(id);
   }
-  const [notice, setNotice] = useState<string | null>(null);
+  const [notice, setNotice] = useState<SiteNotice | null>(null);
   const [statsOpen, setStatsOpen] = useState(false);
   const [project, setProject] = useState<Programme | null>(null);
   const [techOpen, setTechOpen] = useState(false);
@@ -324,12 +327,12 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
       ordering.current = true;
       try {
         await api.build(planetId, card.building, tileIndex, card.recipe);
-        setNotice(t.planet.buildSuccess);
+        setNotice('buildSuccess');
         setSelectedCard(null);
         await refresh();
       } catch (err) {
         const e = err as ApiError;
-        setNotice(e.message ?? t.errors.generic);
+        setNotice({error:e});
       } finally {
         ordering.current = false;
       }
@@ -378,6 +381,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
 
   if(held)return <WinterSurface world={planet} lang={lang}/>;
   const usedTiles = planet.buildings.filter((b) => b.tileIndex !== null).length;
+  const sites=siteCodes(planet.buildings);
   const activeBuildingWorks = planet.buildings.filter((building) => building.completesAt !== null);
   const machining = new Map(
     (planet.machining ?? []).filter((o) => o.targetId).map((o) => [o.targetId, o]),
@@ -390,7 +394,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
     })),
     ...(gearInventory?.fabricating ?? []).map((ticket) => ({
       ticket,
-      label: ticket.itemKey.replaceAll('_', ' '),
+      label: term(lang,ticket.itemKey),
     })),
   ];
   const alerts = planet.buildings.filter((b) => !!b.condition?.repairOre);
@@ -465,7 +469,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                 fontSize: 11,
               }}
             >
-              {t.planet.graceBadge} {new Date(planet.graceUntil).toLocaleDateString('en-US')}
+              {t.planet.graceBadge} {new Date(planet.graceUntil).toLocaleDateString(localeFor(lang))}
             </span>
           )}
           <button
@@ -519,6 +523,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
               {alerts.map((b) => (
                 <DamageAlarm
                   key={'incident-' + b.id}
+                  code={sites.get(b.id)}
                   b={b}
                   scale={me?.timeScale ?? 1}
                   onLocate={() => {
@@ -532,8 +537,10 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                 <button
                   key={building.id}
                   type="button"
-                  onClick={() => setSelectedBuildingId(building.id)}
-                  aria-label={`${legends.inspect} ${term(lang,building.key)} ${term(lang,building.status)}`}
+                  onClick={()=>{setSelectedCard(null);setSelectedBuildingId(building.id);locate({id:building.id})}}
+                  aria-label={`${legends.inspect} ${term(lang,building.key)} ${term(lang,building.status)}${activeBuildingWorks.some(other=>other.id!==building.id&&other.key===building.key&&other.status===building.status)?' · '+sites.get(building.id):''}`}
+                  aria-description={(lang==='fr'?'Emplacement ':'Site ')+sites.get(building.id)}
+                  data-work-site={sites.get(building.id)}
                 >
                   {building.recipe && routeResources(building.recipe).length > 0 && (
                     <span
@@ -548,12 +555,12 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                   {machining.has(building.id) ? (
                     <ProgressLine
                       order={machining.get(building.id)!}
-                      label={building.key.replaceAll('_', ' ') + ' · L' + building.level}
+                      label={sites.get(building.id)+' · '+term(lang,building.key) + ' · L' + building.level}
                     />
                   ) : (
                     <OperationTimer
                       completesAt={building.completesAt!}
-                      label={`${term(lang,building.key)} · L${building.level}`}
+                      label={`${sites.get(building.id)} · ${term(lang,building.key)} · L${building.level}`}
                       tone={building.status === 'demolishing' ? 'danger' : 'warning'}
                       compact
                     />
@@ -593,7 +600,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
         )}
         {notice && (
           <p role="status" className="planet-notice">
-            {notice}
+            {describeNotice(lang,notice)}
           </p>
         )}
 
@@ -642,7 +649,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                     printing={!!gearInventory?.fabricating.some(ticket=>ticket.hostId===b.id&&ticket.itemKey.startsWith('plan_'))}
                     order={async key=>{
                       await api.fabricateItem(planetId,key)
-                      setNotice(t.planet.gearStarted)
+                      setNotice('gearStarted')
                       refreshGear()
                       await refresh()
                     }}/>
@@ -661,34 +668,34 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                     void api
                       .buildStargate(planetId, destId)
                       .then(() => {
-                        setNotice(t.planet.stargateBuilt);
+                        setNotice('stargateBuilt');
                         refreshGates((i) => i + 1);
                         void refresh();
                       })
                       .catch((err: ApiError) =>
-                        setNotice(`${t.planet.stargateBuildRefused} — ${err.message ?? err.error}`),
+                        setNotice({error:err,lead:'stargateBuildRefused'}),
                       ),
                   foreignPlanets,
                   onPropose: (destId) =>
                     void api
                       .proposeStargate(planetId, destId)
                       .then(() => {
-                        setNotice(t.planet.stargateProposed);
+                        setNotice('stargateProposed');
                         refreshGates((i) => i + 1);
                         void refresh();
                       })
                       .catch((err: ApiError) =>
-                        setNotice(`${t.planet.stargateProposeRefused} — ${err.message ?? err.error}`),
+                        setNotice({error:err,lead:'stargateProposeRefused'}),
                       ),
                   onSetToll: (gateId, resource, amount) =>
                     void api
                       .setStargateToll(gateId, resource, amount)
                       .then(() => {
-                        setNotice(t.planet.stargateTollApplied);
+                        setNotice('stargateTollApplied');
                         refreshGates((i) => i + 1);
                         void refresh();
                       })
-                      .catch((err: ApiError) => setNotice(`${t.errors.generic} ${err.message ?? ''}`)),
+                      .catch((err: ApiError) => setNotice({error:err})),
                 }}
                 triadNudge={planet.triadNudge}
                 workforceAssignable={planet.workforceAssignable}
@@ -698,38 +705,38 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                 onApply={async (settings) => {
                   try {
                     await api.setBuildingSettings(planetId, b.id, settings);
-                    setNotice(t.planet.settingsSaved);
+                    setNotice('settingsSaved');
                     if(settings.workforce!==undefined)shifts.accept(b.id,b.workforce,settings.workforce);
                     await refresh();
                   } catch (err) {
-                    setNotice((err as ApiError).message ?? t.errors.generic);
+                    setNotice({error:err});
                   }
                 }}
                 onSaveMarketSlot={async (input) => {
                   try {
                     await api.setMarketSlot(planetId, b.id, input);
-                    setNotice(t.planet.marketSlotSaved);
+                    setNotice('marketSlotSaved');
                     await refresh();
                   } catch (err) {
-                    setNotice((err as ApiError).message ?? t.errors.generic);
+                    setNotice({error:err});
                   }
                 }}
                 onSeedAmm={async (input) => {
                   try {
                     await api.seedAmmPool(planetId, b.id, input);
-                    setNotice(t.planet.ammSeeded);
+                    setNotice('ammSeeded');
                     await refresh();
                   } catch (err) {
-                    setNotice((err as ApiError).message ?? t.errors.generic);
+                    setNotice({error:err});
                   }
                 }}
                 onAmmLiquidity={async (input) => {
                   try {
                     await api.ammLiquidity(planetId, b.id, input);
-                    setNotice(t.planet.ammLiquidityApplied);
+                    setNotice('ammLiquidityApplied');
                     await refresh();
                   } catch (err) {
-                    setNotice((err as ApiError).message ?? t.errors.generic);
+                    setNotice({error:err});
                   }
                 }}
                 shipBuilds={shipBuilds.filter((ticket) => !ticket.hostId || ticket.hostId === b.id)}
@@ -737,12 +744,12 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                 onFabricate={async (itemKey) => {
                   try {
                     await api.fabricateItem(planetId, itemKey);
-                    setNotice(t.planet.gearStarted);
+                    setNotice('gearStarted');
                     refreshGear();
                     await refresh();
                   } catch (err) {
                     setNotice(
-                      `${t.planet.gearRefused} — ${(err as ApiError).message ?? t.errors.generic}`,
+                      {error:err,lead:'gearRefused'},
                     );
                   }
                 }}
@@ -750,22 +757,22 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                   try {
                     await api.disassembleItem(planetId, itemKey);
                     setNotice(
-                      lang==='fr'?`Démontage terminé (${term(lang,itemKey)}). Matériaux récupérés et remis en stock.`:`Disassembled ${term(lang,itemKey)} — recovered matter returned to stock.`,
+                      {disassembled:itemKey},
                     );
                     refreshGear();
                     await refresh();
                   } catch (err) {
-                    setNotice(`Disassembly refused — ${(err as ApiError).message ?? t.errors.generic}`);
+                    setNotice({error:err,lead:'dismantle'});
                   }
                 }}
                 onBuildShip={async (input) => {
                   try {
                     await api.buildShip(planetId, input);
-                    setNotice(t.planet.yardStarted);
+                    setNotice('yardStarted');
                     refreshShipBuilds();
                     await refresh();
                   } catch (err) {
-                    setNotice((err as ApiError).message ?? t.errors.generic);
+                    setNotice({error:err});
                   }
                 }}
                 onRetool={() => setRetoolFor({ buildingId: b.id, key: b.key })}
@@ -774,10 +781,10 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                   // industrie, recipe engine_<type>).
                   try {
                     await api.retoolBuilding(planetId, b.id, recipe);
-                    setNotice(t.planet.yardRetoolStarted);
+                    setNotice('yardRetoolStarted');
                     await refresh();
                   } catch (err) {
-                    setNotice((err as ApiError).message ?? t.errors.generic);
+                    setNotice({error:err});
                   }
                 }}
                 scale={me?.timeScale ?? 1}
@@ -787,13 +794,13 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                 onRepair={async (revision, ore) => {
                   try {
                     const order = await api.repairSite(planetId, b.id, revision, ore);
-                    setNotice('Repair crew dispatched · ' + order.paidOre + ' T ore');
+                    setNotice({paidOre:order.paidOre});
                   } catch (err) {
                     const error = err as ApiError;
                     setNotice(
                       error.error === 'insufficient_resources'
-                        ? 'Insufficient ore. Check available stock.'
-                        : (error.message ?? t.errors.generic),
+                        ? 'needOre'
+                        : {error},
                     );
                   }
                   await refresh();
@@ -801,20 +808,20 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                 onLevelUp={async () => {
                   try {
                     await api.levelUp(planetId, b.id);
-                    setNotice(t.planet.levelUpStarted);
+                    setNotice('levelUpStarted');
                     await refresh();
                   } catch (err) {
-                    setNotice((err as ApiError).message ?? t.errors.generic);
+                    setNotice({error:err});
                   }
                 }}
                 onDemolish={async () => {
                   try {
                     await api.demolish(planetId, b.id);
-                    setNotice(t.planet.demolishStarted);
+                    setNotice('demolishStarted');
                     setSelectedBuildingId(null);
                     await refresh();
                   } catch (err) {
-                    setNotice((err as ApiError).message ?? t.errors.generic);
+                    setNotice({error:err});
                   }
                 }}
               />
@@ -874,7 +881,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                         }}
                       >
                         {d.dryAt
-                          ? `${t.planet.dryOn} ${new Date(d.dryAt).toLocaleDateString('en-US')}`
+                          ? `${t.planet.dryOn} ${new Date(d.dryAt).toLocaleDateString(localeFor(lang))}`
                           : d.ratePerDay < 0
                             ? `${d.ratePerDay}${t.planet.perDay}`
                             : ''}
@@ -929,10 +936,10 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                         onClick={async () => {
                           try {
                             await api.levelUp(planetId, b.id);
-                            setNotice(t.planet.levelUpStarted);
+                            setNotice('levelUpStarted');
                             await refresh();
                           } catch (err) {
-                            setNotice((err as ApiError).message ?? t.errors.generic);
+                            setNotice({error:err});
                           }
                         }}
                         style={{
@@ -990,10 +997,10 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                 onClick={async () => {
                   try {
                     await api.unlock(planetId, 'colony_program');
-                    setNotice(t.planet.unlockSuccess);
+                    setNotice('unlockSuccess');
                     await refresh();
                   } catch (err) {
-                    setNotice((err as ApiError).message ?? t.errors.generic);
+                    setNotice({error:err});
                   }
                 }}
                 style={{
@@ -1090,7 +1097,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                         api
                           .previewGovernance(planetId, [govPick])
                           .then((r) => setGovPreview(r))
-                          .catch((err) => setNotice((err as ApiError).message ?? t.errors.generic))
+                          .catch((err) => setNotice({error:err}))
                       }
                       style={{
                         background: 'var(--bg-overlay)',
@@ -1155,14 +1162,14 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                             api
                               .installGovernor(planetId, govPick)
                               .then(() => {
-                                setNotice(t.planet.governanceInstalled);
+                                setNotice('governanceInstalled');
                                 setGovPick('');
                                 setGovPreview(null);
                                 setGovConfirm('');
                                 refreshGovCandidates();
                                 void refresh();
                               })
-                              .catch((err) => setNotice((err as ApiError).message ?? t.errors.generic))
+                              .catch((err) => setNotice({error:err}))
                           }
                           style={{
                             background:
@@ -1220,12 +1227,12 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                       void api
                         .respondStargateProposal(prop.id, true)
                         .then(() => {
-                          setNotice(t.planet.stargateAccepted);
+                          setNotice('stargateAccepted');
                           refreshGates((i) => i + 1);
                           setGateProposals((current) => current.filter((x) => x.id !== prop.id));
                         })
                         .catch((err: ApiError) =>
-                          setNotice(`${t.planet.stargateRespondRefused} — ${err.message ?? err.error}`),
+                          setNotice({error:err,lead:'stargateRespondRefused'}),
                         )
                     }
                   >
@@ -1238,11 +1245,11 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                       void api
                         .respondStargateProposal(prop.id, false)
                         .then(() => {
-                          setNotice(t.planet.stargateDeclined);
+                          setNotice('stargateDeclined');
                           refreshGates((i) => i + 1);
                           setGateProposals((current) => current.filter((x) => x.id !== prop.id));
                         })
-                        .catch((err: ApiError) => setNotice(`${t.errors.generic} ${err.message ?? ''}`))
+                        .catch((err: ApiError) => setNotice({error:err}))
                     }
                   >
                     {t.planet.stargateDecline}
@@ -1289,11 +1296,11 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                         api
                           .respondManualOffer(o.id, 'accept')
                           .then(() => {
-                            setNotice(t.planet.manualOfferAccepted);
+                            setNotice('manualOfferAccepted');
                             refreshManualInbox();
                             void refresh();
                           })
-                          .catch((err) => setNotice((err as ApiError).message ?? t.errors.generic))
+                          .catch((err) => setNotice({error:err}))
                       }
                       style={{
                         background: 'var(--success-500)',
@@ -1314,10 +1321,10 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                         api
                           .respondManualOffer(o.id, 'decline')
                           .then(() => {
-                            setNotice(t.planet.manualOfferDeclined);
+                            setNotice('manualOfferDeclined');
                             refreshManualInbox();
                           })
-                          .catch((err) => setNotice((err as ApiError).message ?? t.errors.generic))
+                          .catch((err) => setNotice({error:err}))
                       }
                       style={{
                         background: 'transparent',
@@ -1445,10 +1452,10 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                           keepFloorT: Number(hospFloor),
                         },
                       ]);
-                      setNotice(t.planet.hospitalityPublished);
+                      setNotice('hospitalityPublished');
                       refreshHospitality();
                     } catch (err) {
-                      setNotice((err as ApiError).message ?? t.errors.generic);
+                      setNotice({error:err});
                     }
                   }}
                   style={{
@@ -1485,10 +1492,10 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
             }
             try {
               await api.unlock(planetId, action.node);
-              setNotice(t.planet.unlockSuccess);
+              setNotice('unlockSuccess');
               await refresh();
             } catch (err) {
-              setNotice((err as ApiError).message ?? t.errors.generic);
+              setNotice({error:err});
             }
           } else if (selectedCard?.building === action.building) {
             setSelectedCard(null);
@@ -1500,10 +1507,10 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
             // sélection de tuile (le serveur refuse un tileIndex ici).
             try {
               await api.build(planetId, action.building, null, null);
-              setNotice(t.planet.buildSuccess);
+              setNotice('buildSuccess');
               await refresh();
             } catch (err) {
-              setNotice((err as ApiError).message ?? t.errors.generic);
+              setNotice({error:err});
             }
           } else {
             setSelectedCard({ building: action.building, recipe: null });
@@ -1520,8 +1527,8 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
           complete={async (building) => {
             setNotice(
               building
-                ? 'Full payment received. Assembly in progress.'
-                : 'Materials delivered to the orbital yard.',
+                ? 'assembly'
+                : 'delivery',
             );
             refreshGear();
             await refresh();
@@ -1542,7 +1549,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
               setView({ kind: 'planet', planetId: id });
               return;
             }
-            setNotice('Course accepted. Docked ships travel with this habitat.');
+            setNotice('course');
             await refresh();
           }}
         />
@@ -1554,7 +1561,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
           lang={lang}
           readPlan={async node=>{
             await api.usePlan(planetId,node)
-            setNotice(t.planet.unlockSuccess)
+            setNotice('unlockSuccess')
             refreshGear()
             await refresh()
           }}
@@ -1566,10 +1573,10 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
             }
             try {
               await api.unlock(planetId, node);
-              setNotice(t.planet.unlockSuccess);
+              setNotice('unlockSuccess');
               await refresh();
             } catch (err) {
-              setNotice((err as ApiError).message ?? t.errors.generic);
+              setNotice({error:err});
               throw err;
             }
           }}
@@ -1583,7 +1590,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
           close={() => setProject(null)}
           complete={async (unlocked) => {
             setNotice(
-              unlocked ? t.planet.unlockSuccess : 'Delivery recorded. Research is awaiting supplies.',
+              unlocked ? 'unlockSuccess' : 'research',
             );
             await refresh();
           }}
@@ -1609,10 +1616,10 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
             setRetoolFor(null);
             try {
               const r = await api.retoolBuilding(planetId, target.buildingId, recipe);
-              setNotice(r.instant ? t.planet.retoolInstant : t.planet.retoolStarted);
+              setNotice(r.instant ? 'retoolInstant' : 'retoolStarted');
               await refresh();
             } catch (err) {
-              setNotice((err as ApiError).message ?? t.errors.generic);
+              setNotice({error:err});
             }
           }}
           onCancel={() => setRetoolFor(null)}

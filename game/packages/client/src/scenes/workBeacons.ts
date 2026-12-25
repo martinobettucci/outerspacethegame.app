@@ -1,0 +1,61 @@
+/** @spec docs/BACKLOG.md#O1-47 | docs/DESIGN_SYSTEM_APP.md §§14.51, 14.81 | docs/DAT.md §14.61 | docs/MANUAL_PLAN.md §10.62 */
+import type { PlanetBuilding } from '../api';
+import type { Projected, ProjectedPost } from './three/surfaceRuntime';
+
+type Site = Pick<PlanetBuilding, 'tileIndex' | 'id'>;
+
+/** The pier index follows the very same array as projection and picking. */
+export function siteCodes(rows: readonly Site[]) {
+  let pier = 0;
+  const codes = new Map<string, string>();
+  for (const b of rows)
+    codes.set(b.id, b.tileIndex === null ? 'P' + ++pier : String(b.tileIndex + 1).padStart(2, '0'));
+  return codes;
+}
+type Plate = {
+  index: number;
+  code: string;
+  x: number;
+  y: number;
+  kind: 'build' | 'repair' | 'remove';
+  priority: number;
+};
+type Bounds = { width: number; height: number };
+type ActiveSite = Pick<PlanetBuilding, 'id' | 'status' | 'condition' | 'completesAt'>;
+export function placeBeacons(
+  positions: readonly Projected[],
+  buildings: ReadonlyMap<number, ActiveSite>,
+  codes: ReadonlyMap<string, string>,
+  selected: string | null,
+  pointer: number,
+  shields: readonly ProjectedPost[],
+  bounds: Bounds,
+) {
+  const requests: Plate[] = [];
+  for (const [index, p] of positions.entries()) {
+    const site = buildings.get(index);
+    if (!site) continue;
+    const repairing = site.condition?.repairDueAt != null;
+    if (!site.completesAt && !repairing) continue;
+    const code = codes.get(site.id);
+    if (!code) continue;
+    const kind = repairing ? 'repair' : site.status === 'demolishing' ? 'remove' : 'build';
+    const priority =
+      index === pointer ? 0 : site.id === selected ? 1 : kind === 'repair' ? 2 : kind === 'remove' ? 3 : 4;
+    const x = Math.round(p.x),
+      y = Math.round(p.top);
+    if (!Number.isFinite(x + y) || x < 25 || y < 79 || x > bounds.width - 25 || y > bounds.height - 20)
+      continue;
+    if (x < 269 && y < 240) continue;
+    if (shields.some((post) => Math.abs(post.x - x) < 47 && Math.abs(post.y - y) < 40)) continue;
+    requests.push({ index, x, y, code, kind, priority });
+  }
+  // Never move a plate to a different roof. The works list is exhaustive.
+  requests.sort((a, b) => a.priority - b.priority || a.index - b.index);
+  const result: Plate[] = [];
+  for (const point of requests) {
+    if (!result.some((p) => Math.abs(point.x - p.x) < 46 && Math.abs(point.y - p.y) < 31))
+      result.push(point);
+  }
+  return result;
+}

@@ -2,6 +2,8 @@
 
 ## [Non publié]
 
+- **Chantiers voisins** — Retrouvez le numéro de chaque dépôt ou ponton dans la liste des travaux. Sélectionnez sa ligne pour rapprocher la caméra. Les voyants laissent les bâtiments visibles et la liste garde chaque échéance, même si deux sites se confondent sous un angle rasant. La confirmation d’une commande suit la langue choisie en cours de jeu.
+
 - **Du stock à la cale** — Examinez les 31 marchandises de votre colonie sur un plateau orientable. Les vignettes, la soute et les fiches montrent le même conditionnement. Chaque case ouvre une vue sans engager de transfert, même à stock nul. Sur la carte, la portée du télescope permet de cadrer son cercle en un geste, y compris sur l’écran de secours.
 
 - **Exercice de débarquement** — En développement, la rubrique consacrée au combat ouvre un terrain d’essai indépendant. Comparez les portées actuelles et une variante du canon, suivez le même équipage de l’orbite au sol et confiez-lui la couverture de la piste, la neutralisation du relais ou la protection des habitants. L’exercice laisse votre carrière intacte.

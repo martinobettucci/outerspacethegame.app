@@ -1,3 +1,5 @@
+/** @verifies docs/BACKLOG.md#O1-47 | docs/DESIGN_SYSTEM_APP.md §§14.51, 14.81 | docs/DAT.md §14.61 | docs/MANUAL_PLAN.md §10.62 */
+/** @spec docs/BACKLOG.md#O1-47 | docs/DESIGN_SYSTEM_APP.md §§14.51, 14.81 | docs/DAT.md §14.61 | docs/MANUAL_PLAN.md §10.62 */
 /** @verifies docs/BACKLOG.md#O6-37 | docs/OVERHAUL.md §O6.37 | docs/DESIGN_SYSTEM_APP.md §§5, 14.24 */
 /** @spec docs/BACKLOG.md#O6-37 | docs/OVERHAUL.md §O6.37 | docs/DESIGN_SYSTEM_APP.md §§5, 14.24 */
 /** @spec docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM_APP.md §14.79 | docs/MANUAL_PLAN.md §10.59 */
@@ -21,7 +23,10 @@ test('A new Sovereign keeps enough ore for the first mine', async ({ page }, inf
 
   await page.goto('/');
   await button('No account? Awaken a new Sovereign').click();
-  await enter('E-mail', 'first-mine-' + Date.now() + '@atg.local');
+  await enter(
+    'E-mail', // Repeat the same seven neighbouring jobs in a fresh development universe.
+    'first-mine-1798157955750@atg.local',
+  );
   await enter('Password', 'Mine-' + Date.now() + '-ore');
   await enter('Sovereign name', 'Prospector');
   await button('Awaken').click();
@@ -51,7 +56,10 @@ test('A new Sovereign keeps enough ore for the first mine', async ({ page }, inf
     const left = await studies.count();
     await openCard(studies.last());
     await shot('01-study-' + step);
-    await studies.last().getByRole('button', { name: /^Unlock/ }).click();
+    await studies
+      .last()
+      .getByRole('button', { name: /^Unlock/ })
+      .click();
     await expect(studies).toHaveCount(left - 1);
   }
   // Depots of 10 T could end on 8 or 9 T, still enough for the mine. The probe pad breaks that series.
@@ -71,7 +79,9 @@ test('A new Sovereign keeps enough ore for the first mine', async ({ page }, inf
     await settle(/depot/i);
   }
   await openCard(depot);
-  await expect(notice).toHaveText(/^Leaves [\d.]+ T of ore\. The first ore mine costs 8 T and would have to wait\.$/);
+  await expect(notice).toHaveText(
+    /^Leaves [\d.]+ T of ore\. The first ore mine costs 8 T and would have to wait\.$/,
+  );
   await expect(depot.getByRole('button', { name: 'Place', exact: true })).toBeEnabled();
   console.log('After', placed, 'depots:', await notice.innerText());
   await shot('02-notice-en');
@@ -83,16 +93,91 @@ test('A new Sovereign keeps enough ore for the first mine', async ({ page }, inf
   };
   await language('Bridge settings', 'Français');
   await openCard(depot);
-  await expect(notice).toHaveText(/^Laisse [\d,]+ T de minerai\. La première mine de minerai coûte 8 T et devrait attendre\.$/);
+  await expect(notice).toHaveText(
+    /^Laisse [\d,]+ T de minerai\. La première mine de minerai coûte 8 T et devrait attendre\.$/,
+  );
   console.log(await notice.innerText());
   await shot('03-notice-fr');
+  const jobs = page.getByRole('region', { name: 'Chantiers en cours' }).locator('[data-work-site]');
+  expect(placed).toBeGreaterThanOrEqual(6);
+  await expect(jobs).toHaveCount(placed + Number(parseInt(reading, 10) % 10 >= 8));
+  await expect(page.getByRole('button', { name: /^Minerai [0-9]/ })).toHaveCount(1);
+  const flash = page.locator('.planet-notice');
+  await expect(flash).toHaveText('Construction lancée.', { timeout: 2400 });
+  const roofLights = page.locator('.work-beacon');
+  const sites = await jobs.evaluateAll((buttons) => buttons.map((b) => b.getAttribute('data-work-site')));
+  expect(new Set(sites).size).toBe(sites.length);
+  const checkLights = async () => {
+    await expect(roofLights.first()).toBeVisible();
+    const results = await roofLights.evaluateAll((nodes) =>
+      nodes.map((n) => {
+        const box = n.getBoundingClientRect();
+        return { id: n.textContent, x: box.x, y: box.y, right: box.right, bottom: box.bottom };
+      }),
+    );
+    expect(results.length).toBeGreaterThan(0);
+    for (const [i, lamp] of results.entries()) {
+      expect(sites).toContain(lamp.id);
+      for (const other of results.slice(i + 1)) {
+        expect(
+          lamp.x >= other.right ||
+            lamp.right <= other.x ||
+            lamp.y >= other.bottom ||
+            lamp.bottom <= other.y,
+        ).toBe(true);
+      }
+    }
+    console.log('Projected sites', results.map((p) => p.id).join(' '), 'of', sites.length);
+  };
+  await checkLights();
+  const ordinary = await jobs.evaluateAll((buttons) => {
+    const clip = buttons[0]!.parentElement!.getBoundingClientRect();
+    return buttons.slice(0, 2).every((b) => {
+      const r = b.getBoundingClientRect();
+      return r.top >= clip.top - 1 && r.bottom <= clip.bottom + 1;
+    });
+  });
+  expect(ordinary).toBe(true);
+  await button('Tourner à droite').click();
+  await button('Incliner vers le bas').click();
+  await button('Dézoomer').click();
+  await page.waitForTimeout(540);
+  await checkLights();
+  await shot('03-turn');
+  await button('Réinitialiser la vue').click();
+  const firstSite = jobs.first();
+  await expect(firstSite).toContainText('en jeu');
+  await expect(firstSite).toContainText('réel');
+  await firstSite.click();
+  const panel = page.getByRole('region', { name: 'Réglages du bâtiment' });
+  await expect(panel).toBeVisible();
+  await page.waitForTimeout(450);
+  await checkLights();
+  await shot('03-location');
+  await panel.getByRole('button', { name: 'Annuler', exact: true }).click();
+  await expect(panel).toHaveCount(0);
+  await button('Réinitialiser la vue').click();
+  await page.mouse.move(2, 2);
+  await page.keyboard.press('Tab');
+  for (let i = 0; i < 150; i++) {
+    if (await jobs.last().and(page.locator(':focus')).count()) break;
+    await page.keyboard.press('Tab');
+  }
+  await expect(jobs.last()).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(panel).toBeVisible();
+  await panel.getByRole('button', { name: 'Annuler', exact: true }).click();
+  await button('Réinitialiser la vue').click();
   await language('Réglages de passerelle', 'English');
 
   // The mine itself carries no notice. Once it is under way, neither does the depot.
   await openCard(mine);
   await expect(mine.getByRole('note')).toHaveCount(0);
   await mine.getByRole('button', { name: 'Place', exact: true }).click();
-  await page.getByRole('dialog').getByRole('button', { name: /Extract ore/ }).click();
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: /Extract ore/ })
+    .click();
   await settle(/mine/i);
   await openCard(depot);
   await expect(notice).toHaveCount(0);

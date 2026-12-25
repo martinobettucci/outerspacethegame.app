@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-47 | docs/DESIGN_SYSTEM_APP.md §§14.51, 14.81 | docs/DAT.md §14.61 | docs/MANUAL_PLAN.md §10.62 */
 /** @spec docs/BACKLOG.md#O4-14 | docs/COMBAT.md §25 | docs/ANIMATION.md §12 | docs/DESIGN_SYSTEM_APP.md §14.74 | docs/MANUAL_PLAN.md §10.53 | docs/DAT.md §14.54 */
 /** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
 /* @spec docs/BACKLOG.md#O4-1 | docs/OVERHAUL.md §O4.1 | docs/COMBAT.md §10 | docs/ANIMATION.md §6 | docs/DESIGN_SYSTEM_APP.md §14.51 | docs/MANUAL_PLAN.md §10.29 */
@@ -540,3 +541,65 @@
 .planet-post[data-power="off"] span {color:#ffd294;border-color:#ffc36893}
 .planet-post:is(:hover,:focus-visible) span {background:#9dfaea;color:#07141b;text-shadow:none}
 .planet-post:focus-visible {outline:2px solid #ffc965;outline-offset:1px}
+
+/* Numbered roof lights follow the building's projected mast, without changing picking. */
+.planet-scene .work-beacon{
+  --lamp:#ffd391;box-sizing:border-box;position:absolute;z-index:5;pointer-events:none;
+  transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;gap:4px;
+  min-width:35px;max-width:44px;height:19px;padding:1px 5px;
+  font:700 11px/1 var(--font-mono);font-variant-numeric:tabular-nums;letter-spacing:.02em;
+  color:var(--lamp);text-shadow:0 0 7px color-mix(in srgb,currentColor 44%,transparent);
+  background:linear-gradient(180deg,#2c3539,#0a1014 44%,#0a1116);
+  border:1px solid color-mix(in srgb,currentColor 74%,#0c1820);
+  border-radius:3px;box-shadow:0 1px 0 #000,inset 0 1px 1px #bccac627,0 2px 6px #000b;
+}
+.planet-scene .work-beacon::after{
+  content:"";position:absolute;top:100%;height:8px;left:50%;width:1px;
+  background:linear-gradient(currentColor,#ffcf7e24)
+}
+.planet-scene .work-beacon i{
+  box-sizing:border-box;width:6px;height:6px;border-radius:50%;background:currentColor;
+  box-shadow:0 0 6px currentColor,inset -1px -1px #0005;
+}
+.planet-scene .work-beacon[data-kind="remove"]{--lamp:#ffa48a}
+.planet-scene .work-beacon[data-kind="remove"] i{height:2px;border-radius:0}
+.planet-scene .work-beacon[data-kind="repair"]{--lamp:#9be6fc}
+.planet-scene .work-beacon[data-kind="repair"] i{
+  border-radius:0;clip-path:polygon(33% 0,67% 0,67% 33%,100% 33%,100% 67%,67% 67%,67% 100%,33% 100%,33% 67%,0 67%,0 33%,33% 33%)
+}
+.planet-scene .work-beacon[data-highlight]{
+  outline:1px solid white;outline-offset:2px;box-shadow:0 0 8px #000,0 0 11px currentColor
+}
+.planet-scene .surface-plot .ls-operation-timer{
+  width:100%;margin-top:5px;padding:5px 6px;min-height:0;text-transform:none;
+}
+.planet-scene .surface-plot .ls-operation-timer__label,
+.planet-scene .surface-plot .ls-operation-timer__deadline{display:none}
+.planet-scene .surface-plot .ls-operation-timer__value{font-size:11px;white-space:normal;line-height:1.28}
+.planet-scene .planet-active-works__list>button[data-work-site]:is(:focus-visible,:hover){
+  outline:1px solid var(--light-warm);outline-offset:1px
+}
+.planet-scene .planet-active-works__list .site-alarm .ls-operation-timer{margin:1px 0 0;max-width:100%;min-width:0}
+.planet-scene .planet-active-works__list .site-alarm .ls-operation-timer__label{display:none}
+@keyframes construction-lamp {0%,19%,100% {opacity:1} 61%,76% {opacity:.48}}
+@media(prefers-reduced-motion:no-preference){
+ .planet-scene .work-beacon:not([data-highlight]) i{animation:construction-lamp 2.4s ease-in-out infinite}
+}
+@media(forced-colors:active){
+ .planet-scene .work-beacon{border:1px solid CanvasText;background:Canvas;color:CanvasText}
+ .planet-scene .work-beacon i{background:CanvasText;forced-color-adjust:none}
+}
+
+/* Two complete ordinary work orders fit before the scroll gutter. */
+.planet-scene .planet-active-works>header{min-height:31px;padding-block:4px;font-size:9px}
+.planet-scene .planet-active-works>.planet-active-works__list{
+  max-height:119px;padding:4px 6px;gap:4px;scroll-padding-block:4px;scroll-snap-type:y proximity;
+  scrollbar-width:thin;scrollbar-color:#97aaae66 #080d11;
+}
+.planet-scene .planet-active-works__list>button{scroll-snap-align:start}
+.planet-scene .planet-active-works .ls-operation-timer{padding:4px 6px}
+.planet-scene .planet-active-works .ls-operation-timer__copy{gap:1px}
+.planet-scene .planet-active-works .ls-operation-timer__value{font-size:11px;line-height:1.2;gap:1px 6px}
+.planet-scene .planet-active-works .ls-operation-timer__label{white-space:normal;overflow-wrap:anywhere;letter-spacing:.06em}
+.planet-scene .planet-active-works .ls-operation-timer__game{color:#ffd590}
+.planet-scene .planet-active-works .ls-operation-timer__value{font-variant-numeric:tabular-nums}

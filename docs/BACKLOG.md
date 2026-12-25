@@ -344,7 +344,7 @@ and W/R rows remain the inventory for individual mechanics.
 - [x] O6.37 · Open construction cards after placing another site. OVERHAUL §O6.37 and DESIGN_SYSTEM_APP §§5, 14.24.
 
 <a id="O1-47"></a>
-- [~] O1.47 · Identify concurrent works on a dense colony, switch language without stale feedback. O1.40, DESIGN_SYSTEM_APP §§14.51, 14.81, DAT §14.61 and MANUAL_PLAN §10.62.
+- [x] O1.47 · Identify concurrent works on a dense colony, switch language without stale feedback. O1.40, DESIGN_SYSTEM_APP §§14.51, 14.81, DAT §14.61 and MANUAL_PLAN §10.62.
 
 <a id="O6-38"></a>
 - [~] O6.38 · Five return journeys from a fresh career. OVERHAUL §§O6.32 and O6.38, FIRST_HOUR §§1–2, FLIGHT §§1, 5, 8, 10, 12, 15, COMBAT §§1–7, BROADCAST §7 and BOURSE §§1, 9.

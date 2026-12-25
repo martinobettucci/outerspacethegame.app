@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-47 | docs/DESIGN_SYSTEM_APP.md §§14.51, 14.81 | docs/DAT.md §14.61 | docs/MANUAL_PLAN.md §10.62 */
 /** @spec docs/BACKLOG.md#O4-14 | docs/COMBAT.md §25 | docs/ANIMATION.md §12 | docs/DESIGN_SYSTEM_APP.md §14.74 | docs/MANUAL_PLAN.md §10.53 | docs/DAT.md §14.54 */
 /** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
@@ -39,13 +40,17 @@ type BoardProps = {
   place: (index: number) => void;
   cancel: () => void;
 };
-const human = (key: string) => key.replace(/_/g, ' ');
+import {term} from '../i18n/catalogue';
+import {siteCodes,placeBeacons} from './workBeacons';
 export function ColonyBoard(props: BoardProps) {
   const {copy,format}=useCombatText();
   const [posts,setPosts]=useState<ProjectedPost[]>([]);
   const [station,setStation]=useState<string>();
   const activeGuard=posts.some(p=>p.id===station)?station:posts[0]?.id;
-  const legends = colonyLabels[usePanelLanguage()];
+  const lang=usePanelLanguage(),fr=lang==='fr';
+  const human=(key:string)=>term(lang,key);
+  const legends = colonyLabels[lang];
+  const [frame,setFrame]=useState({width:0,height:0});
   const mount = useRef<HTMLDivElement>(null);
   const parcelRadar = useRef<HTMLElement>(null);
   const surface = useRef<ReturnType<typeof createSurface> | null>(null);
@@ -84,6 +89,7 @@ export function ColonyBoard(props: BoardProps) {
             else if (card && index >= 0 && index < planet.tiles) place(index);
           },
           view: (pins, p,guards) => {
+            setFrame(prev=>prev.width===host.clientWidth&&prev.height===host.clientHeight?prev:{width:host.clientWidth,height:host.clientHeight});
             setPosts(guards);
             setPositions(pins);
             setPose(p);
@@ -167,17 +173,20 @@ export function ColonyBoard(props: BoardProps) {
       ? (planet.hibernation.sealedMs ?? planet.hibernation.dueMs)
       : null;
   const reading = (b: PlanetBuilding | undefined) =>
-    b ? readSite(b.condition, b.status, now, props.scale, stopped) : null;
+    b ? readSite(b.condition, b.status, now, props.scale, stopped,lang) : null;
   const incident = reading(tip);
   const closeUp =
     error && selected && selected === props.closeUp?.id
       ? planet.buildings.find((b) => b.id === selected)
       : undefined;
   const closeReading = reading(closeUp);
+  const codes=siteCodes(planet.buildings);
+  const beacons=placeBeacons(positions,buildings,codes,selected,target,card?[]:posts,frame);
+  const atWork=tip&&planet.machining?.find(o=>o.targetId===tip.id);
   const targetName =
     target < planet.tiles
       ? 'Site ' + String(target + 1).padStart(2, '0')
-      : 'Pier ' + (target - planet.tiles + 1);
+      : (fr?'Ponton ':'Pier ') + (target - planet.tiles + 1);
   const zoom = (level: number) => surface.current?.zoom(level);
   return (
     <>
@@ -203,19 +212,24 @@ export function ColonyBoard(props: BoardProps) {
         })}
       </div>}
       <div className="planet-tile-keyboard-layer" role="group" aria-label={legends.planetSurfaceTiles}>
-        {positions.map(({ x, y, top }, index) => {
+        {beacons.map(({index,code,x,y,priority,kind})=>(
+          <span key={'work-'+index} className="work-beacon" data-kind={kind}
+            data-highlight={priority<2||undefined} aria-hidden="true"
+            style={{left:x,top:y}}>
+            <i/>{code}
+          </span>
+        ))}
+        {positions.map(({ x, y }, index) => {
           const b = buildings.get(index);
           if (!b && (!card || index >= planet.tiles)) return null;
           const label =
             b && index >= planet.tiles
-              ? 'Service pier ' + (index - planet.tiles + 1) + ' — ' + human(b.key) + ' L' + b.level
+              ? (fr?'Ponton de service ':'Service pier ') + (index - planet.tiles + 1) + ' — ' + human(b.key) + ' L' + b.level
               : b
-                ? `Tile ${index + 1} — ${human(b.key)} L${b.level}`
-                : `Tile ${index + 1} — build ${human(card!)}`;
-          const repair = b?.condition?.repairDueAt;
+                ? `${legends.tile} ${index + 1} — ${human(b.key)} L${b.level}`
+                : `${legends.tile} ${index + 1} — ${fr?'construire':'build'} ${human(card!)}`;
           const sight = reading(b);
           const state = sight ? [sight.label, sight.status, sight.armour].join(' · ') : '';
-          const order = b && planet.machining?.find((o) => o.targetId === b.id);
           return (
             <span key={index}>
               <button
@@ -233,38 +247,6 @@ export function ColonyBoard(props: BoardProps) {
                   {index >= planet.tiles ? 'P' + (index - planet.tiles + 1) : index + 1}
                 </span>
               </button>
-              {b && repair && (
-                <div
-                  className="planet-world-operation"
-                  aria-hidden="true"
-                  style={{ left: x, top: Math.max(82, top) }}
-                >
-                  <OperationTimer
-                    label={human(b.key) + ' · repairs'}
-                    completesAt={new Date(repair).toISOString()}
-                    tone="violet"
-                    compact
-                  />
-                </div>
-              )}
-              {b?.completesAt && (
-                <div
-                  className="planet-world-operation"
-                  aria-hidden="true"
-                  style={{ left: x, top: Math.max(82, top) }}
-                >
-                  {order ? (
-                    <ProgressLine order={order} />
-                  ) : (
-                    <OperationTimer
-                      completesAt={b.completesAt}
-                      label={human(b.key) + ' · ' + b.status}
-                      tone={b.status === 'demolishing' ? 'danger' : 'warning'}
-                      compact
-                    />
-                  )}
-                </div>
-              )}
             </span>
           );
         })}
@@ -281,7 +263,7 @@ export function ColonyBoard(props: BoardProps) {
                 }
                 alt=""
               />
-              <SightPlate
+              <SightPlate lang={lang}
                 name={human(closeUp.key)}
                 level={closeUp.level}
                 sight={closeReading}
@@ -367,14 +349,14 @@ export function ColonyBoard(props: BoardProps) {
                 <Minus size={16} aria-hidden />
               </button>
               <Analog
-                name="Surface zoom"
+                name={fr?'Zoom de surface':'Surface zoom'}
                 kind="rotary"
                 min={surfaceLimits.minZoom}
                 max={surfaceLimits.maxZoom}
                 value={pose.zoom}
                 onValue={zoom}
                 step={0.01}
-                formatted={pose.zoom.toFixed(2) + '×'}
+                formatted={pose.zoom.toFixed(2).replace('.',fr?',':'.') + '×'}
               />
               <button type="button" aria-label={legends.zoomIn} onClick={() => zoom(pose.zoom * 1.25)}>
                 <Plus size={16} aria-hidden />
@@ -383,7 +365,7 @@ export function ColonyBoard(props: BoardProps) {
             <BearingControls name="Surface" turn={(key) => surface.current?.key(key)} />
             <div className="surface-bearing" title={legends.dragToPanRightDrag}>
               <span>
-                {legends.mag} <strong>{pose.zoom.toFixed(2)}×</strong>
+                {legends.mag} <strong>{pose.zoom.toFixed(2).replace('.',fr?',':'.')}×</strong>
               </span>
               <span>
                 AZ <b>{Math.round(pose.yaw) % 360}°</b> {legends.el} <b>{Math.round(pose.tilt)}°</b>
@@ -393,16 +375,17 @@ export function ColonyBoard(props: BoardProps) {
         )}
       </div>
       {!error && target >= 0 && tip && incident && (
-        <SightPlate sight={incident} site={targetName} name={human(tip.key)} level={tip.level} />
+        <SightPlate lang={lang} sight={incident} site={targetName} name={human(tip.key)} level={tip.level} />
       )}
       {!error && target >= 0 && !incident && (
         <div className="surface-plot">
           <b>{targetName}</b>
           {tip
-            ? human(tip.key) + ' · L' + tip.level + ' · ' + tip.status
+            ? human(tip.key) + ' · L' + tip.level + ' · ' + human(tip.status)
             : card
               ? `${legends.place} ` + human(card)
               : legends.unoccupied}
+          {tip?.completesAt&&(atWork?<ProgressLine order={atWork}/>:<OperationTimer label={human(tip.status)} completesAt={tip.completesAt} compact tone={tip.status==='demolishing'?'danger':'warning'}/>)}
         </div>
       )}
     </>
