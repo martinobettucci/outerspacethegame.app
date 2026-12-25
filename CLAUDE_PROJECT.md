@@ -78,18 +78,27 @@ S'applique à l'agent principal, que ce soit Claude Code ou Codex.
   `claude -p --model claude-opus-5-6 --effort high --permission-mode auto --settings '{"ultracode":true}' "<mission>" < /dev/null`.
   En session de fond, remplacer `-p` par `--bg` et ajouter
   `"worktree":{"bgIsolation":"none"}` aux réglages.
+- **Forfait d'abord, crédit API ensuite (exigence du responsable, 25 décembre
+  2026).** Une mission va d'abord à un sous-agent du forfait Claude : Opus pour
+  la conception, la 3D, l'architecture et le difficile, Sonnet
+  (`--model claude-sonnet-5-6`) pour les tâches bornées. Sonnet et Haiku par
+  OpenCode, payés par le crédit API, sont le deuxième choix, quand le forfait
+  commence à se serrer : 75 % consommés sur la fenêtre de cinq heures, ou moins
+  de 25 % restants sur la semaine. DeepSeek et Qwen, gratuits, restent
+  utilisables à tout moment pour épargner le forfait, dans leurs usages.
 - **Lancement d'OpenCode CLI** (exigence du responsable, 25 décembre 2026),
   quatre modèles d'appoint. Aucun n'écrit dans le projet : il rapporte dans son
   dossier et l'agent principal intègre. Usages fixés sur essais (JOURNAL O6.53) :
-  - Haiku 5.5, `anthropic/claude-haiku-5-5` : choix par défaut de toute tâche
-    bornée. Libellé, classe CSS, dépendances, résumé, lecture d'un écran,
+  - Haiku 5.5, `anthropic/claude-haiku-5-5` : dès que le forfait se serre, choix
+    par défaut de toute tâche bornée. Libellé, classe CSS, dépendances, résumé, lecture d'un écran,
     relecture d'un fichier contre sa règle, petite fonction entièrement
     spécifiée. Rapide, et environ onze fois moins cher que Sonnet.
   - DeepSeek Flash v4.1, `opencode/deepseek-v4.1-flash-free` : premier choix pour
     la logique, la recherche d'un défaut et les longues lectures, tant que sa
     limite gratuite le permet. Une mission à la fois. Jamais de conception ni
     de 3D.
-  - Sonnet 5.6, `anthropic/claude-sonnet-5-6#medium` : seconde lecture d'une
+  - Sonnet 5.6, `anthropic/claude-sonnet-5-6#medium` : dès que le forfait se
+    serre, seconde lecture d'une
     livraison délicate, défaut à plusieurs causes, logique lorsque DeepSeek est
     à sa limite, ou réponse attendue pour continuer.
   - Qwen 3.6, `lelabs/qwen3.6:35b`, serveur privé du responsable, sans limite :
@@ -98,8 +107,8 @@ S'applique à l'agent principal, que ce soit Claude Code ou Codex.
     fois, dix minutes au plus. Jamais un défaut à corriger, un relevé exhaustif
     ni un chiffre lu sur un écran.
   - Relais : « Free usage limit reached » veut dire que DeepSeek est à sa
-    limite. Ne pas insister, passer à Haiku si la tâche est simple, à Sonnet
-    sinon, et réessayer DeepSeek dix minutes plus tard. Une tâche ratée deux fois
+    limite. Ne pas insister, passer à Sonnet du forfait, ou s'il se serre à
+    Haiku pour une tâche simple et à Sonnet par OpenCode sinon, et réessayer DeepSeek dix minutes plus tard. Une tâche ratée deux fois
     monte d'un modèle : Qwen, Haiku, Sonnet, puis Claude Opus.
   - Restent à Claude Opus : la conception, la 3D, l'architecture, un changement
     sur plusieurs paquets et l'intégration.
@@ -152,6 +161,8 @@ S'applique à l'agent principal, que ce soit Claude Code ou Codex.
 - **Coût, délai et machine (exigence du responsable, 25 décembre 2026).** Le but
   est de faire avancer le jeu le plus possible. Prendre le modèle le moins cher
   qui réussit la tâche, et payer plus seulement si l'attente bloque la suite.
+  - Le forfait est déjà payé : l'employer avant le crédit API, sans dépasser ses
+    seuils.
   - Avant chaque lot, lire `uptime` et `free -g`. Un modèle est distant, mais
     chaque mission OpenCode occupe environ 400 Mo. Ce sont les tests, les
     navigateurs et les builds qui saturent la machine.
