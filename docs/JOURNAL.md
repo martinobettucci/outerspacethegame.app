@@ -9367,3 +9367,11 @@ Décision : la Bourse devient un poste de la passerelle, sous le Marché, avec l
 - OpenCode approuve ses propres actions. Il tourne donc dans un confinement : lecture de ce que Git suit, écriture dans le seul dossier de la mission.
 - Écarté : isoler aussi le réseau. Le modèle est distant et aucun outil installé ne permet de fermer seulement les ports locaux. La limite est écrite dans le DAT.
 - Relevé des paiements (OpenCode, 143 références vérifiées dans le code) : vingt paiements en marchandises. Ni l’atterrissage, ni le plein sur son propre monde, ni les réparations ne se paient. EXCHANGE §11.2 les annonçait à tort, il est corrigé. Tranché : ces services restent gratuits.
+
+### 2026-12-25 · O2.47 · Fréquence des mondes croisés
+
+- Mesure faite par OpenCode, puis contrôlée : placement comparé au générateur, géométrie refaite par une autre méthode, trois autres graines, trajets classés par longueur.
+- Le premier tableau annonçait 47 % de trajets arrêtés entre deux joueurs à 1 pc. Le chiffre est juste, mais il vient de traversées d’environ 3 000 pc. Entre voisins, à environ 200 pc, c’est 4 à 5 %.
+- Tranché : la distance reste à 1 pc. Écarté : 2 pc, qui arrêterait la moitié des trajets vers le monde lointain du joueur. Écarté aussi : moins de 1 pc, car les arrêts seraient trop rares pour compter.
+- La consommation des sondes ne change pas : au plus long aller-retour, il leur reste de quoi s’arrêter onze jours.
+- La fonction géométrique et ses six tests entrent dans le dépôt. Aucun trajet ne s’en sert encore.

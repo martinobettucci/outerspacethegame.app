@@ -1726,3 +1726,34 @@ Five controls failed on hiring and two on fuel. The other three sequences protec
 Across all 48 normal histories the earliest settlement was 51.97 and the latest 59.39 game days. **Zero reached the target window of days 30 to 45.** Hardware alone, including blocked careers, averaged 48.17, 48.17, 48.25 and 50.52 days. All 48 accelerated returning histories matched their normal success or refusal, and successful times differed by at most 0.00004 game day. The 48 fresh accelerated registrations each encountered the 45 real day recruitment check. Revisit the combined material bill upstream of launch separately from real eligibility. No rules changed here.
 
 Separate player evidence on an already advanced industry career (voyage 71) reached Nuri with 201 residents after the paid launch and establishment. This exercises the journey and does not measure the date from registration in the table.
+
+## Round 32. How often a trip crosses a world
+
+Development only, O2.47. Fresh galaxies rebuilt with the placement rules of the
+generator, without a database. Four universe seeds, 1,000 players each, about
+5,000 worlds. A world is met when the straight line passes within the radius,
+between the two ends. 2,000 seeded trips per kind and per seed. The trips to
+neighbours join each player to the five nearest, 5,000 per seed. The ranges cover
+the four seeds.
+
+| Trip | Median length (pc) | Met at 1 pc | Met at 2 pc |
+| --- | ---: | ---: | ---: |
+| Inside a pocket | 41 to 42 | 0.8 to 1.6 % | 2.1 to 2.9 % |
+| To one of the five nearest players | 200 to 203 | 3.7 to 5.0 % | 7.7 to 8.7 % |
+| To the player's own far world | 2,426 to 2,575 | 31.9 to 32.4 % | 51.5 to 52.7 % |
+| Between any two players | 3,046 to 3,194 | 46.4 to 47.6 % | 69.0 to 71.0 % |
+
+With 100 players at 1 pc, the same trips give 0.1 to 2.1 %, 3.2 to 6.2 %, 12.0
+to 16.1 % and 14.3 to 18.3 %.
+
+The last line is not a usual trip: it crosses the galaxy, six times the range of
+a small cargo with improved tanks. Per 1,000 pc, a line meets 0.16 to 0.25 world
+outside the pockets. **The radius stays at 1 pc.** Stops are rare near home and
+belong to long expeditions.
+
+One day of hover costs a small hull 0.2 u, the fuel of 1 pc. A probe on the
+longest return trip, 1,386 pc, keeps 0.7 u, which is eleven days of hover at
+0.06 u. No probe value changes.
+
+Not measured: settlers lost, tolls, later colonies, telescopes and artificial
+worlds. These are galaxies at registration, not after months of play.

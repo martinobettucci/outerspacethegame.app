@@ -20,7 +20,6 @@ session `d6a714f1`. Dossiers : `.tmp/claude/<mission>-u/`.
 | `wf_15ffe2d5-c37` | ship-panel-sight-conquest | `ship-tabs` (O1.63), `trip-sight` (O1.64, O1.65), `conquest-proofs` (O4.20) | arrêté 11:13, repris 25/12 13:55 |
 | Agent Claude | `.tmp/claude/docs-rules-u/MISSION.md` | `docs-rules` : O6.50, règles, bible, guide et contrats par domaine | lancé 25/12 15:40 |
 | Agent Claude | `.tmp/claude/docs-tech-u/MISSION.md` | `docs-tech` : O6.50, interface, architecture, schéma, plans, backlog | lancé 25/12 15:40 |
-| OpenCode, DeepSeek | `.tmp/claude/oc-stops-u/MISSION.md` | mesure de la fréquence des mondes croisés, avant O2.47 | lancé 25/12 15:40 |
 
 ## Preuves du coordinateur
 

@@ -840,10 +840,13 @@ not stop there again. Several worlds on one line make several stops.
 settlers includes the stops known at that time. Provisions advised at
 departure keep one spare day.
 
-Measure before serving: how often a leg meets a world in the pocket, on the
-frontier and between distant colonies, the fuel spent on stops, probes lost,
-settlers lost. If a probe with a full tank no longer comes back from the
-range of the best telescope, change its hover burn and not the rule.
+**Frequency.** On fresh galaxies of 1,000 players, 1 pc gives a stop on about
+1 % of the trips inside a pocket, 4 to 5 % of the trips to one of the five
+nearest players and a third of the trips to the player's own far world
+(BALANCE_LOG Round 32). A leg of 1,000 pc meets about 0.2 world. The radius
+stays at 1 pc: at 2 pc, half of the trips to a far world would stop. A probe at
+the range of the best telescope comes back with fuel for eleven days of stops.
+Still to measure before serving: settlers lost.
 
 Proof: geometry at both limits, a stop at a known and an unknown world, a
 review and a direct request that reveal nothing, two worlds on one line, a
