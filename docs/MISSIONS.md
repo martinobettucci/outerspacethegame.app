@@ -23,9 +23,6 @@ session `d6a714f1`. Dossiers : `.tmp/claude/<mission>-u/`.
 
 ## Preuves du coordinateur
 
-Arbre : tag `shipnext` du clone `.tmp/claude/solo-main/repo2`, deux commits à livrer (O4.18, O4.19).
-
 | Preuve | Pour | État |
 |---|---|---|
-| Intégration ×3600, specs ground-view, combat-rules, crusader, codex, onboarding, spawn-visual, manual, governance, parcours combat | O4.18, O4.19 | relancé 25/12 11:41, `q6.sh` sur `repo2` |
 | Jeu ouvert au téléphone sur le réseau local | O6.46 | ouvert, `phone.sh` |
