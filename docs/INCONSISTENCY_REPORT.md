@@ -78,3 +78,11 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Finding: `services/fleetRadar.ts` gives no radar to a ship docked aboard a carrier (COMBAT §15). The `sight` query in `services/world.ts`, and the similar one in `bodyIntel`, still count that ship.
 - Measure: a freighter with a basic signal mirror, docked aboard a stopped carrier, reveals a planet 50 pc away. The carrier alone sees 20 pc. No circle shows this range.
 - To decide: remove that sight on the server, or grant and draw it. Removing it takes sight away from players who carry a probe or a mirror.
+
+### L’aperçu d’un gouverneur écrit « -0 perdus »
+- Status: open
+- Constat : dans la gouvernance d’une colonie, l’aperçu écrit « -0 lost » ou « -0 perdus » quand aucune technologie n’est perdue. Vu dans `voices.play.ts`, image `1b-seal`.
+
+### La liste des travaux couvre un avis sur téléphone
+- Status: open
+- Constat : sur téléphone, à partir de trois travaux en cours, leur liste couvre l’avis « Chantier lancé » en bas à gauche. Vu dans `voices.play.ts`, images `3-` à `5-`.

@@ -1,10 +1,12 @@
+/** @spec docs/BACKLOG.md#O4-20 | docs/COMBAT.md §§5, 7 | docs/DAT.md §§14.33, 14.64 | docs/DESIGN_SYSTEM_APP.md §§14.55, 14.83 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @spec docs/BACKLOG.md#O1-48 | docs/DAT.md §14.64 | docs/DESIGN_SYSTEM_APP.md §14.83 | docs/SCHEMA.md §097 | docs/MANUAL_PLAN.md §10.64 */
 /** @spec docs/BACKLOG.md#O4-3 | docs/BACKLOG.md#O4-4 | docs/COMBAT.md §§12–13 | docs/SCHEMA.md §089 | docs/DAT.md §§14.34–14.35 | docs/DESIGN_SYSTEM_APP.md §§14.58–14.59 | docs/MANUAL_PLAN.md §§10.35–10.36 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/DESIGN_GUIDE.md §6/§9.2/§10 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6/§14 | docs/MANUAL_PLAN.md §6 */
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { localFleet, localHull } from '../i18n/issuedNames';
+import { localOperation } from '../i18n/combatMail';
 import { useLanguage } from '../i18n/session';
 import { Swords, AlertTriangle, Check, FileText, Radar, RefreshCw, Shield, ShieldAlert, X } from 'lucide-react';
 import type { CombatBoard } from '@atg/shared';
@@ -25,7 +27,7 @@ const stations = [
 
 export function CombatScreen() {
   const {copy}=useCombatText();
-  const { view, setView } = useAppState();
+  const { view, setView, refreshMe } = useAppState();
   const active = view.kind === 'combat' ? view : { kind: 'combat' as const };
   const tab = active.tab ?? 'contacts';
   const actions = useDefenseOrders();
@@ -35,9 +37,20 @@ export function CombatScreen() {
   const board = useMemo(() => {
     const raw = feed.value;
     if (!raw || lang === 'en') return raw;
-    return { ...raw, ships: localFleet(raw.ships, lang),
+    const ships = localFleet(raw.ships, lang);
+    return { ...raw, ships, operations: raw.operations.map((operation) => localOperation(operation, ships)),
       harvesting: raw.harvesting.map((site) => ({ ...site, shipName: localHull({ ...site, name: site.shipName }, lang).name })) };
   }, [feed.value, lang]);
+  // @spec docs/BACKLOG.md#O4-20 | docs/COMBAT.md §4. A title that changes hands
+  // while the captain watches here reaches the world keys of the main rail. The board also lists worlds
+  // where a hull of the captain only stands.
+  const holdings = feed.value?.worlds.filter((world) => world.own).map((world) => world.id).sort().join();
+  const held = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    if (holdings === undefined) return;
+    if (held.current !== undefined && held.current !== holdings) void refreshMe();
+    held.current = holdings;
+  }, [holdings, refreshMe]);
   const pending=board?.battles?.length??0
   const engaged = !!pending || !!board?.ships.some((s) => !!s.engagement);
   useEffect(() => {

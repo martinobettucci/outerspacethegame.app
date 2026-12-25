@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-20 | docs/COMBAT.md §§5, 7 | docs/DAT.md §§14.33, 14.64 | docs/DESIGN_SYSTEM_APP.md §§14.55, 14.83 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @spec docs/BACKLOG.md#O4-18 | docs/DIPLOMACY.md §5 | docs/COMBAT.md §4 | docs/MANUAL_PLAN.md §6 */
@@ -158,6 +159,8 @@ export interface CombatOperation {
   kind: 'occupy' | 'board';
   actorId: string;
   actorName: string;
+  /** Hull under boarding. A world has only its name. */
+  targetId?: string;
   targetName: string;
   dueAt: number;
   interrupted: boolean;
@@ -303,6 +306,9 @@ export interface CombatReport {
   detail: string;
   round: number | null;
   hits: CombatHit[];
+  /** French reading of the stored wording, with the batteries and buildings
+   * the game named itself. Absent when the server has none. */
+  french?: { title: string; detail: string; names?: Record<string, string> };
 }
 
 export type CombatOrder =

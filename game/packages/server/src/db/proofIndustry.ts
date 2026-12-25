@@ -505,7 +505,7 @@ export class Settlement {
     const missing = facilities.filter(([key, level = 1]) => !final.buildings.some(
       (site) => site.key === key && site.status === 'active' && site.level >= level));
     if (missing.length || !enough(final, reserve) || Object.keys(final.clockDeadlines).length ||
-        (this.career === 'flight' && final.population < 350)) {
+        (facilities === careers.flight.facilities && final.population < 350)) {
       throw new Error(`Incomplete ${this.career} career. Missing sites ${JSON.stringify(missing)}, reserve target ${JSON.stringify(reserve)}, population ${Math.floor(final.population)}.`);
     }
     await this.mark('open to players');

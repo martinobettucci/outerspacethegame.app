@@ -157,8 +157,9 @@ export async function conquer(c: pg.PoolClient, hold: Hold, worldName: string, n
   await recomputePlanetRates(c, hold.body_id, nowMs);
   await reportCombat(c, [hold.owner_id, hold.defender_id], {
     incident: hold.id, when: nowMs, kind: 'occupy', title: `Control transferred · ${worldName}`,
-    detail: `${stock.keptT.toFixed(2)} T, ${articles.seized} articles and ${captured} reserve hulls captured. `
-      + `${stock.returnedT.toFixed(2)} T and ${articles.protected} articles held for local collection.`,
+    detail: `${stock.keptT.toFixed(2)} T, ${articles.seized} article${articles.seized === 1 ? '' : 's'} and `
+      + `${captured} reserve hull${captured === 1 ? '' : 's'} captured. `
+      + `${stock.returnedT.toFixed(2)} T and ${articles.protected} article${articles.protected === 1 ? '' : 's'} held for local collection.`,
   });
   const visitors = guests.map((g) => g.owner_id).filter((id) => ![hold.owner_id, hold.defender_id].includes(id));
   await reportCombat(c, visitors, {

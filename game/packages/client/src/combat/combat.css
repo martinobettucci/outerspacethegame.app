@@ -94,6 +94,12 @@
 }
 .def-hold { align-items: flex-start; }
 .def-hold > .def-inline { font-size: 13px; }
+/* @spec docs/BACKLOG.md#O4-20 | docs/DESIGN_SYSTEM_APP.md §14.56. The clock of a hold
+   lives in the narrowest column of the station. Its words wrap, like the planet's. */
+.def-hold .ls-operation-timer { width: 100%; }
+.def-hold :is(.ls-operation-timer__label, .ls-operation-timer__deadline) {
+  overflow: visible; text-overflow: clip; white-space: normal; overflow-wrap: anywhere;
+}
 .def .def-btn, .def-check, .def-select, .def-field select, .def-search, .def .def-banner {
   display: inline-flex; align-items: center; justify-content: center;
   gap: 7px; border: 1px solid #5b778a83; border-radius: 4px;

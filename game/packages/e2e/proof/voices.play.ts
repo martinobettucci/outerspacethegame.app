@@ -1,0 +1,82 @@
+/** @spec docs/BACKLOG.md#O4-20 | docs/DIPLOMACY.md §5 | docs/GAME_BOOK.md §11 | docs/DESIGN_GUIDE.md §4.1 | docs/OVERHAUL.md §O6.1 | docs/MANUAL_PLAN.md §6 */
+/** @verifies docs/BACKLOG.md#O4-20 | docs/DIPLOMACY.md §5 | docs/GAME_BOOK.md §11 | docs/DESIGN_GUIDE.md §4.1 | docs/OVERHAUL.md §O6.1 | docs/MANUAL_PLAN.md §6 */
+/** Career `conquest council`, TIME_SCALE=1. The colony of an industrialist
+ * starts without any governor and with the flagship in orbit. The same depot
+ * is ordered with no voice, then with one, two, three and four. */
+import { expect, test } from '@playwright/test';
+import { BUILD_HOURS_BY_LEVEL, governancePrivileges, type Archetype } from '@atg/shared';
+import { board, command, flagship, reach, screen, t } from './conquestBridge';
+
+test.use(screen);
+
+test('Give an industrial colony one to four voices and compare the same building order', async ({ page }, info) => {
+  test.setTimeout(400_000);
+  const errors: string[] = [];
+  const b = await board(page, info, 'atlas-30476766', errors);
+  const world = b.nav.getByRole('button', { name: /Rysh/ });
+  const council = page.getByRole('region', { name: t('Governance', 'Gouvernance'), exact: true });
+  const seats = council.getByTestId('governance-g');
+  const tiles = page.getByRole('group', { name: t('Planet surface tiles', 'Cases de la planète') });
+  const deadlines = page.getByRole('timer').locator('time');
+  const read = () => deadlines.evaluateAll((all) => all.map((d) => Date.parse(d.getAttribute('datetime')!)));
+  const measured: number[] = [];
+
+  /** Place one more depot, then read the deadline on its own clock, in hours. */
+  const depot = async (voices: number) => {
+    const card = page.getByRole('article', { name: t(/^depot · placeable/i, /^dépôt · /i) });
+    await expect(card).toBeVisible({ timeout: 45_000 });
+    await card.press('Enter');
+    const plot = tiles.getByRole('button', { name: t(/build depot/i, /construire dépôt/i) }).first();
+    const before = await read();
+    const ordered = Date.now();
+    await plot.press('Enter');
+    // The works list and the building site show the same new deadline.
+    const added = async () => [...new Set((await read()).filter((d) => !before.includes(d)))];
+    await expect.poll(async () => (await added()).length, { timeout: 20_000 }).toBe(1);
+    const due = (await added())[0]!;
+    const voiced: Archetype[] = Array.from({ length: voices }, () => 'industrialist');
+    const rule = BUILD_HOURS_BY_LEVEL[0] * governancePrivileges(voiced).industrialDuration;
+    measured.push((due - ordered) / 3_600_000);
+    // The server stamps the order within the minute that follows the key.
+    expect(measured[voices]!).toBeGreaterThan(rule - 0.005);
+    expect(measured[voices]!).toBeLessThan(rule + 1 / 60);
+    await b.shot(`${voices + 1}-order-with-${voices}-voices`);
+  };
+
+  /** A seat is given for ever: preview, the name of the world, the seal. */
+  const appoint = async (seat: number) => {
+    const chooser = council.getByRole('combobox');
+    await reach(b, chooser);
+    await b.pick(chooser, t('engineer', 'ingénieur'));
+    await reach(b, b.button(t('Preview mask', 'Aperçu des autorisations'), council));
+    await reach(b, council.getByRole('textbox'));
+    await page.keyboard.type('Rysh');
+    if (seat === 1) await b.shot('1b-seal');
+    await reach(b, b.button(t('Install forever', 'Nommer à vie'), council));
+    await expect(seats).toContainText(new RegExp('^' + seat + '/'));
+  };
+
+  await b.press(world);
+  await expect(seats).toContainText(/^0\//, { timeout: 45_000 });
+  await depot(0);
+  for (const seat of [1, 2, 3]) {
+    await appoint(seat);
+    await depot(seat);
+  }
+  // The Sovereign's own ship is the fourth voice of the same type.
+  const helm = await command(b, flagship);
+  await b.press(b.button(t('Berth', 'Quai')));
+  await reach(b, b.button(t('Land', 'Atterrir'), helm));
+  await expect(page.locator('.galaxy-notice')).toContainText(t('Touchdown', 'Atterrissage'));
+  await b.press(world);
+  await expect(council).toContainText(t('Personal ship docked', 'Vaisseau personnel à quai'), { timeout: 45_000 });
+  await depot(4);
+  // Three voices already give the whole privilege. The fourth adds none.
+  const [none, one, two, three, four] = measured;
+  expect(one!).toBeLessThan(none!);
+  expect(two!).toBeLessThan(one!);
+  expect(three!).toBeLessThan(two!);
+  expect(Math.abs(four! - three!)).toBeLessThan(1 / 60);
+  console.log('Hours per depot with 0 to 4 voices:', measured.map((h) => h.toFixed(2)).join(', '));
+  expect(errors).toEqual([]);
+});

@@ -258,11 +258,15 @@ export async function loadProductionSnapshot(
       ? await (await import('../services/diplomacyAccess.js')).visitorRules(client, bodyId, guests)
       : null;
     for (const r of dockedRows) {
-      const { hp, maxHp } = evalShipHull(r, nowMs);
+      const { hp, maxHp, net } = evalShipHull(r, nowMs);
       if (maxHp <= 0) continue;
       const allowed = r.owner_id === body.owner_id || rules?.get(r.owner_id)?.canRepair;
-      const rate = allowed && bestWorkshop > 0 && hp < maxHp - 1e-9
-        ? repairHpPerDay(maxHp, bestWorkshop) : 0;
+      // @spec docs/BACKLOG.md#O4-20 | docs/DESIGN_GUIDE.md §8.7. A full hull in a
+      // place that wears it is held at full, for the steel of that wear alone.
+      const full = hp >= maxHp - 1e-9;
+      const wear = Math.max(0, Number(r.hull_repair_hp_per_day ?? 0) - net);
+      const top = allowed && bestWorkshop > 0 ? repairHpPerDay(maxHp, bestWorkshop) : 0;
+      const rate = full ? Math.min(top, wear) : top;
       if (rate <= 0 && Number(r.hull_wear_hp_per_day) <= 0 && !(r.hull_repair_hp_per_day > 0)) continue;
       repairShips.push({ ...r, repairHpPerDay: rate });
       repairSteelNeeds += rate * REPAIR_STEEL_T_PER_HP;

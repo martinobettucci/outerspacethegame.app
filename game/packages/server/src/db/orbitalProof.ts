@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-20 | docs/COMBAT.md §5 | docs/DESIGN_GUIDE.md §12 | docs/OVERHAUL.md §O6.1 */
 /** @spec docs/BACKLOG.md#O6-42 | docs/OVERHAUL.md §O6.42 | docs/DESIGN_SYSTEM_APP.md §14.84 | docs/MANUAL_PLAN.md §10.65 */
 /** @spec docs/BACKLOG.md#O6-14 | docs/POP_V2_PLAN.md §BD.1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 k | docs/BALANCE_LOG.md Round 14 | docs/DESIGN_SYSTEM_APP.md §14.26 | docs/MANUAL_PLAN.md §10.4 */
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
@@ -34,7 +35,7 @@ import { visibleBodies } from '../services/world.js';
 const day = gameDaysToRealMs(1, config.TIME_SCALE);
 const days = (d: number) => Math.round(day * d);
 const finalDelivery = { steel: 25, cells: 15, crystal: 8, cores: 0 } as const;
-const pilot = { ...gatePlayer, email: 'atlas-30476766@atg.local', displayName: 'Ringwright' };
+export const pilot = { ...gatePlayer, email: 'atlas-30476766@atg.local', displayName: 'Ringwright' };
 async function buildArk(parent: Settlement) {
   const { pool, host } = parent;
   const { playerId, bodyId } = host;
@@ -85,109 +86,118 @@ export async function seedEvacuation(pool: pg.Pool) {
   console.info('Draxath seats', available, 'remaining', Math.floor(world.population - available));
 }
 
-export async function seedOrbital(pool: pg.Pool, standing = false) {
-  const end = Date.now();
-  const host = await beginLocalCareer(pool, pilot, end, 8000, 'returning-local');
+/** The ark, its crew and the first mine of Rysh, by ordinary flights. The
+ * caller owns the clock, so another captain can live through the same days. */
+export async function settleRysh(parent: Settlement, beforeLaunch?: (truckId: string) => Promise<void>) {
+  const { pool, host } = parent;
   const { playerId, bodyId } = host;
-  const parent = new Settlement(pool, host, 'gate', end, 'Draxath');
-  let story = parent;
-  try {
-    await buildArk(parent);
-    const ships = await fleet(pool, playerId, host.nowMs);
-    const ark = ships.find((v) => v.name === 'Steel Dawn')!;
-    const truck = ships.find((v) => v.hullCategory === 'cargo')!;
-    const flagship = ships.find((v) => v.hullCategory === 'personal')!;
-    const here = await parent.world;
-    const target = (await visibleBodies(pool, playerId)).find((b) => b.name === 'Rysh' && !b.ownerId)!;
-    if (!target) throw Error('Missing temperate settlement.');
-    console.log(
-      JSON.stringify({
-        ships: ships.map((s) => [s.hullCategory, s.status, s.engineType]),
-        destination: target.name,
-        distance: Math.hypot(target.x - here.x, target.y - here.y),
-      }),
+  await buildArk(parent);
+  const ships = await fleet(pool, playerId, host.nowMs);
+  const ark = ships.find((v) => v.name === 'Steel Dawn')!;
+  const truck = ships.find((v) => v.hullCategory === 'cargo')!;
+  const flagship = ships.find((v) => v.hullCategory === 'personal')!;
+  const here = await parent.world;
+  const target = (await visibleBodies(pool, playerId)).find((b) => b.name === 'Rysh' && !b.ownerId)!;
+  if (!target) throw Error('Missing temperate settlement.');
+  console.log(
+    JSON.stringify({
+      ships: ships.map((s) => [s.hullCategory, s.status, s.engineType]),
+      destination: target.name,
+      distance: Math.hypot(target.x - here.x, target.y - here.y),
+    }),
+  );
+  await beforeLaunch?.(truck.id);
+  await refuelShip(pool, playerId, ark.id, parent.opts);
+  await loadItemCargo(pool, playerId, ark.id, COLONIZER_ITEM_KEY);
+  await parent.mark('ark equipped');
+  for (let i = 0; i < 8; i++) {
+    const fee = (await podPricing(pool)).prices.ore;
+    if (!Number.isFinite(fee)) throw Error('No price');
+    await parent.produce({ ore: Math.ceil(fee) + 55 });
+    const hired = await openPod(
+      pool,
+      playerId,
+      { planetId: bodyId, resource: 'ore' },
+      { universeSeed: config.UNIVERSE_SEED, nowMs: host.nowMs },
     );
-    await refuelShip(pool, playerId, ark.id, parent.opts);
-    await loadItemCargo(pool, playerId, ark.id, COLONIZER_ITEM_KEY);
-    await parent.mark('ark equipped');
-    for (let i = 0; i < 8; i++) {
-      const fee = (await podPricing(pool)).prices.ore;
-      if (!Number.isFinite(fee)) throw Error('No price');
-      await parent.produce({ ore: Math.ceil(fee) + 55 });
-      const hired = await openPod(
-        pool,
-        playerId,
-        { planetId: bodyId, resource: 'ore' },
-        { universeSeed: config.UNIVERSE_SEED, nowMs: host.nowMs },
-      );
-      console.log(JSON.stringify({ role: hired.npc.role, rarity: hired.npc.rarity, expense: hired.paid }));
-      const roster = (await listNpcs(pool, playerId)).filter(
-        (n) => !n.boundHostId && (['common', 'uncommon'].includes(n.rarity) || n.role === 'engineer'),
-      );
-      if (roster.length >= MIN_CREW.m) {
-        for (const n of roster.slice(0, MIN_CREW.m))
-          await assignCrew(pool, playerId, ark.id, n.id, parent.opts);
-        break;
-      }
+    console.log(JSON.stringify({ role: hired.npc.role, rarity: hired.npc.rarity, expense: hired.paid }));
+    const roster = (await listNpcs(pool, playerId)).filter(
+      (n) => !n.boundHostId && (['common', 'uncommon'].includes(n.rarity) || n.role === 'engineer'),
+    );
+    if (roster.length >= MIN_CREW.m) {
+      for (const n of roster.slice(0, MIN_CREW.m))
+        await assignCrew(pool, playerId, ark.id, n.id, parent.opts);
+      break;
     }
-    const launch = await parent.world;
-    const pop = apportionResidents(
-      launch.pyramid,
-      Math.max(211, Math.min(490, Math.floor(launch.population) - 105)),
-    );
-    console.log(JSON.stringify({ pop, available: launch.pyramid }));
-    await transferSettlers(pool, playerId, ark.id, { direction: 'embark', ...pop }, parent.opts);
-    await provisionShip(pool, playerId, ark.id, parent.opts);
+  }
+  const launch = await parent.world;
+  const pop = apportionResidents(
+    launch.pyramid,
+    Math.max(211, Math.min(490, Math.floor(launch.population) - 105)),
+  );
+  console.log(JSON.stringify({ pop, available: launch.pyramid }));
+  await transferSettlers(pool, playerId, ark.id, { direction: 'embark', ...pop }, parent.opts);
+  await provisionShip(pool, playerId, ark.id, parent.opts);
+  await transferCargo(
+    pool,
+    playerId,
+    ark.id,
+    { direction: 'load', resource: 'ore', tons: 1 },
+    parent.opts,
+  );
+  const raw = await moveShip(pool, playerId, ark.id, { bodyId: target.id }, parent.opts);
+  await host.tick(+raw.arrivesAt);
+  const landing = await colonizeShip(pool, playerId, ark.id, parent.opts);
+  await host.tick(+landing.completesAt);
+  const colony: IndustryHost = {
+    ...host,
+    bodyId: target.id,
+    get nowMs() {
+      return host.nowMs;
+    },
+    detail: () => planetDetail(pool, playerId, target.id, host.nowMs),
+  };
+  const story = new Settlement(pool, colony, 'gate', parent.end, 'Rysh');
+  await story.mark('new colony');
+  const trip = async (shipId: string, dest: string) => {
+    const flight = await moveShip(pool, playerId, shipId, { bodyId: dest }, parent.opts);
+    await host.tick(+flight.arrivesAt);
+    await landShip(pool, playerId, shipId, parent.opts);
+  };
+  await trip(flagship.id, target.id);
+  for (let i = 0; i < 3; i++) {
+    if (!beforeLaunch) await refuelShip(pool, playerId, truck.id, parent.opts);
+    if (i) await trip(truck.id, bodyId);
+
     await transferCargo(
       pool,
       playerId,
-      ark.id,
-      { direction: 'load', resource: 'ore', tons: 1 },
+      truck.id,
+      { direction: 'load', resource: 'ore', tons: 3 },
       parent.opts,
     );
-    const raw = await moveShip(pool, playerId, ark.id, { bodyId: target.id }, parent.opts);
-    await host.tick(+raw.arrivesAt);
-    const landing = await colonizeShip(pool, playerId, ark.id, parent.opts);
-    await host.tick(+landing.completesAt);
-    const colony: IndustryHost = {
-      ...host,
-      bodyId: target.id,
-      get nowMs() {
-        return host.nowMs;
-      },
-      detail: () => planetDetail(pool, playerId, target.id, host.nowMs),
-    };
-    story = new Settlement(pool, colony, 'gate', end, 'Rysh');
-    await story.mark('new colony');
-    const trip = async (shipId: string, dest: string) => {
-      const flight = await moveShip(pool, playerId, shipId, { bodyId: dest }, parent.opts);
-      await host.tick(+flight.arrivesAt);
-      await landShip(pool, playerId, shipId, parent.opts);
-    };
-    await trip(flagship.id, target.id);
-    for (let i = 0; i < 3; i++) {
-      await refuelShip(pool, playerId, truck.id, parent.opts);
-      if (i) await trip(truck.id, bodyId);
+    await trip(truck.id, target.id);
+    await transferCargo(
+      pool,
+      playerId,
+      truck.id,
+      { direction: 'unload', resource: 'ore', tons: 3 },
+      parent.opts,
+    );
+  }
+  await story.mark('mine landed');
+  await story.build(['mine', 1, 'extract:ore']);
+  await story.mark('mine established');
+  return { story, truck: truck.id, flagship: flagship.id };
+}
 
-      await transferCargo(
-        pool,
-        playerId,
-        truck.id,
-        { direction: 'load', resource: 'ore', tons: 3 },
-        parent.opts,
-      );
-      await trip(truck.id, target.id);
-      await transferCargo(
-        pool,
-        playerId,
-        truck.id,
-        { direction: 'unload', resource: 'ore', tons: 3 },
-        parent.opts,
-      );
-    }
-    await story.mark('mine landed');
-    await story.build(['mine', 1, 'extract:ore']);
-    await story.mark('mine established');
+export async function seedOrbital(pool: pg.Pool, standing = false) {
+  const end = Date.now();
+  const host = await beginLocalCareer(pool, pilot, end, 8000, 'returning-local');
+  const parent = new Settlement(pool, host, 'gate', end, 'Draxath');
+  let story = parent;
+  try {
+    ({ story } = await settleRysh(parent));
     await develop(story, standing);
   } catch (reason) {
     await story.mark('failed');
@@ -196,6 +206,12 @@ export async function seedOrbital(pool: pg.Pool, standing = false) {
 }
 
 async function develop(s: Settlement, standing: boolean) {
+  await harvestRysh(s);
+  await expansion(s, standing);
+}
+
+/** From a single mine to a colony that feeds itself. */
+export async function harvestRysh(s: Settlement) {
   await s.produce({ ore: 64 });
   await s.build(
     ['mine', 1, 'extract:carbon'],
@@ -236,12 +252,11 @@ async function develop(s: Settlement, standing: boolean) {
   await s.upgrade((b) => b.key === 'depot');
   await s.mark('capacity expanded');
   await s.mark('first self sustained harvest');
-  await expansion(s, standing);
 }
 
 // Adjust the schedule at each shift. Farming, glass and cells all use
 // silicon. Keep an actual water and silicon buffer between runs.
-async function campaign(s: Settlement, goals: ResourceBundle, maxTurns = 160, stopAt?: ResourceBundle) {
+export async function campaign(s: Settlement, goals: ResourceBundle, maxTurns = 160, stopAt?: ResourceBundle) {
   const enough = (line: string, quantity: number) =>
     quantity - (line === 'food_3' || line === 'water' ? 6 : 0);
   for (let i = 0; i < maxTurns; i++) {

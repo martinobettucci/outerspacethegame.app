@@ -445,6 +445,16 @@ asset leaves the development universe.
   `proof/unitPrice.play.ts` at `TIME_SCALE=1`. The run spends steel, so use
   a new database each time. `ATG_SMALL_VIEW=1` uses 1280 × 800.
 * For ground units on the colony, prepare `damage battery` on a new `atg_dev_proof_damage_*` database and run `proof/groundView.play.ts`, both at `TIME_SCALE=3600`, within a few minutes. `ATG_SMALL_VIEW=1` plays in French at 1152 × 720. `ATG_VIEW_OFF=1` plays without 3D. Use one database for each run. `tests/ground-view.spec.ts` needs its own `atg_dev_e2e_*` database, otherwise it is skipped.
+* For conquest and salvage, prepare a stage of the `conquest` career on its own `atg_dev_proof_conquest_*` database, for example `prepareCareer.ts conquest raider`. Play one spec per copy of that database, always at the preparation scale:
+
+  | Stage | TIME_SCALE | Played proof | What it shows |
+  |---|---|---|---|
+  | `occupation` | 600 | occupation.play.ts | a forced landing held for a day, the captured reserve, the founder's claims |
+  | `raider` | 120 | boarding.play.ts | a defenceless hull that changes fleet after two hours |
+  | `raider` | 120 | wreck.play.ts | a destroyed hull, its debris and the steel made from them |
+  | `council` | 1 | voices.play.ts | the same building order with no voice, then one to four |
+
+  Play `occupation` as soon as its preparation ends: the invader carries rations for about four more days of the game. The two other stages keep. `ATG_SMALL_VIEW=1` plays in French at 1152 × 720 and `ATG_PHONE=1` on a phone held sideways. `tests/governor-voices.spec.ts` checks the first voices and the refusal of a stranger on a new account.
 * Use `proof/access.play.ts` on a new local development universe
   at `TIME_SCALE=1` or `TIME_SCALE=3600`. Use `ATG_SMALL_VIEW=1`
   to follow the device's reduced motion setting. Use

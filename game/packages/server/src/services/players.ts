@@ -66,7 +66,7 @@ export async function registerPlayer(
     const source = new URL(pool.options.connectionString ?? 'about:blank');
     if (!['localhost', '127.0.0.1', '[::1]'].includes(source.hostname) ||
         source.protocol !== 'postgres:' || source.search ||
-        !/^\/atg_dev_proof_(?:returning|voyage|gate|carrier|damage|orbital|nox)_[a-z0-9_]+$/.test(source.pathname) ||
+        !/^\/atg_dev_proof_(?:returning|voyage|gate|carrier|damage|orbital|nox|conquest)_[a-z0-9_]+$/.test(source.pathname) ||
         !input.email.endsWith('@atg.local') || nowMs > Date.now()) {
       throw new RegistrationError('invalid_input', registration.localCareer);
     }

@@ -87,7 +87,7 @@ export const BUILDING_CODEX: Record<string, CodexBuildingEntry> = {
   workshop: {
     role: 'Repairs docked hulls — billed in light steel, heavy steel covering any shortfall — and fabricates accessory items for warehoused hulls to install.',
     instances: 'single',
-    note: 'Repair uses your BEST workshop — a second adds nothing.',
+    note: 'Repair uses your BEST workshop — a second adds nothing. Where the port itself wears hulls, the workshop holds a full hull at full and bills only the steel that makes good that wear.',
   },
   market: {
     role: 'Opens trade slots (fixed-rate, then liquidity pools at higher levels).',

@@ -18,7 +18,6 @@ session `d6a714f1`. Dossiers : `.tmp/claude/<mission>-u/`.
 | `wf_6045d0f6-ba5` | audit-gaps-p4-p7 | relecture `vaults-founding` (O2.37, O3.5) | en cours, reprise 25/12 13:55 |
 | `claude -p`, Opus | `.tmp/claude/french-names-u/RESUME.md` | `french-names` (O1.52, O1.62) | en cours, repris 25/12 18:58 après la limite de la fenêtre |
 | `claude -p`, Opus | `.tmp/claude/ship-tabs-u/RESUME.md` | `ship-tabs` (O1.63) | livré 19:15, à relire et à intégrer |
-| `wf_15ffe2d5-c37` | ship-panel-sight-conquest | `conquest-proofs` (O4.20) | livré, relu 18:11 |
 | `claude -p`, Opus | `.tmp/claude/settlement-dome-u/MISSION.md` | `settlement-dome` (O1.72) | en cours, lancée 25/12 18:58, deux heures au plus |
 | `claude -p`, Opus | `.tmp/claude/space-debris-u/MISSION.md` | `space-debris` (O1.67) | en cours, lancée 25/12 18:58, deux heures au plus |
 | `claude -p`, Sonnet | `.tmp/claude/owner-rules-u/MISSION.md` | `owner-rules` (O2.42, O2.43, O3.7) | en cours, lancée 25/12 18:58, deux heures au plus |
@@ -42,6 +41,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 25/12 | `unlock-look` (O1.60, O1.61) | Opus | forfait | non relevée | forfait | retouchée, un prix calculé deux fois |
 | 25/12 | `trip-sight` (O1.64, O1.65) | Opus | forfait | non relevée | forfait | retouchée, cadrage adapté à l’orbite |
 | 25/12 | `kilo-population` (O1.71) | Sonnet | forfait | 28 min | forfait | acceptée, textes attendus d’un essai complétés |
+| 25/12 | `conquest-proofs` (O4.20) | Opus | forfait | non relevée | forfait | retouchée, une fonction en double retirée |
 
 ## Preuves du coordinateur
 

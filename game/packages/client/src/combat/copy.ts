@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-20 | docs/COMBAT.md §§5, 7 | docs/DAT.md §§14.33, 14.64 | docs/DESIGN_SYSTEM_APP.md §§14.55, 14.83 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.55, 14.81 | docs/MANUAL_PLAN.md §5 */
@@ -24,6 +25,7 @@ import {
   type CombatShip,
   type GroundPosture,
   type HullIdentity,
+  type ReportKind,
   type UnitKey,
   type UnitState,
 } from '@atg/shared';
@@ -423,6 +425,11 @@ function messages(french: boolean) {
       ? 'Les ordres, pertes et déploiements terminés apparaîtront ici.'
       : 'Orders, losses and completed deployments will be recorded here.',
     history: french ? 'Historique des rapports' : 'Report history',
+    reportKinds: (french
+      ? { contact: 'Contact', round: 'Salve', lost: 'Perte', escape: 'Repli', victory: 'Issue', board: 'Abordage',
+          occupy: 'Occupation', ground: 'Garnison', cancel: 'Annulation', hazard: 'Danger' }
+      : { contact: 'Contact', round: 'Round', lost: 'Lost', escape: 'Escape', victory: 'Victory', board: 'Board',
+          occupy: 'Occupy', ground: 'Ground', cancel: 'Cancel', hazard: 'Hazard' }) satisfies Record<ReportKind, string>,
     reportDetail: french ? 'Détail de l’événement' : 'Event detail',
     impact: 'Impact',
     firedBy: 'Source',

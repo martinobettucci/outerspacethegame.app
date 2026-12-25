@@ -1,7 +1,9 @@
+/** @spec docs/BACKLOG.md#O4-20 | docs/COMBAT.md §7 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O4-3 | docs/BACKLOG.md#O4-4 | docs/COMBAT.md §§12–13 | docs/SCHEMA.md §089 | docs/DAT.md §§14.34–14.35 | docs/DESIGN_SYSTEM_APP.md §§14.58–14.59 | docs/MANUAL_PLAN.md §§10.35–10.36 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §3–§7 | docs/DESIGN_GUIDE.md §9/§10 | docs/MANUAL_PLAN.md §6 */
 import type pg from 'pg';
 import type { CombatHit, CombatReport, CombatSilhouette, HitPair, ReportKind } from '@atg/shared';
+import { frenchReport } from '../messages/combatMail.js';
 import { type CombatReader, combatMs } from './combatRules.js';
 
 export interface Incident {
@@ -90,9 +92,11 @@ export async function combatReports(
 }
 
 export function viewReport(row: pg.QueryResultRow): CombatReport {
+  const french = frenchReport({ title: row.title, detail: row.detail, hits: row.hits });
   return {
     id: String(row.id), incident: row.incident_id, eventAt: combatMs(row.event_at),
     kind: row.kind, title: row.title, detail: row.detail, round: row.round_no, hits: row.hits,
+    ...(french && { french }),
   };
 }
 

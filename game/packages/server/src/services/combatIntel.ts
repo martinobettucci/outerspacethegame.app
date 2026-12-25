@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-20 | docs/COMBAT.md §§5, 7 | docs/DAT.md §§14.33, 14.64 | docs/DESIGN_SYSTEM_APP.md §§14.55, 14.83 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/MANUAL_PLAN.md §5 */
@@ -159,7 +160,7 @@ async function operations(c: CombatReader, playerId: string): Promise<CombatOper
   );
   return rows.map((o) => ({
     id: o.id, own: o.owner_id === playerId, kind: o.kind, actorId: o.actor_id, actorName: o.actor,
-    targetName: o.target, dueAt: combatMs(o.due_at), interrupted: o.interrupted,
+    ...(o.target_id && { targetId: o.target_id }), targetName: o.target, dueAt: combatMs(o.due_at), interrupted: o.interrupted,
   }));
 }
 

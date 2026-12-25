@@ -1873,3 +1873,11 @@ keep the plain number.
   counted units reads "per 1,000k inhabitants".
 - Named characters, crew seats, governors, players, goods, money and energy
   carry no population unit.
+
+## 14.103 — A conquest read from both sides
+
+O4.20. Reports, the alarm banner and the reasons that end an operation follow
+the language of the bridge. A hull keeps in a report the name it had that day.
+The world keys of the main rail follow a change of title while the captain
+stays on Defense. In a narrow Operations card, the label and the deadline of
+the clock wrap. They are never cut. Counts agree in number.

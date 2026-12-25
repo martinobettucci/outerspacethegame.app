@@ -457,12 +457,15 @@ export async function fleet(
         const h = evalShipHull(r, nowMs);
         const kineticPerDay = h.kinetic;
         const toxic = r.nox_work && nowMs < r.nox_work.due ? noxWearPerDay(h.maxHp, !!r.shield_radio) : 0;
+        const perDay = stoppedRate(h.hp, h.net - toxic, kineticPerDay);
         return {
           hp: Math.round(h.hp * 10) / 10,
           maxHp: h.maxHp,
           kineticPerDay,
           ...(r.hazard_as_of && { paidThrough: new Date(r.hazard_as_of).getTime() }),
-          wearPerDay: -stoppedRate(h.hp, h.net - toxic, kineticPerDay) || 0,
+          // @spec docs/BACKLOG.md#O4-20 | docs/DESIGN_GUIDE.md §8.7. A full hull that
+          // the workshop holds is not under repair, even while the debris thins.
+          wearPerDay: h.hp >= h.maxHp ? Math.max(0, -perDay) : -perDay || 0,
         };
       })(),
       shields: {
@@ -2744,9 +2747,19 @@ export async function cargoOnClient(
     const response=await moveFlyingFreight(client,playerId,shipId.toLowerCase(),input.carrierId.toLowerCase(),resource,tons,direction,nowMs);
     return response;
   }
+  // @spec docs/BACKLOG.md#O4-20 | docs/DAT.md §6. The port before the hull, in
+  // the order of its settlement. The other order loses the freight command
+  // to a deadlock while the worker settles the ships at the quay. Only the
+  // owner of the hull may hold its port.
+  const { rows: [berth] } = await client.query(
+    'SELECT docked_body_id FROM ships WHERE id=$1 AND owner_id=$2', [shipId, playerId]);
+  if (berth?.docked_body_id) await client.query('SELECT 1 FROM bodies WHERE id=$1 FOR UPDATE', [berth.docked_body_id]);
   const ship = await lockOwnedShip(client, playerId, shipId);
   if (ship.status !== 'docked' || !ship.docked_body_id) {
     throw new CommandError('not_available', notices.dockLoadingOrUnloadingCargo);
+  }
+  if (ship.docked_body_id !== berth?.docked_body_id) {
+    throw new CommandError('not_available', notices.berthChangedCheckFleetRetrying);
   }
   await requirePortMovement(client,ship,nowMs);
   const bodyId = ship.docked_body_id as string;

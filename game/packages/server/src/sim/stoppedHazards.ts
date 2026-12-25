@@ -73,7 +73,22 @@ export async function stoppedRates(c: pg.PoolClient, ship: ShipRow, nowMs: numbe
 
 async function refresh(c: pg.PoolClient, ship: ShipRow, nowMs: number) {
   if (ship.hull_as_of && new Date(ship.hull_as_of).getTime() > nowMs) return;
-  await rebaseShipHull(c, ship, nowMs, { repairHpPerDay: Number(ship.hull_repair_hp_per_day ?? 0) });
+  const { hp, maxHp } = await rebaseShipHull(c, ship, nowMs, { repairHpPerDay: Number(ship.hull_repair_hp_per_day ?? 0) });
+  // A hull inside a carrier is docked without a port.
+  return ship.status === 'docked' && ship.docked_body_id && maxHp > 0 && hp >= maxHp - 1e-9 ? ship : undefined;
+}
+
+/** @spec docs/BACKLOG.md#O4-20 | docs/DESIGN_GUIDE.md §8.7. A workshop that
+ * holds a full hull bills the wear of the place. When that wear changes, the
+ * port settles again, once. The worker does it: an order never locks a port here. */
+async function settleWorkshops(c: pg.PoolClient, full: readonly (ShipRow | undefined)[], nowMs: number) {
+  const berths = new Map<string, string>();
+  for (const ship of full) if (ship) berths.set(ship.docked_body_id, ship.id);
+  if (!berths.size) return;
+  const { rows } = await c.query(
+    `SELECT DISTINCT body_id FROM buildings WHERE body_id=ANY($1::uuid[]) AND key='workshop' AND status='active'
+       ORDER BY body_id`, [[...berths.keys()]]);
+  for (const port of rows) await enqueue(c, 'hull_repaired', new Date(nowMs), { shipId: berths.get(port.body_id) });
 }
 
 /** Freeze the previous stopped rate at a deposit or collection, for every
@@ -85,9 +100,11 @@ export async function refreshCell(c: pg.PoolClient, x: number, y: number, nowMs:
   const i = junkCellOf(x), j = junkCellOf(y);
   const center = { x: (i+0.5)*JUNK_CELL_PC, y: (j+0.5)*JUNK_CELL_PC };
   const ships = await stoppedNear(c, center, JUNK_CELL_PC/2, !wait);
+  const hulls: (ShipRow | undefined)[] = [];
   for (const ship of ships) {
-    if (junkCellOf(ship.x) === i && junkCellOf(ship.y) === j) await refresh(c, ship, nowMs);
+    if (junkCellOf(ship.x) === i && junkCellOf(ship.y) === j) hulls.push(await refresh(c, ship, nowMs));
   }
+  await settleWorkshops(c, hulls, nowMs);
   if (!wait && await stoppedCount(c, center, JUNK_CELL_PC/2) > ships.length)
     await enqueue(c, 'hazard_rebase', new Date(nowMs), { x, y });
 }
@@ -144,10 +161,12 @@ export const starFlare: EventHandler = async (c, event) => {
     `SELECT x,y FROM bodies WHERE id=$1 AND body_type='star' AND star_flare_at=$2 FOR UPDATE`,
     [event.payload.bodyId, event.dueAt]);
   if (!star) return;
+  const hulls: (ShipRow | undefined)[] = [];
   for (const ship of await stoppedNear(c, { x: star.x, y: star.y }, HAZARD_RADIUS_PC)) {
     if (!ship.shield_radio && Math.hypot(star.x - ship.x, star.y - ship.y) <= HAZARD_RADIUS_PC)
-      await refresh(c, ship, nowMs);
+      hulls.push(await refresh(c, ship, nowMs));
   }
+  await settleWorkshops(c, hulls, nowMs);
 };
 
 /** Finish a cell whose neighbours were busy during a deposit, or bring one
@@ -165,6 +184,6 @@ export const hazardRebase: EventHandler = async (c, event) => {
   } else {
     const { rows: [ship] } = await c.query(`SELECT * FROM ships WHERE id=$1
       AND status IN ('idle','stranded','hovering','docked') FOR UPDATE`, [event.payload.shipId]);
-    if (ship) await refresh(c, ship, nowMs);
+    if (ship) await settleWorkshops(c, [await refresh(c, ship, nowMs)], nowMs);
   }
 };

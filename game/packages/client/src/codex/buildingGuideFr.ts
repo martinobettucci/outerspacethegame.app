@@ -65,7 +65,7 @@ export const buildingGuideFr: Record<string, CodexBuildingEntry> = {
   workshop: {
     role: 'Répare les coques à quai en consommant de l’acier léger, complété si besoin par de l’acier lourd. Fabrique les accessoires des coques remisées.',
     instances: 'single',
-    note: 'Le meilleur atelier assure les réparations. Un second n’ajoute aucun effet.',
+    note: 'Le meilleur atelier assure les réparations. Un second n’ajoute aucun effet. Si le port use les coques, l’atelier garde une coque intacte en état et ne facture que l’acier de cette usure.',
   },
   market: {
     role: 'Ouvre des emplacements de commerce à prix fixe puis, aux niveaux supérieurs, des fonds de liquidité.',

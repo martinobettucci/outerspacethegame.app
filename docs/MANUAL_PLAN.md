@@ -753,3 +753,9 @@ thousands: 1k stands for one thousand inhabitants. Every head count rendered by
 the Codex, live figures included, goes through the shared formatter. The oxygen
 and medicine rates read "per 1,000k inhabitants"; their values are unchanged.
 Nothing else is revealed.
+
+## 10.86 — Workshop in an exposed port
+
+Buildings chapter, note of the workshop, in both languages. Where the port
+itself wears hulls, the workshop holds a full hull at full and bills only the
+steel of that wear. Give no figure and do not name what causes the wear.

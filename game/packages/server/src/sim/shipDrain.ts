@@ -500,11 +500,13 @@ export async function rebaseShipHull(
     ),
   });
   // Réparation d'atelier (DG §8.7) : taux SERVI transmis par le recompute
-  // planétaire (défaut pessimiste 0) — nul si la coque est déjà pleine.
-  const repair =
-    ship.status === 'docked' && hp < maxHp - 1e-9
-      ? Math.max(0, opts.repairHpPerDay ?? 0)
-      : 0;
+  // planétaire (défaut pessimiste 0).
+  // @spec docs/BACKLOG.md#O4-20 | docs/DESIGN_GUIDE.md §8.7. At full, the
+  // workshop only makes good the wear. Stopping and starting again at every
+  // lost fraction would wake the worker without end.
+  const full = hp >= maxHp - 1e-9;
+  const served = ship.status === 'docked' ? Math.max(0, opts.repairHpPerDay ?? 0) : 0;
+  const repair = full ? Math.min(served, wearPerDay + kinetic) : served;
   const net = repair - wearPerDay - kinetic;
   const rate = stoppedRate(hp, net, kinetic);
   await client.query(
@@ -521,7 +523,7 @@ export async function rebaseShipHull(
        AND payload->>'shipId' = $1`,
     [ship.id],
   );
-  if (repair > 0) {
+  if (repair > 0 && !full) {
     // A workshop can also win later, when enough of the field is gone.
     const days = repairedDays(hp, maxHp, rate, kinetic);
     const at = days === null ? null : nowMs + gameDaysToRealMs(days, config.TIME_SCALE);

@@ -3,6 +3,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { discountedUnlockCost, planetTechAvailability, SeededStream, TECH_NODES, type CostBundle } from '@atg/shared';
 import { registerSovereign, shot } from './lib.js';
+import { confirmUnlock } from '../proof/confirmUnlock';
 
 interface World {
   name: string; tiles: number;
@@ -114,6 +115,7 @@ test('Defense quotes, compares and debits the research price of a unit card', as
   await expect(montage.getByRole('button', { name: 'Débloquer la carte' })).toBeEnabled();
   await shot(page, 'combat-rules-03-payable-fr');
   await montage.getByRole('button', { name: 'Débloquer la carte' }).click();
+  await confirmUnlock(page);
   await expect(page.getByText('Carte d’unité débloquée.')).toBeVisible();
   const after = await world();
   expect(after.tech.unlocked).toContain(node);

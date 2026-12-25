@@ -1035,7 +1035,8 @@ Workshop repairs 5% HP/h × level mult (×1/×2/×4) [TUNE]; requires the hull
 DOCKED on the planet; costs steel proportional to HP restored, payable in
 **light OR heavy steel**: light first at
 0.1 T/HP, heavy covers any shortfall at 0.05 T/HP [TUNE]; policy:
-whom to serve (canon). Today the host pays this steel, even for a visitor. The
+whom to serve (canon). At a port that wears hulls, a full hull is held at
+full. The workshop repairs exactly the wear, at the same steel price. Today the host pays this steel, even for a visitor. The
 visitor will pay the host (EXCHANGE §12, BACKLOG O3.10). The Crusader never
 docks: its repair path is the
 **fab_bay** active accessory (GEAR_CATALOG §2).

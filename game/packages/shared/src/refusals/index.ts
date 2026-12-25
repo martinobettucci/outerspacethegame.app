@@ -32,7 +32,7 @@ import { trade } from './trade.js';
 import { validation } from './validation.js';
 import { worlds } from './worlds.js';
 
-export { decimal, type Description } from './facts.js';
+export { decimal, equipmentLevel, label as factLabel, type Description } from './facts.js';
 export type { Measured } from './flights.js';
 
 export interface RefusalDetail {

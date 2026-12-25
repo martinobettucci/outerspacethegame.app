@@ -659,7 +659,7 @@ Game (from `game/`):
 - Artificial-planet NFT deed semantics under war need v2 UX review
   (BALANCE_LOG round-2 patch 47).
 - Row-lock ordering: most commands take BODY
-  before SHIP (refuel, land — for dock
+  before SHIP (refuel, land, freight at a dock — for dock
   capacity serialization), while moveShip and undock
   lock the ship first and may rebase a body afterwards. A rare deadlock window
   exists between a command and a worker rebase touching the same
@@ -1656,6 +1656,36 @@ migration is added.
 The chart keeps one instrument per selected hull or world. `carryScope` in `scenes/three/telescope.ts` moves its mesh at each frame, from the same interpolated position as the hull. A new reading of the fleet does not rebuild it. The backup chart uses the same object.
 
 When the graphics context is lost, the dead canvas is hidden with priority over the inline style of the 3D library. Its place goes to the backup chart.
+## 14.86 — Ports that wear hulls, and the order of locks
+
+O4.20, DESIGN_GUIDE §8.7. When a port is rebased, a damaged docked hull gets
+the full rate of the workshop. A full hull gets the smaller of that rate and
+its wear, so its net rate is zero and no `hull_repaired` event is written. The
+steel bill follows the rate served. A workshop too weak for the wear repairs
+at its own rate and the hull still loses the difference.
+
+When a debris field in the cell changes, or a star flares, each port with an
+active workshop and a full docked hull there gets one `hull_repaired` event at
+that instant. The worker settles the bill. The order itself never locks a port.
+Between two settlements the debris thins by itself, so the bill can exceed the
+wear a little, for one game day at most on an inhabited world. The fleet view
+never shows a gain for a full hull.
+
+Freight at a dock takes the locks in the common order: the world, then the
+ship. `cargoOnClient` reads the berth, locks the world, locks the ship and
+reads the berth again. It locks the world only for a ship of the caller. If the
+ship moved in between, the order is refused with an ordinary notice.
+
+A combat report keeps its stored English text. `messages/combatMail.ts` reads
+it in French when it is sent, in the optional `french` field. A sentence it
+does not know stays in English. Its unit test collects every sentence the
+server can write and fails when one has no French reading. No migration.
+
+The `conquest` career has three stages. `occupation` builds a founder with a
+colony and an invader in orbit above it. `raider` builds a fighter, a hull with
+a junk collector and one with an arc furnace, beside a stranded freighter.
+`council` recruits three engineers of governor grade from paid pods. All orders
+go through the services of the game at past instants.
 
 ## 14.87 — Dashboard of the delegated agents
 
