@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// @spec docs/BACKLOG.md#O6-56 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-60 | docs/DAT.md §14.87 | CLAUDE_PROJECT.md
+// @spec docs/BACKLOG.md#O6-56 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-60 | docs/BACKLOG.md#O6-61 | docs/DAT.md §14.87 | CLAUDE_PROJECT.md
 // Tableau de bord des agents délégués. Lit seulement, n'agit sur aucune mission.
 // Usage : node scripts/dashboard.mjs [--ensure]
 //   --ensure : le démarre en arrière-plan s'il ne répond pas déjà, puis rend la main.
@@ -107,6 +107,15 @@ function tailOf(file, bytes = 1 << 18) {
   return buffer.toString('utf8');
 }
 
+/** Limite qui a arrêté une mission, lue à la fin de son journal de lancement. */
+export function stopCause(tail) {
+  const end = tail.trimEnd().split('\n').slice(-3).join('\n');
+  if (/hit your .*limit/i.test(end)) return 'Limite du forfait atteinte';
+  return /free usage limit reached/i.test(end) ? 'Limite gratuite atteinte' : null;
+}
+
+const causeOf = (name, root) => attempt(() => stopCause(tailOf(join(root, '.tmp/claude', `${name}-u`, 'run.log'), 4096)));
+
 /** Sous-agents et workflows des sessions de ce projet, écrits récemment. */
 function subagents(root, home, now) {
   const project = join(home, '.claude/projects', slug(root)), found = [];
@@ -136,9 +145,10 @@ const tableOf = (part) => (part ?? '').split('\n').filter((l) => l.startsWith('|
 /** Registre : missions du premier tableau, et issue de chaque ligne du Bilan. */
 export function readRegister(text) {
   const parts = text.split('\n## '), missions = new Map(), outcomes = {};
-  for (const [run = '', script = '', names = '', state = ''] of tableOf(parts[0])) {
+  for (const [run = '', , names = '', state = ''] of tableOf(parts[0])) {
     for (const [, name, units] of names.matchAll(/`([^`]+)`(?:\s*\(([^)]*)\))?/g)) {
-      const hint = `${run} ${script}`.toLowerCase();
+      // La colonne « Run » seule : le chemin contient le nom de la mission, qui peut citer un outil.
+      const hint = run.toLowerCase();
       missions.set(name, {
         name, units: units ?? null, state: state.replaceAll('`', ''),
         tool: /opencode/.test(hint) ? 'opencode' : /codex/.test(hint) ? 'codex' : 'claude',
@@ -154,7 +164,7 @@ export function readRegister(text) {
 }
 
 /** Réunit les relevés en une ligne par mission. */
-export function mergeJobs({ live, agents, register, activity }) {
+export function mergeJobs({ live, agents, register, activity, cause = () => null }) {
   const jobs = new Map();
   const add = (job) => jobs.set(job.id, { units: null, note: null, started: null, active: null, kind: 'commande', role: null, model: null, ...job });
   const wayModel = (tool, model) => ({ way: wayOf(tool, model), model: modelName(model) });
@@ -175,14 +185,14 @@ export function mergeJobs({ live, agents, register, activity }) {
     const state = a.state === 'cours' || !known ? a.state : a.state === 'livre' && known.state === 'arrete' ? 'livre' : known.state;
     add({ ...known, id, name: a.name, tool: 'claude', kind: a.kind, role: a.role, ...wayModel('claude', a.model), started: a.started, active: a.active, state });
   }
-  return [...jobs.values()].sort((x, y) => x.name.localeCompare(y.name));
+  return [...jobs.values()].map((j) => ({ ...j, cause: j.state === 'arrete' ? cause(j.name) : null })).sort((x, y) => x.name.localeCompare(y.name));
 }
 
 export function snapshot({ root = ROOT, home = homedir(), now = Date.now() } = {}) {
   const register = attempt(() => readRegister(readFileSync(join(root, 'docs/MISSIONS.md'), 'utf8')));
   const jobs = mergeJobs({
     live: processes(root), agents: subagents(root, home, now),
-    register: register ?? { missions: new Map() }, activity: (name, tool) => lastActivity(name, tool, root, home),
+    register: register ?? { missions: new Map() }, activity: (name, tool) => lastActivity(name, tool, root, home), cause: (name) => causeOf(name, root),
   });
   // Sans registre lu, la page ne doit rien archiver : une mission y manquerait à tort.
   return { at: now, complete: register !== null, jobs, outcomes: register?.outcomes ?? {} };

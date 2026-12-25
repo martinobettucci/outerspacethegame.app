@@ -9849,3 +9849,10 @@ Points tranchés :
 **Les deux autres.** Le transpondeur montre le vaisseau aux amis. Lui faire ouvrir des ports est écarté : le monde d'accueil décide seul qui se pose. Le berceau lance ses sondes depuis un vaisseau à l'arrêt. Tous deux deviennent O2.50. `fermentation_vats` attend toujours une nourriture périssable.
 
 **Vérifications.** 2 329 essais du paquet partagé, 9 674 du client et 3 418 du serveur. Base réelle aux deux horloges : trois atterrissages, usure entière, moitié, quart. Images rendues depuis le modèle 3D et relues. Au prix choisi, l'acier des réparations évitées rembourse l'accessoire en 71 atterrissages sur le plus gros vaisseau de combat et en 625 sur un petit cargo (BALANCE_LOG Round 36). La constante `LANDING_WEAR_RATIO`, doublon sans usage, est retirée. Pas de parcours joué : l'achat et la pose suivent le chemin commun à tous les accessoires.
+
+## 2026-12-26 — O6.61: the dashboard misplaced a mission and hid why others stopped
+
+**Observed.** At 00:03 `codex-chapters`, a Sonnet mission, stood under Codex, and five other missions read « Sans activité » while the register said « en cours ». The register reader searched the tool and the model in the script path too, and that path carries the mission name. The missions were really stopped: four hit the five-hour limit around 21:10, `owner-rules` before them, DeepSeek its free limit.
+**Decision.** Tool and model come from the « Run » column alone. A stopped mission reads « Arrêté », with the limit found in the last lines of `run.log`. Only that conclusion leaves the server, never the text of the file.
+**Consequence.** The five Claude missions restarted at 00:04, once the window had renewed. DeepSeek refused a third start; its survey goes to Sonnet on the plan.
+**Checks.** 15 of 15 tests of `tests/dashboard/`, then the page with the real missions on a second port, and the phone size on test data.

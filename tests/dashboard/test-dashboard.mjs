@@ -1,5 +1,5 @@
-// @spec docs/BACKLOG.md#O6-56 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-60 | docs/DAT.md §14.87
-// @verifies docs/BACKLOG.md#O6-56 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-60 | docs/DAT.md §14.87
+// @spec docs/BACKLOG.md#O6-56 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-60 | docs/BACKLOG.md#O6-61 | docs/DAT.md §14.87
+// @verifies docs/BACKLOG.md#O6-56 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-60 | docs/BACKLOG.md#O6-61 | docs/DAT.md §14.87
 // Lancer : node --test tests/dashboard/test-dashboard.mjs
 import assert from 'node:assert/strict';
 import { execFile, spawn } from 'node:child_process';
@@ -8,7 +8,7 @@ import { createServer } from 'node:http';
 import { join, resolve } from 'node:path';
 import { test } from 'node:test';
 import { promisify } from 'node:util';
-import { addresses, cached, ending, mergeJobs, modelName, readProcess, readRegister, serve, wayOf } from '../../scripts/dashboard.mjs';
+import { addresses, cached, ending, mergeJobs, modelName, readProcess, readRegister, serve, stopCause, wayOf } from '../../scripts/dashboard.mjs';
 
 const root = resolve(import.meta.dirname, '../..'), run = promisify(execFile);
 const at = (argv, folder = 'essai-u') => readProcess({ argv, cwd: `/r/.tmp/claude/${folder}` }, '/r');
@@ -66,11 +66,27 @@ test('le registre donne les unités, l’état et l’issue', () => {
   assert.deepEqual(outcomes, { ancien: { date: '25/12', duration: '10 min', cost: 'forfait', issue: 'acceptée' } });
 });
 
-test('une mission sans processus est livrée ou sans activité, jamais en cours', () => {
+test('une mission sans processus est livrée ou arrêtée, jamais en cours', () => {
   const jobs = merge();
   assert.equal(by(jobs, 'un').state, 'arrete'); assert.equal(by(jobs, 'un').kind, 'workflow');
   assert.equal(by(jobs, 'trois').state, 'livre'); assert.equal(by(jobs, 'trois').model, 'sonnet');
   assert.equal(by(jobs, 'quatre').tool, 'opencode'); assert.equal(by(jobs, 'quatre').way, 'api');
+});
+
+test('l’outil et le modèle viennent du lancement, pas du nom de la mission', () => {
+  const { missions } = readRegister(REGISTER.replace('| x | `trois`', '| `.tmp/claude/codex-opencode-haiku-u/MISSION.md` | `codex-opencode-haiku`'));
+  const { tool, model } = missions.get('codex-opencode-haiku');
+  assert.deepEqual({ tool, model }, { tool: 'claude', model: 'sonnet' });
+});
+
+test('un arrêt dit quelle limite l’a causé, et seulement un arrêt', () => {
+  assert.equal(stopCause("Tableau de bord déjà ouvert\nYou've hit your 5-hour limit · resets 11:50pm\n"), 'Limite du forfait atteinte');
+  assert.equal(stopCause("You've hit your weekly limit"), 'Limite du forfait atteinte');
+  assert.equal(stopCause('\x1b[91mError: \x1b[0mFree usage limit reached. Connect a provider'), 'Limite gratuite atteinte');
+  assert.equal(stopCause(''), null); assert.equal(stopCause('Mission terminée'), null);
+  const jobs = merge({ cause: () => 'Limite du forfait atteinte', live: [{ tool: 'claude', name: 'un', model: 'claude-opus-5-6', started: 1 }] });
+  assert.equal(by(jobs, 'un').cause, null, 'en cours'); assert.equal(by(jobs, 'trois').cause, null, 'livrée');
+  assert.equal(by(jobs, 'quatre').cause, 'Limite du forfait atteinte');
 });
 
 test('un processus et une transcription complètent le registre sans doublon', () => {
@@ -176,7 +192,7 @@ test('un vrai processus de mission est relevé, puis disparaît', async () => {
 test('la page classe par type et garde une mission retirée dans le navigateur seulement', async (t) => {
   const { chromium } = await import(join(root, 'game/packages/e2e/node_modules/@playwright/test/index.mjs'));
   const captures = process.env.ATG_CAPTURES;
-  let reading = { at: Date.now(), complete: true, outcomes: {}, jobs: merge({ live: [
+  let reading = { at: Date.now(), complete: true, outcomes: {}, jobs: merge({ cause: () => 'Limite gratuite atteinte', live: [
     { tool: 'claude', name: 'trois', model: 'claude-sonnet-5-6', started: Date.now() - 4_000_000 },
     { tool: 'codex', name: 'une-mission-au-nom-vraiment-tres-long-pour-voir-le-retour-a-la-ligne', model: 'gpt-6.3-astra', started: Date.now() - 60_000 },
     { tool: 'opencode', name: 'gratuite', model: 'opencode/deepseek-v4.1-flash-free', started: Date.now() }] }) };
@@ -189,7 +205,7 @@ test('la page classe par type et garde une mission retirée dans le navigateur s
   await page.goto(`http://127.0.0.1:${port}/`);
   await region('Claude').getByRole('row', { name: /trois.*En cours.*Forfait.*sonnet 5\.6.*1 h 06/ }).waitFor();
   await region('Codex').getByRole('row', { name: /tres-long.*En cours.*Forfait/ }).waitFor();
-  await region('OpenCode').getByRole('row', { name: /quatre.*Sans activité.*Crédit API/ }).waitFor();
+  await region('OpenCode').getByRole('row', { name: /quatre.*Arrêté.*Limite gratuite.*Crédit API/ }).waitFor();
   await region('OpenCode').getByRole('row', { name: /gratuite.*Gratuit/ }).waitFor();
   await page.getByText('Aucune mission archivée dans ce navigateur.').waitFor();
   await page.getByText('Relevé des forfaits en cours…').waitFor();

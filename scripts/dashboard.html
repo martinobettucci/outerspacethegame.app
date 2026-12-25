@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- @spec docs/BACKLOG.md#O6-56 | docs/BACKLOG.md#O6-57 | docs/DAT.md §14.87 | docs/DESIGN_SYSTEM.md §2, §6.8, §6.13, §6.14, §8, §9 -->
+<!-- @spec docs/BACKLOG.md#O6-56 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-61 | docs/DAT.md §14.87 | docs/DESIGN_SYSTEM.md §2, §6.8, §6.13, §6.14, §8, §9 -->
 <html lang="fr">
 <head>
 <meta charset="utf-8">
@@ -89,7 +89,7 @@ h3 { font-size: 16px; line-height: 1.25; margin: 0; }
 <script>
 const TYPES = [['claude', 'Claude'], ['codex', 'Codex'], ['opencode', 'OpenCode']];
 const WAYS = { forfait: ['Forfait', 'brand'], api: ['Crédit API', 'accent'], gratuit: ['Gratuit', ''] };
-const STATES = { cours: ['En cours', 'success'], livre: ['Livré, à intégrer', 'brand'], arrete: ['Sans activité', 'danger'] };
+const STATES = { cours: ['En cours', 'success'], livre: ['Livré, à intégrer', 'brand'], arrete: ['Arrêté', 'danger'] };
 const EVERY = 5000;
 const $ = (id) => document.getElementById(id);
 const el = (tag, content, attributes = {}) => {
@@ -124,7 +124,7 @@ function showTypes(jobs, now) {
     return el('section', [
       el('div', [el('h2', label, { id: `type-${tool}` }), el('p', own.length ? `${running} en cours, ${plural(own.length, 'mission suivie', 'missions suivies')}` : '')], { class: 'head' }),
       own.length ? table(label, LIVE, own.map((j) => [
-        title(j), pill(STATES[j.state]), pill(WAYS[j.way], true), j.model,
+        title(j), [pill(STATES[j.state]), j.cause ? el('small', j.cause) : null], pill(WAYS[j.way], true), j.model,
         j.state === 'cours' && j.started ? span(now - j.started) : null, j.active ? `il y a ${span(now - j.active)}` : null,
       ])) : el('p', 'Aucun agent délégué en ce moment.', { class: 'empty' }),
     ], { 'aria-labelledby': `type-${tool}` });
