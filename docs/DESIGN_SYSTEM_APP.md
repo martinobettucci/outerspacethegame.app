@@ -1801,3 +1801,11 @@ code, option signature and receipt, the delay banner of Comms, the first
 freight manifest, the panels of the fuel-cell plant, the weapon foundry and the
 commerce district, French text, high contrast and large text. Only some
 surfaces were seen on a phone. Each batch closes these for its own surfaces.
+
+## 14.92 — Where every craft is
+
+O1.57. On the chart, the look of a hull states what it does: wake and heading in flight, white light at anchor, slow ring in orbit. The selected craft keeps its reticle. When it is on a world, the reticle rests on that world.
+
+The mark is a raised key with a rocket and a count, in amber on the shared bezel. It sits on the shoulder of the world and moves to another shoulder when a name, a panel or another mark is there. It is never dropped. In the colony the same key stands above a port, with berths taken over berths built and an amber tab "+n" for hulls without a berth, and above the warehouse. The numbered work plate keeps the mast and the sign stands above it.
+
+Lists use one full-width key per craft, at least 44 px high, with portrait, name and type. Two craft with the same name show their code on the chart. A list opened from a sign takes the focus. Escape closes it, from the list or from the sign, and returns the focus to the sign. Opening a list brings its building into the free part of the picture. Closing it restores the earlier view unless the player moved it. A sign outside the picture stays in the Tab order and brings the view back when focused. Picking a craft from the list of a world moves the focus to the contact index. A craft on the ground behind the planet header keeps its marker just below that header. Targets are at least 40 px. The place of a craft is always written, never given by colour or motion alone. Berth pads and aprons use the existing coats and lamps, without a new image.

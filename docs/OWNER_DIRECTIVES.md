@@ -197,7 +197,7 @@ with the owner.
 - **One selector on the news set.** Two selectors were redundant, and reaching the Exchange only through the set seemed wrong. Specified: BROADCAST §7.4, BOURSE §9. In the game, the Exchange is a station of the bridge.
 - **Never stuck in a course.** A selected Sovereign always has a target or a way to cancel. BACKLOG O1.56. In the game, proofs open.
 - **Order of work.** Feedback goes to the bottom of a stack and the current item is finished first. Specified: BACKLOG, work stack. In force.
-- **Where units are.** Landed, docked and stored units leave the chart and appear on their world. Berths, warehouses and every building can be visited. A panel in the galaxy lists what is at a world. BACKLOG O1.57, O1.58, O1.59. Not in the game.
+- **Where units are.** Landed, docked and stored units leave the chart and appear on their world. Berths, warehouses and every building can be visited. A panel in the galaxy lists what is at a world. BACKLOG O1.57, O1.58, O1.59. In the game on the chart and in the colony. The insides are not.
 - **Before unlocking a technology.** The player confirms that paying gives the right to build only. BACKLOG O1.60. Not in the game.
 - **Former interface.** Planet statistics, technology tree and every remaining window take the look of the bridge. BACKLOG O1.61, O1.66. Under way.
 - **Ship panel.** Real tabs, one family of orders at a time. BACKLOG O1.63. Not in the game.

@@ -1,7 +1,9 @@
+/** @spec docs/BACKLOG.md#O1-57 | docs/DAT.md §14.77 | docs/DESIGN_SYSTEM_APP.md §14.92 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.55, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O4-19 | docs/COMBAT.md §§4, 26 | docs/DESIGN_GUIDE.md §10.1 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 */
 /** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
+import type { ColonyCraft } from '../scenes/colonyCraft';
 import { formatPeople } from '../i18n/displayUnits';
 import { useEffect, useState } from 'react';
 import { useAppState } from '../state';
@@ -57,7 +59,15 @@ export function HoldWatch({ world, lang }: { world: PlanetDetail; lang: Lang }) 
   );
 }
 
-export function WinterSurface({ world, lang }: { world: PlanetDetail; lang: Lang }) {
+export function WinterSurface({
+  world,
+  lang,
+  craft,
+}: {
+  world: PlanetDetail;
+  lang: Lang;
+  craft: ColonyCraft | null;
+}) {
   const { me, setView } = useAppState();
   const [selected, inspect] = useState<string | null>(null);
   const [closeUp, locate] = useState<{ id: string }>();
@@ -71,6 +81,8 @@ export function WinterSurface({ world, lang }: { world: PlanetDetail; lang: Lang
         <ColonyBoard
           defend={(unitId) => setView({ kind: 'combat', bodyId: world.id, tab: 'garrison', unitId })}
           planet={world}
+          craft={craft}
+          command={(ship) => setView({ kind: 'galaxy', shipId: ship.id })}
           closeUp={closeUp ?? null}
           scale={scale}
           card={null}

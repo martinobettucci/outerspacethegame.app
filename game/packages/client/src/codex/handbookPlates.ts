@@ -161,6 +161,7 @@ export const HANDBOOK_PLATES: Readonly<Record<HandbookPlateId, LocalizedHandbook
         'fabricate',
         'domes',
         'modules',
+        'berths',
       ],
     },
     fr: {
@@ -176,6 +177,7 @@ export const HANDBOOK_PLATES: Readonly<Record<HandbookPlateId, LocalizedHandbook
         'fabriquer',
         'dômes',
         'modules',
+        'quais',
       ],
     },
   },

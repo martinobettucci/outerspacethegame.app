@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-57 | docs/DESIGN_SYSTEM_APP.md §14.92 */
 /** @spec docs/BACKLOG.md#O1-34 | docs/ANIMATION.md §1–3/5.3 | docs/DESIGN_SYSTEM_APP.md §14.48 | docs/MANUAL_PLAN.md §10.26 */
 import { Group, MathUtils, type Scene, type Vector3 } from 'three';
 import type { PlanetDetail } from '../../api';
@@ -12,7 +13,7 @@ import { siteActivity } from './siteActivity';
 type Reading = Parameters<typeof siteActivity>[1];
 type Flight = ReturnType<typeof airCargo>;
 
-// The yellow apron and its gantry handle the service craft. The fast
+// The front apron belongs to the docked hulls. The fast
 // tenders have their own launch table above the roof of the terminal.
 function freightDeck(climate: Climate) {
   const b = new Atelier(12, 3.55, climate);

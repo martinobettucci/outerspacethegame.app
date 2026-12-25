@@ -1,5 +1,7 @@
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
+/** @spec docs/BACKLOG.md#O1-57 | docs/GAME_BOOK.md §§9, 14, 17 | docs/DESIGN_SYSTEM_APP.md §14.92 */
 import { coat, paint, type Atelier as Kit, type XYZ as V } from '../atelier';
+import { BERTH_DECK, berthSpots } from '../berths';
 
 export function build(level: number, a: Kit): void {
   const M = paint;
@@ -51,36 +53,6 @@ export function build(level: number, a: Kit): void {
   };
   const T = frame(0, 0, 0, Q); // terminal axes: r along the hypotenuse, f toward the camera
 
-  const ship = (
-    x: number,
-    y: number,
-    z: number,
-    yaw: number,
-    k: number,
-    trim: number,
-    legs: boolean,
-  ): void => {
-    const s = frame(x, y, z, yaw, k);
-    s.rod(M.pearl, [0, 0, -0.06], [0, 0, 0.05], 0.03);
-    s.rod(M.pearl, [0, 0, 0.05], [0, 0, 0.1], 0.03, 0.012);
-    s.ball(M.brass, 0, 0, 0.1, 0.0125);
-    s.rod(M.frost, [0, 0, -0.06], [0, 0, -0.11], 0.03, 0.018);
-    s.rod(M.brass, [0, 0, -0.108], [0, 0, -0.125], 0.014, 0.02);
-    s.ball(M.glass, 0, 0.018, 0.055, 0.016);
-    s.box(M.slate, 0, -0.01, -0.03, 0.19, 0.006, 0.045);
-    s.box(trim, 0, 0.045, -0.09, 0.006, 0.06, 0.04, -0.4);
-    for (const d of [-1, 1]) {
-      s.lamp(M.amber, d * 0.0295, 0.006, -0.005, 0.003, 0.008, 0.08);
-      s.rod(trim, [d * 0.07, -0.014, -0.06], [d * 0.07, -0.014, 0], 0.011, 0.008);
-    }
-    if (legs)
-      for (const [r, f] of [
-        [0, 0.06],
-        [-0.03, -0.04],
-        [0.03, -0.04],
-      ] as [number, number][])
-        s.rod(M.steel, [r * 0.6, -0.018, f], [r, -0.046, f], 0.004);
-  };
   const jet = (u: number, end: number): void => {
     // enclosed passenger jetway
     const len = end + 0.02,
@@ -91,30 +63,12 @@ export function build(level: number, a: Kit): void {
     T.box(M.joint, u, 0.178, end, 0.044, 0.04, 0.016);
     for (const f of [0.01, end - 0.03]) T.rod(M.steel, [u, 0.08, f], [u, 0.165, f], 0.008);
   };
-  const tug = (x: number, z: number): void => {
-    // rounded service vessel
-    a.ball(M.pearl, [x, 0.108, z], [0.034, 0.024, 0.034]);
-    a.drum(M.brass, [x, 0.106, z], 0.037, 0.007);
-    a.ball(M.glass, [x + 0.01, 0.122, z + 0.01], [0.02, 0.016, 0.02]);
-    a.lamp(M.ice, [x + 0.024, 0.1, z + 0.024], [0.02, 0.006, 0.01], [0, Q, 0]);
-  };
   const skybridge = (d: number): void => {
     a.drum(M.slate, T.p(d * 0.25, 0.36, -0.27), 0.026, 0.18, 0.02);
     a.ball(M.pearl, T.p(d * 0.25, 0.45, -0.27), [0.03, 0.022, 0.03]);
     T.rod(M.glass, [0, 0.43, -0.36], [d * 0.25, 0.43, -0.27], 0.013);
     T.rod(M.brass, [0, 0.38, -0.36], [d * 0.25, 0.415, -0.27], 0.005);
   };
-  const dock = (d: number, trim: number): void => {
-    // upgrade gate with cradled liner
-    const [x, , z] = T.p(d * 0.36, 0, 0.15);
-    a.drum(M.carbon, [x, 0.09, z], 0.085, 0.02, 0.085, 32);
-    a.drum(M.ochre, [x, 0.102, z], 0.07, 0.006, 0.07, 32);
-    a.drum(M.joint, [x, 0.125, z], 0.026, 0.05, 0.018);
-    jet(d * 0.316, 0.13);
-    ship(x, 0.17, z, Q * 5, 0.72, trim, false);
-    for (let j = -1; j <= 1; j++) T.lamp(M.blue, d * 0.36 + j * 0.04, 0.102, 0.219, 0.012, 0.008, 0.008);
-  };
-
   // Stepped triangular terminal
   for (let i = 0; i < 5; i++) {
     const w = -0.08 - 0.1 * i,
@@ -181,56 +135,38 @@ export function build(level: number, a: Kit): void {
   };
   dish(-0.055);
 
-  // Signal-yellow landing pad with concentric beacons
-  a.drum(M.carbon, [0.17, 0.095, 0.17], 0.19, 0.03, 0.19, 48);
-  for (const [m, r, top] of [
-    [M.cobalt, 0.186, 0.118],
-    [M.ochre, 0.168, 0.121],
-    [M.carbon, 0.135, 0.123],
-    [M.ochre, 0.09, 0.125],
-    [M.carbon, 0.075, 0.127],
-  ] as V[])
-    a.drum(m === M.carbon ? coat.concrete(M.frost) : m, [0.17, top - 0.005, 0.17], r, 0.01, r, 48);
-  for (let j = 0; j < 12; j++)
-    frame(0.17, 0, 0.17, (j * Math.PI) / 6).lamp(M.amber, 0, 0.122, 0.178, 0.012, 0.01, 0.012);
-  for (let j = 0; j < 6; j++)
-    frame(0.17, 0, 0.17, (j * Math.PI) / 3).lamp(
-      j % 2 ? M.red : M.ice,
-      0,
-      0.125,
-      0.112,
-      0.01,
-      0.006,
-      0.01,
-    );
-  ship(0.17, 0.173, 0.17, -Q, 1, M.cobalt, true);
-  jet(-0.03, 0.2);
-
-  // Aircraft steps on the camera side
-  const N = frame(0.17, 0.126, 0.17, -Q);
-  for (let i = 0; i < 5; i++) N.box(M.frost, 0.04 + 0.012 * i, 0.04 - 0.009 * i, 0.03, 0.014, 0.005, 0.03);
-  N.rod(M.joint, [0.036, 0.036, 0.03], [0.09, 0.002, 0.03], 0.004);
-  for (const f of [0.014, 0.046]) N.rod(M.brass, [0.034, 0.066, f], [0.092, 0.026, f], 0.002);
-
-  // Overhead fuelling gantry
-  for (const d of [-1, 1]) {
-    T.rod(M.steel, [0.15, 0.11, 0.24 + d * 0.1], [0.15, 0.3, 0.24 + d * 0.1], 0.007);
-    T.rod(M.brass, [0.15, 0.24, 0.24 + d * 0.1], [0.15, 0.3, 0.24 + d * 0.04], 0.004);
+  // One marked pad per real berth. Every hull on them belongs to someone.
+  for (const { x, z, r: u, f, radius, size } of berthSpots(level)) {
+    const top = BERTH_DECK;
+    a.drum(M.carbon, [x, top - 0.026, z], radius + 0.006, 0.03, radius + 0.004, 40);
+    a.drum(M.ochre, [x, top - 0.008, z], radius, 0.006, radius, 40);
+    a.drum(coat.concrete(M.frost), [x, top - 0.006, z], radius * 0.88, 0.006, radius * 0.88, 40);
+    a.drum(M.ochre, [x, top - 0.005, z], radius * 0.4, 0.006, radius * 0.4, 32);
+    a.drum(coat.concrete(M.frost), [x, top - 0.004, z], radius * 0.32, 0.006, radius * 0.32, 32);
+    for (let j = 0; j < 8; j++)
+      frame(x, 0, z, (j * Math.PI) / 4).lamp(
+        size === 's' ? M.amber : size === 'm' ? M.blue : M.ice,
+        0,
+        top - 0.003,
+        radius * 0.95,
+        0.01,
+        0.007,
+        0.008,
+      );
+    // Medium and large berths have a jetway. Small ones share a taxi line.
+    if (size !== 's') jet(u, f - radius + 0.012);
   }
-  T.rod(M.slate, [0.15, 0.3, 0.135], [0.15, 0.3, 0.345], 0.009);
-  T.box(M.ochre, 0.15, 0.285, 0.24, 0.03, 0.022, 0.03);
-  T.rod(M.joint, [0.15, 0.275, 0.24], [0.115, 0.19, 0.24], 0.004);
-  T.lamp(M.ice, 0.15, 0.288, 0.29, 0.012, 0.006, 0.03);
-  tug(0.37, 0.37);
+  T.box(M.ochre, 0, 0.0965, 0.21, 0.01, 0.004, 0.42);
+  for (const d of [-1, 1]) T.box(M.ochre, d * 0.022, 0.0965, 0.42, 0.044, 0.004, 0.01);
+
+  // Fuelling arm beside the small berths
+  T.rod(M.steel, [0.222, 0.09, 0.36], [0.222, 0.235, 0.36], 0.007);
+  T.rod(M.slate, [0.222, 0.235, 0.36], [0.16, 0.235, 0.4], 0.006);
+  T.box(M.ochre, 0.222, 0.238, 0.36, 0.024, 0.018, 0.024);
+  T.rod(M.joint, [0.16, 0.235, 0.4], [0.155, 0.185, 0.405], 0.0035);
+  T.lamp(M.ice, 0.19, 0.243, 0.381, 0.01, 0.005, 0.01);
   skybridge(-1);
 
-  if (level >= 2) {
-    dock(1, M.terra);
-    tug(0.405, 0.15);
-    skybridge(1);
-  }
-  if (level >= 3) {
-    dock(-1, M.mint);
-    dish(0.055);
-  }
+  if (level >= 2) skybridge(1);
+  if (level >= 3) dish(0.055);
 }

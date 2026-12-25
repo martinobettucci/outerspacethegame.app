@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-57 | docs/GAME_BOOK.md §17 | docs/ANIMATION.md §16 | docs/DAT.md §14.77 | docs/DESIGN_SYSTEM_APP.md §14.92 | docs/MANUAL_PLAN.md §10.74 */
 /** @spec docs/BACKLOG.md#O2-36 | docs/FLIGHT.md §28 | docs/ANIMATION.md §15 | docs/DESIGN_SYSTEM_APP.md §14.78 | docs/MANUAL_PLAN.md §10.58 | docs/DAT.md §14.59 */
 /** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
 import {hangExtractor} from './ventral'
@@ -16,7 +17,7 @@ import { gateState, gateModel } from './gate';
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 import * as T from 'three';
 import type { GalaxyBody, DerelictView, JunkFieldView, ShipView, StargateView } from '../../api';
-import { paint as p, seedOf, TAU } from './atelier';
+import { halo, paint as p, seedOf, TAU } from './atelier';
 import { driftWreckage } from './driftWreckage';
 import { locator } from './blackBox';
 import { buildVessel, hullSignature } from './vessels';
@@ -237,6 +238,62 @@ export function berth(
   return choice;
 }
 
+/** Exhaust left behind a hull under way. It fades out along its length. */
+function wake() {
+  const steps = 8,
+    points: number[] = [],
+    tints: number[] = [],
+    faces: number[] = [];
+  const glow = new T.Color(0x8ff0ff);
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps,
+      half = 0.5 * (1 - t * 0.72);
+    for (const side of [-1, 1]) {
+      points.push(-2 - 9.5 * t, 0, side * half);
+      tints.push(glow.r, glow.g, glow.b, 0.62 * (1 - t) ** 1.6);
+    }
+    if (i) faces.push(2 * i - 2, 2 * i - 1, 2 * i, 2 * i, 2 * i - 1, 2 * i + 1);
+  }
+  const ribbon = new T.BufferGeometry();
+  ribbon.setAttribute('position', new T.Float32BufferAttribute(points, 3));
+  ribbon.setAttribute('color', new T.Float32BufferAttribute(tints, 4));
+  ribbon.setIndex(faces);
+  const trail = new T.Mesh(
+    ribbon,
+    new T.MeshBasicMaterial({
+      vertexColors: true,
+      transparent: true,
+      depthWrite: false,
+      side: T.DoubleSide,
+      blending: T.AdditiveBlending,
+    }),
+  );
+  trail.name = 'wake';
+  return trail;
+}
+
+/** One white all-round light on a short mast: the hull is at rest. */
+function anchorLight() {
+  const lamp = new T.Group();
+  lamp.name = 'anchor-light';
+  const glow = halo(0xffffff, 2.3, 0.95);
+  glow.position.set(-0.4, 1.7, 0);
+  const mast = new T.Mesh(
+    new T.CylinderGeometry(0.035, 0.05, 1.5, 6),
+    new T.MeshBasicMaterial({ color: 0xc9d8e2 }),
+  );
+  mast.position.set(-0.4, 0.95, 0);
+  lamp.add(mast, glow);
+  return lamp;
+}
+
+/** The size of a miniature follows the view, never its distance or state. */
+function hullScale(rig: PlanCamera, s: Pick<ShipView, 'hullCategory' | 'hullSize'>) {
+  const size = s.hullCategory === 'probe' ? 0.73 : s.hullSize === 'l' ? 1.5 : 1.06;
+  return T.MathUtils.clamp(1.28 * rig.scale * size, 4, 36);
+}
+const hullReach = (scale: number) => Math.max(12, scale * 2.52);
+
 export function shipMarker(ship: ShipView, fine: boolean, engine = new EngineLog()) {
   const root = new T.Group(),
     model = new T.Group(),
@@ -264,20 +321,56 @@ export function shipMarker(ship: ShipView, fine: boolean, engine = new EngineLog
     );
     locator.add(arc);
   }
+  const trail = wake(),
+    lamp = anchorLight();
+  trail.visible = lamp.visible = false;
+  model.add(trail, lamp);
   root.add(model, locator);
   const hit = { x: 0, y: 0, r: 0 };
+  function settle(rig: PlanCamera, s: ShipView, active?: string) {
+    locator.visible = s.id === active;
+    locator.scale.copy(model.scale);
+    locator.position.copy(model.position);
+    locator.quaternion.copy(rig.camera.quaternion);
+  }
   return {
     root,
     signature,
+    fit: (rig: PlanCamera, s: ShipView) => hullReach(hullScale(rig, s)),
+    /** A craft in orbit: the hull points along the next step of its ring. */
+    circle(rig: PlanCamera, s: ShipView, at: Footprint, next: Footprint, active?: string) {
+      const scale = hullScale(rig, s),
+        altitude = 0.94;
+      model.scale.setScalar(scale / rig.scale);
+      Object.assign(hit, { x: at.x, y: at.y, r: hullReach(scale) });
+      const q = rig.ground(at.x, at.y, altitude),
+        ahead = rig.ground(next.x, next.y, altitude);
+      model.position.set(q.x, altitude, q.z);
+      model.rotation.y = -Math.atan2(ahead.z - q.z, ahead.x - q.x);
+      trail.visible = lamp.visible = false;
+      settle(rig, s, active);
+    },
     anchor: model.position,
     hit,
     engine,
-    pose(s: ShipView, leader: ShipView | undefined, at: number, t: number, still: boolean) {
+    pose(
+      s: ShipView,
+      leader: ShipView | undefined,
+      at: number,
+      t: number,
+      still: boolean,
+      anchored = false,
+    ) {
       const state = engine.sample(s, at, t, still, leader);
       jets(t, state);
       winch?.(at,t,still,s.noxWork)
-      hull.position.set(state.surge, state.rise, 0);
-      hull.rotation.set(state.roll, state.yaw, state.pitch, 'YXZ');
+      if (anchored) {
+        hull.position.set(0, 0, 0);
+        hull.rotation.set(0, 0, 0);
+      } else {
+        hull.position.set(state.surge, state.rise, 0);
+        hull.rotation.set(state.roll, state.yaw, state.pitch, 'YXZ');
+      }
       hull.userData.pose?.(t, 1);
       return state;
     },
@@ -287,18 +380,15 @@ export function shipMarker(ship: ShipView, fine: boolean, engine = new EngineLog
       s: ShipView,
       index: number,
       occupied: Footprint[],
-      anchor?: GalaxyBody,
       active?: string,
       leader?: ShipView,
       flagship?: Footprint,
-      anchorRadius?: number,
     ) {
       const onMap = interpolatedShip(leader ?? s, now);
       const center = rig.project(onMap.x, onMap.y);
-      const size = s.hullCategory === 'probe' ? 0.73 : s.hullSize === 'l' ? 1.5 : 1.06;
-      const scale = T.MathUtils.clamp(1.28 * rig.scale * size, 4, 36);
+      const scale = hullScale(rig, s);
       model.scale.setScalar(scale / rig.scale);
-      hit.r = Math.max(12, scale * 2.52);
+      hit.r = hullReach(scale);
       // A berthed formation has to be legible even directly above its
       // host. Offsets affect the miniatures only, never orders or ranges.
       if (leader && flagship) {
@@ -326,11 +416,12 @@ export function shipMarker(ship: ShipView, fine: boolean, engine = new EngineLog
         );
         // Scattered ships can be inside the symbol of a world or another
         // contact. Preserve the true track and expose the model just beyond.
-        if (anchor || index > 0 || conflicts.length) {
-          const halo = anchor
-            ? (anchorRadius ?? cartographicRadius(anchor) * rig.scale)
-            : Math.max(3, ...conflicts.map((f) => f.r - Math.hypot(center.x - f.x, center.y - f.y)));
-          Object.assign(center, berth(center, halo, hit.r, index, occupied));
+        if (index > 0 || conflicts.length) {
+          const edge = Math.max(
+            3,
+            ...conflicts.map((f) => f.r - Math.hypot(center.x - f.x, center.y - f.y)),
+          );
+          Object.assign(center, berth(center, edge, hit.r, index, occupied));
         }
       }
       hit.x = center.x;
@@ -343,10 +434,9 @@ export function shipMarker(ship: ShipView, fine: boolean, engine = new EngineLog
         const { originX, originY, destX, destY } = leader.mission;
         model.rotation.y = -Math.atan2(destY - originY, destX - originX);
       } else if (!m) model.rotation.y = (rig.view.yaw * Math.PI) / 180 + 0.27;
-      locator.visible = s.id === active;
-      locator.scale.copy(model.scale);
-      locator.position.copy(model.position);
-      locator.quaternion.copy(rig.camera.quaternion);
+      trail.visible = !!(leader ?? s).mission;
+      lamp.visible = !trail.visible;
+      settle(rig, s, active);
     },
   };
 }

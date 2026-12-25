@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O4-19 | docs/COMBAT.md §§4, 26 | docs/DESIGN_GUIDE.md §10.1 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 */
+/** @spec docs/BACKLOG.md#O1-57 | docs/GAME_BOOK.md §17 | docs/DAT.md §14.77 | docs/DESIGN_SYSTEM_APP.md §14.92 | docs/MANUAL_PLAN.md §10.74 */
 /** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
 /** @spec docs/BACKLOG.md#O4-14 | docs/COMBAT.md §25 | docs/ANIMATION.md §12 | docs/DESIGN_SYSTEM_APP.md §14.74 | docs/MANUAL_PLAN.md §10.53 | docs/DAT.md §14.54 */
 /** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
@@ -44,16 +45,20 @@ import {
 import { surveySite, utilitySignals, pollen } from './surfaceSignals';
 import { weather } from './weather';
 import { SurfaceLibrary } from './surfaces';
+import { groundCraft, type PortPlot } from './groundCraft';
+import type { ColonyCraft } from '../colonyCraft';
 
 export type Projected = { x: number; y: number; top: number };
 export const initialScale = 148 / Math.SQRT2;
+/** Pixels from the top of the picture that the planet header may cover. */
+const headerFloor = 100;
 export const surfaceLimits = { minZoom: 0.5, maxZoom: 4.5 };
 export type ProjectedPost = { id:string; x:number; y:number };
 type Events = {
   speed: () => number;
   aim: (index: number) => void;
   pick: (index: number) => void;
-  view: (pins: Projected[], pose: PlanView, posts:ProjectedPost[]) => void;
+  view: (pins: Projected[], pose: PlanView, posts:ProjectedPost[], craft:ProjectedPost[]) => void;
 };
 type Placed = {
   mesh: T.Group;
@@ -145,6 +150,7 @@ export function createSurface(mount: HTMLElement, planet: PlanetDetail, events: 
   const response=portResponse(scene,grid,seed);
   let alarm=false;
   const garrison=perimeterWatch(scene,grid,g=>library.finish(g));
+  const parked = groundCraft(scene, grid, (g) => library.finish(g));
   const docks = water ? harbour(scene, grid, seed, climate, water.sea.position.y, deck=>library.finish(deck)) : null;
   const sites = grid.sites.map(({ x, z }) => surveySite(x, z));
   for (const s of sites) scene.add(s.frame);
@@ -164,7 +170,7 @@ export function createSurface(mount: HTMLElement, planet: PlanetDetail, events: 
       standby = undefined;
     }
     terrain = coastline(grid, climate, seed, scans);
-    terrain.clear(garrison.posts());
+    terrain.clear([...garrison.posts(), ...parked.aprons()]);
     scene.add(terrain.scenery);
     const depth = reliefField(grid, seed, scans?.ground.sample).height;
     water?.chart(Math.max(grid.cols, grid.rows) + 6.65, depth);
@@ -180,7 +186,7 @@ export function createSurface(mount: HTMLElement, planet: PlanetDetail, events: 
   const slow = setTimeout(() => {
     if (stopped || terrain || platform) return;
     standby = coastline(grid, climate, seed);
-    standby.clear(garrison.posts());
+    standby.clear([...garrison.posts(), ...parked.aprons()]);
     scene.add(standby.scenery);
     paint();
   }, 1200);
@@ -188,7 +194,12 @@ export function createSurface(mount: HTMLElement, planet: PlanetDetail, events: 
   function layout() {
     const pins = grid.sites.map(({ x, z }) => ({ ...rig.project(x, z), top: rig.project(x, z, 0.76).y }));
     for (const { x, z } of piers) pins.push({ ...rig.project(x, z, 0.22), top: rig.project(x, z, 0.9).y });
-    events.view(pins, { ...rig.view },garrison.posts().map(p=>{const {x,y}=rig.project(p.x,p.z,p.y+.13);return {id:p.id,x,y}}));
+    events.view(pins, { ...rig.view },garrison.posts().map(p=>{const {x,y}=rig.project(p.x,p.z,p.y+.13);return {id:p.id,x,y}}),
+      parked.aprons().map((a) => {
+        const { x, y } = rig.project(a.x, a.z, 0.2);
+        // A craft hidden behind the planet header keeps its marker just below it.
+        return { id: a.id, x, y: y > 0 ? Math.max(headerFloor, y) : y };
+      }));
     scene.fog = new T.Fog(sky.haze, Number(rig.camera.far) * 0.5 + 2.6, Number(rig.camera.far) * 0.5 + 13);
     paint();
   }
@@ -201,7 +212,12 @@ export function createSurface(mount: HTMLElement, planet: PlanetDetail, events: 
     rig.resize(width, height, initialScale, 0, -20);
     layout();
   }
-  function reconcile(reading: PlanetDetail, card: boolean, chosen: string | null) {
+  function reconcile(
+    reading: PlanetDetail,
+    card: boolean,
+    chosen: string | null,
+    craft: ColonyCraft | null = null,
+  ) {
     const held=reading.hibernation?.mode==='sealed'
     traffic.reconcile(reading);
     docks?.reconcile(reading);
@@ -234,8 +250,14 @@ export function createSurface(mount: HTMLElement, planet: PlanetDetail, events: 
       rig.bounds = bounds;
       layout();
     }
-    if(garrison.reconcile(reading.groundUnits??[],piers,held)){
-      (terrain??standby)?.clear(garrison.posts());
+    const watched = garrison.reconcile(reading.groundUnits??[],piers,held);
+    const ports: PortPlot[] = buildings.flatMap((b) => {
+      const site = b.key === 'spaceport' && b.tileIndex !== null ? grid.sites[b.tileIndex] : undefined;
+      return site ? [{ id: b.id, level: b.level, x: site.x, z: site.z }] : [];
+    });
+    const moved = parked.reconcile(craft, ports, garrison.posts(), piers);
+    if (watched || moved) {
+      (terrain ?? standby)?.clear([...garrison.posts(), ...parked.aprons()]);
       layout();
     }
     response.reconcile(emergencyStaff&&buildings.some(b=>b.key==='military_district'&&b.status==='active'),garrison.posts(),piers);
@@ -357,6 +379,8 @@ export function createSurface(mount: HTMLElement, planet: PlanetDetail, events: 
     sites.forEach((site, i) => site.paint(!structures.has(i), i === hover || i === selected, placing, t));
     picture.draw(scene, rig.camera, now);
   }
+  type Spot = { x: number; z: number };
+  let detour: { from: Spot; to: Spot } | null = null;
   const ray = new T.Raycaster();
   function find(x: number, y: number) {
     const p = rig.ground(x, y),
@@ -430,13 +454,36 @@ export function createSurface(mount: HTMLElement, planet: PlanetDetail, events: 
       }
     },
     focusGuard(id:string) {
-      const post=garrison.posts().find(p=>p.id===id);
+      const apron=parked.aprons().find(p=>p.id===id);
+      const post=garrison.posts().find(p=>p.id===id)??(apron&&{...apron,y:.07});
       if(!post)return;
       const p=rig.project(post.x,post.z,post.y+.13);
       if(p.x<40||p.x>rig.width-40||p.y<130||p.y>rig.height-112){
         rig.focus(post.x,post.z);
         layout();
       }
+    },
+    /** Brings a building and its berths into the free part of the picture:
+     * below the header, and beside a list when one is open. */
+    showSite(index: number, reserved = 0) {
+      const site = grid.sites[index];
+      if (!site) return;
+      const p = rig.project(site.x, site.z);
+      if (p.x < 60 || p.x > rig.width - reserved - 60 || p.y < 100 || p.y > rig.height - 60) {
+        const from = detour?.from ?? { x: rig.view.x, z: rig.view.z };
+        rig.focus(site.x, site.z);
+        if (reserved) detour = { from, to: { x: rig.view.x, z: rig.view.z } };
+        layout();
+      }
+    },
+    /** The list is closed: back to the earlier view, unless the player has
+     * moved the picture since. */
+    leaveSite() {
+      const { from, to } = detour ?? {};
+      detour = null;
+      if (!from || rig.view.x !== to?.x || rig.view.z !== to.z) return;
+      rig.focus(from.x, from.z);
+      layout();
     },
     focus,
     aim,
@@ -459,6 +506,7 @@ export function createSurface(mount: HTMLElement, planet: PlanetDetail, events: 
       standby?.sway?.dispose();
       response.dispose();
       garrison.dispose();
+      parked.dispose();
       docks?.dispose();
       picture.dispose();
       library.dispose();

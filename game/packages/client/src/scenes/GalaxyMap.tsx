@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-57 | docs/GAME_BOOK.md §17 | docs/ANIMATION.md §16 | docs/DAT.md §14.77 | docs/DESIGN_SYSTEM_APP.md §14.92 | docs/MANUAL_PLAN.md §10.74 */
 /** @spec docs/BACKLOG.md#O1-56 | docs/FLIGHT.md §27.1 | docs/GAME_BOOK.md §21 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/MANUAL_PLAN.md §10.49 */
 /** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.55, 14.81 | docs/MANUAL_PLAN.md §5 */
@@ -131,6 +132,11 @@ import { GatePassage } from '../diplomacy/GatePassage.tsx';
 import { fittingAdvice, replacementNotice } from '../components/fittingAdvice';
 import { ShipCommandDeck } from '../components/ShipCommandDeck.tsx';
 import { signalChart } from './three/signalChart';
+import type { WorldMark } from './three/chartOrbit';
+import { isLanded, whereabouts, worldRoster } from './whereabouts';
+import { standingPorts } from './berthPlan';
+import { CraftRoster } from '../components/CraftRoster';
+import { whereLabels } from '../i18n/whereLabels';
 import type {Plot} from './three/signalBerths';
 import { createChart, type ChartActions } from './three/orrery';
 import { type ChartLabel, chartZoom } from './three/chartLayout';
@@ -304,6 +310,19 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
     : !selected && selectedShip?.hullCategory === 'probe' && selectedShip.status !== 'transit' && selectedShip.probeLevel >= 2
       ? 'probe:'+selectedShip.id : '';
   const scanHalo=readingHalo?.owner===scopeSource ? readingHalo : null;
+  /** Ports read on this chart. null: the reading failed, the server state stands alone. */
+  const [ports, setPorts] = useState<ReadonlyMap<string, boolean | null>>(new Map());
+  const knownPorts = useMemo(
+    () => new Map([...ports].filter((entry): entry is [string, boolean] => entry[1] !== null)),
+    [ports],
+  );
+  const roster = useMemo(
+    () => (selected ? worldRoster(ships, selected.id, knownPorts) : []),
+    [selected, ships, knownPorts],
+  );
+  const portPending = !!selected?.owned && selected.bodyType === 'planet' && !ports.has(selected.id);
+  const shelter = selectedShip && whereabouts(selectedShip, new Map(ships.map((s) => [s.id, s])));
+  const shelterId = shelter && isLanded(shelter.place) ? shelter.bodyId : null;
   useEffect(() => {
     if (!selected?.owned || selected.bodyType !== 'planet') {
       // W4 : une sonde L2+ sélectionnée montre SON ciel de bord
@@ -325,10 +344,14 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
       return;
     }
     let cancelled = false;
+    // The same reading tells a berth from bare ground on this world.
+    const noted = (open: boolean | null) =>
+      setPorts((known) => new Map(known).set(selected.id, open));
     api
       .planet(selected.id)
       .then((d) => {
         if (cancelled) return;
+        noted(standingPorts(d.buildings).length > 0);
         const tele = d.buildings.find(
           (b) => b.key === 'telescope' && b.status === 'active',
         );
@@ -343,7 +366,11 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
             : null,
         );
       })
-      .catch(() => !cancelled && setScanHalo(null));
+      .catch(() => {
+        if (cancelled) return;
+        setScanHalo(null);
+        noted(null);
+      });
     return () => {
       cancelled = true;
     };
@@ -357,6 +384,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
   const [plots,setPlots]=useState<Plot[]>([]);
   const [labels,setLabels]=useState<ChartLabel[]>([]);
   const [pose,setPose]=useState<PlanView|null>(null);
+  const [marks,setMarks]=useState<WorldMark[]>([]);
 
   // Offres du marché local (à quai) + hospitalité innée (à quai OU en
   // survol — l'hospitalité ne demande pas de droit d'atterrissage).
@@ -606,7 +634,8 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
     },
     release:()=>setFreeFrom(selectedShip?.id??null),
     cancel:closeContact,
-    update(next,pose,plots){
+    update(next,pose,plots,marks){
+      setMarks(marks);
       setPlots(plots);
       setLabels(next);
       setPose(pose);
@@ -621,7 +650,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
       listen:(points,zoom)=>audio.listener.field(mount,points,zoom),
       cancel:()=>handlers.current?.cancel(),
       release:()=>handlers.current?.release(),
-      update:(labels,pose,plots)=>handlers.current?.update(labels,pose,plots),
+      update:(labels,pose,plots,marks)=>handlers.current?.update(labels,pose,plots,marks),
     };
     let main:ReturnType<typeof createChart>|undefined;
     let standby:ReturnType<typeof signalChart>|undefined;
@@ -964,8 +993,8 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
         <span key={p.id} role="img" aria-label={(p.kind==='wreck'?`${legends.wreck} `:`${legends.debrisTitle} `)+codes.get(p.id)}
           className={'chart-signal'+(p.id===signal?.id?' chart-signal--on':'')}
           style={{left:p.x,top:p.y,width:2*p.r,height:2*p.r}}/>)}
-      {labels.filter(l=>l.owned||l.id===selected?.id).map(l=>
-        <span key={l.id} aria-hidden className={'chart-reticle'+(selected?.id===l.id?' chart-reticle--on':'')}
+      {labels.filter(l=>l.owned||l.id===selected?.id||l.id===shelterId).map(l=>
+        <span key={l.id} aria-hidden className={'chart-reticle'+((selected?.id??shelterId)===l.id?' chart-reticle--on':'')}
           style={{left:l.x,top:l.y,width:l.radius*2+18,height:l.radius*2+18}}/>)}
       {labels.map((label) => {
         const body = bodies.find((candidate) => candidate.id === label.id);
@@ -991,6 +1020,15 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
             {label.owned&&<small aria-hidden>{body.awaitingFounders?body.climate==='poison'?(lang==='fr'?'ORBITE':legends.orbit):(lang==='fr'?'TITRE':legends.title):body.isStarter?legends.home:legends.colony}</small>}
           </button>
         );
+      })}
+      {marks.map(({id,count,x,y})=>{
+        const body=bodies.find(b=>b.id===id);
+        if(!body)return null;
+        const text=whereLabels[lang].mark(body.name,count);
+        return <button key={'craft-'+id} type="button" className="craft-mark" style={{left:x,top:y}}
+          aria-label={text} title={text} aria-pressed={!targeting&&selected?.id===id} onClick={()=>chooseBody(body)}>
+          <Rocket size={12} aria-hidden/><span aria-hidden>{count}</span>
+        </button>;
       })}
       {notice && (
         <p role="status" className="galaxy-notice">
@@ -2799,6 +2837,16 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
             <h2 style={{ fontSize: 16 }}>{selected.name}</h2>
             <button type="button" className="chart-close" aria-label={legends.closeContact} onClick={closeContact}><X size={16}/></button>
           </header>
+          {roster.length>0&&<section className="world-craft" aria-label={whereLabels[lang].craftHere} aria-busy={portPending}>
+            {portPending?<p>{whereLabels[lang].reading}</p>
+              :<CraftRoster groups={roster} lang={lang} codes={codes} onSelect={ship=>{
+                sceneRef.current?.focus(ship);
+                setSelected(null);
+                setSelectedShip(ship);
+                // The pressed key leaves with the list.
+                directory.current?.focus({preventScroll:true});
+              }}/>}
+          </section>}
           <dl
             style={{
               display: 'grid',

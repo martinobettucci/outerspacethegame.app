@@ -65,7 +65,7 @@ test('installed units stand beside the buildings and stay reachable without the 
     await pool.end();
   }
   await openColony(page);
-  const posts = page.locator('.planet-post');
+  const posts = page.locator('.planet-post:not(.planet-craft)');
   await expect(posts).toHaveCount(keys.length, { timeout: 20_000 });
   const names = await posts.evaluateAll((all) => all.map((p) => p.getAttribute('aria-label')!));
   expect(names.map((n) => n.split(' · ')[1])).toEqual(keys.map((_, i) => 'G' + (i + 1)));
@@ -107,7 +107,7 @@ test('twenty units on the largest colony stay in reach, and a sealed world repor
       [planetId, unitStats('turret_light', 1).hp],
     );
     await openColony(page);
-    const posts = page.locator('.planet-post');
+    const posts = page.locator('.planet-post:not(.planet-craft)');
     await expect(posts).toHaveCount(20, { timeout: 20_000 });
     await bothSizes(page, info, 'large');
     await pool.query(
@@ -119,10 +119,10 @@ test('twenty units on the largest colony stay in reach, and a sealed world repor
     await pool.end();
   }
   await expect(page.locator('.winter-surface')).toBeVisible({ timeout: 60_000 });
-  const posts = page.locator('.planet-post');
+  const posts = page.locator('.planet-post:not(.planet-craft)');
   await expect(posts).toHaveCount(20, { timeout: 60_000 });
   await bothSizes(page, info, 'sealed');
-  const powered = page.locator('.planet-post[data-power=on]');
+  const powered = page.locator('.planet-post:not(.planet-craft)[data-power=on]');
   await expect(powered).toHaveCount(19);
   await expect(powered.first()).toHaveAccessibleName(/ · Powered$/);
   await powered.first().click();

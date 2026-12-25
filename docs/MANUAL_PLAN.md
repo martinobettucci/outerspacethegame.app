@@ -700,3 +700,7 @@ Defense chapter. Three short additions in both languages. The price of a unit ca
 ## 10.73 — Refusals and the bridge language
 
 O1.51. In the bridge settings chapter say that a refusal on screen is written again when the language changes, with the same names and quantities, and so is the reason that holds an order or a ship. Keep the sentence about older logs, whose wording does not change.
+
+## 10.74 — Where your craft are
+
+In Flight & settlement explain the three looks on the chart, the mark on a world, its list, and why the reticle can rest on a world. In Buildings explain that each pad is a real berth, how to read the sign and its plus, the view that moves to the building and returns, the shrouded visitor, the warehouse sign and the craft on the ground. Give the keyboard path and the list shown while the picture is down. Say that the tenders above the roof are scenery. Do not give a berth count by level here: the port panel reads it live.

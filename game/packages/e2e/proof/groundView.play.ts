@@ -28,7 +28,7 @@ test('Build a turret, find it on the ground and open its station from there', as
     await key(page, 'Escape');
   }
   await page.getByRole('navigation').getByRole('button', { name: /Velix/ }).first().click();
-  const units = page.locator(radar ? '.surface-guard' : '.planet-post');
+  const units = page.locator(radar ? '.surface-guard' : '.planet-post:not(.planet-craft)');
   const ready = async (count: number) => {
     if (radar) await expect(page.locator('.surface-fallback')).toBeVisible({ timeout: 30_000 });
     else await expect(page.getByTestId('planet-canvas')).toHaveAttribute('data-surface', 'geology', { timeout: 60_000 });

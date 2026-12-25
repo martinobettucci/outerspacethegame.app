@@ -191,3 +191,7 @@ Keep the same recognizable landing field, military architecture and geography th
 ## 15. One surviving gate
 
 The surviving ring has a three-dimensional directional indicator, legible at rest or at reduced motion. Show its direction on the galaxy map and the larger model. Keep the receiver of an ordinary link intact. Release ring effects with the model and update them on a change of destination state.
+
+## 16. Craft around a world
+
+O1.57. An orbit takes 90 seconds around the disc, outside it, and widens smoothly past the name plate. Several craft share evenly spaced places, then a second ring. The nose follows the path. A winch at work and reduced motion hold a fixed angle. A hull at anchor does not drift. The wake appears only during a flight. Docked and landed hulls are still. Only the freight tenders above the roof of the port move, and no decorative hull uses a berth.

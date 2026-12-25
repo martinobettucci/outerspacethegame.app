@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O4-19 | docs/COMBAT.md §§4, 26 | docs/DESIGN_GUIDE.md §10.1 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 */
+/** @spec docs/BACKLOG.md#O1-57 | docs/GAME_BOOK.md §17 | docs/DAT.md §14.77 | docs/DESIGN_SYSTEM_APP.md §14.92 | docs/MANUAL_PLAN.md §10.74 */
 /** @spec docs/BACKLOG.md#O1-47 | docs/DESIGN_SYSTEM_APP.md §§14.51, 14.81 | docs/DAT.md §14.61 | docs/MANUAL_PLAN.md §10.62 */
 /** @spec docs/BACKLOG.md#O4-14 | docs/COMBAT.md §25 | docs/ANIMATION.md §12 | docs/DESIGN_SYSTEM_APP.md §14.74 | docs/MANUAL_PLAN.md §10.53 | docs/DAT.md §14.54 */
 /** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
@@ -17,7 +18,12 @@ import { localIndustry } from '../audio/locations';
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.7 | docs/MASTER_PLAN.md §W7 | docs/COMBAT.md §6 | docs/DESIGN_GUIDE.md §5 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 import { useEffect, useRef, useState } from 'react';
-import { Minus, Plus } from 'lucide-react';
+import { Minus, Plus, Rocket, Warehouse } from 'lucide-react';
+import type { ColonyCraft } from './colonyCraft';
+import { StationCard } from '../components/StationCard';
+import { CraftRoster } from '../components/CraftRoster';
+import { whereLabels } from '../i18n/whereLabels';
+import type { ShipView } from '../api';
 import type { BuildingKey } from '@atg/shared';
 import type { PlanetDetail, PlanetBuilding } from '../api';
 import { useGameClock } from '../hooks/useGameClock';
@@ -37,6 +43,8 @@ type BoardProps = {
   card: BuildingKey | null;
   selected: string | null;
   defend?: (id:string)=>void;
+  craft: ColonyCraft | null;
+  command: (ship: ShipView) => void;
   inspect: (id: string) => void;
   place: (index: number) => void;
   cancel: () => void;
@@ -45,12 +53,19 @@ import {term} from '../i18n/catalogue';
 import {siteCodes,placeBeacons} from './workBeacons';
 import {stationedUnits,type StationedUnit} from './garrisonPosts';
 import {UnitArt} from '../combat/Instruments';
+/** Below the header plate, with half a sign to spare. */
+const signTop=84;
+/** The list of a sign and its margins, as laid out in surface.css. */
+const listWidth=310;
 export function ColonyBoard(props: BoardProps) {
   const {copy,format}=useCombatText();
   const [posts,setPosts]=useState<ProjectedPost[]>([]);
   const [station,setStation]=useState<string>();
   const activeGuard=posts.some(p=>p.id===station)?station:posts[0]?.id;
   const lang=usePanelLanguage(),fr=lang==='fr';
+  const [parked,setParked]=useState<ProjectedPost[]>([]);
+  const [sign,openSign]=useState<string|null>(null);
+  const words=whereLabels[lang];
   const human=(key:string)=>term(lang,key);
   const legends = colonyLabels[lang];
   const [frame,setFrame]=useState({width:0,height:0});
@@ -59,7 +74,7 @@ export function ColonyBoard(props: BoardProps) {
   const surface = useRef<ReturnType<typeof createSurface> | null>(null);
   const latest = useRef(props);
   latest.current = props;
-  const { planet, card, selected } = props;
+  const { planet, card, selected, craft } = props;
   const guards=stationedUnits(planet);
   const guardName=(u:StationedUnit)=>[copy.tabs.garrison,u.code,format.selectedUnit(u.key,u.level),u.powered?copy.online:copy.offline].join(' · ');
   const [pose, setPose] = useState<PlanView>({ x: 0, z: 0, zoom: 1, yaw: 45, tilt: 30 });
@@ -93,7 +108,8 @@ export function ColonyBoard(props: BoardProps) {
             if (occupied) inspect(occupied.id);
             else if (card && index >= 0 && index < planet.tiles) place(index);
           },
-          view: (pins, p,guards) => {
+          view: (pins, p,guards,aprons) => {
+            setParked(aprons);
             setFrame(prev=>prev.width===host.clientWidth&&prev.height===host.clientHeight?prev:{width:host.clientWidth,height:host.clientHeight});
             setPosts(guards);
             setPositions(pins);
@@ -101,7 +117,7 @@ export function ColonyBoard(props: BoardProps) {
           },
         });
         surface.current = live;
-        live.reconcile(initial, !!card, selected);
+        live.reconcile(initial, !!card, selected, latest.current.craft);
         setError(false);
       } catch (e) {
         console.warn('Unable to initialise the surface renderer', e);
@@ -117,8 +133,8 @@ export function ColonyBoard(props: BoardProps) {
     };
   }, [planet.id, planet.tiles, planet.climate, cycle]);
   useEffect(() => {
-    surface.current?.reconcile(planet, !!card, selected);
-  }, [planet, card, selected]);
+    surface.current?.reconcile(planet, !!card, selected, craft);
+  }, [planet, card, selected, craft]);
   useEffect(() => {
     if (!props.closeUp) return;
     if (error) {
@@ -187,6 +203,28 @@ export function ColonyBoard(props: BoardProps) {
   const closeReading = reading(closeUp);
   const codes=siteCodes(planet.buildings);
   const beacons=placeBeacons(positions,buildings,codes,selected,target,card?[]:posts,frame);
+  const signs=card||error||!craft||!frame.width?[]:[...buildings].flatMap(([index,b])=>{
+    const at=positions[index];
+    if(!at||index>=planet.tiles)return [];
+    const load=craft.loads.find(l=>l.portId===b.id);
+    const stored=b.id===craft.storeId?craft.stored.length:0;
+    if(!load&&!stored)return [];
+    // The numbered work plate keeps the mast. The sign stands above it.
+    const busy=beacons.some(plate=>plate.index===index);
+    const mast=at.top-(busy?30:6),y=Math.max(signTop,mast);
+    // Under the header of a short screen the sign comes down beside the
+    // building, clear of the berths. A back row hidden there keeps its signs.
+    const x=at.x-Math.min(y-mast,(at.y-at.top)*.95);
+    // Outside the picture the sign goes with its building. It stays in the Tab
+    // order, and taking the focus brings the view back.
+    const out=at.y<0||x<30||x>frame.width-30;
+    return [{id:b.id,index,code:codes.get(b.id)??'',x:out?at.x:x,y:out?mast:y,load,stored}];
+  });
+  const opened=signs.find(s=>s.id===sign);
+  // A list whose sign is gone is closed for good. It never comes back alone.
+  const orphan=!!sign&&!opened;
+  useEffect(()=>{if(orphan)openSign(null)},[orphan]);
+  useEffect(()=>{if(!sign)surface.current?.leaveSite()},[sign]);
   const atWork=tip&&planet.machining?.find(o=>o.targetId===tip.id);
   const targetName =
     target < planet.tiles
@@ -216,6 +254,40 @@ export function ColonyBoard(props: BoardProps) {
             onClick={()=>props.defend?.(id)}><span>{u.code}</span></button>
         })}
       </div>}
+      {craft&&!card&&!error&&(craft.ground.length>0||signs.length>0)&&<div role="group" aria-label={words.craftHere} className="planet-emplacements planet-berths"
+        onKeyDown={e=>{
+          if(e.key!=='Escape'||!sign||e.defaultPrevented)return;
+          e.preventDefault();e.stopPropagation();openSign(null);
+        }}>
+        {parked.map(({id,x,y})=>{
+          const ship=craft.ground.find(s=>s.id===id);
+          if(!ship)return null;
+          const name=words.command(ship.name,words.places.ground);
+          return <button type="button" key={id} className="planet-post planet-craft" title={name} aria-label={name}
+            style={{left:x,top:y}}
+            onFocus={e=>{if(e.currentTarget.matches(':focus-visible'))surface.current?.focusGuard(id)}}
+            onClick={()=>props.command(ship)}><span aria-hidden><Rocket size={11}/></span></button>
+        })}
+        {signs.map(({id,index,code,x,y,load,stored})=>{
+          const label=load?words.portSign(code,load.taken,load.berths,load.overflow):words.storeSign(stored);
+          return <button type="button" key={'sign-'+id} className="craft-mark" data-sign={load?'port':'store'}
+            style={{left:x,top:y}} title={label} aria-label={label} aria-expanded={sign===id}
+            onFocus={e=>{if(e.currentTarget.matches(':focus-visible'))surface.current?.showSite(index)}}
+            onClick={()=>{
+              if(sign!==id)surface.current?.showSite(index,listWidth);
+              openSign(sign===id?null:id);
+            }}>
+            {load?<Rocket size={12} aria-hidden/>:<Warehouse size={12} aria-hidden/>}
+            <span aria-hidden>{load?load.taken+'/'+load.berths:stored}</span>
+            {!!load?.overflow&&<b aria-hidden>+{load.overflow}</b>}
+          </button>
+        })}
+      </div>}
+      {craft&&opened&&<StationCard key={opened.id} craft={craft} buildingId={opened.id} code={opened.code} lang={lang}
+        command={props.command} close={()=>{
+          openSign(null);
+          mount.current?.parentElement?.querySelector<HTMLElement>('.craft-mark[aria-expanded=true]')?.focus({preventScroll:true});
+        }}/>}
       <div className="planet-tile-keyboard-layer" role="group" aria-label={legends.planetSurfaceTiles}>
         {beacons.map(({index,code,x,y,priority,kind})=>(
           <span key={'work-'+index} className="work-beacon" data-kind={kind}
@@ -349,6 +421,7 @@ export function ColonyBoard(props: BoardProps) {
               </button>
             );
           })}
+          {craft&&craft.roster.length>0&&<div className="surface-craft"><CraftRoster groups={craft.roster} lang={lang} onSelect={props.command}/></div>}
         </section>
       )}
       <div className="surface-console">

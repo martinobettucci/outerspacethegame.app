@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-57 | docs/GAME_BOOK.md §17 | docs/ANIMATION.md §16 | docs/DAT.md §14.77 | docs/DESIGN_SYSTEM_APP.md §14.92 | docs/MANUAL_PLAN.md §10.74 */
 /** @spec docs/BACKLOG.md#O1-38 | docs/BACKLOG.md#O1-46 | docs/ASSET_PIPELINE.md §10.12 | docs/DESIGN_SYSTEM_APP.md §§5.1, 14.9, 14.80 | docs/MANUAL_PLAN.md §10.60 | docs/DAT.md §14.60 */
 /** @spec docs/BACKLOG.md#O2-36 | docs/FLIGHT.md §28 | docs/ANIMATION.md §15 | docs/DESIGN_SYSTEM_APP.md §14.78 | docs/MANUAL_PLAN.md §10.58 | docs/DAT.md §14.59 */
 /** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
@@ -44,6 +45,8 @@ import { disposeTree, lights, seedOf } from './atelier';
 import { Picture } from './picture';
 import type { PlanView } from './orbit';
 import { SurfaceLibrary } from './surfaces';
+import { chartStations, type Station } from '../whereabouts';
+import { ORBIT_PERIOD, orbitLane, placeMarks, type Plate, type WorldMark } from './chartOrbit';
 
 export type ChartPick = {
   x: number;
@@ -54,7 +57,7 @@ export type ChartPick = {
 };
 export interface ChartActions {
   pick: (what: ChartPick) => void;
-  update: (labels: ChartLabel[], pose: PlanView, plots: Plot[]) => void;
+  update: (labels: ChartLabel[], pose: PlanView, plots: Plot[], marks: WorldMark[]) => void;
   cancel: () => void;
   release: () => void;
   listen?: (sources: Emission[], zoom: number) => void;
@@ -171,7 +174,8 @@ export function createChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
   }
   function follow() {
     if (!tracking || !active || targeting) return;
-    const vessel = ships.find((ship) => ship.id === active);
+    // The whole fleet: a landed craft has no marker and can still be tracked.
+    const vessel = formation.ordered.find((ship) => ship.id === active);
     if (!vessel) return;
     const course = formation.leaders.get(vessel.id) ?? vessel;
     const p = interpolatedShip(course, Date.now());
@@ -188,6 +192,11 @@ export function createChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
   let obstacles: Footprint[] = [];
   let plots: Plot[] = [];
   const screenRadius = new Map<string, number>();
+  let stations = new Map<string, Station>();
+  let held = new Map<string, number>();
+  const plates = new Map<string, Plate>();
+  // Fixed obstacles of the current view: worlds, names, gates and salvage.
+  let settled: Footprint[] = [];
 
   function layout() {
     positionsDirty = true;
@@ -202,8 +211,10 @@ export function createChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
     const panels = chartPanels(mount);
     const labels = chartLabels(rig, bodies, selected, discs, panels);
     obstacles = [...discs];
+    plates.clear();
     for (const label of labels) {
       const y = label.y + label.lift + 11;
+      plates.set(label.id, { x: label.captionX - label.x, y: y - label.y, w: label.captionWidth, h: 22 });
       // Thin overlapping capsules reserve the full width of a name.
       const half = Math.max(0, label.captionWidth / 2 - 12);
       const steps = Math.max(1, Math.ceil(half / 10));
@@ -211,7 +222,13 @@ export function createChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
         obstacles.push({ x: label.captionX + half * ((j * 2) / steps - 1), y, r: 13 });
     }
     plots = recoveryPlots(rig, wrecks, junk, obstacles, selected);
-    actions.update(labels, { ...rig.view }, plots);
+    const names = labels.map((l) => ({
+      x: l.captionX - l.captionWidth / 2,
+      y: l.y + l.lift,
+      w: l.captionWidth,
+      h: 22,
+    }));
+    actions.update(labels, { ...rig.view }, plots, placeMarks(discs, held, [...names, ...panels], rig));
     invalidate();
   }
   function frame(w: number, h: number) {
@@ -271,10 +288,15 @@ export function createChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
         return w;
       });
     }
-    if (changed || lightsChanged) layout();
+    const reading = chartStations(fleet, new Set(next.map((b) => b.id)));
+    const counted =
+      reading.held.size !== held.size || [...reading.held].some(([id, n]) => held.get(id) !== n);
+    ({ stations, held } = reading);
+    if (changed || lightsChanged || counted) layout();
     positionsDirty = true;
     formation = stationLeaders(fleet);
-    ships = formation.ordered;
+    ships = formation.ordered.filter((s) => reading.drawn.includes(s));
+    fleet = reading.drawn;
     const ids = new Set(fleet.map((s) => s.id));
     for (const [id, m] of markers)
       if (!ids.has(id)) {
@@ -294,34 +316,65 @@ export function createChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
     invalidate();
   }
 
-  function tickShips() {
-    if (!positionsDirty && !ships.some((s) => s.mission)) return;
+  const moves = (s: ShipView) =>
+    !!s.mission || !!formation.leaders.get(s.id)?.mission;
+  /** Craft in orbit share one ring per world. A winch keeps its ring still. */
+  function tickOrbits(seconds: number) {
+    const rings = new Map<string, ShipView[]>();
+    for (const s of ships) {
+      const at = stations.get(s.id);
+      if (at?.place !== 'orbit' || !at.bodyId) continue;
+      const ring = rings.get(at.bodyId);
+      if (ring) ring.push(s);
+      else rings.set(at.bodyId, [s]);
+    }
+    for (const [id, ring] of rings) {
+      const world = hosts.get(id)!;
+      const disc = { ...rig.project(world.x, world.y), r: screenRadius.get(id) ?? 0 };
+      const hull = Math.max(...ring.map((s) => markers.get(s.id)?.fit(rig, s) ?? 0));
+      const clock = ring.some((s) => s.noxWork) ? 0 : seconds;
+      ring.forEach((s, i) => {
+        const lane = (t: number) => orbitLane(disc, i, ring.length, hull, t, plates.get(id));
+        markers.get(s.id)?.circle(rig, s, lane(clock), lane(clock + ORBIT_PERIOD / 360), active);
+      });
+    }
+  }
+  function tickShips(seconds: number) {
+    tickOrbits(seconds);
+    const full = positionsDirty;
+    if (!full && !ships.some((s) => s.mission)) return;
     positionsDirty = false;
+    if (full) {
+      settled = obstacles.slice();
+      aids.layOut(rig, settled, screenRadius, plots);
+      for (const s of ships) {
+        const { place, bodyId } = stations.get(s.id)!;
+        if (place !== 'orbit') continue;
+        // A stopped neighbour keeps clear of the whole ring, not of one hull.
+        const world = hosts.get(bodyId!)!,
+          hull = markers.get(s.id)?.hit.r ?? 0;
+        const reach = (screenRadius.get(bodyId!) ?? 0) + 12 + hull * 2;
+        settled.push({ ...rig.project(world.x, world.y), r: reach });
+      }
+    }
     const at = Date.now(),
       positions = new Map<string, number>(),
-      occupied = obstacles.slice();
-    aids.layOut(rig, occupied, screenRadius, plots);
+      occupied = settled.slice();
     for (const s of ships) {
+      const station = stations.get(s.id);
+      if (station?.place === 'orbit') continue;
       const leader = formation.leaders.get(s.id);
       const course = leader ?? s;
-      const anchor = hosts.get(course.dockedBodyId ?? course.hoverBodyId ?? '');
-      const key = anchor?.id ?? course.x + '-' + course.y;
+      const key = course.x + '-' + course.y;
       const i = positions.get(key) ?? 0;
       positions.set(key, i + 1);
-      markers
-        .get(s.id)
-        ?.tick(
-          rig,
-          at,
-          s,
-          i,
-          occupied,
-          anchor,
-          active,
-          leader,
-          leader && markers.get(leader.id)?.hit,
-          anchor ? screenRadius.get(anchor.id) : undefined,
-        );
+      const marker = markers.get(s.id);
+      if (!full && !moves(s)) {
+        // A craft at rest keeps the place it was given in this view.
+        if (marker) occupied.push(marker.hit);
+        continue;
+      }
+      marker?.tick(rig, at, s, i, occupied, active, leader, leader && markers.get(leader.id)?.hit);
       if (s.id === active && course.mission) {
         const position = interpolatedShip(course, at);
         for (const node of scene.children) {
@@ -369,7 +422,7 @@ export function createChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
       w.tick(rig.camera, seconds, w.root.scale.x * rig.scale * renderer.getPixelRatio(),winching.has(w.root.name));
     const sweep = scene.getObjectByName('tele-scan-sweep');
     if (sweep) sweep.rotation.z = sweepAngle(seconds);
-    tickShips();
+    tickShips(seconds);
     const at = Date.now();
     recovery.tick(markers, at, seconds, !motion, aids.ties);
     const transmit = !!actions.listen && (!motion || now - acousticAt >= 75);
@@ -377,7 +430,7 @@ export function createChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
     for (const ship of ships) {
       const marker = markers.get(ship.id);
       if (!marker) continue;
-      const burn = marker.pose(ship, formation.leaders.get(ship.id), at, seconds, !motion);
+      const burn = marker.pose(ship, formation.leaders.get(ship.id), at, seconds, !motion, stations.get(ship.id)?.place === 'anchor');
       if (transmit) {
         const location = project(marker.hit, rig.width, rig.height);
         points.push(...engineNoise(ship, burn, location, active === ship.id));
@@ -414,7 +467,8 @@ export function createChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
       // second layout, advance transit or shift a berth between frames.
       best = Infinity;
       for (const s of ships) {
-        const hit = markers.get(s.id)!.hit;
+        const hit = markers.get(s.id)?.hit;
+        if (!hit) continue;
         const d = Math.hypot(px - hit.x, py - hit.y);
         if (d <= hit.r && d < best) {
           best = d;

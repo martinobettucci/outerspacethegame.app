@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
+/** @spec docs/BACKLOG.md#O1-57 | docs/GAME_BOOK.md §17 | docs/MANUAL_PLAN.md §10.74 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/MANUAL_PLAN.md §§4–6 | docs/DESIGN_SYSTEM_APP.md §§5, 14.81 */
 /** @spec docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 26 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 25 | docs/MANUAL_PLAN.md §5 */
@@ -323,6 +324,7 @@ function BuildingsBody({ planetId }: CodexBodyContext) {
           {lang==='fr'?'Développement · École de prise de vue (nouvel onglet)':'Development · Site camera training (new tab)'}
         </a></p>
       )}
+      <p>{c.buildings.berths}</p>
       <p>{c.buildings.traffic}</p>
       <p>{c.buildings.lead}</p>
       <p>{c.buildings.partial}</p>
@@ -374,6 +376,7 @@ function FlightBody() {
       <p>{copy.first}</p>
       <p>{copy.crew}</p>
       <p>{copy.bearings}</p>
+      <p>{copy.whereabouts}</p>
       <p>{copy.order}</p>
       <h3>{copy.engineTitle}</h3>
       <p>{copy.engine}</p>

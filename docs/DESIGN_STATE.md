@@ -198,7 +198,7 @@ Established on 2026-12-25 by reading the documents, the journal and the code
 | Hand of cards | Useful cards only, folded | 2026-07-20 | [DESIGN_SYSTEM_APP §5](DESIGN_SYSTEM_APP.md#5-core-components) | served | – |
 | Ship panel | Real tabs | 2026-12-25 | [BACKLOG](BACKLOG.md#work-stack) | specified | O1.63 |
 | Radar | Drawn and moving for the selected ship | 2026-12-25 | [BACKLOG](BACKLOG.md#work-stack) | specified | O1.65 |
-| Where units are | Landed, docked and stored units leave the chart | 2026-12-25 | [GAME_BOOK §17](GAME_BOOK.md#17-rendering) | specified | O1.57 |
+| Where units are | Landed, docked and stored units leave the chart | 2026-12-25 | [GAME_BOOK §17](GAME_BOOK.md#17-rendering) | served, proof open | O1.57 |
 | Phone | The whole bridge, scaled | 2026-12-25 | [DESIGN_SYSTEM_APP §7](DESIGN_SYSTEM_APP.md#7-platforms--responsive) | served, proof open | O6.46 |
 | Languages | One per screen, French or English | 2026-12-24 | [DESIGN_SYSTEM_APP §14.54](DESIGN_SYSTEM_APP.md#1454-language-through-a-change-of-station) | partly served | O1.52, O1.62 |
 | Units of measure | UTC, tonnes, whole people | 2026-12-25 | [DESIGN_SYSTEM_APP §14.81](DESIGN_SYSTEM_APP.md#1481--site-beacons-and-work-list) | served, proof open | O1.50 |

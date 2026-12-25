@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-57 | docs/GAME_BOOK.md §17 | docs/DAT.md §14.77 | docs/DESIGN_SYSTEM_APP.md §14.92 | docs/MANUAL_PLAN.md §10.74 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §§5, 14.40, 14.81 | docs/MANUAL_PLAN.md §§5–6 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/DESIGN_SYSTEM_APP.md §5.1/14.43 | docs/MANUAL_PLAN.md §5 */
@@ -45,9 +46,11 @@ import { ColonyGrant } from '../components/ColonyGrant';
 import { enablesMachining, ProgressLine, ProductionRow } from '../components/Machining';
 import {ShiftReadings} from '../school/shipLog.ts';
 import {usePendingOrder,useRecord} from '../school/schoolBridge.tsx';
-import { lazy,Suspense,useCallback, useEffect, useRef, useState } from 'react';
+import { lazy,Suspense,useCallback, useEffect, useMemo, useRef, useState } from 'react';
 const SpaceportPress=lazy(()=>import('../plans/SpaceportPress'))
 import { ColonyBoard } from './ColonyBoard';
+import { colonyCraft, type ColonyCraft } from './colonyCraft';
+import { localFleet } from '../i18n/issuedNames';
 import { ColonyTreaties } from '../diplomacy/EntryPoints';
 import {
   Orbit,
@@ -63,7 +66,7 @@ import {
   Landmark,
 } from 'lucide-react';
 import type { BuildingKey } from '@atg/shared';
-import { type StargateView, api, type ApiError, type PlanetDetail } from '../api.js';
+import { type StargateView, api, type ApiError, type PlanetDetail, type ShipView } from '../api.js';
 import {resourceName} from '../i18n/terms';
 import {siteCodes} from './workBeacons';
 import {describeNotice,type SiteNotice} from './siteNotice';
@@ -285,6 +288,37 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
     return readWorld();
   }, [readWorld,shifts]);
 
+  /** @spec docs/BACKLOG.md#O1-57 | docs/DAT.md §14.77 */
+  const [fleet, setFleet] = useState<ShipView[] | null>(null);
+  useEffect(() => {
+    let current = true,
+      last = 0;
+    const read = () => {
+      const turn = ++last;
+      // A missed reading keeps the last known craft in place.
+      api
+        .fleet()
+        .then((r) => {
+          if (current && turn === last) setFleet(r.ships);
+        })
+        .catch(() => undefined);
+    };
+    read();
+    const interval = setInterval(read, 5_000);
+    return () => {
+      current = false;
+      clearInterval(interval);
+    };
+  }, [planetId]);
+  const berths = useRef<{ world: string; plan: ColonyCraft['plan'] } | null>(null);
+  const craft = useMemo(() => {
+    if (!planet || !fleet) return null;
+    const before = berths.current?.world === planet.id ? berths.current.plan : undefined;
+    const reading = colonyCraft(planet, localFleet(fleet, lang), before);
+    berths.current = { world: planet.id, plan: reading.plan };
+    return reading;
+  }, [planet, fleet, lang]);
+
   useEffect(() => {
     void readWorld();
     const interval = setInterval(() => void readWorld(), 4_000);
@@ -395,7 +429,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
     return <div className="scene-state">{t.status.loading}</div>;
   }
 
-  if(held)return <WinterSurface world={planet} lang={lang}/>;
+  if(held)return <WinterSurface world={planet} lang={lang} craft={craft}/>;
   const usedTiles = planet.buildings.filter((b) => b.tileIndex !== null).length;
   const sites=siteCodes(planet.buildings);
   const activeBuildingWorks = planet.buildings.filter((building) => building.completesAt !== null);
@@ -421,6 +455,8 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
       <div className="planet-stage">
         <ColonyBoard
           defend={unitId=>setView({kind:"combat",tab:"garrison",bodyId:planet.id,unitId})}
+          craft={craft}
+          command={(ship) => setView({ kind: 'galaxy', shipId: ship.id })}
           closeUp={closeUp}
           scale={me?.timeScale ?? 1}
           planet={planet}

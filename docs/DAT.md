@@ -1607,3 +1607,11 @@ An argument must appear in the sentence. Anything else would leak through the ne
 Replies without a sentence keep only their code: malformed input on the older routes, `forbidden`, `not_found`, `session_changed`, `bad_credentials`, `internal_error` and the codes of the Bourse. The client words them in both languages. They name no quantity.
 
 Stop the API and the worker, apply migration 113, then start them together and ship the client.
+
+## 14.77 — Where a craft is
+
+O1.57. Client only: no route, table or field is added. `scenes/whereabouts.ts` maps the status sent by the server to one place: flight, anchor, orbit, ground, dock, warehouse or aboard. `chartStations` returns what the chart draws and what each visible world holds. `worldRoster` returns the groups of one world. An unknown status, or a world missing from the chart, keeps the craft on the chart.
+
+`scenes/berthPlan.ts` assigns hulls to berths from `spaceportDocks` in `@atg/shared`. The plan is deterministic and stable between readings. It only shows the state: the server alone accepts or refuses a landing. Visitors come from the counts in `docks`, without identity. `scenes/colonyCraft.ts` joins the planet and fleet readings. The colony reads the fleet every 5 seconds, drops late answers and keeps the last known craft when a reading fails.
+
+`three/berths.ts` holds the position of each berth. The spaceport model and the docked hulls read the same table, and so can the interior of O1.58. `three/groundCraft.ts` places craft at the edge of the parcels, away from guards and piers, and rebuilds its models only when the plan or a hull changes. Tracking reads the whole fleet, so a landed craft can still be centred. `showSite` and `leaveSite` of the surface move the view to a building and back. The WebGL chart, the backup radar and the offline colony view use the same functions.

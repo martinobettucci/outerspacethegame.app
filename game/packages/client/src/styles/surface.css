@@ -655,3 +655,33 @@
 .engine-comparison tr[aria-current] :is(th,td){color:var(--light-warm);text-shadow:var(--phosphor-amber)}
 .engine-comparison p{margin:0;font-size:12px;line-height:1.5}
 @media (forced-colors:active){.engine-comparison tr[aria-current]{outline:1px solid Highlight}}
+
+/** @spec docs/BACKLOG.md#O1-57 | docs/DESIGN_SYSTEM.md §§7, 9 | docs/DESIGN_SYSTEM_APP.md §14.92 | docs/MANUAL_PLAN.md §10.74 */
+.planet-emplacements.planet-berths{z-index:5}
+.planet-berths .craft-mark{pointer-events:auto}
+.planet-berths .craft-mark b{color:#0b1720;background:#ffb46b;border-radius:3px;padding:2px 4px;margin-right:-4px;text-shadow:none}
+.planet-emplacements .planet-craft{width:40px;height:40px;color:var(--light-warm)}
+.planet-craft span{top:-8px;display:grid;place-items:center;border-color:#ffd18b99;height:15px;box-sizing:border-box}
+.station-card{
+  position:absolute;z-index:13;top:74px;right:calc(var(--panel) + 14px);width:282px;box-sizing:border-box;
+  max-height:calc(100% - 88px);overflow:auto;overscroll-behavior:contain;
+  display:grid;align-content:start;gap:8px;padding:10px;border-radius:6px;
+  background:var(--bezel);box-shadow:var(--raised),0 8px 18px #000a;color:#e4f3fc;
+}
+.station-card:focus{outline:none}
+.station-card:focus-visible{outline:2px solid var(--accent-200);outline-offset:1px}
+.station-card header{
+  display:flex;align-items:center;gap:8px;padding:4px 4px 4px 10px;border-radius:4px;
+  background:var(--smoke);box-shadow:var(--well);
+}
+.station-card h2{margin:0;font:600 14px/1.3 var(--font-display);color:var(--light-blue);text-shadow:var(--phosphor)}
+.station-card__close{
+  margin-left:auto;width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:4px;
+  background:var(--bezel);box-shadow:var(--raised);color:#e4f3fc;cursor:pointer;
+}
+.station-card__close:focus-visible{outline:2px solid var(--accent-200)}
+.station-card p{margin:0;font-size:12px;line-height:1.4;color:#cadce4}
+.station-card p[data-tone=warm]{color:var(--light-warm)}
+.station-card__gauge{display:flex;justify-content:space-between;align-items:center;padding:6px 9px;border-radius:4px;background:var(--smoke);box-shadow:var(--well)}
+.station-card__gauge b{font:700 14px/1 var(--font-mono);color:var(--light-blue)}
+.surface-craft{grid-column:1/-1}

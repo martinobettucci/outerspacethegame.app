@@ -37,7 +37,7 @@ function PictureClock({ children }: { children: ReactNode }) {
 }
 const board = (planet: PlanetDetail, defend?: (id: string) => void, card: 'mine' | null = null) => (
   <PictureClock><ColonyBoard planet={planet} card={card} selected={null} closeUp={null} scale={1} defend={defend}
-    inspect={() => {}} place={() => {}} cancel={() => {}} /></PictureClock>
+    craft={null} command={() => {}} inspect={() => {}} place={() => {}} cancel={() => {}} /></PictureClock>
 );
 
 let screen: LiveScreen;
@@ -99,7 +99,7 @@ it('keeps the units of a sealed world in reach with the power their station repo
     size: 'm', quality: 'D', population: 0, stock: {},
     hibernation: { mode: 'sealed', dueMs: 0, sealedMs: 0, calendar: { groups: [] } } as never,
   });
-  screen = await mountScreen(<PictureClock><WinterSurface world={sealed} lang="en" /></PictureClock>);
+  screen = await mountScreen(<PictureClock><WinterSurface world={sealed} lang="en" craft={null} /></PictureClock>);
   await screen.wait(20);
   // The seal stops the domestic clocks. A powered defense still fires.
   expect(names('.surface-guard').map((n) => n!.split(' · ').at(-1))).toEqual(['Powered', 'Powered', 'Offline']);

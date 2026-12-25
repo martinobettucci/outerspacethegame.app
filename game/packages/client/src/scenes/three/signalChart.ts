@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-57 | docs/GAME_BOOK.md §17 | docs/ANIMATION.md §16 | docs/DAT.md §14.77 | docs/DESIGN_SYSTEM_APP.md §14.92 | docs/MANUAL_PLAN.md §10.74 */
 /** @spec docs/BACKLOG.md#O1-38 | docs/BACKLOG.md#O1-46 | docs/ASSET_PIPELINE.md §10.12 | docs/DESIGN_SYSTEM_APP.md §§5.1, 14.9, 14.80 | docs/MANUAL_PLAN.md §10.60 | docs/DAT.md §14.60 */
 /** @spec docs/BACKLOG.md#O2-20 | docs/FLIGHT.md §18 | docs/GAME_BOOK.md §21/§22 | docs/ANIMATION.md §5 | docs/DESIGN_SYSTEM_APP.md §14.35 | docs/DAT.md §14.17 | docs/MANUAL_PLAN.md §10.14 | docs/AUDIO_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O2-16 | docs/FLIGHT.md §15 | docs/DESIGN_SYSTEM_APP.md §14.31 | docs/MANUAL_PLAN.md §10.9 | docs/OVERHAUL.md §O6.16 */
@@ -16,6 +17,8 @@ import { chartFootprints, chartPanels, recoveryPlots } from './chartLayout';
 import { stationLeaders, prepareChart, frameHeight, interpolatedShip, chartLabels } from './chartLayout';
 import { berth, type Footprint } from './chartTraffic';
 import type { ChartActions, ChartPick } from './orrery';
+import { chartStations, type Station } from '../whereabouts';
+import { ORBIT_PERIOD, orbitLane, placeMarks } from './chartOrbit';
 
 /** Secondary phosphor display for a failed or unavailable GPU. It uses
  * exactly the same plane, known contacts, bearings and target authority. */
@@ -42,13 +45,16 @@ export function signalChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
     tracking = false,
     targeting = false;
   let plots: Plot[] = [];
+  let stations = new Map<string, Station>(),
+    held = new Map<string, number>();
   const marks = new Map<ShipView, Footprint>();
   let last = { x: rig.view.x, z: rig.view.z };
   const quiet=motionSignal();
   const sensor=()=>scene.getObjectByName('tele-scan-sweep')?.userData.scope as LocalScope | undefined;
   function draw() {
     const at = Date.now();
-    const followed = active && tracking && !targeting && ships.find((v) => v.id === active);
+    // The whole fleet: a landed craft has no marker and can still be tracked.
+    const followed = active && tracking && !targeting && formation.ordered.find((v) => v.id === active);
     if (followed) {
       const xy = interpolatedShip(formation.leaders.get(followed.id) ?? followed, at);
       rig.focus(xy.x, xy.y);
@@ -57,9 +63,16 @@ export function signalChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
     const discs = chartFootprints(rig, contacts);
     radii.clear();
     for (const disc of discs) radii.set(disc.id, disc.r);
-    const labels = chartLabels(rig, contacts, selected, discs, chartPanels(mount));
+    const panels = chartPanels(mount);
+    const labels = chartLabels(rig, contacts, selected, discs, panels);
+    const names = labels.map((l) => ({
+      x: l.captionX - l.captionWidth / 2,
+      y: l.y + l.lift,
+      w: l.captionWidth,
+      h: 22,
+    }));
     plots = recoveryPlots(rig, wrecks, scrap, discs, selected);
-    actions.update(labels, { ...rig.view }, plots);
+    actions.update(labels, { ...rig.view }, plots, placeMarks(discs, held, [...names, ...panels], rig));
     if (!c) return;
     const project = (b: { x: number; y: number }) => rig.project(b.x, b.y);
     const byId = new Map(contacts.map((b) => [b.id, b]));
@@ -177,19 +190,57 @@ export function signalChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
     }
     marks.clear();
     const counts = new Map<string, number>();
+    const rings = new Map<string, ShipView[]>();
     for (const s of ships) {
+      const station = stations.get(s.id);
+      if (station?.place === 'orbit')
+        rings.set(station.bodyId!, [...(rings.get(station.bodyId!) ?? []), s]);
+    }
+    const seconds = quiet.matches ? 0 : performance.now() * 0.001;
+    for (const s of ships) {
+      const station = stations.get(s.id);
       const leader = formation.leaders.get(s.id);
       const flagship = leader && marks.get(leader);
       const displayed = project(interpolatedShip(leader ?? s, at)),
-        anchor = byId.get(s.dockedBodyId ?? s.hoverBodyId ?? '');
-      const key = anchor?.id ?? s.x + '-' + s.y,
+        anchor = station?.place === 'orbit' ? byId.get(station.bodyId!) : undefined;
+      const key = s.x + '-' + s.y,
         slot = counts.get(key) ?? 0;
       counts.set(key, slot + 1);
-      const p = flagship
-        ? berth(flagship, flagship.r, 10, slot, occupied)
-        : anchor && !s.mission
-          ? berth(displayed, radii.get(anchor.id) ?? 0, 10, slot, occupied)
-          : displayed;
+      const ring = anchor && rings.get(anchor.id)!;
+      const course = (leader ?? s).mission;
+      let p = displayed,
+        heading = 0;
+      if (anchor && ring) {
+        const disc = { ...project(anchor), r: radii.get(anchor.id) ?? 0 };
+        const plate = labels.find((l) => l.id === anchor.id);
+        const lane = (t: number) =>
+          orbitLane(
+            disc,
+            ring.indexOf(s),
+            ring.length,
+            10,
+            t,
+            plate && {
+              x: plate.captionX - plate.x,
+              y: plate.lift + 11,
+              w: plate.captionWidth,
+              h: 22,
+            },
+          );
+        const clock = ring.some((r) => r.noxWork) ? 0 : seconds;
+        const ahead = lane(clock + ORBIT_PERIOD / 360);
+        p = lane(clock);
+        heading = Math.atan2(ahead.y - p.y, ahead.x - p.x);
+      } else if (flagship) p = berth(flagship, flagship.r, 10, slot, occupied);
+      else if (!course && (slot || occupied.some((o) => Math.hypot(o.x - p.x, o.y - p.y) < o.r + 12))) {
+        const under = occupied.find((o) => Math.hypot(o.x - p.x, o.y - p.y) < o.r + 12);
+        p = berth(displayed, under?.r ?? 3, 10, slot, occupied);
+      }
+      if (course) {
+        const from = rig.project(course.originX, course.originY),
+          to = rig.project(course.destX, course.destY);
+        heading = Math.atan2(to.y - from.y, to.x - from.x);
+      }
       const footprint = { ...p, r: 12 };
       occupied.push(footprint);
       marks.set(s, footprint);
@@ -198,13 +249,31 @@ export function signalChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
         c.strokeStyle = '#e2b569';
         link(p, rig.project(s.mission.destX, s.mission.destY));
       }
+      c.save();
+      c.translate(p.x, p.y);
+      c.rotate(heading);
       c.beginPath();
-      c.moveTo(p.x + 8, p.y);
-      c.lineTo(p.x - 6, p.y - 5);
-      c.lineTo(p.x - 3, p.y);
-      c.lineTo(p.x - 6, p.y + 5);
+      c.moveTo(8, 0);
+      c.lineTo(-6, -5);
+      c.lineTo(-3, 0);
+      c.lineTo(-6, 5);
       c.closePath();
       c.fill();
+      if (course) {
+        const wake = c.createLinearGradient(-6, 0, -34, 0);
+        wake.addColorStop(0, '#8ff0ffb0');
+        wake.addColorStop(1, '#8ff0ff00');
+        c.fillStyle = wake;
+        c.fillRect(-34, -1.5, 28, 3);
+      }
+      c.restore();
+      if (!course && !anchor) {
+        // The anchor light of a stopped hull.
+        c.fillStyle = '#ffffff';
+        c.beginPath();
+        c.arc(p.x, p.y - 9, 2.2, 0, Math.PI * 2);
+        c.fill();
+      }
       if (s.id === active) circle(p.x, p.y, 14, '#ffc466');
     }
   }
@@ -271,7 +340,8 @@ export function signalChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
   watch.observe(mount);
   resize();
   const interval = setInterval(() => {
-    if (!document.hidden && (ships.some((s) => s.mission) || (!quiet.matches && sensor()))) draw();
+    if (!document.hidden && (ships.some((s) => s.mission) ||
+        (!quiet.matches && (sensor() || ships.some((s) => stations.get(s.id)?.place === 'orbit'))))) draw();
   }, 250);
   quiet.addEventListener('change',draw);
   screen.addEventListener('keydown', input);
@@ -281,7 +351,9 @@ export function signalChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
     populate(b: GalaxyBody[], s: ShipView[], j: JunkFieldView[], d: DerelictView[], g: StargateView[]) {
       contacts = b;
       formation = stationLeaders(s);
-      ships = formation.ordered;
+      const reading = chartStations(s, new Set(b.map((body) => body.id)));
+      ({ stations, held } = reading);
+      ships = formation.ordered.filter((ship) => reading.drawn.includes(ship));
       scrap = j;
       wrecks = d;
       gates = g;
