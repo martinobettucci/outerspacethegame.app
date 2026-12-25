@@ -9001,3 +9001,7 @@ L’existant tranche simultanément chaque minute de jeu, y compris hors connexi
 - Développement, deux parties depuis l’inscription au clavier et à la souris sur univers vierge, relief 60 et 61, en 1 152 × 720 et 1 440 × 900. Le premier essai 59 avait révélé l’absence d’explication accessible. Refus de la saisie de 999, correction, arrêt de l’eau jusqu’à la pénurie, reprise au clavier, déconnexion, retour puis survie après l’ancienne échéance. Les deux parties retrouvent 38 enfants, 185 adultes et 95 aînés.
 - BALANCE_LOG, série 30. 72 historiques avant et après correction. Au jour 15 les équipes gardent en moyenne 182,25 actifs contre 179. La deuxième planète demande encore 55,55 jours en moyenne, au-delà de la cible. Aucun changement de tarif ni d’ancienneté requise.
 - Typage, 2 064 tests partagés, 3 363 serveur, 9 101 client, 74 de configuration, compilation avec l’avertissement de taille et 955 tests PostgreSQL réussis. Les 23 vérifications ciblées passent aussi aux deux allures de développement.
+
+### 2026-12-25 · O6.40 · Étudier le calendrier de la deuxième planète
+
+- Les douze comparaisons du dernier relevé dépassent le délai cible. Mesurer le chantier, la coque, les derniers matériaux, les recrutements, le voyage et l’installation sur les mêmes départs. Comparer un approvisionnement prioritaire et une seconde fonderie plus tardive aux témoins. Développement uniquement. Garder les échecs et les frais réels.
