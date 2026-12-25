@@ -403,6 +403,9 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O1-52"></a>
 - [ ] O1.52 · Labels still written in English on the French bridge. O1.40, O1.48, DESIGN_SYSTEM_APP §14.83. Seen on captures at 1280 × 800 and 1440 × 900 on 2026-12-25. Warehouse: "FREE S BERTH", "FREE ITEM CELL", "BAY 1". Hull: "ENGINE", "EMPTY ENGINE SLOT", "EMPTY CONTAINER 1", "SUPPLIES ASHORE". Chart, Trade tab: "ore → carbon @ 1 · 131.1 t stock", "metamorphic hull". Market, ship selector: "First hauler" where the chart says "Premier cargo". Also "Ports and services" and "Allied garrison". Sweep every screen in French, not only these.
 
+<a id="O1-54"></a>
+- [ ] O1.54 · A slow answer still reaches the screen. DAT §14.68. The colony reads the server every 4 seconds and each read cancels the one before it. When answers take longer than 4 seconds every one is dropped and the colony stays on "Loading…" for good. The same rule is used by the ore notice (5 seconds) and the exchange deck (15 seconds). Seen on 2026-12-25 on a machine with a load above 40: twice in the browser campaign the colony was still loading after 5 seconds.
+
 <a id="O6-42"></a>
 - [x] O6.42 · Recheck the last departure and a permanent governor with the current population. O6.14, O6.39, OVERHAUL §O6.42, DESIGN_SYSTEM_APP §14.84, MANUAL_PLAN §10.65.
 

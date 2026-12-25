@@ -9127,3 +9127,9 @@ L’existant tranche simultanément chaque minute de jeu, y compris hors connexi
 ### 2026-12-25 · P3–P5 · Le backlog rattrape le code
 
 Quinze lignes de P3 à P5 restaient « non commencées » alors que l’audit du 24 décembre retrouve leur code, leurs routes et leurs tests. Une passe en « terminé » (icônes de stock, prouvées par O1.38). Quatorze passent « en cours », chacune avec le seul écart restant et l’unité qui le porte. Aucune ne passe à « terminé » sans sa preuve jouée. Trois parcours n’apparaissent dans aucun fichier de navigateur : occupation, abordage réussi et recyclage d’une épave. L’unité O4.20 les reprend, avec le plafond de trois voix de gouverneur.
+
+### 2026-12-25 · O1.54 · La colonie pouvait rester sur « Loading… »
+
+Pendant la campagne, puis au rejeu, `planet-canvas` manquait après 5 secondes dans deux essais différents. L’écran affichait « Loading… ». Rejoué seul, l’essai passe et les lectures durent moins de 250 ms : la charge joue donc un rôle. Mais le code aggrave une lenteur : chaque lecture périodique annule la précédente. Au-delà de 4 secondes par réponse, aucune ne s’affiche jamais. Allonger le délai de l’essai aurait caché ce défaut.
+
+Décision : une réponse plus récente que celle affichée est acceptée, et seul un ordre, un changement de sujet ou une fermeture écarte les lectures parties avant. Écarté : attendre la fin de la lecture précédente, car une requête perdue arrêterait le sondage.

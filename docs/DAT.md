@@ -1459,3 +1459,11 @@ A screen stores the key of a notice and its raw arguments, never the finished se
 `courseHazards.ts` in `@atg/shared` holds the pure rules, used by the server charge and by the course review. `sim/legHazards.ts` charges a leg between two instants with climate, radio zones, debris crossings, scoop and hover wear in time order. `settleFlownLeg`, arrival, interception and nova settlement all call it, and `ships.hazard_as_of` prevents a second charge. `sim/stoppedHazards.ts` refreshes the net rate of a stopped hull when a star starts or stops flaring, when a debris cell changes, or when a fitting or a repair changes. Between two refreshes the debris part thins out with its field (`stoppedHull`, `debrisLossDays`, `repairedDays`). A dump and a scoop take the shared timeline lock, then their own hull, then the field. They skip a neighbour that is busy and queue `hazard_rebase` for the cell. `sim/hazardGrid.ts` queries the body grid, the ship grid, the debris cell key and the partial route index. No path scans every ship or body.
 
 The onset of a flare is a private due event. The public chart carries only the present warning. The review counts present contacts only. API and worker must be deployed together because both write the new rate columns.
+
+## 14.68 — Answers of a repeated reading
+
+A screen that reads the server on a timer shows every answer newer than the one on screen. A later read that is still under way does not cancel an earlier one, otherwise answers slower than the timer would never appear.
+
+An order, a change of subject or a closed screen does cancel the reads that left before it: their answers describe the state before the order. An error follows the same order as an answer.
+
+One class holds this rule, `client/src/hooks/readingOrder.ts`. It is used by the colony (4 seconds), the ore notice (5 seconds) and the exchange deck (15 seconds). The other timers either wait for their read to end or accept every answer.
