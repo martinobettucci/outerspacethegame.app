@@ -59,7 +59,7 @@ Established on 2026-12-25 by reading the documents, the journal and the code
 | Governors | None on a small world, one on a medium, three on a large. Permanent, with a preview | 2026-07-11 | [GAME_BOOK §11](GAME_BOOK.md#11-governance) | served, except crew promoted at a founding | – |
 | World without its governors | A large world runs at half. The game does the same to a medium world, not confirmed by the owner | 2026-07-11 | [DESIGN_GUIDE §4.1](DESIGN_GUIDE.md#41-archetypes--masks) | served | – |
 | Privileges | Six, one per type of government, which add up | 2026-07-12 | [DESIGN_GUIDE §4.1](DESIGN_GUIDE.md#41-archetypes--masks) | served | – |
-| Sanctuary | Earned with Diplomat governors only and a district of level 3 | 2026-07-12 | [GAME_BOOK §11](GAME_BOOK.md#11-governance) | served, proof open | O3.6 |
+| Sanctuary | Earned with Diplomat governors only and a district of level 3 | 2026-07-12 | [GAME_BOOK §11](GAME_BOOK.md#11-governance) | served | O3.6 |
 | Governors after a conquest | They pass to the winner with the world, changed by an agent | 2026-07-12 | [GAME_BOOK §12](GAME_BOOK.md#12-npcs--characters) | served, answer awaited | – |
 
 ## Characters
@@ -177,8 +177,8 @@ Established on 2026-12-25 by reading the documents, the journal and the code
 | Subject | Decision in force | Date | Chapter | State | Unit |
 |---|---|---|---|---|---|
 | First contact | A hail, an answer, then a channel | 2026-07-11 | [DIPLOMACY §1](DIPLOMACY.md#1-first-contact) | served | – |
-| Factions | A charter with three founders, banners and moderators | 2026-07-12 | [DIPLOMACY §2](DIPLOMACY.md#2-banners-and-charters) | served, proof open | O3.6 |
-| Shared charts | Maps and dated reports, given or sold | 2026-07-12 | [DIPLOMACY §3](DIPLOMACY.md#3-shared-charts-and-reports) | served, proof open | O3.6 |
+| Factions | A charter with three founders, banners and moderators | 2026-07-12 | [DIPLOMACY §2](DIPLOMACY.md#2-banners-and-charters) | served | O3.6 |
+| Shared charts | Maps and dated reports, given or sold | 2026-07-12 | [DIPLOMACY §3](DIPLOMACY.md#3-shared-charts-and-reports) | served | O3.6 |
 
 ## Picture and interface
 

@@ -231,6 +231,16 @@ separate output directory. Both visits begin at the login screen and
 operate the rendered game using the keyboard and mouse. The historical
 preparation is separate from the input-only playthrough.
 
+Trade and diplomacy have four journeys. Use one fresh database per career.
+
+| Preparation | Speed | Journeys |
+|---|---|---|
+| `commerce` | 1440 | `proof/scanSale.play.ts` |
+| `diplomacy court` | 1440 | `proof/factionHail.play.ts` |
+| `sanctuary` (two minutes, up to six on a busy machine) | 1 | `proof/landingClearance.play.ts`, `proof/worldSale.play.ts` |
+
+Every journey changes its database. Copy the prepared one for each run, or prepare it again. The default size is 1440 × 900. Set `ATG_FLOOR_VIEW=1` to play at 1280 × 800.
+
 To exercise flight programmes, keep the same development database and
 TIME_SCALE=3600 for each sequence. Start a fresh database for the next
 row. Launch each file in the order shown, in a separate process, using

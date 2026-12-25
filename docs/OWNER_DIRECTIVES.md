@@ -57,7 +57,7 @@ with the owner.
 - **Manual offers.** The limit concerns automation only. An offer at any price can always be made on the visible stock of a public warehouse and is answered by its owner. The stock is visible to a buyer landed there. A private warehouse is hidden. Specified: EXCHANGE §2. In the game.
 - **Merchant world.** It trades water, food, oxygen and fuel without a market, above a reserve set by its owner. Specified: DESIGN_GUIDE §11.2. In the game.
 - **Six privileges of government.** War production, innate trade, faster industry, deeper scans, safer life, neutral ground. Several governors of one type add up. Specified: GAME_BOOK §11, DESIGN_GUIDE §4.1. In the game.
-- **Sanctuary.** A status to earn, with Diplomat governors only and a diplomatic district of level 3. Nothing hostile starts there and the world can only be traded. Specified: GAME_BOOK §11. In the game, played proof: BACKLOG O3.6.
+- **Sanctuary.** A status to earn, with Diplomat governors only and a diplomatic district of level 3. Nothing hostile starts there and the world can only be traded. Specified: GAME_BOOK §11. In the game, played in BACKLOG O3.6.
 - **Two characters differ.** Same type and rarity, different statistics, drawn at opening. Specified: DESIGN_GUIDE §11.4. Drawn and shown, but only the pilot's has an effect: BACKLOG O2.40.
 - **Backlog against the rules.** Every rule of the GAME_BOOK has a unit and every unit is checked against the chapters it cites. Specified: BACKLOG, introduction. In force.
 - **Start of the build.** Build the full game, with pictures and video of the progress.

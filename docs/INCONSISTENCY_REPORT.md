@@ -41,3 +41,33 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Status: open
 - Constat : `comingAuctions` et `comingTrading` promettent pour plus tard les enchères et les échanges entre joueurs, qui sont servis. Aucun écran ne les lit. Ils sont à retirer.
 - Mesure : `game/packages/client/src/i18n/en.ts:141-142` et `fr.ts:133-134`, aucun lecteur trouvé par recherche dans le client.
+
+### Colonie vendue encore dans le menu du vendeur
+
+- Status: open
+- Constat : après la vente, le menu principal du vendeur affiche toujours le monde, alors que le comptoir le classe déjà « Visiteur ». `ExchangeDeck` ne relit le joueur que pour l’acheteur. `GalaxyMap` et `RegistryRoom` le relisent déjà.
+- Mesure : toujours présent plus de cinq secondes après « Collection completed. », captures `worldSale-1440-08` et `worldSale-1440-09`. Il disparaît à l’ouverture de la carte.
+
+### Autorisation d’atterrir invisible au premier niveau d’observation
+
+- Status: open
+- Constat : le serveur envoie `combatGrant` au visiteur, mais la fiche du monde (`diplomacy/EntryPoints.tsx`) ne montre « Autorisation de combat · Accordée » qu’à partir d’une meilleure observation. Le visiteur apprend son droit en essayant d’atterrir.
+- Mesure : autorisation enregistrée, monde vu au niveau 1, aucune ligne sur la fiche.
+
+### Avis dépassé après un accord conclu
+
+- Status: open
+- Constat : « Report offered. Awaiting local payment. » reste au-dessus du relevé déjà livré. « Listing published. » reste au-dessus de la vente conclue. L’avis ne part qu’à la main.
+- Mesure : captures `scanSale-1440-06` et `worldSale-1440-08`.
+
+### Place d’un nouveau monde non reproductible
+
+- Status: open
+- Constat : `gen/spawn.ts` (`activeForeignAssets`) lit les mondes voisins sans ordre, puis en tire un par son rang. Avec les mêmes graines et les mêmes mondes, une inscription peut donc aboutir à deux endroits. Les deux places respectent la règle.
+- Mesure : même adresse et mêmes voisins, 151,2 pc dans trois préparations et 195,5 pc dans une quatrième. Le calcul avec les deux ordres donne exactement ces deux distances. Un tri par position suffirait.
+
+### Contrôles E2E sans vérification de types
+
+- Status: open
+- Constat : `pnpm typecheck` passe sur `packages/e2e` sans rien vérifier, faute de script et de configuration dans ce paquet.
+- Mesure : trois paquets sur quatre vérifiés dans la sortie de la commande.

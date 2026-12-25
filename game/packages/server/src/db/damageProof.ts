@@ -15,10 +15,8 @@ import { openPod, podPricing } from '../services/pods.js';
 import { assignCrew, buildShip, moveShip, provisionShip, refuelShip, undockShip, warehouseShip, fleet, listNpcs } from '../services/ships.js';
 import { combatCommand } from '../services/combatOrders.js';
 import { combatBoard, garrisonWorld } from '../services/combatIntel.js';
-import { beginLocalCareer, Settlement, careers, type IndustryHost, LOCAL_CAREER_PASSWORD } from './proofIndustry.js';
+import { beginLocalCareer, Settlement, takeTurns, careers, type IndustryHost, LOCAL_CAREER_PASSWORD } from './proofIndustry.js';
 
-/** Each captain yields at the next decision. Advance the shared queue to
- * the earliest such deadline before resuming just that captain. */
 export async function dualCareer(pool:pg.Pool,end:number,defended=false,survey=false) {
   const local=await beginLocalCareer(pool,careers.combat,end,345,'returning-local');
   const visitor=await registerPlayer(pool,{
@@ -33,34 +31,14 @@ export async function dualCareer(pool:pg.Pool,end:number,defended=false,survey=f
   const pc=Math.hypot(initial[0]!.x-initial[1]!.x,initial[0]!.y-initial[1]!.y);
   console.info(JSON.stringify({pc,starts:initial.map(p=>[p.name,p.climate,p.size,p.tiles,p.tech.maxLevel.shipyard,p.tech.maxLevel.telescope])}));
   if(pc>225)throw Error('Choose a closer pair or add a fuel stop.');
-  type Waiting={until:number; resume:()=>void};
-  let signal:()=>void;
-  let failure:unknown;
-  const waiting=new Map<number,Waiting>();
-  function park(id:number,until:number){
-    return new Promise<void>(resume=>{
-      waiting.set(id,{until,resume});signal();
-    });
-  }
-  for(const [id,c] of captains.entries()){
-    const scenario=async()=>{
-      const plan=new Settlement(pool,{...c,get nowMs(){return local.nowMs},tick:(until)=>park(id,until)},id===0||defended?'combat':'flight',end,undefined,
-        survey&&id===1?careers.combat.facilities.map(([key,level,recipe])=>[key,key==='telescope'?3:level,recipe]):undefined);
-      await plan.mark('registered');
-      await plan.start();
-      await plan.finance();
-      await plan.present();
-    };
-    waiting.set(id,{until:local.nowMs,resume:()=>void scenario().then(()=>signal(),e=>{failure=e;signal()})});
-  }
-  while(waiting.size){
-    const [id,choice]=Array.from(waiting).sort(([a,x],[b,y])=>x.until-y.until||a-b)[0]!;
-    waiting.delete(id);
-    if(choice.until<local.nowMs)throw Error('Out of order');
-    if(choice.until>local.nowMs)await local.tick(choice.until);
-    await new Promise<void>(resolve=>{signal=resolve;choice.resume()});
-    if(failure)throw failure;
-  }
+  await takeTurns(local,captains.map((c,id)=>({host:c,play:async(host:IndustryHost)=>{
+    const plan=new Settlement(pool,host,id===0||defended?'combat':'flight',end,undefined,
+      survey&&id===1?careers.combat.facilities.map(([key,level,recipe])=>[key,key==='telescope'?3:level,recipe]):undefined);
+    await plan.mark('registered');
+    await plan.start();
+    await plan.finance();
+    await plan.present();
+  }})));
   return {local,buyer};
 }
 export async function seedDamage(pool:pg.Pool,reserves=false,defended=false,survey=false) {

@@ -2,6 +2,8 @@
 
 ## [Non publié]
 
+- **Contrôles de jeu** — Quatre parcours joués couvrent la vente d’un relevé daté, le signal adressé à une faction, la vente d’un monde gouverné et l’accès d’un chasseur à un sanctuaire, aux deux tailles d’écran. Une nouvelle partie de démonstration, `sanctuary`, prépare un port neutre avec son Diplomate.
+
 - **Développement** — `./runClaude` lance Claude Remote Control dans le dossier courant et le relance après un manque de mémoire, sans perdre l’onglet du terminal.
 
 - **O4.19 · Défenses visibles dans la colonie.** Les unités installées se placent d’abord sur les deux côtés tournés vers la caméra, où aucun toit ne les cache. Aucun arbre ne pousse plus devant elles. Leur repère indique l’unité, son niveau et si elle est alimentée. Sans vidéo de surface, le radar de surface liste les mêmes repères avant les parcelles et ouvre la fiche de la défense, au clavier comme à la souris. Un monde sous scellés garde le même accès et montre l’alimentation réelle de ses défenses.

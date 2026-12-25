@@ -225,6 +225,8 @@ export class Settlement {
     readonly pool: pg.Pool, readonly host: IndustryHost, readonly career: Profile,
     readonly end: number, readonly logName: string = career,
     readonly facilities: Facility[] = careers[career].facilities,
+    /** Gas to keep when the wells close, for the crews of later ships. */
+    readonly bottled: ResourceBundle = {},
   ) {}
   get opts() { return { nowMs: this.host.nowMs, timeScale: config.TIME_SCALE }; }
   get world() { return this.host.detail(); }
@@ -418,6 +420,7 @@ export class Settlement {
       ...(['gate','flight'].includes(this.career) && { hydrogen: 62, oxygen: 30 }),
       // Fuel is insufficient for an independent sortie. Preserve bottled air too.
       ...(this.career==='combat' && {oxygen:12}),
+      ...this.bottled,
     });
     await this.mark('provisions reserved');
     await this.close((b) => b.key === 'farm' || b.key === 'waterworks' ||
@@ -550,6 +553,34 @@ export async function beginLocalCareer(
     detail: () => planetDetail(pool, identity.playerId, bodyId, clock),
   };
   return host;
+}
+
+/** @spec docs/BACKLOG.md §O3.6 | docs/BACKLOG.md#O4-12 | docs/DAT.md §14.52 */
+/** Several worlds on one clock. Each story yields at its next decision.
+ * Advance the shared queue to the earliest such deadline, then resume
+ * just that story. */
+export async function takeTurns(
+  clock: IndustryHost, stories: { host: IndustryHost; play: (host: IndustryHost) => Promise<void> }[],
+) {
+  let signal: () => void;
+  let failure: unknown;
+  const waiting = new Map<number, { until: number; resume: () => void }>();
+  for (const [id, { host, play }] of stories.entries()) {
+    const own: IndustryHost = {
+      ...host, get nowMs() { return clock.nowMs; },
+      tick: (until) => new Promise((resume) => { waiting.set(id, { until, resume }); signal(); }),
+    };
+    waiting.set(id, { until: clock.nowMs,
+      resume: () => void play(own).then(() => signal(), (error) => { failure = error; signal(); }) });
+  }
+  while (waiting.size) {
+    const [id, next] = [...waiting].sort(([a, x], [b, y]) => x.until - y.until || a - b)[0]!;
+    waiting.delete(id);
+    if (next.until < clock.nowMs) throw new Error('A story asked for an instant already past.');
+    if (next.until > clock.nowMs) await clock.tick(next.until);
+    await new Promise<void>((resolve) => { signal = resolve; next.resume(); });
+    if (failure) throw failure;
+  }
 }
 
 /** Real milliseconds. Allow a later story step, such as a guest's flight,

@@ -213,8 +213,8 @@ Technical fixtures do not qualify as a played journey.
 
 ## 7. Local career demonstrations
 
-These are fictional accounts in four **separate, newly migrated localhost
-development databases** under [O6.1](OVERHAUL.md#o61-local-career-demonstrations).
+These are fictional accounts in **separate, newly migrated localhost
+development databases**, one per career, under [O6.1](OVERHAUL.md#o61-local-career-demonstrations).
 Use the standard development universe seed. The local sign-in password
 for this roster is `OrbitStage-47`. Keep the test endpoints disabled.
 Prepare one host first so the next ordinary starter is within the natural
@@ -229,6 +229,9 @@ or any database without the `atg_dev_proof_` prefix.
 | Combat | Battalion | `combat-1288@atg.local` | Velix | Telescope, port, warehouse, shipyard and military district |
 | Commerce | Portmaster | `exchange-176@atg.local` | Zemi | Port, warehouse, upgraded market and workshop |
 | Flight | Wayfinder | `flight-2628@atg.local` | Ornev | Port, shipyard, farm, waterworks and refinery |
+| Diplomacy, `court` stage | Eastwatch | `embassy-east@atg.local` | Rykes | New starter outside the future faction |
+| Sanctuary | Harbourmaster | `haven-27847@atg.local` | Umliv, Karir | Diplomatic district level 3 with a seated Diplomat, port, warehouse, market, shipyard |
+| Sanctuary | Longreach | `voyager-8482@atg.local` | Dravos | New starter with a docked freighter, two tonnes of ore and a bought fighter |
 
 Select ordinary twelve-tile starters whose generated technology supports
 the intended careers. The preparation uses the registration clock from
@@ -252,6 +255,8 @@ sign and pay for a charter through the interface. Check moderation,
 membership loss, negotiation during war and consent to peace. Revisit
 after a refresh. Preserve screenshots and video separately from technical
 tests of the database and simulation.
+
+The `sanctuary` career covers 360 days and needs `TIME_SCALE=1`: recruits stay bound to an account for sixty real days and the founding world for forty-five. The owner keeps a second world, which pays for recruits in oxygen, hydrogen, silicon and carbon until a governor-grade Diplomat and three other recruits have joined. One pod in forty-three holds such a Diplomat. The world can pay for more than three hundred before the last useful day. The visitor flies in, buys the fighter and a crew member at a fixed price, then takes the fighter to the hover band. Play it within two days: the fighters carry two days of supplies. At `TIME_SCALE=1440`, play the `commerce` career within thirty minutes, because a visitor leaves the dock after thirty game days.
 
 ## 8. Solo opening benchmark
 

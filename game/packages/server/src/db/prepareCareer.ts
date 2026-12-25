@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O4-18 | docs/DIPLOMACY.md §5 | docs/OVERHAUL.md §O6.1 */
+/** @spec docs/BACKLOG.md §O3.6 | docs/DIPLOMACY.md §1/§3 | docs/COMBAT.md §1 | docs/EXCHANGE.md §7 */
 /** @spec docs/BACKLOG.md §P0.4 | docs/BACKLOG.md#O6-26 | docs/MVP.md §1 | docs/OVERHAUL.md §O6.1 */
 /** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/FLIGHT.md §8 | docs/DAT.md §14.16 */
@@ -61,6 +62,7 @@ if (
     'orbital',
     'evacuation',
     'saturated',
+    'sanctuary',
   ].includes(career) ||
   !['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname) ||
   !/^\/atg_dev_proof_[a-z0-9_]+$/.test(url.pathname) ||
@@ -88,6 +90,13 @@ try {
   } else if (career === 'damage' && process.argv[3] === 'reserves') {
     const { seedDamage } = await import('./damageProof.js');
     await seedDamage(pool,true);
+  } else if (career === 'diplomacy') {
+    const { seedDiplomacy } = await import('./diplomacyProof.js');
+    if (!['neighbours', 'court'].includes(process.argv[3] ?? 'neighbours')) throw Error('Use neighbours or court for the diplomacy career.');
+    await seedDiplomacy(pool, process.argv[3] === 'court');
+  } else if (career === 'sanctuary') {
+    const { seedSanctuary } = await import('./sanctuaryProof.js');
+    await seedSanctuary(pool);
   } else if (career === 'clearing') {
     const { seedClearing } = await import('./clearingProof.js');
     await seedClearing(pool);

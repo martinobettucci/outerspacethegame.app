@@ -9375,3 +9375,17 @@ Décision : la Bourse devient un poste de la passerelle, sous le Marché, avec l
 - Tranché : la distance reste à 1 pc. Écarté : 2 pc, qui arrêterait la moitié des trajets vers le monde lointain du joueur. Écarté aussi : moins de 1 pc, car les arrêts seraient trop rares pour compter.
 - La consommation des sondes ne change pas : au plus long aller-retour, il leur reste de quoi s’arrêter onze jours.
 - La fonction géométrique et ses six tests entrent dans le dépôt. Aucun trajet ne s’en sert encore.
+
+### 2026-12-25 · O3.6 · Commerce et diplomatie joués de bout en bout
+
+- Les règles existaient déjà. Aucune n’a changé. Il manquait les parcours et deux preuves en base.
+- Le sanctuaire et la vente d’un monde exigent des recrues libérées après soixante jours réels. La carrière `sanctuary` se prépare donc à l’échelle 1, avec des dates passées et les seules commandes ordinaires.
+- Le vendeur garde un second monde, car la vente du dernier monde est refusée. Un ordonnanceur commun fait avancer les deux mondes sur la même horloge. Il vient de la carrière à deux capitaines.
+- Trois hasards ont fait échouer la préparation : plus d’oxygène pour les chasseurs, trop peu de recrues quand le Diplomate arrive tôt, visiteur né trop loin. La carrière garde maintenant 12 T d’oxygène, recrute jusqu’à trois équipiers et choisit une adresse proche dans les deux cas.
+- Relecture : un quatrième hasard restait. Une préparation a ouvert 119 capsules sans trouver de Diplomate gouverneur, soit près d’un échec sur dix dans le temps utile. Le second monde recrute maintenant dès le jour 60, paie en quatre ressources et améliore sa mine d’oxygène. Mesure : 336 capsules payables, moins d’un échec sur mille. Il cesse aussi de recruter quand les nouvelles recrues seraient encore liées au compte à l’arrivée du visiteur.
+- Le prix de vente du monde, 1,5 T de minerai, vient de la soute du petit cargo du visiteur. Ce n’est pas une valeur d’équilibrage.
+- Six règles retirées une par une (engagement du monde fondateur, sa conservation après extinction, bannière retirée, identité du chef de faction, autorisation d’atterrir, trêve à quai) font chacune échouer un test. L’engagement a deux gardes : le code et le déclencheur de la migration 042. Le test échoue quand les deux manquent.
+- Relecture : la preuve de vente lisait le mot « Diplomatic » n’importe où sur la fiche. Elle réussissait donc même sans gouverneur affiché. Elle lit maintenant la ligne des gouverneurs en poste. Elle vérifie aussi la soute de l’acheteur, 2 T avant et 0,5 T après.
+- Relecture : l’absence de signal chez un simple membre était vérifiée avant l’arrivée du signal chez le chef de faction. Elle l’est maintenant après. La réponse à l’appelant est aussi contrôlée : elle ne nomme pas le chef de la faction.
+- Relecture : les quatre parcours sont joués aux deux tailles d’écran, avec une lecture en français, et attendent jusqu’à vingt secondes sur une machine chargée.
+- Cinq écarts hors de l’unité rejoignent le registre. Les libellés restés en anglais rejoignent O1.52.
