@@ -72,7 +72,10 @@ event: two islands of civilization finding each other across the dark.
 
 Character NPCs — crews, governors, specialists — come from three peoples.
 Any character may be *he*, *she*, or *androgynous*; all three peoples mix
-freely aboard ships and in markets.
+freely aboard ships, in markets and among the residents of a world. Each
+people lives on its own supplies, the same aboard as on the ground: human
+rations and air, coolant and fuel cells for the Forged, cultured food, water
+and a little air for the Vess.
 
 ### Humans
 The most numerous and the most varied. Humanity scattered early and adapted
@@ -84,7 +87,8 @@ any role, any politics, any price.
 
 ### The Forged (robots)
 Machine lineages left over from the Expansion's automated fleets, long since
-self-governing. A Forged does not eat, sleep, or panic — but it *contracts*:
+self-governing. A Forged does not eat, sleep, or panic, though it runs on
+coolant and fuel cells and goes on standby without them. And it *contracts*:
 service is a covenant, and a Forged bound to a ship or a world serves it to
 destruction. (This is the lore of **permanent binding**: a Forged fuses its
 process into its host; there is no un-fusing, for them or for anyone who
@@ -123,7 +127,8 @@ ones rehearse a governor appointment before making it permanent.
 Because governor appointments **are** permanent. The covenant-rite the
 Forged invented became the galaxy's standard: a governor's bond to a world,
 a ship's crew to its hull — these are fused, and they share fate. When the
-ship burns, the crew's story ends with it. Choose slowly.
+ship burns, the crew's story ends with it. Only a ship laid up in a warehouse,
+or spent to found a colony, lets its crew step off. Choose slowly.
 
 ---
 
@@ -141,7 +146,7 @@ world has a **climate**:
   chemistry.
 - **Poison** — atmospheres that eat construction alloys. **Nothing can be
   built there — ever** — but their crystal fields are the purest known.
-  Poison worlds are mined from orbit and by expendable landers, never
+  Poison worlds are mined from orbit by winch, never
   settled. Every fortune has at least one poison world in it somewhere.
 
 Every world also has a **quality** — the A-to-F ladder assayers use for how
@@ -161,7 +166,8 @@ pays. Beyond the **standoff line** you sip safely and slowly. And always,
 the harvester's prayer: *may someone else's greed come after mine* — because
 no instrument in existence can read how much a star has left, and a star
 with nothing left is a **Starfall**: a supernova that erases the neighborhood
-without warning or appeal. Where the greatest stars fall, spacetime keeps
+without appeal. Its only warning is a flare in the last twentieth of its
+fuel. Where the greatest stars fall, spacetime keeps
 the wound open: a **black hole**.
 
 ### Black holes
@@ -213,7 +219,8 @@ twelve in dedicated industry.
 
 ### Fuel cells — "cells"
 Crystals, refined, become **fuel cells**: dense, stable, universal energy.
-Cells power industry, districts, stations — *everything except travel* —
+Cells power industry, districts, stations and the Forged themselves —
+*everything except a ship's drive* —
 and because everyone needs them and any refinery can make them from local
 crystal, cells are what the galaxy actually saves in. There is no money in
 the universe; there are cells. ("Spice," the old traders called the idea:
@@ -226,7 +233,7 @@ gas-star region is a beached whale. Fleet doctrine begins with a map of
 *your* stars.
 
 ### Derived items
-The rare crafted things — beam lasers, harvest rigs, terraform cores — each
+The rare crafted things — beam lasers, harvest rigs, colonizers — each
 one an individually-forged object with a serial number and a history. A few
 exist at a time. Empires have gone to war over a crate of them.
 
@@ -275,7 +282,7 @@ gone, covenant dissolved, hull ownerless). The long death feeds the
 salvage economy: recyclers with claim-rigs prowl old battlefields and dead
 gate-exits, collecting junk fields and claiming ownerless hulls. Combat
 *creates* geography — every battle leaves a debris field that reroutes
-traffic for years. Pirates camp dead Stargate exits. Salvagers follow
+traffic for weeks. Pirates camp dead Stargate exits. Salvagers follow
 pirates. Navies follow salvagers. That's a trade route now.
 
 ---
@@ -294,7 +301,7 @@ pirates. Navies follow salvagers. That's a trade route now.
 - **It is a game first.** No currency, no yield-farming, no pay-to-win: you
   can buy a *place to stand*, never the strength to win. (#P2Enjoy.)
 
-**Visual key:** old-school isometric; deep blacks and dark purples cut by
+**Visual key:** a 3D world behind a nineties ship console; deep blacks and dark purples cut by
 vivid yellows; colorful, bright, alive. Ships and stations are silhouettes
 you learn to read at a glance — every upgrade visible, bolted on top of the
 hull you already know.

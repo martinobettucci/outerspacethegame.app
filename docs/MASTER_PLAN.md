@@ -1,11 +1,13 @@
-# MASTER PLAN — tout ce qui est FIGÉ et attend l'implémentation
+# MASTER PLAN — index d'exécution des programmes validés en juillet
 
 > **Plan persisté (CLAUDE.md §5).** Demandé par le responsable le
 > 2026-07-21 : l'inventaire TOTAL de ce qui a été validé et attend
 > d'être codé, plus ce qui reste au stade de discussion. Sources de
 > vérité : `docs/JOURNAL.md` (décisions datées), `docs/BACKLOG.md` (statuts
 > détaillés), `docs/POP_V2_PLAN.md` (population v2). Ce fichier est
-> l'index d'exécution — tenu à jour à chaque chunk.
+> l'index d'exécution — tenu à jour à chaque chunk. La décision en vigueur
+> sur chaque sujet et son état dans le jeu sont dans
+> [`docs/DESIGN_STATE.md`](DESIGN_STATE.md).
 
 ## Programme W — Flotte, sondes v3, accessoires, Crusader (VALIDÉ EN BLOC 2026-07-21)
 
@@ -47,22 +49,22 @@ le même commit, tests §15, captures §16, docs.
 - [~] **W6 — Pipeline ACCESSOIRES & upgrades-items — CŒUR LIVRÉ
   (2026-07-21)** : catalogue GEAR 11 items (accessoire « advanced
   refueling system » = 2 ancrages W3 ; upgrades L2/L3 moteur/armure/
-  réservoir BRANCHÉS, obs/weapon dormants P5), fabrication (migration
+  réservoir BRANCHÉS, observation et armes actives en combat, COMBAT §2), fabrication (migration
   031, hôte actif, balance d'items 50×mult AD réveillée), installation
   sur coque ENTREPOSÉE (item consommé à la commande, 12 h immobilisée,
   slots de coque, L3 remplace L2), API + UI. gear.test 6/6, balayage
   327/327 ; E2E gear.spec VERT + captures gr-01..03 observées
   (2026-07-21, pile décalée ATG_API_PORT=8081 — le 8080 est squatté par
-  un service Windows étranger). **Restent** : (a) arbre ADN dédié des
-  accessoires (v1 : gate = bâtiment hôte disponible) ; (b) ✔ ACHEMINEMENT par cargo
+  un service Windows étranger). **Restent** : (a) arbre ADN des accessoires,
+  à confirmer par le responsable : BACKLOG O2.41 (en jeu, l'atelier hôte suffit) ; (b) ✔ ACHEMINEMENT par cargo
   LIVRÉ (2026-07-22, W6c-b1 : migration 039 ships.item_cargo, un item
   = UN conteneur — canon DG §7 « or 1 large item » —, capacité TOTALE
   via containersUsedTotal partout, load/unload à quai d'un monde
   possédé OU d'un Crusader, balance pleine → refus, UI + item-cargo
-  tests 4/4 + E2E + captures) ; le MARCHÉ des items reste une
-  proposition non validée (canal manuel — JOURNAL W6c-b2) ; (c) ✔ rigs convertis en
+  tests 4/4 + E2E + captures) ; le MARCHÉ des items, validé par le
+  responsable le 25 juillet, est livré (canal manuel, EXCHANGE) ; (c) ✔ rigs convertis en
   accessoires (erratum responsable 2026-07-22 — slots occupés, montage
-  direct SUPPRIMÉ, migration 034) ; (d) obs/weapon effectifs (P5).
+  direct SUPPRIMÉ, migration 034) ; (d) ✔ observation et armes effectives (COMBAT §2).
   → JOURNAL 2026-07-21/22
 - [x] **W7 — Usinage partiel (usines L3) — LIVRÉ (cœur 2026-07-21 ; bâtiments 2026-07-22)** :
   work_orders (migration 032), 20 paliers de 5 % (rien d'avance), FIFO
@@ -175,7 +177,7 @@ le même commit, tests §15, captures §16, docs.
   (2026-07-22)** : réparation au sol = DOCKÉ sur une planète (déjà
   canon), désormais payée en steel LÉGER OU LOURD — léger d'abord à
   0,1 T/HP, le lourd couvre le manque à 0,05 T/HP (barème dense
-  [TUNE-proposé, à valider]) ; consommation normalisée en équivalent
+  [TUNE, validé par le responsable le 25 juillet]) ; consommation normalisée en équivalent
   léger pour le tout-ou-rien ; le Crusader (jamais docké) se répare
   par fab_bay (W9e) ; DG §8.7 et Codex workshop mis à jour ;
   repair.test 7/7. → JOURNAL 2026-07-22
@@ -203,7 +205,7 @@ le même commit, tests §15, captures §16, docs.
   Codex ⟺ canon (codexBuildings.test) ; preuve API sur un second
   workshop ; seed dev revalidé. Le Codex contextuel était déjà livré
   (V3).
-- [ ] **R3 — Sprites de stock du HUD** → unité O1.38 du BACKLOG.
+- [x] **R3 — Stock du HUD** → livré par O1.38 du BACKLOG, spécimens 3D.
 - [x] **R4 — Pop v2, restes** :
   ✔ cas « univers saturé » — SpawnSaturationError typée sur les trois
   branches d'épuisement de gen/spawn.ts → RegistrationError
@@ -217,9 +219,8 @@ le même commit, tests §15, captures §16, docs.
   sondes — CONSTAT 2026-07-22 : déjà livré par le chunk Q (projection
   d'intel) et PROUVÉ par intel.test (palier 4 = gisements chiffrés +
   techDna ; sonde sur site = deep sight ; +1 source scientifique) —
-  la ligne était périmée. ↪ intel des VAISSEAUX L1/L2/L3 : REPOINTÉ
-  vers P5/combat — les upgrades obs sont DORMANTS par décision (W6),
-  l'intel de coque n'a pas de support avant leur réveil. ✔ service des
+  la ligne était périmée. ✔ intel des VAISSEAUX L1/L2/L3 : livrée
+  (COMBAT §2), cap, destination puis chargement selon le télescope. ✔ service des
   bâtiments non industriels : actif ou inactif, sans seuil de personnel
   (décision du 24 décembre, JOURNAL).
 - [x] **R5 — Stabiliser census — CORRIGÉ À LA RACINE (2026-07-22)** :
@@ -237,7 +238,7 @@ le même commit, tests §15, captures §16, docs.
 - [x] **R7 — Cap des sondes.** Cinq départs de production par pad et par
   jour glissant. Une perte ne rend pas de place (DESIGN_GUIDE §8.1).
 
-## Programme D — Encore au stade de DISCUSSION (rien à coder sans décision)
+## Programme D — Discussions closes
 
 Issus de GB §27 (P0.4) et des sessions récentes :
 

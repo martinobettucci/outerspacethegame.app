@@ -77,9 +77,9 @@ names assigned to governors. Each host reads the same authorized
 edition. Keep the chosen channel and local quiet setting for this
 viewer. Do not retain stories or play an audio source on disk for this
 viewer. Show each complete text on request, including in reduced motion
-and without any audio device. The initial studio release uses captioned
-animated presenters, a tuning signal and a mechanical local mute.
-Spoken voice casting is pending (AUDIO_PLAN §10.5).
+and without any audio device. Each presenter speaks a short station
+ident on tuning (AUDIO_PLAN §11). Bulletins stay as complete text, with a
+tuning signal and a mechanical local mute.
 
 ### 7.1 Live read
 

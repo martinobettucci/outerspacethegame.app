@@ -12,7 +12,7 @@
 ## 0. Vision & philosophy
 
 A space exploration, colony-management and inter-player commerce game.
-Isometric planet views (Diablo × StarCraft feel) over a 3D-styled star field
+3D planet views (Diablo × StarCraft feel) under a 3D star field
 (à la *Out There*). The design reaction to "gamified Ponzi" crypto games: **the
 game is a real game first.** The chain is an optional export layer, never in the
 gameplay hot path and never pay-to-win.
@@ -281,7 +281,8 @@ Per-building configuration includes:
 - **Marketplace:** which trades are accepted, rates, and **limits (absolute and
   daily)**.
 - **Landing (spaceport):** who may land — **self / friends / neighbours** (a
-  neighbour = arrived from a nearby planet). Full option list **(OPEN)**.
+  neighbour = arrived from a nearby planet) **/ everyone**, with exclusions,
+  sanctuary and reserved berths (DIPLOMACY §4).
 
 **Card acquisition** (how you get a building card to place):
 1. **Burn an NFT.**
@@ -304,6 +305,9 @@ spec → simulated balance → code.)*
   whole: under-staffing is punished too. This is a survival game — keeping
   balance is the craft, and over-expansion leaks everywhere (the "Roman
   Empire" effect).
+- **A world's population is a mix of peoples** (§12), each drawing its own
+  supplies. Specified in DESIGN_GUIDE §4.2 and BACKLOG O2.39, not in the game
+  yet: every resident is counted as human.
 - **Population is three ages** — children, actives, seniors — aging on
   fixed epochs; only actives work; children and seniors eat smaller
   rations but produce nothing. The pyramid is public on the stats page.
@@ -355,6 +359,9 @@ spec → simulated balance → code.)*
 - **Small planets** run with **no governor**.
 - **Medium planets** require **1 governor**.
 - **Large planets** require **3 governors**, else they run at **half efficiency**.
+  The game applies the same half to a medium planet without its governor [TUNE],
+  an extension that awaits the owner's confirmation. A parked personal ship
+  fills one post (§21).
 - A **governor is an NPC** acting as a governing agent.
 - **Governors are permanent — once installed, never changeable.**
 - **The effective capability of a planet is the intersection (most-restrictive
@@ -444,6 +451,8 @@ spec → simulated balance → code.)*
   you own from the interface, without moving your personal ship there** — only
   *resources* must be co-located, not *you*. (The personal ship adds governance
   capability when parked, §21, but is never required for routine management.)
+- **The Galactic Exchange** lets a Sovereign trade by correspondence on the
+  places already visited. The goods still travel by ship (BOURSE).
 - **Fungible resources** trade via an **AMM**: a constant-product pool per
   resource pair per market; **the seeder's deposit ratio sets the initial
   price**, and the price drifts as the pool skews. Expect **N² pair
@@ -539,12 +548,15 @@ spaceports and three level-three warehouses form the fixed infrastructure.
 There is no onboard market. Carry up to 800 tonnes [TUNE] in stores,
 separate from cargo, equipment, crew provisions and fuel. Use shuttles
 to trade with the surface. The onboard queue can build eligible ships
-and equipment, in instalments paid from shipboard stores. It cannot
-build a further Crusader or a colonizer. A docked ship can fit gear
+and equipment, in instalments paid from shipboard stores. The game
+refuses a further Crusader and a colonizer, two limits set by an agent that await
+the owner's answer. Probes, printed plans and ground vehicles are not
+served aboard yet (BACKLOG O2.46). A docked ship can fit gear
 from the carrier.
 
-Each hull size has six berths [TUNE]. Docked guests and exterior
-escorts follow the carrier on ordinary journeys. Once residents are fed,
+Each hull size has six berths [TUNE]. Everything hovering with
+the carrier moves with it (owner, 2026-07-21). Today only docked guests and the
+escorts ordered to follow do (BACKLOG O2.43). Once residents are fed,
 guest crews draw rations from shipboard stores and escorts draw hover
 fuel. A shortfall falls back to the guest's own supplies under FLIGHT
 §§14.4–14.5. An escort can be stranded. For a gate crossing, docked
@@ -673,7 +685,8 @@ The engine of specialization, progression and production-balancing.
 
 ## 19. Starting the game & monetization
 
-- **Every player starts free** with **one random planet** + a few **lower-bound
+- **Every player starts free** with **one random planet** (rarely two or three,
+  DESIGN_GUIDE §2.2b), the T0 knowledge, 350 residents and a few **lower-bound
   random resources** to begin building.
 - **Starter guarantee (canon):** a planet's minimum *extractable* resource total
   is always **≥ the price of a telescope + a probe + some spare**, and
@@ -763,7 +776,9 @@ the colonizer accessory is the "terraform core" item finally realized.
 
 ## 20. Combat resolution
 
-- **Pure stats, fully deterministic, no RNG.**
+- **Pure stats, fully deterministic, no RNG.** Exactly one eligible vessel fires
+  per side and per round, both at once. Numbers bring relief, not extra shots.
+  Tactics, fleets, reinforcement and vengeance: COMBAT §§12-15, FLIGHT §§23-24.
 - **Resolved at effective range** using the target's state **at the moment of
   arrival** — not at launch. Because travel takes real time (days), the target
   may have changed by the time the attacker arrives. **The risk is temporal, not
@@ -828,7 +843,8 @@ the colonizer accessory is the "terraform core" item finally realized.
 - **Dumping junk in open space creates a small hazard radius** that inflicts
   **hull damage** on anyone whose trajectory crosses it — junk is therefore also
   a **weapon / area-denial tool**. Black holes are the only consequence-free
-  disposal.
+  disposal. Elsewhere a field stays dangerous while it decays, 10 % a day
+  (DESIGN_GUIDE §10.4).
 - **Junk is recoverable** with the correct equipment (feeds the recycler/salvage
   economy, §6).
 - **Destroyed ships become space junk** — combat litters the battlefield and
@@ -840,7 +856,7 @@ explodes. Approaching one wears a hull (§14).
 **Owned and purchased worlds get no supernova mitigation.** The founding world
 alone is safe by placement. FLIGHT §16 fixes the exact radius and losses.
 
-**(OPEN):** exact fuel-type travel effects.
+Fuel-type travel effects are settled: DESIGN_GUIDE §8.3.
 
 ---
 
@@ -899,29 +915,32 @@ the exact recipe graph and crystal→fuel-cell yields.
   (crystals → fuel cells), mines, workshop, marketplace. Buildings exist in
   **3 levels — basic / normal / advanced** (level = building stats, §18), each
   with **climate-adaptation** art per planet type.
-- **Ground units** (planet defense, ~10, each in 2–3 levels/variants): light
+- **Ground units** (planet defense, 6 types, DESIGN_GUIDE §10.1): light
   turret, heavy turret, cannons, ground tank, anti-air tank, combined ground+air
   tank. Air-to-air / air-to-ground targeting ties to OBS (§14, §20).
 - **Space stations = artificial planets (endgame).** A space station is a
   **player-manufactured planet**: it reuses the planet model (land tiles,
   buildings, population) but is **built from scratch in empty space** for
-  **tremendous resources and time** — the ultimate sink. It can be placed at an
-  **arbitrary coordinate**, **moves slowly**, and **carries its own Stargate**
+  **tremendous resources and time** — the ultimate sink. It is placed
+  at an **arbitrary position** (settled 2026-07-11), **moves slowly**, and **carries its own Stargate**
   (which moves with it, §6). Artificial planets have **no natural deposits or
   climate crystals** — they live on imports — so they are **strategic
   infrastructure** (positioning, population, a mobile Stargate anchor), not
-  resource sources. *(The 2022 Y-branch modular-station concept survives only as
+  resource sources. The present release limits the position to the parent
+  world's own observation disc, at least 1 pc from any other body
+  (ARTIFICIAL_WORLDS §2, BACKLOG O5.21). *(The 2022 Y-branch modular-station concept survives only as
   visual reference, §26.)*
 
 ---
 
 ## 26. Visual direction
 
-- **Isometric**, very **colourful and bright**, **old-school**-inspired: deep
+- **A real-time 3D world seen from a late-nineties ship console** (ART_DIRECTION,
+  DESIGN_SYSTEM_APP §14), very **colourful and bright**, **old-school**-inspired: deep
   **blacks**, dark **purples**, vivid accents like **yellow**. Consistent with
   Anna's space environments (backgrounds) and the existing `palette.jpeg`.
 - **Modular assets assembled dynamically by the engine:** ships and stations are
-  a **base model + overlay layers** (upgrades / modules) composited at runtime,
+  a **3D model + fitted parts** (upgrades / modules) assembled at runtime,
   not pre-rendered per configuration.
 - Sprite sizes, colour depth, PSD sources and delivery cadence are **art-pipeline
   notes**, not game rules.
@@ -945,30 +964,18 @@ the exact recipe graph and crystal→fuel-cell yields.
 - **Anti-stagnation settled.** Each new pilot brings a hidden frontier of one to
   three bodies. There is no periodic region and no refilled deposit. Scarcity
   near home is what gives transport its value (BALANCE_LOG Round 25).
-- **Loot-box randomness** source & rarity tables.
+- **Loot-box randomness settled.** Seeded draw at opening, rarity and people
+  tables in DESIGN_GUIDE §11.4.
 
-**B. Mechanics still conceptual — need concrete rules (or explicit placeholders)
-to build:**
-- **Efficiency curve** — the actual inputs & formula behind the per-domain /
-  per-resource right-shifted bell (§10).
-- **Population** — growth/decline, illness, what sets the cap (size vs. quality),
-  and how population is carried as settlers (§10, §12, §19).
-- **Deposit depletion** — the extraction → run-dry rate model (§3).
-- **AMM liquidity** — where pool liquidity comes from in a no-currency economy;
-  who seeds each pair (§13).
-- **Combat resolution** — the stat → outcome/damage formula; and **conquest &
-  hijacking** flows are not yet expressed in new-model canon (§20, gamebook).
-- **Tick cadence & time** — tick interval, mission scheduling, real-time ↔
-  game-time mapping (§15).
-- **Tech-tree content** — the actual node graph, prereqs and costs (model exists
-  §18; content does not).
-- **NFT bridge specifics** — target chain; whether a **faction** is an on-chain
-  mint or a DB entity (§16, §23).
-- **Dock / spaceport sizing** — the size-matching rules for landing (§14).
+**B. Mechanics settled since this list was written.** Efficiency: DESIGN_GUIDE
+§3.4. Population: §3.2-v2. Depletion: §3.3. Pool liquidity: §11.2. Combat,
+conquest and boarding: §10 and COMBAT. Time: §1. Technologies: §5. NFT bridge:
+§14, with a local registry instead of a real chain (OPTIONAL_SERVICES §5).
+Docks: §§5.1, 8.6.
 
 **C. Build/tooling choices:**
-- **Server language** for the tick worker (client is JS/TS).
+- **Server language settled:** TypeScript for the API and the worker.
 
 ---
 
-*Last reconciled from `docs/JOURNAL.md` through the 2026-07-11 brainstorm session.*
+*Reconciled with `docs/JOURNAL.md` through 2026-12-25 (BACKLOG O6.47).*

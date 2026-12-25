@@ -1,4 +1,4 @@
-# DESIGN SYSTEM EXTENSION — ATG (« groovy dark »)
+# DESIGN SYSTEM EXTENSION — ATG
 
 > **Local twin of [`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md)**, the global P2Enjoy
 > reference. Read both in full before any UI/UX change. This file governs the
@@ -16,8 +16,8 @@
 
 ## 1. Art direction
 
-**« Groovy dark »** — the *Out There* mood crossed with the game's own 2021
-visual identity (deep blacks, dark purples, vivid yellows — see
+**A live-action space opera seen on a 1990s tube set (§14.1).** Its dark base is
+the *Out There* mood crossed with the game's own 2021 visual identity (deep blacks, dark purples, vivid yellows — see
 `docs/GAME_BIBLE.md` §9 and `assets/palette.jpeg`), rebuilt on the P2Enjoy chart,
 shaded darker (documented exception to the light-theme default, CLAUDE.md §4
 — owner decision).
@@ -29,9 +29,8 @@ shaded darker (documented exception to the light-theme default, CLAUDE.md §4
   detail and light. The galaxy chart keeps its navigable plane. The colony
   opens at an isometric angle. See §14 for the current rendering contract.
 - **Old-school soul**: readable silhouettes, limited palettes per asset,
-  visible upgrade overlays bolted on hulls (modular sprite composition,
-  GAMEBOOK §26). No photorealism, no generic AI-theme gloss — intentional
-  composition only.
+  visible equipment mounted on hulls as geometry (GAMEBOOK §26). Realistic
+  materials, no generic AI-theme gloss — intentional composition only.
 - **Open the object**: inventory and equipment are spatial game objects, not
   rows in an administration form. When a player manages a warehouse, hull,
   cargo hold or fabrication balance, the surface opens and exposes framed,
@@ -205,8 +204,7 @@ unknown/lore/others' territory. Climate hues on maps: hot `#E86A4A`, cold
   tiles PULSE (static at .72 under prefers-reduced-motion), occupied
   tiles fade to .08 so sprites own the scene. Per-tile cliffs are gone;
   the 148×74 interactive diamond is unchanged (pointer/E2E contracts).
-  Procedural v1 — generated climate textures (fal.ai/OpenAI Images)
-  replace it once an image key is provisioned.
+  Replaced by the 3D terrain (§14).
 - **Governance (implemented, chunk W)** — planet sidebar section
   (Landmark icon): right-aligned mono badge `n/required seats · G ×x`
   (success when fully governed, danger otherwise), accent note
@@ -228,13 +226,8 @@ unknown/lore/others' territory. Climate hues on maps: hot `#E86A4A`, cold
   inspector & plaque, command rail, modal veil. Chrome texturing only —
   never game art; text contrast is the hard constraint (§22).
   Regenerate with `node game/scripts/genUiTextures.mjs`.
-- **Generated soils (implemented, chunk Z)** — each climate slab is a
-  gpt-image-2 texture (`/generated/soil-<climate>.webp`, 768², painterly
-  dark-moody per this system) tiling under the chunk-X procedural
-  accents (rim, specks, ghost slots) and masked by the organic contour;
-  a missing texture falls back to the flat procedural fill. Regenerate
-  with `node game/scripts/genSoil.mjs` (OPENAI_KEY in local .env,
-  never committed; full-size archives in docs/design/prototypes).
+- **Grounds** — 3D terrain, §14 and ASSET_PIPELINE §10.3. The generated soil
+  slabs of July are an archive.
 - **Crew survival (implemented, chunk AB)** — crewed ship panels gain a
   "Crew survival" section: mono gauge `N crew · X food / Y water T
   stores`, a drain line (`-0.01 T/d · draining while the crew lives
@@ -301,11 +294,10 @@ unknown/lore/others' territory. Climate hues on maps: hot `#E86A4A`, cold
   "Hull — X/Y HP" card (Shield icon) with a 6 px bar (success-green;
   danger-red while wearing) and, when a toll runs, an amber mono line
   `−4.0 HP/day · wearing — hostile environment, no matching shield`.
-  Docked hulls on an owned world list the MISSING shields as neutral
-  buttons (`Fit heat/cryo/radiation shield`); success notice "Shield
-  mounted — the toll stops here."
-- **Star harvest (implemented, chunk AF)** — docked hulls on an owned
-  workshop world get a neutral `Fit harvest rig` button (Sun icon);
+  The shield of a climate comes from the metamorphic hull, fitted by
+  default, one adaptation active at a time (GEAR_CATALOG). No direct fitting.
+- **Star harvest (implemented, chunk AF)** — the rig is an
+  accessory made, stored and installed like the others;
   idle rigged hulls within 8 pc of a star show a success-green
   `Harvest <star> (+N u/day)` button with the live net-yield preview,
   swapped for a neutral `Stop harvest` while linked. The fuel section
@@ -366,9 +358,9 @@ unknown/lore/others' territory. Climate hues on maps: hot `#E86A4A`, cold
   name input, primary `Lay the keel`; the under-construction queue lists
   `name (category SIZE) — ETA` in warning color.
 - **Ship panel: settlers & colonization (implemented, chunk N)** —
-  "Settlers — n/pax" section with the violet `Colony kit` chip once
-  fitted; docked-owned controls: spinbutton + `Embark`/`Disembark`,
-  `Fit colony kit`, `Assign pilot` (shows the NPC's rarity and risk
+  "Settlers — n/pax" section; the colonizer travels in
+  the hold; docked-owned controls: spinbutton + `Embark`/`Disembark`,
+  `Assign pilot` (shows the NPC's rarity and risk
   reduction %); hovering an eligible wild world surfaces the accent
   `Colonize` button (accent = the historic gesture); while `colonizing`,
   the panel shows the warning-colored "Establishing colony — ETA"
@@ -392,9 +384,8 @@ unknown/lore/others' territory. Climate hues on maps: hot `#E86A4A`, cold
   world; "Transfer fuel" mini-form (target select limited to own hulls
   within 1 pc + units + accent Transfer) on tank-bearing hulls.
 - **Market screen: Census tab (implemented, chunk P)** — Market rail
-  entry now opens a tabbed screen: Census active; Trading/Auctions
-  disabled WITH the reason (title + aria-label, same pattern as the
-  rail). Census = meta line (snapshot timestamp + "4× per game day"),
+  entry now opens a tabbed screen: Census, Recruitment, Trading,
+  Auctions and Claims are open. Census = meta line (snapshot timestamp + "4× per game day"),
   the canon-rule chip ("Global totals only — per-planet breakdowns are
   never published", violet chip), and a semantic <table> (th scope,
   row headers) of the FULL resource catalog grouped by tier — zeros
@@ -431,7 +422,7 @@ unknown/lore/others' territory. Climate hues on maps: hot `#E86A4A`, cold
 - **Empty/loading/error states** — explicitly designed for every screen
   (CLAUDE.md §4); loading = starfield shimmer, empty = lore-flavored line +
   primary action, error = diagnostic without infrastructure detail.
-- **Codex (player manual, first slice implemented — P2.codex)** — a dialog overlay reachable
+- **Codex (player manual)** — a dialog overlay reachable
   from the left rail on every screen (`useDialogFocus`: focus trap, Escape,
   focus return). Two-pane: section nav + scrolling content; opens deep-linked
   to the section matching the current screen. Layered depth: plain-language
@@ -452,7 +443,7 @@ unrelated configuration panels.
 *UFO: Enemy Unknown*: a dense, tactile equipment surface where possessions
 occupy obvious cells, selection is amber and the chosen object's actions sit
 beside it. This is an interaction and atmosphere reference, not a pixel copy:
-ATG keeps its groovy-dark palette, type, sprites and semantic colors.
+ATG keeps its dark palette, type and semantic colors.
 
 **Resource visibility.**
 
@@ -504,9 +495,9 @@ ATG keeps its groovy-dark palette, type, sprites and semantic colors.
 - The hull-bay artwork is an **environment-only plate**: an empty physical
   hangar with a deliberately lit docking cradle. It must contain no
   pre-rendered ship, fake inventory grid, menu, label or decorative UI. The
-  live category/size ship sprite is a separate foreground layer positioned
+  live hull is a separate 3D layer positioned
   over that cradle, so the object on screen is always the ship the player
-  selected. Replacing a ship asset therefore changes the opened hull without
+  selected. Replacing a hull model therefore changes the opened hull without
   regenerating the hangar.
 - Docking rails, clamps, work lights and floor seams may live in the
   environmental plate. Slot banks, cargo cells, selection frames, counts and
@@ -545,7 +536,7 @@ readable, tooltip explains *why*) · destructive (danger ramp + confirmation).
 
 ## 7. Platforms & responsive
 
-**Desktop and tablets only. Mobile is NOT supported** (owner decision).
+**Designed for desktop and tablets** (owner decision).
 Minimum viewport 1280×800; tablets get touch pan/zoom on the canvas scenes;
 no mobile breakpoints exist anywhere. A phone shows the whole
 desktop layout, 1280 px wide, scaled to its screen (O6.46). Landscape is the
@@ -566,20 +557,16 @@ scroll within their own container.
 
 - **Lucide** for all UI icons; single stroke width; no emojis in the
   applicative UI (CLAUDE.md §4).
-- **Resource icons** use the canonical `assets/game/resources/res_{key}.gif`
-  contract. Their DOM wrapper, label and fallback are shared; do not hand-roll
+- **Resource icons** use the rendered specimens
+  `/generated/models/resource-{key}.webp`. Their DOM wrapper, label and fallback are shared; do not hand-roll
   per-screen image styles.
 - **Item icons** use the shared item-stub component until dedicated final
   assets exist. The stub is deterministic per item key and visually anchored
   to its real slot family, so the same fabricated object remains recognizable
   in recipe, queue, warehouse, cargo and hull contexts. Replacing a stub must
   preserve the accessible name and component dimensions.
-- Game sprites per GAMEBOOK §26 pipeline: base + transparent same-size
-  overlay layers composited by the engine — the full sizing/naming/companion-
-  map contract (bump maps, light maps, light propagation, stub swapping,
-  HTML props) lives in **`docs/ASSET_PIPELINE.md`**; the living DOM contract
-  is **`docs/design/props/index.html`** (every element at exact pixel size,
-  stub-swappable).
+- Live geometry follows **`docs/ASSET_PIPELINE.md`** §10. The HTML prop sheet
+  `docs/design/props/index.html` belongs to the 2D set of July.
 
 ## 10. Prototype kit (EXECUTED 2026-07-12 — kept for regeneration)
 
@@ -607,7 +594,7 @@ groovy-dark direction is validated** — deep violet-black space, dark blue
 panels, yellow signature accent, dense-but-readable management UI all land.
 
 **Prototype findings (the 2D medium is superseded by §14):**
-- **Pixel-sprite treatment is THE identity** (02/03/04 shine): iso planet
+- *(Superseded by §14.1.)* **Pixel-sprite treatment was the identity** (02/03/04 shine): iso planet
   chunks floating in violet space, pixel buildings with crystal scatter and
   glowing yellow fuel cells, pixel character portraits. Adopt pixel-sprite
   rendering for *all* game entities — including planets on the galaxy map.
@@ -639,7 +626,7 @@ panels, yellow signature accent, dense-but-readable management UI all land.
    figure — never a money counter.
 2. **No "END TURN"** (02). The game is a real-time tick simulation; the slot
    belongs to mission/alert controls, not turn controls.
-3. **Planets are sprites, not photoreal renders** (01's right panel drifted
+3. *(Superseded by §14 on 2026-12-23.)* **Planets are sprites, not photoreal renders** (01's right panel drifted
    photoreal). Galaxy-map bodies use the pixel-sprite planet set
    (`assets/icons/planets/`-style), consistent with 02.
 4. Minor palette drift toward generic blue in 01 — anchor panels on
@@ -658,10 +645,8 @@ reference was adopted; none changes the interface.
 | APP-DS-003 | 2026-07-12 | §3 system fonts, 15 px body | Orbitron, Inter and JetBrains Mono, 14 px base (§3) | Sci-fi identity and dense management screens |
 | APP-DS-004 | 2026-07-12 | §4.2, §4.3 radii and card shadow | Cards 12 px, hand cards 16 px, glow and hairline (§4) | Grey shadows are invisible on a near-black canvas |
 | APP-DS-005 | 2026-07-12 | §5 sidebar, tabs and page layout | HUD frame, canvas scenes and command deck (§5, §5.1) | The galaxy and the planet are the main surface, not a page |
-| APP-DS-006 | 2026-07-12 | §8 tiers below 768 px | Desktop and tablets only, 1280×800 minimum (§7) | Owner decision: mobile is not supported |
-
-The marketing site (Jekyll) may keep its own lighter styling; this file governs
-the **game** UI.
+| APP-DS-006 | 2026-07-12 | §8 tiers below 768 px | Desktop and tablets, 1280×800 minimum. A phone shows the whole layout scaled (§7) | Owner decisions of 2026-07-12 and 2026-12-25 |
+| APP-DS-007 | 2026-12-23 | §3, §4 plain surfaces | Realistic picture with a tube treatment and a retro bridge (§§14.1–14.4). A direct picture is available | Owner decision |
 
 ## 13. Audio
 

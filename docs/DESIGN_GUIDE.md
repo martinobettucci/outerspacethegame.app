@@ -28,7 +28,7 @@
 |---|---|---|
 | Distance | **parsec (pc)** | 1 coordinate unit = 1 pc; universe is a 2D plane |
 | Time | **tick = 60 s** [TUNE] | all simulation math is per-tick; UI shows human time |
-| Game day | = **1 real day** | travel of "3 days" is 3 real days (canon: temporal combat risk) |
+| Game day | = **1 real day at ×1** | the fixed production speed is still to be decided by the owner (O6.34). Personal and social delays stay in real time |
 | Mass | **ton (T)** | 1 container = 1 T of one fungible, or 1 large item |
 | Fuel | **unit (u), 1 u = 1 T** | propulsion fuel is haulable/tradeable like any fungible |
 | Population | persons | integer |
@@ -263,7 +263,7 @@ multi-starter luck cannot be ground offline; pocket *geometry* stays on
 `(universeSeed, email)`. **(10-6)** `spawnStarterSystem` takes a
 `pg_advisory_xact_lock` so concurrent registrations cannot race the isolation
 or invisibility checks. **Monitor 10-M1:** carry `account_bound_until` across
-extinction/supernova and wire the `is_starter` flag into every future
+extinction/supernova (done, migration 042) and check the `is_starter` flag in every
 ownership-transfer path before planet trade/conquest ship.
 
 ---
@@ -331,7 +331,7 @@ rule is **retired** — the actives count replaces it (≈ 55 % naturally).
 The planet stats page must show the pyramid explicitly.
 
 #### b) Consumption (per 1 000 heads per day)
-- Food/water: actives 1 T each; children and seniors **0.6 ×** [TUNE].
+- Food/water: actives 1 T each; children and seniors **0.6 ×** [TUNE]. This is the human ration, served to every resident until O2.39 applies the table by people of §4.2. Its basis (0.001 T a head) must first be reconciled with the crew ration (0.010 T).
 - **Oxygen** (NEW): consumed **only on hostile climates** (hot / cold /
   poison) at 0.6 T/1 000/day [TUNE], same 0.6× ration for C/S.
   **Temperate = ambient oxygen, zero stock draw** — the life-side climate
@@ -595,7 +595,8 @@ E(u) = max(0.12, exp( −(u−μ)² / (2σ(u)²) ))
   clamp(√(P/2000), 1, 2)` [TUNE]. Assignable workforce is the ACTIVES cohort.
   Industry keeps its historic 50/120/250 optimum at `popScale = 1`; all 29
   building types participate in employment and Ē.
-- Storage-sensitive units (markets, depots): `u = stockHeld / stockCap`.
+- Storage acts through the one-sided brake of §3.3b. Markets and depots use the
+  same staffing curve as every other building.
 - There is **no planet-wide `E_planet` multiplier**. Effective production is
   `E_unit × G`; industry additionally applies the player throttle `runPct`.
   Population scale lives in `jobsOptimal`; crowding lives in the §3.2-v2
@@ -650,9 +651,11 @@ is never politics-gated). [TUNE: exact matrix lives in data.]
 
 - Small planet: no governor → mask = common set, *unless* the personal ship is
   parked there (then = your archetype's mask).
-- Medium: 1 governor. Large: 3 governors or ×0.5 efficiency (canon).
+- Medium: 1 governor. Large: 3 governors or ×0.5 efficiency (canon). The
+  game applies ×0.5 to an ungoverned medium world too [TUNE], pending the
+  owner's confirmation.
 - **Effective mask = intersection of all governors present** (canon).
-- **G multiplier:** fully governed = 1.0; large with 1–2 governors = 0.5
+- **G multiplier:** fully governed = 1.0; below the requirement = 0.5
   (canon); +2% per rarity tier of the lowest-tier governor [TUNE].
 - **Preview (canon):** the governance screen simulates any candidate set and
   renders the resulting allow/deny mask *before* the irreversible install.
@@ -714,7 +717,7 @@ archetype (pilot→Civic, soldier→Militarist, merchant→Mercantile,
 scientist→Scientific, engineer→Industrialist, diplomat→Diplomatic) [TUNE].
 **People (human / Forged / Vess) is orthogonal to role: any people can hold
 any role, any rarity, and govern** (canon, GAMEBOOK §12). People decides
-supplies, with the same needs aboard and on a world. Tonnes per person and per
+supplies, with the same needs aboard and on a world. The game does not hold that equality today: a crew member draws 0.010 T of food and water a day (`ships.ts:412`), a resident 0.001 T (§3.2-v2 b, `formulas.ts:106`), oxygen being equal. The table below is on the crew basis. O2.38 fixes one basis before it writes the shared table. Tonnes per person and per
 game day [TUNE], studied in BALANCE_LOG round 17, to serve with BACKLOG O2.38
 and O2.39 (the game still serves human rations to everyone):
 
@@ -750,7 +753,7 @@ settlers and mints colonizers (§12). Higher spaceport levels stay maskable].
 - `spaceport_S` — depot — 40 ore, 20 steelL — small docks ×2; **never
   seed-masked (owner 2026-07-24); mints colonizer accessories, first per world
   free (§12)**
-- `workshop` — mine_basic — 30 ore, 10 silicon — repairs; crafts harvest &
+- `workshop` — mine_basic — 30 ore, 10 silicon — repairs; from the level given in GEAR_CATALOG, crafts harvest &
   utility accessories (§8.8)
 - `market` — depot — 25 ore, 10 carbon — trading post (§11)
 - `residential` — depot — 20 ore, 20 carbon — births by level (§3.2-v2 c)
@@ -894,7 +897,7 @@ sprite contract in `docs/ASSET_PIPELINE.md`.
   round-5 "upkeep everywhere"; the capacity limit replaces the upkeep
   anti-abuse). Offline-unfed installed units still don't count as garrison.
   **Free ground buffer without warehouse: 2 M + 2 S vehicles + 10 items**
-  [TUNE — owner: "genre 2 2 et 10"; interpretation flagged]. **Automatic arrivals
+  [TUNE, owner figure]. Heavy (L) units have no free place. **Automatic arrivals
   use an active private warehouse first, then the owner's free buffer.**
   A full private reserve blocks the line even when a public display has
   space ([Exchange §2](EXCHANGE.md)). **Allied parking**: per-planet master switch
@@ -994,7 +997,7 @@ Slots: Engine/Armor/Fuel/OBS/Weapon/Accessory/Cargo. Upgrades: 2 levels each
 10 silicon** [TUNE], **120 pc/day** (nothing catches the scout), real fuel:
 **tank 70 u × 0.05 u/pc** (range 1 400 pc ≥ 2× the largest telescope +5 %),
 hover burn **0.06 u/day** (≥3× leaner than the leanest hull; dry tank =
-probe LOST, not stranded), **50 HP** hull, attackable (P5). Born hovering
+probe LOST, not stranded), **50 HP** hull, attackable. Born hovering
 their homeworld with 25 % fuel (§8.1-v3 birth rule, natal star type);
 **star scoop** ≤8 pc refills the tank for −10 HP. **Multi-fuel tank (W1)**:
 separate stocks per chemistry, per-probe consumption order, ordered preburn.
@@ -1005,7 +1008,7 @@ continuous, swept even IN TRANSIT — W4 implemented) and HALF hover burn · **L
 pumps the receiver-engine's fuel at **20 u/game-hour** [TUNE], settled at
 the edge (cancel = pro-rata); probe→probe forbidden; 1 anchored probe per
 receiver (2 with the advanced-refueling accessory, W6); anchored pair =
-valid target, attack 0 (P5 hook). No cargo, no survival clock, no hijack
+valid target, attack 0. No cargo, no survival clock, no hijack
 value. Each active pad permits five starts per rolling game day. Orders
 issued by that world occupy the shared quota even if their probes have
 left the system or been lost. See FLIGHT §§2, 9 and 12.
@@ -1077,7 +1080,7 @@ be defined via accessories).
 
 ### 8.6 Landing
 Personal ship always; Combat-S anywhere; colony-fitted Civil-M/L on wild
-worlds; **forced combat-landing** (Combat-M/L, defenses destroyed — §10.3);
+worlds; **forced combat-landing** (Combat-M, defenses destroyed — §10.3);
 everyone else needs a spaceport dock ≥ hull size. Landing wear: 1% armor per
 landing [TUNE], waived where a Civic/civil-pilot governor sits.
 
@@ -1085,7 +1088,7 @@ landing [TUNE], waived where a Civic/civil-pilot governor sits.
 Workshop repairs 5% HP/h × level mult (×1/×2/×4) [TUNE]; requires the hull
 DOCKED on the planet; costs steel proportional to HP restored, payable in
 **light OR heavy steel** (owner decision 2026-07-22): light first at
-0.1 T/HP, heavy covers any shortfall at 0.05 T/HP [TUNE-proposed]; policy:
+0.1 T/HP, heavy covers any shortfall at 0.05 T/HP [TUNE, owner 2026-07-25]; policy:
 whom to serve (canon). The Crusader never docks — its repair path is the
 **fab_bay** active accessory (GEAR_CATALOG, W9e).
 
@@ -1127,7 +1130,7 @@ whom to serve (canon). The Crusader never docks — its repair path is the
   (the world's own climate already rules them [interp]). CROSSING a field in transit costs 5 % max-HP/day for the time spent inside, floored at 1 HP (a toll, never a kill). It is settled at each debris impact, at a turn and on arrival. The
   field disc is PUBLIC — visualized on star click (like the flare, a
   radius, never the stock).
-- Scanner, terraform core (§6): same slot family.
+- The terraform core is retired: a colony starts from a colonizer (§12).
 - **Item pipeline (W6, 2026-07-21 — v1 implemented)**: accessories and
   upgrades are fabricated as NON-FUNGIBLE items (host building active:
   workshop for accessories, shipyard for engine/armor/fuel/obs, foundry
@@ -1138,8 +1141,8 @@ whom to serve (canon). The Crusader never docks — its repair path is the
   refueling system** (2 anchored tanker probes, W3). Upgrades are items:
   a higher level installs DIRECTLY and replaces (the old one is not
   returned [TUNE-v1]); wired effects: engine speed ×1.15/×1.30, armor HP
-  ×1.3/×1.6, tank ×1.5/×2.0; obs/weapon fabricable but DORMANT until
-  combat (P5). Cargo grades and local orders: GEAR_CATALOG §4.1 (O2.28).
+  ×1.3/×1.6, tank ×1.5/×2.0; obs/weapon upgrades act in
+  combat (COMBAT §2). Cargo grades and local orders: GEAR_CATALOG §4.1 (O2.28).
 
 ---
 
@@ -1156,7 +1159,7 @@ loitering. Course changes any time (new segment from interpolated position).
 - **Attack radius:** attack-postured ship projects `r_engage = 3 pc × OBS
   range mult` [TUNE]. Tick worker solves segment-circle intersection per
   spatial bucket (grid hash 64 pc [TUNE]); crossing schedules a combat event.
-- **Disengage rules [TUNE, v0.3]:** engagements have an **initiator** — the
+- **Disengage rules [TUNE, v0.3; COMBAT §3 prevails]:** engagements have an **initiator** — the
   first ship to schedule a hostile event in the group; ships responding under
   defensive policies are non-initiators.
   - Only the **non-initiator** may disengage; the initiator is locked in for
@@ -1220,11 +1223,12 @@ gate's planet stock. Factions tolling chokepoints is intended politics.
   at the planet.** Turrets & cannons fire on hovering ships at full ATK;
   tank_antiair & tank_combined fire on atmospheric ships (AA ×1.5);
   tank_ground fires on landed/force-landing only. Ground units are **placed
-  on the planet view like buildings** (sprites 512×256, animated GIF) but
+  on the planet view like buildings** (3D models) but
   occupy **no tile** — placement is visual, the slot cap is the limit.
 
 ### 10.2 Resolution (at arrival — canon)
-Simultaneous rounds, 1 round = 1 tick:
+Simultaneous rounds, 60 game seconds each. One eligible vessel fires per side
+(COMBAT §12, owner 2026-12-24):
 ```
 dmg_to_B = max(0, ATK_A × (1 − mit_B)); armor_B −= dmg_to_B  (and vice versa)
 ```
@@ -1244,7 +1248,7 @@ buildings (HP §6) only (canon).
 - **Hijack (ship):** Combat ship within 0.5 pc of a defenseless ship for
   **2 h** claims it + cargo (canon). Crewed, fueled ships are immune.
 - **Conquest (planet):** destroy turrets/garrison + orbital defenders →
-  **forced combat-landing** (Combat-M/L; no dock needed once defenses are
+  **forced combat-landing** (Combat-M; no dock needed once defenses are
   dead) → hold 24 h [TUNE] → ownership transfers: buildings & population
   stay, **planet-bound governors transfer with the world** (§4.1), ship/
   building-bound NPCs die with their hosts (canon), stock plunder **25%** —
@@ -1359,7 +1363,9 @@ computations (plunder, bonds) but are never enumerated to other players.
    **No workshop L2, no terraform core, no fitting fee** — the chain is politics-
    and DNA-free by construction.
 2. Load the **colonizer accessory** + an explicit **C/A/S manifest totalling
-   ≥ 200 settlers** [TUNE] + seed stock (≥ 30 T food, 30 T water). Counts are
+   ≥ 200 settlers** [TUNE] + seed stock (≥ 30 T food, 30 T water). The seed
+   stock is taken from the departure world and lost with the ship. Nothing is
+   created on arrival (decided 2026-12-25, BACKLOG O2.37, not served yet). Counts are
    bounded by the origin cohorts, but there is no moral/workforce guard;
    departing actives reduce assigned jobs pro rata.
 3. Fly to an **uninhabited planet**; land (colony ships land wild — canon);
@@ -1382,14 +1388,16 @@ listings disclose the governance mask (§11.3).
 
 - Prereq: `artificial_planet_yard` (T5) + Industrialist governance.
 - Cost: **15 000 steelH + 8 000 cells + 2 000 crystals + 10 derived cores**;
-  build 60 days [TUNE]. Built at any owned coordinate.
+  build 60 days [TUNE]. The derived cores are stored colony modules. The hull is
+  placed at any free position, 1 pc from any other body. The present release
+  limits it to the parent world's own observation disc (ARTIFICIAL_WORLDS §2,
+  BACKLOG O5.21).
 - Result: planet-entity, size M, quality C fixed, **no deposits, no climate
   crystals** (canon), popCap ×0.8 of natural M, tiles 8–12, **integral
   Stargate** (endpoint; moves with it) [TUNE].
 - **Mobility:** 0.5 pc/day, burns 200 cells/day under way [TUNE]. Docked/
   garrisoned assets move with it.
-- Attackable/conquerable like a planet [TUNE — guide's stance on the GAMEBOOK
-  §27 open: yes; it is a planet].
+- Attackable and conquerable like a planet (GAME_BOOK §27, settled).
 
 ---
 
@@ -1440,7 +1448,8 @@ Per canon §5/§23. Concrete:
 - No other real-money surface. Ever. (Canon.)
 - **Supply monitor:** each purchased planet injects deposits; if sales volume
   pushes the cells-inflation target (§19), the generator's regional deposit
-  budget throttles new-planet richness [MONITOR — see BALANCE_LOG].
+  budget would throttle new-planet richness. Only the monitor exists: neither the
+  trigger nor the reduction is defined, and nothing reduces a purchase today.
 
 ---
 
@@ -1507,8 +1516,9 @@ left.
 
 - Time-to-first-contact (median active): **< 3 days**; first physical trade:
   **< 8 days** [TARGET — v0.3: honest vs the 150–240 pc shell geometry]
-- Second planet without paying (colonize or trade): **30–45 days** [TARGET —
-  aligned with the colony chain]
+- Second planet without paying (colonize or trade): **30–45 days** [TARGET,
+  missed: 51.97 to 61.87 days measured, BALANCE_LOG rounds 30 and 31,
+  BACKLOG O6.49]
 - Small-planet build-out ~2 weeks; large ~2 months [TARGET]
 - Cells inflation within ±20% of population growth [TARGET]
 - Piracy-vs-hauling ROI at chokepoints: **2–3×** (profession, not dominant

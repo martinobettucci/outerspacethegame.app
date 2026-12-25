@@ -9,7 +9,7 @@
 > This document is the single spec for that layer. It resolves
 > the historical finding IR-008 (JOURNAL.md) (theme-audio build scripts had no product
 > spec) by defining the contract, the generation source, the mix policy, and
-> the acceptance criteria. Backlog unit: `docs/BACKLOG.md` §A (Audio system).
+> the acceptance criteria. Backlog units: P0.3-audio, O1.37 and O1.45.
 
 ## Current playback and archived material
 
@@ -58,10 +58,8 @@ building** (not family beds); selection is **one stinger per unit type**.
 completeness rule).** All 15 are generated and mapped in `@atg/shared`. The
 **9 ship hulls** are wired now (GalaxyMap fires the stinger on ship selection).
 The **6 ground units** (turret_light/heavy, cannon, tank_ground/antiair/
-combined) exist in the client only as tech-tree cards — there is **no
-battlefield unit-selection surface yet**. Their stingers are shipped and
-mapped, and will fire the moment a ground-unit selection UI lands (one line:
-`audio.playSelection(unitKey)`); no clip is missing, only its future trigger.
+combined) have been placed on the ground since O1 and fire
+their stinger from the garrison (BACKLOG P0.3-audio).
 
 **Screen → BGM context** mapping (owner's three contexts are the only distinct
 beds; `comms` and `market` are UI sub-screens that **reuse the `galaxy` bed** —
@@ -169,25 +167,7 @@ Web Audio graph: `source → voiceGain → busGain → masterGain → destinatio
 
 ## 6. Definition of Done (this unit)
 
-- [ ] `@atg/shared/audio.ts` manifest complete: 3 BGM, 29 ambience, 15
-      selection; default buses; completeness arrays. Unit test proves total
-      coverage of `BuildingKey` + units + hulls.
-- [ ] `genAudio.mjs` generates all 47 clips via fal; ffprobe confirms codec,
-      channels, and target durations; loops verified seamless.
-- [ ] `AudioManager` (Web Audio) implements buses, autoplay-gesture gate,
-      cross-fade, ambience summing, one-shot selection; unit-tested with a
-      mocked Web Audio context.
-- [ ] Wiring: BGM follows the active view; PlanetView drives ambience from the
-      buildings on the ground; unit/ship/hull selection fires the stinger.
-- [ ] `AudioControls` UI: mute + per-bus sliders, keyboard-accessible,
-      persisted to `localStorage`.
-- [ ] Tests: shared completeness (unit), AudioManager (unit), E2E for controls
-      + mute + a deterministic `window.__atgAudio` event proving ambience/
-      selection fired.
-- [ ] Codex: an "Audio" section explaining the on-screen controls (spoiler-free,
-      live numbers from shared).
-- [ ] Docs kept in sync: this file, DESIGN_SYSTEM_APP §Audio, DAT, ASSET_PIPELINE
-      §Audio, CHANGELOG, JOURNAL; IR-008 marked resolved.
+Accepted. The status is carried by BACKLOG P0.3-audio, O1.37 and O1.45.
 
 ## 7. Non-goals (first slice)
 
@@ -593,8 +573,7 @@ efficiency and 0.972 playback rate. Keep access to the mix and full
 instrumentation independent of a device being present.
 
 This delivery includes individual mechanical replies and visible status
-text. Spoken transmissions remain pending. A provider catalogue preview
-failed during casting. No speech recording or substitute was shipped.
+text. Spoken replies and station idents were delivered afterwards, see §11.
 
 ## 11. Spoken replies, station idents and Exchange sounds
 

@@ -26,8 +26,16 @@ first (#P2Enjoy — not a "gamified Ponzi").
 | `docs/JOURNAL.md` | Chronological decision log |
 | `docs/BACKLOG.md` | Full project backlog with verification statuses |
 | `docs/DAT.md` | Technical architecture dossier (target architecture) |
-| `docs/DESIGN_SYSTEM_APP.md` | UI design system (dark "groovy" direction, P2Enjoy palette) |
+| `docs/DESIGN_SYSTEM_APP.md` | UI design system (retro ship bridge and tube picture, dark P2Enjoy palette) |
 | `docs/DESIGN_SYSTEM.md` | Global P2Enjoy UI reference (imported, never edited for the game) |
+| `docs/DESIGN_STATE.md` | **State of the design** — the decision in force on each subject, its chapter and what the game serves |
+| `docs/OWNER_DIRECTIVES.md` | Owner requests, rules and accepted proposals, by date |
+| `docs/MASTER_PLAN.md`, `docs/OVERHAUL.md` | Execution index of July, overhaul of December |
+| `docs/FLIGHT.md`, `docs/FLEET_INSTRUCTIONS.md`, `docs/VEHICLE_FREIGHT.md`, `docs/GEAR_CATALOG.md`, `docs/COMBAT.md` | Contracts of flight, fleets, freight, gear and combat |
+| `docs/EXCHANGE.md`, `docs/BOURSE.md`, `docs/DIPLOMACY.md`, `docs/OPTIONAL_SERVICES.md` | Contracts of trade, the Galactic Exchange, diplomacy, charters and deeds |
+| `docs/CIVIL_ENGINEERING.md`, `docs/ARTIFICIAL_WORLDS.md`, `docs/POP_V2_PLAN.md` | Contracts of civil works, artificial worlds and population |
+| `docs/ART_DIRECTION.md`, `docs/ASSET_PIPELINE.md`, `docs/ANIMATION.md`, `docs/BROADCAST.md`, `docs/AUDIO_PLAN.md`, `docs/MANUAL_PLAN.md`, `docs/FIRST_HOUR.md` | Picture, motion, news, sound, Player Codex and first watch |
+| `docs/OBSERVATORY.md`, `docs/PROD_MIGRATIONS.md`, `docs/SCHEMA.md` | Measures, deployment contract, database |
 | `CLAUDE.md` | Global engineering method (in French, imported as is) |
 | `CLAUDE_PROJECT.md` | Rules specific to this repository |
 | `AGENTS.md` | Entry point for Codex, same method |
@@ -114,7 +122,8 @@ demonstration accounts have public passwords.
 The launcher uses a separate database for each clock speed. For example,
 `TIME_SCALE=1 ./runDev` and `TIME_SCALE=3600 ./runDev` from the repository
 root resume `atg_dev_clock_1` and `atg_dev_clock_3600` respectively.
-The ribbon shows the server multiplier. Click it for real-time equivalents.
+The ribbon shows game time. Click it for real-time equivalents. The factor is
+printed only in the development terminal.
 At ×3600 an hour takes a second and a day takes 24 seconds. Supplies,
 industry, journeys and the daily population simulation continue between
 logins. Session expiry, account age and limits on messages use wall time.
@@ -457,10 +466,9 @@ quota is 20/day per player. Use a fresh local test database for repeat runs.
 per-climate soil textures through OpenAI Images (`gpt-image-2`, falls
 back to `gpt-image-1`). Requires `OPENAI_KEY` in the root `.env` (never
 committed) and `ffmpeg` (webp 768² conversion). Outputs:
-`game/packages/client/public/generated/soil-<climate>.webp` (served
-asset) and `docs/design/prototypes/soil-<climate>.png` (full-size
-archive). Missing textures are harmless — the planet view falls back to
-the procedural slab.
+`game/packages/client/public/generated/soil-<climate>.webp` (archive of
+July, the 3D ground uses `ground-<climate>.webp`) and
+`docs/design/prototypes/soil-<climate>.png` (full-size archive).
 
 `node game/scripts/genUiTextures.mjs` regenerates the four UI chrome
 backgrounds (`ui-panel`, `ui-card`, `ui-shell`, `ui-veil`) with the same
@@ -484,7 +492,7 @@ dev placeholders — staging/production get their own dedicated values.
 | `LUCK_PEPPER` | Secret pepper for pocket-luck `HMAC(LUCK_PEPPER, email)` (≥ 16 chars, §2.2b) | Yes outside dev | Anti-abuse; rotatable without regenerating pockets |
 | `TICK_MS` | Tick-worker cadence in ms (how often due events settle; canon DG §0) | No | `60000`; **`pnpm runDev` lowers to `1000`**; E2E may lower it |
 | `CENSUS_PER_DAY` | Supply-census snapshots per game-day (GB §13) | No | `4` `[TUNE]` |
-| `TIME_SCALE` | Game-clock accelerator (game-seconds per real second) — scales the **whole** simulation: action timers, continuous economy AND daily population sim (social/session timers excluded) | No | `1`; **`pnpm runDev` uses `3600`** (1 real s = 1 game-hour); **always `1` in production** |
+| `TIME_SCALE` | Game-clock accelerator (game-seconds per real second) — scales the **whole** simulation: action timers, continuous economy AND daily population sim (social/session timers excluded) | No | `1`; **`pnpm runDev` uses `3600`** (1 real s = 1 game-hour); production value to be decided by the owner (O6.34) |
 | `ATG_TEST_ENDPOINTS` | Enables E2E-only test instrumentation (`/test/grant`) | Never in production | Set to `1` by the Playwright config only |
 
 ### Tooling / asset generation (root `.env`, preproduction only)
@@ -519,6 +527,8 @@ phases are implemented.
 │   ├── INCONSISTENCY_REPORT.md # tracked spec/code contradictions
 │   ├── DAT.md           # architecture dossier
 │   ├── BACKLOG.md       # full backlog
+│   ├── DESIGN_STATE.md      # decision in force on each subject
+│   ├── OWNER_DIRECTIVES.md  # owner requests and rules, by date
 │   ├── DESIGN_SYSTEM.md     # global P2Enjoy UI reference
 │   ├── DESIGN_SYSTEM_APP.md # game UI design system
 │   ├── AUTOMATION.md, CloudWorker.md  # guards, scheduled worker cycle

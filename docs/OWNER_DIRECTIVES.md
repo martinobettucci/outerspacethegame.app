@@ -4,13 +4,212 @@ Requests, rules, feedback and accepted proposals of the project owner, newest
 last. Written before any action (CLAUDE_PROJECT.md, « Persister d’abord, agir
 ensuite »). Each entry says what was asked, where it is specified and whether it
 is in the game. Between two entries on one subject, the most recent one wins.
-BACKLOG O6.47 fills in the entries before 2026-12-25 11:04.
+
+## 2026-07-11
+
+Recorded in the journal, "Settled" and brainstorm entries of the day. The
+journal does not say who worded each point. They are kept as decisions taken
+with the owner.
+
+- **Authority.** The game never runs on a chain. One database is the only source of truth and the server decides. Specified: GAME_BOOK §1, DAT §1. In the game.
+- **Chain as an optional export.** An asset is frozen in the game when it is exported and credited back when it returns. Specified: GAME_BOOK §16. A local registry stands in, no real chain is connected.
+- **One persistent universe.** No rooms, no shards, no reset. Older visions (several universes, two tokens, entry by crypto) are dropped. Specified: GAME_BOOK §2. In the game.
+- **Isolation by distance.** New players start in an empty pocket and meet others as their view and routes grow. No special starter zone. Specified: GAME_BOOK §19, DESIGN_GUIDE §2.2. In the game.
+- **No currency, ever.** Prices are in goods and the seller chooses which. Specified: GAME_BOOK §13. In the game.
+- **Planets are the only thing sold for real money.** 2.99 € for one, 9.99 € for five. The first planet is always kept. Specified: DESIGN_GUIDE §16, OPTIONAL_SERVICES §5. Simulated in development, no real payment.
+- **Personal ship.** It carries the player's identity, can stand in for a governor and shows a government before it is chosen. It cannot be destroyed. Specified: GAME_BOOK §21. In the game.
+- **Climate and fuel.** The climate decides which advanced resources exist. Basic materials can always be mined. Fuel comes from stars, never from a climate. Specified: GAME_BOOK §§3, 8, 22. In the game.
+- **Remote management.** Every owned world is managed from anywhere. The personal ship helps when parked and is never required. Specified: GAME_BOOK §13. In the game.
+- **Characters.** Human, robot or humanoid alien. He, she or androgynous. Specified: GAME_BOOK §12, GAME_BIBLE §3. Peoples in the game, gender not: BACKLOG O1.68.
+- **Two careers for a pilot.** A pilot serves aboard or governs. Aboard, a civil pilot lowers the accidents of settlers. As a governor, landing and leaving are safer for everyone. Specified: GAME_BOOK §12. In the game.
+- **Settlers are real people.** A colony needs residents moved from an owned world by a Civil transport, at a risk that a pilot lowers. Specified: GAME_BOOK §19, DESIGN_GUIDE §12. In the game.
+- **Stars, black holes and junk.** Stars hold finite fuel and explode at the end, without a known stock. A black hole takes junk without consequence. Junk in open space damages hulls and can be recovered. Specified: GAME_BOOK §22. In the game, with a flare before the end added by an agent.
+- **Gates.** A gate is a paid shortcut, free flight always stays possible. Its price is shared when two owners hold the ends. Whoever cannot pay the toll does not pass. When the destination dies, the exit stays at a fixed point in the void. Specified: GAME_BOOK §6. In the game, proof: BACKLOG O2.24.
+- **Two ways to be lost.** Without fuel a ship is stranded and still owned. Without provisions its crew dies and anyone can salvage it. Specified: GAME_BOOK §§6, 7. In the game.
+- **Hovering.** Over an owned world a ship lives on its stock, elsewhere on its own. It can trade by itself to refill. Specified: GAME_BOOK §7. In the game.
+- **Governors.** None, one or three by size of world. Permanent, shown in a preview before the choice. Together they may only do what all of them allow. Specified: GAME_BOOK §11. In the game.
+- **Telescopes.** They give the scope, the reading of an incoming ship and part of the defence. Contact needs an answer from the other side. Specified: GAME_BOOK §§4, 5. In the game.
+- **Efficiency.** A curve per activity and per resource, never at its best when overcrowded, always shown with the present position. Specified: GAME_BOOK §10. In the game.
+- **Instructions.** Everything can be ordered by hand. Automation is optional and defensive conditions add up. Specified: GAME_BOOK §15. In the game.
+- **Automatic interception.** A course that crosses the radius of an attack ship starts a battle. Combat is computed, without chance. Specified: GAME_BOOK §20. In the game.
+- **Technology.** Each world draws a partial tree. Knowledge is permanent, production needs the live industry. Every building takes one plot. The means to look and leave are never masked, and every first world can pay for them. Specified: GAME_BOOK §§18, 19. In the game.
+- **Deposits and derived goods.** Deposits are finite. Basic goods and refined goods are fungible, derived items are counted one by one. Specified: GAME_BOOK §§8, 24. In the game.
+- **Exchange without money.** Pools for fungible goods, fixed price or sealed auction for the rest. Specified: GAME_BOOK §13. In the game.
+- **Recruitment.** Characters come from pods, which contain characters only. They share the fate of their host. Specified: GAME_BOOK §12. In the game. Governors now pass to the winner of a conquest, a change by an agent.
+- **Nine hulls.** Combat, cargo and civil in three sizes. Harvest is an accessory, not a kind of ship. Only combat hulls are armed. Specified: GAME_BOOK §14. In the game.
+- **Artificial worlds.** Built anywhere in space at a very high cost, without deposits, moving slowly with their own gate. Specified: GAME_BOOK §25. In the game near the parent world only: BACKLOG O5.21.
+
+## 2026-07-12
+
+- **Dark interface.** The project palette, darkened, with prototypes before the final design. Specified: DESIGN_SYSTEM_APP §1. The dark base stays. The look changed on 2026-12-23.
+- **Format of the pictures.** Fixed sizes for planets, buildings, ships, portraits, cards and icons. Transparent layers for equipment, levels, climates and weather. Relief and light maps on every picture. Animated images except the cards, ground units drawn like buildings. Specified: ASSET_PIPELINE §§1–5. Replaced by live 3D on 2026-12-23.
+- **Desktop and tablets.** Specified: DESIGN_SYSTEM_APP §7. In the game. Since 2026-12-25 a phone shows the whole bridge, scaled.
+- **Any people, any role.** A governor can be of any people. Specified: GAME_BOOK §12. In the game.
+- **Completeness.** A set that can be listed is delivered whole, or what is missing is named. An untested value stays `[TUNE]`. Specified: CLAUDE_PROJECT.md. In force.
+- **Building is not installing.** Units, upgrades and accessories are made where government and knowledge allow, then carried, sold and installed anywhere. A world without arms industry imports its defence. Specified: GAME_BOOK §9. In the game.
+- **Warehouse.** Separate room for small, medium and large vehicles and for items. What is stored consumes nothing. Upkeep starts at installation. A factory waits when nothing has room. Without a warehouse there is a small free floor, with no large place, so heavy production needs a warehouse from the first unit. Specified: GAME_BOOK §9, DESIGN_GUIDE §6. In the game. The exact free floor (2 medium, 2 small, 10 items) is a reading of a short owner figure.
+- **Allies in a warehouse.** Parking for allies is chosen per planet and per warehouse. Only the owner of a unit takes it out. An ally may reinforce a world and alone commands that unit. Specified: DIPLOMACY §4. Partly in the game: BACKLOG O3.5.
+- **Warehouses are the loot of a conquest.** Their equipment passes to the winner, ready to use. A siege also locks them. Specified: GAME_BOOK §9, COMBAT §5. In the game, played proof: BACKLOG O4.20.
+- **Limit on ready goods.** A depot caps what is ready to serve, with floors set by simulation. Specified: DESIGN_GUIDE §3.3b. In the game.
+- **Docks.** A port limits landed visitors. Berths can be reserved. Taking a hull out takes time and a free berth. Ground units deploy directly. Specified: GAME_BOOK §9, DIPLOMACY §4. In the game.
+- **Leaving a ship.** The warehouse is the only place where a hull can be frozen for export and where its crew can step off. A governor stays for ever. Specified: GAME_BOOK §§12, 16. In the game.
+- **Market channels.** A market of level 1, 2 or 3 runs one, two or three automatic channels, each a pair or a listing. Specified: DESIGN_GUIDE §11, EXCHANGE §3. In the game.
+- **Manual offers.** The limit concerns automation only. An offer at any price can always be made on the visible stock of a public warehouse and is answered by its owner. The stock is visible to a buyer landed there. A private warehouse is hidden. Specified: EXCHANGE §2. In the game.
+- **Merchant world.** It trades water, food, oxygen and fuel without a market, above a reserve set by its owner. Specified: DESIGN_GUIDE §11.2. In the game.
+- **Six privileges of government.** War production, innate trade, faster industry, deeper scans, safer life, neutral ground. Several governors of one type add up. Specified: GAME_BOOK §11, DESIGN_GUIDE §4.1. In the game.
+- **Sanctuary.** A status to earn, with Diplomat governors only and a diplomatic district of level 3. Nothing hostile starts there and the world can only be traded. Specified: GAME_BOOK §11. In the game, played proof: BACKLOG O3.6.
+- **Two characters differ.** Same type and rarity, different statistics, drawn at opening. Specified: DESIGN_GUIDE §11.4. Drawn and shown, but only the pilot's has an effect: BACKLOG O2.40.
+- **Backlog against the rules.** Every rule of the GAME_BOOK has a unit and every unit is checked against the chapters it cites. Specified: BACKLOG, introduction. In force.
+- **Start of the build.** Build the full game, with pictures and video of the progress.
+
+## 2026-07-13 to 2026-07-18
+
+- **Continue without stopping.** Implement as much as possible, then an autonomous loop with a file of suggestions. Specified: SUGGESTIONS. The loop is no longer active.
+- **Ground of a planet.** Plots stay discreet until pointed at. The ground follows the climate. Specified: DESIGN_SYSTEM_APP §14. In the game.
+
+## 2026-07-19
+
+- **Textures.** Ground and interface panels receive generated textures. The interface keeps its game art. In the game, the grounds replaced by 3D terrain in December.
+- **Starter knowledge.** Telescope, probe pad, depot and mine are known from the start. Placing them is still paid. The colony programme is still bought. Specified: GAME_BOOK §19, DESIGN_GUIDE §2.2. In the game.
+- **Starter grant.** Raised to 280 T of seven goods, `[TUNE]`. Specified: DESIGN_GUIDE §2.2. In the game.
+- **First steps.** A notice for a new world, a description of the colony programme and the effect of every card. In the game. See FIRST_HOUR.
+- **Hand of cards.** Only useful cards, folded, raised under the pointer. The rest stays in the technology tree. Specified: DESIGN_SYSTEM_APP §5. In the game.
+- **Telescope on a plot.** It becomes a building. Specified: DESIGN_GUIDE §5.1. In the game.
+- **Net production.** Planet statistics show gains and losses per resource and per day. In the game.
+- **Recruitment refusal explained.** The screen says why a young account cannot recruit. In the game.
+- **Population, second model.** Each point below is specified in DESIGN_GUIDE §3.2-v2 and in the game.
+  - The starter population is smaller, so labour asks for choices.
+  - Growth follows efficiency and local supplies. Imports do not feed births.
+  - The efficiency curve of each building is kept. Its optimum grows with the population, so a neglected world erodes.
+  - Every building employs. A level gives more jobs and better work.
+  - Unemployment is tolerated up to 7 % for a time, then deaths touch everyone.
+  - A new world starts on a survival clock, softened by its grace period.
+  - Without water a world dies in 3 days, without food in 10, without oxygen at once on a hostile climate.
+  - Three ages, smaller rations for the young and the old, only adults work.
+  - Housing allows births. The alternative is to bring people by transport. No market of people.
+  - A clinic lowers illness. Overcrowding makes people ill.
+  - Settlers are chosen by age without a moral guard. Good telescopes see the deaths.
+  - After extinction the owner loses the world, the buildings stay and the governors are dead.
+  - Four balance anchors are accepted: when jobs fill, when neglect becomes fatal, how fast famine kills and the stable age pyramid.
+
+## 2026-07-20
+
+- **Medicine.** Weighted by age, never required to survive. It lowers illness while it covers the need. Specified: DESIGN_GUIDE §3.2-v2. In the game.
+- **One telescope per world.** Its range grows with its level. Specified: DESIGN_GUIDE §5.1. In the game.
+- **Buildings that stack.** Mines, extractors, farms, waterworks, smelters, refineries, cell plants, depots, warehouses, ports, markets, yards, military districts, foundries and probe pads can be repeated. The fourteen others are single. Specified: DESIGN_GUIDE §5.1. In the game.
+- **Probes.** A probe is built, hovers at home and leaves on order. No limit on how many exist. At least three times faster than the fastest light hull. It burns fuel in flight and in hover, is lost when dry, can refuel at a star at the cost of its hull and can be destroyed. A full probe covers the return trip of the best telescope. Two levels, the second with a telescope aboard. Specified: DESIGN_GUIDE §8.1, FLIGHT §2. In the game, with a limit of five starts per pad and per day, planned since 2026-07-12 and strict since 2026-12-23.
+- **Chart helpers.** A range halo with a sweep on a world that has a telescope. Two circles around a selected ship, red for the limit and green for the round trip. Specified: DESIGN_SYSTEM_APP §14.9. In the game.
+- **Resource pictures.** In the statistics and, smaller, in the stock panel. In the game, as 3D specimens.
+- **Codex by building.** Each type is explained as soon as it is available on the open world. Specified: MANUAL_PLAN §6. In the game.
+- **Lucky starts.** One star always, rarely a second or third starter with the full grant, rarely more wild neighbours. Specified: DESIGN_GUIDE §2.2b. In the game.
+- **Hidden frontier.** Each new player also creates a few distant rich worlds, out of everyone's sight, sometimes with ruins and their own star. If they cannot be hidden they are not created. Specified: DESIGN_GUIDE §2.2b. In the game.
+- **Fuel at birth.** Every craft is born with a quarter tank. The rest comes from the world it is at. Specified: DESIGN_GUIDE §8.1. In the game.
+
+## 2026-07-21
+
+- **Frontier richness.** Measured from the centre of the inhabited worlds, with a floor. The chance of an own star follows it. Ruins exclude the highest buildings and give no refund. Specified: DESIGN_GUIDE §2.2b. In the game.
+- **Probe of level 3.** It anchors to a stopped hull in open space and refuels it slowly, in an amount chosen by the player. Never another probe. Both are exposed meanwhile. All probes carry several fuels in a chosen order. Two probes at once need the advanced refuelling system. Specified: DESIGN_GUIDE §8.1. In the game.
+- **Engines.** One type per hull, fixed at build. A yard changes type after a retooling. Specified: DESIGN_GUIDE §8.3. In the game.
+- **Accessories.** Discovered in their own technology tree, made, stored as items, then installed on a laid-up hull for goods and time. Specified: GEAR_CATALOG §4. Made and installed in the game. The discovery is not: BACKLOG O2.41.
+- **No random slots.** Proposed, then withdrawn the same day. A hull keeps its own slots. Specified: DESIGN_GUIDE §8.1. In the game.
+- **Upgrades are items.** A level 3 engine in stock installs directly, made here or bought elsewhere. Specified: DESIGN_GUIDE §8.8. In the game.
+- **Climate shield.** Every hull adapts on site, for time only. A star spreads its climate around it, over half its supernova radius, shown when it is selected. Crossing it without the right shield wears the hull. Specified: DESIGN_GUIDE §8.8, FLIGHT §21. In the game, through the metamorphic hull.
+- **Partial machining.** With any factory of level 3, a work dearer than the stock starts anyway and is paid in twenty steps, buildings included. It waits when a good runs short. Specified: DESIGN_GUIDE §6, MASTER_PLAN W7. In the game.
+- **Crusader.** The flagship never lands. It works as a small planet: population of 2,000 at most, 800 T of stock brought by cargo, fixed infrastructure, complete technology, oxygen from its stock, no market. It is born in hover with a quarter of the people of its world. Specified: GAME_BOOK §14, FLIGHT §14. In the game.
+- **What a Crusader makes.** Everything, aboard. Specified: GAME_BOOK §14. In the game it makes neither a Crusader, a colonizer, a probe, a printed plan nor a ground vehicle: BACKLOG O2.46.
+- **Ships around a Crusader.** They draw on its stock and burn less. When it moves, everything hovering with it moves too. Specified: GAME_BOOK §14. In the game only the escorts ordered follow: BACKLOG O2.43.
+- **Size of docks.** Level 1 takes small hulls, level 2 adds medium, level 3 adds large. Specified: DESIGN_GUIDE §5.1. In the game.
+- **The whole programme is accepted.** Probes, accessories, partial machining and Crusader, listed in MASTER_PLAN.
+
+## 2026-07-22
+
+- **Working equipment takes a slot.** Harvest rig, junk collector and claim rig are accessories like the others, and every accessory occupies a slot shared with the upgrades of its family. Specified: GEAR_CATALOG §1. In the game.
+- **Metamorphic hull.** Fitted free on every new hull. Removable. Without it, no climate shield. Specified: GEAR_CATALOG. In the game.
+- **Remove or take apart.** Every accessory can be taken off and kept, or destroyed for a partial refund. Specified: GEAR_CATALOG. In the game.
+- **What makes a good accessory.** It goes around a constraint with a small advantage. Making it needs its host building, whose level gives the better version. A bought accessory mounts anywhere, on any hull. Specified: GEAR_CATALOG. In the game.
+- **Three classes.** Passive, continuous (works anywhere, by steps of 5 %, burns fuel) and batch (ship stopped, fixed time, no fuel, better yield). Many come in pairs. Specified: GEAR_CATALOG §§1–3. In the game.
+- **The catalogue is accepted.** Nineteen passive, the continuous and the batch accessories, including electrolyser, vivarium, cell cracker, cryogenic sleep with automatic flight, jump primer, hull patch and kedge winch. Specified: GEAR_CATALOG §§1–3, balanced in BALANCE_LOG round 11. In the game. Four others are set aside: BACKLOG O2.45.
+- **Final table.** A table of the gear is promised to the owner after the balance round. Not found: BACKLOG O2.44.
+- **Deep scan.** Twelve hours give a picture of one body that ages and never reaches the fourth step. Specified: GEAR_CATALOG §3. In the game the picture does not age: BACKLOG O2.42.
+- **Repairs.** A docked hull is repaired with light or heavy steel. The Crusader repairs itself with its own accessory. Specified: DESIGN_GUIDE §8.7. In the game.
+
+## 2026-07-23 to 2026-07-25
+
+- **Manage by objects.** Every resource and item has a picture and a quantity. Warehouses and hulls open and show what they hold. Actions appear on selection. Specified: DESIGN_SYSTEM_APP §5.1. In the game.
+- **First sound catalogue.** One loop per building, one reply per unit, three music contexts at background level. Specified: AUDIO_PLAN. In the game, extended in December.
+- **Colony reform.** Every world can place a port of level 1. The port makes the colonizer. The first is free once per world, with the port active and the programme known. The next ones cost basic goods only. The world keeps the memory of the gift through a conquest. Specified: GAME_BOOK §19.3, DESIGN_GUIDE §12. In the game.
+- **The Codex explains every fundamental behaviour.** Specified: MANUAL_PLAN §1. In the game, completed by BACKLOG O1.53.
+- **One clock.** One scale speeds up the whole simulation. In development, one game hour per second. Specified: DESIGN_GUIDE §1. In the game. The value 1 planned for production in July is open again since 2026-12-24.
+- **Heavy steel for repairs.** 0.05 T per point, after the light steel. Specified: DESIGN_GUIDE §8.7. In the game.
+- **Item market.** A published offer that the other side accepts or refuses, for 48 hours. No automatic price. Specified: EXCHANGE §4. In the game.
+- **Accessory tree.** The owner thinks it needs an update. Its scope is to be defined first. BACKLOG O2.41.
+
+## 2026-12-23
+
+- **Shared method.** The project imports the common engineering method for both assistants. Specified: CLAUDE.md, AGENTS.md. In force.
+- **Finish the game.** All missing rules, a complete 3D overhaul and a first-class interface. Work goes on without asking. A unit is finished only after it was played with keyboard and mouse. Specified: OVERHAUL §O1.1. In progress.
+- **Several writers.** The rule of a single writer is dropped if a channel coordinates the others. Specified: nowhere consistently, see DESIGN_STATE, "Method". Since then, missions write in their own folder and the main agent integrates.
+- **The whole game in 3D.** It replaces the earlier choice of 2D pictures. Specified: OVERHAUL §O1, ASSET_PIPELINE §10. In the game.
+- **Picture.** A realistic space opera seen on a tube television of the nineties. Detailed models, generated colour and relief maps, dynamic light. The old artworks guide composition and equipment only. Specified: DESIGN_SYSTEM_APP §14.1, ASSET_PIPELINE §§10.1–10.3. In the game.
+- **Camera.** Movement on a plane, partly free rotation and tilt. Specified: DESIGN_SYSTEM_APP §14.2. In the game.
+- **Interface as a ship bridge.** Phosphor screens, compact and textured. Lamps, cranks, switches, levers and precise sliders. Nothing may break the illusion. Specified: DESIGN_SYSTEM_APP §§14.3–14.4. In the game, last windows: BACKLOG O1.61 and O1.66.
+- **Sound.** Each building and unit has its own sound and replies, placed in space and following the zoom. Several variants. Music is procedural and follows building, trade and war. Specified: AUDIO_PLAN §§8–11. In the game.
+- **Colour of the bridge.** Perhaps the whole interface follows the situation. Specified: DESIGN_SYSTEM_APP §14.20. In the game as the light of the console only.
+- **Living worlds.** Waves, wind, roads, tiny traffic in proportion to activity, engines that heat, burn and cool. Specified: ANIMATION, OVERHAUL §O1.2. In the game.
+- **Damage, wildlife and news.** Ruined structures burn, then look abandoned. Small animals. A retractable news set reports real events with one presenter per people. Specified: ANIMATION, COMBAT §10, BROADCAST. In the game. The people of a new colony are not named: BACKLOG O1.69.
+- **Supplies by people.** The other two peoples should not live on human supplies. A proposal is asked for. Confirmed on 2026-12-25. Specified: DESIGN_GUIDE §4.2, BACKLOG O2.38. Not in the game.
+- **Mixed worlds.** The population of a world is a mix of the three peoples. Each people may also have its own way of working and its own output. An opinion is asked for. Confirmed on 2026-12-25. Specified: OVERHAUL §O6.19, BACKLOG O2.39. Studied only.
+- **Balance and speed.** The game is also played for balance, faster in development. Specified: BALANCE_LOG, OBSERVATORY. In force.
+- **Reports and written trace.** Pictures from the game from time to time, the new interface shown regularly, every instruction written down when it comes. In force.
+- **Both assistants.** Use both allowances at the same pace and report them. Give real writing work to both. Specified: CLAUDE_PROJECT.md. In force.
+
+## 2026-12-24
+
+- **Galactic Exchange, accepted with the proposals.** Specified: BOURSE, JOURNAL of the day. In the game.
+  - Each planet with a merchant governor may open its own place. A player must have visited it. After that, orders travel by correspondence.
+  - The receiver allows searching, comparing and ordering. It reveals no unknown world and no price of one. It moved to its own station on 2026-12-25.
+  - Offers are compared for the asked quantity, with the depth, the age of the last trade and the cost of the trip.
+  - Local barter and the Exchange coexist on the same goods. Prices are in goods.
+  - Each planet freely sets the share of its stock exposed. The minimum of provisions is protected. In the game the share stops at half: BACKLOG O3.7.
+  - Each place keeps its own book. Only an executed trade moves the last price.
+  - Goods engaged on both sides are locked in their depots. What is not executed is released.
+  - Gains and purchases stay titles until the circuit is honoured. A title can be resold before collection. Obligations on one good at one depot cancel out.
+  - A manifest lists what remains to carry. The owner flies it or looks for a carrier, who sees the route and the pay and delivers a sealed cargo without buying it.
+  - If a place loses its merchant, new orders stop. Withdrawals and obligations remain.
+  - Forward contracts and covered options, each with an end date and an automatic settlement. Full cover from the start. No overdraft.
+- **One language per screen.** Clear names on the Exchange, no mix of French and English. The owner also asks whether files, classes, tables and columns mix languages: the answer is in the journal of the day. Specified: DESIGN_SYSTEM_APP §14.54. In the game, last texts: BACKLOG O1.51, O1.52, O1.62.
+- **Hidden speed.** The speed factor exists to shorten tests in development. It is never shown or named in play. Game time and its real equivalent are shown. The production value is not decided. Specified: OVERHAUL §O6.34. In the game, value to be given by the owner.
+- **Fleet battles, accepted with changes.** Specified: COMBAT §§11–14. In the game.
+  - Two formations with a tactical field between them, live command when the captain is present, a standing plan otherwise, incomplete information and several objectives.
+  - Both sides fire at the same time. One unit fires per side and per round. Numbers bring survival, not more shots.
+  - One hull can shield the others. Fire can be split over five targets at 20 %. An engineer repairs under half fire with parts carried aboard. Engines and cargo can be aimed at. More tactics and equipment are welcome.
+- **Fleets.** Every battle of the player can be watched. Fleets are organised, commanded and sent as such, even with one probe. Accepted proposals: named groups with a leader, joining, splitting and succession, the speed of the slowest, every range and reserve checked and no partial departure, one airborne shooter against one battery. Specified: FLIGHT §23, FLEET_INSTRUCTIONS §9, COMBAT §13. In the game.
+- **Reinforcements.** A battle can be a destination. Fleets that arrive in time fight together. Specified: FLIGHT §23, COMBAT §14. In the game.
+- **Vengeance and small radars.** A fleet that attacked is marked while visible. The mark returns with the contact and opens a pursuit. Each fleet carries a small radar. Specified: COMBAT §15, FLIGHT §24. In the game.
+- **Attack on a planet explained.** The order of orbital defence, orbit, buildings and ground fire is to be shown. Specified: COMBAT §23. In the game.
+- **Ground of the attacked world.** Both sides see it, with its buildings. No unit floats in space. Each range (orbit, hover, landing) has its own battlefield. Specified: COMBAT §§25–26. One theatre with three altitudes in the game: BACKLOG O4.22.
+- **Landing with soldiers.** An idea, not a decision. Studied: COMBAT §28. BACKLOG O4.21 asks for the answer.
+- **Pace of missions.** Five to ten at once, twelve at most, none above 90 % of the short window. This replaces the minimum of twenty asked for earlier that day. Specified: CLAUDE_PROJECT.md. In force.
+
+## 2026-12-25, before 11:04
+
+- **Play from a phone.** The development game opens on the local network. A phone shows the whole bridge. Specified: DAT §14.69, DESIGN_SYSTEM_APP §7. In the game.
+- **One selector on the news set.** Two selectors were redundant, and reaching the Exchange only through the set seemed wrong. Specified: BROADCAST §7.4, BOURSE §9. In the game, the Exchange is a station of the bridge.
+- **Never stuck in a course.** A selected Sovereign always has a target or a way to cancel. BACKLOG O1.56. In the game, proofs open.
+- **Order of work.** Feedback goes to the bottom of a stack and the current item is finished first. Specified: BACKLOG, work stack. In force.
+- **Where units are.** Landed, docked and stored units leave the chart and appear on their world. Berths, warehouses and every building can be visited. A panel in the galaxy lists what is at a world. BACKLOG O1.57, O1.58, O1.59. Not in the game.
+- **Before unlocking a technology.** The player confirms that paying gives the right to build only. BACKLOG O1.60. Not in the game.
+- **Former interface.** Planet statistics, technology tree and every remaining window take the look of the bridge. BACKLOG O1.61, O1.66. Under way.
+- **Ship panel.** Real tabs, one family of orders at a time. BACKLOG O1.63. Not in the game.
+- **Trip selector and radar.** The selector shows its target and never reveals an unknown one. A selected ship shows its radar and radar ranges move. BACKLOG O1.64, O1.65. Not in the game.
+- **Space debris.** Visible and selectable within radar range, near a world as in deep space, with three to five models. BACKLOG O1.67. Not in the game.
+- **Coordination.** The main agent works alone with its own missions. The other assistant is not used under 5 % of its week, nothing new starts under 8 %. Commit and push regularly. Specified: CLAUDE_PROJECT.md. In force.
 
 ## 2026-12-25
 
 - **11:04 · Crew needs follow the people.** A crew consumes per people the same as when it belongs to the population of a world. Specified: DESIGN_GUIDE §4.2, BACKLOG O2.38. Not in the game.
 - **11:04 · Mixed population on each world.** The work of 23 December must not be forgotten. Specified: OVERHAUL §O6.19, BACKLOG O2.39. Studied only, not in the game.
 - **11:11 · Coherence job.** Compare the Bible, the journal of decisions, the backlog and all documents. When in doubt, the most recent entry wins. Consolidate the global design state, then review the gaps. BACKLOG O6.47.
-- **11:16 · Launcher.** A launcher that starts Remote Control in the current directory and restarts it after an out-of-memory stop. BACKLOG P0-runclaude, delivered.
+- **11:16 · Launcher.** A launcher that starts Remote Control in the current directory and restarts it after an out-of-memory stop. A link in the user’s local programs makes it callable anywhere. BACKLOG P0-runclaude, delivered.
 - **11:22 · Persist first, act second.** Every instruction is written down before it is carried out. CLAUDE_PROJECT.md.
 - **11:23 · Register of background missions.** The register first, the launch second, so that a crash can be recovered. Finished missions are removed. docs/MISSIONS.md, CLAUDE_PROJECT.md, BACKLOG O6.48.

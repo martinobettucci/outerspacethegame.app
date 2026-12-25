@@ -9319,3 +9319,22 @@ Décision : la Bourse devient un poste de la passerelle, sous le Marché, avec l
 - Un arbre pouvait pousser sur le socle d’une tourelle et la cacher. Tranché : retirer les plantes du socle et celles qui masquent l’arme depuis la caméra au repos, et les remettre au départ de l’unité. Sur le champ de bataille, seul le plan local du propriétaire sert à ce dégagement.
 - Preuves : quatre parcours joués, français et anglais, avec et sans WebGL. Le joueur fabrique et déploie une seconde tourelle, la retrouve dans la colonie de douze bâtiments et ouvre sa fiche au clavier. Deux parcours techniques couvrent, aux deux tailles, les six modèles, une colonie de vingt parcelles avec vingt unités et un monde sous scellés.
 - `groundOpener.play.ts` à ×3 réussit de façon irrégulière sur une machine chargée, avec ou sans ce changement : le retour au direct peut précéder la lecture du focus. À ×3600 le visiteur tombe en panne de vivres avant le tir. À ×60 et ×720 le combat finit avant la lecture de l’écran.
+
+### 2026-12-25 · O6.47 · L’état de la conception, comparé et corrigé
+
+- Comparé : les demandes du responsable, ce journal, la bible, le livre des règles, le guide, les contrats par domaine, le backlog, le plan d’exécution et le code du jeu. Trois relectures par domaine, puis un second examen de chaque correction. Le code n’a été relu que pour les points en doute. Aucune partie n’a été jouée.
+- Les relectures proposaient 192 corrections, dont une quinzaine en double. Six n’ont pas été appliquées : cinq touchent des fichiers de méthode, réservés au responsable, et une demandait de supprimer le registre des incohérences, qui reçoit au contraire six entrées.
+- Créé : `docs/DESIGN_STATE.md`, une ligne par sujet avec la décision en vigueur, sa date, son chapitre et son état. Le registre `docs/OWNER_DIRECTIVES.md` remonte maintenant au 11 juillet 2026.
+- Décisions jamais servies, devenues des unités : O1.68, O1.69, O2.40 à O2.46, O3.7, O4.21, O4.22, O5.20 et O6.49.
+- Constat le plus lourd : cinq des six statistiques de personnage sont tirées, vendues et affichées, et rien ne les lit (O2.40).
+- Constat : la ration de référence n’est pas la même à bord (0,010 T par jour) et sur un monde (0,001 T). O2.38 doit d’abord choisir une seule base.
+- Constat : O2.39 ne disait pas comment un Vess apparaît sur un monde. Le point est ajouté.
+- Tranché : la décision du responsable reste écrite quand un choix d’agent l’a réduite. La part exposée à la Bourse redevient libre dans BOURSE §3, et O3.7 lève la limite de moitié. Le vieillissement du scan profond et la suite du Crusader suivent la même règle (O2.42, O2.43).
+- Tranché : O2.41, O2.46 et O4.21 attendent une réponse du responsable (cas 3 de CLAUDE.md §1). Tout le reste avance sans elle.
+- Tranché : la demi-efficacité d’un monde moyen sans gouverneur est décrite comme l’état du jeu, pas comme une règle confirmée.
+- Écarté : modifier `CLAUDE.md`, `CLAUDE_PROJECT.md`, `AGENTS.md` et `docs/AUTOMATION.md`. Leurs écarts sont au registre.
+- Le responsable doit encore donner la vitesse de l’horloge en production avant le premier déploiement.
+- Deux relectures ont ensuite confronté le résultat, documents contre documents puis documents contre jeu. Toutes les absences annoncées ont été retrouvées dans le code. Dix-neuf corrections appliquées.
+- Corrigé : la correction elle-même avait remplacé la position libre d’un monde artificiel (décision du 11 juillet) par la limite de la version de décembre. La décision est rétablie et devient O5.21.
+- Corrigé : le Crusader refuse cinq fabrications, et non deux. Tranché : sondes, plans imprimés et véhicules au sol suivent la décision du responsable sans attendre. Seuls un second Crusader et le colonisateur attendent sa réponse.
+- Les questions sans réponse sont réunies à la fin de `docs/DESIGN_STATE.md`, avec ce que fait le jeu et une recommandation.

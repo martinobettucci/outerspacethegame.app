@@ -89,7 +89,8 @@ both upgrades meaningful without exceeding the tested maximum.
 
 Use the physical hull's battery count. Heavy weapons stay exclusive to
 large combat hulls. One battery group focuses on one legal target per
-round. Air-to-air fire hits ships, air-to-ground fire hits units or
+round. In a fleet round a single vessel fires per side (§12).
+Air-to-air fire hits ships, air-to-ground fire hits units or
 buildings. A Crusader remains in flight at all times, as fixed by W8.
 While hovering over an owned world it can refit directly from its local
 inventory, paying the same installation price and time as a stored hull.
@@ -398,7 +399,7 @@ abandonment at the simulated extinction edge even in a late catch-up.
 
 ## 11. Fleet action study
 
-The owner describes a tactical space engagement in two formation displays with a small battlefield between them. The viewer can follow individual exchanges in sequence. While present a captain can choose actions according to a vessel, its people and its fittings. In their absence each vessel follows its standing strategy. See O4.2. This is a design consultation. The combat rules and the database remain as in §§1–10 until a rules decision.
+The owner describes a tactical space engagement in two formation displays with a small battlefield between them. The viewer can follow individual exchanges in sequence. While present a captain can choose actions according to a vessel, its people and its fittings. In their absence each vessel follows its standing strategy. See O4.2. This was a design consultation. The rules decision came on 24 December 2026. §12 replaces the comparison below.
 
 ### 11.1. Existing resolution
 
@@ -418,7 +419,7 @@ Possible later decisions include simple conditional orders, protective interposi
 
 ## 12. Fleet command and simultaneous fire
 
-Decision on 24 December 2026. The owner accepts the two formations, tactical field, optional live command, conditional orders, imperfect information and multiple objectives of §11. Exactly **one eligible firing vessel per side** fires in a fleet round. Both resolve simultaneously, including the first contact and a mutually lethal exchange. A larger fleet can rotate fresh hulls and survive attrition. It cannot multiply its shots. The owner requests pilot interposition, soldier fire split over five targets at 20% each, engineer repairs from onboard supplies while firing at 50%, deliberate targeting of engines and cargo, more tactics and new equipment. These rules supersede §§2, 3 and 11 for fleet duels only. Fire against ground positions, atmospheric batteries and ground orders retain their separate rules.
+Decision on 24 December 2026. The owner accepts the two formations, tactical field, optional live command, conditional orders, imperfect information and multiple objectives of §11. Exactly **one eligible firing vessel per side** fires in a fleet round. Both resolve simultaneously, including the first contact and a mutually lethal exchange. A larger fleet can rotate fresh hulls and survive attrition. It cannot multiply its shots. The owner requests pilot interposition, soldier fire split over five targets at 20% each, engineer repairs from onboard supplies while firing at 50%, deliberate targeting of engines and cargo, more tactics and new equipment. These rules supersede §§2, 3 and 11 for fleet duels. §14 applies the same single shot per side to air-ground fights.
 
 ### 12.1. Authority and rotation
 
@@ -451,13 +452,13 @@ Hand orders can replace a standing tactic. Interposition, conditional escort, fa
 
 The owner requests a single place for viewing every ongoing battle involving the player's fleets. Resolve membership on the server for ships, local defending authorities and participating guest gunners. Include a single scout or an unarmed victim. List each engagement once, whether the owner has one or many members. Show own engaged units, engagement type, own side, available orders, next deadline, round and latest authorized exchange where available. Allow opening, following and switching an engagement without committing an order. Keep the last known report distinct from a current sighting. Do not fetch a guessed engagement by identifier or show other fights at the same place. Opening a battle, leaving, switching or replaying does not pause it. Drop closed engagements on refresh and preserve authorized history.
 
-For an air-ground action show a flying force facing the local defense. Keep installation, funding, range, atmospheric posture, ownership and sanctuary restrictions from §§1–5. Respect the active garrison screen. Ground fire can never target an unseen silent fleet from another battle. The host can watch its defense without commanding guest guns. A parked tank, unpowered unit or stored reserve never fires as an active anti-air mount. Show a defended objective without giving away hidden structures. Ground rotation and new air-ground options are a separate balancing decision. The proposed comparison is one eligible airborne shooter and one eligible ground battery simultaneously, allowing an air corridor, suppression or evacuation. Test the existing rules against the proposal before claiming equivalence.
+For an air-ground action show a flying force facing the local defense. Keep installation, funding, range, atmospheric posture, ownership and sanctuary restrictions from §§1–5. Respect the active garrison screen. Ground fire can never target an unseen silent fleet from another battle. The host can watch its defense without commanding guest guns. A parked tank, unpowered unit or stored reserve never fires as an active anti-air mount. Show a defended objective without giving away hidden structures. One eligible airborne shooter and one eligible ground battery fire simultaneously (§14).
 
 ## 14. More than one fleet and air-ground rotations
 
 The owner approves the local engagement as the unit of firing authority. An arbitrary division of one's vessels into fleets, an additional captain, reinforcement, or the loss of a leader must never buy an extra firing slot. Resolve entry under FLIGHT §23. Preserve the side already authorized by the engagement. A newly arrived vessel starts its own withdrawal count and waits for rotation. Two fleets stay separate in the roster. A vessel cannot simultaneously participate in two battles.
 
-Apply simultaneous turns to air-ground fights as accepted on 24 December. This updates §13's pending comparison. Choose one eligible air attack against the site and one eligible installed battery against an airborne or landing target from the existing legal pairs for that theater. Keep ship-to-ship defense distinct, sharing the side's firing budget. Do not select an unpowered, impounded, disallowed, parked or incompatible unit. A tank cannot hit a hovering target simply because another battery can. Use each battery's own focus and posture. Rotate among eligible members. A shot cannot pass through an intact screen removed in the same volley. Preserve the commitment of a battery destroyed in that volley. Arrival over a defended planet does not unload troops, deploy reserves or transfer authority over a guest battery. Show attack corridors, suppression or withdrawal as outcomes of actual legal choices, never as a bypass of a siege, landing or occupation timer.
+Apply simultaneous turns to air-ground fights as accepted on 24 December. Choose one eligible air attack against the site and one eligible installed battery against an airborne or landing target from the existing legal pairs for that theater. Keep ship-to-ship defense distinct, sharing the side's firing budget. Do not select an unpowered, impounded, disallowed, parked or incompatible unit. A tank cannot hit a hovering target simply because another battery can. Use each battery's own focus and posture. Rotate among eligible members. A shot cannot pass through an intact screen removed in the same volley. Preserve the commitment of a battery destroyed in that volley. Arrival over a defended planet does not unload troops, deploy reserves or transfer authority over a guest battery. Show attack corridors, suppression or withdrawal as outcomes of actual legal choices, never as a bypass of a siege, landing or occupation timer.
 
 ## 15. Vengeance and contact memory
 

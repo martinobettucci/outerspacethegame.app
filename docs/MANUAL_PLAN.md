@@ -55,10 +55,8 @@ Therefore:
   tolerance from `UNEMP_TOLERANCE`; efficiency shape from `EFFICIENCY_*` +
   `efficiency()`. When balance changes a constant, the Codex updates itself.
 - **Text is centralised and typed** in the dedicated `src/codex/strings.ts`
-  namespace (`codexEn`) — English first, structured for translation. This is
-  the documented temporary concurrency deviation from `t.codex.*`; migration
-  into the shared i18n object is mechanical once `i18n/en.ts` is no longer a
-  parallel-edit hotspot. Prose never embeds a balance value; it interpolates
+  namespace in English and in `stringsFr.ts` in French, chosen by the
+  language of the bridge (§10.32). Prose never embeds a balance value; it interpolates
   imported constants at render time.
 - **Formulae are rendered, not transcribed.** Where a curve matters (efficiency,
   over-cap parabola), reuse/extend the existing `EfficiencyCurve` component or
@@ -73,8 +71,9 @@ Content authoring surface (client): `src/codex/` — a typed section registry
 ## 3. Delivery (in-app)
 
 - **Current entry point:** a "Codex" button on the left rail of `GameShell`
-  (`ls-rail-button` pattern), reachable from **every** screen. Secondary `?`
-  affordances and a keyboard shortcut are deferred with the P7 backfill.
+  (`ls-rail-button` pattern), reachable from **every** screen. The `?` key
+  opens the chapter of the current screen. Help at each production and trade
+  control is BACKLOG O1.53.
 - **Presentation:** a dialog overlay using the existing `useDialogFocus`
   (focus trap + Escape + focus return, §22 a11y). Two-pane: section nav +
   content; scrolls internally; responsive (desktop/tablet, §7 of DESIGN_SYSTEM_APP).
@@ -98,7 +97,7 @@ Content authoring surface (client): `src/codex/` — a typed section registry
 - **Layered depth:** each section leads with plain language; an expandable
   "Exact rule & formula" block reveals the numbers/curve for min-maxers. Newcomer
   and optimizer served by the same entry.
-- **Design system:** DESIGN_SYSTEM_APP.md tokens, Lucide icons, groovy-dark theme,
+- **Design system:** DESIGN_SYSTEM_APP.md tokens, Lucide icons, the ship-bridge look (§14),
   **no emoji-as-icon** (§4). New component documented in DESIGN_SYSTEM_APP §5 and DAT.
 
 ## 4. Illustrations (maintained, not rotting)
@@ -169,8 +168,9 @@ they have discovered.
    kills** past tolerance/grace; the storage brake. Sources: `efficiency()`,
    `EFFICIENCY_*`, `jobsOptimal`/`BASE_JOBS`/`JOBS_LEVEL_MULT`/`popScale`,
    `UNEMP_*`, `storageBrake`.
-4. Buildings & recipes (policy agents, retooling) — later. **Spaceport +
-   colonization (owner reform 2026-07-24):** when the colony reform ships, the
+4. Buildings & recipes (policy agents, retooling) — chapter `buildings`,
+   completed by O1.53. **Spaceport +
+   colonization (owner reform 2026-07-24):** the
    Spaceport section explains — spoiler-free, only what the screen shows — that
    the spaceport mints a **colonizer**, that the **first per world is free**
    (once `colony_program` is unlocked and the spaceport is active), and that
@@ -178,12 +178,12 @@ they have discovered.
    loading the colonizer + settlers and establishing. Free-grant state and costs
    render **live** from `@atg/shared` (`free_colonizer_granted`, the colonizer
    recipe) — never hardcoded. Backlog: *Réforme colonisation anti-soft-lock*.
-5. Movement, travel & fuel — later.
-6. Discovery & telescopes (systems only) — later.
-7. Governance & the personal ship — later.
-8. Economy: census, trading, pods, auctions — later.
-9. Combat resolution — later.
-10. Getting started (first session flow) — later.
+5. Movement, travel & fuel — chapter `flight`.
+6. Discovery & telescopes (systems only) — no chapter of its own, O1.53.
+7. Governance & the personal ship — no chapter of its own, O1.53.
+8. Economy: census, trading, pods, auctions — chapters `exchange` and `bourse`.
+9. Combat resolution — chapter `combat`.
+10. Getting started (first session flow) — the first watch, FIRST_HOUR.
 11. **Audio** (owner request 2026-07-24) — explains only what the player sees
     and does on the audio control: the mute toggle and the master/music/
     ambience/sfx sliders, that music plays low under gameplay, that ambience
@@ -482,8 +482,8 @@ time and how to confirm that work finished.
 
 O1.36. Offer title, topic and synonym lookup for each currently available
 chapter. Match accents, punctuation and compounds, prefer exact subjects,
-require all words, and never render query text as markup. The underlying
-article remains in its published language. Make that language visible.
+require all words, and never render query text as markup. The article follows
+the language of the bridge (§10.32).
 Filter capabilities before indexing. A locked entry must not produce a
 result, a hint, a count, a dial slot or a visit restored by history.
 Reconcile when the allowed chapter set changes. Hold page positions only

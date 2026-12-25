@@ -55,7 +55,8 @@ The local barter of EXCHANGE §§1–10 is unchanged and coexists with it.
 - **Vital minimum.** A lock on water, any food or oxygen must leave three game
   days [TUNE] of the population's present consumption on that world.
 - **Share.** For each world and resource the owner may cap the part of the
-  stock open to the exchange, from 0 to 50 % [TUNE], 50 % by default. It binds
+  stock open to the exchange, freely (owner, 2026-12-24), 50 % by default. The
+  game still stops at 50 % [TUNE], a limit to be lifted by BACKLOG O3.7. It binds
   remote depots only: goods at the place itself have no trip to make. The cap
   compares everything locked there with that total plus the free stock.
 - **Bond.** 10 % [TUNE] of the quantity to deliver, same resource, same depot.
@@ -187,7 +188,8 @@ allowance. This must not exempt physical stores at the place from the
 vital minimum. A depot may choose a smaller allowance down to zero.
 State which rule applies before asking for a signature. Keep the promised
 price, original quantity, deadline and cover of every existing order and
-shipment. The cap only restricts new commitments. Old stored percentages
+shipment. The cap only restricts new commitments. It is an agent's choice that narrows
+the owner's rule of §3, see BACKLOG O3.7. Old stored percentages
 above the new maximum become 50. The date on an existing trip never moves.
 The ten-day period begins when the new obligation arises. Restitution on
 late freight uses migration 086, including when part was already netted.

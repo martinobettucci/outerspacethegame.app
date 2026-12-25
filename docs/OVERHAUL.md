@@ -421,7 +421,7 @@ The equipment used by the local histories must have been paid,
 manufactured, installed from storage and retrieved through ordinary
 commands. No power to erase a crew or write a ship position is needed.
 
-### O6.18 Crew diets and mixed watches · proposed balance study
+### O6.18 Crew diets and mixed watches · study, principle decided on 2026-12-25 (BACKLOG O2.38)
 
 On 23 December the owner asked which supplies humans, Forged and Vess
 should consume aboard ship, both for immersion and for strategy. The
@@ -464,7 +464,7 @@ people, aboard as on a world. BACKLOG O2.38 and O2.39 put it into the
 game. Current behavior stays until they ship. Record evidence in
 BALANCE_LOG round 17 and keep this calculation off all serving paths.
 
-### O6.19 Mixed colonies · proposed balance study
+### O6.19 Mixed colonies · study, principle decided on 2026-12-25 (BACKLOG O2.39)
 
 On 23 December the owner extended the question to the whole population,
 including the way different communities work and what they produce.
@@ -496,7 +496,9 @@ meal culture and the fleet's fuel cells. Compare explicit priorities,
 the next lost service, output foregone and recovery when imports return.
 No direct access to shipped economics. Publish hypotheses separately
 from observations in BALANCE_LOG round 18. Do not infer a production
-rule from the experiment.
+rule from the experiment. The owner decided on 25 December that mixed
+populations enter the game with the table of DESIGN_GUIDE §4.2: BACKLOG O2.39.
+The work differences and the silicon priorities remain proposals of this study.
 
 ### O6.20 Repeatable journeys and clock fixtures
 

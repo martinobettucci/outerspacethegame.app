@@ -70,8 +70,8 @@ DG §3.2-v2 e/f/g. Migration `023`.
 - Embarking settlers draws from actives; `/test/grant-population`
   instrumentation (§15).
 - **[TUNE-v1 interp, announced]** non-industrial buildings' FUNCTION
-  stays binary (active/inactive); functional gating by staffing is a
-  future refinement.
+  stays binary (active/inactive). Decided on 2026-12-24: no staffing
+  threshold.
 - Tests: shared 171, integration 286 (unemployment wave + staff
   decrement + counters; spawn 350; colonization on matured fixtures),
   E2E green (stargates/hover-drain fixtures matured via
@@ -180,14 +180,10 @@ DG §3.2-v2 j/k + GB §10 observability clause.
   in 29.8 min, one deterministic worker and zero retry. The sweep also locks
   the adjacent post-unlock card-hand consistency fix.
 
-## Not part of this plan — queue reopened after BD
+## Not part of this plan — queue closed
 
-Four 2026-07-19 owner directives were **suspended** to prioritise pop v2.
-BD is now complete, so the queue is eligible again. Chunk AO's functional
-filter has already landed; the remaining order stays with the owner. The
-authoritative, persisted list is the « ⏸ FILE SUSPENDUE » block in
-`docs/BACKLOG.md` (P2 section); mirrored here so the plan is
-self-contained:
+The four 2026-07-19 owner directives suspended for pop v2 are all delivered.
+Their record stays here so the plan is self-contained:
 
 - **Chunk AO** — card-hand v2: contextual filter delivered (pre-unlock
   blockers stay in Technology DNA; unlocked cards remain visible with an

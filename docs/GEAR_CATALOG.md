@@ -64,7 +64,7 @@
 | cell_decompressor | accessory | fuelcell_plant | 1 fuel_cell → 24 h / 16 h → +50 fuel moteur (au réservoir) | ✔ |
 | cryo_stasis_pod | accessory | lab | stase 7 j — survie ET vieillissement GELÉS, coque immobile ; réveil à la demande en 10 min ; L2 (enhanced) : AUTOPILOTE — durée choisie (≤ 100 j), voyage en stase, irréveillable | ✔ |
 | jump_primer | engine | shipyard | charge LIBRE (1 h–10 j, gratuite, à l'arrêt) → boost vitesse ×1,5 pendant 3 × la charge (enhanced : ×4,5) | ✔ |
-| deep_scan_pulse | obs | research_center | 12 h → instantané d'intel L3 PERSISTÉ du corps sous scan le plus proche (plancher, figé à l'activation) | ✔ |
+| deep_scan_pulse | obs | research_center | 12 h → instantané d'intel L3 PERSISTÉ du corps sous scan le plus proche (plancher, figé à l'activation ; en jeu seul le palier est figé, les données restent vivantes : BACKLOG O2.42) | ✔ |
 | hull_patch_kit | accessory | workshop | 1 T steel_l → 12 h → +25 % des HP MAX (borné au plein) | ✔ |
 | kedge_winch | accessory | spaceport | 1 j → 5 pc SANS carburant vers une cible ; MODE BOOST (< 1 u restant) : tout brûlé, 10 pc | ✔ |
 | electrolysis_vat | accessory | workshop | 20 eau → 22 O2 + 22 H, 12 h (rendement +10 %) | ✔ |
@@ -102,7 +102,9 @@ and recycling rules apply (§1, EXCHANGE §8).
 Each active host offers its own recipes, including enhanced variants
 marked with their minimum level. The order follows the selected site,
 even if a more advanced one is present. The host and its level gate
-accessories without an additional technology tree. The spaceport's
+accessories. A technology tree of accessories, asked for by the owner on
+2026-07-21, was set aside by an agent on 2026-12-24 without an answer: BACKLOG
+O2.41. The spaceport's
 clamps and kedge winch are fittings. The colonizer is cargo. Printed
 construction plans remain freight in the separate Plan press (§O5.6a).
 
@@ -156,8 +158,10 @@ concentrate cargo and the larger the loss if that freighter is destroyed.
 
 ## 5. PARQUÉS (motifs au JOURNAL 2026-07-22)
 
-probe_cradle (chantier propre), beacon_transponder (politiques P4),
-gyro_stabilizers (usure d'atterrissage non implémentée),
+probe_cradle (chantier propre), beacon_transponder (les droits d'accueil sont
+servis, DIPLOMACY §4, l'accessoire reste à décrire),
+gyro_stabilizers (l'usure d'atterrissage est servie depuis décembre, plus rien
+ne l'empêche : BACKLOG O2.45),
 fermentation_vats (pas de péremption).
 
 ## 6. Manœuvres de flotte (O4.3)

@@ -1,12 +1,14 @@
 # ASSET PIPELINE — sprites, layers, maps & prototyping props
 
-> The contract between game design, artists and the engine. Every sprite in
-> the game follows the sizing, layering, naming and companion-map rules below.
+> The contract between game design, artists and the engine. **§10 is in force:
+> live geometry.** §§1–7 describe the 2D set of July, kept in `assets/game/`
+> as an archive.
 > The HTML **prop sheet** (`docs/design/props/index.html`) renders every
 > element at its exact size from **generated stub images** — swap a stub file
 > for real art (same path, same name) and the game reveals itself.
 >
-> Platform target: **desktop and tablets only. Mobile is not supported.**
+> Platform target: **desktop and tablets.** A phone shows the same layout
+> scaled to its screen (DESIGN_SYSTEM_APP §7).
 
 ---
 
@@ -103,7 +105,7 @@ assets/game/            # non-card files are .gif (animated)
 - `docs/design/props/manifest.json` lists every expected file with a human
   description of what the art must depict (kept in sync with stubs).
 
-## 5. Stub images (current state)
+## 5. Stub images (archive of July)
 
 All files under `assets/game/` are **programmatically generated placeholders**
 (script: `docs/design/props/generate_stubs.py`):
@@ -150,8 +152,9 @@ DESIGN_SYSTEM_APP/prompts → regenerate. Renders live in
 
 ## 8. Platform
 
-**Desktop-first, tablets supported, mobile NOT supported.** Minimum viewport
-1280×800; touch pan/zoom for tablets; no mobile breakpoints anywhere.
+**Desktop-first, tablets supported.** Minimum viewport 1280×800; touch pan/zoom
+for tablets; no mobile breakpoints anywhere. A phone shows the whole layout
+scaled to its screen (DESIGN_SYSTEM_APP §7, BACKLOG O6.46).
 
 ## 9. Audio pipeline
 
@@ -159,6 +162,8 @@ Full spec: [`AUDIO_PLAN.md`](AUDIO_PLAN.md). Same secret discipline as the image
 pipeline (§7), different generator. Unlike the image pipeline, **no raw source
 is archived** — only the compressed clips the game loads are kept (owner
 decision 2026-07-24); re-run the generator to rebuild any clip.
+
+Opening catalogue of July. Later recordings follow AUDIO_PLAN §§8–11.
 
 - **Generator:** `game/scripts/genAudio.mjs` → fal `fal-ai/stable-audio`
   (`FAL_KEY` from repo-root `.env`, never committed). Text→WAV, 44.1 kHz stereo,

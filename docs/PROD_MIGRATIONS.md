@@ -7,8 +7,8 @@
 ## Baseline de production
 
 **Le jeu n'a JAMAIS été déployé.** Il n'existe aucune base de production,
-aucun service déployé, aucun secret provisionné. Le site Jekyll historique
-(`gh-pages`) est indépendant et n'est pas concerné par ce document.
+aucun service déployé, aucun secret provisionné. Les sources du site
+historique ont été retirées du dépôt (39fdbbe).
 
 ## Migrations en attente (ordre d'application)
 
@@ -54,7 +54,7 @@ aucun service déployé, aucun secret provisionné. Le site Jekyll historique
 | 38 | `game/packages/server/migrations/038_crusader_fabrication.sql` | W8e : work_orders de BORD (body_id nullable + ship_id) ; `ships.crusader_items` (balance d'items du Crusader) | 032, 033 | DROP COLUMN ship_id + SET NOT NULL body_id ; DROP COLUMN crusader_items |
 | 39 | `game/packages/server/migrations/039_item_cargo.sql` | W6c-b1 : `ships.item_cargo` (fret d'items — 1 conteneur chacun, DG §7) | 031 | DROP COLUMN item_cargo |
 | 40 | `game/packages/server/migrations/040_building_work_orders.sql` | W7-bâtiments : CHECK de work_orders étendu à kind 'building' (usinage partiel du placement/levelup) | 032 | Recréer le CHECK sans 'building' |
-| 41 | `game/packages/server/migrations/041_colony_reform.sql` *(à créer avec le code)* | Réforme colonisation anti-soft-lock (GB §19.3, décision responsable 2026-07-24) : `bodies.free_colonizer_granted boolean NOT NULL DEFAULT false` (don unique du colonisateur gratuit, suit la propriété). Le reste de la réforme est code (spaceport jamais-masqué, recette colonisateur au spaceport, retrait terraform core) — pas de schéma. | 001 | `ALTER TABLE bodies DROP COLUMN free_colonizer_granted` |
+| 41 | `game/packages/server/migrations/041_colony_reform.sql` | Réforme colonisation anti-soft-lock (GB §19.3, décision responsable 2026-07-24) : `bodies.free_colonizer_granted boolean NOT NULL DEFAULT false` (don unique du colonisateur gratuit, suit la propriété). Le reste de la réforme est code (spaceport jamais-masqué, recette colonisateur au spaceport, retrait terraform core) — pas de schéma. | 001 | `ALTER TABLE bodies DROP COLUMN free_colonizer_granted` |
 | 42 | `042_starter_origin.sql` | Provenance pérenne, bouclier, cumul des réceptions, historique des capsules | 041 | Restaurer la sauvegarde avec les exécutables correspondants |
 | 43 | 043_diplomacy.sql | Factions, canaux, tables de médiation, partages et rapports | 042 | Conserver les accords et consentements |
 | 44 | 044_diplomacy_access.sql | Accès, restrictions, routes, réservations et origine des vols | 043 | Réconcilier les véhicules hébergés |
@@ -88,6 +88,8 @@ aucun service déployé, aucun secret provisionné. Le site Jekyll historique
 | 93 | `093_relief_queue.sql` | Rang d’entrée des renforts dans un combat | 092 | Solder les combats en cours, puis DROP de la colonne |
 | 94 | `094_hunt_receipt.sql` | Lien entre une poursuite et le combat rejoint | 093 | Solder les poursuites engagées, puis DROP de l’index, de la contrainte et de la colonne |
 | 95 | `095_flight_leg.sql` | Reçu de l’étape payée (`ships.flight_leg`) et index des événements en attente par étape, pour le changement de cap en vol. Un vol déjà parti sans reçu se termine sous ses anciens plans | 094 | Restaurer une sauvegarde cohérente si des vaisseaux sont en vol. Sinon DROP de l’index et de la colonne. Redéployer l’API et le worker ensemble |
+| 96 | `096_staff_remainder.sql` | Fraction de personnel perdu reportée par monde (`bodies.workforce_remainder`, entier borné, 0 par défaut) | 001 | DROP de la colonne. La fraction en cours est perdue. Redéployer l’API et le worker ensemble |
+| 97 | `097_issued_names.sql` | Marque des deux coques de départ encore sous leur nom d’origine (`ships.issued_name`), reprise des seules paires sans ambiguïté | 001 | DROP de la colonne. Les noms enregistrés ne changent pas |
 | 101 | `101_flight_hazards.sql` | Date du dernier intervalle de dangers payé, parts débris et réparation du taux de coque, échéance privée d’éruption, index des routes. Reprend la réparation en cours des coques à quai. Met en file un recalcul unique (`hazard_rebase`) des étoiles exploitées et des cellules de débris occupées | 097. S’applique aussi après 103 | Restaurer ensemble coques, étoiles, champs, rapports et événements depuis une sauvegarde antérieure. Redéployer l’API, le worker et le client ensemble |
 | 102 | `102_junk_contributors.sql` | Auteurs des largages par champ de débris (`junk_contributors`), reprise du seul auteur déjà connu | 017 | DROP de la table. Les auteurs fusionnés après la migration sont perdus. Redéployer l’API et le worker ensemble |
 | 103 | `103_vehicle_freight.sql` | Ranger une coque inerte en soute et partager le compteur de conteneurs des unités au sol | 060, 084, 085 | Restaurer ensemble les coques, unités et événements de la sauvegarde avant migration si un transfert a eu lieu |
@@ -123,6 +125,7 @@ lors d'un retour en arrière. Aucun lancement externe dans cette mission.
 | `SESSION_SECRET` | signature des cookies de session (≥ 32 car., dédié) | oui |
 | `UNIVERSE_SEED` | graine de l'univers de production (fixée UNE fois, ne change jamais) | oui |
 | `LUCK_PEPPER` | secret du tirage de pocket-luck §2.2b (≥ 16 car., dédié) — anti-farming multi-starter ; **rotatable** sans re-générer les poches | oui |
+| `TIME_SCALE` | vitesse de l’horloge du jeu, la même pour l’API et le worker. Valeur de production à décider par le responsable (O6.34) | oui |
 | `API_PORT`, `CLIENT_ORIGIN`, `TICK_MS` | voir `game/.env.example` | non (défauts) |
 | `ATG_TEST_ENDPOINTS` | **NE JAMAIS provisionner en production** — instrumentation E2E (§15) | interdit en prod |
 | `CENSUS_PER_DAY` | cadence du census global (entier > 0, défaut 4 [TUNE]) | non (défaut) |

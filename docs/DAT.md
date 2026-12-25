@@ -27,7 +27,8 @@
 
 ## 2. Components
 
-- **Web client** — browser game, **desktop/tablet only (no mobile)**. React +
+- **Web client** — browser game, for desktop and tablets, shown whole and
+  scaled on a phone (§14.69). React +
   Vite. The map and colony use one orthographic three.js camera with
   planar navigation, orbit and tilt. Inspect hulls in perspective. A
   common material library carries the albedo, registered normals, relief
@@ -39,9 +40,8 @@
   renders lazily-evaluated server state and interpolates.
 - **Audio subsystem (client-only)** — Web Audio graph
   `source → voiceGain → busGain → masterGain → destination` with four buses
-  (`master`/`music`/`ambience`/`sfx`). Drives three cross-faded BGM beds by
-  active view, sums per-building-type ambience loops on the planet, and fires
-  one-shot selection stingers. `AudioContext` starts suspended (autoplay
+  (`master`/`music`/`ambience`/`sfx`). Music, places, machines and replies
+  follow AUDIO_PLAN §§8–11. The opening catalogue of July is part of them. `AudioContext` starts suspended (autoplay
   policy); the first user gesture resumes it. Assets are generated offline via
   `game/scripts/genAudio.mjs` (fal `fal-ai/stable-audio`, `FAL_KEY` in root
   `.env`, never committed) and shipped as `.ogg`+`.mp3` under
@@ -57,8 +57,8 @@
   Codex owns *no* numbers of its own — every value renders live from the same
   `@atg/shared` constants the simulation runs on (`TRACE_MINING_T_PER_DAY`,
   `EFFICIENCY_*`/`efficiency()`, `UNEMP_*`, `popv2` epochs…), text lives in the
-  typed `src/codex/strings.ts` namespace (`codexEn`; the future mechanical
-  migration to `t.codex.*` is documented), and curves are plotted from the
+  typed `src/codex/strings.ts` namespace (English, with the French
+  articles in `stringsFr.ts`), and curves are plotted from the
   real shared functions. A unit test
   asserts each documented value equals its live constant, so a balance change
   can never leave the manual stale. Distinct from the developer canon
@@ -150,16 +150,13 @@ Authoritative tables (details in `docs/DESIGN_GUIDE.md`):
    served by `worldTechAvailability` (pure roll with `richness` +
    force-union of standing building keys, cap ≥ inherited level). No new
    tables: bodies/deposits/buildings/planet_stock/config only.
-6. **Colonization (implemented, chunks N + BD; reform spec'd, owner decision
-   2026-07-24 — not yet coded):** *Current build* = fit colony kit (Civil M/L,
-   `colony_program` unlocked + workshop L2 active; cost = fitting +
-   terraform core + provisions). *Reform (GB §19.3, DG §12, migration 041):*
-   the base spaceport becomes never-seed-masked; a world's **first colonizer
+6. **Colonization (implemented, GB §19.3, DG §12, migration 041):** the
+   base spaceport becomes never-seed-masked; a world's **first colonizer
    accessory is free** on active spaceport L1 + `colony_program` (persisted
    `bodies.free_colonizer_granted`, once ever, survives ownership transfer);
    further colonizers are crafted at the spaceport for a basics-only,
    deposit-biased cost; workshop L2 and the terraform core drop out of the
-   chain. Below describes the *current* implemented loop.
+   chain.
    Embark an explicit C/A/S manifest (active
    spaceport, pax caps, available cohorts, no moral guard; assigned staff is
    reduced pro rata when actives leave) → fly to a hovered wild non-poison planet →
@@ -558,8 +555,8 @@ root README defines the launch procedure, including the PostgreSQL 16
 container. `scripts/startDb.sh` reuses the image that created the existing
 container and refuses a different `ATG_DB_IMAGE`, which only applies to a
 new volume. `stopDev` keeps the container. The transactional
-migration runner uses an advisory lock. Local `schema_migrations` matches
-all 64 supplied SQL files through 085. See SCHEMA for the sequence.
+migration runner uses an advisory lock. `schema_migrations` lists every
+SQL file supplied in `game/packages/server/migrations/`. See SCHEMA for the sequence.
 The numbers deliberately have gaps.
 
 - Registration opens the starter sector. Population, staffing, health,
@@ -645,7 +642,7 @@ situations, prepared separately from the opening sector.
 
 ## 10. Launch commands
 
-Site (current): `bundle exec jekyll serve`. Game (from `game/`):
+Game (from `game/`):
 
 | Command | Effect |
 |---|---|
@@ -685,7 +682,7 @@ Site (current): `bundle exec jekyll serve`. Game (from `game/`):
   at-least-once event queue replays, the API surfaces a retryable
   error. Accepted for v1; revisit if observed in telemetry.
 
-## 12. 3D client target (O1)
+## 12. 3D client (O1)
 
 Use the three.js dependency already present in the chart for both scenes.
 Rendering owns cameras, meshes, visual time and their cleanup. Server views
