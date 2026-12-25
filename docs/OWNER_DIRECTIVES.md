@@ -201,7 +201,7 @@ with the owner.
 - **Before unlocking a technology.** The player confirms that paying gives the right to build only. Specified: DESIGN_SYSTEM_APP §14.94, BACKLOG O1.60. In the game.
 - **Former interface.** Planet statistics, technology tree and every remaining window take the look of the bridge. BACKLOG O1.61, O1.66. Under way.
 - **Ship panel.** Real tabs, one family of orders at a time. BACKLOG O1.63. Not in the game.
-- **Trip selector and radar.** The selector shows its target and never reveals an unknown one. A selected ship shows its radar and radar ranges move. BACKLOG O1.64, O1.65. Not in the game.
+- **Trip selector and radar.** The selector shows its target and never reveals an unknown one. A selected ship shows its radar and radar ranges move. Specified: DESIGN_SYSTEM_APP §§14.96–14.97, BACKLOG O1.64, O1.65. In the game.
 - **Space debris.** Visible and selectable within radar range, near a world as in deep space, with three to five models. BACKLOG O1.67. Not in the game.
 - **Coordination.** The main agent works alone with its own missions. The other assistant is not used under 5 % of its week, nothing new starts under 8 %. Commit and push regularly. Specified: CLAUDE_PROJECT.md. In force.
 

@@ -18,7 +18,6 @@ session `d6a714f1`. Dossiers : `.tmp/claude/<mission>-u/`.
 | `wf_6045d0f6-ba5` | audit-gaps-p4-p7 | relecture `vaults-founding` (O2.37, O3.5) | en cours, reprise 25/12 13:55 |
 | `wf_80a44e2f-b4a` | owner-feedback-units | `french-names` (O1.52, O1.62) | en cours, repris 25/12 13:55 |
 | `wf_15ffe2d5-c37` | ship-panel-sight-conquest | `ship-tabs` (O1.63), relecture `conquest-proofs` (O4.20) | en cours, reprises 25/12 13:55 |
-| `wf_15ffe2d5-c37` | ship-panel-sight-conquest | `trip-sight` (O1.64, O1.65) | livré, relu 16:36 |
 | `claude -p`, Sonnet | `.tmp/claude/kilo-population-u/MISSION.md` | `kilo-population` (O1.71) | livré 18:05, à relire et à jouer |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
@@ -38,6 +37,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 25/12 | `where-units` (O1.57) | Opus | forfait | non relevée | forfait | acceptée, conflits résolus à l’intégration |
 | 25/12 | `codex-backfill` (O1.53) | Opus | forfait | non relevée | forfait | acceptée |
 | 25/12 | `unlock-look` (O1.60, O1.61) | Opus | forfait | non relevée | forfait | retouchée, un prix calculé deux fois |
+| 25/12 | `trip-sight` (O1.64, O1.65) | Opus | forfait | non relevée | forfait | retouchée, cadrage adapté à l’orbite |
 
 ## Preuves du coordinateur
 

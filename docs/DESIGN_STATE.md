@@ -120,7 +120,7 @@ Established on 2026-12-25 by reading the documents, the journal and the code
 | New course in flight | Allowed, the unspent fuel returns | 2026-12-24 | [FLIGHT §20](FLIGHT.md#20-a-new-course-in-flight) | served | O2.25 |
 | Dangers on the way | A crossing costs what it costs at rest | 2026-12-24 | [FLIGHT §21](FLIGHT.md#21-what-a-course-crosses) | served, proof open | O2.26 |
 | Way out of a course | A selected Sovereign can always cancel | 2026-12-25 | [FLIGHT §27.1](FLIGHT.md#271-a-course-always-has-a-way-out) | served, proof open | O1.56 |
-| Trip selector | Shows its target, reveals no unknown one | 2026-12-25 | [BACKLOG](BACKLOG.md#work-stack) | specified | O1.64 |
+| Trip selector | Shows its target, reveals no unknown one | 2026-12-25 | [DESIGN_SYSTEM_APP §14.96](DESIGN_SYSTEM_APP.md#1496--the-target-on-the-course-review) | served, proof open | O1.64 |
 | Gates | Shared cost by consent. No wear. A lost end leaves a one-way exit | 2026-12-24 | [GAME_BOOK §6](GAME_BOOK.md#6-movement--navigation) | served, proof open | O2.24 |
 | Landing | Self, friends, neighbours, everyone, exclusions and reserved berths. Landing wears the hull | 2026-12-23 | [DIPLOMACY §4](DIPLOMACY.md#4-gates-landing-and-allied-facilities) | served | – |
 | Flight instructions | A ship may follow automatic orders | 2026-12-24 | [FLEET_INSTRUCTIONS](FLEET_INSTRUCTIONS.md) | served | – |
@@ -199,7 +199,7 @@ Established on 2026-12-25 by reading the documents, the journal and the code
 | Management by objects | Open the object, see pictures and quantities | 2026-07-23 | [DESIGN_SYSTEM_APP §5.1](DESIGN_SYSTEM_APP.md#51-icon-first-command-deck-owner-directive-2026-07-23) | served | – |
 | Hand of cards | Useful cards only, folded | 2026-07-20 | [DESIGN_SYSTEM_APP §5](DESIGN_SYSTEM_APP.md#5-core-components) | served | – |
 | Ship panel | Real tabs | 2026-12-25 | [BACKLOG](BACKLOG.md#work-stack) | specified | O1.63 |
-| Radar | Drawn and moving for the selected ship | 2026-12-25 | [BACKLOG](BACKLOG.md#work-stack) | specified | O1.65 |
+| Radar | Drawn and moving for the selected ship | 2026-12-25 | [DESIGN_SYSTEM_APP §14.97](DESIGN_SYSTEM_APP.md#1497--radar-of-the-selected-ship) | served, proof open | O1.65 |
 | Where units are | Landed, docked and stored units leave the chart | 2026-12-25 | [GAME_BOOK §17](GAME_BOOK.md#17-rendering) | served, proof open | O1.57 |
 | Phone | The whole bridge, scaled | 2026-12-25 | [DESIGN_SYSTEM_APP §7](DESIGN_SYSTEM_APP.md#7-platforms--responsive) | served, proof open | O6.46 |
 | Languages | One per screen, French or English | 2026-12-24 | [DESIGN_SYSTEM_APP §14.54](DESIGN_SYSTEM_APP.md#1454-language-through-a-change-of-station) | partly served | O1.52, O1.62 |

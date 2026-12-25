@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-64 | docs/GAME_BOOK.md §4 | docs/FLIGHT.md §8/21 | docs/DESIGN_SYSTEM_APP.md §14.5 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @spec docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 26 | docs/FLIGHT.md §8/20 | docs/SCHEMA.md §095 | docs/MANUAL_PLAN.md §5 */
@@ -41,7 +42,6 @@ import {visibleBodies} from './world.js'
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.5 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
 /** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §8.8/10.4 | docs/SCHEMA.md §101 | docs/MANUAL_PLAN.md §5 */
 import { checkDeparture } from '../sim/stoppedHazards.js';
-import { bodiesAlong, discGrid } from '../sim/hazardGrid.js';
 import { onStationHp, prepareConvoy, wakeCarrier } from '../sim/convoy.js';
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §13 | docs/DESIGN_GUIDE.md §8.1 | docs/GAME_BOOK.md §12 | docs/MANUAL_PLAN.md §4 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.7 | docs/MASTER_PLAN.md §W7 | docs/COMBAT.md §6 | docs/DESIGN_GUIDE.md §5 */
@@ -572,21 +572,25 @@ export function scheduleTrip(pc: number, paces: readonly TripPace[], nowMs: numb
   };
 }
 
+/** Stars on this captain's chart right now. A departure answers at once, in
+ * fuel, wear and arrival time: weighing an undiscovered star there would
+ * tell where it is. The same reading runs whether or not one is near.
+ * @spec docs/BACKLOG.md#O1-64 | docs/GAME_BOOK.md §4 | docs/FLIGHT.md §8/21 */
+export async function knownStars(client:pg.PoolClient,playerId:string) {
+  return (await visibleBodies(client,playerId)).filter(b=>b.bodyType==='star');
+}
+
+export type KnownStars=Awaited<ReturnType<typeof knownStars>>;
+
 /** Read-only propulsion snapshot, shared with the departure review.
  * The ship and any berth or attached craft are locked by the caller. */
-export async function effectiveDrive(client:pg.PoolClient,ship:ShipRow,origin:Plot,nowMs:number,timeScale:number) {
+export async function effectiveDrive(client:pg.PoolClient,ship:ShipRow,origin:Plot,nowMs:number,timeScale:number,stars?:KnownStars) {
   const moveAccessories: string[]=Array.isArray(ship.accessories)?ship.accessories:[];
   const moveConvs = (ship.conversions??{}) as Record<string,{runPct?:number;boostUntilMs?:number}>;
   const slingKey=moveAccessories.includes('gravity_sling_enhanced')?'gravity_sling_enhanced':'gravity_sling';
-  let inStarWindow=false;
-  if((moveConvs[slingKey]?.runPct??0)>0){
-    const {rows}=await client.query(
-      `SELECT 1 FROM bodies WHERE body_type='star'
-         AND ${discGrid} AND (x-$1::float)^2 + (y-$2::float)^2 <= $3::float^2 LIMIT 1`,
-      [origin.x,origin.y,GRAVITY_SLING.windowPc],
-    );
-    inStarWindow=rows.length>0;
-  }
+  // Only a star this captain can see assists the launch, as the review says.
+  const inStarWindow=(moveConvs[slingKey]?.runPct??0)>0
+    && (stars??await knownStars(client,ship.owner_id)).some(star=>Math.hypot(star.x-origin.x,star.y-origin.y)<=GRAVITY_SLING.windowPc);
   const stats=flightDrive({
     hullCategory:ship.hull_category,hullSize:ship.hull_size,engineType:ship.engine_type??null,upgrades:ship.upgrades??{},
     used:containersUsedTotal(ship.cargo??{},ship.item_cargo,Number(ship.vehicle_containers??0)),
@@ -605,6 +609,9 @@ export interface WingDeparture {
   eventId?:string
   reserve:number
   take?:number
+  /** Chart read before the first hull leaves. A hull under way loses sight of
+   * its star, which must not deprive the hulls that leave after it. */
+  stars?:KnownStars
 }
 
 export async function moveShip(
@@ -810,7 +817,7 @@ export async function dispatchFlight(
 
   const turn = turning ? await settleFlownLeg(client, ship, origin, nowMs) : undefined;
   const payment: PaidLeg = { id: randomUUID(), draws: [] };
-  const {moveAccessories,moveConvs,stats}=await effectiveDrive(client,ship,origin,nowMs,timeScale);
+  const {moveAccessories,moveConvs,stats}=await effectiveDrive(client,ship,origin,nowMs,timeScale,wing?.stars);
   const trip=scheduleTrip(distance,wing?.paces??stats.paces,nowMs,timeScale);
   if(wing){
     if(!canKeepPace(stats.paces,wing.paces))throw new CommandError('not_available',notices.fleetCheck)
@@ -828,7 +835,7 @@ export async function dispatchFlight(
     : 'ram_scoop';
   const scoopPct = moveConvs[scoopKey]?.runPct ?? 0;
   if (scoopPct > 0 && ship.engine_type) {
-    const fieldStars = await bodiesAlong(client, origin, { x: destX, y: destY }, nowMs);
+    const fieldStars = wing?.stars ?? await knownStars(client, playerId);
     const scoop = scoopAlong(origin, { x: destX, y: destY }, fieldStars, {
       engineType: ship.engine_type, runPct: scoopPct, enhanced: scoopKey.endsWith('_enhanced'),
     });

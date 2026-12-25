@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-65 | docs/GAME_BOOK.md §4 | docs/MANUAL_PLAN.md §5/10.79 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
 /** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @spec docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 26 | docs/MANUAL_PLAN.md §5 */
@@ -49,6 +50,8 @@ import {
   STAR_FLARE_FRACTION, INTEL_TIER_STRATEGIC, JUNK_DUMPS_PER_DAY, JUNK_NO_DUMP_STARTER_PC,
   HARVEST_D_SAFE_PC,HARVEST_D_MAX_PC,
   PROBE,
+  PROBE_SCAN_PC,
+  SHIP_SCAN_PC,
   FUEL_TRANSFER_RADIUS_PC,
   MIN_CREW,
   COLONY_MIN_SETTLERS,
@@ -113,6 +116,7 @@ export const CODEX_FACTS = {
   },
   flight: {
     minimum: MIN_FLIGHT_PC,
+    radar: { ship: SHIP_SCAN_PC, probe: PROBE_SCAN_PC },
     hazards: {
       radius: HAZARD_RADIUS_PC, floor: HULL_WEAR_FLOOR_HP, percent: HULL_WEAR_FRACTION_PER_DAY * 100,
       cell: JUNK_CELL_PC, impact: JUNK_IMPACT_HP_PER_T, stopped: JUNK_HAZARD_HP_PER_T_PER_DAY,

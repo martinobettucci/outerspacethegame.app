@@ -801,8 +801,8 @@ allow passage while video is unavailable.
 
 ### 14.9 · Survey instruments on the star chart
 
-O1/O2. Preserve the selected local telescope halo and rotating sweep
-(GAME_BOOK §4, onboard optics included). Give the beam a fine head with
+O1/O2. Every selected instrument, ship radar included, has a halo and a
+rotating sweep (GAME_BOOK §4, §14.97). Give the beam a fine head with
 a short phosphor decay and graduated range marks against the unlit sky.
 An abrupt upper edge across half the image can be mistaken for a light
 shaft. Taper the return over distance, keep the full boundary legible
@@ -1840,3 +1840,15 @@ Technology chart. Six columns share the width of the glass. A key is 108 to
 glyph and a word, so colour is never the only sign. The column gives the tier.
 The dossier scrolls beside the chart and keeps its unlock key below. A chart
 and its dossier are two readings side by side, each with its own scroll.
+
+## 14.96 — The target on the course review
+
+Galaxy, course review. The sheet opens with the picture of the target in an instrument well, then its name, type, owner and distance. Reuse the portrait of the chart. A contact without a survey is a plain silhouette marked Not surveyed. A free point shows an empty chart, its coordinates and the note that no contact is known there. Use that same note for every free point.
+
+The chart moves so that ship, course and target stay whole in the part of the glass that the sheet leaves free. The size of a sun and the place of a berthed ship beside its world count. A drag beside the sheet looks around and keeps the sheet open. Adjust course gives back the earlier framing unless the player moved the chart. With reduced motion the view changes at once. The sheet is 795 px wide at most and gives up width on a small desktop. Coordinates and their unit stay on one line. Checked at 1440 × 900, 1152 × 720 and on the phone view, in both languages, and in English at 1920 × 1080, 1280 × 600, 1024 × 768 and 820 × 1000.
+
+## 14.97 — Radar of the selected ship
+
+Galaxy. A selected ship shows one solid blue circle at its real range, with a turning beam and a fading wake behind it. The boundary lights up where the beam passes. Range marks stand every 5 pc up to 100 pc and every 25 pc beyond. Line widths are in screen pixels, so 20 pc on a phone reads like 460 pc on a desktop. Dashed circles stay reserved for fuel and supplies.
+
+Flight shows the row Ship radar, or Probe telescope, with its range. The button frames the circle around the current position of the ship. The circle follows the hull without a jump. With reduced motion the beam rests and the circle stays. The backup chart draws the same instrument and takes the place of the lost one. Checked at 1440 × 900, 1152 × 720 and on the phone view, in both languages.

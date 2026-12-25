@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-65 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.81 | docs/DESIGN_SYSTEM_APP.md §14.9/14.97 | docs/MANUAL_PLAN.md §10.79 */
+/** @spec docs/BACKLOG.md#O1-64 | docs/DAT.md §14.80 | docs/DESIGN_SYSTEM_APP.md §14.96 | docs/MANUAL_PLAN.md §10.78 */
 /** @spec docs/BACKLOG.md#O1-57 | docs/GAME_BOOK.md §17 | docs/ANIMATION.md §16 | docs/DAT.md §14.77 | docs/DESIGN_SYSTEM_APP.md §14.92 | docs/MANUAL_PLAN.md §10.74 */
 /** @spec docs/BACKLOG.md#O1-38 | docs/BACKLOG.md#O1-46 | docs/ASSET_PIPELINE.md §10.12 | docs/DESIGN_SYSTEM_APP.md §§5.1, 14.9, 14.80 | docs/MANUAL_PLAN.md §10.60 | docs/DAT.md §14.60 */
 /** @spec docs/BACKLOG.md#O2-20 | docs/FLIGHT.md §18 | docs/GAME_BOOK.md §21/§22 | docs/ANIMATION.md §5 | docs/DESIGN_SYSTEM_APP.md §14.35 | docs/DAT.md §14.17 | docs/MANUAL_PLAN.md §10.14 | docs/AUDIO_PLAN.md §10 */
@@ -10,12 +12,14 @@ import { hitSignal, type Plot } from './signalBerths';
 /** @spec docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.6–§14.7 | docs/OVERHAUL.md §O6.7 | docs/MANUAL_PLAN.md §6 */
 import { Scene } from 'three';
 import { motionSignal } from '../../access/motionSignal';
-import { plotScope,sweepAngle,type LocalScope } from './telescope';
+import { carryScope,plotScope,sweepAngle,type LocalScope } from './telescope';
 import type { GalaxyBody, DerelictView, JunkFieldView, ShipView, StargateView } from '../../api';
 import { chartFootprints, chartPanels, recoveryPlots } from './chartLayout';
 
 import { stationLeaders, prepareChart, frameHeight, interpolatedShip, chartLabels } from './chartLayout';
 import { berth, type Footprint } from './chartTraffic';
+import { plotCourse, type PlannedCourse } from './courseLine';
+import type { PlanView } from './orbit';
 import type { ChartActions, ChartPick } from './orrery';
 import { chartStations, type Station } from '../whereabouts';
 import { ORBIT_PERIOD, orbitLane, placeMarks } from './chartOrbit';
@@ -50,11 +54,12 @@ export function signalChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
   const marks = new Map<ShipView, Footprint>();
   let last = { x: rig.view.x, z: rig.view.z };
   const quiet=motionSignal();
+  let course: PlannedCourse | null = null;
   const sensor=()=>scene.getObjectByName('tele-scan-sweep')?.userData.scope as LocalScope | undefined;
   function draw() {
     const at = Date.now();
     // The whole fleet: a landed craft has no marker and can still be tracked.
-    const followed = active && tracking && !targeting && formation.ordered.find((v) => v.id === active);
+    const followed = active && tracking && !targeting && !course && formation.ordered.find((v) => v.id === active);
     if (followed) {
       const xy = interpolatedShip(formation.leaders.get(followed.id) ?? followed, at);
       rig.focus(xy.x, xy.y);
@@ -113,6 +118,7 @@ export function signalChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
       link(rig.project(x, z0 - far), rig.project(x, z0 + far));
       link(rig.project(x0 - far, z), rig.project(x0 + far, z));
     }
+    carryScope(scene.getObjectByName('tele-scan-sweep'),ships,formation.leaders,at);
     const scope=sensor();
     if(scope)plotScope(c,rig,scope,sweepAngle(quiet.matches?0:performance.now()*.001));
     for (const g of gates) {
@@ -188,6 +194,8 @@ export function signalChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
         }
       }
     }
+    if (course)
+      plotCourse(c, rig, course.from(), course.to, radii.get(course.id ?? '') ?? 3, quiet.matches ? 0 : performance.now() * 0.001);
     marks.clear();
     const counts = new Map<string, number>();
     const rings = new Map<string, ShipView[]>();
@@ -341,7 +349,7 @@ export function signalChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
   resize();
   const interval = setInterval(() => {
     if (!document.hidden && (ships.some((s) => s.mission) ||
-        (!quiet.matches && (sensor() || ships.some((s) => stations.get(s.id)?.place === 'orbit'))))) draw();
+        (!quiet.matches && (course || sensor() || ships.some((s) => stations.get(s.id)?.place === 'orbit'))))) draw();
   }, 250);
   quiet.addEventListener('change',draw);
   screen.addEventListener('keydown', input);
@@ -383,6 +391,16 @@ export function signalChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
       rig.set({ zoom: value });
       draw();
     },
+    view(pose: PlanView) {
+      rig.set(pose);
+      draw();
+    },
+    plan(next: PlannedCourse | null) {
+      course = next;
+      draw();
+    },
+    /** This display draws no globes. The sheet shows its own symbol. */
+    portrait: (_body: GalaxyBody, _canvas: HTMLCanvasElement) => false,
     dispose() {
       detach();
       watch.disconnect();

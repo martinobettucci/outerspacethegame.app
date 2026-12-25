@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-65 | docs/GAME_BOOK.md §4 | docs/MANUAL_PLAN.md §5/10.79 */
 /** @verifies docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 26 | docs/MANUAL_PLAN.md §5 */
 /** @verifies docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 25 | docs/MANUAL_PLAN.md §5 */
 /** @verifies docs/BACKLOG.md#O2-25 | docs/FLIGHT.md §8/20 | docs/MANUAL_PLAN.md §5 */
@@ -32,7 +33,7 @@ import {
   SERVICE_DISTANCE_PC,
   HOVER_SURVIVAL_T_PER_CREW_PER_DAY,
   CREW_OXYGEN_PER_DAY,
-  MIN_FLIGHT_PC,
+  MIN_FLIGHT_PC, PROBE_SCAN_PC, SHIP_SCAN_PC,
   GAME_DAY_SECONDS,
   HAZARD_RADIUS_PC, HULL_WEAR_FLOOR_HP, HULL_WEAR_FRACTION_PER_DAY,
   JUNK_IMPACT_HP_PER_T, JUNK_HAZARD_HP_PER_T_PER_DAY,
@@ -91,6 +92,7 @@ describe('CODEX_FACTS binds live @atg/shared constants (anti-drift)', () => {
   it('crew, exploration and settlement', () => {
     expect(CODEX_FACTS.flight).toEqual({
       minimum: MIN_FLIGHT_PC,
+      radar: { ship: SHIP_SCAN_PC, probe: PROBE_SCAN_PC },
       hazards: {
         radius: HAZARD_RADIUS_PC, floor: HULL_WEAR_FLOOR_HP, percent: HULL_WEAR_FRACTION_PER_DAY * 100,
         cell: JUNK_CELL_PC, impact: JUNK_IMPACT_HP_PER_T, stopped: JUNK_HAZARD_HP_PER_T_PER_DAY,

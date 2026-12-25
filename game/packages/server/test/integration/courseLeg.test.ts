@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-64 | docs/FLIGHT.md §8 */
 /** @verifies docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 */
 /** @verifies docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 */
 /** @verifies docs/BACKLOG.md#O2-25 | docs/FLIGHT.md §8/9/11/12/14/20/21 | docs/DESIGN_GUIDE.md §9.1/9.2 | docs/FLEET_INSTRUCTIONS.md §4 | docs/MANUAL_PLAN.md §5 */
@@ -129,8 +130,10 @@ it('returns only unflown probe grades, then prepays the next leg in the newly se
 });
 
 it('prices the current load, expired primer and new gravity window, settling exposure on each segment once', async () => {
-  const { s, id, plot, fly, hull, star } = await setup();
+  const { s, captain, id, plot, fly, hull, star } = await setup();
   await star(12, 6);
+  // A star assists a departure only while it is on the captain's chart.
+  await s.ship(captain, 'Lookout', { category: 'personal', dx: 25 });
   await pool.query(`UPDATE ships SET accessories='["jump_primer","gravity_sling"]', conversions=$2 WHERE id=$1`,
     [id, { jump_primer: { boostUntilMs: s.now + day / 4 }, gravity_sling: { runPct: 100 } }]);
   const first = await fly(plot(24));

@@ -32,9 +32,11 @@ export function dwellMult(accessories: readonly string[]): number {
   return [1, 2, 3][grade(accessories, 'docking_clamps')]!;
 }
 
-/** signal_mirror : rayon de scan du vaisseau (pc) — 20 de base. */
+/** signal_mirror : rayon de scan du vaisseau (pc) — 20 de base.
+ * @spec docs/BACKLOG.md#O1-65 | docs/DAT.md §14.81 */
+export const SIGNAL_MIRROR_SCAN_PC = { basic: 60, enhanced: 100 } as const;
 export function shipScanPc(accessories: readonly string[], basePc: number): number {
-  return [basePc, 60, 100][grade(accessories, 'signal_mirror')]!;
+  return [basePc, SIGNAL_MIRROR_SCAN_PC.basic, SIGNAL_MIRROR_SCAN_PC.enhanced][grade(accessories, 'signal_mirror')]!;
 }
 
 /** survey_suite : +1 palier d'intel en survol, plafonné L2 / L3. */

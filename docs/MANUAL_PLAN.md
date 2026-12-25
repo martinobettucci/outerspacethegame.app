@@ -737,3 +737,11 @@ In the construction chapter, before the unlock paragraph, explain the columns,
 the lines, the word on each key and the file beside the chart. Name no design,
 no number of designs and no later column. The words for the states match the
 screen in both languages.
+
+## 10.78 — The picture of a destination
+
+Flight & settlement chapter, under its own heading before Known hazards. Say that the review opens with the picture of the target, that the chart shows ship and target together, and that a drag looks around. Explain the silhouette marked Not surveyed, and the free point with no known contact. Do not suggest that something may be hidden there.
+
+## 10.79 — Ship radar
+
+Flight & settlement chapter, heading Ship radar. Explain the solid circle, the turning beam and the button that frames it. Read the ordinary range and the range of a simple probe from the shared rule. Say that the circle travels with the ship, that a ship in flight charts no new world until it stops, and that only a probe with a telescope charts on the way. Distinguish the dashed circles of fuel and supplies. Mention reduced motion. Say that some equipment extends the circle, without naming it. Say that a ship docked aboard a carrier shows no circle and that the carrier watches for other ships.

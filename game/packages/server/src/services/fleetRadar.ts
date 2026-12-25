@@ -1,8 +1,8 @@
+/** @spec docs/BACKLOG.md#O1-65 | docs/GAME_BOOK.md §4 | docs/COMBAT.md §15 | docs/DAT.md §14.81 */
 /** @spec docs/BACKLOG.md#O4-7 | docs/BACKLOG.md#O4-8 | docs/COMBAT.md §18 | docs/SCHEMA.md §094 | docs/DAT.md §14.41 | docs/DESIGN_SYSTEM_APP.md §14.64 | docs/MANUAL_PLAN.md §10.41 */
 /** @spec docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
 import type pg from 'pg';
-import { combatDistance, shipScanPc, type ShipContact, type ThreatRecord, type Vec2 } from '@atg/shared';
-import { BASE_SKY_PC, PROBE_SCAN_PC, SHIP_SCAN_PC, TELESCOPE_SCOPE_PC_PER_LEVEL } from './world.js';
+import { combatDistance, hullRadar, RADAR_STATUSES, telescopeRangePc, type ShipContact, type ThreatRecord, type Vec2 } from '@atg/shared';
 import { hullPoint, hullRows, exposed, type Fighter } from './combatHulls.js';
 import type { ShipRow } from '../sim/shipDrain.js';
 import { combatMs, type CombatReader } from './combatRules.js';
@@ -29,30 +29,28 @@ export async function instruments(c: CombatReader, playerId: string, nowMs: numb
   const scopes: Scope[] = rows.map((s) => ({
     x: s.x,
     y: s.y,
-    radius: BASE_SKY_PC + TELESCOPE_SCOPE_PC_PER_LEVEL * s.level,
+    radius: telescopeRangePc(s.level),
     level: s.level,
   }));
   const ships = await hullRows(
     c,
     `s.owner_id=$1
     AND (s.follow_ship_id IS NULL OR s.status<>'docked')
-    AND (s.status IN ('hovering','idle','docked','stranded')
-          OR s.status='transit')`,
-    [playerId],
+    AND s.status=ANY($2::text[])`,
+    [playerId, RADAR_STATUSES],
   );
   for (const row of ships) {
-    const probe = row.hull_category === 'probe';
-    const level = probe && row.probe_level >= 2 ? 1 : 0;
+    const { radiusPc, telescopeLevel } = hullRadar({
+      hullCategory: row.hull_category,
+      probeLevel: row.probe_level,
+      accessories: row.accessories,
+    });
     scopes.push({
       ...hullPoint(row, nowMs),
       vessel: { id: row.id, name: row.name },
-      level,
+      level: telescopeLevel,
       ...((row.leader ?? row).status === 'transit' && { motion: row }),
-      radius: probe
-        ? level
-          ? BASE_SKY_PC + TELESCOPE_SCOPE_PC_PER_LEVEL
-          : PROBE_SCAN_PC
-        : shipScanPc(row.accessories ?? [], SHIP_SCAN_PC),
+      radius: radiusPc,
     });
   }
   return scopes;

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-65 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.81 | docs/DESIGN_SYSTEM_APP.md §14.9/14.97 | docs/MANUAL_PLAN.md §10.79 */
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O2 | docs/DESIGN_SYSTEM_APP.md §14.9 | docs/GAME_BOOK.md §4 | docs/MANUAL_PLAN.md §4 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P2 “Universe gen” and §P3 “Galaxy map”/“Telescope intel”; docs/GAME_BOOK.md §2/§4/§6/§22; docs/DESIGN_GUIDE.md §2/§9; docs/MASTER_PLAN.md §W4. */
 /**
@@ -5,21 +6,20 @@
  * 2026-07-20, JOURNAL) — maths pures, testables sans three.js :
  *
  * - halo de portée télescope à la sélection d'une planète équipée
- *   (rayon = ciel du monde : BASE_SKY 60 pc + 200 pc × niveau — miroir
- *   client de server/services/world.ts, purement décoratif : le
+ *   (rayon = ciel du monde, règle partagée `telescopeRangePc` ; le
  *   brouillard réel reste calculé serveur, union de tous les scopes) ;
  * - cercles d'autonomie du vaisseau sélectionné : pointillés ROUGE =
  *   panne sèche avec 5 % de tolérance (0,95 × autonomie), VERT =
  *   aller-retour (0,45 × autonomie).
  */
 
-import { BASE_SKY_PC, TELESCOPE_SCOPE_PC_PER_LEVEL } from '@atg/shared';
+import { BASE_SKY_PC, telescopeRangePc, TELESCOPE_SCOPE_PC_PER_LEVEL } from '@atg/shared';
 export const HALO_BASE_SKY_PC = BASE_SKY_PC;
 export const HALO_PC_PER_LEVEL = TELESCOPE_SCOPE_PC_PER_LEVEL;
 
 /** Rayon du halo télescope pour un niveau de télescope ACTIF (1–3). */
 export function telescopeHaloRadiusPc(level: number): number {
-  return HALO_BASE_SKY_PC + HALO_PC_PER_LEVEL * Math.max(1, Math.min(3, level));
+  return telescopeRangePc(Math.max(1, Math.min(3, level)));
 }
 
 /** Tolérance de sécurité sur l'autonomie (5 % — canon responsable). */

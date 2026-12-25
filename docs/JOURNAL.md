@@ -9561,3 +9561,34 @@ Décision : la Bourse devient un poste de la passerelle, sous le Marché, avec l
 - Prix d’une unité de combat : la carte garde le prix envoyé par le serveur (O4.18). Le calcul ajouté par O1.60 pour ce même prix est retiré, un seul suffit.
 - La ligne anglaise vue dans les enchères par la relecture d’O1.53 est réglée par O1.51.
 - O1.53 reste ouvert : deux chapitres du Codex ne sont pas écrits, les télescopes et la découverte, puis la gouvernance et le vaisseau personnel.
+
+### 2026-12-25 · O1.64 · L’aperçu de la cible et le secret du vide
+
+- Constat : le serveur révélait une étoile inconnue. La fronde gravitationnelle lisait toutes les étoiles proches de la route, et le collecteur dynamique tous les corps traversés. Près d’une étoile non découverte, le carburant, l’usure et l’heure d’arrivée différaient de ceux d’un vol dans le vide. Le lancement utilise maintenant les seules étoiles visibles du Souverain.
+- Tranché : une étoile inconnue ne donne donc aucun avantage de fronde ni de collecteur. Écarté : garder l’avantage et le taire à l’écran, car le carburant payé et l’arrivée le montrent.
+- Preuve : deux lieux de même géométrie, l’un avec des corps cachés, l’autre vide. Les réponses, les requêtes SQL émises, la lecture de la flotte, le virage en vol et les refus sont identiques, à ×1 et à ×3600. Pour la durée, l’essai compare la suite des requêtes et non un chronomètre, trop instable sur une machine chargée.
+- Tranché : l’image vient des portraits déjà utilisés par la carte. Un monde connu sans détail reste une silhouette marquée « Non exploré ».
+- Tranché : le cadrage automatique cède au premier geste du joueur. L’annulation rend le cadrage d’avant, sauf si le joueur a déplacé la carte entre-temps.
+- Tranché : une flotte lit la carte une seule fois, avant le départ de sa première coque. Un vaisseau en vol perd la vue des étoiles. Sans cette lecture unique, le départ de l’éclaireur privait les coques suivantes du collecteur, selon leur ordre.
+- Tranché : le cadrage tient compte de la taille dessinée. Un soleil est bien plus grand qu’un point, et un vaisseau à quai attend à côté du globe. Le premier cadrage laissait souvent le vaisseau derrière la fiche. L’échelle est donc un peu plus petite.
+- `courseLeg.test.ts` créditait une étoile que le joueur ne voyait pas. L’essai place maintenant un vaisseau de veille auprès d’elle.
+
+### 2026-12-25 · O1.65 · Pourquoi le balayage paraissait immobile
+
+- Le balayage tournait bien. En vue téléphone, sur une vraie carte graphique, la scène se redessinait en continu. Le rendu à la demande n’est pas en cause.
+- Cause principale : le faisceau faisait environ un pixel de large, avec un contraste de 2,2 pour 1. Sa traînée était invisible et un tour dure 7,5 s.
+- Au zoom d’ouverture, le cercle de 260 pc sort de l’écran. Il ne reste que ce trait.
+- Un vaisseau n’avait aucun radar dessiné. Ses seuls cercles étaient ceux du carburant et des vivres, en pointillés et fixes.
+- Avec les animations réduites, rien ne bouge. C’est voulu.
+- Défaut trouvé en cherchant : après une perte du contexte graphique, l’ancien écran gardait sa place et le radar de secours s’affichait sous la vitre. La bibliothèque 3D écrit `display:block` sur son écran, ce qui l’emporte sur la règle de masquage. La règle est maintenant prioritaire.
+- Le réglage du téléphone du responsable n’est pas connu. Les animations réduites ou une perte graphique restent donc possibles chez lui, en plus de la cause principale.
+- Tranché : la règle de portée est dans `@atg/shared` (`radar.ts`). Le serveur accorde la vue avec elle et la carte la dessine. Écarté : envoyer le rayon dans chaque vaisseau, car la donnée se déduit de champs déjà envoyés.
+- Tranché : le cercle montre la portée de détection des vaisseaux, qui vaut aussi en vol. Un vaisseau ordinaire ne découvre de nouveaux mondes qu’à l’arrêt. Le Codex le dit.
+- Tranché : amarré à bord d’un porteur, un vaisseau n’affiche pas de radar. Le serveur ne lui accorde aucune détection de vaisseaux (COMBAT §15). Il lui laisse pourtant la vue des mondes : l’écart est inscrit au registre d’incohérences.
+- Tranché : les épaisseurs de trait se mesurent en pixels d’écran. Un cercle de 20 pc se lit comme un cercle de 460 pc.
+- Coût du dessin, mesuré seul à 2265 × 943, médiane de sept séries : plein écran 1,03 ms avant et 1,10 ms après ; 260 pc cadré 0,71 ms avant et 0,72 ms après ; 20 pc cadré 0,69 ms. La cadence de la page entière variait trop sur la machine chargée pour conclure.
+
+### 2026-12-25 · O1.64, O1.65 · Intégration avec l’emplacement des vaisseaux
+
+- Un vaisseau en orbite tourne maintenant autour de son monde (O1.57). Le cadrage de la route réserve tout le tour, passage autour du nom compris. L’essai de cadrage vérifie douze points de l’orbite.
+- Un vaisseau posé reste suivi par la carte, sauf pendant la vérification d’une route, qui garde son propre cadrage.

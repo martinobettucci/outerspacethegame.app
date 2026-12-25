@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-65 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.81 | docs/DESIGN_SYSTEM_APP.md §14.9/14.97 | docs/MANUAL_PLAN.md §10.79 */
+/** @spec docs/BACKLOG.md#O1-64 | docs/DAT.md §14.80 | docs/DESIGN_SYSTEM_APP.md §14.96 | docs/MANUAL_PLAN.md §10.78 */
 /** @spec docs/BACKLOG.md#O1-57 | docs/GAME_BOOK.md §17 | docs/ANIMATION.md §16 | docs/DAT.md §14.77 | docs/DESIGN_SYSTEM_APP.md §14.92 | docs/MANUAL_PLAN.md §10.74 */
 /** @spec docs/BACKLOG.md#O1-38 | docs/BACKLOG.md#O1-46 | docs/ASSET_PIPELINE.md §10.12 | docs/DESIGN_SYSTEM_APP.md §§5.1, 14.9, 14.80 | docs/MANUAL_PLAN.md §10.60 | docs/DAT.md §14.60 */
 /** @spec docs/BACKLOG.md#O2-36 | docs/FLIGHT.md §28 | docs/ANIMATION.md §15 | docs/DESIGN_SYSTEM_APP.md §14.78 | docs/MANUAL_PLAN.md §10.58 | docs/DAT.md §14.59 */
@@ -24,7 +26,7 @@ import { aperture } from './aperture';
 /** @spec docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.3–§14.5 | docs/OVERHAUL.md §O1 | docs/ASSET_PIPELINE.md §10 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 import * as T from 'three';
-import { sweepAngle } from './telescope';
+import { carryScope, sweepAngle } from './telescope';
 import type { GalaxyBody, DerelictView, JunkFieldView, ShipView, StargateView } from '../../api';
 import { celestial, nearestSun } from './celestials';
 import { gateState } from './gate';
@@ -41,6 +43,8 @@ import {
 } from './chartLayout';
 import { markerSignature, navigationAids, shipMarker, type Footprint } from './chartTraffic';
 import { deepSky } from './deepSky';
+import { courseLine, type PlannedCourse } from './courseLine';
+import { worldPortrait } from './worldPortrait';
 import { disposeTree, lights, seedOf } from './atelier';
 import { Picture } from './picture';
 import type { PlanView } from './orbit';
@@ -167,13 +171,14 @@ export function createChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
     gateProgress = '';
   let positionsDirty = true;
   let lastCenter = { x: rig.view.x, z: rig.view.z };
+  let planned: { course: PlannedCourse; line: ReturnType<typeof courseLine> } | null = null;
   function release() {
     if (!tracking || targeting) return;
     tracking = false;
     actions.release();
   }
   function follow() {
-    if (!tracking || !active || targeting) return;
+    if (!tracking || !active || targeting || planned) return;
     // The whole fleet: a landed craft has no marker and can still be tracked.
     const vessel = formation.ordered.find((ship) => ship.id === active);
     if (!vessel) return;
@@ -422,7 +427,12 @@ export function createChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
       w.tick(rig.camera, seconds, w.root.scale.x * rig.scale * renderer.getPixelRatio(),winching.has(w.root.name));
     const sweep = scene.getObjectByName('tele-scan-sweep');
     if (sweep) sweep.rotation.z = sweepAngle(seconds);
+    carryScope(sweep, ships, formation.leaders, Date.now());
     tickShips(seconds);
+    if (planned) {
+      const { course, line } = planned;
+      line.tick(rig, course.from(), course.to, screenRadius.get(course.id ?? '') ?? 3, seconds);
+    }
     const at = Date.now();
     recovery.tick(markers, at, seconds, !motion, aids.ties);
     const transmit = !!actions.listen && (!motion || now - acousticAt >= 75);
@@ -549,6 +559,26 @@ export function createChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
       rig.set({ zoom: value });
       layout();
     },
+    /** An exact view, for the course review. */
+    view(pose: PlanView) {
+      rig.set(pose);
+      layout();
+    },
+    /** Draw a course under review, or remove it. */
+    plan(course: PlannedCourse | null) {
+      planned?.line.dispose();
+      planned = course && { course, line: courseLine() };
+      if (planned) scene.add(planned.line.root);
+      invalidate();
+    },
+    portrait(body: GalaxyBody, canvas: HTMLCanvasElement) {
+      const sun = body.bodyType === 'planet' ? nearestSun(body, bodies.filter((b) => b.bodyType === 'star')) : undefined;
+      return worldPortrait(renderer, canvas, body, sun, rig.camera.quaternion, {
+        weather,
+        environment: scene.environment,
+        finish: (root) => material.finish(root),
+      });
+    },
     dispose() {
       stopped = true;
       cancelAnimationFrame(id);
@@ -557,6 +587,7 @@ export function createChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
       surface.removeEventListener('keydown', keyboard);
       detach();
       endPassage();
+      planned?.line.dispose();
       for(const effect of remnants)retire(effect)
       clouds.dispose();
       sky.dispose();

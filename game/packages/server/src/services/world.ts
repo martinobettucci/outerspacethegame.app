@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-65 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.81 */
 /** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
@@ -20,7 +21,7 @@ import {
   starFieldRadiusPc,
   surveyIntelCap,
   normalizeDemographicCounters,
-  BASE_SKY_PC, TELESCOPE_SCOPE_PC_PER_LEVEL, SPATIAL_GRID_CELL_PC as width,
+  BASE_SKY_PC, TELESCOPE_SCOPE_PC_PER_LEVEL, PROBE_SCAN_PC, SHIP_SCAN_PC, SIGNAL_MIRROR_SCAN_PC, SPATIAL_GRID_CELL_PC as width,
   planetTechAvailability,
   projectPlanetIntel,
   starIsFlaring,
@@ -38,10 +39,7 @@ import { evalLazy, whenReaches } from '../sim/lazy.js';
 import { CommandError, governingArchetypes } from './planets.js';
 import { asBanner } from './diplomacyCore.js';
 
-export { BASE_SKY_PC, TELESCOPE_SCOPE_PC_PER_LEVEL };
-/** Rayon de scan d'une sonde arrivée / d'un vaisseau (pc). [TUNE-GAP] */
-export const PROBE_SCAN_PC = 60;
-export const SHIP_SCAN_PC = 20;
+export { BASE_SKY_PC, TELESCOPE_SCOPE_PC_PER_LEVEL, PROBE_SCAN_PC, SHIP_SCAN_PC };
 
 /** Single sight footprint for planets, nearby hazards, wrecks and gates.
  * The sixth parameter excludes borrowed optics when licensing a report.
@@ -67,9 +65,9 @@ const sight = (owned: string) => `WITH scopes AS (
                WHEN s.hull_category = 'probe' AND COALESCE(s.probe_level, 1) >= 2
                  THEN $2::float + $3::float
                WHEN s.hull_category = 'probe' THEN $4::float
-               -- W9d signal_mirror : scan vaisseau 20 → 60 / 100 pc.
-               WHEN s.accessories @> '["signal_mirror_enhanced"]'::jsonb THEN 100
-               WHEN s.accessories @> '["signal_mirror"]'::jsonb THEN 60
+               -- W9d signal_mirror : le miroir étend le scan du vaisseau.
+               WHEN s.accessories @> '["signal_mirror_enhanced"]'::jsonb THEN ${SIGNAL_MIRROR_SCAN_PC.enhanced}
+               WHEN s.accessories @> '["signal_mirror"]'::jsonb THEN ${SIGNAL_MIRROR_SCAN_PC.basic}
                ELSE $5::float
              END, CASE WHEN s.hull_category='probe' AND s.probe_level>=2 THEN 1 ELSE 0 END
       FROM ships s
@@ -331,8 +329,8 @@ export async function bodyIntel(
        AND (x - $2::float)^2 + (y - $3::float)^2 <=
            (CASE WHEN hull_category = 'probe' AND COALESCE(probe_level,1) >= 2 THEN $6::float
                  WHEN hull_category = 'probe' THEN $4::float
-                 WHEN accessories @> '["signal_mirror_enhanced"]'::jsonb THEN 100
-                 WHEN accessories @> '["signal_mirror"]'::jsonb THEN 60
+                 WHEN accessories @> '["signal_mirror_enhanced"]'::jsonb THEN ${SIGNAL_MIRROR_SCAN_PC.enhanced}
+                 WHEN accessories @> '["signal_mirror"]'::jsonb THEN ${SIGNAL_MIRROR_SCAN_PC.basic}
                  ELSE $5::float END)^2`,
     [playerId, body.x, body.y, PROBE_SCAN_PC, SHIP_SCAN_PC, BASE_SKY_PC + TELESCOPE_SCOPE_PC_PER_LEVEL],
   );

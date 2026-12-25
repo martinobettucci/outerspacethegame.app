@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-65 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.81 | docs/DESIGN_SYSTEM_APP.md §14.9/14.97 | docs/MANUAL_PLAN.md §10.79 */
 /** @spec docs/BACKLOG.md#O4-3 | docs/BACKLOG.md#O4-4 | docs/COMBAT.md §§12–13 | docs/SCHEMA.md §089 | docs/DAT.md §§14.34–14.35 | docs/DESIGN_SYSTEM_APP.md §§14.58–14.59 | docs/MANUAL_PLAN.md §§10.35–10.36 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 const en = {
@@ -62,6 +63,7 @@ const en = {
   flight: 'Flight',
   theSovereignCanTravelTo: 'The Sovereign can travel to your worlds and those of your allies.',
   probeTelescope: 'Probe telescope',
+  shipRadar: 'Ship radar',
   openHull: 'Open hull',
   defenseOrders: 'Defense orders',
   flightProgrammes: 'Flight programmes',
@@ -162,6 +164,7 @@ const fr: typeof en = {
   flight: 'Vol',
   theSovereignCanTravelTo: 'Le Souverain peut rejoindre vos mondes et ceux de vos alliés.',
   probeTelescope: 'Télescope de la sonde',
+  shipRadar: 'Radar de bord',
   openHull: 'Examiner la coque',
   defenseOrders: 'Ordres de défense',
   flightProgrammes: 'Programmes de vol',

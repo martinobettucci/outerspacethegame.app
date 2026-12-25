@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-65 | docs/GAME_BOOK.md §4 | docs/MANUAL_PLAN.md §5/10.79 */
+/** @spec docs/BACKLOG.md#O1-64 | docs/FLIGHT.md §8/9/21 | docs/MANUAL_PLAN.md §5/10.78 */
 /** @spec docs/BACKLOG.md#O1-61 | docs/MANUAL_PLAN.md §§5, 10.77 */
 /** @spec docs/BACKLOG.md#O1-60 | docs/MANUAL_PLAN.md §§5, 10.76 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
@@ -416,6 +418,9 @@ function FlightBody() {
       <p>{copy.turn}</p>
       <p>{copy.turnCost}</p>
       <p>{copy.turnMinimum} · {f.minimum} pc</p>
+      <h3>{copy.sightTitle}</h3>
+      <p>{copy.seeCourse}</p>
+      <p>{copy.unseenCourse}</p>
       <h3>{copy.hazards}</h3>
       <p>{copy.readCourse}</p>
       <p>{copy.fields(f.hazards.radius, f.hazards.percent, f.hazards.floor)}</p>
@@ -466,6 +471,9 @@ function FlightBody() {
       <p className="ls-codex-warn">{copy.supplies}</p>
       <p>{copy.pump}</p>
       <p>{copy.purchase}</p>
+      <h4>{copy.radarTitle}</h4>
+      <p>{copy.radar(f.radar.ship, f.radar.probe)}</p>
+      <p>{copy.radarWay}</p>
       <Passage topic="probes" />
       <p>{copy.probes}</p>
       <p>{copy.meet}</p>

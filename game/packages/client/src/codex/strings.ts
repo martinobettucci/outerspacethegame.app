@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-65 | docs/GAME_BOOK.md §4 | docs/MANUAL_PLAN.md §5/10.79 */
+/** @spec docs/BACKLOG.md#O1-64 | docs/FLIGHT.md §8/9/21 | docs/MANUAL_PLAN.md §5/10.78 */
 /** @spec docs/BACKLOG.md#O1-61 | docs/MANUAL_PLAN.md §§5, 10.77 */
 /** @spec docs/BACKLOG.md#O1-60 | docs/MANUAL_PLAN.md §§5, 10.76 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
@@ -229,6 +231,9 @@ export const codexEn = {
   flight: {
     title: 'Flight & settlement',
     hazards: 'Known hazards',
+    sightTitle: 'See where a ship goes',
+    seeCourse: 'Choose a destination in the list or on the chart. Review course opens with its picture, name, type, owner and distance. The chart moves to show your ship, the course and the target together. Drag the chart to look around: it then stays where you leave it. If you do not move it, your earlier view returns when you close the review.',
+    unseenCourse: 'A plain silhouette marked Not surveyed means that your instruments see the world without its details. A course to free coordinates shows an empty chart and the distance. The bridge never says whether something lies there. Any equipment that draws on a star counts only the stars on your chart at launch.',
     readCourse: 'In Review course, open Known hazards. Match a debris code to the chart and compare Expected loss with your hull. The estimate uses what you can see now. A field can change before you reach it. In flight it also counts wear from the course already flown. Choose Adjust course to try another destination without spending fuel.',
     fields: (radius: number, percent: number, floor: number) =>
       `Each unshielded stellar field costs ${percent}% of maximum hull per game day inside it. A flare or a black hole adds radio wear at the same rate within ${radius} pc. These costs add up and leave ${floor} HP. If you are already in the zone when a flare begins, wear starts immediately. Match the shield to the field. A gas field also calls for radio protection.`,
@@ -297,8 +302,13 @@ export const codexEn = {
     turnMinimum: 'Minimum ordinary flight distance',
     supplies:
       'A full hold costs speed and fuel. Check food, water and oxygen before flight. The shortest reserve sets endurance. A legacy manifest starts counting oxygen on its first air delivery. The cyan circle shows crew endurance. Keep a margin for the crossing. An empty life-support reserve on arrival kills the crew. The white stop on the course gauge marks fuel at launch. Red cells need more fuel. The lower track budgets the same load for the return at normal thrust, with no pickups. The wreck can be recovered where the supplies ran out, with only the remaining stock. A survival alarm can order a real return only while the ship can still fly.',
+    radarTitle: 'Ship radar',
+    radar: (ship: number, probe: number) =>
+      `Select a ship to see its radar on the chart: a solid blue circle with a turning beam, usually ${ship} pc around the hull. A simple probe reaches ${probe} pc. Some equipment extends the circle. Under Flight, press the range in parsecs to frame it.`,
+    radarWay:
+      'The circle travels with the ship and shows how close another ship must come to be detected. A ship in flight charts no new world until it stops. Only a probe with a telescope charts on the way. A ship docked aboard a carrier shows no circle: the carrier watches for other ships. Dashed circles are different: they show the limits of fuel and supplies. If you reduce motion, the beam rests and the circle stays.',
     probes:
-      'A telescope extends your view around the colony. Its blue sweep shows the local radius on the chart. The onboard telescope on a stopped probe has its own sweep. For a closer look, select the colony on the chart and order a probe. Each active pad adds production capacity over the last game day. Losing a probe does not refund its place. The pad level controls which designs you can build. Open Fleet to inspect the scout, telescope or tanker. Look for the telescopic mirror, the high-gain dish and, on the tanker, the jointed fuel boom and twin tanks. Set the order of its reserves before you leave. Hovering also consumes fuel.',
+      'A telescope extends your view around the colony. Its blue sweep shows the local radius on the chart. The onboard telescope of a probe has its own sweep, in flight too. For a closer look, select the colony on the chart and order a probe. Each active pad adds production capacity over the last game day. Losing a probe does not refund its place. The pad level controls which designs you can build. Open Fleet to inspect the scout, telescope or tanker. Look for the telescopic mirror, the high-gain dish and, on the tanker, the jointed fuel boom and twin tanks. Set the order of its reserves before you leave. Hovering also consumes fuel.',
     plan: 'Load a portable colonizer into the hold of a Civil M or L and embark settlers at the origin. A passenger manifest records children, active adults and seniors separately. Use Plan to split the suggested number of people in the proportions of the home population. You can move the slider or edit each group before you press Embark. The safety estimate includes the pilot and a possible fraction of a loss carried over from earlier crossings. Local Civic benefits may improve the result. Pick All aboard and Disembark to return everyone to a port.',
     establish:
       'Inspect the destination first. The course review repeats whether the surface can host a colony. Poisonous and scorched worlds cannot be settled. Reach an unclaimed, habitable world with the required crew, settlers and colonizer. Read the establishment order and choose Keep ship to cancel, or confirm to start work. On success the transport becomes part of the new settlement. Its extra goods, vehicles and equipment pass to the colony. Existing buildings keep their plots. Begin with food, water and a check of the remaining jobs.',

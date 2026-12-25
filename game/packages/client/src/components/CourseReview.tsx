@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-64 | docs/FLIGHT.md §8/9/21 | docs/DESIGN_SYSTEM_APP.md §14.96 | docs/DAT.md §14.80 | docs/MANUAL_PLAN.md §10.78 */
 /** @spec docs/BACKLOG.md#O1-56 | docs/FLIGHT.md §27.1 | docs/GAME_BOOK.md §21 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/MANUAL_PLAN.md §10.49 */
 /** @spec docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 26 | docs/FLIGHT.md §8/20 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 25 | docs/MANUAL_PLAN.md §5 */
@@ -36,7 +37,7 @@ import { CourseHazards, flownLeg, plottedLeg } from './CourseHazards';
 import type { JunkFieldView } from '../api';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowLeft, ArrowRight, Crosshair, Fuel, Lock, Orbit, Users, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Fuel, Lock, Users, X } from 'lucide-react';
 import {
   containersUsedTotal,
   flightDrive,
@@ -63,6 +64,10 @@ import { roundTripFuelSvg } from './fuelIndicator';
 import { duty } from './CrewBoard';
 import { useDialogFocus } from './useDialogFocus';
 import { mayVisit } from './courseReach';
+import { TripSight } from './TripSight';
+import { useBackdropDrag } from './useBackdropDrag';
+import type { CourseSight } from '../scenes/courseSight';
+import type { DerelictView } from '../api';
 
 import type { Beacon } from './Rendezvous';
 export type CourseTarget = { x: number; y: number; id?: string; beacon?: Beacon };
@@ -103,6 +108,8 @@ export function CourseReview({
   fields,
   codes,
   surveyLive,
+  wrecks=[],
+  sight,
   launch,
   back,
   cancel,
@@ -119,6 +126,8 @@ export function CourseReview({
   fields: JunkFieldView[];
   codes: ReadonlyMap<string,string>;
   surveyLive: boolean;
+  wrecks?: DerelictView[];
+  sight?: CourseSight;
   launch: (target:CourseTarget) => Promise<void>;
   back: () => void;
   cancel: () => void;
@@ -129,6 +138,14 @@ export function CourseReview({
   const now = useGameClock();
   const changedLeg = !currentCourse(ship, legId, now);
   const focus = useDialogFocus(() => {
+    if (!busy) back();
+  });
+  useEffect(() => {
+    // The picture comes first. Focus on a control lower down would scroll past it.
+    focus.current?.focus({ preventScroll: true });
+    if (focus.current) focus.current.scrollTop = 0;
+  }, [focus]);
+  const backdrop = useBackdropDrag(sight, () => {
     if (!busy) back();
   });
   const source=bodies.find(b=>b.id===chosen.id)
@@ -237,12 +254,11 @@ export function CourseReview({
                               routeValue((-left), lang, 2) +
                               legends.blockedRefuel
                             : '';
+  const targetName = surveyLive && !expired ? (body?.name ?? target.beacon?.name ?? (target.id ? legends.lastFix : legends.deepSpace)) : legends.lastFix;
   return createPortal(
     <div
-      className="crew-overlay"
-      onMouseDown={(e) => {
-        if (!busy && e.currentTarget === e.target) back();
-      }}
+      className="crew-overlay course-overlay"
+      {...backdrop}
     >
       <div
         role="dialog"
@@ -257,11 +273,13 @@ export function CourseReview({
             <span className="atg-kicker">{legends.navigationFreeFlight}</span>
             <h2 id="course-title">{legends.reviewCourse}</h2>
             <strong>
-              {ship.name} <ArrowRight size={14} /> {surveyLive && !expired ? (body?.name ?? target.beacon?.name ?? legends.deepSpace) : legends.lastFix}
+              {ship.name} <ArrowRight size={14} /> {targetName}
             </strong>
           </div>
           <img src={hullPortrait(ship)} width="137" height="88" alt="" />
         </header>
+        <TripSight lang={lang} name={targetName} target={target} body={body} distancePc={pc} fleet={fleet} wrecks={wrecks}
+          gate={activeGate} sight={sight} />
         {surveyLive && star && <SolarApproach star={star} ship={ship} working={working} busy={busy} radius={radius} onMode={setWorking} onSet={setRadius}/>}
         <div className="course-console" data-powered={leg.capacity > 0}>
           <dl>
@@ -269,16 +287,6 @@ export function CourseReview({
               <dt>{legends.turnPosition}</dt>
               <dd>{routeValue(departure.x, lang, 2)} · {routeValue(departure.y, lang, 2)} pc</dd>
             </>}
-            <dt>
-              <Crosshair size={15} /> {legends.target}
-            </dt>
-            <dd>
-              {routeValue(target.x, lang, 2)} · {routeValue(target.y, lang, 2)} pc
-            </dd>
-            <dt>
-              <Orbit size={15} /> Distance
-            </dt>
-            <dd>{routeValue(pc, lang, 2)} pc</dd>
             {settlement && (
               <>
                 <dt>{legends.settlement}</dt>

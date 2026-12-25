@@ -1,7 +1,9 @@
+/** @verifies docs/BACKLOG.md#O1-65 | docs/DESIGN_SYSTEM_APP.md §14.9/14.97 | docs/DAT.md §14.81 | docs/MANUAL_PLAN.md §10.79 */
 /** @verifies docs/BACKLOG.md#O1-38 | docs/BACKLOG.md#O1-46 | docs/ASSET_PIPELINE.md §10.12 | docs/DESIGN_SYSTEM_APP.md §§5.1, 14.9, 14.80 | docs/MANUAL_PLAN.md §10.60 | docs/DAT.md §14.60 */
 import { describe, expect, it, vi } from 'vitest';
 import { PlanCamera } from './orbit';
-import { frameScope, plotScope, sweepAngle, telescopeSweep } from './telescope';
+import type { ShipView } from '../../api';
+import { carryScope, frameScope, plotScope, rangeMark, sweepAngle, telescopeSweep } from './telescope';
 import { chartZoom, frameHeight } from './chartLayout';
 import { telescopeHaloRadiusPc } from '../rangeOverlays';
 
@@ -49,6 +51,7 @@ describe('scope of the selected instrument', () => {
       save,
       restore,
       stroke,
+      fill: vi.fn(),
       moveTo: vi.fn(),
       beginPath: vi.fn(),
       closePath: vi.fn(),
@@ -68,8 +71,48 @@ describe('scope of the selected instrument', () => {
     }
     expect(save).toHaveBeenCalledTimes(5);
     expect(restore).toHaveBeenCalledTimes(5);
-    expect(stroke).toHaveBeenCalledTimes(10);
+    // Boundary, beam and fourteen lit slices, five times.
+    expect(stroke).toHaveBeenCalledTimes(5 * 16);
     geometry.geometry.dispose();
     geometry.material.dispose();
+  });
+});
+
+describe('radar of a moving hull', () => {
+  const base = { x: 10, y: 20, status: 'transit' };
+  const hull = { ...base, id: 'a', mission: {
+    originX: 10, originY: 20, destX: 110, destY: 20,
+    departedAt: new Date(0).toISOString(), arrivesAt: new Date(10_000).toISOString(),
+  } } as unknown as ShipView;
+  it('follows the flight with the same mesh, in both displays', () => {
+    const beam = telescopeSweep({ x: 10, y: 20, radiusPc: 20, shipId: 'a' });
+    const { geometry, material } = beam;
+    const scope = beam.userData.scope;
+    carryScope(beam, [hull], new Map(), 5000);
+    expect(beam.position.x).toBeGreaterThan(10);
+    expect(beam.position.x).toBeLessThan(110);
+    expect(scope).toMatchObject({ x: beam.position.x, y: beam.position.z, radiusPc: 20 });
+    carryScope(beam, [hull], new Map(), 10_000);
+    expect(beam.position.x).toBeCloseTo(110);
+    expect([beam.geometry, beam.material, beam.userData.scope]).toEqual([geometry, material, scope]);
+  });
+  it('rides with the leader of an escort', () => {
+    const escort = { ...base, id: 'b', x: 0, y: 0, mission: null } as unknown as ShipView;
+    const beam = telescopeSweep({ x: 0, y: 0, radiusPc: 20, shipId: 'b' });
+    carryScope(beam, [hull, escort], new Map([['b', hull]]), 10_000);
+    expect(beam.position.x).toBeCloseTo(110);
+  });
+  it('leaves the instrument of a world where it stands', () => {
+    const beam = telescopeSweep({ x: 7, y: 8, radiusPc: 260 });
+    carryScope(beam, [hull], new Map(), 5000);
+    expect([beam.position.x, beam.position.z]).toEqual([7, 8]);
+    carryScope(undefined, [hull], new Map(), 5000);
+  });
+  it('gives a short instrument marks of its own', () => {
+    for (const radius of [20, 60, 100, 260, 660]) {
+      const marks = Math.floor(radius / rangeMark(radius));
+      expect(marks, String(radius)).toBeGreaterThanOrEqual(4);
+      expect(marks, String(radius)).toBeLessThanOrEqual(26);
+    }
   });
 });

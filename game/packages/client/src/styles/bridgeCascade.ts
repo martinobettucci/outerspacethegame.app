@@ -72,6 +72,7 @@ import './surface.css';
 import '../components/WorkshopMonitor.css';
 import './relay.css';
 import '../components/courseHazards.css';
+import '../components/tripSight.css';
 import '../bourse/channel.css';
 import '../bourse/SeriesSwitch.css';
 import '../bourse/PledgeEditor.css';

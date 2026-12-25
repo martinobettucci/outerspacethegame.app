@@ -1,0 +1,138 @@
+/** @spec docs/BACKLOG.md#O1-64 | docs/FLIGHT.md §8/9/21 | docs/GAME_BOOK.md §4 | docs/DESIGN_SYSTEM_APP.md §14.96 | docs/DAT.md §14.80 | docs/MANUAL_PLAN.md §10.78 | docs/DESIGN_SYSTEM.md §7/9 */
+.course-overlay {
+  background: linear-gradient(90deg, #03091600 26%, #0309168f 78%);
+  backdrop-filter: none;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+}
+.course-overlay[data-held] {
+  cursor: grabbing;
+}
+.course-overlay .course-slip {
+  cursor: auto;
+  touch-action: auto;
+  user-select: text;
+}
+.trip-sight {
+  display: grid;
+  /* Coordinates and their unit stay on one line. */
+  grid-template-columns: 148px minmax(0, 1fr) minmax(max-content, 1.1fr);
+  gap: 14px;
+  align-items: center;
+  margin: 0 0 11px;
+  padding: 9px 12px 9px 9px;
+  background: var(--bezel);
+  border-radius: 6px;
+  box-shadow: var(--raised);
+}
+.trip-picture {
+  position: relative;
+  margin: 0;
+  width: 148px;
+  aspect-ratio: 1;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: #02070d;
+  border: 2px solid #0b1620;
+  border-radius: 6px;
+}
+.trip-picture::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 4px;
+  box-shadow: var(--well);
+  background: linear-gradient(152deg, #dcf4ff17, transparent 34%);
+  pointer-events: none;
+}
+.trip-picture canvas,
+.trip-picture img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+.trip-picture img[data-adrift] {
+  filter: grayscale(0.85) brightness(0.62) sepia(0.25);
+  transform: rotate(-17deg);
+}
+.trip-record {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  font: 12px/1.4 var(--font-body);
+  color: #c6dde8;
+}
+.trip-record strong {
+  font: 500 17px/1.25 var(--font-display);
+  color: #eef7ff;
+  overflow-wrap: anywhere;
+}
+.trip-record span::first-letter {
+  text-transform: uppercase;
+}
+.course-slip .trip-record p {
+  margin: 2px 0 0;
+}
+.trip-seals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.trip-seals b {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 26px;
+  padding: 2px 9px;
+  border-radius: 4px;
+  background: var(--smoke);
+  box-shadow: var(--well);
+  color: var(--light-blue);
+  text-shadow: var(--phosphor);
+  font: 500 12px var(--font-mono);
+}
+.trip-seals b[data-open] {
+  color: var(--light-warm);
+  text-shadow: var(--phosphor-amber);
+}
+.trip-seals .trip-gate {
+  padding-left: 4px;
+}
+.course-slip .trip-sight dl {
+  align-self: center;
+}
+@media (min-width: 1000px) {
+  .course-overlay {
+    place-items: center end;
+    padding-right: 21px;
+  }
+  .course-overlay .course-slip:has(.course-engine) {
+    /* The instruments keep a readable column on a small desktop. */
+    width: min(795px, max(730px, calc(100vw - 500px)));
+  }
+}
+@media (max-width: 999px) {
+  .course-overlay {
+    background: #030916ae;
+  }
+}
+@media (max-width: 640px) {
+  .trip-sight {
+    grid-template-columns: 112px minmax(0, 1fr);
+  }
+  .trip-picture {
+    width: 112px;
+  }
+  .trip-sight dl {
+    grid-column: 1 / -1;
+  }
+}
+/* The keys rest on the edge of the sheet: no line of text shows below them. */
+.course-overlay .course-slip footer {
+  bottom: -17px;
+  margin-bottom: -17px;
+  padding-bottom: 17px;
+}

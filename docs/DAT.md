@@ -1633,3 +1633,17 @@ charges the price in force when the order arrives. For a programme,
 review sends the existing unlock and plan orders. The server still decides
 alone, and its refusal is shown in the open review. No route, table or
 migration is added.
+
+## 14.80 — Course sight and secrecy
+
+`components/TripSight.tsx` renders the target from the map data already in the client. `scenes/courseSight.ts` turns the chosen destination into the picture and facts to show. `scenes/three/courseLine.ts` draws the course, and `frameCourse` in the same file computes a view that holds ship and target beside the sheet. `shipReach` and `destinationReach` give it the size drawn at each end. No request is added.
+
+`knownStars()` in `services/ships.ts` is the only source of stars for the gravity sling and the ram scoop. It filters `visibleBodies` for the player. A launch or a turn therefore gives the same reply, the same statements and the same fleet readout beside an undiscovered body as in empty space. A fleet reads this list once in `commitFlights`, before its first hull leaves, because a hull under way no longer sees stars. Do not add a query on `bodies` to the launch path without this filter. `courseSecrecy.test.ts` compares the two cases through the API.
+
+## 14.81 — One rule for radar ranges
+
+`shared/src/radar.ts` holds every range of an instrument. `hullRadar(hull)` returns its radius and telescope level, and `telescopeRangePc(level)` the range of a world. `RADAR_STATUSES` and `radarRunning` say when a hull keeps watch. `services/world.ts` and `services/fleetRadar.ts` grant sight with these values, and `GalaxyMap.tsx` draws them. Do not write a range in SQL or in the client. `radarRange.test.ts` checks through the API, for each kind of hull, that a contact just inside the drawn circle is seen and one just outside is not.
+
+The chart keeps one instrument per selected hull or world. `carryScope` in `scenes/three/telescope.ts` moves its mesh at each frame, from the same interpolated position as the hull. A new reading of the fleet does not rebuild it. The backup chart uses the same object.
+
+When the graphics context is lost, the dead canvas is hidden with priority over the inline style of the 3D library. Its place goes to the backup chart.

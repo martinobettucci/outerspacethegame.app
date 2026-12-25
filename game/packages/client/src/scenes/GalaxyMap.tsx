@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-65 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.81 | docs/DESIGN_SYSTEM_APP.md §14.9/14.97 | docs/MANUAL_PLAN.md §10.79 */
+/** @spec docs/BACKLOG.md#O1-64 | docs/FLIGHT.md §8/9/21 | docs/DESIGN_SYSTEM_APP.md §14.96 | docs/DAT.md §14.80 | docs/MANUAL_PLAN.md §10.78 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
 /** @spec docs/BACKLOG.md#O1-57 | docs/GAME_BOOK.md §17 | docs/ANIMATION.md §16 | docs/DAT.md §14.77 | docs/DESIGN_SYSTEM_APP.md §14.92 | docs/MANUAL_PLAN.md §10.74 */
 /** @spec docs/BACKLOG.md#O1-56 | docs/FLIGHT.md §27.1 | docs/GAME_BOOK.md §21 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/MANUAL_PLAN.md §10.49 */
@@ -44,7 +46,7 @@ import {CassetteTape as TapeIcon} from 'lucide-react';
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §12/§13 | docs/GAME_BOOK.md §6/22 | docs/DESIGN_GUIDE.md §3.5/8.8/10.4 | docs/DESIGN_SYSTEM_APP.md §14.13/14.28–14.29 | docs/MANUAL_PLAN.md §10.7 | docs/OVERHAUL.md §O6.16 */
 /** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §8.8/10.4 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/MANUAL_PLAN.md §5 */
 import {RecoveryWatch} from '../components/RecoveryWatch'
-import { junkDamageMult, JUNK_HAZARD_HP_PER_T_PER_DAY,claimTimeMult,CLAIM_HOURS } from '@atg/shared'
+import { hullRadar, radarRunning, junkDamageMult, JUNK_HAZARD_HP_PER_T_PER_DAY,claimTimeMult,CLAIM_HOURS } from '@atg/shared'
 import {observeClaims,signClaim,withdrawClaim,type ClaimWatch,recoveryMark,recoveryChoices,sameCell,type Signal} from '../components/recovery'
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/DESIGN_SYSTEM_APP.md §14.28 | docs/ANIMATION.md §2/§3 | docs/MANUAL_PLAN.md §10.6 | docs/OVERHAUL.md §O6.15 */
 /** @spec docs/BACKLOG.md#O6-14 | docs/POP_V2_PLAN.md §BD.1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 k | docs/BALANCE_LOG.md Round 14 | docs/DESIGN_SYSTEM_APP.md §14.26 | docs/MANUAL_PLAN.md §10.4 */
@@ -69,6 +71,7 @@ import { ProbeService } from '../components/ProbeService';
 import { rendezvous, validFix, identity, position } from '../components/Rendezvous';
 import { ProbeRack, FuelSelector } from '../components/ProbeRack';
 import { CourseReview, flightReading, type CourseTarget } from '../components/CourseReview';
+import { courseStart, destinationReach, useCourseSight } from './courseSight';
 import { SupplyLine, SupplyOrder } from '../components/SupplyLine';
 import { Meters, LifeSupport } from '../components/ShipReadouts';
 import {jointFlight} from '../watch/fleetIndex';
@@ -303,15 +306,18 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
   // réel reste l'union serveur de tous les scopes — rien de fonctionnel.
   const [readingHalo, setScanHalo] = useState<{
     owner: string;
+    shipId?: undefined;
     x: number;
     y: number;
     radiusPc: number;
   } | null>(null);
-  const scopeSource = selected?.owned && selected.bodyType === 'planet'
-    ? 'planet:'+selected.id
-    : !selected && selectedShip?.hullCategory === 'probe' && selectedShip.status !== 'transit' && selectedShip.probeLevel >= 2
-      ? 'probe:'+selectedShip.id : '';
-  const scanHalo=readingHalo?.owner===scopeSource ? readingHalo : null;
+  const scopeSource = selected?.owned && selected.bodyType === 'planet' ? 'planet:'+selected.id : '';
+  // The selected hull shows its own reach, by the rule the server applies.
+  const radarHull=!selected&&selectedShip&&radarRunning(selectedShip.status,selectedShip.followShipId)?selectedShip:null;
+  const source=radarHull?{shipId:radarHull.id,x:radarHull.x,y:radarHull.y,radiusPc:hullRadar(radarHull).radiusPc}
+    :readingHalo?.owner===scopeSource?readingHalo:null;
+  // One instrument per hull or world: a new reading of the sky never rebuilds it.
+  const scanHalo=useMemo(()=>source,[radarHull?.id,scopeSource,radarHull?0:source?.x,radarHull?0:source?.y,source?.radiusPc]); // eslint-disable-line react-hooks/exhaustive-deps
   /** Ports read on this chart. null: the reading failed, the server state stands alone. */
   const [ports, setPorts] = useState<ReadonlyMap<string, boolean | null>>(new Map());
   const knownPorts = useMemo(
@@ -327,21 +333,6 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
   const shelterId = shelter && isLanded(shelter.place) ? shelter.bodyId : null;
   useEffect(() => {
     if (!selected?.owned || selected.bodyType !== 'planet') {
-      // W4 : une sonde L2+ sélectionnée montre SON ciel de bord
-      // (télescope L1 embarqué, 260 pc) — même visuel que le télescope.
-      if (
-        selectedShip?.hullCategory === 'probe' &&
-        selectedShip.probeLevel >= 2 &&
-        selectedShip.status !== 'transit'
-      ) {
-        setScanHalo({
-          owner: 'probe:'+selectedShip.id,
-          x: selectedShip.x,
-          y: selectedShip.y,
-          radiusPc: telescopeHaloRadiusPc(1),
-        });
-        return;
-      }
       setScanHalo(null);
       return;
     }
@@ -376,7 +367,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
     return () => {
       cancelled = true;
     };
-  }, [selected, selectedShip?.id,selectedShip?.x,selectedShip?.y,selectedShip?.hullCategory,selectedShip?.status,selectedShip?.probeLevel]);
+  }, [selected]);
   const [watchLoss]=useState(createStarfallWatch)
   const ownedRef=useRef(me?.planets)
   ownedRef.current=me?.planets
@@ -693,6 +684,9 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
     // Only the renderer lifetime belongs here. Polling updates it below.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   },[visible,gpuCycle]);
+  const helm=subject&&(ships.find(s=>s.id===subject.followShipId)??subject);
+  const courseView=useCourseSight(sceneRef,mountRef,helm?course:null,course?.id?destinationReach(bodies?.find(b=>b.id===course.id)):undefined,
+    ()=>helm?courseStart(helm,bodies??[],Date.now()):{x:0,y:0},[backup,gpuCycle].join());
   useEffect(()=>{
     if(bodies)sceneRef.current?.populate(bodies,ships,junkFields,derelicts,stargates,me?.timeScale??1);
   },[visible,gpuCycle,backup,bodies,ships,junkFields,derelicts,stargates,me?.timeScale]);
@@ -842,10 +836,10 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
   const scopeButton=scanHalo&&<button type="button" className="scope-fit" title={rangeLabel} aria-label={rangeLabel}
     onClick={()=>{
       const chart=sceneRef.current;if(!chart)return;
-      chart.focus(scanHalo);
+      chart.focus(chart.scene.getObjectByName('tele-scan-sweep')?.userData.scope??scanHalo);
       chart.zoom(frameScope(chart.rig,scanHalo.radiusPc));
     }}>
-      <Telescope size={14} aria-hidden="true"/><span>{scanHalo.radiusPc} pc</span><Scan size={14} aria-hidden="true"/>
+      {radarHull&&!hullRadar(radarHull).telescopeLevel?<Radar size={14} aria-hidden="true"/>:<Telescope size={14} aria-hidden="true"/>}<span>{scanHalo.radiusPc} pc</span><Scan size={14} aria-hidden="true"/>
     </button>;
   useEffect(()=>{sceneRef.current?.invalidate();},[scanHalo,selected,selectedShip]);
 
@@ -902,12 +896,13 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
       <BearingControls name="Galaxy" turn={key=>sceneRef.current?.key(key)}/>
       {course&&subject&&<CourseReview lang={lang} fleet={ships} ship={subject} target={course} bodies={bodies}
         fields={junkFields} codes={codes} surveyLive={!error}
+        wrecks={derelicts} sight={courseView}
         activeGate={!!course.id&&stargates.some(g=>g.status==='active'&&(g.aBodyId===course.id||g.bBodyId===course.id))}
         legId={legId}
         programmeRunning={!!signedFlight && !signedFlight.blocked && signedFlight.shipId === subject.id}
         expired={!validFix(contacts,course)}
         back={()=>setCourse(null)} cancel={closeContact} launch={issueOrder}/>}
-      {targeting&&<>
+      {targeting&&!course&&<>
         <Crosshair size={33} className="chart-sight" aria-hidden/>
         <button type="button" className="chart-abort" onClick={closeContact}><X size={15} aria-hidden/>{legends.cancelCourseEsc}</button>
       </>}
@@ -1082,7 +1077,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                {jointFlight(selectedShip)&&<span>{lang==='fr'?'Pour voler seul, retirez ce vaisseau dans Modifier la flotte.':'For a solo flight, release this ship in Edit fleet.'}</span>}
              </div>}
             {selectedShip.hullCategory==='personal'&&!grounded(selectedShip,bodies)&&<small>{legends.theSovereignCanTravelTo}</small>}
-            {scanHalo&&selectedShip.hullCategory==='probe'&&selectedShip.probeLevel>=2&&<div className="helm-coords"><b>{legends.probeTelescope}</b>{scopeButton}</div>}
+            {scanHalo&&<div className="helm-coords"><b>{hullRadar(selectedShip).telescopeLevel?legends.probeTelescope:legends.shipRadar}</b>{scopeButton}</div>}
             <Meters ship={selectedShip} bodies={bodies} />
             {selectedShip.hullCategory!=='personal'&&(
               <div className="helm-pair">

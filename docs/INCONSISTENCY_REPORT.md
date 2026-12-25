@@ -71,3 +71,10 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Status: open
 - Constat : DESIGN_GUIDE §5.1 demande un atelier de niveau 2 pour les accessoires. Le catalogue n’impose aucun niveau.
 - Mesure : `game/packages/shared/src/items.ts`, aucun niveau minimal sur les accessoires de l’atelier. Trouvé en récrivant les documents (O6.50).
+
+### Sight of a ship docked aboard a carrier
+
+- Status: open. Found during O1.65. Older than that unit.
+- Finding: `services/fleetRadar.ts` gives no radar to a ship docked aboard a carrier (COMBAT §15). The `sight` query in `services/world.ts`, and the similar one in `bodyIntel`, still count that ship.
+- Measure: a freighter with a basic signal mirror, docked aboard a stopped carrier, reveals a planet 50 pc away. The carrier alone sees 20 pc. No circle shows this range.
+- To decide: remove that sight on the server, or grant and draw it. Removing it takes sight away from players who carry a probe or a mirror.

@@ -244,7 +244,9 @@
 .course-slip .course-route[data-low=true]{color:#ffb779;text-shadow:var(--phosphor-amber)}
 .course-slip .course-route[data-low=true] strong{color:#ff9886}
 /** @spec docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.6–§14.7 | docs/OVERHAUL.md §O6.7 | docs/MANUAL_PLAN.md §6 */
-.galaxy-scene .galaxy-canvas canvas[hidden]{display:none}
+/** @spec docs/BACKLOG.md#O1-65 | docs/DESIGN_SYSTEM_APP.md §14.97 */
+/* The 3D library writes display:block on its own canvas. A lost display must still give way. */
+.galaxy-scene .galaxy-canvas canvas[hidden]{display:none!important}
 .chart-link-state{position:absolute;left:15px;bottom:140px;z-index:6;display:grid;gap:6px;max-width:231px}
 .chart-link-state>[role=alert]{padding:7px 10px;color:var(--light-warm);background:var(--smoke)}
 .surface-fallback{display:grid;align-content:start;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:7px;background:var(--bezel);border:1px solid #446377;padding:14px}

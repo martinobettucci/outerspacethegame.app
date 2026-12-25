@@ -49,6 +49,7 @@ export * from './conversions.js';
 export * from './crusader.js';
 export * from './items.js';
 export * from './passives.js';
+export * from './radar.js';
 export * from './ships.js';
 export * from './flight.js';
 export * from './courseLeg.js';

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-64 | docs/DAT.md §14.80 | docs/DESIGN_SYSTEM_APP.md §14.96 | docs/MANUAL_PLAN.md §10.78 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 import { MathUtils, OrthographicCamera } from 'three';
 
@@ -34,7 +35,8 @@ export type PlanPoint = { x: number; z: number };
 export class PlanCamera {
   readonly camera = new OrthographicCamera(-1, 1, 1, -1, 0.01, 1000);
   readonly home: PlanView;
-  readonly minZoom: number;
+  /** A course review may need a wider view than the ordinary chart. */
+  minZoom: number;
   readonly maxZoom: number;
   readonly minTilt: number;
   readonly maxTilt: number;

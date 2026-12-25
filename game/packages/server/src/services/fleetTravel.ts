@@ -37,7 +37,7 @@ import { roundMs } from './combatOrders.js';
 import { combatMs, combatTransaction } from './combatRules.js';
 import { formationMembers, lockGroup } from './formations.js';
 import { CommandError } from './planets.js';
-import { dispatchFlight, effectiveDrive, scheduleTrip, type WingDeparture } from './ships.js';
+import { dispatchFlight, effectiveDrive, knownStars, scheduleTrip, type WingDeparture } from './ships.js';
 import { fleetObjective, type RallyPoint } from './fleetObjective.js';
 
 type Berth = { resource: string; floor: number };
@@ -352,6 +352,8 @@ export async function releaseReview(
 export async function commitFlights(c: pg.PoolClient, player: string, id: string, run: FlightReview) {
   const { plan, draft, when, destination, reserve, scale } = run;
   const limit = new Map(plan.charges.map((p) => [p.id, p.loaded]));
+  /** @spec docs/BACKLOG.md#O1-64 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.80 */
+  const stars = await knownStars(c, player);
   for (const r of run.runs) {
     const wing: WingDeparture = {
       paces: plan.paces ?? [{ speed: plan.speed, days: null }],
@@ -359,6 +361,7 @@ export async function commitFlights(c: pg.PoolClient, player: string, id: string
       reserve,
       checkOnly: false,
       maxLoad: limit.get(r.id) ?? 0,
+      stars,
     };
     const passage = await dispatchFlight(
       c,

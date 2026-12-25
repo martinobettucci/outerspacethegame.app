@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-64 | docs/DAT.md §14.80 | docs/DESIGN_SYSTEM_APP.md §14.96 */
 /** @spec docs/BACKLOG.md#O1-57 | docs/GAME_BOOK.md §17 | docs/ANIMATION.md §16 | docs/DAT.md §14.77 | docs/DESIGN_SYSTEM_APP.md §14.92 | docs/MANUAL_PLAN.md §10.74 */
 /** @spec docs/BACKLOG.md#O2-36 | docs/FLIGHT.md §28 | docs/ANIMATION.md §15 | docs/DESIGN_SYSTEM_APP.md §14.78 | docs/MANUAL_PLAN.md §10.58 | docs/DAT.md §14.59 */
 /** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
@@ -287,12 +288,21 @@ function anchorLight() {
   return lamp;
 }
 
-/** The size of a miniature follows the view, never its distance or state. */
-function hullScale(rig: PlanCamera, s: Pick<ShipView, 'hullCategory' | 'hullSize'>) {
-  const size = s.hullCategory === 'probe' ? 0.73 : s.hullSize === 'l' ? 1.5 : 1.06;
-  return T.MathUtils.clamp(1.28 * rig.scale * size, 4, 36);
-}
-const hullReach = (scale: number) => Math.max(12, scale * 2.52);
+/** Scale of the miniature of a hull, in CSS pixels per model unit. */
+const hullPx = (s: ShipView, chartScale: number) =>
+  T.MathUtils.clamp(1.28 * chartScale * (s.hullCategory === 'probe' ? 0.73 : s.hullSize === 'l' ? 1.5 : 1.06), 4, 36);
+const HULL_R = 2.52;
+const LOCATOR_R = 3.8;
+const hullReach = (scale: number) => Math.max(12, scale * HULL_R);
+/** Clearance of the orbit, and the widening past a name plate, in pixels. */
+const ORBIT_ROOM = 48;
+/** Farthest pixel of a hull and its locator from its position on the chart.
+ * At a world the hull circles the globe, wider where the name plate sits.
+ * @spec docs/BACKLOG.md#O1-64 | docs/DESIGN_SYSTEM_APP.md §14.96 */
+export const shipReach = (s: ShipView, host?: GalaxyBody) => (chartScale: number) => {
+  const px = hullPx(s, chartScale);
+  return px * LOCATOR_R + (host ? cartographicRadius(host) * chartScale + hullReach(px) + ORBIT_ROOM : 0);
+};
 
 export function shipMarker(ship: ShipView, fine: boolean, engine = new EngineLog()) {
   const root = new T.Group(),
@@ -310,7 +320,7 @@ export function shipMarker(ship: ShipView, fine: boolean, engine = new EngineLog
   const locator = new T.Group();
   for (let i = 0; i < 4; i++) {
     const arc = new T.Mesh(
-      new T.RingGeometry(3.55, 3.8, 12, 1, (TAU * i) / 4 + 0.48, 0.61),
+      new T.RingGeometry(3.55, LOCATOR_R, 12, 1, (TAU * i) / 4 + 0.48, 0.61),
       new T.MeshBasicMaterial({
         color: 0xffc258,
         transparent: true,
@@ -336,10 +346,10 @@ export function shipMarker(ship: ShipView, fine: boolean, engine = new EngineLog
   return {
     root,
     signature,
-    fit: (rig: PlanCamera, s: ShipView) => hullReach(hullScale(rig, s)),
+    fit: (rig: PlanCamera, s: ShipView) => hullReach(hullPx(s, rig.scale)),
     /** A craft in orbit: the hull points along the next step of its ring. */
     circle(rig: PlanCamera, s: ShipView, at: Footprint, next: Footprint, active?: string) {
-      const scale = hullScale(rig, s),
+      const scale = hullPx(s, rig.scale),
         altitude = 0.94;
       model.scale.setScalar(scale / rig.scale);
       Object.assign(hit, { x: at.x, y: at.y, r: hullReach(scale) });
@@ -386,7 +396,7 @@ export function shipMarker(ship: ShipView, fine: boolean, engine = new EngineLog
     ) {
       const onMap = interpolatedShip(leader ?? s, now);
       const center = rig.project(onMap.x, onMap.y);
-      const scale = hullScale(rig, s);
+      const scale = hullPx(s, rig.scale);
       model.scale.setScalar(scale / rig.scale);
       hit.r = hullReach(scale);
       // A berthed formation has to be legible even directly above its
