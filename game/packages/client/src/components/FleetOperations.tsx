@@ -1,8 +1,10 @@
+/** @spec docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/FLIGHT.md §8/20 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–8 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { fleetLabels } from '../i18n/fleetLabels';
+import { legProgress } from '@atg/shared';
 import { useState } from 'react';
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P3 “Ship hulls”, “Free flight”, and “Hovering”; docs/GAME_BOOK.md §6/§7/§14/§21; docs/DESIGN_GUIDE.md §7–§9. */
 import { Navigation, Orbit, Rocket } from 'lucide-react';
@@ -78,7 +80,7 @@ export function FleetOperations({
           const start = mission ? Date.parse(mission.departedAt) : Number.NaN;
           const end = mission ? Date.parse(mission.arrivesAt) : Number.NaN;
           const progress = Number.isFinite(start) && Number.isFinite(end)
-            ? Math.min(1, Math.max(0, (now - start) / Math.max(1, end - start)))
+            ? legProgress(start, end, now, mission?.payment?.bends)
             : null;
           const deadline = dueAt(ship)!;
 

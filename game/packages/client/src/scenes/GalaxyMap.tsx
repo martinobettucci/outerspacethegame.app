@@ -3,6 +3,7 @@
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.55, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/DESIGN_SYSTEM_APP.md §5.1/14.43 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
+/** @spec docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 26 | docs/FLIGHT.md §8/20 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-48 | docs/DAT.md §14.64 | docs/DESIGN_SYSTEM_APP.md §14.83 | docs/SCHEMA.md §097 | docs/MANUAL_PLAN.md §10.64 */
 /** @spec docs/BACKLOG.md#O1-38 | docs/BACKLOG.md#O1-46 | docs/ASSET_PIPELINE.md §10.12 | docs/DESIGN_SYSTEM_APP.md §§5.1, 14.9, 14.80 | docs/MANUAL_PLAN.md §10.60 | docs/DAT.md §14.60 */
 /** @spec docs/BACKLOG.md#O2-25 | docs/FLIGHT.md §8/20 | docs/DESIGN_GUIDE.md §9.1 | docs/DESIGN_SYSTEM_APP.md §14.3/14.4/14.5 | docs/MANUAL_PLAN.md §5 */
@@ -14,6 +15,7 @@
 /** @spec docs/BACKLOG.md#O1-35 | docs/EXCHANGE.md §2/10.1 | docs/GAME_BOOK.md §9/13 | docs/DESIGN_SYSTEM_APP.md §14.49 | docs/MANUAL_PLAN.md §10.27 */
 import { destinations, grounded } from '../components/courseReach';
 import { formatPeople, formatWatch } from '../i18n/displayUnits';
+import { BoostLeft } from '../components/PrimerBoost';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { fleetLabels } from '../i18n/fleetLabels';
 import { ClaimLine, Dumpers, Harvesters } from '../components/Attribution';
@@ -763,7 +765,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
   useEffect(() => {
     const refs = sceneRef.current;
     if (!refs || !selectedShip) return;
-    const leg=flightReading(selectedShip,bodies??[]);
+    const leg=flightReading(selectedShip,bodies??[],me?.timeScale??1);
     if(!leg)return;
     const radii=shipRangeRadiiPc(leg.tank,leg.burnPerPc);
     if(!radii&&!(leg.crewRange&&leg.crewRange>0))return;
@@ -801,7 +803,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
       scene.remove(...guides);
       disposables.forEach((d) => d.dispose());
     };
-  }, [selectedShip,bodies,backup,gpuCycle]);
+  }, [selectedShip,bodies,backup,gpuCycle,me?.timeScale]);
 
   const {minZoom:ZOOM_MIN,maxZoom:ZOOM_MAX}=chartZoom;
   const applyZoom=(next:number)=>sceneRef.current?.zoom(next);
@@ -2457,7 +2459,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                     <span style={{ fontFamily: 'var(--font-mono)' }}>
                       {def.mode === 'batch'
                         ? state.boostUntilMs
-                          ? `${t.galaxy.convBoost} ${formatWatch(lang, state.boostUntilMs, true, false)}`
+                          ? <BoostLeft until={state.boostUntilMs} />
                           : `${t.galaxy.convProcess} — ${
                               state.processEndsAtMs
                                 ? formatWatch(lang, state.processEndsAtMs, true, false)

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 26 | docs/FLIGHT.md §8/20 | docs/SCHEMA.md §095 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-34 | docs/COMBAT.md §19 | docs/FLIGHT.md §26 | docs/DAT.md §14.42 | docs/MANUAL_PLAN.md §10.42 */
 /** @spec docs/BACKLOG.md#O4-6 | docs/COMBAT.md §16 | docs/SCHEMA.md §093 | docs/DAT.md §14.39 | docs/DESIGN_SYSTEM_APP.md §14.63 | docs/MANUAL_PLAN.md §10.40 */
 /** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
@@ -7,6 +8,8 @@ import type pg from 'pg';
 import {
   combatDistance,
   samePosition,
+  slowestPaces,
+  type TripPace,
   withinFlightReview,
   FLEET_REVIEW_MS,
   limitingReserve,
@@ -33,7 +36,7 @@ import { roundMs } from './combatOrders.js';
 import { combatMs, combatTransaction } from './combatRules.js';
 import { formationMembers, lockGroup } from './formations.js';
 import { CommandError } from './planets.js';
-import { dispatchFlight, effectiveDrive, type WingDeparture } from './ships.js';
+import { dispatchFlight, effectiveDrive, scheduleTrip, type WingDeparture } from './ships.js';
 import { fleetObjective, type RallyPoint } from './fleetObjective.js';
 
 type Berth = { resource: string; floor: number };
@@ -44,6 +47,7 @@ interface PoolShare {
 type Run = {
   id: string;
   speed: number;
+  paces: TripPace[];
   fuelType: string;
   consumed: number;
   tank: number;
@@ -185,7 +189,7 @@ export async function assessFlight(
   const stock = new Map<string, PoolShare>();
   const runs: Run[] = [];
   for (const h of ships) {
-    const { stats } = await effectiveDrive(c, h, from, when);
+    const { stats } = await effectiveDrive(c, h, from, when, scale);
     const { type } = evalShipFuel(h, when);
     const slots = evaluatedSlots(h, when);
     const available = h.engine_type ? Number(slots[type] ?? 0) : totalFuelUnits(slots);
@@ -197,6 +201,7 @@ export async function assessFlight(
       id: h.id,
       name: h.name,
       speed: stats.speed,
+      paces: stats.paces,
       crew: h.crew,
       fuelType: type,
       consumed,
@@ -213,10 +218,11 @@ export async function assessFlight(
     }
     runs.push(check);
   }
-  const speed = Math.min(...runs.map((r) => r.speed));
+  const paces = slowestPaces(runs.map((r) => r.paces));
+  const speed = paces[0]!.speed;
   const arrivals = instant
     ? when
-    : crossingTime(when + gameDaysToRealMs(distance / speed, scale), when).getTime();
+    : scheduleTrip(distance, paces, when, scale).arrivesAt.getTime();
   const caps = approved && new Map(approved.charges.map((r) => [r.id, r.loaded]));
   const charges = [];
   for (const r of runs) {
@@ -240,7 +246,7 @@ export async function assessFlight(
     if (!instant) {
       try {
         await dispatchFlight(c, player, r.id, destination, when, scale, 'console', r.hold, {
-          speed,
+          paces,
           shortApproach: combat,
           checkOnly: true,
           reserve,
@@ -274,6 +280,7 @@ export async function assessFlight(
     to,
     distance,
     speed,
+    ...(!instant && paces.length > 1 && { paces }),
     instant,
     charges,
     arrivals,
@@ -349,7 +356,7 @@ export async function commitFlights(c: pg.PoolClient, player: string, id: string
   const limit = new Map(plan.charges.map((p) => [p.id, p.loaded]));
   for (const r of run.runs) {
     const wing: WingDeparture = {
-      speed: plan.speed,
+      paces: plan.paces ?? [{ speed: plan.speed, days: null }],
       shortApproach: draft.goal.kind === 'relief' || draft.goal.kind === 'vengeance',
       reserve,
       checkOnly: false,

@@ -928,6 +928,11 @@ generation, expose the reserve, create a test endpoint or alter a
 player command. Run the existing scheduler. Show its use separately
 from any ordinary fresh-universe proof or economic comparison.
 
+The `primer` career continues the `flight` world for twenty days. It closes
+the refinery, mines gold traces, fabricates a jump primer in its yard, fits
+it to the first hauler and brings the pilot back. Every step is an ordinary
+order. Its database is named atg_dev_proof_primer_N.
+
 ### 14.17. Personal Starfall reports
 
 Use the existing private hazard ledger. Keep the star identifier
@@ -1515,3 +1520,15 @@ under the ship lock remains authoritative.
 ## 14.71 — Finding a founding place
 
 O6.44, DESIGN_GUIDE §2.2. `choosePocketCenter` first makes 512 draws around random owned worlds. If none fits, it computes the corners of the shape that encloses all owned worlds, then tries 512 directions from a random start. In each one it goes 150 to 240 pc beyond the farthest corner, so no other world can be closer than 150 pc. Stars and hulls are checked as for a draw. A place that only hulls crowd is kept for the end. The search is bounded and runs under the registration lock.
+
+## 14.72 — One model for the time of a trip
+
+O2.29 and O2.30. `flightDrive` in `@atg/shared` applies the engine table and
+returns the successive paces of a departure. `trip.ts` turns paces into a
+duration and bends, and converts between instant, share of the way and speed
+on a recorded leg. The server writes the bends in `ships.flight_leg` in the
+transaction of the departure. Position, new course, refund, interception
+plans, debris crossings, stellar toll, escorts, combat speed and the client
+chart call the same functions. SQL that interpolates a position by itself
+remains only for probes, which cannot carry a primer. The scaled clock enters
+once, when a departure turns the remaining boost into game days.

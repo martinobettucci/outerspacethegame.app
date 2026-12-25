@@ -1718,3 +1718,16 @@ under it in amber, with the remedy in words, so colour is never the only
 sign. If an input is missing, name it instead of showing zero output.
 Announce a changed setting politely. Do not announce the drift of a system
 already running. Use the bridge language for resources, units and labels.
+
+## 14.89 — Compare engines and read two speeds
+
+O2.29. The yard shows a table of the three engines for the chosen hull with
+speed, burn and star wear in flight. The row of the engine the yard fits
+carries words, not only a colour, and `aria-current`. The review and the
+Codex use the same short sentence for an engine.
+
+O2.30. The review adds a "Primer boost" row only while a boost runs. It says
+that the boost covers the trip, or when and where it stops and the speed that
+follows. The ship's controls count the time left in game and real time. The
+row disappears by itself at the end of the boost. French labels stay whole at
+1152 × 720, where the review may scroll.

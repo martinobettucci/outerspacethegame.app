@@ -54,17 +54,19 @@ export async function seedFlare(pool: pg.Pool, full = false, winch = false) {
   );
 }
 
-export async function fitCollector(pool: pg.Pool, host: IndustryHost) {
+export async function fitCollector(
+  pool: pg.Pool, host: IndustryHost, key: 'harvest_rig' | 'jump_primer' = 'harvest_rig',
+) {
   const owner = host.playerId,
     ship = host.spawn.cargoShipId;
   const clock = () => ({ nowMs: host.nowMs, timeScale: config.TIME_SCALE });
-  const rig = await fabricateGear(pool, owner, host.bodyId, 'harvest_rig', clock());
+  const rig = await fabricateGear(pool, owner, host.bodyId, key, clock());
   await host.tick(rig.completesAt.getTime());
   const stored = await warehouseShip(pool, owner, ship, clock());
   if (stored.crewReleased !== 1) throw Error('Missing navigator');
   const strip = await uninstallGear(pool, owner, ship, 'metamorphic_hull', clock());
   await host.tick(strip.completesAt.getTime());
-  const fit = await installGear(pool, owner, ship, 'harvest_rig', clock());
+  const fit = await installGear(pool, owner, ship, key, clock());
   await host.tick(fit.completesAt.getTime());
   const retrieve = await retrieveShip(pool, owner, ship, clock());
   await host.tick(retrieve.readyAt.getTime());

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 */
 /** @verifies docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 */
 /** @verifies docs/BACKLOG.md#O2-25 | docs/FLIGHT.md §8/9/11/12/14/20/21 | docs/DESIGN_GUIDE.md §9.1/9.2 | docs/FLEET_INSTRUCTIONS.md §4 | docs/MANUAL_PLAN.md §5 */
 import { randomUUID } from 'node:crypto';
@@ -133,12 +134,13 @@ it('prices the current load, expired primer and new gravity window, settling exp
   await pool.query(`UPDATE ships SET accessories='["jump_primer","gravity_sling"]', conversions=$2 WHERE id=$1`,
     [id, { jump_primer: { boostUntilMs: s.now + day / 4 }, gravity_sling: { runPct: 100 } }]);
   const first = await fly(plot(24));
-  expect(first.arrivesAt.getTime() - s.now).toBe(Math.ceil(day / 1.5));
-  const t = s.now + day / 3;
+  // The boost covers 9 pc in a quarter of a day. The other 15 pc run at 24 pc a day.
+  expect(first.arrivesAt.getTime() - s.now).toBe(Math.ceil(0.875 * day));
+  const t = s.now + 0.375 * day;
   await pool.query(`UPDATE ships SET cargo='{"ore":3}' WHERE id=$1`, [id]);
   const second = await fly(plot(12, 12), t);
   const hp = HULLS.cargo_s.armorHp;
-  const left = hp - hp * HULL_WEAR_FRACTION_PER_DAY * wear / 6 - GRAVITY_SLING.damageHpAt100;
+  const left = hp - hp * HULL_WEAR_FRACTION_PER_DAY * wear * (3 / 36 + 3 / 24) - GRAVITY_SLING.damageHpAt100;
   expect((await hull()).hull_hp).toBeCloseTo(left, 7);
   expect(second.turn?.returned.cold).toBeCloseTo(3 * burn, 10);
   expect(second.fuelBurned).toBeCloseTo(12 * 0.25 * 1.5 * burn, 9);

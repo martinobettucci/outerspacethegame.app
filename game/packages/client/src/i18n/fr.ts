@@ -314,7 +314,6 @@ export const fr = {
     convHours: 'Durée (heures de jeu)',
     convTargetX: 'Cible X (pc)',
     convTargetY: 'Cible Y (pc)',
-    convBoost: 'Saut accéléré jusqu’au',
     convWake: 'Réveiller (10 min)',
     convWaking: 'réveil en cours',
     anchorTitle: 'Ancrage du ravitailleur (N3)',

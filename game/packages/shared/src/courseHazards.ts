@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/FLIGHT.md §8/21 | docs/SCHEMA.md §095 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/FLIGHT.md §21 | docs/BALANCE_LOG.md Round 25 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §8/9/20/21 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §8.8/10.4 | docs/MANUAL_PLAN.md §5 */
 import { fieldFraction } from './combat.js';
@@ -7,6 +8,7 @@ import {
   evalJunkAmount, JUNK_CELL_PC, JUNK_DECAY_KEEP_PER_DAY, JUNK_FIELD_EPSILON_T, JUNK_IMPACT_HP_PER_T, junkCellOf, junkHazardHpPerDay,
 } from './junk.js';
 import { scoopArc, type ScoopArc } from './courseLeg.js';
+import { legInstant, type LegBend } from './trip.js';
 import { junkDamageMult, starFieldWearMult } from './passives.js';
 import {
   HAZARD_RADIUS_PC, HULL_WEAR_FLOOR_HP, HULL_WEAR_FRACTION_PER_DAY,
@@ -20,6 +22,8 @@ export interface HazardLeg {
   startMs: number;
   endMs: number;
   timeScale: number;
+  /** Changes of speed on the way, on the same clock as startMs. */
+  bends?: readonly LegBend[];
 }
 export interface HazardHull {
   hp: number;
@@ -63,13 +67,19 @@ export interface HazardAssessment {
 const inside = (a: Point, b: Point) =>
   junkCellOf(a.x) === junkCellOf(b.x) && junkCellOf(a.y) === junkCellOf(b.y);
 
+/** Milliseconds after departure at which a share of the leg is flown. */
+function legClock({ startMs, endMs, bends = [] }: HazardLeg) {
+  const turns = bends.map(b => ({ atMs: b.atMs - startMs, share: b.share }));
+  return (share: number) => legInstant(0, endMs - startMs, share, turns);
+}
+
 /** Clip the whole course, even when settling only an interval. An endpoint
  * cell belongs to station keeping. At a high edge a reverse flight may
  * enter the adjacent cell immediately without having started in it. */
 export function debrisPassage(leg: HazardLeg, field: Point): number | null {
   if (leg.endMs <= leg.startMs || inside(leg.start, field) || inside(leg.end, field)) return null;
   const f = fieldFraction(leg.start, leg.end, field, JUNK_CELL_PC);
-  return f === null ? null : Math.max(leg.startMs + 1, Math.ceil(leg.startMs + f * (leg.endMs - leg.startMs)));
+  return f === null ? null : Math.max(leg.startMs + 1, Math.ceil(leg.startMs + legClock(leg)(f)));
 }
 
 /** Signed instantaneous HP/day, including any served repair. */
@@ -168,6 +178,7 @@ export function assessHazards(
 ): HazardAssessment {
   const { start, end, startMs, endMs, timeScale } = leg;
   const duration = endMs - startMs;
+  const at = legClock(leg);
   const lo = Math.max(0, fromMs - startMs), hi = Math.min(duration, untilMs - startMs);
   const result: HazardAssessment = { hp: hull.hp, sources: [] };
   if (hi <= lo || (start.x === end.x && start.y === end.y)) return result;
@@ -183,8 +194,8 @@ export function assessHazards(
   function disc(body: HazardBody, kind: ShieldKind | 'flare' | 'black_hole', radius: number, since = startMs) {
     const span = segmentCircleSpan(start.x, start.y, end.x, end.y, body.x, body.y, radius);
     if (!span) return;
-    const enter = Math.max(lo, span.entry * duration, since - startMs);
-    const leave = Math.min(hi, span.exit * duration);
+    const enter = Math.max(lo, at(span.entry), since - startMs);
+    const leave = Math.min(hi, at(span.exit));
     if (enter >= leave) return;
     const shield = kind === 'flare' || kind === 'black_hole' ? 'radio' : kind;
     const source = {

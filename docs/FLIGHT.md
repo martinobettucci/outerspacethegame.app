@@ -167,6 +167,10 @@ Warn about fuel or stores, hostile contact and relevant course restrictions.
 Do not leak unknown stars, ambushes or undiscovered planets. Estimates use
 the current observations. The server checks rights, locks, position, fuel,
 gear and all other costs again when it receives the order.
+Name the effect of the hull's engine on speed, burn and stellar wear
+(O2.29). When a primer boost is running, show when and how far out it stops
+and the speed that follows. The travel duration already counts both speeds
+(O2.30).
 
 The local probe rack quotes every level available at an active pad, shows
 remaining rolling capacity and next slot time, and identifies the first
@@ -687,6 +691,8 @@ refusals.
   prepaid as any departure. A refused course returns nothing and changes
   nothing. A prepaid leg cannot run dry between two points. The fuel clock
   of GAME_BOOK §6 therefore decides at departure, then on station.
+  The distance already flown follows the recorded speeds of the leg, so a
+  turn before and after the end of a primer boost returns the exact unused part.
 - **Time and exposure.** Air, food and water keep their continuous clock.
   Hull tolls of the flown part (§21) are settled at the turn, and the new
   leg starts with none.
@@ -720,6 +726,12 @@ hazard on its segment, like a hull stopped in it.
   can destroy a ship.
 - The course review names the known hazards on the way and the expected
   damage. It never reveals a field or a star outside the player's sight.
+- Entry, exit and exposure times follow the recorded speeds of the leg. A hull
+  boosted by its primer spends less time in a field before the boost ends and
+  more after it.
+- The engine changes only the climate field of a star. The radio zone of a
+  black hole or of a flaring star and debris ignore it. The course review
+  prices both rules with the same shared function as the server.
 
 ## 22. Who dumped, who harvests, who claims
 

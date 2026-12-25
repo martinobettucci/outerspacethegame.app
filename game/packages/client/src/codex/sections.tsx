@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/MANUAL_PLAN.md §§4–6 | docs/DESIGN_SYSTEM_APP.md §§5, 14.81 */
+/** @spec docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 26 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 25 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-38 | docs/BACKLOG.md#O1-46 | docs/ASSET_PIPELINE.md §10.12 | docs/DESIGN_SYSTEM_APP.md §§5.1, 14.9, 14.80 | docs/MANUAL_PLAN.md §10.60 | docs/DAT.md §14.60 */
 /** @spec docs/BACKLOG.md#O2-31 | docs/GEAR_CATALOG.md §4.1 | docs/BALANCE_LOG.md Round 26 | docs/DESIGN_SYSTEM_APP.md §5.1/14.6 | docs/MANUAL_PLAN.md §5 */
@@ -383,6 +384,14 @@ function FlightBody() {
             {engineShift(f.engines[type].burn, lang)} · {copy.engineWear} {engineShift(f.engines[type].wear, lang)}
           </li>
         ))}
+      </ul>
+      <h3>{copy.primerTitle}</h3>
+      <p>{copy.primer}</p>
+      <ul className="ls-codex-facts">
+        <Fact label={copy.primerCharge} value={`${f.primer.minHours}–${f.primer.maxHours} h`} />
+        <Fact label={copy.primerSpeed} value={`×${count(f.primer.boostSpeedMult)}`} />
+        <Fact label={copy.primerLast} value={`×${count(f.primer.boostDurationMult)}`} />
+        <Fact label={copy.primerLastEnhanced} value={`×${count(f.primer.enhancedDurationMult)}`} />
       </ul>
       <h3>{copy.turnTitle}</h3>
       <p>{copy.turn}</p>

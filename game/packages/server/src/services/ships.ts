@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
+/** @spec docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 26 | docs/FLIGHT.md §8/20 | docs/SCHEMA.md §095 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 25 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-48 | docs/DAT.md §14.64 | docs/DESIGN_SYSTEM_APP.md §14.83 | docs/SCHEMA.md §097 | docs/MANUAL_PLAN.md §10.64 */
 /** @spec docs/BACKLOG.md#O2-35 | docs/FLIGHT.md §27 | docs/FLEET_INSTRUCTIONS.md §11 | docs/DAT.md §14.49 | docs/DESIGN_SYSTEM_APP.md §14.70 | docs/MANUAL_PLAN.md §10.49 */
@@ -13,7 +14,7 @@ import { notices } from '../messages/catalogue.js';
 import { merchantDeparted } from '../bourse/places.js';
 /** @spec docs/BACKLOG.md#O2-25 | docs/FLIGHT.md §8/20/21 | docs/DESIGN_GUIDE.md §9.1 | docs/SCHEMA.md §095 | docs/MANUAL_PLAN.md §5 */
 import { randomUUID } from 'node:crypto';
-import { legPoint, legProgress, MIN_FLIGHT_PC, prepayBurn, type FlightPayment, type FlightTurn, type ScoopArc } from '@atg/shared';
+import { canKeepPace, legPoint, legProgress, planTrip, MIN_FLIGHT_PC, prepayBurn, type FlightPayment, type FlightTurn, type LegBend, type ScoopArc, type TripPace } from '@atg/shared';
 import { checkCourse, ownerPayment, settleFlownLeg, type PaidLeg } from '../sim/courseLeg.js';
 import { suspendForCourse } from './flightCustody.js';
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §2–§3 | docs/MASTER_PLAN.md §W3 | docs/FLIGHT.md §2/§12–§13 | docs/DESIGN_GUIDE.md §8.1 | docs/MANUAL_PLAN.md §6 */
@@ -85,7 +86,6 @@ import {
   fittedContainers,
   FOOD_RESOURCES,
   FUEL_TRANSFER_RADIUS_PC,
-  GAME_DAY_SECONDS,
   type HullCategory,
   HULLS,
   type HullSize,
@@ -106,7 +106,7 @@ import type pg from 'pg';
 import { enqueue, lockTimeline } from '../sim/events.js';
 import { natalEngine, probeQuota } from './flightIndustry.js';
 import { config } from '../config.js';
-import { evalLazy, crossingTime } from '../sim/lazy.js';
+import { evalLazy, crossingTime, gameDaysToRealMs } from '../sim/lazy.js';
 import { loadProductionSnapshot, recomputePlanetRates } from '../sim/rebase.js';
 import { evalShipFuel, evalShipHull, evalShipSurvival, rebaseShipDrain, rebaseShipSurvival, type ShipRow } from '../sim/shipDrain.js';
 import { releaseHarvest } from './harvest.js';
@@ -233,6 +233,7 @@ export function shipPosition(
     dest_y: number | null;
     departed_at: Date | string | null;
     arrives_at: Date | string | null;
+    flight_leg: { bends?: LegBend[] } | null;
   },
   nowMs: number,
 ): { x: number; y: number } {
@@ -250,7 +251,7 @@ export function shipPosition(
   return legPoint(
     { x: row.origin_x, y: row.origin_y ?? 0 },
     { x: row.dest_x, y: row.dest_y ?? 0 },
-    legProgress(t0, t1, nowMs),
+    legProgress(t0, t1, nowMs, row.flight_leg?.bends),
   );
 }
 
@@ -560,9 +561,19 @@ interface FlightResult {
   turn?: FlightTurn;
 }
 
+/** Dates of a departure flown through successive paces. The fleet review
+ * and the departure itself read the same trip. */
+export function scheduleTrip(pc: number, paces: readonly TripPace[], nowMs: number, timeScale: number) {
+  const { days, bends } = planTrip(pc, paces);
+  return {
+    arrivesAt: crossingTime(nowMs + gameDaysToRealMs(days, timeScale), nowMs),
+    bends: bends.map((b): LegBend => ({ atMs: nowMs + gameDaysToRealMs(b.days, timeScale), share: b.share })),
+  };
+}
+
 /** Read-only propulsion snapshot, shared with the departure review.
  * The ship and any berth or attached craft are locked by the caller. */
-export async function effectiveDrive(client:pg.PoolClient,ship:ShipRow,origin:Plot,nowMs:number) {
+export async function effectiveDrive(client:pg.PoolClient,ship:ShipRow,origin:Plot,nowMs:number,timeScale:number) {
   const moveAccessories: string[]=Array.isArray(ship.accessories)?ship.accessories:[];
   const moveConvs = (ship.conversions??{}) as Record<string,{runPct?:number;boostUntilMs?:number}>;
   const slingKey=moveAccessories.includes('gravity_sling_enhanced')?'gravity_sling_enhanced':'gravity_sling';
@@ -580,13 +591,14 @@ export async function effectiveDrive(client:pg.PoolClient,ship:ShipRow,origin:Pl
     used:containersUsedTotal(ship.cargo??{},ship.item_cargo,Number(ship.vehicle_containers??0)),
     containers:fittedContainers(HULLS[`${ship.hull_category}_${ship.hull_size}` as keyof typeof HULLS],moveAccessories,ship.upgrades),
     accessories:moveAccessories,conversions:moveConvs,
-  },nowMs,inStarWindow);
+  },nowMs,inStarWindow,gameDaysToRealMs(1,timeScale));
   if(!stats)throw new CommandError('not_found',notices.unknownAirframe);
   return {moveAccessories,moveConvs,stats}
 }
 export interface WingDeparture {
   maxLoad?:number
-  speed:number
+  /** Successive speeds of the group, set by its slowest hull. */
+  paces:readonly TripPace[]
   shortApproach:boolean
   checkOnly:boolean
   eventId?:string
@@ -797,13 +809,11 @@ export async function dispatchFlight(
 
   const turn = turning ? await settleFlownLeg(client, ship, origin, nowMs) : undefined;
   const payment: PaidLeg = { id: randomUUID(), draws: [] };
-  const {moveAccessories,moveConvs,stats}=await effectiveDrive(client,ship,origin,nowMs);
+  const {moveAccessories,moveConvs,stats}=await effectiveDrive(client,ship,origin,nowMs,timeScale);
+  const trip=scheduleTrip(distance,wing?.paces??stats.paces,nowMs,timeScale);
   if(wing){
-    if(!(wing.speed>0)||wing.speed>stats.speed+1e-8)throw new CommandError('not_available',notices.fleetCheck)
-    if(wing.checkOnly){
-      const arrivesAt=crossingTime(nowMs+distance/wing.speed*GAME_DAY_SECONDS*1000/timeScale,nowMs)
-      return {arrivesAt,fuelBurned:distance*stats.burnPerPc,distancePc:distance}
-    }
+    if(!canKeepPace(stats.paces,wing.paces))throw new CommandError('not_available',notices.fleetCheck)
+    if(wing.checkOnly)return {arrivesAt:trip.arrivesAt,fuelBurned:distance*stats.burnPerPc,distancePc:distance}
   }
   let extraWearHp=stats.slingWear;
   // W9e ram_scoop : STANCE — la traversée des champs stellaires du
@@ -920,8 +930,8 @@ export async function dispatchFlight(
     );
   }
 
-  const travelDays = distance / (wing?.speed ?? stats.speed);
-  const arrivesAt = crossingTime(nowMs + (travelDays * GAME_DAY_SECONDS * 1000) / timeScale, nowMs);
+  const { arrivesAt } = trip;
+  if (trip.bends.length) payment.bends = trip.bends;
   const wasHoverOwnBodyId = ship.status === 'hovering' ? ship.hover_body_id : null;
   await client.query(
     `UPDATE ships SET status = 'transit', docked_body_id = NULL,

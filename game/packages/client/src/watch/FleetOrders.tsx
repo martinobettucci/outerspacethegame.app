@@ -1,5 +1,7 @@
+/** @spec docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 26 | docs/FLIGHT.md §8/20 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-35 | docs/OVERHAUL.md §O1.35 | docs/GAME_BOOK.md §6/14/17 | docs/FLIGHT.md §11/12/19.2 | docs/ANIMATION.md §5.4 | docs/DESIGN_SYSTEM_APP.md §14.49 | docs/MANUAL_PLAN.md §10.27 */
 import type { CSSProperties, ReactElement } from "react";
+import { legProgress, type LegBend } from "@atg/shared";
 import "./FleetOrders.css";
 
 export type FleetOrdersLang = "en" | "fr";
@@ -14,6 +16,8 @@ export type Order = {
   departMs?: number;
   arrivalMs: number;
   rangePc?: number;
+  /** Changes of speed on the way, as recorded by the leg. */
+  bends?: LegBend[];
 };
 
 export type FleetOrdersProps = {
@@ -148,7 +152,7 @@ function localiseDecimal(value: string, lang: FleetOrdersLang): string {
 
 /** Derives everything the instrument shows. Missing inputs yield null, never a guess. */
 export function readVoyage(
-  order: Pick<Order, "departMs" | "arrivalMs">,
+  order: Pick<Order, "departMs" | "arrivalMs" | "bends">,
   nowMs: number,
   speed: number,
 ): VoyageReading {
@@ -189,7 +193,7 @@ export function readVoyage(
   return {
     phase: elapsedMs !== null && elapsedMs < 0 ? "scheduled" : "underway",
     progress:
-      departMs === null ? null : Math.max(0, (nowMs - departMs) / (arrivalMs - departMs)),
+      departMs === null ? null : legProgress(departMs, arrivalMs, nowMs, order.bends),
     elapsedMs,
     gameMsLeft,
     realMsLeft: valid ? arrivalMs-nowMs : null,

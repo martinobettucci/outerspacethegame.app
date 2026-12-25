@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/FLIGHT.md §8/21 */
 /** @verifies docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/FLIGHT.md §21 */
 /** @verifies docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §8.8/10.4 */
 import { describe, expect, it } from 'vitest';
@@ -60,6 +61,28 @@ describe('the radio zone is independent of every climate field', () => {
     const worn = assessHazards(leg, { ...hull, hp: 4, fieldWear: 0.8 }, [sun, hole], []);
     expect(worn.hp).toBe(1);
     expect(worn.sources.reduce((sum, s) => sum + s.damageHp, 0)).toBeCloseTo(3, 9);
+  });
+
+  it('reads a trip that slows down: time in each field, debris passage and split settlement', () => {
+    // Three quarters of the way in the first half of the time.
+    const bends = [{ atMs: leg.startMs + day / 2, share: 0.75 }];
+    const primed = { ...leg, bends };
+    const well = { ...hole, x: 0 };
+    // From share 0.25 to 0.75, at one and a half times the average speed.
+    expect(assessHazards(primed, hull, [well], []).hp).toBeCloseTo(100 - 5 * (0.5 / 1.5), 9);
+    const late = { ...hole, x: 10 };
+    // From share 0.75 to arrival, half a day at half the average speed.
+    expect(assessHazards(primed, hull, [late], []).hp).toBeCloseTo(97.5, 9);
+    expect(debrisPassage(primed, field)).toBe(leg.startMs + day / 3);
+    // The passage is rounded up to a whole millisecond.
+    expect(debrisPassage(primed, { ...field, x: 6.25 })! - (leg.startMs + 0.6 * day)).toBeLessThanOrEqual(1);
+    expect(debrisPassage(primed, { ...field, x: 6.25 })).toBeGreaterThanOrEqual(leg.startMs + 0.6 * day);
+    for (const share of [0.2, 0.4, 0.7]) {
+      const cut = leg.startMs + share * day;
+      const first = assessHazards(primed, hull, [well, late], [], leg.startMs, cut);
+      const next = assessHazards(primed, { ...hull, hp: first.hp }, [well, late], [], cut, leg.endMs);
+      expect(next.hp).toBeCloseTo(assessHazards(primed, hull, [well, late], []).hp, 9);
+    }
   });
 
   it('ignores a tangent, a zero length, a reversed interval and inactive sources', () => {

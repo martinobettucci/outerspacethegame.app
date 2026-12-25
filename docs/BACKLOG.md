@@ -27,18 +27,17 @@
 
 Owner rule, 2026-12-25: new feedback goes to the bottom of this list with what was observed. It does not interrupt the item in progress. Finish the top item (code, documents, proof, commit, push), remove its line, then take the next one.
 
-1. O2.29 and O2.30, engine fuel: delivered and reviewed, to integrate.
-2. O4.18, O4.19, O2.37 and O3.5, O1.53, O3.6: missions still running, to read and integrate as they return.
-3. O1.52, O1.51 and O4.20.
-4. O1.57, see where every unit is, then O1.58, inside the spaceport and the warehouse, then O1.59, inside every other building: owner proposal, specified, not started.
-5. O1.60, a confirmation before unlocking a technology: owner feedback, specified, not started.
-6. O1.61, planet statistics and technology DNA still wear the former interface: owner feedback, not started.
-7. O1.62, raw item keys on French screens: found while proving O1.56, not started.
-8. O1.63, the ship panel shows one family of orders at a time, under real tabs: owner feedback, specified, not started.
-9. O1.64, the trip selector shows its target, and never reveals an unknown one: owner feedback, specified, not started.
-10. O1.65, the radar of the selected ship is drawn and every radar range moves: owner feedback, specified, not started.
-11. O1.66, every window still in the former interface moves to the bridge look, after a full inventory: owner feedback, inventory under way.
-12. Full campaign on the synchronised tree, then statuses and report.
+1. O4.18, O4.19, O2.37 and O3.5, O1.53, O3.6: missions still running, to read and integrate as they return.
+2. O1.52, O1.51 and O4.20.
+3. O1.57, see where every unit is, then O1.58, inside the spaceport and the warehouse, then O1.59, inside every other building: owner proposal, specified, not started.
+4. O1.60, a confirmation before unlocking a technology: owner feedback, specified, not started.
+5. O1.61, planet statistics and technology DNA still wear the former interface: owner feedback, not started.
+6. O1.62, raw item keys on French screens: found while proving O1.56, not started.
+7. O1.63, the ship panel shows one family of orders at a time, under real tabs: owner feedback, specified, not started.
+8. O1.64, the trip selector shows its target, and never reveals an unknown one: owner feedback, specified, not started.
+9. O1.65, the radar of the selected ship is drawn and every radar range moves: owner feedback, specified, not started.
+10. O1.66, every window still in the former interface moves to the bridge look, after a full inventory: owner feedback, inventory under way.
+11. Full campaign on the synchronised tree, then statuses and report.
 
 ## O — Across The Galaxies overhaul (owner directive 2026-12-23)
 
@@ -234,9 +233,9 @@ and W/R rows remain the inventory for individual mechanics.
 - [x] O1.38 · Stock icons of the command deck at 32 px, proof of the selected telescope halo. DESIGN_SYSTEM_APP §§5.1, 14.9.
 
 <a id="O2-29"></a>
-- [ ] O2.29 · Travel effects of the engine's fuel. DESIGN_GUIDE §8.3, BALANCE_LOG Round 25. Speed, burn and stellar wear by chemistry, shown before the keel is laid.
+- [~] O2.29 · Travel effects of the engine's fuel. DESIGN_GUIDE §8.3, BALANCE_LOG Round 25, FLIGHT §8, MANUAL_PLAN §10.70. Speed, burn and stellar wear by chemistry. The yard compares the three engines before the keel is laid and the course review names the effect. Table in `shared/ships.ts` (`ENGINE_TRAVEL`), applied by `flightDrive` and the server's stellar toll. Database tests in engineTravel at ×1 and ×3600, technical proof in `engine-effects.spec.ts`, played proof in `engine.play.ts`. Remaining: the full browser campaign.
 <a id="O2-30"></a>
-- [ ] O2.30 · A primer boost ends with its charge. DESIGN_GUIDE §8.3, BALANCE_LOG Round 26. Arrival, interception and a new course read the same two-speed trip.
+- [~] O2.30 · A primer boost ends with its charge. DESIGN_GUIDE §8.3, BALANCE_LOG Round 26, FLIGHT §§8/20/21, SCHEMA §095, MANUAL_PLAN §10.71. Arrival, position, interception, debris, stellar toll, refund and new course read the same two-speed trip in `shared/trip.ts`. Database tests in primerTrip at ×1 and ×3600, technical proof in `primer-trip.spec.ts`, played proof in `primer.play.ts`. Remaining: the full browser campaign.
 <a id="O2-31"></a>
 - [~] O2.31 · Harvesting gear reads the effective hold. GEAR_CATALOG §4.1, BALANCE_LOG Round 26, DAT §14.70, DESIGN_SYSTEM_APP §14.88, MANUAL_PLAN §10.68. One rule in `shared/holdOutput.ts` settles the output and announces it before the order. Database proof `holdOutput.test.ts`, played proof in both languages `outputForecast.play.ts`. Remaining: the full browser campaign.
 <a id="O3-4"></a>

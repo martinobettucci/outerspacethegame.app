@@ -1,10 +1,11 @@
+/** @spec docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 26 | docs/FLIGHT.md §8/20 | docs/SCHEMA.md §095 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-25 | docs/FLIGHT.md §20/23/24 | docs/SCHEMA.md §095 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O4-7 | docs/BACKLOG.md#O4-8 | docs/COMBAT.md §18 | docs/SCHEMA.md §094 | docs/DAT.md §14.41 | docs/DESIGN_SYSTEM_APP.md §14.64 | docs/MANUAL_PLAN.md §10.41 */
 /** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
 /** @spec docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
 /** @spec docs/BACKLOG.md#O2-33 | docs/FLIGHT.md §25 | docs/COMBAT.md §§14–15 | docs/SCHEMA.md §092 | docs/DAT.md §14.38 | docs/DESIGN_SYSTEM_APP.md §14.62 | docs/MANUAL_PLAN.md §10.39 */
 import type pg from 'pg';
-import type { SortieSignal } from '@atg/shared';
+import type { LegBend, SortieSignal } from '@atg/shared';
 import { enqueue, type GameEvent } from '../sim/events.js';
 import type { ShipRow } from '../sim/shipDrain.js';
 import { hullPoint } from './combatHulls.js';
@@ -14,16 +15,19 @@ import type { Scope } from './fleetRadar.js';
 import { detectionSpan, firstBlackout } from './radarInterval.js';
 import { CommandError } from './planets.js';
 
-function boundary(row: ShipRow | undefined) {
+/** Instants at which a track stops being a straight line at one speed. */
+function boundaries(row: ShipRow | undefined): number[] {
   const ship = row?.leader ?? row;
-  return ship?.status === 'transit' && ship.arrives_at ? combatMs(ship.arrives_at) : NaN;
+  if (ship?.status !== 'transit' || !ship.arrives_at) return [];
+  const bends: LegBend[] = ship.flight_leg?.bends ?? [];
+  return [...bends.map((b) => b.atMs), combatMs(ship.arrives_at)];
 }
 export function breakInSight(target: ShipRow, scopes: Scope[], from: number, until: number) {
   const spans: [number, number][] = [];
   for (const scope of scopes) {
     const times = [
       from,
-      ...[boundary(target), boundary(scope.motion)]
+      ...[...boundaries(target), ...boundaries(scope.motion)]
         .filter((t) => t > from && t < until)
         .sort((a, b) => a - b),
       until,

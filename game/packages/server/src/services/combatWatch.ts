@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 26 | docs/FLIGHT.md §8/20 | docs/SCHEMA.md §095 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-25 | docs/FLIGHT.md §8/20 | docs/SCHEMA.md §095 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
 /** @spec docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
@@ -10,7 +11,7 @@ import { currentLeg } from '../sim/courseLeg.js';
 import { patrolGrid, sweptGrid } from './combatGrid.js';
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §2/§3 | docs/DESIGN_GUIDE.md §9.1/§9.2/§10.4 | docs/MANUAL_PLAN.md §6 */
 import {
-  COMBAT,combatDistance, contactFraction, engagementRadius, debrisPassage, JUNK_CELL_PC,
+  COMBAT,combatDistance, contactFraction, engagementRadius, debrisPassage, JUNK_CELL_PC, legInstant, legProgress,
   type Vec2,
 } from '@atg/shared';
 import type pg from 'pg';
@@ -52,6 +53,14 @@ function routeMatches(ship: ShipRow, event: GameEvent) {
   return Object.entries(routeStamp(ship)).every(([key, value]) => Number(event.payload[key]) === value);
 }
 
+/** Instant at which a share of what is left to fly from `from` is flown. */
+function instantAlong(ship: ShipRow, from: number, fraction: number) {
+  const { start, finish } = routeStamp(ship), bends = ship.flight_leg?.bends;
+  if (!bends) return from + (finish - from) * fraction;
+  const flown = legProgress(start, finish, from, bends);
+  return legInstant(start, finish, flown + (1 - flown) * fraction, bends);
+}
+
 async function observeRoute(c: pg.PoolClient, watcher: ShipRow, ship: ShipRow, nowMs: number) {
   if (!watches(watcher) || watcher.owner_id === ship.owner_id || ship.status !== 'transit'
       || !ship.departed_at || !ship.arrives_at) return;
@@ -63,7 +72,7 @@ async function observeRoute(c: pg.PoolClient, watcher: ShipRow, ship: ShipRow, n
     hullPoint(watcher, t0), engagementRadius(watcher.upgrades ?? {}),
   );
   if (fraction === null) return;
-  const crossing = t0 + (stamp.finish - t0) * fraction;
+  const crossing = instantAlong(ship, t0, fraction);
   await enqueue(c, 'combat_contact', new Date(Math.ceil(crossing)), {
     watcher: watcher.id, target: ship.id, crossing, ...stamp, legId: ship.flight_leg?.id,
   });

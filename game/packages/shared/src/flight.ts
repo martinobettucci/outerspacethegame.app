@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 26 | docs/FLIGHT.md §12 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 25 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §12 | docs/DESIGN_GUIDE.md §8.1–8.4 | docs/OVERHAUL.md §O6.5 | docs/DAT.md §14 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
@@ -14,6 +15,7 @@ import {
   survivalDrainTPerDay,
   totalFuelUnits,
 } from './ships.js';
+import { planTrip, tripReach, type TripPace } from './trip.js';
 import type { HullCategory, HullSize } from './types.js';
 
 export interface FlightFit {
@@ -29,8 +31,10 @@ export interface FlightFit {
 }
 
 /** Computes the travel coefficients shared by navigation and departure.
- * A navigation display can only see the field of a known star. */
-export function flightDrive(fit: FlightFit, atMs: number, inStarWindow: boolean) {
+ * A navigation display can only see the field of a known star.
+ * `dayMs` is the real length of a game day: a primer boost ends on the clock,
+ * even in flight. The gravity assist is paid for the whole leg. */
+export function flightDrive(fit: FlightFit, atMs: number, inStarWindow: boolean, dayMs: number) {
   const hull =
     fit.hullCategory === 'probe'
       ? PROBE
@@ -45,17 +49,26 @@ export function flightDrive(fit: FlightFit, atMs: number, inStarWindow: boolean)
   const burnPerPc = hull.burnUPerPc * load.burnMult * travelBurnMult(fit.accessories) * engine.burn;
   const primer = fit.conversions.jump_primer_enhanced ?? fit.conversions.jump_primer;
   const boost = CONVERSIONS.jump_primer;
-  if ((primer?.boostUntilMs ?? 0) > atMs && boost?.mode === 'batch' && boost.charge)
-    speed *= boost.charge.boostSpeedMult;
+  const boostMs = (primer?.boostUntilMs ?? 0) - atMs;
+  const boosted = boostMs > 0 && boost?.mode === 'batch' && !!boost.charge;
   const enhanced = fit.accessories.includes('gravity_sling_enhanced');
   const pct = inStarWindow
     ? (fit.conversions[enhanced ? 'gravity_sling_enhanced' : 'gravity_sling']?.runPct ?? 0)
     : 0;
   if (pct > 0) speed *= 1 + pct / 200;
+  const paces: TripPace[] = [{ speed, days: null }];
+  if (boosted) {
+    speed *= boost.charge!.boostSpeedMult;
+    paces.unshift({ speed, days: boostMs / dayMs });
+  }
   const slingWear =
     GRAVITY_SLING.damageHpAt100 * (pct / 100) * (enhanced ? GRAVITY_SLING.damageMultEnhanced : 1);
   return {
+    /** Speed at departure. */
     speed,
+    /** Successive speeds of the leg, for planTrip. */
+    paces,
+    /** Speed without the primer or the gravity assist, for a trip that cannot count on them. */
     ordinarySpeed,
     burnPerPc,
     /** Multiplier of the unshielded stellar toll in transit. */
@@ -95,7 +108,7 @@ export function fuelAndStores(
     consumption,
     crewDays,
     limiting,
-    crewRange: crewDays == null ? null : crewDays * drive.speed,
+    crewRange: crewDays == null ? null : tripReach(drive.paces, crewDays),
     fuelRange: drive.burnPerPc > 0 ? usable / drive.burnPerPc : null,
   };
 }
@@ -105,7 +118,7 @@ export function fuelAndStores(
 export function returnPassage(
   pc: number,
   leg: {
-    speed: number;
+    paces: readonly TripPace[];
     ordinarySpeed: number;
     burnPerPc: number;
     usable: number;
@@ -113,7 +126,7 @@ export function returnPassage(
   },
 ) {
   const burn = pc * leg.burnPerPc;
-  const outboundDays = pc / leg.speed;
+  const outboundDays = planTrip(pc, leg.paces).days;
   const homeDays = pc / leg.ordinarySpeed;
   const arrivalFuel = leg.usable - burn;
   const fuelMargin = arrivalFuel - burn;

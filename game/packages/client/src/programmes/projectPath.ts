@@ -1,9 +1,11 @@
+/** @spec docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 26 | docs/FLIGHT.md §8/20 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 25 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–8.1 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/DESIGN_SYSTEM.md §6–9 | docs/DESIGN_SYSTEM_APP.md §14.30/14.33 | docs/MANUAL_PLAN.md §10.11 */
 import {
   containersUsedTotal,
   flightDrive,
   fuelAndStores,
+  GAME_DAY_SECONDS,
   programmeTape,
   FUEL_TRANSFER_RADIUS_PC,
   STARGATE_EXIT_SCATTER_MAX_PC,
@@ -39,7 +41,7 @@ export function projectPath(
     conversions: {},
     used: 0,
   };
-  const base = flightDrive(fit, 0, false);
+  const base = flightDrive(fit, 0, false, GAME_DAY_SECONDS * 1000);
   if (!base) return null;
   const active = 'fuel_' + ship.fuelType;
   const awaiting = 'out' in plan && plan.out.resource === active ? plan.out.tons + plan.out.floor : 0;
@@ -89,7 +91,7 @@ export function projectPath(
     fit.used = afterPurchase
       ? fit.containers
       : containersUsedTotal(cargo, ship.itemCargo, ship.vehicleContainers);
-    const drive = flightDrive(fit, 0, false)!;
+    const drive = flightDrive(fit, 0, false, GAME_DAY_SECONDS * 1000)!;
     legs.push({
       name,
       pc,

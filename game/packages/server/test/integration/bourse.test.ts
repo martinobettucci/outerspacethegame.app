@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 */
 /** @verifies docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 */
 /** @verifies docs/BACKLOG.md#O3-4 | docs/BOURSE.md §§2–5/10/11 | docs/DAT.md §14.31 | docs/SCHEMA.md §087 | docs/BALANCE_LOG.md Round 26 | docs/MANUAL_PLAN.md §10.30 */
 /** @verifies docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8,10 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
@@ -5,6 +6,8 @@ import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { bourseRules as rules, COMBAT, engineTravel, MACHINING_STEPS, type BourseQuoteRow, type BourseReceipt } from '@atg/shared';
 import { inspectWorld } from '../../src/custody/worldAccess.js';
+import { config } from '../../src/config.js';
+import { gameDaysToRealMs } from '../../src/sim/lazy.js';
 import { exchangeTransaction } from '../../src/services/exchangeBase.js';
 import { executeTrade, setMarketSlot } from '../../src/services/market.js';
 import { payStep } from '../../src/services/workOrders.js';
@@ -86,6 +89,27 @@ describe('Known places, signing and atomic custody', () => {
     const empty = await s.sign(visitor, { ...s.buy(visitor), hours: 0 });
     expect(empty).toMatchObject({ orderId: null, receipt: { fills: [], restingMt: 0 } });
     expect((await s.book(visitor)).last).toEqual(after.last);
+  });
+
+  it('counts a primer boost on the way out only, until it ends', async () => {
+    const { owner, visitor, pilot, place } = s;
+    await s.stop(pilot, place);
+    await s.stop(pilot, visitor.home);
+    await s.sign(owner, s.sell(owner));
+    const days = async () =>
+      (await s.get<{ rows: BourseQuoteRow[] }>(pilot, `/compare?give=water&get=ore&mT=500&shipId=${pilot.ship}`)).rows[0]!.trip!.days;
+    const plain = await days();
+    const boost = async (gameDays: number) => {
+      await lab.pool.query(`UPDATE ships SET accessories='["jump_primer"]',conversions=$2 WHERE id=$1`,
+        [pilot.ship, { jump_primer: { runPct: 0, boostUntilMs: Date.now() + gameDaysToRealMs(gameDays, config.TIME_SCALE) } }]);
+      return days();
+    };
+    // Half of the trip is outbound. A boost that outlasts it saves a third of that half.
+    expect(await boost(1_000)).toBeCloseTo((plain * 5) / 6, 2);
+    // At half speed more, each day of boost saves half a day. Real time runs during the read.
+    const short = plain - (await boost(0.4));
+    expect(short).toBeGreaterThan(0.1);
+    expect(short).toBeLessThanOrEqual(0.201);
   });
 
   it('compares a private gate only with permission and keeps actual tolls separate from the quote', async () => {

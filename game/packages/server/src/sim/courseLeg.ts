@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §20/21 | docs/SCHEMA.md §101 */
+/** @spec docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 26 | docs/FLIGHT.md §8/20 | docs/SCHEMA.md §095 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-25 | docs/FLIGHT.md §8/9/12/14/20/21 | docs/DESIGN_GUIDE.md §9.1 | docs/SCHEMA.md §095 | docs/MANUAL_PLAN.md §5 */
 import type pg from 'pg';
 import {
@@ -12,7 +13,7 @@ import { formation, onStationHp } from './convoy.js';
 import { evaluatedSlots, transitHullHp, type ShipRow } from './shipDrain.js';
 import type { GameEvent } from './events.js';
 
-export interface PaidLeg extends Pick<FlightPayment, 'id' | 'draws'> {
+export interface PaidLeg extends Pick<FlightPayment, 'id' | 'draws' | 'bends'> {
   scoop?: { grade: string; credited: number; limit: number; arcs: ScoopArc[] };
 }
 
@@ -39,15 +40,16 @@ export function checkCourse(ship: ShipRow, dest: FlightDestination, now: number,
 }
 
 function progress(ship: ShipRow, now: number) {
-  return legProgress(new Date(ship.departed_at).getTime(), new Date(ship.arrives_at).getTime(), now);
+  return legProgress(new Date(ship.departed_at).getTime(), new Date(ship.arrives_at).getTime(), now,
+    ship.flight_leg?.bends);
 }
 
 export function ownerPayment(ship: ShipRow, now: number): FlightPayment | undefined {
   const leg: PaidLeg | null = ship.flight_leg;
   if (!leg) return;
-  const { id, draws, scoop } = leg;
-  if (!scoop) return { id, draws };
-  return { id, draws, scoop: {
+  const { scoop, ...paid } = leg;
+  if (!scoop) return paid;
+  return { ...paid, scoop: {
     grade: scoop.grade, limit: scoop.limit,
     unearned: unearnedPickup(scoop.credited, scoop.arcs, progress(ship, now)),
   } };

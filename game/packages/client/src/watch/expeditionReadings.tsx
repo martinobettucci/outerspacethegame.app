@@ -1,11 +1,14 @@
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.55, 14.81 | docs/MANUAL_PLAN.md §5 */
+/** @spec docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 26 | docs/FLIGHT.md §8/20 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O4-7 | docs/BACKLOG.md#O4-8 | docs/COMBAT.md §18 | docs/SCHEMA.md §094 | docs/DAT.md §14.41 | docs/DESIGN_SYSTEM_APP.md §14.64 | docs/MANUAL_PLAN.md §10.41 */
 /** @spec docs/BACKLOG.md#O4-6 | docs/COMBAT.md §16 | docs/SCHEMA.md §093 | docs/DAT.md §14.39 | docs/DESIGN_SYSTEM_APP.md §14.63 | docs/MANUAL_PLAN.md §10.40 */
 /** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
 /** @spec docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
 /** @spec docs/BACKLOG.md#O2-33 | docs/FLIGHT.md §25 | docs/COMBAT.md §§14–15 | docs/SCHEMA.md §092 | docs/DAT.md §14.38 | docs/DESIGN_SYSTEM_APP.md §14.62 | docs/MANUAL_PLAN.md §10.39 */
 import { formatWatch } from '../i18n/displayUnits';
-import { entryWindow, FLEET_REVIEW_MS } from '@atg/shared';
+import { boostSummary } from '../components/PrimerBoost';
+import { primerLabels } from '../i18n/primerLabels';
+import { entryWindow, FLEET_REVIEW_MS, flightDelay, pacesAfter } from '@atg/shared';
 import type { CommandFleet, FleetDesk, SortieSignal, DeparturePlan, CombatWatch } from '@atg/shared';
 import { GAME_DAY_SECONDS } from '@atg/shared';
 import { ChevronRight, Crosshair, Headphones, Hourglass, ShieldAlert } from 'lucide-react';
@@ -200,6 +203,10 @@ export function CheckFlight({
     basis = useTimeBasis(),
     t = (a: string, b: string) => (fr ? b : a);
   const slot = entryWindow(plan, now);
+  // The primer runs out while the captain reads.
+  const delay = flightDelay(plan, now);
+  const waited = basis ? Math.max(0, now - (plan.expiresAt - FLEET_REVIEW_MS)) * basis / (GAME_DAY_SECONDS * 1000) : 0;
+  const boost = plan.paces && boostSummary(pacesAfter(plan.paces, waited), plan.distance, lang);
   const fmt = (n: number, p = 2) => count(n, lang, p);
   return (
     <div className="wing-check">
@@ -220,9 +227,10 @@ export function CheckFlight({
           <div>
             {fmt(plan.distance, 4)} pc · {fmt(plan.speed)} {t('pc per game day', 'pc par jour de jeu')}
           </div>
-          <strong>{remainingPair(plan.delayMs, basis, lang)}</strong>
+          {boost && <span>{primerLabels[lang].boost} · {boost}</span>}
+          <strong>{remainingPair(delay, basis, lang)}</strong>
           <span>
-            {t('Arrival if sent now', 'Arrivée si départ immédiat')} · {stamp(now + plan.delayMs, lang)}
+            {t('Arrival if sent now', 'Arrivée si départ immédiat')} · {stamp(now + delay, lang)}
           </span>
         </>
       )}

@@ -1,6 +1,7 @@
 /** @spec docs/BACKLOG.md#O1-55 | docs/BOURSE.md §9 | docs/BROADCAST.md §§7.2/7.4 | docs/DESIGN_SYSTEM_APP.md §14.21 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/MANUAL_PLAN.md §§4–6 | docs/DESIGN_SYSTEM_APP.md §§5, 14.81 */
+/** @spec docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 26 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 25 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-48 | docs/DAT.md §14.64 | docs/DESIGN_SYSTEM_APP.md §14.83 | docs/SCHEMA.md §097 | docs/MANUAL_PLAN.md §10.64 */
 /** @spec docs/BACKLOG.md#O6-42 | docs/OVERHAUL.md §O6.42 | docs/DESIGN_SYSTEM_APP.md §14.84 | docs/MANUAL_PLAN.md §10.65 */
@@ -207,6 +208,13 @@ export const codexFr = {
     engineSpeed: 'vitesse',
     engineBurn: 'consommation',
     engineWear: 'usure stellaire en vol',
+    primerTitle: 'Amorce de saut',
+    primer:
+      'Un vaisseau équipé d’une amorce de saut peut la charger à l’arrêt depuis ses commandes Systèmes. La charge est gratuite, mais elle immobilise la coque jusqu’à son terme. L’accélération commence aussitôt et s’épuise avec le temps, même à quai, même en vol. Quand elle s’arrête, le reste du trajet se fait à vitesse ordinaire. La consommation ne change pas. Partez donc peu après la charge. La vérification du trajet indique où l’accélération s’arrête et la vitesse qui suit. Le temps de vol compte déjà les deux vitesses. Une flotte suit toujours son vaisseau le plus lent du moment.',
+    primerCharge: 'Charge',
+    primerSpeed: 'Vitesse accélérée',
+    primerLast: 'Durée de l’accélération, en temps de charge',
+    primerLastEnhanced: 'Avec une amorce améliorée',
     turnTitle: 'Changer de cap en vol',
     turn: 'Ouvrez l’instrument d’un vaisseau ou d’une sonde en vol. Choisissez Changer de cap, puis visez comme d’habitude. Le point de virage suit le vaisseau pendant la vérification. Le carburant rendu correspond à la part inutilisée de l’ancienne dépense, par qualité. Comparez le carburant au départ avec la nouvelle dépense. Le vaisseau poursuit sa route jusqu’à ce que vous choisissiez Lancer. Une annulation ou un refus laisse le vol d’origine en place.',
     turnCost: 'Le réservoir paie chaque vol d’avance. Un virage rend le carburant inutilisé aux mêmes réserves avant le nouveau paiement. Seule la part déjà acquise d’une collecte compte. L’air, la nourriture et l’eau continuent de baisser, et la coque garde l’usure de la distance parcourue. Un vaisseau seul en expédition ou en poursuite quitte sa mission. Un trajet manuel met en pause un programme en cours. Ouvrez Programmes de vol pour le vérifier avant de choisir Reprendre.',

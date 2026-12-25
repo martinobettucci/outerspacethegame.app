@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 26 | docs/FLIGHT.md §8/20 | docs/SCHEMA.md §095 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 25 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O3-4 | docs/BOURSE.md §§2–5/10/11 | docs/DAT.md §14.31 | docs/SCHEMA.md §087 | docs/BALANCE_LOG.md Round 26 | docs/MANUAL_PLAN.md §10.30 */
@@ -6,7 +7,7 @@
 /** @spec docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
 import { notices } from '../messages/catalogue.js';
 import {
-  bourseRules as rules, flightDrive, gateExitPoint, gateTollMult, isExchangeResource, ROLE_TO_ARCHETYPE, stargateExitOffset,
+  bourseRules as rules, flightDrive, planTrip, gateExitPoint, gateTollMult, isExchangeResource, ROLE_TO_ARCHETYPE, stargateExitOffset,
   type BourseBook, type BourseDesk, type BoursePlaceRow, type BourseQuoteRow, type BourseTrip,
   type PropulsionResource,
 } from '@atg/shared';
@@ -270,7 +271,7 @@ function passage(ship: Row, target: Row, now: number, gate?: Row): rules.BourseT
   const drive = flightDrive({
     hullCategory: ship.hull_category, hullSize: ship.hull_size, engineType: ship.engine_type ?? null, upgrades: ship.upgrades ?? {},
     containers: view.capacity, used: view.occupied, accessories: ship.accessories ?? [], conversions: ship.conversions ?? {},
-  }, now, false);
+  }, now, false, gameDaysToRealMs(1, config.TIME_SCALE));
   if (!drive) return null;
   const origin = shipPosition(ship as Parameters<typeof shipPosition>[0], now);
   const dest = { x: Number(target.x), y: Number(target.y) };
@@ -283,7 +284,7 @@ function passage(ship: Row, target: Row, now: number, gate?: Row): rules.BourseT
       return Math.hypot(point.x - exit.x, point.y - exit.y);
     };
     const out = approach(now, dest);
-    const inward = approach(now + Math.ceil(gameDaysToRealMs(out / drive.speed, config.TIME_SCALE)), origin);
+    const inward = approach(now + Math.ceil(gameDaysToRealMs(planTrip(out, drive.paces).days, config.TIME_SCALE)), origin);
     if (out + inward < there + back) {
       there = out;
       back = inward;
@@ -294,7 +295,7 @@ function passage(ship: Row, target: Row, now: number, gate?: Row): rules.BourseT
   }
   const distance = there + back;
   return {
-    distanceMilliPc: Math.round(distance * 1_000), durationMilliDays: Math.round((there / drive.speed + back / drive.ordinarySpeed) * 1_000),
+    distanceMilliPc: Math.round(distance * 1_000), durationMilliDays: Math.round((planTrip(there, drive.paces).days + back / drive.ordinarySpeed) * 1_000),
     fuel: { resource: `fuel_${shipFuelState(ship).type}` as PropulsionResource,
       amountMt: Math.round(distance * drive.burnPerPc * rules.BOURSE_MT_PER_T) }, tolls,
   };

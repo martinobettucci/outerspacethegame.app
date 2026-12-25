@@ -1,6 +1,8 @@
+/** @spec docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/FLIGHT.md §8/20 | docs/SCHEMA.md §095 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-25 | docs/FLIGHT.md §8/12/20 | docs/DESIGN_GUIDE.md §9.1 | docs/MANUAL_PLAN.md §5 */
 import type { Plot } from './orbitals.js';
 import { activeFuelSlot, FUEL_ORDER_DEFAULT } from './ships.js';
+import type { LegBend } from './trip.js';
 import { segmentCircleCrossingPc } from './wear.js';
 
 export const MIN_FLIGHT_PC = 0.5;
@@ -14,6 +16,8 @@ export interface FuelDraw {
 export interface FlightPayment {
   id: string;
   draws: FuelDraw[];
+  /** Changes of speed on the way. Absent when the leg is flown at one speed. */
+  bends?: LegBend[];
   scoop?: { grade: string; unearned: number; limit: number };
 }
 
@@ -28,10 +32,6 @@ export interface ScoopArc {
 }
 
 const fraction = (value: number) => Math.min(1, Math.max(0, value));
-
-export function legProgress(startMs: number, arrivalMs: number, nowMs: number) {
-  return fraction((nowMs - startMs) / Math.max(1, arrivalMs - startMs));
-}
 
 export function legPoint(start: Plot, end: Plot, progress: number): Plot {
   const t = fraction(progress);

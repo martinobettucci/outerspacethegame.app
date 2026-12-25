@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/COMBAT.md §16 */
 /** @verifies docs/BACKLOG.md#O4-9 | docs/FLEET_INSTRUCTIONS.md §10 | docs/COMBAT.md §20 | docs/DAT.md §14.47 | docs/DESIGN_SYSTEM_APP.md §14.68 | docs/MANUAL_PLAN.md §10.47 */
 /** @verifies docs/BACKLOG.md#O2-34 | docs/COMBAT.md §19 | docs/FLIGHT.md §26 | docs/DAT.md §14.42 | docs/MANUAL_PLAN.md §10.42 */
 /** @verifies docs/BACKLOG.md#O4-6 | docs/COMBAT.md §16 | docs/SCHEMA.md §093 | docs/DAT.md §14.39 | docs/DESIGN_SYSTEM_APP.md §14.63 | docs/MANUAL_PLAN.md §10.40 */
@@ -7,6 +8,8 @@ import {
   withdrawalPlan,
   sameWingSelection,
   entryWindow,
+  FLEET_REVIEW_MS,
+  flightDelay,
   withinFlightReview,
   type DeparturePlan,
 } from './expeditions.js';
@@ -25,6 +28,22 @@ describe('Forecast while reviewing a relief order', () => {
   it('supports a local order or a destination without battle', () => {
     expect(entryWindow({ ...plan, delayMs: 0 }, first)).toEqual({ round: 4, at: first + 60000 });
     expect(entryWindow({ delayMs: 0 }, first)).toBeNull();
+  });
+  it('lets the boost run out while the captain reads, and gives a real turn without any flight', () => {
+    // A game day lasts one second. Nine parsecs at 36 pc a day, then fifteen at 24 pc a day.
+    const paces = [{ speed: 36, days: 0.25 }, { speed: 24, days: null }];
+    const signed = first - 5000;
+    const boosted = { ...plan, paces, distance: 24, delayMs: 875, expiresAt: signed + FLEET_REVIEW_MS };
+    expect(flightDelay(boosted, signed)).toBeCloseTo(875, 6);
+    expect(flightDelay(boosted, signed + 125)).toBeCloseTo(125 + 19500 / 24, 6);
+    expect(flightDelay(boosted, signed + 250)).toBeCloseTo(1000, 6);
+    // The last moment to catch the first shot follows the longer flight.
+    expect(entryWindow(boosted, first - 1001)).toEqual({ round: 3, at: first });
+    expect(entryWindow(boosted, first - 999)).toEqual({ round: 4, at: first + 60000 });
+    // A primed ship already in range engages on the spot.
+    const local = { ...boosted, distance: 0, delayMs: 0 };
+    expect(flightDelay(local, signed + 125)).toBe(0);
+    expect(entryWindow(local, first)).toEqual({ round: 4, at: first + 60000 });
   });
 });
 

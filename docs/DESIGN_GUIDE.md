@@ -1045,10 +1045,14 @@ hull on its own fuel. Probes and the personal ship keep neutral values.
 
 The gaps stay small so that no star of birth condemns a pilot. The yard and
 the course preview show them before the order.
+The wear factor covers the stellar toll of a leg. Wear at rest, combat
+cruise, the gravity sling and debris keep their own rules.
 
 **Primer boost (O2.30).** The boost lasts three times the charge (4.5 when
 enhanced) and stops there, even in flight. The rest of the trip runs at
 ordinary speed. One hour of charge must not shorten a month of travel.
+Fuel burn does not change. A fleet flies at every moment at the speed of its
+slowest hull. A new course keeps the same end of boost.
 
 ### 8.4 Range (derived, canon)
 `range = tank × matrixEff / burnEff` (Cargo-S base ≈ 240 pc; tanks L2 ≈

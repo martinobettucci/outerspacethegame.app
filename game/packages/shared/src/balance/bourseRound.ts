@@ -360,7 +360,7 @@ export function spotVoyage(load: number, pc: number, days: number = spotStudy.da
   if (!(Number.isSafeInteger(load * 1000) && load >= 0.1 && used <= h.containers && Number.isFinite(pc) && pc > 0))
     throw new RangeError('Invalid shipment');
   const drive = flightDrive({ hullCategory: h.category, hullSize: h.size, engineType: null, containers: h.containers,
-    used, accessories: ['metamorphic_hull'], upgrades: {}, conversions: {} }, 0, false)!;
+    used, accessories: ['metamorphic_hull'], upgrades: {}, conversions: {} }, 0, false, 86_400_000)!;
   const leg = returnPassage(pc, { ...drive, usable: drive.tank, crewDays: h.survivalCrewDays });
   // tripFor settles due_at <= now before accepting delivery. A tie is late.
   const dueMs = exchangeDeadline(0, days * 24, scale);

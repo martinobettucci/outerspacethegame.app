@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/FLIGHT.md §8/21 | docs/SCHEMA.md §095 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/FLIGHT.md §21 | docs/BALANCE_LOG.md Round 25 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §8.8/10.4 | docs/SCHEMA.md §101 | docs/MANUAL_PLAN.md §5 */
 import type pg from 'pg';
@@ -15,7 +16,7 @@ export function hazardLeg(ship: ShipRow): HazardLeg {
     start: { x: Number(ship.origin_x), y: Number(ship.origin_y) },
     end: { x: Number(ship.dest_x), y: Number(ship.dest_y) },
     startMs: new Date(ship.departed_at).getTime(), endMs: new Date(ship.arrives_at).getTime(),
-    timeScale: config.TIME_SCALE,
+    timeScale: config.TIME_SCALE, bends: ship.flight_leg?.bends,
   };
 }
 

@@ -1,4 +1,6 @@
 /** @spec docs/BACKLOG.md#O6-44 | docs/BACKLOG.md#O6-43 | docs/DESIGN_GUIDE.md §2.2 | docs/GAME_BOOK.md §19 */
+/** @spec docs/BACKLOG.md#O6-43 | docs/DESIGN_GUIDE.md §2.2 | docs/GAME_BOOK.md §19 */
+/** @spec docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §2.2b/§8.3 | docs/SCHEMA.md §095 */
 /** @spec docs/BACKLOG.md#O1-48 | docs/DAT.md §14.64 | docs/DESIGN_SYSTEM_APP.md §14.83 | docs/SCHEMA.md §097 | docs/MANUAL_PLAN.md §10.64 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–5 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
@@ -68,6 +70,7 @@ import {
   rollStar,
   rollStarterPlanet,
 } from './rolls.js';
+import { shipPosition } from '../services/ships.js';
 import { pointInSight } from '../services/world.js';
 import { recomputePlanetRates } from '../sim/rebase.js';
 
@@ -218,18 +221,14 @@ async function activeForeignAssets(
 /** Crewed or robotic hulls away from their owner's worlds. They isolate a
  * pocket while another place is free, but never anchor one, since a ship is
  * not a lasting neighbour. */
-async function foreignCraft(client: pg.PoolClient, playerId: string): Promise<ActiveAsset[]> {
-  const { rows } = await client.query<ActiveAsset>(
-    `SELECT CASE WHEN f.done IS NULL THEN s.x ELSE s.origin_x+(s.dest_x-s.origin_x)*f.done END AS x,
-            CASE WHEN f.done IS NULL THEN s.y ELSE s.origin_y+(s.dest_y-s.origin_y)*f.done END AS y
-       FROM ships s CROSS JOIN LATERAL (SELECT CASE WHEN s.status='transit'
-         AND s.origin_x IS NOT NULL AND s.dest_x IS NOT NULL AND s.arrives_at>s.departed_at THEN
-         greatest(0,least(1,extract(epoch FROM (now()-s.departed_at))/
-           extract(epoch FROM (s.arrives_at-s.departed_at)))) END::float8 AS done) f
-      WHERE s.owner_id<>$1 AND s.status IN ('hovering','idle','stranded','transit','colonizing')`,
+export async function foreignCraft(client: pg.PoolClient, playerId: string): Promise<ActiveAsset[]> {
+  const { rows } = await client.query(
+    `SELECT x,y,status,origin_x,origin_y,dest_x,dest_y,departed_at,arrives_at,flight_leg,
+            extract(epoch FROM now())::float8*1000 AS now_ms
+       FROM ships WHERE owner_id<>$1 AND status IN ('hovering','idle','stranded','transit','colonizing')`,
     [playerId],
   );
-  return rows;
+  return rows.map((ship) => shipPosition(ship as Parameters<typeof shipPosition>[0], ship.now_ms));
 }
 
 async function starsNear(

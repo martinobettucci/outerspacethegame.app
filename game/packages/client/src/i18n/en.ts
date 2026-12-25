@@ -322,7 +322,6 @@ export const t = {
     convHours: 'Duration (game-hours)',
     convTargetX: 'Target X (pc)',
     convTargetY: 'Target Y (pc)',
-    convBoost: 'Jump boost — until',
     convWake: 'Wake (10 min)',
     convWaking: 'waking',
     anchorTitle: 'Tanker anchor (L3)',

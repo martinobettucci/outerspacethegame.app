@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/MANUAL_PLAN.md §5 */
 /** @verifies docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/MANUAL_PLAN.md §5 */
 /** @verifies docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §8.8/10.4 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/MANUAL_PLAN.md §5 */
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -5,7 +6,7 @@ import { expect, it } from 'vitest';
 import { CODEX_FACTS } from '../codex/facts';
 import { CODEX_SECTIONS } from '../codex/sections';
 import { hazardReport } from '../i18n/hazardLabels';
-import { CourseHazards, flownLeg } from './CourseHazards';
+import { CourseHazards, flownLeg, plottedLeg } from './CourseHazards';
 import { Meters } from './ShipReadouts';
 import type { GalaxyBody, ShipView } from '../api';
 
@@ -108,6 +109,23 @@ it('adds the unpaid toll of the course being left, from the last settled instant
   const settled = { ...flying, hull:{ ...flying.hull, paidThrough:day / 4 } };
   expect(render({ ...turn, ship:settled })).toContain('Course already flown1.28 HP');
   expect(render({ ...turn, flown:undefined })).not.toContain('already flown');
+  // The primer carried this ship over three quarters of the way in that half.
+  const primed = { ...flying, mission:{ ...mission, payment:{ id:'leg', draws:[], bends:[{ atMs:now, share:0.75 }] } } } as ShipView;
+  const near = { ...sun, x:5, starFieldPc:5, flaring:false } as GalaxyBody;
+  expect(render({ ...turn, ship:primed, bodies:[near], flown:flownLeg(primed, now, 1) })).toContain('Course already flown0.85 HP');
+});
+
+it('prices the course under review at the speed held in each field', () => {
+  // Half a day at 30 pc a day, then ten more parsecs at 10 pc a day.
+  const paces = [{ speed:30, days:0.5 }, { speed:10, days:null }];
+  for (const timeScale of [1, 3600]) {
+    const plot = plottedLeg({x:0,y:0}, {x:25,y:0}, paces, timeScale);
+    expect(plot.endMs).toBe(1.5 * 86_400_000 / timeScale);
+    const near = { ...sun, x:5, starFieldPc:5, flaring:false } as GalaxyBody;
+    // Ten parsecs inside each field: a third of a day, then a whole one.
+    expect(render({ leg:plot, bodies:[near], fields:[] })).toContain('Expected loss · 1.70 HP');
+    expect(render({ leg:plot, bodies:[{ ...near, x:20 }], fields:[] })).toContain('Expected loss · 5.10 HP');
+  }
 });
 
 it('reads debris reports in the pilot’s language and leaves every other report alone', () => {

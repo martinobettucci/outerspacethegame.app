@@ -234,6 +234,6 @@ test('W9e jump_primer UI : durée de charge choisie, boost armé au terme', asyn
     await page.getByLabel('Galaxy contact index').selectOption(`ship:${haulerId}`);
     await expect(haulerPanel).toBeVisible({ timeout: 1_500 });
   }).toPass({ timeout: 30_000 });
-  await expect(section.getByText(/Jump boost — until/)).toBeVisible();
+  await expect(section.getByText(/Jump boost left/)).toBeVisible();
   await shot(page, 'cv-06-primer-boosted');
 });

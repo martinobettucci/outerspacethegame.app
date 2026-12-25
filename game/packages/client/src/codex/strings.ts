@@ -1,6 +1,7 @@
 /** @spec docs/BACKLOG.md#O1-55 | docs/BOURSE.md §9 | docs/BROADCAST.md §§7.2/7.4 | docs/DESIGN_SYSTEM_APP.md §14.21 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/MANUAL_PLAN.md §§4–6 | docs/DESIGN_SYSTEM_APP.md §§5, 14.81 */
+/** @spec docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 26 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 25 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-48 | docs/DAT.md §14.64 | docs/DESIGN_SYSTEM_APP.md §14.83 | docs/SCHEMA.md §097 | docs/MANUAL_PLAN.md §10.64 */
 /** @spec docs/BACKLOG.md#O6-42 | docs/OVERHAUL.md §O6.42 | docs/DESIGN_SYSTEM_APP.md §14.84 | docs/MANUAL_PLAN.md §10.65 */
@@ -260,6 +261,13 @@ export const codexEn = {
     engineSpeed: 'speed',
     engineBurn: 'burn',
     engineWear: 'star wear in flight',
+    primerTitle: 'Jump primer',
+    primer:
+      'A ship fitted with a jump primer can charge it at rest from its Systems controls. Charging is free, but the hull stays held until it ends. Then the boost starts at once and runs out on the clock, even at a dock, even in flight. Once it stops, the rest of the trip runs at ordinary speed. Fuel burn does not change. Launch soon after the charge. Review course shows where the boost ends and the speed that follows. The flight time already counts both speeds. A fleet always keeps to its slowest ship of the moment.',
+    primerCharge: 'Charge',
+    primerSpeed: 'Boosted speed',
+    primerLast: 'The boost lasts, in charge times',
+    primerLastEnhanced: 'With an enhanced primer',
     turnTitle: 'Change course in flight',
     turn: 'Open the instrument of a ship or probe in flight. Choose Change course and aim as usual. Turn position follows the ship while you review. Fuel returned shows the unused part of the old burn by grade. Check Fuel at launch against the new burn. The ship keeps flying until you press Launch. Cancelling or receiving a refusal leaves the original flight in place.',
     turnCost: 'Tanks pay in advance for each flight. A turn returns unused fuel to the same tanks before the new payment. Only the part of a pickup already earned counts. Air, food and water keep running, and the hull keeps the wear from the distance flown. A lone ship on an expedition or pursuit leaves that mission. A manual course pauses a running programme. Open Flight programmes to review it before choosing Resume.',

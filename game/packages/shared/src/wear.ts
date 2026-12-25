@@ -86,7 +86,7 @@ export function segmentCircleCrossingPc(
   return span ? (span.exit - span.entry) * Math.hypot(bx - ax, by - ay) : 0;
 }
 
-/** Fractions of the original flight clock. A tangent has no duration. */
+/** Fractions of the flown distance. A tangent has no duration. */
 export function segmentCircleSpan(
   ax: number, ay: number, bx: number, by: number, cx: number, cy: number, radius: number,
 ): { entry: number; exit: number } | null {

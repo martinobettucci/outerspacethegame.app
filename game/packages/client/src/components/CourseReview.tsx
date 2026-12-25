@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-56 | docs/FLIGHT.md §27.1 | docs/GAME_BOOK.md §21 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/MANUAL_PLAN.md §10.49 */
+/** @spec docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 26 | docs/FLIGHT.md §8/20 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 25 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-48 | docs/DAT.md §14.64 | docs/DESIGN_SYSTEM_APP.md §14.83 | docs/SCHEMA.md §097 | docs/MANUAL_PLAN.md §10.64 */
 /** @spec docs/BACKLOG.md#O2-25 | docs/FLIGHT.md §8/20 | docs/DESIGN_GUIDE.md §9.1 | docs/DESIGN_SYSTEM_APP.md §14.3/14.4/14.5 | docs/MANUAL_PLAN.md §5 */
@@ -11,6 +12,8 @@ import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { helmLabels } from '../i18n/helmLabels';
 import { engineLabels } from '../i18n/engineLabels';
 import { engineEffect } from './EngineComparison';
+import { boostSummary } from './PrimerBoost';
+import { primerLabels } from '../i18n/primerLabels';
 import {noxWearPerDay} from '@atg/shared'
 /** @spec docs/BACKLOG.md#O2-19 | docs/FLIGHT.md §17 | docs/GAME_BOOK.md §21/§22 | docs/ANIMATION.md §2 | docs/DESIGN_SYSTEM_APP.md §14.34 | docs/DAT.md §14.16 | docs/MANUAL_PLAN.md §10.13 */
 import {SolarApproach} from './SolarApproach';
@@ -29,7 +32,7 @@ import { courseDeparture, currentCourse, gradeList } from './courseTurn';
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–9 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §8.8/10.4 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/MANUAL_PLAN.md §5 */
-import { CourseHazards, flownLeg } from './CourseHazards';
+import { CourseHazards, flownLeg, plottedLeg } from './CourseHazards';
 import type { JunkFieldView } from '../api';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -64,7 +67,7 @@ import { mayVisit } from './courseReach';
 import type { Beacon } from './Rendezvous';
 export type CourseTarget = { x: number; y: number; id?: string; beacon?: Beacon };
 
-export function flightReading(s: ShipView, bodies: GalaxyBody[], portStock = 0, now = Date.now()) {
+export function flightReading(s: ShipView, bodies: GalaxyBody[], timeScale: number, portStock = 0, now = Date.now()) {
   const fit = {
     hullCategory: s.hullCategory,
     hullSize: s.hullSize,
@@ -79,7 +82,7 @@ export function flightReading(s: ShipView, bodies: GalaxyBody[], portStock = 0, 
   const inRange = bodies.some(
     (b) => b.bodyType === 'star' && Math.hypot(departure.x - b.x, departure.y - b.y) <= GRAVITY_SLING.windowPc,
   );
-  const drive = flightDrive(fit, now, inRange);
+  const drive = flightDrive(fit, now, inRange, (GAME_DAY_SECONDS * 1000) / timeScale);
   if (!drive) return null;
   return {
     ...drive, departure, capacity: drive.tank,
@@ -189,12 +192,13 @@ export function CourseReview({
       clearInterval(id);
     };
   }, [port?.id, ship.fuelType]);
-  const leg = flightReading(ship, bodies, port ? (reservoir ?? 0) : 0, now);
+  const leg = flightReading(ship, bodies, me?.timeScale ?? 1, port ? (reservoir ?? 0) : 0, now);
   if (!leg) return null;
   const { departure } = leg;
   const engine = engineEffect(ship.hullCategory, ship.engineType, lang);
   const pc = Math.hypot(departure.x - target.x, departure.y - target.y);
   const estimate = returnPassage(pc, leg);
+  const boost = boostSummary(leg.paces, pc, lang);
   const { outboundDays: duration, burn, arrivalFuel: left } = estimate;
   const wall = (duration * GAME_DAY_SECONDS * 1000) / (me?.timeScale ?? 1);
   const stores=pressure(ship)
@@ -285,6 +289,12 @@ export function CourseReview({
             <dd>
               {routeValue(leg.speed, lang, 2)} {legends.pcDay} {Math.round(leg.hold * 100)}%
             </dd>
+            {boost && (
+              <>
+                <dt>{primerLabels[lang].boost}</dt>
+                <dd>{boost}</dd>
+              </>
+            )}
             {engine && (
               <>
                 <dt>{engineLabels[lang].effect}</dt>
@@ -424,7 +434,7 @@ export function CourseReview({
         </div>
         <CourseHazards lang={lang} ship={ship} escorts={guests.filter(s => s.status === 'hovering')}
           flown={legId ? flownLeg(ship, now, me?.timeScale ?? 1) : undefined}
-          leg={{ start: departure, end: target, startMs: 0, endMs: Math.ceil(wall), timeScale: me?.timeScale ?? 1 }}
+          leg={plottedLeg(departure, target, leg.paces, me?.timeScale ?? 1)}
           slingWear={leg.slingWear} bodies={bodies} fields={fields} codes={codes} live={surveyLive} />
         {([berth,targetDock] as const).map(f=>{
           if(!f)return null

@@ -2,6 +2,10 @@
 
 ## [Non publié]
 
+- **Chantier naval et navigation** — Le moteur change désormais le voyage. Le moteur froid consomme 2 % de moins, le moteur chaud vole 2 % plus vite et le moteur à gaz gagne un peu sur les deux. Près d’une étoile, sans le bouclier adapté, les moteurs froid et chaud usent la coque 2 % plus vite et le moteur à gaz 3 % moins vite. Le chantier compare les trois moteurs avant la mise en chantier et signale celui qu’il monte. La fiche de route rappelle l’effet du vôtre. Les vaisseaux déjà en vol gardent leur heure d’arrivée.
+
+- **Amorce de saut** — L’accélération s’arrête quand son temps est écoulé, même en vol. Le reste du trajet se fait à vitesse ordinaire. La fiche de route indique quand et où elle s’arrête, puis la vitesse qui suit, et le temps de vol en tient compte. Un changement de cap et une interception partent de la position réelle. Le temps d’accélération restant défile dans les commandes du vaisseau. Une flotte suit à chaque moment sa coque la plus lente. Les vaisseaux déjà en vol gardent leur heure d’arrivée.
+
 - **O6.44 · Une place pour chaque nouveau Souverain.** Dans un très grand univers, l’inscription pouvait être refusée alors qu’il restait de la place au bord. La recherche suit maintenant ce bord avant de refuser.
 
 - **O6.45 · Frais de la Bourse dans le rapport d’équilibrage.** Le rapport de développement compte les frais de maison des échanges, des primes et des levées d’option parmi les revenus d’une place. Rien ne change pour les joueurs. Aucune migration.

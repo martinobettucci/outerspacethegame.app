@@ -9244,3 +9244,23 @@ Décision : la Bourse devient un poste de la passerelle, sous le Marché, avec l
 - Point tranché : un droit levé sur une place sans Souverain paie encore l’ancien propriétaire. Ce frais est compté à part, hors des revenus de place. Un monde vu pour la première fois sans Souverain suit la même règle.
 - Les frais antérieurs ne sont pas reconstitués. Le rapport passe à la révision 079.2.
 - Les volumes de la Bourse n’entrent pas dans M11, comme avant. Leurs prix ne servent pas non plus de référence, donc un frais sans autre prix connu reste non évalué.
+
+### 2026-12-25 · O2.29 · Le moteur compte dans le voyage
+
+- Constat. Les effets par carburant étaient décidés (Round 25) mais aucun calcul ne les lisait. Deux moteurs différents donnaient le même vol.
+- Une seule table partagée, appliquée une fois, à une coque typée. Les sondes, l’ancre souveraine et les coques sans type restent neutres. L’effet d’usure porte sur le transit. L’usure à l’arrêt, la croisière de combat, la fronde et les débris ne changent pas.
+- Point tranché. Aucune migration. Une étape en cours garde son arrivée et son paiement enregistrés, seul un nouveau départ applique la table.
+- Point tranché. Le chantier refuse à l’écran de se rééquiper pour le moteur qu’il monte déjà par défaut. Cet ordre arrêtait le chantier un jour pour le même résultat.
+- Point tranché. Les anciens tours d’équilibrage restent calculés avec un moteur neutre, pour que leurs tableaux restent comparables.
+
+### 2026-12-25 · O2.30 · Un trajet à deux vitesses
+
+- Constat. Une amorce chargée une heure gardait la vitesse ×1,5 sur tout le trajet : 300 pc en 20,04 jours au lieu de 29,98.
+- Une seule règle, `shared/trip.ts`. Le trajet est une suite d’allures, l’étape enregistrée garde les instants où l’allure change. Position, arrivée, carburant rendu, interception, débris, usure stellaire, carte et retard d’expédition la lisent tous.
+- Point tranché. Les coudes s’ajoutent au reçu JSON `ships.flight_leg` (095). Pas de nouvelle colonne ni de migration. Un trajet à une seule vitesse n’en porte aucun, donc une coque déjà en vol garde l’arrivée promise.
+- Point tranché. Seule l’accélération de l’amorce s’arrête en route. La fronde vaut pour l’étape payée, comme avant. L’estimation du retour ne compte ni l’une ni l’autre.
+- Point tranché. Le facteur d’usure du moteur s’applique au champ climatique d’une étoile, pas aux zones radio ni aux débris de O2.26. DESIGN_GUIDE §8.3 parle d’usure stellaire et FLIGHT §21 compte la zone radio à part.
+- Point tranché. Une flotte suit à chaque moment sa coque la plus lente. Une seule coque amorcée n’accélère donc pas un groupe.
+- Point tranché. Si l’accélération s’achève entre la vérification et le départ, l’ordre de flotte est refusé et la fiche se recalcule. Si elle a seulement raccourci, le départ est accepté et le retard affiché suit.
+- Corrigé en revue. Un vaisseau de guerre amorcé déjà à portée d'un combat affichait « Tour NaN » dans le contrôle du départ. Un engagement sur place n'a pas de trajet à allonger.
+- Observé sans correction. Relancer une charge pendant une accélération remplace celle-ci. Les noms d’équipement et l’heure de fin des procédés restent en anglais sur la fiche du vaisseau en français.

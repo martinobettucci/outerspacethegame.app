@@ -269,6 +269,12 @@ preset, check the later flight budget and deliver 8 T instead of
 manually stopping at 2 T on the large hauler. Use `ATG_SMALL_VIEW=1`
 to exercise the compact bridge with reduced motion.
 
+For the engines, prepare `flight` in a fresh numbered database such as
+`atg_dev_proof_engine_1`, then play `proof/engine.play.ts`. For the jump
+primer, prepare `primer` in `atg_dev_proof_primer_1`, then play
+`proof/primer.play.ts`. Both use TIME_SCALE=3600. The database name of the
+`primer` career is checked.
+
 For the planetary registry use the local development profile with
 `ATG_LOCAL_REGISTRY=1`. The development script and the controls-only
 Playwright configuration already set it on the local server. It is

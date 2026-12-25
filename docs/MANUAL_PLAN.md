@@ -692,3 +692,16 @@ only what the current screens show.
 In both languages explain that every date on board is in UTC, how to reach
 the jobs outside the works list, why no mean efficiency is shown while
 nobody works, and where the reason for a refused shift appears.
+
+## 10.70 — Engine and fuel
+
+In Flight & settlement explain that a hull keeps the engine of its yard, where
+to compare the three before the keel is laid and where the review recalls the
+effect. Read the three effects from the shared table. Recommend no engine.
+
+## 10.71 — Jump primer
+
+In the same chapter explain a charge at rest, a boost that runs out on the
+clock even at a dock or in flight, the row of the review that says where it
+stops and the pace of a fleet. Read the charge limits, the speed and the
+duration from the shared rules. Do not say where a primer comes from.

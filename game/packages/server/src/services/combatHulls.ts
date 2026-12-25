@@ -1,12 +1,14 @@
+/** @spec docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 26 | docs/FLIGHT.md §8/20 | docs/SCHEMA.md §095 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O4-6 | docs/COMBAT.md §16 | docs/SCHEMA.md §093 | docs/DAT.md §14.39 | docs/DESIGN_SYSTEM_APP.md §14.63 | docs/MANUAL_PLAN.md §10.40 */
 /** @spec docs/BACKLOG.md#O4-3 | docs/BACKLOG.md#O4-4 | docs/COMBAT.md §§12–13 | docs/SCHEMA.md §089 | docs/DAT.md §§14.34–14.35 | docs/DESIGN_SYSTEM_APP.md §§14.58–14.59 | docs/MANUAL_PLAN.md §§10.35–10.36 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §2–5/§9 | docs/FLIGHT.md §14 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §7 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§3/§5 | docs/DESIGN_GUIDE.md §6/§8–§10 | docs/MANUAL_PLAN.md §6 */
 import {
-  COMBAT, GAME_DAY_SECONDS, combatDistance, combatStats, MIN_CREW,
+  COMBAT, combatDistance, combatStats, legRate, MIN_CREW,
   type AtmosphericTarget, type BattleFit, type Combatant, type HullSize, type Vec2,
 } from '@atg/shared';
 import { cryoStasisActive, evalShipFuel, evalShipFuelTotal, evalShipHull, type ShipRow } from '../sim/shipDrain.js';
+import { gameDaysToRealMs } from '../sim/lazy.js';
 import { batchProcessRunning } from './conversions.js';
 import { type CombatReader, isSanctuary, shieldCovers, shieldsFor } from './combatRules.js';
 import { isPlanetAlly, isPlayerAlly, visitorRules } from './diplomacyAccess.js';
@@ -35,7 +37,8 @@ export async function hullRows(
        e.mode,e.next_at,e.round_no,e.body_id AS battle_world,
        CASE WHEN leader.id IS NOT NULL THEN json_build_object(
          'status',leader.status,'hover_body_id',leader.hover_body_id,'x',leader.x,'y',leader.y,'origin_x',leader.origin_x,'origin_y',leader.origin_y,
-         'dest_x',leader.dest_x,'dest_y',leader.dest_y,'departed_at',leader.departed_at,'arrives_at',leader.arrives_at)
+         'dest_x',leader.dest_x,'dest_y',leader.dest_y,'departed_at',leader.departed_at,'arrives_at',leader.arrives_at,
+         'flight_leg',leader.flight_leg)
        END AS leader
       FROM ships s LEFT JOIN players p ON p.id=s.owner_id
       LEFT JOIN ships leader ON leader.id=s.follow_ship_id
@@ -102,13 +105,13 @@ export async function sanctuaryDock(c: CombatReader, row: ShipRow): Promise<bool
   return !!rule && (rule.owner || (!rule.excluded && (row.hull_category !== 'combat' || rule.combat)));
 }
 
-/** Launch assist and load are already reflected in the scheduled ETA. */
-export function recordedSpeed(ship: ShipRow) {
+/** Launch assist, primer and load are already reflected in the recorded leg. */
+export function recordedSpeed(ship: ShipRow, nowMs: number) {
   const route=ship.leader??ship;
   if(route.status!=='transit'||!route.arrives_at||!route.departed_at) return undefined;
-  const ms=new Date(route.arrives_at).getTime()-new Date(route.departed_at).getTime();
+  const rate=legRate(new Date(route.departed_at).getTime(),new Date(route.arrives_at).getTime(),nowMs,route.flight_leg?.bends);
   const pc=Math.hypot(route.dest_x-route.origin_x,route.dest_y-route.origin_y);
-  return ms>0 && Number.isFinite(pc) ? pc*GAME_DAY_SECONDS*1000/(ms*config.TIME_SCALE) : undefined;
+  return rate>0 && Number.isFinite(pc) ? pc*rate*gameDaysToRealMs(1,config.TIME_SCALE) : undefined;
 }
 
 export async function fighters(c: CombatReader, rows: ShipRow[], nowMs: number) {
@@ -128,7 +131,7 @@ export async function fighters(c: CombatReader, rows: ShipRow[], nowMs: number) 
       upgrades: ship.upgrades ?? {}, anchored: !!ship.anchored, externalObs: support.has(ship.id),
       occupied: occupied || !['idle','hovering','transit'].includes(ship.status),
       cargoUsed: used, cargoCapacity: containers, accessories: ship.accessories ?? [],
-      flightSpeed: recordedSpeed(ship),
+      flightSpeed: recordedSpeed(ship, nowMs),
     };
     const stats = combatStats(fit);
     const { hp, maxHp } = evalShipHull(ship, nowMs);

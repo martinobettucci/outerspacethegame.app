@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 26 | docs/FLIGHT.md §8/20 | docs/SCHEMA.md §095 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O4-9 | docs/FLEET_INSTRUCTIONS.md §10 | docs/COMBAT.md §20 | docs/DAT.md §14.47 | docs/DESIGN_SYSTEM_APP.md §14.68 | docs/MANUAL_PLAN.md §10.47 */
 /** @spec docs/BACKLOG.md#O2-34 | docs/COMBAT.md §19 | docs/FLIGHT.md §26 | docs/DAT.md §14.42 | docs/MANUAL_PLAN.md §10.42 */
 /** @spec docs/BACKLOG.md#O4-6 | docs/COMBAT.md §16 | docs/SCHEMA.md §093 | docs/DAT.md §14.39 | docs/DESIGN_SYSTEM_APP.md §14.63 | docs/MANUAL_PLAN.md §10.40 */
@@ -6,6 +7,7 @@
 /** @spec docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
 import type { CombatSide, CombatWatch, ShipContact } from './combat.js';
 import { samePosition } from './orbitals.js';
+import { pacesAfter, planTrip, type TripPace } from './trip.js';
 import type { Vec2 } from './types.js';
 
 export interface CommandFleet {
@@ -81,7 +83,10 @@ export interface DeparturePlan {
   from: Vec2;
   to: Vec2;
   distance: number;
+  /** Speed at departure, set by the slowest hull. */
   speed: number;
+  /** Successive speeds, only when a primer boost sets the first one. */
+  paces?: TripPace[];
   delayMs: number;
   arrivals: number;
   firstRound?: number;
@@ -92,13 +97,28 @@ export interface DeparturePlan {
   signature: string;
   instant: boolean;
 }
+type FlightTiming = Pick<DeparturePlan, 'delayMs' | 'distance' | 'paces' | 'expiresAt'>;
+/** Real duration of the flight if it leaves now. A primer boost keeps
+ * running out while the captain reads, so the trip gets longer. */
+export function flightDelay(
+  { delayMs, distance, paces, expiresAt }: Pick<FlightTiming, 'delayMs'> & Partial<FlightTiming>, now: number,
+): number {
+  // An order carried out on the spot has no flight to lengthen.
+  if (!paces || !distance || delayMs <= 0 || expiresAt === undefined) return delayMs;
+  const planned = planTrip(distance, paces).days;
+  const waited = Math.max(0, now - (expiresAt - FLEET_REVIEW_MS));
+  const dayMs = delayMs / planned;
+  return dayMs * planTrip(distance, pacesAfter(paces, waited / dayMs)).days;
+}
+
 /** A captain may leave the review open across several volleys. The time
- * to fly stays fixed. A simultaneous arrival still misses that volley. */
+ * to fly at given speeds stays fixed. A simultaneous arrival still misses that volley. */
 export function entryWindow(
-  plan: Pick<DeparturePlan, 'firstShot' | 'firstRound' | 'delayMs' | 'intervalMs'>,
+  plan: Pick<DeparturePlan, 'firstShot' | 'firstRound' | 'delayMs' | 'intervalMs'> & Partial<FlightTiming>,
   now: number,
 ) {
-  const { firstShot, firstRound, delayMs, intervalMs } = plan;
+  const { firstShot, firstRound, intervalMs } = plan;
+  const delayMs = flightDelay(plan, now);
   if (firstShot == null || firstRound == null || !intervalMs || intervalMs <= 0) return null;
   const delta = Math.max(0, Math.floor((now + delayMs - firstShot) / intervalMs) + 1);
   return { round: firstRound + delta, at: firstShot + delta * intervalMs };
@@ -119,6 +139,8 @@ export function withinFlightReview(plan: DeparturePlan, approved: DeparturePlan)
   return (
     plan.instant === approved.instant &&
     plan.speed === approved.speed &&
+    // A boost that ran out since the review changes the trip that was approved.
+    plan.paces?.length === approved.paces?.length &&
     plan.camp === approved.camp &&
     plan.charges.length === approved.charges.length &&
     samePosition(plan.from, approved.from) &&

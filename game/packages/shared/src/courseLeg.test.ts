@@ -1,6 +1,7 @@
 /** @verifies docs/BACKLOG.md#O2-25 | docs/FLIGHT.md §8/20 | docs/DESIGN_GUIDE.md §9.1 | docs/MANUAL_PLAN.md §5 */
 import { describe, expect, it } from 'vitest';
-import { legProgress, legPoint, prepayBurn, returnUnflown, scoopArc, unearnedPickup } from './courseLeg.js';
+import { legPoint, prepayBurn, returnUnflown, scoopArc, unearnedPickup } from './courseLeg.js';
+import { legProgress } from './trip.js';
 import { totalFuelUnits } from './ships.js';
 import { segmentCircleCrossingPc } from './wear.js';
 

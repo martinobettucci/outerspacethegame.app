@@ -1,8 +1,10 @@
+/** @spec docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/FLIGHT.md §8/21 | docs/SCHEMA.md §095 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/FLIGHT.md §21 | docs/BALANCE_LOG.md Round 25 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §20/21 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §8.8/10.4 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/MANUAL_PLAN.md §5 */
 import { ChevronRight, ShieldAlert } from 'lucide-react';
 import {
-  assessHazards, engineTravel, HULL_WEAR_FLOOR_HP, scoopAlong, type CourseHazard, type HazardLeg,
+  assessHazards, engineTravel, GAME_DAY_SECONDS, HULL_WEAR_FLOOR_HP, planTrip, scoopAlong,
+  type CourseHazard, type HazardLeg, type TripPace,
 } from '@atg/shared';
 import type { GalaxyBody, JunkFieldView, ShipView } from '../api';
 import { hazardLabels } from '../i18n/hazardLabels';
@@ -25,12 +27,24 @@ interface Reading {
   live: boolean;
 }
 
+/** The course under review, at the speeds the drive will hold on the way. */
+export function plottedLeg(
+  start: HazardLeg['start'], end: HazardLeg['end'], paces: readonly TripPace[], timeScale: number,
+): HazardLeg {
+  const { days, bends } = planTrip(Math.hypot(end.x - start.x, end.y - start.y), paces);
+  const day = GAME_DAY_SECONDS * 1000 / timeScale;
+  return {
+    start, end, startMs: 0, endMs: Math.ceil(days * day), timeScale,
+    bends: bends.map(b => ({ atMs: b.days * day, share: b.share })),
+  };
+}
+
 /** The current flight of a ship under way, on the player's clock. */
 export function flownLeg(ship: ShipView, untilMs: number, timeScale: number): Reading['flown'] {
   const m = ship.status === 'transit' ? ship.mission : null;
   return m ? {
     start: { x: m.originX, y: m.originY }, end: { x: m.destX, y: m.destY },
-    startMs: Date.parse(m.departedAt), endMs: Date.parse(m.arrivesAt), timeScale, untilMs,
+    startMs: Date.parse(m.departedAt), endMs: Date.parse(m.arrivesAt), timeScale, untilMs, bends: m.payment?.bends,
   } : undefined;
 }
 

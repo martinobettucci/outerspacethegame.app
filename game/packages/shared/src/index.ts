@@ -50,6 +50,7 @@ export * from './passives.js';
 export * from './ships.js';
 export * from './flight.js';
 export * from './courseLeg.js';
+export * from './trip.js';
 export * from './recipes.js';
 export * from './techtree.js';
 export * from './market.js';

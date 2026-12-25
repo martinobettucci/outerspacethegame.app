@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/FLIGHT.md §8/20 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-48 | docs/DAT.md §14.64 | docs/DESIGN_SYSTEM_APP.md §14.83 | docs/SCHEMA.md §097 | docs/MANUAL_PLAN.md §10.64 */
 /** @spec docs/BACKLOG.md#O2-25 | docs/FLIGHT.md §8/20 | docs/DESIGN_GUIDE.md §9.1 | docs/MANUAL_PLAN.md §5 */
 import { legPoint, legProgress, returnUnflown, type Plot } from '@atg/shared';
@@ -20,7 +21,7 @@ export function courseDeparture(ship: CourseShip, now: number): Plot & {
   const flight = ship.mission;
   if (ship.status !== 'transit' || !flight?.payment)
     return { x: ship.x, y: ship.y, fuel: ship.fuel };
-  const t = legProgress(Date.parse(flight.departedAt), Date.parse(flight.arrivesAt), now);
+  const t = legProgress(Date.parse(flight.departedAt), Date.parse(flight.arrivesAt), now, flight.payment.bends);
   const position = legPoint(
     { x: flight.originX, y: flight.originY }, { x: flight.destX, y: flight.destY }, t,
   );

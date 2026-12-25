@@ -243,7 +243,7 @@ Issus de GB §27 (P0.4) et des sessions récentes :
 
 - [x] Permissions d'atterrissage → DIPLOMACY §4.
 - [x] Table des effets de voyage par type de carburant → DESIGN_GUIDE §8.3,
-  valeurs [TUNE], unité O2.29 du BACKLOG.
+  valeurs [TUNE], construite en O2.29.
 - [x] Trous noirs → puits pur, GAME_BOOK §22.
 - [x] Supernova et mondes possédés ou achetés → aucune mitigation,
   GAME_BOOK §22, FLIGHT §16.

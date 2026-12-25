@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 26 | docs/MANUAL_PLAN.md §5 */
 /** @verifies docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 25 | docs/MANUAL_PLAN.md §5 */
 /** @verifies docs/BACKLOG.md#O2-25 | docs/FLIGHT.md §8/20 | docs/MANUAL_PLAN.md §5 */
 /** @verifies docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/MANUAL_PLAN.md §2/§5/§10.59 */
@@ -69,6 +70,8 @@ import {
   DISASSEMBLE_REFUND_FRACTION,
   ENHANCED_FABRICATOR_LEVEL,
   ENHANCED_RATE_MULT,
+  CONVERSIONS,
+  type BatchDef,
   RUN_PCT_STEP,
   LOAD_SPEED_PENALTY,
   LOAD_BURN_PENALTY,
@@ -93,6 +96,7 @@ describe('CODEX_FACTS binds live @atg/shared constants (anti-drift)', () => {
         cell: JUNK_CELL_PC, impact: JUNK_IMPACT_HP_PER_T, stopped: JUNK_HAZARD_HP_PER_T_PER_DAY,
       },
       engines: ENGINE_TRAVEL,
+      primer: { ...(CONVERSIONS.jump_primer as BatchDef).charge, enhancedDurationMult: 4.5 },
     nox:{tonnes:NOX_PULL_T,hours:NOX_PULL_HOURS,wear:CLIMATE_WEAR_RATIO_PER_DAY,recipe:RECIPES.cells_from_nox},
       crew: MIN_CREW,
       programmes:{min: MIN_PROGRAMME_POINTS, max: MAX_PROGRAMME_POINTS, days: MAX_PROGRAMME_DAYS, checks:safetyChecks.MAX_CHECKS},

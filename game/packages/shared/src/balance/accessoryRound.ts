@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O2-31 | docs/GEAR_CATALOG.md §4.1 | docs/BALANCE_LOG.md Round 26 | docs/GAME_BOOK.md §6/§14/§22 | docs/DESIGN_GUIDE.md §3.5/§8.2/§10.4 | docs/FLIGHT.md §9 */
+/** @spec docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 26 */
 /** @spec docs/BACKLOG.md#O4-3 | docs/COMBAT.md §12 | docs/GEAR_CATALOG.md §6 */
 /** @spec docs/MASTER_PLAN.md §W9f | docs/BACKLOG.md#O2-28 | docs/BACKLOG.md#O6 | docs/GEAR_CATALOG.md §§1–5 | docs/BALANCE_LOG.md Round 11 | docs/DESIGN_GUIDE.md §§7–8 | docs/FLIGHT.md §12 */
 import { FLEET_RULES } from '../fleetVolley.js';
@@ -12,6 +13,7 @@ import { harvestYieldPerDay, HARVEST_D_SAFE_PC } from '../stars.js';
 import { REPAIR_STEEL_T_PER_HP, hullWearPerDay, SHIELD_MORPH_HOURS } from '../wear.js';
 import { finishBatch } from '../holdOutput.js';
 import { flightDrive } from '../flight.js';
+import { planTrip } from '../trip.js';
 import * as p from '../passives.js';
 
 type HullKey = keyof typeof HULLS;
@@ -27,14 +29,16 @@ function fits(hull: HullDef, keys: string[], upgrades: InstalledUpgrades = {}) {
   return true;
 }
 
+const DAY_MS = 86_400_000;
+
 /** One fully paid leg. The drive is sampled at dispatch, as in services/ships.ts. */
-function drive(hull: HullDef, keys: string[], used = 0, upgrades: InstalledUpgrades = {}) {
+function drive(hull: HullDef, keys: string[], used = 0, upgrades: InstalledUpgrades = {}, boostDays = 1) {
   const containers = p.fittedContainers(hull, keys, upgrades);
   if (!fits(hull, keys, upgrades) || used > containers) throw new RangeError('Illegal flight fit');
   return flightDrive({
     hullCategory: hull.category, hullSize: hull.size, engineType: null, accessories: keys, upgrades, containers, used,
-    conversions: Object.fromEntries(keys.map(k => [k, { runPct: 100, boostUntilMs: 1 }])),
-  }, 0, true)!;
+    conversions: Object.fromEntries(keys.map(k => [k, { runPct: 100, boostUntilMs: boostDays * DAY_MS }])),
+  }, 0, true, DAY_MS)!;
 }
 
 /** The live settlement rule in an otherwise empty hold. Goods occupy integer spaces,
@@ -54,22 +58,22 @@ export function batchHold(key: string, capacity: number) {
     clipped: capacity < required ? 0 : output - kept };
 }
 
-/** A/B only. Limit a paid speed bonus to its actual window; the live flight locks
- * the departure speed for the leg. Use an empty, unarmored Cargo L in both cases. */
+/** The boost lasts for its paid window only, as in flight. `current` is the study
+ * figure of a boost that would cover the whole leg. Empty, unarmored Cargo L. */
 export function primerTrip(pc: number, hours: number, enhanced = false) {
   const key = enhanced ? 'jump_primer_enhanced' : 'jump_primer';
   const def = conversionOf(key);
   if (def?.mode !== 'batch' || !def.charge || !(hours >= def.charge.minHours && hours <= def.charge.maxHours))
     throw new RangeError('Invalid charge');
-  const trip = drive(HULLS.cargo_l, [key]);
-  if (!(pc > 0 && pc * trip.burnPerPc <= trip.tank)) throw new RangeError('Unfunded leg');
   const charge = hours / 24;
   const window = charge * def.charge.boostDurationMult * (enhanced ? ENHANCED_RATE_MULT : 1);
-  const boostedPc = Math.min(pc, trip.speed * window);
+  const trip = drive(HULLS.cargo_l, [key], 0, {}, window);
+  if (!(pc > 0 && pc * trip.burnPerPc <= trip.tank)) throw new RangeError('Unfunded leg');
+  const { days, bends } = planTrip(pc, trip.paces);
   return {
-    bare: pc / trip.ordinarySpeed, window, boostedPc,
+    bare: pc / trip.ordinarySpeed, window, boostedPc: pc * (bends[0]?.share ?? 1),
     current: charge + pc / trip.speed,
-    bounded: charge + boostedPc / trip.speed + (pc - boostedPc) / trip.ordinarySpeed,
+    bounded: charge + days,
   };
 }
 
