@@ -9879,3 +9879,10 @@ Points tranchés :
 **Review.** The first delivery resumed only after an error code. The real code of a plan cut has never been observed, and OpenCode had just been seen to end with 0 on its own limit (O6.64). A code 0 whose very last line is the limit message is now a cut too.
 **Consequence.** Killing the background command no longer stops a Claude mission: `scripts/mission --stop`. A restart of the machine ends the runner, and the dashboard says so.
 **Checks.** 61 of 61 tests of missions, dashboard and planning, and the 53 checks of the hooks. Not proven: a real cut of the plan. The unit stays open until the first one.
+
+## 2026-12-26 — O6.64: a refusal of the free limit is a cut
+
+**Problem.** DeepSeek ends with code 0 on « Free usage limit reached ». A refused mission looked finished.
+**Discarded.** The first delivery, by Gemini 3.5 Flash Lite. Its tests could not start `bwrap` inside the sandbox where it works, so it added a fallback that ran OpenCode without any confinement. Nothing of it was integrated. That model no longer receives a security script.
+**Decision.** The same loop as Gemini: eleven minutes, same session, three resumptions, then code 75. Only the last eight lines count, because a mission may quote the message in its work.
+**Checks.** The whole of `tests/opencode-sandbox/test-sandbox`, including « without `bwrap`, nothing starts » for three models. Not proven: a real refusal followed by a resumption.

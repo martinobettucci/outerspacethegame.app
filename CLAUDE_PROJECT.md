@@ -131,6 +131,8 @@ S'applique à l'agent principal, que ce soit Claude Code ou Codex.
     employer en même temps que DeepSeek et dès qu'il est en pause. Jamais la
     lecture d'un long document (7 réponses justes sur 10). Environ 500 requêtes par jour, une par étape de la mission. Le lanceur
     attend et reprend seul au quota par minute. Le quota du jour repart à 9 h.
+    Jamais un script de sécurité ni de confinement (JOURNAL O6.64). Peu de
+    fichiers à lire par mission.
   - Gemini 4 Hydrogen, `gemini/gemini-4-hydrogen`, gratuit : réserve, pour une
     seconde lecture courte et sans urgence. 20 requêtes par jour, soit deux ou
     trois missions, d'environ cinq minutes.
@@ -143,7 +145,8 @@ S'applique à l'agent principal, que ce soit Claude Code ou Codex.
   - NVIDIA NIM est exclu, même pour chercher dans le code (exigence du
     responsable, 25 décembre 2026, JOURNAL O6.59).
   - Relais : « Free usage limit reached » veut dire que DeepSeek est à sa
-    limite. Ne pas insister, réessayer dix minutes plus tard. Entre-temps,
+    limite. Le lanceur réessaie seul toutes les onze minutes, trois fois au plus
+    (DAT §14.74) : lui laisser une heure. S'il abandonne ou si c'est pressé,
     passer à Gemini 3.5 Flash Lite, puis à Sonnet du forfait. Si le forfait se serre, passer par OpenCode :
     Haiku pour une tâche simple, Sonnet sinon. Une tâche ratée deux fois monte
     d'un modèle : Qwen, Haiku, Sonnet, puis Claude Opus.

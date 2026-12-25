@@ -1583,7 +1583,8 @@ O6.64. DeepSeek ends with code 0 when its free limit is reached. The launcher re
 that message in the last lines and treats it as a cut: it waits eleven minutes,
 then resumes the same session, three times at most. After the last refusal it ends
 with code 75, never 0. The time limit given by the caller counts these waits, so a
-mission of twenty minutes needs an hour.
+mission of twenty minutes needs an hour. `ATG_FREE_LIMIT_WAIT`, in seconds, optional,
+default 660, is for the tests only. Without `bwrap`, or when it fails, nothing starts.
 
 ## 14.75 — What to launch and where
 

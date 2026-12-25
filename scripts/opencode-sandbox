@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# @spec docs/BACKLOG.md#O6-51 | docs/BACKLOG.md#O6-52 | docs/BACKLOG.md#O6-53 | docs/BACKLOG.md#O6-56 | docs/BACKLOG.md#O6-58 | docs/AUTOMATION.md | docs/DAT.md §14.74, §14.87
+# @spec docs/BACKLOG.md#O6-64 | docs/BACKLOG.md#O6-51 | docs/BACKLOG.md#O6-52 | docs/BACKLOG.md#O6-53 | docs/BACKLOG.md#O6-56 | docs/BACKLOG.md#O6-58 | docs/AUTOMATION.md | docs/DAT.md §14.74, §14.87
 # Lance OpenCode confiné au dépôt local.
 # Usage : scripts/opencode-sandbox <dossier de mission> <modèle> <mission>
 #
@@ -54,17 +54,29 @@ node "$root/scripts/dashboard.mjs" --ensure >&2 || printf '[opencode-sandbox] d�
 args+=(--clearenv --setenv HOME "$HOME" --setenv USER "${USER:-dev}" --setenv LANG C.UTF-8
   --setenv PATH "$HOME/.opencode/bin:$node:/usr/bin:/bin")
 run=("$HOME/.opencode/bin/opencode" run --standalone --auto -m "$2")
-case "$2" in gemini/*) ;; *) exec bwrap "${args[@]}" "${run[@]}" "$3" </dev/null ;; esac
+case "$2" in opencode/deepseek-* | gemini/*) ;; *) exec bwrap "${args[@]}" "${run[@]}" "$3" </dev/null ;; esac
 
-# Gemini gratuit : OpenCode s'arrête au quota par minute, et Google dit combien
-# attendre. La même session reprend alors, dix fois au plus. Le quota du jour
-# arrête la mission.
+# Modèles gratuits : après une coupure, la même session reprend.
+# DeepSeek à sa limite rend le code 0 : attente de onze minutes, trois reprises
+# au plus, puis code 75. ATG_FREE_LIMIT_WAIT ne sert qu'aux essais.
+# Gemini s'arrête au quota par minute, et Google dit combien attendre : dix
+# reprises au plus. Le quota du jour arrête la mission.
 log="$(mktemp)"; trap 'rm -f "$log"' EXIT
 session="ses_$(od -An -N12 -tx1 /dev/urandom | tr -d ' \n')" say="$3"
+pause="${ATG_FREE_LIMIT_WAIT:-660}"
 for turn in {0..10}; do
   code=0
   bwrap "${args[@]}" "${run[@]}" --session "$session" "$say" </dev/null 2>&1 | tee "$log" || code="${PIPESTATUS[0]}"
+  # La fin seule fait foi : la mission peut citer un refus dans son travail.
   last="$(tail -n 8 "$log")"
+  if [[ $2 == opencode/* ]]; then
+    [[ $last == *'Free usage limit reached'* ]] || exit "$code"
+    [ "$turn" -lt 3 ] || { printf '[opencode-sandbox] limite gratuite toujours atteinte pour %s, abandon\n' "$2" >&2; exit 75; }
+    printf '[opencode-sandbox] limite gratuite atteinte, reprise dans %s s\n' "$pause" >&2
+    sleep "$pause"
+    say="La limite gratuite a interrompu la mission. Reprends-la où elle en était et termine-la."
+    continue
+  fi
   [ "$code" -ne 0 ] || exit 0
   case "$last" in *'per day'*) printf '[opencode-sandbox] quota du jour atteint pour %s\n' "$2" >&2; exit "$code" ;; esac
   wait="$(sed -n 's/.*Please retry in \([0-9]*\)[.0-9]*s\..*/\1/p' <<<"$last" | tail -n 1)"
