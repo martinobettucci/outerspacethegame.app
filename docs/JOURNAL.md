@@ -9366,7 +9366,7 @@ Décision : la Bourse devient un poste de la passerelle, sous le Marché, avec l
 - Tranché : les numéros de chapitre cités par le code restent. Les chroniques (journal, changelog, journal d’équilibrage) gardent leurs entrées.
 - OpenCode approuve ses propres actions. Il tourne donc dans un confinement : lecture de ce que Git suit, écriture dans le seul dossier de la mission.
 - Écarté : isoler aussi le réseau. Le modèle est distant et aucun outil installé ne permet de fermer seulement les ports locaux. La limite est écrite dans le DAT.
-- Relevé des paiements (OpenCode, 143 références vérifiées dans le code) : vingt paiements en marchandises. Ni l’atterrissage, ni le plein sur son propre monde, ni les réparations ne se paient. EXCHANGE §11.2 les annonçait à tort, il est corrigé. Tranché : ces services restent gratuits.
+- Relevé des paiements (OpenCode, 143 références vérifiées dans le code) : vingt paiements en marchandises. Ni l’atterrissage, ni le plein sur son propre monde, ni les réparations ne se paient. EXCHANGE §11.2 les annonçait à tort.
 
 ### 2026-12-25 · O2.47 · Fréquence des mondes croisés
 
@@ -9396,3 +9396,11 @@ Décision : la Bourse devient un poste de la passerelle, sous le Marché, avec l
 - Trois essais réels dans le confinement. Classe CSS renommée et dépendances trouvées : justes, 93 s pour les deux. Résumé de `docs/AUTOMATION.md` : 80 s, fidèle sauf un point, une contrainte du mode worker présentée comme permanente. D’où la règle de vérifier un résumé dans sa source.
 - Tranché : `qwen3.6:35b` et non `qwen3.8:27b`, qui manque de mémoire sur le serveur avec un contexte de 114688.
 - Tranché : l’adresse et la clé restent dans les réglages du compte. Écarté : un fichier du dépôt, même ignoré par Git.
+
+### 2026-12-25 · O3.10 · Les services d’un port se vendent
+
+- J’avais tranché que l’atterrissage et les réparations restent gratuits, parce qu’ils le sont dans le code. Le responsable le refuse : un joueur peut fonder son commerce sur les services. Ce choix de produit ne m’appartenait pas, et l’état du code n’est pas une raison.
+- Constat : l’hôte paie même l’acier des visiteurs qu’il répare. Un atelier ouvert à tous coûte donc à son propriétaire. Aucun port ne peut vendre le plein ni les provisions, sauf par un échange au marché.
+- Tranché : ce qui consomme le stock de l’hôte n’est jamais donné par défaut. Atterrir et rester à quai sont gratuits au départ, l’hôte peut les faire payer.
+- Tranché : une réparation se paie d’avance, la part non faite est rendue. Écarté : une dette, qui pourrait retenir un vaisseau et recréer le blocage que le carburant accepté partout veut supprimer.
+- Marge proposée de 10 % [TUNE], à régler par une mesure d’équilibrage.

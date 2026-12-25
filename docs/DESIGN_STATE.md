@@ -125,6 +125,7 @@ Established on 2026-12-25 by reading the documents, the journal and the code
 | Fleets | Named groups with a leader, sent as one | 2026-12-24 | [FLIGHT §23](FLIGHT.md#23-formations-and-reinforcements) | served | – |
 | Vehicle freight | A stored hull or a vehicle can be cargo | 2026-12-25 | [VEHICLE_FREIGHT](VEHICLE_FREIGHT.md) | served | – |
 | Repairs | Docked, with light then heavy steel | 2026-07-25 | [DESIGN_GUIDE §8.7](DESIGN_GUIDE.md#87-repair--rearm) | served | – |
+| Services of a port | Sold by the owner at posted prices: landing, berth, repair, fuel, provisions | 2026-12-25 | [EXCHANGE §12](EXCHANGE.md#12-services-of-a-port) | specified | O3.10 |
 
 ## Gear
 

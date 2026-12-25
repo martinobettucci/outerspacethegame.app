@@ -284,7 +284,9 @@ apart from a founding expedition (§12).
 Per-building configuration includes:
 - **Mining/industry:** the **% of current efficiency level** to run at (you
   deliberately run below max — see §10).
-- **Repair shop:** which items you fix, which ships, or friends-only.
+- **Repair shop:** which items you fix, which ships, or friends-only, and at
+  which price. Services are a trade: landing, berths, repair, fuel and
+  provisions can all be sold (EXCHANGE §12, not served, BACKLOG O3.10).
 - **Marketplace:** which trades are accepted, rates, and **limits (absolute and
   daily)**.
 - **Landing (spaceport):** who may land — **self / friends / neighbours** (a

@@ -369,11 +369,12 @@ Every payment in goods that the game asks of a player:
   buy-now sales, sealed bids, scan reports;
 - on the Exchange: orders, option premiums and exercises, haulage pay;
 - on the way: gate tolls and the tolls of FLIGHT §29;
+- at a port: the services of §12;
 - to the game: recruitment pods, the bond of a sale and the fee of a faction
   charter, at the fair value since no owner sets their rate.
 
-Landing, refuelling from one's own world and repairs ask for no payment today
-and stay free. Construction, research and fuel burnt are costs, not
+Services of a port join this list with their prices (§12). Refuelling and
+provisioning at one's own world are not purchases. Construction, research and fuel burnt are costs, not
 purchases: they keep their goods. A bid in fuel is compared at the rate of
 the world on the day the auction opened. A pool keeps its two goods: the fuel
 goes to the stock of the world, which delivers the asked good at the pool's
@@ -422,3 +423,44 @@ payments, each surface of §11.2 paid in each fuel, direct requests that find
 no formula and no private stock, both clocks, both languages, played journeys.
 Balance round on fuel: share spent as payment, hulls out of fuel, price
 extortion, hoarding by worlds close to a star.
+
+## 12. Services of a port
+
+O3.10. Owner decision, 2026-12-25: services are a trade. Specified, not served.
+A world without ore can live on its position, its workshop and its berths.
+
+**What can be sold.** Landing, a berth per day, guest parking per day, repair
+per hull point, fuel for the tank, provisions and the crew's oxygen. Each
+service has its own price.
+
+**Who sets it.** The owner, for each service: a price in goods or in fuel, and
+one of three prices for allies, namely the same, reduced or free. The rules on
+whom to serve do not change (DIPLOMACY §4). The owner's own ships never pay.
+
+**Default.** Landing, berth and parking are free, so that a new port attracts
+visitors. What uses the stock of the host is never given away by default:
+repair, fuel and provisions follow the fair value of what they use (§11.5),
+plus a margin of 10 % for the host [TUNE]. An owner may choose to give a
+service, never by accident.
+
+**The sale.** The visitor sees the prices before landing, then signs an amount:
+hull points, units of fuel, days. The payment follows §11: the good asked for,
+then fuel within the limits of the ship. It enters the stock of the host in the
+transaction that starts the service. A repair is paid in advance. If the ship
+leaves, or if the host runs out of steel, the part not done is given back. A
+berth is paid per day begun. A ship that no longer pays follows the ordinary
+eviction, with its delay. No debt ever holds a ship.
+
+**Stock of the host.** The owner sets the reserve that services never touch.
+The fuel sold at the pump comes from this stock. It is an offer of the owner,
+like a pair of the market (§11.3).
+
+**Reading.** The port shows what each service earned and used over the last 30
+days. The visitor keeps a receipt. Other players see the posted prices only.
+
+Proof: conservation of every tonne, host without steel in the middle of a
+repair, early departure, price changed between review and signature, ally that
+stops being one, war, conquest, sanctuary, payment in a good and in each fuel,
+direct request without payment, both clocks, Codex, played journey with two
+accounts, both languages. Balance round: can a world live on its services, and
+does a poor newcomer still find a way home.

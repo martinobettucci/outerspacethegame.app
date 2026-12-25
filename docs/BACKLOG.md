@@ -54,7 +54,7 @@ Owner rule, 2026-12-25: new feedback goes to the bottom of this list with what w
 20. O2.46, a Crusader also makes probes, printed plans and ground vehicles, and O5.21, an artificial world placed anywhere: found by O6.47, not started.
 21. O2.41 and O4.21, waiting for an answer of the owner (DESIGN_STATE, last section): found by O6.47.
 22. O5.20, the regulator of purchased worlds, before any real sale: found by O6.47, not started.
-23. O3.8, O3.9, then O2.47, fuel accepted everywhere, its limits, and the worlds met on the way: owner decision, specified, not started.
+23. O3.8, O3.9, O3.10, then O2.47, fuel accepted everywhere, its limits, the services of a port sold by its owner, and the worlds met on the way: owner decision, specified, not started.
 24. Full campaign on the synchronised tree, then statuses and report.
 
 ## O — Across The Galaxies overhaul (owner directive 2026-12-23)
@@ -359,6 +359,9 @@ and W/R rows remain the inventory for individual mechanics.
 
 <a id="O3-9"></a>
 - [ ] O3.9 · Fuel as a last resort, with its limits. EXCHANGE §11.4, DESIGN_GUIDE §3.5. Owner decision, 2026-12-25. Each ship and each automatic order sets the most it pays in fuel and the fuel it never spends. The good comes first, fuel last. Active by default with a safe reserve. After O3.8. Tests of the reserve at its limit, balance round on hulls out of fuel, Codex, played proof.
+
+<a id="O3-10"></a>
+- [ ] O3.10 · The services of a port are sold. EXCHANGE §12, GAME_BOOK §11, DESIGN_GUIDE §8.7, DIPLOMACY §4. Owner decision, 2026-12-25: a player may live on services. Measured: a visitor's repair uses the steel of the host and pays nothing (`server/src/sim/rebase.ts:241`), and a ship can only take fuel from its own world (`services/ships.ts`, `refuelOnClient`). Landing, berth, parking, repair, fuel and provisions each get a price set by the owner, with an ally price. Decided: what uses the stock of the host is never free by default, landing is, a repair is paid in advance and its unused part is given back, no debt holds a ship. Rejected: every service free, which makes the host pay for others. After O3.8, before O2.47. Migration, unit, database and direct request tests, balance round, Codex, played proof with two accounts.
 
 <a id="O5-20"></a>
 - [ ] O5.20 · Purchased worlds and the inflation of cells. DESIGN_GUIDE §§16, 19, OBSERVATORY §2. The measure M1 exists (`server/src/observatory/report.ts:30`), the regulator does not: no trigger, no reduction, no notice to the buyer. Define the trigger from M1, the reduction of the deposits and what the quote shows before payment. A quote already accepted never changes. To close before any real sale.
