@@ -9264,3 +9264,10 @@ Décision : la Bourse devient un poste de la passerelle, sous le Marché, avec l
 - Point tranché. Si l’accélération s’achève entre la vérification et le départ, l’ordre de flotte est refusé et la fiche se recalcule. Si elle a seulement raccourci, le départ est accepté et le retard affiché suit.
 - Corrigé en revue. Un vaisseau de guerre amorcé déjà à portée d'un combat affichait « Tour NaN » dans le contrôle du départ. Un engagement sur place n'a pas de trajet à allonger.
 - Observé sans correction. Relancer une charge pendant une accélération remplace celle-ci. Les noms d’équipement et l’heure de fin des procédés restent en anglais sur la fiche du vaisseau en français.
+
+### 2026-12-25 · O2.38 · Un équipage forgé ne mange pas
+
+- Constat du responsable. Dans le compte de démonstration, le cargo a un pilote forgé et la vue galaxie montre des réserves de survie d’humain.
+- Observé. Aucun calcul ni écran ne lit le peuple d’un membre d’équipage. La Bible dit qu’un Forgé ne mange pas. Le livre de règles et le guide disent le peuple purement cosmétique.
+- Point tranché. Le retour du responsable et la Bible l’emportent, sur ce seul point. Afficher « sans ration » en continuant à consommer des vivres aurait montré une règle fausse. Garder la règle cosmétique aurait laissé le constat sans réponse.
+- Conséquence à mesurer. Un équipage entièrement forgé n’a plus de limite de vivres. Le carburant et l’usure bornent toujours le trajet. Un tour d’équilibrage accompagne l’unité, inscrite en bas de la pile.

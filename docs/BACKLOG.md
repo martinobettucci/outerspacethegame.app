@@ -37,7 +37,8 @@ Owner rule, 2026-12-25: new feedback goes to the bottom of this list with what w
 8. O1.64, the trip selector shows its target, and never reveals an unknown one: owner feedback, specified, not started.
 9. O1.65, the radar of the selected ship is drawn and every radar range moves: owner feedback, specified, not started.
 10. O1.66, every window still in the former interface moves to the bridge look, after a full inventory: owner feedback, inventory under way.
-11. Full campaign on the synchronised tree, then statuses and report.
+11. O2.38, a Forged pilot is fed like a human: owner feedback, specified, not started.
+12. Full campaign on the synchronised tree, then statuses and report.
 
 ## O — Across The Galaxies overhaul (owner directive 2026-12-23)
 
@@ -260,6 +261,9 @@ and W/R rows remain the inventory for individual mechanics.
 
 <a id="O4-20"></a>
 - [ ] O4.20 · Played proofs of conquest and salvage. CLAUDE.md §15, COMBAT §§3–5, DIPLOMACY §5, GAME_BOOK §§9, 11, 22, DESIGN_GUIDE §§4.1, 10.3–10.4. Measured on 2026-12-25: no browser file plays an occupation, a successful boarding or a recycling. (1) Force a landing, hold 24 game hours, take the title. The winner opens the captured reserve, the loser collects the remaining claim, both reload. (2) Board a defenceless hull for 2 game hours and see it change fleet on both accounts. (3) Destroy a hull, collect its wreck and recycle it. (4) Compare one live rate with one, two, three and four governor voices of the same type. Follows O4.18 and O2.27.
+
+<a id="O2-38"></a>
+- [ ] O2.38 · A Forged crew does not eat. Owner feedback, 2026-12-25: the demonstration cargo has a Forged pilot, and its panel in the galaxy view shows food, water and oxygen for a human. Observed: no rule or screen reads the people of a crew member, so every crew count is a human count. GAME_BIBLE says that a Forged does not eat, sleep or panic. GAME_BOOK §12 and DESIGN_GUIDE §4.2 call people purely cosmetic. Decided: the feedback and the Bible win on this single point, and people stays without effect on role, rarity, politics and price. (1) Only living crew, human or Vess, draws food, water and oxygen, in flight and while hovering. A Forged counts as crew for every other rule. (2) A hull with only Forged aboard has no crew limit, no reserve alarm and no loss by hunger. Fuel and wear still bound its trip. (3) A mixed crew draws for its living members only. (4) Settlers, passengers and guests are living and keep their rations. (5) The ship panel, the fleet, the course review, the forecast and the Codex say in plain words that this crew needs no rations, instead of three gauges. Stores already aboard stay aboard. (6) Same rule on the server and in `shared`, with an ordered recomputation when a crew member boards or leaves. Amend GAME_BOOK §12 and DESIGN_GUIDE §§4.2, 8.8 before the code, then run a balance round on the free range this gives, `[TUNE]`.
 
 <a id="O2-37"></a>
 - [ ] O2.37 · Berths for new hulls and supplies of a founding expedition. GAME_BOOK §§9, 14, 19, DESIGN_GUIDE §§3.2, 4.2, 12, FLIGHT §5. Decided: a hull leaves the yard or a vault only into a free berth of an eligible port. Without one, a new hull waits in a private place or the order is refused before payment. The exceptions of GAME_BOOK §14 and the first departure of an M colony ship stay. Decided: the 30 T of food, 30 T of water and 20 T of oxygen of a founding are taken from the departure world with the order, travel with the settlers and are lost with them. Nothing is created on arrival, because GAME_BOOK §19 says that the seed stock is loaded. Rejected: a free gift on arrival, which makes goods from nothing. The review shows the debit and what is missing. The new colony names the next berth upgrade when it is available. Measure the time to the second colony before and after.
