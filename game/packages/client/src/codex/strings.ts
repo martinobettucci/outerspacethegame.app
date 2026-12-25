@@ -10,6 +10,7 @@
 /** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
+/** @spec docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 | docs/DESIGN_SYSTEM.md §6/9 | docs/DESIGN_SYSTEM_APP.md §5.1/14.6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O3-2 | O3.2d | docs/BOURSE.md §§1–6, 9 | docs/BROADCAST.md §7 | docs/DESIGN_SYSTEM_APP.md §§8, 14.21 | docs/MANUAL_PLAN.md §§2, 5 */
 /** @spec docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/MANUAL_PLAN.md §2/§5/§10.59 */
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3-2 | docs/AUDIO_PLAN.md §3/8–10 | docs/BROADCAST.md §5/7 | docs/BOURSE.md §5/9 | docs/ASSET_PIPELINE.md §10.4/10.7 | docs/MANUAL_PLAN.md §10/10.1 */
@@ -168,6 +169,8 @@ export const codexEn = {
       'The efficiency curve: the peak is the sweet spot, the right shoulder is the overstaffing choke.',
   },
   buildings: {
+    localOrders:
+      'Select an active building and look for Gear fabrication. Each card shows what this site can make, the local materials it needs and its base time. A disabled order names the requirement. Choose Fabricate and follow the order under Fabricating here. Look under Items in store for completed stock shared by all sites on this world.',
     inspection: 'Select a building and open Inspect site on its portrait. Whole site shows the building on its plot. Machinery follows its equipment. Drag or use the arrow keys on the screen to turn and tilt. Use the wheel or + and − to zoom. Home resets the view. Still frame freezes the image while the colony keeps working. Escape returns to your settings without applying them. The wind and waves keep moving when a shift stops. Check the indicator and the production panel for the actual state of the site. If the camera fails, the portrait stays on screen. Select Reconnect to try again. Changing a shift in the development exercise affects the sample alone. The camera also moves your listening position. Machinery brings the equipment closer. Turn the view to follow it in stereo. Still frame keeps the sound live. Adjust Ambience in the audio mixer.',
     traffic:
       'Follow the lights and the short hops above the spaceport to see a shift at work. A temperate coast needs a clear channel for launch traffic. These small craft are local scenery. Check staffing and output on the tile. The fire lane can carry foam before you order repairs. A cordon marks a cold site. Check the repair order for paid work. Sealing the world stops the shift while an existing fire can still burn out.',
@@ -314,7 +317,11 @@ export const codexEn = {
     items:
       'Discrete items ride the same hold. A single piece of gear — fitted-grade or raw — occupies one full container, exactly like a tonne of ore. A ship can therefore carry a mix: some boxes full of matter, some holding one item each, up to the same total.',
     capacity:
-      'Capacity is a property of the hull. Freighters hold far more than a warship or a scout, and only a cargo hull can widen its hold further — a dedicated capacity upgrade multiplies its containers. Some accessories add a box or two on top. What a hull cannot do is hold more than its containers allow: a full hold simply refuses the next load.',
+      'Only Cargo hulls take hold extensions. At a shipyard, choose Gear fabrication and order either grade. Once the ship is warehoused, choose Open hull, select the extension in the reserve and preview the new racks. The extra containers become usable when installation finishes.',
+    netting:
+      'The grade multiplies the bare hold. Add the best fitted netting bonus afterwards. An extension and a net each use a cargo slot. A small freighter has room for only one of them. Before removing either, unload enough to fit the smaller hold. Count each resource separately, then include loose items and vehicles.',
+    holdCounts: (size: string) => `Cargo ${size} · bare → lower → higher grade`,
+    netBonus: 'Netting · standard / enhanced',
     weight:
       'A loaded hull moves slower and burns more fuel over the same distance. Armour adds weight even when the ship carries no cargo. The course review shows the filled fraction of the hold and any armour surcharge separately. A full, reinforced ship can exceed the normal weight of a full hold. Leave room for the return.',
     exactIntro: 'The fixed frame of the hold:',
@@ -329,9 +336,16 @@ export const codexEn = {
     title: 'Ship gear',
     preview:
       'The service bay shows the actual hull, its fittings and its cargo. Select available equipment while the ship is warehoused and choose Preview on hull. Rotate it to check the mount. Chipped paint and scorched nozzles are ordinary wear. Check hull integrity to assess damage. Choose Show fitted hull to remove the preview. Only installation spends materials and reserves a bay.',
-    lead: 'Hulls carry gear: accessories you fabricate planet-side, store as items in a warehouse, and bolt onto a warehoused hull. Each piece occupies one slot of its family — and upgrades share those same family slots, so every fitting is an arbitrage between an upgrade and an accessory.',
+    lead: 'Accessories and upgrades share the slots of their family. Open the hull to see the occupied slots and the reserve. A fitting needs a compatible hull and a free slot, unless it replaces a lower grade.',
     fabrication:
-      'Use the host building to fabricate gear from local stock. Check the free private places before ordering. Pending work reserves space. If the room becomes public, a finished item waits for private space. Move an item or make a warehouse private to release it. It keeps waiting even if you demolish its factory. Its grade is fixed at fabrication: an ENHANCED piece needs a high-level host building to build — but once it exists it is an ordinary item. Installing gear demands no technology at all; anything you buy, salvage or haul in fits any hull with a free slot of the right family.',
+      'Open the active building that makes the item. Choose Fabricate under Gear fabrication to spend local materials. The selected building must meet the level shown, even if another site is more advanced. There is no separate research step for accessories. Check the free private places before ordering. Pending work reserves space. If the room becomes public, a finished item waits for private space. Move an item or make a warehouse private to release it. It keeps waiting even if you demolish its factory. A finished piece fits any compatible hull with a free slot, whether you made it, bought it or salvaged it.',
+    extensions:
+      'A shipyard can make either hold grade directly. Fitting the higher grade consumes the installed lower grade. They never stack. To keep the old part, remove it first. Preview on hull shows the change without spending anything.',
+    extensionBill: (level: number) => `Cargo L${level} · fabrication`,
+    extensionFitting: (level: number) => `Cargo L${level} · installation`,
+    extensionCost: (steel: number, cells: number, hours: number) =>
+      `${steel} T light steel + ${cells} T fuel cells, ${hours} h`,
+    extensionFittingCost: (steel: number, hours: number) => `${steel} T light steel, ${hours} h`,
     management:
       'A quick ship selection keeps fuel, hull and their current flows visible. Open the hull for hands-on work: the hull sits in a maintenance cradle where you can rotate it and inspect its fittings, fitted systems occupy their true family slots, cargo occupies visible boxes and the instrument column stays alongside them. Select the object you mean to use, install, remove, activate or unload; its dossier then shows only actions that are legal now.',
     classes:
@@ -339,11 +353,11 @@ export const codexEn = {
     warnBatch:
       'A started batch procedure immobilises the hull until its term — and aborting one does not give the inputs back. Commit only what you can afford to lose the moment you press start.',
     freight:
-      'Fitted or not, gear also travels as freight. A docked ship can take an item from the local balance into its hold — where it occupies a full container, just like a ton of ore — carry it across the sky, and set it down in another balance. If private storage is full, the item stays aboard.',
+      'Docking clamps and a kedge winch from a spaceport are fittings. A colonizer and printed plans travel as freight. A docked ship can also load any other stored piece and set it down in another reserve. Each loose item takes a full container. Unload it into local storage before fitting it. If private storage is full, the item stays aboard.',
     removal:
-      'Removing an accessory takes time. A free private place at the yard or aboard the carrier is reserved for its return. If the ship or host changes hands, the piece stays mounted. If storage is full when removal ends, the yard breaks it down for materials. You can also dismantle a stored piece yourself. A colonizer can only be used as freight for a new settlement.',
+      'Select the fitted accessory or hold extension, choose Remove from hull and check the remaining capacity before confirming. Removal takes time and reserves a free private place at the yard or aboard the carrier. The ship must still have room for the entire manifest when work ends, otherwise the piece stays mounted. It also stays mounted if the ship or host changes hands. If storage is full when removal ends, the yard breaks the piece down for materials. You can also dismantle a stored piece yourself.',
     exactIntro: 'The fixed frame around every piece of gear:',
-    exactUninstall: 'Uninstalling a fitted accessory (warehoused hull) takes',
+    exactUninstall: 'Removal time for an accessory or hold extension',
     exactRefund: 'Disassembly refunds this share of the fabrication cost',
     exactEnhanced: 'Enhanced grade: host building level required at fabrication',
     exactEnhancedRate: 'Enhanced continuous gear runs faster by',

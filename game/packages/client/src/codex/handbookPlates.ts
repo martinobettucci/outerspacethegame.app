@@ -1,6 +1,7 @@
 /** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/DESIGN_SYSTEM_APP.md §5.1/14.43 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3-2e | docs/BOURSE.md §§1–13 | docs/SCHEMA.md §088 | docs/DAT.md §14.32 | docs/DESIGN_SYSTEM_APP.md §14.53 | docs/MANUAL_PLAN.md §10.31 */
+/** @spec docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 | docs/DESIGN_SYSTEM.md §6/9 | docs/DESIGN_SYSTEM_APP.md §5.1/14.6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O3-2 | O3.2d | docs/BOURSE.md §§1–6, 9 | docs/BROADCAST.md §7 | docs/DESIGN_SYSTEM_APP.md §§8, 14.21 | docs/MANUAL_PLAN.md §§2, 5 */
 /** @spec docs/BACKLOG.md#O2-25 | docs/FLIGHT.md §8/20 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O6-27 | docs/BACKLOG.md §P2 “Fungible storage” and “Efficiency engine” | docs/DESIGN_GUIDE.md §3.3b/§3.4 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §5/§8/§14.3 | docs/MANUAL_PLAN.md §5/§6 */
@@ -155,6 +156,8 @@ export const HANDBOOK_PLATES: Readonly<Record<HandbookPlateId, LocalizedHandbook
         'construction',
         'facilities',
         'infrastructure',
+        'gear fabrication',
+        'fabricate',
         'domes',
         'modules',
       ],
@@ -168,6 +171,8 @@ export const HANDBOOK_PLATES: Readonly<Record<HandbookPlateId, LocalizedHandbook
         'construction',
         'installations',
         'infrastructure',
+        'fabrication',
+        'fabriquer',
         'dômes',
         'modules',
       ],
@@ -215,9 +220,10 @@ export const HANDBOOK_PLATES: Readonly<Record<HandbookPlateId, LocalizedHandbook
         'cargo',
         'freight',
         'vehicles',
-        'payload',
         'holds',
-        'hauling',
+        'hold extension',
+        'cargo netting',
+        'payload',
         'logistics',
         'resupply',
         'containers',
@@ -230,12 +236,13 @@ export const HANDBOOK_PLATES: Readonly<Record<HandbookPlateId, LocalizedHandbook
         'cargaison',
         'fret',
         'véhicules',
-        'charge utile',
         'soutes',
-        'transport',
+        'charge utile',
         'logistique',
         'ravitaillement',
         'conteneurs',
+        'extension de soute',
+        'filet de fret',
       ],
     },
   },
@@ -251,6 +258,8 @@ export const HANDBOOK_PLATES: Readonly<Record<HandbookPlateId, LocalizedHandbook
         'spacesuit',
         'loadout',
         'spare parts',
+        'docking clamps',
+        'kedge winch',
       ],
     },
     fr: {
@@ -264,6 +273,8 @@ export const HANDBOOK_PLATES: Readonly<Record<HandbookPlateId, LocalizedHandbook
         'combinaison spatiale',
         'paquetage',
         'pièces de rechange',
+        'pinces',
+        'treuil de halage',
       ],
     },
   },

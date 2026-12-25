@@ -1,6 +1,7 @@
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
+/** @spec docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 | docs/DESIGN_SYSTEM.md §6/9 | docs/DESIGN_SYSTEM_APP.md §5.1/14.6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.5 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
 import { tellChart, type ChartNotice } from '../scenes/chartNotice';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
@@ -11,7 +12,7 @@ import { crusaderDocks, GEAR } from '@atg/shared';
 import { api, type ApiError, type ShipView, type GalaxyBody } from '../api';
 import { useText } from '../i18n/language';
 import { displayKey, ItemIcon } from './InventoryVisuals';
-import { fittingAdvice } from './fittingAdvice';
+import { fittingAdvice, replacementNotice } from './fittingAdvice';
 
 export function CarrierBerth({
   ship,
@@ -67,6 +68,7 @@ export function CarrierBerth({
   const keys = Object.keys(items).filter((k) => items[k]! > 0 && GEAR[k]);
   const key = keys.includes(item) ? item : keys[0];
   const blocked = key ? fittingAdvice(ship, GEAR[key], lang) : null;
+  const replacement = key && !blocked ? replacementNotice(ship, GEAR[key], lang) : null;
   const run = async (action: () => Promise<unknown>) => {
     if (pending) return;
     setPending(true);
@@ -163,6 +165,7 @@ export function CarrierBerth({
                 </span>
               </label>
               {blocked && <small>{blocked}</small>}
+              {replacement && <small className="cmd-gear-unavailable">{replacement}</small>}
               <button
                 type="button"
                 disabled={pending || !!blocked}

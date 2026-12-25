@@ -9153,3 +9153,10 @@ Le responsable fixe deux seuils hebdomadaires dans `CLAUDE_PROJECT.md` : sous 8 
 Retour du responsable depuis son téléphone : la télévision a deux sélecteurs de chaînes, et la Bourse n’est accessible que par elle, ce qui paraît incohérent. Les deux constats sont exacts. La molette parcourt les chaînes 1 à 3, juste à côté de touches qui font la même chose. La Bourse n’existe que comme chaîne 4.
 
 Décision : la Bourse devient un poste de la passerelle, sous le Marché, avec la touche E et une entrée dans les commandes. La télévision ne garde que l’information et ses trois touches. Les touches restent plutôt que la molette, car elles nomment chaque présentateur et s’atteignent en un geste. Écarté : garder aussi la chaîne 4 comme raccourci, car deux entrées pour le même poste recréent le défaut signalé. Écarté : un onglet du Marché, car la Bourse a déjà huit onglets. Les règles d’échange et le serveur ne changent pas.
+
+### 2026-12-25 · O2.28 · Soutes agrandies
+
+- Une seule fonction serveur lit la soute équipée, `services/hold.ts`. Le fret de véhicules passe par elle : une coque trop grande pour la soute d’origine d’un cargo entre avec l’extension N2, et le retrait de l’extension est alors refusé.
+- Point tranché. L’avis de retrait garde le texte par sens de O1.49. Le risque de recyclage reste affiché dans la confirmation du retrait.
+- Le Codex accepte dix mots-clés par chapitre. « hauling » et « transport » cèdent la place à l’extension et au filet dans le chapitre du fret.
+- Les descriptions d’équipement de la fiche de coque restent en anglais sur la passerelle française, sauf les deux extensions. Ajouté à O1.52.

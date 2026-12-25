@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
+/** @spec docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 */
 /** @spec docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
 import { guards } from '../messages/guards.js';
 import { notices } from '../messages/catalogue.js';
@@ -11,7 +12,7 @@ import { hasHold } from '../custody/incidents.js';
 import { display,stored } from '../observatory/clocks.js';
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1–§5 | docs/DESIGN_GUIDE.md §4.1, §6, §11.3–§12 */
 import {
-  ALL_TECH_KEYS, AUCTION_RELIST_HOURS, BUILDINGS, FREE_GROUND_BUFFER, GEAR, HULLS,
+  ALL_TECH_KEYS, AUCTION_RELIST_HOURS, BUILDINGS, FREE_GROUND_BUFFER, GEAR, HULLS, installedUpgradeKeys,
   RARITY_TIER_INDEX, ROLE_TO_ARCHETYPE, roomCapacity,
   censusValue, effectiveMask, exchangeDeadline, listingBond, podPrices, totalFuelUnits, unitBuildCost,
   type Archetype, type BuildingKey, type CostBundle, type ExchangeAsset, type ExchangeAssetKind,
@@ -110,10 +111,7 @@ export async function warehouseAssets(
   }
   for (const ship of ships) {
     const key = `${ship.hull_category}_${ship.hull_size}` as `${HullCategory}_${HullSize}`;
-    const equipment = [...(ship.accessories ?? [])] as string[];
-    for (const [family, level] of Object.entries(ship.upgrades ?? {})) {
-      if (Number(level) > 1) equipment.push(`${family}_l${level}`);
-    }
+    const equipment = [...(ship.accessories ?? []), ...installedUpgradeKeys(ship.upgrades)];
     const blocked = ship.launching || ship.installing_item || ship.morphing_shield
       ? 'Wait for the current operation to finish.'
       : (ship.settlers > 0 || ship.vehicle_containers > 0 || ship.item_cargo?.length ||

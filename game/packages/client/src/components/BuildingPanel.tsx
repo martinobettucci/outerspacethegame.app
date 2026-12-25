@@ -4,6 +4,7 @@
 /** @spec docs/BACKLOG.md#O1-42 | docs/OVERHAUL.md §O1.42 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/DESIGN_SYSTEM_APP.md §14.65 | docs/DAT.md §14.43 | docs/MANUAL_PLAN.md §10.43 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM_APP.md §8/§14.79 | docs/MANUAL_PLAN.md §5/§10.59 */
+/** @spec docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 | docs/DESIGN_SYSTEM.md §6/9 | docs/DESIGN_SYSTEM_APP.md §5.1/14.6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O6-27 | docs/BACKLOG.md §P2 “Fungible storage” and “Efficiency engine” | docs/DESIGN_GUIDE.md §3.3b/§3.4 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §5/§8/§14.3 | docs/MANUAL_PLAN.md §5/§6 */
 /** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
 /** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
@@ -48,6 +49,7 @@ import {
   X,
 } from 'lucide-react';
 import {
+  UPGRADE_EFFECTS,
   ALL_RESOURCE_IDS,STARGATE_COST,STARGATE_SPLIT_COST,resolveCost,
   type ItemTicket,type HullTicket,type MachiningOrder,
   ammLpFeeBp,
@@ -228,7 +230,7 @@ export function BuildingPanel({
   }) => void;
   /** W2 : rééquipage direct du chantier naval (recipe `engine_<type>`). */
   onRetoolRecipe?: (recipe: string) => void;
-  /** W6 : fabrication d'items (bâtiments hôtes : workshop/shipyard/foundry). */
+  /** Order at this exact host, including on worlds with several of its kind. */
   onFabricate?: (itemKey: string) => void;
   /** W9a : désassemblage depuis le command deck du warehouse. */
   onDisassemble?: (itemKey: string) => Promise<void> | void;
@@ -313,6 +315,8 @@ export function BuildingPanel({
   const gateTargets=stargateContext?.myPlanets.filter(p=>p.id!==stargateContext.bodyId&&!links.has(p.id))??[];
   const guestTargets=stargateContext?.foreignPlanets.filter(p=>!links.has(p.id))??[];
   const def = BUILDINGS[building.key];
+  const recipes = Object.values(GEAR).filter((d) => d.fabricator === building.key && !d.design);
+  const localOrders = gearInventory?.fabricating.filter((item) => item.hostId === building.id) ?? [];
   const isIndustry = !!def.batchesPerDayByLevel;
   const {limit:crewLimit}=shiftBudget(building.workforce,workforceAssigned,workforceAssignable);
   const illegalShift=!Number.isSafeInteger(workforce)||workforce<0||workforce>crewLimit;
@@ -878,8 +882,7 @@ export function BuildingPanel({
           </section>
         )}
 
-      {/* W6 : fabrication d'items non-fongibles (bâtiment hôte). */}
-      {['workshop', 'shipyard', 'weapon_foundry','spaceport'].includes(building.key) &&
+      {recipes.length > 0 &&
         building.status === 'active' &&
         onFabricate && (
           <section aria-label={t.planet.gearTitle} className="ls-section">
@@ -913,14 +916,14 @@ export function BuildingPanel({
                 </div>
               </div>
             )}
-            {gearInventory && gearInventory.fabricating.length > 0 && (
+            {localOrders.length > 0 && (
               <div className="cmd-fabrication-balance">
                 <header>
                   <span>{t.planet.gearFabricating}</span>
-                  <strong>{gearInventory.fabricating.length}</strong>
+                  <strong>{localOrders.length}</strong>
                 </header>
                 <div className="cmd-cell-grid">
-                  {gearInventory.fabricating.map((item) => (
+                  {localOrders.map((item) => (
                     <ItemTile
                       key={item.id}
                       itemKey={item.itemKey}
@@ -933,31 +936,47 @@ export function BuildingPanel({
             )}
             {printDesk}
             <div className="cmd-fabrication-catalog">
-              {Object.values(GEAR)
-                .filter((d) => !d.design&&d.fabricator === building.key)
-                .map((d) => (
+              {recipes.map((d) => {
+                const colonizer = d.key === 'colonizer';
+                const required = d.fabricatorMinLevel ?? 1;
+                const reason = building.level < required
+                  ? t.planet.gearRequired(term(lang, building.key), required)
+                  : colonizer && !colony?.researched ? legends.colonyProgramRequired : null;
+                const label = term(lang, d.key);
+                return (
                   <article key={d.key} className="cmd-fabrication-recipe">
-                    <ItemTile itemKey={d.key} />
+                    <img
+                      className="cmd-fabrication-portrait"
+                      alt=""
+                      src={'/generated/models/gear-' + d.key + '.webp'}
+                      width={64}
+                      height={64}
+                      loading="lazy"
+                      decoding="async"
+                    />
                     <div className="cmd-fabrication-recipe__copy">
-                      <strong>{d.key.replace(/_/g, ' ')}</strong>
-                      <small>{d.slot} · {d.fabricationHours} h{d.dormant ? ` ${legends.dormant}` : ''}</small>
-                      <ResourceCost cost={d.key==='colonizer'&&colony?colony.cost:d.fabricationCost} size={22} />
-                      {d.key==='colonizer'&&!colony?.researched?<small>{legends.colonyProgramRequired}</small>:
-                        <FirstMineNotice id={d.key+'-first-mine'} world={world} instalments={partial}
-                          oreT={(d.key==='colonizer'&&colony?colony.cost:d.fabricationCost).ore??0}/>}
+                      <strong>{label}</strong>
+                      <small>{d.freightOnly ? legends.freightArticle : term(lang, d.slot)} · {d.fabricationHours} {legends.baseHours}{d.dormant ? ` ${legends.dormant}` : ''}</small>
+                      {d.slot === 'cargo' && d.kind === 'upgrade' && <span>{legends.holdExtension(UPGRADE_EFFECTS.cargo.containersMult[d.level! - 1]!)}</span>}
+                      <ResourceCost cost={colonizer && colony ? colony.cost : d.fabricationCost} size={22} />
+                      {reason
+                        ? <span className="cmd-gear-unavailable" id={d.key + '-limit'}>{reason}</span>
+                        : <FirstMineNotice id={d.key + '-first-mine'} world={world} instalments={partial}
+                            oreT={(colonizer && colony ? colony.cost : d.fabricationCost).ore ?? 0} />}
                     </div>
-                  <button
-                    type="button"
-                    className="ls-button"
-                    disabled={gearInventory?.privateFree === 0 || (d.key==='colonizer'&&!colony?.researched)}
-                    aria-label={`${legends.fabricate} `+d.key.replace(/_/g,' ')}
-                    aria-describedby={d.key+'-first-mine'}
-                    onClick={() => onFabricate(d.key)}
-                  >
-                    {t.planet.gearFabricate}
-                  </button>
+                    <button
+                      type="button"
+                      className="ls-button"
+                      disabled={!!reason || gearInventory?.privateFree === 0}
+                      aria-describedby={d.key + (reason ? '-limit' : '-first-mine')}
+                      aria-label={t.planet.gearFabricate + ' ' + label}
+                      onClick={() => onFabricate(d.key)}
+                    >
+                      {t.planet.gearFabricate}
+                    </button>
                   </article>
-                ))}
+                );
+              })}
             </div>
           </section>
         )}

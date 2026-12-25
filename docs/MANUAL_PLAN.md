@@ -665,3 +665,11 @@ In both languages, "Cargo & the hold" explains container costs from the shared t
 ## 10.67 — Known hazards
 
 Flight & settlement explains the hazards panel of Review course in English and French. Match a debris code to the chart, compare the expected loss with the hull, adjust the course at no cost. Rates and distances come from `@atg/shared`. Ship gear keeps the rule that each shield answers one source. No undiscovered place or coming flare is named.
+
+## 10.68 — Larger holds and output aboard
+
+In the freight chapter give the live container counts of the three Cargo
+sizes for each extension. In the gear chapter explain that each building
+makes its own fittings, that an improved fitting needs a higher level of
+that building, and give live prices and times. Say that a higher extension
+consumes the lower one and that removal needs room for the whole manifest.

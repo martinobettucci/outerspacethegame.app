@@ -1,4 +1,5 @@
 /** @verifies docs/BACKLOG.md#O4-3 | docs/BACKLOG.md#O4-4 | docs/COMBAT.md §§12–13 | docs/SCHEMA.md §089 | docs/DAT.md §§14.34–14.35 | docs/DESIGN_SYSTEM_APP.md §§14.58–14.59 | docs/MANUAL_PLAN.md §§10.35–10.36 */
+/** @verifies docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 */
 /** @verifies docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
 /** @verifies docs/BACKLOG.md#O3 | docs/EXCHANGE.md §8 | docs/DESIGN_GUIDE.md §6 */
 import { FREE_GROUND_BUFFER } from './units.js';
@@ -23,7 +24,7 @@ import {
 import { BASIC_RESOURCES } from './resources.js';
 
 describe('W6 — catalogue ITEMS', () => {
-  it('EXHAUSTIF : 1 accessoire + 5 familles × 2 niveaux, clés cohérentes', () => {
+  it('complete catalogue including six upgrade families', () => {
     expect([...ALL_GEAR_KEYS].sort()).toEqual(
       [
         // Réforme colonisation 2026-07-24 (GB §19.3) : item de fret consommable,
@@ -69,6 +70,7 @@ describe('W6 — catalogue ITEMS', () => {
         'ram_scoop_enhanced', 'gravity_sling_enhanced',
         'jump_primer_enhanced', 'kedge_winch_enhanced',
         'deep_scan_pulse_enhanced', 'cryo_stasis_pod_enhanced',
+        'cargo_l1', 'cargo_l2',
         'engine_l2',
         'engine_l3',
         'armor_l2',

@@ -1,7 +1,9 @@
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
+/** @spec docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 */
 /** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
 /** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
 import { notices } from '../messages/catalogue.js';
+import { holdCapacity } from './hold.js';
 import { observe } from '../observatory/journal.js';
 import {waitingCost} from '../observatory/business.js'
 /** @spec docs/BACKLOG.md#O2-16 | docs/FLIGHT.md §15 | docs/DESIGN_SYSTEM_APP.md §14.31 | docs/MANUAL_PLAN.md §10.9 | docs/OVERHAUL.md §O6.16 */
@@ -33,7 +35,6 @@ import {
   containersUsed,
   containersUsedTotal,
   evalJunkAmount,
-  HULLS,
   JUNK_CELL_PC,
   JUNK_DUMPS_PER_DAY,
   JUNK_FIELD_EPSILON_T,
@@ -42,8 +43,6 @@ import {
   JUNK_SCOOP_T,
   JUNK_SINK_RADIUS_PC,
   junkCellOf,
-  type HullCategory,
-  type HullSize,
   type ResourceId,
 } from '@atg/shared';
 import type pg from 'pg';
@@ -288,12 +287,10 @@ export async function collectJunk(
     if (available <= JUNK_FIELD_EPSILON_T) {
       throw new CommandError('not_available', notices.noJunkFieldHere);
     }
-    const hull =
-      HULLS[`${ship.hull_category}_${ship.hull_size}` as `${HullCategory}_${HullSize}`];
     const cargo: Record<string, number> = { ...(ship.cargo ?? {}) };
     const freeT = Math.max(
       0,
-      (hull?.containers ?? 0) -
+      holdCapacity(ship) -
         containersUsedTotal(cargo as Partial<Record<ResourceId, number>>, ship.item_cargo, Number(ship.vehicle_containers ?? 0)),
     );
     // W9d ore_hopper : scoop de junk élargi [TUNE].

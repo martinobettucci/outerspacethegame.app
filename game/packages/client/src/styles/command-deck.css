@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-38 | docs/BACKLOG.md#O1-46 | docs/ASSET_PIPELINE.md §10.12 | docs/DESIGN_SYSTEM_APP.md §§5.1, 14.9, 14.80 | docs/MANUAL_PLAN.md §10.60 | docs/DAT.md §14.60 */
+/** @spec docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 | docs/DESIGN_SYSTEM.md §6/9 | docs/DESIGN_SYSTEM_APP.md §5.1/14.6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 /* @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P0.3 “Icon-first command deck”; docs/DESIGN_SYSTEM_APP.md §2–§9, especially §5.1. */
 
@@ -153,13 +154,28 @@
   background: rgba(3, 7, 14, 0.7);
 }
 
-.cmd-fabrication-recipe > .cmd-item-tile {
-  min-height: 78px;
-  padding: 4px;
+.cmd-fabrication-portrait {
+  justify-self: center;
+  object-fit: contain;
+  border-radius: 4px;
+  background: var(--smoke);
+  box-shadow: var(--well);
 }
 
-.cmd-fabrication-recipe .cmd-item-icon {
-  --item-icon-size: 45px !important;
+.cmd-fabrication-balance > header,
+.cmd-fabrication-balance :is(.cmd-item-tile__name, .cmd-item-tile__count),
+:is(.cmd-fabrication-recipe, .cmd-ship-dossier[data-hold-fit]) :is(.cmd-cost__token, .cmd-cost__token strong),
+.cmd-modal .cmd-ship-dossier[data-hold-fit] > div > small {
+  font-size: 12px;
+}
+
+.cmd-modal .cmd-ship-dossier[data-hold-fit] > div > small {
+  color: var(--text-secondary);
+}
+
+.cmd-fabrication-recipe .cmd-cost__token {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .cmd-fabrication-recipe__copy {
@@ -170,15 +186,25 @@
 
 .cmd-fabrication-recipe__copy > strong {
   color: var(--text-primary);
-  font-size: 10px;
+  font-size: 14px;
   text-transform: capitalize;
+  overflow-wrap: anywhere;
 }
 
 .cmd-fabrication-recipe__copy > small {
-  color: var(--text-disabled);
-  font-family: var(--font-mono);
-  font-size: 7px;
+  color: var(--text-secondary);
+  font: 12px/1.4 var(--font-mono);
   text-transform: uppercase;
+}
+
+.cmd-fabrication-recipe__copy > span:not(.cmd-cost) {
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.cmd-fabrication-recipe .ls-button {
+  font-size: 14px;
+  min-height: 44px;
 }
 
 .cmd-level-cost {
@@ -1210,7 +1236,6 @@ button.cmd-item-tile:hover,
 .cmd-hull-callout { font-size: 11px; }
 .cmd-hull-callout--hp { bottom: auto; top: 52px; left: auto; right: 13px; }
 .cmd-hull-bay__visual::after,.cmd-hull-bay__visual::before { pointer-events:none; }
-.cmd-gear-unavailable { color: #ffd1a3; }
 
 /* Owned store: the whole cell is the inspection key. Keep the smaller
  * statistical ledger separate. The name and quantity may need two lines. */
@@ -1357,3 +1382,15 @@ button.cmd-item-tile:hover,
 :root[data-motion='reduce'] .sample-head i {animation:none}
 
 .specimen-loading {position:absolute;inset:30% 0 auto;z-index:2;text-align:center;color:#8ee4d7;font:12px var(--font-mono);pointer-events:none}
+
+.cmd-gear-unavailable,
+.cmd-modal .cmd-dossier p.cmd-gear-unavailable { color: #ffd1a3; }
+
+/* Keep both the replacement warning and the install key next to a compact hold preview. */
+@media (max-height: 800px) {
+  .cmd-modal .cmd-ship-dossier[data-hold-fit] { gap: 5px; }
+  .cmd-modal .cmd-ship-dossier[data-hold-fit] .stock-turntable {
+    height: 23vh;
+    min-height: 162px;
+  }
+}

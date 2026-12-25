@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §4.1/§6 | docs/SCHEMA.md §071_exchange_manifest | docs/MASTER_PLAN.md §W6 | docs/DESIGN_GUIDE.md §6/§11 */
 /** All helpers act on a locked ship row. Item keys and quantities remain
  * authoritative. Sidecars preserve provenance without making a ship's
@@ -40,8 +41,8 @@ export function addStoredItem(host: Row, key: string, itemId: ItemId) {
   return stores;
 }
 
-/** One removable accessory of each key fits a hull. A non-removable
- * upgrade is consumed and has no separate identity once fitted. */
+/** One copy of each removable fitting can be mounted on a hull.
+ * The same identifier follows accessories and hold extensions back to storage. */
 export function mountAccessory(ship: Row, key: string, itemId: ItemId) {
   const accessories = { ...(ship.accessory_ids as Record<string, string> | undefined) };
   if (itemId) accessories[key] = itemId;

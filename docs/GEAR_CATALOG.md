@@ -74,23 +74,63 @@
 
 ## 4. UPGRADES (rappel — pas des accessoires, mêmes familles de slots)
 
-engine/armor/fuel/obs/weapon × L2/L3 — shipyard (weapon_foundry pour
-les armes) ; obs/weapon DORMANTS jusqu'au combat (P5).
+Engine, armor, fuel, observation and weapon upgrades use L2/L3. The shipyard
+builds them, except for weapons at the weapon foundry. Observation and
+weapon grades affect combat. Hold extensions use the grades below.
 
 ### 4.1 · Soutes agrandies et commandes de fabrication (O2.28)
 
-- **Soute de cargo L1 / L2** : conteneurs ×2 / ×3 (DESIGN_GUIDE §8.2), coques
-  Cargo seulement. M passe de 6 à 12 puis 18, L de 24 à 48 puis 72. Fabrication
-  au chantier spatial. Le filet du catalogue s’ajoute après la multiplication.
-  Un démontage est refusé tant que la cargaison dépasse la soute restante.
-- **Commandes locales** : chaque bâtiment qui fabrique un article du catalogue
-  présente ses propres recettes sur sa fiche. Aucune recette livrée n’est
-  réservée à une route sans commande visible.
-- **Conseil de montage** : un article du spaceport qui se monte (amarres,
-  treuil) se propose au montage. Seul le module de colonie est du fret.
-- **Arbre d’ADN dédié aux accessoires : écarté.** Le bâtiment hôte et son
-  niveau sont déjà la condition. Un second arbre ajouterait des étapes sans
-  choix nouveau.
+Only Cargo hulls can fit these shipyard upgrades. Each takes one cargo slot
+shared with cargo accessories. Either grade fits directly. The higher one
+replaces and consumes the lower one in the same slot. Equal and lower
+grades are refused. The grade names follow DESIGN_GUIDE §8.2 literally.
+
+| Item | Base hold multiplier | S / M / L containers | Fabrication [TUNE] | Installation [TUNE] |
+|---|---|---|---|---|
+| cargo_l1 | ×2 | 6 / 12 / 48 | 50 light steel + 15 fuel cells, 24 h | 10 light steel, 12 h |
+| cargo_l2 | ×3 | 9 / 18 / 72 | 140 light steel + 45 fuel cells, 72 h | 10 light steel, 12 h |
+
+Apply the best fitted netting bonus after multiplying the base hold.
+The small freighter has just one cargo slot. A grade and netting can
+share a medium or large hull. The new capacity starts at completion.
+The fitted grade is removable like an accessory. Keep the physical
+article identifier through the refit. Refuse removal if the remaining
+hold cannot take the whole manifest, including rounded resource stacks,
+loose articles and vehicles. Check again at completion. Existing return
+and recycling rules apply (§1, EXCHANGE §8).
+
+Each active host offers its own recipes, including enhanced variants
+marked with their minimum level. The order follows the selected site,
+even if a more advanced one is present. The host and its level gate
+accessories without an additional technology tree. The spaceport's
+clamps and kedge winch are fittings. The colonizer is cargo. Printed
+construction plans remain freight in the separate Plan press (§O5.6a).
+
+#### Price and flight comparison [TUNE]
+
+With the same engine, armour and trim, the only change to mass is the
+fraction of occupied boxes (FLIGHT §12). No extra tare is specified.
+For a Cargo M carrying 6 T of one material the fractions are 1, 1/2 and
+1/3. Speed rises from 15.3 to 16.65 and 17.1 pc/day. Burn falls from
+0.75 to 0.625 and about 0.5833 u/pc. At their respective full loads all
+three travel at 15.3 pc/day and burn 0.75 u/pc.
+
+For the same 12 T shipment, two stock M ships each carry 6 T. The pair
+burns 1.5 u/pc at 15.3 pc/day. One full L1 burns 0.75 u/pc at the same
+speed. One L2 is two-thirds full, travels at 16.2 pc/day and burns about
+0.6667 u/pc. At 18 T one L2 carries the payload of three full stock hulls
+for the burn of one. These figures assume one material per shipment,
+stock armour and no trim or other modifiers.
+
+At a level-two yard a second M costs 90 light steel and 22.5 cells after
+the bulk discount. Including fitting, L1 costs 60 and 15 for the same
+extra six boxes. Direct L2 costs 150 and 45 for twelve extra boxes,
+against 180 and 45 for two more discounted M hulls. Fitting both in
+sequence costs 210 and 60. The second hull keeps an independent route,
+tank and cargo slot and can be built while the first flies. L1 costs
+more than a second S (40 and 10), whereas a second L takes 300 heavy
+steel and 150 cells. The larger the ship, the stronger the incentive to
+concentrate cargo and the larger the loss if that freighter is destroyed.
 
 ## 5. PARQUÉS (motifs au JOURNAL 2026-07-22)
 

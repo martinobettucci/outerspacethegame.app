@@ -27,7 +27,7 @@
 
 Owner rule, 2026-12-25: new feedback goes to the bottom of this list with what was observed. It does not interrupt the item in progress. Finish the top item (code, documents, proof, commit, push), remove its line, then take the next one.
 
-1. O2.28 and O2.31, output forecast and cargo grades: reviewed, last recovery play running, then two commits.
+1. O2.31, output forecast: proven, commit to follow.
 2. O1.55, one selector on the television and the Exchange in the rail: code written, tests and played proof to do.
 3. O1.56, a course with no way out: owner feedback, reproduced, fix specified.
 4. O2.27, debris attribution: delivered and reviewed, to integrate.
@@ -225,7 +225,7 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O2-27"></a>
 - [ ] O2.27 · Attribution of dumps and harvests, dumping ban, claims that end. FLIGHT §22.
 <a id="O2-28"></a>
-- [ ] O2.28 · Cargo grades and local gear orders in every host building. GEAR_CATALOG §4.1, DESIGN_GUIDE §8.2.
+- [~] O2.28 · Cargo grades and local gear orders in every host building. GEAR_CATALOG §4.1, DESIGN_GUIDE §8.2, DAT §14.70, DESIGN_SYSTEM_APP §14.88, MANUAL_PLAN §10.68. One server reader of the fitted hold in `services/hold.ts`, vehicle freight included. Database proof `cargoGrades.test.ts`, technical proof `cargoGrades.spec.ts`, played proof in both languages `cargoGrades.play.ts`. Prices and durations stay [TUNE]. Remaining: the full browser campaign.
 <a id="O3-3"></a>
 - [x] O3.3 · Automatic entries stay private, automatic purchases proven against a real pool. EXCHANGE §§2–3, DESIGN_GUIDE §3.5, MANUAL_PLAN §10.61. One rule in `shared/privateStorage.ts` for items, vehicles and hulls. Database proof in `privateEntries.test.ts` and `hoverPool.test.ts`, technical proof in `privateEntries.spec.ts`, played proof in `commerce.play.ts`. Read again in French. Full browser campaign 121/121 on `e36e8ea`.
 <a id="O1-38"></a>
@@ -421,7 +421,7 @@ and W/R rows remain the inventory for individual mechanics.
 - [ ] O1.51 · Refusal details in both languages. O1.49, DESIGN_SYSTEM_APP §14.85, DAT §14.65. After a language change, a server refusal that names quantities shows only its general reason. Measured: "0/5 T of steel_h" disappears in French. The server must send the arguments of the refusal with its code. The raid and occupation reasons of the target panel, written in English by `services/combatIntel.ts`, need the same change.
 
 <a id="O1-52"></a>
-- [ ] O1.52 · Labels still written in English on the French bridge. O1.40, O1.48, DESIGN_SYSTEM_APP §14.83. Seen on captures at 1280 × 800 and 1440 × 900 on 2026-12-25. Warehouse: "FREE S BERTH", "FREE ITEM CELL", "BAY 1". Hull: "ENGINE", "EMPTY ENGINE SLOT", "EMPTY CONTAINER 1", "SUPPLIES ASHORE". Chart, Trade tab: "ore → carbon @ 1 · 131.1 t stock", "metamorphic hull". Market, ship selector: "First hauler" where the chart says "Premier cargo". Also "Ports and services" and "Allied garrison". Sweep every screen in French, not only these.
+- [ ] O1.52 · Labels still written in English on the French bridge. O1.40, O1.48, DESIGN_SYSTEM_APP §14.83. Seen on captures at 1280 × 800 and 1440 × 900 on 2026-12-25. Warehouse: "FREE S BERTH", "FREE ITEM CELL", "BAY 1". Hull: "ENGINE", "EMPTY ENGINE SLOT", "EMPTY CONTAINER 1", "SUPPLIES ASHORE". Chart, Trade tab: "ore → carbon @ 1 · 131.1 t stock", "metamorphic hull". Market, ship selector: "First hauler" where the chart says "Premier cargo". Also "Ports and services" and "Allied garrison". Also the hull dossier: the `note` of `shared/items.ts` for every fitting except the two cargo grades, "Freight fader", and the source label "Stores" of a carrier. Sweep every screen in French, not only these.
 
 <a id="O1-54"></a>
 - [~] O1.54 · A slow answer still reaches the screen. DAT §14.68. The colony reads the server every 4 seconds and each read cancels the one before it. When answers take longer than 4 seconds every one is dropped and the colony stays on "Loading…" for good. The same rule is used by the ore notice (5 seconds) and the exchange deck (15 seconds). Seen on 2026-12-25 on a machine with a load above 40: twice in the browser campaign the colony was still loading after 5 seconds. Rule in `hooks/readingOrder.ts`, unit tests beside it, technical proof in `slow-answers.spec.ts`, where every answer takes 6 seconds. The full browser campaign remains.

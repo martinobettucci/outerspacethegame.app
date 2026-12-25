@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
+/** @spec docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 */
 /** @spec docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
 import {commandProblem, localizedMessage, validation} from './problem.js';
 import { notices } from '../messages/catalogue.js';
@@ -808,11 +809,12 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
     const player = await requirePlayer(req);
     const { id } = req.params as { id: string };
     const parsed = z
-      .object({ itemKey: z.string().min(1).max(64) })
+      .object({ itemKey: z.string().min(1).max(64), hostId: z.string().uuid().optional() })
       .safeParse(req.body);
     if (!parsed.success) return reply.status(400).send({ error: 'invalid_body' });
     return wrap(reply, () =>
       fabricateGear(deps.pool, player.id, id, parsed.data.itemKey, {
+        hostId: parsed.data.hostId,
         timeScale: deps.config.TIME_SCALE,
       }),
     );

@@ -7,6 +7,7 @@
 /** @spec docs/BACKLOG.md#O1-42 | docs/OVERHAUL.md §O1.42 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/DESIGN_SYSTEM_APP.md §14.65 | docs/DAT.md §14.43 | docs/MANUAL_PLAN.md §10.43 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM_APP.md §8/§14.79 | docs/MANUAL_PLAN.md §5/§10.59 */
+/** @spec docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 | docs/DESIGN_SYSTEM.md §6/9 | docs/DESIGN_SYSTEM_APP.md §5.1/14.6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O6-27 | docs/BACKLOG.md §P2 “Fungible storage” and “Efficiency engine” | docs/DESIGN_GUIDE.md §3.3b/§3.4 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §5/§8/§14.3 | docs/MANUAL_PLAN.md §5/§6 */
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
 import { useLanguage as usePanelLanguage } from '../i18n/session';
@@ -658,7 +659,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                   <SpaceportPress planet={planet} lang={lang}
                     printing={!!gearInventory?.fabricating.some(ticket=>ticket.hostId===b.id&&ticket.itemKey.startsWith('plan_'))}
                     order={async key=>{
-                      await api.fabricateItem(planetId,key)
+                      await api.fabricateItem(planetId,key,b.id)
                       setNotice('gearStarted')
                       refreshGear()
                       await refresh()
@@ -753,7 +754,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                 gearInventory={gearInventory}
                 onFabricate={async (itemKey) => {
                   try {
-                    await api.fabricateItem(planetId, itemKey);
+                    await api.fabricateItem(planetId, itemKey, b.id);
                     setNotice('gearStarted');
                     refreshGear();
                     await refresh();

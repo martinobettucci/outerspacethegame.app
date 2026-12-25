@@ -1,7 +1,7 @@
 /** @spec docs/BACKLOG.md#O4-3 | docs/COMBAT.md §12 | docs/GEAR_CATALOG.md §6 */
 /** @spec docs/MASTER_PLAN.md §W9f | docs/BACKLOG.md#O2-28 | docs/BACKLOG.md#O6 | docs/GEAR_CATALOG.md §§1–5 | docs/BALANCE_LOG.md Round 11 | docs/DESIGN_GUIDE.md §§7–8 | docs/FLIGHT.md §12 */
 import { FLEET_RULES } from '../fleetVolley.js';
-import { ALL_GEAR_KEYS, GEAR, canFitGear, UNINSTALL_HOURS, type InstalledUpgrades } from '../items.js';
+import { ALL_GEAR_KEYS, GEAR, canFitGear, installedUpgradeKeys, UNINSTALL_HOURS, type InstalledUpgrades } from '../items.js';
 import { ALL_HULL_KEYS, HULLS, MAX_ANCHORED_PROBES, SURVIVAL_ALARM_FRACTION,
   containersUsed, hoverIdleFuelUPerDay, type HullDef } from '../ships.js';
 import { conversionOf, ENHANCED_RATE_MULT, ENHANCED_SUFFIX, RAM_SCOOP, isValidRunPct } from '../conversions.js';
@@ -19,7 +19,7 @@ const round = (n: number) => Number(n.toFixed(5));
 function fits(hull: HullDef, keys: string[], upgrades: InstalledUpgrades = {}) {
   const installed: string[] = [];
   for (const key of keys) {
-    if (installed.includes(key) || !canFitGear(GEAR[key]!, installed, upgrades, { ...hull.slots }).ok) return false;
+    if (installed.includes(key) || !canFitGear(GEAR[key]!, installed, upgrades, { ...hull.slots }, 'en', hull.category).ok) return false;
     installed.push(key);
   }
   return true;
@@ -27,7 +27,7 @@ function fits(hull: HullDef, keys: string[], upgrades: InstalledUpgrades = {}) {
 
 /** One fully paid leg. The drive is sampled at dispatch, as in services/ships.ts. */
 function drive(hull: HullDef, keys: string[], used = 0, upgrades: InstalledUpgrades = {}) {
-  const containers = p.effectiveContainers(hull.containers, keys);
+  const containers = p.fittedContainers(hull, keys, upgrades);
   if (!fits(hull, keys, upgrades) || used > containers) throw new RangeError('Illegal flight fit');
   return flightDrive({
     hullCategory: hull.category, hullSize: hull.size, accessories: keys, upgrades, containers, used,
@@ -172,8 +172,8 @@ export function accessoryLedger() {
   });
 }
 
-/** Marginal benefit at every legal whole free-space count. services/junk.ts uses
- * the bare hold. Candidate uses the same hold and reduces the *cooldown* only. */
+/** Bare-hull control at every whole free-space count. The candidate changes
+ * only the cooldown. The fitted comparison below uses the live hold. */
 export function hopperSweep() {
   return ALL_HULL_KEYS.flatMap(hull => {
     const h = HULLS[hull];
@@ -305,17 +305,19 @@ export function conversionPairs() {
   }));
 }
 
-/** O2.28 is a design preview. No grade price or live installation is implied.
- * Apply the grade before netting. Collector and vat are separate loadouts.
- * The current service reads raw hold space even if a hold bonus is attached. */
+/** O2.28. Collector and vat are separate fits. Keep the unextended scoop
+ * as a historical control. Only the netting column includes the net. */
 export function cargoGradePreview() {
-  return (['cargo_m', 'cargo_l'] as const).flatMap(hull => ([1, 2, 3] as const).map(factor => {
-    const h = HULLS[hull], hold = h.containers * factor;
-    const upgrades: InstalledUpgrades = factor === 1 ? {} : { cargo: factor };
+  return (['cargo_m', 'cargo_l'] as const).flatMap(hull => ([null, 1, 2] as const).map(level => {
+    const h = HULLS[hull];
+    const upgrades: InstalledUpgrades = level ? { cargo: level } : {};
+    const grade = installedUpgradeKeys(upgrades)[0] ?? null;
+    const hold = p.fittedContainers(h, [], upgrades);
+    const factor = hold / h.containers;
     if (!fits(h, ['junk_collector', 'ore_hopper', 'cargo_netting_enhanced'], upgrades))
       throw new Error('Insufficient preview slots');
     const collect = (keys: string[]) => Math.min(hold, JUNK_SCOOP_T * p.junkScoopMult(keys));
-    return { hull, factor, hold, withNet: p.effectiveContainers(hold, ['cargo_netting_enhanced']),
+    return { hull, grade, factor, hold, withNet: p.fittedContainers(h, ['cargo_netting_enhanced'], upgrades),
       rawOnly: Math.min(h.containers, JUNK_SCOOP_T), baseline: collect([]),
       standard: collect(['ore_hopper']), enhanced: collect(['ore_hopper_enhanced']),
       vat: batchHold('electrolysis_vat', hold), food: batchHold('hydroponic_run', hold),

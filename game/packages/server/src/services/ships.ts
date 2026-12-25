@@ -4,6 +4,7 @@
 /** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
 /** @spec docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
+/** @spec docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 */
 /** @spec docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
 import {assertIndependentFlight} from './fleetRoster.js';
 import { notices } from '../messages/catalogue.js';
@@ -18,6 +19,7 @@ import { suspendForCourse } from './flightCustody.js';
 import { requireWorldService, stoppedHere } from '../custody/worldAccess.js'
 /** @spec docs/BACKLOG.md#O2-23 | docs/FLIGHT.md §19.2 | docs/DESIGN_GUIDE.md §8.6 | docs/GAME_BOOK.md §14 | docs/DESIGN_SYSTEM_APP.md §14.45 | docs/MANUAL_PLAN.md §10.23 */
 /** @spec docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
+import { holdCapacity } from './hold.js';
 import { exchangeTransaction } from './exchangeBase.js';
 import {assertMovable} from '../custody/mobileGuard.js';
 /** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
@@ -65,7 +67,6 @@ import {
   effectiveTankU,
   flightDrive, settlerTripRisk,
   isCrusader,
-  effectiveContainers,
   paxMult,
   retrieveTimeMult,
   survivalCapacityMult, OXYGEN_RATION_RATIO,
@@ -79,6 +80,7 @@ import {
   buildableSizes,
   containersUsed,
   containersUsedTotal,
+  fittedContainers,
   FOOD_RESOURCES,
   FUEL_TRANSFER_RADIUS_PC,
   GAME_DAY_SECONDS,
@@ -420,10 +422,7 @@ export async function fleet(
       dockedBodyId: r.docked_body_id,
       hoverBodyId: r.hover_body_id,
       cargo: r.cargo ?? {},
-      containers: effectiveContainers(
-        hullContainers(r.hull_category, r.hull_size),
-        Array.isArray(r.accessories) ? r.accessories : [],
-      ),
+      containers: holdCapacity(r),
       settlers: r.settlers ?? 0,
       settlerManifest: {
         children: r.settlers_children ?? 0,
@@ -550,13 +549,6 @@ export async function fleet(
   });
 }
 
-/** Capacité de fret d'une coque (0 pour sonde et personnel — v1). */
-function hullContainers(category: string, size: string | null): number {
-  if (category === 'probe' || category === 'personal') return 0;
-  const hull = HULLS[`${category}_${size}` as `${HullCategory}_${HullSize}`];
-  return hull?.containers ?? 0;
-}
-
 interface FlightResult {
   arrivesAt: Date;
   fuelBurned: number;
@@ -582,7 +574,7 @@ export async function effectiveDrive(client:pg.PoolClient,ship:ShipRow,origin:Pl
   const stats=flightDrive({
     hullCategory:ship.hull_category,hullSize:ship.hull_size,upgrades:ship.upgrades??{},
     used:containersUsedTotal(ship.cargo??{},ship.item_cargo,Number(ship.vehicle_containers??0)),
-    containers:effectiveContainers(hullContainers(ship.hull_category,ship.hull_size),moveAccessories),
+    containers:fittedContainers(HULLS[`${ship.hull_category}_${ship.hull_size}` as keyof typeof HULLS],moveAccessories,ship.upgrades),
     accessories:moveAccessories,conversions:moveConvs,
   },nowMs,inStarWindow);
   if(!stats)throw new CommandError('not_found',notices.unknownAirframe);
@@ -2748,10 +2740,7 @@ export async function cargoOnClient(
   const cargo: Record<string, number> = { ...(ship.cargo ?? {}) };
 
   if (direction === 'load') {
-    const capacity = effectiveContainers(
-      hullContainers(ship.hull_category, ship.hull_size),
-      Array.isArray(ship.accessories) ? ship.accessories : [],
-    );
+    const capacity = holdCapacity(ship);
     const next = { ...cargo, [resource]: (cargo[resource] ?? 0) + tons };
     if (containersUsedTotal(next, ship.item_cargo, Number(ship.vehicle_containers ?? 0)) > capacity) {
       throw new CommandError(
@@ -2877,7 +2866,7 @@ async function moveFlyingFreight(
   else source[resource]=have-moved;
   dest[resource]=(dest[resource]??0)+moved;
   if(direction==='load'){
-    const capacity=effectiveContainers(hullContainers(ship.hull_category, ship.hull_size),ship.accessories??[]);
+    const capacity=holdCapacity(ship);
     if(containersUsedTotal(cargo,ship.item_cargo,Number(ship.vehicle_containers??0))>capacity)
       throw new CommandError('not_available',notices.notEnoughEmptyContainersSelected);
   }else if(Object.values(stock).reduce((a,b)=>a+b,0)>CRUSADER.stockCapT+1e-9){

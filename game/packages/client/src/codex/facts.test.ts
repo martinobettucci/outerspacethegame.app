@@ -1,5 +1,6 @@
 /** @verifies docs/BACKLOG.md#O2-25 | docs/FLIGHT.md §8/20 | docs/MANUAL_PLAN.md §5 */
 /** @verifies docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/MANUAL_PLAN.md §2/§5/§10.59 */
+/** @verifies docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 | docs/DESIGN_SYSTEM.md §6/9 | docs/DESIGN_SYSTEM_APP.md §5.1/14.6 | docs/MANUAL_PLAN.md §5 */
 /** @verifies docs/BACKLOG.md#O6-27 | docs/BACKLOG.md §P2 “Fungible storage” and “Efficiency engine” | docs/DESIGN_GUIDE.md §3.3b/§3.4 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §5/§8/§14.3 | docs/MANUAL_PLAN.md §5/§6 */
 /** @verifies docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
 import {RECIPES, NOX_PULL_T, NOX_PULL_HOURS,CLIMATE_WEAR_RATIO_PER_DAY} from '@atg/shared'
@@ -25,6 +26,7 @@ import { describe, expect, it } from 'vitest';
 /** @verifies docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/GAME_BOOK.md §22 | docs/MANUAL_PLAN.md §5 */
 import {
   BUILDINGS,
+  GEAR, HULLS, containerBonus, fittedContainers,
   SERVICE_DISTANCE_PC,
   HOVER_SURVIVAL_T_PER_CREW_PER_DAY,
   CREW_OXYGEN_PER_DAY,
@@ -145,6 +147,12 @@ describe('CODEX_FACTS binds live @atg/shared constants (anti-drift)', () => {
     expect(CODEX_FACTS.cargoLoadSpeedPenalty).toBe(LOAD_SPEED_PENALTY);
     expect(CODEX_FACTS.cargoLoadBurnPenalty).toBe(LOAD_BURN_PENALTY);
     expect(CODEX_FACTS.cargoUpgradeMult).toEqual(UPGRADE_EFFECTS.cargo.containersMult);
+    expect(CODEX_FACTS.cargoGrades).toEqual([GEAR.cargo_l1, GEAR.cargo_l2]);
+    for (const { size, counts } of CODEX_FACTS.cargoHolds) {
+      const hull = HULLS[`cargo_${size}`];
+      expect(counts).toEqual([hull.containers, fittedContainers(hull, [], { cargo: 1 }), fittedContainers(hull, [], { cargo: 2 })]);
+    }
+    expect(CODEX_FACTS.cargoNets).toEqual([containerBonus(['cargo_netting']), containerBonus(['cargo_netting_enhanced'])]);
   });
 
   it('ship gear (W9d)', () => {

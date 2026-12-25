@@ -2,6 +2,7 @@
 /** @spec docs/BACKLOG.md#O1-38 | docs/BACKLOG.md#O1-46 | docs/ASSET_PIPELINE.md §10.12 | docs/DESIGN_SYSTEM_APP.md §§5.1, 14.9, 14.80 | docs/MANUAL_PLAN.md §10.60 | docs/DAT.md §14.60 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
+/** @spec docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 | docs/DESIGN_SYSTEM.md §6/9 | docs/DESIGN_SYSTEM_APP.md §5.1/14.6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.4 | docs/DESIGN_SYSTEM_APP.md §14.16 | docs/MANUAL_PLAN.md §4 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.1 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.11 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
@@ -10,7 +11,8 @@ import { freightLabels } from '../i18n/freightLabels';
 import { resourceName } from '../i18n/terms';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { helmLabels } from '../i18n/helmLabels';
-import { fittingAdvice } from './fittingAdvice';
+import { colonyLabels } from '../i18n/colonyLabels';
+import { fittingAdvice, removalAdvice, replacementNotice } from './fittingAdvice';
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–8 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 import { Analog, Switch } from './Hardware';
@@ -28,6 +30,8 @@ import { createPortal } from 'react-dom';
 import {
   conversionOf,
   containersUsedTotal,
+  fittedContainers,
+  UPGRADE_EFFECTS,
   totalFuelUnits,
   GEAR,
   HULLS,
@@ -151,6 +155,7 @@ export function ShipCommandDeck({
   const sealed = freight.value?.carriers[0]?.sealedContainers ?? 0;
   const freightKey = selection?.kind === 'vehicle' && selection.portId === portId ? selection.key : null;
   const vehicle = freight.vehicles.find(v => vehicleKey(v) === freightKey);
+  const workbench = useRef<HTMLDivElement>(null);
   const cargoRack = useRef<HTMLElement>(null);
   const opener = useRef<HTMLElement | null>(null);
   const dossier = useRef<HTMLElement>(null);
@@ -191,12 +196,17 @@ export function ShipCommandDeck({
   const fitting =
     selection?.kind === 'available' && selectedDefinition && mayFit ? selectedDefinition : null;
   const blocked = fittingAdvice(ship, fitting, lang);
-  const trial =
-    preview && fitting && !blocked && hull && availableItems.some((item) => item.itemKey === fitting.key)
+  const removal = selection?.kind === 'installed' && selectedDefinition && mayFit
+    ? removalAdvice(ship, selectedDefinition, lang) : null;
+  const candidate =
+    fitting && !blocked && hull && availableItems.some((item) => item.itemKey === fitting.key)
       ? fitting.kind === 'accessory'
         ? { ...ship, accessories: [...ship.accessories, fitting.key] }
         : { ...ship, upgrades: { ...ship.upgrades, [fitting.slot]: fitting.level ?? 1 } }
       : null;
+  const replacement = candidate ? replacementNotice(ship, fitting, lang) : null;
+  const trial = preview ? candidate : null;
+  const projected = candidate ? fittedContainers(hull, candidate.accessories, candidate.upgrades) : null;
   const select = (next: Selection) => {
     if (
       document.activeElement instanceof HTMLElement &&
@@ -242,7 +252,7 @@ export function ShipCommandDeck({
         </header>
 
         <div className="cmd-ship-layout">
-          <div className="cmd-ship-workbench">
+          <div ref={workbench} className="cmd-ship-workbench">
             <section className="cmd-hull-bay" aria-label={legends.installedShipEquipment}>
               <div className="cmd-hull-bay__visual">
                 <VesselStage ship={trial ?? ship} leader={formationLeader} compact />
@@ -274,7 +284,7 @@ export function ShipCommandDeck({
                   return (
                     <article className="cmd-slot-bank" key={family}>
                       <header>
-                        <span>{family}</span>
+                        <span>{term(lang, family)}</span>
                         <strong>
                           {fitted.length}/{capacity}
                         </strong>
@@ -307,7 +317,7 @@ export function ShipCommandDeck({
                           );
                         })}
                         {Array.from({ length: Math.max(0, capacity - fitted.length) }, (_, index) => (
-                          <EmptyGridCell key={index} label={`Empty ${family} slot`} />
+                          <EmptyGridCell key={index} label={legends.emptySlot(term(lang, family))} />
                         ))}
                       </div>
                     </article>
@@ -389,10 +399,10 @@ export function ShipCommandDeck({
                 {Array.from({ length: Math.max(0, ship.containers - usedContainers) }, (_, index) => (
                   <EmptyGridCell
                     key={`empty:${index}`}
-                    label={`Empty container ${usedContainers + index + 1}`}
+                    label={legends.emptyContainer(usedContainers + index + 1)}
                   />
                 ))}
-                {ship.containers === 0 && <EmptyGridCell label="No cargo capacity" />}
+                {ship.containers === 0 && <EmptyGridCell label={legends.noHold} />}
               </div>
             </section>
 
@@ -444,7 +454,12 @@ export function ShipCommandDeck({
             )}
           </div>
 
-          <aside ref={dossier} className="cmd-dossier cmd-ship-dossier" aria-live="polite">
+          <aside
+            ref={dossier}
+            className="cmd-dossier cmd-ship-dossier"
+            aria-live="polite"
+            data-hold-fit={(projected !== null && projected !== ship.containers) || undefined}
+          >
             <span className="ls-panel-kicker">{legends.objectDossier}</span>
             <FreightNotice freight={freight} />
             {selection ? (
@@ -494,18 +509,20 @@ export function ShipCommandDeck({
                         <dl>
                           <div>
                             <dt>{legends.location}</dt>
-                            <dd>{displayKey(selection.kind)}</dd>
+                            <dd>{term(lang, selection.kind)}</dd>
                           </div>
                           <div>
                             <dt>{legends.slotFamily}</dt>
-                            <dd>{selectedDefinition.slot}</dd>
+                            <dd>{term(lang, selectedDefinition.slot)}</dd>
                           </div>
                           <div>
                             <dt>{legends.class}</dt>
-                            <dd>{selectedDefinition.kind}</dd>
+                            <dd>{term(lang, selectedDefinition.kind)}</dd>
                           </div>
                         </dl>
-                        <p>{selectedDefinition.note}</p>
+                        <p>{selectedDefinition.kind === 'upgrade' && selectedDefinition.slot === 'cargo'
+                          ? colonyLabels[lang].holdExtension(UPGRADE_EFFECTS.cargo.containersMult[selectedDefinition.level! - 1]!)
+                          : selectedDefinition.note}</p>
                       </>
                     ) : (
                       <p>{legends.portableFabricatedItem}</p>
@@ -668,12 +685,20 @@ export function ShipCommandDeck({
                           {mayFit && <ResourceCost cost={selectedDefinition.installCost} size={21} />}
                         </div>
                         {blocked && <p className="cmd-gear-unavailable">{blocked}</p>}
+                        {projected !== null && projected !== ship.containers && (
+                          <p>{legends.afterFitting} · {ship.containers} → {projected} {legends.containers}</p>
+                        )}
+                        {replacement && <p className="cmd-gear-unavailable">{replacement}</p>}
                         {fitting && !blocked && (
                           <button
                             className="ls-button ls-button--block"
                             type="button"
                             aria-pressed={!!trial}
-                            onClick={() => setPreview(!trial)}
+                            onClick={() => {
+                              // The reserve can sit many cargo rows below the ship.
+                              if (!trial && workbench.current) workbench.current.scrollTop = 0;
+                              setPreview(!trial);
+                            }}
                           >
                             {trial ? legends.showFittedHull : legends.previewOnHull}
                           </button>
@@ -684,7 +709,7 @@ export function ShipCommandDeck({
                           className="ls-button ls-button--accent ls-button--block"
                           onClick={() => (mayFit ? onInstall(selection.key) : onLoadItem(selection.key))}
                         >
-                          {mayFit ? `${legends.installIn} ${selectedDefinition.slot} ${legends.bay}` : legends.loadIntoCargoBox}
+                          {mayFit ? `${legends.installIn} ${term(lang, selectedDefinition.slot)} ${legends.bay}` : legends.loadIntoCargoBox}
                         </button>
                         {guest && (
                           <button
@@ -708,9 +733,17 @@ export function ShipCommandDeck({
                       </button>
                     )}
 
-                    {selection.kind === 'installed' && mayFit && (
+                    {removal && removal.containers !== ship.containers && (
+                      <p>{legends.afterRemoval} · {ship.containers} → {removal.containers} {legends.containers}</p>
+                    )}
+                    {removal?.reason && <p className="cmd-gear-unavailable">{removal.reason}</p>}
+                    {removal && confirmRemove && !removal.reason && (
+                      <p>{legends.recycledIfFull}</p>
+                    )}
+                    {removal && (
                       <button
                         type="button"
+                        disabled={!!removal.reason}
                         className="ls-button ls-button--danger ls-button--block"
                         data-confirm={confirmRemove ? 'true' : 'false'}
                         onClick={() => {

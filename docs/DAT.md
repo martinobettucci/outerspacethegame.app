@@ -1473,3 +1473,19 @@ One class holds this rule, `client/src/hooks/readingOrder.ts`. It is used by the
 `ATG_LAN=1` makes Vite listen on every interface. The phone opens the page by the machine's address and Vite forwards `/api` to the local API, so the session cookie stays on one origin. Without the variable nothing changes. The option exists only in the development server.
 
 A page served over HTTP from a network address is not a secure context. The browser then hides `crypto.randomUUID`. `client/src/hooks/requestId.ts` builds the same kind of identifier from `getRandomValues`. The simulated charter register still accepts only an origin on this machine and refuses orders from a phone.
+
+## 14.70 — Fitted hold and announced output
+
+`services/hold.ts` is the only server reader of a hull's capacity. It
+passes hull class, accessories and upgrades to `fittedContainers` in
+`shared/passives.ts`, which multiplies the base hold by the best cargo
+grade before adding netting. Transfers, vehicle freight, Exchange
+manifests, flight mass, junk and conversions use it. Do not read
+`HULLS[...].containers` for a fitted ship.
+
+A fabrication order carries `hostId`. The server checks, under the body
+lock, that the building belongs to that body, is active, hosts the item
+and has its level. An unknown host and a foreign one give the same
+`not_available`. Without `hostId` the server takes the highest-level
+valid host. Removal is checked when ordered and again when it completes,
+counting goods, loose items and vehicles.

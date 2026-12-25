@@ -115,6 +115,8 @@ export const codexFr = {
       'Le sommet de la courbe indique l’effectif le plus efficace. À sa droite, le surnombre freine la production.',
   },
   buildings: {
+    localOrders:
+      'Sélectionnez un bâtiment actif et cherchez Fabrication d’équipement. Chaque fiche indique ce que ce site peut produire, les matériaux locaux et la durée de base. Un ordre indisponible précise la condition manquante. Choisissez Fabriquer puis suivez la commande sous En fabrication ici. Objets en stock réunit les pièces terminées par tous les sites de ce monde.',
     inspection: 'Sélectionnez un bâtiment et choisissez Inspecter le site sur son portrait. Ensemble montre le bâtiment et son annexe. Machines rapproche la caméra des équipements. Glissez sur l’écran ou utilisez les flèches pour pivoter et incliner la vue. La molette ou les touches + et − règlent le zoom. La touche Début recentre la caméra. Arrêt sur image fige la vue pendant que la colonie continue de travailler. Échap vous ramène à vos réglages sans les appliquer. Le vent et les vagues continuent quand les machines sont à l’arrêt. Consultez le voyant et la fiche de production pour connaître l’état de l’installation. En cas de panne, le portrait reste visible. Choisissez Reconnecter pour relancer la caméra. Dans la salle de démonstration du développement, seule la maquette change d’activité. La caméra déplace aussi le point d’écoute. Machines rapproche les équipements. Tournez la vue pour les suivre en stéréo. L’arrêt sur image conserve le son. Réglez les ambiances dans le mélangeur audio.',
     traffic:
       'Suivez les feux et les navettes du spatioport pour observer le travail. Sur une côte tempérée, le trafic de lancement emprunte un chenal dégagé. Les petits engins animent le paysage. Consultez la parcelle pour lire les effectifs et le rendement. Les secours peuvent apporter de la mousse avant tout ordre de réparation. Un cordon marque le site refroidi. Vérifiez le devis pour connaître les travaux payés. La mise sous scellés arrête l’activité, mais un incendie en cours peut encore se consumer.',
@@ -262,7 +264,11 @@ export const codexFr = {
     items:
       'Les objets voyagent dans la même soute. Un équipement ordinaire ou amélioré occupe un conteneur entier, comme une tonne de minerai. Vous pouvez mélanger des conteneurs de matériaux et des cases transportant un objet chacune jusqu’à la capacité totale.',
     capacity:
-      'La coque fixe la capacité initiale. Un cargo transporte beaucoup plus qu’un vaisseau de guerre ou un éclaireur. Seule la coque de fret accepte une amélioration qui multiplie ses conteneurs. Certains accessoires ajoutent une ou deux cases. Une soute pleine refuse le chargement suivant.',
+      'Seules les coques cargo reçoivent une extension de soute. Au chantier naval, ouvrez Fabrication d’équipement et commandez l’un des deux niveaux. Quand le vaisseau est remisé, choisissez Examiner la coque, sélectionnez l’extension dans la réserve et affichez l’aperçu des nouveaux casiers. Les conteneurs supplémentaires servent dès la fin de l’installation.',
+    netting:
+      'Le niveau multiplie la soute d’origine. Ajoutez ensuite le meilleur bonus de filet installé. L’extension et le filet occupent chacun un emplacement de soute. Un petit cargo n’en possède qu’un et doit choisir. Avant un retrait, déchargez assez pour tenir dans la soute réduite. Comptez chaque ressource séparément, puis ajoutez les objets et les véhicules.',
+    holdCounts: (size: string) => `Cargo ${size} · origine → premier niveau → niveau supérieur`,
+    netBonus: 'Filet · ordinaire / amélioré',
     weight:
       'À distance égale, une coque chargée ralentit et consomme davantage. Le blindage ajoute du poids même à vide. Le récapitulatif du trajet distingue le remplissage de la soute et la surcharge de blindage. Un vaisseau renforcé et chargé peut dépasser le poids normal d’une soute pleine. Gardez une marge pour le retour.',
     exactIntro: 'Capacité et chargement',
@@ -277,9 +283,16 @@ export const codexFr = {
     title: 'Équipement des vaisseaux',
     preview:
       'La baie de service montre la coque réelle, ses équipements et sa cargaison. Pendant le remisage, sélectionnez un équipement disponible puis l’aperçu sur la coque. Faites pivoter le modèle pour examiner la fixation. Peinture écaillée et tuyères noircies relèvent de l’usure ordinaire. Consultez l’intégrité de coque pour juger les dégâts. Revenez à la coque équipée pour quitter l’aperçu. Seule l’installation dépense les matériaux et réserve une baie.',
-    lead: 'Fabriquez vos accessoires à la surface, entreposez-les sous forme d’objets et fixez-les sur une coque remisée. Chaque pièce occupe un emplacement de sa famille. Les améliorations utilisent les mêmes emplacements. Il faut donc parfois choisir entre un accessoire et une amélioration.',
+    lead: 'Les accessoires et les améliorations partagent les emplacements de leur famille. Ouvrez la coque pour voir les places occupées et la réserve. Un montage exige une coque compatible et une place libre, sauf s’il remplace un niveau inférieur.',
     fabrication:
-      'Le bâtiment hôte en activité fabrique l’accessoire à partir des ressources de son monde. Vérifiez les places privées libres avant de commander. Les travaux en cours réservent leur place. Si la salle devient publique, l’objet terminé attend une place privée. Déplacez un objet ou rendez un entrepôt privé pour le libérer. Il continue d’attendre même si vous démolissez son atelier. Le niveau de la pièce est fixé à la fabrication. Une pièce améliorée exige un bâtiment de haut niveau pour être produite. Elle se transporte ensuite comme un objet ordinaire. L’installation ne demande aucune technologie. Un objet acheté, récupéré ou importé convient à toute coque ayant une place libre dans la bonne famille.',
+      'Ouvrez le bâtiment actif qui produit la pièce. Dans Fabrication d’équipement, choisissez Fabriquer pour dépenser les matériaux locaux. Le bâtiment choisi doit atteindre le niveau indiqué, même si un autre site est plus avancé. Les accessoires n’exigent aucune recherche séparée. Vérifiez les places privées libres avant de commander. Les travaux en cours réservent leur place. Si la salle devient publique, l’objet terminé attend une place privée. Déplacez un objet ou rendez un entrepôt privé pour le libérer. Il continue d’attendre même si vous démolissez son atelier. Une pièce terminée convient à toute coque compatible ayant une place libre, qu’elle soit fabriquée, achetée ou récupérée.',
+    extensions:
+      'Un chantier naval fabrique directement chaque niveau de soute. Le montage du niveau supérieur consomme le niveau inférieur en place. Ils ne se cumulent jamais. Pour garder l’ancienne pièce, retirez-la d’abord. L’aperçu sur la coque montre le changement sans rien dépenser.',
+    extensionBill: (level: number) => `Extension de soute N${level} · fabrication`,
+    extensionFitting: (level: number) => `Extension de soute N${level} · installation`,
+    extensionCost: (steel: number, cells: number, hours: number) =>
+      `${steel} T d’acier léger + ${cells} T de piles à combustible, ${hours} h`,
+    extensionFittingCost: (steel: number, hours: number) => `${steel} T d’acier léger, ${hours} h`,
     management:
       'La sélection rapide conserve les jauges de carburant et de coque ainsi que leurs variations. Ouvrez la coque pour intervenir. Faites-la pivoter dans son berceau de maintenance pour inspecter les fixations. Les systèmes occupent les emplacements de leur famille, la cargaison remplit les cases et les instruments restent sur le côté. Sélectionnez un objet pour ouvrir son dossier. Celui-ci présente les actions possibles au moment de la sélection, comme installer, retirer, activer ou décharger.',
     classes:
@@ -287,11 +300,11 @@ export const codexFr = {
     warnBatch:
       'Un traitement par lot immobilise la coque jusqu’à son terme. L’annulation ne rend aucun ingrédient. Vérifiez le coût avant de lancer le traitement.',
     freight:
-      'Vous pouvez aussi transporter un équipement en soute. Un vaisseau à quai prélève un objet du stock local, le transporte dans un conteneur entier puis le dépose dans un autre stock. Si la réserve privée est pleine, la pièce reste à bord.',
+      'Les pinces d’amarrage et le treuil de halage du port spatial se montent sur une coque. Un colonisateur ou un plan imprimé voyage comme fret. Un vaisseau à quai peut aussi embarquer toute autre pièce en stock et la déposer dans une autre réserve. Chaque objet occupe un conteneur entier. Déchargez-le dans la réserve locale avant de le monter. Si la réserve privée est pleine, la pièce reste à bord.',
     removal:
-      'Le retrait d’un accessoire prend du temps. Une place privée libre du chantier ou une place du transporteur est réservée à son retour. Si le propriétaire du vaisseau ou du site change, la pièce reste montée. Si le dépôt est plein à la fin du retrait, le chantier démonte la pièce pour en récupérer les matériaux. Vous pouvez aussi démonter vous-même une pièce entreposée. Un colonisateur se transporte uniquement comme fret destiné à une nouvelle colonie.',
+      'Sélectionnez l’accessoire ou l’extension installée, choisissez Retirer de la coque et vérifiez la capacité restante avant de confirmer. Le retrait prend du temps et réserve une place privée du chantier ou une place du transporteur. Le vaisseau doit encore loger toute sa cargaison à la fin des travaux, sinon la pièce reste montée. Elle reste aussi montée si le vaisseau ou le site change de propriétaire. Si le dépôt est plein à la fin du retrait, le chantier démonte la pièce pour en récupérer les matériaux. Vous pouvez aussi démonter vous-même une pièce entreposée.',
     exactIntro: 'Règles communes aux équipements',
-    exactUninstall: 'Durée de retrait d’un accessoire sur une coque remisée',
+    exactUninstall: 'Durée de retrait d’un accessoire ou d’une extension de soute',
     exactRefund: 'Part du coût de fabrication remboursée au démontage',
     exactEnhanced: 'Niveau du bâtiment hôte nécessaire à la fabrication d’une pièce améliorée',
     exactEnhancedRate: 'Gain de vitesse des équipements continus améliorés',

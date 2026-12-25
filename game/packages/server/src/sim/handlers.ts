@@ -6,6 +6,7 @@ import {thinShifts} from './shifts.js';
 /** @spec docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
 /** @spec docs/BACKLOG.md#O2-33 | docs/FLIGHT.md §25 | docs/COMBAT.md §§14–15 | docs/SCHEMA.md §092 | docs/DAT.md §14.38 | docs/DESIGN_SYSTEM_APP.md §14.62 | docs/MANUAL_PLAN.md §10.39 */
 /** @spec docs/BACKLOG.md#O3-2e | docs/BOURSE.md §§1–13 | docs/SCHEMA.md §088 | docs/DAT.md §14.32 | docs/DESIGN_SYSTEM_APP.md §14.53 | docs/MANUAL_PLAN.md §10.31 */
+/** @spec docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 */
 /** @spec docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
 import { burnNovaFreight } from '../bourse/places.js';
 import {
@@ -102,6 +103,7 @@ import {
   weightedHeads,
   survivalDrainMult,
   GEAR,
+  afterGearRemoval, containersUsedTotal,
   hasFullMedicineSupply,
   HULLS,
   illnessDeathsPerDay,
@@ -362,14 +364,18 @@ export const itemInstalled: EventHandler = async (client, event) => {
     );
   } else {
     const upgrades = { ...(ship.upgrades ?? {}) } as Record<string, number>;
-    const removed=upgrades[def.slot]
-    if(removed!==undefined && removed>=2)await article(client,event.dueAt.getTime(),'replacement:'+event.id,'dismantled',def.slot+'_l'+removed,1,'replacement')
+    const previous = `${def.slot}_l${upgrades[def.slot]}`;
+    const ids = { ...ship.accessory_ids };
+    if (GEAR[previous]?.kind === 'upgrade') {
+      await article(client, event.dueAt.getTime(), 'replacement:' + event.id, 'dismantled', previous, 1, 'replacement');
+      delete ids[previous];
+    }
     upgrades[def.slot] = def.level ?? 2;
     await client.query(
-      `UPDATE ships SET upgrades = $2,
+      `UPDATE ships SET upgrades = $2, accessory_ids = $3,
           installing_item = NULL, install_started_at = NULL
        WHERE id = $1`,
-      [shipId, JSON.stringify(upgrades)],
+      [shipId, JSON.stringify(upgrades), ids],
     );
   }
 };
@@ -722,21 +728,21 @@ export const itemUninstalled: EventHandler = async (client, event) => {
         [carrier],
       )).rows[0] : null;
   const payload = event.payload;
+  const hull = HULLS[`${ship.hull_category}_${ship.hull_size}` as keyof typeof HULLS];
+  const remaining = afterGearRemoval(def, hull, ship.accessories ?? [], ship.upgrades ?? {});
+  const occupied = containersUsedTotal(ship.cargo ?? {}, ship.item_cargo, Number(ship.vehicle_containers ?? 0));
   // Old events have no owner and carrier fields. Even then, the ship
   // and its current host must have the same valid owner.
   if (!ship.owner_id || host?.owner_id !== ship.owner_id || (carrier && !host.crusader_infra) ||
       (payload.playerId && payload.playerId !== ship.owner_id) ||
       (payload.bodyId && payload.bodyId !== world) ||
       (payload.carrierId && payload.carrierId !== carrier) ||
-      !ship.accessories?.includes(itemKey)) {
+      !remaining || occupied > remaining.containers || Number(ship.settlers ?? 0) > remaining.pax) {
     await client.query(
       'UPDATE ships SET installing_item=NULL,install_started_at=NULL WHERE id=$1', [shipId],
     );
     return;
   }
-  const accessories: string[] = (Array.isArray(ship.accessories)
-    ? ship.accessories
-    : []).filter((a: string) => a !== itemKey);
   const rigFlags: Record<string, string> = {
     harvest_rig: 'harvest_rig',
     junk_collector: 'junk_collector',
@@ -747,12 +753,12 @@ export const itemUninstalled: EventHandler = async (client, event) => {
   // @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §4.1. Preserve this copy across refit.
   const itemId = ship.accessory_ids?.[itemKey] ?? null;
   await client.query(
-    `UPDATE ships SET accessories = $2, accessory_ids = accessory_ids - $3::text,
+    `UPDATE ships SET accessories = $2, accessory_ids = accessory_ids - $3::text, upgrades = $4,
         installing_item = NULL, install_started_at = NULL
         ${clearFlag ? `, ${clearFlag} = false` : ''}
         ${clearShields ? ', shield_hot = false, shield_cold = false, shield_radio = false, morphing_shield = NULL, morph_started_at = NULL' : ''}
      WHERE id = $1`,
-    [shipId, JSON.stringify(accessories), itemKey],
+    [shipId, JSON.stringify(remaining.accessories), itemKey, remaining.upgrades],
   );
   // W9a. Recheck remaining room at the same instant at which the part
   // leaves the hull. Another pending order still owns its reserved slot.

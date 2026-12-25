@@ -180,13 +180,15 @@ The 43 base families and 38 enhanced versions amount to 81 installed choices. Th
 
 ### What changes the result
 
-**Waste at the intake.** `services/junk.ts` takes the minimum of available junk, the scoop rating and raw free containers. The nominal 30 T collector already exceeds the largest raw hold of 24. Across seven eligible hulls and all whole free-space counts including zero, **51/51** give the same physical result with no hopper, a 45 T hopper or a 60 T enhanced hopper. The extra part costs 35 or 60 T light steel installed, with 36 or 60 h of work. Leaving its slot empty strictly dominates it for this task. Even counting the current enhanced netting would raise 24 only to 26.
+**O2.28 update.** The baseline above predates hold extensions. Collection and conversion now use the same fitted capacity as transport. The comparison below keeps the original unextended scoop for reference. Grades L1 and L2 take one cargo slot and multiply the bare hold by two and three respectively. See [GEAR_CATALOG §4.1](../../../../../docs/GEAR_CATALOG.md) for installed prices and flight costs against additional hulls.
+
+**Waste at the intake on a bare hull.** The baseline takes the minimum of available junk, the scoop rating and raw free containers. The nominal 30 T collector already exceeds the largest raw hold of 24. Across seven eligible hulls and all whole free-space counts including zero, **51/51** give the same physical result with no hopper, a 45 T hopper or a 60 T enhanced hopper. The extra part costs 35 or 60 T light steel installed, with 36 or 60 h of work. Leaving its slot empty strictly dominates it for this task. Even counting the current enhanced netting would raise 24 only to 26.
 
 In an idealized [0,48 h) loop with fresh junk, instant unloading and a free 24-space hold, changing cooldown alone from 24 h to 16 h or 12 h yields 48, 72 or 96 T. This is a throughput ceiling. The preferred trial uses larger holds first. The route and unloading costs have not been priced.
 
 **Waste at conversion.** `services/conversions.ts` removes the inputs and credits outputs in definition order, capped by remaining whole spaces. A 20 T water batch yields 22 oxygen and 22 hydrogen on paper. At capacity 24 it stores 22 and 2, losing 20 T. With the enhanced net it stores 22 and 4, losing 18 T. Completing a batch does not guarantee its advertised output. Smaller batches also require testing the reversible electrolyzer before any change, since 22 + 22 could be converted back to 22 water.
 
-**O2.28 preview.** The following comparison applies ×2 and ×3 before netting. It assumes the grade occupies a cargo slot. Neither grade cost nor adoption is known. Each process has its own loadout. Collection and batch results use the hold **without** extra netting. “Raw scoop” shows the current service if it continues to ignore upgrades. A “no load” cell means the input invoice cannot fit.
+**O2.28 fitted holds.** Each process has its own loadout. Collection and batch results use the hold **without** extra netting. “Raw scoop” shows the historical control. A “no load” cell means the input invoice cannot fit.
 
 | Hull | Factor | Space | With net II | Raw scoop | Plain / I / II | Vat kept | Food kept | Medicines kept |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |

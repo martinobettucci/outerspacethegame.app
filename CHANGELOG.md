@@ -2,6 +2,10 @@
 
 ## [Non publié]
 
+- **Soutes agrandies** — Le chantier naval fabrique deux extensions réservées aux coques cargo. La première double la soute d’origine, la seconde la triple, avant l’effet du filet. L’aperçu donne le nombre de conteneurs avant et après la pose. Le retrait est refusé tant que la cargaison ou un véhicule embarqué a besoin de la place.
+
+- **Ateliers** — Chaque bâtiment propose les pièces qu’il fabrique et indique le niveau requis. La commande part du bâtiment sélectionné.
+
 - **Développement** — `ATG_LAN=1 ./runDev` ouvre le jeu aux appareils du même réseau et affiche l’adresse à saisir sur un téléphone.
 
 - **Colonie, minerai et comptoir d’échange** — Une réponse lente du serveur s’affiche désormais dès qu’elle arrive. Auparavant, au-delà de quatre secondes par réponse, la colonie restait sur « Loading… ».

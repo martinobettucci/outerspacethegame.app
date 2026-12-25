@@ -1,5 +1,7 @@
+/** @spec docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §12 | docs/DESIGN_GUIDE.md §8.1–8.4 | docs/OVERHAUL.md §O6.5 | docs/DAT.md §14 */
-import { UPGRADE_EFFECTS } from './ships.js';
+import type { GearDef } from './items.js';
+import { UPGRADE_EFFECTS, type HullDef } from './ships.js';
 /** @spec All declarations and algorithms in this file implement: docs/GEAR_CATALOG.md §1; JOURNAL 2026-07-22 (« go pour tout »). */
 /**
  * W9d — effets des accessoires PASSIFS (chiffres [TUNE] jusqu'au tour
@@ -147,4 +149,36 @@ export function loadFracPenalty(
 /** W9d cargo_netting : conteneurs EFFECTIFS d'une coque. */
 export function effectiveContainers(baseContainers: number, accessories: readonly string[]): number {
   return baseContainers + containerBonus(accessories);
+}
+
+/** Apply the extension to the bare cargo hull, then add the best net once. */
+export function fittedContainers(
+  hull: Pick<HullDef, 'category' | 'containers'> | null | undefined,
+  accessories: readonly string[],
+  upgrades: Record<string, number> | null | undefined,
+): number {
+  if (!hull) return 0;
+  const level = hull.category === 'cargo' ? upgrades?.cargo : undefined;
+  const multiplier = level === 1 || level === 2 ? UPGRADE_EFFECTS.cargo.containersMult[level - 1]! : 1;
+  return effectiveContainers(hull.containers * multiplier, accessories);
+}
+
+/** Project a detachment without mutating either the live hull or its preview. */
+export function afterGearRemoval(
+  def: GearDef,
+  hull: HullDef | undefined,
+  accessories: readonly string[],
+  upgrades: Record<string, number>,
+) {
+  if (!hull || def.freightOnly) return null;
+  const next = { ...upgrades };
+  if (def.kind === 'upgrade') {
+    if (def.slot !== 'cargo' || hull.category !== 'cargo' || next.cargo !== def.level) return null;
+    delete next.cargo;
+  } else if (!accessories.includes(def.key)) return null;
+  const remaining = accessories.filter((key) => key !== def.key);
+  return {
+    accessories: remaining, upgrades: next, containers: fittedContainers(hull, remaining, next),
+    pax: Math.floor((hull.pax ?? 0) * paxMult(remaining)),
+  };
 }

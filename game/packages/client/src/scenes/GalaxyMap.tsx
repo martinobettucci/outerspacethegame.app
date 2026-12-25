@@ -6,6 +6,7 @@
 /** @spec docs/BACKLOG.md#O2-35 | docs/FLIGHT.md §27 | docs/FLEET_INSTRUCTIONS.md §11 | docs/DAT.md §14.49 | docs/DESIGN_SYSTEM_APP.md §14.70 | docs/MANUAL_PLAN.md §10.49 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM_APP.md §8/§14.79 | docs/MANUAL_PLAN.md §5/§10.59 */
+/** @spec docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 | docs/DESIGN_SYSTEM.md §6/9 | docs/DESIGN_SYSTEM_APP.md §5.1/14.6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-35 | docs/EXCHANGE.md §2/10.1 | docs/GAME_BOOK.md §9/13 | docs/DESIGN_SYSTEM_APP.md §14.49 | docs/MANUAL_PLAN.md §10.27 */
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { bridgeLabels } from '../i18n/bridgeLabels';
@@ -114,6 +115,7 @@ import type { SelectableKey } from '@atg/shared';
 import { FleetOperations } from '../components/FleetOperations.tsx';
 import { OperationTimer } from '../components/OperationTimer.tsx';
 import { GatePassage } from '../diplomacy/GatePassage.tsx';
+import { fittingAdvice, replacementNotice } from '../components/fittingAdvice';
 import { ShipCommandDeck } from '../components/ShipCommandDeck.tsx';
 import { signalChart } from './three/signalChart';
 import type {Plot} from './three/signalBerths';
@@ -126,7 +128,8 @@ import '../styles/scenes.css';
 
 const FlightDesk=lazyPanel(()=>import('../programmes/FlightDesk').then(m=>({default:m.FlightDesk})));
 export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
-  const legends = bridgeLabels[usePanelLanguage(lang)];
+  const panelLang = usePanelLanguage(lang);
+  const legends = bridgeLabels[panelLang];
   const t = textFor(lang);
   const localResource=(id:string)=>resourceName(lang,id);
   const localTerm=(id:string)=>surveyName(lang,id);
@@ -225,6 +228,9 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
   >([]);
   const [installSel, setInstallSel] = useState('');
   const fittings=installGearList.filter(({itemKey})=>GEAR[itemKey]&&!GEAR[itemKey].freightOnly)
+  const selectedFitting = fittings.some((item) => item.itemKey === installSel) ? GEAR[installSel] : null;
+  const fitWarning = selectedShip && selectedFitting ? fittingAdvice(selectedShip, selectedFitting, panelLang) : null;
+  const replacement = selectedShip && !fitWarning ? replacementNotice(selectedShip, selectedFitting, panelLang) : null;
   const guestHost=selectedShip?.followShipId&&selectedShip.status==='docked'?ships.find(s=>s.id===selectedShip.followShipId&&s.crusader):undefined;
   const carrier=guestHost??(selectedShip?.crusader?selectedShip:undefined);
   const servicing=carrier&&['idle','hovering'].includes(carrier.status)?carrier:undefined;
@@ -1704,9 +1710,10 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                         ))}
                       </select>
                     </label>
+                    {(fitWarning || replacement) && <p className="cmd-gear-unavailable">{fitWarning || replacement}</p>}
                     <button
                       type="button"
-                      disabled={!fittings.some(i=>i.itemKey===installSel)}
+                      disabled={!!fitWarning || !selectedFitting}
                       onClick={() =>
                         api
                           .installItem(selectedShip.id, installSel)

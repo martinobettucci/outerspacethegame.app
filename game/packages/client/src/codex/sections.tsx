@@ -3,6 +3,7 @@
 /** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
+/** @spec docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 | docs/DESIGN_SYSTEM.md §6/9 | docs/DESIGN_SYSTEM_APP.md §5.1/14.6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O3-2 | O3.2d | docs/BOURSE.md §§1–6, 9 | docs/BROADCAST.md §7 | docs/DESIGN_SYSTEM_APP.md §§8, 14.21 | docs/MANUAL_PLAN.md §§2, 5 */
 /** @spec docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/MANUAL_PLAN.md §2/§5/§10.59 */
 /** @spec docs/BACKLOG.md#O6-27 | docs/BACKLOG.md §P2 “Fungible storage” and “Efficiency engine” | docs/DESIGN_GUIDE.md §3.3b/§3.4 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §5/§8/§14.3 | docs/MANUAL_PLAN.md §5/§6 */
@@ -303,6 +304,7 @@ function BuildingsBody({ planetId }: CodexBodyContext) {
   return (
     <>
       <p>{c.buildings.placement}</p>
+      <p>{c.buildings.localOrders}</p>
       <p>{c.buildings.press(PLAN_PRINT_HOURS)}</p>
       <p>{c.buildings.reader}</p>
       <p>{c.buildings.optics}</p>
@@ -489,6 +491,7 @@ function CargoBody({lang='en'}: CodexBodyContext) {
       <p>{c.cargo.items}</p>
       <VehicleFreight />
       <p>{c.cargo.capacity}</p>
+      <p>{c.cargo.netting}</p>
       <p className="ls-codex-warn">{c.cargo.weight}</p>
       <ExactRule>
         <p>{c.cargo.exactIntro}</p>
@@ -497,6 +500,10 @@ function CargoBody({lang='en'}: CodexBodyContext) {
           <Fact label={c.cargo.exactContainer} value={extra.oneContainer} />
           <Fact label={c.cargo.exactCeil} value={extra.upContainer} />
           <Fact label={c.cargo.exactUpgrade} value={f.cargoUpgradeMult.map((m) => `×${m}`).join(' / ')} />
+          {f.cargoHolds.map(({ size, counts }) => (
+            <Fact key={size} label={c.cargo.holdCounts(size.toUpperCase())} value={counts.join(' → ')} />
+          ))}
+          <Fact label={c.cargo.netBonus} value={f.cargoNets.map((n) => `+${n}`).join(' / ')} />
           <Fact label={c.cargo.exactSpeed} value={`−${pct(f.cargoLoadSpeedPenalty)}`} />
           <Fact label={c.cargo.exactBurn} value={`+${pct(f.cargoLoadBurnPenalty)}`} />
         </ul>
@@ -513,6 +520,7 @@ function GearBody() {
       <p>{c.gear.lead}</p>
       <p>{c.gear.preview}</p>
       <p>{c.gear.fabrication}</p>
+      <p>{c.gear.extensions}</p>
       <p>{c.gear.management}</p>
       <p>{c.gear.classes}</p>
       <p className="ls-codex-warn">{c.gear.warnBatch}</p>
@@ -521,6 +529,12 @@ function GearBody() {
       <ExactRule>
         <p>{c.gear.exactIntro}</p>
         <ul className="ls-codex-facts">
+          {f.cargoGrades.flatMap((part) => [
+            <Fact key={part.key} label={c.gear.extensionBill(part.level!)}
+              value={c.gear.extensionCost(part.fabricationCost.steel_l!, part.fabricationCost.fuel_cells!, part.fabricationHours)} />,
+            <Fact key={part.key + '-fitting'} label={c.gear.extensionFitting(part.level!)}
+              value={c.gear.extensionFittingCost(part.installCost.steel_l!, part.installHours)} />,
+          ])}
           <Fact label={c.gear.exactUninstall} value={`${f.gearUninstallHours} h`} />
           <Fact label={c.gear.exactRefund} value={pct(f.gearRefundFraction)} />
           <Fact label={c.gear.exactEnhanced} value={`L${f.gearEnhancedFabricatorLevel}`} />

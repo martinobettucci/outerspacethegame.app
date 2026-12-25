@@ -628,11 +628,12 @@ export const fr = {
     gearTitle: 'Fabrication d’équipement',
     gearHint:
       'Un équipement neuf rejoint d’abord un entrepôt privé, puis votre réserve au sol. Les travaux en cours réservent leur place. Une commande payée attend si sa place disparaît.',
+    gearRequired: (host: string, level: number) => `Exige ${host} N${level}`,
     gearFabricate: 'Fabriquer',
     gearStarted: 'Fabrication lancée. L’objet sera livré à l’entrepôt.',
     gearRefused: 'Fabrication refusée',
     gearInventory: 'Objets en stock',
-    gearFabricating: 'En fabrication',
+    gearFabricating: 'En fabrication ici',
     gearInstall: 'Installer l’objet',
     gearInstallStarted: 'Installation lancée. Le vaisseau reste à l’atelier.',
     gearInstallRefused: 'Installation refusée',

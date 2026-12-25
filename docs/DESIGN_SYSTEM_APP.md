@@ -1678,3 +1678,10 @@ One cell per physical vehicle: portrait, name, size, container cost and serial. 
 ## 14.87 — Known hazards in a course review
 
 One panel under the flight figures, native disclosure, open by default. The summary gives the total expected loss, each row names one source and its own loss. A turn adds a separate row for the course already flown. Warm border and explicit words when debris could destroy the hull, never color alone. The actions stay visible at the bottom when the sheet scrolls. An empty reading says that nothing is in sight, and a failed debris survey says so instead of showing zero.
+
+## 14.88 — Hold extensions and announced output
+
+Preview an extension on the hull before fitting it. Show the container
+count before and after, and say when a lower grade will be consumed. Keep
+the fit key and the hull integrity in view at 1152 × 720. State why a
+removal is refused, with the containers used and the containers left.

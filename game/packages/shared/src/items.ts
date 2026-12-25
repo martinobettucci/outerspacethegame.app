@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O4-3 | docs/BACKLOG.md#O4-4 | docs/COMBAT.md §§12–13 | docs/SCHEMA.md §089 | docs/GEAR_CATALOG.md §6 | docs/DAT.md §§14.34–14.35 | docs/DESIGN_SYSTEM_APP.md §§14.58–14.59 | docs/MANUAL_PLAN.md §§10.35–10.36 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
+/** @spec docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 */
 /** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
 /** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §2/§4 | All declarations and algorithms in this file implement: docs/MASTER_PLAN.md §W6; docs/BACKLOG.md §P3 “Ship hulls”; docs/GAME_BOOK.md §14; docs/DESIGN_GUIDE.md §8.2/§8.8. */
@@ -12,11 +13,11 @@
  * (canon). Un upgrade L3 en stock s'installe DIRECTEMENT (pas de
  * « montée » L2→L3).
  *
- * Découverte [interp v1 annoncée] : un item est fabricable là où son
- * bâtiment HÔTE est disponible dans l'ADN de la planète — l'arbre ADN
- * dédié des accessoires reste un approfondissement listé au MASTER_PLAN.
+ * A working host of the required level unlocks its accessories.
+ * No separate technology tree is needed.
  */
 import { term } from './vocabulary/catalogue.js';
+import { UPGRADE_EFFECTS } from './ships.js';
 import { FREE_GROUND_BUFFER } from './units.js';
 import {BUILDINGS, type BuildingKey} from './buildings.js';
 import { isProgramme } from './civil.js';
@@ -28,8 +29,8 @@ export interface GearDef {
   key: string;
   kind: 'accessory' | 'upgrade';
   slot: ItemSlot;
-  /** Niveau d'upgrade (2|3) — les accessoires n'en ont pas. */
-  level?: 2 | 3;
+  /** Cargo uses L1/L2, other upgrades L2/L3. Accessories have no grade. */
+  level?: 1 | 2 | 3;
   /** Bâtiment hôte de FABRICATION (doit être ACTIF sur le monde). */
   fabricator: BuildingKey;
   /** Niveau minimal du bâtiment hôte (grades ENHANCED : 3). [TUNE] */
@@ -61,7 +62,7 @@ export const TANK_MULT: Record<2 | 3, number> = { 2: 1.5, 3: 2.0 };
 
 const upgrade = (
   slot: Exclude<ItemSlot, 'accessory'>,
-  level: 2 | 3,
+  level: 1 | 2 | 3,
   fabricator: BuildingKey,
   fabricationCost: CostBundle,
   note: string,
@@ -73,7 +74,7 @@ const upgrade = (
   level,
   fabricator,
   fabricationCost,
-  fabricationHours: level === 2 ? 24 : 72,
+  fabricationHours: level === (slot === 'cargo' ? 1 : 2) ? 24 : 72,
   installCost: { steel_l: 10 },
   installHours: 12,
   dormant,
@@ -300,6 +301,10 @@ export const GEAR: Record<string, GearDef> = {
   kedge_winch: { key: 'kedge_winch', kind: 'accessory', slot: 'accessory', fabricator: 'spaceport', fabricationCost: { steel_l: 30 }, fabricationHours: 24, installCost: { steel_l: 10 }, installHours: 12, note: 'Hauls the hull on nothing — slow parsecs without a drop of fuel.' },
   deep_scan_pulse: { key: 'deep_scan_pulse', kind: 'accessory', slot: 'obs', fabricator: 'research_center', fabricationCost: { silicon: 35, gold: 15 }, fabricationHours: 48, installCost: { steel_l: 10 }, installHours: 12, note: 'A half-day pulse — a strategic snapshot of the nearest scanned body.' },
   cryo_stasis_pod: { key: 'cryo_stasis_pod', kind: 'accessory', slot: 'accessory', fabricator: 'lab', fabricationCost: { steel_l: 25, silicon: 20, phosphor: 10 }, fabricationHours: 48, installCost: { steel_l: 10 }, installHours: 12, note: 'Deep sleep — survival and aging frozen; ten minutes to wake.' },
+  cargo_l1: upgrade('cargo', 1, 'shipyard', { steel_l: 50, fuel_cells: 15 },
+    `Cargo hulls only. Base hold ×${UPGRADE_EFFECTS.cargo.containersMult[0]} before netting.`),
+  cargo_l2: upgrade('cargo', 2, 'shipyard', { steel_l: 140, fuel_cells: 45 },
+    `Cargo hulls only. Base hold ×${UPGRADE_EFFECTS.cargo.containersMult[1]} before netting.`),
   engine_l2: upgrade('engine', 2, 'shipyard', { steel_l: 40, fuel_cells: 20 }, 'Speed ×1.15.'),
   engine_l3: upgrade('engine', 3, 'shipyard', { steel_h: 60, fuel_cells: 50 }, 'Speed ×1.30.'),
   armor_l2: upgrade('armor', 2, 'shipyard', { steel_l: 50 }, 'Hull ×1.3.'),
@@ -394,10 +399,21 @@ export function canFitGear(
   upgrades: Record<string, number> | null | undefined,
   slots: Record<string, number>,
   lang: 'en' | 'fr' = 'en',
+  category?: string,
 ): { ok: boolean; reason: string | null } {
   const fr = lang === 'fr';
   if (def.freightOnly) return { ok: false, reason: fr ? 'Transport en soute uniquement' : 'Cargo only' };
-  const family = def.slot as ItemSlot;
+  const family = def.slot;
+  if (def.kind === 'upgrade') {
+    if (family === 'cargo' && category !== 'cargo') {
+      return { ok: false, reason: fr ? 'Les extensions de soute exigent une coque cargo.' : 'Hold extensions require a Cargo hull.' };
+    }
+    if ((upgrades?.[family] ?? 0) >= (def.level ?? 0)) {
+      return { ok: false, reason: fr ? 'Un niveau égal ou supérieur est déjà installé.' : 'An equal or higher grade is already installed.' };
+    }
+  } else if (accessories.includes(def.key)) {
+    return { ok: false, reason: fr ? 'Déjà installé' : 'Already installed' };
+  }
   const cap = slots[family] ?? 0;
   const label = family === 'cargo' ? 'soute' : term(lang, family);
   if (cap <= 0) return { ok: false, reason: fr ? `Aucun emplacement · ${label}` : `No ${family} slot` };
@@ -411,7 +427,21 @@ export function canFitGear(
 }
 
 /** Upgrades installés d'une coque : {slot: niveau}. */
-export type InstalledUpgrades = Partial<Record<Exclude<ItemSlot, 'accessory'>, 2 | 3>>;
+export type InstalledUpgrades = Partial<Record<Exclude<ItemSlot, 'accessory' | 'cargo'>, 2 | 3>> & {
+  cargo?: 1 | 2;
+};
+
+/** Cargo starts at L1. The other families start at L2. */
+export function installedUpgradeKeys(upgrades: Record<string, number> | null | undefined): string[] {
+  return Object.entries(upgrades ?? {})
+    .map(([family, level]) => `${family}_l${level}`)
+    .filter((key) => GEAR[key]?.kind === 'upgrade');
+}
+
+/** Extensions retain their physical identity just like removable accessories. */
+export function removableGear(def: GearDef): boolean {
+  return !def.freightOnly && (def.kind === 'accessory' || def.slot === 'cargo');
+}
 
 /** Multiplicateur de VITESSE d'une coque selon son upgrade moteur. */
 export function engineSpeedMult(upgrades: InstalledUpgrades | null | undefined): number {

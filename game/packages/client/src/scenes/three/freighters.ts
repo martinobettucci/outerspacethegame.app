@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 | docs/DESIGN_SYSTEM.md §6/9 | docs/DESIGN_SYSTEM_APP.md §5.1/14.6 | docs/MANUAL_PLAN.md §5 | docs/ASSET_PIPELINE.md §10 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 import * as T from 'three';
 import { Atelier, coat, paint as p, type XYZ } from './atelier';
@@ -11,6 +12,7 @@ type Yard = {
   fuel: number;
   engine: number;
   racks: number;
+  extension: number;
 };
 const sides = [-1, 1];
 const yellow = 0xdf8b26,
@@ -172,7 +174,12 @@ function tug(yard: Yard) {
     if (fine && i < 3)
       for (const s of sides) stripes(a, x + 0.149, -0.361, z + s * (armor === 1 ? 0.647 : 0.753), 0.192);
   }
-  if (racks > 0) {
+  if (yard.extension) {
+    // The tug carries through-containers under its offset forward hold.
+    for (const side of sides) {
+      bank(yard, side, 0.78, -0.615, z + side * 0.288, 2.376, 0.535, yard.extension, 3, 0.322);
+    }
+  } else if (racks > 0) {
     a.box(p.slate, [0.66, -0.724, z], [2.522, 0.2, 1.014]);
     for (let i = 0; i < 4; i++) {
       const x = -0.28 + 0.624 * i;
@@ -407,7 +414,7 @@ function runner(yard: Yard) {
   tank(yard, -1.774, 0.242, 0, 0.478);
   for (const s of sides) {
     const zz = 1.189 * s;
-    bank(yard, s, 0.262, -0.416, s * 0.224, 2.526, 0.369, 1 + Math.min(2, racks), 5, 0.188);
+    bank(yard, s, 0.262, -0.416, s * 0.224, 2.526, 0.369, 1 + Math.min(2, racks) + yard.extension, 5, 0.188);
     a.hull(p.slate, [
       [-1.39, 0.11, 0.14, 0.587, s * 0.781],
       [-1.148, 0.137, 0.199, 0.572, s * 0.786],
@@ -505,7 +512,7 @@ function carrier(yard: Yard) {
   tank(yard, -1.482, 0.686, 0, 0.346);
   for (const s of sides) {
     const z = s * 0.493;
-    bank(yard, s, 0.321, 0.254, z, 2.911, 0.669, 4 + Math.min(2, Math.ceil(racks / 2)), 6, 0.219);
+    bank(yard, s, 0.321, 0.254, z, 2.911, 0.669, 4 + Math.min(2, Math.ceil(racks / 2)) + 2 * yard.extension, 6, 0.219);
     a.box(p.carbon, [0.27, 0.342, z], [3.154, 0.186, 0.642]);
     a.box(p.steel, [0.244, 0.407, z + s * 0.24], [3.331, 0.103, 0.182]);
     a.box(honey, [0.286, 0.427, z - s * 0.116], [3.241, 0.162, 0.384]);
@@ -700,8 +707,10 @@ export function buildFreighter(
     armor: levels.armor || 1,
     fuel: levels.fuel || 1,
     engine: levels.engine || 1,
-    racks: accessories.filter((k) => k === 'cargo_netting' || k === 'berth_module' || k === 'ore_hopper')
-      .length,
+    extension: levels.cargo === 1 || levels.cargo === 2 ? levels.cargo : 0,
+    racks: accessories.filter((k) =>
+      ['cargo_netting', 'berth_module', 'ore_hopper'].includes(k.replace(/_enhanced$/, '')),
+    ).length,
   };
   if (rank === 1) tug(yard);
   else if (rank === 2) runner(yard);

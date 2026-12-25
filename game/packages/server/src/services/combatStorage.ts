@@ -1,15 +1,17 @@
 /** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
+/** @spec docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 */
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
 import { deniedDuring } from '../custody/holdPolicy.js';
+import { holdCapacity } from './hold.js';
 import { worldMode } from '../custody/worldAccess.js';
 /** @spec docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §4 | docs/DESIGN_GUIDE.md §6/§10.1 | docs/MANUAL_PLAN.md §6 */
 import {
-  COMBAT, automaticStorage, containersUsedTotal, effectiveContainers, GARRISON_SLOTS_PER_TILE,
-  HULLS, vehicleCapacity, type FreightKind, type FreightStop, type StorageRequest,
-  type GroundVehicle, type VehicleSize, type HullCategory, type HullSize,
+  COMBAT, automaticStorage, containersUsedTotal, GARRISON_SLOTS_PER_TILE,
+  vehicleCapacity, type FreightKind, type FreightStop, type StorageRequest,
+  type GroundVehicle, type VehicleSize,
 } from '@atg/shared';
 import type pg from 'pg';
 import { type CombatReader, combatMs } from './combatRules.js';
@@ -135,9 +137,8 @@ export function asGroundVehicle(row: pg.QueryResultRow, playerId: string): Groun
 }
 
 export function holdBalance(row: pg.QueryResultRow) {
-  const hull = HULLS[`${row.hull_category}_${row.hull_size}` as `${HullCategory}_${HullSize}`];
   return {
-    containers: effectiveContainers(hull?.containers ?? 0, row.accessories ?? []),
+    containers: holdCapacity(row),
     used: containersUsedTotal(row.cargo ?? {}, row.item_cargo ?? [], Number(row.vehicle_containers ?? 0)),
   };
 }

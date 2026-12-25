@@ -1,6 +1,8 @@
 /** @spec docs/BACKLOG.md#O4-3 | docs/BACKLOG.md#O4-4 | docs/COMBAT.md §§12–13 | docs/SCHEMA.md §089 | docs/DAT.md §§14.34–14.35 | docs/DESIGN_SYSTEM_APP.md §§14.58–14.59 | docs/MANUAL_PLAN.md §§10.35–10.36 */
+/** @spec docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 | docs/DESIGN_SYSTEM.md §6/9 | docs/DESIGN_SYSTEM_APP.md §5.1/14.6 | docs/MANUAL_PLAN.md §5 | docs/ASSET_PIPELINE.md §10 */
 /** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
+import { holdExtension } from './fixtures/holdExtension';
 import { makePlanToken } from './planToken';
 import {routerCradle,repairCradle} from './fixtures/spares';
 import { PLAN_DESIGNS, BUILDINGS, GEAR, RESOURCES, type ResourceId } from '@atg/shared';
@@ -404,6 +406,7 @@ export function buildGear(key: string) {
   };
   if(k==='salvo_router')routerCradle(a)
   else if(k==='repair_cassette')repairCradle(a)
+  else if (gear.slot === 'cargo' && gear.kind === 'upgrade') holdExtension(a, grade);
   else if (gear.slot === 'obs' || k === 'stargate_caller') {
     const variation =
       k === 'signal_mirror'

@@ -1,7 +1,9 @@
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
+/** @spec docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 */
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
 import { notices } from '../messages/catalogue.js';
+import { holdCapacity } from './hold.js';
 import { requireWorldService } from '../custody/worldAccess.js'
 /** @spec docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
 /** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
@@ -34,16 +36,15 @@ import {
   COLONIZER_ITEM_KEY,
   containersUsedTotal,
   DISASSEMBLE_REFUND_FRACTION,
-  effectiveContainers,
+  afterGearRemoval,
   GEAR,
   governancePrivileges,
   HULLS,
   isCrusader,
-  paxMult,
+  removableGear,
   UNINSTALL_HOURS,
   type HullCategory,
   type HullSize,
-  type InstalledUpgrades,
 } from '@atg/shared';
 import type pg from 'pg';
 import { enqueue } from '../sim/events.js';
@@ -59,6 +60,10 @@ import { recomputePlanetRates } from '../sim/rebase.js';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Row = Record<string, any>;
+
+function catalogueItem(itemKey: string) {
+  return Object.hasOwn(GEAR, itemKey) ? GEAR[itemKey] : undefined;
+}
 
 function toMs(v: Date | string): number {
   return new Date(v).getTime();
@@ -164,10 +169,10 @@ export async function fabricateGear(
   playerId: string,
   planetId: string,
   itemKey: string,
-  opts: { nowMs?: number; timeScale?: number } = {},
+  opts: { nowMs?: number; timeScale?: number; hostId?: string } = {},
 ): Promise<{ completesAt: Date }> {
   const timeScale = Math.max(opts.timeScale ?? 1, 1e-9);
-  const def = GEAR[itemKey];
+  const def = catalogueItem(itemKey);
   if (!def) throw new CommandError('not_found', notices.unknownItem);
   const client = await pool.connect();
   try {
@@ -194,8 +199,9 @@ export async function fabricateGear(
     const { rows: host } = await client.query(
       `SELECT id,key,level,workforce,run_pct FROM buildings
        WHERE body_id = $1 AND key = $2 AND status = 'active'
-         AND level >= $3 ORDER BY level DESC, workforce DESC, id LIMIT 1 FOR UPDATE`,
-      [planetId, def.fabricator, minLevel],
+         AND level >= $3 AND ($4::uuid IS NULL OR id = $4)
+       ORDER BY level DESC, workforce DESC, id LIMIT 1 FOR UPDATE`,
+      [planetId, def.fabricator, minLevel, opts.hostId ?? null],
     );
     if (!host[0]) {
       throw new CommandError(
@@ -279,7 +285,7 @@ export async function fabricateGearAboard(
 ): Promise<{ completesAt: Date }> {
   const nowMs = opts.nowMs ?? Date.now();
   const timeScale = Math.max(opts.timeScale ?? 1, 1e-9);
-  const def = GEAR[itemKey];
+  const def = catalogueItem(itemKey);
   if (!def) throw new CommandError('not_found', notices.unknownItem);
     if(def.design)throw new CommandError('not_available',notices.planetarySpaceportCertifyDesign)
   const client = await pool.connect();
@@ -298,7 +304,7 @@ export async function fabricateGearAboard(
       throw new CommandError('not_available', notices.crusaderFabricateItemsAboard);
     }
     await assertGearAccess(client, ship);
-    if (def.fabricator === 'spaceport') {
+    if (def.freightOnly) {
       throw new CommandError('not_available', notices.colonizersAreBuiltPlanetarySpaceport);
     }
     const space = await carrierItemSpace(client, ship);
@@ -346,7 +352,7 @@ export async function installGear(
 ): Promise<{ completesAt: Date }> {
   const nowMs = opts.nowMs ?? Date.now();
   const timeScale = Math.max(opts.timeScale ?? 1, 1e-9);
-  const def = GEAR[itemKey];
+  const def = catalogueItem(itemKey);
   if (!def) throw new CommandError('not_found', notices.unknownItem);
   const client = await pool.connect();
   try {
@@ -378,30 +384,9 @@ export async function installGear(
     const accessories: string[] = Array.isArray(ship.accessories)
       ? ship.accessories
       : [];
-    const upgrades: InstalledUpgrades = ship.upgrades ?? {};
-    // W9c : familles de slots PARTAGÉES — upgrades ET accessoires
-    // consomment la capacité de LEUR famille (HULLS.slots).
-    if (def.kind === 'accessory' && accessories.includes(itemKey)) {
-      throw new CommandError('not_available', notices.accessoryAlreadyInstalled);
-    }
-    if (def.kind === 'upgrade') {
-      const current = upgrades[def.slot as keyof InstalledUpgrades];
-      if (current && current >= (def.level ?? 0)) {
-        throw new CommandError(
-          'not_available',
-          notices.upgradeRequired(def.slot, current),
-        );
-      }
-    }
-    const fit = canFitGear(
-      def,
-      accessories,
-      upgrades as Record<string, number>,
-      hull.slots as unknown as Record<string, number>,
-    );
-    if (!fit.ok) {
-      throw new CommandError('not_available', notices.fittingReason(fit.reason, canFitGear(def, accessories, upgrades as Record<string, number>, hull.slots as unknown as Record<string, number>, 'fr').reason));
-    }
+    const fitIn = (lang: 'en' | 'fr') => canFitGear(def, accessories, ship.upgrades, { ...hull.slots }, lang, hull.category);
+    const fit = fitIn('en');
+    if (!fit.ok) throw new CommandError('not_available', notices.fittingReason(fit.reason, fitIn('fr').reason));
     let itemId: string | null;
     if (hostCrusaderId) {
       // W8e : item et coût pris sur le BORD (balance + stock du Crusader).
@@ -473,7 +458,7 @@ export async function installGear(
          SET installing_item = $2, install_started_at = to_timestamp($3 / 1000.0),
              accessory_ids = $4
        WHERE id = $1`,
-      [shipId, itemKey, nowMs, JSON.stringify(def.kind === 'accessory'
+      [shipId, itemKey, nowMs, JSON.stringify(removableGear(def)
         ? mountAccessory(ship, itemKey, itemId) : ship.accessory_ids)],
     );
     await enqueue(client, 'item_installed', completesAt, {
@@ -563,7 +548,7 @@ export async function loadItemCargo(
   shipId: string,
   itemKey: string,
 ): Promise<{ itemCargo: string[] }> {
-  const def = GEAR[itemKey];
+  const def = catalogueItem(itemKey);
   if (!def) throw new CommandError('not_found', notices.unknownItem);
   const client = await pool.connect();
   try {
@@ -592,12 +577,7 @@ export async function loadItemCargo(
         notices.dockOneWorldsOrCrusader,
       );
     }
-    const hull =
-      HULLS[`${ship.hull_category}_${ship.hull_size}` as `${HullCategory}_${HullSize}`];
-    const capacity = effectiveContainers(
-      hull?.containers ?? 0,
-      Array.isArray(ship.accessories) ? ship.accessories : [],
-    );
+    const capacity = holdCapacity(ship);
     const itemCargo: string[] = Array.isArray(ship.item_cargo) ? [...ship.item_cargo] : [];
     const used = containersUsedTotal(
       (ship.cargo ?? {}) as Record<string, number>,
@@ -679,7 +659,7 @@ export async function unloadItemCargo(
   shipId: string,
   itemKey: string,
 ): Promise<{ itemCargo: string[] }> {
-  const def = GEAR[itemKey];
+  const def = catalogueItem(itemKey);
   if (!def) throw new CommandError('not_found', notices.unknownItem);
   const client = await pool.connect();
   try {
@@ -757,12 +737,8 @@ export async function unloadItemCargo(
   }
 }
 
-/**
- * W9a — DÉMONTE un accessoire d'une coque ENTREPOSÉE : temps [TUNE],
- * l'item retourne à la balance d'items du monde (refus si pleine).
- * Démonter la coque métamorphose EFFACE l'adaptation climatique active
- * [interp annoncée] ; démonter un rig éteint son booléen d'effet.
- */
+/** Reserve a removal. The simulation checks the hold again before returning
+ * the part or recycling it if the store has filled in the meantime. */
 export async function uninstallGear(
   pool: pg.Pool,
   playerId: string,
@@ -772,8 +748,8 @@ export async function uninstallGear(
 ): Promise<{ completesAt: Date }> {
   const nowMs = opts.nowMs ?? Date.now();
   const timeScale = Math.max(opts.timeScale ?? 1, 1e-9);
-  const def = GEAR[itemKey];
-  if (!def || def.kind !== 'accessory') {
+  const def = catalogueItem(itemKey);
+  if (!def || !removableGear(def)) {
     throw new CommandError('not_found', notices.unknownAccessory);
   }
   const client = await pool.connect();
@@ -793,20 +769,18 @@ export async function uninstallGear(
     const accessories: string[] = Array.isArray(ship.accessories)
       ? ship.accessories
       : [];
-    if (!accessories.includes(itemKey)) {
-      throw new CommandError('not_available', notices.accessoryNotInstalled);
-    }
+    const hull = HULLS[`${ship.hull_category}_${ship.hull_size}` as keyof typeof HULLS];
+    const remaining = afterGearRemoval(def, hull, accessories, ship.upgrades ?? {});
+    if (!remaining) throw new CommandError('not_available', notices.accessoryNotInstalled);
     if (ship.conversions?.[itemKey] || (itemKey === 'harvest_rig' && ship.harvesting_star_id)
         || (itemKey === 'claim_rig' && ship.claiming_target_id)) {
       throw new CommandError('not_available', notices.stopAccessoryDetaching);
     }
-    const hull = HULLS[`${ship.hull_category}_${ship.hull_size}` as `${HullCategory}_${HullSize}`];
-    const remaining = accessories.filter((key) => key !== itemKey);
     const occupied = containersUsedTotal(ship.cargo ?? {}, ship.item_cargo, Number(ship.vehicle_containers ?? 0));
-    if (occupied > effectiveContainers(hull?.containers ?? 0, remaining)) {
+    if (occupied > remaining.containers) {
       throw new CommandError('not_available', notices.unloadEnoughCargoRemovingAccessory);
     }
-    if (Number(ship.settlers ?? 0) > Math.floor((hull?.pax ?? 0) * paxMult(remaining))) {
+    if (Number(ship.settlers ?? 0) > remaining.pax) {
       throw new CommandError('not_available', notices.disembarkSettlersRemovingTheirBerths);
     }
     // [Interp annoncée 2026-07-22] Si la balance d'items du monde ne
@@ -856,7 +830,7 @@ export async function disassembleGear(
   opts: { nowMs?: number } = {},
 ): Promise<{ refunded: Record<string, number> }> {
   const nowMs = opts.nowMs ?? Date.now();
-  const def = GEAR[itemKey];
+  const def = catalogueItem(itemKey);
   if (!def) throw new CommandError('not_found', notices.unknownItem);
   const client = await pool.connect();
   try {

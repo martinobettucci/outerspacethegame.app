@@ -1,6 +1,8 @@
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
+/** @spec docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
 import { notices } from '../messages/catalogue.js';
+import { holdCapacity } from './hold.js';
 import { requireLiveCrew,refreshOrbit } from './lifeSupport.js';
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–9 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 import { assertShipFree, assertOffSiege } from './combatRules.js';
@@ -21,7 +23,6 @@ import { assertShipUnlisted } from './exchange.js';
 import {
   containersUsed,
   containersUsedTotal,
-  effectiveContainers,
   conversionOf,
   effectiveTankU,
   ENHANCED_RATE_MULT,
@@ -67,14 +68,6 @@ export interface ConversionState {
   targetBodyId?: string;
   /** W9e cryo_stasis_pod : réveil en cours (10 min) — toujours gelé. */
   waking?: boolean;
-}
-
-function hullContainers(ship: Row): number {
-  return effectiveContainers(
-    HULLS[`${ship.hull_category}_${ship.hull_size}` as `${HullCategory}_${HullSize}`]
-      ?.containers ?? 0,
-    Array.isArray(ship.accessories) ? ship.accessories : [],
-  );
 }
 
 /** Un procédé BATCH court-il encore ? (garde moveShip). */
@@ -123,7 +116,7 @@ export async function settleConversion(
     }
     // Terme du procédé : sorties créditées.
     const cargo = { ...((ship.cargo ?? {}) as Record<string, number>) };
-    const containers = hullContainers(ship);
+    const containers = holdCapacity(ship);
     for (const [res, tons] of Object.entries(def.output)) {
       if (res === 'fuel' || res === 'hp_pct') continue;
       const free = Math.max(0, containers - containersUsedTotal(cargo, ship.item_cargo, Number(ship.vehicle_containers ?? 0)));
@@ -297,7 +290,7 @@ export async function settleConversion(
       cargo[res] = Math.max(0, (cargo[res] ?? 0) - refT * (perRef as number));
       if (cargo[res]! <= 1e-9) delete cargo[res];
     }
-    const containers = hullContainers(ship);
+    const containers = holdCapacity(ship);
     for (const [res, perRef] of Object.entries(output)) {
       if (res === 'fuel' || res === 'hp_pct') continue;
       const want = refT * (perRef as number);

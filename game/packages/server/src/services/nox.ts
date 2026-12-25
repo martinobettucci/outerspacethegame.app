@@ -1,11 +1,10 @@
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
+/** @spec docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 */
 /** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
 import { notices, type Description } from '../messages/catalogue.js';
 import type pg from 'pg';
 import { randomUUID } from 'node:crypto';
 import {
-  effectiveContainers,
-  HULLS,
   NOX_MATERIAL,
   NOX_PULL_HOURS,
   roomForNox,
@@ -20,16 +19,15 @@ import { isExcluded } from './diplomacyAccess.js';
 import { requireCrewForFlight, requirePortMovement } from './diplomacyPorts.js';
 import { requireFlightStores } from './lifeSupport.js';
 import { gameHoursMs } from './combatRules.js';
+import { holdCapacity } from './hold.js';
 import { exchangeTransaction } from './exchangeBase.js';
 import { CommandError } from './planets.js';
 
 type Db = pg.PoolClient;
 type Order = NoxWork & { owner: string };
 function capacity(s: ShipRow) {
-  const hull = HULLS[(s.hull_category + '_' + s.hull_size) as keyof typeof HULLS];
-  if (!hull || ['probe', 'personal'].includes(s.hull_category)) return 0;
   return roomForNox({
-    containers: effectiveContainers(hull.containers, s.accessories ?? []),
+    containers: holdCapacity(s),
     cargo: s.cargo ?? {},
     itemCargo: s.item_cargo,
     vehicleContainers: Number(s.vehicle_containers ?? 0),

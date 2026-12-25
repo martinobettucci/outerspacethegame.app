@@ -1,9 +1,11 @@
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
+/** @spec docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 */
 /** @spec docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
 import { notices } from '../messages/catalogue.js';
 import type { PoolClient } from 'pg';
 import type { ConversionState } from '../services/conversions.js';
 import {
+  installedUpgradeKeys,
   unitStats,
   totalFuelUnits,
   WAREHOUSE_L1_CAPACITY,
@@ -167,9 +169,7 @@ export async function inspectMobile(
     const { hp, maxHp } = ship
       ? evalShipHull(row as ShipRow, at)
       : { hp: Number(row.hp), maxHp: unitStats(row.unit_key, row.level).hp };
-    const equipment: string[] = [...(row.accessories ?? [])];
-    for (const [family, level] of Object.entries(row.upgrades ?? {}))
-      if (Number(level) > 1) equipment.push(family + '_l' + level);
+    const equipment = [...(row.accessories ?? []), ...installedUpgradeKeys(row.upgrades)];
     const cargo = Object.values(row.cargo ?? {}).map(Number);
     const freight =
       cargo.reduce((sum, n) => sum + Math.max(0, n), 0) +

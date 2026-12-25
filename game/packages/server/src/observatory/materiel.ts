@@ -1,6 +1,7 @@
+/** @spec docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 */
 /** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
 import type pg from 'pg';
-import { GEAR, HULLS, PROBE, unitBuildCost } from '@atg/shared';
+import { GEAR, HULLS, installedUpgradeKeys, PROBE, unitBuildCost } from '@atg/shared';
 import { observe } from './journal.js';
 import type { ItemClass } from './fieldMeasures.js';
 type Row = pg.QueryResultRow;
@@ -30,9 +31,7 @@ export function article(
 /** A fitting waiting for assembly already left its store. A fitting
  * awaiting disassembly still appears in the manifest, count it once. */
 function attachments(s: Row) {
-  const keys: string[] = [...(s.accessories ?? [])];
-  for (const [slot, n] of Object.entries(s.upgrades ?? {})) if (Number(n) >= 2) keys.push(slot + '_l' + n);
-  return keys;
+  return [...(s.accessories ?? []), ...installedUpgradeKeys(s.upgrades)];
 }
 
 export async function hullLoss(c: pg.PoolClient, s: Row, at: number, cause: string) {

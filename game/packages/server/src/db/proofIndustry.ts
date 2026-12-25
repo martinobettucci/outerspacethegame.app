@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
+/** @spec docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 | CLAUDE.md §15/16 */
 /** @spec docs/BACKLOG.md#O6-14 | docs/POP_V2_PLAN.md §BD.1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 k | docs/BALANCE_LOG.md Round 14 | docs/DESIGN_SYSTEM_APP.md §14.26 | docs/MANUAL_PLAN.md §10.4 */
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
 /** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §1–3 | docs/GAME_BOOK.md §10/§18/§19.3 | docs/DESIGN_GUIDE.md §3.2/§5.1/§13 | docs/SCHEMA.md §076 | docs/DAT.md §14.8 | docs/DESIGN_SYSTEM_APP.md §14.23 | docs/MANUAL_PLAN.md §10.2 */
@@ -508,6 +509,7 @@ export async function beginLocalCareer(
   pool: pg.Pool, career: Pick<Career, 'email' | 'displayName' | 'politics'>,
   endingMs: number, days: number,
   history: 'fresh' | 'returning-local' = 'fresh',
+  demoInput = LOCAL_CAREER_PASSWORD,
 ): Promise<IndustryHost> {
   await ensureFreshLocalDatabase(pool);
   endingMs = Math.trunc(endingMs);
@@ -518,7 +520,7 @@ export async function beginLocalCareer(
   const registeredAtMs = endingMs - gameDays(days);
   const identity = await registerPlayer(pool, {
     email: career.email, displayName: career.displayName, politics: career.politics,
-    password: LOCAL_CAREER_PASSWORD,
+    password: demoInput,
     universeSeed: config.UNIVERSE_SEED, luckPepper: config.LUCK_PEPPER,
   }, registeredAtMs, history);
   // DAT §14.1. The first historical observation supersedes the future
@@ -549,9 +551,10 @@ export async function beginLocalCareer(
 export async function seedIndustry(
   pool: pg.Pool, profile: Profile, endingMs = Date.now(),
   history: 'fresh' | 'returning-local' = 'fresh',
+  demoInput?: string,
 ): Promise<IndustryHost> {
   endingMs = Math.trunc(endingMs);
-  const host = await beginLocalCareer(pool, careers[profile], endingMs, 345, history);
+  const host = await beginLocalCareer(pool, careers[profile], endingMs, 345, history, demoInput);
   const story = new Settlement(pool, host, profile, endingMs);
   try {
     await story.mark('registered');
