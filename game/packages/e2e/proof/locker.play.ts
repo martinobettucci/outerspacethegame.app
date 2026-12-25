@@ -3,6 +3,7 @@
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–8 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–3 | docs/DAT.md §14 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §1/§19 */
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { openTab } from './shipTabs';
 
 test.use({ viewport: { width: 1280, height: 800 } });
 
@@ -39,7 +40,9 @@ test('Inspect and transfer tonnes between a dock and partially filled containers
   await key('f');
   await button('Command ship').click();
   const hold = page.getByRole('region', { name: 'Cargo hold' });
+  await openTab(page, 'Hold');
   await expect(hold).toContainText('Hold empty');
+  await openTab(page, 'Flight');
   await button(/^Open hull/).click();
   const hull = page.getByRole('dialog', { name: /Open hull/ });
   await expect(hull).toBeVisible();
@@ -112,6 +115,7 @@ test('Inspect and transfer tonnes between a dock and partially filled containers
   await expect(button(/^Unload/, meter)).toHaveCount(0);
   await shot('unloaded');
   await button('Close hull').click();
+  await openTab(page, 'Hold');
   await expect(hold).toContainText('2/3 containers');
   await Promise.all([
     page.waitForEvent('load'),
@@ -121,6 +125,7 @@ test('Inspect and transfer tonnes between a dock and partially filled containers
   await expect(page.locator('.galaxy-label--owned').first()).toBeVisible();
   await key('f');
   await button('Command ship').click();
+  await openTab(page, 'Hold');
   await expect(hold).toContainText('2/3 containers');
   await expect(hold).toContainText('ore · 1.0');
   await expect(hold).toContainText('water · 1.0');

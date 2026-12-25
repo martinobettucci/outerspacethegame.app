@@ -9,6 +9,7 @@
  */
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { reveal, tabTo } from './reach';
+import { openTab } from './shipTabs';
 
 const button = (where: Page | Locator, name: string | RegExp) =>
   where.getByRole('button', { name, exact: typeof name === 'string' });
@@ -102,6 +103,7 @@ test('an ally opens a room and a visitor stores its ship there', async ({ browse
     await button(guest, /First hauler/).click();
     await button(guest, 'Command ship').click();
     const ship = guest.getByRole('complementary', { name: 'First hauler' });
+    await openTab(ship, 'Berth');
     await button(ship, 'Refuel').click();
     await button(ship, 'Send ship').click();
     // The host's world is far off the chart: the pilot types its name in the list.
@@ -141,6 +143,7 @@ test('an ally opens a room and a visitor stores its ship there', async ({ browse
     await tabTo(guest, remiser);
     await guest.keyboard.press('Enter');
     await expect(remiser).toHaveCount(0, { timeout: 20_000 });
+    await openTab(navire, 'Hold');
     await expect(button(navire, /Récupérer/)).toBeVisible({ timeout: 20_000 });
     await shot(guest, '06-remise');
     expect(errors).toEqual([]);

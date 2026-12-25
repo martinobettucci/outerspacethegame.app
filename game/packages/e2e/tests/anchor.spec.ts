@@ -10,6 +10,7 @@
  */
 import { expect, test } from '@playwright/test';
 import { pickEmailByDna, registerSovereign, selectFleetShip, shot } from './lib.js';
+import { openTab } from '../proof/shipTabs.js';
 
 const runId = Date.now().toString(36);
 
@@ -117,7 +118,7 @@ test('ancrage tanker : une L3 ravitaille un cargo à l\'arrêt dans le vide', as
 
   // 5. L'ANCRAGE dans l'UI : panneau sonde → cible → 40 u → transfert.
   await selectFleetShip(page, (s) => s.id === probeId);
-  await page.getByRole('group',{name:'Ship instruments'}).getByRole('button',{name:'Systems'}).click();
+  await openTab(page, 'Systems');
   const anchorSection = page.getByRole('region', { name: 'Tanker anchor (L3)' });
   await expect(anchorSection).toBeVisible();
   await shot(page, 'anc-01-anchor-form');

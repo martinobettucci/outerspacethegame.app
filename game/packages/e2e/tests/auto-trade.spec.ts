@@ -12,6 +12,7 @@
  */
 import { expect, test } from '@playwright/test';
 import { E2E_PASSWORD, pickEmailByDna, registerSovereign, shot } from './lib.js';
+import { openTab } from '../proof/shipTabs.js';
 
 const runId = Date.now().toString(36);
 
@@ -132,7 +133,7 @@ test('auto-trade : la coque se ravitaille toute seule chez l\'épicier', async (
     data: { resource: 'ore', tons: 3, direction: 'load' },
   });
   expect(load.ok()).toBe(true);
-  await haulerPanel.getByRole('button',{name:'Trade',exact:true}).click();
+  await openTab(haulerPanel, 'Trade');
   await haulerPanel.getByRole('button',{name:'Automatic orders',exact:true}).click();
   const orders = page.getByRole('dialog');
   await orders.getByRole('button',{name:'Add order'}).click();
@@ -181,6 +182,7 @@ test('auto-trade : la coque se ravitaille toute seule chez l\'épicier', async (
     await page
       .getByLabel('Galaxy contact index')
       .selectOption(`ship:${haulerId}`);
+    await openTab(haulerPanel, 'Flight', { timeout: 1_500 });
     await expect(
       haulerPanel.getByText(/0\.1[012] food \/ 0\.(10|09|08) water/),
     ).toBeVisible({ timeout: 1_500 });

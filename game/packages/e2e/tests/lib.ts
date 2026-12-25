@@ -24,6 +24,7 @@ mkdirSync(CAPTURES, { recursive: true });
 export const E2E_PASSWORD = 'motdepasse-e2e-solide';
 
 export interface FleetContact {
+  dockedBodyId?: string | null;
   id: string;
   name: string;
   hullCategory: string;
@@ -302,7 +303,7 @@ export async function boardHelpers(
 /** A stored hull only comes out into a free berth. Open a small port with
  * the ordinary orders when this world has none. It takes the last free tile,
  * so the sites a journey has chosen stay where they are. */
-async function ensurePort(page: Page, planetId: string) {
+export async function ensurePort(page: Page, planetId: string) {
   const root = '/api/planets/' + planetId;
   const world = async () => (await page.request.get(root).then((r) => r.json())) as {
     climate: string; tiles: number; buildings: { key: string; status: string; tileIndex: number | null }[];

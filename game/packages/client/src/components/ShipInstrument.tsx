@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-63 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/DESIGN_SYSTEM.md §7 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-56 | docs/FLIGHT.md §27.1 | docs/GAME_BOOK.md §21 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/MANUAL_PLAN.md §10.49 */
 /** @spec docs/BACKLOG.md#O2-25 | docs/FLIGHT.md §8/20 | docs/DESIGN_GUIDE.md §9.1 | docs/DESIGN_SYSTEM_APP.md §14.3/14.4/14.5 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-35 | docs/FLIGHT.md §27 | docs/FLEET_INSTRUCTIONS.md §11 | docs/DAT.md §14.49 | docs/DESIGN_SYSTEM_APP.md §14.70 | docs/MANUAL_PLAN.md §10.49 */
@@ -5,12 +6,15 @@
 /** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
 /** @spec docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.3–§14.5 | docs/OVERHAUL.md §O1 | docs/ASSET_PIPELINE.md §10 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–10 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
-import { bankHeadings,bankKeys,establishing,type Bank } from '../i18n/banks';
+import { bankHeadings,bankKeys,establishing,lampNotes,type Bank } from '../i18n/banks';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { fleetLabels } from '../i18n/fleetLabels';
 import { helmLabels } from '../i18n/helmLabels';
 import { grounded } from './courseReach';
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { createContext, useContext, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { flushSync } from 'react-dom';
+import { holdsSomething } from './bankContents';
+import { shipLamps } from './shipLamps';
 import { LocateFixed, Anchor, Boxes, Crosshair, Hammer, Send, Users, X, ArrowLeftRight } from 'lucide-react';
 import {jointFlight,stageLabel} from '../watch/fleetIndex'
 import {aircraft} from '../watch/expeditionReadings'
@@ -22,10 +26,15 @@ import { OperationTimer } from './OperationTimer';
 
 const stations = {Flight:Crosshair,Berth:Anchor,Hold:Boxes,Cabin:Users,Trade:ArrowLeftRight,Systems:Hammer} satisfies Record<Bank,typeof Crosshair>;
 const entries=Object.keys(stations) as Bank[];
+const Panel=createContext<{open:Bank;tabs:boolean}>({open:'Flight',tabs:false});
+/** Every family stays mounted, so typed values, timers and lamps keep working. A
+ * closed one is hidden from sight, from the keyboard and from screen readers. */
 export function ShipBank({bank:title,children}:{bank:Bank;children:ReactNode}){
   const Icon=stations[title];
+  const {open,tabs}=useContext(Panel);
   const label=bankHeadings[usePanelLanguage()][title];
-  return <div data-bank={title} className="helm-bank" id={'helm-'+title} role="group" aria-label={label} tabIndex={-1}>
+  return <div data-bank={title} className="helm-bank" id={'helm-'+title} role={tabs?'tabpanel':'group'}
+    aria-label={label} tabIndex={-1} hidden={open!==title}>
     <h3><Icon size={15} aria-hidden />{label}</h3>
     {children}
   </div>;
@@ -36,15 +45,19 @@ interface Props{
   contacts: GalaxyBody[];
   fleet:ShipView[];
   hidden:boolean;
+  /** The family the commander chose. It outlives this ship. */
+  bank:Bank;
+  chooseBank:(bank:Bank)=>void;
+  programme?:{blocked?:unknown};
   tracking:boolean;
   toggleTracking:()=>void;
   launch:()=>void;
   close:()=>void;
   children:ReactNode;
 }
-/** Index a single scrollable column. Rebuilding the index on actual
- * availability keeps the traversal order and any live form values. */
-export function ShipInstrument({ship,contacts,fleet,hidden,tracking,toggleTracking,launch,close,children}:Props){
+/** One family of orders at a time, under real tabs. The tabs are read from the
+ * mounted families themselves, so a tab never opens on nothing. */
+export function ShipInstrument({ship,contacts,fleet,hidden,bank:chosen,chooseBank,programme,tracking,toggleTracking,launch,close,children}:Props){
   const lang=usePanelLanguage();
   const legends = fleetLabels[lang];
   const t = useText();
@@ -52,45 +65,55 @@ export function ShipInstrument({ship,contacts,fleet,hidden,tracking,toggleTracki
   const host=fleet.find(s=>s.id===ship.followShipId);
   const scope=useRef<HTMLDivElement>(null);
   const aiming=useRef<HTMLButtonElement>(null);
-  const selected=useRef<Bank|null>(null);
+  const keys=useRef<Partial<Record<Bank,HTMLButtonElement|null>>>({});
+  const offsets=useRef<Partial<Record<Bank,number>>>({});
+  const held=useRef<HTMLElement|null>(null);
   const priorAim=useRef(hidden);
-  const [available,setAvailable]=useState<Bank[]>([]);
-  const [current,activate]=useState<Bank>('Flight');
-  const scroller=()=>scope.current!;
-  const bank=(name:Bank)=>scroller().querySelector<HTMLElement>('[data-bank="'+name+'"]')!;
-  const origin=(node:HTMLElement)=>node.getBoundingClientRect().top-scroller().getBoundingClientRect().top;
+  const [available,setAvailable]=useState<Bank[]>(['Flight']);
+  // A family can come and go while its data loads. The choice waits for it.
+  const shown=available.includes(chosen)?chosen:available[0]??'Flight';
+  const tabs=available.length>1;
+  const lamps=shipLamps(ship,programme);
   const sync=()=>{
-    if(!scope.current||!scope.current.clientHeight)return;
-    const container=scroller();
-    const list=entries.filter(key=>bank(key).clientHeight>1);
+    const pane=scope.current;
+    if(!pane)return;
+    const list=entries.filter(key=>{
+      const family=pane.querySelector('[data-bank="'+key+'"]');
+      return !!family&&Array.from(family.children).some(holdsSomething);
+    });
     setAvailable(prev=>prev.join('.')===list.join('.')?prev:list);
-    const pressed=selected.current;
-    const atEnd=container.scrollTop+container.clientHeight>=container.scrollHeight-2;
-    if(pressed&&list.includes(pressed)&&origin(bank(pressed))>=-2&&
-       (origin(bank(pressed))<=2||atEnd)) { activate(pressed);return; }
-    selected.current=null;
-    const visible=list.filter(key=>origin(bank(key))<(atEnd?container.clientHeight-5:35));
-    activate((atEnd&&container.scrollTop<1?list[0]:visible[visible.length-1])??'Flight');
+    // An order can remove the control that was pressed, or its whole family.
+    const last=held.current;
+    if(last&&(!last.isConnected||last.closest('[hidden]'))&&[document.body,last].includes(document.activeElement as HTMLElement)){
+      held.current=null;
+      pane.querySelector<HTMLElement>('[data-bank]:not([hidden])')?.focus({preventScroll:true});
+    }
   };
   useLayoutEffect(()=>{
-    if(hidden)return;
-    const geometry=new ResizeObserver(sync);
-    geometry.observe(scroller());
-    for(const key of entries) geometry.observe(bank(key));
+    const contents=new MutationObserver(sync);
+    contents.observe(scope.current!,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['disabled','hidden']});
     sync();
-    if(priorAim.current)aiming.current?.focus({preventScroll:true});
-    return ()=>geometry.disconnect();
-    // Geometry is read from the same keyed DOM bank until a ship switch.
+    return ()=>contents.disconnect();
+    // The families keep their DOM nodes until another ship is selected.
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  },[]);
+  useLayoutEffect(()=>{scope.current!.scrollTop=offsets.current[shown]??0},[shown]);
+  useLayoutEffect(()=>{
+    if(!hidden&&priorAim.current)aiming.current?.focus({preventScroll:true});
+    priorAim.current=hidden;
   },[hidden]);
-  useLayoutEffect(()=>{priorAim.current=hidden},[hidden]);
-  function jump(key:Bank){
-    const target=bank(key), pane=scroller();
-    selected.current=key;
-    pane.scrollTop+=origin(target);
-    target.focus({preventScroll:true});
-    sync();
-  }
+  /** Using a family while the chosen one is away makes it the choice. */
+  const settle=()=>{if(shown!==chosen)chooseBank(shown)};
+  const steer=(e:KeyboardEvent)=>{
+    if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
+    const at=available.indexOf(shown), count=available.length;
+    const to=e.key==='Home'?0:e.key==='End'?count-1:e.key==='ArrowRight'?(at+1)%count:e.key==='ArrowLeft'?(at+count-1)%count:-1;
+    const next=available[to];
+    if(!next)return;
+    e.preventDefault();e.stopPropagation();
+    chooseBank(next);
+    keys.current[next]?.focus({preventScroll:true});
+  };
   const alert=ship.status==='stranded';
   const fr=lang==='fr'
   const wing=jointFlight(ship)
@@ -124,19 +147,29 @@ export function ShipInstrument({ship,contacts,fleet,hidden,tracking,toggleTracki
     </div>
     {ship.mission&&<OperationTimer completesAt={ship.mission.arrivesAt} label={t.galaxy.eta+' · '+ship.name} tone="violet"/>}
     {!ship.mission&&ship.establishesAt&&<OperationTimer completesAt={ship.establishesAt} label={establishing[lang]+' · '+ship.name} tone="warning"/>}
-    {available.length>1&&<div className="helm-index" role="group" aria-label={legends.shipInstruments}>
+    {tabs&&<div className="helm-index" role="tablist" aria-label={legends.shipInstruments} onKeyDown={steer}>
       {available.map(name=>{
         const Icon=stations[name];
-        const label=bankHeadings[lang][name];
-        return <button key={name} type="button" aria-controls={'helm-'+name} title={label} aria-current={current===name?'location':undefined} onClick={()=>jump(name)}>
-          <Icon aria-hidden size={16}/>{bankKeys[lang][name]}
+        const lamp=lamps[name];
+        const note=lamp&&lampNotes[lang][lamp];
+        return <button key={name} ref={node=>{keys.current[name]=node}} type="button" role="tab" id={'helm-tab-'+name}
+          aria-controls={'helm-'+name} aria-selected={shown===name} tabIndex={shown===name?0:-1} data-lamp={lamp}
+          title={bankHeadings[lang][name]+(note?' · '+note:'')} onClick={()=>chooseBank(name)}>
+          <Icon aria-hidden size={16}/>{bankKeys[lang][name]}{lamp&&<Indicator on/>}
         </button>
       })}
     </div>}
-    <div className="helm-scroll" ref={scope} onScroll={sync}>{children}</div>
+    <div className="helm-scroll" ref={scope} onScroll={e=>{offsets.current[shown]=e.currentTarget.scrollTop}}
+      onPointerDown={settle} onFocus={e=>{held.current=e.target;if(!e.target.matches('[data-bank]'))settle()}}
+      onBlur={e=>{if(e.target.isConnected&&!e.target.closest('[hidden]'))held.current=null}}>
+      <Panel.Provider value={{open:shown,tabs}}>{children}</Panel.Provider>
+    </div>
     {ship.noxWork?
       <button type="button" className="chart-key chart-key--hot chart-launch"
-        onClick={()=>{jump('Systems');scope.current?.querySelector<HTMLButtonElement>('.nox-handle')?.focus()}}>
+        onClick={()=>{
+          flushSync(()=>chooseBank('Systems'));
+          scope.current?.querySelector<HTMLButtonElement>('.nox-handle')?.focus();
+        }}>
         <Hammer size={16} aria-hidden/> {legends.showActiveWinch}
       </button>:flying&&(!!wing||!ship.mission?.payment)?
       <small>{legends.waitForArrivalCourse}</small>

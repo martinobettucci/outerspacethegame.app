@@ -3,11 +3,11 @@
 /** Career `conquest raider`, TIME_SCALE=120, on a database of its own: the
  * visitor's hull is destroyed, its metal collected, then turned into steel. */
 import { expect, test, type Locator } from '@playwright/test';
-import { board, command, hauler, order, reach, screen, sight, t, type Bridge } from './conquestBridge';
+import { board, command, hauler, order, reach, screen, sight, t } from './conquestBridge';
+import { openTab } from './shipTabs';
 
 test.use(screen);
 
-const bank = (b: Bridge, en: string, fr: string) => b.press(b.button(t(en, fr)));
 const junk = t('Space junk', 'Débris spatiaux');
 const steel = t('Light steel', 'Acier léger');
 const tons = (text: string) => Number(text.match(/([\d.,]+) T/)![1]!.replace(',', '.'));
@@ -20,7 +20,7 @@ test('Destroy a hull, collect its wreck and recycle it into steel', async ({ pag
   /** The hull of a ship, from its row in the fleet. */
   const open = async (name: string) => {
     const helm = await command(b, name);
-    await bank(b, 'Flight', 'Vol');
+    await openTab(helm, 'Flight');
     await reach(b, b.button(t('Open hull', 'Examiner la coque'), helm));
     const hull = page.getByRole('dialog', { name: t('Open hull', 'Examiner la coque') + ' ' + name });
     await expect(hull).toBeVisible();
@@ -57,17 +57,17 @@ test('Destroy a hull, collect its wreck and recycle it into steel', async ({ pag
   await b.pick(index, t('Debris ·', 'Débris ·'));
   await b.shot('04-field');
   const helm = await command(b, hauler);
-  await bank(b, 'Berth', 'Quai');
+  await openTab(helm, 'Berth');
   await reach(b, b.button(t('Undock', 'Décoller'), helm));
   await expect(notice).toContainText(t('Airborne', 'Décollage'));
-  await bank(b, 'Systems', 'Systèmes');
+  await openTab(helm, 'Systems');
   const scoop = b.button(t('Collect junk', 'Collecter les débris'), helm);
   await expect(scoop).toBeVisible({ timeout: 20_000 });
   await b.shot('05-scoop');
   await reach(b, scoop);
   await expect(notice).toContainText(t('Scoop complete', 'Collecte terminée'));
   await b.shot('06-collected');
-  await bank(b, 'Berth', 'Quai');
+  await openTab(helm, 'Berth');
   await reach(b, b.button(t('Land', 'Atterrir'), helm));
   await expect(notice).toContainText(t('Touchdown', 'Atterrissage'));
 

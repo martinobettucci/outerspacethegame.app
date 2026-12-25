@@ -18,6 +18,7 @@ import {
   selectFleetShip,
   shot,
 } from './lib.js';
+import { openTab } from '../proof/shipTabs.js';
 
 const runId = Date.now().toString(36);
 
@@ -128,6 +129,7 @@ test('drains de survol : la planète paie, le vide échoue, le tanker sauve', as
       .selectOption(`ship:${haulerId}`);
     await expect(haulerPanel).toBeVisible({ timeout: 1_500 });
   }).toPass({ timeout: 40_000 });
+  await openTab(page, 'Berth');
   await haulerPanel.getByRole('button', { name: 'Undock' }).click();
   await expect(page.getByRole('status')).toContainText('Airborne');
   // La planète paie (GB §7) : le taux du stock fuel_x passe à −0.2 u/j.
@@ -141,11 +143,13 @@ test('drains de survol : la planète paie, le vide échoue, le tanker sauve', as
       return d.stock[tankRes]?.ratePerDay ?? 0;
     })
     .toBeCloseTo(-0.2, 5);
+  await openTab(haulerPanel, 'Flight');
   await expect(
     haulerPanel.getByText('loitering paid by the planet below'),
   ).toBeVisible();
   await shot(page, 'hov-01-planet-pays');
   // Re-atterrir (le vol vers le vide s'auto-charge À QUAI).
+  await openTab(haulerPanel, 'Berth');
   await haulerPanel.getByRole('button', { name: 'Land', exact: true }).click();
   await expect(page.getByRole('status')).toContainText('Touchdown');
 
@@ -233,7 +237,7 @@ test('drains de survol : la planète paie, le vide échoue, le tanker sauve', as
   // dépendre de l'ordre de l'éventail graphique.
   await selectFleetShip(page, (ship) => ship.id === tenderId);
   await expect(tenderPanel).toBeVisible();
-  await tenderPanel.getByRole('button',{name:'Berth',exact:true}).click()
+  await openTab(tenderPanel, 'Berth');
   const transfer = tenderPanel.getByRole('region', { name: 'Transfer fuel' });
   await transfer.getByLabel('To ship').selectOption({ label: 'First hauler' });
   await transfer.getByLabel('Units').fill('20');
@@ -279,6 +283,7 @@ test('drains de survol : la planète paie, le vide échoue, le tanker sauve', as
     await selectFleetShip(page, (ship) => ship.id === haulerId);
     await expect(haulerPanel).toBeVisible({ timeout: 1_500 });
   }).toPass({ timeout: 20_000 });
+  await openTab(page, 'Berth');
   await haulerPanel.getByRole('button', { name: 'Land', exact: true }).click();
   await expect(page.getByRole('status')).toContainText('Touchdown');
   // Les deux auto-chargements ont vidé le stock (2 × plein) : on regarnit

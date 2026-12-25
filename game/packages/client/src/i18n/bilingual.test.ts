@@ -1,9 +1,10 @@
+/** @verifies docs/BACKLOG.md#O1-63 | docs/DESIGN_SYSTEM_APP.md §14.5 */
 /** @verifies docs/BACKLOG.md#O2-37 | docs/BACKLOG.md#O3-5 | docs/DESIGN_SYSTEM_APP.md §14.104 */
 /** @verifies docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 import { berthLabels } from './berthLabels';
 import { describe, expect, it } from 'vitest';
 import { untranslatedPairs, type Caption } from './captionPairs';
-import { bankHeadings } from './banks';
+import { bankHeadings, lampNotes } from './banks';
 import { textFor } from './language';
 import { term } from './catalogue';
 import { exchangeText } from '../exchange/en';
@@ -34,6 +35,7 @@ const panels = {
   berths: berthLabels,
   helm: helmLabels,
   banks: bankHeadings,
+  lamps: lampNotes,
   comms: diplomacyLabels,
   port: { en: exchangeText, fr: marketFr },
   common: { en: textFor('en'), fr: textFor('fr') },

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-63 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/DESIGN_SYSTEM.md §7 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O1-65 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.81 | docs/DESIGN_SYSTEM_APP.md §14.9/14.97 | docs/MANUAL_PLAN.md §10.79 */
 /** @spec docs/BACKLOG.md#O1-64 | docs/FLIGHT.md §8/9/21 | docs/DESIGN_SYSTEM_APP.md §14.96 | docs/DAT.md §14.80 | docs/MANUAL_PLAN.md §10.78 */
@@ -81,6 +82,7 @@ import { SupplyLine, SupplyOrder } from '../components/SupplyLine';
 import { Meters, LifeSupport } from '../components/ShipReadouts';
 import {jointFlight} from '../watch/fleetIndex';
 import { ShipBank, ShipInstrument } from '../components/ShipInstrument';
+import type { Bank } from '../i18n/banks';
 import { SettlementPanel, settlementReadout } from '../components/SettlementPanel';
 import { CrewBoard } from '../components/CrewBoard';
 import { Analog, Switch } from '../components/Hardware';
@@ -201,6 +203,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
     else if (selectedShip) audio.playEffect(selectedShip.hullCategory==='probe'?'survey':'sovereign');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [audio, selectedShip?.id, selectedHullKey]);
+  const [bank,chooseBank]=useState<Bank>('Flight');
   const [deskId,openDesk]=useState<string|null>(null);
   const flightBook=useFlightBook(me?.player.id,deskId!==null);
   const signedFlight=flightBook.rows?.find(record=>record.shipId===selectedShip?.id);
@@ -709,7 +712,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
     const subject=ship||body;
     const camera=sceneRef.current;
     if(!(camera&&subject))return;
-    if(ship){setSelected(null);setSelectedShip(ship);}
+    if(ship){setSelected(null);setSelectedShip(ship);if(view.bank)chooseBank(view.bank);}
     else if(body){setSelectedShip(null);setSelected(body);}
     camera.focus(subject);
     setView({kind:'galaxy'});
@@ -1044,6 +1047,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
           tune(null)
           if(!approach&&signal.kind==='wreck')setApproaches(current=>({...current,[ship.id]:signal.id}))
           setSelectedShip(ship)
+          if(!approach)chooseBank('Systems')
           sceneRef.current?.focus(ship)
           if(approach){
              setTargeting({kind:'ship',shipId:ship.id,legId:ship.mission?.payment?.id})
@@ -1064,6 +1068,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
       {selectedShip && (
         <>
         <ShipInstrument key={selectedShip.id} ship={selectedShip} fleet={ships} contacts={bodies} hidden={!!targeting}
+          bank={bank} chooseBank={chooseBank} programme={signedFlight}
           close={closeContact}
           tracking={tracking} toggleTracking={()=>setFreeFrom(tracking?selectedShip.id:null)}
           launch={()=>{

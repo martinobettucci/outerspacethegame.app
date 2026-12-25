@@ -13,6 +13,7 @@ import { takeColonizer,transportCrew } from './lib.js'
  */
 import { expect, test } from '@playwright/test';
 import { boardHelpers, pickEmailByDna, registerSovereign, shot } from './lib.js';
+import { openTab } from '../proof/shipTabs.js';
 
 const runId = Date.now().toString(36);
 
@@ -253,6 +254,7 @@ test('stargate : chantier au yard, traversée instantanée dispersée', async ({
       .selectOption(`ship:${haulerId}`);
     await expect(haulerPanel).toBeVisible({ timeout: 1_500 });
   }).toPass({ timeout: 30_000 });
+  await openTab(haulerPanel, 'Berth');
   await haulerPanel
     .getByRole('button', { name: new RegExp(`Traverse gate → ${wild.name}`) })
     .click();

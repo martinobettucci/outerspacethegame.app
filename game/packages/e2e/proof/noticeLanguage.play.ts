@@ -3,6 +3,7 @@
 import { test, expect } from '@playwright/test';
 import { aboard, button, enter, key, shot } from './channelSteps';
 import { collectClipping } from '../tests/clipping';
+import { openTab, shipTab } from './shipTabs';
 
 test.use({
   viewport: process.env.ATG_SMALL_VIEW === '1' ? { width: 1152, height: 720 } : { width: 1440, height: 900 },
@@ -52,9 +53,8 @@ test('A market notice and a chart notice are read again after each language chan
   await button(nav, 'Galaxy').click();
   await key(page, 'f');
   await button(page, 'Command ship').first().click();
-  const vessel = page.getByRole('complementary').filter({ has: button(page, 'Trade') });
-  // The tab comes first. Each local offer below adds its own Trade button once it has loaded.
-  await button(vessel, 'Trade').first().click();
+  const vessel = page.getByRole('complementary').filter({ has: shipTab(page, 'Trade') });
+  await openTab(vessel, 'Trade');
   await button(vessel, 'Automatic orders').click();
   await button(dialog, 'Add order').click();
   await button(dialog, 'Review orders').click();

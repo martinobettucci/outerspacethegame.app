@@ -7,6 +7,7 @@ import {
   answer, button, camera, choose, command, confirm, expect, field, hail, inFrench, listen, login, open, refresh,
   screen, seat, told, view, wheel, world, write,
 } from './courtSteps';
+import { openTab } from './shipTabs';
 
 test.use({ viewport: screen });
 const PRICE = 1.25;
@@ -76,7 +77,7 @@ test('Buy a dated scan from the hold and reopen the same copy later', async ({ p
     await test.step('Both sides see the settled price', async () => {
       const helm = await command(guest, /First hauler/i);
       await expect(helm.getByRole('region', { name: 'Cargo hold' })).toContainText(/ore · 1\.[78]/);
-      await button(helm.getByRole('group', { name: 'Ship instruments' }), 'Hold').click();
+      await openTab(helm, 'Hold');
       await shot(guest, '05-hold-debited');
       await refresh(host);
       await button(host, /Zemi.*Copy to Outbound/).click();

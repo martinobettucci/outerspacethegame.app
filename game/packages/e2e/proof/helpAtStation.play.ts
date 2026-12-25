@@ -10,6 +10,7 @@ import { HELP_TOPICS, type HelpTopic } from '../../client/src/codex/help';
 import { collectClipping } from '../tests/clipping';
 import { aboard, button, key } from './channelSteps';
 import { wheelTo } from './wheelTo';
+import { openTab } from './shipTabs';
 
 /** Which prepared career this database holds: commerce, combat or carrier. */
 const career = process.env.ATG_HELP_CAREER ?? 'commerce';
@@ -138,7 +139,7 @@ test('The Market opens the Codex at the tab in use', async ({ page }, info) => {
   await button(rail, say('Fleet', 'Flotte')).click();
   const vessel = page.getByRole('complementary', { name: say('First hauler', 'Premier cargo') });
   await button(page, say('Command ship', 'Commander le vaisseau')).click();
-  await button(vessel, say('Trade', 'Commerce')).click();
+  await openTab(vessel, 'Trade');
   await consult(page, vessel, 'orders');
   await wheelTo(mark(vessel, 'orders'));
   expect(await vessel.evaluate(collectClipping)).toEqual([]);
@@ -271,7 +272,7 @@ test('Lay a keel, then consult the workshops of the new Crusader', async ({ page
   await hull.click();
   await button(page, say('Command ship', 'Commander le vaisseau')).click();
   const helm = page.getByRole('complementary', exact('Northlight'));
-  await button(helm, say('Systems', 'Systèmes')).click();
+  await openTab(helm, 'Systems');
   const colony = page.getByRole('region', exact(say('Crusader — flying colony', 'Crusader — colonie volante')));
   await wheelTo(mark(colony, 'workshops'));
   await shot('42-workshops');

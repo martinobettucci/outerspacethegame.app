@@ -9668,6 +9668,21 @@ n'atteint.
 - L’essai `whereabouts` de O1.57 obtenait une coque sans quai en commandant une troisième coque S sur un port plein. O2.37 refuse cette commande. L’essai utilise maintenant le premier départ d’un civil M.
 - Les essais du navigateur de réclamation d’épave, d’entrepôt, de fret, de parcours général et de travaux hors ligne supposaient un quai fictif. Ils ouvrent un port ou acceptent la place privée. La carrière de dégâts ouvre un port de niveau 2 avant sa coque M. La carrière orbitale met du carbone de côté avant ses agrandissements.
 
+### 2026-12-25 · O1.63 · Les onglets du panneau d’un vaisseau, réalisation
+
+- Toutes les familles restent montées. Une famille fermée porte l’attribut `hidden` : elle disparaît de l’écran, du clavier et des lecteurs d’écran, mais garde ses valeurs saisies et ses minuteurs. Démonter la famille fermée est écarté, car la saisie serait perdue.
+- Point tranché. L’onglet se déduit du contenu réellement monté, par une seule règle, `holdsSomething`. Répéter les conditions de chaque ordre dans une liste d’onglets est écarté : les deux finiraient par diverger. Un titre seul, un groupe vide ou des commandes verrouillées sans explication ne donnent pas d’onglet. Une commande verrouillée accompagnée de son motif en donne un, sinon le motif serait introuvable.
+- Point tranché. Deux voyants. Le losange ambre signale ce qui attend une décision : jauge sous le quart, réserves de vie basses, programme en pause, débris qui usent la coque, porteur sans vivres, machine sans matière. Le voyant rond signale un travail qui avance seul. La forme change avec la couleur, et l’infobulle le dit en toutes lettres.
+- Point tranché. Les débris allument Systèmes à l’arrêt, où se trouve la collecte, et Vol en route, où se trouve la coque. Un ordre permanent armé n’allume rien : il attend, il ne travaille pas.
+- Point tranché. L’onglet choisi appartient au commandant, pas au vaisseau. Un vaisseau qui ne l’a pas ouvre son premier onglet, et le choix revient avec le suivant qui l’a. Dès que le commandant se sert d’un ordre de cet autre onglet, celui-ci devient son choix.
+- Point tranché. Les flèches ouvrent l’onglet aussitôt, sans Entrée. Tout est déjà monté, donc rien n’est à charger.
+- Raccourcis relus. Le treuil et le repérage d’une épave ouvrent Systèmes. L’étude d’un monde ouvre Cabine pour les colons et Soute pour le fret. L’école de vol, les avis et le bureau de flotte mènent à un monde ou à un vaisseau, jamais à un ordre : ils gardent l’onglet du commandant.
+- Quand un ordre fait disparaître sa propre touche, le focus va à la famille ouverte au lieu de se perdre.
+- Les parcours existants ouvrent l’onglet par une aide commune, `proof/shipTabs.ts`.
+- Vérifications. Typecheck, build et 9 369 tests du client réussis, 90 contrôles de configuration réussis. Les 39 spécifications techniques qui passent par un vaisseau réussissent, une par une. 38 parcours joués sur 40 réussissent. `gate` (tuile de surface introuvable au clavier) et `longwatch` (57,4 u de carburant lues, 57,0 attendues) échouent au même endroit sur la base intacte, après leurs étapes dans les onglets. Deux textes périmés, sans lien avec les onglets, sont corrigés dans les parcours `carrier` (Light steel) et `jettison` (refus de largage). `fleetWatch` se joue après l’heure de remise en service du cargo confié.
+- À l’intégration : les essais ajoutés depuis la base de cette livraison (conquête, remise chez un allié, positions au sol, aide du Codex, population, vente d’un relevé, atterrissage protégé) ouvrent aussi le bon onglet.
+- À l’intégration après O2.37 : un vaisseau remisé ne ressort plus sans port. `ship-tabs.spec.ts` ouvre un port avant de prouver le voyant de travail. Le parcours joué ne remise plus le cargo d’un compte neuf.
+
 ### 2026-12-25 · O6.58 · Gemini dans OpenCode
 
 - La clé du responsable est au niveau gratuit. Fermés à ce niveau : Gemini 4 Carbon et Neon (payants), Argon (fermé aux nouveaux comptes).

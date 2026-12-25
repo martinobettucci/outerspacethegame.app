@@ -12,6 +12,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { confirmUnlock } from '../proof/confirmUnlock';
 import { BUILDINGS, probeBuildCost, TECH_NODES } from '@atg/shared';
 import { boardHelpers, openCard, pickEmailByDna, registerSovereign, revealCard, selectFleetShip, shot } from './lib.js';
+import { openTab } from '../proof/shipTabs.js';
 
 const MINE_T = BUILDINGS.mine!.placementCost.ore!;
 const NOTES = 'first-mine-notice';
@@ -265,6 +266,7 @@ test('panels away from the surface name the world, and a cargo bound for it lift
   await expect(page.getByTestId('galaxy-canvas')).toBeVisible({ timeout: 30_000 });
   await selectFleetShip(page, (ship) => ship.name === 'First hauler');
   const hold = page.getByRole('region', { name: 'Cargo hold' });
+  await openTab(page, 'Hold');
   await hold.getByLabel('Resource').selectOption('ore');
   await hold.getByLabel('Tons').fill(String(load));
   await expect(hold.getByRole('note')).toContainText(`Loading leaves ${left - load} T of ore on ${world.name}.`);
@@ -290,6 +292,7 @@ test('panels away from the surface name the world, and a cargo bound for it lift
   await post('/api/test/age-account', { days: 46 });
   await rail(page).getByRole('button', { name: 'Galaxy' }).click();
   await selectFleetShip(page, (ship) => ship.name === 'First hauler');
+  await openTab(page, 'Hold');
   await hold.getByLabel('Resource').selectOption('ore');
   await hold.getByLabel('Tons').fill('1');
   await hold.getByRole('button', { name: 'Unload', exact: true }).click();

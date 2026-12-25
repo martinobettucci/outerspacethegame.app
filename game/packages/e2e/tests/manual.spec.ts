@@ -14,6 +14,7 @@
 import { expect, test } from '@playwright/test';
 import { boardHelpers, E2E_PASSWORD, pickEmailByDna, registerSovereign, shot } from './lib.js';
 import { helpMark, visit } from './helpMark.js';
+import { openTab } from '../proof/shipTabs.js';
 
 const runId = Date.now().toString(36);
 
@@ -110,6 +111,7 @@ test('canal manuel : public → browse à quai → offre → acceptation → fre
     await expect(haulerPanel).toBeVisible({ timeout: 1_500 });
   }).toPass({ timeout: 30_000 });
   const hold = page.getByRole('region', { name: 'Cargo hold' });
+  await openTab(page, 'Hold');
   await hold.getByLabel('Resource').selectOption('water');
   await hold.getByLabel('Tons').fill('2');
   await hold.getByRole('button', { name: 'Load', exact: true }).click();
@@ -130,11 +132,13 @@ test('canal manuel : public → browse à quai → offre → acceptation → fre
     await page.getByLabel('Galaxy contact index').selectOption(`ship:${haulerId}`);
     await expect(haulerPanel).toBeVisible({ timeout: 1_500 });
   }).toPass({ timeout: 30_000 });
+  await openTab(page, 'Berth');
   await haulerPanel.getByRole('button', { name: 'Land', exact: true }).click();
   await expect(page.getByRole('status')).toContainText('Touchdown');
 
   // 4. Browse + offre. Le doublon (même ressource) est REFUSÉ visiblement.
   const wh = page.getByRole('region', { name: 'Public warehouse' });
+  await openTab(page, 'Trade');
   await expect(wh).toBeVisible({ timeout: 10_000 });
   await expect(wh.getByText(/^ore · /)).toBeVisible();
   await visit(page, helpMark(wh, 'Barter proposals'), 'Barter proposals');
@@ -194,6 +198,7 @@ test('canal manuel : public → browse à quai → offre → acceptation → fre
     await page.getByLabel('Galaxy contact index').selectOption(`ship:${haulerId}`);
     await expect(haulerPanel).toBeVisible({ timeout: 1_500 });
   }).toPass({ timeout: 30_000 });
+  await openTab(page, 'Hold');
   await expect(hold.getByText(/ore · 2\.0 T/)).toBeVisible();
   await expect(hold.getByText(/water · /)).not.toBeVisible();
   await shot(page, 'man-05-buyer-cargo');

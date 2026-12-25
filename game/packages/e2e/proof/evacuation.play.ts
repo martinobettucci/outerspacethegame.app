@@ -7,6 +7,7 @@
 /** @spec docs/BACKLOG.md#O6-14 | docs/POP_V2_PLAN.md §BD.1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 k | docs/BALANCE_LOG.md Round 14 | docs/DESIGN_SYSTEM_APP.md §14.26 | docs/MANUAL_PLAN.md §10.4 */
 import { expect, test, type Page, type Locator } from '@playwright/test';
 import { people } from '@atg/shared';
+import { openTab } from './shipTabs';
 
 test.use({ viewport: { width: 1280, height: 800 } });
 /** A head count as the screen writes it, and back to the simulation's number. */
@@ -50,6 +51,7 @@ test('Protect residual residents or review and commit the last sailing from Drax
     await key('f');
     await button(/Steel Dawn/, page.getByRole('complementary', { name: 'Fleet roster' })).click();
     await button('Command ship').click();
+    await openTab(aboard, 'Cabin');
     await expect(cabin).toBeVisible();
   }
   async function reconnect() {

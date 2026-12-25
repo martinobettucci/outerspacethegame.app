@@ -7,6 +7,7 @@
  */
 import { expect, test } from '@playwright/test';
 import { pickEmailByDna, registerSovereign, shot } from './lib.js';
+import { openTab } from '../proof/shipTabs.js';
 
 const runId = Date.now().toString(36);
 
@@ -73,6 +74,7 @@ test('fret d\'items : charge à quai, conteneur occupé, décharge', async ({
   }).toPass({ timeout: 30_000 });
 
   // Charge : le sélecteur de fret propose l'item granté.
+  await openTab(page, 'Hold');
   await haulerPanel.getByRole('combobox', { name: 'Load item' }).selectOption('cargo_netting');
   await haulerPanel.getByRole('button', { name: 'Load item' }).click();
   await expect(page.getByRole('status')).toContainText('Item loaded');
@@ -83,6 +85,7 @@ test('fret d\'items : charge à quai, conteneur occupé, décharge', async ({
     ).toBeVisible({ timeout: 1_500 });
   }).toPass({ timeout: 30_000 });
   // Un item = UN conteneur : 1/3 affiché.
+  await openTab(page, 'Hold');
   await expect(haulerPanel.getByText(/Cargo hold — 1\/\s*3/)).toBeVisible();
   await shot(page, 'ic-01-item-in-hold');
 

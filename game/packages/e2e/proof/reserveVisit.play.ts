@@ -1,6 +1,7 @@
 /** @spec docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
 /** @verifies docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
 import { expect, test, type Locator } from '@playwright/test';
+import { openTab } from './shipTabs';
 
 const small = process.env.ATG_SMALL_VIEW === '1';
 test.use({
@@ -132,14 +133,19 @@ test('Hand a visitor the stored hull, unit and crew member and recover them from
     await button('Return to ship', pass).click();
     await expect(button(/Crew manifest/, ship)).toContainText('1/1');
   }
+  await openTab(ship, 'Hold');
   if (await button('Retrieve', ship).isVisible()) await button('Retrieve', ship).click();
   await expect(ship).toContainText(/Redeploying/);
-  await expect(button('Retrieve', ship)).toHaveCount(0);
+  await expect(
+    ship.getByRole('button', { name: 'Retrieve', exact: true, includeHidden: true }),
+  ).toHaveCount(0);
   await shot('09-start');
   await button('Log out').click();
   await guest();
   await fleet();
-  await expect(button('Retrieve', ship)).toHaveCount(0);
+  await expect(
+    ship.getByRole('button', { name: 'Retrieve', exact: true, includeHidden: true }),
+  ).toHaveCount(0);
   await expect(ship).toContainText(/Redeploying/);
   await shot('10-reconnect');
   expect(errors).toEqual([]);

@@ -2,6 +2,7 @@
 /** @verifies docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/FLIGHT.md §8/20 | docs/MANUAL_PLAN.md §5 */
 import { expect, test } from '@playwright/test';
 import { wheelTo } from './wheelTo';
+import { openTab } from './shipTabs';
 
 /** Prepared `primer` career. Only the rendered controls, mouse and keyboard. */
 test('Charge the primer, read a two-speed trip, launch, turn on the way and dock', async ({ page }, info) => {
@@ -31,7 +32,7 @@ test('Charge the primer, read a two-speed trip, launch, turn on the way and dock
   };
   await command();
   const gear = page.getByRole('region', { name: /Active gear — jump primer/ });
-  if (!(await gear.isVisible())) await button('Systems').click();
+  await openTab(page, 'Systems');
   await wheelTo(gear.getByRole('spinbutton'));
   await enter(/Duration \(game-hours\) jump_primer/, '8');
   await shot('01-charge');

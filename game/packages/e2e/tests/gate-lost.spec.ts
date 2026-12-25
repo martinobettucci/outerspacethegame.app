@@ -13,6 +13,7 @@ import {
   takeColonizer,
   transportCrew,
 } from './lib.js';
+import { openTab } from '../proof/shipTabs.js';
 
 // Exercise the supported desktop floor as well as the two played sizes.
 const viewport = { width: 1280, height: 800 };
@@ -199,7 +200,9 @@ test('A real nova leaves a working one-way gate to open space', async ({ page },
 
   // A personal craft still needs a living destination.
   const anchor = await selectFleetShip(page, (s) => s.hullCategory === 'personal');
-  const restricted = page.getByRole('complementary', { name: anchor.name }).getByRole('button', {
+  const craft = page.getByRole('complementary', { name: anchor.name });
+  await openTab(craft, 'Berth');
+  const restricted = craft.getByRole('button', {
     name: `Traverse gate → Open space near ${far.name} · Personal craft need an allied destination · Far world lost, no gate back`,
     exact: true,
   });
@@ -211,7 +214,7 @@ test('A real nova leaves a working one-way gate to open space', async ({ page },
   // Cross through the visible control. Observe the response to that click.
   await selectFleetShip(page, (s) => s.id === traveller.id);
   const helm = page.getByRole('complementary', { name: 'Daybreak' });
-  await helm.getByRole('button', { name: 'Berth', exact: true }).click();
+  await openTab(helm, 'Berth');
   const gates = helm.getByRole('region', { name: 'Available gates' });
   const exit = gates.getByRole('button', {
     name: `Traverse gate → Open space near ${far.name} · No toll · Far world lost, no gate back`,
@@ -246,8 +249,8 @@ test('A real nova leaves a working one-way gate to open space', async ({ page },
   expect((await reply.json()).scatterPc).toBeCloseTo(scatter, 6);
   await expect(helm.getByText('idle', { exact: true })).toBeVisible();
   await expect(helm.getByText('Deep space', { exact: true })).toBeVisible();
-  await expect(gates).toHaveCount(0);
-  await helm.getByRole('button', { name: 'Flight', exact: true }).click();
+  await expect(helm.getByRole('region', { name: 'Available gates', includeHidden: true })).toHaveCount(0);
+  await openTab(helm, 'Flight');
   await shot('03-deep-space');
   console.info(
     JSON.stringify({

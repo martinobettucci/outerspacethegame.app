@@ -13,6 +13,7 @@ import { COLONY_SEED_STOCK } from '@atg/shared';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { confirmUnlock } from './confirmUnlock';
 import { reveal } from './reach';
+import { openTab } from './shipTabs';
 
 const small = process.env.ATG_SMALL_VIEW === '1';
 test.use({ viewport: small ? { width: 1152, height: 720 } : { width: 1440, height: 900 } });
@@ -143,13 +144,16 @@ test('Research, crew, embark and convert a transport into a surviving second col
   const ship = page.getByRole('complementary', { name: 'Calyptra' });
   const settlers = ship.getByRole('region', { name: 'Settlers' });
   const notice = page.locator('.galaxy-notice');
+  await openTab(ship, 'Berth');
   await button('Refuel', ship).click();
   await expect(notice).toContainText('Tank refueled.');
   await button('Provision', ship).click();
   await expect(notice).toContainText('Loaded · Food');
+  await openTab(ship, 'Cabin');
   await button('Load colonizer', settlers).click();
   await expect(settlers).toContainText('Colonizer aboard');
   await expect(settlers).toContainText('Board · 211k');
+  await openTab(ship, 'Flight');
   await button(/^Open hull/, ship).click();
   const hull = page.getByRole('dialog', { name: /Open hull/ });
   const supplies = hull.getByRole('region', { name: 'Supplies ashore' });
@@ -163,6 +167,7 @@ test('Research, crew, embark and convert a transport into a surviving second col
   await expect(hull).toContainText('2/2 containers');
   await shot('08-supplies');
   await button('Close hull').click();
+  await openTab(ship, 'Cabin');
   const passengerFader = settlers.getByRole('slider', { name: 'People to embark' });
   await passengerFader.click();
   await key('Home');
@@ -207,6 +212,7 @@ test('Research, crew, embark and convert a transport into a surviving second col
   await button('Launch', review).click();
   await expect(notice).toContainText('Course plotted.');
   await shot('13-flight');
+  await openTab(ship, 'Cabin', { timeout: 140_000 });
   await expect(button('Colonize', settlers)).toBeEnabled({ timeout: 140000 });
   await expect(settlers).toContainText('Required at arrival');
   await expect(settlers).toContainText('They become the first stock of the colony.');

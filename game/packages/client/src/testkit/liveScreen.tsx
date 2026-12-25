@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-63 | docs/DESIGN_SYSTEM_APP.md §14.5 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @verifies docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /**
@@ -404,6 +405,10 @@ export async function mountScreen(
     IntersectionObserver: class {
       observe() {}
       unobserve() {}
+      disconnect() {}
+    },
+    MutationObserver: class {
+      observe() {}
       disconnect() {}
     },
     location: { href: 'http://localhost/', search: '', hash: '', pathname: '/' },

@@ -3,6 +3,7 @@
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/13/23 | docs/DAT.md §14.26 */
 /** @verifies docs/BACKLOG.md#O2-16 | docs/BACKLOG.md#O6-29 | docs/BACKLOG.md §P3 “Space junk” | docs/FLIGHT.md §8/10/12/15 | docs/GAME_BOOK.md §12/22 | docs/DESIGN_SYSTEM_APP.md §5/14.31 | docs/MANUAL_PLAN.md §10.7/10.9 */
 import { expect, test, type Locator } from '@playwright/test';
+import { openTab } from './shipTabs';
 
 const small = process.env.ATG_SMALL_VIEW === '1';
 test.use({
@@ -70,6 +71,7 @@ test('Respect the starter exclusion zone and identify the debris left by a parti
       timeout: 60000,
     });
     await choose(index, 'First hauler');
+    await openTab(page, 'Hold');
     await expect(hold).toBeVisible({ timeout: 45000 });
   };
   const home = nav.getByRole('group', { name: 'Planets' }).getByRole('button').first();
@@ -97,8 +99,10 @@ test('Respect the starter exclusion zone and identify the debris left by a parti
   await expect(notice).toContainText('Cargo transferred.');
   await expect(hold).toContainText('ore · 1.0 T');
   await expect(hold).toContainText('1/3 containers');
+  await openTab(page, 'Berth');
   await button('Undock').click();
   await expect(notice).toContainText('Airborne — hovering.');
+  await openTab(page, 'Hold');
   const dump = button('Dump', hold);
   const quantity = hold.getByRole('spinbutton', { name: 'Dump tons' });
   await expect(hold.getByLabel('Dump resource')).toHaveValue('ore');
@@ -107,7 +111,7 @@ test('Respect the starter exclusion zone and identify the debris left by a parti
   await dump.click();
   await expect(notice).toContainText('Dump refused');
   await expect(notice).toContainText(
-    'Move at least 50 pc from any founding world before jettisoning cargo.',
+    'Protected area. No dumping within 50 pc of a founding planet while it is its Sovereign’s only world.',
   );
   await expect.poll(() => refused).toBe(2);
   expected = '';
@@ -151,16 +155,21 @@ test('Respect the starter exclusion zone and identify the debris left by a parti
   await expect(chart).toBeFocused();
   await key('Escape');
   const deck = page.getByRole('complementary', { name: 'First hauler', exact: true });
+  await openTab(deck, 'Berth');
   await button('Refuel', deck).click();
   await expect(notice).toContainText('Tank refueled.');
   await expect(deck).toContainText('60.0/60');
+  await openTab(deck, 'Hold');
   await button('Send ship', deck).click();
   expect(await aimOutside()).toBeCloseTo(course, 1);
   await expect(launch).toBeEnabled();
   await shot('05-clear-course');
   await launch.click();
   await expect(notice).toContainText('Course plotted.');
-  await expect(dump).toHaveCount(0);
+  await expect(
+    hold.getByRole('button', { name: 'Dump', exact: true, includeHidden: true }),
+  ).toHaveCount(0);
+  await openTab(deck, 'Hold', { timeout: 180_000 });
   await expect(dump).toBeVisible({ timeout: 180000 });
   await expect(hold).toContainText('ore · 1.0 T');
   await input(quantity, '0.5');
@@ -173,7 +182,7 @@ test('Respect the starter exclusion zone and identify the debris left by a parti
   const debris = index.getByRole('option', { name: /^Debris ·/ });
   await expect(debris).toHaveCount(1);
   await shot('06-half-aboard');
-  await button('Systems', deck).click();
+  await openTab(deck, 'Systems');
   await expect(hazard).toBeInViewport();
   await shot('07-hazard');
 

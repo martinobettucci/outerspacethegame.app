@@ -28,6 +28,7 @@ import {
   selectFleetShip,
 } from './lib.js';
 import { helpMark, visit as consult } from './helpMark.js';
+import { openTab } from '../proof/shipTabs.js';
 
 const CAPTURES = new URL('../captures/', import.meta.url).pathname;
 mkdirSync(CAPTURES, { recursive: true });
@@ -535,6 +536,7 @@ test('fret : charger à quai → décoller → se reposer → décharger (GB §1
   // contrat de pixels (son index dépend de l'ordre de flotte).
   await selectFleetShip(page, (ship) => ship.hullCategory === 'cargo');
   const hold = page.getByRole('region', { name: 'Cargo hold' });
+  await openTab(page, 'Hold');
   await expect(hold).toBeVisible({ timeout: 5_000 });
   await expect(hold.getByText('Hold empty')).toBeVisible();
   await shot(page, '26-cargo-hold-empty');
@@ -550,6 +552,7 @@ test('fret : charger à quai → décoller → se reposer → décharger (GB §1
 
   // Décoller (survol du même monde) puis se reposer — l'atterrissage est
   // un acte explicite (GB §9), pas une conséquence de l'arrivée.
+  await openTab(page, 'Berth');
   await page.getByRole('button', { name: 'Undock', exact: true }).click();
   await expect(page.locator('.galaxy-notice')).toContainText('Airborne — hovering.');
   const landBtn = page.getByRole('button', { name: 'Land', exact: true });
@@ -561,6 +564,7 @@ test('fret : charger à quai → décoller → se reposer → décharger (GB §1
 
   // Décharge tout : la soute se vide (le stock remonte côté serveur —
   // vérifié en intégration).
+  await openTab(page, 'Hold');
   await hold.getByLabel('Tons').fill('2');
   await hold.getByRole('button', { name: 'Unload', exact: true }).click();
   await expect(page.locator('.galaxy-notice')).toContainText('Cargo transferred.');
@@ -697,6 +701,7 @@ test('marché L1 taux fixe : poster une offre → échanger à quai (GB §9/§13
   await page.waitForTimeout(1500);
   const hold = page.getByRole('region', { name: 'Cargo hold' });
   await selectFleetShip(page, (ship) => ship.hullCategory === 'cargo');
+  await openTab(page, 'Hold');
   await expect(hold).toBeVisible();
 
   // Normalise la soute (reruns) : décharge l'eau et l'ore résiduels.
@@ -718,6 +723,7 @@ test('marché L1 taux fixe : poster une offre → échanger à quai (GB §9/§13
   await expect(hold.getByText(/ore · 1\.0 T/)).toBeVisible();
 
   const offers = page.getByRole('region', { name: 'Market offers' });
+  await openTab(page, 'Trade');
   await expect(offers).toBeVisible({ timeout: 10_000 });
   await expect(offers.getByText(/ore → water @ 0\.5/)).toBeVisible();
   await consult(page, helpMark(offers, 'Pairs and pools'), 'Pairs and pools');
@@ -725,6 +731,7 @@ test('marché L1 taux fixe : poster une offre → échanger à quai (GB §9/§13
   await offers.getByLabel(/Trade ore/).fill('1');
   await offers.getByRole('button', { name: 'Trade', exact: true }).click();
   await expect(page.locator('.galaxy-notice')).toContainText('Trade settled — goods moved.');
+  await openTab(page, 'Hold');
   await expect(hold.getByText(/water · 0\.5 T/)).toBeVisible();
   await shot(page, '32-trade-settled');
 });
@@ -773,6 +780,7 @@ test('hospitalité du monde marchand : publier → acheter sur place (GB §9)', 
   await page.waitForTimeout(1500);
   const hold = page.getByRole('region', { name: 'Cargo hold' });
   await selectFleetShip(page, (ship) => ship.hullCategory === 'cargo');
+  await openTab(page, 'Hold');
   await expect(hold).toBeVisible();
 
   // Normalise la soute (reruns) puis charge 2 T d'ore pour payer.
@@ -799,6 +807,7 @@ test('hospitalité du monde marchand : publier → acheter sur place (GB §9)', 
   await page.reload()
   await expect(page.getByTestId('galaxy-canvas')).toBeVisible()
   await selectFleetShip(page,ship=>ship.id===traveler)
+  await openTab(page, 'Trade');
   const hospOffers = page.getByRole('region', { name: 'Hospitality', exact: true });
   await expect(hospOffers).toBeVisible({ timeout: 10_000 });
   await expect(hospOffers.getByText(/2 T ore per tonne/i)).toBeVisible();
@@ -808,6 +817,7 @@ test('hospitalité du monde marchand : publier → acheter sur place (GB §9)', 
   await hospOffers.getByRole('button', { name: 'Buy', exact: true }).click();
   await page.getByRole('button', { name: 'Confirm purchase' }).click();
   await expect(page.locator('.galaxy-notice')).toContainText('Hospitality honored');
+  await openTab(page, 'Hold');
   await expect(hold.getByText(/water · 0\.5 T/)).toBeVisible();
   await expect(hold.getByText(/ore · 1\.0 T/)).toBeVisible();
   await shot(page, '35-hospitality-honored');

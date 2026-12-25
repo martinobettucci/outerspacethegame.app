@@ -3,6 +3,7 @@
 /** The windows that open over a station share the bridge hardware, in both languages and at three sizes. */
 import { devices, expect, test, type Locator, type Page } from '@playwright/test';
 import { E2E_PASSWORD, pickEmailByDna, registerSovereign, shot } from './lib.js';
+import { openTab } from '../proof/shipTabs.js';
 
 const run = Date.now().toString(36);
 const { defaultBrowserType: _, ...phone } = devices['Pixel 7 landscape'];
@@ -211,7 +212,7 @@ test('confirmations and automatic orders wear the same frame', async ({ page }) 
 
   // The ship's own window lives outside the shell.
   await page.getByLabel('Galaxy contact index').selectOption('ship:' + hauler.id);
-  await page.getByRole('complementary', { name: hauler.name }).getByRole('button', { name: 'Trade', exact: true }).click();
+  await openTab(page.getByRole('complementary', { name: hauler.name }), 'Trade');
   await page.getByRole('button', { name: /^Automatic orders/ }).click();
   const orders = page.getByRole('dialog', { name: 'Automatic orders' });
   await expect(orders).toBeVisible();

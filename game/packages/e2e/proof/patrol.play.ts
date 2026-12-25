@@ -2,6 +2,7 @@
 /** @verifies docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–8.1 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/DESIGN_SYSTEM.md §6–9 | docs/DESIGN_SYSTEM_APP.md §14.30/14.33 | docs/MANUAL_PLAN.md §10.11 */
 import { expect, test } from '@playwright/test';
 import { bridgeOrders } from './bridgeOrders';
+import { openTab } from './shipTabs';
 const compact = process.env.ATG_SMALL_VIEW === '1';
 test.use({
   viewport: compact ? { width: 1152, height: 720 } : { width: 1366, height: 840 },
@@ -64,6 +65,7 @@ test('Sign a conditional patrol, resolve a fuel interlock and stop during the pa
   await shot('19-recalled');
   await key('Escape');
   await select(/First hauler/);
+  await openTab(page, 'Berth');
   const hose = page.getByRole('region', { name: 'Transfer fuel', exact: true });
   await pick(hose.getByLabel('To ship'), 'Warden');
   await input(hose.getByLabel('Units'), '2');

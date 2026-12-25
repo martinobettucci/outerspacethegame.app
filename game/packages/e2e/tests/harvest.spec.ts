@@ -123,12 +123,19 @@ test('récolte : rig, gradient, flare, supernova — la tragédie des communs', 
       .selectOption(`ship:${haulerId}`);
     await expect(haulerPanel).toBeVisible({ timeout: 1_500 });
   }).toPass({ timeout: 30_000 });
+  // A full tank retracts the rig by itself. Leave room for the readings below.
+  const room = await page.request.post('/api/test/ship-fuel', {
+    data: { shipId: haulerId, units: 5 },
+  });
+  expect(room.ok()).toBe(true);
+  await openTab(haulerPanel, 'Systems');
   await haulerPanel
     .getByRole('button', { name: new RegExp(`Harvest ${star.name}`) })
     .click();
   await expect(page.getByRole('status')).toContainText(
     'Rig deployed — drinking starlight.',
   );
+  await openTab(haulerPanel, 'Flight');
   await expect(haulerPanel.getByText(/harvesting starlight/)).toBeVisible();
   await expect(haulerPanel.getByText(/\+91\.7 u\/day/)).toBeVisible();
   const harvesting = (await page.request
@@ -142,6 +149,7 @@ test('récolte : rig, gradient, flare, supernova — la tragédie des communs', 
   await shot(page, 'hv-01-harvesting-positive-rate');
 
   // 5. Arrêt : retour au drain idle.
+  await openTab(haulerPanel, 'Systems');
   await haulerPanel.getByRole('button', { name: 'Stop harvest' }).click();
   await expect(page.getByRole('status')).toContainText('Rig retracted.');
 
@@ -201,3 +209,4 @@ test('récolte : rig, gradient, flare, supernova — la tragédie des communs', 
 
 // L'import est en bas pour garder l'en-tête lisible (helpers communs).
 import { boardHelpers as boardHelpersImport } from './lib.js';
+import { openTab } from '../proof/shipTabs.js';

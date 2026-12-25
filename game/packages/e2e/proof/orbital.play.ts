@@ -1,6 +1,7 @@
 /** @verifies docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
 import { expect, test, type Page, type Locator } from '@playwright/test';
+import { openTab } from './shipTabs';
 
 test.use({ viewport: { width: 1280, height: 800 } });
 test('Earn the final hull, depart through a reviewed manifest and revisit the moved gate', async ({
@@ -205,6 +206,7 @@ test('Earn the final hull, depart through a reviewed manifest and revisit the mo
   await button(/Sovereign/, page.getByRole('complementary', { name: 'Fleet roster' })).click();
   await button('Command ship').click();
   const gates = page.getByRole('region', { name: 'Available gates' });
+  await openTab(page, 'Berth');
   await expect(gates).toContainText('Owner passage · no toll');
   await button('Inspect gate', gates).click();
   await wait(880);
@@ -223,6 +225,7 @@ test('Earn the final hull, depart through a reviewed manifest and revisit the mo
   await button('Launch', launchAgain).click();
   await expect(page.locator('.galaxy-notice')).toContainText('Course plotted.');
   const land = button('Land');
+  await openTab(page, 'Berth', { timeout: 45_000 });
   await expect(land).toBeVisible({ timeout: 45_000 });
   await land.click();
   await expect(page.locator('.galaxy-notice')).toContainText('Touchdown.');

@@ -10,6 +10,7 @@
 import { expect, test } from '@playwright/test';
 import { installRigViaPipeline, pickEmailByDna, registerSovereign, shot } from './lib.js';
 import { helpMark, visit } from './helpMark.js';
+import { openTab } from '../proof/shipTabs.js';
 
 const runId = Date.now().toString(36);
 
@@ -57,6 +58,7 @@ test('électrolyse : batch réglé dans l\'UI, sorties au bord', async ({ page }
   const section = haulerPanel.getByRole('region', {
     name: /Active gear — electrolyzer/,
   });
+  await openTab(page, 'Systems');
   await expect(section).toBeVisible();
   await visit(page, helpMark(section, 'Use active gear'), 'Use active gear');
   await shot(page, 'cv-01-active-gear');
@@ -135,6 +137,7 @@ test('W9e batch UI : hull_patch_kit — intrants à l\'activation, procédé aff
   const section = haulerPanel.getByRole('region', {
     name: /Active gear — hull patch kit/,
   });
+  await openTab(page, 'Systems');
   await expect(section).toBeVisible();
   await section
     .getByRole('button', { name: 'Start process (inputs consumed, hull held)' })
@@ -209,6 +212,7 @@ test('W9e jump_primer UI : durée de charge choisie, boost armé au terme', asyn
   const section = haulerPanel.getByRole('region', {
     name: /Active gear — jump primer/,
   });
+  await openTab(page, 'Systems');
   await expect(section).toBeVisible();
   // Durée de charge : 24 h-jeu (12 s réels @ ×7200).
   await section.getByLabel(/Duration \(game-hours\)/).fill('24');

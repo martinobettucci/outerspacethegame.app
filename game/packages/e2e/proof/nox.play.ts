@@ -3,6 +3,7 @@
 /** @verifies docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
 /** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
 import { expect, test, type Page, type Locator } from '@playwright/test';
+import { openTab } from './shipTabs';
 const reduced = process.env.ATG_SMALL_VIEW === '1';
 const limit = process.env.ATG_LOAD_LIMIT === '1';
 const heavy = process.env.ATG_RADIO_HOLD === '1';
@@ -67,6 +68,7 @@ test('Winch crystals from orbit and unload a real hauler at home', async ({ page
   await plot(poison, '01-approach');
   await expect(page.getByRole('region', { name: 'Active fleet operations' })).toBeVisible();
   await shot('02-route');
+  await openTab(helm, 'Systems', { timeout: 200_000 });
   await expect(lower).toBeEnabled({ timeout: 200_000 });
   await lower.hover();
   await expect(deck).toContainText(poison);
@@ -111,6 +113,7 @@ test('Winch crystals from orbit and unload a real hauler at home', async ({ page
   }
   await lower.click();
   await expect(raise).toBeEnabled();
+  await openTab(helm, 'Flight');
   await button('Open hull', helm).first().click();
   const hull = page.getByRole('dialog', { name: /Open hull/ });
   const scene = hull.getByLabel('Hull inspection');
@@ -133,6 +136,7 @@ test('Winch crystals from orbit and unload a real hauler at home', async ({ page
   await button('Log out').click();
   await auth();
   await inspect();
+  await openTab(helm, 'Systems');
   await expect(raise).toBeEnabled();
   await raise.hover();
   await shot('07-resume');
@@ -147,10 +151,12 @@ test('Winch crystals from orbit and unload a real hauler at home', async ({ page
   await expect(deck).toContainText('In hold' + tons + ',000 kg');
   await shot('09-full');
   await plot(home, '10-return');
-  await expect(deck).toHaveCount(0);
+  await expect(page.getByRole('region', { name: 'Nox extraction', includeHidden: true })).toHaveCount(0);
+  await openTab(helm, 'Berth', { timeout: 240_000 });
   await expect(button('Land', helm)).toBeEnabled({ timeout: 240_000 });
   await button('Land', helm).click();
   await expect(helm.locator('.helm-signal')).toContainText(/docked/i);
+  await openTab(helm, 'Flight');
   await button('Open hull', helm).first().click();
   const meter = hull.getByRole('region', { name: 'Quayside transfer' });
   const stock = hull.getByRole('region', { name: 'Cargo containers' });
@@ -165,6 +171,7 @@ test('Winch crystals from orbit and unload a real hauler at home', async ({ page
   await button('Log out').click();
   await auth();
   await inspect();
+  await openTab(helm, 'Hold');
   await expect(helm.getByRole('region', { name: 'Cargo hold' })).toContainText('Hold empty');
   await shot('13-home');
   expect(errors).toEqual([]);

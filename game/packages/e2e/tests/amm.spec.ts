@@ -12,6 +12,7 @@
 import { expect, test } from '@playwright/test';
 import { ammQuote, AMM_FEE_LP_BP, AMM_FEE_HOUSE_BP } from '@atg/shared';
 import { boardHelpers, pickEmailByDna, registerSovereign, shot } from './lib.js';
+import { openTab } from '../proof/shipTabs.js';
 
 const runId = Date.now().toString(36);
 
@@ -126,12 +127,14 @@ test('AMM L2 : seed = prix initial, swap à quai, retrait libère', async ({
     await expect(haulerPanel).toBeVisible({ timeout: 1_500 });
   }).toPass({ timeout: 30_000 });
   const hold = page.getByRole('region', { name: 'Cargo hold' });
+  await openTab(page, 'Hold');
   await hold.getByLabel('Resource').selectOption('ore');
   await hold.getByLabel('Tons').fill('3');
   await hold.getByRole('button', { name: 'Load', exact: true }).click();
   await expect(hold.getByText(/ore · 3\.0 T/)).toBeVisible();
 
   const offers = page.getByRole('region', { name: 'Market offers' });
+  await openTab(page, 'Trade');
   await expect(offers.getByText(/AMM ore ⇄ water/)).toBeVisible({
     timeout: 10_000,
   });
@@ -140,6 +143,7 @@ test('AMM L2 : seed = prix initial, swap à quai, retrait libère', async ({
   await offers.getByLabel('Swap ore water').fill('3');
   await offers.getByRole('button', { name: 'Swap' }).click();
   await expect(page.getByRole('status')).toContainText('spot');
+  await openTab(page, 'Hold');
   await expect(
     hold.getByText(new RegExp(`water · ${expected.outT.toFixed(1)} T`)),
   ).toBeVisible();

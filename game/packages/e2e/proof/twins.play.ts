@@ -1,6 +1,7 @@
 /** @verifies docs/BACKLOG.md#O2-16 | docs/FLIGHT.md §15 | docs/DESIGN_SYSTEM_APP.md §14.31 | docs/MANUAL_PLAN.md §10.9 | docs/OVERHAUL.md §O6.16 */
 /** @spec docs/BACKLOG.md#O2-16 | docs/FLIGHT.md §15 | docs/DESIGN_SYSTEM_APP.md §14.31 | docs/MANUAL_PLAN.md §10.9 | docs/OVERHAUL.md §O6.16 */
 import { expect, test } from '@playwright/test';
+import { openTab } from './shipTabs';
 test.use({ viewport: { width: 1440, height: 900 } });
 test('Choose the second of two identically named derelicts by the signal on the bridge', async ({
   page,
@@ -68,8 +69,8 @@ test('Choose the second of two identically named derelicts by the signal on the 
   await expect(page.locator('.galaxy-notice')).toContainText('Course plotted.');
   await shot('02-approach');
   const choices = button(/^Claim First hauler/);
+  await openTab(page, 'Systems', { timeout: 300_000 });
   await expect(choices).toHaveCount(2, { timeout: 300000 });
-  await button(/^Systems/).click();
   await expect(choices.first()).toContainText(code);
   await expect(choices.first()).toContainText('Reviewed signal');
   await expect(choices.first()).toContainText('0.00 pc');

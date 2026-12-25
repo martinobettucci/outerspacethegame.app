@@ -2,6 +2,7 @@
 /** @verifies docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
 import { expect, test, type Locator } from '@playwright/test';
 import { printMine } from './printMine';
+import { openTab } from './shipTabs';
 const small = process.env.ATG_SMALL_VIEW === '1';
 test.use({
   viewport: small ? { width: 1152, height: 720 } : { width: 1366, height: 840 },
@@ -80,6 +81,7 @@ test('Keep one of two identical plans under seal, embark the other and return fo
   await button('Command ship').click();
   const helm = page.getByRole('complementary', { name: /Freightline/i });
   const hold = helm.getByRole('region', { name: 'Cargo hold' });
+  await openTab(helm, 'Hold');
   const items = hold.getByRole('combobox', { name: 'Load item' });
   await items.click();
   await page.keyboard.type('plan mine');

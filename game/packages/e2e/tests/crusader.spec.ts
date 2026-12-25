@@ -12,6 +12,7 @@
  */
 import { expect, test } from '@playwright/test';
 import { pickEmailByDna, registerSovereign, shot } from './lib.js';
+import { openTab } from '../proof/shipTabs.js';
 
 const runId = Date.now().toString(36);
 
@@ -38,7 +39,7 @@ test('Crusader : panneau de bord, fabrication, amarrage, installation, quille', 
     await page.getByLabel('Galaxy contact index').selectOption(`ship:${crusaderId}`);
     await expect(arkPanel).toBeVisible({ timeout: 1_500 });
   }).toPass({ timeout: 30_000 });
-  await arkPanel.getByRole('button',{name:'Systems',exact:true}).click()
+  await openTab(arkPanel, 'Systems');
   const cruSection = arkPanel.getByRole('region', {
     name: 'Crusader — flying colony',
   });
@@ -79,13 +80,14 @@ test('Crusader : panneau de bord, fabrication, amarrage, installation, quille', 
     await page.getByLabel('Galaxy contact index').selectOption(`ship:${haulerId}`);
     await expect(haulerPanel).toBeVisible({ timeout: 1_500 });
   }).toPass({ timeout: 30_000 });
-  await haulerPanel.getByRole('button',{name:'Berth',exact:true}).click()
+  await openTab(haulerPanel, 'Berth');
   await haulerPanel.getByRole('button', { name: 'Dock at Crusader' }).click();
   await expect(page.getByRole('status')).toContainText('Crusader order accepted');
 
   // --- Installation depuis la balance de bord -----------------------------
   await expect(async () => {
     await page.getByLabel('Galaxy contact index').selectOption(`ship:${haulerId}`);
+    await openTab(page, 'Berth');
     await expect(
       haulerPanel.getByText('Docked at Crusader'),
     ).toBeVisible({ timeout: 1_500 });
@@ -117,7 +119,7 @@ test('Crusader : panneau de bord, fabrication, amarrage, installation, quille', 
     await page.getByLabel('Galaxy contact index').selectOption(`ship:${crusaderId}`);
     await expect(arkPanel).toBeVisible({ timeout: 1_500 });
   }).toPass({ timeout: 30_000 });
-  await arkPanel.getByRole('button',{name:'Systems',exact:true}).click()
+  await openTab(arkPanel, 'Systems');
   await arkPanel.getByLabel('Ship name').fill('Dinghy');
   await arkPanel.getByRole('button', { name: 'Lay the keel' }).click();
   await expect(page.getByRole('status')).toContainText('Crusader order accepted');

@@ -11,6 +11,7 @@
  */
 import { expect, test } from '@playwright/test';
 import { pickEmailByStarterSize, registerSovereign, shot } from './lib.js';
+import { openTab } from '../proof/shipTabs.js';
 
 const runId = Date.now().toString(36);
 
@@ -54,6 +55,7 @@ test('gouvernance : vaisseau-gouverneur, demi-efficacité, préview et installat
     await page.getByLabel('Galaxy contact index').selectOption(`ship:${anchor}`);
     await expect(anchorPanel).toBeVisible({ timeout: 1_500 });
   }).toPass({ timeout: 30_000 });
+  await openTab(page, 'Berth');
   await anchorPanel.getByRole('button', { name: 'Undock' }).click();
   await expect(page.getByRole('status')).toContainText('Airborne');
   await rail

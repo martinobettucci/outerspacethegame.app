@@ -1,6 +1,7 @@
 /** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–8.1 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/DESIGN_SYSTEM.md §6–9 | docs/DESIGN_SYSTEM_APP.md §14.30/14.33 | docs/MANUAL_PLAN.md §10.11 */
 /** @verifies docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–8.1 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/DESIGN_SYSTEM.md §6–9 | docs/DESIGN_SYSTEM_APP.md §14.30/14.33 | docs/MANUAL_PLAN.md §10.11 */
 import { expect, test, type TestInfo, type Page, type Locator } from '@playwright/test';
+import { openTab } from './shipTabs';
 export function bridgeOrders(page: Page, info: TestInfo) {
   test.setTimeout(280000);
   const errors: string[] = [];
@@ -34,6 +35,7 @@ export function bridgeOrders(page: Page, info: TestInfo) {
     const fleet = page.getByRole('complementary', { name: 'Fleet roster' });
     await button(name, fleet).click();
     await button('Command ship').click();
+    await openTab(page, 'Flight');
     await expect(button(/Flight programmes/)).toBeVisible();
   };
   const login = async (email: string, password: string) => {

@@ -10,6 +10,7 @@
  */
 import { expect, test } from '@playwright/test';
 import { pickEmailByDna, registerSovereign, shot } from './lib.js';
+import { openTab } from '../proof/shipTabs.js';
 
 const runId = Date.now().toString(36);
 
@@ -67,10 +68,12 @@ test('avitaillement : Provision remplit la coque, le survol possédé nourrit', 
       timeout: 1_500,
     });
   }).toPass({ timeout: 20_000 });
+  await openTab(page, 'Berth');
   await haulerPanel.getByRole('button', { name: 'Provision' }).click();
   await expect(page.getByRole('status')).toContainText(
     'Loaded · Food 0.11 T · Water 0.11 T · Oxygen',
   );
+  await openTab(haulerPanel, 'Flight');
   await expect(gauge.getByText(/0\.14 food \/ 0\.14 water/)).toBeVisible({
     timeout: 10_000,
   });
@@ -85,6 +88,7 @@ test('avitaillement : Provision remplit la coque, le survol possédé nourrit', 
   expect(filled.survival.water).toBeCloseTo(0.14, 2);
 
   // Plein : le refus canon remonte en notice (§10 visible).
+  await openTab(haulerPanel, 'Berth');
   await haulerPanel.getByRole('button', { name: 'Provision' }).click();
   await expect(page.getByRole('status')).toContainText('Provisioning refused');
 
@@ -99,6 +103,7 @@ test('avitaillement : Provision remplit la coque, le survol possédé nourrit', 
       timeout: 1_500,
     });
   }).toPass({ timeout: 20_000 });
+  await openTab(haulerPanel, 'Flight');
   await expect(gauge.getByText('host feeds the crew')).toBeVisible();
   await expect
     .poll(async () => {

@@ -12,6 +12,7 @@
  */
 import { expect, test } from '@playwright/test';
 import { boardHelpers, pickEmailByDna, registerSovereign, shot } from './lib.js';
+import { openTab } from '../proof/shipTabs.js';
 
 const runId = Date.now().toString(36);
 
@@ -141,6 +142,7 @@ test('docks : usage visible, réglages, refus saturé, débordement au L2', asyn
     await page.getByLabel('Galaxy contact index').selectOption(`ship:${haulerId}`);
     await expect(haulerPanel).toBeVisible({ timeout: 1_500 });
   }).toPass({ timeout: 40_000 });
+  await openTab(page, 'Berth');
   await haulerPanel.getByRole('button', { name: 'Undock' }).click();
   await expect(page.getByRole('status')).toContainText('Airborne');
   await expect
@@ -207,6 +209,7 @@ test('docks : usage visible, réglages, refus saturé, débordement au L2', asyn
     await page.getByLabel('Galaxy contact index').selectOption(`ship:${haulerId}`);
     await expect(haulerPanel).toBeVisible({ timeout: 1_500 });
   }).toPass({ timeout: 40_000 });
+  await openTab(page, 'Berth');
   await haulerPanel.getByRole('button', { name: 'Land', exact: true }).click();
   await expect(page.getByRole('status')).toContainText('Touchdown');
   await expect

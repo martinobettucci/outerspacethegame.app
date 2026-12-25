@@ -1,6 +1,7 @@
 /** @spec docs/BACKLOG.md#O1-35 | docs/OVERHAUL.md §O1.35 | docs/GAME_BOOK.md §6/14/17 | docs/FLIGHT.md §11/12/19.2 | docs/ANIMATION.md §5.4 | docs/DESIGN_SYSTEM_APP.md §14.49 | docs/MANUAL_PLAN.md §10.27 */
 /** @verifies docs/BACKLOG.md#O1-35 | docs/OVERHAUL.md §O1.35 | docs/GAME_BOOK.md §6/14/17 | docs/FLIGHT.md §11/12/19.2 | docs/ANIMATION.md §5.4 | docs/DESIGN_SYSTEM_APP.md §14.49 | docs/MANUAL_PLAN.md §10.27 */
 import { test, expect } from '@playwright/test';
+import { openTab } from './shipTabs';
 const small = process.env.ATG_SMALL_VIEW === '1';
 test.use({
   viewport: small ? { width: 1152, height: 720 } : { width: 1366, height: 840 },
@@ -100,8 +101,9 @@ test('Distinguish two haulers by berth, enter a short code and check rations', a
   const dispatch = page.getByRole('complementary', { name: 'First hauler' });
   await expect(dispatch).toBeVisible();
   await expect(dispatch).toContainText('Velix');
-  await expect(dispatch.getByRole('region', { name: 'Public warehouse' })).toHaveCount(0);
+  await expect(dispatch.getByRole('region', { name: 'Public warehouse', includeHidden: true })).toHaveCount(0);
   if (process.env.ATG_WATCH_REFIT === '1') {
+    await openTab(dispatch, 'Systems');
     const control = dispatch.getByRole('button', { name: 'Morph hull → heat' });
     if (await control.count()) await control.click();
     await expect(dispatch).toContainText(/Hull morphing/);

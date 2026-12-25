@@ -18,6 +18,7 @@ import {
   registerSovereign,
   shot,
 } from './lib.js';
+import { openTab } from '../proof/shipTabs.js';
 
 const runId = Date.now().toString(36);
 
@@ -190,6 +191,7 @@ test('consentement 50/50 : proposer, accepter, traverser co-payeur', async ({
       .selectOption(`ship:${bobHauler}`);
     await expect(bobPanel).toBeVisible({ timeout: 1_500 });
   }).toPass({ timeout: 30_000 });
+  await openTab(bobPanel, 'Berth');
   await bobPanel
     .getByRole('button', { name: /Traverse gate → / })
     .click();

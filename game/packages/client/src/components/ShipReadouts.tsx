@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-63 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/DESIGN_SYSTEM.md §7 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
@@ -7,6 +8,7 @@ import { useLanguage as usePanelLanguage } from '../i18n/session';
 import {tankLabel,reserveLabel,formatMetric} from '../i18n/displayUnits'
 import { fleetLabels } from '../i18n/fleetLabels';
 import {pressure} from './recovery'
+import { lowGauge } from './shipLamps';
 import {Scope} from './RecoveryWatch'
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §13 | docs/DESIGN_GUIDE.md §8.1 | docs/GAME_BOOK.md §12 | docs/MANUAL_PLAN.md §4 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
@@ -40,7 +42,7 @@ export function Meters({ ship: s, bodies }: { ship: ShipView; bodies: GalaxyBody
   const readout = (label: string, n: number, max: number, unit: string, rate: number, hint: string) => {
     const pct = Math.min(100, Math.max(0, (100 * n) / max));
     return (
-      <section className="helm-gauge" key={label} aria-label={label} data-warning={pct < 25}>
+      <section className="helm-gauge" key={label} aria-label={label} data-warning={lowGauge(n, max)}>
         <strong>
           {label === t.galaxy.fuelTitle ? (
             <Fuel size={14} aria-hidden />

@@ -2,6 +2,7 @@
 /** @verifies docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 import { expect, test } from '@playwright/test';
 import { bridgeOrders } from './bridgeOrders.js';
+import { openTab } from './shipTabs';
 
 /** Use prepareCareer.ts salvage on a fresh development database.
  * The clock at ×1200 leaves six seconds to withdraw the first claim.
@@ -50,7 +51,7 @@ test('Read the dump record, add a second name, withdraw a claim and recover the 
   await expect(haulers).toHaveCount(1);
   await haulers.click();
   await button('Command ship').click();
-  await button('Hold', helm).click();
+  await openTab(helm, 'Hold');
   await button('Load', helm).click();
   await expect(notice).toContainText('Cargo transferred.');
   await expect(helm).toContainText(/ore · 1\.0/);
@@ -66,11 +67,12 @@ test('Read the dump record, add a second name, withdraw a claim and recover the 
   await expect(notice).toContainText('Course plotted.');
   await shot('03-under-way');
   const claim = button(/^Claim First hauler/, helm);
+  await openTab(helm, 'Systems', { timeout: 380_000 });
   await expect(claim).toBeVisible({ timeout: 380_000 });
-  await button('Hold', helm).click();
+  await openTab(helm, 'Hold');
   await button('Dump', helm).click();
   await expect(notice).toContainText('Cargo jettisoned');
-  await button('Systems', helm).click();
+  await openTab(helm, 'Systems');
   await expect(helm).toContainText('Outbound');
   await expect(helm).toContainText('Portmaster');
   await expect(claim).toContainText('Reviewed signal');
@@ -93,7 +95,6 @@ test('Read the dump record, add a second name, withdraw a claim and recover the 
   await expect(notice).toContainText('Recovered hull added to fleet', { timeout: 35_000 });
   await expect(cancel).toHaveCount(0);
   await expect(claim).toHaveCount(0);
-  await button('Systems', helm).click();
   await shot('07-recovery');
   await button('Fleet').click();
   await expect(haulers).toHaveCount(2);

@@ -4,6 +4,7 @@
  * @verifies docs/BACKLOG.md#O3-3 */
 import { expect, type Locator, type Page, type TestInfo } from '@playwright/test';
 import { AMM_FEE_HOUSE_BP, AUTO_TRADE_MAX_COST_PER_T, ammLpFeeBp } from '@atg/shared';
+import { openTab } from './shipTabs';
 
 /** The commerce career signs in both players from / through the same
  * cockpit as the ordinary auction proof. Use only visible player controls. */
@@ -186,15 +187,18 @@ export async function playPrivateEntries(host: Page, guest: Page, proof: TestInf
   const docked = await units();
   expect(docked).toBeGreaterThan(0);
   await capture(guest, '11-docked-tank');
+  await openTab(vessel, 'Berth');
   await button(vessel, 'Undock').click();
   await expect(button(vessel, 'Undock')).toHaveCount(0);
   await expect(vessel).toContainText(/hovering/i);
+  await openTab(vessel, 'Flight');
   await pointAt(gauge);
   await expect(gauge).toContainText(/-\d+\.\d+ u\/day/);
   // Wait for the visible gauge to move, without paying or signing again.
   await expect.poll(units, { timeout: 50_000, intervals: [1000, 2000, 3000] }).toBeLessThan(docked);
   await capture(guest, '12-above-the-port');
   const untouched = vessel.getByText(/ore · 3\.0 T/i);
+  await openTab(vessel, 'Hold');
   await pointAt(untouched);
   await expect(untouched).toBeVisible();
   await capture(guest, '12-no-payment');

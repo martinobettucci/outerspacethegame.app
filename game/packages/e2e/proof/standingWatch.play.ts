@@ -3,6 +3,7 @@
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/13/23 | docs/DAT.md §14.26 */
 /** @verifies docs/BACKLOG.md#O4 | docs/COMBAT.md §1–7 | docs/FLIGHT.md §1/5/8 | docs/GAME_BOOK.md §12/15 | docs/DESIGN_SYSTEM_APP.md §5/6/14 | docs/MANUAL_PLAN.md §6–7 */
 import { expect, test, type Locator } from '@playwright/test';
+import { openTab } from './shipTabs';
 
 const small = process.env.ATG_SMALL_VIEW === '1';
 test.use({
@@ -105,12 +106,14 @@ test('Carry civilian standing orders through storage, crew release and a return 
   await shot('01-manual-escape');
 
   await command();
+  await openTab(deck, 'Berth');
   await button('Warehouse', deck).click();
   await expect(page.locator('.galaxy-notice')).toContainText(
     'Hull warehoused — crew released to your hand.',
   );
   await expect(phase).toHaveText('warehoused');
   await expect(button('Send ship', deck)).toHaveCount(0);
+  await openTab(deck, 'Flight');
   await button('Defense orders', deck).click();
   await visit();
   await expect(selected).toContainText(lock);
@@ -129,10 +132,12 @@ test('Carry civilian standing orders through storage, crew release and a return 
   await shot('03-still-manual');
   await command();
   await expect(phase).toHaveText('warehoused');
+  await openTab(deck, 'Hold');
   await button('Retrieve', deck).click();
   await expect(page.locator('.galaxy-notice')).toContainText('Redeployment under way.');
   await expect(phase).toHaveText('docked', { timeout: 90000 });
   const manifest = button(/Crew manifest/, deck);
+  await openTab(deck, 'Flight');
   await expect(manifest).toContainText('0/1');
   const surface = page.getByLabel(/^Interactive galaxy map/);
   const review = page.getByRole('dialog', { name: 'Review course' });

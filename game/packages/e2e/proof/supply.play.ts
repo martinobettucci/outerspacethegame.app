@@ -4,6 +4,7 @@
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–8 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–3 | docs/DAT.md §14 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §1/§19 */
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { openTab } from './shipTabs';
 
 test.use({ viewport: { width: 1280, height: 800 } });
 
@@ -115,7 +116,6 @@ test('Two new Sovereigns fuel a real round trip with a split orbital purchase', 
     };
     await board();
     const ship = page.getByRole('complementary', { name: /First hauler/i });
-    const index = ship.getByRole('group', { name: 'Ship instruments' });
     const hold = ship.getByRole('region', { name: 'Cargo hold' });
     await button(/^Open hull/, ship).click();
     const hull = page.getByRole('dialog', { name: /Open hull/ });
@@ -128,6 +128,7 @@ test('Two new Sovereigns fuel a real round trip with a split orbital purchase', 
     await wait(680);
     await shot('04-payment');
     await button('Close hull').click();
+    await openTab(ship, 'Hold');
     await expect(hold).toContainText('ore · 1.0');
     const plot = async (world: string, frame: string) => {
       await button('Send ship', ship).click();
@@ -149,6 +150,7 @@ test('Two new Sovereigns fuel a real round trip with a split orbital purchase', 
       await expect(page.locator('.galaxy-notice')).toContainText('Course plotted.');
       await expect(page.getByRole('region', { name: 'Active fleet operations' })).toContainText(world);
     };
+    await openTab(ship, 'Flight');
     const signal = ship.locator('.helm-signal');
     const gauge = ship.getByRole('progressbar', { name: 'Fuel', exact: true });
     const fuel = async () => Number(await gauge.getAttribute('aria-valuenow'));
@@ -177,7 +179,7 @@ test('Two new Sovereigns fuel a real round trip with a split orbital purchase', 
     await expect(signal).toContainText('hovering', { timeout: 230_000 });
     await expect(signal).toContainText('Orrur');
     await expect(page.locator('.galaxy-label').filter({ hasText: 'Orrur' })).toBeInViewport();
-    await button('Trade', index).click();
+    await openTab(ship, 'Trade');
     const seller = ship.getByRole('region', { name: 'Hospitality', exact: true });
     await expect(seller).toContainText('Hot star-fuel');
     await expect(seller).toContainText('0.02 T Ore per tonne');
@@ -196,11 +198,15 @@ test('Two new Sovereigns fuel a real round trip with a split orbital purchase', 
     await shot('08-ceiling');
     await key('Escape');
     await expect(receipt).toHaveCount(0);
+    await openTab(ship, 'Hold');
     await expect(hold).toContainText('ore · 1.0');
+    await openTab(ship, 'Trade');
     await button('Buy', seller).click();
     await button('Confirm purchase', receipt).click();
     await expect(page.locator('.galaxy-notice')).toContainText('Hospitality honored');
+    await openTab(ship, 'Hold');
     await expect(hold).toContainText('ore · 0.6');
+    await openTab(ship, 'Flight');
     await expect.poll(fuel).toBeGreaterThan(26);
     await wait(650);
     await shot('09-split');
@@ -234,7 +240,9 @@ test('Two new Sovereigns fuel a real round trip with a split orbital purchase', 
     await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible();
     await expect(page.locator('.galaxy-label--owned').first()).toBeVisible();
     await board();
+    await openTab(ship, 'Hold');
     await expect(hold).toContainText('Hold empty');
+    await openTab(ship, 'Flight');
     await expect.poll(fuel).toBeGreaterThan(55);
     await plot('Nuvon', '12-return');
     await wait(1900);

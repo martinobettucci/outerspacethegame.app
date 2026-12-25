@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-63 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/DESIGN_SYSTEM.md §7 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O1-65 | docs/GAME_BOOK.md §4 | docs/MANUAL_PLAN.md §5/10.79 */
 /** @spec docs/BACKLOG.md#O1-64 | docs/FLIGHT.md §8/9/21 | docs/MANUAL_PLAN.md §5/10.78 */
@@ -399,6 +400,8 @@ function FlightBody() {
       <p>{copy.bearings}</p>
       <p>{copy.whereabouts}</p>
       <p>{copy.order}</p>
+      <h3>{copy.tabsTitle}</h3>
+      <p>{copy.tabs}</p>
       <h3>{copy.engineTitle}</h3>
       <p>{copy.engine}</p>
       <ul>

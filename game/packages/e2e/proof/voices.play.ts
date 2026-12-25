@@ -6,6 +6,7 @@
 import { expect, test } from '@playwright/test';
 import { BUILD_HOURS_BY_LEVEL, governancePrivileges, type Archetype } from '@atg/shared';
 import { board, command, flagship, reach, screen, t } from './conquestBridge';
+import { openTab } from './shipTabs';
 
 test.use(screen);
 
@@ -65,7 +66,7 @@ test('Give an industrial colony one to four voices and compare the same building
   }
   // The Sovereign's own ship is the fourth voice of the same type.
   const helm = await command(b, flagship);
-  await b.press(b.button(t('Berth', 'Quai')));
+  await openTab(helm, 'Berth');
   await reach(b, b.button(t('Land', 'Atterrir'), helm));
   await expect(page.locator('.galaxy-notice')).toContainText(t('Touchdown', 'Atterrissage'));
   await b.press(world);

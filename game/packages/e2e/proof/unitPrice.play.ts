@@ -4,6 +4,7 @@ import { expect, test, type Locator } from '@playwright/test';
 import { discountedUnlockCost, researchCostFactor, TECH_NODES } from '@atg/shared';
 import { aboard, button, enter, key, shot } from './channelSteps';
 import { collectClipping } from '../tests/clipping';
+import { openTab } from './shipTabs';
 
 const compact = process.env.ATG_SMALL_VIEW === '1';
 test.use({ viewport: compact ? { width: 1280, height: 800 } : { width: 1440, height: 900 } });
@@ -90,7 +91,7 @@ test('Archivist reads one price for a unit card in research and in Defense', asy
     await expect(index.getByRole('option', { name: 'First hauler', exact: true })).toHaveCount(1);
     await choose(index, 'First hauler');
     const ship = page.getByRole('complementary', { name: 'First hauler' });
-    await button(ship, 'Trade').first().click();
+    await openTab(ship, 'Hold');
     const goods = ship.getByRole('combobox', { name: 'Resource', exact: true });
     await choose(goods, 'steel l');
     await expect(goods).toHaveValue('steel_l');

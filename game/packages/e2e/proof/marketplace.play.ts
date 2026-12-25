@@ -5,6 +5,7 @@
 import { expect, test, type Locator } from '@playwright/test';
 import { confirmUnlock } from './confirmUnlock';
 import { bridgeOrders } from './bridgeOrders';
+import { openTab } from './shipTabs';
 const compact = process.env.ATG_SMALL_VIEW === '1';
 test.use({
   viewport: compact ? { width: 1152, height: 720 } : { width: 1366, height: 840 },
@@ -113,10 +114,12 @@ test('Make room at Rysh, build two markets, quote both trades and land at Kepler
   await shot('13-departure');
   await button('Launch', launch).click();
   await expect(notice).toContainText('Course plotted.');
+  await openTab(page, 'Berth', { timeout: 55_000 });
   await expect(button('Land')).toBeVisible({ timeout: 55000 });
   await button('Land').click();
   await expect(notice).toContainText('Touchdown.');
   await shot('14-berth');
+  await openTab(page, 'Flight');
   await open();
   await button('Trade circuit', desk).click();
   await wait(800);

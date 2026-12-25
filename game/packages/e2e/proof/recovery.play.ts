@@ -8,6 +8,7 @@
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §13 | docs/GAME_BOOK.md §6/22 | docs/DESIGN_GUIDE.md §8.8/10.4 | docs/OVERHAUL.md §O6.1/§O6.15 */
 import { expect, test } from '@playwright/test';
 import { wheelTo } from './wheelTo';
+import { openTab } from './shipTabs';
 const compact = process.env.ATG_SMALL_VIEW === '1';
 const viewport = compact ? { width: 1152, height: 720 } : { width: 1366, height: 840 };
 test.use({ viewport, contextOptions: { reducedMotion: compact ? 'reduce' : 'no-preference' } });
@@ -104,8 +105,8 @@ test('Locate the derelict by its beacon and recover the physical hull or scatter
   await shot('05-outbound');
   const claim = button(new RegExp('^Claim First hauler .*' + tag, 'i'));
   const scoop = button('Collect junk');
+  await openTab(panel, 'Systems', { timeout: 340_000 });
   await expect(claim.or(scoop)).toBeVisible({ timeout: 340_000 });
-  await button(/^Systems/).click();
   await expect(panel).toContainText(first === 'Debris' ? 'Collect junk' : 'Claim First hauler');
   await expect(panel).toContainText('Junk field here');
   await shot('06-site');
@@ -141,7 +142,7 @@ test('Locate the derelict by its beacon and recover the physical hull or scatter
   if (metal) {
     await haulers.click();
     await button('Command ship').click();
-    await button(/^Hold/).click();
+    await openTab(page, 'Hold');
     await expect(panel.getByText(/^junk · (?:0\.[1-9]|[1-9]\d*\.\d) T$/i)).toBeVisible();
     await expect(panel).toContainText(/Junk collector/i);
     await expect(wreck).toHaveCount(1);
@@ -154,7 +155,7 @@ test('Locate the derelict by its beacon and recover the physical hull or scatter
     await expect(page.getByRole('region', { name: 'Fleet telemetry' })).toContainText(tag);
     await shot('10-hull');
     await button('Command ship').click();
-    await button(/^Hold/).click();
+    await openTab(page, 'Hold');
     await expect(panel.getByText(/^ore · 1\.0 T$/i)).toBeVisible();
     await expect(panel).toContainText(/metamorphic hull/i);
     await expect(wreck).toHaveCount(0);

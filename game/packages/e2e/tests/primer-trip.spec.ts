@@ -6,6 +6,7 @@
 import { expect, test } from '@playwright/test';
 import { CONVERSIONS, legProgress, type BatchDef, type FlightPayment } from '@atg/shared';
 import { installRigViaPipeline, registerSovereign, selectFleetShip } from './lib.js';
+import { openTab } from '../proof/shipTabs.js';
 
 interface FlightView {
   id: string; x: number; y: number; hullCategory: string;
@@ -33,6 +34,7 @@ test('A primer boost ends on the way, in the review, on the chart and at arrival
   await selectFleetShip(page, (s) => s.id === vessel.id);
   const panel = page.getByRole('complementary', { name: 'First hauler' });
   const gear = panel.getByRole('region', { name: /Active gear — jump primer/ });
+  await openTab(page, 'Systems');
   await gear.getByLabel(/Duration \(game-hours\)/).fill('24');
   await gear.getByRole('button', { name: 'Start process (inputs consumed, hull held)' }).click();
   await expect(gear.getByText(/Jump boost left/)).toBeVisible({ timeout: 90_000 });

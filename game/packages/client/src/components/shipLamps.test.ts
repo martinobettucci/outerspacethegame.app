@@ -1,0 +1,77 @@
+/** @verifies docs/BACKLOG.md#O1-63 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/DESIGN_SYSTEM.md §7 | docs/MANUAL_PLAN.md §5 */
+import { describe, expect, it } from 'vitest';
+import { HULLS } from '@atg/shared';
+import { lowGauge, shipLamps, type LampReading } from './shipLamps';
+
+const full = { food: 1e3, water: 1e3, oxygen: 1e3, ratePerDay: 0 };
+const calm: LampReading = {
+  hullCategory: 'cargo', hullSize: 's', status: 'docked', hull: { hp: 100, maxHp: 100, wearPerDay: 0 },
+  fuel: { fuel_gas: 60 }, tankU: 60, crewCount: 1, survival: full, accessories: [], anchoredProbeId: null,
+  retrievesAt: null, installingItem: null, establishesAt: null, noxWork: null, claimingTargetId: null,
+  harvestingStarId: null, transfer: null, morphingShield: null, conversions: {}, crusader: null,
+};
+const lamps = (patch: Partial<LampReading>, programme?: { blocked?: unknown }) =>
+  shipLamps({ ...calm, ...patch }, programme);
+const soon = '2300-01-01T00:00:00.000Z';
+const crusader = (patch: Partial<NonNullable<LampReading['crusader']>> = {}) => ({
+  docks: { s: 0, m: 0, l: 0 }, stock: { oxygen: 1, water: 1, food_1: 1 }, orders: [], items: {},
+  pop: { children: 0, actives: 10, seniors: 0 }, ...patch,
+});
+
+describe('Lamps on the tabs of a ship', () => {
+  it('stays dark on a healthy ship at rest, and for a hull without tanks or crew', () => {
+    expect(HULLS.cargo_s).toBeDefined();
+    expect(lamps({})).toEqual({});
+    expect(lamps({ hullCategory: 'personal', hullSize: null, tankU: 0, fuel: {}, crewCount: 0,
+      hull: { hp: 0, maxHp: 0, wearPerDay: 0 }, survival: { ...full, food: 0 } })).toEqual({});
+  });
+
+  it('turns the gauge and the lamp amber at the same reading', () => {
+    expect([lowGauge(15, 60), lowGauge(14.99, 60), lowGauge(0, 0)]).toEqual([false, true, false]);
+    expect(lamps({ fuel: { fuel_gas: 15 } })).toEqual({});
+    expect(lamps({ fuel: { fuel_gas: 10, fuel_hot: 4 } })).toEqual({ Flight: 'urgent' });
+    expect(lamps({ hull: { hp: 24, maxHp: 100, wearPerDay: 0 } })).toEqual({ Flight: 'urgent' });
+  });
+
+  it.each(['food', 'water', 'oxygen'] as const)('asks for attention when %s runs out', (key) => {
+    expect(lamps({ survival: { ...full, [key]: 0 } })).toEqual({ Flight: 'urgent' });
+  });
+
+  it('shows a programme under way, and a paused one as urgent', () => {
+    expect(lamps({}, {})).toEqual({ Flight: 'active' });
+    expect(lamps({}, { blocked: 'fuel' })).toEqual({ Flight: 'urgent' });
+    expect(lamps({ anchoredProbeId: 'probe' })).toEqual({ Flight: 'active' });
+  });
+
+  it.each<[string, Partial<LampReading>, object]>([
+    ['a retrieval', { status: 'warehoused', retrievesAt: soon }, { Hold: 'active' }],
+    ['a fitting', { status: 'warehoused', installingItem: 'claim_rig' }, { Hold: 'active' }],
+    ['a seal being packed', { status: 'warehoused', custody: 'packing' }, { Hold: 'active' }],
+    ['a settlement', { status: 'colonizing', establishesAt: soon }, { Cabin: 'active' }],
+    ['a claim', { claimingTargetId: 'wreck' }, { Systems: 'active' }],
+    ['a harvest', { harvestingStarId: 'star' }, { Systems: 'active' }],
+    ['a winch', { noxWork: {} as LampReading['noxWork'] }, { Systems: 'active' }],
+    ['a transfer', { transfer: { targetId: 'a', fuelType: 'gas', unitsPlanned: 1, endsAt: soon } }, { Systems: 'active' }],
+    ['a changing shield', { morphingShield: 'hot' }, { Systems: 'active' }],
+    ['a running machine', { conversions: { a: { runPct: 40, direction: 'forward', startedAtMs: 0 } } }, { Systems: 'active' }],
+    ['a batch', { conversions: { a: { runPct: 100, direction: 'forward', startedAtMs: 0, processEndsAtMs: 9 } } }, { Systems: 'active' }],
+    ['a charged primer', { conversions: { a: { runPct: 0, direction: 'forward', startedAtMs: 0, boostUntilMs: 9 } } }, { Systems: 'active' }],
+    ['a carrier order', { crusader: crusader({ orders: [{}] as never }) }, { Systems: 'active' }],
+    ['a sealed hull', { status: 'warehoused', custody: 'sealed' }, {}],
+  ])('marks %s', (_, patch, expected) => expect(lamps(patch)).toEqual(expected));
+
+  it('puts what needs a decision before the work under way', () => {
+    const starved = { runPct: 0, direction: 'forward', startedAtMs: 0 };
+    expect(lamps({ claimingTargetId: 'wreck', conversions: { a: starved } })).toEqual({ Systems: 'urgent' });
+    for (const key of ['oxygen', 'water', 'food_1'])
+      expect(lamps({ crusader: crusader({ orders: [{}] as never, stock: { ...crusader().stock, [key]: 0 } }) }))
+        .toEqual({ Systems: 'urgent' });
+    expect(lamps({ crusader: crusader({ pop: null, stock: {} }) })).toEqual({});
+  });
+
+  it('follows debris to the tab where the captain can act', () => {
+    const hull = { hp: 90, maxHp: 100, wearPerDay: 2, kineticPerDay: 2 };
+    expect(lamps({ hull, status: 'idle' })).toEqual({ Systems: 'urgent' });
+    expect(lamps({ hull, status: 'transit' })).toEqual({ Flight: 'urgent' });
+  });
+});

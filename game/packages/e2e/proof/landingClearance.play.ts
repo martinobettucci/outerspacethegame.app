@@ -7,6 +7,7 @@ import {
   answer, button, camera, choose, command, expect, field, hail, inFrench, listen, login, open, screen, seat,
   told, view, world,
 } from './courtSteps';
+import { openTab } from './shipTabs';
 
 test.use({ viewport: screen });
 test('Clear a fighter to land, respect the truce at the dock and lose it on launch', async ({ page: host, browser }, info) => {
@@ -37,6 +38,7 @@ test('Clear a fighter to land, respect the truce at the dock and lose it on laun
         await shot(guest, '01-sanctuary-card-fr');
       });
       const helm = await command(guest, /Grey Heron/);
+      await openTab(helm, 'Berth');
       await button(helm, 'Land').click();
       await expect(guest.getByText('Combat hulls need explicit clearance to land in a sanctuary.').first()).toBeVisible();
       await expect(button(helm, 'Undock')).toHaveCount(0);
@@ -61,6 +63,7 @@ test('Clear a fighter to land, respect the truce at the dock and lose it on laun
 
     await test.step('The fighter lands under the truce', async () => {
       const helm = await command(guest, /Grey Heron/);
+      await openTab(helm, 'Berth');
       await button(helm, 'Land').click();
       await expect(button(helm, 'Undock')).toBeVisible();
       await shot(guest, '04-landed');
@@ -73,6 +76,7 @@ test('Clear a fighter to land, respect the truce at the dock and lose it on laun
 
     await test.step('The hover band is ordinary space', async () => {
       const helm = await command(guest, /Grey Heron/);
+      await openTab(helm, 'Berth');
       await button(helm, 'Undock').click();
       await expect(button(helm, 'Land')).toBeVisible();
       await watch();

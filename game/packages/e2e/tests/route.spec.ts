@@ -10,6 +10,7 @@
  */
 import { expect, test } from '@playwright/test';
 import { boardHelpers, pickEmailByDna, registerSovereign, shot } from './lib.js';
+import { openTab } from '../proof/shipTabs.js';
 
 const runId = Date.now().toString(36);
 
@@ -121,6 +122,7 @@ test('route ore→water via cells (double frais) + nudge triade', async ({
     await expect(haulerPanel).toBeVisible({ timeout: 1_500 });
   }).toPass({ timeout: 30_000 });
   const hold = page.getByRole('region', { name: 'Cargo hold' });
+  await openTab(page, 'Hold');
   await hold.getByLabel('Resource').selectOption('ore');
   await hold.getByLabel('Tons').fill('3');
   await hold.getByRole('button', { name: 'Load', exact: true }).click();
@@ -128,6 +130,7 @@ test('route ore→water via cells (double frais) + nudge triade', async ({
 
   const offers = page.getByRole('region', { name: 'Market offers' });
   const routeBox = offers.getByText('Route swap (best execution)');
+  await openTab(page, 'Trade');
   await expect(routeBox).toBeVisible({ timeout: 10_000 });
   await offers.getByLabel('Give leg', { exact: true }).selectOption('ore');
   await offers.getByLabel('Route to', { exact: true }).selectOption('water');
@@ -135,6 +138,7 @@ test('route ore→water via cells (double frais) + nudge triade', async ({
   await offers.getByRole('button', { name: 'Route', exact: true }).click();
   await expect(page.getByRole('status')).toContainText('via fuel cells');
   await expect(page.getByRole('status')).toContainText('fee charged 2 times');
+  await openTab(page, 'Hold');
   await expect(hold.getByText(/water · /)).toBeVisible();
   await shot(page, 'route-02-routed');
   // Vérité backend : l'intermédiaire n'est jamais monté à bord.

@@ -4,6 +4,7 @@
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–8 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–3 | docs/DAT.md §14 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §1/§19 */
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { openTab } from './shipTabs';
 
 test.use({ viewport: { width: 1280, height: 800 } });
 
@@ -40,7 +41,9 @@ test('Decant freight into the tank by hand and verify the balance after reconnec
   await key('f');
   await button('Command ship').click();
   const hold = page.getByRole('region', { name: 'Cargo hold' });
+  await openTab(page, 'Hold');
   await expect(hold).toContainText('Hold empty');
+  await openTab(page, 'Flight');
   await button(/^Open hull/).click();
   const hull = page.getByRole('dialog', { name: /Open hull/ });
   await expect(hull).toBeVisible();
@@ -63,8 +66,7 @@ test('Decant freight into the tank by hand and verify the balance after reconnec
   await key('Escape');
   await expect(hull).toHaveCount(0);
   const vessel = page.getByRole('complementary', { name: /First hauler/i });
-  const index = vessel.getByRole('group', { name: 'Ship instruments' });
-  await button('Hold', index).click();
+  await openTab(vessel, 'Hold');
   const lines = vessel.getByRole('region', { name: 'Supply line' });
   await expect(lines).toBeVisible();
   const knob = lines.getByRole('slider', { name: 'Supply amount fader' });
@@ -83,7 +85,7 @@ test('Decant freight into the tank by hand and verify the balance after reconnec
   await shot('last');
   await button('Pump into fuel tank', lines).click();
   await expect(hold).toContainText('Hold empty');
-  await button('Flight', index).click();
+  await openTab(vessel, 'Flight');
   const gauge = vessel.getByRole('progressbar', { name: 'Fuel', exact: true });
   await expect(gauge).toHaveAttribute('aria-valuenow', '1');
   await wait(1000);
@@ -97,6 +99,7 @@ test('Decant freight into the tank by hand and verify the balance after reconnec
   await key('f');
   await button('Command ship').click();
   await expect(gauge).toHaveAttribute('aria-valuenow', '1');
+  await openTab(vessel, 'Hold');
   await expect(hold).toContainText('Hold empty');
   await wait(1000);
   await shot('saved');

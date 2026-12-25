@@ -4,6 +4,7 @@
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–8 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–3 | docs/DAT.md §14 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §1/§19 */
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { openTab } from './shipTabs';
 
 test.use({ viewport: { width: 1500, height: 900 } });
 
@@ -55,6 +56,7 @@ test('exchanges light steel and spreads cargo netting at the flying colony', asy
   const hull = page.getByRole('dialog', { name: /Open hull/ });
   const meter = hull.getByRole('region', { name: 'Quayside transfer' });
   const open = async (aboard: boolean) => {
+    await openTab(helm(ferry), aboard ? 'Berth' : 'Flight');
     await button('Open hull', aboard ? port : helm(ferry))
       .first()
       .click();
@@ -69,7 +71,7 @@ test('exchanges light steel and spreads cargo netting at the flying colony', asy
     const stock = away
       ? hull.getByRole('region', { name: 'Supplies ashore' })
       : hull.getByRole('region', { name: 'Cargo containers' });
-    await button(away ? /Light steel/i : /steel l/i, stock)
+    await button(/Light steel/i, stock)
       .first()
       .click();
     await expect(meter).not.toContainText('Reading…');
@@ -125,6 +127,7 @@ test('exchanges light steel and spreads cargo netting at the flying colony', asy
 
   await enterFleet(ferry);
   await command(ferry);
+  await openTab(helm(ferry), 'Berth');
   await button('Refuel', helm(ferry)).click();
   await expect(notice).toContainText('Tank refueled.');
   await moveSteel(true, 3);
@@ -147,9 +150,10 @@ test('exchanges light steel and spreads cargo netting at the flying colony', asy
   await shot('06-crew');
   await key('Escape');
   await command(host);
+  await openTab(helm(host), 'Berth');
   await button('Provision', helm(host)).click();
   await expect(notice).toContainText('Loaded · Food');
-  await button('Systems', helm(host)).click();
+  await openTab(helm(host), 'Systems');
   await expect(mobile).toContainText('0/6');
   await expect(mobile).toContainText('Cultured meals');
   await wait(350);
@@ -163,7 +167,7 @@ test('exchanges light steel and spreads cargo netting at the flying colony', asy
   await command(ferry);
   const quay = helm(ferry);
   const berth = async () => {
-    await button('Berth', quay).click();
+    await openTab(quay, 'Berth');
     await button('Undock', quay).click();
     await expect(button('Dock at Crusader', port)).toBeVisible();
     await button('Dock at Crusader', port).click();
@@ -171,6 +175,7 @@ test('exchanges light steel and spreads cargo netting at the flying colony', asy
     await expect(port).toContainText('1/6 berthed');
   };
   const shore = async () => {
+    await openTab(quay, 'Berth');
     await button(/Return to orbit · Ormir/i, port).click();
     await expect(button('Land', quay)).toBeVisible();
     await button('Land', quay).click();
@@ -196,6 +201,7 @@ test('exchanges light steel and spreads cargo netting at the flying colony', asy
     await close();
     console.log('Shipped', amount, 'T of light steel to', host, 'cumulative', 3 * i + amount);
   }
+  await openTab(helm(ferry), 'Berth');
   await expect(port.getByLabel('Install from Crusader hold', { exact: true })).toBeVisible({
     timeout: 38000,
   });
@@ -215,8 +221,8 @@ test('exchanges light steel and spreads cargo netting at the flying colony', asy
   await wait(1800);
   await shot('14-clamps');
   await command(host);
-  await expect(button('Land', helm(host))).toHaveCount(0);
-  await button('Systems', helm(host)).click();
+  await expect(helm(host).getByRole('button', { name: 'Land', exact: true, includeHidden: true })).toHaveCount(0);
+  await openTab(helm(host), 'Systems');
   await expect(mobile).toContainText('1/6');
   await expect(mobile).toContainText('First hauler');
   await expect(mobile.locator('.carrier-ledger')).not.toContainText('Light steel');
@@ -246,10 +252,10 @@ test('exchanges light steel and spreads cargo netting at the flying colony', asy
   await expect(ops).toBeVisible();
   await enterFleet(ferry);
   await command(ferry);
+  await openTab(helm(ferry), 'Berth');
   await expect(port).toContainText('Docked at Crusader');
   await expect(port).toContainText('Under way');
   await expect(button(/Return to orbit/i, port)).toHaveCount(0);
-  await button('Berth', helm(ferry)).click();
   await wait(700);
   await shot('18-follower');
   await expect(ops).toHaveCount(0, { timeout: 85000 });
@@ -261,6 +267,7 @@ test('exchanges light steel and spreads cargo netting at the flying colony', asy
   await wait(950);
   await shot('19-after');
   await close();
+  await openTab(helm(ferry), 'Berth');
   await button('Leave Crusader', port).click();
   await expect(helm(ferry).locator('.helm-signal')).toContainText('idle');
   await expect(button('Escort Crusader', port)).toBeVisible();
@@ -270,7 +277,7 @@ test('exchanges light steel and spreads cargo netting at the flying colony', asy
   await shot('20-escort');
   await enterFleet(host);
   await command(host);
-  await button('Systems', helm(host)).click();
+  await openTab(helm(host), 'Systems');
   await expect(mobile).toContainText('1 escorting');
   await expect(mobile).toContainText('0/6');
   await wait(460);

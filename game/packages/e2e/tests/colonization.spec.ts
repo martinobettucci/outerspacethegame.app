@@ -17,6 +17,7 @@ import { takeColonizer,transportCrew } from './lib.js'
 import { expect, test } from '@playwright/test';
 import { settlerLosses, settlerTripRisk } from '@atg/shared';
 import { boardHelpers, pickEmailByDna, registerSovereign, shot } from './lib.js';
+import { openTab } from '../proof/shipTabs.js';
 
 const runId = Date.now().toString(36);
 
@@ -194,10 +195,12 @@ test('colonisation : de la première colonie à la deuxième planète', async ({
   }
   await expect(roster).toContainText('All stations staffed')
   await roster.getByRole('button',{name:'Return to ship'}).click()
+  await openTab(arkPanel, 'Berth');
   await arkPanel.getByRole('button',{name:'Refuel',exact:true}).click()
   await expect(page.locator('.galaxy-notice')).toContainText('Tank refueled.')
   await arkPanel.getByRole('button',{name:'Provision',exact:true}).click()
   await expect(page.locator('.galaxy-notice')).toContainText('Loaded · Food')
+  await openTab(arkPanel, 'Cabin');
   await arkPanel.getByRole('button',{name:'Load colonizer',exact:true}).click()
   await expect(arkPanel.getByText('Colonizer aboard')).toBeVisible()
   await arkPanel.getByRole('spinbutton', { name: 'Settlers — Children' }).fill('60');
@@ -433,6 +436,7 @@ test('colonisation : de la première colonie à la deuxième planète', async ({
   await page.getByLabel('Galaxy contact index').selectOption(`ship:${phoenixId}`);
   const phoenixPanel = page.getByRole('complementary', { name: phoenixName });
   await expect(phoenixPanel).toBeVisible();
+  await openTab(phoenixPanel, 'Cabin');
   await expect(
     phoenixPanel.getByRole('group', {
       name: 'Manifest by age: C 40k, A 120k, S 40k',

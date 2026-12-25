@@ -5,6 +5,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { collectClipping } from './clipping';
 import { registerSovereign, selectFleetShip, shot } from './lib.js';
+import { openTab } from '../proof/shipTabs.js';
 
 /** Use the visible language control and return to the same screen. */
 async function speak(page: Page, lang: 'en' | 'fr') {
@@ -25,7 +26,7 @@ test('a visible notice of the chart and of recruitment follows the bridge langua
   await expect(page.getByTestId('galaxy-canvas')).toBeVisible();
   await selectFleetShip(page, (ship) => ship.name === 'First hauler');
   const ship = page.getByRole('complementary', { name: 'First hauler' });
-  await ship.getByRole('button', { name: 'Trade', exact: true }).first().click();
+  await openTab(ship, 'Trade');
   await ship.getByRole('button', { name: 'Automatic orders', exact: true }).click();
   const dialog = page.getByRole('dialog');
   await dialog.getByRole('button', { name: 'Add order' }).click();

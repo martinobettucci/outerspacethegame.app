@@ -3,6 +3,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { COLONY_SEED_STOCK, DOCK_DWELL_HOURS_MAX, FREE_GROUND_BUFFER, spaceportDocks } from '@atg/shared';
 import { boardHelpers, pickEmailByDna, registerSovereign, selectFleetShip, takeColonizer, transportCrew } from './lib';
+import { openTab } from '../proof/shipTabs';
 
 test.use({ actionTimeout: 60_000, contextOptions: { reducedMotion: 'reduce' } });
 
@@ -118,6 +119,7 @@ test('the yard answers for a berth, and settlers leave with the stock of their f
   await main(page).getByRole('button', { name: 'Galaxy' }).click();
   await selectFleetShip(page, (s) => s.id === ark.id);
   const card = page.getByRole('complementary', { name: 'Seedling' });
+  await openTab(card, 'Cabin');
   await expect(card.getByRole('region', { name: 'Founding supplies' })).toBeVisible();
 
   // An expedition that cannot pay stays in port with everything it had.
@@ -213,6 +215,7 @@ test('the last residents are told what they take before they abandon their world
   await main(page).getByRole('button', { name: 'Galaxy' }).click();
   await selectFleetShip(page, (s) => s.id === id);
   const card = page.getByRole('complementary', { name: 'Farewell' });
+  await openTab(card, 'Cabin');
   const dialog = page.getByRole('dialog', { name: 'Review abandonment' });
   const bill = dialog.getByRole('region', { name: 'Founding supplies' });
   // People age quickly on the test clock. Each review starts from a fresh census.
@@ -287,6 +290,7 @@ test('a guest stores a hull in the room of an ally that accepts guests', async (
     await main(guest).getByRole('button', { name: 'Galaxy' }).click();
     await selectFleetShip(guest, (s) => s.id === hull.id);
     const card = guest.getByRole('complementary', { name: 'First hauler' });
+    await openTab(card, 'Berth');
     const store = card.getByRole('button', { name: 'Store at this ally' });
     // Parking alone opens no room.
     await order({ kind: 'facilities', settings: { parking: true, garrison: false, repairs: 'self' } });

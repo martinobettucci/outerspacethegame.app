@@ -10,6 +10,7 @@ import { RETOOL_HOURS } from '@atg/shared';
 import { boardHelpers, pickEmailByDna, registerSovereign, revealCard, selectFleetShip, shot } from './lib.js';
 import { collectClipping } from './clipping.js';
 import { codex, expectRound, helpMark, readsPart, visit } from './helpMark.js';
+import { openTab } from '../proof/shipTabs.js';
 
 const runId = Date.now().toString(36);
 
@@ -142,7 +143,7 @@ test('touch screen: the marks take a finger and open their part', async ({ brows
   await registerSovereign(page, `e2e-help-touch-${runId}@test.local`, 'Toucher', 'Mercantile');
   await selectFleetShip(page, (ship) => ship.name === 'First hauler');
   const ship = page.getByRole('complementary', { name: 'First hauler' });
-  await ship.getByRole('button', { name: 'Trade', exact: true }).first().tap();
+  await openTab(ship, 'Trade', { press: 'tap' });
   const orders = helpMark(ship, 'Automatic orders');
   await expectRound(orders, 44);
   await orders.scrollIntoViewIfNeeded();

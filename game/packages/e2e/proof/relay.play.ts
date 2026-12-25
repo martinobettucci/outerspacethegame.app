@@ -5,6 +5,7 @@
 /** @verifies docs/BACKLOG.md#O1-37 | docs/AUDIO_PLAN.md §§10/11 | docs/AUDIO_TAKES.md | docs/BROADCAST.md §7 */
 import { test, expect } from '@playwright/test';
 import { studio } from './studio';
+import { openTab } from './shipTabs';
 test('Receive only confirmed coverage and operate an isolated television', async ({}, info) => {
   test.setTimeout(155_000);
   await studio(info.outputPath('signal'), async (page, capture) => {
@@ -132,6 +133,7 @@ test('Receive only confirmed coverage and operate an isolated television', async
     const hold = page
       .getByRole('complementary', { name: /First hauler/ })
       .getByRole('region', { name: 'Cargo hold' });
+    await openTab(page, 'Hold');
     const resource = hold.getByRole('combobox', { name: 'Resource' });
     await resource.click();
     await page.keyboard.type('water');

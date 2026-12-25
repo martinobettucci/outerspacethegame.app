@@ -3,6 +3,7 @@
 import { expect, test } from '@playwright/test';
 import { bridgeOrders } from './bridgeOrders';
 import { wheelTo } from './wheelTo';
+import { openTab } from './shipTabs';
 
 const small = process.env.ATG_SMALL_VIEW === '1';
 test.use({
@@ -38,27 +39,27 @@ test('Read the lost output, enlarge the hold and run the same order without loss
   const reserve = deck.getByRole('region', { name: 'Available fabricated items' });
   const rack = deck.getByRole('region', { name: 'Cargo containers' });
   const inspect = async () => {
-    await button('Flight', helm).click();
+    await openTab(helm, 'Flight');
     await expect(button('Open hull', helm)).toBeVisible();
     await button('Open hull', helm).press('Enter');
     await expect(deck).toBeVisible({ timeout: 20_000 });
   };
   const park = async () => {
-    await button('Berth', helm).click();
+    await openTab(helm, 'Berth');
     await button('Warehouse', helm).click();
-    await button('Hold', helm).click();
+    await openTab(helm, 'Hold');
     await expect(button('Retrieve', helm)).toBeVisible();
     await inspect();
   };
   const retrieve = async () => {
     await button('Close hull', deck).click();
-    await button('Hold', helm).click();
+    await openTab(helm, 'Hold');
     await button('Retrieve', helm).click();
-    await button('Berth', helm).click();
+    await openTab(helm, 'Berth');
     await expect(button('Warehouse', helm)).toBeVisible({ timeout: 30_000 });
   };
   const refuel = async () => {
-    await button('Berth', helm).click();
+    await openTab(helm, 'Berth');
     await button('Refuel', helm).click();
     await expect(page.locator('.galaxy-notice')).toContainText('Tank refueled.');
     await inspect();
@@ -141,7 +142,7 @@ test('Read the same forecast in French before the order', async ({ page }, info)
   await button(/Premier cargo/i, page.getByRole('complementary', { name: 'Liste des vaisseaux' })).click();
   await button('Commander le vaisseau').click();
   const helm = page.getByRole('complementary', { name: 'Premier cargo' });
-  await button('Vol', helm).click();
+  await openTab(helm, 'Flight');
   await button('Examiner la coque', helm).press('Enter');
   const deck = page.getByRole('dialog', { name: /Premier cargo/ });
   const rack = deck.getByRole('region', { name: 'Conteneurs de fret' });

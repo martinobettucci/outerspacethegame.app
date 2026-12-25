@@ -8,6 +8,7 @@
  */
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { wheelTo } from './wheelTo';
+import { openTab } from './shipTabs';
 
 test.use({ viewport: { width: 1280, height: 800 } });
 
@@ -91,6 +92,7 @@ test('Population reads in thousands on the colony, its statistics and the depart
     await key('f');
     await button(/Steel Dawn/, page.getByRole('complementary', { name: words.roster })).click();
     await button(words.command).click();
+    await openTab(page.getByRole('complementary', { name: 'Steel Dawn' }), 'Cabin');
     const cabin = page
       .getByRole('complementary', { name: 'Steel Dawn' })
       .getByRole('region', { name: words.cabin, exact: true });

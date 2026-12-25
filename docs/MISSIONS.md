@@ -16,7 +16,6 @@ session `d6a714f1`. Dossiers : `.tmp/claude/<mission>-u/`.
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
 | `claude -p`, Opus | `.tmp/claude/french-names-u/RESUME.md` | `french-names` (O1.52, O1.62) | livré 25/12 19:51, intégré dans la pile, campagne en cours |
-| `claude -p`, Opus | `.tmp/claude/ship-tabs-u/RESUME.md` | `ship-tabs` (O1.63) | livré 19:15, à relire et à intégrer |
 | `claude -p`, Opus | `.tmp/claude/settlement-dome-u/MISSION.md` | `settlement-dome` (O1.72) | livré 25/12 19:55, intégré dans la pile, campagne en cours |
 | `claude -p`, Opus | `.tmp/claude/space-debris-u/MISSION.md` | `space-debris` (O1.67) | en cours, lancée 25/12 18:58, deux heures au plus |
 | `claude -p`, Sonnet | `.tmp/claude/owner-rules-u/MISSION.md` | `owner-rules` (O2.42, O2.43, O3.7) | en cours, lancée 25/12 18:58, deux heures au plus |
@@ -47,6 +46,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 25/12 | `kilo-population` (O1.71) | Sonnet | forfait | 28 min | forfait | acceptée, textes attendus d’un essai complétés |
 | 25/12 | `conquest-proofs` (O4.20) | Opus | forfait | non relevée | forfait | retouchée, une fonction en double retirée |
 | 25/12 | `vaults-founding` (O2.37, O3.5) et sa relecture | Opus | forfait | non relevée | forfait | acceptée, nombres de colons repris en milliers |
+| 25/12 | `ship-tabs` (O1.63) | Opus | forfait | non relevée | forfait | acceptée, essais ajoutés depuis sa base adaptés |
 
 ## Preuves du coordinateur
 

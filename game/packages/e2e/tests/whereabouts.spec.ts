@@ -4,6 +4,7 @@
  * a full port, a hull without a berth, and the same port under a finger. */
 import { devices, expect, test, type Page } from '@playwright/test';
 import { boardHelpers, E2E_PASSWORD, openCard, pickEmailByDna, registerSovereign, shot } from './lib.js';
+import { openTab } from '../proof/shipTabs.js';
 
 const runId = Date.now().toString(36);
 type Fleet = { ships: { id: string; name: string; status: string }[] };
@@ -49,6 +50,7 @@ test('whereabouts: ground, orbit, berths, overflow, and a finger on the port', a
   await expect(position).not.toHaveText(home);
   await hauler.getByRole('button', { name: 'Track ship' }).click();
   await expect(position).toHaveText(home);
+  await openTab(hauler, 'Berth');
   await hauler.getByRole('button', { name: 'Undock' }).click();
   await expect(mark).toHaveText('1', { timeout: 20_000 });
   expect((await fleetOf(page)).ships.find((s) => s.name === 'First hauler')?.status).toBe('hovering');

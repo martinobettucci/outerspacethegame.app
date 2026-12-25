@@ -3,6 +3,7 @@
 import { expect, test } from '@playwright/test';
 import { bridgeOrders } from './bridgeOrders';
 import { wheelTo } from './wheelTo';
+import { openTab } from './shipTabs';
 
 const small = process.env.ATG_SMALL_VIEW === '1';
 test.use({
@@ -63,25 +64,24 @@ test('Order at the warehouse and yard, inspect both extensions, fit and remove t
   const helm = page.getByRole('complementary', { name: 'First hauler' });
   const deck = page.getByRole('dialog', { name: /Open hull First hauler/ });
   const inspect = async () => {
-    await button('Flight', helm).click();
+    await openTab(helm, 'Flight');
     const openHull = button('Open hull', helm);
-    // The helm scrolls between its banks. Activate the focused key after the bank change.
     await expect(openHull).toBeVisible();
     await openHull.press('Enter');
     await expect(deck).toBeVisible({ timeout: 20_000 });
   };
   const park = async () => {
-    await button('Berth', helm).click();
+    await openTab(helm, 'Berth');
     await button('Warehouse', helm).click();
-    await button('Hold', helm).click();
+    await openTab(helm, 'Hold');
     await expect(button('Retrieve', helm)).toBeVisible();
     await inspect();
   };
   const retrieve = async () => {
     await button('Close hull', deck).click();
-    await button('Hold', helm).click();
+    await openTab(helm, 'Hold');
     await button('Retrieve', helm).click();
-    await button('Berth', helm).click();
+    await openTab(helm, 'Berth');
     await expect(button('Warehouse', helm)).toBeVisible({ timeout: 30_000 });
     await inspect();
   };
@@ -189,7 +189,7 @@ test('Read the same orders, rules and hull dossier in French', async ({ page }, 
   await button(/Premier cargo/i, page.getByRole('complementary', { name: 'Liste des vaisseaux' })).click();
   await button('Commander le vaisseau').click();
   const helm = page.getByRole('complementary', { name: 'Premier cargo' });
-  await button('Vol', helm).click();
+  await openTab(helm, 'Flight');
   await button('Examiner la coque', helm).press('Enter');
   const deck = page.getByRole('dialog', { name: /Premier cargo/ });
   await button(/extension de soute N2/i, deck.getByRole('region', { name: 'Objets fabriqués disponibles' })).click();

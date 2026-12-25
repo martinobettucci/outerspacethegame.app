@@ -5,6 +5,7 @@
 /** @verifies docs/BACKLOG.md#O2-24 | docs/GAME_BOOK.md §6/22/27 | docs/DESIGN_GUIDE.md §9.3 | docs/FLIGHT.md §16/18 | docs/DAT.md §14.16/14.17 | docs/MANUAL_PLAN.md §5 */
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { STARGATE_EXIT_SCATTER_MAX_PC } from '@atg/shared';
+import { openTab } from './shipTabs';
 
 // prepareCareer.ts gate lost, TIME_SCALE=1. Each visit consumes its sun.
 const small = process.env.ATG_SMALL_VIEW === '1';
@@ -98,7 +99,7 @@ test('Witness Starfall, read the one-way warning and take Daybreak into open spa
     await expect(passage.getByText('Exit within 15 pc', { exact: true })).toBeInViewport({ ratio: 1 });
   };
   await choose('Daybreak');
-  await button('Berth', traveller).click();
+  await openTab(traveller, 'Berth');
   const link = button('Traverse gate → Draliv · No toll', passage);
   await readGate(link);
   await expect(passage).toContainText('Passage online');
@@ -126,7 +127,7 @@ test('Witness Starfall, read the one-way warning and take Daybreak into open spa
   // keep it deployed after the flare and lose the hauler with the colony.
   await choose('First hauler');
   const collector = helm('First hauler');
-  await button('Systems', collector).click();
+  await openTab(collector, 'Systems');
   const meter = collector.getByRole('region', { name: 'Stellar collector' });
   const deploy = button(/^Harvest Drarux Minor/, meter);
   await deploy.hover();
@@ -160,7 +161,7 @@ test('Witness Starfall, read the one-way warning and take Daybreak into open spa
   await expect(index).not.toContainText('First hauler');
   await expect(traveller.getByText('docked', { exact: true })).toBeVisible();
   await expect(traveller.locator('.helm-signal')).toContainText('Ormir');
-  await button('Berth', traveller).click();
+  await openTab(traveller, 'Berth');
   const exit = button(
     'Traverse gate → Open space near Draliv · No toll · Far world lost, no gate back',
     passage,
@@ -192,10 +193,10 @@ test('Witness Starfall, read the one-way warning and take Daybreak into open spa
   await expect(page.getByRole('status')).toContainText('Gate crossed — scattered off the fixed point.');
   await expect(traveller.getByText('idle', { exact: true })).toBeVisible();
   await expect(traveller.getByText('Deep space', { exact: true })).toBeVisible();
-  await expect(passage).toHaveCount(0);
-  await button('Flight', traveller).click();
+  await expect(traveller.getByRole('region', { name: 'Available gates', includeHidden: true })).toHaveCount(0);
+  const instruments = await openTab(traveller, 'Flight');
   const landed = await position(
-    traveller.getByRole('group', { name: 'Flight instruments' }).getByText(/\d+\.\d+ · \d+\.\d+ pc/),
+    instruments.getByText(/\d+\.\d+ · \d+\.\d+ pc/),
   );
   await shot('08-deep-space');
 

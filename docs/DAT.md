@@ -1754,3 +1754,13 @@ When the last residents leave a world, their ship takes the supplies if the stoc
 Settlers never cross a gate (FLIGHT), so a gate crossing loads nothing.
 
 The guest side of a vault reads `PortBrief.guestPlaces`: null without the parking permission, otherwise one boolean per size over the active warehouses open to guests. It does not reveal rooms, counts or closed warehouses. `POST /ships/:id/warehouse` applies the same rule under lock.
+
+## 14.89 — Tabs of the ship panel
+
+`GalaxyMap` holds the chosen family, so the choice outlives the ship. `ShipInstrument` receives it and shows the first listed family when the ship does not have the chosen one. `ShipBank` marks closed families `hidden` and never unmounts them.
+
+The list of tabs has one source: the mounted families. A `MutationObserver` reads them again on each change, and `holdsSomething` in `components/bankContents.ts` decides whether a family has something to use or to read. A new order placed in a `ShipBank` needs no entry elsewhere.
+
+`shipLamps` in `components/shipLamps.ts` is a pure function of the ship view and its signed programme. `lowGauge` is shared with the gauges, so a gauge and its lamp turn amber together. The lamp repeats what the server already sent and authorizes nothing.
+
+`View` of kind `galaxy` accepts an optional `bank`. A screen that sends the player to an order sets it, and the chart opens the tab with the ship.

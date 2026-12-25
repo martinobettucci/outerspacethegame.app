@@ -762,3 +762,7 @@ steel of that wear. Give no figure and do not name what causes the wear.
 ## 10.87 — Yard exits and founding supplies
 
 Construction explains Leaving the yard once the shipyard is available. Ships and expeditions explain what the settlers take, when it is taken, where to read what is missing and how it comes back. The three amounts are read from `foundingSupplies` in `@atg/shared`. Diplomacy explains Store at this ally and Guest parking. None of these texts names a world, a kind of world or a technology the reader has not met.
+
+## 10.88 — Tabs of a ship
+
+In the flight chapter, after the reading of the helm, explain in both languages that orders are sorted under tabs, that only useful tabs are listed, what stays in view, what the two lamps mean, that a typed quantity is kept, that the open tab follows to the next ship, and the keys. Name no order that the screen of the reader does not show yet. No figure.

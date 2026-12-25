@@ -12,6 +12,7 @@ const printed = process.env.ATG_PRINT_PLAN === '1';
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 import { expect, test, type Locator } from '@playwright/test';
 import { confirmUnlock } from './confirmUnlock';
+import { openTab } from './shipTabs';
 
 const convoy = process.env.ATG_CONVOY === '1';
 const watch = process.env.ATG_WATCH_SURVEY === '1';
@@ -109,6 +110,7 @@ test('Deliver settlers and stores to a charter and bring the transport home', as
   const settlers = helm.getByRole('region', { name: 'Settlers' });
   let hold = helm.getByRole('region', { name: 'Cargo hold' });
   const move = async (item: string, dir: 'Load' | 'Unload', tons = 1) => {
+    await openTab(helm, 'Hold');
     const sel = hold.getByRole('combobox', { name: 'Resource' });
     await sel.click();
     await page.keyboard.type(item);
@@ -143,6 +145,7 @@ test('Deliver settlers and stores to a charter and bring the transport home', as
     await shot(frame);
     await button('Launch', review).click();
     await expect(review).toHaveCount(0);
+    await openTab(helm, 'Berth', { timeout: 180_000 });
     await expect(button('Land', helm)).toBeEnabled({ timeout: 180000 });
     if (narrow && name === 'Ormir') expect(errors).toEqual([]);
     await button('Land', helm).click();
@@ -165,6 +168,7 @@ test('Deliver settlers and stores to a charter and bring the transport home', as
     helm = page.getByRole('complementary', { name: /Freightline/i });
     hold = helm.getByRole('region', { name: 'Cargo hold' });
     await expect(helm.locator('.helm-signal')).toContainText(/docked/i);
+    await openTab(helm, 'Hold');
     if (printed) {
       if (direction === 'Load') {
         const items = hold.getByRole('combobox', { name: 'Load item' });
@@ -188,6 +192,7 @@ test('Deliver settlers and stores to a charter and bring the transport home', as
     if (direction === 'Load') {
       await shot('01-ore');
       await plot(destination, '01-delivery');
+      await openTab(helm, 'Hold');
       await expect(hold).toContainText(printed ? 'ore · 8.0 T' : 'ore · 23.0 T');
       await shot('01-berthed');
     } else await expect(hold).toContainText('Hold empty');
@@ -201,6 +206,7 @@ test('Deliver settlers and stores to a charter and bring the transport home', as
     hold = helm.getByRole('region', { name: 'Cargo hold' });
   }
   await expect(settlers).toContainText('211k/800k');
+  await openTab(helm, 'Hold');
   await expect(hold).toContainText('Hold empty');
   await move('water', 'Load');
   await move('food 3', 'Load');
@@ -211,6 +217,7 @@ test('Deliver settlers and stores to a charter and bring the transport home', as
   await move('water', 'Unload');
   await expect(hold).toContainText('Hold empty');
   if (hostile) {
+    await openTab(helm, 'Cabin');
     await expect(settlers).toContainText('Shortage: surface oxygen does not cover one day.');
     await expect(button('Review landing', settlers)).toBeDisabled();
     await settlers.getByText('Vital reserves', { exact: true }).hover();
@@ -268,6 +275,7 @@ test('Deliver settlers and stores to a charter and bring the transport home', as
     await watcher.close();
   }
   await plot('Ormir', '07-return');
+  await openTab(helm, 'Cabin');
   await expect(settlers).toContainText('0/800k');
   if (!narrow) await shot('08-back');
   await button('Log out').click();

@@ -11,6 +11,7 @@
  */
 import { expect, test } from '@playwright/test';
 import { boardHelpers, pickEmailByDna, registerSovereign, shot } from './lib.js';
+import { openTab } from '../proof/shipTabs.js';
 
 const runId = Date.now().toString(36);
 
@@ -124,7 +125,7 @@ test('items : fabriqué au workshop, entreposé, installé sur coque entreposée
       .selectOption(`ship:${haulerId}`);
     await expect(haulerPanel).toBeVisible({ timeout: 1_500 });
   }).toPass({ timeout: 30_000 });
-  await haulerPanel.getByRole('button',{name:'Hold',exact:true}).click()
+  await openTab(haulerPanel, 'Hold');
   await haulerPanel
     .getByLabel('Install item',{exact:true})
     .selectOption('advanced_refueling_system');

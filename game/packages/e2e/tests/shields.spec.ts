@@ -10,6 +10,7 @@
  */
 import { expect, test } from '@playwright/test';
 import { galaxyLabel, pickEmailByDna, registerSovereign, shot } from './lib.js';
+import { openTab } from '../proof/shipTabs.js';
 
 const runId = Date.now().toString(36);
 
@@ -109,7 +110,7 @@ test('champ stellaire : péage sans adaptation, morphose sur place, plus rien ap
 
   // 5. Morphose SUR PLACE (temps seul — pas d'atelier, pas de coût) ;
   //    la coque est immobilisée pendant la réécriture (moveShip refusé).
-  await haulerPanel.getByRole('button',{name:'Systems',exact:true}).click()
+  await openTab(haulerPanel, 'Systems');
   await haulerPanel.getByRole('button', { name: morphLabel }).click();
   await expect(page.getByRole('status')).toContainText('Molecular rewrite');
   const blocked = await page.request.post(`/api/ships/${haulerId}/move`, {
@@ -148,6 +149,7 @@ test('champ stellaire : péage sans adaptation, morphose sur place, plus rien ap
     await page
       .getByLabel('Galaxy contact index')
       .selectOption(`ship:${haulerId}`);
+    await openTab(haulerPanel, 'Flight', { timeout: 1_500 });
     await expect(haulerPanel.getByRole('region',{name:'Hull'})).toBeVisible({
       timeout: 1_500,
     });

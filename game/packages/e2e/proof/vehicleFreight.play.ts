@@ -4,6 +4,7 @@ import { expect, test } from '@playwright/test';
 import { localRun } from '../localRun';
 import { bridgeOrders } from './bridgeOrders';
 import { gatePlayer, LOCAL_CAREER_PASSWORD } from '../../server/src/db/proofIndustry';
+import { openTab } from './shipTabs';
 
 // Use a fresh gate freight demonstration, with test endpoints off.
 // Only the local demonstration identity is shared with preparation.
@@ -91,9 +92,11 @@ test('carry Kestrel from the home warehouse to the colony in First hauler', asyn
   await expect(hold.locator('.vf-dossier')).toContainText('Dock at a planet');
   await shot('05-in-flight');
   await button('Close hull').click();
+  await openTab(helm, 'Berth', { timeout: 180_000 });
   await expect(button('Land', helm)).toBeEnabled({ timeout: 180_000 });
   await button('Land', helm).click();
   await expect(helm.locator('.helm-signal')).toContainText('docked');
+  await openTab(helm, 'Flight');
   await button(/Open hull/, helm).click();
   await button(/Aboard · Kestrel/, hold).click();
   await expect(hold.locator('.vf-dossier')).toContainText('Draliv');

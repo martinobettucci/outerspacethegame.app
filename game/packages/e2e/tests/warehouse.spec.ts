@@ -13,6 +13,7 @@
  */
 import { expect, test } from '@playwright/test';
 import { boardHelpers, pickEmailByDna, registerSovereign, shot } from './lib.js';
+import { openTab } from '../proof/shipTabs.js';
 
 const runId = Date.now().toString(36);
 
@@ -86,6 +87,7 @@ test('entrepôt : warehouse → crew libéré → re-crew → balances → redé
   await expect(crew).toContainText(/pilot/i);
   await crew.getByRole('button',{name:'Return to ship'}).click();
 
+  await openTab(page, 'Berth');
   await haulerPanel.getByRole('button', { name: 'Warehouse' }).click();
   await expect(page.getByRole('status')).toContainText(
     'Hull warehoused — crew released to your hand.',
@@ -137,6 +139,7 @@ test('entrepôt : warehouse → crew libéré → re-crew → balances → redé
       .selectOption(`ship:${haulerId}`);
     await expect(haulerPanel).toBeVisible({ timeout: 1_500 });
   }).toPass({ timeout: 30_000 });
+  await openTab(haulerPanel, 'Hold');
   await expect(haulerPanel.getByText(/Zero upkeep in the vehicle warehouse/)).toBeVisible();
   await haulerPanel.getByRole('button', { name: 'Retrieve' }).click();
   // Ce monde n'a pas encore de port : aucun quai ne peut recevoir la coque.

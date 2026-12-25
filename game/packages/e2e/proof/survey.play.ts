@@ -11,6 +11,7 @@
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–8 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–3 | docs/DAT.md §14 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §1/§19 */
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { openTab } from './shipTabs';
 
 test.use({ viewport: { width: 1440, height: 900 } });
 
@@ -116,6 +117,7 @@ test('Raise a pad, inspect the probes, scoop and rendezvous to refuel a hauler',
     await shot('05-deployed-' + n);
   }
   await button('Command ship').click();
+  await openTab(page, 'Systems');
   const first = button(/Use .+ later/, order).first();
   const original = await first.getAttribute('aria-label');
   await first.click();
@@ -131,6 +133,7 @@ test('Raise a pad, inspect the probes, scoop and rendezvous to refuel a hauler',
   await button('Fleet', nav).click();
   await roster(3);
   await button('Command ship').click();
+  await openTab(page, 'Systems');
   await expect(button(/Use .+ later/, order).nth(1)).toHaveAttribute('aria-label', original!);
 
   await button('Send ship').click();
@@ -143,9 +146,11 @@ test('Raise a pad, inspect the probes, scoop and rendezvous to refuel a hauler',
   await expect(page.getByRole('region', { name: 'Active fleet operations' })).toHaveCount(0, {
     timeout: 60000,
   });
+  await openTab(page, 'Flight');
   await expect(page.getByText('Probe telescope', { exact: true })).toBeVisible();
   await expect(page.getByRole('region', { name: 'Fuel', exact: true })).toContainText('-0.03');
   await shot('08-star');
+  await openTab(page, 'Systems');
   await button(/Star scoop/).click();
   await expect(page.getByText(/Tank filled from starlight/)).toBeVisible();
   await wait(520);
@@ -161,6 +166,7 @@ test('Raise a pad, inspect the probes, scoop and rendezvous to refuel a hauler',
     await button('Fleet', nav).click();
     await button(/First hauler/i, fleet).click();
     await button('Command ship').click();
+    await openTab(page, 'Flight');
   };
   const ops = page.getByRole('region', { name: 'Active fleet operations' });
   const voyage = async () => {
@@ -208,7 +214,7 @@ test('Raise a pad, inspect the probes, scoop and rendezvous to refuel a hauler',
   await shot('12-rendezvous');
   await voyage();
   await wait(500);
-  await button('Systems', page.getByRole('group', { name: 'Ship instruments' })).click();
+  await openTab(page, 'Systems');
   await shot('13-link');
 
   const panel = page.getByRole('region', { name: 'Tanker anchor (L3)' });

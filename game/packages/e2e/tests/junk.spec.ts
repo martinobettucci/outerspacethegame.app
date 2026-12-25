@@ -14,6 +14,7 @@ import {evalJunkAmount} from '@atg/shared'
  */
 import { expect, test } from '@playwright/test';
 import { boardHelpers, installRigViaPipeline, pickEmailByDna, registerSovereign, shot } from './lib.js';
+import { openTab } from '../proof/shipTabs.js';
 
 const runId = Date.now().toString(36);
 
@@ -128,6 +129,7 @@ test('junk : larguer crée le champ, collecter le résorbe', async ({ page }) =>
       .selectOption(`ship:${haulerId}`);
     await expect(haulerPanel).toBeVisible({ timeout: 1_500 });
   }).toPass({ timeout: 30_000 });
+  await openTab(haulerPanel, 'Hold');
   await haulerPanel.getByLabel('Dump tons').fill('2');
   const {timeScale}=await page.request.get('/api/me').then(r=>r.json())
   const beforeDump=Date.now()
@@ -137,6 +139,7 @@ test('junk : larguer crée le champ, collecter le résorbe', async ({ page }) =>
     'Cargo jettisoned — a junk field spreads here.',
   );
   const debris=haulerPanel.getByText(/Junk field here/)
+  await openTab(haulerPanel, 'Systems');
   await expect(debris).toBeVisible({timeout:15000})
   const [amount,rate]=((await debris.innerText()).match(/\d+\.\d+/g)??[]).map(Number)
   expect(amount!).toBeGreaterThanOrEqual(evalJunkAmount(2,beforeDump,Date.now(),timeScale)-.05)
@@ -145,6 +148,7 @@ test('junk : larguer crée le champ, collecter le résorbe', async ({ page }) =>
   // Two tonnes thin out long before they could take this hull. The gauge
   // follows the field instead of keeping the rate of the first instant.
   const wear=haulerPanel.getByText(/-[01]\.\d\d HP\/day · Debris is wearing this hull/)
+  await openTab(haulerPanel, 'Flight');
   await expect(wear).toBeVisible()
   const gauge=async()=>Number((await wear.innerText()).match(/-(\d\.\d\d)/)![1])
   const first=await gauge()
@@ -155,12 +159,14 @@ test('junk : larguer crée le champ, collecter le résorbe', async ({ page }) =>
   // 5. COLLECTE : le junk embarque, le champ se dissipe, l'usure cesse.
   const beforeScoop=Date.now()
   // O2.31. The load is announced beside the order.
+  await openTab(page, 'Systems');
   await expect(haulerPanel.locator('#junk-intake')).toHaveText(/^Loads \d(\.\d+)? T\.$/);
   await haulerPanel.getByRole('button', { name: 'Collect junk' }).click();
   const afterScoop=Date.now()
   await expect(page.getByRole('status')).toContainText(
     'Scoop complete — junk aboard.',
   );
+  await openTab(haulerPanel, 'Hold');
   await expect(haulerPanel.getByText(/junk · [12]\.\d+ T/i)).toBeVisible({timeout:15000})
   await expect(haulerPanel.getByText(/Junk field here/)).toHaveCount(0, {
     timeout: 15_000,

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-63 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/DESIGN_SYSTEM.md §7 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/DESIGN_SYSTEM_APP.md §14.93 */
 /** @spec docs/BACKLOG.md#O2-35 | docs/FLIGHT.md §27 | docs/FLEET_INSTRUCTIONS.md §11 | docs/DAT.md §14.49 | docs/DESIGN_SYSTEM_APP.md §14.70 | docs/MANUAL_PLAN.md §10.49 */
 /** @spec docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.3–§14.5 | docs/OVERHAUL.md §O1 | docs/ASSET_PIPELINE.md §10 | docs/MANUAL_PLAN.md §10 */
@@ -28,16 +29,16 @@
 .helm-signal span,.helm-coords span{color:#d9ecf7;text-transform:none;text-align:right;font-size:12px;letter-spacing:.025em;overflow-wrap:anywhere}
 .helm-index{display:flex;align-items:stretch;gap:4px}
 .helm .helm-index>button{
-  display:flex;flex-direction:column;gap:3px;align-items:center;justify-content:center;flex:1;
+  position:relative;display:flex;flex-direction:column;gap:3px;align-items:center;justify-content:center;flex:1;
   background:var(--cap);box-shadow:var(--raised);border:0!important;border-radius:4px;
   min-height:47px;font:500 11px/1.2 var(--font-body);color:#e2eef8;cursor:pointer;padding:4px 1px;
 }
 .helm .helm-index>button svg{color:#a7cddc}
-.helm .helm-index>button[aria-current]{
+.helm .helm-index>button[aria-selected=true]{
   background:linear-gradient(#2c201950,#5a341930),var(--smoke);box-shadow:var(--well),inset 0 -3px #f4bc68;
   color:var(--light-warm);text-shadow:var(--phosphor-amber)
 }
-.helm .helm-index>button[aria-current] svg{color:var(--light-warm)}
+.helm .helm-index>button[aria-selected=true] svg{color:var(--light-warm)}
 .helm .helm-index>button:hover{color:#ffebbe;filter:brightness(1.16)}
 .helm .chart-launch{min-height:42px;width:100%;font-size:14px}
 .helm .helm-scroll{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;
@@ -45,7 +46,18 @@
 .helm .helm-scroll:focus-visible{outline-offset:-2px}
 .helm-bank{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:7px;
   color:#d5e5ee;font-size:13px;border-radius:4px;padding:2px 2px 6px}
-.helm-bank:not(:has(>h3+*)){display:none}
+.helm-bank[hidden]{display:none}
+.helm-index .hw-led{position:absolute;top:4px;right:4px}
+/* A round lamp means work in progress. An amber diamond asks for a decision. */
+.helm-index [data-lamp=urgent] .hw-led{
+  border-radius:1px;transform:rotate(45deg);
+  background:radial-gradient(circle at 38% 36%,white,#ffce7d 40%,#d56a21 70%,#6b2c0b);
+  box-shadow:0 0 0 1px #0b0502,0 0 6px #ffa14ccc,0 0 13px #ff8a355c;
+}
+@media (forced-colors:active){
+  .helm .helm-index>button[aria-selected=true]{outline:2px solid Highlight;outline-offset:-3px}
+  .helm-index .hw-led{forced-color-adjust:none}
+}
 .helm-bank:focus{outline:none}
 .helm-bank:focus-visible{box-shadow:inset 0 0 0 1px #ffcf87}
 .helm-bank>h3{

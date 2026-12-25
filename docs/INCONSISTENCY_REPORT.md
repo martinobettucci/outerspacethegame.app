@@ -97,3 +97,9 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Status: open
 - Constat : `POST /test/ship-fuel` (`setShipFuelForTest`, `services/ships.ts`) verrouille le vaisseau avant son monde. Le recalcul d’un monde verrouille dans l’ordre inverse.
 - Mesure : un interblocage relevé une fois dans le journal de la base pendant `colonization.spec.ts`, le 2026-12-25. L’essai échoue alors à la ligne qui remplit le réservoir. La route n’existe pas hors des essais. Les ordres des joueurs verrouillent d’abord le monde.
+
+### Un vaisseau remisé sans port reste bloqué
+
+- Status: open
+- Constat : la commande de remise reste offerte sur un monde sans spatioport. Depuis O2.37, le vaisseau n’en ressort que vers un quai. Un nouveau joueur peut donc remiser son seul cargo, puis ne plus pouvoir s’en servir avant son premier spatioport. Rien ne le prévient avant l’ordre.
+- Mesure : `stationTabs.play.ts` sur un compte neuf, bouton Retrieve sans effet après Warehouse.

@@ -712,14 +712,13 @@ close key outside the viewport. Keep the ship, destination or reticle
 in the visible part of the chart. The commander can start a course from
 anywhere on the instrument.
 
-Provide a short, tactile index of the actual systems available to this
-ship. Include a primary flight section with hull inspection and crew,
-handling for cargo and passengers, station services, and machinery or
-field work as appropriate. Do not show a dead shortcut. Keep each action
-in a single place and separate dangerous work from routine service. Use
-small gauges and a clear visual indication of the active section. An
-index key scrolls to and focuses the corresponding controls. Normal
-scrolling, Tab, Shift+Tab, Enter and Escape must also work. A background
+The orders of a ship are sorted into families: Flight, Berth, Hold, Cabin, Trade and Systems. They are real tabs, and one family is visible at a time. The ship's name, its state, its timer and the launch key stay outside the tabs, always in view. List a tab only when its family has something to use or to read for this ship. A title, an empty group or locked controls without a reason do not count. A ship with a single family shows no tab row. Keep each action in a single place and separate dangerous work from routine service.
+
+Closed families stay mounted and carry `hidden`. Typed quantities, timers and the scroll position of each family survive a change of tab. The chosen tab belongs to the commander. It moves to the next ship that has it, and waits when a ship does not.
+
+A tab can carry one lamp. An amber diamond asks for a decision, such as a low gauge or a paused programme. A round lamp marks work that continues on its own. The shape changes with the colour, and the tooltip and the accessible description say which it is. The amber diamond wins when both apply.
+
+Left, Right, Home and End move between tabs and open them at once. The row is a single Tab stop, and the next stop is inside the open family. Enter, Escape and normal scrolling also work. A control that points to an order opens its tab first. When an order removes the control that was pressed, focus goes to the open family. A background
 survey preserves the command, typed quantities, scroll and selection.
 Switching ships clears proposals for the previous ship. Keyboard focus
 must return to the initiating control after cancelling a review.

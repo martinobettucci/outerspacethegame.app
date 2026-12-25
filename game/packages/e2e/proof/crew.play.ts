@@ -2,6 +2,7 @@
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–7 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–3 | docs/DAT.md §14 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §1/§19 */
 import { expect, test } from '@playwright/test';
+import { openTab } from './shipTabs';
 
 test.use({ viewport: { width: 1280, height: 800 } });
 test('Reassign the original pilot, visit Recruitment and return to the same ship', async ({
@@ -40,6 +41,7 @@ test('Reassign the original pilot, visit Recruitment and return to the same ship
   await expect(manifest).toBeFocused();
   await button('Command ship').click();
   const deck = page.getByRole('complementary', { name: 'First hauler' });
+  await openTab(deck, 'Berth');
   await deck.getByRole('button', { name: 'Warehouse', exact: true }).click();
   await expect(manifest).toContainText('0/1');
   await manifest.click();

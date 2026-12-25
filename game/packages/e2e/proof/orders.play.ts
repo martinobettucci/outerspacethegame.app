@@ -5,6 +5,7 @@
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–8 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–3 | docs/DAT.md §14 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §1/§19 */
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { openTab } from './shipTabs';
 
 test.use({ viewport: { width: 1280, height: 800 } });
 
@@ -45,7 +46,7 @@ test('Draft a bridge order, restore its signed terms, then disarm from the marke
   const helm = async () => {
     await key('f');
     await button('Command ship').click();
-    await button('Trade', vessel).click();
+    await openTab(vessel, 'Trade');
     await orders.click();
     await expect(d).toContainText('First hauler');
   };

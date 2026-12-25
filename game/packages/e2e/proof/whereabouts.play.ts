@@ -5,6 +5,7 @@
  * the hauler in the warehouse: that releases its pilot, so prepare a new
  * database before another run. */
 import { devices, expect, test, type Locator, type Page } from '@playwright/test';
+import { openTab } from './shipTabs';
 
 const { defaultBrowserType: _, ...phone } = devices['Pixel 7 landscape'];
 const words = {
@@ -91,6 +92,7 @@ async function visit(page: Page, lang: 'en' | 'fr', keyboard: boolean, folder: (
   await expect(desk).toBeVisible();
 
   // Off the berth, the hull comes back on the chart and circles the world.
+  await openTab(desk, 'Berth');
   await press(desk.getByRole('button', { name: w.off, exact: true }));
   await count(1);
   await shot('3-orbit');
@@ -121,7 +123,9 @@ async function visit(page: Page, lang: 'en' | 'fr', keyboard: boolean, folder: (
     await press(port);
     await press(button(w.command + w.hauler + ' · ' + w.dock));
     await expect(desk).toBeVisible();
+    await openTab(desk, 'Berth');
     await press(desk.getByRole('button', { name: w.keep, exact: true }));
+    await openTab(desk, 'Hold');
     await expect(desk.getByRole('button', { name: w.back, exact: true })).toBeVisible();
     await count(2);
     await press(world);

@@ -13,6 +13,7 @@
  */
 import { expect, test } from '@playwright/test';
 import { boardHelpers, installRigViaPipeline, pickEmailByDna, registerSovereign, shot } from './lib.js';
+import { openTab } from '../proof/shipTabs.js';
 
 const runId = Date.now().toString(36);
 
@@ -235,7 +236,7 @@ test('salvage : le cimetière est un marché — épave réclamée en 2 h', asyn
       .selectOption(`ship:${haulerId}`);
     await expect(haulerPanel).toBeVisible({ timeout: 1_500 });
   }).toPass({ timeout: 30_000 });
-  await haulerPanel.getByRole('button',{name:'Systems',exact:true}).click();
+  await openTab(haulerPanel, 'Systems');
   await haulerPanel
     .getByRole('button', { name: new RegExp(`Claim ${victimName} .*${victimId.slice(0,6)}`,'i') })
     .click();

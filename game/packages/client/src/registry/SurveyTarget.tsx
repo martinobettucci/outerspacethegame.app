@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-63 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/DESIGN_SYSTEM.md §7 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 import { BookOpen, Crosshair, Users, Rocket } from 'lucide-react';
 import {
@@ -12,6 +13,7 @@ import {
 import { useAppState } from '../state';
 import type { PlanetDetail, ShipView } from '../api';
 import { LandfallChecklist } from './LandfallChecklist';
+import type { Bank } from '../i18n/banks';
 import { WorldLens } from './WorldLens';
 export function SurveyTarget({
   lang,
@@ -42,8 +44,8 @@ export function SurveyTarget({
   const cargo =
     fleet.find((s) => s.hullCategory === 'cargo' && s.dockedBodyId === p.id) ??
     fleet.find((s) => s.hullCategory === 'cargo');
-  const approach = (s?: ShipView) =>
-    s ? setView({ kind: 'galaxy', shipId: s.id }) : setView({ kind: 'galaxy', fleet: true });
+  const approach = (s: ShipView | undefined, bank: Bank) =>
+    s ? setView({ kind: 'galaxy', shipId: s.id, bank }) : setView({ kind: 'galaxy', fleet: true });
   const cohorts = civic.reduce(
     (n, s) => ({
       children: n.children + s.settlerManifest.children,
@@ -100,7 +102,7 @@ export function SurveyTarget({
           <button
             type="button"
             className="rg-key"
-            onClick={() => approach(p.climate === 'poison' ? cargo : ship)}
+            onClick={() => (p.climate === 'poison' ? approach(cargo, 'Hold') : approach(ship, 'Cabin'))}
           >
             <Users />
             {p.climate === 'poison'
@@ -151,8 +153,8 @@ export function SurveyTarget({
             }
             dayFoodKg={heads * POP_NEEDS_PER_1000_PER_DAY.food}
             hasCivilian={!!civic.length}
-            onFleet={() => approach(ship)}
-            onFreight={() => approach(cargo)}
+            onFleet={() => approach(ship, 'Cabin')}
+            onFreight={() => approach(cargo, 'Hold')}
             onHelp={openHelp}
           />
           {people < COLONY_MIN_SETTLERS && p.climate !== 'poison' && (

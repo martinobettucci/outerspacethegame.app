@@ -5,6 +5,7 @@
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–8 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–3 | docs/DAT.md §14 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §1/§19 */
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { openTab, shipTab } from './shipTabs';
 
 test.use({ viewport: { width: 1280, height: 800 } });
 
@@ -41,7 +42,7 @@ test('Operate ship controls and the physical mixer, then recover the stored sett
   await key('f');
   await button('Command ship').click();
   const vessel = page.getByRole('complementary', { name: /First hauler/i });
-  const index = vessel.getByRole('group', { name: 'Ship instruments' });
+  const index = vessel.getByRole('tablist', { name: 'Ship instruments' });
   await expect(index).toBeVisible();
   await wait(1900);
   await shot('first');
@@ -52,22 +53,22 @@ test('Operate ship controls and the physical mixer, then recover the stored sett
   await shot('disarmed');
   await button('Arm auto-flee', sv).click();
   await expect(sv).toContainText('armed');
-  await button('Berth', index).click();
+  await openTab(vessel, 'Berth');
   await button('Refuel', vessel).click();
   await expect(vessel).toContainText('60.0/60');
-  await button('Flight', index).click();
+  await openTab(vessel, 'Flight');
   await wait(1200);
   await shot('ready');
-  for (const station of ['Berth', 'Hold', 'Trade', 'Systems', 'Flight']) {
-    const target = button(station, index);
+  for (const station of ['Berth', 'Hold', 'Trade', 'Systems', 'Flight'] as const) {
+    const target = shipTab(vessel, station);
     if (await target.isVisible()) {
       await target.click();
       await wait(400);
       await shot('key-' + station);
-      await expect(target).toHaveAttribute('aria-current', 'location');
+      await expect(target).toHaveAttribute('aria-selected', 'true');
     }
   }
-  await button('Hold', index).click();
+  await openTab(vessel, 'Hold');
   await key('Tab');
   await wait(4800);
   await shot('hold-focus');

@@ -10,6 +10,7 @@
 /** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–3 | docs/DAT.md §14 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §1/§19 */
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { people } from '@atg/shared';
+import { openTab } from './shipTabs';
 
 test.use({ viewport: { width: 1280, height: 800 } });
 
@@ -184,6 +185,7 @@ test('Build a paid yard and an interplanetary link, set a toll and cross the ape
   await button(/Sovereign/, page.getByRole('complementary', { name: 'Fleet roster' })).click();
   await button('Command ship').click();
   const passage = page.getByRole('region', { name: 'Available gates' });
+  await openTab(page, 'Berth');
   await expect(passage).toContainText('Owner passage · no toll');
   await button('Inspect gate', passage).click();
   await wait(1680);
@@ -191,7 +193,7 @@ test('Build a paid yard and an interplanetary link, set a toll and cross the ape
   await button(/Traverse gate → Draliv · No toll/i, passage).click();
   await expect(page.getByText(/Gate crossed/)).toBeVisible();
   await shot('11a-jump');
-  await expect(passage).toHaveCount(0);
+  await expect(page.getByRole('region', { name: 'Available gates', includeHidden: true })).toHaveCount(0);
   await wait(1600);
   await shot('12-exit');
   await Promise.all([

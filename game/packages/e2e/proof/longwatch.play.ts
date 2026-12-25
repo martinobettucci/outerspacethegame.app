@@ -2,6 +2,7 @@
 /** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–8.1 | docs/SCHEMA.md §078/078.1 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14.2 | docs/DESIGN_SYSTEM_APP.md §14.33.2 | docs/MANUAL_PLAN.md §10.11.2 */
 import { expect, test, type Locator } from '@playwright/test';
 import { bridgeOrders } from './bridgeOrders';
+import { openTab } from './shipTabs';
 const compact = process.env.ATG_SMALL_VIEW === '1';
 test.use({
   viewport: compact ? { width: 1152, height: 720 } : { width: 1366, height: 840 },
@@ -68,11 +69,13 @@ test('Staff a medium combat hull and complete the two-leg patrol with people and
   await button('Command ship').click();
   console.log('ALDEBARAN', (await helm(shipName).innerText()).slice(0, 800));
   await shot('05-helm');
+  await openTab(helm(shipName), 'Berth');
   await button('Provision', helm(shipName)).click();
   await expect(notice).toContainText('Loaded · Food');
   await button('Refuel', helm(shipName)).click();
   await expect(notice).toContainText('Tank refueled.');
   await shot('09-full');
+  await openTab(helm(shipName), 'Flight');
   await open();
   await button('Patrol', desk).click();
   const waypoint = desk.getByRole('searchbox');

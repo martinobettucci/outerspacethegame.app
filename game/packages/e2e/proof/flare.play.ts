@@ -3,6 +3,7 @@
 /** @verifies docs/BACKLOG.md#O2-19 | docs/FLIGHT.md §17 | docs/GAME_BOOK.md §21/§22 | docs/ANIMATION.md §2 | docs/DESIGN_SYSTEM_APP.md §14.34 | docs/DAT.md §14.16 | docs/MANUAL_PLAN.md §10.13 */
 /** @spec docs/BACKLOG.md#O2-19 | docs/FLIGHT.md §17 | docs/GAME_BOOK.md §21/§22 | docs/ANIMATION.md §2 | docs/DESIGN_SYSTEM_APP.md §14.34 | docs/DAT.md §14.16 | docs/MANUAL_PLAN.md §10.13 */
 import { expect, test, type Page, type Locator } from '@playwright/test';
+import { openTab } from './shipTabs';
 
 const full = process.env.ATG_SOLAR_END === 'full';
 const reduced = process.env.ATG_SMALL_VIEW === '1';
@@ -93,6 +94,7 @@ test('Read the flare, set a heat-safe working distance, stow and reopen the rig,
   await expect(operations).toBeVisible();
   await shot('05-approach');
   const rig = button(/Harvest Ryne Alpha/);
+  await openTab(page, 'Systems', { timeout: 172_000 });
   await expect(rig).toBeVisible({ timeout: 172_000 });
   await expect(rig).toContainText('+16.7');
   await shot('06-soundings');
@@ -118,7 +120,7 @@ test('Read the flare, set a heat-safe working distance, stow and reopen the rig,
     await auth();
     await expect(sun).toBeVisible();
     await findShip();
-    await button('Systems').click();
+    await openTab(page, 'Systems');
     await expect(counter).toContainText('STANDBY');
     await expect(counter).toContainText(/Tank 59\.\d+ \/ 60 u/);
     await expect(button(/Harvest Ryne Alpha/)).toBeEnabled();

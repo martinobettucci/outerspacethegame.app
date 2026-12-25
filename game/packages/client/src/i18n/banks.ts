@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-63 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/DESIGN_SYSTEM.md §7 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 import type { Language } from './terms';
 const en = {
@@ -37,3 +38,8 @@ export const bankKeys: Record<Language, Record<Bank, string>> = {
   },
 };
 export const establishing = { en: 'Colony establishment', fr: 'Fondation de colonie' };
+/** Spoken and shown on hover beside a lit tab. The colour never carries it alone. */
+export const lampNotes = {
+  en: { urgent: 'Needs attention', active: 'Work in progress' },
+  fr: { urgent: 'Demande votre attention', active: 'Travail en cours' },
+};
