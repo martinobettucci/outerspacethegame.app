@@ -9404,3 +9404,20 @@ Décision : la Bourse devient un poste de la passerelle, sous le Marché, avec l
 - Tranché : ce qui consomme le stock de l’hôte n’est jamais donné par défaut. Atterrir et rester à quai sont gratuits au départ, l’hôte peut les faire payer.
 - Tranché : une réparation se paie d’avance, la part non faite est rendue. Écarté : une dette, qui pourrait retenir un vaisseau et recréer le blocage que le carburant accepté partout veut supprimer.
 - Marge proposée de 10 % [TUNE], à régler par une mesure d’équilibrage.
+
+### 2026-12-25 · O6.53 · Usages des quatre modèles d’OpenCode
+
+- Neuf tâches tirées du dépôt, corrigées par script : un libellé, des dépendances, dix questions sur un document, trois défauts d’un calcul de carburant, deux algorithmes spécifiés, la relecture de dix fonctions, la lecture d’un écran, un relevé exhaustif d’exports.
+
+| Modèle | Justesse | Durée d’une tâche | Coût d’une tâche |
+|---|---|---|---|
+| Sonnet 5.6 `medium` | tout juste, 12 missions | 9 à 55 s | environ 0,056 $ |
+| Haiku 5.5 | 10 missions sur 12 sans faute : un défaut sur trois manqué une fois, un cas limite sur douze | 10 à 79 s | environ 0,005 $ |
+| DeepSeek Flash v4.1 | tout juste, 12 missions | 13 à 337 s | gratuit |
+| Qwen 3.6 | juste sur le libellé et les dépendances, 9/10 sur le document, 4/5 en relecture, 6/10 sur l’écran, 2/6 sur les défauts | 51 à 258 s, trois missions non finies en quatre à sept minutes | gratuit |
+
+- Les vraies missions du jour coûtent plus que ces tâches : 0,83 $ et 1,61 $ avec Sonnet. Cent dollars en paient entre 60 et 120 par mois.
+- DeepSeek a atteint sa limite gratuite en lançant quatre missions ensemble, après 22 sessions et environ 15 millions de jetons dans la journée. Il répondait de nouveau quelques minutes plus tard. La règle exacte de cette limite n’est pas connue.
+- Tranché : Haiku par défaut, DeepSeek pour la logique, Sonnet pour ce qui est délicat ou pressé, Qwen pour le très simple sans urgence. Écarté : Sonnet par défaut, onze fois plus cher pour un gain visible seulement sur les tâches dures.
+- Tranché : les seuils de budget (80 $, 95 $) et de charge sont des choix prudents, pas des mesures.
+- Limites de l’essai : une ou deux exécutions par tâche, sur une machine déjà chargée par d’autres travaux. L’essai du relevé exhaustif de Qwen a été gêné par des missions en double, lancées par erreur.

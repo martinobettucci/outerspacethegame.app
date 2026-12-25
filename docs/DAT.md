@@ -1572,7 +1572,7 @@ in a bubblewrap sandbox. The mission folder must be under `.tmp/claude/` and is 
 only writable part of the repository. Documents, scripts, tests, tools and the
 game are mounted read-only from the list of files that Git tracks, with `.git`.
 Untracked files, `assets`, the settings of the agents, the other missions and the rest of the
-user's account are not mounted. The environment is not passed on. Only the three
+user's account are not mounted. The environment is not passed on. Only the four
 models named in CLAUDE_PROJECT.md are accepted.
 
 Limits: OpenCode's own state and credentials are mounted, because it needs them to

@@ -79,19 +79,35 @@ S'applique à l'agent principal, que ce soit Claude Code ou Codex.
   En session de fond, remplacer `-p` par `--bg` et ajouter
   `"worktree":{"bgIsolation":"none"}` aux réglages.
 - **Lancement d'OpenCode CLI** (exigence du responsable, 25 décembre 2026),
-  trois aides d'appoint :
-  - DeepSeek Flash v4.1, gratuit et limité : tâches de difficulté moyenne,
-    logique et corrections de défauts. Jamais de conception ni de 3D.
-    modèle `opencode/deepseek-v4.1-flash-free`.
-  - Sonnet 5.6, effort `medium`, petit crédit mensuel payant : tâches simples,
-    relire, vérifier, lire un écran.
-    modèle `anthropic/claude-sonnet-5-6#medium`.
-  - Qwen 3.6, serveur privé du responsable : tâches très simples, sans jugement
-    à porter. Changer une classe CSS ou un libellé, relire un document et le
-    résumer, trouver une dépendance de code. Une tâche, un ou deux fichiers
-    nommés dans la mission. Au-delà, prendre un autre modèle. Un résumé peut
-    perdre une condition : vérifier dans la source avant de s'y appuyer.
-    modèle `lelabs/qwen3.6:35b`.
+  quatre modèles d'appoint. Aucun n'écrit dans le projet : il rapporte dans son
+  dossier et l'agent principal intègre. Usages fixés sur essais (JOURNAL O6.53) :
+  - Haiku 5.5, `anthropic/claude-haiku-5-5` : choix par défaut de toute tâche
+    bornée. Libellé, classe CSS, dépendances, résumé, lecture d'un écran,
+    relecture d'un fichier contre sa règle, petite fonction entièrement
+    spécifiée. Rapide, et environ onze fois moins cher que Sonnet.
+  - DeepSeek Flash v4.1, `opencode/deepseek-v4.1-flash-free` : premier choix pour
+    la logique, la recherche d'un défaut et les longues lectures, tant que sa
+    limite gratuite le permet. Une mission à la fois. Jamais de conception ni
+    de 3D.
+  - Sonnet 5.6, `anthropic/claude-sonnet-5-6#medium` : seconde lecture d'une
+    livraison délicate, défaut à plusieurs causes, logique lorsque DeepSeek est
+    à sa limite, ou réponse attendue pour continuer.
+  - Qwen 3.6, `lelabs/qwen3.6:35b`, serveur privé du responsable, sans limite :
+    tâche très simple et jamais pressée, sur un ou deux fichiers nommés.
+    Libellé, classe CSS, recherche d'un nom, premier résumé. Une mission à la
+    fois, dix minutes au plus. Jamais un défaut à corriger, un relevé exhaustif
+    ni un chiffre lu sur un écran.
+  - Relais : « Free usage limit reached » veut dire que DeepSeek est à sa
+    limite. Ne pas insister, passer à Haiku si la tâche est simple, à Sonnet
+    sinon, et réessayer DeepSeek dix minutes plus tard. Une tâche ratée deux fois
+    monte d'un modèle : Qwen, Haiku, Sonnet, puis Claude Opus.
+  - Restent à Claude Opus : la conception, la 3D, l'architecture, un changement
+    sur plusieurs paquets et l'intégration.
+  - Budget de Sonnet et Haiku : 100 $ par mois au plus, ensemble. Le relever avant
+    chaque lot par `opencode stats --cost --models --days <jours du mois>`.
+    À partir de 80 $, Haiku seul. À partir de 95 $, ni l'un ni l'autre.
+  - Vérifier un résumé et un relevé dans la source avant de s'y appuyer, quel
+    que soit le modèle. Faire passer les tests du projet à tout code rendu.
   - Lancement, uniquement confiné au dépôt local :
     `scripts/opencode-sandbox .tmp/claude/<mission>-u <modèle> "<mission>"`.
     Le dépôt suivi par Git est lisible, seul le dossier de la mission est
@@ -133,6 +149,18 @@ S'applique à l'agent principal, que ce soit Claude Code ou Codex.
   restant et échéance en distinguant chaque fenêtre et le sens des compteurs.
   La part restante vaut 100 moins la consommation mesurée, même lorsque
   l'interface d'un des outils présente directement le restant.
+- **Coût, délai et machine (exigence du responsable, 25 décembre 2026).** Le but
+  est de faire avancer le jeu le plus possible. Prendre le modèle le moins cher
+  qui réussit la tâche, et payer plus seulement si l'attente bloque la suite.
+  - Avant chaque lot, lire `uptime` et `free -g`. Un modèle est distant, mais
+    chaque mission OpenCode occupe environ 400 Mo. Ce sont les tests, les
+    navigateurs et les builds qui saturent la machine.
+  - Charge au-dessus du nombre de cœurs : aucune nouvelle campagne locale, les
+    missions de lecture et d'écriture restent permises. Charge au-dessus du
+    double, ou moins de 6 Go disponibles : ne rien lancer.
+  - Quatre missions OpenCode au plus en même temps, comptées dans les douze.
+  - Donner une durée maximale à chaque mission et vérifier, après une coupure,
+    qu'aucune ne tourne encore avant de la relancer.
 - **Registre des missions (exigence du responsable, 25 décembre 2026).** Le
   registre d’abord, le lancement ensuite. Chaque travail en arrière-plan est
   inscrit dans `docs/MISSIONS.md`, committé et poussé avant son départ ou sa
