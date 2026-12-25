@@ -1,3 +1,6 @@
+/** @spec docs/BACKLOG.md#O1-61 | docs/MANUAL_PLAN.md §§5, 10.77 */
+/** @spec docs/BACKLOG.md#O1-60 | docs/MANUAL_PLAN.md §§5, 10.76 */
+/** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
 /** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @spec docs/BACKLOG.md#O1-57 | docs/GAME_BOOK.md §17 | docs/MANUAL_PLAN.md §10.74 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/MANUAL_PLAN.md §§4–6 | docs/DESIGN_SYSTEM_APP.md §§5, 14.81 */
@@ -61,6 +64,7 @@ export type { CodexSectionId } from './route';
 export { defaultSectionFor } from './route';
 import { formatPeople } from '../i18n/displayUnits';
 import { useBook } from './language';
+import { Passage } from './help';
 import { CODEX_FACTS } from './facts.ts';
 /** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §8.8/10.4 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/MANUAL_PLAN.md §5 */
 import { codexEn as c } from './strings.ts';
@@ -196,6 +200,7 @@ function EfficiencyBody() {
   return (
     <>
       <p>{c.efficiency.lead}</p>
+      <Passage topic="shift" />
       <p>{c.efficiency.controls}</p>
       <p>{c.efficiency.example}</p>
       <p>{c.efficiency.drift}</p>
@@ -267,7 +272,7 @@ function OrbitalManual({ yard }: { yard: boolean }) {
 }
 
 function BuildingsBody({ planetId }: CodexBodyContext) {
-  const { c, lang } = useBook();
+  const { c, lang, extra } = useBook();
   const [available, setAvailable] = useState<
     | { kind: 'none' }
     | { kind: 'loading' }
@@ -313,9 +318,19 @@ function BuildingsBody({ planetId }: CodexBodyContext) {
   return (
     <>
       <p>{c.buildings.placement}</p>
+      <p>{c.buildings.tree}</p>
+      <p>{c.buildings.unlock}</p>
       <p>{c.buildings.localOrders}</p>
+      <Passage topic="retool" />
+      <p>{c.buildings.retool}</p>
+      <p>{c.buildings.retoolPause(CODEX_FACTS.retoolHours)}</p>
+      <p className="ls-codex-warn">{c.buildings.retoolBefore}</p>
+      <p>{c.buildings.retoolYard}</p>
+      <p>{c.buildings.retoolGovernment(CODEX_FACTS.instantRetoolHours)}</p>
+      <Passage topic="press" />
       <p>{c.buildings.press(PLAN_PRINT_HOURS)}</p>
       <p>{c.buildings.reader}</p>
+      <h4>{extra.onSite}</h4>
       <p>{c.buildings.optics}</p>
       <p>{c.buildings.gas}</p>
       <p>{c.buildings.inspection}</p>
@@ -373,6 +388,7 @@ function FlightBody() {
   const copy = c.flight;
   return (
     <>
+      <Passage topic="hull" />
       <p>{copy.first}</p>
       <p>{copy.crew}</p>
       <p>{copy.bearings}</p>
@@ -450,6 +466,7 @@ function FlightBody() {
       <p className="ls-codex-warn">{copy.supplies}</p>
       <p>{copy.pump}</p>
       <p>{copy.purchase}</p>
+      <Passage topic="probes" />
       <p>{copy.probes}</p>
       <p>{copy.meet}</p>
       <h4>{copy.rigTitle}</h4>
@@ -549,14 +566,16 @@ function GearBody() {
     <>
       <p>{c.gear.lead}</p>
       <p>{c.gear.preview}</p>
+      <Passage topic="gear" />
       <p>{c.gear.fabrication}</p>
       <p>{c.gear.extensions}</p>
       <p>{c.gear.management}</p>
       <p>{c.gear.classes}</p>
       <p className="ls-codex-warn">{c.gear.warnBatch}</p>
-      <p>{c.gear.output}</p>
       <p>{c.gear.freight}</p>
       <p>{c.gear.removal}</p>
+      <Passage topic="conversions" />
+      <p>{c.gear.output}</p>
       <ExactRule>
         <p>{c.gear.exactIntro}</p>
         <ul className="ls-codex-facts">
@@ -586,6 +605,7 @@ function CrusaderBody() {
       <p className="ls-codex-warn">{c.crusader.breath}</p>
       <p>{c.crusader.docks}</p>
       <p>{c.crusader.supply}</p>
+      <Passage topic="workshops" />
       <p>{c.crusader.fabrication}</p>
       <p>{c.crusader.fitting}</p>
       <OrbitalRefit />

@@ -995,3 +995,59 @@
   line-height: 1.4;
   color: var(--text-tertiary, #7f8ca8);
 }
+
+/** @spec docs/BACKLOG.md#O1-53 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/MANUAL_PLAN.md §3/§10.75 */
+/* The `?` beside a control. The attribute outranks the button rules of the
+   panels, so the mark keeps its own size and stays round in all of them. */
+.ls-help-mark[data-help] {
+  display: inline-grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  min-height: 0;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--primary-300);
+  cursor: pointer;
+}
+.ls-help-mark[data-help]:hover {
+  border-color: currentColor;
+  color: var(--accent-400);
+}
+.ls-help-mark[data-help]:focus-visible {
+  outline: 2px solid var(--accent-400);
+  outline-offset: 2px;
+}
+.ls-section-heading > .ls-help-mark,
+.ls-section-heading > span + .ls-help-mark {
+  margin: -6px 0 -6px auto;
+}
+.production-tuning .ls-section-heading > span + .ls-help-mark {
+  margin-left: 0;
+}
+.ls-help-row,
+.ls-help-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.ls-help-row > :first-child {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.ls-retool-pause {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.45;
+}
+@media (pointer: coarse) {
+  .ls-help-mark[data-help] {
+    width: 44px;
+    height: 44px;
+  }
+}

@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-61 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §§8, 14.95 */
+/** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P0.3 “Icon-first command deck” and §P2 “Industry”; docs/GAME_BOOK.md §9; docs/DESIGN_GUIDE.md §3.3/§5.1/§6; docs/DESIGN_SYSTEM_APP.md §5.1. */
 /**
@@ -19,16 +21,20 @@ import type { PlanetDetail } from '../api.js';
 import { useText } from '../i18n/language';
 import { ResourceIcon } from './InventoryVisuals.tsx';
 import { useDialogFocus } from './useDialogFocus.ts';
-import '../styles/planet-panels.css';
+import { HelpMark } from '../codex/help';
+import '../styles/station-windows.css';
 
 export function RecipePicker({
   planet,
   building,
+  retool = false,
   onPick,
   onCancel,
 }: {
   planet: PlanetDetail;
   building: BuildingKey;
+  /** The building already works and will stop for the change. */
+  retool?: boolean;
   onPick: (recipe: string) => void;
   onCancel: () => void;
 }) {
@@ -103,26 +109,22 @@ export function RecipePicker({
       aria-label={t.planet.chooseRecipe}
       aria-modal="true"
       tabIndex={-1}
-      className="ls-modal-layer"
+      className="hw-window-layer"
     >
-      <div className="ls-command-panel ls-recipe-modal">
-        <header className="ls-modal-header">
-          <div className="ls-modal-heading">
-            <span className="ls-panel-kicker">{legends.productionRouting}</span>
-            <h3 className="ls-modal-title">{building.replace(/_/g, ' ')}</h3>
-            <p className="ls-muted-copy">{t.planet.chooseRecipe}</p>
+      <div className="hw-window ls-recipe-modal">
+        <header className="hw-window__header">
+          <Factory size={22} aria-hidden />
+          <div className="hw-window__name">
+            <small>{legends.productionRouting}</small>
+            <h3>{building.replace(/_/g, ' ')}</h3>
+            <p>{t.planet.chooseRecipe}</p>
           </div>
-          <button
-            type="button"
-            className="ls-icon-button"
-            onClick={onCancel}
-            aria-label={t.planet.cancel}
-          >
-            <X size={16} aria-hidden />
+          <button type="button" className="hw-key" onClick={onCancel} aria-label={t.planet.cancel}>
+            <X size={18} aria-hidden />
           </button>
         </header>
 
-        <div className="ls-recipe-list">
+        <div className="hw-window__glass ls-recipe-list">
           {options.map((o) => (
             <button
               key={o.recipe}
@@ -130,13 +132,11 @@ export function RecipePicker({
               className="ls-recipe-option"
               onClick={() => onPick(o.recipe)}
             >
-              <span className="ls-recipe-option__icon" aria-hidden="true">
-                {o.recipe.startsWith('extract:') ? (
-                  <Pickaxe size={17} />
-                ) : (
-                  <Factory size={17} />
-                )}
-              </span>
+              {o.recipe.startsWith('extract:') ? (
+                <Pickaxe size={18} aria-hidden />
+              ) : (
+                <Factory size={18} aria-hidden />
+              )}
               <span className="ls-recipe-option__copy">
                 <span className="ls-recipe-option__label">{o.label}</span>
                 <span className="cmd-recipe-flow" aria-hidden="true">
@@ -150,19 +150,16 @@ export function RecipePicker({
                 </span>
                 <span className="ls-recipe-option__hint">{o.hint}</span>
               </span>
-              <ArrowRight
-                className="ls-recipe-option__arrow"
-                size={15}
-                aria-hidden
-              />
+              <ArrowRight size={16} aria-hidden />
             </button>
           ))}
         </div>
 
-        <footer className="ls-modal-footer">
+        <footer className="hw-window__footer">
+          {retool && <HelpMark topic="retool" />}
           <button
             type="button"
-            className="ls-button ls-button--neutral"
+            className="hw-key"
             onClick={onCancel}
           >
             {t.planet.cancel}

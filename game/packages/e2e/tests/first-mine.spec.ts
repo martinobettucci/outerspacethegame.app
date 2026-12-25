@@ -1,3 +1,6 @@
+/** @spec docs/BACKLOG.md#O1-60 | docs/DESIGN_SYSTEM_APP.md §14.94 */
+/** @verifies docs/BACKLOG.md#O1-60 | docs/DESIGN_SYSTEM_APP.md §14.94 */
+/** @verifies docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 */
 /** @verifies docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/BALANCE_LOG.md Round 26 | docs/DESIGN_SYSTEM_APP.md §8/§14.79 | docs/MANUAL_PLAN.md §5/§10.59 */
 /**
  * A young colony spends its ore from the bridge. The notice appears only when
@@ -6,6 +9,7 @@
  * figure. Every order comes from the interface.
  */
 import { expect, test, type Page } from '@playwright/test';
+import { confirmUnlock } from '../proof/confirmUnlock';
 import { BUILDINGS, probeBuildCost, TECH_NODES } from '@atg/shared';
 import { boardHelpers, openCard, pickEmailByDna, registerSovereign, revealCard, selectFleetShip, shot } from './lib.js';
 
@@ -75,6 +79,7 @@ test('spending the ore of the first mine is announced and stays possible', async
     await expect(tree.getByRole('button', { name: 'Unlock Protocol' })).toBeEnabled();
     await expect(tree.getByTestId(NOTES)).toHaveCount(0);
     await tree.getByRole('button', { name: 'Unlock Protocol' }).click();
+    await confirmUnlock(page);
     await expect(tree.getByRole('button', { name: 'Protocol Unlocked' })).toBeVisible();
   }
   const closeTree = () => tree.getByRole('button', { name: 'Close technology constellation' }).click();
@@ -291,8 +296,8 @@ test('panels away from the surface name the world, and a cargo bound for it lift
   await expect.poll(() => ore(page, planetId)).toBeCloseTo(depotT + 3, 3);
   await rail(page).getByRole('button', { name: 'Market', exact: true }).click();
   await expect(async () => {
-    await page.getByRole('button', { name: 'Census' }).click();
-    await page.getByRole('button', { name: 'Recruitment' }).click();
+    await page.getByRole('button', { name: 'Census', exact: true }).click();
+    await page.getByRole('button', { name: 'Recruitment', exact: true }).click();
     await expect(page.getByLabel(/Pay with/)).toBeVisible({ timeout: 3_000 });
   }).toPass({ timeout: 40_000 });
   await page.getByLabel(/Pay with/).selectOption('ore');

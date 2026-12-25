@@ -198,7 +198,7 @@ with the owner.
 - **Never stuck in a course.** A selected Sovereign always has a target or a way to cancel. BACKLOG O1.56. In the game, proofs open.
 - **Order of work.** Feedback goes to the bottom of a stack and the current item is finished first. Specified: BACKLOG, work stack. In force.
 - **Where units are.** Landed, docked and stored units leave the chart and appear on their world. Berths, warehouses and every building can be visited. A panel in the galaxy lists what is at a world. BACKLOG O1.57, O1.58, O1.59. In the game on the chart and in the colony. The insides are not.
-- **Before unlocking a technology.** The player confirms that paying gives the right to build only. BACKLOG O1.60. Not in the game.
+- **Before unlocking a technology.** The player confirms that paying gives the right to build only. Specified: DESIGN_SYSTEM_APP §14.94, BACKLOG O1.60. In the game.
 - **Former interface.** Planet statistics, technology tree and every remaining window take the look of the bridge. BACKLOG O1.61, O1.66. Under way.
 - **Ship panel.** Real tabs, one family of orders at a time. BACKLOG O1.63. Not in the game.
 - **Trip selector and radar.** The selector shows its target and never reveals an unknown one. A selected ship shows its radar and radar ranges move. BACKLOG O1.64, O1.65. Not in the game.

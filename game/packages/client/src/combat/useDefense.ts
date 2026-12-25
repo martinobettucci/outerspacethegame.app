@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-60 | docs/GAME_BOOK.md §18 | docs/DESIGN_SYSTEM_APP.md §14.94 | docs/DAT.md §14.79 | docs/MANUAL_PLAN.md §10.76 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
@@ -18,7 +19,8 @@ export interface PendingOrder {
 }
 export interface Controls {
   busy: boolean;
-  send: (action: DefenseOrder) => void;
+  /** Resolves with the refusal, if any. The station also shows it. */
+  send: (action: DefenseOrder) => Promise<{ refusal: unknown } | void> | void;
   confirm: (request: PendingOrder) => void;
 }
 
@@ -97,8 +99,8 @@ export function useDefenseOrders() {
     const timeout = window.setTimeout(clear, 6000);
     return () => window.clearTimeout(timeout);
   }, [outcome, clear]);
-  async function send(order: DefenseOrder) {
-    if (inFlight.current) return;
+  async function send(order: DefenseOrder): Promise<{ refusal: unknown } | void> {
+    if (inFlight.current) return { refusal: { status: 409, error: 'not_available' } };
     inFlight.current = true;
     setBusy(true);
     clear();
@@ -110,6 +112,7 @@ export function useDefenseOrders() {
       setNotice({ done: order.action });
     } catch (error) {
       setNotice({ refusal: error });
+      return { refusal: error };
     } finally {
       inFlight.current = false;
       setBusy(false);

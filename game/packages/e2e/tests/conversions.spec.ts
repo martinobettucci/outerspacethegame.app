@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 */
 /** @verifies docs/BACKLOG.md#O2-31 | docs/GEAR_CATALOG.md §4.1 | docs/BALANCE_LOG.md Round 26 | docs/MANUAL_PLAN.md §5 */
 /** @verifies This test file verifies: docs/MASTER_PLAN.md §W9b; JOURNAL 2026-07-22. */
 /**
@@ -8,6 +9,7 @@
  */
 import { expect, test } from '@playwright/test';
 import { installRigViaPipeline, pickEmailByDna, registerSovereign, shot } from './lib.js';
+import { helpMark, visit } from './helpMark.js';
 
 const runId = Date.now().toString(36);
 
@@ -56,6 +58,7 @@ test('électrolyse : batch réglé dans l\'UI, sorties au bord', async ({ page }
     name: /Active gear — electrolyzer/,
   });
   await expect(section).toBeVisible();
+  await visit(page, helpMark(section, 'Use active gear'), 'Use active gear');
   await shot(page, 'cv-01-active-gear');
   await section.getByLabel(/Throttle/).selectOption('50');
   // O2.31. One tonne of water makes two boxes, within the three aboard.

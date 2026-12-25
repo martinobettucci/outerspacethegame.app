@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-60 | docs/DESIGN_SYSTEM_APP.md §14.94 */
+/** @verifies docs/BACKLOG.md#O1-60 | docs/DESIGN_SYSTEM_APP.md §14.94 */
 /** @verifies docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
 /** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
 import { printMine } from './printMine';
@@ -7,6 +9,7 @@ const printed = process.env.ATG_PRINT_PLAN === '1';
 /** @verifies docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 import { expect, test, type Locator } from '@playwright/test';
+import { confirmUnlock } from './confirmUnlock';
 
 const convoy = process.env.ATG_CONVOY === '1';
 const watch = process.env.ATG_WATCH_SURVEY === '1';
@@ -309,13 +312,14 @@ test('Deliver settlers and stores to a charter and bring the transport home', as
       await expect(page.locator('.tech-dossier__status')).toContainText('Research with materials');
       const review = button('Review plan', reader);
       await review.click();
-      await expect(button('Use one plan', reader)).toBeVisible();
+      const paid = page.getByTestId('unlock-review');
+      await expect(paid).toContainText('The plan is used up.');
       await key('Escape');
-      await expect(review).toBeVisible();
+      await expect(paid).toHaveCount(0);
+      await expect(review).toBeFocused();
       await review.click();
-      await button('Use one plan', reader).hover();
       await shot('12-read');
-      await button('Use one plan', reader).click();
+      await confirmUnlock(page);
       await expect(reader).toHaveCount(0);
       await shot('12-learned');
       await button('Close technology constellation').click();
@@ -329,7 +333,10 @@ test('Deliver settlers and stores to a charter and bring the transport home', as
       await shot('13-' + action);
       await button(action, card).click();
     };
-    if (!printed) await choose('mine', 'Unlock');
+    if (!printed) {
+      await choose('mine', 'Unlock');
+      await confirmUnlock(page);
+    }
     await expect(hand.getByRole('article', { name: /^mine · placeable/i })).toBeVisible({ timeout: 8000 });
     await choose('mine', 'Place');
     await button(/Extract ore/i, page.getByRole('dialog'))

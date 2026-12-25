@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-60 | docs/DESIGN_SYSTEM_APP.md §14.94 */
+/** @verifies docs/BACKLOG.md#O1-60 | docs/DESIGN_SYSTEM_APP.md §14.94 */
 /** @verifies docs/BACKLOG.md#O6-37 | docs/OVERHAUL.md §O6.37 | docs/DESIGN_SYSTEM_APP.md §§5, 14.24 */
 /** @spec docs/BACKLOG.md#O6-37 | docs/OVERHAUL.md §O6.37 | docs/DESIGN_SYSTEM_APP.md §§5, 14.24 */
 /** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/§O6.13 | docs/DAT.md §14.7 | CLAUDE.md §15/§16 */
@@ -10,6 +12,7 @@
  * et poses vérifiées par l'ÉTAT de l'API — jamais par une notice.
  */
 import { expect, type Locator, type Page } from '@playwright/test';
+import { confirmUnlock } from '../proof/confirmUnlock';
 import { GEAR, planetTechAvailability, SeededStream } from '@atg/shared';
 import { mkdirSync } from 'node:fs';
 
@@ -228,6 +231,7 @@ export async function boardHelpers(
       const btn = card.getByRole('button', { name: 'Unlock' });
       if (await btn.isVisible().catch(() => false)) {
         await btn.click().catch(() => undefined);
+        await confirmUnlock(page);
       }
       await expect(card.getByRole('button', { name: 'Place' })).toBeVisible({
         timeout: 3_000,

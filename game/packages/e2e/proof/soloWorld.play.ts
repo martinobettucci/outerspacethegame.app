@@ -1,9 +1,12 @@
+/** @spec docs/BACKLOG.md#O1-60 | docs/DESIGN_SYSTEM_APP.md §14.94 */
+/** @verifies docs/BACKLOG.md#O1-60 | docs/DESIGN_SYSTEM_APP.md §14.94 */
 /** @verifies docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§14.55, 14.81 | docs/MANUAL_PLAN.md §6 */
 /** @spec docs/BACKLOG.md#O6-39 | docs/BACKLOG.md#O6-30 | docs/DESIGN_GUIDE.md §3.2-v2 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.62 | docs/SCHEMA.md §096 | docs/DESIGN_SYSTEM_APP.md §14.82 | docs/MANUAL_PLAN.md §10.63 */
 /** @verifies docs/BACKLOG.md#O6-39 | docs/BACKLOG.md#O6-30 | docs/DESIGN_GUIDE.md §3.2-v2 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.62 | docs/SCHEMA.md §096 | docs/DESIGN_SYSTEM_APP.md §14.82 | docs/MANUAL_PLAN.md §10.63 */
 /** @spec docs/BACKLOG.md §P0.4 | docs/BACKLOG.md#O6-30 | docs/MVP.md §§1–10 | docs/GAME_BOOK.md §§3–4, 9–11, 19 | docs/DESIGN_GUIDE.md §§2.2, 3.2-v2, 3.3–3.4, 5–6 | docs/DESIGN_SYSTEM_APP.md §8/14.30 | docs/MANUAL_PLAN.md §§6, 10.4, 10.8 */
 /** @verifies docs/BACKLOG.md §P0.4 | docs/BACKLOG.md#O6-30 | docs/MVP.md §§1–10 | docs/GAME_BOOK.md §§3–4, 9–11, 19 | docs/DESIGN_GUIDE.md §§2.2, 3.2-v2, 3.3–3.4, 5–6 | docs/DESIGN_SYSTEM_APP.md §8/14.30 | docs/MANUAL_PLAN.md §§6, 10.4, 10.8 */
 import { expect as check, test, type Locator, type Page, type TestInfo } from '@playwright/test';
+import { confirmUnlock } from './confirmUnlock';
 
 /**
  * One career in an empty universe, from the registration form to the day
@@ -145,6 +148,7 @@ test('One Sovereign alone feeds a world, lets the water run out, saves it and re
   }
   async function unlock(name: string) {
     await play(name, 'Unlock');
+    await confirmUnlock(page, hand === keys ? 'keyboard' : 'mouse');
     await expect(card(name)).toHaveAccessibleName(name + ' · placeable');
   }
   async function inspect(n: number) {
@@ -354,6 +358,7 @@ test('One Sovereign alone feeds a world, lets the water run out, saves it and re
   await expect(dna).toContainText('Placement cost');
   await shot('dna-farm');
   await hand.press(button('Unlock Protocol', dna));
+  await confirmUnlock(page, hand === keys ? 'keyboard' : 'mouse');
   await expect(button('Protocol Unlocked', dna)).toBeVisible();
   // The pressed control is now disabled. Escape must still belong to this window.
   await key('Escape');

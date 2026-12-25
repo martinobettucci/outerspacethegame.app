@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 */
 /** @verifies docs/BACKLOG.md#O6-22 | docs/OVERHAUL.md §O6.22 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
 /** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–3 | docs/DAT.md §14 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §1/§19 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P4 “Manual channel”; docs/GAME_BOOK.md §9; docs/DESIGN_GUIDE.md §6. */
@@ -12,6 +13,7 @@
  */
 import { expect, test } from '@playwright/test';
 import { boardHelpers, E2E_PASSWORD, pickEmailByDna, registerSovereign, shot } from './lib.js';
+import { helpMark, visit } from './helpMark.js';
 
 const runId = Date.now().toString(36);
 
@@ -82,6 +84,7 @@ test('canal manuel : public → browse à quai → offre → acceptation → fre
   const visSection = seller.panel.getByRole('region', {
     name: 'Warehouse visibility',
   });
+  await visit(page, helpMark(visSection, 'Warehouse'), 'Warehouse');
   await visSection.getByRole('combobox').selectOption('public');
   await expect(page.getByRole('status').and(page.locator('.planet-notice'))).toContainText(
     'Settings applied',
@@ -134,6 +137,7 @@ test('canal manuel : public → browse à quai → offre → acceptation → fre
   const wh = page.getByRole('region', { name: 'Public warehouse' });
   await expect(wh).toBeVisible({ timeout: 10_000 });
   await expect(wh.getByText(/^ore · /)).toBeVisible();
+  await visit(page, helpMark(wh, 'Barter proposals'), 'Barter proposals');
   await shot(page, 'man-02-browse-docked');
   await wh.getByLabel('Ask for', { exact: true }).selectOption('ore');
   await wh.getByLabel('Ask for T', { exact: true }).fill('2');
@@ -157,6 +161,7 @@ test('canal manuel : public → browse à quai → offre → acceptation → fre
   await expect(inbox).toBeVisible({ timeout: 10_000 });
   await expect(inbox.getByText(/Buyara · 2 T ore ← 2 T water/)).toBeVisible();
   await inbox.scrollIntoViewIfNeeded();
+  await visit(page, helpMark(inbox, 'Barter proposals'), 'Barter proposals');
   await shot(page, 'man-04-seller-inbox');
   // Read just before the order: the colony keeps drinking meanwhile.
   const waterBefore = await page.request

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O4-19 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
@@ -69,6 +70,7 @@ const en = {
   value25Bp: '+25 bp',
   slot: 'slot',
   productionTuning: 'Production tuning',
+  retoolPause: 'Production is stopped until this timer ends.',
   preview: 'Preview',
   assignedPlanetWide: 'assigned planet-wide)',
   chooseUpTo: 'Choose up to',
@@ -348,6 +350,7 @@ const fr: typeof en = {
   value25Bp: '+25 pb',
   slot: 'emplacement',
   productionTuning: 'Réglage de la production',
+  retoolPause: 'La production est arrêtée jusqu’à la fin de ce minuteur.',
   preview: 'Aperçu',
   assignedPlanetWide: 'affectés sur la planète)',
   chooseUpTo: 'Sélectionnez jusqu’à',

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1–§6 | docs/DESIGN_GUIDE.md §6, §11, §18 | docs/DESIGN_SYSTEM.md §6–§9 | docs/DESIGN_SYSTEM_APP.md §5, §5.1, §7–§9, §14 | docs/MANUAL_PLAN.md §5–§6 */
@@ -6,6 +7,7 @@ import { CircleDollarSign, Coins, PackageCheck, ReceiptText } from 'lucide-react
 import type { ExchangeClaim, ExchangeParcel, ExchangePort, ExchangePosition, ExchangeShip } from '@atg/shared';
 import { Balance, ChoiceBar, Details, Empty, Form, Heading, Parcel, Quantity } from './controls';
 import { usePortText } from './portText';
+import type { HelpTopic } from '../codex/help';
 import {packAfter,post,useDesk,type ClaimPanel,type ReviewRow} from './desk';
 
 import { Reserves, Withdrawal } from './Liquidity';
@@ -127,12 +129,12 @@ function ProviderCard({ position: p }: { position: ExchangePosition }) {
   </article>;
 }
 
-export function Claims({ panel }: { panel: ClaimPanel }) {
+export function Claims({ panel, topic }: { panel: ClaimPanel; topic: HelpTopic }) {
   const {exchangeText: t}=usePortText();
   const { board, claims, trade, sales } = useDesk();
   const parcels = board.claims;
   const holdings = board.positions;
-  return <ChoiceBar<ClaimPanel> label={t.collectionDesk} value={panel} onChange={claims} options={[
+  return <ChoiceBar<ClaimPanel> topic={topic} label={t.collectionDesk} value={panel} onChange={claims} options={[
     { id: 'collect', title: t.toCollect, icon: PackageCheck, count: parcels.length },
     { id: 'positions', title: t.positions, icon: Coins, count: holdings.length },
   ]}>

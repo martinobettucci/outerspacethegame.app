@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
 /** @spec docs/BACKLOG.md#O1-57 | docs/GAME_BOOK.md §17 | docs/ANIMATION.md §16 | docs/DAT.md §14.77 | docs/DESIGN_SYSTEM_APP.md §14.92 | docs/MANUAL_PLAN.md §10.74 */
 /** @spec docs/BACKLOG.md#O1-56 | docs/FLIGHT.md §27.1 | docs/GAME_BOOK.md §21 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/MANUAL_PLAN.md §10.49 */
 /** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
@@ -54,6 +55,7 @@ import {observeClaims,signClaim,withdrawClaim,type ClaimWatch,recoveryMark,recov
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.5 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.4 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
 import { ShipOrders } from '../exchange/AutoOrders';
+import { HelpMark } from '../codex/help';
 import { CarrierBerth } from '../components/CarrierBerth';
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O2 | docs/DESIGN_SYSTEM_APP.md §14.9 | docs/GAME_BOOK.md §4 | docs/MANUAL_PLAN.md §4 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §13 | docs/DESIGN_GUIDE.md §8.1 | docs/GAME_BOOK.md §12 | docs/MANUAL_PLAN.md §4 */
@@ -1864,8 +1866,9 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
               aria-label={t.galaxy.hospitalityTitle}
               style={{ display: 'grid', gap: 6, fontSize: 12 }}
             >
-              <strong style={{ color: 'var(--accent-200)' }}>
+              <strong className="ls-help-title" style={{ color: 'var(--accent-200)' }}>
                 {t.galaxy.hospitalityTitle}
+                <HelpMark topic="hospitality" />
               </strong>
               {innate.map((o)=><SupplyOrder key={onSiteAt+':'+o.offerIndex+':'+o.sell}
                 ship={selectedShip} offer={o} world={onSiteAt} feedback={setNotice}
@@ -1883,8 +1886,9 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                 aria-label={t.galaxy.warehouseTitle}
                 style={{ display: 'grid', gap: 6, fontSize: 12 }}
               >
-                <strong style={{ color: 'var(--accent-200)' }}>
+                <strong className="ls-help-title" style={{ color: 'var(--accent-200)' }}>
                   {t.galaxy.warehouseTitle}
+                  <HelpMark topic="proposals" />
                 </strong>
                 <div
                   style={{
@@ -2047,8 +2051,9 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
               aria-label={t.galaxy.marketTitle}
               style={{ display: 'grid', gap: 6, fontSize: 12 }}
             >
-              <strong style={{ color: 'var(--text-primary)' }}>
+              <strong className="ls-help-title" style={{ color: 'var(--text-primary)' }}>
                 {t.galaxy.marketTitle}
+                <HelpMark topic="pairs" />
               </strong>
               {markets.flatMap((m) =>
                 m.slots.map((s) => {
@@ -2490,9 +2495,12 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                     padding: 8,
                   }}
                 >
-                  <strong style={{ color: 'var(--text-primary)' }}>
-                    {a.replace(/_/g, ' ')} — {t.galaxy.convTitle}
-                  </strong>
+                  <div className="ls-help-title">
+                    <strong style={{ color: 'var(--text-primary)' }}>
+                      {a.replace(/_/g, ' ')} — {t.galaxy.convTitle}
+                    </strong>
+                    <HelpMark topic="conversions" />
+                  </div>
                   {state && (
                     <span style={{ fontFamily: 'var(--font-mono)' }}>
                       {def.mode === 'batch'

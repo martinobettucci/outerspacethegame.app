@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-53 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/MANUAL_PLAN.md §10.75 */
 /** @verifies docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @verifies docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 | docs/MANUAL_PLAN.md §10.32 */
@@ -25,7 +26,7 @@ test('a visible notice of the chart and of recruitment follows the bridge langua
   await selectFleetShip(page, (ship) => ship.name === 'First hauler');
   const ship = page.getByRole('complementary', { name: 'First hauler' });
   await ship.getByRole('button', { name: 'Trade', exact: true }).first().click();
-  await ship.getByRole('button', { name: 'Automatic orders' }).click();
+  await ship.getByRole('button', { name: 'Automatic orders', exact: true }).click();
   const dialog = page.getByRole('dialog');
   await dialog.getByRole('button', { name: 'Add order' }).click();
   await dialog.getByRole('button', { name: 'Review orders' }).click();

@@ -198,7 +198,7 @@
   position:absolute;z-index:16;inset:0 0 0 auto;max-height:none;width:var(--panel);
   border:none;border-radius:0;padding:0 11px 14px;gap:10px;
   background:var(--bezel);box-shadow:inset 2px 0 #49647d, -4px 0 14px #0006;align-content:start;
-  grid-template-columns:minmax(0,1fr);scroll-padding-top:104px;
+  grid-template-columns:minmax(0,1fr);grid-auto-rows:max-content;scroll-padding-top:104px;
 }
 .planet-scene .ls-building-panel>.ls-inspector-header{
   position:sticky;z-index:2;top:0;
@@ -216,7 +216,7 @@
 .ls-building-panel :is(.ls-section,.ls-operation-timer,.cmd-level-cost),.colony-grant{
   min-width:0;padding:10px;border:none;border-radius:4px;background:var(--smoke);box-shadow:var(--well);
 }
-.planet-scene .ls-building-panel .ls-button,.planet-inspector button{
+.planet-scene .ls-building-panel .ls-button,.planet-inspector button:where(:not(.ls-help-mark)){
   min-height:44px;box-shadow:var(--raised);background:var(--cap)!important;border-radius:4px!important;
   color:var(--light-blue)!important;padding:6px 9px!important;cursor:pointer;white-space:normal;
 }
@@ -275,6 +275,9 @@
 .planet-scene .ls-limiting-line{padding:5px 9px;border-radius:4px}
 .planet-scene .production-tuning{display:grid;grid-template-columns:1fr 1fr;gap:7px}
 .production-tuning>:not(button){grid-column:1/-1}
+/** @spec docs/BACKLOG.md#O1-53 | docs/DESIGN_SYSTEM_APP.md §14.6/§14.93 */
+/* The recipe key and its help stay beside Apply. */
+.production-tuning>.ls-help-row{grid-column:auto;gap:5px}
 .production-tuning .ls-section-heading span{margin-left:auto;color:var(--light-warm);font:10px var(--font-mono)}
 .production-tuning .ls-efficiency{grid-template-columns:minmax(0,1fr) 77px;gap:5px}
 .production-tuning .ls-efficiency__header{grid-column:1/-1}

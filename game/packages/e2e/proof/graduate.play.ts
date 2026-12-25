@@ -1,6 +1,9 @@
+/** @spec docs/BACKLOG.md#O1-60 | docs/DESIGN_SYSTEM_APP.md §14.94 */
+/** @verifies docs/BACKLOG.md#O1-60 | docs/DESIGN_SYSTEM_APP.md §14.94 */
 /** @spec docs/BACKLOG.md#O1-30 | docs/FIRST_HOUR.md §1–2 | docs/GAME_BOOK.md §0/4/19 | docs/DESIGN_GUIDE.md §17/19 | docs/DESIGN_SYSTEM_APP.md §14.30 | docs/MANUAL_PLAN.md §10.8 | docs/DAT.md §14.12 */
 /** @verifies docs/BACKLOG.md#O1-30 | docs/FIRST_HOUR.md §1–2 | docs/GAME_BOOK.md §0/4/19 | docs/DESIGN_GUIDE.md §17/19 | docs/DESIGN_SYSTEM_APP.md §14.30 | docs/MANUAL_PLAN.md §10.8 | docs/DAT.md §14.12 */
 import { expect, test, type Locator } from '@playwright/test';
+import { confirmUnlock } from './confirmUnlock';
 
 const small = process.env.ATG_SMALL_VIEW === '1';
 test.use({
@@ -84,6 +87,7 @@ test('Earn a first watch through seven live observations on two new accounts', a
   };
   const unlock = async (name: string) => {
     await choose(name, 'Unlock');
+    await confirmUnlock(page);
     await expect(
       hand.getByRole('article', { name: new RegExp('^' + name + ' · placeable', 'i') }),
     ).toBeVisible({ timeout: 8000 });

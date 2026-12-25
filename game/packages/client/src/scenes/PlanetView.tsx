@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-60 | docs/GAME_BOOK.md §18 | docs/DESIGN_SYSTEM_APP.md §14.94 | docs/DAT.md §14.79 | docs/MANUAL_PLAN.md §10.76 */
+/** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
 /** @spec docs/BACKLOG.md#O1-57 | docs/GAME_BOOK.md §17 | docs/DAT.md §14.77 | docs/DESIGN_SYSTEM_APP.md §14.92 | docs/MANUAL_PLAN.md §10.74 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §§5, 14.40, 14.81 | docs/MANUAL_PLAN.md §§5–6 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.81 | docs/MANUAL_PLAN.md §5 */
@@ -25,8 +27,9 @@ import {WinterSurface,HoldWatch} from '../custody/WinterSurface'
 import { YardDesk } from '../engineering/OrbitalInstruments';
 import { OrbitalNavigator } from '../engineering/OrbitalNavigator';
 /** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §1–3 | docs/GAME_BOOK.md §10/§18/§19.3 | docs/DESIGN_GUIDE.md §3.2/§5.1/§13 | docs/SCHEMA.md §076 | docs/DAT.md §14.8 | docs/DESIGN_SYSTEM_APP.md §14.23 | docs/MANUAL_PLAN.md §10.2 */
-import { isProgramme, type Programme } from '@atg/shared';
+import { isProgramme, type Programme, type TechNodeKey } from '@atg/shared';
 import { ResearchDelivery } from '../engineering/ResearchDelivery';
+import { UnlockReview } from '../unlock/UnlockReview';
 import { Atmosphere } from '../engineering/Atmosphere';
 import '../styles/engineering.css';
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
@@ -87,6 +90,7 @@ import { WorksList } from '../components/WorksList';
 import { PlanetStats } from '../components/PlanetStats.tsx';
 import { TechTree } from '../components/TechTree.tsx';
 import { OperationTimer } from '../components/OperationTimer.tsx';
+import { HelpMark } from '../codex/help';
 import { ResourceInline, ResourceIcon, ResourceStockDeck } from '../components/InventoryVisuals.tsx';
 import '../styles/scenes.css';
 
@@ -151,6 +155,8 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
   const [statsOpen, setStatsOpen] = useState(false);
   const [project, setProject] = useState<Programme | null>(null);
   const [techOpen, setTechOpen] = useState(false);
+  /** Unlock under review. Only the confirmed review sends the order. */
+  const [unlocking, setUnlocking] = useState<TechNodeKey | null>(null);
   const [hospSell, setHospSell] = useState('water');
   const [hospWant, setHospWant] = useState('ore');
   const [hospPrice, setHospPrice] = useState('2');
@@ -318,6 +324,12 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
     berths.current = { world: planet.id, plan: reading.plan };
     return reading;
   }, [planet, fleet, lang]);
+
+  const unlock = async (node: TechNodeKey) => {
+    await api.unlock(planetId, node);
+    setNotice('unlockSuccess');
+    await refresh();
+  };
 
   useEffect(() => {
     void readWorld();
@@ -813,8 +825,8 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                   // W2 : rééquipage moteur du chantier naval (patron
                   // industrie, recipe engine_<type>).
                   try {
-                    await api.retoolBuilding(planetId, b.id, recipe);
-                    setNotice('yardRetoolStarted');
+                    const r = await api.retoolBuilding(planetId, b.id, recipe);
+                    setNotice(r.instant ? 'retoolInstant' : 'yardRetoolStarted');
                     await refresh();
                   } catch (err) {
                     setNotice({error:err});
@@ -1027,15 +1039,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
               <button
                 type="button"
                 aria-describedby="programme-first-mine"
-                onClick={async () => {
-                  try {
-                    await api.unlock(planetId, 'colony_program');
-                    setNotice('unlockSuccess');
-                    await refresh();
-                  } catch (err) {
-                    setNotice({error:err});
-                  }
-                }}
+                onClick={() => setUnlocking('colony_program')}
                 style={{
                   justifySelf: 'start',
                   display: 'flex',
@@ -1300,6 +1304,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
               <span style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 13 }}>
                 <Store size={14} color="var(--accent-400)" aria-hidden />
                 {t.planet.manualOffersTitle}
+                <HelpMark topic="proposals" />
               </span>
               {manualInbox.map((o) => (
                 <div
@@ -1386,6 +1391,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                 <span style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 13 }}>
                   <Store size={14} color="var(--accent-400)" aria-hidden />
                   {t.planet.hospitality}
+                  <HelpMark topic="hospitality" />
                 </span>
                 <span style={{ color: 'var(--text-disabled)', fontSize: 11 }}>
                   {t.planet.hospitalityHint}
@@ -1524,13 +1530,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
               setProject(action.node);
               return;
             }
-            try {
-              await api.unlock(planetId, action.node);
-              setNotice('unlockSuccess');
-              await refresh();
-            } catch (err) {
-              setNotice({error:err});
-            }
+            setUnlocking(action.node);
           } else if (selectedCard?.building === action.building) {
             setSelectedCard(null);
           } else if (BUILDINGS[action.building].batchesPerDayByLevel) {
@@ -1605,15 +1605,16 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
               setProject(node);
               return;
             }
-            try {
-              await api.unlock(planetId, node);
-              setNotice('unlockSuccess');
-              await refresh();
-            } catch (err) {
-              setNotice({error:err});
-              throw err;
-            }
+            await unlock(node);
           }}
+        />
+      )}
+      {unlocking && (
+        <UnlockReview
+          world={planet}
+          node={unlocking}
+          pay={() => unlock(unlocking)}
+          close={() => setUnlocking(null)}
         />
       )}
       {project && (
@@ -1645,6 +1646,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
         <RecipePicker
           planet={planet}
           building={retoolFor.key}
+          retool
           onPick={async (recipe) => {
             const target = retoolFor;
             setRetoolFor(null);

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 25 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
@@ -29,6 +30,7 @@ import { useText } from '../i18n/language';
 import { hullPortrait } from '../scenes/three/VesselStage';
 import { displayKey, ItemIcon, ResourceCost, ResourceIcon } from './InventoryVisuals';
 import { ProgressLine } from './Machining';
+import { HelpMark } from '../codex/help';
 import { cargoMass } from './freight';
 import { EngineComparison } from './EngineComparison';
 import { tankLabel } from '../i18n/displayUnits';
@@ -208,6 +210,7 @@ export function CarrierOperations({
         <small>
           {c.orders.length} {c.orders.length === 1 ? legends.order : legends.orders}
         </small>
+        <HelpMark topic="workshops" />
       </strong>
       {c.orders.map((order) => (
         <ProgressLine

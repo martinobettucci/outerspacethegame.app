@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-60 | docs/DESIGN_SYSTEM_APP.md §14.94 */
 /** @verifies docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @verifies docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 | docs/MANUAL_PLAN.md §10.32 */
 /**
@@ -226,28 +227,34 @@ it('research: repeats an accepted unlock and a refusal', async () => {
     id: 'home', name: 'Aube', stock: { ore: { amount: 1e6 }, carbon: { amount: 1e6 }, steel_l: { amount: 1e6 } }, buildings: [], hibernation: null, deposits: [], tiles: 0,
     civil: { projects: {}, cycle: null },
     tech: { available: ['mine'], unlocked: [], maskAllowed: ['mine'], researchCostFactor: 0, maxLevel: {} },
+    climate: 'temperate',
   } as unknown as PlanetDetail;
   let answer: () => Promise<void> = async () => {};
   const unlock = vi.fn(() => answer());
   screen = await mountScreen((lang) => <TechTree planet={world} lang={lang} onUnlock={unlock} onClose={() => {}} />);
   const place = () => screen.all('.tech-dossier__commit p[role="status"]')[0]!;
-  await screen.press(screen.all('.tech-dossier__unlock')[0]!);
+  const order = async () => {
+    await screen.press(screen.all('.tech-dossier__unlock')[0]!);
+    await screen.press(screen.all('.unlock-confirm')[0]!);
+  };
+  const refused = () => screen.all('.unlock-answer p')[0]!;
+  await order();
   await follow(place, 'Mine unlock command accepted.', 'Ordre de déblocage accepté · Mine.');
   answer = async () => {
     throw Object.assign(new Error(), { status: 409, error: 'insufficient_resources', message: '' });
   };
-  await screen.press(screen.all('.tech-dossier__unlock')[0]!);
+  await order();
   await follow(
-    place,
+    refused,
     'Insufficient resources. Check available stock.',
     'Ressources insuffisantes. Vérifiez le stock disponible.',
   );
   expect(unlock).toHaveBeenCalledTimes(2);
   // The connection failed after the order left. Nobody may read that as a refusal.
   answer = () => Promise.reject({ status: 0, error: 'unavailable', message: '', language: 'en' });
-  await screen.press(screen.all('.tech-dossier__unlock')[0]!);
+  await screen.press(screen.all('.unlock-confirm')[0]!);
   await follow(
-    place,
+    refused,
     'Order unconfirmed. Check the latest balance, positions or receipts before sending it again.',
     'Ordre non confirmé. Vérifiez le solde, les positions ou les reçus avant de le renvoyer.',
   );
@@ -266,6 +273,7 @@ it.each([
   const tile = screen.all('button').find((b) => (b.getAttribute('aria-label') ?? b.textContent).toLowerCase().includes(node.replace('unit_', '').replaceAll('_', ' ')));
   if (tile) await screen.press(tile);
   await screen.press(screen.all('.tech-dossier__unlock')[0]!);
+  await screen.press(screen.all('.unlock-confirm')[0]!);
   await screen.speak('fr');
   expect(words(screen.all('.tech-dossier__commit p[role="status"]')[0]!)).toBe(`Ordre de déblocage accepté · ${name}.`);
 });

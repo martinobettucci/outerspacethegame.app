@@ -9519,3 +9519,45 @@ Décision : la Bourse devient un poste de la passerelle, sous le Marché, avec l
 - Point tranché : le dôme n’est pas un bâtiment. Il ne prend aucune parcelle et ne peut être ni détruit ni amélioré.
 - Point tranché : il ouvre les fenêtres existantes, sans nouvel ordre ni nouveau chemin obligatoire.
 - Point tranché : un monde sauvage jamais habité n’a pas de dôme. Celui d’un monde bonus avec ruines est à l’abandon, car quelqu’un y a vécu.
+
+### 2026-12-25 · O1.53 · Le Codex au bon endroit
+
+- Tranché : un seul chapitre pour le marché, avec un passage titré par onglet. Dix chapitres courts auraient noyé la liste. Les trois onglets d’Enchères partagent un passage, car ils décrivent la même vente.
+- Tranché : pas de « ? » dans les boîtes de dialogue natives. Le navigateur les place au-dessus du Codex, qui s’ouvrirait caché derrière elles. La commande qui ouvre la boîte porte le « ? ».
+- Tranché : pas de « ? » sur une simple lecture, ni au premier choix de recette d’un bâtiment neuf, qui n’arrête rien.
+- L’avis de changement d’outillage annonçait toujours 24 h de jeu, même quand un gouvernement industriel raccourcit l’arrêt. Il renvoie désormais au minuteur, qui donne la durée réelle.
+- Le chantier naval annonçait un arrêt même quand un gouvernement entièrement industriel change ses moteurs aussitôt. Il lit maintenant la réponse du serveur, comme les autres bâtiments.
+- La relecture a trouvé des commandes sans « ? » : accueil et offres directes d’un monde, entrepôt public et offres de marché vus d’un vaisseau, visibilité de l’entrepôt, commande de sondes, équipement actif. Elles en ont un.
+- Les règles de boutons des panneaux déformaient le « ? ». Il reste rond partout, et les parcours le mesurent.
+- La relecture a trouvé un mot de recherche perdu : « infrastructure » ne menait plus au chapitre des bâtiments. La limite est de dix mots par chapitre. Les mots déjà présents dans le titre ont cédé leur place.
+- Reste à écrire : les chapitres sur les télescopes et sur la gouvernance, que MANUAL_PLAN §6 range aussi dans O1.53 depuis O6.47.
+- Constaté en français à 1280 × 800 : la nouvelle ligne écrasait le minuteur de la fiche. Les rangées du panneau gardent maintenant la hauteur de leur contenu. Le parcours joué vérifie que le minuteur reste entier.
+
+### 2026-12-25 · O1.60 · Vérifier un déblocage avant de le payer
+
+- Constat. Un clic payait une technologie sans dire que ce prix n’achète que le droit de construire. Aucun retour possible.
+- Une seule fenêtre, `unlock/UnlockReview.tsx`, et un seul calcul, `unlock/unlockBrief.ts`, pour la main, la constellation, le programme colonial, les unités de combat et les plans imprimés. L’ancien examen propre aux plans est supprimé.
+- Point tranché. Le stock comparé au coût de construction est celui qui restera après le déblocage, sinon le même minerai serait compté deux fois.
+- Point tranché. Matériaux ou emplacement manquants : avertissement, jamais un refus. Débloquer en avance reste permis, selon la demande du responsable.
+- Point tranché. Si le prix change pendant la lecture, la fenêtre affiche le nouveau prix sur la touche et invite à le relire. Elle ne bloque pas la touche. Le serveur prélève toujours le prix en vigueur à la réception de l’ordre. Une variation du stock met seulement les montants à jour.
+- Point tranché. Un programme payé en plusieurs livraisons garde sa propre fenêtre de financement, qui vérifie déjà avant de payer. Elle affiche aussi le coût de construction, comparé au stock qui restera après la livraison. Tant que la livraison ne solde pas le programme, elle ne dit pas qu’il peut être débloqué.
+- Point tranché. Après une coupure, la fenêtre dit que l’ordre n’est pas confirmé. Dès qu’un relevé montre la technologie débloquée, elle le dit à la place.
+- Point tranché. Après le paiement, le curseur du clavier revient sur la technologie choisie, et non sur la touche de fermeture.
+- Aucun changement au serveur. Il reste seul juge du prix et du droit. Aucune migration.
+
+### 2026-12-25 · O1.61 · Les fenêtres de station reprennent le matériel de la passerelle
+
+- Constat. Le bilan planétaire et l’ADN technologique gardaient les premiers styles de fenêtre. En ouvrant les autres écrans, le même aspect a été trouvé dans le choix de production, les durées, la confirmation de combat, la décision diplomatique et les touches des ordres automatiques. Tous sont convertis.
+- Un cadre commun, `styles/station-windows.css` : platine peinte, en-tête, un seul puits qui défile, pied fixe. Il n’ajoute aucune couleur.
+- Point tranché. Les six paliers se partagent la largeur de la fenêtre au lieu d’une carte de 1 250 px qui défilait dans deux sens. Une touche ne descend pas sous 108 px. Sous 144 px, l’icône du genre disparaît pour garder le nom entier.
+- Point tranché. Le palier n’est plus répété sur chaque touche : la colonne le donne. Il reste dans le nom accessible.
+- Point tranché. La touche de déblocage reste sous la fiche, hors de la partie qui défile.
+- Point tranché. Les états et la touche de déblocage de la constellation sont traduits ici, car le Codex français les décrit. Les noms de bâtiments et de ressources restent à O1.62.
+- Observé sans correction. Le tableau « Emploi par unité » d’un monde sans bâtiment ne montre que ses en-têtes. La capacité décrite dans la fiche et les recettes restent en anglais en français (O1.62 doit aussi couvrir ces phrases).
+- Observé sans correction. `pnpm test:config` échoue déjà sur la base à cause de cinq preuves jouées anciennes : `cargoGrades`, `exchange`, `outputForecast`, `recovery`, `wayOut`.
+
+### 2026-12-25 · O1.53, O1.60, O1.61 · Intégration
+
+- Prix d’une unité de combat : la carte garde le prix envoyé par le serveur (O4.18). Le calcul ajouté par O1.60 pour ce même prix est retiré, un seul suffit.
+- La ligne anglaise vue dans les enchères par la relecture d’O1.53 est réglée par O1.51.
+- O1.53 reste ouvert : deux chapitres du Codex ne sont pas écrits, les télescopes et la découverte, puis la gouvernance et le vaisseau personnel.

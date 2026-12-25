@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
@@ -17,6 +18,7 @@ import { hullPortrait } from '../scenes/three/VesselStage';
 import { OperationTimer } from './OperationTimer';
 import { FirstMineNotice } from './FirstMineNotice';
 import { useText } from '../i18n/language';
+import { HelpMark } from '../codex/help';
 
 type Updates = { refresh: () => Promise<unknown>; feedback: (message: ChartNotice) => void };
 export function FuelSelector({ ship, refresh, feedback }: Updates & { ship: ShipView }) {
@@ -160,6 +162,7 @@ export function ProbeRack({
             {Math.max(0, quota.capacity - quota.built)} / {quota.capacity} {legends.slots}
           </b>
         )}
+        <HelpMark topic="probes" />
       </header>
       {error ? (
         <button type="button" className="chart-key" onClick={() => setReload((n) => n + 1)}>

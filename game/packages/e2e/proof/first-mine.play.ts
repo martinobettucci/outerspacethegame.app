@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-60 | docs/DESIGN_SYSTEM_APP.md §14.94 */
+/** @verifies docs/BACKLOG.md#O1-60 | docs/DESIGN_SYSTEM_APP.md §14.94 */
 /** @verifies docs/BACKLOG.md#O1-47 | docs/DESIGN_SYSTEM_APP.md §§14.51, 14.81 | docs/DAT.md §14.61 | docs/MANUAL_PLAN.md §10.62 */
 /** @spec docs/BACKLOG.md#O1-47 | docs/DESIGN_SYSTEM_APP.md §§14.51, 14.81 | docs/DAT.md §14.61 | docs/MANUAL_PLAN.md §10.62 */
 /** @verifies docs/BACKLOG.md#O6-37 | docs/OVERHAUL.md §O6.37 | docs/DESIGN_SYSTEM_APP.md §§5, 14.24 */
@@ -6,6 +8,7 @@
 /** @verifies docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM_APP.md §14.79 | docs/MANUAL_PLAN.md §5/§10.59 */
 /** A new Sovereign spends the ore of the first mine, reads the notice in both languages, then builds the mine. */
 import { expect, test } from '@playwright/test';
+import { confirmUnlock } from './confirmUnlock';
 import { openCard } from '../tests/lib';
 
 test('A new Sovereign keeps enough ore for the first mine', async ({ page }, info) => {
@@ -60,6 +63,7 @@ test('A new Sovereign keeps enough ore for the first mine', async ({ page }, inf
       .last()
       .getByRole('button', { name: /^Unlock/ })
       .click();
+    await confirmUnlock(page);
     await expect(studies).toHaveCount(left - 1);
   }
   // Depots of 10 T could end on 8 or 9 T, still enough for the mine. The probe pad breaks that series.

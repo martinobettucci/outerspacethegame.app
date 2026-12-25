@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-61 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §§8, 14.95 */
 /** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–3 | docs/DAT.md §14 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §1/§19 */
@@ -8,6 +9,7 @@ import { clockWords } from '../access/instrument';
 import type { Lang } from '../access/bridgeCopy';
 import { DurationFace } from './DurationFace';
 import { useDialogFocus } from './useDialogFocus';
+import '../styles/station-windows.css';
 
 function ClockPanel({ speed, lang, onClose }: { speed: number; lang: Lang; onClose: () => void }) {
   const labels = clockWords[lang];
@@ -15,7 +17,7 @@ function ClockPanel({ speed, lang, onClose }: { speed: number; lang: Lang; onClo
   const day = (GAME_DAY_SECONDS * 1000) / speed;
   return (
     <div
-      className="sim-clock-veil"
+      className="hw-window-layer"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -25,20 +27,23 @@ function ClockPanel({ speed, lang, onClose }: { speed: number; lang: Lang; onClo
         aria-modal="true"
         aria-labelledby="sim-title"
         ref={panel}
-        className="sim-clock-panel"
+        className="hw-window sim-clock-panel"
+        tabIndex={-1}
       >
-        <header>
+        <header className="hw-window__header">
           <Timer size={22} aria-hidden="true" />
-          <h2 id="sim-title">
-            {labels.title}
-          </h2>
-          <button type="button" aria-label={labels.close} onClick={onClose}>
+          <div className="hw-window__name">
+            <h2 id="sim-title">{labels.title}</h2>
+          </div>
+          <button type="button" className="hw-key" aria-label={labels.close} onClick={onClose}>
             <X size={18} />
           </button>
         </header>
-        <p>{labels.description}</p>
-        <DurationFace lang={lang} realMs={[day / 24, day, day * 7]} />
-        <p>{labels.exception}</p>
+        <div className="hw-window__glass">
+          <p>{labels.description}</p>
+          <DurationFace lang={lang} realMs={[day / 24, day, day * 7]} />
+          <p>{labels.exception}</p>
+        </div>
       </div>
     </div>
   );

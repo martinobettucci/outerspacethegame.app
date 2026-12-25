@@ -1,3 +1,4 @@
+/* @spec docs/BACKLOG.md#O1-61 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §§8, 14.95 */
 /** @spec docs/BACKLOG.md#O4-12 | docs/COMBAT.md §§4–5/14/23 | docs/DAT.md §14.52 | docs/DESIGN_SYSTEM_APP.md §14.72 | docs/MANUAL_PLAN.md §10.51 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/DESIGN_GUIDE.md §6/§9.2/§10 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6/§14 | docs/MANUAL_PLAN.md §6 */
 
@@ -472,9 +473,7 @@
 }
 .def-confirm {
   width: min(480px,95vw); max-height: min(92vh,780px); overflow: auto;
-  display: grid; gap: 18px; padding: 25px; border: 1px solid #ebb4749e;
-  border-radius: 6px; background: linear-gradient(155deg,#1b2c3c,#0c1622);
-  box-shadow: 0 18px 90px #000d;
+  display: grid; gap: 14px; padding: 20px 22px;
 }
 .def-confirm .def-kicker, .def-confirm strong { color: var(--d-warm); }
 .def-confirm p { margin-top: 8px; }

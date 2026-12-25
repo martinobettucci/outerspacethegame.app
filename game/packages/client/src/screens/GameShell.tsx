@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
 /** @spec docs/BACKLOG.md#O1-55 | docs/BOURSE.md §9 | docs/BROADCAST.md §§7.2/7.4 | docs/DESIGN_SYSTEM_APP.md §14.21 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
@@ -57,10 +58,11 @@ import {
   BookOpen,
   ChartNoAxesCombined,
 } from 'lucide-react';
-import { type ReactNode, useEffect, useLayoutEffect, useState } from 'react';
+import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { BridgeLanguage, textFor } from '../i18n/language';
 import { useAppState } from '../state.tsx';
-import { type CodexSectionId, defaultSectionFor } from '../codex/route';
+import { defaultSectionFor } from '../codex/route';
+import { HelpContext, targetFor, type CodexTarget, type HelpTopic } from '../codex/help';
 import { sound } from '../audio/effects';
 import { DurationProvider } from '../hooks/durations';
 import { SimulationClock } from '../components/SimulationClock';
@@ -128,7 +130,12 @@ function CrewedBridge({me}:{me:Me}) {
   const [directory, showDirectory]=useState(false)
   const tags=useMemo(()=>railTags(me.planets),[me.planets])
   const activeWorld=view.kind==='planet'?view.planetId:view.kind==='registry'?view.world:view.kind==='galaxy'&&!view.fleet?view.bodyId:undefined
-  const [codexSection, setCodexSection] = useState<CodexSectionId | null>(null);
+  const [codex, openCodex] = useState<CodexTarget | null>(null);
+  const station = useRef<HelpTopic | null>(null);
+  const help = useMemo(() => ({ open: openCodex, station }), []);
+  /** The tab in use decides the page. A screen without tabs keeps its chapter. */
+  const openManual = () =>
+    openCodex(station.current ? targetFor(station.current) : { section: defaultSectionFor(view.kind) });
   const device=useAccess();
   const [settings,adjust]=useState(false);
   const allow={hotkeys:device.profile.hotkeys,hasWorld:!!me.planets.length,localRegistry:!!me.localRegistry};
@@ -149,7 +156,7 @@ function CrewedBridge({me}:{me:Me}) {
      case 'access':adjust(true);break;
      case 'directory':showDirectory(true);break;
      case 'watch':school.toggle();break;
-     case 'codex':setCodexSection(defaultSectionFor(view.kind));break;
+     case 'codex':openManual();break;
      case 'galaxy':setView({kind:'galaxy'});break;
      case 'fleet':setView({kind:'galaxy',fleet:true});break;
      case 'market':setView({kind:'market'});break;
@@ -197,6 +204,7 @@ function CrewedBridge({me}:{me:Me}) {
     <DurationProvider value={me.timeScale}>
     <BridgeLanguage lang={lang} change={locale=>school.preferences({locale})}>
     <Reports value={school.record}>
+    <HelpContext.Provider value={help}>
     <div lang={lang} className="ls-shell" data-action={prefs.lighting?mood:undefined}>
       <a className="ls-skip-link" href="#ls-game-stage">
         {instrument(lang,'skip')}
@@ -336,8 +344,8 @@ function CrewedBridge({me}:{me:Me}) {
             icon={<BookOpen size={18} />}
             label="Codex"
             hotkey={bridgeHotkey('codex')}
-            active={codexSection !== null}
-            onClick={() => setCodexSection(defaultSectionFor(view.kind))}
+            active={codex !== null}
+            onClick={openManual}
           />
         </div>
 
@@ -348,11 +356,11 @@ function CrewedBridge({me}:{me:Me}) {
         {view.kind==='registry'&&me.localRegistry? (
           view.custody? (
             <StationGate station={bridgeStations.custody} lang={lang}>
-              {(Custody)=><Custody key={me.player.id} world={view.world} subject={view.subject} drawerKey={view.drawer} lang={lang} openHelp={()=>setCodexSection('registry')}/>}
+              {(Custody)=><Custody key={me.player.id} world={view.world} subject={view.subject} drawerKey={view.drawer} lang={lang} openHelp={()=>openCodex({section:'registry'})}/>}
             </StationGate>
           ):(
             <StationGate station={bridgeStations.registry} lang={lang}>
-              {(Registry)=><Registry key={view.world??me.player.id} worldId={view.world} lang={lang} openHelp={()=>setCodexSection('registry')}/>}
+              {(Registry)=><Registry key={view.world??me.player.id} worldId={view.world} lang={lang} openHelp={()=>openCodex({section:'registry'})}/>}
             </StationGate>
           )
         ):view.kind === 'galaxy' ? (
@@ -371,7 +379,7 @@ function CrewedBridge({me}:{me:Me}) {
           <StationGate station={bridgeStations.market} lang={lang}>{(Market)=><Market />}</StationGate>
         ) : view.kind === 'bourse' ? (
           <StationGate station={bridgeStations.bourse} lang={lang}>
-            {(Bourse)=><Bourse key={me.player.id} viewer={me.player.id} lang={lang} guide={()=>setCodexSection('bourse')}/>}
+            {(Bourse)=><Bourse key={me.player.id} viewer={me.player.id} lang={lang} guide={()=>openCodex({section:'bourse'})}/>}
           </StationGate>
         ) : (
           view.kind==='planet' && (
@@ -391,19 +399,21 @@ function CrewedBridge({me}:{me:Me}) {
           close={()=>showDirectory(false)} choose={openWorld}/>}
       </StationGate>}
       {school.room}
-      {codexSection !== null ? (
-        <StationGate station={bridgeStations.codex} lang={lang} close={()=>setCodexSection(null)} fallback={<p role="status" className="wd-loading">Codex…</p>}>
+      {codex !== null ? (
+        <StationGate station={bridgeStations.codex} lang={lang} close={()=>openCodex(null)} fallback={<p role="status" className="wd-loading">Codex…</p>}>
           {(Codex)=><Codex
             lang={lang}
             registry={me.localRegistry}
-            initialSection={codexSection}
-            onWatch={()=>{setCodexSection(null);school.open();}}
+            initialSection={codex.section}
+            topic={codex.topic}
+            onWatch={()=>{openCodex(null);school.open();}}
             planetId={currentPlanet?.id ?? null}
-            onClose={() => setCodexSection(null)}
+            onClose={() => openCodex(null)}
           />}
         </StationGate>
       ) : null}
     </div>
+    </HelpContext.Provider>
     </Reports>
     </BridgeLanguage>
     </DurationProvider>

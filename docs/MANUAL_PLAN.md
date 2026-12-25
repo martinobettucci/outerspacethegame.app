@@ -61,18 +61,15 @@ Content authoring surface (client): `src/codex/` — a typed section registry
 
 ## 3. Delivery (in-app)
 
-- **Entry point:** a "Codex" button on the left rail of `GameShell`
-  (`ls-rail-button` pattern), reachable from **every** screen. The `?` key
-  opens the chapter of the current screen. Help at each production and trade
-  control is BACKLOG O1.53.
+- **Entry points:** a "Codex" button on the left rail of `GameShell`, reachable from **every** screen, the `?` key, and a `?` beside production and trade controls (§10.75). The button and the key open the chapter of the current station. A `?` opens the exact part of a chapter and gives the focus back to the control when the Codex closes.
 - **Presentation:** a dialog overlay using the existing `useDialogFocus`
   (focus trap + Escape + focus return, §22 a11y). Two-pane: section nav +
   content; scrolls internally; responsive (desktop/tablet, §7 of DESIGN_SYSTEM_APP).
 - **Contextual deep-link:** `defaultSectionFor` opens the chapter of the
   current screen: the planet opens deposits, the galaxy map opens "Cargo &
   the hold" (the map is where holds are loaded and unloaded and where the load
-  penalty is felt on every course), the market opens the exchange, and the
-  Bourse, combat, registry and comms screens open their own chapters.
+  penalty is felt on every course), the market opens the exchange at the part of
+  the tab in use (§10.75), and the Bourse, combat, registry and comms screens open their own chapters.
 - **Cargo & the hold chapter:** the freighter fundamentals — the hold measured
   in containers (1 T of a single fungible *or* 1 discrete item per box, part-tonnes
   rounded up to a full box), capacity as a hull property (only cargo hulls widen
@@ -155,10 +152,10 @@ they have discovered.
    kills** past tolerance/grace; the storage brake. Sources: `efficiency()`,
    `EFFICIENCY_*`, `jobsOptimal`/`BASE_JOBS`/`JOBS_LEVEL_MULT`/`popScale`,
    `UNEMP_*`, `storageBrake`.
-4. Buildings & recipes (policy agents, retooling) — chapter `buildings`,
-   completed by O1.53.
+4. Buildings & recipes (policy agents, retooling) — chapter `buildings`:
+   placing, upgrading, demolishing, changing the recipe of a running building
+   and the production pause (§10.75).
    **Spaceport + colonization (owner reform 2026-07-24):** the
-   colonization (owner reform 2026-07-24):** the
    Spaceport section explains — spoiler-free, only what the screen shows — that
    the spaceport mints a **colonizer**, that the **first per world is free**
    (once `colony_program` is unlocked and the spaceport is active), and that
@@ -169,7 +166,7 @@ they have discovered.
 5. Movement, travel & fuel — chapter `flight`.
 6. Discovery & telescopes (systems only) — no chapter of its own, O1.53.
 7. Governance & the personal ship — no chapter of its own, O1.53.
-8. Economy: census, trading, pods, auctions — chapters `exchange` and `bourse`.
+8. Economy — chapters `exchange` and `bourse`. `exchange` covers census, recruitment, pairs, warehouse, proposals, hospitality, automatic orders, auctions, claims and pool shares, with one headed part per tab in tab order (§10.75).
 9. Combat resolution — chapter `combat`.
 10. Getting started (first session flow) — the first watch, FIRST_HOUR.
 11. **Audio** (owner request 2026-07-24) — explains only what the player sees
@@ -184,10 +181,7 @@ they have discovered.
 
 - **Unit:** the number-binding and formatter suite checks every documented
   constant against its live `@atg/shared` value.
-- **E2E (Playwright):** the Codex opens from GalaxyMap, PlanetView and Market;
-  the contextual default section matches the origin screen; the sections
-  render their headings, the medicine values are live, the interactive "Exact
-  rule" block toggles, and the shell remains inside the 1280×800 viewport.
+- **E2E (Playwright):** the Codex opens from GalaxyMap, PlanetView and Market. The default chapter matches the station and, at the Market, the part matches the tab in use. Every `?` of a production panel opens its part, takes the focus there and gives it back on Escape. The three first chapters render their headings, the medicine values are live, the "Exact rule" block toggles, and the shell stays inside the 1280×800 viewport.
 - **Visual:** generated JPEG captures cover the screens, the sections, the
   medicine disclosure and the minimum supported viewport; all are observed (§16).
 
@@ -704,3 +698,42 @@ O1.51. In the bridge settings chapter say that a refusal on screen is written ag
 ## 10.74 — Where your craft are
 
 In Flight & settlement explain the three looks on the chart, the mark on a world, its list, and why the reticle can rest on a world. In Buildings explain that each pad is a real berth, how to read the sign and its plus, the view that moves to the building and returns, the shrouded visitor, the warehouse sign and the craft on the ground. Give the keyboard path and the list shown while the picture is down. Say that the tenders above the roof are scenery. Do not give a berth count by level here: the port panel reads it live.
+
+## 10.75 — Help at the station
+
+In both languages the Buildings chapter explains how to change what a running building makes: the conditions, the length of the stop read from `RETOOL_HOURS`, what stops during it, that it cannot be cancelled, that returning costs a second stop, that the crew counts as out of work, that a shipyard changes its engine tooling the same way, and what Industrialist governors change. The Market chapter has one headed part per tab, in tab order. The three Auctions tabs share one part. A part describes only the control beside its `?`. Do not name what the player has not reached. The Crusader part stays hidden until the player owns one.
+
+| `?` beside | Part |
+|---|---|
+| Production tuning, service shift | Efficiency and employment: crew and output |
+| Retool, recipe list for a change, the stop line, yard engine tooling | Buildings: change what a building makes |
+| Plan press | Buildings: building plans |
+| Keel form | Flight: new hull |
+| Gear fabrication | Ship gear |
+| Active gear of a ship | Ship gear: use active gear |
+| Probe orders | Flight: order a probe |
+| Crusader workshops | Flying colony: workshops |
+| Garrison production queue | Defense: production and deployment |
+| Market slots, automated pool, Pairs, market offers of a ship | Market: pairs |
+| Warehouse visibility | Market: warehouse |
+| Public warehouse offers of a ship, direct offers of a world | Market: proposals |
+| Census, Recruitment, Warehouse, Proposals, Auctions, Claims, Pool shares | Market: part of the same name |
+| Hospitality tab, hospitality form of a world, hospitality offers of a ship | Market: hospitality |
+| Automatic orders of a ship, at the port or at the helm | Market: automatic orders |
+
+No `?` stands inside a native dialog, beside a pure reading such as the storage curve, or beside the first recipe choice of a new building. The rail button stays the way in there.
+
+## 10.76 — Unlock review
+
+In the construction chapter explain that unlocking is a payment of its own,
+what the review lists, that a warning does not forbid an early unlock, and
+which keys pay nothing. The plan paragraph says that the plan is used up. The
+defense chapter says that the review gives the price first, then the cost of
+one unit. Name no design the reader has not met.
+
+## 10.77 — Reading the technology chart
+
+In the construction chapter, before the unlock paragraph, explain the columns,
+the lines, the word on each key and the file beside the chart. Name no design,
+no number of designs and no later column. The words for the states match the
+screen in both languages.

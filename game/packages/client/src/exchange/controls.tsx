@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
 /** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
@@ -12,6 +13,7 @@ import { CrewPortrait } from '../components/CrewPortrait';
 import { VesselStage, hullPortrait } from '../scenes/three/VesselStage';
 import { usePortText } from './portText';
 import {useDesk,type ReviewRow} from './desk';
+import { HelpMark, type HelpTopic } from '../codex/help';
 
 
 export function Heading({ title, icon: Glyph, side, children }: {
@@ -24,13 +26,13 @@ export function Heading({ title, icon: Glyph, side, children }: {
   </header>;
 }
 
-export function ChoiceBar<T extends string>({ label, value, options, onChange, children }: {
-  label: string; value: T; options: { id: T; title: string; icon: LucideIcon; count?: number }[];
+export function ChoiceBar<T extends string>({ label, value, options, onChange, topic, children }: {
+  label: string; value: T; topic?: HelpTopic; options: { id: T; title: string; icon: LucideIcon; count?: number }[];
   onChange: (id: T) => void; children: ReactNode;
 }) {
   const name = useId();
   return <div className="ex-sections">
-    <div className="ex-switch" role="tablist" aria-label={label} onKeyDown={(event) => {
+    <div className={topic && 'ex-switchboard'}><div className="ex-switch" role="tablist" aria-label={label} onKeyDown={(event) => {
       const tabs = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
       const index = tabs.indexOf(event.target as HTMLButtonElement);
       const target = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1
@@ -48,7 +50,7 @@ export function ChoiceBar<T extends string>({ label, value, options, onChange, c
         <Glyph size={16} aria-hidden /><span>{title}</span>
         {!!count && <span className="ex-count">{count}</span>}
       </button>)}
-    </div>
+    </div>{topic && <HelpMark topic={topic} />}</div>
     <div role="tabpanel" className="ex-stack" tabIndex={0} id={name} aria-labelledby={`${name}-${value}`}>
       {children}
     </div>

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §§5, 14.51, 14.81 | docs/MANUAL_PLAN.md §§4–6 */
 /** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/DESIGN_SYSTEM_APP.md §5.1/14.43 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 25 | docs/MANUAL_PLAN.md §5 */
@@ -23,6 +24,7 @@ import { FirstMineNotice } from './FirstMineNotice';
 import {YardReadout,type LaunchWorld} from './YardReadout';
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O2 | docs/DESIGN_SYSTEM_APP.md §14.8 | docs/DESIGN_GUIDE.md §3.2-v2/§3.4 | docs/GAME_BOOK.md §9/§10 | docs/MANUAL_PLAN.md §4 */
 import {ServiceShift,shiftBudget} from './ServiceShift';
+import { HelpMark } from '../codex/help';
 /** @spec docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.6–§14.7 | docs/OVERHAUL.md §O6.7 | docs/MANUAL_PLAN.md §6 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.7 | docs/MASTER_PLAN.md §W7 | docs/COMBAT.md §6 | docs/DESIGN_GUIDE.md §5 */
 /** @spec docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.3–§14.5 | docs/OVERHAUL.md §O1 | docs/ASSET_PIPELINE.md §10 | docs/MANUAL_PLAN.md §10 */
@@ -425,6 +427,13 @@ export function BuildingPanel({
         />
       )}
 
+      {building.status === 'retooling' && (
+        <p className="ls-help-row ls-retool-pause">
+          <span>{legends.retoolPause}</span>
+          <HelpMark topic="retool" />
+        </p>
+      )}
+
       {(building.key === 'depot' || building.key === 'market') && (
         <StorageCurve storage={storage} lang={lang} />
       )}
@@ -562,6 +571,7 @@ export function BuildingPanel({
         <section aria-label={t.planet.warehouseVisibility} className="ls-section">
           <div className="ls-section-heading">
             <Store size={14} aria-hidden /> {t.planet.warehouseVisibility}
+            <HelpMark topic="warehouse" />
           </div>
           {vehicles && (
             <p className="ls-mono-line" data-testid="vehicles-usage">
@@ -721,6 +731,7 @@ export function BuildingPanel({
           <section aria-label={t.planet.yardTitle} className="ls-section">
             <div className="ls-section-heading">
               <Anchor size={14} aria-hidden /> {t.planet.yardTitle}
+              <HelpMark topic="hull" />
             </div>
             <p className="ls-section-subtitle">
               {legends.configureAHullAndCommit}
@@ -805,6 +816,7 @@ export function BuildingPanel({
                 {[yardEngine && tankLabel(lang, yardEngine), !recipeEngine(building.recipe) && t.planet.yardEngineNatal]
                   .filter(Boolean).join(' · ')}
               </span>
+              <HelpMark topic="retool" />
             </div>
             <p className="ls-section-subtitle">{t.planet.yardEngineHint}</p>
             {onRetoolRecipe && !building.condition?.repairDueAt && (
@@ -895,6 +907,7 @@ export function BuildingPanel({
           <section aria-label={t.planet.gearTitle} className="ls-section">
             <div className="ls-section-heading">
               <Store size={14} aria-hidden /> {t.planet.gearTitle}
+              <HelpMark topic="gear" />
             </div>
             <p className="ls-section-subtitle">{t.planet.gearHint}</p>
             {gearInventory && (
@@ -996,6 +1009,7 @@ export function BuildingPanel({
           <section aria-label={t.planet.ammTitle} className="ls-section">
             <div className="ls-section-heading">
               <Store size={14} aria-hidden /> {t.planet.ammTitle}
+              <HelpMark topic="pairs" />
             </div>
             <p className="ls-section-subtitle">{t.planet.ammHint}</p>
             {triadNudge && (
@@ -1201,6 +1215,7 @@ export function BuildingPanel({
           <section aria-label={t.planet.marketSlot} className="ls-section">
             <div className="ls-section-heading">
               <Store size={14} aria-hidden /> {t.planet.marketSlot}
+              <HelpMark topic="pairs" />
             </div>
             <p className="ls-section-subtitle">
               L{building.level} = {building.level} {legends.slot}
@@ -1292,6 +1307,7 @@ export function BuildingPanel({
           <div className="ls-section-heading">
             <Gauge size={14} aria-hidden /> {legends.productionTuning}
             {(workforce !== building.workforce || runPct !== building.runPct) && <span>{legends.preview}</span>}
+            <HelpMark topic="shift" />
           </div>
           {building.workforceU !== null && (
             <EfficiencyCurve
@@ -1334,13 +1350,16 @@ export function BuildingPanel({
             {t.planet.apply}
           </button>
           {building.status === 'active' && onRetool && !building.condition?.repairDueAt && (
-            <button
-              type="button"
-              className="ls-button ls-button--violet ls-button--block"
-              onClick={onRetool}
-            >
-              <Gauge size={13} aria-hidden /> {t.planet.retool}
-            </button>
+            <div className="ls-help-row">
+              <button
+                type="button"
+                className="ls-button ls-button--violet ls-button--block"
+                onClick={onRetool}
+              >
+                <Gauge size={13} aria-hidden /> {t.planet.retool}
+              </button>
+              <HelpMark topic="retool" />
+            </div>
           )}
         </section>
       )}

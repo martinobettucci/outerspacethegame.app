@@ -1,11 +1,13 @@
+/** @spec docs/BACKLOG.md#O1-61 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §§8, 14.95 */
+/** @spec docs/BACKLOG.md#O1-60 | docs/GAME_BOOK.md §18 | docs/DESIGN_SYSTEM_APP.md §14.94 | docs/DAT.md §14.79 | docs/MANUAL_PLAN.md §10.76 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 import { titleTerm } from '../i18n/catalogue';
-import { problemText } from '../i18n/problems';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { colonyLabels } from '../i18n/colonyLabels';
 /** @spec docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM_APP.md §8/§14.79 | docs/MANUAL_PLAN.md §5/§10.59 */
 import { PlanReader } from '../plans/PlanReader';
+import { UnlockReview } from '../unlock/UnlockReview';
 import { FirstMineNotice } from './FirstMineNotice';
 import { currentPlan, pressCopy, acceptsSurface, type PlanLanguage } from '../plans/designs';
 /** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
@@ -19,7 +21,7 @@ import { projectData } from '../engineering/projects';
 import { ColonyGrant } from './ColonyGrant';
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §5 | docs/DESIGN_GUIDE.md §5.1 | docs/DESIGN_SYSTEM.md §6 | docs/DESIGN_SYSTEM_APP.md §5 | docs/MANUAL_PLAN.md §5. */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P2 “Tech tree runtime”; docs/GAME_BOOK.md §18; docs/DESIGN_GUIDE.md §5. */
-import { useEffect, useRef, useMemo, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   Ban,
@@ -48,6 +50,7 @@ import {
 } from '@atg/shared';
 import type { PlanetDetail } from '../api.js';
 import { useDialogFocus } from './useDialogFocus.ts';
+import '../styles/station-windows.css';
 import '../styles/tech-tree.css';
 
 type TechState =
@@ -69,62 +72,101 @@ const GRAPH_HEIGHT = 780;
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM.md §8 | docs/DESIGN_SYSTEM_APP.md §14.81
  * Room for a name on two lines and its state on one, without shortening. */
 const NODE_WIDTH = 170;
-const NODE_HEIGHT = 50;
-const GRAPH_PAD_X = 28;
-const GRAPH_PAD_TOP = 64;
-const GRAPH_PAD_BOTTOM = 18;
+const NODE_HEIGHT = 54;
+/** @spec docs/BACKLOG.md#O1-61 | docs/DESIGN_SYSTEM.md §7 | docs/DESIGN_SYSTEM_APP.md §14.95
+ * The six tiers share the width of the glass: the chart only scrolls down. */
+const NODE_WIDTH_MIN = 108;
+const COMPACT_BELOW = 144;
+const LINK_MIN = 18;
+const GRAPH_PAD_X = 14;
+const GRAPH_PAD_TOP = 44;
+const GRAPH_PAD_BOTTOM = 14;
 const TIER_COUNT = 6;
 
-const STATE_COPY: Record<TechState, { short: string; title: string; description: string }> = {
-  unlocked: {
-    short: 'Unlocked',
-    title: 'Permanent Knowledge',
-    description: 'This protocol is permanently known on this world.',
+interface StateCopy {
+  short: string;
+  title: string;
+  description: string;
+}
+
+const STATE_COPY: Record<PlanLanguage, Record<TechState, StateCopy>> = {
+  en: {
+    unlocked: {
+      short: 'Unlocked',
+      title: 'Permanent Knowledge',
+      description: 'This protocol is permanently known on this world.',
+    },
+    unlockable: {
+      short: 'Ready',
+      title: 'Ready to Unlock',
+      description: 'Every active requirement is satisfied.',
+    },
+    'resource-blocked': {
+      short: 'Resources',
+      title: 'Resources Required',
+      description: 'The protocol is reachable, but this world cannot pay the unlock cost yet.',
+    },
+    'prereq-blocked': {
+      short: 'Prerequisite',
+      title: 'Prerequisite Required',
+      description: 'Unlock the preceding protocols to energize this branch.',
+    },
+    'governance-blocked': {
+      short: 'Governance',
+      title: 'Governance Conflict',
+      description: "This world's effective political mask denies the protocol.",
+    },
+    'dna-absent': {
+      short: 'No DNA',
+      title: 'Absent From World DNA',
+      description: "This branch does not exist in this planet's deterministic technology DNA.",
+    },
   },
-  unlockable: {
-    short: 'Ready',
-    title: 'Ready to Unlock',
-    description: 'Every active requirement is satisfied.',
-  },
-  'resource-blocked': {
-    short: 'Resources',
-    title: 'Resources Required',
-    description: 'The protocol is reachable, but this world cannot pay the unlock cost yet.',
-  },
-  'prereq-blocked': {
-    short: 'Prerequisite',
-    title: 'Prerequisite Required',
-    description: 'Unlock the preceding protocols to energize this branch.',
-  },
-  'governance-blocked': {
-    short: 'Governance',
-    title: 'Governance Conflict',
-    description: "This world's effective political mask denies the protocol.",
-  },
-  'dna-absent': {
-    short: 'No DNA',
-    title: 'Absent From World DNA',
-    description: "This branch does not exist in this planet's deterministic technology DNA.",
+  fr: {
+    unlocked: {
+      short: 'Débloqué',
+      title: 'Savoir permanent',
+      description: 'Ce monde connaît cette technologie pour toujours.',
+    },
+    unlockable: {
+      short: 'Prêt',
+      title: 'Prêt à débloquer',
+      description: 'Toutes les conditions sont réunies.',
+    },
+    'resource-blocked': {
+      short: 'Matériaux',
+      title: 'Matériaux insuffisants',
+      description: 'La technologie est accessible, mais ce monde ne peut pas encore payer son déblocage.',
+    },
+    'prereq-blocked': {
+      short: 'Prérequis',
+      title: 'Prérequis manquant',
+      description: 'Débloquez d’abord les technologies qui y mènent.',
+    },
+    'governance-blocked': {
+      short: 'Gouvernement',
+      title: 'Refusé par le gouvernement',
+      description: 'Le gouvernement de ce monde ne permet pas cette technologie.',
+    },
+    'dna-absent': {
+      short: 'Hors ADN',
+      title: 'Absent de l’ADN de ce monde',
+      description: 'Ce monde ne pourra jamais apprendre cette technologie.',
+    },
   },
 };
 
-type ResearchNotice = { accepted: TechNodeKey } | { learned: TechNodeKey } | { error: unknown };
+const KIND_FR = { building: 'bâtiment', unit_card: 'unité', program: 'programme' } as const;
+
+type ResearchNotice = { accepted: TechNodeKey } | { learned: TechNodeKey };
 
 function describeResearch(lang: PlanLanguage, notice: ResearchNotice): string {
   const fr = lang === 'fr';
-  if ('error' in notice) {
-    // Status 0 is a lost connection: the order may have arrived, so it is not a refusal.
-    if (typeof (notice.error as { status?: number } | null)?.status === 'number')
-      return problemText(notice.error, lang, true);
-    return fr
-      ? 'L’ordre de déblocage a été refusé. Vérifiez les conditions requises sur ce monde.'
-      : "The unlock command was refused. Review this world's requirements.";
-  }
   const key = 'accepted' in notice ? notice.accepted : notice.learned;
   const name = fr ? titleTerm('fr', key.replace(/^unit_/, '')) : displayName(key);
   if ('accepted' in notice)
     return fr ? `Ordre de déblocage accepté · ${name}.` : `${name} unlock command accepted.`;
-  return name + ' · ' + (fr ? 'Savoir permanent' : STATE_COPY.unlocked.title);
+  return name + ' · ' + STATE_COPY[lang].unlocked.title;
 }
 
 const NUMBER = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
@@ -137,27 +179,37 @@ function displayName(key: TechNodeKey): string {
     .join(' ');
 }
 
-function layoutNodes(): NodePosition[] {
-  const tierWidth = (GRAPH_WIDTH - 2 * GRAPH_PAD_X - NODE_WIDTH) / (TIER_COUNT - 1);
+interface Chart {
+  width: number;
+  nodeWidth: number;
+  nodes: NodePosition[];
+  at: Map<TechNodeKey, NodePosition>;
+}
+
+/** Places every technology for a glass of the given width. */
+export function layoutChart(glass: number): Chart {
+  const links = TIER_COUNT - 1;
+  const width = Math.max(glass, 2 * GRAPH_PAD_X + TIER_COUNT * NODE_WIDTH_MIN + links * LINK_MIN);
+  const room = (width - 2 * GRAPH_PAD_X - links * LINK_MIN) / TIER_COUNT;
+  const nodeWidth = Math.floor(Math.min(NODE_WIDTH, room));
+  const tierWidth = (width - 2 * GRAPH_PAD_X - nodeWidth) / links;
   const availableHeight = GRAPH_HEIGHT - GRAPH_PAD_TOP - GRAPH_PAD_BOTTOM;
-  const out: NodePosition[] = [];
+  const nodes: NodePosition[] = [];
 
   for (let tier = 0; tier < TIER_COUNT; tier++) {
     const keys = ALL_TECH_KEYS.filter((key) => TECH_NODES[key].tier === tier);
     const gap = Math.max(5, (availableHeight - keys.length * NODE_HEIGHT) / (keys.length + 1));
     keys.forEach((key, index) => {
-      out.push({
+      nodes.push({
         key,
         x: GRAPH_PAD_X + tier * tierWidth,
         y: GRAPH_PAD_TOP + gap * (index + 1) + NODE_HEIGHT * index,
       });
     });
   }
-  return out;
+  return { width, nodeWidth, nodes, at: new Map(nodes.map((node) => [node.key, node])) };
 }
 
-const NODE_POSITIONS = layoutNodes();
-const POSITION_BY_KEY = new Map(NODE_POSITIONS.map((position) => [position.key, position]));
 const CHILDREN_BY_KEY = new Map<TechNodeKey, TechNodeKey[]>(
   ALL_TECH_KEYS.map((key) => [
     key,
@@ -191,9 +243,9 @@ function nodeState(planet: PlanetDetail, key: TechNodeKey): TechState {
 }
 
 function NodeGlyph({ kind }: { kind: (typeof TECH_NODES)[TechNodeKey]['kind'] }) {
-  if (kind === 'unit_card') return <Shield size={13} aria-hidden />;
-  if (kind === 'program') return <FlaskConical size={13} aria-hidden />;
-  return <Factory size={13} aria-hidden />;
+  if (kind === 'unit_card') return <Shield size={16} aria-hidden />;
+  if (kind === 'program') return <FlaskConical size={16} aria-hidden />;
+  return <Factory size={16} aria-hidden />;
 }
 
 function StateGlyph({ state }: { state: TechState }) {
@@ -214,15 +266,24 @@ function nodeDescription(key: TechNodeKey): string {
   return 'An active spaceport issues a free colonizer once this world completes the program. Load it into a Civil M or L with settlers and provisions.';
 }
 
-function actionLabel(state: TechState, unlocking: boolean): string {
-  if (unlocking) return 'Unlocking…';
-  if (state === 'unlocked') return 'Protocol Unlocked';
-  if (state === 'unlockable') return 'Unlock Protocol';
-  if (state === 'resource-blocked') return 'Resources Required';
-  if (state === 'prereq-blocked') return 'Complete Prerequisites';
-  if (state === 'governance-blocked') return 'Denied by Governance';
-  return 'Absent From World DNA';
-}
+const ACTION_COPY: Record<PlanLanguage, Record<TechState, string>> = {
+  en: {
+    unlocked: 'Protocol Unlocked',
+    unlockable: 'Unlock Protocol',
+    'resource-blocked': 'Resources Required',
+    'prereq-blocked': 'Complete Prerequisites',
+    'governance-blocked': 'Denied by Governance',
+    'dna-absent': 'Absent From World DNA',
+  },
+  fr: {
+    unlocked: 'Technologie débloquée',
+    unlockable: 'Débloquer',
+    'resource-blocked': 'Matériaux insuffisants',
+    'prereq-blocked': 'Prérequis manquant',
+    'governance-blocked': 'Refusé par le gouvernement',
+    'dna-absent': 'Absent de l’ADN',
+  },
+};
 
 export function TechTree({
   planet,
@@ -232,6 +293,7 @@ export function TechTree({
   onClose,
 }: {
   planet: PlanetDetail;
+  /** Sends the order once the review is confirmed. Throws when it is refused. */
   onUnlock: (node: TechNodeKey) => Promise<void> | void;
   lang?: PlanLanguage;
   readPlan?: (node: TechNodeKey) => Promise<void>;
@@ -256,23 +318,36 @@ export function TechTree({
       ALL_TECH_KEYS[0]!
     );
   });
-  const [unlocking, setUnlocking] = useState<TechNodeKey | null>(null);
+  const [review, setReview] = useState<{ node: TechNodeKey; withPlan: boolean } | null>(null);
   const [message, setMessage] = useState<ResearchNotice | null>(null);
 
   const copy = pressCopy[lang];
+  const words = STATE_COPY[lang];
   const selectedPlan = currentPlan(planet, selectedKey);
   const mapView = useRef<HTMLDivElement>(null);
+  const [glass, setGlass] = useState(GRAPH_WIDTH);
+  const chart = useMemo(() => layoutChart(glass), [glass]);
+  const nodeWidth = chart.nodeWidth;
+  useLayoutEffect(() => {
+    const view = mapView.current;
+    if (!view || typeof ResizeObserver === 'undefined') return;
+    const measure = () => view.clientWidth && setGlass(view.clientWidth);
+    measure();
+    const watch = new ResizeObserver(measure);
+    watch.observe(view);
+    return () => watch.disconnect();
+  }, []);
   useEffect(() => {
     // Scroll only the map. A jump to a paid design must not move
     // the operator's focus from the reader or shift the whole window.
     const view = mapView.current;
-    const pos = POSITION_BY_KEY.get(selectedKey);
+    const pos = chart.at.get(selectedKey);
     if (!view || !pos) return;
     if (pos.y < view.scrollTop || pos.y + NODE_HEIGHT > view.scrollTop + view.clientHeight)
       view.scrollTop = pos.y - (view.clientHeight - NODE_HEIGHT) / 2;
-    if (pos.x < view.scrollLeft || pos.x + NODE_WIDTH > view.scrollLeft + view.clientWidth)
-      view.scrollLeft = pos.x - (view.clientWidth - NODE_WIDTH) / 2;
-  }, [selectedKey]);
+    if (pos.x < view.scrollLeft || pos.x + nodeWidth > view.scrollLeft + view.clientWidth)
+      view.scrollLeft = pos.x - (view.clientWidth - nodeWidth) / 2;
+  }, [selectedKey, chart, nodeWidth]);
   const selectedNode = TECH_NODES[selectedKey];
   const selectedState = states.get(selectedKey) ?? 'dna-absent';
   const selectedChildren = CHILDREN_BY_KEY.get(selectedKey) ?? [];
@@ -284,49 +359,41 @@ export function TechTree({
   const unlockedCount = ALL_TECH_KEYS.filter((key) => states.get(key) === 'unlocked').length;
   const dnaCount = planet.tech.available.length;
 
-  const submitUnlock = async () => {
-    if (selectedState !== 'unlockable' || unlocking) return;
+  const submitUnlock = () => {
+    if (selectedState !== 'unlockable') return;
     setMessage(null);
-    // Keep the initiating button enabled while the delivery dialog
-    // captures focus. No request is sent until the user signs the bill.
-    if (isProgramme(selectedKey)) {
-      await onUnlock(selectedKey);
-      return;
-    }
-    setUnlocking(selectedKey);
-    try {
-      await onUnlock(selectedKey);
-      setMessage({ accepted: selectedKey });
-    } catch (error) {
-      setMessage({ error });
-    } finally {
-      setUnlocking(null);
-    }
+    // A programme has its own funding window, which also reviews before it pays.
+    if (isProgramme(selectedKey)) void onUnlock(selectedKey);
+    else setReview({ node: selectedKey, withPlan: false });
+  };
+  const payUnlock = async () => {
+    if (!review) return;
+    const { node, withPlan } = review;
+    if (withPlan) await readPlan?.(node);
+    else await onUnlock(node);
+    setMessage(withPlan ? { learned: node } : { accepted: node });
   };
 
-  return createPortal(
+  return (
+    <>
+    {createPortal(
     <div
       ref={dialogRef}
       role="dialog"
       aria-modal="true"
       aria-labelledby="tech-tree-title"
       tabIndex={-1}
-      className="tech-tree-layer"
+      className="hw-window-layer tech-tree-layer"
     >
-      <section className="tech-tree-shell">
-        <header className="tech-tree-header">
-          <div className="tech-tree-header__identity">
-            <span className="tech-tree-header__sigil" aria-hidden="true">
-              <CircleDot size={23} />
-            </span>
-            <div>
-              <span className="tech-tree-eyebrow">{legends.researchVault} {planet.name}</span>
-              <h2 id="tech-tree-title">{legends.technologyConstellation}</h2>
-              <p>{legends.aDeterministicMapOfThis}</p>
-            </div>
+      <section className="hw-window tech-tree-shell">
+        <header className="hw-window__header">
+          <CircleDot size={22} aria-hidden />
+          <div className="hw-window__name">
+            <small>{legends.researchVault} {planet.name}</small>
+            <h2 id="tech-tree-title">{legends.technologyConstellation}</h2>
+            <p>{legends.aDeterministicMapOfThis}</p>
           </div>
-
-          <div className="tech-tree-header__telemetry">
+          <div className="tech-tree-counts">
             <span>
               <strong>{unlockedCount}</strong>
               {legends.unlocked}
@@ -340,10 +407,9 @@ export function TechTree({
               Global
             </span>
           </div>
-
           <button
             type="button"
-            className="tech-tree-close"
+            className="hw-key"
             onClick={onClose}
             aria-label={legends.closeTechnologyConstellation}
           >
@@ -355,23 +421,25 @@ export function TechTree({
           <section className="tech-tree-map" aria-label={legends.technologyPrerequisiteGraph}>
             <div className="tech-tree-map__toolbar">
               <div>
-                <span>{legends.worldSeedTopology}</span>
-                <strong>{legends.t0RootsT5Singularities}</strong>
+                <strong>{legends.worldSeedTopology}</strong>
+                <span>{legends.t0RootsT5Singularities}</span>
               </div>
               <ul className="tech-tree-legend" aria-label={legends.technologyStates}>
-                {(Object.keys(STATE_COPY) as TechState[]).map((state) => (
+                {(Object.keys(words) as TechState[]).map((state) => (
                   <li key={state} data-state={state}>
                     <StateGlyph state={state} />
-                    {STATE_COPY[state].short}
+                    {words[state].short}
                   </li>
                 ))}
               </ul>
             </div>
 
             <div ref={mapView} className="tech-tree-map__viewport">
-              <div className="tech-tree-canvas" style={{ width: GRAPH_WIDTH, height: GRAPH_HEIGHT }}>
+              <div className="tech-tree-canvas" data-compact={nodeWidth < COMPACT_BELOW || undefined}
+                style={{ width: chart.width, height: GRAPH_HEIGHT }}
+             >
                 {Array.from({ length: TIER_COUNT }, (_, tier) => {
-                  const x = POSITION_BY_KEY.get(
+                  const x = chart.at.get(
                     ALL_TECH_KEYS.find((key) => TECH_NODES[key].tier === tier)!,
                   )?.x;
                   if (x === undefined) return null;
@@ -379,7 +447,7 @@ export function TechTree({
                     <div
                       key={tier}
                       className="tech-tree-tier"
-                      style={{ left: x + NODE_WIDTH / 2 }}
+                      style={{ left: x + nodeWidth / 2 }}
                       aria-hidden="true"
                     >
                       <span>T{tier}</span>
@@ -390,15 +458,15 @@ export function TechTree({
 
                 <svg
                   className="tech-tree-edges"
-                  width={GRAPH_WIDTH}
+                  width={chart.width}
                   height={GRAPH_HEIGHT}
-                  viewBox={`0 0 ${GRAPH_WIDTH} ${GRAPH_HEIGHT}`}
+                  viewBox={`0 0 ${chart.width} ${GRAPH_HEIGHT}`}
                   aria-hidden="true"
                 >
                   <defs>
                     <linearGradient id="tech-edge-energy" x1="0" y1="0" x2="1" y2="0">
-                      <stop offset="0" stopColor="var(--primary-400)" />
-                      <stop offset="1" stopColor="var(--accent-300)" />
+                      <stop offset="0" stopColor="var(--light-blue)" />
+                      <stop offset="1" stopColor="var(--light-warm)" />
                     </linearGradient>
                     <marker
                       id="tech-edge-arrow"
@@ -414,13 +482,13 @@ export function TechTree({
                   </defs>
                   {ALL_TECH_KEYS.flatMap((childKey) =>
                     TECH_NODES[childKey].prerequisites.map((parentKey) => {
-                      const parent = POSITION_BY_KEY.get(parentKey)!;
-                      const child = POSITION_BY_KEY.get(childKey)!;
-                      const startX = parent.x + NODE_WIDTH;
+                      const parent = chart.at.get(parentKey)!;
+                      const child = chart.at.get(childKey)!;
+                      const startX = parent.x + nodeWidth;
                       const startY = parent.y + NODE_HEIGHT / 2;
                       const endX = child.x;
                       const endY = child.y + NODE_HEIGHT / 2;
-                      const bend = Math.max(28, (endX - startX) * 0.46);
+                      const bend = Math.max(10, (endX - startX) * 0.46);
                       const isRelated = selectedKey === childKey || selectedKey === parentKey;
                       const isEnergized = planet.tech.unlocked.includes(parentKey);
                       return (
@@ -437,7 +505,7 @@ export function TechTree({
                   )}
                 </svg>
 
-                {NODE_POSITIONS.map(({ key, x, y }) => {
+                {chart.nodes.map(({ key, x, y }) => {
                   const node = TECH_NODES[key];
                   const state = states.get(key) ?? 'dna-absent';
                   return (
@@ -448,26 +516,21 @@ export function TechTree({
                       data-state={state}
                       data-selected={selectedKey === key || undefined}
                       data-related={relatedKeys.has(key) || undefined}
-                      style={{ left: x, top: y, width: NODE_WIDTH, height: NODE_HEIGHT }}
+                      style={{ left: x, top: y, width: nodeWidth, height: NODE_HEIGHT }}
                       onClick={() => {
                         setSelectedKey(key);
                         setMessage(null);
                       }}
                       aria-pressed={selectedKey === key}
-                      aria-label={`${displayName(key)}${legends.tier} ${node.tier}, ${currentPlan(planet, key) ? copy.available : STATE_COPY[state].short}`}
+                      aria-label={`${displayName(key)}${legends.tier} ${node.tier}, ${currentPlan(planet, key) ? copy.available : words[state].short}`}
                     >
-                      <span className="tech-tree-node__glyph" aria-hidden="true">
-                        <NodeGlyph kind={node.kind} />
-                      </span>
+                      <NodeGlyph kind={node.kind} />
                       <span className="tech-tree-node__copy">
                         <strong>{displayName(key)}</strong>
                         <span>
-                          T{node.tier} ·{' '}
-                          {currentPlan(planet, key) ? copy.available : STATE_COPY[state].short}
+                          <StateGlyph state={state} />
+                          {currentPlan(planet, key) ? copy.available : words[state].short}
                         </span>
-                      </span>
-                      <span className="tech-tree-node__state" aria-hidden="true">
-                        <StateGlyph state={state} />
                       </span>
                     </button>
                   );
@@ -478,17 +541,16 @@ export function TechTree({
 
           <aside className="tech-dossier" aria-label={`${displayName(selectedKey)} ${legends.details}`}>
             <header className="tech-dossier__header">
-              <span className="tech-dossier__glyph" aria-hidden="true">
-                <NodeGlyph kind={selectedNode.kind} />
-              </span>
+              <NodeGlyph kind={selectedNode.kind} />
               <div>
                 <span>
-                  {legends.tierTitle} {selectedNode.tier} · {selectedNode.kind.replace('_', ' ')}
+                  {legends.tierTitle} {selectedNode.tier} · {lang === 'fr' ? KIND_FR[selectedNode.kind] : selectedNode.kind.replace('_', ' ')}
                 </span>
                 <h3>{displayName(selectedKey)}</h3>
               </div>
             </header>
 
+            <div className="tech-dossier__glass">
             {selectedPlan && readPlan && (
               <PlanReader
                 language={lang}
@@ -498,21 +560,13 @@ export function TechTree({
                 reason={
                   !acceptsSurface(planet, selectedPlan.design)
                     ? copy.invalid
-                    : unlocking
-                      ? copy.working
                       : selectedState === 'unlockable' || selectedState === 'resource-blocked'
                         ? undefined
-                        : STATE_COPY[selectedState].description
+                        : words[selectedState].description
                 }
-                onRead={async () => {
-                  setUnlocking(selectedKey);
+                onReview={() => {
                   setMessage(null);
-                  try {
-                    await readPlan(selectedKey);
-                    setMessage({ learned: selectedKey });
-                  } finally {
-                    setUnlocking(null);
-                  }
+                  setReview({ node: selectedKey, withPlan: true });
                 }}
               />
             )}
@@ -536,15 +590,15 @@ export function TechTree({
                   </>
                 ) : (
                   <>
-                    <strong>{STATE_COPY[selectedState].title}</strong>
-                    <p>{STATE_COPY[selectedState].description}</p>
+                    <strong>{words[selectedState].title}</strong>
+                    <p>{words[selectedState].description}</p>
                   </>
                 )}
               </div>
             </section>
 
-            <section className="tech-dossier__section">
-              <span className="tech-dossier__label">{legends.capability}</span>
+            <section className="hw-block">
+              <span className="hw-block__title">{legends.capability}</span>
               <p className="tech-dossier__description">{nodeDescription(selectedKey)}</p>
               <dl className="tech-dossier__facts">
                 <div>
@@ -562,8 +616,8 @@ export function TechTree({
               </dl>
             </section>
 
-            <section className="tech-dossier__section">
-              <span className="tech-dossier__label">{legends.prerequisiteSignal}</span>
+            <section className="hw-block">
+              <span className="hw-block__title">{legends.prerequisiteSignal}</span>
               {selectedNode.prerequisites.length === 0 ? (
                 <p className="tech-dossier__empty">{legends.rootProtocolNoPrerequisiteNodes}</p>
               ) : (
@@ -596,8 +650,8 @@ export function TechTree({
             {isProgramme(selectedKey) ? (
               selectedState !== 'unlocked' && <Ledger world={planet} node={selectedKey} />
             ) : (
-              <section className="tech-dossier__section">
-                <span className="tech-dossier__label">
+              <section className="hw-block">
+                <span className="hw-block__title">
                   {legends.unlockCost}
                   {(planet.tech.researchCostFactor ?? 1) < 1 &&
                     ` · ${NUMBER.format(100 * (1 - (planet.tech.researchCostFactor ?? 1)))}${legends.saved}`}
@@ -627,8 +681,8 @@ export function TechTree({
               <ColonyGrant quote={planet.colony} />
             )}
             {selectedNode.kind === 'building' && (
-              <section className="tech-dossier__section">
-                <span className="tech-dossier__label">{legends.afterUnlock}</span>
+              <section className="hw-block">
+                <span className="hw-block__title">{legends.afterUnlock}</span>
                 <dl className="tech-dossier__facts">
                   <div>
                     <dt>{legends.placementCost}</dt>
@@ -654,8 +708,8 @@ export function TechTree({
             )}
 
             {selectedChildren.length > 0 && (
-              <section className="tech-dossier__section">
-                <span className="tech-dossier__label">{legends.downstreamProtocols}</span>
+              <section className="hw-block">
+                <span className="hw-block__title">{legends.downstreamProtocols}</span>
                 <div className="tech-dossier__children">
                   {selectedChildren.map((key) => (
                     <button
@@ -673,6 +727,8 @@ export function TechTree({
                 </div>
               </section>
             )}
+
+            </div>
 
             <div className="tech-dossier__commit">
               {message && (
@@ -693,19 +749,19 @@ export function TechTree({
                 className="tech-dossier__unlock"
                 aria-describedby="tech-first-mine"
                 data-ready={selectedState === 'unlockable' || undefined}
-                disabled={selectedState !== 'unlockable' || unlocking !== null}
-                onClick={() => void submitUnlock()}
+                disabled={selectedState !== 'unlockable'}
+                onClick={submitUnlock}
               >
                 <Sparkles size={15} aria-hidden />
                 {selectedPlan && selectedState === 'resource-blocked'
                   ? copy.short
-                  : selectedPlan && selectedState === 'unlockable' && unlocking !== selectedKey
+                  : selectedPlan && selectedState === 'unlockable'
                     ? copy.stockOnly
                     : isProgramme(selectedKey) && selectedState === 'unlockable'
                       ? legends.reviewFunding
                       : isProgramme(selectedKey) && selectedState === 'resource-blocked'
                         ? legends.climateLimit
-                        : actionLabel(selectedState, unlocking === selectedKey)}
+                        : ACTION_COPY[lang][selectedState]}
               </button>
             </div>
           </aside>
@@ -713,5 +769,16 @@ export function TechTree({
       </section>
     </div>,
     document.body,
+    )}
+    {review && (
+      <UnlockReview
+        world={planet}
+        node={review.node}
+        withPlan={review.withPlan}
+        pay={payUnlock}
+        close={() => setReview(null)}
+      />
+    )}
+    </>
   );
 }

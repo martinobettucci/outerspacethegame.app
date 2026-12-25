@@ -2,6 +2,12 @@
 
 ## [Non publié]
 
+- **Codex** — Un « ? » accompagne les réglages de production et de commerce. Il ouvre le Codex au passage utile, puis Échap vous ramène à la commande. Depuis le marché, le Codex s’ouvre sur l’onglet en cours. Le chapitre des bâtiments explique comment changer de recette et ce que coûte l’arrêt de production. Le chantier naval annonce un changement immédiat quand il l’est. Pendant un changement avec arrêt, la fiche du bâtiment rappelle que la production est arrêtée jusqu’à la fin du minuteur.
+
+- **Déblocage** — Une vérification s’ouvre avant chaque paiement, partout où un déblocage est proposé. Elle sépare ce qui est payé maintenant et ne sera pas rendu, le droit de construire obtenu, le coût de construction qui restera à payer avec le stock restant, et l’emplacement libre. S’il manque quelque chose pour construire, elle prévient sans interdire. Annuler, fermer ou Échap ne paient rien. Un double clic ne paie qu’une fois.
+
+- **Bilan planétaire, technologies et autres fenêtres** — Le bilan planétaire, l’ADN technologique, le choix de production, les durées et les confirmations de combat et de diplomatie reprennent les instruments de la passerelle. Les six paliers de la constellation tiennent ensemble à l’écran, y compris sur un téléphone, et la carte défile seulement vers le bas. En français, l’état de chaque technologie et la touche de déblocage sont traduits.
+
 - Documents réécrits une fois : chaque chapitre dit seulement la règle en vigueur. Les anciennes formulations restent dans l’historique Git (O6.50).
 
 - Licence propriétaire du dépôt (`LICENSE`) et fichiers de méthode alignés sur l’organisation réelle : plusieurs missions, plusieurs sessions, ancien site retiré, direction 3D réaliste.

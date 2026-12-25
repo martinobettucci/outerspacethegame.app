@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §3/§5/§9–10 | docs/COMBAT.md §9 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §5/§6 */
@@ -20,6 +21,7 @@ import { ExchangeDialog } from './ExchangeDialog';
 import { api, type ShipView } from '../api';
 import { Form, Quantity, Resource, ResourceSelect } from './controls';
 import { usePortText } from './portText';
+import { HelpMark } from '../codex/help';
 import {type Decision,type ReviewRow} from './desk';
 
 
@@ -90,7 +92,7 @@ export function ShipOrders({
   };
   const armed = ship.autoTrade.length;
   return (
-    <>
+    <div className="ls-help-row">
       <button
         className="chart-key ex-armed"
         type="button"
@@ -106,6 +108,7 @@ export function ShipOrders({
           {armed} / {MAX_AUTO_TRADE_RULES}
         </span>
       </button>
+      <HelpMark topic="orders" />
       {focus &&
         createPortal(
           <div className="ex-deck ex-ship-dialog ls-modal-layer">
@@ -122,7 +125,7 @@ export function ShipOrders({
           </div>,
           document.body,
         )}
-    </>
+    </div>
   );
 }
 

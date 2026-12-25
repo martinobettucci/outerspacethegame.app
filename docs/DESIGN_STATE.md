@@ -79,7 +79,7 @@ Established on 2026-12-25 by reading the documents, the journal and the code
 | Subject | Decision in force | Date | Chapter | State | Unit |
 |---|---|---|---|---|---|
 | Technology of a world | Each world draws a partial tree. The basic set is never hidden | 2026-07-24 | [GAME_BOOK §18](GAME_BOOK.md#18-tech-tree) | served | – |
-| Purchase of a technology | The player confirms that it gives the right to build only | 2026-12-25 | [BACKLOG](BACKLOG.md#work-stack) | specified | O1.60 |
+| Purchase of a technology | The player confirms that it gives the right to build only | 2026-12-25 | [DESIGN_SYSTEM_APP §14.94](DESIGN_SYSTEM_APP.md#1494--unlock-review) | served, proof open | O1.60 |
 | Buildings that stack | Fifteen can be repeated, fourteen are single | 2026-07-20 | [DESIGN_GUIDE §5.1](DESIGN_GUIDE.md#51-building-catalog-v0--complete-every-effect-tune) | served | – |
 | Telescope | One per world, on a plot, range by level | 2026-07-20 | [DESIGN_GUIDE §5.1](DESIGN_GUIDE.md#51-building-catalog-v0--complete-every-effect-tune) | served | – |
 | Building and installing | Made where allowed, installed anywhere | 2026-07-12 | [GAME_BOOK §9](GAME_BOOK.md#9-buildings-autonomous-policy-agents) | served | – |

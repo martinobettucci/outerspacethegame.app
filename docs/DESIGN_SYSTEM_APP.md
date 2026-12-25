@@ -315,8 +315,9 @@ unknown/lore/others' territory. Climate hues on maps: hot `#E86A4A`, cold
   same RecipePicker used at placement; during the swap the panel shows a
   warning `Retooling · <recipe>` OperationTimer and the status pill
   reads `retooling`; notices distinguish the Industrialist instant path
-  ("Forge world: instant retool") from the standard pause ("production
-  paused (24 game h)").
+  ("Forge world: instant retool") from the pause ("production paused
+  until the timer ends"). Shipyard engine tooling uses the same instant
+  notice and its own notice for the pause.
 - **Manual channel** — three surfaces. Warehouse
   building panel: "Warehouse visibility" select (Private — hidden
   reserve / Public — browsable dockside) with an explanatory subtitle
@@ -1677,10 +1678,6 @@ its verdict, so that none escapes the inventory.
 
 | Surface | Opened by | Component | What is former |
 |---|---|---|---|
-| Farm window, and the same window for every industry card | Planet > construction card > Place | components/RecipePicker.tsx (scenes/PlanetView.tsx:1597) | Navy gradient sheet, thin borders, flat rows, violet veil. In long lists the subtitle spills over the row border |
-| Retool window | Planet > industry building > Retool | components/RecipePicker.tsx (scenes/PlanetView.tsx:1608) | Same window |
-| Planet Stats | Planet > Planet stats | components/PlanetStats.tsx | Violet tiles, thin borders, flat table |
-| Technology Constellation and dossiers | Planet > Technology DNA | components/TechTree.tsx; Ledger in engineering/ResearchDelivery.tsx:27 | Flat navy cards, violet accents; only "Colonizers in stock" is bridge |
 | App start and session check | Opening the site | App.tsx | Thin orbit ring on a void |
 | Screen loading ("Tuning station") | Any screen while its code loads | stations/StationGate.tsx | Same ring |
 | Screen that did not load, full page and small panel | A screen or the Codex whose code fails | stations/StationGate.tsx | Navy card, flat navy keys |
@@ -1688,7 +1685,6 @@ its verdict, so that none escapes the inventory.
 | Planet loading, failure and refusal | Planet before data, after a failed call, or on a lost world | scenes/PlanetView.tsx:389, 395 | Same |
 | Market loading and failure body | Market before data or after a failed call | screens/MarketScreen.tsx | Navy gradient block, thin ring; header and Retry are bridge |
 | Comms loading and failure body | Comms before data or after a failed call | screens/CommsScreen.tsx | Dotted void, thin ring; Try again is bridge |
-| Diplomacy decision dialog: close table, share planet, declare war, offer peace, ban member | Comms > the action | diplomacy/Pieces.tsx:33 | Flat sheet, coloured top line, flat action key; Cancel and input are bridge |
 | Flight range ("Charter location odds") | Registry > Flight range | registry/OrbitalProbability.tsx | Navy panel and chips, thin borders; only the plot is glass |
 
 ### Mixed
@@ -1714,8 +1710,6 @@ its verdict, so that none escapes the inventory.
 | Survey rack | Galaxy > own world with a probe pad | components/ProbeRack.tsx | Navy probe cells |
 | Local diplomacy card | Galaxy > another player's world | diplomacy/EntryPoints.tsx:81 | Flat navy Open Signals key |
 | Ship panel: rows of filled market offers, pool swap, route swap, transfer fuel, claims | Galaxy > own ship, in the matching situation | scenes/GalaxyMap.tsx:1079-2657 | Inline flat backgrounds inside bridge sections (read in the code only) |
-| Durations | Ribbon > Time | components/SimulationClock.tsx | Smooth navy and teal sheet around a bridge readout |
-| Automatic orders | Ship > Trade > Automatic orders | exchange/AutoOrders.tsx:110 | Former veil, flat header, flat Add order key |
 | Port-service dialogs: move cargo, post price, seed pool, inspect, move object, visitors, supplies | Market and Exchange actions | exchange/ExchangeDialog.tsx | Flat dark header, thin border, flat Max key |
 | Exchange: Book and Depots | Exchange | bourse/Book.tsx, exchange/* | Blue-to-violet place strip, thin-border columns, navy Depots header |
 | Market: Census, Recruitment, Trading, Auctions, Claims | Rail > Market | screens/MarketScreen.tsx, exchange/* | Violet orbit art and notice, amber lock box, navy icon wells, flat rows |
@@ -1727,7 +1721,6 @@ its verdict, so that none escapes the inventory.
 | Comms: Access, with visitors, ports, gates, war and peace | Comms > Access | diplomacy/Access.tsx, Facilities.tsx | Same, amber icon tile when empty |
 | Comms notices and delay banner | Comms after an action | diplomacy/Pieces.tsx | Flat tinted bar |
 | Hail ship key | Defense > contact | diplomacy/EntryPoints.tsx:67 (combat/TargetPanel.tsx:267) | Flat navy key |
-| Defense confirmations: Board, Engage | Defense > contact | combat/Instruments.tsx:118 | Plain thin-border sheet with bridge keys |
 | Fleet loading and failure | Fleet | screens/FleetScreen.tsx:206, 422 | Empty void, and a browser-grey Retry button with no style; the roster frame is bridge |
 | Flight programmes | Ship panel > Flight programmes | programmes/FlightDesk.tsx:725 | Only the "cannot run" card |
 | Survey archive | Registry > Archive | registry/SurveyArchive.tsx | Brown and black sheet, thin border, no bezel |
@@ -1757,6 +1750,14 @@ its verdict, so that none escapes the inventory.
 | Service shift, site inspection, stock monitor | Building panel; stock cell | components/BuildingPanel.tsx, StockMonitor.tsx |
 | Research delivery and its review | Programme card > Review funding | engineering/ResearchDelivery.tsx |
 | Atmospheric cycle review | Terraformer > Review cycle | engineering/Atmosphere.tsx |
+| Unlock review | Any unlock key | unlock/UnlockReview.tsx |
+| Production window at placement and at Retool | Planet > construction card > Place; building > Retool | components/RecipePicker.tsx |
+| Planet Stats | Planet > Planet stats | components/PlanetStats.tsx |
+| Technology chart and dossiers | Planet > Technology DNA | components/TechTree.tsx |
+| Durations | Ribbon > Time | components/SimulationClock.tsx |
+| Automatic orders | Ship > Trade > Automatic orders | exchange/AutoOrders.tsx |
+| Diplomacy decision dialog | Comms > the action | diplomacy/Pieces.tsx |
+| Defense confirmations | Defense > Board, Engage | combat/Instruments.tsx |
 | Hull assembly and habitat navigator | Artificial planet yard > Prepare deployment | engineering/OrbitalInstruments.tsx, OrbitalNavigator.tsx |
 | Fleet, fleet command, expeditions | Rail > Fleet | screens/FleetScreen.tsx, watch/* |
 | Defense: contacts, scope, orders, fit, surface, battles, garrison, reserves, carriers, reports, encounter, loading, failure | Rail > Defense | combat/* |
@@ -1772,29 +1773,24 @@ its verdict, so that none escapes the inventory.
 
 ### Order of conversion
 
-By how often a player meets the surface, a judgement and not a measure. The
-production window is first, on the owner's request.
+By how often a player meets the surface, a judgement and not a measure.
 
 | Order | Batch | Surfaces | Files |
 |---|---|---|---|
-| 1 | Production window (the owner's request) | Farm window, all industry cards, Retool; fix the spilling subtitles | components/RecipePicker.tsx, new sheet |
-| 2 | Planet inspector | Storage curve, Colony diplomacy, Infrastructure, Programs, Governance, gate proposals, manual offers, Hospitality, first-mine notice, local diplomacy card, Hail ship key | scenes/PlanetView.tsx, components/StorageCurve.tsx and .css, components/FirstMineNotice.tsx, styles/first-mine.css, diplomacy/EntryPoints.tsx, diplomacy/entries.css |
-| 3 | Planet Stats | Planet Stats | components/PlanetStats.tsx, new sheet |
-| 4 | Loading and failure | App start, screen loading, screen failed, galaxy, planet and fleet states, violet technology counter | App.tsx, stations/StationGate.tsx, stations/stationGate.css, styles/shell.css, styles/scenes.css, screens/FleetScreen.tsx |
-| 5 | Building panels | Route bar, status line, pill, queue, cost chips, fabrication, stores, plan press, warehouse deck, Manage garrison key | components/BuildingPanel.tsx, components/WarehouseModal.tsx, plans/DesignPress.tsx, plans/designPress.css, styles/planet-panels.css, styles/command-deck.css |
-| 6 | Galaxy panels | Intel pill, Ping, survey rack, nested ship blocks | scenes/GalaxyMap.tsx, components/ProbeRack.tsx, styles/cartography.css |
-| 7 | Technology | Constellation and dossiers | components/TechTree.tsx, styles/tech-tree.css, Ledger in engineering/ResearchDelivery.tsx |
-| 8 | Entrance and time | Login, registration, politics cards, Durations | screens/LoginScreen.tsx, components/SimulationClock.tsx, styles/transmission.css |
-| 9 | Market and signals | Market tabs, loading and failure, pod reveal, Signals, conversation, Comms loading | screens/MarketScreen.tsx, screens/CommsScreen.tsx, diplomacy/Signals.tsx, diplomacy/Conversation.tsx, styles/operations.css |
-| 10 | Exchange | Place strip, Depots header, port-service dialogs, automatic orders | exchange/*, bourse/Book.tsx, bourse/channel.css |
-| 11 | Diplomacy | Decision dialog, Tables, Factions, Charts, Access, notices | diplomacy/Pieces.tsx, Tables.tsx, Charters.tsx, Roster.tsx, Charts.tsx, Report.tsx, Access.tsx, Facilities.tsx, diplomacy.css |
-| 12 | Settings and Codex | Display and Commands panels, search card, warning, figure and fact boxes | access/BridgeAccess.*, access/BridgeCommands.*, codex/*, styles/codex.css |
-| 13 | Defense confirmations | Board, Engage | combat/Instruments.tsx, combat/combat.css |
-| 14 | Registry, custody, programmes | Flight range, Survey archive, custody counter, hibernation, sleeping world, "cannot run" card | registry/*, custody/*, programmes/FlightDesk.tsx, programmes/flight.css |
+| 1 | Planet inspector | Storage curve, Colony diplomacy, Infrastructure, Programs, Governance, gate proposals, manual offers, Hospitality, first-mine notice, local diplomacy card, Hail ship key | scenes/PlanetView.tsx, components/StorageCurve.tsx and .css, components/FirstMineNotice.tsx, styles/first-mine.css, diplomacy/EntryPoints.tsx, diplomacy/entries.css |
+| 2 | Loading and failure | App start, screen loading, screen failed, galaxy, planet and fleet states, violet technology counter | App.tsx, stations/StationGate.tsx, stations/stationGate.css, styles/shell.css, styles/scenes.css, screens/FleetScreen.tsx |
+| 3 | Building panels | Route bar, status line, pill, queue, cost chips, fabrication, stores, plan press, warehouse deck, Manage garrison key | components/BuildingPanel.tsx, components/WarehouseModal.tsx, plans/DesignPress.tsx, plans/designPress.css, styles/planet-panels.css, styles/command-deck.css |
+| 4 | Galaxy panels | Intel pill, Ping, survey rack, nested ship blocks | scenes/GalaxyMap.tsx, components/ProbeRack.tsx, styles/cartography.css |
+| 5 | Entrance | Login, registration, politics cards | screens/LoginScreen.tsx, styles/transmission.css |
+| 6 | Market and signals | Market tabs, loading and failure, pod reveal, Signals, conversation, Comms loading | screens/MarketScreen.tsx, screens/CommsScreen.tsx, diplomacy/Signals.tsx, diplomacy/Conversation.tsx, styles/operations.css |
+| 7 | Exchange | Place strip, Depots header, port-service dialogs | exchange/*, bourse/Book.tsx, bourse/channel.css |
+| 8 | Diplomacy | Tables, Factions, Charts, Access, notices | diplomacy/Tables.tsx, Charters.tsx, Roster.tsx, Charts.tsx, Report.tsx, Access.tsx, Facilities.tsx, diplomacy.css |
+| 9 | Settings and Codex | Display and Commands panels, search card, warning, figure and fact boxes | access/BridgeAccess.*, access/BridgeCommands.*, codex/*, styles/codex.css |
+| 10 | Registry, custody, programmes | Flight range, Survey archive, custody counter, hibernation, sleeping world, "cannot run" card | registry/*, custody/*, programmes/FlightDesk.tsx, programmes/flight.css |
 
-`styles/planet-panels.css` is shared by batches 1, 3 and 5: the first two write
-their own sheet, batch 5 removes the old rules last. A new shared sheet is
-declared in `styles/bridgeCascade.ts`.
+`styles/station-windows.css` holds the common frame (§14.95). The building panels
+remove the old rules of `styles/planet-panels.css`. A new shared sheet is declared
+in `styles/bridgeCascade.ts`.
 
 Not opened during the inventory: the ship panel blocks listed as read in the
 code, option signature and receipt, the delay banner of Comms, the first
@@ -1809,3 +1805,38 @@ O1.57. On the chart, the look of a hull states what it does: wake and heading in
 The mark is a raised key with a rocket and a count, in amber on the shared bezel. It sits on the shoulder of the world and moves to another shoulder when a name, a panel or another mark is there. It is never dropped. In the colony the same key stands above a port, with berths taken over berths built and an amber tab "+n" for hulls without a berth, and above the warehouse. The numbered work plate keeps the mast and the sign stands above it.
 
 Lists use one full-width key per craft, at least 44 px high, with portrait, name and type. Two craft with the same name show their code on the chart. A list opened from a sign takes the focus. Escape closes it, from the list or from the sign, and returns the focus to the sign. Opening a list brings its building into the free part of the picture. Closing it restores the earlier view unless the player moved it. A sign outside the picture stays in the Tab order and brings the view back when focused. Picking a craft from the list of a world moves the focus to the contact index. A craft on the ground behind the planet header keeps its marker just below that header. Targets are at least 40 px. The place of a craft is always written, never given by colour or motion alone. Berth pads and aprons use the existing coats and lamps, without a new image.
+
+## 14.93 — The `?` beside a control
+
+`HelpMark` is a round 28 px button with the Lucide question mark, 44 px on a coarse pointer and everywhere in the Market. It stays round in every panel: the planet and galaxy panels exclude it from their button rules. Its accessible name is "Codex: " and the title of the part. It stands at the end of the heading or right after the control, never on a row of its own. It never replaces a refusal or its remedy. Hover and focus use the warm accent. The Codex opens above the station with the part at the top and the focus on its heading. Escape returns the focus to the mark. A building being retooled says under its timer that production is stopped, with the same mark. Rows of the building panel keep the height of their content and the panel scrolls, so a long line never squeezes the timer.
+
+## 14.94 — Unlock review
+
+O1.60. One dialog for every unlock. Its order never changes: what is paid now,
+what it grants, what remains to pay for one building, where it goes. Each
+material shows the amount asked and the amount held. The construction lines
+use the store as it will be after the unlock. A shortage is written in words
+beside its lamp. A warning strip says that the unlock is possible but the
+construction must wait. The paying key names the action and the price and is
+the only amber key. Cancel, close and Escape leave without paying. The keys
+stay in view while the text scrolls, at 1152 × 720 and on a phone too.
+The funding window of a programme shows the same three outcome blocks when a
+delivery is reviewed, with the store as the delivery will leave it. They scroll
+with that window and never on their own.
+
+## 14.95 — Frame of the windows over a station
+
+O1.61. `station-windows.css` holds the one frame: `.hw-window-layer`,
+`.hw-window`, `__header`, `__name`, `__glass`, `__footer`, `.hw-key`,
+`.hw-block` and `.hw-gauge`. A window has a painted bezel with its fasteners,
+a header plate with its close key, one glass well and, when it has an order,
+a fixed footer plate. Only the glass scrolls, downwards. A window never shows
+two scrollbars for the same reading. Text is at least 11 px and a key at least
+44 px. Short confirmations (`.def-confirm`, `.dip-dialog`) keep their layout
+inside the same bezel. Do not add a window with its own frame.
+
+Technology chart. Six columns share the width of the glass. A key is 108 to
+170 px wide and keeps its whole name, on two lines if needed. Its state is a
+glyph and a word, so colour is never the only sign. The column gives the tier.
+The dossier scrolls beside the chart and keeps its unlock key below. A chart
+and its dossier are two readings side by side, each with its own scroll.

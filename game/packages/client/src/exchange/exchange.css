@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-61 | docs/DESIGN_SYSTEM_APP.md §14.95 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §3/§5/§9–10 | docs/COMBAT.md §9 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §5/§6 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1–§6 | docs/DESIGN_GUIDE.md §6, §11, §18 | docs/DESIGN_SYSTEM.md §6–§9 | docs/DESIGN_SYSTEM_APP.md §5, §5.1, §7–§9, §14 | docs/MANUAL_PLAN.md §5–§6 */
 /* The playing surface keeps the operation rail and the existing census table.
@@ -548,7 +549,7 @@ button.ex-armed{display:flex;align-items:center;width:100%;gap:10px;justify-cont
 button.ex-armed>span:last-child{margin-inline-start:auto;color:var(--light-blue);font:500 12px var(--font-mono)}
 .ex-fader{display:grid;min-width:0;gap:7px}
 .ex-fader>div:last-child{display:flex;justify-content:space-between;margin-top:-3px}
-.ex-fader>div:last-child small{font:500 10px var(--font-mono);color:var(--ex-muted)}
+.ex-fader>div:last-child small{font:500 11px var(--font-mono);color:var(--ex-muted)}
 .ex-fader .hw-range.hw-horizontal{width:100%;min-width:0}
 .ex-ship-dialog{display:contents}
 .ex-fader input[type=number]{
@@ -558,3 +559,8 @@ button.ex-armed>span:last-child{margin-inline-start:auto;color:var(--light-blue)
 .ex-fader input[type=number]::-webkit-inner-spin-button,
 .ex-fader input[type=number]::-webkit-outer-spin-button{appearance:none;margin:0}
 .ex-fader>div:last-child{padding-inline:13px}
+
+/** @spec docs/BACKLOG.md#O1-53 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/MANUAL_PLAN.md §3/§10.75 */
+.ex-switchboard {display:flex;align-items:center;gap:8px;min-width:0}
+.ex-switchboard>.ex-switch {flex:1 1 auto}
+.market-screen .ex-deck .ls-help-mark {width:44px;height:44px}

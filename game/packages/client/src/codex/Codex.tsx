@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3-2 | O3.2d | docs/BOURSE.md §§1–6, 9 | docs/BROADCAST.md §7 | docs/DESIGN_SYSTEM_APP.md §§8, 14.21 | docs/MANUAL_PLAN.md §§2, 5 */
 /** @spec docs/BACKLOG.md#O1-36 | docs/OVERHAUL.md §O1.36 | docs/DESIGN_SYSTEM_APP.md §14.50 | docs/MANUAL_PLAN.md §1/6/10.28 */
@@ -24,10 +25,12 @@ import { createReading, stepReading, type ReadingEvent } from './readingHistory'
 import { readerPages, searchTopics } from './topics';
 import { localizedPlate } from './handbookPlates';
 import { ChapterWheel } from './ChapterWheel';
+import type { HelpTopic } from './help';
 import './reader.css';
 
 export function Codex({
   initialSection,
+  topic,
   lang = 'en',
   registry = false,
   planetId = null,
@@ -35,6 +38,8 @@ export function Codex({
   onClose,
 }: {
   initialSection: CodexSectionId;
+  /** The part to show first, for a `?` button or the tab in use. */
+  topic?: HelpTopic;
   lang?: 'en' | 'fr';
   registry?: boolean;
   /** Planète actuellement ouverte (chapitres contextuels — bâtiments). */
@@ -49,7 +54,7 @@ export function Codex({
   const article = useRef<HTMLElement>(null);
   const dialogRef = useDialogFocus(onClose);
   const search = () => dialogRef.current?.querySelector<HTMLInputElement>('input[type=search]')?.focus();
-  const [hasCrusader, setHasCrusader] = useState(false);
+  const [hasCrusader, setHasCrusader] = useState(initialSection === 'crusader');
   useEffect(() => {
     let cancelled = false;
     api
@@ -99,6 +104,14 @@ export function Codex({
     article.current.scrollTop = visible.current?.top ?? 0;
     article.current.focus({ preventScroll: true });
   }, [visible, trail]);
+  // Runs after the dialog has placed its own focus, once per opening.
+  useEffect(() => {
+    const page = article.current;
+    const part = topic && page?.querySelector<HTMLElement>(`[data-passage="${topic}"]`);
+    if (!page || !part) return;
+    page.scrollTop += part.getBoundingClientRect().top - page.getBoundingClientRect().top - 12;
+    part.focus({ preventScroll: true });
+  }, [topic]);
   const name = fr ? localizedPlate(section.id, lang).title : section.title;
   const plate = localizedPlate(section.id, lang);
   return createPortal(

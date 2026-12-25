@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1–§6 | docs/DESIGN_GUIDE.md §3.5, §6, §11, §18 | docs/MANUAL_PLAN.md §1–§6 | docs/DESIGN_SYSTEM.md §6–§9 | docs/DESIGN_SYSTEM_APP.md §5/§5.1/§7/§9 */
@@ -5,6 +6,7 @@ import { useState } from 'react';
 import { Scale } from 'lucide-react';
 import { clearSealedSale, validExchangeQuantity } from '@atg/shared';
 import { useBook } from './language';
+import { Passage } from './help';
 import { CODEX_FACTS } from './facts';
 import { codexEn as c } from './strings';
 import './exchange.css';
@@ -131,29 +133,36 @@ function ExchangeBody() {
     <div className="ls-book-exchange">
       <p>{text.lead}</p>
       <p className="ls-codex-warn">{text.protection}</p>
-      <h4>{text.trading}</h4>
+      <Passage topic="census" />
+      <p>{text.census}</p>
+      <Passage topic="recruit" />
+      <p>{text.recruit}</p>
+      <Passage topic="pairs" />
       <p>{text.pairs}</p>
       <p>{text.terms}</p>
       <p>{text.pools}</p>
-      <p>{text.shares}</p>
-      <h4>{text.stocks}</h4>
-      <p>{text.hospitality}</p>
-      <p>{text.hover}</p>
-      <p>{text.guard(f.hoverMultiplier)}</p>
+      <Passage topic="warehouse" />
       <p>{text.warehouse}</p>
       <p>{text.automatic}</p>
+      <Passage topic="proposals" />
       <p>{text.barter}</p>
-      <h4>{text.selling}</h4>
+      <Passage topic="hospitality" />
+      <p>{text.hospitality}</p>
+      <Passage topic="orders" />
+      <p>{text.hover}</p>
+      <p>{text.guard(f.hoverMultiplier)}</p>
+      <Passage topic="sales" />
       <p>{text.listing}</p>
       <p>{text.world}</p>
       <p>{text.auction}</p>
       <p>{text.pricing}</p>
       <SealedCalculator />
-      <h4>{text.pickup}</h4>
+      <p>{text.history}</p>
+      <Passage topic="collect" />
       <p>{text.claims}</p>
       <p>{text.vehicles}</p>
-      <h4>{text.census}</h4>
-      <p>{text.pods}</p>
+      <Passage topic="positions" />
+      <p>{text.shares}</p>
       <details className="ls-codex-exact">
         <summary>{c.exactRuleToggle}</summary>
         <div className="ls-codex-exact__body">

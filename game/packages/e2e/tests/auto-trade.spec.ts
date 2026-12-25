@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-53 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/MANUAL_PLAN.md §10.75 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–9 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @verifies docs/BACKLOG.md#O3 | docs/EXCHANGE.md §3 | docs/BACKLOG.md §P4 “Hover auto-trade”; docs/GAME_BOOK.md §7; docs/DESIGN_GUIDE.md §3.5. */
 /**
@@ -132,7 +133,7 @@ test('auto-trade : la coque se ravitaille toute seule chez l\'épicier', async (
   });
   expect(load.ok()).toBe(true);
   await haulerPanel.getByRole('button',{name:'Trade',exact:true}).click();
-  await haulerPanel.getByRole('button',{name:'Automatic orders'}).click();
+  await haulerPanel.getByRole('button',{name:'Automatic orders',exact:true}).click();
   const orders = page.getByRole('dialog');
   await orders.getByRole('button',{name:'Add order'}).click();
   await orders.getByRole('combobox',{name:'Resource'}).selectOption('food_1');

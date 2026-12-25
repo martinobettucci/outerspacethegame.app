@@ -1615,3 +1615,21 @@ O1.57. Client only: no route, table or field is added. `scenes/whereabouts.ts` m
 `scenes/berthPlan.ts` assigns hulls to berths from `spaceportDocks` in `@atg/shared`. The plan is deterministic and stable between readings. It only shows the state: the server alone accepts or refuses a landing. Visitors come from the counts in `docks`, without identity. `scenes/colonyCraft.ts` joins the planet and fleet readings. The colony reads the fleet every 5 seconds, drops late answers and keeps the last known craft when a reading fails.
 
 `three/berths.ts` holds the position of each berth. The spaceport model and the docked hulls read the same table, and so can the interior of O1.58. `three/groundCraft.ts` places craft at the edge of the parcels, away from guards and piers, and rebuilds its models only when the plan or a hull changes. Tracking reads the whole fleet, so a landed craft can still be centred. `showSite` and `leaveSite` of the surface move the view to a building and back. The WebGL chart, the backup radar and the offline colony view use the same functions.
+
+## 14.78 — Help topics
+
+`codex/help.tsx` holds `HELP_TOPICS`: each topic names its chapter and its title in both languages. `HelpMark` draws the button and `Passage` the matching heading, so the label and the heading cannot differ. `GameShell` provides the opener. `useStationTopic` lets a station report the tab in use through a reference, so a tab change does not draw the shell again. The rail button and the `?` key read that reference. The articles stay in their deferred file; `help.tsx` imports none of them. A mark outside the provider renders nothing. No route, table or server rule changes.
+
+## 14.79 — One reading behind every unlock
+
+O1.60. `unlockBrief` in the client turns a reading of a world into the price,
+the grant, the construction bill, the place and the reasons to wait. It uses
+`discountedUnlockCost`, `resolveCost` and the tables of `@atg/shared`, so the
+review and the server apply the same discount. `UnlockReview` computes it again
+from each reading of the world while it is open. `termsOf` compares prices
+only: a changed price shows a notice, a changed stock does not. The server
+charges the price in force when the order arrives. For a programme,
+`unlockBrief` also takes the current delivery out of the stock. The
+review sends the existing unlock and plan orders. The server still decides
+alone, and its refusal is shown in the open review. No route, table or
+migration is added.

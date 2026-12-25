@@ -1,3 +1,4 @@
+/* @spec docs/BACKLOG.md#O1-61 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §§8, 14.95 */
 /* @spec docs/BACKLOG.md#O6-27 | docs/BACKLOG.md §P2 “Fungible storage” and “Efficiency engine” | docs/DESIGN_GUIDE.md §3.3b/§3.4 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §5/§8/§14.3 | docs/MANUAL_PLAN.md §5/§6 */
 .storage-curve {
   --signal: var(--success-500);
@@ -7,8 +8,8 @@
   gap: var(--space-1);
   margin: 0;
   padding: var(--space-2);
-  background: var(--bg-space);
-  border: 1px solid var(--stroke-strong);
+  background: var(--smoke);
+  border: 0;
   border-radius: var(--radius-button);
   box-shadow: var(--well);
   color: var(--text-secondary);
@@ -67,7 +68,7 @@
 }
 .storage-curve i {
   display: inline-block;
-  background: var(--primary-300);
+  background: var(--light-blue);
 }
 .storage-curve i.storage-curve__pool {
   background: repeating-linear-gradient(120deg, var(--light-warm) 0 3px, var(--bg-space) 3px 5px);

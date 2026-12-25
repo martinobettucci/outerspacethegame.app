@@ -19,7 +19,6 @@ export const pressCopy = {
     study: 'Printed plan · Review in Technology DNA',
     available: 'Plan held',
     invalid: 'This surface cannot use this plan.',
-    working: 'Research order in progress.',
     unavailable: 'Plan reader offline',
     stockOnly: 'Research with materials',
     short: 'More materials needed',
@@ -29,7 +28,6 @@ export const pressCopy = {
     study: 'Plan en stock · Consulter l’ADN technologique',
     available: 'Plan en stock',
     invalid: 'Ce plan ne convient pas à cette surface.',
-    working: 'Recherche en cours.',
     unavailable: 'Lecteur de plans indisponible',
     stockOnly: 'Recherche par matériaux',
     short: 'Matériaux insuffisants',
@@ -44,7 +42,7 @@ export function localBill(planet: PlanetDetail, cost: CostBundle) {
     label: RESOURCES[key as ResourceId].name,
   }));
 }
-export function acceptsSurface(p: PlanetDetail, k: BuildingKey) {
+export function acceptsSurface(p: Pick<PlanetDetail, 'civil'>, k: BuildingKey) {
   return !p.civil?.artificial || !['mine', 'crystal_extractor', 'terraformer'].includes(k);
 }
 export function currentPlan(p: PlanetDetail, k: TechNodeKey) {

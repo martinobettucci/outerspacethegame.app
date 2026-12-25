@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 */
 /** @verifies docs/BACKLOG.md#O6-22 | docs/OVERHAUL.md §O6.22 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
 /** @verifies This test file verifies: docs/MASTER_PLAN.md §W2; docs/BACKLOG.md §P3 “Sondes L3 & multi-carburant”; docs/DESIGN_GUIDE.md §8.1–§8.3. */
 /**
@@ -133,4 +134,37 @@ test('moteurs typés : outillage natal, retool moteur, quille au nouveau type', 
     )
     .toBe(other);
   await shot(page, 'eng-03-typed-keel');
+});
+
+test('an all-Industrialist yard changes its engines at once and says so', async ({ page }) => {
+  test.setTimeout(240_000);
+  const email = pickEmailByDna(`e2e-forge-yard-${runId}`, (av) => av.available.has('shipyard'), 0);
+  const planetId = await registerSovereign(page, email, 'Forgewright', 'Industrialist');
+  for (const [resource, tons] of [['ore', 400], ['silicon', 60], ['steel_l', 200], ['fuel_cells', 60]] as const) {
+    const grant = await page.request.post('/api/test/grant', { data: { planetId, resource, tons } });
+    expect(grant.ok()).toBe(true);
+  }
+  await page.getByRole('navigation', { name: 'Main' })
+    .getByRole('group', { name: 'Planets', exact: true }).getByRole('button').first().click();
+  const board = await boardHelpers(page, planetId);
+  for (const key of ['depot', 'spaceport', 'shipyard']) await board.unlockCard(key);
+  await board.placeCard('shipyard', board.tilePx(0));
+  const site = async () => {
+    const world = (await page.request.get(`/api/planets/${planetId}`).then((r) => r.json())) as {
+      buildings: { key: string; status: string; recipe: string | null }[];
+    };
+    return world.buildings.find((b) => b.key === 'shipyard');
+  };
+  await expect.poll(async () => (await site())?.status, { timeout: 90_000 }).toBe('active');
+  await board.openPanel(board.tilePx(0), /shipyard · L1/);
+  const yard = board.panel.getByRole('region', { name: 'Shipyard — lay a keel' });
+  // The home star gives the yard its first engine. The change takes the two others.
+  const natal = await yard.getByLabel('Retool engines').inputValue();
+  const [first, second] = ['cold', 'hot', 'gas'].filter((engine) => engine !== natal);
+  for (const [engine, notice] of [[first!, 'instant retool'], [second!, 'Yard retooling']] as const) {
+    await yard.getByLabel('Retool engines').selectOption(engine);
+    await yard.getByRole('button', { name: 'Retool engines' }).click();
+    await expect(page.getByRole('status')).toContainText(notice);
+    expect((await site())?.recipe).toBe(`engine_${engine}`);
+  }
 });

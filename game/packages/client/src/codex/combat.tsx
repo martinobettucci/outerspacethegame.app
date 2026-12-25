@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
 /** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @spec docs/BACKLOG.md#O4-19 | docs/COMBAT.md §§4, 26 | docs/DESIGN_GUIDE.md §10.1 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 */
 /** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/DESIGN_SYSTEM_APP.md §5.1/14.43 | docs/MANUAL_PLAN.md §5 */
@@ -36,6 +37,7 @@ import {
 } from '@atg/shared';
 import { Radar } from 'lucide-react';
 import type { CodexSection } from './sections';
+import { Passage } from './help';
 import { useBook } from './language';
 import { CODEX_FACTS } from './facts';
 import { codexEn } from './strings';
@@ -387,7 +389,7 @@ export function CombatBody() {
           [c.wreck, pct(r.salvageFraction)],
         ]}
       />
-      <h3>{c.units}</h3>
+      <Passage topic="units" as="h3">{c.units}</Passage>
       <p>{c.district}</p>
       <p>{c.deployment}</p>
       <VehicleFreight />

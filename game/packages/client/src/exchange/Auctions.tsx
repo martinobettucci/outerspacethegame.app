@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
@@ -15,6 +16,7 @@ import {
 import { detailText } from '../i18n/problems';
 import { useLanguage } from '../i18n/session';
 import { usePortText } from './portText';
+import type { HelpTopic } from '../codex/help';
 import {post,useDesk,type Market,type ReviewRow,type SalePanel} from './desk';
 
 import { AssetShelf } from './Warehouse';
@@ -248,10 +250,10 @@ function SaleCard({ sale, history = false }: { sale: ExchangeListing; history?: 
   </article>;
 }
 
-export function Auctions({ panel }: { panel: SalePanel }) {
+export function Auctions({ panel, topic }: { panel: SalePanel; topic: HelpTopic }) {
   const {exchangeText: t}=usePortText();
   const { board, local, port, sales, trade, ship } = useDesk();
-  return <ChoiceBar<SalePanel> label={t.salesDesk} value={panel} onChange={(id) => sales(id)} options={[
+  return <ChoiceBar<SalePanel> topic={topic} label={t.salesDesk} value={panel} onChange={(id) => sales(id)} options={[
     { id: 'live', title: t.live, icon: Gavel, count: local.listings.length },
     { id: 'sell', title: t.mySales, icon: Tag },
     { id: 'history', title: t.receipts, icon: History },

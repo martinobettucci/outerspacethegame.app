@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §§5, 14.51, 14.81 | docs/MANUAL_PLAN.md §§4–6 */
 /** @spec docs/BACKLOG.md#O6-39 | docs/BACKLOG.md#O6-30 | docs/DESIGN_GUIDE.md §3.2-v2 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.62 | docs/SCHEMA.md §096 | docs/DESIGN_SYSTEM_APP.md §14.82 | docs/MANUAL_PLAN.md §10.63 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
@@ -9,6 +10,7 @@ import { EFFICIENCY_MU } from '@atg/shared';
 import { UsersRound } from 'lucide-react';
 import { Analog } from './Hardware';
 import { useRefusedKey } from './refusal';
+import { HelpMark } from '../codex/help';
 
 /** Active work and assignments already reserved by jobs awaiting completion
  * draw from the same pool. A falling population must still allow releases. */
@@ -86,9 +88,12 @@ export function ServiceShift({
           onValue={edit}
           formatted={value + (lang === 'fr' ? ' personnes' : ' workers')}
         />
-        <small>
-          {limit < fit ? legends.releaseStaffElsewhereToReach : legends.theTargetFollowsLocalPopulation}
-        </small>
+        <div className="ls-help-row">
+          <small>
+            {limit < fit ? legends.releaseStaffElsewhereToReach : legends.theTargetFollowsLocalPopulation}
+          </small>
+          <HelpMark topic="shift" />
+        </div>
         {!possible && (
           <small role="alert" id={noticeId} className="shift-limit">
             {legends.chooseAWholeNumberUp} {limit}.

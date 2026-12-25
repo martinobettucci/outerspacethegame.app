@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.55, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
@@ -37,6 +38,7 @@ import { ExchangeDeck } from '../exchange/ExchangeDeck';
 import { usePortText } from '../exchange/portText';
 
 import type { MarketPage } from '../exchange/desk';
+import { HelpMark, useStationTopic } from '../codex/help';
 
 type Section = 'census' | 'recruit' | MarketPage;
 const TIER_ORDER: ResourceTier[] = ['basic', 'crystal', 'refined', 'propulsion', 'salvage'];
@@ -74,6 +76,8 @@ const legends = bridgeLabels[lang];
   const { me, view, setView } = useAppState();
   const from = view.kind === 'market' ? view.returnShipId : undefined;
   const [tab, setTab] = useState<Section>(view.kind === 'market' && view.tab || 'census');
+  // The exchange tabs report their own inner tab.
+  useStationTopic(tab === 'census' || tab === 'recruit' ? tab : null);
   const [opening, setOpening] = useState(false);
   const surface = useRef<HTMLDivElement>(null);
   const [state, setState] = useState<CensusState>({ kind: 'loading' });
@@ -196,7 +200,7 @@ const legends = bridgeLabels[lang];
                   <PackageOpen size={20} aria-hidden />
                 </span>
                 <div>
-                  <h2>{t.market.recruitTab}</h2>
+                  <div className="ls-help-title"><h2>{t.market.recruitTab}</h2><HelpMark topic="recruit" /></div>
                   <p>{t.market.recruitHint}</p>
                 </div>
               </div>
@@ -411,7 +415,7 @@ const legends = bridgeLabels[lang];
               <div className="ops-section-heading">
                 <span className="ops-section-icon"><Database size={18} aria-hidden /></span>
                 <div>
-                  <h2>{t.market.censusTab}</h2>
+                  <div className="ls-help-title"><h2>{t.market.censusTab}</h2><HelpMark topic="census" /></div>
                   <p>
                     {t.market.censusTakenAt}{' '}
                     <span>

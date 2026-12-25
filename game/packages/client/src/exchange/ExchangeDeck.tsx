@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-54 | docs/DAT.md §14.68 */
+/** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
@@ -23,7 +24,19 @@ import { Port } from './Port';
 import { Trading } from './Trading';
 import { Auctions } from './Auctions';
 import { Claims } from './Claims';
+import { useStationTopic, type HelpTopic } from '../codex/help';
 import './exchange.css';
+
+/** The Codex part for each inner tab. Every tab has one. */
+export const PANEL_TOPICS = {
+  trading: { pairs: 'pairs', warehouse: 'warehouse', proposals: 'proposals', hospitality: 'hospitality' },
+  auctions: { live: 'sales', sell: 'sales', history: 'sales' },
+  claims: { collect: 'collect', positions: 'positions' },
+} as const satisfies {
+  trading: Record<TradePanel, HelpTopic>;
+  auctions: Record<SalePanel, HelpTopic>;
+  claims: Record<ClaimPanel, HelpTopic>;
+};
 
 interface Props {
   page: MarketPage;
@@ -42,6 +55,9 @@ export function ExchangeDeck({ page, onPage }: Props) {
   const [tradePanel, setTradePanel] = useState<TradePanel>('pairs');
   const [salePanel, setSalePanel] = useState<SalePanel>('live');
   const [claimPanel, setClaimPanel] = useState<ClaimPanel>('collect');
+  const topic = page === 'trading' ? PANEL_TOPICS.trading[tradePanel]
+    : page === 'auctions' ? PANEL_TOPICS.auctions[salePanel] : PANEL_TOPICS.claims[claimPanel];
+  useStationTopic(topic);
   const [displaySlot, setSlot] = useState<Desk['displaySlot']>();
   const [overlay, setOverlay] = useState<Overlay>();
   const [status, setStatus] = useState<PortLine | null>(null);
@@ -159,9 +175,9 @@ export function ExchangeDeck({ page, onPage }: Props) {
       </div>}
       <div className="ex-grid">
         <Port chooseShip={setShipId} refresh={() => void refresh()} refreshing={refreshing} />
-        {page === 'trading' && <Trading panel={tradePanel} />}
-        {page === 'auctions' && <Auctions panel={salePanel} />}
-        {page === 'claims' && <Claims panel={claimPanel} />}
+        {page === 'trading' && <Trading panel={tradePanel} topic={topic} />}
+        {page === 'auctions' && <Auctions panel={salePanel} topic={topic} />}
+        {page === 'claims' && <Claims panel={claimPanel} topic={topic} />}
       </div>
       {overlay && <ExchangeDialog overlay={overlay} close={close} complete={complete}
         back={() => setOverlay({ ...overlay, decision: undefined })} />}

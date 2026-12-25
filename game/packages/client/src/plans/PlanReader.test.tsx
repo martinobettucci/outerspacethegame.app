@@ -1,16 +1,13 @@
+/** @verifies docs/BACKLOG.md#O1-60 | docs/DESIGN_SYSTEM_APP.md §14.94 */
 /** @verifies docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import {
   PlanReader,
   formatTons,
-  planReaderCopy,
   readGate,
-  readOnce,
-  readerStatus,
-  snapshotKey,
 } from './PlanReader';
-import type { PlanReaderProps, ReadRun } from './PlanReader';
+import type { PlanReaderProps } from './PlanReader';
 
 const plan: PlanReaderProps = {
   language: 'en',
@@ -22,7 +19,7 @@ const plan: PlanReaderProps = {
     { label: 'Iron', tons: 1200 },
     { label: 'Silicon', tons: 0.125 },
   ],
-  onRead: () => Promise.resolve(),
+  onReview: () => undefined,
 };
 
 /** Renders with every kind of space normalized, including narrow French ones. */
@@ -30,17 +27,6 @@ const render = (overrides: Partial<PlanReaderProps> = {}): string =>
   renderToStaticMarkup(<PlanReader {...plan} {...overrides} />).replace(/\s/gu, ' ');
 
 const plainSpaces = (text: string): string => text.replace(/\s/gu, ' ');
-
-/** A promise settled by the test. */
-function deferred() {
-  let resolve: () => void = () => undefined;
-  let reject: (error: Error) => void = () => undefined;
-  const promise = new Promise<void>((onResolve, onReject) => {
-    resolve = onResolve;
-    reject = onReject;
-  });
-  return { promise, resolve, reject };
-}
 
 describe('PlanReader markup', () => {
   it('shows the held count, thumbnail, status and every exact cost', () => {
@@ -57,8 +43,7 @@ describe('PlanReader markup', () => {
     const html = render();
     expect(html).toContain('>Review plan</button>');
     expect(html).toContain('aria-disabled="false"');
-    expect(html).not.toContain('Use one plan');
-    expect(html).not.toContain('Cancel');
+    expect(html.match(/<button/g)).toHaveLength(1);
   });
 
   it('is fully rendered in French', () => {
@@ -90,11 +75,11 @@ describe('PlanReader markup', () => {
     expect(render({ image: ' ' })).not.toContain('<img');
   });
 
-  it('escapes supplied text and never reads while rendering', () => {
-    const onRead = vi.fn(() => Promise.resolve());
-    const html = render({ title: '<b>Mine</b>', onRead });
+  it('escapes supplied text and never opens the review while rendering', () => {
+    const onReview = vi.fn();
+    const html = render({ title: '<b>Mine</b>', onReview });
     expect(html).toContain('&lt;b&gt;Mine&lt;/b&gt;');
-    expect(onRead).not.toHaveBeenCalled();
+    expect(onReview).not.toHaveBeenCalled();
   });
 });
 
@@ -134,120 +119,5 @@ describe('readGate', () => {
   it('gives the supplied reason precedence over an empty stock', () => {
     expect(readGate({ ...plan, stock: 0, reason: 'Known' })).toBe('blocked');
     expect(readGate({ ...plan, stock: 0 })).toBe('empty');
-  });
-});
-
-describe('snapshotKey', () => {
-  it('is stable for equal content', () => {
-    const copy = { ...plan, placement: plan.placement.map((cost) => ({ ...cost })) };
-    expect(snapshotKey(copy)).toBe(snapshotKey(plan));
-  });
-
-  it.each<[string, Partial<PlanReaderProps>]>([
-    ['design', { design: 'farm' }],
-    ['stock', { stock: 2 }],
-    ['cost', { placement: [{ label: 'Iron', tons: 1201 }] }],
-  ])('changes with the %s', (_case, overrides) => {
-    expect(snapshotKey({ ...plan, ...overrides })).not.toBe(snapshotKey(plan));
-  });
-});
-
-describe('readerStatus', () => {
-  it('asks for confirmation only when nothing prevents reading', () => {
-    expect(readerStatus(null, undefined, false)).toBe('ready');
-    expect(readerStatus(null, undefined, true)).toBe('confirming');
-    expect(readerStatus('blocked', undefined, true)).toBe('blocked');
-    expect(readerStatus('empty', undefined, true)).toBe('empty');
-  });
-
-  it('keeps pending and done above everything else', () => {
-    expect(readerStatus(null, 'pending', true)).toBe('pending');
-    expect(readerStatus('empty', 'done', false)).toBe('done');
-  });
-
-  it('allows another confirmation after a failure', () => {
-    expect(readerStatus(null, 'failed', false)).toBe('failed');
-    expect(readerStatus(null, 'failed', true)).toBe('confirming');
-  });
-});
-
-describe('readOnce', () => {
-  it('sends one request for a double activation, then stays locked', async () => {
-    const request = deferred();
-    const onRead = vi.fn((_design: string) => request.promise);
-    const locks = new Set<string>();
-    const reports: [string, ReadRun][] = [];
-    const report = (design: string, run: ReadRun) => {
-      reports.push([design, run]);
-    };
-
-    const first = readOnce(locks, 'mine', onRead, report);
-    const second = readOnce(locks, 'mine', onRead, report);
-    request.resolve();
-    await Promise.all([first, second]);
-    await readOnce(locks, 'mine', onRead, report);
-
-    expect(onRead).toHaveBeenCalledTimes(1);
-    expect(onRead).toHaveBeenCalledWith('mine');
-    expect(reports).toEqual([
-      ['mine', 'pending'],
-      ['mine', 'done'],
-    ]);
-  });
-
-  it('attributes late results to the design that was sent', async () => {
-    const mine = deferred();
-    const farm = deferred();
-    const runs = new Map<string, ReadRun>();
-    const report = (design: string, run: ReadRun) => {
-      runs.set(design, run);
-    };
-    const onRead = (design: string) => (design === 'mine' ? mine.promise : farm.promise);
-    const locks = new Set<string>();
-
-    const readingMine = readOnce(locks, 'mine', onRead, report);
-    const readingFarm = readOnce(locks, 'farm', onRead, report);
-    mine.reject(new Error('offline'));
-    await readingMine;
-    expect([...runs]).toEqual([
-      ['mine', 'failed'],
-      ['farm', 'pending'],
-    ]);
-
-    farm.resolve();
-    await readingFarm;
-    expect(runs.get('farm')).toBe('done');
-    expect(runs.get('mine')).toBe('failed');
-  });
-
-  it('unlocks after a synchronous failure', async () => {
-    const onRead = vi
-      .fn<(design: string) => Promise<void>>()
-      .mockImplementationOnce(() => {
-        throw new Error('refused');
-      })
-      .mockResolvedValueOnce(undefined);
-    const report = vi.fn<(design: string, run: ReadRun) => void>();
-    const locks = new Set<string>();
-
-    await readOnce(locks, 'mine', onRead, report);
-    expect(report).toHaveBeenLastCalledWith('mine', 'failed');
-    await readOnce(locks, 'mine', onRead, report);
-    expect(report).toHaveBeenLastCalledWith('mine', 'done');
-    expect(onRead).toHaveBeenCalledTimes(2);
-  });
-});
-
-describe('confirmation copy', () => {
-  it('states consumption, permanence and the remaining cost', () => {
-    const english = planReaderCopy.en.consequence(2);
-    expect(english).toContain('One plan is consumed (2 left)');
-    expect(english).toContain('permanently');
-    expect(english).toContain('still costs the full amount');
-
-    const french = plainSpaces(planReaderCopy.fr.consequence(0));
-    expect(french).toContain('Un plan est consommé (reste : aucun)');
-    expect(french).toContain('définitivement');
-    expect(french).toContain('coûte toujours la totalité');
   });
 });

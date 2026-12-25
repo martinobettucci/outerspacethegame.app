@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-61 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §§8, 14.95 */
+/** @spec docs/BACKLOG.md#O1-60 | docs/DESIGN_SYSTEM_APP.md §14.94 | docs/MANUAL_PLAN.md §10.76 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
@@ -6,7 +8,7 @@
 import { readProject, tellProject, type ProjectNotice } from './projectNotice';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { industryLabels } from '../i18n/industryLabels';
-import { useState, useRef, useEffect } from 'react';
+import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Check, FlaskConical, X } from 'lucide-react';
 import {
@@ -20,6 +22,10 @@ import {
 import { api, type PlanetDetail } from '../api';
 import { Analog } from '../components/Hardware';
 import { useDialogFocus } from '../components/useDialogFocus';
+import { useOwnerFocus } from '../components/useOwnerFocus';
+import { UnlockOutcome } from '../unlock/UnlockReview';
+import { unlockBrief } from '../unlock/unlockBrief';
+import { nodeName } from '../unlock/unlockCopy';
 import { programmeTitle, lineUnit, projectData } from './projects';
 import { ConsentKey, PaymentMeter } from './Gauges';
 
@@ -28,8 +34,8 @@ export function Ledger({ world, node }: { world: PlanetDetail; node: Programme }
   const legends = industryLabels[usePanelLanguage()];
   const { lines, labels, project, need, stock, blocked } = projectData(world, node);
   return (
-    <section className="tech-dossier__section">
-      <span className="tech-dossier__label">{legends.researchStoredStillDue}</span>
+    <section className="hw-block">
+      <span className="hw-block__title">{legends.researchStoredStillDue}</span>
       <div className="tech-dossier__costs">
         {lines.map((k) => (
           <div key={k} data-enough={stock[k] >= need[k] || undefined}>
@@ -69,27 +75,9 @@ export function ResearchDelivery({
 }) {
   const lang = usePanelLanguage();
   const legends = industryLabels[lang];
+  useOwnerFocus();
   // Registration, amount and price are frozen at opening. Polls can only
   // block approval or lower what may be committed, never raise it.
-  const openedBy = useRef<HTMLElement | null>(null);
-  useEffect(() => {
-    const el = document.activeElement;
-    if (el instanceof HTMLElement)
-      openedBy.current = el.closest<HTMLElement>('article[data-plan]') ?? el.closest('[role=dialog]');
-    const owner = openedBy.current;
-    return () => {
-      // When the last tranche changes a card from Fund to Place or
-      // disables the research button, restore focus to the same entry.
-      if (!owner) return;
-      queueMicrotask(() => {
-        if (!owner.isConnected || document.activeElement !== document.body) return;
-        const next = owner.matches('article')
-          ? owner
-          : owner.querySelector<HTMLElement>('button[aria-pressed=true], button:not([disabled])');
-        next?.focus({ preventScroll: true });
-      });
-    };
-  }, []);
   const hull = hullSite ? world.orbital?.hull : undefined;
   const current = projectData(world, node, hull);
   const title = hullSite ? 'Habitat assembly' : programmeTitle(node);
@@ -298,6 +286,21 @@ export function ResearchDelivery({
             </section>
           );
         })}
+        {review && !hullSite && (
+          <div className="unlock-body">
+            <UnlockOutcome
+              brief={unlockBrief(world, node, 'instalments', {
+                steel_h: delivery.steel,
+                fuel_cells: delivery.cells,
+                [current.climate]: delivery.crystal,
+              })}
+              name={nodeName(lang, node)}
+              world={world.name}
+              lang={lang}
+              delivery={{ final }}
+            />
+          </div>
+        )}
         <div className="project-terms" aria-live="polite">
           <b>
             {hullSite
@@ -327,7 +330,9 @@ export function ResearchDelivery({
             type="button"
             className="project-btn project-confirm"
             disabled={busy || !!reason}
-            onClick={() => {
+            onClick={(event) => {
+              // The second half of the click on “Review” is not consent.
+              if (event.detail > 1) return;
               if (review) void pay();
               else {
                 check(true);

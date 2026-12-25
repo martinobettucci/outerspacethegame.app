@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-53 | docs/DESIGN_SYSTEM_APP.md §14.93 */
 /** @spec docs/BACKLOG.md#O2-35 | docs/FLIGHT.md §27 | docs/FLEET_INSTRUCTIONS.md §11 | docs/DAT.md §14.49 | docs/DESIGN_SYSTEM_APP.md §14.70 | docs/MANUAL_PLAN.md §10.49 */
 /** @spec docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.3–§14.5 | docs/OVERHAUL.md §O1 | docs/ASSET_PIPELINE.md §10 | docs/MANUAL_PLAN.md §10 */
 .galaxy-scene .galaxy-panel.helm{
@@ -66,7 +67,7 @@
 .helm-bank>section [role=progressbar]>div{
   background:repeating-linear-gradient(90deg,transparent 0 10px,#081119c0 10px 12px),linear-gradient(0deg,#40acac,#94fde3)!important;
 }
-.helm-bank button:not(.chart-key,.crew-trigger,.hw-toggle,.cmd-open-hull,.gate-go){
+.helm-bank button:not(.chart-key,.crew-trigger,.hw-toggle,.cmd-open-hull,.gate-go,.ls-help-mark){
   border-radius:4px!important;box-shadow:var(--raised);font-size:12px!important;font-weight:500;
   background:var(--cap)!important;color:#e3f0fc!important;border:none!important;min-height:38px;cursor:pointer;
 }

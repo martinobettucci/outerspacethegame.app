@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 */
 /** @verifies docs/BACKLOG.md#O6-23 | docs/OVERHAUL.md §O6.1/13/23 | docs/DAT.md §14.26 */
 import { localRun } from '../localRun';
 /** @spec docs/BACKLOG.md#O6-23 | docs/OVERHAUL.md §O6.1/13/23 | docs/DAT.md §14.26 */
@@ -31,11 +32,11 @@ test('pods : le puits de ressources produit un personnage', async ({ page }) => 
   // que le worker a produit un snapshot (≤ ~4 s à l'échelle E2E).
   const rail = page.getByRole('navigation', { name: 'Main' });
   await rail.getByRole('button', { name: 'Market', exact: true }).click();
-  await page.getByRole('button', { name: 'Recruitment' }).click();
+  await page.getByRole('button', { name: 'Recruitment', exact: true }).click();
   await expect(async () => {
     if (await page.getByLabel(/Pay with/).isVisible().catch(() => false)) return;
-    await page.getByRole('button', { name: 'Census' }).click();
-    await page.getByRole('button', { name: 'Recruitment' }).click();
+    await page.getByRole('button', { name: 'Census', exact: true }).click();
+    await page.getByRole('button', { name: 'Recruitment', exact: true }).click();
     await expect(page.getByLabel(/Pay with/)).toBeVisible({ timeout: 3_000 });
   }).toPass({ timeout: 30_000 });
 
@@ -60,8 +61,8 @@ test('pods : le puits de ressources produit un personnage', async ({ page }) => 
     data: { days: 46 },
   });
   expect(aged.ok()).toBe(true);
-  await page.getByRole('button', { name: 'Census' }).click();
-  await page.getByRole('button', { name: 'Recruitment' }).click();
+  await page.getByRole('button', { name: 'Census', exact: true }).click();
+  await page.getByRole('button', { name: 'Recruitment', exact: true }).click();
   await expect(ageLock).toHaveCount(0);
   await expect(page.getByRole('button', { name: /Open pod/ })).toBeEnabled();
   await page.getByRole('button', { name: /Open pod/ }).click();

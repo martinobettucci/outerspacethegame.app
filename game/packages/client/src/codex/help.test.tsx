@@ -1,0 +1,285 @@
+/** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§6/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
+/** @verifies docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §2/§3/§5/§6/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 */
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { ComponentProps, ReactNode } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { INSTANT_RETOOL_WINDOW_HOURS, RETOOL_HOURS, type ExchangeBoard } from '@atg/shared';
+import type { View } from '../state';
+import type { Language } from '../i18n/terms';
+import { t as en } from '../i18n/en';
+import { fr } from '../i18n/fr';
+import { BuildingPanel } from '../components/BuildingPanel';
+import { ProbeRack } from '../components/ProbeRack';
+import { RecipePicker } from '../components/RecipePicker';
+import { MarketScreen } from '../screens/MarketScreen';
+import { PANEL_TOPICS } from '../exchange/ExchangeDeck';
+import { mountScreen, type LiveScreen, type Service } from '../testkit/liveScreen';
+import { CODEX_FACTS } from './facts';
+import { HELP_TOPICS, HelpContext, HelpMark, type CodexTarget, type HelpTopic } from './help';
+import { BookLanguage, bookFor } from './language';
+import { CODEX_SECTIONS } from './sections';
+import { searchTopics } from './topics';
+
+vi.mock('../state.tsx', () => ({
+  useAppState: () => ({
+    me: { timeScale: 1, player: { id: 'pilot-1' }, planets: [{ id: 'home', name: 'Aube' }] },
+    view: { kind: 'market' } as View,
+    setView: () => {},
+    refreshMe: async () => {},
+  }),
+}));
+vi.mock('../audio/useAudio.tsx', () => ({
+  useAudio: () => ({ manager: { playEffect: () => {}, playSelection: () => {} } }),
+}));
+
+const LANGS = ['en', 'fr'] as const;
+const topics = Object.keys(HELP_TOPICS) as HelpTopic[];
+const plain = (html: string) =>
+  html.replace(/<[^>]*>/g, '').replace(/&#x27;/g, "'").replace(/&amp;/g, '&');
+const chapter = (id: string, lang: Language) => {
+  const { Body } = CODEX_SECTIONS.find((s) => s.id === id)!;
+  return renderToStaticMarkup(
+    <BookLanguage lang={lang}>
+      <Body lang={lang} planetId={null} />
+    </BookLanguage>,
+  );
+};
+const marks = (html: string) => [...html.matchAll(/data-help="(\w+)"/g)].map((m) => m[1]);
+
+describe('each topic leads to one titled part of its chapter', () => {
+  for (const lang of LANGS)
+    it.each(topics)('%s · ' + lang, (topic) => {
+      const parts = [
+        ...chapter(HELP_TOPICS[topic].section, lang).matchAll(
+          /<h([34]) class="ls-codex-passage" data-passage="(\w+)" tabindex="-1">(.*?)<\/h\1>(<\w+)/g,
+        ),
+      ].filter((m) => m[2] === topic);
+      expect(parts).toHaveLength(1);
+      expect(plain(parts[0]![3]!)).toBe(HELP_TOPICS[topic][lang]);
+      expect(parts[0]![4]).toBe('<p');
+    });
+
+  it('follows the order of the Market tabs', () => {
+    const order = [...chapter('exchange', 'en').matchAll(/data-passage="(\w+)"/g)].map((m) => m[1]);
+    const tabs = [
+      'census',
+      'recruit',
+      ...Object.values(PANEL_TOPICS).flatMap((page) => Object.values(page)),
+    ];
+    expect(order.filter((topic) => topic !== 'orders')).toEqual([...new Set(tabs)]);
+    expect(order).toContain('orders');
+  });
+});
+
+describe('changing the recipe of a running building', () => {
+  it.each(LANGS)('explains the stop before the long building list · %s', (lang) => {
+    const { c } = bookFor(lang);
+    const html = chapter('buildings', lang);
+    const part = html.slice(html.indexOf('data-passage="retool"'), html.indexOf('data-passage="press"'));
+    const text = plain(part);
+    for (const line of [
+      c.buildings.retool,
+      c.buildings.retoolPause(RETOOL_HOURS),
+      c.buildings.retoolBefore,
+      c.buildings.retoolYard,
+      c.buildings.retoolGovernment(INSTANT_RETOOL_WINDOW_HOURS),
+    ])
+      expect(text).toContain(line);
+  });
+  it('reads both durations from the shared rules', () => {
+    expect(CODEX_FACTS.retoolHours).toBe(RETOOL_HOURS);
+    expect(CODEX_FACTS.instantRetoolHours).toBe(INSTANT_RETOOL_WINDOW_HOURS);
+    for (const lang of LANGS) {
+      const { buildings } = bookFor(lang).c;
+      expect(buildings.retoolPause(777)).toContain('777');
+      expect(buildings.retoolGovernment(777)).toContain('777');
+      for (const line of [buildings.retool, buildings.retoolBefore, buildings.retoolYard])
+        expect(line).not.toMatch(/\d/);
+    }
+  });
+  it('refuses a change only while a repair is under way', () => {
+    expect(bookFor('en').c.buildings.retool).toContain('no repair under way');
+    expect(bookFor('fr').c.buildings.retool).toContain('ne pas être en réparation');
+  });
+  it('answers a search in both languages', () => {
+    for (const [query, lang] of [['retool', 'en'], ['recipe', 'en'], ['outillage', 'fr'], ['recette', 'fr']] as const)
+      expect(searchTopics(CODEX_SECTIONS, query, lang).map((r) => r.id), query).toContain('buildings');
+  });
+  it('still answers the words the chapter had before', () => {
+    for (const [query, lang] of [
+      ['buildings', 'en'], ['construction', 'en'], ['infrastructure', 'en'],
+      ['bâtiments', 'fr'], ['construction', 'fr'], ['infrastructure', 'fr'],
+    ] as const)
+      expect(searchTopics(CODEX_SECTIONS, query, lang)[0]?.id, query + ' ' + lang).toBe('buildings');
+  });
+});
+
+const withDesk = (node: ReactNode, lang: Language = 'en') =>
+  renderToStaticMarkup(
+    <BookLanguage lang={lang}>
+      <HelpContext.Provider value={{ open: () => {}, station: { current: null } }}>{node}</HelpContext.Provider>
+    </BookLanguage>,
+  );
+
+describe('the ? button', () => {
+  it('names the part it opens, in the language of the bridge', () => {
+    expect(withDesk(<HelpMark topic="retool" />)).toContain('aria-label="Codex: Change what a building makes"');
+    expect(withDesk(<HelpMark topic="retool" />, 'fr')).toContain(
+      'aria-label="Codex : Changer la production d’un bâtiment"',
+    );
+  });
+  it('stays out of a screen that cannot open the Codex', () => {
+    expect(renderToStaticMarkup(<HelpMark topic="retool" />)).toBe('');
+  });
+
+  type Panel = ComponentProps<typeof BuildingPanel>;
+  const building = {
+    id: 'b1', key: 'smelter', level: 2, status: 'active', recipe: 'steel', workforce: 100,
+    workforceOptimal: 200, workforceU: 0.5, runPct: 100, effBatchesPerDay: 4, limiting: null,
+    completesAt: null, condition: null, marketSlots: null, config: {},
+  };
+  const nothing = () => {};
+  const panel = (change: object, extra: Partial<Panel> = {}) =>
+    marks(
+      withDesk(
+        <BuildingPanel
+          {...({
+            site: {}, bodyId: 'home', refresh: async () => {}, storage: {}, workforceAssignable: 500,
+            workforceAssigned: 100, maxLevelBySeed: 3, scale: 1, ore: 0, repairBlocked: false,
+            onRepair: async () => {}, onLocate: nothing, onApply: nothing, onLevelUp: nothing,
+            onDemolish: nothing, onClose: nothing, onRetool: nothing,
+          } as unknown as Panel)}
+          building={{ ...building, ...change } as unknown as Panel['building']}
+          {...extra}
+        />,
+      ),
+    );
+  it('stands beside the production controls of an industry', () => {
+    expect(panel({})).toEqual(['shift', 'retool']);
+  });
+  it('explains the stop while it lasts', () => {
+    expect(panel({ status: 'retooling', completesAt: '2030-01-01T00:00:00Z' })).toEqual(['retool', 'shift']);
+  });
+  it('stands beside the display of a warehouse', () => {
+    expect(panel({ key: 'warehouse', recipe: null, workforceU: null, visibility: 'private' })).toEqual(['shift', 'warehouse']);
+  });
+  it('stands beside the probe orders', () => {
+    const rack = <ProbeRack bodyId="home" ships={[]} send={nothing} refresh={async () => {}} feedback={nothing} />;
+    expect(marks(withDesk(rack))).toEqual(['probes']);
+  });
+  it('stands beside the shift of a service', () => {
+    expect(panel({ key: 'clinic', recipe: null, workforceU: null })).toEqual(['shift']);
+  });
+  it('stands beside hull orders, engine tooling and gear', () => {
+    expect(
+      panel({ key: 'shipyard', recipe: null, workforceU: null }, { onBuildShip: nothing, onRetoolRecipe: nothing, onFabricate: nothing }),
+    ).toEqual(['shift', 'hull', 'retool', 'gear']);
+  });
+  it('stands beside the pairs of a market', () => {
+    const slots = [null, null];
+    expect(
+      panel(
+        { key: 'market', recipe: null, workforceU: null, marketSlots: slots },
+        { storage: { storageU: 0, storageCapT: 1000, storageUsedT: 0, storagePooledT: 0, storageNext: null }, onSaveMarketSlot: nothing, onSeedAmm: nothing, onAmmLiquidity: nothing },
+      ).filter((topic) => topic === 'pairs'),
+    ).toHaveLength(2);
+  });
+});
+
+describe('the station names the tab in use', () => {
+  let screen: LiveScreen;
+  afterEach(() => screen?.close());
+  const board = {
+    serverTime: '2026-01-01T00:00:00Z',
+    ports: [{ id: 'home', name: 'Aube', own: true, ships: [] }],
+    selected: {
+      bodyId: 'home', canTrade: true, publicWarehouse: true, hospitality: null, canBrowse: true, dailyMultiplier: 1,
+      warehouses: [], stock: {}, assets: [], listings: [], markets: [],
+    },
+    contacts: [], proposals: [], history: [], claims: [], positions: [],
+  } as unknown as ExchangeBoard;
+  const service: Service = (r) => {
+    if (r.path.startsWith('/exchange')) return { body: board };
+    if (r.path.includes('npcs')) return { body: { npcs: [] } };
+    if (r.path.includes('census')) return { body: { perDay: 4, census: { takenAt: '2026-01-01T00:00:00Z', totals: {} } } };
+    if (/price/.test(r.path))
+      return { body: { prices: { ore: 12 }, eligibility: { eligible: true, minAccountAgeDays: 0, eligibleAt: '2026-01-01T00:00:00Z' } } };
+    return undefined;
+  };
+
+  it('for every tab and inner tab, and beside each of them', async () => {
+    const station: { current: HelpTopic | null } = { current: null };
+    const opened: CodexTarget[] = [];
+    const desk = { open: (target: CodexTarget) => opened.push(target), station };
+    screen = await mountScreen(
+      <HelpContext.Provider value={desk}>
+        <MarketScreen />
+      </HelpContext.Provider>,
+      service,
+    );
+    const check = async (topic: HelpTopic) => {
+      expect(station.current).toBe(topic);
+      const mark = screen.all('.ls-help-mark').find((b) => b.getAttribute('data-help') === topic)!;
+      await screen.press(mark);
+      expect(opened.at(-1)).toEqual({ section: 'exchange', topic });
+      expect(station.current).toBe(topic);
+    };
+    await check('census');
+    await screen.press(screen.find('button', 'Recruitment'));
+    await check('recruit');
+    const inner = {
+      Trading: ['pairs', 'warehouse', 'proposals', 'hospitality'],
+      Auctions: ['sales', 'sales', 'sales'],
+      Claims: ['collect', 'positions'],
+    } as const;
+    for (const [tab, list] of Object.entries(inner)) {
+      await screen.press(screen.find('button', tab));
+      for (const [i, topic] of list.entries()) {
+        await screen.press(screen.all('[role="tab"]')[i]!);
+        await check(topic);
+      }
+    }
+    await screen.press(screen.find('button', 'Census'));
+    await check('census');
+  });
+
+  it('forgets the tab when the player leaves the station', async () => {
+    const station: { current: HelpTopic | null } = { current: null };
+    screen = await mountScreen(
+      <HelpContext.Provider value={{ open: () => {}, station }}>
+        <MarketScreen />
+      </HelpContext.Provider>,
+      service,
+    );
+    expect(station.current).toBe('census');
+    await screen.close();
+    expect(station.current).toBeNull();
+    screen = undefined as unknown as LiveScreen;
+  });
+});
+
+it('keeps the first recipe choice free of the stop, and explains it for a change', async () => {
+  const planet = { climate: 'temperate', deposits: [], buildings: [], tech: { available: [], unlocked: [] } };
+  for (const retool of [false, true]) {
+    const screen = await mountScreen(
+      <HelpContext.Provider value={{ open: () => {}, station: { current: null } }}>
+        <RecipePicker
+          planet={planet as unknown as ComponentProps<typeof RecipePicker>['planet']}
+          building="smelter"
+          retool={retool}
+          onPick={() => {}}
+          onCancel={() => {}}
+        />
+      </HelpContext.Provider>,
+    );
+    expect(screen.all('.ls-help-mark')).toHaveLength(retool ? 1 : 0);
+    await screen.close();
+  }
+});
+
+it('lets the timer tell the length of the stop, which a government can shorten', () => {
+  for (const book of [en, fr]) {
+    expect(book.planet.retoolStarted).toMatch(/timer|minuteur/);
+    expect(book.planet.retoolStarted).not.toMatch(/\d/);
+  }
+});

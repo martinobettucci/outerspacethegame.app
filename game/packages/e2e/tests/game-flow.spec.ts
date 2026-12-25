@@ -1,3 +1,6 @@
+/** @spec docs/BACKLOG.md#O1-60 | docs/DESIGN_SYSTEM_APP.md §14.94 */
+/** @verifies docs/BACKLOG.md#O1-60 | docs/DESIGN_SYSTEM_APP.md §14.94 */
+/** @verifies docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 */
 /** @verifies docs/BACKLOG.md#O6-23 | docs/OVERHAUL.md §O6.1/13/23 | docs/DAT.md §14.26 */
 import { localRun } from '../localRun';
 /** @spec docs/BACKLOG.md#O6-23 | docs/OVERHAUL.md §O6.1/13/23 | docs/DAT.md §14.26 */
@@ -14,6 +17,7 @@ import { localRun } from '../localRun';
  * Captures JPEG à chaque étape + vidéo webm (config).
  */
 import { expect, test, type Page } from '@playwright/test';
+import { confirmUnlock } from '../proof/confirmUnlock';
 import { mkdirSync } from 'node:fs';
 import {
   boardHelpers,
@@ -22,6 +26,7 @@ import {
   revealCard,
   selectFleetShip,
 } from './lib.js';
+import { helpMark, visit as consult } from './helpMark.js';
 
 const CAPTURES = new URL('../captures/', import.meta.url).pathname;
 mkdirSync(CAPTURES, { recursive: true });
@@ -627,6 +632,7 @@ test('marché L1 taux fixe : poster une offre → échanger à quai (GB §9/§13
         const unlockBtn = card.getByRole('button', { name: 'Unlock' });
         if (await unlockBtn.isVisible().catch(() => false)) {
           await unlockBtn.click().catch(() => undefined);
+          await confirmUnlock(page);
         }
         await expect(card.getByRole('button', { name: 'Place' })).toBeVisible({
           timeout: 3_000,
@@ -713,6 +719,7 @@ test('marché L1 taux fixe : poster une offre → échanger à quai (GB §9/§13
   const offers = page.getByRole('region', { name: 'Market offers' });
   await expect(offers).toBeVisible({ timeout: 10_000 });
   await expect(offers.getByText(/ore → water @ 0\.5/)).toBeVisible();
+  await consult(page, helpMark(offers, 'Pairs and pools'), 'Pairs and pools');
   await shot(page, '31-market-offers-docked');
   await offers.getByLabel(/Trade ore/).fill('1');
   await offers.getByRole('button', { name: 'Trade', exact: true }).click();
@@ -743,6 +750,7 @@ test('hospitalité du monde marchand : publier → acheter sur place (GB §9)', 
   // Publie l'offre innée : vend water contre ore @ 2, plancher 10 T.
   const hosp = page.getByRole('region', { name: 'Hospitality (Mercantile)' });
   await expect(hosp).toBeVisible();
+  await consult(page, helpMark(hosp, 'Hospitality'), 'Hospitality');
   await hosp.getByLabel('Sells').selectOption('water');
   await hosp.getByLabel('for', { exact: true }).selectOption('ore');
   await hosp.getByLabel(/Price/).fill('2');
@@ -793,6 +801,7 @@ test('hospitalité du monde marchand : publier → acheter sur place (GB §9)', 
   const hospOffers = page.getByRole('region', { name: 'Hospitality', exact: true });
   await expect(hospOffers).toBeVisible({ timeout: 10_000 });
   await expect(hospOffers.getByText(/2 T ore per tonne/i)).toBeVisible();
+  await consult(page, helpMark(hospOffers, 'Hospitality'), 'Hospitality');
   await shot(page, '34-hospitality-offers-on-site');
   await hospOffers.getByRole('spinbutton',{name:'Buy water'}).fill('0.5');
   await hospOffers.getByRole('button', { name: 'Buy', exact: true }).click();
@@ -878,6 +887,7 @@ test('chantier naval : poser la quille → le vaisseau rejoint la flotte (GB §1
         const unlockBtn = card.getByRole('button', { name: 'Unlock' });
         if (await unlockBtn.isVisible().catch(() => false)) {
           await unlockBtn.click().catch(() => undefined);
+          await confirmUnlock(page);
         }
         await expect(card.getByRole('button', { name: 'Place' })).toBeVisible({
           timeout: 3_000,

@@ -27,12 +27,6 @@
   overflow-wrap: anywhere;
 }
 
-.plan-reader[data-status='confirming'],
-.plan-reader[data-status='pending'] {
-  --reader-signal: #ffd27a;
-}
-
-.plan-reader[data-status='failed'],
 .plan-reader[data-status='invalid'] {
   --reader-signal: #ffa794;
 }
@@ -161,30 +155,6 @@
   font-size: 12px;
 }
 
-.plan-reader__confirmation {
-  display: grid;
-  gap: 6px;
-  padding: 8px;
-  border: 1px solid var(--reader-signal);
-  border-radius: 6px;
-  background: var(--reader-raised);
-}
-
-.plan-reader__question {
-  font-weight: 650;
-}
-
-.plan-reader__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-block-start: 2px;
-}
-
-.plan-reader__actions > * {
-  flex: 1 1 88px;
-}
-
 .plan-reader__button {
   min-block-size: 40px;
   padding: 6px 10px;
@@ -200,12 +170,6 @@
   transition:
     border-color 120ms ease-out,
     transform 80ms ease-out;
-}
-
-.plan-reader__button--use {
-  border-color: var(--reader-signal);
-  background: var(--reader-signal);
-  color: #1d1400;
 }
 
 .plan-reader__button:hover {

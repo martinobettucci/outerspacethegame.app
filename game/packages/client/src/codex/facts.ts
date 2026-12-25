@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
 /** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @spec docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 26 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 25 | docs/MANUAL_PLAN.md §5 */
@@ -42,6 +43,8 @@ import { combatFacts } from './combatFacts';
  */
 import {
   BUILDINGS,
+  RETOOL_HOURS,
+  INSTANT_RETOOL_WINDOW_HOURS,
   GAME_DAY_SECONDS,
   STAR_FLARE_FRACTION, INTEL_TIER_STRATEGIC, JUNK_DUMPS_PER_DAY, JUNK_NO_DUMP_STARTER_PC,
   HARVEST_D_SAFE_PC,HARVEST_D_MAX_PC,
@@ -101,6 +104,8 @@ function primerCharge() {
 
 /** Live values, pulled from the shared canon. No literals — see contract above. */
 export const CODEX_FACTS = {
+  retoolHours: RETOOL_HOURS,
+  instantRetoolHours: INSTANT_RETOOL_WINDOW_HOURS,
   daySeconds: GAME_DAY_SECONDS,
   attribution: {
     level: INTEL_TIER_STRATEGIC, flare: STAR_FLARE_FRACTION,

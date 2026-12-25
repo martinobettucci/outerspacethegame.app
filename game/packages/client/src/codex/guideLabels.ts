@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
 /** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 const en = {
@@ -77,6 +78,7 @@ const en = {
   trace: 'trace',
   depositSummary:
     'A finite deposit drains to zero and stops; the trace floor is a much lower, constant trickle.',
+  onSite: 'On the surface',
   sweetSpot: 'Sweet spot',
   hull: 'Hull · heavy steel / cells / local crystal in tonnes',
   cores: 'Whole colonizers',
@@ -168,6 +170,7 @@ const fr: typeof en = {
   trace: 'traces',
   depositSummary:
     'Un gisement fini s’épuise puis la production cesse. En l’absence de gisement naturel, les traces donnent un débit constant bien plus faible.',
+  onSite: 'À la surface',
   sweetSpot: 'Optimum',
   hull: 'Coque · acier lourd / piles / cristal local en tonnes',
   cores: 'Colonisateurs entiers',

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM_APP.md §8/§14.79 | docs/MANUAL_PLAN.md §5/§10.59 */
@@ -15,6 +16,7 @@ import { useAppState } from '../state';
 import { AutoOrders } from './AutoOrders';
 import { Balance, Details, Flow, Form, Parcel, Quantity } from './controls';
 import { usePortText } from './portText';
+import { HelpMark } from '../codex/help';
 import {packAfter,useDesk} from './desk';
 
 
@@ -152,11 +154,11 @@ export function Port({ chooseShip, refresh, refreshing }: {
         onClick={() => open(t.freight, <HoldTransfer ship={ship} />)}>
         <ArrowDownUp size={16} aria-hidden />{t.move}
       </button>}
-      {!!ship.capacity && <button type="button" className="ex-action" aria-label={t.orders}
+      {!!ship.capacity && <div className="ls-help-row"><button type="button" className="ex-action" aria-label={t.orders}
         onClick={() => open(t.orders, <AutoOrders ship={ship} review={review} />)}>
         <ListChecks size={17} aria-hidden />{t.orders}
         {!!ship.autoTrade.length && <span className="ex-count">{ship.autoTrade.length}</span>}
-      </button>}
+      </button><HelpMark topic="orders" /></div>}
       <button type="button" className="ex-route-link" onClick={() => setView({ kind: 'galaxy', fleet: true, shipId: ship.id })}>
         <Boxes size={16} aria-hidden />{t.fleet}<ChevronRight aria-hidden size={16} />
       </button>

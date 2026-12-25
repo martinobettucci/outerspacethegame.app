@@ -1,3 +1,4 @@
+/* @spec docs/BACKLOG.md#O1-61 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §§8, 14.95 */
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §1–§6 | docs/DESIGN_GUIDE.md §4/§6/§15 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6 | docs/MANUAL_PLAN.md §5. */
 /* The command surface is one fixed cockpit. Rail, dossier, transcript
  * and expanded guest list scroll independently, including while typing. */
@@ -263,15 +264,8 @@
   width: min(460px, 90vw);
   max-height: 85vh;
   margin: auto;
-  padding: 26px;
-  border: 1px solid var(--stroke-strong);
-  border-top: 3px solid var(--accent-400);
-  border-radius: var(--radius-card);
-  background: var(--dip-plate);
-  color: var(--text-secondary);
-  box-shadow: var(--elevation-floating);
+  padding: 20px 22px;
 }
-.dip-screen .dip-dialog[data-danger] { border-top-color: var(--danger-400); }
 .dip-dialog::backdrop { background: color-mix(in srgb, var(--bg-void) 76%, transparent); backdrop-filter: blur(4px); }
 .dip-dialog .dip-line { flex-wrap: nowrap; color: var(--accent-300); }
 .dip-dialog[data-danger] .dip-line { color: var(--danger-400); }

@@ -263,3 +263,17 @@
     transition: none;
   }
 }
+
+/** @spec docs/BACKLOG.md#O1-53 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/MANUAL_PLAN.md §3/§10.75 */
+.ls-codex-content h4,
+.ls-codex-passage {
+  margin: var(--space-4, 16px) 0 10px;
+}
+.ls-codex-passage {
+  width: fit-content;
+}
+.ls-codex-passage:focus {
+  outline: 2px solid var(--accent-400);
+  outline-offset: 4px;
+  border-radius: 2px;
+}

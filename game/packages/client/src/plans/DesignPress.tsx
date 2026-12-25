@@ -1,7 +1,9 @@
+/** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
 /** @spec docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM_APP.md §8/§14.79 | docs/MANUAL_PLAN.md §5/§10.59 */
 /** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
 import { useEffect, useId, useReducer, useRef, useState } from 'react';
 import type { MouseEvent, ReactNode, Ref } from 'react';
+import { HelpMark } from '../codex/help';
 import './designPress.css';
 
 export type PressLocale = 'en' | 'fr';
@@ -364,9 +366,12 @@ export function DesignPress({ locale, designs, onPrint, outlook, stage }: Design
 
   return (
     <section className="design-press" lang={locale} aria-labelledby={`${id}-title`} aria-busy={sending}>
-      <h3 id={`${id}-title`} className="design-press__title">
-        {copy.title}
-      </h3>
+      <div className="ls-help-title">
+        <h3 id={`${id}-title`} className="design-press__title">
+          {copy.title}
+        </h3>
+        <HelpMark topic="press" />
+      </div>
 
       <div className="design-press__field">
         <label htmlFor={`${id}-select`}>{copy.select}</label>
