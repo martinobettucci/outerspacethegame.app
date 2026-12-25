@@ -64,10 +64,10 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 25/12 | `gear-table` (O2.44) | DeepSeek | OpenCode | 2 min, deux départs | gratuit | refaite par le coordinateur, limite gratuite atteinte |
 | 25/12 | `space-debris` (O1.67) | Opus | forfait | 80 min | forfait | acceptée, une bulle traduite à l’intégration |
 | 25/12 | relevé `oc-french-figures` (O1.74) | Gemini 3.5 Flash Lite | OpenCode | 2 min | gratuit | acceptée comme point de départ, à compléter par une recherche |
+| 26/12 | `oc-red-refusal` (essai rouge) | Gemini Flash Lite | OpenCode | 4 min, pauses de quota comprises | gratuit | acceptée, cause vérifiée dans la source |
 
 ## Preuves du coordinateur
 
 | Preuve | Pour | État |
 |---|---|---|
 | Jeu ouvert au téléphone sur le réseau local | O6.46 | arrêté 25/12 13:51 par la durée maximale d’une tâche de fond ; à rouvrir par le responsable |
-| 26/12 | `oc-red-refusal` (essai rouge) | Gemini Flash Lite | OpenCode | 4 min, pauses de quota comprises | gratuit | acceptée, cause vérifiée dans la source |
