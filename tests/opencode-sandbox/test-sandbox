@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# @spec docs/BACKLOG.md#O6-51 | docs/BACKLOG.md#O6-52 | docs/BACKLOG.md#O6-53 | docs/DAT.md §14.74
-# @verifies docs/BACKLOG.md#O6-51 | docs/BACKLOG.md#O6-52 | docs/BACKLOG.md#O6-53 | docs/DAT.md §14.74
+# @spec docs/BACKLOG.md#O6-58 | docs/BACKLOG.md#O6-51 | docs/BACKLOG.md#O6-52 | docs/BACKLOG.md#O6-53 | docs/DAT.md §14.74
+# @verifies docs/BACKLOG.md#O6-58 | docs/BACKLOG.md#O6-51 | docs/BACKLOG.md#O6-52 | docs/BACKLOG.md#O6-53 | docs/DAT.md §14.74
 # Confinement d'OpenCode, prouvé par un faux moteur. Aucun modèle n'est appelé.
 set -uo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"
@@ -27,6 +27,11 @@ say args "$*"
 [ -n "$(ls "$root/.tmp/claude" | grep witness)" ] && say voisin vu || say voisin absent
 [ -e "$HOME/.ssh" ] || [ -e "$HOME/.claude" ] && say compte vu || say compte absent
 say variable "${ATG_SANDBOX_WITNESS:-absente}"
+case "$*" in
+  *'quota minute'*) echo 'Quota exceeded, requests per minute. Please retry in 0.4s.'; exit 1 ;;
+  *'quota jour'*) echo 'Quota exceeded, requests per day. Please retry in 0.4s.'; exit 1 ;;
+  *panne*) echo 'Autre erreur'; exit 3 ;;
+esac
 FAKE
 chmod +x "$bin/opencode"
 model=opencode/deepseek-v4.1-flash-free
@@ -46,9 +51,22 @@ check "environnement non transmis" "$(val variable)" absente
 "$root/scripts/opencode-sandbox" "$root/.tmp/claude" "$model" x 2>/dev/null; check "racine des missions" "$?" 2
 "$root/scripts/opencode-sandbox" "$work" autre/modele x 2>/dev/null; check "modèle non prévu" "$?" 2
 "$root/scripts/opencode-sandbox" "$work" lelabs/autre x 2>/dev/null; check "autre modèle du serveur privé" "$?" 2
+"$root/scripts/opencode-sandbox" "$work" gemini/gemini-4-carbon x 2>/dev/null; check "modèle Gemini payant" "$?" 2
 for other in 'anthropic/claude-sonnet-5-6#medium' 'anthropic/claude-haiku-5-5' 'lelabs/qwen3.6:35b'; do
   rm -f "$work/result"
   PATH="$bin:$PATH" "$root/scripts/opencode-sandbox" "$work" "$other" "une mission"
   check "modèle accepté : $other" "$(val args)" "run --standalone --auto -m $other une mission"
 done
+for other in gemini-3.5-flash-lite gemini-4-hydrogen; do
+  rm -f "$work/result"
+  PATH="$bin:$PATH" "$root/scripts/opencode-sandbox" "$work" "gemini/$other" "une mission"; check "Gemini accepté : $other" "$?" 0
+  check "session nommée : $other" "$(val args | sed 's/ses_[0-9a-f]\{24\}/ID/')" "run --standalone --auto -m gemini/$other --session ID une mission"
+done
+gemini() { rm -f "$work/result"; PATH="$bin:$PATH" "$root/scripts/opencode-sandbox" "$work" gemini/gemini-3.5-flash-lite "$1" >/dev/null 2>&1; }
+gemini "quota minute"; check "reprise après le quota par minute" "$?" 0
+check "deux départs" "$(val args | wc -l)" 2
+check "même session" "$(val args | grep -o 'ses_[0-9a-f]*' | sort -u | wc -l)" 1
+gemini "quota jour"; check "arrêt au quota du jour" "$?" 1
+check "aucune reprise au quota du jour" "$(val args | wc -l)" 1
+gemini "panne"; check "autre erreur rendue telle quelle" "$?" 3
 exit "$failed"

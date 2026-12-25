@@ -1556,7 +1556,7 @@ in a bubblewrap sandbox. The mission folder must be under `.tmp/claude/` and is 
 only writable part of the repository. Documents, scripts, tests, tools and the
 game are mounted read-only from the list of files that Git tracks, with `.git`.
 Untracked files, `assets`, the settings of the agents, the other missions and the rest of the
-user's account are not mounted. The environment is not passed on. Only the four
+user's account are not mounted. The environment is not passed on. Only the
 models named in CLAUDE_PROJECT.md are accepted.
 
 Limits: OpenCode's own state and credentials are mounted, because it needs them to
@@ -1568,6 +1568,14 @@ declared as an OpenAI-compatible provider named `lelabs` in
 `~/.config/opencode/opencode.json`, with a context of 114688 tokens. The key is in
 `~/.config/opencode/lelabs.key`, readable by the user only. Neither the address nor
 the key is in the repository. On a new machine, both are set again by hand.
+
+O6.58. Gemini is declared there as the provider `gemini`, with the package
+`@ai-sdk/google` and the key in `~/.config/opencode/gemini.key`. The key is on the
+free tier of Google. OpenCode stops at the quota per minute, so for Gemini the
+script names the session, waits for the time that Google gives, then resumes the
+same session, ten times at most. The quota of the day ends the mission. Read by
+the owner on 2026-12-25: 15 requests a minute and 500 a day for 3.5 Flash Lite,
+5 and 20 for 4 Hydrogen, 250,000 tokens a minute for each.
 Proof: `tests/opencode-sandbox/test-sandbox`, with a stand-in for OpenCode and no
 call to a model.
 
@@ -1579,7 +1587,7 @@ nothing. Its sources: `claude -p "/usage"`, the end of the last twenty Codex log
 memory of the machine, the agents that run now as the dashboard counts them
 (§14.87), and the first table of `docs/MISSIONS.md`. At most twelve Claude agents,
 four Codex and four OpenCode run at once. Among the four of OpenCode, at most one
-is DeepSeek and one is Qwen. DeepSeek comes first for every bounded task, in
+is DeepSeek, one is Qwen and one is Gemini. DeepSeek comes first for every bounded task, in
 addition to the plan, and the script says when it is idle. It prints the
 readings, the ways that are open, what is forbidden now and the pace of the week.
 The limits are in `LIMITS`, and CLAUDE_PROJECT.md gives their meaning.
@@ -1708,7 +1716,7 @@ shown as delivered, or as stopped when the register still says it is running.
 
 O6.57. « Places et forfaits » gives for each tool the places left, the state of
 its plan, what is consumed and the time of renewal. Under OpenCode it also gives
-DeepSeek, Qwen and the API credit of the month. The readings and the states come
+DeepSeek, Qwen, Gemini and the API credit of the month. The readings and the states come
 from `scripts/ventilation.mjs` (§14.75), kept three minutes in memory. The places
 follow the agents that run at each refresh. A closed plan shows no free place. A
 reading that failed is written as such.

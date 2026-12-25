@@ -130,7 +130,7 @@ export function readRegister(text) {
         name, units: units ?? null, state: state.replaceAll('`', ''),
         tool: /opencode/.test(hint) ? 'opencode' : /codex/.test(hint) ? 'codex' : 'claude',
         kind: /\bwf_/.test(run) ? 'workflow' : 'commande',
-        model: /\b(opus|sonnet|haiku|deepseek|qwen|astra)\b/.exec(hint)?.[1] ?? null,
+        model: /\b(opus|sonnet|haiku|deepseek|qwen|gemini|astra)\b/.exec(hint)?.[1] ?? null,
       });
     }
   }
@@ -199,7 +199,7 @@ export function cached(read, every = 3 * 60_000) {
 
 async function plans() {
   const { LIMITS, readPlans, ways } = await import('./ventilation.mjs'), reading = await readPlans();
-  return { ...reading, ways: ways(reading), limits: { agents: LIMITS.agents, deepseek: LIMITS.deepseek, qwen: LIMITS.qwen, pauseMin: LIMITS.deepseekPauseMin, budget: 100 } };
+  return { ...reading, ways: ways(reading), limits: { agents: LIMITS.agents, deepseek: LIMITS.deepseek, qwen: LIMITS.qwen, gemini: LIMITS.gemini, pauseMin: LIMITS.deepseekPauseMin, budget: 100 } };
 }
 
 const settings = () => {

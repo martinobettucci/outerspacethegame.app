@@ -14,7 +14,7 @@ export const LIMITS = {
   stop5h: 90, tight5h: 85, long5h: 75, nearResetMin: 30,
   stopWeekLeft: 8, tightWeekLeft: 15, otherWeekLeft: 5, paceGap: 10,
   budgetHaikuOnly: 80, budgetStop: 95, minFreeGb: 6, waiting: 4,
-  agents: { claude: 12, codex: 4, opencode: 4 }, deepseek: 1, qwen: 1, deepseekPauseMin: 10,
+  agents: { claude: 12, codex: 4, opencode: 4 }, deepseek: 1, qwen: 1, gemini: 1, deepseekPauseMin: 10,
 };
 
 /** « Dec 25, 6:50pm », heure locale. L'année est celle qui rend la date proche. */
@@ -115,6 +115,7 @@ export function decide({ now, claude, codex, spent, machine, missions, running, 
   if (state.deepseek === 'pause') refused.push(`DeepSeek : limite gratuite atteinte, réessayer à ${again}.`);
   else if (space('deepseek')) allowed.unshift(`DeepSeek d'abord, gratuit, en plus du forfait : toute tâche bornée, sauf conception et 3D, une mission à la fois.`);
   if (state.deepseek === 'ouvert' && running && !busy) notes.push('DeepSeek est inactif : lui donner la prochaine tâche bornée.');
+  if (space('gemini')) allowed.push('Gemini, gratuit : une petite tâche bornée, une mission à la fois, quelques missions par jour.');
   if (space('qwen')) allowed.push('Qwen, gratuit : un lot de tâches très simples, sans urgence, une mission à la fois.');
 
   let launch = true;
@@ -188,7 +189,7 @@ async function main() {
     running: attempt(() => {
       const live = snapshot().jobs.filter((j) => j.state === 'cours');
       const count = Object.keys(LIMITS.agents).map((tool) => [tool, live.filter((j) => j.tool === tool).length]);
-      return { ...Object.fromEntries(count), ...Object.fromEntries(['deepseek', 'qwen'].map((name) => [name, live.filter((j) => j.model?.includes(name)).length])) };
+      return { ...Object.fromEntries(count), ...Object.fromEntries(['deepseek', 'qwen', 'gemini'].map((name) => [name, live.filter((j) => j.model?.includes(name)).length])) };
     }),
     missions: attempt(() => parseMissions(readFileSync(join(root, 'docs/MISSIONS.md'), 'utf8'))),
   };

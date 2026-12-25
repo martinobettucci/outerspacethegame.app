@@ -167,6 +167,7 @@ function showPlans(plans, jobs, now) {
       el('div', [el('p', [el('span', 'DeepSeek, gratuit'), pill(OPEN[plans.ways.deepseek])], { class: 'line' }),
         el('small', plans.ways.deepseek === 'pause' ? `Limite atteinte, à réessayer à ${new Date(freeLimitAt + limits.pauseMin * 60000).toLocaleTimeString('fr-FR', { timeStyle: 'short' })}` : ofModel('deepseek'))]),
       el('p', [el('span', 'Qwen, gratuit'), el('span', ofModel('qwen'))], { class: 'line' }),
+      el('p', [el('span', 'Gemini, gratuit'), el('span', ofModel('gemini'))], { class: 'line' }),
       spent === null ? unread('Crédit API du mois') : measure('Crédit API du mois', 100 * spent / limits.budget, `${number(spent)} $ sur ${limits.budget}`, 'Sonnet et Haiku, sur cette machine'),
     ]),
   );

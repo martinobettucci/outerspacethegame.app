@@ -103,8 +103,9 @@ S'applique à l'agent principal, que ce soit Claude Code ou Codex.
   - À quatre livraisons en attente, intégrer avant tout nouveau départ.
   - Une seule campagne de tests lourde à la fois.
 - **Lancement d'OpenCode CLI** (exigence du responsable, 25 décembre 2026),
-  quatre modèles d'appoint. Aucun n'écrit dans le projet : il rapporte dans son
-  dossier et l'agent principal intègre. Usages fixés sur essais (JOURNAL O6.53) :
+  six modèles d'appoint. Aucun n'écrit dans le projet : il rapporte dans son
+  dossier et l'agent principal intègre. Usages fixés sur essais (JOURNAL O6.53
+  et O6.58) :
   - Haiku 5.5, `anthropic/claude-haiku-5-5` : dès que le forfait se serre, choix
     par défaut de toute tâche bornée. Libellé, classe CSS, dépendances, résumé, lecture d'un écran,
     relecture d'un fichier contre sa règle, petite fonction entièrement
@@ -118,6 +119,15 @@ S'applique à l'agent principal, que ce soit Claude Code ou Codex.
     serre, seconde lecture d'une
     livraison délicate, défaut à plusieurs causes, logique lorsque DeepSeek est
     à sa limite, ou réponse attendue pour continuer.
+  - Gemini 3.5 Flash Lite, `gemini/gemini-3.5-flash-lite`, gratuit :
+    libellé, recherche dans le code, relecture d'un fichier contre sa règle,
+    petite fonction entièrement spécifiée, lecture d'un écran. Très rapide, à
+    employer en même temps que DeepSeek et dès qu'il est en pause. Jamais la
+    lecture d'un long document (7 réponses justes sur 10). Environ 500 requêtes par jour, une par étape de la mission. Le lanceur
+    attend et reprend seul au quota par minute. Le quota du jour repart à 9 h.
+  - Gemini 4 Hydrogen, `gemini/gemini-4-hydrogen`, gratuit : réserve, pour une
+    seconde lecture courte et sans urgence. 20 requêtes par jour, soit deux ou
+    trois missions, d'environ cinq minutes.
   - Qwen 3.6, `lelabs/qwen3.6:35b`, serveur privé du responsable, sans limite :
     tâche très simple et jamais pressée, sur un ou deux fichiers nommés.
     Libellé, classe CSS, recherche d'un nom, premier résumé. Une mission à la
@@ -126,7 +136,7 @@ S'applique à l'agent principal, que ce soit Claude Code ou Codex.
     ni un chiffre lu sur un écran.
   - Relais : « Free usage limit reached » veut dire que DeepSeek est à sa
     limite. Ne pas insister, réessayer dix minutes plus tard. Entre-temps,
-    passer à Sonnet du forfait. Si le forfait se serre, passer par OpenCode :
+    passer à Gemini 3.5 Flash Lite, puis à Sonnet du forfait. Si le forfait se serre, passer par OpenCode :
     Haiku pour une tâche simple, Sonnet sinon. Une tâche ratée deux fois monte
     d'un modèle : Qwen, Haiku, Sonnet, puis Claude Opus.
   - Restent à Claude Opus : la conception, la 3D, l'architecture, un changement
@@ -192,8 +202,8 @@ S'applique à l'agent principal, que ce soit Claude Code ou Codex.
     quatre Codex, quatre OpenCode, donc vingt en tout. Ce total suppose des
     conditions propices : travaux adaptés et indépendants, mémoire disponible,
     charge sous le nombre de cœurs. Sinon, en lancer moins.
-    Les quatre places d'OpenCode : Qwen une au plus, DeepSeek une au plus, et
-    Haiku ou Sonnet pour échapper à la limite des cinq heures, sauf quand
+    Les quatre places d'OpenCode : Qwen une au plus, DeepSeek une au plus,
+    Gemini une au plus tous modèles confondus, et Haiku ou Sonnet pour échapper à la limite des cinq heures, sauf quand
     attendre le renouvellement vaut mieux.
   - Donner une durée maximale à chaque mission et vérifier, après une coupure,
     qu'aucune ne tourne encore avant de la relancer.

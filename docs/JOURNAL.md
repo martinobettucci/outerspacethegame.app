@@ -9657,3 +9657,6 @@ n'atteint.
 - Quotas relevés par le responsable sur la page de Google, 2026-12-25, 20 h 04. Hydrogen, Helium, 3.8 Flash et 3.6 Flash : 5 requêtes par minute et 20 par jour, chacun. 3.5 Flash Lite : 15 par minute et 500 par jour. Pour tous : 250 000 jetons par minute. Le compteur du jour repart à minuit, heure du Pacifique.
 - Google ne publie pas ces chiffres, et les sites tiers se contredisent (de 20 à 1 500 par jour).
 - Données : les conditions de Google appliquent au gratuit, dans l’Espace économique européen, les règles du payant. Les contenus ne servent pas à améliorer ses produits.
+- Tâches du banc O6.53 par le lanceur. 3.5 Flash Lite : libellé 1/1, recherche 5/5, relecture de règles 5/5, fonction 12/12, écran 10/10, en 13 à 92 secondes ; défauts 5/6 ; long document 7/10. 4 Hydrogen : relecture de règles 5/5 en 332 secondes.
+- Helium et 3.8 Flash écartés : libellé juste mais mission non finie en sept minutes, comme Hydrogen ce jour-là, sur un service surchargé ; Helium a échoué à la relecture. Hydrogen gardé seul en réserve.
+- OpenCode abandonne au quota par minute : trois missions de Flash Lite y sont mortes. Tranché : le lanceur nomme la session, attend le délai donné par Google et reprend. Vérifié en réel sur la tâche des défauts, reprise après 33 secondes.

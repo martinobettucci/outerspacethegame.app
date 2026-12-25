@@ -11,7 +11,7 @@ import { decide, parseClaude, parseFreeLimit, parseMissions, parseReset, tail, w
 const now = new Date(2026, 11, 25, 17, 0).getTime(), min = 60_000, day = 1440 * min;
 const make = (claude = {}, rest = {}) => decide({
   now, claude: { used5h: 40, reset5h: now + 120 * min, usedWeek: 50, resetWeek: now + 3.5 * day, ...claude },
-  codex: { used: 50, reset: now + day }, spent: 3, machine: { load: 5, cores: 16, freeGb: 20 }, missions: { waiting: 0, running: 2 }, running: { claude: 2, codex: 0, opencode: 1, deepseek: 0, qwen: 0 }, ...rest,
+  codex: { used: 50, reset: now + day }, spent: 3, machine: { load: 5, cores: 16, freeGb: 20 }, missions: { waiting: 0, running: 2 }, running: { claude: 2, codex: 0, opencode: 1, deepseek: 0, qwen: 0, gemini: 0 }, ...rest,
 });
 const has = (list, text) => list.some((l) => l.includes(text));
 
@@ -72,7 +72,7 @@ test('machine et livraisons en attente', () => {
   assert(!make({}, { missions: { waiting: 4, running: 1 } }).launch);
 });
 test('douze Claude, quatre Codex, quatre OpenCode, vingt en tout', () => {
-  const at = (claude, codex, opencode) => make({}, { running: { claude, codex, opencode, deepseek: 0, qwen: 0 } });
+  const at = (claude, codex, opencode) => make({}, { running: { claude, codex, opencode, deepseek: 0, qwen: 0, gemini: 0 } });
   assert(!has(at(11, 3, 3).refused, 'au plus') && has(at(11, 3, 3).notes, 'Claude 1, Codex 1, OpenCode 1'));
   const full = at(12, 0, 0);
   assert(full.launch && has(full.refused, 'Claude : 12 agents') && has(full.notes, 'Codex 4, OpenCode 4'));
@@ -81,7 +81,7 @@ test('douze Claude, quatre Codex, quatre OpenCode, vingt en tout', () => {
   assert.equal(make({}, { running: null }).launch, false);
 });
 test('DeepSeek passe d’abord, et se signale quand il ne fait rien', () => {
-  const at = (deepseek, opencode = deepseek, more = {}) => make({}, { running: { claude: 0, codex: 0, opencode, deepseek, qwen: 0 }, ...more });
+  const at = (deepseek, opencode = deepseek, more = {}) => make({}, { running: { claude: 0, codex: 0, opencode, deepseek, qwen: 0, gemini: 0 }, ...more });
   assert(at(0).allowed[0].startsWith('DeepSeek d') && has(at(0).notes, 'inactif'));
   assert(!has(at(1).allowed, 'DeepSeek d') && !has(at(1).notes, 'inactif'));
   assert(!has(at(0, 4).allowed, 'DeepSeek d'));
@@ -92,7 +92,11 @@ test('DeepSeek passe d’abord, et se signale quand il ne fait rien', () => {
   assert.equal(parseFreeLimit('rien'), null);
 });
 test('Qwen : une seule mission, dans les quatre places d’OpenCode', () => {
-  const at = (qwen, opencode) => has(make({}, { running: { claude: 0, codex: 0, opencode, deepseek: 0, qwen } }).allowed, 'Qwen');
+  const at = (qwen, opencode) => has(make({}, { running: { claude: 0, codex: 0, opencode, deepseek: 0, qwen, gemini: 0 } }).allowed, 'Qwen');
+  assert.deepEqual([at(0, 3), at(1, 1), at(0, 4)], [true, false, false]);
+});
+test('Gemini : une seule mission, dans les quatre places d’OpenCode', () => {
+  const at = (gemini, opencode) => has(make({}, { running: { claude: 0, codex: 0, opencode, deepseek: 0, qwen: 0, gemini } }).allowed, 'Gemini');
   assert.deepEqual([at(0, 3), at(1, 1), at(0, 4)], [true, false, false]);
 });
 test('état des voies', () => {
