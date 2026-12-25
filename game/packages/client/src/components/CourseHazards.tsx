@@ -1,7 +1,8 @@
+/** @spec docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/FLIGHT.md §21 | docs/BALANCE_LOG.md Round 25 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §20/21 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §8.8/10.4 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/MANUAL_PLAN.md §5 */
 import { ChevronRight, ShieldAlert } from 'lucide-react';
 import {
-  assessHazards, HULL_WEAR_FLOOR_HP, scoopAlong, type CourseHazard, type HazardLeg,
+  assessHazards, engineTravel, HULL_WEAR_FLOOR_HP, scoopAlong, type CourseHazard, type HazardLeg,
 } from '@atg/shared';
 import type { GalaxyBody, JunkFieldView, ShipView } from '../api';
 import { hazardLabels } from '../i18n/hazardLabels';
@@ -54,17 +55,16 @@ export function CourseHazards({ lang: shown, leg, flown, ship, escorts, bodies, 
     engineType: ship.engineType, enhanced,
     runPct: ship.conversions[enhanced ? 'ram_scoop_enhanced' : 'ram_scoop']?.runPct ?? 0,
   });
+  const fit = (s: ShipView) => ({
+    ...s.hull, shields: s.shields, accessories: s.accessories, fieldWear: engineTravel(s.hullCategory, s.engineType).wear,
+  });
   // Impacts already due are the worker's. Only the climate toll waits for a turn.
-  const toll = (s: ShipView) => flown ? s.hull.hp - assessHazards(flown, {
-    ...s.hull, shields: s.shields, accessories: s.accessories,
-  }, bodies, [], s.hull.paidThrough ?? flown.startMs, flown.untilMs).hp : 0;
+  const toll = (s: ShipView) => flown ? s.hull.hp - assessHazards(flown, fit(s), bodies, [], s.hull.paidThrough ?? flown.startMs, flown.untilMs).hp : 0;
   const owed = toll(ship);
   const room = Math.max(0, ship.hull.hp - owed - HULL_WEAR_FLOOR_HP);
   const sling = Math.min(room, slingWear);
   const ram = Math.min(room - sling, scoop.wear);
-  const forecast = (s: ShipView, prepaid: number, horizon = leg.endMs) => assessHazards(leg, {
-    ...s.hull, hp: s.hull.hp - prepaid, shields: s.shields, accessories: s.accessories,
-  }, bodies, fields, leg.startMs, horizon);
+  const forecast = (s: ShipView, prepaid: number, horizon = leg.endMs) => assessHazards(leg, { ...fit(s), hp: s.hull.hp - prepaid }, bodies, fields, leg.startMs, horizon);
   const result = forecast(ship, owed + sling + ram);
   const lost = ship.hull.hp - result.hp;
   const lethal = result.destroyedAtMs !== undefined;

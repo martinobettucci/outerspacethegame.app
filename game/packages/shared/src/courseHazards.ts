@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/FLIGHT.md §21 | docs/BALANCE_LOG.md Round 25 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §8/9/20/21 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §8.8/10.4 | docs/MANUAL_PLAN.md §5 */
 import { fieldFraction } from './combat.js';
 import { RAM_SCOOP } from './conversions.js';
@@ -25,6 +26,8 @@ export interface HazardHull {
   maxHp: number;
   shields: Partial<Record<ShieldKind, boolean>>;
   accessories: readonly string[];
+  /** Effect of the engine on the climate field of a star. Radio zones ignore it. */
+  fieldWear?: number;
 }
 export interface HazardBody extends Point {
   id: string;
@@ -172,6 +175,8 @@ export function assessHazards(
   const dayMs = GAME_DAY_SECONDS * 1000 / timeScale;
   const daily = hull.maxHp * HULL_WEAR_FRACTION_PER_DAY * starFieldWearMult(hull.accessories);
   const plating = junkDamageMult(hull.accessories);
+  const fieldWear = hull.fieldWear ?? 1;
+  const weight = (source: CourseHazard) => source.kind === 'flare' || source.kind === 'black_hole' ? 1 : fieldWear;
   type Edge = { offset: number; source: CourseHazard; action: 'start' | 'stop' | 'hit'; impact?: number };
   const edges: Edge[] = [];
 
@@ -222,9 +227,10 @@ export function assessHazards(
   for (const edge of edges) {
     if (active.size && edge.offset > last) {
       const room = Math.max(0, result.hp - HULL_WEAR_FLOOR_HP);
-      const lost = Math.min(room, (edge.offset - last) / dayMs * daily * active.size);
+      const total = [...active].reduce((sum, source) => sum + weight(source), 0);
+      const lost = Math.min(room, (edge.offset - last) / dayMs * daily * total);
       result.hp -= lost;
-      for (const source of active) source.damageHp += lost / active.size;
+      for (const source of active) source.damageHp += lost * weight(source) / total;
     }
     last = edge.offset;
     if (edge.action === 'start') active.add(edge.source);

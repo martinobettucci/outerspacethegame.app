@@ -1,11 +1,22 @@
+/** @spec docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 25 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–9 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 import {
   COLONIZER_ITEM_KEY, GAME_DAY_SECONDS, PROBE, colonizerCost, type ProbeLevel,
-  type ProbeQuota, type ResourceBundle,
+  type EngineType, type ProbeQuota, type ResourceBundle,
 } from '@atg/shared';
 import type pg from 'pg';
 import { config } from '../config.js';
+
+/** Engine of a yard that was never retooled: the chemistry of the nearest star. */
+export async function natalEngine(client: pg.PoolClient, at: { x: number; y: number }): Promise<EngineType> {
+  const { rows: [star] } = await client.query<{ star_fuel_type: EngineType }>(
+    `SELECT star_fuel_type FROM bodies
+       WHERE body_type = 'star' AND star_fuel_type IS NOT NULL
+       ORDER BY (x - $1)^2 + (y - $2)^2 LIMIT 1`, [at.x, at.y],
+  );
+  return star?.star_fuel_type ?? 'cold';
+}
 
 /** The caller holds the planet write lock for every order. The read-only
  * projection uses this exact rolling window, including overtaken capacity

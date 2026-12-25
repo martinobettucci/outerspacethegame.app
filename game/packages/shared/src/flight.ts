@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 25 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §12 | docs/DESIGN_GUIDE.md §8.1–8.4 | docs/OVERHAUL.md §O6.5 | docs/DAT.md §14 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–8 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
@@ -5,6 +6,7 @@ import { CONVERSIONS, GRAVITY_SLING } from './conversions.js';
 import { engineSpeedMult, effectiveTankU, type InstalledUpgrades } from './items.js';
 import { loadFracPenalty, survivalDrainMult, travelBurnMult } from './passives.js';
 import {
+  engineTravel,
   HULLS,
   PROBE,
   limitingReserve,
@@ -17,6 +19,8 @@ import type { HullCategory, HullSize } from './types.js';
 export interface FlightFit {
   hullCategory: string;
   hullSize: string | null;
+  /** Chemistry fixed at build. Null for a probe, the personal ship or an untyped study. */
+  engineType: string | null;
   containers: number;
   used: number;
   accessories: readonly string[];
@@ -35,9 +39,10 @@ export function flightDrive(fit: FlightFit, atMs: number, inStarWindow: boolean)
         : HULLS[(fit.hullCategory + '_' + fit.hullSize) as `${HullCategory}_${HullSize}`];
   if (!hull) return null;
   const load = loadFracPenalty(fit.used, fit.containers, fit.accessories, fit.upgrades.armor);
-  let speed = hull.speedPcPerDay * engineSpeedMult(fit.upgrades) * load.speedMult;
+  const engine = engineTravel(fit.hullCategory, fit.engineType);
+  let speed = hull.speedPcPerDay * engineSpeedMult(fit.upgrades) * load.speedMult * engine.speed;
   const ordinarySpeed = speed;
-  const burnPerPc = hull.burnUPerPc * load.burnMult * travelBurnMult(fit.accessories);
+  const burnPerPc = hull.burnUPerPc * load.burnMult * travelBurnMult(fit.accessories) * engine.burn;
   const primer = fit.conversions.jump_primer_enhanced ?? fit.conversions.jump_primer;
   const boost = CONVERSIONS.jump_primer;
   if ((primer?.boostUntilMs ?? 0) > atMs && boost?.mode === 'batch' && boost.charge)
@@ -53,6 +58,8 @@ export function flightDrive(fit: FlightFit, atMs: number, inStarWindow: boolean)
     speed,
     ordinarySpeed,
     burnPerPc,
+    /** Multiplier of the unshielded stellar toll in transit. */
+    fieldWear: engine.wear,
     tank: effectiveTankU(hull.tankU, fit.upgrades),
     slingWear,
     load: load.loadFrac,

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 */
 /** @verifies docs/BACKLOG.md#O2-34 | docs/COMBAT.md §19 | docs/FLIGHT.md §26 | docs/DAT.md §14.42 | docs/MANUAL_PLAN.md §10.42 */
 /** @verifies docs/BACKLOG.md#O4-7 | docs/BACKLOG.md#O4-8 | docs/COMBAT.md §18 | docs/SCHEMA.md §094 | docs/DAT.md §14.41 | docs/DESIGN_SYSTEM_APP.md §14.64 | docs/MANUAL_PLAN.md §10.41 */
 /** @verifies docs/BACKLOG.md#O4-6 | docs/COMBAT.md §16 | docs/SCHEMA.md §093 | docs/DAT.md §14.39 | docs/DESIGN_SYSTEM_APP.md §14.63 | docs/MANUAL_PLAN.md §10.40 */
@@ -5,7 +6,7 @@
 /** @spec docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
 /** @spec docs/BACKLOG.md#O2-33 | docs/FLIGHT.md §25 | docs/COMBAT.md §§14–15 | docs/SCHEMA.md §092 | docs/DAT.md §14.38 | docs/DESIGN_SYSTEM_APP.md §14.62 | docs/MANUAL_PLAN.md §10.39 */
 import type { ExpeditionDraft, ExpeditionWing, Objective } from '@atg/shared';
-import { FLEET_REVIEW_MS } from '@atg/shared';
+import { engineTravel, FLEET_REVIEW_MS } from '@atg/shared';
 import { config } from '../../src/config.js';
 import { revokeChart } from '../../src/services/diplomacyCharts.js';
 import { reviewFlight } from '../../src/services/fleetTravel.js';
@@ -333,7 +334,7 @@ describe('Paid pursuit under the last scanner', () => {
     const second = (await read(scout))!;
     expect(second.status).toBe('transit');
     expect(second.dest_x).toBe(s.x + 6.5);
-    expect(second.fuel.cold).toBeCloseTo(50 - 0.4 * 16.5);
+    expect(second.fuel.cold).toBeCloseTo(50 - 0.4 * 16.5 * engineTravel('civil', 'cold').burn);
     expect((await log(mission.id))!.remaining_pc).toBeCloseTo(8);
     await s.apply(first);
     await s.apply(sign);
@@ -360,7 +361,7 @@ describe('Paid pursuit under the last scanner', () => {
       const at = (await read(scout))!;
       expect(at.status).toBe('idle');
       expect(at.x).toBe(s.x + 0.5);
-      expect(at.fuel.cold).toBeCloseTo(50 - 0.4 * 10.5);
+      expect(at.fuel.cold).toBeCloseTo(50 - 0.4 * 10.5 * engineTravel('civil', 'cold').burn);
       expect((await log(active.id))!.outcome).toBe(stop ? 'stopped' : 'reserve');
     }
   });

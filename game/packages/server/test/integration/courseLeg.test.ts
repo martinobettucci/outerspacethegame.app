@@ -1,10 +1,11 @@
+/** @verifies docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 */
 /** @verifies docs/BACKLOG.md#O2-25 | docs/FLIGHT.md §8/9/11/12/14/20/21 | docs/DESIGN_GUIDE.md §9.1/9.2 | docs/FLEET_INSTRUCTIONS.md §4 | docs/MANUAL_PLAN.md §5 */
 import { randomUUID } from 'node:crypto';
 import type pg from 'pg';
 import { afterAll, beforeAll, expect, it, vi } from 'vitest';
 import {
   CRUSADER, CREW_OXYGEN_PER_DAY, GRAVITY_SLING, HULLS, HULL_WEAR_FRACTION_PER_DAY, PROBE,
-  type ExpeditionWing, type FlightDestination,
+  engineTravel, type ExpeditionWing, type FlightDestination,
 } from '@atg/shared';
 import { createTestPool } from './helpers.js';
 import { CombatSite } from './combatFixtures.js';
@@ -26,6 +27,8 @@ beforeAll(async () => { pool = await createTestPool(); });
 afterAll(async () => { await pool.end(); });
 const timeScale = config.TIME_SCALE;
 const day = gameDaysToRealMs(1, timeScale);
+/** Every hull of this file burns cold fuel in a cold engine. */
+const { burn, wear } = engineTravel('cargo', 'cold');
 
 async function waitingFor(holder: pg.PoolClient) {
   for (let i = 0; i < 200; i++) {
@@ -59,8 +62,8 @@ async function setup() {
 
 it('turns from the actual point on a fully prepaid flight, keeps all three stores and replaces each alarm', async () => {
   const { s, id, fly, plot, view, hull, plans } = await setup();
-  await pool.query(`UPDATE ships SET fuel='{"cold":6,"hot":99}', survival=$2 WHERE id=$1`,
-    [id, { food: 1, water: 2, oxygen: CREW_OXYGEN_PER_DAY * 20 }]);
+  await pool.query(`UPDATE ships SET fuel=$3, survival=$2 WHERE id=$1`,
+    [id, { food: 1, water: 2, oxygen: CREW_OXYGEN_PER_DAY * 20 }, { cold: 6 * burn, hot: 99 }]);
   const first = await fly(plot(24));
   const old = await hull(), events = await plans();
   expect(old.fuel).toEqual({ cold: 0, hot: 99 });
@@ -73,11 +76,11 @@ it('turns from the actual point on a fully prepaid flight, keeps all three store
   const second = await fly({ ...plot(6, 12), legId: readout.mission!.payment!.id }, t);
   expect(second.distancePc).toBeCloseTo(12, 9);
   expect(second.arrivesAt.getTime()).toBe(t + day / 2);
-  expect(second.turn).toEqual({ ...plot(6), returned: { cold: 4.5 } });
+  expect(second.turn).toEqual({ ...plot(6), returned: { cold: expect.closeTo(4.5 * burn, 9) } });
   const fresh = await hull();
   expect(fresh).toMatchObject({
     status: 'transit', origin_x: s.x + 6, origin_y: s.y, dest_x: s.x + 6, dest_y: s.y + 12,
-    fuel: { cold: 1.5, hot: 99 }, fuel_rate_u_per_day: 0,
+    fuel: { cold: expect.closeTo(1.5 * burn, 9), hot: 99 }, fuel_rate_u_per_day: 0,
   });
   const current = await view(t);
   expect(current.survival.food).toBeCloseTo(1 - 0.0025, 10);
@@ -135,14 +138,14 @@ it('prices the current load, expired primer and new gravity window, settling exp
   await pool.query(`UPDATE ships SET cargo='{"ore":3}' WHERE id=$1`, [id]);
   const second = await fly(plot(12, 12), t);
   const hp = HULLS.cargo_s.armorHp;
-  const left = hp - hp * HULL_WEAR_FRACTION_PER_DAY / 6 - GRAVITY_SLING.damageHpAt100;
+  const left = hp - hp * HULL_WEAR_FRACTION_PER_DAY * wear / 6 - GRAVITY_SLING.damageHpAt100;
   expect((await hull()).hull_hp).toBeCloseTo(left, 7);
-  expect(second.turn?.returned.cold).toBeCloseTo(3, 10);
-  expect(second.fuelBurned).toBeCloseTo(12 * 0.25 * 1.5, 9);
+  expect(second.turn?.returned.cold).toBeCloseTo(3 * burn, 10);
+  expect(second.fuelBurned).toBeCloseTo(12 * 0.25 * 1.5 * burn, 9);
   expect(second.arrivesAt.getTime() - t).toBe(Math.ceil(day * 12 / (24 * 0.85 * 1.5)));
   await s.edge('ship_arrival', { shipId: id });
   const daysInside = (second.arrivesAt.getTime() - t) / day / 2;
-  expect((await hull()).hull_hp).toBeCloseTo(left - hp * HULL_WEAR_FRACTION_PER_DAY * daysInside, 7);
+  expect((await hull()).hull_hp).toBeCloseTo(left - hp * HULL_WEAR_FRACTION_PER_DAY * wear * daysInside, 7);
 });
 
 it('cannot retain an advance for a ram scoop field the old course never reached', async () => {
@@ -150,9 +153,9 @@ it('cannot retain an advance for a ram scoop field the old course never reached'
   await star(18, 4, 'cold');
   await pool.query(`UPDATE ships SET accessories='["ram_scoop"]', conversions='{"ram_scoop":{"runPct":100}}' WHERE id=$1`, [id]);
   await fly(plot(24));
-  expect((await hull()).fuel.cold).toBeCloseTo(50 - 6 + 4, 8);
+  expect((await hull()).fuel.cold).toBeCloseTo(50 - 6 * burn + 4, 8);
   await fly(plot(6, 8), s.now + day / 4);
-  expect((await hull()).fuel.cold).toBeCloseTo(50 - 1.5 - 2, 8);
+  expect((await hull()).fuel.cold).toBeCloseTo(50 - 3.5 * burn, 8);
 });
 
 it('refuses late, backdated, stale, unaffordable, automated and foreign commands without changing the flight', async () => {
@@ -352,7 +355,7 @@ it('applies each segment toll only to the exterior escort and takes its passenge
   await expect(fly(plot(0), at, host)).rejects.toThrow(/planet/i);
   await fly({ bodyId: home, to: plot(0) }, at, host);
   const hp = HULLS.civil_m.armorHp;
-  const toll = hp * HULL_WEAR_FRACTION_PER_DAY / 3;
+  const toll = hp * HULL_WEAR_FRACTION_PER_DAY * wear / 3;
   expect((await hull(escort)).hull_hp).toBeCloseTo(hp - toll, 8);
   expect((await hull(escort)).settlers).toBe(200);
   await s.apply(stale);
@@ -373,8 +376,9 @@ it('prices a turn inside a scoop arc using only the part already earned, without
   expect(payment.scoop).toEqual({ grade: 'cold', unearned: 3, limit: 60 });
   await pool.query("UPDATE ships SET conversions='{}' WHERE id=$1", [id]);
   const next = await fly({ ...plot(12, 8), legId: payment.id }, at);
-  expect(next.turn?.returned).toEqual({ cold: 3 });
-  expect((await hull()).fuel.cold).toBeCloseTo(50 - 3 + 3 - 2, 8);
+  expect(next.turn?.returned).toEqual({ cold: expect.closeTo(3 * burn, 9) });
+  // Half the first leg and all of the second are burned. Half the scoop is earned.
+  expect((await hull()).fuel.cold).toBeCloseTo(50 - 3 * burn + 3 - 2 * burn, 8);
 });
 
 it('serializes competing reviews so only one gets the credit and the next arrival', async () => {
@@ -386,7 +390,7 @@ it('serializes competing reviews so only one gets the credit and the next arriva
   expect(commands.filter(c => c.status === 'fulfilled')).toHaveLength(1);
   const refused = commands.find(c => c.status === 'rejected');
   expect(refused).toMatchObject({ reason: { code: 'not_available' } });
-  expect((await hull()).fuel).toEqual({ cold: 46 });
+  expect((await hull()).fuel.cold).toBeCloseTo(50 - 4 * burn, 9);
   expect((await plans()).filter(e => e.kind === 'ship_arrival')).toHaveLength(1);
 });
 

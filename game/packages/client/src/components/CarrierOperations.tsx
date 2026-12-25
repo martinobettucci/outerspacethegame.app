@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
+/** @spec docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 25 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 | docs/DESIGN_SYSTEM.md §6/9 | docs/DESIGN_SYSTEM_APP.md §5.1/14.6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.5 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
@@ -9,6 +10,7 @@ import { countResidents } from './carrierCensus';
 import { useState } from 'react';
 import { Anchor, Boxes, ChevronRight, Hammer, Orbit, Users } from 'lucide-react';
 import {
+  type EngineType,
   FOOD_RESOURCES,
   RESOURCES,
   ALL_GEAR_KEYS,
@@ -28,6 +30,8 @@ import { hullPortrait } from '../scenes/three/VesselStage';
 import { displayKey, ItemIcon, ResourceCost, ResourceIcon } from './InventoryVisuals';
 import { ProgressLine } from './Machining';
 import { cargoMass } from './freight';
+import { EngineComparison } from './EngineComparison';
+import { tankLabel } from '../i18n/displayUnits';
 
 const bays = crusaderDocks();
 const parts = ALL_GEAR_KEYS.filter((k) => !GEAR[k]?.freightOnly);
@@ -53,7 +57,8 @@ export function CarrierOperations({
   feedback,
   refresh,
 }: Props) {
-  const legends = fleetLabels[usePanelLanguage()];
+  const lang = usePanelLanguage();
+  const legends = fleetLabels[lang];
   const label = useText().galaxy;
   const [item, setItem] = useState('cargo_netting');
   const [category, setCategory] = useState<HullCategory>('cargo');
@@ -273,12 +278,13 @@ export function CarrierOperations({
           <select aria-label={legends.onboardEngine} value={engine} onChange={(e) => setEngine(e.target.value)}>
             {ENGINE_TYPES.map((x) => (
               <option key={x} value={x}>
-                {displayKey(x)}
+                {tankLabel(lang, x)}
               </option>
             ))}
           </select>
         </label>
       </div>
+      <EngineComparison category={category} size={size} engine={engine as EngineType} choosing />
       <div className="carrier-bill">
         <img
           width="64"
@@ -287,7 +293,7 @@ export function CarrierOperations({
           alt=""
         />
         <span>
-          {SHIP_BUILD_HOURS[size]} h · {engine}
+          {SHIP_BUILD_HOURS[size]} h · {tankLabel(lang, engine)}
           <ResourceCost cost={shipBuildCost(hull, 3)} size={20} />
         </span>
       </div>

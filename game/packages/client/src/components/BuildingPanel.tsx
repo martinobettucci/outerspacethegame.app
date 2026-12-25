@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §§5, 14.51, 14.81 | docs/MANUAL_PLAN.md §§4–6 */
 /** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/DESIGN_SYSTEM_APP.md §5.1/14.43 | docs/MANUAL_PLAN.md §5 */
+/** @spec docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 25 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O6-39 | docs/BACKLOG.md#O6-30 | docs/DESIGN_GUIDE.md §3.2-v2 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.62 | docs/SCHEMA.md §096 | docs/DESIGN_SYSTEM_APP.md §14.82 | docs/MANUAL_PLAN.md §10.63 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-42 | docs/OVERHAUL.md §O1.42 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/DESIGN_SYSTEM_APP.md §14.65 | docs/DAT.md §14.43 | docs/MANUAL_PLAN.md §10.43 */
@@ -17,6 +18,7 @@
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { colonyLabels } from '../i18n/colonyLabels';
 import { BuildingCondition } from './BuildingCondition';
+import { tankLabel } from '../i18n/displayUnits';
 import { FirstMineNotice } from './FirstMineNotice';
 import {YardReadout,type LaunchWorld} from './YardReadout';
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O2 | docs/DESIGN_SYSTEM_APP.md §14.8 | docs/DESIGN_GUIDE.md §3.2-v2/§3.4 | docs/GAME_BOOK.md §9/§10 | docs/MANUAL_PLAN.md §4 */
@@ -307,7 +309,7 @@ export function BuildingPanel({
   const [yardSize, setYardSize] = useState<'s' | 'm' | 'l'>('s');
   const [yardName, setYardName] = useState('');
   // W2 : outillage moteur du chantier (recipe engine_<type>, NULL = natal).
-  const yardEngine = recipeEngine(building.recipe);
+  const yardEngine = recipeEngine(building.recipe) ?? launchWorld?.natalEngine;
   const [yardEngineSel, setYardEngineSel] = useState<'cold' | 'hot' | 'gas'>(
     yardEngine ?? 'cold',
   );
@@ -800,7 +802,8 @@ export function BuildingPanel({
               <Gauge size={13} aria-hidden /> {t.planet.yardEngine}
               {' — '}
               <span className="ls-mono-line">
-                {yardEngine ?? t.planet.yardEngineNatal}
+                {[yardEngine && tankLabel(lang, yardEngine), !recipeEngine(building.recipe) && t.planet.yardEngineNatal]
+                  .filter(Boolean).join(' · ')}
               </span>
             </div>
             <p className="ls-section-subtitle">{t.planet.yardEngineHint}</p>
@@ -820,7 +823,7 @@ export function BuildingPanel({
                   >
                     {ENGINE_TYPES.map((type) => (
                       <option key={type} value={type}>
-                        {type}
+                        {tankLabel(lang, type)}
                       </option>
                     ))}
                   </select>
@@ -836,7 +839,7 @@ export function BuildingPanel({
               </div>
             )}
 
-            <YardReadout world={launchWorld} category={yardCategory} size={yardSize}/>
+            <YardReadout world={launchWorld} category={yardCategory} size={yardSize} engine={yardEngine}/>
             <ResourceCost
               cost={shipBuildCost(
                 HULLS[
@@ -877,7 +880,7 @@ export function BuildingPanel({
                   name: yardName,
                   // W2 : la coque naît avec l'outillage de CE chantier
                   // (undefined = natal, le serveur résout).
-                  engine: yardEngine ?? undefined,
+                  engine: yardEngine,
                 })
               }
             >

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/MANUAL_PLAN.md §5 */
 /** @verifies docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §8.8/10.4 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/MANUAL_PLAN.md §5 */
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, it } from 'vitest';
@@ -31,7 +32,7 @@ it('names only observed hazards and uses chart codes without leaking row ids or 
   expect(panel).toContain('Flare');
   expect(panel).toContain('ABC123');
   expect(panel).not.toContain('private-id');
-  expect(panel).toContain('21.73 HP');
+  expect(panel).toContain('21.83 HP');
   expect(render({bodies:[], fields:[]})).toContain('None in sight');
   const stale = render({live:false});
   expect(stale).not.toMatch(/Sol|ABC123|HP/);
@@ -45,7 +46,7 @@ it('separates stationary damage, protection, lethal debris and the actual cost o
   expect(safe).toContain('13.50 HP/day');
   expect(safe).toContain('Shielded');
   expect(safe).toContain('Ram scoop');
-  expect(safe).toContain('12.00 HP');
+  expect(safe).toContain('12.10 HP');
   const escort = {...ship, name:'Trail', id:'escort', hull:{...ship.hull, hp:2} };
   const danger = render({escorts:[escort]});
   expect(danger).toContain('Trail');
@@ -78,7 +79,7 @@ it('quotes escorts only up to the loss of their carrier', () => {
   const escort = { ...ship, name:'Trail', id:'escort' };
   const danger = render({ ship:carrier, escorts:[escort] });
   expect(danger).toContain('Escort · Trail');
-  expect(danger).toContain('17.98 HP');
+  expect(danger).toContain('18.03 HP');
   expect(danger).toContain('separation');
 });
 
@@ -102,10 +103,10 @@ it('adds the unpaid toll of the course being left, from the last settled instant
   const turn = { ship:flying, bodies:[wide], fields:[], flown:flownLeg(flying, now, 1),
     leg:{ start:{x:0,y:0}, end:{x:0,y:10}, startMs:0, endMs:now, timeScale:1 } };
   expect(flownLeg(ship, now, 1)).toBeUndefined();
-  expect(render(turn)).toContain('Course already flown2.50 HP');
-  expect(render(turn)).toContain('Expected loss · 5.00 HP');
+  expect(render(turn)).toContain('Course already flown2.55 HP');
+  expect(render(turn)).toContain('Expected loss · 5.10 HP');
   const settled = { ...flying, hull:{ ...flying.hull, paidThrough:day / 4 } };
-  expect(render({ ...turn, ship:settled })).toContain('Course already flown1.25 HP');
+  expect(render({ ...turn, ship:settled })).toContain('Course already flown1.28 HP');
   expect(render({ ...turn, flown:undefined })).not.toContain('already flown');
 });
 

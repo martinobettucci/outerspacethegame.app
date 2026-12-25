@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–7 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @verifies This test file verifies: docs/MASTER_PLAN.md §W5; docs/BACKLOG.md §P3 “Hull wear & shields”; docs/GAME_BOOK.md §27; docs/DESIGN_GUIDE.md §8.7/§8.8. */
@@ -13,7 +14,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type pg from 'pg';
 import { randomUUID } from 'node:crypto';
-import { HULLS, segmentCircleCrossingPc, shieldForStarField, starFieldRadiusPc } from '@atg/shared';
+import { engineTravel, HULLS, segmentCircleCrossingPc, shieldForStarField, starFieldRadiusPc } from '@atg/shared';
 import { processDueEvents } from '../../src/sim/events.js';
 import { config } from '../../src/config.js';
 import { baseHandlers } from '../../src/sim/handlers.js';
@@ -133,8 +134,9 @@ describe('W5 — champs climatiques stellaires (0,5 × r_nova)', () => {
     );
     expect(crossing).toBeCloseTo(2 * fieldRadius, 6);
     const expectedToll =
-      (crossing / HULLS.cargo_s.speedPcPerDay) * (0.05 * HULLS.cargo_s.armorHp);
-    expect(before - Number(after.hull_hp)).toBeCloseTo(expectedToll, 1);
+      (crossing / HULLS.cargo_s.speedPcPerDay) * (0.05 * HULLS.cargo_s.armorHp) *
+      engineTravel('cargo', 'cold').wear;
+    expect(before - Number(after.hull_hp)).toBeCloseTo(expectedToll, 2);
 
     // La même traversée BLINDÉE : aucun péage.
     const cladRunner = await newShipAt(`fld-cladrun-${run}`, ax, starY, {

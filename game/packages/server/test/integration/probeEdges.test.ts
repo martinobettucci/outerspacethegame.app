@@ -1,9 +1,10 @@
+/** @verifies docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §13 | docs/DESIGN_GUIDE.md §8.1 | docs/GAME_BOOK.md §12 | docs/MANUAL_PLAN.md §4 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §12 | docs/DESIGN_GUIDE.md §8.1–8.4 | docs/OVERHAUL.md §O6.5 | docs/DAT.md §14 */
 import { randomUUID } from 'node:crypto';
 import type pg from 'pg';
 import { afterAll, beforeAll, expect, it } from 'vitest';
-import { PROBE, HULLS, totalFuelUnits, hoverIdleFuelUPerDay } from '@atg/shared';
+import { engineTravel, PROBE, HULLS, totalFuelUnits, hoverIdleFuelUPerDay } from '@atg/shared';
 import { config } from '../../src/config.js';
 import { registerPlayer } from '../../src/services/players.js';
 import { startHarvest, stopHarvest } from '../../src/services/harvest.js';
@@ -221,7 +222,7 @@ it('stops stellar billing at the original full edge and spends intervening idle 
   expect(totalFuelUnits(before.fuel)).toBeLessThanOrEqual(HULLS.cargo_s.tankU);
   // An attempted journey just below the maximum would fit an overfilled tank.
   await expect(
-    moveShip(pool, owner, id, { x: 6821 + 240, y: 5800 }, { nowMs: late, timeScale }),
+    moveShip(pool, owner, id, { x: 6821 + 240 / engineTravel('cargo', 'cold').burn, y: 5800 }, { nowMs: late, timeScale }),
   ).rejects.toMatchObject({ code: 'insufficient_resources' });
   expect((await vessel(id)).harvesting_star_id).toBe(sun);
   const flight = await moveShip(pool, owner, id, { x: 6827, y: 5800 }, { nowMs: late, timeScale });

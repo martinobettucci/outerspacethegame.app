@@ -1,6 +1,7 @@
+/** @verifies docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/FLIGHT.md §21 */
 /** @verifies docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §8/21 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §8.8/10.4 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/MANUAL_PLAN.md §5 */
 import { expect, test } from '@playwright/test';
-import { GAME_DAY_SECONDS, HAZARD_RADIUS_PC, HULLS, HULL_WEAR_FRACTION_PER_DAY } from '@atg/shared';
+import { engineTravel, GAME_DAY_SECONDS, HAZARD_RADIUS_PC, HULLS, HULL_WEAR_FRACTION_PER_DAY } from '@atg/shared';
 import { registerSovereign, selectFleetShip } from './lib.js';
 
 test('a live flare updates the open review, survives a cancellation and charges both sources on arrival', async ({ page }, info) => {
@@ -31,7 +32,9 @@ test('a live flare updates the open review, survives a cancellation and charges 
   expect(flare.ok()).toBe(true);
   await expect(hazards).toContainText('Flare', { timeout: 15_000 });
   const rate = HULLS.cargo_s.armorHp * HULL_WEAR_FRACTION_PER_DAY;
-  const loss = rate * (sun.starFieldPc + HAZARD_RADIUS_PC) / HULLS.cargo_s.speedPcPerDay;
+  // The engine changes the wear of the climate field and the time in both zones.
+  const engine = engineTravel('cargo', initial.engineType);
+  const loss = rate * (sun.starFieldPc * engine.wear + HAZARD_RADIUS_PC) / (HULLS.cargo_s.speedPcPerDay * engine.speed);
   await expect(hazards).toContainText(loss.toFixed(2) + ' HP');
   await expect(hazards).not.toContainText(/stock|remaining fuel/i);
   await expect(dialog.getByRole('button', { name: 'Launch' })).toBeEnabled();

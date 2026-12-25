@@ -1,6 +1,7 @@
 /** @spec docs/BACKLOG.md#O1-55 | docs/BOURSE.md §9 | docs/BROADCAST.md §§7.2/7.4 | docs/DESIGN_SYSTEM_APP.md §14.21 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/MANUAL_PLAN.md §§4–6 | docs/DESIGN_SYSTEM_APP.md §§5, 14.81 */
+/** @spec docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 25 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-48 | docs/DAT.md §14.64 | docs/DESIGN_SYSTEM_APP.md §14.83 | docs/SCHEMA.md §097 | docs/MANUAL_PLAN.md §10.64 */
 /** @spec docs/BACKLOG.md#O6-42 | docs/OVERHAUL.md §O6.42 | docs/DESIGN_SYSTEM_APP.md §14.84 | docs/MANUAL_PLAN.md §10.65 */
 /** @spec docs/BACKLOG.md#O6-39 | docs/BACKLOG.md#O6-30 | docs/DESIGN_GUIDE.md §3.2-v2 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.62 | docs/SCHEMA.md §096 | docs/DESIGN_SYSTEM_APP.md §14.82 | docs/MANUAL_PLAN.md §10.63 */
@@ -253,6 +254,12 @@ export const codexEn = {
     crew: 'Assign an available recruit at a permitted berth or from a warehouse. A stopped Crusader can also receive recruits for its docked ships and escorts. A vessel leaving during flight starts at the carrier’s current position. Return a ship to a warehouse to release its crew. Stranded in open space? Bring an independent, crewed escort close to your stopped hull and use the manifest to ferry a recruit aboard. An unmanned scout cannot do this.',
     order:
       'Open the World index (W) to search your holdings by name and status. Arrow keys move the highlight. Enter opens the world. Escape leaves this view unchanged. P opens the first planet. In the rail, the planet keys sit directly below the World index. The short names by the planet keys distinguish close names on compact screens. For a ship, choose Command ship. The instrument keys take you to the controls available for this vessel. Flight opens its gauges, hull and crew. Berth covers docking and supplies, Hold handles freight, Cabin manages settlers, Trade shows offers and Systems controls fitted machinery. Use Send ship at the foot of the instrument to plot a route. Select a known contact or click a point in space. You can move the chart and press Enter to use the central reticle. Review the distance, tank, local refill, fuel burn and time. Only Launch commits the order. The chart follows the selected ship. Drag the map or pan with the arrow keys to leave tracking. Use Track ship by its name to centre it again. Escape returns to targeting. Press it again to leave targeting.',
+    engineTitle: 'Engine and fuel',
+    engine:
+      'A hull keeps the engine its yard fits and burns only that fuel. Before you lay a keel, the shipyard compares speed, burn and star wear for the three engines. Retool the yard first if another one suits your route. The differences are small, so weigh them against the fuel your worlds can supply. Review course shows the engine effect, already counted in the speed and the launch burn. A matching shield still stops the wear of a star’s field. Scouts and Sovereign anchor have no engine effect.',
+    engineSpeed: 'speed',
+    engineBurn: 'burn',
+    engineWear: 'star wear in flight',
     turnTitle: 'Change course in flight',
     turn: 'Open the instrument of a ship or probe in flight. Choose Change course and aim as usual. Turn position follows the ship while you review. Fuel returned shows the unused part of the old burn by grade. Check Fuel at launch against the new burn. The ship keeps flying until you press Launch. Cancelling or receiving a refusal leaves the original flight in place.',
     turnCost: 'Tanks pay in advance for each flight. A turn returns unused fuel to the same tanks before the new payment. Only the part of a pickup already earned counts. Air, food and water keep running, and the hull keeps the wear from the distance flown. A lone ship on an expedition or pursuit leaves that mission. A manual course pauses a running programme. Open Flight programmes to review it before choosing Resume.',

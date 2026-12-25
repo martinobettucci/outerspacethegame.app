@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 25 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O6-27 | docs/BACKLOG.md §P2 “Fungible storage” and “Efficiency engine” | docs/DESIGN_GUIDE.md §3.3b/§3.4 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §5/§8/§14.3 | docs/MANUAL_PLAN.md §5/§6 */
@@ -19,11 +20,11 @@ import {isProgramme, type Delivery, type Engineering} from '@atg/shared';
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10–10.1 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.4 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
-import {crusaderMigrants, siteQuote,type StructureCondition} from '@atg/shared';
+import {crusaderMigrants, siteQuote,type EngineType,type StructureCondition} from '@atg/shared';
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O2 | docs/DESIGN_SYSTEM_APP.md §14.8 | docs/DESIGN_GUIDE.md §3.2-v2/§3.4 | docs/GAME_BOOK.md §9/§10 | docs/MANUAL_PLAN.md §4 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.7 | docs/MASTER_PLAN.md §W7 | docs/COMBAT.md §6 | docs/DESIGN_GUIDE.md §5 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–5 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
-import { probeQuota, colonyQuote } from './flightIndustry.js';
+import { natalEngine, probeQuota, colonyQuote } from './flightIndustry.js';
 import { assertOffSiege } from './combatRules.js';
 import { assertWarehouseClosable, voidExchangeBuilding } from './exchange.js';
 /** @spec docs/BACKLOG.md#O3 | docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/EXCHANGE.md §1–§6 | docs/DIPLOMACY.md §1–§6 | docs/DAT.md §13 */
@@ -163,6 +164,8 @@ export interface PlanetDetail extends StorageReading {
   civil: Engineering;
   orbital: OrbitalDesk | null;
   carrierMigration: ReturnType<typeof crusaderMigrants>;
+  /** Engine fitted by a yard that was never retooled. */
+  natalEngine: EngineType;
   id: string;
   name: string;
   x: number;
@@ -471,6 +474,7 @@ export async function planetDetail(
       population: snap.population,
       embarkable:boardingCapacity(snap.pyramid),
       carrierMigration:crusaderMigrants(snap.pyramid),
+      natalEngine: await natalEngine(client, body),
       pyramid: {
         children: Math.round(snap.pyramid.children),
         actives: Math.round(snap.pyramid.actives),

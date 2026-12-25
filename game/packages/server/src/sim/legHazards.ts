@@ -1,6 +1,7 @@
+/** @spec docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/FLIGHT.md §21 | docs/BALANCE_LOG.md Round 25 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §8.8/10.4 | docs/SCHEMA.md §101 | docs/MANUAL_PLAN.md §5 */
 import type pg from 'pg';
-import { assessHazards, HAZARD_RADIUS_PC, starFieldRadiusPc, type HazardField, type HazardLeg } from '@atg/shared';
+import { assessHazards, engineTravel, HAZARD_RADIUS_PC, starFieldRadiusPc, type HazardField, type HazardLeg } from '@atg/shared';
 import { config } from '../config.js';
 import { reportCombat } from '../services/combatReports.js';
 import { destroyShip } from '../services/combatDamage.js';
@@ -67,6 +68,8 @@ export async function chargeLeg(
 
   const result = assessHazards(leg, {
     hp, maxHp, accessories: ship.accessories ?? [],
+    // Each hull pays with its own engine, escorts included (DESIGN_GUIDE §8.3).
+    fieldWear: engineTravel(ship.hull_category, ship.engine_type).wear,
     shields: { hot: ship.shield_hot, cold: ship.shield_cold, radio: ship.shield_radio },
   }, bodies, [...fields.values()], from, to);
   const at = result.destroyedAtMs ?? to;

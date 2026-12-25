@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/FLIGHT.md §21 */
 /** @verifies docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §8.8/10.4 */
 import { describe, expect, it } from 'vitest';
 import { assessHazards, debrisLossDays, debrisPassage, kineticAfter, repairedDays, stoppedHull, type HazardLeg } from './courseHazards.js';
@@ -47,6 +48,18 @@ describe('the radio zone is independent of every climate field', () => {
     expect(assessHazards(leg, radio, [sun, hole], []).hp).toBeCloseTo(95, 9);
     expect(assessHazards(leg, radio, [{ ...sun, starFuelType: 'gas' }, hole], []).hp).toBe(100);
     expect(assessHazards(leg, hull, [{ ...sun, starFuelType: 'gas' }], []).hp).toBeCloseTo(92.5);
+  });
+
+  it('weighs the climate field alone with the engine, and shares the floor in the same proportion', () => {
+    const quote = assessHazards(leg, { ...hull, fieldWear: 0.8 }, [sun, hole], []);
+    expect(quote.hp).toBeCloseTo(100 - 5 * 0.8 - 5, 9);
+    const by = (id: string, kind: string) => quote.sources.find(s => s.id === id && s.kind === kind)!.damageHp;
+    expect(by('sun', 'cold')).toBeCloseTo(4, 9);
+    expect(by('sun', 'flare')).toBeCloseTo(2.5, 9);
+    expect(by('hole', 'black_hole')).toBeCloseTo(2.5, 9);
+    const worn = assessHazards(leg, { ...hull, hp: 4, fieldWear: 0.8 }, [sun, hole], []);
+    expect(worn.hp).toBe(1);
+    expect(worn.sources.reduce((sum, s) => sum + s.damageHp, 0)).toBeCloseTo(3, 9);
   });
 
   it('ignores a tangent, a zero length, a reversed interval and inactive sources', () => {

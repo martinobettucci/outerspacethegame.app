@@ -1,8 +1,9 @@
+/** @verifies docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 */
 /** @verifies docs/BACKLOG.md#O3-4 | docs/BOURSE.md §§2–5/10/11 | docs/DAT.md §14.31 | docs/SCHEMA.md §087 | docs/BALANCE_LOG.md Round 26 | docs/MANUAL_PLAN.md §10.30 */
 /** @verifies docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8,10 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { bourseRules as rules, COMBAT, MACHINING_STEPS, type BourseQuoteRow, type BourseReceipt } from '@atg/shared';
+import { bourseRules as rules, COMBAT, engineTravel, MACHINING_STEPS, type BourseQuoteRow, type BourseReceipt } from '@atg/shared';
 import { inspectWorld } from '../../src/custody/worldAccess.js';
 import { exchangeTransaction } from '../../src/services/exchangeBase.js';
 import { executeTrade, setMarketSlot } from '../../src/services/market.js';
@@ -106,7 +107,7 @@ describe('Known places, signing and atomic custody', () => {
     expect(viaGate.averagePrice).toBe(2_000_000);
     expect(viaGate.trip).toMatchObject({ tolls: { carbon: 600 }, fuelType: 'cold' });
     expect(viaGate.trip!.distancePc).toBeLessThan(80);
-    expect(viaGate.trip!.fuelU).toBeCloseTo(viaGate.trip!.distancePc * 0.25, 2);
+    expect(viaGate.trip!.fuelU).toBeCloseTo(viaGate.trip!.distancePc * 0.25 * engineTravel('cargo', 'cold').burn, 2);
     await lab.pool.query(
       'INSERT INTO hostilities(player_a,player_b) VALUES(LEAST($1::uuid,$2::uuid),GREATEST($1::uuid,$2::uuid))',
       [pilot.id, owner.id],

@@ -1,24 +1,29 @@
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.81 | docs/MANUAL_PLAN.md §5 */
+/** @spec docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 25 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.4 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { colonyLabels } from '../i18n/colonyLabels';
+import { routeValue } from '../i18n/issuedNames';
 import {
   CRUSADER,
   FOOD_RESOURCES,
   HULLS,
   MIN_CREW,
   SHIP_BUILD_HOURS,
+  engineTravel,
   isCrusader,
+  type EngineType,
   type HullSize,
   type HullCategory,
 } from '@atg/shared';
 import { hullPortrait } from '../scenes/three/VesselStage';
 import type { PlanetDetail } from '../api';
+import { EngineComparison } from './EngineComparison';
 import { cargoMass } from './freight';
 import { leftBehind } from './residents';
 
-export type LaunchWorld = Pick<PlanetDetail, 'population' | 'carrierMigration' | 'stock' | 'name'>;
+export type LaunchWorld = Pick<PlanetDetail, 'population' | 'carrierMigration' | 'stock' | 'name' | 'natalEngine'>;
 
 export function launchEstimate(world: LaunchWorld) {
   const migration = world.carrierMigration;
@@ -38,12 +43,16 @@ export function YardReadout({
   world,
   category,
   size,
+  engine,
 }: {
   world?: LaunchWorld;
   category: HullCategory;
   size: HullSize;
+  /** The engine this yard fits today. Unknown until the world is read. */
+  engine?: EngineType;
 }) {
-  const legends = colonyLabels[usePanelLanguage()];
+  const lang = usePanelLanguage();
+  const legends = colonyLabels[lang];
   const hull = HULLS[(category + '_' + size) as keyof typeof HULLS];
   const carrier = isCrusader(category, size);
   const estimate = world && carrier ? launchEstimate(world) : undefined;
@@ -62,10 +71,11 @@ export function YardReadout({
             {MIN_CREW[size]} {legends.crewInline} {hull.containers} {legends.slots}
           </span>
           <span>
-            {hull.speedPcPerDay} {legends.pcDay} {SHIP_BUILD_HOURS[size]} {legends.hBase}
+            {routeValue(+(hull.speedPcPerDay * engineTravel(category, engine).speed).toFixed(2), lang)} {legends.pcDay} {SHIP_BUILD_HOURS[size]} {legends.hBase}
           </span>
         </div>
       </div>
+      <EngineComparison category={category} size={size} engine={engine} />
       {world && estimate && (
         <>
           <strong>{legends.atLaunch} {world.name}</strong>

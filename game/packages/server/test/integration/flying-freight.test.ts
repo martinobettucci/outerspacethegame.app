@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 */
 /** @verifies docs/BACKLOG.md#O2-25 | docs/FLIGHT.md §8/20 | docs/SCHEMA.md §095 | docs/MANUAL_PLAN.md §5 */
 import { traverseStargate } from '../../src/services/stargates.js';
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.5 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
@@ -7,7 +8,7 @@ import { separateHull } from '../../src/services/combatDamage.js';
 import { afterAll, beforeAll, it, expect } from 'vitest';
 import { randomUUID } from 'node:crypto';
 import type pg from 'pg';
-import { HULLS, CRUSADER, GEAR, MACHINING_STEPS } from '@atg/shared';
+import { engineTravel, HULLS, CRUSADER, GEAR, MACHINING_STEPS } from '@atg/shared';
 import { createTestPool, readyTestHull, staffTestHull } from './helpers.js';
 import { registerPlayer } from '../../src/services/players.js';
 import { fabricateGearAboard, uninstallGear, loadItemCargo } from '../../src/services/gear.js';
@@ -370,13 +371,13 @@ it('settles each actual passenger manifest and escort wear on the moving leg, in
   await undockFromCrusader(pool, owner, partial, mid);
   const cut = await row(partial);
   expect(cut.x).toBeCloseTo(8816, 3);
-  expect(cut.hull_hp).toBeCloseTo(HULLS.cargo_s.armorHp * (1 - 0.05 / 3), 2);
+  expect(cut.hull_hp).toBeCloseTo(HULLS.cargo_s.armorHp * (1 - (0.05 * engineTravel('cargo', 'cold').wear) / 3), 6);
   expect(cut.hull_wear_hp_per_day).toBeCloseTo(-4);
   await handler('ship_arrival', host, travel.arrivesAt);
   expect((await row(inside)).settlers).toBe(190);
   expect((await row(outside)).settlers).toBe(190);
   expect((await row(inside)).hull_hp).toBe(HULLS.civil_m.armorHp);
-  expect((await row(outside)).hull_hp).toBeCloseTo(HULLS.civil_m.armorHp * (1 - (0.05 * 2) / 3), 2);
+  expect((await row(outside)).hull_hp).toBeCloseTo(HULLS.civil_m.armorHp * (1 - (0.05 * 2 * engineTravel('civil', 'cold').wear) / 3), 6);
   expect((await row(outside)).hull_wear_hp_per_day).toBe(0);
   expect(
     (

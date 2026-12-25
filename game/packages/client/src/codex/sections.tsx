@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/MANUAL_PLAN.md §§4–6 | docs/DESIGN_SYSTEM_APP.md §§5, 14.81 */
+/** @spec docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 25 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-38 | docs/BACKLOG.md#O1-46 | docs/ASSET_PIPELINE.md §10.12 | docs/DESIGN_SYSTEM_APP.md §§5.1, 14.9, 14.80 | docs/MANUAL_PLAN.md §10.60 | docs/DAT.md §14.60 */
 /** @spec docs/BACKLOG.md#O2-31 | docs/GEAR_CATALOG.md §4.1 | docs/BALANCE_LOG.md Round 26 | docs/DESIGN_SYSTEM_APP.md §5.1/14.6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-42 | docs/OVERHAUL.md §O1.42 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/DESIGN_SYSTEM_APP.md §14.65 | docs/DAT.md §14.43 | docs/MANUAL_PLAN.md §10.43 */
@@ -64,7 +65,9 @@ import { codexEn as c } from './strings.ts';
 import { AgePyramidDiagram, DepositDepletionDiagram } from './diagrams.tsx';
 import { api, type PlanetDetail } from '../api.js';
 import { ColonyGrant } from '../components/ColonyGrant';
-import { HABITAT, populationLimit } from '@atg/shared';
+import { ENGINE_TYPES, HABITAT, populationLimit } from '@atg/shared';
+import { engineShift } from '../components/EngineComparison';
+import { tankLabel } from '../i18n/displayUnits';
 import { buildingGuideFr } from './buildingGuideFr';
 import { term } from '../i18n/catalogue';
 import { BUILDING_CODEX, CODEX_BUILDING_KEYS } from './codexBuildings.ts';
@@ -362,7 +365,7 @@ function BuildingsBody({ planetId }: CodexBodyContext) {
 }
 
 function FlightBody() {
-  const { c, count, days, pct, extra } = useBook();
+  const { c, lang, count, days, pct, extra } = useBook();
   const f = CODEX_FACTS.flight;
   const copy = c.flight;
   return (
@@ -371,6 +374,16 @@ function FlightBody() {
       <p>{copy.crew}</p>
       <p>{copy.bearings}</p>
       <p>{copy.order}</p>
+      <h3>{copy.engineTitle}</h3>
+      <p>{copy.engine}</p>
+      <ul>
+        {ENGINE_TYPES.map((type) => (
+          <li key={type}>
+            {tankLabel(lang, type)} · {copy.engineSpeed} {engineShift(f.engines[type].speed, lang)} · {copy.engineBurn}{' '}
+            {engineShift(f.engines[type].burn, lang)} · {copy.engineWear} {engineShift(f.engines[type].wear, lang)}
+          </li>
+        ))}
+      </ul>
       <h3>{copy.turnTitle}</h3>
       <p>{copy.turn}</p>
       <p>{copy.turnCost}</p>

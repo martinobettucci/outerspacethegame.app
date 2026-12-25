@@ -1,9 +1,10 @@
+/** @verifies docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 */
 /** @verifies docs/BACKLOG.md#O2-34 | docs/COMBAT.md §19 | docs/FLIGHT.md §26 | docs/DAT.md §14.42 | docs/MANUAL_PLAN.md §10.42 */
 /** @verifies docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
 /** @spec docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
 /** @spec docs/BACKLOG.md#O2-33 | docs/FLIGHT.md §25 | docs/COMBAT.md §§14–15 | docs/SCHEMA.md §092 | docs/DAT.md §14.38 | docs/DESIGN_SYSTEM_APP.md §14.62 | docs/MANUAL_PLAN.md §10.39 */
 import type { ExpeditionDraft, ExpeditionWing, Objective } from '@atg/shared';
-import { FLEET_REVIEW_MS } from '@atg/shared';
+import { engineTravel, FLEET_REVIEW_MS } from '@atg/shared';
 import { config } from '../../src/config.js';
 import { reviewFlight } from '../../src/services/fleetTravel.js';
 import { sendExpedition, stopPursuit } from '../../src/services/expeditions.js';
@@ -20,6 +21,9 @@ import type pg from 'pg';
 import { combatBoard } from '../../src/services/combatIntel.js';
 import { CombatSite } from './combatFixtures.js';
 import { createTestPool } from './helpers.js';
+/** The first tank takes its trip only. The second one takes what is left of ten units. */
+const trip = 4 * engineTravel('civil', 'cold').burn;
+const shares = [trip, 10 - trip].map((u) => expect.closeTo(u, 9));
 
 let pool: pg.Pool;
 beforeAll(async () => {
@@ -169,7 +173,7 @@ describe('Formation command, signing and physical departures', () => {
     ];
     const group = await wing(members);
     const bill = await plot({ group }, point(10));
-    expect(bill.cost.charges.map((r) => r.loaded).sort()).toEqual([4, 6]);
+    expect(bill.cost.charges.map((r) => r.loaded).sort()).toEqual(shares);
     await pool.query(
       "UPDATE planet_stock SET amount_t=amount_t+1 WHERE body_id=$1 AND resource='fuel_cold'",
       [world],
@@ -213,8 +217,8 @@ describe('Formation command, signing and physical departures', () => {
       b = await s.ship(me, 'South', { dock: world, fuel: 0 });
     const group = await wing([a, b]);
     const flight = await dispatch({ group }, point(10));
-    expect(flight.cost.charges.map((r) => r.loaded).sort()).toEqual([4, 6]);
-    expect((await read(a))!.fuel.cold + (await read(b))!.fuel.cold).toBeCloseTo(2);
+    expect(flight.cost.charges.map((r) => r.loaded).sort()).toEqual(shares);
+    expect((await read(a))!.fuel.cold + (await read(b))!.fuel.cold).toBeCloseTo(10 - 2 * trip);
     expect(
       (await s.row("SELECT amount_t FROM planet_stock WHERE body_id=$1 AND resource='fuel_cold'", [
         world,

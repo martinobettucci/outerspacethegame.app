@@ -32,7 +32,7 @@ function drive(hull: HullDef, keys: string[], used = 0, upgrades: InstalledUpgra
   const containers = p.fittedContainers(hull, keys, upgrades);
   if (!fits(hull, keys, upgrades) || used > containers) throw new RangeError('Illegal flight fit');
   return flightDrive({
-    hullCategory: hull.category, hullSize: hull.size, accessories: keys, upgrades, containers, used,
+    hullCategory: hull.category, hullSize: hull.size, engineType: null, accessories: keys, upgrades, containers, used,
     conversions: Object.fromEntries(keys.map(k => [k, { runPct: 100, boostUntilMs: 1 }])),
   }, 0, true)!;
 }

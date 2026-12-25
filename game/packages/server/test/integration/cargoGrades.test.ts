@@ -2,7 +2,7 @@
 import { randomUUID } from 'node:crypto';
 import type pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { DISASSEMBLE_REFUND_FRACTION, GEAR, UNINSTALL_HOURS, VEHICLE_CARGO_CONTAINERS } from '@atg/shared';
+import { DISASSEMBLE_REFUND_FRACTION, ENGINE_TRAVEL, GEAR, UNINSTALL_HOURS, VEHICLE_CARGO_CONTAINERS } from '@atg/shared';
 import { loadConfig } from '../../src/config.js';
 import { processDueEvents } from '../../src/sim/events.js';
 import { baseHandlers } from '../../src/sim/handlers.js';
@@ -328,16 +328,18 @@ describe('Local fabrication and hold extensions at TIME_SCALE=' + timeScale, () 
     });
     const id = pilot.spawn.cargoShipId;
     const { rows: [origin] } = await pool.query(
-      `UPDATE ships SET upgrades='{"cargo":2}', cargo='{"ore":3}' WHERE id=$1 RETURNING x,y`, [id],
+      `UPDATE ships SET upgrades='{"cargo":2}', cargo='{"ore":3}' WHERE id=$1 RETURNING x,y,engine_type`, [id],
     );
     const x = Number(origin.x), y = Number(origin.y);
     const start = Date.now();
     const leg = await moveShip(pool, pilot.playerId, id, { x: x > 12 ? x - 12 : x + 12, y },
       { nowMs: start, timeScale });
     // 3 of 9 spaces occupied. A bare Cargo S would burn 4.5 u over these 12 pc.
+    // The spawn draws the engine, whose fuel weighs on speed and burn (O2.29).
+    const engine = ENGINE_TRAVEL[origin.engine_type as keyof typeof ENGINE_TRAVEL];
     expect(leg.distancePc).toBeCloseTo(12);
-    expect(leg.fuelBurned).toBeCloseTo(3.5);
-    expect(Math.abs(+leg.arrivesAt - start - (12 / 22.8) * 24 * hour)).toBeLessThanOrEqual(1);
+    expect(leg.fuelBurned).toBeCloseTo(3.5 * engine.burn);
+    expect(Math.abs(+leg.arrivesAt - start - (12 / (22.8 * engine.speed)) * 24 * hour)).toBeLessThanOrEqual(1);
   });
 
   it('lets a vehicle use the enlarged hold and keeps the grade while that vehicle needs it', async () => {

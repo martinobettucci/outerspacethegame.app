@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–7 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @verifies This test file verifies: docs/GEAR_CATALOG.md §1; docs/MASTER_PLAN.md §W9d; JOURNAL 2026-07-22. */
@@ -17,7 +18,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type pg from 'pg';
 import { randomUUID } from 'node:crypto';
-import { HULLS, starFieldRadiusPc } from '@atg/shared';
+import { engineTravel, HULLS, starFieldRadiusPc } from '@atg/shared';
 import { registerPlayer } from '../../src/services/players.js';
 import { fleet, moveShip, setShipFuelForTest } from '../../src/services/ships.js';
 import { visibleBodies } from '../../src/services/world.js';
@@ -150,7 +151,7 @@ describe('W9d — charge, burn et conteneurs (DG §8.2 livré)', () => {
     });
     await setShipFuelForTest(pool, owner, laden, { units: 40 });
     const r1 = await moveShip(pool, owner, laden, { x: starX + 320, y: starY + 300 }, FAST);
-    expect(r1.fuelBurned / r1.distancePc).toBeCloseTo(0.25 * 1.5, 3);
+    expect(r1.fuelBurned / r1.distancePc).toBeCloseTo(0.25 * 1.5 * engineTravel('cargo', 'cold').burn, 6);
     // trim_vanes + course_optimizer : burn = 0,25 × 1,25 × 0,9.
     const trimmed = await shipWith(`p-trim-${run}`, ['trim_vanes', 'course_optimizer'], {
       cargo: { ore: 3 },
@@ -159,7 +160,7 @@ describe('W9d — charge, burn et conteneurs (DG §8.2 livré)', () => {
     });
     await setShipFuelForTest(pool, owner, trimmed, { units: 40 });
     const r2 = await moveShip(pool, owner, trimmed, { x: starX + 320, y: starY + 340 }, FAST);
-    expect(r2.fuelBurned / r2.distancePc).toBeCloseTo(0.25 * 1.25 * 0.9, 3);
+    expect(r2.fuelBurned / r2.distancePc).toBeCloseTo(0.25 * 1.25 * 0.9 * engineTravel('cargo', 'cold').burn, 6);
   });
 
   it('cargo_netting : la vue flotte et la charge gagnent +1 conteneur', async () => {

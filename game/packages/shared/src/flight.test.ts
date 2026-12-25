@@ -1,13 +1,15 @@
+/** @verifies docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 25 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §12 | docs/DESIGN_GUIDE.md §8.1–8.4 | docs/OVERHAUL.md §O6.5 | docs/DAT.md §14 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–8 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 import { describe, it, expect } from 'vitest';
 import { returnPassage, flightDrive, fuelAndStores, type FlightFit } from './flight.js';
-import { CREW_OXYGEN_PER_DAY, limitingReserve, PROBE, HULLS } from './ships.js';
+import { CREW_OXYGEN_PER_DAY, ENGINE_TRAVEL, ENGINE_TYPES, engineTravel, limitingReserve, PROBE, HULLS } from './ships.js';
 
 const cargo: FlightFit = {
   hullCategory: 'cargo',
   hullSize: 's',
+  engineType: null,
   containers: 3,
   used: 0,
   accessories: [],
@@ -113,5 +115,40 @@ describe('Homeward fuel and life support', () => {
     expect(far.homeDays).toBe(4.5);
     expect(far.returnReady).toBe(false);
     expect(returnPassage(40, { ...leg, crewDays: null }).returnReady).toBe(true);
+  });
+});
+
+describe('Travel effects of the engine', () => {
+  it('keeps the decided table of Round 25', () => {
+    expect(ENGINE_TRAVEL).toEqual({
+      cold: { speed: 1, burn: 0.98, wear: 1.02 },
+      hot: { speed: 1.02, burn: 1, wear: 1.02 },
+      gas: { speed: 1.01, burn: 0.988, wear: 0.97 },
+    });
+  });
+  it.each(ENGINE_TYPES)('applies %s once, after load and equipment, to both speeds and the burn', (engineType) => {
+    const fit: FlightFit = {
+      ...cargo, used: 2, accessories: ['trim_vanes', 'course_optimizer', 'gravity_sling'],
+      upgrades: { engine: 3, armor: 2 },
+      conversions: { jump_primer: { boostUntilMs: 10 }, gravity_sling: { runPct: 60 } },
+    };
+    const neutral = flightDrive(fit, 0, true)!, typed = flightDrive({ ...fit, engineType }, 0, true)!;
+    const effect = ENGINE_TRAVEL[engineType];
+    expect(typed.speed / neutral.speed).toBeCloseTo(effect.speed, 12);
+    expect(typed.ordinarySpeed / neutral.ordinarySpeed).toBeCloseTo(effect.speed, 12);
+    expect(typed.burnPerPc / neutral.burnPerPc).toBeCloseTo(effect.burn, 12);
+    expect(typed.fieldWear).toBe(effect.wear);
+    // The sling charge, the tank and the load are the same for the three engines.
+    expect([typed.slingWear, typed.tank, typed.load]).toEqual([neutral.slingWear, neutral.tank, neutral.load]);
+  });
+  it('leaves probes, the personal ship and an unknown engine neutral', () => {
+    const neutral = { speed: 1, burn: 1, wear: 1 };
+    for (const type of ENGINE_TYPES)
+      for (const category of ['probe', 'personal']) {
+        expect(engineTravel(category, type)).toEqual(neutral);
+        const fit = { ...cargo, hullCategory: category, hullSize: null };
+        expect(flightDrive({ ...fit, engineType: type }, 0, false)).toEqual(flightDrive(fit, 0, false));
+      }
+    for (const type of [null, undefined, '', 'nox', 'toString']) expect(engineTravel('cargo', type)).toEqual(neutral);
   });
 });

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 */
 /** @verifies This test file verifies: docs/MASTER_PLAN.md §W2; docs/BACKLOG.md §P3 “Sondes L3 & multi-carburant”; docs/DESIGN_GUIDE.md §8.1–§8.3. */
 /**
  * Intégration W2 : moteurs typés à l'usinage (MASTER_PLAN W2, JOURNAL
@@ -12,7 +13,7 @@ import { randomUUID } from 'node:crypto';
 import { processDueEvents } from '../../src/sim/events.js';
 import { baseHandlers } from '../../src/sim/handlers.js';
 import { registerPlayer } from '../../src/services/players.js';
-import { retoolBuilding } from '../../src/services/planets.js';
+import { planetDetail, retoolBuilding } from '../../src/services/planets.js';
 import { buildShip, fleet, refuelShip, transferFuel } from '../../src/services/ships.js';
 import { createTestPool } from './helpers.js';
 
@@ -111,6 +112,8 @@ describe('W2 — moteurs typés à l\'usinage', () => {
       FAST,
     );
     expect(r.engine).toBe(natal);
+    // The yard screen announces the engine before the keel is laid.
+    expect((await planetDetail(pool, owner, starter)).natalEngine).toBe(natal);
     await processAll();
     const ships = await fleet(pool, owner);
     const mule = ships.find((s) => s.name === 'Natal Mule')!;

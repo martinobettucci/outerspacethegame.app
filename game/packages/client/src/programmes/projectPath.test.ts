@@ -5,7 +5,7 @@ import { projectPath } from './projectPath';
 import { measureCheck } from './measureCheck';
 import type { WorldSnapshot } from './logbook';
 import type { ShipView, GalaxyBody } from '../api';
-import { STARGATE_EXIT_SCATTER_MAX_PC, type Passage, type Shuttle } from '@atg/shared';
+import { STARGATE_EXIT_SCATTER_MAX_PC, engineTravel, type Passage, type Shuttle } from '@atg/shared';
 
 const home = { id: 'a', x: 10, y: 15 },
   away = { id: 'b', x: 50, y: 15 };
@@ -60,7 +60,7 @@ describe('flight review', () => {
     expect(r.launchRefill).toBe(1);
     expect(r.legs.map((l) => l.pc)).toEqual([40, 40]);
     expect(r.legs[0]!.burn).toBeGreaterThan(r.legs[1]!.burn);
-    expect(r.legs[1]!.burn).toBe(10);
+    expect(r.legs[1]!.burn).toBeCloseTo(10 * engineTravel(ship.hullCategory, ship.engineType).burn, 9);
     expect(ship.cargo).toEqual({});
   });
   it('counts both scattered approaches but no gate burn, including duplicate placenames', () => {

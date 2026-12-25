@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
+/** @spec docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 25 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-48 | docs/DAT.md §14.64 | docs/DESIGN_SYSTEM_APP.md §14.83 | docs/SCHEMA.md §097 | docs/MANUAL_PLAN.md §10.64 */
 /** @spec docs/BACKLOG.md#O2-35 | docs/FLIGHT.md §27 | docs/FLEET_INSTRUCTIONS.md §11 | docs/DAT.md §14.49 | docs/DESIGN_SYSTEM_APP.md §14.70 | docs/MANUAL_PLAN.md §10.49 */
 /** @spec docs/BACKLOG.md#O2-34 | docs/COMBAT.md §19 | docs/FLIGHT.md §26 | docs/DAT.md §14.42 | docs/MANUAL_PLAN.md §10.42 */
@@ -103,7 +104,7 @@ import {
 } from '@atg/shared';
 import type pg from 'pg';
 import { enqueue, lockTimeline } from '../sim/events.js';
-import { probeQuota } from './flightIndustry.js';
+import { natalEngine, probeQuota } from './flightIndustry.js';
 import { config } from '../config.js';
 import { evalLazy, crossingTime } from '../sim/lazy.js';
 import { loadProductionSnapshot, recomputePlanetRates } from '../sim/rebase.js';
@@ -575,7 +576,7 @@ export async function effectiveDrive(client:pg.PoolClient,ship:ShipRow,origin:Pl
     inStarWindow=rows.length>0;
   }
   const stats=flightDrive({
-    hullCategory:ship.hull_category,hullSize:ship.hull_size,upgrades:ship.upgrades??{},
+    hullCategory:ship.hull_category,hullSize:ship.hull_size,engineType:ship.engine_type??null,upgrades:ship.upgrades??{},
     used:containersUsedTotal(ship.cargo??{},ship.item_cargo,Number(ship.vehicle_containers??0)),
     containers:fittedContainers(HULLS[`${ship.hull_category}_${ship.hull_size}` as keyof typeof HULLS],moveAccessories,ship.upgrades),
     accessories:moveAccessories,conversions:moveConvs,
@@ -3015,13 +3016,7 @@ export async function buildShip(
     // ACTIF dont l'outillage (recipe engine_<type>, NULL = natal) couvre
     // ce moteur ET dont le niveau couvre la taille.
     await requireWorldService(client,planetId,'production',true);
-    const { rows: natal } = await client.query(
-      `SELECT star_fuel_type FROM bodies
-       WHERE body_type = 'star' AND star_fuel_type IS NOT NULL
-       ORDER BY (x - $1)^2 + (y - $2)^2 LIMIT 1`,
-      [planet[0].x, planet[0].y],
-    );
-    const natalType = String(natal[0]?.star_fuel_type ?? 'cold');
+    const natalType = await natalEngine(client, planet[0]);
     const engine = input.engine ?? natalType;
     const { rows: yards } = await client.query(
       `SELECT id,level,recipe FROM buildings

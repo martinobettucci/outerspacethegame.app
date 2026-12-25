@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/MANUAL_PLAN.md §5 */
+/** @spec docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 25 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-48 | docs/DAT.md §14.64 | docs/DESIGN_SYSTEM_APP.md §14.83 | docs/SCHEMA.md §097 | docs/MANUAL_PLAN.md §10.64 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–5 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
@@ -260,6 +261,25 @@ export function recipeEngine(recipe: string | null | undefined): EngineType | nu
   return t && (ENGINE_TYPES as readonly string[]).includes(t)
     ? (t as EngineType)
     : null;
+}
+
+/** Travel effects of the engine, applied once to a typed hull on its own fuel. [TUNE]
+ * `speed` covers both legs, `burn` is per pc, `wear` is the unshielded
+ * stellar field toll in transit. Hover, sling, combat and junk ignore it. */
+export interface EngineTravel { speed: number; burn: number; wear: number }
+export const ENGINE_TRAVEL: Record<EngineType, EngineTravel> = {
+  cold: { speed: 1, burn: 0.98, wear: 1.02 },
+  hot: { speed: 1.02, burn: 1, wear: 1.02 },
+  gas: { speed: 1.01, burn: 0.988, wear: 0.97 },
+};
+const NEUTRAL_ENGINE: EngineTravel = { speed: 1, burn: 1, wear: 1 };
+
+/** Probes, the personal ship and hulls without a typed engine stay neutral. */
+export function engineTravel(hullCategory: string, engineType: string | null | undefined): EngineTravel {
+  return hullCategory === 'probe' || hullCategory === 'personal' ||
+    !(ENGINE_TYPES as readonly (string | null | undefined)[]).includes(engineType)
+    ? NEUTRAL_ENGINE
+    : ENGINE_TRAVEL[engineType as EngineType];
 }
 
 /** Équipage minimal par taille de coque. [TUNE] DG §8.5 */

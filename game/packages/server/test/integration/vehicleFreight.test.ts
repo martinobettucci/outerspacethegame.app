@@ -62,7 +62,7 @@ describe('vehicle freight · one physical manifest', () => {
       nowMs: s.now, timeScale: config.TIME_SCALE,
     });
     const drive = flightDrive({
-      hullCategory: 'cargo', hullSize: 'm', used: 6, containers: 6, accessories: [], upgrades: {}, conversions: {},
+      hullCategory: 'cargo', hullSize: 'm', engineType: (await read(carrier))!.engine_type, used: 6, containers: 6, accessories: [], upgrades: {}, conversions: {},
     }, s.now, false)!;
     expect(flight.fuelBurned).toBeCloseTo(drive.burnPerPc * 4);
     expect(await deck()).toMatchObject({ port: null, carriers: [{ blocked: 'dock', used: 6 }] });

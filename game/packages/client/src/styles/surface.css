@@ -639,3 +639,15 @@
 @media (forced-colors:active){
  .planet-scene .ls-building-panel :is(.production-tuning,.service-shift) .ls-button:disabled{color:GrayText;border-color:GrayText}
 }
+/** @spec docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/DESIGN_SYSTEM_APP.md §§14.10–14.12/14.54 | docs/MANUAL_PLAN.md §5 */
+.engine-comparison{display:grid;gap:6px;min-width:0;padding:7px 8px;border:1px solid #2e5056;border-radius:5px;background:var(--smoke);box-shadow:var(--well);color:#cbe1df}
+.yard-scope .engine-comparison{padding:5px 0 0;border-width:1px 0 0;border-radius:0;background:none;box-shadow:none}
+.engine-comparison table{width:100%;border-collapse:collapse;font:500 11px/1.4 var(--font-mono);font-variant-numeric:tabular-nums}
+.engine-comparison :is(th,td){padding:4px 3px;text-align:right;vertical-align:top;font-weight:500}
+.engine-comparison th:first-child{text-align:left}
+.engine-comparison thead th{color:#a6bbc9}
+.engine-comparison tbody tr{border-top:1px solid #2a444b}
+.engine-comparison small{display:block;font-size:11px;color:#a6bbc9}
+.engine-comparison tr[aria-current] :is(th,td){color:var(--light-warm);text-shadow:var(--phosphor-amber)}
+.engine-comparison p{margin:0;font-size:12px;line-height:1.5}
+@media (forced-colors:active){.engine-comparison tr[aria-current]{outline:1px solid Highlight}}

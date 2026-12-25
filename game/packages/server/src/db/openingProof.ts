@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 25 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O6-40 | docs/DAT.md §14.63 | docs/DESIGN_GUIDE.md §19 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–4 | docs/FLIGHT.md §5/§6 | docs/DESIGN_GUIDE.md §17/§19 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/§O6.2 | docs/DIPLOMACY.md §8 | docs/FLIGHT.md §1/§3/§5 | docs/DESIGN_GUIDE.md §1/§3/§4/§6/§8/§11/§12/§19. */
@@ -18,6 +19,7 @@ import {
   COLONY_ESTABLISH_HOURS,
   SETTLER_TRIP_RISK_BASE,
   MIN_CREW,
+  engineTravel,
   loadFracPenalty,
   minimumEmbarkation,
   type BuildingKey,
@@ -271,12 +273,14 @@ class Opening {
     this.stats.firstTradePc = fixed(pc);
     const cargo = HULLS.cargo_s;
     const load = loadFracPenalty(1, cargo.containers, ['metamorphic_hull']);
+    const hauler = (await fleet(this.pool, playerId, this.owner.nowMs)).find((s) => s.id === spawn.cargoShipId);
+    const engine = engineTravel('cargo', hauler?.engineType);
     this.line('returned hail', {
       destination: port.name,
       pc: fixed(pc),
-      loadedFuel: fixed(pc * cargo.burnUPerPc * load.burnMult),
+      loadedFuel: fixed(pc * cargo.burnUPerPc * load.burnMult * engine.burn),
       tank: cargo.tankU,
-      loadedDays: fixed(pc / (cargo.speedPcPerDay * load.speedMult)),
+      loadedDays: fixed(pc / (cargo.speedPcPerDay * load.speedMult * engine.speed)),
       wild: this.destination?.name ?? null,
       wildPc: this.destination ? fixed(distance(world, this.destination)) : null,
     });
@@ -339,7 +343,8 @@ class Opening {
       this.stats.firstTradeDays = fixed(this.day);
       const remaining = ship.fuel[ship.fuelType] ?? 0;
       const journey = loadFracPenalty(1, ship.containers, ship.accessories);
-      const returnCost = (this.stats.firstTradePc ?? 0) * HULLS.cargo_s.burnUPerPc * journey.burnMult;
+      const returnCost = (this.stats.firstTradePc ?? 0) * HULLS.cargo_s.burnUPerPc * journey.burnMult *
+        engineTravel('cargo', ship.engineType).burn;
       this.stats.firstTradeReturnDeficit = fixed(Math.max(0, returnCost - remaining));
       this.line('first physical exchange', {
         ...result,

@@ -1,8 +1,9 @@
+/** @verifies docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/FLIGHT.md §21 */
 /** @verifies docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §8/9/20/21 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §8.8/10.4 | docs/SCHEMA.md §101 | docs/MANUAL_PLAN.md §5 */
 import { randomUUID } from 'node:crypto';
 import type pg from 'pg';
 import { afterAll, beforeAll, expect, it } from 'vitest';
-import { HULLS, STAR_FLARE_FRACTION, starIsFlaring } from '@atg/shared';
+import { ENGINE_TRAVEL, HULLS, STAR_FLARE_FRACTION, starIsFlaring } from '@atg/shared';
 import { buildServer } from '../../src/api/server.js';
 import { config } from '../../src/config.js';
 import { combatTransaction } from '../../src/services/combatRules.js';
@@ -20,6 +21,8 @@ beforeAll(async () => { pool = await createTestPool(); });
 afterAll(async () => { await pool.end(); });
 const day = gameDaysToRealMs(1, config.TIME_SCALE);
 const hp = HULLS.cargo_s.armorHp;
+/** These freighters fly on a cold engine, which wears more in the field of a star. */
+const cold = ENGINE_TRAVEL.cold.wear;
 /** HP taken by a field that starts at this daily rate and loses a tenth of its mass per day. */
 const ground = (rate: number, days: number) => rate * (1 - 0.9 ** days) / -Math.log(0.9);
 /** Days for that field to take this many HP. */
@@ -84,7 +87,7 @@ it('prices every overlapping zone, a real climate chord and two plated impacts o
   expect(arrivesAt.getTime()).toBe(s.now + day);
   // A late worker or a turn can reach the same interval before its pending watches.
   const arrival = await s.edge('ship_arrival', { shipId: id });
-  const expected = hp - 4 * (20 + 10 + 10) / 24 * 0.5 - 7.5 * 0.9 ** 0.25 - 3.75 * 0.9 ** 0.75;
+  const expected = hp - 4 * (20 * cold + 10 + 10) / 24 * 0.5 - 7.5 * 0.9 ** 0.25 - 3.75 * 0.9 ** 0.75;
   expect((await hull(id)).hull_hp).toBeCloseTo(expected, 7);
   await s.apply(arrival);
   expect((await hull(id)).hull_hp).toBeCloseTo(expected, 7);
@@ -149,12 +152,12 @@ it('settles only the flown interval at a turn, including an overdue impact and n
     const row = (await c.query('SELECT * FROM ships WHERE id=$1 FOR UPDATE', [id])).rows[0];
     return chargeLeg(c, row, s.now + from * day, s.now + to * day);
   });
-  const half = hp - 4 * 15 / 24 - 5 * 0.9 ** 0.25;
+  const half = hp - 4 * (10 * cold + 5) / 24 - 5 * 0.9 ** 0.25;
   expect(await charge(0, 0.5)).toBeCloseTo(half, 8);
   expect(await charge(0, 0.5)).toBeCloseTo(half, 8);
   await s.edge('combat_crossing', { ship: id });
   expect((await hull(id)).hull_hp).toBeCloseTo(half, 8);
-  expect(await charge(0.5, 1)).toBeCloseTo(half - 4 * 15 / 24 - 5 * 0.9 ** 0.75, 8);
+  expect(await charge(0.5, 1)).toBeCloseTo(half - 4 * (10 * cold + 5) / 24 - 5 * 0.9 ** 0.75, 8);
 });
 
 it('applies the field toll before the lethal collision and spills the hull at the crossing', async () => {
@@ -301,7 +304,7 @@ it('preserves the first half of a flight after a nova removes the star behind it
   await s.edge('star_supernova', { bodyId:sun.id });
   expect(await s.row('SELECT id FROM bodies WHERE id=$1', [sun.id])).toBeUndefined();
   await s.edge('ship_arrival', { shipId:id });
-  expect((await hull(id)).hull_hp).toBeCloseTo(hp - 4 * (6 + 10) / 24, 7);
+  expect((await hull(id)).hull_hp).toBeCloseTo(hp - 4 * (6 * cold + 10) / 24, 7);
 });
 
 it('charges exterior escorts with their own plating and radio shields, leaving berthed guests intact', async () => {
@@ -419,7 +422,7 @@ it('honours a paid crossing on a leg started before the hazard cursor was instal
   await pool.query(`INSERT INTO combat_reports(player_id,incident_id,event_at,kind,title,detail)
     VALUES($1,$2,$3,'hazard','Debris crossing','Paid')`,[owner,id,hit.dueAt]);
   await s.edge('ship_arrival',{shipId:id});
-  expect((await hull(id)).hull_hp).toBeCloseTo(oldHp-4*30/24,7);
+  expect((await hull(id)).hull_hp).toBeCloseTo(oldHp-4*(20*cold+10)/24,7);
   expect(await s.count("SELECT 1 FROM combat_reports WHERE incident_id=$1 AND kind='hazard'",[id])).toBe(1);
 });
 

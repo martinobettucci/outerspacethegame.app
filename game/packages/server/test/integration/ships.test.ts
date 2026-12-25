@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 */
 /** @verifies docs/BACKLOG.md#O6-28 | docs/DAT.md §14.29 | docs/DESIGN_GUIDE.md §1 | CLAUDE.md §15 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §13 | docs/DESIGN_GUIDE.md §8.1 | docs/GAME_BOOK.md §12 | docs/MANUAL_PLAN.md §4 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–7 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
@@ -8,6 +9,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type pg from 'pg';
 import { randomUUID } from 'node:crypto';
+import { engineTravel } from '@atg/shared';
 import { processDueEvents } from '../../src/sim/events.js';
 import { baseHandlers } from '../../src/sim/handlers.js';
 import { registerPlayer } from '../../src/services/players.js';
@@ -80,8 +82,9 @@ describe('vol libre (GB §6)', () => {
     const r = await moveShip(pool, playerId, cargoId, { bodyId: wildId }, { nowMs: t0, ...FAST });
     expect(r.distancePc).toBeGreaterThan(15);
     expect(r.distancePc).toBeLessThanOrEqual(61);
-    // Cargo-S : 0.25 u/pc.
-    expect(r.fuelBurned).toBeCloseTo(r.distancePc * 0.25, 4);
+    // Cargo S burns 0.25 u/pc before the effect of its own engine.
+    const engine = (await pool.query('SELECT engine_type FROM ships WHERE id=$1', [cargoId])).rows[0].engine_type;
+    expect(r.fuelBurned).toBeCloseTo(r.distancePc * 0.25 * engineTravel('cargo', engine).burn, 6);
     const { rows: fuelAfter } = await pool.query(
       `SELECT amount_t FROM planet_stock WHERE body_id = $1 AND resource = $2`,
       [starterId, fuelBefore[0].resource],

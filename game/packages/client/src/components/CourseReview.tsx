@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-56 | docs/FLIGHT.md §27.1 | docs/GAME_BOOK.md §21 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/MANUAL_PLAN.md §10.49 */
+/** @spec docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 25 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-48 | docs/DAT.md §14.64 | docs/DESIGN_SYSTEM_APP.md §14.83 | docs/SCHEMA.md §097 | docs/MANUAL_PLAN.md §10.64 */
 /** @spec docs/BACKLOG.md#O2-25 | docs/FLIGHT.md §8/20 | docs/DESIGN_GUIDE.md §9.1 | docs/DESIGN_SYSTEM_APP.md §14.3/14.4/14.5 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
@@ -8,6 +9,8 @@
 /** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { helmLabels } from '../i18n/helmLabels';
+import { engineLabels } from '../i18n/engineLabels';
+import { engineEffect } from './EngineComparison';
 import {noxWearPerDay} from '@atg/shared'
 /** @spec docs/BACKLOG.md#O2-19 | docs/FLIGHT.md §17 | docs/GAME_BOOK.md §21/§22 | docs/ANIMATION.md §2 | docs/DESIGN_SYSTEM_APP.md §14.34 | docs/DAT.md §14.16 | docs/MANUAL_PLAN.md §10.13 */
 import {SolarApproach} from './SolarApproach';
@@ -65,6 +68,7 @@ export function flightReading(s: ShipView, bodies: GalaxyBody[], portStock = 0, 
   const fit = {
     hullCategory: s.hullCategory,
     hullSize: s.hullSize,
+    engineType: s.engineType,
     containers: s.containers,
     used: containersUsedTotal(s.cargo, s.itemCargo, s.vehicleContainers),
     upgrades: s.upgrades as InstalledUpgrades,
@@ -188,6 +192,7 @@ export function CourseReview({
   const leg = flightReading(ship, bodies, port ? (reservoir ?? 0) : 0, now);
   if (!leg) return null;
   const { departure } = leg;
+  const engine = engineEffect(ship.hullCategory, ship.engineType, lang);
   const pc = Math.hypot(departure.x - target.x, departure.y - target.y);
   const estimate = returnPassage(pc, leg);
   const { outboundDays: duration, burn, arrivalFuel: left } = estimate;
@@ -280,6 +285,12 @@ export function CourseReview({
             <dd>
               {routeValue(leg.speed, lang, 2)} {legends.pcDay} {Math.round(leg.hold * 100)}%
             </dd>
+            {engine && (
+              <>
+                <dt>{engineLabels[lang].effect}</dt>
+                <dd>{engine}</dd>
+              </>
+            )}
             {leg.armorWeight > 0 && (
               <>
                 <dt>{legends.armourTotalLoad}</dt>

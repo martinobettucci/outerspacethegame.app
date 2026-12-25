@@ -205,7 +205,7 @@ export function opening(index: number, options: OpeningOptions = {}) {
     log('probe');
     if (distance > BASE_SKY_PC + TELESCOPE_SCOPE_PC_PER_LEVEL) return;
     const cargo = HULLS.cargo_s;
-    const drive = flightDrive({ hullCategory: 'cargo', hullSize: 's', containers: cargo.containers,
+    const drive = flightDrive({ hullCategory: 'cargo', hullSize: 's', engineType: null, containers: cargo.containers,
       used: 1, upgrades: {}, accessories: ['metamorphic_hull'], conversions: {} }, 0, false)!;
     const fill = Math.min(uses(fuel), drive.tank);
     // The control refuels and loads BEFORE the navigation check. An
@@ -328,7 +328,7 @@ export function opening(index: number, options: OpeningOptions = {}) {
     pay({ food_1: stores, water: stores, oxygen: stores * OXYGEN_RATION_RATIO + air });
     const used = containersUsedTotal({ oxygen: air }, [COLONIZER_ITEM_KEY]);
     if (used > ship.containers) throw new Shortfall('colonizer freight');
-    const drive = flightDrive({ hullCategory: ship.category, hullSize: ship.size, used, containers: ship.containers,
+    const drive = flightDrive({ hullCategory: ship.category, hullSize: ship.size, engineType: null, used, containers: ship.containers,
       upgrades: {}, accessories: ['metamorphic_hull'], conversions: {} }, 0, false)!;
     const trip = returnPassage(target.pc, { ...drive, usable: tank, crewDays: ship.survivalCrewDays });
     if (trip.arrivalFuel < -epsilon || trip.outboundDays >= ship.survivalCrewDays) throw new Shortfall('voyage fuel');

@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/DESIGN_SYSTEM_APP.md §5.1/14.43 | docs/MANUAL_PLAN.md §5 */
+/** @spec docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 25 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-38 | docs/BACKLOG.md#O1-46 | docs/ASSET_PIPELINE.md §10.12 | docs/DESIGN_SYSTEM_APP.md §§5.1, 14.9, 14.80 | docs/MANUAL_PLAN.md §10.60 | docs/DAT.md §14.60 */
 /** @spec docs/BACKLOG.md#O2-31 | docs/GEAR_CATALOG.md §4.1 | docs/BALANCE_LOG.md Round 26 | docs/DESIGN_SYSTEM_APP.md §5.1/14.6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
@@ -11,6 +12,7 @@ import {term} from '../i18n/catalogue';
 import { freightLabels } from '../i18n/freightLabels';
 import { resourceName } from '../i18n/terms';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
+import { routeValue } from '../i18n/issuedNames';
 import { helmLabels } from '../i18n/helmLabels';
 import { colonyLabels } from '../i18n/colonyLabels';
 import { ConversionForecastPanel } from './OutputForecast';
@@ -36,6 +38,7 @@ import {
   UPGRADE_EFFECTS,
   totalFuelUnits,
   GEAR,
+  engineTravel,
   HULLS,
   type ItemSlot,
 } from '@atg/shared';
@@ -130,6 +133,7 @@ export function ShipCommandDeck({
       ? (`${ship.hullCategory}_${ship.hullSize}` as keyof typeof HULLS)
       : null;
   const hull = hullKey ? HULLS[hullKey] : null;
+  const engine = engineTravel(ship.hullCategory, ship.engineType);
   const installed = useMemo(
     () => [
       ...Object.entries(ship.upgrades).map(([family, level]) => ({
@@ -809,13 +813,13 @@ export function ShipCommandDeck({
                 {hull && (
                   <div>
                     <dt>{legends.baseSpeed}</dt>
-                    <dd>{hull.speedPcPerDay} {legends.pcDayInline}</dd>
+                    <dd>{routeValue(+(hull.speedPcPerDay * engine.speed).toFixed(2), lang)} {legends.pcDayInline}</dd>
                   </div>
                 )}
                 {hull && (
                   <div>
                     <dt>{legends.baseBurn}</dt>
-                    <dd>{hull.burnUPerPc} u/pc</dd>
+                    <dd>{routeValue(+(hull.burnUPerPc * engine.burn).toFixed(4), lang)} u/pc</dd>
                   </div>
                 )}
                 <div>
