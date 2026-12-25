@@ -9735,3 +9735,21 @@ n'atteint.
 - Tâches du banc O6.53 par le lanceur. 3.5 Flash Lite : libellé 1/1, recherche 5/5, relecture de règles 5/5, fonction 12/12, écran 10/10, en 13 à 92 secondes ; défauts 5/6 ; long document 7/10. 4 Hydrogen : relecture de règles 5/5 en 332 secondes.
 - Helium et 3.8 Flash écartés : libellé juste mais mission non finie en sept minutes, comme Hydrogen ce jour-là, sur un service surchargé ; Helium a échoué à la relecture. Hydrogen gardé seul en réserve.
 - OpenCode abandonne au quota par minute : trois missions de Flash Lite y sont mortes. Tranché : le lanceur nomme la session, attend le délai donné par Google et reprend. Vérifié en réel sur la tâche des défauts, reprise après 33 secondes.
+
+### 2026-12-25 · O6.59 · NVIDIA NIM essayé puis exclu
+
+- **Problème.** Le responsable a proposé NVIDIA NIM comme fournisseur gratuit de
+  plus dans OpenCode, puis demandé s'il pouvait servir à la seule recherche dans
+  le code.
+- **Observations.** La clé ouvre 33 modèles. Sur les tâches de O6.53, Nemotron
+  3.5 Super VL 120B réussit le libellé en 18 s et la relecture de règles, 5 sur 5,
+  en 142 s. Qwen 4 répond en 72 s. Laguna n'a pas fini le libellé. Kimi, GLM,
+  MiniMax et Step n'ont pas répondu en 170 s. Nemotron 3 Ultra renvoie une
+  erreur 404. La recherche dans le code et les autres tâches n'ont pas été mesurées.
+- **Conditions.** L'essai gratuit est réservé aux tests et à l'évaluation, hors
+  production (§1.2 et §1.4). Les contenus envoyés peuvent servir à améliorer les
+  produits de NVIDIA (§3.3).
+- **Décision du responsable.** Exclusion complète, recherche dans le code
+  comprise. Gemini couvre déjà ces petites tâches.
+- **Conséquences.** Fournisseur et clé retirés des réglages d'OpenCode. Le bac à
+  sable n'a jamais accepté ces modèles dans le dépôt.

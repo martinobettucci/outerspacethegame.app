@@ -134,6 +134,8 @@ S'applique à l'agent principal, que ce soit Claude Code ou Codex.
     fois, dix minutes au plus. Lui donner un lot d'au moins cinq petites tâches :
     pour une seule, la faire soi-même coûte moins. Jamais un défaut à corriger, un relevé exhaustif
     ni un chiffre lu sur un écran.
+  - NVIDIA NIM est exclu, même pour chercher dans le code (exigence du
+    responsable, 25 décembre 2026, JOURNAL O6.59).
   - Relais : « Free usage limit reached » veut dire que DeepSeek est à sa
     limite. Ne pas insister, réessayer dix minutes plus tard. Entre-temps,
     passer à Gemini 3.5 Flash Lite, puis à Sonnet du forfait. Si le forfait se serre, passer par OpenCode :
