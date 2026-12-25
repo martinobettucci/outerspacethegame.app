@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O4-19 | docs/COMBAT.md §§4, 26 | docs/DESIGN_GUIDE.md §10.1 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 */
 /** @verifies docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
 /** @verifies docs/BACKLOG.md#O4-14 | docs/COMBAT.md §25 | docs/ANIMATION.md §12 | docs/DESIGN_SYSTEM_APP.md §14.74 | docs/MANUAL_PLAN.md §10.53 | docs/DAT.md §14.54 */
 import { describe, it, expect, vi } from 'vitest';
@@ -14,6 +15,7 @@ import {
 } from './battleField';
 import { plotManifest, fieldTown, surveyLabel } from './fieldTown';
 import { disposeTree } from '../scenes/three/atelier';
+import { coastline } from '../scenes/three/landscape';
 import { perimeterPosts, perimeterWatch } from '../scenes/three/perimeterWatch';
 import { colonyGrid, servicePier } from '../scenes/three/planetRelief';
 import { padSpur, deckScale } from '../scenes/three/orbitalPlatform';
@@ -165,6 +167,75 @@ describe('Garrison placement', () => {
       }
       expect(closest).toBeGreaterThanOrEqual(0.408);
     }
+  });
+  it('fills the two sides facing the camera before the sides behind the roofs', () => {
+    const units = Array.from({ length: 24 }, (_, n) => ({ ...gun, id: 'G' + String(n).padStart(2, '0') }));
+    for (const count of [4, 9, 12, 16]) {
+      const plan = colonyGrid(count);
+      const near = perimeterPosts(plan, units).map((p) => p.x > plan.cols / 2 || p.z > plan.rows / 2);
+      const first = near.indexOf(false);
+      // A stationary camera looks from the +x and +z corner.
+      expect(first === -1 ? units.length : first).toBeGreaterThanOrEqual(Math.min(6, count));
+      const posts = perimeterPosts(plan, units.slice(0, 2));
+      expect(posts.map((p) => [p.x > plan.cols / 2, p.z > plan.rows / 2])).toEqual([[false, true], [true, false]]);
+      if (count === 12) expect(first).toBe(16);
+    }
+  });
+  it('clears the plants that would hide a gun and grows them back when it leaves', () => {
+    for (const climate of ['temperate', 'cold', 'hot', 'poison'] as const) {
+      const plan = colonyGrid(12);
+      const land = coastline(plan, climate, 337);
+      const batches: T.InstancedMesh[] = [];
+      land.scenery.traverse((m) => {
+        if (m instanceof T.InstancedMesh && m.instanceMatrix.count === 480) batches.push(m);
+      });
+      expect(batches.length).toBeGreaterThan(0);
+      const read = () => batches.map((m) => m.instanceMatrix.array.slice());
+      const whole = read();
+      const posts = perimeterPosts(plan, Array.from({ length: 16 }, (_, n) => ({ ...gun, id: 'G' + n })));
+      const hiding = () =>
+        batches.flatMap((m) =>
+          Array.from({ length: m.count }, (_, i) => {
+            const at = new T.Vector3(), size = new T.Vector3(), matrix = new T.Matrix4();
+            m.getMatrixAt(i, matrix);
+            matrix.decompose(at, new T.Quaternion(), size);
+            // The camera looks down at 30 degrees from the +x and +z corner.
+            return size.y > 0 && posts.some((p) => {
+              const near = (at.x - p.x + at.z - p.z) / Math.SQRT2, side = (at.x - p.x - at.z + p.z) / Math.SQRT2;
+              return Math.abs(side) < 0.2 && near > -0.2 && near < 0.2 + 1.7 * size.y;
+            });
+          }).filter(Boolean),
+        ).length;
+      expect(hiding(), climate).toBeGreaterThan(0);
+      land.clear(posts);
+      expect(hiding(), climate).toBe(0);
+      land.clear([]);
+      expect(read()).toEqual(whole);
+      land.sway?.dispose();
+    }
+  });
+  it('holds the guns of a sealed world still without putting out the lamps of a powered one', () => {
+    const lamps = (sealed: boolean, powered: boolean) => {
+      const scene = new T.Scene();
+      const watch = perimeterWatch(scene, grid, vi.fn());
+      watch.reconcile([{ ...gun, powered }], [], sealed);
+      const guns: T.InstancedMesh[] = [];
+      const paints: number[][] = [];
+      scene.traverse((m) => {
+        if (m instanceof T.InstancedMesh) guns.push(m);
+        else if (m instanceof T.Mesh) paints.push([...(m.geometry.getAttribute('color')?.array ?? [])]);
+      });
+      const before = guns.map((m) => m.instanceMatrix.array.slice());
+      watch.tick(4, false);
+      const moved = guns.some((m, i) => m.instanceMatrix.array.some((n, j) => n !== before[i]![j]));
+      watch.dispose();
+      return { paints, moved };
+    };
+    const awake = lamps(false, true), sealed = lamps(true, true), dark = lamps(false, false);
+    expect(awake.moved).toBe(true);
+    expect(sealed.moved).toBe(false);
+    expect(dark.paints).not.toEqual(awake.paints);
+    expect(sealed.paints).toEqual(awake.paints);
   });
   it('batches matching variants, moves only powered assemblies and releases their buffers on removal', () => {
     const scene = new T.Scene(),

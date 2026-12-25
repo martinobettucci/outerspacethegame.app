@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-19 | docs/COMBAT.md §§4, 26 | docs/DESIGN_GUIDE.md §10.1 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 */
 /** @spec docs/BACKLOG.md#O1-47 | docs/DESIGN_SYSTEM_APP.md §§14.51, 14.81 | docs/DAT.md §14.61 | docs/MANUAL_PLAN.md §10.62 */
 /** @spec docs/BACKLOG.md#O4-14 | docs/COMBAT.md §25 | docs/ANIMATION.md §12 | docs/DESIGN_SYSTEM_APP.md §14.74 | docs/MANUAL_PLAN.md §10.53 | docs/DAT.md §14.54 */
 /** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
@@ -42,6 +43,8 @@ type BoardProps = {
 };
 import {term} from '../i18n/catalogue';
 import {siteCodes,placeBeacons} from './workBeacons';
+import {stationedUnits,type StationedUnit} from './garrisonPosts';
+import {UnitArt} from '../combat/Instruments';
 export function ColonyBoard(props: BoardProps) {
   const {copy,format}=useCombatText();
   const [posts,setPosts]=useState<ProjectedPost[]>([]);
@@ -57,6 +60,8 @@ export function ColonyBoard(props: BoardProps) {
   const latest = useRef(props);
   latest.current = props;
   const { planet, card, selected } = props;
+  const guards=stationedUnits(planet);
+  const guardName=(u:StationedUnit)=>[copy.tabs.garrison,u.code,format.selectedUnit(u.key,u.level),u.powered?copy.online:copy.offline].join(' · ');
   const [pose, setPose] = useState<PlanView>({ x: 0, z: 0, zoom: 1, yaw: 45, tilt: 30 });
   const [positions, setPositions] = useState<Projected[]>([]);
   const { manager } = useAudio();
@@ -193,12 +198,12 @@ export function ColonyBoard(props: BoardProps) {
       <div ref={mount} className="planet-canvas" data-testid="planet-canvas" />
       {!card&&!error&&props.defend&&posts.length>0&&<div role="group" aria-label={copy.tabs.garrison} className="planet-emplacements">
         {posts.map(({id,x,y},i)=>{
-          const u=planet.groundUnits?.find(unit=>unit.id===id);
+          const u=guards.find(unit=>unit.id===id);
           if(!u)return null;
-          const name=copy.tabs.garrison+' · G'+(i+1)+' · '+format.selectedUnit(u.key,u.level);
+          const name=guardName(u);
           return <button type="button" className="planet-post" key={id}
             title={name} aria-label={name} tabIndex={activeGuard===id?0:-1}
-            data-power={u.powered&&planet.hibernation?.mode!=='sealed'?'on':'off'}
+            data-power={u.powered?'on':'off'}
             style={{left:x,top:y}}
             onFocus={e=>{setStation(id);if(e.currentTarget.matches(':focus-visible'))surface.current?.focusGuard(id)}}
             onKeyDown={e=>{
@@ -208,7 +213,7 @@ export function ColonyBoard(props: BoardProps) {
               const other=(i+delta+posts.length)%posts.length;
               e.currentTarget.parentElement?.querySelectorAll('button')[other]?.focus({preventScroll:true});
             }}
-            onClick={()=>props.defend?.(id)}><span>G{i+1}</span></button>
+            onClick={()=>props.defend?.(id)}><span>{u.code}</span></button>
         })}
       </div>}
       <div className="planet-tile-keyboard-layer" role="group" aria-label={legends.planetSurfaceTiles}>
@@ -279,6 +284,24 @@ export function ColonyBoard(props: BoardProps) {
               />
             </div>
           )}
+          {!card &&
+            props.defend &&
+            guards.map((u) => (
+              <button
+                key={u.id}
+                type="button"
+                className="surface-guard"
+                data-power={u.powered ? 'on' : 'off'}
+                aria-label={guardName(u)}
+                onClick={() => props.defend?.(u.id)}
+              >
+                <UnitArt kind={u.key} level={u.level} size={53} />
+                <span>
+                  {u.code} · {format.selectedUnit(u.key, u.level)}
+                  <small>{u.powered ? copy.online : copy.offline}</small>
+                </span>
+              </button>
+            ))}
           {planet.buildings
             .filter((b) => b.tileIndex === null)
             .map((b) => (

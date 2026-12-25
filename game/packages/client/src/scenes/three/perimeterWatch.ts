@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-19 | docs/COMBAT.md §§4, 26 | docs/DESIGN_GUIDE.md §10.1 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 */
 /** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
 /** @spec docs/BACKLOG.md#O4-14 | docs/COMBAT.md §25 | docs/ANIMATION.md §12 | docs/DESIGN_SYSTEM_APP.md §14.74 | docs/MANUAL_PLAN.md §10.53 | docs/DAT.md §14.54 */
 import * as T from 'three';
@@ -17,7 +18,9 @@ const step = 0.43;
 
 /** The perimeter is independent of the building grid. The same unit list
  * always yields the same posts, regardless of the order of the response.
- * A pier reserves its entire mooring. Fill successive belts on crowded sites. */
+ * A pier reserves its entire mooring. Fill successive belts on crowded sites.
+ * Each belt starts with the two sides facing the camera at rest. A tall
+ * roof hides a unit on the far sides until the player turns the view. */
 export function perimeterPosts(
   grid: Pick<Field, 'cols' | 'rows'>,
   units: readonly Unit[],
@@ -36,12 +39,12 @@ export function perimeterPosts(
         return;
       posts.push({ x, z, y: 0.134, id: pending[posts.length]!, yaw });
     }
-    for (let j = 0; j <= 2 * Math.max(cols, rows); j++) {
-      const n = Math.ceil(j / 2) * (j % 2 ? 1 : -1);
-      if (Math.abs(n) <= cols) post(n * step, d + shift, -Math.PI / 2);
-      if (Math.abs(n) <= rows) post(w + shift, -n * step, 0);
-      if (Math.abs(n) <= cols) post(-n * step, -d - shift, Math.PI / 2);
-      if (Math.abs(n) <= rows) post(-w - shift, n * step, Math.PI);
+    for (const side of [1, -1]) {
+      for (let j = 0; j <= 2 * Math.max(cols, rows); j++) {
+        const n = Math.ceil(j / 2) * (j % 2 ? 1 : -1);
+        if (Math.abs(n) <= cols) post(side * n * step, side * (d + shift), (-side * Math.PI) / 2);
+        if (Math.abs(n) <= rows) post(side * (w + shift), -side * n * step, side > 0 ? 0 : Math.PI);
+      }
     }
   }
   return posts;
@@ -76,6 +79,7 @@ export function perimeterWatch(scene: T.Scene | T.Group, grid: Field, finish: (r
     const variants = new Map<string, (Emplacement & { online: boolean })[]>();
     for (const post of posts) {
       const u = byId.get(post.id)!;
+      // A seal stops the machinery. It does not cut the power of a defense.
       const online = u.powered && !sealed;
       const { x, y, z } = post;
       pads.drum(p.joint, [x, y - 0.61, z], 0.169, 1.15, 0.137, 10);
@@ -83,7 +87,7 @@ export function perimeterWatch(scene: T.Scene | T.Group, grid: Field, finish: (r
       pads.drum(p.slate, [x, y - 0.017, z], 0.192, 0.03, 0.19, 12);
       pads.hoop(p.ochre, [x, y - 0.001, z], 0.154, 0.006);
       for (const side of [-1, 1]) {
-        pads.lamp(online ? p.lime : p.amber, [x + side * 0.158, y + 0.003, z], [0.026, 0.018, 0.046]);
+        pads.lamp(u.powered ? p.lime : p.amber, [x + side * 0.158, y + 0.003, z], [0.026, 0.018, 0.046]);
       }
       if (actors.has(post.id)) continue;
       const variant = u.key + '-' + u.level;

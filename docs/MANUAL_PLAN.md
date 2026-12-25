@@ -617,6 +617,8 @@ Explain the change from an orbital target sight to a view of the local theater. 
 
 Explain the exact colony, the telescope reconstruction and the obscured site in both languages, including the distinction between defensive emplacements and ordinary buildings. Explain the shortcut from a perimeter marker to its garrison station.
 
+Say that a marker names the unit, its level and its power, that amber means offline, that a defense uses no plot, that turning the view shows a unit behind a roof, and that the surface radar lists the same markers when surface video is offline.
+
 ## 10.55 — Optical controls
 
 Show how to enlarge an active watch, rotate and return. Explain still mode and that server deadlines keep running. Preserve bilingual terms and the distinction between an instant replay and a full historical report.

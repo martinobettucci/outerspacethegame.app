@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-19 | docs/COMBAT.md §§4, 26 | docs/DESIGN_GUIDE.md §10.1 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 */
 /** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
 /** @spec docs/BACKLOG.md#O4-14 | docs/COMBAT.md §25 | docs/ANIMATION.md §12 | docs/DESIGN_SYSTEM_APP.md §14.74 | docs/MANUAL_PLAN.md §10.53 | docs/DAT.md §14.54 */
 /** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
@@ -163,6 +164,7 @@ export function createSurface(mount: HTMLElement, planet: PlanetDetail, events: 
       standby = undefined;
     }
     terrain = coastline(grid, climate, seed, scans);
+    terrain.clear(garrison.posts());
     scene.add(terrain.scenery);
     const depth = reliefField(grid, seed, scans?.ground.sample).height;
     water?.chart(Math.max(grid.cols, grid.rows) + 6.65, depth);
@@ -178,6 +180,7 @@ export function createSurface(mount: HTMLElement, planet: PlanetDetail, events: 
   const slow = setTimeout(() => {
     if (stopped || terrain || platform) return;
     standby = coastline(grid, climate, seed);
+    standby.clear(garrison.posts());
     scene.add(standby.scenery);
     paint();
   }, 1200);
@@ -231,7 +234,10 @@ export function createSurface(mount: HTMLElement, planet: PlanetDetail, events: 
       rig.bounds = bounds;
       layout();
     }
-    if(garrison.reconcile(reading.groundUnits??[],piers,held))layout();
+    if(garrison.reconcile(reading.groundUnits??[],piers,held)){
+      (terrain??standby)?.clear(garrison.posts());
+      layout();
+    }
     response.reconcile(emergencyStaff&&buildings.some(b=>b.key==='military_district'&&b.status==='active'),garrison.posts(),piers);
     alarm=!!reading.repairBlocked||buildings.some(b=>b.condition?.incidentAt!=null&&!b.condition.abandoned&&!!b.condition.repairOre);
     changing = false;

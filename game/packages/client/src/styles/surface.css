@@ -552,6 +552,10 @@
 .planet-post:is(:hover,:focus-visible) span {background:#9dfaea;color:#07141b;text-shadow:none}
 .planet-post:focus-visible {outline:2px solid #ffc965;outline-offset:1px}
 
+/** @spec docs/BACKLOG.md#O4-19 | docs/COMBAT.md §4 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 */
+.surface-guard small{display:block;margin-top:3px;font-size:12px;color:#a5fff0}
+.surface-guard[data-power="off"] small{color:#ffd294}
+
 /* Numbered roof lights follow the building's projected mast, without changing picking. */
 .planet-scene .work-beacon{
   --lamp:#ffd391;box-sizing:border-box;position:absolute;z-index:5;pointer-events:none;

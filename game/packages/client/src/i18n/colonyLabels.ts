@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.81 | docs/MANUAL_PLAN.md §5 */
+/** @spec docs/BACKLOG.md#O4-19 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 const en = {
@@ -240,7 +241,7 @@ const en = {
     'Supplies and residents transfer on completion. The ship starts in orbit and cannot land.',
   planetSurfaceTiles: 'Planet surface tiles',
   surfaceRadar: 'Surface radar',
-  surfaceVideoOfflineParcelCommands: 'Surface video offline. Parcel commands remain available.',
+  surfaceVideoOfflineParcelCommands: 'Surface video offline. Parcel and garrison commands remain available.',
   parcelInspection: 'Parcel inspection',
   pier: 'Pier ·',
   tile: 'Tile',
@@ -525,7 +526,7 @@ const fr: typeof en = {
     'Le transfert des vivres et des habitants a lieu à la livraison. Le vaisseau démarre en orbite et ne peut pas se poser.',
   planetSurfaceTiles: 'Cases de la planète',
   surfaceRadar: 'Radar de surface',
-  surfaceVideoOfflineParcelCommands: 'Image indisponible. Les commandes des parcelles restent actives.',
+  surfaceVideoOfflineParcelCommands: 'Image indisponible. Les commandes des parcelles et de la garnison restent actives.',
   parcelInspection: 'Inspection de la parcelle',
   pier: 'Quai ·',
   tile: 'Case',

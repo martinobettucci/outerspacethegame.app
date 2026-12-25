@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-19 | docs/COMBAT.md §§4, 26 | docs/DESIGN_GUIDE.md §10.1 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 */
 /** @spec docs/BACKLOG.md#O1-43 | docs/OVERHAUL.md §O1.43 | docs/ASSET_PIPELINE.md §10.10 | docs/ANIMATION.md §9 | docs/DAT.md §14.44 | docs/MANUAL_PLAN.md §10.44 */
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O4 | docs/ANIMATION.md §1–§4 | docs/ASSET_PIPELINE.md §10.6 | docs/DESIGN_SYSTEM_APP.md §14.14 | docs/OVERHAUL.md §O6.9 | docs/MANUAL_PLAN.md §10 */
 import { wildlife } from './wildlife';
@@ -260,6 +261,7 @@ function plants(climate: Climate, field: Elevation, grid: Field, seed: number, a
     : foliage;
   let j = 0,
     k = 0;
+  const roots: { x: number; z: number; height: number; matrix: T.Matrix4 }[] = [];
   for (let i = 0; i < 4500 && k < 480; i++) {
     const x = (next() * 2 - 1) * (halfW + 2.6),
       z = (next() * 2 - 1) * (halfD + 2.6);
@@ -296,6 +298,7 @@ function plants(climate: Climate, field: Elevation, grid: Field, seed: number, a
       rotation.setFromEuler(angles.set(next() * 0.12, next() * TAU, (next() - 0.5) * (wet ? 0.26 : 0.79)));
       trees.setMatrixAt(k, matrix.compose(center, rotation, stretch));
       stems?.setMatrixAt(k, matrix);
+      roots.push({ x: x1, z: z1, height: stretch.y, matrix: matrix.clone() });
       trees.setColorAt(
         k++,
         new T.Color(colors[Math.floor(next() * colors.length)]!).multiplyScalar(cold?1.7:exposed?toxic?3.7:5.8:1.21),
@@ -316,18 +319,36 @@ function plants(climate: Climate, field: Elevation, grid: Field, seed: number, a
     wet || cold || toxic
       ? animateCanopy(trees, stems ?? undefined, seed, wet ? 1.32 : cold ? 1.15 : 0.66)
       : undefined;
-  return { biome, sway };
+  /** Fell the plants on a gun pad and those that hide it from the camera at
+   * rest, which looks down at 26 to 30 degrees from the +x and +z corner.
+   * Keep the instance count and order, so they grow back in place. */
+  function clear(posts: readonly { x: number; z: number }[]) {
+    const felled = new T.Matrix4().makeScale(0, 0, 0);
+    roots.forEach(({ x, z, height, matrix }, i) => {
+      const hides = posts.some((p) => {
+        const dx = x - p.x,
+          dz = z - p.z;
+        const ahead = (dx + dz) / Math.SQRT2,
+          aside = Math.abs(dx - dz) / Math.SQRT2;
+        const wide = 0.24 + 0.35 * height;
+        return Math.hypot(dx, dz) < wide || (ahead > 0 && ahead < 0.24 + 2 * height && aside < wide);
+      });
+      for (const mesh of [trees, stems]) mesh?.setMatrixAt(i, hides ? felled : matrix);
+    });
+    for (const mesh of [trees, stems]) if (mesh) mesh.instanceMatrix.needsUpdate = true;
+  }
+  return { biome, sway, clear };
 }
 
 export function coastline(grid: Field, climate: Climate, seed: number, atlas?: Topography) {
   const field = reliefField(grid, seed, atlas?.ground.sample);
   const scenery = new T.Group();
-  const { biome, sway } = plants(climate, field, grid, seed, atlas);
+  const { biome, sway, clear } = plants(climate, field, grid, seed, atlas);
   scenery.add(landscape(grid, climate, seed, field, atlas), biome);
   const herd =
     climate === 'temperate' || climate === 'cold'
       ? wildlife(seed, field, grid.cols, grid.rows, climate === 'cold')
       : undefined;
   if (herd) scenery.add(herd.root);
-  return { scenery, sway, herd };
+  return { scenery, sway, herd, clear };
 }

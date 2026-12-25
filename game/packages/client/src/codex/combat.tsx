@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
+/** @spec docs/BACKLOG.md#O4-19 | docs/COMBAT.md §§4, 26 | docs/DESIGN_GUIDE.md §10.1 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 */
 /** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/DESIGN_SYSTEM_APP.md §5.1/14.43 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O4-17 | docs/COMBAT.md §28 | docs/ANIMATION.md §14 | docs/DESIGN_SYSTEM_APP.md §14.77 | docs/MANUAL_PLAN.md §10.57 | docs/DAT.md §14.58 */
 /** @spec docs/BACKLOG.md#O4-16 | docs/COMBAT.md §27 | docs/DESIGN_SYSTEM_APP.md §14.76 | docs/MANUAL_PLAN.md §10.55 | docs/DAT.md §14.56 */
@@ -309,8 +310,8 @@ export function SurfaceApproach() {
       <h4>{fr?'Lire le champ de bataille':'Read the battlefield'}</h4>
       <p>
        {fr
-         ? 'Dans la colonie, sélectionnez un repère de garnison en bordure des parcelles. Au clavier, utilisez Tab, passez d’un poste à l’autre avec les flèches et validez avec Entrée. La fiche de la défense s’ouvre. Pendant le combat, le relief, les parcelles et les postes du plan local correspondent au constructeur. Le décompte des bâtiments exclut les armes.'
-         : 'Select a perimeter garrison marker in your colony to inspect that defense. With the keyboard, use Tab, move between posts with the arrows and press Enter. In combat, the local plan shows the same terrain, plots and posts as the builder. The building count excludes weapons.'}
+         ? 'Dans la colonie, sélectionnez un repère de garnison en bordure des parcelles. Au clavier, utilisez Tab, passez d’un poste à l’autre avec les flèches et validez avec Entrée. La fiche de la défense s’ouvre. Le nom du repère indique l’unité, son niveau et si elle est alimentée. Un repère ambré signale une unité hors ligne. Une défense n’occupe aucune parcelle. Si un toit la cache, tournez la vue. Sans vidéo de surface, le radar de surface liste les mêmes repères avant les parcelles et ouvre la même fiche. Pendant le combat, le relief, les parcelles et les postes du plan local correspondent au constructeur. Le décompte des bâtiments exclut les armes.'
+         : 'Select a perimeter garrison marker in your colony to inspect that defense. With the keyboard, use Tab, move between posts with the arrows and press Enter. The marker’s name gives the unit, its level and whether it is powered. An amber marker means the unit is offline. A defense uses no building plot. If a roof hides it, turn the view. With surface video offline, Surface radar lists the same markers ahead of the plots and opens the same station. In combat, the local plan shows the same terrain, plots and posts as the builder. The building count excludes weapons.'}
       </p>
       <p>
        {fr

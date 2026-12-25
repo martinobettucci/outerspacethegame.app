@@ -1638,6 +1638,8 @@ Keep the site visible beneath the action in both the raid and defensive fire vie
 
 The terrain readout must tell a captain whether the buildings are shown on their actual plots, reconstructed from permitted survey data, or masked. Indicate the authorized building count where known. Preserve selection, replay, camera navigation and the small desktop. On the builder surface, make the garrison reachable with the mouse and keyboard at its perimeter positions. Use the same localized terminology in the manual, garrison, monitor and text fallback.
 
+At the resting camera angle, each belt of posts fills the two sides facing the camera before the other two. Plants leave the pad and the view of the gun clear. A marker never relies on its colour alone: its name and tooltip give the unit, its level and Powered or Offline. Without surface video, the surface radar lists the units first, with the model, number and written power state, then the piers and plots. On a sealed world the guns stop moving, but markers and pad lamps keep the real power state. While a building waits for a place, both views leave only the plots.
+
 ## 14.76 — Battle optics
 
 Make expansion and collapse keyboard and mouse actions in the physical console. Retain the same canvas. Display the site's name and the next shot in the enlarged view. Prevent focus leaking to hidden controls and restore it on exit. Escape returns to the command panel. Separate live or replay transport, observation quality, contact designators and camera keys. In a masked scene show low interference over the site. Keep the fallback useful without a 3D context. Prefer the existing battle and inspector conventions.

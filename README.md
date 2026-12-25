@@ -413,6 +413,7 @@ asset leaves the development universe.
   fresh numbered `atg_dev_proof_science_` database, then run
   `proof/unitPrice.play.ts` at `TIME_SCALE=1`. The run spends steel, so use
   a new database each time. `ATG_SMALL_VIEW=1` uses 1280 × 800.
+* For ground units on the colony, prepare `damage battery` on a new `atg_dev_proof_damage_*` database and run `proof/groundView.play.ts`, both at `TIME_SCALE=3600`, within a few minutes. `ATG_SMALL_VIEW=1` plays in French at 1152 × 720. `ATG_VIEW_OFF=1` plays without 3D. Use one database for each run. `tests/ground-view.spec.ts` needs its own `atg_dev_e2e_*` database, otherwise it is skipped.
 * Use `proof/access.play.ts` on a new local development universe
   at `TIME_SCALE=1` or `TIME_SCALE=3600`. Use `ATG_SMALL_VIEW=1`
   to follow the device's reduced motion setting. Use

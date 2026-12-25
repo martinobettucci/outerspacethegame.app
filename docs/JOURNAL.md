@@ -9307,3 +9307,15 @@ Décision : la Bourse devient un poste de la passerelle, sous le Marché, avec l
 - Tranché : l’évasion automatique garde sa condition de poursuite. Elle est active par défaut et retirerait sinon des escortes à longue portée dès la première volée.
 - Corrigé : le manque de matériaux s’affichait arrondi au plus proche. Il manquait 0,04 T et l’écran disait 0 T. Il est arrondi au dixième supérieur.
 - Le paiement avec remise n’a pas de preuve jouée. Un centre de recherche demande un Souverain scientifique et la carte un gouvernement militariste. Il faut un gouverneur soldat au moins rare, soit environ 2 % des recrutements. Le parcours technique le nomme par une aide de test et paie la carte.
+
+### 2026-12-25 · O4.19 · Les défenses au sol dans la colonie
+
+- Le constat de l’audit était déjà corrigé pour l’essentiel : O4.14 et O4.15 (3a8dee4) dessinent les unités installées dans la vue de la colonie, avec un repère accessible au clavier. Les manques suivants restaient.
+- Le radar de surface, affiché sans WebGL, ne montrait aucune unité. Il les liste maintenant avant les parcelles, avec le même numéro.
+- Sur une colonie pleine, avec dix unités à l’angle de repos, un entrepôt cachait entièrement une tourelle et presque tout un char. Tranché : remplir d’abord les deux côtés tournés vers la caméra. Écarté : agrandir les modèles, qui auraient couvert les parcelles, et rendre les toits transparents, qui aurait changé tout le décor. Le champ de bataille partage cet ordre. Les unités déjà installées peuvent donc changer de place à l’image. Aucune règle ne dépend de cette place.
+- L’état d’alimentation d’un repère n’existait que par sa couleur. Il figure maintenant dans son nom.
+- Tranché : pendant le choix d’une parcelle, le radar masque les unités, comme la vue en trois dimensions.
+- Tranché : un monde sous scellés montrait ses unités sans repère. Il donne le même accès. Le repère et les feux du socle suivent l’alimentation envoyée par le serveur, comme la fiche de la défense. Écarté : les dire toutes hors ligne, car une défense alimentée riposte encore pendant un raid sur un monde sous scellés. Un essai sur base réelle le prouve.
+- Un arbre pouvait pousser sur le socle d’une tourelle et la cacher. Tranché : retirer les plantes du socle et celles qui masquent l’arme depuis la caméra au repos, et les remettre au départ de l’unité. Sur le champ de bataille, seul le plan local du propriétaire sert à ce dégagement.
+- Preuves : quatre parcours joués, français et anglais, avec et sans WebGL. Le joueur fabrique et déploie une seconde tourelle, la retrouve dans la colonie de douze bâtiments et ouvre sa fiche au clavier. Deux parcours techniques couvrent, aux deux tailles, les six modèles, une colonie de vingt parcelles avec vingt unités et un monde sous scellés.
+- `groundOpener.play.ts` à ×3 réussit de façon irrégulière sur une machine chargée, avec ou sans ce changement : le retour au direct peut précéder la lecture du focus. À ×3600 le visiteur tombe en panne de vivres avant le tir. À ×60 et ×720 le combat finit avant la lecture de l’écran.
