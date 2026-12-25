@@ -9167,3 +9167,10 @@ Décision : la Bourse devient un poste de la passerelle, sous le Marché, avec l
 - Défaut trouvé en relecture. L’annonce d’un système en marche partait du dernier règlement enregistré : après douze heures, elle comptait 80 u là où il en restait 32. Elle déduit maintenant le travail déjà fait. Trois tests échouaient avant la correction.
 - Point tranché. L’annonce suppose le chargement présent et ignore la consommation au repos et les autres systèmes actifs. Les compter demanderait de simuler tout le vaisseau pour un gain faible.
 - Le parcours français a révélé des noms anglais dans les stocks à terre. Corrigé.
+
+### 2026-12-25 · O1.57 à O1.59 · Voir où sont les unités et entrer dans les bâtiments
+
+- Constat du responsable : rien ne distingue à l’écran un vaisseau en vol, à l’ancre, en orbite ou au sol. Il propose de retirer de la galaxie ce qui est posé, à quai ou en entrepôt, de le montrer dans la vue planétaire, et d’ouvrir chaque bâtiment sur une coupe de son intérieur, comme la base de XCOM 2.
+- Retenu. Le serveur distingue déjà ces états ; seule la présentation manque. Les trois unités se suivent, car la vue des quais sert de base aux intérieurs.
+- Points tranchés. Un repère compte sur chaque monde les vaisseaux qui ont quitté la carte, sinon la flotte devient introuvable d’un coup d’œil. Le panneau actuel d’un bâtiment reste ouvert à côté de l’intérieur, pour ne pas ralentir les gestes répétés. Le spatioport et l’entrepôt passent d’abord, puis tous les autres types.
+- Place dans la pile : après les livraisons déjà prêtes, avant la campagne complète, qui doit les couvrir.

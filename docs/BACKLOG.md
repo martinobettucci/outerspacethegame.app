@@ -35,7 +35,8 @@ Owner rule, 2026-12-25: new feedback goes to the bottom of this list with what w
 6. O2.29 and O2.30, engine fuel: delivered and reviewed, to integrate.
 7. O4.18, O4.19, O2.37 and O3.5, O1.53, O3.6: missions still running, to read and integrate as they return.
 8. O1.52, O1.51 and O4.20.
-9. Full campaign on the synchronised tree, then statuses and report.
+9. O1.57, see where every unit is, then O1.58, inside the spaceport and the warehouse, then O1.59, inside every other building: owner proposal, specified, not started.
+10. Full campaign on the synchronised tree, then statuses and report.
 
 ## O — Across The Galaxies overhaul (owner directive 2026-12-23)
 
@@ -430,6 +431,9 @@ and W/R rows remain the inventory for individual mechanics.
 
 <a id="O1-56"></a>
 - [ ] O1.56 · A course always has a way out. FLIGHT §27, DESIGN_SYSTEM_APP §14.5. Owner feedback from a phone, 2026-12-25, reproduced with the demo captain: the personal craft may only visit owned and allied worlds, so with a single colony it has no destination, yet Send ship opens the aiming mode and lists every known body. Review course then offers only Adjust course, which returns to aiming, and a locked Launch; the reason sits below the visible part of the sheet. To do: lock Send ship with its reason when no world is reachable, list only permitted worlds for that craft, keep the reason in view above the buttons, add Cancel course to the sheet, keep the chart's cancel button clear of the television. Unit test, browser test and played proof from the phone view, Codex in both languages.
+- [ ] O1.57 · See where every unit is. GAME_BOOK §17. Owner proposal, 2026-12-25: nothing on screen tells flight, anchor, orbit and ground apart. Flying, anchored and orbiting craft stay on the galaxy chart, each with its own look: wake and heading, still hull with an anchor light, slow turn around the world. Docked, landed and stored craft leave the chart. The Sovereign on the ground appears in the planet view beside the buildings and ground units, docked hulls sit on the visible berths of the spaceport model, one per real berth, and stored hulls are in their warehouse. A small mark on the world counts what is there. Selecting a world on the chart opens a short panel listing its craft by ground, dock and warehouse, and picking one selects it. Client only where possible: the server already sends these states. Another player's craft stay visible only under the current intel rules.
+- [ ] O1.58 · Walk into the spaceport and the warehouse. Follows O1.57. Owner proposal, 2026-12-25, with the cutaway base of XCOM 2 as reference. Opening the building shows a 2.75D cutaway of its inside, built from its real state: berths and hulls, bays, stock, loose items, crew at work. Selecting an object opens its existing controls. The current panel stays available, for speed, keyboard and small screens. One interior loaded at a time, usable on a phone. A private warehouse of another player stays closed.
+- [ ] O1.59 · Walk into every other building. Follows O1.58, same scene kit and same rules. All building types are covered, one distinct interior each, with its workers, recipe, stock, level and condition. List the types and their status here when the work starts. New textures belong to Codex and wait for its allowance.
 
 <a id="O6-42"></a>
 - [x] O6.42 · Recheck the last departure and a permanent governor with the current population. O6.14, O6.39, OVERHAUL §O6.42, DESIGN_SYSTEM_APP §14.84, MANUAL_PLAN §10.65.
