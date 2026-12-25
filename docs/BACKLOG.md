@@ -35,19 +35,19 @@ Owner rule, 2026-12-25: new feedback goes to the bottom of this list with what w
 3. O2.38, then O2.39: supplies by people aboard, then mixed populations on each world. Owner decision, specified, not started.
 4. O2.42, a dated deep scan, an owner decision that the game applies only in part: found by O6.47, not started.
 5. O2.40 and O1.68, characters whose statistics and face are their own: found by O6.47, not started.
-6. O2.45, the gyro stabilizers: found by O6.47, in progress. O2.50, the probe cradle and the transponder: described, not started.
-7. O4.22, one battlefield per range: found by O6.47, not started.
-8. O6.49, a second planet inside its window: found by O6.47, not started.
-9. O1.69, the people of a new colony in the news, after O2.39: found by O6.47, not started.
-10. O2.46, a Crusader also makes probes, printed plans and ground vehicles, and O5.21, an artificial world placed anywhere: found by O6.47, not started.
-11. O2.41, accessories discovered world by world, and O1.70, a Crusader shown as a mobile planet: owner decisions of 2026-12-25, specified, not started.
-12. O5.20, the regulator of purchased worlds, before any real sale, and O5.24, repeatable export with the share of the maker, owner decision: found by O6.47, not started.
-13. O3.8, O3.9, O3.10, then O2.47, fuel accepted everywhere, its limits, the services of a port sold by its owner, and the worlds met on the way: owner decision, specified, not started.
-14. O6.54, the production clock at six real hours per game day and the first recruitment after 45 game days, and O5.22, a medium world without a governor at 75 %, O5.23, service buildings that follow their staff, and O2.49, a secret threshold for each star: owner decisions, not started.
-15. O2.48 after O2.39, then O4.21, O4.23 and O4.24: trades of the population, landing under fire, taking a world by the ground, surrender. Owner decisions, proposals to study first.
-16. O1.73, the world keys follow a conquest from every station: found while proving O4.20, not started.
-17. O1.74, French figures with a point: found while proving O1.52, not started.
-18. O1.75, painted maps for the debris, with Codex after its renewal: found while integrating O1.67, not started.
+6. O4.22, one battlefield per range: found by O6.47, not started.
+7. O6.49, a second planet inside its window: found by O6.47, not started.
+8. O1.69, the people of a new colony in the news, after O2.39: found by O6.47, not started.
+9. O2.46, a Crusader also makes probes, printed plans and ground vehicles, and O5.21, an artificial world placed anywhere: found by O6.47, not started.
+10. O2.41, accessories discovered world by world, and O1.70, a Crusader shown as a mobile planet: owner decisions of 2026-12-25, specified, not started.
+11. O5.20, the regulator of purchased worlds, before any real sale, and O5.24, repeatable export with the share of the maker, owner decision: found by O6.47, not started.
+12. O3.8, O3.9, O3.10, then O2.47, fuel accepted everywhere, its limits, the services of a port sold by its owner, and the worlds met on the way: owner decision, specified, not started.
+13. O6.54, the production clock at six real hours per game day and the first recruitment after 45 game days, and O5.22, a medium world without a governor at 75 %, O5.23, service buildings that follow their staff, and O2.49, a secret threshold for each star: owner decisions, not started.
+14. O2.48 after O2.39, then O4.21, O4.23 and O4.24: trades of the population, landing under fire, taking a world by the ground, surrender. Owner decisions, proposals to study first.
+15. O1.73, the world keys follow a conquest from every station: found while proving O4.20, not started.
+16. O1.74, French figures with a point: found while proving O1.52, not started.
+17. O1.75, painted maps for the debris, with Codex after its renewal: found while integrating O1.67, not started.
+18. O2.50, the probe cradle and the transponder, after O2.46: described, not started.
 19. Full campaign on the synchronised tree, then statuses and report.
 
 ## O — Across The Galaxies overhaul (owner directive 2026-12-23)

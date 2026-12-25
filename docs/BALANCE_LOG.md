@@ -1800,3 +1800,23 @@ the loading window, with a crewed ship that has visited both ends.
 
 Not measured: how often players would arrange such trades, occupation time
 against trade time, and worlds with mixed stocks.
+
+## Round 36. What the gyro stabilizers save [TUNE]
+
+O2.45. `landingWearStudy` in `game/packages/shared/src/balance/accessoryRound.ts`.
+A landing costs 1 % of the hull. The study counts every ton of the accessory and
+of its fitting, and the light steel of the repairs it avoids, 0.1 T per point.
+
+| Hull | Wear per landing, bare / standard / enhanced (HP) | Landings that pay for the standard / enhanced model |
+| --- | ---: | ---: |
+| Combat S / M / L | 0.6 / 0.3 / 0.15, 1.8 / 0.9 / 0.45, 7 / 3.5 / 1.75 | 833 / 1000, 278 / 333, 71 / 86 |
+| Cargo S / M / L | 0.8 / 0.4 / 0.2, 1.6 / 0.8 / 0.4, 4 / 2 / 1 | 625 / 750, 313 / 375, 125 / 150 |
+| Civil S / M / L | 0.7 / 0.35 / 0.175, 1.5 / 0.75 / 0.375, 3.8 / 1.9 / 0.95 | 714 / 857, 333 / 400, 132 / 158 |
+
+A bare ship loses half its hull in 50 landings, 100 with the standard model and
+200 with the enhanced one. The steel saved never pays for it on a small hull in
+ordinary play. The reason to fit it is a route that lands often, far from any
+workshop. The price is close to the lowest of the catalogue, so it stays.
+
+Not measured: the value of the general slot it occupies, nor the time a ship
+spends in a workshop.

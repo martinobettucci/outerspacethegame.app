@@ -38,7 +38,7 @@ export const diplomacyEn = {
   peace: 'Offer peace in War and peace. The other Sovereign must accept. Further attacks can interrupt negotiations. Peace can restore earlier permissions, except where a local blacklist remains.',
   council: 'Governance',
   mask: 'Only branches allowed by every governor can be unlocked and built. Your personal ship contributes your politics while docked at your own world. It cannot replace a permanent seat for sanctuary. Several voices of the same kind improve specific benefits.',
-  branches: 'Construction discounts affect time. Continuous output still depends on workforce and storage. Civic government waives landing wear and reduces settler risk at each end of a flight. Scientific bonuses improve a telescope’s view only once.',
+  branches: 'Construction discounts affect time. Continuous output still depends on workforce and storage. Civic government waives landing wear and reduces settler risk at each end of a flight. Gyro stabilizers aboard also reduce landing wear. Scientific bonuses improve a telescope’s view only once.',
   science: 'Unlock prices multiply the remaining costs after the strongest centre, best installed scientist and extra Scientific voices. Discounts stop at the cap. Charges round up to the stock ledger’s precision. Construction is paid separately.',
   byVoices: 'Read each row in order of increasing voices',
   exact: {

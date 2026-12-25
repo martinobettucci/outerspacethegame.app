@@ -12,7 +12,7 @@ import { requireWorldService } from '../custody/worldAccess.js'
 import { requireLiveCrew } from './lifeSupport.js';
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §4–§5 | docs/DESIGN_GUIDE.md §6/§8.6 | docs/MANUAL_PLAN.md §5. */
 import {
-  canAcceptLanding, COMBAT, DOCK_DWELL_HOURS_DEFAULT, dwellMult,
+  canAcceptLanding, COMBAT, DOCK_DWELL_HOURS_DEFAULT, dwellMult, landingWearMult,
   INTEL_TIER_DEVELOPMENT, MIN_CREW, occupiesDock, permitsVisit,
   type DockedHull, type HullSize, type LandingMode, type PortBrief, type SpaceportDockConfig,
 } from '@atg/shared';
@@ -241,7 +241,8 @@ export async function completeLanding(
   const { ports, perks, visitor } = await checkBerth(client, bodyId, ship, false);
   const { hp, maxHp } = evalShipHull(ship, nowMs);
   const after = maxHp > 0 && ship.hull_category !== 'personal'
-    ? Math.max(Math.min(1, hp), hp - maxHp * perks.landingWear) : null;
+    ? Math.max(Math.min(1, hp), hp - maxHp * perks.landingWear
+      * landingWearMult(Array.isArray(ship.accessories) ? ship.accessories : [])) : null;
   const { rows } = await client.query(
     `UPDATE ships SET status='docked',docked_body_id=$2,hover_body_id=NULL,docked_at=$3,
       hull_hp=COALESCE($4,hull_hp),hull_as_of=$3,hull_wear_hp_per_day=0,hull_kinetic_hp_per_day=0

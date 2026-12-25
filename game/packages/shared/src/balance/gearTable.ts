@@ -37,6 +37,7 @@ const PASSIVE: Record<string, (fit: Fit) => string> = {
   ore_hopper: (fit) => 'debris collected ' + percent(passive.junkScoopMult(fit)),
   solar_sails: (fit) => `free hovering within ${passive.solarSailFreeHoverPc(fit)} pc of a star`,
   escape_thrusters: (fit) => `automatic retreat with ${figure(passive.fleeAlarmFraction(fit, SURVIVAL_ALARM_FRACTION) * 100)} % of the provisions left instead of ${figure(SURVIVAL_ALARM_FRACTION * 100)} %`,
+  gyro_stabilizers: (fit) => 'landing wear ' + percent(passive.landingWearMult(fit)),
   junk_collector: () => `collects ${JUNK_SCOOP_T} T of debris every ${JUNK_SCOOP_COOLDOWN_HOURS} h`,
 };
 

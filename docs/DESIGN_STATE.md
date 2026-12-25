@@ -138,7 +138,8 @@ Established on 2026-12-25 by reading the documents, the journal and the code
 | Discovery of accessories | Each world draws those it can learn, a study unlocks one | 2026-12-25 | [GEAR_CATALOG §4](GEAR_CATALOG.md#4-upgrades-rappel--pas-des-accessoires-mêmes-familles-de-slots) | specified | O2.41 |
 | Metamorphic hull | Free on every new hull, gives the climate shield | 2026-07-22 | [GEAR_CATALOG](GEAR_CATALOG.md) | served | – |
 | Deep scan | A picture that ages | 2026-07-22 | [GEAR_CATALOG §3](GEAR_CATALOG.md#3-accessoires-actifs-batch-immobiles-zéro-carburant-efficaces) | partly served, the picture stays live | O2.42 |
-| Accessories set aside | Four, one of which has no obstacle left | 2026-07-22 | [GEAR_CATALOG §5](GEAR_CATALOG.md#5-parqués-motifs-au-journal-2026-07-22) | idea | O2.45 |
+| Gyro stabilizers | Landing wear −50 %, enhanced −75 % | 2026-12-25 | [GEAR_CATALOG §1](GEAR_CATALOG.md#1-accessoires-passifs) | served | O2.45 |
+| Accessories set aside | Probe cradle and beacon transponder described, fermentation vats left out | 2026-12-25 | [GEAR_CATALOG §5](GEAR_CATALOG.md#5-accessoires-décrits-pas-encore-servis) | specified | O2.50 |
 | Final gear table | Promised to the owner | 2026-07-22 | [GEAR_CATALOG](GEAR_CATALOG.md) | specified | O2.44 |
 
 ## Crusader

@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import {
   containerBonus, claimTimeMult, dwellMult, fleeAlarmFraction,
   gateTollMult, hoverDrainMult, innatePriceMult, junkDamageMult,
-  junkScoopMult, loadFracPenalty, paxMult, retrieveTimeMult,
+  junkScoopMult, landingWearMult, loadFracPenalty, paxMult, retrieveTimeMult,
   shipScanPc, solarSailFreeHoverPc, starFieldWearMult,
   survivalCapacityMult, survivalDrainMult, surveyIntelCap,
 } from './passives.js';
@@ -31,6 +31,7 @@ describe('W9d — effets passifs (std / enhanced / absent)', () => {
     expect(innatePriceMult(['haggler_matrix'])).toBe(0.9);
     expect(junkScoopMult(['ore_hopper'])).toBe(1.5);
     expect(solarSailFreeHoverPc(['solar_sails_enhanced'])).toBe(15);
+    expect([[], ['gyro_stabilizers'], ['gyro_stabilizers_enhanced']].map(landingWearMult)).toEqual([1, 0.5, 0.25]);
     expect(fleeAlarmFraction([], 0.25)).toBe(0.25);
     expect(fleeAlarmFraction(['escape_thrusters'], 0.25)).toBe(0.4);
   });

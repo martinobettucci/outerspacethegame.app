@@ -15,6 +15,7 @@ import { finishBatch } from '../holdOutput.js';
 import { flightDrive } from '../flight.js';
 import { planTrip } from '../trip.js';
 import * as p from '../passives.js';
+import { LANDING_WEAR_FRACTION } from '../diplomacy.js';
 
 type HullKey = keyof typeof HULLS;
 const baseName = (key: string) => key.endsWith(ENHANCED_SUFFIX) ? key.slice(0, -ENHANCED_SUFFIX.length) : key;
@@ -146,6 +147,7 @@ function effect(key: string): string {
     case 'ore_hopper': return d(JUNK_SCOOP_T * p.junkScoopMult(keys), 'T nominal scoop');
     case 'solar_sails': return d(p.solarSailFreeHoverPc(keys), 'pc free hover');
     case 'escape_thrusters': return d(100 * p.fleeAlarmFraction(keys, SURVIVAL_ALARM_FRACTION), '% alarm');
+    case 'gyro_stabilizers': return d(h.armorHp * LANDING_WEAR_FRACTION * p.landingWearMult(keys), 'HP per landing');
     default: throw new Error('Unmeasured fitted accessory ' + key);
   }
 }
@@ -173,6 +175,23 @@ export function accessoryLedger() {
       swapHours: !bare.includes('cargo_s') ? null : key === born[0] ? 0
         : g.installHours + (retained.includes('cargo_s') ? 0 : UNINSTALL_HOURS),
       bare, retained, capacity, effect: effect(key), recipe };
+  });
+}
+
+/** Landings after which the steel saved on repairs has paid for the stabilizers.
+ * @spec docs/BACKLOG.md#O2-45 | docs/GEAR_CATALOG.md §1 | docs/BALANCE_LOG.md Round 36 */
+export function landingWearStudy() {
+  const tons = (key: string) => [GEAR[key]!.fabricationCost, GEAR[key]!.installCost]
+    .flatMap(cost => Object.values(cost)).reduce((sum, t) => sum + t!, 0);
+  return ALL_HULL_KEYS.filter(k => HULLS[k].armorHp > 0 && fits(HULLS[k], ['gyro_stabilizers'])).map(hull => {
+    const wear = HULLS[hull].armorHp * LANDING_WEAR_FRACTION;
+    const grade = (key: string) => {
+      const mult = p.landingWearMult([key]);
+      return { wear: wear * mult, landingsToHalf: 0.5 / (LANDING_WEAR_FRACTION * mult),
+        steelSaved: wear * (1 - mult) * REPAIR_STEEL_T_PER_HP,
+        payback: tons(key) / (wear * (1 - mult) * REPAIR_STEEL_T_PER_HP) };
+    };
+    return { hull, bare: wear, standard: grade('gyro_stabilizers'), enhanced: grade('gyro_stabilizers' + ENHANCED_SUFFIX) };
   });
 }
 

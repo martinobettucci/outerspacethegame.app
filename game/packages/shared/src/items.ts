@@ -273,6 +273,7 @@ export const GEAR: Record<string, GearDef> = {
   ore_hopper: { key: 'ore_hopper', kind: 'accessory', slot: 'cargo', fabricator: 'smelter', fabricationCost: { steel_l: 25 }, fabricationHours: 24, installCost: { steel_l: 10 }, installHours: 12, note: 'Wide intake — junk scooping +50%.' },
   solar_sails: { key: 'solar_sails', kind: 'accessory', slot: 'fuel', fabricator: 'fuelcell_plant', fabricationCost: { silicon: 30, aluminium: 15 }, fabricationHours: 24, installCost: { steel_l: 10 }, installHours: 12, note: 'Starlight canvas — free hover within 8 pc of a star.' },
   escape_thrusters: { key: 'escape_thrusters', kind: 'accessory', slot: 'engine', fabricator: 'military_district', fabricationCost: { steel_l: 25, fuel_cells: 10 }, fabricationHours: 24, installCost: { steel_l: 10 }, installHours: 12, note: 'Hair-trigger burn — auto-flee alarm at 40%.' },
+  gyro_stabilizers: { key: 'gyro_stabilizers', kind: 'accessory', slot: 'accessory', fabricator: 'shipyard', fabricationCost: { steel_l: 15, silicon: 5 }, fabricationHours: 24, installCost: { steel_l: 5 }, installHours: 12, note: 'Gimballed flywheel. Landing wear −50%.' },
   // W9e — ACTIFS restants (recettes dans conversions.ts, [TUNE] W9f).
   cell_cracker: { key: 'cell_cracker', kind: 'accessory', slot: 'fuel', fabricator: 'fuelcell_plant', fabricationCost: { steel_l: 25, silicon: 15 }, fabricationHours: 24, installCost: { steel_l: 10 }, installHours: 12, note: 'Cracks fuel cells into drive fuel on the move — the cargo-hold reservoir.' },
   arc_furnace: { key: 'arc_furnace', kind: 'accessory', slot: 'accessory', fabricator: 'smelter', fabricationCost: { steel_l: 35, silicon: 10 }, fabricationHours: 24, installCost: { steel_l: 10 }, installHours: 12, note: 'Melts junk into light steel while the arc burns fuel.' },
@@ -328,6 +329,7 @@ for (const key of [
   'berth_module', 'course_optimizer', 'cargo_netting', 'mooring_winch',
   'bilge_purifier', 'stargate_caller', 'salvage_grapnel',
   'haggler_matrix', 'ore_hopper', 'solar_sails', 'escape_thrusters',
+  'gyro_stabilizers',
   'cell_cracker', 'arc_furnace', 'med_synth', 'fab_bay',
   'electrolysis_vat', 'hydroponic_run', 'smelting_run',
   'apothecary_still', 'hull_patch_kit',

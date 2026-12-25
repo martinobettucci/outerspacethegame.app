@@ -56,7 +56,7 @@ export const diplomacyFr = {
   council: 'Gouvernance',
   mask: 'Seules les branches autorisées par tous les gouverneurs peuvent être débloquées et construites. À quai sur votre monde, votre vaisseau personnel apporte votre voix politique. Il ne remplace pas un siège permanent dans un sanctuaire. Plusieurs voix identiques renforcent certains avantages.',
   branches:
-    'Les réductions de construction portent sur la durée. La production continue dépend toujours du personnel et du stockage. Un gouvernement civique annule l’usure à l’atterrissage et réduit le risque des colons à chaque extrémité du vol. Le bonus scientifique à la portée du télescope s’applique une seule fois.',
+    'Les réductions de construction portent sur la durée. La production continue dépend toujours du personnel et du stockage. Un gouvernement civique annule l’usure à l’atterrissage et réduit le risque des colons à chaque extrémité du vol. Des stabilisateurs gyroscopiques à bord réduisent aussi l’usure à l’atterrissage. Le bonus scientifique à la portée du télescope s’applique une seule fois.',
   science:
     'Pour un déblocage, le meilleur centre, le meilleur scientifique en poste et les voix scientifiques supplémentaires réduisent successivement le coût restant, dans la limite du plafond. Le montant est arrondi au supérieur selon la précision du registre de stock. La construction se paie séparément.',
   byVoices: 'Chaque ligne se lit par nombre croissant de voix',

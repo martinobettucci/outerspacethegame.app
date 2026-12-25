@@ -3,14 +3,14 @@
 import { describe, expect, it } from 'vitest';
 import { ALL_GEAR_KEYS, GEAR } from '../items.js';
 import { accessoryLedger, batchHold, cargoGradePreview, conversionPairs, freightFits, fuelAndRepair,
-  hopperSweep, primerTrip, routeFrontier, scoopCrossing } from './accessoryRound.js';
+  hopperSweep, landingWearStudy, primerTrip, routeFrontier, scoopCrossing } from './accessoryRound.js';
 
 describe('Paid accessory choices', () => {
   it('covers exactly the installable catalogue, enumerating all grades and hull constraints', () => {
     const ledger = accessoryLedger();
     const base = ledger.filter(r => r.key === r.base);
-    expect(['passive', 'continuous', 'batch'].map(m => base.filter(r => r.mode === m).length)).toEqual([26, 9, 10]);
-    expect(ledger).toHaveLength(83);
+    expect(['passive', 'continuous', 'batch'].map(m => base.filter(r => r.mode === m).length)).toEqual([27, 9, 10]);
+    expect(ledger).toHaveLength(85);
     expect(ledger.map(r => r.key)).toEqual(ALL_GEAR_KEYS.filter(k =>
       GEAR[k]!.kind === 'accessory' && !GEAR[k]!.freightOnly));
     for (const r of ledger) {
@@ -35,6 +35,18 @@ describe('Paid accessory choices', () => {
     expect(row('signal_mirror').swapHours).toBeNull();
     expect(row('electrolyzer_l2').swapHours).toBe(18);
     expect(row('metamorphic_hull').swapHours).toBe(0);
+  });
+
+  /** @verifies docs/BACKLOG.md#O2-45 | docs/GEAR_CATALOG.md §1 | docs/BALANCE_LOG.md Round 36 */
+  it('measures what the gyro stabilizers save on landings', () => {
+    const study = landingWearStudy();
+    expect(study.length).toBeGreaterThan(0);
+    for (const row of study) {
+      expect(row.standard.wear).toBeCloseTo(row.bare / 2);
+      expect(row.enhanced.wear).toBeCloseTo(row.bare / 4);
+      expect([row.standard.landingsToHalf, row.enhanced.landingsToHalf]).toEqual([100, 200]);
+    }
+    if (process.env.SHOW_STUDY) console.log(JSON.stringify(study, (_, v) => typeof v === 'number' ? +v.toFixed(3) : v, 1));
   });
 
   it('detects an unchanged collection ceiling on every compatible empty or partly full hull', () => {

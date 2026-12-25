@@ -110,6 +110,12 @@ export function solarSailFreeHoverPc(accessories: readonly string[]): number {
   return [0, 8, 15][grade(accessories, 'solar_sails')]!;
 }
 
+/** gyro_stabilizers: landing wear ×0.5 / ×0.25.
+ * @spec docs/BACKLOG.md#O2-45 | docs/GEAR_CATALOG.md §1 | docs/DIPLOMACY.md §5 */
+export function landingWearMult(accessories: readonly string[]): number {
+  return [1, 0.5, 0.25][grade(accessories, 'gyro_stabilizers')]!;
+}
+
 /** escape_thrusters : fraction d'alarme d'auto-fuite (base 0,25). */
 export function fleeAlarmFraction(accessories: readonly string[], baseFraction: number): number {
   return [baseFraction, 0.4, 0.5][grade(accessories, 'escape_thrusters')]!;

@@ -40,6 +40,7 @@ Times are game hours. Every value is `[TUNE]`. The reasons are in GEAR_CATALOG.
 | ore hopper<br>`ore_hopper` | debris collected +50 % | passive | cargo | smelter L1 | 25 T light steel | 24 h | 10 T light steel, 12 h |
 | solar sails<br>`solar_sails` | free hovering within 8 pc of a star | passive | fuel | fuel cell plant L1 | 30 T silicon, 15 T aluminium | 24 h | 10 T light steel, 12 h |
 | escape thrusters<br>`escape_thrusters` | automatic retreat with 40 % of the provisions left instead of 25 % | passive | engine | military district L1 | 25 T light steel, 10 T fuel cells | 24 h | 10 T light steel, 12 h |
+| gyro stabilizers<br>`gyro_stabilizers` | landing wear −50 % | passive | accessory | shipyard L1 | 15 T light steel, 5 T silicon | 24 h | 5 T light steel, 12 h |
 | cell cracker<br>`cell_cracker` | 0.1 T fuel cells → 4 u of engine fuel per hour, 0.5 u of fuel | under way | fuel | fuel cell plant L1 | 25 T light steel, 15 T silicon | 24 h | 10 T light steel, 12 h |
 | arc furnace<br>`arc_furnace` | 10 T space junk → 5 T light steel per hour, 1 u of fuel | under way | accessory | smelter L1 | 35 T light steel, 10 T silicon | 24 h | 10 T light steel, 12 h |
 | med synth<br>`med_synth` | 2 T water + 1 T phosphor → 2 T field medicine per hour, 1 u of fuel | under way | accessory | lab L1 | 20 T light steel, 15 T silicon, 10 T phosphor | 24 h | 10 T light steel, 12 h |
@@ -85,6 +86,7 @@ Times are game hours. Every value is `[TUNE]`. The reasons are in GEAR_CATALOG.
 | ore hopper enhanced<br>`ore_hopper_enhanced` | debris collected +100 % | passive | cargo | smelter L3 | 50 T light steel | 48 h | 10 T light steel, 12 h |
 | solar sails enhanced<br>`solar_sails_enhanced` | free hovering within 15 pc of a star | passive | fuel | fuel cell plant L3 | 60 T silicon, 30 T aluminium | 48 h | 10 T light steel, 12 h |
 | escape thrusters enhanced<br>`escape_thrusters_enhanced` | automatic retreat with 50 % of the provisions left instead of 25 % | passive | engine | military district L3 | 50 T light steel, 20 T fuel cells | 48 h | 10 T light steel, 12 h |
+| gyro stabilizers enhanced<br>`gyro_stabilizers_enhanced` | landing wear −75 % | passive | accessory | shipyard L3 | 30 T light steel, 10 T silicon | 48 h | 5 T light steel, 12 h |
 | cell cracker enhanced<br>`cell_cracker_enhanced` | 0.15 T fuel cells → 6 u of engine fuel per hour, 0.5 u of fuel | under way | fuel | fuel cell plant L3 | 50 T light steel, 30 T silicon | 48 h | 10 T light steel, 12 h |
 | arc furnace enhanced<br>`arc_furnace_enhanced` | 15 T space junk → 7.5 T light steel per hour, 1 u of fuel | under way | accessory | smelter L3 | 70 T light steel, 20 T silicon | 48 h | 10 T light steel, 12 h |
 | med synth enhanced<br>`med_synth_enhanced` | 3 T water + 1.5 T phosphor → 3 T field medicine per hour, 1 u of fuel | under way | accessory | lab L3 | 40 T light steel, 30 T silicon, 20 T phosphor | 48 h | 10 T light steel, 12 h |

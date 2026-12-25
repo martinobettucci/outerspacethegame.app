@@ -18,6 +18,7 @@ import { build as drive } from './fixtures/drive';
 import { build as optics } from './fixtures/observatory';
 import { build as recovery } from './fixtures/recovery';
 import { build as habitat } from './fixtures/habitat';
+import { build as gyro } from './fixtures/gyro';
 
 const ores: Partial<Record<ResourceId, [number, number]>> = {
   ore: [0x874732, 0xe29b62],
@@ -406,6 +407,7 @@ export function buildGear(key: string) {
   };
   if(k==='salvo_router')routerCradle(a)
   else if(k==='repair_cassette')repairCradle(a)
+  else if (k === 'gyro_stabilizers') gyro(enhanced, a);
   else if (gear.slot === 'cargo' && gear.kind === 'upgrade') holdExtension(a, grade);
   else if (gear.slot === 'obs' || k === 'stargate_caller') {
     const variation =

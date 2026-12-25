@@ -176,7 +176,7 @@ The fallback uses `canColonizeBody`, keeps temperate priority and, only if neede
 
 Mark the historical **W9f simulation delivered**, retaining the following findings for a new round. At this revision, `docs/MASTER_PLAN.md:182` still has an empty W9f box. Commit `f84633a845451ffc776355a08e605c2f447cd940`, the 22 July W9f entry in `docs/JOURNAL.md`, `docs/BALANCE_LOG.md` Round 11, and the status in `docs/GEAR_CATALOG.md` agree. The seven original comparisons run successfully from `tools/balance/gear_v1_sim.mjs`. See `docs/JOURNAL.md:4802`, `docs/BALANCE_LOG.md:867` and `docs/GEAR_CATALOG.md:13`. The later “W9f-bis” at `docs/JOURNAL.md:5067` describes a separate staffing proposal. Patch 11-1 is present in `conversions.ts`. It reduced baseline scoop wear from 0.5 to 0.1 HP/pc. The IR-011 journal entry also records the simulator's traceability correction.
 
-The 43 base families and 38 enhanced versions amount to 81 installed choices. The historical comparison did not exhaustively price every combination, model output loss in real holds or test every departure edge. Keep `probe_cradle`, `beacon_transponder`, `gyro_stabilizers` and `fermentation_vats` parked under GEAR_CATALOG §5. No second accessory DNA tree is expected under §4.1. O2.28 cargo grades and local orders remain separate work at this revision. A player-facing rule change requires its own specification, proof and Player Codex update.
+The 43 base families and 38 enhanced versions amount to 81 installed choices. The historical comparison did not exhaustively price every combination, model output loss in real holds or test every departure edge. `probe_cradle` and `beacon_transponder` are described under GEAR_CATALOG §5 and not served, `fermentation_vats` stays out. No second accessory DNA tree is expected under §4.1. O2.28 cargo grades and local orders remain separate work at this revision. A player-facing rule change requires its own specification, proof and Player Codex update.
 
 ### What changes the result
 
@@ -293,6 +293,7 @@ B/R/P counts show bare slot fits, fits retaining the birth part and a structural
 | `ore_hopper` | cargo | 35 steel_l | 60 steel_l | 36 / 60 | 7/7/7 | 45 T nominal scoop | 60 T nominal scoop |
 | `solar_sails` | fuel | 30 silicon + 15 aluminium + 10 steel_l | 60 silicon + 30 aluminium + 10 steel_l | 36 / 60 | 9/9/9 | 8 pc free hover | 15 pc free hover |
 | `escape_thrusters` | engine | 35 steel_l + 10 fuel_cells | 60 steel_l + 20 fuel_cells | 36 / 60 | 9/9/9 | 40 % alarm | 50 % alarm |
+| `gyro_stabilizers` | accessory | 20 steel_l + 5 silicon | 35 steel_l + 10 silicon | 36 / 60 | 9/3/9 | 0.4 HP per landing | 0.2 HP per landing |
 
 #### Continuous families
 

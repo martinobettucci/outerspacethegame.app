@@ -152,6 +152,10 @@ export function addFittings(root: T.Group, ship: HullAppearance, fine: boolean) 
             );
         }
       }
+    } else if (base === 'gyro_stabilizers') {
+      a.hoop(p.pearl, [x, y + 0.2, z], 0.13, 0.014, [0.4, 0, 0]);
+      a.drum(accent, [x, y + 0.2, z], 0.09, 0.05, 0.09, 16, [0.4, 0, 0]);
+      for (const s of paired) a.beam(p.steel, [x + s * 0.12, y + 0.05, z], [x + s * 0.13, y + 0.2, z], 0.018);
     } else if (gear.slot === 'obs' || base.includes('caller') || base === 'haggler_matrix') {
       a.beam(p.steel, [x, y, z], [x, y + 0.331, z], 0.043, 0.018);
       a.drum(accent, [x, y + 0.32, z], 0.041, 0.087, 0.121, 16, [0, 0, -0.661]);

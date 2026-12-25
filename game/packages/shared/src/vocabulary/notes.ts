@@ -44,6 +44,7 @@ const gearNotesFr: Record<string, string> = {
   ore_hopper: 'Large ouverture. Ramassage des débris +50 %.',
   solar_sails: 'Toile stellaire. Vol stationnaire gratuit à moins de 8 pc d’une étoile.',
   escape_thrusters: 'Poussée immédiate. Alarme de fuite automatique à 40 %.',
+  gyro_stabilizers: 'Volant d’inertie sur cardans. Usure à l’atterrissage −50 %.',
   cell_cracker: 'Convertit en vol les piles à combustible en carburant de propulsion. La soute sert de réservoir.',
   arc_furnace: 'Fond les débris en acier léger. L’arc consomme du carburant.',
   med_synth: 'Prépare des soins de terrain à partir d’eau et de phosphore.',

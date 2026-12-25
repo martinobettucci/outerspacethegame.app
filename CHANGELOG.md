@@ -2,6 +2,7 @@
 
 ## [Non publié]
 
+- **Stabilisateurs gyroscopiques (O2.45).** Nouvel accessoire du chantier naval. Il réduit l’usure de chaque atterrissage de 50 %, ou de 75 % pour le modèle amélioré. Le berceau de sondes et le transpondeur sont décrits (O2.50), pas encore servis.
 - **O3.11 · Une prime sans pilote ne protège plus un stock.** Quand un monde change de mains, une prime de transport que personne n’a acceptée revient au stock avant le pillage, comme un ordre en attente. L’envoi reste dû. Une prime acceptée par un pilote reste hors d’atteinte.
 
 - Un Crusader part désormais avec toute son orbite : vos vaisseaux à l’arrêt ou en survol à 1 pc au plus rejoignent l’escorte au départ. La vérification du départ, à la barre comme au commandement des flottes, nomme ceux qui suivent et ceux qui restent, avec leur carburant et le motif, et un bouton « Laisser ici » en retient un pour ce départ.

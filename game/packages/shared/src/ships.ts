@@ -319,9 +319,6 @@ export const SHIP_BUILD_HOURS: Record<HullSize, number> = {
   l: 72,
 };
 
-/** Usure d'atterrissage : 1 % d'armure par atterrissage. [TUNE] DG §8.6 */
-export const LANDING_WEAR_RATIO = 0.01;
-
 /**
  * Conteneurs consommés par un manifeste de fret — DG §7 : « 1 conteneur =
  * 1 T d'UN fongible ; les tonnes partielles monopolisent leur conteneur. »

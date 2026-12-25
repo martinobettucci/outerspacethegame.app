@@ -21,6 +21,7 @@ import { randomUUID } from 'node:crypto';
 import { engineTravel, HULLS, starFieldRadiusPc } from '@atg/shared';
 import { registerPlayer } from '../../src/services/players.js';
 import { fleet, moveShip, setShipFuelForTest } from '../../src/services/ships.js';
+import { completeLanding } from '../../src/services/diplomacyPorts.js';
 import { visibleBodies } from '../../src/services/world.js';
 import { createTestPool, readyTestHull } from './helpers.js';
 
@@ -123,6 +124,31 @@ describe('W9d — drains et usure', () => {
     await setShipFuelForTest(pool, owner, damped, { units: 10 });
     // Champ seul : 4 HP/j × 0,5 = 2.
     expect(Number((await ship(damped)).hull_wear_hp_per_day)).toBeCloseTo(-2, 6);
+  });
+});
+
+/** @verifies docs/BACKLOG.md#O2-45 | docs/GEAR_CATALOG.md §1 | docs/DIPLOMACY.md §5 */
+describe('O2.45 — landing wear', () => {
+  it('gyro_stabilizers: a landing costs 1 % of the hull, then a half and a quarter of it', async () => {
+    await pool.query(
+      `INSERT INTO buildings (body_id, key, level, tile_index, status, workforce)
+       SELECT $1, 'spaceport', 3, 90 + n, 'active', 0 FROM generate_series(1, 3) n`, [starter]);
+    const { rows: [world] } = await pool.query('SELECT x, y FROM bodies WHERE id=$1', [starter]);
+    const max = HULLS.cargo_s.armorHp;
+    for (const [fit, share] of [[[], 1], [['gyro_stabilizers'], 0.5], [['gyro_stabilizers_enhanced'], 0.25]] as const) {
+      const id = await shipWith(`p-gyro-${share}-${run}`, [...fit], { x: Number(world.x), y: Number(world.y) });
+      const client = await pool.connect();
+      try {
+        await client.query('BEGIN');
+        const { rows: [before] } = await client.query(
+          "UPDATE ships SET status='hovering', hover_body_id=$2 WHERE id=$1 RETURNING *", [id, starter]);
+        await completeLanding(client, before, starter, Date.now(), 1);
+        await client.query('COMMIT');
+      } catch (error) { await client.query('ROLLBACK'); throw error; } finally { client.release(); }
+      const landed = await ship(id);
+      expect(landed.status).toBe('docked');
+      expect(Number(landed.hull_hp)).toBeCloseTo(max - max * 0.01 * share, 4);
+    }
   });
 });
 
