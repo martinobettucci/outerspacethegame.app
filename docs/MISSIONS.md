@@ -15,13 +15,12 @@ session `d6a714f1`. Dossiers : `.tmp/claude/<mission>-u/`.
 
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
-| `claude -p`, Sonnet | `.tmp/claude/owner-rules-u/MISSION.md` | `owner-rules` (O2.42 ; O3.7 et O2.43 intégrées) | en cours, lancée 25/12 18:58, deux heures au plus |
+| `claude -p`, Sonnet | `.tmp/claude/owner-rules-u/MISSION.md` | `owner-rules` (O2.42 ; O3.7 et O2.43 intégrées) | coupée par sa limite 25/12 20:52 : code de O2.42 écrit dans son clone, aucune preuve ; à reprendre après 23:50 |
 | `claude -p`, Sonnet | `.tmp/claude/codex-chapters-u/MISSION.md` | `codex-chapters` (O1.53, chapitres découverte et gouvernance) | en cours, lancée 25/12 19:46, deux heures au plus |
 | `claude -p`, Opus | `.tmp/claude/crew-peoples-u/MISSION.md` | `crew-peoples` (O2.38) | en cours, lancée 25/12 19:46, deux heures au plus |
 | `claude -p`, Opus | `.tmp/claude/battlefields-u/MISSION.md` | `battlefields` (O4.22) | en cours, lancée 25/12 19:46, deux heures au plus |
 | `claude -p`, Sonnet | `.tmp/claude/register-fixes-u/MISSION.md` | `register-fixes` (O1.73 et douze entrées du registre d’incohérences) | en cours, lancée 25/12 19:46, deux heures au plus |
-| `scripts/opencode-sandbox`, DeepSeek | `.tmp/claude/oc-peoples-map-u/MISSION.md` | `oc-peoples-map` (relevé pour O2.39, lecture seule) | en cours, lancée 25/12 20:52, trente minutes au plus |
-| `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite | `.tmp/claude/oc-french-figures-u/MISSION.md` | `oc-french-figures` (relevé pour O1.74, lecture seule) | en cours, lancée 25/12 20:52, vingt minutes au plus |
+| `scripts/opencode-sandbox`, DeepSeek | `.tmp/claude/oc-peoples-map-u/MISSION.md` | `oc-peoples-map` (relevé pour O2.39, lecture seule) | arrêtée au départ, limite gratuite atteinte ; à relancer dix minutes plus tard, trente minutes au plus |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
@@ -49,6 +48,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 25/12 | `settlement-dome` (O1.72) | Opus | forfait | 58 min | forfait | acceptée |
 | 25/12 | `gear-table` (O2.44) | DeepSeek | OpenCode | 2 min, deux départs | gratuit | refaite par le coordinateur, limite gratuite atteinte |
 | 25/12 | `space-debris` (O1.67) | Opus | forfait | 80 min | forfait | acceptée, une bulle traduite à l’intégration |
+| 25/12 | relevé `oc-french-figures` (O1.74) | Gemini 3.5 Flash Lite | OpenCode | 2 min | gratuit | acceptée comme point de départ, à compléter par une recherche |
 
 ## Preuves du coordinateur
 
