@@ -631,6 +631,11 @@ object*: **an entity + a declarative ruleset + a tick evaluator.**
   *The token is a deed, not a bunker.*
 - **Burn** → the server **credits the asset back** as live in-game state
   ("burned net as assets").
+- **Repeatable.** An asset may be extracted again after it came back. Each
+  extraction goes through a new packing window and a new token.
+- **Maker's share.** A small share of each resale of the token goes to the
+  player who made the asset. An asset that nobody made, such as a discovered
+  world, has no such share.
 - A **relayer/oracle** watches chain Mint/Burn events and reconciles DB lock
   state. That relayer is the *entire* blockchain surface area of the live game.
 - Existing contracts (`Planet.sol`, `Ship.sol`, `Building.sol`, ERC1155

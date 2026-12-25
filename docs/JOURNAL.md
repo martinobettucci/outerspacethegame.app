@@ -9454,3 +9454,11 @@ Décision : la Bourse devient un poste de la passerelle, sous le Marché, avec l
 - Tranché : le tirage passe par le secret de la chance, pas par la graine publique, sinon un joueur pourrait le recalculer.
 - Bâtiments de service : efficacité selon l’effectif, jamais d’arrêt. Un plancher garde l’import de vivres possible.
 - Répit de 14 jours de jeu et prix des mondes achetés : confirmés.
+
+### 2026-12-25 · O5.24 · Quatrième formulaire
+
+- Sondes : cinq départs par rampe et par jour de jeu. Places libres sans entrepôt : inchangées. Règles confirmées.
+- Export d’un objet : répétable, avec une part de chaque revente pour celui qui l’a fabriqué. Tranché : 5 %, à régler, par l’interface standard des redevances. Les places de marché peuvent l’ignorer, le jeu doit donc le dire avant l’export.
+- Tranché : la restriction de 60 jours repart à chaque export. Sinon, un aller-retour rapide servirait à contourner la règle.
+- Licence : propriétaire, tous droits réservés. Une réponse antérieure du même jour parlait d’ouvrir le code. La plus récente l’emporte, et ce choix se défait facilement, à l’inverse d’une licence libre.
+- Fichiers de méthode : accord pour les aligner sur l’organisation réelle. CLAUDE.md reste la copie exacte du socle.

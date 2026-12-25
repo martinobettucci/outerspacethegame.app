@@ -53,7 +53,7 @@ Owner rule, 2026-12-25: new feedback goes to the bottom of this list with what w
 19. O1.69, the people of a new colony in the news, after O2.39: found by O6.47, not started.
 20. O2.46, a Crusader also makes probes, printed plans and ground vehicles, and O5.21, an artificial world placed anywhere: found by O6.47, not started.
 21. O2.41, accessories discovered world by world, and O1.70, a Crusader shown as a mobile planet: owner decisions of 2026-12-25, specified, not started.
-22. O5.20, the regulator of purchased worlds, before any real sale: found by O6.47, not started.
+22. O5.20, the regulator of purchased worlds, before any real sale, and O5.24, repeatable export with the share of the maker, owner decision: found by O6.47, not started.
 23. O3.8, O3.9, O3.10, then O2.47, fuel accepted everywhere, its limits, the services of a port sold by its owner, and the worlds met on the way: owner decision, specified, not started.
 24. O6.54, the production clock at six real hours per game day and the first recruitment after 45 game days, and O5.22, a medium world without a governor at 75 %, O5.23, service buildings that follow their staff, and O2.49, a secret threshold for each star: owner decisions, not started.
 25. O2.48 after O2.39, then O4.21, O4.23 and O4.24: trades of the population, landing under fire, taking a world by the ground, surrender. Owner decisions, proposals to study first.
@@ -394,6 +394,9 @@ and W/R rows remain the inventory for individual mechanics.
 
 <a id="O5-22"></a>
 - [ ] O5.22 · A medium world without a governor loses a quarter, not half. GAME_BOOK §11, DESIGN_GUIDE §4.1. Owner decision, 2026-12-25. `shared/src/governance.ts:25,58-72` applies 0.5 to both sizes. Large stays at 0.5. Every reading of the rate follows: governance preview, planet statistics, forecast, sale card, Codex. Balance round on the start of a second medium world. Unit and database tests, played proof.
+
+<a id="O5-24"></a>
+- [ ] O5.24 · Repeatable export and the maker's share. GAME_BOOK §16, DESIGN_GUIDE §14, OPTIONAL_SERVICES §3. Owner decision, 2026-12-25. An asset that came back may be exported again: new packing, new claim, the former one void for ever. Each article keeps the account that made it. The claim names that account and its share, 5 % [TUNE], paid on each resale. The counter says before the order that an outside marketplace may ignore the share. Local registry only: no real chain, no key, no payment. Proof: two successive exports of the same article, replay of the first claim refused by a direct request, share shown to its maker, played proof at the counter.
 
 <a id="O5-23"></a>
 - [ ] O5.23 · Service buildings work according to their staff. GAME_BOOK §10, DESIGN_GUIDE §§3.4, 4.4. Owner decision, 2026-12-25: port, market, warehouse, clinic, telescope and every other service without a recipe slow down when people are missing and never stop. List them all, with what slows down in each (loading and landing delay, daily limits, care, range) and a floor that keeps food imports possible. A world with enough staff changes nothing. Balance round on the starting world, unit and database tests, one reading on each panel, Codex, played proof.

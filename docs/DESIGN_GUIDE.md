@@ -1454,6 +1454,15 @@ listings disclose the governance mask (§11.3).
   live (canon). **Burned assets credit only the minting account for 60 days**
   [TUNE]; **no minting for accounts < 45 days** (§2.2) — the bridge is a
   vault, not a teleporter.
+- **Repeatable export** (owner, 2026-12-25): once burned, an asset may be
+  extracted again with a new packing window and a new token. The former token
+  stays void, so two live tokens never name the same asset. The 60 days of the
+  minter restriction run again from each mint.
+- **Maker's share** (owner, 2026-12-25): each resale of the token pays
+  **5 %** [TUNE] to the account that made the asset. The share is written in the
+  token by the standard royalty interface (ERC-2981). A marketplace may ignore
+  it, which the game says before the export. No maker, no share: discovered
+  worlds, recruited characters. BACKLOG O5.24.
 - Mintable: planets, ships, NPCs, derived items, building cards (canon),
   **and ground units & ships-as-vehicles** (must be **warehoused** — the only freezable state; standard 48 h packing).
   Factions: DB entities in v0; banner mint = v2 [TUNE]. Starter planet never

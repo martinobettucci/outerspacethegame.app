@@ -40,7 +40,7 @@ Established on 2026-12-25 by reading the documents, the journal and the code
 | Colony programme | The port makes the colonizer. The first is free once per world, the next cost basic goods | 2026-07-24 | [GAME_BOOK §19.3](GAME_BOOK.md#193-the-colony-program--the-anti-soft-lock-reform-canon-owner-decision-2026-07-24) | served | – |
 | Supplies of a founding | Taken from the departure world, nothing created on arrival | 2026-12-25 | [DESIGN_GUIDE §12](DESIGN_GUIDE.md#12-colonization--planet-trading) | specified | O2.37 |
 | Second planet | Target of 30 to 45 days. Measured above 51 days | 2026-07-12 | [DESIGN_GUIDE §19](DESIGN_GUIDE.md#19-balance-targets) | target missed | O6.49 |
-| Grace of a new world | 14 days without conquest nor loss through unemployment | 2026-07-19 | [DESIGN_GUIDE §3.2-v2](DESIGN_GUIDE.md#32-v2-population-demographics--employment-v2--the-central-mechanic) | served, answer awaited | – |
+| Grace of a new world | 14 days without conquest nor loss through unemployment | 2026-07-19 | [DESIGN_GUIDE §3.2-v2](DESIGN_GUIDE.md#32-v2-population-demographics--employment-v2--the-central-mechanic) | served | – |
 
 ## Population and government
 
@@ -52,7 +52,7 @@ Established on 2026-12-25 by reading the documents, the journal and the code
 | Births | Housing allows them. Growth follows efficiency and local supplies | 2026-07-19 | [DESIGN_GUIDE §3.2-v2](DESIGN_GUIDE.md#32-v2-population-demographics--employment-v2--the-central-mechanic) | served | – |
 | Employment | Every building employs, its optimum grows with the population | 2026-07-19 | [DESIGN_GUIDE §3.2-v2](DESIGN_GUIDE.md#32-v2-population-demographics--employment-v2--the-central-mechanic) | served | – |
 | Unemployment | Tolerated for a time, then deaths in every class | 2026-07-19 | [DESIGN_GUIDE §3.2-v2](DESIGN_GUIDE.md#32-v2-population-demographics--employment-v2--the-central-mechanic) | served | – |
-| Efficiency | A curve per building. Services are active or not, without a staffing threshold | 2026-12-24 | [DESIGN_GUIDE §3.4](DESIGN_GUIDE.md#34-efficiency-the-tilted-bell--the-formula) | served, answer awaited | – |
+| Efficiency | A curve per building. Service buildings also follow their staff, slower and never stopped | 2026-12-25 | [DESIGN_GUIDE §3.4](DESIGN_GUIDE.md#34-efficiency-the-tilted-bell--the-formula) | partly served | O5.23 |
 | Survival clocks | Water, then food, then oxygen on hostile climates | 2026-07-19 | [DESIGN_GUIDE §3.2-v2](DESIGN_GUIDE.md#32-v2-population-demographics--employment-v2--the-central-mechanic) | served | – |
 | Medicine and clinic | Optional, weighted by age. They lower illness | 2026-07-20 | [DESIGN_GUIDE §3.2-v2](DESIGN_GUIDE.md#32-v2-population-demographics--employment-v2--the-central-mechanic) | served | – |
 | Extinction | The owner loses the world, buildings and knowledge stay, governors die | 2026-07-19 | [DESIGN_GUIDE §3.2-v2](DESIGN_GUIDE.md#32-v2-population-demographics--employment-v2--the-central-mechanic) | served | O6.14 |
@@ -112,7 +112,7 @@ Established on 2026-12-25 by reading the documents, the journal and the code
 |---|---|---|---|---|---|
 | Engines | One type per hull, fixed at build, with small differences in flight | 2026-07-21 | [DESIGN_GUIDE §8.3](DESIGN_GUIDE.md#83-fuel--engine-matrix-tune) | served, proof open | O2.29 |
 | Personal ship | Cannot be destroyed, visits owned and allied worlds only | 2026-07-12 | [GAME_BOOK §21](GAME_BOOK.md#21-personal-ship) | served | – |
-| Probes | Unlimited in number, limited in daily starts. Lost when dry | 2026-07-20 | [DESIGN_GUIDE §8.1](DESIGN_GUIDE.md#81-hull-table-category--size-tune-all-numbers) | served | – |
+| Probes | Unlimited in number, five starts per pad and per game day. Lost when dry | 2026-12-25 | [DESIGN_GUIDE §8.1](DESIGN_GUIDE.md#81-hull-table-category--size-tune-all-numbers) | served | – |
 | Probe of level 3 | Refuels a stopped hull in open space | 2026-07-21 | [DESIGN_GUIDE §8.1](DESIGN_GUIDE.md#81-hull-table-category--size-tune-all-numbers) | served | – |
 | Worlds met on the way | A stop of a day at least, even at an unknown world, with its toll | 2026-12-25 | [FLIGHT §29](FLIGHT.md#29-a-world-on-the-line) | specified | O2.47 |
 | New course in flight | Allowed, the unspent fuel returns | 2026-12-24 | [FLIGHT §20](FLIGHT.md#20-a-new-course-in-flight) | served | O2.25 |
@@ -223,6 +223,8 @@ Established on 2026-12-25 by reading the documents, the journal and the code
 | Purchased worlds | The only thing sold for money | 2026-07-11 | [DESIGN_GUIDE §16](DESIGN_GUIDE.md#16-monetization-fiat-only--canon) | partly served, simulated payment | P6 |
 | Regulator of purchased worlds | Would lower their richness when cells inflate | 2026-12-25 | [DESIGN_GUIDE §16](DESIGN_GUIDE.md#16-monetization-fiat-only--canon) | idea, only the measure exists | O5.20 |
 | Chain | An optional export. A local registry stands in | 2026-12-23 | [OPTIONAL_SERVICES §5](OPTIONAL_SERVICES.md#5-the-local-charter-counter) | partly served, development only | P6 |
+| Export of an asset | Repeatable. A small share of each resale goes to its maker | 2026-12-25 | [DESIGN_GUIDE §14](DESIGN_GUIDE.md#14-nft-bridge-opt-in-out-of-the-hot-path) | specified | O5.24 |
+| Licence of the repository | Proprietary, all rights reserved. It may be opened later | 2026-12-25 | [LICENSE](../LICENSE) | in force | – |
 | Hibernation and custody | An exported asset is frozen and returns with its receipt | 2026-12-23 | [OPTIONAL_SERVICES §5](OPTIONAL_SERVICES.md#5-the-local-charter-counter) | partly served, development only | O5.6 |
 | Deployment | Never deployed | 2026-12-25 | [PROD_MIGRATIONS](PROD_MIGRATIONS.md) | specified | P7 |
 | Measures | Twelve indicators with their provenance | 2026-12-23 | [OBSERVATORY §2](OBSERVATORY.md#2-measures) | in use as an operator tool, no player screen | O6.17 |
@@ -233,18 +235,5 @@ Established on 2026-12-25 by reading the documents, the journal and the code
 |---|---|---|---|---|---|
 | Order of work | A stack, the current item first, feedback at the bottom | 2026-12-25 | [BACKLOG](BACKLOG.md#work-stack) | in force | – |
 | Persist first | Every request is written, committed and pushed before anything else | 2026-12-25 | [OWNER_DIRECTIVES](OWNER_DIRECTIVES.md) | in force | – |
-| Several writers | Allowed with a coordination channel. The method files still name a single writer, and missions write in their own folder | 2026-12-23 | [CLAUDE_PROJECT](../CLAUDE_PROJECT.md) | in force, wording awaited from the owner | – |
+| Several writers | Several sessions may commit on the branch, each stages only its own files. Missions write in their own folder and the main agent integrates | 2026-12-25 | [CLAUDE_PROJECT](../CLAUDE_PROJECT.md) | in force | – |
 | Pace of missions | Five to ten at once, twelve at most | 2026-12-24 | [CLAUDE_PROJECT](../CLAUDE_PROJECT.md) | in force | – |
-
-## Answers awaited from the owner
-
-None of them stops the other work. Until an answer comes, the game keeps what
-the line says.
-
-| Question | What the game does today | Recommendation | Unit |
-|---|---|---|---|
-| How is the daily limit of probes counted? | Five starts per pad and per day | Keep | – |
-| What stands free without a warehouse? | 2 medium, 2 small, 10 items, no large place | Keep | – |
-| Do creators receive rights on resold assets, and can an asset be minted once only? | Not in the game | Decide with the real chain | P6 |
-| Which licence does the repository carry? | No licence file | Decide before any publication of the code | – |
-| May the method files follow the present organisation? They still name a single writer and the former site | Unchanged | Align them | – |
