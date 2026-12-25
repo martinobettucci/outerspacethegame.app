@@ -1,8 +1,10 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/DESIGN_SYSTEM_APP.md §5.1/14.43 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
 /** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
+import { gearNote, slotName, term, titleTerm } from '../i18n/catalogue';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { colonyLabels } from '../i18n/colonyLabels';
 import { freightLabels } from '../i18n/freightLabels';
@@ -24,7 +26,7 @@ import { GEAR, type ItemSlot } from '@atg/shared';
 import { ObjectStage } from '../scenes/three/VesselStage';
 import { COLONIZER_ITEM_KEY } from '@atg/shared';
 import type { PlanetDetail,PlanetDocks } from '../api.js';
-import { EmptyGridCell, ItemTile, ResourceCost, displayKey } from './InventoryVisuals.tsx';
+import { EmptyGridCell, ItemTile, ResourceCost } from './InventoryVisuals.tsx';
 import { useDialogFocus } from './useDialogFocus.ts';
 import '../styles/command-deck.css';
 
@@ -140,7 +142,7 @@ export function WarehouseModal({
             <section className="cmd-deck-bank" aria-label={legends.fabricatedItemBalance}>
               <header>
                 <span><Boxes size={14} aria-hidden /> {legends.fabricatedItems}</span>
-                <strong>{used} {lang==='fr'?'disponibles':legends.available} / {capacity}</strong>
+                <strong>{used} {legends.available} / {capacity}</strong>
               </header>
               <div className="cmd-family-banks">
                 {SLOT_FAMILIES.map((family) => {
@@ -149,7 +151,7 @@ export function WarehouseModal({
                   return (
                     <div className="cmd-family-bank" key={family}>
                       <div className="cmd-family-bank__label">
-                        <span>{family}</span>
+                        <span>{slotName(spoken, family)}</span>
                         <small>{familyItems.reduce((sum, item) => sum + item.count, 0)} {legends.stored}</small>
                       </div>
                       <div className="cmd-cell-grid" data-family={family}>
@@ -167,7 +169,7 @@ export function WarehouseModal({
                           />
                         ))}
                         {Array.from({ length: visibleEmptyCells }, (_, index) => (
-                          <EmptyGridCell key={`empty-${index}`} label={`Empty ${family} bay ${index + 1}`} />
+                          <EmptyGridCell key={`empty-${index}`} label={legends.emptyBay(slotName(spoken, family), index + 1)} />
                         ))}
                       </div>
                     </div>
@@ -181,7 +183,7 @@ export function WarehouseModal({
               {privateFree !== undefined && privateFree > 0 && (
                 <div className="cmd-reserve-strip" aria-label={`${privateFree} ${legends.freeItemCells}`}>
                   {Array.from({ length: Math.min(6, privateFree) }, (_, index) => (
-                    <EmptyGridCell key={index} label="Free item cell" />
+                    <EmptyGridCell key={index} label={legends.freeItemCell} />
                   ))}
                   {privateFree > 6 && <strong>+{privateFree - 6} {legends.reserveCells}</strong>}
                 </div>
@@ -230,9 +232,9 @@ export function WarehouseModal({
                         <FreightCells lang={spoken} vehicles={available} selected={picked} select={selectVehicle} />
                         {reserved > 0 && <span className="vf-reserved">{vf.reservedPlaces(reserved)}</span>}
                         {Array.from({ length: Math.min(free, Math.max(1, 8 - stored)) }, (_, index) => (
-                          <EmptyGridCell key={`free-${index}`} label={`Free ${size.toUpperCase()} berth`} />
+                          <EmptyGridCell key={`free-${index}`} label={legends.freeBerth(size.toUpperCase())} />
                         ))}
-                        {cap === 0 && <EmptyGridCell label={`No ${size.toUpperCase()} capacity`} />}
+                        {cap === 0 && <EmptyGridCell label={legends.noCapacity(size.toUpperCase())} />}
                       </div>
                     </article>
                   );
@@ -265,16 +267,16 @@ export function WarehouseModal({
             {vehicle ? <FreightDossier key={picked} freight={freight} vehicle={vehicle} />
               : selectedItem && selected ? (
               <>
-                <ObjectStage name={displayKey(selectedItem)} stockKey={selectedItem}/>
-                <h3>{displayKey(selectedItem)} × {held?.count}</h3>
+                <ObjectStage name={titleTerm(spoken, selectedItem)} stockKey={selectedItem}/>
+                <h3>{titleTerm(spoken, selectedItem)} × {held?.count}</h3>
                 <dl>
-                  <div><dt>{legends.class}</dt><dd>{selected.design?legends.buildingPlan:selected.kind}</dd></div>
-                  <div><dt>{legends.slotFamily}</dt><dd>{selected.slot}</dd></div>
-                  <div><dt>{legends.fabricator}</dt><dd>{displayKey(selected.fabricator)}</dd></div>
+                  <div><dt>{legends.class}</dt><dd>{selected.design?legends.buildingPlan:legends.gearKinds[selected.kind]}</dd></div>
+                  <div><dt>{legends.slotFamily}</dt><dd>{slotName(spoken, selected.slot)}</dd></div>
+                  <div><dt>{legends.fabricator}</dt><dd>{term(spoken, selected.fabricator)}</dd></div>
                   {selected.freightOnly?<div><dt>{legends.use}</dt><dd>{legends.freight}</dd></div>:
                   <div><dt>{legends.installTime}</dt><dd>{selected.installHours} h</dd></div>}
                 </dl>
-                <p>{selected.note}</p>
+                <p>{gearNote(spoken, selectedItem)}</p>
                 <div>
                   <small>{legends.fabricationMatter}</small>
                   {selectedItem===COLONIZER_ITEM_KEY&&!colony?<p>{legends.consultTheSpaceportOnThe}</p>:

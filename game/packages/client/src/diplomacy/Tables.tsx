@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §1–§6 | docs/DESIGN_GUIDE.md §4/§6/§15 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6 | docs/MANUAL_PLAN.md §5. */
@@ -34,7 +35,7 @@ function Participants({ room }: { room: DiplomaticTable }) {
       <div className="dip-stack">
         {host && available.length > 0 && (
           <form className="dip-inline" onSubmit={(event) => void invite(event)}>
-            <Picker label="Invite a contact" value={person?.withId ?? ''} onChange={setPicked}
+            <Picker label={legends.inviteContact} value={person?.withId ?? ''} onChange={setPicked}
               placeholder={legends.chooseASovereign} items={available.map((c) => ({ id: c.withId, name: c.withName }))} />
             <button type="submit" className="dip-button" data-tone="primary"
               disabled={busy || !person}><UserPlus size={16} aria-hidden /> {legends.invite}</button>
@@ -88,7 +89,7 @@ export function Tables() {
   const [seatId, setSeat] = useState(bodyId ?? '');
   const [name, setName] = useState('');
   const [creating, setCreating] = useState(false);
-  if (!data) return <Waiting error={error} retry={retry} label="Checking invitations" />;
+  if (!data) return <Waiting error={error} retry={retry} label={legends.checkingInvitations} />;
   const room = data.rooms.find((r) => r.id === picked) ?? data.rooms[0];
   const seat = data.worlds.find((w) => w.id === seatId) ?? data.worlds[0];
   const colony = me?.planets.find((p) => p.id === bodyId) ?? me?.planets[0];
@@ -120,7 +121,7 @@ export function Tables() {
               <span className="dip-contact">
                 <strong>{r.name}</strong>
                 <span>{r.isFaction ? legends.membersOnly : r.bodyName}</span>
-                <span data-state={r.role}>{r.role === 'invited' ? 'Invitation' :
+                <span data-state={r.role}>{r.role === 'invited' ? legends.invitation :
                   r.role === 'host' ? legends.youHost : r.role === 'local' ? legends.dockside : r.hostName}</span>
               </span>
             </button>
@@ -141,7 +142,7 @@ export function Tables() {
             <p>{legends.bringSeveralSovereignsToThe}</p>
           </div>
           <form className="dip-form" onSubmit={(e) => void open(e)}>
-            <Picker label="Host world" items={data.worlds} value={seat.id} onChange={setSeat} />
+            <Picker label={legends.hostWorld} items={data.worlds} value={seat.id} onChange={setSeat} />
             <label className="dip-field">
               <span>{legends.tableName}</span>
               <input required value={name} onChange={(e) => setName(e.target.value)}
@@ -166,12 +167,12 @@ export function Tables() {
         </section>
       ) : room.role === 'guest' || room.role === 'host' ? (
         <Conversation type="table" key={room.id} id={room.id} title={room.name}
-          subtitle={room.isFaction ? 'Faction channel' : `${room.bodyName} · ${room.hostName} hosts`}
+          subtitle={room.isFaction ? legends.factionChannel : legends.hosts(room.bodyName ?? '', room.hostName)}
           controls={<Participants room={room} />} />
       ) : (
         <section className="dip-sheet">
           <div className="dip-art">
-            <span className="dip-eyebrow">{room.role === 'invited' ? 'Invitation' : legends.docksideTable}</span>
+            <span className="dip-eyebrow">{room.role === 'invited' ? legends.invitation : legends.docksideTable}</span>
             <h2>{room.name}</h2><p>{room.hostName} · {room.bodyName}</p>
           </div>
           <div className="dip-form">

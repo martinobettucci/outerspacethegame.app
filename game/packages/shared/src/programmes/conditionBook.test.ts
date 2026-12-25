@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O2-15 | docs/FLEET_INSTRUCTIONS.md §1–3 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM.md §6–9 | docs/DESIGN_SYSTEM_APP.md §14.30 | docs/DAT.md §14.12 | docs/MANUAL_PLAN.md §10.8 */
 /** @verifies docs/BACKLOG.md#O2-15 | docs/FLEET_INSTRUCTIONS.md §1–3 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM.md §6–9 | docs/DESIGN_SYSTEM_APP.md §14.30 | docs/DAT.md §14.12 | docs/MANUAL_PLAN.md §10.8 */
 import { describe, expect, it } from 'vitest';
@@ -587,24 +588,24 @@ describe('describeCheck', () => {
     [{ kind: 'oxygen', minimumPercent: 37.5 }, 'Oxygen: at least 37.5%', 'Oxygène : au moins 37,5 %'],
     [{ kind: 'toll', ceiling: 120 }, 'Toll: at most 120', 'Péage : au plus 120'],
     [
-      { kind: 'price', resource: 'iron_ore', side: 'sell', limit: 12.25 },
-      'Sell iron ore: at least 12.25',
-      'Vente (iron ore) : au moins 12,25',
+      { kind: 'price', resource: 'steel_l', side: 'sell', limit: 12.25 },
+      'Sell light steel: at least 12.25',
+      'Vente (acier léger) : au moins 12,25',
     ],
     [
       { kind: 'price', resource: 'water', side: 'buy', limit: 3 },
       'Buy water: at most 3',
-      'Achat (water) : au plus 3',
+      'Achat (eau) : au plus 3',
     ],
     [
       { kind: 'stock', port: 'home', resource: 'water', floor: 500 },
       'Home port stock: at least 500 water',
-      'Stock au port d’attache : au moins 500 (water)',
+      'Stock au port d’attache : au moins 500 (eau)',
     ],
     [
       { kind: 'stock', port: 'away', resource: 'water', floor: 5 },
       'Away port stock: at least 5 water',
-      'Stock au port distant : au moins 5 (water)',
+      'Stock au port distant : au moins 5 (eau)',
     ],
     [{ kind: 'quiet', radius: 4 }, 'No contact within a radius of 4', 'Aucun contact dans un rayon de 4'],
     [{ kind: 'rights', permission: 'store' }, 'Storage rights granted', 'Droit d’entreposer accordé'],
@@ -613,8 +614,8 @@ describe('describeCheck', () => {
     expect(words(check, 'fr')).toBe(french);
   });
 
-  it('uses translated resource names when given', () => {
+  it('uses other resource names when given', () => {
     const check: GateCheck = { kind: 'price', resource: 'water', side: 'buy', limit: 3 };
-    expect(describeCheck(check, 'fr', () => 'eau').replace(/\s/g, ' ')).toBe('Achat (eau) : au plus 3');
+    expect(describeCheck(check, 'fr', () => 'Eau').replace(/\s/g, ' ')).toBe('Achat (Eau) : au plus 3');
   });
 });

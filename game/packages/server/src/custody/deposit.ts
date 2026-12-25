@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
 import { notices } from '../messages/catalogue.js';
@@ -15,6 +16,7 @@ import {
   GEAR,
   magazine,
   custodyGoods,
+  titleTerm,
 } from '@atg/shared';
 import { assertOffSiege } from '../services/combatRules.js';
 import {
@@ -55,11 +57,6 @@ async function issuer(c: Conn, actor: string) {
   );
   if (!owner) missing(notices.noLocalArchive);
   return { universe: owner.universe, eligibleMs: +owner.created_at + minimum };
-}
-function displayName(key: string) {
-  const gear = GEAR[key],
-    name = (gear?.design ?? key).replaceAll('_', ' ');
-  return name.charAt(0).toUpperCase() + name.slice(1) + (gear?.design ? ' plan' : '');
 }
 async function physical(c: Conn, host: string, id?: string) {
   const { rows } = await c.query<Stored>(
@@ -187,7 +184,7 @@ export function custodyInventory(pool: Pool, actor: string, id: string, at?: num
             warehouseTile: row.tile_index === null ? null : row.tile_index + 1,
             key: row.item_key,
             kind: articleType(row.item_key),
-            label: displayName(row.item_key),
+            label: titleTerm('en', row.item_key),
             blocked: r ? null : (blocked ?? (row.public ? 'displayed' : null)),
             receipt: r ?? null,
           },
@@ -318,7 +315,7 @@ export function packSubject(pool: Pool, actor: string, input: OrderSubjectBody, 
       const [p] = await physical(c, input.hostId, input.subjectId);
       if (!p || !GEAR[p.item_key] || p.public || articleType(p.item_key) !== input.kind)
         unavailable(notices.usePrivateArticleWorld);
-      label = displayName(p.item_key);
+      label = titleTerm('en', p.item_key);
     }
     if (time < account.eligibleMs) forbidden(notices.accountStillTooYoungStore);
     const { receipt: r, created } = await newReceipt(c, {

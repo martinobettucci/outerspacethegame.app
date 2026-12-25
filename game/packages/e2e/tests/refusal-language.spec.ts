@@ -28,7 +28,7 @@ for (const view of views) {
       page.on('response', async (r) => {
         if (r.url().includes('/pods/open')) replies.push(await r.json());
       });
-      const english = 'Recruitment refused — Not enough stock to open a pod (0/5 T of steel_h).';
+      const english = 'Recruitment refused — Not enough stock to open a pod (0/5 T of heavy steel).';
       const french = /^Recrutement refusé — Stock insuffisant pour ouvrir une capsule \(0\/5\sT d’acier lourd\)\.$/i;
       const refusal = page.locator('.ops-notice');
 

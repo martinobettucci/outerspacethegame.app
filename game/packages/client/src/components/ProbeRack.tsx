@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
@@ -6,6 +7,8 @@
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §13 | docs/DESIGN_GUIDE.md §8.1 | docs/GAME_BOOK.md §12 | docs/MANUAL_PLAN.md §4 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–8 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
+import { resourceName } from '../i18n/terms';
+import { levelMark } from '../i18n/catalogue';
 import { tellChart, type ChartNotice } from '../scenes/chartNotice';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import {tankLabel,formatMetric} from '../i18n/displayUnits'
@@ -190,7 +193,7 @@ export function ProbeRack({
                   alt=""
                   src={hullPortrait({ hullCategory: 'probe', hullSize: null, probeLevel: mark })}
                 />
-                <span>L{mark}</span>
+                <span>{levelMark(lang, mark)}</span>
               </button>
             ))}
           </div>
@@ -200,7 +203,7 @@ export function ProbeRack({
           <div className="probe-cost">
             {bill.map(([resource, amount]) => (
               <span key={resource} data-low={(planet?.stock[resource]?.amount ?? 0) < amount}>
-                {amount} T {resource.replaceAll('_', ' ')}
+                {amount} T {resourceName(lang, resource)}
               </span>
             ))}
           </div>
@@ -237,7 +240,7 @@ export function ProbeRack({
             {!ready && <option value="">{legends.selectAReadyProbe}</option>}
             {available.map((s) => (
               <option key={s.id} value={s.id}>
-                L{s.probeLevel} ·{' '}
+                {s.probeLevel && levelMark(lang, s.probeLevel)} ·{' '}
                 {s.probeLevel === 1 ? legends.scout : s.probeLevel === 2 ? legends.telescope : legends.tanker} ·{' '}
                 {s.id.slice(0, 6)} · {totalFuelUnits(s.fuel).toFixed(2)} u
               </option>

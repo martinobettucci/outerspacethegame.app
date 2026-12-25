@@ -439,6 +439,8 @@ html[data-picture="crt"] .ex-port__vessel::before {
   box-shadow:inset 0 2px 7px #0006;font-size:14px;
 }
 .ex-deck select {cursor:pointer}
+/** @spec docs/BACKLOG.md#O1-52 | docs/DESIGN_SYSTEM_APP.md §14.109 */
+.ex-deck .ex-port select {padding-inline:9px;font-size:13px}
 .ex-deck select option,.ex-deck select optgroup {background:#0b1824;color:var(--ex-ink)}
 .ex-deck input[type=number] {font-family:var(--font-mono)}
 .ex-deck input::placeholder {color:var(--ex-muted)}

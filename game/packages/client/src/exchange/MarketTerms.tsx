@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
@@ -26,7 +27,7 @@ function Limits({ terms, update, scope, setScope }: {
   terms: ExchangeTerms; update: (terms: ExchangeTerms) => void;
   scope: string; setScope: (value: string) => void;
 }) {
-  const {exchangeText: t, number, wallDuration}=usePortText();
+  const {exchangeText: t, number, wallDuration, resourceName}=usePortText();
   const { local, board, account } = useDesk();
   const scale = useAppState().me?.timeScale ?? 1;
   const [daily, setDaily] = useState(String(terms.dailyLimitT));
@@ -74,7 +75,7 @@ function Limits({ terms, update, scope, setScope }: {
 }
 
 export function MarketTerms({ market, index, mode, pair }: Props) {
-  const {exchangeText: t, date, tonnes}=usePortText();
+  const {exchangeText: t, date, tonnes, resourceName}=usePortText();
   const { port, local, review, nowMs, board, account } = useDesk();
   const seed = mode === 'amm' && !pair;
   const fixed = mode === 'fixed';
@@ -138,9 +139,9 @@ export function MarketTerms({ market, index, mode, pair }: Props) {
       <ResourceSelect label={fixed ? t.input : t.firstReserve} value={x} onChange={setX} stock={local.stock} />
       <ResourceSelect label={fixed ? t.payout : t.secondReserve} value={y} onChange={setY} stock={local.stock} />
       {seed && <>
-        <Quantity label={`${t.deposit} · ${x.toUpperCase()} (T)`} value={first} min={AMM_MIN_RESERVE_T}
+        <Quantity label={`${t.deposit} · ${resourceName(x)} (T)`} value={first} min={AMM_MIN_RESERVE_T}
           onChange={setFirst} fill={local.stock[x] ?? 0} />
-        <Quantity label={`${t.deposit} · ${y.toUpperCase()} (T)`} value={second} min={AMM_MIN_RESERVE_T}
+        <Quantity label={`${t.deposit} · ${resourceName(y)} (T)`} value={second} min={AMM_MIN_RESERVE_T}
           onChange={setSecond} fill={local.stock[y] ?? 0} />
       </>}
     </div>}

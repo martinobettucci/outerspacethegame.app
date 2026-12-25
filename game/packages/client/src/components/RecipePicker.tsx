@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-61 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §§8, 14.95 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
@@ -6,6 +7,7 @@
  * Choix de recette à la construction — canon GB §9 : « une industrie mint
  * exactement une chose », choisie en posant la carte.
  */
+import { localeFor, term, titleTerm } from '../i18n/catalogue';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { colonyLabels } from '../i18n/colonyLabels';
 import {
@@ -38,7 +40,9 @@ export function RecipePicker({
   onPick: (recipe: string) => void;
   onCancel: () => void;
 }) {
-  const legends = colonyLabels[usePanelLanguage()];
+  const lang = usePanelLanguage();
+  const legends = colonyLabels[lang];
+  const tons = (value: number) => Math.round(value).toLocaleString(localeFor(lang));
   const t = useText();
   const dialogRef = useDialogFocus(onCancel);
   const options: {
@@ -56,9 +60,9 @@ export function RecipePicker({
         const dep = depositByRes.get(res);
         options.push({
           recipe: `extract:${res}`,
-          label: `Extract ${res.replace('_', ' ')}`,
+          label: `${legends.extract} ${term(lang, res)}`,
           hint: dep
-            ? `${t.planet.recipeDeposit} ${Math.round(dep.remainingT).toLocaleString('en-US')} T`
+            ? `${t.planet.recipeDeposit} ${tons(dep.remainingT)} T`
             : `${t.planet.recipeTrace.replace('2', String(TRACE_MINING_T_PER_DAY))}`,
           inputs: [],
           outputs: [res],
@@ -76,8 +80,8 @@ export function RecipePicker({
       if (dep) {
         options.push({
           recipe: `extract:${crystal}`,
-          label: `Extract ${crystal.replace('_', ' ')}`,
-          hint: `${t.planet.recipeDeposit} ${Math.round(dep.remainingT).toLocaleString('en-US')} T`,
+          label: `${legends.extract} ${term(lang, crystal)}`,
+          hint: `${t.planet.recipeDeposit} ${tons(dep.remainingT)} T`,
           inputs: [],
           outputs: [crystal],
         });
@@ -87,10 +91,10 @@ export function RecipePicker({
     for (const r of recipesForBuilding(building)) {
       if (r.extraction) continue;
       const ins = Object.entries(r.inputs)
-        .map(([res, q]) => `${q} ${res.replace('_', ' ')}`)
+        .map(([res, q]) => `${q} ${term(lang, res)}`)
         .join(' + ');
       const outs = Object.entries(r.outputs)
-        .map(([res, q]) => `${q} ${res.replace('_', ' ')}`)
+        .map(([res, q]) => `${q} ${term(lang, res)}`)
         .join(' + ');
       options.push({
         recipe: r.id,
@@ -116,7 +120,7 @@ export function RecipePicker({
           <Factory size={22} aria-hidden />
           <div className="hw-window__name">
             <small>{legends.productionRouting}</small>
-            <h3>{building.replace(/_/g, ' ')}</h3>
+            <h3>{titleTerm(lang, building)}</h3>
             <p>{t.planet.chooseRecipe}</p>
           </div>
           <button type="button" className="hw-key" onClick={onCancel} aria-label={t.planet.cancel}>

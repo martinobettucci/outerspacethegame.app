@@ -1,9 +1,13 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.55, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O2-35 | docs/FLIGHT.md §27 | docs/FLEET_INSTRUCTIONS.md §11 | docs/DAT.md §14.49 | docs/DESIGN_SYSTEM_APP.md §14.70 | docs/MANUAL_PLAN.md §10.49 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–8.1 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/DESIGN_SYSTEM.md §6–9 | docs/DESIGN_SYSTEM_APP.md §14.30/14.33 | docs/MANUAL_PLAN.md §10.11 */
+import { fleetLabels } from '../i18n/fleetLabels';
+import { term } from '../i18n/catalogue';
+import { resourceName } from '../i18n/terms';
 import { detailText, problemText } from '../i18n/problems';
 import { formatWatch } from '../i18n/displayUnits';
 import {jointFlight} from '../watch/fleetIndex'
@@ -49,14 +53,13 @@ import { LogSlips } from './LogSlips';
 import { Reviewed } from './Reviewed';
 import {
   gatePaths,
-  goods,
+  goodsFor,
   modeName,
   origin,
   point,
   preflight,
   readyPorts,
   resource,
-  resourceName,
   routeTicket,
   spare,
   type Language,
@@ -219,7 +222,7 @@ export function FlightDesk({ ship, fleet, bodies, gates, book, viewer, close, re
     .map((w) => ({ ...w, distance: Math.hypot(w.x - ship.x, w.y - ship.y) }));
   const owned = calls.filter((w) => w.own);
   const sites = bodies.filter((w) => !w.annihilated);
-  const cargo = goods
+  const cargo = goodsFor(lang)
     .map((g) => ({ ...g, amount: world.data?.stock[g.id]?.amount ?? 0 }))
     .sort((a, b) => Number(b.amount > 0) - Number(a.amount > 0) || a.name.localeCompare(b.name));
   const labels = fleet
@@ -528,7 +531,7 @@ export function FlightDesk({ ship, fleet, bodies, gates, book, viewer, close, re
           language={lang}
           ports={sites}
           leaders={labels}
-          cargo={fuel > 0 ? [{ id: active, name: resourceName(active), amount: fuel }] : []}
+          cargo={fuel > 0 ? [{ id: active, name: resourceName(lang, active), amount: fuel }] : []}
           busy={busy}
           onReview={convoy}
           onCancel={close}
@@ -559,7 +562,8 @@ export function FlightDesk({ ship, fleet, bodies, gates, book, viewer, close, re
           <div>
             <h2 id="fd-title">{fr ? 'Programmes de vol' : 'Flight programmes'}</h2>
             <small>
-              {ship.name} · {ship.hullCategory} {ship.hullSize} · {dock?.name ?? ship.status}
+              {ship.name} · {term(lang, ship.hullCategory ?? '')} {ship.hullSize?.toUpperCase()} ·{' '}
+              {dock?.name ?? term(lang, ship.status)}
             </small>
           </div>
           <div className="fd-lamp">
@@ -648,6 +652,7 @@ export function FlightDesk({ ship, fleet, bodies, gates, book, viewer, close, re
             <div className="fd-bay">
               <div className="fd-glass">
                 <TapeSignal
+                  lang={lang}
                   steps={roll.length}
                   mode={mode}
                   record={t}
@@ -753,7 +758,7 @@ export function FlightDesk({ ship, fleet, bodies, gates, book, viewer, close, re
                     setConditions(v);
                   }}
                   language={lang}
-                  resources={goods}
+                  resources={goodsFor(lang)}
                   disabled={busy}
                 />
               </details>
@@ -799,7 +804,7 @@ export function FlightDesk({ ship, fleet, bodies, gates, book, viewer, close, re
         </div>
         <footer className="fd-footer">
           <span>
-            {String(t?.wake ?? 0).padStart(3, '0')} · {current ?? (fr ? 'DIRECT' : 'MANUAL')}
+            {String(t?.wake ?? 0).padStart(3, '0')} · {current ? fleetLabels[lang].manoeuvres[current] : fr ? 'DIRECT' : 'MANUAL'}
           </span>
           <small>{fr ? 'Une signature par coque' : 'One programme per hull'}</small>
           <kbd>Esc</kbd>

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
@@ -5,6 +6,7 @@
 import { useState } from 'react';
 import { Scale } from 'lucide-react';
 import { clearSealedSale, validExchangeQuantity } from '@atg/shared';
+import { levelMark } from '../i18n/catalogue';
 import { useBook } from './language';
 import { Passage } from './help';
 import { CODEX_FACTS } from './facts';
@@ -12,7 +14,7 @@ import { codexEn as c } from './strings';
 import './exchange.css';
 
 const f = CODEX_FACTS.exchange;
-function marketRules({ c, pct }: ReturnType<typeof useBook>) {
+function marketRules({ c, pct, lang }: ReturnType<typeof useBook>) {
   const text = c.exchange;
   const u = text.units;
   const labels = text.facts;
@@ -39,7 +41,7 @@ function marketRules({ c, pct }: ReturnType<typeof useBook>) {
     [labels.buffer, sizes(f.buffer)],
     [labels.room, sizes(f.room)],
     [labels.bond, pct(f.bondRate)],
-    [labels.upgrade, `L${f.biddingLevel}`],
+    [labels.upgrade, levelMark(lang, f.biddingLevel)],
     [labels.duration, `${f.biddingHours.join(' / ')} ${u.duration}`],
     [labels.bump, pct(f.secondBump)],
     [labels.relist, `${f.relistHours} ${u.duration}`],

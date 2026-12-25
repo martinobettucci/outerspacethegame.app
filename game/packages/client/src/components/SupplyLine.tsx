@@ -1,7 +1,9 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §9 | docs/DESIGN_GUIDE.md §18 | docs/MANUAL_PLAN.md §6 */
 /** @spec docs/BACKLOG.md#O3 | docs/BACKLOG.md#O4 | docs/DIPLOMACY.md §1–7 | docs/EXCHANGE.md §1–8 | docs/COMBAT.md §1–8 */
+import { resourceName } from '../i18n/terms';
 import { tellChart, type ChartNotice } from '../scenes/chartNotice';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { fleetLabels } from '../i18n/fleetLabels';
@@ -14,7 +16,6 @@ import {
   containersUsedTotal,
   isExchangeResource,
   validExchangeQuantity,
-  RESOURCES,
   insideServiceRange,
   reserveGauge,
   SERVICE_POSITIONS,
@@ -38,7 +39,6 @@ const canServe = (s: ShipView) =>
   !s.installingItem &&
   !s.harvestingStarId &&
   !s.claimingTargetId;
-const name = (id: ResourceId) => RESOURCES[id].name;
 type Receivable = NonNullable<ReturnType<typeof reserveGauge>>;
 type Completion = { ship: ShipView; refresh: () => Promise<void>; feedback: (s: ChartNotice) => void };
 type Offers = Awaited<ReturnType<typeof api.innateOffers>>['offers'];
@@ -56,7 +56,8 @@ function QuantityControl({
   setAmount: (s: string) => void;
   title: string;
 }) {
-  const legends = fleetLabels[usePanelLanguage()];
+  const lang = usePanelLanguage();
+  const legends = fleetLabels[lang];
   const max = lower(Math.max(0, limit));
   const tons = Number(amount);
   const step = Math.max(0.000001, 10 ** Math.floor(Math.log10(Math.max(0.000001, max) / 40)));
@@ -71,7 +72,7 @@ function QuantityControl({
         value={Number.isFinite(tons) ? Math.min(Math.max(0, tons), max) : 0}
         formatted={precise(tons) + ' T'}
         onValue={(v) => setAmount(precise(v))}
-        name={title + ' fader'}
+        name={legends.faderOf(title)}
       />
       <input
         type="number"
@@ -115,7 +116,8 @@ function Receiving({ gauge, tons }: { gauge: Receivable; tons: number }) {
 }
 
 export function SupplyLine({ ship, fleet, refresh, feedback }: Completion & { fleet: ShipView[] }) {
-  const legends = fleetLabels[usePanelLanguage()];
+  const lang = usePanelLanguage();
+  const legends = fleetLabels[lang];
   const [recipient, to] = useState(ship.id);
   const [selected, choose] = useState<ResourceId>();
   const [amount, adjust] = useState('1');
@@ -200,7 +202,7 @@ export function SupplyLine({ ship, fleet, refresh, feedback }: Completion & { fl
           >
             <ResourceIcon resource={res} size={38} />
             <span>
-              {name(res)}
+              {resourceName(lang, res)}
               <small>{precise(ship.cargo[res] ?? 0)} T</small>
             </span>
           </button>
@@ -221,7 +223,7 @@ export function SupplyLine({ ship, fleet, refresh, feedback }: Completion & { fl
             ? legends.reservoirFull
             : !valid
               ? legends.adjustQuantity
-              : `${legends.pumpInto} ` + gauge.slot + ' ' + (gauge.slot === 'fuel' ? legends.tankInline : legends.stores)}
+              : legends.pumpTarget[gauge.slot]}
       </button>
     </section>
   );
@@ -251,7 +253,8 @@ function SupplyInvoice({
   back: () => void;
   order: () => void;
 }) {
-  const legends = fleetLabels[usePanelLanguage()];
+  const lang = usePanelLanguage();
+  const legends = fleetLabels[lang];
   const ref = useDialogFocus(() => {
     if (!busy) back();
   });
@@ -284,15 +287,15 @@ function SupplyInvoice({
           <dd>{quote.stores ? (quote.slot === 'fuel' ? legends.fuelTank : legends.crewStores) : legends.cargoHold}</dd>
           <dt>{legends.receive}</dt>
           <dd>
-            {quote.buyT} T · {name(quote.resource)}
+            {quote.buyT} T · {resourceName(lang, quote.resource)}
           </dd>
           <dt>{legends.unitPrice}</dt>
           <dd>
-            {quote.price} T · {name(quote.tender)}
+            {quote.price} T · {resourceName(lang, quote.tender)}
           </dd>
           <dt>{legends.payAtMost}</dt>
           <dd>
-            {quote.fee} T · {name(quote.tender)}
+            {quote.fee} T · {resourceName(lang, quote.tender)}
           </dd>
           <dt>{legends.estimatedBalance}</dt>
           <dd>
@@ -325,7 +328,8 @@ export function SupplyOrder({
   refresh,
   feedback,
 }: Completion & { offer: Offers[number]; world: string }) {
-  const legends = fleetLabels[usePanelLanguage()];
+  const lang = usePanelLanguage();
+  const legends = fleetLabels[lang];
   const [amount, adjust] = useState('1');
   const [direct, route] = useState(false);
   const [draft, review] = useState<Quote>();
@@ -378,10 +382,10 @@ export function SupplyOrder({
     <div className="line-desk">
       <strong>
         <ResourceIcon resource={sell} size={36} />
-        {name(sell)} · {precise(availableT)} {legends.tOnOffer}
+        {resourceName(lang, sell)} · {precise(availableT)} {legends.tOnOffer}
       </strong>
       <span>
-        {precise(perTon)} T {name(want)} {legends.perTonne} {precise(funds)} {legends.tAboard}
+        {precise(perTon)} T {resourceName(lang, want)} {legends.perTonne} {precise(funds)} {legends.tAboard}
       </span>
       {gauge && (
         <label className="line-route">
@@ -389,7 +393,7 @@ export function SupplyOrder({
             checked={stores}
             disabled={busy}
             onChange={(e) => route(e.target.checked)}
-            aria-label={`${legends.directDelivery} ` + name(sell)}
+            aria-label={`${legends.directDelivery} ` + resourceName(lang, sell)}
           />
           {stores ? (gauge.slot === 'fuel' ? legends.pumpIntoTank : legends.fillCrewStores) : legends.deliverToHold}
         </label>
@@ -400,7 +404,7 @@ export function SupplyOrder({
         setAmount={adjust}
         limit={limit}
         busy={busy}
-        title={`${legends.buy} ` + sell}
+        title={`${legends.buy} ` + resourceName(lang, sell)}
       />
       <button type="button" className="chart-key" disabled={!canBuy || busy} onClick={() => review(quote)}>
         <Truck size={15} /> {legends.buy}

@@ -1,7 +1,9 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/FLIGHT.md §8/20 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–8 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
+import { stageLabel } from '../watch/fleetIndex';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { fleetLabels } from '../i18n/fleetLabels';
 import { legProgress } from '@atg/shared';
@@ -42,7 +44,8 @@ export function FleetOperations({
   selectedShipId?: string | null;
   onSelect: (ship: ShipView) => void;
 }) {
-  const legends = fleetLabels[usePanelLanguage()];
+  const lang = usePanelLanguage();
+  const legends = fleetLabels[lang];
   const now = useGameClock();
   const [expanded,setExpanded]=useState(false);
   const active = ships
@@ -76,7 +79,7 @@ export function FleetOperations({
           const origin = mission
             ? bodyAt(bodies, mission.originX, mission.originY)?.name ??
               coordinateLabel(mission.originX, mission.originY)
-            : 'Orbital hold';
+            : legends.orbitalHold;
           const start = mission ? Date.parse(mission.departedAt) : Number.NaN;
           const end = mission ? Date.parse(mission.arrivesAt) : Number.NaN;
           const progress = Number.isFinite(start) && Number.isFinite(end)
@@ -91,7 +94,7 @@ export function FleetOperations({
               className="fleet-operation"
               data-selected={selectedShipId === ship.id || undefined}
               onClick={() => onSelect(ship)}
-              aria-label={`${legends.track} ${ship.name}, ${ship.status}, destination ${destination}`}
+              aria-label={`${legends.track} ${ship.name}, ${stageLabel(ship.status, lang)}, destination ${destination}`}
             >
               <span className="fleet-operation__icon" aria-hidden="true">
                 {ship.hullCategory === 'probe' ? (
@@ -120,7 +123,7 @@ export function FleetOperations({
               </span>
               <OperationTimer
                 completesAt={deadline}
-                label={mission ? 'Arrival' : 'Colony link'}
+                label={mission ? legends.arrivalMark : legends.colonyLink}
                 tone={mission ? 'violet' : 'warning'}
                 compact
               />

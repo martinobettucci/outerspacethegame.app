@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM_APP.md §8/§14.79 | docs/MANUAL_PLAN.md §5/§10.59 */
 /** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
@@ -37,7 +38,7 @@ import {
 } from '@atg/shared';
 import type { PlanetDetail } from '../api.js';
 import {resourceName, type Language} from '../i18n/terms';
-import {term,titleTerm} from '../i18n/catalogue';
+import { term, titleTerm, buildingEffect } from '../i18n/catalogue';
 import { textFor } from '../i18n/language';
 import '../styles/planet-panels.css';
 
@@ -72,7 +73,7 @@ function costChips(cost: CostBundle, lang:Language) {
   ));
 }
 
-export function computeCardStates(planet: PlanetDetail,t = textFor('en')): CardState[] {
+export function computeCardStates(planet: PlanetDetail,t = textFor('en'), lang: Language = 'en'): CardState[] {
   const available = new Set(planet.tech.available);
   const unlocked = new Set(planet.tech.unlocked);
   const mask = new Set(planet.tech.maskAllowed);
@@ -104,14 +105,14 @@ export function computeCardStates(planet: PlanetDetail,t = textFor('en')): CardS
           key,
           status: 'blocked',
           unlocked: false,
-          reason: `${t.planet.needPrereq} : ${missing}`,
+          reason: `${t.planet.needPrereq} : ${term(lang, missing)}`,
           cost: unlockCost,
         };
       }
       if(isProgramme(key)){
         const {blocked,need}=projectData(planet,key)
         const cost={steel_h:need.steel,fuel_cells:need.cells,crystal_any:need.crystal}
-        if(blocked)return {key,status:'blocked',unlocked:false,reason:'Climate limit reached',cost}
+        if(blocked)return {key,status:'blocked',unlocked:false,reason:colonyLabels[lang].climateLimit,cost}
         return {key,status:'unlockable',unlocked:false,cost}
       }
       if (!enough(unlockCost)) {
@@ -193,7 +194,7 @@ export function CardHand({
   const pressing=useRef(false);
   const noticeId=useId();
   const partial=enablesMachining(planet);
-  const cards = useMemo(() => computeCardStates(planet,t), [planet,t]);
+  const cards = useMemo(() => computeCardStates(planet,t,lang), [planet,t,lang]);
   // AO (directive responsable 2026-07-19) : la main est FILTRÉE — le
   // catalogue PRÉ-unlock (hors-ADN, masque, prérequis, unlock trop cher)
   // vit dans l'arbre « Technology DNA ». Mais toute carte DÉVERROUILLÉE
@@ -221,7 +222,7 @@ export function CardHand({
   );
 
   return (
-    <section aria-label={t.planet.cardHand} className="ls-card-dock" data-fan="true"
+    <section aria-label={t.planet.cardHand} className="ls-card-dock" data-title={colonyLabels[lang].constructionDeck} data-fan="true"
        onPointerDownCapture={()=>{pressing.current=true}}
        onPointerUpCapture={()=>{pressing.current=false}}
        onPointerCancel={()=>{pressing.current=false}}
@@ -234,11 +235,11 @@ export function CardHand({
       {hand.map((card, i) => {
         const def = BUILDINGS[card.key];
         const isSelected = selectedCard === card.key;
-        const bill = !card.unlocked && isProgramme(card.key) ? projectData(planet,card.key) : null;
+        const bill = !card.unlocked && isProgramme(card.key) ? projectData(planet,card.key,undefined,lang) : null;
         return (
           <article
             key={card.key}
-            title={card.reason ? `${card.reason} — ${def.effects}` : def.effects}
+            title={card.reason ? `${card.reason} — ${buildingEffect(lang, card.key)}` : buildingEffect(lang, card.key)}
             tabIndex={0}
             aria-label={term(lang,card.key)+' · '+term(lang,card.status)}
             data-plan={card.key}

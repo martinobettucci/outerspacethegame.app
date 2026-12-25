@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 26 | docs/FLIGHT.md §8/20 | docs/SCHEMA.md §095 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 25 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
@@ -167,7 +168,7 @@ export function bourseDesk(pool: pg.Pool, player: string): Promise<BourseDesk> {
        AND status IN ('docked','hovering','idle','transit') AND follow_ship_id IS NULL ORDER BY name,id`, [player],
     );
     const ships = fleet.map((s) => ({
-      id: s.id, name: s.name, bodyId: s.status === 'docked' ? s.docked_body_id
+      id: s.id, name: s.name, ...(s.issued_name && { issuedName: s.issued_name }), bodyId: s.status === 'docked' ? s.docked_body_id
         : s.status === 'hovering' ? s.hover_body_id : null, freeContainers: freeContainers(s),
     }));
     return { places, depots, ships, ...await portfolio(c, player, now), ...await manifest(c, player, now),

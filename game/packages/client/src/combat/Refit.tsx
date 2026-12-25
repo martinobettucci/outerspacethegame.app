@@ -1,7 +1,9 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 | docs/DESIGN_SYSTEM.md §6/9 | docs/DESIGN_SYSTEM_APP.md §5.1/14.6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/DESIGN_GUIDE.md §6/§9.2/§10 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6/§14 | docs/MANUAL_PLAN.md §6 */
+import { gearNote } from '../i18n/catalogue';
 import {useLanguage} from '../i18n/session';
 import { Box, PackageOpen, Plus, Wrench, X } from 'lucide-react';
 import {
@@ -59,7 +61,7 @@ export function Refit({ ship, controls, siege, scale=1 }: { ship:CombatShip; con
           <X size={15} aria-hidden />{copy.remove}
         </button>}
       </div>
-      <p className="def-hint">{GEAR[key]?.note}</p>
+      <p className="def-hint">{gearNote(lang, key)}</p>
     </div>)}
     {large && <>
       <h3 className="def-kicker"><Wrench size={17} aria-hidden />{copy.refit}{ship.refit && ' · ' + ship.refit.name}</h3>
@@ -83,7 +85,7 @@ export function Refit({ ship, controls, siege, scale=1 }: { ship:CombatShip; con
                 <Plus size={16} aria-hidden />{copy.install}
               </button>
             </div>
-            <p className="def-hint">{def.note}</p>
+            <p className="def-hint">{gearNote(lang, key)}</p>
             <div className="def-inline"><b>{format.orderTime(def.installHours,scale)}</b><ResourceCost cost={def.installCost} /></div>
             <Inactive reason={reason} />
           </div>;

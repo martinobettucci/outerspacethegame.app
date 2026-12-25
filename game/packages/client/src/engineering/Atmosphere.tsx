@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.55, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
@@ -154,7 +155,7 @@ export function Atmosphere(props: Controls) {
       </div>
       {cycle ? (
         <div>
-          <OperationTimer label="Atmospheric cycle" completesAt={cycle.dueAt} compact />
+          <OperationTimer label={legends.atmosphericCycle} completesAt={cycle.dueAt} compact />
           <strong>{Math.floor(progress * 100)}%</strong>
         </div>
       ) : reason ? (

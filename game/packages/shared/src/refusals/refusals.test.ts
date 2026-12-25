@@ -67,7 +67,7 @@ describe('A named refusal', () => {
   });
   it('uses the names and numbers of each language', () => {
     const short = travel(notices.missingStock('steel_h', '0.00', 5000));
-    expect(refusalText(short, 'en')).toBe('Not enough steel_h in stock (0.00/5000 T).');
+    expect(refusalText(short, 'en')).toBe('Not enough heavy steel in stock (0.00/5000 T).');
     expect(refusalText(short, 'fr')).toBe('Stock insuffisant pour cette ressource · Acier lourd (0,00/5\u202f000\u00a0T).');
     for (const [resource, words] of [['gold', 'd’or'], ['steel_h', 'd’acier lourd'], ['ore', 'de minerai']] as const) {
       expect(refusalText(travel(notices.podStock(0, 5, resource)), 'fr')).toContain('T ' + words + ')');
@@ -84,7 +84,7 @@ describe('A named refusal', () => {
     const member = travel(flights.fleetMember('hot <Meridian>', inner));
     expect(refusalText(member, 'fr')).toBe('hot <Meridian> · ' + inner.fr);
     const check = flights.unmetCheck({ kind: 'stock', port: 'home', resource: 'steel_h', floor: 5 }, { read: 'value', value: 1.25 });
-    expect(check.en).toBe('Home port stock: at least 5 steel h · 1.25');
+    expect(check.en).toBe('Home port stock: at least 5 heavy steel · 1.25');
     expect(check.fr).toContain('Acier lourd) · 1,25');
   });
   it.each([

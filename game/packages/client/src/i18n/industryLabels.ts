@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 const en = {
@@ -116,6 +117,10 @@ const en = {
   transferring: 'Transferring…',
   confirmDelivery: 'Confirm delivery',
   reviewDelivery: 'Review delivery',
+  distanceParsecs: 'Distance in parsecs',
+  commissionHabitat: 'Commission habitat',
+  orbitalNavigation: 'Orbital navigation',
+  habitatAssembly: 'Habitat assembly',
 };
 
 const fr: typeof en = {
@@ -236,6 +241,10 @@ const fr: typeof en = {
   transferring: 'Transfert…',
   confirmDelivery: 'Confirmer la livraison',
   reviewDelivery: 'Vérifier la livraison',
+  distanceParsecs: 'Distance en parsecs',
+  commissionHabitat: 'Mise en service de l’habitat',
+  orbitalNavigation: 'Navigation orbitale',
+  habitatAssembly: 'Assemblage de l’habitat',
 };
 
 export const industryLabels = { en, fr };

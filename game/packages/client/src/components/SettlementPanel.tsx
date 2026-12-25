@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O2-37 | docs/FLIGHT.md §5 | docs/GAME_BOOK.md §9/14/19 | docs/DESIGN_SYSTEM_APP.md §14.104 | docs/MANUAL_PLAN.md §10.87 */
 /** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.81 | docs/MANUAL_PLAN.md §5 */
@@ -56,18 +57,19 @@ const riskPercent = (r: number) => Number((r * 100).toFixed(2)) + '%';
 
 export function settlementReadout(body: GalaxyBody,lang:'en'|'fr'='en') {
   const t=textFor(lang);
+  const words = fleetLabels[lang].settlement;
   const { ok, reason } = canColonizeBody(body);
   const label = ok
     ? t.galaxy.wildColonizable
     : reason === 'poison_unbuildable'
       ? t.galaxy.wildPoison
       : reason === 'annihilated'
-        ? 'Scorched world — no settlement possible.'
+        ? words.scorched
         : reason === 'owned'
           ? body.owned
-            ? body.awaitingFounders ? 'Unoccupied title · land your first residents' : 'Your colony · transfers at an active port'
-            : 'Inhabited · no settlement possible'
-          : 'No planetary surface';
+            ? body.awaitingFounders ? words.awaitingFounders : words.ownColony
+            : words.inhabited
+          : words.noSurface;
   return { ok, label };
 }
 
@@ -327,7 +329,7 @@ export function SettlementPanel({
                     </div>
                     <Analog
                       kind="horizontal"
-                      name={peopleFieldName(language, language === 'fr' ? 'Personnes à embarquer' : 'People to embark')}
+                      name={peopleFieldName(language, legends.peopleToEmbark)}
                       min={0}
                       max={Math.max(1, max)}
                       value={valid ? Math.min(max, count) : 0}

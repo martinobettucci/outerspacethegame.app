@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3-2f | docs/BOURSE.md §§5/12 | docs/DAT.md §14.31 | docs/DESIGN_SYSTEM_APP.md §14.52 | docs/ANIMATION.md §7 | docs/MANUAL_PLAN.md §10.30 */
@@ -258,6 +259,9 @@ export const exchangeText = {
   buffer: 'Private reserve',
   moveAsset: 'Move object',
   destination: 'Destination',
+  overfill: 'This transfer would overfill the reservoir.',
+  priceCeiling: 'Price ceiling',
+  estimatedBalance: 'Estimated balance',
   unavailable: 'Unavailable',
   noObjects: 'No stored equipment',
   noObjectsHelp: 'Fabricate gear or put a vessel or ground unit in storage at this world.',
@@ -414,6 +418,19 @@ export const exchangeText = {
     purchase: 'Purchase', refund: 'Bid refund', proceeds: 'Sale proceeds',
     liquidity: 'Pool withdrawal', market_closed: 'Market closed', plunder: 'Recovered stock',
     unsold: 'Unsold item returned', void: 'Item from a voided sale',
+  } as Record<string, string>,
+  hp: 'HP',
+  lotBlocks: {
+    'Move this reserve to an active public warehouse.':
+      'Move this reserve to an active public warehouse.',
+    'Wait for the current operation to finish.':
+      'Wait for the current operation to finish.',
+    'Unload the hold and disembark settlers before sale.':
+      'Unload the hold and disembark settlers before sale.',
+    'A crew member is still account-bound.':
+      'A crew member is still account-bound.',
+    'This character is still account-bound.':
+      'This character is still account-bound.',
   } as Record<string, string>,
   states: {
     open: 'Open', withdrawn: 'Withdrawn', sold: 'Sold', void: 'Voided', unsold: 'Unsold',

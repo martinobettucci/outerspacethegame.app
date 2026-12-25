@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-60 | docs/DESIGN_SYSTEM_APP.md §14.94 */
 /** @verifies docs/BACKLOG.md#O1-60 | docs/DESIGN_SYSTEM_APP.md §14.94 */
 /** @verifies docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 */
@@ -10,7 +11,7 @@
  */
 import { expect, test, type Page } from '@playwright/test';
 import { confirmUnlock } from '../proof/confirmUnlock';
-import { BUILDINGS, probeBuildCost, TECH_NODES } from '@atg/shared';
+import { BUILDINGS, probeBuildCost, TECH_NODES, term } from '@atg/shared';
 import { boardHelpers, openCard, pickEmailByDna, registerSovereign, revealCard, selectFleetShip, shot } from './lib.js';
 import { openTab } from '../proof/shipTabs.js';
 
@@ -71,7 +72,7 @@ test('spending the ore of the first mine is announced and stays possible', async
   const tree = page.getByRole('dialog').filter({ has: page.locator('.tech-dossier') });
   const openTree = () => page.getByRole('button', { name: /Technology DNA/ }).click();
   const pick = (key: string) =>
-    tree.getByRole('button', { name: new RegExp('^' + key.replace(/_/g, ' ') + ', tier', 'i') }).click();
+    tree.getByRole('button', { name: new RegExp('^' + term('en', key) + ', tier', 'i') }).click();
 
   // 1. Research, with ore to spare: no notice.
   await openTree();
@@ -357,7 +358,7 @@ test('the building panel, the infrastructure row and the probe rack say the same
   await landOnStarter(page);
   const text = (leaves: number) =>
     `Leaves ${leaves} T of ore. The first ore mine costs ${MINE_T} T and would have to wait.`;
-  const row = page.getByRole('button', { name: 'Level up probe_pad' });
+  const row = page.getByRole('button', { name: 'Level up probe pad' });
   await row.scrollIntoViewIfNeeded();
   await expect(row).toHaveAccessibleDescription(text(left - padUpgradeT));
   await shot(page, 'first-mine-09-infrastructure');

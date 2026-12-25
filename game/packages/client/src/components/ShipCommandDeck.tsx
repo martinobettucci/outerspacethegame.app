@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/DESIGN_SYSTEM_APP.md §5.1/14.43 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 25 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-38 | docs/BACKLOG.md#O1-46 | docs/ASSET_PIPELINE.md §10.12 | docs/DESIGN_SYSTEM_APP.md §§5.1, 14.9, 14.80 | docs/MANUAL_PLAN.md §10.60 | docs/DAT.md §14.60 */
@@ -8,7 +9,7 @@
 /** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.4 | docs/DESIGN_SYSTEM_APP.md §14.16 | docs/MANUAL_PLAN.md §4 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.1 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.11 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
-import {term} from '../i18n/catalogue';
+import {gearNote, slotName, term} from '../i18n/catalogue';
 import { freightLabels } from '../i18n/freightLabels';
 import { resourceName } from '../i18n/terms';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
@@ -50,7 +51,6 @@ import {
   ItemTile,
   ResourceCost,
   ResourceIcon,
-  displayKey,
 } from './InventoryVisuals.tsx';
 import { useDialogFocus } from './useDialogFocus.ts';
 import '../styles/command-deck.css';
@@ -247,7 +247,7 @@ export function ShipCommandDeck({
               </p>
             ) : (
               <p>
-                {ship.hullCategory}
+                {term(lang, ship.hullCategory ?? '')}
                 {ship.hullSize ? ` ${ship.hullSize.toUpperCase()}` : ''} {legends.selectInstalledGearReserveItems}
               </p>
             )}
@@ -290,7 +290,7 @@ export function ShipCommandDeck({
                   return (
                     <article className="cmd-slot-bank" key={family}>
                       <header>
-                        <span>{term(lang, family)}</span>
+                        <span>{slotName(lang, family)}</span>
                         <strong>
                           {fitted.length}/{capacity}
                         </strong>
@@ -323,7 +323,7 @@ export function ShipCommandDeck({
                           );
                         })}
                         {Array.from({ length: Math.max(0, capacity - fitted.length) }, (_, index) => (
-                          <EmptyGridCell key={index} label={legends.emptySlot(term(lang, family))} />
+                          <EmptyGridCell key={index} label={legends.emptySlot(slotName(lang, family))} />
                         ))}
                       </div>
                     </article>
@@ -426,7 +426,7 @@ export function ShipCommandDeck({
             )}
             {homeBerth && ship.containers > 0 && (
               <SupplyShelf
-                source={carrier ? 'Stores · ' + carrier.name : undefined}
+                source={carrier ? legends.shipStores(carrier.name) : undefined}
                 stock={quay.stock}
                 selected={selection?.kind === 'cargo-resource' ? selection.key : undefined}
                 select={(key) => select({ kind: 'cargo-resource', key })}
@@ -519,7 +519,7 @@ export function ShipCommandDeck({
                           </div>
                           <div>
                             <dt>{legends.slotFamily}</dt>
-                            <dd>{term(lang, selectedDefinition.slot)}</dd>
+                            <dd>{slotName(lang, selectedDefinition.slot)}</dd>
                           </div>
                           <div>
                             <dt>{legends.class}</dt>
@@ -528,7 +528,7 @@ export function ShipCommandDeck({
                         </dl>
                         <p>{selectedDefinition.kind === 'upgrade' && selectedDefinition.slot === 'cargo'
                           ? colonyLabels[lang].holdExtension(UPGRADE_EFFECTS.cargo.containersMult[selectedDefinition.level! - 1]!)
-                          : selectedDefinition.note}</p>
+                          : gearNote(lang, selection.key)}</p>
                       </>
                     ) : (
                       <p>{legends.portableFabricatedItem}</p>
@@ -719,7 +719,7 @@ export function ShipCommandDeck({
                           className="ls-button ls-button--accent ls-button--block"
                           onClick={() => (mayFit ? onInstall(selection.key) : onLoadItem(selection.key))}
                         >
-                          {mayFit ? `${legends.installIn} ${term(lang, selectedDefinition.slot)} ${legends.bay}` : legends.loadIntoCargoBox}
+                          {mayFit ? `${legends.installIn} ${slotName(lang, selectedDefinition.slot)} ${legends.bay}` : legends.loadIntoCargoBox}
                         </button>
                         {guest && (
                           <button

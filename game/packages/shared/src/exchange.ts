@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §3/§5/§9–10 | docs/COMBAT.md §9 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §5/§6 */
@@ -9,6 +10,7 @@ import { AMM_FEE_HOUSE_BP, ammQuote, type AmmQuote } from './amm.js';
 import type { AutoTradeRule } from './autoTrade.js';
 import type { RefusalDetail } from './refusals/index.js';
 import { podPrices } from './pods.js';
+import type { IssuedName } from './ships.js';
 import { ALL_RESOURCE_IDS, type ResourceBundle, type ResourceId } from './resources.js';
 import type { Archetype, NpcRole, People, Rarity, VehicleSize } from './types.js';
 
@@ -148,6 +150,8 @@ export interface ExchangeLot {
   id: string;
   key: string;
   name: string;
+  /** Present while the server's own name still stands. Owner's view only. */
+  issuedName?: IssuedName;
   warehouseId?: string | null;
   public?: boolean;
   size?: VehicleSize;
@@ -210,6 +214,8 @@ export interface ExchangeProposal {
   port: string;
   shipId: string;
   ship: string;
+  /** Present for the visitor's own ship, while the server's name stands. */
+  issuedName?: IssuedName;
   partner: string;
   /** From the visitor's perspective, to preserve manual_offers semantics. */
   give: ExchangeParcel;
@@ -224,6 +230,8 @@ export interface ExchangeProposal {
 export interface ExchangeShip {
   id: string;
   name: string;
+  /** Present while the server's own name still stands. Owner's view only. */
+  issuedName?: IssuedName;
   key: string;
   docked: boolean;
   hull: ExchangeHull;

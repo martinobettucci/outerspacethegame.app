@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O6-14 | docs/POP_V2_PLAN.md §BD.1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 k | docs/BALANCE_LOG.md Round 14 | docs/DESIGN_SYSTEM_APP.md §14.26 | docs/MANUAL_PLAN.md §10.4 */
 // census.ts
@@ -5,7 +6,8 @@
 // `t` is in seconds. Strata are ordered youngest to oldest.
 
 import { peopleUnit } from '@atg/shared';
-
+import { engravings } from '../i18n/engravings';
+import type { Language } from '../i18n/terms';
 type Triple = readonly [number, number, number];
 type Stop = readonly [offset: number, colour: string];
 
@@ -16,11 +18,7 @@ interface Box {
   readonly h: number;
 }
 
-const STRATA = [
-  [0, 'YOUNG'],
-  [1, 'ADULT'],
-  [2, 'ELDER'],
-] as const;
+const STRATA = [0, 1, 2] as const;
 
 const MINT: Triple = [196, 244, 220];
 const ORANGE: Triple = [255, 138, 46];
@@ -45,6 +43,7 @@ export function census(
   remaining: readonly [number, number, number],
   travelling: readonly [number, number, number],
   still: boolean,
+  lang: Language = 'en',
 ): void {
   if (!(w > 0 && h > 0)) return;
 
@@ -53,6 +52,7 @@ export function census(
   // Every oscillator is a function of this clock, so `still` is the t = 0 frame.
   const clock = still || !Number.isFinite(t) ? 0 : t;
 
+  const plates = engravings[lang].census;
   const stay = cleanAll(remaining);
   const away = cleanAll(travelling);
   const stayTotal = sum(stay);
@@ -81,9 +81,9 @@ export function census(
     ctx.textBaseline = 'middle';
 
     drawPanel(ctx, width, height);
-    drawBay(ctx, left, 'REMAINING', stay, stayTotal, danger ? ORANGE : MINT, s, clock, 0);
-    drawBay(ctx, right, 'TRAVELLING', away, awayTotal, ICE, s, clock, 2.1);
-    drawGauge(ctx, middle, stayTotal, awayTotal, danger, s, clock);
+    drawBay(ctx, left, plates.remaining, stay, stayTotal, danger ? ORANGE : MINT, s, clock, 0, lang);
+    drawBay(ctx, right, plates.travelling, away, awayTotal, ICE, s, clock, 2.1, lang);
+    drawGauge(ctx, middle, stayTotal, awayTotal, danger, s, clock, lang);
     drawReflections(ctx, width, height, clock);
   } finally {
     ctx.restore();
@@ -287,6 +287,7 @@ function drawBay(
   s: number,
   clock: number,
   phase: number,
+  lang: Language,
 ): void {
   drawWell(ctx, b, 4);
   label(
@@ -303,7 +304,8 @@ function drawBay(
   const nameSize = 8.5 * s;
   const figureW = b.w - 20 * s - 5 * ADVANCE * nameSize;
 
-  for (const [i, name] of STRATA) {
+  for (const i of STRATA) {
+    const name = engravings[lang].census.ages[i]!;
     const value = values[i];
     const top = b.y + b.h * (0.48 + i / 6);
     const y = top + b.h / 12;
@@ -424,6 +426,7 @@ function drawGauge(
   danger: boolean,
   s: number,
   clock: number,
+  lang: Language,
 ): void {
   drawWell(ctx, b, 4);
 
@@ -457,7 +460,7 @@ function drawGauge(
   const angle = (needlePosition(total, traffic, clock) - 0.5) * 2 * HALF_SPAN;
   drawNeedle(ctx, cx, cy, r - band * 0.35, angle, s);
 
-  drawStatus(ctx, { x: b.x + 5, y: statusY, w: b.w - 10, h: statusH }, danger, s);
+  drawStatus(ctx, { x: b.x + 5, y: statusY, w: b.w - 10, h: statusH }, danger, s, lang);
 }
 
 /**
@@ -625,8 +628,8 @@ function drawNeedle(
   ctx.fill();
 }
 
-function drawStatus(ctx: CanvasRenderingContext2D, b: Box, danger: boolean, s: number): void {
-  const text = danger ? 'EMPTY' : 'OCCUPIED';
+function drawStatus(ctx: CanvasRenderingContext2D, b: Box, danger: boolean, s: number, lang: Language): void {
+  const text = danger ? engravings[lang].census.empty : engravings[lang].census.occupied;
   const size = fit(text, 9.5 * s, b.w - 12 * s);
   const x = b.x + b.w / 2;
   const y = b.y + b.h * 0.53;

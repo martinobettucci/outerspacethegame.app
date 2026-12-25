@@ -1,5 +1,8 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O2-19 | docs/FLIGHT.md §17 | docs/GAME_BOOK.md §21/§22 | docs/ANIMATION.md §2 | docs/DESIGN_SYSTEM_APP.md §14.34 | docs/DAT.md §14.16 | docs/MANUAL_PLAN.md §10.13 */
+import { routeValue } from '../i18n/issuedNames';
+import { tankLabel } from '../i18n/displayUnits';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { bridgeLabels } from '../i18n/bridgeLabels';
 import type { GalaxyBody, ShipView } from '../api';
@@ -19,7 +22,8 @@ interface Props {
 }
 
 export function SolarApproach({ star, ship, working, radius, busy, onMode, onSet }: Props) {
-  const legends = bridgeLabels[usePanelLanguage()];
+  const lang = usePanelLanguage();
+  const legends = bridgeLabels[lang];
   const { wear, yieldPerDay } = approachRates(radius);
   const compatible = star.starFuelType === ship.fuelType;
   return (
@@ -44,28 +48,28 @@ export function SolarApproach({ star, ship, working, radius, busy, onMode, onSet
               max={WORK_MAX}
               value={radius}
               disabled={busy}
-              name="Working distance"
-              formatted={radius.toFixed(2) + ' pc'}
+              name={legends.workingDistance}
+              formatted={routeValue(radius, lang, 2) + ' pc'}
               onValue={onSet}
             />
-            <output>{radius.toFixed(2)} pc</output>
+            <output>{routeValue(radius, lang, 2)} pc</output>
           </div>
           <div className="working-readings" aria-live="polite">
             <span>
-              {legends.gross} {star.starFuelType} <b>{yieldPerDay.toFixed(2)} u/d</b>
+              {legends.gross} {tankLabel(lang, star.starFuelType ?? '')} <b>{routeValue(yieldPerDay, lang, 2)} {legends.uD}</b>
             </span>
             <span data-low={wear > 0}>
               {legends.heat}{' '}
               <b>
                 {wear > 0 ? '−' : ''}
-                {wear.toFixed(1)} {legends.hpD}
+                {routeValue(wear, lang, 1)} {legends.hpD}
               </b>
             </span>
           </div>
           <small>
             {compatible
               ? legends.freeSpaceStopChooseHarvest
-              : `${legends.incompatibleTankThisShipNeeds} ` + ship.fuelType + '.'}
+              : `${legends.incompatibleTankThisShipNeeds} ` + tankLabel(lang, ship.fuelType) + '.'}
           </small>
         </>
       ) : (

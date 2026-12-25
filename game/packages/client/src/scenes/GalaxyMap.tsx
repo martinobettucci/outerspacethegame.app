@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-63 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/DESIGN_SYSTEM.md §7 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O1-65 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.81 | docs/DESIGN_SYSTEM_APP.md §14.9/14.97 | docs/MANUAL_PLAN.md §10.79 */
@@ -132,7 +133,7 @@ import { readChart, tellChart, type ChartNotice } from './chartNotice';
 import { localFleet } from '../i18n/issuedNames';
 import { textFor } from '../i18n/language';
 import { surveyName } from '../i18n/surveyNames';
-import { localeFor } from '../i18n/catalogue';
+import { localeFor, term, titleTerm, levelMark, slotName } from '../i18n/catalogue';
 import { resourceName } from '../i18n/terms';
 import {usePendingOrder,useRecord} from '../school/schoolBridge.tsx';
 import { useAppState } from '../state.tsx';
@@ -149,6 +150,7 @@ import { isLanded, whereabouts, worldRoster } from './whereabouts';
 import { standingPorts } from './berthPlan';
 import { CraftRoster } from '../components/CraftRoster';
 import { whereLabels } from '../i18n/whereLabels';
+import { nameCanvas } from '../i18n/canvasNames';
 import type {Plot} from './three/signalBerths';
 import { createChart, type ChartActions } from './three/orrery';
 import { type ChartLabel, chartZoom } from './three/chartLayout';
@@ -468,7 +470,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
   const subject=ships.find(s=>s.id===targeting?.shipId);
   const legId = targeting?.kind === 'ship' ? targeting.legId : undefined;
   // The personal craft lands on a friendly world, never on a bare fix.
-  const contacts=subject&&subject.hullCategory!=='personal'?rendezvous(ships,derelicts,junkFields,subject.id,codes):[];
+  const contacts=subject&&subject.hullCategory!=='personal'?rendezvous(ships,derelicts,junkFields,subject.id,codes,lang):[];
   useEffect(()=>{
     if(targeting&&!subject){setTargeting(null);setCourse(null);setNotice(tellChart('lost'));}
   },[subject,targeting]);
@@ -695,6 +697,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
   const helm=subject&&(ships.find(s=>s.id===subject.followShipId)??subject);
   const courseView=useCourseSight(sceneRef,mountRef,helm?course:null,course?.id?destinationReach(bodies?.find(b=>b.id===course.id)):undefined,
     ()=>helm?courseStart(helm,bodies??[],Date.now()):{x:0,y:0},[backup,gpuCycle].join());
+  useEffect(()=>nameCanvas(mountRef.current,backup?'backup':'chart',lang),[visible,gpuCycle,backup,!!bodies,lang]);
   useEffect(()=>{
     if(bodies)sceneRef.current?.populate(bodies,ships,junkFields,derelicts,stargates,me?.timeScale??1);
   },[visible,gpuCycle,backup,bodies,ships,junkFields,derelicts,stargates,me?.timeScale]);
@@ -967,7 +970,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
             <optgroup label={lang==='fr'?'Épaves':'Wrecks'}>
               {derelicts.map((wreck) => (
                 <option key={wreck.id} value={`wreck:${wreck.id}`}>
-                  {wreck.name} († {wreck.hullCategory} {wreck.hullSize ?? ''}) · {codes.get(wreck.id)}
+                  {wreck.name} († {term(lang, wreck.hullCategory)} {wreck.hullSize ?? ''}) · {codes.get(wreck.id)}
                 </option>
               ))}
             </optgroup>
@@ -979,7 +982,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
             <optgroup label={lang==='fr'?'Flotte':'Fleet'}>
               {ships.map((ship) => (
                 <option key={ship.id} value={`ship:${ship.id}`}>
-                  {ship.hullCategory==='probe'||ships.some(o=>o.id!==ship.id&&o.name===ship.name)?identity(ship,codes):ship.name}
+                  {ship.hullCategory==='probe'||ships.some(o=>o.id!==ship.id&&o.name===ship.name)?identity(ship,codes,lang):ship.name}
                 </option>
               ))}
             </optgroup>
@@ -1106,7 +1109,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                data-signal={signedFlight?.blocked?'held':signedFlight?'working':'off'}
                onClick={()=>openDesk(selectedShip.id)}>
                <TapeIcon size={16} aria-hidden/>{legends.flightProgrammes}
-               {signedFlight&&<small>{signedFlight.blocked?legends.paused:signedFlight.phase}</small>}
+               {signedFlight&&<small>{signedFlight.blocked?legends.paused:recovery.manoeuvres[signedFlight.phase]}</small>}
              </button>}
             <CrewBoard key={'crew-'+selectedShip.id} ship={selectedShip} fleet={ships} refresh={refreshShips}/>
           {selectedShip.anchoredProbeId && (
@@ -1354,7 +1357,8 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                         borderRadius: 'var(--radius-button)',
                         padding: '4px 6px',
                         fontSize: 12,
-                        maxWidth: 120,
+                        flex: '1 1 100%',
+                        minWidth: 0,
                       }}
                     >
                       {nearby.map((s) => (
@@ -1449,7 +1453,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
               ) : (
                 Object.entries(selectedShip.cargo).map(([res, tons]) => (
                   <span key={res} style={{ fontFamily: 'var(--font-mono)' }}>
-                    {res.replace('_', ' ')} · {tons.toFixed(1)} {t.galaxy.tons}
+                    {term(lang, res)} · {tons.toFixed(1)} {t.galaxy.tons}
                   </span>
                 ))
               )}
@@ -1458,7 +1462,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                 <span style={{ fontFamily: 'var(--font-mono)' }}>
                   {t.galaxy.itemHold} :{' '}
                   {selectedShip.itemCargo
-                    .map((k) => k.replace(/_/g, ' '))
+                    .map((k) => term(lang, k))
                     .join(' · ')}
                 </span>
               )}
@@ -1476,13 +1480,16 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                         border: '1px solid var(--stroke-subtle)',
                         borderRadius: 'var(--radius-button)',
                         padding: '4px 6px',
+                        fontFamily: 'var(--font-body)',
                         fontSize: 12,
-                        maxWidth: 150,
+                        // The longest fitting is read whole: the list has its own line.
+                        flex: '1 1 100%',
+                        minWidth: 0,
                       }}
                     >
                       {installGearList.map((i) => (
                         <option key={i.itemKey} value={i.itemKey}>
-                          {i.itemKey.replace(/_/g, ' ')} ×{i.count}
+                          {titleTerm(lang, i.itemKey)} ×{i.count}
                         </option>
                       ))}
                     </select>
@@ -1564,12 +1571,13 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                         borderRadius: 'var(--radius-button)',
                         padding: '4px 6px',
                         fontSize: 12,
-                        maxWidth: 110,
+                        flex: '1 1 100%',
+                        minWidth: 0,
                       }}
                     >
                       {Object.keys(selectedShip.cargo).map((r) => (
                         <option key={r} value={r}>
-                          {r.replace('_', ' ')}
+                          {resourceName(lang, r)}
                         </option>
                       ))}
                     </select>
@@ -1648,7 +1656,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                     >
                       {ALL_RESOURCE_IDS.map((r) => (
                         <option key={r} value={r}>
-                          {r.replace('_', ' ')}
+                          {resourceName(lang, r)}
                         </option>
                       ))}
                     </select>
@@ -1761,7 +1769,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                     }}
                   >
                     {t.galaxy.gearInstalling} —{' '}
-                    {selectedShip.installingItem.replace(/_/g, ' ')}
+                    {term(lang, selectedShip.installingItem)}
                   </span>
                 ) : fittings.length > 0 ? (
                   <div style={{ display: 'grid', gap: 6 }}>
@@ -1782,7 +1790,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                         <option value="">—</option>
                         {fittings.map((i) => (
                           <option key={i.itemKey} value={i.itemKey}>
-                            {i.itemKey.replace(/_/g, ' ')} ×{i.count}
+                            {titleTerm(lang, i.itemKey)} ×{i.count}
                           </option>
                         ))}
                       </select>
@@ -1852,7 +1860,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
             <span style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
               {selectedShip.accessories.length > 0 &&
                 `${t.galaxy.gearAccessories} : ${selectedShip.accessories
-                  .map((a) => a.replace(/_/g, ' '))
+                  .map((a) => term(lang, a))
                   .join(', ')}`}
               {selectedShip.accessories.length > 0 &&
               Object.keys(selectedShip.upgrades).length > 0
@@ -1862,7 +1870,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                 `${t.galaxy.gearUpgrades} : ${Object.entries(
                   selectedShip.upgrades,
                 )
-                  .map(([slot, lvl]) => `${slot} L${lvl}`)
+                  .map(([slot, lvl]) => `${slotName(lang, slot)} ${levelMark(lang, lvl)}`)
                   .join(', ')}`}
             </span>
           )}
@@ -1922,7 +1930,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                   )}
                   {warehouse.stock.map((s) => (
                     <span key={s.resource}>
-                      {s.resource.replace('_', ' ')} · {s.amountT} {t.galaxy.tons}
+                      {term(lang, s.resource)} · {s.amountT} {t.galaxy.tons}
                     </span>
                   ))}
                 </div>
@@ -1939,7 +1947,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                         <option value="">—</option>
                         {warehouse.stock.map((s) => (
                           <option key={s.resource} value={s.resource}>
-                            {s.resource.replace('_', ' ')}
+                            {resourceName(lang, s.resource)}
                           </option>
                         ))}
                       </select>
@@ -1967,7 +1975,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                       >
                         {ALL_RESOURCE_IDS.map((r) => (
                           <option key={r} value={r}>
-                            {r.replace('_', ' ')}
+                            {resourceName(lang, r)}
                           </option>
                         ))}
                       </select>
@@ -2031,8 +2039,8 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                       }}
                     >
                       <span>
-                        {o.getTons} {t.galaxy.tons} {o.getResource.replace('_', ' ')} ←{' '}
-                        {o.giveTons} {t.galaxy.tons} {o.giveResource.replace('_', ' ')}
+                        {o.getTons} {t.galaxy.tons} {term(lang, o.getResource)} ←{' '}
+                        {o.giveTons} {t.galaxy.tons} {term(lang, o.giveResource)}
                       </span>
                       <button
                         type="button"
@@ -2086,13 +2094,13 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                         }}
                       >
                         <span style={{ fontFamily: 'var(--font-mono)' }}>
-                          AMM {s.x.replace('_', ' ')} ⇄ {s.y.replace('_', ' ')} ·{' '}
+                          AMM {term(lang, s.x)} ⇄ {term(lang, s.y)} ·{' '}
                           {s.rx}/{s.ry} {t.galaxy.tons} {legends.spot} {s.spot} ·{' '}
                           {s.lpFeeBp}+{s.houseFeeBp} {legends.bp}
                         </span>
                         <div style={{ display: 'flex', gap: 6 }}>
                           <select
-                            aria-label={`${t.galaxy.ammGiveLeg} ${s.x} ${s.y}`}
+                            aria-label={`${t.galaxy.ammGiveLeg} ${term(lang, s.x)} ${term(lang, s.y)}`}
                             value={give}
                             onChange={(e) =>
                               setAmmGiveByKey((cur) => ({
@@ -2111,12 +2119,12 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                           >
                             {[s.x, s.y].map((r) => (
                               <option key={r} value={r}>
-                                {r.replace('_', ' ')}
+                                {resourceName(lang, r)}
                               </option>
                             ))}
                           </select>
                           <input
-                            aria-label={`${t.galaxy.ammTrade} ${s.x} ${s.y}`}
+                            aria-label={`${t.galaxy.ammTrade} ${term(lang, s.x)} ${term(lang, s.y)}`}
                             type="number"
                             min={0.1}
                             step={0.1}
@@ -2185,14 +2193,14 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                     }}
                   >
                     <span style={{ fontFamily: 'var(--font-mono)' }}>
-                      {s.give.replace('_', ' ')} → {s.get.replace('_', ' ')} @{' '}
+                      {term(lang, s.give)} → {term(lang, s.get)} @{' '}
                       {s.rate}
                       {' · '}
                       {s.payableStockT} {t.galaxy.tons} {t.galaxy.marketStock}
                     </span>
                     <div style={{ display: 'flex', gap: 6 }}>
                       <input
-                        aria-label={`${t.galaxy.marketTrade} ${s.give}`}
+                        aria-label={`${t.galaxy.marketTrade} ${term(lang, s.give)}`}
                         type="number"
                         min={0.1}
                         step={0.1}
@@ -2278,7 +2286,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                     >
                       {ALL_RESOURCE_IDS.map((r) => (
                         <option key={r} value={r}>
-                          {r.replace('_', ' ')}
+                          {resourceName(lang, r)}
                         </option>
                       ))}
                     </select>
@@ -2297,7 +2305,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                     >
                       {ALL_RESOURCE_IDS.map((r) => (
                         <option key={r} value={r}>
-                          {r.replace('_', ' ')}
+                          {resourceName(lang, r)}
                         </option>
                       ))}
                     </select>
@@ -2497,7 +2505,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
               return (
                 <section
                   key={a}
-                  aria-label={`${t.galaxy.convTitle} — ${a.replace(/_/g, ' ')}`}
+                  aria-label={`${t.galaxy.convTitle} — ${term(lang, a)}`}
                   style={{
                     fontSize: 12,
                     color: 'var(--text-secondary)',
@@ -2510,7 +2518,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                 >
                   <div className="ls-help-title">
                     <strong style={{ color: 'var(--text-primary)' }}>
-                      {a.replace(/_/g, ' ')} — {t.galaxy.convTitle}
+                      {term(lang, a)} — {t.galaxy.convTitle}
                     </strong>
                     <HelpMark topic="conversions" />
                   </div>
@@ -2798,7 +2806,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                 setNotice(tellChart('landItemRefused',err));
               }
             }}
-            homeBerth={servicing?'Carrier · '+servicing.name:selectedShip.status==='docked'?homeDock?.name:undefined}
+            homeBerth={servicing?(lang==='fr'?'Porteur · ':'Carrier · ')+servicing.name:selectedShip.status==='docked'?homeDock?.name:undefined}
             onTransfer={async (resource,tons,direction)=>{
               await api.transferCargo(selectedShip.id,{resource,tons,direction,carrierId:servicing?.id});
               await refreshShips();

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O2-37 | docs/FLIGHT.md §5 | docs/GAME_BOOK.md §9/14/19 | docs/DESIGN_SYSTEM_APP.md §14.104 | docs/MANUAL_PLAN.md §10.87 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.55, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
@@ -37,12 +38,12 @@ export function ProgressLine({
   const waiting = order.status === 'no_line' || order.status === 'starved';
   const state =
     order.status === 'no_line'
-      ? 'L3 line needed'
+      ? legends.lineNeeded
       : order.status === 'starved'
-        ? 'Awaiting stock'
+        ? legends.awaitingStock
         : order.status === 'queued'
-          ? 'Queue · ' + order.position
-          : 'Machining';
+          ? legends.queuePlace + ' · ' + order.position
+          : legends.machining;
   return (
     <span className="work-meter" data-state={order.status} data-details={details || undefined}>
       {label && <strong>{label}</strong>}

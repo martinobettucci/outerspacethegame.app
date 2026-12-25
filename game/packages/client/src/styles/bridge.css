@@ -456,3 +456,9 @@ a.ls-ribbon__brand:hover strong{color:#fff7d9;text-shadow:var(--phosphor-amber)}
 }
 .atg-station strong{font:650 13px/18px var(--font-mono);color:var(--dial-light);text-shadow:var(--phosphor)}
 @media(prefers-reduced-motion:reduce){.ls-shell{transition:none}}
+
+/** @spec docs/BACKLOG.md#O1-52 | docs/DESIGN_SYSTEM_APP.md §14.109 */
+/* On a phone the painted lamp gives its room to the name of the station. */
+@media (max-height:639px){
+  .ls-ribbon__location::after{content:none}
+}

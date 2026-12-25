@@ -1,6 +1,8 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
+import { term, localeFor } from '../i18n/catalogue';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { fleetLabels } from '../i18n/fleetLabels';
 import { Dumpers } from './Attribution';
@@ -26,11 +28,12 @@ import { despatch } from './despatch';
 import type { pressure } from './recovery';
 
 export function Scope({ rack }: { rack: NonNullable<ReturnType<typeof pressure>> }) {
+  const lang = usePanelLanguage();
   return (
     <Display
       height={66}
       paint={(ctx, t, reduced) =>
-        despatch(ctx, 250, 66, rack.food, rack.water, rack.air, rack.days, rack.threshold, t, reduced)
+        despatch(ctx, 250, 66, rack.food, rack.water, rack.air, rack.days, rack.threshold, t, reduced, lang)
       }
     />
   );
@@ -126,7 +129,8 @@ export function RecoveryWatch({
   close: () => void;
   select: (ship: ShipView, approach: boolean) => void;
 }) {
-  const legends = fleetLabels[usePanelLanguage()];
+  const lang = usePanelLanguage();
+  const legends = fleetLabels[lang];
   const craft = recoveryCraft(mark, fleet);
   const rescue = mark.kind === 'wreck';
   const field = rescue ? scrap.find((f) => sameCell(f, mark.point)) : mark.point;
@@ -159,13 +163,13 @@ export function RecoveryWatch({
       <div className="watch-ident">
         <b>{rescue ? mark.point.name : legends.driftingMetal}</b>
         <span>
-          {rescue ? mark.point.hullCategory + ' ' + (mark.point.hullSize ?? '') : legends.cell} · {signal}
+          {rescue ? term(lang, mark.point.hullCategory) + ' ' + (mark.point.hullSize ?? '') : legends.cell} · {signal}
         </span>
       </div>
       {craft && (
         <Display
           height={88}
-          paint={(ctx, t, still) => search(ctx, 260, 88, craft.bearing, craft.distance, amount, t, still)}
+          paint={(ctx, t, still) => search(ctx, 260, 88, craft.bearing, craft.distance, amount, t, still, lang)}
         />
       )}
       <dl>
@@ -177,7 +181,7 @@ export function RecoveryWatch({
           <>
             <dt>Fragments</dt>
             <dd>
-              {amount.toLocaleString('en-US', { maximumFractionDigits: 2 })} T · −
+              {amount.toLocaleString(localeFor(lang), { maximumFractionDigits: 2 })} T · −
               {+(amount * JUNK_HAZARD_HP_PER_T_PER_DAY).toFixed(3)} {legends.hpD}
             </dd>
           </>
@@ -211,7 +215,7 @@ export function RecoveryWatch({
         <>
           <div className="watch-craft">
             <b>{craft.here ? legends.onStation : legends.recoveryShip}</b>
-            <span>{identity(craft.ship,codes)}</span>
+            <span>{identity(craft.ship,codes,lang)}</span>
           </div>
           {!craft.available && (
             <p>

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O2-37 | docs/FLIGHT.md §5 | docs/GAME_BOOK.md §9/14/19 | docs/DESIGN_SYSTEM_APP.md §14.104 | docs/MANUAL_PLAN.md §10.87 */
 /** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.81 | docs/MANUAL_PLAN.md §5 */
@@ -7,6 +8,8 @@
 import { berthLabels } from '../i18n/berthLabels';
 import { yardExitOf } from '@atg/shared';
 import './foundingSupplies.css';
+import { resourceName } from '../i18n/terms';
+import { term } from '../i18n/catalogue';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { formatPeople } from '../i18n/displayUnits';
 import { colonyLabels } from '../i18n/colonyLabels';
@@ -37,9 +40,9 @@ export function launchEstimate(world: LaunchWorld) {
   const targets = CRUSADER.birthStock;
   const stores = (
     [
-      ['Oxygen', available('oxygen'), targets.oxygen!],
-      ['Water', available('water'), targets.water!],
-      ['Food', FOOD_RESOURCES.reduce((mass, key) => mass + available(key), 0), targets.food_1!],
+      ['oxygen', available('oxygen'), targets.oxygen!],
+      ['water', available('water'), targets.water!],
+      ['food', FOOD_RESOURCES.reduce((mass, key) => mass + available(key), 0), targets.food_1!],
     ] as const
   ).map(([name, value, cap]) => ({ name, tons: Math.min(value, cap), cap, short: value < cap }));
   return { migration, remaining: leftBehind(world.population, migration.total), stores };
@@ -74,7 +77,7 @@ export function YardReadout({
           src={hullPortrait({ hullCategory: category, hullSize: size })}
         />
         <div>
-          <strong>{carrier ? 'Crusader' : category + ' ' + size.toUpperCase()}</strong>
+          <strong>{carrier ? 'Crusader' : term(lang, category) + ' ' + size.toUpperCase()}</strong>
           <span>
             {MIN_CREW[size]} {legends.crewInline} {hull.containers} {legends.slots}
           </span>
@@ -99,7 +102,7 @@ export function YardReadout({
           <div className="yard-tanks">
             {estimate.stores.map((store) => (
               <span key={store.name} data-short={store.short}>
-                {store.name}
+                {store.name === 'food' ? legends.food : resourceName(lang, store.name)}
                 <strong>
                   {cargoMass(store.tons)}/{store.cap} T
                 </strong>

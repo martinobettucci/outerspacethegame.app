@@ -1,6 +1,9 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
 // mixMeters.ts: twin peak meter, 268 x 84 CSS px. Device scaling is the caller's transform.
 
+import { engravings } from '../i18n/engravings';
+import type { Language } from '../i18n/terms';
 type Ctx = CanvasRenderingContext2D;
 type Stop = readonly [offset: number, color: string];
 
@@ -369,7 +372,7 @@ function drawCover(c: Ctx): void {
   drawScrew(c, 64, 66.6, 2.3, 0.32); // mechanical zero adjuster
 }
 
-function drawStaticMeter(c: Ctx, originX: number, channel: 'L' | 'R', noise: () => number): void {
+function drawStaticMeter(c: Ctx, originX: number, channel: 'L' | 'R', noise: () => number, lang: Language): void {
   c.save();
   c.translate(originX, METER_Y);
 
@@ -439,9 +442,9 @@ function drawStaticMeter(c: Ctx, originX: number, channel: 'L' | 'R', noise: () 
   c.textBaseline = 'middle';
   drawScale(c);
   text(c, 'dB', 64, 36, 8, '#1c1a16');
-  text(c, 'PEAK', 64, 43.5, 4.8, '#4a4336');
+  text(c, engravings[lang].meter.peak, 64, 43.5, 4.8, '#4a4336');
   text(c, channel, 17, 52.5, 11, '#1c1a16');
-  text(c, 'OVER', LAMP_X, 57.6, 4.8, '#8d1713');
+  text(c, engravings[lang].meter.over, LAMP_X, 57.6, 4.8, '#8d1713');
   drawCover(c);
 
   c.fillStyle = linear(c, 0, 5, 0, 12, [
@@ -480,7 +483,7 @@ function drawStaticMeter(c: Ctx, originX: number, channel: 'L' | 'R', noise: () 
   c.restore();
 }
 
-function drawPlate(c: Ctx): void {
+function drawPlate(c: Ctx, lang: Language): void {
   const noise = createNoise(1993);
   c.save();
   roundedPath(c, 0, 0, WIDTH, HEIGHT, 3);
@@ -508,8 +511,8 @@ function drawPlate(c: Ctx): void {
   c.stroke();
   c.restore();
 
-  drawStaticMeter(c, LEFT_X, 'L', noise);
-  drawStaticMeter(c, RIGHT_X, 'R', noise);
+  drawStaticMeter(c, LEFT_X, 'L', noise, lang);
+  drawStaticMeter(c, RIGHT_X, 'R', noise, lang);
 }
 
 /* ---------- Moving parts and light ---------- */
@@ -681,13 +684,13 @@ function deviceScale(ctx: Ctx): number {
   return Number.isFinite(s) ? clamp(Math.ceil(s * 4 - 1e-6) / 4, 1, 4) : 1;
 }
 
-function createPlate(ctx: Ctx, scale: number): Plate | undefined {
+function createPlate(ctx: Ctx, scale: number, lang: Language): Plate | undefined {
   const w = Math.ceil(WIDTH * scale);
   const h = Math.ceil(HEIGHT * scale);
 
   const render = (image: CanvasImageSource, c: Ctx): Plate => {
     c.scale(w / WIDTH, h / HEIGHT);
-    drawPlate(c);
+    drawPlate(c, lang);
     return { image, scale };
   };
 
@@ -718,7 +721,7 @@ function createPlate(ctx: Ctx, scale: number): Plate | undefined {
 
 /* ---------- Public component ---------- */
 
-export function mixMeters(ctx: CanvasRenderingContext2D): MixMeters {
+export function mixMeters(ctx: CanvasRenderingContext2D, lang: Language = 'en'): MixMeters {
   // Slightly unequal movements: no two real coils are perfectly matched.
   const left = createMovement(30, 0.72);
   const right = createMovement(29.2, 0.74);
@@ -738,12 +741,12 @@ export function mixMeters(ctx: CanvasRenderingContext2D): MixMeters {
     if (cacheable) {
       const scale = deviceScale(ctx);
       if (plate?.scale !== scale) {
-        plate = createPlate(ctx, scale);
+        plate = createPlate(ctx, scale, lang);
         cacheable = plate !== undefined;
       }
     }
     if (plate) ctx.drawImage(plate.image, 0, 0, WIDTH, HEIGHT);
-    else drawPlate(ctx);
+    else drawPlate(ctx, lang);
   }
 
   return {

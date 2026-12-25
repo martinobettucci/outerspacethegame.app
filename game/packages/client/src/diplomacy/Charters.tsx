@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.55, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
@@ -16,7 +17,7 @@ import {
 } from '@atg/shared';
 import { useAppState } from '../state.tsx';
 import { ResourceIcon } from '../components/InventoryVisuals.js';
-import { count, date, labelOf, useCouncil, useFeed } from './orders.js';
+import { count, date, useCouncil, useFeed } from './orders.js';
 import { Banner, Delayed, Empty, Heading, Picker, Seal, Waiting } from './Pieces.js';
 import { Roster } from './Roster.js';
 
@@ -64,8 +65,8 @@ function NewCharter({ seats, onCreate }: { seats: Seat[]; onCreate: (id: string)
         </div>
       </header>
       <form className="dip-form" onSubmit={(event) => void submit(event)}>
-        <Picker label="Headquarters" value={seat?.id ?? ''} items={seats.map((s) =>
-          ({ id: s.id, name: `${s.name} · ${count(s.cells)} T fuel cells available` }))}
+        <Picker label={legends.headquarters} value={seat?.id ?? ''} items={seats.map((s) =>
+          ({ id: s.id, name: legends.cellsAvailable(s.name, count(s.cells, lang)) }))}
           onChange={setPicked} />
         <div className="dip-fields dip-fields--name">
           <label className="dip-field">
@@ -91,7 +92,7 @@ function NewCharter({ seats, onCreate }: { seats: Seat[]; onCreate: (id: string)
                 <input type="radio" name="crest" checked={choice === crest} value={choice}
                   onChange={() => setCrest(choice)} />
                 <Seal crest={choice} size={33} />
-                <span>{labelOf(choice)}</span>
+                <span>{legends.crests[choice]}</span>
                 {choice === crest && <Check size={14} aria-hidden />}
               </label>
             ))}
@@ -117,15 +118,15 @@ function Founding({ group, seat }: { group: FactionDossier; seat?: Seat }) {
   const signed = group.roster.filter((p) => p.role === 'owner' || p.role === 'founder').length;
   const owner = group.role === 'owner';
   const need = Math.max(0, CHARTER_FOUNDERS - signed);
-  const reason = !seat ? 'Restore an active headquarters at the founding seat or cancel this draft.' :
-    seat.cells < CHARTER_CELLS ? `Deliver ${count(CHARTER_CELLS - seat.cells)} T more fuel cells at ${seat.name}.` :
-    need > 0 ? `Waiting for ${need} more signature${need > 1 ? 's' : ''}.` : null;
+  const reason = !seat ? legends.restoreSeat :
+    seat.cells < CHARTER_CELLS ? legends.deliverCells(count(CHARTER_CELLS - seat.cells, lang), seat.name) :
+    need > 0 ? legends.waitingSignatures(need) : null;
   return (
     <section className="dip-founding dip-stack">
       <div className="dip-receipt">
         <span className="dip-line"><Users aria-hidden size={16} /> {signed}/{CHARTER_FOUNDERS} signatures</span>
         {owner && <span className="dip-line"><ResourceIcon resource="fuel_cells" size={23} />
-          {seat ? count(seat.cells) : '—'}/{CHARTER_CELLS} T</span>}
+          {seat ? count(seat.cells, lang) : '—'}/{CHARTER_CELLS} T</span>}
       </div>
       <div className="dip-progress" aria-hidden>
         {Array.from({ length: CHARTER_FOUNDERS }, (_item, i) =>
@@ -196,7 +197,7 @@ function Dossier({ group, data }: { group: FactionDossier; data: Assembly }) {
       <header className="dip-art dip-art--banner">
         <Seal crest={group.crest} size={66} />
         <div>
-          <span className="dip-eyebrow">{group.tag} · {invitation ? 'Invitation' : labelOf(group.role)}</span>
+          <span className="dip-eyebrow">{group.tag} · {invitation ? legends.invitation : legends.roles[group.role]}</span>
           <h2>{group.name}</h2>
           <p>{group.mintedAt ? `${legends.founded} ${date(group.mintedAt, lang)}` : legends.proposed} {legends.by} {group.ownerName}
             {group.seatName ? ` · ${group.seatName}` : ''}</p>
@@ -253,7 +254,7 @@ export function Charters() {
   const { me, setView } = useAppState();
   const { data, error, retry } = useFeed<Assembly>('/diplomacy/assembly');
   const [picked, setPicked] = useState<string>();
-  if (!data) return <Waiting error={error} retry={retry} label="Gathering the assembly" />;
+  if (!data) return <Waiting error={error} retry={retry} label={legends.gatheringAssembly} />;
   const own = data.factions.find((f) => f.role === 'owner' || f.role === 'moderator' || f.role === 'member');
   const group = !own && picked === 'create' ? undefined :
     data.factions.find((f) => f.id === picked) ?? own ?? data.factions[0];
@@ -288,7 +289,7 @@ export function Charters() {
               <Seal crest={f.crest} size={31} />
               <span className="dip-contact">
                 <strong>{f.name}</strong>
-                <span data-state={f.role}>{f.tag} · {labelOf(f.role)}</span>
+                <span data-state={f.role}>{f.tag} · {legends.roles[f.role]}</span>
               </span>
             </button>
           ))}

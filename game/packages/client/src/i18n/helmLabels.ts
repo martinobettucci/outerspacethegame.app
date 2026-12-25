@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O1-56 | docs/FLIGHT.md §27.1 | docs/GAME_BOOK.md §21 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/MANUAL_PLAN.md §10.49 */
 /** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/DESIGN_SYSTEM_APP.md §14.5/14.54 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-25 | docs/FLIGHT.md §20 | docs/DESIGN_SYSTEM_APP.md §14.54 | docs/MANUAL_PLAN.md §5 */
@@ -173,6 +174,7 @@ const en = {
   tFood: 'T food ·',
   tWater: 'T water ·',
   legacyAir: 'Legacy air',
+  shipStores: (name: string) => 'Stores · ' + name,
 };
 
 const fr: typeof en = {
@@ -349,6 +351,7 @@ const fr: typeof en = {
   tFood: 'T de nourriture ·',
   tWater: 'T d’eau ·',
   legacyAir: 'Ancienne réserve d’air',
+  shipStores: (name: string) => 'Réserves · ' + name,
 };
 
 export const helmLabels = { en, fr };

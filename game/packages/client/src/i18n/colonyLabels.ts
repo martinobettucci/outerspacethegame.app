@@ -1,9 +1,12 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
 /** @spec docs/BACKLOG.md#O2-37 | docs/DESIGN_SYSTEM_APP.md §14.104 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O4-19 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
+import { frenchOf } from '@atg/shared';
+
 const en = {
   shiftOnline: 'ONLINE',
   noShifts: 'No active shifts',
@@ -44,7 +47,7 @@ const en = {
   openGarrison: 'Open garrison',
   openOrbitalChart: 'Open orbital chart',
   productionRoute: 'Production route',
-  extracting: 'Extracting',
+  extracting: (resource: string) => 'Extracting ' + resource,
   minting: 'Minting',
   friendsAllies: 'Friends (allies)',
   neighboursDirectFlight: 'Neighbours (direct flight)',
@@ -281,6 +284,25 @@ const en = {
     'Import materials by gate or freighter. No natural deposits or trace extraction.',
   mask: 'mask',
   floor: 'floor',
+  emptyBay: (family: string, n: number) => `Empty ${family} bay ${n}`,
+  freeItemCell: 'Free item cell',
+  freeBerth: (size: string) => `Free ${size} berth`,
+  noCapacity: (size: string) => `No ${size} capacity`,
+  gearKinds: { accessory: 'accessory', upgrade: 'upgrade' },
+  siteRepair: 'Site repair',
+  intact: 'Intact',
+  repairLocked: 'Locked during siege or occupation',
+  repairInactive: 'Wait for an active site',
+  repairShort: (tons: number) => `Need ${tons} T more ore`,
+  lineNeeded: 'L3 line needed',
+  awaitingStock: 'Awaiting stock',
+  queuePlace: 'Queue',
+  machining: 'Machining',
+  hullAssembly: 'Hull assembly',
+  extract: 'Extract',
+  food: 'Food',
+  noxOrder: 'Nox order in kilograms',
+  constructionDeck: 'CONSTRUCTION DECK',
 };
 
 const fr: typeof en = {
@@ -324,7 +346,7 @@ const fr: typeof en = {
   openGarrison: 'Ouvrir la garnison',
   openOrbitalChart: 'Ouvrir la carte orbitale',
   productionRoute: 'Filière de production',
-  extracting: 'Extraction de',
+  extracting: (resource: string) => 'Extraction ' + frenchOf(resource),
   minting: 'Production de',
   friendsAllies: 'Amis (alliés)',
   neighboursDirectFlight: 'Voisins (vol direct)',
@@ -567,6 +589,25 @@ const fr: typeof en = {
     'Importez les matériaux par une porte ou un cargo. Aucun gisement naturel ni extraction de traces.',
   mask: 'masque',
   floor: 'plancher',
+  emptyBay: (family, n) => `Case ${n} vide · ${family}`,
+  freeItemCell: 'Case d’objet libre',
+  freeBerth: (size) => `Place ${size} libre`,
+  noCapacity: (size) => `Aucune place ${size}`,
+  gearKinds: { accessory: 'accessoire', upgrade: 'amélioration' },
+  siteRepair: 'Réparation du site',
+  intact: 'Aucun dégât',
+  repairLocked: 'Impossible pendant un siège ou une occupation',
+  repairInactive: 'Attendez que le site soit en activité',
+  repairShort: (tons) => `Il manque ${String(tons).replace('.', ',')} T de minerai`,
+  lineNeeded: 'Chaîne N3 requise',
+  awaitingStock: 'En attente de stock',
+  queuePlace: 'File',
+  machining: 'Usinage',
+  hullAssembly: 'Assemblage de la coque',
+  extract: 'Extraire',
+  food: 'Vivres',
+  noxOrder: 'Commande de nox en kilogrammes',
+  constructionDeck: 'PONT DE CONSTRUCTION',
 };
 
 export const colonyLabels = { en, fr };

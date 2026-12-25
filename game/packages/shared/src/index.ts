@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 export { decimal, equipmentLevel, factLabel, refusals, refusalDetail, refusalText, readRefusal, type Refusals, type Notice, type RefusalDetail, type RefusalFact } from './refusals/index.js';
@@ -98,7 +99,8 @@ export * as custodyClock from './registry/receiptTime.js';
 export * as custodyGoods from './registry/groundReturn.js';
 export * as magazine from './registry/magazine.js';
 
-export { type Language, resourceName, peopleNames, roleNames } from './vocabulary/terms.js';
-export { localeFor, term, titleTerm } from './vocabulary/catalogue.js';
+export { type Language, isResource, resourceName, peopleNames, roleNames } from './vocabulary/terms.js';
+export { frenchOf, knownTerm, levelMark, localeFor, recipeName, slotName, term, titleTerm } from './vocabulary/catalogue.js';
+export { buildingEffect, gearNote, unitNote } from './vocabulary/notes.js';
 export * from './holdOutput.js';
 export * from './people.js';

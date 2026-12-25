@@ -1,12 +1,14 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O1-47 | docs/DESIGN_SYSTEM_APP.md §§14.51, 14.81 | docs/DAT.md §14.61 | docs/MANUAL_PLAN.md §10.62 */
 /** @spec docs/BACKLOG.md#O4-3 | docs/BACKLOG.md#O4-4 | docs/COMBAT.md §§12–13 | docs/SCHEMA.md §089 | docs/DAT.md §§14.34–14.35 | docs/DESIGN_SYSTEM_APP.md §§14.58–14.59 | docs/MANUAL_PLAN.md §§10.35–10.36 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 import type { Archetype, Climate, HullCategory, People, Rarity } from '../types.js';
-import type { UnitKey } from '../units.js';
-import type { BuildingKey } from '../buildings.js';
+import type { ItemSlot } from '../items.js';
+import type { RecipeId } from '../recipes.js';
 import type { ResourceTier } from '../resources.js';
-import { peopleNames, roleNames, type Language } from './terms.js';
+import { buildingNames, gearNames, hullNames, recipeNames, slotNames, unitNames } from './names.js';
+import { isResource, peopleNames, resourceName, roleNames, type Language } from './terms.js';
 
 const french = {
   basic: 'de base',
@@ -37,35 +39,6 @@ const french = {
   diplomacy_bonus: 'diplomatie',
   combat_bonus: 'combat',
   intel_bonus: 'renseignement',
-  telescope: 'télescope',
-  probe_pad: 'rampe de sondes',
-  depot: 'dépôt',
-  warehouse: 'entrepôt',
-  mine: 'mine',
-  farm: 'ferme',
-  waterworks: 'station de pompage',
-  smelter: 'fonderie',
-  crystal_extractor: 'extracteur de cristaux',
-  refinery: 'raffinerie',
-  fuelcell_plant: 'usine de cellules',
-  spaceport: 'port spatial',
-  workshop: 'atelier',
-  market: 'marché',
-  residential: 'habitations',
-  lab: 'laboratoire',
-  clinic: 'clinique',
-  obs_station: 'station OBS',
-  shipyard: 'chantier naval',
-  military_district: 'district militaire',
-  weapon_foundry: 'arsenal',
-  research_center: 'centre de recherche',
-  diplomatic_district: 'district diplomatique',
-  casino: 'casino',
-  commerce_district: 'district commercial',
-  faction_hq: 'quartier général de faction',
-  stargate_yard: 'chantier de portes stellaires',
-  terraformer: 'terraformeur',
-  artificial_planet_yard: 'chantier de planètes artificielles',
   planet: 'planète',
   body: 'monde',
   building: 'bâtiment',
@@ -73,12 +46,6 @@ const french = {
   unit: 'unité',
   probe: 'sonde',
   vehicle: 'véhicule',
-  turret_light: 'tourelle légère',
-  turret_heavy: 'tourelle lourde',
-  cannon: 'canon orbital',
-  tank_ground: 'char terrestre',
-  tank_antiair: 'char antiaérien',
-  tank_combined: 'char polyvalent',
   colony_program: 'programme colonial',
   combat: 'combat',
   cargo: 'cargo',
@@ -114,65 +81,7 @@ const french = {
   obs: 'OBS',
   weapon: 'arme',
   fuel: 'carburant',
-  advanced_refueling_system: 'système de ravitaillement avancé',
-  apothecary_still: 'alambic médical',
-  arc_furnace: 'four à arc',
-  armor_l2: 'blindage N2',
-  armor_l3: 'blindage N3',
-  ballast_shielding: 'bouclier de ballast',
-  berth_module: 'module de couchettes',
-  bilge_purifier: 'purificateur de cale',
-  cargo_l1: 'extension de soute N1',
-  cargo_l2: 'extension de soute N2',
-  cargo_netting: 'filet de fret',
-  cell_cracker: 'craqueur de cellules',
-  cell_decompressor: 'décompresseur de cellules',
-  claim_rig: 'module de revendication',
-  colonizer: 'colonisateur',
-  course_optimizer: 'optimiseur de cap',
-  cryo_larder: 'garde-manger cryogénique',
-  cryo_stasis_pod: 'capsule de cryostase',
-  deep_scan_pulse: 'sondeur à impulsions',
-  docking_clamps: 'pinces d’amarrage',
-  electrolysis_vat: 'cuve d’électrolyse',
-  electrolyzer: 'électrolyseur',
-  electrolyzer_l2: 'électrolyseur N2',
-  engine_l2: 'moteur N2',
-  engine_l3: 'moteur N3',
-  escape_thrusters: 'propulseurs de fuite',
-  fab_bay: 'baie de fabrication',
   fabricator: 'unité de fabrication',
-  flare_dampers: 'amortisseurs d’éruptions',
-  fuel_l2: 'réservoir N2',
-  fuel_l3: 'réservoir N3',
-  gravity_sling: 'fronde gravitationnelle',
-  haggler_matrix: 'matrice de négociation',
-  harvest_rig: 'collecteur stellaire',
-  heat_recycler: 'récupérateur thermique',
-  salvo_router: 'répartiteur de salve',
-  repair_cassette: 'cassette de dépannage',
-  hull_patch_kit: 'trousse de réparation',
-  hydroponic_run: 'culture hydroponique',
-  jump_primer: 'amorce de saut',
-  junk_collector: 'collecteur de débris',
-  kedge_winch: 'treuil de halage',
-  med_synth: 'synthétiseur médical',
-  metamorphic_hull: 'coque métamorphe',
-  mooring_winch: 'treuil d’amarrage',
-  obs_l2: 'OBS N2',
-  obs_l3: 'OBS N3',
-  ore_hopper: 'trémie à minerai',
-  ram_scoop: 'collecteur dynamique',
-  salvage_grapnel: 'grappin de récupération',
-  signal_mirror: 'miroir de signalisation',
-  smelting_run: 'coulée',
-  solar_sails: 'voiles solaires',
-  stargate_caller: 'émetteur de porte stellaire',
-  survey_suite: 'instruments de prospection',
-  trim_vanes: 'ailerons de réglage',
-  vivarium: 'vivarium',
-  weapon_l2: 'arme N2',
-  weapon_l3: 'arme N3',
   placeable: 'prêt à placer',
   unlockable: 'à débloquer',
   blocked: 'bloqué',
@@ -197,27 +106,72 @@ const french = {
   inbound: 'en approche',
   transit: 'en transit',
   empty: 'vide',
-  cargo_s: 'petit cargo',
-  cargo_m: 'cargo moyen',
-  cargo_l: 'grand cargo',
-  civil_s: 'petit vaisseau civil',
-  civil_m: 'vaisseau civil moyen',
-  civil_l: 'grand vaisseau civil',
-  combat_s: 'chasseur',
-  combat_m: 'vaisseau de combat moyen',
-  combat_l: 'grand vaisseau de combat',
 } as const satisfies Record<
-  ResourceTier | Rarity | Climate | BuildingKey | Archetype | HullCategory | People | UnitKey,
+  ResourceTier | Rarity | Climate | Archetype | HullCategory | People,
   string
 > &
   Record<string, string>;
 
-/** Translate an internal catalogue key, never free text or a proper name. */
+/** The English words of the same states. Only these differ from their key. */
+const english: Record<string, string> = {
+  obs: 'OBS',
+  settler_risk_reduction: 'settler risk reduction',
+  industry_bonus: 'industry bonus',
+  trade_bonus: 'trade bonus',
+  diplomacy_bonus: 'diplomacy bonus',
+  combat_bonus: 'combat bonus',
+  intel_bonus: 'intel bonus',
+  colony_program: 'colony program',
+  in_flight: 'in flight',
+  building_up: 'building up',
+  idle_line: 'idle line',
+  building_site: 'building site',
+};
+
+const kinds: readonly Record<Language, Record<string, string>>[] = [buildingNames, unitNames, gearNames, hullNames];
+
+/** « d’entrepôt », « de fonderie »: a French name of the catalogue after « de ». */
+export const frenchOf = (name: string): string => (/^(?!hangar)[aeiouyhàâéèêîôœ]/i.test(name) ? 'd’' : 'de ') + name;
+
+/** The name of a catalogue key, or undefined when nobody wrote it. */
+export function knownTerm(lang: Language, key: string): string | undefined {
+  if (key.startsWith('plan_')) {
+    const design = knownTerm(lang, key.slice(5));
+    return design && (lang === 'fr' ? 'plan ' + frenchOf(design) : design + ' plan');
+  }
+  if (key.endsWith('_enhanced')) {
+    const base = knownTerm(lang, key.slice(0, -9));
+    return base && base + (lang === 'fr' ? '\u00a0+' : ' enhanced');
+  }
+  for (const names of kinds) if (Object.hasOwn(names[lang], key)) return names[lang][key];
+  if (Object.hasOwn(french, key))
+    return lang === 'fr' ? french[key as keyof typeof french] : (english[key] ?? key);
+  if (Object.hasOwn(recipeNames[lang], key)) return recipeNames[lang][key as RecipeId];
+  if (!isResource(key)) return undefined;
+  const name = resourceName(lang, key);
+  // Inside a sentence a resource has no capital, except the four named crystals.
+  return key.startsWith('crystal_') ? name : name.charAt(0).toLowerCase() + name.slice(1);
+}
+
+/** Translate an internal catalogue key, never free text or a proper name.
+ * An unknown key comes back as it is: a gap must be seen, not tidied up. */
 export function term(lang: Language, key: string): string {
-  if (lang === 'fr' && key.startsWith('plan_')) return 'plan de ' + term(lang, key.slice(5));
-  if (lang === 'fr' && key.endsWith('_enhanced')) return term(lang, key.slice(0, -9)) + ' +';
-  if (lang === 'fr' && Object.hasOwn(french, key)) return french[key as keyof typeof french];
-  return key.replaceAll('_', ' ');
+  return knownTerm(lang, key) ?? key;
+}
+
+/** A line makes a resource, or digs one out of a deposit. */
+export function recipeName(lang: Language, recipe: string): string {
+  if (recipe.startsWith('extract:')) return term(lang, recipe.slice(8));
+  return Object.hasOwn(recipeNames[lang], recipe) ? recipeNames[lang][recipe as RecipeId] : term(lang, recipe);
+}
+
+export function slotName(lang: Language, slot: string): string {
+  return Object.hasOwn(slotNames[lang], slot) ? slotNames[lang][slot as ItemSlot] : term(lang, slot);
+}
+
+/** Grade and level mark: L2 in English, N2 in French. */
+export function levelMark(lang: Language, level: number | string): string {
+  return (lang === 'fr' ? 'N' : 'L') + level;
 }
 
 export function titleTerm(lang: Language, key: string): string {

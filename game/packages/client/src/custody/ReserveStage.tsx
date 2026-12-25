@@ -1,5 +1,7 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-32 | docs/GAME_BOOK.md §17 | docs/DESIGN_SYSTEM_APP.md §14.44 | docs/MANUAL_PLAN.md §10.23 | docs/OPTIONAL_SERVICES.md §7.4 | docs/ASSET_PIPELINE.md §10 */
 /** @spec docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
+import { levelMark, titleTerm } from '../i18n/catalogue';
 import { useEffect, useRef, useState, lazy, Suspense } from 'react';
 import { exhibit } from './inspectionOrbit';
 import './inspectionTable.css';
@@ -19,38 +21,10 @@ import { PersonnelPass } from './PersonnelPass';
 import { VehicleReadout } from './VehicleReadout';
 import { SealClocks } from './SealClocks';
 import type { Lang } from './CustodyCounter';
-import { cause, type MobileCard } from './useCustody';
+import { cause, magazineLabel, type MobileCard } from './useCustody';
 
 const ranks = ['common', 'uncommon', 'rare', 'epic', 'legendary'];
-const french: Record<string, string> = {
-  common: 'Ordinaire',
-  uncommon: 'Inhabituel',
-  rare: 'Rare',
-  epic: 'Épique',
-  legendary: 'Légendaire',
-  pilot: 'Pilote',
-  scientist: 'Scientifique',
-  engineer: 'Ingénieur',
-  merchant: 'Marchand',
-  diplomat: 'Diplomate',
-  soldier: 'Soldat',
-  forged: 'Forgés',
-  vess: 'Vess',
-  human: 'Humains',
-  cargo: 'Cargo',
-  combat: 'Combat',
-  civil: 'Transport civil',
-  tank_ground: 'Char terrestre',
-  tank_antiair: 'Char antiaérien',
-  tank_combined: 'Char polyvalent',
-  turret_light: 'Tourelle légère',
-  turret_heavy: 'Tourelle lourde',
-  cannon: 'Canon',
-};
-const text = (k: string, lang: Lang) =>
-  lang === 'fr' && Object.hasOwn(french, k)
-    ? french[k]!
-    : k.charAt(0).toUpperCase() + k.slice(1).replaceAll('_', ' ');
+const text = (k: string, lang: Lang) => titleTerm(lang, k);
 
 function DutyBadge({ unit, grade }: { unit: MobileCard; grade: number }) {
   const screen = useRef<HTMLCanvasElement>(null);
@@ -87,7 +61,7 @@ function VehicleModel({
   serialCode: string;
 }) {
   const [watch, open] = useState(false);
-  const name = unit.kind === 'ship' ? unit.label : text(unit.key, lang) + ' · L' + unit.vehicle!.level;
+  const name = unit.kind === 'ship' ? magazineLabel(unit, lang) : text(unit.key, lang) + ' · ' + levelMark(lang, unit.vehicle!.level);
   const inspect = lang === 'fr' ? 'Inspecter' : 'Inspect';
   const still =
     '/generated/models/' +
@@ -232,12 +206,12 @@ export function ReserveStage({
           <VehicleReadout
             lang={lang}
             {...v}
-            name={unit.kind === 'ship' ? unit.label : text(unit.key, lang)}
+            name={unit.kind === 'ship' ? magazineLabel(unit, lang) : text(unit.key, lang)}
             size={v.size.toUpperCase()}
             role={
               unit.kind === 'ship'
                 ? text(hull.category, lang)
-                : (fr ? 'Unité au sol' : 'Ground unit') + ' · L' + v.level
+                : (fr ? 'Unité au sol' : 'Ground unit') + ' · ' + levelMark(lang, v.level)
             }
             berth={
               v.berth ? { ...v.berth, name: (fr ? 'Entrepôt ' : 'Warehouse ') + unit.warehouseTile } : null

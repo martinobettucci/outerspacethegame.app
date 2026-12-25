@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @verifies docs/BACKLOG.md#O1-60 | docs/DESIGN_SYSTEM_APP.md §14.94 */
 /** @verifies docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @verifies docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 | docs/MANUAL_PLAN.md §10.32 */
@@ -5,6 +6,7 @@
  * One notice stays on each screen while the bridge changes language. The sentence must change at
  * the same place, with no new request, no new delay and no focus jump.
  */
+import { technologyName } from './technologyLabels';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useState } from 'react';
 import { ALL_RESOURCE_IDS, blueprint, habitatManifest, refusalDetail, refusals, type ExchangeBoard, type Notice } from '@atg/shared';
@@ -174,7 +176,7 @@ describe('recruitment', () => {
     await screen.press(screen.all('.recruit-open')[0]!);
     await follow(
       place,
-      'Recruitment refused — Not enough steel_h in stock (0/5 T).',
+      'Recruitment refused — Not enough heavy steel in stock (0/5 T).',
       'Recrutement refusé — ' + short.fr.replace(/\u00a0/g, ' '),
     );
     expect(screen.orders()).toHaveLength(1);
@@ -270,7 +272,7 @@ it.each([
     tech: { available: [node], unlocked: ['mine', 'workshop', 'spaceport'], maskAllowed: [node], researchCostFactor: 0, maxLevel: {} },
   } as unknown as PlanetDetail;
   screen = await mountScreen((lang) => <TechTree planet={world} lang={lang} onUnlock={async () => {}} onClose={() => {}} />);
-  const tile = screen.all('button').find((b) => (b.getAttribute('aria-label') ?? b.textContent).toLowerCase().includes(node.replace('unit_', '').replaceAll('_', ' ')));
+  const tile = screen.all('button').find((b) => (b.getAttribute('aria-label') ?? b.textContent).toLowerCase().includes(technologyName('en', node).toLowerCase()));
   if (tile) await screen.press(tile);
   await screen.press(screen.all('.tech-dossier__unlock')[0]!);
   await screen.press(screen.all('.unlock-confirm')[0]!);

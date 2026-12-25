@@ -1,8 +1,11 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
 import { motionSignal } from '../access/motionSignal';
 /** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §1–3 | docs/GAME_BOOK.md §10/§18/§19.3 | docs/DESIGN_GUIDE.md §3.2/§5.1/§13 | docs/SCHEMA.md §076 | docs/DAT.md §14.8 | docs/DESIGN_SYSTEM_APP.md §14.23 | docs/MANUAL_PLAN.md §10.2 */
 import { useLayoutEffect, useRef } from 'react';
 import type { Quality } from '@atg/shared';
+import { useLanguage } from '../i18n/session';
+import type { Language } from '../i18n/terms';
 import { climateIndex } from './climateIndex';
 import { valveLock } from './valveLock';
 import { habitability } from './habitability';
@@ -52,17 +55,20 @@ function Dial<T extends unknown[]>({
     />
   );
 }
-const gradeFace = (c: CanvasRenderingContext2D) => ({
+const gradeFace = (lang: Language) => (c: CanvasRenderingContext2D) => ({
   tick: (t: number, q: Quality, n: Quality | null, p: number, s: boolean) =>
-    climateIndex(c, q, n, p, t, s),
+    climateIndex(c, q, n, p, t, s, lang),
 });
-const capacityFace = (c: CanvasRenderingContext2D) => {
-  const h = habitability(c);
+const capacityFace = (lang: Language) => (c: CanvasRenderingContext2D) => {
+  const h = habitability(c, lang);
   return {
     tick: (t: number, people: number, now: number, goal: number, s: boolean) =>
       h.tick(t * 1000, people, now, goal, s),
   };
 };
+/** One face per language, built once: a new factory would restart the drawing. */
+const gradeFaces = { en: gradeFace('en'), fr: gradeFace('fr') };
+const capacityFaces = { en: capacityFace('en'), fr: capacityFace('fr') };
 export function QualityMeter({
   quality,
   next,
@@ -72,10 +78,10 @@ export function QualityMeter({
   next: Quality | null;
   progress: number;
 }) {
-  return <Dial w={246} h={88} factory={gradeFace} args={[quality, next, progress]} />;
+  return <Dial w={246} h={88} factory={gradeFaces[useLanguage()]} args={[quality, next, progress]} />;
 }
 export function CapacityMeter({ people, now, goal }: { people: number; now: number; goal: number }) {
-  return <Dial w={260} h={80} factory={capacityFace} args={[people, now, goal]} />;
+  return <Dial w={260} h={80} factory={capacityFaces[useLanguage()]} args={[people, now, goal]} />;
 }
 export function PaymentMeter({ paid, offered, total }: { paid: number; offered: number; total: number }) {
   return <Dial w={274} h={22} factory={parcelMeter} args={[paid, offered, total]} />;

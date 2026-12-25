@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /* @spec docs/BACKLOG.md#O1-30 | docs/FIRST_HOUR.md §1–2 | docs/GAME_BOOK.md §0/4/19 | docs/DESIGN_GUIDE.md §17/19 | docs/DESIGN_SYSTEM_APP.md §14.30 | docs/MANUAL_PLAN.md §10.8 | docs/DAT.md §14.12 */
 /*
  * Training receiver
@@ -710,7 +711,8 @@
   translate: 0 2px;
 }
 .flight-school .flight-school-plate {
-  letter-spacing: 0.07em;
+  padding-inline: 5px;
+  letter-spacing: 0.05em;
 }
 .flight-school .flight-school-control {
   font-family: var(--font-mono);

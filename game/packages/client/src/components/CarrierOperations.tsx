@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
@@ -5,6 +6,8 @@
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 | docs/DESIGN_SYSTEM.md §6/9 | docs/DESIGN_SYSTEM_APP.md §5.1/14.6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.5 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
+import { resourceName } from '../i18n/terms';
+import { slotName, term, titleTerm } from '../i18n/catalogue';
 import { tellChart, type ChartNotice } from '../scenes/chartNotice';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { fleetLabels } from '../i18n/fleetLabels';
@@ -14,7 +17,6 @@ import { Anchor, Boxes, ChevronRight, Hammer, Orbit, Users } from 'lucide-react'
 import {
   type EngineType,
   FOOD_RESOURCES,
-  RESOURCES,
   ALL_GEAR_KEYS,
   GEAR,
   CRUSADER,
@@ -29,7 +31,7 @@ import {
 import { api, type ApiError, type ShipView } from '../api';
 import { useText } from '../i18n/language';
 import { hullPortrait } from '../scenes/three/VesselStage';
-import { displayKey, ItemIcon, ResourceCost, ResourceIcon } from './InventoryVisuals';
+import { ItemIcon, ResourceCost, ResourceIcon } from './InventoryVisuals';
 import { ProgressLine } from './Machining';
 import { HelpMark } from '../codex/help';
 import { cargoMass } from './freight';
@@ -127,10 +129,10 @@ export function CarrierOperations({
         </div>
         <div className="carrier-goods">
           {stock.map(([k, n]) => (
-            <span key={k} title={displayKey(k)}>
+            <span key={k} title={resourceName(lang, k)}>
               <ResourceIcon resource={k} size={20} />
               <span>
-                {RESOURCES[k as keyof typeof RESOURCES]?.name ?? displayKey(k)}
+                {resourceName(lang, k)}
                 <br />
                 {cargoMass(n)} T
               </span>
@@ -149,7 +151,7 @@ export function CarrierOperations({
           <div key={k}>
             <ItemIcon itemKey={k} size={28} />
             <span>
-              {k.replaceAll('_', ' ')} ×{n}
+              {term(lang, k)} ×{n}
             </span>
           </div>
         ))}
@@ -217,7 +219,7 @@ export function CarrierOperations({
         <ProgressLine
           key={order.id}
           order={order}
-          label={order.kind === 'item' ? displayKey(order.name) : order.name}
+          label={order.kind === 'item' ? titleTerm(lang, order.name) : order.name}
           details
         />
       ))}
@@ -226,7 +228,7 @@ export function CarrierOperations({
         <select aria-label={label.cruFabricate} value={item} onChange={(e) => setItem(e.target.value)}>
           {parts.map((k) => (
             <option value={k} key={k}>
-              {displayKey(k)}
+              {term(lang, k)}
             </option>
           ))}
         </select>
@@ -234,7 +236,7 @@ export function CarrierOperations({
       <div className="carrier-bill">
         <ItemIcon itemKey={item} size={46} />
         <span>
-          {def.fabricationHours} h · {def.slot}
+          {def.fabricationHours} h · {slotName(lang, def.slot)}
           <ResourceCost cost={def.fabricationCost} size={20} />
         </span>
       </div>
@@ -256,7 +258,7 @@ export function CarrierOperations({
           >
             {classes.map((x) => (
               <option key={x} value={x}>
-                {displayKey(x)}
+                {term(lang, x)}
               </option>
             ))}
           </select>

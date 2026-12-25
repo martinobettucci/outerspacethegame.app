@@ -1,8 +1,11 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.55, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §2–4/§9 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §1–§6 | docs/DESIGN_GUIDE.md §4/§6/§15 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6 | docs/MANUAL_PLAN.md §5. */
+import { levelMark } from '../i18n/catalogue';
+import { resourceName } from '../i18n/terms';
 import { tellCouncil } from './councilNotice.js';
 import { askCouncil } from './councilDecision.js';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
@@ -10,13 +13,13 @@ import { diplomacyLabels } from '../i18n/diplomacyLabels';
 import { useState, type FormEvent } from 'react';
 import { ArrowDownLeft, ArrowUpRight, FileSearch, Globe2, Map, Orbit, Telescope, Waypoints } from 'lucide-react';
 import {
-  ALL_RESOURCE_IDS, INTEL_TIER_STRATEGIC, RESOURCES, EXCHANGE_MIN_T, EXCHANGE_MAX_T, validReportPrice,
+  ALL_RESOURCE_IDS, INTEL_TIER_STRATEGIC,  EXCHANGE_MIN_T, EXCHANGE_MAX_T, validReportPrice,
   type ChartGrant, type Charts as ChartDesk,
   type ResourceId, type ShareKind,
 } from '@atg/shared';
 import { ResourceIcon } from '../components/InventoryVisuals.js';
 import { useAppState } from '../state.tsx';
-import { quantity, date, labelOf, useCouncil, useFeed } from './orders.js';
+import { quantity, date, useCouncil, useFeed } from './orders.js';
 import { Delayed, Empty, Heading, Picker, Switch, Waiting } from './Pieces.js';
 import { Report } from './Report.js';
 
@@ -30,7 +33,7 @@ function Grant({ grant }: { grant: ChartGrant }) {
   return (
     <section className="dip-sheet">
       <header className="dip-art dip-art--science">
-        <span className="dip-eyebrow">{grant.active ? legends.liveGrant : legends.suspended} · {labelOf(grant.kind)}</span>
+        <span className="dip-eyebrow">{grant.active ? legends.liveGrant : legends.suspended} · {legends.kinds[grant.kind]}</span>
         <h2>{grant.worldName}</h2><p>{grant.outgoing ? legends.sharedWith : legends.sharedBy} {grant.otherName}</p>
       </header>
       <div className="dip-form">
@@ -57,9 +60,9 @@ function Grant({ grant }: { grant: ChartGrant }) {
 
 type ShareMode = ShareKind | 'report';
 const methods = [
-  { id: 'planet', label: 'Planet', icon: Globe2 },
-  { id: 'telescope', label: 'Telescope', icon: Telescope },
-  { id: 'report', label: 'Scan report', icon: FileSearch },
+  { id: 'planet', icon: Globe2 },
+  { id: 'telescope', icon: Telescope },
+  { id: 'report', icon: FileSearch },
 ] as const;
 
 function Share({ data, onSent }: { data: ChartDesk; onSent: (id: string) => void }) {
@@ -114,25 +117,25 @@ function Share({ data, onSent }: { data: ChartDesk; onSent: (id: string) => void
       </header>
       {!channels.length ? (
         <Empty title={legends.establishADirectChannel} icon={Waypoints}
-          action="Open Signals" onAction={() => navigate('signals')}>
+          action={legends.openSignals} onAction={() => navigate('signals')}>
           {legends.exchangeAHailAndA}
         </Empty>
       ) : (
         <form className="dip-form" onSubmit={(event) => void send(event)}>
           <div className="dip-choice" role="group" aria-label={legends.whatToShare}>
-            {methods.map(({ id, label, icon: Icon }) => (
+            {methods.map(({ id, icon: Icon }) => (
               <button type="button" className="dip-button" key={id} aria-pressed={kind === id}
-                onClick={() => setKind(id)}><Icon size={15} aria-hidden /> {label}</button>
+                onClick={() => setKind(id)}><Icon size={15} aria-hidden /> {legends.kinds[id]}</button>
             ))}
           </div>
           <div className="dip-fields">
-            <Picker label="Recipient" value={contact?.withId ?? ''} onChange={setPicked}
+            <Picker label={legends.recipient} value={contact?.withId ?? ''} onChange={setPicked}
               placeholder={legends.chooseAContact} items={channels.map((c) => ({ id: c.withId, name: c.withName }))} />
-            <Picker label={report ? 'Deep scan target' : 'Source world'} value={subject?.id ?? ''}
+            <Picker label={report ? legends.scanTarget : legends.sourceWorld} value={subject?.id ?? ''}
               placeholder={subject ? legends.chooseAWorld : legends.noneAvailable} onChange={setWorld}
               items={subjects.map((s) => ({
                 id: s.id, name: kind === 'telescope' && 'telescope' in s
-                  ? `${s.name} · L${s.telescope}` : s.name,
+                  ? `${s.name} · ${levelMark(lang, Number(s.telescope))}` : s.name,
               }))} />
           </div>
           {kind === 'planet' && <p>{legends.revealThisWorldAndIts}</p>}
@@ -146,16 +149,16 @@ function Share({ data, onSent }: { data: ChartDesk; onSent: (id: string) => void
           </p>}
           {report && <>
             <p>{legends.deliveredCopiesArePermanentInclude}</p>
-            <Switch label="Ask for payment" detail="Collect from a docked cargo or civil ship at one of your ports."
+            <Switch label={legends.askPayment} detail={legends.askPaymentDetail}
               checked={paid} onChange={setPaid} />
             {paid && <>
-              <Picker label="Payment world" value={port?.id ?? ''} items={data.sources}
+              <Picker label={legends.paymentWorld} value={port?.id ?? ''} items={data.sources}
                 onChange={setPort} placeholder={legends.noAvailablePort} />
               <div className="dip-fields">
                 <label className="dip-field">
                   <span>{legends.paymentResource}</span>
                   <select value={resource} onChange={(e) => setResource(e.target.value as ResourceId)}>
-                    {ALL_RESOURCE_IDS.map((id) => <option key={id} value={id}>{RESOURCES[id].name}</option>)}
+                    {ALL_RESOURCE_IDS.map((id) => <option key={id} value={id}>{resourceName(lang, id)}</option>)}
                   </select>
                 </label>
                 <label className="dip-field">
@@ -165,9 +168,9 @@ function Share({ data, onSent }: { data: ChartDesk; onSent: (id: string) => void
                 </label>
               </div>
               <p className="dip-line"><ResourceIcon resource={resource} size={25} />
-                {quantity(Number(tons))} T {RESOURCES[resource].name} · {port?.name}</p>
+                {quantity(Number(tons), lang)} T {resourceName(lang, resource)} · {port?.name}</p>
               {!validReportPrice(Number(tons)) && <p className="dip-warning">
-                {legends.use} {quantity(EXCHANGE_MIN_T)} {legends.to} {quantity(EXCHANGE_MAX_T)} {legends.tWithUpToSix}
+                {legends.use} {quantity(EXCHANGE_MIN_T, lang)} {legends.to} {quantity(EXCHANGE_MAX_T, lang)} {legends.tWithUpToSix}
               </p>}
               <p className="dip-warning">{legends.paymentEndsStarterProtectionFor}</p>
             </>}
@@ -195,13 +198,13 @@ export function Charts() {
     setPicked('');
     setHistory(anchors);
   };
-  if (!data) return <Waiting error={error} retry={retry} label="Checking chart permissions" />;
+  if (!data) return <Waiting error={error} retry={retry} label={legends.checkingCharts} />;
   const grant = data.grants.find((g) => g.id === picked);
   const copy = data.reports.find((r) => r.id === picked);
   return (
     <>
       <aside className="comms-rail dip-stack" aria-label={legends.chartsAndReports}>
-        <Heading icon={Map} note={`${allowance.shares}/${allowance.maxShares} grant slots in use`}>{legends.charts}</Heading>
+        <Heading icon={Map} note={legends.grantSlots(allowance.shares, allowance.maxShares)}>{legends.charts}</Heading>
         <Delayed error={error} retry={retry} />
         <button type="button" className="dip-button" data-tone="primary" aria-pressed={!grant && !copy}
           onClick={() => setPicked('')}><Waypoints size={16} aria-hidden /> {legends.newShare}</button>
@@ -214,7 +217,7 @@ export function Charts() {
               <span className="dip-contact">
                 <strong>{g.worldName}</strong>
                 <span>{g.outgoing ? legends.toTitle : legends.from} {g.otherName}</span>
-                <span>{labelOf(g.kind)} · {g.active ? legends.live : legends.paused}</span>
+                <span>{legends.kinds[g.kind]} · {g.active ? legends.live : legends.paused}</span>
               </span>
             </button>
           ))}

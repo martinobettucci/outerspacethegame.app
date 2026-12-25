@@ -1,9 +1,11 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1–§6 | docs/DESIGN_GUIDE.md §6, §11, §18 | docs/DESIGN_SYSTEM.md §6–§9 | docs/DESIGN_SYSTEM_APP.md §5, §5.1, §7–§9, §14 | docs/MANUAL_PLAN.md §5–§6 */
+import { levelMark } from '../i18n/catalogue';
 import { useState } from 'react';
 import { BadgeDollarSign, Gavel, History, ReceiptText, ShoppingBag, Tag } from 'lucide-react';
 import { AUCTION_HOURS, AUCTION_MARKET_LEVEL, validExchangeQuantity, type ExchangeAsset,
@@ -21,10 +23,10 @@ import {post,useDesk,type Market,type ReviewRow,type SalePanel} from './desk';
 
 import { AssetShelf } from './Warehouse';
 
-function openSlots({exchangeText: t}: ReturnType<typeof usePortText>, markets: Market[]) {
+function openSlots({exchangeText: t, lang}: ReturnType<typeof usePortText>, markets: Market[]) {
   return markets.flatMap((m) => m.slots.flatMap((pair, slotIndex) => pair ? [] : [{
     key: `${m.id}/${slotIndex}`, marketId: m.id, slotIndex, timed: m.level >= AUCTION_MARKET_LEVEL,
-    label: `${m.name} · L${m.level} · ${t.slot} ${slotIndex + 1}`,
+    label: `${m.name} · ${levelMark(lang, m.level)} · ${t.slot} ${slotIndex + 1}`,
   }]));
 }
 
@@ -105,7 +107,7 @@ function ListingForm({ lot }: { lot: ExchangeAsset }) {
 }
 
 function Seller() {
-  const messages=usePortText(); const {exchangeText: t, date}=messages;
+  const messages=usePortText(); const {exchangeText: t, date, lotBlock}=messages;
   const lang = useLanguage();
   const { port, local, board, trade, visit, open, nowMs } = useDesk();
   const homes = board.ports.filter((p) => p.own);
@@ -119,7 +121,7 @@ function Seller() {
     <button className="ex-action" type="button" onClick={() => trade('pairs')}>{t.slots}</button>
   </Empty> : null;
   if (!local.assets.length) return noSlot ?? <Empty icon={Tag} title={t.unlisted} message={t.unlistedHelp} />;
-  const reason = (lot: ExchangeAsset) => detailText(lot.blockedDetail, lang) || lot.blocked ||
+  const reason = (lot: ExchangeAsset) => detailText(lot.blockedDetail, lang) || (lot.blocked && lotBlock(lot.blocked)) ||
     (lot.relistAt && Date.parse(lot.relistAt) > nowMs ? `${t.unlock} · ${date(lot.relistAt)}` : '')
     || ((local.stock.fuel_cells ?? 0) < lot.bond ? t.noBond : '');
   return <>

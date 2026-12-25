@@ -1,7 +1,9 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.55, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §1–§6 | docs/DESIGN_GUIDE.md §4/§6/§15 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6 | docs/MANUAL_PLAN.md §5. */
+import { localHull } from '../i18n/issuedNames';
 import { tellCouncil } from './councilNotice.js';
 import { askCouncil } from './councilDecision.js';
 import { formatPeople } from '../i18n/displayUnits';
@@ -9,7 +11,7 @@ import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { diplomacyLabels } from '../i18n/diplomacyLabels';
 import { useState } from 'react';
 import { Archive, Box, Clock3, FileSearch, Orbit, Ship } from 'lucide-react';
-import { RESOURCES, type PlanetIntel, type ScanCopy } from '@atg/shared';
+import {  type PlanetIntel, type ScanCopy } from '@atg/shared';
 import { ResourceIcon } from '../components/InventoryVisuals.js';
 import { useAppState } from '../state.tsx';
 import { surveyName } from '../i18n/surveyNames';
@@ -31,7 +33,7 @@ export function Observation({ report }: { report: PlanetIntel }) {
     <section className="dip-stack">
       <h3 className="dip-eyebrow"><FileSearch size={16} aria-hidden /> {legends.recordedIntelTier} {report.tier}</h3>
       <dl className="dip-facts">
-        <div><dt>Position</dt><dd>{count(report.x)}, {count(report.y)} pc</dd></div>
+        <div><dt>Position</dt><dd>{count(report.x, lang)}, {count(report.y, lang)} pc</dd></div>
         <div><dt>{legends.world}</dt><dd>{report.size?.toUpperCase()} · {report.climate ? nameOf(report.climate) : '—'}</dd></div>
         <div><dt>{legends.ruler}</dt><dd>{report.ownerName ?? legends.unclaimed}</dd></div>
         <div><dt>{legends.quality}</dt><dd>{report.quality ?? '—'}</dd></div>
@@ -47,7 +49,7 @@ export function Observation({ report }: { report: PlanetIntel }) {
           {strata.map((d) => (
             <div className="dip-receipt" key={d.resource}>
               <span className="dip-line"><ResourceIcon resource={d.resource} size={25} />{resourceName(lang, d.resource)}</span>
-              <span className="dip-contact"><strong>{count(d.remainingT)} / {count(d.initialT)} T</strong>
+              <span className="dip-contact"><strong>{count(d.remainingT, lang)} / {count(d.initialT, lang)} T</strong>
                 {d.dryAt && <span>{legends.dryBy} {date(d.dryAt, lang)}</span>}</span>
             </div>
           ))}
@@ -79,7 +81,7 @@ export function Observation({ report }: { report: PlanetIntel }) {
           )) : <p>{legends.noPairsRecorded}</p>}
           <h4>{legends.hospitality}</h4>
           {report.innateOffers?.length ? report.innateOffers.map((item, i) => (
-            <p key={i}>{resourceName(lang, item.sell)} → {count(item.price)} {resourceName(lang, item.want)}</p>
+            <p key={i}>{resourceName(lang, item.sell)} → {count(item.price, lang)} {resourceName(lang, item.want)}</p>
           )) : <p>{legends.noOffersRecorded}</p>}
           {demo && <>
             <h4>{legends.recordedLossesByAge}</h4>
@@ -100,8 +102,8 @@ export function Report({ copy }: { copy: ScanCopy }) {
   const [picked, setPicked] = useState('');
   const chosen = copy.ships.find((s) => s.id === picked)
     ?? copy.ships.find((s) => s.held >= copy.tons) ?? copy.ships[0];
-  const resource = copy.resource ? RESOURCES[copy.resource].name : '';
-  const price = `${quantity(copy.tons)} T ${resource}`;
+  const resource = copy.resource ? resourceName(lang, copy.resource) : '';
+  const price = `${quantity(copy.tons, lang)} T ${resource}`;
   return (
     <section className="dip-sheet">
       <header className="dip-art dip-art--science">
@@ -136,12 +138,12 @@ export function Report({ copy }: { copy: ScanCopy }) {
                 <span>{legends.payFromADockedHold}</span>
                 <select value={chosen.id} onChange={(e) => setPicked(e.target.value)}>
                   {copy.ships.map((s) => (
-                    <option key={s.id} value={s.id}>{s.name} · {quantity(s.held)} T {resource}</option>
+                    <option key={s.id} value={s.id}>{localHull(s, lang).name} · {quantity(s.held, lang)} T {resource}</option>
                   ))}
                 </select>
               </label>
               {chosen.held < copy.tons && <p className="dip-warning">
-                {legends.load} {quantity(copy.tons - chosen.held)} {legends.tMore} {resource} {legends.orChooseAnotherShip}
+                {legends.load} {quantity(copy.tons - chosen.held, lang)} {legends.tMore} {resource} {legends.orChooseAnotherShip}
               </p>}
               <p className="dip-warning">{legends.paymentEndsStarterProtectionForBoth}</p>
             </> : <div className="dip-receipt">

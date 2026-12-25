@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.55, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
@@ -91,7 +92,7 @@ export function Conversation({ id, type, title, subtitle, controls }: Props) {
           <span className="message-stage__planet" />
           <span className="message-stage__beam" />
         </div>
-        {!data ? <Waiting error={error} retry={retry} label="Receiving messages" /> :
+        {!data ? <Waiting error={error} retry={retry} label={legends.receivingMessages} /> :
           <div className="message-list" role="log" tabIndex={0} aria-label={legends.messageHistory}
             aria-live="polite" aria-relevant="additions" ref={history}
             onScroll={(event) => {

@@ -9683,6 +9683,26 @@ n'atteint.
 - À l’intégration : les essais ajoutés depuis la base de cette livraison (conquête, remise chez un allié, positions au sol, aide du Codex, population, vente d’un relevé, atterrissage protégé) ouvrent aussi le bon onglet.
 - À l’intégration après O2.37 : un vaisseau remisé ne ressort plus sans port. `ship-tabs.spec.ts` ouvre un port avant de prouver le voyant de travail. Le parcours joué ne remise plus le cargo d’un compte neuf.
 
+## 2026-12-25 — O1.52 et O1.62 : les noms français
+
+**Problème.** Des libellés anglais et des clés brutes (`crystal hot`, `steel l`) restaient sur la passerelle française. Plusieurs écrans fabriquaient un nom en remplaçant les tirets bas de la clé.
+
+**Décisions.**
+- Une table de noms par sorte d’objet, dans `@atg/shared`. Le client et le serveur lisent la même : deux tables auraient divergé.
+- Le serveur garde le nom anglais d’origine des deux vaisseaux de départ et transmet une marque `issuedName` à leur propriétaire seul. Traduire en base aurait figé une langue. Envoyer la marque à d’autres aurait révélé l’origine de la coque, ce que DAT §14.64 interdit : le « First hauler » d’un autre capitaine reste donc tel quel.
+- Un nom français porte une seule majuscule. Les règles `text-transform: capitalize` sont annulées en français par `styles/french-case.css`, et un test unitaire refuse une règle oubliée. Changer chaque feuille aurait touché aussi l’anglais.
+- Un nom long passe à la ligne. Les points de suspension cachaient la fin de noms proches, comme les deux versions d’un même accessoire.
+- `artificial_planet_yard` s’appelle « chantier planétaire » : « chantier de planètes artificielles » était coupé dans la constellation. « Rampe de sondes » remplace partout « pas de tir ».
+- « De » s’élide devant une voyelle : « plan d’entrepôt », « 12 T d’eau ».
+- Une liste fermée montre en entier l’option choisie. Les listes de deux marchandises côte à côte coupaient « Carburant stellaire gazeux » : elles passent l’une sous l’autre. Raccourcir le nom aurait créé un second nom pour la même marchandise.
+- La marque de niveau est L en anglais et N en français. Un test unitaire refuse un L écrit en dur dans un composant ; il a révélé cinq oublis (chronomètre d’un chantier, étiquette du sol, sonde du bureau d’expédition, deux valeurs du Codex).
+
+**Preuve retenue.** Un balayage qui visite les mêmes stations dans les deux langues et compare chaque texte et chaque nom accessible. Un mot identique doit figurer dans une liste relue. Le balayage relève aussi les clés brutes, les noms anglais, les textes coupés et les points de suspension. Une liste d’exemples n’aurait montré que ce que l’on cherchait déjà.
+
+**Limites.** Les bâtiments et technologies hors de l’ADN du monde de test ou d’un autre gouvernement ne sont vérifiés que par les tests unitaires des tables. Des nombres décimaux gardent un point en français. Les listes du péage, du largage et du transfert de carburant ont été élargies sans passer dans le balayage, faute de porte stellaire et de vaisseau en vol dans ce monde.
+
+**À l’intégration.** Les rapports de combat avaient reçu entre-temps une lecture française faite par le serveur (O4.20). Elle est gardée, la seconde table du client est retirée. La Constellation technologique garde les phrases françaises d’O1.60 et O1.61. Les refus anglais citent maintenant les noms du catalogue, ce qui ferme la moitié de l’entrée du registre sur les identifiants bruts.
+
 ### 2026-12-25 · O6.58 · Gemini dans OpenCode
 
 - La clé du responsable est au niveau gratuit. Fermés à ce niveau : Gemini 4 Carbon et Neon (payants), Argon (fermé aux nouveaux comptes).

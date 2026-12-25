@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §1–§6 | docs/DESIGN_GUIDE.md §4/§6/§15 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6 | docs/MANUAL_PLAN.md §5. */
@@ -8,7 +9,7 @@ import { diplomacyLabels } from '../i18n/diplomacyLabels';
 import { useState, type FormEvent } from 'react';
 import { BadgeCheck, Ban, Crown, Shield, UserPlus, Users } from 'lucide-react';
 import { BANNER_GRACE_HOURS, type FactionAction, type FactionDossier } from '@atg/shared';
-import { labelOf, useCouncil, type Decision } from './orders.js';
+import { useCouncil, type Decision } from './orders.js';
 import { Picker } from './Pieces.js';
 
 type Member = FactionDossier['roster'][number];
@@ -37,7 +38,7 @@ function MemberRow({ group, person }: { group: FactionDossier; person: Member })
         <Icon size={16} aria-hidden />
         <span className="dip-contact">
           <strong>{person.name}{person.mine && ` ${legends.youTitle}`}</strong>
-          <span>{labelOf(person.role)}</span>
+          <span>{legends.roles[person.role]}</span>
         </span>
       </div>
       {canModerate && (
@@ -88,7 +89,7 @@ export function Roster({ group }: { group: FactionDossier }) {
       </h3>
       {managing && (available.length > 0 ? (
         <form className="dip-inline" onSubmit={(event) => void invite(event)}>
-          <Picker label={group.mintedAt ? 'Invite a member' : 'Invite a founder'}
+          <Picker label={group.mintedAt ? legends.inviteMember : legends.inviteFounder}
             items={available.map((c) => ({ id: c.withId, name: c.withName }))}
             value={recipient?.withId ?? ''} onChange={setPicked} placeholder={legends.chooseAContact} />
           <button type="submit" className="dip-button" data-tone="primary"

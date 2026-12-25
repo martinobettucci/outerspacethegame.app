@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @verifies docs/BACKLOG.md#O1-53 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/MANUAL_PLAN.md §10.75 */
 /** @verifies docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
@@ -73,7 +74,9 @@ test('a visible notice of the chart and of recruitment follows the bridge langua
   }).toPass({ timeout: 30_000 });
   await page.locator('.recruit-open').click();
   const refusal = page.locator('.ops-notice');
-  await expect(refusal).toHaveText('Recruitment refused — Not enough stock to open a pod (0/5 T of steel_h).');
+  // The price follows the supply of the whole universe, so another scenario can move it.
+  const shortage = /^Recruitment refused — Not enough stock to open a pod \(0\/[\d.]+ T of heavy steel\)\.$/;
+  await expect(refusal).toHaveText(shortage);
   const sent = orders.length;
   await speak(page, 'fr');
   // The service sent the key and the quantities. The sentence keeps them in French.
@@ -83,7 +86,7 @@ test('a visible notice of the chart and of recruitment follows the bridge langua
   await shot(page, 'notice-02-recruit-fr');
   expect(await page.locator('body').evaluate(collectClipping)).toEqual([]);
   await speak(page, 'en');
-  await expect(refusal).toHaveText('Recruitment refused — Not enough stock to open a pod (0/5 T of steel_h).');
+  await expect(refusal).toHaveText(shortage);
   expect(orders).toHaveLength(sent);
 });
 
@@ -93,7 +96,8 @@ test('a diplomatic question opens in the bridge language and Escape sends nothin
   await page.getByRole('tab', { name: /Access/ }).click();
   await page.getByRole('button', { name: 'Ports and services' }).click();
   const garrison = page.getByRole('checkbox', { name: /Allied garrison/ });
-  const services = page.locator('form').filter({ has: garrison });
+  const guard = page.getByRole('checkbox', { name: /Garnison alliée/ });
+  const services = page.locator('form').filter({ has: garrison.or(guard) });
   const save = services.locator('button[type="submit"]');
   await garrison.check();
   await save.click();
@@ -106,7 +110,7 @@ test('a diplomatic question opens in the bridge language and Escape sends nothin
   page.on('request', (r) => {
     if (r.method() === 'POST' && r.url().includes('/diplomacy/orders')) orders.push(r.url());
   });
-  await garrison.uncheck();
+  await guard.uncheck();
   await save.click();
   const question = page.getByRole('dialog', { name: 'Suspendre les déploiements alliés ?' });
   await expect(question).toContainText('Les unités de terrain alliées déjà présentes seront saisies');

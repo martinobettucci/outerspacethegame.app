@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
 /** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
@@ -106,7 +107,7 @@ const fr: typeof en = {
     'La colonie dispose dès l’ouverture d’un entrepôt, d’un spatioport et d’une porte vers le monde d’origine dans les deux sens. Faites venir des provisions par cette porte. À bord, vous ne trouverez ni minerai ni cristal, même à l’état de traces. Le plafond de population des ponts fermés est plus bas. Un ennemi peut s’emparer de cette colonie.',
   deploy:
     'Une fois le chantier prêt, préparez le déploiement. Nommez l’habitat. Tournez le sélecteur de cap et réglez la distance ou saisissez les deux coordonnées. Vérifiez le manifeste des passagers et les réserves du monde d’origine avant la mise en service. Gardez un adulte à chaque extrémité et laissez au moins un jour de vivres, d’eau et, si nécessaire, d’oxygène au départ.',
-  yard: 'Sous un gouvernement industriel, ouvrez Vérifier le financement dans l’arbre technologique du chantier de planètes artificielles. Terminez la recherche, construisez le chantier puis sélectionnez sa parcelle. La recherche et la construction se paient séparément. Livrez les matériaux de coque par étapes. Gardez des colonisateurs complets dans le stock local. Le dernier apport lance l’assemblage.',
+  yard: 'Sous un gouvernement industriel, ouvrez Vérifier le financement dans l’arbre technologique du chantier planétaire. Terminez la recherche, construisez le chantier puis sélectionnez sa parcelle. La recherche et la construction se paient séparément. Livrez les matériaux de coque par étapes. Gardez des colonisateurs complets dans le stock local. Le dernier apport lance l’assemblage.',
   orbit: 'Vivre en orbite',
   restart:
     'Depuis la surface, consultez le titre ou appuyez sur R pour revenir au même monde. Soulevez le capot et choisissez Réactiver pour reprendre les travaux préservés. Seul le détenteur du monde le peut. La planète ne peut pas être remise à un bénéficiaire. Une conquête clôt le reçu d’origine et rétablit l’activité sous le nouveau propriétaire. La destruction du monde clôt définitivement le reçu.',

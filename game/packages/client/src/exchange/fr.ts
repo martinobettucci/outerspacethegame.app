@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 import type { PortCopy } from './en';
@@ -10,6 +11,7 @@ import {
   MANUAL_OFFER_DAILY_MAX,
   MANUAL_OFFER_TTL_HOURS,
   REPRICE_MIN_INTERVAL_MS,
+  frenchOf,
 } from '@atg/shared';
 
 /** Player-facing exchange copy. Keep receipts and refusal reasons in the same vocabulary. */
@@ -33,7 +35,7 @@ export const marketFr = {
   cargo: 'Cargaison',
   gear: 'Équipement',
   buildingPlan: 'Plan de construction',
-  planName: (building: string) => `Plan de ${building}`,
+  planName: (building: string) => `Plan ${frenchOf(building)}`,
   planDetails: 'Usage unique · Une place en soute',
   planPickup:
     'Récupérez le plan au guichet Retraits de ce port. Déchargez-le dans une colonie compatible puis utilisez-le dans ADN technologique. La construction est payante.',
@@ -277,6 +279,9 @@ export const marketFr = {
   buffer: 'Réserve privée',
   moveAsset: 'Déplacer l’objet',
   destination: 'Destination',
+  overfill: 'Ce transfert dépasserait la capacité du réservoir.',
+  priceCeiling: 'Prix plafond',
+  estimatedBalance: 'Solde estimé',
   unavailable: 'Indisponible',
   noObjects: 'Aucun équipement entreposé',
   noObjectsHelp: 'Fabriquez un équipement ou entreposez ici un vaisseau ou une unité terrestre.',
@@ -395,7 +400,7 @@ export const marketFr = {
   duration: 'Durée de l’enchère',
   gameHours: 'heures de jeu',
   bond: 'Dépôt de mise en vente',
-  bondHelp: `Le port paie ${AUCTION_BOND_RATE * 100} % de l’estimation du recensement en cellules de carburant. Ce dépôt reste acquis au marché. Attendez ${AUCTION_RELIST_HOURS} heures de jeu pour remettre en vente.`,
+  bondHelp: `Le port paie ${AUCTION_BOND_RATE * 100} % de l’estimation du recensement en piles à combustible. Ce dépôt reste acquis au marché. Attendez ${AUCTION_RELIST_HOURS} heures de jeu pour remettre en vente.`,
   sealedHelp: `Votre maximum reste sous séquestre. Un seul enchérisseur paie le prix de réserve. Sinon, le prix correspond à la deuxième offre majorée de ${AUCTION_SECOND_PRICE_BUMP * 100} %, dans la limite de votre maximum. Récupérez la différence sous Retraits.`,
   levelHelp: `Les plis fermés exigent un marché de niveau ${AUCTION_MARKET_LEVEL}.`,
   noSlot: 'Aucun emplacement libre ici. Fermez une paire fixe ou construisez un autre marché.',
@@ -407,7 +412,7 @@ export const marketFr = {
   noReceipts: 'Aucun historique de vente',
   noReceiptsHelp: 'Vos annonces, offres sous pli fermé et achats apparaissent ici.',
   unlock: 'Remise en vente possible',
-  noBond: 'Le port manque de cellules de carburant pour le dépôt.',
+  noBond: 'Le port manque de piles à combustible pour le dépôt.',
   seller: 'Vendeur',
   own: 'Votre annonce',
   bid: 'Enchérir sous pli fermé',
@@ -458,6 +463,19 @@ export const marketFr = {
     plunder: 'Stock récupéré',
     unsold: 'Objet invendu rendu',
     void: 'Objet d’une vente annulée',
+  } as Record<string, string>,
+  hp: 'PV',
+  lotBlocks: {
+    'Move this reserve to an active public warehouse.':
+      'Déplacez cette réserve dans un entrepôt public actif.',
+    'Wait for the current operation to finish.':
+      'Attendez la fin de l’opération en cours.',
+    'Unload the hold and disembark settlers before sale.':
+      'Videz la soute et débarquez les colons avant la vente.',
+    'A crew member is still account-bound.':
+      'Un membre d’équipage est encore lié au compte.',
+    'This character is still account-bound.':
+      'Ce personnage est encore lié au compte.',
   } as Record<string, string>,
   states: {
     open: 'En cours',

@@ -766,3 +766,7 @@ Construction explains Leaving the yard once the shipyard is available. Ships and
 ## 10.88 — Tabs of a ship
 
 In the flight chapter, after the reading of the helm, explain in both languages that orders are sorted under tabs, that only useful tabs are listed, what stays in view, what the two lamps mean, that a typed quantity is kept, that the open tab follows to the next ship, and the keys. Name no order that the screen of the reader does not show yet. No figure.
+
+## 10.93 — Language of the bridge
+
+"Bridge settings" (EN and FR) says what follows the chosen language: goods, equipment, buildings, hulls, technologies, engraved words, combat reports and the two ships of the start. It says what keeps its name: captains, worlds and ships named by their captain. It explains the level mark, L in English and N in French. No item is listed, so nothing undiscovered is revealed.

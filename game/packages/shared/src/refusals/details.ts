@@ -1,9 +1,10 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §19 | docs/DESIGN_GUIDE.md §3.2/4.2/12 | docs/FLIGHT.md §5 | docs/SCHEMA.md §108 | docs/DAT.md §14.88 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 import { peopleUnit } from '../people.js';
-import { pair, decimal, label, moment, equipmentLevel, ofResource, type Argument, type Description } from './facts.js';
+import { pair, decimal, label, moment, equipmentLevel, ofResource, word, type Argument, type Description } from './facts.js';
 
 export const details = {
   notEnoughSeats: (seats: Argument, capacity: Argument) =>
@@ -48,7 +49,7 @@ export const details = {
     ),
   reserveShort: (resource: Argument, aboard: Argument, required: Argument) =>
     pair(
-      `Not enough ${resource} in the hold (${aboard}/${required} T).`,
+      `Not enough ${word(resource)} in the hold (${aboard}/${required} T).`,
       `Stock insuffisant en soute pour cette ressource · ${label(resource)} (${decimal(aboard)}/${decimal(required)} T).`,
     ),
   nameLength: (subject: Argument, min: Argument, max: Argument) =>
@@ -95,12 +96,12 @@ export const details = {
     ),
   missingStock: (resource: Argument, available: Argument, required: Argument) =>
     pair(
-      `Not enough ${resource} in stock (${available}/${required} T).`,
+      `Not enough ${word(resource)} in stock (${available}/${required} T).`,
       `Stock insuffisant pour cette ressource · ${label(resource)} (${decimal(available)}/${decimal(required)} T).`,
     ),
   fabricationSite: (facility: Argument, level: Argument) =>
     pair(
-      `Fabrication requires an active ${facility}${level}.`,
+      `Fabrication requires an active ${word(facility)}${level}.`,
       `La fabrication exige une installation active · ${label(facility)}${equipmentLevel(level)}.`,
     ),
   mobileWarehouseFull: (used: Argument, capacity: Argument) =>
@@ -110,14 +111,14 @@ export const details = {
     ),
   upgradeRequired: (slot: Argument, current: Argument) =>
     pair(
-      `This ship already has ${slot} L${current}. Choose a higher level.`,
+      `This ship already has ${word(slot)} L${current}. Choose a higher level.`,
       `Ce vaisseau dispose déjà de cet équipement · ${label(slot)} N${decimal(current)}. Choisissez un niveau supérieur.`,
     ),
   fittingReason: (reason: Description) =>
     pair(`Cannot install this item. ${reason.en}`, `Impossible d’installer cet article. ${reason.fr}`),
   mobileStockShort: (resource: Argument, available: Argument, required: Argument) =>
     pair(
-      `Not enough ${resource} aboard the Crusader (${available}/${required} T).`,
+      `Not enough ${word(resource)} aboard the Crusader (${available}/${required} T).`,
       `Stock insuffisant à bord du Crusader · ${label(resource)} (${decimal(available)}/${decimal(required)} T).`,
     ),
   containersInUse: (used: Argument, capacity: Argument) =>
@@ -137,7 +138,7 @@ export const details = {
     ),
   fuelMismatch: (tank: Argument, star: Argument) =>
     pair(
-      `This tank takes ${tank} fuel. The star supplies ${star} fuel.`,
+      `This tank takes ${word(tank)} fuel. The star supplies ${word(star)} fuel.`,
       `Ce réservoir accepte le carburant ${label(tank)}. L’étoile fournit du carburant ${label(star)}.`,
     ),
   dailyDumpLimit: (limit: Argument) =>
@@ -151,13 +152,13 @@ export const details = {
       `Approchez à moins de ${decimal(radius)} pc de l’épave pour la revendiquer.`,
     ),
   unknownTechnology: (technology: Argument) =>
-    pair(`Unknown technology (${technology}).`, `Technologie inconnue (${label(technology)}).`),
+    pair(`Unknown technology (${word(technology)}).`, `Technologie inconnue (${label(technology)}).`),
   missingPrerequisite: (technology: Argument) =>
-    pair(`Unlock ${technology} first.`, `Débloquez d’abord cette technologie · ${label(technology)}.`),
+    pair(`Unlock ${word(technology)} first.`, `Débloquez d’abord cette technologie · ${label(technology)}.`),
   facilityRecipe: (building: Argument) =>
-    pair(`Choose a valid recipe for ${building}.`, `Choisissez une recette valide pour ${label(building)}.`),
+    pair(`Choose a valid recipe for ${word(building)}.`, `Choisissez une recette valide pour ${label(building)}.`),
   unknownBuilding: (building: Argument) =>
-    pair(`Unknown building (${building}).`, `Bâtiment inconnu (${label(building)}).`),
+    pair(`Unknown building (${word(building)}).`, `Bâtiment inconnu (${label(building)}).`),
   buildingCap: (limit: Argument) =>
     pair(
       `Building limit reached (${limit} on this planet).`,
@@ -180,12 +181,12 @@ export const details = {
     ),
   technologyCap: (technology: Argument, maximum: Argument) =>
     pair(
-      `This world's tech DNA limits ${technology} to level ${maximum}.`,
+      `This world's tech DNA limits ${word(technology)} to level ${maximum}.`,
       `L’ADN technologique de ce monde limite ${label(technology)} au niveau ${decimal(maximum)}.`,
     ),
   governingPrerequisite: (level: Argument, technology: Argument, government: Argument) =>
     pair(
-      `Level ${level} of ${technology} requires ${government} governance.`,
+      `Level ${level} of ${word(technology)} requires ${word(government)} governance.`,
       `Le niveau ${decimal(level)} de ${label(technology)} exige un gouvernement ${label(government)}.`,
     ),
   recruitmentAge: (days: Argument) =>
@@ -200,22 +201,22 @@ export const details = {
     ),
   podStock: (available: Argument, price: Argument, resource: Argument) =>
     pair(
-      `Not enough stock to open a pod (${available}/${price} T of ${resource}).`,
+      `Not enough stock to open a pod (${available}/${price} T of ${word(resource)}).`,
       `Stock insuffisant pour ouvrir une capsule (${decimal(available)}/${decimal(price)} T ${ofResource(resource)}).`,
     ),
   departureState: (status: Argument) =>
     pair(
-      `Ship unavailable (${status}). Check its status in Fleet.`,
+      `Ship unavailable (${word(status)}). Check its status in Fleet.`,
       `Vaisseau indisponible (${label(status)}). Vérifiez son état dans Flotte.`,
     ),
   pendingBatch: (process: Argument) =>
     pair(
-      `A batch is running (${String(process).replaceAll('_', ' ')}). Wait for it to finish before departure.`,
+      `A batch is running (${word(process)}). Wait for it to finish before departure.`,
       `Un lot est en cours (${label(process)}). Attendez la fin du cycle avant le départ.`,
     ),
   flightRange: (remaining: Argument, required: Argument, fuel: Argument) =>
     pair(
-      `Not enough fuel (${remaining}/${required} units of ${fuel} fuel). Refuel or choose a shorter route.`,
+      `Not enough fuel (${remaining}/${required} units of ${word(fuel)} fuel). Refuel or choose a shorter route.`,
       `Carburant insuffisant (${decimal(remaining)}/${decimal(required)} unités de carburant ${label(fuel)}). Faites le plein ou choisissez un trajet plus court.`,
     ),
   probePadLevel: (level: Argument, minimum: Argument) =>
@@ -224,7 +225,7 @@ export const details = {
       `Une sonde de niveau ${decimal(level)} exige une rampe de niveau ${decimal(minimum)}.`,
     ),
   missingFuelResource: (resource: Argument) =>
-    pair(`Not enough ${resource} in stock.`, `Stock insuffisant · ${label(resource)}.`),
+    pair(`Not enough ${word(resource)} in stock.`, `Stock insuffisant · ${label(resource)}.`),
   scoopRange: (radius: Argument) =>
     pair(
       `No star within ${radius} pc. Move closer before scooping.`,
@@ -242,17 +243,17 @@ export const details = {
     ),
   tankerFuelMissing: (fuel: Argument) =>
     pair(
-      `The probe has no ${fuel} fuel for the receiving ship.`,
+      `The probe has no ${word(fuel)} fuel for the receiving ship.`,
       `La sonde n’a pas de carburant ${label(fuel)} pour le vaisseau destinataire.`,
     ),
   morphState: (status: Argument) =>
     pair(
-      `Ship unavailable (${status}). Stop the ship before morphing the hull.`,
+      `Ship unavailable (${word(status)}). Stop the ship before morphing the hull.`,
       `Vaisseau indisponible (${label(status)}). Arrêtez le vaisseau avant la transformation de la coque.`,
     ),
   boardingState: (status: Argument) =>
     pair(
-      `Ship unavailable (${status}). Stop or hover before joining the Crusader.`,
+      `Ship unavailable (${word(status)}). Stop or hover before joining the Crusader.`,
       `Vaisseau indisponible (${label(status)}). Arrêtez-vous ou passez en survol avant de rejoindre le Crusader.`,
     ),
   boardingDistance: (distance: Argument) =>
@@ -272,27 +273,27 @@ export const details = {
     ),
   refuellingState: (status: Argument) =>
     pair(
-      `Ship unavailable (${status}). Dock or hover at the refuelling world.`,
+      `Ship unavailable (${word(status)}). Dock or hover at the refuelling world.`,
       `Vaisseau indisponible (${label(status)}). Mettez-vous à quai ou passez en survol sur le monde de ravitaillement.`,
     ),
   localStockMissing: (resource: Argument) =>
     pair(
-      `This world has no ${resource} in stock.`,
+      `This world has no ${word(resource)} in stock.`,
       `Ce monde n’a pas cette ressource en stock · ${label(resource)}.`,
     ),
   provisioningState: (status: Argument) =>
     pair(
-      `Ship unavailable (${status}). Dock or hover at the supply world.`,
+      `Ship unavailable (${word(status)}). Dock or hover at the supply world.`,
       `Vaisseau indisponible (${label(status)}). Mettez-vous à quai ou passez en survol sur le monde d’approvisionnement.`,
     ),
   transferState: (status: Argument) =>
     pair(
-      `Ship unavailable (${status}). Stop both ships before transferring fuel.`,
+      `Ship unavailable (${word(status)}). Stop both ships before transferring fuel.`,
       `Vaisseau indisponible (${label(status)}). Arrêtez les deux vaisseaux avant le transfert de carburant.`,
     ),
   transferFuelMismatch: (sending: Argument, receiving: Argument) =>
     pair(
-      `Incompatible fuel types (${sending} → ${receiving}). Choose a ship with a matching engine.`,
+      `Incompatible fuel types (${word(sending)} → ${word(receiving)}). Choose a ship with a matching engine.`,
       `Carburants incompatibles (${label(sending)} → ${label(receiving)}). Choisissez un vaisseau dont le moteur est compatible.`,
     ),
   transferRange: (distance: Argument, radius: Argument) =>
@@ -307,17 +308,17 @@ export const details = {
     ),
   stockRemaining: (resource: Argument, available: Argument) =>
     pair(
-      `Not enough ${resource} in stock. Only ${available} T available.`,
+      `Not enough ${word(resource)} in stock. Only ${available} T available.`,
       `Stock insuffisant · ${label(resource)}. Seulement ${decimal(available)} T disponibles.`,
     ),
   unloadLess: (resource: Argument) =>
     pair(
-      `Not enough ${resource} in the hold. Unload less.`,
+      `Not enough ${word(resource)} in the hold. Unload less.`,
       `Quantité insuffisante en soute · ${label(resource)}. Réduisez le déchargement.`,
     ),
   retoolForEngine: (engine: Argument) =>
     pair(
-      `No shipyard is ready for ${engine} engines. Retool the shipyard first.`,
+      `No shipyard is ready for ${word(engine)} engines. Retool the shipyard first.`,
       `Aucun chantier naval n’est prêt pour un moteur ${label(engine)}. Changez d’abord l’outillage du chantier.`,
     ),
   yardGrade: (level: Argument, size: Argument) =>
@@ -334,7 +335,7 @@ export const details = {
     ),
   tollCargo: (toll: Argument, resource: Argument) =>
     pair(
-      `Not enough cargo for the toll. Carry ${toll} T of ${resource} in the hold.`,
+      `Not enough cargo for the toll. Carry ${toll} T of ${word(resource)} in the hold.`,
       `Fret insuffisant pour le péage. Emportez ${decimal(toll)} T ${ofResource(resource)} en soute.`,
     ),
 };

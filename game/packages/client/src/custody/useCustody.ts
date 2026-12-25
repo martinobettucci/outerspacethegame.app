@@ -1,11 +1,15 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
 /** @spec docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
 /** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
+import { localHull } from '../i18n/issuedNames';
+import { heldLabel } from '../i18n/storedLabels';
 import { requestId } from '../hooks/requestId';
 import { problemText } from '../i18n/problems';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import type { IssuedName } from '@atg/shared';
 import { call, type Me } from '../api';
 import { PackAttempts, type PackOrder } from './packAttempts';
 import type { Holding, Lang, Ticket } from './CustodyCounter';
@@ -73,6 +77,8 @@ type Reason =
   | 'sale'
   | 'damaged';
 export interface MobileCard {
+  /** Present while the server's own name still stands. */
+  issuedName?: IssuedName;
   id: string;
   kind: 'ship' | 'unit' | 'npc';
   key: string;
@@ -101,6 +107,11 @@ export interface MobileCard {
     until: number | null;
     rolls: Record<string, number>;
   };
+}
+/** Stock is named from its key. A ship keeps the name its captain chose. */
+export function magazineLabel(row: StoredCopy | MobileCard, lang: Lang): string {
+  if (row.kind === 'ship') return localHull({ name: row.label, issuedName: row.issuedName }, lang).name;
+  return heldLabel(row.kind, row.label, lang);
 }
 export function drawerRows(stock: Magazine, drawer: Drawer): Array<StoredCopy | MobileCard> {
   if (drawer === 'world') return [];
@@ -171,6 +182,7 @@ export function register(
   const named = describeHoldings(
     drawerRows(m, drawer).map((g) => ({
       ...g,
+      label: magazineLabel(g, lang),
       location: m.name,
       disposition: g.receipt ? ('locked' as const) : g.blocked ? ('denied' as const) : ('ready' as const),
     })),

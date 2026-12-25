@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
@@ -5,7 +6,6 @@
 import {
   CIVIL_LINES,
   CLIMATE_CRYSTAL,
-  RESOURCES,
   availableDelivery,
   climatePlan,
   outstanding,
@@ -16,12 +16,14 @@ import {
 } from '@atg/shared';
 import type { PlanetDetail } from '../api';
 import { detailText } from '../i18n/problems';
-import type { Language } from '../i18n/terms';
+import { resourceName, type Language } from '../i18n/terms';
+import { titleTerm } from '../i18n/catalogue';
 
 export function projectData(
   world: PlanetDetail,
   node: Programme,
   hull?: import('@atg/shared').HabitatProject,
+  lang: Language = 'en',
 ) {
   const project = hull ?? world.civil.projects[node];
   const material: ResourceBundle = Object.fromEntries(
@@ -32,17 +34,16 @@ export function projectData(
   const need = outstanding(project);
   const payable = availableDelivery(project, stock);
   const labels: Record<keyof Contributions, string> = {
-    steel: RESOURCES.steel_h.name,
-    cells: RESOURCES.fuel_cells.name,
-    crystal: RESOURCES[climate].name,
-    cores: 'Colonizers',
+    steel: resourceName(lang, 'steel_h'),
+    cells: resourceName(lang, 'fuel_cells'),
+    crystal: resourceName(lang, climate),
+    cores: lang === 'fr' ? 'Colonisateurs' : 'Colonizers',
   };
   const lines = CIVIL_LINES.filter((k) => project.total[k] > 0);
   const blocked = node === 'terraformer' && !climatePlan(world.size, world.quality, world.civil).next;
   return { project, labels, lines, stock, need, payable, blocked, climate };
 }
-export const programmeTitle = (node: Programme) =>
-  node === 'terraformer' ? 'Terraformer' : 'Artificial planet yard';
+export const programmeTitle = (node: Programme, lang: Language) => titleTerm(lang, node);
 export const lineUnit = (key: keyof Contributions) => (key === 'cores' ? '' : ' T');
 
 /** Why the cabins cannot open, in the active language. */

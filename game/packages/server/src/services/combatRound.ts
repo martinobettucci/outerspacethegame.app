@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O4-18 | docs/COMBAT.md §3 | docs/DESIGN_GUIDE.md §9.2 | docs/MANUAL_PLAN.md §6 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O4-6 | docs/COMBAT.md §16 | docs/SCHEMA.md §093 | docs/DAT.md §14.39 | docs/DESIGN_SYSTEM_APP.md §14.63 | docs/MANUAL_PLAN.md §10.40 */
@@ -8,7 +9,7 @@
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
 /** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
 /** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
-import { compareTurn } from '@atg/shared';
+import { compareTurn, term } from '@atg/shared';
 import { hitStore, hitWorld } from '../custody/incidents.js';
 import { openingSalvo } from '../observatory/materiel.js';
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17 | docs/MANUAL_PLAN.md §10 */
@@ -60,7 +61,7 @@ async function defendingSite(
   const units: Screen[] = active.map((u) => {
     const stats = unitStats(u.unit_key, u.level);
     return {
-      id: u.id, name: `${u.unit_key.replaceAll('_', ' ')} L${u.level}`, hp: u.hp,
+      id: u.id, name: `${term('en', u.unit_key)} L${u.level}`, hp: u.hp,
       threat: stats.attack, mitigation: stats.mitigation, row: u,
       protected: shieldCovers(shields.get(u.owner_id), site, nowMs),
     };
@@ -73,7 +74,7 @@ async function defendingSite(
     );
     const b = buildings[0];
     if (b) objective = {
-      id: b.id, name: `${b.key.replaceAll('_', ' ')} L${b.level}`,
+      id: b.id, name: `${term('en', b.key)} L${b.level}`,
       hp: b.combat_hp ?? COMBAT.buildingHp[b.level - 1], threat: 0, mitigation: 0,
     };
   }

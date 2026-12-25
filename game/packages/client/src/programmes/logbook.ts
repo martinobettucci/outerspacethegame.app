@@ -1,7 +1,7 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–8.1 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/DESIGN_SYSTEM.md §6–9 | docs/DESIGN_SYSTEM_APP.md §14.30/14.33 | docs/MANUAL_PLAN.md §10.11 */
 import {
   ALL_RESOURCE_IDS,
-  RESOURCES,
   containersUsedTotal,
   gateTollMult,
   isExchangeResource,
@@ -17,6 +17,8 @@ import {
   type Manoeuvre,
   type safetyChecks,
 } from '@atg/shared';
+import { resourceName } from '../i18n/terms';
+import { routeValue } from '../i18n/issuedNames';
 import type { GalaxyBody, ShipView, StargateView, PlanetDetail } from '../api';
 import { passages, type Via, type Anchorage } from './Pilotage';
 export type Language = 'en' | 'fr';
@@ -50,14 +52,18 @@ export function modeName(mode: Mode, lang: Language) {
 }
 export const point = (p: ApprovedPoint): ApprovedPoint => ({ id: p.id, x: p.x, y: p.y });
 export const origin = (ship: ShipView) => ({ x: ship.x, y: ship.y });
-export const resourceName = (id: string) =>
-  isExchangeResource(id) ? RESOURCES[id].name : id.replaceAll('_', ' ');
+/** Bind the shared resource names to the language of the desk. */
+export const resourceNamer = (lang: Language) => (id: string) => resourceName(lang, id);
 export const resource = (id: string): ResourceId => {
   if (!isExchangeResource(id)) throw Error('Unknown commodity');
   return id;
 };
 export const supplies = ALL_RESOURCE_IDS.filter(isExchangeResource);
-export const goods = supplies.map((id) => ({ id, name: resourceName(id) }));
+const stocks = {
+  en: supplies.map((id) => ({ id, name: resourceName('en', id) })),
+  fr: supplies.map((id) => ({ id, name: resourceName('fr', id) })),
+};
+export const goodsFor = (lang: Language) => stocks[lang];
 export const spare = (s: ShipView) =>
   Math.max(0, s.containers - containersUsedTotal(s.cargo, s.itemCargo, s.vehicleContainers));
 export function portOf(p: GalaxyBody): Anchorage {
@@ -108,32 +114,32 @@ export function routeTicket(
     let description = '';
     if ('cargo' in s)
       description =
-        resourceName(s.cargo.resource) +
+        resourceName(lang, s.cargo.resource) +
         ' · ' +
-        s.cargo.tons +
+        routeValue(s.cargo.tons, lang) +
         ' T' +
-        (s.kind === 'load' ? (fr ? ' · conserver ' : ' · retain ') + s.cargo.floor + ' T' : '');
+        (s.kind === 'load' ? (fr ? ' · conserver ' : ' · retain ') + routeValue(s.cargo.floor, lang) + ' T' : '');
     else if (p.kind === 'trade') {
       if (s.kind === 'gate' && p.gate)
         description = p.gate.resource
-          ? '≤ ' + p.gate.tollCap + ' T · ' + resourceName(p.gate.resource)
+          ? '≤ ' + routeValue(p.gate.tollCap, lang) + ' T · ' + resourceName(lang, p.gate.resource)
           : fr
             ? 'Gratuit'
             : 'No toll';
       if (s.kind === 'sell')
         description =
-          resourceName(p.out.resource) + ' ≥ ' + p.out.minimum + (fr ? ' cellules/T' : ' cells/T');
+          resourceName(lang, p.out.resource) + ' ≥ ' + routeValue(p.out.minimum, lang) + (fr ? ' piles/T' : ' cells/T');
       if (s.kind === 'buy')
         description =
-          p.back.tons +
+          routeValue(p.back.tons, lang) +
           ' T · ' +
-          resourceName(p.back.resource) +
+          resourceName(lang, p.back.resource) +
           ' ≤ ' +
-          p.back.maximum +
-          (fr ? ' cellules/T' : ' cells/T');
+          routeValue(p.back.maximum, lang) +
+          (fr ? ' piles/T' : ' cells/T');
       if (s.kind === 'refill') description = '< ' + p.refillBelow + '%';
     } else if (p.kind === 'support' && s.kind === 'transfer')
-      description = resourceName(p.resource) + ' ≤ ' + p.limit + ' u';
+      description = resourceName(lang, p.resource) + ' ≤ ' + routeValue(p.limit, lang) + ' u';
     return { name, description };
   });
 }

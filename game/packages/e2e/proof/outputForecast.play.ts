@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
+/** @verifies docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O2-31 | docs/GEAR_CATALOG.md §4.1 | docs/BALANCE_LOG.md Round 26 | docs/FLIGHT.md §9 | docs/DESIGN_SYSTEM.md §6/9 | docs/DESIGN_SYSTEM_APP.md §5.1/14.6 | docs/MANUAL_PLAN.md §5 */
 /** @verifies docs/BACKLOG.md#O2-31 | docs/GEAR_CATALOG.md §4.1 | docs/BALANCE_LOG.md Round 26 | docs/FLIGHT.md §9 | docs/DESIGN_SYSTEM.md §6/9 | docs/DESIGN_SYSTEM_APP.md §5.1/14.6 | docs/MANUAL_PLAN.md §5 */
 import { expect, test } from '@playwright/test';
@@ -21,7 +23,7 @@ test('Read the lost output, enlarge the hold and run the same order without loss
   await nav.getByRole('group', { name: 'Planets', exact: true }).getByRole('button').first().press('Enter');
   const tiles = page.getByRole('group', { name: 'Planet surface tiles' });
   const shop = page.getByRole('region', { name: 'Building settings' }).getByRole('region', { name: 'Gear fabrication' });
-  for (const [host, item] of [[/Tile .*workshop/i, 'electrolyzer'], [/Tile .*shipyard/i, 'cargo l2']] as const) {
+  for (const [host, item] of [[/Tile .*workshop/i, 'electrolyzer'], [/Tile .*shipyard/i, 'cargo L2']] as const) {
     const tile = button(host, tiles).first();
     // The projected tile buttons appear when the surface has finished loading.
     await expect(tile).toBeVisible({ timeout: 45_000 });

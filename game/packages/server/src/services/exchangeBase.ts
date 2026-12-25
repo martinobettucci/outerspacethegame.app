@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
@@ -149,6 +150,7 @@ export function shipView(ship: Row,nowMs=Date.now()): ExchangeShip {
   return {
     id: ship.id,
     name: ship.name, hull: hullView(ship),
+    ...(ship.issued_name && { issuedName: ship.issued_name }),
     key: `${ship.hull_category}_${ship.hull_size}`,
     docked: ship.status === 'docked',
     autoTrade: ship.auto_trade ?? [],

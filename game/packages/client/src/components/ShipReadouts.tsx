@@ -1,8 +1,10 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-63 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/DESIGN_SYSTEM.md §7 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §12/§13 | docs/GAME_BOOK.md §6/22 | docs/DESIGN_GUIDE.md §3.5/8.8/10.4 | docs/DESIGN_SYSTEM_APP.md §14.13/14.28–14.29 | docs/MANUAL_PLAN.md §10.7 | docs/OVERHAUL.md §O6.16 */
+import { resourceName } from '../i18n/terms';
 import { tellChart, type ChartNotice } from '../scenes/chartNotice';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import {tankLabel,reserveLabel,formatMetric} from '../i18n/displayUnits'
@@ -166,8 +168,8 @@ export function LifeSupport({
       <p className="helm-air" data-empty={amount <= 0}>
         <span>{oxygen == null ? legends.legacyAir : 'O₂ ' + oxygen.toLocaleString(lang,{maximumSignificantDigits:4}) + ' T'}</span>
         {perDay > 0 && (
-          <b title={`${legends.normalFlightLimitedBy} ` + resource}>
-            {amount <= 0 ? `${legends.refill} ` + resource : value(amount/perDay,1) + ' '+days+' · ' + resource}
+          <b title={`${legends.normalFlightLimitedBy} ` + resourceName(lang, resource)}>
+            {amount <= 0 ? `${legends.refill} ` + resourceName(lang, resource) : value(amount/perDay,1) + ' '+days+' · ' + resourceName(lang, resource)}
           </b>
         )}
       </p>

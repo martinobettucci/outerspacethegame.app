@@ -1,0 +1,68 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DESIGN_SYSTEM.md */
+/* French writes a name with one capital: « Acier léger », never « Acier Léger ».
+ * Every selector that sets `text-transform: capitalize` has its line here.
+ * i18n/frenchNames.test.ts refuses a missing one. */
+:root:lang(fr) :is(
+  .def-subject small,
+  .def-ident small,
+  .winter-lab section > div,
+  .market-screen .roster-card__copy strong,
+  .cmd-resource-inline,
+  .cmd-cost__token,
+  .cmd-fabrication-recipe__copy > strong,
+  .cmd-resource-cell small,
+  .cmd-item-tile__name,
+  .cmd-slot-cell > span:last-child,
+  .cmd-cargo-cell small,
+  .cmd-modal__header h2,
+  .cmd-dossier h3,
+  .cmd-dossier dd,
+  .ls-panel-title,
+  .ls-modal-title,
+  .planet-inspector table td:first-child,
+  .crew-profile,
+  .cmd-quay select,
+  .surface-plot,
+  .work-meter strong,
+  .planet-active-works__list button.site-alarm>span,
+  .planet-scene .surface-sight,
+  .tech-dossier__costs span,
+  .fleet-choice small,
+  .atg-fleet-actions p,
+  .ls-data-table__unit,
+  .ls-table-status,
+  .ls-recipe-modal .hw-window__name h3
+) {
+  text-transform: none;
+}
+
+:root:lang(fr) .def-subject small::first-letter,
+:root:lang(fr) .def-ident small::first-letter,
+:root:lang(fr) .winter-lab section > div::first-letter,
+:root:lang(fr) .market-screen .roster-card__copy strong::first-letter,
+:root:lang(fr) .cmd-resource-inline::first-letter,
+:root:lang(fr) .cmd-cost__token::first-letter,
+:root:lang(fr) .cmd-fabrication-recipe__copy > strong::first-letter,
+:root:lang(fr) .cmd-resource-cell small::first-letter,
+:root:lang(fr) .cmd-item-tile__name::first-letter,
+:root:lang(fr) .cmd-slot-cell > span:last-child::first-letter,
+:root:lang(fr) .cmd-cargo-cell small::first-letter,
+:root:lang(fr) .cmd-modal__header h2::first-letter,
+:root:lang(fr) .cmd-dossier h3::first-letter,
+:root:lang(fr) .cmd-dossier dd::first-letter,
+:root:lang(fr) .ls-panel-title > span:first-child::first-letter,
+:root:lang(fr) .ls-modal-title::first-letter,
+:root:lang(fr) .planet-inspector table td:first-child::first-letter,
+:root:lang(fr) .crew-profile::first-letter,
+:root:lang(fr) .surface-plot::first-letter,
+:root:lang(fr) .work-meter strong::first-letter,
+:root:lang(fr) .planet-active-works__list button.site-alarm>span::first-letter,
+:root:lang(fr) .planet-scene .surface-sight::first-letter,
+:root:lang(fr) .tech-dossier__costs span::first-letter,
+:root:lang(fr) .fleet-choice small::first-letter,
+:root:lang(fr) .atg-fleet-actions p::first-letter,
+:root:lang(fr) .ls-data-table__unit::first-letter,
+:root:lang(fr) .ls-table-status::first-letter,
+:root:lang(fr) .ls-recipe-modal .hw-window__name h3::first-letter {
+  text-transform: uppercase;
+}

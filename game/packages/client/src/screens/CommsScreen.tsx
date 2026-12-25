@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §1–§6 | docs/DESIGN_GUIDE.md §4/§6/§15 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6 | docs/MANUAL_PLAN.md §5. */
 /** @spec docs/BACKLOG.md §P4 “Ping/ping-back” | docs/GAME_BOOK.md §4/§5 */
@@ -63,7 +64,7 @@ export function CommsScreen({ initialTab, bodyId }: Props) {
   return (
     <div className="operations-page dip-screen">
       <header className="dip-top">
-        <div className="dip-tabs" role="tablist" aria-label="Communications" ref={bar}>
+        <div className="dip-tabs" role="tablist" aria-label={legends.communications} ref={bar}>
           {tabs.map(({ id, title, Icon }, index) => (
             <button type="button" className="dip-tab" id={`dip-tab-${id}`} key={id}
               role="tab" aria-selected={active === id} aria-controls="dip-panel"

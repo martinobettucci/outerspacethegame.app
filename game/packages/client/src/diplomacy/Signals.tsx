@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.55, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
@@ -12,7 +13,7 @@ import type { SignalDesk } from '@atg/shared';
 import { api } from '../api.js';
 import { useText } from '../i18n/language';
 import { useAppState } from '../state.tsx';
-import { date, labelOf, useCouncil } from './orders.js';
+import { date, useCouncil } from './orders.js';
 import { Banner, Heading } from './Pieces.js';
 import { Conversation } from './Conversation.js';
 
@@ -63,7 +64,7 @@ export function Signals({ desk }: { desk: SignalDesk }) {
                   </span>
                   <div className="dip-contact">
                     <strong>{p.fromName}</strong>
-                    <span>{labelOf(p.kind)} · {p.bodyName}</span>
+                    <span>{legends.kinds[p.kind]} · {p.bodyName}</span>
                     <time dateTime={p.createdAt}>{date(p.createdAt, lang)}</time>
                   </div>
                 </div>
@@ -115,7 +116,7 @@ export function Signals({ desk }: { desk: SignalDesk }) {
                     <strong>{p.bodyName}</strong>
                     <time dateTime={p.createdAt}>{date(p.createdAt, lang)}</time>
                   </span>
-                  <span data-state={p.status}>{labelOf(p.status)}</span>
+                  <span data-state={p.status}>{legends.hailStates[p.status]}</span>
                 </div>
               ))}
             </div>
@@ -139,7 +140,7 @@ export function Signals({ desk }: { desk: SignalDesk }) {
 
       {channel ? (
         <Conversation key={channel.id} id={channel.id} type="channel" title={channel.withName}
-          subtitle="Direct channel" controls={
+          subtitle={legends.directChannel} controls={
             <div className="dip-toolbar">
               {channel.banner && <Banner banner={channel.banner} />}
               <button type="button" className="dip-button" onClick={() =>

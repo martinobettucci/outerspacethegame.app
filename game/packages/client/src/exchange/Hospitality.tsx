@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §9 | docs/DESIGN_GUIDE.md §18 | docs/MANUAL_PLAN.md §6 */
@@ -96,7 +97,7 @@ function EditSupplies({ current, index }: { current: Supply[]; index?: number })
 }
 
 function BuySupplies({ supply, index }: { supply: Supply; index: number }) {
-  const {exchangeText: t, cargoProblem, resourceName, tonnes}=usePortText();
+  const {exchangeText: t, cargoProblem, resourceName, tonnes, number}=usePortText();
   const legends = bridgeLabels[usePanelLanguage()];
   const { port, ship, review } = useDesk();
   const [amount, setAmount] = useState('1');
@@ -120,7 +121,7 @@ function BuySupplies({ supply, index }: { supply: Supply; index: number }) {
     !validExchangeQuantity(buyT) || buyT > availableT || !Number.isFinite(maxT)
       ? t.tooSmall
       : stores && buyT > gauge.room
-        ? 'This transfer would overfill the reservoir.'
+        ? t.overfill
         : cargoProblem(ship, give, receipt);
   const after = ship ? packAfter(ship, give, receipt) : 0;
   return (
@@ -136,10 +137,10 @@ function BuySupplies({ supply, index }: { supply: Supply; index: number }) {
             [t.vessel, ship?.name],
             [t.pay, <Resource id={want} amount={maxT} />],
             [t.receive, <Resource id={sell} amount={buyT} />],
-            ['Destination', stores ? t.destinationNames[gauge.target] : t.destinationNames.cargo],
-            ['Price ceiling', String(maxT) + ' T ' + resourceName(want)],
+            [t.destination, stores ? t.destinationNames[gauge.target] : t.destinationNames.cargo],
+            [t.priceCeiling, number(maxT) + ' T ' + resourceName(want)],
             [
-              'Estimated balance',
+              t.estimatedBalance,
               stores
                 ? projectedBalance(gauge.amount+buyT,gauge.slot==='fuel') + (gauge.slot === 'fuel' ? ' u' : ' T')
                 : tonnes((ship?.cargo[sell] ?? 0) + buyT),

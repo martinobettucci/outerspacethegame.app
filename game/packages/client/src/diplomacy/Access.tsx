@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §1–§6 | docs/DESIGN_GUIDE.md §4/§6/§15 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6 | docs/MANUAL_PLAN.md §5. */
@@ -15,12 +16,13 @@ import { Facilities, Gates } from './Facilities.js';
 
 type Candidate = AccessDossier['candidates'][number];
 
-function standing(guest: Candidate) {
-  if (guest.banned) return 'Blacklisted';
-  if (guest.hostile) return 'At war';
-  if (guest.affiliated) return 'Faction ally';
-  if (guest.ally) return 'Local ally';
-  return 'Visitor';
+type Legends = (typeof diplomacyLabels)['en'];
+function standing(guest: Candidate, legends: Legends) {
+  if (guest.banned) return legends.blacklisted;
+  if (guest.hostile) return legends.atWar;
+  if (guest.affiliated) return legends.factionAlly;
+  if (guest.ally) return legends.localAlly;
+  return legends.visitor;
 }
 
 function PermitEditor({ guest, world }: { guest: Candidate; world: AccessDossier }) {
@@ -51,28 +53,28 @@ function PermitEditor({ guest, world }: { guest: Candidate; world: AccessDossier
         <span className="dip-line">
           {guest.banner && <Banner compact banner={guest.banner} />}
           <span className="dip-tag" data-state={guest.hostile || guest.banned ? 'blocked' : undefined}>
-            {standing(guest)}
+            {standing(guest, legends)}
           </span>
         </span>
       </div>
       {guest.hostile && <p className="dip-warning">
         {legends.warSuspendsAllGrantsAny}
       </p>}
-      <Switch label="Local ally" checked={ally} onChange={setAlly} disabled={banned}
+      <Switch label={legends.localAlly} checked={ally} onChange={setAlly} disabled={banned}
         detail={guest.affiliated
-          ? 'Your faction already grants allied status. An individual permit keeps it if they leave.'
-          : 'Admit this contact under Friends and let them use the allied services you enable here.'} />
-      <Switch label="Combat landing clearance" checked={combat} onChange={setCombat} disabled={banned}
+          ? legends.allyByFaction
+          : legends.allyByPermit} />
+      <Switch label={legends.combatLanding} checked={combat} onChange={setCombat} disabled={banned}
         detail={world.sanctuary
-          ? 'Sanctuary is active. Combat ships need this clearance in addition to the landing policy.'
-          : 'Takes effect when Sanctuary is active. Port rules and available docks still apply.'} />
-      <Switch label="Blacklist visitor" checked={banned} onChange={(checked) => {
+          ? legends.combatSanctuary
+          : legends.combatOrdinary} />
+      <Switch label={legends.blacklistVisitor} checked={banned} onChange={(checked) => {
         setBanned(checked);
         if (checked) {
           setAlly(false);
           setCombat(false);
         }
-      }} detail="Override faction ties and all public policies here. This clears both individual permits." />
+      }} detail={legends.blacklistDetail} />
       <div className="dip-actions">
         <button type="submit" className="dip-button" data-tone={banned ? 'danger' : 'primary'}
           disabled={!changed || busy}>{legends.saveAccess}</button>
@@ -95,14 +97,14 @@ function Visitors({ world }: { world: AccessDossier }) {
   const guest = people.find((p) => p.id === choice) ?? people[0];
   const visible = people.filter((p) => p.name.toLowerCase().includes(filter.trim().toLowerCase()));
   if (!guest) return (
-    <Empty icon={UsersRound} title={legends.noKnownVisitors} action="Find contacts" onAction={() => navigate('signals')}>
+    <Empty icon={UsersRound} title={legends.noKnownVisitors} action={legends.findContacts} onAction={() => navigate('signals')}>
       {legends.hailASovereignOrReceive}
     </Empty>
   );
   return (
     <>
       <p>{legends.thesePermitsApplyOnlyTo} {world.name}{legends.aFactionTieAlsoCounts}</p>
-      <Picker label="Visitor" items={people} value={guest.id} onChange={setChoice} />
+      <Picker label={legends.visitor} items={people} value={guest.id} onChange={setChoice} />
       <PermitEditor key={JSON.stringify(guest)} guest={guest} world={world} />
       <section className="dip-stack" aria-label={legends.allVisitors}>
         <div className="dip-receipt">
@@ -127,7 +129,7 @@ function Visitors({ world }: { world: AccessDossier }) {
                 <strong>{candidate.name}</strong>
                 {candidate.banner && <Banner compact banner={candidate.banner} />}
               </span>
-              <span>{standing(candidate)}</span>
+              <span>{standing(candidate, legends)}</span>
             </button>
           ))}
           {!visible.length && <p className="dip-note">{legends.noVisitorsMatchThisName}</p>}
@@ -197,7 +199,7 @@ function Hostilities({ wars }: { wars: Hostility[] }) {
       <div className="dip-stack dip-block">
         <h3 className="dip-eyebrow"><Swords size={16} aria-hidden /> {legends.declareWar}</h3>
         <p>{legends.warSuspendsAlliedRightsLanding}</p>
-        <Picker label="Direct contact" value={guest?.id ?? ''} items={contacts} onChange={setChoice}
+        <Picker label={legends.directContact} value={guest?.id ?? ''} items={contacts} onChange={setChoice}
           placeholder={contacts.length ? legends.selectAContact : legends.noEligibleContacts} />
         <div className="dip-actions">
           <button type="button" className="dip-button" data-tone="danger" disabled={!guest || busy}
@@ -214,10 +216,10 @@ function Hostilities({ wars }: { wars: Hostility[] }) {
 }
 
 const sections = [
-  { id: 'visitors', label: 'Visitors', Icon: UsersRound },
-  { id: 'facilities', label: 'Ports and services', Icon: Anchor },
-  { id: 'gates', label: 'Gate passes', Icon: Orbit },
-  { id: 'wars', label: 'War and peace', Icon: Swords },
+  { id: 'visitors', Icon: UsersRound },
+  { id: 'facilities', Icon: Anchor },
+  { id: 'gates', Icon: Orbit },
+  { id: 'wars', Icon: Swords },
 ] as const;
 
 export function Access() {
@@ -235,14 +237,14 @@ export function Access() {
   return (
     <>
       <aside className="comms-rail dip-stack" aria-label={legends.accessControls}>
-        <Heading icon={KeyRound} note="Choose a colony, then a rule.">{legends.access}</Heading>
-        <Picker label="Colony" value={id ?? ''} onChange={setPicked} items={worlds}
+        <Heading icon={KeyRound} note={legends.chooseColonyThenRule}>{legends.access}</Heading>
+        <Picker label={legends.colony} value={id ?? ''} onChange={setPicked} items={worlds}
           placeholder={legends.noColonies} disabled={section === 'wars'} />
         <div className="dip-list" role="group" aria-label={legends.policy}>
-          {sections.map(({ id: key, label, Icon }) => (
+          {sections.map(({ id: key, Icon }) => (
             <button type="button" key={key} className="dip-row" aria-pressed={key === section}
               disabled={!id && key !== 'wars'} onClick={() => setSection(key)}>
-              <span className="dip-line"><Icon size={16} aria-hidden /> {label}</span>
+              <span className="dip-line"><Icon size={16} aria-hidden /> {legends.sections[key]}</span>
               {key === 'wars' && !!war.data?.length && <span className="dip-tag" data-state="blocked">
                 {war.data.length}
               </span>}
@@ -258,16 +260,16 @@ export function Access() {
           {war.data ? <>
             <Delayed error={war.error} retry={war.retry} />
             <Hostilities wars={war.data} />
-          </> : <Waiting retry={war.retry} error={war.error} label="Checking treaties" />}
+          </> : <Waiting retry={war.retry} error={war.error} label={legends.checkingTreaties} />}
         </section>
       ) : !id ? <Empty icon={KeyRound} title={legends.noColonyInYourCare}>
         {legends.acquireAWorldToSet}
       </Empty> : !world ? (
-        <Waiting error={access.error} retry={access.retry} label="Reading local policy" />
+        <Waiting error={access.error} retry={access.retry} label={legends.readingPolicy} />
       ) : (
-        <section className="dip-sheet dip-stack" key={world.id + section} aria-label={current.label}>
+        <section className="dip-sheet dip-stack" key={world.id + section} aria-label={legends.sections[section]}>
           <Delayed error={access.error} retry={access.retry} />
-          <Heading icon={current.Icon} note={world.name}>{current.label}</Heading>
+          <Heading icon={current.Icon} note={world.name}>{legends.sections[section]}</Heading>
           {section === 'visitors' ? <Visitors world={world} /> :
             section === 'facilities' ? <Facilities world={world} /> : <Gates world={world} />}
         </section>

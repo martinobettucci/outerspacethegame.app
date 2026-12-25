@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/DESIGN_SYSTEM_APP.md §14.5/14.54 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @spec docs/BACKLOG.md#O2-25 | docs/FLIGHT.md §20 | docs/DESIGN_SYSTEM_APP.md §14.54 | docs/MANUAL_PLAN.md §5 */
@@ -292,9 +293,6 @@ const en = {
   pumping: 'Pumping…',
   reservoirFull: 'Reservoir full',
   adjustQuantity: 'Adjust quantity',
-  pumpInto: 'Pump into',
-  tankInline: 'tank',
-  stores: 'stores',
   reviewSupplies: 'Review supplies',
   orbitalHospitality: 'Orbital hospitality',
   fuelTank: 'Fuel tank',
@@ -372,6 +370,28 @@ const en = {
   commandShip: 'Command ship',
   showWholeFleet: 'Show whole fleet',
   launchYourFirstCraftFrom: 'Launch your first craft from the colony.',
+  orbitalHold: 'Orbital hold',
+  arrivalMark: 'Arrival',
+  colonyLink: 'Colony link',
+  tripRisk: 'Trip risk',
+  vacant: 'vacant',
+  settlement: {
+    scorched: 'Scorched world — no settlement possible.',
+    awaitingFounders: 'Unoccupied title · land your first residents',
+    ownColony: 'Your colony · transfers at an active port',
+    inhabited: 'Inhabited · no settlement possible',
+    noSurface: 'No planetary surface',
+  },
+  manoeuvres: {
+    load: 'loading', unload: 'unloading', gate: 'gate jump', fly: 'in flight', arrive: 'arrival', land: 'landing',
+    sell: 'selling', buy: 'buying', receipts: 'collecting', refill: 'refuelling',
+    intercept: 'joining', meet: 'rendezvous', guard: 'on guard', transfer: 'transfer',
+  },
+  pumpTarget: { fuel: 'Pump into fuel tank', food: 'Pump into food stores', water: 'Pump into water stores', oxygen: 'Pump into oxygen stores' },
+  faderOf: (title: string) => title + ' fader',
+  peopleToEmbark: 'People to embark',
+  freightFader: 'Freight fader',
+  transferSetting: 'Transfer setting',
 };
 
 const fr: typeof en = {
@@ -389,7 +409,7 @@ const fr: typeof en = {
   inStock: 'en stock',
   dockStock: 'Stock du quai',
   inspectDockStock: 'Examiner le stock à quai',
-  inspectSupply: 'Examiner les réserves…',
+  inspectSupply: 'Examiner…',
   suppliesAshore: 'Stocks à terre',
   quaysideTransfer: 'Transfert à quai',
   offline: 'Hors ligne',
@@ -522,8 +542,8 @@ const fr: typeof en = {
   surveyRack: 'Rampe de sondes',
   slots: 'emplacements',
   retrySurveySignal: 'Réessayer la liaison de reconnaissance',
-  checkingPad: 'Vérification du pas de tir…',
-  activateAProbePadOn: 'Activez un pas de tir en surface pour construire des sondes.',
+  checkingPad: 'Vérification de la rampe de sondes…',
+  activateAProbePadOn: 'Activez une rampe de sondes en surface pour construire des sondes.',
   buildLevel: 'Niveau de construction',
   probeLevel: 'Niveau de la sonde',
   scout: 'Éclaireur',
@@ -668,9 +688,6 @@ const fr: typeof en = {
   pumping: 'Pompage…',
   reservoirFull: 'Réservoir plein',
   adjustQuantity: 'Ajuster la quantité',
-  pumpInto: 'Pomper vers',
-  tankInline: 'réservoir',
-  stores: 'réserves',
   reviewSupplies: 'Vérifier les vivres',
   orbitalHospitality: 'Hospitalité orbitale',
   fuelTank: 'Réservoir de carburant',
@@ -749,6 +766,28 @@ const fr: typeof en = {
   commandShip: 'Commander le vaisseau',
   showWholeFleet: 'Afficher toute la flotte',
   launchYourFirstCraftFrom: 'Lancez un premier vaisseau depuis votre colonie.',
+  orbitalHold: 'Attente en orbite',
+  arrivalMark: 'Arrivée',
+  colonyLink: 'Liaison coloniale',
+  tripRisk: 'Risque du voyage',
+  vacant: 'libre',
+  settlement: {
+    scorched: 'Monde calciné — aucune colonie possible.',
+    awaitingFounders: 'Titre inoccupé · débarquez vos premiers résidents',
+    ownColony: 'Votre colonie · transferts dans un port actif',
+    inhabited: 'Habité · aucune colonie possible',
+    noSurface: 'Aucune surface planétaire',
+  },
+  manoeuvres: {
+    load: 'chargement', unload: 'déchargement', gate: 'passage de porte', fly: 'en vol', arrive: 'arrivée', land: 'atterrissage',
+    sell: 'vente', buy: 'achat', receipts: 'encaissement', refill: 'ravitaillement',
+    intercept: 'en approche', meet: 'rendez-vous', guard: 'en garde', transfer: 'transfert',
+  },
+  pumpTarget: { fuel: 'Remplir le réservoir', food: 'Remplir les vivres', water: 'Remplir la réserve d’eau', oxygen: 'Remplir la réserve d’oxygène' },
+  faderOf: (title: string) => 'Curseur\u00a0: ' + title,
+  peopleToEmbark: 'Passagers à embarquer',
+  freightFader: 'Curseur de fret',
+  transferSetting: 'Réglage du transfert',
 };
 
 export const fleetLabels = { en, fr };

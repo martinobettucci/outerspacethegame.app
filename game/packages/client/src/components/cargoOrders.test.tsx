@@ -1,8 +1,9 @@
+/** @verifies docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @verifies docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 | docs/DESIGN_SYSTEM.md §6/9 | docs/DESIGN_SYSTEM_APP.md §5.1/14.6 | docs/MANUAL_PLAN.md §5 */
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import {
-  ALL_BUILDING_KEYS, GEAR, HULLS, PLAN_DESIGNS, type BuildingKey, type ItemTicket,
+  ALL_BUILDING_KEYS, GEAR, HULLS, PLAN_DESIGNS, term, type BuildingKey, type ItemTicket,
 } from '@atg/shared';
 import type { PlanetBuilding, PlanetDetail, ShipView } from '../api';
 import { CarrierBerth } from './CarrierBerth';
@@ -39,13 +40,14 @@ function panel(key: BuildingKey, level = 3, status: PlanetBuilding['status'] = '
 }
 
 describe('Local fabrication orders', () => {
+  const byName = new Map(Object.keys(GEAR).map((key) => [term('en', key), key]));
   it('renders every article once on its host, with plans in the port press', () => {
     const found: string[] = [];
     for (const host of ALL_BUILDING_KEYS) {
       const html = panel(host);
       const buttons = [...html.matchAll(/<button[^>]*aria-label="Fabricate ([^"]+)"[^>]*>/g)];
       for (const [markup] of buttons) expect(markup).not.toMatch(/disabled|hidden/);
-      const keys = buttons.map(([, label]) => label!.replaceAll(' ', '_'));
+      const keys = buttons.map(([, label]) => byName.get(label!) ?? label!);
       const plans = [...html.matchAll(/<option[^>]*value="(plan_[^"]+)"[^>]*>/g)].map(([, key]) => key!);
       if (host === 'spaceport') {
         expect(html).toMatch(/<select[^>]*class="design-press__select"[^>]*>/);
@@ -87,7 +89,7 @@ describe('Local fabrication orders', () => {
     expect(panel('warehouse', 3, 'constructing')).not.toContain('Fabricate cargo netting');
     for (const grade of [1, 2]) {
       const yard = panel('shipyard', 1);
-      expect(yard).toContain('Fabricate cargo l' + grade);
+      expect(yard).toContain('Fabricate cargo L' + grade);
       expect(yard).toContain('×' + (grade + 1));
     }
   });

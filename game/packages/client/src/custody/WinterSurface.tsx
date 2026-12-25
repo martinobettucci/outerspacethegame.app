@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O1-57 | docs/DAT.md §14.77 | docs/DESIGN_SYSTEM_APP.md §14.92 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.55, 14.81 | docs/MANUAL_PLAN.md §5 */
@@ -5,6 +6,8 @@
 /** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
 import type { ColonyCraft } from '../scenes/colonyCraft';
+import { resourceName } from '../i18n/terms';
+import { levelMark, term } from '../i18n/catalogue';
 import { formatPeople } from '../i18n/displayUnits';
 import { useEffect, useState } from 'react';
 import { useAppState } from '../state';
@@ -121,7 +124,7 @@ export function WinterSurface({
           {b && (
             <section aria-live="polite">
               <b>
-                {b.key.replaceAll('_', ' ')} · L{b.level}
+                {term(lang, b.key)} · {levelMark(lang, b.level)}
               </b>
               <p>
                 {t('Assigned staff', 'Personnel affecté')} · {formatPeople(lang, b.workforce)}
@@ -145,7 +148,7 @@ export function WinterSurface({
               .filter(([, v]) => v.amount > 0)
               .map(([k, v]) => (
                 <div key={k}>
-                  <span>{k.replaceAll('_', ' ')}</span>
+                  <span>{resourceName(lang, k)}</span>
                   <b>{v.amount.toLocaleString(lang, { maximumFractionDigits: 3 })} T</b>
                 </div>
               ))}

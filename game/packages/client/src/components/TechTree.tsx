@@ -1,8 +1,11 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-61 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §§8, 14.95 */
 /** @spec docs/BACKLOG.md#O1-60 | docs/GAME_BOOK.md §18 | docs/DESIGN_SYSTEM_APP.md §14.94 | docs/DAT.md §14.79 | docs/MANUAL_PLAN.md §10.76 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
-import { titleTerm } from '../i18n/catalogue';
+import { levelMark, titleTerm } from '../i18n/catalogue';
+import { technologyLabels, technologyName, technologyNote, type TechState } from '../i18n/technologyLabels';
+import { resourceName } from '../i18n/terms';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { colonyLabels } from '../i18n/colonyLabels';
 /** @spec docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM_APP.md §8/§14.79 | docs/MANUAL_PLAN.md §5/§10.59 */
@@ -39,27 +42,15 @@ import {
 import {
   ALL_TECH_KEYS,
   CLIMATE_CRYSTAL,
-  RESOURCES,
-  type ResourceId,
   BUILDINGS,
   discountedUnlockCost,
   TECH_NODES,
-  UNITS,
   type TechNodeKey,
-  type UnitKey,
 } from '@atg/shared';
 import type { PlanetDetail } from '../api.js';
 import { useDialogFocus } from './useDialogFocus.ts';
 import '../styles/station-windows.css';
 import '../styles/tech-tree.css';
-
-type TechState =
-  | 'unlocked'
-  | 'unlockable'
-  | 'resource-blocked'
-  | 'prereq-blocked'
-  | 'governance-blocked'
-  | 'dna-absent';
 
 interface NodePosition {
   key: TechNodeKey;
@@ -83,101 +74,21 @@ const GRAPH_PAD_TOP = 44;
 const GRAPH_PAD_BOTTOM = 14;
 const TIER_COUNT = 6;
 
-interface StateCopy {
-  short: string;
-  title: string;
-  description: string;
-}
-
-const STATE_COPY: Record<PlanLanguage, Record<TechState, StateCopy>> = {
-  en: {
-    unlocked: {
-      short: 'Unlocked',
-      title: 'Permanent Knowledge',
-      description: 'This protocol is permanently known on this world.',
-    },
-    unlockable: {
-      short: 'Ready',
-      title: 'Ready to Unlock',
-      description: 'Every active requirement is satisfied.',
-    },
-    'resource-blocked': {
-      short: 'Resources',
-      title: 'Resources Required',
-      description: 'The protocol is reachable, but this world cannot pay the unlock cost yet.',
-    },
-    'prereq-blocked': {
-      short: 'Prerequisite',
-      title: 'Prerequisite Required',
-      description: 'Unlock the preceding protocols to energize this branch.',
-    },
-    'governance-blocked': {
-      short: 'Governance',
-      title: 'Governance Conflict',
-      description: "This world's effective political mask denies the protocol.",
-    },
-    'dna-absent': {
-      short: 'No DNA',
-      title: 'Absent From World DNA',
-      description: "This branch does not exist in this planet's deterministic technology DNA.",
-    },
-  },
-  fr: {
-    unlocked: {
-      short: 'Débloqué',
-      title: 'Savoir permanent',
-      description: 'Ce monde connaît cette technologie pour toujours.',
-    },
-    unlockable: {
-      short: 'Prêt',
-      title: 'Prêt à débloquer',
-      description: 'Toutes les conditions sont réunies.',
-    },
-    'resource-blocked': {
-      short: 'Matériaux',
-      title: 'Matériaux insuffisants',
-      description: 'La technologie est accessible, mais ce monde ne peut pas encore payer son déblocage.',
-    },
-    'prereq-blocked': {
-      short: 'Prérequis',
-      title: 'Prérequis manquant',
-      description: 'Débloquez d’abord les technologies qui y mènent.',
-    },
-    'governance-blocked': {
-      short: 'Gouvernement',
-      title: 'Refusé par le gouvernement',
-      description: 'Le gouvernement de ce monde ne permet pas cette technologie.',
-    },
-    'dna-absent': {
-      short: 'Hors ADN',
-      title: 'Absent de l’ADN de ce monde',
-      description: 'Ce monde ne pourra jamais apprendre cette technologie.',
-    },
-  },
-};
-
-const KIND_FR = { building: 'bâtiment', unit_card: 'unité', program: 'programme' } as const;
-
 type ResearchNotice = { accepted: TechNodeKey } | { learned: TechNodeKey };
 
 function describeResearch(lang: PlanLanguage, notice: ResearchNotice): string {
   const fr = lang === 'fr';
   const key = 'accepted' in notice ? notice.accepted : notice.learned;
-  const name = fr ? titleTerm('fr', key.replace(/^unit_/, '')) : displayName(key);
+  const name = technologyName(lang, key);
   if ('accepted' in notice)
     return fr ? `Ordre de déblocage accepté · ${name}.` : `${name} unlock command accepted.`;
-  return name + ' · ' + STATE_COPY[lang].unlocked.title;
+  return name + ' · ' + technologyLabels[lang].states.unlocked.title;
 }
 
-const NUMBER = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
-
-function displayName(key: TechNodeKey): string {
-  return key
-    .replace(/^unit_/, '')
-    .split('_')
-    .map((part) => `${part.charAt(0).toUpperCase()}${part.slice(1)}`)
-    .join(' ');
-}
+const NUMBERS = {
+  en: new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }),
+  fr: new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 2 }),
+};
 
 interface Chart {
   width: number;
@@ -257,34 +168,6 @@ function StateGlyph({ state }: { state: TechState }) {
   return <Ban size={12} aria-hidden />;
 }
 
-function nodeDescription(key: TechNodeKey): string {
-  const node = TECH_NODES[key];
-  if (node.kind === 'building') return BUILDINGS[key as keyof typeof BUILDINGS].effects;
-  if (node.kind === 'unit_card') {
-    return UNITS[key.replace(/^unit_/, '') as UnitKey].notes;
-  }
-  return 'An active spaceport issues a free colonizer once this world completes the program. Load it into a Civil M or L with settlers and provisions.';
-}
-
-const ACTION_COPY: Record<PlanLanguage, Record<TechState, string>> = {
-  en: {
-    unlocked: 'Protocol Unlocked',
-    unlockable: 'Unlock Protocol',
-    'resource-blocked': 'Resources Required',
-    'prereq-blocked': 'Complete Prerequisites',
-    'governance-blocked': 'Denied by Governance',
-    'dna-absent': 'Absent From World DNA',
-  },
-  fr: {
-    unlocked: 'Technologie débloquée',
-    unlockable: 'Débloquer',
-    'resource-blocked': 'Matériaux insuffisants',
-    'prereq-blocked': 'Prérequis manquant',
-    'governance-blocked': 'Refusé par le gouvernement',
-    'dna-absent': 'Absent de l’ADN',
-  },
-};
-
 export function TechTree({
   planet,
   lang = 'en',
@@ -301,6 +184,9 @@ export function TechTree({
 }) {
   const noticeLang = usePanelLanguage(lang);
   const legends = colonyLabels[noticeLang];
+  const { states: stateCopy, kinds, unlocking: unlockingCopy } = technologyLabels[noticeLang];
+  const displayName = (key: TechNodeKey) => technologyName(noticeLang, key);
+  const NUMBER = NUMBERS[noticeLang];
   const dialogRef = useDialogFocus(onClose);
   const states = useMemo(
     () => new Map(ALL_TECH_KEYS.map((key) => [key, nodeState(planet, key)])),
@@ -322,8 +208,7 @@ export function TechTree({
   const [message, setMessage] = useState<ResearchNotice | null>(null);
 
   const copy = pressCopy[lang];
-  const words = STATE_COPY[lang];
-  const selectedPlan = currentPlan(planet, selectedKey);
+  const selectedPlan = currentPlan(planet, selectedKey, lang);
   const mapView = useRef<HTMLDivElement>(null);
   const [glass, setGlass] = useState(GRAPH_WIDTH);
   const chart = useMemo(() => layoutChart(glass), [glass]);
@@ -425,10 +310,10 @@ export function TechTree({
                 <span>{legends.t0RootsT5Singularities}</span>
               </div>
               <ul className="tech-tree-legend" aria-label={legends.technologyStates}>
-                {(Object.keys(words) as TechState[]).map((state) => (
+                {(Object.keys(stateCopy) as TechState[]).map((state) => (
                   <li key={state} data-state={state}>
                     <StateGlyph state={state} />
-                    {words[state].short}
+                    {stateCopy[state].short}
                   </li>
                 ))}
               </ul>
@@ -522,14 +407,14 @@ export function TechTree({
                         setMessage(null);
                       }}
                       aria-pressed={selectedKey === key}
-                      aria-label={`${displayName(key)}${legends.tier} ${node.tier}, ${currentPlan(planet, key) ? copy.available : words[state].short}`}
+                      aria-label={`${displayName(key)}${legends.tier} ${node.tier}, ${currentPlan(planet, key) ? copy.available : stateCopy[state].short}`}
                     >
                       <NodeGlyph kind={node.kind} />
                       <span className="tech-tree-node__copy">
                         <strong>{displayName(key)}</strong>
                         <span>
                           <StateGlyph state={state} />
-                          {currentPlan(planet, key) ? copy.available : words[state].short}
+                          {currentPlan(planet, key) ? copy.available : stateCopy[state].short}
                         </span>
                       </span>
                     </button>
@@ -544,7 +429,7 @@ export function TechTree({
               <NodeGlyph kind={selectedNode.kind} />
               <div>
                 <span>
-                  {legends.tierTitle} {selectedNode.tier} · {lang === 'fr' ? KIND_FR[selectedNode.kind] : selectedNode.kind.replace('_', ' ')}
+                  {legends.tierTitle} {selectedNode.tier} · {kinds[selectedNode.kind]}
                 </span>
                 <h3>{displayName(selectedKey)}</h3>
               </div>
@@ -562,7 +447,7 @@ export function TechTree({
                     ? copy.invalid
                       : selectedState === 'unlockable' || selectedState === 'resource-blocked'
                         ? undefined
-                        : words[selectedState].description
+                        : stateCopy[selectedState].description
                 }
                 onReview={() => {
                   setMessage(null);
@@ -590,8 +475,8 @@ export function TechTree({
                   </>
                 ) : (
                   <>
-                    <strong>{words[selectedState].title}</strong>
-                    <p>{words[selectedState].description}</p>
+                    <strong>{stateCopy[selectedState].title}</strong>
+                    <p>{stateCopy[selectedState].description}</p>
                   </>
                 )}
               </div>
@@ -599,17 +484,17 @@ export function TechTree({
 
             <section className="hw-block">
               <span className="hw-block__title">{legends.capability}</span>
-              <p className="tech-dossier__description">{nodeDescription(selectedKey)}</p>
+              <p className="tech-dossier__description">{technologyNote(noticeLang, selectedKey)}</p>
               <dl className="tech-dossier__facts">
                 <div>
                   <dt>{legends.protocolTitle}</dt>
-                  <dd>{selectedNode.politics ?? legends.common}</dd>
+                  <dd>{selectedNode.politics ? titleTerm(noticeLang, selectedNode.politics) : legends.common}</dd>
                 </div>
                 <div>
                   <dt>{legends.worldDepth}</dt>
                   <dd>
                     {selectedNode.kind === 'building'
-                      ? `L${planet.tech.maxLevel[selectedKey] ?? 0}`
+                      ? levelMark(noticeLang, planet.tech.maxLevel[selectedKey] ?? 0)
                       : legends.permanent}
                   </dd>
                 </div>
@@ -665,7 +550,7 @@ export function TechTree({
                     const enough = owned >= required;
                     return (
                       <div key={resource} data-enough={enough || undefined}>
-                        <span>{resolvedResource(resource, planet).replace(/_/g, ' ')}</span>
+                        <span>{resourceName(noticeLang, resolvedResource(resource, planet))}</span>
                         <strong>
                           {NUMBER.format(owned)} / {NUMBER.format(required)}
                         </strong>
@@ -690,7 +575,7 @@ export function TechTree({
                       {Object.entries(BUILDINGS[selectedKey as keyof typeof BUILDINGS].placementCost)
                         .map(
                           ([resource, amount]) =>
-                            `${amount} ${resource === 'crystal_any' ? RESOURCES[resolvedResource(resource, planet) as ResourceId]?.name : resource.replace(/_/g, ' ')}`,
+                            `${NUMBER.format(amount ?? 0)} ${resourceName(noticeLang, resolvedResource(resource, planet))}`,
                         )
                         .join(' · ')}
                     </dd>
@@ -761,7 +646,7 @@ export function TechTree({
                       ? legends.reviewFunding
                       : isProgramme(selectedKey) && selectedState === 'resource-blocked'
                         ? legends.climateLimit
-                        : ACTION_COPY[lang][selectedState]}
+                        : stateCopy[selectedState].action}
               </button>
             </div>
           </aside>

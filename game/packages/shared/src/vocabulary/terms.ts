@@ -1,6 +1,7 @@
+/** @spec docs/BACKLOG.md#O1-62 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
-import { ALL_RESOURCE_IDS, RESOURCES, type ResourceId } from '../resources.js';
+import { RESOURCES, type ResourceId } from '../resources.js';
 import type { NpcRole, People } from '../types.js';
 
 export type Language = 'en' | 'fr';
@@ -39,10 +40,14 @@ const french: Record<ResourceId, string> = {
   junk: 'Débris spatiaux',
 };
 
+export function isResource(id: string): id is ResourceId {
+  return Object.hasOwn(french, id);
+}
+
+/** An unknown id comes back as it is: a gap must be seen, not tidied up. */
 export function resourceName(lang: Language, id: string): string {
-  const key = id as ResourceId;
-  if (!ALL_RESOURCE_IDS.includes(key)) return id.replaceAll('_', ' ');
-  return lang === 'fr' ? french[key] : RESOURCES[key].name;
+  if (!isResource(id)) return id;
+  return lang === 'fr' ? french[id] : RESOURCES[id].name;
 }
 
 export const peopleNames: Record<Language, Record<People, string>> = {

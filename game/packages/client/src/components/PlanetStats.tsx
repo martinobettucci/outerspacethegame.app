@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O1-61 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §§8, 14.95 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.51, 14.81 | docs/MANUAL_PLAN.md §§5–6 */
@@ -24,6 +25,7 @@ import type { PlanetDetail } from '../api.js';
 import { colonyLabels } from '../i18n/colonyLabels';
 import { formatPeople, formatWatch } from '../i18n/displayUnits';
 import { resourceName } from '../i18n/terms';
+import { levelMark, recipeName, term } from '../i18n/catalogue';
 import type { TextCatalogue } from '../i18n/en';
 import { textFor, useLanguage } from '../i18n/language';
 import { ResourceInline } from './InventoryVisuals.tsx';
@@ -284,7 +286,7 @@ export function PlanetStats({
                 <div>
                   <dt>{t.planet.statsClinic}</dt>
                   <dd>
-                    L{planet.demographics.clinicLevel} · −
+                    {levelMark(lang, planet.demographics.clinicLevel)} · −
                     {percent(planet.demographics.clinicReduction, 0)}
                   </dd>
                 </div>
@@ -302,7 +304,7 @@ export function PlanetStats({
               <dl className="ls-factor-list">
                 <div>
                   <dt>{t.planet.statsResidential}</dt>
-                  <dd>L{planet.demographics.residentialLevel}</dd>
+                  <dd>{levelMark(lang, planet.demographics.residentialLevel)}</dd>
                 </div>
                 <div>
                   <dt>Ē / M_eff</dt>
@@ -379,22 +381,16 @@ export function PlanetStats({
                 {planet.buildings.map((building) => (
                   <tr key={building.id}>
                     <td className="ls-data-table__unit">
-                      {building.key.replace(/_/g, ' ')}
-                      {building.recipe
-                        ? ` · ${
-                            building.recipe.startsWith('extract:')
-                              ? building.recipe.slice(8).replace('_', ' ')
-                              : building.recipe.replace(/_/g, ' ')
-                          }`
-                        : ''}
+                      {term(lang, building.key)}
+                      {building.recipe ? ` · ${recipeName(lang, building.recipe)}` : ''}
                     </td>
-                    <td>L{building.level}</td>
+                    <td>{levelMark(lang, building.level)}</td>
                     <td>
                       <span
                         className="ls-table-status"
                         data-tone={statusTone(building.status)}
                       >
-                        {building.status}
+                        {term(lang, building.status)}
                       </span>
                     </td>
                     <td className="ls-data-table__number">

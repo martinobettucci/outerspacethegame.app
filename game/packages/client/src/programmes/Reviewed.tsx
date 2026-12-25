@@ -1,8 +1,11 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.55, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM_APP.md §8/§14.79 | docs/MANUAL_PLAN.md §5/§10.59 */
 /** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–8.1 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/DESIGN_SYSTEM.md §6–9 | docs/DESIGN_SYSTEM_APP.md §14.30/14.33 | docs/MANUAL_PLAN.md §10.11 */
 import { detailText } from '../i18n/problems';
+import { firingOrder } from './PatrolEditor';
+import { resourceName } from '../i18n/terms';
 import { formatWatch } from '../i18n/displayUnits';
 import type { FlightProgramme, FlightRecord, Shuttle } from '@atg/shared';
 import { LogSlips, slipText } from './LogSlips';
@@ -17,20 +20,22 @@ import {
   type WorldSnapshot,
   predictSupply,
   modeName,
+  resourceNamer,
   routeTicket,
-  resourceName,
   spare,
 } from './logbook';
 import { Pilotage, type Via, type Anchorage } from './Pilotage';
 import { ArrowDownToLine, ArrowUpFromLine, Clock4, CircleCheck, Undo2 } from 'lucide-react';
 
 function Forecast({
+  lang,
   route,
   space,
   home,
   away,
   fr,
 }: {
+  lang: Language;
   route: Shuttle;
   space: number;
   home: WorldSnapshot;
@@ -56,7 +61,7 @@ function Forecast({
         <p>
           {fr ? 'Limite' : 'First limit'} · {why.trip} ·{' '}
           {why.site === 'home' ? (fr ? 'départ' : 'home') : fr ? 'arrivée' : 'destination'} ·{' '}
-          {resourceName(why.resource)} ·{' '}
+          {resourceName(lang, why.resource)} ·{' '}
           {why.availableT === null
             ? fr
               ? 'relevé manquant'
@@ -165,7 +170,7 @@ export function Reviewed({
           </span>
           {record.progress.cells !== undefined && (
             <span>
-              {Number(record.progress.cells.toFixed(6))} T · {fr ? 'solde en cellules' : 'remaining cells'}
+              {Number(record.progress.cells.toFixed(6))} T · {fr ? 'solde en piles' : 'remaining cells'}
             </span>
           )}
           {record.progress.bought !== undefined && record.progress.bought > 0 && (
@@ -181,7 +186,7 @@ export function Reviewed({
           <div>
             <ArrowUpFromLine size={14} />
             <b>
-              {p.out.tons} T · {resourceName(p.out.resource)}
+              {p.out.tons} T · {resourceName(lang, p.out.resource)}
             </b>
             <small>
               {fr ? 'Réserve' : 'Keep'} ≥ {p.out.floor} T
@@ -191,7 +196,7 @@ export function Reviewed({
             <ArrowDownToLine size={14} />
             <b>
               {p.back
-                ? p.back.tons + ' T · ' + resourceName(p.back.resource)
+                ? p.back.tons + ' T · ' + resourceName(lang, p.back.resource)
                 : fr
                   ? 'Retour à vide'
                   : 'Empty return'}
@@ -205,14 +210,14 @@ export function Reviewed({
         </div>
       )}
       {p.kind === 'shuttle' && stock && !record && (
-        <Forecast route={p} space={spare(ship)} home={stock} away={receiver} fr={fr} />
+        <Forecast lang={lang} route={p} space={spare(ship)} home={stock} away={receiver} fr={fr} />
       )}
       {p.kind === 'trade' && (
         <>
           <p>
             {fr ? 'Vendre à partir de ' : 'Sell at least at '}
             {p.out.minimum} · {fr ? 'racheter à ' : 'buy at most at '}
-            {p.back.maximum} {fr ? 'cellules/T' : 'cells/T'}.{' '}
+            {p.back.maximum} {fr ? 'piles/T' : 'cells/T'}.{' '}
             {fr ? 'Seules les recettes financent le retour.' : 'The sale alone funds the purchase.'}
           </p>
           {p.gate && home && away && via && ledger && (
@@ -225,14 +230,14 @@ export function Reviewed({
               remaining={ledger.remaining}
               protectedT={ledger.protectedT}
               cap={p.gate.tollCap}
-              resourceName={resourceName}
+              resourceName={resourceNamer(lang)}
             />
           )}
         </>
       )}
       {p.kind === 'support' && (
         <p>
-          {resourceName(p.resource)} · {fr ? 'au plus' : 'up to'} {p.limit} u · {fr ? 'réserve' : 'retain'}{' '}
+          {resourceName(lang, p.resource)} · {fr ? 'au plus' : 'up to'} {p.limit} u · {fr ? 'réserve' : 'retain'}{' '}
           {p.floor} u
         </p>
       )}
@@ -250,7 +255,7 @@ export function Reviewed({
       )}
       {p.kind === 'patrol' && (
         <p>
-          {fr ? 'Engagement' : 'Engagement'} · {p.engage.toUpperCase()}
+          {firingOrder(p.engage, lang)}
         </p>
       )}
       {budget && <RouteEndurance {...budget} lang={lang} />}
@@ -261,7 +266,7 @@ export function Reviewed({
         <ul className="fd-conditions">
           {p.checks.map((c, i) => (
             <li key={i}>
-              {safetyChecks.describeCheck(c, lang, resourceName)}
+              {safetyChecks.describeCheck(c, lang, resourceNamer(lang))}
               {!record && (
                 <small data-check={measureCheck(c, ship, lang, stock, receiver).status}>
                   {' '}

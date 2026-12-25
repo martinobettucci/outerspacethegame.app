@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
 /** @spec docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
 /** @spec docs/BACKLOG.md#O2-33 | docs/FLIGHT.md §25 | docs/COMBAT.md §§14–15 | docs/SCHEMA.md §092 | docs/DAT.md §14.38 | docs/DESIGN_SYSTEM_APP.md §14.62 | docs/MANUAL_PLAN.md §10.39 */
@@ -221,8 +222,8 @@ export async function chartDesk(db: Db, playerId: string, before?:string): Promi
         p.display_name AS other_name,b.name AS port_name,
         CASE WHEN r.giver_id=$1 OR r.status='delivered' THEN r.report END AS copy,
         CASE WHEN r.guest_id=$1 AND r.status='offered' THEN (
-          SELECT jsonb_agg(jsonb_build_object('id',s.id,'name',s.name,
-              'held',COALESCE((s.cargo->>r.resource)::float,0)) ORDER BY s.name,s.id)
+          SELECT jsonb_agg(jsonb_strip_nulls(jsonb_build_object('id',s.id,'name',s.name,'issuedName',s.issued_name,
+              'held',COALESCE((s.cargo->>r.resource)::float,0))) ORDER BY s.name,s.id)
             FROM ships s WHERE s.docked_body_id=r.port_id AND s.owner_id=$1 AND s.status='docked'
               AND s.hull_category IN ('civil','cargo')
         ) END AS ships,r.status

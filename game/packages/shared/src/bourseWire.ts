@@ -1,8 +1,10 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O3-4 | docs/BOURSE.md §§2–5/10/11 | docs/DAT.md §14.31 | docs/SCHEMA.md §087 | docs/BALANCE_LOG.md Round 26 | docs/MANUAL_PLAN.md §10.30 */
 /** @spec docs/BACKLOG.md#O3-2f | docs/BOURSE.md §§5/12 | docs/DAT.md §14.31 | docs/DESIGN_SYSTEM_APP.md §14.52 | docs/ANIMATION.md §7 | docs/MANUAL_PLAN.md §10.30 */
 /** @spec docs/BACKLOG.md#O3-2e | docs/BOURSE.md §§1–13 | docs/SCHEMA.md §088 | docs/DAT.md §14.32 | docs/DESIGN_SYSTEM_APP.md §14.53 | docs/MANUAL_PLAN.md §10.31 */
 /** @spec docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
 import type { BourseOptionKind, BourseTermDays } from './bourse.js';
+import type { IssuedName } from './ships.js';
 // Wire contract for /bourse. Amounts in integer mT, prices in micro-quote per base unit, dates ISO.
 export type BourseDepot = { kind: 'world'; bodyId: string } | { kind: 'title' };
 export interface BoursePlaceRow { bodyId: string; name: string; own: boolean; open: boolean; suspended: boolean; canOpen: boolean; x: number; y: number }
@@ -11,7 +13,7 @@ export interface BourseBook { maturityAt: string | null; options: BourseOptionRo
 export interface BourseOrder { maturityAt: string | null; id: string; bodyId: string; place: string; give: string; get: string; side: 'buy' | 'sell'; price: number; openMt: number; filledMt: number; depot: BourseDepot; lockedMt: number; bondMt: number; expiresAt: string }
 export interface BoursePosition { maturityAt: string | null; termDays?: BourseTermDays; bodyId: string; place: string; resource: string; mT: number; onSiteMt: number; dueAt: string | null; depotBodyId: string | null; lockedMt: number; bondMt: number }
 export interface BourseTrip { id: string; resource: string; mT: number; from: { bodyId: string; name: string }; to: { bodyId: string; name: string }; dueAt: string | null; containers: number; atDestination: boolean; status: 'ready' | 'offered' | 'accepted' | 'aboard'; shipId: string | null; reward: { resource: string; mT: number } | null; mine: boolean }
-export interface BourseDesk { options: BourseOptionRow[]; places: BoursePlaceRow[]; orders: BourseOrder[]; positions: BoursePosition[]; trips: BourseTrip[]; carrierOffers: BourseTrip[]; depots: { bodyId: string; name: string; stock: Record<string, number>; free: Record<string, number>; sharePct: Record<string, number> }[]; ships: { id: string; name: string; bodyId: string | null; freeContainers: number }[]; serverNow: string; timeScale: number }
+export interface BourseDesk { options: BourseOptionRow[]; places: BoursePlaceRow[]; orders: BourseOrder[]; positions: BoursePosition[]; trips: BourseTrip[]; carrierOffers: BourseTrip[]; depots: { bodyId: string; name: string; stock: Record<string, number>; free: Record<string, number>; sharePct: Record<string, number> }[]; ships: { id: string; name: string; issuedName?: IssuedName; bodyId: string | null; freeContainers: number }[]; serverNow: string; timeScale: number }
 export interface BourseQuoteRow { maturityAt: string | null; bodyId: string; place: string; averagePrice: number | null; executableMt: number; feeMt: number; netMt: number; last: { price: number; at: string } | null; feeBp: number; trip: { distancePc: number; fuelU: number; fuelType: string; days: number; tolls: Record<string, number> } | null }
 export interface BourseReceipt { maturityAt: string | null; ok: boolean; refusal: string | null; missingMt: number | null; lockMt: number; bondMt: number; feeMt: number; fills: { price: number; mT: number }[]; restingMt: number; dueAt: string; protection: string | null }
 // Omit termDays for spot. A null date on a selected tenor means a

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O1-61 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §§8, 14.95 */
 /** @spec docs/BACKLOG.md#O1-60 | docs/DESIGN_SYSTEM_APP.md §14.94 | docs/MANUAL_PLAN.md §10.76 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
@@ -7,6 +8,7 @@
 /** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §1–3 | docs/GAME_BOOK.md §10/§18/§19.3 | docs/DESIGN_GUIDE.md §3.2/§5.1/§13 | docs/SCHEMA.md §076 | docs/DAT.md §14.8 | docs/DESIGN_SYSTEM_APP.md §14.23 | docs/MANUAL_PLAN.md §10.2 */
 import { readProject, tellProject, type ProjectNotice } from './projectNotice';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
+import type { Language } from '../i18n/terms';
 import { industryLabels } from '../i18n/industryLabels';
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -29,10 +31,11 @@ import { nodeName } from '../unlock/unlockCopy';
 import { programmeTitle, lineUnit, projectData } from './projects';
 import { ConsentKey, PaymentMeter } from './Gauges';
 
-const quantity = (n: number) => n.toLocaleString('en-US');
+const quantity = (n: number, lang: Language) => n.toLocaleString(lang === 'fr' ? 'fr-FR' : 'en-US');
 export function Ledger({ world, node }: { world: PlanetDetail; node: Programme }) {
-  const legends = industryLabels[usePanelLanguage()];
-  const { lines, labels, project, need, stock, blocked } = projectData(world, node);
+  const lang = usePanelLanguage();
+  const legends = industryLabels[lang];
+  const { lines, labels, project, need, stock, blocked } = projectData(world, node, undefined, lang);
   return (
     <section className="hw-block">
       <span className="hw-block__title">{legends.researchStoredStillDue}</span>
@@ -41,7 +44,7 @@ export function Ledger({ world, node }: { world: PlanetDetail; node: Programme }
           <div key={k} data-enough={stock[k] >= need[k] || undefined}>
             <span>{labels[k]}</span>
             <strong>
-              {quantity(stock[k])} / {quantity(need[k])}
+              {quantity(stock[k], lang)} / {quantity(need[k], lang)}
               {lineUnit(k)}
             </strong>
             {need[k] === 0 && <Check size={12} />}
@@ -79,8 +82,8 @@ export function ResearchDelivery({
   // Registration, amount and price are frozen at opening. Polls can only
   // block approval or lower what may be committed, never raise it.
   const hull = hullSite ? world.orbital?.hull : undefined;
-  const current = projectData(world, node, hull);
-  const title = hullSite ? 'Habitat assembly' : programmeTitle(node);
+  const current = projectData(world, node, hull, lang);
+  const title = hullSite ? legends.habitatAssembly : programmeTitle(node, lang);
   const [reservation] = useState(hull?.id);
   const [quote] = useState(current);
   const { project, labels, lines, payable, need } = quote;
@@ -224,18 +227,18 @@ export function ResearchDelivery({
                 <div className="project-track">
                   <strong>{name}</strong>
                   <span>
-                    {quantity(project.paid[k])} / {quantity(project.total[k])}
+                    {quantity(project.paid[k], lang)} / {quantity(project.total[k], lang)}
                     {unit}
                   </span>
                 </div>
                 {original[k] !== project.total[k] && (
                   <div className="project-track">
                     <span>
-                      Base {quantity(original[k])}
+                      Base {quantity(original[k], lang)}
                       {unit}
                     </span>
                     <b>
-                      {legends.agreed} {quantity(project.total[k])}
+                      {legends.agreed} {quantity(project.total[k], lang)}
                       {unit}
                     </b>
                   </div>
@@ -243,18 +246,18 @@ export function ResearchDelivery({
                 <PaymentMeter paid={project.paid[k]} offered={v} total={project.total[k]} />
                 <div className="project-track">
                   <span>
-                    {legends.inStore} {quantity(current.stock[k])}
+                    {legends.inStore} {quantity(current.stock[k], lang)}
                     {unit}
                   </span>
                   <b>
-                    {legends.dueAfter} {quantity(need[k] - v)}
+                    {legends.dueAfter} {quantity(need[k] - v, lang)}
                     {unit}
                   </b>
                 </div>
               </div>
               <div className="project-charge">
                 {review ? (
-                  <strong>{v ? `${legends.deliver} ` + quantity(v) + unit : legends.noTransfer}</strong>
+                  <strong>{v ? `${legends.deliver} ` + quantity(v, lang) + unit : legends.noTransfer}</strong>
                 ) : (
                   <>
                     <Analog

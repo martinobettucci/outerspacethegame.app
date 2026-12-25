@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
 import { motionSignal } from '../access/motionSignal';
 /** @spec docs/BACKLOG.md#O1-31 | docs/GAME_BOOK.md §3/17 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
@@ -161,7 +162,7 @@ export default function LessonRoom({
         : 'A probe is on station. Select the world on the chart and read its detailed survey.';
     } else if (facts.probe === 'absent' && state.pad) {
       body = fr
-        ? 'Le pas de tir est prêt. Sur la carte, sélectionnez votre planète et ouvrez la section des sondes. Choisissez Build probe.'
+        ? 'La rampe de sondes est prête. Sur la carte, sélectionnez votre planète et ouvrez la section des sondes. Choisissez Construire une sonde.'
         : 'Your pad is online. On the chart, select your planet, find the probe rack and choose Build probe.';
       action = fr ? 'Ouvrir la carte' : 'Open orbital chart';
     }

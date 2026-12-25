@@ -1,16 +1,20 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O2-16 | docs/FLIGHT.md §15 | docs/DESIGN_SYSTEM_APP.md §14.31 | docs/MANUAL_PLAN.md §10.9 | docs/OVERHAUL.md §O6.16 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §13 | docs/DESIGN_GUIDE.md §8.1 | docs/GAME_BOOK.md §12 | docs/MANUAL_PLAN.md §4 */
+import { routeValue } from '../i18n/issuedNames';
+import { levelMark, term } from '../i18n/catalogue';
 import { FUEL_TRANSFER_RADIUS_PC, MAX_ANCHORED_PROBES, PROBE, totalFuelUnits } from '@atg/shared';
+import type { Language } from '../i18n/terms';
 import type { DerelictView, GalaxyBody, JunkFieldView, ShipView } from '../api';
 
 export type Beacon = { id: string; kind: 'ship' | 'wreck' | 'junk'; name: string };
 export type Fix = { x: number; y: number; beacon: Beacon };
 
-export const identity = (s: ShipView, codes?: ReadonlyMap<string,string>) =>
+export const identity = (s: ShipView, codes?: ReadonlyMap<string,string>, lang: Language = 'en') =>
   s.name +
   (s.hullCategory === 'probe'
-    ? ' L' + s.probeLevel
-    : ' · ' + s.hullCategory + (s.hullSize ? ' ' + s.hullSize.toUpperCase() : '')) +
+    ? ' ' + levelMark(lang, s.probeLevel ?? 0)
+    : ' · ' + term(lang, s.hullCategory) + (s.hullSize ? ' ' + s.hullSize.toUpperCase() : '')) +
   ' · ' +
   (codes?.get(s.id)??s.id.slice(0, 6));
 export const position = (fix: Fix) => fix.x.toFixed(2) + ' · ' + fix.y.toFixed(2) + ' pc';
@@ -23,16 +27,17 @@ export function rendezvous(
   debris: JunkFieldView[],
   sourceId: string,
   codes?: ReadonlyMap<string,string>,
+  lang: Language = 'en',
 ): Fix[] {
   const result: Fix[] = [];
   for (const s of ships)
     if (s.id !== sourceId && openSpace(s))
-      result.push({ x: s.x, y: s.y, beacon: { kind: 'ship', id: s.id, name: identity(s,codes) } });
+      result.push({ x: s.x, y: s.y, beacon: { kind: 'ship', id: s.id, name: identity(s,codes,lang) } });
   for (const w of wrecks)
     result.push({
       x: w.x,
       y: w.y,
-      beacon: { kind: 'wreck', id: w.id, name: w.name + ' · wreck · ' + (codes?.get(w.id)??w.id.slice(0, 6)) },
+      beacon: { kind: 'wreck', id: w.id, name: w.name + (lang === 'fr' ? ' · épave · ' : ' · wreck · ') + (codes?.get(w.id)??w.id.slice(0, 6)) },
     });
   for (const d of debris)
     result.push({
@@ -41,7 +46,7 @@ export function rendezvous(
       beacon: {
         kind: 'junk',
         id: d.id,
-        name: 'Debris · ' + d.amountT.toFixed(1) + ' T · ' + (codes?.get(d.id)??d.id.slice(0, 6)),
+        name: (lang === 'fr' ? 'Débris' : 'Debris') + ' · ' + routeValue(d.amountT, lang, 1) + ' T · ' + (codes?.get(d.id)??d.id.slice(0, 6)),
       },
     });
   return result;

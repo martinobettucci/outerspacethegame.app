@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @verifies docs/BACKLOG.md#O6-22 | docs/OVERHAUL.md §O6.22 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P4 “Markets” and “Cells-star routing”; docs/GAME_BOOK.md §13; docs/DESIGN_GUIDE.md §11.2. */
 /**
@@ -8,6 +9,7 @@
  * (double frais annoncé en notice) ; seeder une paire food/cells éteint
  * le nudge. État vérifié par l'API (soute, notice avec « via »).
  */
+import { term } from '@atg/shared';
 import { expect, test } from '@playwright/test';
 import { boardHelpers, pickEmailByDna, registerSovereign, shot } from './lib.js';
 import { openTab } from '../proof/shipTabs.js';
@@ -98,7 +100,7 @@ test('route ore→water via cells (double frais) + nudge triade', async ({
     await expect(page.getByRole('status')).toContainText('Pool seeded');
     await expect(
       amm.getByTestId('amm-pool-line').filter({
-        hasText: `${x.replace('_', ' ')} ⇄ ${y.replace('_', ' ')}`,
+        hasText: `${term('en', x)} ⇄ ${term('en', y)}`,
       }),
     ).toBeVisible();
   }

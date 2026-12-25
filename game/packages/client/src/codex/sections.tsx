@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O1-63 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/DESIGN_SYSTEM.md §7 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O1-65 | docs/GAME_BOOK.md §4 | docs/MANUAL_PLAN.md §5/10.79 */
@@ -80,7 +81,7 @@ import { ENGINE_TYPES, HABITAT, populationLimit } from '@atg/shared';
 import { engineShift } from '../components/EngineComparison';
 import { tankLabel } from '../i18n/displayUnits';
 import { buildingGuideFr } from './buildingGuideFr';
-import { term } from '../i18n/catalogue';
+import { levelMark, term, titleTerm } from '../i18n/catalogue';
 import { BUILDING_CODEX, CODEX_BUILDING_KEYS } from './codexBuildings.ts';
 
 /** Contexte de rendu d'un chapitre (planète actuellement ouverte). */
@@ -373,7 +374,7 @@ function BuildingsBody({ planetId }: CodexBodyContext) {
               return (
                 <li className="ls-codex-fact" key={key}>
                   <span>
-                    <strong style={{ textTransform: 'capitalize' }}>{term(lang, key)}</strong> ·{' '}
+                    <strong style={{ textTransform: lang === 'fr' ? undefined : 'capitalize' }}>{titleTerm(lang, key)}</strong> ·{' '}
                     {e.instances === 'single' ? c.buildings.single : c.buildings.multiple}
                     <br />
                     {e.role} {e.note}
@@ -578,7 +579,7 @@ function CargoBody({lang='en'}: CodexBodyContext) {
 }
 
 function GearBody() {
-  const { c, pct } = useBook();
+  const { c, lang, pct } = useBook();
   const f = CODEX_FACTS;
   return (
     <>
@@ -605,7 +606,7 @@ function GearBody() {
           ])}
           <Fact label={c.gear.exactUninstall} value={`${f.gearUninstallHours} h`} />
           <Fact label={c.gear.exactRefund} value={pct(f.gearRefundFraction)} />
-          <Fact label={c.gear.exactEnhanced} value={`L${f.gearEnhancedFabricatorLevel}`} />
+          <Fact label={c.gear.exactEnhanced} value={levelMark(lang, f.gearEnhancedFabricatorLevel)} />
           <Fact label={c.gear.exactEnhancedRate} value={`×${f.gearEnhancedRateMult}`} />
           <Fact label={c.gear.exactStep} value={pct(f.gearRunPctStep / 100)} />
         </ul>

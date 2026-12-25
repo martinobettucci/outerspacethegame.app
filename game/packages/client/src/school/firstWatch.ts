@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-30 | docs/FIRST_HOUR.md §1–2 | docs/GAME_BOOK.md §0/4/19 | docs/DESIGN_GUIDE.md §17/19 | docs/DESIGN_SYSTEM_APP.md §14.30 | docs/MANUAL_PLAN.md §10.8 | docs/DAT.md §14.12 */
 /**
  * First-hour progression model.
@@ -358,11 +359,11 @@ const fr: Copy = {
     'scope.working':
       'Le télescope observe le ciel. Sélectionnez votre planète sur la carte pour voir sa portée.',
     'probe.absent':
-      'Posez un pas de tir (Probe pad). Il ne prend aucune case. Ouvrez la carte orbitale depuis le pas de tir pour construire une sonde.',
+      'Prenez une rampe de sondes dans la main de construction. Elle n’occupe aucune case. Ouvrez sa carte orbitale pour construire une sonde.',
     'probe.building':
-      'Le pas de tir est en chantier. Dès sa mise en service, ouvrez la carte orbitale pour construire une sonde.',
+      'La rampe de sondes est en chantier. Dès sa mise en service, ouvrez la carte orbitale pour construire une sonde.',
     'probe.ready':
-      'Choisissez Send probe, puis un monde visible. Vérifiez la portée. À l’arrivée, ouvrez la fiche de ce monde.',
+      'Choisissez Envoyer la sonde, puis un monde visible. Vérifiez la portée. À l’arrivée, ouvrez la fiche de ce monde.',
     'probe.flying': 'La sonde est en vol. Le résultat du relevé apparaîtra sur la carte du secteur.',
     'probe.surveyed': 'Le relevé est terminé. Consultez le résultat sur la carte du secteur.',
     'probe.wait.lens-absent':

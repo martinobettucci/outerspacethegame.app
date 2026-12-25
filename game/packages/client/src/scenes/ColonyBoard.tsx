@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O4-19 | docs/COMBAT.md §§4, 26 | docs/DESIGN_GUIDE.md §10.1 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 */
 /** @spec docs/BACKLOG.md#O1-57 | docs/GAME_BOOK.md §17 | docs/DAT.md §14.77 | docs/DESIGN_SYSTEM_APP.md §14.92 | docs/MANUAL_PLAN.md §10.74 */
 /** @spec docs/BACKLOG.md#O1-47 | docs/DESIGN_SYSTEM_APP.md §§14.51, 14.81 | docs/DAT.md §14.61 | docs/MANUAL_PLAN.md §10.62 */
@@ -7,6 +8,7 @@
 /** @spec docs/BACKLOG.md#O4-1 | docs/OVERHAUL.md §O4.1 | docs/COMBAT.md §10 | docs/ANIMATION.md §6 | docs/DESIGN_SYSTEM_APP.md §14.51 | docs/MANUAL_PLAN.md §10.29 */
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
 import { useLanguage as usePanelLanguage } from '../i18n/session';
+import { nameCanvas } from '../i18n/canvasNames';
 import { colonyLabels } from '../i18n/colonyLabels';
 import { useAudio } from '../audio/useAudio';
 import { localIndustry } from '../audio/locations';
@@ -49,7 +51,7 @@ type BoardProps = {
   place: (index: number) => void;
   cancel: () => void;
 };
-import {term} from '../i18n/catalogue';
+import { term, levelMark } from '../i18n/catalogue';
 import {siteCodes,placeBeacons} from './workBeacons';
 import {stationedUnits,type StationedUnit} from './garrisonPosts';
 import {UnitArt} from '../combat/Instruments';
@@ -83,6 +85,11 @@ export function ColonyBoard(props: BoardProps) {
   const [target, setTarget] = useState(-1);
   const [error, setError] = useState(false);
   const [cycle, restart] = useState(0);
+  const spoken = useRef(lang);
+  useEffect(() => {
+    spoken.current = lang;
+    nameCanvas(mount.current, 'colony', lang);
+  }, [lang]);
   useEffect(() => {
     if (!mount.current) return;
     const host = mount.current;
@@ -118,6 +125,7 @@ export function ColonyBoard(props: BoardProps) {
         });
         surface.current = live;
         live.reconcile(initial, !!card, selected, latest.current.craft);
+        nameCanvas(host, 'colony', spoken.current);
         setError(false);
       } catch (e) {
         console.warn('Unable to initialise the surface renderer', e);
@@ -301,9 +309,9 @@ export function ColonyBoard(props: BoardProps) {
           if (!b && (!card || index >= planet.tiles)) return null;
           const label =
             b && index >= planet.tiles
-              ? (fr?'Ponton de service ':'Service pier ') + (index - planet.tiles + 1) + ' — ' + human(b.key) + ' L' + b.level
+              ? (fr?'Ponton de service ':'Service pier ') + (index - planet.tiles + 1) + ' — ' + human(b.key) + ' ' + levelMark(lang, b.level)
               : b
-                ? `${legends.tile} ${index + 1} — ${human(b.key)} L${b.level}`
+                ? `${legends.tile} ${index + 1} — ${human(b.key)} ${levelMark(lang, b.level)}`
                 : `${legends.tile} ${index + 1} — ${fr?'construire':'build'} ${human(card!)}`;
           const sight = reading(b);
           const state = sight ? [sight.label, sight.status, sight.armour].join(' · ') : '';
@@ -346,7 +354,7 @@ export function ColonyBoard(props: BoardProps) {
                 sight={closeReading}
                 site={
                   closeUp.tileIndex === null
-                    ? 'Pier ' +
+                    ? (fr ? 'Ponton ' : 'Pier ') +
                       (planet.buildings
                         .filter((b) => b.tileIndex === null)
                         .findIndex((b) => b.id === closeUp.id) +
@@ -477,7 +485,7 @@ export function ColonyBoard(props: BoardProps) {
         <div className="surface-plot">
           <b>{targetName}</b>
           {tip
-            ? human(tip.key) + ' · L' + tip.level + ' · ' + human(tip.status)
+            ? human(tip.key) + ' · ' + levelMark(lang, tip.level) + ' · ' + human(tip.status)
             : card
               ? `${legends.place} ` + human(card)
               : legends.unoccupied}

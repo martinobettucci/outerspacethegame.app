@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O4-10 | docs/COMBAT.md §21 | docs/DAT.md §14.48 | docs/DESIGN_SYSTEM_APP.md §14.69 | docs/MANUAL_PLAN.md §10.48 */
 /** @spec docs/BACKLOG.md#O4-9 | docs/FLEET_INSTRUCTIONS.md §10 | docs/COMBAT.md §20 | docs/DAT.md §14.47 | docs/DESIGN_SYSTEM_APP.md §14.68 | docs/MANUAL_PLAN.md §10.47 */
 /** @spec docs/BACKLOG.md#O2-34 | docs/COMBAT.md §19 | docs/FLIGHT.md §26 | docs/DAT.md §14.42 | docs/MANUAL_PLAN.md §10.42 */
@@ -14,6 +15,7 @@ import {leaveProgramme} from './flightCustody.js';
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§5 | docs/DESIGN_GUIDE.md §6/§9.2/§10 | docs/MANUAL_PLAN.md §6 */
 import {
   COMBAT, type FleetRevision, fleetRotation, tacticBlock, combatDistance, groundFire, type CombatMode, type CombatOrder, type CombatSide,
+  term,
 } from '@atg/shared';
 import type pg from 'pg';
 import { enqueue } from '../sim/events.js';
@@ -313,7 +315,7 @@ export async function fireFromGround(
   await declareHostility(c, playerId, ownerId, nowMs);
   await reportCombat(c, [playerId, unit.host, ownerId], {
     incident: engagement.id, when: nowMs, kind: 'contact', title: `Ground fire · ${unit.name}`,
-    detail: `${unit.unit_key.replaceAll('_', ' ')} opened fire on ${target.name}.`,
+    detail: `${term('en', unit.unit_key)} opened fire on ${target.name}.`,
   });
 }
 

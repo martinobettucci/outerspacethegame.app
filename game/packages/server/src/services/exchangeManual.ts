@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
@@ -284,6 +285,7 @@ export async function listProposals(c: Reader, player: string, nowMs: number): P
   const { rows } = await c.query(
     `WITH visible AS (
        SELECT o.*,b.name AS port,s.name AS ship,
+         CASE WHEN s.owner_id=$1 THEN s.issued_name END AS issued_name,
          CASE WHEN o.buyer_id=$1 THEN seller.display_name ELSE buyer.display_name END AS partner,
          CASE WHEN o.status='open' AND o.expires_at<=$2 THEN 'expired' ELSE o.status END AS state
        FROM manual_offers o JOIN bodies b ON b.id=o.body_id JOIN ships s ON s.id=o.ship_id
@@ -297,6 +299,7 @@ export async function listProposals(c: Reader, player: string, nowMs: number): P
   );
   return rows.map((row) => ({
     id: row.id, bodyId: row.body_id, port: row.port, shipId: row.ship_id, ship: row.ship,
+    ...(row.issued_name && { issuedName: row.issued_name }),
     partner: row.partner, ...terms(row), visitor: row.buyer_id === player, counter: row.revision > 0,
     revision: row.revision, expiresAt: iso(row.expires_at), status: row.state,
   }));

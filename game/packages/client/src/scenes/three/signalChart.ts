@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-65 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.81 | docs/DESIGN_SYSTEM_APP.md §14.9/14.97 | docs/MANUAL_PLAN.md §10.79 */
 /** @spec docs/BACKLOG.md#O1-64 | docs/DAT.md §14.80 | docs/DESIGN_SYSTEM_APP.md §14.96 | docs/MANUAL_PLAN.md §10.78 */
 /** @spec docs/BACKLOG.md#O1-57 | docs/GAME_BOOK.md §17 | docs/ANIMATION.md §16 | docs/DAT.md §14.77 | docs/DESIGN_SYSTEM_APP.md §14.92 | docs/MANUAL_PLAN.md §10.74 */
@@ -32,10 +33,6 @@ export function signalChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
     rig = prepareChart(initial, mount.clientWidth / Math.max(1, mount.clientHeight));
   const screen = document.createElement('canvas');
   screen.tabIndex = 0;
-  screen.setAttribute(
-    'aria-label',
-    'Interactive galaxy map. Backup display. Arrows pan. Shift and arrows rotate or tilt. Plus and minus zoom. Home resets the view. Enter or Space selects the centre.',
-  );
   mount.append(screen);
   const c = screen.getContext('2d');
   let contacts = initial,

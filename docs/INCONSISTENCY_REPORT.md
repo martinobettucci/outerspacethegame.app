@@ -62,10 +62,10 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Constat : `pnpm typecheck` passe sur `packages/e2e` sans rien vérifier, faute de script et de configuration dans ce paquet.
 - Mesure : trois paquets sur quatre vérifiés dans la sortie de la commande.
 
-### En anglais, un refus montre des identifiants et une date bruts
+### En anglais, un refus montre une date brute
 - Status: open
-- Constat : les phrases anglaises des refus citent l’identifiant interne d’une ressource, d’un bâtiment ou d’une technologie, et une date ISO. Le français montre les vrais noms et une date lisible. O1.51 garde la phrase anglaise telle quelle pour les journaux et les anciennes pages.
-- Mesure : « Not enough stock to open a pod (0/5 T of steel_h). » et « Relisting opens at 2026-12-25T09:49:13.018Z. ». `game/packages/shared/src/refusals/details.ts`, premier argument de chaque `pair`.
+- Constat : la phrase anglaise d’un refus cite une date ISO. Le français montre une date lisible.
+- Mesure : « Relisting opens at 2026-12-25T09:49:13.018Z. ». `game/packages/shared/src/refusals/details.ts`, premier argument de chaque `pair` qui reçoit un instant.
 
 ### L’atelier fabrique les accessoires dès le premier niveau
 - Status: open
@@ -85,12 +85,6 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 ### La liste des travaux couvre un avis sur téléphone
 - Status: open
 - Constat : sur téléphone, à partir de trois travaux en cours, leur liste couvre l’avis « Chantier lancé » en bas à gauche. Vu dans `voices.play.ts`, images `3-` à `5-`.
-
-### Nom d’accessoire non traduit
-
-- Status: open
-- Constat : en français, la fiche d’un vaisseau affiche « Accessoires : metamorphic hull ».
-- Mesure : capture `06-remise.jpeg` du parcours `alliedVault.play.ts`. Le défaut existe sans ce changement.
 
 ### Interblocage possible dans une route réservée aux essais
 

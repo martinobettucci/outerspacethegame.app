@@ -1,9 +1,12 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.4 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–9 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
+import { stageLabel } from '../watch/fleetIndex';
+import { term, titleTerm } from '../i18n/catalogue';
 import { readCrew, tellCrew, type CrewNotice } from './crewNotice';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { fleetLabels } from '../i18n/fleetLabels';
@@ -16,7 +19,6 @@ import {
 import { api, type ShipView } from '../api';
 import { useAppState } from '../state';
 import { CrewPortrait } from './CrewPortrait';
-import { displayKey } from './InventoryVisuals';
 import { useDialogFocus } from './useDialogFocus';
 import { Indicator } from './Hardware';
 
@@ -46,15 +48,16 @@ const riskRoll = (n: Person) => n.role === 'pilot' ? n.statRolls.settler_risk_re
 const percent = (x:number) => Number((100*x).toFixed(2))+'%';
 
 function Identity({ person }: { person: Person }) {
+  const lang = usePanelLanguage(), legends = fleetLabels[lang];
   return <>
     <CrewPortrait {...person} size={67}/>
     <span className="crew-profile">
-      <strong>{displayKey(person.role)} <small>#{tag(person.id)}</small></strong>
-      <span>{displayKey(person.people)} · {displayKey(person.rarity)}</span>
+      <strong>{titleTerm(lang, person.role)} <small>#{tag(person.id)}</small></strong>
+      <span>{titleTerm(lang, person.people)} · {term(lang, person.rarity)}</span>
       {Object.keys(person.statRolls).length > 0 && <span className="crew-bonus">
         {Object.entries(person.statRolls).map(([key,v]) =>
-          key === 'settler_risk_reduction' ? 'Trip risk −'+percent(v) :
-            displayKey(key)+' +'+percent(v)).join(' · ')}
+          key === 'settler_risk_reduction' ? legends.tripRisk+' −'+percent(v) :
+            titleTerm(lang, key)+' +'+percent(v)).join(' · ')}
       </span>}
     </span>
   </>;
@@ -135,7 +138,7 @@ function Roster({ship, fleet, refresh, close}: Team & {close: () => void}) {
       aria-label={`${legends.crewManifestFor} `+ship.name} ref={focus}>
       <header>
         <div><Users size={24}/><div>
-          <small>Personnel · {displayKey(ship.status)}{host && ' · '+host.name}</small>
+          <small>Personnel · {stageLabel(ship.status, lang)}{host && ' · '+host.name}</small>
           <h2>{ship.name}</h2>
         </div></div>
         <div className="crew-signal" data-ok={full}>
@@ -145,12 +148,12 @@ function Roster({ship, fleet, refresh, close}: Team & {close: () => void}) {
       </header>
       <div className="crew-columns">
         <section>
-          <h3>{legends.onDuty} <span>{ship.hullCategory} {ship.hullSize?.toUpperCase()}</span></h3>
+          <h3>{legends.onDuty} <span>{term(lang, ship.hullCategory)} {ship.hullSize?.toUpperCase()}</span></h3>
           {!roster && !error && <p>{legends.requestingManifest}</p>}
           {roster && <div className="crew-list">
             {aboard.map(person=><div key={person.id} className="crew-ticket"><Identity person={person}/></div>)}
             {Array.from({ length: Math.max(0,complement-occupied) },(_,i)=>
-              <div key={i} className="crew-vacancy"><Users size={20}/> {legends.seat} {occupied+i+1} vacant</div>)}
+              <div key={i} className="crew-vacancy"><Users size={20}/> {legends.seat} {occupied+i+1} {legends.vacant}</div>)}
           </div>}
           {ship.hullCategory==='civil'&&<p className="crew-estimate">
             {legends.settlerRiskPerJourney} <b>{percent(risk)}{prospective!==risk?' → '+percent(prospective):''}</b>
@@ -179,7 +182,7 @@ function Roster({ship, fleet, refresh, close}: Team & {close: () => void}) {
           </div>}
           {roster && !full && !free.length && <p>{legends.noUnassignedCrewCheckRecruitment}</p>}
           {selected && !full && !blocked && <p className="crew-confirm">
-            {legends.assign} {displayKey(selected.role)} #{tag(selected.id)} {legends.to} {ship.name}?
+            {legends.assign} {term(lang, selected.role)} #{tag(selected.id)} {legends.to} {ship.name}?
             {isGovernorGrade(selected.rarity as Rarity) && ` ${legends.thisOfficerAlsoQualifiesTo}`}
             {' '}{legends.theAssignmentLastsUntilStorage}
           </p>}

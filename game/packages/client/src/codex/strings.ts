@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O1-63 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/DESIGN_SYSTEM.md §7 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O1-65 | docs/GAME_BOOK.md §4 | docs/MANUAL_PLAN.md §5/10.79 */
@@ -435,7 +436,7 @@ export const codexEn = {
   audio: {
     orders: 'A refusal tells you why the order stopped. Correct the cause and review the terms again. If the reply is lost, the order may already have gone through. Check the latest stock, fleet positions or receipts before sending it again.',
     access:
-      'Open Bridge settings with the switches icon in the top bar or press I. Change the bridge language here or in First watch. The choice follows your commander on this device. The same setting changes your instruments, including the stock list, port, defense console, diplomacy controls, television and Codex. It does not rename commanders or worlds. Order refusals follow your bridge language. When you change it, a refusal on screen is rewritten with the same names and quantities. So is the reason that holds an order or a ship. Older logs can keep their original wording.',
+      'Open Bridge settings with the switches icon in the top bar or press I. Change the bridge language here or in First watch. The choice follows your commander on this device. The same setting changes your instruments, including the stock list, port, defense console, diplomacy controls, television and Codex. Goods, equipment, buildings, hulls, technologies, the words engraved on your dials and your combat reports all follow it. So do the two ships you started with. It does not rename commanders, worlds or a ship you named yourself. A level reads L in English and N in French. Order refusals follow your bridge language. When you change it, a refusal on screen is rewritten with the same names and quantities. So is the reason that holds an order or a ship. Older logs can keep their original wording.',
     visibility:
       'Use Display to try higher contrast, a stronger focus outline or larger text on the instruments. The pressure gauge is a sample. Choose Reduce to stop decorative animation. Follow system honours your device’s reduced motion setting. Time, stores and orders keep advancing.',
     escape:

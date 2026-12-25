@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O1-65 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.81 | docs/DESIGN_SYSTEM_APP.md §14.9/14.97 | docs/MANUAL_PLAN.md §10.79 */
 /** @spec docs/BACKLOG.md#O4-3 | docs/BACKLOG.md#O4-4 | docs/COMBAT.md §§12–13 | docs/SCHEMA.md §089 | docs/DAT.md §§14.34–14.35 | docs/DESIGN_SYSTEM_APP.md §§14.58–14.59 | docs/MANUAL_PLAN.md §§10.35–10.36 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
@@ -99,6 +100,10 @@ const en = {
   grants: 'Grants',
   refreshCommunications: 'Refresh communications',
   returnToShip: 'Return to ship',
+  workingDistance: 'Working distance',
+  uD: 'u/d',
+  moods: { idle: 'Bridge watch', battle: 'General quarters', release: 'All clear', work: 'Industry', trade: 'Exchange' },
+  communications: 'Communications',
 };
 
 const fr: typeof en = {
@@ -202,6 +207,10 @@ const fr: typeof en = {
   grants: 'Autorisations',
   refreshCommunications: 'Actualiser les communications',
   returnToShip: 'Retour au vaisseau',
+  workingDistance: 'Distance de travail',
+  uD: 'u/j',
+  moods: { idle: 'Quart de passerelle', battle: 'Branle-bas de combat', release: 'Fin d’alerte', work: 'Industrie', trade: 'Échanges' },
+  communications: 'Communications',
 };
 
 export const bridgeLabels = { en, fr };

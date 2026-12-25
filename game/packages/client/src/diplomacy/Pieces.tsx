@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.55, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
@@ -10,7 +11,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { AlertTriangle, ArrowRight, CheckCircle2, Radio, RefreshCw, X, type LucideIcon } from 'lucide-react';
 import type { FactionBanner, FactionCrest, NamedSovereign } from '@atg/shared';
 import { wordCouncil } from './councilDecision.js';
-import { date, labelOf, type Decision } from './orders.js';
+import { date, type Decision } from './orders.js';
 
 export function DecisionDialog({ decision }: { decision: Decision & { finish: (ok: boolean) => void } }) {
   const lang = usePanelLanguage();
@@ -79,7 +80,7 @@ export function Notice({ message, dismiss }: {
   );
 }
 
-export function Waiting({ error, retry, label = 'Opening relay' }: {
+export function Waiting({ error, retry, label }: {
   error?: string; retry: () => void; label?: string;
 }) {
   const lang = usePanelLanguage();
@@ -94,7 +95,7 @@ export function Waiting({ error, retry, label = 'Opening relay' }: {
         </button>
       </> : <>
         <span className="ops-loader" aria-hidden />
-        <p>{label}…</p>
+        <p>{label ?? legends.openingRelay}…</p>
       </>}
     </div>
   );
@@ -147,10 +148,10 @@ export function Seal({ crest, size = 40 }: { crest: FactionCrest; size?: number 
 export function Banner({ banner, compact }: { banner: FactionBanner; compact?: boolean }) {
   const lang = usePanelLanguage();
   const legends = diplomacyLabels[lang];
-  const retirement = banner.retiredUntil ? `Retired until ${date(banner.retiredUntil, lang)}` : null;
+  const retirement = banner.retiredUntil ? legends.retiredUntil(date(banner.retiredUntil, lang)) : null;
   return (
     <span className="dip-banner" data-retired={!!retirement || undefined}
-      title={[banner.name, labelOf(banner.crest), retirement].filter(Boolean).join(' · ')}>
+      title={[banner.name, legends.crests[banner.crest], retirement].filter(Boolean).join(' · ')}>
       <Seal crest={banner.crest} size={compact ? 19 : 30} />
       <span>
         <strong>{banner.tag}</strong>

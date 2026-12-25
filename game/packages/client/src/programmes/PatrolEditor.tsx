@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–8.1 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/DESIGN_SYSTEM.md §6–9 | docs/DESIGN_SYSTEM_APP.md §14.30/14.33 | docs/MANUAL_PLAN.md §10.11 */
 import { sentence, type Told } from '../i18n/notices';
@@ -586,6 +587,12 @@ const TEXT: Record<PatrolLang, PatrolText> = {
     warnEngage: 'Choisissez une règle d’ouverture du feu.',
   },
 };
+
+/** The signed rule in words, as the editor writes it. */
+export function firingOrder(rule: PatrolEngage, lang: PatrolLang): string {
+  const text = TEXT[lang];
+  return `${text.engage} · ${text.rules[rule].name}`;
+}
 
 // ---------------------------------------------------------------------------
 // Validation

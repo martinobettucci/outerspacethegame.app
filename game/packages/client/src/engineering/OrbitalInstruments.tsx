@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.55, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
@@ -5,6 +6,7 @@
 import { formatWatch } from '../i18n/displayUnits';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { industryLabels } from '../i18n/industryLabels';
+import type { Language } from '../i18n/terms';
 import { motionSignal } from '../access/motionSignal';
 /** @spec docs/BACKLOG.md#O6-14 | docs/POP_V2_PLAN.md §BD.1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 k | docs/BALANCE_LOG.md Round 14 | docs/DESIGN_SYSTEM_APP.md §14.26 | docs/MANUAL_PLAN.md §10.4 */
 import { census } from './census';
@@ -69,6 +71,8 @@ function supply(w: PlanetDetail, key: 'food' | 'water' | 'oxygen') {
 }
 
 export function Instrument(input: Screen) {
+  const spoken = useRef<Language>('en');
+  spoken.current = usePanelLanguage();
   const latest = useRef(input);
   latest.current = input;
   const ref = useRef<HTMLCanvasElement>(null);
@@ -108,7 +112,7 @@ export function Instrument(input: Screen) {
       }
       // Last sailing has no whole seats left on the planet in any age group.
       if (p.kind === 'evacuation')
-        census(ctx, 434, 118, t, [0, 0, 0], [p.crew.children, p.crew.actives, p.crew.seniors], still);
+        census(ctx, 434, 118, t, [0, 0, 0], [p.crew.children, p.crew.actives, p.crew.seniors], still, spoken.current);
       if (p.kind === 'life')
         lifePanel(
           ctx,
@@ -119,10 +123,11 @@ export function Instrument(input: Screen) {
           supply(p.world, 'water'),
           supply(p.world, 'oxygen'),
           still,
+          spoken.current,
         );
       if (p.kind === 'sweep') clearance(ctx, p.dx, p.dy, p.range, p.near, t, still);
       if (p.kind === 'fuel')
-        drawTelegraph(ctx, 360, 76, still ? 0 : t, p.available, p.required, p.progress, still, true);
+        drawTelegraph(ctx, 360, 76, still ? 0 : t, p.available, p.required, p.progress, still, true, spoken.current);
     }
     draw(performance.now());
     return () => cancelAnimationFrame(frame);
@@ -145,7 +150,7 @@ export function YardDesk({
   const hull = world.orbital?.hull;
   const now = useClock(!!hull?.readyAt);
   if (!hull) return null;
-  const { lines, labels, payable, blocked } = projectData(world, 'artificial_planet_yard', hull);
+  const { lines, labels, payable, blocked } = projectData(world, 'artificial_planet_yard', hull, lang);
   const wait = hull.readyAt ? Date.parse(hull.readyAt) - now : null;
   const live = world.buildings.some((b) => b.id === site && b.status === 'active');
   const permit = world.tech.maskAllowed.includes('artificial_planet_yard');
@@ -172,7 +177,7 @@ export function YardDesk({
             <div key={k}>
               <span>{labels[k]}</span>
               <b>
-                {hull.paid[k].toLocaleString('en-US')} / {hull.total[k].toLocaleString('en-US')}
+                {hull.paid[k].toLocaleString(lang === 'fr' ? 'fr-FR' : 'en-US')} / {hull.total[k].toLocaleString(lang === 'fr' ? 'fr-FR' : 'en-US')}
               </b>
               <meter
                 min={0}

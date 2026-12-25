@@ -1,7 +1,9 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §1–§6 | docs/DESIGN_GUIDE.md §4/§6/§15 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6 | docs/MANUAL_PLAN.md §5. */
+import { levelMark } from '../i18n/catalogue';
 import { tellCouncil } from './councilNotice.js';
 import { askCouncil } from './councilDecision.js';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
@@ -10,7 +12,7 @@ import { useState, type FormEvent } from 'react';
 import { Anchor, Building, LockKeyhole, Orbit, Warehouse, Wrench } from 'lucide-react';
 import {
   DOCK_DWELL_HOURS_MAX, DOCK_DWELL_HOURS_MIN, DOCK_RESERVED_SELF_MAX,
-  LANDING_MODES, NEIGHBOUR_PC, WORKSHOP_MODES, spaceportDocks,
+  LANDING_MODES,  WORKSHOP_MODES, spaceportDocks,
   type AccessDossier, type LandingMode, type WorkshopMode,
 } from '@atg/shared';
 import { useAppState } from '../state.tsx';
@@ -21,16 +23,9 @@ type Port = AccessDossier['ports'][number];
 type Storage = AccessDossier['warehouses'][number];
 type Gate = AccessDossier['gates'][number];
 
-const policies: Record<LandingMode, string> = {
-  self: 'Owner only', friends: 'Friends · allies only',
-  neighbours: `Neighbours · direct flight up to ${NEIGHBOUR_PC} pc`, everyone: 'Everyone',
-};
-const repairs: Record<WorkshopMode, string> = {
-  self: 'My ships only', friends: 'My ships and allies', everyone: 'All eligible ships',
-};
-
 function PortEditor({ port, bodyId }: { port: Port; bodyId: string }) {
-  const legends = diplomacyLabels[usePanelLanguage()];
+  const lang = usePanelLanguage();
+  const legends = diplomacyLabels[lang];
   const { busy, issue } = useCouncil();
   const [mode, setMode] = useState(port.mode);
   const [own, setOwn] = useState(port.selfReserved);
@@ -59,7 +54,7 @@ function PortEditor({ port, bodyId }: { port: Port; bodyId: string }) {
       <label className="dip-field">
         <span>{legends.landingPolicy}</span>
         <select value={mode} onChange={(e) => setMode(e.target.value as LandingMode)}>
-          {LANDING_MODES.map((key) => <option key={key} value={key}>{policies[key]}</option>)}
+          {LANDING_MODES.map((key) => <option key={key} value={key}>{legends.landingModes[key]}</option>)}
         </select>
       </label>
       <div className="dip-fields dip-fields--port">
@@ -103,7 +98,8 @@ export function parkingState(
 }
 
 function WarehouseEditor({ room, bodyId, parking }: { room: Storage; bodyId: string; parking: boolean }) {
-  const legends = diplomacyLabels[usePanelLanguage()];
+  const lang = usePanelLanguage();
+  const legends = diplomacyLabels[lang];
   const { busy, issue } = useCouncil();
   return (
     <div className="dip-receipt">
@@ -124,7 +120,8 @@ function WarehouseEditor({ room, bodyId, parking }: { room: Storage; bodyId: str
 }
 
 function PolicyEditor({ world }: { world: AccessDossier }) {
-  const legends = diplomacyLabels[usePanelLanguage()];
+  const lang = usePanelLanguage();
+  const legends = diplomacyLabels[lang];
   const { busy, issue } = useCouncil();
   const [parking, setParking] = useState(world.parking);
   const [garrison, setGarrison] = useState(world.garrison);
@@ -142,14 +139,14 @@ function PolicyEditor({ world }: { world: AccessDossier }) {
   return (
     <form className="dip-stack dip-block" onSubmit={save}>
       <h3 className="dip-eyebrow"><Wrench size={15} aria-hidden /> {legends.guestServices}</h3>
-      <Switch label="Allied parking" checked={parking} onChange={setParking}
-        detail="Enable this and at least one warehouse. Guests can retrieve only their own vehicles." />
-      <Switch label="Allied garrison" checked={garrison} onChange={setGarrison}
-        detail="Allies can deploy units here. You supply upkeep and slots. They retain command." />
+      <Switch label={legends.alliedParking} checked={parking} onChange={setParking}
+        detail={legends.alliedParkingDetail} />
+      <Switch label={legends.alliedGarrison} checked={garrison} onChange={setGarrison}
+        detail={legends.alliedGarrisonDetail} />
       <label className="dip-field">
-        <span>{legends.workshopRepairs}{world.workshop > 0 && ` · L${world.workshop}`}</span>
+        <span>{legends.workshopRepairs}{world.workshop > 0 && ` · ${levelMark(lang, world.workshop)}`}</span>
         <select value={repair} onChange={(e) => setRepair(e.target.value as WorkshopMode)}>
-          {WORKSHOP_MODES.map((key) => <option key={key} value={key}>{repairs[key]}</option>)}
+          {WORKSHOP_MODES.map((key) => <option key={key} value={key}>{legends.repairModes[key]}</option>)}
         </select>
         <small>{world.workshop ? legends.yourStockFundsRepairsFor :
           legends.anActiveWorkshopIsNeeded}</small>
@@ -163,7 +160,8 @@ function PolicyEditor({ world }: { world: AccessDossier }) {
 }
 
 export function Facilities({ world }: { world: AccessDossier }) {
-  const legends = diplomacyLabels[usePanelLanguage()];
+  const lang = usePanelLanguage();
+  const legends = diplomacyLabels[lang];
   const { setView } = useAppState();
   return (
     <>
@@ -197,7 +195,8 @@ export function Facilities({ world }: { world: AccessDossier }) {
 }
 
 function GateEditor({ gate, bodyId }: { gate: Gate; bodyId: string }) {
-  const legends = diplomacyLabels[usePanelLanguage()];
+  const lang = usePanelLanguage();
+  const legends = diplomacyLabels[lang];
   const { busy, issue, channels, allowance } = useCouncil();
   const [privateRoute, setPrivate] = useState(gate.private);
   const [selected, setSelected] = useState(gate.allowed);
@@ -219,8 +218,8 @@ function GateEditor({ gate, bodyId }: { gate: Gate; bodyId: string }) {
   return (
     <form className="dip-stack dip-block" onSubmit={save}>
       <h3 className="dip-eyebrow"><Orbit size={16} aria-hidden /> {legends.routeTo} {gate.name}</h3>
-      <Switch label="Private route" checked={privateRoute} onChange={setPrivate}
-        detail="Both endpoint owners keep access. Private passes do not waive tolls." />
+      <Switch label={legends.privateRoute} checked={privateRoute} onChange={setPrivate}
+        detail={legends.privateRouteDetail} />
       {privateRoute && <>
         <h4>{legends.namedPasses} {selected.length}</h4>
         {!selected.length && <p className="dip-warning">{legends.withNoPassesOnlyThe}</p>}
@@ -250,10 +249,11 @@ function GateEditor({ gate, bodyId }: { gate: Gate; bodyId: string }) {
 }
 
 export function Gates({ world }: { world: AccessDossier }) {
-  const legends = diplomacyLabels[usePanelLanguage()];
+  const lang = usePanelLanguage();
+  const legends = diplomacyLabels[lang];
   const { setView } = useAppState();
   if (!world.gates.length) return (
-    <Empty icon={LockKeyhole} title={legends.noRoutesToManage} action="Visit colony"
+    <Empty icon={LockKeyhole} title={legends.noRoutesToManage} action={legends.visitColony}
       onAction={() => setView({ kind: 'planet', planetId: world.id })}>
       {legends.buildAtAStargateYard}
     </Empty>

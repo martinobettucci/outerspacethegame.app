@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 26 | docs/FLIGHT.md §8/20 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-48 | docs/DAT.md §14.64 | docs/DESIGN_SYSTEM_APP.md §14.83 | docs/SCHEMA.md §097 | docs/MANUAL_PLAN.md §10.64 */
 /** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
@@ -39,8 +40,7 @@ import { api, type ShipView } from '../api';
 import { useAppState } from '../state';
 import { hullPortrait, VesselStage } from '../scenes/three/VesselStage';
 import { useAudio } from '../audio/useAudio';
-import {term} from '../i18n/catalogue';
-import { displayKey } from '../components/InventoryVisuals';
+import { term, titleTerm } from '../i18n/catalogue';
 
 const title = (ship: ShipView, labels:typeof fleetLabels.en) =>
   ship.hullCategory === 'personal'
@@ -226,7 +226,7 @@ export function FleetScreen({ lang = 'en' }: { lang?: 'en' | 'fr' } = {}) {
                 <span className="watch-location">{detail.get(s.id)?.port}</span>
                 <em data-warning={detail.get(s.id)?.urgent}>
                   {detail.get(s.id)?.urgent ? '⚠ ' : ''}
-                  {displayKey(stageLabel(s.custody ?? s.status, lang))}
+                  {stageLabel(s.custody ?? s.status, lang)}
                 </em>
               </span>
             </button>
@@ -259,7 +259,7 @@ export function FleetScreen({ lang = 'en' }: { lang?: 'en' | 'fr' } = {}) {
             <VesselStage ship={current} leader={roster?.find((h) => h.id === current.followShipId)} />
           </div>
           <div className="atg-fleet-details">
-            {job && <ActionInset lang={lang} now={now} {...job} job={displayKey(job.job)} />}
+            {job && <ActionInset lang={lang} now={now} {...job} job={job.job} />}
             <div className="atg-flight-readout">
               <div>
                 <span>
@@ -375,7 +375,7 @@ export function FleetScreen({ lang = 'en' }: { lang?: 'en' | 'fr' } = {}) {
                   {fit.length
                     ? fit.map(key=>term(lang,key)).join(' · ')
                     : current.engineType
-                      ? current.engineType + ` ${legends.engineInline}`
+                      ? term(lang, current.engineType + '_engine')
                       : current.hullCategory === 'probe' && current.probeLevel === 1
                         ? legends.solarSail
                         : legends.integratedDrive}
@@ -395,7 +395,7 @@ export function FleetScreen({ lang = 'en' }: { lang?: 'en' | 'fr' } = {}) {
                     })
                   }
                 >
-                  {displayKey(current.custody)} {legends.inspectSeal} <ArrowRight size={17} />
+                  {titleTerm(lang, current.custody)} {legends.inspectSeal} <ArrowRight size={17} />
                 </button>
               ) : (
                 <>

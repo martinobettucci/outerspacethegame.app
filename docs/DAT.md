@@ -1764,3 +1764,11 @@ The list of tabs has one source: the mounted families. A `MutationObserver` read
 `shipLamps` in `components/shipLamps.ts` is a pure function of the ship view and its signed programme. `lowGauge` is shared with the gauges, so a gauge and its lamp turn amber together. The lamp repeats what the server already sent and authorizes nothing.
 
 `View` of kind `galaxy` accepts an optional `bank`. A screen that sends the player to an order sets it, and the chart opens the tab with the ship.
+
+## 14.93 — Item names in both languages
+
+- `shared/src/vocabulary/names.ts` holds one table per kind: resources come from `resourceName`; buildings, units, fittings, hulls and recipes each have an English and a French table. `vocabulary/notes.ts` holds their short descriptions. `names.test.ts` fails when a catalogue key has no name in a language.
+- `term(lang, key)` gives the name inside a sentence, `titleTerm` at its start, `recipeName`, `slotName` and `levelMark` the others. `frenchOf(name)` writes « de » or « d’ ». `knownTerm` returns undefined for a key nobody named. No code builds a name from a key; `client/src/i18n/frenchNames.test.ts` reads the sources of client, server and shared and refuses the pattern.
+- Refusals (`shared/src/refusals/`) and server sentences (`server/src/messages/`) carry both languages and take their nouns from the same tables. Stored records keep keys, never names; combat reports get their French reading from the server when they are read (`server/src/messages/combatMail.ts`).
+- `ships.name` keeps the issued English name. The readings of the owner carry `issuedName: 'hauler' | 'anchor'` in the fleet, trade port, Exchange and custody. No other captain receives it (§14.64). `issuedNames.test.ts` (integration) checks both.
+- No migration, no new variable.

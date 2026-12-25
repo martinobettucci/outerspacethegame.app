@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §1–3 | docs/GAME_BOOK.md §10/§18/§19.3 | docs/DESIGN_GUIDE.md §3.2/§5.1/§13 | docs/SCHEMA.md §076 | docs/DAT.md §14.8 | docs/DESIGN_SYSTEM_APP.md §14.23 | docs/MANUAL_PLAN.md §10.2 */
 // habitability.ts: 260x80 carrying-capacity comparison instrument.
@@ -5,6 +6,8 @@
 // `t` is in milliseconds, e.g. a requestAnimationFrame timestamp.
 
 import { peopleUnit } from '@atg/shared';
+import { engravings } from '../i18n/engravings';
+import type { Language } from '../i18n/terms';
 type Point = readonly [x: number, y: number];
 type Blade = { readonly outline: readonly Point[]; readonly facet: readonly Point[] };
 
@@ -91,7 +94,7 @@ function graduation(top: number): { major: number; parts: number } {
   return { major, parts: lead === 2 && major > 1 ? 4 : 5 };
 }
 
-export function habitability(ctx: CanvasRenderingContext2D): {
+export function habitability(ctx: CanvasRenderingContext2D, lang: Language = 'en'): {
   tick(t: number, inhabitants: number, presentLimit: number, futureLimit: number, still: boolean): void;
 } {
   const ramp = (gradient: CanvasGradient, stops: readonly (readonly [number, string])[]) => {
@@ -312,9 +315,9 @@ export function habitability(ctx: CanvasRenderingContext2D): {
 
     ctx.textAlign = 'right';
     ctx.textBaseline = 'middle';
-    engrave('NOW', 17.5, LABEL_FONT, NOW_COLOR);
+    engrave(engravings[lang].room.now, 17.5, LABEL_FONT, NOW_COLOR);
     engrave(peopleUnit(String(presentLimit)), 31, NUMERAL_FONT, NUMERAL_COLOR);
-    engrave('GOAL', 49, LABEL_FONT, GOAL_COLOR);
+    engrave(engravings[lang].room.goal, 49, LABEL_FONT, GOAL_COLOR);
     engrave(peopleUnit(String(futureLimit)), 62.5, NUMERAL_FONT, NUMERAL_COLOR);
   };
 

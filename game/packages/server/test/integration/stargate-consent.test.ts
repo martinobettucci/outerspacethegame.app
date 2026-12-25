@@ -146,7 +146,7 @@ describe('réponse : §10, moitiés payées, chantier, déclin', () => {
       respondStargateProposal(pool, bob, proposalId, true, {
         timeScale: 3_600_000,
       }),
-    ).rejects.toThrow(/Not enough \w+ in stock/);
+    ).rejects.toThrow(/Not enough [\w ]+ in stock/);
     expect(await stock(aliceStarter, 'fuel_cells')).toBeCloseTo(aliceCells, 3);
   });
 

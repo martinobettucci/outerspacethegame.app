@@ -1,5 +1,8 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–4 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
 // lifePanel.ts: `t` is in seconds. The caller owns the frame loop and DPR transform.
+import { drawnFigure, engravings } from '../i18n/engravings';
+import type { Language } from '../i18n/terms';
 export type Days = number | null;
 type Level = 'ok' | 'low' | 'crit' | 'fault';
 export interface Readout {
@@ -21,11 +24,11 @@ const TOP = 22,
   BOT = 90,
   FILL_H = 60,
   R = 12;
-const LAMP: Readonly<Record<Level, { readonly rgb: string; readonly tag: string }>> = {
-  ok: { rgb: '64,224,208', tag: '' },
-  low: { rgb: '255,176,32', tag: 'LOW' },
-  crit: { rgb: '255,90,80', tag: 'CRIT' },
-  fault: { rgb: '255,90,80', tag: 'FAULT' },
+const LAMP: Readonly<Record<Level, { readonly rgb: string }>> = {
+  ok: { rgb: '64,224,208' },
+  low: { rgb: '255,176,32' },
+  crit: { rgb: '255,90,80' },
+  fault: { rgb: '255,90,80' },
 };
 
 /** null = unlimited. Any other non-finite value is a sensor fault, never infinity. Truncates, never rounds up. */
@@ -253,6 +256,7 @@ export function lifePanel(
   waterDays: Days,
   oxygenDays: Days,
   reduced: boolean,
+  lang: Language = 'en',
 ): void {
   const W = dim(w, BASE_W),
     H = dim(h, BASE_H),
@@ -275,26 +279,28 @@ export function lifePanel(
   ctx.strokeStyle = '#22344a';
   ctx.lineWidth = 1;
   ctx.stroke();
+  const plates = engravings[lang].life;
   const rows = [
-    ['FOOD', foodDays],
-    ['WATER', waterDays],
-    ['AIR', oxygenDays],
+    [plates.food, foodDays],
+    [plates.water, waterDays],
+    [plates.air, oxygenDays],
   ] as const;
   rows.forEach(([label, days], i) => {
     const x = 6 + i * 100,
       tx = x + 50,
       r = readout(days),
-      lamp = LAMP[r.level];
+      lamp = LAMP[r.level],
+      tag = r.level === 'ok' ? '' : plates[r.level];
     cylinder(ctx, x + 20, r, phase, reduced, i);
     strip(ctx, x + 38, r);
     icon(ctx, i, tx + 7, 19);
     ctx.textAlign = 'left';
     text(ctx, label, tx, 41, 11, '#d9fbf7', 48);
-    text(ctx, r.text, tx, 63, 22, '#ffffff', 48);
-    text(ctx, 'DAYS', tx, 75, 9, '#c3dbe6', 48);
-    box(ctx, tx, 80, 40, 13, 2, lamp.tag ? `rgb(${lamp.rgb})` : '#101c2c');
+    text(ctx, drawnFigure(r.text, lang), tx, 63, 22, '#ffffff', 48);
+    text(ctx, plates.days, tx, 75, 9, '#c3dbe6', 48);
+    box(ctx, tx, 80, 40, 13, 2, tag ? `rgb(${lamp.rgb})` : '#101c2c');
     ctx.textAlign = 'center';
-    if (lamp.tag) text(ctx, lamp.tag, tx + 20, 90, 9, '#0a0608', 36);
+    if (tag) text(ctx, tag, tx + 20, 90, 9, '#0a0608', 36);
   });
   ctx.restore();
 }

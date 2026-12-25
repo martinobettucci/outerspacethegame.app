@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O2-15 | docs/FLEET_INSTRUCTIONS.md §1–3 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM.md §6–9 | docs/DESIGN_SYSTEM_APP.md §14.30 | docs/DAT.md §14.12 | docs/MANUAL_PLAN.md §10.8 */
 /**
  * Cargo resupply confirmation glass.
@@ -8,6 +9,8 @@
  * frame creates no layout objects, gradients or closures.
  */
 
+import { drawnFigure, engravings } from '../i18n/engravings';
+import type { Language } from '../i18n/terms';
 export type TransferState = 'ready' | 'idle' | 'over' | 'under' | 'invalid';
 
 /** Colours used by the instrument, exported for legends and tests. */
@@ -83,14 +86,6 @@ const LABEL_FONT = `700 10px ${NARROW_FAMILY}`;
 const READOUT_FONT = `700 11px ${NARROW_FAMILY}`;
 
 const SOLID_LINE: number[] = [];
-
-const STATE_LABELS: Readonly<Record<TransferState, string>> = {
-  ready: 'READY',
-  idle: 'NO LOAD',
-  over: 'OVER LIMIT',
-  under: 'BELOW ZERO',
-  invalid: 'NO DATA',
-};
 
 const STATE_SENTENCES: Readonly<Record<TransferState, string>> = {
   ready: 'Ready to confirm.',
@@ -633,6 +628,7 @@ export function drawTransfer(
   amount: number,
   t: number,
   still: boolean,
+  lang: Language = 'en',
 ): void {
   if (!Number.isFinite(w) || !Number.isFinite(h) || w < 1 || h < 1) return;
 
@@ -640,6 +636,7 @@ export function drawTransfer(
   const width = Math.min(w / unit, BASE_WIDTH * MAX_STRETCH);
   const height = Math.min(h / unit, BASE_HEIGHT * MAX_STRETCH);
 
+  const plates = engravings[lang].transfer;
   const state = classifyTransfer(from, to, limit, amount);
   const flowing = state === 'ready';
   const hasScale = isCapacity(limit);
@@ -713,11 +710,11 @@ export function drawTransfer(
     const ivory = TRANSFER_PALETTE.ivory;
     const leftMiddle = (leftA + leftB) / 2;
     const rightMiddle = (rightA + rightB) / 2;
-    drawText(ctx, 'BEFORE', leftMiddle, headerY, 'center', LABEL_FONT, ivory, 50);
-    drawText(ctx, 'AFTER', rightMiddle, headerY, 'center', LABEL_FONT, ivory, 50);
+    drawText(ctx, plates.before, leftMiddle, headerY, 'center', LABEL_FONT, ivory, 50);
+    drawText(ctx, plates.after, rightMiddle, headerY, 'center', LABEL_FONT, ivory, 50);
     drawText(
       ctx,
-      `${direction < 0 ? 'UNLOAD' : 'LOAD'} ${formatSigned(amount, limit)} T`,
+      `${direction < 0 ? plates.unload : plates.load} ${drawnFigure(formatSigned(amount, limit), lang)} T`,
       centerX,
       headerY,
       'center',
@@ -727,7 +724,7 @@ export function drawTransfer(
     );
     drawText(
       ctx,
-      `${formatTonnes(from, limit)} T`,
+      `${drawnFigure(formatTonnes(from, limit), lang)} T`,
       leftMiddle,
       footerY,
       'center',
@@ -735,7 +732,7 @@ export function drawTransfer(
       ivory,
       70,
     );
-    drawText(ctx, `${formatTonnes(to, limit)} T`, rightMiddle, footerY, 'center', READOUT_FONT, ivory, 70);
+    drawText(ctx, `${drawnFigure(formatTonnes(to, limit), lang)} T`, rightMiddle, footerY, 'center', READOUT_FONT, ivory, 70);
 
     const alert = breached || state === 'invalid';
     drawLamp(
@@ -756,7 +753,7 @@ export function drawTransfer(
     );
     drawText(
       ctx,
-      STATE_LABELS[state],
+      plates.states[state],
       centerX,
       footerY,
       'center',

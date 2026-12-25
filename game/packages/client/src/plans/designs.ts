@@ -1,16 +1,17 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
+import { titleTerm } from '../i18n/catalogue';
+import { resourceName } from '../i18n/terms';
 import type { PlanetDetail } from '../api';
 import {
   BUILDINGS,
   GEAR,
   planStockKey,
   PLAN_DESIGNS,
-  RESOURCES,
   resolveCost,
   type BuildingKey,
   type TechNodeKey,
   type CostBundle,
-  type ResourceId,
 } from '@atg/shared';
 
 export type PlanLanguage = 'en' | 'fr';
@@ -35,17 +36,17 @@ export const pressCopy = {
       'Vous avez un plan. Sans lui, il faudrait plus de matériaux pour apprendre cette technique.',
   },
 };
-export function localBill(planet: PlanetDetail, cost: CostBundle) {
+export function localBill(planet: PlanetDetail, cost: CostBundle, lang: PlanLanguage) {
   return Object.entries(resolveCost(cost, planet.climate)).map(([key, tons]) => ({
     key,
     tons: tons ?? 0,
-    label: RESOURCES[key as ResourceId].name,
+    label: resourceName(lang, key),
   }));
 }
 export function acceptsSurface(p: Pick<PlanetDetail, 'civil'>, k: BuildingKey) {
   return !p.civil?.artificial || !['mine', 'crystal_extractor', 'terraformer'].includes(k);
 }
-export function currentPlan(p: PlanetDetail, k: TechNodeKey) {
+export function currentPlan(p: PlanetDetail, k: TechNodeKey, lang: PlanLanguage = 'en') {
   const key = PLAN_DESIGNS.find((key) => key === k);
   if (!key) return;
   const stock = p.tech.plans?.[key];
@@ -54,10 +55,10 @@ export function currentPlan(p: PlanetDetail, k: TechNodeKey) {
     design: key,
     stock,
     image: '/generated/models/gear-' + planStockKey(key) + '.webp',
-    placement: localBill(p, BUILDINGS[key].placementCost),
+    placement: localBill(p, BUILDINGS[key].placementCost, lang),
   };
 }
-export function printingDesk(p: PlanetDetail) {
+export function printingDesk(p: PlanetDetail, lang: PlanLanguage) {
   return PLAN_DESIGNS.filter(
     (k) => p.tech.unlocked.includes(k) && p.tech.maskAllowed.includes(k) && acceptsSurface(p, k),
   )
@@ -65,11 +66,11 @@ export function printingDesk(p: PlanetDetail) {
       const def = GEAR[planStockKey(k)]!;
       return {
         key: def.key,
-        label: k.charAt(0).toUpperCase() + k.slice(1).replace(/_/g, ' '),
+        label: titleTerm(lang, k),
         image: '/generated/models/building-' + k + '-1.webp',
         hours: def.fabricationHours,
-        materials: localBill(p, def.fabricationCost),
+        materials: localBill(p, def.fabricationCost, lang),
       };
     })
-    .sort((a, b) => a.label.localeCompare(b.label));
+    .sort((a, b) => a.label.localeCompare(b.label, lang));
 }

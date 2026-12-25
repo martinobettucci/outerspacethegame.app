@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 */
 /** @spec docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
@@ -5,12 +6,14 @@ import { notices } from '../messages/catalogue.js';
 import type { PoolClient } from 'pg';
 import type { ConversionState } from '../services/conversions.js';
 import {
+  type IssuedName,
   installedUpgradeKeys,
   unitStats,
   totalFuelUnits,
   WAREHOUSE_L1_CAPACITY,
   WAREHOUSE_LEVEL_MULT,
   type VehicleSize,
+  term,
 } from '@atg/shared';
 import { evalShipHull, type ShipRow } from '../sim/shipDrain.js';
 import { type Row, unavailable } from '../services/exchangeBase.js';
@@ -54,6 +57,7 @@ type PersonalCard = {
 export interface MobileRow extends MobileChoice {
   key: string;
   label: string;
+  issuedName?: IssuedName;
   warehouseTile: number | null;
   blocked: Obstacle | null;
   vehicle?: VehicleCard;
@@ -212,7 +216,8 @@ export async function inspectMobile(
       kind,
       id: row.id,
       key: ship ? row.hull_category + '_' + size : row.unit_key,
-      label: ship ? row.name : row.unit_key.replaceAll('_', ' ') + ' · L' + row.level,
+      label: ship ? row.name : term('en', row.unit_key) + ' · L' + row.level,
+      ...(ship && row.issued_name && { issuedName: row.issued_name }),
       warehouseTile: tile,
       blocked,
       vehicle: {

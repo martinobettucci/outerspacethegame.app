@@ -1,7 +1,9 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.55, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §1–§6 | docs/DESIGN_GUIDE.md §4/§6/§15 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6 | docs/MANUAL_PLAN.md §5. */
+import { localeFor } from '../i18n/catalogue';
 import { problemText } from '../i18n/problems';
 import { useLanguage } from '../i18n/session';
 import type { Language } from '../i18n/terms';
@@ -156,8 +158,13 @@ export function useCouncil() {
   return context;
 }
 
-export const count = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format;
-export const quantity = new Intl.NumberFormat('en-US', { maximumFractionDigits: 6 }).format;
+const figures = (digits: number) => {
+  const books = {
+    en: new Intl.NumberFormat(localeFor('en'), { maximumFractionDigits: digits }),
+    fr: new Intl.NumberFormat(localeFor('fr'), { maximumFractionDigits: digits }),
+  };
+  return (value: number, lang: Language) => books[lang].format(value);
+};
+export const count = figures(2);
+export const quantity = figures(6);
 export const date = (iso: string, lang: Language) => formatWatch(lang, Date.parse(iso), false, false);
-
-export const labelOf = (key: string) => key.replaceAll('_', ' ').replace(/^./, c => c.toUpperCase());

@@ -729,6 +729,9 @@ html[data-focus=strong] .b4 .b4-ladder button {padding-inline: 12px}
 .b4 .b4-shelves button {flex:1;min-height:40px}
 .b4 .b4-shelves button[aria-pressed=true] {color:var(--b4-gold);background:var(--latched);box-shadow:var(--well),inset 4px 0 var(--b4-gold)}
 .b4 .b4-option-pair {display:grid;grid-template-columns:1fr 1fr 1fr 1.15fr;align-items:end;gap:12px}
+/** @spec docs/BACKLOG.md#O1-52 | docs/DESIGN_SYSTEM_APP.md §14.109 */
+.b4 .b4-option-pair .b4-choice[data-wide=true] > span {display:none}
+.b4 .b4-option-pair .b4-choice[data-wide=true] select {font-size:var(--b4-scale)}
 .b4 .b4-option-pair>div {padding:5px 10px;background:var(--night-display);border-radius:6px;box-shadow:var(--well)}
 .b4 .b4-option-pair>div small {display:block;color:var(--b4-aqua);line-height:1.55}
 .b4 .b4-option-list {flex:1;min-height:205px;scroll-padding:12px;padding:12px}

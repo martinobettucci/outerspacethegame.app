@@ -93,7 +93,7 @@ test('Archivist reads one price for a unit card in research and in Defense', asy
     const ship = page.getByRole('complementary', { name: 'First hauler' });
     await openTab(ship, 'Hold');
     const goods = ship.getByRole('combobox', { name: 'Resource', exact: true });
-    await choose(goods, 'steel l');
+    await choose(goods, 'light steel');
     await expect(goods).toHaveValue('steel_l');
     await enter(ship.getByRole('spinbutton', { name: 'Tons', exact: true }), tons.toFixed(1));
     await button(ship, 'Load').first().click();

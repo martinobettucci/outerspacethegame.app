@@ -1,7 +1,10 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §13 | docs/DESIGN_GUIDE.md §8.1 | docs/GAME_BOOK.md §12 | docs/MANUAL_PLAN.md §4 */
+import { stageLabel } from '../watch/fleetIndex';
+import { tankLabel } from '../i18n/displayUnits';
 import { tellChart, type ChartNotice } from '../scenes/chartNotice';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { fleetLabels } from '../i18n/fleetLabels';
@@ -59,7 +62,7 @@ function ScoopWarning({
       >
         <header>
           <div>
-            <span className="atg-kicker">{identity(ship)}</span>
+            <span className="atg-kicker">{identity(ship, undefined, lang)}</span>
             <h2 id="loss-title">
               <TriangleAlert size={20} aria-hidden /> {loss ? legends.terminalHullLoss : legends.tanksNearlyFull}
             </h2>
@@ -142,8 +145,8 @@ export function ProbeService({ ship, fleet, bodies, refresh, feedback }: Props) 
           <Anchor size={15} aria-hidden /> {label.anchorInProgress}
         </strong>
         <span>
-          {receiving ? identity(receiving) : legends.receivingShip} · {precise(line.unitsPlanned)} u{' '}
-          {line.fuelType}
+          {receiving ? identity(receiving, undefined, lang) : legends.receivingShip} · {precise(line.unitsPlanned)} u{' '}
+          {line.fuelType && tankLabel(lang, line.fuelType)}
         </span>
         {line.endsAt && <OperationTimer label={lang === 'fr' ? 'Mise à disposition' : 'Release'} completesAt={line.endsAt} />}
         <button className="chart-key" type="button" disabled={busy} onClick={() => submit('stop')}>
@@ -167,7 +170,7 @@ export function ProbeService({ ship, fleet, bodies, refresh, feedback }: Props) 
               ? legends.tanksFull
               : room < 0.01
                 ? legends.room001U
-                : legends.upTo + precise(room) + ' u ' + star.starFuelType}
+                : legends.upTo + precise(room) + ' u ' + tankLabel(lang, star.starFuelType ?? '')}
           </span>
         ) : (
           <span>{legends.stopWithin} {PROBE.scoopRangePc} {legends.pcOfAFuelStar}</span>
@@ -216,7 +219,7 @@ export function ProbeService({ ship, fleet, bodies, refresh, feedback }: Props) 
                   <option value="">{legends.selectRecipient}</option>
                   {candidates.map((s) => (
                     <option key={s.id} value={s.id}>
-                      {identity(s)} ({s.status})
+                      {identity(s, undefined, lang)} ({stageLabel(s.status, lang)})
                     </option>
                   ))}
                 </select>
@@ -225,7 +228,7 @@ export function ProbeService({ ship, fleet, bodies, refresh, feedback }: Props) 
                 <>
                   <div className="probe-relay">
                     <div>
-                      {plan.fuel} {legends.aboard} <b>{precise(plan.available)} u</b>
+                      {tankLabel(lang, plan.fuel)} {legends.aboard} <b>{precise(plan.available)} u</b>
                     </div>
                     <div>
                       {legends.room} <b>{precise(plan.room)} u</b>
@@ -253,7 +256,7 @@ export function ProbeService({ ship, fleet, bodies, refresh, feedback }: Props) 
                         value={valid ? units : 0}
                         onValue={(n) => writeAmount(String(n))}
                         disabled={busy}
-                        name="Transfer setting"
+                        name={legends.transferSetting}
                         formatted={precise(valid ? units : 0) + ' u'}
                       />
                       <div className="probe-release">

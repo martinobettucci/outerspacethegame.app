@@ -1891,3 +1891,12 @@ A colony whose own tree allows it shows Next berths with the level, the size and
 A ship docked at an allied world shows Store at this ally only where the host lets allies park. The button is disabled, with its reason, when no open room has a place of that size.
 
 Reference captures: `berths-supplies.spec.ts`, `voyage.play.ts` and `alliedVault.play.ts`, at 1440 × 900 and 1152 × 720.
+
+## 14.109 — French names on every instrument
+
+- A French name has one capital, at its start. A rule that sets `text-transform: capitalize` needs its two lines in `styles/french-case.css`. `::first-letter` only paints a block: put it on the text itself, not on a flex row.
+- A name of an item wraps, it never ends in dots. This holds for warehouse tiles, hull cells, the hold and the stores ashore. A closed list shows its chosen option whole: two lists of materials take one line each in a building panel, and a list on the helm takes its own line or three quarters of the freight line. The Exchange hides the icon and uses the small size when the chosen name exceeds 15 letters.
+- Words engraved on a canvas come from `i18n/engravings.ts`, the accessible name of a canvas from `i18n/canvasNames.ts`. Both follow a change of language at once.
+- A level reads L1 in English and N1 in French. The enhanced version of a fitting reads "enhanced" in English and "+" in French, bound to the last word.
+- A sentence that names a control uses the words written on that control in the same language.
+- Checked at 1440 × 900, 1152 × 720 and Pixel 7 landscape.

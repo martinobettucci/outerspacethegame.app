@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O2-15 | docs/FLEET_INSTRUCTIONS.md §1–3 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM.md §6–9 | docs/DESIGN_SYSTEM_APP.md §14.30 | docs/DAT.md §14.12 | docs/MANUAL_PLAN.md §10.8 */
 /**
  * Condition book: the checks a ship must satisfy before it acts.
@@ -12,6 +13,8 @@
  */
 
 // --- Checks -----------------------------------------------------------------
+
+import { term } from '../vocabulary/catalogue.js';
 
 export type GateCheck =
   | { kind: 'fuel' | 'food' | 'water' | 'oxygen' | 'hull'; minimumPercent: number }
@@ -580,17 +583,15 @@ const RIGHTS_NAMES: { readonly [L in Language]: { readonly [P in Permission]: st
   },
 };
 
-const defaultResourceName = (resource: string): string => resource.replaceAll('_', ' ');
-
 /**
  * Short plain-text wording of a check. It relies on neither symbols nor colour,
- * so it can serve directly as an accessible label. Pass `resourceName` to show
- * translated resource names.
+ * so it can serve directly as an accessible label. Resources take their name in
+ * the language of the sentence unless `resourceName` words them otherwise.
  */
 export function describeCheck(
   check: GateCheck,
   language: Language,
-  resourceName: (resource: string) => string = defaultResourceName,
+  resourceName: (resource: string) => string = (resource) => term(language, resource),
 ): string {
   const french = language === 'fr';
   const format = (value: number): string => NUMBER_FORMATS[language].format(value);

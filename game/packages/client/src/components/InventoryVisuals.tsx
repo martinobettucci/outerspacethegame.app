@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-47 | docs/DESIGN_SYSTEM_APP.md §§14.51, 14.81 | docs/DAT.md §14.61 | docs/MANUAL_PLAN.md §10.62 */
 /** @spec docs/BACKLOG.md#O1-38 | docs/BACKLOG.md#O1-46 | docs/ASSET_PIPELINE.md §10.12 | docs/DESIGN_SYSTEM_APP.md §§5.1, 14.9, 14.80 | docs/MANUAL_PLAN.md §10.60 | docs/DAT.md §14.60 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
@@ -52,10 +53,6 @@ const SLOT_ICON: Record<ItemSlot, LucideIcon> = {
 const PAYMENT = {en:new Intl.NumberFormat('en-US',{maximumFractionDigits:6}),fr:new Intl.NumberFormat('fr-FR',{maximumFractionDigits:6})};
 const NUMBER = {en:new Intl.NumberFormat('en-US',{maximumFractionDigits:1}),fr:new Intl.NumberFormat('fr-FR',{maximumFractionDigits:1})};
 
-
-export function displayKey(key: string): string {
-  return key.replace(/_/g, ' ');
-}
 
 export function ResourceIcon({
   resource,
@@ -219,7 +216,7 @@ export function ItemTile({
       data-state={state}
       onClick={onSelect}
       aria-pressed={selected}
-      title={displayKey(itemKey)}
+      title={term(lang,itemKey)}
     >
       {content}
     </button>

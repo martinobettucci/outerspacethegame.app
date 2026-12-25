@@ -120,6 +120,11 @@
 .helm-pair button:only-child{grid-column:span 2}
 .helm-freight>:is(select,input){width:100%!important;max-width:none!important}
 .helm .helm-freight>:is(select,input){min-height:36px}
+/** @spec docs/BACKLOG.md#O1-52 | docs/DESIGN_SYSTEM_APP.md §14.109 */
+/* The longest material is read whole beside its tonnage. */
+.helm-freight{grid-template-columns:repeat(4,minmax(0,1fr))}
+.helm-freight>select{grid-column:span 3}
+.helm-freight>button{grid-column:span 2}
 .helm .helm-bank .crew-trigger{min-height:39px}
 .helm .helm-bank>details summary{display:flex;min-height:32px;align-items:center}
 .helm .helm-bank>details summary::before{content:'+';font:17px var(--font-mono);color:var(--light-warm);padding-right:7px}

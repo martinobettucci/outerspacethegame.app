@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
 /** @spec docs/BACKLOG.md#O2-37 | docs/FLIGHT.md §5 | docs/GAME_BOOK.md §9/14/19 | docs/DESIGN_SYSTEM_APP.md §14.104 | docs/MANUAL_PLAN.md §10.87 */
@@ -78,7 +79,7 @@ import {
 } from '@atg/shared';
 import type { PlanetBuilding, PlanetDocks } from '../api.js';
 import {resourceName,type Language} from '../i18n/terms';
-import {term} from '../i18n/catalogue';
+import { term, levelMark, recipeName } from '../i18n/catalogue';
 import {InspectFacility} from './WorkshopMonitor';
 import type {SiteReading} from '../scenes/three/worksite/site';
 import { textFor, useLanguage } from '../i18n/language';
@@ -102,7 +103,7 @@ function costText(cost: CostBundle, lang:Language): string {
     .map(
       ([res, qty]) =>
         `${qty} ${
-          res === 'crystal_any' ? term(lang,'crystal') : lang==='fr'?resourceName(lang,res):res.replace('_', ' ')
+          res === 'crystal_any' ? term(lang,'crystal') : term(lang, res)
         }`,
     )
     .join(' + ');
@@ -344,7 +345,7 @@ export function BuildingPanel({
   const design=well?'well-'+well[1]:'building-'+building.key;
   const limitingText = building.limiting
     ? building.limiting.startsWith('input:')
-      ? `${t.planet.inputStarved} ${(lang==='fr'?resourceName(lang,building.limiting.slice(6)):building.limiting.slice(6).replace('_',' '))}`
+      ? `${t.planet.inputStarved} ${term(lang, building.limiting.slice(6))}`
       : (t.planet.limiting[building.limiting] ?? building.limiting)
     : null;
   const limitingTone =
@@ -364,14 +365,14 @@ export function BuildingPanel({
         <InspectFacility lang={lang} site={site} reason={limitingText??''} source={'/generated/models/'+design+'-'+building.level+'.webp'}/>
         <div className="ls-inspector-heading">
           <span className="ls-panel-kicker">
-            {legends.surfaceUnit} {term(lang, building.key)} · L{building.level}{building.upgradeTo?' → L'+building.upgradeTo:''}
+            {legends.surfaceUnit} {term(lang, building.key)} · {levelMark(lang, building.level)}{building.upgradeTo?' → '+levelMark(lang, building.upgradeTo):''}
           </span>
           <h3 className="ls-panel-title cmd-building-title">
             <span>{term(lang, building.key)}</span>
             {building.recipe && (
               <span
                 className="cmd-building-title__resources"
-                aria-label={`${legends.resourcesHandled} ${routeResources(building.recipe).join(', ')}`}
+                aria-label={`${legends.resourcesHandled} ${routeResources(building.recipe).map((r) => term(lang, r)).join(', ')}`}
               >
                 {routeResources(building.recipe).map((resource) => (
                   <ResourceIcon key={resource} resource={resource} size={19} />
@@ -422,10 +423,10 @@ export function BuildingPanel({
           completesAt={building.completesAt}
           label={
             building.status === 'demolishing'
-              ? `${t.planet.demolish} · L${building.level}`
+              ? `${t.planet.demolish} · ${levelMark(lang, building.level)}`
               : building.status === 'retooling'
-                ? `${t.planet.retooling} · ${term(lang,building.recipe??'')}`
-                : `${t.planet.constructing} · L${building.level}`
+                ? `${t.planet.retooling} · ${(recipeEngine(building.recipe ?? '') ? tankLabel(lang, recipeEngine(building.recipe ?? '')!) : recipeName(lang, building.recipe ?? ''))}`
+                : `${t.planet.constructing} · ${levelMark(lang, building.level)}`
           }
           tone={building.status === 'demolishing' ? 'danger' : 'warning'}
         />
@@ -451,11 +452,11 @@ export function BuildingPanel({
           </span>
           <strong>
             {building.recipe.startsWith('extract:')
-              ? `${legends.extracting} ${(lang==='fr'?resourceName(lang,building.recipe.slice(8)):building.recipe.slice(8).replace('_',' '))}`
+              ? legends.extracting(term(lang, building.recipe.slice(8)))
               : building.key === 'shipyard'
                 ? // W2 : la recette d'un chantier est un OUTILLAGE moteur.
-                  `${t.planet.yardEngine}: ${recipeEngine(building.recipe) ?? building.recipe}`
-                : `${legends.minting} ${term(lang,building.recipe)}`}
+                  `${t.planet.yardEngine}: ${tankLabel(lang, recipeEngine(building.recipe) ?? building.recipe)}`
+                : `${legends.minting} ${recipeName(lang, building.recipe)}`}
             {building.effBatchesPerDay !== null
               ? ` — ${building.effBatchesPerDay} ${t.planet.perDay}`
               : ''}
@@ -650,7 +651,7 @@ export function BuildingPanel({
                 )}{' '}
                 · {gate.lostBodyId ? t.planet.stargateLost : gate.status === 'active' ? t.planet.stargateActive : t.planet.stargateBuilding}
                 {gate.tollResource
-                  ? ` · ${t.galaxy.gateToll} ${gate.tollAmount} ${(lang==='fr'?resourceName(lang,gate.tollResource):gate.tollResource.replace('_',' '))}`
+                  ? ` · ${t.galaxy.gateToll} ${gate.tollAmount} ${term(lang, gate.tollResource)}`
                   : ''}
               </span>
               {building.status==='active'&&gate.status==='active'&&gate.ownerId===stargateContext.ownerId && (
@@ -664,7 +665,7 @@ export function BuildingPanel({
                     stargateContext.onSetToll(gate.id, res && amount>0?res:null, res?amount:0);
                   }}
                 >
-                  <select aria-label={t.planet.stargateTollLabel} name="tollRes" defaultValue={gate.tollResource??''} className="ls-select" style={{maxWidth:141}}>
+                  <select aria-label={t.planet.stargateTollLabel} name="tollRes" defaultValue={gate.tollResource??''} className="ls-select" style={{flex:'1 1 100%'}}>
                     <option value="">{legends.freePassage}</option>
                     {ALL_RESOURCE_IDS.map(r=><option key={r} value={r}>{resourceName(lang,r)}</option>)}
                   </select>
@@ -753,10 +754,10 @@ export function BuildingPanel({
                     <span className="ls-queue-item__identity">
                       <strong>{build.name}</strong>
                       <span>
-                        {build.category} {build.size.toUpperCase()}
+                        {term(lang, build.category)} {build.size.toUpperCase()}
                       </span>
                     </span>
-                    <ProductionRow ticket={build} label="Hull assembly" details/>
+                    <ProductionRow ticket={build} label={legends.hullAssembly} details/>
                   </div>
                 ))}
               </div>
@@ -775,7 +776,7 @@ export function BuildingPanel({
                 >
                   {(['cargo', 'civil', 'combat'] as const).map((category) => (
                     <option key={category} value={category}>
-                      {category}
+                      {term(lang, category)}
                     </option>
                   ))}
                 </select>
@@ -1034,8 +1035,8 @@ export function BuildingPanel({
               .map(({ s, i }) => (
                 <div key={i} className="ls-queue-item" style={{ display: 'grid', gap: 6 }}>
                   <span className="ls-mono-line" data-testid="amm-pool-line">
-                    #{i} · {s.pool.x.replace('_', ' ')} ⇄{' '}
-                    {s.pool.y.replace('_', ' ')} ·{' '}
+                    #{i} · {term(lang, s.pool.x)} ⇄{' '}
+                    {term(lang, s.pool.y)} ·{' '}
                     {Math.floor(s.pool.rx * 10) / 10}/
                     {Math.floor(s.pool.ry * 10) / 10} {legends.tSpot}{' '}
                     {Math.round((s.pool.ry / s.pool.rx) * 10_000) / 10_000} ·{' '}
@@ -1044,7 +1045,7 @@ export function BuildingPanel({
                   <div className="ls-inline-fields">
                     <label className="ls-field">
                       <span>
-                        {t.planet.ammAddLabel} ({s.pool.x.replace('_', ' ')})
+                        {t.planet.ammAddLabel} ({term(lang, s.pool.x)})
                       </span>
                       <input
                         className="ls-input"
@@ -1127,7 +1128,7 @@ export function BuildingPanel({
                   : 0;
               return (
                 <>
-                  <div className="ls-inline-fields">
+                  <div className="ls-inline-fields" data-names="">
                     <label className="ls-field">
                       <span>{t.planet.ammLegX}</span>
                       <select
@@ -1138,7 +1139,7 @@ export function BuildingPanel({
                       >
                         {ALL_RESOURCE_IDS.map((r) => (
                           <option key={r} value={r}>
-                            {r.replace('_', ' ')}
+                            {resourceName(lang, r)}
                           </option>
                         ))}
                       </select>
@@ -1153,7 +1154,7 @@ export function BuildingPanel({
                       >
                         {ALL_RESOURCE_IDS.map((r) => (
                           <option key={r} value={r}>
-                            {r.replace('_', ' ')}
+                            {resourceName(lang, r)}
                           </option>
                         ))}
                       </select>
@@ -1185,7 +1186,7 @@ export function BuildingPanel({
                   </div>
                   <span className="ls-mono-line" data-testid="amm-implied-price">
                     {t.planet.ammImpliedPrice} {impliedSpot}{' '}
-                    {ammY.replace('_', ' ')}/{ammX.replace('_', ' ')}
+                    {term(lang, ammY)}/{term(lang, ammX)}
                   </span>
                   <FirstMineNotice
                     id="seed-first-mine"
@@ -1223,14 +1224,14 @@ export function BuildingPanel({
               <HelpMark topic="pairs" />
             </div>
             <p className="ls-section-subtitle">
-              L{building.level} = {building.level} {legends.slot}
+              {levelMark(lang, building.level)} = {building.level} {legends.slot}
               {building.level > 1 ? 's' : ''}
             </p>
             {!slot0 && (
               <span className="ls-muted-copy">{t.planet.marketNoSlot}</span>
             )}
 
-            <div className="ls-inline-fields">
+            <div className="ls-inline-fields" data-names="">
               <label className="ls-field">
                 <span>{t.planet.marketBuys}</span>
                 <select
@@ -1241,7 +1242,7 @@ export function BuildingPanel({
                 >
                   {ALL_RESOURCE_IDS.map((resource) => (
                     <option key={resource} value={resource}>
-                      {resource.replace('_', ' ')}
+                      {resourceName(lang, resource)}
                     </option>
                   ))}
                 </select>
@@ -1256,7 +1257,7 @@ export function BuildingPanel({
                 >
                   {ALL_RESOURCE_IDS.map((resource) => (
                     <option key={resource} value={resource}>
-                      {resource.replace('_', ' ')}
+                      {resourceName(lang, resource)}
                     </option>
                   ))}
                 </select>
@@ -1266,7 +1267,7 @@ export function BuildingPanel({
             <div className="ls-inline-fields">
               <label className="ls-field">
                 <span>
-                  {t.planet.marketRate} ({slotGet}/T {slotGive})
+                  {t.planet.marketRate} ({term(lang, slotGet)}/T {term(lang, slotGive)})
                 </span>
                 <input
                   className="ls-input"
@@ -1392,7 +1393,7 @@ export function BuildingPanel({
           title={
             !canLevelUp
               ? building.level >= levelCap
-                ? `${t.planet.maxLevelReached} (L${levelCap})`
+                ? `${t.planet.maxLevelReached} (${levelMark(lang, levelCap)})`
                 : t.planet.constructing
               : levelUpCost
                 ? costText(levelUpCost,lang)
@@ -1401,8 +1402,8 @@ export function BuildingPanel({
         >
           <ChevronsUp size={13} aria-hidden />
           {building.level >= levelCap
-            ? `${t.planet.maxLevelReached} L${levelCap}`
-            : `${t.planet.levelUp} → L${building.level + 1}`}
+            ? `${t.planet.maxLevelReached} ${levelMark(lang, levelCap)}`
+            : `${t.planet.levelUp} → ${levelMark(lang, building.level + 1)}`}
         </button>
         <button
           type="button"

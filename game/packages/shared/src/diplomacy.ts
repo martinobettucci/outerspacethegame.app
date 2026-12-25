@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O3-5 | docs/DIPLOMACY.md §4 | docs/DESIGN_GUIDE.md §6 | docs/DESIGN_SYSTEM_APP.md §14.104 | docs/MANUAL_PLAN.md §10.87 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §2–4/§9 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §5 */
@@ -6,6 +7,7 @@ import type { Archetype, HullSize } from './types.js';
 import type { PlanetIntel } from './intel.js';
 import type { CostBundle, ResourceId } from './resources.js';
 import { validExchangeQuantity } from './exchange.js';
+import type { IssuedName } from './ships.js';
 
 export const PINGS_PER_DAY = 20;
 export const HAIL_WINDOW_REAL_HOURS = 24;
@@ -215,7 +217,7 @@ export interface ScanCopy {
   tons: number;
   offered: boolean;
   report: PlanetIntel | null;
-  ships: (NamedSovereign & { held: number })[];
+  ships: (NamedSovereign & { held: number; issuedName?: IssuedName })[];
 }
 export interface Charts {
   before: string | null;

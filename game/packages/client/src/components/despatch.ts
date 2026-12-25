@@ -1,5 +1,8 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §12/§13 | docs/GAME_BOOK.md §6/22 | docs/DESIGN_GUIDE.md §3.5/8.8/10.4 | docs/DESIGN_SYSTEM_APP.md §14.13/14.28–14.29 | docs/MANUAL_PLAN.md §10.7 | docs/OVERHAUL.md §O6.16 */
 /** despatch.ts: split-phase gas-turbine larder rack. Stateless; `t` is in seconds. */
+import { drawnFigure, engravings } from '../i18n/engravings';
+import type { Language } from '../i18n/terms';
 type Ctx = CanvasRenderingContext2D;
 type Tone = (alpha: number) => string;
 interface Beat {
@@ -33,8 +36,8 @@ function beatAt(t: number, still: boolean): Beat {
 
 /** Readouts round down so supplies are never overstated; 1e-9 absorbs float error. */
 const percent = (v: number): string => (v >= 10 ? '>999' : String(Math.floor(v * 100 + 1e-9)));
-const duration = (d: number): string =>
-  d < 10 ? `${(Math.floor(d * 10 + 1e-9) / 10).toFixed(1)}d` : `${Math.floor(d + 1e-9)}d`;
+const duration = (d: number, lang: Language): string =>
+  (d < 10 ? drawnFigure((Math.floor(d * 10 + 1e-9) / 10).toFixed(1), lang) : Math.floor(d + 1e-9)) + engravings[lang].rations.day;
 
 function text(
   ctx: Ctx,
@@ -135,6 +138,7 @@ function tank(
   v: number | null,
   threshold: number,
   beat: Beat,
+  lang: Language,
 ): void {
   const x0 = x + 5,
     nominal = x0 + UNIT,
@@ -145,7 +149,7 @@ function tank(
   recess(ctx, x, 4, 58, 58);
   text(ctx, label, x0, 14, 7, 'left', green(0.75), 20);
   const ink = v === null ? green(0.6) : low ? amber(0.6 + 0.4 * beat.a) : green(0.95);
-  text(ctx, v === null ? 'N/A' : percent(v), x1, 14, 9, 'right', ink, 26);
+  text(ctx, v === null ? engravings[lang].rations.unknown : percent(v), x1, 14, 9, 'right', ink, 26);
 
   ctx.save();
   tubePath(ctx, x0, x1);
@@ -244,7 +248,7 @@ function blades(
 }
 
 /** Fixed rotor speed: input-dependent speed would make the angle jump without state. */
-function turbine(ctx: Ctx, days: number, alarm: boolean, beat: Beat): void {
+function turbine(ctx: Ctx, days: number, alarm: boolean, beat: Beat, lang: Language): void {
   const cx = 216.5,
     cy = 24,
     tone = alarm ? amber : green,
@@ -263,7 +267,7 @@ function turbine(ctx: Ctx, days: number, alarm: boolean, beat: Beat): void {
   blades(ctx, cx, cy, 3, 7, 7, -spin, -0.5, green(0.42));
   disc(ctx, cx, cy, 2.2, '#8a6e36');
   recess(ctx, 190, 45, 53, 14);
-  text(ctx, duration(days), 216, 56, 10, 'center', alarm ? amber(0.6 + 0.4 * beat.a) : green(0.95), 49);
+  text(ctx, duration(days, lang), 216, 56, 10, 'center', alarm ? amber(0.6 + 0.4 * beat.a) : green(0.95), 49);
 }
 
 export function despatch(
@@ -277,6 +281,7 @@ export function despatch(
   threshold: number,
   t: number,
   still: boolean,
+  lang: Language = 'en',
 ): void {
   const s = Math.min(w / W, h / H);
   if (!(w > 0 && h > 0 && Number.isFinite(s))) return;
@@ -302,9 +307,9 @@ export function despatch(
   ctx.fillStyle = plate;
   ctx.fillRect(0, 0, W, H);
   for (const rx of [2, 248]) for (const ry of [2, 64]) disc(ctx, rx, ry, 1.1, '#8a6e36');
-  tank(ctx, 4, 0, 'FOOD', f, limit, beat);
-  tank(ctx, 65, 1, 'H2O', q, limit, beat);
-  tank(ctx, 126, 2, 'O2', o, limit, beat);
-  turbine(ctx, left, alarm, beat);
+  tank(ctx, 4, 0, engravings[lang].rations.food, f, limit, beat, lang);
+  tank(ctx, 65, 1, 'H2O', q, limit, beat, lang);
+  tank(ctx, 126, 2, 'O2', o, limit, beat, lang);
+  turbine(ctx, left, alarm, beat, lang);
   ctx.restore();
 }

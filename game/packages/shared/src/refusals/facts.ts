@@ -1,6 +1,7 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
-import { resourceName } from '../vocabulary/terms.js';
+import { isResource, resourceName } from '../vocabulary/terms.js';
 import { term } from '../vocabulary/catalogue.js';
 
 export type Description = Readonly<{ en: string; fr: string }>;
@@ -36,8 +37,11 @@ const vocabulary = new Map([
 export function label(value: Argument): string {
   const key = String(value ?? '');
   if (vocabulary.has(key)) return vocabulary.get(key)!;
-  const name = resourceName('fr', key);
-  return name === key.replaceAll('_', ' ') ? term('fr', key) : name;
+  return isResource(key) ? resourceName('fr', key) : term('fr', key);
+}
+/** The same token in the English sentence. */
+export function word(value: Argument): string {
+  return term('en', String(value ?? ''));
 }
 /** A quantity of a resource: « 5 T d’acier lourd ». */
 export function ofResource(value: Argument): string {

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
@@ -35,11 +36,11 @@ function TimeStrip({ site, scale }: { site: StructureCondition; scale: number })
   const { fireMs } = conditionAt(site, useGameClock(), scale);
   if (site.repairDueAt !== null) {
     return (
-      <OperationTimer label="Site repair" completesAt={new Date(site.repairDueAt).toISOString()} compact />
+      <OperationTimer label={legends.siteRepair} completesAt={new Date(site.repairDueAt).toISOString()} compact />
     );
   }
   if (fireMs > 0) return <span data-heat="hot">{legends.fireCoolsIn} {remainingPair(fireMs, scale, lang)}</span>;
-  return <span>{site.hp < site.maxHp ? legends.scorched : 'Intact'}</span>;
+  return <span>{site.hp < site.maxHp ? legends.scorched : legends.intact}</span>;
 }
 
 export function BuildingCondition({ building, site, scale, ore, blocked, onLocate, onRepair, notice }: Props) {
@@ -57,11 +58,11 @@ export function BuildingCondition({ building, site, scale, ore, blocked, onLocat
     [site.hp, site.maxHp, restoring,quiet],
   );
   const reason = blocked
-    ? 'Locked during siege or occupation'
+    ? legends.repairLocked
     : building.status !== 'active'
-      ? 'Wait for an active site'
+      ? legends.repairInactive
       : ore < site.repairOre
-        ? 'Need ' + Math.ceil((site.repairOre - ore) * 100) / 100 + ' T more ore'
+        ? legends.repairShort(Math.ceil((site.repairOre - ore) * 100) / 100)
         : null;
   const leave = () => {
     setArmed(false);
@@ -90,8 +91,8 @@ export function BuildingCondition({ building, site, scale, ore, blocked, onLocat
       <header>
         <span>{legends.integrity}</span>
         <strong>
-          {site.hp.toLocaleString('en-US', { maximumFractionDigits: 2 })} /{' '}
-          {site.maxHp.toLocaleString('en-US')} {legends.hp}
+          {site.hp.toLocaleString(lang === 'fr' ? 'fr-FR' : 'en-US', { maximumFractionDigits: 2 })} /{' '}
+          {site.maxHp.toLocaleString(lang === 'fr' ? 'fr-FR' : 'en-US')} {legends.hp}
         </strong>
       </header>
       <img alt="" src={art} width="248" height="32" />

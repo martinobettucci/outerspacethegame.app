@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
@@ -27,7 +28,6 @@ import { ConsentKey } from './Gauges';
 import { Instrument, remainingTime, useClock } from './OrbitalInstruments';
 import '../styles/navigation.css';
 
-const format = (n: number) => n.toLocaleString('en-US', { maximumFractionDigits: 6 });
 const coordinate = (n: number) => Number(n.toFixed(8)).toString();
 const list = (p: Plot) => coordinate(p.x) + ' · ' + coordinate(p.y);
 const round = (n: number) => Number(n.toFixed(8));
@@ -53,6 +53,7 @@ type Props = {
 
 export function OrbitalNavigator({ world, yard, scale, close, complete }: Props) {
   const lang = usePanelLanguage();
+  const format = (n: number) => n.toLocaleString(lang === 'fr' ? 'fr-FR' : 'en-US', { maximumFractionDigits: 6 });
   const legends = industryLabels[lang];
   const desk = world.orbital!;
   const deploy = !!yard;
@@ -227,7 +228,7 @@ export function OrbitalNavigator({ world, yard, scale, close, complete }: Props)
   const timeLeft = Math.max(0, Date.parse(trip?.dueAt ?? '') - now);
   const arrived = distancePc(world, dest) < 1e-8;
   const progress = live ? Math.min(live.done / live.steps, 1) : receipt && arrived ? 1 : null;
-  const headline = deploy ? 'Commission habitat' : 'Orbital navigation';
+  const headline = deploy ? legends.commissionHabitat : legends.orbitalNavigation;
   return createPortal(
     <div className="project-volume">
       <div
@@ -277,7 +278,7 @@ export function OrbitalNavigator({ world, yard, scale, close, complete }: Props)
                 {legends.bearing} <strong>{Math.round(bearing) % 360}°</strong>
                 <Analog
                   kind="rotary"
-                  name="Bearing"
+                  name={legends.bearing}
                   min={0}
                   max={359}
                   step={1}
@@ -290,7 +291,7 @@ export function OrbitalNavigator({ world, yard, scale, close, complete }: Props)
                 Distance <strong>{format(pc)} pc</strong>
                 <Analog
                   kind="horizontal"
-                  name="Distance in parsecs"
+                  name={legends.distanceParsecs}
                   min={min}
                   max={max}
                   step={deploy ? 0.1 : 0.05}

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
@@ -20,6 +21,7 @@ import {
   type ExchangeLot, type HullCategory, type HullSize, type NpcRole, type ResourceBundle,
   type UnitKey, type VehicleSize,
   refusalDetail,
+  term,
 } from '@atg/shared';
 import type pg from 'pg';
 import { activeRooms } from './storageRooms.js';
@@ -109,7 +111,7 @@ export async function warehouseAssets(
   }
   for (const item of items) {
     if (!Object.hasOwn(GEAR, item.item_key)) continue;
-    add(item, { kind: 'item', id: item.id, key: item.item_key, name: item.item_key.replaceAll('_', ' ') });
+    add(item, { kind: 'item', id: item.id, key: item.item_key, name: term('en', item.item_key) });
   }
   for (const ship of ships) {
     const key = `${ship.hull_category}_${ship.hull_size}` as `${HullCategory}_${HullSize}`;
@@ -124,12 +126,13 @@ export async function warehouseAssets(
           : null;
     add(ship, {
       kind: 'ship', id: ship.id, key, name: ship.name, size: ship.hull_size,
+      ...(own && ship.issued_name && { issuedName: ship.issued_name }),
       crew: ship.crew, hull: hullView(ship), hp: ship.hull_hp ?? HULLS[key]?.armorHp,
       fuel: totalFuelUnits(ship.fuel ?? {}), equipment,
     }, blocked);
   }
   for (const u of units) {
-    add(u, { kind: 'unit', id: u.id, key: u.unit_key, name: u.unit_key.replaceAll('_', ' '),
+    add(u, { kind: 'unit', id: u.id, key: u.unit_key, name: term('en', u.unit_key),
       size: u.size, hp: Number(u.hp), level: Number(u.level) });
   }
   if (!assets.length) return assets;

@@ -1,4 +1,7 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §1–3 | docs/GAME_BOOK.md §10/§18/§19.3 | docs/DESIGN_GUIDE.md §3.2/§5.1/§13 | docs/SCHEMA.md §076 | docs/DAT.md §14.8 | docs/DESIGN_SYSTEM_APP.md §14.23 | docs/MANUAL_PLAN.md §10.2 */
+import { engravings } from '../i18n/engravings';
+import type { Language } from '../i18n/terms';
 export type Grade = 'A' | 'B' | 'C' | 'D' | 'E' | 'F';
 type Ctx = CanvasRenderingContext2D;
 type Pair = readonly [number, number];
@@ -169,7 +172,7 @@ function drawBody(ctx: Ctx, sway: number): void {
     ctx.stroke();
   });
 }
-function drawDial(ctx: Ctx, grade: Grade, next: Grade | null, sway: number): void {
+function drawDial(ctx: Ctx, grade: Grade, next: Grade | null, sway: number, lang: Language): void {
   disc(
     ctx,
     CX,
@@ -223,8 +226,8 @@ function drawDial(ctx: Ctx, grade: Grade, next: Grade | null, sway: number): voi
     ctx.stroke();
     print(ctx, name, CX + Math.cos(mid) * 29, CY + Math.sin(mid) * 29, 'bold 8px', SILK);
   });
-  print(ctx, 'CLIMATE', CX, 67, 'bold 5px', SILK);
-  print(ctx, 'INDEX', CX, 73, 'bold 5px', SILK);
+  print(ctx, engravings[lang].climate.climate, CX, 67, 'bold 5px', SILK);
+  print(ctx, engravings[lang].climate.index, CX, 73, 'bold 5px', SILK);
   ctx.beginPath(); // fixed flecks: worn silk-screen ink
   for (let i = 0; i < 34; i++) {
     const a = noise(i + 70) * TAU,
@@ -258,7 +261,7 @@ function drawDial(ctx: Ctx, grade: Grade, next: Grade | null, sway: number): voi
   ctx.arc(CX, CY, 39, 0, TAU);
   glare(ctx, CX - 6 + sway * 8, 18, 52, 0.17);
 }
-function drawWindow(ctx: Ctx, grade: Grade, p: number, readout: string, sway: number): void {
+function drawWindow(ctx: Ctx, grade: Grade, p: number, readout: string, sway: number, lang: Language): void {
   ctx.beginPath();
   ctx.roundRect(118, 10, 112, 68, 5);
   ctx.fillStyle = stops(ctx.createLinearGradient(0, 10, 0, 78), [
@@ -273,8 +276,8 @@ function drawWindow(ctx: Ctx, grade: Grade, p: number, readout: string, sway: nu
     [1, '#fbf4e8'],
   ]);
   ctx.stroke();
-  print(ctx, 'GRADE', 144, 18, 'bold 5px', SILK);
-  print(ctx, 'PROGRESS', 196, 18, 'bold 5px', SILK);
+  print(ctx, engravings[lang].climate.grade, 144, 18, 'bold 5px', SILK);
+  print(ctx, engravings[lang].climate.progress, 196, 18, 'bold 5px', SILK);
   disc(
     ctx,
     144,
@@ -322,6 +325,7 @@ export function climateIndex(
   progress: number,
   seconds: number,
   still: boolean,
+  lang: Language = 'en',
 ): void {
   const t = still || !Number.isFinite(seconds) ? 0 : seconds;
   const sway = Math.sin(t * 0.6) * 0.75 + Math.sin(t * 0.23) * 0.25;
@@ -345,8 +349,8 @@ export function climateIndex(
     ctx.roundRect(0, 0, W, H, 9);
     ctx.clip();
     drawBody(ctx, sway);
-    drawDial(ctx, grade, next, sway);
-    drawWindow(ctx, grade, p, readout, sway);
+    drawDial(ctx, grade, next, sway, lang);
+    drawWindow(ctx, grade, p, readout, sway, lang);
   } finally {
     ctx.restore();
     ctx.beginPath(); // the path is not part of saved state, so do not leak ours

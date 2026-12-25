@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-60 | docs/GAME_BOOK.md §18 | docs/DESIGN_SYSTEM_APP.md §14.94 | docs/DAT.md §14.79 | docs/MANUAL_PLAN.md §10.76 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
 /** @spec docs/BACKLOG.md#O1-57 | docs/GAME_BOOK.md §17 | docs/DAT.md §14.77 | docs/DESIGN_SYSTEM_APP.md §14.92 | docs/MANUAL_PLAN.md §10.74 */
@@ -77,7 +78,7 @@ import { type StargateView, api, type ApiError, type PlanetDetail, type ShipView
 import {resourceName} from '../i18n/terms';
 import {siteCodes} from './workBeacons';
 import {describeNotice,type SiteNotice} from './siteNotice';
-import {term, localeFor} from '../i18n/catalogue';
+import { term, localeFor, levelMark } from '../i18n/catalogue';
 import { textFor } from '../i18n/language';
 import { useAppState } from '../state.tsx';
 import { useAudio } from '../audio/useAudio.tsx';
@@ -629,12 +630,12 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                   {machining.has(building.id) ? (
                     <ProgressLine
                       order={machining.get(building.id)!}
-                      label={sites.get(building.id)+' · '+term(lang,building.key) + ' · L' + building.level}
+                      label={sites.get(building.id)+' · '+term(lang,building.key) + ' · ' + levelMark(lang, building.level)}
                     />
                   ) : (
                     <OperationTimer
                       completesAt={building.completesAt!}
-                      label={`${sites.get(building.id)} · ${term(lang,building.key)} · L${building.level}`}
+                      label={`${sites.get(building.id)} · ${term(lang,building.key)} · ${levelMark(lang, building.level)}`}
                       tone={building.status === 'demolishing' ? 'danger' : 'warning'}
                       compact
                     />
@@ -988,7 +989,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                     }}
                   >
                     <button type="button" onClick={() => setSelectedBuildingId(b.id)}>
-                      {term(lang,b.key)} L{b.level}
+                      {term(lang,b.key)} {levelMark(lang, b.level)}
                     </button>
                     <span
                       style={{
@@ -1000,7 +1001,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                     {b.status === 'active' && b.level < 3 && (
                       <button
                         type="button"
-                        aria-label={`${t.planet.levelUp} ${b.key}`}
+                        aria-label={`${t.planet.levelUp} ${term(lang,b.key)}`}
                         aria-describedby={b.id + '-first-mine'}
                         onClick={async () => {
                           try {
@@ -1021,7 +1022,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                           cursor: 'pointer',
                         }}
                       >
-                        {t.planet.levelUp} → L{b.level + 1}
+                        {t.planet.levelUp} → {levelMark(lang, b.level + 1)}
                       </button>
                     )}
                     </span>
@@ -1344,8 +1345,8 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                   }}
                 >
                   <span style={{ fontFamily: 'var(--font-mono)' }}>
-                    {o.buyerName ?? '?'} · {o.getTons} T {(lang==='fr'?resourceName(lang,o.getResource):o.getResource.replace('_',' '))} ← {o.giveTons} T{' '}
-                    {(lang==='fr'?resourceName(lang,o.giveResource):o.giveResource.replace('_',' '))}
+                    {o.buyerName ?? '?'} · {o.getTons} T {term(lang, o.getResource)} ← {o.giveTons} T{' '}
+                    {term(lang, o.giveResource)}
                   </span>
                   <FirstMineNotice
                     id={o.id + '-first-mine'}
@@ -1356,7 +1357,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                     <button
                       type="button"
                       aria-describedby={o.id + '-first-mine'}
-                      aria-label={`${t.planet.manualOfferAccept} ${o.getResource}`}
+                      aria-label={`${t.planet.manualOfferAccept} ${term(lang, o.getResource)}`}
                       onClick={() =>
                         api
                           .respondManualOffer(o.id, 'accept')
@@ -1381,7 +1382,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                     </button>
                     <button
                       type="button"
-                      aria-label={`${t.planet.manualOfferDecline} ${o.getResource}`}
+                      aria-label={`${t.planet.manualOfferDecline} ${term(lang, o.getResource)}`}
                       onClick={() =>
                         api
                           .respondManualOffer(o.id, 'decline')
@@ -1427,7 +1428,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                 ) : (
                   hospOffers.map((o) => (
                     <span key={o.offerIndex} style={{ fontFamily: 'var(--font-mono)' }}>
-                      {(lang==='fr'?resourceName(lang,o.sell):o.sell.replace('_',' '))} @ {o.price} {(lang==='fr'?resourceName(lang,o.want):o.want.replace('_',' '))}/T
+                      {term(lang, o.sell)} @ {o.price} {term(lang, o.want)}/T
                       {' · '}{legends.floor} {o.keepFloorT} T · {o.availableT} T {t.galaxy.hospitalityAvailable}
                     </span>
                   ))
@@ -1448,7 +1449,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                   >
                     {INNATE_TRADABLE.map((r) => (
                       <option key={r} value={r}>
-                        {(lang==='fr'?resourceName(lang,r):r.replace('_',' '))}
+                        {resourceName(lang, r)}
                       </option>
                     ))}
                   </select>
@@ -1467,7 +1468,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                   >
                     {ALL_RESOURCE_IDS.map((r) => (
                       <option key={r} value={r}>
-                        {(lang==='fr'?resourceName(lang,r):r.replace('_',' '))}
+                        {resourceName(lang, r)}
                       </option>
                     ))}
                   </select>

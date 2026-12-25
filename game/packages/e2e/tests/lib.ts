@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-60 | docs/DESIGN_SYSTEM_APP.md §14.94 */
 /** @verifies docs/BACKLOG.md#O1-60 | docs/DESIGN_SYSTEM_APP.md §14.94 */
 /** @verifies docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §9 | docs/FLIGHT.md §5 */
@@ -15,7 +16,7 @@
  */
 import { expect, type Locator, type Page } from '@playwright/test';
 import { confirmUnlock } from '../proof/confirmUnlock';
-import { BUILDINGS, GEAR, planetTechAvailability, SeededStream, TECH_NODES } from '@atg/shared';
+import { BUILDINGS, GEAR, planetTechAvailability, SeededStream, TECH_NODES, term } from '@atg/shared';
 import { mkdirSync } from 'node:fs';
 
 export const CAPTURES = new URL('../captures/', import.meta.url).pathname;
@@ -224,7 +225,7 @@ export async function boardHelpers(
     // reste l'argument, le filtre matche le libellé rendu.
     const card = hand
       .getByRole('article')
-      .filter({ hasText: new RegExp(`^${key.replace(/_/g, ' ')}`) })
+      .filter({ hasText: new RegExp(`^${term('en', key)}`) })
       .first();
     await expect(async () => {
       // AO final : une carte non finale n'expose que sa tranche de 64 px.
@@ -276,7 +277,7 @@ export async function boardHelpers(
       if (!(await hasBuilding(key))) {
         const card = hand
           .getByRole('article')
-          .filter({ hasText: new RegExp(`^${key.replace(/_/g, ' ')}`) })
+          .filter({ hasText: new RegExp(`^${term('en', key)}`) })
           .first();
         await openCard(card);
         const btn = card.getByRole('button', { name: 'Place' });

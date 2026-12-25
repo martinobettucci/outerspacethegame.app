@@ -1,6 +1,8 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.55, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
 /** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
+import { heldLabel } from '../i18n/storedLabels';
 import { formatWatch } from '../i18n/displayUnits';
 import { useId, useState } from 'react';
 import './custodyArchive.css';
@@ -327,8 +329,8 @@ function describeReason(reason: string | null, copy: Copy): string | null {
 }
 
 /** Guards against upstream labels that fall back to the private identifier. */
-function displayLabel(entry: CustodyEntry, copy: Copy): string {
-  const label = entry.label.trim();
+function displayLabel(entry: CustodyEntry, copy: Copy, lang: CustodyLanguage): string {
+  const label = heldLabel(entry.kind, entry.label.trim(), lang);
   const leaksId = entry.id.length > DECREE_LENGTH && label.includes(entry.id);
   return label === '' || leaksId ? copy.unnamed(copy.kinds[entry.kind]) : label;
 }
@@ -478,7 +480,7 @@ function Receipt({
   onRelease,
 }: ReceiptProps) {
   const copy = COPY[language];
-  const label = displayLabel(entry, copy);
+  const label = displayLabel(entry, copy, language);
   const reason = describeReason(entry.reason, copy);
   const progress = phaseProgress(entry, nowMs);
 

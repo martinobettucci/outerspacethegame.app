@@ -1,10 +1,12 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.55, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
+import { localFleet, localHull } from '../i18n/issuedNames';
 import { formatWatch } from '../i18n/displayUnits';
 import { problemText } from '../i18n/problems';
-import { titleTerm } from '../i18n/catalogue';
+import { titleTerm, levelMark } from '../i18n/catalogue';
 import {
   GEAR,
   RESOURCES,
@@ -27,8 +29,10 @@ export function localSites(board: ExchangeBoard | undefined, t: PortCopy): Excha
   if (!board || !local || t === exchangeText) return board;
   return {
     ...board,
+    ports: board.ports.map((port) => ({ ...port, ships: localFleet(port.ships, 'fr') })),
     selected: {
       ...local,
+      assets: local.assets.map((asset) => localHull(asset, 'fr')),
       markets: local.markets.map((site) =>
         site.tileIndex == null ? site : { ...site, name: `${t.market} ${site.tileIndex + 1}` },
       ),
@@ -39,7 +43,7 @@ export function localSites(board: ExchangeBoard | undefined, t: PortCopy): Excha
               ...site,
               name:
                 `${t.namedWarehouse} ${site.tileIndex + 1}` +
-                (site.level == null ? '' : ` · N${site.level}`),
+                (site.level == null ? '' : ' · ' + levelMark('fr', site.level)),
             },
       ),
     },
@@ -61,7 +65,8 @@ function portText(lang: Language, t: PortCopy) {
   const resourceName = (key: string) => (RESOURCES[key as ResourceId] ? material(lang, key) : pretty(key));
   function parcelName(parcel: ExchangeParcel) {
     if (parcel.kind === 'resource') return `${tonnes(parcel.tons)} ${resourceName(parcel.key)}`;
-    return ('name' in parcel && parcel.name) || pretty(parcel.key);
+    // A unit has no proper name: the stored word is the English one.
+    return (parcel.kind === 'ship' && parcel.name) || pretty(parcel.key);
   }
   const wallDuration = (hours: number, scale: number) =>
     span(exchangeDeadline(0, hours, scale > 0 ? scale : 1), lang);
@@ -70,6 +75,8 @@ function portText(lang: Language, t: PortCopy) {
     if (ms <= 0) return t.ended;
     return basis == null ? asReal(ms, lang) : remainingPair(ms, basis, lang);
   };
+  /** The server states one of these reasons in English beside the lot. */
+  const lotBlock = (reason: string) => (t.lotBlocks as Record<string, string>)[reason] ?? reason;
   function cargoProblem(ship: ExchangeShip | undefined, give?: ExchangeParcel, get?: ExchangeParcel) {
     if (!ship?.capacity) return t.chooseShip;
     if (give?.kind === 'resource' && (ship.cargo[give.key as ResourceId] ?? 0) < give.tons) return t.poor;
@@ -91,6 +98,7 @@ function portText(lang: Language, t: PortCopy) {
   }
 
   return {
+    lang,
     exchangeText: t,
     number,
     tonnes,
@@ -101,6 +109,7 @@ function portText(lang: Language, t: PortCopy) {
     wallDuration,
     timeLeft,
     cargoProblem,
+    lotBlock,
     exchangeError,
   };
 }

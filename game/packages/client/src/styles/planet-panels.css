@@ -279,6 +279,12 @@
   gap: 8px;
 }
 
+/** @spec docs/BACKLOG.md#O1-52 | docs/DESIGN_SYSTEM_APP.md §14.109 */
+/* Two lists of materials: each has the whole line, so the longest name is read. */
+.ls-inline-fields[data-names] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .ls-mono-line {
   color: var(--accent-200);
   font-family: var(--font-mono);
@@ -608,7 +614,7 @@
 }
 
 .ls-card-dock::before {
-  content: 'CONSTRUCTION DECK';
+  content: attr(data-title);
   position: absolute;
   top: 7px;
   left: 20px;

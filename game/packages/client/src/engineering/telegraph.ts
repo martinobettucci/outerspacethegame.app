@@ -1,5 +1,9 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–4 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
 // drawTelegraph.ts
+import { drawnFigure, engravings } from '../i18n/engravings';
+import { localeFor } from '../i18n/catalogue';
+import type { Language } from '../i18n/terms';
 type Ctx = CanvasRenderingContext2D;
 type Rect = readonly [x: number, y: number, w: number, h: number];
 
@@ -42,7 +46,7 @@ const GLYPHS: Readonly<Record<string, number>> = {
   '-': 64,
 };
 
-const tons = (n: number): string => `${n.toLocaleString('en-US', { maximumFractionDigits: 6 })} T`;
+const tons = (n: number, lang: Language = 'en'): string => `${n.toLocaleString(localeFor(lang), { maximumFractionDigits: 6 })} T`;
 
 /** Null means the inputs are unusable, which must never be shown as sufficient. */
 export function readFuel(available: number, required: number, precise = false): FuelReading | null {
@@ -53,9 +57,10 @@ export function readFuel(available: number, required: number, precise = false): 
   return { have, need, short: Math.max(0, need - have), ratio: need === 0 ? 1 : Math.min(1, have / need) };
 }
 
-function fuelStatus(fuel: FuelReading | null): string {
-  if (!fuel) return 'NO FUEL DATA';
-  return fuel.short > 0 ? `SHORTFALL ${tons(fuel.short)}` : 'FUEL OK';
+function fuelStatus(fuel: FuelReading | null, lang: Language = 'en'): string {
+  const plates = engravings[lang].drive;
+  if (!fuel) return plates.noData;
+  return fuel.short > 0 ? `${plates.shortfall} ${tons(fuel.short, lang)}` : plates.enough;
 }
 
 function transitFraction(progress: number | null): number | null {
@@ -63,12 +68,14 @@ function transitFraction(progress: number | null): number | null {
 }
 
 /** Truncates to 0.1 %, without float drift (0.57 -> 57.0) or an early 100.0. */
-export function formatTransit(progress: number | null): string {
+function transitText(progress: number | null, lang: Language): string {
   const p = transitFraction(progress);
-  if (p === null) return 'STBY';
+  if (p === null) return engravings[lang].drive.standby;
   const nearest = Math.round(p * 1000);
-  return `${((nearest / 1000 > p ? nearest - 1 : nearest) / 10).toFixed(1)}%`;
+  return `${drawnFigure(((nearest / 1000 > p ? nearest - 1 : nearest) / 10).toFixed(1), lang)}%`;
 }
+
+export const formatTransit = (progress: number | null) => transitText(progress, 'en');
 
 export function formatHours(seconds: number): string {
   const tenths = Math.floor(seconds / 360);
@@ -161,7 +168,7 @@ function drawDial(ctx: Ctx, fuel: FuelReading | null, phase: number): void {
   label(ctx, 'PROPELLANT % OF NEED', x, 70, 6, PALE, 'center', 100);
 }
 
-function drawHours(ctx: Ctx, seconds: number, scale: number): void {
+function drawHours(ctx: Ctx, seconds: number, scale: number, lang: Language): void {
   box(ctx, [126, 24, 100, 27], DARK);
   const digits = formatHours(seconds).replace('.', '');
   const k = Math.min(1, 6 / digits.length); // long missions condense instead of truncating
@@ -177,13 +184,13 @@ function drawHours(ctx: Ctx, seconds: number, scale: number): void {
   );
   cell(digits.length - 2, [9.5, 16, 2, 2], GLOW);
   ctx.shadowBlur = 0;
-  label(ctx, 'HRS', 214, 43, 7, GLOW, 'center');
+  label(ctx, engravings[lang].drive.hours, 214, 43, 7, GLOW, 'center');
 }
 
-function drawTransit(ctx: Ctx, progress: number | null, phase: number): void {
+function drawTransit(ctx: Ctx, progress: number | null, phase: number, lang: Language): void {
   const [x, y, width, height] = BAR;
   const filled = width * (transitFraction(progress) ?? 0);
-  label(ctx, 'TRANSIT', 126, 62, 7, PALE);
+  label(ctx, engravings[lang].drive.transit, 126, 62, 7, PALE);
   box(ctx, BAR, DARK);
   if (filled > 0) box(ctx, [x, y, filled, height], '#38c9a4');
   const sweep = x - 12 + ((phase * 24) % (filled + 12));
@@ -191,7 +198,7 @@ function drawTransit(ctx: Ctx, progress: number | null, phase: number): void {
     to = Math.min(x + filled, sweep + 12);
   if (to > from) box(ctx, [from, y, to - from, height], '#a5ffe6');
   for (let i = 0; i <= 10; i++) box(ctx, [x + (i * width) / 10 - 0.5, 67, 1, i % 5 === 0 ? 4 : 2], PALE);
-  label(ctx, formatTransit(progress), 350, 62, 10, GLOW, 'right', 42);
+  label(ctx, transitText(progress, lang), 350, 62, 10, GLOW, 'right', 42);
 }
 
 /** `seconds` is elapsed mission time; `progress` is a 0..1 fraction, or null when not in transit. */
@@ -205,7 +212,9 @@ export function drawTelegraph(
   progress: number | null,
   reduced: boolean,
   precise = false,
+  lang: Language = 'en',
 ): void {
+  const plates = engravings[lang].drive;
   if (!(w > 0 && h > 0)) return;
   const scale = Math.min(w / W, h / H);
   const phase = reduced || !Number.isFinite(seconds) ? 0 : seconds;
@@ -218,16 +227,16 @@ export function drawTelegraph(
   ctx.textBaseline = 'middle';
   box(ctx, [2, 2, 356, 72], '#232825');
   drawDial(ctx, fuel, phase);
-  label(ctx, 'CELL DRIVE', 126, 14, 11, PALE);
+  label(ctx, plates.title, 126, 14, 11, PALE);
   ctx.globalAlpha = short ? 0.8 + 0.2 * Math.cos(phase * 2 * Math.PI) : 1;
   box(ctx, [214, 7, 136, 14], short ? '#b3160f' : fuel ? '#0f3d2c' : '#6b4500');
   ctx.globalAlpha = 1; // the message itself never dims
-  label(ctx, fuelStatus(fuel), 282, 14, 9, '#ffffff', 'center', 130);
-  drawHours(ctx, seconds, scale);
-  label(ctx, 'ABOARD', 232, 31, 7, PALE);
-  label(ctx, fuel ? tons(fuel.have) : '---', 350, 31, 10, PALE, 'right', 80);
-  label(ctx, 'REQUIRED', 232, 44, 7, PALE);
-  label(ctx, fuel ? tons(fuel.need) : '---', 350, 44, 10, PALE, 'right', 80);
-  drawTransit(ctx, progress, phase);
+  label(ctx, fuelStatus(fuel, lang), 282, 14, 9, '#ffffff', 'center', 130);
+  drawHours(ctx, seconds, scale, lang);
+  label(ctx, plates.aboard, 232, 31, 7, PALE);
+  label(ctx, fuel ? tons(fuel.have, lang) : '---', 350, 31, 10, PALE, 'right', 80);
+  label(ctx, plates.required, 232, 44, 7, PALE);
+  label(ctx, fuel ? tons(fuel.need, lang) : '---', 350, 44, 10, PALE, 'right', 80);
+  drawTransit(ctx, progress, phase, lang);
   ctx.restore();
 }

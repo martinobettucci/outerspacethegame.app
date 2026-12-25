@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O4-19 | docs/COMBAT.md §§4, 26 | docs/DESIGN_GUIDE.md §10.1 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 */
 /** @spec docs/BACKLOG.md#O1-57 | docs/GAME_BOOK.md §17 | docs/DAT.md §14.77 | docs/DESIGN_SYSTEM_APP.md §14.92 | docs/MANUAL_PLAN.md §10.74 */
 /** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
@@ -89,10 +90,6 @@ export function createSurface(mount: HTMLElement, planet: PlanetDetail, events: 
   renderer.shadowMap.type = T.PCFSoftShadowMap;
   const surface = renderer.domElement;
   surface.tabIndex = 0;
-  surface.setAttribute(
-    'aria-label',
-    'Colony camera. Arrows to pan. Shift and arrows rotate or tilt. Plus or minus zoom. Home resets the view. Tab to inspect a tile.',
-  );
   mount.append(surface);
   const movement = motionSignal();
   let changing = false;

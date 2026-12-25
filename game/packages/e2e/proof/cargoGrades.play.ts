@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
+/** @verifies docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 | docs/DESIGN_SYSTEM.md §6/9 | docs/DESIGN_SYSTEM_APP.md §5.1/14.6 | docs/MANUAL_PLAN.md §5 */
 /** @verifies docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 | docs/DESIGN_SYSTEM.md §6/9 | docs/DESIGN_SYSTEM_APP.md §5.1/14.6 | docs/MANUAL_PLAN.md §5 */
 import { expect, test } from '@playwright/test';
@@ -50,10 +52,10 @@ test('Order at the warehouse and yard, inspect both extensions, fit and remove t
   await shot('01-warehouse');
   await key('Escape');
   await open(/Tile .*shipyard/i);
-  await button('Fabricate cargo l1', shop).click();
+  await button('Fabricate cargo L1', shop).click();
   await expect(shop).toContainText('Fabricating');
-  await button('Fabricate cargo l2', shop).click();
-  await expect(shop).toContainText('cargo l2');
+  await button('Fabricate cargo L2', shop).click();
+  await expect(shop).toContainText('cargo L2');
   await shot('02-shipyard');
   await key('Escape');
 

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O4-20 | docs/COMBAT.md §§5, 7 | docs/DAT.md §§14.33, 14.64 | docs/DESIGN_SYSTEM_APP.md §§14.55, 14.83 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
@@ -169,7 +170,7 @@ function messages(french: boolean) {
     range: french ? 'Portée' : 'Range',
     nearest: french ? 'Plus proche' : 'Nearest',
     hp: french ? 'PV' : 'HP',
-    cells: french ? 'cellules' : 'cells',
+    cells: french ? 'piles' : 'cells',
     armor: french ? 'Réduction' : 'Mitigation',
     watch: french ? 'Ordres' : 'Orders',
     priority: french ? 'Priorité de tir' : 'Target priority',
@@ -311,7 +312,7 @@ function messages(french: boolean) {
     capacity: french ? 'Stockage' : 'Storage',
     service: french ? 'Entretien quotidien' : 'Daily service',
     upkeep: french
-      ? `L’hôte paie ${UNIT_UPKEEP_CELLS_PER_DAY} cellules par unité déployée et par jour de jeu.`
+      ? `L’hôte paie ${UNIT_UPKEEP_CELLS_PER_DAY} piles par unité déployée et par jour de jeu.`
       : `${UNIT_UPKEEP_CELLS_PER_DAY} cells per deployed unit per game day, paid by the host.`,
     buying: french
       ? 'Accostez avec un transporteur pour retirer votre achat.'
@@ -532,7 +533,7 @@ function messages(french: boolean) {
     stockLimit: french ? 'Dépôt plein' : 'Storage full',
     day: french ? 'Par jour de jeu' : 'Per game day',
     noPower: french
-      ? 'Le stock local doit contenir des cellules de carburant. Le service réessaiera automatiquement.'
+      ? 'Le stock local doit contenir des piles à combustible. Le service réessaiera automatiquement.'
       : 'Requires fuel cells in local stock. Service retries automatically.',
     roster: french ? 'Effectif' : 'Roster',
     chooseUnit: french ? 'Choisir une unité' : 'Select a unit',
@@ -753,9 +754,7 @@ function messages(french: boolean) {
         : `A salvo every ${span(ms, 'en')} in game, or ${span(ms / scale, 'en')} in real time.`;
     },
     titleCase: (value: string) =>
-      french
-        ? titleTerm('fr', value)
-        : value.replaceAll('_', ' ').replace(/\b[a-z]/g, (c) => c.toUpperCase()),
+      titleTerm(french ? 'fr' : 'en', value),
     grade: (slot: string, level: number) => (french ? `${slot} N${level}` : `${slot} L${level}`),
     duration: (hours: number, scale: number): string =>
       french
@@ -773,7 +772,7 @@ function messages(french: boolean) {
     nextTech: (prerequisites: string[]) =>
       french
         ? `Requiert ${prerequisites.map((key) => term('fr', key)).join(', ')}.`
-        : `Requires ${prerequisites.join(', ')}.`,
+        : `Requires ${prerequisites.map((key) => term('en', key)).join(', ')}.`,
     atHost: (name: string) => (french ? `Chez ${name}` : `At ${name}`),
     timeHint: (minutes: number) => (french ? `${minutes} min de jeu` : `${minutes} game min`),
     labeled: (name: string, value: string) => `${name} · ${value}`,

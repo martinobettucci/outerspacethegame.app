@@ -1,8 +1,10 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM_APP.md §8/§14.79 | docs/MANUAL_PLAN.md §5/§10.59 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1–§6 | docs/DESIGN_GUIDE.md §6, §11, §18 | docs/DESIGN_SYSTEM.md §6–§9 | docs/DESIGN_SYSTEM_APP.md §5, §5.1, §7–§9, §14 | docs/MANUAL_PLAN.md §5–§6 */
+import { localHull } from '../i18n/issuedNames';
 import { useState } from 'react';
 import { MailCheck, MailQuestion } from 'lucide-react';
 import { ALL_RESOURCE_IDS, GEAR, validExchangeQuantity, type ExchangeAsset, type ExchangeParcel,
@@ -133,13 +135,14 @@ function ProposalCard({ proposal: p }: { proposal: ExchangeProposal }) {
   const { pay, receive } = parcels(p);
   const active = p.status === 'open' && Date.parse(p.expiresAt) > nowMs;
   const mine = p.visitor === p.counter;
+  const vessel = localHull({ name: p.ship, issuedName: p.issuedName }, messages.lang).name;
   const state = active ? mine ? t.answer : t.wait : t.states[p.status === 'open' ? 'expired' : p.status];
   const craft = board.ports.find((w) => w.id === p.bodyId)?.ships.find((s) => s.id === p.shipId);
   const block = !p.visitor || !mine ? '' : !craft?.docked ? t.notHere : cargoProblem(craft, pay, receive);
   const decide = (action: 'accept' | 'cancel' | 'decline') => {
     const label = action === 'accept' ? t.accept : action === 'cancel' ? t.recall : t.decline;
     const rows: ReviewRow[] = [
-      [t.port, p.port], [t.partner, p.partner], [t.vessel, p.ship], [t.pay, <Parcel value={pay} />],
+      [t.port, p.port], [t.partner, p.partner], [t.vessel, vessel], [t.pay, <Parcel value={pay} />],
       [t.receive, <Parcel value={receive} />], [t.expires, date(p.expiresAt)],
     ];
     if (action === 'accept' && p.visitor && craft) rows.push(
@@ -158,7 +161,7 @@ function ProposalCard({ proposal: p }: { proposal: ExchangeProposal }) {
       <span className="ex-chip" data-highlight={active && mine || undefined}>{state}</span>
     </div>
     <div className="ex-between">
-      <small>{p.visitor ? t.outgoing : t.incoming} · {p.ship}{p.counter && ` · ${t.newTerms}`}</small>
+      <small>{p.visitor ? t.outgoing : t.incoming} · {vessel}{p.counter && ` · ${t.newTerms}`}</small>
       {active && <Countdown human until={p.expiresAt} label={t.expires} />}
     </div>
     <Flow from={<Parcel value={pay} />} to={<Parcel value={receive} />} />

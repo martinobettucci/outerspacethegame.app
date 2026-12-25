@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O1-45 | docs/AUDIO_PLAN.md §11.2 | docs/DAT.md §14.46 | docs/DESIGN_SYSTEM_APP.md §14.67 | docs/MANUAL_PLAN.md §10.46 */
 /** @spec docs/BACKLOG.md#O1-44 | docs/OVERHAUL.md §O1.44 | docs/ASSET_PIPELINE.md §10.11 | docs/DESIGN_SYSTEM_APP.md §14.66 | docs/DAT.md §14.45 | docs/MANUAL_PLAN.md §10.45 */
@@ -20,7 +21,7 @@ import {
   X,
 } from 'lucide-react';
 import type { Language } from '../i18n/terms';
-import { term } from '../i18n/catalogue';
+import { levelMark, term } from '../i18n/catalogue';
 import { formatPeople } from '../i18n/displayUnits';
 import { useReducedMotion } from '../access/useReducedMotion';
 import { useDialogFocus } from './useDialogFocus';
@@ -210,7 +211,7 @@ export function WorkshopMonitor(props: Feed & { close: () => void }) {
               {site.orbital ? word('Orbital deck', 'Plateforme orbitale') : term(lang, site.climate)}
             </small>
             <h2 id={title}>
-              {label} <span> L{b.level}</span>
+              {label} <span> {levelMark(lang, b.level)}</span>
             </h2>
           </div>
           <div className="work-duty" data-on={site.load > 0}>
