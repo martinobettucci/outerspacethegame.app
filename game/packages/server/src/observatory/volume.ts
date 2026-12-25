@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-45 | docs/OBSERVATORY.md §§1, 2, 4.1, 5 | docs/BOURSE.md §2 | docs/BALANCE_LOG.md M8 | docs/SCHEMA.md §079 */
 /** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
 import { RESOURCES, unitBuildCost } from '@atg/shared';
 import { appraise, estimateQuotes, type ExchangePrint } from './costBasis.js';
@@ -12,7 +13,7 @@ import {
   type TradeChannel,
   type MeasureResult,
 } from './tradeMeasures.js';
-import { records, asGoods, big, DAY, chronology, type Timeline } from './timeline.js';
+import { records, asGoods, big, DAY, chronology, type Span, type Timeline } from './timeline.js';
 import type { Observation } from './journal.js';
 
 export const currency = 'fuel_cells';
@@ -192,8 +193,20 @@ export function income(t: Timeline) {
       amountMinor: big(units),
     });
   };
+  const terms = chronology(t, 'empire').spans;
+  /** A right exercised on a place without a Sovereign still pays its former
+   * owner. That is no income of a hub. A fee older than the first reign seen
+   * on its world has no exposure to be measured against and is set apart too.
+   * A world never observed keeps its fees, with an unknown daily rate. */
+  const reigns = new Map<string, Span[]>();
+  for (const { data } of records(t, 'empire', true)) reigns.set(String(data.subject), []);
+  for (const s of terms) reigns.get(s.subject)!.push(s);
+  const hosted = ({ at, data }: Observation) =>
+    reigns.get(String(data.world))?.some((s) => s.start <= at && at < (s.end ?? Infinity)) ?? true;
+  const fees = records(t, 'house_fee');
+  const kept = fees.filter(hosted);
   const book = costs(t.start);
-  for (const e of [...records(t, 'bargain'), ...records(t, 'toll')]) {
+  for (const e of [...records(t, 'bargain'), ...records(t, 'toll'), ...kept]) {
     const d = e.data;
     if (!d.owner || d.trader === d.owner) continue;
     const prices = e.at === 0 ? book : costs(e.at);
@@ -202,7 +215,7 @@ export function income(t: Timeline) {
       if (!Object.hasOwn(RESOURCES, code) || (e.at === 0 && code !== currency)) return null;
       return appraise({ [code]: Number(n) }, prices).amount;
     };
-    if (e.stream === 'toll') receipts(e, quote(d.resource, d.amount), 'commission');
+    if (e.stream !== 'bargain') receipts(e, quote(d.resource, d.amount), 'commission');
     else if (d.channel === 'liquidity_pool') receipts(e, quote(d.give, d.fee), 'commission');
     else {
       const gross = quote(d.give, d.given),
@@ -211,8 +224,8 @@ export function income(t: Timeline) {
     }
   }
   const hubs = new Set(income.map((r) => r.hubId));
-  const exposures = chronology(t, 'empire')
-    .spans.filter(
+  const exposures = terms
+    .filter(
       (s) => codes.has(s.subject) && s.start < t.end && (s.end ?? t.end) > Math.max(s.start, t.start),
     )
     .map((s) => ({
@@ -238,6 +251,8 @@ export function income(t: Timeline) {
   return {
     receipts: income.length,
     hubs: hubs.size,
+    exchangeFees: kept.length,
+    feesOutsideHubs: fees.length - kept.length,
     unpriced: income.filter((i) => i.amountMinor === null).length,
     unit: 'millionths of a cell tonne',
     packageCost,

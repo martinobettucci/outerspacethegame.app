@@ -1,7 +1,9 @@
+/** @spec docs/BACKLOG.md#O6-45 | docs/OBSERVATORY.md §§1, 2, 4.1, 5 | docs/BOURSE.md §2 | docs/BALANCE_LOG.md M8 | docs/SCHEMA.md §079 */
 /** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
 import type pg from 'pg';
+import { bourseRules } from '@atg/shared';
 import type { TradeChannel } from './tradeMeasures.js';
-import { observe } from './journal.js';
+import { observe, observeAll } from './journal.js';
 import { evalShipSurvival, shipFuelState, evalShipFuel } from '../sim/shipDrain.js';
 
 /** One continuous debit from arrival through the last receipt. If either
@@ -50,6 +52,34 @@ export interface TradeReading {
 }
 export async function bargain(c: pg.PoolClient, now: number, trade: TradeReading) {
   return observe(c, 'bargain', trade.id, now, { ...trade, wait: await waitingCost(c, trade.ship, now) });
+}
+/** One title credited to the house of a place. `trader` is the Sovereign from
+ * whose receipt it was withheld. Keep it apart from bargains: M11 and the
+ * reference prices read those alone. */
+export interface HouseFee {
+  key: string;
+  at: number;
+  world: string;
+  owner: string;
+  trader: string;
+  resource: string;
+  feeMt: number;
+}
+export async function houseFees(c: pg.PoolClient, fees: readonly HouseFee[]) {
+  await observeAll(c, 'house_fee', fees.filter((fee) => fee.feeMt > 0).map(({ key, at, feeMt, ...fee }) => (
+    { key, at, data: { ...fee, amount: feeMt / bourseRules.BOURSE_MT_PER_T } }
+  )));
+}
+/** Both sides of each execution, in the transaction that posts its titles. */
+export async function fillFees(c: pg.PoolClient, fills: readonly bourseRules.BourseFill[]) {
+  await houseFees(c, fills.flatMap((f) => {
+    const id = f.incomingOrderId + '/' + f.restingOrderId;
+    const shared = { at: f.atMs, world: f.placeId, owner: f.ownerId };
+    return [
+      { ...shared, key: id + '/base', trader: f.buyer.playerId, resource: f.base, feeMt: f.baseFeeMt },
+      { ...shared, key: id + '/quote', trader: f.seller.playerId, resource: f.quote, feeMt: f.quoteFeeMt },
+    ];
+  }));
 }
 export async function deaths(
   c: pg.PoolClient,

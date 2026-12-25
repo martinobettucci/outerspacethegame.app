@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-45 | docs/OBSERVATORY.md §§1, 2, 4.1, 5 | docs/BOURSE.md §2 | docs/BALANCE_LOG.md M8 | docs/SCHEMA.md §079 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O3-2e | docs/BOURSE.md §§1–13 | docs/SCHEMA.md §088 | docs/DAT.md §14.32 | docs/DESIGN_SYSTEM_APP.md §14.53 | docs/MANUAL_PLAN.md §10.31 */
 import { notices } from '../messages/catalogue.js';
@@ -6,6 +7,7 @@ import { bourseRules as rules, type BourseOptionInput, type BourseOptionReceipt 
 import type pg from 'pg';
 import { config } from '../config.js';
 import { worldMode } from '../custody/worldAccess.js';
+import { houseFees } from '../observatory/business.js';
 import { isUnderSiege, recordTradeTransfer, tradeAllowance } from '../services/combatRules.js';
 import { canUseTrade } from '../services/diplomacyAccess.js';
 import {
@@ -198,6 +200,8 @@ async function command(c: Client, player: string, input: BourseOptionInput, writ
          VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
         [o.id, input.revision, bodyId, sale.recipientId, player, held.resource, held.principalMt, sale.feeMt, new Date(now)],
       );
+      await houseFees(c, [{ key: `${o.id}/${input.revision}/premium`, at: now, world: bodyId, owner,
+        trader: sale.recipientId, resource: held.resource, feeMt: sale.feeMt }]);
       await c.query('UPDATE bourse_options SET holder_id=$2,listed=false,revision=revision+1 WHERE id=$1',
         [o.id, sale.next.holderId]);
       r.revision = input.revision + 1;

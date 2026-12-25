@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-45 | docs/OBSERVATORY.md §§1, 2, 4.1, 5 | docs/BOURSE.md §2 | docs/BALANCE_LOG.md M8 | docs/SCHEMA.md §079 */
 /** @spec docs/BACKLOG.md#O3-4 | docs/BOURSE.md §§2–5/10/11 | docs/DAT.md §14.31 | docs/SCHEMA.md §087 | docs/BALANCE_LOG.md Round 26 | docs/MANUAL_PLAN.md §10.30 */
 /** @spec docs/BACKLOG.md#O3-2e | docs/BOURSE.md §§1–13 | docs/SCHEMA.md §088 | docs/DAT.md §14.32 | docs/DESIGN_SYSTEM_APP.md §14.53 | docs/MANUAL_PLAN.md §10.31 */
 /** @spec docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
@@ -5,6 +6,7 @@ import { noteQueued } from '../operations/requestLink.js';
 import { bourseRules as rules, type ResourceId } from '@atg/shared';
 import type pg from 'pg';
 import { config } from '../config.js';
+import { fillFees } from '../observatory/business.js';
 import { enqueue } from '../sim/events.js';
 import { ms, type Row } from '../services/exchangeBase.js';
 import { instant, refundTotal, titleOrders } from './storage.js';
@@ -242,4 +244,5 @@ export async function recordFill(c: Client, f: rules.BourseFill) {
     [f.placeId, f.base, f.quote, f.restingOrderId, f.incomingOrderId, f.priceMicros, f.baseMt, f.quoteMt,
       f.baseFeeMt, f.quoteFeeMt, new Date(f.atMs), instant(f.maturityMs)],
   );
+  await fillFees(c, [f]);
 }

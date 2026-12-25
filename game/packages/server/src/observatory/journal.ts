@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-45 | docs/OBSERVATORY.md §§1, 2, 4.1, 5 | docs/BOURSE.md §2 | docs/BALANCE_LOG.md M8 | docs/SCHEMA.md §079 */
 /** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
 import type pg from 'pg';
 import { config } from '../config.js';
@@ -7,6 +8,7 @@ export const streams = [
   'registration',
   'bargain',
   'toll',
+  'house_fee',
   'income',
   'gear',
   'personnel',
@@ -74,6 +76,32 @@ export async function observe(
   );
   if (!existing.rowCount) throw Error('Conflicting economic observation: ' + stream);
   return false;
+}
+
+/** Several facts of one command in one statement, with the same identity
+ * rule as observe. A large order must not add a query per execution. */
+export async function observeAll(
+  c: pg.PoolClient,
+  stream: Stream,
+  facts: readonly { key: string; at: number; data: Details }[],
+  scale = config.TIME_SCALE,
+) {
+  if (!facts.length) return;
+  const values = [stream, scale, facts.map((f) => f.key), facts.map((f) => instant(f.at)), facts.map((f) => encode(f.data))];
+  const given = `unnest($3::text[],$4::bigint[],$5::text[]) WITH ORDINALITY AS f(key,ms,data,seq)`;
+  const inserted = await c.query(
+    `INSERT INTO economic_observations(stream,source_key,effective_ms,time_scale,evidence)
+     SELECT $1,key,ms,$2,data::jsonb FROM ${given} ORDER BY seq
+     ON CONFLICT (stream,source_key) DO NOTHING`,
+    values,
+  );
+  if (inserted.rowCount === facts.length) return;
+  const agreed = await c.query(
+    `SELECT FROM ${given} JOIN economic_observations o ON o.stream=$1 AND o.source_key=f.key
+      AND o.effective_ms=f.ms AND o.time_scale=$2 AND o.evidence=f.data::jsonb`,
+    values,
+  );
+  if (agreed.rowCount !== facts.length) throw Error('Conflicting economic observation: ' + stream);
 }
 
 /** Append a change, never another interval for the same unaltered state.

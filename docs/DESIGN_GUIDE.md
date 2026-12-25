@@ -111,7 +111,10 @@ for anyone with scope on it [TUNE]. (The only gauge the universe ever gives.)
    owned worlds and hulls away from port. A hull never serves as the
    guaranteed neighbour. If hulls leave no free pocket, search once more
    counting owned worlds only, so parked craft never refuse a newcomer.
-   Only worlds and stars can answer that the universe is full.
+   Random draws around the owned worlds come first. If they find no place,
+   follow the edge of the universe from its outermost owned worlds, where
+   worlds alone always leave one. This comes before accepting a place among
+   hulls. Only stars can answer that the universe is full.
    Every extra founding world obeys the same star rule. Such that:
    **≥1 star ≤ 40 pc**, **≥2 uninhabited planets ≤ 60 pc**, and **≥1 active
    player asset within 150–240 pc** [TUNE] — inside a stock Cargo-S's fuel

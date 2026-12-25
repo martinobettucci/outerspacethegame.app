@@ -1,4 +1,4 @@
-/** @spec docs/BACKLOG.md#O6-43 | docs/DESIGN_GUIDE.md §2.2 | docs/GAME_BOOK.md §19 */
+/** @spec docs/BACKLOG.md#O6-44 | docs/BACKLOG.md#O6-43 | docs/DESIGN_GUIDE.md §2.2 | docs/GAME_BOOK.md §19 */
 /** @spec docs/BACKLOG.md#O1-48 | docs/DAT.md §14.64 | docs/DESIGN_SYSTEM_APP.md §14.83 | docs/SCHEMA.md §097 | docs/MANUAL_PLAN.md §10.64 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–5 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
@@ -13,7 +13,8 @@
  *    PREMIER joueur d'un univers n'a pas de voisin possible — cas de
  *    bootstrap documenté au JOURNAL). Les coques en vol comptent aussi,
  *    sauf si elles ferment toutes les places : seuls les mondes comptent
- *    alors (O6.43).
+ *    alors (O6.43). Si les tirages ne trouvent rien, la recherche passe
+ *    au bord de l'univers, qui garde toujours une place (O6.44).
  * 2. starter tempéré, D–F, ≥ 10 tuiles, gisements garantis (rolls.ts).
  * 3. stock de départ ×U(1.0, 1.3) + 150 u de fuel du type de l'étoile,
  *    et savoir T0 pré-débloqué (telescope/probe_pad/depot/mine — GB §19
@@ -249,14 +250,44 @@ async function starsNear(
 const dist = (ax: number, ay: number, bx: number, by: number) =>
   Math.hypot(ax - bx, ay - by);
 
-/** @spec docs/BACKLOG.md#O6-43 | docs/BACKLOG.md#O6-26 | docs/DESIGN_GUIDE.md §2.2 | docs/GAME_BOOK.md §19 */
+/** @spec docs/BACKLOG.md#O6-44 | docs/DESIGN_GUIDE.md §2.2 */
+/** Random draws around any owned world, then directions tried at the edge. */
+export const POCKET_DRAWS = 512;
+export const POCKET_EDGE_TURNS = 512;
+/** Golden ratio turn. Any number of steps stays spread around the circle. */
+const EDGE_TURN = 2 * Math.PI * ((3 - Math.sqrt(5)) / 2);
+
+/** The outermost worlds, as the corners of the shape that encloses them all.
+ * In any direction one of them reaches farthest and has every other world
+ * behind it, so a point 150 pc further on is 150 pc from all of them. */
+function edgeOf(worlds: readonly ActiveAsset[]): ActiveAsset[] {
+  const sorted = [...worlds].sort((a, b) => a.x - b.x || a.y - b.y);
+  const side = (points: readonly ActiveAsset[]) => {
+    const kept: ActiveAsset[] = [];
+    for (const p of points) {
+      for (;;) {
+        const [a, b] = [kept.at(-2), kept.at(-1)];
+        if (!a || !b || (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x) > 0) break;
+        kept.pop();
+      }
+      kept.push(p);
+    }
+    return kept;
+  };
+  return [...side(sorted), ...side(sorted.reverse())];
+}
+
+/** @spec docs/BACKLOG.md#O6-44 | docs/BACKLOG.md#O6-43 | docs/BACKLOG.md#O6-26 | docs/DESIGN_GUIDE.md §2.2 | docs/GAME_BOOK.md §19 */
 /**
  * Choisit un centre de poche satisfaisant les contraintes d'isolement et,
  * si l'univers a déjà des actifs, la garantie de voisin 150–240 pc.
  *
+ * In a large universe the draws may all land among older worlds. The search
+ * then follows the edge, where worlds alone always leave a place.
+ *
  * Hulls push a pocket away but never refuse one. The first centre that only
- * a hull crowds is remembered. If the draws end without a quieter one, it is
- * used, which is the second search of DG §2.2 without drawing again: worlds,
+ * a hull crowds is remembered. If both searches end without a quieter one, it
+ * is used, which is the second search of DG §2.2 without drawing again: worlds,
  * stars and the neighbour ring have already been checked for it.
  * The star check is injected, so the rule can be tested without a database.
  */
@@ -266,8 +297,18 @@ export async function choosePocketCenter(
   hulls: readonly ActiveAsset[],
   insideStar: VisibilityProbe,
 ): Promise<{ x: number; y: number }> {
-  let amongHulls: { x: number; y: number } | null = null;
-  for (let attempt = 0; attempt < 512; attempt++) {
+  let amongHulls = null as { x: number; y: number } | null;
+  // ≥ 150 pc de TOUT monde étranger, et de toute coque si possible.
+  const isQuiet = async (x: number, y: number, near = worlds): Promise<boolean> => {
+    const crowds = (a: ActiveAsset) => dist(a.x, a.y, x, y) < POCKET_MIN_ISOLATION_PC;
+    if (near.some(crowds)) return false;
+    const crowded = hulls.some(crowds);
+    if (crowded && amongHulls) return false;
+    if (await insideStar(x, y)) return false;
+    if (crowded) amongHulls = { x, y };
+    return !crowded;
+  };
+  for (let attempt = 0; attempt < POCKET_DRAWS; attempt++) {
     let x: number;
     let y: number;
     if (worlds.length > 0) {
@@ -281,14 +322,19 @@ export async function choosePocketCenter(
       x = stream.uniform(BELT_MIN, BELT_MAX);
       y = stream.uniform(BELT_MIN, BELT_MAX);
     }
-    // ≥ 150 pc de TOUT monde étranger, et de toute coque si possible.
-    const crowds = (a: ActiveAsset) => dist(a.x, a.y, x, y) < POCKET_MIN_ISOLATION_PC;
-    if (worlds.some(crowds)) continue;
-    const crowded = hulls.some(crowds);
-    if (crowded && amongHulls) continue;
-    if (await insideStar(x, y)) continue;
-    if (!crowded) return { x, y };
-    amongHulls = { x, y };
+    if (await isQuiet(x, y)) return { x, y };
+  }
+  // Only stars and hulls can close a direction here, so keep turning.
+  const edge = edgeOf(worlds);
+  let theta = stream.uniform(0, 2 * Math.PI);
+  for (let turn = 0; edge.length > 0 && turn < POCKET_EDGE_TURNS; turn++, theta += EDGE_TURN) {
+    const [dx, dy] = [Math.cos(theta), Math.sin(theta)];
+    const reach = (a: ActiveAsset) => a.x * dx + a.y * dy;
+    const anchor = edge.reduce((far, world) => (reach(world) > reach(far) ? world : far));
+    const r = stream.uniform(POCKET_MIN_ISOLATION_PC, POCKET_NEIGHBOR_MAX_PC);
+    const x = anchor.x + r * dx;
+    const y = anchor.y + r * dy;
+    if (await isQuiet(x, y, edge)) return { x, y };
   }
   if (amongHulls) return amongHulls;
   throw new SpawnSaturationError(

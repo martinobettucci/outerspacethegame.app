@@ -534,6 +534,8 @@ and include a population denominator from the same observation.
 No backfill of earlier economic events. Preserve the existing public
 census response. No table is an authority for game play.
 
+O6.45 adds the stream `house_fee`: world, owner, trader (whose receipt was charged), resource and amount in tonnes. The stream column already accepts it, so there is no migration. Earlier fees are not backfilled.
+
 ### 080. A poison-world winch
 
 O2.21, FLIGHT §19, DAT §14.18. Optional ships.nox_work records a

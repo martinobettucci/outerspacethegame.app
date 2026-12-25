@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-45 | docs/OBSERVATORY.md §§1, 2, 4.1, 5 | docs/BOURSE.md §2 | docs/BALANCE_LOG.md M8 | docs/SCHEMA.md §079 */
 /** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
 import type { Evidence } from './journal.js';
 import { normalize, DAY, records } from './timeline.js';
@@ -13,7 +14,7 @@ export function measure(data: Evidence, from: number, until: number, fallbackSca
   const { M3, M5, M10 } = durations(t);
   const { M6, M7, M9, M12 } = fields(t);
   return {
-    revision: '079.1',
+    revision: '079.2',
     window: {
       start: new Date(from).toISOString(),
       exclusiveEnd: new Date(until).toISOString(),

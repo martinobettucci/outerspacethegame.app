@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-45 | docs/OBSERVATORY.md §§1, 2, 4.1, 5 | docs/BOURSE.md §2 | docs/BALANCE_LOG.md M8 | docs/SCHEMA.md §079 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O3-2e | docs/BOURSE.md §§1–13 | docs/SCHEMA.md §088 | docs/DAT.md §14.32 | docs/DESIGN_SYSTEM_APP.md §14.53 | docs/MANUAL_PLAN.md §10.31 */
 /** @spec docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
@@ -7,6 +8,7 @@ import { bourseRules as rules, type BourseOrderInput, type BourseReceipt } from 
 import type pg from 'pg';
 import { config } from '../config.js';
 import { worldMode } from '../custody/worldAccess.js';
+import { fillFees } from '../observatory/business.js';
 import { isUnderSiege, recordTradeReceipts, tradeAllowance } from '../services/combatRules.js';
 import { canUseTrade } from '../services/diplomacyAccess.js';
 import {
@@ -246,6 +248,7 @@ async function placeOrPreview(c: Client, player: string, input: OrderInput, writ
           fills.map((f) => f.priceMicros), fills.map((f) => f.baseMt), fills.map((f) => f.quoteMt),
           fills.map((f) => f.baseFeeMt), fills.map((f) => f.quoteFeeMt), instant(maturityMs)],
       );
+      await fillFees(c, fills);
     }
     await persistOrder(c, order, match.incoming, filled, true, now);
     if (filled) {

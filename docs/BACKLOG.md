@@ -27,19 +27,18 @@
 
 Owner rule, 2026-12-25: new feedback goes to the bottom of this list with what was observed. It does not interrupt the item in progress. Finish the top item (code, documents, proof, commit, push), remove its line, then take the next one.
 
-1. O6.44 and O6.45, registration and its fees: delivered and reviewed, to integrate.
-2. O2.29 and O2.30, engine fuel: delivered and reviewed, to integrate.
-3. O4.18, O4.19, O2.37 and O3.5, O1.53, O3.6: missions still running, to read and integrate as they return.
-4. O1.52, O1.51 and O4.20.
-5. O1.57, see where every unit is, then O1.58, inside the spaceport and the warehouse, then O1.59, inside every other building: owner proposal, specified, not started.
-6. O1.60, a confirmation before unlocking a technology: owner feedback, specified, not started.
-7. O1.61, planet statistics and technology DNA still wear the former interface: owner feedback, not started.
-8. O1.62, raw item keys on French screens: found while proving O1.56, not started.
-9. O1.63, the ship panel shows one family of orders at a time, under real tabs: owner feedback, specified, not started.
-10. O1.64, the trip selector shows its target, and never reveals an unknown one: owner feedback, specified, not started.
-11. O1.65, the radar of the selected ship is drawn and every radar range moves: owner feedback, specified, not started.
-12. O1.66, every window still in the former interface moves to the bridge look, after a full inventory: owner feedback, inventory under way.
-13. Full campaign on the synchronised tree, then statuses and report.
+1. O2.29 and O2.30, engine fuel: delivered and reviewed, to integrate.
+2. O4.18, O4.19, O2.37 and O3.5, O1.53, O3.6: missions still running, to read and integrate as they return.
+3. O1.52, O1.51 and O4.20.
+4. O1.57, see where every unit is, then O1.58, inside the spaceport and the warehouse, then O1.59, inside every other building: owner proposal, specified, not started.
+5. O1.60, a confirmation before unlocking a technology: owner feedback, specified, not started.
+6. O1.61, planet statistics and technology DNA still wear the former interface: owner feedback, not started.
+7. O1.62, raw item keys on French screens: found while proving O1.56, not started.
+8. O1.63, the ship panel shows one family of orders at a time, under real tabs: owner feedback, specified, not started.
+9. O1.64, the trip selector shows its target, and never reveals an unknown one: owner feedback, specified, not started.
+10. O1.65, the radar of the selected ship is drawn and every radar range moves: owner feedback, specified, not started.
+11. O1.66, every window still in the former interface moves to the bridge look, after a full inventory: owner feedback, inventory under way.
+12. Full campaign on the synchronised tree, then statuses and report.
 
 ## O — Across The Galaxies overhaul (owner directive 2026-12-23)
 
@@ -252,7 +251,7 @@ and W/R rows remain the inventory for individual mechanics.
 - [~] O6.43 · Hulls cannot close the universe to newcomers. DESIGN_GUIDE §2.2, GAME_BOOK §19, O6.26. A pocket keeps 150 pc from foreign hulls while such a place exists, then counts owned worlds only. Stars, the reachable neighbour and the privacy of bonus worlds are unchanged. Unit proof in `spawn-pocket.test.ts`, database proof in `spawn-full-sky.test.ts`, played proof in `fullSky.play.ts`. Remaining: the full browser campaign.
 
 <a id="O6-44"></a>
-- [ ] O6.44 · A free place is always found. DESIGN_GUIDE §2.2. Pocket placement stops after 512 random draws. Simulated with worlds only, it refuses about 0.4 % of registrations at 40 000 worlds and 3 % at 100 000 although places remain at the edge. After the draws, try the outermost owned worlds before refusing.
+- [~] O6.44 · A free place is always found. DESIGN_GUIDE §2.2. After 512 random draws, the search turns around the outermost owned worlds, where worlds alone always leave a place. It does so before accepting a place among hulls. Only stars can still refuse. Unit proof in `spawn-pocket.test.ts`, database and public form proof in `spawn-full-sky.test.ts`, played proof in `fullSky.play.ts`. Remaining: the full browser campaign.
 
 <a id="O4-18"></a>
 - [ ] O4.18 · Combat rules that disagree with their contract. COMBAT §§2, 3, 5, 9, DIPLOMACY §5, DESIGN_GUIDE §§9.2, 10.1. (1) An armed Crusader escort that travels at the position of its carrier gives no observation support in flight: only idle or hovering hulls count. Use current positions. (2) Refuelling an uncrewed combat hull interrupts a boarding although it stays defenceless. Check eligibility again, never the category alone. (3) Defense shows and tests the raw price of a unit card while the server applies the research centre discount. One payable bundle serves display, affordability and payment. (4) No test asks to retreat during the 20 locked rounds, then leaves.
@@ -273,7 +272,7 @@ and W/R rows remain the inventory for individual mechanics.
 - [~] O6.46 · Play the development game from a phone on the local network. DAT §14.69, README. `ATG_LAN=1 ./runDev` opens the client to the network and prints its address. Order identifiers no longer need a secure page. A phone shows the desktop layout scaled to its screen, DESIGN_SYSTEM_APP §7. Checked by touch at the network address, portrait and landscape, on the login, chart, colony and market. The other stations still need the owner's feedback.
 
 <a id="O6-45"></a>
-- [ ] O6.45 · Exchange fees in the balance report. OBSERVATORY §§1, 2, 4.1, 5, BOURSE §2, BALANCE_LOG M8. House fees of the Exchange are income of the place's owner but never reach M8. Record each settled fee once, in the same transaction, and keep M11 free of double counts. Delivered with O6.44.
+- [~] O6.45 · Exchange fees in the balance report. OBSERVATORY §§1, 2, 4.1, 5, BOURSE §2, BALANCE_LOG M8. Each house fee of a trade, premium or exercise is recorded once with the settlement and counted as a commission in M8. M11 and reference prices do not read it. Proof in `bourseFees.test.ts` and `observatory/report.test.ts`. No screen changes. Remaining: the full browser campaign.
 
 <a id="O1-53"></a>
 - [ ] O1.53 · Codex backfill and help at the station. MANUAL_PLAN §§3, 6, 7. The Codex does not explain changing the recipe of a running building nor the production pause. Production and trade controls have no `?` entry. The Codex opened from the Market must show the chapter of the tab in use.

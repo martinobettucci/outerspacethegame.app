@@ -9234,3 +9234,13 @@ Décision : la Bourse devient un poste de la passerelle, sous le Marché, avec l
 
 - Demande du responsable : le sélecteur de production affiché à la pose d’un bâtiment, vu avec la ferme, porte encore l’ancienne interface (`RecipePicker.tsx`). Il faut découvrir tous les écrans restés ainsi, puis les migrer.
 - Point tranché. L’inventaire est complet et croisé : un relevé des styles et des composants, et un relevé joué à l’écran. Il est conservé dans DESIGN_SYSTEM_APP. La migration suit l’inventaire et s’ajoute à O1.61, qui traite déjà les statistiques et l’ADN.
+
+### 2026-12-25 · O6.44 et O6.45 · La place au bord et les frais de la Bourse
+
+- Mesure rejouée avec des mondes seuls et le code réel, 5 000 inscriptions par taille. Les 512 tirages refusent 0,06 % à 20 000 mondes, 0,34 % à 40 000 et 1,00 % à 70 000. La recherche au bord a trouvé une place pour chaque refus rejoué (3, 17 et 40). Le palier de 100 000 n’a pas été atteint dans le temps donné.
+- Point tranché : le bord passe avant une place parmi les coques. DESIGN_GUIDE demande 150 pc des coques tant qu’une telle place existe.
+- Point tranché : ne pas chercher toutes les places de façon exacte. Des étoiles peuvent fermer les directions essayées alors qu’une place subsiste ailleurs. Le refus reste possible dans ce seul cas.
+- Point tranché : un frais compte au moment où le titre est crédité. Un défaut ultérieur du titre ne l’efface pas. Les droits à terme comptent donc à l’exécution, pas à l’échéance.
+- Point tranché : un droit levé sur une place sans Souverain paie encore l’ancien propriétaire. Ce frais est compté à part, hors des revenus de place. Un monde vu pour la première fois sans Souverain suit la même règle.
+- Les frais antérieurs ne sont pas reconstitués. Le rapport passe à la révision 079.2.
+- Les volumes de la Bourse n’entrent pas dans M11, comme avant. Leurs prix ne servent pas non plus de référence, donc un frais sans autre prix connu reste non évalué.

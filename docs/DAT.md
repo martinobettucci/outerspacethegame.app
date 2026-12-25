@@ -914,6 +914,8 @@ explicit local development or isolated test database. Record exclusions
 and duplicate conflicts. Repeatable-read reports may not mutate the
 simulation, move a clock, wake a service or infer unobserved values.
 
+O6.45. `observatory/business.ts` records the house fees of the Exchange in the stream `house_fee`, inside the transaction that posts the titles. Fees of an order are written in one statement. Identities are the two orders and the leg for a trade, the exercise, option and leg for an exercise, the option and its revision for a premium. An exercise finished late keeps its signed time. M8 reads the stream as commissions. M11 and the reference prices read bargains only. The report first looks for a reign observed on the place at the date of the fee. Without one, on a world already observed at some time, the fee is counted in `feesOutsideHubs`, so the income of a hub always falls inside its observed exposure. A world never observed keeps its fees, with an unknown daily rate.
+
 ### 14.16. A late-life sun in the local development campaign
 
 O2.19. In a separate fresh local proof universe the preparer may
@@ -1509,3 +1511,7 @@ counting goods, loose items and vehicles.
 forecasts it from the same code. The client passes the time elapsed since
 `startedAtMs` for a running system. The forecast is advice. Settlement
 under the ship lock remains authoritative.
+
+## 14.71 — Finding a founding place
+
+O6.44, DESIGN_GUIDE §2.2. `choosePocketCenter` first makes 512 draws around random owned worlds. If none fits, it computes the corners of the shape that encloses all owned worlds, then tries 512 directions from a random start. In each one it goes 150 to 240 pc beyond the farthest corner, so no other world can be closer than 150 pc. Stars and hulls are checked as for a draw. A place that only hulls crowd is kept for the end. The search is bounded and runs under the registration lock.

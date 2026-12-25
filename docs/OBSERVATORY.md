@@ -33,7 +33,8 @@ from the observatory.
 * M7. Report committed attack value against fortified defense once per
   engagement. Separate report recipients from the engagement itself.
 * M8. Compare the cost of six heavy turrets with hub income per day,
-  separating commissions and margins.
+  separating commissions and margins. House fees of the Exchange are
+  commissions.
 * M9. Count pod openings, deaths and governor appointments by period.
 * M10. Measure time stored at allied warehouses over total hull storage
   time, including open intervals clipped to the observation period.
@@ -103,7 +104,11 @@ was first ejected as loot. For M7 use the actual forces committed at
 the start of the engagement and one declared cost basis on both sides.
 Missing price components remain visible. For M8 keep the costs of
 building six turrets separate from the owner’s receipts. Fees to a
-sink are not owner income. Report missing conversion prices instead of
+sink are not owner income. Record each house fee of the Exchange
+(BOURSE §2) once, with the trade, premium or exercise that credits its
+title. A later default on that title does not erase the receipt. These
+fees are neither bargains nor reference prices, and M11 ignores them.
+Report missing conversion prices instead of
 equating different commodities. M9/M12 appointments are per successful
 assignment. M10 payments and ship movements are distinct. M11 records
 both legs of a completed bargain, with their own resource identifiers,
@@ -118,7 +123,7 @@ well as service-level tests.
 
 ## 5. Reading a development report
 
-Revision 079.1 uses game milliseconds and a half-open observation
+Revision 079.2 uses game milliseconds and a half-open observation
 window. Only the closing census may occupy the upper bound. The
 private command is described in README. In a historical demonstration
 the first recorded game date can precede the installation time. The
@@ -166,6 +171,10 @@ if it refers to an asset created earlier.
 7. M8 values commissions, margins and the materials of six heavy
    turrets separately. The owner’s receipts require exchange rates
    available before that transaction. Never expose a port identifier.
+   Revision 079.2 adds the house fees of the Exchange and their count.
+   A fee credited while no Sovereign was observed on the place is
+   counted apart and is not hub income. Fees settled before this
+   revision were not observed and are not reconstructed.
 8. M9 counts openings, deaths and appointments separately. M10
    integrates allied custody over physically occupied ship-time.
    M11 groups both sides of actual trades and removes individual

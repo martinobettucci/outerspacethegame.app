@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O6-44 | docs/DESIGN_GUIDE.md §2.2 */
 /** @verifies docs/BACKLOG.md#O6-43 | docs/BACKLOG.md#O6-26 | docs/MVP.md §1 | docs/DESIGN_GUIDE.md §2.2/§2.2b | docs/GAME_BOOK.md §19/§22 */
 /**
  * Hulls around the only inhabited world never refuse a newcomer. Worlds and
@@ -123,7 +124,7 @@ beforeAll(async () => {
 beforeEach(async () => {
   turn++;
   await pool.query(`DELETE FROM ships WHERE name='Picket'`);
-  await pool.query(`DELETE FROM bodies WHERE name='Wall'`);
+  await pool.query(`DELETE FROM bodies WHERE name IN ('Wall','Old world')`);
   await pool.query('UPDATE bodies SET owner_id=NULL,x=x+1000000 WHERE id<>$1', [homeId]);
 });
 afterAll(() => pool.end());
@@ -198,4 +199,51 @@ describe('O6.43 · hulls cannot close the universe to newcomers', () => {
       await app.close();
     }
   });
+});
+
+describe('O6.44 · a free place is always found', () => {
+  /** Founding worlds 150 pc apart on three hexagonal rings, then colonies in
+   * the central pocket. A draw almost never starts from the outer ring. */
+  async function packed(crowd: number) {
+    await pool.query(
+      `INSERT INTO bodies(body_type,name,x,y,seed,owner_id)
+       SELECT 'planet','Old world',$1+150*(q+r/2.0),$2+150*r*sqrt(3)/2,'old-'||q||'/'||r,$3::uuid
+         FROM generate_series(-3,3) q, generate_series(-3,3) r WHERE abs(q+r)<=3 AND (q,r)<>(0,0)
+       UNION ALL SELECT 'planet','Old world',$1+(i%100)/10.0,$2+(i/100)/100.0,'crowd-'||i,$3::uuid
+         FROM generate_series(1,$4::int) i`,
+      [home.x, home.y, host, crowd],
+    );
+  }
+
+  it('answers 201 from the public form at the edge of a crowded universe', async () => {
+    await packed(100_000);
+    const app = await buildServer({ pool, config });
+    const names = [0, 1, 2].map((i) => `edge-${i}-${run}@test.local`);
+    try {
+      // Together, so that each search has to see the worlds just founded.
+      const answers = await Promise.all(names.map((email) => app.inject({
+        method: 'POST',
+        url: '/auth/register',
+        payload: { email, password: 'Watch-bridge-47', displayName: 'Lior', politics: 'scientific' },
+      })));
+      for (const answer of answers) expect(answer.statusCode, answer.body).toBe(201);
+    } finally {
+      await app.close();
+    }
+    const founded = await points(
+      `SELECT b.id,b.x,b.y FROM bodies b JOIN players p ON p.id=b.owner_id WHERE b.starter_primary AND p.email=ANY($1)`,
+      [names],
+    );
+    expect(founded).toHaveLength(3);
+    for (const world of founded) {
+      const { rows } = await pool.query<{ pc: number }>(
+        `SELECT min(sqrt((b.x-$2)^2+(b.y-$3)^2))::float8 AS pc FROM bodies b JOIN bodies own ON own.id=$1
+         WHERE b.owner_id<>own.owner_id`,
+        [world.id, world.x, world.y],
+      );
+      // A rare extra founding world of a neighbour may stand closer.
+      expect(rows[0]!.pc).toBeGreaterThanOrEqual(POCKET_MIN_ISOLATION_PC - POCKET_WILD_MAX_PC);
+      expect(rows[0]!.pc).toBeLessThanOrEqual(POCKET_NEIGHBOR_MAX_PC + 1e-6);
+    }
+  }, 60_000);
 });

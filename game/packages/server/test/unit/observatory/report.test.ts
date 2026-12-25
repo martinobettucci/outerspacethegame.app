@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O6-45 | docs/OBSERVATORY.md §§1, 2, 4.1, 5 | docs/BOURSE.md §2 | docs/BALANCE_LOG.md M8 */
+/** @verifies docs/BACKLOG.md#O6-45 | docs/OBSERVATORY.md §§1, 2, 4.1, 5 | docs/BOURSE.md §2 | docs/BALANCE_LOG.md M8 */
 /** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
 /** @verifies docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
 import { describe, expect, it } from 'vitest';
@@ -200,6 +202,55 @@ describe('Closed local campaign', () => {
     expect(r.claimant).toMatchObject({ passages: 2, profit: 8, days: 2 });
     expect(r.transport).toMatchObject({ passages: 2, profit: 7, days: 3 });
     expect(r.ratio).toBeCloseTo(12 / 7);
+  });
+  it('adds Exchange fees to commissions without touching bargains, prices or volumes', () => {
+    const { change, emit, market, report } = script();
+    change('empire', 0, 'port', { active: true, empire: hidden + 'proprietor', sites: [] });
+    change('empire', DAY * 3, 'port', { active: false });
+    market(10, hidden + 'carrier', hidden + 'buyer', 'ore', 'fuel_cells', 1, 4);
+    const before = report();
+    const fee = (at: number, resource: string, amount: number, world = 'port') =>
+      emit('house_fee', at, { world: hidden + world, owner: hidden + 'proprietor', trader: hidden + 'buyer', resource, amount });
+    fee(5, 'ore', 0.5); // No price is known yet.
+    fee(10, 'fuel_cells', 0.25);
+    fee(20, 'ore', 0.5);
+    fee(DAY * 3 + 1, 'ore', 100); // The place no longer has a Sovereign.
+    fee(DAY * 4, 'ore', 100); // Outside the window.
+    const priced = report(6);
+    expect(priced.M8).toMatchObject({ receipts: 3, exchangeFees: 2, feesOutsideHubs: 1, unpriced: 1, hubs: 1 });
+    expect(priced.M8.groups).toHaveLength(1);
+    expect(priced.M8.groups[0]!.commission.amounts.total).toEqual({ status: 'known', value: 2_250_000n });
+    expect(priced.M8.groups[0]!.commission.perDayMinor.status).toBe('known');
+    const all = report();
+    expect(all.M8).toMatchObject({ receipts: 4, exchangeFees: 3, feesOutsideHubs: 1, unpriced: 2 });
+    expect(all.M8.groups[0]!.commission.amounts.total.status).toBe('unknown');
+    expect(all.M8.replacement).toEqual(before.M8.replacement);
+    expect(all.M11).toEqual(before.M11);
+    expect(encodeReport(all)).not.toContain(hidden);
+  });
+  it('counts a fee of an unobserved world without inventing its daily rate', () => {
+    const { emit, report } = script();
+    emit('house_fee', 5, { world: hidden + 'port', owner: 'o', trader: 't', resource: 'fuel_cells', amount: 1 });
+    const { M8 } = report();
+    expect(M8).toMatchObject({ receipts: 1, exchangeFees: 1, feesOutsideHubs: 0 });
+    expect(M8.groups[0]!.commission.amounts.total).toEqual({ status: 'known', value: 1_000_000n });
+    expect(M8.groups[0]!.commission.perDayMinor.status).toBe('unknown');
+  });
+  it('stays readable when a fee is older than the first reign observed on its world', () => {
+    const { change, emit, report } = script();
+    const fee = (at: number) =>
+      emit('house_fee', at, { world: hidden + 'port', owner: 'o', trader: 't', resource: 'fuel_cells', amount: 1 });
+    fee(5);
+    change('empire', 10, 'port', { active: true, empire: 'o', sites: [] });
+    for (const at of [10, 19]) fee(at); // Both ends of the reign.
+    change('empire', 20, 'port', { active: false });
+    fee(20);
+    // First seen without a Sovereign, and never seen with one.
+    change('empire', 30, 'ruin', { active: false });
+    emit('house_fee', 31, { world: hidden + 'ruin', owner: 'o', trader: 't', resource: 'fuel_cells', amount: 1 });
+    const { M8 } = report();
+    expect(M8).toMatchObject({ receipts: 2, hubs: 1, exchangeFees: 2, feesOutsideHubs: 3 });
+    expect(M8.groups[0]!.commission.amounts.total).toEqual({ status: 'known', value: 2_000_000n });
   });
   it('does not re-count earlier projects, missing clocks and late closures in later periods', () => {
     const { emit, change, report } = script();

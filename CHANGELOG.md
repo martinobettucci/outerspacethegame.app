@@ -2,6 +2,10 @@
 
 ## [Non publié]
 
+- **O6.44 · Une place pour chaque nouveau Souverain.** Dans un très grand univers, l’inscription pouvait être refusée alors qu’il restait de la place au bord. La recherche suit maintenant ce bord avant de refuser.
+
+- **O6.45 · Frais de la Bourse dans le rapport d’équilibrage.** Le rapport de développement compte les frais de maison des échanges, des primes et des levées d’option parmi les revenus d’une place. Rien ne change pour les joueurs. Aucune migration.
+
 - **Lecture des écrans** — Toutes les dates et heures sont en UTC et le précisent. Les tonnes s’écrivent T partout et la population en nombre entier. La liste des chantiers indique combien de travaux sont hors de vue et y conduit. La fin de protection donne l’heure. Une réserve stable porte une coche, un rendement moyen n’apparaît que si une équipe travaille et la carte choisie est nommée. Les noms de la constellation technologique sont entiers. En 1 152 × 720, un effectif refusé garde le bouton Appliquer à l’écran.
 
 - **Débris, étoiles et épaves** — Sous un télescope de niveau 3, un champ de débris nomme tous les Souverains qui y ont largué du fret, jusqu’à sa disparition. Une étoile couverte par ce télescope nomme les vaisseaux qui la récoltent, même s’ils se tiennent hors de portée, sans jamais révéler sa réserve. L’interdiction de larguer à moins de 50 pc protège un monde fondateur tant qu’il reste le seul monde de son Souverain. Une étoile n’entre en éruption qu’en dessous de 5 % de son stock d’origine. Une récupération d’épave affiche son échéance et peut s’annuler. Une panne sèche, un départ, un halage au treuil, un changement de propriétaire ou le démontage du module libère aussitôt le vaisseau et l’épave. La première récupération réussie libère les concurrents.
