@@ -589,6 +589,12 @@ taken, the world falls. Buildings under construction and ruins do not count. On
 a world of one or two buildings all must be taken [PROPOSED]. The war between
 air and ground continues during the whole operation.
 
+**An absent defender** has two protections (owner, 2026-12-25). The population
+defends by itself, following standing instructions chosen in advance: buildings
+to hold first, trades to engage, answer to a leaflet. And a world cannot fall
+less than 36 game hours after the first landing, nine real hours in production,
+whatever the forces. The buildings can fall before.
+
 The world passes to the attacker under the rules of title of §5. The survivors
 of the party join the surviving population, with their trade and their people.
 
@@ -629,6 +635,6 @@ Simulated campaign over size of the world, number of buildings, trades,
 defences, preparation, heroes and presence of the defender. Targets [PROPOSED]:
 without preparation at most 1 assault in 10 succeeds, with a good one about
 half, between equal forces. A hero moves the result by at most 15 points. An
-absent defender with a standing doctrine must not lose in one real night.
+absent defender keeps the world for one real night (§29.3).
 Check that cheap buildings raised in haste do not make a world untakable, and
 that a rich player does not empty a world of its people at no cost.

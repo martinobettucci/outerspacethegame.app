@@ -55,7 +55,7 @@ Owner rule, 2026-12-25: new feedback goes to the bottom of this list with what w
 21. O2.41, accessories discovered world by world, and O1.70, a Crusader shown as a mobile planet: owner decisions of 2026-12-25, specified, not started.
 22. O5.20, the regulator of purchased worlds, before any real sale: found by O6.47, not started.
 23. O3.8, O3.9, O3.10, then O2.47, fuel accepted everywhere, its limits, the services of a port sold by its owner, and the worlds met on the way: owner decision, specified, not started.
-24. O6.54, the production clock at six real hours per game day: owner decision, not started.
+24. O6.54, the production clock at six real hours per game day and the first recruitment after 45 game days, and O5.22, a medium world without a governor at 75 %: owner decisions, not started.
 25. O2.48 after O2.39, then O4.21, O4.23 and O4.24: trades of the population, landing under fire, taking a world by the ground, surrender. Owner decisions, proposals to study first.
 26. Full campaign on the synchronised tree, then statuses and report.
 
@@ -345,7 +345,7 @@ and W/R rows remain the inventory for individual mechanics.
 - [x] O6.53 · Uses of the OpenCode models, decided on tests. Owner request, 2026-12-25. CLAUDE_PROJECT.md, DAT §14.74. The same tasks, taken from this repository and checked by a script, are given to Sonnet 5.6, Haiku 5.5, DeepSeek Flash v4.1 and Qwen 3.6 through the sandbox. Measure the correctness, the time, the cost and the load on the machine. Then write for the main agent which model takes which task, what replaces it when its limit is reached and how many run at once. The sandbox accepts Haiku. Results and limits of the test: JOURNAL O6.53. Proof: `tests/opencode-sandbox/test-sandbox`, seventeen checks.
 
 <a id="O6-54"></a>
-- [ ] O6.54 · The clock of production: six real hours for a game day. DESIGN_GUIDE §1, OVERHAUL §O6.34. Owner decision, 2026-12-25: ×4. The configuration, `game/.env.example`, `runStaging` and `runProd` must carry 4 and refuse another value there. The present default of 1 stays for tests. Read every delay in real time that protects a player (45 days before recruiting, 60 days of bond, quotas): each now covers four times more game time. Replay the integration suite at 4, and a balance round on absence: what is lost in a night of 8 real hours. No deployment.
+- [ ] O6.54 · The clock of production: six real hours for a game day. DESIGN_GUIDE §1, OVERHAUL §O6.34. Owner decision, 2026-12-25: ×4. The configuration, `game/.env.example`, `runStaging` and `runProd` must carry 4 and refuse another value there. The present default of 1 stays for tests. The wait before the first recruitment becomes 45 game days, about eleven real days (owner, same day). Read every other delay in real time that protects a player (60 days of bond, quotas): each now covers four times more game time. Replay the integration suite at 4, and a balance round on absence: what is lost in a night of 8 real hours. No deployment.
 
 <a id="O6-52"></a>
 - [x] O6.52 · Qwen 3.6 in OpenCode, for the most basic tasks. Owner request, 2026-12-25. CLAUDE_PROJECT.md, DAT §14.74. The model runs on a private server of the owner. Its address and its key live in the user's OpenCode settings, never in the repository. `scripts/opencode-sandbox` accepts it beside the two others. It takes a CSS class, a label, the summary of a document or the search of a dependency, and nothing that asks for a judgement. Proof: `tests/opencode-sandbox/test-sandbox`, sixteen checks, and three real tasks through the sandbox: a CSS class, a search of dependencies and the summary of a document.
@@ -388,6 +388,9 @@ and W/R rows remain the inventory for individual mechanics.
 
 <a id="O5-21"></a>
 - [ ] O5.21 · An artificial world placed anywhere. GAME_BOOK §25, DESIGN_GUIDE §13, ARTIFICIAL_WORLDS §2. Decision of 2026-07-11: the position is arbitrary. The release of 2026-12-23 limits it to the unaided observation disc of the parent world. Accept any known free position at 1 pc from every body, carried there by the same commissioning, with a review of the distance and the supplies. The position check reveals nothing unknown. Unit test, direct request, played proof.
+
+<a id="O5-22"></a>
+- [ ] O5.22 · A medium world without a governor loses a quarter, not half. GAME_BOOK §11, DESIGN_GUIDE §4.1. Owner decision, 2026-12-25. `shared/src/governance.ts:25,58-72` applies 0.5 to both sizes. Large stays at 0.5. Every reading of the rate follows: governance preview, planet statistics, forecast, sale card, Codex. Balance round on the start of a second medium world. Unit and database tests, played proof.
 
 <a id="O6-27"></a>
 - [x] O6.27 · Pooled reserves bring the storage brake forward. DESIGN_GUIDE §3.3b, DAT §14. The next threshold counts ready goods and AMM reserves together, as the rate already did. Database test in clockEdges at ×1 and ×3600.

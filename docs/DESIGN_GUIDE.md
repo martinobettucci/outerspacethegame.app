@@ -152,7 +152,7 @@ usually close, occasionally far (canon: "bad luck or good luck").
 **Anti-abuse:** starter planets are **account-bound for 45 days** [TUNE]
 (non-tradeable, non-extractable to NFT) and **cannot be conquered while it is
 the owner's only planet**. Free accounts get exactly one starter, ever.
-Accounts **< 45 days old cannot buy recruitment pods or mint NFTs** (§11.4,
+Accounts **< 45 game days old cannot buy recruitment pods or mint NFTs** (§11.4,
 §14). Assets of accounts **< 14 days old cannot be engaged in combat unless
 they fire first** — but this shield **voids beyond 100 pc of the account's
 starter planet, and on any inter-account cargo transfer** [TUNE] (no
@@ -652,12 +652,12 @@ is never politics-gated). [TUNE: exact matrix lives in data.]
 
 - Small planet: no governor → mask = common set, *unless* the personal ship is
   parked there (then = your archetype's mask).
-- Medium: 1 governor. Large: 3 governors or ×0.5 efficiency (canon). The
-  game applies ×0.5 to an ungoverned medium world too [TUNE], pending the
-  owner's confirmation.
+- Medium: 1 governor or ×0.75 efficiency (owner, 2026-12-25). Large: 3
+  governors or ×0.5 efficiency (canon). The game still applies ×0.5 to a
+  medium world (BACKLOG O5.22).
 - **Effective mask = intersection of all governors present** (canon).
-- **G multiplier:** fully governed = 1.0; below the requirement = 0.5
-  (canon); +2% per rarity tier of the lowest-tier governor [TUNE].
+- **G multiplier:** fully governed = 1.0; below the requirement = 0.75
+  on a medium world, 0.5 on a large one; +2% per rarity tier of the lowest-tier governor [TUNE].
 - **Preview (canon):** the governance screen simulates any candidate set and
   renders the resulting allow/deny mask *before* the irreversible install.
 - **Disclosure:** any trade/auction listing of a planet **must render its
@@ -1355,7 +1355,8 @@ Stop-price buy-now, or sealed max-bid auction (24/48/72 h):
   window):
   `price_r = max(5, B × (S_r / S̄)^0.7)`, B = 40 [TUNE], S̄ = **trimmed
   supply-weighted mean** (not median) [TUNE].
-- Cap: **10 pods/day/account**; **no pods for accounts < 45 days** [TUNE].
+- Cap: **10 pods/day/account**; **no pods for accounts < 45 game days** (owner,
+  2026-12-25; the game still counts real days, BACKLOG O6.54).
 - Contents: **1 NPC** (canon). Rarity: Common 62 / Uncommon 24 / Rare 10 /
   Epic 3.4 / Legendary 0.6 (%) [TUNE]; role uniform; people 60/30/10
   human/Forged/Vess [TUNE]. Governor-grade = Rare+. Bonuses +4%/tier [TUNE].

@@ -9440,3 +9440,10 @@ Décision : la Bourse devient un poste de la passerelle, sous le Marché, avec l
 - Tranché : trente minutes pour « proche du renouvellement », dix points pour l’écart de rythme, quatre livraisons en attente. Ce sont des choix, à revoir avec le bilan des missions.
 - Tranché : le script conseille et ne lance rien. Écarté : un lanceur automatique, qui déciderait à la place de l’agent.
 - Défaut trouvé au premier relevé réel : un journal Codex de 2,5 Go ne se lit pas en entier. Seule la fin est lue.
+
+### 2026-12-25 · O5.22, O6.54, O4.23 · Deuxième formulaire
+
+- Défenseur absent : consignes automatiques et durée minimale de 36 heures de jeu, soit neuf heures réelles. Une nuit de sommeil ne coûte donc pas un monde.
+- Premier recrutement : 45 jours de jeu, environ onze jours réels. Le responsable accepte une protection plus faible contre les comptes multiples.
+- Monde moyen sans gouverneur : perte de 25 % au lieu de la moitié, qui avait été ajoutée par un agent. L’entrée du registre devient O5.22.
+- Gouverneurs d’un monde conquis : ils servent le vainqueur, règle confirmée.

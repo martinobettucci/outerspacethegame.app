@@ -243,8 +243,6 @@ the line says.
 
 | Question | What the game does today | Recommendation | Unit |
 |---|---|---|---|
-| Does a medium world without a governor run at half? | Yes, set by an agent | Keep | – |
-| Do governors pass to the winner of a conquest? They were first lost | Yes, set by an agent | Keep | – |
 | Does a star flare before its end? Its remaining fuel was first unknowable | Yes, in its last twentieth, set by an agent | Keep | – |
 | Does the grace of a new world stop unemployment, or soften it? | It stops it for 14 days | Keep | – |
 | Does a service building need a minimum staff? | No | Keep | – |

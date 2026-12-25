@@ -22,11 +22,6 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Constat : GAME_BOOK §11 exige un aperçu avant de nommer un gouverneur, parce que le choix est définitif. À la fondation, les membres d’équipage de grade rare ou plus deviennent gouverneurs sans aperçu ni choix. FLIGHT §7 le prévoit ainsi.
 - Mesure : `server/src/services/settlement.ts:97-107`. La fiche d’équipage dit seulement que l’officier peut gouverner une colonie (`client/src/i18n/fleetLabels.ts:126`).
 
-### Un monde moyen sans gouverneur perd la moitié de sa production
-- Status: open
-- Constat : GAME_BOOK §11 ne prévoit la demi-efficacité que pour les grands mondes. Le jeu l’applique aussi aux moyens, choix d’un agent du 18 juillet 2026 marqué [TUNE]. DESIGN_GUIDE §4.1 le signale. Le responsable doit confirmer ou refuser.
-- Mesure : `shared/src/governance.ts:25,58-72`.
-
 ### La configuration annonce encore la vitesse 1 en production
 - Status: open
 - Constat : la valeur de production de `TIME_SCALE` n’est pas décidée (OVERHAUL §O6.34). Deux commentaires disent encore qu’elle vaut toujours 1.
