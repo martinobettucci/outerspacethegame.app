@@ -276,6 +276,9 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O3-5"></a>
 - [ ] O3.5 · Allied vaults follow the opt-in of each warehouse. DIPLOMACY §4, DESIGN_GUIDE §6, VEHICLE_FREIGHT. A guest can store a hull that is docked at an allied world with an active opted-in warehouse and a free private place of its size. Today the control exists only on an owned world. Ground freight must read the opt-in of the chosen room: a guest with parking only can still be given a closed room.
 
+<a id="O6-48"></a>
+- [~] O6.48 · A register of background missions. Owner request, 2026-12-25, after an out-of-memory stop. `docs/MISSIONS.md` is written, committed and pushed before each launch or resumption, and names the run, its script, its folder and its units. A finished mission leaves the register. In use; closed after the first full recovery made from it.
+
 <a id="O6-47"></a>
 - [ ] O6.47 · One coherent design state. Owner request, 2026-12-25, after a crew rule was registered against a decision of 23 December. Compare the Bible, the rule book, the guide, the journal, this backlog, the master plan and every other document, starting from the owner’s own messages. When two entries disagree, the most recent one wins. Deliver: (1) `docs/OWNER_DIRECTIVES.md`, every request, rule and accepted proposal of the owner, dated, with where it is written and whether it is in the game. (2) `docs/DESIGN_STATE.md`, one line per subject with the decision in force, its date, its authoritative chapter and its state: served, specified, studied only, dropped. It points to the chapters and copies no rule. (3) The outdated chapters corrected in place. (4) A second job then reviews the gaps, documents against documents and documents against the game. A decision never put into the game becomes a unit here. A recent agent entry that reverses an owner decision is listed for the owner instead of winning silently.
 

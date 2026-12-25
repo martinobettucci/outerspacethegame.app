@@ -111,6 +111,11 @@ S'applique à l'agent principal, que ce soit Claude Code ou Codex.
   restant et échéance en distinguant chaque fenêtre et le sens des compteurs.
   La part restante vaut 100 moins la consommation mesurée, même lorsque
   l'interface d'un des outils présente directement le restant.
+- **Registre des missions (exigence du responsable, 25 décembre 2026).** Le
+  registre d’abord, le lancement ensuite. Chaque travail en arrière-plan est
+  inscrit dans `docs/MISSIONS.md`, committé et poussé avant son départ ou sa
+  reprise : identifiant, script, dossier, unités, état. Après un plantage, la
+  reprise part de ce registre. Une mission terminée et intégrée en est retirée.
 - **Écriture.** Une mission déléguée écrit seulement dans son dossier exclusif
   sous `.tmp/claude/` ; l'agent principal intègre, prouve et committe. Les
   images, les sons et la musique sont confiés à Codex.

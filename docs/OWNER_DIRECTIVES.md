@@ -13,3 +13,4 @@ BACKLOG O6.47 fills in the entries before 2026-12-25 11:04.
 - **11:11 · Coherence job.** Compare the Bible, the journal of decisions, the backlog and all documents. When in doubt, the most recent entry wins. Consolidate the global design state, then review the gaps. BACKLOG O6.47.
 - **11:16 · Launcher.** A launcher that starts Remote Control in the current directory and restarts it after an out-of-memory stop. BACKLOG P0-runclaude, delivered.
 - **11:25 · Persist first, act second.** Every instruction is written down before it is carried out. CLAUDE_PROJECT.md.
+- **11:47 · Register of background missions.** The register first, the launch second, so that a crash can be recovered. Finished missions are removed. docs/MISSIONS.md, CLAUDE_PROJECT.md, BACKLOG O6.48.
