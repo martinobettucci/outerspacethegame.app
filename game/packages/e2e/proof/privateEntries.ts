@@ -238,4 +238,32 @@ export async function playPrivateEntries(host: Page, guest: Page, proof: TestInf
   const gained = Number(reserve.replace(' T', '')) - deposit;
   expect(gained).toBeCloseTo(costPerT * target * (1 - house), 4);
   await capture(host, '14-reserves');
+  await readInFrench(host, guest, capture);
+}
+
+/** Read the same screens in French, after choosing the language on the bridge. */
+async function readInFrench(host: Page, guest: Page, capture: (page: Page, frame: string) => Promise<unknown>) {
+  const bound = `${AUTO_TRADE_MAX_COST_PER_T} fois`;
+  for (const page of [host, guest]) {
+    await page.bringToFront();
+    await button(page, 'Bridge settings').click();
+    await page.getByRole('radio', { name: 'Français', exact: true }).click();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('navigation', { name: 'Navigation principale', exact: true })).toBeVisible();
+  }
+  await button(guest, 'Ordres automatiques').click();
+  await expect(dialog(guest)).toContainText(bound);
+  await capture(guest, '15-orders-fr');
+  await guest.keyboard.press('Escape');
+  await host.bringToFront();
+  await tab(host, 'Entrepôt').click();
+  await expect(panel(host).getByRole('article').filter({ hasText: 'Réserve privée' }).first()).toBeVisible();
+  await expect(panel(host)).toContainText('rejoignent d’abord un entrepôt privé');
+  await capture(host, '16-arrivals-fr');
+  await button(host, 'Codex').click();
+  const rule = dialog(host).getByText(/^Les livraisons et les véhicules de retour/);
+  await pointAt(rule);
+  await expect(dialog(host)).toContainText(bound);
+  await capture(host, '17-rule-fr');
+  await host.keyboard.press('Escape');
 }
