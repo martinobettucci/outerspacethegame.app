@@ -9135,3 +9135,5 @@ Pendant la campagne, puis au rejeu, `planet-canvas` manquait après 5 secondes d
 Décision : une réponse plus récente que celle affichée est acceptée, et seul un ordre, un changement de sujet ou une fermeture écarte les lectures parties avant. Écarté : attendre la fin de la lecture précédente, car une requête perdue arrêterait le sondage.
 
 Vérifié. L’essai retarde chaque réponse de 6 secondes. Sans la correction, la colonie manque encore après 20 secondes. Avec elle, la colonie s’ouvre et un stock ajouté ensuite apparaît. 852 tests client des dossiers touchés passent.
+
+Corrigé ensuite. La seconde partie de l’essai cherchait « 43 » dans tout l’écran et avait réussi une fois par hasard, sur « 43.87% » de stockage. Elle lit maintenant l’or, de 0 à 43 T. Deux passages sur deux réussissent.

@@ -28,8 +28,9 @@ test('a colony opens and stays current when each answer is slower than its timer
   await expect(page.getByTestId('planet-canvas')).toBeVisible({ timeout: 20_000 });
 
   // A later answer reaches the screen too: the stock received outside the bridge appears.
+  await expect(page.getByRole('button', { name: /^Gold 0 T/ })).toBeVisible();
   const grant = await page.request.post('/api/test/grant', { data: { planetId, resource: 'gold', tons: 43 } });
   expect(grant.ok(), await grant.text()).toBe(true);
-  await expect(page.locator('main')).toContainText(/\b43\b/, { timeout: 25_000 });
+  await expect(page.getByRole('button', { name: /^Gold 43 T/ })).toBeVisible({ timeout: 25_000 });
   await shot(page, 'slow-answers-colony');
 });
