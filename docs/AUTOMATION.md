@@ -9,11 +9,19 @@ ne remplace jamais une preuve fonctionnelle ni un contrôle distant de CI.
 
 ## 1. Propriété du travail
 
-Une session traite une seule unité cohérente. L'agent principal est l'unique
-éditeur des fichiers suivis, le seul autorisé à modifier l'état Git et le responsable des
-décisions, de la documentation et de la Definition of Done.
+Une session intègre une seule unité cohérente à la fois. Son agent principal est
+le seul à y modifier les fichiers suivis et l'état Git, et le responsable des
+décisions, de la documentation et de la Definition of Done. Plusieurs sessions
+peuvent committer sur la même branche : chacune n'indexe que ses propres
+fichiers, nommés un par un.
 
-Un sous-agent reçoit une mission indépendante et bornée d'exploration,
+Une mission déléguée peut produire un correctif complet dans son dossier exclusif
+sous `.tmp/claude/`, avec sa copie du dépôt. Elle ne touche ni aux fichiers
+suivis du dépôt principal ni à son état Git. L'agent principal relit, intègre,
+prouve et committe (`CLAUDE_PROJECT.md`, « Deux agents, deux forfaits » ;
+registre : `docs/MISSIONS.md`).
+
+Un sous-agent des quatre rôles du §6 reçoit une mission indépendante et bornée d'exploration,
 d'analyse, de revue, de vérification ou d'instruction d'une entrée du registre
 d'incohérences. Il restitue des constats sourcés et ses
 incertitudes. Il ne décide pas, ne clôture pas une unité et n'exécute aucune
@@ -158,10 +166,11 @@ Un projet peut fournir un exécutable `scripts/project-pre-commit` pour ses
 contrôles rapides propres à la pile. Le socle l'exécute après ses contrôles
 génériques. Ce point d'extension ne lance ni campagne E2E ni opération réseau.
 
-Ce dépôt ne fournit pas `scripts/project-pre-commit` et n'a pas de CI distante.
+Ce dépôt ne fournit pas `scripts/project-pre-commit`. Sa vérification distante,
+`.github/workflows/verify.yml`, se lance à la main ou par une pull request,
+jamais par un push ordinaire (DAT §14.29).
 
-Les hooks peuvent être contournés localement avec `--no-verify`. Ce socle ne
-fournit pas de workflow CI distant. Chaque projet doit configurer ses contrôles
+Les hooks peuvent être contournés localement avec `--no-verify`. Chaque projet doit configurer ses contrôles
 de référence et ses protections de branche dans sa CI. Les scripts sont
 réutilisables en respectant leurs entrées : index préparé pour `check-staged`,
 fichier de message pour `check-message`, références et objets Git disponibles

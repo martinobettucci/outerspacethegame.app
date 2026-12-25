@@ -9,14 +9,16 @@ restreint la méthode, sans jamais réduire la sécurité ni les preuves.
 ## Le projet
 
 - **Nature du dépôt.** ATG / Across The Galaxies ("Outerspace, The gamE") :
-  ce dépôt contient le site Jekyll historique (vitrine), les documents de
-  conception du jeu et, depuis le GO du responsable (2026-07-12, session 30),
-  l'application du jeu en construction dans `game/` (monorepo pnpm :
-  `shared`, `server`, `client`, `e2e`). Phase P1 entamée.
-- **Documents de conception (dans `docs/`, ordre de préséance) :** (déplacés de
-  la racine vers `docs/` le 2026-07-24 sur instruction du responsable ; seuls
-  `CLAUDE.md`, `CLAUDE_PROJECT.md`, `AGENTS.md`, `README.md` et
-  `CHANGELOG.md` restent à la racine)
+  les documents de conception du jeu et l'application dans `game/` (monorepo
+  pnpm : `shared`, `server`, `client`, `e2e`). Licence propriétaire, tous droits
+  réservés : fichier `LICENSE`.
+- **État à lire d'abord.** `docs/DESIGN_STATE.md`, la décision en vigueur par
+  sujet ; `docs/OWNER_DIRECTIVES.md`, les demandes du responsable par date ;
+  `docs/MISSIONS.md`, les missions en cours.
+- **Documents de conception (dans `docs/`, ordre de préséance) :** entre deux
+  décisions datées, la plus récente l'emporte. Seuls `CLAUDE.md`,
+  `CLAUDE_PROJECT.md`, `AGENTS.md`, `README.md`, `CHANGELOG.md` et `LICENSE`
+  restent à la racine.
   1. `docs/GAME_BOOK.md` — canon des règles (toute contradiction se résout ici d'abord) ;
   2. `docs/GAME_BIBLE.md` — lore et univers ;
   3. `docs/DESIGN_GUIDE.md` — spécification mécanique chiffrée (valeurs `[TUNE]`) ;
@@ -24,12 +26,11 @@ restreint la méthode, sans jamais réduire la sécurité ni les preuves.
 - **Langues.** Documents de conception et docs techniques : anglais (continuité
   de l'existant). Messages de commit : français (§13). `CLAUDE.md`,
   `CLAUDE_PROJECT.md` et les documents de méthode : français.
-- **Thème.** Exception documentée au §4 « thème clair » : le jeu utilise un
-  **thème sombre** (direction artistique « groovy dark », voir
-  `docs/DESIGN_SYSTEM_APP.md`) sur décision du responsable. La charte P2Enjoy reste
-  la base chromatique, assombrie.
-- **Site Jekyll (existant).** Lancement : `bundle install && bundle exec jekyll
-  serve`. Le déploiement historique est la branche `gh-pages`.
+- **Thème.** Exception documentée au §4 « thème clair » : thème sombre et space
+  opera en 3D réaliste. Les textures ont couleur, normales et relief sur une
+  vraie géométrie, la caméra est semi-isométrique et l'image de tube cathodique
+  des années 90 est une option. Référence : `docs/DESIGN_SYSTEM_APP.md`. La
+  charte P2Enjoy reste la base chromatique, assombrie.
 - **Monétisation.** Fiat uniquement (Stripe), jamais de clé dans le dépôt ;
   variable d'environnement documentée dans le DAT au moment de l'intégration.
 - **Prototypage visuel.** Les prototypes d'interface sont générés via l'API
@@ -197,7 +198,10 @@ S'applique à l'agent principal, que ce soit Claude Code ou Codex.
   modèle, voie, durée, coût, puis acceptée, retouchée ou refaite. Revoir les
   usages des modèles d'après ce bilan.
 - **Écriture.** Une mission déléguée écrit seulement dans son dossier exclusif
-  sous `.tmp/claude/` ; l'agent principal intègre, prouve et committe. Les
+  sous `.tmp/claude/` ; l'agent principal intègre, prouve et committe. Plusieurs
+  sessions principales peuvent committer sur la branche : chacune prévient les
+  autres, n'indexe que ses propres fichiers, nommés un par un, et laisse les
+  modifications des autres. Les
   images, les sons et la musique sont confiés à Codex.
 
 ## Commandes et worker planifié

@@ -9,6 +9,11 @@ first (#P2Enjoy — not a "gamified Ponzi").
 > client and e2e packages). See the backlog and journal for the status
 > of each system and the development runs that exercised it.
 
+## Licence
+
+Proprietary, all rights reserved: see [LICENSE](LICENSE). It covers the code,
+the rules, the texts, the images, the models, the sounds and the music.
+
 ## Purpose
 
 - Preserve and evolve the **design canon** of the game.

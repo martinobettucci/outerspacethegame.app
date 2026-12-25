@@ -24,13 +24,8 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 
 ### La configuration annonce encore la vitesse 1 en production
 - Status: open
-- Constat : la valeur de production de `TIME_SCALE` n’est pas décidée (OVERHAUL §O6.34). Deux commentaires disent encore qu’elle vaut toujours 1.
+- Constat : la valeur de production de `TIME_SCALE` est 4 (O6.54). Deux commentaires disent encore qu’elle vaut toujours 1.
 - Mesure : `game/.env.example`, commentaire de `TIME_SCALE`, et `game/packages/server/src/config.ts:49-55`.
-
-### Les fichiers de méthode ne disent pas tous la même chose
-- Status: open
-- Constat : le responsable a levé la règle du rédacteur unique le 23 décembre 2026. CLAUDE.md §1, AGENTS.md et docs/AUTOMATION.md §1 la gardent. AUTOMATION.md dit aussi que le dépôt n’a pas de CI distante, alors qu’une vérification à lancement manuel existe. CLAUDE_PROJECT.md décrit encore le site Jekyll retiré et l’ancienne direction artistique. Ces fichiers ne changent que sur instruction du responsable.
-- Mesure : AUTOMATION.md lignes 12-14 et 161, AGENTS.md ligne 44, CLAUDE_PROJECT.md lignes 11-15 et 27-32, `.github/workflows/verify.yml`.
 
 ### Deux libellés annoncent des échanges qui existent déjà
 - Status: open

@@ -15,10 +15,15 @@ session `d6a714f1`. Dossiers : `.tmp/claude/<mission>-u/`.
 
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
-| `wf_6045d0f6-ba5` | audit-gaps-p4-p7 | relectures `vaults-founding` (O2.37, O3.5), `codex-backfill` (O1.53) ; `trade-proofs` (O3.6) intégrée | relectures coupées 25/12 vers 12:20 par la limite de cinq heures, reprises 25/12 13:55 |
-| `wf_80a44e2f-b4a` | owner-feedback-units | `unlock-look` (O1.60, O1.61), `french-names` (O1.52, O1.62), `refusals` (O1.51), `where-units` (O1.57) | arrêté 11:13, repris 25/12 13:55, après les deux autres |
-| `wf_15ffe2d5-c37` | ship-panel-sight-conquest | `ship-tabs` (O1.63), `trip-sight` (O1.64, O1.65), `conquest-proofs` (O4.20) | arrêté 11:13, repris 25/12 13:55 |
-| OpenCode, DeepSeek | `.tmp/claude/oc-docs2-u/MISSION.md` | seconde lecture de `docs-tech` (O6.50) ; les deux réécritures sont fusionnées dans `solo-main/repo4` | lancé 25/12 16:20 |
+| `wf_6045d0f6-ba5` | audit-gaps-p4-p7 | relecture `vaults-founding` (O2.37, O3.5) | en cours, reprise 25/12 13:55 |
+| `wf_6045d0f6-ba5` | audit-gaps-p4-p7 | `codex-backfill` (O1.53) | livré, relu 16:12 |
+| `wf_80a44e2f-b4a` | owner-feedback-units | `french-names` (O1.52, O1.62) | en cours, repris 25/12 13:55 |
+| `wf_80a44e2f-b4a` | owner-feedback-units | `unlock-look` (O1.60, O1.61) | livré, relu 16:38 |
+| `wf_80a44e2f-b4a` | owner-feedback-units | `refusals` (O1.51), `solo-main/repo2` | livré, porté, à pousser |
+| `wf_80a44e2f-b4a` | owner-feedback-units | `where-units` (O1.57), `solo-main/repo3` | livré, porté, preuves à rejouer |
+| `wf_15ffe2d5-c37` | ship-panel-sight-conquest | `ship-tabs` (O1.63), relecture `conquest-proofs` (O4.20) | en cours, reprises 25/12 13:55 |
+| `wf_15ffe2d5-c37` | ship-panel-sight-conquest | `trip-sight` (O1.64, O1.65) | livré, relu 16:36 |
+| Sous-agents et OpenCode | `docs-rules-u`, `docs-tech-u`, `oc-docs-u`, `oc-docs2-u` | réécriture des documents (O6.50), `solo-main/repo4` | livré, relu, à fusionner |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 

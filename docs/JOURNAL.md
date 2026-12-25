@@ -9462,3 +9462,10 @@ Décision : la Bourse devient un poste de la passerelle, sous le Marché, avec l
 - Tranché : la restriction de 60 jours repart à chaque export. Sinon, un aller-retour rapide servirait à contourner la règle.
 - Licence : propriétaire, tous droits réservés. Une réponse antérieure du même jour parlait d’ouvrir le code. La plus récente l’emporte, et ce choix se défait facilement, à l’inverse d’une licence libre.
 - Fichiers de méthode : accord pour les aligner sur l’organisation réelle. CLAUDE.md reste la copie exacte du socle.
+
+### 2026-12-25 · O6.48 · Licence et fichiers de méthode
+
+- `LICENSE` couvre le code, les règles, les textes, les images, les modèles, les sons et la musique. Les composants tiers gardent leur licence.
+- `CLAUDE_PROJECT.md`, `AGENTS.md` et `docs/AUTOMATION.md` décrivent plusieurs sessions et plusieurs missions. L’entrée correspondante quitte le registre d’incohérences.
+- `CLAUDE.md` §1 garde sa phrase sur l’unique écrivain : c’est la copie exacte du socle. La règle locale la précise.
+- Preuve : `tests/git-hooks/test-hooks`, 53 contrôles réussis.

@@ -11,8 +11,10 @@ L'agent principal lit intégralement, dans cet ordre :
 2. `CLAUDE_PROJECT.md`, les règles de ce dépôt : branche, documents de
    conception, commandes, exigences du responsable ;
 3. `README.md`, qui fait foi pour lancer, tester et construire ;
-4. `docs/AUTOMATION.md` pour les hooks et les sous-agents ;
-5. l'unité de `docs/BACKLOG.md` ou `docs/MASTER_PLAN.md` concernée et les
+4. `docs/DESIGN_STATE.md`, la décision en vigueur par sujet, puis
+   `docs/OWNER_DIRECTIVES.md` et `docs/MISSIONS.md` ;
+5. `docs/AUTOMATION.md` pour les hooks et les sous-agents ;
+6. l'unité de `docs/BACKLOG.md` ou `docs/MASTER_PLAN.md` concernée et les
    chapitres qu'elle cite.
 
 Une modification d'interface exige aussi la lecture intégrale de
@@ -41,8 +43,12 @@ nomme dans sa mission. L'agent principal lui transmet les contraintes utiles.
 
 ## Orchestration
 
-L'agent principal reste l'unique responsable de l'unité en cours, l'unique
-éditeur des fichiers suivis et le seul autorisé à modifier l'état Git.
+L'agent principal reste l'unique responsable de l'unité en cours. Lui seul
+modifie les fichiers suivis et l'état Git de sa session. Plusieurs sessions
+principales peuvent travailler sur la branche : chacune n'indexe que ses propres
+fichiers. Plusieurs missions peuvent écrire en parallèle, chacune dans son
+dossier exclusif sous `.tmp/claude/`, selon `CLAUDE_PROJECT.md`, « Deux agents,
+deux forfaits ».
 
 Utilise les agents spécialisés de `.codex/agents/` seulement pour une mission
 indépendante et bornée :

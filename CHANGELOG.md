@@ -2,6 +2,8 @@
 
 ## [Non publié]
 
+- Licence propriétaire du dépôt (`LICENSE`) et fichiers de méthode alignés sur l’organisation réelle : plusieurs missions, plusieurs sessions, ancien site retiré, direction 3D réaliste.
+
 - **Contrôles de jeu** — Quatre parcours joués couvrent la vente d’un relevé daté, le signal adressé à une faction, la vente d’un monde gouverné et l’accès d’un chasseur à un sanctuaire, aux deux tailles d’écran. Une nouvelle partie de démonstration, `sanctuary`, prépare un port neutre avec son Diplomate.
 
 - **Développement** — `./runClaude` lance Claude Remote Control dans le dossier courant et le relance après un manque de mémoire, sans perdre l’onglet du terminal.
