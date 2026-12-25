@@ -42,7 +42,7 @@ test('spawn : monde natal vivant, pyramide 350, grâce, ADN, flotte de naissance
   // The count is live: births and deaths go on while a slow machine draws the
   // world. The exact start is a server rule (spawn.test.ts). The cap
   // varies with the world and is not asserted.
-  const count = page.getByText(/^\d+\s*\/\s*[\d,]+$/).first();
+  const count = page.getByText(/^Population\s*:/).locator('strong');
   await expect(count).toBeVisible();
   const living = parseInt(await count.innerText(), 10);
   expect(Math.abs(living - STARTER_POP)).toBeLessThanOrEqual(STARTER_POP * 0.03);
