@@ -7,12 +7,14 @@ import { closeSync, openSync, readdirSync, readFileSync, readSync, statSync } fr
 import { cpus, homedir, loadavg } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { snapshot } from './dashboard.mjs';
 
 const MIN = 60_000, WEEK = 7 * 24 * 60 * MIN;
 export const LIMITS = {
   stop5h: 90, tight5h: 85, long5h: 75, nearResetMin: 30,
   stopWeekLeft: 8, tightWeekLeft: 15, otherWeekLeft: 5, paceGap: 10,
   budgetHaikuOnly: 80, budgetStop: 95, minFreeGb: 6, waiting: 4,
+  agents: { claude: 12, codex: 4, opencode: 4 },
 };
 
 /** « Dec 25, 6:50pm », heure locale. L'année est celle qui rend la date proche. */
@@ -46,7 +48,7 @@ export function parseMissions(text) {
 }
 
 /** `null` veut dire « relevé impossible » : la voie concernée reste fermée. */
-export function decide({ now, claude, codex, spent, machine, missions }) {
+export function decide({ now, claude, codex, spent, machine, missions, running }) {
   const L = LIMITS, allowed = [], refused = [], notes = [];
   const api = () => {
     if (spent === null) return refused.push('Crédit API : dépense du mois illisible, ne pas lancer.');
@@ -91,6 +93,13 @@ export function decide({ now, claude, codex, spent, machine, missions }) {
   allowed.push('Gratuits : DeepSeek pour la logique, une mission à la fois. Qwen pour un lot de tâches très simples.');
 
   let launch = true;
+  if (running === null) { launch = false; refused.push('Agents en cours illisibles, ne rien lancer.'); }
+  else {
+    const names = { claude: 'Claude', codex: 'Codex', opencode: 'OpenCode' };
+    for (const [tool, most] of Object.entries(L.agents)) if (running[tool] >= most) refused.push(`${names[tool]} : ${running[tool]} agents en cours pour ${most} au plus, aucun départ.`);
+    if (Object.entries(L.agents).every(([tool, most]) => running[tool] >= most)) launch = false;
+    notes.push(`Places libres : ${Object.entries(L.agents).map(([tool, most]) => `${names[tool]} ${Math.max(0, most - running[tool])}`).join(', ')}. À remplir seulement si les travaux sont indépendants.`);
+  }
   if (missions === null) { launch = false; refused.push('Registre des missions illisible, ne rien lancer.'); }
   else if (missions.waiting >= L.waiting) { launch = false; refused.push(`${missions.waiting} livraisons attendent : intégrer avant tout nouveau départ.`); }
   if (machine.load > 2 * machine.cores || machine.freeGb < L.minFreeGb) {
@@ -142,16 +151,21 @@ async function main() {
     now, claude: usage && parseClaude(usage, now), codex: attempt(readCodex),
     spent: attempt(() => JSON.parse(stats).models.filter((m) => m.model.providerID === 'anthropic').reduce((sum, m) => sum + m.cost, 0)),
     machine: { load: loadavg()[0], cores: cpus().length, freeGb: Number(/MemAvailable:\s+(\d+)/.exec(readFileSync('/proc/meminfo', 'utf8'))[1]) / 1048576 },
+    running: attempt(() => {
+      const live = snapshot().jobs.filter((j) => j.state === 'cours');
+      return Object.fromEntries(Object.keys(LIMITS.agents).map((tool) => [tool, live.filter((j) => j.tool === tool).length]));
+    }),
     missions: attempt(() => parseMissions(readFileSync(join(root, 'docs/MISSIONS.md'), 'utf8'))),
   };
   const result = decide(input);
   if (process.argv.includes('--json')) return console.log(JSON.stringify({ input, result }, null, 2));
-  const { claude, codex, spent, missions, machine } = input;
+  const { claude, codex, spent, missions, machine, running } = input;
   console.log(`Claude : ${claude ? `${claude.used5h} % sur 5 h, ${claude.usedWeek} % sur la semaine` : 'illisible'}`);
   console.log(`Codex : ${codex ? `${codex.used} % sur la semaine, relevé du ${codex.at}` : 'illisible'}`);
   console.log(`Crédit API du mois : ${spent === null ? 'illisible' : `${spent.toFixed(2)} $ sur 100`}`);
   console.log(`Machine : charge ${machine.load.toFixed(0)} pour ${machine.cores} cœurs, ${machine.freeGb.toFixed(0)} Go libres`);
-  console.log(`Missions : ${missions ? `${missions.running} en cours, ${missions.waiting} à intégrer` : 'illisibles'}`);
+  console.log(`Agents en cours : ${running ? Object.entries(LIMITS.agents).map(([tool, most]) => `${tool} ${running[tool]} sur ${most}`).join(', ') : 'illisibles'}`);
+  console.log(`Registre : ${missions ? `${missions.running + missions.waiting} missions, dont ${missions.waiting} à intégrer` : 'illisible'}`);
   console.log(`\n${result.launch ? 'Départs possibles' : 'AUCUN DÉPART'}`);
   const show = (title, lines) => lines.length && console.log(`\n${title}\n${lines.map((l) => `- ${l}`).join('\n')}`);
   show(result.launch ? 'Voies ouvertes' : 'Voies ouvertes une fois le blocage levé', result.allowed); show('Interdit maintenant', result.refused); show('À savoir', result.notes);

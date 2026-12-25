@@ -164,8 +164,8 @@ S'applique à l'agent principal, que ce soit Claude Code ou Codex.
     n'utilise plus Codex ; Codex coordinateur n'utilise plus Claude.
 - **Cadence Claude, décision du 24 décembre 2026.** Cette règle remplace le
   minimum de vingt demandé auparavant. Viser en continu cinq à dix missions
-  indépendantes en parallèle, au plus douze en comptant les travaux déjà
-  en cours. Avant chaque lot, vérifier les livraisons précédentes, les deux
+  Claude indépendantes en parallèle, au plus douze en comptant les missions
+  Claude déjà en cours. Avant chaque lot, vérifier les livraisons précédentes, les deux
   forfaits, la consommation de la fenêtre Claude de cinq heures et son heure
   de renouvellement. Au-delà de 90 % consommés sur cette fenêtre, suspendre
   tout nouveau départ, y compris les relances et les tâches en attente.
@@ -185,7 +185,10 @@ S'applique à l'agent principal, que ce soit Claude Code ou Codex.
   - Charge au-dessus du nombre de cœurs : aucune nouvelle campagne locale, les
     missions de lecture et d'écriture restent permises. Charge au-dessus du
     double, ou moins de 6 Go disponibles : ne rien lancer.
-  - Quatre missions OpenCode au plus en même temps, comptées dans les douze.
+  - Agents en même temps, au plus (exigence du responsable) : douze Claude,
+    quatre Codex, quatre OpenCode, donc vingt en tout. Ce total suppose des
+    conditions propices : travaux adaptés et indépendants, mémoire disponible,
+    charge sous le nombre de cœurs. Sinon, en lancer moins.
   - Donner une durée maximale à chaque mission et vérifier, après une coupure,
     qu'aucune ne tourne encore avant de la relancer.
 - **Tableau de bord (exigence du responsable, 25 décembre 2026).** Il s'ouvre avec

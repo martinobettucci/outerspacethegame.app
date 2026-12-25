@@ -1576,7 +1576,9 @@ call to a model.
 O6.55. `node scripts/ventilation.mjs` (`--json` for a program) reads and launches
 nothing. Its sources: `claude -p "/usage"`, the end of the last twenty Codex logs,
 `opencode stats` for the Anthropic spending of the month, the load and the free
-memory of the machine, and the first table of `docs/MISSIONS.md`. It prints the
+memory of the machine, the agents that run now as the dashboard counts them
+(§14.87), and the first table of `docs/MISSIONS.md`. At most twelve Claude agents,
+four Codex and four OpenCode run at once. It prints the
 readings, the ways that are open, what is forbidden now and the pace of the week.
 The limits are in `LIMITS`, and CLAUDE_PROJECT.md gives their meaning.
 

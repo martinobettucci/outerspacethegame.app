@@ -11,7 +11,7 @@ import { decide, parseClaude, parseMissions, parseReset, tail } from '../../scri
 const now = new Date(2026, 11, 25, 17, 0).getTime(), min = 60_000, day = 1440 * min;
 const make = (claude = {}, rest = {}) => decide({
   now, claude: { used5h: 40, reset5h: now + 120 * min, usedWeek: 50, resetWeek: now + 3.5 * day, ...claude },
-  codex: { used: 50, reset: now + day }, spent: 3, machine: { load: 5, cores: 16, freeGb: 20 }, missions: { waiting: 0, running: 2 }, ...rest,
+  codex: { used: 50, reset: now + day }, spent: 3, machine: { load: 5, cores: 16, freeGb: 20 }, missions: { waiting: 0, running: 2 }, running: { claude: 2, codex: 0, opencode: 1 }, ...rest,
 });
 const has = (list, text) => list.some((l) => l.includes(text));
 
@@ -70,6 +70,15 @@ test('machine et livraisons en attente', () => {
   assert(!load(33).launch && !load(5, 5).launch);
   assert(make({}, { missions: { waiting: 3, running: 1 } }).launch);
   assert(!make({}, { missions: { waiting: 4, running: 1 } }).launch);
+});
+test('douze Claude, quatre Codex, quatre OpenCode, vingt en tout', () => {
+  const at = (claude, codex, opencode) => make({}, { running: { claude, codex, opencode } });
+  assert(!has(at(11, 3, 3).refused, 'au plus') && has(at(11, 3, 3).notes, 'Claude 1, Codex 1, OpenCode 1'));
+  const full = at(12, 0, 0);
+  assert(full.launch && has(full.refused, 'Claude : 12 agents') && has(full.notes, 'Codex 4, OpenCode 4'));
+  assert(has(at(0, 4, 0).refused, 'Codex : 4 agents') && has(at(0, 0, 4).refused, 'OpenCode : 4 agents'));
+  assert.equal(at(12, 4, 4).launch, false);
+  assert.equal(make({}, { running: null }).launch, false);
 });
 test('lecture des relevés', () => {
   const text = 'x\nCurrent session: 75% used · 3h of 5h · resets Dec 25, 6:50pm (Europe/Paris)\nCurrent week (all models): 24% used · day 5 of 7 · resets Dec 28, 4pm (Europe/Paris)\n';
