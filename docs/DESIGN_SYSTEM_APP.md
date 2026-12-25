@@ -1664,3 +1664,7 @@ With a French bridge use « Premier cargo » and « Ancre souveraine » for the 
 ## 14.84 — Governing a busy planet
 
 The compact treaty buttons must keep words intact and wrap a whole button as necessary. Show the difference between the parked personal craft and an installed governor using the existing governance calculation. Render each governor and candidate with translated role, people, rarity and political orientation. Confirm the permanent choice in the correct language. Check the inspector and government with the keyboard and pointer in both languages.
+
+## 14.85 — A notice changes language with the bridge
+
+§14.81 states this rule for the colony. It holds on every screen. A confirmation, refusal or progress line that is visible when the captain switches language is shown again in the new language at the same place, with the same names, quantities and dates. The command is not sent again, the notice timer does not restart and focus does not move. Numbers and dates use the format of the active language. Names given by a player stay as written.

@@ -361,6 +361,9 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O1-48"></a>
 - [x] O1.48 · Translate the names assigned at launch in the private fleet, its chart and its course review without translating a captain’s own names. O1.40, DESIGN_SYSTEM_APP §14.83, DAT §14.64, SCHEMA §097 and MANUAL_PLAN §10.64.
 
+<a id="O1-49"></a>
+- [~] O1.49 · Every notice follows the bridge language. O1.40, O1.47, DESIGN_SYSTEM_APP §14.85, DAT §14.65. A confirmation or refusal already on screen changes language with the bridge, without repeating the command. O1.47 did this for the colony. Remaining places: the market and its automatic orders, the galaxy chart, recruitment, sign-in, patrol programmes, research and the crew board. The last two and some chart messages are still written in English in the code.
+
 <a id="O6-42"></a>
 - [x] O6.42 · Recheck the last departure and a permanent governor with the current population. O6.14, O6.39, OVERHAUL §O6.42, DESIGN_SYSTEM_APP §14.84, MANUAL_PLAN §10.65.
 

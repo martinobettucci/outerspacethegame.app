@@ -1448,3 +1448,7 @@ Record the first shipyard, order and completion of the civilian hull, issue of t
 At initial registration mark the two default vessel names as system-issued. Keep their stored names stable for cargo receipts, reports, contact history, old signatures and development careers. Return this distinction with the owner's ship views and own defense roster. Do not mark user names by looking them up in a dictionary. Someone can legitimately christen a second cargo ship First hauler. Never use a translated label as an identifier or write it back. A changed name wins over the marker.
 
 Project the private roster into the current language when rendering the fleet, its formation desk, the chart with its selected vessel, the course review and the owner's defense controls. Preserve selection by id and commands in progress, including when a refresh arrives in the other language. Public radar, trading partners and historical reports must not receive new data about the origin of a hull.
+
+## 14.65 — Notices kept by meaning
+
+A screen stores the key of a notice and its raw arguments, never the finished sentence. The sentence is built when it is rendered, from the session dictionary. A refusal keeps the received error and goes through `i18n/problems`. A new notice therefore needs a key in both dictionaries. `scenes/siteNotice.ts` is the first example.
