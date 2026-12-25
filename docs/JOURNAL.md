@@ -9909,3 +9909,9 @@ Points tranchés :
 - Intégration sur le dôme de la colonie (O1.72), livré entre-temps. Point tranché : le dôme est dessiné sur les deux champs au sol, et une coque posée garde ses distances avec lui comme avec un bâtiment. Le dessiner sans l’éviter est écarté, un vaisseau pouvait le traverser. Essai unitaire ajouté.
 - Après cette fusion : types sans erreur, essais du client et build réussis, `battlefields.spec.ts` 3 sur 3 et `settlement-dome.spec.ts` 3 sur 3, images du survol et de l’atterrissage regardées. Les parcours joués n’ont pas été rejoués avec le dôme.
 - COMBAT §§25 et 28 disaient encore que le débarquement contesté attendait une réponse. Il est accepté depuis le 25 décembre : textes corrigés.
+
+## 2026-12-26 — O6.65: the dashboard reads the register row by row
+
+**Observed.** On the real page, `refusal-language` and a file name stood as stopped missions, because every word between backticks named one. Three missions that had finished well stood in red.
+**Decision.** The folder of the « Script » column names the mission. The success written by `scripts/mission` makes it « Livré, à intégrer ». A mission started the former way has no such trace: its row is written by hand.
+**Checks.** 63 of 63 tests, then the real page on port 4180.

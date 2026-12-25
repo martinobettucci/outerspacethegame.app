@@ -1,5 +1,5 @@
-// @spec docs/BACKLOG.md#O6-56 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-60 | docs/BACKLOG.md#O6-61 | docs/BACKLOG.md#O6-62 | docs/DAT.md §14.87, §14.94
-// @verifies docs/BACKLOG.md#O6-56 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-60 | docs/BACKLOG.md#O6-61 | docs/BACKLOG.md#O6-62 | docs/DAT.md §14.87, §14.94
+// @spec docs/BACKLOG.md#O6-56 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-60 | docs/BACKLOG.md#O6-61 | docs/BACKLOG.md#O6-62 | docs/BACKLOG.md#O6-65 | docs/DAT.md §14.87, §14.94
+// @verifies docs/BACKLOG.md#O6-56 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-60 | docs/BACKLOG.md#O6-61 | docs/BACKLOG.md#O6-62 | docs/BACKLOG.md#O6-65 | docs/DAT.md §14.87, §14.94
 // Lancer : node --test tests/dashboard/test-dashboard.mjs
 import assert from 'node:assert/strict';
 import { execFile, spawn } from 'node:child_process';
@@ -71,6 +71,30 @@ test('une mission sans processus est livrée ou arrêtée, jamais en cours', () 
   assert.equal(by(jobs, 'un').state, 'arrete'); assert.equal(by(jobs, 'un').kind, 'workflow');
   assert.equal(by(jobs, 'trois').state, 'livre'); assert.equal(by(jobs, 'trois').model, 'sonnet');
   assert.equal(by(jobs, 'quatre').tool, 'opencode'); assert.equal(by(jobs, 'quatre').way, 'api');
+});
+
+test('une ligne « à lancer » ne montre rien, et un dossier de script ne nomme qu’une mission', () => {
+  const head = '# M\n| Run | Script | Missions et unités | État |\n|---|---|---|---|\n';
+  const lancer = '| à lancer | `.tmp/claude/oc-red-refusal-u/RESULT.md` | correction de l’essai `refusal-language` : lire le prix (`shared/src/pods.ts:104`) | à confier |';
+  assert.deepEqual([...readRegister(head + lancer + '\n').missions.keys()], []);
+  const own = '| `claude -p`, Opus | `.tmp/claude/alpha-u/MISSION.md` | `alpha` (O7.1 et `beta`), `gamma` (O7.2) | en cours |';
+  const { missions } = readRegister(head + own + '\n');
+  assert.deepEqual([...missions.keys()], ['alpha']);
+  assert.equal(missions.get('alpha').units, 'O7.1 et `beta`');
+  const sans = '| `wf_2` | lot | `un` (O1.1 `x`), voir (`bad.name`), `a.b`, `deux` | en cours |';
+  assert.deepEqual([...readRegister(head + sans + '\n').missions.values()].map((m) => [m.name, m.units]), [['un', 'O1.1 `x`'], ['deux', null]]);
+});
+
+test('une mission finie sans processus est livrée si elle a réussi, sinon arrêtée par sa cause', () => {
+  const done = (outcome) => ({ state: 'terminee', outcome, resumptions: 0 });
+  const jobs = merge({ runs: new Map([['un', done('réussie')], ['quatre', done('abandonnée')], ['trois', done('échec')]]) });
+  assert.deepEqual([by(jobs, 'un').state, by(jobs, 'un').cause], ['livre', null], 'registre en cours, issue réussie');
+  assert.deepEqual([by(jobs, 'quatre').state, by(jobs, 'quatre').cause], ['arrete', 'abandonnée']);
+  assert.deepEqual([by(jobs, 'trois').state, by(jobs, 'trois').cause], ['livre', null], 'le registre dit livré');
+  const limited = merge({ cause: () => 'Limite du forfait atteinte', runs: new Map([['quatre', done('abandonnée')]]) });
+  assert.deepEqual([by(limited, 'quatre').state, by(limited, 'quatre').cause], ['arrete', 'Limite du forfait atteinte']);
+  const live = merge({ live: [{ tool: 'opencode', name: 'quatre', model: 'gemini/gemini-3.5-flash-lite', started: 1 }], runs: new Map([['quatre', done('réussie')]]) });
+  assert.equal(by(live, 'quatre').state, 'cours', 'un processus vivant prime');
 });
 
 test('l’outil et le modèle viennent du lancement, pas du nom de la mission', () => {

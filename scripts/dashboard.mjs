@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// @spec docs/BACKLOG.md#O6-56 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-60 | docs/BACKLOG.md#O6-61 | docs/BACKLOG.md#O6-62 | docs/DAT.md §14.87, §14.94 | CLAUDE_PROJECT.md
+// @spec docs/BACKLOG.md#O6-56 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-60 | docs/BACKLOG.md#O6-61 | docs/BACKLOG.md#O6-62 | docs/BACKLOG.md#O6-65 | docs/DAT.md §14.87, §14.94 | CLAUDE_PROJECT.md
 // Tableau de bord des agents délégués. Lit seulement, n'agit sur aucune mission.
 // Usage : node scripts/dashboard.mjs [--ensure]
 //   --ensure : le démarre en arrière-plan s'il ne répond pas déjà, puis rend la main.
@@ -176,15 +176,28 @@ function subagents(root, home, now) {
 const cells = (line) => line.split('|').slice(1, -1).map((c) => c.trim());
 const tableOf = (part) => (part ?? '').split('\n').filter((l) => l.startsWith('|')).slice(2).map(cells);
 
+/** Missions nommées par une ligne du registre, avec leurs unités (DAT §14.87). */
+function namesOf(script, names) {
+  // Un nom entre accents graves et sa parenthèse ; une parenthèse seule ne nomme rien.
+  const tokens = [...names.matchAll(/`([^`]+)`(?:\s*\(([^)]*)\))?|\([^)]*\)/g)]
+    .filter(([, name]) => name).map(([, name, units]) => ({ name, units: units ?? null }));
+  const folder = /\.tmp\/claude\/([^/\s`]+)\//.exec(script)?.[1];
+  // Un dossier de script désigne la seule mission de la ligne.
+  if (folder) { const name = missionName(folder); return [[name, tokens.find((t) => t.name === name)?.units ?? null]]; }
+  return tokens.filter((t) => /^[A-Za-z0-9-]+$/.test(t.name)).map((t) => [t.name, t.units]);
+}
+
 /** Registre : missions du premier tableau, et issue de chaque ligne du Bilan. */
 export function readRegister(text) {
   const parts = text.split('\n## '), missions = new Map(), outcomes = {};
-  for (const [run = '', , names = '', state = ''] of tableOf(parts[0])) {
-    for (const [, name, units] of names.matchAll(/`([^`]+)`(?:\s*\(([^)]*)\))?/g)) {
+  for (const [run = '', script = '', names = '', state = ''] of tableOf(parts[0])) {
+    // Une ligne « à lancer » n’est pas encore un travail : elle ne montre rien.
+    if (run.toLowerCase() === 'à lancer') continue;
+    for (const [name, units] of namesOf(script, names)) {
       // La colonne « Run » seule : le chemin contient le nom de la mission, qui peut citer un outil.
       const hint = run.toLowerCase();
       missions.set(name, {
-        name, units: units ?? null, state: state.replaceAll('`', ''),
+        name, units, state: state.replaceAll('`', ''),
         tool: /opencode/.test(hint) ? 'opencode' : /codex/.test(hint) ? 'codex' : 'claude',
         kind: /\bwf_/.test(run) ? 'workflow' : 'commande',
         model: /\b(opus|sonnet|haiku|deepseek|qwen|gemini|astra)\b/.exec(hint)?.[1] ?? null,
@@ -228,11 +241,18 @@ export function mergeJobs({ live, agents, register, activity, cause = () => null
     }
     const job = jobs.get(name);
     job.resumptions = run.resumptions || 0;
-    if (!waiting || takesPlace(job)) continue;
+    if (takesPlace(job)) continue;
+    // Mission finie sans processus : livrée si elle a réussi, sinon arrêtée par son issue. Le registre « livré » prime.
+    if (run.state === 'terminee') {
+      if (!/^livré/i.test(job.note ?? '')) Object.assign(job, run.outcome === 'réussie' ? { state: 'livre' } : { state: 'arrete', endCause: run.outcome ?? null });
+      continue;
+    }
+    if (!waiting) continue;
     if (run.lost) Object.assign(job, { state: 'arrete', lost: true });
     else Object.assign(job, { state: 'attente', resumeAt: run.resumeAt, reason: run.reason });
   }
-  const why = (j) => (j.state !== 'arrete' ? null : j.lost ? 'Reprise abandonnée : le lancement a disparu' : cause(j.name));
+  // La limite lue au journal prime sur l'issue écrite dans mission.json.
+  const why = (j) => (j.state !== 'arrete' ? null : j.lost ? 'Reprise abandonnée : le lancement a disparu' : cause(j.name) ?? j.endCause ?? null);
   return [...jobs.values()].map((j) => ({ ...j, cause: why(j) })).sort((x, y) => x.name.localeCompare(y.name));
 }
 

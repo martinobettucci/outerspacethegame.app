@@ -20,7 +20,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
-| `claude -p`, Sonnet | `.tmp/claude/owner-rules-u/MISSION.md` | `owner-rules` (O2.42 ; O3.7 et O2.43 intégrées) | en cours, reprise 26/12 00:10 après la coupure par la limite de cinq heures, deux heures au plus |
+| `claude -p`, Sonnet | `.tmp/claude/owner-rules-u/MISSION.md` | `owner-rules` (O2.42 ; O3.7 et O2.43 intégrées) | livré 26/12 00:40, à intégrer par la session du jeu |
 | `claude -p`, Sonnet | `.tmp/claude/codex-chapters-u/MISSION.md` | `codex-chapters` (O1.53, chapitres découverte et gouvernance) | livré 26/12 00:29, à intégrer par la session du jeu |
 | `claude -p`, Opus | `.tmp/claude/crew-peoples-u/MISSION.md` | `crew-peoples` (O2.38) | livré 26/12 00:33, à intégrer par la session du jeu |
 | `claude -p`, Sonnet | `.tmp/claude/register-fixes-u/MISSION.md` | `register-fixes` (O1.73 et douze entrées du registre d’incohérences) | en cours, reprise 26/12 00:10 après la coupure par la limite de cinq heures, deux heures au plus |
@@ -30,7 +30,6 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `claude -p`, Opus | `.tmp/claude/interiors-u/MISSION.md` | `interiors` (O1.58 ; DAT §14.96 à l’intégration, son texte dit §14.94) | en cours, lancée 26/12 00:15 par la session du jeu, deux heures au plus |
 | `claude -p`, Opus | `.tmp/claude/bridge-windows-u/MISSION.md` | `bridge-windows` (O1.66, lots 1 à 4 du relais, puis 5 et suivants) | en cours, lancée 26/12 00:15 par la session du jeu, deux heures au plus |
 | `claude -p`, Sonnet | `.tmp/claude/star-thresholds-u/MISSION.md` | `star-thresholds` (O2.49 ; DAT §14.95, migration 118) | en cours, lancée 26/12 00:15 par la session du jeu, deux heures au plus |
-| `scripts/mission`, `claude -p`, Haiku | `.tmp/claude/register-reading-u/MISSION.md` | `register-reading` (O6.65, outillage, suivie par `dev-abstract-moth`) | en cours, lancée 26/12, vingt minutes au plus ; Haiku car DeepSeek est à sa limite et la place Gemini est au jeu |
 | `claude -p`, Opus | `.tmp/claude/specialities-u/MISSION.md` | `specialities` (O2.40 ; DAT §14.97, migration 119) | en cours, lancée 26/12 00:20 par la session du jeu, deux heures au plus |
 | `claude -p`, Sonnet | `.tmp/claude/red-specs-u/MISSION.md` | `red-specs` (sept fichiers d’essais rouges, preuves de O1.63) | en cours, lancée 26/12 00:20 par la session du jeu, deux heures au plus ; Sonnet car il faut rejouer les essais dans un navigateur, ce que le bac à sable d’OpenCode ne permet pas |
 
@@ -67,6 +66,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 26/12 | `auto-resume-exit` (O6.62) | Haiku | forfait | 3 min | forfait | acceptée |
 | 26/12 | `oc-free-limit` (O6.64) | Gemini 3.5 Flash Lite | OpenCode | 10 min | gratuit | refaite : un repli lançait l’agent sans confinement, essais rouges dans le bac à sable |
 | 26/12 | `free-limit` (O6.64) | Sonnet | forfait | 3 min | forfait | acceptée |
+| 26/12 | `register-reading` (O6.65) | Haiku | forfait | 4 min | forfait | acceptée |
 | 26/12 | `battlefields` (O4.22) | Opus | forfait | non relevée, une coupure de cinq heures | forfait | acceptée, fusionnée avec le dôme à l’intégration |
 
 ## Preuves du coordinateur
