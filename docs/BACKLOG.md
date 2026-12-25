@@ -333,6 +333,8 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O6-47"></a>
 - [x] O6.47 · One coherent design state. `docs/OWNER_DIRECTIVES.md` lists every request, rule and accepted proposal of the owner by date. `docs/DESIGN_STATE.md` gives, by subject, the decision in force, its date, its chapter and its state. When two entries disagree, the most recent one wins, and a recent agent entry that reverses an owner decision is listed for the owner. The decisions never put into the game became units here.
 
+<a id="O6-67"></a>
+- [~] O6.67 · Gemini 3.5 Flash Lite takes every task meant for Haiku. Owner request, 2026-12-26. DAT §14.75. Haiku stays only for a refusal of Gemini, its daily quota or a use closed to it (long document, confinement script). Left: `scripts/ventilation.mjs` still proposes Haiku first. Proof: `tests/ventilation/`.
 <a id="O6-66"></a>
 - [~] O6.66 · Free Nemotron models through OpenRouter in OpenCode. Owner request, 2026-12-26. DAT §14.74. OpenRouter has no 3.5 Ultra, and the free Nemotron 3 Ultra answers 404. Nemotron 3.5 Super VL is configured and works. The terms of the free model forbid production use and confidential content, so it never receives the project. The settings stay in OpenCode, for other uses of the owner, and the launcher of this project refuses the model. Left: the list of other free services whose terms allow this project, then the choice of the owner. Proof: JOURNAL O6.66.
 <a id="O6-65"></a>
