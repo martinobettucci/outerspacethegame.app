@@ -89,6 +89,16 @@ S'applique à l'agent principal, que ce soit Claude Code ou Codex.
   - Claude : `claude -p "/usage" < /dev/null`.
   - Codex : dernier `rate_limits` des journaux `~/.codex/sessions/`,
     `primary.used_percent`, fenêtre de 10 080 minutes.
+- **Réserve de fin de forfait.** Une tâche ne doit jamais rester tronquée faute
+  de crédits. Les seuils portent sur la part hebdomadaire restante.
+  - Moins de 8 % sur un forfait, y compris celui du coordinateur : ne plus rien
+    lancer ni relancer dessus et laisser finir les missions en cours. Si c'est
+    le forfait du coordinateur, il arrête aussi l'objectif en cours (`/goal`),
+    consigne la suite dans `docs/BACKLOG.md` et l'état de reprise dans
+    `docs/JOURNAL.md`, committe, pousse, puis attend le rechargement.
+  - Moins de 5 % sur le forfait de l'autre agent : le coordinateur cesse de
+    l'utiliser, pour le garder disponible en cas d'urgence. Claude coordinateur
+    n'utilise plus Codex ; Codex coordinateur n'utilise plus Claude.
 - **Cadence Claude, décision du 24 décembre 2026.** Cette règle remplace le
   minimum de vingt demandé auparavant. Viser en continu cinq à dix missions
   indépendantes en parallèle, au plus douze en comptant les travaux déjà
