@@ -261,5 +261,5 @@ with the owner.
 
 ## 2026-12-26
 
-- **Dashboard: wrong tool, silent missions.** At 00:03 a finished Sonnet mission stood under Codex and several missions stood without activity. Each mission must stand under the tool that runs it, a stopped mission must say why, and work must resume when the plan reopens. Specified: DAT §14.87, BACKLOG O6.61. In progress.
+- **Dashboard: wrong tool, silent missions.** At 00:03 a finished Sonnet mission stood under Codex and several missions stood without activity. Each mission must stand under the tool that runs it, a stopped mission must say why, and work must resume when the plan reopens. Specified: DAT §14.87, BACKLOG O6.61. In force.
 - **Who does what.** The other session (`dev-frolicking-meerkat`) moves the game forward. This one (`dev-abstract-moth`) takes care of the tooling. A coordinator never develops anything: it delegates, follows and integrates. This replaces the hand-over of the dashboard to the other session on 2026-12-25. Specified: CLAUDE_PROJECT.md « Rôles », MISSIONS. In force.
