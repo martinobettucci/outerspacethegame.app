@@ -9703,6 +9703,23 @@ n'atteint.
 
 **À l’intégration.** Les rapports de combat avaient reçu entre-temps une lecture française faite par le serveur (O4.20). Elle est gardée, la seconde table du client est retirée. La Constellation technologique garde les phrases françaises d’O1.60 et O1.61. Les refus anglais citent maintenant les noms du catalogue, ce qui ferme la moitié de l’entrée du registre sur les identifiants bruts.
 
+## 2026-12-25 · O1.72 · Le dôme de la colonie, réalisation
+
+**Problème.** Seul le propriétaire d’un monde en voit la surface, et un monde qui perd ses habitants perd son propriétaire. Un dôme en ruine n’aurait donc jamais été vu.
+
+**Décisions.**
+- La carte ouvre une vue de surface en lecture seule, « Voir les ruines », sur un monde libre dont le relevé de niveau 3 montre des bâtiments, des décès ou des départs. C’est la règle qui donne déjà ces informations : aucun champ serveur ni migration. Écartés : un champ « ruine » dès le niveau 1, qui révélerait davantage, et une ruine visible seulement dans les tests.
+- Des habitants : dôme vivant. Aucun habitant et une trace de colonie (date de fondation, bâtiment abandonné ou relevé de ruines) : dôme en ruine. Ni l’un ni l’autre, ou monde anéanti : aucun dôme.
+- Sa place est fixe : au coin le plus proche de la caméra, sur une avancée réelle du terrain. Rien ne le cache et aucun quai n’y arrive. Les canons et les aires de pose l’évitent. Sur un monde artificiel, il est au milieu du plus large bord libre, car les coins portent les cabestans.
+- Dans la vue des ruines, la place des bâtiments est estimée, car le relevé ne la donne pas. L’écran le dit. Leurs fenêtres sont éteintes.
+- Un monde scellé garde son dôme éclairé. Sa fiche dit que les habitants dorment et ne propose rien.
+- La vue du combat au sol montre le même dôme au même endroit. Un Crusader n’a pas d’écran de surface aujourd’hui, donc pas de dôme.
+- La carrière d’évacuation accepte `watch` : une sonde sur place, un colonisateur et un équipage complet. Une seule partie montre ainsi le départ, les ruines et le retour.
+
+**Mesure.** Colonie de 20 parcelles, 20 bâtiments et 20 canons : 408 puis 432 appels de dessin, 972 224 puis 977 388 triangles. Monde sans bâtiment : 37 puis 61 appels, 297 620 puis 305 824 triangles.
+
+**Corrigé en regardant les captures.** Le repère était plus haut que ceux des vaisseaux. Le conseil des premiers pas couvrait le dôme en 1152 × 720. Sur téléphone, la vue de départ coupait sa base.
+
 ### 2026-12-25 · O6.58 · Gemini dans OpenCode
 
 - La clé du responsable est au niveau gratuit. Fermés à ce niveau : Gemini 4 Carbon et Neon (payants), Argon (fermé aux nouveaux comptes).

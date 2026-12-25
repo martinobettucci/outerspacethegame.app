@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-72 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM.md §§7, 9 | docs/DESIGN_SYSTEM_APP.md §14.99 | docs/MANUAL_PLAN.md §10.81 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-60 | docs/GAME_BOOK.md §18 | docs/DESIGN_SYSTEM_APP.md §14.94 | docs/DAT.md §14.79 | docs/MANUAL_PLAN.md §10.76 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
@@ -57,6 +58,7 @@ import {usePendingOrder,useRecord} from '../school/schoolBridge.tsx';
 import { lazy,Suspense,useCallback, useEffect, useMemo, useRef, useState } from 'react';
 const SpaceportPress=lazy(()=>import('../plans/SpaceportPress'))
 import { ColonyBoard } from './ColonyBoard';
+import type { Desk } from '../components/SettlementCard';
 import { colonyCraft, type ColonyCraft } from './colonyCraft';
 import { localFleet } from '../i18n/issuedNames';
 import { ColonyTreaties } from '../diplomacy/EntryPoints';
@@ -467,6 +469,20 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
   }
 
   if(held)return <WinterSurface world={planet} lang={lang} craft={craft}/>;
+  /** The settlement dome leads to the windows that already serve its people. */
+  const openAffairs = (desk: Desk) => {
+    if (desk === 'statistics') {
+      setStatsOpen(true);
+      return;
+    }
+    setSelectedCard(null);
+    setSelectedBuildingId(null);
+    requestAnimationFrame(() => {
+      const place = document.querySelector<HTMLElement>(`.planet-inspector [data-desk=${desk}]`);
+      place?.focus({ preventScroll: true });
+      place?.scrollIntoView({ block: 'start', behavior: 'instant' });
+    });
+  };
   const usedTiles = planet.buildings.filter((b) => b.tileIndex !== null).length;
   const sites=siteCodes(planet.buildings);
   const activeBuildingWorks = planet.buildings.filter((building) => building.completesAt !== null);
@@ -493,6 +509,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
         <ColonyBoard
           defend={unitId=>setView({kind:"combat",tab:"garrison",bodyId:planet.id,unitId})}
           craft={craft}
+          affairs={openAffairs}
           command={(ship) => setView({ kind: 'galaxy', shipId: ship.id })}
           closeUp={closeUp}
           scale={me?.timeScale ?? 1}
@@ -903,7 +920,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
           className="planet-inspector"
           hidden={planet.buildings.some((b) => b.id === selectedBuildingId)}
         >
-          <div style={{ display: 'grid', gap: 6 }}>
+          <div data-desk="population" tabIndex={-1} role="group" aria-label={t.planet.population} style={{ display: 'grid', gap: 6 }}>
             <span style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 13 }}>
               <Users size={14} color="var(--primary-300)" aria-hidden />
               {t.planet.population} :{' '}
@@ -915,7 +932,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
             <EfficiencyCurve record={planet} label={t.planet.efficiency} />
           </div>
 
-          <div style={{ display: 'grid', gap: 6 }}>
+          <div data-desk="supplies" tabIndex={-1} role="group" aria-label={t.planet.stock} style={{ display: 'grid', gap: 6 }}>
             <StorageCurve storage={planet} lang={lang} />
             <span className="ls-panel-kicker">{t.planet.stock} {legends.completeCatalogue}</span>
             <ResourceStockDeck stock={planet.stock} />
@@ -1089,7 +1106,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
 
           {/* Gouvernance (GB §11) : exigence par taille, G, installation
               PERMANENTE avec préview canon-obligatoire + confirmation typée. */}
-          <section aria-label={t.planet.governanceTitle} style={{ display: 'grid', gap: 6, fontSize: 12 }}>
+          <section data-desk="government" tabIndex={-1} aria-label={t.planet.governanceTitle} style={{ display: 'grid', gap: 6, fontSize: 12 }}>
             <span style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 13 }}>
               <Landmark size={14} color="var(--accent-400)" aria-hidden />
               {t.planet.governanceTitle}

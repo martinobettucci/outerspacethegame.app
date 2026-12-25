@@ -1772,3 +1772,11 @@ The list of tabs has one source: the mounted families. A `MutationObserver` read
 - Refusals (`shared/src/refusals/`) and server sentences (`server/src/messages/`) carry both languages and take their nouns from the same tables. Stored records keep keys, never names; combat reports get their French reading from the server when they are read (`server/src/messages/combatMail.ts`).
 - `ships.name` keeps the issued English name. The readings of the owner carry `issuedName: 'hauler' | 'anchor'` in the fleet, trade port, Exchange and custody. No other captain receives it (§14.64). `issuedNames.test.ts` (integration) checks both.
 - No migration, no new variable.
+
+## 14.82 — Settlement dome and ruins
+
+The dome adds no field, table or request. `scenes/settlement.ts` derives the look from the `PlanetDetail` of the owner, or from the `PlanetIntel` of `GET /bodies/:id/intel` for a free world. `hasRuins` needs `buildings` or `demographicHistory`, which `bodyIntel` sends from tier 3 only. Passengers of a last departure count as exodus, so a world left in peace also shows ruins. `GET /planets/:id` still answers 403 to anyone but the owner. `settlementRuins.test.ts` checks both by direct request.
+
+`settlementPlot` gives the place from the shape of the board alone. `reliefField` and `coastline` raise the ground there, and `perimeterWatch`, `groundCraft` and `portResponse` keep away from it. Pass the plot to any new object placed beside the parcels. The runtime reports the dome under the index `DOME` (-2), which is neither a plot nor a pier.
+
+`settlementDome` builds two levels of detail and switches when the dome is about 104 px wide. Materials are shared between both levels, and `dispose` releases geometry, materials and derived textures with the scene.

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-72 | docs/GAME_BOOK.md §10 | docs/MANUAL_PLAN.md §10.81 */
 /** @spec docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §19 | docs/DAT.md §14.88 */
 /** @spec docs/BACKLOG.md#O4-20 | docs/COMBAT.md §5 | docs/DESIGN_GUIDE.md §12 | docs/OVERHAUL.md §O6.1 */
 /** @spec docs/BACKLOG.md#O6-42 | docs/OVERHAUL.md §O6.42 | docs/DESIGN_SYSTEM_APP.md §14.84 | docs/MANUAL_PLAN.md §10.65 */
@@ -16,8 +17,9 @@ import {
 import { config } from '../config.js';
 import { gameDaysToRealMs } from '../sim/lazy.js';
 import { beginLocalCareer, Settlement, gatePlayer, type IndustryHost } from './proofIndustry.js';
-import { unlockNode, planetDetail, deliverResearch, retoolBuilding } from '../services/planets.js';
+import { placeBuilding, unlockNode, planetDetail, deliverResearch, retoolBuilding } from '../services/planets.js';
 import {
+  buildProbe,
   buildShip,
   fleet,
   refuelShip,
@@ -70,11 +72,49 @@ async function buildArk(parent: Settlement) {
   await parent.settleLine();
 }
 
-export async function seedEvacuation(pool: pg.Pool) {
+/** Hire at the pods until the ark has its complement, then sign it on. */
+async function crewArk(parent: Settlement, arkId: string) {
+  const { pool, host } = parent;
+  const { playerId, bodyId } = host;
+  for (let i = 0; i < 8; i++) {
+    const fee = (await podPricing(pool)).prices.ore;
+    if (!Number.isFinite(fee)) throw Error('No price');
+    await parent.produce({ ore: Math.ceil(fee) + 55 });
+    const hired = await openPod(
+      pool,
+      playerId,
+      { planetId: bodyId, resource: 'ore' },
+      { universeSeed: config.UNIVERSE_SEED, nowMs: host.nowMs },
+    );
+    console.log(JSON.stringify({ role: hired.npc.role, rarity: hired.npc.rarity, expense: hired.paid }));
+    const roster = (await listNpcs(pool, playerId)).filter(
+      (n) => !n.boundHostId && (['common', 'uncommon'].includes(n.rarity) || n.role === 'engineer'),
+    );
+    if (roster.length >= MIN_CREW.m) {
+      for (const n of roster.slice(0, MIN_CREW.m))
+        await assignCrew(pool, playerId, arkId, n.id, parent.opts);
+      break;
+    }
+  }
+}
+
+/** `watch` leaves a probe on station and a colonizer aboard: the captain can
+ * still read Draxath after the last departure, then settle it again. */
+export async function seedEvacuation(pool: pg.Pool, watch = false) {
   const end = Date.now();
-  const host = await beginLocalCareer(pool, pilot, end, 243);
+  const host = await beginLocalCareer(pool, pilot, end, watch ? 256 : 243, watch ? 'returning-local' : 'fresh');
   const parent = new Settlement(pool, host, 'gate', end, 'Draxath');
   await buildArk(parent);
+  if (watch) {
+    await placeBuilding(pool, host.playerId, host.bodyId, 'probe_pad', null, parent.opts);
+    await parent.settleLine();
+    await buildProbe(pool, host.playerId, host.bodyId, { ...parent.opts, level: 1 });
+    const ark = (await fleet(pool, host.playerId, host.nowMs)).find((v) => v.name === 'Steel Dawn')!;
+    await loadItemCargo(pool, host.playerId, ark.id, COLONIZER_ITEM_KEY);
+    await crewArk(parent, ark.id);
+    await provisionShip(pool, host.playerId, ark.id, parent.opts);
+    await parent.mark('probe on station');
+  }
   // This late census may allow the last sailing or protect a residual resident.
   // Never change a cohort to force one outcome.
   await host.tick(end);
@@ -111,26 +151,7 @@ export async function settleRysh(parent: Settlement, beforeLaunch?: (truckId: st
   await refuelShip(pool, playerId, ark.id, parent.opts);
   await loadItemCargo(pool, playerId, ark.id, COLONIZER_ITEM_KEY);
   await parent.mark('ark equipped');
-  for (let i = 0; i < 8; i++) {
-    const fee = (await podPricing(pool)).prices.ore;
-    if (!Number.isFinite(fee)) throw Error('No price');
-    await parent.produce({ ore: Math.ceil(fee) + 55 });
-    const hired = await openPod(
-      pool,
-      playerId,
-      { planetId: bodyId, resource: 'ore' },
-      { universeSeed: config.UNIVERSE_SEED, nowMs: host.nowMs },
-    );
-    console.log(JSON.stringify({ role: hired.npc.role, rarity: hired.npc.rarity, expense: hired.paid }));
-    const roster = (await listNpcs(pool, playerId)).filter(
-      (n) => !n.boundHostId && (['common', 'uncommon'].includes(n.rarity) || n.role === 'engineer'),
-    );
-    if (roster.length >= MIN_CREW.m) {
-      for (const n of roster.slice(0, MIN_CREW.m))
-        await assignCrew(pool, playerId, ark.id, n.id, parent.opts);
-      break;
-    }
-  }
+  await crewArk(parent, ark.id);
   const launch = await parent.world;
   const pop = apportionResidents(
     launch.pyramid,

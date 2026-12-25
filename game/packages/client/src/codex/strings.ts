@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-72 | docs/GAME_BOOK.md §10 | docs/MANUAL_PLAN.md §10.81 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O1-63 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/DESIGN_SYSTEM.md §7 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
@@ -132,6 +133,10 @@ export const codexEn = {
 
   population: {
     title: 'Population',
+    dome:
+      'Every inhabited world shows a glass dome beside its plots, even before the first building. Your people live there. It takes no plot, costs nothing and asks for no order. Select the dome or its marker with the mouse, a finger or the Tab key. Its card opens Population, Supplies, Government and Statistics. Escape closes it. While the picture is down, the dome stands at the head of the parcels.',
+    ruins: (level: number) =>
+      `A dark dome with broken panes marks a free world whose people left or died. With a Level ${level} survey of such a world, Look at the ruins appears under its report on the chart and shows the surface. The places of the buildings are estimated, and you can give no order there. When people live there again, the dome is clean and lit.`,
     lead: `Your people live in three ages — children, actives and seniors — and only actives work. Everyone ages on a fixed schedule: children grow into workers, workers become seniors, seniors eventually die of old age. The pyramid is always visible on the planet stats page. Population is counted in thousands: ${people(1, 'en')} stands for one thousand inhabitants.`,
     consumers:
       'Children and seniors produce nothing but still consume. Their food, water and hostile-climate oxygen ration is smaller than an active’s, but their medicine burden is higher. Plan every supply family around the whole pyramid, not just the workforce.',

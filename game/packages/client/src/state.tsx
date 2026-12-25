@@ -39,7 +39,9 @@ export type View =
   | { kind: 'comms'; tab?: 'signals' | 'tables' | 'charters' | 'charts' | 'access'; bodyId?: string }
   | { kind: 'combat'; unitId?:string; shipId?: string; bodyId?: string; tab?: 'contacts' | 'garrison' | 'reports' | 'battles'; battleId?:string }
   | { kind: 'market'; tab?: 'recruit'; returnShipId?: string }
-  | { kind: 'bourse' };
+  | { kind: 'bourse' }
+  /** @spec docs/BACKLOG.md#O1-72 | docs/DESIGN_SYSTEM_APP.md §14.99 — a free world and its ruins, read only. */
+  | { kind: 'ruins'; bodyId: string };
 
 interface AppState {
   me: Me | null;

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-72 | docs/DESIGN_SYSTEM_APP.md §14.99 | docs/DAT.md §14.82 */
 /** @spec docs/BACKLOG.md#O1-57 | docs/GAME_BOOK.md §§14, 17 | docs/DAT.md §14.77 | docs/DESIGN_SYSTEM_APP.md §14.92 | docs/MANUAL_PLAN.md §10.74 */
 import * as T from 'three';
 import type { HullSize } from '@atg/shared';
@@ -6,6 +7,7 @@ import type { ColonyCraft } from '../colonyCraft';
 import { Atelier, disposeTree, paint as p } from './atelier';
 import { BERTH_DECK, berthSpots } from './berths';
 import type { Field } from './planetRelief';
+import type { Standing } from './settlementPlot';
 import { buildVessel, hullSignature } from './vessels';
 
 type Point = { x: number; z: number };
@@ -28,6 +30,7 @@ export function groundAprons(
   ships: readonly Pick<ShipView, 'id' | 'hullSize' | 'hullCategory'>[],
   guards: readonly Point[] = [],
   piers: readonly Point[] = [],
+  dome?: Standing,
 ): Apron[] {
   const w = grid.cols / 2,
     d = grid.rows / 2;
@@ -43,6 +46,7 @@ export function groundAprons(
     const free = (x: number, z: number) =>
       guards.every((g) => Math.hypot(g.x - x, g.z - z) > radius + 0.22) &&
       piers.every((q) => Math.hypot(q.x - x, q.z - z) > radius + 0.6) &&
+      (!dome || Math.hypot(dome.x - x, dome.z - z) > radius + dome.reach + 0.05) &&
       placed.every((q) => Math.hypot(q.x - x, q.z - z) > radius + q.radius + 0.14);
     let spot = undefined as Apron | undefined;
     for (let ring = 0; !spot; ring++) {
@@ -85,7 +89,12 @@ export interface PortPlot extends Point {
   id: string;
   level: number;
 }
-export function groundCraft(scene: T.Object3D, grid: Field, finish: (root: T.Group) => void) {
+export function groundCraft(
+  scene: T.Object3D,
+  grid: Field,
+  finish: (root: T.Group) => void,
+  dome?: Standing,
+) {
   let root: T.Group | undefined,
     signature = '',
     aprons: Apron[] = [];
@@ -103,7 +112,7 @@ export function groundCraft(scene: T.Object3D, grid: Field, finish: (root: T.Gro
       piers: readonly Point[],
     ) {
       const ground = craft?.ground ?? [];
-      const next = groundAprons(grid, ground, guards, piers);
+      const next = groundAprons(grid, ground, guards, piers, dome);
       const hulls = new Map([...ground, ...(craft?.docked ?? [])].map((s) => [s.id, s]));
       const berthed = (craft?.plan.berths ?? []).flatMap((berth) => {
         const plot = plots.find((q) => q.id === berth.portId);

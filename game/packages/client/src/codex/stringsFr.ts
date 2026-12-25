@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-72 | docs/GAME_BOOK.md §10 | docs/MANUAL_PLAN.md §10.81 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O1-63 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/DESIGN_SYSTEM.md §7 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
@@ -78,6 +79,10 @@ export const codexFr = {
 
   population: {
     title: 'Population',
+    dome:
+      'Chaque monde habité montre un dôme de verre à côté de ses parcelles, avant même le premier bâtiment. Vos habitants y vivent. Il ne prend aucune parcelle, ne coûte rien et ne demande aucun ordre. Sélectionnez le dôme ou son repère à la souris, au doigt ou avec la touche Tab. Sa fiche ouvre Population, Réserves, Gouvernement et Statistiques. Échap la ferme. Quand l’image est coupée, le dôme figure en tête des parcelles.',
+    ruins: (level: number) =>
+      `Un dôme sombre aux vitres brisées marque un monde libre dont les habitants sont partis ou morts. Avec un relevé de niveau ${level} d’un tel monde, Voir les ruines apparaît sous son rapport sur la carte et montre sa surface. La place des bâtiments est estimée et vous ne pouvez y donner aucun ordre. Quand des gens y vivent de nouveau, le dôme est propre et éclairé.`,
     lead: `La population se répartit en trois âges. Les enfants deviennent actifs, les actifs deviennent seniors et les seniors finissent par mourir de vieillesse. Seuls les actifs travaillent. Chaque transition suit un calendrier fixe. Consultez la pyramide des âges dans Bilan planétaire. La population se compte en milliers\u00a0: ${people(1, 'fr')} représente mille habitants.`,
     consumers:
       'Les enfants et les seniors consomment sans produire. Ils ont besoin de moins d’eau, de vivres et, en climat hostile, d’oxygène que les actifs. En revanche, ils utilisent davantage de médicaments. Prévoyez le ravitaillement de toute la population.',

@@ -239,6 +239,8 @@ separate output directory. Both visits begin at the login screen and
 operate the rendered game using the keyboard and mouse. The historical
 preparation is separate from the input-only playthrough.
 
+To leave Draxath, look at its ruins and settle it again, use `evacuation watch` with `TIME_SCALE=1440` on a new database whose name starts with `atg_dev_proof_orbital_`. Run `proof/settlementDome.play.ts` right after the preparation, with `ATG_DESERTED=1`. The last departure waits for a census without a partial resident, which comes every few minutes at this speed. Without `ATG_DESERTED`, the same file plays the journeys on a world without buildings, on any migrated proof database.
+
 Trade and diplomacy have four journeys. Use one fresh database per career.
 
 | Preparation | Speed | Journeys |

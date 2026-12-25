@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-72 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM.md §§7, 9 | docs/DESIGN_SYSTEM_APP.md §14.99 | docs/MANUAL_PLAN.md §10.81 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-63 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/DESIGN_SYSTEM.md §7 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
@@ -156,7 +157,9 @@ import { createChart, type ChartActions } from './three/orrery';
 import { type ChartLabel, chartZoom } from './three/chartLayout';
 import type { PlanView } from './three/orbit';
 import { BearingControls } from '../components/BearingControls';
-import { X, Crosshair, Scan } from 'lucide-react';
+import { X, Crosshair, Home, Scan } from 'lucide-react';
+import { hasRuins } from './settlement';
+import { settlementLabels } from '../i18n/settlementLabels';
 import '../styles/scenes.css';
 
 const FlightDesk=lazyPanel(()=>import('../programmes/FlightDesk').then(m=>({default:m.FlightDesk})));
@@ -3083,6 +3086,11 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                 </span>
               )}
             </section>
+          )}
+          {intel?.kind === 'ready' && intel.data.id === selected.id && hasRuins(intel.data) && (
+            <button type="button" className="chart-key ruin-key" onClick={() => setView({ kind: 'ruins', bodyId: selected.id })}>
+              <Home size={14} aria-hidden /> {settlementLabels[lang].look}
+            </button>
           )}
           {selected.owned&&!selected.awaitingFounders&&<ProbeRack key={selected.id} bodyId={selected.id} ships={ships}
             refresh={refreshShips} feedback={setNotice} send={shipId=>{

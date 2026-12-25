@@ -770,3 +770,7 @@ In the flight chapter, after the reading of the helm, explain in both languages 
 ## 10.93 — Language of the bridge
 
 "Bridge settings" (EN and FR) says what follows the chosen language: goods, equipment, buildings, hulls, technologies, engraved words, combat reports and the two ships of the start. It says what keeps its name: captains, worlds and ships named by their captain. It explains the level mark, L in English and N in French. No item is listed, so nothing undiscovered is revealed.
+
+## 10.81 — The settlement dome (O1.72)
+
+The population chapter says, in both languages, that the people of an inhabited world live under a glass dome, that it costs nothing and asks for no order, how to select it and what its card opens. A second paragraph explains the dark dome of a free world and the survey level that opens Look at the ruins. The level is read from the shared rules. No world, resource or faction is named.

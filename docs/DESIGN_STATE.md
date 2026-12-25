@@ -49,7 +49,7 @@ Established on 2026-12-25 by reading the documents, the journal and the code
 | Needs of a person | The same aboard as on a world, according to the people | 2026-12-25 | [DESIGN_GUIDE §4.2](DESIGN_GUIDE.md#42-npc-roles) | specified, one human ration served | O2.38 |
 | Mixed populations | The population of a world is a mix of the three peoples | 2026-12-25 | [GAME_BOOK §10](GAME_BOOK.md#10-efficiency-population--employment) | studied only | O2.39 |
 | Population display | One person of the simulation reads as one thousand (178k of 12300k). Display only | 2026-12-25 | [GAME_BOOK §10](GAME_BOOK.md#10-efficiency-population--employment) | served, campaign open | O1.71 |
-| Settlement dome | Every inhabited world shows a dome, derelict once abandoned, as new when resettled. No effect on the rules | 2026-12-25 | [GAME_BOOK §10](GAME_BOOK.md#10-efficiency-population--employment) | specified | O1.72 |
+| Settlement dome | Every inhabited world shows a dome, derelict once abandoned, as new when resettled. No effect on the rules | 2026-12-25 | [GAME_BOOK §10](GAME_BOOK.md#10-efficiency-population--employment) | implemented | O1.72 |
 | Three ages | Children, adults and seniors. Only adults work | 2026-07-19 | [DESIGN_GUIDE §3.2-v2](DESIGN_GUIDE.md#32-v2-population-demographics--employment-v2--the-central-mechanic) | served | – |
 | Births | Housing allows them. Growth follows efficiency and local supplies | 2026-07-19 | [DESIGN_GUIDE §3.2-v2](DESIGN_GUIDE.md#32-v2-population-demographics--employment-v2--the-central-mechanic) | served | – |
 | Employment | Every building employs, its optimum grows with the population | 2026-07-19 | [DESIGN_GUIDE §3.2-v2](DESIGN_GUIDE.md#32-v2-population-demographics--employment-v2--the-central-mechanic) | served | – |

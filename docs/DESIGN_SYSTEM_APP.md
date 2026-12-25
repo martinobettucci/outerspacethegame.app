@@ -1900,3 +1900,15 @@ Reference captures: `berths-supplies.spec.ts`, `voyage.play.ts` and `alliedVault
 - A level reads L1 in English and N1 in French. The enhanced version of a fitting reads "enhanced" in English and "+" in French, bound to the last word.
 - A sentence that names a control uses the words written on that control in the same language.
 - Checked at 1440 × 900, 1152 × 720 and Pixel 7 landscape.
+
+## 14.99 — The settlement dome (O1.72)
+
+Every inhabited world shows a small dome where its people live (GAME_BOOK §10). It is scenery with a door: no plot, cost, level, job or damage, and it appears in no list, count or rule.
+
+- **Look.** `settlementLook` decides it. Living: clear panes, lit windows, a turning radar, a lift and a beacon. Derelict: no light, broken panes, a sagging frame, stains and dust. A world nobody ever settled shows none.
+- **Place.** The foreground corner of the board, on its own headland, outside every plot, gun pad, apron and pier. On an artificial world, the middle of its widest free bank.
+- **Framing.** The resting view shows the whole dome. A shallow window raises it by up to 48 px (`domeLift`). The first-steps note is at most 330 px wide and stays beside it.
+- **Marker.** `.settlement-mark` is a 28 × 20 px plate with the Lucide `Home` icon, in the colours of the garrison plates and sand on a ruin. Its touch area adds 9 px above and below. The dome itself also takes the pointer. Keyboard focus aims the camera at it, like the other markers.
+- **Card.** `SettlementCard` uses the station card. It shows the residents and four keys, Population, Supplies, Government and Statistics, which open the existing windows. Escape closes it and returns the focus to the marker. A derelict dome shows one sentence and no order.
+- **Ruins.** `RuinSurface` is read only. It opens from `.ruin-key` on the chart panel and says that the layout is estimated.
+- **Without the picture.** `.surface-settlement` heads the parcels and opens the same card.

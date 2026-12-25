@@ -1,8 +1,9 @@
+/** @spec docs/BACKLOG.md#O1-72 | docs/DAT.md §14.82 */
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O4 | docs/ANIMATION.md §1–§4 | docs/ASSET_PIPELINE.md §10.6 | docs/DESIGN_SYSTEM_APP.md §14.14 | docs/OVERHAUL.md §O6.9 | docs/MANUAL_PLAN.md §10 */
 import { portService } from './workingPorts';
 /** @spec docs/BACKLOG.md#O1 | docs/OVERHAUL.md §O1.1–O1.2/§O6.9 | docs/ASSET_PIPELINE.md §10.6 | docs/DESIGN_SYSTEM_APP.md §14.14 | docs/GAME_BOOK.md §17/26 | docs/MANUAL_PLAN.md §10 */
 import * as T from 'three';
-import type { PlanetDetail } from '../../api';
+import type { SurfaceWorld } from '../settlement';
 import { disposeTree } from './atelier';
 import { boulevards } from './boulevards';
 import { microFleet } from './microFleet';
@@ -37,7 +38,7 @@ export function streetLife(
     previous: number | undefined,
     wasStill = false;
 
-  function reconcile(planet: PlanetDetail) {
+  function reconcile(planet: SurfaceWorld) {
     const sites: Site[] = inhabitedLots(planet, plots);
     ports.update(sites, planet.buildings);
     const shape = sites.map((s) => s.id).join('-');

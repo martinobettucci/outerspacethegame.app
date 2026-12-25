@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-72 | docs/DESIGN_SYSTEM_APP.md §14.99 | docs/DAT.md §14.82 */
 /** @spec docs/BACKLOG.md#O4-19 | docs/COMBAT.md §§4, 26 | docs/DESIGN_GUIDE.md §10.1 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 */
 /** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
 /** @spec docs/BACKLOG.md#O4-14 | docs/COMBAT.md §25 | docs/ANIMATION.md §12 | docs/DESIGN_SYSTEM_APP.md §14.74 | docs/MANUAL_PLAN.md §10.53 | docs/DAT.md §14.54 */
@@ -6,6 +7,7 @@ import type { PlanetDetail } from '../../api';
 import { Atelier, disposeTree, paint as alloy, seedOf } from './atelier';
 import { buildUnit } from './colonyModels';
 import type { Field } from './planetRelief';
+import type { Standing } from './settlementPlot';
 
 type Unit = NonNullable<PlanetDetail['groundUnits']>[number];
 type Point = { x: number; z: number };
@@ -25,6 +27,7 @@ export function perimeterPosts(
   grid: Pick<Field, 'cols' | 'rows'>,
   units: readonly Unit[],
   piers: readonly Point[] = [],
+  dome?: Standing,
 ): Emplacement[] {
   const pending = [...new Set(units.map((u) => u.id))].sort();
   const posts: Emplacement[] = [];
@@ -37,6 +40,7 @@ export function perimeterPosts(
     function post(x: number, z: number, yaw: number) {
       if (posts.length === pending.length || piers.some((p) => Math.hypot(p.x - x, p.z - z) < 0.79))
         return;
+      if (dome && Math.hypot(dome.x - x, dome.z - z) < dome.reach + 0.21) return;
       posts.push({ x, z, y: 0.134, id: pending[posts.length]!, yaw });
     }
     for (const side of [1, -1]) {
@@ -52,7 +56,12 @@ export function perimeterPosts(
 
 /** One draw per model component and variant even for a dense garrison.
  * The firing assembly rotates while the tracks, pad and base stay fixed. */
-export function perimeterWatch(scene: T.Scene | T.Group, grid: Field, finish: (root: T.Group) => void) {
+export function perimeterWatch(
+  scene: T.Scene | T.Group,
+  grid: Field,
+  finish: (root: T.Group) => void,
+  dome?: Standing,
+) {
   let signature = '',
     root: T.Group | undefined;
   let posts: Emplacement[] = [];
@@ -69,7 +78,7 @@ export function perimeterWatch(scene: T.Scene | T.Group, grid: Field, finish: (r
     animations.length = 0;
     if (root) disposeTree(root);
     root = undefined;
-    posts = perimeterPosts(grid, units, piers);
+    posts = perimeterPosts(grid, units, piers, dome);
     if (!posts.length) return true;
     root = new T.Group();
     root.name = 'Perimeter watch';

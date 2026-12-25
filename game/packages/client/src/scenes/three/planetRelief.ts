@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-72 | docs/DESIGN_SYSTEM_APP.md §14.99 | docs/DAT.md §14.82 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 import * as T from 'three';
 import type { PlanetDetail } from '../../api';
@@ -243,7 +244,14 @@ export function ridge(x: number, z: number) {
     ((1 - s) * grit(a, b + 1) + s * grit(a + 1, b + 1)) * t
   );
 }
-export function reliefField(grid: Field, seed: number, sample?: (x: number, z: number) => number) {
+/** `settlement` raises a headland under the dome: the same level ground as the
+ * parcels, with its own shore. */
+export function reliefField(
+  grid: Field,
+  seed: number,
+  sample?: (x: number, z: number) => number,
+  settlement?: { x: number; z: number; reach: number },
+) {
   const w = grid.cols / 2,
     d = grid.rows / 2;
   const bias = seed % 8192;
@@ -252,7 +260,9 @@ export function reliefField(grid: Field, seed: number, sample?: (x: number, z: n
   function margin(x: number, z: number) {
     const a = Math.abs(x) - w + 0.37,
       b = Math.abs(z) - d + 0.37;
-    return Math.hypot(Math.max(a, 0), Math.max(b, 0)) + Math.min(Math.max(a, b), 0) - 0.37;
+    const bank = Math.hypot(Math.max(a, 0), Math.max(b, 0)) + Math.min(Math.max(a, b), 0) - 0.37;
+    if (!settlement) return bank;
+    return Math.min(bank, Math.hypot(x - settlement.x, z - settlement.z) - settlement.reach + 0.12);
   }
   function height(x: number, z: number) {
     const m = margin(x, z),

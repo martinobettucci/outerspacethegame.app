@@ -1,9 +1,11 @@
+/** @spec docs/BACKLOG.md#O1-72 | docs/DAT.md §14.82 */
 /** @spec docs/BACKLOG.md#O1-45 | docs/AUDIO_PLAN.md §11.2 | docs/DAT.md §14.46 | docs/DESIGN_SYSTEM_APP.md §14.67 | docs/MANUAL_PLAN.md §10.46 */
 /** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
 import { winchProgress } from '@atg/shared';
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
 import { conditionAt, isActorSound, type ActorSound } from '@atg/shared';
 import type { PlanetDetail } from '../api';
+import type { SurfaceWorld } from '../scenes/settlement';
 import { siteActivity } from '../scenes/three/siteActivity';
 import type { Projected } from '../scenes/three/surfaceRuntime';
 import type { Burn } from '../scenes/three/burn';
@@ -50,7 +52,7 @@ export function siteVoices(
   return { sources, working: maintenance || !!(staffed && building && duty) };
 }
 export function localIndustry(
-  world: PlanetDetail,
+  world: SurfaceWorld,
   pins: readonly Projected[],
   width: number,
   height: number,

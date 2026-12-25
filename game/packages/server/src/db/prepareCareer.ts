@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-72 | docs/GAME_BOOK.md §10 | docs/MANUAL_PLAN.md §10.81 */
 /** @spec docs/BACKLOG.md#O4-20 | docs/COMBAT.md §§3–5 | docs/DIPLOMACY.md §5 | docs/OVERHAUL.md §O6.1 */
 /** @spec docs/BACKLOG.md#O4-18 | docs/DIPLOMACY.md §5 | docs/OVERHAUL.md §O6.1 */
 /** @spec docs/BACKLOG.md §O3.6 | docs/DIPLOMACY.md §1/§3 | docs/COMBAT.md §1 | docs/EXCHANGE.md §7 */
@@ -126,7 +127,7 @@ try {
      await seedRecovery(pool,career==='scrap',career==='twins')
   }else if (career === 'evacuation') {
     const { seedEvacuation } = await import('./orbitalProof.js');
-    await seedEvacuation(pool);
+    await seedEvacuation(pool, process.argv[3] === 'watch');
   } else if(career==='commerce'&&process.argv[3]==='custody'){
     const {seedCommerce}=await import('./commerceProof.js')
     await seedCommerce(pool,true)

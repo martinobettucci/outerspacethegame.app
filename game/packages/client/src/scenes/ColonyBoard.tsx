@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-72 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM.md §§7, 9 | docs/DESIGN_SYSTEM_APP.md §14.99 | docs/MANUAL_PLAN.md §10.81 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O4-19 | docs/COMBAT.md §§4, 26 | docs/DESIGN_GUIDE.md §10.1 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 */
 /** @spec docs/BACKLOG.md#O1-57 | docs/GAME_BOOK.md §17 | docs/DAT.md §14.77 | docs/DESIGN_SYSTEM_APP.md §14.92 | docs/MANUAL_PLAN.md §10.74 */
@@ -20,14 +21,18 @@ import { localIndustry } from '../audio/locations';
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.7 | docs/MASTER_PLAN.md §W7 | docs/COMBAT.md §6 | docs/DESIGN_GUIDE.md §5 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 import { useEffect, useRef, useState } from 'react';
-import { Minus, Plus, Rocket, Warehouse } from 'lucide-react';
+import { Home, Minus, Plus, Rocket, Warehouse } from 'lucide-react';
 import type { ColonyCraft } from './colonyCraft';
 import { StationCard } from '../components/StationCard';
 import { CraftRoster } from '../components/CraftRoster';
 import { whereLabels } from '../i18n/whereLabels';
 import type { ShipView } from '../api';
 import type { BuildingKey } from '@atg/shared';
-import type { PlanetDetail, PlanetBuilding } from '../api';
+import type { PlanetBuilding } from '../api';
+import { DOME, settlementLook, type SurfaceWorld } from './settlement';
+import { SettlementCard, type Desk } from '../components/SettlementCard';
+import { settlementLabels } from '../i18n/settlementLabels';
+import { formatPeople } from '../i18n/displayUnits';
 import { useGameClock } from '../hooks/useGameClock';
 import { ParcelStatus, readSite, SightPlate } from '../components/SiteSight';
 import { BearingControls } from '../components/BearingControls';
@@ -41,10 +46,12 @@ import type { PlanView } from './three/orbit';
 type BoardProps = {
   closeUp: { id: string } | null;
   scale: number;
-  planet: PlanetDetail;
+  planet: SurfaceWorld;
   card: BuildingKey | null;
   selected: string | null;
   defend?: (id:string)=>void;
+  /** Opens one of the existing windows on the people of this world. */
+  affairs?: (desk: Desk) => void;
   craft: ColonyCraft | null;
   command: (ship: ShipView) => void;
   inspect: (id: string) => void;
@@ -68,6 +75,9 @@ export function ColonyBoard(props: BoardProps) {
   const [parked,setParked]=useState<ProjectedPost[]>([]);
   const [sign,openSign]=useState<string|null>(null);
   const words=whereLabels[lang];
+  const [dome,setDome]=useState<Projected|null>(null);
+  const [settled,openSettled]=useState(false);
+  const people=settlementLabels[lang];
   const human=(key:string)=>term(lang,key);
   const legends = colonyLabels[lang];
   const [frame,setFrame]=useState({width:0,height:0});
@@ -108,6 +118,12 @@ export function ColonyBoard(props: BoardProps) {
           aim: setTarget,
           pick: (index) => {
             const { planet, card, inspect, place } = latest.current;
+            if (index === DOME) {
+              openSign(null);
+              openSettled(true);
+              return;
+            }
+            openSettled(false);
             const occupied =
               index >= planet.tiles
                 ? planet.buildings.filter((b) => b.tileIndex === null)[index - planet.tiles]
@@ -115,7 +131,8 @@ export function ColonyBoard(props: BoardProps) {
             if (occupied) inspect(occupied.id);
             else if (card && index >= 0 && index < planet.tiles) place(index);
           },
-          view: (pins, p,guards,aprons) => {
+          view: (pins, p,guards,aprons,settlement) => {
+            setDome(settlement);
             setParked(aprons);
             setFrame(prev=>prev.width===host.clientWidth&&prev.height===host.clientHeight?prev:{width:host.clientWidth,height:host.clientHeight});
             setPosts(guards);
@@ -238,6 +255,11 @@ export function ColonyBoard(props: BoardProps) {
     target < planet.tiles
       ? 'Site ' + String(target + 1).padStart(2, '0')
       : (fr?'Ponton ':'Pier ') + (target - planet.tiles + 1);
+  const look=settlementLook(planet);
+  const domeName=look==='living'?people.mark(planet.name,formatPeople(lang,planet.population)):people.ruinMark(planet.name);
+  const domeKey=useRef<HTMLButtonElement>(null);
+  const callOn=()=>{openSign(null);openSettled(open=>!open)};
+  const leaveDome=()=>{openSettled(false);domeKey.current?.focus({preventScroll:true})};
   const zoom = (level: number) => surface.current?.zoom(level);
   return (
     <>
@@ -282,6 +304,7 @@ export function ColonyBoard(props: BoardProps) {
             style={{left:x,top:y}} title={label} aria-label={label} aria-expanded={sign===id}
             onFocus={e=>{if(e.currentTarget.matches(':focus-visible'))surface.current?.showSite(index)}}
             onClick={()=>{
+              openSettled(false);
               if(sign!==id)surface.current?.showSite(index,listWidth);
               openSign(sign===id?null:id);
             }}>
@@ -296,6 +319,24 @@ export function ColonyBoard(props: BoardProps) {
           openSign(null);
           mount.current?.parentElement?.querySelector<HTMLElement>('.craft-mark[aria-expanded=true]')?.focus({preventScroll:true});
         }}/>}
+      {look&&!card&&!error&&dome&&<div className="planet-emplacements planet-settlement"
+        onKeyDown={e=>{
+          if(e.key!=='Escape'||!settled||e.defaultPrevented)return;
+          e.preventDefault();e.stopPropagation();leaveDome();
+        }}>
+        <button type="button" ref={domeKey} className="settlement-mark" data-look={look}
+          style={{left:dome.x,top:dome.top-9}} title={domeName} aria-label={domeName} aria-expanded={settled}
+          onFocus={e=>{if(e.currentTarget.matches(':focus-visible'))surface.current?.focus(DOME)}}
+          onBlur={()=>surface.current?.aim(-1)}
+          onClick={callOn}><Home size={13} aria-hidden/></button>
+      </div>}
+      {look&&!card&&settled&&<SettlementCard world={planet.name} look={look} lang={lang}
+        population={planet.population} popCap={planet.popCap} asleep={planet.hibernation?.mode==='sealed'}
+        open={props.affairs&&(desk=>{
+          // Statistics open over the card. The other desks are beside it.
+          if(desk!=='statistics')openSettled(false);
+          props.affairs!(desk);
+        })} close={leaveDome}/>}
       <div className="planet-tile-keyboard-layer" role="group" aria-label={legends.planetSurfaceTiles}>
         {beacons.map(({index,code,x,y,priority,kind})=>(
           <span key={'work-'+index} className="work-beacon" data-kind={kind}
@@ -382,6 +423,16 @@ export function ColonyBoard(props: BoardProps) {
                 </span>
               </button>
             ))}
+          {look && !card && (
+            <button type="button" ref={domeKey} className="surface-settlement" data-look={look}
+              aria-label={domeName} aria-expanded={settled} onClick={callOn}>
+              <Home size={34} strokeWidth={1.4} aria-hidden />
+              <span>
+                {look === 'living' ? people.dome : people.ruin}
+                {look === 'living' && <small>{formatPeople(lang, planet.population)}</small>}
+              </span>
+            </button>
+          )}
           {planet.buildings
             .filter((b) => b.tileIndex === null)
             .map((b) => (
@@ -480,6 +531,12 @@ export function ColonyBoard(props: BoardProps) {
       </div>
       {!error && target >= 0 && tip && incident && (
         <SightPlate lang={lang} sight={incident} site={targetName} name={human(tip.key)} level={tip.level} />
+      )}
+      {!error && target === DOME && look && (
+        <div className="surface-plot">
+          <b>{look === 'living' ? people.dome : people.ruin}</b>
+          {look === 'living' ? formatPeople(lang, planet.population) : planet.name}
+        </div>
       )}
       {!error && target >= 0 && !incident && (
         <div className="surface-plot">

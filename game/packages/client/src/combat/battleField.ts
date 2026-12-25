@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-72 | docs/COMBAT.md §26 | docs/DESIGN_SYSTEM_APP.md §14.99 | docs/DAT.md §14.82 */
 /** @spec docs/BACKLOG.md#O4-19 | docs/COMBAT.md §§4, 26 | docs/DESIGN_GUIDE.md §10.1 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 */
 /** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
 /** @spec docs/BACKLOG.md#O4-14 | docs/COMBAT.md §25 | docs/ANIMATION.md §12 | docs/DESIGN_SYSTEM_APP.md §14.74 | docs/MANUAL_PLAN.md §10.53 | docs/DAT.md §14.54 */
@@ -162,8 +163,8 @@ export function createBattlefield(field: BattleField, redraw: () => void, previe
         return;
       }
       scans = maps;
-      const land = coastline(grid, climate, seed, maps);
-      land.clear(town.posts);
+      const land = coastline(grid, climate, seed, maps, town.plot);
+      land.clear(town.plot ? [...town.posts, town.plot] : town.posts);
       const extent = (Math.max(grid.cols, grid.rows) + 6.65) * scale;
       if (!preview)
         water.chart(extent, (x, z) =>
@@ -174,7 +175,7 @@ export function createBattlefield(field: BattleField, redraw: () => void, previe
       mask.visible = false;
       redraw();
     };
-    const relief = reliefField(grid, seed, (x, z) => scans?.ground.sample(x, z) ?? 0.42).height;
+    const relief = reliefField(grid, seed, (x, z) => scans?.ground.sample(x, z) ?? 0.42, town.plot).height;
     void scanClimate(climate).then(build, () => build());
   } else {
     // Old reports do not identify a planet. Use a neutral landing apron.

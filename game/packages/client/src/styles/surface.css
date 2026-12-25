@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-72 | docs/DESIGN_SYSTEM.md §§7, 9 | docs/DESIGN_SYSTEM_APP.md §14.99 | docs/MANUAL_PLAN.md §10.81 */
 /* @spec docs/BACKLOG.md#O6-42 | docs/OVERHAUL.md §O6.42 | docs/DESIGN_SYSTEM_APP.md §14.84 | docs/MANUAL_PLAN.md §10.65 */
 /** @spec docs/BACKLOG.md#O6-39 | docs/BACKLOG.md#O6-30 | docs/DESIGN_GUIDE.md §3.2-v2 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.62 | docs/SCHEMA.md §096 | docs/DESIGN_SYSTEM_APP.md §14.82 | docs/MANUAL_PLAN.md §10.63 */
 /** @spec docs/BACKLOG.md#O1-47 | docs/DESIGN_SYSTEM_APP.md §§14.51, 14.81 | docs/DAT.md §14.61 | docs/MANUAL_PLAN.md §10.62 */
@@ -688,3 +689,38 @@
 .station-card__gauge{display:flex;justify-content:space-between;align-items:center;padding:6px 9px;border-radius:4px;background:var(--smoke);box-shadow:var(--well)}
 .station-card__gauge b{font:700 14px/1 var(--font-mono);color:var(--light-blue)}
 .surface-craft{grid-column:1/-1}
+
+/** @spec docs/BACKLOG.md#O1-72 | docs/DESIGN_SYSTEM.md §§7, 9 | docs/DESIGN_SYSTEM_APP.md §14.99 | docs/MANUAL_PLAN.md §10.81 */
+/* The first note stays beside the dome, which stands at the foreground corner. */
+.planet-scene .planet-placement-hint[role=note]{max-width:330px}
+.planet-emplacements.planet-settlement{z-index:4}
+.settlement-mark{
+  position:absolute;transform:translate(-50%,-100%);display:grid;place-items:center;width:28px;height:20px;min-height:0;padding:0;
+  border:1px solid #5ecfb9bd;border-radius:3px;background:#071c22e8;box-shadow:0 1px 5px #000b;
+  color:#a5fff0;cursor:pointer;pointer-events:auto;
+}
+.settlement-mark::before{content:"";position:absolute;inset:-9px -5px}
+.settlement-mark::after{content:"";position:absolute;top:100%;left:50%;height:7px;border-left:1px solid;opacity:.8}
+.settlement-mark[data-look=derelict]{color:#cdbfae;border-color:#cdbfae93}
+.settlement-mark:is(:hover,[aria-expanded=true]){color:#07141b;background:#9dfaea}
+.settlement-mark[data-look=derelict]:is(:hover,[aria-expanded=true]){background:#cdbfae}
+.settlement-mark:focus-visible{outline:2px solid var(--accent-200);outline-offset:2px}
+.settlement-desks{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.settlement-desks button{
+  display:flex;align-items:center;gap:7px;min-height:42px;padding:0 9px;border:0;border-radius:4px;
+  background:var(--cap);box-shadow:var(--raised);color:var(--light-blue);font:600 12px/1.2 var(--font-display);cursor:pointer;
+}
+.settlement-desks button:hover{color:#fff}
+.settlement-desks button:focus-visible{outline:2px solid var(--accent-200);outline-offset:1px}
+.planet-inspector [data-desk]:focus{outline:none}
+.planet-inspector [data-desk]:focus-visible{outline:2px solid var(--accent-200);outline-offset:2px}
+.surface-settlement svg{flex:none;margin:0 9px;color:var(--light-blue)}
+.surface-settlement[data-look=derelict] svg{color:#cdbfae}
+.surface-settlement small{display:block;margin-top:3px;font-size:12px}
+.ruin-surface{--panel:0px}
+.ruin-surface .planet-plaque .ls-button{display:inline-flex;align-items:center;gap:6px}
+.ruin-note{
+  position:absolute;z-index:6;left:50%;bottom:18px;transform:translateX(-50%);margin:0;padding:7px 12px;border-radius:4px;
+  background:var(--smoke);box-shadow:var(--well);color:#cadce4;font-size:12px;
+}
+.ruin-key{display:flex;align-items:center;justify-content:center;gap:8px;min-height:40px}

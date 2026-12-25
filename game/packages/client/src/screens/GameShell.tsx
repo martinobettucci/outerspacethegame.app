@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-72 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM.md §§7, 9 | docs/DESIGN_SYSTEM_APP.md §14.99 | docs/MANUAL_PLAN.md §10.81 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
 /** @spec docs/BACKLOG.md#O1-55 | docs/BOURSE.md §9 | docs/BROADCAST.md §§7.2/7.4 | docs/DESIGN_SYSTEM_APP.md §14.21 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
@@ -198,7 +199,7 @@ function CrewedBridge({me}:{me:Me}) {
         ? labels.bourse
         : view.kind === 'comms'
           ? view.tab==='charters'?labels.factions:labels.comms
-          : view.kind === 'combat' ? labels.defense : (currentPlanet?.name ?? labels.planets);
+          : view.kind === 'combat' ? labels.defense : view.kind === 'ruins' ? labels.galaxy : (currentPlanet?.name ?? labels.planets);
 
   return (
     <DurationProvider value={me.timeScale}>
@@ -375,6 +376,10 @@ function CrewedBridge({me}:{me:Me}) {
           </StationGate>
         ) : view.kind === 'combat' ? (
           <StationGate station={bridgeStations.combat} lang={lang}>{(Combat)=><Combat />}</StationGate>
+        ) : view.kind === 'ruins' ? (
+          <StationGate station={bridgeStations.ruins} lang={lang}>
+            {(Ruins)=><Ruins key={view.bodyId} bodyId={view.bodyId} lang={lang}/>}
+          </StationGate>
         ) : view.kind === 'market' ? (
           <StationGate station={bridgeStations.market} lang={lang}>{(Market)=><Market />}</StationGate>
         ) : view.kind === 'bourse' ? (

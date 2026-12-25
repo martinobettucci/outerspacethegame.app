@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-72 | docs/GAME_BOOK.md §10 | docs/MANUAL_PLAN.md §10.81 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O1-63 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/DESIGN_SYSTEM.md §7 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
@@ -77,7 +78,7 @@ import { codexEn as c } from './strings.ts';
 import { AgePyramidDiagram, DepositDepletionDiagram } from './diagrams.tsx';
 import { api, type PlanetDetail } from '../api.js';
 import { ColonyGrant } from '../components/ColonyGrant';
-import { ENGINE_TYPES, HABITAT, populationLimit } from '@atg/shared';
+import { ENGINE_TYPES, HABITAT, INTEL_TIER_STRATEGIC, populationLimit } from '@atg/shared';
 import { engineShift } from '../components/EngineComparison';
 import { tankLabel } from '../i18n/displayUnits';
 import { buildingGuideFr } from './buildingGuideFr';
@@ -169,6 +170,8 @@ function PopulationBody() {
       <p>{c.population.health}</p>
       <p>{c.population.clinic}</p>
       <p>{c.population.extinction}</p>
+      <p>{c.population.dome}</p>
+      <p>{c.population.ruins(INTEL_TIER_STRATEGIC)}</p>
       <AgePyramidDiagram />
       <p className="ls-codex-caption">{c.population.diagramCaption}</p>
       <ExactRule>

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-72 | docs/DESIGN_SYSTEM_APP.md §14.99 | docs/DAT.md §14.82 */
 /** @spec docs/BACKLOG.md#O4-19 | docs/COMBAT.md §§4, 26 | docs/DESIGN_GUIDE.md §10.1 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 */
 /** @spec docs/BACKLOG.md#O1-43 | docs/OVERHAUL.md §O1.43 | docs/ASSET_PIPELINE.md §10.10 | docs/ANIMATION.md §9 | docs/DAT.md §14.44 | docs/MANUAL_PLAN.md §10.44 */
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O4 | docs/ANIMATION.md §1–§4 | docs/ASSET_PIPELINE.md §10.6 | docs/DESIGN_SYSTEM_APP.md §14.14 | docs/OVERHAUL.md §O6.9 | docs/MANUAL_PLAN.md §10 */
@@ -340,8 +341,14 @@ function plants(climate: Climate, field: Elevation, grid: Field, seed: number, a
   return { biome, sway, clear };
 }
 
-export function coastline(grid: Field, climate: Climate, seed: number, atlas?: Topography) {
-  const field = reliefField(grid, seed, atlas?.ground.sample);
+export function coastline(
+  grid: Field,
+  climate: Climate,
+  seed: number,
+  atlas?: Topography,
+  settlement?: { x: number; z: number; reach: number },
+) {
+  const field = reliefField(grid, seed, atlas?.ground.sample, settlement);
   const scenery = new T.Group();
   const { biome, sway, clear } = plants(climate, field, grid, seed, atlas);
   scenery.add(landscape(grid, climate, seed, field, atlas), biome);
