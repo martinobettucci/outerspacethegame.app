@@ -336,6 +336,9 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O6-47"></a>
 - [x] O6.47 · One coherent design state. `docs/OWNER_DIRECTIVES.md` lists every request, rule and accepted proposal of the owner by date. `docs/DESIGN_STATE.md` gives, by subject, the decision in force, its date, its chapter and its state. When two entries disagree, the most recent one wins, and a recent agent entry that reverses an owner decision is listed for the owner. The decisions never put into the game became units here.
 
+<a id="O6-58"></a>
+- [~] O6.58 · Gemini in OpenCode, one mission at a time. Owner request, 2026-12-25. CLAUDE_PROJECT.md, DAT §14.74, §14.75 and §14.87. List the models that the key of the owner opens, configure them in OpenCode, prove that one works through the sandbox, then add one place for Gemini. The key lives in the user's OpenCode settings, never in the repository. Its uses are decided on the tasks of O6.53. Proof: `tests/opencode-sandbox/test-sandbox`, `tests/ventilation/`, `tests/dashboard/`, and real tasks through the sandbox.
+
 <a id="O6-57"></a>
 - [x] O6.57 · Free places and plans on the dashboard, and more work for DeepSeek. Owner request, 2026-12-25. DAT §14.75 and §14.87, CLAUDE_PROJECT.md. The page shows for each tool the agents that run, the places left and the state of its plan: the five hours and the week of Claude, the week of Codex, the API credit of the month and the free limit of DeepSeek, each with its time of renewal when it is known. A reading that failed is said, never estimated. DeepSeek becomes the first choice for every bounded task it may take, one at a time like Qwen, and the script says when it is idle. Proof: `tests/dashboard/`, `tests/ventilation/`, twenty-nine checks, the real page in a browser, and a measure of the free limit of DeepSeek (JOURNAL O6.57).
 
