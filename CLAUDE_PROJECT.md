@@ -83,8 +83,8 @@ S'applique à l'agent principal, que ce soit Claude Code ou Codex.
   la conception, la 3D, l'architecture et le difficile, Sonnet
   (`--model claude-sonnet-5-6`) pour les tâches bornées. Sonnet et Haiku par
   OpenCode, payés par le crédit API, sont le deuxième choix, quand le forfait
-  commence à se serrer : 75 % consommés sur la fenêtre de cinq heures, ou moins
-  de 25 % restants sur la semaine. DeepSeek et Qwen, gratuits, restent
+  commence à se serrer : 85 % consommés sur la fenêtre de cinq heures, ou moins
+  de 15 % restants sur la semaine. DeepSeek et Qwen, gratuits, restent
   utilisables à tout moment pour épargner le forfait, dans leurs usages.
 - **Lancement d'OpenCode CLI** (exigence du responsable, 25 décembre 2026),
   quatre modèles d'appoint. Aucun n'écrit dans le projet : il rapporte dans son
