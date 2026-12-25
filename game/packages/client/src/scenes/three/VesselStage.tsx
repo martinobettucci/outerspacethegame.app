@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-38 | docs/BACKLOG.md#O1-46 | docs/ASSET_PIPELINE.md §10.12 | docs/DESIGN_SYSTEM_APP.md §§5.1, 14.9, 14.80 | docs/MANUAL_PLAN.md §10.60 | docs/DAT.md §14.60 */
 /** @spec docs/BACKLOG.md#O2-36 | docs/FLIGHT.md §28 | docs/ANIMATION.md §15 | docs/DESIGN_SYSTEM_APP.md §14.78 | docs/MANUAL_PLAN.md §10.58 | docs/DAT.md §14.59 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1-35 | docs/OVERHAUL.md §O1.35 | docs/GAME_BOOK.md §6/14/17 | docs/FLIGHT.md §11/12/19.2 | docs/ANIMATION.md §5.4 | docs/DESIGN_SYSTEM_APP.md §14.49 | docs/MANUAL_PLAN.md §10.27 */
@@ -37,14 +38,15 @@ import { buildVessel, hullSignature } from './vessels';
 import { SurfaceLibrary } from './surfaces';
 import { plumeClock, EngineLog, type DriveRecord } from './exhaust';
 import { Picture } from './picture';
-import { buildSupply, buildGear } from './props';
+import { buildGear } from './props';
+import type { specimen } from './stock/specimen';
 import { GEAR, RESOURCES, type ResourceId } from '@atg/shared';
 
 type Specimen = { stockKey: string; name: string; resource: boolean; gate?: GateState; oneWay?: boolean };
 type Subject = DisplayShip | Specimen;
 
 function stockSculpture(entry: Specimen) {
-  const piece = entry.resource ? buildSupply(entry.stockKey as ResourceId) : buildGear(entry.stockKey);
+  const piece = buildGear(entry.stockKey);
   const pivot = new T.Group();
   const box = new T.Box3().setFromObject(piece, true);
   const size = box.getSize(new T.Vector3());
@@ -129,7 +131,8 @@ export function GateStage({ mode, oneWay=false }: { mode: GateState; oneWay?:boo
 }
 
 function Turntable({ object, compact = false }: { object: Subject; compact?: boolean }) {
-  const legends = fleetLabels[usePanelLanguage()];
+  const lang = usePanelLanguage();
+  const legends = fleetLabels[lang];
   const stock = 'stockKey' in object;
   const portrait =
     stock && object.gate
@@ -149,6 +152,8 @@ function Turntable({ object, compact = false }: { object: Subject; compact?: boo
   const update = useRef<() => void>(() => {});
   const subject = useRef<(entry: Subject) => void>(() => {});
   const [unavailable, setUnavailable] = useState(false);
+  const [presented, setPresented] = useState('');
+  const pending = stock && object.resource && !unavailable && presented !== object.stockKey;
   const [rotating, setRotating] = useState(true);
   const signature = stock
     ? object.stockKey + ':' + portrait
@@ -176,6 +181,8 @@ function Turntable({ object, compact = false }: { object: Subject; compact?: boo
       return;
     }
     const releaseCanvas = ownViewport(renderer);
+    const loseMonitor = () => setUnavailable(true);
+    el.addEventListener('webglcontextlost', loseMonitor);
     const scene = new T.Scene();
     const camera = new T.PerspectiveCamera(32, 1, 1, 84);
     scene.add(camera);
@@ -219,6 +226,16 @@ function Turntable({ object, compact = false }: { object: Subject; compact?: boo
     let drones:ReturnType<typeof serviceTooling>;
     let winch: ReturnType<typeof hangExtractor>;
     let relay: ReturnType<typeof gateModel> | undefined;
+    let sample: ReturnType<typeof specimen> | undefined;
+    let selection = 0;
+    function releaseSubject() {
+      if (sample) {
+        sample.dispose();
+        sample = undefined;
+      } else if (vessel) disposeTree(vessel);
+      vessel = undefined;
+      relay = undefined;
+    }
     const drive = new EngineLog();
     let lastListen = -Infinity;
     const layer = {};
@@ -252,7 +269,7 @@ function Turntable({ object, compact = false }: { object: Subject; compact?: boo
       const distance =
         Math.max(
           (stock ? 2.36 : 3.21) / (camera.aspect * Math.tan(fovHalf)),
-          (stock ? 2.35 : 2.054) / Math.tan(fovHalf),
+          (sample ? 2.52 : stock ? 2.35 : 2.054) / Math.tan(fovHalf),
         ) / zoom;
       camera.position
         .set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch))
@@ -297,8 +314,10 @@ function Turntable({ object, compact = false }: { object: Subject; compact?: boo
         tickPlumes?.(reduced.matches ? 0 : seconds, flight);
       } else {
         thruster.intensity = 0;
-        vessel.position.y = 0.044 + 0.032 * Math.cos(seconds * 0.803);
-        vessel.rotation.z = 0.013 * Math.sin(seconds * 0.822);
+        // Static cargo is supported by its feet. Only hulls and gate
+        // assemblies move as free-flying objects.
+        vessel.position.y = sample ? (pitch >= -.048 ? .157 : 0) : 0.044 + 0.032 * Math.cos(seconds * 0.803);
+        vessel.rotation.z = sample ? 0 : 0.013 * Math.sin(seconds * 0.822);
       }
       if (winch) {
         vessel.position.y += 0.65;
@@ -320,6 +339,7 @@ function Turntable({ object, compact = false }: { object: Subject; compact?: boo
       drones?.tick(seconds,Date.now(),reduced.matches);
       vessel.userData.pose?.(seconds, reduced.matches ? 1 : (seconds - ignitionAt) / 3.45);
       relay?.tick(seconds, reduced.matches ? 1 : Math.min(1, (seconds - ignitionAt) / 1.4),reduced.matches);
+      sample?.tick(seconds - ignitionAt, reduced.matches,pitch);
       picture.draw(scene, camera);
     }
     function animate(now: number) {
@@ -354,11 +374,29 @@ function Turntable({ object, compact = false }: { object: Subject; compact?: boo
     subject.current = (next) => {
       drones?.dispose();
       drones=undefined;
-      if (vessel) disposeTree(vessel);
+      releaseSubject();
+      const request = ++selection;
+      if ('stockKey' in next && next.resource) {
+        // The entire instrument (including the sign-in image) should never
+        // download the cargo workshop merely to draw an icon.
+        renderer.clear();
+        import('./stock/specimen').then(({specimen}) => {
+          if (dead || request !== selection) return;
+          sample = specimen(next.stockKey as ResourceId, false);
+          install(next);
+          setPresented(next.stockKey);
+        }).catch(() => {
+          if (!dead && request === selection) loseMonitor();
+        });
+        return;
+      }
+      install(next);
+    };
+    function install(next: Subject) {
       const cargo = 'stockKey' in next;
       relay = cargo && next.gate ? gateModel(next.gate,next.oneWay) : undefined;
       ignitionAt = seconds;
-      vessel = relay?.model ?? (cargo ? stockSculpture(next) : buildVessel(next, true, true));
+      vessel = sample?.group ?? relay?.model ?? (cargo ? stockSculpture(next) : buildVessel(next, true, true));
       if (relay) vessel.scale.setScalar(3.54);
       if (!cargo && next.hullCategory === 'probe') vessel.scale.setScalar(1.38);
       if (!cargo && next.hullCategory === 'combat' && next.hullSize === 'l') {
@@ -386,13 +424,14 @@ function Turntable({ object, compact = false }: { object: Subject; compact?: boo
           next.engineType === 'hot' ? 0xff8a4c : next.engineType === 'gas' ? 0xc295ff : 0x74d9ff,
         );
       size();
-    };
+    }
     reduced.addEventListener('change', resume);
     document.addEventListener('visibilitychange', resume);
     resume();
     return () => {
       manager.listener.clear(layer);
       dead = true;
+      el.removeEventListener('webglcontextlost', loseMonitor);
       window.clearInterval(refreshPhase);
       cancelAnimationFrame(frame);
       reduced.removeEventListener('change', resume);
@@ -403,12 +442,13 @@ function Turntable({ object, compact = false }: { object: Subject; compact?: boo
       subject.current = () => {};
       clouds?.dispose();
       drones?.dispose();
+      releaseSubject();
       disposeTree(scene);
       library.dispose();
       picture.dispose();
       releaseCanvas();
     };
-  }, []);
+  }, [unavailable]);
   useEffect(() => {
     subject.current(object);
   }, [signature]);
@@ -449,6 +489,7 @@ function Turntable({ object, compact = false }: { object: Subject; compact?: boo
       aria-label={stock && object.gate ? legends.gateModel : stock ? legends.objectInspection : legends.hullInspection}
       data-hull-sprite={stock ? undefined : object.hullCategory + ':' + (object.hullSize ?? 'none')}
       data-stock={stock ? object.stockKey : undefined}
+      aria-busy={stock && object.resource ? pending : undefined}
       data-space={outer || undefined}
       data-extracting={(!stock && !!object.noxWork) || undefined}
     >
@@ -463,6 +504,7 @@ function Turntable({ object, compact = false }: { object: Subject; compact?: boo
           </div>
         </div>
       )}
+      {pending && <span className="specimen-loading" role="status">{lang==='fr'?'Mise au point…':'Focusing…'}</span>}
       {unavailable ? (
         <img src={portrait} alt={object.name} />
       ) : (

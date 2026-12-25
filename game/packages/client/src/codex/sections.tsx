@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-38 | docs/BACKLOG.md#O1-46 | docs/ASSET_PIPELINE.md §10.12 | docs/DESIGN_SYSTEM_APP.md §§5.1, 14.9, 14.80 | docs/MANUAL_PLAN.md §10.60 | docs/DAT.md §14.60 */
 /** @spec docs/BACKLOG.md#O1-42 | docs/OVERHAUL.md §O1.42 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/DESIGN_SYSTEM_APP.md §14.65 | docs/DAT.md §14.43 | docs/MANUAL_PLAN.md §10.43 */
 /** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
@@ -106,11 +107,14 @@ function Fact({ label, value }: { label: string; value: string }) {
 }
 
 function DepositsBody() {
-  const { c, perDay, pct, extra } = useBook();
+  const { c, lang, perDay, pct, extra } = useBook();
   const f = CODEX_FACTS;
   return (
     <>
       <p>{c.deposits.lead}</p>
+      <p>{lang === 'fr'
+        ? 'Sur la carte, sélectionnez un de vos mondes équipé d’un télescope actif. Appuyez sur la portée en parsecs pour cadrer le cercle bleu de l’instrument. Vos autres capteurs peuvent signaler des contacts au-delà du cercle. Le tracé de danger autour d’une étoile est indépendant de cette portée.'
+        : 'On the chart, select one of your worlds with an active telescope. Press the range in parsecs to frame that instrument’s blue circle. Other sensors can report contacts beyond its circle. The hazard outline around a star is separate from sensor range.'}</p>
       <p>{c.deposits.finite}</p>
       <p>{c.deposits.storage(pct(f.storageBrakeStart))}</p>
       <p>{c.deposits.firstMine(`${f.firstMineOreT} T`)}</p>
@@ -470,6 +474,12 @@ function CargoBody({lang='en'}: CodexBodyContext) {
       <p>{c.cargo.clock}</p>
       <p>{c.cargo.quay}</p>
       <p>{c.cargo.fungible}</p>
+      <p>{lang === 'fr'
+        ? 'Sur la planète, ouvrez une case des stocks, même vide. Les flèches changent d’échantillon. Placez le focus sur le modèle pour le faire pivoter avec les flèches, puis appuyez sur 0 pour rétablir la vue. Échap ferme le moniteur. Sans 3D, une illustration prend le relais.'
+        : 'On the planet, open a stock cell, even an empty one. Arrows change specimens. Focus the model to rotate it with the arrow keys and press 0 to reset the view. Escape closes the monitor. A still illustration takes over if 3D is unavailable.'}</p>
+      <p>{lang === 'fr'
+        ? 'Le conditionnement animé est un exemple. Consultez le stock et le solde quotidien sur le moniteur, et le tonnage du manifeste pour les marchandises à bord. L’inspection ne déplace aucune cargaison.'
+        : 'The animated packaging is an example. Check the monitor for colony stock and daily balance, and the manifest for actual mass aboard. Inspection never moves cargo.'}</p>
       <p>{c.cargo.items}</p>
       <VehicleFreight />
       <p>{c.cargo.capacity}</p>

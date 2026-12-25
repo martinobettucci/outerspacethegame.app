@@ -2,6 +2,8 @@
 
 ## [Non publié]
 
+- **Du stock à la cale** — Examinez les 31 marchandises de votre colonie sur un plateau orientable. Les vignettes, la soute et les fiches montrent le même conditionnement. Chaque case ouvre une vue sans engager de transfert, même à stock nul. Sur la carte, la portée du télescope permet de cadrer son cercle en un geste, y compris sur l’écran de secours.
+
 - **Exercice de débarquement** — En développement, la rubrique consacrée au combat ouvre un terrain d’essai indépendant. Comparez les portées actuelles et une variante du canon, suivez le même équipage de l’orbite au sol et confiez-lui la couverture de la piste, la neutralisation du relais ou la protection des habitants. L’exercice laisse votre carrière intacte.
 
 - **Porte sans retour** — Quand une étoile emporte une extrémité de liaison, le quai survivant montre son anneau, le sens du passage et l’étendue possible de la dispersion. L’instrument conserve les autres lignes en service et explique le saut avant tout engagement.

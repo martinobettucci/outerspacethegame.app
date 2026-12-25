@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-38 | docs/BACKLOG.md#O1-46 | docs/ASSET_PIPELINE.md §10.12 | docs/DESIGN_SYSTEM_APP.md §§5.1, 14.9, 14.80 | docs/MANUAL_PLAN.md §10.60 | docs/DAT.md §14.60 */
 /** @spec docs/BACKLOG.md#O2-25 | docs/FLIGHT.md §8/20 | docs/DESIGN_GUIDE.md §9.1 | docs/DESIGN_SYSTEM_APP.md §14.3/14.4/14.5 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-35 | docs/FLIGHT.md §27 | docs/FLEET_INSTRUCTIONS.md §11 | docs/DAT.md §14.49 | docs/DESIGN_SYSTEM_APP.md §14.70 | docs/MANUAL_PLAN.md §10.49 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
@@ -43,7 +44,7 @@ import { CarrierBerth } from '../components/CarrierBerth';
 /** @spec docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.6–§14.7 | docs/OVERHAUL.md §O6.7 | docs/MANUAL_PLAN.md §6 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §4–8 | docs/DESIGN_SYSTEM_APP.md §13/14.4 | docs/ASSET_PIPELINE.md §10.4 | docs/DAT.md §14.2 */
-import { telescopeSweep } from './three/telescope';
+import { frameScope, telescopeSweep } from './three/telescope';
 import { CarrierOperations } from '../components/CarrierOperations';
 import { ProbeService } from '../components/ProbeService';
 import { rendezvous, validFix, identity, position } from '../components/Rendezvous';
@@ -98,6 +99,8 @@ import {
 import { api, type ApiError, type DerelictView, type GalaxyBody, type JunkFieldView, type ShipView, type StargateView } from '../api.js';
 import type { PlanetIntel } from '@atg/shared';
 import { textFor } from '../i18n/language';
+import { term } from '../i18n/catalogue';
+import { resourceName } from '../i18n/terms';
 import {usePendingOrder,useRecord} from '../school/schoolBridge.tsx';
 import { useAppState } from '../state.tsx';
 import { useAudio } from '../audio/useAudio.tsx';
@@ -112,13 +115,16 @@ import { createChart, type ChartActions } from './three/orrery';
 import { type ChartLabel, chartZoom } from './three/chartLayout';
 import type { PlanView } from './three/orbit';
 import { BearingControls } from '../components/BearingControls';
-import { X, Crosshair } from 'lucide-react';
+import { X, Crosshair, Scan } from 'lucide-react';
 import '../styles/scenes.css';
 
 const FlightDesk=lazyPanel(()=>import('../programmes/FlightDesk').then(m=>({default:m.FlightDesk})));
 export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
   const legends = bridgeLabels[usePanelLanguage(lang)];
   const t = textFor(lang);
+  const localResource=(id:string)=>lang==='fr'?resourceName(lang,id):id;
+  const localTerm=(id:string)=>lang==='fr'?term(lang,id):id;
+  const localZoom=(v:number)=>v.toFixed(2).replace('.',lang==='fr'?',':'.')+'×';
   const chartPc=(n:number)=>n.toFixed(2).replace('.',lang==='fr'?',':'.');
   const { view, setView, refreshMe, me } = useAppState();
   const { manager: audio } = useAudio();
@@ -258,11 +264,17 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
   // monde possédé → lecture du détail (owner-only) → si télescope ACTIF,
   // halo + scanner rotatif au rayon du ciel de CE monde. Le brouillard
   // réel reste l'union serveur de tous les scopes — rien de fonctionnel.
-  const [scanHalo, setScanHalo] = useState<{
+  const [readingHalo, setScanHalo] = useState<{
+    owner: string;
     x: number;
     y: number;
     radiusPc: number;
   } | null>(null);
+  const scopeSource = selected?.owned && selected.bodyType === 'planet'
+    ? 'planet:'+selected.id
+    : !selected && selectedShip?.hullCategory === 'probe' && selectedShip.status !== 'transit' && selectedShip.probeLevel >= 2
+      ? 'probe:'+selectedShip.id : '';
+  const scanHalo=readingHalo?.owner===scopeSource ? readingHalo : null;
   useEffect(() => {
     if (!selected?.owned || selected.bodyType !== 'planet') {
       // W4 : une sonde L2+ sélectionnée montre SON ciel de bord
@@ -273,6 +285,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
         selectedShip.status !== 'transit'
       ) {
         setScanHalo({
+          owner: 'probe:'+selectedShip.id,
           x: selectedShip.x,
           y: selectedShip.y,
           radiusPc: telescopeHaloRadiusPc(1),
@@ -293,6 +306,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
         setScanHalo(
           tele
             ? {
+                owner:'planet:'+selected.id,
                 x: selected.x,
                 y: selected.y,
                 radiusPc: telescopeHaloRadiusPc(tele.level),
@@ -475,7 +489,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
           displayed=generation;
           const witnessed=watchLoss(r.bodies,r.starfall??[])
           if(witnessed.length){
-            setNotice('Starfall · '+witnessed.map(s=>s.name).join(' / ')+' · Loss recorded in Defense › Reports.')
+            setNotice((lang==='fr'?'Supernova · ':'Starfall · ')+witnessed.map(s=>s.name).join(' / ')+(lang==='fr'?' · Perte inscrite dans Défense › Rapports.':' · Loss recorded in Defense › Reports.'))
             if(!document.hidden){
               for(const sun of witnessed)sceneRef.current?.nova(sun)
               audio.playEffect('rupture')
@@ -763,6 +777,15 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
 
   const {minZoom:ZOOM_MIN,maxZoom:ZOOM_MAX}=chartZoom;
   const applyZoom=(next:number)=>sceneRef.current?.zoom(next);
+  const rangeLabel=lang==='fr'?'Cadrer la portée':'Frame range';
+  const scopeButton=scanHalo&&<button type="button" className="scope-fit" title={rangeLabel} aria-label={rangeLabel}
+    onClick={()=>{
+      const chart=sceneRef.current;if(!chart)return;
+      chart.focus(scanHalo);
+      chart.zoom(frameScope(chart.rig,scanHalo.radiusPc));
+    }}>
+      <Telescope size={14} aria-hidden="true"/><span>{scanHalo.radiusPc} pc</span><Scan size={14} aria-hidden="true"/>
+    </button>;
   useEffect(()=>{sceneRef.current?.invalidate();},[scanHalo,selected,selectedShip]);
 
   if (error&&!bodies) {
@@ -804,8 +827,8 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
           −
         </button>
         <Analog kind="rotary" min={ZOOM_MIN} max={ZOOM_MAX} step={0.01}
-          value={zoomLevel} onValue={applyZoom} name="Zoom level" formatted={zoomLevel.toFixed(2)+'×'}/>
-        <span className="hw-zoom-value">{zoomLevel.toFixed(2)}×</span>
+          value={zoomLevel} onValue={applyZoom} name={lang==='fr'?'Niveau de zoom':'Zoom level'} formatted={localZoom(zoomLevel)}/>
+        <span className="hw-zoom-value">{localZoom(zoomLevel)}</span>
         <button
           type="button"
           className="galaxy-zoom__btn"
@@ -865,18 +888,18 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
           <option value="">
             {targeting ? legends.selectDestination : legends.selectContact}
           </option>
-          <optgroup label="Known bodies">
+          <optgroup label={lang==='fr'?'Astres connus':'Known bodies'}>
             {bodies.map((body) => (
               <option key={body.id} value={`body:${body.id}`}>
                 {body.name}
               </option>
             ))}
           </optgroup>
-          {targeting&&contacts.length>0&&<optgroup label="Rendezvous · fixed position">
+          {targeting&&contacts.length>0&&<optgroup label={lang==='fr'?'Rendez-vous · point fixe':'Rendezvous · fixed position'}>
             {contacts.map(f=><option key={f.beacon.kind+':'+f.beacon.id} value={f.beacon.kind+':'+f.beacon.id}>{f.beacon.name} · {position(f)}</option>)}
           </optgroup>}
           {!targeting && derelicts.length > 0 && (
-            <optgroup label="Wrecks">
+            <optgroup label={lang==='fr'?'Épaves':'Wrecks'}>
               {derelicts.map((wreck) => (
                 <option key={wreck.id} value={`wreck:${wreck.id}`}>
                   {wreck.name} († {wreck.hullCategory} {wreck.hullSize ?? ''}) · {codes.get(wreck.id)}
@@ -884,11 +907,11 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
               ))}
             </optgroup>
           )}
-          {!targeting && junkFields.length>0&&<optgroup label="Debris fields">
+          {!targeting && junkFields.length>0&&<optgroup label={lang==='fr'?'Champs de débris':'Debris fields'}>
             {junkFields.map(f=><option key={f.id} value={'junk:'+f.id}>{legends.debris} {f.amountT.toFixed(2)} T · {codes.get(f.id)}</option>)}
           </optgroup>}
           {!targeting && ships.length > 0 && (
-            <optgroup label="Fleet">
+            <optgroup label={lang==='fr'?'Flotte':'Fleet'}>
               {ships.map((ship) => (
                 <option key={ship.id} value={`ship:${ship.id}`}>
                   {ship.hullCategory==='probe'||ships.some(o=>o.id!==ship.id&&o.name===ship.name)?identity(ship,codes):ship.name}
@@ -988,7 +1011,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                {jointFlight(selectedShip)&&<span>{lang==='fr'?'Pour voler seul, retirez ce vaisseau dans Modifier la flotte.':'For a solo flight, release this ship in Edit fleet.'}</span>}
              </div>}
             {selectedShip.hullCategory==='personal'&&<small>{legends.theSovereignCanTravelTo}</small>}
-            {scanHalo&&selectedShip.hullCategory==='probe'&&selectedShip.probeLevel>=2&&<div className="helm-coords"><b>{legends.probeTelescope}</b><span>{scanHalo.radiusPc} pc</span></div>}
+            {scanHalo&&selectedShip.hullCategory==='probe'&&selectedShip.probeLevel>=2&&<div className="helm-coords"><b>{legends.probeTelescope}</b>{scopeButton}</div>}
             <Meters ship={selectedShip} bodies={bodies} />
             {selectedShip.hullCategory!=='personal'&&(
               <div className="helm-pair">
@@ -2783,14 +2806,14 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
             <dt>Type</dt>
             <dd style={{ margin: 0 }}>
               {selected.bodyType === 'planet'
-                ? ['Planet', selected.size?.toUpperCase(), selected.climate, selected.quality]
+                ? [lang==='fr'?'Planète':'Planet', selected.size?.toUpperCase(), selected.climate && localTerm(selected.climate), selected.quality]
                     .filter(Boolean)
                     .join(' · ')
                 : selected.bodyType === 'star'
-                  ? `${t.galaxy.star} · ${selected.starClass?.toUpperCase()} · ${selected.starFuelType} ${t.galaxy.fuel}`
+                  ? [t.galaxy.star, selected.starClass?.toUpperCase(), selected.starFuelType && (lang==='fr'?resourceName(lang,'fuel_'+selected.starFuelType):selected.starFuelType+' '+t.galaxy.fuel)].filter(Boolean).join(' · ')
                   : t.galaxy.blackHole}
             </dd>
-            {scanHalo&&selected.owned&&<><dt>{legends.localTelescope}</dt><dd style={{margin:0}}>{scanHalo.radiusPc} pc</dd></>}
+            {scanHalo&&selected.owned&&<><dt>{legends.localTelescope}</dt><dd style={{margin:0}}>{scopeButton}</dd></>}
             <dt>Position</dt>
             <dd style={{ margin: 0, fontFamily: 'var(--font-mono)' }}>
               {selected.x.toFixed(0)} · {selected.y.toFixed(0)} pc
@@ -2882,7 +2905,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                     <span>
                       {t.galaxy.intelMarkets} :{' '}
                       {intel.data.marketPairs!
-                        .map((p) => `${p.give}→${p.get}`)
+                        .map((p) => `${localResource(p.give)}→${localResource(p.get)}`)
                         .join(', ')}
                     </span>
                   )}
@@ -2890,7 +2913,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                     <span>
                       {t.galaxy.intelOffers} :{' '}
                       {intel.data.innateOffers!
-                        .map((o) => `${o.sell}@${o.price} ${o.want}/T`)
+                        .map((o) => `${localResource(o.sell)}@${o.price} ${localResource(o.want)}/T`)
                         .join(', ')}
                     </span>
                   )}
@@ -2910,7 +2933,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                     {(intel.data.buildings?.length ?? 0) === 0
                       ? '—'
                       : intel.data.buildings!
-                          .map((b) => `${b.key} L${b.level} (${b.status})`)
+                          .map((b) => `${localTerm(b.key)} ${lang==='fr'?'N':'L'}${b.level} (${localTerm(b.status)})`)
                           .join(', ')}
                   </span>
                   <span
@@ -2927,7 +2950,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                     {t.galaxy.intelDeposits} :{' '}
                     {(intel.data.depositsPresent?.length ?? 0) === 0
                       ? '—'
-                      : intel.data.depositsPresent!.join(', ')}
+                      : intel.data.depositsPresent!.map(localResource).join(', ')}
                   </span>
                   <span style={{ fontFamily: 'var(--font-mono)' }}>
                     {t.galaxy.intelDeaths} :{' '}
@@ -2960,14 +2983,14 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                       {intel.data.deposits!
                         .map(
                           (d) =>
-                            `${d.resource} ${Math.round(d.remainingT)}/${Math.round(d.initialT)} T`,
+                            `${localResource(d.resource)} ${Math.round(d.remainingT)}/${Math.round(d.initialT)} T`,
                         )
                         .join(' · ')}
                     </span>
                   )}
                   <span>
                     {t.galaxy.intelDna} :{' '}
-                    {(intel.data.techDna?.available ?? []).join(', ') || '—'}
+                    {(intel.data.techDna?.available ?? []).map(localTerm).join(', ') || '—'}
                   </span>
                 </div>
               ) : (

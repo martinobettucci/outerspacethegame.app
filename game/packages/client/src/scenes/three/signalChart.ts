@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-38 | docs/BACKLOG.md#O1-46 | docs/ASSET_PIPELINE.md §10.12 | docs/DESIGN_SYSTEM_APP.md §§5.1, 14.9, 14.80 | docs/MANUAL_PLAN.md §10.60 | docs/DAT.md §14.60 */
 /** @spec docs/BACKLOG.md#O2-20 | docs/FLIGHT.md §18 | docs/GAME_BOOK.md §21/§22 | docs/ANIMATION.md §5 | docs/DESIGN_SYSTEM_APP.md §14.35 | docs/DAT.md §14.17 | docs/MANUAL_PLAN.md §10.14 | docs/AUDIO_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O2-16 | docs/FLIGHT.md §15 | docs/DESIGN_SYSTEM_APP.md §14.31 | docs/MANUAL_PLAN.md §10.9 | docs/OVERHAUL.md §O6.16 */
 import { hitSignal, type Plot } from './signalBerths';
@@ -7,6 +8,8 @@ import { hitSignal, type Plot } from './signalBerths';
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.6–§14.7 | docs/OVERHAUL.md §O6.7 | docs/MANUAL_PLAN.md §6 */
 import { Scene } from 'three';
+import { motionSignal } from '../../access/motionSignal';
+import { plotScope,sweepAngle,type LocalScope } from './telescope';
 import type { GalaxyBody, DerelictView, JunkFieldView, ShipView, StargateView } from '../../api';
 import { chartFootprints, chartPanels, recoveryPlots } from './chartLayout';
 
@@ -41,6 +44,8 @@ export function signalChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
   let plots: Plot[] = [];
   const marks = new Map<ShipView, Footprint>();
   let last = { x: rig.view.x, z: rig.view.z };
+  const quiet=motionSignal();
+  const sensor=()=>scene.getObjectByName('tele-scan-sweep')?.userData.scope as LocalScope | undefined;
   function draw() {
     const at = Date.now();
     const followed = active && tracking && !targeting && ships.find((v) => v.id === active);
@@ -95,6 +100,8 @@ export function signalChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
       link(rig.project(x, z0 - far), rig.project(x, z0 + far));
       link(rig.project(x0 - far, z), rig.project(x0 + far, z));
     }
+    const scope=sensor();
+    if(scope)plotScope(c,rig,scope,sweepAngle(quiet.matches?0:performance.now()*.001));
     for (const g of gates) {
       const a = byId.get(g.aBodyId),
         b = byId.get(g.bBodyId);
@@ -264,8 +271,9 @@ export function signalChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
   watch.observe(mount);
   resize();
   const interval = setInterval(() => {
-    if (!document.hidden && ships.some((s) => s.mission)) draw();
+    if (!document.hidden && (ships.some((s) => s.mission) || (!quiet.matches && sensor()))) draw();
   }, 250);
+  quiet.addEventListener('change',draw);
   screen.addEventListener('keydown', input);
   return {
     scene,
@@ -307,6 +315,7 @@ export function signalChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
       detach();
       watch.disconnect();
       clearInterval(interval);
+      quiet.removeEventListener('change',draw);
       screen.removeEventListener('keydown', input);
       screen.remove();
     },
