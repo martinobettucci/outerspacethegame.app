@@ -149,8 +149,8 @@ test('Tune the bridge, preserve the pilot language and fly without letter shortc
   await key('i');
   await key('n');
   await wait(320);
-  await expect(button('News TV')).toHaveAttribute('aria-expanded', 'false');
-  await expect(button('News TV')).not.toHaveAttribute('aria-keyshortcuts', 'N');
+  await expect(button('Télévision')).toHaveAttribute('aria-expanded', 'false');
+  await expect(button('Télévision')).not.toHaveAttribute('aria-keyshortcuts', 'N');
   await expect(desk).toHaveCount(0);
   await expect(page.locator('.atg-fleet')).toHaveCount(0);
   await expect(button('Flotte', nav)).not.toHaveAttribute('aria-keyshortcuts', 'F');

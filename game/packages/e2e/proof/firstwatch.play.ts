@@ -163,7 +163,7 @@ test('Two captains use the lesson tuner, build their own telescope and return', 
   await auth('opening-0');
   await expect(panel).toHaveCount(0);
   await button('Codex', nav).click();
-  await button('First watch · Flight school').click();
+  await button('Formation · École de pilotage').click();
   await expect(french).toBeVisible();
   await expect(french).toHaveAttribute('data-dock', 'left');
   await expect(button(/^Leçon 1, .*terminée/, french)).toBeVisible();
