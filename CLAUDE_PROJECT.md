@@ -132,7 +132,7 @@ S'applique à l'agent principal, que ce soit Claude Code ou Codex.
     tâche très simple et jamais pressée, sur un ou deux fichiers nommés.
     Libellé, classe CSS, recherche d'un nom, premier résumé. Une mission à la
     fois, dix minutes au plus. Lui donner un lot d'au moins cinq petites tâches :
-    pour une seule, la faire soi-même coûte moins. Jamais un défaut à corriger, un relevé exhaustif
+    une seule rejoint une autre mission. Jamais un défaut à corriger, un relevé exhaustif
     ni un chiffre lu sur un écran.
   - NVIDIA NIM est exclu, même pour chercher dans le code (exigence du
     responsable, 25 décembre 2026, JOURNAL O6.59).
@@ -156,6 +156,12 @@ S'applique à l'agent principal, que ce soit Claude Code ou Codex.
   - Leur livraison est relue comme toute autre. Elles suivent les mêmes règles
     d'écriture, de registre et de secret. Ni les messages du responsable, ni
     ses références privées, ni un fichier d'environnement ne leur sont envoyés.
+- **Rôles (exigence du responsable, 26 décembre 2026).** Le coordinateur ne
+  développe jamais rien lui-même. Il délègue, suit, relit et intègre. Tout code,
+  essai ou correctif part en mission, si petit soit-il ; résoudre un conflit
+  d'intégration et tenir les documents et les registres lui reviennent. Une
+  session mène le jeu, une autre l'outillage. Leurs noms sont dans
+  `docs/MISSIONS.md`. Un défaut du domaine de l'autre lui est transmis.
 - **Gérer et surveiller.** L'agent principal suit chaque session qu'il lance
   jusqu'à son résultat, relance ou arrête celle qui bloque, relit la livraison
   et n'arrête que les sessions qu'il a lancées.

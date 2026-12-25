@@ -13,6 +13,11 @@ reprise repart des fichiers de son dossier (`STATUS.md`, `PATCH.diff`).
 Scripts : `~/.claude/projects/<projet>/<session>/workflows/scripts/<nom>-<run>.js`,
 session `d6a714f1`. Dossiers : `.tmp/claude/<mission>-u/`.
 
+Sessions principales : `dev-frolicking-meerkat` mène le jeu, `dev-abstract-moth`
+(session `d6a714f1`) l'outillage. Les six missions ci-dessous sont suivies et
+intégrées par la session du jeu. Travail inachevé remis avec elles :
+`.tmp/claude/relais-jeu/RELAIS.md`.
+
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
 | `claude -p`, Sonnet | `.tmp/claude/owner-rules-u/MISSION.md` | `owner-rules` (O2.42 ; O3.7 et O2.43 intégrées) | en cours, reprise 26/12 00:10 après la coupure par la limite de cinq heures, deux heures au plus |
