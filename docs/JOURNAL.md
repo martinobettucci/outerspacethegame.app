@@ -9954,8 +9954,8 @@ Points tranchés :
 - **Version payante.** Servie par d'autres hébergeurs, dont plusieurs figurent sur
   la liste d'OpenRouter sans conservation. Crusoe : 0,10 $ par million de jetons
   lus, 0,40 $ par million écrits.
-- **Décision.** Le modèle gratuit reste fermé au dépôt. Le responsable choisit
-  entre la version payante et le retrait.
+- **Décision du responsable.** Les réglages d'OpenRouter et de NVIDIA restent dans
+  OpenCode. Ils sont seulement interdits pour ce projet : le lanceur les refuse.
 
 ## 2026-12-25 — O2.38 : un équipage consomme ce dont son peuple a besoin
 
