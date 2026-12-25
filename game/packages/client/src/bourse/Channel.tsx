@@ -1,11 +1,11 @@
+/** @spec docs/BACKLOG.md#O1-55 | docs/BOURSE.md §9 | docs/BROADCAST.md §§7.2/7.4 | docs/DESIGN_SYSTEM_APP.md §14.21 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3-2e | docs/BOURSE.md §§1–13 | docs/SCHEMA.md §088 | docs/DAT.md §14.32 | docs/DESIGN_SYSTEM_APP.md §14.53 | docs/MANUAL_PLAN.md §10.31 */
 /** @spec docs/BACKLOG.md#O3-2 | O3.2d | docs/BOURSE.md §§1–6, 9 | docs/BROADCAST.md §7 | docs/DESIGN_SYSTEM_APP.md §§8, 14.21 | docs/MANUAL_PLAN.md §§2, 5 */
-import { television } from '../broadcast/television';
-import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { BookOpen, FileSignature, Boxes, ChartNoAxesCombined, ClipboardList, Landmark, NotebookTabs, Radio,
-  RefreshCw, Truck, Warehouse, X } from 'lucide-react';
+import { useMemo, useRef, useState } from 'react';
+import { BookOpen, FileSignature, Boxes, ChartNoAxesCombined, ClipboardList, Landmark, NotebookTabs,
+  RefreshCw, Truck, Warehouse } from 'lucide-react';
 import { BOURSE_ORDER_HOURS, type BourseDesk, type BoursePlaceRow, type BoursePosition } from '@atg/shared';
 import { ChoiceBar } from '../exchange/controls';
 import { bourseApi, type BourseApi, Refusal } from './api';
@@ -27,57 +27,32 @@ const pages = { book: NotebookTabs, compare: ChartNoAxesCombined, orders: Clipbo
 interface Props {
   lang: Language;
   viewer: string;
-  presets: ReactNode;
-  sound: ReactNode;
-  close: () => void;
   guide: () => void;
 }
 
-export function BourseChannel({ lang, viewer, presets, sound, close, guide }: Props) {
+/** The Exchange station of the bridge, mounted in the main view. */
+export function BourseStation({ lang, viewer, guide }: Props) {
   const api = useMemo(() => bourseApi(viewer), [viewer]);
   const { awake, revision, refresh } = useReception();
   const reading = useReading(awake ? api.desk : null, revision);
   const t = copy[lang];
-  const set = useRef<HTMLElement>(null);
-
-  useLayoutEffect(() => {
-    set.current?.querySelector<HTMLButtonElement>('.relay-buttons [aria-pressed=true]')?.focus({ preventScroll: true });
-  }, []);
-  return <aside id="relay-receiver" ref={set} className="relay-set b4" lang={lang}
-    role="region" aria-label={t.title} data-testid="bourse-channel"
-    onKeyDown={event => {
-      if (event.key === 'Escape' && !event.defaultPrevented && !event.nativeEvent.isComposing) {
-        event.preventDefault();
-        event.stopPropagation();
-        close();
-      }
-    }}>
+  return <section className="b4 b4-station" lang={lang} aria-label={t.title} data-testid="bourse-station">
     <header className="b4-case">
       <div className="b4-ident">
-        <b aria-hidden>04</b>
-        <div>
-          <small><Radio size={16} aria-hidden />{television[lang].network}</small>
-          <h2>{t.title}</h2>
-        </div>
+        <b aria-hidden><ChartNoAxesCombined size={26} /></b>
+        <h1>{t.title}</h1>
       </div>
       {reading.state === 'ready' && <div className="b4-sync" title={t.asOf}>
         <strong><i aria-hidden />{reading.refreshing ? t.update : t.live}</strong>
         <time dateTime={reading.data.serverNow}>{formats(lang).date(reading.data.serverNow)}</time>
       </div>}
-      <div className="b4-vents" aria-hidden>
-        <span>{television[lang].news} <b>1–3</b></span>
-      </div>
-      {presets}
+      <div className="b4-vents" aria-hidden />
       <div className="b4-service">
-        {sound}
         <button type="button" className="b4-icon" aria-label={t.refresh} title={t.refresh} onClick={refresh}>
           <RefreshCw aria-hidden />
         </button>
         <button type="button" className="b4-icon" aria-label={t.guide} title={t.guide} onClick={guide}>
           <BookOpen aria-hidden />
-        </button>
-        <button type="button" className="b4-icon" aria-label={t.close} title={t.fold} onClick={close}>
-          <X aria-hidden />
         </button>
       </div>
     </header>
@@ -86,7 +61,7 @@ export function BourseChannel({ lang, viewer, presets, sound, close, guide }: Pr
       reading.state === 'loading' ? <Signal lang={lang} text={t.loading} /> :
         <Desk key={viewer} lang={lang} api={api} desk={reading.data} received={reading.received}
           revision={revision} refresh={refresh} />}
-  </aside>;
+  </section>;
 }
 
 function Desk({ desk, api, lang, refresh, revision, received }: {

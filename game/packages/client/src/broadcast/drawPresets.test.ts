@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-55 | docs/BROADCAST.md §7.4 | docs/DESIGN_SYSTEM_APP.md §14.21 */
 /** @verifies docs/BACKLOG.md#O3-2 | O3.2d | docs/BOURSE.md §§1–6, 9 | docs/BROADCAST.md §7 | docs/DESIGN_SYSTEM_APP.md §§8, 14.21 | docs/MANUAL_PLAN.md §§2, 5 */
 /** @verifies docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3 | docs/BROADCAST.md §1–§7 | docs/SCHEMA.md §074 | docs/DAT.md §14.5 | docs/DESIGN_SYSTEM_APP.md §14.15/§14.21 | docs/MANUAL_PLAN.md §5/§10.1 | docs/OVERHAUL.md §O6.9 */
 // drawPresets.test.ts
@@ -16,7 +17,7 @@ interface State {
   props: Record<string, unknown>;
 }
 const CALLER = { globalAlpha: 0.3, fillStyle: 'red', lineWidth: 9 };
-const KEYS = [1, 2, 3, 4] as const;
+const KEYS = [1, 2, 3] as const;
 
 function record(active: number, held: number, hover: number) {
   const ops: Op[] = [];
@@ -62,9 +63,9 @@ const keyOps = (ops: readonly Op[], key: number): string =>
   JSON.stringify(ops.filter((op) => Math.floor(op.x / 44) === key - 1));
 
 describe('drawPresets', () => {
-  it('preserves caller state and base transform in all 125 states', () => {
-    for (let code = 0; code < 125; code++) {
-      const { ops, state, depth } = record(code % 5, Math.floor(code / 5) % 5, Math.floor(code / 25));
+  it('preserves caller state and base transform in every state', () => {
+    for (let code = 0; code < 64; code++) {
+      const { ops, state, depth } = record(code % 4, Math.floor(code / 4) % 4, Math.floor(code / 16));
       expect(depth).toBe(0);
       expect(state).toEqual({ x: 0, y: 0, props: CALLER });
       expect(ops.some((op) => /^(setTransform|resetTransform|shadowBlur)$/.test(op.name))).toBe(false);
@@ -91,7 +92,7 @@ describe('drawPresets', () => {
       record(active, held, 0)
         .ops.filter((op) => op.name === 'clip')
         .map((op) => op.y);
-    expect(travel(0, 0)).toEqual([0, 0, 0, 0]);
+    expect(travel(0, 0)).toEqual([0, 0, 0]);
     expect(travel(key, 0)).toEqual(KEYS.map((k) => (k === key ? 2 : 0)));
     expect(travel(0, key)).toEqual(KEYS.map((k) => (k === key ? 3 : 0)));
     expect(travel(key, key)).toEqual(travel(0, key));
@@ -110,7 +111,7 @@ describe('drawPresets', () => {
     expect([Math.min(...ys), Math.max(...ys)]).toEqual([1, 41]);
   });
 
-  it.each([-1, 5, 1.5, NaN, Infinity])('treats invalid value %s as none', (value) => {
+  it.each([-1, 4, 1.5, NaN, Infinity])('treats invalid value %s as none', (value) => {
     expect(JSON.stringify(record(value, value, value).ops)).toBe(JSON.stringify(record(0, 0, 0).ops));
   });
 });

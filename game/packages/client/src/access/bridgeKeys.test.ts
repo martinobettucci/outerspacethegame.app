@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-55 | docs/BOURSE.md §9 | docs/BROADCAST.md §§7.2/7.4 | docs/DESIGN_SYSTEM_APP.md §14.21 | docs/MANUAL_PLAN.md §10.32 */
 /** @verifies docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
 import { describe, expect, it } from 'vitest';
 import { bridgeKey, keyCap, routes } from './bridgeKeys.js';
@@ -9,6 +10,7 @@ const CAPS: readonly (readonly [Route, string])[] = [
   ['planet', 'P'],
   ['fleet', 'F'],
   ['market', 'M'],
+  ['bourse', 'X'],
   ['comms', 'C'],
   ['factions', 'B'],
   ['defense', 'D'],
@@ -151,6 +153,7 @@ describe('routes', () => {
         'Planets',
         'Fleet',
         'Market',
+        'Exchange',
         'Comms',
         'Factions',
         'Defense',
@@ -167,6 +170,7 @@ describe('routes', () => {
         'Planètes',
         'Flotte',
         'Marché',
+        'Bourse',
         'Communications',
         'Factions',
         'Défense',

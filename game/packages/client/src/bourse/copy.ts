@@ -1,16 +1,16 @@
+/** @spec docs/BACKLOG.md#O1-55 | docs/BOURSE.md §9 | docs/BROADCAST.md §§7.2/7.4 | docs/DESIGN_SYSTEM_APP.md §14.21 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3-2e | docs/BOURSE.md §§1–13 | docs/SCHEMA.md §088 | docs/DAT.md §14.32 | docs/DESIGN_SYSTEM_APP.md §14.53 | docs/MANUAL_PLAN.md §10.31 */
 /** @spec docs/BACKLOG.md#O3-4 | docs/BOURSE.md §§2–5/10/11 | docs/DAT.md §14.31 | docs/SCHEMA.md §087 | docs/BALANCE_LOG.md Round 26 | docs/MANUAL_PLAN.md §10.30 */
 /** @spec docs/BACKLOG.md#O3-2 | O3.2d | docs/BOURSE.md §§1–6, 9 | docs/BROADCAST.md §7 | docs/DESIGN_SYSTEM_APP.md §§8, 14.21 | docs/MANUAL_PLAN.md §§2, 5 */
 import type { Language } from './market';
-import { relayCopy } from './relayCopy';
 
 const en = {
-  ...relayCopy.en,
+  title: 'Galactic Exchange', refresh: 'Refresh', loading: 'Contacting the exchange…',
   options: 'Options', maturity: 'Maturity', shipment: 'Delivery by', spot: 'Spot', term: 'Series',
   opensWithOrder: 'The first resting order sets the date for this place. The dates shown are estimates until signing.',
   noSeries: 'No open series', endsEarly: 'Any open part expires no later than maturity.',
   awaitTerm: 'Available at maturity', processing: 'Settling', atTerm: 'Forward position',
-  guide: 'Codex', live: 'On air', update: 'Updating',
+  guide: 'Codex', live: 'Live', update: 'Updating',
   loadingBook: 'Reading the book…', loadingQuotes: 'Comparing places…',
   retry: 'Try again', sections: 'Exchange desks', asOf: 'Last reading', back: 'Back',
   book: 'Book', compare: 'Compare', orders: 'Orders', positions: 'Positions', trips: 'Manifest',
@@ -85,7 +85,7 @@ const en = {
 };
 
 const fr: typeof en = {
-  ...relayCopy.fr,
+  title: 'Bourse galactique', refresh: 'Actualiser', loading: 'Connexion à la Bourse…',
   options: 'Options', maturity: 'Échéance', shipment: 'Livraison avant le', spot: 'Comptant', term: 'Série',
   opensWithOrder: 'Le premier ordre en attente fixe la date de cette place. Les dates affichées sont estimées avant signature.',
   noSeries: 'Série non ouverte', endsEarly: 'Le solde de l’ordre expire au plus tard à l’échéance.',

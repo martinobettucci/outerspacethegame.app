@@ -1017,6 +1017,9 @@ lower third, the complete transcript and the tuning indicators. The
 drawer lives below dialogs and leaves the main navigation accessible.
 Use the unsmoothed original presenter frames. Reduce movement, glass
 and audio independently. Never tint or occlude the actual report text.
+Below 640 px of height the picture shrinks as a whole and the tape and
+meter strip is hidden, so that the three presets, the sound key and the
+report controls are all visible without scrolling.
 
 ### 14.22 Manual tuning
 

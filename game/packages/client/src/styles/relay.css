@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-55 | docs/BOURSE.md §9 | docs/BROADCAST.md §§7.2/7.4 | docs/DESIGN_SYSTEM_APP.md §14.21 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3-2 | O3.2d | docs/BOURSE.md §§1–6, 9 | docs/BROADCAST.md §7 | docs/DESIGN_SYSTEM_APP.md §§8, 14.21 | docs/MANUAL_PLAN.md §§2, 5 */
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3 | docs/BROADCAST.md §1–§7 | docs/SCHEMA.md §074 | docs/DAT.md §14.5 | docs/DESIGN_SYSTEM_APP.md §14.15/§14.21 | docs/MANUAL_PLAN.md §5/§10.1 | docs/OVERHAUL.md §O6.9 */
@@ -57,8 +58,6 @@
 .relay-lines[data-copy=full] .relay-transcript{padding-right:5px;max-height:105px;scrollbar-color:#86c1ad #05101a}
 .relay-a11y{position:absolute;clip-path:inset(50%);white-space:nowrap;overflow:hidden;width:1px;height:1px}
 .relay-preset{display:flex;gap:8px;justify-content:space-between}
-.relay-preset .relay-drum{padding:0;width:146px;height:55px;display:block;background:transparent;overflow:hidden}
-.relay-drum img{display:block}
 .relay-buttons{position:relative;display:flex;align-items:flex-start;flex:none;height:59px}
 .relay-buttons button b {
   position:absolute;bottom:0;left:1px;right:1px;
@@ -102,5 +101,15 @@
 @media (max-height:809px){
  .relay-set{gap:6px}
  .relay-lines[data-copy=full] .relay-transcript{max-height:82px}
+}
+/* A phone held sideways: the picture shrinks as a whole, so every key and
+   the transport stay on screen. The bar meters repeat the lamp of the set. */
+@media (max-height:639px){
+ .relay-set{gap:4px;padding:5px 16px 4px;width:420px}
+ .relay-glass{zoom:.52;justify-self:center}
+ .relay-transport,.relay-mark{display:none}
+ .relay-transcript{margin:4px 0 3px;max-height:57px}
+ .relay-lines{padding:5px 13px 4px;width:384px;box-sizing:border-box}
+ .relay-lines[data-copy=full] .relay-transcript{max-height:57px}
 }
 @media(prefers-reduced-motion:reduce){.relay-set{animation:none}.relay-unit button:not([disabled]):active{transform:none}}

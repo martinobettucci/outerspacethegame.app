@@ -1,12 +1,13 @@
+/** @spec docs/BACKLOG.md#O1-55 | docs/BOURSE.md §9 | docs/BROADCAST.md §§7.2/7.4 | docs/DESIGN_SYSTEM_APP.md §14.21 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3-2 | O3.2d | docs/BOURSE.md §§1–6, 9 | docs/BROADCAST.md §7 | docs/DESIGN_SYSTEM_APP.md §§8, 14.21 | docs/MANUAL_PLAN.md §§2, 5 */
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3 | docs/BROADCAST.md §1–§7 | docs/SCHEMA.md §074 | docs/DAT.md §14.5 | docs/DESIGN_SYSTEM_APP.md §14.15/§14.21 | docs/MANUAL_PLAN.md §5/§10.1 | docs/OVERHAUL.md §O6.9 */
 // drawPresets.ts
 type Point = readonly [x: number, y: number];
 type Stop = readonly [offset: number, color: string];
-type Digit = 1 | 2 | 3 | 4;
+type Digit = 1 | 2 | 3;
 type Ctx = CanvasRenderingContext2D;
 
-const DIGITS: readonly Digit[] = [1, 2, 3, 4];
+const DIGITS: readonly Digit[] = [1, 2, 3];
 const CELL = 44;
 export const PRESET_WIDTH = CELL * DIGITS.length;
 const HEIGHT = 42;
@@ -66,14 +67,9 @@ function strokeDigit(ctx: Ctx, digit: Digit, offset: Point, width: number, color
     ctx.arc(0, -3.3, 4.2, 1.05 * Math.PI, 3 * Math.PI - 2 * Math.atan(10.8 / 4.2));
     ctx.lineTo(-4.2, 7.5);
     ctx.lineTo(4.2, 7.5);
-  } else if (digit === 3) {
+  } else {
     ctx.arc(0, -3.9, 3.6, 1.15 * Math.PI, 2.5 * Math.PI);
     ctx.arc(0, 3.6, 3.9, 1.5 * Math.PI, 2.85 * Math.PI);
-  } else {
-    ctx.moveTo(2.4, 7.5);
-    ctx.lineTo(2.4, -7.5);
-    ctx.lineTo(-5, 2.2);
-    ctx.lineTo(5.1, 2.2);
   }
   ctx.lineWidth = width;
   ctx.strokeStyle = color;
@@ -184,7 +180,7 @@ function drawKey(ctx: Ctx, digit: Digit, active: boolean, held: boolean, hover: 
   ctx.restore();
 }
 
-/** Draws the full 176x42 bank. Key arguments are 1..4; 0 means none. */
+/** Draws the full 132x42 bank. Key arguments are 1..3; 0 means none. */
 export function drawPresets(
   ctx: CanvasRenderingContext2D,
   active: number,

@@ -2,6 +2,8 @@
 
 ## [Non publié]
 
+- **Bourse et télévision** — La Bourse a son entrée dans le menu de gauche, sous le Marché, avec la touche X. La télévision ne garde que l’information et ses trois touches : la molette, qui faisait double emploi, et la chaîne 4 disparaissent. Un poste réglé sur l’ancienne chaîne 4 s’ouvre sur la chaîne 1. Sur un écran bas, l’image se réduit et toutes les commandes restent visibles.
+
 - **Production à bord** — Avant de lancer une conversion, un traitement par lot ou la collecte de débris, la fiche annonce ce qui sera chargé et ce qui sera perdu faute de place, ou l’ingrédient manquant. Un système déjà en marche est compté à partir de maintenant. Le collecteur complète désormais un conteneur de débris entamé.
 
 - **Quai en français** — Les stocks à terre et le sélecteur de réserve affichent les ressources en français.

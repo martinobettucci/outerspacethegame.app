@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-55 | docs/BOURSE.md §9 | docs/BROADCAST.md §§7.2/7.4 | docs/DESIGN_SYSTEM_APP.md §14.21 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
 /**
  * Keyboard routes of the bridge: which key opens which screen, and which
@@ -13,6 +14,7 @@ export type Route =
   | 'planet'
   | 'fleet'
   | 'market'
+  | 'bourse'
   | 'comms'
   | 'factions'
   | 'defense'
@@ -63,6 +65,7 @@ const KEY_CAPS: Readonly<Record<Route, string>> = {
   planet: 'P',
   fleet: 'F',
   market: 'M',
+  bourse: 'X',
   comms: 'C',
   factions: 'B',
   defense: 'D',
@@ -79,6 +82,7 @@ const LISTED_ROUTES: readonly ListedRoute[] = [
   'planet',
   'fleet',
   'market',
+  'bourse',
   'comms',
   'factions',
   'defense',
@@ -94,6 +98,7 @@ const COPY: Readonly<Record<BridgeLang, Readonly<Record<ListedRoute, RouteCopy>>
     planet: { title: 'Planets', hint: 'Set foot on the ground you govern.' },
     fleet: { title: 'Fleet', hint: 'Inspect your ships, crew and cargo.' },
     market: { title: 'Market', hint: 'Compare offers and trade goods.' },
+    bourse: { title: 'Exchange', hint: 'Read the order books and sign a trade between worlds.' },
     comms: { title: 'Comms', hint: 'Open the channel and read what came in.' },
     factions: { title: 'Factions', hint: 'See which banners fly, and who stands under them.' },
     defense: { title: 'Defense', hint: 'Review your garrison, orders and combat reports.' },
@@ -107,6 +112,7 @@ const COPY: Readonly<Record<BridgeLang, Readonly<Record<ListedRoute, RouteCopy>>
     planet: { title: 'Planètes', hint: 'Posez le pied sur le sol que vous gouvernez.' },
     fleet: { title: 'Flotte', hint: 'Inspectez vos vaisseaux, leurs équipages et leurs soutes.' },
     market: { title: 'Marché', hint: 'Comparez les offres et échangez vos marchandises.' },
+    bourse: { title: 'Bourse', hint: 'Lisez les carnets d’ordres et signez un échange entre mondes.' },
     comms: { title: 'Communications', hint: 'Ouvrez le canal et lisez ce qui vous est parvenu.' },
     factions: { title: 'Factions', hint: 'Voyez quelles bannières flottent et qui s’y rallie.' },
     defense: { title: 'Défense', hint: 'Consultez la garnison, les ordres et les rapports de combat.' },

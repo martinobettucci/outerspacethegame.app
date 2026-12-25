@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-55 | docs/BOURSE.md §9 | docs/BROADCAST.md §§7.2/7.4 | docs/DESIGN_SYSTEM_APP.md §14.21 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3-2e | docs/BOURSE.md §§1–13 | docs/SCHEMA.md §088 | docs/DAT.md §14.32 | docs/DESIGN_SYSTEM_APP.md §14.53 | docs/MANUAL_PLAN.md §10.31 */
 /** @spec docs/BACKLOG.md#O3-2f | docs/BOURSE.md §§5/12 | docs/DAT.md §14.31 | docs/DESIGN_SYSTEM_APP.md §14.52 | docs/ANIMATION.md §7 | docs/MANUAL_PLAN.md §10.30 */
@@ -5,7 +6,7 @@
 /** @spec docs/BACKLOG.md#O3-2 | O3.2d | docs/BOURSE.md §§1–6, 9 | docs/BROADCAST.md §7 | docs/DESIGN_SYSTEM_APP.md §§8, 14.21, 14.50 | docs/MANUAL_PLAN.md §§2, 5 */
 export const bourseCopy = {
   en: {
-    lead: 'Open TV on the bridge, or press N with shortcuts enabled. Select the Exchange preset or press its number key with the set in focus. Use the arrow keys on the desk tabs. Escape takes you back from a review or folds the set.',
+    lead: 'Open Exchange below Market in the left rail. The letter beside its name opens it when shortcuts are enabled. Use the arrow keys on the desk tabs. Escape takes you back from a review.',
     access: 'Finding a place',
     places: 'Each planet keeps its own book. You can trade from afar once a crewed ship has docked there or hovered over it. A probe cannot make that visit. Search by name. At home, open the place with a permanent Merchant governor or the Merchant’s own ship on site. War, bans and trade restrictions block new orders. Closing the place or losing its Merchant cancels resting orders. Existing titles and deliveries still stand.',
     prices: 'Reading the book',
@@ -15,7 +16,6 @@ export const bourseCopy = {
     order: 'Choose a duration and a single depot. An immediate order cancels whatever cannot trade at once. Other orders wait until they fill, expire or you cancel them. Better prices trade first, then older orders, at the resting price. You cannot trade with your own order.',
     receipt: 'Read the receipt for the lock, bond, fee, deadline and protection. A preview reserves nothing. Sign to send the same limit and quantity. Check the signed result for actual fills. Read the amount after fees. Away from home each fill rounds its fee up to a milli-tonne. Small fills can cost more together. Trading on your own market carries no fee.',
     depots: 'Locked goods are unavailable for local use. In Depots, adjust the fader by resource, down to zero. This cap includes bonds and carrier rewards. Decreasing it keeps existing promises in place. Local orders and titles are exempt. Water, food and oxygen must still cover the residents’ vital needs. A title here or stock already at the place needs no delivery bond. Cancelling an open order releases only its unfilled part and the associated bond.',
-    tuner: 'On the TV keys, Elias, Sable and Iri present the news. Press Trade for the Exchange. The amber line marks the current channel. The number on each key works on the keyboard while the set is open and you are not typing.',
     clearing: 'Titles and delivery',
     series: 'Forward series',
     forward: 'Choose Spot for an immediate position or a duration on the keys above the book. Each place sets its own maturity when the first order rests there. Compare shows the actual date at each place. The same date covers every pair there. A receipt can estimate a new date. Read it again if the series changes before signature.',
@@ -36,7 +36,7 @@ export const bourseCopy = {
     late: 'Late period after the deadline', allowance: 'Receipt limit per UTC day while restricted', warning: 'An executed trade ends remaining initial protection for both sides. The receipt limit still applies. Delivery and withdrawal do not count twice.',
   },
   fr: {
-    lead: 'Ouvrez la télévision de la passerelle avec TV ou avec N si les raccourcis sont actifs. Sélectionnez Bourse ou tapez le numéro de la chaîne dans le téléviseur. Les flèches parcourent les onglets. Échap quitte une vérification ou replie le poste.',
+    lead: 'Ouvrez Bourse sous Marché, dans le menu de gauche. La lettre inscrite à côté du nom l’ouvre aussi si les raccourcis sont actifs. Les flèches parcourent les onglets. Échap quitte une vérification.',
     access: 'Trouver une place',
     places: 'Chaque planète tient son propre carnet. Une escale ou un survol avec équipage permet ensuite de négocier à distance. Une sonde ne suffit pas. Recherchez la place par son nom. Chez vous, nommez un Marchand gouverneur permanent ou amenez son vaisseau personnel sur place pour ouvrir le carnet. Guerre et interdiction de commercer bloquent les nouveaux ordres. La fermeture ou le départ du Marchand annule les ordres en attente. Les titres et les livraisons restent dus.',
     prices: 'Lire le carnet',
@@ -46,7 +46,6 @@ export const bourseCopy = {
     order: 'Choisissez une durée et un seul dépôt. Un ordre immédiat annule le solde non exécuté. Les autres restent ouverts jusqu’à exécution, expiration ou annulation. Le meilleur cours passe en premier, puis l’ordre le plus ancien. Le cours de l’ordre déjà en carnet s’applique. Vos propres ordres ne peuvent pas se croiser.',
     receipt: 'Vérifiez sur le reçu le blocage, la caution, les frais, l’échéance et la protection. Cet aperçu ne réserve rien. La signature envoie la même limite et la même quantité. Consultez le reçu signé pour les exécutions réelles. Vérifiez le montant après frais. Chaque exécution hors de chez vous arrondit les frais au millième de tonne supérieur. Un achat fractionné peut coûter plus cher. Vous ne payez pas de frais sur votre place.',
     depots: 'Le stock bloqué devient indisponible sur le monde. Dans Dépôts, réglez le curseur par ressource jusqu’à zéro. Le plafond inclut cautions et primes de transport. Les engagements précédents restent valables. Il ne limite ni les ordres sur place ni les titres. Les habitants conservent une réserve vitale d’eau, de nourriture et d’oxygène. Un titre local ou un stock sur place dispense de caution. L’annulation libère uniquement le solde non exécuté et la caution associée.',
-    tuner: 'Sur le téléviseur, les touches Elias, Sable et Iri ouvrent le journal. Bourse donne accès aux échanges. Le trait ambré indique la chaîne choisie. Téléviseur ouvert, vous pouvez aussi utiliser le chiffre de la touche en dehors des champs de saisie.',
     clearing: 'Titres et livraisons',
     series: 'Séries à terme',
     forward: 'Dans le carnet, choisissez Comptant ou une durée. Le premier ordre en attente fixe l’échéance pour toutes les paires de la place. Consultez la date propre à chaque planète dans Comparer. Tant que la série n’est pas ouverte, le reçu donne une estimation. Si la date change avant signature, demandez un nouveau reçu.',

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-55 | docs/BOURSE.md §9 | docs/BROADCAST.md §§7.2/7.4 | docs/DESIGN_SYSTEM_APP.md §14.21 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @verifies docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
@@ -58,6 +59,10 @@ test('Follow the same player through each station and the television', async ({ 
     market: [
       ['Port authority', 'Census', 'Auctions', 'Oxygen', 'basic'],
       ['Capitainerie', 'Recensement', 'Enchères', 'Oxygène', 'de base'],
+    ],
+    exchange: [
+      ['Galactic Exchange', 'Quantity', 'Depots'],
+      ['Bourse galactique', 'Quantité', 'Dépôts'],
     ],
     comms: [
       ['Signals', 'Charts', 'Access', '0 open', '0 waiting'],
@@ -129,6 +134,7 @@ test('Follow the same player through each station and the television', async ({ 
       ['fleet', fr ? 'Flotte' : 'Fleet'],
       ['defense', fr ? 'Défense' : 'Defense'],
       ['market', fr ? 'Marché' : 'Market'],
+      ['exchange', fr ? 'Bourse' : 'Exchange'],
       ['comms', fr ? 'Communications' : 'Comms'],
       ['factions', 'Factions'],
     ] as const) {
@@ -157,8 +163,8 @@ test('Follow the same player through each station and the television', async ({ 
     const set = page.locator('#relay-receiver');
     const presets = set.getByRole('group', { name: fr ? 'Chaînes du téléviseur' : 'Channel presets' });
     async function checkReceiver(channel: number) {
-      await expect(presets.getByRole('button')).toHaveCount(4);
-      for (const [i, name] of ['Elias', 'Sable', 'Iri', fr ? 'Bourse' : 'Trade'].entries()) {
+      await expect(presets.getByRole('button')).toHaveCount(3);
+      for (const [i, name] of ['Elias', 'Sable', 'Iri'].entries()) {
         const number = i + 1;
         const preset = presets.getByRole('button', {
           name: new RegExp('^' + (fr ? 'Chaîne' : 'Channel') + ' ' + number + ' ·'),
@@ -176,14 +182,9 @@ test('Follow the same player through each station and the television', async ({ 
     await key(page, '3');
     await checkReceiver(3);
     await key(page, '4');
-    await expect(page.getByTestId('bourse-channel')).toBeVisible();
-    await checkReceiver(4);
-    await photo(lang + '-exchange');
-    await presets.getByRole('button', { name: /Iri Vaal/ }).click();
     await checkReceiver(3);
-    await presets.getByRole('button', { name: fr ? 'Chaîne 4 · Bourse' : 'Channel 4 · Exchange' }).click();
-    await checkReceiver(4);
     await key(page, 'Escape');
+    await expect(set).toHaveCount(0);
     await button(nav, 'Codex').click();
     await photo(lang + '-manual');
     await key(page, 'Escape');

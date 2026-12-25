@@ -5,7 +5,6 @@ import { calibrationGlass } from './calibrationGlass';
 import { dressCabinet } from './dressCabinet';
 import { jetMeter } from '../scenes/three/jetMeter';
 import { panelHealth } from '../scenes/three/panelHealth';
-import { tuningDrum } from '../broadcast/tuningDrum';
 import { clockWords, instrument } from './instrument';
 import { BRIDGE_ACCESS_DEFAULTS } from './BridgeAccess';
 import { DEFAULT_ACCESS_PROFILE } from './accessProfile';
@@ -38,7 +37,6 @@ describe('Standing instrument desk', () => {
   it.each([
     ['engine', (quiet: boolean) => jetMeter(0.98, 0.64, quiet)],
     ['repair', (quiet: boolean) => panelHealth(0.3, true, quiet)],
-    ['receiver', (quiet: boolean) => tuningDrum(2, quiet)],
   ] as const)('leaves the %s illustration intact without a private animation', (_, asset) => {
     const quiet = decodeURIComponent(asset(true)),
       active = decodeURIComponent(asset(false));

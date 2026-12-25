@@ -9152,7 +9152,7 @@ Le responsable fixe deux seuils hebdomadaires dans `CLAUDE_PROJECT.md` : sous 8 
 
 Retour du responsable depuis son téléphone : la télévision a deux sélecteurs de chaînes, et la Bourse n’est accessible que par elle, ce qui paraît incohérent. Les deux constats sont exacts. La molette parcourt les chaînes 1 à 3, juste à côté de touches qui font la même chose. La Bourse n’existe que comme chaîne 4.
 
-Décision : la Bourse devient un poste de la passerelle, sous le Marché, avec la touche E et une entrée dans les commandes. La télévision ne garde que l’information et ses trois touches. Les touches restent plutôt que la molette, car elles nomment chaque présentateur et s’atteignent en un geste. Écarté : garder aussi la chaîne 4 comme raccourci, car deux entrées pour le même poste recréent le défaut signalé. Écarté : un onglet du Marché, car la Bourse a déjà huit onglets. Les règles d’échange et le serveur ne changent pas.
+Décision : la Bourse devient un poste de la passerelle, sous le Marché, avec la touche X et une entrée dans les commandes. La touche E tourne déjà la caméra. La télévision ne garde que l’information et ses trois touches. Les touches restent plutôt que la molette, car elles nomment chaque présentateur et s’atteignent en un geste. Écarté : garder aussi la chaîne 4 comme raccourci, car deux entrées pour le même poste recréent le défaut signalé. Écarté : un onglet du Marché, car la Bourse a déjà huit onglets. Les règles d’échange et le serveur ne changent pas.
 
 ### 2026-12-25 · O2.28 · Soutes agrandies
 
@@ -9180,3 +9180,9 @@ Décision : la Bourse devient un poste de la passerelle, sous le Marché, avec l
 - Constat du responsable : on peut payer un déblocage sans comprendre qu’il donne seulement le droit de construire. La construction se paie ensuite et demande un emplacement.
 - Retenu : une seule fenêtre de confirmation, partout où l’on débloque. Elle sépare le prix payé maintenant, le prix de construction et l’emplacement.
 - Point tranché. Un manque de ressources ou de place avertit sans bloquer, car débloquer d’avance est un choix de jeu valable.
+
+### 2026-12-25 · O1.55 · La Bourse quitte la télévision
+
+- Le poste de Bourse garde ses huit bureaux, ses routes et ses règles. Il cesse de lire le serveur dès qu’on le quitte.
+- Défaut trouvé sur la vue téléphone : la télévision dépassait le bas de l’écran, et ses commandes de lecture restaient hors de vue. Sous 640 px de haut, l’image se réduit et la bande magnétique est masquée. La preuve jouée refuse tout défilement du poste.
+- La clé d’une touche mémorisée 4 est relue comme 1, sans migration.

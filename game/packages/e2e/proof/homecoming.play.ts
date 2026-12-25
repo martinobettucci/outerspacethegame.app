@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-55 | docs/BOURSE.md §9 | docs/BROADCAST.md §7.2 | docs/DESIGN_SYSTEM_APP.md §14.21 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O6-38 | docs/OVERHAUL.md §§O6.32, O6.38 */
 /** @verifies docs/BACKLOG.md#O6-38 | docs/OVERHAUL.md §§O6.32, O6.38 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/13/23 | docs/DAT.md §14.26 */
@@ -129,13 +130,12 @@ test('Awaken by keyboard, recover from both refusals and return to the same brid
 
   // Permanent Scientific politics do not grant the Merchant's authority.
   const tv = button('News TV');
+  const rail = nav.getByRole('button', { name: /^Exchange/ });
   const exchange = page.getByRole('region', { name: 'Galactic Exchange', exact: true });
   const news = page.getByRole('region', { name: 'Relay news receiver' });
   const place = async () => {
     await expect(exchange).toBeVisible({ timeout: 45000 });
-    const fourth = button('Channel 4 · Exchange', exchange);
-    await expect(fourth).toBeFocused();
-    await expect(fourth).toHaveAttribute('aria-pressed', 'true');
+    await expect(rail).toHaveAttribute('aria-current', 'page');
     const places = exchange.getByRole('group', { name: 'Places', exact: true });
     await expect(places).toContainText(home!, { timeout: 45000 });
     await expect(places.getByRole('button')).toHaveCount(1);
@@ -143,19 +143,20 @@ test('Awaken by keyboard, recover from both refusals and return to the same brid
     await expect(exchange).toContainText('A Merchant must govern here to open the book.');
     await expect(button('Open place', exchange)).toBeDisabled();
   };
-  const fold = async () => {
-    await key('Escape');
+  const leave = async () => {
+    await key('g');
     await expect(exchange).toHaveCount(0);
-    await expect(tv).toBeFocused();
-    await expect(tv).toHaveAttribute('aria-expanded', 'false');
   };
   await expect(tv).toHaveAttribute('aria-expanded', 'false');
   await key('n');
   await expect(news).toBeVisible({ timeout: 45000 });
-  await key('4');
+  await expect(news.getByRole('group', { name: 'Channel presets' }).getByRole('button')).toHaveCount(3);
+  await key('n');
+  await expect(news).toHaveCount(0);
+  await key('x');
   await place();
   await shot('02-merchant-required');
-  await fold();
+  await leave();
 
   await press(button('Log out'));
   await press(register);
@@ -195,10 +196,10 @@ test('Awaken by keyboard, recover from both refusals and return to the same brid
   await expect(page.getByRole('main')).toBeFocused();
   await shot('05-return');
   await expect(tv).toHaveAttribute('aria-expanded', 'false');
-  await key('n');
+  await key('x');
   await place();
   await expect(news).toHaveCount(0);
   await shot('06-same-place');
-  await fold();
+  await leave();
   expect(errors).toEqual([]);
 });

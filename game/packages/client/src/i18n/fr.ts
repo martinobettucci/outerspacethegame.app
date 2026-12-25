@@ -124,6 +124,7 @@ export const fr = {
     planets: 'Planètes',
     fleet: 'Flotte',
     market: 'Marché',
+    bourse: 'Bourse',
     comms: 'Communications',
     factions: 'Factions',
     comingP3: 'Déplacements et télescopes',

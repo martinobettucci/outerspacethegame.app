@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-55 | docs/BOURSE.md §9 | docs/BROADCAST.md §§7.2/7.4 | docs/DESIGN_SYSTEM_APP.md §14.21 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3-2 | O3.2d | docs/BOURSE.md §§1–6, 9 | docs/BROADCAST.md §7 | docs/DESIGN_SYSTEM_APP.md §§8, 14.21 | docs/MANUAL_PLAN.md §§2, 5 */
 import { useCallback, useEffect, useState } from 'react';
 import { Refusal } from './api';
@@ -41,7 +42,7 @@ export function useReading<T>(read: Read<T> | null, revision: number, retain = t
 }
 
 /** One refresh cadence for the desk and its visible book or comparison.
- * A hidden or disconnected TV holds no private reading. */
+ * A hidden or disconnected station holds no private reading. */
 export function useReception() {
   const [revision, tick] = useState(0);
   const refresh = useCallback(() => tick(n => n + 1), []);

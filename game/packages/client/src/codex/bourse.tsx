@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-55 | docs/BOURSE.md §9 | docs/BROADCAST.md §§7.2/7.4 | docs/DESIGN_SYSTEM_APP.md §14.21 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3-2e | docs/BOURSE.md §§1–13 | docs/SCHEMA.md §088 | docs/DAT.md §14.32 | docs/DESIGN_SYSTEM_APP.md §14.53 | docs/MANUAL_PLAN.md §10.31 */
 /** @spec docs/BACKLOG.md#O3-2 | O3.2d | docs/BOURSE.md §§1–6, 9 | docs/BROADCAST.md §7 | docs/DESIGN_SYSTEM_APP.md §§8, 14.21, 14.50 | docs/MANUAL_PLAN.md §§2, 5 */
@@ -5,7 +6,6 @@ import { ChartNoAxesCombined } from 'lucide-react';
 import { BOURSE_BOND_BP, BOURSE_DEFAULT_SHARE_PCT, BOURSE_DELIVERY_DAYS, BOURSE_HOUSE_BP, BOURSE_LATE_DAYS,
   BOURSE_LOAD_HOURS, BOURSE_MAX_MT, BOURSE_MIN_MT, BOURSE_MT_PER_T, BOURSE_ORDER_HOURS,
   BOURSE_VITAL_DAYS, BOURSE_TERM_DAYS, COMBAT } from '@atg/shared';
-import { relayCopy } from '../bourse/relayCopy';
 import { bourseCopy } from './bourseCopy';
 import { codexEn } from './strings';
 import { localizedPlate } from './handbookPlates';
@@ -30,8 +30,7 @@ export function BourseBody({ lang = 'en' }: CodexBodyContext) {
     [c.allowance, format.format(COMBAT.receiptLimitT) + ' T'],
   ];
   return <div lang={lang} className="ls-book-exchange">
-    <p><strong>{relayCopy[lang].preset}</strong> · {c.lead}</p>
-    <p>{c.tuner}</p>
+    <p>{c.lead}</p>
     <h4>{c.access}</h4>
     <p>{c.places}</p>
     <h4>{c.prices}</h4>

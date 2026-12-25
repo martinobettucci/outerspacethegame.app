@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-55 | docs/BOURSE.md §9 | docs/BROADCAST.md §§7.2/7.4 | docs/DESIGN_SYSTEM_APP.md §14.21 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1-48 | docs/DAT.md §14.64 | docs/DESIGN_SYSTEM_APP.md §14.83 | docs/SCHEMA.md §097 | docs/MANUAL_PLAN.md §10.64 */
 /** @spec docs/BACKLOG.md#O6-42 | docs/OVERHAUL.md §O6.42 | docs/DESIGN_SYSTEM_APP.md §14.84 | docs/MANUAL_PLAN.md §10.65 */
 /** @spec docs/BACKLOG.md#O6-39 | docs/BACKLOG.md#O6-30 | docs/DESIGN_GUIDE.md §3.2-v2 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.62 | docs/SCHEMA.md §096 | docs/DESIGN_SYSTEM_APP.md §14.82 | docs/MANUAL_PLAN.md §10.63 */
@@ -375,7 +376,7 @@ export const codexEn = {
     escape:
       'Switch off Keyboard shortcuts to ignore bridge letters and the TV key. You can still open each station from its button. In Commands, type a destination or its key, use the arrows and press Enter. Escape clears a search, then closes the panel. Restore defaults resets the display and shortcuts on this device, including for other commanders. Your language stays the same.',
     relay:
-      'Press N or the TV key to unfold Relay. Tune with 1, 2 or 3 for Elias Venn, Sable Nine or Iri Vaal. Use the station dial or its left and right arrows to change the channel. The three anchors cover the same known sector. Key 4 marked Trade opens the Galactic Exchange. The lit underline shows which key is engaged. Select Hold to pause, use Up and Down for the previous or next report, rewind to start over, or press Text to read the entire story. On tuning, each presenter names the station. The TV sound key silences the set while the game stays audible. The small arrow beside the station name moves the set across the bridge. Escape folds it away.',
+      'Press N or the TV key to unfold Relay. Tune with 1, 2 or 3 for Elias Venn, Sable Nine or Iri Vaal. The left and right arrows also change the channel. The three anchors cover the same known sector. The lit underline shows which key is engaged. Select Hold to pause, use Up and Down for the previous or next report, rewind to start over, or press Text to read the entire story. On tuning, each presenter names the station. The TV sound key silences the set while the game stays audible. The small arrow beside the station name moves the set across the bridge. Escape folds it away.',
     editions:
       'Only confirmed events within your current coverage appear. Both gate endpoints must be visible. A projected opening needs confirmation. Check tolls and entry permissions on the chart before you leave. A governor appointment is private to the ruling Sovereign. Access changes can withdraw an item even on hold.',
     field:

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-55 | docs/BOURSE.md §9 | docs/BROADCAST.md §§7.2/7.4 | docs/DESIGN_SYSTEM_APP.md §14.21 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3-2 | docs/BACKLOG.md#O6-32 | docs/BOURSE.md §§1–6/9/10 | docs/BROADCAST.md §7 | docs/AUDIO_PLAN.md §11 | docs/DESIGN_SYSTEM_APP.md §14.21 | docs/MANUAL_PLAN.md §5 | docs/OVERHAUL.md §O6.32 */
 /** @spec docs/BACKLOG.md#O3-4 | docs/BOURSE.md §§2–5/10/11 | docs/DAT.md §14.31 | docs/SCHEMA.md §087 | docs/BALANCE_LOG.md Round 26 | docs/MANUAL_PLAN.md §10.30 */
 /** @spec docs/BACKLOG.md#O3-2f | docs/BOURSE.md §§5/12 | docs/DAT.md §14.31 | docs/DESIGN_SYSTEM_APP.md §14.52 | docs/ANIMATION.md §7 | docs/MANUAL_PLAN.md §10.30 */
@@ -51,14 +52,11 @@ async function hear(p: Page, label: string, ear: Recording | undefined, action: 
   const sample = await ear(label, 1570, action);
   expect(sample.peak, label).toBeGreaterThan(-58);
 }
-export async function tune(p: Page, manual = false, ear?: Recording) {
-  if (manual) await button(p, 'News TV').click();
-  else await key(p, 'n');
-  const preset = button(p, 'Channel 4 · Exchange');
-  await expect(preset).toBeVisible();
-  if (manual) await preset.click();
-  else await hear(p, 'ticker', ear, () => key(p, '4'));
-  await expect(tv(p)).toBeVisible();
+/** Open the Exchange station from the rail or with its letter. */
+export async function tune(p: Page, manual = false) {
+  if (manual) await button(p.getByRole('navigation', { name: 'Main', exact: true }), /^Exchange/).click();
+  else await key(p, 'x');
+  await expect(tv(p)).toBeVisible({ timeout: 16000 });
   await expect(tab(p, 'Book')).toBeVisible({ timeout: 16000 });
 }
 export async function confirm(p: Page, action: string | RegExp, ear?: Recording, label = 'confirmation') {
@@ -71,7 +69,7 @@ export async function confirm(p: Page, action: string | RegExp, ear?: Recording,
 export async function hostOpen(p: Page, proof: TestInfo, capture?: () => Promise<Recording>) {
   await aboard(p, 'exchange-176');
   const ear = capture ? await exchangeMic(p, capture) : undefined;
-  await tune(p, false, ear);
+  await tune(p);
   const desk = tv(p);
   const port = button(desk, /Zemi/);
   await expect(port).toBeVisible();

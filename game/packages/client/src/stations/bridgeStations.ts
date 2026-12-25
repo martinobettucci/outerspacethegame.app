@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-55 | docs/BOURSE.md §9 | docs/BROADCAST.md §§7.2/7.4 | docs/DESIGN_SYSTEM_APP.md §14.21 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O6-31 | docs/DAT.md §2/§14 | docs/DESIGN_SYSTEM_APP.md §5/§8 | CLAUDE.md §21/22 */
 import { createStation } from './station';
 
@@ -10,6 +11,7 @@ export const bridgeStations = {
   market: createStation('market', () =>
     import('../screens/MarketScreen').then((m) => m.MarketScreen),
   ),
+  bourse: createStation('bourse', () => import('../bourse/Channel').then((m) => m.BourseStation)),
   combat: createStation('combat', () =>
     import('../combat/CombatScreen').then((m) => m.CombatScreen),
   ),

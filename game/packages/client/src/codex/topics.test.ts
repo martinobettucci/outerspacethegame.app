@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-55 | docs/BOURSE.md §9 | docs/BROADCAST.md §§7.2/7.4 | docs/DESIGN_SYSTEM_APP.md §14.21 | docs/MANUAL_PLAN.md §10.32 */
 /** @verifies docs/BACKLOG.md#O2-25 | docs/FLIGHT.md §8/20 | docs/MANUAL_PLAN.md §5 */
 /** @verifies docs/BACKLOG.md#O1-36 | docs/OVERHAUL.md §O1.36 | docs/DESIGN_SYSTEM_APP.md §14.50 | docs/MANUAL_PLAN.md §1/6/10.28 */
 import { describe, expect, it } from 'vitest';
@@ -79,6 +80,7 @@ describe('Topic search uses only the available chapters', () => {
     expect(defaultSectionFor('planet')).toBe('deposits');
     expect(defaultSectionFor('galaxy')).toBe('cargo');
     expect(defaultSectionFor('market')).toBe('exchange');
+    expect(defaultSectionFor('bourse')).toBe('bourse');
     expect(defaultSectionFor('registry')).toBe('registry');
     expect(defaultSectionFor('combat')).toBe('combat');
     expect(defaultSectionFor('comms')).toBe('diplomacy');

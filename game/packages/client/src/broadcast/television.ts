@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-55 | docs/BOURSE.md §9 | docs/BROADCAST.md §§7.2/7.4 | docs/DESIGN_SYSTEM_APP.md §14.21 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 import type { Language } from '../i18n/terms';
 
@@ -6,9 +7,10 @@ const en = {
   news: 'News',
   network: 'Relay',
   channel: 'Channel',
-  trade: 'Trade',
-  tune: 'Tune station',
-  tuneNext: 'Tune next station · Left / Right',
+  presets: 'Channel presets',
+  sound: 'TV sound',
+  shut: 'Close TV',
+  fold: 'Esc · Fold',
   receiver: 'Relay news receiver',
   powerOff: 'Off',
   powerOn: 'On',
@@ -53,9 +55,10 @@ const fr: typeof en = {
   news: 'Infos',
   network: 'Relais',
   channel: 'Chaîne',
-  trade: 'Bourse',
-  tune: 'Changer de chaîne',
-  tuneNext: 'Changer de chaîne · Gauche / Droite',
+  presets: 'Chaînes du téléviseur',
+  sound: 'Son du téléviseur',
+  shut: 'Fermer la télévision',
+  fold: 'Échap · Fermer',
   receiver: 'Récepteur du journal télévisé',
   powerOff: 'Non',
   powerOn: 'Oui',

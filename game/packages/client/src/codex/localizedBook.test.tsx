@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-55 | docs/BOURSE.md §9 | docs/BROADCAST.md §§7.2/7.4 | docs/DESIGN_SYSTEM_APP.md §14.21 | docs/MANUAL_PLAN.md §10.32 */
 /** @verifies docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -26,7 +27,7 @@ const samples = {
   cargo: 'capacité',
   gear: 'équipement',
   exchange: 'port',
-  bourse: 'Ouvrez la télévision',
+  bourse: 'Ouvrez Bourse',
   registry: 'guichet',
   diplomacy: 'Appels',
   combat: 'conquête',

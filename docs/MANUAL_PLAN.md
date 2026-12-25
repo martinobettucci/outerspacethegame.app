@@ -515,7 +515,7 @@ and expiry. Use the durations from the live rules in both languages.
 ### 10.32. Reading the television keys
 
 The television article explains the three keys that carry news. The Exchange
-article explains its rail button and its key E. Match the names on screen.
+article explains its rail button and its key X. Match the names on screen.
 Document the language available for the player, with a specific scope
 for any incomplete work.
 

@@ -158,7 +158,7 @@ distance.
 ## 9. On screen
 
 The Exchange is a station of the bridge, below the Market in the left rail and
-in the command palette, opened with its button or **E**. It fills the main view
+in the command palette, opened with its button or **X**. It fills the main view
 like the Market. The television carries news only. Search places, choose a pair and quantity, compare,
 read the depth, sign an order after a receipt that states what is locked,
 where, the bond, the fee, the deadline and the convoy risk. Then positions,

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-55 | docs/BOURSE.md §9 | docs/BROADCAST.md §§7.2/7.4 | docs/DESIGN_SYSTEM_APP.md §14.21 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3-2 | O3.2d | docs/BOURSE.md §§1–6, 9 | docs/BROADCAST.md §7 | docs/DESIGN_SYSTEM_APP.md §§8, 14.21 | docs/MANUAL_PLAN.md §§2, 5 */
@@ -54,6 +55,7 @@ import {
   LogOut,
   GraduationCap,
   BookOpen,
+  ChartNoAxesCombined,
 } from 'lucide-react';
 import { type ReactNode, useEffect, useLayoutEffect, useState } from 'react';
 import { BridgeLanguage, textFor } from '../i18n/language';
@@ -140,7 +142,7 @@ function CrewedBridge({me}:{me:Me}) {
   const labels=bridgeNav[lang];
   const deskRoutes=routes(allow,lang,me.planets[0]?.name);
   const bridgeHotkey=(route:Route)=>allow.hotkeys?keyCap(route):undefined;
-  const activeStation:Route|null=view.kind==='galaxy'?(view.fleet?'fleet':'galaxy'):view.kind==='comms'?(view.tab==='charters'?'factions':'comms'):view.kind==='combat'?'defense':view.kind==='market'?'market':view.kind==='registry'?'registry':view.kind==='planet'&&me.planets[0]?.id===view.planetId?'planet':null;
+  const activeStation:Route|null=view.kind==='galaxy'?(view.fleet?'fleet':'galaxy'):view.kind==='comms'?(view.tab==='charters'?'factions':'comms'):view.kind==='combat'?'defense':view.kind==='market'?'market':view.kind==='bourse'?'bourse':view.kind==='registry'?'registry':view.kind==='planet'&&me.planets[0]?.id===view.planetId?'planet':null;
   function travel(route:Route){
     adjust(false);
     switch(route){
@@ -151,6 +153,7 @@ function CrewedBridge({me}:{me:Me}) {
      case 'galaxy':setView({kind:'galaxy'});break;
      case 'fleet':setView({kind:'galaxy',fleet:true});break;
      case 'market':setView({kind:'market'});break;
+     case 'bourse':setView({kind:'bourse'});break;
      case 'comms':setView({kind:'comms'});break;
      case 'factions':setView({kind:'comms',tab:'charters'});break;
      case 'registry':if(me.localRegistry)setView({kind:'registry'});break;
@@ -184,6 +187,8 @@ function CrewedBridge({me}:{me:Me}) {
       ? view.fleet?labels.fleet:labels.galaxy
       : view.kind === 'market'
         ? labels.market
+        : view.kind === 'bourse'
+        ? labels.bourse
         : view.kind === 'comms'
           ? view.tab==='charters'?labels.factions:labels.comms
           : view.kind === 'combat' ? labels.defense : (currentPlanet?.name ?? labels.planets);
@@ -227,7 +232,7 @@ function CrewedBridge({me}:{me:Me}) {
         <SimulationClock lang={lang} speed={me.timeScale} />
         <HailIndicator />
         <Relay key={me.player.id} viewer={me.player.id} shortcuts={allow.hotkeys}
-          lang={lang} guide={() => setCodexSection('bourse')} />
+          lang={lang} />
         <PictureControl />
         <AudioControls />
         <button type="button" className="ots-open" aria-label={instrument(lang,'access')} title={instrument(lang,'access')} aria-haspopup="dialog" aria-keyshortcuts={bridgeHotkey('access')} aria-expanded={settings} onClick={()=>adjust(true)}><Settings2 size={19} aria-hidden="true"/></button>
@@ -296,6 +301,13 @@ function CrewedBridge({me}:{me:Me}) {
             onClick={() => setView({ kind: 'market' })}
           />
           <RailButton
+            icon={<ChartNoAxesCombined size={18} />}
+            label={labels.bourse}
+            hotkey={bridgeHotkey('bourse')}
+            active={view.kind === 'bourse'}
+            onClick={() => setView({ kind: 'bourse' })}
+          />
+          <RailButton
             icon={<MessagesSquare size={18} />}
             label={labels.comms}
             hotkey={bridgeHotkey('comms')}
@@ -357,6 +369,10 @@ function CrewedBridge({me}:{me:Me}) {
           <StationGate station={bridgeStations.combat} lang={lang}>{(Combat)=><Combat />}</StationGate>
         ) : view.kind === 'market' ? (
           <StationGate station={bridgeStations.market} lang={lang}>{(Market)=><Market />}</StationGate>
+        ) : view.kind === 'bourse' ? (
+          <StationGate station={bridgeStations.bourse} lang={lang}>
+            {(Bourse)=><Bourse key={me.player.id} viewer={me.player.id} lang={lang} guide={()=>setCodexSection('bourse')}/>}
+          </StationGate>
         ) : (
           view.kind==='planet' && (
             <StationGate station={bridgeStations.colony} lang={lang}>

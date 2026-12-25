@@ -27,18 +27,17 @@
 
 Owner rule, 2026-12-25: new feedback goes to the bottom of this list with what was observed. It does not interrupt the item in progress. Finish the top item (code, documents, proof, commit, push), remove its line, then take the next one.
 
-1. O1.55, one selector on the television and the Exchange in the rail: code written, tests and played proof to do.
-2. O1.56, a course with no way out: owner feedback, reproduced, fix specified.
-3. O2.27, debris attribution: delivered and reviewed, to integrate.
-4. O1.50, reading of units and dates: delivered and reviewed, to integrate.
-5. O6.44 and O6.45, registration and its fees: delivered and reviewed, to integrate.
-6. O2.29 and O2.30, engine fuel: delivered and reviewed, to integrate.
-7. O4.18, O4.19, O2.37 and O3.5, O1.53, O3.6: missions still running, to read and integrate as they return.
-8. O1.52, O1.51 and O4.20.
-9. O1.57, see where every unit is, then O1.58, inside the spaceport and the warehouse, then O1.59, inside every other building: owner proposal, specified, not started.
-10. O1.60, a confirmation before unlocking a technology: owner feedback, specified, not started.
-11. O1.61, planet statistics and technology DNA still wear the former interface: owner feedback, not started.
-12. Full campaign on the synchronised tree, then statuses and report.
+1. O1.56, a course with no way out: owner feedback, reproduced, fix specified.
+2. O2.27, debris attribution: delivered and reviewed, to integrate.
+3. O1.50, reading of units and dates: delivered and reviewed, to integrate.
+4. O6.44 and O6.45, registration and its fees: delivered and reviewed, to integrate.
+5. O2.29 and O2.30, engine fuel: delivered and reviewed, to integrate.
+6. O4.18, O4.19, O2.37 and O3.5, O1.53, O3.6: missions still running, to read and integrate as they return.
+7. O1.52, O1.51 and O4.20.
+8. O1.57, see where every unit is, then O1.58, inside the spaceport and the warehouse, then O1.59, inside every other building: owner proposal, specified, not started.
+9. O1.60, a confirmation before unlocking a technology: owner feedback, specified, not started.
+10. O1.61, planet statistics and technology DNA still wear the former interface: owner feedback, not started.
+11. Full campaign on the synchronised tree, then statuses and report.
 
 ## O — Across The Galaxies overhaul (owner directive 2026-12-23)
 
@@ -429,7 +428,7 @@ and W/R rows remain the inventory for individual mechanics.
 - [~] O1.54 · A slow answer still reaches the screen. DAT §14.68. The colony reads the server every 4 seconds and each read cancels the one before it. When answers take longer than 4 seconds every one is dropped and the colony stays on "Loading…" for good. The same rule is used by the ore notice (5 seconds) and the exchange deck (15 seconds). Seen on 2026-12-25 on a machine with a load above 40: twice in the browser campaign the colony was still loading after 5 seconds. Rule in `hooks/readingOrder.ts`, unit tests beside it, technical proof in `slow-answers.spec.ts`, where every answer takes 6 seconds. The full browser campaign remains.
 
 <a id="O1-55"></a>
-- [~] O1.55 · One selector on the television, and the Exchange as a station of the bridge. BOURSE §9, BROADCAST §§7.2/7.4, DESIGN_SYSTEM_APP §14.21, MANUAL_PLAN §10.32. Owner feedback from a phone, 2026-12-25: the set shows a drum and a row of keys for the same channels, and the Exchange can only be reached through the television. Remove the drum and channel 4, add the Exchange to the rail, the palette and the key E. A stored channel 4 opens channel 1. Same trading rules and same server routes.
+- [~] O1.55 · One selector on the television, and the Exchange as a station of the bridge. BOURSE §9, BROADCAST §§7.2/7.4, DESIGN_SYSTEM_APP §14.21, MANUAL_PLAN §10.32. Owner feedback from a phone, 2026-12-25: the set shows a drum and a row of keys for the same channels, and the Exchange can only be reached through the television. Remove the drum and channel 4, add the Exchange to the rail, the palette and the key X. A stored channel 4 opens channel 1. Same trading rules and same server routes. Technical proof `tests/exchange.spec.ts`, played proofs `proof/exchange.play.ts` with a finger on a phone in both languages and `proof/homecoming.play.ts` with the keyboard. Remaining: the full browser campaign.
 
 <a id="O1-56"></a>
 - [ ] O1.56 · A course always has a way out. FLIGHT §27, DESIGN_SYSTEM_APP §14.5. Owner feedback from a phone, 2026-12-25, reproduced with the demo captain: the personal craft may only visit owned and allied worlds, so with a single colony it has no destination, yet Send ship opens the aiming mode and lists every known body. Review course then offers only Adjust course, which returns to aiming, and a locked Launch; the reason sits below the visible part of the sheet. To do: lock Send ship with its reason when no world is reachable, list only permitted worlds for that craft, keep the reason in view above the buttons, add Cancel course to the sheet, keep the chart's cancel button clear of the television. Unit test, browser test and played proof from the phone view, Codex in both languages.

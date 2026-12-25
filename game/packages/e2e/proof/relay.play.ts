@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-55 | docs/BOURSE.md §9 | docs/BROADCAST.md §§7.2/7.4 | docs/DESIGN_SYSTEM_APP.md §14.21 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–3 | docs/DAT.md §14 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §1/§19 */
 /** @verifies docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3 | docs/BROADCAST.md §1–§7 | docs/SCHEMA.md §074 | docs/DAT.md §14.5 | docs/DESIGN_SYSTEM_APP.md §14.15/§14.21 | docs/MANUAL_PLAN.md §5/§10.1 | docs/OVERHAUL.md §O6.9 */
 /** @spec docs/BACKLOG.md#O1-37 | docs/AUDIO_PLAN.md §§10/11 | docs/AUDIO_TAKES.md | docs/BROADCAST.md §7 */
@@ -40,7 +41,7 @@ test('Receive only confirmed coverage and operate an isolated television', async
     const quiet = await sample('standby', 650);
     const power = await sample('elias', 3500, () => key('n'));
     await expect(tv).toBeVisible();
-    await expect(button('Tune station')).toBeFocused();
+    await expect(button(/Channel 1/)).toBeFocused();
     await shot('01-ident');
     await expect(tv).toContainText('Colony established');
     await expect(tv).toContainText('Draliv');
@@ -100,7 +101,7 @@ test('Receive only confirmed coverage and operate an isolated television', async
     await expect(tv.locator('.relay-tube')).toHaveAttribute('data-picture', 'direct');
     await pause(1400);
     await shot('06-direct');
-    await button('Tune station').click();
+    await button(/Channel 1/).click();
     await expect(tv).toContainText('Elias Venn');
     await button('Close TV').click();
     await pause(1500);
