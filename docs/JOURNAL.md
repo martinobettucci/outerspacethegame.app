@@ -9229,3 +9229,8 @@ Décision : la Bourse devient un poste de la passerelle, sous le Marché, avec l
 - **Chantiers.** Un seul bouton sous la liste. Agrandir la liste est écarté, elle couvrirait la surface.
 - **Effectif refusé.** Une première correction ne ramenait le bouton qu’au passage de accepté à refusé. La partie jouée l’a montré à moitié caché : refusé à 99, le taux de 1 998 % passait ensuite sur deux lignes et repoussait le bouton de 18 px. Le rappel suit maintenant chaque saisie refusée. L’essai technique frappe les chiffres un par un et échouait avant cette correction.
 - **Relecture.** Le journal télévisé affichait un tiret à la place de l’heure : l’instant reçu est un nombre et était relu comme un texte. Les archives de consigne annonçaient encore l’heure locale. Les deux sont corrigés et couverts par des essais.
+
+### 2026-12-25 · O1.66 · Plus aucune fenêtre à l’ancienne interface
+
+- Demande du responsable : depuis les cartes de la vue planétaire, la fenêtre descriptive de la ferme porte encore l’ancienne interface. Il faut découvrir tous les écrans restés ainsi, puis les migrer.
+- Point tranché. L’inventaire est complet et croisé : un relevé des styles et des composants, et un relevé joué à l’écran. Il est conservé dans DESIGN_SYSTEM_APP. La migration suit l’inventaire et s’ajoute à O1.61, qui traite déjà les statistiques et l’ADN.
