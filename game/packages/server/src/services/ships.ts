@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O2-43 | docs/GAME_BOOK.md §14 | docs/FLIGHT.md §14 | docs/DAT.md §14.84 | docs/MANUAL_PLAN.md §10.84 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DAT.md §14.93 */
+/** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §6/§12 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
 /** @spec docs/BACKLOG.md#O1-64 | docs/GAME_BOOK.md §4 | docs/FLIGHT.md §8/21 | docs/DESIGN_SYSTEM_APP.md §14.5 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §19 | docs/DESIGN_GUIDE.md §3.2/4.2/12 | docs/FLIGHT.md §5 | docs/SCHEMA.md §108 | docs/DAT.md §14.88 */
@@ -80,7 +81,8 @@ import {
   isCrusader,
   paxMult,
   retrieveTimeMult,
-  survivalCapacityMult, OXYGEN_RATION_RATIO,
+  crewCapacity, crewSize, watchOf, SUPPLY_KEYS, VESS_EMERGENCY, PEOPLE_NEEDS,
+  type Supplies, type SupplyKey, type Watch,
   crusaderDocks, CRUSADER, type MachiningOrder,
   ENGINE_TYPES,
   FUEL_ORDER_DEFAULT,
@@ -107,7 +109,6 @@ import {
   SHIP_BUILD_HOURS,
   SHIP_RETRIEVE_HOURS,
   shipBuildCost,
-  survivalCapacityT,
   UNIVERSE_SIZE_PC,
 } from '@atg/shared';
 import type pg from 'pg';
@@ -116,7 +117,7 @@ import { natalEngine, probeQuota } from './flightIndustry.js';
 import { config } from '../config.js';
 import { evalLazy, crossingTime, gameDaysToRealMs } from '../sim/lazy.js';
 import { loadProductionSnapshot, recomputePlanetRates } from '../sim/rebase.js';
-import { evalShipFuel, evalShipHull, evalShipSurvival, rebaseShipDrain, rebaseShipSurvival, type ShipRow } from '../sim/shipDrain.js';
+import { evalShipFuel, evalShipHull, evalShipSurvival, forgedAsleep, readCrew, survivalReading, type ShipStores, rebaseShipDrain, rebaseShipSurvival, type ShipRow } from '../sim/shipDrain.js';
 import { releaseHarvest } from './harvest.js';
 import { holdsRig, releaseClaim } from '../sim/claimLinks.js';
 import { armAutoTradeOnHover } from './hoverTrade.js';
@@ -216,7 +217,11 @@ export interface ShipView {
   fuelAsOf: string | null;
   tankU: number;
   /** Provisions de survie ÉVALUÉES (food/water T), équipage et politique. */
-  survival: { food: number; water: number; oxygen:number|null; ratePerDay: number };
+  /** Reserves now, the people drawing on them (null when a host serves), and
+   * whether the Forged have stopped. */
+  survival: ShipStores & { watch: Watch | null; standby: boolean };
+  /** Everyone aboard, by people. */
+  crewPeople: Watch;
   crewCount: number;
   fleeArmed: boolean;
   mission: {
@@ -414,9 +419,10 @@ export async function fleet(
       .map((r) => [String(r.transfer_target_id), String(r.id)]),
   );
   const { rows: crewCounts } = await pool.query(
-    `SELECT bound_host_id AS ship_id,count(*)::int AS crew,
-       array_agg(COALESCE((stat_rolls->>'settler_risk_reduction')::float8,0))
-         FILTER(WHERE role='pilot') AS reductions
+    `SELECT bound_host_id AS ship_id,array_agg(people) AS peoples,
+       json_agg(json_build_object('people',people,
+         'reduction',COALESCE((stat_rolls->>'settler_risk_reduction')::float8,0)))
+         FILTER(WHERE role='pilot') AS pilots
      FROM npcs WHERE bound_host_type='ship' AND bound_host_id=ANY($1::uuid[]) GROUP BY bound_host_id`,
     [rows.map(r=>r.id)],
   );
@@ -426,6 +432,9 @@ export async function fleet(
   return rows.map((r) => {
     const pos = positions.get(r.follow_ship_id) ?? positions.get(r.id)!;
     const tank = evalShipFuel(r, nowMs);
+    const crewPeople = watchOf(crewBy.get(r.id)?.peoples ?? []);
+    const asleep = forgedAsleep(r, nowMs);
+    const pilots: { people: string; reduction: number }[] = crewBy.get(r.id)?.pilots ?? [];
     return {
       id: r.id,
       hullCategory: r.hull_category,
@@ -499,9 +508,10 @@ export async function fleet(
       claimRig: !!r.claim_rig,
       claimingTargetId: r.claiming_target_id ?? null,
       claimsAt: r.claiming_target_id ? claimsBy.get(r.id) ?? null : null,
-      survival: evalShipSurvival(r,nowMs),
-      crewCount: Number(crewBy.get(r.id)?.crew ?? 0),
-      passengerRisk: settlerTripRisk(crewBy.get(r.id)?.reductions ?? []),
+      survival: survivalReading(r,nowMs),
+      crewPeople,
+      crewCount: crewSize(crewPeople),
+      passengerRisk: settlerTripRisk(pilots.filter((p) => !(asleep && p.people === 'forged')).map((p) => p.reduction)),
       mixedOrigin: r.settlers > 0 && !!r.docked_body_id && r.settlers_origin_body_id !== r.docked_body_id,
       fleeArmed: !!r.flee_armed,
       fuel: evaluatedSlots(r,nowMs),
@@ -715,8 +725,8 @@ export async function dispatchFlight(
   }
   const inFreeSpace=(turning || ship.status==='idle')&&!ship.follow_ship_id&&!ship.docked_body_id&&!ship.hover_body_id;
   if (ship.docked_body_id) await assertOffSiege(client, ship.docked_body_id);
-  await requireLaunchCrew(client, ship);
-  requireFlightStores(ship,nowMs);
+  await requireLaunchCrew(client, ship, nowMs);
+  await requireFlightStores(client,ship,nowMs);
   // W8c/W8d : partir du bord ou de l'escorte = appareillage direct.
   if (ship.follow_ship_id) {
     Object.assign(ship, await dropFromCarrier(client, ship, nowMs));
@@ -771,7 +781,7 @@ export async function dispatchFlight(
     await releaseHarvest(client, ship, nowMs);
     // Harvest may have stopped at a capacity edge well before this order.
     Object.assign(ship,(await client.query('SELECT * FROM ships WHERE id=$1 FOR UPDATE',[ship.id])).rows[0]);
-    requireFlightStores(ship,nowMs);
+    await requireFlightStores(client,ship,nowMs);
   }
   // Départ = réclamation abandonnée (la proximité canon est rompue).
   if (ship.claiming_target_id) {
@@ -1842,7 +1852,7 @@ async function keepAtDeparture(
 ) {
   await requireLaunchCrew(client, guest);
   await requirePortMovement(client, guest, nowMs);
-  requireFlightStores(guest as ShipRow, nowMs);
+  await requireFlightStores(client, guest as ShipRow, nowMs);
   const { rows: [body] } = host.status === 'hovering' && host.hover_body_id ? await client.query(
     "SELECT id,x,y FROM bodies WHERE id=$1 AND owner_id=$2 AND body_type='planet' AND NOT (coalesce(config,'{}'::jsonb) @> '{\"annihilated\":true}'::jsonb)",
     [host.hover_body_id, playerId],
@@ -1877,9 +1887,9 @@ export async function undockFromCrusader(
     if (!ship.follow_ship_id || !['docked', 'hovering'].includes(ship.status)) {
       throw new CommandError('not_available', notices.shipNoCarrier);
     }
-    await requireLaunchCrew(client, ship);
+    await requireLaunchCrew(client, ship, nowMs);
     await requirePortMovement(client,ship,nowMs);
-    requireFlightStores(ship,nowMs);
+    await requireFlightStores(client,ship,nowMs);
     if (opts.orbitBodyId) {
       if (!body || body.owner_id !== playerId || ship.follow_ship_id !== opts.crusaderId) {
         throw new CommandError('not_available', notices.checkCarrierHomeOrbit);
@@ -2034,7 +2044,7 @@ export async function undockShip(
     }
     const nowMs = Date.now();
     await requirePortMovement(client, ship, nowMs);
-    await requireLaunchCrew(client, ship);
+    await requireLaunchCrew(client, ship, nowMs);
     await client.query(
       `UPDATE ships SET status = 'hovering', hover_body_id = docked_body_id,
          docked_body_id = NULL, docked_at = NULL
@@ -2049,7 +2059,7 @@ export async function undockShip(
     // rebase chooses whether hover fuel comes from local stock or tanks.
     if (over[0]?.owner_id) await recomputePlanetRates(client, ship.docked_body_id, nowMs);
     if (over[0]?.owner_id !== playerId) {
-      requireFlightStores(ship,nowMs);
+      await requireFlightStores(client,ship,nowMs);
       await rebaseShipDrain(client, {
         ...ship, status: 'hovering', hover_body_id: ship.docked_body_id, docked_body_id: null,
       }, nowMs, 'tank');
@@ -2185,17 +2195,19 @@ export async function refuelOnClient(
 /**
  * Avitaillement de SURVIE (GB §6/§7, DG §3.5) : depuis SON monde
  * (à quai, en survol, ou échoué — miroir du ravitaillement fuel), les
- * familles food (food_1→3) et water du stock remplissent les provisions
- * de la coque jusqu'à la capacité de coque (survivalCrewDays × 0.01 ×
- * équipage). Partiel si le stock manque ; refusé sans équipage (capacité
+ * réserves de la coque se remplissent jusqu'à sa capacité pour les peuples à
+ * bord (DG §4.2) : aliments cultivés pour les Vess, vivres ordinaires pour les
+ * humains, piles pour les Forged. Les jours de repas cultivés qui manquent
+ * sont comblés par des vivres ordinaires et du silicium. Partiel si le stock manque ; refusé sans équipage (capacité
  * nulle) ou si tout est déjà plein.
  */
+const SMALLEST_LOAD_T = 1e-9;
 export async function provisionShip(
   pool: pg.Pool,
   playerId: string,
   shipId: string,
   opts: { nowMs?: number } = {},
-): Promise<{ loadedFood: number; loadedWater: number; loadedOxygen:number; food: number; water: number; oxygen:number|null }> {
+): Promise<{ loaded: Supplies; stores: ShipStores }> {
   const nowMs = opts.nowMs ?? Date.now();
   const client = await pool.connect();
   try {
@@ -2217,28 +2229,13 @@ export async function provisionShip(
     if (ship.hull_category === 'probe' || ship.hull_category === 'personal') {
       throw new CommandError('not_available', notices.hullCannotCarryProvisions);
     }
-    const { rows: crewRows } = await client.query(
-      `SELECT count(*)::int AS crew FROM npcs
-       WHERE bound_host_type = 'ship' AND bound_host_id = $1`,
-      [shipId],
-    );
-    const crew = Number(crewRows[0]?.crew ?? 0);
-    const hull =
-      HULLS[`${ship.hull_category}_${ship.hull_size}` as `${HullCategory}_${HullSize}`];
-    // W9d cryo_larder : capacité de provisions étendue [TUNE].
-    const capPerRes =
-      survivalCapacityT(hull?.survivalCrewDays ?? 0, crew) *
-      survivalCapacityMult(Array.isArray(ship.accessories) ? ship.accessories : []);
-    if (capPerRes <= 1e-9) {
+    const crew = await readCrew(client, shipId);
+    const room = crewCapacity({ hullCategory: ship.hull_category, hullSize: ship.hull_size,
+      accessories: Array.isArray(ship.accessories) ? ship.accessories : [], crewPeople: crew });
+    if (!room || crewSize(crew) <= 0) {
       throw new CommandError('not_available', notices.noCrewAboardProvision);
     }
     const sv = evalShipSurvival(ship, nowMs);
-    const wantFood = Math.max(0, capPerRes - sv.food);
-    const wantWater = Math.max(0, capPerRes - sv.water);
-    const wantAir=Math.max(0,capPerRes*OXYGEN_RATION_RATIO-(sv.oxygen??0));
-    if (wantFood <= 1e-9 && wantWater <= 1e-9 && wantAir<=1e-9) {
-      throw new CommandError('not_available', notices.shipAlreadyFullyProvisioned);
-    }
     // Prélèvement par FAMILLE (mêmes familles que la survie au sol),
     // dans l'ordre du catalogue — food_1 d'abord, comme la population.
     const drawFamily = async (
@@ -2283,31 +2280,39 @@ export async function provisionShip(
       }
       return drawn;
     };
-    const loadedFood = await drawFamily(FOOD_RESOURCES, wantFood);
-    const loadedWater = await drawFamily(['water'], wantWater);
-    const loadedOxygen=await drawFamily(['oxygen'],wantAir);
-    if (loadedFood <= 1e-9 && loadedWater <= 1e-9 && loadedOxygen<=1e-9) {
-      throw new CommandError(
-        'insufficient_resources',
-        notices.noSuitableProvisionsRemainPort,
-      );
-    }
+    const loaded: Supplies = { food: 0, cultured: 0, water: 0, oxygen: 0, cells: 0, silicon: 0 };
+    let short = false;
+    const fill = async (key: SupplyKey, family: readonly ResourceId[], target: number) => {
+      const want = Math.max(0, target - (sv[key] ?? 0));
+      if (want <= SMALLEST_LOAD_T) return;
+      short = true;
+      loaded[key] = await drawFamily(family, want);
+    };
+    // The Vess first, on their own diet.
+    await fill('cultured', ['food_3'], room.cultured);
+    const days = room.water / (crew.human * PEOPLE_NEEDS.human.water +
+      crew.vess * PEOPLE_NEEDS.vess.water + crew.forged * PEOPLE_NEEDS.forged.water);
+    const missing = crew.vess ? Math.max(0, 1 - (sv.cultured + loaded.cultured) / room.cultured) : 0;
+    await fill('silicon', ['silicon'], missing * room.silicon);
+    const relief = crew.vess
+      ? Math.min(missing * days, (sv.silicon + loaded.silicon) / (crew.vess * VESS_EMERGENCY.silicon)) : 0;
+    await fill('food', FOOD_RESOURCES,
+      days * crew.human * PEOPLE_NEEDS.human.food + relief * crew.vess * VESS_EMERGENCY.food);
+    await fill('water', ['water'], room.water);
+    await fill('oxygen', ['oxygen'], room.oxygen);
+    await fill('cells', ['fuel_cells'], room.cells);
+    if (!short) throw new CommandError('not_available', notices.shipAlreadyFullyProvisioned);
+    if (SUPPLY_KEYS.every((key) => loaded[key] <= SMALLEST_LOAD_T))
+      throw new CommandError('insufficient_resources', notices.noSuitableProvisionsRemainPort);
     // Provisions écrites figées ; le rebase planétaire qui suit décide du
     // vrai taux (servi par le stock en survol, ou horloge armée).
-    const delivered=await rebaseShipSurvival(client, ship, nowMs, {
-      setOxygenT:loadedOxygen>0?(sv.oxygen??0)+loadedOxygen:undefined,
-      setFoodT: sv.food + loadedFood,
-      setWaterT: sv.water + loadedWater,
-    });
+    const set: Partial<Supplies> = {};
+    for (const key of SUPPLY_KEYS) if (loaded[key] > 0) set[key] = (sv[key] ?? 0) + loaded[key];
+    const stores = await rebaseShipSurvival(client, ship, nowMs, { set });
     if(host)await client.query('UPDATE ships SET crusader_stock=$2 WHERE id=$1',[host.id,mobileStock]);
     else await recomputePlanetRates(client, sourceBodyId, nowMs);
     await client.query('COMMIT');
-    return {
-      loadedFood,
-      loadedWater,loadedOxygen,oxygen:delivered.oxygen,
-      food: sv.food + loadedFood,
-      water: sv.water + loadedWater,
-    };
+    return { loaded, stores };
   } catch (err) {
     await client.query('ROLLBACK').catch(() => undefined);
     throw err;
@@ -2633,7 +2638,7 @@ export async function retrieveShip(
     }
     await requireVesselAccess(client, playerId, ship);
     const berth = await checkBerth(client, ship.docked_body_id, ship, true);
-    if (!berth.visitor.owner) await requireLaunchCrew(client, ship);
+    if (!berth.visitor.owner) await requireLaunchCrew(client, ship, nowMs);
     else await requireWorldService(client,ship.docked_body_id,'civilLanding',true);
     // W9d mooring_winch : redéploiement accéléré [TUNE].
     const hours =
@@ -2657,17 +2662,14 @@ export async function setShipSurvivalForTest(
   pool: pg.Pool,
   playerId: string,
   shipId: string,
-  opts: { foodT: number; waterT: number; nowMs?: number },
+  opts: Partial<Supplies> & { nowMs?: number },
 ): Promise<void> {
-  const nowMs = opts.nowMs ?? Date.now();
+  const { nowMs = Date.now(), ...set } = opts;
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
     const ship = await lockOwnedShip(client, playerId, shipId);
-    await rebaseShipSurvival(client, ship, nowMs, {
-      setFoodT: opts.foodT,
-      setWaterT: opts.waterT,
-    });
+    await rebaseShipSurvival(client, ship, nowMs, { set });
     await client.query('COMMIT');
   } catch (err) {
     await client.query('ROLLBACK').catch(() => undefined);

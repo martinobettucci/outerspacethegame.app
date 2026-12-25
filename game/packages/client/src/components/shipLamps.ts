@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/DESIGN_SYSTEM_APP.md §14.106 | docs/MANUAL_PLAN.md §10.90 */
 /** @spec docs/BACKLOG.md#O1-63 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/DESIGN_SYSTEM.md §7 | docs/MANUAL_PLAN.md §5 */
 import { FOOD_RESOURCES, totalFuelUnits } from '@atg/shared';
 import type { ShipView } from '../api';
@@ -9,7 +10,7 @@ export type Lamp = 'urgent' | 'active';
 /** The ship fields a lamp reads. */
 export type LampReading = Pick<
   ShipView,
-  | 'hullCategory' | 'hullSize' | 'status' | 'custody' | 'hull' | 'fuel' | 'tankU' | 'crewCount' | 'survival'
+  | 'hullCategory' | 'hullSize' | 'status' | 'custody' | 'hull' | 'fuel' | 'tankU' | 'crewPeople' | 'survival'
   | 'accessories' | 'anchoredProbeId' | 'retrievesAt' | 'installingItem' | 'establishesAt' | 'noxWork'
   | 'claimingTargetId' | 'harvestingStarId' | 'transfer' | 'morphingShield' | 'conversions' | 'crusader'
 >;

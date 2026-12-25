@@ -1,7 +1,8 @@
+/** @verifies docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2 | docs/DAT.md §14.90 */
 /** @verifies docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @verifies docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @verifies docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
-import { tankLabel, reserveLabel } from './displayUnits';
+import { tankLabel } from './displayUnits';
 import { describe, expect, it } from 'vitest';
 
 import { formatDuration, formatMetric, formatPeople, formatWatch } from './displayUnits.js';
@@ -289,9 +290,6 @@ it('translates all shipboard grades and the limiting consumable independently of
   const grades = ['hot', 'cold', 'gas', 'mixed'];
   expect(grades.map((k) => tankLabel('en', k))).toEqual(grades);
   expect(grades.map((k) => tankLabel('fr', k))).toEqual(['chaud', 'froid', 'gaz', 'mixte']);
-  const resources = ['food', 'water', 'oxygen'] as const;
-  expect(resources.map((k) => reserveLabel('en', k))).toEqual(resources);
-  expect(resources.map((k) => reserveLabel('fr', k))).toEqual(['nourriture', 'eau', 'oxygène']);
 });
 
 /** @verifies docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.81 */

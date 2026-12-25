@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/DESIGN_SYSTEM_APP.md §14.106 | docs/MANUAL_PLAN.md §10.90 */
 /** @verifies docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 | docs/MANUAL_PLAN.md §10.32 */
 import { describe, expect, it } from 'vitest';
 import { chartEditions, readChart, tellChart, type ChartNotice } from '../scenes/chartNotice';
@@ -16,7 +17,7 @@ const examples: ChartNotice[] = [
   tellChart('turned', { x: 1.25, y: 2, returned: { cold: 1.5, hot: 0, gas: 0 } }, at, 3.5),
   tellChart('probeSent', at), tellChart('underway', at, 12.5), tellChart('traded', receipt),
   tellChart('pooled', { ...receipt, spotAfter: 1.234 }), tellChart('scooped', 3.5), tellChart('feedStopped', 0.004, 'cold'),
-  tellChart('feedStarted', 2.5, 'hot', 'Loutre'), tellChart('starfall', ['Ryne']), tellChart('provisioned', 1.5, 2, 3),
+  tellChart('feedStarted', 2.5, 'hot', 'Loutre'), tellChart('starfall', ['Ryne']), tellChart('provisioned', { food: 1.5, cultured: 0.02, water: 2, oxygen: 3, cells: 0.001, silicon: 0 }),
   tellChart('routed', { ...receipt, midResource: 'carbon', legs: 2 }), tellChart('fitting', 'harvest_rig'),
   tellChart('fitRefused', refusal), tellChart('removing', 'harvest_rig'), tellChart('removeRefused', refusal),
   tellChart('stowed', 'harvest_rig'), tellChart('stowRefused', refusal), tellChart('landedItem', 'harvest_rig'),

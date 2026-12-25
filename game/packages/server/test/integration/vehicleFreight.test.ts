@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §6/§12 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
 /** @verifies docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/MANUAL_PLAN.md §5 */
 import { randomUUID } from 'node:crypto';
 import type pg from 'pg';
@@ -451,7 +452,7 @@ describe('vehicle freight · what the trip must not change', () => {
     await pool.query('UPDATE ships SET hull_as_of=$2,hull_wear_hp_per_day=-5 WHERE id=$1', [hull, new Date(s.now)]);
     await warehouseShip(pool, owner, hull, { nowMs: s.now });
     await transfer(hull);
-    expect(await read(hull)).toMatchObject({ hull_wear_hp_per_day: 0, fuel_rate_u_per_day: 0, survival_rate_t_per_day: 0 });
+    expect(await read(hull)).toMatchObject({ hull_wear_hp_per_day: 0, fuel_rate_u_per_day: 0, survival_watch: null });
     const later = s.now + 30 * 86_400_000;
     expect((await vehicleDeck(pool, owner, { shipId: carrier }, later)).vehicles[0]?.hp).toBeCloseTo(30);
     expect((await deck()).vehicles[0]?.hp).toBeCloseTo(30);

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §6/§12 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
 /** @verifies docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8,10 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14.31 | docs/MANUAL_PLAN.md §10 */
 import { randomUUID } from 'node:crypto';
 import { setTimeout as pause } from 'node:timers/promises';
@@ -43,7 +44,7 @@ async function exhaustHull(who: Trader, destination: string) {
   await s.stop(who, destination, true);
   const stamp = Date.now();
   await lab.pool.query(
-    `UPDATE ships SET survival='{"water":1,"food":0}',survival_as_of=$2,survival_rate_t_per_day=-1 WHERE id=$1`,
+    `UPDATE ships SET survival='{"water":1,"food":0}',survival_as_of=$2,survival_watch='{"human":1000,"forged":0,"vess":0}' WHERE id=$1`,
     [who.ship, new Date(stamp)],
   );
   return new Date(stamp + 1);
@@ -195,7 +196,7 @@ it('releases the dying hull before waiting on a rebase and accounts for the retr
   // Isolate this pair from any other events scheduled by the fixtures.
   const at = Date.UTC(2001, 0, 1);
   await lab.pool.query(
-    `UPDATE ships SET survival='{"water":1,"food":0}',survival_as_of=$2,survival_rate_t_per_day=-1 WHERE id=$1`,
+    `UPDATE ships SET survival='{"water":1,"food":0}',survival_as_of=$2,survival_watch='{"human":1000,"forged":0,"vess":0}' WHERE id=$1`,
     [visitor.ship, new Date(at - 10)],
   );
   await lab.pool.query(

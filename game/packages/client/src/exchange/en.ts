@@ -1,4 +1,4 @@
-/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109, §14.106 | docs/DAT.md §14.93 | docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2, §8.8 | docs/MANUAL_PLAN.md §10.90 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3-2f | docs/BOURSE.md §§5/12 | docs/DAT.md §14.31 | docs/DESIGN_SYSTEM_APP.md §14.52 | docs/ANIMATION.md §7 | docs/MANUAL_PLAN.md §10.30 */
@@ -43,7 +43,8 @@ export const exchangeText = {
   autoHelp: `In foreign orbit the first eligible fixed price or pool can spend cargo from this ship. Pay at most ${AUTO_TRADE_MAX_COST_PER_T} times the latest census conversion per tonne received, including price impact and both pool fees. Before the first census, use parity. If no offer qualifies, the ship keeps drawing from its tank.`,
   autoProtection: 'A successful purchase ends initial protection for both Sovereigns. The new-account receipt limit still applies.',
   destinationNames: {
-    cargo: 'Cargo hold', survival_food: 'Food stores', survival_water: 'Water stores', survival_oxygen:'Oxygen stores', tank: 'Fuel tank',
+    cargo: 'Cargo hold', survival_food: 'Food stores', survival_water: 'Water stores', survival_oxygen: 'Oxygen stores',
+    survival_cultured: 'Cultured meal stores', survival_cells: 'Fuel cell stores', survival_silicon: 'Silicon stores', tank: 'Fuel tank',
   },
   rule: 'Order',
   addOrder: 'Add order',

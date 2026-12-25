@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §6/§12 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
 /** @verifies docs/BACKLOG.md#O2-37 | docs/FLIGHT.md §5 | docs/GAME_BOOK.md §14/19 */
 /** @verifies docs/BACKLOG.md#O6-28 | docs/DAT.md §14.29 | docs/DESIGN_GUIDE.md §1 | CLAUDE.md §15 */
 /** @verifies docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3 | docs/BROADCAST.md §1–§7 | docs/SCHEMA.md §074 | docs/DAT.md §14.5 | docs/DESIGN_SYSTEM_APP.md §14.15/§14.21 | docs/MANUAL_PLAN.md §5/§10.1 | docs/OVERHAUL.md §O6.9 */
@@ -245,11 +246,11 @@ describe('settlers & équipage (DG §3.2, GB §12)', () => {
     await expect(moveShip(pool, owner, colonyShip, { bodyId: wildId }, FAST))
       .rejects.toThrow(/Crew aboard 1\/3/);
     await staffTestHull(pool, colonyShip, 1);
-    await expect(moveShip(pool, owner, colonyShip, { bodyId: wildId }, FAST)).rejects.toThrow(/Replenish/);
+    await expect(moveShip(pool, owner, colonyShip, { bodyId: wildId }, FAST)).rejects.toThrow(/no food aboard/);
     const supplied=await provisionShip(pool,owner,colonyShip);
-    expect(supplied.loadedFood).toBeGreaterThan(0);
-    expect(supplied.loadedWater).toBeGreaterThan(0);
-    expect(supplied.loadedOxygen).toBeGreaterThan(0);
+    expect(supplied.loaded.food).toBeGreaterThan(0);
+    expect(supplied.loaded.water).toBeGreaterThan(0);
+    expect(supplied.loaded.oxygen).toBeGreaterThan(0);
     const npcs = await listNpcs(pool, owner);
     const pilot = npcs.find((n) => n.id === pilotId)!;
     expect(pilot.boundHostType).toBe('ship');

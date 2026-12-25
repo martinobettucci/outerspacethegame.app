@@ -1,4 +1,4 @@
-/** @spec docs/BACKLOG.md#O3-11 | docs/BOURSE.md §§3/11 | docs/BALANCE_LOG.md Round 34 | docs/MANUAL_PLAN.md §10.83 */
+/** @spec docs/BACKLOG.md#O3-11 | docs/BOURSE.md §§3/11 | docs/BALANCE_LOG.md Round 34 | docs/MANUAL_PLAN.md §10.83 | docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2 | docs/DAT.md §14.90 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
 import { notices } from '../messages/catalogue.js';
@@ -196,7 +196,7 @@ export function loadTrip(pool: pg.Pool, player: string, id: string, ship: string
     await assertMovable(c, 'ship', ship);
     await assertShipFree(c, ship);
     requireLiveCrew(hull, now);
-    await requireCrewForFlight(c, hull);
+    await requireCrewForFlight(c, hull, now);
     const containers = rules.bourseContainers(amount);
     if (amount > Number(t.amount_mt) || containers > freeContainers(hull)) {
       unavailable(notices.checkRemainingShipmentFreeContainers);

@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O2-43 | docs/FLIGHT.md §14 | docs/GAME_BOOK.md §14 | docs/MANUAL_PLAN.md §10.84 */
 /** @spec docs/BACKLOG.md#O1-67 | docs/GAME_BOOK.md §22 | docs/MANUAL_PLAN.md §§5, 10.82 */
+/** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/DESIGN_SYSTEM_APP.md §14.106 | docs/MANUAL_PLAN.md §10.90 */
 /** @spec docs/BACKLOG.md#O1-65 | docs/GAME_BOOK.md §4 | docs/MANUAL_PLAN.md §5/10.79 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §§5/6/10.89 | docs/DESIGN_SYSTEM_APP.md §14.105 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
@@ -100,8 +101,9 @@ import {
   UPGRADE_EFFECTS, GEAR, HULLS, containerBonus, fittedContainers,
   ENGINE_TRAVEL,
   SERVICE_DISTANCE_PC,
-  HOVER_SURVIVAL_T_PER_CREW_PER_DAY,
-  CREW_OXYGEN_PER_DAY,
+  PEOPLE_NEEDS,
+  VESS_EMERGENCY,
+  STARTER_ALLOWANCE_DAYS,
   MIN_FLIGHT_PC,
   CRUSADER,
   crusaderDocks,
@@ -139,8 +141,9 @@ export const CODEX_FACTS = {
     programmes: { min: MIN_PROGRAMME_POINTS, max: MAX_PROGRAMME_POINTS, days: MAX_PROGRAMME_DAYS, checks:safetyChecks.MAX_CHECKS },
     rescue: {radius:CLAIM_RADIUS_PC, hours:CLAIM_HOURS, tonnes:JUNK_SCOOP_T, cell:JUNK_CELL_PC,cooldown:JUNK_SCOOP_COOLDOWN_HOURS,collectorLevel:ITEMS.junk_collector.producerMinLevel},
     lineDistance: SERVICE_DISTANCE_PC,
-    dailyRation: HOVER_SURVIVAL_T_PER_CREW_PER_DAY,
-    dailyAir: CREW_OXYGEN_PER_DAY,
+    needs: PEOPLE_NEEDS,
+    reliefDiet: VESS_EMERGENCY,
+    firstPilotDays: STARTER_ALLOWANCE_DAYS,
     scoopDistance: PROBE.scoopRangePc,
     heat:HARVEST_D_SAFE_PC,workRange:HARVEST_D_MAX_PC,
     scoopCost: PROBE.scoopHullDamage,

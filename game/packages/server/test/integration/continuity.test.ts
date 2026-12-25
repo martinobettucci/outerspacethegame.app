@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §6/§12 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
 /** @verifies docs/BACKLOG.md#O2-37 | docs/FLIGHT.md §5 | docs/GAME_BOOK.md §14/19 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–9 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
@@ -256,7 +257,7 @@ describe('Relief and probe production',()=>{
     await relief(escort!);
     expect((await one('SELECT bound_host_id FROM npcs WHERE id=$1',[escortPilot])).bound_host_id).toBe(escort);
     expect((await one('SELECT bound_host_id FROM npcs WHERE id=$1',[recruit])).bound_host_id).toBe(ship);
-    expect(Number((await vessel(ship!)).survival_rate_t_per_day)).toBeLessThan(0);
+    expect((await vessel(ship!)).survival_watch).not.toBeNull();
     await moveShip(pool,owner,ship!,{x:600008,y:600000},{...fast,nowMs:now});
     expect((await vessel(ship!)).status).toBe('transit');
   });

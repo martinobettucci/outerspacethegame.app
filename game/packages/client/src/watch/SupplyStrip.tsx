@@ -1,9 +1,9 @@
+/** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/DESIGN_SYSTEM_APP.md §14.49/14.106 | docs/MANUAL_PLAN.md §10.90 */
 /** @spec docs/BACKLOG.md#O1-35 | docs/OVERHAUL.md §O1.35 | docs/GAME_BOOK.md §6/14/17 | docs/FLIGHT.md §11/12/19.2 | docs/ANIMATION.md §5.4 | docs/DESIGN_SYSTEM_APP.md §14.49 | docs/MANUAL_PLAN.md §10.27 */
 import { useEffect, useId, useState } from 'react';
 import type { PointerEvent, ReactElement } from 'react';
 import {
   CARTRIDGE_CELLS,
-  RATION_GRAMS,
   REFERENCE_DAYS,
   assessSupplies,
   describeDays,
@@ -12,49 +12,37 @@ import {
   formatMass,
   formatSourceTonnes,
   markSupply,
+  rationGrams,
 } from './supplyScale.js';
-import type {
-  SupplyAssessment,
-  SupplyKey,
-  SupplyLang,
-  SupplyMark,
-  SupplyOutlook,
-  SupplyReading,
-  SupplyStores,
-} from './supplyScale.js';
+import type { SupplyAssessment, SupplyLang, SupplyMark, SupplyReading } from './supplyScale.js';
+import { PEOPLES, SUPPLY_KEYS, peopleNames, type Stores, type Watch } from '@atg/shared';
+import { crewLines, supplyName, supplyNoun } from './crewReserves';
 import './SupplyStrip.css';
 
 export interface SupplyStripProps {
   readonly lang: SupplyLang;
   /** Stocks in metric tons; `oxygen: null` when the save never recorded it. */
-  readonly stores: SupplyStores;
-  /** Number of people drawing rations. */
-  readonly crew: number;
+  readonly stores: Stores;
+  /** People aboard, whether or not a host feeds them now. */
+  readonly crew: Watch;
+  /** Share of a ration still used once the fittings are counted. */
+  readonly saving?: number;
 }
 
 interface Copy {
   readonly title: string;
-  readonly labels: Readonly<Record<SupplyKey, string>>;
-  /** Names used inside sentences. */
-  readonly names: Readonly<Record<SupplyKey, string>>;
   readonly marks: Readonly<Record<Exclude<SupplyMark, 'none'>, string>>;
-  readonly and: string;
   /** Punctuation, including the no-break space French puts before it. */
   readonly colon: string;
   readonly semicolon: string;
   readonly detailsButton: string;
   readonly atCurrentUse: string;
-  readonly first: string;
-  readonly together: string;
-  readonly depleted: string;
   readonly noRecord: string;
   readonly limitMayBeSooner: string;
   readonly noDemand: string;
-  readonly unknownCrew: string;
   readonly unpredictable: string;
   readonly perDay: string;
   readonly rations: string;
-  readonly crew: string;
   readonly scale: (full: string, cell: string) => string;
   readonly caveat: string;
 }
@@ -62,68 +50,50 @@ interface Copy {
 const COPY: Readonly<Record<SupplyLang, Copy>> = {
   en: {
     title: 'Supplies',
-    labels: { food: 'Food', water: 'Water', oxygen: 'Oxygen' },
-    names: { food: 'food', water: 'water', oxygen: 'oxygen' },
     marks: {
       unrecorded: 'No record',
       empty: 'Empty',
-      'unknown-crew': 'Crew ?',
       'no-demand': 'No crew',
       limit: 'Limit',
       'known-limit': 'Known limit',
       tie: 'Tied limit',
       'known-tie': 'Known tie',
     },
-    and: 'and',
     colon: ':',
     semicolon: ';',
     detailsButton: 'Supply calculation details',
-    atCurrentUse: 'at standard rations',
-    first: 'First to run out',
-    together: 'Run out together',
-    depleted: 'Depleted',
+    atCurrentUse: 'for this crew',
     noRecord: 'No usable record',
     limitMayBeSooner: 'the real limit may come sooner',
     noDemand: 'No crew: no ration demand.',
-    unknownCrew: 'Crew count unusable: durations cannot be predicted.',
     unpredictable: 'duration cannot be predicted',
     perDay: 'day',
     rations: 'Rations per person per day',
-    crew: 'Crew',
     scale: (full, cell) => `A full cartridge is ${full} or more; each compartment is ${cell}.`,
     caveat:
       'Rounded down for the crew aboard. Shore supply, passengers or a crew change can alter actual endurance.',
   },
   fr: {
     title: 'Provisions',
-    labels: { food: 'Vivres', water: 'Eau', oxygen: 'Oxygène' },
-    names: { food: 'vivres', water: 'eau', oxygen: 'oxygène' },
     marks: {
       unrecorded: 'Non relevé',
       empty: 'Épuisé',
-      'unknown-crew': 'Équipage\u00a0?',
       'no-demand': 'Sans équipage',
       limit: 'Limite',
       'known-limit': 'Limite connue',
       tie: 'Limite ex æquo',
       'known-tie': 'Égalité connue',
     },
-    and: 'et',
     colon: '\u00a0:',
     semicolon: '\u00a0;',
     detailsButton: 'Détail du calcul des provisions',
-    atCurrentUse: 'à la ration standard',
-    first: 'Premier stock à s’épuiser',
-    together: 'Stocks épuisés en même temps',
-    depleted: 'Stock épuisé',
+    atCurrentUse: 'pour cet équipage',
     noRecord: 'Sans relevé exploitable',
     limitMayBeSooner: 'la limite réelle peut être plus proche',
     noDemand: 'Aucun équipage\u00a0: aucun besoin en rations.',
-    unknownCrew: 'Effectif inexploitable\u00a0: durées impossibles à prévoir.',
     unpredictable: 'durée impossible à prévoir',
     perDay: 'jour',
     rations: 'Rations par personne et par jour',
-    crew: 'Équipage',
     scale: (full, cell) =>
       `Une cartouche pleine représente ${full} ou plus\u00a0; chaque compartiment, ${cell}.`,
     caveat:
@@ -131,40 +101,15 @@ const COPY: Readonly<Record<SupplyLang, Copy>> = {
   },
 };
 
-function joinNames(keys: readonly SupplyKey[], copy: Copy): string {
-  const names = keys.map((key) => copy.names[key]);
-  const last = names.at(-1) ?? '';
-  return names.length < 2 ? last : `${names.slice(0, -1).join(', ')} ${copy.and} ${last}`;
-}
-
-function describeOutlook(outlook: SupplyOutlook, copy: Copy, lang: SupplyLang): string {
-  switch (outlook.kind) {
-    case 'unknown-crew':
-      return copy.unknownCrew;
-    case 'no-demand':
-      return copy.noDemand;
-    case 'unknown-stores':
-      return `${copy.noRecord}${copy.colon} ${copy.unpredictable}.`;
-    case 'depleted':
-    case 'limited': {
-      const names = joinNames(outlook.keys, copy);
-      const isDepleted = outlook.kind === 'depleted';
-      const heading = isDepleted
-        ? copy.depleted
-        : outlook.keys.length > 1
-          ? copy.together
-          : copy.first;
-      const duration = isDepleted
-        ? ''
-        : `, ${describeDays(outlook.days, lang)} ${copy.atCurrentUse}`;
-      const finding = `${heading}${copy.colon} ${names}${duration}.`;
-      if (outlook.unrecorded.length === 0) return finding;
-
-      const missing = `${copy.noRecord}${copy.colon} ${joinNames(outlook.unrecorded, copy)}`;
-      const warning = isDepleted ? '' : `${copy.semicolon} ${copy.limitMayBeSooner}`;
-      return `${finding} ${missing}${warning}.`;
-    }
+function describeOutlook({ outlook, unrecorded }: SupplyAssessment, stores: Stores, copy: Copy, lang: SupplyLang): string {
+  if (!outlook) return copy.noDemand;
+  const findings = crewLines(lang, outlook, stores).map(({ tone, text }) =>
+    `${text}${tone === 'plain' && outlook.next ? `, ${describeDays(outlook.next.days, lang)}` : ''}.`);
+  if (unrecorded.length > 0) {
+    const missing = `${copy.noRecord}${copy.colon} ${unrecorded.map((key) => supplyNoun(lang, key)).join(', ')}`;
+    findings.push(`${missing}${copy.semicolon} ${copy.limitMayBeSooner}.`);
   }
+  return findings.join(' ');
 }
 
 function describeSupply(
@@ -173,7 +118,7 @@ function describeSupply(
   copy: Copy,
   lang: SupplyLang,
 ): string {
-  const label = `${copy.labels[reading.key]}${copy.colon}`;
+  const label = `${supplyName(lang, reading.key)}${copy.colon}`;
   if (reading.grams === null) return `${label} ${copy.marks.unrecorded}, ${copy.unpredictable}.`;
   const facts = [formatMass(reading.grams, lang)];
   if (reading.days !== null) {
@@ -183,23 +128,16 @@ function describeSupply(
   return `${label} ${facts.join(', ')}.`;
 }
 
-/** The full derivation: source quantity to one gram, demand, resulting duration. */
-function describeSource(
-  reading: SupplyReading,
-  crew: number | null,
-  copy: Copy,
-  lang: SupplyLang,
-): string {
-  if (reading.sourceTonnes === null) {
+/** Source quantity to one gram, what the crew uses in a day, resulting duration. */
+function describeSource(reading: SupplyReading, copy: Copy, lang: SupplyLang): string {
+  if (reading.sourceTonnes === null || reading.grams === null) {
     return `${copy.noRecord}${copy.semicolon} ${copy.unpredictable}.`;
   }
   // Keep tiny readings visible. For ordinary loads discard binary
   // floating-point tails beyond the gram used by the calculation.
-  const source = formatSourceTonnes(reading.grams !== null && reading.grams >= 1 ? Math.floor(reading.grams) / 1e6 : reading.sourceTonnes,lang);
-  if (reading.days === null || crew === null) return source;
-  const ration = `${formatMass(RATION_GRAMS[reading.key], lang)}/${copy.perDay}`;
-  const duration = formatDays(reading.days, lang, 'detail');
-  return `${source} ÷ (${formatCount(crew, lang)} × ${ration}) → ${duration}`;
+  const source = formatSourceTonnes(reading.grams >= 1 ? Math.floor(reading.grams) / 1e6 : reading.sourceTonnes, lang);
+  if (reading.days === null || !reading.daily) return source;
+  return `${source} · ${formatMass(reading.daily, lang)}/${copy.perDay} → ${formatDays(reading.days, lang, 'detail')}`;
 }
 
 const SEPARATORS = Array.from(
@@ -272,21 +210,21 @@ function Cartridge({ reading }: { readonly reading: SupplyReading }): ReactEleme
 
 function Supply({
   reading,
-  outlook,
+  assessment,
   copy,
   lang,
 }: {
   readonly reading: SupplyReading;
-  readonly outlook: SupplyOutlook;
+  readonly assessment: SupplyAssessment;
   readonly copy: Copy;
   readonly lang: SupplyLang;
 }): ReactElement {
-  const mark = markSupply(reading, outlook);
+  const mark = markSupply(reading, assessment);
   return (
     <li className="supply-strip__item">
       <span className="supply-strip__sr">{describeSupply(reading, mark, copy, lang)}</span>
       <span className="supply-strip__gauge" data-mark={mark} aria-hidden="true">
-        <span className="supply-strip__label">{copy.labels[reading.key]}</span>
+        <span className="supply-strip__label">{supplyName(lang, reading.key)}</span>
         <span className="supply-strip__days">
           {reading.days === null ? '—' : formatDays(reading.days, lang)}
         </span>
@@ -312,10 +250,12 @@ function Details({
   readonly lang: SupplyLang;
 }): ReactElement {
   const { crew, readings } = assessment;
-  const rations = readings
-    .map(({ key }) => `${copy.names[key]} ${formatMass(RATION_GRAMS[key], lang)}`)
-    .join(', ');
-  const headcount = crew === null ? '?' : formatCount(crew, lang);
+  const aboard = PEOPLES.filter((people) => crew[people] > 0);
+  const rations = aboard.map((people) => {
+    const needs = SUPPLY_KEYS.filter((key) => rationGrams(people, key) > 0)
+      .map((key) => `${supplyNoun(lang, key)} ${formatMass(rationGrams(people, key), lang)}`);
+    return `${peopleNames[lang][people]} × ${formatCount(crew[people], lang)}${copy.colon} ${needs.join(', ')}.`;
+  });
 
   return (
     <>
@@ -326,12 +266,17 @@ function Details({
       <dl className="supply-strip__sources">
         {readings.map((reading) => (
           <div key={reading.key} className="supply-strip__source">
-            <dt>{copy.labels[reading.key]}</dt>
-            <dd>{describeSource(reading, crew, copy, lang)}</dd>
+            <dt>{supplyName(lang, reading.key)}</dt>
+            <dd>{describeSource(reading, copy, lang)}</dd>
           </div>
         ))}
       </dl>
-      <p>{`${copy.rations}${copy.colon} ${rations}. ${copy.crew}${copy.colon} ${headcount}.`}</p>
+      {rations.length > 0 && (
+        <p>
+          {copy.rations}
+          {rations.map((line) => <span key={line} className="supply-strip__ration">{line}</span>)}
+        </p>
+      )}
       <p>
         {copy.scale(
           describeDays(REFERENCE_DAYS, lang),
@@ -344,13 +289,13 @@ function Details({
 }
 
 /**
- * Compact readout of food, water and oxygen: stock, duration at current
- * consumption, and which supply constrains the crew.
+ * Compact readout of the reserves this crew lives on: stock, duration, and the
+ * first function that will be lost.
  *
  * Self-contained: it neither fetches nor stores anything, and it is not a live
  * region, so a ticking simulation does not flood screen readers.
  */
-export function SupplyStrip({ lang, stores, crew }: SupplyStripProps): ReactElement {
+export function SupplyStrip({ lang, stores, crew, saving }: SupplyStripProps): ReactElement {
   const detailsId = useId();
   const [hovered, setHovered] = useState(false);
   const [pinned, setPinned] = useState(false);
@@ -379,8 +324,8 @@ export function SupplyStrip({ lang, stores, crew }: SupplyStripProps): ReactElem
   };
 
   const copy = COPY[lang];
-  const assessment = assessSupplies(stores, crew);
-  const summary = describeOutlook(assessment.outlook, copy, lang);
+  const assessment = assessSupplies(stores, crew, saving);
+  const summary = describeOutlook(assessment, stores, copy, lang);
 
   return (
     <section
@@ -393,12 +338,12 @@ export function SupplyStrip({ lang, stores, crew }: SupplyStripProps): ReactElem
     >
       <p className="supply-strip__sr">{summary}</p>
       <div className="supply-strip__panel">
-        <ul className="supply-strip__list" role="list">
+        <ul className="supply-strip__list" role="list" data-count={assessment.readings.length}>
           {assessment.readings.map((reading) => (
             <Supply
               key={reading.key}
               reading={reading}
-              outlook={assessment.outlook}
+              assessment={assessment}
               copy={copy}
               lang={lang}
             />

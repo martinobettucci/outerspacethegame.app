@@ -1,10 +1,11 @@
+/** @verifies docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §6/§12 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
 /** @verifies docs/BACKLOG.md#O4 | docs/COMBAT.md §2–§3/§5/§7 | docs/MASTER_PLAN.md §W3/§W6 | docs/FLIGHT.md §2/§12–§13 | docs/DESIGN_GUIDE.md §8.1/§10 */
 /** @verifies docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §10.4 */
 import { randomUUID } from 'node:crypto';
 import type pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
-  COMBAT, CREW_OXYGEN_PER_DAY, GEAR, HOVER_SURVIVAL_T_PER_CREW_PER_DAY, HULLS, MIN_CREW, PROBE,
+  COMBAT, CREW_OXYGEN_PER_DAY, GEAR, HULLS, MIN_CREW, PROBE, RATION_T_PER_DAY,
   GAME_DAY_SECONDS, hoverIdleFuelUPerDay, JUNK_DECAY_KEEP_PER_DAY, junkCellOf, junkHazardHpPerDay, probeBuildCost, probeHoverUPerDay,
 } from '@atg/shared';
 import { config } from '../../src/config.js';
@@ -68,11 +69,12 @@ function expectFreight(ship: pg.QueryResultRow | undefined, rig: string, crewDay
   expect(ship?.cargo).toEqual(cargo);
   expect(ship?.item_cargo).toEqual(['claim_rig']);
   expect(ship?.item_cargo_ids).toEqual([rig]);
-  const foodAndWater = crewDays * HOVER_SURVIVAL_T_PER_CREW_PER_DAY;
+  const foodAndWater = crewDays * RATION_T_PER_DAY;
   expect(ship?.survival).toEqual({
     food: expect.closeTo(provisions.food - foodAndWater, 10),
     water: expect.closeTo(provisions.water - foodAndWater, 10),
     oxygen: expect.closeTo(provisions.oxygen - crewDays * CREW_OXYGEN_PER_DAY, 10),
+    cultured: 0, cells: 0, silicon: 0,
   });
 }
 

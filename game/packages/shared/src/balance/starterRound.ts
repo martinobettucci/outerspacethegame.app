@@ -1,8 +1,10 @@
+/** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2 | docs/DAT.md §14.90 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §§O6.2–O6.5 | docs/FLIGHT.md §§1–6/12 | docs/DESIGN_GUIDE.md §§1–8/11–12/17/19 | docs/BALANCE_LOG.md Rounds 9–12 */
 import { BUILDINGS, BUILD_HOURS_BY_LEVEL, DEMOLISH_HOURS, DEMOLISH_REFUND_RATIO, type BuildingKey } from '../buildings.js';
 import { STARTER_PRE_UNLOCKED, TECH_NODES, archetypeAllows, planetTechAvailability, type TechNodeKey } from '../techtree.js';
 import { HULLS, PROBE, BUILD_FUEL_FRACTION, MIN_CREW, SHIP_BUILD_HOURS, shipBuildCost, probeBuildCost,
-  buildableSizes, containersUsedTotal, survivalCapacityT, survivalDrainTPerDay, OXYGEN_RATION_RATIO } from '../ships.js';
+  buildableSizes, containersUsedTotal } from '../ships.js';
+import { crewNeeds, STARTER_ALLOWANCE_DAYS } from '../crewSupplies.js';
 import { flightDrive, returnPassage } from '../flight.js';
 import { jobsOptimal, boardingCapacity, hasResidents } from '../popv2.js';
 import { BASE_SKY_PC, TELESCOPE_SCOPE_PC_PER_LEVEL } from '../constants.js';
@@ -211,7 +213,7 @@ export function opening(index: number, options: OpeningOptions = {}) {
     // The control refuels and loads BEFORE the navigation check. An
     // unsuccessful loaded departure leaves the ore and fuel aboard.
     pay({ [fuel]: fill, ore: 1 });
-    const crewDays = 2 / survivalDrainTPerDay('cargo', 'transit', MIN_CREW.s);
+    const crewDays = STARTER_ALLOWANCE_DAYS;
     const leg = returnPassage(distance, { ...drive, usable: fill, crewDays });
     if (leg.arrivalFuel >= -epsilon && leg.outboundDays < crewDays) {
       dates.firstFlight = day;
@@ -322,10 +324,10 @@ export function opening(index: number, options: OpeningOptions = {}) {
     const party = apportionResidents(available, settlers);
     if (count(party) !== settlers || !canSettleWithHull(ship) || crew.length < MIN_CREW.m)
       throw new Shortfall('embarkation');
-    const stores = survivalCapacityT(ship.survivalCrewDays, crew.length);
+    const stores = crewNeeds({ human: crew.length, forged: 0, vess: 0 }, ship.survivalCrewDays);
     stage = 'expedition stores';
     const air = target.climate === 'temperate' ? 0 : 1;
-    pay({ food_1: stores, water: stores, oxygen: stores * OXYGEN_RATION_RATIO + air });
+    pay({ food_1: stores.food, water: stores.water, oxygen: stores.oxygen + air });
     const used = containersUsedTotal({ oxygen: air }, [COLONIZER_ITEM_KEY]);
     if (used > ship.containers) throw new Shortfall('colonizer freight');
     const drive = flightDrive({ hullCategory: ship.category, hullSize: ship.size, engineType: null, used, containers: ship.containers,

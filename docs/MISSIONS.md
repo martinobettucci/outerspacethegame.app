@@ -21,7 +21,6 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
 | `claude -p`, Sonnet | `.tmp/claude/owner-rules-u/MISSION.md` | `owner-rules` (O2.42, migration 114 ; O3.7 et O2.43 intégrées) | livré 26/12 00:40, à intégrer par la session du jeu : `PATCH-3-O2-42.diff` seulement |
-| `claude -p`, Opus | `.tmp/claude/crew-peoples-u/MISSION.md` | `crew-peoples` (O2.38) | livré 26/12 00:33, à intégrer par la session du jeu |
 | `claude -p`, Sonnet | `.tmp/claude/register-fixes-u/MISSION.md` | `register-fixes` (O1.73 et douze entrées du registre d’incohérences) | en cours, reprise 26/12 00:10 après la coupure par la limite de cinq heures, deux heures au plus |
 | `claude -p`, Sonnet | `.tmp/claude/oc-peoples-map-u/MISSION.md` | `oc-peoples-map` (relevé pour O2.39, lecture seule) | livré le 26/12 00:12, contrôlé par `oc-peoples-check` avant usage ; `.tmp/claude/oc-peoples-map-u/RESULT.md` |
 | OpenCode, DeepSeek | `.tmp/claude/oc-peoples-check-u/MISSION.md` | `oc-peoples-check` (contrôle du relevé pour O2.39, lecture seule) | en cours, relancée 26/12 00:45, une heure au plus ; le lanceur reprend seul après un refus de la limite gratuite |
@@ -68,6 +67,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 26/12 | `register-reading` (O6.65) | Haiku | forfait | 4 min | forfait | acceptée |
 | 26/12 | `battlefields` (O4.22) | Opus | forfait | non relevée, une coupure de cinq heures | forfait | acceptée, fusionnée avec le dôme à l’intégration |
 | 26/12 | `codex-chapters` (O1.53) | Sonnet | forfait | non relevée, une coupure de cinq heures | forfait | acceptée, une phrase d’O2.45 reportée à l’intégration |
+| 26/12 | `crew-peoples` (O2.38) | Opus | forfait | non relevée, une coupure de cinq heures | forfait | acceptée, un appel d’O2.43 corrigé à l’intégration |
 
 ## Preuves du coordinateur
 

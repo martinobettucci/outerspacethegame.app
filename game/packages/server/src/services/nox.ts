@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2 | docs/DAT.md §14.90 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 */
@@ -81,8 +82,8 @@ async function inspect(c: Db, s: ShipRow, world: string, at: number) {
   )
     unavailable(notices.fitFreeHarvestRigFinish);
   await requirePortMovement(c, { ...s, nox_work: null }, at);
-  await requireCrewForFlight(c, s);
-  requireFlightStores(s, at);
+  await requireCrewForFlight(c, s, at);
+  await requireFlightStores(c, s, at);
   if (evalShipFuelTotal(s, at) <= 1e-9) unavailable(notices.tankCannotHoldShipStation);
   if ((await c.query('SELECT 1 FROM ship_programmes WHERE ship_id=$1', [s.id])).rowCount)
     unavailable(notices.endAutomaticOrdersLoweringWinch);

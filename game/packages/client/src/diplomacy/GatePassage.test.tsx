@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-38 | docs/DAT.md §14.90 */
 /** @verifies docs/BACKLOG.md#O2-36 | docs/FLIGHT.md §28 | docs/ANIMATION.md §15 | docs/DESIGN_SYSTEM_APP.md §14.78 | docs/MANUAL_PLAN.md §10.58 | docs/DAT.md §14.59 */
 /** @verifies docs/BACKLOG.md#O2-24 | docs/GAME_BOOK.md §6 | docs/DESIGN_GUIDE.md §9.3 | docs/DESIGN_SYSTEM_APP.md §5 | docs/MANUAL_PLAN.md §5 */
 import { describe, expect, it } from 'vitest';
@@ -27,6 +28,8 @@ const vessel = {
   hullSize: 's',
   settlers: 0,
   crewCount: 0,
+  crewPeople: { human: 0, forged: 0, vess: 0 },
+  survival: { food: 0, cultured: 0, water: 0, oxygen: 0, cells: 0, silicon: 0, watch: null, standby: false },
   cargo: {},
   accessories: [],
 } as unknown as ShipView;

@@ -1,10 +1,12 @@
+/** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_SYSTEM_APP.md §14.106 */
 /** @spec docs/BACKLOG.md#O2-29 | docs/BACKLOG.md#O6-41 | docs/OVERHAUL.md §O6.41 | docs/MANUAL_PLAN.md §5 */
 import { expect, type Locator } from '@playwright/test';
 
 /** Bring a reading into its panel with the mouse wheel alone, as a captain would. */
 export async function wheelTo(target: Locator) {
   const page = target.page();
-  const middle = page.viewportSize()!.height / 2;
+  // A phone shows the page zoomed out: the window is taller than the glass.
+  const middle = (await page.evaluate(() => window.innerHeight)) / 2;
   await expect(async () => {
     const box = (await target.boundingBox())!;
     const y = box.y + box.height / 2;

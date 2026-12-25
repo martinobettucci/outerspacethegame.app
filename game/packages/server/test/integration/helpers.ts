@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §6/§12 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
 /** @verifies docs/BACKLOG.md#O6-28 | docs/DAT.md §14.29 | docs/DESIGN_GUIDE.md §1 | CLAUDE.md §15 */
 /** @spec docs/BACKLOG.md#O6-28 | docs/DAT.md §14.29 | docs/DESIGN_GUIDE.md §1 | CLAUDE.md §15 */
 /** @verifies docs/BACKLOG.md#O6-24 | docs/DAT.md §14.27 | CLAUDE.md §15 */
@@ -7,7 +8,7 @@
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–7 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–7 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
-import { MIN_CREW, type HullSize } from '@atg/shared';
+import { MIN_CREW, starterStores, watchOf, type HullSize } from '@atg/shared';
 /** @verifies This test file verifies: CLAUDE.md §15; docs/DAT.md §6. */
 /**
  * Base de test dédiée (atg_test) sur la MÊME instance Postgres locale que
@@ -75,7 +76,7 @@ export async function staffTestHull(pool: pg.Pool, id: string, vacantSeats = 0) 
 export async function readyTestHull(pool: pg.Pool,id:string) {
   const {rowCount}=await pool.query(
     `UPDATE ships SET survival='{"food":4,"water":4,"oxygen":0.24}'
-       WHERE id=$1 AND survival='{}' AND survival_rate_t_per_day=0`,[id],
+       WHERE id=$1 AND survival='{}' AND survival_watch IS NULL`,[id],
   );
   if(!rowCount)throw new Error('Specify an empty synthetic hull or stock it explicitly.');
   return staffTestHull(pool,id);
@@ -97,4 +98,11 @@ export async function stockRecord(pool: pg.Pool, bodyId: string, resource: strin
  * so an exact movement is the difference with this amount. */
 export function carriedTo(before: LazyQuantity, after: LazyQuantity): number {
   return evalLazy(before, after.asOfMs, config.TIME_SCALE, { min: 0 });
+}
+
+/** One pilot in ten is a Vess, three in ten are Forged. A test that measures
+ * human rations fixes the people of the starter crew, and packs for it. */
+export async function humanPilot(pool: pg.Pool, shipId: string) {
+  await pool.query("UPDATE npcs SET people='human' WHERE bound_host_type='ship' AND bound_host_id=$1", [shipId]);
+  await pool.query('UPDATE ships SET survival=$2 WHERE id=$1', [shipId, starterStores(watchOf(['human']))]);
 }

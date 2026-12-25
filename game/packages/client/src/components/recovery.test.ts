@@ -1,10 +1,10 @@
-/** @verifies docs/BACKLOG.md#O1-67 | docs/FLIGHT.md §§13, 15, 22 | docs/DESIGN_SYSTEM_APP.md §14.100 | docs/MANUAL_PLAN.md §10.82 */
+/** @verifies docs/BACKLOG.md#O1-67 | docs/FLIGHT.md §§13, §15, §22 | docs/DESIGN_SYSTEM_APP.md §14.100, §14.106 | docs/MANUAL_PLAN.md §10.82, §10.90 | docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2, §8.8 */
 /** @verifies docs/BACKLOG.md#O2-16 | docs/FLIGHT.md §15 | docs/DESIGN_SYSTEM_APP.md §14.31 | docs/MANUAL_PLAN.md §10.9 | docs/OVERHAUL.md §O6.16 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §12/§13 | docs/GAME_BOOK.md §6/22 | docs/DESIGN_GUIDE.md §3.5/8.8/10.4 | docs/DESIGN_SYSTEM_APP.md §14.13/14.28–14.29 | docs/MANUAL_PLAN.md §10.7 | docs/OVERHAUL.md §O6.16 */
 import { describe, it, expect } from 'vitest';
 import type { ShipView, DerelictView, JunkFieldView } from '../api';
 import { debrisCraft, recoveryChoices, pressure, recoveryCraft, recoveryMark, sameCell } from './recovery';
-import { CLAIM_RADIUS_PC, JUNK_CELL_PC, OXYGEN_RATION_RATIO } from '@atg/shared';
+import { CLAIM_RADIUS_PC, JUNK_CELL_PC, PEOPLE_NEEDS } from '@atg/shared';
 
 const derelict = {
   id: 'lost',
@@ -70,28 +70,36 @@ it('prefers a ready ship and keeps a more distant reviewed call sign distinct fr
 });
 describe('Reserve instruments', () => {
   const manifest = {
-    crewCount: 1,
+    crewPeople: { human: 1, forged: 0, vess: 0 },
     hullCategory: 'cargo',
     hullSize: 's',
     accessories: [],
-    survival: { food: 2, water: 2, oxygen: 2, ratePerDay: 0.01 },
+    survival: { food: 0.2, cultured: 0, water: 0.2, oxygen: 0.2, cells: 0, silicon: 0, watch: null, standby: false },
   };
-  it('separates initial supplies from the service ceiling, alert and limiting resource', () => {
+  const fill = (p: ReturnType<typeof pressure>, key: string) => p!.reserves.find((r) => r.key === key)?.fill;
+  it('separates initial supplies from the service ceiling, alert and first loss', () => {
     const p = pressure(manifest)!;
     expect(p.days).toBeCloseTo(200);
     expect(p.nominal).toBeCloseTo(14);
     expect(p.extra).toBeCloseTo(186);
     expect(p.alarm).toBeCloseTo(3.5);
-    expect(p.air).toBeCloseTo(2 / (0.14 * OXYGEN_RATION_RATIO));
+    expect(p.reserves.map((r) => r.key)).toEqual(['food', 'water', 'oxygen']);
+    expect(fill(p, 'oxygen')).toBeCloseTo(0.2 / (14 * PEOPLE_NEEDS.human.oxygen));
   });
   it('reads no data only without crew, reads an empty reservoir as zero', () => {
-    expect(pressure({ ...manifest, crewCount: 0 })).toBeNull();
-    expect(pressure({ ...manifest, survival: { ...manifest.survival, food: 0 } })?.days).toBe(0);
-    expect(
-      pressure({ ...manifest, survival: { ...manifest.survival, oxygen: 0.01 * OXYGEN_RATION_RATIO } })
-        ?.days,
-    ).toBeCloseTo(1);
-    expect(pressure({ ...manifest, survival: { ...manifest.survival, oxygen: null } })?.air).toBeNull();
+    const survival = manifest.survival;
+    expect(pressure({ ...manifest, crewPeople: { human: 0, forged: 0, vess: 0 } })).toBeNull();
+    expect(pressure({ ...manifest, survival: { ...survival, food: 0 } })?.days).toBe(0);
+    expect(pressure({ ...manifest, survival: { ...survival, oxygen: PEOPLE_NEEDS.human.oxygen } })?.days).toBeCloseTo(1);
+    expect(fill(pressure({ ...manifest, survival: { ...survival, oxygen: null } }), 'oxygen')).toBeNull();
+  });
+  it('watches the cells of a Forged crew and nothing it does not use', () => {
+    const forged = { ...manifest, crewPeople: { human: 0, forged: 1, vess: 0 } };
+    const p = pressure({ ...forged, survival: { ...manifest.survival, food: 0, oxygen: 0, cells: 0.00025 * 3 } })!;
+    expect(p.reserves.map((r) => r.key)).toEqual(['water', 'cells']);
+    expect(p.days).toBeCloseTo(3);
+    expect(p.days).toBeLessThanOrEqual(p.alarm);
+    expect(pressure(forged)!.days).toBe(0);
   });
 });
 

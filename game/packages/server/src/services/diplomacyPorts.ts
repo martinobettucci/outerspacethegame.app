@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §6/§12 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
 /** @spec docs/BACKLOG.md#O2-37 | docs/BACKLOG.md#O3-5 | docs/FLIGHT.md §5 | docs/DIPLOMACY.md §4 | docs/GAME_BOOK.md §9/14 | docs/DESIGN_GUIDE.md §6 | docs/DAT.md §14.88 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
@@ -12,6 +13,7 @@ import { requireWorldService } from '../custody/worldAccess.js'
 import { requireLiveCrew } from './lifeSupport.js';
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §4–§5 | docs/DESIGN_GUIDE.md §6/§8.6 | docs/MANUAL_PLAN.md §5. */
 import {
+  activeCrew, commandDays, crewSize, emptyWatch,
   canAcceptLanding, COMBAT, DOCK_DWELL_HOURS_DEFAULT, dwellMult, landingWearMult,
   INTEL_TIER_DEVELOPMENT, MIN_CREW, occupiesDock, permitsVisit,
   type DockedHull, type HullSize, type LandingMode, type PortBrief, type SpaceportDockConfig,
@@ -19,7 +21,7 @@ import {
 import type pg from 'pg';
 import { config } from '../config.js';
 import { enqueue, type GameEvent } from '../sim/events.js';
-import { evalShipHull, rebaseShipDrain, rebaseShipHull } from '../sim/shipDrain.js';
+import { evalShipHull, evalShipSurvival, readCrews, rebaseShipDrain, rebaseShipHull } from '../sim/shipDrain.js';
 import { recomputePlanetRates } from '../sim/rebase.js';
 import { CommandError } from './planets.js';
 import { bodyIntel, visibleBodies } from './world.js';
@@ -53,17 +55,22 @@ export async function lockStationedShip(client: pg.PoolClient, actor: string, sh
 }
 
 /** Operators count once, irrespective of profession. A probe is automated
- * and the Sovereign is always aboard the personal craft. */
-export async function requireCrewForFlight(client: Db, ship: pg.QueryResultRow): Promise<void> {
+ * and the Sovereign is always aboard the personal craft. A flight lives on its
+ * own reserve, so a Forged without cells or coolant is not a hand (O2.38). */
+export async function requireCrewForFlight(
+  client: Db, ship: pg.QueryResultRow, nowMs = Date.now(),
+): Promise<void> {
   if (ship.hull_category === 'probe' || ship.hull_category === 'personal') return;
   const required = MIN_CREW[ship.hull_size as HullSize];
-  const { rows } = await client.query(
-    `SELECT count(*)::int AS n FROM npcs WHERE bound_host_type='ship' AND bound_host_id=$1`,
-    [ship.id],
-  );
-  if (!required || rows[0]!.n < required) {
+  const crew = (await readCrews(client as pg.PoolClient, [ship.id])).get(ship.id) ?? emptyWatch();
+  if (!required || crewSize(crew) < required) {
     throw new CommandError('not_available',
-      notices.launchCrewRequired(rows[0]!.n, required));
+      notices.launchCrewRequired(crewSize(crew), required));
+  }
+  const stores = evalShipSurvival(ship, nowMs);
+  if (activeCrew(stores, crew) < required) {
+    throw new CommandError('not_available',
+      commandDays(stores, crew, true)?.key === 'water' ? notices.crewStandbyWater : notices.crewStandbyCells);
   }
 }
 

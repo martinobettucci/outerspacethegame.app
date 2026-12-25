@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §6/§12 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1–§6 | docs/DESIGN_GUIDE.md §6, §11.1–§11.5 */
@@ -35,7 +36,7 @@ async function ports(c: Reader, player: string,nowMs:number): Promise<ExchangePo
        ORDER BY own DESC NULLS LAST,b.name,b.id`, [player],
   );
   const { rows: fleet } = await c.query(
-    `SELECT s.*,(SELECT count(*) FROM npcs WHERE bound_host_type='ship' AND bound_host_id=s.id) AS crew_count
+    `SELECT s.*,ARRAY(SELECT people FROM npcs WHERE bound_host_type='ship' AND bound_host_id=s.id) AS crew_people
        FROM ships s WHERE owner_id=$1 AND status IN ('docked','hovering')
        ORDER BY status,name,id`, [player],
   );

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2 | docs/GAME_BOOK.md §6/§12 | docs/SCHEMA.md §116 | docs/DAT.md §14.90 */
 /** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @spec docs/BACKLOG.md#O2-25 | docs/FLIGHT.md §8/20 | docs/SCHEMA.md §095 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
@@ -20,7 +21,9 @@ import {noxWearPerDay} from '@atg/shared'
  * sur une ligne `ships` déjà verrouillée FOR UPDATE.
  */
 import {
-  activeFuelSlot, effectiveTankU, FUEL_ORDER_DEFAULT, totalFuelUnits, type ReserveGauge, limitingReserve, OXYGEN_RATION_RATIO,
+  activeFuelSlot, effectiveTankU, FUEL_ORDER_DEFAULT, totalFuelUnits, type ReserveGauge,
+  crewOutlook, crewSize, drawsStores, scaleWatch, storesAfter, watchOf,
+  type CrewOutlook, type People, type Supplies, type Watch,
   armorHpMult,
   PROBE,
   harvestHullDamagePerDay,
@@ -29,8 +32,7 @@ import {
   hullWearPerDay, kineticAfter, repairedDays, stoppedHull,
   shieldForClimate,
   SURVIVAL_ALARM_FRACTION,
-  survivalCapacityT,
-  survivalDrainTPerDay, hoverIdleFuelUPerDay,
+  hoverIdleFuelUPerDay,
   fleeAlarmFraction,
   hoverDrainMult,
   solarSailFreeHoverPc,
@@ -128,7 +130,7 @@ export async function rebaseShipDrain(
   target: 'tank' | 'none',
   opts: {
     setUnits?: number;
-    survivalServed?: boolean;
+    survivalServed?: Fed;
     checkLowNow?:boolean;
     repairHpPerDay?: number;
   } = {},
@@ -212,33 +214,60 @@ export function survivalOverdue(ship:ShipRow,nowMs:number) {
   return !!edge&&edge.getTime()<=nowMs;
 }
 
-export function shipRation(ship:ShipRow,crew:number,nowMs:number,planetServes=false) {
-  if(cryoStasisActive(ship,nowMs)||ship.follow_ship_id)return 0;
-  return survivalDrainTPerDay(ship.hull_category,ship.status,crew,{planetServes})*
-    survivalDrainMult(ship.accessories??[]);
+/** People bound to a hull. The one place where their people is read for supplies. */
+export async function readCrew(client: pg.PoolClient | pg.Pool, shipId: string): Promise<Watch> {
+  const { rows } = await client.query(
+    "SELECT people FROM npcs WHERE bound_host_type='ship' AND bound_host_id=$1", [shipId]);
+  return watchOf(rows.map((r) => r.people));
+}
+export async function readCrews(client: pg.PoolClient | pg.Pool, shipIds: readonly string[]) {
+  const crews = new Map<string, Watch>();
+  if (!shipIds.length) return crews;
+  const { rows } = await client.query(
+    `SELECT bound_host_id AS id, array_agg(people) AS crew FROM npcs
+      WHERE bound_host_type='ship' AND bound_host_id=ANY($1::uuid[]) GROUP BY bound_host_id`, [shipIds]);
+  for (const r of rows) crews.set(r.id, watchOf(r.crew));
+  return crews;
+}
+
+/** Peoples fed by the world below. A host that lacks the food of one people
+ * still feeds the others: only the first ones live on their own reserve. */
+export type Fed = boolean | readonly People[];
+
+/** Who eats from the hull in this state, or null when nobody does: a berth, an
+ * owned world that serves, a carrier or stasis. The purifier saves on everyone. */
+export function shipRation(ship:ShipRow,crew:Watch,nowMs:number,fed:Fed=false):Watch|null {
+  const drawn={...crew};
+  if(Array.isArray(fed)&&ship.status==='hovering')for(const people of fed as readonly People[])drawn[people]=0;
+  if(!crewSize(drawn)||cryoStasisActive(ship,nowMs)||ship.follow_ship_id||
+    !drawsStores(ship.hull_category,ship.status,{planetServes:fed===true}))return null;
+  return scaleWatch(drawn,survivalDrainMult(ship.accessories??[]));
+}
+
+/** Has the hull lost the hands of its Forged at this instant? */
+export function forgedAsleep(ship:ShipRow,nowMs:number):boolean {
+  return !!ship.survival_watch&&crewOutlook(evalShipSurvival(ship,nowMs),ship.survival_watch).standby;
 }
 
 /** The trading desk and flight commander see the same lazy amounts. */
-export function projectReserves(ship:ShipRow,crewCount:number,nowMs:number):ReserveGauge{
+export function projectReserves(ship:ShipRow,crewPeople:Watch,nowMs:number):ReserveGauge{
   const fuel=evaluatedSlots(ship,nowMs);
   const {type}=shipFuelState({...ship,fuel});
   const hull=HULLS[(ship.hull_category+'_'+ship.hull_size) as keyof typeof HULLS];
   return {hullCategory:ship.hull_category,hullSize:ship.hull_size,accessories:ship.accessories??[],
-    crewCount,fuelType:type,fuel,tankU:effectiveTankU(hull?.tankU??0,ship.upgrades),
+    crewPeople,fuelType:type,fuel,tankU:effectiveTankU(hull?.tankU??0,ship.upgrades),
     survival:evalShipSurvival(ship,nowMs)};
 }
 
-export interface ShipStores {
-  food:number;
-  water:number;
+export type ShipStores = Omit<Supplies,'oxygen'> & {
+  /** Null on a hull older than its air reserve. */
   oxygen:number|null;
-  ratePerDay:number;
-}
+};
 
 /** Never synthesize an oxygen slot for an active legacy manifest. */
 export function storeSnapshot(ship:ShipRow,stores:ShipStores){
-  const {food,water,oxygen}=stores;
-  return {...ship.survival,food,water,...(oxygen==null?{}:{oxygen})};
+  const {oxygen,...supplies}=stores;
+  return {...ship.survival,...supplies,...(oxygen==null?{}:{oxygen})};
 }
 
 /** A tank switch has no effect on the repair contract, food, water or
@@ -272,12 +301,18 @@ export async function selectFuelReserve(
 /** First whole millisecond at which a supply is exhausted.
  * An alarm cannot survive a change of state, tank or rate. */
 export function survivalDeadline(ship: ShipRow): Date | null {
-  const ratePerDay = Number(ship.survival_rate_t_per_day ?? 0);
-  if (!(ratePerDay < 0) || !ship.survival_as_of) return null;
-  const asOfMs = new Date(ship.survival_as_of).getTime();
-  const {amount}=limitingReserve({food:Number(ship.survival?.food??0),water:Number(ship.survival?.water??0),oxygen:ship.survival?.oxygen});
-  const at = whenReaches({ amount, ratePerDay, asOfMs }, 0, config.TIME_SCALE);
-  return at === null ? null : crossingTime(at, asOfMs);
+  if (!ship.survival_watch || !ship.survival_as_of) return null;
+  const { lossDays } = crewOutlook(rawStores(ship), ship.survival_watch);
+  return edgeAfter(new Date(ship.survival_as_of).getTime(), lossDays);
+}
+function edgeAfter(asOfMs: number, days: number | null): Date | null {
+  return days === null ? null : crossingTime(asOfMs + gameDaysToRealMs(days, config.TIME_SCALE), asOfMs);
+}
+function rawStores(ship: ShipRow): ShipStores {
+  const raw = (ship.survival ?? {}) as Record<string, number>;
+  const slot = (key: string) => Math.max(0, Number(raw[key] ?? 0));
+  return { food: slot('food'), cultured: slot('cultured'), water: slot('water'), cells: slot('cells'),
+    silicon: slot('silicon'), oxygen: raw.oxygen == null ? null : slot('oxygen') };
 }
 
 export async function transitHullHp(
@@ -287,32 +322,30 @@ export async function transitHullHp(
   return chargeLeg(client, ship, start, nowMs);
 }
 
-/** Provisions de survie ÉVALUÉES à la lecture (motif fuel — le taux
- * matérialisé s'applique à parts égales à food et water). */
-export function evalShipSurvival(
-  ship: ShipRow,
-  nowMs: number,
-):ShipStores {
-  const raw = (ship.survival ?? {}) as Record<string, number>;
-  const rate = Number(ship.survival_rate_t_per_day ?? 0);
-  const asOf = ship.survival_as_of ? new Date(ship.survival_as_of).getTime() : null;
-  const evalOne = (amount: number, ratio=1) =>
-    asOf === null || rate === 0
-      ? Math.max(0, amount)
-      : Math.max(0, evalLazy({ amount, ratePerDay: rate*ratio, asOfMs: asOf }, nowMs, config.TIME_SCALE, { min: 0 }));
-  return {
-    food: evalOne(Number(raw.food ?? 0)),
-    water: evalOne(Number(raw.water ?? 0)),
-    oxygen:raw.oxygen==null?null:evalOne(Number(raw.oxygen),OXYGEN_RATION_RATIO),
-    ratePerDay: rate,
-  };
+/** Reserves at this instant. A late worker changes nothing: each reserve that
+ * ran out since the last write changes the draw from its own instant. */
+export function evalShipSurvival(ship: ShipRow, nowMs: number): ShipStores {
+  const raw = rawStores(ship);
+  if (!ship.survival_watch || !ship.survival_as_of) return raw;
+  const days = (nowMs - new Date(ship.survival_as_of).getTime()) / gameDaysToRealMs(1, config.TIME_SCALE);
+  const left = storesAfter(raw, ship.survival_watch, days);
+  return { ...left, oxygen: raw.oxygen === null ? null : left.oxygen };
+}
+
+/** What the owner reads: the reserves, the people who draw on them, and what
+ * the next loss will be. */
+export function survivalReading(ship: ShipRow, nowMs: number) {
+  const stores = evalShipSurvival(ship, nowMs);
+  const watch: Watch | null = ship.survival_watch ?? null;
+  return { ...stores, watch, standby: !!watch && crewOutlook(stores, watch).standby };
 }
 
 /**
  * Rebase de l'horloge de SURVIE (GB §6, DG §3.5) : matérialise les
- * provisions, écrit le taux (−0.01 × équipage là où l'équipage vit à
- * bord), purge et replanifie les bords survival_low (alarme 25 % de la
- * capacité de coque) et survival_out (mort). Appelé aux mêmes points que
+ * provisions, écrit qui les consomme (survival_watch, null quand un hôte
+ * nourrit), purge et replanifie les bords survival_low (alarme à 25 % des
+ * jours de la coque, avant la première fonction perdue), crew_watch (veille
+ * des Forgés) et survival_out (mort). Appelé aux mêmes points que
  * le rebase du fuel — l'équipage est compté ici (une requête).
  */
 /** W9e — la capsule de cryostase est-elle en STASE active ? (lu sur la
@@ -332,73 +365,58 @@ export async function rebaseShipSurvival(
   client: pg.PoolClient,
   ship: ShipRow,
   nowMs: number,
-  opts: { survivalServed?: boolean; setFoodT?: number; setWaterT?: number; setOxygenT?:number; checkLowNow?:boolean } = {},
+  opts: { survivalServed?: Fed; set?: Partial<Supplies>; checkLowNow?:boolean } = {},
 ):Promise<ShipStores> {
   // A slow worker must be allowed to resolve an already crossed edge at
   // its original timestamp, even if a stock change races the queue.
   if(survivalOverdue(ship,nowMs))return evalShipSurvival(ship,nowMs);
-  const { rows: crewRows } = await client.query(
-    `SELECT count(*)::int AS crew FROM npcs
-     WHERE bound_host_type = 'ship' AND bound_host_id = $1`,
-    [ship.id],
-  );
-  const crew = Number(crewRows[0]?.crew ?? 0);
-  const survAccessories: string[] = Array.isArray(ship.accessories)
-    ? ship.accessories
-    : [];
-  const evaluated = evalShipSurvival(ship, nowMs);
-  const food = Math.max(0, opts.setFoodT ?? evaluated.food);
-  const water = Math.max(0, opts.setWaterT ?? evaluated.water);
-  const oxygen=opts.setOxygenT==null?evaluated.oxygen:Math.max(0,opts.setOxygenT);
-  const perDay=shipRation(ship,crew,nowMs,opts.survivalServed===true);
-  const {amount:worst}=limitingReserve({food,water,oxygen});
+  const crew=await readCrew(client,ship.id);
+  const accessories: string[] = Array.isArray(ship.accessories) ? ship.accessories : [];
+  const stores: ShipStores = { ...evalShipSurvival(ship, nowMs), ...opts.set };
+  const ration=shipRation(ship,crew,nowMs,opts.survivalServed);
   // Keels are fitted while under service. Independent flight requires
   // positive stores. A previously active clock cannot be stopped here.
-  const rate=perDay>0&&worst>0?-perDay:0;
-  const result={food,water,oxygen,ratePerDay:rate};
-  const snapshot=storeSnapshot(ship,result);
+  const view=ration&&crewOutlook(stores,ration);
+  const watch=view&&view.lossDays===0?null:ration;
+  const snapshot=storeSnapshot(ship,stores);
   await client.query(
-    `UPDATE ships SET survival = $2, survival_rate_t_per_day = $3,
+    `UPDATE ships SET survival = $2, survival_watch = $3,
         survival_as_of = to_timestamp($4 / 1000.0)
      WHERE id = $1`,
-    [
-      ship.id,
-      JSON.stringify(snapshot),
-      rate,
-      nowMs,
-    ],
+    [ship.id, JSON.stringify(snapshot), watch && JSON.stringify(watch), nowMs],
   );
   await client.query(
     `DELETE FROM events
-     WHERE processed_at IS NULL AND kind IN ('survival_low', 'survival_out')
+     WHERE processed_at IS NULL AND kind IN ('survival_low', 'survival_out', 'crew_watch')
        AND payload->>'shipId' = $1`,
     [ship.id],
   );
-  if (rate < 0) {
-    const alarm = { shipId: ship.id, legId: ship.status === 'transit' ? ship.flight_leg?.id : undefined };
-    const hull =
-      HULLS[`${ship.hull_category}_${ship.hull_size}` as keyof typeof HULLS];
-    // W9d cryo_larder (capacité ×) + escape_thrusters (alarme relevée).
-    const capPerRes =
-      survivalCapacityT(hull?.survivalCrewDays ?? 0, crew) *
-      survivalCapacityMult(survAccessories);
-    const alarmAt =
-      capPerRes * fleeAlarmFraction(survAccessories, SURVIVAL_ALARM_FRACTION);
-    if(opts.checkLowNow&&ship.flee_armed&&alarmAt>0&&worst<=alarmAt){
-      await enqueue(client,'survival_low',new Date(nowMs),alarm);
-    }else if (worst > alarmAt && alarmAt > 0) {
-      const at = whenReaches({ amount: worst, ratePerDay: rate, asOfMs: nowMs }, alarmAt, config.TIME_SCALE);
-      if (at !== null) {
-        await enqueue(client, 'survival_low', crossingTime(at, nowMs), alarm);
-      }
-    }
-    const dead = survivalDeadline({ survival: snapshot, survival_as_of: new Date(nowMs),
-      survival_rate_t_per_day: rate });
-    if (dead) await enqueue(client, 'survival_out', dead, alarm);
-  }
-  return result;
+  if (watch && view) await scheduleCrewEdges(client, ship, view, accessories, nowMs, opts.checkLowNow);
+  return stores;
 }
 
+async function scheduleCrewEdges(
+  client: pg.PoolClient, ship: ShipRow, view: CrewOutlook, accessories: string[], nowMs: number, checkLowNow?: boolean,
+) {
+  const alarm = { shipId: ship.id, legId: ship.status === 'transit' ? ship.flight_leg?.id : undefined };
+  const hull = HULLS[`${ship.hull_category}_${ship.hull_size}` as keyof typeof HULLS];
+  // W9d cryo_larder (capacité ×) + escape_thrusters (alarme relevée), in the
+  // days this crew lives on the rated reserve.
+  const alarmDays = (hull?.survivalCrewDays ?? 0) * survivalCapacityMult(accessories) /
+    survivalDrainMult(accessories) * fleeAlarmFraction(accessories, SURVIVAL_ALARM_FRACTION);
+  if (view.next && alarmDays > 0) {
+    const early = view.next.days - alarmDays;
+    if (checkLowNow && ship.flee_armed && early <= 0) {
+      await enqueue(client, 'survival_low', new Date(nowMs), alarm);
+    } else if (early > 0) {
+      await enqueue(client, 'survival_low', edgeAfter(nowMs, early)!, alarm);
+    }
+  }
+  if (view.standbyDays !== null)
+    await enqueue(client, 'crew_watch', edgeAfter(nowMs, view.standbyDays)!, { shipId: ship.id });
+  if (view.lossDays !== null)
+    await enqueue(client, 'survival_out', edgeAfter(nowMs, view.lossDays)!, alarm);
+}
 
 /** HP max de la coque (0 si inconnu — sondes : exemptes d'usure v1). */
 export function shipMaxHp(ship: ShipRow): number {

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2 | docs/GAME_BOOK.md §6/§7 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P3 “Ship hulls”, “Free flight”, and “Hovering”; docs/GAME_BOOK.md §6/§7/§14/§21; docs/DESIGN_GUIDE.md §7–§9. */
 /**
  * Drains de loitering (GB §7, DG §3.5/§9.1) : taux par taille, exemptions
@@ -6,8 +7,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
-  survivalDrainTPerDay,
-  survivalCapacityT,
+  drawsStores,
   FUEL_TRANSFER_RADIUS_PC,
   HOVER_IDLE_FUEL_U_PER_DAY,
   hoverIdleFuelUPerDay,
@@ -124,29 +124,16 @@ describe('constantes de transfert', () => {
   });
 });
 
-describe('survivalDrainTPerDay & capacité (GB §6, DG §3.5)', () => {
-  it('0 sans équipage, 0.01 T/j/ressource par membre là où on vit à bord', () => {
-    expect(survivalDrainTPerDay('cargo', 'hovering', 0)).toBe(0);
-    expect(survivalDrainTPerDay('cargo', 'hovering', 1)).toBeCloseTo(0.01, 12);
-    expect(survivalDrainTPerDay('cargo', 'transit', 2)).toBeCloseTo(0.02, 12);
-    expect(survivalDrainTPerDay('cargo', 'idle', 1)).toBeCloseTo(0.01, 12);
-    expect(survivalDrainTPerDay('cargo', 'stranded', 1)).toBeCloseTo(0.01, 12);
+describe('drawsStores (GB §6/§7, DG §3.5)', () => {
+  it('counts wherever a crew lives aboard', () => {
+    for (const status of ['hovering', 'transit', 'idle', 'stranded'])
+      expect(drawsStores('cargo', status)).toBe(true);
   });
-
-  it('exemptions : quai/entrepôt/derelict/colonizing, son monde, probe/personal', () => {
-    for (const status of ['docked', 'warehoused', 'derelict', 'colonizing']) {
-      expect(survivalDrainTPerDay('cargo', status, 3)).toBe(0);
-    }
-    expect(
-      survivalDrainTPerDay('cargo', 'hovering', 2, { planetServes: true }),
-    ).toBe(0);
-    expect(survivalDrainTPerDay('probe', 'hovering', 1)).toBe(0);
-    expect(survivalDrainTPerDay('personal', 'idle', 1)).toBe(0);
-  });
-
-  it('capacité = survivalCrewDays × 0.01 × équipage (ancre de l\'alarme 25 %)', () => {
-    expect(survivalCapacityT(14, 1)).toBeCloseTo(0.14, 12);
-    expect(survivalCapacityT(60, 2)).toBeCloseTo(1.2, 12);
-    expect(survivalCapacityT(14, 0)).toBe(0);
+  it('exempts a berth, a warehouse, a wreck, a founding, an owned world that serves', () => {
+    for (const status of ['docked', 'warehoused', 'cargo', 'derelict', 'colonizing'])
+      expect(drawsStores('cargo', status)).toBe(false);
+    expect(drawsStores('cargo', 'hovering', { planetServes: true })).toBe(false);
+    expect(drawsStores('probe', 'hovering')).toBe(false);
+    expect(drawsStores('personal', 'idle')).toBe(false);
   });
 });

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2 | docs/DAT.md §14.90 | docs/MANUAL_PLAN.md §10.90 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
@@ -16,6 +17,7 @@ import { refusals, type Notice } from './refusals/index.js';
 import { censusExchangePrice, type ExchangeLeg } from './exchange.js';
 import type { ResourceId } from './resources.js';
 import { FOOD_RESOURCES } from './resources.js';
+import type { Watch } from './crewSupplies.js';
 
 /** Nombre maximal de règles par coque [TUNE-v1]. */
 export const MAX_AUTO_TRADE_RULES = 3;
@@ -46,18 +48,22 @@ export interface AutoTradeRule {
   buyT: number;
 }
 
-export type AutoTradeDestination = 'tank' | 'survival_food' | 'survival_water' | 'survival_oxygen' | 'cargo';
+export type AutoTradeDestination = 'tank' | 'survival_food' | 'survival_cultured' | 'survival_water' | 'survival_oxygen' | 'cargo';
 
 /**
  * Réservoir de DESTINATION d'une ressource rachetée : le carburant du
  * type du réservoir va au TANK, les familles food/water/oxygen vont aux
- * PROVISIONS de survie (1 T = 1 T [TUNE-v1]), le reste en SOUTE.
+ * PROVISIONS de survie (1 T = 1 T [TUNE-v1]), le reste en SOUTE. Cultured
+ * meals join the reserve of the Vess when one is aboard. Fuel cells and
+ * silicon bought in orbit stay in the hold, where gate tolls are paid.
  */
 export function autoTradeDestination(
   resource: ResourceId,
   tankFuelType: string,
+  watch?: Watch,
 ): AutoTradeDestination {
   if (resource === `fuel_${tankFuelType}`) return 'tank';
+  if (resource === 'food_3' && watch?.vess) return 'survival_cultured';
   if ((FOOD_RESOURCES as readonly string[]).includes(resource)) {
     return 'survival_food';
   }

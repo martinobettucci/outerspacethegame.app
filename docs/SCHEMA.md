@@ -183,10 +183,7 @@ exact command time.
 
 - `ships.owner_id` is NULLABLE: survival-out STRIPS ownership — a
   derelict is an ownerless salvageable wreck.
-- `ships.survival_rate_t_per_day` + `survival_as_of`: lazy survival
-  stores (single rate applied to both food and water in the `survival`
-  jsonb, 008 fuel pattern); edges live in the events queue
-  (survival_low / survival_out).
+- `ships.survival` with `survival_as_of`: lazy reserves of the crew. Migration 116 gives them their present shape.
 - `ships.flee_armed boolean DEFAULT true`: the anti-extortion
   auto-flee-home policy (DG §3.5), disarmable per ship.
 
@@ -803,3 +800,13 @@ O1.51, DAT §14.76. `113_refusal_details.sql` adds `ship_programmes.blocked_deta
 `ships.founding_supplies` is null or a JSON object of tons per resource, taken from the world the expedition left. The check requires settlers aboard. The trigger `founding_supplies_owner` clears the column when the last settler leaves the hull, whatever the reason. The supplies use no container and no command sells or eats them.
 
 The migration gives the former stock once to expeditions already away from their owner's worlds, because they left under the former rule. An expedition still at home, or bound for a world of its owner, pays at its next departure. Rollback drops the trigger, its function and the column. Supplies aboard at that time are lost.
+
+### 116 — Supplies of each people
+
+O2.38, DESIGN_GUIDE §4.2, DAT §14.90. `ships.survival` holds up to six reserves in tonnes: `food`, `cultured`, `water`, `oxygen`, `cells`, `silicon`. A missing `oxygen` is a hull older than its air reserve and does not limit the crew. `ships.survival_watch` names who draws on them: null when nobody does, otherwise `{human, forged, vess}`, each a number of people times the saving of the water purifier. A check requires the three numbers. It replaces `survival_rate_t_per_day`, which is dropped.
+
+The migration divides food and water by ten, because one ration is now 0.001 T. It then raises every crewed hull to 200 game days of what its own people need, on top of the days left on a running clock. Food and water rules of `auto_trade` are divided by ten. Pending `survival_low` and `survival_out` events are deleted, and one `crew_watch` event per crewed hull that needs it makes the worker compute the new deadlines. Paid flights, orders and contracts are not touched.
+
+`combat_can_resist` no longer counts a Forged on standby. `combat_break_hold` also reads a change of `survival`, so that a crew that wakes resists again.
+
+The reverse is written at the head of `116_crew_supplies.sql`. It keeps the allowance aboard. Give food to a Forged crew before restarting the former services, which would starve it.

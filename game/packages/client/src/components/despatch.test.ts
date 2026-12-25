@@ -1,6 +1,7 @@
+/** @verifies docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/DESIGN_SYSTEM_APP.md §14.106 | docs/MANUAL_PLAN.md §10.90 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §12/§13 | docs/GAME_BOOK.md §6/22 | docs/DESIGN_GUIDE.md §3.5/8.8/10.4 | docs/DESIGN_SYSTEM_APP.md §14.13/14.28–14.29 | docs/MANUAL_PLAN.md §10.7 | docs/OVERHAUL.md §O6.16 */
 import { describe, expect, it } from 'vitest';
-import { despatch } from './despatch';
+import { despatch, type Reserve } from './despatch';
 interface Call {
   readonly name: string;
   readonly args: readonly unknown[];
@@ -15,6 +16,8 @@ const base = {
   threshold: 0.25,
   t: 0,
   still: false,
+  lang: 'en' as 'en' | 'fr',
+  reserves: undefined as Reserve[] | undefined,
 };
 function render(over: Partial<typeof base> = {}): Call[] {
   const calls: Call[] = [],
@@ -40,7 +43,8 @@ function render(over: Partial<typeof base> = {}): Call[] {
     },
   ) as unknown as CanvasRenderingContext2D;
   const p = { ...base, ...over };
-  despatch(ctx, p.w, p.h, p.food, p.water, p.air, p.days, p.threshold, p.t, p.still);
+  despatch(ctx, p.w, p.h, p.reserves ?? [{ label: 'FOOD', fill: p.food }, { label: 'H2O', fill: p.water },
+    { label: 'O2', fill: p.air }], p.days, p.threshold, p.t, p.still, p.lang);
   return calls;
 }
 const named = (calls: Call[], name: string): Call[] => calls.filter((c) => c.name === name);
@@ -62,6 +66,15 @@ describe('despatch', () => {
       '42d',
     ]);
   });
+  it('leaves a bay empty for a crew that lives on two reserves', () => {
+    const cells = { label: 'CELL', fill: 0.4 }, water = { label: 'H2O', fill: 0.7 };
+    expect(words(render({ reserves: [water, cells] }))).toEqual(['H2O', '70', 'CELL', '40', '42d']);
+  });
+  it('keeps the three lowest of a mixed crew, in their own order', () => {
+    const reserves = [['FOOD', 0.9], ['MEAL', 0.2], ['H2O', 0.5], ['O2', 0.8], ['CELL', 0.3]]
+      .map(([label, fill]) => ({ label, fill }) as Reserve);
+    expect(words(render({ reserves })).filter((w) => /[A-Z]/.test(String(w)))).toEqual(['MEAL', 'H2O', 'CELL']);
+  });
   it.each<[number, string]>([
     [0, '0.0d'],
     [9.99, '9.9d'],
@@ -70,6 +83,10 @@ describe('despatch', () => {
     [NaN, '0.0d'],
   ])('formats %s days as %s', (days, label) => {
     expect(words(render({ days })).at(-1)).toBe(label);
+  });
+  it('writes the days as the French panel does', () => {
+    expect(words(render({ days: 9.99, lang: 'fr' })).at(-1)).toBe('9,9j');
+    expect(words(render({ days: 42.9, lang: 'fr' })).at(-1)).toBe('42j');
   });
   it.each<[number, string]>([
     [-1, '0'],

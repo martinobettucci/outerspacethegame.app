@@ -1,11 +1,13 @@
+/** @verifies docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2 | docs/BALANCE_LOG.md Round 35 */
 /** @verifies docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 26 */
 /** @verifies docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 25 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §12 | docs/DESIGN_GUIDE.md §8.1–8.4 | docs/OVERHAUL.md §O6.5 | docs/DAT.md §14 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–8 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 import { describe, it, expect } from 'vitest';
+import { crewOutlook } from './crewSupplies.js';
 import { returnPassage, flightDrive, fuelAndStores, type FlightFit } from './flight.js';
-import { CREW_OXYGEN_PER_DAY, ENGINE_TRAVEL, ENGINE_TYPES, engineTravel, limitingReserve, PROBE, HULLS } from './ships.js';
+import { CREW_OXYGEN_PER_DAY, ENGINE_TRAVEL, ENGINE_TYPES, engineTravel, PROBE, HULLS } from './ships.js';
 
 const DAY = 86_400_000;
 const cargo: FlightFit = {
@@ -21,8 +23,8 @@ const cargo: FlightFit = {
 const crew = {
   engineType: 'gas',
   fuel: { hot: 900, gas: 7 },
-  crewCount: 1,
-  survival: { food: 2, water: 1 },
+  crewPeople: { human: 1, forged: 0, vess: 0 },
+  survival: { food: 0.2, water: 0.1 },
 };
 
 describe('Course projection', () => {
@@ -80,7 +82,7 @@ describe('Course projection', () => {
       ...crew,
       engineType: null,
       fuel: { cold: 4, gas: 2, hot: 1 },
-      crewCount: 0,
+      crewPeople: { human: 0, forged: 0, vess: 0 },
     });
     expect(supplies.tank).toBe(7);
     expect(supplies.fuelRange).toBe(7 / PROBE.burnUPerPc);
@@ -93,12 +95,12 @@ describe('Course projection', () => {
 
 describe('Homeward fuel and life support', () => {
   it('distinguishes a sealed legacy manifest and an empty oxygen tank', () => {
-    expect(limitingReserve(crew.survival)).toEqual({ resource: 'water', amount: 1 });
-    expect(limitingReserve({ ...crew.survival, oxygen: 0 })).toEqual({ resource: 'oxygen', amount: 0 });
+    expect(crewOutlook(crew.survival, crew.crewPeople)).toMatchObject({ lossKey: 'water', lossDays: 100 });
+    expect(crewOutlook({ ...crew.survival, oxygen: 0 }, crew.crewPeople)).toMatchObject({ lossKey: 'oxygen', lossDays: 0 });
     const drive = flightDrive(cargo, 1, false, DAY)!;
     const stores = fuelAndStores(cargo, drive, {
       ...crew,
-      crewCount: 2,
+      crewPeople: { human: 2, forged: 0, vess: 0 },
       survival: { ...crew.survival, oxygen: 12 * CREW_OXYGEN_PER_DAY },
     });
     expect(stores.crewDays).toBeCloseTo(6, 9);
@@ -184,5 +186,22 @@ describe('Primer boost of a drive', () => {
   });
   it('has one pace once the boost is over', () => {
     expect(flightDrive(primed(0), 1000, false, DAY)!.paces).toEqual([{ speed: 24, days: null }]);
+  });
+});
+
+describe('O2.38 · a flight and its Forged', () => {
+  const fit = { hullCategory: 'cargo', hullSize: 's', engineType: 'gas', containers: 3, used: 0,
+    accessories: [], upgrades: {}, conversions: {} };
+  const drive = flightDrive(fit, 0, false, DAY)!;
+  const survival = { food: 0.2, water: 0.1, oxygen: 1, cells: 0.0005 };
+  it('stops a lone Forged pilot at the last cell', () => {
+    const run = fuelAndStores(fit, drive, { ...crew, crewPeople: { human: 0, forged: 1, vess: 0 }, survival });
+    expect(run).toMatchObject({ limiting: 'cells', active: 1, required: 1 });
+    expect(run.crewDays).toBeCloseTo(2, 9);
+  });
+  it('does not hold a hull whose living crew is enough', () => {
+    const run = fuelAndStores(fit, drive, { ...crew, crewPeople: { human: 1, forged: 1, vess: 0 }, survival });
+    expect(run.limiting).not.toBe('cells');
+    expect(run.outlook!.next).toMatchObject({ kind: 'standby', key: 'cells' });
   });
 });

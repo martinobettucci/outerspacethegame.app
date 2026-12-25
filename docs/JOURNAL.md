@@ -9956,3 +9956,30 @@ Points tranchés :
   lus, 0,40 $ par million écrits.
 - **Décision.** Le modèle gratuit reste fermé au dépôt. Le responsable choisit
   entre la version payante et le retrait.
+
+## 2026-12-25 — O2.38 : un équipage consomme ce dont son peuple a besoin
+
+**Problème.** Un pilote Forgé embarquait des vivres et de l’oxygène, comme un Humain. Un membre d’équipage consommait 0,010 T de vivres et d’eau par jour, un habitant 0,001 T.
+
+**Base retenue : 0,001 T, celle de l’habitant.** Mesure sur 1 024 mondes de départ : la nourriture ou l’eau d’ouverture tient de 112 à 147 jours à 0,001 T, et de 11 à 15 jours à 0,010 T. Le tour 33 montre déjà que les repas expliquent l’essentiel du délai du deuxième monde. L’oxygène avait déjà la même valeur des deux côtés, et un transporteur nourrissait déjà ses passagers à 0,001 T. La base de 0,010 T est écartée : elle affamerait les mondes. Deux bases sont écartées par la décision du responsable.
+
+**Points tranchés.**
+1. La table du guide §4.2 est divisée par dix, sauf l’oxygène, déjà à l’échelle.
+2. Six réserves à bord : vivres, repas de culture, eau, oxygène, piles, silicium. Un taux unique ne décrit pas trois régimes. La colonne `survival_watch` retient donc qui puise, et le calcul suit les phases jusqu’à la fin des réserves. Il reste exact si le worker est en retard.
+3. Un Forgé sans piles ou sans eau est en veille. Il ne puise plus rien et ne meurt pas. L’eau est son circuit de refroidissement, pas une ration vitale.
+4. Le premier membre vivant sans ration met tout l’équipage en détresse, comme avant (GAME_BOOK §6). Des morts une par une changeraient le canon.
+5. Les Humains mangent d’abord les vivres ordinaires et laissent les repas de culture aux Vess.
+6. Un vol en cours n’est jamais interrompu par la veille. Interrompre un trajet payé bloquerait un joueur entre deux mondes. Seul le départ exige l’équipage actif minimum.
+7. Un hôte, monde ou transporteur, sert un peuple en entier ou pas du tout, les Vess d’abord. Un service partiel donnerait deux horloges au même peuple.
+8. La dotation est de 200 jours. C’est la durée que les 2 T de l’ancien cargo donnaient à un Humain. Elle ne change donc pas pour lui.
+9. À la migration, vivres et eau sont divisés par dix : le nombre de jours reste le même. Chaque vaisseau avec équipage est ensuite porté à 200 jours, en plus des jours qui restaient à une horloge en marche. La règle est généreuse parce que l’horloge exacte n’est pas connue du SQL.
+10. Les règles d’achat automatique sur les vivres et l’eau sont divisées par dix, parce qu’elles remplissent les mêmes réserves.
+11. Dans un programme de vol, « vivres » compte les repas de tout l’équipage. Une réserve dont personne ne vit se lit pleine. Aucune condition sur les piles n’est ajoutée : le départ refuse déjà un équipage en veille.
+12. Fonder une colonie reste possible avec un équipage en veille : la règle demande des personnes liées à la coque.
+13. Les masses à bord s’affichent en grammes et en kilogrammes. À 1 kg par jour, deux décimales de tonne afficheraient zéro.
+
+**Conséquences.** Chaque coque garde ses jours d’autonomie pour chaque peuple. Le poids embarqué change. Un Vess consomme des repas de culture qu’un monde de départ ne produit pas toujours : la dotation de 200 jours et le régime de secours laissent le temps de s’organiser.
+
+**Vérifications.** Mission : BALANCE_LOG, tour 35, et neuf parcours joués, trois peuples aux trois tailles, dans les deux langues.
+
+**Intégration.** Le contrôle des réserves lit maintenant l’équipage dans la base. L’escorte laissée au départ d’un Crusader (O2.43), livrée entre-temps, l’appelait encore à l’ancienne : corrigée, sinon ce contrôle n’aurait plus bloqué une escorte sans provisions. L’examen d’une escorte passe aussi l’heure du calcul au contrôle de l’équipage. Après cette fusion : types et build réussis, essais unitaires 2 356, 3 423 et 9 765 réussis, douze fichiers d’intégration, 123 essais sur 123, aux deux horloges, cinq essais de navigateur sur cinq. Les parcours joués n’ont pas été rejoués sur l’arbre fusionné, et le retour arrière des deux fonctions d’abordage n’a pas été essayé.

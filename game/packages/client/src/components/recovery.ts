@@ -1,22 +1,21 @@
-/** @spec docs/BACKLOG.md#O1-67 | docs/GAME_BOOK.md §22 | docs/FLIGHT.md §§13, 15, 22 | docs/DAT.md §14.83 | docs/DESIGN_SYSTEM.md §§7, 9 | docs/DESIGN_SYSTEM_APP.md §14.100 | docs/MANUAL_PLAN.md §10.82 */
+/** @spec docs/BACKLOG.md#O1-67 | docs/GAME_BOOK.md §22 | docs/FLIGHT.md §§13, §15, §22 | docs/DAT.md §14.83 | docs/DESIGN_SYSTEM.md §§7, §9 | docs/DESIGN_SYSTEM_APP.md §14.100, §14.106 | docs/MANUAL_PLAN.md §10.82, §10.90 | docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2, §8.8 */
 /** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @spec docs/BACKLOG.md#O2-16 | docs/FLIGHT.md §15 | docs/DESIGN_SYSTEM_APP.md §14.31 | docs/MANUAL_PLAN.md §10.9 | docs/OVERHAUL.md §O6.16 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §12/§13 | docs/GAME_BOOK.md §6/22 | docs/DESIGN_GUIDE.md §3.5/8.8/10.4 | docs/DESIGN_SYSTEM_APP.md §14.13/14.28–14.29 | docs/MANUAL_PLAN.md §10.7 | docs/OVERHAUL.md §O6.16 */
 import {
   HULLS,
-  OXYGEN_RATION_RATIO,
   claimInReach,
-  survivalCapacityT,
+  crewSize,
+  supplyRoom,
   survivalCapacityMult,
   survivalDrainMult,
-  survivalDrainTPerDay,
-  limitingReserve,
   fleeAlarmFraction,
   SURVIVAL_ALARM_FRACTION,
   junkCellOf,
   type HullCategory,
   type HullSize,
 } from '@atg/shared';
+import { crewSupplyKeys, firstLossDays, shipOutlook } from '../watch/crewReserves';
 import type { ShipView, DerelictView, JunkFieldView } from '../api';
 
 export type Signal = { kind: 'wreck' | 'junk'; id: string };
@@ -193,28 +192,33 @@ export function recoveryChoices(
     .filter((o) => claimInReach(ship, o.w))
     .sort((a, b) => Number(b.reviewed) - Number(a.reviewed) || a.d - b.d || a.w.id.localeCompare(b.w.id));
 }
+/** Short names engraved on the tubes of the rack. */
+export const tubeNames = {
+  en: { food: 'FOOD', cultured: 'MEAL', water: 'H2O', oxygen: 'O2', cells: 'CELL', silicon: 'SI' },
+  fr: { food: 'VIVRES', cultured: 'REPAS', water: 'H2O', oxygen: 'O2', cells: 'PILES', silicon: 'SI' },
+} as const;
+/** Reserves against the rated days of the hull, for the people aboard. */
 export function pressure(
-  s: Pick<ShipView, 'crewCount' | 'hullCategory' | 'hullSize' | 'survival' | 'accessories'>,
+  s: Pick<ShipView, 'crewPeople' | 'hullCategory' | 'hullSize' | 'survival' | 'accessories'>,
 ) {
   const hull = HULLS[(s.hullCategory + '_' + s.hullSize) as `${HullCategory}_${HullSize}`];
-  if (!hull || !s.crewCount) return null;
-  const target =
-    survivalCapacityT(hull.survivalCrewDays, s.crewCount) * survivalCapacityMult(s.accessories);
-  const daily =
-    survivalDrainTPerDay(s.hullCategory, 'transit', s.crewCount) * survivalDrainMult(s.accessories);
-  if (!(target > 0 && daily > 0)) return null;
-  const { food, water, oxygen } = s.survival;
+  if (!hull || !crewSize(s.crewPeople)) return null;
+  const rated = hull.survivalCrewDays * survivalCapacityMult(s.accessories);
+  const nominal = rated / survivalDrainMult(s.accessories);
+  if (!(nominal > 0)) return null;
   const threshold = fleeAlarmFraction(s.accessories, SURVIVAL_ALARM_FRACTION);
-  const actual = limitingReserve(s.survival).amount;
+  const outlook = shipOutlook(s);
+  const days = firstLossDays(outlook, s.crewPeople) ?? 0;
+  const full = supplyRoom(s.crewPeople, rated);
   return {
-    food: food / target,
-    water: water / target,
-    air: oxygen == null ? null : oxygen / (target * OXYGEN_RATION_RATIO),
-    days: actual / daily,
-    target,
-    nominal: target / daily,
-    extra: Math.max(0, (actual - target) / daily),
-    alarm: (target * threshold) / daily,
+    reserves: crewSupplyKeys(s.crewPeople, s.survival).map((key) => ({
+      key, fill: s.survival[key] == null ? null : s.survival[key] / full[key],
+    })),
+    outlook,
+    days,
+    nominal,
+    extra: Math.max(0, days - nominal),
+    alarm: nominal * threshold,
     threshold,
   };
 }

@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O1-67 | docs/DESIGN_SYSTEM_APP.md §14.100 | docs/MANUAL_PLAN.md §10.82 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
+/** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/DESIGN_SYSTEM_APP.md §14.106 | docs/MANUAL_PLAN.md §10.90 */
 /** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
@@ -26,15 +27,17 @@ import { recoveryCraft, type RecoveryMark, sameCell } from './recovery';
 import type { JunkFieldView } from '../api';
 import { search } from './search';
 import { despatch } from './despatch';
-import type { pressure } from './recovery';
+import { tubeNames, type pressure } from './recovery';
 
 export function Scope({ rack }: { rack: NonNullable<ReturnType<typeof pressure>> }) {
   const lang = usePanelLanguage();
+  const names = tubeNames[lang];
+  const tubes = rack.reserves.map(({ key, fill }) => ({ label: names[key], fill }));
   return (
     <Display
       height={66}
       paint={(ctx, t, reduced) =>
-        despatch(ctx, 250, 66, rack.food, rack.water, rack.air, rack.days, rack.threshold, t, reduced, lang)
+        despatch(ctx, 250, 66, tubes, rack.days, rack.threshold, t, reduced, lang)
       }
     />
   );

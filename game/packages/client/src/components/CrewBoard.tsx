@@ -1,4 +1,4 @@
-/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109, §14.106 | docs/DAT.md §14.93 | docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2, §8.8 | docs/MANUAL_PLAN.md §10.90 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
@@ -20,6 +20,7 @@ import { api, type ShipView } from '../api';
 import { useAppState } from '../state';
 import { CrewPortrait } from './CrewPortrait';
 import { useDialogFocus } from './useDialogFocus';
+import { readyCrew } from '../watch/crewReserves';
 import { Indicator } from './Hardware';
 
 type Person = Awaited<ReturnType<typeof api.npcs>>['npcs'][number];
@@ -38,7 +39,7 @@ export function reliefEscorts(ship: ShipView, fleet: ShipView[]) {
   if (!clearForRelief(ship) || !['idle','hovering','stranded'].includes(ship.status)) return [];
   return fleet.flatMap(other => {
     if (other.id === ship.id || other.hullCategory === 'probe' || !clearForRelief(other) ||
-      !['idle','hovering'].includes(other.status) || duty(other) > other.crewCount) return [];
+      !['idle','hovering'].includes(other.status) || duty(other) > readyCrew(other)) return [];
     const distance = Math.hypot(ship.x-other.x, ship.y-other.y);
     return distance <= CLAIM_RADIUS_PC ? [{ship:other, distance}] : [];
   }).sort((a,b) => a.distance - b.distance || a.ship.id.localeCompare(b.ship.id));
@@ -47,13 +48,13 @@ const tag = (id: string) => id.slice(0,6).toUpperCase();
 const riskRoll = (n: Person) => n.role === 'pilot' ? n.statRolls.settler_risk_reduction ?? 0 : 0;
 const percent = (x:number) => Number((100*x).toFixed(2))+'%';
 
-function Identity({ person }: { person: Person }) {
+function Identity({ person, asleep }: { person: Person; asleep?: string }) {
   const lang = usePanelLanguage(), legends = fleetLabels[lang];
   return <>
     <CrewPortrait {...person} size={67}/>
     <span className="crew-profile">
       <strong>{titleTerm(lang, person.role)} <small>#{tag(person.id)}</small></strong>
-      <span>{titleTerm(lang, person.people)} · {term(lang, person.rarity)}</span>
+      <span>{titleTerm(lang, person.people)} · {term(lang, person.rarity)}{asleep && <b className="crew-asleep"> · {asleep}</b>}</span>
       {Object.keys(person.statRolls).length > 0 && <span className="crew-bonus">
         {Object.entries(person.statRolls).map(([key,v]) =>
           key === 'settler_risk_reduction' ? legends.tripRisk+' −'+percent(v) :
@@ -151,7 +152,8 @@ function Roster({ship, fleet, refresh, close}: Team & {close: () => void}) {
           <h3>{legends.onDuty} <span>{term(lang, ship.hullCategory)} {ship.hullSize?.toUpperCase()}</span></h3>
           {!roster && !error && <p>{legends.requestingManifest}</p>}
           {roster && <div className="crew-list">
-            {aboard.map(person=><div key={person.id} className="crew-ticket"><Identity person={person}/></div>)}
+            {aboard.map(person=><div key={person.id} className="crew-ticket"><Identity person={person}
+              asleep={person.people==='forged' && ship.survival.standby ? legends.onStandby : undefined}/></div>)}
             {Array.from({ length: Math.max(0,complement-occupied) },(_,i)=>
               <div key={i} className="crew-vacancy"><Users size={20}/> {legends.seat} {occupied+i+1} {legends.vacant}</div>)}
           </div>}
@@ -210,7 +212,7 @@ export function CrewBoard(props:Team) {
   const required=duty(props.ship);
   if (!required || props.ship.custody) return null;
   return <>
-    <button type="button" className="crew-trigger" aria-haspopup="dialog" data-short={props.ship.crewCount<required}
+    <button type="button" className="crew-trigger" aria-haspopup="dialog" data-short={readyCrew(props.ship)<required}
       onClick={()=>setOpen(true)}>
       <Users size={17}/> {legends.crewManifest} <span>{props.ship.crewCount}/{required}</span>
     </button>

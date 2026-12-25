@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §6/§12 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
 /** @verifies docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–9 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
@@ -22,7 +23,7 @@ const hull = (id: string) => one('SELECT * FROM ships WHERE id=$1', [id]);
 const edge = async (nowMs: number) => {
   expect((await processDueEvents(pool, baseHandlers(config.TIME_SCALE), { nowMs })).failed).toBe(0);
 };
-const ship = async (x: number, food = 0.01, y = 4000) => {
+const ship = async (x: number, food = 0.001, y = 4000) => {
   const { id } = await one(
     `INSERT INTO ships(owner_id,hull_category,hull_size,name,x,y,status,fuel,survival,flee_armed)
        VALUES($1,'cargo','s','Dawn',$2,$3,'idle','{"cold":60}',$4,false) RETURNING id`,
@@ -51,10 +52,10 @@ afterAll(async () => {
 });
 
 it('resolves +/-1 ms and a tie with reversed event insertion, including during delayed processing', async () => {
-  const past = await ship(100, (0.01 * (day + 1)) / day);
+  const past = await ship(100, (0.001 * (day + 1)) / day);
   const tie = await ship(200);
   const swapped = await ship(300);
-  const early = await ship(400, (0.01 * (day - 1)) / day);
+  const early = await ship(400, (0.001 * (day - 1)) / day);
   for (const [id, x] of [
     [past, 124],
     [tie, 224],
@@ -81,7 +82,7 @@ it('resolves +/-1 ms and a tie with reversed event insertion, including during d
     expect(h).toMatchObject({ status: 'derelict', owner_id: null, arrives_at: null, departed_at: null });
     expect(Number(h.x)).toBeCloseTo(x, 7);
     expect(h.survival.food).toBeCloseTo(0, 10);
-    expect(h.survival.water).toBeCloseTo(0.99, 8);
+    expect(h.survival.water).toBeCloseTo(0.999, 8);
   }
   expect((await hull(past)).status).toBe('idle');
   await edge(now + day + 250);
@@ -90,7 +91,7 @@ it('resolves +/-1 ms and a tie with reversed event insertion, including during d
 });
 
 it('stops a lost ship halfway along its leg and keeps precisely the frozen stores on salvage', async () => {
-  const id = await ship(500, 0.005);
+  const id = await ship(500, 0.0005);
   await pool.query(
     `UPDATE ships SET auto_trade='[{"resource":"water","belowT":1,"buyT":1}]' WHERE id=$1`,
     [id],
@@ -107,7 +108,7 @@ it('stops a lost ship halfway along its leg and keeps precisely the frozen store
   });
   expect(Number(wreck.x)).toBeCloseTo(512, 6);
   expect(wreck.fuel.cold).toBeCloseTo(60 - fuelBurned, 7);
-  expect(wreck.survival.water).toBeCloseTo(0.995, 8);
+  expect(wreck.survival.water).toBeCloseTo(0.9995, 8);
   expect(wreck.survival.food).toBeCloseTo(0, 10);
   expect(wreck.survival.oxygen).toBeCloseTo(2-CREW_OXYGEN_PER_DAY/2,10);
   expect(await one('SELECT 1 FROM npcs WHERE bound_host_id=$1', [id])).toBeUndefined();
@@ -129,10 +130,10 @@ it('stops a lost ship halfway along its leg and keeps precisely the frozen store
 });
 
 it('materializes hovering fuel, food and hull together; ignores a stale alarm after service', async () => {
-  const active = await ship(600, 0.005),
+  const active = await ship(600, 0.0005),
     stale = await ship(615, 0);
   await pool.query(
-    `UPDATE ships SET fuel_rate_u_per_day=-4, fuel_as_of=$2,survival_rate_t_per_day=-.01,
+    `UPDATE ships SET fuel_rate_u_per_day=-4, fuel_as_of=$2,survival_watch='{"human":1,"forged":0,"vess":0}',
         survival_as_of=$2,hull_hp=40,hull_wear_hp_per_day=-2,hull_as_of=$2 WHERE id=$1`,
     [active, new Date(now)],
   );
@@ -148,7 +149,7 @@ it('materializes hovering fuel, food and hull together; ignores a stale alarm af
   expect(lost.status).toBe('derelict');
   expect(Number(lost.hull_hp)).toBeCloseTo(39, 6);
   expect(lost.fuel.cold).toBeCloseTo(58, 6);
-  expect(lost.survival.water).toBeCloseTo(0.995, 8);
+  expect(lost.survival.water).toBeCloseTo(0.9995, 8);
   expect((await hull(stale)).owner_id).toBe(owner);
 });
 

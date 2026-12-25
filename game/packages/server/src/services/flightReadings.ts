@@ -1,23 +1,22 @@
+/** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §6/§12 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–8.1 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/SCHEMA.md §078/078.1 */
 import { flights } from '../messages/catalogue.js';
 import {
   HULLS,
-  OXYGEN_RATION_RATIO,
   effectiveTankU,
   programmePurchase,
   programmeSale,
   safetyChecks,
-  survivalCapacityT,
-  survivalCapacityMult,
+  reserveFill,
   type FlightProgramme,
   type HullCategory,
   type HullSize,
   type Passage,
   type ResourceId,
 } from '@atg/shared';
-import { evalShipFuelTotal, evalShipHull, evalShipSurvival } from '../sim/shipDrain.js';
+import { evalShipFuelTotal, evalShipHull, evalShipSurvival, readCrew } from '../sim/shipDrain.js';
 import { checkBerth } from './diplomacyPorts.js';
 import { canUseTrade } from './diplomacyAccess.js';
 import { watchContacts } from './combatIntel.js';
@@ -71,22 +70,17 @@ export async function checkDeparture(ctx: FlightContext, p: FlightProgramme, ret
   function reading<T>(value: T | null) {
     return { value, observedAtMs: now };
   }
-  const stores = evalShipSurvival(ship, now),
-    body = evalShipHull(ship, now);
-  const {
-    rows: [crew],
-  } = await c.query(
-    "SELECT count(*)::int AS n FROM npcs WHERE bound_host_type='ship' AND bound_host_id=$1",
-    [ship.id],
-  );
-  const capacity =
-    survivalCapacityT(hull(ctx)?.survivalCrewDays ?? 0, Number(crew.n)) *
-    survivalCapacityMult(ship.accessories ?? []);
+  const body = evalShipHull(ship, now);
+  const larder = {
+    hullCategory: ship.hull_category, hullSize: ship.hull_size, accessories: ship.accessories ?? [],
+    crewPeople: await readCrew(c, ship.id), survival: evalShipSurvival(ship, now),
+  };
+  const provisions = (kind: 'food' | 'water' | 'oxygen') => reading(ratio(reserveFill(larder, kind), 1));
   const gauges = {
     fuel: reading(tankPercent(ctx)),
-    food: reading(ratio(stores.food, capacity)),
-    water: reading(ratio(stores.water, capacity)),
-    oxygen: reading(ratio(stores.oxygen, capacity * OXYGEN_RATION_RATIO)),
+    food: provisions('food'),
+    water: provisions('water'),
+    oxygen: provisions('oxygen'),
     hull: reading(ratio(body.hp, body.maxHp)),
   };
   const quiet = asks('quiet') ? reading(await watchContacts(c, player, now, position(ship))) : undefined;

@@ -1,4 +1,4 @@
-/** @spec docs/BACKLOG.md#O2-43 | docs/FLIGHT.md §14/25 | docs/DAT.md §14.84 */
+/** @spec docs/BACKLOG.md#O2-43 | docs/FLIGHT.md §14/25 | docs/DAT.md §14.84, §14.90 | docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2, §8.8 | docs/GAME_BOOK.md §6, §12 | docs/SCHEMA.md §116 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 26 | docs/FLIGHT.md §8/20 | docs/SCHEMA.md §095 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §19 | docs/FLIGHT.md §5 | docs/DAT.md §14.88 */
@@ -16,7 +16,8 @@ import {
   type TripPace,
   withinFlightReview,
   FLEET_REVIEW_MS,
-  limitingReserve,
+  crewOutlook,
+  emptyWatch,
   totalFuelUnits,
   type Vec2,
   type DeparturePlan,
@@ -33,6 +34,7 @@ import {
   evaluatedSlots,
   evalShipFuel,
   evalShipSurvival,
+  readCrews,
   shipRation,
   survivalDeadline,
 } from '../sim/shipDrain.js';
@@ -204,6 +206,7 @@ export async function assessFlight(
   }
   const stock = new Map<string, PoolShare>();
   const runs: Run[] = [];
+  const watches = await readCrews(c, ships.map((h) => h.id));
   for (const h of ships) {
     const { stats } = await effectiveDrive(c, h, from, when, scale);
     const { type } = evalShipFuel(h, when);
@@ -211,8 +214,8 @@ export async function assessFlight(
     const available = h.engine_type ? Number(slots[type] ?? 0) : totalFuelUnits(slots);
     const consumed = distance * stats.burnPerPc;
     const need = stats.burnPerPc > 0 ? Math.max(0, consumed + reserve - available) : 0;
-    const daily = shipRation({ ...h, status: 'transit' }, h.crew, when);
-    const days = daily > 0 ? limitingReserve(evalShipSurvival(h, when)).amount / daily : null;
+    const ration = shipRation({ ...h, status: 'transit' }, watches.get(h.id) ?? emptyWatch(), when);
+    const days = ration && crewOutlook(evalShipSurvival(h, when), ration).lossDays;
     const check: Run = {
       id: h.id,
       name: h.name,

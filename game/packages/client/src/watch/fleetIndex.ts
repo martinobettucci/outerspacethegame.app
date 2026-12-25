@@ -1,11 +1,12 @@
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
+/** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/DESIGN_SYSTEM_APP.md §14.49/14.106 | docs/MANUAL_PLAN.md §10.90 */
 /** @spec docs/BACKLOG.md#O2-35 | docs/FLIGHT.md §27 | docs/FLEET_INSTRUCTIONS.md §11 | docs/DAT.md §14.49 | docs/DESIGN_SYSTEM_APP.md §14.70 | docs/MANUAL_PLAN.md §10.49 */
 /** @spec docs/BACKLOG.md#O1-35 | docs/OVERHAUL.md §O1.35 | docs/GAME_BOOK.md §6/14/17 | docs/FLIGHT.md §11/12/19.2 | docs/ANIMATION.md §5.4 | docs/DESIGN_SYSTEM_APP.md §14.49 | docs/MANUAL_PLAN.md §10.27 */
 import { term } from '../i18n/catalogue';
-import { totalFuelUnits } from '@atg/shared';
+import { crewSize, totalFuelUnits } from '@atg/shared';
 import type { ShipView } from '../api';
 import { classifyWatch, describeEntry, isUrgent } from './classifyWatch';
-import { assessSupplies } from './supplyScale';
+import { shipOutlook } from './crewReserves';
 import { runFleetSearch } from './fleetSearch';
 import type { Mode } from './WatchMode';
 
@@ -22,9 +23,9 @@ const dutyLocation: Record<string, string> = {
   sealed: 'sous scellés',
   packing: 'conditionnement',
 };
-/** The service publishes a signed stock delta. Consumption is negative. */
-export function isDrawing(survival: Pick<ShipView['survival'], 'ratePerDay'>) {
-  return survival.ratePerDay < 0;
+/** The service names the people who live on the ship's own reserves. */
+export function isDrawing({ watch }: Pick<ShipView['survival'], 'watch'>) {
+  return !!watch && crewSize(watch) > 0;
 }
 export function stageLabel(stage: string, lang: Lang) {
   return (lang === 'fr' && dutyLocation[stage]) || term(lang, stage);
@@ -33,19 +34,19 @@ type Manifest = { ship: ShipView; code: string; hull: string; port: string; mini
 export function fleetIndex(rows: readonly Manifest[], query: string, mode: Mode, now: number, lang: Lang) {
   const report = classifyWatch(
     rows.map(({ ship: s, minimum, code }) => {
-      const reserve = assessSupplies(s.survival, s.crewCount).outlook;
       return {
         code,
         status: s.status,
         hp: s.hull.hp,
         capacity: s.hull.maxHp,
-        people: s.crewCount,
+        // The Forged on standby hold no post.
+        people: s.crewCount - (s.survival.standby ? s.crewPeople.forged : 0),
         minimum,
         fuel: totalFuelUnits(s.fuel),
         tank: s.tankU,
-        oxygenKnown: s.survival.oxygen !== null || !minimum,
+        oxygenKnown: s.survival.oxygen !== null || !(s.crewPeople.human + s.crewPeople.vess),
         onboardDrain: isDrawing(s.survival),
-        rationDays: 'days' in reserve ? reserve.days : null,
+        rationDays: shipOutlook(s).lossDays,
         inStorage: s.status === 'warehoused' || !!s.custody,
         inspectionAt: s.visitCheckAt ? Date.parse(s.visitCheckAt) : undefined,
       };

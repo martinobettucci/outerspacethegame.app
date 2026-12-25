@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/DESIGN_SYSTEM_APP.md §14.106 | docs/MANUAL_PLAN.md §10.90 */
 /** @verifies docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 /** @verifies docs/BACKLOG.md#O2-22 | docs/FLIGHT.md §19.1 | docs/GAME_BOOK.md §8/22/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/ANIMATION.md §5.2 | docs/DESIGN_SYSTEM_APP.md §14.37 | docs/MANUAL_PLAN.md §10.16 */
 import { describe, it, expect } from 'vitest';
@@ -10,8 +11,8 @@ const vessel: Parameters<typeof returnGauge>[0] = {
   status: 'hovering',
   fuel: { hot: 81.9886 },
   fuelRatePerDay: -0.8,
-  survival: { food: 29, water: 29, oxygen: 1.75 } as Parameters<typeof returnGauge>[0]['survival'],
-  crewCount: 8,
+  survival: { food: 2.9, water: 2.9, oxygen: 1.75 } as Parameters<typeof returnGauge>[0]['survival'],
+  crewPeople: { human: 8, forged: 0, vess: 0 },
   engineType: 'hot',
   hullCategory: 'cargo',
   hullSize: 'l',
@@ -71,7 +72,7 @@ describe('a winch return uses actual mass', () => {
   });
   it('cannot regain lost supplies or borrow a tank from a berth', () => {
     expect(estimate(1, { fuel: { hot: 10 } })!.maxKg).toBe(0);
-    const low = estimate(1, { survival: { ...vessel.survival, water: 0.02 } })!;
+    const low = estimate(1, { survival: { ...vessel.survival, water: 0.002 } })!;
     expect(low.maxKg).toBe(0);
     expect(low.predicted.life).toBeLessThan(0);
     expect(low.predicted.resource).toBe('water');

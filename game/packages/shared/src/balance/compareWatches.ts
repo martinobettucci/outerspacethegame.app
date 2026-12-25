@@ -1,19 +1,18 @@
+/** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2 | docs/DAT.md §14.90 */
 /** @spec docs/BACKLOG.md#O6-18 | docs/OVERHAUL.md §O6.18 | docs/BALANCE_LOG.md §17 | docs/GAME_BOOK.md §12 | docs/GAME_BIBLE.md §3 | docs/DESIGN_GUIDE.md §4.2 */
 /** @spec docs/BACKLOG.md#O6-19 | docs/OVERHAUL.md §O6.19 | docs/BALANCE_LOG.md §18 | docs/GAME_BOOK.md §10/12 | docs/GAME_BIBLE.md §3 | docs/POP_V2_PLAN.md | docs/DESIGN_GUIDE.md §3.2-v2 */
 /** Off-line comparisons. No exports to the client or authoritative simulation. */
 import { planSupplies, type Basket, type Party, type Needs } from './rationPlanner.js';
 import { runBlockade, type Lane, type StressCase } from './blockade.js';
-import { HULLS, HOVER_SURVIVAL_T_PER_CREW_PER_DAY, CREW_OXYGEN_PER_DAY } from '../ships.js';
+import { HULLS } from '../ships.js';
 import { efficiency, POP_NEEDS_PER_1000_PER_DAY } from '../formulas.js';
 import { weightedHeads, jobsOptimal } from '../popv2.js';
 import { RECIPES } from '../recipes.js';
 
+/** The hypotheses of round 17, on the crew ration of that day. The table
+ * served by the game is PEOPLE_NEEDS (BALANCE_LOG Round 35). */
 export const diets: Needs = {
-  general: {
-    water: 1000 * HOVER_SURVIVAL_T_PER_CREW_PER_DAY,
-    air: 1000 * CREW_OXYGEN_PER_DAY,
-    food: 1000 * HOVER_SURVIVAL_T_PER_CREW_PER_DAY,
-  },
+  general: { water: 10, air: 0.6, food: 10 },
   synthetic: { water: 3, charge: 2.5 },
   adapted: { water: 8, air: 0.3, cultured: 8, substitute: 10, silicon: 1 },
 };

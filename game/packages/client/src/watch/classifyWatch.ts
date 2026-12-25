@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/DESIGN_SYSTEM_APP.md §14.49/14.106 | docs/MANUAL_PLAN.md §10.90 */
 /** @spec docs/BACKLOG.md#O1-35 | docs/OVERHAUL.md §O1.35 | docs/GAME_BOOK.md §6/14/17 | docs/FLIGHT.md §11/12/19.2 | docs/ANIMATION.md §5.4 | docs/DESIGN_SYSTEM_APP.md §14.49 | docs/MANUAL_PLAN.md §10.27 */
 /**
  * Turns ship duty rows into the watch report shown to a ship owner.
@@ -210,7 +211,8 @@ export const WATCH_LEXICON: Readonly<Record<WatchLocale, WatchLexicon>> = {
       },
       crew_short: {
         label: 'Crew below minimum',
-        detail: 'Fewer people are aboard than the minimum for this ship.',
+        detail:
+          'Fewer people can work aboard than the minimum for this ship. Forged on standby do not count.',
       },
       fuel_empty: {
         label: 'Fuel empty',
@@ -253,7 +255,8 @@ export const WATCH_LEXICON: Readonly<Record<WatchLocale, WatchLexicon>> = {
       },
       crew_short: {
         label: 'Équipage sous le minimum',
-        detail: 'Il y a moins de personnes à bord que le minimum prévu pour ce vaisseau.',
+        detail:
+          'Moins de personnes peuvent travailler à bord que le minimum prévu pour ce vaisseau. Les Forgés en veille ne comptent pas.',
       },
       fuel_empty: {
         label: 'Carburant épuisé',

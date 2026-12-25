@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §6/§12 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
 /** @spec docs/BACKLOG.md#O2-37 | docs/FLIGHT.md §5 | docs/GAME_BOOK.md §9/14/19 | docs/DESIGN_GUIDE.md §3.2/4.2/12 | docs/DAT.md §14.88 */
 /** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/MANUAL_PLAN.md §5 */
@@ -146,7 +147,7 @@ import { settleConversion } from '../services/conversions.js';
 import { pickL3Factory,orderMaterials,payStep, payStepAboard, WORK_ORDER_RETRY_HOURS } from '../services/workOrders.js';
 import {refreshOrbit} from '../services/lifeSupport.js';
 import { evaluatedSlots, shipFuelState,selectFuelReserve, hoverFuelDue, storeSnapshot, cryoStasisActive } from './shipDrain.js';
-import { evalShipFuel, evalShipSurvival, survivalDeadline, transitHullHp, rebaseShipDrain, rebaseShipHull, rebaseShipSurvival } from './shipDrain.js';
+import { evalShipFuel, evalShipSurvival, forgedAsleep, survivalDeadline, transitHullHp, rebaseShipDrain, rebaseShipHull, rebaseShipSurvival } from './shipDrain.js';
 
 /**
  * construction_complete { buildingId } — active un bâtiment échu puis
@@ -1082,7 +1083,7 @@ export const popClock: EventHandler = async (client, event) => {
   await extinguishPlanet(client, snap, nowMs);
 };
 
-async function billPassengers(client:pg.PoolClient,ship:pg.QueryResultRow){
+async function billPassengers(client:pg.PoolClient,ship:pg.QueryResultRow,nowMs:number){
  const shipId=ship.id;
    // Péage de trajet des settlers (DG §3.2) : déterministe, par ROUTE
   // persistante (origine, destination) — l'accumulateur fractionnaire
@@ -1095,11 +1096,12 @@ async function billPassengers(client:pg.PoolClient,ship:pg.QueryResultRow){
     );
     if (dest[0]) {
       const { rows: pilots } = await client.query(
-        `SELECT stat_rolls FROM npcs
+        `SELECT people, stat_rolls FROM npcs
          WHERE bound_host_type = 'ship' AND bound_host_id = $1 AND role = 'pilot'`,
         [shipId],
       );
-      const reductions = pilots.map(
+      const asleep = forgedAsleep(ship, nowMs);
+      const reductions = pilots.filter((p) => !(asleep && p.people === 'forged')).map(
         (p) => Number(p.stat_rolls?.settler_risk_reduction ?? 0),
       );
       const { rows: routes } = await client.query(
@@ -1210,8 +1212,8 @@ export const shipArrival: EventHandler = async (client, event) => {
     {x: Number(ship.dest_x), y: Number(ship.dest_y)});
   if (arrivedHp <= 0 && ship.hull_category !== 'personal') return;
   const followers=await formation(client,ship);
-  await billPassengers(client,ship);
-  for (const guest of followers) await billPassengers(client,{...guest,dest_body_id:ship.dest_body_id});
+  await billPassengers(client,ship,event.dueAt.getTime());
+  for (const guest of followers) await billPassengers(client,{...guest,dest_body_id:ship.dest_body_id},event.dueAt.getTime());
 
   await client.query(
     `UPDATE ships
@@ -1795,6 +1797,29 @@ export const survivalOut: EventHandler = async (client, event) => {
 };
 
 /**
+ * crew_watch { shipId } — les Forged n'ont plus de piles ou de liquide et se
+ * mettent en veille (GB §12, DG §4.2), ou un équipage doit être relu après la
+ * migration 116. Tout se déduit des réserves : l'événement ne fait que relire
+ * la coque et replanifier ses bords. Idempotent.
+ */
+export const crewWatch: EventHandler = async (client, event) => {
+  const shipId = String(event.payload.shipId ?? '');
+  if (!shipId) return;
+  // Same order as every departure: the world first, then the hull.
+  const { rows: worlds } = await client.query(
+    `SELECT b.id, b.owner_id FROM ships s JOIN bodies b ON b.id = s.hover_body_id
+      WHERE s.id = $1 FOR UPDATE OF b`, [shipId]);
+  const { rows: ships } = await client.query('SELECT * FROM ships WHERE id = $1 FOR UPDATE', [shipId]);
+  const ship = ships[0];
+  if (!ship?.owner_id) return;
+  const nowMs = event.dueAt.getTime();
+  await rebaseShipSurvival(client, ship, nowMs, { survivalServed: Boolean(ship.follow_ship_id) });
+  const world = worlds[0];
+  if (world?.owner_id === ship.owner_id && ship.status === 'hovering' && ship.hover_body_id === world.id)
+    await recomputePlanetRates(client, world.id, nowMs);
+};
+
+/**
  * survival_low { shipId } — alarme des 25 % (DG §3.5, anti-extorsion) :
  * si la politique auto-flee-home est ARMÉE et la coque libre de voler
  * (hovering/idle, du carburant, un monde possédé), elle prend la route du
@@ -2218,6 +2243,7 @@ export function baseHandlers(timeScale = 1): Record<string, EventHandler> {
     crusader_daily: crusaderDaily,
     ship_retrieved: (client, event) => finishRetrieval(client, event,timeScale),
     survival_out: survivalOut,
+    crew_watch: crewWatch,
     // survival_low exige timeScale : injecté par le worker (survivalLow) ;
     // par défaut (tests d'intégration sans flee) un timeScale de 1.
     survival_low: survivalLow(timeScale),

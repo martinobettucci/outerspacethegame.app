@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §6/§12 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
 /** @verifies docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @verifies docs/BACKLOG.md#O2-16 | docs/FLIGHT.md §15 | docs/DESIGN_SYSTEM_APP.md §14.31 | docs/MANUAL_PLAN.md §10.9 | docs/OVERHAUL.md §O6.16 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P3 “Junk fields” and “Salvage claims”; docs/GAME_BOOK.md §6/§22; docs/DESIGN_GUIDE.md §8.8/§10.4. */
@@ -19,7 +20,7 @@ import { fleet, moveShip, setShipFuelForTest } from '../../src/services/ships.js
 import { processDueEvents } from '../../src/sim/events.js';
 import {config} from '../../src/config.js';
 import { baseHandlers } from '../../src/sim/handlers.js';
-import { createTestPool } from './helpers.js';
+import { createTestPool, humanPilot } from './helpers.js';
 
 let pool: pg.Pool;
 const run = randomUUID().slice(0, 8);
@@ -76,6 +77,7 @@ beforeAll(async () => {
   owner = a.playerId;
   ownerStarter = a.spawn.starterPlanetId;
   cargo = a.spawn.cargoShipId;
+  await humanPilot(pool, cargo);
   other = b.playerId;
   const { rows } = await pool.query(`SELECT x, y FROM bodies WHERE id = $1`, [
     ownerStarter,

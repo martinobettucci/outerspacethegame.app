@@ -1,3 +1,4 @@
+/* @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/DESIGN_SYSTEM_APP.md §14.49/14.106 | docs/MANUAL_PLAN.md §10.90 */
 /* @spec docs/BACKLOG.md#O1-35 | docs/OVERHAUL.md §O1.35 | docs/GAME_BOOK.md §6/14/17 | docs/FLIGHT.md §11/12/19.2 | docs/ANIMATION.md §5.4 | docs/DESIGN_SYSTEM_APP.md §14.49 | docs/MANUAL_PLAN.md §10.27 */
 /*
  * Supply strip. Text always sits on a flat colour; gradients are confined to
@@ -75,6 +76,12 @@
   list-style: none;
 }
 
+/* A crew of several peoples lives on more reserves: one row holds two or three. */
+.supply-strip__list[data-count='2'],
+.supply-strip__list[data-count='4'] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
 .supply-strip__item {
   position: relative;
   min-width: 0;
@@ -89,10 +96,10 @@
 .supply-strip__gauge {
   display: grid;
   grid-template-areas:
-    'label days'
-    'bar bar'
-    'amount mark';
-  grid-template-columns: auto 1fr;
+    'label label days'
+    'bar bar bar'
+    'amount mark mark';
+  grid-template-columns: auto 1fr auto;
   column-gap: 6px;
   row-gap: 2px;
 }
@@ -206,6 +213,18 @@
   fill: #a6d672;
 }
 
+[data-supply='cultured'] > .supply-strip__tube > .supply-strip__fluid {
+  fill: #e3b86a;
+}
+
+[data-supply='cells'] > .supply-strip__tube > .supply-strip__fluid {
+  fill: #f2a072;
+}
+
+[data-supply='silicon'] > .supply-strip__tube > .supply-strip__fluid {
+  fill: #b9b4e0;
+}
+
 [data-supply='water'] > .supply-strip__tube > .supply-strip__fluid {
   fill: #4fbdf0;
 }
@@ -311,8 +330,12 @@
 
 .supply-strip__source {
   display: grid;
-  grid-template-columns: 4.5rem minmax(0, 1fr);
+  grid-template-columns: 7rem minmax(0, 1fr);
   gap: 6px;
+}
+
+.supply-strip__ration {
+  display: block;
 }
 
 .supply-strip__source dt {
@@ -325,7 +348,8 @@
 
 /* Small variant, chosen from the strip's own width rather than the viewport. */
 @container (max-width: 539px) {
-  .supply-strip__list {
+  .supply-strip__list,
+  .supply-strip__list[data-count] {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -342,7 +366,7 @@
     grid-template-areas:
       'label bar days'
       'amount mark mark';
-    grid-template-columns: 4.5rem minmax(0, 1fr) minmax(4.25rem, auto);
+    grid-template-columns: 7rem minmax(0, 1fr) minmax(4.25rem, auto);
     align-items: center;
     row-gap: 0;
   }

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §6/§12 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
 /** @verifies docs/BACKLOG.md#O1-64 | docs/FLIGHT.md §8 */
 /** @verifies docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 */
 /** @verifies docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 */
@@ -85,8 +86,8 @@ it('turns from the actual point on a fully prepaid flight, keeps all three store
     fuel: { cold: expect.closeTo(1.5 * burn, 9), hot: 99 }, fuel_rate_u_per_day: 0,
   });
   const current = await view(t);
-  expect(current.survival.food).toBeCloseTo(1 - 0.0025, 10);
-  expect(current.survival.water).toBeCloseTo(2 - 0.0025, 10);
+  expect(current.survival.food).toBeCloseTo(1 - 0.00025, 10);
+  expect(current.survival.water).toBeCloseTo(2 - 0.00025, 10);
   expect(current.survival.oxygen).toBeCloseTo(CREW_OXYGEN_PER_DAY * 19.75, 12);
   expect(survivalDeadline(fresh)).toEqual(death);
   const after = await plans();
@@ -198,7 +199,7 @@ it('rejects a turn at the life support deadline, then freezes a wreck on the rep
   await s.edge('survival_out', { shipId: id });
   const wreck = await hull();
   expect(wreck).toMatchObject({ status: 'derelict', owner_id: null, flight_leg: null, x: s.x + 6, y: s.y + 6 });
-  expect(wreck.survival.food).toBeCloseTo(0.995, 10);
+  expect(wreck.survival.food).toBeCloseTo(0.9995, 10);
   expect(wreck.survival.oxygen).toBeCloseTo(0, 10);
 });
 
@@ -417,7 +418,7 @@ it('leaves no automatic departure armed after a manual order takes over a runnin
 it('ignores a displaced low alarm after landing but lets the new alarm send the ship home', async () => {
   const { s, captain, id, fly, plot, hull } = await setup();
   const home = await s.planet(captain, { dx: 8 });
-  await pool.query('UPDATE ships SET survival=$2,flee_armed=true WHERE id=$1', [id, { food: 0.045, water: 1 }]);
+  await pool.query('UPDATE ships SET survival=$2,flee_armed=true WHERE id=$1', [id, { food: 0.0045, water: 1 }]);
   await fly(plot(24));
   const alarm = await s.edge('survival_low', { shipId: id }, false);
   await fly(plot(6, 6), s.now + day / 4);

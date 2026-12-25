@@ -295,7 +295,7 @@ Only **actives** are employable (≈ 55 % of the population).
 The planet stats page must show the pyramid explicitly.
 
 #### b) Consumption (per 1 000 heads per day)
-- Food/water: actives 1 T each; children and seniors **0.6 ×** [TUNE]. This is the human ration, served to every resident until O2.39 applies the table by people of §4.2. Its basis (0.001 T a head) must first be reconciled with the crew ration (0.010 T).
+- Food/water: actives 1 T each; children and seniors **0.6 ×** [TUNE]. This is the human ration of §4.2, served to every resident until O2.39 applies the table by people.
 - **Oxygen**: consumed **only on hostile climates** (hot / cold /
   poison) at 0.6 T/1 000/day [TUNE], same 0.6× ration for C/S.
   **Temperate = ambient oxygen, zero stock draw** — the life-side climate
@@ -546,11 +546,7 @@ the demographic pyramid, employment, illness/natality factors, signed net
 flows and projected survival-loss alarms.
 
 ### 3.5 Hovering
-Ships in orbit burn upkeep: `idle fuel 0.2 u/day × sizeMult(1/2/4)`, survival
-per crew member per day: 0.01 T food and 0.01 T water plus the sealed
-habitat oxygen ration of §3.2-v2 b (0.0006 T) [TUNE]. The atmosphere of a
-temperate host covers oxygen when it supplies an entire orbital ration.
-Each reserve holds the same number of crew-days, at its own rate.
+Ships in orbit burn upkeep: `idle fuel 0.2 u/day × sizeMult(1/2/4)`, survival per crew member per day: the needs of their people, §4.2. The atmosphere of a temperate host covers oxygen when it supplies an entire orbital ration. Each reserve holds the same number of crew-days, at its own rate.
 For existing ships, empty yards, stasis, alarms, physical resupply,
 automatic return and carrier support see [Flight §§9–11](FLIGHT.md).
 - Over **own planet**: drained from planet stock (canon).
@@ -651,17 +647,16 @@ Roles: **pilot**, **engineer**, **merchant**, **diplomat**, **soldier**,
 archetype (pilot→Civic, soldier→Militarist, merchant→Mercantile,
 scientist→Scientific, engineer→Industrialist, diplomat→Diplomatic) [TUNE].
 **People (human / Forged / Vess) is orthogonal to role: any people can hold
-any role, any rarity, and govern** (canon, GAMEBOOK §12). People decides
-supplies, with the same needs aboard and on a world. The game does not hold that equality today: a crew member draws 0.010 T of food and water a day (`ships.ts:412`), a resident 0.001 T (§3.2-v2 b, `formulas.ts:106`), oxygen being equal. The table below is on the crew basis. O2.38 fixes one basis before it writes the shared table. Tonnes per person and per
-game day [TUNE], studied in BALANCE_LOG round 17, to serve with BACKLOG O2.38
-and O2.39 (the game still serves human rations to everyone):
+any role, any rarity, and govern** (canon, GAMEBOOK §12). People decides supplies, with the same needs aboard and on a world. One basis for both, that of a resident: 0.001 T of food and of water a day (BALANCE_LOG Round 35). Tonnes per person and per game day [TUNE], served aboard ships by O2.38. Worlds serve human rations to everyone until O2.39.
 
 | People | Water | Oxygen | Food | Other |
 |---|---:|---:|---|---|
-| Human | 0.010 | 0.0006 | 0.010, any | — |
-| Forged | 0.003 coolant | — | — | 0.0025 fuel cells |
-| Vess | 0.008 | 0.0003 | 0.008 cultured | — |
-| Vess, emergency | 0.008 | 0.0003 | 0.010 ordinary | 0.001 silicon |
+| Human | 0.001 | 0.0006 | 0.001, any | — |
+| Forged | 0.0003 coolant | — | — | 0.00025 fuel cells |
+| Vess | 0.0008 | 0.0003 | 0.0008 cultured | — |
+| Vess, emergency | 0.0008 | 0.0003 | 0.001 ordinary | 0.0001 silicon |
+
+A mixed crew adds the needs of its members. Cultured food goes to the Vess first. Humans eat it only when ordinary food is out. A Forged without cells or without coolant goes on standby: it draws nothing, gives no bonus and wakes when supplied. The first living member without a ration puts the whole crew in distress (GAME_BOOK §6). A departure needs the minimum crew of the hull, active. A flight under way goes on. The first pilot of any people starts with 200 days of its own needs [TUNE].
 
 Civil pilots: settler-risk −2%/level (crew) or landing-wear waiver (governor).
 
@@ -1020,8 +1015,7 @@ slowest hull. A new course keeps the same end of boost.
 (Cargo-S ≈ 336 pc). UI shows both circles for the current loadout.
 
 ### 8.5 Crew
-Min crew: S 1, M 3, L 8 [TUNE]. NPCs bind permanently (canon). No crew ⇒
-cannot fly (probes exempt — and *only* probes; no other crewless variant may
+Min crew: S 1, M 3, L 8 [TUNE]. NPCs bind permanently (canon). Only active members count: a Forged on standby does not (§4.2). No crew ⇒ cannot fly (probes exempt — and *only* probes; no other crewless variant may
 be defined via accessories).
 
 ### 8.6 Landing

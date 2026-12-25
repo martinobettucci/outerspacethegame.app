@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §6/§12 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
 /** @verifies docs/BACKLOG.md#O6-21 | docs/OVERHAUL.md §O6.21 | docs/FLIGHT.md §3 | docs/GAME_BOOK.md §14 | docs/DAT.md §14 */
 /** @verifies docs/BACKLOG.md#O6-20 | docs/OVERHAUL.md §O6.20 | docs/GAME_BOOK.md §9/14/19 | docs/FLIGHT.md §1–12 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
@@ -236,7 +237,7 @@ describe('W9e — cryostase et scan profond', () => {
       { timeScale: 1 },
     );
     const frozen = await ship(pod);
-    expect(Number(frozen.survival_rate_t_per_day)).toBe(0); // gelée
+    expect(frozen.survival_watch).toBeNull(); // gelée
     await expect(
       moveShip(pool, owner, pod, { x: starX + 460, y: starY + 40 }, { timeScale: 1 }),
     ).rejects.toMatchObject({ code: 'not_available' }); // immobile (L1)
@@ -247,11 +248,11 @@ describe('W9e — cryostase et scan profond', () => {
       { timeScale: 1 },
     );
     expect(r.state?.waking).toBe(true);
-    expect(Number((await ship(pod)).survival_rate_t_per_day)).toBe(0);
+    expect((await ship(pod)).survival_watch).toBeNull();
     await forceBatchTerm(pod, 'cryo_stasis_pod');
     const awake = await ship(pod);
     expect(awake.conversions.cryo_stasis_pod).toBeUndefined();
-    expect(Number(awake.survival_rate_t_per_day)).toBeLessThan(0); // réarmée
+    expect(awake.survival_watch).not.toBeNull(); // réarmée
   });
 
   it('cryo L2 (enhanced) : durée choisie, VOYAGE autorisé en stase, irréveillable', async () => {

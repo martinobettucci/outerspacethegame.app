@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §6/§12 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
 /** @verifies docs/BACKLOG.md#O6-20 | docs/OVERHAUL.md §O6.20 | docs/GAME_BOOK.md §9/14/19 | docs/FLIGHT.md §1–12 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
 /** @verifies docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §6 | docs/FLIGHT.md §8/§9 | docs/DAT.md §14.11 | docs/DESIGN_SYSTEM_APP.md §14.27 | docs/MANUAL_PLAN.md §10.5 */
 import {config} from '../../src/config.js'
@@ -231,14 +232,14 @@ describe('Mobile berth continuity',()=>{
     docked=first.id;
     const free=await recruit();
     await assignCrew(pool,owner,docked,free);
-    await expect(undockFromCrusader(pool,owner,docked)).rejects.toThrow(/Replenish/);
+    await expect(undockFromCrusader(pool,owner,docked)).rejects.toThrow(/no food aboard/);
     const stockBefore=(await ship(crusaderId)).crusader_stock;
     const supplies=await provisionShip(pool,owner,docked);
     const stockAfter=(await ship(crusaderId)).crusader_stock;
-    expect(supplies.oxygen).toBeGreaterThan(0);
-    expect(stockBefore.oxygen-stockAfter.oxygen).toBeCloseTo(supplies.loadedOxygen,8);
-    expect(stockBefore.food_1-stockAfter.food_1).toBeCloseTo(supplies.loadedFood,8);
-    expect(stockBefore.water-stockAfter.water).toBeCloseTo(supplies.loadedWater,8);
+    expect(supplies.stores.oxygen).toBeGreaterThan(0);
+    expect(stockBefore.oxygen-stockAfter.oxygen).toBeCloseTo(supplies.loaded.oxygen,8);
+    expect(stockBefore.food_1-stockAfter.food_1).toBeCloseTo(supplies.loaded.food,8);
+    expect(stockBefore.water-stockAfter.water).toBeCloseTo(supplies.loaded.water,8);
     await expect(assignCrew(pool,owner,docked,await recruit())).rejects.toThrow(/occupied/);
     const host=await ship(crusaderId);
     await pool.query(
@@ -260,7 +261,7 @@ describe('Mobile berth continuity',()=>{
     await assignCrew(pool,owner,overflow,await recruit());
     await transferFuel(pool,owner,docked,{toShipId:overflow,units:1});
     const served=await ship(overflow);
-    expect(Number(served.survival_rate_t_per_day)).toBe(0);
+    expect(served.survival_watch).toBeNull();
     expect(Number(served.fuel_rate_u_per_day)).toBe(0);
     expect(served.survival.food).toBe(1);
   });
@@ -284,6 +285,6 @@ describe('Mobile berth continuity',()=>{
     const detached=await ship(overflow);
     expect(detached.follow_ship_id).toBeNull();
     expect(Number(detached.origin_x)).toBeCloseTo(x+12,6);
-    expect(Number(detached.survival_rate_t_per_day)).toBeCloseTo(-.01,6);
+    expect(detached.survival_watch).toEqual({ human: 1, forged: 0, vess: 0 });
   });
 });

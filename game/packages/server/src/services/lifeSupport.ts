@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §6/§12 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §12 | docs/DESIGN_GUIDE.md §8.1–8.4 | docs/OVERHAUL.md §O6.5 | docs/DAT.md §14 */
 import { notices } from '../messages/catalogue.js';
@@ -15,9 +16,9 @@ import { assertOffSiege } from './combatRules.js';
 import { exchangeTransaction, changeCargo } from './exchangeBase.js';
 import { armAutoTradeOnHover } from './hoverTrade.js';
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
-import { limitingReserve } from '@atg/shared';
+import { crewOutlook, type Notice, type VitalKey } from '@atg/shared';
 import type pg from 'pg';
-import { evalShipSurvival, survivalOverdue, type ShipRow } from '../sim/shipDrain.js';
+import { evalShipSurvival, readCrew, survivalOverdue, type ShipRow } from '../sim/shipDrain.js';
 import { recomputePlanetRates } from '../sim/rebase.js';
 import { CommandError } from './planets.js';
 
@@ -31,13 +32,18 @@ export function requireLiveProbe(ship: ShipRow, nowMs: number) {
   if(spentProbe(ship,nowMs)) throw new CommandError('not_available',notices.probeExhaustedAllReserves);
 }
 
-export function requireFlightStores(ship: ShipRow, nowMs: number) {
+/** What to load, named after the first reserve that would fail the crew. */
+const CREW_LACKS: Record<VitalKey, Notice> = {
+  food: notices.crewLacksFood, cultured: notices.crewLacksCultured, water: notices.crewLacksWater,
+  oxygen: notices.crewLacksOxygen,
+};
+
+export async function requireFlightStores(c: pg.PoolClient, ship: ShipRow, nowMs: number) {
   requireLiveProbe(ship,nowMs);
   if (ship.hull_category === 'personal' || ship.hull_category === 'probe') return;
   requireLiveCrew(ship, nowMs);
-  const stores = evalShipSurvival(ship, nowMs);
-  if (limitingReserve(stores).amount <= 0)
-    throw new CommandError('not_available', notices.replenishFoodWaterOxygenIndependent);
+  const { lossDays, lossKey } = crewOutlook(evalShipSurvival(ship, nowMs), await readCrew(c, ship.id));
+  if (lossDays === 0 && lossKey) throw new CommandError('not_available', CREW_LACKS[lossKey]);
 }
 
 /** After a berth, stasis or service change, update the original host too. */
@@ -77,13 +83,8 @@ export async function fillReserve(
   nowMs: number,
 ) {
   await requireSupplyLine(c, ship, nowMs);
-  const {
-    rows: [staff],
-  } = await c.query(
-    "SELECT count(*)::int AS crew FROM npcs WHERE bound_host_type='ship' AND bound_host_id=$1",
-    [ship.id],
-  );
-  const gauge = reserveGauge(projectReserves(ship, staff.crew, nowMs), resource);
+  const crew = await readCrew(c, ship.id);
+  const gauge = reserveGauge(projectReserves(ship, crew, nowMs), resource);
   if (!gauge) throw new CommandError('not_available', notices.noCompatibleReservoirAboard);
   if (
     !validExchangeQuantity(amount) ||
@@ -101,11 +102,7 @@ export async function fillReserve(
       await setTankBalance(c, ship, nowMs, next);
     }
   } else {
-    await rebaseShipSurvival(c, ship, nowMs, {
-      setFoodT: gauge.slot === 'food' ? next : undefined,
-      setWaterT: gauge.slot === 'water' ? next : undefined,
-      setOxygenT: gauge.slot === 'oxygen' ? next : undefined,
-    });
+    await rebaseShipSurvival(c, ship, nowMs, { set: { [gauge.slot]: next } });
   }
   await refreshOrbit(c, ship, nowMs);
   if (ship.status === 'hovering' && ship.hover_body_id) await armAutoTradeOnHover(c, ship.id, nowMs);

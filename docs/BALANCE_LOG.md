@@ -1801,6 +1801,29 @@ the loading window, with a crewed ship that has visited both ends.
 Not measured: how often players would arrange such trades, occupation time
 against trade time, and worlds with mixed stocks.
 
+## Round 35. One basis for a person, aboard and on a world [TUNE]
+
+Development only, O2.38. `node packages/shared/src/balance/runRounds.mjs crews`, from `game/`. Pure calculation on the shared rules, no player simulated.
+
+**Basis.** 1,024 starting worlds, residents fed at each of the two former rations. Days before the opening food or water runs out, without any production.
+
+| Ration | Draw of the world | Shortest | Median | Longest |
+|---|---:|---:|---:|---:|
+| 0.001 T, resident | 0.286 T/day | 111.7 | 129.2 | 146.6 |
+| 0.010 T, crew | 2.864 T/day | 11.2 | 12.9 | 14.7 |
+
+Round 33 already found that meals explain most of the wait for the second world. The basis is 0.001 T.
+
+**Range.** Every hull keeps its rated crew-days for each people, because each reserve is sized on the people aboard. Only the small combat hull is limited by its crew, at 61.2 pc for a tank of 200 pc, as before. Every other hull is limited by fuel.
+
+| Small cargo, 14 days, one pilot | Human | Forged | Vess |
+|---|---:|---:|---:|
+| Load | 36.4 kg | 7.7 kg | 26.6 kg |
+
+**First departure.** The allowance of 200 days weighs 520 kg for a Human, 110 kg for a Forged and 380 kg for a Vess. With the former 2 T of food, water and oxygen, a Forged pilot would be on standby and a Vess without a meal on the first day.
+
+Not measured: the delay to the second world in played careers, and the price of cultured meals for a captain whose first pilot is a Vess. O2.39 measures the second colony.
+
 ## Round 36. What the gyro stabilizers save [TUNE]
 
 O2.45. `landingWearStudy` in `game/packages/shared/src/balance/accessoryRound.ts`.

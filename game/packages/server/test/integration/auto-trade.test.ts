@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §6/§12 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
 /** @verifies docs/BACKLOG.md#O6-28 | docs/DAT.md §14.29 | docs/DESIGN_GUIDE.md §1 | CLAUDE.md §15 */
 /** @verifies docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–6 | docs/SCHEMA.md §078 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/DESIGN_SYSTEM_APP.md §14.30/14.33 | docs/MANUAL_PLAN.md §10.8/10.11 */
 import {config} from '../../src/config.js';
@@ -28,7 +29,7 @@ import {
 } from '../../src/services/ships.js';
 import { processDueEvents } from '../../src/sim/events.js';
 import { baseHandlers } from '../../src/sim/handlers.js';
-import { createTestPool } from './helpers.js';
+import { createTestPool, humanPilot } from './helpers.js';
 
 let pool: pg.Pool;
 const run = randomUUID().slice(0, 8);
@@ -71,6 +72,7 @@ beforeAll(async () => {
   });
   alice = a.playerId;
   cargo = a.spawn.cargoShipId;
+  await humanPilot(pool, cargo);
   bob = b.playerId;
   bobStarter = b.spawn.starterPlanetId;
   const { rows: [pilot] } = await pool.query('SELECT bound_host_id FROM npcs WHERE id=$1', [a.spawn.pilotNpcId]);
@@ -125,9 +127,9 @@ describe('règles (§10, validation)', () => {
 describe('rachat de provisions en survol étranger (canon « if food < 20 »)', () => {
   it('refuses a rule at an unauthorized market with no landing, contact or alliance',async()=>{
     await setShipFuelForTest(pool,alice,cargo,{units:30});
-    await setShipSurvivalForTest(pool,alice,cargo,{foodT:.02,waterT:.1});
+    await setShipSurvivalForTest(pool,alice,cargo,{food:0.002,water:0.01});
     await pool.query(`UPDATE ships SET cargo='{"ore":3}' WHERE id=$1`,[cargo]);
-    await setAutoTrade(pool,alice,cargo,[{resource:'food_1',belowT:.05,buyT:.1}]);
+    await setAutoTrade(pool,alice,cargo,[{resource:'food_1',belowT:.005,buyT:.01}]);
     await relocateShipForTest(pool,alice,cargo,bobStarter);
     const {failed}=await processDueEvents(pool,handlers,{nowMs:Date.now()+10});
     expect(failed).toBe(0);
@@ -142,12 +144,12 @@ describe('rachat de provisions en survol étranger (canon « if food < 20 »)', 
     // Provisions basses + contrepartie en soute, puis survol du monde de
     // Bob (relocate §15 arme l'auto-trade comme les vraies entrées).
     await setShipFuelForTest(pool, alice, cargo, { units: 30 });
-    await setShipSurvivalForTest(pool, alice, cargo, { foodT: 0.02, waterT: 0.1 });
+    await setShipSurvivalForTest(pool, alice, cargo, { food: 0.002, water: 0.01 });
     await pool.query(`UPDATE ships SET cargo = '{"ore": 3}' WHERE id = $1`, [
       cargo,
     ]);
     await setAutoTrade(pool, alice, cargo, [
-      { resource: 'food_1', belowT: 0.05, buyT: 0.1 },
+      { resource: 'food_1', belowT: 0.005, buyT: 0.01 },
     ]);
     const arrived = Date.now();
     await relocateShipForTest(pool, alice, cargo, bobStarter,arrived);
@@ -169,7 +171,7 @@ describe('rachat de provisions en survol étranger (canon « if food < 20 »)', 
     const foodBefore=atWake('food_1'),oreBefore=atWake('ore');
     // The pilot has eaten since the ration was set. The arrival settled that meal.
     const aboard=Number((await ship(cargo)).survival.food);
-    expect(aboard).toBeLessThanOrEqual(0.02);
+    expect(aboard).toBeLessThanOrEqual(0.002);
     // The purchase bound follows the latest census. Fix parity for this trade,
     // since an earlier suite can leave a census that refuses it.
     const { rows: [parity] } = await pool.query(
@@ -181,12 +183,12 @@ describe('rachat de provisions en survol étranger (canon « if food < 20 »)', 
     expect(failed).toBe(0);
     expect(processed).toBeGreaterThan(0);
     const s = await ship(cargo);
-    // Cargo S, 1 pilote : capacité 0,14 T — l'achat vise 0,1 T mais est
-    // borné par la capacité restante (0,14 − 0,02 = 0,12 ≥ 0,1) → 0,1.
-    expect(Number(s.survival.food)).toBeCloseTo(aboard + 0.1, 3);
-    expect(Number(s.cargo.ore)).toBeCloseTo(2.9, 3);
-    expect(await stock(bobStarter, 'food_1')).toBeCloseTo(foodBefore - 0.1, 7);
-    expect(await stock(bobStarter, 'ore')).toBeCloseTo(oreBefore + 0.1, 7);
+    // Cargo S, 1 pilote : capacité 0,014 T. L'achat de 0,01 T tient dans
+    // la place restante (0,014 − 0,002 = 0,012).
+    expect(Number(s.survival.food)).toBeCloseTo(aboard + 0.01, 6);
+    expect(Number(s.cargo.ore)).toBeCloseTo(2.99, 6);
+    expect(await stock(bobStarter, 'food_1')).toBeCloseTo(foodBefore - 0.01, 7);
+    expect(await stock(bobStarter, 'ore')).toBeCloseTo(oreBefore + 0.01, 7);
     const { rows: trades } = await pool.query(
       `SELECT * FROM trades WHERE trader = $1 AND slot_index = 0 AND orbital`,
       [alice],
@@ -194,7 +196,7 @@ describe('rachat de provisions en survol étranger (canon « if food < 20 »)', 
     expect(trades.length).toBe(1);
     expect(trades[0].got_resource).toBe('food_1');
     expect(new Date(trades[0].created_at).getTime()).toBe(nowMs);
-    expect(Number(trades[0].got_t)).toBeCloseTo(.1,9);
+    expect(Number(trades[0].got_t)).toBeCloseTo(.01,9);
   });
 
   it('borne 3× au census à parité : un taux abusif est refusé (aucun achat)', async () => {
@@ -204,7 +206,7 @@ describe('rachat de provisions en survol étranger (canon « if food < 20 »)', 
        WHERE id = $1`,
       [marketId],
     );
-    await setShipSurvivalForTest(pool, alice, cargo, { foodT: 0.01, waterT: 0.1 });
+    await setShipSurvivalForTest(pool, alice, cargo, { food: 0.001, water: 0.01 });
     const client = await pool.connect();
     try {
       // The worker calls the order and its settlement savepoint inside one transaction.
@@ -224,7 +226,7 @@ describe('rachat de provisions en survol étranger (canon « if food < 20 »)', 
       await client.query('ROLLBACK');
       client.release();
     }
-    expect(Number((await ship(cargo)).survival.food)).toBeCloseTo(0.01, 3);
+    expect(Number((await ship(cargo)).survival.food)).toBeCloseTo(0.001, 4);
   });
 
   it('soute sans contrepartie : skip propre (aucun débit)', async () => {
@@ -274,9 +276,9 @@ describe('rachat de provisions en survol étranger (canon « if food < 20 »)', 
 
   it('planification paresseuse : au-dessus du seuil, le check se pose au whenReaches', async () => {
     // Retour chez Bob avec des provisions AU-DESSUS du seuil : le drain
-    // de survie (−0,01/j) mène au seuil → un auto_trade_check est posé
+    // de survie (−0,001/j) mène au seuil → un auto_trade_check est posé
     // dans le futur, pas immédiat.
-    await setShipSurvivalForTest(pool, alice, cargo, { foodT: 0.12, waterT: 0.12 });
+    await setShipSurvivalForTest(pool, alice, cargo, { food: 0.012, water: 0.012 });
     await relocateShipForTest(pool, alice, cargo, bobStarter);
     const { rows: ev } = await pool.query(
       `SELECT due_at FROM events WHERE processed_at IS NULL

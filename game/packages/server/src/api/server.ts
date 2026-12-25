@@ -1,4 +1,4 @@
-/** @spec docs/BACKLOG.md#O2-43 | docs/FLIGHT.md §14 | docs/DAT.md §14.84 | docs/DESIGN_SYSTEM_APP.md §14.101 | docs/MANUAL_PLAN.md §10.84 */
+/** @spec docs/BACKLOG.md#O2-43 | docs/FLIGHT.md §14 | docs/DAT.md §14.84, §14.90 | docs/DESIGN_SYSTEM_APP.md §14.101 | docs/MANUAL_PLAN.md §10.84 | docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2, §8.8 | docs/GAME_BOOK.md §6, §12 | docs/SCHEMA.md §116 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
@@ -69,8 +69,8 @@ import cookie from '@fastify/cookie';
 import cors from '@fastify/cors';
 import type pg from 'pg';
 import { z } from 'zod';
-import { ARCHETYPES, ALL_BUILDING_KEYS, ALL_TECH_KEYS, MAX_AUTO_TRADE_RULES } from '@atg/shared';
-import type { Archetype, BuildingKey, TechNodeKey } from '@atg/shared';
+import { ARCHETYPES, ALL_BUILDING_KEYS, ALL_TECH_KEYS, MAX_AUTO_TRADE_RULES, SUPPLY_KEYS } from '@atg/shared';
+import type { Archetype, BuildingKey, SupplyKey, TechNodeKey } from '@atg/shared';
 import type { Config } from '../config.js';
 import { extinguishPlanet } from '../sim/extinction.js';
 import { recomputePlanetRates } from '../sim/rebase.js';
@@ -1353,6 +1353,7 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
             'scientist',
           ]),
           rarity: z.enum(['common', 'uncommon', 'rare', 'epic', 'legendary']),
+          people: z.enum(['human', 'forged', 'vess']).default('human'),
         })
         .safeParse(req.body);
       if (!parsed.success) return reply.status(400).send({ error: 'invalid_input' });
@@ -1362,8 +1363,8 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
         // dans un spec E2E). Champs identiques au vrai flux d'ouverture.
         const { rows } = await deps.pool.query<{ id: string }>(
           `INSERT INTO npcs (owner_id, people, role, rarity, stat_rolls)
-           VALUES ($1, 'human', $2, $3, '{}') RETURNING id`,
-          [player.id, parsed.data.role, parsed.data.rarity],
+           VALUES ($1, $4, $2, $3, '{}') RETURNING id`,
+          [player.id, parsed.data.role, parsed.data.rarity, parsed.data.people],
         );
         return { npcId: rows[0]!.id };
       });
@@ -1409,16 +1410,14 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
       const parsed = z
         .object({
           shipId: z.string().uuid(),
-          foodT: z.number().min(0).max(10_000),
-          waterT: z.number().min(0).max(10_000),
+          stores: z.object(Object.fromEntries(
+            SUPPLY_KEYS.map((key) => [key, z.number().min(0).max(10_000).optional()]),
+          ) as Record<SupplyKey, z.ZodOptional<z.ZodNumber>>).strict(),
         })
         .safeParse(req.body);
       if (!parsed.success) return reply.status(400).send({ error: 'invalid_input' });
       return wrap(reply, async () => {
-        await setShipSurvivalForTest(deps.pool, player.id, parsed.data.shipId, {
-          foodT: parsed.data.foodT,
-          waterT: parsed.data.waterT,
-        });
+        await setShipSurvivalForTest(deps.pool, player.id, parsed.data.shipId, parsed.data.stores);
         return { ok: true };
       });
     });

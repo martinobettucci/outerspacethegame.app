@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_SYSTEM_APP.md §14.106 */
 /** @spec docs/BACKLOG.md#O1-63 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/DESIGN_SYSTEM.md §7 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/DESIGN_SYSTEM_APP.md §14.93 */
 /** @spec docs/BACKLOG.md#O2-35 | docs/FLIGHT.md §27 | docs/FLEET_INSTRUCTIONS.md §11 | docs/DAT.md §14.49 | docs/DESIGN_SYSTEM_APP.md §14.70 | docs/MANUAL_PLAN.md §10.49 */
@@ -131,9 +132,15 @@
 .helm .helm-bank>details[open] summary::before{content:'−'}
 
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
-.helm .helm-life p.helm-air {display:flex;justify-content:space-between;margin-top:-3px;column-gap:5px;flex-wrap:wrap}
-.helm .helm-life .helm-air b{color:#dbe5e8;font-size:12px;font-weight:400}
-.helm .helm-life .helm-air[data-empty=true] b{color:#ffb779}
+/** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_SYSTEM_APP.md §14.106 */
+.helm .helm-stores{display:grid;grid-template-columns:minmax(0,1fr) auto auto;column-gap:10px;margin:0;padding:0;list-style:none;color:#dbe5e8;font:500 12px/1.55 var(--font-mono)}
+.helm .helm-stores li{display:grid;grid-template-columns:subgrid;grid-column:1/-1}
+.helm .helm-stores :is(span+span,b){text-align:right;font-weight:500}
+.helm .helm-stores span:first-child{color:var(--light-blue);overflow-wrap:anywhere}
+.helm .helm-stores li[data-empty=true]>*{color:#ffb779}
+.helm .helm-life .helm-loss{color:#dbe5e8;line-height:1.35}
+.helm .helm-life .helm-loss[data-tone=warning]{color:#ffd18b}
+.helm .helm-life .helm-loss[data-tone=danger]{color:#ffb779;font-weight:700}
 
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
 .helm .line-desk{display:grid;min-width:0;gap:8px;grid-template-columns:minmax(0,1fr);font:12px/1.35 var(--font-body)}

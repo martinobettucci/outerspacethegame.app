@@ -82,7 +82,7 @@ async function stays(c: pg.PoolClient, hull: Row, nowMs: number, planetBound: bo
   return refused(async () => {
     await requirePortMovement(c, hull, nowMs);
     await requireClearLines(c, [hull]);
-    await requireCrewForFlight(c, hull);
+    await requireCrewForFlight(c, hull, nowMs);
     await checkDeparture(c, { ...hull }, nowMs);
   });
 }

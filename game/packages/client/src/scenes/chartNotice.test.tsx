@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/DESIGN_SYSTEM_APP.md §14.106 | docs/MANUAL_PLAN.md §10.90 */
 /** @verifies docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §10.9 */
 /** @verifies docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 | docs/MANUAL_PLAN.md §10.32 */
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
@@ -30,6 +31,8 @@ beforeEach(() => {
 });
 afterEach(() => screen?.close());
 
+/** Masses keep a no-break space before their unit. */
+const plain = (text: string) => text.replace(/(\d) (?=k?g|T)/g, '$1\u00a0');
 const line = () => screen.all('.galaxy-notice').map((e) => e.textContent).join('|');
 const service =
   (ships: unknown[], orders: (r: Request) => { status?: number; body: unknown } | undefined, bodies = [sun()]) =>
@@ -81,12 +84,12 @@ it('formats the amounts of a loaded ration again', async () => {
   const ship = hull({ status: 'docked', dockedBodyId: 'home' });
   screen = await mountScreen(
     (lang) => <GalaxyMap lang={lang} />,
-    service([ship], () => ({ body: { loadedFood: 0.1125, loadedWater: 0.25, loadedOxygen: 1 } }), [world]),
+    service([ship], () => ({ body: { loaded: { food: 0.1125, cultured: 0, water: 0.0005, oxygen: 1, cells: 0.0035, silicon: 0 } } }), [world]),
   );
   await screen.press(screen.find('button', /^Provision/));
-  expect(line()).toBe('Loaded · Food 0.1125 T · Water 0.25 T · Oxygen 1 T');
+  expect(line()).toBe(plain('Loaded · Food 112.5 kg · Water 500 g · Oxygen 1 T · Fuel cells 3.5 kg'));
   await screen.speak('fr');
-  expect(line()).toBe('Chargé · Nourriture 0,1125 T · Eau 0,25 T · Oxygène 1 T');
+  expect(line()).toBe(plain('Chargé · Vivres 112,5 kg · Eau 500 g · Oxygène 1 T · Piles à combustible 3,5 kg'));
   expect(screen.orders()).toHaveLength(1);
 });
 

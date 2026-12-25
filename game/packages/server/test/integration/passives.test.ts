@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §6/§12 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
 /** @verifies docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–7 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
@@ -156,14 +157,11 @@ describe('W9d — survie', () => {
   it('bilge_purifier : drain ×0,75 ; cryo_larder : capacité ×1,5 (alarme décalée)', async () => {
     const purified = await shipWith(`p-pure-${run}`, ['bilge_purifier']);
     await pool.query(
-      `UPDATE ships SET survival = '{"food": 0.1, "water": 0.1}' WHERE id = $1`,
+      `UPDATE ships SET survival = '{"food": 0.01, "water": 0.01}' WHERE id = $1`,
       [purified],
     );
     await setShipFuelForTest(pool, owner, purified, { units: 20 });
-    expect(Number((await ship(purified)).survival_rate_t_per_day)).toBeCloseTo(
-      -0.0075,
-      9,
-    );
+    expect((await ship(purified)).survival_watch).toEqual({ human: 0.75, forged: 0, vess: 0 });
   });
 });
 

@@ -1,7 +1,8 @@
+/** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §6/§12 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
 /** @spec docs/BACKLOG.md#O6-45 | docs/OBSERVATORY.md §§1, 2, 4.1, 5 | docs/BOURSE.md §2 | docs/BALANCE_LOG.md M8 | docs/SCHEMA.md §079 */
 /** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
 import type pg from 'pg';
-import { bourseRules } from '@atg/shared';
+import { bourseRules, SUPPLY_KEYS } from '@atg/shared';
 import type { TradeChannel } from './tradeMeasures.js';
 import { observe, observeAll } from './journal.js';
 import { evalShipSurvival, shipFuelState, evalShipFuel } from '../sim/shipDrain.js';
@@ -31,9 +32,8 @@ export async function waitingCost(c: pg.PoolClient, shipId: string, at: number) 
     since,
     used: {
       ['fuel_' + tank.type]: Math.max(0, Number(tank.units) - end.units),
-      food: Math.max(0, Number(s.survival.food) - food.food),
-      water: Math.max(0, Number(s.survival.water) - food.water),
-      oxygen: food.oxygen === null ? 0 : Math.max(0, Number(s.survival.oxygen) - food.oxygen),
+      ...Object.fromEntries(SUPPLY_KEYS.map((key) =>
+        [key, Math.max(0, Number(s.survival[key] ?? 0) - (food[key] ?? 0))])),
     },
   };
 }

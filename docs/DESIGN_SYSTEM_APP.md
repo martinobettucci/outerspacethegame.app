@@ -217,9 +217,7 @@ unknown/lore/others' territory. Climate hues on maps: hot `#E86A4A`, cold
   Regenerate with `node game/scripts/genUiTextures.mjs`.
 - **Grounds** — 3D terrain, §14 and ASSET_PIPELINE §10.3.
 - **Crew survival** — crewed ship panels gain a
-  "Crew survival" section: mono gauge `N crew · X food / Y water T
-  stores`, a drain line (`-0.01 T/d · draining while the crew lives
-  aboard` vs `host feeds the crew`), the flee policy state in
+  "Crew survival" section: the crew by people, one row for each reserve that this crew uses (§14.106), a drain line (`−2.6 kg/d · draining while the crew lives aboard` vs `host feeds the crew`), the flee policy state in
   success-green (armed) or danger-red (DISARMED) and its toggle button;
   civil, cargo and combat hulls expose `Assign pilot`.
   Derelicts simply vanish from the fleet and contact index — absence is
@@ -1962,3 +1960,19 @@ Reference captures: `battlefields.play.ts` and `battlefields.spec.ts`, at 1440 �
 O1.53. The round `?` of §14.93 also stands beside the local telescope reading on the chart, beside the orbital chart key of a telescope panel, beside the knowledge badge of another world, in the title row of the governance panel, and beside the class of the personal ship in its helm plate. The helm plate keeps its follow and close keys on one row. The governance reading (seats and G) never breaks: on a narrow panel it takes its own line, whole.
 
 Reference captures: `codexChapters.play.ts`, at 1440 × 900, 1152 × 720 and the phone view, in both languages.
+
+## 14.106 — Reserves of the actual crew
+
+A screen shows the reserves that the people aboard live on, and no other. A Forged pilot has two rows, a Vess three, a mixed crew up to six. The emergency diet of the Vess appears once some of it is aboard. The order is fixed: food, cultured meals, water, oxygen, fuel cells, silicon.
+
+`watch/crewReserves.ts` is the only place that chooses the rows, names them and writes the loss. The ship panel, the fleet, the course review, the recovery board and the alarms read it, so they cannot disagree. Masses use grams and kilograms (`formatMass`).
+
+Under the rows, one line per fact. Red, with the words Crew in danger: a living member has no ration. Amber: the Forged are on standby, or the Vess are on emergency rations. Plain: the first loss to come, its cause and its date. Colour never carries the fact alone.
+
+The course review marks a reserve that ends before arrival. It blocks Launch with the sentence of the server when a member has no ration or too few hands are awake. Forged who stop during the trip give a warning and leave the order open. The crew manifest writes On standby after the name of each sleeping Forged.
+
+The instrument above the rows shows three tubes. A larger crew shows the three lowest, and the list keeps them all.
+
+The figure of days on the instrument follows the language of the panel, as the names of the tubes do. In flight on a phone, the panel keeps two rows of the list in view and scrolls to the others.
+
+Reference captures: `crewPeoples.play.ts` at 1440 × 900, 1152 × 720 and on a phone held sideways, in both languages. States of standby and emergency: `crew-peoples.spec.ts`.

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §6/§12 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
 /** @verifies docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 import { randomUUID } from 'node:crypto';
 import type pg from 'pg';
@@ -79,7 +80,7 @@ it('does not award the wreck when the fuel alarm is second in an exact tie', asy
 
 it('does not recover a wreck when life support expires on the same tick', async () => {
   const { s, id, wreck, free, begin, read } = await fixture();
-  await pool.query(`UPDATE ships SET survival='{"food":2,"water":2}',survival_rate_t_per_day=-24,
+  await pool.query(`UPDATE ships SET survival='{"food":2,"water":2}',survival_watch='{"human":24000,"forged":0,"vess":0}',
     survival_as_of=$2 WHERE id=$1`, [id, new Date(s.now)]);
   const { claimsAt } = await begin();
   await enqueue(pool, 'survival_out', claimsAt, { shipId: id });

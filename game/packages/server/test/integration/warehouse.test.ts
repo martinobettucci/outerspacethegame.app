@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §6/§12 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
 /** @verifies docs/BACKLOG.md#O2-37 | docs/FLIGHT.md §5 | docs/GAME_BOOK.md §14 */
 /** @verifies docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–7 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
@@ -25,7 +26,7 @@ import {
 } from '../../src/services/ships.js';
 import { processDueEvents } from '../../src/sim/events.js';
 import { baseHandlers } from '../../src/sim/handlers.js';
-import { createTestPool } from './helpers.js';
+import { createTestPool, humanPilot } from './helpers.js';
 
 let pool: pg.Pool;
 const run = randomUUID().slice(0, 8);
@@ -92,6 +93,7 @@ beforeAll(async () => {
   owner = a.playerId;
   ownerStarter = a.spawn.starterPlanetId;
   cargo = a.spawn.cargoShipId;
+  await humanPilot(pool, cargo);
   pilotId = a.spawn.pilotNpcId;
   other = b.playerId;
   otherStarter = b.spawn.starterPlanetId;
@@ -125,7 +127,7 @@ describe('tampon au sol (aucun warehouse) : 2 M + 2 S, jamais de L', () => {
 
   it('zéro consommation en entrepôt : drains désarmés, aucun bord', async () => {
     const s = await ship(cargo);
-    expect(Number(s.survival_rate_t_per_day)).toBe(0);
+    expect(s.survival_watch).toBeNull();
     expect(Number(s.fuel_rate_u_per_day)).toBe(0);
     const { rows } = await pool.query(
       `SELECT kind FROM events WHERE processed_at IS NULL

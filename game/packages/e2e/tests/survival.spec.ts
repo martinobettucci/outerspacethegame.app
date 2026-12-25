@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/DESIGN_SYSTEM_APP.md §14.106 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–9 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P3 “Survival clocks & derelicts”; docs/GAME_BOOK.md §6/§7; docs/DESIGN_GUIDE.md §3.5/§8.8. */
 /**
@@ -10,7 +11,7 @@
  * auto-flee elle-même court en JOURS RÉELS — couverte en intégration.
  */
 import { expect, test } from '@playwright/test';
-import { pickEmailByDna, registerSovereign, shot } from './lib.js';
+import { pickEmailByPilot, registerSovereign, shot } from './lib.js';
 
 const runId = Date.now().toString(36);
 
@@ -19,7 +20,7 @@ test('survie : jauge, politique de fuite, expiration → derelict', async ({
 }) => {
   test.setTimeout(420_000);
 
-  const email = pickEmailByDna(`e2e-sv-${runId}`, () => true, 0);
+  const email = pickEmailByPilot(`e2e-sv-${runId}`, 'human');
   await registerSovereign(page, email, 'Lastbreath');
 
   const rail = page.getByRole('navigation', { name: 'Main' });
@@ -48,7 +49,9 @@ test('survie : jauge, politique de fuite, expiration → derelict', async ({
   await crew.getByRole('button',{name:'Return to ship'}).click();
   const sv = haulerPanel.getByRole('region', { name: 'Crew survival' });
   await expect(sv).toBeVisible();
-  await expect(sv.getByText(/1 crew · 2\.00 food \/ 2\.00 water/)).toBeVisible();
+  await expect(sv).toContainText('1 crew · Human × 1');
+  await expect(sv.getByRole('listitem').filter({ hasText: 'Food' })).toContainText('200 kg');
+  await expect(sv.getByRole('listitem').filter({ hasText: 'Water' })).toContainText('200 kg');
   await expect(sv.getByText('host feeds the crew')).toBeVisible(); // à quai
   await shot(page, 'sv-01-gauge-docked');
 
@@ -85,7 +88,7 @@ test('survie : jauge, politique de fuite, expiration → derelict', async ({
     await page
       .getByLabel('Galaxy contact index')
       .selectOption(`ship:${haulerId}`);
-    await expect(sv.getByText(/-0\.01 T\/d · draining/)).toBeVisible({
+    await expect(sv.getByText('−2.6 kg/d · draining while the crew lives aboard')).toBeVisible({
       timeout: 1_500,
     });
   }).toPass({ timeout: 30_000 });
@@ -94,7 +97,7 @@ test('survie : jauge, politique de fuite, expiration → derelict', async ({
   // Expiration : provisions quasi nulles → derelict (équipage mort,
   // épave dépouillée, DISPARUE de la flotte).
   const set = await page.request.post('/api/test/ship-survival', {
-    data: { shipId: haulerId, foodT: 1e-8, waterT: 1e-8 },
+    data: { shipId: haulerId, stores: { food: 1e-09, water: 1e-09 } },
   });
   expect(set.ok()).toBe(true);
   await expect

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2 | docs/BALANCE_LOG.md Round 35 | docs/DAT.md §14.90 | docs/MANUAL_PLAN.md §10.90 */
 /** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 25 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-48 | docs/DAT.md §14.64 | docs/DESIGN_SYSTEM_APP.md §14.83 | docs/SCHEMA.md §097 | docs/MANUAL_PLAN.md §10.64 */
@@ -405,73 +406,27 @@ export function derivedRangePc(
 /** Conso à l'arrêt en survol : 0.2 u/jour × sizeMult {1,2,4}. [TUNE] DG §3.5 */
 export const HOVER_IDLE_FUEL_U_PER_DAY = 0.2;
 export const HOVER_SIZE_MULT: Record<HullSize, number> = { s: 1, m: 2, l: 4 };
-/** Daily food and water per awake crew member in tonnes. */
-export const HOVER_SURVIVAL_T_PER_CREW_PER_DAY = 0.01;
-
 /** Alarme de survie (DG §3.5) : à 25 % restants de la capacité de la
  * coque, auto-flee-home ARMÉE par défaut (anti-extorsion). [TUNE] */
 export const SURVIVAL_ALARM_FRACTION = 0.25;
 
-export const SURVIVAL_CLOCK_RESOURCES = ['food','water','oxygen'] as const;
-export type LifeReserve=typeof SURVIVAL_CLOCK_RESOURCES[number];
-export type Stores={food:number;water:number;oxygen?:number|null};
+/** Air of one human for a day. The whole table is PEOPLE_NEEDS (crewSupplies.ts). */
 export const CREW_OXYGEN_PER_DAY = OXYGEN_PER_1000_PER_DAY / 1000;
-export const OXYGEN_RATION_RATIO = CREW_OXYGEN_PER_DAY / HOVER_SURVIVAL_T_PER_CREW_PER_DAY;
-
-export function rationRatio(key:LifeReserve) {
-  return key==='oxygen'?OXYGEN_RATION_RATIO:1;
-}
-
-/** Limiting reserve, expressed in the common clock's water tonnes.
- * A missing air slot is a legacy two-reserve vessel. Zero is binding. */
-export function limitingReserve(stores:Stores) {
-  let resource:LifeReserve=stores.food<=stores.water?'food':'water';
-  let amount=Math.min(stores.food,stores.water);
-  if(stores.oxygen!=null && stores.oxygen/OXYGEN_RATION_RATIO < amount) {
-    resource='oxygen';
-    amount=stores.oxygen/OXYGEN_RATION_RATIO;
-  }
-  return {resource,amount:Math.max(0,amount)};
-}
 
 /**
- * Capacité de provisions de la coque PAR ressource de survie (T) :
- * survivalCrewDays × 0.01 × équipage — l'ancre déterministe de l'alarme
- * des 25 % [TUNE-v1 interp : le canon dit « 25% remaining » sans ancre].
+ * Is the crew living on the reserves of the hull? It is everywhere it lives
+ * aboard: hovering a foreign or wild world, idle, in transit, stranded. Not at
+ * a berth or in a warehouse (the host feeds them), not over an owned world
+ * that covers their needs (GB §7), not while founding, not aboard a derelict.
  */
-export function survivalCapacityT(
-  survivalCrewDays: number,
-  crewCount: number,
-): number {
-  return survivalCrewDays * HOVER_SURVIVAL_T_PER_CREW_PER_DAY * Math.max(0, crewCount);
-}
-
-/**
- * Drain de survie (T/jour PAR ressource food et water) : 0.01 × équipage.
- * Il court PARTOUT où l'équipage vit à bord — survol étranger/sauvage,
- * idle, TRANSIT (c'est l'horloge de mort du vol, GB §6), échoué — mais
- * pas : à quai / en entrepôt (l'hôte nourrit [TUNE-v1]), en survol de SON
- * monde (le stock planétaire paiera comme le fuel — chemin planète à
- * brancher, v1 : exempt [TUNE-v1 annoncé]), colonizing (les provisions du
- * kit sont comptées à part), derelict (plus personne à bord).
- */
-export function survivalDrainTPerDay(
+export function drawsStores(
   category: HullCategory | string,
   status: string,
-  crewCount: number,
   opts: { planetServes?: boolean } = {},
-): number {
-  if (crewCount <= 0) return 0;
-  if (category === 'probe' || category === 'personal') return 0;
-  if (['docked', 'warehoused', 'cargo', 'derelict', 'colonizing'].includes(status)) {
-    return 0;
-  }
-  // GB §7 : en survol de SON monde, le stock planétaire nourrit l'équipage
-  // — mais seulement s'il SERT réellement (familles food ET water couvertes,
-  // décision du recompute planétaire) ; monde à sec ⇒ les provisions de la
-  // coque paient (bascule au prochain recompute, patron fuel).
-  if (status === 'hovering' && opts.planetServes) return 0;
-  return HOVER_SURVIVAL_T_PER_CREW_PER_DAY * crewCount;
+): boolean {
+  if (category === 'probe' || category === 'personal') return false;
+  if (['docked', 'warehoused', 'cargo', 'derelict', 'colonizing'].includes(status)) return false;
+  return !(status === 'hovering' && opts.planetServes);
 }
 
 /**

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2 | docs/DAT.md §14.90 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
@@ -149,8 +150,8 @@ export async function capable(ctx: FlightContext, p: FlightProgramme) {
   if ((p.kind === 'trade' || p.kind === 'shuttle') && isCrusader(ship.hull_category, ship.hull_size))
     denied(notices.crusaderCannotLandPort);
   await requirePortMovement(c, ship, now);
-  await requireCrewForFlight(c, ship);
-  requireFlightStores(ship, now);
+  await requireCrewForFlight(c, ship, now);
+  await requireFlightStores(c, ship, now);
 }
 
 /** No disclosure from a guessed ID, even when the coordinates happen to match. */

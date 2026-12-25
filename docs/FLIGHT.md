@@ -32,7 +32,7 @@ crew count rebases provisions before the new ratio takes effect.
 
 On the chart and in the fleet, show the current fit, total fuel, ordered
 probe reserves, hull, time, occupied containers including ground vehicles,
-and food and water when crewed. Let the player configure the burn order
+and the reserves of the people aboard when crewed. Let the player configure the burn order
 using all three distinct fuel types, choose a real body or a free course,
 and see the consequences before launch. The reference circle measures
 fuel with current load and the overlap with crew endurance. A camera
@@ -158,8 +158,7 @@ readable after any camera adjustment.
 The review shows hull, distance, travel duration both in game days and wall
 time, tank capacity, usable fuel, the projected local refill and the
 prepaid burn. Include the effect of cargo, passive fittings, an active
-primer and gravity assist near a known star. Show the life support limit
-from the actual crew, food, water and purifier, and the survival alarm.
+primer and gravity assist near a known star. Show the limit set by the actual crew: the reserves its people use, the purifier, the first loss and the survival alarm.
 Quote a powered range for the current load with DG §8.4 and preserve the
 owner's 95% red and 45% green fuel circles. Show crew endurance separately.
 Warn about fuel or stores, hostile contact and relevant course restrictions.
@@ -225,7 +224,7 @@ unit. Refuse an overfill, a substitution, another commander's fuel,
 or use during a locked operation. Depleted holdings disappear. An
 empty tank starts burning once service resumes. Keep the other clocks
 and local service rights intact. Provide the same physical supply path
-for food and water into a crew's reserves. Food uses its actual grade.
+into each reserve that the crew uses, food, water, cells and silicon included. Food uses its actual grade.
 Settler seed stores are sealed until establishment.
 
 A mercantile world can also transfer hospitality purchases directly to
@@ -252,15 +251,7 @@ able to afford and complete a return.
 
 ## 11. Air, time and service
 
-O2, GB §§6–7 and 14, DG §§3.2, 3.5 and 8. Normal crew ships use sealed
-oxygen in free space. Charge the hostile habitat rate per awake adult.
-Scale all three provisions by the purifier, and all capacities by the
-larder. Use a single lazy clock in water tonnes and convert oxygen at
-the ratio of the two published rates. Express days, first depletion,
-remaining percentage and the return alarm in the limiting resource.
-Surplus from the starter grant remains available in full. Never
-truncate existing stock to a new capacity. Food grades are fungible in
-the galley and stored separately while still in cargo.
+O2, GB §§6–7 and 14, DG §§3.2, 3.5 and 8. Normal crew ships use sealed reserves in free space, those of DESIGN_GUIDE §4.2 for the people aboard. Scale every reserve the crew draws by the purifier, and all capacities by the larder. The reserves empty in phases, each at its own rate (DAT §14.90). Express days, the first loss, the remaining percentage and the return alarm on the reserve that fails first. Surplus from the starter grant remains available in full. Never truncate existing stock to a new capacity. Aboard, cultured meals have their own reserve while a Vess is in the crew. The other grades are fungible in the galley. All grades are stored separately while still in cargo.
 
 - A stocked two-resource manifest with no oxygen key keeps its
   two-resource clock until its first oxygen delivery. Identify it on the bridge. An explicit zero really
@@ -273,9 +264,7 @@ the galley and stored separately while still in cargo.
   Respect locks, exclusivity and any active factory or flight. A guest
   draws host rations only while attached. On departure, reassess service
   at the origin. Recalculate in both directions after a change of state.
-- At an owned world the resident population takes priority. Service
-  after that is all-or-nothing for all hovering crews, including air
-  from stock on hostile worlds. An incomplete ration remains ashore
+- At an owned world the resident population takes priority. Service after that is all-or-nothing for each people of each hovering crew, the Vess first, including air from stock on hostile worlds. An incomplete ration remains ashore
   and the crews consume their own stores. Likewise, only charge the
   station for a fuel grade it can fully serve. Avoid debiting fractions
   from the station and then full cost from the ship. Sleeping pilots

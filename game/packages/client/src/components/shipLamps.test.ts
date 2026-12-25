@@ -1,12 +1,13 @@
+/** @verifies docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/DESIGN_SYSTEM_APP.md §14.106 | docs/MANUAL_PLAN.md §10.90 */
 /** @verifies docs/BACKLOG.md#O1-63 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/DESIGN_SYSTEM.md §7 | docs/MANUAL_PLAN.md §5 */
 import { describe, expect, it } from 'vitest';
 import { HULLS } from '@atg/shared';
 import { lowGauge, shipLamps, type LampReading } from './shipLamps';
 
-const full = { food: 1e3, water: 1e3, oxygen: 1e3, ratePerDay: 0 };
+const full = { food: 1e3, cultured: 0, water: 1e3, oxygen: 1e3, cells: 0, silicon: 0, watch: null, standby: false };
 const calm: LampReading = {
   hullCategory: 'cargo', hullSize: 's', status: 'docked', hull: { hp: 100, maxHp: 100, wearPerDay: 0 },
-  fuel: { fuel_gas: 60 }, tankU: 60, crewCount: 1, survival: full, accessories: [], anchoredProbeId: null,
+  fuel: { fuel_gas: 60 }, tankU: 60, crewPeople: { human: 1, forged: 0, vess: 0 }, survival: full, accessories: [], anchoredProbeId: null,
   retrievesAt: null, installingItem: null, establishesAt: null, noxWork: null, claimingTargetId: null,
   harvestingStarId: null, transfer: null, morphingShield: null, conversions: {}, crusader: null,
 };
@@ -22,7 +23,7 @@ describe('Lamps on the tabs of a ship', () => {
   it('stays dark on a healthy ship at rest, and for a hull without tanks or crew', () => {
     expect(HULLS.cargo_s).toBeDefined();
     expect(lamps({})).toEqual({});
-    expect(lamps({ hullCategory: 'personal', hullSize: null, tankU: 0, fuel: {}, crewCount: 0,
+    expect(lamps({ hullCategory: 'personal', hullSize: null, tankU: 0, fuel: {}, crewPeople: { human: 0, forged: 0, vess: 0 },
       hull: { hp: 0, maxHp: 0, wearPerDay: 0 }, survival: { ...full, food: 0 } })).toEqual({});
   });
 

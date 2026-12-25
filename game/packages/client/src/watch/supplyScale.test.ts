@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/DESIGN_SYSTEM_APP.md §14.49/14.106 | docs/MANUAL_PLAN.md §10.90 */
 /** @verifies docs/BACKLOG.md#O1-35 | docs/OVERHAUL.md §O1.35 | docs/GAME_BOOK.md §6/14/17 | docs/FLIGHT.md §11/12/19.2 | docs/ANIMATION.md §5.4 | docs/DESIGN_SYSTEM_APP.md §14.49 | docs/MANUAL_PLAN.md §10.27 */
 import { describe, expect, it } from 'vitest';
 import {
@@ -8,20 +9,19 @@ import {
   formatMass,
   formatSourceTonnes,
   markSupply,
-  normalizeCrew,
   toGrams,
 } from './supplyScale.js';
-import type { SupplyStores } from './supplyScale.js';
+import { emptyWatch, type Stores, type Watch } from '@atg/shared';
 
 /** Makes no-break spaces legible in expectations. */
 const plain = (text: string): string => text.replace(/[\u00a0\u202f]/g, ' ');
 
-const daysOf = (stores: SupplyStores, crew: number): readonly (number | null)[] =>
-  assessSupplies(stores, crew).readings.map(({ days }) => days);
-
-const marksOf = (stores: SupplyStores, crew: number): readonly string[] => {
-  const { outlook, readings } = assessSupplies(stores, crew);
-  return readings.map((reading) => markSupply(reading, outlook));
+const crewOf = (crew: Partial<Watch>): Watch => ({ ...emptyWatch(), ...crew });
+const daysOf = (stores: Stores, crew: Partial<Watch>) =>
+  assessSupplies(stores, crewOf(crew)).readings.map(({ key, days }) => [key, days === null ? null : Number(days.toFixed(9))]);
+const marksOf = (stores: Stores, crew: Partial<Watch>): readonly string[] => {
+  const assessment = assessSupplies(stores, crewOf(crew));
+  return assessment.readings.map((reading) => markSupply(reading, assessment));
 };
 
 describe('toGrams', () => {
@@ -52,110 +52,71 @@ describe('toGrams', () => {
   );
 });
 
-describe('normalizeCrew', () => {
-  it('keeps whole crews and rounds partial people up', () => {
-    expect(normalizeCrew(0)).toBe(0);
-    expect(normalizeCrew(-0)).toBe(0);
-    expect(normalizeCrew(4)).toBe(4);
-    expect(normalizeCrew(3.2)).toBe(4);
-  });
-
-  it.each([-1, Number.NaN, Number.POSITIVE_INFINITY, 1e300])('rejects %d', (crew) => {
-    expect(normalizeCrew(crew)).toBeNull();
-  });
-});
-
 describe('assessSupplies', () => {
-  it('derives exact durations from the rations and the crew', () => {
-    const stores = { food: 1.23, water: 0.9, oxygen: 0.0126 };
-    expect(daysOf(stores, 3)).toEqual([41, 30, 7]);
-    expect(assessSupplies(stores, 3).outlook).toEqual({
-      kind: 'limited',
-      keys: ['oxygen'],
-      days: 7,
-      unrecorded: [],
-    });
-    expect(marksOf(stores, 3)).toEqual(['none', 'none', 'limit']);
+  it('derives exact durations from the rations of the people aboard', () => {
+    const stores = { food: 0.123, water: 0.09, oxygen: 0.0126 };
+    expect(daysOf(stores, { human: 3 })).toEqual([['food', 41], ['water', 30], ['oxygen', 7]]);
+    expect(assessSupplies(stores, crewOf({ human: 3 })).outlook?.next).toMatchObject({ kind: 'crew', key: 'oxygen' });
+    expect(marksOf(stores, { human: 3 })).toEqual(['none', 'none', 'limit']);
   });
 
-  it('uses 10 kg of food, 10 kg of water and 600 g of oxygen per person', () => {
-    expect(daysOf({ food: 0.01, water: 0.01, oxygen: 0.0006 }, 1)).toEqual([1, 1, 1]);
+  it('shows a Forged crew its cells and coolant, never food or air', () => {
+    expect(daysOf({ food: 9, water: 0.003, oxygen: 9, cells: 0.001 }, { forged: 1 })).toEqual([['water', 10], ['cells', 4]]);
+    expect(marksOf({ food: 0, water: 0.003, oxygen: 0, cells: 0.001 }, { forged: 1 })).toEqual(['none', 'limit']);
+    expect(marksOf({ food: 0, water: 0.003, oxygen: 0, cells: 0 }, { forged: 1 })).toEqual(['none', 'empty']);
+  });
+
+  it('shows the emergency diet of a Vess once stocked, and when it ends', () => {
+    const stores = { food: 0, cultured: 0.008, water: 1, oxygen: 1 };
+    expect(daysOf(stores, { vess: 1 }).map(([key]) => key)).toEqual(['cultured', 'water', 'oxygen']);
+    expect(daysOf({ ...stores, food: 0.005, silicon: 0.0005 }, { vess: 1 }))
+      .toEqual([['food', 15], ['cultured', 10], ['water', 1250], ['oxygen', 3333.333333333], ['silicon', 15]]);
+  });
+
+  it('adds up the needs of a mixed crew', () => {
+    const stores = { food: 0.01, cultured: 0.008, water: 0.021, oxygen: 0.009, cells: 0.0025 };
+    expect(daysOf(stores, { human: 1, forged: 1, vess: 1 }))
+      .toEqual([['food', 10], ['cultured', 10], ['water', 10], ['oxygen', 10], ['cells', 10]]);
+  });
+
+  it('counts the saving of a fitting', () => {
+    const { readings } = assessSupplies({ food: 0.01, water: 0.01, oxygen: 0.006 }, crewOf({ human: 1 }), 0.5);
+    expect(readings.map(({ days }) => days)).toEqual([20, 20, 20]);
+    expect(readings[0]!.daily).toBeCloseTo(500);
   });
 
   it('fills cartridges against the shared 30-day reference', () => {
-    const { readings } = assessSupplies({ food: 0.15, water: 0.3, oxygen: 1 }, 1);
+    const { readings } = assessSupplies({ food: 0.015, water: 0.03, oxygen: 1 }, crewOf({ human: 1 }));
     expect(readings.map(({ fill }) => fill)).toEqual([0.5, 1, 1]);
   });
 
-  it('reports a tie across different rations', () => {
-    const stores = { food: 0.4, water: 0.4, oxygen: 0.024 };
-    expect(assessSupplies(stores, 4).outlook).toMatchObject({
-      kind: 'limited',
-      keys: ['food', 'water', 'oxygen'],
-      days: 10,
-    });
-    expect(marksOf(stores, 4)).toEqual(['tie', 'tie', 'tie']);
-  });
-
-  it('ignores floating-point noise when looking for a tie', () => {
-    expect(marksOf({ food: 0.1 + 0.2, water: 0.3, oxygen: 1 }, 1)).toEqual(['tie', 'tie', 'none']);
+  it('reports a tie across different rations, whatever the floating-point noise', () => {
+    expect(marksOf({ food: 0.04, water: 0.04, oxygen: 0.024 }, { human: 4 })).toEqual(['tie', 'tie', 'tie']);
+    expect(marksOf({ food: 0.01 + 0.02, water: 0.03, oxygen: 1 }, { human: 1 })).toEqual(['tie', 'tie', 'none']);
   });
 
   it('does not call a tie when only the rounded durations match', () => {
-    const stores = { food: 0.0401, water: 0.0404, oxygen: 1 };
-    const { readings } = assessSupplies(stores, 1);
-    expect(readings.slice(0, 2).map(({ days }) => plain(formatDays(days ?? 0, 'en')))).toEqual([
-      '4 d',
-      '4 d',
-    ]);
-    expect(marksOf(stores, 1)).toEqual(['limit', 'none', 'none']);
+    expect(marksOf({ food: 0.00401, water: 0.00404, oxygen: 1 }, { human: 1 })).toEqual(['limit', 'none', 'none']);
   });
 
   it('reports every depleted supply', () => {
-    const stores = { food: 0, water: 2, oxygen: 0 };
-    expect(assessSupplies(stores, 5).outlook).toEqual({
-      kind: 'depleted',
-      keys: ['food', 'oxygen'],
-      days: 0,
-      unrecorded: [],
-    });
-    expect(marksOf(stores, 5)).toEqual(['empty', 'none', 'empty']);
+    expect(marksOf({ food: 0, water: 2, oxygen: 0 }, { human: 5 })).toEqual(['empty', 'none', 'empty']);
   });
 
   it('limits its finding to known supplies when oxygen was never recorded', () => {
-    const stores = { food: 0.2, water: 0.1, oxygen: null };
-    const { outlook, readings } = assessSupplies(stores, 1);
-    expect(outlook).toEqual({
-      kind: 'limited',
-      keys: ['water'],
-      days: 10,
-      unrecorded: ['oxygen'],
-    });
-    expect(readings[2]).toEqual({
-      key: 'oxygen',
-      sourceTonnes: null,
-      grams: null,
-      days: null,
-      fill: null,
-    });
-    expect(marksOf(stores, 1)).toEqual(['none', 'known-limit', 'unrecorded']);
-    expect(marksOf({ ...stores, food: 0.1 }, 1)).toEqual(['known-tie', 'known-tie', 'unrecorded']);
+    const stores = { food: 0.02, water: 0.01, oxygen: null };
+    const { readings, unrecorded } = assessSupplies(stores, crewOf({ human: 1 }));
+    expect(unrecorded).toEqual(['oxygen']);
+    expect(readings[2]).toMatchObject({ key: 'oxygen', sourceTonnes: null, grams: null, days: null, fill: null });
+    expect(marksOf(stores, { human: 1 })).toEqual(['none', 'known-limit', 'unrecorded']);
+    expect(marksOf({ ...stores, food: 0.01 }, { human: 1 })).toEqual(['known-tie', 'known-tie', 'unrecorded']);
   });
 
-  it('has no duration and no constraint without a crew', () => {
-    const stores = { food: 1, water: 0, oxygen: null };
-    expect(daysOf(stores, 0)).toEqual([null, null, null]);
-    expect(assessSupplies(stores, 0).outlook).toEqual({ kind: 'no-demand' });
-    expect(marksOf(stores, 0)).toEqual(['no-demand', 'empty', 'unrecorded']);
-  });
-
-  it('predicts nothing from an unusable crew or unusable stores', () => {
-    expect(assessSupplies({ food: 1, water: 1, oxygen: 1 }, Number.NaN).outlook).toEqual({
-      kind: 'unknown-crew',
-    });
-    expect(
-      assessSupplies({ food: Number.NaN, water: Number.NaN, oxygen: null }, 2).outlook,
-    ).toEqual({ kind: 'unknown-stores' });
+  it('has no duration and no constraint without a crew, and lists what is left', () => {
+    expect(assessSupplies({ food: 1, water: 0, oxygen: null }, emptyWatch()).outlook).toBeNull();
+    expect(daysOf({ food: 1, water: 0, oxygen: null }, {})).toEqual([['food', null]]);
+    expect(daysOf({ food: 0, water: 0, oxygen: 0 }, {}).map(([key]) => key)).toEqual(['food', 'water', 'oxygen']);
+    expect(marksOf({ food: 1, water: 0, oxygen: null }, {})).toEqual(['no-demand']);
   });
 });
 

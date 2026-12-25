@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §6/§12 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
 /** @verifies docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 */
 /** @verifies docs/BACKLOG.md#O2-34 | docs/COMBAT.md §19 | docs/FLIGHT.md §26 | docs/DAT.md §14.42 | docs/MANUAL_PLAN.md §10.42 */
 /** @verifies docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
@@ -144,7 +145,7 @@ describe('Formation command, signing and physical departures', () => {
       b = await s.ship(me, 'Two');
     const group = await wing([a, b]);
     const order = await plot({ group });
-    await pool.query('UPDATE ships SET survival=$1 WHERE id=$2', [{ food: 0.00001, water: 50 }, b]);
+    await pool.query('UPDATE ships SET survival=$1 WHERE id=$2', [{ food: 0.000001, water: 50 }, b]);
     await expect(order.confirm()).rejects.toThrow(/Two/);
     await pool.query('UPDATE ships SET survival=$1,fuel=$2 WHERE id=$3', [
       { food: 20, water: 20 },

@@ -2,6 +2,7 @@
 /** @spec docs/BACKLOG.md#O1-67 | docs/GAME_BOOK.md §22 | docs/MANUAL_PLAN.md §§5, 10.82 */
 /** @spec docs/BACKLOG.md#O1-72 | docs/GAME_BOOK.md §10 | docs/MANUAL_PLAN.md §10.81 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
+/** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/DESIGN_SYSTEM_APP.md §14.106 | docs/MANUAL_PLAN.md §10.90 */
 /** @spec docs/BACKLOG.md#O1-63 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/DESIGN_SYSTEM.md §7 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O1-65 | docs/GAME_BOOK.md §4 | docs/MANUAL_PLAN.md §5/10.79 */
@@ -30,6 +31,9 @@
 /** @spec docs/BACKLOG.md#O1-35 | docs/OVERHAUL.md §O1.35 | docs/GAME_BOOK.md §6/14/17 | docs/FLIGHT.md §11/12/19.2 | docs/ANIMATION.md §5.4 | docs/DESIGN_SYSTEM_APP.md §14.49 | docs/MANUAL_PLAN.md §10.27 */
 /** @spec docs/BACKLOG.md#O1-34 | docs/ANIMATION.md §1–3/5.3 | docs/DESIGN_SYSTEM_APP.md §14.48 | docs/MANUAL_PLAN.md §10.26 */
 /** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
+import { PEOPLES, peopleNames, SUPPLY_KEYS, type Supplies } from '@atg/shared';
+import { supplyName } from '../watch/crewReserves';
+import { massOf } from '../watch/supplyScale';
 import { durationPair, useTimeBasis } from '../hooks/durations';
 import { PLAN_PRINT_HOURS } from '@atg/shared';
 /** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
@@ -122,6 +126,9 @@ function ExactRule({ children }: { children: ReactNode }) {
     </details>
   );
 }
+
+const ration = (lang: 'en' | 'fr', needs: Readonly<Supplies>) => SUPPLY_KEYS.filter((key) => needs[key] > 0)
+  .map((key) => `${supplyName(lang, key)} ${massOf(needs[key], lang)}`).join(' · ');
 
 function Fact({ label, value }: { label: string; value: string }) {
   return (
@@ -483,6 +490,15 @@ function FlightBody() {
       <p>{copy.endurance}</p>
       <p>{copy.mobile}</p>
       <p className="ls-codex-warn">{copy.supplies}</p>
+      <h4>{copy.needsTitle}</h4>
+      <p>{copy.needs}</p>
+      <p>{copy.needsList}</p>
+      <ul className="ls-codex-facts">
+        {PEOPLES.map((people) => <Fact key={people} label={peopleNames[lang][people]} value={ration(lang, f.needs[people])} />)}
+        <Fact label={copy.needsRelief} value={ration(lang, f.reliefDiet)} />
+      </ul>
+      <p className="ls-codex-warn">{copy.standby}</p>
+      <p>{copy.provision(f.firstPilotDays)}</p>
       <p>{copy.pump}</p>
       <p>{copy.purchase}</p>
       <p>{copy.scouting}</p>
@@ -516,8 +532,6 @@ function FlightBody() {
       <ExactRule>
         <ul className="ls-codex-facts">
           <Fact label={copy.crewRequirement} value={[f.crew.s, f.crew.m, f.crew.l].join(' / ')} />
-          <Fact label={copy.dailyRation} value={String(f.dailyRation)} />
-          <Fact label={copy.dailyAir} value={String(f.dailyAir)} />
           <Fact label={copy.lineDistance} value={String(f.lineDistance)} />
           <Fact label={copy.safeDistance} value={count(f.heat)} />
           <Fact label={copy.workRange} value={count(f.workRange)} />

@@ -1,9 +1,10 @@
+/** @verifies docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/DESIGN_SYSTEM_APP.md §14.106 | docs/MANUAL_PLAN.md §10.90 */
 /** @verifies docs/BACKLOG.md#O2-35 | docs/FLIGHT.md §27 | docs/FLEET_INSTRUCTIONS.md §11 | docs/DAT.md §14.49 | docs/DESIGN_SYSTEM_APP.md §14.70 | docs/MANUAL_PLAN.md §10.49 */
 /** @verifies docs/BACKLOG.md#O1-35 | docs/OVERHAUL.md §O1.35 | docs/GAME_BOOK.md §6/14/17 | docs/FLIGHT.md §11/12/19.2 | docs/ANIMATION.md §5.4 | docs/DESIGN_SYSTEM_APP.md §14.49 | docs/MANUAL_PLAN.md §10.27 */
 import { describe, expect, it } from 'vitest';
 import type { ShipView } from '../api';
 import { fleetIndex, isDrawing, jointFlight } from './fleetIndex';
-const record = (code: string, port: string, status = 'docked', rate = 0) => ({
+const record = (code: string, port: string, status = 'docked', drawing = false) => ({
   code,
   port,
   hull: 'Cargo S',
@@ -13,24 +14,34 @@ const record = (code: string, port: string, status = 'docked', rate = 0) => ({
     name: 'First hauler',
     hull: { hp: 80, maxHp: 80, wearPerDay: 0 },
     crewCount: 1,
-    survival: { food: 1, water: 1, oxygen: 1, ratePerDay: rate },
+    crewPeople: { human: 1, forged: 0, vess: 0 },
+    accessories: [],
+    survival: { food: 1, cultured: 0, water: 1, oxygen: 1, cells: 0, silicon: 0, standby: false,
+      watch: drawing ? { human: 1, forged: 0, vess: 0 } : null },
     tankU: 60,
     fuel: { hot: 18 },
     status,
   } as unknown as ShipView,
 });
 describe('Roster receiving a signed fleet reading', () => {
-  it.each([
-    [-0.01, true],
-    [0, false],
-    [0.03, false],
-    [NaN, false],
-  ] as const)('shows draw only for a negative stock rate of %s', (ratePerDay, state) => {
-    expect(isDrawing({ ratePerDay })).toBe(state);
+  it('shows draw only when the service names people living on the ship', () => {
+    expect(isDrawing({ watch: { human: 0, forged: 2, vess: 0 } })).toBe(true);
+    expect(isDrawing({ watch: { human: 0, forged: 0, vess: 0 } })).toBe(false);
+    expect(isDrawing({ watch: null })).toBe(false);
+  });
+  it('counts no Forged on standby among the crew at work', () => {
+    const asleep = record('F21C90', 'Ornev', 'hovering', true);
+    asleep.ship.crewPeople = { human: 0, forged: 1, vess: 0 };
+    asleep.ship.survival.standby = true;
+    const [flag] = [fleetIndex([asleep], '', 'alerts', 12, 'en').detail.get(asleep.ship.id)];
+    expect(flag?.urgent).toBe(true);
+    expect(flag?.hint).toContain('Crew below minimum');
+    asleep.ship.survival = { ...asleep.ship.survival, standby: false, cells: 1 };
+    expect(fleetIndex([asleep], '', 'alerts', 12, 'en').hits).toEqual([]);
   });
   it('separates depletion aboard and empty stores at rest', () => {
-    const flight = record('F21C90', 'Ornev', 'transit', -0.01);
-    const docked = record('CD8920', 'Velix', 'docked', 0);
+    const flight = record('F21C90', 'Ornev', 'transit', true);
+    const docked = record('CD8920', 'Velix', 'docked');
     flight.ship.survival.food = 0;
     docked.ship.survival.food = 0;
     const result = fleetIndex([docked, flight], '', 'alerts', 12, 'en');

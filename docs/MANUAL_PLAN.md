@@ -814,3 +814,7 @@ Both chapters sit after Flight, in English and French, and every figure is read 
 `governance` explains the required seats, the factor G with a seat empty and with a full council, the appointment and its permanence, the crew who take seats at a founding, the personal ship (what it brings where it lands and what leaves with it) and what each political voice changes. Its parts are Appoint a governor and Your personal ship.
 
 Neither chapter names a planet type, a crystal, a faction or a place. A rule written here is not repeated in Flight, Population or Comms: those chapters point here. The index names them Observatory and Council Room.
+
+## 10.90 — What each people needs
+
+In the flight chapter, after the watch of the fleet, both languages. Say that each people lives on its own reserves, and list them for one person and one day, read from `PEOPLE_NEEDS`. Give the emergency diet of the Vess. Explain standby: what stops, what goes on, how to wake a Forged. Say that the cells of the crew are apart from the tank and the hold. Give the allowance of the first pilot from `STARTER_ALLOWANCE_DAYS`. Do not say where cultured meals, cells or silicon come from: the reader learns it from the screens that show them.

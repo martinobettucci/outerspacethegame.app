@@ -157,7 +157,7 @@ with the owner.
 - **Colour of the bridge.** Perhaps the whole interface follows the situation. Specified: DESIGN_SYSTEM_APP §14.20. In the game as the light of the console only.
 - **Living worlds.** Waves, wind, roads, tiny traffic in proportion to activity, engines that heat, burn and cool. Specified: ANIMATION, OVERHAUL §O1.2. In the game.
 - **Damage, wildlife and news.** Ruined structures burn, then look abandoned. Small animals. A retractable news set reports real events with one presenter per people. Specified: ANIMATION, COMBAT §10, BROADCAST. In the game. The people of a new colony are not named: BACKLOG O1.69.
-- **Supplies by people.** The other two peoples should not live on human supplies. A proposal is asked for. Confirmed on 2026-12-25. Specified: DESIGN_GUIDE §4.2, BACKLOG O2.38. Not in the game.
+- **Supplies by people.** The other two peoples should not live on human supplies. A proposal is asked for. Confirmed on 2026-12-25. Specified: DESIGN_GUIDE §4.2, BACKLOG O2.38. In the game aboard ships.
 - **Mixed worlds.** The population of a world is a mix of the three peoples. Each people may also have its own way of working and its own output. An opinion is asked for. Confirmed on 2026-12-25. Specified: OVERHAUL §O6.19, BACKLOG O2.39. Studied only.
 - **Balance and speed.** The game is also played for balance, faster in development. Specified: BALANCE_LOG, OBSERVATORY. In force.
 - **Reports and written trace.** Pictures from the game from time to time, the new interface shown regularly, every instruction written down when it comes. In force.
@@ -207,7 +207,7 @@ with the owner.
 
 ## 2026-12-25
 
-- **11:04 · Crew needs follow the people.** A crew consumes per people the same as when it belongs to the population of a world. Specified: DESIGN_GUIDE §4.2, BACKLOG O2.38. Not in the game.
+- **11:04 · Crew needs follow the people.** A crew consumes per people the same as when it belongs to the population of a world. Specified: DESIGN_GUIDE §4.2, BACKLOG O2.38. In the game aboard ships.
 - **11:04 · Mixed population on each world.** The work of 23 December must not be forgotten. Specified: OVERHAUL §O6.19, BACKLOG O2.39. Studied only, not in the game.
 - **11:11 · Coherence job.** Compare the Bible, the journal of decisions, the backlog and all documents. When in doubt, the most recent entry wins. Consolidate the global design state, then review the gaps. BACKLOG O6.47.
 - **11:16 · Launcher.** A launcher that starts Remote Control in the current directory and restarts it after an out-of-memory stop. A link in the user’s local programs makes it callable anywhere. BACKLOG P0-runclaude, delivered.

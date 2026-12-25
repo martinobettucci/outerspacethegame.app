@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/DESIGN_SYSTEM_APP.md §14.49/14.106 | docs/MANUAL_PLAN.md §10.90 */
 /** @spec docs/BACKLOG.md#O1-35 | docs/OVERHAUL.md §O1.35 | docs/GAME_BOOK.md §6/14/17 | docs/FLIGHT.md §11/12/19.2 | docs/ANIMATION.md §5.4 | docs/DESIGN_SYSTEM_APP.md §14.49 | docs/MANUAL_PLAN.md §10.27 */
 /**
  * Ration arithmetic and number formatting for the supply strip.
@@ -9,25 +10,18 @@
  * Every displayed figure is rounded down, so the strip never overstates a stock.
  */
 
-import { HOVER_SURVIVAL_T_PER_CREW_PER_DAY,CREW_OXYGEN_PER_DAY } from '@atg/shared';
+import {
+  crewNeeds, crewOutlook, crewSize, daysUntil, PEOPLE_NEEDS, scaleWatch, SUPPLY_KEYS, VESS_EMERGENCY,
+  type CrewOutlook, type People, type Stores, type SupplyKey, type Watch,
+} from '@atg/shared';
+import { crewSupplyKeys } from './crewReserves';
+export type { SupplyKey } from '@atg/shared';
 export type SupplyLang = 'en' | 'fr';
-export type SupplyKey = 'food' | 'water' | 'oxygen';
 
-/** Stocks in metric tons. `oxygen: null` marks a save that predates oxygen. */
-export interface SupplyStores {
-  readonly food: number;
-  readonly water: number;
-  readonly oxygen: number | null;
+/** Ration of one person during one day, in grams. */
+export function rationGrams(people: People, key: SupplyKey): number {
+  return Math.round(PEOPLE_NEEDS[people][key] * 1e6);
 }
-
-export const SUPPLY_KEYS: readonly SupplyKey[] = ['food', 'water', 'oxygen'];
-
-/** Consumption of one person during one day, in grams. */
-export const RATION_GRAMS: Readonly<Record<SupplyKey, number>> = {
-  food: Math.round(HOVER_SURVIVAL_T_PER_CREW_PER_DAY*1e6),
-  water: Math.round(HOVER_SURVIVAL_T_PER_CREW_PER_DAY*1e6),
-  oxygen: Math.round(CREW_OXYGEN_PER_DAY*1e6),
-};
 
 /** Duration represented by a full cartridge, shared by the three supplies. */
 export const REFERENCE_DAYS = 30;
@@ -55,42 +49,24 @@ export interface SupplyReading {
   readonly sourceTonnes: number | null;
   /** Usable stock in grams: 0 when depleted, null when unrecorded. */
   readonly grams: number | null;
-  /** Unrounded duration, or null when it cannot be predicted. */
+  /** What this crew uses in a day, in grams. */
+  readonly daily: number;
+  /** Unrounded day on which the stock runs out, or null if it never does. */
   readonly days: number | null;
   /** Share of the reference duration from 0 to 1, or null without a duration. */
   readonly fill: number | null;
 }
 
-export type SupplyOutlook =
-  | { readonly kind: 'unknown-crew' }
-  | { readonly kind: 'no-demand' }
-  | { readonly kind: 'unknown-stores' }
-  | {
-      readonly kind: 'depleted' | 'limited';
-      /** The constraining supplies; more than one means a tie. */
-      readonly keys: readonly SupplyKey[];
-      readonly days: number;
-      /** Supplies without a usable record: any of them may run out sooner. */
-      readonly unrecorded: readonly SupplyKey[];
-    };
+export type SupplyMark = 'unrecorded' | 'empty' | 'no-demand' | 'limit' | 'known-limit' | 'tie' | 'known-tie' | 'none';
 
 export interface SupplyAssessment {
-  /** Whole headcount, or null when the number received is unusable. */
-  readonly crew: number | null;
+  readonly crew: Watch;
   readonly readings: readonly SupplyReading[];
-  readonly outlook: SupplyOutlook;
+  /** Null without a crew. */
+  readonly outlook: CrewOutlook | null;
+  /** Reserves without a usable record: any of them may run out sooner. */
+  readonly unrecorded: readonly SupplyKey[];
 }
-
-export type SupplyMark =
-  | 'unrecorded'
-  | 'empty'
-  | 'unknown-crew'
-  | 'no-demand'
-  | 'limit'
-  | 'known-limit'
-  | 'tie'
-  | 'known-tie'
-  | 'none';
 
 /** Removes representation noise (0.07 * 100 = 7.000000000000001), nothing more. */
 function snap(value: number): number {
@@ -110,61 +86,47 @@ export function toGrams(tonnes: number | null | undefined): number | null {
   return Number.isFinite(grams) ? grams : null;
 }
 
-/** Rounds a partial person up: rations are never underestimated. */
-export function normalizeCrew(crew: number): number | null {
-  if (!Number.isFinite(crew) || crew < 0) return null;
-  if (crew === 0) return 0;
-  const headcount = Math.ceil(snap(crew));
-  return Number.isSafeInteger(headcount) ? headcount : null;
-}
-
-function readSupply(
-  key: SupplyKey,
-  tonnes: number | null | undefined,
-  crew: number | null,
-): SupplyReading {
-  const grams = toGrams(tonnes);
-  const sourceTonnes = grams === null || typeof tonnes !== 'number' ? null : tonnes;
-  const days = grams === null || crew === null || crew === 0
-    ? null
-    : grams / (RATION_GRAMS[key] * crew);
-  const fill = days === null ? null : Math.min(1, days / REFERENCE_DAYS);
-  return { key, sourceTonnes, grams, days, fill };
-}
-
-function assessOutlook(readings: readonly SupplyReading[], crew: number | null): SupplyOutlook {
-  if (crew === null) return { kind: 'unknown-crew' };
-  if (crew === 0) return { kind: 'no-demand' };
-
-  let shortest = Number.POSITIVE_INFINITY;
-  for (const { days } of readings) {
-    if (days !== null && days < shortest) shortest = days;
-  }
-  if (shortest === Number.POSITIVE_INFINITY) return { kind: 'unknown-stores' };
-
-  const ceiling = shortest * (1 + TIE_TOLERANCE);
+/** Follows the crew aboard until each reserve runs out. `saving` is the share of
+ * a ration still used once the fittings of the ship are counted. */
+export function assessSupplies(stores: Stores, crew: Watch, saving = 1): SupplyAssessment {
+  const watch = scaleWatch(crew, saving);
+  const manned = crewSize(watch) > 0;
+  const stocked = SUPPLY_KEYS.filter((key) => Number(stores[key] ?? 0) > 0);
+  const keys = manned ? crewSupplyKeys(watch, stores)
+    : stocked.length ? stocked : (['food', 'water', 'oxygen'] as const);
+  const needs = crewNeeds(watch);
+  const readings = keys.map((key): SupplyReading => {
+    const tonnes = stores[key];
+    const grams = key === 'oxygen' && tonnes === null ? null : toGrams(tonnes ?? 0);
+    const relief = needs[key] > 0 ? 0 : watch.vess * VESS_EMERGENCY[key];
+    const daily = needs[key] + relief;
+    // Once the Forged stop, nothing empties their water any more: count its days at the ration.
+    const days = grams === null || !manned ? null : daysUntil(stores, watch, key, 0) ?? (daily > 0 ? (tonnes ?? 0) / daily : null);
+    return {
+      key, grams, days,
+      sourceTonnes: grams === null ? null : tonnes ?? 0,
+      daily: daily * GRAMS_PER_TONNE,
+      fill: days === null ? null : Math.min(1, days / REFERENCE_DAYS),
+    };
+  });
   return {
-    kind: shortest === 0 ? 'depleted' : 'limited',
-    keys: readings.filter(({ days }) => days !== null && days <= ceiling).map(({ key }) => key),
-    days: shortest,
+    crew, readings,
+    outlook: manned ? crewOutlook(stores, watch) : null,
     unrecorded: readings.filter(({ grams }) => grams === null).map(({ key }) => key),
   };
 }
 
-export function assessSupplies(stores: SupplyStores, crew: number): SupplyAssessment {
-  const headcount = normalizeCrew(crew);
-  const readings = SUPPLY_KEYS.map((key) => readSupply(key, stores[key], headcount));
-  return { crew: headcount, readings, outlook: assessOutlook(readings, headcount) };
-}
-
 /** The single short mark shown beside a stock. Facts about the stock win. */
-export function markSupply(reading: SupplyReading, outlook: SupplyOutlook): SupplyMark {
+export function markSupply(reading: SupplyReading, { outlook, readings, unrecorded }: SupplyAssessment): SupplyMark {
   if (reading.grams === null) return 'unrecorded';
   if (reading.grams === 0) return 'empty';
-  if (outlook.kind === 'unknown-crew' || outlook.kind === 'no-demand') return outlook.kind;
-  if (outlook.kind === 'unknown-stores' || !outlook.keys.includes(reading.key)) return 'none';
-  const partial = outlook.unrecorded.length > 0;
-  if (outlook.keys.length > 1) return partial ? 'known-tie' : 'tie';
+  if (!outlook) return 'no-demand';
+  const first = outlook.next?.days;
+  if (!first) return 'none';
+  const limits = ({ days }: SupplyReading) => days !== null && Math.abs(days - first) <= first * TIE_TOLERANCE;
+  if (!limits(reading)) return 'none';
+  const partial = unrecorded.length > 0;
+  if (readings.filter(limits).length > 1) return partial ? 'known-tie' : 'tie';
   return partial ? 'known-limit' : 'limit';
 }
 
@@ -216,6 +178,9 @@ export function formatMass(grams: number, lang: SupplyLang): string {
   const decimals = amount < 100 ? 2 : amount < 1000 ? 1 : 0;
   return `${floorNumber(amount, decimals, lang).text}${NO_BREAK_SPACE}${unit}`;
 }
+
+/** A stock in tonnes, written in the unit that suits it. */
+export const massOf = (tonnes: number, lang: SupplyLang) => formatMass(toGrams(tonnes) ?? 0, lang);
 
 /** Writes the source value with all its digits, without exponent or rounding. */
 export function formatSourceTonnes(tonnes: number, lang: SupplyLang): string {

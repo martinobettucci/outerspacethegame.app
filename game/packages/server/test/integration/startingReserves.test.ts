@@ -1,14 +1,17 @@
+/** @verifies docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §6/§12 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §12/§13 | docs/GAME_BOOK.md §6/22 | docs/DESIGN_GUIDE.md §3.5/8.8/10.4 | docs/DESIGN_SYSTEM_APP.md §14.13/14.28–14.29 | docs/MANUAL_PLAN.md §10.7 | docs/OVERHAUL.md §O6.16 */
 import { randomUUID } from 'node:crypto';
 import { it, expect } from 'vitest';
 import {
   HULLS,
-  HOVER_SURVIVAL_T_PER_CREW_PER_DAY as ration,
-  OXYGEN_RATION_RATIO,
+  RATION_T_PER_DAY,
+  CREW_OXYGEN_PER_DAY,
+  starterStores,
+  watchOf,
   SURVIVAL_ALARM_FRACTION,
 } from '@atg/shared';
 import { auditClock, GAME_DAY_MS } from '../unit/reserveAudit.js';
-import { createTestPool } from './helpers.js';
+import { createTestPool, humanPilot } from './helpers.js';
 import { config } from '../../src/config.js';
 import { registerPlayer } from '../../src/services/players.js';
 import { moveShip, refuelShip, provisionShip, setFleePolicy } from '../../src/services/ships.js';
@@ -33,6 +36,7 @@ it('retains the founder’s surplus at launch, alerts against the service target
       start,
     );
     const id = spawn.cargoShipId;
+    await humanPilot(pool, id);
     const state = async () =>
       (await pool.query('SELECT owner_id,status,survival,x,y FROM ships WHERE id=$1', [id])).rows[0];
     const observed = async () => {
@@ -49,7 +53,7 @@ it('retains the founder’s surplus at launch, alerts against the service target
       expect(res.failed).toBe(0);
     };
     const fresh = await state();
-    const granted = { food: 2, water: 2, oxygen: 2 };
+    const granted = starterStores(watchOf(['human']));
     expect(fresh.survival).toEqual(granted);
     await expect(provisionShip(pool, playerId, id, { nowMs: start })).rejects.toMatchObject({
       code: 'not_available',
@@ -72,8 +76,8 @@ it('retains the founder’s surplus at launch, alerts against the service target
       start,
       scale,
       crew: 1,
-      daily: ration,
-      airRatio: OXYGEN_RATION_RATIO,
+      daily: RATION_T_PER_DAY,
+      airRatio: CREW_OXYGEN_PER_DAY / RATION_T_PER_DAY,
       capacityDays: HULLS.cargo_s.survivalCrewDays,
       alarmFraction: SURVIVAL_ALARM_FRACTION,
     });

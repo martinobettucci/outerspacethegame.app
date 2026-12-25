@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §6/§12 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.4 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–7 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
@@ -170,9 +171,9 @@ describe('W8a — naissance du Crusader', () => {
       `SELECT x, y FROM bodies WHERE id = $1`,
       [starter],
     );
-    await expect(moveShip(pool,owner,crusaderId,{x:10,y:15},FAST)).rejects.toThrow(/Replenish/);
+    await expect(moveShip(pool,owner,crusaderId,{x:10,y:15},FAST)).rejects.toThrow(/no food aboard/);
     const loaded=await provisionShip(pool,owner,crusaderId);
-    expect(loaded.loadedOxygen).toBeGreaterThan(0);
+    expect(loaded.loaded.oxygen).toBeGreaterThan(0);
     const r = await moveShip(
       pool,
       owner,

@@ -1,8 +1,9 @@
-/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109, §14.106 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93, §10.90 | docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2, §8.8 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §9 | docs/DESIGN_GUIDE.md §18 | docs/MANUAL_PLAN.md §6 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
+import { reservoirOf } from './reservoir';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { bridgeLabels } from '../i18n/bridgeLabels';
 import { projectedBalance } from './TransferAdvice';
@@ -137,7 +138,7 @@ function BuySupplies({ supply, index }: { supply: Supply; index: number }) {
             [t.vessel, ship?.name],
             [t.pay, <Resource id={want} amount={maxT} />],
             [t.receive, <Resource id={sell} amount={buyT} />],
-            [t.destination, stores ? t.destinationNames[gauge.target] : t.destinationNames.cargo],
+            [t.destination, stores ? t.destinationNames[reservoirOf(gauge.slot)] : t.destinationNames.cargo],
             [t.priceCeiling, number(maxT) + ' T ' + resourceName(want)],
             [
               t.estimatedBalance,
@@ -168,12 +169,12 @@ function BuySupplies({ supply, index }: { supply: Supply; index: number }) {
             onChange={(e) => route(e.target.checked)}
             aria-label={`${legends.directDelivery} ` + resourceName(sell)}
           />
-          {stores ? t.destinationNames[gauge.target] : t.destinationNames.cargo}
+          {stores ? t.destinationNames[reservoirOf(gauge.slot)] : t.destinationNames.cargo}
         </label>
       )}
       {stores && (
         <Balance
-          label={t.destinationNames[gauge.target]}
+          label={t.destinationNames[reservoirOf(gauge.slot)]}
           used={gauge.amount + buyT}
           max={gauge.capacity}
         />

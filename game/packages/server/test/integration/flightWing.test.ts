@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §6/§12 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
 /** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–8.1 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/SCHEMA.md §078/078.1 */
 /** @verifies docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–8.1 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/SCHEMA.md §078/078.1 */
 import { afterAll, beforeAll, expect, it } from 'vitest';
@@ -199,7 +200,7 @@ it('an actual survival threshold supersedes a live support appointment and the r
   const leader = await lab.vessel(home, 'cargo', 20, {}, 'idle');
   await lab.row('UPDATE ships SET x=x+3 WHERE id=$1', leader);
   await lab.row(
-    `UPDATE ships SET flee_armed=true,survival='{"food":0.036,"water":0.06,"oxygen":1}' WHERE id=$1`,
+    `UPDATE ships SET flee_armed=true,survival='{"food":0.0036,"water":0.006,"oxygen":1}' WHERE id=$1`,
     id,
   );
   await lab.order(id, {

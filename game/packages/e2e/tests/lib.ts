@@ -1,4 +1,5 @@
 /** @verifies docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
+/** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | CLAUDE.md §15 */
 /** @spec docs/BACKLOG.md#O1-60 | docs/DESIGN_SYSTEM_APP.md §14.94 */
 /** @verifies docs/BACKLOG.md#O1-60 | docs/DESIGN_SYSTEM_APP.md §14.94 */
 /** @verifies docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §9 | docs/FLIGHT.md §5 */
@@ -16,7 +17,7 @@
  */
 import { expect, type Locator, type Page } from '@playwright/test';
 import { confirmUnlock } from '../proof/confirmUnlock';
-import { BUILDINGS, GEAR, planetTechAvailability, SeededStream, TECH_NODES, term } from '@atg/shared';
+import { BUILDINGS, GEAR, PEOPLES, planetTechAvailability, SeededStream, TECH_NODES, term, type People } from '@atg/shared';
 import { mkdirSync } from 'node:fs';
 
 export const CAPTURES = new URL('../captures/', import.meta.url).pathname;
@@ -129,6 +130,18 @@ export function pickEmailByDna(
     }
   }
   throw new Error(`aucun e-mail candidat pour ${prefix}`);
+}
+
+/** First address whose starter pilot belongs to the wanted people. The draw is
+ * a pure function of the address (gen/spawn.ts), so no account is wasted.
+ * @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2 */
+export function pickEmailByPilot(prefix: string, people: People): string {
+  for (let i = 0; i < 800; i++) {
+    const email = `${prefix}-${i}@test.local`;
+    const draw = new SeededStream('atg-dev-universe-0001', `starter-pilot:${email}`);
+    if (PEOPLES[draw.weighted([0.6, 0.3, 0.1])] === people) return email;
+  }
+  throw new Error(`no ${people} pilot for ${prefix}`);
 }
 
 /**

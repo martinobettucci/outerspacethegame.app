@@ -1,4 +1,4 @@
-/** @spec docs/BACKLOG.md#O2-43 | docs/GAME_BOOK.md §14 | docs/FLIGHT.md §14 | docs/DESIGN_SYSTEM.md §§6.16/9 | docs/DESIGN_SYSTEM_APP.md §14.101 | docs/MANUAL_PLAN.md §10.84 */
+/** @spec docs/BACKLOG.md#O2-43 | docs/GAME_BOOK.md §14 | docs/FLIGHT.md §14 | docs/DESIGN_SYSTEM.md §§6.16/9 | docs/DESIGN_SYSTEM_APP.md §14.101, §14.106 | docs/MANUAL_PLAN.md §10.84, §10.90 | docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2, §8.8 */
 /** @spec docs/BACKLOG.md#O1-64 | docs/FLIGHT.md §8/9/21 | docs/DESIGN_SYSTEM_APP.md §14.96 | docs/DAT.md §14.80 | docs/MANUAL_PLAN.md §10.78 */
 /** @spec docs/BACKLOG.md#O1-56 | docs/FLIGHT.md §27.1 | docs/GAME_BOOK.md §21 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/MANUAL_PLAN.md §10.49 */
 /** @spec docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 26 | docs/FLIGHT.md §8/20 | docs/MANUAL_PLAN.md §5 */
@@ -41,7 +41,7 @@ import { courseDeparture, currentCourse, gradeList } from './courseTurn';
 import { CourseHazards, flownLeg, plottedLeg } from './CourseHazards';
 import { OrbitCompany } from './OrbitCompany';
 import type { JunkFieldView } from '../api';
-import { useEffect, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ArrowLeft, ArrowRight, Fuel, Lock, Users, X } from 'lucide-react';
 import {
@@ -57,6 +57,7 @@ import {
   type InstalledUpgrades,
   SURVIVAL_ALARM_FRACTION,
   fleeAlarmFraction,
+  survivalDrainMult,
   UNIVERSE_SIZE_PC,
 } from '@atg/shared';
 import {PortClearance} from './PortClearance'
@@ -71,6 +72,8 @@ import { PassageRisk, settlementReadout } from './SettlementPanel';
 import { routeValue } from '../i18n/issuedNames';
 import { roundTripFuelSvg } from './fuelIndicator';
 import { duty } from './CrewBoard';
+import { crewBlock, crewLines, supplyName, supplyNoun } from '../watch/crewReserves';
+import { assessSupplies, formatDays, formatMass } from '../watch/supplyScale';
 import { useDialogFocus } from './useDialogFocus';
 import { mayVisit } from './courseReach';
 import { TripSight } from './TripSight';
@@ -276,6 +279,11 @@ export function CourseReview({
   const wall = (duration * GAME_DAY_SECONDS * 1000) / (me?.timeScale ?? 1);
   const stores=pressure(ship)
   const low = leg.crewDays !== null && leg.crewDays <= duration;
+  const { outlook } = leg;
+  // A flight under way goes on without the Forged. Say what it will miss.
+  const falters = !low && outlook?.next?.kind === 'standby' && outlook.next.days <= duration;
+  const unfit = crewBlock(lang, ship, duty(ship));
+  const manifest = outlook ? assessSupplies(ship.survival, ship.crewPeople, survivalDrainMult(ship.accessories)).readings : [];
   const coupled = ship.transfer || ship.anchoredProbeId;
   const alarm = fleeAlarmFraction(ship.accessories, SURVIVAL_ALARM_FRACTION);
   const loading = !!port && reservoir === null && !unknown;
@@ -293,8 +301,8 @@ export function CourseReview({
             ? legends.blockedSovereign
             : loaded && body?.bodyType !== 'planet'
               ? legends.blockedSettlers
-              : leg.crewDays === 0
-                ? legends.blockedStores
+              : unfit
+                ? unfit
                 : duty(ship) > ship.crewCount
                   ? legends.blockedCrew
                   : coupled
@@ -387,24 +395,23 @@ export function CourseReview({
                 <dd data-low>−{routeValue(leg.slingWear, lang, 2)} {legends.hp}</dd>
               </>
             )}
-            {leg.crewDays !== null && (
+            {outlook && (
               <>
-                <dt>
-                  <Users size={15} /> {legends.crewEndurance}
-                </dt>
-                <dd data-low={low}>
-                  {routeValue(leg.crewDays, lang, 2)} {legends.dayShort} · {leg.crewRange == null ? null : routeValue(leg.crewRange, lang, 1)} pc
-                </dd>
-                <dt>{legends.foodWater}</dt>
-                <dd>
-                  {routeValue(ship.survival.food, lang, 2)} T · {routeValue(ship.survival.water, lang, 2)} T
-                </dd>
-                <dt>{legends.oxygen}</dt>
-                <dd>
-                  {ship.survival.oxygen == null
-                    ? legends.legacyManifest
-                    : routeValue(Number(ship.survival.oxygen.toPrecision(5)), lang) + ' T'}
-                </dd>
+                {leg.crewDays !== null && <>
+                  <dt>
+                    <Users size={15} /> {legends.crewEndurance}
+                  </dt>
+                  <dd data-low={low}>
+                    {routeValue(leg.crewDays, lang, 2)} {legends.dayShort} · {leg.crewRange == null ? null : routeValue(leg.crewRange, lang, 1)} pc
+                  </dd>
+                </>}
+                {manifest.map(({ key, grams, days: left }) => <Fragment key={key}>
+                  <dt>{supplyName(lang, key)}</dt>
+                  <dd data-low={grams === 0 || undefined} data-supply={key}>
+                    {grams === null ? legends.legacyManifest : formatMass(grams, lang)}
+                    {left === null ? '' : ' · ' + formatDays(left, lang)}
+                  </dd>
+                </Fragment>)}
                 {stores&&<><dt>{legends.normalRefill}</dt><dd>{routeValue(+stores.nominal.toFixed(2), lang)} {legends.dayShort}{stores.extra>.005?' · +'+(routeValue(+stores.extra.toFixed(2), lang))+` ${legends.dExtra}`:''}</dd></>}
                 <dt>{legends.emergencyReturn}</dt>
                 <dd>{ship.fleeArmed ? `${legends.armedAt} ` + Math.round(alarm * 100) + '%'+(stores?' · '+(routeValue(+stores.alarm.toFixed(2), lang))+' '+legends.dayShort:'') : legends.disarmed}</dd>
@@ -492,7 +499,7 @@ export function CourseReview({
                   {estimate.crewMargin != null && (
                     <p data-alert={estimate.crewMargin <= 0 || undefined}>
                       {legends.crewMargin} {estimate.crewMargin >= 0 ? '+' : ''}
-                      {routeValue(estimate.crewMargin, lang, 2)} {legends.dayShort} · {legends.reserveNames[leg.limiting]} {legends.limitsRange}
+                      {routeValue(estimate.crewMargin, lang, 2)} {legends.dayShort} · {leg.limiting && legends.firstShort + supplyNoun(lang, leg.limiting)}
                     </p>
                   )}
                 </div>
@@ -533,7 +540,13 @@ export function CourseReview({
         {ship.settlers > 0 && <PassageRisk count={ship.settlers} risk={ship.passengerRisk} />}
         {founders.length > 0 && <SupplyReview world={home?.name ?? null} stock={larder?.stock ?? null}
           unknown={!!larder && !larder.stock} expeditions={founders.length} />}
+        {outlook && crewLines(lang, outlook, ship.survival).map(({ tone, text }) => (
+          <p key={text} data-alert={tone !== 'plain' || undefined} className="course-loss">
+            {text}{tone === 'plain' && outlook.next ? ' · ' + formatDays(outlook.next.days, lang) : ''}
+          </p>
+        ))}
         {low && <p data-alert>{legends.provisionsDoNotCoverThe}</p>}
+        {falters && <p data-alert>{legends.forgedStopOnTheWay}</p>}
         {legId && !changedLeg && <p>{legends.turnFromCurrentPosition}</p>}
         {programmeRunning && <p className="course-fix">{legends.launchPausesProgramme}</p>}
         <p>{legends.interceptionPossibleEstimatesExcludePickups}</p>

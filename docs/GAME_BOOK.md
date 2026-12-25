@@ -140,7 +140,7 @@ produce.** Scarcity, logistics and diplomacy are the game.
   Full stop. Fuel is always accepted in payment (§13).
 - **Two depletion clocks per ship in transit:**
   - **Fuel runs out → stranded, still owned.** The owner can recover it.
-  - **Survival (water / food / oxygen) runs out → crew dead, ownership stripped
+  - **Survival (the food, water or oxygen of a living member) runs out → crew dead, ownership stripped
     ("no honor"). Anyone with the right equipment (e.g. a recycler) can claim
     it.** This is the salvage economy.
 - **Interception / piracy:** an attack-mode ship has an activity radius. A
@@ -189,7 +189,7 @@ Three material tiers:
   - **Fuel cells** — the **universal refined resource / "spice"** (à la Dune),
     made in a **refinery from crystals**, usable for anything, and the natural
     **reserve** of the no-currency economy (§13, §24).
-- Ships also burn **survival** stock (water / food / oxygen, §6).
+- Ships also burn **survival** stock (the reserves of the people aboard, §§6, 12).
 
 ---
 
@@ -421,9 +421,8 @@ The quantified rules are in DESIGN_GUIDE §3.2-v2.
 - **Characters can be human, robot, or humanoid alien**, and are **he / she /
   androgynous**. **Any people can hold any role — including governor.** No
   race gates any capability, rarity or politics.
-- **People decides supplies.** A person has the same needs aboard a ship as in
-  the population of a world: human rations, coolant and fuel cells for the
-  Forged, cultured food for the Vess (DESIGN_GUIDE §4.2).
+- **People decides supplies.** A person has the same needs aboard a ship as in the population of a world. Humans take food, water and oxygen. Forged take coolant water and fuel cells. Vess take cultured food, water and oxygen, or ordinary food with silicon in an emergency (DESIGN_GUIDE §4.2).
+- **A Forged never starves.** Without cells or coolant it goes on standby, gives no bonus and wakes when supplied. A ship cannot leave with too few active hands. A flight under way goes on.
 - **A character's role is flexible** — a **pilot** can serve either as **ship
   crew** or as a **governor**. (Roles determine which hosts an NPC can bind to.)
 - **Civil pilots** specifically:
@@ -434,7 +433,7 @@ The quantified rules are in DESIGN_GUIDE §3.2-v2.
 - **Binding is permanent and shares the host's fate — with TWO exceptions.**
   An NPC is installed on a ship, a vehicle or a planet, never on a building
   or a resource. If the ship is destroyed, the NPC dies with it. A ship
-  without fuel keeps its crew alive until its rations run out (§6).
+  without fuel keeps its crew alive until the rations of its living members run out (§6).
   **Warehouse (canon): while a vehicle is stored there, its crew may
   disembark and return to the player's hand. Founding: the ship that founds
   a colony is spent, and its crew steps off with the settlers** (FLIGHT §7).
@@ -911,7 +910,7 @@ Fuel-type travel effects: DESIGN_GUIDE §8.3.
   items/accessories (e.g. beam lasers) — a few at a time.
 - **Propulsion fuel** (fungible, **star-sourced**, cold / hot / gas): travel only
   (§22) — *distinct from fuel cells*.
-- Survival stock (water / food / oxygen, §6) draws from the above.
+- Survival stock (the reserves of the people aboard, §§6, 12) draws from the above.
 
 **Tier split:** *fungible-refined* (steel / water / food / medicine /
 fuel cells) vs *per-unit derived items* (rare crafted accessories). Recipes and

@@ -1,7 +1,7 @@
+/** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/DESIGN_SYSTEM_APP.md §14.106 | docs/MANUAL_PLAN.md §10.90 */
 /** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–8.1 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/DESIGN_SYSTEM.md §6–9 | docs/DESIGN_SYSTEM_APP.md §14.30/14.33 | docs/MANUAL_PLAN.md §10.11 */
 import type { ShipView } from '../api';
-import { totalFuelUnits } from '@atg/shared';
-import { pressure } from '../components/recovery';
+import { reserveFill, totalFuelUnits } from '@atg/shared';
 import type { GateCheck, GateMeasure } from './ConditionRack';
 import type { Language, WorldSnapshot } from './logbook';
 
@@ -34,17 +34,12 @@ export function measureCheck(
     return data ? counter(data.stock[c.resource]?.amount ?? 0, ' T', c.floor) : pending;
   }
   if (!('minimumPercent' in c)) return pending;
-  const stock = pressure(s);
   const fill =
     c.kind === 'fuel'
       ? totalFuelUnits(s.fuel) / s.tankU
       : c.kind === 'hull'
         ? s.hull.hp / s.hull.maxHp
-        : c.kind === 'oxygen'
-          ? stock?.air
-          : c.kind === 'water'
-            ? stock?.water
-            : stock?.food;
+        : reserveFill(s, c.kind);
   return fill == null || !Number.isFinite(fill)
     ? pending
     : counter(Math.max(0, Math.min(100, fill * 100)), '%', c.minimumPercent);

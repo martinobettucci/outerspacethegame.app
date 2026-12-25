@@ -1,4 +1,4 @@
-/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109, §14.106 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93, §10.90 | docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2, §8.8 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §12/§13 | docs/GAME_BOOK.md §6/22 | docs/DESIGN_GUIDE.md §3.5/8.8/10.4 | docs/DESIGN_SYSTEM_APP.md §14.13/14.28–14.29 | docs/MANUAL_PLAN.md §10.7 | docs/OVERHAUL.md §O6.16 */
 /** despatch.ts: split-phase gas-turbine larder rack. Stateless; `t` is in seconds. */
 import { drawnFigure, engravings } from '../i18n/engravings';
@@ -270,13 +270,24 @@ function turbine(ctx: Ctx, days: number, alarm: boolean, beat: Beat, lang: Langu
   text(ctx, duration(days, lang), 216, 56, 10, 'center', alarm ? amber(0.6 + 0.4 * beat.a) : green(0.95), 49);
 }
 
+/** One tube of the rack. `null` marks a reserve that was never recorded. */
+export interface Reserve {
+  readonly label: string;
+  readonly fill: number | null;
+}
+const RACK = 3;
+/** The rack holds three tubes. A larger crew shows the lowest three. */
+function rackOf(reserves: readonly Reserve[]): readonly Reserve[] {
+  if (reserves.length <= RACK) return reserves;
+  const low = [...reserves].sort((a, b) => (a.fill ?? Infinity) - (b.fill ?? Infinity)).slice(0, RACK);
+  return reserves.filter((reserve) => low.includes(reserve));
+}
+
 export function despatch(
   ctx: CanvasRenderingContext2D,
   w: number,
   h: number,
-  food: number,
-  water: number,
-  air: number | null,
+  reserves: readonly Reserve[],
   days: number,
   threshold: number,
   t: number,
@@ -288,10 +299,8 @@ export function despatch(
   const beat = beatAt(t, still),
     limit = clamp(threshold, 0, 1),
     left = clamp(days, 0, 1e5);
-  const f = clamp(food, 0, 10),
-    q = clamp(water, 0, 10);
-  const o = air === null ? null : clamp(air, 0, 10);
-  const alarm = left <= 0 || isLow(f, limit) || isLow(q, limit) || isLow(o, limit);
+  const tubes = rackOf(reserves).map(({ label, fill }) => ({ label, fill: fill === null ? null : clamp(fill, 0, 10) }));
+  const alarm = left <= 0 || tubes.some(({ fill }) => isLow(fill, limit));
   ctx.save();
   ctx.clearRect(0, 0, w, h);
   ctx.translate(Math.floor((w - W * s) / 2), Math.floor((h - H * s) / 2));
@@ -307,9 +316,11 @@ export function despatch(
   ctx.fillStyle = plate;
   ctx.fillRect(0, 0, W, H);
   for (const rx of [2, 248]) for (const ry of [2, 64]) disc(ctx, rx, ry, 1.1, '#8a6e36');
-  tank(ctx, 4, 0, engravings[lang].rations.food, f, limit, beat, lang);
-  tank(ctx, 65, 1, 'H2O', q, limit, beat, lang);
-  tank(ctx, 126, 2, 'O2', o, limit, beat, lang);
+  for (let i = 0; i < RACK; i++) {
+    const tube = tubes[i];
+    if (tube) tank(ctx, 4 + 61 * i, i, tube.label, tube.fill, limit, beat, lang);
+    else recess(ctx, 4 + 61 * i, 4, 58, 58);
+  }
   turbine(ctx, left, alarm, beat, lang);
   ctx.restore();
 }

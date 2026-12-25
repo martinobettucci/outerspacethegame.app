@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-38 | docs/DAT.md §14.90 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @verifies docs/BACKLOG.md#O1-49 | docs/DAT.md §14.65 */
 import type { GalaxyBody, Me, ShipView } from '../api';
@@ -14,8 +15,9 @@ export const hull = (changes: Partial<ShipView> = {}) =>
     installCompletesAt: null, itemCargo: [], vehicleContainers: 0, followShipId: null, crusader: null,
     junkCollector: false, claimRig: false, claimingTargetId: null, claimsAt: null, fuelOrder: ['cold', 'hot', 'gas'],
     fuel: { cold: 10, hot: 0, gas: 0 }, fuelType: 'cold', engineType: 'cold', transfer: null, anchoredProbeId: null,
-    fuelRatePerDay: 0, fuelAsOf: null, tankU: 100, survival: { food: 1, water: 1, oxygen: 1, ratePerDay: 0.1 },
-    crewCount: 5, fleeArmed: false, mission: null, ...changes,
+    fuelRatePerDay: 0, fuelAsOf: null, tankU: 100, crewCount: 5, crewPeople: { human: 5, forged: 0, vess: 0 },
+    survival: { food: 1, cultured: 0, water: 1, oxygen: 1, cells: 0, silicon: 0, standby: false, watch: { human: 5, forged: 0, vess: 0 } },
+    fleeArmed: false, mission: null, ...changes,
   }) as unknown as ShipView;
 
 export const sun = (changes: Partial<GalaxyBody> = {}) =>

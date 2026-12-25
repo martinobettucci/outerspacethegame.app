@@ -1,11 +1,11 @@
 /** @spec docs/BACKLOG.md#O2-43 | docs/FLIGHT.md §14 | docs/DAT.md §14.84 | docs/DESIGN_SYSTEM_APP.md §14.101 | docs/MANUAL_PLAN.md §10.84 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
+/** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/DESIGN_SYSTEM_APP.md §14.106 | docs/MANUAL_PLAN.md §10.90 */
 /** @spec docs/BACKLOG.md#O1-56 | docs/FLIGHT.md §27.1 | docs/GAME_BOOK.md §21 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/MANUAL_PLAN.md §10.49 */
 /** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/DESIGN_SYSTEM_APP.md §14.5/14.54 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-25 | docs/FLIGHT.md §20 | docs/DESIGN_SYSTEM_APP.md §14.54 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 const en = {
-  reserveNames: { food: 'food', water: 'water', oxygen: 'oxygen' },
   blockedCourseChanged: 'The course changed or ended. Cancel aiming and review the current flight.',
   blockedCarrier: 'Wait for the carrier to deliver its passengers before leaving.',
   blockedContact: 'Contact lost or moved. Adjust the course to select a new position.',
@@ -13,7 +13,6 @@ const en = {
   blockedOutside: 'Outside the navigable sector.',
   blockedSovereign: 'The Sovereign can visit only owned and allied worlds.',
   blockedSettlers: 'Settlers require a planetary destination.',
-  blockedStores: 'Replenish food, water and oxygen before independent flight.',
   blockedCrew: 'Fill the crew manifest before launch.',
   blockedLine: 'Disconnect the fuel line first.',
   blockedRefit: 'A refit is still in progress.',
@@ -42,8 +41,6 @@ const en = {
   gravityAssist: 'Gravity assist',
   hp: 'HP',
   crewEndurance: 'Crew endurance',
-  foodWater: 'Food · water',
-  oxygen: 'Oxygen',
   legacyManifest: 'Legacy manifest',
   normalRefill: 'Normal refill',
   dExtra: 'd extra',
@@ -73,10 +70,11 @@ const en = {
   arrivalAt: 'Arrival at',
   uLeftTheReturnEstimate: 'u left. The return estimate includes a second leg back to the departure point.',
   crewMargin: 'Crew margin ·',
-  limitsRange: 'limits range',
+  firstShort: 'first to run out: ',
   planToHover: '. Plan to hover.',
   berthedTitle: 'Berthed',
   escort: 'Escort',
+  forgedStopOnTheWay: 'The Forged will stop before arrival. The ship flies on, without the bonuses of these members.',
   provisionsDoNotCoverThe: 'Provisions do not cover the planned flight. Resupply before departure.',
   interceptionPossibleEstimatesExcludePickups:
     'Interception possible. Estimates exclude pickups, stasis and undiscovered fields.',
@@ -168,14 +166,10 @@ const en = {
   baseSpeed: 'Base speed',
   pcDayInline: 'pc/day',
   baseBurn: 'Base burn',
-  tFood: 'T food ·',
-  tWater: 'T water ·',
-  legacyAir: 'Legacy air',
   shipStores: (name: string) => 'Stores · ' + name,
 };
 
 const fr: typeof en = {
-  reserveNames: { food: 'nourriture', water: 'eau', oxygen: 'oxygène' },
   blockedCourseChanged: 'Le cap a changé ou le vol a pris fin. Annulez la visée et vérifiez le vol en cours.',
   blockedCarrier: 'Attendez que le porteur ait déposé ses passagers avant de partir.',
   blockedContact: 'Contact perdu ou déplacé. Modifiez la route pour choisir une nouvelle position.',
@@ -183,7 +177,6 @@ const fr: typeof en = {
   blockedOutside: 'Hors du secteur navigable.',
   blockedSovereign: 'Le Souverain ne peut visiter que ses mondes et ceux de ses alliés.',
   blockedSettlers: 'Les colons exigent une destination planétaire.',
-  blockedStores: 'Rechargez la nourriture, l’eau et l’oxygène avant un vol indépendant.',
   blockedCrew: 'Complétez l’équipage avant le lancement.',
   blockedLine: 'Débranchez d’abord la conduite de carburant.',
   blockedRefit: 'Un rééquipement est encore en cours.',
@@ -212,8 +205,6 @@ const fr: typeof en = {
   gravityAssist: 'Assistance gravitationnelle',
   hp: 'PV',
   crewEndurance: 'Autonomie de l’équipage',
-  foodWater: 'Nourriture · eau',
-  oxygen: 'Oxygène',
   legacyManifest: 'Ancien manifeste',
   normalRefill: 'Plein normal',
   dExtra: 'j de plus',
@@ -244,10 +235,11 @@ const fr: typeof en = {
   uLeftTheReturnEstimate:
     'u restantes. L’estimation de retour inclut une seconde étape vers le point de départ.',
   crewMargin: 'Marge de l’équipage ·',
-  limitsRange: 'limite la portée',
+  firstShort: 'première réserve épuisée\u00a0: ',
   planToHover: '. Prévoyez un vol stationnaire.',
   berthedTitle: 'À quai',
   escort: 'Escorte',
+  forgedStopOnTheWay: 'Les Forgés s’arrêteront avant l’arrivée. Le vaisseau continue, sans les bonus de ces membres.',
   provisionsDoNotCoverThe:
     'Les réserves ne couvrent pas le voyage. Ravitaillez le vaisseau avant son départ.',
   interceptionPossibleEstimatesExcludePickups:
@@ -341,9 +333,6 @@ const fr: typeof en = {
   baseSpeed: 'Vitesse de base',
   pcDayInline: 'pc/jour',
   baseBurn: 'Consommation de base',
-  tFood: 'T de nourriture ·',
-  tWater: 'T d’eau ·',
-  legacyAir: 'Ancienne réserve d’air',
   shipStores: (name: string) => 'Réserves · ' + name,
 };
 

@@ -321,25 +321,7 @@ Authoritative tables (details in `docs/DESIGN_GUIDE.md`):
    trade, AMM swap/route, manual accept) — only production halts at cap
    via the storage brake.
 
-15. **Survival clocks & derelicts:** crewed
-   hulls burn 0.01 T/day of food AND water per crew member [TUNE]
-   wherever the crew lives aboard — foreign/wild hover, idle, TRANSIT
-   (the flight death clock), stranded; exempt: docked/warehoused (the
-   host feeds), own-world hover WHEN SERVED (the planet stock
-   feeds the crew — food family + water consumed AFTER population
-   survival, all-or-nothing per family [TUNE-v1]; a dry world flips the
-   clock back onto ship stores at the next planet recompute, fuel
-   pattern), colonizing, derelict. `POST /ships/:id/provision` (owned
-   world; docked/hovering/stranded) refills food+water to hull capacity
-   (survivalCrewDays × 0.01 × crew) from the planet stock. Lazy stores (migration 014, fuel
-   pattern) rebase in piggyback of every drain rebase + transit
-   departure + crew changes; the clock only ARMS when stores exist
-   [TUNE-v1]. At 25% of hull capacity
-   (survivalCrewDays × 0.01 × crew) the default-armed auto-flee-home
-   policy (disarmable) routes the ship to the nearest OWNED world
-   within tank range. survival_out kills the crew (host-fate), strips
-   ownership (owner NULL) and leaves a DERELICT wreck — gone from the
-   owner's fleet, open to a salvage claim (point 20).
+15. **Survival clocks & derelicts:** crewed hulls draw what the people aboard need (§14.90) wherever the crew lives aboard: foreign or wild hover, idle, transit, stranded. Exempt: docked, warehoused, served by its own world or by a carrier, colonizing, derelict. `POST /ships/:id/provision` (owned world; docked, hovering or stranded) refills each reserve of the crew to the capacity of the hull. At 25% of that capacity the default-armed auto-flee policy (disarmable) routes the ship to the nearest OWNED world within tank range. survival_out kills the crew (host-fate), strips ownership (owner NULL) and leaves a DERELICT wreck, open to a salvage claim (point 20).
 16. **Vehicle warehouse:** per-size SEPARATE
    balances on each owned world — ground buffer 2 M + 2 S (never L)
    plus, per ACTIVE warehouse, 6 S / 4 M / 2 L × level multiplier
@@ -1956,3 +1938,30 @@ INSERT INTO ground_units(body_id,owner_id,unit_key,level,hp,status,powered)
 ```
 
 The order, the volleys and both screens are then played. The technical suite runs at a speed where a fight ends before it can be watched. `tests/battlefields.spec.ts` therefore adds battles to the real reply of `/api/combat`, in the `CombatBoard` contract, and keeps the real account, colony and star chart.
+
+## 14.90 — Supplies of each people
+
+`packages/shared/src/crewSupplies.ts` holds the table `PEOPLE_NEEDS`, the emergency diet `VESS_EMERGENCY` and pure functions without a clock. The server and the screens call the same ones.
+
+| Function | Answer |
+|---|---|
+| `crewNeeds(watch, days)` | tonnes of each reserve for these people |
+| `supplyRoom(watch, days)` | capacity, with room for the emergency diet of the Vess |
+| `crewOutlook(stores, watch)` | standby, emergency, present draw, first loss and its cause |
+| `storesAfter(stores, watch, days)` | the reserves later, whatever ran out in between |
+| `activeCrew(stores, watch)` | members able to work a departure |
+| `hostMenus`, `TABLE_ORDER` | what a host lays out, the Vess first |
+
+A reserve empties in phases. Within a phase the draw is constant, and each phase empties at least one reserve, so the calculation ends after seven steps at most. A late worker finds the same result as a punctual one.
+
+The world recompute and the ledger of a carrier serve one people of one ship entirely or not at all. The people who are not served go into `survival_watch` and draw on the reserves aboard. Boarding, leaving, docking and refilling first write the reserves of that moment, then the new watch.
+
+Events: `survival_low` is the alarm, `survival_out` the death of a living crew, `crew_watch` reads a ship again when the Forged stop or after migration 116. The alarm bears on the first loss, whether of the crew or of the Forged.
+
+`requireCrewForFlight` refuses a departure when a living member lacks a ration or when the active crew is below the minimum of the hull. A Forged on standby gives no bonus to combat, repair or a trip. A flight under way goes on.
+
+The first pilot is drawn before the reserves of the hauler are written, from the same random stream as before: no existing seed changes its pilot. `starterStores` packs 200 days.
+
+Cargo carried in the hold is separate. Cells bought in orbit stay there. They reach the reserve by the Provision order, by a transfer from hold to reserve, or by a paid delivery.
+
+Known limit: a Forged carried by a carrier without cells counts as awake in combat while it stays attached.

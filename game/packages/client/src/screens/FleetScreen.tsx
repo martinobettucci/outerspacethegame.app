@@ -1,4 +1,4 @@
-/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109, §14.49/14.106 | docs/DAT.md §14.93 | docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2, §8.8 | docs/MANUAL_PLAN.md §10.90 */
 /** @spec docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 26 | docs/FLIGHT.md §8/20 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-48 | docs/DAT.md §14.64 | docs/DESIGN_SYSTEM_APP.md §14.83 | docs/SCHEMA.md §097 | docs/MANUAL_PLAN.md §10.64 */
 /** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
@@ -32,8 +32,9 @@ import { callSigns } from '../components/callSigns';
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, Box, Fuel, Orbit, Users, Shield, Focus, RadioTower } from 'lucide-react';
 import { PortWatch } from '../components/PortWatch';
+import { readyCrew } from '../watch/crewReserves';
 import { CrewBoard, duty } from '../components/CrewBoard';
-import { containersUsedTotal, totalFuelUnits } from '@atg/shared';
+import { containersUsedTotal, survivalDrainMult, totalFuelUnits } from '@atg/shared';
 import { ExpeditionDesk } from '../watch/ExpeditionDesk';
 import { localFleet } from '../i18n/issuedNames';
 import { api, type ShipView } from '../api';
@@ -308,7 +309,7 @@ export function FleetScreen({ lang = 'en' }: { lang?: 'en' | 'fr' } = {}) {
                 </strong>
                 <Meter value={usage} limit={current.containers} />
               </div>
-              <div data-warning={crew > current.crewCount}>
+              <div data-warning={crew > readyCrew(current)}>
                 <span>
                   <Users /> {legends.crewTitle}
                 </span>
@@ -348,7 +349,8 @@ export function FleetScreen({ lang = 'en' }: { lang?: 'en' | 'fr' } = {}) {
                           ? 'Réserves au repos'
                           : legends.noOnboardDraw}
                     </span>
-                    <SupplyStrip lang={lang} stores={current.survival} crew={current.crewCount} />
+                    <SupplyStrip lang={lang} stores={current.survival} crew={current.crewPeople}
+                      saving={survivalDrainMult(current.accessories)} />
                   </div>
                 )
               )}

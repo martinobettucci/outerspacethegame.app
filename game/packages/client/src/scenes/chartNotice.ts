@@ -1,14 +1,18 @@
+/** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/DESIGN_SYSTEM_APP.md §14.106 | docs/MANUAL_PLAN.md §10.90 */
 /** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/MANUAL_PLAN.md §10.9 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §§14.51, 14.81, 14.85 | docs/DAT.md §14.65 | docs/MANUAL_PLAN.md §10.32 */
 import type { ShipView } from '../api';
+import { SUPPLY_KEYS, type Supplies, type SupplyKey } from '@atg/shared';
+import { supplyName, supplyNoun } from '../watch/crewReserves';
+import { massOf } from '../watch/supplyScale';
 import { gradeList } from '../components/courseTurn';
 import { cargoMass } from '../components/freight';
 import type { PortLine } from '../exchange/desk';
 import { exchangeText } from '../exchange/en';
 import { marketFr } from '../exchange/fr';
 import { localeFor, term } from '../i18n/catalogue';
-import { formatWatch, reserveLabel, tankLabel } from '../i18n/displayUnits';
+import { formatWatch, tankLabel } from '../i18n/displayUnits';
 import { fleetLabels } from '../i18n/fleetLabels';
 import { routeValue } from '../i18n/issuedNames';
 import { textFor } from '../i18n/language';
@@ -33,8 +37,11 @@ const compact = (lang: Language, value: number, digits: number) =>
   routeValue(Number(value.toFixed(digits)), lang);
 const volume = (lang: Language, units: number) =>
   units > 0 && units < 0.01 ? units.toPrecision(2).replace('.', lang === 'fr' ? ',' : '.') : routeValue(units, lang, 2);
-const reserve = (slot: string) =>
-  slot === 'food' || slot === 'water' || slot === 'oxygen' ? reserveLabel('fr', slot) : 'carburant';
+const reserve = (lang: Language, slot: string) =>
+  SUPPLY_KEYS.includes(slot as SupplyKey) ? supplyNoun(lang, slot as SupplyKey) : lang === 'fr' ? 'carburant' : slot;
+/** What came aboard, reserve by reserve. */
+const manifest = (lang: Language, loaded: Supplies) =>
+  SUPPLY_KEYS.filter((key) => loaded[key] > 0).map((key) => `${supplyName(lang, key)} ${massOf(loaded[key], lang)}`).join(' · ');
 
 /** The English chart keeps its lower-case cargo words. French uses the stock names. */
 const good = (lang: Language, resource: string) =>
@@ -97,10 +104,7 @@ const book = noticeBook(
     lost: 'Selected vessel lost.',
     claimWithdrawn: fleetLabels.en.claimCancelled,
     starfall: (names: string[]) => `Starfall · ${names.join(' / ')} · Loss recorded in Defense › Reports.`,
-    provisioned: (food: number, water: number, oxygen: number) => {
-      const amount = (n: number) => Number(n.toPrecision(4)) + ' T';
-      return `Loaded · Food ${amount(food)} · Water ${amount(water)} · Oxygen ${amount(oxygen)}`;
-    },
+    provisioned: (loaded: Supplies) => `Loaded · ${manifest('en', loaded)}`,
     routed: (r: Receipt & { midResource?: string | null; legs: number }) =>
       `${textFor('en').galaxy.routeDone} — ${goods('en', r, 2)} (${
         r.midResource ? `via ${term('en', r.midResource)}, fee charged ${r.legs} times` : 'direct'
@@ -129,7 +133,7 @@ const book = noticeBook(
     abandoned: 'Colony abandoned. Passengers aboard.',
     fuelOrder: 'Probe fuel order saved.',
     pumped: (ship: string, amount: number, slot: string) =>
-      `Transfer complete · ${ship} · ${compact('en', amount, 6)} ${slot === 'fuel' ? 'u' : 'T'} ${slot}`,
+      `Transfer complete · ${ship} · ${compact('en', amount, 6)} ${slot === 'fuel' ? 'u' : 'T'} ${reserve('en', slot)}`,
     served: (paidT: number, paid: string, boughtT: number, bought: string) =>
       `Hospitality honored · −${compact('en', paidT, 6)} T ${resourceName('en', paid)} · +${compact('en', boughtT, 6)} T ${resourceName('en', bought)}`,
     cargoMoved: (direction: 'load' | 'unload', tons: number, resource: string) =>
@@ -140,10 +144,7 @@ const book = noticeBook(
     lost: 'Vaisseau sélectionné perdu.',
     claimWithdrawn: fleetLabels.fr.claimCancelled,
     starfall: (names) => `Supernova · ${names.join(' / ')} · Perte inscrite dans Défense › Rapports.`,
-    provisioned: (food, water, oxygen) => {
-      const amount = (n: number) => routeValue(Number(n.toPrecision(4)), 'fr') + ' T';
-      return `Chargé · Nourriture ${amount(food)} · Eau ${amount(water)} · Oxygène ${amount(oxygen)}`;
-    },
+    provisioned: (loaded) => `Chargé · ${manifest('fr', loaded)}`,
     routed: (r) =>
       `${textFor('fr').galaxy.routeDone} — ${goods('fr', r, 2)} (${
         r.midResource ? `via ${good('fr', r.midResource)}, frais prélevés ${r.legs} fois` : 'direct'
@@ -172,7 +173,7 @@ const book = noticeBook(
     abandoned: 'Colonie abandonnée. Passagers à bord.',
     fuelOrder: 'Ordre des carburants de la sonde enregistré.',
     pumped: (ship, amount, slot) =>
-      `Transfert terminé · ${ship} · ${compact('fr', amount, 6)} ${slot === 'fuel' ? 'u' : 'T'} ${reserve(slot)}`,
+      `Transfert terminé · ${ship} · ${compact('fr', amount, 6)} ${slot === 'fuel' ? 'u' : 'T'} ${reserve('fr', slot)}`,
     served: (paidT, paid, boughtT, bought) =>
       `Échange d’hospitalité conclu · −${compact('fr', paidT, 6)} T ${resourceName('fr', paid)} · +${compact('fr', boughtT, 6)} T ${resourceName('fr', bought)}`,
     cargoMoved: (direction, tons, resource) =>

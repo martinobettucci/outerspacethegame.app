@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §6/§12 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
 /** @spec docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 26 | docs/FLIGHT.md §8/20 | docs/SCHEMA.md §095 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O4-18 | docs/COMBAT.md §§2/9 | docs/DESIGN_GUIDE.md §10.1 | docs/MANUAL_PLAN.md §6 */
 /** @spec docs/BACKLOG.md#O4-6 | docs/COMBAT.md §16 | docs/SCHEMA.md §093 | docs/DAT.md §14.39 | docs/DESIGN_SYSTEM_APP.md §14.63 | docs/MANUAL_PLAN.md §10.40 */
@@ -8,7 +9,7 @@ import {
   COMBAT, combatDistance, combatStats, legRate, MIN_CREW,
   type AtmosphericTarget, type BattleFit, type Combatant, type HullSize, type Vec2,
 } from '@atg/shared';
-import { cryoStasisActive, evalShipFuel, evalShipFuelTotal, evalShipHull, type ShipRow } from '../sim/shipDrain.js';
+import { cryoStasisActive, evalShipFuel, evalShipFuelTotal, evalShipHull, forgedAsleep, type ShipRow } from '../sim/shipDrain.js';
 import { gameDaysToRealMs } from '../sim/lazy.js';
 import { batchProcessRunning } from './conversions.js';
 import { type CombatReader, isSanctuary, shieldCovers, shieldsFor } from './combatRules.js';
@@ -30,7 +31,8 @@ export async function hullRows(
   const { rows } = await c.query(
     `SELECT s.*,p.display_name,
        (SELECT count(*)::int FROM npcs n WHERE n.bound_host_type='ship' AND n.bound_host_id=s.id) AS crew,
-       ARRAY(SELECT DISTINCT n.role FROM npcs n WHERE n.bound_host_type='ship' AND n.bound_host_id=s.id AND n.owner_id=s.owner_id ORDER BY n.role) AS posts,
+       ARRAY(SELECT json_build_object('people',n.people,'role',n.role,'own',n.owner_id=s.owner_id)
+         FROM npcs n WHERE n.bound_host_type='ship' AND n.bound_host_id=s.id ORDER BY n.role) AS members,
        (s.transfer_target_id IS NOT NULL OR EXISTS (SELECT 1 FROM ships a WHERE a.transfer_target_id=s.id)) AS anchored,
        o.id AS operation_id,o.kind AS operation_kind,
        part.engagement_id,part.automatic_order,part.side,part.focus_ship_id,part.retreat,part.joined_round,part.entry_cohort,
@@ -139,6 +141,11 @@ export async function fighters(c: CombatReader, rows: ShipRow[], nowMs: number) 
   const result = [];
   for (const ship of rows) {
     const position = hullPoint(ship, nowMs);
+    // A Forged on standby holds no post, fires no gun and repels no boarding.
+    const asleep = forgedAsleep(ship, nowMs);
+    const hands = ((ship.members ?? []) as { people: string; role: string; own: boolean }[])
+      .filter((n) => !(asleep && n.people === 'forged'));
+    ship.posts = [...new Set(hands.filter((n) => n.own).map((n) => n.role))];
     const { containers, used } = holdBalance(ship);
     const inTransit = (ship.leader?.status ?? ship.status) === 'transit';
     const fuel = ship.hull_category === 'probe'
@@ -146,7 +153,7 @@ export async function fighters(c: CombatReader, rows: ShipRow[], nowMs: number) 
     const occupied = !!ship.installing_item || !!ship.operation_id || !!batchProcessRunning(ship, nowMs)
       || cryoStasisActive(ship, nowMs);
     const fit: BattleFit = {
-      category: ship.hull_category, size: ship.hull_size, crew: Number(ship.crew), fuel,
+      category: ship.hull_category, size: ship.hull_size, crew: hands.length, fuel,
       upgrades: ship.upgrades ?? {}, anchored: !!ship.anchored, externalObs: support.has(ship.id),
       occupied: occupied || !['idle','hovering','transit'].includes(ship.status),
       cargoUsed: used, cargoCapacity: containers, accessories: ship.accessories ?? [],

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §6/§12 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
 /** @verifies This test file verifies: docs/MASTER_PLAN.md §W5; docs/BACKLOG.md §P3 “Hull wear & shields”; docs/GAME_BOOK.md §27; docs/DESIGN_GUIDE.md §8.7/§8.8. */
 /**
  * Intégration usure de coque & adaptations (GB §27 SETTLED, DG §8.8 ;
@@ -26,7 +27,7 @@ import {
 } from '../../src/services/ships.js';
 import { processDueEvents } from '../../src/sim/events.js';
 import { baseHandlers } from '../../src/sim/handlers.js';
-import { createTestPool } from './helpers.js';
+import { createTestPool, humanPilot } from './helpers.js';
 
 const FAST = { timeScale: 1_000_000 };
 
@@ -99,6 +100,7 @@ beforeAll(async () => {
   owner = a.playerId;
   ownerStarter = a.spawn.starterPlanetId;
   cargo = a.spawn.cargoShipId;
+  await humanPilot(pool, cargo);
   starId = a.spawn.starId;
   other = b.playerId;
   const { rows: st } = await pool.query(`SELECT * FROM bodies WHERE id = $1`, [

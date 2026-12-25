@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §6/§12 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
 /** @verifies docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 */
 /** @verifies docs/BACKLOG.md#O2-25 | docs/FLIGHT.md §8/20 | docs/SCHEMA.md §095 | docs/MANUAL_PLAN.md §5 */
 import { traverseStargate } from '../../src/services/stargates.js';
@@ -190,7 +191,7 @@ it('unmoors into the exact friendly orbit for a planetary shuttle without giving
     /orbit/,
   );
   await one("UPDATE ships SET survival='{}' WHERE id=$1", [guest]);
-  await expect(undockFromCrusader(pool, owner, guest, order)).rejects.toThrow(/Replenish/);
+  await expect(undockFromCrusader(pool, owner, guest, order)).rejects.toThrow(/no food aboard/);
   await one(`UPDATE ships SET survival='{"food":4,"water":4,"oxygen":0.24}' WHERE id=$1`, [guest]);
   expect(await info()).toEqual({ s: 1, m: 0, l: 0 });
   await expect(undockFromCrusader(pool, owner, guest, order)).resolves.toEqual({ status: 'hovering' });
@@ -243,7 +244,7 @@ it('keeps counting guests through a resident oxygen loss and starts the daily le
   const day = Math.ceil(86400000 / config.TIME_SCALE);
   await handler('crusader_daily', host, new Date(start + day));
   expect((await row(host)).crusader_pop.actives).toBe(0);
-  expect((await row(inside)).survival.food).toBeCloseTo(3.99, 6);
+  expect((await row(inside)).survival.food).toBeCloseTo(3.999, 6);
   expect((await row(inside)).survival.oxygen).toBeCloseTo(0.2394, 6);
   expect((await row(outside)).fuel.cold).toBeCloseTo(53.8, 6);
   await one(
@@ -255,10 +256,10 @@ it('keeps counting guests through a resident oxygen loss and starts the daily le
   expect(stock.oxygen).toBeCloseTo(12 - 2 * 0.0006, 8);
   expect(stock.food_3).toBeLessThan(8);
   expect(stock.fuel_cold).toBeCloseTo(3.8, 6);
-  expect((await row(inside)).survival.food).toBeCloseTo(3.99, 6);
+  expect((await row(inside)).survival.food).toBeCloseTo(3.999, 6);
   // Empty larder and an empty tank never buy endless travel.
   await one("UPDATE ships SET crusader_stock='{}' WHERE id=$1", [host]);
-  await one(`UPDATE ships SET survival='{"food":0.006,"water":0.05,"oxygen":0.8}' WHERE id=$1`, [inside]);
+  await one(`UPDATE ships SET survival='{"food":0.0006,"water":0.005,"oxygen":0.8}' WHERE id=$1`, [inside]);
   await one(`UPDATE ships SET fuel='{"cold":0.05}' WHERE id=$1`, [outside]);
   await handler('crusader_daily', host, new Date(start + 3 * day));
   expect(await row(inside)).toMatchObject({
@@ -282,7 +283,7 @@ it('keeps counting guests through a resident oxygen loss and starts the daily le
   const next = await lighter();
   await dockAtCrusader(pool, owner, next, host, { nowMs: start + 3 * day });
   await handler('crusader_daily', host, new Date(start + 4 * day));
-  expect((await row(next)).survival.food).toBeCloseTo(3.99, 6);
+  expect((await row(next)).survival.food).toBeCloseTo(3.999, 6);
 });
 
 it('declines a fourth container while a cargo net is coming off, including item cargo', async () => {

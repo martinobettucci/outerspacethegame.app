@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/DESIGN_SYSTEM_APP.md §14.106 */
 /** @verifies docs/BACKLOG.md#O1-53 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/MANUAL_PLAN.md §10.75 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–9 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @verifies docs/BACKLOG.md#O3 | docs/EXCHANGE.md §3 | docs/BACKLOG.md §P4 “Hover auto-trade”; docs/GAME_BOOK.md §7; docs/DESIGN_GUIDE.md §3.5. */
@@ -11,7 +12,7 @@
  * TOUT SEUL : provisions remontées, ore débité, trade journalisé.
  */
 import { expect, test } from '@playwright/test';
-import { E2E_PASSWORD, pickEmailByDna, registerSovereign, shot } from './lib.js';
+import { E2E_PASSWORD, pickEmailByDna, pickEmailByPilot, registerSovereign, shot } from './lib.js';
 import { openTab } from '../proof/shipTabs.js';
 
 const runId = Date.now().toString(36);
@@ -100,7 +101,7 @@ test('auto-trade : la coque se ravitaille toute seule chez l\'épicier', async (
   await expect(page.getByLabel('E-mail')).toBeVisible();
 
   // 2. Alice : pilote à bord, ore en soute, provisions basses, RÈGLE en UI.
-  const aliceEmail = pickEmailByDna(`e2e-ata-${runId}`, () => true, 0);
+  const aliceEmail = pickEmailByPilot(`e2e-ata-${runId}`, 'human');
   const alicePlanet = await registerSovereign(page, aliceEmail, 'Roamer');
   const g2 = await api.post('/api/test/grant', {
     data: { planetId: alicePlanet, resource: 'ore', tons: 50 },
@@ -138,18 +139,18 @@ test('auto-trade : la coque se ravitaille toute seule chez l\'épicier', async (
   const orders = page.getByRole('dialog');
   await orders.getByRole('button',{name:'Add order'}).click();
   await orders.getByRole('combobox',{name:'Resource'}).selectOption('food_1');
-  await orders.getByRole('spinbutton',{name:'When below (T)'}).fill('0.05');
-  await orders.getByRole('spinbutton',{name:'Buy up to (T)'}).fill('0.1');
+  await orders.getByRole('spinbutton',{name:'When below (T)'}).fill('0.005');
+  await orders.getByRole('spinbutton',{name:'Buy up to (T)'}).fill('0.01');
   await orders.getByRole('button',{name:'Review orders'}).click();
-  await expect(orders).toContainText('0.05 T')
-  await expect(orders).toContainText('0.1 T')
+  await expect(orders).toContainText('0.005 T')
+  await expect(orders).toContainText('0.01 T')
   await orders.getByRole('button',{name:'Save orders'}).click();
   await expect(page.locator('.galaxy-notice')).toContainText('Automatic orders saved.');
   await shot(page, 'at-01-rule-configured');
 
   // 3. Provisions basses (§15), plein réservoir, cap sur le monde de Bob.
   const sv = await api.post('/api/test/ship-survival', {
-    data: { shipId: haulerId, foodT: 0.02, waterT: 0.1 },
+    data: { shipId: haulerId, stores: { food: 0.002, water: 0.01 } },
   });
   expect(sv.ok()).toBe(true);
   const sf = await api.post('/api/test/ship-fuel', {
@@ -172,20 +173,20 @@ test('auto-trade : la coque se ravitaille toute seule chez l\'épicier', async (
       },
       { timeout: 30_000 },
     )
-    .toBeGreaterThan(0.1);
+    .toBeGreaterThan(0.01);
   const after = (await api.get('/api/fleet').then((r) => r.json())) as {
     ships: { id: string; cargo: Record<string, number> }[];
   };
   const h = after.ships.find((s) => s.id === haulerId)!;
-  expect(h.cargo.ore).toBeCloseTo(2.9, 2);
+  expect(h.cargo.ore).toBeCloseTo(2.99, 3);
   await expect(async () => {
     await page
       .getByLabel('Galaxy contact index')
       .selectOption(`ship:${haulerId}`);
     await openTab(haulerPanel, 'Flight', { timeout: 1_500 });
-    await expect(
-      haulerPanel.getByText(/0\.1[012] food \/ 0\.(10|09|08) water/),
-    ).toBeVisible({ timeout: 1_500 });
+    const reserves = haulerPanel.getByRole('region', { name: 'Crew survival' }).getByRole('listitem');
+    await expect(reserves.filter({ hasText: 'Food' })).toContainText(/1[01](\.\d+)?\s?kg/, { timeout: 1_500 });
+    await expect(reserves.filter({ hasText: 'Water' })).toContainText(/(10|[5-9](\.\d+)?)\s?kg/, { timeout: 1_500 });
   }).toPass({ timeout: 20_000 });
   await shot(page, 'at-02-auto-restocked');
 });

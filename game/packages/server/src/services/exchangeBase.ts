@@ -1,4 +1,4 @@
-/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DAT.md §14.93 */
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DAT.md §14.93, §14.90 | docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2, §8.8 | docs/GAME_BOOK.md §6, §12 | docs/SCHEMA.md §116 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
@@ -18,6 +18,7 @@ import {
   containersUsedTotal, exchangeDailyMultiplier, exchangeHouseFeeBp,
   governancePrivileges, isExchangeResource,
   type ExchangeHull, type ExchangeShip, type ResourceBundle, type ResourceId,
+  watchOf,
 } from '@atg/shared';
 import type pg from 'pg';
 import { config } from '../config.js';
@@ -155,7 +156,7 @@ export function shipView(ship: Row,nowMs=Date.now()): ExchangeShip {
     docked: ship.status === 'docked',
     autoTrade: ship.auto_trade ?? [],
     tankFuel: shipFuelState(ship).type,
-    reserves:projectReserves(ship,Number(ship.crew_count??0),nowMs),
+    reserves:projectReserves(ship,watchOf(ship.crew_people??[]),nowMs),
     cargo: ship.cargo ?? {},
     items: ship.item_cargo ?? [],
     capacity: holdCapacity(ship),

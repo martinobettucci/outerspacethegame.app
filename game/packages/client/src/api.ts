@@ -1,4 +1,4 @@
-/** @spec docs/BACKLOG.md#O2-43 | docs/FLIGHT.md §14 | docs/DAT.md §14.84 | docs/DESIGN_SYSTEM_APP.md §14.101 | docs/MANUAL_PLAN.md §10.84 */
+/** @spec docs/BACKLOG.md#O2-43 | docs/FLIGHT.md §14 | docs/DAT.md §14.84 | docs/DESIGN_SYSTEM_APP.md §14.101, §14.106 | docs/MANUAL_PLAN.md §10.84, §10.90 | docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2, §8.8 */
 /** @spec docs/BACKLOG.md#O2-37 | docs/BACKLOG.md#O3-5 | docs/DAT.md §14.88 */
 /** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @spec docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 25 | docs/MANUAL_PLAN.md §5 */
@@ -18,7 +18,7 @@
 /** @spec docs/BACKLOG.md#O2-20 | docs/FLIGHT.md §18 | docs/GAME_BOOK.md §21/§22 | docs/ANIMATION.md §5 | docs/DESIGN_SYSTEM_APP.md §14.35 | docs/DAT.md §14.17 | docs/MANUAL_PLAN.md §10.14 | docs/AUDIO_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–6 | docs/SCHEMA.md §078 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/DESIGN_SYSTEM_APP.md §14.30/14.33 | docs/MANUAL_PLAN.md §10.8/10.11 */
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §6 | docs/FLIGHT.md §8/§9 | docs/DAT.md §14.11 | docs/DESIGN_SYSTEM_APP.md §14.27 | docs/MANUAL_PLAN.md §10.5 */
-import type { FlightDestination, FlightPayment, FlightTurn, StorageReading } from '@atg/shared';
+import type { FlightDestination, FlightPayment, FlightTurn, StorageReading, Supplies, SupplyKey, Watch } from '@atg/shared';
 /** @spec docs/BACKLOG.md#O6-14 | docs/POP_V2_PLAN.md §BD.1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 k | docs/BALANCE_LOG.md Round 14 | docs/DESIGN_SYSTEM_APP.md §14.26 | docs/MANUAL_PLAN.md §10.4 */
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
@@ -449,7 +449,11 @@ export interface ShipView {
   fuelRatePerDay: number;
   fuelAsOf: string | null;
   tankU: number;
-  survival: { food: number; water: number; oxygen:number|null; ratePerDay: number };
+  /** Reserves aboard in tonnes, the people drawing on them (null while a host
+   * serves everyone), and whether the Forged have stopped. */
+  survival: Record<Exclude<SupplyKey, 'oxygen'>, number> & {
+    oxygen: number | null; watch: Watch | null; standby: boolean };
+  crewPeople: Watch;
   crewCount: number;
   fleeArmed: boolean;
   mission: {
@@ -962,14 +966,7 @@ export const api = {
   transferStores:(id:string,input:{shipId:string;resource:string;tons:number})=>
     call<{after:number;capacity:number;slot:string;remaining:number}>('POST','/ships/'+id+'/stores',input),
   provision: (shipId: string) =>
-    call<{
-      loadedOxygen:number;
-      oxygen:number|null;
-      loadedFood: number;
-      loadedWater: number;
-      food: number;
-      water: number;
-    }>('POST', `/ships/${shipId}/provision`),
+    call<{ loaded: Supplies }>('POST', `/ships/${shipId}/provision`),
   refuel: (shipId: string, units?: number) =>
     call<{ loaded: number; fuelType: string; units: number }>(
       'POST',

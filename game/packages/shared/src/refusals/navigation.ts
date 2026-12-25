@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2 | docs/GAME_BOOK.md §12 | docs/DAT.md §14.90 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
@@ -268,9 +269,30 @@ export const navigation = {
     'The probe has exhausted all reserves.',
     'La sonde a épuisé toutes ses réserves.',
   ),
-  replenishFoodWaterOxygenIndependent: pair(
-    'Replenish food, water and oxygen before independent flight.',
-    'Refaites les réserves de nourriture, d’eau et d’oxygène avant le vol autonome.',
+  /** First reserve that would already fail the crew. */
+  crewLacksFood: pair(
+    'The crew has no food aboard. Load provisions before departure.',
+    'L’équipage n’a rien à manger à bord. Embarquez des vivres avant le départ.',
+  ),
+  crewLacksCultured: pair(
+    'The Vess have no meals aboard. Load cultured meals, or ordinary food with silicon.',
+    'Les Vess n’ont rien à manger à bord. Embarquez des repas de culture, ou des vivres ordinaires avec du silicium.',
+  ),
+  crewLacksWater: pair(
+    'The crew has no water aboard. Load provisions before departure.',
+    'L’équipage n’a plus d’eau à bord. Embarquez des provisions avant le départ.',
+  ),
+  crewLacksOxygen: pair(
+    'The crew has no oxygen aboard. Load provisions before departure.',
+    'L’équipage n’a plus d’oxygène à bord. Embarquez des provisions avant le départ.',
+  ),
+  crewStandbyCells: pair(
+    'Without fuel cells the Forged aboard would go on standby. Fill their reserve before departure.',
+    'Sans piles, les Forgés à bord passeraient en veille. Remplissez leur réserve avant le départ.',
+  ),
+  crewStandbyWater: pair(
+    'Without coolant the Forged aboard would go on standby. Load water before departure.',
+    'Sans eau dans leur circuit, les Forgés à bord passeraient en veille. Embarquez de l’eau avant le départ.',
   ),
   stopShipReleaseLinesResupply: pair(
     'Stop the ship and release its lines before resupply.',

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2 | docs/BALANCE_LOG.md Round 35 | docs/MANUAL_PLAN.md §10.90 */
 /** @spec docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 26 | docs/FLIGHT.md §12 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 25 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §12 | docs/DESIGN_GUIDE.md §8.1–8.4 | docs/OVERHAUL.md §O6.5 | docs/DAT.md §14 */
@@ -9,12 +10,12 @@ import { loadFracPenalty, survivalDrainMult, travelBurnMult } from './passives.j
 import {
   engineTravel,
   HULLS,
+  MIN_CREW,
   PROBE,
-  limitingReserve,
-  type Stores,
-  survivalDrainTPerDay,
+  drawsStores,
   totalFuelUnits,
 } from './ships.js';
+import { activeCrew, commandDays, crewOutlook, crewSize, scaleWatch, type Stores, type Watch } from './crewSupplies.js';
 import { planTrip, tripReach, type TripPace } from './trip.js';
 import type { HullCategory, HullSize } from './types.js';
 
@@ -82,14 +83,16 @@ export function flightDrive(fit: FlightFit, atMs: number, inStarWindow: boolean,
 }
 
 /** Endurance in normal operation. No credit for possible pickups,
- * hostile customers, stasis or a repair stop at the far end. */
+ * hostile customers, stasis or a repair stop at the far end. The limit is the
+ * first loss that holds the ship: a living member without a ration, or the
+ * Forged stopping while the hull needs their hands. */
 export function fuelAndStores(
   fit: FlightFit,
   drive: NonNullable<ReturnType<typeof flightDrive>>,
   ship: {
     engineType: string | null;
     fuel: Record<string, number>;
-    crewCount: number;
+    crewPeople: Watch;
     survival: Stores;
   },
   stock = 0,
@@ -97,18 +100,24 @@ export function fuelAndStores(
   const tank = ship.engineType ? Math.max(0, ship.fuel[ship.engineType] ?? 0) : totalFuelUnits(ship.fuel);
   const topUp = Math.max(0, Math.min(stock, drive.tank - tank));
   const usable = tank + topUp;
-  const consumption =
-    survivalDrainTPerDay(fit.hullCategory, 'transit', ship.crewCount) * survivalDrainMult(fit.accessories);
-  const { amount: stores, resource: limiting } = limitingReserve(ship.survival);
-  const crewDays = consumption > 0 ? stores / consumption : null;
+  const watch = scaleWatch(ship.crewPeople, survivalDrainMult(fit.accessories));
+  const required = fit.hullSize ? MIN_CREW[fit.hullSize as HullSize] ?? 0 : 0;
+  const draws = drawsStores(fit.hullCategory, 'transit') && crewSize(watch) > 0;
+  const living = ship.crewPeople.human + ship.crewPeople.vess;
+  const limit = draws ? commandDays(ship.survival, watch, living < required) : null;
+  const outlook = draws ? crewOutlook(ship.survival, watch) : null;
+  const crewDays = limit?.days ?? null;
   return {
     tank,
     topUp,
     usable,
-    consumption,
     crewDays,
-    limiting,
+    limiting: limit?.key ?? null,
     crewRange: crewDays == null ? null : tripReach(drive.paces, crewDays),
+    /** The first function to be lost, even one the flight can do without. */
+    outlook,
+    active: activeCrew(ship.survival, ship.crewPeople),
+    required,
     fuelRange: drive.burnPerPc > 0 ? usable / drive.burnPerPc : null,
   };
 }

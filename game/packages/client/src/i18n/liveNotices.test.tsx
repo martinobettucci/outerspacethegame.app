@@ -1,4 +1,4 @@
-/** @verifies docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
+/** @verifies docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93, §14.90 | docs/BACKLOG.md#O2-38 */
 /** @verifies docs/BACKLOG.md#O1-60 | docs/DESIGN_SYSTEM_APP.md §14.94 */
 /** @verifies docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @verifies docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 | docs/MANUAL_PLAN.md §10.32 */
@@ -199,7 +199,8 @@ it('sign-in: repeats a refusal and keeps what was typed', async () => {
 describe('crew board', () => {
   const person = { id: 'abcdef-1', people: 'human', role: 'pilot', rarity: 'common', statRolls: {}, boundHostType: null,
     boundHostId: null, accountBoundUntil: null };
-  const ship = hull({ status: 'docked', dockedBodyId: 'home', crewCount: 0 });
+  const ship = hull({ status: 'docked', dockedBodyId: 'home', crewCount: 0,
+    crewPeople: { human: 0, forged: 0, vess: 0 } });
   const open = async (service: Service, changes = {}) => {
     screen = await mountScreen(
       <CrewBoard ship={{ ...ship, ...changes }} fleet={[]} refresh={() => {}} />,

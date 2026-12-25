@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §6/§12 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
 /** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.2–§O6.5 | docs/DAT.md §14 | docs/GAME_BOOK.md §15/§22 | docs/DESIGN_GUIDE.md §1/§3.2/§10.4 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
 import { randomUUID } from 'node:crypto';
@@ -166,7 +167,7 @@ it('does not let a late command or rescheduled planetary service erase an oxygen
     const t = due + delta;
     if (delta < 0) {
       const res = await provisionShip(pool, owner, id, { nowMs: t });
-      expect(res.loadedOxygen).toBeGreaterThan(0);
+      expect(res.loaded.oxygen).toBeGreaterThan(0);
     } else {
       await expect(provisionShip(pool, owner, id, { nowMs: t })).rejects.toThrow(/expired/);
       await expect(refuelShip(pool, owner, id, { nowMs: t })).rejects.toThrow(/expired/);
@@ -183,7 +184,7 @@ it('does not let a late command or rescheduled planetary service erase an oxygen
     } else {
       expect(hull.status).toBe('derelict');
       expect(hull.survival.oxygen).toBeCloseTo(0, 10);
-      expect(hull.survival.water).toBeCloseTo(1 - 0.01 / 20, 8);
+      expect(hull.survival.water).toBeCloseTo(1 - 0.001 / 20, 8);
     }
     now = due + 6;
   }
@@ -199,7 +200,7 @@ it('launches the armed return from the arrival point when the threshold passed i
   await pool.query(`UPDATE ships SET y=$2,survival=$3,flee_armed=true WHERE id=$1`, [
     id,
     y,
-    { water: 1, food: 0.0375, oxygen: 1 },
+    { water: 1, food: 0.00375, oxygen: 1 },
   ]);
   const flight = await moveShip(pool, owner, id, { x: x + 12, y }, { nowMs: now, timeScale: clock });
   const due = flight.arrivesAt.getTime();

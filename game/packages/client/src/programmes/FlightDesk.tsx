@@ -1,4 +1,4 @@
-/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109, §14.106 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93, §10.90 | docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2, §8.8 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.55, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
@@ -37,6 +37,7 @@ import {
   type ProgrammeChange,
 } from '@atg/shared';
 import { api, type ShipView, type GalaxyBody, type StargateView } from '../api';
+import { crewBlock, readyCrew } from '../watch/crewReserves';
 import { useDialogFocus } from '../components/useDialogFocus';
 import { Analog, Indicator } from '../components/Hardware';
 import { ShuttleEditor, type RouteOrder } from './ShuttleEditor';
@@ -266,6 +267,8 @@ export function FlightDesk({ ship, fleet, bodies, gates, book, viewer, close, re
           ? fr
             ? 'Complétez l’équipage.'
             : 'Complete the crew before signing.'
+        : crewBlock(lang, ship, required)
+          ? crewBlock(lang, ship, required)
           : !slotAvailable(mode, ship)
             ? fr
               ? 'Coque incompatible.'
@@ -685,7 +688,7 @@ export function FlightDesk({ ship, fleet, bodies, gates, book, viewer, close, re
                 <div>
                   {fr ? 'Équipage' : 'Crew'}
                   <b>
-                    {ship.crewCount} / {required}
+                    {readyCrew(ship)} / {required}
                   </b>
                 </div>
               </div>

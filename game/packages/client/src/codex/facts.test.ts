@@ -1,5 +1,6 @@
 /** @verifies docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §§5/6/10.89 */
 /** @verifies docs/BACKLOG.md#O1-67 | docs/GAME_BOOK.md §22 | docs/MANUAL_PLAN.md §§5, 10.82 */
+/** @verifies docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/DESIGN_SYSTEM_APP.md §14.106 | docs/MANUAL_PLAN.md §10.90 */
 /** @verifies docs/BACKLOG.md#O1-65 | docs/GAME_BOOK.md §4 | docs/MANUAL_PLAN.md §5/10.79 */
 /** @verifies docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 26 | docs/MANUAL_PLAN.md §5 */
 /** @verifies docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 25 | docs/MANUAL_PLAN.md §5 */
@@ -34,8 +35,9 @@ import {
   BUILDINGS,
   GEAR, HULLS, containerBonus, fittedContainers,
   SERVICE_DISTANCE_PC,
-  HOVER_SURVIVAL_T_PER_CREW_PER_DAY,
-  CREW_OXYGEN_PER_DAY,
+  PEOPLE_NEEDS,
+  VESS_EMERGENCY,
+  STARTER_ALLOWANCE_DAYS,
   MIN_FLIGHT_PC, PROBE_SCAN_PC, SHIP_SCAN_PC,
   GAME_DAY_SECONDS,
   HAZARD_RADIUS_PC, HULL_WEAR_FLOOR_HP, HULL_WEAR_FRACTION_PER_DAY,
@@ -118,8 +120,9 @@ describe('CODEX_FACTS binds live @atg/shared constants (anti-drift)', () => {
       grace: COLONY_GRACE_DAYS,
       rescue:{radius:CLAIM_RADIUS_PC,hours:CLAIM_HOURS,cell:JUNK_CELL_PC,tonnes:JUNK_SCOOP_T,cooldown:JUNK_SCOOP_COOLDOWN_HOURS,collectorLevel:ITEMS.junk_collector.producerMinLevel},
       lineDistance: SERVICE_DISTANCE_PC,
-      dailyRation: HOVER_SURVIVAL_T_PER_CREW_PER_DAY,
-      dailyAir: CREW_OXYGEN_PER_DAY,
+      needs: PEOPLE_NEEDS,
+      reliefDiet: VESS_EMERGENCY,
+      firstPilotDays: STARTER_ALLOWANCE_DAYS,
       prudentParty: minimumEmbarkation(),
     });
   });

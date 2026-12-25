@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §6/§12 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–7 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P3 “Survival clocks & derelicts”; docs/GAME_BOOK.md §6/§7; docs/DESIGN_GUIDE.md §3.5/§8.8. */
 /**
@@ -18,7 +19,7 @@ import {
 } from '../../src/services/ships.js';
 import { processDueEvents } from '../../src/sim/events.js';
 import { baseHandlers, survivalLow } from '../../src/sim/handlers.js';
-import { createTestPool } from './helpers.js';
+import { createTestPool, humanPilot } from './helpers.js';
 
 let pool: pg.Pool;
 const run = randomUUID().slice(0, 8);
@@ -63,6 +64,7 @@ beforeAll(async () => {
   owner = a.playerId;
   ownerStarter = a.spawn.starterPlanetId;
   cargo = a.spawn.cargoShipId;
+  await humanPilot(pool, cargo);
   other = b.playerId;
   const { rows: [pilot] } = await pool.query('SELECT bound_host_id FROM npcs WHERE id=$1', [a.spawn.pilotNpcId]);
   expect(pilot.bound_host_id).toBe(cargo);
@@ -75,7 +77,7 @@ afterAll(async () => {
 describe('drain selon statut et équipage', () => {
   it('à quai : aucun drain ; en survol de SON monde SERVI : exempt (chunk AE)', async () => {
     let s = await ship(cargo);
-    expect(Number(s.survival_rate_t_per_day)).toBe(0);
+    expect(s.survival_watch).toBeNull();
     // Le monde nourrit (chunk AE) : familles food+water en stock, puis
     // entrée en survol par l'instrumentation (recompute inclus, §15).
     for (const res of ['food_1', 'water']) {
@@ -87,13 +89,13 @@ describe('drain selon statut et équipage', () => {
         [ownerStarter, res],
       );
     }
-    await setShipSurvivalForTest(pool, owner, cargo, { foodT: 2, waterT: 2 });
+    await setShipSurvivalForTest(pool, owner, cargo, { food: 0.2, water: 0.2 });
     await relocateShipForTest(pool, owner, cargo, ownerStarter);
     s = await ship(cargo);
-    expect(Number(s.survival_rate_t_per_day)).toBe(0); // servi : exempt
+    expect(s.survival_watch).toBeNull(); // servi : exempt
   });
 
-  it('en survol ÉTRANGER : −0.01 T/j par membre, bords low + out planifiés', async () => {
+  it('en survol ÉTRANGER : une ration par membre, bords low + out planifiés', async () => {
     const { rows: foreign } = await pool.query(
       `SELECT id FROM bodies WHERE owner_id = $1 AND body_type = 'planet' LIMIT 1`,
       [other],
@@ -106,16 +108,16 @@ describe('drain selon statut et équipage', () => {
        WHERE id = $1`,
       [cargo, foreign[0].id],
     );
-    await setShipSurvivalForTest(pool, owner, cargo, { foodT: 0.1, waterT: 0.1 });
+    await setShipSurvivalForTest(pool, owner, cargo, { food: 0.01, water: 0.01 });
     const s = await ship(cargo);
-    expect(Number(s.survival_rate_t_per_day)).toBeCloseTo(-0.01, 9);
+    expect(s.survival_watch).toEqual({ human: 1, forged: 0, vess: 0 });
     const events = await pendingSurvivalEvents(cargo);
     expect(events.map((e) => e.kind)).toEqual(['survival_low', 'survival_out']);
   });
 
   it('§10 : l\'instrumentation et la politique ne touchent pas la coque d\'autrui', async () => {
     await expect(
-      setShipSurvivalForTest(pool, other, cargo, { foodT: 5, waterT: 5 }),
+      setShipSurvivalForTest(pool, other, cargo, { food: 0.5, water: 0.5 }),
     ).rejects.toMatchObject({ code: 'forbidden' });
     await expect(setFleePolicy(pool, other, cargo, false)).rejects.toMatchObject({
       code: 'not_found',
@@ -143,9 +145,9 @@ describe('alarme 25 % : auto-flee-home (anti-extorsion DG §3.5)', () => {
        WHERE id = $1`,
       [cargo, wild[0].id],
     );
-    // Provisions au-dessus du seuil (cap Cargo S = 14 j × 0.01 = 0.14 T ;
-    // seuil 25 % = 0.035 T) — l'alarme est planifiée, on la force à MAINTENANT.
-    await setShipSurvivalForTest(pool, owner, cargo, { foodT: 0.05, waterT: 0.05 });
+    // Provisions au-dessus du seuil (cap Cargo S = 14 j × 0.001 = 0.014 T ;
+    // seuil 25 % = 0.0035 T) — l'alarme est planifiée, on la force à MAINTENANT.
+    await setShipSurvivalForTest(pool, owner, cargo, { food: 0.005, water: 0.005 });
     // W2 : la coque ne vole que sur le carburant de SON moteur (figé au
     // build, ici l'étoile natale) — le plein de fuite suit le moteur.
     await pool.query(
@@ -165,7 +167,7 @@ describe('alarme 25 % : auto-flee-home (anti-extorsion DG §3.5)', () => {
     expect(s.status).toBe('transit');
     expect(s.dest_body_id).toBe(ownerStarter);
     // La survie court toujours en transit.
-    expect(Number(s.survival_rate_t_per_day)).toBeCloseTo(-0.01, 9);
+    expect(s.survival_watch).toEqual({ human: 1, forged: 0, vess: 0 });
   });
 
   it('désarmée : l\'alarme ne fait rien (le propriétaire assume)', async () => {
@@ -184,7 +186,7 @@ describe('alarme 25 % : auto-flee-home (anti-extorsion DG §3.5)', () => {
       [cargo, foreign[0].id],
     );
     await setFleePolicy(pool, owner, cargo, false);
-    await setShipSurvivalForTest(pool, owner, cargo, { foodT: 0.05, waterT: 0.05 });
+    await setShipSurvivalForTest(pool, owner, cargo, { food: 0.005, water: 0.005 });
     await pool.query(
       `UPDATE events SET due_at = now() - interval '1 second'
        WHERE processed_at IS NULL AND kind = 'survival_low'
@@ -199,8 +201,8 @@ describe('alarme 25 % : auto-flee-home (anti-extorsion DG §3.5)', () => {
 
 describe('survival_out : host-fate + derelict dépouillé', () => {
   it('équipage mort, owner NULL, disparue de la flotte, drains désarmés', async () => {
-    await setShipSurvivalForTest(pool, owner, cargo, { foodT: 1e-8, waterT: 1e-8 });
-    // L'échéance réelle est à ~86 ms (1e-8 T à 0.01 T/j) : on la laisse
+    await setShipSurvivalForTest(pool, owner, cargo, { food: 1e-09, water: 1e-09 });
+    // L'échéance réelle est à ~86 ms (1e-9 T à 0.001 T/j) : on la laisse
     // venir — la forcer AVANT as_of ferait remonter l'évaluation
     // au-dessus de la garde d'idempotence du handler.
     await new Promise((r) => setTimeout(r, 300));
@@ -208,7 +210,7 @@ describe('survival_out : host-fate + derelict dépouillé', () => {
     const s = await ship(cargo);
     expect(s.status).toBe('derelict');
     expect(s.owner_id).toBeNull();
-    expect(Number(s.survival_rate_t_per_day)).toBe(0);
+    expect(s.survival_watch).toBeNull();
     expect(Number(s.fuel_rate_u_per_day)).toBe(0);
     const { rows: crew } = await pool.query(
       `SELECT 1 FROM npcs WHERE bound_host_type = 'ship' AND bound_host_id = $1`,

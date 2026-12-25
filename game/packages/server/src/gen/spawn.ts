@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §6/§12 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
 /** @spec docs/BACKLOG.md#O6-44 | docs/BACKLOG.md#O6-43 | docs/DESIGN_GUIDE.md §2.2 | docs/GAME_BOOK.md §19 */
 /** @spec docs/BACKLOG.md#O6-43 | docs/DESIGN_GUIDE.md §2.2 | docs/GAME_BOOK.md §19 */
 /** @spec docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §2.2b/§8.3 | docs/SCHEMA.md §095 */
@@ -39,6 +40,8 @@
 import {
   GAME_DAY_SECONDS,
   PEOPLES,
+  starterStores,
+  watchOf,
   popCap,
   SeededStream,
   STABLE_PYRAMID,
@@ -587,6 +590,14 @@ export async function spawnStarterSystem(
      RETURNING id`,
     [opts.playerId, center.x, center.y, starterPlanetId, new Date(now)],
   );
+  // The first pilot is drawn before the hull is stocked: a Forged needs cells
+  // and coolant, a Vess cultured meals (DG §4.2).
+  const npcStream = new SeededStream(
+    opts.universeSeed,
+    `starter-pilot:${opts.playerKey}`,
+  );
+  const people: People = PEOPLES[npcStream.weighted([0.6, 0.3, 0.1])]!;
+  const statRoll = 0.04 * npcStream.uniform(0.5, 1.5); // baseline commun ×U(0.5,1.5)
   const { rows: csRows } = await client.query<{ id: string }>(
     `INSERT INTO ships (owner_id, hull_category, hull_size, name, issued_name, x, y,
         status, docked_body_id, docked_at, fuel, survival, engine_type,
@@ -600,7 +611,7 @@ export async function spawnStarterSystem(
       center.y,
       starterPlanetId,
       JSON.stringify({ [star.fuelType]: 0 }),
-      JSON.stringify({ water: 2, food: 2, oxygen: 2 }),
+      JSON.stringify(starterStores(watchOf([people]))),
       // W2 : moteur figé au build — le hauler de départ naît accordé à
       // son étoile natale.
       star.fuelType,
@@ -609,12 +620,6 @@ export async function spawnStarterSystem(
   );
 
   // 5. Le pilote commun (rolls individuels — canon GB §12) [TUNE §11.4].
-  const npcStream = new SeededStream(
-    opts.universeSeed,
-    `starter-pilot:${opts.playerKey}`,
-  );
-  const people: People = PEOPLES[npcStream.weighted([0.6, 0.3, 0.1])]!;
-  const statRoll = 0.04 * npcStream.uniform(0.5, 1.5); // baseline commun ×U(0.5,1.5)
   const { rows: npcRows } = await client.query<{ id: string }>(
     `INSERT INTO npcs (owner_id, people, role, rarity, stat_rolls,
         bound_host_type, bound_host_id, created_at)

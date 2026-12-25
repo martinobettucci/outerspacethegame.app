@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §6/§12 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
 /** @spec docs/BACKLOG.md#O6-27 | docs/BACKLOG.md §P2 “Fungible storage” and “Efficiency engine” | docs/DESIGN_GUIDE.md §3.3b/§3.4 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §5/§8/§14.3 | docs/MANUAL_PLAN.md §5/§6 */
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
 /** @spec docs/BACKLOG.md#O5-6e | docs/OPTIONAL_SERVICES.md §3/4/7.5 | docs/GAME_BOOK.md §7/10/16 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24 */
@@ -23,7 +24,8 @@ import {
   type Climate,
   efficiency,
   governanceMultiplier,
-  OXYGEN_RATION_RATIO,
+  crewNeeds,
+  emptyWatch,
   isAmmSlot,
   medicineWeightedHeads,
   type PlanetSize,
@@ -33,6 +35,7 @@ import {
   REPAIR_STEEL_T_PER_HP,
   repairHpPerDay,
   type ResourceId,
+  type Watch,
   weightedHeads,
 } from '@atg/shared';
 import type pg from 'pg';
@@ -46,7 +49,7 @@ import {
   type RatesResult,
 } from './production.js';
 import { settleDeathClocks } from './survival.js';
-import { evalShipHull, rebaseShipDrain, evalShipFuel, spentProbe, shipRation, hoverFuelDue, survivalOverdue } from './shipDrain.js';
+import { evalShipHull, rebaseShipDrain, evalShipFuel, spentProbe, readCrews, shipRation, hoverFuelDue, survivalOverdue } from './shipDrain.js';
 
 /** Coque du propriétaire en survol — candidate au drain planétaire (GB §7).
  * Ligne `ships` COMPLÈTE : le rebase en cascade touche aussi la SURVIE —
@@ -59,9 +62,8 @@ interface HoverShip extends Record<string, unknown> {
   /** fuel_<type> consommé par cette coque. */
   resource: ResourceId;
   needPerDay: number;
-  /** Équipage à bord (drain de survie 0.01 T/j/tête — DG §3.5). */
-  crew: number;
-  survivalNeedPerDay: number;
+  /** Qui se nourrit ici, économies de bord comprises (DG §4.2). */
+  watch: Watch;
 }
 
 export interface ProductionSnapshot {
@@ -201,7 +203,7 @@ export async function loadProductionSnapshot(
   // en survol paient leur propre réservoir (jamais le stock d'ici).
   const hoverShips: HoverShip[] = [];
   const hoverFuelNeeds: Partial<Record<ResourceId, number>> = {};
-  const hoverSurvivalNeeds = { food: 0, water: 0, oxygen:0 };
+  const hoverCrews: { watch: Watch; air: boolean }[] = [];
   if (body.owner_id) {
     const { rows: shipRows } = await client.query(
       `SELECT * FROM ships
@@ -209,31 +211,18 @@ export async function loadProductionSnapshot(
        ORDER BY id${lock}`,
       [bodyId, body.owner_id],
     );
-    const { rows: crewRows } = shipRows.length
-      ? await client.query(
-          `SELECT bound_host_id AS ship_id, count(*)::int AS crew FROM npcs
-           WHERE bound_host_type = 'ship' AND bound_host_id = ANY($1)
-           GROUP BY bound_host_id`,
-          [shipRows.map((s) => s.id)],
-        )
-      : { rows: [] };
-    const crewBy = new Map(crewRows.map((c) => [c.ship_id, Number(c.crew)]));
+    const crews = await readCrews(client, shipRows.map((s) => s.id));
     for (const s of shipRows) {
       if(survivalOverdue(s,nowMs)||spentProbe(s,nowMs))continue;
       const needPerDay=await hoverFuelDue(client,s);
-      const crew=crewBy.get(s.id)??0;
-      const survivalNeedPerDay=shipRation(s,crew,nowMs);
+      const watch=shipRation(s,crews.get(s.id)??emptyWatch(),nowMs)??emptyWatch();
       // Even if stasis reduces both bills to zero, clear any old charge.
       const resource = `fuel_${evalShipFuel(s,nowMs).type}` as ResourceId;
-      hoverShips.push({ ...s, resource, needPerDay, crew, survivalNeedPerDay });
+      hoverShips.push({ ...s, resource, needPerDay, watch });
       if (needPerDay > 0) {
         hoverFuelNeeds[resource] = (hoverFuelNeeds[resource] ?? 0) + needPerDay;
       }
-      hoverSurvivalNeeds.food += survivalNeedPerDay;
-      hoverSurvivalNeeds.water += survivalNeedPerDay;
-      if(s.survival?.oxygen!=null&&breathesFromStock(body.climate)){
-        hoverSurvivalNeeds.oxygen+=survivalNeedPerDay*OXYGEN_RATION_RATIO;
-      }
+      hoverCrews.push({ watch, air: s.survival?.oxygen!=null&&breathesFromStock(body.climate) });
     }
   }
 
@@ -365,7 +354,7 @@ export async function loadProductionSnapshot(
     // d'efficacité et qui contournerait donc un simple multiplicateur G=0.
     industries: body.owner_id ? industries : [],
     hoverFuelNeeds,
-    hoverSurvivalNeeds,
+    hoverCrews,
     repairSteelNeeds,
   });
 
@@ -374,14 +363,14 @@ export async function loadProductionSnapshot(
     popNeeds: { food:0, water:0, oxygen:0, medicine:0 },
     popConsumption: { food:0, water:0, oxygen:0, medicine:0 },
     hoverConsumption: {}, hoverSurvivalConsumption: { food:0, water:0, oxygen:0 },
-    repairSteelConsumption: 0,
+    hoverFed: [], repairSteelConsumption: 0,
   };
   return {
     ...(stopped ? {sealedMs:Number(stopped.sealed_ms)} : {}),
     bodyId,
     ownerId: body.owner_id,
     awaitingFounders:body.awaiting_founders,
-    hoverOxygenT:hoverSurvivalNeeds.oxygen,
+    hoverOxygenT:hoverCrews.reduce((t,c)=>t+(c.air?crewNeeds(c.watch).oxygen:0),0),
     artificial,
     size,
     quality,
@@ -467,26 +456,18 @@ export async function recomputePlanetRates(
   // ressource [TUNE-v1, JOURNAL] ; le bord de stock à 0 déclenchera la
   // bascule planète→réservoir au prochain recompute.
   const hoverNeedByRes: Partial<Record<ResourceId, number>> = {};
-  let survivalNeedTotal = 0;
   for (const s of snap.hoverShips) {
     hoverNeedByRes[s.resource] = (hoverNeedByRes[s.resource] ?? 0) + s.needPerDay;
-    survivalNeedTotal += s.survivalNeedPerDay;
   }
-  // Survie : tout-ou-rien par FAMILLE (les trois réserves sont solidaires)
-  // [TUNE-v1, JOURNAL chunk AE] — même granularité que le fuel par type.
-  const survivalServed =
-    survivalNeedTotal <= 1e-9 ||
-    ((snap.rates.hoverSurvivalConsumption?.food ?? 0) >=
-      survivalNeedTotal - 1e-9 &&
-      (snap.rates.hoverSurvivalConsumption?.water ?? 0) >=
-        survivalNeedTotal - 1e-9);
-  for (const s of snap.hoverShips) {
+  // Survie : le monde nourrit chaque peuple entièrement ou pas du tout. Les
+  // autres vivent sur la réserve de leur coque (DG §4.2, DAT §14.90).
+  for (const [i, s] of snap.hoverShips.entries()) {
     const served = snap.sealedMs == null && (
       s.needPerDay <= 1e-9 ||
       (snap.rates.hoverConsumption[s.resource] ?? 0) >=
         (hoverNeedByRes[s.resource] ?? 0) - 1e-9);
     await rebaseShipDrain(client, s, nowMs, served ? 'none' : 'tank', {
-      survivalServed: snap.sealedMs == null && survivalServed,
+      survivalServed: snap.sealedMs == null && (snap.rates.hoverFed[i] ?? []),
     });
   }
   // Réparation (DG §8.7) : tout-ou-rien sur la famille steel_l [TUNE-v1] —

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2 | docs/DAT.md §14.90 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
 import { notices } from '../messages/catalogue.js';
@@ -289,9 +290,9 @@ export async function gateOnClient(
   }
   await requirePortMovement(client, ship, nowMs);
   if (!ship.docked_body_id) await assertOffSiege(client, at);
-  await requireCrewForFlight(client, ship);
+  await requireCrewForFlight(client, ship, nowMs);
   await observe(client,'voyage',null,nowMs,{kind:'gate',from:at,to:destId,ship:ship.id,owner:playerId})
-  requireFlightStores(ship,nowMs);
+  await requireFlightStores(client,ship,nowMs);
   const guests=await prepareConvoy(client,ship,nowMs,true);
   // Capacité 1 vaisseau/tick/direction [TUNE].
   const lastCol = entering === 'a_to_b' ? 'last_a_to_b' : 'last_b_to_a';

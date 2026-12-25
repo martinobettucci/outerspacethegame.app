@@ -1,4 +1,4 @@
-/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109, §14.106 | docs/DAT.md §14.93 | docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2, §8.8 | docs/MANUAL_PLAN.md §10.90 */
 /** @spec docs/BACKLOG.md#O1-63 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/DESIGN_SYSTEM.md §7 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
@@ -7,7 +7,9 @@
 import { resourceName } from '../i18n/terms';
 import { tellChart, type ChartNotice } from '../scenes/chartNotice';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
-import {tankLabel,reserveLabel,formatMetric} from '../i18n/displayUnits'
+import { crewLines, supplyName } from '../watch/crewReserves';
+import { assessSupplies, formatDays, formatMass, massOf } from '../watch/supplyScale';
+import {tankLabel,formatMetric} from '../i18n/displayUnits'
 import { fleetLabels } from '../i18n/fleetLabels';
 import {pressure} from './recovery'
 import { lowGauge } from './shipLamps';
@@ -20,10 +22,14 @@ import { useState } from 'react';
 /** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §8.8/10.4 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/MANUAL_PLAN.md §5 */
 import { Fuel, Shield, Users } from 'lucide-react';
 import {
-  debrisLossDays,
-  limitingReserve,
-  survivalDrainTPerDay,
+  crewOutlook,
+  crewSize,
+  scaleWatch,
   survivalDrainMult,
+  debrisLossDays,
+  peopleNames,
+  PEOPLES,
+  SUPPLY_KEYS,
   totalFuelUnits,
   fleeAlarmFraction,
   SURVIVAL_ALARM_FRACTION,
@@ -126,18 +132,17 @@ export function LifeSupport({
   const lang=usePanelLanguage()
   const legends=fleetLabels[lang]
   const days=lang==='fr'?'j':'d'
-  const value=(n:number,d:number)=>formatMetric(lang,n,'',d)
   const ration=(n:number)=>Number(n.toFixed(2)).toLocaleString(lang,{maximumFractionDigits:2});
   const t = useText();
   const [busy, wait] = useState(false);
   if (!ship.crewCount) return null;
-  const { food, water, oxygen, ratePerDay } = ship.survival;
-  const { amount, resource:key } = limitingReserve(ship.survival);
-  const resource=reserveLabel(lang,key);
-  const rack=pressure(ship)
-  const perDay =
-    survivalDrainTPerDay(ship.hullCategory, 'transit', ship.crewCount) *
-    survivalDrainMult(ship.accessories);
+  const rack=pressure(ship);
+  const saving = survivalDrainMult(ship.accessories);
+  const { readings } = assessSupplies(ship.survival, ship.crewPeople, saving);
+  const lines = rack ? crewLines(lang, rack.outlook, ship.survival) : [];
+  const { watch } = ship.survival;
+  const drawn = watch ? crewOutlook(ship.survival, scaleWatch(watch, saving)).draw : null;
+  const daily = drawn ? SUPPLY_KEYS.reduce((sum, key) => sum + drawn[key], 0) : 0;
   const armed = ship.fleeArmed;
   const threshold = Math.round(100 * fleeAlarmFraction(ship.accessories, SURVIVAL_ALARM_FRACTION));
   const command = armed ? t.galaxy.fleeToggleDisarm : t.galaxy.fleeToggleArm;
@@ -163,20 +168,29 @@ export function LifeSupport({
       </strong>
       {rack&&<Scope rack={rack}/>}
       <p>
-        {ship.crewCount} {legends.crew} {value(food,2)} {legends.food} {value(water,2)} {legends.waterT}
+        {ship.crewCount} {ship.crewCount === 1 ? legends.crewOne : legends.crew}{' '}
+        {PEOPLES.filter((people) => ship.crewPeople[people] > 0)
+          .map((people) => `${peopleNames[lang][people]} × ${ship.crewPeople[people]}`).join(' · ')}
       </p>
-      <p className="helm-air" data-empty={amount <= 0}>
-        <span>{oxygen == null ? legends.legacyAir : 'O₂ ' + oxygen.toLocaleString(lang,{maximumSignificantDigits:4}) + ' T'}</span>
-        {perDay > 0 && (
-          <b title={`${legends.normalFlightLimitedBy} ` + resourceName(lang, resource)}>
-            {amount <= 0 ? `${legends.refill} ` + resourceName(lang, resource) : value(amount/perDay,1) + ' '+days+' · ' + resourceName(lang, resource)}
-          </b>
-        )}
-      </p>
+      <ul className="helm-stores" role="list">
+        {readings.map(({ key, grams, days: left }) => (
+          <li key={key} data-empty={grams === 0} data-supply={key}>
+            <span>{supplyName(lang, key)}</span>
+            <span>{grams === null ? legends.legacyAir : formatMass(grams, lang)}</span>
+            <b>{left === null ? '—' : formatDays(left, lang)}</b>
+          </li>
+        ))}
+      </ul>
+      {lines.map(({ tone, text }) => (
+        <p key={text} className="helm-loss" data-tone={tone}>
+          {text}{tone === 'plain' && rack?.outlook.next ? ' · ' + formatDays(rack.outlook.next.days, lang) : ''}
+        </p>
+      ))}
       {rack&&<p className="watch-reference">{legends.refillTarget} {ration(rack.nominal)} {days}{rack.extra>.005?' · +'+ration(rack.extra)+` ${legends.dInReserve}`:''}{armed?` ${legends.returnAt} `+ration(rack.alarm)+' '+days:''}</p>}
       <span>
-        {ratePerDay < 0
-          ? value(ratePerDay,2) + (lang==='fr'?' T/j · ':' T/d · ') + t.galaxy.survivalDraining
+        {watch && crewSize(watch) > 0
+          ? '−' + massOf(daily, lang) + '/' + days + ' · ' +
+            (crewSize(watch) < ship.crewCount ? legends.hostFeedsTheRest : t.galaxy.survivalDraining)
           : served
             ? t.galaxy.survivalIdle
             : legends.storesOnStandby}

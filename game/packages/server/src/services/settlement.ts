@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §6/§12 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
 /** @spec docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §19 | docs/DESIGN_GUIDE.md §3.2/4.2/12 | docs/FLIGHT.md §5 | docs/SCHEMA.md §108 | docs/DAT.md §14.88 */
 /** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
@@ -118,6 +119,9 @@ export async function convertExpedition(client:pg.PoolClient,body:Row,ship:Row,c
   add('food_1',supplies.food);
   add('water',supplies.water);
   add('oxygen',supplies.oxygen??0);
+  add('food_3',supplies.cultured);
+  add('fuel_cells',supplies.cells);
+  add('silicon',supplies.silicon);
   // Only what the settlers brought. Nothing is created on arrival.
   for(const [resource,tons] of Object.entries((ship.founding_supplies??{}) as Record<string,number>)) add(resource,tons);
   const tank=evalShipFuel(ship,nowMs);

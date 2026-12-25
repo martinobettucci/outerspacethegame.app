@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §6/§12 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
 /** @spec docs/BACKLOG.md#O6-27 | docs/BACKLOG.md §P2 “Fungible storage” and “Efficiency engine” | docs/DESIGN_GUIDE.md §3.3b/§3.4 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §5/§8/§14.3 | docs/MANUAL_PLAN.md §5/§6 */
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–4 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
@@ -22,6 +23,7 @@
 import {
   efficiency,
   FOOD_RESOURCES,
+  hostMenus,
   jobsOptimal,
   MEDICINE_RESOURCES,
   OXYGEN_PER_1000_PER_DAY,
@@ -31,10 +33,13 @@ import {
   REPAIR_STEEL_T_PER_HP,
   STORAGE_EDGE_FRACTIONS,
   storageBrake,
+  TABLE_ORDER,
   TRACE_MINING_T_PER_DAY,
+  type People,
   type RecipeId,
   type ResourceId,
   type StorageReading,
+  type Watch,
 } from '@atg/shared';
 import { crossingTime, whenReaches } from './lazy.js';
 
@@ -102,9 +107,9 @@ export interface RatesInput {
   hoverFuelNeeds?: Partial<Record<ResourceId, number>>;
   /**
    * Besoins de SURVIE des équipages du propriétaire en survol (GB §7,
-   * DG §3.5 — 0.01 T/j/tête sur les familles food et water).
+   * DG §4.2 — la table des besoins de chaque peuple), coque par coque.
    */
-  hoverSurvivalNeeds?: { food: number; water: number; oxygen?:number };
+  hoverCrews?: { watch: Watch; air: boolean }[];
   /** Acier de RÉPARATION des coques à quai (DG §8.7) — T/jour. */
   repairSteelNeeds?: number;
 }
@@ -123,6 +128,8 @@ export interface RatesResult {
   hoverConsumption: Partial<Record<ResourceId, number>>;
   /** Survie d'équipage en survol SERVIE par le stock (T/jour). */
   hoverSurvivalConsumption: { food: number; water: number; oxygen:number };
+  /** Peuples nourris par le monde, dans l'ordre de `hoverCrews`. */
+  hoverFed: People[][];
   /** Acier de réparation SERVI par le stock (T/jour). */
   repairSteelConsumption: number;
   /** Utilisation du stockage total au moment du calcul. */
@@ -366,20 +373,26 @@ export function computeRates(input: RatesInput): RatesResult {
   }
   // Survie des équipages en survol (GB §7) : APRÈS la population (priorité
   // canon), mêmes familles que la survie au sol.
-  const beforeRations={...stockRates};
-  const hoverSurvivalConsumption = {
-    food: consumeFamily(FOOD_RESOURCES, input.hoverSurvivalNeeds?.food ?? 0),
-    water: consumeFamily(['water'], input.hoverSurvivalNeeds?.water ?? 0),
-    oxygen: consumeFamily(['oxygen'],input.hoverSurvivalNeeds?.oxygen??0),
-  };
-  if((['food','water','oxygen'] as const).some(key=>
-    hoverSurvivalConsumption[key]+1e-9<(input.hoverSurvivalNeeds?.[key]??0))){
-    Object.assign(hoverSurvivalConsumption,{food:0,water:0,oxygen:0});
-    for(const key of [...FOOD_RESOURCES,'water','oxygen'] as const){
-      const prev=beforeRations[key];
-      if(prev===undefined)delete stockRates[key];
-      else stockRates[key]=prev;
-    }
+  // Tout ou rien par peuple et par coque : un monde sans piles nourrit quand
+  // même les vivants, et les Forged vivent sur leur propre réserve.
+  const hoverSurvivalConsumption = { food: 0, water: 0, oxygen: 0 };
+  const crews = input.hoverCrews ?? [];
+  const hoverFed: People[][] = crews.map(() => []);
+  for (const people of TABLE_ORDER) {
+    crews.forEach(({ watch, air }, i) => {
+      if (!(watch[people] > 0)) return;
+      for (const menu of hostMenus(people, watch[people], air)) {
+        const before = { ...stockRates };
+        if (menu.every((c) => consumeFamily(c.family, c.tonnes) >= c.tonnes - EMPTY)) {
+          for (const { kind, tonnes } of menu)
+            if (kind in hoverSurvivalConsumption) hoverSurvivalConsumption[kind as 'food'] += tonnes;
+          hoverFed[i]!.push(people);
+          return;
+        }
+        for (const key of Object.keys(stockRates) as ResourceId[]) delete stockRates[key];
+        Object.assign(stockRates, before);
+      }
+    });
   }
   // Acier de réparation des coques à quai (DG §8.7) — même règle.
   // W9g : payable en steel LÉGER OU LOURD (léger d'abord ; le lourd
@@ -407,6 +420,7 @@ export function computeRates(input: RatesInput): RatesResult {
     popNeeds,
     hoverConsumption,
     hoverSurvivalConsumption,
+    hoverFed,
     repairSteelConsumption,
     storageU,
   };

@@ -1,6 +1,7 @@
+/** @verifies docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2 */
 /** @verifies docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/MANUAL_PLAN.md §5 */
 import { describe, expect, it } from 'vitest';
-import { containersUsedTotal, survivalDrainTPerDay } from './ships.js';
+import { containersUsedTotal, drawsStores } from './ships.js';
 import { VEHICLE_CARGO_CONTAINERS } from './units.js';
 import { freightRefusal, type FreightCarrier, type FreightPort, type FreightVehicle } from './vehicleFreight.js';
 
@@ -48,6 +49,6 @@ describe('vehicle freight', () => {
       expect(freightRefusal(port, { ...carrier, blocked: 'busy' }, vehicle, direction)).toBe('busy');
       expect(freightRefusal(port, carrier, { ...vehicle, blocked: 'sealed' }, direction)).toBe('sealed');
     }
-    expect(survivalDrainTPerDay('civil', 'cargo', 2)).toBe(0);
+    expect(drawsStores('civil', 'cargo')).toBe(false);
   });
 });

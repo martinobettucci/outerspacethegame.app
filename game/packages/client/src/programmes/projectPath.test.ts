@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/DESIGN_SYSTEM_APP.md §14.106 | docs/MANUAL_PLAN.md §10.90 */
 /** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–8.1 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/DESIGN_SYSTEM.md §6–9 | docs/DESIGN_SYSTEM_APP.md §14.30/14.33 | docs/MANUAL_PLAN.md §10.11 */
 /** @verifies docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–8.1 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/DESIGN_SYSTEM.md §6–9 | docs/DESIGN_SYSTEM_APP.md §14.30/14.33 | docs/MANUAL_PLAN.md §10.11 */
 import { describe, expect, it } from 'vitest';
@@ -20,9 +21,10 @@ const ship = {
   accessories: [],
   upgrades: {},
   conversions: {},
-  survival: { food: 1, water: 1, oxygen: 1 },
+  survival: { food: 0.1, cultured: 0, water: 0.1, oxygen: 0.1, cells: 0, silicon: 0 },
   fleeArmed: true,
   crewCount: 1,
+  crewPeople: { human: 1, forged: 0, vess: 0 },
   tankU: 60,
   fuel: { gas: 25 },
   fuelType: 'gas',
@@ -76,7 +78,7 @@ describe('flight review', () => {
       ...ship,
       hullCategory: 'combat',
       containers: 0,
-      survival: { ...ship.survival, food: 0.02 },
+      survival: { ...ship.survival, food: 0.002 },
     } as ShipView;
     const r = projectPath(
       { ...base, kind: 'patrol', points: [away, home], engage: 'hold' },
@@ -96,6 +98,14 @@ describe('flight review', () => {
     const moving = { ...leader, status: 'transit', mission: { destX: 50, destY: 15 } } as ShipView;
     expect(projectPath(plan, ship, locations, [moving], 'fr')!.legs[0]!.pc).toBe(40);
     expect(projectPath(plan, ship, locations, [], 'en')).toBeNull();
+  });
+  it('reads the meals of any diet, and passes a reserve nobody aboard uses', () => {
+    const check = (minimumPercent: number) => ({ kind: 'food' as const, minimumPercent });
+    const vess = { ...ship, crewPeople: { human: 0, forged: 0, vess: 1 }, survival: { ...ship.survival, food: 0, cultured: 0.0056 } } as ShipView;
+    expect(measureCheck(check(50), vess, 'en').status).toBe('ok');
+    expect(measureCheck(check(51), vess, 'en').status).toBe('blocked');
+    const forged = { ...vess, crewPeople: { human: 0, forged: 1, vess: 0 } } as ShipView;
+    expect(measureCheck(check(100), forged, 'en').status).toBe('ok');
   });
   it('reports the current owned gauge and keeps remote conditions unknown', () => {
     expect(measureCheck({ kind: 'fuel', minimumPercent: 42 }, ship, 'en').status).toBe('blocked');

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §6/§12 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
@@ -10,14 +11,14 @@ import { worldMode } from '../custody/worldAccess.js'
 import {
   acceptsAutoTrade, HULLS, REPRICE_MIN_INTERVAL_MS, autoTradeDestination,
   containersUsedTotal, effectiveTankU, exchangeForOutput, isExchangeResource,
-  podPrices, survivalCapacityT,survivalCapacityMult,rationRatio, validateAutoTradeRules,
-  type AutoTradeRule, type ExchangePath, type HullCategory, type HullSize, type ResourceId,
+  podPrices, crewCapacity, daysUntil, validateAutoTradeRules,
+  type AutoTradeRule, type ExchangePath, type HullCategory, type HullSize, type ResourceId, type SupplyKey, type Watch,
 } from '@atg/shared';
 import type pg from 'pg';
 import { config } from '../config.js';
 import { enqueue } from '../sim/events.js';
-import { whenReaches } from '../sim/lazy.js';
-import { evalShipFuel, evalShipSurvival, survivalOverdue, setTankBalance,rebaseShipSurvival } from '../sim/shipDrain.js';
+import { gameDaysToRealMs, whenReaches } from '../sim/lazy.js';
+import { evalShipFuel, evalShipSurvival, readCrew, survivalOverdue, setTankBalance,rebaseShipSurvival } from '../sim/shipDrain.js';
 import { canUseTrade } from './diplomacyAccess.js';
 import {
   censusTotals, exchangeTransaction, forbidden, holdCapacity, missing, tryExchange, unavailable, type Row,
@@ -43,21 +44,22 @@ export function setAutoTrade(
   });
 }
 
-function destination(ship: Row, resource: ResourceId, nowMs: number, crew = 0) {
+const reserveOf = (target: string) => target.replace('survival_', '') as SupplyKey;
+
+function destination(ship: Row, resource: ResourceId, nowMs: number, crew: Watch) {
   const hull = HULLS[`${ship.hull_category}_${ship.hull_size}` as `${HullCategory}_${HullSize}`];
   const fuel = evalShipFuel(ship, nowMs);
-  const target = autoTradeDestination(resource, fuel.type);
+  const target = autoTradeDestination(resource, fuel.type, crew);
   if (target === 'tank') {
     return { target, amount: fuel.units, cap: effectiveTankU(hull?.tankU ?? 0, ship.upgrades),
       ratePerDay: Number(ship.fuel_rate_u_per_day ?? 0) };
   }
   if(target!=='cargo'){
     const sv=evalShipSurvival(ship,nowMs);
-    const key=target==='survival_food'?'food':target==='survival_water'?'water':'oxygen';
-    const ratio=rationRatio(key);
-    return {target,amount:sv[key]??0,
-      cap:survivalCapacityT(hull?.survivalCrewDays??0,crew)*survivalCapacityMult(ship.accessories??[])*ratio,
-      ratePerDay:sv.ratePerDay*ratio};
+    const key=reserveOf(target);
+    const room=crewCapacity({hullCategory:ship.hull_category,hullSize:ship.hull_size,
+      accessories:ship.accessories??[],crewPeople:crew});
+    return {target,amount:sv[key]??0,cap:room?.[key]??0,ratePerDay:0};
   }
   return { target, amount: Number(ship.cargo?.[resource] ?? 0), cap: Infinity, ratePerDay: 0 };
 }
@@ -85,13 +87,11 @@ export async function runAutoTrade(c: pg.PoolClient, ship: Row, nowMs: number): 
   const { rows: [world] } = await c.query('SELECT * FROM bodies WHERE id=$1 FOR UPDATE', [ship.hover_body_id]);
   if (!world?.owner_id || await worldMode(c,world.id)!=='active' || world.owner_id === ship.owner_id || survivalOverdue(ship,nowMs)|| !await canUseTrade(c, world.id, ship.owner_id)) return 0;
   const prices = podPrices(await censusTotals(c));
-  const { rows: [staff] } = await c.query(
-    "SELECT count(*)::int AS crew FROM npcs WHERE bound_host_type='ship' AND bound_host_id=$1", [ship.id],
-  );
+  const crew = await readCrew(c, ship.id);
   let purchases = 0;
   for (const rule of rules) {
     if (!isExchangeResource(rule.resource)) continue;
-    const { amount, cap, target } = destination(ship, rule.resource, nowMs, staff.crew);
+    const { amount, cap, target } = destination(ship, rule.resource, nowMs, crew);
     if (amount >= rule.belowT) continue;
     const buyT = Math.min(rule.buyT, cap - amount);
     if (!(buyT > 1e-9)) continue;
@@ -107,12 +107,7 @@ export async function runAutoTrade(c: pg.PoolClient, ship: Row, nowMs: number): 
         if (target === 'tank') {
           await setTankBalance(c,ship,nowMs,amount+leg.gotT);
         }else if(target!=='cargo'){
-          const sv = evalShipSurvival(ship, nowMs);
-          await rebaseShipSurvival(c, ship, nowMs, {
-            setOxygenT:target==='survival_oxygen'?(sv.oxygen??0)+leg.gotT:undefined,
-            setFoodT: target === 'survival_food' ? sv.food + leg.gotT : sv.food,
-            setWaterT: target === 'survival_water' ? sv.water + leg.gotT : sv.water,
-          });
+          await rebaseShipSurvival(c, ship, nowMs, { set: { [reserveOf(target)]: amount + leg.gotT } });
         }
       });
       if (!attempt.ok) continue;
@@ -138,9 +133,10 @@ export async function scheduleAutoTradeCheck(
   if (!rules.length || (await client.query('SELECT 1 FROM ship_programmes WHERE ship_id=$1',[ship.id])).rowCount) return;
   const { rows: [world] } = await client.query('SELECT owner_id FROM bodies WHERE id=$1', [ship.hover_body_id]);
   if (!world?.owner_id || world.owner_id === ship.owner_id) return;
+  const crew = await readCrew(client, ship.id);
   let earliest = Infinity;
   for (const rule of rules) {
-    const { amount, ratePerDay } = destination(ship, rule.resource, nowMs);
+    const { amount, ratePerDay, target } = destination(ship, rule.resource, nowMs, crew);
     if (amount < rule.belowT) {
       if (!afterAttempt) { earliest = nowMs; break; }
       const { rows: [census] } = await client.query(
@@ -148,6 +144,10 @@ export async function scheduleAutoTradeCheck(
       );
       const next = census?.due ? new Date(census.due).getTime() : nowMs;
       earliest = Math.min(earliest, Math.max(next, nowMs + REPRICE_MIN_INTERVAL_MS));
+    } else if (target.startsWith('survival_')) {
+      if (!ship.survival_watch || !(rule.belowT > 0)) continue;
+      const days = daysUntil(evalShipSurvival(ship, nowMs), ship.survival_watch, reserveOf(target), rule.belowT);
+      if (days !== null) earliest = Math.min(earliest, nowMs + gameDaysToRealMs(days, config.TIME_SCALE));
     } else if (ratePerDay < 0 && rule.belowT > 0) {
       const at = whenReaches({ amount, ratePerDay, asOfMs: nowMs }, rule.belowT, config.TIME_SCALE);
       if (at !== null) earliest = Math.min(earliest, at);
