@@ -15,12 +15,12 @@ session `d6a714f1`. Dossiers : `.tmp/claude/<mission>-u/`.
 
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
-| `wf_6045d0f6-ba5` | audit-gaps-p4-p7 | relectures `vaults-founding` (O2.37, O3.5), `codex-backfill` (O1.53), `trade-proofs` (O3.6) | repris 25/12 11:25, après l’arrêt de 11:13 |
-| `wf_80a44e2f-b4a` | owner-feedback-units | `unlock-look` (O1.60, O1.61), `french-names` (O1.52, O1.62), `refusals` (O1.51), `where-units` (O1.57) | arrêté 11:13, à reprendre après le renouvellement de la fenêtre Claude, à 13:30 |
-| `wf_15ffe2d5-c37` | ship-panel-sight-conquest | `ship-tabs` (O1.63), `trip-sight` (O1.64, O1.65), `conquest-proofs` (O4.20) | arrêté 11:13, à reprendre après le renouvellement de la fenêtre Claude, à 13:30 |
+| `wf_6045d0f6-ba5` | audit-gaps-p4-p7 | relectures `vaults-founding` (O2.37, O3.5), `codex-backfill` (O1.53), `trade-proofs` (O3.6) | relectures coupées 25/12 vers 12:20 par la limite de cinq heures, reprises 25/12 13:55 |
+| `wf_80a44e2f-b4a` | owner-feedback-units | `unlock-look` (O1.60, O1.61), `french-names` (O1.52, O1.62), `refusals` (O1.51), `where-units` (O1.57) | arrêté 11:13, repris 25/12 13:55, après les deux autres |
+| `wf_15ffe2d5-c37` | ship-panel-sight-conquest | `ship-tabs` (O1.63), `trip-sight` (O1.64, O1.65), `conquest-proofs` (O4.20) | arrêté 11:13, repris 25/12 13:55 |
 
 ## Preuves du coordinateur
 
 | Preuve | Pour | État |
 |---|---|---|
-| Jeu ouvert au téléphone sur le réseau local | O6.46 | ouvert, `phone.sh` |
+| Jeu ouvert au téléphone sur le réseau local | O6.46 | arrêté 25/12 13:51 par la durée maximale d’une tâche de fond ; à rouvrir par le responsable |

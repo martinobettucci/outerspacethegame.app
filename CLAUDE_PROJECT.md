@@ -78,6 +78,17 @@ S'applique à l'agent principal, que ce soit Claude Code ou Codex.
   `claude -p --model claude-opus-5-6 --effort high --permission-mode auto --settings '{"ultracode":true}' "<mission>" < /dev/null`.
   En session de fond, remplacer `-p` par `--bg` et ajouter
   `"worktree":{"bgIsolation":"none"}` aux réglages.
+- **Lancement d'OpenCode CLI** (exigence du responsable, 25 décembre 2026),
+  deux aides d'appoint :
+  - DeepSeek Flash v4.1, gratuit et limité : tâches de difficulté moyenne,
+    logique et corrections de défauts. Jamais de conception ni de 3D.
+    `opencode run -m opencode/deepseek-v4.1-flash-free "<mission>" < /dev/null`.
+  - Sonnet 5.6, effort `medium`, petit crédit mensuel payant : tâches simples,
+    relire, vérifier, lire un écran.
+    `opencode run -m anthropic/claude-sonnet-5-6#medium "<mission>" < /dev/null`.
+  - Leur livraison est relue comme toute autre. Elles suivent les mêmes règles
+    d'écriture, de registre et de secret. Ni les messages du responsable, ni
+    ses références privées, ni un fichier d'environnement ne leur sont envoyés.
 - **Gérer et surveiller.** L'agent principal suit chaque session qu'il lance
   jusqu'à son résultat, relance ou arrête celle qui bloque, relit la livraison
   et n'arrête que les sessions qu'il a lancées.
