@@ -9174,3 +9174,9 @@ Décision : la Bourse devient un poste de la passerelle, sous le Marché, avec l
 - Retenu. Le serveur distingue déjà ces états ; seule la présentation manque. Les trois unités se suivent, car la vue des quais sert de base aux intérieurs.
 - Points tranchés. Un repère compte sur chaque monde les vaisseaux qui ont quitté la carte, sinon la flotte devient introuvable d’un coup d’œil. Le panneau actuel d’un bâtiment reste ouvert à côté de l’intérieur, pour ne pas ralentir les gestes répétés. Le spatioport et l’entrepôt passent d’abord, puis tous les autres types.
 - Place dans la pile : après les livraisons déjà prêtes, avant la campagne complète, qui doit les couvrir.
+
+### 2026-12-25 · O1.60 · Confirmer le déblocage d’une technologie
+
+- Constat du responsable : on peut payer un déblocage sans comprendre qu’il donne seulement le droit de construire. La construction se paie ensuite et demande un emplacement.
+- Retenu : une seule fenêtre de confirmation, partout où l’on débloque. Elle sépare le prix payé maintenant, le prix de construction et l’emplacement.
+- Point tranché. Un manque de ressources ou de place avertit sans bloquer, car débloquer d’avance est un choix de jeu valable.
