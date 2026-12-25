@@ -347,7 +347,7 @@ and W/R rows remain the inventory for individual mechanics.
 - [x] O1.47 · Identify concurrent works on a dense colony, switch language without stale feedback. O1.40, DESIGN_SYSTEM_APP §§14.51, 14.81, DAT §14.61 and MANUAL_PLAN §10.62.
 
 <a id="O6-38"></a>
-- [~] O6.38 · Five return journeys from a fresh career. OVERHAUL §§O6.32 and O6.38, FIRST_HOUR §§1–2, FLIGHT §§1, 5, 8, 10, 12, 15, COMBAT §§1–7, BROADCAST §7 and BOURSE §§1, 9.
+- [x] O6.38 · Five return journeys from a fresh career. OVERHAUL §§O6.32 and O6.38, FIRST_HOUR §§1–2, FLIGHT §§1, 5, 8, 10, 12, 15, COMBAT §§1–7, BROADCAST §7 and BOURSE §§1, 9.
 
 <a id="O6-39"></a>
 - [~] O6.39 · Preserve proportional staffing in a shrinking colony and the ability to bring water back. O6.30, O6.32, DESIGN_GUIDE §3.2-v2 g/i/j, GAME_BOOK §10, DAT §14.62, SCHEMA §096, DESIGN_SYSTEM_APP §14.82 and MANUAL_PLAN §10.63.
