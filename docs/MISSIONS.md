@@ -20,7 +20,7 @@ session `d6a714f1`. Dossiers : `.tmp/claude/<mission>-u/`.
 | `claude -p`, Opus | `.tmp/claude/crew-peoples-u/MISSION.md` | `crew-peoples` (O2.38) | en cours, lancée 25/12 19:46, deux heures au plus |
 | `claude -p`, Opus | `.tmp/claude/battlefields-u/MISSION.md` | `battlefields` (O4.22) | en cours, lancée 25/12 19:46, deux heures au plus |
 | `claude -p`, Sonnet | `.tmp/claude/register-fixes-u/MISSION.md` | `register-fixes` (O1.73 et douze entrées du registre d’incohérences) | en cours, lancée 25/12 19:46, deux heures au plus |
-| `scripts/opencode-sandbox`, DeepSeek | `.tmp/claude/oc-peoples-map-u/MISSION.md` | `oc-peoples-map` (relevé pour O2.39, lecture seule) | arrêtée au départ, limite gratuite atteinte ; à relancer dix minutes plus tard, trente minutes au plus |
+| `scripts/opencode-sandbox`, DeepSeek | `.tmp/claude/oc-peoples-map-u/MISSION.md` | `oc-peoples-map` (relevé pour O2.39, lecture seule) | en cours, relancée 25/12 21:01 après une limite gratuite, trente minutes au plus |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
