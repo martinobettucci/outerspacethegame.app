@@ -1,9 +1,10 @@
-/** @spec docs/BACKLOG.md §P0.4 | docs/BACKLOG.md#O6-26 | docs/MVP.md §1 | docs/OVERHAUL.md §O6.1 | docs/GAME_BOOK.md §§3, 7, 19 | docs/DESIGN_GUIDE.md §§2.2, 8 */
+/** @spec docs/BACKLOG.md#O6-43 | docs/BACKLOG.md §P0.4 | docs/BACKLOG.md#O6-26 | docs/MVP.md §1 | docs/OVERHAUL.md §O6.1 | docs/GAME_BOOK.md §§3, 7, 19 | docs/DESIGN_GUIDE.md §§2.2, 8 */
 /**
- * A young universe with no room left for a second founding world.
+ * A young universe with a sky full of scouts.
  * One Sovereign holds one world and keeps five scouts on station around it.
- * A new pocket opens 150–240 pc from an owned world and 150 pc away from any
- * foreign craft, so five craft on that ring leave no centre to choose.
+ * A new pocket opens 150–240 pc from an owned world and keeps 150 pc from
+ * foreign craft while it can. Five craft on that ring leave no such centre,
+ * so the next founding world must open among them.
  * Every order goes through the game's own services and pays its price.
  */
 import type pg from 'pg';
@@ -19,7 +20,7 @@ const SATURATED_CAREER = {
   politics: 'diplomatic',
 } as const;
 const SCOUTS = 5;
-/** Any radius from 144 to 242 pc closes the whole ring with five craft. */
+/** Any radius from 144 to 242 pc crowds the whole ring with five craft. */
 const STATION_PC = 187;
 const DAYS = 10;
 

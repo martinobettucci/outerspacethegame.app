@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-43 | docs/DESIGN_GUIDE.md §2.2 | docs/GAME_BOOK.md §19 */
 /** @spec docs/BACKLOG.md#O1-48 | docs/DAT.md §14.64 | docs/DESIGN_SYSTEM_APP.md §14.83 | docs/SCHEMA.md §097 | docs/MANUAL_PLAN.md §10.64 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–5 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
@@ -10,7 +11,9 @@
  *    étoile ; ≥ 1 étoile ≤ 40 pc ; ≥ 2 planètes inhabitées ≤ 60 pc ;
  *    voisin actif à 150–240 pc quand l'univers en possède un (le TOUT
  *    PREMIER joueur d'un univers n'a pas de voisin possible — cas de
- *    bootstrap documenté au JOURNAL).
+ *    bootstrap documenté au JOURNAL). Les coques en vol comptent aussi,
+ *    sauf si elles ferment toutes les places : seuls les mondes comptent
+ *    alors (O6.43).
  * 2. starter tempéré, D–F, ≥ 10 tuiles, gisements garantis (rolls.ts).
  * 3. stock de départ ×U(1.0, 1.3) + 150 u de fuel du type de l'étoile,
  *    et savoir T0 pré-débloqué (telescope/probe_pad/depot/mine — GB §19
@@ -212,7 +215,8 @@ async function activeForeignAssets(
 }
 
 /** Crewed or robotic hulls away from their owner's worlds. They isolate a
- * pocket but never anchor one, since a ship is not a lasting neighbour. */
+ * pocket while another place is free, but never anchor one, since a ship is
+ * not a lasting neighbour. */
 async function foreignCraft(client: pg.PoolClient, playerId: string): Promise<ActiveAsset[]> {
   const { rows } = await client.query<ActiveAsset>(
     `SELECT CASE WHEN f.done IS NULL THEN s.x ELSE s.origin_x+(s.dest_x-s.origin_x)*f.done END AS x,
@@ -245,23 +249,30 @@ async function starsNear(
 const dist = (ax: number, ay: number, bx: number, by: number) =>
   Math.hypot(ax - bx, ay - by);
 
+/** @spec docs/BACKLOG.md#O6-43 | docs/BACKLOG.md#O6-26 | docs/DESIGN_GUIDE.md §2.2 | docs/GAME_BOOK.md §19 */
 /**
  * Choisit un centre de poche satisfaisant les contraintes d'isolement et,
  * si l'univers a déjà des actifs, la garantie de voisin 150–240 pc.
+ *
+ * Hulls push a pocket away but never refuse one. The first centre that only
+ * a hull crowds is remembered. If the draws end without a quieter one, it is
+ * used, which is the second search of DG §2.2 without drawing again: worlds,
+ * stars and the neighbour ring have already been checked for it.
+ * The star check is injected, so the rule can be tested without a database.
  */
-async function findPocketCenter(
-  client: pg.PoolClient,
+export async function choosePocketCenter(
   stream: SeededStream,
-  playerId: string,
+  worlds: readonly ActiveAsset[],
+  hulls: readonly ActiveAsset[],
+  insideStar: VisibilityProbe,
 ): Promise<{ x: number; y: number }> {
-  const foreign = await activeForeignAssets(client, playerId);
-  const craft = await foreignCraft(client, playerId);
+  let amongHulls: { x: number; y: number } | null = null;
   for (let attempt = 0; attempt < 512; attempt++) {
     let x: number;
     let y: number;
-    if (foreign.length > 0) {
+    if (worlds.length > 0) {
       // Anneau 150–240 pc autour d'un actif existant (voisin garanti).
-      const anchor = foreign[stream.int(0, foreign.length - 1)]!;
+      const anchor = worlds[stream.int(0, worlds.length - 1)]!;
       const r = stream.uniform(POCKET_MIN_ISOLATION_PC, POCKET_NEIGHBOR_MAX_PC);
       const theta = stream.uniform(0, 2 * Math.PI);
       x = anchor.x + r * Math.cos(theta);
@@ -270,19 +281,32 @@ async function findPocketCenter(
       x = stream.uniform(BELT_MIN, BELT_MAX);
       y = stream.uniform(BELT_MIN, BELT_MAX);
     }
-    // ≥ 150 pc de TOUT actif étranger, monde ou coque en service.
+    // ≥ 150 pc de TOUT monde étranger, et de toute coque si possible.
     const crowds = (a: ActiveAsset) => dist(a.x, a.y, x, y) < POCKET_MIN_ISOLATION_PC;
-    if (foreign.some(crowds) || craft.some(crowds)) {
-      continue;
-    }
-    // Hors R_nova de toute étoile existante (les nôtres arrivent après,
-    // placées à distance sûre par construction).
-    const stars = await starsNear(client, x, y, 200);
-    if (stars.some((s) => dist(s.x, s.y, x, y) < s.r_nova)) continue;
-    return { x, y };
+    if (worlds.some(crowds)) continue;
+    const crowded = hulls.some(crowds);
+    if (crowded && amongHulls) continue;
+    if (await insideStar(x, y)) continue;
+    if (!crowded) return { x, y };
+    amongHulls = { x, y };
   }
+  if (amongHulls) return amongHulls;
   throw new SpawnSaturationError(
     'Spawn : impossible de trouver une poche de Fermi satisfaisant les contraintes (univers saturé)',
+  );
+}
+
+async function findPocketCenter(
+  client: pg.PoolClient,
+  stream: SeededStream,
+  playerId: string,
+): Promise<{ x: number; y: number }> {
+  const worlds = await activeForeignAssets(client, playerId);
+  const hulls = await foreignCraft(client, playerId);
+  // Hors R_nova de toute étoile existante (les nôtres arrivent après,
+  // placées à distance sûre par construction).
+  return choosePocketCenter(stream, worlds, hulls, async (x, y) =>
+    (await starsNear(client, x, y, 200)).some((s) => dist(s.x, s.y, x, y) < s.r_nova),
   );
 }
 

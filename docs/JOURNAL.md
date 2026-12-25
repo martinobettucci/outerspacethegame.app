@@ -9087,3 +9087,11 @@ L’existant tranche simultanément chaque minute de jeu, y compris hors connexi
 - Le registre et la garde ne relisent plus le service quand la langue change.
 - La relecture a trouvé 31 questions de la diplomatie en anglais seulement et une perte de liaison annoncée comme un refus. Corrigé.
 - Limite : le détail chiffré d’un refus du serveur n’existe que dans la langue de la requête. O1.51 le reprend.
+
+### 2026-12-25 · O6.43 · Un ciel de sondes ne refuse plus personne
+
+- La recherche garde la première place que seules des coques encombrent. Elle ne sert que si aucune place à 150 pc des coques n’est trouvée. Le résultat est celui d’une seconde recherche, sans nouveau tirage.
+- Des mondes seuls ne peuvent pas remplir l’univers : il reste toujours une place au-delà du monde le plus éloigné. Seules des étoiles ferment vraiment la couronne. Le refus réel est donc prouvé en base avec huit grandes étoiles, et le parcours joué montre une inscription réussie malgré cinq sondes.
+- Le message de refus du formulaire n’a plus de preuve jouée, faute d’ordre ordinaire qui le provoque.
+- Deux inscriptions simultanées devant une seule place obtiennent deux poches distantes d’au moins 150 pc. Sans le verrou, le même test les place entre 30 et 69 pc (trois essais). L’ouverture laissée entre les étoiles mesure 119 pc, trop étroite pour deux poches.
+- Mesure annexe : 512 tirages ne trouvent pas toujours la place qui reste. Simulation avec des mondes seuls, environ 0,4 % de refus à 40 000 mondes. Unité O6.44.

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O6-43 | docs/DESIGN_GUIDE.md §2.2 */
 /** @verifies This test file verifies: docs/MASTER_PLAN.md §R4 (cas « univers saturé »); docs/DESIGN_GUIDE.md §2.2b; JOURNAL 2026-07-22. */
 /**
  * Intégration R4 — le cas « UNIVERS SATURÉ » : quand le placement de
@@ -5,9 +6,10 @@
  * erreur TYPÉE `universe_saturated` (RegistrationError) et AUCUN
  * joueur fantôme (la transaction est annulée).
  *
- * MOCK DOCUMENTÉ (CLAUDE.md §15) : une vraie saturation exigerait de
- * remplir des centaines de milliers de pc² d'actifs — inexécutable
- * localement. Le contrat simulé est EXACT : `spawnStarterSystem` lève
+ * MOCK DOCUMENTÉ (CLAUDE.md §15) : l'échec est simulé pour isoler la
+ * réponse du service et de l'API. Une saturation réelle, places fermées
+ * par des étoiles, est couverte par `spawn-full-sky.test.ts`. Le contrat
+ * simulé est EXACT : `spawnStarterSystem` lève
  * `SpawnSaturationError` (la vraie classe, réexportée du vrai module),
  * comme le font les trois branches d'épuisement réelles de
  * `gen/spawn.ts`. Tout le reste (BEGIN/INSERT joueur/ROLLBACK, vraie

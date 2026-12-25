@@ -73,13 +73,19 @@ Check the output, the lesson record and the food balance separately.
   compares opening bills with starter stores. The played
   [firstwatch.play.ts](../game/packages/e2e/proof/firstwatch.play.ts) returns
   to a previous account. [spawn-saturation.test.ts](../game/packages/server/test/integration/spawn-saturation.test.ts)
-  forces saturation and checks the refusal and rollback. The played
+  forces saturation and checks the refusal and rollback.
+  [spawn-full-sky.test.ts](../game/packages/server/test/integration/spawn-full-sky.test.ts)
+  closes every place with stars, compares the tables around the real refusal,
+  then opens a founding world where only hulls stand in the way.
+  [spawn-pocket.test.ts](../game/packages/server/test/unit/spawn-pocket.test.ts)
+  checks the choice of a place without a database. The played
   [soloWorld.play.ts](../game/packages/e2e/proof/soloWorld.play.ts)
   registers from `/` and returns to the same holding. The played
-  [fullSky.play.ts](../game/packages/e2e/proof/fullSky.play.ts) reads the
+  [fullSky.play.ts](../game/packages/e2e/proof/fullSky.play.ts) registers
+  a second Sovereign while five probes crowd every place around the first.
+  For the refusal's
   [form message](../game/packages/client/src/screens/LoginScreen.tsx)
-  in a universe that ordinary probe orders have filled, and finds no
-  account afterwards.
+  there is **no proof** by play. Ordinary orders can no longer cause it.
 
 ## 2. First watch
 
@@ -419,10 +425,10 @@ Check the output, the lesson record and the food balance separately.
 
 ## Gaps in the current slice
 
-1. **Room for the next Sovereign.** Five basic probes on station around the
-   only inhabited world leave no centre for another pocket, and every
-   registration is then refused. `fullSky.play.ts` relies on it.
-   DG §2.2 now ignores hulls when no pocket is free. The code follows in O6.43.
+1. **Refused registration.** Only worlds and stars can refuse a newcomer
+   (DG §2.2), so no ordinary order prepares this case. The database suite
+   checks the refusal, the rollback and the 503 answer. The form message
+   has no played check.
 2. **Sector watch.** A completely quiet sector leaves this lesson open. The
    solo run checks that it stays open with nobody else in the universe.
 3. **Controls.** The solo run plays registration, the first mines and the

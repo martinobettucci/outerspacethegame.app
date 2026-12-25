@@ -229,7 +229,10 @@ and W/R rows remain the inventory for individual mechanics.
 - [x] O6.26 · World generation uses the real sight footprint and star limits. DESIGN_GUIDE §§2.2/2.2b, GAME_BOOK §§19/22. Bonus worlds and stars stay unseen by probes, mirrors and hulls in transit. No later star can hold a founding world in its blast. A foreign hull isolates a new pocket. A saturated universe answers 503 with its own message. Database tests in spawn-luck and spawn-saturation.
 
 <a id="O6-43"></a>
-- [ ] O6.43 · Hulls cannot close the universe to newcomers. DESIGN_GUIDE §2.2, GAME_BOOK §19, O6.26. Five level 1 probes parked at 187 pc around the only inhabited world refuse every registration, for 75 T of ore and 50 T of silicon, and stranded craft count too. When no pocket satisfies the 150 pc rule against foreign hulls, search again against owned worlds only.
+- [~] O6.43 · Hulls cannot close the universe to newcomers. DESIGN_GUIDE §2.2, GAME_BOOK §19, O6.26. A pocket keeps 150 pc from foreign hulls while such a place exists, then counts owned worlds only. Stars, the reachable neighbour and the privacy of bonus worlds are unchanged. Unit proof in `spawn-pocket.test.ts`, database proof in `spawn-full-sky.test.ts`, played proof in `fullSky.play.ts`. Remaining: the full browser campaign.
+
+<a id="O6-44"></a>
+- [ ] O6.44 · A free place is always found. DESIGN_GUIDE §2.2. Pocket placement stops after 512 random draws. Simulated with worlds only, it refuses about 0.4 % of registrations at 40 000 worlds and 3 % at 100 000 although places remain at the edge. After the draws, try the outermost owned worlds before refusing.
 
 <a id="O6-27"></a>
 - [x] O6.27 · Pooled reserves bring the storage brake forward. DESIGN_GUIDE §3.3b, DAT §14. The next threshold counts ready goods and AMM reserves together, as the rate already did. Database test in clockEdges at ×1 and ×3600.
@@ -369,7 +372,11 @@ and W/R rows remain the inventory for individual mechanics.
 
 <a id="O1-50"></a>
 - [ ] O1.50 · Ten reading defects of the solo career. DESIGN_SYSTEM_APP §§14.51, 14.55, 14.81. Seen on captures at 1440 × 900 and 1152 × 720. (1) Active works counts four jobs and shows two, with nothing to say that the list scrolls. (2) A stable reserve carries a warning triangle. (3) Population has a decimal in Planet stats and none elsewhere. (4) The protection date has no time although it ends the same day at this speed. (5) The storage forecast uses UTC, alarms and arrivals use local time, without a label. (6) Tonnes read "t" in one panel and "T" in the next. (7) Staff-weighted efficiency reads 70% with nobody employed. (8) "Select a card" stays when a card is selected. (9) Names are cut in the Technology Constellation. (10) At 1152 × 720 the Apply button is below the fold when a shift is refused.
+
+<a id="O1-51"></a>
 - [ ] O1.51 · Refusal details in both languages. O1.49, DESIGN_SYSTEM_APP §14.85, DAT §14.65. After a language change, a server refusal that names quantities shows only its general reason. Measured: "0/5 T of steel_h" disappears in French. The server must send the arguments of the refusal with its code. The raid and occupation reasons of the target panel, written in English by `services/combatIntel.ts`, need the same change.
+
+<a id="O1-52"></a>
 - [ ] O1.52 · Labels still written in English on the French bridge. O1.40, O1.48, DESIGN_SYSTEM_APP §14.83. Seen on captures at 1280 × 800 and 1440 × 900 on 2026-12-25. Warehouse: "FREE S BERTH", "FREE ITEM CELL", "BAY 1". Hull: "ENGINE", "EMPTY ENGINE SLOT", "EMPTY CONTAINER 1", "SUPPLIES ASHORE". Chart, Trade tab: "ore → carbon @ 1 · 131.1 t stock", "metamorphic hull". Market, ship selector: "First hauler" where the chart says "Premier cargo". Also "Ports and services" and "Allied garrison". Sweep every screen in French, not only these.
 
 <a id="O6-42"></a>
@@ -431,7 +438,7 @@ and W/R rows remain the inventory for individual mechanics.
 - [x] **Balance Round 7 — topologie de marché & canal manuel** : VIABLE (guide v0.8) — étoile-cellules physiquement obligatoire, triade d'hospitalité, anti-DoS docks (dwell 24 h + browse orbital allié), rate-limit d'offres, census global uniquement
 - [x] Postgres schema draft (docs/SCHEMA.md) derived from DESIGN_GUIDE — écrit ET appliqué (001_baseline.sql, vérifié par tests d'intégration sur vraie base)
 - [x] MVP specification (docs/MVP.md) — the solo-planet vertical slice, acceptance criteria
-- [x] Played proof of the solo slice. `soloWorld.play.ts` covers the ten checkpoints of docs/MVP.md in one career, `fullSky.play.ts` the registration refused in a full universe. MVP §§1, 3, 6, 9, DESIGN_SYSTEM_APP §14.55, MANUAL_PLAN §§10.4/10.33.
+- [x] Played proof of the solo slice. `soloWorld.play.ts` covers the ten checkpoints of docs/MVP.md in one career, `fullSky.play.ts` a newcomer who registers behind five probes. MVP §§1, 3, 6, 9, DESIGN_SYSTEM_APP §14.55, MANUAL_PLAN §§10.4/10.33.
 
 ## P1 — Fondations techniques (**GO responsable donné le 2026-07-12** — JOURNAL session 30)
 

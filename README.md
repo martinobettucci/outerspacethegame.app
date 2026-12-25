@@ -391,9 +391,10 @@ asset leaves the development universe.
   on a fresh migrated development database with no prepared players. One
   career goes from registration to the day after a famine deadline, first
   with the mouse, then with the keyboard. Use another database to repeat
-  it with `ATG_SMALL_VIEW=1`. For the registration refused in a full sky,
-  prepare `saturated` on a separate database and run
-  `proof/fullSky.play.ts` at the same scale. That one can be repeated.
+  it with `ATG_SMALL_VIEW=1`. For a newcomer who registers while five
+  scouts crowd the only inhabited world, prepare `saturated` on a separate
+  database and run `proof/fullSky.play.ts` at the same scale. Use another
+  database to repeat it.
 * Use `proof/access.play.ts` on a new local development universe
   at `TIME_SCALE=1` or `TIME_SCALE=3600`. Use `ATG_SMALL_VIEW=1`
   to follow the device's reduced motion setting. Use
