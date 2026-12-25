@@ -780,3 +780,13 @@ A stopped shift, an unpaid site, a new product or new damage may change the live
 ### O6.37 · Keep the next construction spine under the pointer
 
 Reproduce the second card after placing an installation on an overflowing rack. On a compact and a regular bridge, open a card from its visible 64 px edge by pointer, move by keyboard, return to another edge, then execute the intended action. Retain the actual filtering, order, overlap and placement controls. A script that has revealed an edge must verify the pointer still covers the intended face and press there without a second automatic horizontal centring or a synthetic click. Never click through an intervening card. Check the actual outcome and rerun the technical shipyard, first mine, hand and offline construction journeys. Keep separately the keyboard and pointer only run on a newly registered colony.
+
+### O6.38 · Fresh decisions and the second login
+
+Check the five paths submitted for O6.32 against the integrated game, using the public home page, isolated development worlds, real keyboard and mouse controls and no access to the application internals. Run small with reduced motion and regular. Record each failure against its actual point of interruption. Retain the trade and policy checks even when the current UI moves them. All database checks and browser regression scripts using setup endpoints remain separate.
+
+1. Compare starting roles by keyboard, exercise registration and login errors, keep the same sovereign, government, home, picture choice and market channel after a return. A Scientist cannot open a trading place.
+2. Follow the first watch with the keyboard. Cancel placement and then build a telescope. A lens alone does not confer an observation. Verify the lesson, placement and guidance on return.
+3. Examine both supply alarms and a rejected workforce. Change the water assignment without hiding a continuing food drain. Compare the saved shift, reserve policy and balance after login.
+4. Load ore, encounter the cargo, protection and flight limits, travel and jettison part of the hold. Confirm remaining cargo and a surviving declining debris field after another login.
+5. Attempt to programme an unstaffed ship, staff the seat and keep the ship at home. Confirm the saved evasion policy through storage, restoration and a second login.

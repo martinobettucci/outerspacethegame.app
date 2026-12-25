@@ -8964,3 +8964,7 @@ L’existant tranche simultanément chaque minute de jeu, y compris hors connexi
 ### 2026-12-25 · O1.47 · Le toit du dépôt doit rester visible
 
 - Nuketh, sept constructions voisines à l’écran. Les pavés de temps occultent les bâtiments et les autres pavés. L’avis de succès reste aussi en anglais après passage au français, et le lecteur vocal lit « Ore Ore ». Prévoir les repères liés à la liste, la localisation réelle et les messages dans la langue active. Vérifier la même densité au clavier et à la souris.
+
+### 2026-12-25 · O6.38 · Cinq retours en jeu
+
+- L'inventaire des décisions remis par Claude est antérieur à plusieurs évolutions du jeu. Reprendre ses cinq parcours indépendants avec l’interface et les règles de la branche. Les scripts et leurs captures d’origine ne valent pas preuve sur le jeu actuel. Vérifier les saisies, refus et valeurs conservées après reconnexion dans des univers neufs.
