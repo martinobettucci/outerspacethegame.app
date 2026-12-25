@@ -256,30 +256,37 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
 
   usePendingOrder(selectedCard?'placement':null);
   const [shifts]=useState(()=>new ShiftReadings());
-  const refresh = useCallback(async () => {
+  /** @spec docs/BACKLOG.md#O1-54 | docs/DAT.md §14.68 */
+  const readWorld = useCallback(async () => {
     const read = shifts.begin();
     try {
       const current = await api.planet(planetId);
-      if (!shifts.current(read)) return;
+      const confirmed = shifts.take(read,current);
+      if (!confirmed) return;
       setPlanet(current);
       setError(null);
       report({type:"surface",world:current});
-      shifts.take(read,current).forEach(report);
+      confirmed.forEach(report);
     } catch (err) {
-      if (!shifts.current(read)) return;
+      if (!shifts.settle(read)) return;
       const e = err as ApiError;
       setError(e.error === 'forbidden' ? 'forbidden' : 'generic');
     }
   }, [planetId,report,shifts]);
+  // After an order or a deadline, answers that left earlier describe the past.
+  const refresh = useCallback(() => {
+    shifts.supersede();
+    return readWorld();
+  }, [readWorld,shifts]);
 
   useEffect(() => {
-    void refresh();
-    const interval = setInterval(() => void refresh(), 4_000);
+    void readWorld();
+    const interval = setInterval(() => void readWorld(), 4_000);
     return () => {
       clearInterval(interval);
-      shifts.begin();
+      shifts.supersede();
     };
-  }, [refresh]);
+  }, [readWorld,shifts]);
   const held=planet?.hibernation?.mode==='sealed'
   const atmosphericDeadline = held?undefined:planet?.civil?.cycle?.dueAt;
   useEffect(() => {

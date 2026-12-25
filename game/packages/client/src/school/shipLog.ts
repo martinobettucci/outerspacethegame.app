@@ -2,6 +2,7 @@
 import { INTEL_TIER_DEEP_SIGHT, type PlanetIntel } from '@atg/shared';
 import type { GalaxyBody, PlanetBuilding, PlanetDetail, ShipView } from '../api.js';
 import type { Facts } from './firstWatch.ts';
+import { ReadingOrder } from '../hooks/readingOrder.ts';
 import { deriveEvidence, type SiteObservation, type ProbeObservation } from './missionEvidence.ts';
 
 type Bearing = Pick<
@@ -175,31 +176,26 @@ export function logEntry(old: WatchState, owner: string, event: LogEntry): Watch
     ? old
     : state;
 }
-// Each request starts a new read generation. An older response cannot
-// consume a pending workforce change or overwrite a newer planet view.
-export class ShiftReadings {
-  private latest = 0;
+// An answer read before a workforce change can neither consume that pending
+// change nor overwrite a newer planet view.
+/** @spec docs/BACKLOG.md#O1-54 | docs/DAT.md §14.68 */
+export class ShiftReadings extends ReadingOrder {
   private waiting = new Map<string, { before: number; requested: number }>();
   accept(site: string, before: number, requested: number) {
+    this.supersede();
     this.waiting.set(site, { before, requested });
   }
-  begin() {
-    return ++this.latest;
-  }
-  current(read: number) {
-    return read === this.latest;
-  }
-  take(read: number, world: Surface): LogEntry[] {
+  /** The confirmed changes, or null when this answer must not be shown. */
+  take(read: number, world: Surface): LogEntry[] | null {
+    if (!this.settle(read)) return null;
     const entries: LogEntry[] = [];
-    if (this.current(read)) {
-      for (const [site, change] of this.waiting) {
-        if (world.buildings.some((b) => b.id === site && b.workforce === change.requested)) {
-          entries.push({ type: 'assignment', site, world, ...change });
-        }
+    for (const [site, change] of this.waiting) {
+      if (world.buildings.some((b) => b.id === site && b.workforce === change.requested)) {
+        entries.push({ type: 'assignment', site, world, ...change });
       }
-      // A newer change or loss of the site cancels its pending proof too.
-      this.waiting.clear();
     }
+    // A newer change or loss of the site cancels its pending proof too.
+    this.waiting.clear();
     return entries;
   }
 }

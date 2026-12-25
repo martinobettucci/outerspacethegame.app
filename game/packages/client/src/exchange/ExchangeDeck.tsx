@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-54 | docs/DAT.md §14.68 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
@@ -10,6 +11,7 @@ import {
 import { BadgeCheck, CircleAlert, RadioTower, X } from 'lucide-react';
 import type { ExchangeBoard } from '@atg/shared';
 import { call } from '../api';
+import { ReadingOrder } from '../hooks/readingOrder';
 import { useAppState } from '../state';
 import { Empty } from './controls';
 import { DeskContext, type ClaimPanel, type Decision, type Desk, type MarketPage, type PortLine,
@@ -47,18 +49,21 @@ export function ExchangeDeck({ page, onPage }: Props) {
   const [refreshing, setRefreshing] = useState(false);
   const [nowMs, setNow] = useState(() => Date.now());
   const clockOffset = useRef(0);
-  const active = useRef(0);
+  const [order] = useState(() => new ReadingOrder());
   const root = useRef<HTMLDivElement>(null);
   const modal = useRef(false);
 
   const refresh = useCallback(async (silent = false) => {
     if (modal.current) return;
-    const token = ++active.current;
-    if (!silent) setRefreshing(true);
+    if (!silent) {
+      order.supersede();
+      setRefreshing(true);
+    }
+    const read = order.begin();
     try {
       const address = portId ? `/exchange?bodyId=${encodeURIComponent(portId)}` : '/exchange';
       const next = await call<ExchangeBoard>('GET', address);
-      if (token !== active.current || modal.current) return;
+      if (modal.current || !order.settle(read)) return;
       if (portId && !next.selected) {
         setShipId(undefined);
         setPortId(undefined);
@@ -69,11 +74,11 @@ export function ExchangeDeck({ page, onPage }: Props) {
       setFailed(false);
       setBoard(next);
     } catch {
-      if (token === active.current) setFailed(true);
+      if (order.settle(read)) setFailed(true);
     } finally {
-      if (token === active.current) setRefreshing(false);
+      if (!silent && !order.isDropped(read)) setRefreshing(false);
     }
-  }, [portId]);
+  }, [portId, order]);
 
   useEffect(() => {
     void refresh();
@@ -82,15 +87,15 @@ export function ExchangeDeck({ page, onPage }: Props) {
     }, 15_000);
     const focus = () => { if (!document.hidden && !modal.current) void refresh(true); };
     document.addEventListener('visibilitychange', focus);
-    return () => { ++active.current; window.clearInterval(timer); document.removeEventListener('visibilitychange', focus); };
-  }, [refresh]);
+    return () => { order.supersede(); window.clearInterval(timer); document.removeEventListener('visibilitychange', focus); };
+  }, [refresh, order]);
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now() + clockOffset.current), 1000);
     return () => window.clearInterval(timer);
   }, []);
   const visit = (id: string) => {
     if (board?.selected?.bodyId === id) return;
-    ++active.current;
+    order.supersede();
     setBoard(undefined);
     setPortId(id);
     setSlot(undefined);

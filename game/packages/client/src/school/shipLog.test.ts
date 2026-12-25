@@ -144,11 +144,18 @@ describe('Confirmation while a second surface read is underway', () => {
       log.accept(shift.id, 25, 20);
       const first = log.begin(),
         next = log.begin();
-      const results = (earlier ? [first, next] : [next, first]).flatMap((id) => log.take(id, world));
+      const results = (earlier ? [first, next] : [next, first]).flatMap((id) => log.take(id, world) ?? []);
       expect(results).toEqual([assignment]);
       expect(log.take(log.begin(), world)).toEqual([]);
     },
   );
+  it('keeps the pending change when an answer read before it arrives late', () => {
+    const log = new ShiftReadings();
+    const before = log.begin();
+    log.accept(shift.id, 25, 20);
+    expect(log.take(before, world)).toBeNull();
+    expect(log.take(log.begin(), world)).toEqual([assignment]);
+  });
   it('discards a superseded request, a mismatched reading and an absent site', () => {
     const log = new ShiftReadings();
     log.accept(shift.id, 25, 20);

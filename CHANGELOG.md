@@ -2,6 +2,8 @@
 
 ## [Non publié]
 
+- **Colonie, minerai et comptoir d’échange** — Une réponse lente du serveur s’affiche désormais dès qu’elle arrive. Auparavant, au-delà de quatre secondes par réponse, la colonie restait sur « Loading… ».
+
 - **Dangers en vol** — La fiche de route liste les dangers en vue sur votre trajet et la perte de coque prévue. Traverser un champ de débris abîme la coque à chaque passage, et peut détruire le vaisseau. À l’arrêt dans un champ, l’usure baisse à mesure que les débris se dispersent. Les abords d’un trou noir ou d’une étoile en éruption s’ajoutent à l’usure du climat. Un vaisseau arrêté près d’une étoile est touché dès le début de l’éruption. Chaque source compte séparément, et un blindage ne protège que de la sienne. Si vous changez de cap, l’usure du trajet déjà parcouru apparaît à part.
 - **O6.43 · Inscriptions toujours ouvertes.** Des sondes ou des cargos en station, même en panne sèche, ne peuvent plus empêcher un nouveau Souverain de s’inscrire. Son monde naît à 150 pc de toute coque étrangère si une telle place existe, sinon parmi elles. La distance aux autres mondes, les étoiles et le secret des mondes lointains ne changent pas.
 - **Langue des avis** — Les confirmations et les refus affichés changent de langue avec la passerelle sur tous les écrans, sans nouvel envoi ni nouveau délai. Les motifs d’attente du collecteur, du treuil Nox et du chantier d’habitat existent aussi en français, comme les confirmations de la diplomatie. Une perte de liaison pendant une recherche n’est plus annoncée comme un refus.

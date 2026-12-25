@@ -9133,3 +9133,5 @@ Quinze lignes de P3 à P5 restaient « non commencées » alors que l’audit du
 Pendant la campagne, puis au rejeu, `planet-canvas` manquait après 5 secondes dans deux essais différents. L’écran affichait « Loading… ». Rejoué seul, l’essai passe et les lectures durent moins de 250 ms : la charge joue donc un rôle. Mais le code aggrave une lenteur : chaque lecture périodique annule la précédente. Au-delà de 4 secondes par réponse, aucune ne s’affiche jamais. Allonger le délai de l’essai aurait caché ce défaut.
 
 Décision : une réponse plus récente que celle affichée est acceptée, et seul un ordre, un changement de sujet ou une fermeture écarte les lectures parties avant. Écarté : attendre la fin de la lecture précédente, car une requête perdue arrêterait le sondage.
+
+Vérifié. L’essai retarde chaque réponse de 6 secondes. Sans la correction, la colonie manque encore après 20 secondes. Avec elle, la colonie s’ouvre et un stock ajouté ensuite apparaît. 852 tests client des dossiers touchés passent.
