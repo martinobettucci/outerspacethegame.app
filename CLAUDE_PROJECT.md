@@ -102,6 +102,12 @@ S'applique à l'agent principal, que ce soit Claude Code ou Codex.
   - Au-delà de 75 % de la fenêtre de cinq heures, aucune longue mission Opus.
   - À quatre livraisons en attente, intégrer avant tout nouveau départ.
   - Une seule campagne de tests lourde à la fois.
+- **Les modèles gratuits d'abord pour une tâche bornée (exigence du responsable,
+  26 décembre 2026).** Avant de donner une tâche bornée à Sonnet, le coordinateur
+  la propose à DeepSeek, puis à Gemini, selon leurs usages ci-dessous. Il découpe
+  le travail pour qu'une telle tâche attende toujours : relevé, relecture d'une
+  livraison, recherche d'un défaut, petite fonction spécifiée. S'il choisit
+  Sonnet, la ligne du registre dit pourquoi.
 - **Lancement d'OpenCode CLI** (exigence du responsable, 25 décembre 2026),
   six modèles d'appoint. Aucun n'écrit dans le projet : il rapporte dans son
   dossier et l'agent principal intègre. Usages fixés sur essais (JOURNAL O6.53
