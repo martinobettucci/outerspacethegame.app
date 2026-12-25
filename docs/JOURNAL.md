@@ -9201,3 +9201,11 @@ Décision : la Bourse devient un poste de la passerelle, sous le Marché, avec l
 - Constat : `ShipInstrument.tsx` empile les six familles d’ordres dans une seule colonne, et chaque touche fait seulement défiler cette colonne.
 - Point tranché. Une seule famille est visible à la fois. Le nom, l’état, le minuteur et la touche de départ restent hors des onglets. Un voyant signale l’onglet qui contient un élément urgent ou en cours, sinon un onglet fermé cacherait une alerte.
 - Inscrit en bas de la pile de travail, sans interrompre l’unité en cours.
+
+### 2026-12-25 · O1.64 et O1.65 · Voir la cible et les radars
+
+- Demande du responsable : le choix d’une destination doit montrer la cible, pas seulement la nommer. Un envoi dans l’espace profond ne doit rien révéler d’inconnu.
+- Demande du responsable : à la sélection d’un vaisseau, son propre radar ne s’affiche pas et les portées ne sont pas animées.
+- Constat : `scanHalo`, dans `GalaxyMap.tsx`, ne couvre que les mondes équipés d’un télescope et les sondes qui en portent un. Le serveur accorde pourtant une portée à chaque vaisseau.
+- Point tranché. L’aperçu montre uniquement ce que le joueur connaît déjà. Un point vide et un point proche d’un corps inconnu donnent exactement la même réponse, prouvée par une requête directe.
+- Inscrits en bas de la pile de travail.
