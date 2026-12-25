@@ -9856,3 +9856,13 @@ Points tranchés :
 **Decision.** Tool and model come from the « Run » column alone. A stopped mission reads « Arrêté », with the limit found in the last lines of `run.log`. Only that conclusion leaves the server, never the text of the file.
 **Consequence.** The five Claude missions restarted at 00:04, once the window had renewed. DeepSeek refused a third start; its survey goes to Sonnet on the plan.
 **Checks.** 15 of 15 tests of `tests/dashboard/`, then the page with the real missions on a second port, and the phone size on test data.
+
+### 2026-12-26 · O2.39 · Deux points tranchés avant le code
+
+- **Observations.** Le relevé du code signale deux écarts. Un équipage mange dix
+  fois plus qu'un résident. Un monde acheté naît vide, sous contrainte de base,
+  alors que l'unité le voulait déjà peuplé d'un mélange.
+- **Ration.** Une seule base, celle du résident, 0,001 T par jour. O2.38 la livre.
+- **Monde acheté.** Il reste vide jusqu'à ses fondateurs, qui gardent leur peuple.
+  Un tirage changerait le peuple de gens déjà à bord. La phrase écartée venait de
+  l'agent, pas du responsable.
