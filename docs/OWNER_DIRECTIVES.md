@@ -257,3 +257,4 @@ with the owner.
 - **Gemini in OpenCode.** Test the Gemini key of the owner, list its models, text models of the last generations only, look up its free offer, configure it in OpenCode, then add one mission through OpenCode with Gemini once it is proved to work. Specified: CLAUDE_PROJECT.md, DAT §14.74, BACKLOG O6.58. In force.
 - **NVIDIA NIM excluded.** The owner first asked to validate this provider, then decided to exclude it after the trial, code search included. Specified: BACKLOG O6.59. In force.
 - **Dashboard: finished sub-agents.** Fix the defect that keeps a finished sub-agent among the running ones. Specified: BACKLOG O6.60. In force.
+- **A closed plan does not stop the work.** When Claude and Codex are closed, the main agent keeps DeepSeek and Gemini busy with bounded tasks. At 20:48 both were open and idle. Specified: CLAUDE_PROJECT.md « Lancement d'OpenCode CLI », DAT §14.75. In force.
