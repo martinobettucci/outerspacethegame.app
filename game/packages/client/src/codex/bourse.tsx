@@ -1,9 +1,10 @@
+/** @spec docs/BACKLOG.md#O3-7 | docs/BOURSE.md §§3/11 | docs/BALANCE_LOG.md Round 34 | docs/MANUAL_PLAN.md §10.83 */
 /** @spec docs/BACKLOG.md#O1-55 | docs/BOURSE.md §9 | docs/BROADCAST.md §§7.2/7.4 | docs/DESIGN_SYSTEM_APP.md §14.21 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3-2e | docs/BOURSE.md §§1–13 | docs/SCHEMA.md §088 | docs/DAT.md §14.32 | docs/DESIGN_SYSTEM_APP.md §14.53 | docs/MANUAL_PLAN.md §10.31 */
 /** @spec docs/BACKLOG.md#O3-2 | O3.2d | docs/BOURSE.md §§1–6, 9 | docs/BROADCAST.md §7 | docs/DESIGN_SYSTEM_APP.md §§8, 14.21, 14.50 | docs/MANUAL_PLAN.md §§2, 5 */
 import { ChartNoAxesCombined } from 'lucide-react';
-import { BOURSE_BOND_BP, BOURSE_DEFAULT_SHARE_PCT, BOURSE_DELIVERY_DAYS, BOURSE_HOUSE_BP, BOURSE_LATE_DAYS,
+import { BOURSE_BOND_BP, BOURSE_DEFAULT_SHARE_PCT, BOURSE_DELIVERY_DAYS, BOURSE_HOUSE_BP, BOURSE_MAX_SHARE_PCT, BOURSE_LATE_DAYS,
   BOURSE_LOAD_HOURS, BOURSE_MAX_MT, BOURSE_MIN_MT, BOURSE_MT_PER_T, BOURSE_ORDER_HOURS,
   BOURSE_VITAL_DAYS, BOURSE_TERM_DAYS, COMBAT } from '@atg/shared';
 import { bourseCopy } from './bourseCopy';
@@ -23,6 +24,8 @@ export function BourseBody({ lang = 'en' }: CodexBodyContext) {
     [c.bond, format.format(BOURSE_BOND_BP / 100) + ' %'],
     [c.vital, format.format(BOURSE_VITAL_DAYS) + ' ' + c.gameDays],
     [c.share, format.format(BOURSE_DEFAULT_SHARE_PCT) + ' %'],
+    [c.shareMax, format.format(BOURSE_MAX_SHARE_PCT) + ' %'],
+    [c.plunder, format.format(COMBAT.plunderFraction * 100) + ' %'],
     [c.delivery, format.format(BOURSE_DELIVERY_DAYS) + ' ' + c.gameDays],
     [c.loading, format.format(BOURSE_LOAD_HOURS) + ' ' + c.hours],
     [c.late, format.format(BOURSE_LATE_DAYS) + ' ' + c.gameDays],
@@ -40,6 +43,7 @@ export function BourseBody({ lang = 'en' }: CodexBodyContext) {
     <p>{c.order}</p>
     <p>{c.receipt}</p>
     <p>{c.depots}</p>
+    <p>{c.reach}</p>
     <p className="ls-codex-warn">{c.warning}</p>
     <details className="ls-codex-exact">
       <summary>{c.exact}</summary>

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O3-7 | docs/BOURSE.md §§3/11 | docs/MANUAL_PLAN.md §10.83 */
 /** @verifies docs/BACKLOG.md#O1-55 | docs/BOURSE.md §9 | docs/BROADCAST.md §§7.2/7.4 | docs/DESIGN_SYSTEM_APP.md §14.21 | docs/MANUAL_PLAN.md §10.32 */
 import { expect, test } from '@playwright/test';
 import { registerSovereign } from './lib.js';
@@ -50,4 +51,28 @@ test('An old channel 4 opens channel 1, and the Exchange lives in the rail', asy
   await page.keyboard.press('x');
   await expect(desk).toBeVisible();
   expect(errors).toEqual([]);
+});
+
+test('A captain opens a whole stock and reads what a conquest can still take', async ({ page }) => {
+  await registerSovereign(page, 'share-' + Date.now() + '@test.local', 'Ansa');
+  const rail = page.getByRole('navigation', { name: 'Main', exact: true });
+  await rail.getByRole('button', { name: /^Exchange/ }).click();
+  await page.getByRole('tab', { name: /^Depots/ }).click();
+  await page.getByRole('button', { name: 'Set share · Ore', exact: true }).click();
+  const dialog = page.getByRole('dialog');
+  const fader = dialog.getByRole('slider');
+  await expect(fader).toHaveAttribute('max', '100');
+  await fader.focus();
+  await page.keyboard.press('End');
+  await expect(dialog).toContainText('Out of a conqueror’s reach, at most');
+  await expect(dialog).toContainText('A conqueror takes 25 % of the stock left');
+  await dialog.getByRole('button', { name: 'Review', exact: true }).click();
+  await dialog.getByRole('button', { name: 'Confirm · Set share', exact: true }).click();
+  await expect(dialog.getByRole('status')).toHaveText('Confirmed');
+  const desk = await (await page.request.get('/api/bourse')).json();
+  expect(desk.depots[0].sharePct.ore).toBe(100);
+  const refused = await page.request.post('/api/bourse/share', {
+    data: { bodyId: desk.depots[0].bodyId, resource: 'ore', pct: 101 },
+  });
+  expect(refused.status()).toBe(400);
 });

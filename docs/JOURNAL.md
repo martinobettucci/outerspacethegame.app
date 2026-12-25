@@ -9786,3 +9786,37 @@ n'atteint.
   ordinaire peut durer.
 - **Vérifications.** Test écrit avant la correction. Sur la vraie page, les deux
   sous-agents finis passent à « Livré » et le workflow actif reste « En cours ».
+
+### 2026-12-25 · O3.7 · La part exposée à la Bourse
+
+**Demande.** Décision du responsable du 24 décembre 2026 : chaque planète règle
+librement la part de son stock exposée. Le jeu refusait plus de la moitié.
+
+**Décisions.**
+
+- Le défaut reste 50 % (`BOURSE_DEFAULT_SHARE_PCT`). Un maximum distinct,
+  `BOURSE_MAX_SHARE_PCT` = 100, borne la règle partagée, l’API et la base.
+- La migration 115 élargit la contrainte posée par la 087. Aucune valeur
+  enregistrée ne change : les parts ramenées à 50 par la 087 restent à 50. Le
+  numéro 114 était réservé à O2.42, d’où 115.
+- L’avertissement parle de conquête, seul pillage du jeu. Il figure sur le
+  réglage et sur la vérification avant signature. Il donne la quantité au plus
+  hors d’atteinte : le stock entier, blocages compris, multiplié par la part.
+  La réserve vitale est rappelée pour l’eau, la nourriture et l’oxygène, sans
+  être chiffrée : le relevé client n’en porte pas la valeur.
+- Trois choses sont hors d’atteinte : ce que bloque un échange conclu, une prime
+  de transport proposée et la couverture d’un droit vendu. Un ordre en attente
+  revient au stock avant le tirage.
+
+**Constat de l’étude de pillage, converti en unité.** Une prime de transport proposée
+reste hors du pillage sans caution et sans échéance, et son retrait la rend à
+l’ancien propriétaire sous forme de lot, même après la conquête. Avec un échange
+minimal de 0,1 T, un joueur peut donc mettre tout un stock à l’abri. Le même
+abri existait pour la moitié du stock ; la décision le porte au stock entier.
+Tranché sur le précédent de l’ordre en attente, qui revient au stock avant le
+tirage : une prime que personne n’a acceptée doit faire de même. Unité O3.11.
+Voir BALANCE_LOG Round 34.
+
+**Vérifications.** Tests unitaires partagés et client, 102 tests d’intégration de
+la Bourse à TIME_SCALE 1 et 3600, essai technique de navigateur, parcours joué à
+1440×900, 1152×720 et sur téléphone, en anglais et en français.

@@ -1,14 +1,30 @@
+/** @spec docs/BACKLOG.md#O3-7 | docs/BOURSE.md §§3/11 | docs/BALANCE_LOG.md Round 34 | docs/MANUAL_PLAN.md §10.83 */
 /** @spec docs/BACKLOG.md#O3-2f | docs/BOURSE.md §§5/12 | docs/DAT.md §14.31 | docs/DESIGN_SYSTEM_APP.md §14.52 | docs/ANIMATION.md §7 | docs/MANUAL_PLAN.md §10.30 */
 /** @spec docs/BACKLOG.md#O3-4 | docs/BOURSE.md §§2–5/10/11 | docs/DAT.md §14.31 | docs/SCHEMA.md §087 | docs/BALANCE_LOG.md Round 26 | docs/MANUAL_PLAN.md §10.30 */
 /** @spec docs/BACKLOG.md#O3-2 | O3.2d | docs/BOURSE.md §§1–6, 9 | docs/BROADCAST.md §7 | docs/DESIGN_SYSTEM_APP.md §§8, 14.21 | docs/MANUAL_PLAN.md §§2, 5 */
 import { Analog } from '../components/Hardware';
 import type { ReactNode } from 'react';
 import { Facts, Material, NumberField, ResourceField, Risk, ShipField, Time, useMarket, validity, worldName } from './instruments';
-import { BOURSE_DEFAULT_SHARE_PCT, BOURSE_LOAD_HOURS, bourseContainers } from '@atg/shared';
+import { BOURSE_DEFAULT_SHARE_PCT, BOURSE_LOAD_HOURS, BOURSE_MAX_SHARE_PCT, bourseContainers, COMBAT,
+  FOOD_RESOURCES, type ResourceId } from '@atg/shared';
 import { available, loadingShips, loadLimit, pair, parcelReward, shipLabel, units } from './market';
 import type { Action, Fields } from './review';
 
 type Rows = [string, ReactNode][];
+
+/** What the chosen cap lets the owner put beyond a conquest, and what it does
+ * not: an open order returns to stock before the plunder draw (O3.7). */
+function ShareReach({ item, pct }: { item: Extract<Action, { kind: 'share' }>; pct: number }) {
+  const { f, t } = useMarket();
+  const stockMt = item.depot.stock[item.resource] ?? 0;
+  const vital = item.resource === 'water' || item.resource === 'oxygen' ||
+    FOOD_RESOURCES.includes(item.resource as ResourceId);
+  return <>
+    <Facts rows={[[t.shareReach, f.quantity(Math.floor(stockMt * pct / 100))]]} />
+    <p className="b4-risk">{t.shareRaid.replace('{plunder}', String(COMBAT.plunderFraction * 100))}</p>
+    {vital && <small>{t.shareVital}</small>}
+  </>;
+}
 
 export function Edit({ item, fields, change }: {
   item: Action; fields: Fields; change: (next: Fields) => void;
@@ -28,10 +44,11 @@ export function Edit({ item, fields, change }: {
         [t.stock, f.quantity(item.depot.stock[item.resource] ?? 0)], [t.share, cap + ' %']]} />
       <label className="b4-field">
         <span>{t.share} · <strong>{pct} %</strong></span>
-        <Analog kind="horizontal" name={t.share} min={0} max={BOURSE_DEFAULT_SHARE_PCT}
+        <Analog kind="horizontal" name={t.share} min={0} max={BOURSE_MAX_SHARE_PCT}
           value={pct} step={1} formatted={pct + ' %'} onValue={value => change({ ...fields, pct: value })} />
-        <span className="b4-bounds"><span>0 %</span><span>{BOURSE_DEFAULT_SHARE_PCT} %</span></span>
+        <span className="b4-bounds"><span>0 %</span><span>{BOURSE_MAX_SHARE_PCT} %</span></span>
       </label>
+      <ShareReach item={item} pct={pct} />
       <small>{t.remote}</small>
       {cap === pct && <small>{t.shareSame}</small>}
     </>;
@@ -88,10 +105,13 @@ export function CommandSummary({ item, fields }: { item: Action; fields: Fields 
     <Facts rows={[[t.place, worldName(desk, item.place.bodyId, t)]]} />
     {item.place.open && <p className="b4-risk">{t.closeWarning}</p>}
   </>;
-  if (item.kind === 'share') return <Facts rows={[
-    [t.depot, worldName(desk, item.depot.bodyId, t)], [t.resource, <Material id={item.resource} />],
-    [t.share, (item.depot.sharePct[item.resource] ?? BOURSE_DEFAULT_SHARE_PCT) + ' % → ' + pct + ' %'],
-  ]} />;
+  if (item.kind === 'share') return <>
+    <Facts rows={[
+      [t.depot, worldName(desk, item.depot.bodyId, t)], [t.resource, <Material id={item.resource} />],
+      [t.share, (item.depot.sharePct[item.resource] ?? BOURSE_DEFAULT_SHARE_PCT) + ' % → ' + pct + ' %'],
+    ]} />
+    <ShareReach item={item} pct={pct} />
+  </>;
   if (item.kind === 'cancel') {
     const o = item.order;
     const { base, quote } = pair(o.give, o.get);

@@ -53,11 +53,11 @@ The local barter of EXCHANGE §§1–10 coexists with it.
   cancellation or expiry, even above the storage cap.
 - **Vital minimum.** A lock on water, any food or oxygen must leave three game
   days [TUNE] of the population's present consumption on that world.
-- **Share.** For each world and resource the owner may cap the part of the
-  stock open to the exchange, freely (owner, 2026-12-24), 50 % by default. The
-  game still stops at 50 % [TUNE], a limit to be lifted by BACKLOG O3.7. It binds
-  remote depots only: goods at the place itself have no trip to make. The cap
-  compares everything locked there with that total plus the free stock.
+- **Share.** For each world and resource the owner sets the part of the stock
+  open to the exchange, from 0 to 100 % (owner, 2026-12-24), 50 % until another
+  is chosen. It binds remote depots only: goods at the place itself have no trip
+  to make. The cap compares everything locked there with that total plus the
+  free stock. The vital minimum applies at every share.
 - **Bond.** 10 % [TUNE] of the quantity to deliver, same resource, same depot.
   It is zero when the depot is the place itself or a title, since nothing has
   to travel.
@@ -180,14 +180,15 @@ with the depth curve as an illustration. The station never opens by itself.
 
 ## 11. Share limit, dates and fees per fill
 
-The limit of half served today (§3) is for new pledges of a remote depot,
-including its bonds. It narrows the owner's rule of §3 and is to be lifted by
-BACKLOG O3.7. Carrier rewards count against the same budget. An order drawn at
-the place itself, or against an existing title, needs no shipping
-allowance. This does not exempt physical stores at the place from the
-vital minimum. A depot may choose a smaller allowance down to zero.
-State which rule applies before asking for a signature. The share only
-restricts new commitments: every existing order and shipment keeps its
+The owner's share (§3) covers new pledges of a remote depot, including its
+bonds. Carrier rewards count against the same budget. An order drawn at the place
+itself, or against an existing title, needs no shipping allowance. This does not
+exempt physical stores at the place from the vital minimum. A depot may choose
+any allowance from zero to the whole stock. State which rule applies before
+asking for a signature, and say what a conquest can no longer take: goods locked
+for a concluded trade, an offered carrier reward and the cover of a sold right
+are out of the plunder, while a resting order returns to stock before it. The
+share only restricts new commitments: every existing order and shipment keeps its
 promised price, original quantity, deadline and cover. The date on an existing
 trip never moves. The ten-day period begins when the new obligation arises.
 Restitution on late freight also applies when part was already netted

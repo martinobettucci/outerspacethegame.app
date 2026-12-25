@@ -1,8 +1,9 @@
+/** @verifies docs/BACKLOG.md#O3-7 | docs/BOURSE.md §§3/11 | docs/BALANCE_LOG.md Round 34 */
 /** @verifies docs/BACKLOG.md#O3-4 | docs/BOURSE.md §§2–5/10/11 | docs/DAT.md §14.31 | docs/SCHEMA.md §087 | docs/BALANCE_LOG.md Round 26 | docs/MANUAL_PLAN.md §10.30 */
 /** @verifies docs/BACKLOG.md#O3-2 | docs/BACKLOG.md#O6 | docs/BOURSE.md §§2–6/10 | docs/COMBAT.md §5 | docs/DESIGN_GUIDE.md §§3.2-v2/8/11/19 */
 import { describe, expect, it } from 'vitest';
 import { asymmetricWash, bourseRound, canCover, closeFreight, crossing, lockBond, lateParcel, overdueRecovery, ornev, quoteFill, receiptFee,
-  roundingExposure, shelterStudy, spotVoyage, vitalFloor, vitalStress, washCycle } from './bourseRound.js';
+  roundingExposure, shareStudy, shelterStudy, spotVoyage, vitalFloor, vitalStress, washCycle } from './bourseRound.js';
 
 describe('Integrated spot values, in milli-tonnes', () => {
   it('uses the resting price, integer half-up, per-fill fees rounded up and self-match refusal', () => {
@@ -114,6 +115,16 @@ describe('Integrated spot values, in milli-tonnes', () => {
     expect(example.protectedBase + example.houseBase + example.executedPlunder).toBe(example.normalPlunder);
     expect(shelterStudy(50000, 110000, 50).executedPlunder).toBe(13750);
     expect(() => shelterStudy(50001, 110000, 50)).toThrow('share_cap');
+  });
+
+  it('measures what a conquest still takes as the owner opens more of a stock', () => {
+    const rows = [0, 25, 50, 75, 100].map(pct => shareStudy(pct));
+    expect(rows.map(r => r.lockedMt)).toEqual([0, 25_000, 50_000, 75_000, 100_000]);
+    expect(rows.map(r => r.restingPlunder)).toEqual([25_000, 25_000, 25_000, 25_000, 25_000]);
+    expect(rows.map(r => r.tradedPlunder)).toEqual([25_000, 18_750, 12_500, 6_250, 0]);
+    expect(rows.map(r => r.offeredPlunder)).toEqual([25_000, 18_750, 12_500, 6_250, 0]);
+    expect(rows.map(r => r.soldMt)).toEqual([0, 22_727, 45_454, 68_181, 90_909]);
+    expect(() => shareStudy(101)).toThrow('invalid_share');
   });
 
   it('quantifies the backing required if an overdue parcel returns to its shipper', () => {

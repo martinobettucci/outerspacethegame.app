@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-7 | docs/BOURSE.md §§3/11 | docs/BALANCE_LOG.md Round 34 | docs/MANUAL_PLAN.md §10.83 */
 /** @spec docs/BACKLOG.md#O3-4 | docs/BOURSE.md §§2–5/10/11 | docs/DAT.md §14.31 | docs/SCHEMA.md §087 | docs/BALANCE_LOG.md Round 26 | docs/MANUAL_PLAN.md §10.30 */
 /** @spec docs/BACKLOG.md#O3-2e | docs/BOURSE.md §§1–13 | docs/SCHEMA.md §088 | docs/DAT.md §14.32 | docs/DESIGN_SYSTEM_APP.md §14.53 | docs/MANUAL_PLAN.md §10.31 */
 /** @spec docs/BACKLOG.md#O3-2 | docs/BOURSE.md §1–6, §8, §10 | docs/GAME_BOOK.md §13 | docs/DESIGN_GUIDE.md §11 */
@@ -14,7 +15,8 @@ export const BOURSE_MAX_MT = EXCHANGE_MAX_T * BOURSE_MT_PER_T;
 export const BOURSE_TERM_DAYS = [7, 14, 28] as const;
 export type BourseTermDays = (typeof BOURSE_TERM_DAYS)[number];
 export const BOURSE_ORDER_HOURS = [24, 72, 168] as const;
-export const BOURSE_DEFAULT_SHARE_PCT = 50; // [TUNE] Also the maximum for new remote pledges.
+export const BOURSE_DEFAULT_SHARE_PCT = 50; // [TUNE] Remote cap until the owner sets another.
+export const BOURSE_MAX_SHARE_PCT = 100; // The owner may open any part of a stock (O3.7).
 export const BOURSE_HOUSE_BP = 25; // [TUNE]
 export const BOURSE_BOND_BP = 1_000; // [TUNE]
 export const BOURSE_VITAL_DAYS = 3; // [TUNE]
@@ -267,7 +269,7 @@ export interface BourseWorldStock {
 export function bourseShareRoomMt(
   freeMt: number, lockedMt: number, sharePct = BOURSE_DEFAULT_SHARE_PCT,
 ): number {
-  if (!natural(sharePct) || sharePct > BOURSE_DEFAULT_SHARE_PCT) throw new RangeError('invalid_share');
+  if (!natural(sharePct) || sharePct > BOURSE_MAX_SHARE_PCT) throw new RangeError('invalid_share');
   const cap = (amount(freeMt) + amount(lockedMt)) * BigInt(sharePct) / 100n;
   return Math.max(0, safe(cap - BigInt(lockedMt)));
 }
@@ -298,7 +300,7 @@ export function checkBourseLock(
   if (depot.kind === 'title' || !natural(lockedMt) || !Object.values(freeMt).every(natural) ||
       ![population.children, population.actives, population.seniors].every(natural) ||
       !natural(unitsPerHead) || !unitsPerHead) return { ok: false, code: 'invalid_stock' };
-  if (!natural(sharePct) || sharePct > BOURSE_DEFAULT_SHARE_PCT) return { ok: false, code: 'invalid_share' };
+  if (!natural(sharePct) || sharePct > BOURSE_MAX_SHARE_PCT) return { ok: false, code: 'invalid_share' };
   const free = freeMt[resource] ?? 0;
   const floor = vitalMinimum(resource, population, climate, unitsPerHead);
   const family = FOOD_RESOURCES.includes(resource)

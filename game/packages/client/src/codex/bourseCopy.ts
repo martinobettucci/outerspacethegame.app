@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-7 | docs/BOURSE.md §§3/11 | docs/BALANCE_LOG.md Round 34 | docs/MANUAL_PLAN.md §10.83 */
 /** @spec docs/BACKLOG.md#O1-55 | docs/BOURSE.md §9 | docs/BROADCAST.md §§7.2/7.4 | docs/DESIGN_SYSTEM_APP.md §14.21 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3-2e | docs/BOURSE.md §§1–13 | docs/SCHEMA.md §088 | docs/DAT.md §14.32 | docs/DESIGN_SYSTEM_APP.md §14.53 | docs/MANUAL_PLAN.md §10.31 */
@@ -15,7 +16,8 @@ export const bourseCopy = {
     cover: 'Before signing',
     order: 'Choose a duration and a single depot. An immediate order cancels whatever cannot trade at once. Other orders wait until they fill, expire or you cancel them. Better prices trade first, then older orders, at the resting price. You cannot trade with your own order.',
     receipt: 'Read the receipt for the lock, bond, fee, deadline and protection. A preview reserves nothing. Sign to send the same limit and quantity. Check the signed result for actual fills. Read the amount after fees. Away from home each fill rounds its fee up to a milli-tonne. Small fills can cost more together. Trading on your own market carries no fee.',
-    depots: 'Locked goods are unavailable for local use. In Depots, adjust the fader by resource, down to zero. This cap includes bonds and carrier rewards. Decreasing it keeps existing promises in place. Local orders and titles are exempt. Water, food and oxygen must still cover the residents’ vital needs. A title here or stock already at the place needs no delivery bond. Cancelling an open order releases only its unfilled part and the associated bond.',
+    depots: 'Locked goods are unavailable for local use. In Depots, set the fader for each resource, from nothing to the whole stock. This cap includes bonds and carrier rewards. Decreasing it keeps existing promises in place. Local orders and titles are exempt. Water, food and oxygen must still cover the residents’ vital needs. A title here or stock already at the place needs no delivery bond. Cancelling an open order releases only its unfilled part and the associated bond.',
+    reach: 'A higher cap lets more of a stock leave a conqueror’s reach. A conqueror takes part of what is left on the world. Nothing is taken from what a concluded trade, an offered reward or a sold right holds. An open order protects nothing: it returns to stock first. The trade still has to be honoured, with its bond, date and convoy.',
     clearing: 'Titles and delivery',
     series: 'Forward series',
     forward: 'Choose Spot for an immediate position or a duration on the keys above the book. Each place sets its own maturity when the first order rests there. Compare shows the actual date at each place. The same date covers every pair there. A receipt can estimate a new date. Read it again if the series changes before signature.',
@@ -32,7 +34,7 @@ export const bourseCopy = {
     exact: 'Exact limits', min: 'Minimum per order', max: 'Maximum per order', protection: 'Initial protection',
     days: 'real days', gameDays: 'game days', hours: 'game h', duration: 'Validity for resting orders',
     bond: 'Delivery bond in the same resource', fee: 'House fee on receipts away from home',
-    vital: 'Vital reserves', share: 'Remote cap and default', delivery: 'Time to deliver', loading: 'Time to load after acceptance',
+    vital: 'Vital reserves', share: 'Remote cap at first', shareMax: 'Highest remote cap', plunder: 'Conqueror’s part of the stock left', delivery: 'Time to deliver', loading: 'Time to load after acceptance',
     late: 'Late period after the deadline', allowance: 'Receipt limit per UTC day while restricted', warning: 'An executed trade ends remaining initial protection for both sides. The receipt limit still applies. Delivery and withdrawal do not count twice.',
   },
   fr: {
@@ -45,7 +47,8 @@ export const bourseCopy = {
     cover: 'Avant de signer',
     order: 'Choisissez une durée et un seul dépôt. Un ordre immédiat annule le solde non exécuté. Les autres restent ouverts jusqu’à exécution, expiration ou annulation. Le meilleur cours passe en premier, puis l’ordre le plus ancien. Le cours de l’ordre déjà en carnet s’applique. Vos propres ordres ne peuvent pas se croiser.',
     receipt: 'Vérifiez sur le reçu le blocage, la caution, les frais, l’échéance et la protection. Cet aperçu ne réserve rien. La signature envoie la même limite et la même quantité. Consultez le reçu signé pour les exécutions réelles. Vérifiez le montant après frais. Chaque exécution hors de chez vous arrondit les frais au millième de tonne supérieur. Un achat fractionné peut coûter plus cher. Vous ne payez pas de frais sur votre place.',
-    depots: 'Le stock bloqué devient indisponible sur le monde. Dans Dépôts, réglez le curseur par ressource jusqu’à zéro. Le plafond inclut cautions et primes de transport. Les engagements précédents restent valables. Il ne limite ni les ordres sur place ni les titres. Les habitants conservent une réserve vitale d’eau, de nourriture et d’oxygène. Un titre local ou un stock sur place dispense de caution. L’annulation libère uniquement le solde non exécuté et la caution associée.',
+    depots: 'Le stock bloqué devient indisponible sur le monde. Dans Dépôts, réglez le curseur de chaque ressource, de rien jusqu’au stock entier. Le plafond inclut cautions et primes de transport. Les engagements précédents restent valables. Il ne limite ni les ordres sur place ni les titres. Les habitants conservent une réserve vitale d’eau, de nourriture et d’oxygène. Un titre local ou un stock sur place dispense de caution. L’annulation libère uniquement le solde non exécuté et la caution associée.',
+    reach: 'Un plafond plus haut permet de mettre une plus grande part d’un stock hors d’atteinte d’un conquérant. Celui-ci prend une partie de ce qui reste sur le monde. Il ne prend rien de ce que bloquent un échange conclu, une prime proposée ou un droit vendu. Un ordre en attente ne protège rien : il revient d’abord au stock. L’échange reste à honorer, avec sa caution, son échéance et son convoi.',
     clearing: 'Titres et livraisons',
     series: 'Séries à terme',
     forward: 'Dans le carnet, choisissez Comptant ou une durée. Le premier ordre en attente fixe l’échéance pour toutes les paires de la place. Consultez la date propre à chaque planète dans Comparer. Tant que la série n’est pas ouverte, le reçu donne une estimation. Si la date change avant signature, demandez un nouveau reçu.',
@@ -62,7 +65,7 @@ export const bourseCopy = {
     exact: 'Limites exactes', min: 'Minimum par ordre', max: 'Maximum par ordre', protection: 'Protection initiale',
     days: 'jours réels', gameDays: 'jours de jeu', hours: 'h de jeu', duration: 'Validité des ordres en attente',
     bond: 'Caution de livraison dans la même ressource', fee: 'Frais sur les biens reçus hors de chez vous',
-    vital: 'Réserve vitale', share: 'Plafond distant et valeur initiale', delivery: 'Délai de livraison', loading: 'Délai de chargement après acceptation',
+    vital: 'Réserve vitale', share: 'Plafond distant initial', shareMax: 'Plafond distant le plus haut', plunder: 'Part du stock restant prise par le conquérant', delivery: 'Délai de livraison', loading: 'Délai de chargement après acceptation',
     late: 'Délai de retard après l’échéance', allowance: 'Plafond de réception par jour UTC sous restriction', warning: 'Un échange exécuté lève la protection initiale restante des deux parties. Le plafond de réception reste applicable. La livraison et le retrait ne comptent pas une seconde fois.',
   },
 };

@@ -1,10 +1,11 @@
+/** @verifies docs/BACKLOG.md#O3-7 | docs/BOURSE.md §§3/11 | docs/BALANCE_LOG.md Round 34 | docs/MANUAL_PLAN.md §10.83 */
 /** @verifies docs/BACKLOG.md#O1-55 | docs/BOURSE.md §9 | docs/BROADCAST.md §§7.2/7.4 | docs/DESIGN_SYSTEM_APP.md §14.21 | docs/MANUAL_PLAN.md §10.32 */
 /** @verifies docs/BACKLOG.md#O3-2e | docs/BOURSE.md §§1–13 | docs/SCHEMA.md §088 | docs/DAT.md §14.32 | docs/DESIGN_SYSTEM_APP.md §14.53 | docs/MANUAL_PLAN.md §10.31 */
 /** @verifies docs/BACKLOG.md#O3-2 | O3.2d | docs/BOURSE.md §§1–6, 9 | docs/BROADCAST.md §7 | docs/DESIGN_SYSTEM_APP.md §§8, 14.21, 14.50 | docs/MANUAL_PLAN.md §§2, 5 */
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { BOURSE_BOND_BP, BOURSE_DEFAULT_SHARE_PCT, BOURSE_DELIVERY_DAYS, BOURSE_HOUSE_BP, BOURSE_LATE_DAYS,
-  BOURSE_LOAD_HOURS, BOURSE_MAX_MT, BOURSE_MIN_MT, BOURSE_MT_PER_T, BOURSE_ORDER_HOURS,
+  BOURSE_LOAD_HOURS, BOURSE_MAX_MT, BOURSE_MAX_SHARE_PCT, BOURSE_MIN_MT, BOURSE_MT_PER_T, BOURSE_ORDER_HOURS,
   BOURSE_VITAL_DAYS, BOURSE_TERM_DAYS, COMBAT } from '@atg/shared';
 import { bridgeNav } from '../access/instrument';
 import { bourseCopy } from './bourseCopy';
@@ -25,6 +26,8 @@ describe('Galactic Exchange manual', () => {
       [c.fee, format.format(BOURSE_HOUSE_BP / 100) + ' %'],
       [c.bond, format.format(BOURSE_BOND_BP / 100) + ' %'],
       [c.share, format.format(BOURSE_DEFAULT_SHARE_PCT) + ' %'],
+      [c.shareMax, format.format(BOURSE_MAX_SHARE_PCT) + ' %'],
+      [c.plunder, format.format(COMBAT.plunderFraction * 100) + ' %'],
       [c.vital, BOURSE_VITAL_DAYS + ' ' + c.gameDays],
       [c.delivery, BOURSE_DELIVERY_DAYS + ' ' + c.gameDays],
       [c.loading, BOURSE_LOAD_HOURS + ' ' + c.hours],
@@ -35,6 +38,7 @@ describe('Galactic Exchange manual', () => {
     for (const [label, value] of expected) expect(node).toContain(label + '</span><strong>' + value + '</strong>');
     expect(Object.values(c).join(' ')).not.toMatch(/\d/);
     expect(node).toContain(c.lead);
+    expect(node).toContain(c.reach);
     expect(c.lead).toContain(bridgeNav[lang].bourse);
     expect(node).not.toMatch(/\bTV\b|télévis|preset/i);
     expect(node).toContain(lang === 'fr' ? 'Le manifeste' : 'The manifest');

@@ -1,8 +1,9 @@
+/** @spec docs/BACKLOG.md#O3-7 | docs/BOURSE.md §§3/11 | docs/BALANCE_LOG.md Round 34 | docs/MANUAL_PLAN.md §10.83 */
 /** @spec docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM_APP.md §8/§14.79 | docs/MANUAL_PLAN.md §5/§10.59 */
 /** @spec docs/BACKLOG.md#O3-2e | docs/BOURSE.md §§1–13 | docs/SCHEMA.md §088 | docs/DAT.md §14.32 | docs/DESIGN_SYSTEM_APP.md §14.53 | docs/MANUAL_PLAN.md §10.31 */
 /** @spec docs/BACKLOG.md#O3-2f | docs/BOURSE.md §§5/12 | docs/DAT.md §14.31 | docs/DESIGN_SYSTEM_APP.md §14.52 | docs/ANIMATION.md §7 | docs/MANUAL_PLAN.md §10.30 */
 /** @spec docs/BACKLOG.md#O3-2 | O3.2d | docs/BOURSE.md §§1–6, 9 | docs/BACKLOG.md#O1-37 | docs/AUDIO_PLAN.md §11 | docs/BROADCAST.md §7 | docs/DESIGN_SYSTEM_APP.md §§8, 14.21 | docs/MANUAL_PLAN.md §§2, 5 */
-import { BOURSE_DEFAULT_SHARE_PCT, type BourseDesk, type BoursePosition, type BourseReceipt, type ExchangeCue } from '@atg/shared';
+import { BOURSE_DEFAULT_SHARE_PCT, BOURSE_MAX_SHARE_PCT, type BourseDesk, type BoursePosition, type BourseReceipt, type ExchangeCue } from '@atg/shared';
 import type { Acknowledgement, Instruction, SignedOrder } from './api';
 import type { Context, Review } from './instruments';
 import { available, decimal, loadingShips, loadLimit, parcelReward, titleFor, tradable, units } from './market';
@@ -36,7 +37,7 @@ export function instruction(item: Action, fields: Fields, desk: BourseDesk): Ins
   switch (kind) {
     case 'place': return { kind, body: { bodyId: item.place.bodyId, open: !item.place.open } };
     case 'cancel': return { kind, body: { orderId: item.order.id } };
-    case 'share': return Number.isInteger(pct) && pct >= 0 && pct <= BOURSE_DEFAULT_SHARE_PCT
+    case 'share': return Number.isInteger(pct) && pct >= 0 && pct <= BOURSE_MAX_SHARE_PCT
       ? { kind, body: { bodyId: item.depot.bodyId, resource: item.resource, pct } } : null;
     case 'accept': return desk.ships.some(s => s.id === shipId && s.freeContainers > 0)
       ? { kind, body: { tripId: item.trip.id, shipId } } : null;

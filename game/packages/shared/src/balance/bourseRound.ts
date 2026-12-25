@@ -1,8 +1,9 @@
+/** @spec docs/BACKLOG.md#O3-7 | docs/BOURSE.md §§3/11 | docs/BALANCE_LOG.md Round 34 */
 /** @spec docs/BACKLOG.md#O3-4 | docs/BOURSE.md §§2–5/10/11 | docs/DAT.md §14.31 | docs/SCHEMA.md §087 | docs/BALANCE_LOG.md Round 26 | docs/MANUAL_PLAN.md §10.30 */
 /** @spec docs/BACKLOG.md#O3-2 | docs/BACKLOG.md#O6 | docs/BOURSE.md §§2–6/10 | docs/COMBAT.md §5 | docs/DESIGN_GUIDE.md §§3.2-v2/8/11/19 */
 import { BPS_BASE, GAME_DAY_SECONDS } from '../constants.js';
 import { BOURSE_DEFAULT_SHARE_PCT, BOURSE_BOND_BP, BOURSE_DELIVERY_DAYS, BOURSE_HOUSE_BP, BOURSE_MIN_MT, BOURSE_MAX_MT,
-  BOURSE_VITAL_DAYS, BOURSE_MT_PER_T, BOURSE_LATE_DAYS, BOURSE_LOAD_HOURS, allocateBourseLoss, bourseBondMt, bourseContainers, bourseHouseFeeMt,
+  BOURSE_VITAL_DAYS, BOURSE_MT_PER_T, BOURSE_LATE_DAYS, BOURSE_LOAD_HOURS, allocateBourseLoss, bourseBondMt, bourseShareRoomMt, bourseContainers, bourseHouseFeeMt,
   bourseLock, boursePosition, bourseQuoteMt, bourseTerms, bourseVitalMinimumMt, checkBourseCover, closeBourseDeadlines,
   deliverBourse, matchBourseOrder, settleBourseFills, splitBourseLien, withdrawBourse,
   type BourseLedger, type BourseOrder } from '../bourse.js';
@@ -412,6 +413,26 @@ export function roundingExposure(price = 5000) {
   return { price, whole, one, split, blockCover: bourseLock(buyer).totalMt,
     requiredCover: split + lockBond(split), extra: split - whole, executed: match.fills.length,
     spent: match.fills.reduce((x, f) => x + f.quoteMt, 0), cancelled: match.incoming.cancelledMt };
+}
+
+/** O3.7: what a conquest still takes of one remote ore stock once the owner
+ * opens sharePct of it. The owner signs the largest legal sale, or publishes a
+ * carrier reward, which pledges goods without a bond. A resting order returns
+ * to stock before the draw. A traded or offered tonne has left the stock. */
+export function shareStudy(sharePct: number, stockMt = 100_000) {
+  const world = { freeMt: { ore: stockMt }, lockedMt: 0, sharePct, climate: 'temperate' as const,
+    population: { children: 64, actives: 191, seniors: 95 } };
+  const room = bourseShareRoomMt(stockMt, 0, sharePct);
+  let q = Math.floor(room * BPS_BASE / (BPS_BASE + spotStudy.bondBp));
+  while (q && q + lockBond(q) > room) q--;
+  if (q >= BOURSE_MIN_MT) {
+    const issue = checkBourseCover(order({ author: 'home', side: 'sell', base: q, price: 1_000_000 }, 'sale', 0), world);
+    if (issue) throw new RangeError(issue.code);
+  } else q = 0;
+  const locked = q ? q + lockBond(q) : 0;
+  const taken = (mt: number) => mt * COMBAT.plunderFraction;
+  return { sharePct, stockMt, soldMt: q, lockedMt: locked, restingPlunder: taken(stockMt),
+    tradedPlunder: taken(stockMt - locked), rewardMt: room, offeredPlunder: taken(stockMt - room) };
 }
 
 export function bourseRound(samples = 4096) {

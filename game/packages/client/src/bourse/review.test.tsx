@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O3-7 | docs/BOURSE.md §§3/11 | docs/BALANCE_LOG.md Round 34 | docs/MANUAL_PLAN.md §10.83 */
 /** @verifies docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM_APP.md §8/§14.79 */
 /** @verifies docs/BACKLOG.md#O3-2f | docs/BOURSE.md §§5/12 | docs/DAT.md §14.31 | docs/DESIGN_SYSTEM_APP.md §14.52 | docs/ANIMATION.md §7 | docs/MANUAL_PLAN.md §10.30 */
 /** @verifies docs/BACKLOG.md#O3-4 | docs/BOURSE.md §§2–5/10/11 | docs/DAT.md §14.31 | docs/SCHEMA.md §087 | docs/BALANCE_LOG.md Round 26 | docs/MANUAL_PLAN.md §10.30 */
@@ -6,7 +7,7 @@
 import type { ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { BOURSE_DEFAULT_SHARE_PCT, BOURSE_LOAD_HOURS, netBoursePosition, type BourseBook, type BourseDesk, type BoursePosition,
+import { BOURSE_DEFAULT_SHARE_PCT, BOURSE_MAX_SHARE_PCT, COMBAT, BOURSE_LOAD_HOURS, netBoursePosition, type BourseBook, type BourseDesk, type BoursePosition,
   type BourseReceipt, type BourseTrip as Trip } from '@atg/shared';
 import { bourseApi } from './api';
 import { Depth, selectPlace, type Selection } from './Book';
@@ -135,18 +136,35 @@ describe('Command review', () => {
     expect(locked).not.toContain('Withdraw · Ornev');
   });
 
-  it('uses the live default as the maximum for remote stock and keeps a zero cap valid', () => {
+  it('opens a remote cap from nothing to the whole stock and keeps the default at first', () => {
     const item: Action = {kind:'share',depot,resource:'water'};
     const fields = initialFields(item,context());
     expect(fields.pct).toBe(depot.sharePct.water);
     const markup = render(<Edit item={item} fields={fields} change={() => {}} />);
-    expect(markup).toContain('max="' + BOURSE_DEFAULT_SHARE_PCT + '"');
-    for (const pct of [-1,0.5,BOURSE_DEFAULT_SHARE_PCT + 1,NaN])
+    expect(markup).toContain('max="' + BOURSE_MAX_SHARE_PCT + '"');
+    for (const pct of [-1,0.5,BOURSE_MAX_SHARE_PCT + 1,NaN])
       expect(instruction(item,{...fields,pct},desk)).toBeNull();
-    for (const pct of [0,BOURSE_DEFAULT_SHARE_PCT])
+    for (const pct of [0,BOURSE_DEFAULT_SHARE_PCT,BOURSE_DEFAULT_SHARE_PCT + 1,BOURSE_MAX_SHARE_PCT])
       expect(instruction(item,{...fields,pct},desk)).toMatchObject({body:{pct}});
     const fresh: Action = {...item,depot:{...depot,sharePct:{}}};
     expect(initialFields(fresh,context()).pct).toBe(BOURSE_DEFAULT_SHARE_PCT);
+  });
+
+  it.each(['en','fr'] as const)('says what a conquest can no longer take before the cap is signed in %s', lang => {
+    const item: Action = {kind:'share',depot,resource:'water'};
+    const fields = {...initialFields(item,context(desk,lang)),pct:100};
+    const t = copy[lang];
+    const raid = t.shareRaid.replace('{plunder}', String(COMBAT.plunderFraction * 100));
+    for (const view of [<Edit item={item} fields={fields} change={() => {}} />,
+      <CommandSummary item={item} fields={fields} />]) {
+      const markup = render(view,desk,lang);
+      for (const text of [t.shareReach,raid,t.shareVital]) expect(markup).toContain(text);
+      // 20 000 mT of stock, locks included, at the chosen cap.
+      expect(markup).toContain(t.shareReach + '</dt><dd>' + context(desk,lang).f.quantity(20_000));
+    }
+    const ore: Action = {kind:'share',depot,resource:'ore'};
+    expect(render(<Edit item={ore} fields={{...fields,pct:0}} change={() => {}} />,desk,lang))
+      .not.toContain(t.shareVital);
   });
 
   it('takes an explicit reward depot and a ship at the origin for a partial load', () => {

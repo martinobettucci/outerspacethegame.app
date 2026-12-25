@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-7 | docs/BOURSE.md §§3/11 | docs/BALANCE_LOG.md Round 34 | docs/MANUAL_PLAN.md §10.83 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O3-4 | docs/BOURSE.md §§2–5/10/11 | docs/DAT.md §14.31 | docs/SCHEMA.md §087 | docs/BALANCE_LOG.md Round 26 | docs/MANUAL_PLAN.md §10.30 */
 /** @spec docs/BACKLOG.md#O3-2e | docs/BOURSE.md §§1–13 | docs/SCHEMA.md §088 | docs/DAT.md §14.32 | docs/DESIGN_SYSTEM_APP.md §14.53 | docs/MANUAL_PLAN.md §10.31 */
@@ -51,7 +52,7 @@ export function setShare(pool: pg.Pool, player: string, body: string, resource: 
     await visibleWorld(c, player, body);
     const world = (await lockScope(c, [], [body])).get(body)!;
     if (world.owner_id !== player) forbidden(notices.doNotControlDepot);
-    if (!Number.isInteger(pct) || pct < 0 || pct > rules.BOURSE_DEFAULT_SHARE_PCT) {
+    if (!Number.isInteger(pct) || pct < 0 || pct > rules.BOURSE_MAX_SHARE_PCT) {
       unavailable(notices.chooseShareWithinPermittedDepot);
     }
     await requireWorldService(c, body, 'newMarket', true);

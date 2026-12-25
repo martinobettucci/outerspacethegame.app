@@ -628,10 +628,13 @@ attributed and are left alone.
 ### 087 — Remote stock exposure
 
 O3.4, BOURSE §§3/11. Clamp earlier individual settings in bourse_shares to
-the new 0–50 range before replacing the percentage check. No row means the
-shared maximum. No migration of amounts, possessions, bonds, receipts or
-event times. Restore the earlier settings from a matching backup if the
-previous ceiling is needed again.
+0–50 before replacing the percentage check. No migration of amounts,
+possessions, bonds, receipts or event times.
+
+Migration 115 (O3.7) widens the check to 0–100. No row is rewritten: a world
+without a row stays at the shared default of 50, and a stored share keeps its
+value. To roll back, set every share above 50 to 50 and restore the 0–50 check;
+signed orders and rewards stay as they are.
 
 ### 088 — Dated markets and covered rights
 

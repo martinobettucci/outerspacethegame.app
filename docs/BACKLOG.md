@@ -33,7 +33,7 @@ Owner rule, 2026-12-25: new feedback goes to the bottom of this list with what w
 1. O1.58, inside the spaceport and the warehouse, then O1.59, inside every other building: owner proposal, specified, not started.
 2. O1.66, every window still in the former interface moves to the bridge look: owner feedback, inventory done, 10 batches left, the planet inspector first.
 3. O2.38, then O2.39: supplies by people aboard, then mixed populations on each world. Owner decision, specified, not started.
-4. O2.42, O2.43 and O3.7, three owner decisions that the game applies only in part: found by O6.47, not started.
+4. O2.42 and O2.43, two owner decisions that the game applies only in part: found by O6.47, not started.
 5. O2.40 and O1.68, characters whose statistics and face are their own: found by O6.47, not started.
 6. O2.45, the accessories set aside: found by O6.47, not started.
 7. O4.22, one battlefield per range: found by O6.47, not started.
@@ -48,7 +48,8 @@ Owner rule, 2026-12-25: new feedback goes to the bottom of this list with what w
 16. O1.73, the world keys follow a conquest from every station: found while proving O4.20, not started.
 17. O1.74, French figures with a point: found while proving O1.52, not started.
 18. O1.75, painted maps for the debris, with Codex after its renewal: found while integrating O1.67, not started.
-19. Full campaign on the synchronised tree, then statuses and report.
+19. O3.11, a carrier reward used as a shelter from plunder: found by O3.7, not started.
+20. Full campaign on the synchronised tree, then statuses and report.
 
 ## O — Across The Galaxies overhaul (owner directive 2026-12-23)
 
@@ -379,7 +380,10 @@ and W/R rows remain the inventory for individual mechanics.
 - [~] O3.6 · Played proofs of trade and diplomacy. CLAUDE.md §15, DIPLOMACY §§1, 3, 7, EXCHANGE §7, COMBAT §1, GAME_BOOK §§11, 19, 23. Four journeys start on the home page: `scanSale` (price, debit, receipt, dated copy reopened after the world has changed), `factionHail` (hail through a member world, then the retired banner), `worldSale` (typed name, disclosure, title and seated governor at the buyer, proceeds collected) and `landingClearance` (refusal, clearance, truce at the dock, engagement in the hover band). Each one plays at 1440 × 900 and 1280 × 800 and reads one of its screens in French. `foundingBond` proves in the database that a bound founding world refuses sale and occupation, also after it is settled again. `treatyRequests` sends the refused orders directly to the server. Delivered and reviewed. The full campaign remains.
 
 <a id="O3-7"></a>
-- [ ] O3.7 · The share exposed on the Exchange is free. BOURSE §§3, 11, SCHEMA §087. Owner decision, 2026-12-24: each planet freely sets the share of its stock exposed. The game refuses more than 50 % (`server/src/bourse/places.ts:54`, `shared/src/bourse.ts:17`, also `server/src/api/bourse.ts:104`, `shared/src/bourse.ts:270`, `client/src/bourse/Command.tsx:31`, `client/src/bourse/review.ts:39`), a limit added by an agent the same day so that plunder keeps something to take. Decided: allow 0 to 100 %, keep 50 % by default, keep the vital minimum, and say on the screen what a raid can no longer take. Orders in force do not move. Balance round on plunder. If the owner prefers the limit, close this unit and date the decision in BOURSE §3.
+- [~] O3.7 · The share exposed on the Exchange is free. BOURSE §§3, 11, SCHEMA §087. Owner decision, 2026-12-24. Delivered: 0 to 100 % per world and resource, 50 % until the owner chooses, vital minimum unchanged, orders in force unmoved, migration 115. Before signing, the screen says what a conqueror can no longer take, and the Codex says it in both languages. Proven by shared, client and server tests at TIME_SCALE 1 and 3600, direct requests, one technical browser spec and a played proof at three sizes in both languages. Plunder round: BALANCE_LOG Round 34. Remaining: full campaign.
+
+<a id="O3-11"></a>
+- [ ] O3.11 · A carrier reward nobody accepted is no shelter from plunder. BOURSE §§3, 11, BALANCE_LOG Round 34. Measured in O3.7: one trade of 0.1 T allows a carrier reward that locks a whole stock with no bond and no deadline. A conquest leaves it, and the former owner takes it back afterwards. Decided on the precedent of the resting order: an offer that no pilot has accepted returns to the stock before the plunder, and is closed with a notice to its author. An accepted reward keeps its cover. Codex, both languages, direct requests, played proof.
 
 <a id="O3-8"></a>
 - [ ] O3.8 · Fuel is accepted everywhere. EXCHANGE §§11.1–11.3, 11.5, GAME_BOOK §13, DESIGN_GUIDE §§11.2, 11.5. Owner decision, 2026-12-25: nobody is stuck for lack of the asked good. Each world sets its rate for each good against the three star-fuels and can refuse none. Everything offered can be paid in fuel. Fuel itself is sold only as a pair of a market. The game proposes a fair value from the census to the owner who sets a rate, without saying how. One shared payment function for every surface, never one per screen. Twenty payments are concerned, listed in EXCHANGE §11.2. Five of them share one debit (`server/src/services/exchangeSwap.ts:81`), but automatic purchases (`hoverTrade.ts:103`), trade flights (`flightCargo.ts:133-137`) and gates (`flightSnapshot.ts:98`, `flightCargo.ts:76-80`) check the hold on their own first. An automatic purchase skips a pair in silence when the good is missing: name the reason. Start with tolls and markets, then sales between players, recruitment and the Exchange: the unit closes when all are covered. Migration, tests of EXCHANGE §11.6, Codex, played proof.

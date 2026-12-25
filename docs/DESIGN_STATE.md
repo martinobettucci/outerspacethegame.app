@@ -105,7 +105,7 @@ Established on 2026-12-25 by reading the documents, the journal and the code
 | Galactic Exchange | Orders by correspondence on visited places with a merchant governor | 2026-12-24 | [BOURSE §1](BOURSE.md#1-places-and-access) | served | O3.2 |
 | Titles and convoys | Gains stay titles until delivery. A carrier may be hired | 2026-12-24 | [BOURSE §4](BOURSE.md#4-titles-netting-and-settlement) | served | – |
 | Forwards and options | Always covered, with an end date | 2026-12-24 | [BOURSE §7](BOURSE.md#7-terms-and-covered-options--second-stage) | served | – |
-| Exposed share of a stock | Set freely by each planet. The game stops at half | 2026-12-24 | [BOURSE §3](BOURSE.md#3-cover-always-complete) | partly served | O3.7 |
+| Exposed share of a stock | Set freely by each planet, 50 % by default | 2026-12-24 | [BOURSE §3](BOURSE.md#3-cover-always-complete) | implemented | O3.7 |
 | Access to the Exchange | A station of the bridge, not a channel of the news set | 2026-12-25 | [BOURSE §9](BOURSE.md#9-on-screen) | served, proof open | O1.55 |
 
 ## Ships and movement

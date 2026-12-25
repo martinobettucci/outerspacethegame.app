@@ -170,7 +170,7 @@ with the owner.
   - The receiver allows searching, comparing and ordering. It reveals no unknown world and no price of one. It is a station of the bridge (2026-12-25).
   - Offers are compared for the asked quantity, with the depth, the age of the last trade and the cost of the trip.
   - Local barter and the Exchange coexist on the same goods. Prices are in goods.
-  - Each planet freely sets the share of its stock exposed. The minimum of provisions is protected. In the game the share stops at half: BACKLOG O3.7.
+  - Each planet freely sets the share of its stock exposed. The minimum of provisions is protected. In the code, not deployed: BACKLOG O3.7.
   - Each place keeps its own book. Only an executed trade moves the last price.
   - Goods engaged on both sides are locked in their depots. What is not executed is released.
   - Gains and purchases stay titles until the circuit is honoured. A title can be resold before collection. Obligations on one good at one depot cancel out.

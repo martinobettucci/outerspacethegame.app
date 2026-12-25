@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O3-7 | docs/BOURSE.md §§3/11 | docs/SCHEMA.md §087 | docs/BALANCE_LOG.md Round 34 | docs/MANUAL_PLAN.md §10.83 */
 /** @verifies docs/BACKLOG.md#O3-4 | docs/BOURSE.md §§2–5/10/11 | docs/DAT.md §14.31 | docs/SCHEMA.md §087 | docs/BALANCE_LOG.md Round 26 | docs/MANUAL_PLAN.md §10.30 */
 /** @verifies docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8,10 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
 import { randomUUID } from 'node:crypto';
@@ -130,6 +131,51 @@ describe('Titles and physical settlement', () => {
     expect(await s.claims(visitor, depot, 'ore', 'bourse_refund')).toBeCloseTo(0.1);
     expect((await s.book(owner)).vault.ore).toBe(1000);
     expect(await s.oreCensus()).toBeCloseTo(initial);
+  });
+
+  async function fall(depot: string, name: string) {
+    const { visitor, pilot } = s;
+    await exchangeTransaction(lab.pool, async (c) => {
+      await c.query('SELECT id FROM bodies WHERE id=$1 FOR UPDATE', [depot]);
+      await conquer(c, { id: randomUUID(), body_id: depot, owner_id: pilot.id, defender_id: visitor.id,
+        actor_id: pilot.ship }, name, Date.now());
+    });
+    await s.check();
+  }
+
+  it('opens the whole stock, keeps signed orders, and lets a conquest take only what is left or resting', async () => {
+    const { visitor, owner } = s;
+    const depot = visitor.home;
+    expect((await s.sign(visitor, s.sell(visitor, 10_000))).receipt)
+      .toMatchObject({ ok: false, refusal: 'share_cap', missingMt: 1000 });
+    await s.post(visitor, 'share', { bodyId: depot, resource: 'ore', pct: 100 });
+    await s.cross(visitor, owner, 10_000);
+    const resting = await s.sign(visitor, s.sell(visitor, 5000));
+    expect(resting.receipt).toMatchObject({ ok: true, lockMt: 5000, bondMt: 500, restingMt: 5000 });
+    // Lowering the cap never moves an order in force.
+    await s.post(visitor, 'share', { bodyId: depot, resource: 'ore', pct: 0 });
+    expect((await s.desk(visitor)).orders.map(o => o.id)).toEqual([resting.orderId]);
+    expect(await s.tons(depot)).toBeCloseTo(3.5);
+    await fall(depot, 'Mine');
+    expect((await s.desk(visitor)).orders).toHaveLength(0);
+    // 3.5 T left and 5.5 T returned by the resting order are exposed. The 11 T lien is not.
+    expect(await s.tons(depot)).toBeCloseTo(9 * COMBAT.plunderFraction);
+    expect(await s.claims(visitor, depot, 'ore', 'plunder')).toBeCloseTo(9 * (1 - COMBAT.plunderFraction));
+    expect((await s.shipment(visitor)).mT).toBe(10_000);
+  });
+
+  it('keeps an offered carrier reward out of a conquest and returns it to its owner as a claim', async () => {
+    const { visitor, owner } = s;
+    const depot = visitor.home;
+    await s.post(visitor, 'share', { bodyId: depot, resource: 'ore', pct: 100 });
+    await s.cross(visitor, owner);
+    const trip = await s.shipment(visitor);
+    await s.post(visitor, 'offer', { tripId: trip.id, reward: { resource: 'ore', mT: 18_000, depotBodyId: depot } });
+    expect(await s.tons(depot)).toBeCloseTo(0.9);
+    await fall(depot, 'Mine');
+    expect(await s.tons(depot)).toBeCloseTo(0.9 * COMBAT.plunderFraction);
+    await s.post(visitor, 'unoffer', { tripId: trip.id });
+    expect(await s.claims(visitor, depot, 'ore', 'bourse_refund')).toBeCloseTo(18);
   });
 
   it('suspends a conquered place even with the same permanent Merchant and drops old share instructions', async () => {

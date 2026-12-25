@@ -778,3 +778,13 @@ The population chapter says, in both languages, that the people of an inhabited 
 ## 10.82 — Debris fields (O1.67)
 
 The flight chapter says, in both languages, what marks a debris field, the five kinds of wreckage, the arc near a world, the cloud in deep space, and that only the fields within sensor range appear. It then explains the card, the Send a ship list, what a hull that cannot leave shows, and where the collector is made. The workshop level is read live from `ITEMS.junk_collector`. No kind of wreckage is tied to a reward, because none exists.
+
+## 10.83 — The share opened to the Exchange
+
+O3.7. In Depots, the share fader runs from nothing to the whole stock. Under it,
+and again on the review before signature, the screen gives the quantity that can
+at most be put out of a conqueror's reach, then what a conquest takes and what it
+cannot take. Water, food and oxygen add that the vital reserve stays. The Codex
+Exchange chapter says the same in English and French, and its exact limits give
+the default share, the highest share and the conqueror's part, read from
+`@atg/shared`.

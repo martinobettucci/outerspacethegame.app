@@ -96,6 +96,7 @@ aucun service déployé, aucun secret provisionné.
 | 112 | `112_boarding_resistance.sql` | Interrompre un abordage seulement quand la cible a de nouveau du carburant utilisable et quelqu’un à bord | 061 | Rétablir `combat_break_hold` de 061, puis DROP du déclencheur `combat_crew_hold` et des deux fonctions. Aucune ligne modifiée |
 | 113 | `113_refusal_details.sql` | Garder la clé et les arguments du refus qui suspend un ordre de vol | 078 | DROP de la colonne `blocked_detail` avant de relancer l’ancien code : il remet `blocked` à null sans vider le détail, ce que la contrainte refuse |
 | 108 | `108_founding_supplies.sql` | Provisions de fondation à bord (`ships.founding_supplies`) et leur déclencheur. Dote une fois les expéditions déjà en route sous l’ancienne règle | 103. Le migrateur l’applique aussi sur une base où 112 est déjà passée | DROP du déclencheur, de sa fonction, puis de la colonne. Les provisions à bord sont perdues. Déployer l’API et le worker ensemble |
+| 115 | `115_bourse_share_free.sql` | Autoriser une part exposée de 0 à 100 % | 087 | Ramener à 50 les parts supérieures, puis rétablir la contrainte 0 à 50 ; les ordres et primes signés restent |
 
 Les numéros absents entre les groupes sont réservés et ne désignent pas des
 migrations manquantes. Appliquer le lot complet sur une base de développement

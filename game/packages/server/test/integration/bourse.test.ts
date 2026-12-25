@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O3-7 | docs/BOURSE.md §§3/11 | docs/SCHEMA.md §087 | docs/BALANCE_LOG.md Round 34 | docs/MANUAL_PLAN.md §10.83 */
 /** @verifies docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 */
 /** @verifies docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 */
 /** @verifies docs/BACKLOG.md#O3-4 | docs/BOURSE.md §§2–5/10/11 | docs/DAT.md §14.31 | docs/SCHEMA.md §087 | docs/BALANCE_LOG.md Round 26 | docs/MANUAL_PLAN.md §10.30 */
@@ -204,14 +205,15 @@ describe('Known places, signing and atomic custody', () => {
     await s.post(owner, 'share', { bodyId, resource: 'ore', pct: 10 }, 404);
     await s.stop(owner, bodyId, true);
     await s.post(owner, 'share', { bodyId, resource: 'ore', pct: 10 }, 403);
-    for (const pct of [-1, 0.1, 51, 100]) {
+    for (const pct of [-1, 0.1, 101]) {
       await s.post(visitor, 'share', { bodyId, resource: 'ore', pct }, 400);
     }
-    await s.post(visitor, 'share', { bodyId, resource: 'ore', pct: 50 });
-    await expect(lab.pool.query(
-      "UPDATE bourse_shares SET pct=51 WHERE body_id=$1 AND resource='ore'", [bodyId],
-    )).rejects.toMatchObject({ code: '23514' });
     expect((await s.desk(visitor)).depots.find(d => d.bodyId === bodyId)?.sharePct.ore).toBe(50);
+    await s.post(visitor, 'share', { bodyId, resource: 'ore', pct: 100 });
+    await expect(lab.pool.query(
+      "UPDATE bourse_shares SET pct=101 WHERE body_id=$1 AND resource='ore'", [bodyId],
+    )).rejects.toMatchObject({ code: '23514' });
+    expect((await s.desk(visitor)).depots.find(d => d.bodyId === bodyId)?.sharePct.ore).toBe(100);
     await s.post(visitor, 'share', { bodyId, resource: 'ore', pct: 10 });
     const posted = await s.sign(visitor, s.sell(visitor));
     expect(posted.receipt).toMatchObject({ ok: true, lockMt: 1000, bondMt: 100 });
@@ -220,6 +222,7 @@ describe('Known places, signing and atomic custody', () => {
     expect((await inspectWorld(lab.pool, place, owner.id, Date.now())).problem).toBe('openMarket');
     await s.post(visitor, 'cancel', { orderId: posted.orderId });
     await s.stock(bodyId, 'water', 3);
+    await s.post(visitor, 'share', { bodyId, resource: 'water', pct: 100 });
     const dry = await s.post<BourseReceipt>(visitor, 'preview', s.buy(visitor));
     expect(dry).toMatchObject({ ok: false, refusal: 'vital_minimum', missingMt: 2200 });
     const sealed = Date.now();

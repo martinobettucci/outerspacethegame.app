@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O3-7 | docs/BOURSE.md §§3/11 | docs/BALANCE_LOG.md Round 34 | docs/MANUAL_PLAN.md §10.83 */
 /** @verifies docs/BACKLOG.md#O3-4 | docs/BOURSE.md §§2–5/10/11 | docs/DAT.md §14.31 | docs/SCHEMA.md §087 | docs/BALANCE_LOG.md Round 26 | docs/MANUAL_PLAN.md §10.30 */
 /** @verifies docs/BACKLOG.md#O3-2e | docs/BOURSE.md §§1–13 | docs/SCHEMA.md §088 | docs/DAT.md §14.32 | docs/DESIGN_SYSTEM_APP.md §14.53 | docs/MANUAL_PLAN.md §10.31 */
 /** @verifies docs/BACKLOG.md#O3-2 | docs/BOURSE.md §1–6, §8, §10 | docs/GAME_BOOK.md §13 | docs/DESIGN_GUIDE.md §11 */
@@ -8,7 +9,7 @@ import { SeededStream } from './rng.js';
 import { containersUsed } from './ships.js';
 import {
   BOURSE_BOND_BP, BOURSE_CARRIER_GUARANTEES_CARGO, BOURSE_DEFAULT_SHARE_PCT, BOURSE_DELIVERY_DAYS,
-  BOURSE_HOUSE_BP, BOURSE_LATE_DAYS, BOURSE_LOAD_HOURS, BOURSE_MAX_MT, BOURSE_MIN_MT,
+  BOURSE_HOUSE_BP, BOURSE_LATE_DAYS, BOURSE_LOAD_HOURS, BOURSE_MAX_MT, BOURSE_MAX_SHARE_PCT, BOURSE_MIN_MT,
   BOURSE_MT_PER_T, BOURSE_ORDER_HOURS, BOURSE_PRICE_SCALE, BOURSE_VITAL_DAYS,
   allocateBourseLoss, bourseBondMt, bourseBook, bourseContainers, bourseExecution, bourseGiveGet,
   bourseHouseFeeMt, bourseLock, boursePair, boursePosition, bourseQuoteMt, bourseShareRoomMt,
@@ -186,7 +187,7 @@ describe('Orders and integer units', () => {
 
 describe('One named depot, full cover', () => {
   it('locks the given leg at the limit and charges only a remote world the rounded-up bond', () => {
-    expect([BOURSE_BOND_BP, BOURSE_HOUSE_BP, BOURSE_DEFAULT_SHARE_PCT]).toEqual([1_000, 25, 50]);
+    expect([BOURSE_BOND_BP, BOURSE_HOUSE_BP, BOURSE_DEFAULT_SHARE_PCT, BOURSE_MAX_SHARE_PCT]).toEqual([1_000, 25, 50, 100]);
     for (const depot of [remote, local, title]) {
       const principal = order('q', 'sell', { depot, baseMt: 101, limitMicros: 2_000_000 });
       const bond = depot.kind === 'world';
@@ -259,7 +260,8 @@ describe('One named depot, full cover', () => {
     expect(bourseShareRoomMt(901, 100, 50)).toBe(400);
     expect(bourseShareRoomMt(901, 100, 0)).toBe(0);
     expect(bourseShareRoomMt(901, 100)).toBe(400);
-    expect(() => bourseShareRoomMt(max, max, 51)).toThrow('invalid_share');
+    expect(bourseShareRoomMt(900, 100, 100)).toBe(900);
+    expect(() => bourseShareRoomMt(max, max, 101)).toThrow('invalid_share');
     expect(bourseShareRoomMt(max, max, 50)).toBe(0);
     const world = { ...stock, lockedMt: 100, sharePct: 50, freeMt: { ore: 900 } };
     const sale = order('s', 'sell', { baseMt: 400, depot: local });
@@ -269,11 +271,25 @@ describe('One named depot, full cover', () => {
     expect(checkBourseCover(sale, { ...world, sharePct: 0 })).toBeNull();
     expect(checkBourseCover({ ...sale, depot: remote }, { ...world, sharePct: 0 }))
       .toMatchObject({ code: 'share_cap', missingMt: 440 });
-    for (const sharePct of [NaN, -1, 0.1, 51, 100, 101]) {
+    for (const sharePct of [NaN, -1, 0.1, 101]) {
       expect(checkBourseCover(sale, { ...stock, sharePct })).toMatchObject({ code: 'invalid_share' });
     }
     expect(checkBourseCover(sale, { ...stock, lockedMt: -1 })).toMatchObject({ code: 'invalid_stock' });
     expect(checkBourseCover(sale, { ...stock, freeMt: { ore: Infinity } })).toMatchObject({ code: 'invalid_stock' });
+  });
+});
+
+describe('The owner opens any part of a stock', () => {
+  it('opens the whole stock at one hundred while the vital minimum still stays', () => {
+    const sale = order('s', 'sell', { baseMt: 2_000 });
+    const world = { ...stock, freeMt: { ore: 2_200 } };
+    expect(checkBourseCover(sale, { ...world, sharePct: 100 })).toBeNull();
+    expect(checkBourseCover(sale, world)).toEqual({ ok: false, code: 'share_cap', missingMt: 1_100 });
+    expect(checkBourseCover(sale, { ...world, sharePct: 99 }))
+      .toEqual({ ok: false, code: 'share_cap', missingMt: 22 });
+    const water = order('w', 'buy', { baseMt: 1_000 });
+    expect(checkBourseCover(water, { ...stock, sharePct: 100, freeMt: { water: 3_859 } }))
+      .toEqual({ ok: false, code: 'vital_minimum', missingMt: 1 });
   });
 });
 

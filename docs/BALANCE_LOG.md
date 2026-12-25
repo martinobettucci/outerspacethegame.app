@@ -1772,3 +1772,33 @@ Development only, O2.37. Measured on 4c7d570, before O2.29 and O2.30 changed fue
 The blocked controls stopped on the price of a recruit (oxygen before, lithium and phosphor after). In two careers of index 2 the last inputs ran out and the ship left with less than 2 T at home.
 
 A starting world holds 22 to 24 T of oxygen and 35 to 39 T of water and food. The residents use about 0.3 T of water and food per day, so the meals and the water must be produced on trace mines. That wait explains most of the delay. The sequence opens its farm late, after the shipyard. A player who farms earlier or buys food should be faster, so read these figures as slow play and not as a floor. Before the change no career reached the window of days 30 to 45 either. Nothing was tuned in this round. O6.49 takes the pace further.
+
+## Round 34. What a conquest takes once a stock is fully open
+
+O3.7. `shareStudy` in `game/packages/shared/src/balance/bourseRound.ts` uses the
+shared cover rules on one world holding 100 T of ore. A conquest takes 25 % of
+what is left in stock. The owner signs the largest legal remote sale, bond
+included, or offers the largest legal carrier reward.
+
+| Share | Sold (T) | Locked (T) | Taken while the order rests (T) | Taken once traded (T) | Taken with a reward offered (T) |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 0 % | 0 | 0 | 25 | 25 | 25 |
+| 25 % | 22.727 | 25 | 25 | 18.75 | 18.75 |
+| 50 % | 45.454 | 50 | 25 | 12.5 | 12.5 |
+| 75 % | 68.181 | 75 | 25 | 6.25 | 6.25 |
+| 100 % | 90.909 | 100 | 25 | 0 | 0 |
+
+A resting order protects nothing at any share. A trade protects its cover, but
+the goods must still reach the buyer within ten game days, with the bond, the
+containers and the convoy at risk. Water, food and oxygen keep the vital reserve.
+
+A carrier reward is cheaper: it needs one executed trade of 0.1 T, then locks
+goods with no bond and no deadline until a pilot accepts or the owner withdraws
+it. A conquest does not return it first. Withdrawn afterwards, it goes back to
+the former owner as a claim (proven on the server). At 100 % a whole stock can
+be sheltered this way. The rule of the
+owner is applied as decided. O3.11 returns an unaccepted reward to the stock
+before the plunder.
+
+Not measured: how often players would arrange such trades, occupation time
+against trade time, and worlds with mixed stocks.
