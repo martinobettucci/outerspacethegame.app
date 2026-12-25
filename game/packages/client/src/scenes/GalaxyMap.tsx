@@ -3,6 +3,7 @@
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-63 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/DESIGN_SYSTEM.md §7 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
+/** @spec docs/BACKLOG.md#O2-43 | docs/FLIGHT.md §14 | docs/DESIGN_SYSTEM_APP.md §14.101 */
 /** @spec docs/BACKLOG.md#O1-65 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.81 | docs/DESIGN_SYSTEM_APP.md §14.9/14.97 | docs/MANUAL_PLAN.md §10.79 */
 /** @spec docs/BACKLOG.md#O1-64 | docs/FLIGHT.md §8/9/21 | docs/DESIGN_SYSTEM_APP.md §14.96 | docs/DAT.md §14.80 | docs/MANUAL_PLAN.md §10.78 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
@@ -509,14 +510,14 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
     reloadPositions(n=>n+1)
   }
   const submitting=useRef(false);
-  const issueOrder=async (target:CourseTarget)=>{
+  const issueOrder=async (target:CourseTarget,keepBehind?:string[])=>{
     if(!targeting||!subject||submitting.current||!validFix(contacts,target))return;
     const coords={x:target.x,y:target.y};
     const departure = legId ? { legId } : { from: { x: subject.x, y: subject.y } };
     const destination = target.id ? { bodyId: target.id, ...departure, to: coords } : { ...coords, ...departure };
     submitting.current=true;
     try{
-      const result=await api.moveShip(targeting.shipId,destination);
+      const result=await api.moveShip(targeting.shipId,destination,keepBehind);
       if(targeting.kind==='ship'){
         setFreeFrom(null);
         setApproaches(current=>({...current,[subject.id]:target.beacon?.kind==='wreck'?target.beacon.id:undefined}));

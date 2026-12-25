@@ -572,8 +572,9 @@ included, in a view of its own (BACKLOG O1.70, not served). A docked ship can fi
 from the carrier.
 
 Each hull size has six berths [TUNE]. Everything hovering with
-the carrier moves with it (owner, 2026-07-21). Today only docked guests and the
-escorts ordered to follow do (BACKLOG O2.43). Once residents are fed,
+the carrier moves with it (owner, 2026-07-21): every own hull within escort
+range that could take an escort order joins at departure, unless the captain
+keeps it behind. Once residents are fed,
 guest crews draw rations from shipboard stores and escorts draw hover
 fuel. A shortfall falls back to the guest's own supplies under FLIGHT
 §§14.4–14.5. An escort can be stranded. For a gate crossing, docked

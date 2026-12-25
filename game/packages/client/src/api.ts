@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-43 | docs/FLIGHT.md §14 | docs/DAT.md §14.84 | docs/DESIGN_SYSTEM_APP.md §14.101 | docs/MANUAL_PLAN.md §10.84 */
 /** @spec docs/BACKLOG.md#O2-37 | docs/BACKLOG.md#O3-5 | docs/DAT.md §14.88 */
 /** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @spec docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 25 | docs/MANUAL_PLAN.md §5 */
@@ -532,12 +533,15 @@ export const api = {
   amendFlight: (shipId:string,change:import('@atg/shared').ProgrammeChange) =>
     call<{programme:import('@atg/shared').FlightRecord|null}>('POST','/ships/'+shipId+'/programme/control',change),
   fleet: () => call<{ ships: ShipView[] }>('GET', '/fleet'),
-  moveShip: (shipId: string, dest: FlightDestination) =>
+  moveShip: (shipId: string, dest: FlightDestination, keepBehind?: string[]) =>
     call<{ arrivesAt: string; fuelBurned: number; distancePc: number; turn?: FlightTurn }>(
       'POST',
       `/ships/${shipId}/move`,
-      dest,
+      keepBehind?.length ? { ...dest, keepBehind } : dest,
     ),
+  /** @spec docs/BACKLOG.md#O2-43 — who would follow a Crusader leaving now, and who would stay. */
+  company: (shipId: string, planetBound: boolean) =>
+    call<{ hulls: import('@atg/shared').CompanyHull[] }>('GET', `/ships/${shipId}/company?planet=${planetBound ? 1 : 0}`),
   /** Construit une sonde — elle reste en SURVOL du monde (2026-07-20). */
   probeFuelOrder:(id:string,order:string[])=>call<{ok:true}>('POST',`/ships/${id}/fuel-order`,{order}),
   buildProbe: (planetId: string, level?: import('@atg/shared').ProbeLevel) =>

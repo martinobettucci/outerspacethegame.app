@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-43 | docs/FLIGHT.md §14 | docs/DAT.md §14.84 | docs/DESIGN_SYSTEM_APP.md §14.101 | docs/MANUAL_PLAN.md §10.84 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
@@ -131,6 +132,7 @@ import {
   undockShip,
   warehouseShip,
 } from '../services/ships.js';
+import { readCompany } from '../services/orbitCompany.js';
 import {
   colonizeShip,
   transferSettlers,
@@ -218,7 +220,9 @@ const buildSchema = z.object({
   recipe: z.string().max(64).nullable().optional(),
 });
 const chartFix=z.object({x:z.number().finite(),y:z.number().finite()}).strict();
-const departure = { from: chartFix.optional(), legId: z.string().uuid().optional() };
+/** @spec docs/BACKLOG.md#O2-43 | docs/FLIGHT.md §14 | docs/DAT.md §14.84 */
+const departure = { from: chartFix.optional(), legId: z.string().uuid().optional(),
+  keepBehind: z.array(z.string().uuid().transform(value=>value.toLowerCase())).max(500).optional() };
 const moveSchema = z.union([
   z.object({ bodyId: z.string().uuid().transform(value=>value.toLowerCase()), ...departure,to:chartFix.optional() }).strict(),
   chartFix.extend(departure),
@@ -729,6 +733,7 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
     try {
       const r = await moveShip(deps.pool, player.id, id, parsed.data, {
         timeScale: deps.config.TIME_SCALE,
+        keepBehind: parsed.data.keepBehind,
       });
       return {
         arrivesAt: r.arrivesAt.toISOString(),
@@ -744,6 +749,16 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
       }
       throw err;
     }
+  });
+
+  /** @spec docs/BACKLOG.md#O2-43 | docs/FLIGHT.md §14 | docs/DAT.md §14.84 */
+  app.get('/ships/:id/company', async (req, reply) => {
+    const player = await requirePlayer(req);
+    const id = z.string().uuid().safeParse((req.params as { id: string }).id);
+    const query = z.object({ planet: z.enum(['0', '1']).default('0') }).safeParse(req.query);
+    if (!id.success || !query.success) return reply.status(400).send({ error: 'invalid_input' });
+    return wrap(reply, () => readCompany(deps.pool, player.id, id.data,
+      { planetBound: query.data.planet === '1', timeScale: deps.config.TIME_SCALE }));
   });
 
   // Refonte sondes (2026-07-20) : build et envoi DÉCOUPLÉS.

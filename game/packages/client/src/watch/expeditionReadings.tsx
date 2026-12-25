@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-43 | docs/FLIGHT.md §14 | docs/DESIGN_SYSTEM_APP.md §14.101 | docs/MANUAL_PLAN.md §10.84 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O2-37 | docs/FLIGHT.md §5 | docs/GAME_BOOK.md §9/14/19 | docs/DESIGN_SYSTEM_APP.md §14.104 | docs/MANUAL_PLAN.md §10.87 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.55, 14.81 | docs/MANUAL_PLAN.md §5 */
@@ -11,6 +12,7 @@ import { levelMark } from '../i18n/catalogue';
 import { formatWatch } from '../i18n/displayUnits';
 import { foundingSupplies } from '@atg/shared';
 import { berthLabels } from '../i18n/berthLabels';
+import { OrbitCompany } from '../components/OrbitCompany';
 import { boostSummary } from '../components/PrimerBoost';
 import { primerLabels } from '../i18n/primerLabels';
 import { entryWindow, FLEET_REVIEW_MS, flightDelay, pacesAfter } from '@atg/shared';
@@ -198,11 +200,14 @@ export function CheckFlight({
   lang,
   now,
   pursuit,
+  company,
 }: {
   plan: DeparturePlan;
   lang: Edition;
   now: number;
   pursuit: boolean;
+  /** The hulls around the departing Crusaders, when the plan has any to list. */
+  company?: { carrier: string; kept: ReadonlySet<string>; codes: ReadonlyMap<string, string>; busy: boolean; onKeep: (id: string) => void };
 }) {
   const fr = lang === 'fr',
     basis = useTimeBasis(),
@@ -220,6 +225,7 @@ export function CheckFlight({
       <span>
         {fmt(plan.to.x, 4)} · {fmt(plan.to.y, 4)} pc
       </span>
+      {company && plan.company && <OrbitCompany lang={lang} hulls={plan.company} {...company} />}
       {plan.instant ? (
         <p>
           {t(

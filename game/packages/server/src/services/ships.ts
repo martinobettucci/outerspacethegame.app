@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-43 | docs/GAME_BOOK.md §14 | docs/FLIGHT.md §14 | docs/DAT.md §14.84 | docs/MANUAL_PLAN.md §10.84 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-64 | docs/GAME_BOOK.md §4 | docs/FLIGHT.md §8/21 | docs/DESIGN_SYSTEM_APP.md §14.5 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
@@ -17,6 +18,7 @@ import { loadFoundingSupplies } from './foundingSupplies.js';
 import { requireYardExit } from './hullExit.js';
 import {assertIndependentFlight} from './fleetRoster.js';
 import { notices } from '../messages/catalogue.js';
+import { attachEscort, carriesCompany, lockCompany, musterCompany, type CompanyChoice } from './orbitCompany.js';
 import { merchantDeparted } from '../bourse/places.js';
 /** @spec docs/BACKLOG.md#O2-25 | docs/FLIGHT.md §8/20/21 | docs/DESIGN_GUIDE.md §9.1 | docs/SCHEMA.md §095 | docs/MANUAL_PLAN.md §5 */
 import { randomUUID } from 'node:crypto';
@@ -74,6 +76,7 @@ import {
   BUILD_FUEL_FRACTION,
   effectiveTankU,
   flightDrive, settlerTripRisk,
+  ESCORT_RANGE_PC,
   isCrusader,
   paxMult,
   retrieveTimeMult,
@@ -288,7 +291,7 @@ async function carrierFor(
   return host;
 }
 
-async function requireClearLines(client: pg.PoolClient, vessels: pg.QueryResultRow[]) {
+export async function requireClearLines(client: pg.PoolClient, vessels: pg.QueryResultRow[]) {
   const { rowCount } = await client.query(
     'SELECT 1 FROM ships WHERE transfer_target_id=ANY($1::uuid[]) LIMIT 1',[vessels.map(s=>s.id)],
   );
@@ -627,6 +630,7 @@ export interface WingDeparture {
   /** Chart read before the first hull leaves. A hull under way loses sight of
    * its star, which must not deprive the hulls that leave after it. */
   stars?:KnownStars
+  company?:CompanyChoice
 }
 
 export async function moveShip(
@@ -634,7 +638,7 @@ export async function moveShip(
   playerId: string,
   shipId: string,
   dest: FlightDestination,
-  opts: { nowMs?: number; timeScale?: number } = {},
+  opts: { nowMs?: number; timeScale?: number; keepBehind?: readonly string[] } = {},
 ): Promise<FlightResult> {
   const timeScale = Math.max(opts.timeScale ?? 1, 1e-9);
   const client = await pool.connect();
@@ -642,7 +646,8 @@ export async function moveShip(
     await client.query('BEGIN');
     // Match the worker's lock order before replacing its pending events.
     await lockTimeline(client, 'order');
-    const result = await dispatchFlight(client, playerId, shipId, dest, opts.nowMs, timeScale);
+    const result = await dispatchFlight(client, playerId, shipId, dest, opts.nowMs, timeScale,
+      'console', undefined, undefined, opts.keepBehind);
     await suspendForCourse(client, shipId, !!result.turn);
     await client.query('COMMIT');
     return result;
@@ -663,6 +668,7 @@ export async function dispatchFlight(
   mode: 'console' | 'programme' | 'survival' = 'console',
   protectedStock?: { resource:string; floor:number },
   wing?:WingDeparture,
+  keepBehind:readonly string[]=[],
 ): Promise<FlightResult> {
   // Use the same world -> hull order as a moving berth and gate access.
   // Read only links belonging to this captain, then recheck under the hull lock.
@@ -675,6 +681,7 @@ export async function dispatchFlight(
      WHERE h.id=$1 AND h.owner_id=$2 ORDER BY b.id FOR UPDATE OF b`,[shipId,playerId,targetId])
   const source=worlds.find(world=>world.origin)
   const target=worlds.find(world=>world.id===targetId)
+  await lockCompany(client, playerId, shipId)
   const { rows } = await client.query(
     `SELECT * FROM ships WHERE id = $1 FOR UPDATE`,
     [shipId],
@@ -773,7 +780,14 @@ export async function dispatchFlight(
   }
 
   if(!turning)await checkDeparture(client,ship,nowMs);
-  const followers=await prepareConvoy(client,ship,nowMs,false,wing?.checkOnly);
+  /** @spec docs/BACKLOG.md#O2-43 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.84 */
+  const choice:CompanyChoice=wing?.company??{keepBehind:new Set(keepBehind)};
+  if(carriesCompany(ship) && !wing?.checkOnly) await musterCompany(client,ship,nowMs,{...choice,
+    planetBound:'bodyId' in dest && target?.body_type==='planet',
+    release:hull=>keepAtDeparture(client,playerId,hull,ship,nowMs)});
+  // A review changes nothing, so it leaves the kept escorts out by hand.
+  const followers=(await prepareConvoy(client,ship,nowMs,false,wing?.checkOnly))
+    .filter(g=>!wing?.checkOnly||!choice.keepBehind.has(g.id));
   const origin = shipPosition(ship, nowMs);
   const carriesSettlers=ship.settlers>0||followers.some(g=>g.settlers>0);
   // Résolution de la destination.
@@ -1783,21 +1797,10 @@ export async function hoverAtCrusader(
       throw new CommandError('not_available', notices.waitCrusaderStopOrHover);
     }
     const d = Math.hypot(guest.x - host.x, guest.y - host.y);
-    if (d > 1 + 1e-9) {
+    if (d > ESCORT_RANGE_PC + 1e-9) {
       throw new CommandError('not_available', notices.escortDistance(d.toFixed(2)));
     }
-    await client.query(
-      `UPDATE ships
-         SET status = 'hovering', hover_body_id = NULL,
-             docked_body_id = NULL, docked_at = NULL,
-             follow_ship_id = $2, x = $3, y = $4
-       WHERE id = $1`,
-      [shipId, crusaderId, host.x, host.y],
-    );
-    const { rows: fresh } = await client.query(`SELECT * FROM ships WHERE id = $1`, [shipId]);
-    await rebaseShipDrain(client, fresh[0], nowMs, 'none', { survivalServed: true });
-    await wakeCarrier(client,host.id,nowMs);
-    await refreshOrbit(client,guest,nowMs);
+    await attachEscort(client, guest, host, nowMs);
     await contactAtRest(client, shipId, nowMs);
     await leaveProgramme(client, shipId);
     await client.query('COMMIT');
@@ -1808,6 +1811,43 @@ export async function hoverAtCrusader(
   } finally {
     client.release();
   }
+}
+
+/** Into the orbit of an own world the carrier is stopped over, or into open
+ * space. The caller has checked the right to leave. */
+async function leaveCarrier(
+  client: pg.PoolClient, ship: pg.QueryResultRow, nowMs: number,
+  orbit?: pg.QueryResultRow,
+) {
+  if (orbit) {
+    await client.query(
+      `UPDATE ships SET status='hovering',follow_ship_id=NULL,docked_at=NULL,
+        hover_body_id=$2,x=$3,y=$4 WHERE id=$1`,
+      [ship.id,orbit.id,orbit.x,orbit.y],
+    );
+    await recomputePlanetRates(client,orbit.id,nowMs);
+  } else {
+    const fresh=await dropFromCarrier(client,ship,nowMs);
+    await rebaseShipDrain(client, fresh, nowMs, 'tank');
+  }
+  await contactAtRest(client, ship.id, nowMs);
+  await leaveProgramme(client, ship.id);
+}
+
+/** @spec docs/BACKLOG.md#O2-43 | docs/FLIGHT.md §14 | docs/DAT.md §14.84 */
+/** An escort kept behind separates under the same conditions as by hand. */
+async function keepAtDeparture(
+  client: pg.PoolClient, playerId: string, guest: pg.QueryResultRow,
+  host: pg.QueryResultRow, nowMs: number,
+) {
+  await requireLaunchCrew(client, guest);
+  await requirePortMovement(client, guest, nowMs);
+  requireFlightStores(guest as ShipRow, nowMs);
+  const { rows: [body] } = host.status === 'hovering' && host.hover_body_id ? await client.query(
+    "SELECT id,x,y FROM bodies WHERE id=$1 AND owner_id=$2 AND body_type='planet' AND NOT (coalesce(config,'{}'::jsonb) @> '{\"annihilated\":true}'::jsonb)",
+    [host.hover_body_id, playerId],
+  ) : { rows: [] };
+  await leaveCarrier(client, guest, nowMs, body && host.x === body.x && host.y === body.y ? body : undefined);
 }
 
 /** Ordinary separation follows the host even in flight. Orbital release
@@ -1849,18 +1889,8 @@ export async function undockFromCrusader(
           host.x !== body.x || host.y !== body.y) {
         throw new CommandError('not_available', notices.carrierNoLongerOrbit);
       }
-      await client.query(
-        `UPDATE ships SET status='hovering',follow_ship_id=NULL,docked_at=NULL,
-          hover_body_id=$2,x=$3,y=$4 WHERE id=$1`,
-        [shipId,body.id,body.x,body.y],
-      );
-      await recomputePlanetRates(client,body.id,nowMs);
-    } else {
-      const fresh=await dropFromCarrier(client,ship,nowMs);
-      await rebaseShipDrain(client, fresh, nowMs, 'tank');
     }
-    await contactAtRest(client, shipId, nowMs);
-    await leaveProgramme(client, shipId);
+    await leaveCarrier(client, ship, nowMs, opts.orbitBodyId ? body : undefined);
     await client.query('COMMIT');
     return { status: opts.orbitBodyId ? 'hovering' : 'idle' };
   } catch (err) {

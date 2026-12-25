@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-43 | docs/FLIGHT.md §14/25 | docs/DAT.md §14.84 */
 /** @spec docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 26 | docs/FLIGHT.md §8/20 | docs/SCHEMA.md §095 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §19 | docs/DAT.md §14.88 */
 /** @spec docs/BACKLOG.md#O4-9 | docs/FLEET_INSTRUCTIONS.md §10 | docs/COMBAT.md §20 | docs/DAT.md §14.47 | docs/DESIGN_SYSTEM_APP.md §14.68 | docs/MANUAL_PLAN.md §10.47 */
@@ -7,6 +8,7 @@
 /** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
 /** @spec docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
 import type { CombatSide, CombatWatch, ShipContact } from './combat.js';
+import type { CompanyHull } from './company.js';
 import { samePosition } from './orbitals.js';
 import { pacesAfter, planTrip, type TripPace } from './trip.js';
 import type { Vec2 } from './types.js';
@@ -28,6 +30,8 @@ export type Objective =
 export interface ExpeditionDraft {
   wing: ExpeditionWing;
   goal: Objective;
+  /** Hulls a Crusader of the wing must not take along (O2.43). */
+  keepBehind?: string[];
 }
 export interface ThreatRecord {
   id: string;
@@ -97,6 +101,8 @@ export interface DeparturePlan {
   firstShot?: number;
   camp?: CombatSide;
   charges: DepartureCheck[];
+  /** What leaves with a Crusader of the wing, and what stays (O2.43). */
+  company?: CompanyHull[];
   signature: string;
   instant: boolean;
 }
@@ -139,7 +145,10 @@ export type FleetInstruction =
  * even when a different vessel now needs less. The database supplies
  * both snapshots. Admission and signature expiry are checked separately. */
 export function withinFlightReview(plan: DeparturePlan, approved: DeparturePlan) {
+  const takes = (p: DeparturePlan) =>
+    (p.company ?? []).filter((h) => h.follows).map((h) => h.id).sort().join();
   return (
+    takes(plan) === takes(approved) &&
     plan.instant === approved.instant &&
     plan.speed === approved.speed &&
     // A boost that ran out since the review changes the trip that was approved.

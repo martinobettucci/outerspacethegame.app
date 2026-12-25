@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-43 | docs/FLIGHT.md §14 | docs/GAME_BOOK.md §14 | docs/MANUAL_PLAN.md §10.84 */
 /** @spec docs/BACKLOG.md#O1-67 | docs/GAME_BOOK.md §22 | docs/MANUAL_PLAN.md §§5, 10.82 */
 /** @spec docs/BACKLOG.md#O1-65 | docs/GAME_BOOK.md §4 | docs/MANUAL_PLAN.md §5/10.79 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
@@ -29,6 +30,7 @@ import {
   HAZARD_RADIUS_PC, HULL_WEAR_FLOOR_HP, HULL_WEAR_FRACTION_PER_DAY,
   JUNK_IMPACT_HP_PER_T, JUNK_HAZARD_HP_PER_T_PER_DAY,
 } from '@atg/shared';
+import { ESCORT_RANGE_PC } from '@atg/shared';
 import { diplomacyFacts } from './diplomacyFacts';
 import { combatFacts } from './combatFacts';
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P2.codex; docs/MANUAL_PLAN.md §2–§7. */
@@ -199,6 +201,7 @@ export const CODEX_FACTS = {
   crusaderMigrationFraction: CRUSADER.migrationFraction,
   crusaderFixedJobs: CRUSADER.fixedJobs,
   crusaderDocksPerSize: crusaderDocks(),
+  crusaderEscortRange: ESCORT_RANGE_PC,
   crusaderItemCap: itemCapacity(CRUSADER.infra.warehouses as unknown as number[]),
 } as const;
 

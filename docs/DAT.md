@@ -1796,3 +1796,23 @@ The dome adds no field, table or request. `scenes/settlement.ts` derives the loo
 - **Authority.** No new rule and no migration. `visibleJunkFields` filters by radar range on the server. `debrisSight.test.ts` proves it by direct requests at ×1 and ×3600: a field out of range is absent, another captain does not receive it, and a request without a session is refused.
 - **Demo data.** `prepareCareer.ts debris` lays three fields for each of two captains through `depositJunkAt`, the service that lost cargo uses. One captain has a collector, the other does not.
 - **Cost.** Old and new models were drawn in turn in one page (Radeon 680M, 1440×900, 60 pieces per field), on a machine busy with other work, so the best of eight rounds is kept. One field holds 13,572 to 17,026 triangles in 5 or 6 draw calls, against 23,520 in 4. Three fields take 1.8 ms per frame against 1.0. Twenty fields hold 305,320 triangles in 112 calls against 470,400 in 80, and take 8.1 to 10.8 ms against 4.0 to 5.0. The geometry is a third lighter and the drawing about twice as long, because every surface now reads colour, normal, bump and roughness maps. Script time per frame is unchanged, about 0.5 ms for twenty fields. The geometry of a family is built once: 8 to 10 ms for twenty fields when warm.
+
+## 14.84 — The company of a Crusader (O2.43)
+
+- `services/orbitCompany.ts` holds the rule. `lockCompany` takes every
+  candidate `FOR UPDATE`, ordered by id, before the carrier row, the order of
+  the other escort commands. `musterCompany` runs inside the departure
+  transaction; `attachEscort` is shared with the escort order.
+- `GET /ships/:id/company?planet=0|1` → `{ hulls: CompanyHull[] }`
+  (`@atg/shared/company.ts`), read in a `REPEATABLE READ READ ONLY`
+  transaction that is rolled back. 401 without session, 403 for another
+  commander's ship, 400 for a malformed query.
+- `POST /ships/:id/move` and the fleet departure draft accept
+  `keepBehind: uuid[]` (at most 500). No table and no migration: the choice
+  lives in the order.
+- Fleet departures carry `DeparturePlan.company`; the ids of the followers
+  are part of `withinFlightReview`, so a changed company needs a new review.
+  Automatic departures pass no choice and take every eligible hull.
+- The client polls the list every five seconds while the course review is
+  open; the launch waits for the first answer, and a failed read says that
+  every eligible hull will leave.

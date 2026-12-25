@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-43 | docs/GAME_BOOK.md §14 | docs/FLIGHT.md §14 | docs/DESIGN_SYSTEM.md §§6.16/9 | docs/DESIGN_SYSTEM_APP.md §14.101 | docs/MANUAL_PLAN.md §10.84 */
 /** @spec docs/BACKLOG.md#O1-64 | docs/FLIGHT.md §8/9/21 | docs/DESIGN_SYSTEM_APP.md §14.96 | docs/DAT.md §14.80 | docs/MANUAL_PLAN.md §10.78 */
 /** @spec docs/BACKLOG.md#O1-56 | docs/FLIGHT.md §27.1 | docs/GAME_BOOK.md §21 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/MANUAL_PLAN.md §10.49 */
 /** @spec docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 26 | docs/FLIGHT.md §8/20 | docs/MANUAL_PLAN.md §5 */
@@ -14,6 +15,7 @@ import { SupplyReview, awaitingSupplies, pantryOf, supplyHold, type Pantry } fro
 import { berthLabels } from '../i18n/berthLabels';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { helmLabels } from '../i18n/helmLabels';
+import { orbitLabels } from '../i18n/orbitLabels';
 import { engineLabels } from '../i18n/engineLabels';
 import { engineEffect } from './EngineComparison';
 import { boostSummary } from './PrimerBoost';
@@ -37,8 +39,9 @@ import { courseDeparture, currentCourse, gradeList } from './courseTurn';
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §8.8/10.4 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/MANUAL_PLAN.md §5 */
 import { CourseHazards, flownLeg, plottedLeg } from './CourseHazards';
+import { OrbitCompany } from './OrbitCompany';
 import type { JunkFieldView } from '../api';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ArrowLeft, ArrowRight, Fuel, Lock, Users, X } from 'lucide-react';
 import {
@@ -48,6 +51,9 @@ import {
   returnPassage,
   GAME_DAY_SECONDS,
   GRAVITY_SLING,
+  isCrusader,
+  travelsWith,
+  type CompanyHull,
   type InstalledUpgrades,
   SURVIVAL_ALARM_FRACTION,
   fleeAlarmFraction,
@@ -131,7 +137,7 @@ export function CourseReview({
   surveyLive: boolean;
   wrecks?: DerelictView[];
   sight?: CourseSight;
-  launch: (target:CourseTarget) => Promise<void>;
+  launch: (target:CourseTarget, keepBehind?:string[]) => Promise<void>;
   back: () => void;
   cancel: () => void;
 }) {
@@ -160,8 +166,38 @@ export function CourseReview({
   const [start] = useState(() => ({ x: ship.x, y: ship.y, host: ship.followShipId }));
   const changedOrigin = start.host !== ship.followShipId || (!legId && !start.host && !samePosition(ship, start));
   const changedTarget = !!chosen.id && (!source || !samePosition(chosen, source) || (working&&!star));
-  const guests = fleet.filter((o) => o.followShipId === ship.id);
-  const escorts = guests.filter((s) => s.status === 'hovering').length;
+  // A Crusader leaves with its orbit: the server says who can follow, the captain who stays.
+  const carrier = isCrusader(ship.hullCategory, ship.hullSize) && !ship.followShipId;
+  const planetBound = body?.bodyType === 'planet';
+  const companyKey = `${ship.id}:${planetBound}`;
+  const [company, setCompany] = useState<{ key: string; hulls: CompanyHull[] | null }>();
+  const [keptIds, setKeptIds] = useState<string[]>([]);
+  const kept = useMemo(() => new Set(keptIds), [keptIds]);
+  useEffect(() => {
+    if (!carrier) return;
+    let live = true;
+    const load = () =>
+      api
+        .company(ship.id, planetBound)
+        .then(({ hulls }) => {
+          if (live) setCompany({ key: companyKey, hulls });
+        })
+        .catch(() => {
+          if (live) setCompany((last) => ({ key: companyKey, hulls: last?.key === companyKey ? last.hulls : null }));
+        });
+    void load();
+    const timer = setInterval(load, 5000);
+    return () => {
+      live = false;
+      clearInterval(timer);
+    };
+  }, [carrier, ship.id, planetBound, companyKey]);
+  const orbit = carrier && company?.key === companyKey ? company : undefined;
+  const hulls = orbit?.hulls ?? null;
+  const following = new Set((hulls ?? []).filter((h) => travelsWith(h, kept)).map((h) => h.id));
+  // Until the orbit is read, only the craft already attached are known to travel.
+  const guests = fleet.filter((o) => (hulls ? following.has(o.id) : o.followShipId === ship.id));
+  const outside = guests.filter((s) => s.status !== 'docked');
   const passengers = guests.filter((s) => s.settlers > 0);
   const loaded = ship.settlers > 0 || passengers.length > 0;
   const enRoute =
@@ -271,6 +307,8 @@ export function CourseReview({
                           ? legends.blockedDepot
                           : held
                             ? berthLabels[lang][held === 'short' ? 'suppliesMissing' : 'suppliesReading']
+                          : carrier && !orbit
+                            ? orbitLabels[lang].reading
                           : !unknown && left < -1e-9
                             ? legends.blockedShort +
                               routeValue((-left), lang, 2) +
@@ -462,7 +500,11 @@ export function CourseReview({
             </div>
           )}
         </div>
-        <CourseHazards lang={lang} ship={ship} escorts={guests.filter(s => s.status === 'hovering')}
+        {carrier && (
+          <OrbitCompany lang={lang} carrier={ship.name} hulls={hulls} failed={!!orbit && !orbit.hulls} kept={kept} codes={codes}
+            busy={busy} onKeep={(id) => setKeptIds((ids) => (ids.includes(id) ? ids.filter((k) => k !== id) : [...ids, id]))} />
+        )}
+        <CourseHazards lang={lang} ship={ship} escorts={outside}
           flown={legId ? flownLeg(ship, now, me?.timeScale ?? 1) : undefined}
           leg={plottedLeg(departure, target, leg.paces, me?.timeScale ?? 1)}
           slingWear={leg.slingWear} bodies={bodies} fields={fields} codes={codes} live={surveyLive} />
@@ -480,12 +522,6 @@ export function CourseReview({
            <PortClearance destination={where} lang={lang} {...f}/>
           </details>
         })}
-        {guests.length > 0 && (
-          <p>
-            {legends.flyingDocks} {guests.length - escorts} {legends.berthed} {escorts} {legends.escorting}
-            {escorts > 0 && ` ${legends.onlyEscortsShareExposureTo}`}
-          </p>
-        )}
         {passengers.map((s) => (
           <div key={s.id}>
             <strong>
@@ -529,7 +565,8 @@ export function CourseReview({
             onClick={() => {
               if (busy || blocked) return;
               setBusy(true);
-              void launch(target);
+              // Only hulls still listed as able to stay: a stale mark is not an order.
+              void launch(target, (hulls ?? []).filter((h) => h.follows && h.place !== 'berth' && kept.has(h.id)).map((h) => h.id));
             }}
           >
             {busy ? legends.transmitting : legends.launch}

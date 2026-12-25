@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-43 | docs/FLIGHT.md §14 | docs/DESIGN_SYSTEM_APP.md §14.101 | docs/MANUAL_PLAN.md §10.84 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O2-35 | docs/FLIGHT.md §27 | docs/FLEET_INSTRUCTIONS.md §11 | docs/DAT.md §14.49 | docs/DESIGN_SYSTEM_APP.md §14.70 | docs/MANUAL_PLAN.md §10.49 */
 /** @spec docs/BACKLOG.md#O4-10 | docs/COMBAT.md §21 | docs/DAT.md §14.48 | docs/DESIGN_SYSTEM_APP.md §14.69 | docs/MANUAL_PLAN.md §10.48 */
@@ -35,6 +36,8 @@ import type {
   Objective,
   SortieSignal,
 } from '@atg/shared';
+import { isCrusader } from '@atg/shared';
+import { callSigns } from '../components/callSigns';
 import { api, call, type GalaxyBody, type ShipView } from '../api';
 import { Analog } from '../components/Hardware';
 import { HunterScope } from './HunterScope';
@@ -120,6 +123,7 @@ export function ExpeditionDesk({ lang, ships, initial, battle, sighting, error, 
     sequence = useRef(0);
   const panel = useRef<HTMLDivElement>(null);
   const review = useRef<HTMLButtonElement>(null);
+  const toggled = useRef<string>();
   const cancel = useRef<HTMLButtonElement>(null);
   const nameField = useRef<HTMLInputElement>(null);
   const choice = useRef<HTMLSelectElement>(null);
@@ -245,7 +249,12 @@ export function ExpeditionDesk({ lang, ships, initial, battle, sighting, error, 
     }
   }, [ticket, invalidTarget, lang]);
   useEffect(() => {
-    if (ticket || tab === 'release') cancel.current?.focus();
+    // A keep toggle re-reads the review in place: the key pressed keeps the focus.
+    const hull = toggled.current;
+    toggled.current = undefined;
+    const key = hull && ticket ? panel.current?.querySelector<HTMLElement>(`[data-hull="${hull}"]`) : null;
+    if (key) key.focus({ preventScroll: true });
+    else if (ticket || tab === 'release') cancel.current?.focus();
     else if (tab === 'organize') nameField.current?.focus();
   }, [tab, ticket]);
   useEffect(() => {
@@ -275,7 +284,7 @@ export function ExpeditionDesk({ lang, ships, initial, battle, sighting, error, 
       const reply = await call<unknown>('POST', '/fleets/orders', order, viewer);
       if (order.action === 'review') {
         seal({ draft: order.draft, plan: reply as DeparturePlan });
-        if (panel.current) panel.current.scrollTop = 0;
+        if (panel.current && !toggled.current) panel.current.scrollTop = 0;
         return;
       }
       if (order.action === 'send' || order.action === 'stop') {
@@ -295,6 +304,7 @@ export function ExpeditionDesk({ lang, ships, initial, battle, sighting, error, 
       }
       retry();
     } catch (e) {
+      toggled.current = undefined;
       if (order.action === 'send') {
         seal(undefined);
         focusReview();
@@ -306,6 +316,14 @@ export function ExpeditionDesk({ lang, ships, initial, battle, sighting, error, 
       sequence.current++;
       reload((n) => n + 1);
     }
+  }
+  /** A new keep choice needs its own signed review. */
+  function keepBehind(id: string) {
+    if (!ticket || entering.current) return;
+    const kept = ticket.draft.keepBehind ?? [];
+    const next = kept.includes(id) ? kept.filter((k) => k !== id) : [...kept, id];
+    toggled.current = id;
+    void issue({ action: 'review', draft: { ...ticket.draft, keepBehind: next.length ? next : undefined } });
   }
   function assess() {
     if ((!current && !single) || invalidTarget || !deskOK) return;
@@ -667,7 +685,14 @@ export function ExpeditionDesk({ lang, ships, initial, battle, sighting, error, 
                 </p>
               </>
             ) : visible && ticket ? (
-              <CheckFlight lang={lang} now={now} plan={ticket.plan} pursuit={goal === 'vengeance'} />
+              <CheckFlight lang={lang} now={now} plan={ticket.plan} pursuit={goal === 'vengeance'}
+                company={{
+                  carrier: members.filter((s) => isCrusader(s.hullCategory, s.hullSize)).map((s) => s.name).join(' · '),
+                  kept: new Set(ticket.draft.keepBehind),
+                  codes: callSigns(ships.map((s) => s.id)),
+                  busy,
+                  onKeep: keepBehind,
+                }} />
             ) : (
               <div className="wing-orders">
                 <h3>

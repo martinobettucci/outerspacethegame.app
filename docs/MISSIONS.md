@@ -15,7 +15,7 @@ session `d6a714f1`. Dossiers : `.tmp/claude/<mission>-u/`.
 
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
-| `claude -p`, Sonnet | `.tmp/claude/owner-rules-u/MISSION.md` | `owner-rules` (O2.42, O2.43, O3.7) | en cours, lancée 25/12 18:58, deux heures au plus |
+| `claude -p`, Sonnet | `.tmp/claude/owner-rules-u/MISSION.md` | `owner-rules` (O2.42 ; O3.7 et O2.43 intégrées) | en cours, lancée 25/12 18:58, deux heures au plus |
 | `claude -p`, Sonnet | `.tmp/claude/codex-chapters-u/MISSION.md` | `codex-chapters` (O1.53, chapitres découverte et gouvernance) | en cours, lancée 25/12 19:46, deux heures au plus |
 | `claude -p`, Opus | `.tmp/claude/crew-peoples-u/MISSION.md` | `crew-peoples` (O2.38) | en cours, lancée 25/12 19:46, deux heures au plus |
 | `claude -p`, Opus | `.tmp/claude/battlefields-u/MISSION.md` | `battlefields` (O4.22) | en cours, lancée 25/12 19:46, deux heures au plus |

@@ -40,7 +40,8 @@ const goal=z.discriminatedUnion('kind',[
  z.object({kind:z.literal('relief'),battleId:id}).strict(),
  z.object({kind:z.literal('vengeance'),sightingId:id,extraPc:z.number().finite().min(0).max(UNIVERSE_SIZE_PC),reserve:z.number().finite().min(0).max(UNIVERSE_SIZE_PC)}).strict(),
 ])
-const departure=z.object({wing,goal}).strict()
+/** @spec docs/BACKLOG.md#O2-43 | docs/FLIGHT.md §14 */
+const departure=z.object({wing,goal,keepBehind:z.array(id).max(500).optional()}).strict()
 export const fleetSchema:z.ZodType<FleetInstruction>=z.discriminatedUnion('action',[
  z.object({action:z.literal('organize'),draft:z.object({name:z.string().trim().min(1).max(48),members:shipIds,current:group.optional()}).strict()}).strict(),
  z.object({action:z.literal('dissolve'),group}).strict(),

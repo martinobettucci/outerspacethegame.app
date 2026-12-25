@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-43 | docs/FLIGHT.md §14 | docs/GAME_BOOK.md §14 | docs/MANUAL_PLAN.md §10.84 */
 /** @spec docs/BACKLOG.md#O1-67 | docs/GAME_BOOK.md §22 | docs/MANUAL_PLAN.md §§5, 10.82 */
 /** @spec docs/BACKLOG.md#O1-72 | docs/GAME_BOOK.md §10 | docs/MANUAL_PLAN.md §10.81 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
@@ -627,6 +628,7 @@ function CrusaderBody() {
       <p>{c.crusader.lead}</p>
       <p className="ls-codex-warn">{c.crusader.breath}</p>
       <p>{c.crusader.docks}</p>
+      <p>{c.crusader.company(count(f.crusaderEscortRange))}</p>
       <p>{c.crusader.supply}</p>
       <Passage topic="workshops" />
       <p>{c.crusader.fabrication}</p>

@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
+/** @spec docs/BACKLOG.md#O2-43 | docs/FLIGHT.md §14 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 import { pair } from './facts.js';
 
@@ -517,5 +518,29 @@ export const ships = {
   exteriorEscortsBerthOrCross: pair(
     'Exterior escorts must berth or cross separately.',
     'Les escortes extérieures doivent s’amarrer ou traverser séparément.',
+  ),
+  companyStranded: pair(
+    'It is stranded. Supply or refuel it first.',
+    'Cette coque est en détresse. Ravitaillez-la d’abord.',
+  ),
+  companySettlers: pair(
+    'It carries settlers and this course does not end at a planet.',
+    'Elle transporte des colons et ce trajet ne finit pas sur une planète.',
+  ),
+  companyExpedition: pair(
+    'It has not taken the supplies of its future colony. Send it on its own, or order it into escort.',
+    'Elle n’a pas pris les provisions de sa future colonie. Envoyez-la seule, ou donnez-lui l’ordre d’escorte.',
+  ),
+  companyProgramme: pair(
+    'It holds its own flight programme. Stop the programme to take it along.',
+    'Elle tient son propre programme de vol. Arrêtez-le pour l’emmener.',
+  ),
+  companyMission: pair(
+    'It is on a fleet mission.',
+    'Elle est en mission de flotte.',
+  ),
+  companyBerthed: pair(
+    'A berthed craft travels aboard. Release it first.',
+    'Un vaisseau à quai voyage à bord. Détachez-le d’abord.',
   ),
 };

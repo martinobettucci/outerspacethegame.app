@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-43 | docs/FLIGHT.md §14/25 | docs/DAT.md §14.84 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 26 | docs/FLIGHT.md §8/20 | docs/SCHEMA.md §095 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §19 | docs/FLIGHT.md §5 | docs/DAT.md §14.88 */
@@ -21,6 +22,7 @@ import {
   type DeparturePlan,
   type FlightDestination,
   type ExpeditionDraft,
+  type CompanyHull,
   type CommandFleet,
 } from '@atg/shared';
 import { config } from '../config.js';
@@ -40,6 +42,7 @@ import { combatMs, combatTransaction } from './combatRules.js';
 import { formationMembers, lockGroup } from './formations.js';
 import { CommandError } from './planets.js';
 import { dispatchFlight, effectiveDrive, knownStars, scheduleTrip, type WingDeparture } from './ships.js';
+import { carriesCompany, describeCompany } from './orbitCompany.js';
 import { fleetObjective, type RallyPoint } from './fleetObjective.js';
 
 type Berth = { resource: string; floor: number };
@@ -189,6 +192,16 @@ export async function assessFlight(
   const destination: FlightDestination = rally.orbit
     ? { bodyId: rally.orbit, from, to }
     : { x: to.x, y: to.y, from };
+  /** @spec docs/BACKLOG.md#O2-43 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.84 */
+  const choice = { keepBehind: new Set(draft.keepBehind ?? []), ordered: new Set(ships.map((s) => s.id)) };
+  const company: CompanyHull[] = [];
+  if (!instant) {
+    const planetBound = !!rally.orbit &&
+      !!(await c.query("SELECT 1 FROM bodies WHERE id=$1 AND body_type='planet'", [rally.orbit])).rowCount;
+    for (const host of ships.filter(carriesCompany))
+      for (const hull of await describeCompany(c, host, when, scale, { planetBound, ordered: choice.ordered }))
+        if (!company.some((known) => known.id === hull.id)) company.push(hull);
+  }
   const stock = new Map<string, PoolShare>();
   const runs: Run[] = [];
   for (const h of ships) {
@@ -257,6 +270,7 @@ export async function assessFlight(
           shortApproach: combat,
           checkOnly: true,
           reserve,
+          company: choice,
         });
       } catch (error) {
         if (!(error instanceof CommandError)) throw error;
@@ -288,6 +302,7 @@ export async function assessFlight(
     ...(!instant && paces.length > 1 && { paces }),
     instant,
     charges,
+    ...(company.length && { company }),
     arrivals,
     delayMs: arrivals - when,
     signature: '',
@@ -383,6 +398,7 @@ export async function commitFlights(c: pg.PoolClient, player: string, id: string
       checkOnly: false,
       maxLoad: limit.get(r.id) ?? 0,
       stars,
+      company: { keepBehind: new Set(draft.keepBehind ?? []), ordered: new Set(run.runs.map((w) => w.id)) },
     };
     const passage = await dispatchFlight(
       c,

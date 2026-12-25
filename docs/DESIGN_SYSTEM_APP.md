@@ -1923,3 +1923,16 @@ Every inhabited world shows a small dome where its people live (GAME_BOOK §10).
 - **The frame never scrolls.** `.galaxy-scene` uses `overflow: clip`. A mark beyond the edge cannot slide the bridge.
 - **Card.** Family and code, position, fragments, danger, equipment, then one amber key, Send a ship (44 px). It opens a list in the same card, hulls with a collector first, each with its distance. A hull that cannot leave keeps its row and says why. When no hull carries a collector, a warning says so before the key and names the workshop level.
 - **Out of range.** No field, no mark, no line in the index.
+
+## 14.101 — Who follows and who stays (O2.43)
+
+Both departure reviews use one component, `OrbitCompany`. Title « Leaving
+with {carrier} », a count of followers and stayers, then one row per hull in
+a stable order: a row never moves when its state changes. State is written in
+words with a Lucide icon (ArrowUpRight follows, Anchor stays), never by
+colour alone, followed by where the hull is, its fuel (« No fuel tank » when
+it has none), settlers in `people()` units and the server's reason. « Keep
+behind » is a pressed key of 44 px at least, offered only for a hull that can
+follow and is not berthed; while a fleet review is re-read it stays focusable
+(`aria-disabled`) and keeps the focus. Issued hull names follow the reading
+language; homonyms carry their call sign.

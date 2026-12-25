@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-43 | docs/FLIGHT.md §14 | docs/DAT.md §14.84 | docs/DESIGN_SYSTEM_APP.md §14.101 | docs/MANUAL_PLAN.md §10.84 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O1-56 | docs/FLIGHT.md §27.1 | docs/GAME_BOOK.md §21 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/MANUAL_PLAN.md §10.49 */
 /** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/DESIGN_SYSTEM_APP.md §14.5/14.54 | docs/MANUAL_PLAN.md §5 */
@@ -74,10 +75,6 @@ const en = {
   crewMargin: 'Crew margin ·',
   limitsRange: 'limits range',
   planToHover: '. Plan to hover.',
-  flyingDocks: 'Flying docks ·',
-  berthed: 'berthed ·',
-  escorting: 'escorting',
-  onlyEscortsShareExposureTo: '· Berthed ships are sheltered. Escorts face the same hazards with their own fittings.',
   berthedTitle: 'Berthed',
   escort: 'Escort',
   provisionsDoNotCoverThe: 'Provisions do not cover the planned flight. Resupply before departure.',
@@ -249,10 +246,6 @@ const fr: typeof en = {
   crewMargin: 'Marge de l’équipage ·',
   limitsRange: 'limite la portée',
   planToHover: '. Prévoyez un vol stationnaire.',
-  flyingDocks: 'Quais mobiles ·',
-  berthed: 'à quai ·',
-  escorting: 'en escorte',
-  onlyEscortsShareExposureTo: '· Les vaisseaux à quai sont abrités. Les escortes affrontent les mêmes dangers avec leur propre équipement.',
   berthedTitle: 'À quai',
   escort: 'Escorte',
   provisionsDoNotCoverThe:

@@ -9820,3 +9820,16 @@ Voir BALANCE_LOG Round 34.
 **Vérifications.** Tests unitaires partagés et client, 102 tests d’intégration de
 la Bourse à TIME_SCALE 1 et 3600, essai technique de navigateur, parcours joué à
 1440×900, 1152×720 et sur téléphone, en anglais et en français.
+
+### 2026-12-25 · O2.43 · Le Crusader part avec toute son orbite
+
+Demande du responsable (2026-07-21) : tout ce qui plane avec le Crusader part avec lui. Constat : seules les escortes ordonnées et les coques à quai suivaient.
+
+Points tranchés :
+- **Qui est « avec » le Crusader.** Les coques du même commandant, à l’arrêt (en survol ou au repos), à 1 pc au plus, la distance de l’ordre d’escorte. Deux parcours qui font la même chose la font à la même distance.
+- **Qui reste d’office, avec son motif.** Tout ce que l’ordre d’escorte refuserait (sonde, vaisseau personnel, autre Crusader, équipage ou vivres, vente, combat, travaux, ligne, récolte, réclamation), une coque échouée, une coque qui tient son propre programme de vol ou une mission de flotte, et une coque avec des colons quand le trajet ne finit pas sur une planète. Un ordre en cours n’est jamais annulé en silence, et une coque candidate ne bloque jamais le départ du Crusader.
+- **Une expédition sans ses provisions de fondation reste.** L’emmener d’office prélèverait le stock du monde de départ, ou bloquerait le Crusader s’il manque quelque chose. Le capitaine peut l’envoyer seule ou l’escorter par un ordre. Trouvé à l’intégration avec O2.37.
+- **Garder en arrière.** Choix fait à chaque départ, dans la vérification du départ, aussi pour une escorte déjà ordonnée (elle est détachée au départ, en orbite si le Crusader survole un de vos mondes). Aucun réglage permanent : pas de schéma à changer, et la revue nomme chaque coque à chaque fois.
+- **Tous les départs du Crusader** suivent la même règle : cap direct, départ de flotte, programme de vol, retour de survie. Les départs sans capitaine devant l’écran emmènent toutes les coques admissibles. La traversée d’un portail et le changement de cap en vol n’ajoutent personne.
+- **Après l’arrivée**, les coques emmenées restent en escorte, comme après un ordre.
+- **Départ de flotte.** La liste des coques qui suivent fait partie de l’accord signé : si elle change, il faut revoir le départ.

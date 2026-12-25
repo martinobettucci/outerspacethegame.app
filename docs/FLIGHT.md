@@ -495,6 +495,24 @@ default. Display whole counts adding up to the total aboard and the
 actual supply names and instalment amounts. Do not lose fractional
 people from the simulation or round a workshop debit to tenths.
 
+### 14.6 · The orbit leaves with the carrier
+
+A departing Crusader takes its berths, its escorts and, by default, every
+other own hull idle or hovering within `ESCORT_RANGE_PC` (1 pc, the range of
+the escort order). A candidate joins only if the escort order would accept
+it: it stays, with the reason named, when it is a probe, a personal craft or
+another Crusader, when crew, stores, listing, battle, work, line, harvest or
+claim refuse it, when it is stranded, holds its own flight programme or an
+unreleased fleet passage, or carries settlers on a course that does not end
+at a planet. An expedition above an own world that has not taken its founding
+supplies (§5) also stays. A candidate never blocks the departure. The captain keeps a
+follower behind for one departure; an escort kept behind is detached at
+departure, into orbit when the carrier hovers an owned world, and the
+departure is refused if that release is refused. A berthed hull cannot be
+kept: release it first. Departures without a review (flight programme,
+emergency return, pursuit legs) take every eligible hull. Gate crossings and
+changes of course add nobody. Joined hulls remain escorts after arrival.
+
 ## 15. Recovery authority
 
 O2, O6. GAME_BOOK §§4, 6, 22. DESIGN_GUIDE §§3.5, 8.8, 10.4.

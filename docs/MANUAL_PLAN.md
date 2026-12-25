@@ -788,3 +788,11 @@ cannot take. Water, food and oxygen add that the vital reserve stays. The Codex
 Exchange chapter says the same in English and French, and its exact limits give
 the default share, the highest share and the conqueror's part, read from
 `@atg/shared`.
+
+## 10.84 — A Crusader leaves with its orbit
+
+O2.43. The departure review of a Crusader lists the hulls around it, those
+that follow and those that stay, with fuel and reason, and Keep behind holds
+one for that departure. The fleet desk review shows the same list. The Codex
+Flying colony chapter says the rule in English and French, with the range
+read from `@atg/shared`.
