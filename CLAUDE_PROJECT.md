@@ -82,8 +82,9 @@ S'applique à l'agent principal, que ce soit Claude Code ou Codex.
 - **Forfait d'abord, crédit API ensuite (exigence du responsable, 25 décembre
   2026).** Une mission va d'abord à un sous-agent du forfait Claude : Opus pour
   la conception, la 3D, l'architecture et le difficile, Sonnet
-  (`--model claude-sonnet-5-6`) pour les tâches bornées, Haiku
-  (`--model claude-haiku-5-5`) pour les petites. Sonnet et Haiku par OpenCode,
+  (`--model claude-sonnet-5-6`) pour les tâches bornées que les modèles gratuits
+  ne peuvent pas prendre, Haiku (`--model claude-haiku-5-5`) en remplacement de
+  Gemini. Sonnet et Haiku par OpenCode,
   payés par le crédit API, sont le deuxième choix, quand le forfait commence à
   se serrer : 85 % consommés sur la fenêtre de cinq heures, ou moins de 15 %
   restants sur la semaine. DeepSeek, gratuit, s'ajoute à la capacité du
@@ -95,7 +96,7 @@ S'applique à l'agent principal, que ce soit Claude Code ou Codex.
   (DAT §14.75). Il applique les seuils de ce chapitre et ceux-ci :
   - Rythme : comparer la part consommée de la semaine à sa part écoulée. En
     retard de dix points, utiliser chaque fenêtre de cinq heures. En avance
-    d'autant, préférer Sonnet, Haiku et les modèles gratuits. Ne jamais lancer
+    d'autant, préférer les modèles gratuits, puis Sonnet. Ne jamais lancer
     un travail inutile pour rattraper un retard.
   - Renouvellement : à trente minutes ou moins de la fenêtre suivante, attendre
     et intégrer au lieu de payer le crédit API, sauf si un travail est bloqué.
@@ -108,14 +109,16 @@ S'applique à l'agent principal, que ce soit Claude Code ou Codex.
   le travail pour qu'une telle tâche attende toujours : relevé, relecture d'une
   livraison, recherche d'un défaut, petite fonction spécifiée. S'il choisit
   Sonnet, la ligne du registre dit pourquoi.
+  Gemini 3.5 Flash Lite prend aussi toute tâche destinée à Haiku, sous-agents
+  compris. Haiku ne sert que si Gemini est à son quota du jour ou échoue, ou pour
+  un usage que ce chapitre lui ferme.
 - **Lancement d'OpenCode CLI** (exigence du responsable, 25 décembre 2026),
   six modèles d'appoint. Aucun n'écrit dans le projet : il rapporte dans son
   dossier et l'agent principal intègre. Usages fixés sur essais (JOURNAL O6.53
   et O6.58) :
-  - Haiku 5.5, `anthropic/claude-haiku-5-5` : dès que le forfait se serre, choix
-    par défaut de toute tâche bornée. Libellé, classe CSS, dépendances, résumé, lecture d'un écran,
-    relecture d'un fichier contre sa règle, petite fonction entièrement
-    spécifiée. Rapide, et environ onze fois moins cher que Sonnet.
+  - Haiku 5.5, `anthropic/claude-haiku-5-5` : remplaçant de Gemini 3.5 Flash
+    Lite, dès que le forfait se serre. Mêmes tâches, et lecture d'un long
+    document. Rapide, et environ onze fois moins cher que Sonnet.
   - DeepSeek Flash v4.1, `opencode/deepseek-v4.1-flash-free` : premier choix de
     toute tâche bornée : logique, recherche d'un défaut, longue lecture,
     relecture, résumé, lecture d'un écran. Toujours occupé tant qu'une telle
@@ -148,8 +151,8 @@ S'applique à l'agent principal, que ce soit Claude Code ou Codex.
     limite. Le lanceur réessaie seul toutes les onze minutes, trois fois au plus
     (DAT §14.74) : lui laisser une heure. S'il abandonne ou si c'est pressé,
     passer à Gemini 3.5 Flash Lite, puis à Sonnet du forfait. Si le forfait se serre, passer par OpenCode :
-    Haiku pour une tâche simple, Sonnet sinon. Une tâche ratée deux fois monte
-    d'un modèle : Qwen, Haiku, Sonnet, puis Claude Opus.
+    Haiku pour une tâche simple que Gemini ne peut pas prendre, Sonnet sinon. Une tâche ratée deux fois monte
+    d'un modèle : Qwen, Gemini, Haiku, Sonnet, puis Claude Opus.
   - Restent à Claude Opus : la conception, la 3D, l'architecture, un changement
     sur plusieurs paquets et l'intégration.
   - Budget de Sonnet et Haiku : 100 $ par mois au plus, ensemble. Le relever avant
