@@ -1,9 +1,10 @@
+/** @spec docs/BACKLOG.md#O2-31 | docs/GEAR_CATALOG.md §4.1 | docs/BALANCE_LOG.md Round 26 | docs/GAME_BOOK.md §6/§14/§22 | docs/DESIGN_GUIDE.md §3.5/§8.2/§10.4 | docs/FLIGHT.md §9 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 */
 /** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
 /** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
 import { notices } from '../messages/catalogue.js';
-import { holdCapacity } from './hold.js';
+import { holdLoad } from './hold.js';
 import { observe } from '../observatory/journal.js';
 import {waitingCost} from '../observatory/business.js'
 /** @spec docs/BACKLOG.md#O2-16 | docs/FLIGHT.md §15 | docs/DESIGN_SYSTEM_APP.md §14.31 | docs/MANUAL_PLAN.md §10.9 | docs/OVERHAUL.md §O6.16 */
@@ -29,18 +30,15 @@ import { refreshCell } from '../sim/stoppedHazards.js';
 import { registerDebris } from './combatWatch.js';
 import {
   claimTimeMult,
-  junkScoopMult,
+  junkScoop,
   CLAIM_HOURS,
   CLAIM_RADIUS_PC,
-  containersUsed,
-  containersUsedTotal,
   evalJunkAmount,
   JUNK_CELL_PC,
   JUNK_DUMPS_PER_DAY,
   JUNK_FIELD_EPSILON_T,
   JUNK_NO_DUMP_STARTER_PC,
   JUNK_SCOOP_COOLDOWN_HOURS,
-  JUNK_SCOOP_T,
   JUNK_SINK_RADIUS_PC,
   junkCellOf,
   type ResourceId,
@@ -288,18 +286,8 @@ export async function collectJunk(
       throw new CommandError('not_available', notices.noJunkFieldHere);
     }
     const cargo: Record<string, number> = { ...(ship.cargo ?? {}) };
-    const freeT = Math.max(
-      0,
-      holdCapacity(ship) -
-        containersUsedTotal(cargo as Partial<Record<ResourceId, number>>, ship.item_cargo, Number(ship.vehicle_containers ?? 0)),
-    );
-    // W9d ore_hopper : scoop de junk élargi [TUNE].
-    const scoop = Math.min(
-      JUNK_SCOOP_T *
-        junkScoopMult(Array.isArray(ship.accessories) ? ship.accessories : []),
-      available,
-      freeT,
-    );
+    // The same rule announces the load and the remainder on the bridge.
+    const { load: scoop } = junkScoop(available, ship.accessories ?? [], holdLoad(ship));
     if (scoop <= 1e-9) {
       throw new CommandError('not_available', notices.holdFullFreeContainerCollecting);
     }

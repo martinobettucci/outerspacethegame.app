@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-31 | docs/GEAR_CATALOG.md §4.1 | docs/BALANCE_LOG.md Round 26 | docs/MANUAL_PLAN.md §5 */
 /** @verifies docs/BACKLOG.md#O2-16 | docs/FLIGHT.md §15 | docs/DESIGN_SYSTEM_APP.md §14.31 | docs/MANUAL_PLAN.md §10.9 | docs/OVERHAUL.md §O6.16 */
 /** @spec docs/BACKLOG.md#O2-16 | docs/FLIGHT.md §15 | docs/DESIGN_SYSTEM_APP.md §14.31 | docs/MANUAL_PLAN.md §10.9 | docs/OVERHAUL.md §O6.16 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §12/§13 | docs/GAME_BOOK.md §6/22 | docs/DESIGN_GUIDE.md §3.5/8.8/10.4 | docs/DESIGN_SYSTEM_APP.md §14.13/14.28–14.29 | docs/MANUAL_PLAN.md §10.7 | docs/OVERHAUL.md §O6.16 */
@@ -109,6 +110,10 @@ test('Locate the derelict by its beacon and recover the physical hull or scatter
   await shot('06-site');
   const metal = await scoop.isVisible();
   if (metal) {
+    // O2.31. The load is announced beside the order.
+    await expect(panel).toContainText(/Loads (?:<?\d+(?:\.\d+)?) T\./);
+    await scoop.scrollIntoViewIfNeeded();
+    await shot('06a-junk-forecast');
     await scoop.click();
     await expect(page.locator('.galaxy-notice')).toContainText('Scoop complete');
     await shot('07-cargo');

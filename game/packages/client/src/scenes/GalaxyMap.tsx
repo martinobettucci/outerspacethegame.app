@@ -3,6 +3,7 @@
 /** @spec docs/BACKLOG.md#O1-48 | docs/DAT.md §14.64 | docs/DESIGN_SYSTEM_APP.md §14.83 | docs/SCHEMA.md §097 | docs/MANUAL_PLAN.md §10.64 */
 /** @spec docs/BACKLOG.md#O1-38 | docs/BACKLOG.md#O1-46 | docs/ASSET_PIPELINE.md §10.12 | docs/DESIGN_SYSTEM_APP.md §§5.1, 14.9, 14.80 | docs/MANUAL_PLAN.md §10.60 | docs/DAT.md §14.60 */
 /** @spec docs/BACKLOG.md#O2-25 | docs/FLIGHT.md §8/20 | docs/DESIGN_GUIDE.md §9.1 | docs/DESIGN_SYSTEM_APP.md §14.3/14.4/14.5 | docs/MANUAL_PLAN.md §5 */
+/** @spec docs/BACKLOG.md#O2-31 | docs/GEAR_CATALOG.md §4.1 | docs/BALANCE_LOG.md Round 26 | docs/DESIGN_SYSTEM_APP.md §5.1/14.6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-35 | docs/FLIGHT.md §27 | docs/FLEET_INSTRUCTIONS.md §11 | docs/DAT.md §14.49 | docs/DESIGN_SYSTEM_APP.md §14.70 | docs/MANUAL_PLAN.md §10.49 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM_APP.md §8/§14.79 | docs/MANUAL_PLAN.md §5/§10.59 */
@@ -19,6 +20,7 @@ import {useVisitorStock} from '../watch/useVisitorStock';
 import {NoxStation} from '../components/NoxStation'
 import {Collector} from '../components/Collector';
 import { FirstMineNotice } from '../components/FirstMineNotice';
+import { ConversionForecastPanel, junkIntake } from '../components/OutputForecast';
 /** @spec docs/BACKLOG.md#O2-20 | docs/FLIGHT.md §18 | docs/GAME_BOOK.md §21/§22 | docs/ANIMATION.md §5 | docs/DESIGN_SYSTEM_APP.md §14.35 | docs/DAT.md §14.17 | docs/MANUAL_PLAN.md §10.14 | docs/AUDIO_PLAN.md §10 */
 import {createStarfallWatch} from '../components/starfallWatch';
 /** @spec docs/BACKLOG.md#O2-19 | docs/FLIGHT.md §17 | docs/GAME_BOOK.md §21/§22 | docs/ANIMATION.md §2 | docs/DESIGN_SYSTEM_APP.md §14.34 | docs/DAT.md §14.16 | docs/MANUAL_PLAN.md §10.13 */
@@ -2292,6 +2294,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
             const field = junkFields.find(f=>sameCell(f,selectedShip));
             if (selectedShip.followShipId || !field || !['hovering', 'idle', 'stranded'].includes(selectedShip.status))
               return null;
+            const intake = junkIntake(selectedShip, field.amountT, panelLang);
             return (
               <div
                 style={{
@@ -2309,8 +2312,13 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                 </span>
                 {selectedShip.junkCollector && selectedShip.status==='stranded' && <p>{t.galaxy.strandedHint}</p>}
                 {selectedShip.junkCollector && selectedShip.status!=='stranded' && (
+                  <p id="junk-intake" data-full={intake.full || undefined}>{intake.text}</p>
+                )}
+                {selectedShip.junkCollector && selectedShip.status!=='stranded' && (
                   <button
                     type="button"
+                    aria-describedby="junk-intake"
+                    disabled={intake.full}
                     onClick={() =>
                       api
                         .collectJunk(selectedShip.id)
@@ -2331,7 +2339,8 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                       borderRadius: 'var(--radius-button)',
                       padding: '6px 10px',
                       fontSize: 12,
-                      cursor: 'pointer',
+                      cursor: intake.full ? 'not-allowed' : 'pointer',
+                      opacity: intake.full ? 0.5 : 1,
                       justifySelf: 'start',
                     }}
                   >
@@ -2526,6 +2535,9 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                       <span>{t.galaxy.convReverse}</span>
                     </label>
                   )}
+                  <ConversionForecastPanel ship={selectedShip} itemKey={a}
+                    runPct={def.mode === 'batch' ? 100 : (convPct[a] ?? state?.runPct ?? 0)}
+                    direction={def.mode === 'continuous' && convRev[a] ? 'reverse' : 'forward'} />
                   <button
                     type="button"
                     onClick={() =>

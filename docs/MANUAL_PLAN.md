@@ -673,3 +673,9 @@ sizes for each extension. In the gear chapter explain that each building
 makes its own fittings, that an improved fitting needs a higher level of
 that building, and give live prices and times. Say that a higher extension
 consumes the lower one and that removal needs room for the whole manifest.
+
+Explain the forecast shown before a conversion: a batch announces its end,
+a continuous system the next 24 game hours. State that a full hold does not
+stop a continuous system, which still uses inputs and fuel. Tell the
+captain to unload or enlarge the hold first. Both languages, live numbers,
+only what the current screens show.

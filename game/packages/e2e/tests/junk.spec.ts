@@ -1,4 +1,5 @@
 /** @verifies docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/MANUAL_PLAN.md §5 */
+/** @verifies docs/BACKLOG.md#O2-31 | docs/GEAR_CATALOG.md §4.1 | docs/BALANCE_LOG.md Round 26 | docs/MANUAL_PLAN.md §5 */
 /** @verifies docs/BACKLOG.md#O6-22 | docs/OVERHAUL.md §O6.22 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
 import {evalJunkAmount} from '@atg/shared'
 /** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/§O6.13 | docs/DAT.md §14.7 | CLAUDE.md §15/§16 */
@@ -153,6 +154,8 @@ test('junk : larguer crée le champ, collecter le résorbe', async ({ page }) =>
 
   // 5. COLLECTE : le junk embarque, le champ se dissipe, l'usure cesse.
   const beforeScoop=Date.now()
+  // O2.31. The load is announced beside the order.
+  await expect(haulerPanel.locator('#junk-intake')).toHaveText(/^Loads \d(\.\d+)? T\.$/);
   await haulerPanel.getByRole('button', { name: 'Collect junk' }).click();
   const afterScoop=Date.now()
   await expect(page.getByRole('status')).toContainText(

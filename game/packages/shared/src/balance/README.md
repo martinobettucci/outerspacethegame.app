@@ -182,6 +182,8 @@ The 43 base families and 38 enhanced versions amount to 81 installed choices. Th
 
 **O2.28 update.** The baseline above predates hold extensions. Collection and conversion now use the same fitted capacity as transport. The comparison below keeps the original unextended scoop for reference. Grades L1 and L2 take one cargo slot and multiply the bare hold by two and three respectively. See [GEAR_CATALOG §4.1](../../../../../docs/GEAR_CATALOG.md) for installed prices and flight costs against additional hulls.
 
+**O2.31 update.** The collector, batches and continuous systems now share one settlement rule with the forecast shown before the order. A part-filled box of the same material can be topped up. The 51 bare-hull cases below use whole free boxes, so they are unchanged. The ore hopper gains 15 T on a 48-space hold and the enhanced one 18 T.
+
 **Waste at the intake on a bare hull.** The baseline takes the minimum of available junk, the scoop rating and raw free containers. The nominal 30 T collector already exceeds the largest raw hold of 24. Across seven eligible hulls and all whole free-space counts including zero, **51/51** give the same physical result with no hopper, a 45 T hopper or a 60 T enhanced hopper. The extra part costs 35 or 60 T light steel installed, with 36 or 60 h of work. Leaving its slot empty strictly dominates it for this task. Even counting the current enhanced netting would raise 24 only to 26.
 
 In an idealized [0,48 h) loop with fresh junk, instant unloading and a free 24-space hold, changing cooldown alone from 24 h to 16 h or 12 h yields 48, 72 or 96 T. This is a throughput ceiling. The preferred trial uses larger holds first. The route and unloading costs have not been priced.

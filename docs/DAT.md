@@ -1489,3 +1489,8 @@ and has its level. An unknown host and a foreign one give the same
 `not_available`. Without `hostId` the server takes the highest-level
 valid host. Removal is checked when ordered and again when it completes,
 counting goods, loose items and vehicles.
+
+`shared/holdOutput.ts` settles junk, batch and continuous output and
+forecasts it from the same code. The client passes the time elapsed since
+`startedAtMs` for a running system. The forecast is advice. Settlement
+under the ship lock remains authoritative.

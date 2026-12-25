@@ -27,16 +27,15 @@
 
 Owner rule, 2026-12-25: new feedback goes to the bottom of this list with what was observed. It does not interrupt the item in progress. Finish the top item (code, documents, proof, commit, push), remove its line, then take the next one.
 
-1. O2.31, output forecast: proven, commit to follow.
-2. O1.55, one selector on the television and the Exchange in the rail: code written, tests and played proof to do.
-3. O1.56, a course with no way out: owner feedback, reproduced, fix specified.
-4. O2.27, debris attribution: delivered and reviewed, to integrate.
-5. O1.50, reading of units and dates: delivered and reviewed, to integrate.
-6. O6.44 and O6.45, registration and its fees: delivered and reviewed, to integrate.
-7. O2.29 and O2.30, engine fuel: delivered and reviewed, to integrate.
-8. O4.18, O4.19, O2.37 and O3.5, O1.53, O3.6: missions still running, to read and integrate as they return.
-9. O1.52, O1.51 and O4.20.
-10. Full campaign on the synchronised tree, then statuses and report.
+1. O1.55, one selector on the television and the Exchange in the rail: code written, tests and played proof to do.
+2. O1.56, a course with no way out: owner feedback, reproduced, fix specified.
+3. O2.27, debris attribution: delivered and reviewed, to integrate.
+4. O1.50, reading of units and dates: delivered and reviewed, to integrate.
+5. O6.44 and O6.45, registration and its fees: delivered and reviewed, to integrate.
+6. O2.29 and O2.30, engine fuel: delivered and reviewed, to integrate.
+7. O4.18, O4.19, O2.37 and O3.5, O1.53, O3.6: missions still running, to read and integrate as they return.
+8. O1.52, O1.51 and O4.20.
+9. Full campaign on the synchronised tree, then statuses and report.
 
 ## O — Across The Galaxies overhaul (owner directive 2026-12-23)
 
@@ -236,7 +235,7 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O2-30"></a>
 - [ ] O2.30 · A primer boost ends with its charge. DESIGN_GUIDE §8.3, BALANCE_LOG Round 26. Arrival, interception and a new course read the same two-speed trip.
 <a id="O2-31"></a>
-- [ ] O2.31 · Harvesting gear reads the effective hold. GEAR_CATALOG §4.1, BALANCE_LOG Round 26. Follows O2.28. Any output that cannot fit is shown before the order.
+- [~] O2.31 · Harvesting gear reads the effective hold. GEAR_CATALOG §4.1, BALANCE_LOG Round 26, DAT §14.70, DESIGN_SYSTEM_APP §14.88, MANUAL_PLAN §10.68. One rule in `shared/holdOutput.ts` settles the output and announces it before the order. Database proof `holdOutput.test.ts`, played proof in both languages `outputForecast.play.ts`. Remaining: the full browser campaign.
 <a id="O3-4"></a>
 - [x] O3.4 · Exchange incentives. BOURSE §§2–5, BALANCE_LOG Round 26. Late freight pays the claims it left unpaid, half of a remote stock at most is pledged, fees round up, spot delivery in 10 days.
 <a id="O1-39"></a>

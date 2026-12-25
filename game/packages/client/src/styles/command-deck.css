@@ -1394,3 +1394,12 @@ button.cmd-item-tile:hover,
     min-height: 162px;
   }
 }
+
+/* @spec docs/BACKLOG.md#O2-31 | docs/GEAR_CATALOG.md §4.1 | docs/DESIGN_SYSTEM.md §6/9 | docs/DESIGN_SYSTEM_APP.md §5.1/14.6 */
+.cmd-output-forecast { display: grid; gap: 6px; padding: 8px 0; font-size: 12px; }
+.cmd-output-forecast dl { display: grid; gap: 4px; margin: 0; }
+.cmd-output-forecast dl > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 10px; }
+.cmd-modal .cmd-output-forecast dd,
+.cmd-output-forecast dd { text-transform: none; display: grid; justify-items: end; margin: 0; font-family: var(--font-mono); }
+.cmd-output-forecast p,
+.cmd-modal .cmd-output-forecast p { margin: 0; font-size: 12px; line-height: 1.4; }

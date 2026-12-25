@@ -1,5 +1,6 @@
+/** @spec docs/BACKLOG.md#O2-31 | docs/GEAR_CATALOG.md §4.1 | docs/BALANCE_LOG.md Round 26 | docs/GAME_BOOK.md §6/§14/§22 | docs/DESIGN_GUIDE.md §3.5/§8.2/§10.4 | docs/FLIGHT.md §9 */
 /** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
-import { containersUsedTotal } from './ships.js';
+import { roomFor, type HoldLoad } from './holdOutput.js';
 import { CLIMATE_WEAR_RATIO_PER_DAY } from './recipes.js';
 
 export const NOX_PULL_HOURS = 6;
@@ -13,22 +14,12 @@ export interface NoxWork {
   target: number;
   delivered: number;
 }
-export interface HoldForNox {
-  containers: number;
-  cargo: Record<string, number>;
-  itemCargo?: readonly string[] | null;
-  vehicleContainers?: number;
-}
+export type HoldForNox = HoldLoad;
 
 /** A partially filled Nox container can receive the rest of that same
  * material. Another good's slack never becomes available to the winch. */
 export function roomForNox(hold: HoldForNox) {
-  const { [NOX_MATERIAL]: existing = 0, ...other } = hold.cargo;
-  const claimed = containersUsedTotal(other, hold.itemCargo, hold.vehicleContainers);
-  const free = hold.containers - claimed - existing;
-  return Number.isFinite(free) && Number.isSafeInteger(hold.containers) && existing >= 0 && free > 1e-9
-    ? free
-    : 0;
+  return roomFor(NOX_MATERIAL, hold);
 }
 
 export function winchDebit(work: NoxWork, stock: number, room: number) {

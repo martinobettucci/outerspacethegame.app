@@ -1,8 +1,9 @@
+/** @spec docs/BACKLOG.md#O2-31 | docs/GEAR_CATALOG.md §4.1 | docs/BALANCE_LOG.md Round 26 | docs/GAME_BOOK.md §6/§14/§22 | docs/DESIGN_GUIDE.md §3.5/§8.2/§10.4 | docs/FLIGHT.md §9 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
 import { notices } from '../messages/catalogue.js';
-import { holdCapacity } from './hold.js';
+import { holdLoad } from './hold.js';
 import { requireLiveCrew,refreshOrbit } from './lifeSupport.js';
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–9 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 import { assertShipFree, assertOffSiege } from './combatRules.js';
@@ -21,17 +22,19 @@ import { assertShipUnlisted } from './exchange.js';
  *   PERDUS [interp annoncée].
  */
 import {
-  containersUsed,
-  containersUsedTotal,
+  CONVERSION_HORIZON_HOURS,
   conversionOf,
   effectiveTankU,
+  finishBatch,
   ENHANCED_RATE_MULT,
   ENHANCED_SUFFIX,
   HULLS,
   isValidRunPct,
+  runContinuous,
   shipScanPc,
   type HullCategory,
   type HullSize,
+  type ProcessShip,
 } from '@atg/shared';
 import type pg from 'pg';
 import { enqueue } from '../sim/events.js';
@@ -79,6 +82,20 @@ export function batchProcessRunning(ship: Row, nowMs: number): string | null {
   return null;
 }
 
+/** @spec docs/BACKLOG.md#O2-31 | docs/GEAR_CATALOG.md §4.1 | docs/BALANCE_LOG.md Round 26 */
+function processShip(ship: Row, nowMs: number): ProcessShip {
+  const hull = evalShipHull(ship as ShipRow, nowMs);
+  return {
+    ...holdLoad(ship),
+    fuel: evalShipFuel(ship, nowMs).units,
+    tank: effectiveTankU(
+      HULLS[`${ship.hull_category}_${ship.hull_size}` as `${HullCategory}_${HullSize}`]?.tankU ?? 0,
+      ship.upgrades,
+    ),
+    hull: { hp: hull.hp, maxHp: hull.maxHp },
+  };
+}
+
 /**
  * Règle le couru d'UN actif. CONTINU : pro-rata (intrants de soute,
  * carburant, place — starvation → 0 %). BATCH : au terme uniquement
@@ -115,41 +132,19 @@ export async function settleConversion(
       return state; // procédé encore en cours : rien à régler
     }
     // Terme du procédé : sorties créditées.
-    const cargo = { ...((ship.cargo ?? {}) as Record<string, number>) };
-    const containers = holdCapacity(ship);
-    for (const [res, tons] of Object.entries(def.output)) {
-      if (res === 'fuel' || res === 'hp_pct') continue;
-      const free = Math.max(0, containers - containersUsedTotal(cargo, ship.item_cargo, Number(ship.vehicle_containers ?? 0)));
-      const take = Math.min(tons as number, free);
-      if (take > 0) cargo[res] = (cargo[res] ?? 0) + take;
-    }
-    ship.cargo = cargo;
+    const before = processShip(ship, nowMs);
+    const result = finishBatch(def, before);
+    ship.cargo = result.cargo;
     await client.query(`UPDATE ships SET cargo = $2 WHERE id = $1`, [
       ship.id,
-      JSON.stringify(cargo),
+      JSON.stringify(result.cargo),
     ]);
-    const fuelOut = Number((def.output as Record<string, number>).fuel ?? 0);
-    if (fuelOut > 0) {
-      const tank = evalShipFuel(ship, nowMs);
-      const cap = effectiveTankU(
-        HULLS[`${ship.hull_category}_${ship.hull_size}` as `${HullCategory}_${HullSize}`]
-          ?.tankU ?? 0,
-        ship.upgrades,
-      );
-      const newUnits = Math.min(cap, tank.units + fuelOut);
-      await setTankBalance(client,ship,nowMs,newUnits);
-    }
-    // W9e hull_patch_kit : sortie `hp_pct` = % des HP MAX réparés,
-    // bornés au plein (l'excédent est perdu — kit symbolique).
-    const hpOut = Number((def.output as Record<string, number>).hp_pct ?? 0);
-    if (hpOut > 0) {
-      const hull = evalShipHull(ship as ShipRow, nowMs);
-      if (hull.maxHp > 0) {
-        const newHp = Math.min(hull.maxHp, hull.hp + (hpOut / 100) * hull.maxHp);
-        ship.hull_hp = newHp;
-        ship.hull_as_of = new Date(nowMs).toISOString();
-        await rebaseShipHull(client,ship,nowMs,{repairHpPerDay:Number(ship.hull_repair_hp_per_day??0)});
-      }
+    if ('fuel' in def.output) await setTankBalance(client,ship,nowMs,result.fuel);
+    // W9e hull_patch_kit : `hp_pct` = % des HP MAX, l'excédent est perdu.
+    if ('hp_pct' in def.output && before.hull.maxHp > 0) {
+      ship.hull_hp = result.hp;
+      ship.hull_as_of = new Date(nowMs).toISOString();
+      await rebaseShipHull(client,ship,nowMs,{repairHpPerDay:Number(ship.hull_repair_hp_per_day??0)});
     }
     // W9e jump_primer : au terme de la CHARGE, le boost s'arme (durée =
     // boostDurationMult × charge ; grade enhanced ×1,5 en plus).
@@ -236,90 +231,22 @@ export async function settleConversion(
 
   // CONTINU.
   const elapsedH = Math.max(0, ((nowMs - state.startedAtMs) / 3_600_000) * timeScale);
-  const rate = (def.ratePerHourAt100 * state.runPct) / 100;
-  let refT = rate * elapsedH;
-  const cargo = { ...((ship.cargo ?? {}) as Record<string, number>) };
-  const input = state.direction === 'reverse' ? def.output : def.input;
-  const output = state.direction === 'reverse' ? def.input : def.output;
-  let starved = false;
-  for (const [res, perRef] of Object.entries(input)) {
-    const avail = Math.max(0, cargo[res] ?? 0);
-    const cap = perRef ? avail / (perRef as number) : Infinity;
-    if (cap < refT - 1e-9) {
-      refT = Math.min(refT, cap);
-      starved = true;
-    }
-  }
-  const tank = evalShipFuel(ship, nowMs);
-  if (rate > 0 && def.fuelUPerHourAt100 > 0) {
-    const fuelPerH = (def.fuelUPerHourAt100 * state.runPct) / 100;
-    const maxHByFuel = fuelPerH > 0 ? tank.units / fuelPerH : Infinity;
-    if (maxHByFuel < refT / rate - 1e-9) {
-      refT = Math.min(refT, maxHByFuel * rate);
-      starved = true;
-    }
-  }
-  // W9e — sorties SPÉCIALES : bord de plein = starvation (auto 0 %).
-  const fuelOutPerRef = Number((output as Record<string, number>).fuel ?? 0);
-  const tankCap = effectiveTankU(
-    HULLS[`${ship.hull_category}_${ship.hull_size}` as `${HullCategory}_${HullSize}`]
-      ?.tankU ?? 0,
-    ship.upgrades,
-  );
-  if (fuelOutPerRef > 0) {
-    const space = Math.max(0, tankCap - tank.units);
-    if (space / fuelOutPerRef < refT - 1e-9) {
-      refT = Math.min(refT, space / fuelOutPerRef);
-      starved = true;
-    }
-  }
-  const hpPctPerRef = Number((output as Record<string, number>).hp_pct ?? 0);
-  const hull = hpPctPerRef > 0 ? evalShipHull(ship as ShipRow, nowMs) : null;
-  if (hull) {
-    const hpPerRef = (hpPctPerRef / 100) * hull.maxHp;
-    const maxRefByHull =
-      hpPerRef > 0 ? Math.max(0, hull.maxHp - hull.hp) / hpPerRef : 0;
-    if (maxRefByHull < refT - 1e-9) {
-      refT = Math.min(refT, maxRefByHull);
-      starved = true;
-    }
-  }
-  refT = Math.max(0, refT);
-  if (refT > 0) {
-    for (const [res, perRef] of Object.entries(input)) {
-      cargo[res] = Math.max(0, (cargo[res] ?? 0) - refT * (perRef as number));
-      if (cargo[res]! <= 1e-9) delete cargo[res];
-    }
-    const containers = holdCapacity(ship);
-    for (const [res, perRef] of Object.entries(output)) {
-      if (res === 'fuel' || res === 'hp_pct') continue;
-      const want = refT * (perRef as number);
-      const free = Math.max(0, containers - containersUsedTotal(cargo, ship.item_cargo, Number(ship.vehicle_containers ?? 0)));
-      const take = Math.min(want, free);
-      if (take > 0) cargo[res] = (cargo[res] ?? 0) + take;
-    }
-    const fuelSpent = (def.fuelUPerHourAt100 * state.runPct * (refT / rate)) / 100;
-    const newUnits = Math.min(
-      tankCap,
-      Math.max(0, tank.units - fuelSpent) + refT * fuelOutPerRef,
-    );
-    if (hull) {
-      const newHp = Math.min(
-        hull.maxHp,
-        hull.hp + refT * (hpPctPerRef / 100) * hull.maxHp,
-      );
-      ship.hull_hp = newHp;
+  const result = runContinuous(def, state.runPct, state.direction, elapsedH, processShip(ship, nowMs));
+  if (result.processed > 0) {
+    const repaired = result.outputs.some(({ key }) => key === 'hp_pct');
+    if (repaired) {
+      ship.hull_hp = result.hp;
       ship.hull_as_of = new Date(nowMs).toISOString();
     }
-    ship.cargo = cargo;
+    ship.cargo = result.cargo;
     await client.query(`UPDATE ships SET cargo = $2 WHERE id = $1`, [
       ship.id,
-      JSON.stringify(cargo),
+      JSON.stringify(result.cargo),
     ]);
-    await setTankBalance(client,ship,nowMs,newUnits);
-    if(hull)await rebaseShipHull(client,ship,nowMs,{repairHpPerDay:Number(ship.hull_repair_hp_per_day??0)});
+    await setTankBalance(client,ship,nowMs,result.fuel);
+    if(repaired)await rebaseShipHull(client,ship,nowMs,{repairHpPerDay:Number(ship.hull_repair_hp_per_day??0)});
   }
-  if (starved) state.runPct = 0;
+  if (result.starved) state.runPct = 0;
   state.startedAtMs = nowMs;
   conversions[itemKey] = state;
   ship.conversions = conversions;
@@ -353,7 +280,7 @@ async function scheduleContinuousEdge(
   if (!def || def.mode !== 'continuous' || state.runPct <= 0) return;
   const rate = (def.ratePerHourAt100 * state.runPct) / 100;
   if (rate <= 0) return;
-  let horizonH = 24; // [TUNE]
+  let horizonH = CONVERSION_HORIZON_HOURS; // [TUNE]
   const input = state.direction === 'reverse' ? def.output : def.input;
   const cargo = (ship.cargo ?? {}) as Record<string, number>;
   for (const [res, perRef] of Object.entries(input)) {

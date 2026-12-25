@@ -9160,3 +9160,10 @@ Décision : la Bourse devient un poste de la passerelle, sous le Marché, avec l
 - Point tranché. L’avis de retrait garde le texte par sens de O1.49. Le risque de recyclage reste affiché dans la confirmation du retrait.
 - Le Codex accepte dix mots-clés par chapitre. « hauling » et « transport » cèdent la place à l’extension et au filet dans le chapitre du fret.
 - Les descriptions d’équipement de la fiche de coque restent en anglais sur la passerelle française, sauf les deux extensions. Ajouté à O1.52.
+
+### 2026-12-25 · O2.31 · Production annoncée avant l’ordre
+
+- `shared/holdOutput.ts` règle et annonce les sorties du collecteur, des lots et des systèmes continus. Une soute pleine n’arrête pas un système continu. L’excédent est perdu et annoncé.
+- Défaut trouvé en relecture. L’annonce d’un système en marche partait du dernier règlement enregistré : après douze heures, elle comptait 80 u là où il en restait 32. Elle déduit maintenant le travail déjà fait. Trois tests échouaient avant la correction.
+- Point tranché. L’annonce suppose le chargement présent et ignore la consommation au repos et les autres systèmes actifs. Les compter demanderait de simuler tout le vaisseau pour un gain faible.
+- Le parcours français a révélé des noms anglais dans les stocks à terre. Corrigé.

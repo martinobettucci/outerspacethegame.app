@@ -297,6 +297,8 @@ export const codexFr = {
       'La sélection rapide conserve les jauges de carburant et de coque ainsi que leurs variations. Ouvrez la coque pour intervenir. Faites-la pivoter dans son berceau de maintenance pour inspecter les fixations. Les systèmes occupent les emplacements de leur famille, la cargaison remplit les cases et les instruments restent sur le côté. Sélectionnez un objet pour ouvrir son dossier. Celui-ci présente les actions possibles au moment de la sélection, comme installer, retirer, activer ou décharger.',
     classes:
       'Le tableau de bord distingue trois modes. Les pièces passives prennent effet dès l’installation et modifient directement les consommations, capacités, délais ou péages. Les équipements continus transforment le fret au pourcentage choisi, même en vol, aux dépens du carburant moteur. Ils s’arrêtent quand un ingrédient manque. Les traitements par lot prélèvent tous les ingrédients au lancement et exigent un arrêt de durée fixe. Ils ne consomment aucun carburant.',
+    output:
+      'Avant de lancer une conversion, le dossier annonce sa production avec le chargement actuel. Un traitement par lot indique ce qui arrive à la fin. Un système continu porte sur les prochaines 24 heures de jeu. Toute quantité signalée comme perdue manque de place. Déchargez ou agrandissez d’abord la soute. Une soute pleine n’arrête pas un système continu. Il consomme toujours ses ingrédients et son carburant. Sur un champ de débris, Systèmes indique la masse que le collecteur va charger. Les débris sans conteneur restent dans le champ.',
     warnBatch:
       'Un traitement par lot immobilise la coque jusqu’à son terme. L’annulation ne rend aucun ingrédient. Vérifiez le coût avant de lancer le traitement.',
     freight:

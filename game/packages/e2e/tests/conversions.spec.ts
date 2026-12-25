@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-31 | docs/GEAR_CATALOG.md §4.1 | docs/BALANCE_LOG.md Round 26 | docs/MANUAL_PLAN.md §5 */
 /** @verifies This test file verifies: docs/MASTER_PLAN.md §W9b; JOURNAL 2026-07-22. */
 /**
  * E2E — W9b actifs de conversion (taxonomie définitive) : électrolyseur
@@ -57,6 +58,9 @@ test('électrolyse : batch réglé dans l\'UI, sorties au bord', async ({ page }
   await expect(section).toBeVisible();
   await shot(page, 'cv-01-active-gear');
   await section.getByLabel(/Throttle/).selectOption('50');
+  // O2.31. One tonne of water makes two boxes, within the three aboard.
+  await expect(section.locator('.cmd-output-forecast')).toHaveAttribute('data-forecast', 'fits');
+  await expect(section.locator('.cmd-output-forecast dd')).toHaveText(['+1 T', '+1 T']);
   await section.getByRole('button', { name: 'Engage' }).click();
   await expect(page.getByRole('status')).toContainText('Active gear engaged');
 

@@ -1685,3 +1685,10 @@ Preview an extension on the hull before fitting it. Show the container
 count before and after, and say when a lower grade will be consumed. Keep
 the fit key and the hull integrity in view at 1152 × 720. State why a
 removal is refused, with the containers used and the containers left.
+
+Place the output forecast between the throttle and the activation key.
+Give one row per output with the quantity loaded. Print the lost quantity
+under it in amber, with the remedy in words, so colour is never the only
+sign. If an input is missing, name it instead of showing zero output.
+Announce a changed setting politely. Do not announce the drift of a system
+already running. Use the bridge language for resources, units and labels.

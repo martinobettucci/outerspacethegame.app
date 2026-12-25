@@ -93,3 +93,4 @@ export * as magazine from './registry/magazine.js';
 
 export { type Language, resourceName, peopleNames, roleNames } from './vocabulary/terms.js';
 export { localeFor, term, titleTerm } from './vocabulary/catalogue.js';
+export * from './holdOutput.js';

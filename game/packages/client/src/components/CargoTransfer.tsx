@@ -7,14 +7,15 @@
 import { readChart, tellChart, type ChartNotice } from '../scenes/chartNotice';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { fleetLabels } from '../i18n/fleetLabels';
+import { resourceName } from '../i18n/terms';
 import { useState, useEffect, useRef } from 'react';
 import { ArrowDownToLine, ArrowUpFromLine } from 'lucide-react';
-import { ALL_RESOURCE_IDS, RESOURCES, CRUSADER } from '@atg/shared';
+import { ALL_RESOURCE_IDS, CRUSADER } from '@atg/shared';
 import { api, type ApiError, type ShipView, type PlanetDetail } from '../api';
 import { Analog, Indicator } from './Hardware';
 import { cargoMass, freightLimits } from './freight';
 import { FirstMineNotice } from './FirstMineNotice';
-import { ResourceIcon, displayKey } from './InventoryVisuals';
+import { ResourceIcon } from './InventoryVisuals';
 
 export type FreightCommand = (
   resource: string,
@@ -60,7 +61,7 @@ export function useQuay(ship: ShipView, homeBerth?: string, carrier?: ShipView) 
 }
 
 export function SupplyShelf({
-  source = 'Supplies ashore',
+  source: named,
   stock,
   selected,
   select,
@@ -70,7 +71,9 @@ export function SupplyShelf({
   selected?: string;
   select: (resource: string) => void;
 }) {
-  const legends = fleetLabels[usePanelLanguage()];
+  const lang = usePanelLanguage();
+  const legends = fleetLabels[lang];
+  const source = named ?? legends.suppliesAshore;
   if (!stock) return null;
   const supplies = ALL_RESOURCE_IDS.filter((key) => (stock[key]?.amount ?? 0) > 1e-9);
   if (!supplies.length) return null;
@@ -91,7 +94,7 @@ export function SupplyShelf({
             onClick={() => select(key)}
           >
             <ResourceIcon resource={key} size={34} />
-            <span>{RESOURCES[key].name}</span>
+            <span>{resourceName(lang, key)}</span>
             <strong>{cargoMass(stock[key]!.amount)} T</strong>
           </button>
         ))}
@@ -101,7 +104,8 @@ export function SupplyShelf({
 }
 
 export function QuaySelector({ select }: { select: (resource: string) => void }) {
-  const legends = fleetLabels[usePanelLanguage()];
+  const lang = usePanelLanguage();
+  const legends = fleetLabels[lang];
   return (
     <label className="cmd-quay">
       {legends.dockStock}
@@ -111,7 +115,7 @@ export function QuaySelector({ select }: { select: (resource: string) => void })
         </option>
         {ALL_RESOURCE_IDS.map((id) => (
           <option key={id} value={id}>
-            {RESOURCES[id].name}
+            {resourceName(lang, id)}
           </option>
         ))}
       </select>
@@ -276,7 +280,7 @@ export function CargoTransfer({
                 : carrierRoom !== undefined && aboard >= amount && !canUnload
                   ? legends.noRoomOnTheCarrier
                   : canLoad || canUnload
-                    ? `${legends.roomFor} ` + cargoMass(room) + ` ${legends.tOf} ` + displayKey(resource).toLowerCase()
+                    ? `${legends.roomFor} ` + cargoMass(room) + ` ${legends.tOf} ` + resourceName(lang, resource).toLowerCase()
                     : room <= 1e-9
                       ? legends.noSpaceForAnotherLoad
                       : !shore

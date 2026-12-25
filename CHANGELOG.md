@@ -2,6 +2,10 @@
 
 ## [Non publié]
 
+- **Production à bord** — Avant de lancer une conversion, un traitement par lot ou la collecte de débris, la fiche annonce ce qui sera chargé et ce qui sera perdu faute de place, ou l’ingrédient manquant. Un système déjà en marche est compté à partir de maintenant. Le collecteur complète désormais un conteneur de débris entamé.
+
+- **Quai en français** — Les stocks à terre et le sélecteur de réserve affichent les ressources en français.
+
 - **Soutes agrandies** — Le chantier naval fabrique deux extensions réservées aux coques cargo. La première double la soute d’origine, la seconde la triple, avant l’effet du filet. L’aperçu donne le nombre de conteneurs avant et après la pose. Le retrait est refusé tant que la cargaison ou un véhicule embarqué a besoin de la place.
 
 - **Ateliers** — Chaque bâtiment propose les pièces qu’il fabrique et indique le niveau requis. La commande part du bâtiment sélectionné.

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-31 | docs/GEAR_CATALOG.md §4.1 | docs/BALANCE_LOG.md Round 26 | docs/GAME_BOOK.md §6/§14/§22 | docs/DESIGN_GUIDE.md §3.5/§8.2/§10.4 | docs/FLIGHT.md §9 */
 /** @spec docs/BACKLOG.md#O4-3 | docs/COMBAT.md §12 | docs/GEAR_CATALOG.md §6 */
 /** @spec docs/MASTER_PLAN.md §W9f | docs/BACKLOG.md#O2-28 | docs/BACKLOG.md#O6 | docs/GEAR_CATALOG.md §§1–5 | docs/BALANCE_LOG.md Round 11 | docs/DESIGN_GUIDE.md §§7–8 | docs/FLIGHT.md §12 */
 import { FLEET_RULES } from '../fleetVolley.js';
@@ -9,6 +10,7 @@ import { CLAIM_HOURS, JUNK_SCOOP_COOLDOWN_HOURS, JUNK_SCOOP_T, junkHazardHpPerDa
 import { DOCK_DWELL_HOURS_DEFAULT, SHIP_RETRIEVE_HOURS } from '../docks.js';
 import { harvestYieldPerDay, HARVEST_D_SAFE_PC } from '../stars.js';
 import { REPAIR_STEEL_T_PER_HP, hullWearPerDay, SHIELD_MORPH_HOURS } from '../wear.js';
+import { finishBatch } from '../holdOutput.js';
 import { flightDrive } from '../flight.js';
 import * as p from '../passives.js';
 
@@ -35,20 +37,18 @@ function drive(hull: HullDef, keys: string[], used = 0, upgrades: InstalledUpgra
   }, 0, true)!;
 }
 
-/** Same hold settlement order as services/conversions.ts. Goods occupy integer spaces,
+/** The live settlement rule in an otherwise empty hold. Goods occupy integer spaces,
  * even at fractional mass. No other freight. Special outputs go to the hull or tank. */
 export function batchHold(key: string, capacity: number) {
   const def = conversionOf(key);
   if (def?.mode !== 'batch' || !Number.isSafeInteger(capacity) || capacity < 0)
     throw new RangeError('Expected a batch recipe and a whole hold');
   const required = containersUsed(def.input);
-  const loaded: Record<string, number> = {};
-  let output = 0;
-  for (const [resource, tonnes] of Object.entries(def.output)) {
-    if (resource === 'hp_pct' || resource === 'fuel') continue;
-    output += tonnes;
-    if (capacity >= required) loaded[resource] = Math.min(tonnes, capacity - containersUsed(loaded));
-  }
+  const goods = finishBatch(def, { containers: capacity, cargo: {}, fuel: 0, tank: 0, hull: { hp: 0, maxHp: 0 } })
+    .outputs.filter(({ key }) => key !== 'hp_pct' && key !== 'fuel');
+  const output = goods.reduce((sum, line) => sum + line.made, 0);
+  const loaded: Record<string, number> = capacity >= required
+    ? Object.fromEntries(goods.map(line => [line.key, line.kept])) : {};
   const kept = Object.values(loaded).reduce((a, b) => a + b, 0);
   return { required, starts: capacity >= required, output, loaded, kept,
     clipped: capacity < required ? 0 : output - kept };

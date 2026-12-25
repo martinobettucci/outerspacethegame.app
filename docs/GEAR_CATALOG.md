@@ -106,6 +106,28 @@ accessories without an additional technology tree. The spaceport's
 clamps and kedge winch are fittings. The colonizer is cargo. Printed
 construction plans remain freight in the separate Plan press (§O5.6a).
 
+#### Output and room aboard (O2.31)
+
+The junk collector, batches and continuous systems read the fitted hold.
+A part-filled box takes more of its own material. Slack in another
+material's box is unavailable. The settlement and the forecast shown
+before the order use the same function, `shared/src/holdOutput.ts`.
+
+| Order | Shown before it | Without room |
+|---|---|---|
+| Junk collector | Tonnes loaded and tonnes left | Junk stays in the field. A full hold refuses the order |
+| Batch | Output at completion, or missing inputs | The excess goods, fuel or repair are lost |
+| Continuous | Output of the next 24 game hours, within inputs and fuel | Excess goods are lost. A full tank or hull stops the system |
+| Nox winch | Tonnes that fit (FLIGHT §19) | The order is limited to that mass |
+| Stellar harvest | Tank level and rate (FLIGHT §18) | Refused with a full tank |
+
+The forecast assumes the present load. For a system already running it
+starts from now and first deducts the work done since the last
+settlement. Freight moved during the process changes the result. Idle
+fuel drain and other systems running at the same time are not counted.
+A full hold does not stop a continuous system, which keeps consuming
+inputs and fuel.
+
 #### Price and flight comparison [TUNE]
 
 With the same engine, armour and trim, the only change to mass is the
