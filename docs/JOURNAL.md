@@ -9051,3 +9051,10 @@ L’existant tranche simultanément chaque minute de jeu, y compris hors connexi
 - Point tranché. Garder l’isolement de 150 pc, puis chercher une seconde fois sans compter les coques si aucune place ne reste. Exclure seulement les sondes laisserait cinq cargos obtenir le même blocage. Ouvrir la couronne plus loin romprait la garantie d’un voisin à portée de réservoir.
 - La relecture des captures de la partie solo donne dix défauts de lecture, réunis dans O1.50. Le format 390 × 844 n’est pas pris en charge (DESIGN_SYSTEM_APP §7) et ne fait pas partie de l’unité.
 - Campagne navigateur complète sur `e36e8ea`, base préparée. 119 réussites, un échec et un test sauté. L’échec, l’ouverture du Codex, dépassait 5 s sous une charge de 35 et passe ensuite trois fois sur trois. Le test sauté demande une base `atg_dev_e2e_*` et passe avec elle. O1.39 et O3.3 sont closes.
+
+### 2026-12-25 · O2.27 · Une mission a migré la base de développement partagée
+
+- Le 25 décembre à 05 h 01, heure de Paris, une commande de la mission O2.27 a visé la base `atg` de développement au lieu de sa base jetable. Son adresse de base était vide et `config.ts` a pris la valeur par défaut. Aucune production n’est concernée.
+- Effet constaté en lecture seule. La base est passée de 084 à 097, par les migrations déjà committées que `runDev` aurait appliquées. Elle a aussi reçu `102_junk_contributors.sql`, encore en revue. Trois joueurs, six vaisseaux et aucun champ de débris après coup. Aucun relevé d’avant ne permet de comparer les autres données.
+- Point tranché. Intégrer cette migration sous ce nom et avec ce contenu, plutôt que de la renuméroter. Le migrateur ignore un fichier déjà enregistré et applique ceux qui manquent, même de numéro inférieur. La base reste cohérente sans seconde écriture. Les numéros 098 à 101 peuvent donc rester libres.
+- Consigne ajoutée aux missions. Vérifier que l’adresse de base désigne leur propre conteneur avant toute commande, et s’arrêter sinon.
