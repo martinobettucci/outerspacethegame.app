@@ -1,6 +1,8 @@
+/** @spec docs/BACKLOG.md#O1-48 | docs/DAT.md §14.64 | docs/DESIGN_SYSTEM_APP.md §14.83 | docs/SCHEMA.md §097 | docs/MANUAL_PLAN.md §10.64 */
 /** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { localFleet } from '../i18n/issuedNames';
 import { ArrowLeft, BookOpen, BookKey, Crosshair, RefreshCcw, ScrollText, Telescope } from 'lucide-react';
 import { worldCharter as cp, POISON_CHANCE, CHARTER_QUOTE_MINUTES, type CharterDocket } from '@atg/shared';
 import { api, type ShipView, type PlanetDetail, type GalaxyBody } from '../api';
@@ -32,7 +34,8 @@ export default function RegistryRoom({ lang, worldId, openHelp }: Props) {
   const [notice, report] = useState('');
   const [surface, target] = useState<PlanetDetail | null>(null);
   const [lost, flagLost] = useState(false);
-  const [fleet, roster] = useState<ShipView[]>([]);
+  const [rawFleet, roster] = useState<ShipView[]>([]);
+  const fleet = useMemo(() => localFleet(rawFleet,lang),[rawFleet,lang]);
   const [chart, draw] = useState<GalaxyBody[]>([]);
   const fr = lang === 'fr';
   const desk = useRef<HTMLDivElement>(null);

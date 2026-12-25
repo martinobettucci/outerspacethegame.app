@@ -2,6 +2,9 @@
 
 ## [Non publié]
 
+- **Flotte et navigation** — La flotte privée affiche « Premier cargo » et « Ancre souveraine » en français. Les noms que vous donnez au chantier restent inchangés. Le devis de changement de cap indique l’aller, le retour et la limite dans la langue de la passerelle.
+- **Gouvernance** — La fiche distingue le vaisseau personnel à quai des gouverneurs titulaires et affiche les métiers dans la langue du joueur. Les commandes de diplomatie restent lisibles sur un écran compact.
+
 - **Équilibrage** — Les essais de développement mesurent séparément l’attente du chantier, les dépenses de lancement et le voyage de colonisation sur douze départs comparables.
 
 - **Contrôles de jeu** — Le parcours de retour en vol choisit le monde dans le menu natif dans les deux langues. Les essais du moniteur conservent les deux images de chaque contrôle de pause visuelle.

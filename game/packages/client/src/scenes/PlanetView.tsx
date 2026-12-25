@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-42 | docs/OVERHAUL.md §O6.42 | docs/DESIGN_SYSTEM_APP.md §14.84 | docs/MANUAL_PLAN.md §10.65 */
 /** @spec docs/BACKLOG.md#O1-47 | docs/DESIGN_SYSTEM_APP.md §§14.51, 14.81 | docs/DAT.md §14.61 | docs/MANUAL_PLAN.md §10.62 */
 /** @spec docs/BACKLOG.md#O4-14 | docs/COMBAT.md §25 | docs/ANIMATION.md §12 | docs/DESIGN_SYSTEM_APP.md §14.74 | docs/MANUAL_PLAN.md §10.53 | docs/DAT.md §14.54 */
 /** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
@@ -1038,12 +1039,13 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                 }}
               >
                 {planet.governance.governors.length}/{planet.governance.required}{' '}
-                {t.planet.governanceSeats} · G ×{planet.governance.g}
+                {t.planet.governanceSeats} · G ×{String(planet.governance.g).replace('.',lang === 'fr' ? ',' : '.')}
               </span>
             </span>
             {planet.governance.personalShipParked && (
               <span style={{ color: 'var(--accent-200)', fontSize: 11 }}>
-                {t.planet.governanceShipActing}
+                {planet.governance.governors.length < planet.governance.required
+                  ? t.planet.governanceShipActing : t.planet.governanceShipParked}
               </span>
             )}
             {!planet.governance.fullyGoverned && (
@@ -1053,7 +1055,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
             )}
             {planet.governance.governors.map((g) => (
               <span key={g.id} style={{ fontFamily: 'var(--font-mono)' }}>
-                {g.role} · {g.rarity} · {g.people} → {g.archetype}
+                {term(lang,g.role)} · {term(lang,g.rarity)} · {term(lang,g.people)} → {term(lang,g.archetype)}
               </span>
             ))}
             {planet.governance.governors.length < planet.governance.max && (
@@ -1085,7 +1087,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                         <option value="">—</option>
                         {govCandidates.map((c) => (
                           <option key={c.id} value={c.id}>
-                            {c.role} · {c.rarity} · {c.people}
+                            {term(lang,c.role)} · {term(lang,c.rarity)} · {term(lang,c.people)}
                           </option>
                         ))}
                       </select>
@@ -1124,7 +1126,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                         }}
                       >
                         <span>
-                          → {govPreview.archetypes.join(' + ')} · G ×{govPreview.g}
+                          → {govPreview.archetypes.map(key => term(lang,key)).join(' + ')} · G ×{String(govPreview.g).replace('.',lang === 'fr' ? ',' : '.')}
                         </span>
                         <span>
                           {legends.mask} {govPreview.maskAllowed.length} ·{' '}
@@ -1134,7 +1136,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                         </span>
                         {govPreview.maskLost.length > 0 && (
                           <span style={{ color: 'var(--danger-500)' }}>
-                            {govPreview.maskLost.join(', ')}
+                            {govPreview.maskLost.map(key => term(lang,key)).join(', ')}
                           </span>
                         )}
                         <label style={{ display: 'grid', gap: 2 }}>

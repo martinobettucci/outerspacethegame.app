@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-48 | docs/DAT.md §14.64 | docs/DESIGN_SYSTEM_APP.md §14.83 | docs/SCHEMA.md §097 | docs/MANUAL_PLAN.md §10.64 */
 /** @spec docs/BACKLOG.md#O2-35 | docs/FLIGHT.md §27 | docs/FLEET_INSTRUCTIONS.md §11 | docs/DAT.md §14.49 | docs/DESIGN_SYSTEM_APP.md §14.70 | docs/MANUAL_PLAN.md §10.49 */
 /** @spec docs/BACKLOG.md#O2-34 | docs/COMBAT.md §19 | docs/FLIGHT.md §26 | docs/DAT.md §14.42 | docs/MANUAL_PLAN.md §10.42 */
 /** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
@@ -111,6 +112,7 @@ import { batchProcessRunning } from './conversions.js';
 import { CommandError } from './planets.js';
 
 export interface ShipView {
+  issuedName?: import('@atg/shared').IssuedName;
   berthName?: string;
   visitCheckAt?: string;
   custody?:'packing'|'sealed';
@@ -404,6 +406,7 @@ export async function fleet(
       hullCategory: r.hull_category,
       hullSize: r.hull_size,
       name: r.name,
+      ...(r.issued_name && { issuedName: r.issued_name }),
       x: pos.x,
       y: pos.y,
       status: r.status,

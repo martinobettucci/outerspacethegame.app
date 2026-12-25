@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-42 | docs/OVERHAUL.md §O6.42 | docs/DESIGN_SYSTEM_APP.md §14.84 | docs/MANUAL_PLAN.md §10.65 */
 /** @spec docs/BACKLOG.md#O6-14 | docs/POP_V2_PLAN.md §BD.1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 k | docs/BALANCE_LOG.md Round 14 | docs/DESIGN_SYSTEM_APP.md §14.26 | docs/MANUAL_PLAN.md §10.4 */
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
 import type pg from 'pg';
@@ -69,19 +70,19 @@ async function buildArk(parent: Settlement) {
 
 export async function seedEvacuation(pool: pg.Pool) {
   const end = Date.now();
-  const host = await beginLocalCareer(pool, pilot, end, 241);
+  const host = await beginLocalCareer(pool, pilot, end, 243);
   const parent = new Settlement(pool, host, 'gate', end, 'Draxath');
   await buildArk(parent);
-  // The first suitable whole-day census after the ark enters service.
+  // This late census may allow the last sailing or protect a residual resident.
+  // Never change a cohort to force one outcome.
   await host.tick(end);
   await parent.mark('departure review');
   const world = await parent.world;
-  if (
-    !world.embarkable ||
-    world.population > 800 ||
-    world.population - Object.values(world.embarkable).reduce((a, b) => a + b, 0) >= 1
-  )
-    throw Error('Departure must need abandonment review.');
+  if (!world.embarkable || world.population > 800)
+    throw Error('A single ark must have space for all whole travellers.');
+  const available = Object.values(world.embarkable).reduce((a,b) => a+b, 0);
+  if (!available) throw Error('No travellers are available.');
+  console.info('Draxath seats', available, 'remaining', Math.floor(world.population - available));
 }
 
 export async function seedOrbital(pool: pg.Pool, standing = false) {

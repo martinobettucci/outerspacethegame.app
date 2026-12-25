@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-48 | docs/DAT.md §14.64 | docs/DESIGN_SYSTEM_APP.md §14.83 | docs/SCHEMA.md §097 | docs/MANUAL_PLAN.md §10.64 */
 /** @spec docs/BACKLOG.md#O2-25 | docs/FLIGHT.md §8/20 | docs/DESIGN_GUIDE.md §9.1 | docs/DESIGN_SYSTEM_APP.md §14.3/14.4/14.5 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
@@ -47,6 +48,7 @@ import { tankLabel } from '../i18n/displayUnits';
 import { useAppState } from '../state';
 import { hullPortrait } from '../scenes/three/VesselStage';
 import { PassageRisk, settlementReadout } from './SettlementPanel';
+import { routeValue } from '../i18n/issuedNames';
 import { roundTripFuelSvg } from './fuelIndicator';
 import { duty } from './CrewBoard';
 import { useDialogFocus } from './useDialogFocus';
@@ -210,7 +212,7 @@ export function CourseReview({
                           ? legends.blockedDepot
                           : !unknown && left < -1e-9
                             ? legends.blockedShort +
-                              (-left).toFixed(2) +
+                              routeValue((-left), lang, 2) +
                               legends.blockedRefuel
                             : '';
   return createPortal(
@@ -243,18 +245,18 @@ export function CourseReview({
           <dl>
             {legId && !changedLeg && <>
               <dt>{legends.turnPosition}</dt>
-              <dd>{departure.x.toFixed(2)} · {departure.y.toFixed(2)} pc</dd>
+              <dd>{routeValue(departure.x, lang, 2)} · {routeValue(departure.y, lang, 2)} pc</dd>
             </>}
             <dt>
               <Crosshair size={15} /> {legends.target}
             </dt>
             <dd>
-              {target.x.toFixed(2)} · {target.y.toFixed(2)} pc
+              {routeValue(target.x, lang, 2)} · {routeValue(target.y, lang, 2)} pc
             </dd>
             <dt>
               <Orbit size={15} /> Distance
             </dt>
-            <dd>{pc.toFixed(2)} pc</dd>
+            <dd>{routeValue(pc, lang, 2)} pc</dd>
             {settlement && (
               <>
                 <dt>{legends.settlement}</dt>
@@ -263,7 +265,7 @@ export function CourseReview({
             )}
             <dt>{legends.speedHold}</dt>
             <dd>
-              {leg.speed.toFixed(2)} {legends.pcDay} {Math.round(leg.hold * 100)}%
+              {routeValue(leg.speed, lang, 2)} {legends.pcDay} {Math.round(leg.hold * 100)}%
             </dd>
             {leg.armorWeight > 0 && (
               <>
@@ -280,7 +282,7 @@ export function CourseReview({
             {leg.slingWear > 0 && (
               <>
                 <dt>{legends.gravityAssist}</dt>
-                <dd data-low>−{leg.slingWear.toFixed(2)} {legends.hp}</dd>
+                <dd data-low>−{routeValue(leg.slingWear, lang, 2)} {legends.hp}</dd>
               </>
             )}
             {leg.crewDays !== null && (
@@ -289,26 +291,26 @@ export function CourseReview({
                   <Users size={15} /> {legends.crewEndurance}
                 </dt>
                 <dd data-low={low}>
-                  {leg.crewDays.toFixed(2)} {legends.dayShort} · {leg.crewRange?.toFixed(1)} pc
+                  {routeValue(leg.crewDays, lang, 2)} {legends.dayShort} · {leg.crewRange == null ? null : routeValue(leg.crewRange, lang, 1)} pc
                 </dd>
                 <dt>{legends.foodWater}</dt>
                 <dd>
-                  {ship.survival.food.toFixed(2)} T · {ship.survival.water.toFixed(2)} T
+                  {routeValue(ship.survival.food, lang, 2)} T · {routeValue(ship.survival.water, lang, 2)} T
                 </dd>
                 <dt>{legends.oxygen}</dt>
                 <dd>
                   {ship.survival.oxygen == null
                     ? legends.legacyManifest
-                    : Number(ship.survival.oxygen.toPrecision(5)) + ' T'}
+                    : routeValue(Number(ship.survival.oxygen.toPrecision(5)), lang) + ' T'}
                 </dd>
-                {stores&&<><dt>{legends.normalRefill}</dt><dd>{+stores.nominal.toFixed(2)} {legends.dayShort}{stores.extra>.005?' · +'+(+stores.extra.toFixed(2))+` ${legends.dExtra}`:''}</dd></>}
+                {stores&&<><dt>{legends.normalRefill}</dt><dd>{routeValue(+stores.nominal.toFixed(2), lang)} {legends.dayShort}{stores.extra>.005?' · +'+(routeValue(+stores.extra.toFixed(2), lang))+` ${legends.dExtra}`:''}</dd></>}
                 <dt>{legends.emergencyReturn}</dt>
-                <dd>{ship.fleeArmed ? `${legends.armedAt} ` + Math.round(alarm * 100) + '%'+(stores?' · '+(+stores.alarm.toFixed(2))+' '+legends.dayShort:'') : legends.disarmed}</dd>
+                <dd>{ship.fleeArmed ? `${legends.armedAt} ` + Math.round(alarm * 100) + '%'+(stores?' · '+(routeValue(+stores.alarm.toFixed(2), lang))+' '+legends.dayShort:'') : legends.disarmed}</dd>
               </>
             )}
           </dl>
           {source?.climate==='poison'&&!source.annihilated&&ship.harvestRig&&
-            <p className="course-fix">{legends.poisonWorldHoverOver} {source.name} {legends.toUseTheNoxWinch} {ship.shields.radio?legends.radioShieldOnline:`${legends.whileExtractingExpect} `+Number(noxWearPerDay(ship.hull.maxHp,false).toFixed(2))+` ${legends.hpOfToxicWearPer}`} {legends.allowFuelForAHeavier}</p>}
+            <p className="course-fix">{legends.poisonWorldHoverOver} {source.name} {legends.toUseTheNoxWinch} {ship.shields.radio?legends.radioShieldOnline:`${legends.whileExtractingExpect} `+routeValue(+noxWearPerDay(ship.hull.maxHp,false).toFixed(2), lang)+` ${legends.hpOfToxicWearPer}`} {legends.allowFuelForAHeavier}</p>}
           {leg.capacity > 0 && (
             <div className="course-engine">
               <dl>
@@ -319,14 +321,14 @@ export function CourseReview({
                       <dd>{gradeList(departure.returned, lang)}</dd>
                       {!!ship.mission?.payment?.scoop && <>
                         <dt>{legends.unearnedPickup}</dt>
-                        <dd>−{ship.mission.payment.scoop.unearned.toFixed(2)} u</dd>
+                        <dd>−{routeValue(ship.mission.payment.scoop.unearned, lang, 2)} u</dd>
                       </>}
                     </>}
                     <dt>
                       <Fuel size={15} /> {legends.fuelAtLaunch}
                     </dt>
                     <dd>
-                      {leg.usable.toFixed(2)} / {leg.capacity} u
+                      {routeValue(leg.usable, lang, 2)} / {leg.capacity} u
                     </dd>
                     {!!port && (
                       <>
@@ -336,18 +338,18 @@ export function CourseReview({
                             ? legends.unknown
                             : loading
                               ? legends.reading
-                              : '+' + leg.topUp.toFixed(2) + ' u ' + tankLabel(lang, ship.fuelType)}
+                              : '+' + routeValue(leg.topUp, lang, 2) + ' u ' + tankLabel(lang, ship.fuelType)}
                         </dd>
                       </>
                     )}
                     {leg.fuelRange !== null && <>
                       <dt>{legends.poweredRange}</dt>
-                      <dd>{leg.fuelRange.toFixed(2)} pc</dd>
+                      <dd>{routeValue(leg.fuelRange, lang, 2)} pc</dd>
                     </>}
                     <dt>{legends.launchBurn}</dt>
-                    <dd>{burn.toFixed(2)} u</dd>
+                    <dd>{routeValue(burn, lang, 2)} u</dd>
                     <dt>{legends.afterLaunch}</dt>
-                    <dd data-low={left < 0}>{Math.max(0, left).toFixed(2)} u</dd>
+                    <dd data-low={left < 0}>{routeValue(Math.max(0, left), lang, 2)} u</dd>
                   </>
                 )}
               </dl>
@@ -359,6 +361,7 @@ export function CourseReview({
                       'data:image/svg+xml;charset=utf-8,' +
                       encodeURIComponent(
                         roundTripFuelSvg({
+                          lang,
                           available: leg.usable,
                           capacity: leg.capacity,
                           outbound: burn,
@@ -379,15 +382,15 @@ export function CourseReview({
                     </span>
                     <strong>
                       {estimate.fuelMargin < -1e-9 ? '−' : '+'}
-                      {Math.abs(estimate.fuelMargin).toFixed(2)} u
+                      {routeValue(Math.abs(estimate.fuelMargin), lang, 2)} u
                     </strong>
                   </div>
-                  <p>{legends.sameLoadNormalThrust} {estimate.homeDays.toFixed(2)} {legends.dayShort} {body?.owned?legends.backToDeparture:legends.home}</p>
-                  {body?.owned&&left>=0&&<p>{legends.arrivalAt} {body.name} · {left.toFixed(2)} {legends.uLeftTheReturnEstimate}</p>}
+                  <p>{legends.sameLoadNormalThrust} {routeValue(estimate.homeDays, lang, 2)} {legends.dayShort} {body?.owned?legends.backToDeparture:legends.home}</p>
+                  {body?.owned&&left>=0&&<p>{legends.arrivalAt} {body.name} · {routeValue(left, lang, 2)} {legends.uLeftTheReturnEstimate}</p>}
                   {estimate.crewMargin != null && (
                     <p data-alert={estimate.crewMargin <= 0 || undefined}>
                       {legends.crewMargin} {estimate.crewMargin >= 0 ? '+' : ''}
-                      {estimate.crewMargin.toFixed(2)} {legends.dayShort} · {legends.reserveNames[leg.limiting]} {legends.limitsRange}
+                      {routeValue(estimate.crewMargin, lang, 2)} {legends.dayShort} · {legends.reserveNames[leg.limiting]} {legends.limitsRange}
                     </p>
                   )}
                 </div>

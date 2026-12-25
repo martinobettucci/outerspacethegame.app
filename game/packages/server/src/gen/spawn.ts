@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-48 | docs/DAT.md §14.64 | docs/DESIGN_SYSTEM_APP.md §14.83 | docs/SCHEMA.md §097 | docs/MANUAL_PLAN.md §10.64 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–5 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P1 “Seed contract” and §P2 “Starter spawn”/“Pocket luck”; docs/GAME_BOOK.md §19/§22; docs/DESIGN_GUIDE.md §2.2/§2.2b. */
@@ -511,17 +512,17 @@ export async function spawnStarterSystem(
 
   // 4. Vaisseaux : personnel (invulnérable, GB §21) + Cargo-S de départ.
   const { rows: psRows } = await client.query<{ id: string }>(
-    `INSERT INTO ships (owner_id, hull_category, name, x, y, status, docked_body_id,
+    `INSERT INTO ships (owner_id, hull_category, name, issued_name, x, y, status, docked_body_id,
         docked_at, created_at, fuel_as_of, survival_as_of, hull_as_of)
-     VALUES ($1, 'personal', 'Sovereign anchor', $2, $3, 'docked', $4, $5, $5, $5, $5, $5)
+     VALUES ($1, 'personal', 'Sovereign anchor', 'anchor', $2, $3, 'docked', $4, $5, $5, $5, $5, $5)
      RETURNING id`,
     [opts.playerId, center.x, center.y, starterPlanetId, new Date(now)],
   );
   const { rows: csRows } = await client.query<{ id: string }>(
-    `INSERT INTO ships (owner_id, hull_category, hull_size, name, x, y,
+    `INSERT INTO ships (owner_id, hull_category, hull_size, name, issued_name, x, y,
         status, docked_body_id, docked_at, fuel, survival, engine_type,
         accessories, created_at, fuel_as_of, survival_as_of, hull_as_of)
-     VALUES ($1, 'cargo', 's', 'First hauler', $2, $3, 'docked', $4, $8, $5, $6, $7,
+     VALUES ($1, 'cargo', 's', 'First hauler', 'hauler', $2, $3, 'docked', $4, $8, $5, $6, $7,
         '["metamorphic_hull"]'::jsonb, $8, $8, $8, $8)
      RETURNING id`,
     [

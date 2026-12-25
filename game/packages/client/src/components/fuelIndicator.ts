@@ -1,6 +1,8 @@
+/** @spec docs/BACKLOG.md#O1-48 | docs/DAT.md §14.64 | docs/DESIGN_SYSTEM_APP.md §14.83 | docs/SCHEMA.md §097 | docs/MANUAL_PLAN.md §10.64 */
 /** @spec docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.3–§14.5 | docs/OVERHAUL.md §O1 | docs/ASSET_PIPELINE.md §10 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
 export interface RoundTripFuel {
+  lang?: 'en' | 'fr';
   available: number; // units aboard after fill
   capacity: number; // tank cap, in units
   outbound: number; // cost of the outbound leg, may exceed cap
@@ -27,8 +29,12 @@ export function roundTripFuelSvg(input: RoundTripFuel): string {
 
   // --- Scale -------------------------------------------------------------
   const W = Math.min(340, Math.max(244, width));
+  const fr = input.lang === 'fr';
+  const outbound = fr ? 'ALLER' : 'OUT';
+  const inbound = fr ? 'RETOUR' : 'HOME';
+  const limit = fr ? 'LIMITE' : 'LIMIT';
   const H = 54,
-    X0 = 42,
+    X0 = fr ? 54 : 42,
     X1 = W - 10,
     span = X1 - X0;
   const available = input.available;
@@ -157,12 +163,15 @@ export function roundTripFuelSvg(input: RoundTripFuel): string {
     `<path d="M${n(xStop - 5)} 2h10v5l-3.5 4h-3l-3.5-4z" fill="${COBALT}" stroke="${STEEL}" stroke-width=".7"/>` +
     lens;
 
-  const label = `OUT ${n(out)}, HOME ${n(home)}, LIMIT ${n(available)}, beyond reach ${n(short)}`;
+  const label = fr
+    ? 'ALLER ' + n(out).replace('.', ',') + ' · RETOUR ' + n(home).replace('.', ',') +
+      ' · LIMITE ' + n(available).replace('.', ',') + ' · manque ' + n(short).replace('.', ',')
+    : `OUT ${n(out)}, HOME ${n(home)}, LIMIT ${n(available)}, beyond reach ${n(short)}`;
 
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" width="${n(W)}" height="${H}" viewBox="0 0 ${n(W)} ${H}" role="img" aria-label="${label}">` +
     `<path d="M5.5 .5H${n(W - 5.5)}L${n(W - 0.5)} 5.5V48.5L${n(W - 5.5)} 53.5H5.5L.5 48.5V5.5Z" fill="none" stroke="${COBALT}"/>` +
-    `<path d="M35.5 13V47" stroke="${COBALT}" stroke-width=".7"/>` +
+    `<path d="M${X0 - 6.5} 13V47" stroke="${COBALT}" stroke-width=".7"/>` +
     `<path d="M18 36.5C16 39.5 14.8 41 14.8 42.8a3.2 3.2 0 0 0 6.4 0C21.2 41 20 39.5 18 36.5Z" fill="none" stroke="${ETCH}" stroke-width=".9"/>` +
     slot(OUT_Y) +
     slot(HOME_Y) +
@@ -178,9 +187,9 @@ export function roundTripFuelSvg(input: RoundTripFuel): string {
     gap +
     stop +
     `<g font-family="ui-monospace,Menlo,Consolas,monospace" font-size="9" font-weight="700">` +
-    legend('OUT', 8, 20, TEAL) +
-    legend('HOME', 8, 31, AMBER) +
-    legend('LIMIT', xStop - 7, 9.2, STEEL, 'end') +
+    legend(outbound, 8, 20, TEAL) +
+    legend(inbound, 8, 31, AMBER) +
+    legend(limit, xStop - 7, 9.2, STEEL, 'end') +
     `</g></svg>`
   );
 }

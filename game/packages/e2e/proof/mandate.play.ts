@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O6-42 | docs/OVERHAUL.md §O6.42 | docs/DESIGN_SYSTEM_APP.md §14.84 | docs/MANUAL_PLAN.md §10.65 */
+/** @verifies docs/BACKLOG.md#O6-42 | docs/OVERHAUL.md §O6.42 | docs/DESIGN_SYSTEM_APP.md §14.84 | docs/MANUAL_PLAN.md §10.65 */
 /** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
 /** @verifies docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
 import { expect, test } from '@playwright/test';
@@ -111,5 +113,26 @@ test('Pay the census price, inspect a real recruit and witness a mandate on Rela
   await home.click();
   await expect(room).toContainText(label);
   await expect(room.getByTestId('governance-g')).toContainText('1/');
+  await expect(room).toContainText('all required posts covered without it');
+  const controls = async (label:string) => {
+    const tools = page.getByRole('region',{name:label, exact:true}).getByRole('button');
+    await expect(tools).toHaveCount(3);
+    await tools.first().hover();
+    for(const action of await tools.all()){
+      await expect(action).toBeInViewport();
+      await expect(action).toHaveCSS('white-space','nowrap');
+      expect(await action.evaluate(el => el.scrollWidth <= el.clientWidth+1)).toBe(true);
+    }
+  };
+  await controls('Colony diplomacy');
   await shot('07-permanent');
+  await button('Bridge settings').click();
+  await page.getByRole('radio',{name:'Français', exact:true}).click();
+  await key('Escape');
+  const fr = page.getByRole('region',{name:'Gouvernance', exact:true});
+  await expect(fr).toContainText('tous les postes requis sont couverts sans lui');
+  await expect(fr).toContainText(/(?:rare|épique|légendaire) · (?:Humain|Forgé|Vess)/i);
+  await expect(fr).not.toContainText(/\b(?:scientist|engineer|human|forged|legendary|epic|merchant|militarist)\b/i);
+  await controls('Diplomatie de la colonie');
+  await shot('08-mandat');
 });

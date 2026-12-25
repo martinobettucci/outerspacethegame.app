@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-42 | docs/OVERHAUL.md §O6.42 | docs/DESIGN_SYSTEM_APP.md §14.84 | docs/MANUAL_PLAN.md §10.65 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
@@ -555,6 +556,7 @@ export const fr = {
     warehousePublic: 'Public — visible à quai',
     governanceTitle: 'Gouvernance',
     governanceSeats: 'sièges',
+    governanceShipParked: 'Vaisseau personnel à quai · tous les postes requis sont couverts sans lui',
     governanceShipActing: 'Vaisseau personnel à quai. Gouvernance par intérim.',
     governanceUnderstaffed: 'Gouvernance insuffisante. Rendement du monde réduit de moitié.',
     governanceInstallLabel: 'Nommer un gouverneur à vie',

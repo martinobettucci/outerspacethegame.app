@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-48 | docs/DAT.md §14.64 | docs/DESIGN_SYSTEM_APP.md §14.83 | docs/SCHEMA.md §097 | docs/MANUAL_PLAN.md §10.64 */
 /** @verifies docs/BACKLOG.md#O2-25 | docs/FLIGHT.md §8/20 | docs/DESIGN_GUIDE.md §9.1 | docs/MANUAL_PLAN.md §5 */
 import { expect, it } from 'vitest';
 import { courseDeparture, currentCourse, gradeList, type CourseShip } from './courseTurn';
@@ -17,7 +18,7 @@ it('quotes turns from the moving point, never from a stale survey or an earlier 
   const first = courseDeparture(moving, start + 2000);
   expect(first).toMatchObject({ x: 140, y: 200, returned: { hot: 2, cold: 4 }, fuel: { gas: 0, hot: 2, cold: 9 } });
   expect(gradeList(first.returned!)).toBe('2.00 u hot · 4.00 u cold');
-  expect(gradeList(first.returned!, 'fr')).toBe('2.00 u chaud · 4.00 u froid');
+  expect(gradeList(first.returned!, 'fr')).toBe('2,00 u chaud · 4,00 u froid');
   expect(courseDeparture(moving, start + 6000)).toMatchObject({
     x: 220, y: 200, returned: { cold: 2 }, fuel: { gas: 0, hot: 0, cold: 7 },
   });

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-48 | docs/DAT.md §14.64 | docs/DESIGN_SYSTEM_APP.md §14.83 | docs/SCHEMA.md §097 | docs/MANUAL_PLAN.md §10.64 */
 /** @spec docs/BACKLOG.md#O1-38 | docs/BACKLOG.md#O1-46 | docs/ASSET_PIPELINE.md §10.12 | docs/DESIGN_SYSTEM_APP.md §§5.1, 14.9, 14.80 | docs/MANUAL_PLAN.md §10.60 | docs/DAT.md §14.60 */
 /** @spec docs/BACKLOG.md#O2-25 | docs/FLIGHT.md §8/20 | docs/DESIGN_GUIDE.md §9.1 | docs/DESIGN_SYSTEM_APP.md §14.3/14.4/14.5 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-35 | docs/FLIGHT.md §27 | docs/FLEET_INSTRUCTIONS.md §11 | docs/DAT.md §14.49 | docs/DESIGN_SYSTEM_APP.md §14.70 | docs/MANUAL_PLAN.md §10.49 */
@@ -98,6 +99,7 @@ import {
 } from './rangeOverlays.ts';
 import { api, type ApiError, type DerelictView, type GalaxyBody, type JunkFieldView, type ShipView, type StargateView } from '../api.js';
 import type { PlanetIntel } from '@atg/shared';
+import { localFleet } from '../i18n/issuedNames';
 import { textFor } from '../i18n/language';
 import { term } from '../i18n/catalogue';
 import { resourceName } from '../i18n/terms';
@@ -144,9 +146,11 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
   const [gpuCycle,retryGpu]=useState(0);
   const [backup,setBackup]=useState(false);
   const [selected, setSelected] = useState<GalaxyBody | null>(null);
-  const [ships, setShips] = useState<ShipView[]>([]);
+  const [rawShips, setShips] = useState<ShipView[]>([]);
+  const ships = useMemo(() => localFleet(rawShips, lang), [rawShips, lang]);
   const codes=useMemo(()=>callSigns([...ships,...derelicts,...junkFields].map(s=>s.id)),[ships,derelicts,junkFields]);
-  const [selectedShip, setSelectedShip] = useState<ShipView | null>(null);
+  const [selection, setSelectedShip] = useState<ShipView | null>(null);
+  const selectedShip = selection ? ships.find(ship => ship.id === selection.id) ?? selection : null;
 
   // Stable ids prevent selection sounds on a polling refresh.
   const selectedHullKey: SelectableKey | null =

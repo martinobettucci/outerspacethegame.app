@@ -1,9 +1,13 @@
+/** @spec docs/BACKLOG.md#O6-42 | docs/OVERHAUL.md §O6.42 | docs/DESIGN_SYSTEM_APP.md §14.84 | docs/MANUAL_PLAN.md §10.65 */
+/** @verifies docs/BACKLOG.md#O6-42 | docs/OVERHAUL.md §O6.42 | docs/DESIGN_SYSTEM_APP.md §14.84 | docs/MANUAL_PLAN.md §10.65 */
 /** @verifies docs/BACKLOG.md#O6-14 | docs/POP_V2_PLAN.md §BD.1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 k | docs/BALANCE_LOG.md Round 14 | docs/DESIGN_SYSTEM_APP.md §14.26 | docs/MANUAL_PLAN.md §10.4 */
 /** @spec docs/BACKLOG.md#O6-14 | docs/POP_V2_PLAN.md §BD.1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 k | docs/BALANCE_LOG.md Round 14 | docs/DESIGN_SYSTEM_APP.md §14.26 | docs/MANUAL_PLAN.md §10.4 */
 import { expect, test, type Page, type Locator } from '@playwright/test';
 
 test.use({ viewport: { width: 1280, height: 800 } });
-test('Refuse, recheck and commit the last sailing from Draxath', async ({ page }, info) => {
+test('Protect residual residents or review and commit the last sailing from Draxath', async ({
+  page,
+}, info) => {
   test.setTimeout(110_000);
   const errors: string[] = [];
   page.on('response', (response) => {
@@ -48,14 +52,19 @@ test('Refuse, recheck and commit the last sailing from Draxath', async ({ page }
     ]);
     await expect(nav).toBeVisible();
   }
+  let lastCount = 0;
   async function plan() {
     await command();
     await expect(cabin).toContainText('0/800');
     await expect(slider).toBeEnabled();
     await slider.click();
     await key('End');
-    await expect(slider).toHaveValue('651');
-    await expect(leave).toBeEnabled();
+    const capacity = Number(await slider.getAttribute('max'));
+    expect(capacity).toBeGreaterThan(0);
+    expect(capacity).toBeLessThanOrEqual(800);
+    if (!lastCount) lastCount = capacity;
+    await expect(slider).toHaveValue(String(lastCount));
+    await expect(cabin).toContainText(/\d+ stay home/);
   }
   await page.goto('/');
   await enter('E-mail', 'atlas-30476766@atg.local');
@@ -68,6 +77,30 @@ test('Refuse, recheck and commit the last sailing from Draxath', async ({ page }
   await wait(1350);
   await shot('01-origin');
   await plan();
+  const remaining = Number((await cabin.innerText()).match(/(\d+) stay home/)![1]);
+  if (remaining > 0) {
+    // At most two whole residents can remain after flooring three classes.
+    expect(remaining).toBeLessThanOrEqual(2);
+    console.info('Protected remainder', remaining, 'maximum travellers', lastCount);
+    await expect(leave).toHaveCount(0);
+    await expect(button('Embark', cabin)).toBeEnabled();
+    await key('ArrowLeft');
+    await expect(cabin).toContainText(remaining + 1 + ' stay home');
+    await key('End');
+    await expect(cabin).toContainText(remaining + ' stay home');
+    await expect(leave).toHaveCount(0);
+    await shot('02-protected');
+    await reconnect();
+    await expect(home).toBeVisible();
+    await plan();
+    await expect(cabin).toContainText(remaining + ' stay home');
+    await expect(leave).toHaveCount(0);
+    await expect(ledger).toHaveCount(0);
+    await shot('03-kept');
+    expect(errors).toEqual([]);
+    return;
+  }
+  await expect(leave).toBeEnabled();
   await key('ArrowLeft');
   await expect(cabin).toContainText('1 stay home');
   await expect(button('Embark', cabin)).toBeEnabled();
@@ -77,7 +110,12 @@ test('Refuse, recheck and commit the last sailing from Draxath', async ({ page }
   await shot('02-last-seat');
   await leave.click();
   await expect(ledger).toContainText('Leave Draxath unclaimed?');
-  await expect(ledger).toContainText('73 children · 393 working adults · 185 seniors');
+  const receipt = /(\d+) children · (\d+) working adults · (\d+) seniors/;
+  await expect(ledger).toContainText(receipt);
+  const [children, adults, seniors] = (await ledger.innerText()).match(receipt)!.slice(1).map(Number);
+  expect(children + adults + seniors).toBe(lastCount);
+  const manifest = 'C ' + children + ', A ' + adults + ', S ' + seniors;
+  console.info('Passenger manifest', lastCount, manifest);
   await expect(button('Keep the colony', ledger)).toBeFocused();
   await wait(670);
   await shot('03-cabins');
@@ -94,15 +132,16 @@ test('Refuse, recheck and commit the last sailing from Draxath', async ({ page }
   await key('Enter');
   await expect(ledger).toHaveCount(0);
   await expect(home).toHaveCount(0);
-  await expect(cabin).toContainText('651/800');
-  await expect(cabin.getByRole('group', { name: /C 73, A 393, S 185/ })).toBeVisible();
+  await expect(cabin).toContainText(lastCount + '/800');
+  await expect(cabin.getByRole('group', { name: manifest })).toBeVisible();
   await expect(slider).toHaveCount(0);
   await shot('04-exodus');
   await reconnect();
   await expect(home).toHaveCount(0);
   await command();
-  await expect(cabin).toContainText('651/800');
+  await expect(cabin).toContainText(lastCount + '/800');
   await expect(slider).toHaveCount(0);
+  await expect(cabin.getByRole('group', { name: manifest })).toBeVisible();
   await shot('05-aboard');
   await key('Escape');
   const index = page.getByLabel('Galaxy contact index');

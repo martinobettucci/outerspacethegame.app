@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-48 | docs/DAT.md §14.64 | docs/DESIGN_SYSTEM_APP.md §14.83 | docs/SCHEMA.md §097 | docs/MANUAL_PLAN.md §10.64 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–5 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P1 “Seed contract” and §P2 “Starter spawn”; docs/GAME_BOOK.md §19/§22; docs/DESIGN_GUIDE.md §2.2. */
 /**
@@ -180,12 +181,13 @@ describe('spawn starter — garanties DG §2.2', () => {
 
   it('vaisseau personnel + Cargo-S dockés, pilote commun aux commandes du cargo', async () => {
     const { rows: ships } = await pool.query(
-      'SELECT id, hull_category, hull_size, status, docked_body_id, docked_at, created_at, fuel_as_of, survival_as_of, hull_as_of FROM ships WHERE owner_id = $1',
+      'SELECT id, hull_category, hull_size, issued_name, status, docked_body_id, docked_at, created_at, fuel_as_of, survival_as_of, hull_as_of FROM ships WHERE owner_id = $1',
       [first.playerId],
     );
     const cats = ships.map((s) => s.hull_category).sort();
     expect(cats).toEqual(['cargo', 'personal']);
     for (const s of ships) {
+      expect(s.issued_name).toBe(s.hull_category === 'personal' ? 'anchor' : 'hauler');
       expect(s.status).toBe('docked');
       expect(s.docked_body_id).toBe(first.spawn.starterPlanetId);
     }

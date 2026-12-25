@@ -32,7 +32,7 @@ test('Follow the same player through each station and the television', async ({ 
         'temperate',
         'Oxygen',
         'basic',
-        'Offline',
+        'Shift efficiency',
         'Probe pad',
         'placeable',
       ],
@@ -42,7 +42,7 @@ test('Follow the same player through each station and the television', async ({ 
         'tempéré',
         'Oxygène',
         'de base',
-        'à l’arrêt',
+        'Rendement de l’équipe',
         'rampe de sondes',
         'prêt à placer',
       ],
@@ -136,6 +136,11 @@ test('Follow the same player through each station and the television', async ({ 
       await station.click();
       await photo(lang + '-' + id);
       await expect(page.locator('html')).toHaveAttribute('lang', lang);
+      if (id === 'colony') {
+        // With proportional losses the telescope can keep its shift.
+        const state = page.locator('.ls-efficiency__state');
+        await expect(state).toHaveText(fr ? /^(?:[1-9]\d* EN SERVICE|À L’ARRÊT)$/i : /^(?:[1-9]\d* ONLINE|OFFLINE)$/i);
+      }
       const screen = (await page.locator('body').innerText()).toLowerCase().replace(/\s+/gu, ' ');
       for (const label of samples[id][fr ? 1 : 0])
         expect

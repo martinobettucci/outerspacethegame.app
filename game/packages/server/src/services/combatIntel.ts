@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-48 | docs/DAT.md §14.64 | docs/DESIGN_SYSTEM_APP.md §14.83 | docs/SCHEMA.md §097 | docs/MANUAL_PLAN.md §10.64 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
 /** @spec docs/BACKLOG.md#O4-14 | docs/COMBAT.md §25 | docs/ANIMATION.md §12 | docs/DESIGN_SYSTEM_APP.md §14.74 | docs/MANUAL_PLAN.md §10.53 | docs/DAT.md §14.54 */
@@ -148,6 +149,7 @@ async function ownFleet(c: CombatReader, playerId: string, nowMs: number): Promi
   for (const f of await fighters(c, rows, nowMs)) {
     const s = f.row;
     const view: CombatShip = {
+      ...(s.issued_name && { issuedName: s.issued_name }),
       id: s.id, name: s.name, category: s.hull_category, size: s.hull_size, ...f.position,
       ...(s.hull_category === 'probe' && { probeLevel: Number(s.probe_level ?? 1) }),
       status: s.status, protected: f.protected, hp: f.hp, maxHp: f.maxHp, crew: f.fit.crew,

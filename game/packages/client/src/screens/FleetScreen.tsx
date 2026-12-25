@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-48 | docs/DAT.md §14.64 | docs/DESIGN_SYSTEM_APP.md §14.83 | docs/SCHEMA.md §097 | docs/MANUAL_PLAN.md §10.64 */
 /** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
 /** @spec docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
 /** @spec docs/BACKLOG.md#O2-33 | docs/FLIGHT.md §25 | docs/COMBAT.md §§14–15 | docs/SCHEMA.md §092 | docs/DAT.md §14.38 | docs/DESIGN_SYSTEM_APP.md §14.62 | docs/MANUAL_PLAN.md §10.39 */
@@ -32,6 +33,7 @@ import { PortWatch } from '../components/PortWatch';
 import { CrewBoard, duty } from '../components/CrewBoard';
 import { containersUsedTotal, totalFuelUnits } from '@atg/shared';
 import { ExpeditionDesk } from '../watch/ExpeditionDesk';
+import { localFleet } from '../i18n/issuedNames';
 import { api, type ShipView } from '../api';
 import { useAppState } from '../state';
 import { hullPortrait, VesselStage } from '../scenes/three/VesselStage';
@@ -65,7 +67,8 @@ export function FleetScreen({ lang = 'en' }: { lang?: 'en' | 'fr' } = {}) {
     else if (s.hullSize)
       manager.playSelection(`${s.hullCategory}_${s.hullSize}` as import('@atg/shared').SelectableKey);
   }
-  const [roster, setRoster] = useState<ShipView[] | null>(null);
+  const [rawRoster, setRoster] = useState<ShipView[] | null>(null);
+  const roster = useMemo(() => rawRoster && localFleet(rawRoster, lang), [rawRoster, lang]);
   const [picked, setPicked] = useState<string | undefined>(
     view.kind === 'galaxy' ? view.shipId : undefined,
   );

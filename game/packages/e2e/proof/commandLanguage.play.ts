@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-48 | docs/DAT.md §14.64 | docs/DESIGN_SYSTEM_APP.md §14.83 | docs/SCHEMA.md §097 | docs/MANUAL_PLAN.md §10.64 */
+/** @verifies docs/BACKLOG.md#O1-48 | docs/DAT.md §14.64 | docs/DESIGN_SYSTEM_APP.md §14.83 | docs/SCHEMA.md §097 | docs/MANUAL_PLAN.md §10.64 */
 /** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @verifies docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
@@ -50,7 +52,9 @@ test('The same protected ship returns the actionable boarding reason across lang
     const defense = page.getByRole('region', { name: label, exact: true });
     await expect(defense).toBeVisible();
     await button(defense, /Watchkeeper of the Eastern Approach/).click();
-    await expect(page.getByRole('heading', { name: 'First hauler' })).toBeVisible();
+    // The heading is Vanguard's contact. Only the private roster has an issued label.
+    await expect(button(defense,fr ? /^Premier cargo cargo · S/i : /^First hauler cargo · S/i)).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'First hauler', exact:true })).toBeVisible();
     const scope = button(defense, fr ? 'Radar' : 'Scope');
     if (await scope.isVisible()) await scope.click();
     // The same 357-day industrial career is older than account grace at ×1.

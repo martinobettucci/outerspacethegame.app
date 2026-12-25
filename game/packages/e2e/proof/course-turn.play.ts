@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-48 | docs/DAT.md §14.64 | docs/DESIGN_SYSTEM_APP.md §14.83 | docs/SCHEMA.md §097 | docs/MANUAL_PLAN.md §10.64 */
+/** @verifies docs/BACKLOG.md#O1-48 | docs/DAT.md §14.64 | docs/DESIGN_SYSTEM_APP.md §14.83 | docs/SCHEMA.md §097 | docs/MANUAL_PLAN.md §10.64 */
 /** @spec docs/BACKLOG.md#O6-41 | docs/OVERHAUL.md §O6.41 */
 /** @verifies docs/BACKLOG.md#O6-41 | docs/OVERHAUL.md §O6.41 */
 /** @spec docs/BACKLOG.md#O2-25 | docs/FLIGHT.md §20 | docs/DAT.md §14.57 | docs/MANUAL_PLAN.md §10.56 */
@@ -122,8 +124,12 @@ test('Turn the first hauler back to its home world from free flight', async ({ p
   await button('Changer de cap').click({ timeout: 15_000 });
   await chooseHome('Choisir la destination');
   await expect(ordre).toContainText(home);
+  await expect(ordre).toContainText('Premier cargo');
+  await expect(ordre).not.toContainText('First hauler');
   await expect(ordre).toContainText('Point de virage');
   await expect(ordre).toContainText('Carburant rendu');
+  await expect(ordre).toContainText(/\d+,\d{2} u (?:chaud|froid|gaz)/);
+  await expect(button('Lancer')).toBeEnabled();
   await shot('07-virage');
   await button('Lancer').click();
   await expect(confirmation).toContainText('Cap modifié à');

@@ -1,3 +1,4 @@
+/* @spec docs/BACKLOG.md#O6-42 | docs/OVERHAUL.md §O6.42 | docs/DESIGN_SYSTEM_APP.md §14.84 | docs/MANUAL_PLAN.md §10.65 */
 /** @spec docs/BACKLOG.md#O6-39 | docs/BACKLOG.md#O6-30 | docs/DESIGN_GUIDE.md §3.2-v2 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.62 | docs/SCHEMA.md §096 | docs/DESIGN_SYSTEM_APP.md §14.82 | docs/MANUAL_PLAN.md §10.63 */
 /** @spec docs/BACKLOG.md#O1-47 | docs/DESIGN_SYSTEM_APP.md §§14.51, 14.81 | docs/DAT.md §14.61 | docs/MANUAL_PLAN.md §10.62 */
 /** @spec docs/BACKLOG.md#O4-14 | docs/COMBAT.md §25 | docs/ANIMATION.md §12 | docs/DESIGN_SYSTEM_APP.md §14.74 | docs/MANUAL_PLAN.md §10.53 | docs/DAT.md §14.54 */
@@ -46,7 +47,13 @@
 }
 .planet-inspector .dip-treaties{padding:10px}
 .planet-inspector .dip-treaties .dip-card__tools{gap:4px}
-.planet-inspector .dip-treaties .dip-card__tools button{padding:4px;flex:1}
+.planet-inspector .dip-treaties .dip-card__tools button{
+  padding:4px 7px;
+  flex:1 0 max-content;
+  white-space:nowrap;
+  overflow-wrap:normal;
+  word-break:normal;
+}
 .surface-console{
   position:absolute;bottom:12px;left:12px;z-index:9;
   display:flex;gap:10px;align-items:center;
