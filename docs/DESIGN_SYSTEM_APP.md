@@ -1722,3 +1722,142 @@ row disappears by itself at the end of the boost. French labels stay whole at
 ## 14.90 — Price of a unit card
 
 Garrison, Production. The unlock price is the one the world pays, with its research savings included, and equals the figure in the research tree. Shortfall lists only what this price lacks, rounded up to a tenth of a ton, so that delivering the amount shown is enough. Do not show the catalogue price next to it. Checked at 1440 × 900 and 1280 × 800, in both languages.
+
+## 14.91 — Where the former interface remains
+
+BACKLOG O1.66. Inventory of 2026-12-25, made on the client of that morning by
+reading the styles and by opening the screens, 1440×900. Paths are relative to
+`game/packages/client/src`. **Bridge**: metal, wells, phosphor text and gauges
+throughout. **Mixed**: a bridge frame with former parts, or the reverse.
+**Former**: flat navy sheets, thin blue lines or violet. A converted surface
+moves to the bridge list in the same commit. A new window is added here with
+its verdict, so that none escapes the inventory.
+
+### Former
+
+| Surface | Opened by | Component | What is former |
+|---|---|---|---|
+| Farm window, and the same window for every industry card | Planet > construction card > Place | components/RecipePicker.tsx (scenes/PlanetView.tsx:1597) | Navy gradient sheet, thin borders, flat rows, violet veil. In long lists the subtitle spills over the row border |
+| Retool window | Planet > industry building > Retool | components/RecipePicker.tsx (scenes/PlanetView.tsx:1608) | Same window |
+| Planet Stats | Planet > Planet stats | components/PlanetStats.tsx | Violet tiles, thin borders, flat table |
+| Technology Constellation and dossiers | Planet > Technology DNA | components/TechTree.tsx; Ledger in engineering/ResearchDelivery.tsx:27 | Flat navy cards, violet accents; only "Colonizers in stock" is bridge |
+| App start and session check | Opening the site | App.tsx | Thin orbit ring on a void |
+| Screen loading ("Tuning station") | Any screen while its code loads | stations/StationGate.tsx | Same ring |
+| Screen that did not load, full page and small panel | A screen or the Codex whose code fails | stations/StationGate.tsx | Navy card, flat navy keys |
+| Galaxy loading and failure | Galaxy before data or after a failed call | scenes/GalaxyMap.tsx:823, 830 | Violet halo, one line, no retry key |
+| Planet loading, failure and refusal | Planet before data, after a failed call, or on a lost world | scenes/PlanetView.tsx:389, 395 | Same |
+| Market loading and failure body | Market before data or after a failed call | screens/MarketScreen.tsx | Navy gradient block, thin ring; header and Retry are bridge |
+| Comms loading and failure body | Comms before data or after a failed call | screens/CommsScreen.tsx | Dotted void, thin ring; Try again is bridge |
+| Diplomacy decision dialog: close table, share planet, declare war, offer peace, ban member | Comms > the action | diplomacy/Pieces.tsx:33 | Flat sheet, coloured top line, flat action key; Cancel and input are bridge |
+| Flight range ("Charter location odds") | Registry > Flight range | registry/OrbitalProbability.tsx | Navy panel and chips, thin borders; only the plot is glass |
+
+### Mixed
+
+| Surface | Opened by | Component | What is former |
+|---|---|---|---|
+| Login and refused login | Site home | screens/LoginScreen.tsx | Flat navy sheet, thin border, flat inputs, flat red bar; CRT switch is bridge |
+| Registration, politics cards, refused registration | Login > No account | screens/LoginScreen.tsx | Same, plus six flat politics cards |
+| Planet plaque | Planet, top | scenes/PlanetView.tsx | Violet technology counter only |
+| Planet inspector: storage curve | Planet, right column; also Planet Stats and depot panel | components/StorageCurve.tsx | Black and navy card, thin border, flat blue bar |
+| Planet inspector: Colony diplomacy | Planet, right column | diplomacy/EntryPoints.tsx:138 | Violet card; its keys are bridge |
+| Planet inspector: Infrastructure and Programs | Planet, right column | scenes/PlanetView.tsx:929, 991 | Plain rows and labels |
+| Planet inspector: Governance choice, preview, typed confirmation | Planet inspector, with a rare recruit | scenes/PlanetView.tsx:1025-1185 | Flat cobalt preview box; keys are bridge |
+| Planet inspector: gate proposals | Another player proposes a gate | scenes/PlanetView.tsx:1195 | Flat cobalt boxes |
+| Planet inspector: manual offers | Another player makes an offer | scenes/PlanetView.tsx:1259 | Flat cobalt boxes |
+| Planet inspector: Hospitality | World with an all-mercantile council | scenes/PlanetView.tsx:1342 | Plain labels; keys and wells are bridge |
+| First-mine notice | Any order that takes the ore kept for the first mine: cards, inspector, technology, building, probe, market, exchange, fleet and cargo orders | components/FirstMineNotice.tsx | Flat amber box, thin border |
+| Building panels, common shell (26 building types seen) | Planet > click a building | components/BuildingPanel.tsx | Flat route bar, status line, green pill, cost chips; shell, gauges, faders and keys are bridge |
+| Building panels: fabrication and stores | Workshop, spaceport, stargate yard, observation station, depot, warehouse | components/BuildingPanel.tsx | Flat dark boxes, thin borders |
+| Plan press and its review | Spaceport or workshop > plan press | plans/DesignPress.tsx | Amber thin-line boxes |
+| Warehouse Command Deck | Warehouse > open | components/WarehouseModal.tsx | Navy category cells and former veil |
+| Galaxy body panel: own, foreign, wild, star | Galaxy > click a body | scenes/GalaxyMap.tsx:2773-3066 | Blue Intel pill, flat Manage garrison key, flat yellow Ping |
+| Survey rack | Galaxy > own world with a probe pad | components/ProbeRack.tsx | Navy probe cells |
+| Local diplomacy card | Galaxy > another player's world | diplomacy/EntryPoints.tsx:81 | Flat navy Open Signals key |
+| Ship panel: rows of filled market offers, pool swap, route swap, transfer fuel, claims | Galaxy > own ship, in the matching situation | scenes/GalaxyMap.tsx:1079-2657 | Inline flat backgrounds inside bridge sections (read in the code only) |
+| Durations | Ribbon > Time | components/SimulationClock.tsx | Smooth navy and teal sheet around a bridge readout |
+| Automatic orders | Ship > Trade > Automatic orders | exchange/AutoOrders.tsx:110 | Former veil, flat header, flat Add order key |
+| Port-service dialogs: move cargo, post price, seed pool, inspect, move object, visitors, supplies | Market and Exchange actions | exchange/ExchangeDialog.tsx | Flat dark header, thin border, flat Max key |
+| Exchange: Book and Depots | Exchange | bourse/Book.tsx, exchange/* | Blue-to-violet place strip, thin-border columns, navy Depots header |
+| Market: Census, Recruitment, Trading, Auctions, Claims | Rail > Market | screens/MarketScreen.tsx, exchange/* | Violet orbit art and notice, amber lock box, navy icon wells, flat rows |
+| Recruit pod reveal | Market > Recruitment > Open pod | screens/MarketScreen.tsx:316 | Violet gradient card, flat rarity pill |
+| Comms: Signals and conversation | Comms > Signals | diplomacy/Signals.tsx, Conversation.tsx | Violet orbit, flat blue key, navy header and composer, blue bubble |
+| Comms: Tables | Comms > Tables | diplomacy/Tables.tsx | Thin-border blocks |
+| Comms: Factions, with owner view, charter editor, invitation | Rail > Factions | diplomacy/Charters.tsx, Roster.tsx | Thin-border member rows, flat gold, cobalt and red keys |
+| Comms: Charts | Comms > Charts | diplomacy/Charts.tsx, Report.tsx | Same |
+| Comms: Access, with visitors, ports, gates, war and peace | Comms > Access | diplomacy/Access.tsx, Facilities.tsx | Same, amber icon tile when empty |
+| Comms notices and delay banner | Comms after an action | diplomacy/Pieces.tsx | Flat tinted bar |
+| Hail ship key | Defense > contact | diplomacy/EntryPoints.tsx:67 (combat/TargetPanel.tsx:267) | Flat navy key |
+| Defense confirmations: Board, Engage | Defense > contact | combat/Instruments.tsx:118 | Plain thin-border sheet with bridge keys |
+| Fleet loading and failure | Fleet | screens/FleetScreen.tsx:206, 422 | Empty void, and a browser-grey Retry button with no style; the roster frame is bridge |
+| Flight programmes | Ship panel > Flight programmes | programmes/FlightDesk.tsx:725 | Only the "cannot run" card |
+| Survey archive | Registry > Archive | registry/SurveyArchive.tsx | Brown and black sheet, thin border, no bezel |
+| Custody counter, packing terms, receipts | Registry > Custody | custody/CustodyCounter.tsx, CustodyArchive.tsx, PersonnelPass.tsx | Navy step box and filter keys; receipts are paper on purpose |
+| Planet hibernation | Registry > Custody > Planet | custody/CustodyRoom.tsx | Flat blue Visit surface key |
+| Sleeping world | Planet, once sealed | custody/WinterSurface.tsx, SleepWork.tsx, SurfaceWatch.tsx | Thin navy "Work on hold" table; stores and controls are bridge |
+| Codex | Codex or ? | codex/Codex.tsx, HandbookMatches.tsx | Navy search card, amber warning box, figure and fact cards |
+| Bridge settings: Display and Commands | Ribbon > settings | access/BridgeAccess.tsx, BridgeCommands.tsx | Navy panels inside the screwed cabinet |
+
+### Bridge
+
+| Surface | Opened by | Component |
+|---|---|---|
+| Ribbon, rail, audio mixer | Every screen | screens/GameShell.tsx |
+| News receiver | Ribbon > TV | broadcast/Relay.tsx |
+| Galaxy chart, labels, notices, contact index, probe launch | Rail > Galaxy | scenes/GalaxyMap.tsx |
+| Galaxy without WebGL | Galaxy, no 3D | scenes/GalaxyMap.tsx |
+| Ship panel, every tab, at home, in orbit and at a foreign port | Galaxy > own ship | components/ShipInstrument.tsx |
+| Open hull and its key; vehicle freight with a vehicle | Ship > Open hull or Vehicle freight | components/ShipCommandDeck.tsx, VehicleFreight.tsx |
+| Gate passage and gate view | Ship > Berth, next to a gate | diplomacy/GatePassage.tsx |
+| Course review | Ship > Send ship > target | components/CourseReview.tsx |
+| Crew manifest | Ship or Fleet > crew | components/CrewBoard.tsx |
+| Construction hand and raised cards | Planet, bottom | components/CardHand.tsx |
+| Placement hint, notices, Active Works, camera console | Planet | scenes/PlanetView.tsx |
+| Planet without WebGL | Planet, no 3D | scenes/ColonyBoard.tsx |
+| Shift efficiency curve, stock cells, deposits | Planet, right column | components/EfficiencyCurve.tsx, scenes/PlanetView.tsx |
+| Service shift, site inspection, stock monitor | Building panel; stock cell | components/BuildingPanel.tsx, StockMonitor.tsx |
+| Research delivery and its review | Programme card > Review funding | engineering/ResearchDelivery.tsx |
+| Atmospheric cycle review | Terraformer > Review cycle | engineering/Atmosphere.tsx |
+| Hull assembly and habitat navigator | Artificial planet yard > Prepare deployment | engineering/OrbitalInstruments.tsx, OrbitalNavigator.tsx |
+| Fleet, fleet command, expeditions | Rail > Fleet | screens/FleetScreen.tsx, watch/* |
+| Defense: contacts, scope, orders, fit, surface, battles, garrison, reserves, carriers, reports, encounter, loading, failure | Rail > Defense | combat/* |
+| Exchange: Compare, Orders, Positions, Options, Manifest, Haulage, loading, failure | Exchange tabs | exchange/*, bourse/* |
+| World index | Rail > World index | directory/WorldIndex.tsx |
+| First watch | Rail > First watch | school/TrainingReceiver.tsx |
+| Registry: charter, purchase, grant, survey, loading, failure | Rail > Registry | registry/RegistryRoom.tsx and siblings |
+| Custody inspection table | Custody > Inspect | custody/InspectionTable.tsx |
+| Workshop monitor (read in the code only) | Workshop | components/WorkshopMonitor.tsx |
+| Recovery watch, Nox station, solar approach, collector, supply line, settlement, carrier operations, one-way pass, port clearance, probe service, last departure (read in the code only) | Galaxy > ship, in the matching situation | components/*, diplomacy/OneWayPass.tsx |
+| Option review, signature and receipt (read in the code only) | Exchange > Options | bourse/OptionReview.tsx, Approval.tsx, AgreementReceipt.tsx |
+| First freight manifest (read in the code only) | Planet with an empty hand | components/FirstManifest.tsx |
+
+### Order of conversion
+
+By how often a player meets the surface, a judgement and not a measure. The
+production window is first, on the owner's request.
+
+| Order | Batch | Surfaces | Files |
+|---|---|---|---|
+| 1 | Production window (the owner's request) | Farm window, all industry cards, Retool; fix the spilling subtitles | components/RecipePicker.tsx, new sheet |
+| 2 | Planet inspector | Storage curve, Colony diplomacy, Infrastructure, Programs, Governance, gate proposals, manual offers, Hospitality, first-mine notice, local diplomacy card, Hail ship key | scenes/PlanetView.tsx, components/StorageCurve.tsx and .css, components/FirstMineNotice.tsx, styles/first-mine.css, diplomacy/EntryPoints.tsx, diplomacy/entries.css |
+| 3 | Planet Stats | Planet Stats | components/PlanetStats.tsx, new sheet |
+| 4 | Loading and failure | App start, screen loading, screen failed, galaxy, planet and fleet states, violet technology counter | App.tsx, stations/StationGate.tsx, stations/stationGate.css, styles/shell.css, styles/scenes.css, screens/FleetScreen.tsx |
+| 5 | Building panels | Route bar, status line, pill, queue, cost chips, fabrication, stores, plan press, warehouse deck, Manage garrison key | components/BuildingPanel.tsx, components/WarehouseModal.tsx, plans/DesignPress.tsx, plans/designPress.css, styles/planet-panels.css, styles/command-deck.css |
+| 6 | Galaxy panels | Intel pill, Ping, survey rack, nested ship blocks | scenes/GalaxyMap.tsx, components/ProbeRack.tsx, styles/cartography.css |
+| 7 | Technology | Constellation and dossiers | components/TechTree.tsx, styles/tech-tree.css, Ledger in engineering/ResearchDelivery.tsx |
+| 8 | Entrance and time | Login, registration, politics cards, Durations | screens/LoginScreen.tsx, components/SimulationClock.tsx, styles/transmission.css |
+| 9 | Market and signals | Market tabs, loading and failure, pod reveal, Signals, conversation, Comms loading | screens/MarketScreen.tsx, screens/CommsScreen.tsx, diplomacy/Signals.tsx, diplomacy/Conversation.tsx, styles/operations.css |
+| 10 | Exchange | Place strip, Depots header, port-service dialogs, automatic orders | exchange/*, bourse/Book.tsx, bourse/channel.css |
+| 11 | Diplomacy | Decision dialog, Tables, Factions, Charts, Access, notices | diplomacy/Pieces.tsx, Tables.tsx, Charters.tsx, Roster.tsx, Charts.tsx, Report.tsx, Access.tsx, Facilities.tsx, diplomacy.css |
+| 12 | Settings and Codex | Display and Commands panels, search card, warning, figure and fact boxes | access/BridgeAccess.*, access/BridgeCommands.*, codex/*, styles/codex.css |
+| 13 | Defense confirmations | Board, Engage | combat/Instruments.tsx, combat/combat.css |
+| 14 | Registry, custody, programmes | Flight range, Survey archive, custody counter, hibernation, sleeping world, "cannot run" card | registry/*, custody/*, programmes/FlightDesk.tsx, programmes/flight.css |
+
+`styles/planet-panels.css` is shared by batches 1, 3 and 5: the first two write
+their own sheet, batch 5 removes the old rules last. A new shared sheet is
+declared in `styles/bridgeCascade.ts`.
+
+Not opened during the inventory: the ship panel blocks listed as read in the
+code, option signature and receipt, the delay banner of Comms, the first
+freight manifest, the panels of the fuel-cell plant, the weapon foundry and the
+commerce district, French text, high contrast and large text. Only some
+surfaces were seen on a phone. Each batch closes these for its own surfaces.

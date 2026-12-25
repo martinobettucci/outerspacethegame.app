@@ -9338,3 +9338,10 @@ Décision : la Bourse devient un poste de la passerelle, sous le Marché, avec l
 - Corrigé : la correction elle-même avait remplacé la position libre d’un monde artificiel (décision du 11 juillet) par la limite de la version de décembre. La décision est rétablie et devient O5.21.
 - Corrigé : le Crusader refuse cinq fabrications, et non deux. Tranché : sondes, plans imprimés et véhicules au sol suivent la décision du responsable sans attendre. Seuls un second Crusader et le colonisateur attendent sa réponse.
 - Les questions sans réponse sont réunies à la fin de `docs/DESIGN_STATE.md`, avec ce que fait le jeu et une recommandation.
+
+### 2026-12-25 · O1.66 · Inventaire des écrans restés à l’ancienne interface
+
+- Méthode : lecture de toutes les feuilles de style, ouverture des écrans dans un jeu de contrôle, puis croisement des deux relevés. Treize désaccords tranchés sur capture.
+- Résultat : 13 surfaces entièrement anciennes, 41 mixtes, 28 dans l’allure de la passerelle. Tableau en DESIGN_SYSTEM_APP §14.91.
+- Quelques états rares ont été posés en base ou dans le navigateur pour les voir. Ils prouvent l’allure, pas la règle qui y mène.
+- Tranché : la fenêtre de production d’abord, demandée par le responsable, puis les surfaces les plus fréquentes. L’ordre est un jugement, aucun usage n’a été mesuré.
