@@ -2,6 +2,8 @@
 
 ## [Non publié]
 
+- **O2.44 · Table des accessoires.** `docs/GEAR_TABLE.md` donne pour chaque accessoire et amélioration son effet chiffré, son emplacement, son lieu de fabrication, son prix et ses durées.
+
 - **O1.72 · Le dôme de la colonie.** Chaque monde habité montre un petit dôme de verre à côté de ses parcelles, même sans aucun bâtiment. Il ne prend pas de place, ne coûte rien et ne change aucune règle. Le sélectionner à la souris, au doigt ou au clavier ouvre sa population, ses réserves, son gouvernement et ses statistiques. Sur un monde libre que ses habitants ont quitté, le dôme est sombre et ses vitres sont brisées. Avec un relevé de niveau 3, « Voir les ruines » montre ce monde depuis la carte, sans permettre aucun ordre. Le dôme redevient neuf quand le monde est recolonisé. Sur un écran peu haut, la vue de départ remonte pour le montrer en entier, et le conseil des premiers pas est plus étroit pour ne pas le couvrir.
 
 - **O1.52, O1.62 · Passerelle entièrement en français.** Les marchandises, équipements, bâtiments, coques, recettes et technologies ont chacun un nom français, le même sur tous les écrans, dans les infobulles et pour les lecteurs d’écran. Les mots gravés sur les cadrans, les notes du Constructeur, les refus et les rapports de combat suivent aussi la langue de la passerelle. « Premier cargo » et « Ancre souveraine » remplacent partout les noms anglais de vos deux vaisseaux de départ ; les noms que vous avez choisis ne changent pas. Les noms longs passent à la ligne au lieu d’être coupés, avec une seule majuscule.

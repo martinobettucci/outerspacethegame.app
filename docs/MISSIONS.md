@@ -21,7 +21,6 @@ session `d6a714f1`. Dossiers : `.tmp/claude/<mission>-u/`.
 | `claude -p`, Opus | `.tmp/claude/crew-peoples-u/MISSION.md` | `crew-peoples` (O2.38) | en cours, lancée 25/12 19:46, deux heures au plus |
 | `claude -p`, Opus | `.tmp/claude/battlefields-u/MISSION.md` | `battlefields` (O4.22) | en cours, lancée 25/12 19:46, deux heures au plus |
 | `claude -p`, Sonnet | `.tmp/claude/register-fixes-u/MISSION.md` | `register-fixes` (O1.73 et douze entrées du registre d’incohérences) | en cours, lancée 25/12 19:46, deux heures au plus |
-| OpenCode, DeepSeek | `.tmp/claude/gear-table-u/mission.txt` | `gear-table` (O2.44) | livré, refait par le coordinateur, dans la pile |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
@@ -47,6 +46,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 25/12 | `ship-tabs` (O1.63) | Opus | forfait | non relevée | forfait | acceptée, essais ajoutés depuis sa base adaptés |
 | 25/12 | `french-names` (O1.52, O1.62) | Opus | forfait | non relevée | forfait | retouchée, une lecture des rapports en double retirée, textes de la Constellation gardés |
 | 25/12 | `settlement-dome` (O1.72) | Opus | forfait | 58 min | forfait | acceptée |
+| 25/12 | `gear-table` (O2.44) | DeepSeek | OpenCode | 2 min, deux départs | gratuit | refaite par le coordinateur, limite gratuite atteinte |
 
 ## Preuves du coordinateur
 

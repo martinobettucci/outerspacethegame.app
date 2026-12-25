@@ -36,7 +36,7 @@ Owner rule, 2026-12-25: new feedback goes to the bottom of this list with what w
 4. O1.67, space debris look alike and are hard to notice: owner feedback, specified, not started.
 5. O2.42, O2.43 and O3.7, three owner decisions that the game applies only in part: found by O6.47, not started.
 6. O2.40 and O1.68, characters whose statistics and face are their own: found by O6.47, not started.
-7. O2.44 and O2.45, the final gear table and the accessories set aside: found by O6.47, not started.
+7. O2.45, the accessories set aside: found by O6.47, not started.
 8. O4.22, one battlefield per range: found by O6.47, not started.
 9. O6.49, a second planet inside its window: found by O6.47, not started.
 10. O1.69, the people of a new colony in the news, after O2.39: found by O6.47, not started.
@@ -303,7 +303,7 @@ and W/R rows remain the inventory for individual mechanics.
 - [ ] O2.43 · A Crusader leaves with its whole orbit. GAME_BOOK §14, FLIGHT §14. Owner decision, 2026-07-21: everything hovering with the Crusader moves with it. Today only the hulls ordered into escort follow. Decided: every own hull hovering at the Crusader joins its escort by default and a visible control keeps one behind. The departure review names those who follow and those who stay, with the fuel of each. Unit test, database test, played proof.
 
 <a id="O2-44"></a>
-- [ ] O2.44 · Final gear table for the owner. GEAR_CATALOG. Promised on 2026-07-22 for after the balance round, no delivery found. One table of every accessory and upgrade with its effect, slot, host, price, time and rank, generated from the shared constants.
+- [~] O2.44 · Final gear table for the owner. GEAR_CATALOG. Promised on 2026-07-22 for after the balance round, no delivery found. One table of every accessory and upgrade with its effect, slot, host, price, time and rank, generated from the shared constants. Delivered: GEAR_TABLE, written by `shared/src/balance/gearTable.ts` from the functions and constants the game applies, and refused by its unit test when out of date. The full campaign remains.
 
 <a id="O2-45"></a>
 - [ ] O2.45 · Accessories set aside in July. GEAR_CATALOG §5. `gyro_stabilizers` waited for landing wear, which is served now: specify and serve it. Describe `beacon_transponder` and `probe_cradle`. Keep `fermentation_vats` out as long as food does not spoil. Balance round.

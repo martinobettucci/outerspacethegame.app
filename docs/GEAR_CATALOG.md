@@ -12,6 +12,8 @@
 > supérieur). L'installation n'exige AUCUNE techno. Mesures :
 > BALANCE_LOG Round 11.
 
+Tous les chiffres, tels que le jeu les applique : [GEAR_TABLE](GEAR_TABLE.md).
+
 ## Statuts : ✔ servi en jeu
 
 ## 1. Accessoires PASSIFS

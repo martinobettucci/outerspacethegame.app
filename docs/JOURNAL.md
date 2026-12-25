@@ -9720,6 +9720,12 @@ n'atteint.
 
 **Corrigé en regardant les captures.** Le repère était plus haut que ceux des vaisseaux. Le conseil des premiers pas couvrait le dôme en 1152 × 720. Sur téléphone, la vue de départ coupait sa base.
 
+## 2026-12-25 — O2.44 : la table des accessoires
+
+**Décision.** La table est produite par un module de `shared` et comparée au document par un test unitaire. Un tableau écrit à la main se serait périmé au premier équilibrage. Elle appelle les fonctions du jeu avec l’accessoire monté, au lieu de recopier leurs chiffres.
+
+**Précision.** L’amorce de saut améliorée n’accélère pas davantage : son effet dure 4,5 fois la charge au lieu de 3.
+
 ### 2026-12-25 · O6.58 · Gemini dans OpenCode
 
 - La clé du responsable est au niveau gratuit. Fermés à ce niveau : Gemini 4 Carbon et Neon (payants), Argon (fermé aux nouveaux comptes).
