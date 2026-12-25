@@ -4,6 +4,13 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- @spec docs/BACKLOG.md#O6-46 | docs/DESIGN_SYSTEM_APP.md §7
+         The bridge has one layout, for desktops and tablets. A phone shows that
+         whole layout scaled to its screen, and a pinch enlarges it. -->
+    <script>
+      if (Math.min(screen.width, screen.height) < 768)
+        document.querySelector('meta[name=viewport]').content = 'width=1280';
+    </script>
     <meta name="theme-color" content="#030711" />
     <!-- @spec docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14 -->
     <meta name="color-scheme" content="dark" />

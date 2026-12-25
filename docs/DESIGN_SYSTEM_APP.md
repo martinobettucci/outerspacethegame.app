@@ -536,7 +536,9 @@ readable, tooltip explains *why*) · destructive (danger ramp + confirmation).
 
 **Desktop and tablets only. Mobile is NOT supported** (owner decision).
 Minimum viewport 1280×800; tablets get touch pan/zoom on the canvas scenes;
-no mobile breakpoints exist anywhere. No horizontal body scroll ever; tables
+no mobile breakpoints exist anywhere. A phone shows the whole
+desktop layout, 1280 px wide, scaled to its screen (O6.46). Landscape is the
+comfortable way to hold it and a pinch enlarges a detail. No horizontal body scroll ever; tables
 scroll within their own container.
 
 ## 8. Accessibility

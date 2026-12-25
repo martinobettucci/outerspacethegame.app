@@ -9141,3 +9141,5 @@ Corrigé ensuite. La seconde partie de l’essai cherchait « 43 » dans tout l�
 ### 2026-12-25 · O6.46 · Jouer depuis un téléphone
 
 Le responsable veut jouer sur son téléphone par le réseau local et faire des retours. Option explicite `ATG_LAN=1` : l’ouverture au réseau par défaut est écartée, car les comptes de démonstration ont des mots de passe publics. Sur une adresse IP en HTTP, le navigateur masque `crypto.randomUUID` : le registre et la garde auraient échoué à l’envoi. Le registre simulé reste réservé à cette machine.
+
+Essayé avec un téléphone émulé, par l’adresse du réseau. La page est prévue pour 1280 px au moins et sortait de l’écran : le bouton de connexion ne recevait pas le toucher. Le design system écarte une version mobile. Le téléphone affiche donc la disposition de bureau entière, mise à l’échelle. Connexion, carte, colonie et marché s’ouvrent au toucher, en portrait et en paysage.
