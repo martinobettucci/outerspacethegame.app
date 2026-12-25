@@ -21,7 +21,6 @@ session `d6a714f1`. Dossiers : `.tmp/claude/<mission>-u/`.
 | Agent Claude | `.tmp/claude/docs-rules-u/MISSION.md` | `docs-rules` : O6.50, règles, bible, guide et contrats par domaine | lancé 25/12 15:40 |
 | Agent Claude | `.tmp/claude/docs-tech-u/MISSION.md` | `docs-tech` : O6.50, interface, architecture, schéma, plans, backlog | lancé 25/12 15:40 |
 | OpenCode, DeepSeek | `.tmp/claude/oc-stops-u/MISSION.md` | mesure de la fréquence des mondes croisés, avant O2.47 | lancé 25/12 15:40 |
-| OpenCode, Sonnet | `.tmp/claude/oc-fuel-map-u/MISSION.md` | relevé des paiements à couvrir par O3.8 | lancé 25/12 15:40 |
 
 ## Preuves du coordinateur
 

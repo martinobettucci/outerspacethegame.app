@@ -9366,3 +9366,4 @@ Décision : la Bourse devient un poste de la passerelle, sous le Marché, avec l
 - Tranché : les numéros de chapitre cités par le code restent. Les chroniques (journal, changelog, journal d’équilibrage) gardent leurs entrées.
 - OpenCode approuve ses propres actions. Il tourne donc dans un confinement : lecture de ce que Git suit, écriture dans le seul dossier de la mission.
 - Écarté : isoler aussi le réseau. Le modèle est distant et aucun outil installé ne permet de fermer seulement les ports locaux. La limite est écrite dans le DAT.
+- Relevé des paiements (OpenCode, 143 références vérifiées dans le code) : vingt paiements en marchandises. Ni l’atterrissage, ni le plein sur son propre monde, ni les réparations ne se paient. EXCHANGE §11.2 les annonçait à tort, il est corrigé. Tranché : ces services restent gratuits.

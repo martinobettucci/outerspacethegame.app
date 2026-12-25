@@ -361,9 +361,20 @@ rate never touches an order already signed.
 
 ### 11.2. What can be paid in fuel
 
-Everything offered against goods: fixed listings, pools, buy-now items, sealed
-bids, the Exchange, port services, repairs, recruitment, gate and passage
-tolls, and an accepted manual offer. A bid in fuel is compared at the rate of
+Every payment in goods that the game asks of a player:
+
+- on a market: fixed pairs, pools and routes, in person, by automatic purchase
+  in hover or by a signed trade flight;
+- between players: hospitality of a mercantile world, accepted manual offers,
+  buy-now sales, sealed bids, scan reports;
+- on the Exchange: orders, option premiums and exercises, haulage pay;
+- on the way: gate tolls and the tolls of FLIGHT §29;
+- to the game: recruitment pods, the bond of a sale and the fee of a faction
+  charter, at the fair value since no owner sets their rate.
+
+Landing, refuelling from one's own world and repairs ask for no payment today
+and stay free. Construction, research and fuel burnt are costs, not
+purchases: they keep their goods. A bid in fuel is compared at the rate of
 the world on the day the auction opened. A pool keeps its two goods: the fuel
 goes to the stock of the world, which delivers the asked good at the pool's
 price, impact and fees included, or refuses if its free stock is short. What
@@ -382,7 +393,7 @@ worlds keep what they offer today.
 
 ### 11.4. The last resort
 
-Each ship, each automatic order of a ship and each automatic order of a world has:
+Each ship and each of its automatic orders has:
 
 - the most it accepts to pay in fuel for a tonne of the good, or for a service;
 - the fuel it never spends.
