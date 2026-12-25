@@ -9044,3 +9044,10 @@ L’existant tranche simultanément chaque minute de jeu, y compris hors connexi
 - Constat, en rejouant O3.3 en français. Après un dépôt confirmé en anglais, le passage de la passerelle au français laisse l’avis « Pool seeded. » en anglais sur le marché. Cause : le marché garde la phrase déjà traduite au lieu de son sens.
 - Le même défaut existe sur la carte galactique, au recrutement, à la connexion, dans les programmes de patrouille, à la recherche et au tableau d’équipage. Ces deux derniers, et quelques avis de la carte, sont même écrits en anglais dans le code.
 - Point tranché. Étendre la règle d’O1.47 à tous les écrans plutôt que d’effacer l’avis au changement de langue. L’effacer ferait perdre au joueur la réponse à son ordre.
+
+### 2026-12-25 · O6.43 et O1.50 · Ce que la partie solo a montré
+
+- Dans un univers jeune, cinq sondes de niveau 1 en station à 187 pc du seul monde habité refusent toutes les inscriptions. Le blocage coûte 75 T de minerai et 50 T de silicium, et une coque en panne sèche compte aussi. Mesuré par commandes ordinaires du jeu.
+- Point tranché. Garder l’isolement de 150 pc, puis chercher une seconde fois sans compter les coques si aucune place ne reste. Exclure seulement les sondes laisserait cinq cargos obtenir le même blocage. Ouvrir la couronne plus loin romprait la garantie d’un voisin à portée de réservoir.
+- La relecture des captures de la partie solo donne dix défauts de lecture, réunis dans O1.50. Le format 390 × 844 n’est pas pris en charge (DESIGN_SYSTEM_APP §7) et ne fait pas partie de l’unité.
+- Campagne navigateur complète sur `e36e8ea`, base préparée. 119 réussites, un échec et un test sauté. L’échec, l’ouverture du Codex, dépassait 5 s sous une charge de 35 et passe ensuite trois fois sur trois. Le test sauté demande une base `atg_dev_e2e_*` et passe avec elle. O1.39 et O3.3 sont closes.

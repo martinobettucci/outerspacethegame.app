@@ -210,7 +210,7 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O2-28"></a>
 - [ ] O2.28 · Cargo grades and local gear orders in every host building. GEAR_CATALOG §4.1, DESIGN_GUIDE §8.2.
 <a id="O3-3"></a>
-- [~] O3.3 · Automatic entries stay private, automatic purchases proven against a real pool. EXCHANGE §§2–3, DESIGN_GUIDE §3.5, MANUAL_PLAN §10.61. One rule in `shared/privateStorage.ts` for items, vehicles and hulls. Database proof in `privateEntries.test.ts` and `hoverPool.test.ts`, technical proof in `privateEntries.spec.ts`, played proof in `commerce.play.ts`. The full browser campaign after integration is missing.
+- [x] O3.3 · Automatic entries stay private, automatic purchases proven against a real pool. EXCHANGE §§2–3, DESIGN_GUIDE §3.5, MANUAL_PLAN §10.61. One rule in `shared/privateStorage.ts` for items, vehicles and hulls. Database proof in `privateEntries.test.ts` and `hoverPool.test.ts`, technical proof in `privateEntries.spec.ts`, played proof in `commerce.play.ts`. Read again in French. Full browser campaign 121/121 on `e36e8ea`.
 <a id="O1-38"></a>
 - [x] O1.38 · Stock icons of the command deck at 32 px, proof of the selected telescope halo. DESIGN_SYSTEM_APP §§5.1, 14.9.
 
@@ -223,10 +223,13 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O3-4"></a>
 - [x] O3.4 · Exchange incentives. BOURSE §§2–5, BALANCE_LOG Round 26. Late freight pays the claims it left unpaid, half of a remote stock at most is pledged, fees round up, spot delivery in 10 days.
 <a id="O1-39"></a>
-- [~] O1.39 · Warn before spending the ore of the first mine. DESIGN_GUIDE §17, BALANCE_LOG Round 26, DESIGN_SYSTEM_APP §14.79, MANUAL_PLAN §10.59. The order stays possible. Rule in `shared/firstMine.ts`, one notice in every panel that takes ore. Technical proof in `first-mine.spec.ts`, played proof in `first-mine.play.ts`. The full campaign after integration is missing.
+- [x] O1.39 · Warn before spending the ore of the first mine. DESIGN_GUIDE §17, BALANCE_LOG Round 26, DESIGN_SYSTEM_APP §14.79, MANUAL_PLAN §10.59. The order stays possible. Rule in `shared/firstMine.ts`, one notice in every panel that takes ore. Technical proof in `first-mine.spec.ts`, played proof in `first-mine.play.ts`. Full browser campaign 121/121 on `e36e8ea`.
 
 <a id="O6-26"></a>
 - [x] O6.26 · World generation uses the real sight footprint and star limits. DESIGN_GUIDE §§2.2/2.2b, GAME_BOOK §§19/22. Bonus worlds and stars stay unseen by probes, mirrors and hulls in transit. No later star can hold a founding world in its blast. A foreign hull isolates a new pocket. A saturated universe answers 503 with its own message. Database tests in spawn-luck and spawn-saturation.
+
+<a id="O6-43"></a>
+- [ ] O6.43 · Hulls cannot close the universe to newcomers. DESIGN_GUIDE §2.2, GAME_BOOK §19, O6.26. Five level 1 probes parked at 187 pc around the only inhabited world refuse every registration, for 75 T of ore and 50 T of silicon, and stranded craft count too. When no pocket satisfies the 150 pc rule against foreign hulls, search again against owned worlds only.
 
 <a id="O6-27"></a>
 - [x] O6.27 · Pooled reserves bring the storage brake forward. DESIGN_GUIDE §3.3b, DAT §14. The next threshold counts ready goods and AMM reserves together, as the rate already did. Database test in clockEdges at ×1 and ×3600.
@@ -363,6 +366,9 @@ and W/R rows remain the inventory for individual mechanics.
 
 <a id="O1-49"></a>
 - [~] O1.49 · Every notice follows the bridge language. O1.40, O1.47, DESIGN_SYSTEM_APP §14.85, DAT §14.65. A confirmation or refusal already on screen changes language with the bridge, without repeating the command. O1.47 did this for the colony. Remaining places: the market and its automatic orders, the galaxy chart, recruitment, sign-in, patrol programmes, research and the crew board. The last two and some chart messages are still written in English in the code.
+
+<a id="O1-50"></a>
+- [ ] O1.50 · Ten reading defects of the solo career. DESIGN_SYSTEM_APP §§14.51, 14.55, 14.81. Seen on captures at 1440 × 900 and 1152 × 720. (1) Active works counts four jobs and shows two, with nothing to say that the list scrolls. (2) A stable reserve carries a warning triangle. (3) Population has a decimal in Planet stats and none elsewhere. (4) The protection date has no time although it ends the same day at this speed. (5) The storage forecast uses UTC, alarms and arrivals use local time, without a label. (6) Tonnes read "t" in one panel and "T" in the next. (7) Staff-weighted efficiency reads 70% with nobody employed. (8) "Select a card" stays when a card is selected. (9) Names are cut in the Technology Constellation. (10) At 1152 × 720 the Apply button is below the fold when a shift is refused.
 
 <a id="O6-42"></a>
 - [x] O6.42 · Recheck the last departure and a permanent governor with the current population. O6.14, O6.39, OVERHAUL §O6.42, DESIGN_SYSTEM_APP §14.84, MANUAL_PLAN §10.65.

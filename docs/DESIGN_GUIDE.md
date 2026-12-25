@@ -109,7 +109,10 @@ for anyone with scope on it [TUNE]. (The only gauge the universe ever gives.)
 1. Find a region ≥ **150 pc** [TUNE] from any *active* player asset and
    ≥ `R_nova` of every star (canon: starter is supernova-safe). Assets are
    owned worlds and hulls away from port. A hull never serves as the
-   guaranteed neighbour. Every extra founding world obeys the same star rule. Such that:
+   guaranteed neighbour. If hulls leave no free pocket, search once more
+   counting owned worlds only, so parked craft never refuse a newcomer.
+   Only a sky full of worlds answers that the universe is full.
+   Every extra founding world obeys the same star rule. Such that:
    **≥1 star ≤ 40 pc**, **≥2 uninhabited planets ≤ 60 pc**, and **≥1 active
    player asset within 150–240 pc** [TUNE] — inside a stock Cargo-S's fuel
    range, so the guaranteed neighbor is always physically reachable.

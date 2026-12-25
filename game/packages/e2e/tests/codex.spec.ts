@@ -32,7 +32,8 @@ test('Codex : ouvrable depuis chaque écran, deep-link contextuel, 3 chapitres, 
   // --- From the galaxy (default view): opens on Cargo & the hold ----------
   await rail(page).getByRole('button', { name: 'Codex' }).click();
   const dialog = page.getByRole('dialog');
-  await expect(dialog).toBeVisible();
+  // The first opening downloads the manual.
+  await expect(dialog).toBeVisible({ timeout: 30_000 });
   await expect(dialog.getByRole('heading', { name: 'Codex' })).toBeVisible();
   await expect(
     dialog.getByRole('heading', { name: 'Cargo & the hold' }),
